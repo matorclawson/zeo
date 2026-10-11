@@ -1,3 +1,6 @@
+# gate: make verify
+# commit: 0ab38afc2024554b4752a615dc50e44770401e18 (clean checkout, git status empty; header written by the run)
+# run: 2026-10-11T05:04:20Z on matormini
 project environment ok: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeonewsroom/.venv
 uv run --locked --no-sync ruff check src tests migrations scripts
 All checks passed!
@@ -14,7 +17,7 @@ tests/test_corpus_versions.py::test_migration_preserves_existing_capture_payload
     util.warn_deprecated(
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-157 passed, 8 skipped, 2 warnings in 2.77s
+157 passed, 8 skipped, 2 warnings in 3.73s
 uv run --locked --no-sync alembic upgrade head --sql >/dev/null
 INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
 INFO  [alembic.runtime.migration] Generating static SQL
@@ -34,7 +37,7 @@ Successfully built dist/zeo_newsroom-0.1.0.dev0-py3-none-any.whl
 uv run --locked --no-sync python scripts/check_distribution.py
 
 [notice] A new release of pip is available: 25.3 -> 26.2.1
-[notice] To update, run: /var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/zeo-newsroom-wheel-cvbobn9z/venv/bin/python -m pip install --upgrade pip
+[notice] To update, run: /var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/zeo-newsroom-wheel-dk1t8ji8/venv/bin/python -m pip install --upgrade pip
 verified zeo_newsroom-0.1.0.dev0-py3-none-any.whl
 uv export --locked --format requirements-txt --all-groups --no-emit-project \
 		--no-header -o dist/requirements-locked.txt >/dev/null
@@ -54,3 +57,4 @@ uv run --locked --no-sync zeo-newsroom doctor --json
     "relational_schema": true
   }
 }
+# exit: 0

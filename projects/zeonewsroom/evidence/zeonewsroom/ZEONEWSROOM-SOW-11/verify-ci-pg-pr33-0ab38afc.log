@@ -1,3 +1,6 @@
+# gate: scripts/verify_disposable_postgres.py --bin-dir /opt/homebrew/opt/postgresql@17/bin --full-gate (runs make verify-ci)
+# commit: 0ab38afc2024554b4752a615dc50e44770401e18 (clean checkout, git status empty; header written by the run)
+# run: 2026-10-11T05:04:37Z on matormini
 Disposable server: PostgreSQL 17.11 (Homebrew) on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit
 NEWSROOM_FORBID_SKIPS=1 /Library/Developer/CommandLineTools/usr/bin/make verify
 project environment ok: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeonewsroom/.venv
@@ -16,7 +19,7 @@ tests/test_editorial_postgres.py: 8 warnings
     util.warn_deprecated(
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-165 passed, 10 warnings in 3.43s
+165 passed, 10 warnings in 3.01s
 uv run --locked --no-sync alembic upgrade head --sql >/dev/null
 INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
 INFO  [alembic.runtime.migration] Generating static SQL
@@ -36,7 +39,7 @@ Successfully built dist/zeo_newsroom-0.1.0.dev0-py3-none-any.whl
 uv run --locked --no-sync python scripts/check_distribution.py
 
 [notice] A new release of pip is available: 25.3 -> 26.2.1
-[notice] To update, run: /private/tmp/claude-501/zeo-newsroom-wheel-fz7d4851/venv/bin/python -m pip install --upgrade pip
+[notice] To update, run: /private/tmp/claude-501/zeo-newsroom-wheel-skhw1y3x/venv/bin/python -m pip install --upgrade pip
 verified zeo_newsroom-0.1.0.dev0-py3-none-any.whl
 uv export --locked --format requirements-txt --all-groups --no-emit-project \
 		--no-header -o dist/requirements-locked.txt >/dev/null
@@ -57,3 +60,4 @@ uv run --locked --no-sync zeo-newsroom doctor --json
   }
 }
 Disposable PostgreSQL stopped; temporary data removed on exit.
+# exit: 0
