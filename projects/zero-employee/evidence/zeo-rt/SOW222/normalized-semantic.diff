@@ -1,0 +1,161 @@
+--- normalized-reviewed-pair
++++ normalized-freeze73
+@@ -577,24 +577,23 @@
+ 
+ The host administrator is a separate trust assumption, which this contract doesn't claim to exclude. Until these hold, the operations in §4 answer 503 `{"code": "unavailable", "reason": "not_enrolled"}` (draft 17).
+ 
+-## 9. Questions
+-
+-1. **Answered by decision 3:** results, not tokens. No token leaves the Broker, and zeocore's token commands are dropped.
+-2. **zeocore:** withdrawn (`ans_b663c446d1ecf9d2`, ZEOCORE-SOW-27). zeocore's `github publish`, `pr open` and `pr update` verbs from `ans_0fb4abf802381299` were never built, and are dropped. The seat command is `zeo`, behind the door. `zeocore invoke` stays the Broker client, for products that run zeocore, for operations not yet behind the door. Per ZEOCORE-SOW-27 rev b it is not a seat command, because seats use `zeo` (§2.5).
+-3. **RT:** do P1 to P6 close G1 to G6?
+-4. **zeonewsroom:** do you need any of this?
+-5. **Answered by decision 4:** gates are CI required checks, run by Pomar's CI. **Pomar:** can your CI meet §5.5's four conditions for each gated repository, and with which App id?
+-6. **RT:** does the fork retargeting (W1 to W4) keep your G and K requirements, including the numeric pins, fork-owner identity, gold PR-permission separation, fork-head inventory and cross-repository head binding?
+-
+-7. **For the operator, through the Architect (decision 5):** creating a PR in gold needs `pull_requests: write` on gold, which means each seat App must also be installed on gold's account, without `contents: write`. Is that intended? If not, PRs would have to be opened by another identity, and 1.4 would drop `pr.open` and `pr.update`.
+-
+-8. **Answered** (zeocore `ans_b663c446d1ecf9d2`, the Architect `ans_cddb2f4e77ff530a`): `zeo` is the one seat command. zeocore supplies the client library `zeo` may use, and offers no second seat command.
+-9. **RT:** do §2.2.1's host adoption, seat authenticator and `os_bindings`, §5.3's two-subject fences and §2.2.2's identity close R1 to R3? Qualification is your proposal in `ans_e2b40d9b78356b74` §9.9: the exact signed release and configuration under the adopted door, holder and seat principals, including ENG-UK to the same door. A recording double proves adapter behaviour only.
+-10. **Answered** (the Architect, `ans_cddb2f4e77ff530a`, `ans_203691bdb0266769`): the door covers every Broker operation a seat calls. §2.5 states the rule for all operations now. GitHub is carried first, and the others follow in their own drafts.
+-11. **For the operator, through the Architect (§2.4):** a read-only App for services (for the Newsroom intake), installed on the masthead accounts (profrod-site, rasa.community, and later others) on named repositories only. Which App, and will it be installed?
+-12. **Answered** (zeonewsroom, `ans_0b3dcab183cb952e`): §2.4 fits. Discovery reads are added (EE9), so no per-site notification path is needed.
+-13. **Answered** (the Architect, `ans_67cd436413ab7059`): approved with lows, all folded in as HH1 to HH9.
+-14. **Answered** (the operator, through the Architect, `ans_b77391ed6700361b`): "Cut it now". Products lose the direct route for every class until each runs as its own service user (§2.5).
++## 9. Questions, as they stand at freeze
++
++Answered, and folded into this text:
++- results, not tokens (decision 3);
++- gates are CI required checks (decision 4);
++- `zeo` is the one seat command, and zeocore withdrew its seat verbs (ZEOCORE-SOW-27);
++- the door covers every operation, GitHub first (§2.5);
++- products are cut from the direct route ("Cut it now", §2.5);
++- the read-only services App (§2.4), which the operator accepted with the Newsroom intake as its first user;
++- RT's G, K, W, F, R, A, V and N findings, closed on paper.
++
++**Open dependencies.** Each blocks enrolment or use; none blocks this text.
++1. **For the operator (decision 5):** creating a PR in gold needs `pull_requests: write` on gold, so each seat App must also be installed on gold's account, without `contents: write`. If the operator says no, a 1.4.y removes `pr.open` and `pr.update`.
++2. **Pomar:** CI meeting §5.5's four conditions for each gated repository, with a pinned App id. Until then, a write gets `ci_gate_missing`.
++3. **The merger's own enforcement** (§7, RT F4): an unestablished dependency until its owner qualifies it.
++4. **RT's qualification:** the exact signed release and configuration under the adopted door, holder and seat principals, including a second host (§8). The recording double, zeoconnect #72, proves adapter behaviour only.
++5. **Owner adoption** of the service users (`zs-<product>`), the hosts and the seat users, under the operator's account model.
+ 
+ ## 10. Fixtures
+ 
+@@ -741,27 +740,9 @@
+    - an unadopted 1.2 grant gets `no_principal` for every operation;
+    - in every case custody isn't opened and no provider is called.
+ 
+-# Broker contract 1.4, draft 17, annex A: typed schemas for the front door, and the recording double
+-
+-**Status:** PROPOSED, 2026-10-11. This annex belongs to `1.4-github-keymaster-draft-17.md` and freezes with it. It replaces every earlier annex, the last being draft 16's (org `154fdbdd`, sha256 `b14ae886…`). It changes only what draft 17's HH2 and HH5 to HH10 need:
+-- `fork.sync`;
+-- the closed 503;
+-- the aligned status list;
+-- `GET /v1/github/receipts` in A.1;
+-- result binding per operation;
+-- `quota_refusal` feed items;
+-- the 32-character key;
+-- the `broker_reported` label.
+-
+-Everything else is as in draft 16's annex.
+-
+-Where it conflicts with draft 17, draft 17's prose governs, and the conflict is a defect in this annex. Cite this file's commit and sha256 together with draft 17's. Both are review candidates until 1.4 freezes.
+-
+-**Conventions:**
+-- JSON Schema 2020-12.
+-- **Every object at every depth is closed** (`additionalProperties: false`), including `arguments`, `result`, `normalized_error` and `receipt`. An unknown field anywhere is refused: the Broker answers 422 to a request, and the door refuses to expose a response (A.4).
+-- `maxLength` counts Unicode code points and is advisory. **Byte bounds are binding:** they are stated in prose, checked on the UTF-8 encoding, and checked again on the serialised request as sent (A.1).
+-- The shared definitions are in `zeoconnect:1.4:common`. Every other schema refers to them.
++# Annex A: typed schemas for the front door, and the recording double
++
++Schemas are JSON Schema 2020-12. Every object at every depth is closed (`additionalProperties: false`). `maxLength` counts code points and is advisory. The byte bounds in A.1 are binding. Where this annex and sections 1 to 10 differ, sections 1 to 10 govern.
+ 
+ ## A.1 Transport and caller binding (door to Broker)
+ 
+@@ -1194,7 +1175,7 @@
+ 
+    For a stored answer submitted by a predecessor door, the door holds the predecessor's snapshot in the persisted intent (A.5), or else it has only the original `on_behalf_of`.
+    - **With the snapshot,** the door records `receipt.door` as the predecessor, labelled `locally_matched`.
+-   - **Without it,** `receipt.door` must be a well-formed door subject. The door records it as the predecessor, labelled **`broker_reported`** (draft 17 HH9): historical attribution the Broker reported under the authenticated, current-authority read path, not history the door matched itself.
++   - **Without it,** `receipt.door` must be a well-formed door subject. The door records it as the predecessor, labelled **`broker_reported`** (freeze record): historical attribution the Broker reported under the authenticated, current-authority read path, not history the door matched itself.
+ 
+    The door never requires the receipt's door to be itself. Neither label rewrites an intent or authorises an effect. Current lookup authority is the Broker's admission check, separate from these comparisons.
+ 5. **`resolve`, layer by layer.** The outer response is checked against the `resolve` request's own snapshot: its operation, digest and key, and its fresh subjects as in check 3. The nested `stored` is checked against the **target** intent's original snapshot, as in checks 1, 2 and 4, never against the outer request's.
+@@ -1228,35 +1209,52 @@
+ 
+ ### A.4.5 Refusals before a claim
+ 
+-These are §4's HTTP answers: 426, 422, 401, 403, 409, 413, 429 and 503. Each body is closed:
+-
+-```json
+-{"$id": "zeoconnect:1.4:refusal", "type": "object", "additionalProperties": false, "required": ["code"],
+- "properties": {"code": {"enum": ["invalid_request", "github_scope_refused", "stopped", "idempotency_conflict", "request_too_large",
+-                                  "protocol_incompatible", "rate_limited", "unavailable", "fork_diverged"]},
+-                "reason": {"enum": ["on_behalf_of_invalid", "door_request_id_invalid", "body_invalid", "capability_missing",
+-                                    "door_required", "not_door_listed", "seat_host_unqualified", "no_principal", "stale_incarnation",
+-                                    "role_not_bound", "repository_not_in_role", "operation_not_in_role", "ref_outside_prefix",
+-                                    "principal_not_isolated", "reserved_app", "ref_held", "ref_unresolved", "ci_gate_missing",
+-                                    "ruleset_unverified", "header_missing", "header_duplicated", "version_unsupported",
+-                                    "not_enrolled", "github_unavailable", "app_identity_unverified"]},
+-                "scope": {"enum": ["github"]},
+-                "retry_after_s": {"type": "integer", "minimum": 1, "maximum": 3600},
+-                "subject": {"enum": ["door", "host", "effective"]}},
+- "allOf": [{"if": {"properties": {"code": {"const": "github_scope_refused"}}}, "then": {"required": ["reason", "subject"]}},
+-           {"if": {"properties": {"code": {"const": "invalid_request"}}}, "then": {"required": ["reason"]}},
+-           {"if": {"properties": {"code": {"const": "rate_limited"}}}, "then": {"required": ["retry_after_s"]}},
+-           {"if": {"properties": {"code": {"const": "stopped"}}}, "then": {"required": ["scope"]}},
+-           {"if": {"properties": {"code": {"const": "unavailable"}}}, "then": {"required": ["reason"], "properties": {"reason": {"enum": ["not_enrolled", "github_unavailable"]}}}}]}
+-```
+-
+-The door passes a refusal to the seat unchanged.
++These are §4's HTTP answers: 426, 422, 401, 403, 409, 413, 429 and 503. Each body is closed, and matches exactly one branch. The three base-contract bodies keep the base contract's fixed text, so a strict client accepts what the Broker already sends (RT, freeze).
++
++```json
++{"$id": "zeoconnect:1.4:refusal", "oneOf": [
++  {"$ref": "#/$defs/door_refusal"}, {"$ref": "#/$defs/unauthorized"},
++  {"$ref": "#/$defs/protocol"}, {"$ref": "#/$defs/stopped"}],
++ "$defs": {
++  "door_refusal": {"type": "object", "additionalProperties": false, "required": ["code"],
++   "properties": {"code": {"enum": ["invalid_request", "github_scope_refused", "idempotency_conflict", "request_too_large",
++                                    "rate_limited", "unavailable", "fork_diverged"]},
++                  "reason": {"enum": ["on_behalf_of_invalid", "door_request_id_invalid", "body_invalid", "capability_missing",
++                                      "door_required", "not_door_listed", "seat_host_unqualified", "no_principal", "stale_incarnation",
++                                      "role_not_bound", "repository_not_in_role", "operation_not_in_role", "ref_outside_prefix",
++                                      "principal_not_isolated", "reserved_app", "ref_held", "ref_unresolved", "ci_gate_missing",
++                                      "ruleset_unverified", "not_enrolled", "github_unavailable", "app_identity_unverified"]},
++                  "retry_after_s": {"type": "integer", "minimum": 1, "maximum": 3600},
++                  "subject": {"enum": ["door", "host", "effective"]}},
++   "allOf": [{"if": {"properties": {"code": {"const": "github_scope_refused"}}}, "then": {"required": ["reason", "subject"]}},
++             {"if": {"properties": {"code": {"const": "invalid_request"}}}, "then": {"required": ["reason"]}},
++             {"if": {"properties": {"code": {"const": "rate_limited"}}}, "then": {"required": ["retry_after_s"]}},
++             {"if": {"properties": {"code": {"const": "unavailable"}}}, "then": {"required": ["reason"], "properties": {"reason": {"enum": ["not_enrolled", "github_unavailable"]}}}}]},
++  "unauthorized": {"type": "object", "additionalProperties": false, "required": ["detail"],
++   "properties": {"detail": {"const": "device authorization is unavailable"}}},
++  "protocol": {"type": "object", "additionalProperties": false, "required": ["code", "reason", "required"],
++   "properties": {"code": {"const": "protocol_incompatible"},
++                  "reason": {"enum": ["header_missing", "header_duplicated", "version_unsupported"]},
++                  "required": {"const": "ZEOconnect-Protocol-Version: 1"}}},
++  "stopped": {"type": "object", "additionalProperties": false, "required": ["code", "control", "scope"],
++   "properties": {"code": {"const": "stopped"}, "control": {"enum": ["admission", "dispatch", "refresh"]},
++                  "scope": {"const": "github"}}}
++ }}
++```
++
++The branches are mutually exclusive:
++- only `unauthorized` has no `code`;
++- `protocol` and `stopped` each have a `code` that the `door_refusal` branch's enum doesn't contain.
++
++`401` is base §9's body, word for word. `426` is base §3's. `stopped` is base §9's, with `scope` `github`.
++
++The door passes a refusal to the seat unchanged. `stopped` with scope `github` is the operator's kill switch (§2.2.4).
+ 
+ **Without the door capability (§2.5).** A seat grant calling directly, without `ZEOconnect-Capabilities: github-keymaster`, gets the shapes zeocore's 1.2 client already parses:
+ - on `:invoke`, 200 base §6 `HostedOperationResponse` with `status: failed_safe` and `normalized_error {code: "REQUEST_REFUSED", message: "door_required"}`;
+ - elsewhere, 403 `{"code": "door_required"}`.
+ 
+-These are base-contract shapes, not this annex's. Neither is ever sent to the door. `stopped` with scope `github` is the operator's kill switch (§2.2.4).
++These are base-contract shapes, not this annex's. Neither is ever sent to the door.
+ 
+ ### A.4.6 The receipt feed (§2.2.4)
+ 

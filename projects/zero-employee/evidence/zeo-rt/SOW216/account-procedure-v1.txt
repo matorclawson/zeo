@@ -1,0 +1,50 @@
+NEWSROOM INTAKE SERVICE ACCOUNT: STEP 2 PROCEDURE FOR REVIEW
+Created 2026-10-12. Status REVIEW COPY, NOT EXECUTED, NOT AN INSTALLATION RECEIPT.
+
+Scope and owner
+The Operator has chosen kind app/name zeonewsroom-intake, service account zs-newsroom-intake, and the Mac mini for both intake and DB (Architect ans_d12eb2d179000c09, filed SOW215). This is a product service, not actor za-zeonewsroom. RT prepares this procedure; Architect reviews it and presents its exact completed parameters to the Operator. Only the Operator executes privileged account changes in their own attended admin session. This procedure does not install a product, create a Broker principal/grant, inspect/import a credential, or run a consent probe. No generic zeo-provision service verb is claimed implemented.
+
+Release gate for this review copy
+It is not yet an executable operator packet. Before use, freeze a completed non-secret allocation manifest naming the exact Mac mini host identity, approved unused UID and primary GID, new native GeneratedUID, private home, Operator allocation authority, reservation/receipt location and procedure digest. Numeric values are measured and reserved at execution, never taken from SOW52's September census. Host/account incarnations and Broker principal ids are assigned by their adopted authorities after readbacks; a native GeneratedUID is not silently equated to the Broker's numeric account_incarnation. The procedure below specifies the actual native changes, but deliberately supplies no invented UID/GID or home already claimed to exist.
+
+1. Attended preflight and reservation, before any mutation
+The Operator runs metadata-only native reads: /usr/sbin/scutil --get ComputerName and LocalHostName, /usr/bin/uname -m, /usr/bin/dscl . -list /Users UniqueID, /usr/bin/dscl . -list /Groups PrimaryGroupID; also resolves the chosen name and numbers on /Search to detect directory-service collisions, not just local accounts. An unavailable datasource or ambiguous result is an error, not 'unused'. Search GroupMembership for the new name to reject orphan memberships that would silently give it privileges.
+
+Review and reserve both identifiers against the owner-adopted allocation history, including retired reservations; acquire its exclusive provision lock. The existing authoritative ledger path and reservation verb, or a reviewed first-ledger bootstrap, are prerequisites, not a second ledger invented here. Capture a fresh native UUID using /usr/bin/uuidgen in that attended session and reserve it with the manifest. Check that the proposed home and its ancestors are real directories with enforced ownership, no symlinks or actor write access; require the new home not to exist. The home is on the internal disk, proposed /Users/zs-newsroom-intake, not an external volume requiring new consent. Re-read absence and reservation immediately before creation. On collision, stop; never use dscl -create to modify an existing principal.
+
+2. Create only the approved new group and disabled account
+The following is the native command sequence for review, to run only within the reserved transaction with the completed variables. It is a command template, not a request for the actor to run sudo. Each command's exit status must be checked. svc_name is fixed to zs-newsroom-intake; svc_uid, svc_gid, svc_uuid and svc_home come only from the frozen Operator allocation manifest. Do not repurpose HOME, TMPDIR or any system variable.
+
+/usr/bin/dscl . -create "/Groups/$svc_name"
+/usr/bin/dscl . -create "/Groups/$svc_name" PrimaryGroupID "$svc_gid"
+/usr/bin/dscl . -create "/Groups/$svc_name" RealName 'Zeo Newsroom intake service'
+/usr/bin/dscl . -create "/Users/$svc_name"
+/usr/bin/dscl . -create "/Users/$svc_name" IsHidden 1
+/usr/bin/dscl . -create "/Users/$svc_name" UserShell /usr/bin/false
+/usr/bin/dscl . -create "/Users/$svc_name" Password '*'
+/usr/bin/dscl . -create "/Users/$svc_name" AuthenticationAuthority ';DisabledUser;'
+/usr/bin/dscl . -create "/Users/$svc_name" GeneratedUID "$svc_uuid"
+/usr/bin/dscl . -create "/Users/$svc_name" RealName 'Zeo Newsroom intake service'
+/usr/bin/dscl . -create "/Users/$svc_name" NFSHomeDirectory "$svc_home"
+/usr/bin/dscl . -create "/Users/$svc_name" PrimaryGroupID "$svc_gid"
+/usr/bin/dscl . -create "/Users/$svc_name" UniqueID "$svc_uid"
+/usr/bin/install -d -o "$svc_uid" -g "$svc_gid" -m 0700 "$svc_home"
+
+These are writes to a newly reserved account only. The '*' is the DirectoryServices disabled password marker, not a password supplied to -passwd. No password, login Keychain, OAuth flow, SSH key, sudoers exception, GUI session, mailbox route, entitlement or external-volume grant is created. The service must later be launched as its own user by the reviewed system LaunchDaemon, not by interactive login. There is no intake LaunchDaemon or service start in this step.
+
+3. Read back metadata and isolation before admission
+Use /usr/bin/dscl . -read "/Users/$svc_name" RecordName UniqueID PrimaryGroupID GeneratedUID UserShell NFSHomeDirectory IsHidden, /usr/bin/dscl . -read "/Groups/$svc_name" PrimaryGroupID, /usr/bin/id "$svc_name", and /usr/bin/stat -f '%u %g %Lp' "$svc_home". Compare every attribute with the frozen manifest. Never dump full user records, password hashes, credentials or AuthenticationAuthority contents. Check effective membership with /usr/sbin/dseditgroup -o checkmember -m "$svc_name" admin, staff and wheel; the expected semantic result is NOT MEMBER. An execution error is not a successful denial.
+
+The Operator's qualified readback path must run harmless internal-disk probes under this UID: its own private scratch file may be created/read; rodbot and the existing adopted actor users cannot read it; the intake cannot list those users' private homes; it cannot write the adopted Runtime, Door or holder binary/config/state paths; sudo -n true fails without prompting. The list of tested actor and protected-service paths comes from their actual adopted manifests, not guessed paths. Do not read a credential to prove denial. No internet/provider request or TCC consent-triggering external-volume open is part of these tests. Account metadata alone does not prove this boundary; record the actual probe results through the admitted readback path.
+
+4. Receipt, partial failure and resume
+Persist the allocation/reservation and each mutation stage durably under the owner-authorised ledger before advancing. Successful account creation yields a metadata-only CREATED_UNADMITTED receipt containing procedure/manifest digests, observed host identity, exact name/UID/GID/native UUID/home, owner/mode readbacks, membership results and isolation evidence pins. It contains no secrets. Leave the service stopped; the typed Broker binding and Door admission are subsequent acts.
+
+If any native command or readback fails, mark INCOMPLETE or READBACK_FAILED, retain the reservation and evidence, and keep the account disabled with no service unit. Do not delete the account/home, release/reuse the numbers, chmod another user's path or restart another service as cleanup. Resume only the same reserved manifest after verifying existing records match its exact native UUID and attributes; an unknown record is a collision requiring reconciliation. A recovery packet states the observed stage and exact proposed next mutation for review; blind re-running the create sequence is prohibited. Retirement remains separately reviewed and archive-preserving.
+
+5. What must return before the Operator can run it
+The review must settle the authoritative allocation-ledger/lock path and reservation operation, the actual chosen UID/GID and internal home, and the qualified isolation-readback route. Those are the three concrete unset implementation inputs. The public service naming and host choice are settled. Neither this procedure nor SOW52 proves a provisioning helper exists. Do not ask the Operator to create an account with guessed identifiers or a fabricated CLI.
+
+After a CREATED_UNADMITTED receipt is verified, step3 can owner-adopt the measured app OS binding and current host/account incarnations. Later steps separately enrol protected Door/holder credentials, read-only App installation/role, PostgreSQL peer map and immutable Newsroom release. Final provider admission is conditional on their qualification. The account's creation must never be advertised as a working Newsroom intake.
+
+Native references: local dscl(1), dseditgroup(8), launchd.plist(5) manuals; Apple Daemons and Services Programming Guide, Creating Launch Daemons and Agents: https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html . The archived launchd guide supports system-daemon placement; it is not a qualification of these unexecuted account changes.

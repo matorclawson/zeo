@@ -1,0 +1,358 @@
+{
+  "schema": "zeonewsroom-service-manifest/v0",
+  "status": "PROPOSED: an interface proposal until its consumers adopt it; nothing is built or installed",
+  "product": {
+    "value": "zeonewsroom-intake",
+    "evidence": "spec r3 sha256 7f6dcf84ba4119f99d9d9528964fa25503003d923769214bd289a4e62acb1bb3, section 4"
+  },
+  "owner": {
+    "value": "zeonewsroom (product owner); ZEO-RT (service user, door, host); the operator (adoption)",
+    "evidence": "Architect msg-architect-architect-zeonewsroom-first-product-principal-20261011-v1"
+  },
+  "typed_principal": {
+    "kind": {
+      "value": "app",
+      "evidence": "zeoconnect 1.4 draft 18, section 2.4"
+    },
+    "principal_id": {
+      "value": null,
+      "reason": "not enrolled; the owner adopts it in WEB after ZEO-RT qualifies the account"
+    },
+    "on_behalf_of": {
+      "value": "the app itself, filled in by the door from its kernel-observed OS binding",
+      "evidence": "1.4 section 2.4; ZEO-RT ans_30859908b1b219c4 item 3"
+    }
+  },
+  "host": {
+    "host": {
+      "value": "the Mac mini, for the intake and its database",
+      "evidence": "adopted (Architect ans_d12eb2d179000c09; ZEO-RT-SOW-215)"
+    },
+    "host_id": {
+      "value": null,
+      "reason": "not measured or adopted"
+    },
+    "os_binding": {
+      "user": {
+        "value": "zs-newsroom-intake",
+        "evidence": "adopted: the operator's zs-<product> naming (Architect ans_d12eb2d179000c09; ZEO-RT-SOW-215 6cd72e2a)"
+      },
+      "native_uuid": {
+        "value": null,
+        "reason": "no account exists"
+      },
+      "uid": {
+        "value": null,
+        "reason": "no account exists (eDSRecordNotFound on matormini, per ZEO-RT)"
+      },
+      "gid": {
+        "value": null,
+        "reason": "no account exists"
+      },
+      "home": {
+        "value": null,
+        "reason": "no account exists"
+      },
+      "incarnation": {
+        "value": null,
+        "reason": "not enrolled"
+      }
+    }
+  },
+  "immutable_release": {
+    "artifact": {
+      "value": "zeo-newsroom wheel at a vX.Y.Z tag, with requirements-locked.txt and SHA256SUMS, installed through zeocore release apply",
+      "evidence": "spec r2 section 2; ZEONEWSROOM-SOW-10"
+    },
+    "version": {
+      "value": null,
+      "reason": "no release exists; the first tag follows plan steps S1 and PR-8"
+    },
+    "wheel_sha256": {
+      "value": null,
+      "reason": "no release exists"
+    },
+    "lock_sha256": {
+      "value": null,
+      "reason": "no release exists"
+    },
+    "runtime": {
+      "value": "Python 3.14, as a uv tool pinned by the wheel digest",
+      "evidence": "pyproject.toml requires-python >=3.14"
+    },
+    "runtime_sha256": {
+      "value": null,
+      "reason": "no release exists"
+    },
+    "install_path": {
+      "value": null,
+      "reason": "set at install, outside any actor-writable path; owners and modes reported in the final manifest"
+    }
+  },
+  "config": {
+    "format": {
+      "value": "strict TOML, at most 64 KiB, no secrets",
+      "evidence": "spec r2 section 3"
+    },
+    "path": {
+      "value": null,
+      "reason": "set at install"
+    },
+    "sha256": {
+      "value": null,
+      "reason": "no config exists yet"
+    },
+    "mode": {
+      "value": "0600, owned by the service user",
+      "evidence": "spec r2 section 5"
+    }
+  },
+  "unit": {
+    "kind": {
+      "value": "system LaunchDaemon",
+      "evidence": "ZEO-RT ans_30859908b1b219c4 item 4"
+    },
+    "label": {
+      "value": "com.zeroemployeeorg.zeonewsroom.intake",
+      "evidence": "spec r2 section 4"
+    },
+    "user_name": {
+      "value": "zs-newsroom-intake",
+      "evidence": "adopted naming; the account is not yet created"
+    },
+    "program_arguments": {
+      "value": null,
+      "reason": "not installed; the actual absolute paths exist only after install"
+    },
+    "program_arguments_template": {
+      "status": "proposed template, not an actual value",
+      "shape": [
+        "{installed_executable}",
+        "intake",
+        "run",
+        "--config",
+        "{config_path}"
+      ]
+    },
+    "umask": {
+      "value": 63,
+      "evidence": "integer 63 = octal 077 (ZEO-RT item 4)"
+    },
+    "keep_alive": {
+      "value": {
+        "SuccessfulExit": false
+      },
+      "evidence": "spec r2 section 4"
+    },
+    "throttle_interval": {
+      "value": 30,
+      "evidence": "spec r2 section 4"
+    },
+    "plist_sha256": {
+      "value": null,
+      "reason": "no plist exists yet; complete bytes and digest at S1 and PR-8"
+    }
+  },
+  "filesystem": {
+    "actual": {
+      "value": null,
+      "reason": "no install exists; actual paths, owners and modes are reported in the final manifest"
+    },
+    "template": {
+      "status": "proposed template, not actual paths",
+      "entries": [
+        {
+          "role": "release, interpreter and venv",
+          "access": "read+execute",
+          "note": "outside actor-writable paths"
+        },
+        {
+          "role": "config file",
+          "access": "read",
+          "note": "mode 0600, owned by the service user"
+        },
+        {
+          "role": "log directory",
+          "access": "read+write",
+          "note": "bounded and rotated; no content bodies or secrets"
+        },
+        {
+          "role": "cache directory",
+          "access": "read+write",
+          "note": "bounded, default 512 MiB, pruned"
+        },
+        {
+          "role": "door transport",
+          "access": "connect",
+          "note": "exists only after the qualified transport"
+        },
+        {
+          "role": "PostgreSQL socket directory",
+          "access": "connect",
+          "note": "named by the database owner, on the Mac mini"
+        }
+      ]
+    }
+  },
+  "database": {
+    "route": {
+      "value": "PostgreSQL peer authentication over the Unix socket",
+      "evidence": "spec r2 section 5.1; ZEO-RT item 2"
+    },
+    "url": {
+      "value": null,
+      "reason": "the socket directory is named by the database owner"
+    },
+    "url_template": {
+      "status": "proposed template, not an actual value",
+      "shape": "postgresql+psycopg://zeonewsroom_intake@/zeonewsroom?host={socket_dir}"
+    },
+    "db_user": {
+      "value": "zeonewsroom_intake",
+      "evidence": "spec r2 section 5.1"
+    },
+    "grants": {
+      "value": "write only the intake's tables; read what a cycle needs; nothing on the editorial exchange tables; no DDL",
+      "evidence": "Architect ans_5e7d93640011cc6e"
+    },
+    "instance": {
+      "value": null,
+      "reason": "the database owner names it; on the Mac mini, as adopted, so peer auth is local"
+    },
+    "pg_hba_ident": {
+      "value": null,
+      "reason": "the database owner provides the reviewed mapping"
+    },
+    "credential": {
+      "value": null,
+      "evidence": "none on the preferred route; no Keychain password"
+    }
+  },
+  "transports": {
+    "github": {
+      "value": {
+        "via": "ZEO-RT door",
+        "operations": [
+          "github.pr.list",
+          "github.ref.read",
+          "github.contents.read",
+          "github.pr.read",
+          "github.checks.read"
+        ],
+        "writes": []
+      },
+      "evidence": "zeoconnect 1.4 drafts 14-18, section 2.4 read role"
+    },
+    "broker_classes_other_than_github_reads": {
+      "value": [],
+      "evidence": "spec r2 section 1"
+    },
+    "door_endpoint": {
+      "value": null,
+      "reason": "no qualified transport exists yet"
+    },
+    "credentials_held_by_intake": {
+      "value": [],
+      "evidence": "the door holds the Broker grant; the holder holds the App key (ZEO-RT item 3)"
+    }
+  },
+  "messenger": {
+    "sender": {
+      "value": "zeonewsroom-intake (proposed)",
+      "evidence": "spec r2 section 5.2; adopted only when zeomessenger provides an authenticated sender route"
+    },
+    "client": {
+      "value": null,
+      "reason": "the supported zmsg client version, pinned at S1"
+    },
+    "destination_policy": {
+      "value": "the producing seat of the piece only; at most one batched amend request per piece per cycle",
+      "evidence": "spec r2 section 1"
+    },
+    "mailbox_internals": {
+      "value": false,
+      "evidence": "never accessed"
+    }
+  },
+  "health": {
+    "verb": {
+      "value": null,
+      "reason": "not built; S1 implements it"
+    },
+    "verb_template": {
+      "status": "proposed template",
+      "shape": [
+        "zeo-newsroom",
+        "intake",
+        "health",
+        "--config",
+        "{config_path}"
+      ]
+    },
+    "progress_rule": {
+      "value": "last_completed_cycle_at advances every completed cycle; last_real_progress_at only on a new durable verdict or desk event (deduplicated by digest), null until there is one",
+      "evidence": "spec r3 section 6; ZEO-RT ans_2f2200ec6cee0e22 item 3"
+    },
+    "bounds": {
+      "value": {
+        "timeout_seconds": 10,
+        "max_output_bytes": 16384,
+        "lines": 1
+      },
+      "evidence": "spec r2 section 6"
+    },
+    "states": {
+      "value": [
+        "initialising",
+        "healthy",
+        "unhealthy"
+      ],
+      "evidence": "spec r2 section 6"
+    },
+    "fields": {
+      "value": [
+        "observed_at",
+        "state",
+        "last_completed_cycle_at",
+        "last_real_progress_at",
+        "checks[]",
+        "dependencies[]"
+      ],
+      "evidence": "spec r2 section 6"
+    },
+    "exit_codes": {
+      "value": {
+        "0": "healthy",
+        "20": "unhealthy or initialising",
+        "2": "bad config",
+        "1": "internal"
+      },
+      "evidence": "spec r2 section 6"
+    },
+    "consumers": {
+      "value": [],
+      "evidence": "none claimed; each owner wires and qualifies its own"
+    }
+  },
+  "qualification": {
+    "state": {
+      "value": "not started",
+      "evidence": "nothing built"
+    },
+    "required_before": {
+      "value": [
+        "S1 merged",
+        "PR-8 signed release",
+        "service user adopted",
+        "door transport qualified",
+        "read role and App installed on named repos",
+        "database peer map reviewed"
+      ],
+      "evidence": "ZEO-RT-SOW-213; Architect ans_5e7d93640011cc6e"
+    },
+    "readback": {
+      "value": null,
+      "reason": "at S1 and PR-8: exact source, release, lock and runtime digests, complete plist and config bytes, health bounds and readback results"
+    }
+  }
+}

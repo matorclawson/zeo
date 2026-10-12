@@ -1,0 +1,106 @@
+NEWSROOM INTAKE ACCOUNT PROCEDURE V3: LOWS APPLIED REVIEW COPY
+Created 2026-10-12. Status REVIEW COPY, NOT EXECUTABLE OR EXECUTED.
+Supersedes v2 f33e44bdf0600b483589808b9572571327b4047dc18c215b65efb44ed3a177da. Architect ans_3b9773ef2ecdb562 APPROVES v2 WITH LOWS as a review copy; this v3 applies those four lows. Neither records approval nor review-copy approval means executable approval.
+
+1. Fixed scope, completed-parameter gate and authority
+Adopted: kind app/name zeonewsroom-intake, product service user zs-newsroom-intake, Mac mini with colocated DB. No actor za-* account is reused. Only the Operator executes root actions through explicit attended sudo in their own admin session. The account is created disabled and unadmitted, with no service start, provider credentials, login Keychain, SSH key, SecureToken, FileVault enrolment or Broker authority. No generic privileged provisioner is claimed implemented.
+
+The executable packet must be frozen only after its qualified reservation and readback guards exist. It requires: actual adopted host identity; canonical decimal UID 450..499 and private primary GID 453..499; distinct new uppercase 8-4-4-4-12 hexadecimal user and group GeneratedUIDs; exactly /Users/zs-newsroom-intake; exact RealName 'Zeo Newsroom intake service'; owner-authorised allocation-ledger/lock/reservation operation; approved full effective-group baseline; approved identity/file-ownership census roots; SSH-policy evidence; and signed guard/readback executable plus configuration pins. Missing, null, malformed or unqualified inputs refuse before any mutation. No helper name/path/hash is fabricated here.
+
+User/group names and home are fixed constants, never caller-controlled paths. Validate canonical numeric representations before converting, rejecting signs, whitespace, exponent notation, leading zeroes and out-of-range values. Validate UUIDs as uppercase hexadecimal and unequal. The existing zeo-gateway UID/GID450, zeo-runtime UID/GID451 and zeo-seats GID452 were independently read as metadata on matormini in this review. Their reservations and all retired identifiers remain unavailable. A range is not an assignment; no fresh UID/GID has been selected.
+
+2. Complete collision and privilege census before reservation
+Metadata only: enumerate current local and search-policy users/groups by name, numeric id and GeneratedUID. An unavailable/ambiguous datasource is an error, never absence. Check the new service name on both user/group namespaces; UID among users; GID among groups and every user's PrimaryGroupID; both proposed UUIDs against users AND groups, including aliases and the owner-adopted historical allocation ledger. Reject duplicates or prior/retired reservations.
+
+Check GroupMembership by name AND GroupMembers/NestedGroups by the relevant user/group GUIDs. Capture effective id groups and their UUID/id/name mapping, including nested/intrinsic memberships. Do not presume admin/staff/wheel alone defines privilege or that the current host's _lpoperator/sharepoint groups are safe. The completed packet declares the exact allowed effective group set and justifies inherited groups; any unreviewed extra group is a failed readback. The procedure never silently edits another principal's groups.
+
+The Operator's admitted bounded metadata scanner checks for existing files owned by the candidate UID OR GID over the host's declared ownership-enforcing allocation roots, including relevant mounted data volumes, without reading file contents or uploading file names. Record completion, error status, counts and evidence digests. Any hit, incomplete root census or unqualified/consent-dependent scan holds allocation. Do not run an external-volume consent probe from the actor session. Existing ownership roots and the qualified scanner must be supplied, not guessed; a local dscl absence result is insufficient. This step may not delete/chown discovered files.
+
+Reserve the UID/GID and both native GUIDs durably under the authoritative host ledger and its exclusive lock before mutation. Every group/account mutation is attached to that exact manifest and reservation. Recheck current lock ownership, non-symlink/type/mode, manifest digest, reservation and namespace absence immediately before EACH initial dscl -create. dscl has no exclusive create; the lock/guard and fresh checks are the exclusivity boundary. A lock may not be removed/reclaimed on PID-only evidence. Foreign root administrators remain the trusted boundary.
+
+3. SSH admission precondition
+Before creation, obtain bounded owner readback of the actual Remote Login configuration and effective service-access policy. This host was reported to have no com.apple.access_ssh allow-group, which means absence cannot be treated as denial. Require either Remote Login disabled, or a reviewed explicit allowed-users/service-access policy whose nested membership excludes this service, or an owner-adopted explicit SSH deny for this exact service validated against the effective sshd policy. Password-disabled and /usr/bin/false are additional account controls, not a substitute for this SSH check. If this prerequisite is missing, hold the creation packet. No global SSH policy is changed by this account procedure; changes affecting current sessions need their own reviewed Operator act. Never disable the Operator's access as cleanup.
+
+4. Native mutation sequence, with explicit sudo
+This is the exact command TEMPLATE behind the release gate, not an executable script today. The qualified guard validates the complete frozen manifest and exclusive reservation before these commands; it is not an invented zeo CLI. svc_name is fixed to zs-newsroom-intake and svc_home to /Users/zs-newsroom-intake. svc_uid, svc_gid, svc_user_uuid and svc_group_uuid are validated/reserved Operator inputs, not environment defaults. No HOME/TMPDIR or system variable is repurposed. Every exit status is checked and each stage is receipted before proceeding. There is no fall-through after a failed guard or native command.
+
+Immediately recheck the guard before the first group creation:
+sudo /usr/bin/dscl . -create "/Groups/$svc_name"
+sudo /usr/bin/dscl . -create "/Groups/$svc_name" GeneratedUID "$svc_group_uuid"
+sudo /usr/bin/dscl . -create "/Groups/$svc_name" PrimaryGroupID "$svc_gid"
+sudo /usr/bin/dscl . -create "/Groups/$svc_name" RealName 'Zeo Newsroom intake service'
+
+Immediately recheck the guard before the first user creation, including that the group matches the reserved group GUID:
+sudo /usr/bin/dscl . -create "/Users/$svc_name"
+sudo /usr/bin/dscl . -create "/Users/$svc_name" IsHidden 1
+sudo /usr/bin/dscl . -create "/Users/$svc_name" UserShell /usr/bin/false
+sudo /usr/bin/dscl . -create "/Users/$svc_name" Password '*'
+sudo /usr/bin/dscl . -create "/Users/$svc_name" AuthenticationAuthority ';DisabledUser;'
+sudo /usr/bin/dscl . -create "/Users/$svc_name" GeneratedUID "$svc_user_uuid"
+sudo /usr/bin/dscl . -create "/Users/$svc_name" RealName 'Zeo Newsroom intake service'
+sudo /usr/bin/dscl . -create "/Users/$svc_name" NFSHomeDirectory "$svc_home"
+sudo /usr/bin/dscl . -create "/Users/$svc_name" PrimaryGroupID "$svc_gid"
+sudo /usr/bin/dscl . -create "/Users/$svc_name" UniqueID "$svc_uid"
+
+UniqueID remains LAST among the account attributes. Do not use -passwd, sysadminctl -addUser or createhomedir. The Password '*' above is the literal disabled marker, not a shared password.
+
+Recheck the fresh reserved home and its safe ancestors; then exclusively create it:
+sudo /bin/mkdir -m 0700 "$svc_home"
+
+Capture and durably retain the freshly created directory device/inode/type, then recheck it IMMEDIATELY before chown:
+sudo /usr/bin/stat -f '%d %i %HT %u %g %Lp' "$svc_home"
+
+The qualified guard compares this exact directory device/inode/type to the post-mkdir receipt and safe parent, refusing a changed entry. Then:
+sudo /usr/sbin/chown -h "$svc_uid:$svc_gid" "$svc_home"
+
+-h additionally prevents ownership change through a substituted symlink. A symlink or any changed inode is refused; -h is not permission to adopt it.
+
+mkdir must fail if the home exists, including a symlink. It is not replaced by install -d. chown is permitted only on the directory just created in this transaction, with its recorded inode/type and verified parent; no recursive chown, no adoption of pre-existing content. A failure between mkdir/chown is INCOMPLETE and resumable by the same manifest/inode, not permission to chown an arbitrary existing path.
+
+5. Readbacks, disabled-account proof and complete groups
+Explicit native commands for the completed packet (still behind the qualified release gate):
+sudo /usr/sbin/scutil --get ComputerName
+sudo /usr/sbin/scutil --get LocalHostName
+sudo /usr/bin/dscl . -read "/Users/$svc_name" RecordName UniqueID PrimaryGroupID GeneratedUID UserShell NFSHomeDirectory IsHidden RealName
+sudo /usr/bin/dscl . -read "/Groups/$svc_name" RecordName PrimaryGroupID GeneratedUID RealName
+sudo /usr/bin/id "$svc_name"
+sudo /usr/bin/stat -f '%d %i %HT %u %g %Lp' "$svc_home"
+
+Source of new native GUIDs in the attended reservation step: run /usr/bin/uuidgen TWICE, reserve each output after the strict uppercase-format and cross-namespace uniqueness checks, and bind both to the manifest. They are not copied from zeo-runtime or another account and are not fabricated before reservation. scutil's human labels are native host readbacks, not replacements for an adopted authenticated host_id/key/incarnation.
+
+Designated disabled-marker read (captured in the qualified guard, never dumped as raw output to peer logs):
+sudo /usr/bin/dscl . -read "/Users/$svc_name" Password AuthenticationAuthority RealName
+Compare to '*', ';DisabledUser;' and the exact frozen RealName; emit booleans/fixed error only. This is limited to the new reserved account and those designated metadata attributes. ShadowHashData is not requested by this command: the separate qualified attribute-key enumeration must prove absence without retrieving any value.
+
+Explicit expected effective group baseline:
+- the private group zs-newsroom-intake, actual reserved primary GID and group GUID;
+- everyone: GID12, GUID ABCDEFAB-CDEF-ABCD-EFAB-CDEF0000000C;
+- localaccounts: GID61, GUID ABCDEFAB-CDEF-ABCD-EFAB-CDEF0000003D;
+- _lpoperator: GID100, GUID ABCDEFAB-CDEF-ABCD-EFAB-CDEF00000064;
+- com.apple.sharepoint.group.1: GID701, GUID F483AAB5-21C0-4571-AE3F-9451D64BACFC;
+- com.apple.sharepoint.group.2: GID702, GUID 03879FB6-13D7-4B86-8CED-6324BF68E1CE.
+
+Basis/justification: Architect's approved-with-lows review names these inherited baseline entries. Metadata-only id/dscl reads independently show this same five-group inheritance for both existing gateway/runtime service accounts. They are existing host membership policy, not new group additions in this procedure. Their inclusion does not grant Newsroom an additional application capability or waive private-home/protected-path denials; the completed packet still verifies the exact expected set and effective filesystem access. No other group is accepted by analogy, especially admin/staff/wheel. Actual intake membership stays UNKNOWN until the new account exists and its own id/UUID mapping is measured. If any baseline name/id/GUID or access condition has drifted, hold and reconcile the completed packet; do not rewrite global membership.
+
+Native metadata reads include RecordName, UniqueID, PrimaryGroupID, GeneratedUID, UserShell, NFSHomeDirectory, IsHidden and RealName, and group PrimaryGroupID/GeneratedUID/RealName. Compare to the frozen manifest. Read back Password as exactly the '*' marker and AuthenticationAuthority as exactly ';DisabledUser;'. These two designated account attributes are authorised metadata of the new reserved account for this check; the verifier returns booleans and fixed reasons, not unexpected attribute values. Do not dump full directory records or print hashes/credential material.
+
+Prove ShadowHashData ABSENT by attribute-key enumeration through the qualified DirectoryServices/OpenDirectory verifier: do not retrieve or print ShadowHashData's value. Missing-record/access errors are not absence. Compare the FULL effective id group set against the reviewed expected set and GUID mapping, including inherited memberships, then repeat the SSH exclusion readback. A drift or unknown group holds admission.
+
+Use sudo /usr/sbin/sysadminctl -secureTokenStatus "$svc_name" 2>&1 as a bounded READ only (capture stderr as well as stdout; the status is normally on stderr): require DISABLED for this exact account. Use bounded sudo /usr/bin/fdesetup list readback to confirm this account/native GUID absent from FileVault; record only its matching/absence verdict, not other users' enrollment inventory in peer mail. Neither command changes SecureToken or FileVault. Errors, ambiguous localisation/parsing or unexpected enrolment hold readiness rather than being labelled passed.
+
+Compare home owner/primary group/mode0700 and recorded inode. The admitted isolation verifier exercises harmless INTERNAL-DISK probes as this UID and the adopted actor UIDs: own scratch is accessible only to the service; other private homes deny access; Runtime/Door/holder binary/config/state paths deny writes; sudo -n true denies without prompting. Actual protected paths and actor identities come from their adopted manifests. Do not open a credential to demonstrate denial. Do not rely on account metadata or launchd presence as the kernel-identity proof.
+
+6. Durable receipt, partial failure and identity
+Each completed stage is durable under the exclusive authoritative ledger. Success is CREATED_UNADMITTED only. Its receipt pins manifest/procedure/guard, host identity, exact user/group names and native GUIDs, UID/GID/home and inode/owner/mode, disabled/ShadowHash/SecureToken/FileVault/group/SSH booleans, and isolation evidence digests. No grant or key is present. Keep the service stopped.
+
+On failure mark INCOMPLETE or READBACK_FAILED, keep the reservation and disabled account, and retain stage evidence. No deletion, UID/GID/GUID reuse, recursive permission change, global service restart or foreign lock recovery. Resume the SAME manifest only after exact UUID/attribute/inode comparison and fresh exclusive lock checks; name the precise remaining mutations in a reviewed recovery packet. Unknown existing records are collisions, never repaired by blindly re-running -create.
+
+For later os_binding, retain actual adopted host identity/incarnation, RecordName, UniqueID and native GeneratedUID, plus the separately owner-assigned account incarnation. Native GUID and account_incarnation are not interchangeable. The host authenticator must observe the live caller's kernel peer UID (getpeereid or qualified audit-token route) and resolve it uniquely to that current adopted account/host record. A DirectoryServices record or remote claimed UID alone is insufficient. Revocation/replacement must invalidate the previous binding.
+
+7. Next-step interfaces named now, still conditional
+PostgreSQL: retain the product owner's existing DB role zeonewsroom_intake (underscores, no hyphen quoting needed). The reviewed pg_ident map is exact service name zs-newsroom-intake -> zeonewsroom_intake, with a matching 'local ... peer map=<adopted map name>' pg_hba entry. Do not silently rename the DB role to an OS account name. The DB owner supplies the exact instance, socket path, filesystem group and grants. A proposed dedicated socket directory is /private/var/run/zeo-newsroom-db, mode0750, owned by the actual DB service with a reviewed connect group; socket permissions0770 and peer auth. This is a proposed path/mode, NOT installed facts. Creating/changing it and the server's socket configuration is the DB owner's separately reviewed act, not this account packet. Refuse a guessed/unsafe/mismatched actual socket. Only the intake's tables are writable; no DDL/editorial exchange grant.
+
+launchd: the later reviewed system LaunchDaemon explicitly sets BOTH UserName and GroupName to zs-newsroom-intake, absolute immutable executable/configuration and decimal Umask63. Its qualified start readback checks the actual running process UID/GID and its live peer UID, not a plist/PID alone. No unit is installed or bootstrapped in step2. Broker read-role, protected holder App key and Door grant/host route remain separate prerequisites. The intake gets neither bearer nor App key.
+
+8. Remaining release-gate inputs
+The authoritative ledger/lock/reservation implementation and signed guard/readback route remain absent as established facts. The actual unused IDs/GUIDs and adopted census/group/SSH evidence are still needed. This v2 addresses the requested procedure defects but does not convert unqualified templates into an Operator-ready command. Architect must review this exact packet before the completed executable procedure is put to the Operator. Naming and physical host are already decided, not asked again.
