@@ -1,0 +1,228 @@
+// Package verdict is verdict/v1: one reviewer's verdict on one PR head, signed with ed25519. The signature covers a
+// fixed domain prefix and the verdict's exact bytes, so nothing is re-encoded before it is checked, and the bytes are
+// decoded strictly only after the signature holds.
+package verdict
+
+import (
+	"bytes"
+	"crypto/ed25519"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"regexp"
+	"time"
+)
+
+// Domain prefixes every signed message, so a verdict signature can't be replayed as any other signed object.
+const Domain = "zeocouncil-verdict-v1\n"
+
+// Verdicts.
+const (
+	Approve        = "approve"
+	RequestChanges = "request_changes"
+	Comment        = "comment"
+)
+
+// Reviewer roles. An elder's verdict comes from an adviser session that zeo-rt attests; a delegate's comes from the
+// Architect during the r15 interim.
+const (
+	RoleElder    = "elder"
+	RoleDelegate = "delegate"
+)
+
+// Finding is one point a reviewer makes.
+type Finding struct {
+	Severity string `json:"severity"`
+	Path     string `json:"path,omitempty"`
+	Line     int    `json:"line,omitempty"`
+	Text     string `json:"text"`
+}
+
+// Reviewer names who produced the verdict, with what and from which packet.
+type Reviewer struct {
+	Role         string `json:"role"`
+	Identity     string `json:"identity"`
+	Model        string `json:"model"`
+	Session      string `json:"session"`
+	PacketDigest string `json:"packet_digest"`
+}
+
+// Verdict is verdict/v1.
+type Verdict struct {
+	V        int       `json:"v"`
+	Kind     string    `json:"kind"`
+	Repo     string    `json:"repo"`
+	RepoID   int64     `json:"repo_id"`
+	PR       int       `json:"pr"`
+	Head     string    `json:"head"`
+	BaseRef  string    `json:"base_ref"`
+	Verdict  string    `json:"verdict"`
+	Findings []Finding `json:"findings"`
+	Reviewer Reviewer  `json:"reviewer"`
+	IssuedAt string    `json:"issued_at"`
+}
+
+// Envelope is a signed verdict as it travels: the verdict's exact bytes, the signing key's id and the signature.
+type Envelope struct {
+	Verdict json.RawMessage `json:"verdict"`
+	KeyID   string          `json:"key_id"`
+	Sig     string          `json:"sig"`
+}
+
+// Key is one trusted public key and the role it may sign for.
+type Key struct {
+	ID     string `json:"id"`
+	Role   string `json:"role"`
+	Public string `json:"public"` // base64 of the 32-byte ed25519 public key
+}
+
+var (
+	sha40  = regexp.MustCompile(`^[0-9a-f]{40}$`)
+	repoRE = regexp.MustCompile(`^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$`)
+)
+
+// Validate checks a verdict's fields.
+func (v Verdict) Validate() error {
+	switch {
+	case v.V != 1:
+		return fmt.Errorf("v is %d, want 1", v.V)
+	case v.Kind != "pr_review":
+		return fmt.Errorf("kind %q, want pr_review", v.Kind)
+	case !repoRE.MatchString(v.Repo) || v.RepoID <= 0 || v.PR <= 0:
+		return errors.New("bad repo, repo_id or pr")
+	case !sha40.MatchString(v.Head):
+		return errors.New("head must be a full 40-hex sha")
+	case v.BaseRef == "":
+		return errors.New("base_ref is empty")
+	case v.Verdict != Approve && v.Verdict != RequestChanges && v.Verdict != Comment:
+		return fmt.Errorf("unknown verdict %q", v.Verdict)
+	case v.Reviewer.Role != RoleElder && v.Reviewer.Role != RoleDelegate:
+		return fmt.Errorf("unknown reviewer role %q", v.Reviewer.Role)
+	case v.Reviewer.Identity == "" || v.Reviewer.Model == "" || v.Reviewer.Session == "":
+		return errors.New("reviewer needs identity, model and session")
+	}
+	if _, err := time.Parse(time.RFC3339, v.IssuedAt); err != nil {
+		return fmt.Errorf("issued_at: %w", err)
+	}
+	return nil
+}
+
+// Sign validates v and signs it with priv under keyID.
+func Sign(v Verdict, keyID string, priv ed25519.PrivateKey) (Envelope, error) {
+	if err := v.Validate(); err != nil {
+		return Envelope{}, err
+	}
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return Envelope{}, err
+	}
+	sig := ed25519.Sign(priv, append([]byte(Domain), raw...))
+	return Envelope{Verdict: raw, KeyID: keyID, Sig: base64.StdEncoding.EncodeToString(sig)}, nil
+}
+
+// ErrSignature is a verdict whose signature doesn't verify against a trusted key.
+var ErrSignature = errors.New("verdict signature refused")
+
+// Verify checks the envelope's signature against the trusted keys, then decodes the verdict strictly. It returns the
+// verdict and the key that signed it.
+func Verify(env Envelope, trusted []Key) (Verdict, Key, error) {
+	var key Key
+	found := false
+	for _, k := range trusted {
+		if k.ID == env.KeyID {
+			key, found = k, true
+			break
+		}
+	}
+	if !found {
+		return Verdict{}, Key{}, fmt.Errorf("%w: unknown key %q", ErrSignature, env.KeyID)
+	}
+	pub, err := base64.StdEncoding.DecodeString(key.Public)
+	if err != nil || len(pub) != ed25519.PublicKeySize {
+		return Verdict{}, Key{}, fmt.Errorf("%w: key %q is malformed", ErrSignature, key.ID)
+	}
+	sig, err := base64.StdEncoding.DecodeString(env.Sig)
+	if err != nil || !ed25519.Verify(pub, append([]byte(Domain), env.Verdict...), sig) {
+		return Verdict{}, Key{}, fmt.Errorf("%w: bad signature by %q", ErrSignature, key.ID)
+	}
+	v, err := decodeStrict(env.Verdict)
+	if err != nil {
+		return Verdict{}, Key{}, err
+	}
+	if v.Reviewer.Role != key.Role {
+		return Verdict{}, Key{}, fmt.Errorf("%w: key %q signs for %s, verdict claims %s", ErrSignature, key.ID,
+			key.Role, v.Reviewer.Role)
+	}
+	return v, key, v.Validate()
+}
+
+// Digest is the sha256 of the verdict's signed bytes, the id the journal and the register cite.
+func (e Envelope) Digest() string {
+	sum := sha256.Sum256(e.Verdict)
+	return hex.EncodeToString(sum[:])
+}
+
+func decodeStrict(raw []byte) (Verdict, error) {
+	if err := noDuplicateKeys(raw); err != nil {
+		return Verdict{}, err
+	}
+	var v Verdict
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&v); err != nil {
+		return Verdict{}, fmt.Errorf("verdict: %w", err)
+	}
+	if _, err := dec.Token(); err != io.EOF {
+		return Verdict{}, errors.New("verdict: trailing data")
+	}
+	return v, nil
+}
+
+// noDuplicateKeys refuses JSON that repeats a key in any object: encoding/json keeps the last duplicate silently, so a
+// signed verdict could otherwise carry two heads and be read as either.
+func noDuplicateKeys(raw []byte) error {
+	if err := walk(json.NewDecoder(bytes.NewReader(raw))); err != nil {
+		return fmt.Errorf("verdict: %w", err)
+	}
+	return nil
+}
+
+func walk(dec *json.Decoder) error {
+	tok, err := dec.Token()
+	if err != nil {
+		return err
+	}
+	d, ok := tok.(json.Delim)
+	if !ok {
+		return nil
+	}
+	if d == '{' {
+		seen := map[string]bool{}
+		for dec.More() {
+			kt, err := dec.Token()
+			if err != nil {
+				return err
+			}
+			k, _ := kt.(string)
+			if seen[k] {
+				return fmt.Errorf("duplicate key %q", k)
+			}
+			seen[k] = true
+			if err := walk(dec); err != nil {
+				return err
+			}
+		}
+	} else {
+		for dec.More() {
+			if err := walk(dec); err != nil {
+				return err
+			}
+		}
+	}
+	_, err = dec.Token()
+	return err
+}

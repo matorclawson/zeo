@@ -1,0 +1,586 @@
+diff --git a/docs/operations/durable-continuation-v1.md b/docs/operations/durable-continuation-v1.md
+new file mode 100644
+index 00000000..54dd3a7a
+--- /dev/null
++++ b/docs/operations/durable-continuation-v1.md
+@@ -0,0 +1,25 @@
++# Durable actor continuation, increment A
++
++Status: source preparation; no production scheduler, delivery adapter or two-host qualification is established.
++
++The six-outcome plan is ZEO-RT-SOW-235. Existing work packets, attention policy, focus/cooldown accounting, context capsules and standing recovery notice reservations remain authoritative. This increment adds owned Codex event observation and an opt-in native-goal duplication guard.
++
++## Owned metadata
++
++`CodexDriver.ObserveAttention` returns a bounded scalar snapshot from the exact managed session. The reader consumes only supported turn started/completed, thread status and goal updated/cleared fields for this snapshot. It exports no turn items, error text, objective, raw response or transcript. Polling performs no RPC or provider effect and cannot refresh the last event time. No material-progress timestamp exists here: a completed turn does not prove task advancement.
++
++A matched start and completion establishes COMPLETED. Failed and interrupted completions retain distinct states. Cold idle, cold completion and status errors cannot invent a safe boundary. A predecessor completion cannot overwrite a newer running turn. Endpoint generation, binding, controller incarnation and provider thread are fenced. An exited/stopped provider returns unavailable, and old event times remain old.
++
++This snapshot is not an authenticated remote observation contract. The future host observer must authenticate its transport, persist sequence/current binding, publish independent health and map FAILED/INTERRUPTED to conservative planner boundaries. A new observer incarnation must not silently reset durable cursors. Event silence remains incomplete coverage; a future metadata refresh must use a supported owner interface and retain the turn boundary and real progress clocks.
++
++## Native goal guard
++
++`LiveBinding.require_goal_observation` defaults false for backward compatibility and is valid only for Codex. A binding enabling it requires fresh goal metadata before ordinary ACTIVE-work continuation. Missing, unknown or stale goal state suppresses that work nudge. A fresh `none` permits the existing planner to continue unfinished work without mail. A native `active` goal suppresses duplicate work NUDGE, while overdue work can still produce STALE. Paused, blocked, completed and budget/usage-limited goals suppress work continuation. Independently due mail is still evaluated by the original policy.
++
++Goal state is observation, never authority to create a goal. This increment issues no goal RPC. The future adapter must correlate an explicitly authorised objective with the current admitted work packet and stopping condition. Existing callers not opting in retain their original attention occurrence identity. Opt-in changes the effective policy fence, so old receipts cannot be reinterpreted under changed continuation authority.
++
++## Remaining stages and acceptance
++
++The scheduler and queue adapter will reserve through the existing durable notice store, recheck current work/boundary/bindings before effect, and retain uncertain acceptance across restart. Native continuation and queue dispatch need one writer per session. Original task/mail age must survive batching. Bounded continuation capsules retain objective, decisions, blockers, checkpoints and evidence references without inserting large logs into the prompt.
++
++Real deployment requires exact authenticated host adapters and actual automatic continuation on matormini and ENG-UK. Required evidence distinguishes accepted, started, read and task progress. Busy/focus/flood, paused/withdrawn work, lost receipt/crash recovery, wrong session and dispatcher failover remain qualification gates. Source unit tests for this increment do not satisfy those live gates.
+diff --git a/internal/lifecycle/codex.go b/internal/lifecycle/codex.go
+index 7933b00e..6ba28cd0 100644
+--- a/internal/lifecycle/codex.go
++++ b/internal/lifecycle/codex.go
+@@ -48,6 +48,9 @@ type capacityNotice struct {
+ }
+ 
+ type codexSession struct {
++	attention         CodexAttentionObservation
++	attentionEndpoint ActorEndpoint
++
+ 	kernelRoot       processidentity.Identity // immutable launch observation; zero refuses seat socket access
+ 	stopRequested    atomic.Bool
+ 	capacityOnce     sync.Once
+@@ -664,6 +667,7 @@ func (s *codexSession) handleNotification(method string, params map[string]any)
+ 	}
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
++	s.observeAttentionLocked(method, params, time.Now().UTC())
+ 	switch method {
+ 	case "item/agentMessage/delta":
+ 		if delta, ok := params["delta"].(string); ok {
+diff --git a/internal/lifecycle/codex_attention.go b/internal/lifecycle/codex_attention.go
+new file mode 100644
+index 00000000..7ce927c2
+--- /dev/null
++++ b/internal/lifecycle/codex_attention.go
+@@ -0,0 +1,161 @@
++package lifecycle
++
++import (
++	"context"
++	"errors"
++	"time"
++)
++
++// CodexAttentionObservation contains only metadata from an already-owned
++// app-server. It is neither a remote authentication claim nor work progress.
++// ObservedAt is the last event time, never refreshed by polling this snapshot.
++type CodexAttentionObservation struct {
++	EndpointID           string    `json:"endpoint_id"`
++	EndpointGeneration   uint64    `json:"endpoint_generation"`
++	Seat                 string    `json:"seat"`
++	BindingID            string    `json:"binding_id"`
++	ProviderSessionID    string    `json:"provider_session_id"`
++	ControllerInstanceID string    `json:"controller_instance_id"`
++	ProcessIncarnation   uint64    `json:"process_incarnation"`
++	Sequence             uint64    `json:"sequence"`
++	ObservedAt           time.Time `json:"observed_at"`
++	TurnID               string    `json:"turn_id,omitempty"`
++	TurnState            string    `json:"turn_state"`
++	TurnAt               time.Time `json:"turn_at,omitempty"`
++	GoalState            string    `json:"goal_state"`
++	GoalAt               time.Time `json:"goal_at,omitempty"`
++}
++
++func attentionID(s string) bool {
++	if len(s) == 0 || len(s) > 128 {
++		return false
++	}
++	for _, r := range s {
++		if !(r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || r == '_' || r == '-' || r == '.') {
++			return false
++		}
++	}
++	return true
++}
++
++// Called under session.mu. The provider reader serialises these events. We
++// retain no turn items, objective text, errors, deltas, transcript or raw JSON.
++func (s *codexSession) observeAttentionLocked(method string, p map[string]any, at time.Time) {
++	switch method {
++	case "turn/started", "turn/completed", "thread/status/changed", "thread/goal/updated", "thread/goal/cleared":
++	default:
++		return
++	}
++	thread, _ := p["threadId"].(string)
++	if thread != s.endpoint.ProviderSessionID || !attentionID(thread) || at.IsZero() {
++		return
++	}
++	if !sameProviderFence(s.attentionEndpoint, s.endpoint) {
++		s.attention = CodexAttentionObservation{TurnState: "UNKNOWN", GoalState: "unknown"}
++		s.attentionEndpoint = s.endpoint
++	}
++	a := &s.attention
++	if at.Before(a.ObservedAt) {
++		return
++	}
++	a.Sequence++
++	a.ObservedAt = at.UTC()
++	switch method {
++	case "thread/goal/cleared":
++		a.GoalState, a.GoalAt = "none", at.UTC()
++	case "thread/goal/updated":
++		goal, _ := p["goal"].(map[string]any)
++		goalThread, _ := goal["threadId"].(string)
++		status, _ := goal["status"].(string)
++		a.GoalState, a.GoalAt = "unknown", at.UTC()
++		if goalThread != thread {
++			return
++		}
++		switch status {
++		case "active", "paused", "blocked", "usageLimited", "budgetLimited", "complete":
++			a.GoalState = status
++		}
++	case "thread/status/changed":
++		status, _ := p["status"].(map[string]any)
++		switch status["type"] {
++		case "active":
++			if a.TurnState != "RUNNING" {
++				a.TurnID = ""
++				a.TurnState, a.TurnAt = "RUNNING", at.UTC()
++			}
++		case "idle":
++			// Idle is not proof of a successfully completed turn. A cold
++			// observer or failed/interrupted turn stays conservative.
++			if a.TurnState == "RUNNING" {
++				a.TurnState, a.TurnAt = "UNKNOWN", time.Time{}
++			}
++		default:
++			a.TurnState, a.TurnAt = "UNKNOWN", time.Time{}
++		}
++	case "turn/started", "turn/completed":
++		turn, _ := p["turn"].(map[string]any)
++		id, _ := turn["id"].(string)
++		status, _ := turn["status"].(string)
++		if !attentionID(id) {
++			a.TurnState, a.TurnAt = "UNKNOWN", time.Time{}
++			return
++		}
++		if method == "turn/started" {
++			a.TurnID = id
++			if status != "inProgress" {
++				a.TurnState, a.TurnAt = "UNKNOWN", time.Time{}
++				return
++			}
++			a.TurnState, a.TurnAt = "RUNNING", at.UTC()
++			return
++		}
++		if method == "turn/completed" && a.TurnID != id && a.TurnState != "RUNNING" {
++			// A missed start cannot inherit the last completed boundary.
++			a.TurnID, a.TurnState, a.TurnAt = id, "UNKNOWN", time.Time{}
++			return
++		}
++		// A late completion for a predecessor cannot overwrite the
++		// currently running turn. Cold completion is not a safe boundary.
++		if method != "turn/completed" || a.TurnID != id || a.TurnState != "RUNNING" {
++			return
++		}
++		switch status {
++		case "completed":
++			a.TurnState = "COMPLETED"
++		case "failed":
++			a.TurnState = "FAILED"
++		case "interrupted":
++			a.TurnState = "INTERRUPTED"
++		default:
++			a.TurnState = "UNKNOWN"
++		}
++		a.TurnAt = at.UTC()
++	}
++}
++
++// ObserveAttention performs no provider RPC and cannot start or resume a turn.
++// Hosts authenticate and persist these metadata snapshots through the future
++// observer adapter; this method does not establish that adapter's deployment.
++func (d *CodexDriver) ObserveAttention(ctx context.Context, endpoint ActorEndpoint) (CodexAttentionObservation, error) {
++	if err := ctx.Err(); err != nil {
++		return CodexAttentionObservation{}, err
++	}
++	s, err := d.session(endpoint)
++	if err != nil {
++		return CodexAttentionObservation{}, err
++	}
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	if s.err != nil || s.stopRequested.Load() || s.attention.Sequence == 0 || !sameProviderFence(s.attentionEndpoint, endpoint) {
++		return CodexAttentionObservation{}, errors.New("lifecycle.codex_attention_unavailable")
++	}
++	select {
++	case <-s.closed:
++		return CodexAttentionObservation{}, errors.New("lifecycle.codex_attention_unavailable")
++	default:
++	}
++	a := s.attention
++	a.EndpointID, a.EndpointGeneration, a.Seat, a.BindingID = endpoint.EndpointID, endpoint.Generation, endpoint.Seat, endpoint.BindingID
++	a.ProviderSessionID, a.ControllerInstanceID, a.ProcessIncarnation = endpoint.ProviderSessionID, endpoint.ControllerInstanceID, endpoint.ProcessIncarnation
++	return a, nil
++}
+diff --git a/internal/lifecycle/codex_attention_test.go b/internal/lifecycle/codex_attention_test.go
+new file mode 100644
+index 00000000..f4f16b3a
+--- /dev/null
++++ b/internal/lifecycle/codex_attention_test.go
+@@ -0,0 +1,133 @@
++package lifecycle
++
++import (
++	"context"
++	"encoding/json"
++	"strings"
++	"testing"
++	"time"
++)
++
++func attentionSessionFixture() (*codexSession, ActorEndpoint, time.Time) {
++	now := time.Date(2026, 10, 12, 3, 0, 0, 0, time.UTC)
++	ep := endpointAt(now)
++	ep.Provider = ProviderCodex
++	ep.ProviderSessionID = "thread_exact"
++	ep.ControllerInstanceID = "controller-fixture"
++	ep.ProcessIncarnation = 1
++	return &codexSession{endpoint: ep, closed: make(chan struct{})}, ep, now
++}
++func turnMeta(thread, id, status string) map[string]any {
++	return map[string]any{"threadId": thread, "turn": map[string]any{"id": id, "status": status, "items": []any{map[string]any{"text": "private text must never export"}}}}
++}
++func observeMeta(s *codexSession, method string, p map[string]any, at time.Time) {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	s.observeAttentionLocked(method, p, at)
++}
++
++func TestAttentionOwnedCodexStartCompletionAndNoPollingFreshness(t *testing.T) {
++	s, ep, now := attentionSessionFixture()
++	d := NewCodexDriver("unused")
++	d.sessions[ep.EndpointID] = s
++	observeMeta(s, "turn/started", turnMeta(ep.ProviderSessionID, "turn_one", "inProgress"), now)
++	got, err := d.ObserveAttention(context.Background(), ep)
++	if err != nil || got.TurnState != "RUNNING" || got.Sequence != 1 || got.ProviderSessionID != ep.ProviderSessionID {
++		t.Fatalf("%+v %v", got, err)
++	}
++	observeMeta(s, "turn/completed", turnMeta(ep.ProviderSessionID, "turn_one", "completed"), now.Add(time.Second))
++	got, err = d.ObserveAttention(context.Background(), ep)
++	again, _ := d.ObserveAttention(context.Background(), ep)
++	if err != nil || got.TurnState != "COMPLETED" || got != again || !got.ObservedAt.Equal(now.Add(time.Second)) {
++		t.Fatalf("%+v %+v %v", got, again, err)
++	}
++	raw, _ := json.Marshal(got)
++	if strings.Contains(string(raw), "private") || strings.Contains(string(raw), "items") {
++		t.Fatal("body exported")
++	}
++	wrong := ep
++	wrong.ProcessIncarnation++
++	if _, err = d.ObserveAttention(context.Background(), wrong); err == nil {
++		t.Fatal("wrong process incarnation accepted")
++	}
++	close(s.closed)
++	if _, err = d.ObserveAttention(context.Background(), ep); err == nil {
++		t.Fatal("closed provider reported live")
++	}
++}
++func TestAttentionCodexWrongThreadLateCompletionAndClockRegression(t *testing.T) {
++	s, ep, now := attentionSessionFixture()
++	observeMeta(s, "turn/started", turnMeta("another_thread", "turn_one", "inProgress"), now)
++	if s.attention.Sequence != 0 {
++		t.Fatal("wrong thread observed")
++	}
++	observeMeta(s, "turn/started", turnMeta(ep.ProviderSessionID, "turn_one", "inProgress"), now)
++	observeMeta(s, "turn/started", turnMeta(ep.ProviderSessionID, "turn_two", "inProgress"), now.Add(time.Second))
++	observeMeta(s, "turn/completed", turnMeta(ep.ProviderSessionID, "turn_one", "completed"), now.Add(2*time.Second))
++	if s.attention.TurnState != "RUNNING" || s.attention.TurnID != "turn_two" {
++		t.Fatal("predecessor completed current turn")
++	}
++	before := s.attention
++	observeMeta(s, "turn/completed", turnMeta(ep.ProviderSessionID, "turn_two", "completed"), now)
++	if s.attention != before {
++		t.Fatal("clock regression advanced snapshot")
++	}
++	s.endpoint.Generation++
++	observeMeta(s, "thread/status/changed", map[string]any{"threadId": ep.ProviderSessionID, "status": map[string]any{"type": "idle"}}, now.Add(3*time.Second))
++	if s.attention.TurnState != "UNKNOWN" || s.attention.Sequence != 1 {
++		t.Fatal("generation reused old safe boundary")
++	}
++}
++func TestAttentionCodexFailureInterruptionAndColdIdleAreNotCompleted(t *testing.T) {
++	for _, status := range []string{"failed", "interrupted"} {
++		t.Run(status, func(t *testing.T) {
++			s, ep, now := attentionSessionFixture()
++			observeMeta(s, "turn/started", turnMeta(ep.ProviderSessionID, "turn_one", "inProgress"), now)
++			observeMeta(s, "turn/completed", turnMeta(ep.ProviderSessionID, "turn_one", status), now.Add(time.Second))
++			observeMeta(s, "thread/status/changed", map[string]any{"threadId": ep.ProviderSessionID, "status": map[string]any{"type": "idle"}}, now.Add(2*time.Second))
++			if s.attention.TurnState == "COMPLETED" {
++				t.Fatal("failure became safe boundary")
++			}
++		})
++	}
++	s, ep, now := attentionSessionFixture()
++	observeMeta(s, "turn/completed", turnMeta(ep.ProviderSessionID, "turn_one", "completed"), now)
++	if s.attention.TurnState != "UNKNOWN" {
++		t.Fatal("cold completion is safe")
++	}
++	observeMeta(s, "thread/status/changed", map[string]any{"threadId": ep.ProviderSessionID, "status": map[string]any{"type": "idle"}}, now)
++	if s.attention.TurnState != "UNKNOWN" {
++		t.Fatal("cold idle is safe")
++	}
++}
++func TestAttentionCodexGoalMetadataDropsObjectiveAndRequiresThread(t *testing.T) {
++	s, ep, now := attentionSessionFixture()
++	for _, status := range []string{"active", "paused", "blocked", "usageLimited", "budgetLimited", "complete"} {
++		observeMeta(s, "thread/goal/updated", map[string]any{"threadId": ep.ProviderSessionID, "goal": map[string]any{"threadId": ep.ProviderSessionID, "status": status, "objective": "private objective"}}, now)
++		if s.attention.GoalState != status {
++			t.Fatal(status, s.attention)
++		}
++	}
++	observeMeta(s, "thread/goal/updated", map[string]any{"threadId": ep.ProviderSessionID, "goal": map[string]any{"threadId": "wrong_thread", "status": "active"}}, now)
++	if s.attention.GoalState != "unknown" {
++		t.Fatal("wrong goal thread trusted")
++	}
++	observeMeta(s, "thread/goal/cleared", map[string]any{"threadId": ep.ProviderSessionID}, now)
++	if s.attention.GoalState != "none" {
++		t.Fatal("clear not observed")
++	}
++}
++
++func TestAttentionCodexMalformedStartCannotRefreshOldSafeBoundary(t *testing.T) {
++	for _, method := range []string{"turn/started", "turn/completed"} {
++		t.Run(method, func(t *testing.T) {
++			s, ep, now := attentionSessionFixture()
++			observeMeta(s, "turn/started", turnMeta(ep.ProviderSessionID, "turn_one", "inProgress"), now)
++			observeMeta(s, "turn/completed", turnMeta(ep.ProviderSessionID, "turn_one", "completed"), now.Add(time.Second))
++			observeMeta(s, method, turnMeta(ep.ProviderSessionID, "turn_two", "completed"), now.Add(2*time.Second))
++			if s.attention.TurnState != "UNKNOWN" || !s.attention.TurnAt.IsZero() {
++				t.Fatal("old safe boundary inherited", s.attention)
++			}
++		})
++	}
++}
+diff --git a/internal/lifecycle/codex_test.go b/internal/lifecycle/codex_test.go
+index 206c3acd..465c1192 100644
+--- a/internal/lifecycle/codex_test.go
++++ b/internal/lifecycle/codex_test.go
+@@ -52,6 +52,10 @@ func TestCodexAppServerInjectionAndReceipt(t *testing.T) {
+ 			if err != nil || observation.UsedTokens != 60000 || observation.ContextWindowTokens != 100000 {
+ 				t.Fatalf("context=%+v err=%v", observation, err)
+ 			}
++			attention, attentionErr := driver.ObserveAttention(context.Background(), endpoint)
++			if attentionErr != nil || attention.TurnState != "COMPLETED" || attention.TurnID != injection.ProviderTurnID || attention.Sequence != 2 {
++				t.Fatalf("attention=%+v err=%v", attention, attentionErr)
++			}
+ 			return
+ 		}
+ 		time.Sleep(10 * time.Millisecond)
+@@ -151,6 +155,8 @@ func codexHelper() {
+ 			}
+ 			response, _ := json.Marshal(map[string]any{"id": id, "result": map[string]any{"turn": map[string]any{"id": turnID}}})
+ 			fmt.Println(string(response))
++			started, _ := json.Marshal(map[string]any{"method": "turn/started", "params": map[string]any{"threadId": params["threadId"], "turn": map[string]any{"id": turnID, "status": "inProgress", "items": []any{}}}})
++			fmt.Println(string(started))
+ 			receipt := ActorReceipt{SchemaVersion: SchemaVersion, ReceiptID: "controlreceipt_0123456789abcdef", CommandID: fence["command_id"].(string), BindingID: fence["binding_id"].(string), LeaseEpoch: uint64(fence["lease_epoch"].(float64)), EndpointID: fence["endpoint_id"].(string), EndpointGeneration: uint64(fence["endpoint_generation"].(float64)), ConsumedAt: time.Now().UTC(), Result: "STATUS_REPORTED", SafeBoundary: "true", NextAction: "CONTINUE"}
+ 			if os.Getenv("ZEO_CODEX_UNIQUE_TURNS") == "1" {
+ 				receipt.ReceiptID = "controlreceipt_" + fence["command_id"].(string)[len("lifecycle_"):]
+@@ -160,7 +166,7 @@ func codexHelper() {
+ 			fmt.Println(string(item))
+ 			usage, _ := json.Marshal(map[string]any{"method": "thread/tokenUsage/updated", "params": map[string]any{"threadId": "thread_exact", "turnId": turnID, "tokenUsage": map[string]any{"last": map[string]any{"totalTokens": 60000}, "total": map[string]any{"totalTokens": 60000}, "modelContextWindow": 100000}}})
+ 			fmt.Println(string(usage))
+-			completed, _ := json.Marshal(map[string]any{"method": "turn/completed", "params": map[string]any{"turn": map[string]any{"id": turnID, "status": "completed"}}})
++			completed, _ := json.Marshal(map[string]any{"method": "turn/completed", "params": map[string]any{"threadId": params["threadId"], "turn": map[string]any{"id": turnID, "status": "completed", "items": []any{}}}})
+ 			fmt.Println(string(completed))
+ 		}
+ 	}
+diff --git a/internal/localci/model.go b/internal/localci/model.go
+index 79a894e1..e55aab87 100644
+--- a/internal/localci/model.go
++++ b/internal/localci/model.go
+@@ -72,6 +72,7 @@ const (
+ var HostNativeBridgeEnd = time.Date(2026, 10, 11, 22, 59, 59, 0, time.UTC)
+ 
+ // hostNativeNow is the clock the bridge end is checked against; tests set it.
++// Tests replacing this package clock must never use t.Parallel.
+ var hostNativeNow = time.Now
+ 
+ func (p Plan) Validate() error {
+diff --git a/internal/orgseatregistry/attention.go b/internal/orgseatregistry/attention.go
+index 8d5eef2b..cbeba897 100644
+--- a/internal/orgseatregistry/attention.go
++++ b/internal/orgseatregistry/attention.go
+@@ -161,6 +161,9 @@ func BuildAttentionPlan(c LiveConfig, o LiveObservations, history AttentionHisto
+ 			keys := []string{}
+ 			origins := []time.Time{}
+ 			for _, item := range items {
++				if item.kind == "task" && suppressGoalContinuation(b, obs.Goal, stage, c.Policy, now) {
++					continue
++				}
+ 				if item.priority == "p1" && held[attentionDigest([]string{b.Seat, item.kind, item.id, item.revision})] {
+ 					continue
+ 				}
+@@ -220,11 +223,19 @@ func BuildAttentionPlan(c LiveConfig, o LiveObservations, history AttentionHisto
+ // Only policy facts affecting attention and this binding identify stages. A
+ // cosmetic edit, another seat or task navigation does not repeat existing p0s.
+ func attentionEffectiveDigest(p LivePolicy, b LiveBinding) string {
+-	return attentionDigest(struct {
++	legacy := attentionDigest(struct {
+ 		Bounds              []int
+ 		Host, User, Runtime string
+ 	}{[]int{p.FreshSeconds, p.P0NudgeSeconds, p.P0StaleSeconds, p.P1NudgeSeconds, p.P1StaleSeconds, p.ActivityNudgeSeconds, p.ActivityStaleSeconds, p.FocusMaxSeconds}, b.Host, b.User, b.Runtime})
++	if !b.RequireGoalObservation {
++		return legacy
++	}
++	return attentionDigest(struct {
++		Legacy                 string
++		RequireGoalObservation bool
++	}{legacy, true})
+ }
++
+ func attentionFocus(previous standingrecovery.NoticeFocusBudget, m *LiveMail, since time.Time, p LivePolicy, now time.Time) (standingrecovery.NoticeFocusBudget, bool) {
+ 	max := time.Duration(p.FocusMaxSeconds) * time.Second
+ 	next := previous
+@@ -290,3 +301,23 @@ func attentionFocus(previous standingrecovery.NoticeFocusBudget, m *LiveMail, si
+ 	}
+ 	return next, active
+ }
++
++// A opted-in Codex work binding needs fresh goal metadata before continuation.
++// Goal state never suppresses independently due mail. Active native goals own
++// continuation, but their lack of material progress can still raise STALE.
++func suppressGoalContinuation(b LiveBinding, goal *LiveGoal, stage string, p LivePolicy, now time.Time) bool {
++	if !b.RequireGoalObservation {
++		return false
++	}
++	if goal == nil || !liveFresh(goal.ObservedAt, now, p.FreshSeconds) || goal.State == "unknown" {
++		return true
++	}
++	switch goal.State {
++	case "none":
++		return false
++	case "active":
++		return stage == "NUDGE"
++	default:
++		return true
++	}
++}
+diff --git a/internal/orgseatregistry/attention_goal_test.go b/internal/orgseatregistry/attention_goal_test.go
+new file mode 100644
+index 00000000..e800d78c
+--- /dev/null
++++ b/internal/orgseatregistry/attention_goal_test.go
+@@ -0,0 +1,61 @@
++package orgseatregistry
++
++import (
++	"testing"
++	"time"
++)
++
++func TestAttentionNativeGoalGuardPreservesMailAndNoMailWork(t *testing.T) {
++	for _, state := range []string{"none", "unknown", "active", "paused", "blocked", "usageLimited", "budgetLimited", "complete"} {
++		t.Run(state, func(t *testing.T) {
++			c, o, h, now := attentionFixture()
++			c.Seats[0].RequireGoalObservation = true
++			o.Seats[0].Goal = &LiveGoal{ObservedAt: now, State: state}
++			o.Seats[0].Mail.Asks = nil
++			o.Seats[0].Work = &LiveWorkSnapshot{ObservedAt: now, Complete: true, Items: []LiveWorkItem{{ID: "unfinished", Revision: "1", OwnerSeat: "zeo-rt", Priority: "p1", State: "ACTIVE", Since: now.Add(-time.Hour)}}}
++			p := attentionPlan(t, c, o, h, now)
++			want := 0
++			if state == "none" {
++				want = 1
++			}
++			if stageCount(p, "NUDGE") != want {
++				t.Fatalf("%s %+v", state, p)
++			}
++			o.Seats[0].Mail.Asks = []LiveAsk{{ID: "urgent", Revision: "1", Priority: "p0", DeliveredAt: now.Add(-10 * time.Minute)}}
++			if stageCount(attentionPlan(t, c, o, h, now), "NUDGE") != 1 {
++				t.Fatal("goal suppressed mail")
++			}
++		})
++	}
++}
++func TestAttentionGoalMissingStaleAndInvalidState(t *testing.T) {
++	c, o, h, now := attentionFixture()
++	c.Seats[0].RequireGoalObservation = true
++	o.Seats[0].Mail.Asks = nil
++	o.Seats[0].Work = &LiveWorkSnapshot{ObservedAt: now, Complete: true, Items: []LiveWorkItem{{ID: "unfinished", Revision: "1", OwnerSeat: "zeo-rt", Priority: "p1", State: "ACTIVE", Since: now.Add(-time.Hour)}}}
++	if stageCount(attentionPlan(t, c, o, h, now), "NUDGE") != 0 {
++		t.Fatal("absent goal coverage allowed duplicate")
++	}
++	o.Seats[0].Goal = &LiveGoal{ObservedAt: now.Add(-time.Duration(c.Policy.FreshSeconds) * time.Second), State: "none"}
++	if stageCount(attentionPlan(t, c, o, h, now), "NUDGE") != 0 {
++		t.Fatal("stale goal allowed duplicate")
++	}
++	o.Seats[0].Goal = &LiveGoal{ObservedAt: now, State: "invented"}
++	if _, err := BuildAttentionPlan(c, o, h, now); err == nil {
++		t.Fatal("invalid goal trusted")
++	}
++}
++func TestAttentionGoalGuardChangesOnlyOptedInOccurrenceIdentity(t *testing.T) {
++	c, o, h, now := attentionFixture()
++	old := attentionPlan(t, c, o, h, now)
++	o.Seats[0].Goal = &LiveGoal{ObservedAt: now, State: "active"}
++	unchanged := attentionPlan(t, c, o, h, now)
++	if old.Directives[0].Keys[0] != unchanged.Directives[0].Keys[0] {
++		t.Fatal("metadata changed old occurrence")
++	}
++	c.Seats[0].RequireGoalObservation = true
++	current := attentionPlan(t, c, o, h, now)
++	if old.Directives[0].Keys[0] == current.Directives[0].Keys[0] {
++		t.Fatal("opt-in absent from policy fence")
++	}
++}
+diff --git a/internal/orgseatregistry/live.go b/internal/orgseatregistry/live.go
+index c9bd5eb0..5b40aee5 100644
+--- a/internal/orgseatregistry/live.go
++++ b/internal/orgseatregistry/live.go
+@@ -38,6 +38,8 @@ type LivePolicy struct {
+ 
+ // TranscriptPath is private observer configuration, never a chart field.
+ type LiveBinding struct {
++	RequireGoalObservation bool `json:"require_goal_observation,omitempty"`
++
+ 	Seat           string `json:"seat"`
+ 	Host           string `json:"host"`
+ 	User           string `json:"user"`
+@@ -72,7 +74,15 @@ type LiveMail struct {
+ 	WakeFailureID string    `json:"wake_failure_id,omitempty"`
+ 	WakeFailureAt time.Time `json:"wake_failure_at,omitempty"`
+ }
++
++// LiveGoal is body-free owned-session metadata, not authorisation to set a goal.
++type LiveGoal struct {
++	ObservedAt time.Time `json:"observed_at"`
++	State      string    `json:"state"`
++}
+ type LiveObservation struct {
++	Goal *LiveGoal `json:"goal,omitempty"`
++
+ 	Seat                string            `json:"seat"`
+ 	Session             string            `json:"session"`
+ 	Observer            string            `json:"observer"`
+@@ -153,6 +163,9 @@ func validLiveConfig(c LiveConfig) bool {
+ 	}
+ 	seen := map[string]bool{}
+ 	for _, b := range c.Seats {
++		if b.RequireGoalObservation && b.Runtime != "Codex" {
++			return false
++		}
+ 		if seen[b.Seat] || !liveID.MatchString(b.Seat) ||
+ 			(b.Runtime != "" && b.Runtime != "Codex" && b.Runtime != "Claude") || (b.TaskRef != "" && !liveID.MatchString(b.TaskRef)) ||
+ 			(b.CWD != "" && !livePublicPath(b.CWD)) ||
+@@ -208,6 +221,16 @@ func validLiveObservation(o LiveObservation, now time.Time) bool {
+ 		(o.MaterialProgressRef != "" && !liveID.MatchString(o.MaterialProgressRef)) {
+ 		return false
+ 	}
++	if g := o.Goal; g != nil {
++		if g.ObservedAt.IsZero() || !liveTime(g.ObservedAt, o.ObservedAt) {
++			return false
++		}
++		switch g.State {
++		case "none", "unknown", "active", "paused", "blocked", "usageLimited", "budgetLimited", "complete":
++		default:
++			return false
++		}
++	}
+ 	if m := o.Mail; m != nil {
+ 		if m.ObservedAt.IsZero() || !liveTime(m.ObservedAt, o.ObservedAt) || len(m.Asks) > 128 ||
+ 			(m.WakeRoute != "YES" && m.WakeRoute != "NO" && m.WakeRoute != "UNKNOWN" && m.WakeRoute != "UNREACHABLE") ||
