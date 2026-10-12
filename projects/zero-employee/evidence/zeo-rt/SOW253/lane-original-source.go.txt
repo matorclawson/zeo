@@ -1,0 +1,370 @@
+// Package lane is the council's PR review lane under RULING-467 amendment 3 r15: it turns signed verdicts on one PR
+// head into a disposition and, for an approval, an approval receipt in the merge register and a council/approve
+// status posted as the approver App (plan review-lane-service-v1 §2).
+//
+// Every check here is one the merger also makes, or one only the council can make. The merger re-checks everything
+// before it merges, so a gap here is caught there; the lane refuses early so that a bad approval is never posted.
+package lane
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"path"
+	"regexp"
+	"sort"
+	"strings"
+
+	"github.com/rodriveracom/zeocouncil/internal/ghapi"
+	"github.com/rodriveracom/zeocouncil/internal/journal"
+	"github.com/rodriveracom/zeocouncil/internal/register"
+	"github.com/rodriveracom/zeocouncil/internal/verdict"
+)
+
+// Context is the status the merger accepts, and only from the approver App's bot user (r15 §2 item 2).
+const Context = "council/approve"
+
+// Phases of r15: during the interim the Architect's verdicts approve as the council's delegate; once the lane is
+// recorded live (r15 §5 item 5), they are refused.
+const (
+	PhaseInterim = "interim"
+	PhaseLive    = "live"
+)
+
+// Config is the lane's policy. It comes from a file no seat can write.
+type Config struct {
+	Phase          string
+	ForkOwner      string              // the fork every head must live on: matorclawson
+	Seats          map[string][]string // golden repo -> seat prefixes allowed for it (actors.yaml)
+	ArchitectSeat  string              // the Architect's prefix: its own PRs wait for the live lane
+	ApproverUserID int64               // the approver App's bot user, the only creator whose status counts
+	Trusted        []verdict.Key
+	Sensitive      []string // path.Match patterns: security-relevant or reserved paths need two advisers
+}
+
+// Refusal is a check that failed. Code is stable, for the journal and for tests.
+type Refusal struct {
+	Code   string
+	Detail string
+}
+
+func (r *Refusal) Error() string { return "refused " + r.Code + ": " + r.Detail }
+
+func refuse(code, format string, a ...any) *Refusal {
+	return &Refusal{Code: code, Detail: fmt.Sprintf(format, a...)}
+}
+
+// Dispositions.
+const (
+	Approved = "approved"
+	Held     = "held"
+)
+
+// Result is what one pass decided and did.
+type Result struct {
+	Disposition    string
+	Receipt        string
+	RegisterWrote  bool
+	StatusPosted   bool
+	Approvers      []string
+	RequiredVoices int
+}
+
+// Lane holds the lane's dependencies.
+type Lane struct {
+	J        *journal.Journal
+	Register register.Register
+	Reader   ghapi.Reader
+	Statuses ghapi.Statuses
+	Cfg      Config
+}
+
+// ConsultationID names the review consultation for one head.
+func ConsultationID(repo string, pr int, head string) string {
+	return fmt.Sprintf("review:%s#%d@%s", repo, pr, head)
+}
+
+// Decide takes the verdicts on one head and acts on them. It approves only when every check holds; any request for
+// changes, or a split between advisers, holds the PR and records why.
+func (l *Lane) Decide(ctx context.Context, envs []verdict.Envelope) (Result, error) {
+	vs, err := l.verify(envs)
+	if err != nil {
+		return Result{}, err
+	}
+	v0 := vs[0].v
+	cid := ConsultationID(v0.Repo, v0.PR, v0.Head)
+
+	res, err := l.decide(ctx, vs, cid)
+	var ref *Refusal
+	if errors.As(err, &ref) {
+		l.journalRefusal(ctx, v0, cid, ref)
+	}
+	return res, err
+}
+
+type signed struct {
+	v      verdict.Verdict
+	key    verdict.Key
+	digest string
+}
+
+func (l *Lane) verify(envs []verdict.Envelope) ([]signed, error) {
+	if len(envs) == 0 {
+		return nil, refuse("no_verdict", "no verdicts")
+	}
+	var out []signed
+	for _, env := range envs {
+		v, k, err := verdict.Verify(env, l.Cfg.Trusted)
+		if err != nil {
+			return nil, &Refusal{Code: "signature", Detail: err.Error()}
+		}
+		out = append(out, signed{v: v, key: k, digest: env.Digest()})
+	}
+	a := out[0].v
+	for _, s := range out[1:] {
+		b := s.v
+		if a.Repo != b.Repo || a.RepoID != b.RepoID || a.PR != b.PR || a.Head != b.Head || a.BaseRef != b.BaseRef {
+			return nil, refuse("mixed_verdicts", "verdicts name different PRs, heads or bases")
+		}
+	}
+	return out, nil
+}
+
+func (l *Lane) decide(ctx context.Context, vs []signed, cid string) (Result, error) {
+	v0 := vs[0].v
+	delegate := false
+	for _, s := range vs {
+		if s.v.Reviewer.Role == verdict.RoleDelegate {
+			if l.Cfg.Phase != PhaseInterim {
+				return Result{}, refuse("delegate_after_live", "the lane is live; the delegate's verdicts are refused")
+			}
+			delegate = true
+		}
+	}
+
+	state, err := l.J.State(ctx, cid)
+	if err != nil {
+		return Result{}, err
+	}
+	inConsultation := state != ""
+	if inConsultation && state != journal.AdviceReturned && state != journal.Challenged {
+		return Result{}, refuse("consultation_state", "consultation %s is %s, not awaiting a disposition", cid, state)
+	}
+	if !inConsultation && !delegate {
+		return Result{}, refuse("no_consultation", "an adviser's verdict needs its consultation, %s", cid)
+	}
+
+	pr, err := l.Reader.PR(ctx, v0.Repo, v0.PR)
+	if err != nil {
+		return Result{}, err
+	}
+	seat, err := l.checkPR(pr, v0)
+	if err != nil {
+		return Result{}, err
+	}
+
+	required := 1
+	if l.sensitive(pr.Files) {
+		required = 2
+	}
+	res := Result{RequiredVoices: required}
+
+	// Any request for changes holds the PR, whoever else approves: a split never merges.
+	for _, s := range vs {
+		if s.v.Verdict == verdict.RequestChanges {
+			res.Disposition = Held
+			return res, l.dispose(ctx, cid, inConsultation, map[string]any{"disposition": Held,
+				"reason": "changes requested by " + s.v.Reviewer.Identity, "verdicts": digests(vs)})
+		}
+	}
+	approvers := map[string]bool{}
+	delegateApproved := false
+	for _, s := range vs {
+		if s.v.Verdict == verdict.Approve {
+			delegateApproved = delegateApproved || s.v.Reviewer.Role == verdict.RoleDelegate
+			approvers[s.v.Reviewer.Role+":"+s.v.Reviewer.Identity] = true
+		}
+	}
+	for a := range approvers {
+		res.Approvers = append(res.Approvers, a)
+	}
+	sort.Strings(res.Approvers)
+	// During the interim the delegate's approval stands for the lane, as the Architect's review did before r15. The
+	// operator's code-owner approval on reserved paths is still enforced by GitHub, and checked again by the merger.
+	enough := len(approvers) >= required || delegateApproved
+	if !enough {
+		res.Disposition = Held
+		return res, l.dispose(ctx, cid, inConsultation, map[string]any{"disposition": Held,
+			"reason":   fmt.Sprintf("%d concurring approvals, %d required", len(approvers), required),
+			"verdicts": digests(vs)})
+	}
+
+	receipt := register.ReceiptID(pr.RepoID, pr.Number, pr.Head)
+	res.Disposition, res.Receipt = Approved, receipt
+	data, _ := json.Marshal(map[string]any{"receipt_id": receipt, "verdicts": digests(vs), "approvers": res.Approvers})
+	if _, _, err := l.J.Append(ctx, journal.Event{Kind: journal.KindApproval, Action: journal.Intent,
+		Consultation: cid, Repo: pr.Repo, PR: pr.Number, Head: pr.Head, Actor: "zeocouncil", Data: string(data),
+		SourceKey: "intent:" + receipt}); err != nil {
+		return res, err
+	}
+
+	if prev, ok, err := l.Register.LastFor(pr.Repo, pr.Number); err != nil {
+		return res, err
+	} else if ok && prev.Event == "ready" && prev.Head != pr.Head {
+		if _, err := l.Register.AppendWithdrawn(pr.Repo, pr.Number, prev.Head, "superseded by "+pr.Head); err != nil {
+			return res, err
+		}
+	}
+	if res.RegisterWrote, err = l.Register.AppendReady(register.Event{
+		Repo: pr.Repo, RepoID: pr.RepoID, PR: pr.Number, Head: pr.Head, HeadRef: pr.HeadRef, BaseRef: pr.BaseRef,
+		BaseSHA: pr.BaseSHA, Author: seat, After: After(pr.Body), Approver: approvedBy(vs),
+	}); err != nil {
+		return res, err
+	}
+
+	cur, found, err := l.Statuses.Latest(ctx, pr.Repo, pr.Head, Context)
+	if err != nil {
+		return res, err
+	}
+	if !found || cur.State != "success" || cur.Description != receipt || cur.CreatorID != l.Cfg.ApproverUserID {
+		if err := l.Statuses.Post(ctx, pr.Repo, pr.Head,
+			ghapi.Status{State: "success", Context: Context, Description: receipt}); err != nil {
+			return res, fmt.Errorf("posting %s (the receipt is written; a retry posts it): %w", Context, err)
+		}
+		res.StatusPosted = true
+	}
+	if _, _, err := l.J.Append(ctx, journal.Event{Kind: journal.KindApproval, Action: journal.Posted,
+		Consultation: cid, Repo: pr.Repo, PR: pr.Number, Head: pr.Head, Actor: "zeocouncil", Data: string(data),
+		SourceKey: "posted:" + receipt}); err != nil {
+		return res, err
+	}
+	return res, l.dispose(ctx, cid, inConsultation, map[string]any{"disposition": Approved, "receipt_id": receipt,
+		"verdicts": digests(vs)})
+}
+
+// checkPR re-reads the live PR against the verdict and returns the author's seat.
+func (l *Lane) checkPR(pr ghapi.PR, v verdict.Verdict) (string, error) {
+	switch {
+	case pr.State != "open":
+		return "", refuse("not_open", "%s#%d is %s", pr.Repo, pr.Number, pr.State)
+	case pr.Draft:
+		return "", refuse("draft", "%s#%d is a draft", pr.Repo, pr.Number)
+	case pr.Head != v.Head:
+		return "", refuse("head_moved", "live head %s, verdict covers %s", pr.Head, v.Head)
+	case pr.BaseRef != v.BaseRef:
+		return "", refuse("base_ref", "live base %s, verdict covers %s", pr.BaseRef, v.BaseRef)
+	case pr.RepoID != v.RepoID:
+		return "", refuse("repo_id", "live repo id %d, verdict names %d", pr.RepoID, v.RepoID)
+	}
+	name := pr.Repo[strings.Index(pr.Repo, "/")+1:]
+	if pr.HeadRepo != l.Cfg.ForkOwner+"/"+name {
+		return "", refuse("not_fork", "head lives in %s, not %s/%s", pr.HeadRepo, l.Cfg.ForkOwner, name)
+	}
+	seat, _, ok := strings.Cut(pr.HeadRef, "/")
+	if !ok || seat == "" {
+		return "", refuse("prefix", "head branch %q has no seat prefix", pr.HeadRef)
+	}
+	if seat == l.Cfg.ArchitectSeat && l.Cfg.Phase == PhaseInterim {
+		return "", refuse("architect_own", "the Architect's own PR waits for the live lane (r15 §3)")
+	}
+	allowed := false
+	for _, s := range l.Cfg.Seats[pr.Repo] {
+		allowed = allowed || s == seat
+	}
+	if !allowed {
+		return "", refuse("prefix", "seat %q isn't listed for %s", seat, pr.Repo)
+	}
+	return seat, nil
+}
+
+func (l *Lane) sensitive(files []string) bool {
+	for _, f := range files {
+		for _, p := range l.Cfg.Sensitive {
+			if ok, _ := path.Match(p, f); ok || strings.HasSuffix(p, "/") && strings.HasPrefix(f, p) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// Withdraw takes back an approval of one head: a failing council/approve on it and a withdrawn line in the register.
+func (l *Lane) Withdraw(ctx context.Context, repo string, pr int, head, reason string) error {
+	desc := "withdrawn: " + reason
+	if len(desc) > 140 {
+		desc = desc[:140]
+	}
+	if err := l.Statuses.Post(ctx, repo, head,
+		ghapi.Status{State: "failure", Context: Context, Description: desc}); err != nil {
+		return err
+	}
+	if _, err := l.Register.AppendWithdrawn(repo, pr, head, reason); err != nil {
+		return err
+	}
+	data, _ := json.Marshal(map[string]string{"reason": reason})
+	_, _, err := l.J.Append(ctx, journal.Event{Kind: journal.KindApproval, Action: journal.Withdrawn,
+		Consultation: ConsultationID(repo, pr, head), Repo: repo, PR: pr, Head: head, Actor: "zeocouncil",
+		Data: string(data)})
+	return err
+}
+
+func (l *Lane) dispose(ctx context.Context, cid string, inConsultation bool, data map[string]any) error {
+	if !inConsultation {
+		return nil
+	}
+	b, _ := json.Marshal(data)
+	_, err := l.J.Advance(ctx, journal.Event{Action: journal.Disposed, Consultation: cid, Actor: "zeocouncil",
+		Data: string(b)})
+	return err
+}
+
+func (l *Lane) journalRefusal(ctx context.Context, v verdict.Verdict, cid string, r *Refusal) {
+	data, _ := json.Marshal(map[string]string{"code": r.Code, "detail": r.Detail})
+	// A refusal that can't be journaled is still returned to the caller; the journal error isn't the news.
+	_, _, _ = l.J.Append(ctx, journal.Event{Kind: journal.KindApproval, Action: journal.Refused, Consultation: cid,
+		Repo: v.Repo, PR: v.PR, Head: v.Head, Actor: "zeocouncil", Data: string(data)})
+}
+
+func approvedBy(vs []signed) string {
+	var ids []string
+	seen := map[string]bool{}
+	for _, s := range vs {
+		if s.v.Verdict != verdict.Approve || seen[s.v.Reviewer.Identity] {
+			continue
+		}
+		seen[s.v.Reviewer.Identity] = true
+		if s.v.Reviewer.Role == verdict.RoleDelegate {
+			return "council-delegate:" + s.v.Reviewer.Identity
+		}
+		ids = append(ids, s.v.Reviewer.Identity)
+	}
+	sort.Strings(ids)
+	return "council:" + strings.Join(ids, "+")
+}
+
+func digests(vs []signed) []string {
+	var out []string
+	for _, s := range vs {
+		out = append(out, s.digest)
+	}
+	return out
+}
+
+var afterLine = regexp.MustCompile(`(?mi)^After:\s*(.+)$`)
+var afterRef = regexp.MustCompile(`^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[0-9]+$`)
+
+// After reads the PR body's "After: owner/repo#n, ..." line (plan §3). Entries that aren't a PR reference are
+// dropped, so a malformed line can't make the register unreadable.
+func After(body string) []string {
+	out := []string{}
+	for _, m := range afterLine.FindAllStringSubmatch(body, -1) {
+		for _, f := range strings.FieldsFunc(m[1], func(r rune) bool { return r == ',' || r == ' ' || r == '\t' }) {
+			f = strings.TrimSuffix(strings.TrimSpace(f), ".")
+			if afterRef.MatchString(f) {
+				out = append(out, f)
+			}
+		}
+	}
+	return out
+}

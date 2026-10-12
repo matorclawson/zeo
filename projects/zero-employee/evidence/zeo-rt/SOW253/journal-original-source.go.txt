@@ -1,0 +1,324 @@
+// Package journal is zeocouncil's record: an append-only SQLite log of consultations and approvals. UPDATE and DELETE
+// are refused by triggers, an append with a source key is idempotent, and a consultation only moves along its
+// lifecycle (design §"The consultation lifecycle").
+package journal
+
+import (
+	"context"
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"time"
+
+	_ "modernc.org/sqlite"
+)
+
+// Kinds of event.
+const (
+	KindConsultation = "consultation" // a lifecycle step of one consultation
+	KindApproval     = "approval"     // the review lane's act on one head: intent, posted, refused, withdrawn
+)
+
+// Lifecycle steps, in the design's order.
+const (
+	Opened           = "opened"
+	PacketFrozen     = "packet_frozen"
+	AdvisersSummoned = "advisers_summoned"
+	AdviceReturned   = "advice_returned"
+	Challenged       = "challenged"
+	Disposed         = "disposed"
+	Closed           = "closed"
+)
+
+// Approval actions.
+const (
+	Intent    = "intent"
+	Posted    = "posted"
+	Refused   = "refused"
+	Withdrawn = "withdrawn"
+)
+
+// next lists the steps allowed after each step. "" is a consultation that doesn't exist yet. Advice may return more
+// than once (two advisers, or advice after the one bounded challenge), and the challenge happens at most once, which
+// Advance checks separately.
+var next = map[string][]string{
+	"":               {Opened},
+	Opened:           {PacketFrozen},
+	PacketFrozen:     {AdvisersSummoned},
+	AdvisersSummoned: {AdviceReturned},
+	AdviceReturned:   {AdviceReturned, Challenged, Disposed},
+	Challenged:       {AdviceReturned, Disposed},
+	Disposed:         {Closed},
+	Closed:           {},
+}
+
+var approvalActions = map[string]bool{Intent: true, Posted: true, Refused: true, Withdrawn: true}
+
+const schema = `
+CREATE TABLE IF NOT EXISTS events (
+  seq          INTEGER PRIMARY KEY AUTOINCREMENT,
+  at           TEXT    NOT NULL,
+  kind         TEXT    NOT NULL,
+  action       TEXT    NOT NULL,
+  consultation TEXT    NOT NULL DEFAULT '',
+  repo         TEXT    NOT NULL DEFAULT '',
+  pr           INTEGER NOT NULL DEFAULT 0,
+  head         TEXT    NOT NULL DEFAULT '',
+  actor        TEXT    NOT NULL DEFAULT '',
+  data         TEXT    NOT NULL DEFAULT '{}',
+  source_key   TEXT
+);
+CREATE UNIQUE INDEX IF NOT EXISTS events_source_key ON events(source_key) WHERE source_key IS NOT NULL;
+CREATE INDEX IF NOT EXISTS events_consultation ON events(consultation, seq);
+CREATE INDEX IF NOT EXISTS events_pr ON events(repo, pr, head, seq);
+CREATE TRIGGER IF NOT EXISTS events_no_update BEFORE UPDATE ON events
+  BEGIN SELECT RAISE(ABORT, 'journal events are append-only'); END;
+CREATE TRIGGER IF NOT EXISTS events_no_delete BEFORE DELETE ON events
+  BEGIN SELECT RAISE(ABORT, 'journal events are append-only'); END;
+`
+
+// Event is one line of the record.
+type Event struct {
+	Seq          int64
+	At           time.Time
+	Kind         string
+	Action       string
+	Consultation string
+	Repo         string
+	PR           int
+	Head         string
+	Actor        string
+	Data         string // JSON object
+	SourceKey    string // non-empty makes the append idempotent
+}
+
+// Journal is an open record.
+type Journal struct {
+	db  *sql.DB
+	now func() time.Time
+}
+
+// DefaultPath is the journal of the user running zeocouncil, overridable by ZEOCOUNCIL_DB.
+func DefaultPath() (string, error) {
+	if p := os.Getenv("ZEOCOUNCIL_DB"); p != "" {
+		return p, nil
+	}
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(home, ".local", "state", "zeocouncil", "journal.db"), nil
+}
+
+// Open opens or creates the journal at path.
+func Open(path string) (*Journal, error) {
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return nil, err
+	}
+	dsn := "file:" + path + "?_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)&_pragma=synchronous(FULL)"
+	db, err := sql.Open("sqlite", dsn)
+	if err != nil {
+		return nil, err
+	}
+	db.SetMaxOpenConns(1)
+	if _, err := db.Exec(schema); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("journal schema: %w", err)
+	}
+	return &Journal{db: db, now: time.Now}, nil
+}
+
+// Close closes the journal.
+func (j *Journal) Close() error { return j.db.Close() }
+
+// ErrTransition is a lifecycle step the consultation's current state doesn't allow.
+var ErrTransition = errors.New("lifecycle transition refused")
+
+// Append records e. With a SourceKey it is idempotent: a second append of the same key changes nothing and reports
+// inserted=false.
+func (j *Journal) Append(ctx context.Context, e Event) (seq int64, inserted bool, err error) {
+	if err := validate(&e); err != nil {
+		return 0, false, err
+	}
+	if e.At.IsZero() {
+		e.At = j.now()
+	}
+	var key any
+	if e.SourceKey != "" {
+		key = e.SourceKey
+	}
+	res, err := j.db.ExecContext(ctx, `INSERT OR IGNORE INTO events
+		(at, kind, action, consultation, repo, pr, head, actor, data, source_key)
+		VALUES (?,?,?,?,?,?,?,?,?,?)`,
+		e.At.UTC().Format(time.RFC3339Nano), e.Kind, e.Action, e.Consultation, e.Repo, e.PR, e.Head, e.Actor,
+		e.Data, key)
+	if err != nil {
+		return 0, false, err
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return 0, false, err
+	}
+	if n == 0 {
+		err := j.db.QueryRowContext(ctx, `SELECT seq FROM events WHERE source_key = ?`, e.SourceKey).Scan(&seq)
+		return seq, false, err
+	}
+	seq, err = res.LastInsertId()
+	return seq, true, err
+}
+
+// Advance appends one lifecycle step to a consultation, refusing a step its current state doesn't allow. The check
+// and the insert run in one transaction, so two writers can't both move a consultation from the same state.
+func (j *Journal) Advance(ctx context.Context, e Event) (int64, error) {
+	e.Kind = KindConsultation
+	if err := validate(&e); err != nil {
+		return 0, err
+	}
+	if e.At.IsZero() {
+		e.At = j.now()
+	}
+	tx, err := j.db.BeginTx(ctx, nil)
+	if err != nil {
+		return 0, err
+	}
+	defer tx.Rollback()
+	steps, err := stepsOf(ctx, tx, e.Consultation)
+	if err != nil {
+		return 0, err
+	}
+	cur := ""
+	if len(steps) > 0 {
+		cur = steps[len(steps)-1]
+	}
+	if !allowed(cur, e.Action) {
+		return 0, fmt.Errorf("%w: %s -> %s for %s", ErrTransition, orNone(cur), e.Action, e.Consultation)
+	}
+	if e.Action == Challenged && contains(steps, Challenged) {
+		return 0, fmt.Errorf("%w: a consultation is challenged at most once (%s)", ErrTransition, e.Consultation)
+	}
+	res, err := tx.ExecContext(ctx, `INSERT INTO events
+		(at, kind, action, consultation, repo, pr, head, actor, data, source_key)
+		VALUES (?,?,?,?,?,?,?,?,?,NULL)`,
+		e.At.UTC().Format(time.RFC3339Nano), e.Kind, e.Action, e.Consultation, e.Repo, e.PR, e.Head, e.Actor, e.Data)
+	if err != nil {
+		return 0, err
+	}
+	seq, err := res.LastInsertId()
+	if err != nil {
+		return 0, err
+	}
+	return seq, tx.Commit()
+}
+
+// State is a consultation's current lifecycle step, or "" when it doesn't exist.
+func (j *Journal) State(ctx context.Context, consultation string) (string, error) {
+	steps, err := stepsOf(ctx, j.db, consultation)
+	if err != nil || len(steps) == 0 {
+		return "", err
+	}
+	return steps[len(steps)-1], nil
+}
+
+// Events returns a consultation's events, or every event when consultation is "", in order.
+func (j *Journal) Events(ctx context.Context, consultation string) ([]Event, error) {
+	q := `SELECT seq, at, kind, action, consultation, repo, pr, head, actor, data, COALESCE(source_key, '')
+		FROM events`
+	var args []any
+	if consultation != "" {
+		q += ` WHERE consultation = ?`
+		args = append(args, consultation)
+	}
+	rows, err := j.db.QueryContext(ctx, q+` ORDER BY seq`, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []Event
+	for rows.Next() {
+		var e Event
+		var at string
+		if err := rows.Scan(&e.Seq, &at, &e.Kind, &e.Action, &e.Consultation, &e.Repo, &e.PR, &e.Head, &e.Actor,
+			&e.Data, &e.SourceKey); err != nil {
+			return nil, err
+		}
+		if e.At, err = time.Parse(time.RFC3339Nano, at); err != nil {
+			return nil, err
+		}
+		out = append(out, e)
+	}
+	return out, rows.Err()
+}
+
+type querier interface {
+	QueryContext(ctx context.Context, q string, args ...any) (*sql.Rows, error)
+}
+
+func stepsOf(ctx context.Context, q querier, consultation string) ([]string, error) {
+	rows, err := q.QueryContext(ctx, `SELECT action FROM events WHERE kind = ? AND consultation = ? ORDER BY seq`,
+		KindConsultation, consultation)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []string
+	for rows.Next() {
+		var a string
+		if err := rows.Scan(&a); err != nil {
+			return nil, err
+		}
+		out = append(out, a)
+	}
+	return out, rows.Err()
+}
+
+func allowed(cur, step string) bool {
+	return contains(next[cur], step)
+}
+
+func validate(e *Event) error {
+	switch e.Kind {
+	case KindConsultation:
+		if _, ok := next[e.Action]; !ok || e.Action == "" {
+			return fmt.Errorf("unknown consultation step %q", e.Action)
+		}
+		if e.Consultation == "" {
+			return errors.New("a consultation step needs a consultation id")
+		}
+	case KindApproval:
+		if !approvalActions[e.Action] {
+			return fmt.Errorf("unknown approval action %q", e.Action)
+		}
+		if e.Repo == "" || e.PR <= 0 || len(e.Head) != 40 {
+			return errors.New("an approval event needs repo, pr and a full head")
+		}
+	default:
+		return fmt.Errorf("unknown kind %q", e.Kind)
+	}
+	if e.Data == "" {
+		e.Data = "{}"
+	}
+	var obj map[string]any
+	if err := json.Unmarshal([]byte(e.Data), &obj); err != nil {
+		return fmt.Errorf("data must be a JSON object: %w", err)
+	}
+	return nil
+}
+
+func contains(xs []string, x string) bool {
+	for _, y := range xs {
+		if y == x {
+			return true
+		}
+	}
+	return false
+}
+
+func orNone(s string) string {
+	if s == "" {
+		return "(none)"
+	}
+	return s
+}
