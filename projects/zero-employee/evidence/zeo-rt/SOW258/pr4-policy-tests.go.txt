@@ -1,0 +1,169 @@
+package lane
+
+import (
+	"context"
+	"os"
+	"strings"
+	"testing"
+
+	"github.com/rodriveracom/zeocouncil/internal/verdict"
+)
+
+func shipped(t *testing.T) Policy {
+	t.Helper()
+	f, err := os.Open("../../policy/lane-v1.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	p, err := LoadPolicy(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return p
+}
+
+// TestTheShippedClassification pins what the reviewed policy calls sensitive, so a change to the data shows up here.
+func TestTheShippedClassification(t *testing.T) {
+	var c Config
+	shipped(t).Apply(&c)
+	l := &Lane{Cfg: c}
+	cases := map[string]bool{
+		".github/workflows/ci.yml":                        true,
+		"CODEOWNERS":                                      true,
+		"docs/CODEOWNERS":                                 true,
+		"docs/seat-charters/zeocouncil-dev-v2.md":         true,
+		"projects/zero-employee/charters/architect.md":    true,
+		"ruling/RULING-467-golden-repos.md":               true,
+		"projects/x/design/RULING-467-amendment-3-r15.md": true,
+		"operator/veto-list.md":                           true,
+		"actors.yaml":                                     true,
+		"Makefile":                                        true,
+		"scripts/mutations.txt":                           true,
+		"deploy/com.zeo.council.plist":                    true,
+		"keys/approver.pem":                               true,
+		"internal/keychain/read.go":                       true,
+		".env.local":                                      true,
+		"go.mod":                                          true,
+		"web/package-lock.json":                           true,
+		"requirements-dev.txt":                            true,
+		"policy/lane-v1.json":                             true,
+		"projects/x/rulings/R-12-something.md":            true,
+		"ruling-index.md":                                 true,
+		"GNUmakefile":                                     true,
+		"build/common.mk":                                 true,
+		"Secret.yaml":                                     true,
+		"docs/Credentials.md":                             true,
+		"MAKEFILE":                                        true,
+		"deploy/zmsgd.service":                            true,
+		"Dockerfile":                                      true,
+		".gitmodules":                                     true,
+		"scripts/anything.sh":                             true,
+		"install.sh":                                      true,
+		"app.entitlements":                                true,
+		"docs/plans/review-lane-service-v1.md":            false,
+		"internal/lane/lane.go":                           false,
+		"README.md":                                       false,
+		"projects/ducktyper/sow/x.md":                     false,
+	}
+	for file, want := range cases {
+		if got := l.matches(file); got != want {
+			t.Errorf("%s: sensitive %v, want %v", file, got, want)
+		}
+	}
+}
+
+func TestDuckTyperIsExemptFromTheForkRuleOnly(t *testing.T) {
+	var c Config
+	shipped(t).Apply(&c)
+	l := &Lane{Cfg: c}
+	for repo, want := range map[string]bool{
+		"rodriveracom/ducktyper":          true,
+		"rodriveracom/org-ducktyper-ai":   true,
+		"rodriveracom/ducktyper-visuals":  true,
+		"rodriveracom/zeocouncil":         false,
+		"rodriveracom/org-profrodai":      false,
+		"someoneelse/ducktyper":           false,
+		"rodriveracom/ducktyper/../other": false,
+	} {
+		if got := l.exempt(repo); got != want {
+			t.Errorf("%s: exempt %v, want %v", repo, got, want)
+		}
+	}
+
+	// In the lane: a DuckTyper head in the repository itself is reviewable; any other repository's is not; and a
+	// DuckTyper head in a third repository is still refused.
+	f := newFixture(t, PhaseInterim)
+	f.lane.Cfg.ProvenanceExempt = c.ProvenanceExempt
+	f.lane.Cfg.Seats[repo] = append(f.lane.Cfg.Seats[repo], "ducktyper")
+	p := livePR(head)
+	p.HeadRepo, p.HeadRef = repo, "zeocouncil/x"
+	f.gh.Put(p)
+	if _, err := f.decide(f.verdict(f.delegate, verdict.Approve, head)); !isRefusal(err, "not_fork") {
+		t.Fatalf("a non-exempt same-repo head: %v", err)
+	}
+
+	g := newFixture(t, PhaseInterim)
+	g.lane.Cfg.ProvenanceExempt = []string{repo}
+	g.gh.Put(p)
+	if res, err := g.decide(g.verdict(g.delegate, verdict.Approve, head)); err != nil || res.Disposition != Approved {
+		t.Fatalf("an exempt same-repo head: %+v %v", res, err)
+	}
+
+	h := newFixture(t, PhaseInterim)
+	h.lane.Cfg.ProvenanceExempt = []string{repo}
+	q := p
+	q.HeadRepo = "stranger/zeocouncil"
+	h.gh.Put(q)
+	if _, err := h.lane.Decide(context.Background(),
+		[]verdict.Envelope{h.verdict(h.delegate, verdict.Approve, head)}); !isRefusal(err, "not_fork") {
+		t.Fatalf("an exempt repo's head in a third repository: %v", err)
+	}
+}
+
+func TestLoadPolicyRefusals(t *testing.T) {
+	good := `{"v":1,"max_verdict_age":"24h","fork_owner":"m","architect_seat":"a","architect_logins":[],` +
+		`"provenance_exempt":[],"sensitive":[".github/"],"notes":""}`
+	if _, err := LoadPolicy(strings.NewReader(good)); err != nil {
+		t.Fatalf("baseline: %v", err)
+	}
+	for name, bad := range map[string]string{
+		"unknown field":   strings.Replace(good, `"notes":""`, `"notes":"","extra":1`, 1),
+		"version":         strings.Replace(good, `"v":1`, `"v":2`, 1),
+		"zero age":        strings.Replace(good, `"24h"`, `"0s"`, 1),
+		"bad age":         strings.Replace(good, `"24h"`, `"a day"`, 1),
+		"no sensitive":    strings.Replace(good, `[".github/"]`, `[]`, 1),
+		"bad pattern":     strings.Replace(good, `[".github/"]`, `["[unclosed"]`, 1),
+		"empty pattern":   strings.Replace(good, `[".github/"]`, `[""]`, 1),
+		"no fork owner":   strings.Replace(good, `"fork_owner":"m"`, `"fork_owner":""`, 1),
+		"trailing object": good + `{}`,
+	} {
+		if _, err := LoadPolicy(strings.NewReader(bad)); err == nil {
+			t.Errorf("%s: loaded", name)
+		}
+	}
+}
+
+// TestOneKeyWrittenTwoWaysIsOneKey is the low of the approval of PR 3: lenient base64 accepts non-canonical trailing
+// bits, so the same public key can be written as two strings. The config compares decoded bytes under strict decoding.
+func TestOneKeyWrittenTwoWaysIsOneKey(t *testing.T) {
+	f := newFixture(t, PhaseLive)
+	k := f.elderA.key
+	// The last base64 character of a 32-byte key carries 4 data bits and 2 padding bits; flipping a padding bit gives
+	// a second string that lenient decoding maps to the same bytes.
+	alt := []byte(k.Public)
+	alt[42] ^= 0x01
+	alias := k
+	alias.ID, alias.Identity, alias.Public = "runtime-a-alias", "elder-b", string(alt)
+	f.lane.Cfg.Trusted = []verdict.Key{k, alias}
+	if _, err := f.decide(f.verdict(f.elderA, verdict.Approve, head)); !isRefusal(err, "config") {
+		t.Fatalf("one key written two ways: %v", err)
+	}
+	g := newFixture(t, PhaseLive)
+	wrapped := g.elderA.key
+	wrapped.Public = wrapped.Public[:20] + "\n" + wrapped.Public[20:]
+	g.lane.Cfg.Trusted = []verdict.Key{wrapped}
+	if _, err := g.decide(g.verdict(g.elderA, verdict.Approve, head)); !isRefusal(err, "config") {
+		t.Fatalf("a key with an embedded newline: %v", err)
+	}
+}
