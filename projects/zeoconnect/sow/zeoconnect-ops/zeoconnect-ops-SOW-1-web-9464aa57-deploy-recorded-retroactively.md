@@ -3,14 +3,14 @@ sow: zeoconnect-ops
 n: 1
 schema_rev: 17
 project: zeoconnect
-status: DONE
-lifecycle: DECISION-RECORD
+status: FINDING
+lifecycle: RECON
 created: '2026-10-12'
 updated: '2026-10-12'
 genre: sow
 issue_first: false
 requested_by: "the Architect's ruling ans_d60024fec55d273b, item 1: record the go-live run's deploy of 9464aa57 as zeoconnect-ops' first deploy receipt, retroactively, with the operator's run as the actor"
-authority: "CHARTERS-consumer-seats-v2, section zeoconnect-ops (org af93749 for v1; v2 leaves this section unchanged)"
+authority: "CHARTERS-consumer-seats-v1, section zeoconnect-ops, at rodriveracom/org-zeroemployeeorg@af93749c (v2 leaves this section unchanged)"
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/zeoconnect
 branch: zeoconnect-ops/records-20261012
@@ -18,10 +18,10 @@ last_head_main: 9464aa579fbb55eb3761c3e1e3b9c9f97aa38ca0
 done_when: "The WEB deploy of 0.1.0a1+9464aa57 has a dated record whose readback matches the release"
 ledger:
   - claim: zeoconnect-ops-web-9464aa57-deploy-recorded
-    state: DONE
+    state: FINDING
     commit: rodriveracom/zeoconnect@9464aa579fbb55eb3761c3e1e3b9c9f97aa38ca0
     gate: "the charter's gate: the live readback matches the release"
-    check: "this record's readbacks, section 2"
+    check: "curl -sS -D - https://connect.zeo.ac/ at 2026-10-12 13:11:36Z and 13:17:01Z: HTTP 200 and ZEOconnect-Release equal to 0.1.0a1+9464aa579fbb55eb3761c3e1e3b9c9f97aa38ca0 (section 2)"
 ---
 
 # zeoconnect-ops: SOW 1. WEB 0.1.0a1+9464aa57, its deploy recorded retroactively

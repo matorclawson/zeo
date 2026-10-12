@@ -3,14 +3,14 @@ sow: zeoconnect-ops
 n: 2
 schema_rev: 17
 project: zeoconnect
-status: DONE
-lifecycle: DECISION-RECORD
+status: FINDING
+lifecycle: RECON
 created: '2026-10-12'
 updated: '2026-10-12'
 genre: sow
 issue_first: false
 requested_by: "the Architect's approval of today's connection-health readback, WEB identity first (ans_d60024fec55d273b)"
-authority: "CHARTERS-consumer-seats-v2, section zeoconnect-ops, daily work: watch connection health"
+authority: "CHARTERS-consumer-seats-v1, section zeoconnect-ops, daily work: watch connection health, at rodriveracom/org-zeroemployeeorg@af93749c"
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/zeoconnect
 branch: zeoconnect-ops/records-20261012
@@ -18,10 +18,10 @@ last_head_main: 9464aa579fbb55eb3761c3e1e3b9c9f97aa38ca0
 done_when: "Today's connection-health run is recorded with each check's outcome, and every check not run says why"
 ledger:
   - claim: zeoconnect-ops-daily-health-20261012
-    state: DONE
+    state: FINDING
     commit: rodriveracom/zeoconnect@9464aa579fbb55eb3761c3e1e3b9c9f97aa38ca0
     gate: "the Architect's approval, WEB identity first"
-    check: "section 1 of this record"
+    check: "curl -sS -D - https://connect.zeo.ac/ at 2026-10-12 13:17:01Z: HTTP 200 and ZEOconnect-Release equal to 0.1.0a1+9464aa579fbb55eb3761c3e1e3b9c9f97aa38ca0; Broker checks not run (section 1)"
 ---
 
 # zeoconnect-ops: SOW 2. Daily connection health, 2026-10-12
