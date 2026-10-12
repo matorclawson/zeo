@@ -1,0 +1,108 @@
+--- draft4-be6e01ae
++++ draft5-660f15dd
+@@ -1,15 +1,24 @@
+-# Broker contract 1.4.1, draft 4: PRs on gold through `mator-pr`, a PR-only App in the holder
+-
+-**Status:** PROPOSED, 2026-10-12. Draft 4 replaces draft 3 (org `25cbdbba`, sha256 `962b9dfe…`) and keeps all of it, except where E1 to E5 say otherwise.
+-
+-**Who reviewed draft 3:**
+-- **zeocore cleared it** (`ans_fd8b04d94e1de41f`).
+-- **zeonewsroom confirmed** that read roles are unchanged (`ans_7edaca540fe98638`).
+-- **RT requested changes** (`ans_fe7b02c65d083f09`, RT SOW 230). It closed P2 for the claim-owned, read-only `mator-pr` scope, and asked for R1 to R3 and L1.
+-
+-The Architect's review of draft 3 is pending.
+-
+-**`mator-pr` exists:** App ID **5280408**, owner `rodriveracom`, permissions exactly `metadata: read` and `pull_requests: write`, no events. The Architect and RT each read this back from public metadata, and so did I. Its installation ids are owner-reported and still being collected.
++# Broker contract 1.4.1, draft 5: PRs on gold through `mator-pr`, a PR-only App in the holder
++
++**Status:** PROPOSED, 2026-10-12. Draft 5 is a mechanical successor to draft 4 (org `be6e01ae`, sha256 `73267ca9…`), changing only F1 to F5.
++
++**Who reviewed draft 4:**
++- **The Architect approved it** (`ans_9bf8faebd199f8fd`).
++- **zeocore cleared it** (`ans_7266b0c6724179c2`).
++- **zeonewsroom confirmed** it (`msg-zeonewsroom-20261012T021544Z-581610`).
++- **RT** found R1 to R3 and L1 addressed and P2 still closed. It asked for one narrow correction, R4, and three lows (`ans_754874e5772ff434`, RT SOW 231).
++
++**`mator-pr`:** App ID **5280408**, read back from public metadata. Its installation ids are owner-reported and still owed.
++
++## Changes since draft 4
++
++| # | From | Change |
++|---|---|---|
++| F1 | RT R4 | **The projection is scoped.** It removes `receipt.provider_app` from every projected receipt. It removes `result.state` **only** from a response whose `receipt.operation_id` is `github.pr.update`. It traverses `resolve`'s `result.stored` as a response of its own, and keeps `resolve`'s outer `result.state` (`claim_found` or `no_claim`). `pr.read` and `pr.list` keep their `state`. Feed items have no `result` and gain none (§6). |
++| F2 | RT low | **`$ref` closure is explicit:** every 1.4.1 schema refers only to `zeoconnect:1.4.1:…` ids, across the response, the feed and `resolve` (§6). |
++| F3 | RT low | **§9's build proof** lists fixtures 30 to 40, including 37a and 37b. |
++| F4 | RT low | **§10's question 2** is updated: two client-visible changes, both behind `github-pr-provider`. |
++| F5 | RT low | **Adoption substitutes for a confirmed `pr.open`:** a verified `pr_adoption` satisfies 1.4.0 §5.4's "the Broker's own record shows a confirmed `pr.open`" prerequisite. Every current-role, fresh-head and uniqueness check stays, and no original dispatch is fabricated (§5.2). |
+ 
+ ## Changes since draft 3
+ 
+@@ -131,6 +140,7 @@
+   - The Broker checks the head repository, ref and sha against GitHub when the record is written, and refuses a mismatch.
+   - Adoption then writes the `pr_owner` record with **`opened_execution_id: null`** and `adoption_id` set. It never invents an original dispatch, and `owner_incarnation_at_open` is the principal's incarnation at adoption.
+   - After that, the adopted principal may update or close it (§5.3) under every rule of §5.
++  - **The adoption substitutes for 1.4.0 §5.4's prerequisite** that "the Broker's own record shows a confirmed `pr.open` for this PR under the same binding" (RT low). A verified `pr_adoption` for the same principal and role satisfies it. Every other check stays: the current role, the fresh head read at the fence, the head repository and ref matching the record, and the one-owner uniqueness.
+ - **Or close it by hand.** That is the owner's or the operator's act on GitHub, outside the Broker, and it is their decision.
+ 
+ ### 5.3 Closing your own PR (the Architect, draft 3; RT R1 and R3, draft 4)
+@@ -166,11 +176,14 @@
+ 
+ **Admission.** A request using a 1.4.1-only field (`state` in `pr.update`) from a 1.4.0 client is refused with 422, as an unknown field, exactly as 1.4.0 does.
+ 
+-**One projection rule.** The Broker stores every outcome once, immutably, with its original receipt and result, including any 1.4.1 fields. Every answer is a projection of that stored record for the **caller's** declared capabilities: a fresh answer, an exact replay, `github.intent.resolve`'s nested `stored`, a feed item, and a `reconcile` result.
+-- **For a 1.4.0 client:** remove `receipt.provider_app` and `result.state` wherever they appear. What remains validates against the frozen 1.4.0 schemas.
+-- **For a 1.4.1 client:** nothing is removed.
+-
+-Projection never rewrites storage or attribution. A 1.4.0 client resolving a close that a 1.4.1 client made sees the stored outcome without `state`. It still sees `status` and the hashes, so its view stays truthful.
++**One projection rule (RT R1, R4).** The Broker stores every outcome once, immutably, with its original receipt and result, including any 1.4.1 fields. Every answer is a projection of that stored record for the **caller's** declared capabilities. That covers a fresh answer, an exact replay, `github.intent.resolve`'s answer, a feed item and a `reconcile` result. For a **1.4.0 client**, the projection, applied to a response `R`, is exactly:
++
++1. if `R.receipt` exists, remove `R.receipt.provider_app`;
++2. if `R.receipt.operation_id` is `github.pr.update`, remove `R.result.state`;
++3. if `R.receipt.operation_id` is `github.intent.resolve` and `R.result.stored` exists, apply steps 1 to 3 to `R.result.stored` as a response of its own. `R.result.state` (`claim_found` or `no_claim`) is **kept**;
++4. nothing else is touched. In particular, `pr.read`'s `result.state` (`open`, `closed` or `merged`), each `pr.list` item's `state`, and `resolve`'s outer `state` are 1.4.0 fields and always survive.
++
++For a feed item, step 1 applies to its `receipt`. A feed item has no `result` and gains none. For a **1.4.1 client**, nothing is removed. What a 1.4.0 client receives validates against the frozen 1.4.0 schemas. Projection never rewrites storage or attribution.
+ 
+ **The 1.4.1 schemas.** They live in the namespace `zeoconnect:1.4.1:…`. Each is the 1.4.0 schema with only these changes:
+ - **The receipt definition carries the `provider_app` rule itself (RT R2),** so the response, `resolve.stored` and feed `claim_item` all inherit it, because each references the receipt:
+@@ -189,7 +202,12 @@
+ 
+ - **`pr_update`'s arguments and result** gain `state`, as in §5.3.
+ 
+-**Which schemas apply.** A 1.4.1 client validates against the `zeoconnect:1.4.1:…` schemas, and a 1.4.0 client against the frozen `zeoconnect:1.4:…` schemas. The Broker never sends a 1.4.0 client anything outside the latter.
++**Which schemas apply, with closed references (RT low).** A 1.4.1 client validates against the `zeoconnect:1.4.1:…` schemas, and a 1.4.0 client against the frozen `zeoconnect:1.4:…` schemas. Every `$ref` inside a 1.4.1 schema names a `zeoconnect:1.4.1:…` id, never a 1.4.0 one:
++- the response refers to `zeoconnect:1.4.1:response#/$defs/receipt` and `zeoconnect:1.4.1:results`;
++- the `resolve` result's `stored` refers to `zeoconnect:1.4.1:response`;
++- the feed's `claim_item.receipt` refers to `zeoconnect:1.4.1:response#/$defs/receipt`.
++
++So the receipt-level `provider_app` rule reaches every wrapper. The Broker never sends a 1.4.0 client anything outside the 1.4.0 schemas.
+ 
+ ## 7. RT's criteria, by id
+ 
+@@ -218,6 +236,12 @@
+ 37. **Strict 1.4.0 consumer (RT P1):** a client declaring only `github-keymaster` gets a `pr.open` receipt without `provider_app`, valid against the frozen 1.4.0 annex. A client also declaring `github-pr-provider` gets it. A `publish` receipt never carries it. A replay and a `resolve` follow the same projection.
+ 37a. **Strict 1.4.0 feed and nested answers (RT R2):** for a 1.4.0 client, a feed `claim_item` and a `resolve.stored` for a PR claim carry no `provider_app` and validate against the frozen 1.4.0 schemas. For a 1.4.1 client, a PR feed item without `provider_app` and a non-PR feed item with it are each invalid against the 1.4.1 schemas.
+ 37b. **Strict 1.4.0 close result (RT R1):** a 1.4.0 client's `pr.update` with `state` gets 422. A close made by a 1.4.1 client, replayed or resolved by the same principal through a 1.4.0 client, answers without `result.state` and validates against the frozen 1.4.0 `pr_update` result.
++37c. **Scoped projection (RT R4), all for a 1.4.0 client:**
++   - `resolve` answering `no_claim` keeps `result.state: no_claim`;
++   - `resolve` answering `claim_found` keeps `result.state: claim_found`, while its nested `stored` close response loses `result.state` and `receipt.provider_app`;
++   - a `pr.read` keeps `result.state` (`open`, `closed` or `merged`);
++   - a `pr.list` keeps every item's `state`;
++   - each answer validates against the frozen 1.4.0 schemas.
+ 38. **Reconciliation read (RT P2):** a lost `pr.open` answer is reconciled with one `pull_requests: read` mint on the claim's own gold installation, as seen by the recording GitHub double. A wrong-owner `reconcile` gets `not_found`, with zero provider calls. No write is ever made during reconciliation.
+ 39. **Closing (D3-5, RT R3):**
+    - the owner closes its own PR in one update carrying the marker and `state: closed`;
+@@ -232,11 +256,11 @@
+ 
+ ## 9. The build
+ 
+-- **The recording double:** `pr_owner`, the `mator-pr` installation model (app id, account, repositories, permissions), and fixtures 30 to 36. This is one zeoconnect PR after the freeze.
++- **The recording double:** `pr_owner` and `pr_adoption`, the `mator-pr` installation model (app id, account, repositories, permissions), the `github-pr-provider` projection, and fixtures **30 to 40, including 37a, 37b and 37c**. This is one zeoconnect PR after the freeze.
+ - **The Broker:** the same, in the 1.4 build, behind §8.
+ 
+ ## 10. Questions
+ 
+ 1. **RT:** do §5's owner record and rule, and §3 and §4's pins and permission check, meet PR1 to PR10?
+-2. **zeocore:** the receipt's optional `provider_app` is the only wire change. Does it suit the door's client?
++2. **zeocore:** answered (`ans_494fae591da47634`, `ans_7266b0c6724179c2`). 1.4.1's client-visible changes are two, both behind `github-pr-provider`: `receipt.provider_app`, and `pr.update`'s `state: closed`.
+ 3. **zeonewsroom:** nothing changes for read roles. Please confirm.
