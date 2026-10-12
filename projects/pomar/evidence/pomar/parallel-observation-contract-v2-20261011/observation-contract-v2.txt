@@ -1,0 +1,150 @@
+Pomar observation contract proposal, packet revision 2, 2026-10-11
+
+Purpose: documentary fixtures and pure projection contract ONLY. No endpoint,
+placement service, incarnation fence, fairness implementation or authenticated
+collector is installed by this packet. Replaces the rejected fixture proposals,
+not the immutable SOW53. Architect approved SOW53 build with lows; these bytes
+require their own review before merge or RT contract adoption.
+
+Canonical execution order (all subsequent state tables refer to these IDs):
+I1: owner-approved direct Pomar submissions; retain the heavy native wrapper.
+I2: qualify single-host summed accounting, pressure/native reserve, typed waits,
+    reserved/free export and durable restart/custody reconciliation SOURCE PR;
+    Architect reviews first, then normal merge and signed qualification.
+I3: exact attended administrator install/class-ceiling-2 packet, after resolved
+    custody and naturally finished incumbents; preserve journals/key/history.
+I4: RT single-host projection: pure fixture projection can build alongside I2
+    after contract adoption; authenticated live collection waits for I3.
+I5: qualified second host and placement journal, then contention fairness.
+This does not reorder I2 and I3 or require multi-host scheduling for I1.
+
+C1: authority and time
+The collector's independently retained admitted exporter binding identifies
+exporter_id, authority_id, exporter incarnation, observer scope and policy digest.
+The body asserts that tuple but never authenticates itself. Accept only over the
+separately qualified fixed owner transport. The observer cannot broaden its own
+scope. The policy digest is sha256:<64 lowercase hex>, computed over the supplied
+UTF-8 canonical JSON policy bytes: sorted keys, compact separators, integer values,
+no whitespace/BOM/newline. Limits from a body cannot relax receiver-local bounds.
+
+manager_incarnation, exporter_incarnation, placement_epoch, revision and sequence
+are JSON integers 0..9007199254740991. Refuse exhausted counters; never wrap. Stable
+manager_id is separate from incarnation. Sequence increases per admitted exporter
+incarnation and observer scope, not per poll/host/page/endpoint. Restart advances
+incarnation durably before effects. A new incarnation requires owner-authorized
+binding reconciliation; a self-declared larger body epoch cannot reseat authority.
+Retain predecessor evidence but refuse its new effects and current replacements.
+
+Runtime stamps receipt with its own retained receiver clock. The producer sends
+no received_utc freshness grant. receipt_age and host_sample_age are separate.
+Host sample_age_ms_at_cut plus receiver elapsed since FIRST acceptance bounds
+sample freshness; replay never resets that first acceptance. Network uncertainty
+is explicit and cannot increase freshness. No producer timestamp extends receipt
+liveness. Same sequence/snapshot/page and identical bytes is idempotent: no new
+contact or progress. Same response identity with changed bytes is CONFLICT. Older
+sequence cannot replace current facts. Previously expected pages of an older cut
+may be retained historically but cannot make that cut current again.
+
+C2: one snapshot cut, scope and pagination
+capacity/v2 and every queue/v1 page share authority, observer_scope, policy_digest,
+snapshot_id, integer snapshot_sequence and cut_digest. cut_digest is SHA256 over
+the supplied canonical cut preimage (binding plus complete ordered hosts/jobs).
+Its integrity is not authentication: the exporter transport binds the commitment.
+An exporter freezes the cut before publishing any page; mutation requires a NEW
+sequence/cut. A hash label alone is insufficient. A partial observer may lack the
+whole preimage in real use; authenticated membership commitments, not an invented
+full reconstruction, must then be specified before that export is installed.
+These fixtures use the full authorized dataset, so receivers can verify its hash.
+
+Cursors are exporter-issued opaque handles bound to the exact cut, observer scope,
+endpoint, policy, page size and next page index. A wrong-cut/scope cursor conflicts;
+the caller never edits its contents. Fixture cursor strings model bindings only,
+not a deployed MAC. Each page carries current_cursor, next_cursor, page_index,
+page_size, total_rows, exhausted and membership_coverage. exhausted=true closes
+the page chain, not independently the queue. Complete membership requires every
+contiguous page, final exhaustion, matching total_rows/commitment, and no gaps.
+Until then counts are UNKNOWN (a received partial count may be shown as partial).
+Queue membership completeness is separate from resource coverage. Four known job
+rows can be countable while matormini's host total/reserved/free remain UNKNOWN.
+A known charged allocation contributes an explicit known_charged_subtotal; that
+does not prove it is the only retained claim or permit computing global free.
+
+Unique job key is (intent_id, revision); unique host key is node_id. A replay of the
+same page is ignored. Duplicate keys inside/across DISTINCT pages invalidate that
+cut even if identical; changed duplicates additionally conflict. Retain the last
+valid observation and unaffected authenticated host evidence; do not replace it
+with empty arrays/zero counts. Capacity resource coverage may be unknown even with
+a complete host inventory. Exact observation receipts carry authority tuple,
+manager incarnations, policy/cut digest, endpoint/page identity, bytes digest and
+receiver-local first acceptance time.
+
+C3: eligibility, waits, history and M3
+Every job has submitted_at, reserved_at, dispatch_intent_at, last_progress_at,
+terminal_at and released_at (nullable if no event), and timestamp_clock_id. These
+are attributed owner receiver-clock event times; they do not refresh RT contact.
+Persist clock origin/continuity across reopen. If continuity is unknown, mark the
+age UNKNOWN and reconcile it; never manufacture a new since or extend a deadline.
+Wait occurrence is {resource,host,since,clock_id,occurrence_id,demand,available,
+deficit}. Numeric failures carry exact amounts and units. Unknown/unavailable
+facts use null and name the missing predicate instead of guessing zero.
+
+host_selection declares the full authorized host catalogue and its coverage,
+eligible_hosts, eligibility_unknown_hosts, considered_hosts and evaluation
+coverage. An unavailable candidate is not asserted eligible from its hostname.
+Every considered row binds the current manager/policy and its failed predicates.
+allocation_binding retains the ORIGINAL manager incarnation/policy/placement
+epoch. current_binding is the current independently admitted catalogue binding;
+they may differ after reseating. A historical allocation stays charged until
+resolved release; it never gives the predecessor dispatch authority.
+
+UNKNOWN is the resource-custody state. reconciliation_state is NONE or
+RECONCILIATION_REQUIRED. At 900000ms from persisted uncertainty_origin_at/clock,
+persist RECONCILIATION_REQUIRED and reconciliation_required_at. Never release or
+redispatch on that deadline. M3 binds origin_at, origin_clock_id, deadline_at,
+deadline_ms, original allocation/policy/incarnation, evidence and current owner.
+Packet availability enum: AVAILABLE (actual independently retained digest-bound
+packet), PROPOSED_NOT_AVAILABLE (required action/producer is a proposal; no runnable
+packet exists), UNAVAILABLE (installed producer cannot currently supply a packet).
+PROPOSED_NOT_AVAILABLE must not render an executable action link. These fixtures
+explicitly use the proposal token, not an implemented producer claim.
+
+Aligned policy vocabulary and accounting
+Reason spellings: CPU_BUDGET, MEMORY_BUDGET, DISK_BUDGET, DISK_FLOOR, PRESSURE,
+CLASS_LIMIT, SEAT_SHARE, HOST_UNAVAILABLE, CAPABILITY_MISMATCH, POLICY_CHANGED,
+NATIVE_COVERAGE_UNKNOWN, METADATA_STORAGE, CUSTODY_UNRESOLVED. METADATA_STORAGE is
+failure to reserve/append required durable placement metadata, distinct from guest
+disk or filesystem floor. Existing custody remains charged on exhaustion.
+
+NATIVE_COVERAGE_UNKNOWN gates NEW admission only when the adopted native/system
+envelope is missing/invalid, freshness required for its safety decision is unknown,
+or a native claim exceeds it without a qualified shared-ledger reservation.
+Unknown fine-grained telemetry WITH the explicitly adopted INTERIM 8-CPU/28-GiB
+reserve is displayed unknown, not a global no-VM refusal. Its adoption reference
+is SOW53/Architect exact beb3d7f3; no mixed-native qualification is inferred.
+Host disk_floor exposes filesystem_total_bytes, minimum_free_bytes (32GiB),
+minimum_free_fraction_bps (1500), effective_floor_bytes=maximum of those bounds
+(fraction rounded UP), observed_free_bytes and coverage; UNKNOWN inputs stay null.
+Job disk vectors include original peak+10GiB headroom, not a second duplicated cap.
+
+For fairness, N counts distinct authenticated policy seat bindings with queued
+eligible demand OR retained admitted/UNKNOWN custody. Aliases/extra requests do
+not create seats. Equal weights=1 initially. Share arithmetic divides each managed
+integer budget by N; distribute one remaining accounting unit to each of the next
+r seats in persisted stable seat order, carrying the cursor across fairness rounds.
+Shares sum to the budget; do not round every seat UP. Actual class minima are
+ci-profrod: 2000 millicores, 8904507392 memory bytes,19327352832 disk bytes;
+ci-zero:4000 millicores,6757023744 memory bytes,13958643712 disk bytes.
+The component-wise catalogue floor (2000,6757023744,13958643712) is a lower-bound
+description, NOT an executable hybrid job. Admission always uses its actual class
+vector. With N=4, memory shares require fair feasible whole-job rotation, not four
+simultaneous guaranteed grants. Idle borrowing may use full MANAGED budget;
+contention stops new borrowing, without pre-emption. Initial source may export
+fairness NOT_IMPLEMENTED. No immediate/doubled-throughput guarantee is made.
+
+RT alignment reference: received RT SOW178 rev-c 5c636446... sections
+"Rev-c: retained review and drained restart boundary" (logical CPU/restart),
+"Architect review, rev-b conditions and the first increment" (N/minimum/M1-M3),
+and "P4: bounded metadata, separate from actor liveness". Received RT disposition
+ans_2e74a0f7d813f0a9 accepts the three extra reason spellings. This packet requests
+their exact adoption of digest/timestamp/remainder/pagination semantics; it does
+not claim agreement merely from that request. R5/R8 remain open.

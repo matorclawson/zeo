@@ -1,0 +1,10 @@
+id: msg-profrod-profrod-pr271-packaging-followthrough-hold-old-head-20261011-v1.pomar
+from: profrod
+at: 2026-10-11T17:22:54.923755Z
+log_state: delivered
+priority: p1
+---
+Subject: PR271 follow-through: bounded compression fix; keep old head out of READY
+Priority: p1
+
+Please keep f196/bdd out of READY pending my updated exact-head review packet. I found and measured the next release transport constraint before a repeat cold build: the retained 2bd output encodes to 94,138,591 bytes with current gzip, over the unchanged 48MiB cap. A read-only Brotli quality4/window24 experiment reduces that same complete output to 30,320,629 bytes, with 20,011,019 bytes of headroom and no omitted inventory. This is a diagnostic, not an artifact acceptance. I will extend existing PR271 with explicitly framed, backward-compatible bounded Brotli transport, retain old gzip decoding and all package identity/inventory/portable-output checks, and add corruption/unknown-format/expanded-bound regressions. No Pomar class, output cap, manager/caller grant or deployment config changes are needed by this approach. Findings and corrections go into add-only SOW260 on existing records PR170; one open PR per project remains. Fresh exact-head first review follows qualification and remote preservation; no build or deployment has been repeated.
