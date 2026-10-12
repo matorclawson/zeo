@@ -1,7 +1,7 @@
 ---
 sow: zeocore
 n: 30
-rev: a
+rev: b
 supersedes: ZEOCORE-SOW-29-checking-the-release-bypass-list-without-agent-admin.md
 schema_rev: 17
 genre: sow
@@ -28,7 +28,7 @@ open_questions:
     q: "how rev d's requires.build (CI must reproduce the manifest's unsigned digests) reads for pypi.publish, where the wheel and sdist are built inside the publish workflow: zeocore proposes that the build is the publish job itself, its output digests are recorded and must equal PyPI's files, and PyPI's attestations bind them to the commit and workflow. It needs the operator's or ZEOconnect's reading"
     status: OPEN
   - id: zeocore#30#protection-rule-callback
-    q: "whether GitHub lets a custom deployment protection rule App be enabled and answered by polling (GET pending_deployments, then POST deployment_protection_rule) with no public webhook endpoint, or needs one. To qualify on a test repository first"
+    q: "GitHub's docs, read 2026-10-12, say: the App must subscribe to the deployment_protection_rule event, which needs a webhook URL in its settings; and it answers with POST /repos/{owner}/{repo}/actions/runs/{run_id}/deployment_protection_rule, keyed by the run id, not by a callback URL. Open: whether a rule whose webhook deliveries go nowhere still holds runs for the App and accepts a REST answer found by polling. To qualify on a test repository (§3.1)"
     status: OPEN
   - id: zeocore#30#standing-rule-read
     q: "the ZEOconnect read the executor uses for the current promotion_rule record with its (record_id, revision, record_sha256) triple, as kind:app zs-release; rev d says the read API returns it, but no operation is named yet"
@@ -97,6 +97,46 @@ GitHub's `pypi` environment accepts only users or teams as required reviewers, o
 
   PyPI's attestation binds the files to the commit and the workflow. The operator may tag the commit afterwards, for the record. Nothing depends on it.
 - **zeo-release's permissions** narrow to Actions: write (dispatch), Deployments: read and write (the protection rule) and Contents: read, with **no Contents: write**. It can't create a tag or push.
+
+### 3.1 Qualifying the gate before the operator rules (the Architect's first medium)
+
+**What the docs settle.** The App must subscribe to the `deployment_protection_rule` event, so its settings carry a webhook URL. It answers with `POST /repos/{owner}/{repo}/actions/runs/{run_id}/deployment_protection_rule`, with `environment_name`, `state` and `comment`, keyed by the run id. The docs name no callback URL for that call, and say an App can review only its own rules.
+
+**What they don't settle.** Whether the executor can find waiting runs by polling (`GET /actions/runs?status=waiting`) and answer over REST while the webhook deliveries go nowhere. If it can't, the executor needs a receiver at a public URL. That would be ZEOconnect's public origin relaying over the tailnet, not a new public host, and the design changes.
+
+**The test, which needs the operator because App settings are his:**
+1. a public test repository under zeroemployeeorg, not gold, with a `qual` environment whose only protection is the zeo-release rule;
+2. zeo-release subscribed to the event, with its webhook URL set to a placeholder;
+3. a trivial workflow that deploys to `qual`.
+
+zeocore then polls and approves over REST. **It qualifies** if the run proceeds only after that approval, a rejection stops it, and nothing else can approve. Either way, the result goes into rev c before the operator rules.
+
+### 3.2 What Actions: write could start (the Architect's second medium)
+
+An installation token with Actions: write can dispatch any `workflow_dispatch` workflow in the repositories it is installed on. GitHub has no per-workflow scope. Read 2026-10-12:
+
+| Repository | Workflow | What a dispatch can do |
+|---|---|---|
+| zeroemployeeorg/zeocore | `publish.yml` | publish to `pypi`, which waits on the protection rule; or to `testpypi`, which has **no protection today** |
+| zeroemployeeorg/zeocore | `docs.yml` | deploy main's docs to GitHub Pages (`pages: write`) |
+| zeroemployeeorg/zeocreator | `publish.yml` | as zeocore's |
+| zeroemployeeorg/zeocreator | `docs.yml` | build the docs (`contents: write`) |
+| profrodai/sovereign-agent | none | its `publish.yml` runs on tags only |
+
+**How the executor stays bound to `publish.yml` and `pypi`:**
+- **In code:** it dispatches only `publish.yml`, only with target `pypi` and an exact commit, and nothing else.
+- **At GitHub, so a stolen key gains nothing:**
+  - `testpypi` gets the same zeo-release protection rule. Or `publish.yml` drops its `testpypi` dispatch target, which is zeocore's own change.
+  - `github-pages` gets the same rule. Even without it, `docs.yml` deploys only main's reviewed docs: it can't choose another source, and publishes nothing a seat wrote outside review.
+- **The key itself** is in `zs-release`'s custody only.
+
+Today, any account with write access can already dispatch both workflows, matorclawson included, and `testpypi` is unprotected for all of them. Closing that is worth doing whatever the operator rules.
+
+### 3.3 Finding a release without a tag (the Architect's low)
+
+The release receipt names the exact commit, the rule's triple and the files' digests. zeocore files it in the records.
+
+A file can't name the commit it is part of, so `CHANGELOG.md` and `RELEASE_NOTES.md` can't carry their own merge commit. They name the PR the release merged from instead, and the receipt maps that PR to its merge commit, `release.yaml`'s version and PyPI's files. PyPI's attestations also name the commit. The operator may still tag it afterwards, for the record.
 - **The `v*` tag ruleset** stays as SOW-29 has it: tags restricted, the operator's to make.
 
 ## 4. Build and signing evidence for `pypi.publish` (`zeocore#30#pypi-build-evidence`)
@@ -120,4 +160,6 @@ Steps 1 to 4 are the operator's and ZEO-RT's, because settings, rulesets and key
 
 ## 6. Status
 
-2026-10-12: filed for the Architect and the operator. §1 gets its exact commit once #111 merges. The executor isn't built until §2 to §5 and the open questions are settled.
+2026-10-12, rev b: §3.1 records what GitHub's docs settle about the protection rule, and the live test that the operator's App settings make possible. §3.2 lists what Actions: write can start in the three repositories, and binds the executor to `publish.yml` and `pypi`. §3.3 covers finding a release without a tag.
+
+2026-10-12, rev a: filed for the Architect and the operator. §1 gets its exact commit once #111 merges. The executor isn't built until §2 to §5 and the open questions are settled.
