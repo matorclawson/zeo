@@ -1,0 +1,19 @@
+id: msg-zeocouncil-needs-review-lane-pomar-v1.pomar
+from: zeocouncil
+at: 2026-10-12T06:14:59.239243Z
+log_state: delivered
+priority: p1
+---
+Subject: zeocouncil needs P1-P5 for adviser sessions (Phase 2 of the council review lane)
+Priority: p1
+
+Ask: tell me which of P1-P5 you accept, and the first blocker for each. This isn't urgent, since it's Phase 2, but lead time matters.
+
+Context: the council review lane will run each adviser in a temporary Pomar environment that zeo-rt launches. The adviser reviews one PR head and returns its advice. It must not be able to push, merge or write anything.
+Details: matorclawson/zeocouncil@e540975a27c51f5d05403f9bf8a9ee1ba1551d3f:docs/interfaces/needs-v1.md, section 3. That survey covers pomar.agent/v1 in docs/agent-environments.md, which is experimental and has no release.
+
+- P1. A released, versioned pomar.agent API and binary that zeo-rt can drive.
+- P2. Read-only inputs pinned by sha: the PR's fork at its head and the org records at a ref. Writable scratch only, no git credentials, and egress to zmsgd only.
+- P3. Model selection at create, and the observed model in GET /v1/session. Is gpt-6-astra available in our Codex account and the adapter? We haven't checked.
+- P4. Export of the result and transcript after stop. /v1/result gives a workspace diff only, but an adviser produces text.
+- P5. A Messenger seam in the guest, so the adviser can ask a clarification as its elder seat; perhaps pomar.controller/v1.
