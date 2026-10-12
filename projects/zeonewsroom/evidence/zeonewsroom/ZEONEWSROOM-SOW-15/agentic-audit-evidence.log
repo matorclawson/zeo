@@ -1,0 +1,63 @@
+# Agentic experience audit evidence, zeonewsroom main 4be0802da8a2896099604ac2c71d78015097f47d, 2026-10-12T12:23:23Z
+
+$ git grep -n -E typer\.(prompt|confirm)|input\(|getpass -- src
+[exit 1]
+
+$ git grep -n -E "schema"\s*: -- src/zeo_newsroom/cli.py
+[exit 1]
+
+$ .venv/bin/zeo-newsroom help --json
+Usage: zeo-newsroom [OPTIONS] COMMAND [ARGS]...
+Try 'zeo-newsroom --help' for help.
+╭─ Error ──────────────────────────────────────────────────────────────────────╮
+[exit 2]
+
+$ .venv/bin/zeo-newsroom publications show nope
+{
+  "error": {
+    "code": "NEWSROOM_PUBLICATION_UNKNOWN",
+    "ref": "nope"
+  }
+}
+[exit 4]
+
+$ .venv/bin/zeo-newsroom collection status run_x
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ /Volumes/AIPEMedia1/code/zeroemployeeorg/zeonewsroom/.venv/lib/python3.14/si │
+│ te-packages/sqlalchemy/engine/base.py:1967 in _exec_single_context           │
+│                                                                              │
+[exit 1]
+
+$ .venv/bin/zeo-newsroom doctor
+python_3_14_or_newer: True
+zeo_creator_0_5_4: True
+zeocore_0_11_0: True
+[exit 0]
+
+$ git grep -n -E ^EXIT_|EXIT_[A-Z]+ =  -- src/zeo_newsroom/cli.py
+src/zeo_newsroom/cli.py:67:EXIT_BLOCKED = 3
+src/zeo_newsroom/cli.py:68:EXIT_NOT_FOUND = 4
+src/zeo_newsroom/cli.py:69:EXIT_CONFLICT = 5
+[exit 0]
+
+$ git show origin/zeonewsroom/desk-core-20261011:src/zeo_newsroom/desk_cli.py --
+"""`zeo-newsroom desk`: the verbs other seats script against, on zeocore's cli_protocol 1.
+
+- stdout is exactly one JSON line, the result, and it carries `ok`. Diagnostics go to stderr.
+[exit 0]
+
+$ git grep -n -E def wait|--wait -- src
+[exit 1]
+
+$ git grep -n -E ^verify|^verify-ci Makefile
+Makefile:71:verify: environment lint typecheck test migration-check dist-check locked-export doctor
+Makefile:75:verify-ci:
+[exit 0]
+
+$ ls .githooks
+ls: .githooks: No such file or directory
+[exit 1]
+
+$ git grep -n -i -E newsletter -- src/zeo_newsroom/cli.py
+src/zeo_newsroom/cli.py:665:    label_name: str = typer.Option("Newsletters", "--label"),
+[exit 0]
