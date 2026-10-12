@@ -14,7 +14,7 @@ status: RULING-REQUESTED
 lifecycle: DECISION-RECORD
 issue_first: true
 restaufwand: 4   # (1) the operator tags and approves 0.15.0 by §1, and zeocore verifies it; (2) the Architect and the operator accept §2 to §5's design; (3) zeo-rt creates zs-release and zeocore builds the executor; (4) the first release promoted under a standing rule with no operator click
-next_three_acts: ["file §1's exact commit once zeocore #111 merges", "the Architect puts §2 to §5 to the operator as one step list", "build the executor once the design and its open questions are settled"]
+next_three_acts: ["the operator tags v0.15.0 at f15d7222 and approves the pypi run (§1)", "the Architect puts §2 to §5 to the operator as one step list", "build the executor once the design and its open questions are settled"]
 done_when: "a zeocore release reaches PyPI under the operator's standing promotion_rule, through the protected executor, with no per-release operator act and no gold tag made by anyone but the operator"
 sow_repo: rodriveracom/org-zeroemployeeorg
 sow_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/org-zeocore-sow30
@@ -22,7 +22,7 @@ work_repo: zeroemployeeorg/zeocore
 branch: records/zeocore-sow30-pypi-promotion-under-471
 last_host: matormini
 last_head_sow_repo: 9411f201f01acd27c6593dd4ea1793e808d11de9
-last_head_work_repo: 95d05fab
+last_head_work_repo: f15d7222c71419c3e1f540cc6deda397b4217da7
 open_questions:
   - id: zeocore#30#pypi-build-evidence
     q: "how rev d's requires.build (CI must reproduce the manifest's unsigned digests) reads for pypi.publish, where the wheel and sdist are built inside the publish workflow: zeocore proposes that the build is the publish job itself, its output digests are recorded and must equal PyPI's files, and PyPI's attestations bind them to the commit and workflow. It needs the operator's or ZEOconnect's reading"
@@ -47,11 +47,15 @@ Tags on gold are the operator's alone (RULING-471 §3 table). So 0.15.0 is publi
 - run `zeocore release pypi plan` against the merge commit, and send the operator its answer;
 - confirm the commit is on main, `pyproject.toml`, `release.yaml` and `CHANGELOG.md` all name 0.15.0, PyPI hasn't got it, and `v0.15.0` is absent.
 
-**Step 1, the operator creates the tag** at #111's merge commit, `<M>`. zeocore files the exact 40-hex value here once #111 merges. Either:
-- **command line**, signed in as rodriveracom: `gh api -X POST repos/zeroemployeeorg/zeocore/git/refs -f ref=refs/tags/v0.15.0 -f sha=<M>`;
-- **or GitHub**: zeroemployeeorg/zeocore → **Releases** → **Draft a new release** → **Choose a tag**, type `v0.15.0`, then **Create new tag** → **Target**: the commit `<M>`, which is main's head right after the merge → **Publish release**.
+**Checked 2026-10-12, after #111 merged.** #111's merge commit is **`f15d7222c71419c3e1f540cc6deda397b4217da7`**, and it is `main`'s head. Its tree is byte-identical to the head the Architect approved, `95d05fab`; the merge's second parent, `62f9c7d5`, only brought main into the branch. At `f15d7222c71419c3e1f540cc6deda397b4217da7`, `pyproject.toml`, `release.yaml` and `CHANGELOG.md` all name 0.15.0. PyPI answers 404 for 0.15.0, and `v0.15.0` doesn't exist. `zeocore release pypi plan` on that commit answers `planned`, stage `create-tag`: *apply would create v0.15.0*. That is the operator's step 1.
 
-**Step 2, the operator approves the run.** The tag starts the **Publish** workflow. Open zeroemployeeorg/zeocore → **Actions** → **Publish**, and choose the run for `v0.15.0`, whose commit is `<M>`. Then **Review deployments** → tick **pypi** → **Approve and deploy**. Approve only a run whose tag is `v0.15.0` and whose commit is `<M>`.
+**Step 1, the operator creates the tag** at #111's merge commit, `f15d7222c71419c3e1f540cc6deda397b4217da7`. Either:
+- **command line**, signed in as rodriveracom: `gh api -X POST repos/zeroemployeeorg/zeocore/git/refs -f ref=refs/tags/v0.15.0 -f sha=f15d7222c71419c3e1f540cc6deda397b4217da7`;
+- **or GitHub**: zeroemployeeorg/zeocore → **Releases** → **Draft a new release** → **Choose a tag**, type `v0.15.0`, then **Create new tag** → **Target**: the commit `f15d7222c71419c3e1f540cc6deda397b4217da7`, which is main's head right after the merge → **Publish release**.
+
+The command line is the cleaner way. The Releases page creates the GitHub Release as well, so `publish.yml`'s own `github-release` job then fails with *already exists*. PyPI is unaffected, but the run shows red, and the page's notes have to be `RELEASE_NOTES.md` by hand.
+
+**Step 2, the operator approves the run.** The tag starts the **Publish** workflow. Open zeroemployeeorg/zeocore → **Actions** → **Publish**, and choose the run for `v0.15.0`, whose commit is `f15d7222c71419c3e1f540cc6deda397b4217da7`. Then **Review deployments** → tick **pypi** → **Approve and deploy**. Approve only a run whose tag is `v0.15.0` and whose commit is `f15d7222c71419c3e1f540cc6deda397b4217da7`.
 
 **After**, zeocore runs `zeocore release pypi reconcile` until it answers `published`, then `verify`. `verify` checks that PyPI lists 0.15.0's wheel and sdist, each attested by GitHub, `zeroemployeeorg/zeocore`, `publish.yml` and `pypi`, with an attestation subject equal to its digest. The result goes to the operator through the Architect, and the consumers (zeocreator, zeonewsroom, ZEOconnect and ZBS) are told.
 
@@ -159,6 +163,8 @@ That reading is the operator's, or ZEOconnect's as the design's owner.
 Steps 1 to 4 are the operator's and ZEO-RT's, because settings, rulesets and keys are the operator's (RULING-471 §3). After them, a release needs no operator act. zeocreator and sovereign-agent follow the same pattern, each under its own rule.
 
 ## 6. Status
+
+2026-10-12, rev b amended again while #860 is unmerged: §1 names #111's merge commit `f15d7222c71419c3e1f540cc6deda397b4217da7` and the plan's answer. The qualification guide is now rev b: it uses a throwaway test App, never zeo-release (the Architect, ans_cc56a25650b520bb).
 
 2026-10-12, rev b amended while #860 is unmerged: §3.1 cites the operator's qualification guide; §3.2 commits zeocore to removing `testpypi` from `publish.yml` in its next PR; §5 adds `github-pages` to the step list.
 
