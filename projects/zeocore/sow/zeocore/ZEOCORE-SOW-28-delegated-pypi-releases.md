@@ -1,7 +1,7 @@
 ---
 sow: zeocore
 n: 28
-rev: a
+rev: b
 supersedes: ZEOCORE-SOW-27-zeo-is-the-one-seat-command-for-github.md
 schema_rev: 17
 genre: sow
@@ -82,7 +82,10 @@ Anything else is refused. Today all of it refuses, which is correct until the op
   - read access for matorclawson to the ruleset's bypass actors, or `admit` refuses `tag_ruleset_missing`.
 - **zeocreator's and zero-employee's PyPI publishers** need re-binding, and zero-employee's `publish.yml` restoring (zeo-rt).
 - **The Sigstore check**, carried from SOW-26.
+- **The approver's identity is the operator's choice, later.** matorclawson approves because the operator asked for that on 2026-10-11. His later setup plan moves the Architect off matorclawson on rodbot, after which no agent signs in as matorclawson. `approve` will then need a new identity. That is the operator's decision when it comes, and nothing is designed for it now (the Architect, ans_8ed416249f6232c8).
 
 ## 6. Status
 
-2026-10-12: filed after zeocore #107 merged (`eda2665f`). It rests at HELD until the operator's setup reads back through `admit`.
+2026-10-12, rev b: §5 records the approver's identity as the operator's later choice (the Architect's LOW on #855).
+
+2026-10-12, rev a: filed after zeocore #107 merged (`eda2665f`). It rests at HELD until the operator's setup reads back through `admit`.
