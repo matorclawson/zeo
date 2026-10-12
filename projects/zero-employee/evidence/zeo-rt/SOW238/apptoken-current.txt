@@ -1,0 +1,262 @@
+// Package apptoken is the merger's token source: it signs a short-lived App assertion with the merger App's own key
+// and exchanges it for an installation token scoped to exactly one repository and to the permissions RULING-467
+// amendment 3 r11 section 1 grants: contents write, and read of metadata, pull requests, statuses, checks and
+// administration. A token GitHub grants wider than asked is discarded. The key is read from the merger user's login
+// Keychain (RULING-467 amendment 3 r14 section 1) or from a 0600 file that user owns; it is never printed, logged or
+// kept after signing.
+package apptoken
+
+import (
+	"bytes"
+	"context"
+	"crypto"
+	"crypto/rand"
+	"crypto/rsa"
+	"crypto/sha256"
+	"crypto/x509"
+	"encoding/base64"
+	"encoding/hex"
+	"encoding/json"
+	"encoding/pem"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"os/exec"
+	"strings"
+	"sync"
+	"time"
+)
+
+// Permissions is exactly what the merger asks for.
+var Permissions = map[string]string{
+	"contents": "write", "metadata": "read", "pull_requests": "read", "statuses": "read", "checks": "read",
+	"administration": "read",
+}
+
+// Source mints and caches single-repository installation tokens.
+type Source struct {
+	API           string            // https://api.github.com, or a test server
+	AppID         string            // the merger App's id
+	Installations map[string]string // installation id per owner account
+	// The merger App's private key comes from exactly one of these. KeychainService names a generic password item in
+	// the merger user's login Keychain, where r14 section 1 puts the key; KeyPath is a 0600 file the merger's user owns.
+	KeychainService string
+	KeychainAccount string // optional: the item's account, so exactly one item matches
+	KeychainPath    string // optional: the keychain file to read, instead of the user's search list
+	KeyPath         string
+	Keychain        func(item KeychainItem) ([]byte, error) // reads the Keychain item; security(1) when nil, a fake in tests
+	HTTP            *http.Client
+	Now             func() time.Time
+
+	mu    sync.Mutex
+	cache map[string]cached
+}
+
+// KeychainItem names the merger key's generic password item.
+type KeychainItem struct {
+	Service, Account, Path string
+}
+
+// keychainTimeout bounds a security(1) call: a locked keychain that prompts must fail, not hang a pass.
+const keychainTimeout = 10 * time.Second
+
+type cached struct {
+	token   string
+	expires time.Time
+}
+
+// Token returns a token for repo ("owner/name"), minting a new one when none is cached with five minutes to spare.
+func (s *Source) Token(ctx context.Context, repo string) (string, error) {
+	owner, name, ok := strings.Cut(repo, "/")
+	if !ok || owner == "" || name == "" {
+		return "", fmt.Errorf("bad repository %q", repo)
+	}
+	inst, ok := s.Installations[owner]
+	if !ok {
+		return "", fmt.Errorf("no installation for %s", owner)
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if c, ok := s.cache[repo]; ok && s.Now().Add(5*time.Minute).Before(c.expires) {
+		return c.token, nil
+	}
+	tok, exp, err := s.mint(ctx, inst, name)
+	if err != nil {
+		return "", err
+	}
+	if s.cache == nil {
+		s.cache = map[string]cached{}
+	}
+	s.cache[repo] = cached{tok, exp}
+	return tok, nil
+}
+
+// keyBytes returns the key's PEM bytes from exactly one configured source: the merger user's login Keychain (r14
+// section 1), or a 0600 file.
+func (s *Source) keyBytes() ([]byte, error) {
+	switch {
+	case s.KeychainService != "" && s.KeyPath != "":
+		return nil, errors.New("the merger key has two sources configured; name exactly one")
+	case s.KeychainService != "":
+		read := s.Keychain
+		if read == nil {
+			read = keychainItem
+		}
+		b, err := read(KeychainItem{Service: s.KeychainService, Account: s.KeychainAccount, Path: s.KeychainPath})
+		defer wipe(b)
+		if err != nil {
+			return nil, errors.New("the merger key is not readable from the Keychain")
+		}
+		return pemFromKeychain(b), nil
+	case s.KeyPath != "":
+		fi, err := os.Stat(s.KeyPath)
+		if err != nil {
+			return nil, errors.New("the merger key is not readable")
+		}
+		if fi.Mode().Perm()&0o077 != 0 {
+			return nil, fmt.Errorf("the merger key is mode %v; it must be 0600", fi.Mode().Perm())
+		}
+		b, err := os.ReadFile(s.KeyPath)
+		if err != nil {
+			return nil, errors.New("the merger key is not readable")
+		}
+		return b, nil
+	}
+	return nil, errors.New("no merger key source configured")
+}
+
+// keychainItem reads a generic password item from the calling user's Keychain, bounded by keychainTimeout. The item's
+// value is written to the pipe only, never to a file or a log.
+func keychainItem(item KeychainItem) ([]byte, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), keychainTimeout)
+	defer cancel()
+	return exec.CommandContext(ctx, "/usr/bin/security", keychainArgs(item)...).Output()
+}
+
+// keychainArgs is security(1)'s argument list for the item: service, then account and keychain file when given.
+func keychainArgs(item KeychainItem) []string {
+	args := []string{"find-generic-password", "-s", item.Service}
+	if item.Account != "" {
+		args = append(args, "-a", item.Account)
+	}
+	args = append(args, "-w")
+	if item.Path != "" {
+		args = append(args, item.Path)
+	}
+	return args
+}
+
+// pemFromKeychain undoes what security(1) does to a value it can't print as text: a multi-line PEM comes back as hex.
+// It returns a fresh buffer the caller owns and wipes; any intermediate decode is wiped here.
+func pemFromKeychain(b []byte) []byte {
+	t := bytes.TrimRight(b, "\n")
+	if !bytes.HasPrefix(t, []byte("-----BEGIN")) && len(t)%2 == 0 {
+		d := make([]byte, hex.DecodedLen(len(t)))
+		if n, err := hex.Decode(d, t); err == nil && bytes.HasPrefix(d[:n], []byte("-----BEGIN")) {
+			return d[:n]
+		}
+		wipe(d)
+	}
+	return append([]byte(nil), t...)
+}
+
+func wipe(b []byte) {
+	for i := range b {
+		b[i] = 0
+	}
+}
+
+func (s *Source) readKey() (*rsa.PrivateKey, error) {
+	b, err := s.keyBytes()
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		for i := range b {
+			b[i] = 0
+		}
+	}()
+	blk, _ := pem.Decode(b)
+	if blk == nil {
+		return nil, errors.New("the merger key is not PEM")
+	}
+	if k, err := x509.ParsePKCS1PrivateKey(blk.Bytes); err == nil {
+		return k, nil
+	}
+	k, err := x509.ParsePKCS8PrivateKey(blk.Bytes)
+	if err != nil {
+		return nil, errors.New("the merger key is neither PKCS#1 nor PKCS#8")
+	}
+	rk, ok := k.(*rsa.PrivateKey)
+	if !ok {
+		return nil, errors.New("the merger key is not RSA")
+	}
+	return rk, nil
+}
+
+// assertion is the App's JWT: issued a minute in the past for clock skew, valid nine minutes.
+func assertion(k *rsa.PrivateKey, iss string, now time.Time) (string, error) {
+	enc := base64.RawURLEncoding
+	h := enc.EncodeToString([]byte(`{"alg":"RS256","typ":"JWT"}`))
+	p, _ := json.Marshal(map[string]any{"iat": now.Add(-time.Minute).Unix(), "exp": now.Add(9 * time.Minute).Unix(), "iss": iss})
+	in := h + "." + enc.EncodeToString(p)
+	sum := sha256.Sum256([]byte(in))
+	sig, err := rsa.SignPKCS1v15(rand.Reader, k, crypto.SHA256, sum[:])
+	if err != nil {
+		return "", err
+	}
+	return in + "." + enc.EncodeToString(sig), nil
+}
+
+func (s *Source) mint(ctx context.Context, installation, name string) (string, time.Time, error) {
+	k, err := s.readKey()
+	if err != nil {
+		return "", time.Time{}, err
+	}
+	jwt, err := assertion(k, s.AppID, s.Now())
+	if err != nil {
+		return "", time.Time{}, err
+	}
+	body, _ := json.Marshal(map[string]any{"repositories": []string{name}, "permissions": Permissions})
+	req, err := http.NewRequestWithContext(ctx, "POST", s.API+"/app/installations/"+installation+"/access_tokens", bytes.NewReader(body))
+	if err != nil {
+		return "", time.Time{}, err
+	}
+	req.Header.Set("Authorization", "Bearer "+jwt)
+	req.Header.Set("Accept", "application/vnd.github+json")
+	req.Header.Set("X-GitHub-Api-Version", "2022-11-28")
+	resp, err := s.HTTP.Do(req)
+	if err != nil {
+		return "", time.Time{}, fmt.Errorf("token request: %v", err)
+	}
+	defer resp.Body.Close()
+	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	if resp.StatusCode != http.StatusCreated {
+		return "", time.Time{}, fmt.Errorf("token request: HTTP %d", resp.StatusCode)
+	}
+	var got struct {
+		Token        string            `json:"token"`
+		ExpiresAt    time.Time         `json:"expires_at"`
+		Permissions  map[string]string `json:"permissions"`
+		Repositories []struct {
+			Name string `json:"name"`
+		} `json:"repositories"`
+	}
+	if err := json.Unmarshal(raw, &got); err != nil || got.Token == "" {
+		return "", time.Time{}, errors.New("token response is not the expected JSON")
+	}
+	for p, v := range got.Permissions {
+		if want, ok := Permissions[p]; !ok || (v != want && !(want == "write" && v == "read")) {
+			return "", time.Time{}, fmt.Errorf("GitHub granted more than asked: %s=%s; token discarded", p, v)
+		}
+	}
+	if got.Permissions["contents"] != "write" {
+		return "", time.Time{}, errors.New("GitHub did not grant contents write")
+	}
+	if len(got.Repositories) != 1 || got.Repositories[0].Name != name {
+		return "", time.Time{}, errors.New("GitHub did not scope the token to exactly the one repository; token discarded")
+	}
+	return got.Token, got.ExpiresAt, nil
+}

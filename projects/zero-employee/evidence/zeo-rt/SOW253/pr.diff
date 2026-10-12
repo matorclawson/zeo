@@ -1,0 +1,2618 @@
+diff --git a/.gitignore b/.gitignore
+index a5bd233..f97433f 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -31,3 +31,4 @@ go.work.sum
+ # Editor/IDE
+ # .idea/
+ # .vscode/
++bin/
+diff --git a/Makefile b/Makefile
+new file mode 100644
+index 0000000..5ea2fd2
+--- /dev/null
++++ b/Makefile
+@@ -0,0 +1,28 @@
++# The gate (charter v2, Limits): "done" means `make verify` passes.
++GO ?= go
++
++.PHONY: verify fmt-check vet test mutate build clean
++
++verify: fmt-check vet test mutate
++	@echo "verify: PASS"
++
++fmt-check:
++	@out=$$(gofmt -l . 2>&1); \
++	if [ -n "$$out" ]; then echo "gofmt would change:"; echo "$$out"; exit 1; fi; \
++	echo "fmt-check: clean"
++
++vet:
++	$(GO) vet ./...
++	@echo "vet: clean"
++
++test:
++	$(GO) test -count=1 ./...
++
++mutate:
++	@scripts/mutate.sh
++
++build:
++	$(GO) build -o bin/zeocouncil ./cmd/zeocouncil
++
++clean:
++	rm -rf bin
+diff --git a/README.md b/README.md
+new file mode 100644
+index 0000000..ae3f2c1
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,36 @@
++# zeocouncil
++
++The council's implementation inside ZEO: consultations for the External Advisory Council, and the council's PR
++review lane under RULING-467 amendment 3 r15. The charter is `docs/seat-charters/`, the design is
++`docs/design/zeocouncil-v1.md`, and the lane's plan is `docs/plans/review-lane-service-v1.md`.
++
++**Phase 0 (this code)** is the lane's decision core, against fixtures. Nothing here calls GitHub, Pomar or zmsgd.
++- **`internal/journal`** is the append-only SQLite record. UPDATE and DELETE are refused by triggers, appends with a
++  source key are idempotent, and each consultation moves only along its lifecycle: opened, packet_frozen,
++  advisers_summoned, advice_returned, an optional single challenged step, disposed and closed.
++- **`internal/verdict`** is `verdict/v1`, one reviewer's verdict on one PR head. It is signed with ed25519 over a
++  domain prefix and the exact bytes, and decoded strictly, refusing duplicate keys and unknown fields, only once the
++  signature holds. Each key signs for a single role, elder or delegate.
++- **`internal/register`** writes the merge register zeomerger reads, in QUEUE-SPEC-v2 shapes:
++  - one `ready` line per receipt, with the id `apr1-<repo_id>-<pr>-<head>`, and `withdrawn` lines;
++  - the whole register is read strictly before every write, under a file lock.
++- **`internal/lane`** turns the verdicts on one head into a disposition. An approval is checked against the live PR:
++  open, not a draft, the same head, base and repository id, the head on the fork, and an allowed seat prefix. During
++  the interim it is also not the Architect's own PR. The rules for disposing:
++  - one APPROVE disposes an ordinary PR, and two concurring are needed for sensitive paths;
++  - any request for changes holds the PR;
++  - the delegate's verdicts are refused once the lane is live.
++
++  The lane then writes the receipt and posts `council/approve`. A retry writes and posts nothing twice.
++- **`internal/ghapi`** holds the GitHub interfaces and an in-memory fake.
++
++```
++zeocouncil version
++zeocouncil verdict keygen --id ID --role elder|delegate --out FILE
++zeocouncil verdict sign --key FILE --id ID [--in VERDICT.json]
++zeocouncil verdict verify --trust KEYS.json [--in ENVELOPE.json]
++zeocouncil journal show [--consultation ID]
++```
++
++`make verify` is the gate. It runs gofmt, vet and the tests, then `scripts/mutate.sh`. That script applies each
++mutation in `scripts/mutations.txt` to one guard in a scratch copy, and the tests must fail for every one.
+diff --git a/cmd/zeocouncil/main.go b/cmd/zeocouncil/main.go
+new file mode 100644
+index 0000000..8ac3019
+--- /dev/null
++++ b/cmd/zeocouncil/main.go
+@@ -0,0 +1,217 @@
++// zeocouncil runs the council's consultations and its PR review lane (charter v2). Phase 0: the journal, signed
++// verdicts and the lane's decision core, against fixtures. serve and the self verbs come with Phase 1.
++package main
++
++import (
++	"context"
++	"crypto/ed25519"
++	"encoding/base64"
++	"encoding/json"
++	"errors"
++	"flag"
++	"fmt"
++	"io"
++	"os"
++	"strings"
++
++	"github.com/rodriveracom/zeocouncil/internal/journal"
++	"github.com/rodriveracom/zeocouncil/internal/verdict"
++)
++
++// version is set at release time with -ldflags.
++var version = "dev"
++
++const usage = `zeocouncil - the council's consultations and PR review lane
++
++  zeocouncil version
++  zeocouncil verdict keygen --id ID --role elder|delegate --out PRIVATE_KEY_FILE
++                                       writes the private key (0600, never printed); prints the public key as JSON
++  zeocouncil verdict sign --key FILE --id ID [--in VERDICT.json]   prints the signed envelope
++  zeocouncil verdict verify --trust KEYS.json [--in ENVELOPE.json] prints the verified verdict
++  zeocouncil journal show [--consultation ID]                     prints the journal's events as JSON lines
++
++Exits: 0 ok; 2 usage or refusal; 1 any other failure.`
++
++func main() {
++	err := run(os.Args[1:], os.Stdin, os.Stdout)
++	var u usageError
++	switch {
++	case err == nil:
++	case errors.As(err, &u):
++		fmt.Fprintln(os.Stderr, err)
++		os.Exit(2)
++	case errors.Is(err, verdict.ErrSignature):
++		fmt.Fprintln(os.Stderr, "zeocouncil:", err)
++		os.Exit(2)
++	default:
++		fmt.Fprintln(os.Stderr, "zeocouncil:", err)
++		os.Exit(1)
++	}
++}
++
++type usageError string
++
++func (u usageError) Error() string { return string(u) + "\n\n" + usage }
++
++func run(args []string, stdin io.Reader, stdout io.Writer) error {
++	if len(args) == 0 {
++		return usageError("no command")
++	}
++	switch strings.Join(args[:min(2, len(args))], " ") {
++	case "verdict keygen":
++		return keygen(args[2:], stdout)
++	case "verdict sign":
++		return sign(args[2:], stdin, stdout)
++	case "verdict verify":
++		return verify(args[2:], stdin, stdout)
++	case "journal show":
++		return show(args[2:], stdout)
++	}
++	if args[0] == "version" {
++		fmt.Fprintln(stdout, "zeocouncil", version)
++		return nil
++	}
++	return usageError("unknown command: " + strings.Join(args, " "))
++}
++
++func keygen(args []string, stdout io.Writer) error {
++	fs := flag.NewFlagSet("keygen", flag.ContinueOnError)
++	id := fs.String("id", "", "key id")
++	role := fs.String("role", "", "elder or delegate")
++	out := fs.String("out", "", "private key file")
++	if err := fs.Parse(args); err != nil || *id == "" || *out == "" ||
++		*role != verdict.RoleElder && *role != verdict.RoleDelegate {
++		return usageError("verdict keygen needs --id, --role elder|delegate and --out")
++	}
++	pub, priv, err := ed25519.GenerateKey(nil)
++	if err != nil {
++		return err
++	}
++	f, err := os.OpenFile(*out, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
++	if err != nil {
++		return err
++	}
++	if _, err := f.WriteString(base64.StdEncoding.EncodeToString(priv.Seed()) + "\n"); err != nil {
++		f.Close()
++		return err
++	}
++	if err := f.Close(); err != nil {
++		return err
++	}
++	return json.NewEncoder(stdout).Encode(verdict.Key{ID: *id, Role: *role,
++		Public: base64.StdEncoding.EncodeToString(pub)})
++}
++
++func sign(args []string, stdin io.Reader, stdout io.Writer) error {
++	fs := flag.NewFlagSet("sign", flag.ContinueOnError)
++	keyFile := fs.String("key", "", "private key file")
++	id := fs.String("id", "", "key id")
++	in := fs.String("in", "", "verdict file (default stdin)")
++	if err := fs.Parse(args); err != nil || *keyFile == "" || *id == "" {
++		return usageError("verdict sign needs --key and --id")
++	}
++	priv, err := readKey(*keyFile)
++	if err != nil {
++		return err
++	}
++	raw, err := readInput(*in, stdin)
++	if err != nil {
++		return err
++	}
++	var v verdict.Verdict
++	dec := json.NewDecoder(strings.NewReader(string(raw)))
++	dec.DisallowUnknownFields()
++	if err := dec.Decode(&v); err != nil {
++		return usageError("verdict: " + err.Error())
++	}
++	env, err := verdict.Sign(v, *id, priv)
++	if err != nil {
++		return usageError("verdict: " + err.Error())
++	}
++	return json.NewEncoder(stdout).Encode(env)
++}
++
++func verify(args []string, stdin io.Reader, stdout io.Writer) error {
++	fs := flag.NewFlagSet("verify", flag.ContinueOnError)
++	trust := fs.String("trust", "", "trusted keys, a JSON array")
++	in := fs.String("in", "", "envelope file (default stdin)")
++	if err := fs.Parse(args); err != nil || *trust == "" {
++		return usageError("verdict verify needs --trust")
++	}
++	tb, err := os.ReadFile(*trust)
++	if err != nil {
++		return err
++	}
++	var keys []verdict.Key
++	if err := json.Unmarshal(tb, &keys); err != nil {
++		return fmt.Errorf("trust: %w", err)
++	}
++	raw, err := readInput(*in, stdin)
++	if err != nil {
++		return err
++	}
++	var env verdict.Envelope
++	if err := json.Unmarshal(raw, &env); err != nil {
++		return usageError("envelope: " + err.Error())
++	}
++	v, k, err := verdict.Verify(env, keys)
++	if err != nil {
++		return err
++	}
++	return json.NewEncoder(stdout).Encode(map[string]any{"key_id": k.ID, "digest": env.Digest(), "verdict": v})
++}
++
++func show(args []string, stdout io.Writer) error {
++	fs := flag.NewFlagSet("show", flag.ContinueOnError)
++	cid := fs.String("consultation", "", "one consultation")
++	if err := fs.Parse(args); err != nil {
++		return usageError(err.Error())
++	}
++	p, err := journal.DefaultPath()
++	if err != nil {
++		return err
++	}
++	j, err := journal.Open(p)
++	if err != nil {
++		return err
++	}
++	defer j.Close()
++	evs, err := j.Events(context.Background(), *cid)
++	if err != nil {
++		return err
++	}
++	enc := json.NewEncoder(stdout)
++	for _, e := range evs {
++		if err := enc.Encode(e); err != nil {
++			return err
++		}
++	}
++	return nil
++}
++
++// readKey reads an ed25519 seed from a named file, which must not be readable by anyone but its owner.
++func readKey(path string) (ed25519.PrivateKey, error) {
++	st, err := os.Stat(path)
++	if err != nil {
++		return nil, err
++	}
++	if st.Mode().Perm()&0o077 != 0 {
++		return nil, fmt.Errorf("key file %s is readable by others (mode %o); refusing", path, st.Mode().Perm())
++	}
++	b, err := os.ReadFile(path)
++	if err != nil {
++		return nil, err
++	}
++	seed, err := base64.StdEncoding.DecodeString(strings.TrimSpace(string(b)))
++	if err != nil || len(seed) != ed25519.SeedSize {
++		return nil, fmt.Errorf("key file %s is not an ed25519 seed", path)
++	}
++	return ed25519.NewKeyFromSeed(seed), nil
++}
++
++func readInput(path string, stdin io.Reader) ([]byte, error) {
++	if path == "" {
++		return io.ReadAll(stdin)
++	}
++	return os.ReadFile(path)
++}
+diff --git a/go.mod b/go.mod
+new file mode 100644
+index 0000000..dbc9ee1
+--- /dev/null
++++ b/go.mod
+@@ -0,0 +1,17 @@
++module github.com/rodriveracom/zeocouncil
++
++go 1.27
++
++require modernc.org/sqlite v1.57.0
++
++require (
++	github.com/dustin/go-humanize v1.0.1 // indirect
++	github.com/google/uuid v1.6.0 // indirect
++	github.com/mattn/go-isatty v0.0.24 // indirect
++	github.com/ncruces/go-strftime v1.0.0 // indirect
++	github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec // indirect
++	golang.org/x/sys v0.47.0 // indirect
++	modernc.org/libc v1.74.4 // indirect
++	modernc.org/mathutil v1.7.1 // indirect
++	modernc.org/memory v1.11.0 // indirect
++)
+diff --git a/go.sum b/go.sum
+new file mode 100644
+index 0000000..3efffe8
+--- /dev/null
++++ b/go.sum
+@@ -0,0 +1,50 @@
++github.com/dustin/go-humanize v1.0.1 h1:GzkhY7T5VNhEkwH0PVJgjz+fX1rhBrR7pRT3mDkpeCY=
++github.com/dustin/go-humanize v1.0.1/go.mod h1:Mu1zIs6XwVuF/gI1OepvI0qD18qycQx+mFykh5fBlto=
++github.com/google/pprof v0.0.0-20260802141513-ef3492d7dac3 h1:LMLX+LgTNWpfvCBdFebv6EsYotImrt/Ppc5cXIriCSo=
++github.com/google/pprof v0.0.0-20260802141513-ef3492d7dac3/go.mod h1:jl5iWTm0/hd5PjEYEOuwAJ57L/CibdZfrqZ5XA5GrCk=
++github.com/google/uuid v1.6.0 h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=
++github.com/google/uuid v1.6.0/go.mod h1:TIyPZe4MgqvfeYDBFedMoGGpEw/LqOeaOT+nhxU+yHo=
++github.com/hashicorp/golang-lru/v2 v2.0.7 h1:a+bsQ5rvGLjzHuww6tVxozPZFVghXaHOwFs4luLUK2k=
++github.com/hashicorp/golang-lru/v2 v2.0.7/go.mod h1:QeFd9opnmA6QUJc5vARoKUSoFhyfM2/ZepoAG6RGpeM=
++github.com/mattn/go-isatty v0.0.24 h1:tGZZoVgT/KiqK1c8ocVLeDS8BSWMRd47J3Lbz7vsReI=
++github.com/mattn/go-isatty v0.0.24/go.mod h1:nMCL3Zebbrt45jsMDgnfIwz6ydEQApk5oEI3HqDio6A=
++github.com/ncruces/go-strftime v1.0.0 h1:HMFp8mLCTPp341M/ZnA4qaf7ZlsbTc+miZjCLOFAw7w=
++github.com/ncruces/go-strftime v1.0.0/go.mod h1:Fwc5htZGVVkseilnfgOVb9mKy6w1naJmn9CehxcKcls=
++github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec h1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=
++github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec/go.mod h1:qqbHyh8v60DhA7CoWK5oRCqLrMHRGoxYCSS9EjAz6Eo=
++golang.org/x/mod v0.37.0 h1:vF1DjpVEshcIqoEaauuHebaLk1O1forxjxBaVn884JQ=
++golang.org/x/mod v0.37.0/go.mod h1:m8S8VeM9r4dzDwjrKO0a1sZP3YjeMamRRlD+fmR2Q/0=
++golang.org/x/sync v0.21.0 h1:HLII4xRRTtCRkxYp4HNFF0Js/Og6q2i++KXbg0gHCwM=
++golang.org/x/sync v0.21.0/go.mod h1:9xrNwdLfx4jkKbNva9FpL6vEN7evnE43NNNJQ2LF3+0=
++golang.org/x/sys v0.47.0 h1:o7XGOvZQCADBQQ4Y7VNq2dRWQR7JmOUW8Kxx4ZsNgWs=
++golang.org/x/sys v0.47.0/go.mod h1:4GL1E5IUh+htKOUEOaiffhrAeqysfVGipDYzABqnCmw=
++golang.org/x/tools v0.47.0 h1:7Kn5x/d1svx/PzryTsqeoZN4TZwqeH5pGWjefhLi/1Q=
++golang.org/x/tools v0.47.0/go.mod h1:dFHnyTvFWY212G+h7ZY4Vsp/K3U4/7W9TyVaAul8uCA=
++modernc.org/cc/v4 v4.29.1 h1:MKgdCV3WykTSPqpVrnxdEDS0HEd2FHpKZDzxzU5LyeI=
++modernc.org/cc/v4 v4.29.1/go.mod h1:OnovgIhbbMXMu1aISnJ0wvVD1KnW+cAUJkIrAWh+kVI=
++modernc.org/ccgo/v4 v4.34.6 h1:sBgfIwyN0TQ9C5hwIeuqyeAKyMWnbvj2fvpF4L11uzU=
++modernc.org/ccgo/v4 v4.34.6/go.mod h1:SZ8YcN9NG7XVsQYdm6jYBvi8PQP1qi+kqB6OhjqI3Fk=
++modernc.org/fileutil v1.4.0 h1:j6ZzNTftVS054gi281TyLjHPp6CPHr2KCxEXjEbD6SM=
++modernc.org/fileutil v1.4.0/go.mod h1:EqdKFDxiByqxLk8ozOxObDSfcVOv/54xDs/DUHdvCUU=
++modernc.org/gc/v2 v2.6.5 h1:nyqdV8q46KvTpZlsw66kWqwXRHdjIlJOhG6kxiV/9xI=
++modernc.org/gc/v2 v2.6.5/go.mod h1:YgIahr1ypgfe7chRuJi2gD7DBQiKSLMPgBQe9oIiito=
++modernc.org/gc/v3 v3.1.4 h1:2g65LGVSmFQrXeITAw97x7hCRvZFcyE1uDP+7Vng7JI=
++modernc.org/gc/v3 v3.1.4/go.mod h1:HFK/6AGESC7Ex+EZJhJ2Gni6cTaYpSMmU/cT9RmlfYY=
++modernc.org/goabi0 v0.2.0 h1:HvEowk7LxcPd0eq6mVOAEMai46V+i7Jrj13t4AzuNks=
++modernc.org/goabi0 v0.2.0/go.mod h1:CEFRnnJhKvWT1c1JTI3Avm+tgOWbkOu5oPA8eH8LnMI=
++modernc.org/libc v1.74.4 h1:fX1Omw4o2/1C2iRkkIsrQTasJQldLhRmuPreXLoWs9k=
++modernc.org/libc v1.74.4/go.mod h1:eeQAS9W3sZeKYMFubydxJpII9ybHWshk+7or7bLG9co=
++modernc.org/mathutil v1.7.1 h1:GCZVGXdaN8gTqB1Mf/usp1Y/hSqgI2vAGGP4jZMCxOU=
++modernc.org/mathutil v1.7.1/go.mod h1:4p5IwJITfppl0G4sUEDtCr4DthTaT47/N3aT6MhfgJg=
++modernc.org/memory v1.11.0 h1:o4QC8aMQzmcwCK3t3Ux/ZHmwFPzE6hf2Y5LbkRs+hbI=
++modernc.org/memory v1.11.0/go.mod h1:/JP4VbVC+K5sU2wZi9bHoq2MAkCnrt2r98UGeSK7Mjw=
++modernc.org/opt v0.2.0 h1:tGyef5ApycA7FSEOMraay9SaTk5zmbx7Tu+cJs4QKZg=
++modernc.org/opt v0.2.0/go.mod h1:03fq9lsNfvkYSfxrfUhZCWPk1lm4cq4N+Bh//bEtgns=
++modernc.org/sortutil v1.2.1 h1:+xyoGf15mM3NMlPDnFqrteY07klSFxLElE2PVuWIJ7w=
++modernc.org/sortutil v1.2.1/go.mod h1:7ZI3a3REbai7gzCLcotuw9AC4VZVpYMjDzETGsSMqJE=
++modernc.org/sqlite v1.57.0 h1:qNQP6xnx5M0ISNtlnxoOX0+cD5bJ0/gr9aMmndFczzg=
++modernc.org/sqlite v1.57.0/go.mod h1:yCJ2cmAaIkHQ25oXWrF8H4O1lIfPYPR26yCEDj2P3pQ=
++modernc.org/strutil v1.2.1 h1:UneZBkQA+DX2Rp35KcM69cSsNES9ly8mQWD71HKlOA0=
++modernc.org/strutil v1.2.1/go.mod h1:EHkiggD70koQxjVdSBM3JKM7k6L0FbGE5eymy9i3B9A=
++modernc.org/token v1.1.0 h1:Xl7Ap9dKaEs5kLoOQeQmPWevfnk/DM5qcLcYlA8ys6Y=
++modernc.org/token v1.1.0/go.mod h1:UGzOrNV1mAFSEB63lOFHIpNRUVMvYTc6yu1SMY/XTDM=
+diff --git a/internal/ghapi/ghapi.go b/internal/ghapi/ghapi.go
+new file mode 100644
+index 0000000..22e5dcf
+--- /dev/null
++++ b/internal/ghapi/ghapi.go
+@@ -0,0 +1,105 @@
++// Package ghapi is the review lane's view of GitHub: reading a PR at its head and reading or posting one commit status.
++// The live implementations come with Phase 1 (the read route of plan R3, and the approver App's installation token);
++// Fake serves the fixtures and the tests.
++package ghapi
++
++import (
++	"context"
++	"fmt"
++	"sync"
++)
++
++// PR is what the lane needs to know about a pull request, read live.
++type PR struct {
++	Repo     string // owner/name of the golden repository
++	RepoID   int64
++	Number   int
++	State    string // open, closed
++	Draft    bool
++	Head     string
++	HeadRef  string
++	HeadRepo string // owner/name the head branch lives in
++	BaseRef  string
++	BaseSHA  string
++	Body     string
++	Files    []string
++}
++
++// Status is one commit status.
++type Status struct {
++	State       string // success, failure, error, pending
++	Context     string
++	Description string
++	CreatorID   int64
++}
++
++// Reader reads a PR live.
++type Reader interface {
++	PR(ctx context.Context, repo string, n int) (PR, error)
++}
++
++// Statuses reads and posts commit statuses as one identity.
++type Statuses interface {
++	Latest(ctx context.Context, repo, sha, context string) (Status, bool, error)
++	Post(ctx context.Context, repo, sha string, s Status) error
++}
++
++// Fake is an in-memory GitHub for fixtures and tests. It posts as CreatorID.
++type Fake struct {
++	mu        sync.Mutex
++	PRs       map[string]PR       // "owner/name#n"
++	Posted    map[string][]Status // "owner/name@sha", in posting order
++	CreatorID int64
++	FailPost  error // when set, Post fails with it, once
++}
++
++// NewFake returns an empty fake posting as creator.
++func NewFake(creator int64) *Fake {
++	return &Fake{PRs: map[string]PR{}, Posted: map[string][]Status{}, CreatorID: creator}
++}
++
++// Put stores a PR.
++func (f *Fake) Put(p PR) {
++	f.mu.Lock()
++	defer f.mu.Unlock()
++	f.PRs[fmt.Sprintf("%s#%d", p.Repo, p.Number)] = p
++}
++
++// PR implements Reader.
++func (f *Fake) PR(_ context.Context, repo string, n int) (PR, error) {
++	f.mu.Lock()
++	defer f.mu.Unlock()
++	p, ok := f.PRs[fmt.Sprintf("%s#%d", repo, n)]
++	if !ok {
++		return PR{}, fmt.Errorf("%s#%d not found", repo, n)
++	}
++	p.Files = append([]string(nil), p.Files...)
++	return p, nil
++}
++
++// Latest implements Statuses: the most recent status with that context on that sha.
++func (f *Fake) Latest(_ context.Context, repo, sha, context string) (Status, bool, error) {
++	f.mu.Lock()
++	defer f.mu.Unlock()
++	all := f.Posted[repo+"@"+sha]
++	for i := len(all) - 1; i >= 0; i-- {
++		if all[i].Context == context {
++			return all[i], true, nil
++		}
++	}
++	return Status{}, false, nil
++}
++
++// Post implements Statuses.
++func (f *Fake) Post(_ context.Context, repo, sha string, s Status) error {
++	f.mu.Lock()
++	defer f.mu.Unlock()
++	if f.FailPost != nil {
++		err := f.FailPost
++		f.FailPost = nil
++		return err
++	}
++	s.CreatorID = f.CreatorID
++	f.Posted[repo+"@"+sha] = append(f.Posted[repo+"@"+sha], s)
++	return nil
++}
+diff --git a/internal/journal/journal.go b/internal/journal/journal.go
+new file mode 100644
+index 0000000..98a0c89
+--- /dev/null
++++ b/internal/journal/journal.go
+@@ -0,0 +1,324 @@
++// Package journal is zeocouncil's record: an append-only SQLite log of consultations and approvals. UPDATE and DELETE
++// are refused by triggers, an append with a source key is idempotent, and a consultation only moves along its
++// lifecycle (design §"The consultation lifecycle").
++package journal
++
++import (
++	"context"
++	"database/sql"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"os"
++	"path/filepath"
++	"time"
++
++	_ "modernc.org/sqlite"
++)
++
++// Kinds of event.
++const (
++	KindConsultation = "consultation" // a lifecycle step of one consultation
++	KindApproval     = "approval"     // the review lane's act on one head: intent, posted, refused, withdrawn
++)
++
++// Lifecycle steps, in the design's order.
++const (
++	Opened           = "opened"
++	PacketFrozen     = "packet_frozen"
++	AdvisersSummoned = "advisers_summoned"
++	AdviceReturned   = "advice_returned"
++	Challenged       = "challenged"
++	Disposed         = "disposed"
++	Closed           = "closed"
++)
++
++// Approval actions.
++const (
++	Intent    = "intent"
++	Posted    = "posted"
++	Refused   = "refused"
++	Withdrawn = "withdrawn"
++)
++
++// next lists the steps allowed after each step. "" is a consultation that doesn't exist yet. Advice may return more
++// than once (two advisers, or advice after the one bounded challenge), and the challenge happens at most once, which
++// Advance checks separately.
++var next = map[string][]string{
++	"":               {Opened},
++	Opened:           {PacketFrozen},
++	PacketFrozen:     {AdvisersSummoned},
++	AdvisersSummoned: {AdviceReturned},
++	AdviceReturned:   {AdviceReturned, Challenged, Disposed},
++	Challenged:       {AdviceReturned, Disposed},
++	Disposed:         {Closed},
++	Closed:           {},
++}
++
++var approvalActions = map[string]bool{Intent: true, Posted: true, Refused: true, Withdrawn: true}
++
++const schema = `
++CREATE TABLE IF NOT EXISTS events (
++  seq          INTEGER PRIMARY KEY AUTOINCREMENT,
++  at           TEXT    NOT NULL,
++  kind         TEXT    NOT NULL,
++  action       TEXT    NOT NULL,
++  consultation TEXT    NOT NULL DEFAULT '',
++  repo         TEXT    NOT NULL DEFAULT '',
++  pr           INTEGER NOT NULL DEFAULT 0,
++  head         TEXT    NOT NULL DEFAULT '',
++  actor        TEXT    NOT NULL DEFAULT '',
++  data         TEXT    NOT NULL DEFAULT '{}',
++  source_key   TEXT
++);
++CREATE UNIQUE INDEX IF NOT EXISTS events_source_key ON events(source_key) WHERE source_key IS NOT NULL;
++CREATE INDEX IF NOT EXISTS events_consultation ON events(consultation, seq);
++CREATE INDEX IF NOT EXISTS events_pr ON events(repo, pr, head, seq);
++CREATE TRIGGER IF NOT EXISTS events_no_update BEFORE UPDATE ON events
++  BEGIN SELECT RAISE(ABORT, 'journal events are append-only'); END;
++CREATE TRIGGER IF NOT EXISTS events_no_delete BEFORE DELETE ON events
++  BEGIN SELECT RAISE(ABORT, 'journal events are append-only'); END;
++`
++
++// Event is one line of the record.
++type Event struct {
++	Seq          int64
++	At           time.Time
++	Kind         string
++	Action       string
++	Consultation string
++	Repo         string
++	PR           int
++	Head         string
++	Actor        string
++	Data         string // JSON object
++	SourceKey    string // non-empty makes the append idempotent
++}
++
++// Journal is an open record.
++type Journal struct {
++	db  *sql.DB
++	now func() time.Time
++}
++
++// DefaultPath is the journal of the user running zeocouncil, overridable by ZEOCOUNCIL_DB.
++func DefaultPath() (string, error) {
++	if p := os.Getenv("ZEOCOUNCIL_DB"); p != "" {
++		return p, nil
++	}
++	home, err := os.UserHomeDir()
++	if err != nil {
++		return "", err
++	}
++	return filepath.Join(home, ".local", "state", "zeocouncil", "journal.db"), nil
++}
++
++// Open opens or creates the journal at path.
++func Open(path string) (*Journal, error) {
++	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
++		return nil, err
++	}
++	dsn := "file:" + path + "?_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)&_pragma=synchronous(FULL)"
++	db, err := sql.Open("sqlite", dsn)
++	if err != nil {
++		return nil, err
++	}
++	db.SetMaxOpenConns(1)
++	if _, err := db.Exec(schema); err != nil {
++		db.Close()
++		return nil, fmt.Errorf("journal schema: %w", err)
++	}
++	return &Journal{db: db, now: time.Now}, nil
++}
++
++// Close closes the journal.
++func (j *Journal) Close() error { return j.db.Close() }
++
++// ErrTransition is a lifecycle step the consultation's current state doesn't allow.
++var ErrTransition = errors.New("lifecycle transition refused")
++
++// Append records e. With a SourceKey it is idempotent: a second append of the same key changes nothing and reports
++// inserted=false.
++func (j *Journal) Append(ctx context.Context, e Event) (seq int64, inserted bool, err error) {
++	if err := validate(&e); err != nil {
++		return 0, false, err
++	}
++	if e.At.IsZero() {
++		e.At = j.now()
++	}
++	var key any
++	if e.SourceKey != "" {
++		key = e.SourceKey
++	}
++	res, err := j.db.ExecContext(ctx, `INSERT OR IGNORE INTO events
++		(at, kind, action, consultation, repo, pr, head, actor, data, source_key)
++		VALUES (?,?,?,?,?,?,?,?,?,?)`,
++		e.At.UTC().Format(time.RFC3339Nano), e.Kind, e.Action, e.Consultation, e.Repo, e.PR, e.Head, e.Actor,
++		e.Data, key)
++	if err != nil {
++		return 0, false, err
++	}
++	n, err := res.RowsAffected()
++	if err != nil {
++		return 0, false, err
++	}
++	if n == 0 {
++		err := j.db.QueryRowContext(ctx, `SELECT seq FROM events WHERE source_key = ?`, e.SourceKey).Scan(&seq)
++		return seq, false, err
++	}
++	seq, err = res.LastInsertId()
++	return seq, true, err
++}
++
++// Advance appends one lifecycle step to a consultation, refusing a step its current state doesn't allow. The check
++// and the insert run in one transaction, so two writers can't both move a consultation from the same state.
++func (j *Journal) Advance(ctx context.Context, e Event) (int64, error) {
++	e.Kind = KindConsultation
++	if err := validate(&e); err != nil {
++		return 0, err
++	}
++	if e.At.IsZero() {
++		e.At = j.now()
++	}
++	tx, err := j.db.BeginTx(ctx, nil)
++	if err != nil {
++		return 0, err
++	}
++	defer tx.Rollback()
++	steps, err := stepsOf(ctx, tx, e.Consultation)
++	if err != nil {
++		return 0, err
++	}
++	cur := ""
++	if len(steps) > 0 {
++		cur = steps[len(steps)-1]
++	}
++	if !allowed(cur, e.Action) {
++		return 0, fmt.Errorf("%w: %s -> %s for %s", ErrTransition, orNone(cur), e.Action, e.Consultation)
++	}
++	if e.Action == Challenged && contains(steps, Challenged) {
++		return 0, fmt.Errorf("%w: a consultation is challenged at most once (%s)", ErrTransition, e.Consultation)
++	}
++	res, err := tx.ExecContext(ctx, `INSERT INTO events
++		(at, kind, action, consultation, repo, pr, head, actor, data, source_key)
++		VALUES (?,?,?,?,?,?,?,?,?,NULL)`,
++		e.At.UTC().Format(time.RFC3339Nano), e.Kind, e.Action, e.Consultation, e.Repo, e.PR, e.Head, e.Actor, e.Data)
++	if err != nil {
++		return 0, err
++	}
++	seq, err := res.LastInsertId()
++	if err != nil {
++		return 0, err
++	}
++	return seq, tx.Commit()
++}
++
++// State is a consultation's current lifecycle step, or "" when it doesn't exist.
++func (j *Journal) State(ctx context.Context, consultation string) (string, error) {
++	steps, err := stepsOf(ctx, j.db, consultation)
++	if err != nil || len(steps) == 0 {
++		return "", err
++	}
++	return steps[len(steps)-1], nil
++}
++
++// Events returns a consultation's events, or every event when consultation is "", in order.
++func (j *Journal) Events(ctx context.Context, consultation string) ([]Event, error) {
++	q := `SELECT seq, at, kind, action, consultation, repo, pr, head, actor, data, COALESCE(source_key, '')
++		FROM events`
++	var args []any
++	if consultation != "" {
++		q += ` WHERE consultation = ?`
++		args = append(args, consultation)
++	}
++	rows, err := j.db.QueryContext(ctx, q+` ORDER BY seq`, args...)
++	if err != nil {
++		return nil, err
++	}
++	defer rows.Close()
++	var out []Event
++	for rows.Next() {
++		var e Event
++		var at string
++		if err := rows.Scan(&e.Seq, &at, &e.Kind, &e.Action, &e.Consultation, &e.Repo, &e.PR, &e.Head, &e.Actor,
++			&e.Data, &e.SourceKey); err != nil {
++			return nil, err
++		}
++		if e.At, err = time.Parse(time.RFC3339Nano, at); err != nil {
++			return nil, err
++		}
++		out = append(out, e)
++	}
++	return out, rows.Err()
++}
++
++type querier interface {
++	QueryContext(ctx context.Context, q string, args ...any) (*sql.Rows, error)
++}
++
++func stepsOf(ctx context.Context, q querier, consultation string) ([]string, error) {
++	rows, err := q.QueryContext(ctx, `SELECT action FROM events WHERE kind = ? AND consultation = ? ORDER BY seq`,
++		KindConsultation, consultation)
++	if err != nil {
++		return nil, err
++	}
++	defer rows.Close()
++	var out []string
++	for rows.Next() {
++		var a string
++		if err := rows.Scan(&a); err != nil {
++			return nil, err
++		}
++		out = append(out, a)
++	}
++	return out, rows.Err()
++}
++
++func allowed(cur, step string) bool {
++	return contains(next[cur], step)
++}
++
++func validate(e *Event) error {
++	switch e.Kind {
++	case KindConsultation:
++		if _, ok := next[e.Action]; !ok || e.Action == "" {
++			return fmt.Errorf("unknown consultation step %q", e.Action)
++		}
++		if e.Consultation == "" {
++			return errors.New("a consultation step needs a consultation id")
++		}
++	case KindApproval:
++		if !approvalActions[e.Action] {
++			return fmt.Errorf("unknown approval action %q", e.Action)
++		}
++		if e.Repo == "" || e.PR <= 0 || len(e.Head) != 40 {
++			return errors.New("an approval event needs repo, pr and a full head")
++		}
++	default:
++		return fmt.Errorf("unknown kind %q", e.Kind)
++	}
++	if e.Data == "" {
++		e.Data = "{}"
++	}
++	var obj map[string]any
++	if err := json.Unmarshal([]byte(e.Data), &obj); err != nil {
++		return fmt.Errorf("data must be a JSON object: %w", err)
++	}
++	return nil
++}
++
++func contains(xs []string, x string) bool {
++	for _, y := range xs {
++		if y == x {
++			return true
++		}
++	}
++	return false
++}
++
++func orNone(s string) string {
++	if s == "" {
++		return "(none)"
++	}
++	return s
++}
+diff --git a/internal/journal/journal_test.go b/internal/journal/journal_test.go
+new file mode 100644
+index 0000000..fa814d2
+--- /dev/null
++++ b/internal/journal/journal_test.go
+@@ -0,0 +1,122 @@
++package journal
++
++import (
++	"context"
++	"errors"
++	"path/filepath"
++	"strings"
++	"testing"
++)
++
++const head = "62899c8b9a380fe72581b27b1fd4247b7ec69194"
++
++func open(t *testing.T) *Journal {
++	t.Helper()
++	j, err := Open(filepath.Join(t.TempDir(), "j.db"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { j.Close() })
++	return j
++}
++
++func TestUpdateAndDeleteAreRefused(t *testing.T) {
++	j := open(t)
++	ctx := context.Background()
++	if _, err := j.Advance(ctx, Event{Action: Opened, Consultation: "c1"}); err != nil {
++		t.Fatal(err)
++	}
++	for _, q := range []string{
++		`UPDATE events SET action = 'closed'`,
++		`DELETE FROM events`,
++	} {
++		_, err := j.db.Exec(q)
++		if err == nil || !strings.Contains(err.Error(), "append-only") {
++			t.Errorf("%s: err = %v, want the append-only refusal", q, err)
++		}
++	}
++	if s, _ := j.State(ctx, "c1"); s != Opened {
++		t.Fatalf("state %q after refused writes, want %q", s, Opened)
++	}
++}
++
++func TestAppendIsIdempotentBySourceKey(t *testing.T) {
++	j := open(t)
++	ctx := context.Background()
++	e := Event{Kind: KindApproval, Action: Intent, Repo: "o/r", PR: 1, Head: head, SourceKey: "intent:apr1-1-1-" + head}
++	s1, ins1, err := j.Append(ctx, e)
++	if err != nil || !ins1 {
++		t.Fatalf("first append: %v %v", ins1, err)
++	}
++	s2, ins2, err := j.Append(ctx, e)
++	if err != nil || ins2 || s2 != s1 {
++		t.Fatalf("second append: seq %d inserted %v err %v, want seq %d not inserted", s2, ins2, err, s1)
++	}
++	all, _ := j.Events(ctx, "")
++	if len(all) != 1 {
++		t.Fatalf("%d events, want 1", len(all))
++	}
++}
++
++func TestLifecycleFullPath(t *testing.T) {
++	j := open(t)
++	ctx := context.Background()
++	for _, s := range []string{Opened, PacketFrozen, AdvisersSummoned, AdviceReturned, AdviceReturned, Challenged,
++		AdviceReturned, Disposed, Closed} {
++		if _, err := j.Advance(ctx, Event{Action: s, Consultation: "c1"}); err != nil {
++			t.Fatalf("%s: %v", s, err)
++		}
++	}
++	if s, _ := j.State(ctx, "c1"); s != Closed {
++		t.Fatalf("state %q", s)
++	}
++}
++
++func TestLifecycleRefusals(t *testing.T) {
++	cases := []struct {
++		name  string
++		steps []string
++	}{
++		{"start anywhere but opened", []string{PacketFrozen}},
++		{"open twice", []string{Opened, Opened}},
++		{"summon before the packet is frozen", []string{Opened, AdvisersSummoned}},
++		{"dispose before advice", []string{Opened, PacketFrozen, AdvisersSummoned, Disposed}},
++		{"challenge twice", []string{Opened, PacketFrozen, AdvisersSummoned, AdviceReturned, Challenged,
++			AdviceReturned, Challenged}},
++		{"close before disposal", []string{Opened, PacketFrozen, AdvisersSummoned, AdviceReturned, Closed}},
++		{"anything after closed", []string{Opened, PacketFrozen, AdvisersSummoned, AdviceReturned, Disposed, Closed,
++			AdviceReturned}},
++	}
++	for _, c := range cases {
++		t.Run(c.name, func(t *testing.T) {
++			j := open(t)
++			ctx := context.Background()
++			var err error
++			for _, s := range c.steps {
++				if _, err = j.Advance(ctx, Event{Action: s, Consultation: "c1"}); err != nil {
++					break
++				}
++			}
++			if !errors.Is(err, ErrTransition) {
++				t.Fatalf("err = %v, want ErrTransition", err)
++			}
++		})
++	}
++}
++
++func TestValidateRefusesMalformedEvents(t *testing.T) {
++	j := open(t)
++	ctx := context.Background()
++	bad := []Event{
++		{Kind: "other", Action: Intent},
++		{Kind: KindApproval, Action: "approve", Repo: "o/r", PR: 1, Head: head},
++		{Kind: KindApproval, Action: Intent, Repo: "o/r", PR: 1, Head: "62899c8"},
++		{Kind: KindApproval, Action: Intent, Repo: "o/r", PR: 1, Head: head, Data: "[]"},
++		{Kind: KindConsultation, Action: Opened},
++	}
++	for i, e := range bad {
++		if _, _, err := j.Append(ctx, e); err == nil {
++			t.Errorf("case %d: appended a malformed event", i)
++		}
++	}
++}
+diff --git a/internal/lane/lane.go b/internal/lane/lane.go
+new file mode 100644
+index 0000000..bd3a3dc
+--- /dev/null
++++ b/internal/lane/lane.go
+@@ -0,0 +1,370 @@
++// Package lane is the council's PR review lane under RULING-467 amendment 3 r15: it turns signed verdicts on one PR
++// head into a disposition and, for an approval, an approval receipt in the merge register and a council/approve
++// status posted as the approver App (plan review-lane-service-v1 §2).
++//
++// Every check here is one the merger also makes, or one only the council can make. The merger re-checks everything
++// before it merges, so a gap here is caught there; the lane refuses early so that a bad approval is never posted.
++package lane
++
++import (
++	"context"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"path"
++	"regexp"
++	"sort"
++	"strings"
++
++	"github.com/rodriveracom/zeocouncil/internal/ghapi"
++	"github.com/rodriveracom/zeocouncil/internal/journal"
++	"github.com/rodriveracom/zeocouncil/internal/register"
++	"github.com/rodriveracom/zeocouncil/internal/verdict"
++)
++
++// Context is the status the merger accepts, and only from the approver App's bot user (r15 §2 item 2).
++const Context = "council/approve"
++
++// Phases of r15: during the interim the Architect's verdicts approve as the council's delegate; once the lane is
++// recorded live (r15 §5 item 5), they are refused.
++const (
++	PhaseInterim = "interim"
++	PhaseLive    = "live"
++)
++
++// Config is the lane's policy. It comes from a file no seat can write.
++type Config struct {
++	Phase          string
++	ForkOwner      string              // the fork every head must live on: matorclawson
++	Seats          map[string][]string // golden repo -> seat prefixes allowed for it (actors.yaml)
++	ArchitectSeat  string              // the Architect's prefix: its own PRs wait for the live lane
++	ApproverUserID int64               // the approver App's bot user, the only creator whose status counts
++	Trusted        []verdict.Key
++	Sensitive      []string // path.Match patterns: security-relevant or reserved paths need two advisers
++}
++
++// Refusal is a check that failed. Code is stable, for the journal and for tests.
++type Refusal struct {
++	Code   string
++	Detail string
++}
++
++func (r *Refusal) Error() string { return "refused " + r.Code + ": " + r.Detail }
++
++func refuse(code, format string, a ...any) *Refusal {
++	return &Refusal{Code: code, Detail: fmt.Sprintf(format, a...)}
++}
++
++// Dispositions.
++const (
++	Approved = "approved"
++	Held     = "held"
++)
++
++// Result is what one pass decided and did.
++type Result struct {
++	Disposition    string
++	Receipt        string
++	RegisterWrote  bool
++	StatusPosted   bool
++	Approvers      []string
++	RequiredVoices int
++}
++
++// Lane holds the lane's dependencies.
++type Lane struct {
++	J        *journal.Journal
++	Register register.Register
++	Reader   ghapi.Reader
++	Statuses ghapi.Statuses
++	Cfg      Config
++}
++
++// ConsultationID names the review consultation for one head.
++func ConsultationID(repo string, pr int, head string) string {
++	return fmt.Sprintf("review:%s#%d@%s", repo, pr, head)
++}
++
++// Decide takes the verdicts on one head and acts on them. It approves only when every check holds; any request for
++// changes, or a split between advisers, holds the PR and records why.
++func (l *Lane) Decide(ctx context.Context, envs []verdict.Envelope) (Result, error) {
++	vs, err := l.verify(envs)
++	if err != nil {
++		return Result{}, err
++	}
++	v0 := vs[0].v
++	cid := ConsultationID(v0.Repo, v0.PR, v0.Head)
++
++	res, err := l.decide(ctx, vs, cid)
++	var ref *Refusal
++	if errors.As(err, &ref) {
++		l.journalRefusal(ctx, v0, cid, ref)
++	}
++	return res, err
++}
++
++type signed struct {
++	v      verdict.Verdict
++	key    verdict.Key
++	digest string
++}
++
++func (l *Lane) verify(envs []verdict.Envelope) ([]signed, error) {
++	if len(envs) == 0 {
++		return nil, refuse("no_verdict", "no verdicts")
++	}
++	var out []signed
++	for _, env := range envs {
++		v, k, err := verdict.Verify(env, l.Cfg.Trusted)
++		if err != nil {
++			return nil, &Refusal{Code: "signature", Detail: err.Error()}
++		}
++		out = append(out, signed{v: v, key: k, digest: env.Digest()})
++	}
++	a := out[0].v
++	for _, s := range out[1:] {
++		b := s.v
++		if a.Repo != b.Repo || a.RepoID != b.RepoID || a.PR != b.PR || a.Head != b.Head || a.BaseRef != b.BaseRef {
++			return nil, refuse("mixed_verdicts", "verdicts name different PRs, heads or bases")
++		}
++	}
++	return out, nil
++}
++
++func (l *Lane) decide(ctx context.Context, vs []signed, cid string) (Result, error) {
++	v0 := vs[0].v
++	delegate := false
++	for _, s := range vs {
++		if s.v.Reviewer.Role == verdict.RoleDelegate {
++			if l.Cfg.Phase != PhaseInterim {
++				return Result{}, refuse("delegate_after_live", "the lane is live; the delegate's verdicts are refused")
++			}
++			delegate = true
++		}
++	}
++
++	state, err := l.J.State(ctx, cid)
++	if err != nil {
++		return Result{}, err
++	}
++	inConsultation := state != ""
++	if inConsultation && state != journal.AdviceReturned && state != journal.Challenged {
++		return Result{}, refuse("consultation_state", "consultation %s is %s, not awaiting a disposition", cid, state)
++	}
++	if !inConsultation && !delegate {
++		return Result{}, refuse("no_consultation", "an adviser's verdict needs its consultation, %s", cid)
++	}
++
++	pr, err := l.Reader.PR(ctx, v0.Repo, v0.PR)
++	if err != nil {
++		return Result{}, err
++	}
++	seat, err := l.checkPR(pr, v0)
++	if err != nil {
++		return Result{}, err
++	}
++
++	required := 1
++	if l.sensitive(pr.Files) {
++		required = 2
++	}
++	res := Result{RequiredVoices: required}
++
++	// Any request for changes holds the PR, whoever else approves: a split never merges.
++	for _, s := range vs {
++		if s.v.Verdict == verdict.RequestChanges {
++			res.Disposition = Held
++			return res, l.dispose(ctx, cid, inConsultation, map[string]any{"disposition": Held,
++				"reason": "changes requested by " + s.v.Reviewer.Identity, "verdicts": digests(vs)})
++		}
++	}
++	approvers := map[string]bool{}
++	delegateApproved := false
++	for _, s := range vs {
++		if s.v.Verdict == verdict.Approve {
++			delegateApproved = delegateApproved || s.v.Reviewer.Role == verdict.RoleDelegate
++			approvers[s.v.Reviewer.Role+":"+s.v.Reviewer.Identity] = true
++		}
++	}
++	for a := range approvers {
++		res.Approvers = append(res.Approvers, a)
++	}
++	sort.Strings(res.Approvers)
++	// During the interim the delegate's approval stands for the lane, as the Architect's review did before r15. The
++	// operator's code-owner approval on reserved paths is still enforced by GitHub, and checked again by the merger.
++	enough := len(approvers) >= required || delegateApproved
++	if !enough {
++		res.Disposition = Held
++		return res, l.dispose(ctx, cid, inConsultation, map[string]any{"disposition": Held,
++			"reason":   fmt.Sprintf("%d concurring approvals, %d required", len(approvers), required),
++			"verdicts": digests(vs)})
++	}
++
++	receipt := register.ReceiptID(pr.RepoID, pr.Number, pr.Head)
++	res.Disposition, res.Receipt = Approved, receipt
++	data, _ := json.Marshal(map[string]any{"receipt_id": receipt, "verdicts": digests(vs), "approvers": res.Approvers})
++	if _, _, err := l.J.Append(ctx, journal.Event{Kind: journal.KindApproval, Action: journal.Intent,
++		Consultation: cid, Repo: pr.Repo, PR: pr.Number, Head: pr.Head, Actor: "zeocouncil", Data: string(data),
++		SourceKey: "intent:" + receipt}); err != nil {
++		return res, err
++	}
++
++	if prev, ok, err := l.Register.LastFor(pr.Repo, pr.Number); err != nil {
++		return res, err
++	} else if ok && prev.Event == "ready" && prev.Head != pr.Head {
++		if _, err := l.Register.AppendWithdrawn(pr.Repo, pr.Number, prev.Head, "superseded by "+pr.Head); err != nil {
++			return res, err
++		}
++	}
++	if res.RegisterWrote, err = l.Register.AppendReady(register.Event{
++		Repo: pr.Repo, RepoID: pr.RepoID, PR: pr.Number, Head: pr.Head, HeadRef: pr.HeadRef, BaseRef: pr.BaseRef,
++		BaseSHA: pr.BaseSHA, Author: seat, After: After(pr.Body), Approver: approvedBy(vs),
++	}); err != nil {
++		return res, err
++	}
++
++	cur, found, err := l.Statuses.Latest(ctx, pr.Repo, pr.Head, Context)
++	if err != nil {
++		return res, err
++	}
++	if !found || cur.State != "success" || cur.Description != receipt || cur.CreatorID != l.Cfg.ApproverUserID {
++		if err := l.Statuses.Post(ctx, pr.Repo, pr.Head,
++			ghapi.Status{State: "success", Context: Context, Description: receipt}); err != nil {
++			return res, fmt.Errorf("posting %s (the receipt is written; a retry posts it): %w", Context, err)
++		}
++		res.StatusPosted = true
++	}
++	if _, _, err := l.J.Append(ctx, journal.Event{Kind: journal.KindApproval, Action: journal.Posted,
++		Consultation: cid, Repo: pr.Repo, PR: pr.Number, Head: pr.Head, Actor: "zeocouncil", Data: string(data),
++		SourceKey: "posted:" + receipt}); err != nil {
++		return res, err
++	}
++	return res, l.dispose(ctx, cid, inConsultation, map[string]any{"disposition": Approved, "receipt_id": receipt,
++		"verdicts": digests(vs)})
++}
++
++// checkPR re-reads the live PR against the verdict and returns the author's seat.
++func (l *Lane) checkPR(pr ghapi.PR, v verdict.Verdict) (string, error) {
++	switch {
++	case pr.State != "open":
++		return "", refuse("not_open", "%s#%d is %s", pr.Repo, pr.Number, pr.State)
++	case pr.Draft:
++		return "", refuse("draft", "%s#%d is a draft", pr.Repo, pr.Number)
++	case pr.Head != v.Head:
++		return "", refuse("head_moved", "live head %s, verdict covers %s", pr.Head, v.Head)
++	case pr.BaseRef != v.BaseRef:
++		return "", refuse("base_ref", "live base %s, verdict covers %s", pr.BaseRef, v.BaseRef)
++	case pr.RepoID != v.RepoID:
++		return "", refuse("repo_id", "live repo id %d, verdict names %d", pr.RepoID, v.RepoID)
++	}
++	name := pr.Repo[strings.Index(pr.Repo, "/")+1:]
++	if pr.HeadRepo != l.Cfg.ForkOwner+"/"+name {
++		return "", refuse("not_fork", "head lives in %s, not %s/%s", pr.HeadRepo, l.Cfg.ForkOwner, name)
++	}
++	seat, _, ok := strings.Cut(pr.HeadRef, "/")
++	if !ok || seat == "" {
++		return "", refuse("prefix", "head branch %q has no seat prefix", pr.HeadRef)
++	}
++	if seat == l.Cfg.ArchitectSeat && l.Cfg.Phase == PhaseInterim {
++		return "", refuse("architect_own", "the Architect's own PR waits for the live lane (r15 §3)")
++	}
++	allowed := false
++	for _, s := range l.Cfg.Seats[pr.Repo] {
++		allowed = allowed || s == seat
++	}
++	if !allowed {
++		return "", refuse("prefix", "seat %q isn't listed for %s", seat, pr.Repo)
++	}
++	return seat, nil
++}
++
++func (l *Lane) sensitive(files []string) bool {
++	for _, f := range files {
++		for _, p := range l.Cfg.Sensitive {
++			if ok, _ := path.Match(p, f); ok || strings.HasSuffix(p, "/") && strings.HasPrefix(f, p) {
++				return true
++			}
++		}
++	}
++	return false
++}
++
++// Withdraw takes back an approval of one head: a failing council/approve on it and a withdrawn line in the register.
++func (l *Lane) Withdraw(ctx context.Context, repo string, pr int, head, reason string) error {
++	desc := "withdrawn: " + reason
++	if len(desc) > 140 {
++		desc = desc[:140]
++	}
++	if err := l.Statuses.Post(ctx, repo, head,
++		ghapi.Status{State: "failure", Context: Context, Description: desc}); err != nil {
++		return err
++	}
++	if _, err := l.Register.AppendWithdrawn(repo, pr, head, reason); err != nil {
++		return err
++	}
++	data, _ := json.Marshal(map[string]string{"reason": reason})
++	_, _, err := l.J.Append(ctx, journal.Event{Kind: journal.KindApproval, Action: journal.Withdrawn,
++		Consultation: ConsultationID(repo, pr, head), Repo: repo, PR: pr, Head: head, Actor: "zeocouncil",
++		Data: string(data)})
++	return err
++}
++
++func (l *Lane) dispose(ctx context.Context, cid string, inConsultation bool, data map[string]any) error {
++	if !inConsultation {
++		return nil
++	}
++	b, _ := json.Marshal(data)
++	_, err := l.J.Advance(ctx, journal.Event{Action: journal.Disposed, Consultation: cid, Actor: "zeocouncil",
++		Data: string(b)})
++	return err
++}
++
++func (l *Lane) journalRefusal(ctx context.Context, v verdict.Verdict, cid string, r *Refusal) {
++	data, _ := json.Marshal(map[string]string{"code": r.Code, "detail": r.Detail})
++	// A refusal that can't be journaled is still returned to the caller; the journal error isn't the news.
++	_, _, _ = l.J.Append(ctx, journal.Event{Kind: journal.KindApproval, Action: journal.Refused, Consultation: cid,
++		Repo: v.Repo, PR: v.PR, Head: v.Head, Actor: "zeocouncil", Data: string(data)})
++}
++
++func approvedBy(vs []signed) string {
++	var ids []string
++	seen := map[string]bool{}
++	for _, s := range vs {
++		if s.v.Verdict != verdict.Approve || seen[s.v.Reviewer.Identity] {
++			continue
++		}
++		seen[s.v.Reviewer.Identity] = true
++		if s.v.Reviewer.Role == verdict.RoleDelegate {
++			return "council-delegate:" + s.v.Reviewer.Identity
++		}
++		ids = append(ids, s.v.Reviewer.Identity)
++	}
++	sort.Strings(ids)
++	return "council:" + strings.Join(ids, "+")
++}
++
++func digests(vs []signed) []string {
++	var out []string
++	for _, s := range vs {
++		out = append(out, s.digest)
++	}
++	return out
++}
++
++var afterLine = regexp.MustCompile(`(?mi)^After:\s*(.+)$`)
++var afterRef = regexp.MustCompile(`^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[0-9]+$`)
++
++// After reads the PR body's "After: owner/repo#n, ..." line (plan §3). Entries that aren't a PR reference are
++// dropped, so a malformed line can't make the register unreadable.
++func After(body string) []string {
++	out := []string{}
++	for _, m := range afterLine.FindAllStringSubmatch(body, -1) {
++		for _, f := range strings.FieldsFunc(m[1], func(r rune) bool { return r == ',' || r == ' ' || r == '\t' }) {
++			f = strings.TrimSuffix(strings.TrimSpace(f), ".")
++			if afterRef.MatchString(f) {
++				out = append(out, f)
++			}
++		}
++	}
++	return out
++}
+diff --git a/internal/lane/lane_test.go b/internal/lane/lane_test.go
+new file mode 100644
+index 0000000..7fab83b
+--- /dev/null
++++ b/internal/lane/lane_test.go
+@@ -0,0 +1,368 @@
++package lane
++
++import (
++	"context"
++	"crypto/ed25519"
++	"encoding/base64"
++	"errors"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/rodriveracom/zeocouncil/internal/ghapi"
++	"github.com/rodriveracom/zeocouncil/internal/journal"
++	"github.com/rodriveracom/zeocouncil/internal/register"
++	"github.com/rodriveracom/zeocouncil/internal/verdict"
++)
++
++const (
++	repo     = "rodriveracom/zeocouncil"
++	repoID   = int64(1414798797)
++	head     = "62899c8b9a380fe72581b27b1fd4247b7ec69194"
++	head2    = "060a181736c8b96bcdcc9ab0ac5767006a4103e4"
++	base     = "a7816567c759d4704fc70549a17e97e4f243e971"
++	approver = int64(990001)
++)
++
++type signer struct {
++	key  verdict.Key
++	priv ed25519.PrivateKey
++}
++
++func newSigner(t *testing.T, id, role string) signer {
++	t.Helper()
++	pub, priv, err := ed25519.GenerateKey(nil)
++	if err != nil {
++		t.Fatal(err)
++	}
++	return signer{verdict.Key{ID: id, Role: role, Public: base64.StdEncoding.EncodeToString(pub)}, priv}
++}
++
++type fixture struct {
++	t        *testing.T
++	lane     *Lane
++	gh       *ghapi.Fake
++	delegate signer
++	elderA   signer
++	elderB   signer
++}
++
++func newFixture(t *testing.T, phase string) *fixture {
++	t.Helper()
++	dir := t.TempDir()
++	j, err := journal.Open(filepath.Join(dir, "journal.db"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { j.Close() })
++	f := &fixture{t: t, gh: ghapi.NewFake(approver),
++		delegate: newSigner(t, "architect-1", verdict.RoleDelegate),
++		elderA:   newSigner(t, "runtime-a", verdict.RoleElder),
++		elderB:   newSigner(t, "runtime-b", verdict.RoleElder)}
++	f.lane = &Lane{J: j, Reader: f.gh, Statuses: f.gh,
++		Register: register.Register{Path: filepath.Join(dir, "events-v1.jsonl"),
++			Now: func() time.Time { return time.Date(2026, 10, 12, 7, 0, 0, 0, time.UTC) }},
++		Cfg: Config{Phase: phase, ForkOwner: "matorclawson", ArchitectSeat: "architect", ApproverUserID: approver,
++			Seats:     map[string][]string{repo: {"zeocouncil", "architect"}},
++			Trusted:   []verdict.Key{f.delegate.key, f.elderA.key, f.elderB.key},
++			Sensitive: []string{".github/", "docs/seat-charters/*", "*.pem"}}}
++	f.gh.Put(livePR(head))
++	return f
++}
++
++func livePR(h string) ghapi.PR {
++	return ghapi.PR{Repo: repo, RepoID: repoID, Number: 2, State: "open", Head: h,
++		HeadRef: "zeocouncil/docs-charter-v2", HeadRepo: "matorclawson/zeocouncil", BaseRef: "main", BaseSHA: base,
++		Body: "Charter v2.\nAfter: rodriveracom/zeocouncil#1. Stacked.\n", Files: []string{"docs/plans/x.md"}}
++}
++
++func (f *fixture) verdict(s signer, identity, which, h string) verdict.Envelope {
++	f.t.Helper()
++	env, err := verdict.Sign(verdict.Verdict{V: 1, Kind: "pr_review", Repo: repo, RepoID: repoID, PR: 2, Head: h,
++		BaseRef: "main", Verdict: which, Findings: []verdict.Finding{},
++		Reviewer: verdict.Reviewer{Role: s.key.Role, Identity: identity, Model: "claude-opus-5-5",
++			Session: "session-" + identity, PacketDigest: "sha256:packet"},
++		IssuedAt: "2026-10-12T07:00:00Z"}, s.key.ID, s.priv)
++	if err != nil {
++		f.t.Fatal(err)
++	}
++	return env
++}
++
++func (f *fixture) openConsultation(h string) string {
++	f.t.Helper()
++	cid := ConsultationID(repo, 2, h)
++	for _, s := range []string{journal.Opened, journal.PacketFrozen, journal.AdvisersSummoned, journal.AdviceReturned} {
++		if _, err := f.lane.J.Advance(context.Background(), journal.Event{Action: s, Consultation: cid}); err != nil {
++			f.t.Fatal(err)
++		}
++	}
++	return cid
++}
++
++func (f *fixture) registerLines() []string {
++	f.t.Helper()
++	b, err := os.ReadFile(f.lane.Register.Path)
++	if errors.Is(err, os.ErrNotExist) {
++		return nil
++	}
++	if err != nil {
++		f.t.Fatal(err)
++	}
++	return strings.Split(strings.TrimSuffix(string(b), "\n"), "\n")
++}
++
++// TestFixtureReviewEndToEnd is Phase 0's definition of done: a recorded PR at its head, an adviser's signed verdict,
++// the disposition, the receipt, the status, and the consultation closed.
++func TestFixtureReviewEndToEnd(t *testing.T) {
++	f := newFixture(t, PhaseLive)
++	ctx := context.Background()
++	cid := f.openConsultation(head)
++
++	res, err := f.lane.Decide(ctx, []verdict.Envelope{f.verdict(f.elderA, "elder-a", verdict.Approve, head)})
++	if err != nil {
++		t.Fatal(err)
++	}
++	want := "apr1-1414798797-2-" + head
++	if res.Disposition != Approved || res.Receipt != want || !res.RegisterWrote || !res.StatusPosted {
++		t.Fatalf("result %+v", res)
++	}
++	lines := f.registerLines()
++	if len(lines) != 1 || !strings.Contains(lines[0], `"approved_by":"council:elder-a"`) ||
++		!strings.Contains(lines[0], `"after":["rodriveracom/zeocouncil#1"]`) ||
++		!strings.Contains(lines[0], `"author_seat":"zeocouncil"`) {
++		t.Fatalf("register %v", lines)
++	}
++	st, ok, _ := f.gh.Latest(ctx, repo, head, Context)
++	if !ok || st.State != "success" || st.Description != want || st.CreatorID != approver {
++		t.Fatalf("status %+v", st)
++	}
++	if s, _ := f.lane.J.State(ctx, cid); s != journal.Disposed {
++		t.Fatalf("consultation %s", s)
++	}
++	if _, err := f.lane.J.Advance(ctx, journal.Event{Action: journal.Closed, Consultation: cid}); err != nil {
++		t.Fatal(err)
++	}
++}
++
++func TestInterimDelegateApprovesWithoutAConsultation(t *testing.T) {
++	f := newFixture(t, PhaseInterim)
++	res, err := f.lane.Decide(context.Background(),
++		[]verdict.Envelope{f.verdict(f.delegate, "architect", verdict.Approve, head)})
++	if err != nil || res.Disposition != Approved {
++		t.Fatalf("%+v %v", res, err)
++	}
++	if l := f.registerLines(); len(l) != 1 || !strings.Contains(l[0], `"approved_by":"council-delegate:architect"`) {
++		t.Fatalf("register %v", l)
++	}
++}
++
++func TestRetryWritesAndPostsNothingTwice(t *testing.T) {
++	f := newFixture(t, PhaseInterim)
++	ctx := context.Background()
++	env := f.verdict(f.delegate, "architect", verdict.Approve, head)
++	f.gh.FailPost = errors.New("lost answer")
++	if _, err := f.lane.Decide(ctx, []verdict.Envelope{env}); err == nil {
++		t.Fatal("a failed post reported success")
++	}
++	res, err := f.lane.Decide(ctx, []verdict.Envelope{env})
++	if err != nil || res.RegisterWrote || !res.StatusPosted {
++		t.Fatalf("retry after a failed post: %+v %v", res, err)
++	}
++	res, err = f.lane.Decide(ctx, []verdict.Envelope{env})
++	if err != nil || res.RegisterWrote || res.StatusPosted {
++		t.Fatalf("second retry: %+v %v", res, err)
++	}
++	if n := len(f.registerLines()); n != 1 {
++		t.Fatalf("%d register lines", n)
++	}
++	if n := len(f.gh.Posted[repo+"@"+head]); n != 1 {
++		t.Fatalf("%d statuses posted", n)
++	}
++}
++
++func TestANewHeadSupersedesTheOldApproval(t *testing.T) {
++	f := newFixture(t, PhaseInterim)
++	ctx := context.Background()
++	if _, err := f.lane.Decide(ctx, []verdict.Envelope{f.verdict(f.delegate, "architect", verdict.Approve, head)}); err != nil {
++		t.Fatal(err)
++	}
++	f.gh.Put(livePR(head2))
++	if _, err := f.lane.Decide(ctx, []verdict.Envelope{f.verdict(f.delegate, "architect", verdict.Approve, head)}); err == nil {
++		t.Fatal("approved a head that moved")
++	}
++	if _, err := f.lane.Decide(ctx, []verdict.Envelope{f.verdict(f.delegate, "architect", verdict.Approve, head2)}); err != nil {
++		t.Fatal(err)
++	}
++	l := f.registerLines()
++	if len(l) != 3 || !strings.Contains(l[1], `"event":"withdrawn"`) || !strings.Contains(l[2], head2) {
++		t.Fatalf("register %v", l)
++	}
++}
++
++func TestSensitivePathsNeedTwoAdvisersAndASplitHolds(t *testing.T) {
++	ctx := context.Background()
++
++	f := newFixture(t, PhaseLive)
++	p := livePR(head)
++	p.Files = []string{"docs/seat-charters/zeocouncil-dev-v2.md"}
++	f.gh.Put(p)
++	f.openConsultation(head)
++	res, err := f.lane.Decide(ctx, []verdict.Envelope{f.verdict(f.elderA, "elder-a", verdict.Approve, head)})
++	if err != nil || res.Disposition != Held || res.RequiredVoices != 2 || f.registerLines() != nil {
++		t.Fatalf("one adviser on a sensitive path: %+v %v", res, err)
++	}
++
++	f = newFixture(t, PhaseLive)
++	f.gh.Put(p)
++	f.openConsultation(head)
++	res, err = f.lane.Decide(ctx, []verdict.Envelope{f.verdict(f.elderA, "elder-a", verdict.Approve, head),
++		f.verdict(f.elderB, "elder-b", verdict.Approve, head)})
++	if err != nil || res.Disposition != Approved {
++		t.Fatalf("two advisers: %+v %v", res, err)
++	}
++
++	f = newFixture(t, PhaseLive)
++	f.gh.Put(p)
++	f.openConsultation(head)
++	res, err = f.lane.Decide(ctx, []verdict.Envelope{f.verdict(f.elderA, "elder-a", verdict.Approve, head),
++		f.verdict(f.elderB, "elder-b", verdict.RequestChanges, head)})
++	if err != nil || res.Disposition != Held || f.registerLines() != nil || len(f.gh.Posted) != 0 {
++		t.Fatalf("a split: %+v %v", res, err)
++	}
++}
++
++// TestRefusals mutates one thing at a time from an approvable baseline; each must be refused with its code, and
++// nothing may be written or posted.
++func TestRefusals(t *testing.T) {
++	cases := []struct {
++		code  string
++		phase string
++		setup func(f *fixture) []verdict.Envelope
++	}{
++		{"no_verdict", PhaseInterim, func(f *fixture) []verdict.Envelope { return nil }},
++		{"signature", PhaseInterim, func(f *fixture) []verdict.Envelope {
++			f.lane.Cfg.Trusted = []verdict.Key{f.elderA.key}
++			return []verdict.Envelope{f.verdict(f.delegate, "architect", verdict.Approve, head)}
++		}},
++		{"mixed_verdicts", PhaseInterim, func(f *fixture) []verdict.Envelope {
++			return []verdict.Envelope{f.verdict(f.delegate, "architect", verdict.Approve, head),
++				f.verdict(f.delegate, "architect", verdict.Approve, head2)}
++		}},
++		{"delegate_after_live", PhaseLive, func(f *fixture) []verdict.Envelope {
++			f.openConsultation(head)
++			return []verdict.Envelope{f.verdict(f.delegate, "architect", verdict.Approve, head)}
++		}},
++		{"no_consultation", PhaseLive, func(f *fixture) []verdict.Envelope {
++			return []verdict.Envelope{f.verdict(f.elderA, "elder-a", verdict.Approve, head)}
++		}},
++		{"consultation_state", PhaseLive, func(f *fixture) []verdict.Envelope {
++			cid := ConsultationID(repo, 2, head)
++			f.lane.J.Advance(context.Background(), journal.Event{Action: journal.Opened, Consultation: cid})
++			return []verdict.Envelope{f.verdict(f.elderA, "elder-a", verdict.Approve, head)}
++		}},
++		{"not_open", PhaseInterim, prMut(func(p *ghapi.PR) { p.State = "closed" })},
++		{"draft", PhaseInterim, prMut(func(p *ghapi.PR) { p.Draft = true })},
++		{"head_moved", PhaseInterim, prMut(func(p *ghapi.PR) { p.Head = head2 })},
++		{"base_ref", PhaseInterim, prMut(func(p *ghapi.PR) { p.BaseRef = "release" })},
++		{"repo_id", PhaseInterim, prMut(func(p *ghapi.PR) { p.RepoID = 7 })},
++		{"not_fork", PhaseInterim, prMut(func(p *ghapi.PR) { p.HeadRepo = "rodriveracom/zeocouncil" })},
++		{"prefix", PhaseInterim, prMut(func(p *ghapi.PR) { p.HeadRef = "nobody/branch" })},
++		{"prefix", PhaseInterim, prMut(func(p *ghapi.PR) { p.HeadRef = "noprefix" })},
++		{"architect_own", PhaseInterim, prMut(func(p *ghapi.PR) { p.HeadRef = "architect/thing" })},
++	}
++	for _, c := range cases {
++		t.Run(c.code, func(t *testing.T) {
++			f := newFixture(t, c.phase)
++			envs := c.setup(f)
++			_, err := f.lane.Decide(context.Background(), envs)
++			var r *Refusal
++			if !errors.As(err, &r) || r.Code != c.code {
++				t.Fatalf("err = %v, want refusal %s", err, c.code)
++			}
++			if f.registerLines() != nil || len(f.gh.Posted) != 0 {
++				t.Fatal("a refused decision wrote or posted")
++			}
++		})
++	}
++}
++
++func prMut(m func(*ghapi.PR)) func(f *fixture) []verdict.Envelope {
++	return func(f *fixture) []verdict.Envelope {
++		p := livePR(head)
++		m(&p)
++		f.gh.Put(p)
++		return []verdict.Envelope{f.verdict(f.delegate, "architect", verdict.Approve, head)}
++	}
++}
++
++func TestRefusalsAreJournaled(t *testing.T) {
++	f := newFixture(t, PhaseInterim)
++	ctx := context.Background()
++	p := livePR(head)
++	p.Draft = true
++	f.gh.Put(p)
++	f.lane.Decide(ctx, []verdict.Envelope{f.verdict(f.delegate, "architect", verdict.Approve, head)})
++	evs, _ := f.lane.J.Events(ctx, ConsultationID(repo, 2, head))
++	if len(evs) != 1 || evs[0].Action != journal.Refused || !strings.Contains(evs[0].Data, `"code":"draft"`) {
++		t.Fatalf("journal %+v", evs)
++	}
++}
++
++func TestWithdraw(t *testing.T) {
++	f := newFixture(t, PhaseInterim)
++	ctx := context.Background()
++	if _, err := f.lane.Decide(ctx, []verdict.Envelope{f.verdict(f.delegate, "architect", verdict.Approve, head)}); err != nil {
++		t.Fatal(err)
++	}
++	if err := f.lane.Withdraw(ctx, repo, 2, head, "a finding after approval"); err != nil {
++		t.Fatal(err)
++	}
++	st, _, _ := f.gh.Latest(ctx, repo, head, Context)
++	if st.State != "failure" {
++		t.Fatalf("status %+v", st)
++	}
++	if l := f.registerLines(); len(l) != 2 || !strings.Contains(l[1], `"event":"withdrawn"`) {
++		t.Fatalf("register %v", l)
++	}
++}
++
++func TestAfter(t *testing.T) {
++	got := After("x\nAfter: rodriveracom/a#1, rodriveracom/b#22. then words\nafter: o/c#3\nAfter: junk")
++	want := []string{"rodriveracom/a#1", "rodriveracom/b#22", "o/c#3"}
++	if strings.Join(got, ",") != strings.Join(want, ",") {
++		t.Fatalf("After = %v, want %v", got, want)
++	}
++	if After("no line") == nil {
++		t.Fatal("After returned nil, want []")
++	}
++}
++
++func TestAnyRequestForChangesHoldsEvenWithEnoughApprovals(t *testing.T) {
++	f := newFixture(t, PhaseLive)
++	f.openConsultation(head)
++	res, err := f.lane.Decide(context.Background(), []verdict.Envelope{
++		f.verdict(f.elderA, "elder-a", verdict.Approve, head),
++		f.verdict(f.elderB, "elder-b", verdict.RequestChanges, head)})
++	if err != nil || res.Disposition != Held || f.registerLines() != nil || len(f.gh.Posted) != 0 {
++		t.Fatalf("%+v %v", res, err)
++	}
++}
++
++func TestAStatusByAnotherCreatorIsNotTakenAsPosted(t *testing.T) {
++	f := newFixture(t, PhaseInterim)
++	ctx := context.Background()
++	receipt := "apr1-1414798797-2-" + head
++	f.gh.CreatorID = 261499607 // matorclawson, whose council/approve the merger ignores
++	f.gh.Post(ctx, repo, head, ghapi.Status{State: "success", Context: Context, Description: receipt})
++	f.gh.CreatorID = approver
++	res, err := f.lane.Decide(ctx, []verdict.Envelope{f.verdict(f.delegate, "architect", verdict.Approve, head)})
++	if err != nil || !res.StatusPosted {
++		t.Fatalf("%+v %v", res, err)
++	}
++	if st, _, _ := f.gh.Latest(ctx, repo, head, Context); st.CreatorID != approver {
++		t.Fatalf("latest status by %d", st.CreatorID)
++	}
++}
+diff --git a/internal/register/register.go b/internal/register/register.go
+new file mode 100644
+index 0000000..bbd74a0
+--- /dev/null
++++ b/internal/register/register.go
+@@ -0,0 +1,324 @@
++// Package register writes the merge register that zeomerger reads (QUEUE-SPEC-v2 shapes, the custody of
++// QUEUE-SPEC-v3): one JSON line per event in events-v1.jsonl. zeocouncil's service is its only writer once the
++// council's register is live. It writes ready and withdrawn; a ready line is written at most once per receipt.
++//
++// Before every write the whole register is read strictly, as the merger reads it, so the service never appends to a
++// register the merger would refuse.
++package register
++
++import (
++	"bufio"
++	"bytes"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"os"
++	"regexp"
++	"strconv"
++	"syscall"
++	"time"
++)
++
++// Event is one register line, in QUEUE-SPEC-v2's field names.
++type Event struct {
++	V        int      `json:"v"`
++	Event    string   `json:"event"`
++	Time     string   `json:"time"`
++	Repo     string   `json:"repo"`
++	RepoID   int64    `json:"repo_id,omitempty"`
++	PR       int      `json:"pr"`
++	Head     string   `json:"head,omitempty"`
++	HeadRef  string   `json:"head_ref,omitempty"`
++	BaseRef  string   `json:"base_ref,omitempty"`
++	BaseSHA  string   `json:"base_sha_at_review,omitempty"`
++	Author   string   `json:"author_seat,omitempty"`
++	After    []string `json:"after,omitempty"`
++	Receipt  string   `json:"receipt_id,omitempty"`
++	Approver string   `json:"approved_by,omitempty"`
++	Reason   string   `json:"reason,omitempty"`
++
++	MergeCommit string `json:"merge_commit,omitempty"`
++	MergedHead  string `json:"merged_head,omitempty"`
++	WasReady    *bool  `json:"merged_head_was_ready,omitempty"`
++	Evidence    any    `json:"evidence,omitempty"`
++	Note        any    `json:"note,omitempty"`
++}
++
++var (
++	sha40     = regexp.MustCompile(`^[0-9a-f]{40}$`)
++	shaPrefix = regexp.MustCompile(`^[0-9a-f]{7,39}$`)
++	repoRE    = regexp.MustCompile(`^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$`)
++	afterRE   = regexp.MustCompile(`^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[0-9]+$`)
++)
++
++// ReceiptID is the approval receipt's id, as QUEUE-SPEC-v2 and the merger compute it.
++func ReceiptID(repoID int64, pr int, head string) string {
++	return "apr1-" + strconv.FormatInt(repoID, 10) + "-" + strconv.Itoa(pr) + "-" + head
++}
++
++// Register is an append-only file.
++type Register struct {
++	Path string
++	Now  func() time.Time
++}
++
++type key struct {
++	repo string
++	pr   int
++}
++
++// Last returns each PR's last event, reading the register strictly. A missing file is an empty register.
++func (r Register) Last() (map[key]Event, error) {
++	b, err := os.ReadFile(r.Path)
++	if errors.Is(err, os.ErrNotExist) {
++		return map[key]Event{}, nil
++	}
++	if err != nil {
++		return nil, err
++	}
++	return parse(b)
++}
++
++// LastFor returns a PR's last event, or ok=false when the register never names it.
++func (r Register) LastFor(repo string, pr int) (Event, bool, error) {
++	last, err := r.Last()
++	if err != nil {
++		return Event{}, false, err
++	}
++	e, ok := last[key{repo, pr}]
++	return e, ok, nil
++}
++
++// AppendReady writes a ready event, unless the PR's last event is already ready with the same receipt, in which case
++// it writes nothing and reports written=false. A ready for another receipt while the PR's last event is ready is
++// refused: the old approval must be withdrawn first.
++func (r Register) AppendReady(e Event) (written bool, err error) {
++	e.V, e.Event = 1, "ready"
++	if e.After == nil {
++		e.After = []string{}
++	}
++	e.Receipt = ReceiptID(e.RepoID, e.PR, e.Head)
++	return r.append(e, func(prev Event, ok bool) (bool, error) {
++		if !ok || prev.Event != "ready" {
++			return true, nil
++		}
++		if prev.Receipt == e.Receipt {
++			return false, nil
++		}
++		return false, fmt.Errorf("%s#%d is ready at %s; withdraw it before approving %s", e.Repo, e.PR,
++			prev.Receipt, e.Receipt)
++	})
++}
++
++// AppendWithdrawn writes a withdrawn event for the head, unless the PR's last event already withdraws or holds it.
++func (r Register) AppendWithdrawn(repo string, pr int, head, reason string) (written bool, err error) {
++	e := Event{V: 1, Event: "withdrawn", Repo: repo, PR: pr, Head: head, Reason: reason}
++	return r.append(e, func(prev Event, ok bool) (bool, error) {
++		if ok && (prev.Event == "withdrawn" || prev.Event == "held") && prev.Head == head {
++			return false, nil
++		}
++		return true, nil
++	})
++}
++
++func (r Register) append(e Event, decide func(prev Event, ok bool) (bool, error)) (bool, error) {
++	now := time.Now
++	if r.Now != nil {
++		now = r.Now
++	}
++	e.Time = now().UTC().Format(time.RFC3339)
++	line, err := json.Marshal(lineOf(e))
++	if err != nil {
++		return false, err
++	}
++	if err := validate(e, line, true); err != nil {
++		return false, fmt.Errorf("refusing to write: %w", err)
++	}
++	f, err := os.OpenFile(r.Path, os.O_RDWR|os.O_CREATE|os.O_APPEND, 0o644)
++	if err != nil {
++		return false, err
++	}
++	defer f.Close()
++	if err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX); err != nil {
++		return false, err
++	}
++	defer syscall.Flock(int(f.Fd()), syscall.LOCK_UN)
++
++	b, err := os.ReadFile(r.Path)
++	if err != nil {
++		return false, err
++	}
++	if len(b) > 0 && b[len(b)-1] != '\n' {
++		return false, errors.New("register does not end in a newline")
++	}
++	last, err := parse(b)
++	if err != nil {
++		return false, fmt.Errorf("register unreadable, nothing written: %w", err)
++	}
++	prev, ok := last[key{e.Repo, e.PR}]
++	write, err := decide(prev, ok)
++	if err != nil || !write {
++		return false, err
++	}
++	if _, err := f.Write(append(line, '\n')); err != nil {
++		return false, err
++	}
++	return true, f.Sync()
++}
++
++var required = map[string][]string{
++	"ready": {"v", "event", "time", "repo", "repo_id", "pr", "head", "head_ref", "base_ref", "base_sha_at_review",
++		"author_seat", "after", "receipt_id", "approved_by"},
++	"held":      {"v", "event", "time", "repo", "pr", "head", "reason"},
++	"withdrawn": {"v", "event", "time", "repo", "pr", "head", "reason"},
++	"merged":    {"v", "event", "time", "repo", "pr", "merge_commit", "merged_head", "merged_head_was_ready"},
++}
++
++func parse(b []byte) (map[key]Event, error) {
++	last := map[key]Event{}
++	sc := bufio.NewScanner(bytes.NewReader(b))
++	sc.Buffer(make([]byte, 64<<10), 1<<20)
++	n := 0
++	for sc.Scan() {
++		n++
++		raw := sc.Bytes()
++		var e Event
++		dec := json.NewDecoder(bytes.NewReader(raw))
++		dec.DisallowUnknownFields()
++		if err := dec.Decode(&e); err != nil {
++			return nil, fmt.Errorf("line %d: %w", n, err)
++		}
++		if dec.More() {
++			return nil, fmt.Errorf("line %d: trailing data", n)
++		}
++		if err := noDuplicateKeys(raw); err != nil {
++			return nil, fmt.Errorf("line %d: %w", n, err)
++		}
++		if err := validate(e, raw, false); err != nil {
++			return nil, fmt.Errorf("line %d: %w", n, err)
++		}
++		last[key{e.Repo, e.PR}] = e
++	}
++	return last, sc.Err()
++}
++
++// validate checks one event. strict is for what zeocouncil writes: every sha full. Without it, history read from the
++// Architect's register may carry an abbreviated merge_commit (lines 261 and 287, acknowledged by the Architect).
++func validate(e Event, raw []byte, strict bool) error {
++	if e.V != 1 {
++		return fmt.Errorf("v is %d, want 1", e.V)
++	}
++	need, ok := required[e.Event]
++	if !ok {
++		return fmt.Errorf("unknown event %q", e.Event)
++	}
++	var present map[string]json.RawMessage
++	if err := json.Unmarshal(raw, &present); err != nil {
++		return err
++	}
++	for _, f := range need {
++		if _, ok := present[f]; !ok {
++			return fmt.Errorf("%s event lacks %s", e.Event, f)
++		}
++	}
++	if !repoRE.MatchString(e.Repo) || e.PR <= 0 {
++		return errors.New("bad repo or pr")
++	}
++	switch e.Event {
++	case "ready":
++		if !sha40.MatchString(e.Head) || !sha40.MatchString(e.BaseSHA) || e.RepoID <= 0 || e.BaseRef == "" ||
++			e.HeadRef == "" || e.Author == "" || e.Approver == "" {
++			return errors.New("ready event has a bad head, base sha, repo_id, base_ref, head_ref, author or approver")
++		}
++		if e.Receipt != ReceiptID(e.RepoID, e.PR, e.Head) {
++			return fmt.Errorf("receipt_id %q, want %q", e.Receipt, ReceiptID(e.RepoID, e.PR, e.Head))
++		}
++		for _, a := range e.After {
++			if !afterRE.MatchString(a) {
++				return fmt.Errorf("bad after entry %q", a)
++			}
++		}
++	case "held", "withdrawn":
++		if !sha40.MatchString(e.Head) {
++			return fmt.Errorf("%s event has a bad head", e.Event)
++		}
++	case "merged":
++		if !sha40.MatchString(e.MergedHead) || !(sha40.MatchString(e.MergeCommit) || !strict && shaPrefix.MatchString(e.MergeCommit)) {
++			return errors.New("merged event has a bad sha")
++		}
++	}
++	return nil
++}
++
++// noDuplicateKeys refuses a line whose JSON repeats a key in any object: encoding/json keeps the last duplicate
++// silently, so a line could carry two heads and be read as either.
++func noDuplicateKeys(raw []byte) error {
++	return walk(json.NewDecoder(bytes.NewReader(raw)))
++}
++
++func walk(dec *json.Decoder) error {
++	tok, err := dec.Token()
++	if err != nil {
++		return err
++	}
++	d, ok := tok.(json.Delim)
++	if !ok {
++		return nil
++	}
++	if d == '{' {
++		seen := map[string]bool{}
++		for dec.More() {
++			kt, err := dec.Token()
++			if err != nil {
++				return err
++			}
++			k, _ := kt.(string)
++			if seen[k] {
++				return fmt.Errorf("duplicate field %s", k)
++			}
++			seen[k] = true
++			if err := walk(dec); err != nil {
++				return err
++			}
++		}
++	} else {
++		for dec.More() {
++			if err := walk(dec); err != nil {
++				return err
++			}
++		}
++	}
++	_, err = dec.Token()
++	return err
++}
++
++// readyLine is a ready event as written: after is always present, [] when empty, as the merger requires.
++type readyLine struct {
++	V        int      `json:"v"`
++	Event    string   `json:"event"`
++	Time     string   `json:"time"`
++	Repo     string   `json:"repo"`
++	RepoID   int64    `json:"repo_id"`
++	PR       int      `json:"pr"`
++	Head     string   `json:"head"`
++	HeadRef  string   `json:"head_ref"`
++	BaseRef  string   `json:"base_ref"`
++	BaseSHA  string   `json:"base_sha_at_review"`
++	Author   string   `json:"author_seat"`
++	After    []string `json:"after"`
++	Receipt  string   `json:"receipt_id"`
++	Approver string   `json:"approved_by"`
++}
++
++func lineOf(e Event) any {
++	if e.Event != "ready" {
++		return e
++	}
++	after := e.After
++	if after == nil {
++		after = []string{}
++	}
++	return readyLine{V: e.V, Event: e.Event, Time: e.Time, Repo: e.Repo, RepoID: e.RepoID, PR: e.PR, Head: e.Head,
++		HeadRef: e.HeadRef, BaseRef: e.BaseRef, BaseSHA: e.BaseSHA, Author: e.Author, After: after,
++		Receipt: e.Receipt, Approver: e.Approver}
++}
+diff --git a/internal/register/register_test.go b/internal/register/register_test.go
+new file mode 100644
+index 0000000..4b22ea0
+--- /dev/null
++++ b/internal/register/register_test.go
+@@ -0,0 +1,142 @@
++package register
++
++import (
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++	"time"
++)
++
++const (
++	head  = "62899c8b9a380fe72581b27b1fd4247b7ec69194"
++	head2 = "060a181736c8b96bcdcc9ab0ac5767006a4103e4"
++	base  = "a7816567c759d4704fc70549a17e97e4f243e971"
++)
++
++func reg(t *testing.T) Register {
++	t.Helper()
++	return Register{Path: filepath.Join(t.TempDir(), "events-v1.jsonl"),
++		Now: func() time.Time { return time.Date(2026, 10, 12, 7, 0, 0, 0, time.UTC) }}
++}
++
++func ready(h string) Event {
++	return Event{Repo: "rodriveracom/zeocouncil", RepoID: 1414798797, PR: 1, Head: h,
++		HeadRef: "zeocouncil/docs-charter-design-v1", BaseRef: "main", BaseSHA: base, Author: "zeocouncil",
++		Approver: "council-delegate:architect"}
++}
++
++func lines(t *testing.T, r Register) []string {
++	t.Helper()
++	b, err := os.ReadFile(r.Path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	return strings.Split(strings.TrimSuffix(string(b), "\n"), "\n")
++}
++
++func TestReadyIsWrittenOncePerReceipt(t *testing.T) {
++	r := reg(t)
++	for i, want := range []bool{true, false} {
++		w, err := r.AppendReady(ready(head))
++		if err != nil || w != want {
++			t.Fatalf("append %d: written %v err %v, want %v", i, w, err, want)
++		}
++	}
++	got := lines(t, r)
++	if len(got) != 1 || !strings.Contains(got[0], `"receipt_id":"apr1-1414798797-1-`+head+`"`) ||
++		!strings.Contains(got[0], `"after":[]`) {
++		t.Fatalf("register: %v", got)
++	}
++}
++
++func TestNewHeadNeedsWithdrawalFirst(t *testing.T) {
++	r := reg(t)
++	if _, err := r.AppendReady(ready(head)); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := r.AppendReady(ready(head2)); err == nil {
++		t.Fatal("a second head was made ready while the first stood")
++	}
++	if w, err := r.AppendWithdrawn("rodriveracom/zeocouncil", 1, head, "head moved"); err != nil || !w {
++		t.Fatalf("withdraw: %v %v", w, err)
++	}
++	if w, err := r.AppendWithdrawn("rodriveracom/zeocouncil", 1, head, "again"); err != nil || w {
++		t.Fatalf("second withdraw: written %v err %v, want nothing written", w, err)
++	}
++	if w, err := r.AppendReady(ready(head2)); err != nil || !w {
++		t.Fatalf("ready after withdrawal: %v %v", w, err)
++	}
++	if e, _, _ := r.LastFor("rodriveracom/zeocouncil", 1); e.Head != head2 || e.Event != "ready" {
++		t.Fatalf("last %+v", e)
++	}
++}
++
++func TestWritesAreRefusedOnABadRegisterOrBadEvent(t *testing.T) {
++	r := reg(t)
++	if err := os.WriteFile(r.Path, []byte(`{"v":1,"event":"ready","pr":1}`+"\n"), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := r.AppendReady(ready(head)); err == nil {
++		t.Fatal("appended to a register the merger would refuse")
++	}
++
++	r = reg(t)
++	bad := []func(*Event){
++		func(e *Event) { e.Head = head[:12] },
++		func(e *Event) { e.BaseSHA = "" },
++		func(e *Event) { e.RepoID = 0 },
++		func(e *Event) { e.HeadRef = "" },
++		func(e *Event) { e.Author = "" },
++		func(e *Event) { e.Approver = "" },
++		func(e *Event) { e.After = []string{"not-a-pr"} },
++		func(e *Event) { e.Repo = "noslash" },
++	}
++	for i, m := range bad {
++		e := ready(head)
++		m(&e)
++		if _, err := r.AppendReady(e); err == nil {
++			t.Errorf("mutation %d was written", i)
++		}
++	}
++	if _, err := r.AppendWithdrawn("rodriveracom/zeocouncil", 1, head[:9], "short"); err == nil {
++		t.Error("a short head was written")
++	}
++	if _, err := os.Stat(r.Path); err == nil && len(lines(t, r)) > 0 && lines(t, r)[0] != "" {
++		t.Errorf("refused writes left lines: %v", lines(t, r))
++	}
++}
++
++func TestParseRefusesDuplicateKeysAndMissingNewline(t *testing.T) {
++	r := reg(t)
++	dup := `{"v":1,"event":"withdrawn","time":"t","repo":"o/r","pr":1,"pr":2,"head":"` + head + `","reason":"x"}` + "\n"
++	if err := os.WriteFile(r.Path, []byte(dup), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := r.Last(); err == nil {
++		t.Fatal("parsed a line with a duplicate key")
++	}
++	ok := `{"v":1,"event":"withdrawn","time":"t","repo":"o/r","pr":1,"head":"` + head + `","reason":"x"}`
++	if err := os.WriteFile(r.Path, []byte(ok), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := r.AppendWithdrawn("o/r", 2, head, "y"); err == nil {
++		t.Fatal("appended after a line with no newline")
++	}
++}
++
++// TestTheArchitectsRegisterParses reads the live register read-only, when this host has it: the copy at cutover must
++// parse, its two abbreviated merge commits included.
++func TestTheArchitectsRegisterParses(t *testing.T) {
++	p := "/Volumes/ZeoWork/zeo-evidence/architect/merge-queue/events-v1.jsonl"
++	if _, err := os.Stat(p); err != nil {
++		t.Skip("the Architect's register isn't on this host")
++	}
++	last, err := Register{Path: p}.Last()
++	if err != nil {
++		t.Fatal(err)
++	}
++	if len(last) == 0 {
++		t.Fatal("no PRs in the register")
++	}
++}
+diff --git a/internal/verdict/verdict.go b/internal/verdict/verdict.go
+new file mode 100644
+index 0000000..1319a01
+--- /dev/null
++++ b/internal/verdict/verdict.go
+@@ -0,0 +1,228 @@
++// Package verdict is verdict/v1: one reviewer's verdict on one PR head, signed with ed25519. The signature covers a
++// fixed domain prefix and the verdict's exact bytes, so nothing is re-encoded before it is checked, and the bytes are
++// decoded strictly only after the signature holds.
++package verdict
++
++import (
++	"bytes"
++	"crypto/ed25519"
++	"crypto/sha256"
++	"encoding/base64"
++	"encoding/hex"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"io"
++	"regexp"
++	"time"
++)
++
++// Domain prefixes every signed message, so a verdict signature can't be replayed as any other signed object.
++const Domain = "zeocouncil-verdict-v1\n"
++
++// Verdicts.
++const (
++	Approve        = "approve"
++	RequestChanges = "request_changes"
++	Comment        = "comment"
++)
++
++// Reviewer roles. An elder's verdict comes from an adviser session that zeo-rt attests; a delegate's comes from the
++// Architect during the r15 interim.
++const (
++	RoleElder    = "elder"
++	RoleDelegate = "delegate"
++)
++
++// Finding is one point a reviewer makes.
++type Finding struct {
++	Severity string `json:"severity"`
++	Path     string `json:"path,omitempty"`
++	Line     int    `json:"line,omitempty"`
++	Text     string `json:"text"`
++}
++
++// Reviewer names who produced the verdict, with what and from which packet.
++type Reviewer struct {
++	Role         string `json:"role"`
++	Identity     string `json:"identity"`
++	Model        string `json:"model"`
++	Session      string `json:"session"`
++	PacketDigest string `json:"packet_digest"`
++}
++
++// Verdict is verdict/v1.
++type Verdict struct {
++	V        int       `json:"v"`
++	Kind     string    `json:"kind"`
++	Repo     string    `json:"repo"`
++	RepoID   int64     `json:"repo_id"`
++	PR       int       `json:"pr"`
++	Head     string    `json:"head"`
++	BaseRef  string    `json:"base_ref"`
++	Verdict  string    `json:"verdict"`
++	Findings []Finding `json:"findings"`
++	Reviewer Reviewer  `json:"reviewer"`
++	IssuedAt string    `json:"issued_at"`
++}
++
++// Envelope is a signed verdict as it travels: the verdict's exact bytes, the signing key's id and the signature.
++type Envelope struct {
++	Verdict json.RawMessage `json:"verdict"`
++	KeyID   string          `json:"key_id"`
++	Sig     string          `json:"sig"`
++}
++
++// Key is one trusted public key and the role it may sign for.
++type Key struct {
++	ID     string `json:"id"`
++	Role   string `json:"role"`
++	Public string `json:"public"` // base64 of the 32-byte ed25519 public key
++}
++
++var (
++	sha40  = regexp.MustCompile(`^[0-9a-f]{40}$`)
++	repoRE = regexp.MustCompile(`^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$`)
++)
++
++// Validate checks a verdict's fields.
++func (v Verdict) Validate() error {
++	switch {
++	case v.V != 1:
++		return fmt.Errorf("v is %d, want 1", v.V)
++	case v.Kind != "pr_review":
++		return fmt.Errorf("kind %q, want pr_review", v.Kind)
++	case !repoRE.MatchString(v.Repo) || v.RepoID <= 0 || v.PR <= 0:
++		return errors.New("bad repo, repo_id or pr")
++	case !sha40.MatchString(v.Head):
++		return errors.New("head must be a full 40-hex sha")
++	case v.BaseRef == "":
++		return errors.New("base_ref is empty")
++	case v.Verdict != Approve && v.Verdict != RequestChanges && v.Verdict != Comment:
++		return fmt.Errorf("unknown verdict %q", v.Verdict)
++	case v.Reviewer.Role != RoleElder && v.Reviewer.Role != RoleDelegate:
++		return fmt.Errorf("unknown reviewer role %q", v.Reviewer.Role)
++	case v.Reviewer.Identity == "" || v.Reviewer.Model == "" || v.Reviewer.Session == "":
++		return errors.New("reviewer needs identity, model and session")
++	}
++	if _, err := time.Parse(time.RFC3339, v.IssuedAt); err != nil {
++		return fmt.Errorf("issued_at: %w", err)
++	}
++	return nil
++}
++
++// Sign validates v and signs it with priv under keyID.
++func Sign(v Verdict, keyID string, priv ed25519.PrivateKey) (Envelope, error) {
++	if err := v.Validate(); err != nil {
++		return Envelope{}, err
++	}
++	raw, err := json.Marshal(v)
++	if err != nil {
++		return Envelope{}, err
++	}
++	sig := ed25519.Sign(priv, append([]byte(Domain), raw...))
++	return Envelope{Verdict: raw, KeyID: keyID, Sig: base64.StdEncoding.EncodeToString(sig)}, nil
++}
++
++// ErrSignature is a verdict whose signature doesn't verify against a trusted key.
++var ErrSignature = errors.New("verdict signature refused")
++
++// Verify checks the envelope's signature against the trusted keys, then decodes the verdict strictly. It returns the
++// verdict and the key that signed it.
++func Verify(env Envelope, trusted []Key) (Verdict, Key, error) {
++	var key Key
++	found := false
++	for _, k := range trusted {
++		if k.ID == env.KeyID {
++			key, found = k, true
++			break
++		}
++	}
++	if !found {
++		return Verdict{}, Key{}, fmt.Errorf("%w: unknown key %q", ErrSignature, env.KeyID)
++	}
++	pub, err := base64.StdEncoding.DecodeString(key.Public)
++	if err != nil || len(pub) != ed25519.PublicKeySize {
++		return Verdict{}, Key{}, fmt.Errorf("%w: key %q is malformed", ErrSignature, key.ID)
++	}
++	sig, err := base64.StdEncoding.DecodeString(env.Sig)
++	if err != nil || !ed25519.Verify(pub, append([]byte(Domain), env.Verdict...), sig) {
++		return Verdict{}, Key{}, fmt.Errorf("%w: bad signature by %q", ErrSignature, key.ID)
++	}
++	v, err := decodeStrict(env.Verdict)
++	if err != nil {
++		return Verdict{}, Key{}, err
++	}
++	if v.Reviewer.Role != key.Role {
++		return Verdict{}, Key{}, fmt.Errorf("%w: key %q signs for %s, verdict claims %s", ErrSignature, key.ID,
++			key.Role, v.Reviewer.Role)
++	}
++	return v, key, v.Validate()
++}
++
++// Digest is the sha256 of the verdict's signed bytes, the id the journal and the register cite.
++func (e Envelope) Digest() string {
++	sum := sha256.Sum256(e.Verdict)
++	return hex.EncodeToString(sum[:])
++}
++
++func decodeStrict(raw []byte) (Verdict, error) {
++	if err := noDuplicateKeys(raw); err != nil {
++		return Verdict{}, err
++	}
++	var v Verdict
++	dec := json.NewDecoder(bytes.NewReader(raw))
++	dec.DisallowUnknownFields()
++	if err := dec.Decode(&v); err != nil {
++		return Verdict{}, fmt.Errorf("verdict: %w", err)
++	}
++	if _, err := dec.Token(); err != io.EOF {
++		return Verdict{}, errors.New("verdict: trailing data")
++	}
++	return v, nil
++}
++
++// noDuplicateKeys refuses JSON that repeats a key in any object: encoding/json keeps the last duplicate silently, so a
++// signed verdict could otherwise carry two heads and be read as either.
++func noDuplicateKeys(raw []byte) error {
++	if err := walk(json.NewDecoder(bytes.NewReader(raw))); err != nil {
++		return fmt.Errorf("verdict: %w", err)
++	}
++	return nil
++}
++
++func walk(dec *json.Decoder) error {
++	tok, err := dec.Token()
++	if err != nil {
++		return err
++	}
++	d, ok := tok.(json.Delim)
++	if !ok {
++		return nil
++	}
++	if d == '{' {
++		seen := map[string]bool{}
++		for dec.More() {
++			kt, err := dec.Token()
++			if err != nil {
++				return err
++			}
++			k, _ := kt.(string)
++			if seen[k] {
++				return fmt.Errorf("duplicate key %q", k)
++			}
++			seen[k] = true
++			if err := walk(dec); err != nil {
++				return err
++			}
++		}
++	} else {
++		for dec.More() {
++			if err := walk(dec); err != nil {
++				return err
++			}
++		}
++	}
++	_, err = dec.Token()
++	return err
++}
+diff --git a/internal/verdict/verdict_test.go b/internal/verdict/verdict_test.go
+new file mode 100644
+index 0000000..c3440ac
+--- /dev/null
++++ b/internal/verdict/verdict_test.go
+@@ -0,0 +1,122 @@
++package verdict
++
++import (
++	"crypto/ed25519"
++	"encoding/base64"
++	"encoding/json"
++	"errors"
++	"strings"
++	"testing"
++)
++
++const head = "62899c8b9a380fe72581b27b1fd4247b7ec69194"
++
++func keypair(t *testing.T, id, role string) (Key, ed25519.PrivateKey) {
++	t.Helper()
++	pub, priv, err := ed25519.GenerateKey(nil)
++	if err != nil {
++		t.Fatal(err)
++	}
++	return Key{ID: id, Role: role, Public: base64.StdEncoding.EncodeToString(pub)}, priv
++}
++
++func sample() Verdict {
++	return Verdict{
++		V: 1, Kind: "pr_review", Repo: "rodriveracom/zeocouncil", RepoID: 1414798797, PR: 1, Head: head,
++		BaseRef: "main", Verdict: Approve, Findings: []Finding{},
++		Reviewer: Reviewer{Role: RoleDelegate, Identity: "architect", Model: "claude-opus-5-5", Session: "s1"},
++		IssuedAt: "2026-10-12T06:00:00Z",
++	}
++}
++
++func TestSignVerifyRoundTrip(t *testing.T) {
++	k, priv := keypair(t, "architect-1", RoleDelegate)
++	env, err := Sign(sample(), k.ID, priv)
++	if err != nil {
++		t.Fatal(err)
++	}
++	v, got, err := Verify(env, []Key{k})
++	if err != nil {
++		t.Fatal(err)
++	}
++	if v.Head != head || got.ID != k.ID {
++		t.Fatalf("verified %+v by %+v", v, got)
++	}
++}
++
++func TestVerifyRefusals(t *testing.T) {
++	k, priv := keypair(t, "architect-1", RoleDelegate)
++	other, otherPriv := keypair(t, "other", RoleDelegate)
++	elderKey, _ := keypair(t, "runtime-1", RoleElder)
++	good, _ := Sign(sample(), k.ID, priv)
++
++	tampered := good
++	tampered.Verdict = json.RawMessage(strings.Replace(string(good.Verdict), `"approve"`, `"comment"`, 1))
++
++	wrongKey, _ := Sign(sample(), k.ID, otherPriv) // claims k, signed by other
++
++	dup := []byte(strings.Replace(string(good.Verdict), `"pr":1,`, `"pr":1,"pr":2,`, 1))
++	dupEnv := Envelope{Verdict: dup, KeyID: k.ID,
++		Sig: base64.StdEncoding.EncodeToString(ed25519.Sign(priv, append([]byte(Domain), dup...)))}
++
++	unknownField := []byte(strings.Replace(string(good.Verdict), `"v":1,`, `"v":1,"extra":true,`, 1))
++	unknownEnv := Envelope{Verdict: unknownField, KeyID: k.ID,
++		Sig: base64.StdEncoding.EncodeToString(ed25519.Sign(priv, append([]byte(Domain), unknownField...)))}
++
++	noDomain := Envelope{Verdict: good.Verdict, KeyID: k.ID,
++		Sig: base64.StdEncoding.EncodeToString(ed25519.Sign(priv, good.Verdict))}
++
++	elderRole := sample()
++	elderRole.Reviewer.Role = RoleElder
++	roleEnv, _ := Sign(elderRole, k.ID, priv) // a delegate key signing an elder's verdict
++
++	cases := []struct {
++		name    string
++		env     Envelope
++		trusted []Key
++	}{
++		{"unknown key", good, []Key{other}},
++		{"tampered verdict", tampered, []Key{k}},
++		{"signed by another key", wrongKey, []Key{k, other}},
++		{"duplicate key in verdict", dupEnv, []Key{k}},
++		{"unknown field in verdict", unknownEnv, []Key{k}},
++		{"signature without the domain", noDomain, []Key{k}},
++		{"key signs for another role", roleEnv, []Key{k, elderKey}},
++	}
++	for _, c := range cases {
++		t.Run(c.name, func(t *testing.T) {
++			if _, _, err := Verify(c.env, c.trusted); err == nil {
++				t.Fatal("verified, want a refusal")
++			}
++		})
++	}
++	if _, _, err := Verify(tampered, []Key{k}); !errors.Is(err, ErrSignature) {
++		t.Fatalf("tampered: %v, want ErrSignature", err)
++	}
++}
++
++func TestValidateRefusals(t *testing.T) {
++	mut := []func(*Verdict){
++		func(v *Verdict) { v.V = 2 },
++		func(v *Verdict) { v.Kind = "other" },
++		func(v *Verdict) { v.Repo = "noslash" },
++		func(v *Verdict) { v.RepoID = 0 },
++		func(v *Verdict) { v.PR = 0 },
++		func(v *Verdict) { v.Head = head[:12] },
++		func(v *Verdict) { v.BaseRef = "" },
++		func(v *Verdict) { v.Verdict = "lgtm" },
++		func(v *Verdict) { v.Reviewer.Role = "operator" },
++		func(v *Verdict) { v.Reviewer.Model = "" },
++		func(v *Verdict) { v.IssuedAt = "today" },
++	}
++	for i, m := range mut {
++		v := sample()
++		m(&v)
++		if err := v.Validate(); err == nil {
++			t.Errorf("mutation %d validated", i)
++		}
++	}
++	if err := sample().Validate(); err != nil {
++		t.Fatalf("baseline: %v", err)
++	}
++}
+diff --git a/scripts/mutate.sh b/scripts/mutate.sh
+new file mode 100755
+index 0000000..54ab32a
+--- /dev/null
++++ b/scripts/mutate.sh
+@@ -0,0 +1,33 @@
++#!/bin/bash
++# mutate.sh: the mutation check of `make verify`. Each line of mutations.txt changes one guard in a scratch copy of the
++# module; the tests must then fail. A mutation that doesn't apply, or that the tests survive, fails the gate.
++set -euo pipefail
++root=$(cd "$(dirname "$0")/.." && pwd)
++work=$(mktemp -d "${TMPDIR:-/tmp}/zeocouncil-mutate.XXXXXX")
++trap 'rm -rf "$work"' EXIT
++fail=0
++n=0
++while IFS= read -r line; do
++	[[ -z "$line" || "$line" == \#* ]] && continue
++	n=$((n + 1))
++	file=${line%%|*}
++	expr=${line#*|}
++	rm -rf "$work/m" && mkdir "$work/m"
++	(cd "$root" && tar --exclude ./.git --exclude ./bin -cf - .) | (cd "$work/m" && tar -xf -)
++	before=$(shasum "$work/m/$file")
++	perl -0pi -e "$expr" "$work/m/$file"
++	if [[ "$(shasum "$work/m/$file")" == "$before" ]]; then
++		echo "mutation $n did not apply: $line"
++		fail=1
++		continue
++	fi
++	if (cd "$work/m" && go test -count=1 ./... >/dev/null 2>&1); then
++		echo "mutation $n SURVIVED: $line"
++		fail=1
++	fi
++done < "$root/scripts/mutations.txt"
++if [[ $fail -ne 0 ]]; then
++	echo "mutate: FAIL"
++	exit 1
++fi
++echo "mutate: $n mutations, all killed"
+diff --git a/scripts/mutations.txt b/scripts/mutations.txt
+new file mode 100644
+index 0000000..ca1831e
+--- /dev/null
++++ b/scripts/mutations.txt
+@@ -0,0 +1,27 @@
++# One mutation per line: <file>|<perl substitution>. Each must make `go test ./...` fail; a survivor is a guard no
++# test watches. Lines starting with # are comments.
++internal/journal/journal.go|s/CREATE TRIGGER IF NOT EXISTS events_no_update.*?END;//s
++internal/journal/journal.go|s/CREATE TRIGGER IF NOT EXISTS events_no_delete.*?END;//s
++internal/journal/journal.go|s/return contains\(next\[cur\], step\)/return true/
++internal/journal/journal.go|s/if e.Action == Challenged && contains\(steps, Challenged\)/if false/
++internal/verdict/verdict.go|s/ed25519.Verify\(pub, append\(\[\]byte\(Domain\), env.Verdict...\), sig\)/ed25519.Verify(pub, env.Verdict, sig) || true/
++internal/verdict/verdict.go|s/if err := noDuplicateKeys\(raw\); err != nil \{/if err := noDuplicateKeys(raw); false \&\& err != nil {/
++internal/verdict/verdict.go|s/dec.DisallowUnknownFields\(\)//
++internal/verdict/verdict.go|s/if v.Reviewer.Role != key.Role \{/if false {/
++internal/register/register.go|s/if prev.Receipt == e.Receipt \{\n\t\t\treturn false, nil/if false {\n\t\t\treturn false, nil/
++internal/register/register.go|s/return false, fmt.Errorf\("%s#%d is ready at %s; withdraw it before approving %s".*?\)\n/return true, nil\n/s
++internal/register/register.go|s/if err := validate\(e, line, true\); err != nil \{/if err := validate(e, line, true); false \&\& err != nil {/
++internal/lane/lane.go|s/case pr.Draft:/case false:/
++internal/lane/lane.go|s/case pr.State != "open":/case false:/
++internal/lane/lane.go|s/case pr.Head != v.Head:/case false:/
++internal/lane/lane.go|s/case pr.BaseRef != v.BaseRef:/case false:/
++internal/lane/lane.go|s/case pr.RepoID != v.RepoID:/case false:/
++internal/lane/lane.go|s/if pr.HeadRepo != l.Cfg.ForkOwner\+"\/"\+name \{/if false {/
++internal/lane/lane.go|s/if seat == l.Cfg.ArchitectSeat && l.Cfg.Phase == PhaseInterim \{/if false {/
++internal/lane/lane.go|s/if !allowed \{/if false {/
++internal/lane/lane.go|s/if l.Cfg.Phase != PhaseInterim \{/if false {/
++internal/lane/lane.go|s/if !inConsultation && !delegate \{/if false {/
++internal/lane/lane.go|s/required = 2/required = 1/
++internal/lane/lane.go|s/if s.v.Verdict == verdict.RequestChanges \{/if false {/
++internal/lane/lane.go|s/a.Head != b.Head \|\|/false ||/
++internal/lane/lane.go|s/\|\| cur.CreatorID != l.Cfg.ApproverUserID//

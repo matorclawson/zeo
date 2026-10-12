@@ -1,0 +1,406 @@
+diff --git a/.release/20261012-goal-independent-progress-incidents.md b/.release/20261012-goal-independent-progress-incidents.md
+new file mode 100644
+index 00000000..c7feddf4
+--- /dev/null
++++ b/.release/20261012-goal-independent-progress-incidents.md
+@@ -0,0 +1,3 @@
++kind: patch
++
++Keep opted-in work deadline escalation independent of unavailable or stopped goal metadata. Report missing checkpoints as coverage incidents without resuming actors, and bound continuation capsule future deadlines to 24 hours after the retained occupancy record. These changes prepare offline decisions; they install no dispatcher or delivery adapter.
+diff --git a/docs/operations/checkpoint-continuation-v1.md b/docs/operations/checkpoint-continuation-v1.md
+index 93c2b3d3..31def3e3 100644
+--- a/docs/operations/checkpoint-continuation-v1.md
++++ b/docs/operations/checkpoint-continuation-v1.md
+@@ -16,9 +16,13 @@ deadline plus the reviewed activity stale-minus-nudge interval. Observer polls,
+ tool chatter and turn starts cannot refresh either. Nudges still need a fresh
+ completed-turn boundary and existing cooldown/focus checks. A busy native goal
+ does not receive duplicate work nudges, while a due progress alert remains
+-independent. Progress alerts use the original checkpoint occurrence and deadline;
+-ordinary focus cannot erase a missed progress deadline. Missing work coverage or
+-checkpoint metadata never invents task continuation. Due mail remains separate.
++independent even when goal metadata is missing, expired, unknown or stopped.
++Progress alerts use the original checkpoint occurrence and deadline; ordinary
++focus cannot erase a missed progress deadline. Complete, fresh ACTIVE work with
++no checkpoint instead produces a named missing-checkpoint coverage alert after
++the original task-age stale bound. That incident has its own dedupe key, does
++not invent a progress deadline or material progress, and never nudges the actor.
++Unavailable work coverage produces neither incident. Due mail remains separate.
+ 
+ The chart exposes `work_progress`, `work_deadline` and `work_checkpoint` apart
+ from last activity. Response proves response; it does not prove useful work.
+@@ -31,6 +35,8 @@ session/attempt/binding, then the latest occupancy/next action/blocker/owner and
+ original checkpoint deadline. Oversized context refuses rather than truncating
+ stopping conditions. Large evidence is referenced, not loaded. Re-reading does
+ not make a new heartbeat, material checkpoint, authority grant or deadline.
++Future checkpoints are limited to 24 hours after the retained occupancy record;
++a later occupancy may preserve an already-overdue original checkpoint.
+ 
+ These primitives execute no model, queue, goal, restart or helper. An eventual
+ dispatcher must re-read current withdrawal, binding, ownership and native turn
+diff --git a/internal/organization/continuation_capsule.go b/internal/organization/continuation_capsule.go
+index 32e7efc5..a0d54d81 100644
+--- a/internal/organization/continuation_capsule.go
++++ b/internal/organization/continuation_capsule.go
+@@ -6,6 +6,7 @@ import (
+ 	"encoding/json"
+ 	"errors"
+ 	"strings"
++	"time"
+ 	"unicode"
+ 	"unicode/utf8"
+ )
+@@ -102,7 +103,9 @@ func BuildContinuationCapsule(project Project, status WorkStatus) (ContinuationC
+ 	}
+ 	if o.ExpectedCheckpointAt != "" {
+ 		at, err := parseRecordedTime(o.ExpectedCheckpointAt)
+-		if err != nil || !at.After(started) {
++		// Bound the future horizon against the retained occupancy time, not
++		// today's poll. Later occupancy must still preserve an overdue original.
++		if err != nil || !at.After(started) || at.After(recorded.Add(24*time.Hour)) {
+ 			return ContinuationCapsule{}, "", ErrContinuationCapsule
+ 		}
+ 	}
+diff --git a/internal/organization/continuation_capsule_test.go b/internal/organization/continuation_capsule_test.go
+index c4472cb6..4224fdab 100644
+--- a/internal/organization/continuation_capsule_test.go
++++ b/internal/organization/continuation_capsule_test.go
+@@ -7,6 +7,7 @@ import (
+ 	"reflect"
+ 	"strings"
+ 	"testing"
++	"time"
+ )
+ 
+ func continuationFixture() (Project, WorkStatus) {
+@@ -18,6 +19,27 @@ func continuationFixture() (Project, WorkStatus) {
+ 	return p, WorkStatus{Packet: w, Session: s, Attempt: a, Occupancy: o}
+ }
+ 
++func TestContinuationCapsuleBoundsFutureAgainstRetainedOccupancy(t *testing.T) {
++	p, s := continuationFixture()
++	recorded, _ := time.Parse(time.RFC3339, s.Occupancy.RecordedAt)
++	s.Occupancy.ExpectedCheckpointAt = recorded.Add(24 * time.Hour).Format(time.RFC3339)
++	if _, _, err := BuildContinuationCapsule(p, s); err != nil {
++		t.Fatal("exact horizon refused", err)
++	}
++	s.Occupancy.ExpectedCheckpointAt = recorded.Add(24*time.Hour + time.Second).Format(time.RFC3339)
++	if _, _, err := BuildContinuationCapsule(p, s); err == nil {
++		t.Fatal("unbounded future checkpoint admitted")
++	}
++	// A later retained occupancy may be much later than attempt start. The
++	// builder neither renews an overdue original nor uses wall-clock time.
++	s.Occupancy.RecordedAt = recorded.Add(72 * time.Hour).Format(time.RFC3339)
++	s.Occupancy.ExpectedCheckpointAt = recorded.Add(10 * time.Minute).Format(time.RFC3339)
++	c, _, err := BuildContinuationCapsule(p, s)
++	if err != nil || c.ExpectedCheckpointAt != s.Occupancy.ExpectedCheckpointAt {
++		t.Fatal("old deadline renewed or discarded", err)
++	}
++}
++
+ func TestContinuationCapsulePreservesAuthorityStopAndOriginalDeadline(t *testing.T) {
+ 	p, s := continuationFixture()
+ 	c, digest, err := BuildContinuationCapsule(p, s)
+diff --git a/internal/orgseatregistry/attention.go b/internal/orgseatregistry/attention.go
+index 01bc4846..445d35a9 100644
+--- a/internal/orgseatregistry/attention.go
++++ b/internal/orgseatregistry/attention.go
+@@ -162,10 +162,13 @@ func BuildAttentionPlan(c LiveConfig, o LiveObservations, history AttentionHisto
+ 			keys := []string{}
+ 			origins := []time.Time{}
+ 			for _, item := range items {
+-				if item.kind == "task" && suppressGoalContinuation(b, obs.Goal, stage, c.Policy, now) {
++				// Goal coverage guards actor continuation, not an independent
++				// incident about an admitted task's missed progress or coverage.
++				checkpointIncident := item.kind == "task" && b.RequireCheckpointObservation && stage == "STALE"
++				if item.kind == "task" && !checkpointIncident && suppressGoalContinuation(b, obs.Goal, stage, c.Policy, now) {
+ 					continue
+ 				}
+-				if item.priority == "p1" && held[attentionDigest([]string{b.Seat, item.kind, item.id, item.revision})] && !(item.kind == "task" && b.RequireCheckpointObservation && stage == "STALE") {
++				if item.priority == "p1" && held[attentionDigest([]string{b.Seat, item.kind, item.id, item.revision})] && !checkpointIncident {
+ 					continue
+ 				}
+ 				mailBound := c.Policy.P1NudgeSeconds
+@@ -187,11 +190,16 @@ func BuildAttentionPlan(c LiveConfig, o LiveObservations, history AttentionHisto
+ 				occurrence := []string{stage, item.kind, item.id, item.revision}
+ 				if item.kind == "task" && b.RequireCheckpointObservation {
+ 					if item.checkpoint == nil {
+-						continue
++						// A complete owner snapshot proves the task exists, but
++						// supplies no progress deadline. Alert about that missing
++						// coverage after the original task-age bound, never nudge.
++						dueNow = stage == "STALE" && now.Sub(item.since) >= time.Duration(c.Policy.ActivityStaleSeconds)*time.Second
++						occurrence = append(occurrence, "MISSING_CHECKPOINT")
++					} else {
++						dueNow = checkpointDue(item.checkpoint.ExpectedAt, stage, c.Policy, now)
++						origin = item.checkpoint.ExpectedAt
++						occurrence = append(occurrence, attentionDigest(item.checkpoint))
+ 					}
+-					dueNow = checkpointDue(item.checkpoint.ExpectedAt, stage, c.Policy, now)
+-					origin = item.checkpoint.ExpectedAt
+-					occurrence = append(occurrence, attentionDigest(item.checkpoint))
+ 				}
+ 				if !dueNow {
+ 					continue
+@@ -216,6 +224,15 @@ func BuildAttentionPlan(c LiveConfig, o LiveObservations, history AttentionHisto
+ 				}
+ 			}
+ 			prompt := fmt.Sprintf("%d waiting: %s, %s", len(due), due[0].id, due[0].priority)
++			missing := []string{}
++			for _, item := range due {
++				if item.kind == "task" && b.RequireCheckpointObservation && item.checkpoint == nil {
++					missing = append(missing, item.id)
++				}
++			}
++			if len(missing) != 0 {
++				prompt += fmt.Sprintf("; missing checkpoint coverage: %d (%s)", len(missing), missing[0])
++			}
+ 			recipient := b.Seat
+ 			if stage != "NUDGE" {
+ 				recipient = "architect"
+diff --git a/internal/orgseatregistry/attention_checkpoint_test.go b/internal/orgseatregistry/attention_checkpoint_test.go
+index 0dcc4baa..dc7c6a93 100644
+--- a/internal/orgseatregistry/attention_checkpoint_test.go
++++ b/internal/orgseatregistry/attention_checkpoint_test.go
+@@ -1,6 +1,8 @@
+ package orgseatregistry
+ 
+ import (
++	"fmt"
++	"strings"
+ 	"testing"
+ 	"time"
+ )
+@@ -72,8 +74,9 @@ func TestCheckpointRepeatedPollingCannotRenewOccurrence(t *testing.T) {
+ func TestCheckpointMissingCoveragePreservesIndependentMail(t *testing.T) {
+ 	c, o, h, now := checkpointFixture()
+ 	o.Seats[0].Work.Items[0].Checkpoint = nil
+-	if len(attentionPlan(t, c, o, h, now).Directives) != 0 {
+-		t.Fatal("missing checkpoint invented work continuation")
++	p := attentionPlan(t, c, o, h, now)
++	if stageCount(p, "NUDGE") != 0 || stageCount(p, "STALE") != 1 || !strings.Contains(p.Directives[0].Prompt, "missing checkpoint coverage: 1 (work-1)") {
++		t.Fatal("missing coverage was hidden or invented continuation", p)
+ 	}
+ 	chart, err := BuildLiveChart(c, o, now)
+ 	if err != nil || chart.Seats[0].WorkProgress != "UNKNOWN" {
+@@ -90,6 +93,118 @@ func TestCheckpointMissingCoveragePreservesIndependentMail(t *testing.T) {
+ 	}
+ }
+ 
++func TestCheckpointEscalationSurvivesGoalCoverageLapse(t *testing.T) {
++	for _, goalState := range []string{"missing", "stale", "unknown", "none", "active", "paused", "blocked", "usageLimited", "budgetLimited", "complete"} {
++		for _, turnState := range []string{"RUNNING", "COMPLETED"} {
++			t.Run(goalState+"/"+turnState, func(t *testing.T) {
++				c, o, h, now := checkpointFixture()
++				c.Seats[0].RequireGoalObservation = true
++				cp := o.Seats[0].Work.Items[0].Checkpoint
++				cp.ExpectedAt = now.Add(-time.Duration(c.Policy.ActivityStaleSeconds-c.Policy.ActivityNudgeSeconds) * time.Second)
++				o.Seats[0].ActivityAt = now
++				o.Seats[0].TurnState = turnState
++				o.Seats[0].TurnAt = now
++				if goalState != "missing" {
++					o.Seats[0].Goal = &LiveGoal{ObservedAt: now, State: goalState}
++					if goalState == "stale" {
++						o.Seats[0].Goal.State = "none"
++						o.Seats[0].Goal.ObservedAt = now.Add(-time.Duration(c.Policy.FreshSeconds) * time.Second)
++					}
++				}
++				// A declared focus period also cannot mask a deadline incident.
++				o.Seats[0].Mail.FocusStart = now.Add(-time.Minute)
++				o.Seats[0].Mail.FocusEnd = now.Add(time.Minute)
++				p := attentionPlan(t, c, o, h, now)
++				if stageCount(p, "STALE") != 1 || stageCount(p, "NUDGE") != 0 || p.Directives[0].Recipient != "architect" || !p.Directives[0].Origins[0].Equal(cp.ExpectedAt) {
++					t.Fatal("goal/focus/chatter hid original deadline or resumed actor", p)
++				}
++				key := p.Directives[0].Keys[0]
++				o.Seats[0].Goal = nil
++				later := now.Add(time.Second)
++				o.Seats[0].ObservedAt = later
++				o.Seats[0].Work.ObservedAt = later
++				o.Seats[0].Mail.ObservedAt = later
++				p = attentionPlan(t, c, o, h, later)
++				if p.Directives[0].Keys[0] != key || !p.Directives[0].Origins[0].Equal(cp.ExpectedAt) {
++					t.Fatal("goal lapse or polling created another incident")
++				}
++				h.Keys = append(h.Keys, key)
++				if stageCount(attentionPlan(t, c, o, h, later), "STALE") != 0 {
++					t.Fatal("attempted incident requeued")
++				}
++			})
++		}
++	}
++}
++
++func TestMissingCheckpointUsesOriginalTaskAgeAndSeparateOccurrence(t *testing.T) {
++	c, o, h, now := checkpointFixture()
++	c.Seats[0].RequireGoalObservation = true
++	o.Seats[0].TurnState = "RUNNING"
++	o.Seats[0].TurnAt = now
++	o.Seats[0].ActivityAt = now
++	item := &o.Seats[0].Work.Items[0]
++	checkpoint := item.Checkpoint
++	item.Checkpoint = nil
++	item.Since = now.Add(-time.Duration(c.Policy.ActivityStaleSeconds)*time.Second + time.Second)
++	if len(attentionPlan(t, c, o, h, now).Directives) != 0 {
++		t.Fatal("coverage alert before original task-age threshold")
++	}
++	later := now.Add(time.Second)
++	p := attentionPlan(t, c, o, h, later)
++	if len(p.Directives) != 1 || p.Directives[0].Stage != "STALE" || !p.Directives[0].Origins[0].Equal(item.Since) {
++		t.Fatal("missing coverage incorrectly timed", p)
++	}
++	missingKey := p.Directives[0].Keys[0]
++	h.Keys = append(h.Keys, missingKey)
++	if len(attentionPlan(t, c, o, h, later).Directives) != 0 {
++		t.Fatal("missing coverage repeated after attempted alert")
++	}
++	checkpoint.RecordedAt = time.Time{}
++	checkpoint.ProgressRef = ""
++	checkpoint.ExpectedAt = item.Since.Add(time.Second)
++	item.Checkpoint = checkpoint
++	p = attentionPlan(t, c, o, h, later)
++	if stageCount(p, "STALE") != 1 || p.Directives[0].Keys[0] == missingKey || strings.Contains(p.Directives[0].Prompt, "missing checkpoint") {
++		t.Fatal("real missed deadline hidden by coverage incident", p)
++	}
++}
++
++func TestMissingCheckpointDoesNotInventCoverageFromUnavailableWork(t *testing.T) {
++	changes := map[string]func(*LiveObservation){
++		"incomplete":   func(o *LiveObservation) { o.Work.Complete = false },
++		"expired work": func(o *LiveObservation) { o.Work.ObservedAt = o.ObservedAt.Add(-time.Hour) },
++		"unreachable":  func(o *LiveObservation) { o.Reachable = false },
++		"p2":           func(o *LiveObservation) { o.Work.Items[0].Priority = "p2" },
++		"resolved":     func(o *LiveObservation) { o.Work.Items[0].State = "RESOLVED" },
++	}
++	for name, change := range changes {
++		t.Run(name, func(t *testing.T) {
++			c, o, h, now := checkpointFixture()
++			o.Seats[0].Work.Items[0].Checkpoint = nil
++			change(&o.Seats[0])
++			if len(attentionPlan(t, c, o, h, now).Directives) != 0 {
++				t.Fatal("unavailable/non-actionable work invented coverage incident")
++			}
++		})
++	}
++}
++
++func TestMissingCheckpointFullWorkBatchKeepsPromptBounded(t *testing.T) {
++	c, o, h, now := checkpointFixture()
++	item := o.Seats[0].Work.Items[0]
++	item.Checkpoint = nil
++	o.Seats[0].Work.Items = nil
++	for i := 0; i < 128; i++ {
++		item.ID = fmt.Sprintf("%03d", i) + strings.Repeat("x", 125)
++		o.Seats[0].Work.Items = append(o.Seats[0].Work.Items, item)
++	}
++	p := attentionPlan(t, c, o, h, now)
++	if len(p.Directives) != 1 || len(p.Directives[0].Keys) != 128 || len(p.Directives[0].Prompt) > 512 || !strings.Contains(p.Directives[0].Prompt, "missing checkpoint coverage: 128 (") {
++		t.Fatal("full coverage batch escaped durable notice bounds", p)
++	}
++}
++
+ func TestNewAdmittedWorkCanMissDeadlineWithoutInventedMaterialProgress(t *testing.T) {
+ 	c, o, h, now := checkpointFixture()
+ 	cp := o.Seats[0].Work.Items[0].Checkpoint
+diff --git a/internal/standingrecovery/notice.go b/internal/standingrecovery/notice.go
+index 7df0bda0..67a160f0 100644
+--- a/internal/standingrecovery/notice.go
++++ b/internal/standingrecovery/notice.go
+@@ -26,7 +26,7 @@ type NoticePolicy struct {
+ 	MaxArchivedNotices int
+ }
+ 
+-var noticePrompt = regexp.MustCompile(`^([1-9][0-9]{0,2}) waiting: ([A-Za-z0-9][A-Za-z0-9._/-]{0,127}), (p[01])$`)
++var noticePrompt = regexp.MustCompile(`^([1-9][0-9]{0,2}) waiting: ([A-Za-z0-9][A-Za-z0-9._/-]{0,127}), (p[01])(?:; missing checkpoint coverage: ([1-9][0-9]{0,2}) \(([A-Za-z0-9][A-Za-z0-9._/-]{0,127})\))?$`)
+ 
+ var noticeID = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._/-]{0,127}$`)
+ 
+@@ -78,13 +78,19 @@ func validNotice(d NoticeDraft) bool {
+ 		}
+ 	} else {
+ 		m := noticePrompt.FindStringSubmatch(d.Prompt)
+-		if len(m) != 4 || m[0] != d.Prompt || !noticeID.MatchString(m[2]) {
++		if len(m) != 6 || m[0] != d.Prompt || !noticeID.MatchString(m[2]) {
+ 			return false
+ 		}
+ 		n, e := strconv.Atoi(m[1])
+ 		if e != nil || n != len(d.Keys) || m[3] != d.Priority {
+ 			return false
+ 		}
++		if m[4] != "" {
++			missing, err := strconv.Atoi(m[4])
++			if err != nil || d.Stage != "STALE" || missing > n || !noticeID.MatchString(m[5]) {
++				return false
++			}
++		}
+ 	}
+ 	seen := map[string]bool{}
+ 	for i, k := range d.Keys {
+diff --git a/internal/standingrecovery/notice_test.go b/internal/standingrecovery/notice_test.go
+index 820c0f9f..b63c949e 100644
+--- a/internal/standingrecovery/notice_test.go
++++ b/internal/standingrecovery/notice_test.go
+@@ -53,6 +53,64 @@ func TestNoticeDurableUncertaintyReopenAndNoLeaseProgressMutation(t *testing.T)
+ 		t.Fatal("queue receipt became contact/progress")
+ 	}
+ }
++
++func TestMissingCheckpointNoticeReservesOnceWithoutClaimingProgress(t *testing.T) {
++	s, sup, exec, d := noticeFixture(t)
++	d.Stage, d.Recipient = "STALE", "architect"
++	d.Prompt = "1 waiting: work-1, p1; missing checkpoint coverage: 1 (work-1)"
++	before := inspect(t, s)
++	n, first, err := s.ReserveNotice(sup, exec, d, start)
++	if err != nil || !first || n.Outcome != "UNCERTAIN" {
++		t.Fatal("coverage incident refused", n, first, err)
++	}
++	reopened := Store{Directory: s.Directory, Policy: s.Policy, Authority: s.Authority}
++	again, first, err := reopened.ReserveNotice(sup, exec, d, start.Add(time.Second))
++	if err != nil || first || !reflect.DeepEqual(n, again) {
++		t.Fatal("coverage incident reissued after restart", again, first, err)
++	}
++	if err := reopened.RecordNoticeOutcome(sup, exec, n.ID, "QUEUED", strings.Repeat("c", 64), start.Add(2*time.Second)); err != nil {
++		t.Fatal(err)
++	}
++	after := inspect(t, reopened)
++	if !reflect.DeepEqual(before.Observation, after.Observation) || !reflect.DeepEqual(before.Execution, after.Execution) || !reflect.DeepEqual(before.Operations, after.Operations) {
++		t.Fatal("coverage incident fabricated progress, lease renewal or execution")
++	}
++}
++
++func TestMissingCheckpointNoticeRefusesActorNudgeAndUnboundedMetadata(t *testing.T) {
++	for _, prompt := range []string{
++		"1 waiting: work-1, p1; missing checkpoint coverage: 2 (work-1)",
++		"1 waiting: work-1, p1; missing checkpoint coverage: 0 (work-1)",
++		"1 waiting: work-1, p1; missing checkpoint coverage: 1 (private body)",
++		"1 waiting: work-1, p1; missing checkpoint coverage: 1 (work-1) trailing text",
++	} {
++		s, sup, exec, d := noticeFixture(t)
++		d.Stage, d.Recipient, d.Prompt = "STALE", "architect", prompt
++		if _, _, err := s.ReserveNotice(sup, exec, d, start); !errors.Is(err, ErrDenied) {
++			t.Fatal("malformed coverage accepted", prompt, err)
++		}
++	}
++	s, sup, exec, d := noticeFixture(t)
++	d.Prompt = "1 waiting: work-1, p1; missing checkpoint coverage: 1 (work-1)"
++	if _, _, err := s.ReserveNotice(sup, exec, d, start); !errors.Is(err, ErrDenied) {
++		t.Fatal("missing coverage became actor nudge", err)
++	}
++}
++
++func TestMissingCheckpointNoticeAcceptsFullBoundedBatch(t *testing.T) {
++	s, sup, exec, d := noticeFixture(t)
++	d.Stage, d.Recipient = "STALE", "architect"
++	id := "000" + strings.Repeat("x", 125)
++	d.Keys, d.Origins = nil, nil
++	for i := 1; i <= 128; i++ {
++		d.Keys = append(d.Keys, fmt.Sprintf("%064x", i))
++		d.Origins = append(d.Origins, start.Add(-time.Hour))
++	}
++	d.Prompt = fmt.Sprintf("128 waiting: %s, p1; missing checkpoint coverage: 128 (%s)", id, id)
++	if _, first, err := s.ReserveNotice(sup, exec, d, start); err != nil || !first {
++		t.Fatal("bounded full work batch refused", first, err)
++	}
++}
+ func TestNoticeCooldownP0AndConflictingOccurrence(t *testing.T) {
+ 	s, sup, exec, d := noticeFixture(t)
+ 	if _, _, e := s.ReserveNotice(sup, exec, d, start); e != nil {

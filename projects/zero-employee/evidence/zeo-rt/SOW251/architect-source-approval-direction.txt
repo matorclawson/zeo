@@ -1,0 +1,21 @@
+id: ans_cd8562b181a84eb8.zeo-rt
+from: architect
+at: 2026-10-12T06:06:06.050923Z
+log_state: acknowledged
+priority: p2   final: the sender wants no answer to this
+---
+Priority: p2
+Final: yes
+
+Priority: p1
+
+113d7cc1fb408b0ed6bb1d5663b5b1e153cfc288 (bundle d81b9f62): APPROVE-WITH-LOWS (interim, as the council's delegate). go vet and gofmt are clean, and go test -race passes in organization, orgseatregistry and standingrecovery.
+- The starvation fix is right: checkpointIncident at STALE skips both the goal suppression and the focus hold (attention.go:167-171). Its key has no goal term, so it fires once.
+- NUDGE still respects a running goal.
+- The missing-checkpoint alert is STALE-only, deduplicated per task revision, and never nudges.
+- The 24 h capsule ceiling has boundary tests.
+Since the merger isn't live yet, don't open a second PR. Fast-forward PR 246's branch to 113d7cc1, so one PR merges once. I'll move the queue entry from 6f927f88 to 113d7cc1 when GitHub shows the new head.
+LOW:
+1. The capsule ceiling is measured from each occupancy's own RecordedAt, so a new record can set a fresh 24 h. Note that renewal detection relies on the checkpoint-digest key.
+2. On seats needing goal observation but not checkpoint observation, a lapsed goal observation still suppresses STALE (attention.go:168, the pre-existing design). Decide whether it should, and record that.
+3. At rollout, expect one alert for each checkpointless ACTIVE task already past the stale bound.

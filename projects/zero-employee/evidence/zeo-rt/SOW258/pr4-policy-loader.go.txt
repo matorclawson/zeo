@@ -1,0 +1,98 @@
+package lane
+
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"path"
+	"strings"
+	"time"
+)
+
+// Policy is the lane's reviewed data (D3 and D4): which paths are sensitive, which repositories are exempt from the
+// fork provenance rule, and the bounds on verdicts. It lives in policy/lane-v1.json, so the service applies a reviewed
+// file rather than anyone's memory.
+type Policy struct {
+	V                int      `json:"v"`
+	MaxVerdictAge    string   `json:"max_verdict_age"`
+	ForkOwner        string   `json:"fork_owner"`
+	ArchitectSeat    string   `json:"architect_seat"`
+	ArchitectLogins  []string `json:"architect_logins"`
+	ProvenanceExempt []string `json:"provenance_exempt"`
+	Sensitive        []string `json:"sensitive"`
+	Notes            string   `json:"notes"`
+}
+
+// LoadPolicy reads a policy strictly: unknown fields, a bad duration or a bad pattern refuse it.
+func LoadPolicy(r io.Reader) (Policy, error) {
+	b, err := io.ReadAll(r)
+	if err != nil {
+		return Policy{}, err
+	}
+	var p Policy
+	dec := json.NewDecoder(bytes.NewReader(b))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&p); err != nil {
+		return Policy{}, fmt.Errorf("policy: %w", err)
+	}
+	if dec.More() {
+		return Policy{}, errors.New("policy: trailing data")
+	}
+	if p.V != 1 {
+		return Policy{}, fmt.Errorf("policy: v is %d, want 1", p.V)
+	}
+	if d, err := time.ParseDuration(p.MaxVerdictAge); err != nil || d <= 0 {
+		return Policy{}, fmt.Errorf("policy: max_verdict_age %q", p.MaxVerdictAge)
+	}
+	if len(p.Sensitive) == 0 || p.ForkOwner == "" || p.ArchitectSeat == "" {
+		return Policy{}, errors.New("policy: sensitive, fork_owner and architect_seat are required")
+	}
+	for _, pat := range append(append([]string{}, p.Sensitive...), p.ProvenanceExempt...) {
+		if _, err := path.Match(strings.TrimSuffix(pat, "/"), ""); err != nil || pat == "" {
+			return Policy{}, fmt.Errorf("policy: bad pattern %q", pat)
+		}
+	}
+	return p, nil
+}
+
+// Apply sets the policy's fields on a config.
+func (p Policy) Apply(c *Config) {
+	c.MaxVerdictAge, _ = time.ParseDuration(p.MaxVerdictAge) // LoadPolicy has checked it
+	c.ForkOwner = p.ForkOwner
+	c.ArchitectSeat = p.ArchitectSeat
+	c.ArchitectLogins = append([]string(nil), p.ArchitectLogins...)
+	c.ProvenanceExempt = append([]string(nil), p.ProvenanceExempt...)
+	c.Sensitive = append([]string(nil), p.Sensitive...)
+}
+
+// matchPath reports whether file matches one sensitive pattern:
+//   - a pattern ending in "/" matches that directory at any depth;
+//   - a pattern with a "/" elsewhere matches the whole path;
+//   - a pattern without a "/" matches the file's base name, wherever the file is.
+func matchPath(pattern, file string) bool {
+	// Matching ignores case: a file system that doesn't (macOS's, by default) would otherwise let "Secret.key" or
+	// "GNUmakefile" past a pattern written in another case.
+	pattern, file = strings.ToLower(pattern), strings.ToLower(file)
+	switch {
+	case strings.HasSuffix(pattern, "/"):
+		return strings.HasPrefix(file, pattern) || strings.Contains(file, "/"+pattern)
+	case strings.Contains(pattern, "/"):
+		ok, _ := path.Match(pattern, file)
+		return ok
+	default:
+		ok, _ := path.Match(pattern, path.Base(file))
+		return ok
+	}
+}
+
+// exempt reports whether a repository is exempt from the fork provenance rule.
+func (l *Lane) exempt(repo string) bool {
+	for _, p := range l.Cfg.ProvenanceExempt {
+		if ok, _ := path.Match(p, repo); ok {
+			return true
+		}
+	}
+	return false
+}

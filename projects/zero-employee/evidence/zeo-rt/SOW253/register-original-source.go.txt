@@ -1,0 +1,324 @@
+// Package register writes the merge register that zeomerger reads (QUEUE-SPEC-v2 shapes, the custody of
+// QUEUE-SPEC-v3): one JSON line per event in events-v1.jsonl. zeocouncil's service is its only writer once the
+// council's register is live. It writes ready and withdrawn; a ready line is written at most once per receipt.
+//
+// Before every write the whole register is read strictly, as the merger reads it, so the service never appends to a
+// register the merger would refuse.
+package register
+
+import (
+	"bufio"
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"regexp"
+	"strconv"
+	"syscall"
+	"time"
+)
+
+// Event is one register line, in QUEUE-SPEC-v2's field names.
+type Event struct {
+	V        int      `json:"v"`
+	Event    string   `json:"event"`
+	Time     string   `json:"time"`
+	Repo     string   `json:"repo"`
+	RepoID   int64    `json:"repo_id,omitempty"`
+	PR       int      `json:"pr"`
+	Head     string   `json:"head,omitempty"`
+	HeadRef  string   `json:"head_ref,omitempty"`
+	BaseRef  string   `json:"base_ref,omitempty"`
+	BaseSHA  string   `json:"base_sha_at_review,omitempty"`
+	Author   string   `json:"author_seat,omitempty"`
+	After    []string `json:"after,omitempty"`
+	Receipt  string   `json:"receipt_id,omitempty"`
+	Approver string   `json:"approved_by,omitempty"`
+	Reason   string   `json:"reason,omitempty"`
+
+	MergeCommit string `json:"merge_commit,omitempty"`
+	MergedHead  string `json:"merged_head,omitempty"`
+	WasReady    *bool  `json:"merged_head_was_ready,omitempty"`
+	Evidence    any    `json:"evidence,omitempty"`
+	Note        any    `json:"note,omitempty"`
+}
+
+var (
+	sha40     = regexp.MustCompile(`^[0-9a-f]{40}$`)
+	shaPrefix = regexp.MustCompile(`^[0-9a-f]{7,39}$`)
+	repoRE    = regexp.MustCompile(`^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$`)
+	afterRE   = regexp.MustCompile(`^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[0-9]+$`)
+)
+
+// ReceiptID is the approval receipt's id, as QUEUE-SPEC-v2 and the merger compute it.
+func ReceiptID(repoID int64, pr int, head string) string {
+	return "apr1-" + strconv.FormatInt(repoID, 10) + "-" + strconv.Itoa(pr) + "-" + head
+}
+
+// Register is an append-only file.
+type Register struct {
+	Path string
+	Now  func() time.Time
+}
+
+type key struct {
+	repo string
+	pr   int
+}
+
+// Last returns each PR's last event, reading the register strictly. A missing file is an empty register.
+func (r Register) Last() (map[key]Event, error) {
+	b, err := os.ReadFile(r.Path)
+	if errors.Is(err, os.ErrNotExist) {
+		return map[key]Event{}, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return parse(b)
+}
+
+// LastFor returns a PR's last event, or ok=false when the register never names it.
+func (r Register) LastFor(repo string, pr int) (Event, bool, error) {
+	last, err := r.Last()
+	if err != nil {
+		return Event{}, false, err
+	}
+	e, ok := last[key{repo, pr}]
+	return e, ok, nil
+}
+
+// AppendReady writes a ready event, unless the PR's last event is already ready with the same receipt, in which case
+// it writes nothing and reports written=false. A ready for another receipt while the PR's last event is ready is
+// refused: the old approval must be withdrawn first.
+func (r Register) AppendReady(e Event) (written bool, err error) {
+	e.V, e.Event = 1, "ready"
+	if e.After == nil {
+		e.After = []string{}
+	}
+	e.Receipt = ReceiptID(e.RepoID, e.PR, e.Head)
+	return r.append(e, func(prev Event, ok bool) (bool, error) {
+		if !ok || prev.Event != "ready" {
+			return true, nil
+		}
+		if prev.Receipt == e.Receipt {
+			return false, nil
+		}
+		return false, fmt.Errorf("%s#%d is ready at %s; withdraw it before approving %s", e.Repo, e.PR,
+			prev.Receipt, e.Receipt)
+	})
+}
+
+// AppendWithdrawn writes a withdrawn event for the head, unless the PR's last event already withdraws or holds it.
+func (r Register) AppendWithdrawn(repo string, pr int, head, reason string) (written bool, err error) {
+	e := Event{V: 1, Event: "withdrawn", Repo: repo, PR: pr, Head: head, Reason: reason}
+	return r.append(e, func(prev Event, ok bool) (bool, error) {
+		if ok && (prev.Event == "withdrawn" || prev.Event == "held") && prev.Head == head {
+			return false, nil
+		}
+		return true, nil
+	})
+}
+
+func (r Register) append(e Event, decide func(prev Event, ok bool) (bool, error)) (bool, error) {
+	now := time.Now
+	if r.Now != nil {
+		now = r.Now
+	}
+	e.Time = now().UTC().Format(time.RFC3339)
+	line, err := json.Marshal(lineOf(e))
+	if err != nil {
+		return false, err
+	}
+	if err := validate(e, line, true); err != nil {
+		return false, fmt.Errorf("refusing to write: %w", err)
+	}
+	f, err := os.OpenFile(r.Path, os.O_RDWR|os.O_CREATE|os.O_APPEND, 0o644)
+	if err != nil {
+		return false, err
+	}
+	defer f.Close()
+	if err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX); err != nil {
+		return false, err
+	}
+	defer syscall.Flock(int(f.Fd()), syscall.LOCK_UN)
+
+	b, err := os.ReadFile(r.Path)
+	if err != nil {
+		return false, err
+	}
+	if len(b) > 0 && b[len(b)-1] != '\n' {
+		return false, errors.New("register does not end in a newline")
+	}
+	last, err := parse(b)
+	if err != nil {
+		return false, fmt.Errorf("register unreadable, nothing written: %w", err)
+	}
+	prev, ok := last[key{e.Repo, e.PR}]
+	write, err := decide(prev, ok)
+	if err != nil || !write {
+		return false, err
+	}
+	if _, err := f.Write(append(line, '\n')); err != nil {
+		return false, err
+	}
+	return true, f.Sync()
+}
+
+var required = map[string][]string{
+	"ready": {"v", "event", "time", "repo", "repo_id", "pr", "head", "head_ref", "base_ref", "base_sha_at_review",
+		"author_seat", "after", "receipt_id", "approved_by"},
+	"held":      {"v", "event", "time", "repo", "pr", "head", "reason"},
+	"withdrawn": {"v", "event", "time", "repo", "pr", "head", "reason"},
+	"merged":    {"v", "event", "time", "repo", "pr", "merge_commit", "merged_head", "merged_head_was_ready"},
+}
+
+func parse(b []byte) (map[key]Event, error) {
+	last := map[key]Event{}
+	sc := bufio.NewScanner(bytes.NewReader(b))
+	sc.Buffer(make([]byte, 64<<10), 1<<20)
+	n := 0
+	for sc.Scan() {
+		n++
+		raw := sc.Bytes()
+		var e Event
+		dec := json.NewDecoder(bytes.NewReader(raw))
+		dec.DisallowUnknownFields()
+		if err := dec.Decode(&e); err != nil {
+			return nil, fmt.Errorf("line %d: %w", n, err)
+		}
+		if dec.More() {
+			return nil, fmt.Errorf("line %d: trailing data", n)
+		}
+		if err := noDuplicateKeys(raw); err != nil {
+			return nil, fmt.Errorf("line %d: %w", n, err)
+		}
+		if err := validate(e, raw, false); err != nil {
+			return nil, fmt.Errorf("line %d: %w", n, err)
+		}
+		last[key{e.Repo, e.PR}] = e
+	}
+	return last, sc.Err()
+}
+
+// validate checks one event. strict is for what zeocouncil writes: every sha full. Without it, history read from the
+// Architect's register may carry an abbreviated merge_commit (lines 261 and 287, acknowledged by the Architect).
+func validate(e Event, raw []byte, strict bool) error {
+	if e.V != 1 {
+		return fmt.Errorf("v is %d, want 1", e.V)
+	}
+	need, ok := required[e.Event]
+	if !ok {
+		return fmt.Errorf("unknown event %q", e.Event)
+	}
+	var present map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &present); err != nil {
+		return err
+	}
+	for _, f := range need {
+		if _, ok := present[f]; !ok {
+			return fmt.Errorf("%s event lacks %s", e.Event, f)
+		}
+	}
+	if !repoRE.MatchString(e.Repo) || e.PR <= 0 {
+		return errors.New("bad repo or pr")
+	}
+	switch e.Event {
+	case "ready":
+		if !sha40.MatchString(e.Head) || !sha40.MatchString(e.BaseSHA) || e.RepoID <= 0 || e.BaseRef == "" ||
+			e.HeadRef == "" || e.Author == "" || e.Approver == "" {
+			return errors.New("ready event has a bad head, base sha, repo_id, base_ref, head_ref, author or approver")
+		}
+		if e.Receipt != ReceiptID(e.RepoID, e.PR, e.Head) {
+			return fmt.Errorf("receipt_id %q, want %q", e.Receipt, ReceiptID(e.RepoID, e.PR, e.Head))
+		}
+		for _, a := range e.After {
+			if !afterRE.MatchString(a) {
+				return fmt.Errorf("bad after entry %q", a)
+			}
+		}
+	case "held", "withdrawn":
+		if !sha40.MatchString(e.Head) {
+			return fmt.Errorf("%s event has a bad head", e.Event)
+		}
+	case "merged":
+		if !sha40.MatchString(e.MergedHead) || !(sha40.MatchString(e.MergeCommit) || !strict && shaPrefix.MatchString(e.MergeCommit)) {
+			return errors.New("merged event has a bad sha")
+		}
+	}
+	return nil
+}
+
+// noDuplicateKeys refuses a line whose JSON repeats a key in any object: encoding/json keeps the last duplicate
+// silently, so a line could carry two heads and be read as either.
+func noDuplicateKeys(raw []byte) error {
+	return walk(json.NewDecoder(bytes.NewReader(raw)))
+}
+
+func walk(dec *json.Decoder) error {
+	tok, err := dec.Token()
+	if err != nil {
+		return err
+	}
+	d, ok := tok.(json.Delim)
+	if !ok {
+		return nil
+	}
+	if d == '{' {
+		seen := map[string]bool{}
+		for dec.More() {
+			kt, err := dec.Token()
+			if err != nil {
+				return err
+			}
+			k, _ := kt.(string)
+			if seen[k] {
+				return fmt.Errorf("duplicate field %s", k)
+			}
+			seen[k] = true
+			if err := walk(dec); err != nil {
+				return err
+			}
+		}
+	} else {
+		for dec.More() {
+			if err := walk(dec); err != nil {
+				return err
+			}
+		}
+	}
+	_, err = dec.Token()
+	return err
+}
+
+// readyLine is a ready event as written: after is always present, [] when empty, as the merger requires.
+type readyLine struct {
+	V        int      `json:"v"`
+	Event    string   `json:"event"`
+	Time     string   `json:"time"`
+	Repo     string   `json:"repo"`
+	RepoID   int64    `json:"repo_id"`
+	PR       int      `json:"pr"`
+	Head     string   `json:"head"`
+	HeadRef  string   `json:"head_ref"`
+	BaseRef  string   `json:"base_ref"`
+	BaseSHA  string   `json:"base_sha_at_review"`
+	Author   string   `json:"author_seat"`
+	After    []string `json:"after"`
+	Receipt  string   `json:"receipt_id"`
+	Approver string   `json:"approved_by"`
+}
+
+func lineOf(e Event) any {
+	if e.Event != "ready" {
+		return e
+	}
+	after := e.After
+	if after == nil {
+		after = []string{}
+	}
+	return readyLine{V: e.V, Event: e.Event, Time: e.Time, Repo: e.Repo, RepoID: e.RepoID, PR: e.PR, Head: e.Head,
+		HeadRef: e.HeadRef, BaseRef: e.BaseRef, BaseSHA: e.BaseSHA, Author: e.Author, After: after,
+		Receipt: e.Receipt, Approver: e.Approver}
+}

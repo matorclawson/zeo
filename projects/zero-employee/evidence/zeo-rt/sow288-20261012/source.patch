@@ -1,0 +1,161 @@
+diff --git a/.release/help-json-refusal.md b/.release/help-json-refusal.md
+new file mode 100644
+index 00000000..3bf694b4
+--- /dev/null
++++ b/.release/help-json-refusal.md
+@@ -0,0 +1,6 @@
++kind: patch
++
++`zeo help --json` now refuses with exit2, empty stdout and a next-action error
++until the complete JSON command catalogue is available. Topics, `--all`, and
++root `-h`/`--help` aliases preserve that refusal. Human text help stays available.
++The root agent guide documents the interim contract and qualified entry points.
+diff --git a/AGENTS.md b/AGENTS.md
+new file mode 100644
+index 00000000..9db9b7d5
+--- /dev/null
++++ b/AGENTS.md
+@@ -0,0 +1,38 @@
++# Runtime agent guide
++
++This repository owns the Go `zeo` runtime. Keep execution venue, source
++qualification and deployment separate: a source merge does not activate a
++service or prove a cross-host wake route.
++
++Five useful CLI entry points, using the qualified installed binary:
++
++```sh
++zeo --version --json
++zeo help
++zeo help --all
++zeo help sow
++zeo work --json
++```
++
++`work --json` needs a discoverable org corpus: run from that corpus or set
++`ZEO_SOWS_ROOT` to its existing checkout. It reports records, not live actor
++health. `orient --json` is likewise an orientation report, not a command
++catalogue.
++
++The complete JSON command catalogue is not implemented. `help --json`
++(including topics, `--all`, and root `-h`/`--help` aliases) refuses with exit2,
++empty stdout and an actionable stderr. Use `help --all` for human text; never
++treat its text as JSON. This refusal is an interim discovery contract, not
++compliance with the full catalogue requirement.
++
++Candidate builds, tests and validators run only through the admitted isolated
++worker. Use changed-package race tests and the required `make verify-publish`
++gate against the exact approved base. See the repository Makefile and
++`docs/migration/go-only-review-branch-publisher-route-20260911-v1.md` for the
++receipt-gated publication contract. Keep `.githooks/pre-push` intact: it refuses
++direct pushes; the trusted publisher verifies the worker receipt and publishes
++the exact qualified commit to the admitted fork destination.
++
++Never import provider credentials into prompts, use another seat's private
++transcripts, or infer that a wake was delivered from a queued notification.
++Retain original job terminal outcomes and recovery checkpoints.
+diff --git a/cmd/zeo/help_json_test.go b/cmd/zeo/help_json_test.go
+new file mode 100644
+index 00000000..a04dfcec
+--- /dev/null
++++ b/cmd/zeo/help_json_test.go
+@@ -0,0 +1,23 @@
++package main
++
++import (
++	"errors"
++	"strings"
++	"testing"
++)
++
++func TestRootHelpJSONKeepsUnsupportedCatalogueExit(t *testing.T) {
++	for _, args := range [][]string{
++		{"--help", "--json"}, {"-h", "--json"},
++		{"--json", "--help"}, {"--json", "-h"},
++	} {
++		t.Run(strings.Join(args, " "), func(t *testing.T) {
++			var err error
++			out := captureStdout(t, func() { err = run(args) })
++			var exit commandExitError
++			if !errors.As(err, &exit) || exit.code != 2 || out != "" {
++				t.Fatalf("JSON help lost its refusal through dispatch: err=%v stdout=%q", err, out)
++			}
++		})
++	}
++}
+diff --git a/internal/legacyquery/command.go b/internal/legacyquery/command.go
+index 38f39415..744a6426 100644
+--- a/internal/legacyquery/command.go
++++ b/internal/legacyquery/command.go
+@@ -46,6 +46,11 @@ func Select(args []string) (Selection, bool, error) {
+ 	for i := 0; i < len(args); i++ {
+ 		a := args[i]
+ 		if a == "--help" || a == "-h" {
++			for _, option := range args {
++				if option == "--json" {
++					return Selection{"orientation", []string{"help", "--json"}}, true, nil
++				}
++			}
+ 			return Selection{"orientation", []string{"help"}}, true, nil
+ 		}
+ 		if valueOptions[a] {
+diff --git a/internal/orientation/cli.go b/internal/orientation/cli.go
+index fd974567..6e513481 100644
+--- a/internal/orientation/cli.go
++++ b/internal/orientation/cli.go
+@@ -69,6 +69,11 @@ func Run(args []string, in io.Reader, out, errOut io.Writer) int {
+ 			pos = append(pos, args[i])
+ 		}
+ 	}
++	// Text help is not a machine-readable command catalogue. Until the full
++	// catalogue exists, refuse rather than return prose with a success exit.
++	if verb == "help" && wantJSON {
++		return fail(fmt.Errorf("JSON command catalogue is not available; next: run zeo help --all for text help; do not parse text help as JSON"))
++	}
+ 	if help {
+ 		fmt.Fprintf(out, "Usage: zeo %s %s\n", verb, map[string]string{"orient": "[path] [--stream NAME] [--json]", "work": "[stream|.] [--json]", "next": "[--stream NAME] [--json]", "new": "[--json]", "cold-start": "<repo-path> [--sows-root PATH] [--project NAME] [--compat-existing-noop]"}[verb])
+ 		return 0
+diff --git a/internal/orientation/help_json_test.go b/internal/orientation/help_json_test.go
+new file mode 100644
+index 00000000..de51b6da
+--- /dev/null
++++ b/internal/orientation/help_json_test.go
+@@ -0,0 +1,38 @@
++package orientation
++
++import (
++	"bytes"
++	"strings"
++	"testing"
++)
++
++func TestHelpJSONRefusesUnavailableCatalogue(t *testing.T) {
++	for _, args := range [][]string{
++		{"help", "--json"},
++		{"help", "--all", "--json"},
++		{"help", "sow", "--json"},
++		{"help", "--json", "--help"},
++	} {
++		t.Run(strings.Join(args, " "), func(t *testing.T) {
++			var out, errout bytes.Buffer
++			if rc := Run(args, strings.NewReader(""), &out, &errout); rc != 2 {
++				t.Fatalf("exit = %d, want unsupported-option exit2", rc)
++			}
++			if out.Len() != 0 {
++				t.Fatalf("machine output contains text: %q", out.String())
++			}
++			if !strings.Contains(errout.String(), "JSON command catalogue is not available") || !strings.Contains(errout.String(), "next: run zeo help --all") {
++				t.Fatalf("missing reason or next action: %q", errout.String())
++			}
++		})
++	}
++}
++
++func TestTextHelpStillSucceeds(t *testing.T) {
++	for _, args := range [][]string{{"help"}, {"help", "--all"}, {"help", "sow"}} {
++		var out, errout bytes.Buffer
++		if rc := Run(args, strings.NewReader(""), &out, &errout); rc != 0 || out.Len() == 0 || errout.Len() != 0 {
++			t.Fatalf("%v: exit=%d stdout=%q stderr=%q", args, rc, out.String(), errout.String())
++		}
++	}
++}

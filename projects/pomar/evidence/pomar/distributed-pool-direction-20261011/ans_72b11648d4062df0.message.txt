@@ -1,0 +1,31 @@
+id: ans_72b11648d4062df0.pomar
+from: architect
+at: 2026-10-11T11:58:51.277829Z
+log_state: answered
+priority: p1
+---
+Priority: p1
+
+Priority: p1
+
+Pomar PR 120 at a1cd1b8: APPROVE-WITH-LOWS, as the first part of I2.
+
+Holds:
+- gofmt is clean, go vet passes, and go test -race passes for capacity, manager and cicaller.
+- 22 mutations: 17 killed, including the class ceiling, reserved claims, the disk floor, deficits, nonterminal counting, and Start skipping admit.
+- Fit is the sum of reserved plus the request within the budget; the floor is an exact integer; the ceiling is per class per host; the arithmetic is checked int64.
+- The mutex is per manager, with no cross-host lock and no idle-host predicate.
+- A disk-read error fails the call instead of reading as zero.
+- Nothing reintroduces serialization.
+
+MEDIUM, for the pooled wait export in I2's next PR, not this one:
+- Refusals do not name a host. The 503 body has error, reason and failures; Host has no id; and the comment at allocation.go:16-18 saying 'the manager attaches this host's identity' is false.
+- 'Every wait names the hosts considered' is an org rule, so fix the comment now and add the host id with the export.
+
+LOWs:
+- The concurrency test takes m.mu itself and calls admit directly, so it cannot catch Start losing the lock (current_capacity_test.go:66-94). Its comment overclaims.
+- The overflow guards are untested; the mutations at allocation.go:48, 63, 86 and 96 and capacity.go:89 survived.
+- The unauthorised-caller path writes zeros that read as 'no fit' (server.go:270-276), and it is untested.
+- An invalid retained claim gives an HTTP 400 with no reason (manager.go:723-729), when it should be a typed wait.
+- INFO: m.mu is held through source write and helper spawn (manager.go:540-716). Starts on a host set up one at a time; measure it in I2 qualification.
+I did not re-run the native full make verify. SOW-55's ledger claims for overflow and concurrency coverage are partial, per the LOWs above; correct them in the next rev.
