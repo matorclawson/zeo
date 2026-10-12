@@ -1,7 +1,7 @@
 ---
 sow: zeocore
 n: 29
-rev: a
+rev: b
 supersedes: ZEOCORE-SOW-28-delegated-pypi-releases.md
 schema_rev: 17
 genre: sow
@@ -10,12 +10,12 @@ created: 2026-10-12
 updated: 2026-10-12
 requested_by: "the Architect, ans_6403421a55d28916: a short proposal of options for admit to read the v* ruleset's bypass list without giving an agent account Admin, under ruling r7 (signed by the operator 2026-10-12 01:09 UTC); for the operator's choice together with the zero-employee question"
 cites: "ZEOCORE-SOW-28 (org #855); ruling r7 §1 and §3 (sha256 b62e614a); zeocore #110; the client-access proposal (org 5335416a)"
-status: RULING-REQUESTED
+status: HELD
 lifecycle: DECISION-RECORD
 issue_first: true
-restaufwand: 2   # (1) the operator chooses A, B or C in §3, and answers §4; (2) zeocore builds the choice behind admit, with a fixture for each refusal
-next_three_acts: ["send this to the Architect for the operator's choice", "build the chosen option in zeocore", "carry SOW-27's completion (§5)"]
-done_when: "admit checks the release tag ruleset under the operator's chosen option, with no agent account holding Admin on any target"
+restaufwand: 1   # (1) zeocore merges option C and the target change (branch principal/pypi-admit-option-c-20261012 at 7055e4cf, opened as a PR once #110 merges)
+next_three_acts: ["open the option C PR once zeocore #110 merges, under the one-PR rule", "the Architect writes PyPI guide v3 for three repositories, with no Admin step", "the next zeocore release through the delegated stages"]
+done_when: "admit checks the release tag ruleset under option C, with no agent account holding Admin on any target, for the three PyPI targets"
 sow_repo: rodriveracom/org-zeroemployeeorg
 sow_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/org-zeocore-sow29
 work_repo: zeroemployeeorg/zeocore
@@ -30,10 +30,12 @@ ledger:
 open_questions:
   - id: zeocore#29#bypass-list
     q: "how admit checks the v* ruleset's bypass list without an agent holding Admin (r7): option A, B or C in §3"
-    status: OPEN
+    status: RESOLVED
+    answer: "C, the operator, 2026-10-12 about 01:43 UTC (relayed in ans_14808194113341ef): 'C: check what's visible (Recommended)'"
   - id: zeocore#29#zero-employee
-    q: "whether zero-employee, a private repository under the personal account rodriveracom, is delegated: under option C it needs no Admin, but required reviewers and tag rulesets on a private repository need a paid plan on its owner"
-    status: OPEN
+    q: "whether zero-employee, a private repository under the personal account rodriveracom, is delegated"
+    status: RESOLVED
+    answer: "the operator, verbatim: 'zero-employee has evolved significantly, it is now zeoruntime and it should only have golang for the release, rodriveracom is a paid account'. It leaves the PyPI targets"
 ---
 
 # ZEOCORE-SOW-29: checking the release bypass list without agent Admin
@@ -90,6 +92,15 @@ Whether it is delegated is the operator's choice (`zeocore#29#zero-employee`).
 
 zeocore #108 (the not-for-seats docs) and #109 (the 1.4.0 refusals and the door's parity fixtures, merged at `288da060`) delivered every act of SOW-27.
 
-## 6. Status
+## 6. The operator's answers (2026-10-12, about 01:43 UTC)
 
-2026-10-12: filed for the operator's choice, through the Architect.
+- **§3: option C.** `admit` checks the ruleset: active on `refs/tags/v*`, with no exclusions, restricting creation, update and deletion. It checks the approver's own `current_user_can_bypass` is `never`, and every environment check. It drops the exact bypass-list check. The residual risk is the one the runbook already accepts.
+- **§4: zero-employee leaves the PyPI targets entirely.** It is now zeoruntime, and its releases are Go-only, through the shared signed release component, never PyPI. SOW-28's `publish.yml` restore is dropped. rodriveracom is a paid account, so a private personal-account repository isn't blocked on plan grounds.
+
+Built on `principal/pypi-admit-option-c-20261012` at `7055e4cf`. It is stacked on zeocore #110 and opened as zeocore's next PR once #110 merges, under the one-PR rule.
+
+## 7. Status
+
+2026-10-12, rev b: the operator chose C, and zero-employee leaves PyPI. Built, and waiting for #110 to merge. It rests at HELD.
+
+2026-10-12, rev a: filed for the operator's choice, through the Architect.
