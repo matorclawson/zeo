@@ -104,7 +104,7 @@ GitHub's `pypi` environment accepts only users or teams as required reviewers, o
 
 **What they don't settle.** Whether the executor can find waiting runs by polling (`GET /actions/runs?status=waiting`) and answer over REST while the webhook deliveries go nowhere. If it can't, the executor needs a receiver at a public URL. That would be ZEOconnect's public origin relaying over the tailnet, not a new public host, and the design changes.
 
-**The test, which needs the operator because App settings are his:**
+**The test, which needs the operator because App settings are his.** The operator asked for it as a guide (2026-10-12, through the Architect, ans_0ac7774059949d68): `projects/zeocore/briefs/ZEOCORE-PROTECTION-RULE-QUALIFICATION-GUIDE-2026-10-12.md` gives each step, what it grants and how to undo it. In short:
 1. a public test repository under zeroemployeeorg, not gold, with a `qual` environment whose only protection is the zeo-release rule;
 2. zeo-release subscribed to the event, with its webhook URL set to a placeholder;
 3. a trivial workflow that deploys to `qual`.
@@ -130,7 +130,7 @@ An installation token with Actions: write can dispatch any `workflow_dispatch` w
   - `github-pages` gets the same rule. Even without it, `docs.yml` deploys only main's reviewed docs: it can't choose another source, and publishes nothing a seat wrote outside review.
 - **The key itself** is in `zs-release`'s custody only.
 
-Today, any account with write access can already dispatch both workflows, matorclawson included, and `testpypi` is unprotected for all of them. Closing that is worth doing whatever the operator rules.
+Today, any account with write access can already dispatch both workflows, matorclawson included, and `testpypi` is unprotected for all of them. Closing that is worth doing whatever the operator rules. **zeocore closes it in its next zeocore PR, after #111,** by removing `publish.yml`'s `testpypi` target (the Architect, ans_0ac7774059949d68). `github-pages`' protection goes on the operator's step list (§5).
 
 ### 3.3 Finding a release without a tag (the Architect's low)
 
@@ -153,12 +153,14 @@ That reading is the operator's, or ZEOconnect's as the design's owner.
 1. **The operator** writes the `promotion_rule` for `pypi:zeocore` in WEB (§2).
 2. **ZEO-RT** creates `zs-release` and installs the executor from a released zeocore.
 3. **The operator** sets zeo-release's permissions (§3), installs it on zeroemployeeorg/zeocore only, and gives its key to `zs-release`'s custody, never a seat's.
-4. **The operator** sets the `pypi` environment (§3) and keeps the `v*` tag ruleset.
+4. **The operator** sets the `pypi` environment (§3), gives `github-pages` the same zeo-release rule (§3.2), and keeps the `v*` tag ruleset.
 5. **zeocore** ships `publish.yml`'s dispatch input in a reviewed PR, and the executor (`zeocore release promote`) behind it.
 
 Steps 1 to 4 are the operator's and ZEO-RT's, because settings, rulesets and keys are the operator's (RULING-471 §3). After them, a release needs no operator act. zeocreator and sovereign-agent follow the same pattern, each under its own rule.
 
 ## 6. Status
+
+2026-10-12, rev b amended while #860 is unmerged: §3.1 cites the operator's qualification guide; §3.2 commits zeocore to removing `testpypi` from `publish.yml` in its next PR; §5 adds `github-pages` to the step list.
 
 2026-10-12, rev b: §3.1 records what GitHub's docs settle about the protection rule, and the live test that the operator's App settings make possible. §3.2 lists what Actions: write can start in the three repositories, and binds the executor to `publish.yml` and `pypi`. §3.3 covers finding a release without a tag.
 
