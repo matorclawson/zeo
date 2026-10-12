@@ -168,8 +168,9 @@ installation ids and mints only against those (the keymaster decisions, ZEO-LEDG
   (`za-architect`, the release operator) keeps the per-user Keychain rule.
 - **One gold-reaching role App, `mator-pr`.** It is owned by `rodriveracom`, has pull requests write and metadata read and
   nothing else, and is installed on the golden repositories that the roles name. It only opens and edits PRs, for the
-  Broker, on a seat's behalf; it cannot push, merge, approve or set a status. Its key is in the holder like every role
-  App's.
+  Broker, on a seat's behalf. Its permissions give it no push, no merge and no status. GitHub would let it submit a
+  review, so that is held two other ways: the Broker offers it no review operation, and gold's rulesets do not accept a
+  review from it as a required approval. Its key is in the holder like every role App's.
 - **The merger App** stays outside the Broker, in the merger's own custody.
 
 **The guarantee that changes, named.** A private App owned by `matorclawson` could only ever be installed on
