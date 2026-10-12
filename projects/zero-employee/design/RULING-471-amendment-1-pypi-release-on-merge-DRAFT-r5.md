@@ -211,7 +211,7 @@ the approval must cover:
 - **RULING-467's conformance clause** "no automated identity creates a tag on gold" gains the same exception: the
   shared release component creates `v<version>` tags on gold `main`.
 - **Signing this text is the operator's standing rule for every golden repository.** When ZEOconnect's
-  standing-approvals record (section 3b) exists, it records the same rule, and does not need a second act from him.
+  standing-approvals record (RULING-471 section 3b) exists, it records the same rule, and does not need a second act from him.
 - **`actors.yaml` carries the role field,** producer or consumer, one per seat per target. ZEO-RT adds it.
 - **Hand-bumped versions and per-release edits of a release file end** wherever a repository comes into force.
 - **The PyPI delegation design of 2026-10-11** (`RUNBOOK-pypi-release-delegation-2026-10-11.md`) is replaced: no
