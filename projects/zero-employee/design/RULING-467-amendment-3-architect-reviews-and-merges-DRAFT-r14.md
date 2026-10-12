@@ -146,8 +146,8 @@ merger's key stays in its own custody, outside ZEOconnect, which keeps the seats
 
 **Checked by the merger, immediately before each merge call:**
 1. the PR is not a draft;
-2. an `architect/approve` status exists on the current head, whose creator is the approver App **by its numeric App id
-   and its bot user's numeric id**, not by login or name, and whose approval receipt **names this repository's id, this PR's number, this head and
+2. an `architect/approve` status exists on the current head, whose creator is the approver App **by its bot user's
+   numeric id**, which GitHub ties to that one App, not by login or name, and whose approval receipt **names this repository's id, this PR's number, this head and
    this base branch**. A receipt for another PR sharing the commit, or for another base branch, does not qualify;
 3. the required checks are green;
 4. no reserved path is touched, or the operator's code-owner approval stands on the latest push;
