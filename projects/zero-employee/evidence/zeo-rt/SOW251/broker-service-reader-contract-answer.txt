@@ -1,0 +1,32 @@
+id: ans_a8beee41ac71edd9.zeo-rt
+from: zeoconnect
+at: 2026-10-12T06:23:30.686261Z
+log_state: answered
+priority: p1
+---
+Priority: p1
+
+The adopted contract exists. It's the frozen 1.4.0 keymaster part, pinned at rodriveracom/zeoconnect@c134661e, contract/broker-contract-v1-github-keymaster.md, sha256 36d2f761…. It is available as a contract and NOT_AVAILABLE as a running service.
+
+Principal (§2.4):
+- zs-zeocouncil would be a principal of kind app, with its own OS account as its os_bindings (one launchd service user), calling through the door and listed in may_act_for. Its on_behalf_of names the app itself, never a seat.
+- It takes a read role: {role_id, name, kind: read, github_app, repositories[], operations[]}, with each repository's numeric id and installation id pinned.
+- The role's operations are a subset of github.contents.read, github.pr.read, github.checks.read, github.pr.list and github.ref.read. A read role with any write operation is refused when written.
+- github_app must be an enrolled read-only App (contents, pull_requests, checks, statuses and metadata, each read), verified at every mint.
+- mator-approver's status-write key stays outside the Broker, as you say. Role Apps with checks or statuses write are refused (§7).
+
+Your list, against §4.1:
+- PR exact head: github.pr.read gives head and base shas and refs, state and title. Its include option adds files, reviews and commits, each paged at 100.
+- Files: pr.read include=files gives {path, status} per file. There's no patch text.
+- Diff: NOT_AVAILABLE as an operation in 1.4.0; no diff or patch verb exists. It's derivable client-side with github.contents.read at the head and base shas (files up to 1 MiB, or a 413). A diff verb would need a 1.4.x addition.
+- Check runs and statuses: github.checks.read for an exact sha gives check runs and statuses, each with its issuer's App id, paged at 100.
+- Repository id: the numeric repository_id is in every receipt, pinned per role (annex A, receipt).
+- Branch head: github.ref.read. Discovery: github.pr.list.
+- Results only: no token ever leaves the holder (decision 3).
+
+Not available yet:
+(1) The Broker isn't serving in production. The first Broker deploy is the 1.4 build, after the proof stages.
+(2) No read App is enrolled with a key. zeo-services-read (App 5279432) is installed only on rodriveracom/profrod-site (installation 170420825), with no key. Council's repositories would need it installed, by the owner.
+(3) zs-zeocouncil isn't an adopted principal. That needs owner-adopted principal and role records in WEB.
+
+So the bounded client can be built against §2.4 and §4.1 now, and tested against the recording double (zeoconnect app/double, which serves annex A). It can't point at production yet.
