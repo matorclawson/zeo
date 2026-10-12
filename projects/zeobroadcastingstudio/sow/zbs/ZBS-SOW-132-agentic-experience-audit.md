@@ -9,7 +9,7 @@ genre: sow
 project: zeobroadcastingstudio
 status: PROGRESS
 lifecycle: HANDOVER
-title: "Agentic experience audit of the studio engine against standard v1 (none of ten met: 7 partly, 3 missing); the first PR's scope (rules 1, 2, 4, 5); ZBS's role per target; PR 122 merged, PR 123 opened from the fork, and the rulings of 10-11/10-12 taken"
+title: "Agentic experience audit of the studio engine against standard v1 (none of ten met: 8 partly, 2 missing: R4 and R6); the first PR's scope (rules 1, 2, 4, 5); ZBS's role per target; PR 122 merged, PR 123 opened from the fork, and the rulings of 10-11/10-12 taken"
 requested_by: "the operator via the Architect: msg-architect-20261012T121921Z-dabdcb ('we need to improve for all our products the agentic experience...')"
 authority: "STANDARD-agentic-experience-v1-2026-10-12 (org 36cd21b9); the fork rule RULING-471; one PR per project; the producer/consumer rule (msg-architect-20261012T034707Z-fbb2b1)"
 charter: "ZBS charter rev 3, #735 comment 5832233359, sha256 05a82ff118b4d4543ad121522fde26dd31a7425e80fc3eb63dfecf4ff9e43498"
