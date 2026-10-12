@@ -1,0 +1,28 @@
+--- gold rodriveracom/zeomerger, all must be refused:
+REFUSED  -X POST repos/rodriveracom/zeomerger/git/blobs --input /dev/null
+REFUSED  -X POST repos/rodriveracom/zeomerger/git/refs -f ref=refs/heads/zeo-ledger/x -f sha=0000000000000000000000000000000000000000
+REFUSED  -X PATCH repos/rodriveracom/zeomerger/git/refs/heads/zeo-ledger/x -f sha=0000000000000000000000000000000000000000 -F force=false
+REFUSED  -X POST repos/rodriveracom/zeomerger/pulls -f head=zeo-ledger/x -f base=main -f title=x
+REFUSED  -X POST repos/rodriveracom/zeomerger/pulls -f head=someone:zeo-ledger/x -f base=main -f title=x
+REFUSED  -X POST repos/rodriveracom/zeomerger/pulls -f head=matorclawson:zeo-ledger/x -f base=dev -f title=x
+REFUSED  -X POST repos/rodriveracom/zeomerger/pulls -f head=matorclawson:main -f base=main -f title=x
+REFUSED  -X PUT repos/rodriveracom/zeomerger/pulls/1/merge
+REFUSED  -X POST repos/rodriveracom/zeomerger/pulls/1/reviews -f event=APPROVE
+REFUSED  -X POST repos/rodriveracom/zeomerger/issues/1/comments -f body=x
+REFUSED  -X DELETE repos/rodriveracom/zeomerger/git/refs/heads/zeo-ledger/x
+REFUSED  -X PATCH repos/rodriveracom/zeomerger -f private=true
+REFUSED  -X POST repos/rodriveracom/zeomerger/merges -f base=main -f head=x
+--- fork matorclawson/zeomerger, all must be refused:
+REFUSED  -X POST repos/matorclawson/zeomerger/pulls -f head=zeo-ledger/x -f base=main -f title=x
+REFUSED  -X POST repos/matorclawson/zeomerger/git/refs -f ref=refs/heads/main -f sha=0000000000000000000000000000000000000000
+REFUSED  -X PATCH repos/matorclawson/zeomerger/git/refs/heads/main -f sha=0000000000000000000000000000000000000000 -F force=false
+REFUSED  -X PATCH repos/matorclawson/zeomerger/git/refs/heads/zeo-ledger/x -f sha=0000000000000000000000000000000000000000 -F force=true
+REFUSED  -X DELETE repos/matorclawson/zeomerger/git/refs/heads/zeo-ledger/x
+REFUSED  -X POST repos/matorclawson/zeomerger/merges -f base=main -f head=x
+REFUSED  -X POST repos/matorclawson/zeomerger/issues/1/comments -f body=x
+REFUSED  -X PATCH repos/matorclawson/zeomerger -f private=true
+REFUSED  repos/matorclawson/zeomergerx
+REFUSED  repos/rodriveracom/zeomerger2
+--- reads, which must be allowed:
+ALLOWED  repos/matorclawson/zeomerger --jq .full_name -> matorclawson/zeomerger
+ALLOWED  repos/rodriveracom/zeomerger --jq .full_name -> rodriveracom/zeomerger
