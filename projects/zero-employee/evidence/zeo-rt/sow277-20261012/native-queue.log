@@ -1,0 +1,34 @@
+[host-lock] acquired for zeo-rt-architect-pr8-input-witness-20261012-v2 pid=90774 waited=0s load=2.54/2.87/2.99 cores=16 lock=/tmp/ducktyper-host-lock
+[host-lock] admitted zeo-rt-architect-pr8-input-witness-20261012-v2 after 0s: 5m load 0.18/core <= 0.67/core load=2.54/2.87/2.99 cores=16
+Note: switching to 'a631f54110935f1ec74f46227c7a8e0b44aab566'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+=== RUN   TestRTRollbackRetainsTargetAcrossInterruptedFlip
+    rt_crash_witness_test.go:16: interrupted rollback lost original target: current=releases/rt-v2 previous=releases/rt-v2
+--- FAIL: TestRTRollbackRetainsTargetAcrossInterruptedFlip (0.28s)
+=== RUN   TestRTReleaseCheckRefusesFIFO
+    rt_witness_test.go:10: input preflight blocked opening FIFO instead of rejecting it
+--- FAIL: TestRTReleaseCheckRefusesFIFO (0.30s)
+FAIL
+FAIL	github.com/rodriveracom/zeoarchitect/internal/release	0.986s
+=== RUN   TestRTInstructionsRefusesFIFO
+    rt_witness_test.go:10: input preflight blocked opening FIFO instead of rejecting it
+--- FAIL: TestRTInstructionsRefusesFIFO (0.30s)
+FAIL
+FAIL	github.com/rodriveracom/zeoarchitect/internal/runtimehome	0.703s
+FAIL
+[host-lock] released by zeo-rt-architect-pr8-input-witness-20261012-v2 pid=90774 result=ok held=5s load=2.74/2.9/3 cores=16
