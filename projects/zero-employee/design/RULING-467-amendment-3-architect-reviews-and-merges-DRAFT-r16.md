@@ -250,7 +250,7 @@ then (section 2 item 8), because the Architect would be its own approver.
 - **Charter rev c section 6 may-not 1** reads "approves no PR, except as the council's delegate until the council's
   review lane is live; merges nothing; merges happen only through the merger of RULING-467 amendment 3".
 - **RULING-471's references to "amendment 3 r12"** (its frontmatter, sections 1, 3, 6b and 7) are, once this text is in
-  force, to this amendment as signed. r15 keeps the elements of r12 that RULING-471 relies on: only the merger updates
+  force, to this amendment as signed. r16 keeps the elements of r12 that RULING-471 relies on: only the merger updates
   `main`, and every change arrives by PR. Who approves changes, as the next item says.
 - **RULING-471 section 1 is amended.** Its line "`matorclawson`, the Architect's identity, approves only through the
   `architect/approve` status (amendment 3 r12), and administers nothing on gold" reads: "PRs are approved only through
