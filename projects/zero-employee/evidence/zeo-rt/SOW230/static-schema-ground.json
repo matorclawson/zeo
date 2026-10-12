@@ -1,0 +1,76 @@
+{
+  "old_pr_update_result": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "number",
+      "title_sha256",
+      "body_sha256"
+    ],
+    "properties": {
+      "number": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "title_sha256": {
+        "$ref": "zeoconnect:1.4:common#/$defs/sha256"
+      },
+      "body_sha256": {
+        "$ref": "zeoconnect:1.4:common#/$defs/sha256"
+      }
+    }
+  },
+  "old_resolve_result": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "state"
+    ],
+    "properties": {
+      "state": {
+        "enum": [
+          "claim_found",
+          "no_claim"
+        ]
+      },
+      "stored": {
+        "$ref": "zeoconnect:1.4:response"
+      }
+    },
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "state": {
+              "const": "claim_found"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "stored"
+          ]
+        },
+        "else": {
+          "not": {
+            "required": [
+              "stored"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "old_feed_claim_receipt": {
+    "$ref": "zeoconnect:1.4:response#/$defs/receipt"
+  },
+  "counterexample_old_result": {
+    "number": 1,
+    "title_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "body_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "state": "closed"
+  },
+  "unknown_old_result_properties": [
+    "state"
+  ]
+}

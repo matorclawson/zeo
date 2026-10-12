@@ -1,0 +1,53 @@
+{
+  "resolve": {
+    "required": [
+      "state"
+    ],
+    "state_schema": {
+      "enum": [
+        "claim_found",
+        "no_claim"
+      ]
+    }
+  },
+  "pr_read": {
+    "required": [
+      "number",
+      "state",
+      "title",
+      "head",
+      "base",
+      "complete"
+    ],
+    "state_schema": {
+      "enum": [
+        "open",
+        "closed",
+        "merged"
+      ]
+    }
+  },
+  "pr_update": {
+    "required": [
+      "number",
+      "title_sha256",
+      "body_sha256"
+    ],
+    "state_schema": null
+  },
+  "old_pr_list_item_state": {
+    "enum": [
+      "open",
+      "closed",
+      "merged"
+    ]
+  },
+  "static_counterexamples": {
+    "resolve_no_claim_before": {
+      "state": "no_claim"
+    },
+    "resolve_no_claim_after_unqualified_removal": {},
+    "pr_read_required_state": "state in required",
+    "scope": "Static shape reasoning only; no candidate validator executed"
+  }
+}
