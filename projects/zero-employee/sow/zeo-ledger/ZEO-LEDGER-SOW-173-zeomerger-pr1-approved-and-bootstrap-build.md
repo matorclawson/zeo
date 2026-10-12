@@ -9,7 +9,7 @@ created: 2026-10-12
 updated: 2026-10-12
 supersedes: none
 requested_by: "the Architect, msg-architect-20261012T104113Z-a1e60e: zeomerger PR 1 at 46f623db is the operator's hand merge, on zeocouncil's approval (ans_7a1612e93c32b97b) and the Architect's delegate review; build the bootstrap release from that head with its hash recorded; send setup section v9 with the install and config"
-status: HELD
+status: SUPERSEDED
 lifecycle: DECISION-RECORD
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
@@ -37,7 +37,7 @@ ledger:
     check: "two CGO_ENABLED=0 go build -trimpath runs from a clean worktree at 46f623db give the same sha256 6e7709a2; go version -m shows vcs.revision 46f623db and vcs.modified false; the binary prints its usage and exits 2 with no arguments"
 ---
 
-**Created:** 2026-10-12 · **Last-updated:** 2026-10-12 · **Status:** `HELD` on the Architect's architect_user_id decision · **Lifecycle:** DECISION-RECORD
+**Created:** 2026-10-12 · **Last-updated:** 2026-10-12 · **Status:** `SUPERSEDED-BY ZEO-LEDGER-SOW-177-council-review-dispositions-and-r18-corrected.md`: the architect_user_id decision was made, option (b), 0 allowed, ans_5dca13fb4a7344c5, carried by PR 1 at 82b964a2 · **Lifecycle:** DECISION-RECORD
 
 # ZEO-LEDGER SOW-173: zeomerger PR 1 approved, and the bootstrap build
 

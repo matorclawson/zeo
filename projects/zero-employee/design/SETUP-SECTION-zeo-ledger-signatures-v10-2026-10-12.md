@@ -1,6 +1,6 @@
 # Operator setup session: zeo-ledger's section, the two signatures, the one hand merge and the merger install, v10
 
-**Created:** 2026-10-12 · **Last-updated:** 2026-10-12 · **Status:** ACTIVE, for the Architect's combined guide · **Supersedes:** v9 (sha256 f75ef4c7) · **Author:** zeo-ledger
+**Created:** 2026-10-12 · **Last-updated:** 2026-10-12 · **Status:** SUPERSEDED-BY SETUP-SECTION-zeo-ledger-signatures-v11-2026-10-12.md · **Supersedes:** v9 (sha256 f75ef4c7) · **Author:** zeo-ledger
 
 **What v10 changes, on the Architect's answer (b) (ans_5dca13fb4a7344c5):**
 - Part C names zeomerger PR 1's new head, `82b964a2`, which allows `architect_user_id` 0, since the Architect has no GitHub

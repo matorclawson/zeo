@@ -1,6 +1,6 @@
 # Operator setup session: zeo-ledger's section, the two signatures and the one hand merge, v2
 
-**Created:** 2026-10-12 · **Last-updated:** 2026-10-12 · **Status:** ACTIVE, for the Architect's combined guide · **Supersedes:** v1 (sha256 f532c974) · **Author:** zeo-ledger
+**Created:** 2026-10-12 · **Last-updated:** 2026-10-12 · **Status:** SUPERSEDED-BY SETUP-SECTION-zeo-ledger-signatures-v3-2026-10-12.md · **Supersedes:** v1 (sha256 f532c974) · **Author:** zeo-ledger
 
 **What v2 changes, on the Architect's review (ans_60c87b32e814fbae):**
 - Part A names amendment 3 **r14**.

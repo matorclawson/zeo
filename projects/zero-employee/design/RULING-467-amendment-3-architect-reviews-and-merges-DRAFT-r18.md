@@ -11,7 +11,7 @@ drafted_by: zeo-ledger
 created: '2026-10-09'
 updated: '2026-10-12'
 amends: "ruling/RULING-467-golden-repos.md (current text), its rule that only the operator merges into gold; the Architect's charter rev c section 6 may-not 1; ruling/RULING-471-one-actor-permissions-policy.md section 1 and its section 3 approval row, who approves (section 6 here); and the council's role, from adviser to the delegated approver of PRs, for that one function only"
-requested_by: "the operator, 2026-10-10, relayed by the Architect (msg-architect-merger-role-design-zeo-ledger): a dedicated merger; revised on the Architect's review of r7 (ans_65288ad6c775836f), which folds in ZEO-RT SOW-141's six corrections; and ZEO-RT's status-binding point relayed by the Architect (msg-architect-r8-status-binding-from-rt); and the Architect's merge queue v1 (msg-architect-merge-queue-v1-announce, QUEUE-SPEC-v1); aligned with QUEUE-SPEC-v2 (msg-architect-queue-spec-v2-for-zeomerger, sha256 bd0964f5), which folds in ZEO-RT SOW-148; and ZEO-LEDGER's check of the merger against ZEO-RT SOW-150's seven boundaries, after the operator's decision 2 that the merge key stays outside ZEOconnect (ZEO-LEDGER SOW-143); and the operator, 2026-10-12 about 03:10 UTC: 'i don't want to be merging prs anymore, this is something that should be automated and we should be doing our commits etc on the matorclawson forks!', with the Architect's plan v1 (projects/zero-employee/design/PLAN-forks-and-automated-merging-v1-2026-10-12.md) and its ask for r13 aligned with RULING-471 (msg-architect-20261012T031127Z-32ab08); and the Architect's ruling on ZEO-LEDGER SOW-159, option 2, merger first (ans_d8c2b411a2f34db9), after the operator said at about 03:20 UTC 'I won't do prs anymore'; and the operator, 2026-10-12 about 04:15 UTC, relayed by the Architect (msg-architect-20261012T041417Z-e45a8e): 'i want that the council reviews the prs, give their feedback and ultimately approve them, they should be the ones giving the greenlight, not you, you should focus on running the org and making sure everyone delivers and looking at how we improve. Alone the PRs is a full time occupation once the org has a certain size'; and zeocouncil's finding, relayed by the Architect (msg-architect-20261012T061223Z-c63f1e), that r15 still named architect/approve and za-architect in places; and the operator, about 09:12 UTC, choosing 'Locked-down file', the file custody of ZEO-LEDGER's headless key custody design v1 (sha256 dafd526f), relayed by the Architect (ans_8b3b581315d5129e); and zeocouncil's finding, raised by zeo-rt (msg-zeocouncil-ruling-approver-read-permission-v1), that the council's service reads each PR it approves, with the Architect's ruling A at about 12:10 UTC (ans_bfad8c02e8c799a3): the approver App also gets Pull requests read-only"
+requested_by: "the operator, 2026-10-10, relayed by the Architect (msg-architect-merger-role-design-zeo-ledger): a dedicated merger; revised on the Architect's review of r7 (ans_65288ad6c775836f), which folds in ZEO-RT SOW-141's six corrections; and ZEO-RT's status-binding point relayed by the Architect (msg-architect-r8-status-binding-from-rt); and the Architect's merge queue v1 (msg-architect-merge-queue-v1-announce, QUEUE-SPEC-v1); aligned with QUEUE-SPEC-v2 (msg-architect-queue-spec-v2-for-zeomerger, sha256 bd0964f5), which folds in ZEO-RT SOW-148; and ZEO-LEDGER's check of the merger against ZEO-RT SOW-150's seven boundaries, after the operator's decision 2 that the merge key stays outside ZEOconnect (ZEO-LEDGER SOW-143); and the operator, 2026-10-12 about 03:10 UTC: 'i don't want to be merging prs anymore, this is something that should be automated and we should be doing our commits etc on the matorclawson forks!', with the Architect's plan v1 (projects/zero-employee/design/PLAN-forks-and-automated-merging-v1-2026-10-12.md) and its ask for r13 aligned with RULING-471 (msg-architect-20261012T031127Z-32ab08); and the Architect's ruling on ZEO-LEDGER SOW-159, option 2, merger first (ans_d8c2b411a2f34db9), after the operator said at about 03:20 UTC 'I won't do prs anymore'; and the operator, 2026-10-12 about 04:15 UTC, relayed by the Architect (msg-architect-20261012T041417Z-e45a8e): 'i want that the council reviews the prs, give their feedback and ultimately approve them, they should be the ones giving the greenlight, not you, you should focus on running the org and making sure everyone delivers and looking at how we improve. Alone the PRs is a full time occupation once the org has a certain size'; and zeocouncil's finding, relayed by the Architect (msg-architect-20261012T061223Z-c63f1e), that r15 still named architect/approve and za-architect in places; and the operator, about 09:12 UTC, choosing 'Locked-down file', the file custody of ZEO-LEDGER's headless key custody design v1 (sha256 dafd526f), relayed by the Architect (ans_8b3b581315d5129e); and zeocouncil's finding, raised by zeo-rt (msg-zeocouncil-ruling-approver-read-permission-v1), that the council's service reads each PR it approves, with the Architect's ruling A at about 12:10 UTC (ans_bfad8c02e8c799a3): the approver App also gets Pull requests read-only; and the Architect's review of r18 (ans_484f3fd65054ae06): the key file's group is staff, and the reboot readback is recorded, not a condition"
 in_force: "only when the operator signs this exact text AND the qualification in section 5 is recorded as passed; until then RULING-467 governs unchanged"
 ---
 
@@ -19,11 +19,16 @@ in_force: "only when the operator signs this exact text AND the qualification in
 
 # RULING-467, amendment 3, draft r18: the council approves, the merger alone updates main
 
-**What r18 changes, on the Architect's ruling A of about 12:10 UTC (ans_bfad8c02e8c799a3), one grant only:**
+**What r18 changes, on the Architect's ruling A of about 12:10 UTC (ans_bfad8c02e8c799a3), one grant, and two corrections:**
 - **the approver App also reads pull requests, read-only.** The council's service reads each PR it approves, at the exact
   head: the PR, its files and its commits. With commit statuses alone, every decision failed at the first PR read.
   Read-only grants no write to code or to PRs. Its tokens request exactly pull requests read and commit statuses write,
   and nothing else (section 1, "The approver App", and the section 5 readback);
+- **two corrections on the Architect's review (ans_484f3fd65054ae06):**
+  - the key file's group is `staff`, the role accounts' primary group; no group is named after an account;
+  - the custody readback is `keycheck`, run by the LaunchDaemon at load as the role account with no login session.
+    A real reboot is recorded at the next planned reboot. It is no longer a condition for coming into force: file
+    custody has no unlock step, and the Architect waived the cold-boot gate this morning;
 - nothing else changes.
 
 **What r17 changes, on the operator's choice of about 09:12 UTC, custody only:**
@@ -88,7 +93,7 @@ in_force: "only when the operator signs this exact text AND the qualification in
   `/private/var/db/zeo-service-users`: `/private/var/db/zeo-service-users/_zs-zeocouncil/mator-approver.pem` and
   `/private/var/db/zeo-service-users/_zs-zeomerger/mator-merger.pem`. It is readable by no other user, and it is
   not held in any Keychain, in the Broker or in any seat's user. The operator installs it once from GitHub's download
-  with `install -o <account> -g <account> -m 0400` and deletes the download, so no model sees its bytes. A service
+  with `install -o <account> -g staff -m 0400` and deletes the download, so no model sees its bytes. A service
   that reads it refuses a file in any other shape. The readback is `keycheck`: it shows the App's id, its slug and
   the public key's fingerprint, and nothing secret. A later move to a System-keychain item, limited by ACL to the
   signed binary, is allowed by a later amendment once that binary is signed and qualified.
@@ -221,8 +226,8 @@ then (section 2 item 8), because the Architect would be its own approver.
    - **custody of the approver:**
      - the approver App's key is in custody as section 1 says, owned by `_zs-zeocouncil` with mode 0400, and is
        unreadable as `rodbot`, `za-architect`, each seat user and the merger's user;
-     - `keycheck` run as `_zs-zeocouncil` shows the approver App's id and the public key's fingerprint, and survives a
-       reboot with no one logged in;
+     - `keycheck`, run by the LaunchDaemon at load as `_zs-zeocouncil` with no login session, shows the approver App's
+       id and the public key's fingerprint; a real reboot is recorded at the next planned reboot;
      - the council's service posts `council/approve` only for an approval from the council's lane, or, during the
        interim, from the Architect as delegate;
      - its permissions read back as exactly `{"metadata":"read","pull_requests":"read","statuses":"write"}`;
@@ -235,8 +240,8 @@ then (section 2 item 8), because the Architect would be its own approver.
    - **the merger's own:**
      - its key is in custody as section 1 says, owned by `_zs-zeomerger` with mode 0400, with no copy elsewhere, and
        is unreadable as `rodbot`, `za-architect` and each seat user;
-     - `zeomerger keycheck`, run as `_zs-zeomerger`, shows App `5279341` and the public key's fingerprint, and
-       survives a reboot with no one logged in;
+     - `zeomerger keycheck`, run by the LaunchDaemon at load as `_zs-zeomerger` with no login session, shows App
+       `5279341` and the public key's fingerprint; a real reboot is recorded at the next planned reboot;
      - a key file in any other shape is refused before GitHub is contacted;
      - its permissions read back exactly as section 1;
      - its tokens are single-repository;

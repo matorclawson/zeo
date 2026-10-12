@@ -1,6 +1,6 @@
 # Operator setup session: zeo-ledger's section, the two signatures and the one hand merge, v8
 
-**Created:** 2026-10-12 · **Last-updated:** 2026-10-12 · **Status:** ACTIVE, for the Architect's combined guide · **Supersedes:** v7 (sha256 a1fddca8) · **Author:** zeo-ledger
+**Created:** 2026-10-12 · **Last-updated:** 2026-10-12 · **Status:** SUPERSEDED-BY SETUP-SECTION-zeo-ledger-signatures-v9-2026-10-12.md · **Supersedes:** v7 (sha256 a1fddca8) · **Author:** zeo-ledger
 
 **What v8 changes, on the Architect's approval of r16 (ans_189c7e9d56c23f57):** Part A's sha is r16's after its one LOW was
 fixed in place before signature (section 6 now says "r16 keeps"): `aa1028fb`.

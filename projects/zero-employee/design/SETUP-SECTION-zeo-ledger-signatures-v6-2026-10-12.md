@@ -1,6 +1,6 @@
 # Operator setup session: zeo-ledger's section, the two signatures and the one hand merge, v6
 
-**Created:** 2026-10-12 · **Last-updated:** 2026-10-12 · **Status:** ACTIVE, for the Architect's combined guide · **Supersedes:** v5 (sha256 9b9b8162) · **Author:** zeo-ledger
+**Created:** 2026-10-12 · **Last-updated:** 2026-10-12 · **Status:** SUPERSEDED-BY SETUP-SECTION-zeo-ledger-signatures-v7-2026-10-12.md · **Supersedes:** v5 (sha256 9b9b8162) · **Author:** zeo-ledger
 
 **What v6 changes, on the Architect's approval of zeomerger PR 1 (ans_fb1ce1ffb726d2cc):** Part C names the exact head
 to merge, `8b2ddcacfa75fe78d90f8de88aea494a15467891`. If the PR's head is anything else, don't merge; any later push needs

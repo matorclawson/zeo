@@ -1,6 +1,6 @@
 # Operator setup session: zeo-ledger's section, the signatures, the one hand merge and the merger install, v11
 
-**Created:** 2026-10-12 · **Last-updated:** 2026-10-12 · **Status:** ACTIVE, for the Architect's combined guide · **Supersedes:** v10 (sha256 2c0dbcb6) · **Author:** zeo-ledger
+**Created:** 2026-10-12 · **Last-updated:** 2026-10-12 · **Status:** SUPERSEDED-BY SETUP-SECTION-zeo-ledger-signatures-v12-2026-10-12.md · **Supersedes:** v10 (sha256 2c0dbcb6) · **Author:** zeo-ledger
 
 **What v11 changes, on the Architect's ruling (a) (ans_26d7605da0c90460) and the council's approval of 82b964a2:**
 - Part A adds one named, expiring exception to your sign-all-runnables rule, for the two unsigned bootstrap binaries,

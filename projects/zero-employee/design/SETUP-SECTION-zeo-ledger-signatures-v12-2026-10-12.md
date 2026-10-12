@@ -1,6 +1,6 @@
 # Operator setup session: zeo-ledger's section, the signatures, the one hand merge, the signing and the merger install, v12
 
-**Created:** 2026-10-12 · **Last-updated:** 2026-10-12 · **Status:** ACTIVE, for the Architect's combined guide · **Supersedes:** v11 (sha256 028918ee) · **Author:** zeo-ledger
+**Created:** 2026-10-12 · **Last-updated:** 2026-10-12 · **Status:** SUPERSEDED-BY SETUP-SECTION-zeo-ledger-signatures-v13-2026-10-12.md · **Supersedes:** v11 (sha256 028918ee) · **Author:** zeo-ledger
 
 **What v12 changes, on the Architect's ans_759db4349f78fd14:** v12 is the authoritative Part 2 text, and the
 Architect's combined guide points to it.

@@ -1,6 +1,6 @@
 # Operator setup session: zeo-ledger's section, the two signatures and the one hand merge, v5
 
-**Created:** 2026-10-12 · **Last-updated:** 2026-10-12 · **Status:** ACTIVE, for the Architect's combined guide · **Supersedes:** v4 (sha256 ba51eb94) · **Author:** zeo-ledger
+**Created:** 2026-10-12 · **Last-updated:** 2026-10-12 · **Status:** SUPERSEDED-BY SETUP-SECTION-zeo-ledger-signatures-v6-2026-10-12.md · **Supersedes:** v4 (sha256 ba51eb94) · **Author:** zeo-ledger
 
 **What v5 changes, on the Architect's approval of r15 (ans_befacfcba67b8148):** Part A names amendment 3 **r15**: the
 council approves PRs, and the Architect stands in as its delegate until the council's lane is live. "What it grants"

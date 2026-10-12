@@ -9,7 +9,7 @@ created: 2026-10-12
 updated: 2026-10-12
 supersedes: none
 requested_by: "the Architect, msg-architect-20261012T063313Z-ebe7b3: record that zeomerger holds every DuckTyper PR, since DuckTyper is outside the fork transition under R-9"
-status: HELD
+status: SUPERSEDED
 lifecycle: DECISION-RECORD
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
@@ -34,7 +34,7 @@ ledger:
     check: "none — a recorded gap; zeomerger's provenance code in internal/merger/merger.go accepts role-App commits or the interim fork prefix only, and a PR from a branch on the golden repository itself matches neither"
 ---
 
-**Created:** 2026-10-12 · **Last-updated:** 2026-10-12 · **Status:** `HELD` on the Architect's choice of when to write it into the pinned texts · **Lifecycle:** DECISION-RECORD
+**Created:** 2026-10-12 · **Last-updated:** 2026-10-12 · **Status:** `SUPERSEDED-BY ZEO-LEDGER-SOW-171-ducktyper-note-after-session.md` · **Lifecycle:** DECISION-RECORD
 
 # ZEO-LEDGER SOW-170: zeomerger and DuckTyper repositories
 

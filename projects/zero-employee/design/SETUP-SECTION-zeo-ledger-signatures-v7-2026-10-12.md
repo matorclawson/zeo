@@ -1,6 +1,6 @@
 # Operator setup session: zeo-ledger's section, the two signatures and the one hand merge, v7
 
-**Created:** 2026-10-12 · **Last-updated:** 2026-10-12 · **Status:** ACTIVE, for the Architect's combined guide · **Supersedes:** v6 (sha256 c8fc5848) · **Author:** zeo-ledger
+**Created:** 2026-10-12 · **Last-updated:** 2026-10-12 · **Status:** SUPERSEDED-BY SETUP-SECTION-zeo-ledger-signatures-v8-2026-10-12.md · **Supersedes:** v6 (sha256 c8fc5848) · **Author:** zeo-ledger
 
 **What v7 changes, on zeocouncil's finding (msg-architect-20261012T061223Z-c63f1e):** Part A names amendment 3 **r16**,
 r15 with its earlier-draft notes moved to an appendix marked not operative, so the text you sign names only

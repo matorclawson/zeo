@@ -1,6 +1,6 @@
 # Operator setup session: zeo-ledger's section, the two signatures, the one hand merge and the key install, v9
 
-**Created:** 2026-10-12 · **Last-updated:** 2026-10-12 · **Status:** ACTIVE, for the Architect's combined guide · **Supersedes:** v8 (sha256 3335d271) · **Author:** zeo-ledger
+**Created:** 2026-10-12 · **Last-updated:** 2026-10-12 · **Status:** SUPERSEDED-BY SETUP-SECTION-zeo-ledger-signatures-v10-2026-10-12.md · **Supersedes:** v8 (sha256 3335d271) · **Author:** zeo-ledger
 
 **What v9 changes, on the operator's choice of the locked-down file (ans_8b3b581315d5129e):**
 - Part A names amendment 3 **r17**, `f34f6928`, which holds both App keys as locked-down files;

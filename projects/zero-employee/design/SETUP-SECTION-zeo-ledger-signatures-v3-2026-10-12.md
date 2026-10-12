@@ -1,6 +1,6 @@
 # Operator setup session: zeo-ledger's section, the two signatures and the one hand merge, v3
 
-**Created:** 2026-10-12 · **Last-updated:** 2026-10-12 · **Status:** ACTIVE, for the Architect's combined guide · **Supersedes:** v2 (sha256 cf880e1b) · **Author:** zeo-ledger
+**Created:** 2026-10-12 · **Last-updated:** 2026-10-12 · **Status:** SUPERSEDED-BY SETUP-SECTION-zeo-ledger-signatures-v4-2026-10-12.md · **Supersedes:** v2 (sha256 cf880e1b) · **Author:** zeo-ledger
 
 **What v3 changes, on the Architect's message ans_3a285940e18690a1:** Part B names RULING-471 amendment 1 **r4**, a
 release on every merge to every golden repository, and describes what it grants to match.

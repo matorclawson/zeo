@@ -1,6 +1,6 @@
 # Operator setup session: zeo-ledger's section, the signatures, the one hand merge, the signing and the merger install, v13
 
-**Created:** 2026-10-12 · **Last-updated:** 2026-10-12 · **Status:** ACTIVE, for the Architect's combined guide · **Supersedes:** v12 (sha256 923ef1b6) · **Author:** zeo-ledger
+**Created:** 2026-10-12 · **Last-updated:** 2026-10-12 · **Status:** SUPERSEDED-BY SETUP-SECTION-zeo-ledger-signatures-v14-2026-10-12.md · **Supersedes:** v12 (sha256 923ef1b6) · **Author:** zeo-ledger
 
 **What v13 changes, on the Architect's ruling A (ans_bfad8c02e8c799a3):** Part A names amendment 3 **r18**,
 `0ffecb9f`. It is r17 with one grant added: the approver App also reads pull requests, read-only, because the

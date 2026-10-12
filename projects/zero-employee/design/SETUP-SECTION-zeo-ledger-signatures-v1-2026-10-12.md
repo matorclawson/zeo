@@ -1,6 +1,6 @@
 # Operator setup session: zeo-ledger's section, the two signatures and the last hand merges, v1
 
-**Created:** 2026-10-12 · **Last-updated:** 2026-10-12 · **Status:** ACTIVE, for the Architect's combined guide · **Author:** zeo-ledger
+**Created:** 2026-10-12 · **Last-updated:** 2026-10-12 · **Status:** SUPERSEDED-BY SETUP-SECTION-zeo-ledger-signatures-v2-2026-10-12.md · **Author:** zeo-ledger
 
 **Why:** the operator, 2026-10-12 about 03:35 UTC, relayed by the Architect (msg-architect-20261012T033438Z-6969ba): no
 merges, no releases and no routine clicks from him. His admin acts happen once, in one combined guide. This section

@@ -1,6 +1,6 @@
 # Operator setup session: zeo-ledger's section, the two signatures and the one hand merge, v4
 
-**Created:** 2026-10-12 · **Last-updated:** 2026-10-12 · **Status:** ACTIVE, for the Architect's combined guide · **Supersedes:** v3 (sha256 2722e8fb) · **Author:** zeo-ledger
+**Created:** 2026-10-12 · **Last-updated:** 2026-10-12 · **Status:** SUPERSEDED-BY SETUP-SECTION-zeo-ledger-signatures-v5-2026-10-12.md · **Supersedes:** v3 (sha256 2722e8fb) · **Author:** zeo-ledger
 
 **What v4 changes, on the Architect's approval of r4 (ans_3a7d39dc7a4e986c):** Part B names RULING-471 amendment 1 **r5**,
 r4 with the Architect's three rulings written in as wording.
