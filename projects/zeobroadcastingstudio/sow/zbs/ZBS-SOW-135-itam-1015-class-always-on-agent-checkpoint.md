@@ -18,7 +18,7 @@ sow_repo: rodriveracom/org-zeroemployeeorg   # private
 work_repo: "rodriveracom/zeobroadcastingstudio (engine), rodriveracom/zeobroadcastingstudio-assets (content)"
 records_branch: records/zbs
 evidence_path: projects/zeobroadcastingstudio/evidence/zbs/ZBS-SOW-135/
-handover: projects/zeobroadcastingstudio/handover/zbs/ZBS-HANDOVER-20261015.md
+handover: projects/zeobroadcastingstudio/evidence/zbs/ZBS-HANDOVER-20261015.md
 last_host: Mac-mini
 issue_first: false
 standdown_cause: AWAITING-ARCHITECT
@@ -76,7 +76,7 @@ ledger:
 
 # ZBS-SOW-135: the 10-15 class build, the recording gate, the checkpoint
 
-The state, the exact next steps and the open asks are in the handover file: `projects/zeobroadcastingstudio/handover/zbs/ZBS-HANDOVER-20261015.md`. A fresh session reads it first.
+The state, the exact next steps and the open asks are in the handover file: `projects/zeobroadcastingstudio/evidence/zbs/ZBS-HANDOVER-20261015.md`. A fresh session reads it first.
 
 ## Mistakes made on the way (kept so they are not repeated)
 - I pushed a follow-up commit onto #131 after the council approved it and the Architect had signed; the signature stopped covering the head. Rule now: never push onto an approved head.
