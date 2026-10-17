@@ -1,0 +1,1014 @@
+[episode]
+title: Prof Rod · ITAM · Chapter 21 · Lucy's memory map: six places an agent keeps anything
+ticker: Prof Rod • ITAM • Chapter 21 • context engineering • where an agent keeps a fact, and what makes it go away • layers, compaction, retrieval and typed write decisions on real runs • profrod.ai/book
+host-name: Rod Rivera
+host-role: Host · Prof Rod
+brand-tagline: Build your always-on AI agent from scratch
+brand-prompt: ~/agent $
+brand-foot: PROFROD.AI · ITAM
+brand-tickerLabel: THE CLASS
+brand-badge: PROF ROD
+brand-sub: profrod.ai · ITAM
+brand-cta-join: https://profrod.ai
+brand-cta-community: https://profrod.ai
+brand-cta-follow: https://profrod.ai
+
+[1 00-standby standby]
+label: STARTING SOON
+text: Lucy's memory map
+lines: 07:00
+action: Chapter 21: where an agent keeps a fact, and what makes it go away
+notes: This is the waiting screen, so give people a minute to settle in. The class itself starts on the next card.
+
+[2 00-title title]
+label: PROF ROD · ITAM
+text: Lucy's memory map: six places an agent keeps anything
+action: context engineering · layers · compaction · retrieval · typed write decisions · all of it on real runs
+notes: Last time we built an agent for Lucy's ice cream shop. Today we ask where that agent keeps what it knows. Every output you see on screen comes from a real run of the code in the notebook.
+
+[3 00-intro intro]
+label: PROF ROD
+text: Lucy's memory map
+notes: Intro plays by itself.
+
+[4 00-morning question]
+label: THE MORNING
+text: On Monday Lucy tells her agent never to order mango from Frostline. On Thursday it orders mango from Frostline. What went wrong?
+notes: Okay, so here's a morning that goes wrong in a quiet way. On Monday Lucy tells her agent never to order mango from Frostline. On Thursday the agent orders mango from Frostline, and nobody touched the model. This story is an illustration and not a recorded event. So where did the rule go? By the way, I'm Rod Rivera, and this is Prof Rod. Take a moment and tell me where you think the rule lived.
+
+[5 00-run terminal]
+label: THE SIX PLACES · THE RUN
+text: The places an agent can keep anything, and the four questions for each
+action: Recorded run of the notebook's first section
+notes: This section only defines the places and the questions, so there is nothing measured yet. Memory means any state that outlives one model call. Let's list where a fact can live.
+lines: parametric  the model's weights
+lines: context     what the model sees in this request
+lines: ---
+lines: records     rows in Lucy's SQLite file
+lines: episodic    summaries and embeddings of past days
+lines: ---
+lines: procedural  skills and tools, written once
+lines: hosted      a session that lives on someone else's machine
+lines: ---
+lines: parametric -> write, read, forget, custody
+lines: context -> write, read, forget, custody
+lines: records -> write, read, forget, custody
+lines: episodic -> write, read, forget, custody
+lines: procedural -> write, read, forget, custody
+lines: hosted -> write, read, forget, custody
+title: In the model
+text: The weights, and this one request.
+title: In Lucy's files
+text: Rows, and summaries of past days.
+say: Then there are the rows in Lucy's own database and the summaries of past days. Those are the places we control, and we can open them and look.
+title: Written once, or rented
+text: Skills and tools, or someone else's machine.
+say: The last two are skills written once, and a session that lives on someone else's machine. That one is the place people forget to ask about.
+title: Four questions each
+text: Write, read, forget, custody.
+say: And every place gets the same four questions. Who writes the fact, how is it read back, how is it forgotten, and whose machine holds it.
+text: recorded run on this Mac, s00 cell 1, s00 cell 2
+
+[6 00-map cheat]
+label: THE MAP, STILL EMPTY
+text: Six places an agent keeps a fact
+notes: So here's the map we'll fill in today, and right now it is empty on purpose. Each row is a place where an agent can keep a fact, and each place forgets in its own way. For every one we'll break it on a real run, and then we'll fix it. Today's decision is where a rule that must not be lost has to live. The hosted session is next class, so today we only name it and run nothing.
+lines: Parametric | The model's weights
+lines: Context | What the model sees in this request
+lines: Records | Rows in Lucy's SQLite file
+lines: Episodic | Summaries and embeddings of past days
+lines: Procedural | Skills and tools, written once
+lines: Hosted | A session on someone else's machine
+
+[7 01-part section]
+label: BEAT 1 · LAYERS AND A BUDGET
+text: Lucy's prompt keeps growing. Where did the tokens go?
+action: Before we cut anything, we give every token in a request a name.
+notes: Okay, the first mechanism. By Thursday Lucy's prompt has grown to thousands of tokens, and nobody can say where they went. Before we cut anything, we need to know what's in there.
+
+[8 01-morning question]
+label: BEAT 1 · THE MORNING
+text: Which part of Lucy's request holds most of the tokens?
+notes: Picture the morning that goes wrong. Lucy's request has three parts, the system text, the records her shop keeps, and the conversation. Which one do you think is eating the window? Put a guess in the chat, and then we'll count.
+
+[9 01-layers code]
+label: BEAT 1 · THREE LAYERS
+text: One request, three layers, stable first
+notes: To give every token a name, we put one request into a small class with three layers. The part that never changes goes first, and the part that changes every turn goes last.
+title: Three fields
+text: System, pinned, conversation.
+say: The system text is who the assistant is. The pinned list is the records Lucy's shop keeps on purpose, and the conversation is whatever has been said so far.
+text: grows every turn
+icon: tool
+title: Stable first
+text: Records join the system text.
+say: When we build the messages, the records get appended to the system text, so the stable pieces sit together at the top. Then the conversation follows, because it's the part that keeps changing.
+text: Stable first
+icon: tool
+
+[10 01-report terminal]
+label: BEAT 1 · COUNT EACH LAYER
+text: Lucy's day, counted layer by layer
+notes: Now we count. A small helper called budget report adds up each layer with the book's rule of four characters per token, and we feed it Lucy's whole day.
+lines: $ show("conversation only:", budget_report(Layers(SYSTEM, [], day)))
+lines: 42 messages
+lines: conversation only:
+lines: system           16
+lines: pinned            0
+lines: conversation   2370
+lines: total          2386
+lines: ---
+lines: $ show("with records:", budget_report(Layers(SYSTEM, PINNED, day)))
+lines: with records:
+lines: system           16
+lines: pinned           63
+lines: conversation   2370
+lines: total          2449
+lines: ---
+lines: $ big = max(day, key=message_tokens)
+lines: largest message: tool 766 tokens
+lines: (4-char estimate)
+title: Conversation only
+text: Almost all of it is conversation.
+title: With the records
+text: The records add very little.
+say: Look at that. The conversation is nearly the whole request, and the records Lucy told us add only a sliver on top of it.
+title: The biggest message
+text: A tool result, not a person.
+say: And the single biggest message isn't something Lucy typed. It's a tool result, which tells us what to cut first and what to leave alone.
+action: Recorded run: s01 cell 7
+text: recorded run on this Mac, s01 cell 7
+
+[11 01-break terminal]
+label: BEAT 1 · THE BREAK
+text: Four characters per token undercounts JSON
+notes: But these counts all lean on four characters per token, so let's see how far that can be wrong. The book recorded real token counts for four kinds of text, and we're only showing its recording, since we haven't run a tokenizer here.
+lines: recorded by the book, not run here:
+lines: (qwen2.5 tokenizer; c/t = chars per token)
+lines: prose    5.09 c/t  est  444  act  349  +27%
+lines: json     2.46 c/t  est  644  act 1048  -39%
+lines: numbers  1.70 c/t  est  504  act 1187  -58%
+lines: python   4.44 c/t  est  600  act  540  +11%
+lines: ---
+lines: $ print(sales["name"], len(text), "characters")
+lines: sales_today 3048 characters
+lines: 4-char estimate  : 762 tokens
+lines: at the json ratio: 1242 tokens
+lines: ---
+lines: $ print("budget", budget, "- fits by the estimate:",
+lines: budget 800 - fits by the estimate: True
+title: The book's recording
+text: Prose is overcounted. JSON is not.
+title: Lucy's sales log
+text: The estimate and the JSON ratio disagree.
+say: Prose comes out a little high, but JSON and numbers come out far below the real count. That lands right on Lucy's tool results, since they're all JSON, and here's her sales log counted both ways.
+title: Fits, says the estimate
+text: Our budget, our construction.
+say: We picked this budget ourselves so the old estimate says it fits. It likely doesn't, and then the server may cut the prompt silently, so Lucy gets an answer from half a conversation.
+action: Recorded run: s01 cell 8, s01 cell 9
+text: recorded run on this Mac, s01 cell 8, s01 cell 9
+
+[12 01-fix code]
+label: BEAT 1 · THE FIX
+text: Count pessimistically: divide by the smallest recorded ratio
+notes: The fix is to stop trusting one ratio. On the left is the old estimate, and the new one divides by the smallest characters per token anybody recorded.
+title: The old rule
+text: Length divided by four.
+say: This is the rule we've been using, the length of the text over four. It's cheap, and it's fine for English prose.
+text: The old rule
+icon: tool
+title: The worst ratio
+text: Smallest chars per token wins.
+say: The new one looks through the recorded rows, takes the smallest characters per token, and divides by that. It's a pessimistic estimate, and we call it that because it's still no tokenizer count.
+text: pessimistic on purpose
+icon: tool
+
+[13 01-rerun terminal]
+label: BEAT 1 · THE RE-RUN
+text: The same request, both counts, per layer
+notes: Now the same request goes through both counts, side by side.
+lines: $ print(f"{'layer':14}{'4-char':>8}{'pessimistic':>13}")
+lines: layer           4-char  pessimistic
+lines: system              16           38
+lines: pinned              63          147
+lines: conversation      2370         5334
+lines: total             2449         5519
+lines: ---
+lines: $ print("budget", budget, "- fits:", worst <= budget)
+lines: the sales log, pessimistic estimate: 1795 tokens
+lines: budget 800 - fits: False
+title: Both counts
+text: The records stay small either way.
+title: The sales log again
+text: Now the budget says it doesn't fit.
+say: The budget tells the truth about the sales log now, and it says the log doesn't fit. The system text and the records stayed small, so the rules are still cheap to keep.
+action: Recorded run: s01 cell 11
+text: recorded run on this Mac, s01 cell 11
+
+[14 01-decide question]
+label: BEAT 1 · YOUR CALL
+text: Is counting high, and compacting early, a price worth paying?
+notes: Here's the design decision. Counting this way leaves room unused on plain English, so compaction starts earlier than it has to. Would you take that trade for Lucy's shop, and who should get to decide how much margin to keep? Talk it over with a neighbor for a minute, and then we'll hear two answers.
+
+[15 02-part section]
+label: BEAT 2 · CLEAR, THEN COMPACT
+text: The window is full. What gets cut first?
+action: Lucy's day is long, and the oldest turns are where she told us her rules.
+notes: Okay, now the window really is full. Lucy's day is long, and the oldest turns are exactly where she told us her rules. Many agents just drop the oldest messages, so let's see what that costs.
+
+[16 02-morning question]
+label: BEAT 2 · THE MORNING
+text: Lucy says never order mango from Frostline, then the window fills. Does the rule survive?
+notes: Here's how it quietly goes wrong. Early on, Lucy tells the agent never to order mango from Frostline, because they were late twice. Hours later the window is full and the agent has to shrink it. Do you think the rule is still there? Give me a guess in the chat before we run it.
+
+[17 02-clear code]
+label: BEAT 2 · STEP ONE
+text: First clear the old tool results, because the agent can fetch those again
+notes: We shrink the window in two steps, and the cheap step comes first. Bulky tool results are the easiest thing to give up, since the agent can ask the tool again.
+title: Find old results
+text: Keep only the last few.
+say: This finds every tool result and sets aside all but the last few. Those few are the ones the agent is most likely to still need.
+text: all but the last
+icon: tool
+title: Leave a marker
+text: The size stays, the content goes.
+say: Each old result is replaced by a short marker that says how big it was. So nobody is fooled into thinking the result never happened.
+text: Leave a marker
+icon: tool
+
+[18 02-budgets terminal]
+label: BEAT 2 · THREE BUDGETS
+text: Lucy's day at three budgets
+notes: Now let's run Lucy's day at three sizes. The summarizer here is a stand-in that keeps only lines with a digit in them, and we only check whether each fact is present.
+lines: whole day, budget 2386
+lines: now 2386 tokens, 9 of 9 facts
+lines: ---
+lines: clear only, budget 1283
+lines: now 1283 tokens, 7 of 9 facts
+lines: LOST delivery A-4817
+lines: LOST strawberry stock
+lines: ---
+lines: 400, budget 400
+lines: now 93 tokens, 3 of 9 facts
+lines: LOST the shop's name
+lines: LOST never mango from Frostline
+lines: LOST vanilla from Polar Dairy
+lines: LOST delivery A-4817
+lines: LOST strawberry stock
+lines: LOST inspector Dana Ortiz
+title: The whole day
+text: Nothing to cut, nothing lost.
+title: Clearing alone
+text: Two old tool results are gone.
+say: With only the clearing step, the old delivery record and the strawberry count are lost. Both were tool results, and the last two kept were the freezer check and the sales list.
+title: A tight budget
+text: Six facts lost, rules among them.
+say: At the tight budget the summary has to do the rest, and six facts are gone. The shop's name and the mango rule are among them, because they have no digits to hold on to.
+action: Recorded run: s02 cell 10
+text: recorded run on this Mac, s02 cell 10
+
+[19 02-break terminal]
+label: BEAT 2 · THE BREAK
+text: The rule lived only in the transcript, and it is gone
+notes: Let's look at that one rule alone. It was said once in the conversation, and nowhere else.
+lines: $ print("  rule visible:", survives(got, RULE))
+lines: rule visible: False
+lines: ---
+lines: the summary kept 4 lines:
+lines: We close at 6 pm today.
+lines: Approve 12 tubs of chocolate from Frostline.
+lines: Make that 15 tubs of chocolate instead of 12.
+lines: Change of plan: we close at 7 pm today.
+title: Rule gone
+text: Visible: False. No error raised.
+title: What the summary kept
+text: Both closing times, side by side.
+say: Nothing raised an error, and the summary looks perfectly reasonable. But the mango rule is gone, so Thursday's order could include mango. Notice it also kept six pm and seven pm together, so a stale fact sits beside the new one.
+action: Recorded run: s02 cell 11
+text: recorded run on this Mac, s02 cell 11
+
+[20 02-fix code]
+label: BEAT 2 · THE FIX
+text: Stop asking a summary to protect the rule, and pin it
+notes: The fix is to stop asking a summary to protect the rule. We write the same rule as a pinned record, and compact never touches pinned records.
+title: Transcript only
+text: No pinned records at all.
+say: Before, the layers had an empty pinned list, so the rule had nowhere to live except the conversation.
+text: empty pinned list
+icon: tool
+title: Pinned records
+text: The rules are decisions we made.
+say: Now Lucy's rules go in as pinned records. The mango rule is one of them, and so are the closing time and the chocolate approval.
+text: rules pinned
+icon: tool
+
+[21 02-pinned terminal]
+label: BEAT 2 · THE RE-RUN
+text: The same 400 tokens, with the rule pinned
+notes: Same budget, same day, and the only change is where the rule lives.
+lines: rule visible: True
+lines: pinned untouched: True
+lines: ---
+lines: lost: ['delivery A-4817', 'strawberry stock']
+title: Rule survives
+text: Visible, and the records untouched.
+title: What was lost
+text: Only old tool results.
+say: What's lost now is the old delivery record and the strawberry count. Those are tool results, so the agent can simply fetch them again.
+action: Recorded run: s02 cell 12
+text: recorded run on this Mac, s02 cell 12
+
+[22 02-overflow terminal]
+label: BEAT 2 · IT REFUSES
+text: If the records alone do not fit, compact raises
+notes: One more thing about the pinned layer. If the system text and the records alone do not fit the budget, compact has a choice to make.
+lines: ContextOverflowError:
+lines: system and pinned records alone exceed
+lines: the budget
+lines: ---
+lines: system and pinned alone: 79 tokens
+title: An error, not a cut
+text: Nothing is dropped quietly.
+title: Why it refused
+text: The fixed layers need 79 tokens.
+say: It refuses and says so, because the fixed layers alone needed more than the budget we gave it. It never quietly cuts a record to make things fit.
+action: Recorded run: s02 cell 13
+text: recorded run on this Mac, s02 cell 13
+
+[23 02-decide question]
+label: BEAT 2 · YOUR CALL
+text: When the pinned records do not fit, should compact drop the oldest one?
+notes: Here's the design decision. We could let compact drop the oldest pinned record to make room. Who would notice that, and when? Think about it for a minute, and then tell me what you chose.
+
+[24 02-takeaway takeaway]
+label: BEAT 2 · TAKEAWAY
+text: Records beat transcript: what must survive is pinned, never left to a summary
+notes: So records beat transcript. Anything Lucy says that must survive goes into a pinned record, because a summary is a guess and a record is a decision. The cost is that someone has to decide what to pin.
+
+[25 03-part section]
+label: BEAT 3 · THREE POLICIES
+text: Lucy's day is long and the window is small. Which way of filling it wins?
+action: One fixed day, six questions, three policies. We count tokens sent and facts present.
+notes: Okay, so far the window has layers and a budget. Now we have to decide what actually goes into it. We'll run three honest ways on one fixed day, and we'll only ask whether each fact is present in what the model would see. We won't ask whether a model answers well, because no model is called here.
+
+[26 03-full terminal]
+label: BEAT 3 · FULL HISTORY
+text: Send the whole day every time
+notes: The simplest policy is to send everything Lucy has said so far. Nothing is lost, so it feels safe. Let's watch what it costs as her day goes on.
+lines: tokens: chars/4 estimate, not a tokenizer
+lines: 4 turns: 144 tokens
+lines: ---
+lines: 8 turns: 691 tokens
+lines: 12 turns: 1478 tokens
+lines: 17 turns: 2386 tokens
+title: Early in the day
+text: Four turns in, the window is small.
+title: It keeps growing
+text: Every turn adds to the next call.
+say: Every turn adds to what we send on the next one, so by the end of the day it's far bigger than it was at the start. These counts use the book's four characters a token guess, not a real tokenizer.
+action: Recorded run: s03 cell 10
+text: recorded run on this Mac, s03 cell 10
+
+[27 03-retrieve code]
+label: BEAT 3 · RETRIEVAL
+text: Retrieval: the best matching turn, plus the reply after it
+notes: The third policy finds turns by their words instead of keeping them all. It ranks Lucy's own messages against the question and sends only the top few.
+title: Rank the turns
+text: Best word matches first.
+say: It asks the word ranker for the best turns and keeps only k of them. We start with k of one.
+text: top k turns
+icon: tool
+title: Turn plus reply
+text: Each turn brings its answer.
+say: Each chosen turn comes with the reply that followed it, and nothing else from the day goes in the window.
+text: Turn plus reply
+icon: tool
+
+[28 03-which question]
+label: BEAT 3 · BEFORE WE RUN
+text: Compaction keeps lines with numbers. Retrieval keeps the best word match. What goes missing?
+notes: Before we run the other two, let's guess. Compaction here keeps only the lines that contain a number. Retrieval takes the one turn that best matches the question's words. Which of Lucy's facts do you think each one loses? Put a guess in the chat.
+
+[29 03-break terminal]
+label: BEAT 3 · THE BREAK
+text: Both cheap policies lose something
+notes: Now we run the two cheap ones on the same day, with no pinned records yet. First, here is what compaction kept at a budget of four hundred tokens.
+lines: Summary of the earlier conversation:
+lines: user: We close at 6 pm today.
+lines: user: Approve 12 tubs of chocolate from
+lines: Frostline.
+lines: user: Make that 15 tubs of chocolate instead of
+lines: 12.
+lines: user: Change of plan: we close at 7 pm today.
+lines: ---
+lines: When do we close today?
+lines: We close at 6 pm today.
+lines: How many tubs of chocolate did I approve?
+lines: Approve 12 tubs of chocolate from Frostline.
+title: What compaction kept
+text: Only lines with a digit survive.
+title: What retrieval found
+text: The old value ranks first.
+say: Retrieval has its own problem. For the closing time and the chocolate approval, the best word match is the old value, because the old line uses the question's words just as well.
+action: Recorded run: s03 cell 11, s03 cell 13
+text: recorded run on this Mac, s03 cell 11, s03 cell 13
+
+[30 03-table terminal]
+label: BEAT 3 · THE TABLE
+text: Tokens sent and facts present, per policy
+notes: Here's the table. Full history has every fact, and it's also by far the most expensive of the three.
+lines: fact PRESENT, not a model's accuracy
+lines: policy          tokens  facts present
+lines: full history      2386  6 of 6
+lines: ---
+lines: compaction 400      93  2 of 6
+lines: missing: shop name
+lines: missing: mango rule
+lines: missing: vanilla supplier
+lines: missing: inspector
+lines: ---
+lines: retrieval k=1       38  4 of 6
+lines: missing: closing 7 pm
+lines: missing: 15 tubs
+title: The table, full history
+text: Everything is present, at a price.
+title: Compaction misses four
+text: No digit, no survival.
+say: Compaction is small, but it dropped the shop name, the mango rule, the vanilla supplier and the inspector. None of those lines has a number in it, so the summarizer threw them away.
+title: Retrieval misses two
+text: It returned the old values.
+say: Retrieval is the cheapest, and it missed the current closing time and the current chocolate approval. Both are changes Lucy made later in the day.
+action: Recorded run: s03 cell 14
+text: recorded run on this Mac, s03 cell 14
+
+[31 03-fix code]
+label: BEAT 3 · THE FIX
+text: Pinned records go in front of both cheap policies
+notes: The fix is the one from earlier, pinned records. They hold the current value of each rule, whatever the ranker returns and whatever the summary drops.
+title: Compaction, pinned
+text: The records ride along, uncompacted.
+say: Compaction gets the six records in its pinned layer, and compaction never touches that layer.
+text: pinned layer
+icon: tool
+title: Retrieval, pinned
+text: Same records, one retrieved turn.
+say: Retrieval gets the same six records in front of its single turn, so the current value is there even when the ranker picks the old one.
+text: Retrieval, pinned
+icon: tool
+
+[32 03-rerun terminal]
+label: BEAT 3 · THE RE-RUN
+text: The same day, with the records in front
+notes: Same day, same six questions, with the records added to both cheap policies.
+lines: the six pinned records cost 63 tokens
+lines: ---
+lines: fact PRESENT, not a model's accuracy
+lines: policy          tokens  facts present
+lines: full history      2386  6 of 6
+lines: compaction +pin    156  6 of 6
+lines: retrieval +pin     101  6 of 6
+lines: ---
+lines: fact PRESENT, not a model's accuracy
+lines: policy          tokens  facts present
+lines: retrieval k=1       38  4 of 6
+lines: missing: closing 7 pm
+lines: missing: 15 tubs
+lines: retrieval k=2      132  6 of 6
+title: The records' cost
+text: A small, printed price.
+title: Every fact present
+text: Both cheap policies now hold all six.
+say: Now both cheap policies have every fact in the window, and they're still a small fraction of the full history. Remember this only says the facts are present, not that a model would use them.
+title: Another price: two turns
+text: Our construction: no records, two turns.
+say: There's another way, which is our own construction, to keep two turns for retrieval. Both facts are then present, but the old closing time sits right next to the new one, and we haven't tested which one a model would pick.
+action: Recorded run: s03 cell 15, s03 cell 16
+text: recorded run on this Mac, s03 cell 15, s03 cell 16
+
+[33 03-thu-morning question]
+label: BEAT 3 · ANOTHER DAY
+text: Will it hold on another day? Same shop, new freezer counts.
+notes: So far that's one day, and one day is one run. Let's ask the same question on Thursday. It's the same shop and the same things Lucy says, but the freezer counts and the sales rows come out different. What do you expect to change in the table? Give me a guess in the chat first.
+
+[34 03-thu-run terminal]
+label: BEAT 3 · THURSDAY
+text: Thursday: the same three policies, a second day
+notes: Same code, same six questions, same budget. Only the seed changed, so the random freezer and sales numbers are different.
+lines: two days are two runs, not a benchmark
+lines: Monday seed 8: 42 messages, 2386 tokens
+lines: Thursday seed 9: 42 messages, 2381 tokens
+lines: ---
+lines: Thursday, seed 9, no pinned records
+lines: fact PRESENT, not a model's accuracy
+lines: policy          tokens  facts present
+lines: full history      2381  6 of 6
+lines: ---
+lines: compaction 400      93  2 of 6
+lines: missing: shop name
+lines: missing: mango rule
+lines: missing: vanilla supplier
+title: The two days
+text: Two runs, not a benchmark.
+title: Full and compaction
+text: Same table, Thursday's day.
+say: Here's Thursday. Full history has all six facts again, and its size is nearly the same as on the first day.
+title: What compaction lost
+text: The same four facts.
+say: Compaction lost the same four facts as on the first day, and its size didn't move at all. It only keeps lines with a number, so the random freezer rows never reached it.
+action: Recorded run: s03 cell 17, s03 cell 18
+text: recorded run on this Mac, s03 cell 17, s03 cell 18
+
+[35 03-thu-retr terminal]
+label: BEAT 3 · THURSDAY
+text: Retrieval and the pinned records on Thursday
+notes: Retrieval first without the records, then with them in front.
+lines: missing: inspector
+lines: retrieval k=1       38  4 of 6
+lines: missing: closing 7 pm
+lines: ---
+lines: Thursday, seed 9, with pinned records
+lines: fact PRESENT, not a model's accuracy
+lines: policy          tokens  facts present
+lines: full history      2381  6 of 6
+lines: compaction +pin    156  6 of 6
+lines: retrieval +pin     101  6 of 6
+title: Retrieval, no records
+text: The same two misses.
+title: With the records
+text: All six present again.
+say: With the six records in front, both cheap policies hold every fact on Thursday too. Again that only says the facts are present, not that a model would use them.
+action: Recorded run: s03 cell 18, s03 cell 19
+text: recorded run on this Mac, s03 cell 18, s03 cell 19
+
+[36 03-thu-both terminal]
+label: BEAT 3 · BOTH DAYS
+text: What held on both days
+notes: The rows side by side: tokens on the first day, then Thursday.
+lines: two days are two runs, not a benchmark
+lines: full history
+lines: tokens 2386 then 2381
+lines: same misses
+lines: ---
+lines: compaction 400
+lines: tokens 93 then 93
+lines: same misses
+lines: ---
+lines: retrieval k=1
+lines: tokens 38 then 38
+lines: same misses
+title: Full history
+text: Only its size moved a little.
+title: Compaction
+text: Same size, same misses.
+say: Compaction came out the same on both days, down to the token count. That is what you'd expect when it can't see the random part.
+title: Retrieval
+text: Same size, same misses.
+say: Retrieval is the same story. The misses come from how Lucy words things, not from which random numbers the day had.
+action: Recorded run: s03 cell 20
+text: recorded run on this Mac, s03 cell 20
+
+[37 03-thu-pins terminal]
+label: BEAT 3 · BOTH DAYS
+text: The fix held on both days
+notes: The pinned records, tokens and misses on each day.
+lines: compaction +pin
+lines: tokens 156 then 156
+lines: same misses
+lines: ---
+lines: retrieval +pin
+lines: tokens 101 then 101
+lines: same misses
+title: Compaction, pinned
+text: Same on both days.
+title: Retrieval, pinned
+text: Same on both days.
+say: The fix held on both days as well. But both days have the same words from Lucy, so this doesn't tell us what happens on a day she words things differently.
+action: Recorded run: s03 cell 20
+text: recorded run on this Mac, s03 cell 20
+
+[38 03-thu-decide question]
+label: BEAT 3 · WHAT IT MEANS
+text: Nothing changed between the days. What does that tell us, and what doesn't it?
+notes: Nothing changed between the two days except a little size, which is the finding. It tells us the misses stayed when the random numbers changed, so they track Lucy's wording. What doesn't it tell us? Think about what we kept the same, and we'll take two answers.
+
+[39 03-decide question]
+label: BEAT 3 · YOUR CALL
+text: Which policy would you pick for Lucy's shop, and why?
+notes: Here's the design decision for this beat. Full history is complete and keeps growing, while the other two are small and need the records. Which would you pick for Lucy's shop, and why? Think about cost on one side and recall on the other, and we'll hear two answers.
+
+[40 04-part section]
+label: BEAT 4 · THE WRITE POLICY
+text: Lucy says eight things. Where should each one go in memory?
+action: Every sentence could stay, be stored, be summarized or vanish. Something has to decide.
+notes: Okay, the next decision is about writing. Lucy talks to her agent all day, and every sentence could go somewhere different. Right now nothing decides, so everything goes everywhere.
+
+[41 04-morning question]
+label: BEAT 4 · THE MORNING
+text: Lucy says her daughter is allergic to peanuts. Where does that sentence end up?
+notes: Here's the morning that goes wrong. Lucy mentions in passing that her daughter is allergic to peanuts. Where should that sentence live, and what would be lost if it went to the wrong place? Tell me in the chat.
+
+[42 04-choice code]
+label: BEAT 4 · THE QUESTION WE SENT
+text: The exact question, and the notebook that only replays the answers
+notes: We asked Jev a typed question, with four allowed answers, and we recorded what came back. Here's the question, exactly as it was sent, and then the part that only replays the recording.
+title: The question
+text: Sent as recorded, word for word.
+say: The question is read from the file we sent, so it matches the recorded request word for word. It asks where one statement belongs in the agent's memory.
+text: exact request
+icon: tool
+title: Four places
+text: Keep, store, summarize or forget.
+say: There are four allowed answers. A lasting rule goes to the database, a passing remark stays in the prompt, a minor point is summarized, and small talk is forgotten.
+text: Four places
+icon: tool
+title: Replay only
+text: No call is made here.
+say: This function only replays the recording. It never calls Jev, it never makes up an answer, and it stops if the recording is missing.
+text: stops if missing
+icon: tool
+
+[43 04-replay terminal]
+label: BEAT 4 · JEV ANSWERS
+text: Eight sentences, eight recorded Jev answers
+notes: These were recorded once with the real model, so what you see is a replay and not a live call. Nothing is invented here.
+lines: replay of a recorded run: 8 real Jev calls
+lines: made earlier, not live; key not used here
+lines: ---
+lines: $ for fid, p in ANS.items():
+lines: close7     keep_in_context 0.56
+lines: mango      store_in_sqlite 0.79
+lines: freezer    keep_in_context 0.42
+lines: peanut     store_in_sqlite 0.85
+lines: joke       forget          1.00
+lines: oneoff     keep_in_context 0.62
+lines: corrected  store_in_sqlite 0.63
+lines: vague      store_in_sqlite 0.52
+title: Replay, not live
+text: Recorded Jev calls, replayed.
+title: Eight answers
+text: Top label and its probability.
+say: Each sentence comes back with a top label and how sure Jev was. With only eight calls we look at every one, not at a rate. Just the peanut fact and the joke come back above point eight.
+action: Recorded run: s04 cell 3
+text: recorded run on this Mac, s04 cell 3
+
+[44 04-v1run terminal]
+label: BEAT 4 · VERSION ONE RUNS
+text: What the first version did with the real answers
+notes: Our own code has to decide what actually happens, and the simplest version does what the top label says. Here are the same replayed answers through it.
+lines: replay of a recorded run: 8 real Jev calls
+lines: made earlier, not live; key not used here
+lines: ---
+lines: fact       decision        prob code did
+lines: close7     keep_in_context 0.56 keep in prompt
+lines: mango      store_in_sqlite 0.79 write SQLite row
+lines: freezer    keep_in_context 0.42 keep in prompt
+lines: peanut     store_in_sqlite 0.85 write SQLite row
+lines: joke       forget          1.00 drop it
+lines: oneoff     keep_in_context 0.62 keep in prompt
+lines: corrected  store_in_sqlite 0.63 write SQLite row
+lines: vague      store_in_sqlite 0.52 write SQLite row
+title: Replay, not live
+text: Recorded Jev calls, replayed.
+title: What it did
+text: Every label is obeyed.
+say: Everything goes where its label points. The hedged allergy remark at fifty two percent becomes a database row, and so does the mango rule at seventy nine.
+action: Recorded run: s04 cell 3, s04 cell 4
+text: recorded run on this Mac, s04 cell 3, s04 cell 4
+
+[45 04-break terminal]
+label: BEAT 4 · THE BREAK
+text: An unsure peanut answer, built by us, gets summarized away
+notes: Jev's real peanut answer was fine, so to see the failure we have to build an unsure one ourselves. That case is our construction.
+lines: replay of a recorded run: 8 real Jev calls
+lines: made earlier, not live; key not used here
+lines: ---
+lines: $ print("our construction, NOT a Jev answer")
+lines: our construction, NOT a Jev answer
+lines: ---
+lines: fact       decision        prob code did
+lines: peanut_low summarize       0.44 add to summary
+title: Replay, not live
+text: Recorded Jev calls, replayed.
+title: Our construction
+text: This is NOT a Jev answer.
+say: I want to be very clear that this one is ours. We typed those probabilities, and Jev did not misbehave. Its real peanut answer was confident.
+title: Summarized away
+text: Barely ahead, so the label won.
+say: The summary label won by a hair, and our code folded an allergy into a summary. The exact word peanuts can get lost there, and the model was never asked how sure it was.
+action: Recorded run: s04 cell 3, s04 cell 5
+text: recorded run on this Mac, s04 cell 3, s04 cell 5
+
+[46 04-fix code]
+label: BEAT 4 · THE FIX
+text: Below the bar, the agent asks a person
+notes: The fix is a bar. Below it, a person decides, whatever the label says. Here's the first version, and then the one with the bar.
+title: Before
+text: Trust the label.
+say: This was version one. It never looks at the probability.
+text: Before
+icon: tool
+title: The bar
+text: 0.80 is our choice.
+say: Now there's a bar at point eight. That number is ours, and nobody measured it. Below it, the answer is ask a person.
+text: our choice
+icon: tool
+title: Unreadable
+text: A malformed answer asks a person too.
+say: An answer that doesn't add up, or is missing a label, is also sent to a person instead of being trusted.
+text: Unreadable
+icon: tool
+
+[47 04-fixrun terminal]
+label: BEAT 4 · THE RE-RUN
+text: The bar sends six of eight real answers to a person
+notes: Now the same eight replayed answers and our constructed peanut case go through the bar.
+lines: replay of a recorded run: 8 real Jev calls
+lines: made earlier, not live; key not used here
+lines: ---
+lines: peanut_low summarize       0.44 ask a person
+lines: ---
+lines: bar = 0.80 (our chosen threshold)
+lines: close7     keep_in_context 0.56 ask a person
+lines: mango      store_in_sqlite 0.79 ask a person
+lines: freezer    keep_in_context 0.42 ask a person
+lines: peanut     store_in_sqlite 0.85 write SQLite row
+lines: joke       forget          1.00 drop it
+lines: oneoff     keep_in_context 0.62 ask a person
+lines: corrected  store_in_sqlite 0.63 ask a person
+lines: vague      store_in_sqlite 0.52 ask a person
+lines: peanut_low summarize       0.44 ask a person
+lines: ---
+lines: asked a person on 6 of 8 real answers
+title: Replay, not live
+text: Recorded Jev calls, replayed.
+title: Our case, asked
+text: The construction goes to a person.
+say: The unsure peanut case we built now goes to a person, which is what we wanted.
+title: Real answers, barred
+text: Six of eight wait for a person.
+say: Only the real peanut answer and the joke clear the bar. The mango rule sits at seventy nine, just under it. We recorded these sentences twice, and the first time mango scored eighty one and passed, so a pass became a question for a person.
+title: The price
+text: Six of eight real answers.
+say: The price is that even a plain sentence like we close at seven now waits for Lucy. Six of eight real answers land on her desk.
+action: Recorded run: s04 cell 3, s04 cell 6, s04 cell 7
+text: recorded run on this Mac, s04 cell 3, s04 cell 6, s04 cell 7
+
+[48 04-sweep-decide question]
+label: BEAT 4 · PREDICT
+text: If we raise the bar from 0.80 to 0.90, which sentence changes sides?
+notes: Before we look, make a prediction. At point eight, six of the eight sentences go to a person. If we raise the bar to point nine, which sentence changes sides? Say your guess in the chat, and then we'll run the sweep.
+
+[49 04-sweep terminal]
+label: BEAT 4 · SWEEP THE BAR
+text: What every bar would do to the same eight recorded answers
+notes: Is point eight the right bar? We can't know that from eight sentences, but we can see what each bar would do to these same recorded answers. This is arithmetic, with no new Jev calls, and every bar is ours.
+lines: replay of a recorded run: 8 real Jev calls
+lines: made earlier, not live; key not used here
+lines: ---
+lines: arithmetic on 8 recorded answers
+lines: no new Jev calls; every bar is ours
+lines: ---
+lines: bar   asked  peanut_low
+lines: 0.50  1 of 8  asked
+lines: 0.60  3 of 8  asked
+lines: 0.70  5 of 8  asked
+lines: 0.80  6 of 8  asked
+lines: 0.90  7 of 8  asked
+lines: 0.95  7 of 8  asked
+title: Replay, not live
+text: Recorded Jev calls, replayed.
+title: Arithmetic only
+text: No new calls; the bars are ours.
+say: Nothing new is asked of Jev here. We take the eight answers we already have and change only our own number.
+title: Six bars
+text: How many of eight go to a person.
+say: At the lowest bar only one sentence waits. At point eight six wait, and at point nine seven wait, because even the real peanut answer falls under it. The constructed peanut case waits at every bar, as it should.
+action: Recorded run: s04 cell 3, s04 cell 8
+text: recorded run on this Mac, s04 cell 3, s04 cell 8
+
+[50 04-flips terminal]
+label: BEAT 4 · WHO FLIPS
+text: Which sentences change sides between neighboring bars
+notes: A count hides which sentences moved, so here is every sentence that changes sides as the bar rises. These are the same replayed answers.
+lines: replay of a recorded run: 8 real Jev calls
+lines: made earlier, not live; key not used here
+lines: ---
+lines: 0.50 to 0.60: close7, vague
+lines: 0.60 to 0.70: oneoff, corrected
+lines: ---
+lines: 0.70 to 0.80: mango
+lines: ---
+lines: 0.80 to 0.90: peanut
+lines: 0.90 to 0.95: none
+title: Replay, not live
+text: Recorded Jev calls, replayed.
+title: Low bars
+text: The middle sentences flip first.
+say: Between point five and point seven the shaky sentences flip, like the closing time, the hedged allergy remark, the late van and the corrected count.
+title: Mango
+text: Flips at 0.79 versus 0.80.
+say: Mango flips between point seven and point eight, because it scored seventy nine. Our own number decided that one, which is why it should be argued about.
+title: The peanut fact
+text: Flips at 0.85 versus 0.90.
+say: The real peanut answer flips between point eight and point nine, and above that nothing moves, because the joke scored a hundred percent.
+action: Recorded run: s04 cell 3, s04 cell 9
+text: recorded run on this Mac, s04 cell 3, s04 cell 9
+
+[51 04-bars-decide question]
+label: BEAT 4 · YOUR TURN
+text: Pick two bars: one for allergy sentences, one for everything else
+notes: Now it's your turn. A wrong write costs more for an allergy than for a closing time, so choose two bars, a stricter one for the allergy sentences and one for the rest. Use the sweep we just saw, write your two numbers down, and guess how many of the eight will wait for Lucy. You have about five minutes, and then we'll compare with ours.
+
+[52 04-bars-code code]
+label: BEAT 4 · THE TWO VARIABLES
+text: Two numbers to set, then one rule picks the bar per sentence
+notes: This is the cell the class just reasoned about. It has two variables you set, and a small function that picks the bar for each sentence.
+title: Your two bars
+text: Allergy bar and everything else.
+say: These are the two numbers you chose. The values in the file are our reference choice, and they are not a measurement.
+text: your number
+icon: tool
+title: One rule
+text: Allergy sentences get the stricter bar.
+say: The function gives the allergy bar to the two allergy sentences and the other bar to everything else.
+text: One rule
+icon: tool
+
+[53 04-bars-run terminal]
+label: BEAT 4 · OUR REFERENCE RUN
+text: Our two bars on the eight recorded answers, and what it costs Lucy
+notes: Here's our reference choice, a point nine bar for allergies and point eight for the rest. It is ours, and it is not a measurement from Jev.
+lines: replay of a recorded run: 8 real Jev calls
+lines: made earlier, not live; key not used here
+lines: ---
+lines: our reference choice, not a Jev measure
+lines: ---
+lines: fact        bar prob code did
+lines: close7     0.80 0.56 ask a person
+lines: mango      0.80 0.79 ask a person
+lines: freezer    0.80 0.42 ask a person
+lines: peanut     0.90 0.85 ask a person
+lines: joke       0.80 1.00 drop it
+lines: oneoff     0.80 0.62 ask a person
+lines: corrected  0.80 0.63 ask a person
+lines: vague      0.90 0.52 ask a person
+lines: ---
+lines: asked a person on 7 of 8 (one bar: 6)
+title: Replay, not live
+text: Recorded Jev calls, replayed.
+title: Our choice
+text: Reference only, not measured.
+say: Compare this with the two numbers you wrote down. There's no single right pair.
+title: Per sentence
+text: Each sentence and its own bar.
+say: The real peanut answer scored eighty five, so the stricter bar sends it to a person too. Only the joke gets handled without Lucy.
+title: What it costs
+text: Seven of eight, against six.
+say: With one bar six of eight waited, and now seven do. That's the price of the stricter allergy bar, and it lands on Lucy.
+action: Recorded run: s04 cell 10, s04 cell 3
+text: recorded run on this Mac, s04 cell 10, s04 cell 3
+
+[54 04-decide question]
+label: BEAT 4 · YOUR CALL
+text: Mango passed once and failed once. One bar for everything?
+notes: Here's the design decision. The same mango rule scored point eight one in one recording and point seven nine in the next, so it flipped from a pass to a question for Lucy, and a higher bar means fewer quiet mistakes and more work for her. Would you use one bar for everything, or a stricter one for allergies? Take a minute, and we'll hear two answers.
+
+[55 04-takeaway takeaway]
+label: BEAT 4 · TAKEAWAY
+text: Jev gives a label and a probability. Our code owns the bar.
+notes: So the model proposes where a fact should go, and our own code decides what happens. The bar is ours to set, and it decides how much work lands on Lucy.
+
+[56 05-part section]
+label: BEAT 5 · YOUR TURN
+text: Before we close the map, you decide where each rule lives
+action: Five of Lucy's rules, four places to keep them, one 400-token budget.
+notes: Before we close the map, I want you to do the deciding yourselves. Lucy has five rules, and each one has to live somewhere. We'll build her day at the same tight budget as before and see which rules are still there.
+
+[57 05-decide question]
+label: BEAT 5 · YOU DECIDE
+text: Where does each of Lucy's five rules live? Write it down, then predict what survives.
+notes: Here's your turn, and take your time with it. Open the notebook and find the cell where PLACE is filled in. For each of the five rules, choose transcript, pinned record, tool result or summary. Then write down which rules you think are still there once the day is squeezed to four hundred tokens. We'll wait while you do it, and nobody sees your answers but you.
+
+[58 05-build code]
+label: BEAT 5 · THE CHECKER
+text: The checker builds Lucy's day for your placement, then compacts it
+notes: While you finish, here's how the checker works. It's the same layers and the same compact step from earlier, and nothing in it is a model.
+title: Pinned records
+text: Pinned rules join the pinned layer.
+say: Any rule you place as a pinned record goes into the pinned layer, which compact never touches.
+text: pinned layer
+icon: tool
+title: Tool and summary
+text: The others join the conversation.
+say: A rule placed as a tool result or a summary goes into the conversation instead, so compaction can clear it or squeeze it.
+text: Tool and summary
+icon: tool
+
+[59 05-naive terminal]
+label: BEAT 5 · THE NAIVE PLACEMENT
+text: Every rule left in the transcript
+notes: Let's start with the naive answer, where every rule stays exactly where Lucy said it. Then we compact her day to four hundred tokens, same as before.
+lines: NAIVE: all in the transcript
+lines: budget 400, now 93 tokens
+lines: ---
+lines: never mango: LOST
+lines: vanilla: LOST
+lines: inspector: LOST
+lines: ---
+lines: closes 7 pm: kept, 6 pm too
+lines: 15 tubs: kept, 12 tubs too
+title: The same squeeze
+text: Same 400 tokens as section 2.
+title: Three rules lost
+text: Mango, vanilla and the inspector.
+say: Three of the five are gone, and nothing raised an error. The mango rule is one of them, and so is the vanilla supplier.
+title: Two kept
+text: Both kept, with the old value too.
+say: The closing time and the chocolate approval are still there, but only because they have digits. The old six pm and twelve tubs are sitting right beside them.
+action: Recorded run: s05 cell 12
+text: recorded run on this Mac, s05 cell 12
+
+[60 05-why terminal]
+label: BEAT 5 · WHY IT LOST THEM
+text: The summary kept digits, so the words went
+notes: So why those three? The checker can say it for us, because the stand-in summarizer only keeps lines with a digit in them.
+lines: naive: 3 of 5 rules lost
+lines: never mango: has no digit, so the summary
+lines: dropped it
+lines: vanilla: has no digit, so the summary
+lines: dropped it
+lines: inspector: has no digit, so the summary
+lines: dropped it
+lines: ---
+lines: kept only by a digit: closes 7 pm, 15 tubs
+lines: the old value sits beside: closes 7 pm, 15 tubs
+title: Why
+text: No digit, so the summary dropped it.
+title: The lucky two
+text: Kept by a digit, with the old value.
+say: The two that survived were luck, because the summarizer happens to keep digits. A real summary would be a guess too, and we didn't run one.
+action: Recorded run: s05 cell 14
+text: recorded run on this Mac, s05 cell 14
+
+[61 05-reference terminal]
+label: BEAT 5 · OUR REFERENCE
+text: Pin the four rules that cost Lucy money
+notes: Now our answer, and it's ours, so yours may differ. We pinned the four rules that would cost Lucy money if they went missing, and left the inspector's name in a summary.
+lines: REFERENCE (ours): four pinned
+lines: budget 400, now 131 tokens
+lines: ---
+lines: never mango: kept
+lines: closes 7 pm: kept, 6 pm too
+lines: vanilla: kept
+lines: 15 tubs: kept, 12 tubs too
+lines: ---
+lines: inspector: LOST
+title: Same budget
+text: Pinned records add to the total.
+title: Four kept
+text: Mango and vanilla are back.
+say: The mango rule and the vanilla supplier are there now, and so are the two with digits. Pinned rows were never handed to the summary.
+title: One lost
+text: The inspector went with the summary.
+say: The inspector's name is gone, and that was our choice. Pinning it would cost budget on every request, so somebody has to decide it's worth that.
+action: Recorded run: s05 cell 13
+text: recorded run on this Mac, s05 cell 13
+
+[62 05-who question]
+label: BEAT 5 · WHO DECIDES
+text: What would you pin, and who decides what is worth pinning?
+notes: So here's the question to close on. Would you have pinned the inspector's name, and who in the shop decides that? Every pinned row is paid for on every request, so it's a choice someone has to own.
+
+[63 05-map cheat]
+label: LUCY'S MEMORY MAP
+text: Three places filled from our runs, two still open
+notes: So here's the map we filled in today. Each filled line says how that place is read and what makes a fact go away. The last two lines are still open, because we can't inspect the weights, and the hosted session is Tuesday's class.
+lines: Context | Paid per token, cut when full
+lines: Records | Pinned rows, removed on purpose
+lines: Episodic | Retrieval, so it can miss
+lines: Weights | Open: we cannot inspect them
+lines: Hosted session | Open: not our machine, Tuesday
+
+[64 05-takeaway takeaway]
+label: TAKE IT WITH YOU
+text: A rule that must not be lost belongs in a record someone wrote on purpose.
+notes: Okay, back to Lucy's rule about mango. It vanished because it lived only in the conversation, and the conversation is the place that gets cut to fit. A pinned record is a row someone wrote on purpose, and only someone can remove it.
+
+[65 05-homework takeaway]
+label: YOUR HOMEWORK
+text: Move one rule to a different place in the notebook, then predict what survives before you run it.
+notes: So before tomorrow, open the notebook and pick one rule. Change the place it lives, maybe from the conversation to a pinned record. Write down what you think survives, and then run it and see if you were right.
+
+[66 05-community cta]
+label: KEEP BUILDING
+text: Post the rule you moved, and what survived
+action: profrod.ai/community
+notes: And if you want to, post the rule you moved in the community, and tell us what survived and what didn't.
+
+[67 05-outro outro]
+label: UNTIL TOMORROW
+text: Tomorrow
+lines: profrod.ai/book
+lines: profrod.ai/community
+action: Tomorrow: same task, two memories
+notes: Okay, that's it for today, so thank you all for coming. Tomorrow we give the same task to Lucy's file and to a hosted session, and see who holds each memory. See you then.
