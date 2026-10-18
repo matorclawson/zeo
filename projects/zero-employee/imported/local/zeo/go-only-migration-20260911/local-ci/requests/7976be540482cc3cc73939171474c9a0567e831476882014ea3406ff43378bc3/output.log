@@ -1,0 +1,51 @@
+Note: switching to '3a7922f81a4811319acd22108e040fc77bfaba95'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "3a7922f81a4811319acd22108e040fc77bfaba95"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 2bcc12f18f182a69b15cac6a2a24814565e58953
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-offline-approval
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + printf %s c2V0IC1ldW8gcGlwZWZhaWwKdGVzdCAiJChpZCAtdSkiIC1uZSAwCnRlc3QgISAtZSAvdmFyL3J1bi9kb2NrZXIuc29jawp0ZXN0ICEgLWUgL1VzZXJzCnRlc3QgLXogIiR7U1NIX0FVVEhfU09DSzotfSR7R0hfVE9LRU46LX0ke0dJVEhVQl9UT0tFTjotfSR7RE9DS0VSX0FVVEhfQ09ORklHOi19JHtET0NLRVJfSE9TVDotfSIKdGVzdCAiJChnbyB2ZXJzaW9uKSIgPSAnZ28gdmVyc2lvbiBnbzEuMjcuMCBsaW51eC9hcm02NCcKZ28gdGVzdCAtcmFjZSAtY291bnQ9MSAuL2ludGVybmFsL3J1bnRpbWVjdXRvdmVyIC4vY21kL3plby1jdXRvdmVyCm1rZGlyIC1wIGJ1aWxkL29mZmxpbmUtYXBwcm92YWwtcXVhbGlmaWNhdGlvbgpDR09fRU5BQkxFRD0wIEdPT1M9ZGFyd2luIEdPQVJDSD1hcm02NCBnbyBidWlsZCAtdHJpbXBhdGggLWJ1aWxkdmNzPXRydWUgLW8gYnVpbGQvb2ZmbGluZS1hcHByb3ZhbC1xdWFsaWZpY2F0aW9uL3plby1jdXRvdmVyLWRhcndpbi1hcm02NCAuL2NtZC96ZW8tY3V0b3ZlcgpnbyB2ZXJzaW9uIC1tIGJ1aWxkL29mZmxpbmUtYXBwcm92YWwtcXVhbGlmaWNhdGlvbi96ZW8tY3V0b3Zlci1kYXJ3aW4tYXJtNjQKc2hhMjU2c3VtIGJ1aWxkL29mZmxpbmUtYXBwcm92YWwtcXVhbGlmaWNhdGlvbi96ZW8tY3V0b3Zlci1kYXJ3aW4tYXJtNjQKc3RhdHVzPSQoZ2l0IHN0YXR1cyAtLXBvcmNlbGFpbikKdGVzdCAteiAiJHN0YXR1cyIKZWNobyBPRkZMSU5FX0FQUFJPVkFMX0ZPQ1VTRURfUEFTU0VECg== | base64 -d > /tmp/zeo-offline-approval/qualify.sh
+[verification:L8:0s] + printf '%s  %s
+[verification:L9:0s] ' da1a1d7e4d81d1ab5d458457ec613d7bbf5532243299ed3d8a15e87f756949c1 /tmp/zeo-offline-approval/qualify.sh | sha256sum -c -
+[verification:L10:0s] /tmp/zeo-offline-approval/qualify.sh: OK
+[verification:L11:0s] + su -s /bin/bash nobody -c 'set -euo pipefail; export HOME=/tmp/zeo-offline-approval GOCACHE=/tmp/zeo-offline-approval/cache GOMODCACHE=/tmp/zeo-offline-approval/mod; bash /tmp/zeo-offline-approval/qualify.sh'
+[verification:L12:0s] go: downloading golang.org/x/sys v0.47.0
+[verification:L13:12s] ok  	github.com/zeroemployeeorg/zero-employee/internal/runtimecutover	3.340s
+[verification:L14:12s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-cutover	1.008s
+[verification:L15:16s] build/offline-approval-qualification/zeo-cutover-darwin-arm64: go1.27.0
+[verification:L16:16s] 	path	github.com/zeroemployeeorg/zero-employee/cmd/zeo-cutover
+[verification:L17:16s] 	mod	github.com/zeroemployeeorg/zero-employee	v0.0.0-20260912021006-3a7922f81a48	
+[verification:L18:16s] 	dep	golang.org/x/sys	v0.47.0	h1:o7XGOvZQCADBQQ4Y7VNq2dRWQR7JmOUW8Kxx4ZsNgWs=
+[verification:L19:16s] 	build	-buildmode=exe
+[verification:L20:16s] 	build	-compiler=gc
+[verification:L21:16s] 	build	-trimpath=true
+[verification:L22:16s] 	build	CGO_ENABLED=0
+[verification:L23:16s] 	build	GOARCH=arm64
+[verification:L24:16s] 	build	GOOS=darwin
+[verification:L25:16s] 	build	GOARM64=v8.0
+[verification:L26:16s] 	build	vcs=git
+[verification:L27:16s] 	build	vcs.revision=3a7922f81a4811319acd22108e040fc77bfaba95
+[verification:L28:16s] 	build	vcs.time=2026-09-12T02:10:06Z
+[verification:L29:16s] 	build	vcs.modified=false
+[verification:L30:16s] 88d9064375cbce92eae2c93486863952f62ea15780ca640454e307a26f4ef049  build/offline-approval-qualification/zeo-cutover-darwin-arm64
+[verification:L31:16s] OFFLINE_APPROVAL_FOCUSED_PASSED
+

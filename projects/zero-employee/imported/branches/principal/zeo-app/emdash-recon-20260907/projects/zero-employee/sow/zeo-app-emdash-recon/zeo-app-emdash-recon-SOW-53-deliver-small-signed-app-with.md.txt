@@ -1,0 +1,47 @@
+---
+sow: zeo-app-emdash-recon
+n: 53
+schema_rev: 17
+project: zero-employee
+status: HANDOVER
+lifecycle: HANDOVER
+created: '2026-09-09'
+updated: '2026-09-09'
+genre: sow
+done_when: Small signed app with verified optional downloads is published and independently
+  downloaded for Operator review
+restaufwand: 0
+sow_repo: rodriveracom/org-zeroemployeeorg
+work_repo: rodriveracom/zero-employee
+requested_by: operator directive 2026-09-09 signed review application and small installer
+  with public assets
+branch: master/zeo-local-components-20260909
+issue_first: true
+sow_worktree: /Users/rodbot/code/zeroemployeeorg/org-worktrees/principal-zeo-app-emdash-recon-20260907
+supersedes: 52
+work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-worktrees/master-zeo-console-20260907
+---
+
+# Small signed app and verified public downloads delivered
+
+**Created:** 2026-09-09 · **Last-updated:** 2026-09-09 · **Status:** HANDOVER / implementation and signed download delivered; Operator review remains
+
+The Operator’s current decision is implemented: Zeo starts small, and optional on-device voice and notes download only after an explicit choice. The earlier licensing concern was resolved by the Operator; do not reopen it. Public assets are published at https://github.com/profrod-principal/zeo-assets/releases/tag/local-capabilities-v1. The actual GitHub owner is profrod-principal, as recorded in SOW51. The shared signed and notarized runtime is downloaded once, and subsequent installs reuse verified components. Voice requires 625,458,460 bytes, notes 651,919,126 bytes, with the runtime shared. Progress, cancellation, retry, interruption cleanup, exact-size/hash validation, Developer ID authentication and atomic installation are wired to the production runtimes.
+
+## Download for Operator review
+
+https://github.com/rodriveracom/zero-employee/releases/download/zeo-app-v0.4.0-operator-review.2/zeo-app-v0.4.0-operator-review.2.dmg
+
+The new review.2 release is version 0.4.0 build 5, Apple Silicon, macOS 14 or later. The DMG is 4,150,776 bytes, SHA256 8b48e84317d8c473f9a1470c95e204ae62df7a8a76445d210f8721b9a0987ba7. Developer ID Application: Rodrigo Rivera, Team 4CY8NU24K8 signs the app and installer. Apple accepted the app under fc098faf-6bed-40d7-80d3-a598b7dbb4f6 and DMG under 34ce3866-0da5-457f-a6f3-d2b6f787a334. Both tickets are stapled. All four published release assets were independently downloaded and matched the local originals. The downloaded DMG and mounted app passed signature, stapled-ticket and Gatekeeper checks, and the small bundle’s catalog was verified. No optional engine or model weights are bundled. Review.1 remains a historical artifact; it lacks the new downloader.
+
+Open Settings > Add local capabilities. Contextual entry points are Read answer aloud and Create notes on this Mac after a saved meeting. The app never starts these downloads on launch or ordinary text use. The production anonymous downloader installed all assets into an empty isolated folder. A second installation performed no network calls. Actual NeuTTS generated a 3.22-second 24 kHz mono WAV, and Qwen3 generated and persisted transcript-grounded decisions, actions and questions using only downloaded components. This proves execution and grounding, not perceived audio quality. The new UI and generated voice require the Operator’s eyes and ears; the desktop remained locked and no new perceptual approval is claimed.
+
+## Current engineering review and correction of stale PR state
+
+The signed release binds source d30d8e4404a96cbc9420550a6e69f43705fa4fbf. SOW52 assumed PR104 remained open. Live readback showed that another authorized Principal session had closed PR104 at 17:15:27 UTC after consolidating it into PR107, which subsequently merged. PR104’s original description was restored after the stale-state edit; it was not reopened. The feature commit was applied cleanly to current main 35b7d99f29d065c33f9df055dfa4d5051e94f57b on the new owned branch master/zeo-local-components-20260909, candidate 3e00cd82a0b15116ce541cb03c234f0925eb004e. The entire app/ tree is byte-identical between that candidate and the release source, so the signed artifact remains correctly bound. Current review is https://github.com/rodriveracom/zero-employee/pull/108. No protected merge was performed.
+
+Full make verify passed on the release source and again on the current-main candidate, including 1168 Python tests with one existing environment-dependent skip and the Go gates. Native client/capture/component tests and the complete Swift build passed; the playground gate passed. Hosted macos-unit1 passed on the exact PR108 head. ZEO_CI_PROVIDER=local intentionally skips hosted Python, Go and zeo jobs; deep governance also remains skipped by its workflow condition. Do not misreport skipped checks as hosted passes. Source remote containment was verified on origin/master/zeo-local-components-20260909.
+
+Evidence and retained failures: projects/zero-employee/evidence/local-capability-downloads-2026-09-09 and projects/zero-employee/evidence/operator-signed-release-2026-09-09-v2. Private reproducible packaging, authentication and remote-download instruments are under tools/stream-instruments. SOW52 records the corrected codesign syntax, ineffective first tamper fixture and compilation-during-edit refusal. No failed build was released. The installed older application, production runtime, credentials, recordings and standing sessions were not changed.
+
+Implementation and downloadable delivery are complete. The next act belongs to the Operator: review the signed app’s download controls and local voice/notes experience. Any reported problem becomes a new bounded change with new release artifacts. Personal microphone/calendar operation, two-Mac acceptance, sustained business operation and the broader prior native perceptual verdict remain governed by the earlier handover; this delivery does not claim those were newly accepted.

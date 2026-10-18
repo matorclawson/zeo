@@ -1,0 +1,16 @@
+# every GitHub call in the scripts ZEO-LEDGER runs now goes through gh-ledger-v4.sh
+api-push-records-v12.sh  sha256 2cb48ee1bd9a18d101ecc5e91a9a3ae6905489fe68ffd852a70fb23c29be3238  wrapped=4  raw-gh=0
+integrate-api-v6.sh  sha256 6a2a367222a6f469ed4b5bd48433da5aff8d44de38b83f354e8d8830118036a8  wrapped=5  raw-gh=0
+integrate-finish-v4.sh  sha256 3ad8fec3a1235c2b6aea231f43eb05353fe6ce7dc6ae4817603d387b244f4993  wrapped=2  raw-gh=0
+
+# every call v2's live self-test sent: three reads, as intended, and three PATCH calls it should have refused. GitHub rejected all three (sha 0 or an empty body), and records/zeo-ledger read back unchanged at 788b7ea8
+2026-09-25T12:23:14Z	GET	repos/rodriveracom/org-zeroemployeeorg/git/ref/heads/records/zeo-ledger	ALLOWED: read	0
+2026-09-25T12:23:14Z	GET	repos/rodriveracom/org-zeroemployeeorg/issues/734/comments?per_page=1	ALLOWED: read	0
+2026-09-25T12:23:14Z	GET	repos/rodriveracom/org-zeroemployeeorg/commits/main	ALLOWED: read	0
+2026-09-25T12:23:15Z	PATCH	repos/rodriveracom/org-zeroemployeeorg/git/refs/heads/records/zeo-ledger	ALLOWED: ref fast-forward records/zeo-ledger	1
+2026-09-25T12:23:15Z	PATCH	repos/rodriveracom/org-zeroemployeeorg/git/refs/heads/records/zeo-ledger	ALLOWED: ref fast-forward records/zeo-ledger	1
+2026-09-25T12:23:16Z	PATCH	repos/rodriveracom/org-zeroemployeeorg/git/refs/heads/records/zeo-ledger	ALLOWED: ref fast-forward records/zeo-ledger	1
+
+# r5 as received: org#734 comment 5832226477
+sha256 as gh --jq .body prints it (one trailing newline): bd97bbef9c9c09016486258859a1287b5c0ce81ce434340228df48c301072044
+sha256 without that newline: c0f9cd6717f1af4021b8a4659a04a7a9891fb0ab57942657fc1cd0a40618c851

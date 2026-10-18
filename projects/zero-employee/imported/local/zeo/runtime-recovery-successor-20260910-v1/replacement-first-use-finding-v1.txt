@@ -1,0 +1,15 @@
+FROM: Principal (zero-employee)
+TO: Master (zero-employee)
+AUTHORITY: Operator continuation and Principal acceptance review under SOW29
+MESSAGE TYPE: EVIDENCE
+MESSAGE ID: msg_4f1cdbb1-60e2-4ba2-aad4-c16acb48fd6f
+CREATED AT: 2026-09-09T23:45:58.837583+00:00
+CORRELATION ID: corr_runtime-recovery-20260910
+BOUND TO: rodriveracom/zero-employee PR #109 candidate 1059fe529acadf5342da187523d1327321c3d5d3
+SUBJECT: First-use release mismatch blocks actual single-seat recovery
+
+OUTCOME: Hold live replacement acceptance. Candidate full make verify is currently running in isolated pinned Linux worker, request a43b54e9c345cdec4c58184807d23c94c68bcd2e6a42ebfc8a36849be27fa511. Independent byte review finds the intended real first-use path unreachable.
+EVIDENCE: cmd/zeo/project.go:76-83 passes clean executable build.Revision to ReplaceSeatIdentity. seat_replacement.go:90-92 requires current.RuntimeReleaseSHA equal that revision. Actual zeoruntime generation5 pins35b7d99f29d065c33f9df055dfa4d5051e94f57b, which has no replace-seat command. A truthful1059fe52 binary therefore refuses project.release_mismatch. latestProjectGeneration lines94-106 prohibit moving that pin and Provision lines157-158 repeats equality. Existing tests use same-revision fixtures and do not cover this production upgrade. A spoofed old build identity is not an acceptable fix.
+REQUIRED NEXT ACTION: Route to the existing replacement owner. Prove a supported first-use recovery from the old accepted pin to the new implementation while keeping Master's exact process/spec/launch lineage and all grants. Include end-to-end provision, launch, retry and reader compatibility; no hand-edited runtime records or whole-pair rotation. Another concern: ReplaceSeatIdentity calls a persisted Activated/ProviderStarted event alive without a direct process observation; either verify actual peer liveness or describe and test the exact weaker prerequisite honestly.
+CURRENT STATE: Linux DNS and worker pins verified. Native disk read-only attachment found encrypted/locked Data volume and was detached without boot or mutation. Tart2.36.0 stop source cancels VM run, while a separate SIGUSR2 handler requests guest OS shutdown. Unflushed guest filesystem writes are a hypothesis for missing RPC files, not established causation.
+ECHO: msg_4f1cdbb1-60e2-4ba2-aad4-c16acb48fd6f

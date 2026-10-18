@@ -1,0 +1,17 @@
+# Retained review usage after operational recovery
+
+Candidate279f6e53a9249fc408d4df6aa743e774839fa6a1. Full isolated qualification PASSED 2026-09-22T07:45:35.100351Z–08:02:26.650183Z. Qualified signed receipt/source/output/archive verified; guest retired preserving evidence.
+
+Store.ReviewUsage(jobID,profile) is an internal trusted runtime read without an actor route or accounting effect. It requires an operationally closed review job, an absent registered engine, protected grant/job/profile/source agreement, explicit review budget and a single-call profile. It reads historical source admission through organization.ReadReviewRequest. Revoked actor grants remain historical evidence; the live execution ReviewInput checks were not weakened.
+
+The reader opens only request.json, prompt-budget.json, generation-01-intent.json and generation-01-result.json. Private directory/file checks require0700/0600,currentuid,regular single-link files,bounded sizes,no symlinks and canonical compact JSON. It does not enumerate execution files or open backend-key. Rebuilt historical request bytes must match retained wire bytes.
+
+Measurement job/grant/attempt/input/request/profile/engine/count/limits/time bind to the frozen job. Both generation records require that exact measurement digest, request/profile/output policy, ordinal1, phase and matching start time. Intent cannot contain result/finish/failure fields. Result timestamps, elapsed sign, content hash and optional token count consistency are checked. Legacy unbound records refuse.
+
+ReviewUsageObservation retains job revision, provenance hashes, observed time, measured prompt, optional provider input/output/total counts and generation-only elapsed nanoseconds. Transport failure leaves provider counts nil; explicit zero remains explicit. Transport-valid invalid/truncated findings can still have usage. Counts do not imply monetary cost, whole-job duration, settlement authority or refund.
+
+TestReviewUsageSurvivesActorRevocationWithoutSettling uses a real historical source/protected grant, owned child, mocked generation and a seeded launched snapshot with real accounting operations. It kills/joins the child, performs real independent recovery and reads usage after actor revocation. Live/open jobs refuse, ReviewInput still refuses revoked execution, repeat observations match and the entire accounting aggregate is unchanged. Cases cover transport unknown, absent counts, explicit zero, mismatched measurement, legacy unbound record, request/profile/start/finish/elapsed/hash/count contradictions, duplicate JSON, symlink/hardlink/public file. This fixture isolates reader/recovery behavior; it is not native backend or production admission qualification.
+
+Focused usage/prompt/generation tests passed1.159s; budget/recovery1.912s; five socket ruling completion repetitions63.017s; ledger/provider/socket checks passed. All13 race packages passed, including lifecycle72.397s and service94.379s. Six Darwin cross-compiles and full make verify GREEN passed. Cross-compilation is not native execution.
+
+Both #717/#719 remain incomplete. Next is the separately authorized usage-only journal writer, preserving closed job/outbox and historical admission with exact replay and correction lineage. Whole-job time, pricing, panels/synthesis/retry costs and production observer/queue/worker integration remain. Ledger/mirror/distillation/retention and native/recovery/operator acceptance remain. No merge, activation, controller retry or reserved operator act occurred. Original operator checkout untouched.

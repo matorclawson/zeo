@@ -1,0 +1,757 @@
+diff --git a/docs/work-ledger-lane-query.md b/docs/work-ledger-lane-query.md
+index 9c7e8b10..8bdf1c22 100644
+--- a/docs/work-ledger-lane-query.md
++++ b/docs/work-ledger-lane-query.md
+@@ -103,3 +103,32 @@ This diagnostic census does not establish private record custody, complete
+ claim ancestry or permission to act. A stable actor observation still needs the
+ existing ownership lock and independent canonical admission/endpoint checks.
+ Legacy markers cannot supply missing packet or seat attribution.
++
++ReadOwnershipEvidence is a separate, stronger retained-evidence reader for the
++actor projection. It requires private canonical claim files, contiguous epochs,
++matching claim identities and predecessor links, and valid recorded transition
++shapes. It validates every retained epoch before returning the head, reading a
++bounded batch of directory entries and one claim at a time. A SHA256 digest binds
++the key and the length-delimited retained bytes. Unsafe files, missing epochs,
++changed predecessors, unknown fields and ambiguous legacy/modern first epochs
++refuse without quarantine or repair.
++
++A private legacy marker may supply the virtual first epoch; legacy_origin remains
++explicit and missing seat/packet attribution stays absent. The caller must hold
++the existing ownership lock for a stable snapshot. This evidence reader does not
++prove historical external grants or current permission: current canonical packet,
++session, binding and endpoint checks remain required before naming a permitted
++actor or admitting an effect.
++
++ReadBindingEvidence supplies private canonical binding-history evidence for the
++same future actor projection. It checks every event's filename and bytes before
++projecting, and rejects missing predecessors, cross-seat supersession or skipped
++lease epochs. Initial epochs retain the existing journal's allowed baseline.
++The digest binds the project configuration and all retained events. Revoked and
++expired current bindings remain visible as facts, rather than being silently
++removed or presented as permission. Existing status/mutation readers retain their
++compatibility behavior. The stricter reader performs no quarantine or projection
++writes and requires the caller's existing binding lock for a stable snapshot.
++It still needs current session, packet, ownership and endpoint checks. Its history
++replay retains the existing linear memory/time cost; this is not a constant-cost
++boot claim.
+diff --git a/internal/organization/binding_evidence.go b/internal/organization/binding_evidence.go
+new file mode 100644
+index 00000000..771cf0af
+--- /dev/null
++++ b/internal/organization/binding_evidence.go
+@@ -0,0 +1,101 @@
++package organization
++
++import (
++	"context"
++	"crypto/sha256"
++	"encoding/hex"
++	"errors"
++	"fmt"
++	"io"
++	"os"
++	"path/filepath"
++	"sort"
++	"strings"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/seatprofile"
++)
++
++// BindingEvidence retains revoked/expired current bindings as data. It proves
++// private canonical history and its projection, not live endpoint ownership or
++// permission to act. The caller must independently check those current facts.
++type BindingEvidence struct {
++	Schema  string  `json:"schema"`
++	Project Project `json:"project"`
++	Status  Status  `json:"status"`
++	Events  int     `json:"events"`
++	Digest  string  `json:"digest"`
++}
++
++// ReadBindingEvidence requires the caller's binding lock for a stable snapshot.
++// It performs no quarantine, repair, projection write or lock creation. The
++// existing status API retains its compatibility behavior; this stricter reader
++// rejects unsafe custody, filename aliases and incomplete supersession chains.
++func (s Store) ReadBindingEvidence(ctx context.Context, p Project) (BindingEvidence, error) {
++	if err := ValidateProject(p); err != nil {
++		return BindingEvidence{}, err
++	}
++	if err := ctx.Err(); err != nil {
++		return BindingEvidence{}, err
++	}
++	if err := seatprofile.ValidatePrivateDirectory(s.Root); err != nil {
++		return BindingEvidence{}, err
++	}
++	p.Seats = append([]string(nil), p.Seats...)
++	dir := filepath.Join(s.Root, "binding-events")
++	_, err := os.Lstat(dir)
++	if err != nil && !errors.Is(err, os.ErrNotExist) {
++		return BindingEvidence{}, err
++	}
++	var entries []os.DirEntry
++	if err == nil {
++		if err := seatprofile.ValidatePrivateDirectory(dir); err != nil {
++			return BindingEvidence{}, err
++		}
++		entries, err = os.ReadDir(dir)
++		if err != nil {
++			return BindingEvidence{}, err
++		}
++	}
++	h := sha256.New()
++	io.WriteString(h, "zeo.binding-evidence/v1\x00")
++	add := func(raw []byte) { fmt.Fprintf(h, "%d:", len(raw)); h.Write(raw) }
++	projectBytes, err := canonical(p)
++	if err != nil {
++		return BindingEvidence{}, err
++	}
++	add(projectBytes)
++	var events []BindingEvent
++	// ReadDir order is deterministic; it is also made explicit for the digest.
++	sort.Slice(entries, func(i, j int) bool { return entries[i].Name() < entries[j].Name() })
++	for _, entry := range entries {
++		if err := ctx.Err(); err != nil {
++			return BindingEvidence{}, err
++		}
++		name := entry.Name()
++		id := strings.TrimSuffix(name, ".json")
++		if entry.IsDir() || name != id+".json" || validateRecordID(id) != nil {
++			return BindingEvidence{}, errors.New("organization.binding_evidence_invalid")
++		}
++		var event BindingEvent
++		if err := readPrivateWorkRecord(filepath.Join(dir, name), &event); err != nil {
++			return BindingEvidence{}, err
++		}
++		if event.EventID != id || event.Validate(p) != nil {
++			return BindingEvidence{}, errors.New("organization.binding_evidence_invalid")
++		}
++		raw, err := canonical(event)
++		if err != nil {
++			return BindingEvidence{}, err
++		}
++		add(raw)
++		events = append(events, event)
++	}
++	projected, err := s.projectBindingEvents(events, false, true)
++	if err != nil {
++		return BindingEvidence{}, err
++	}
++	if err := ctx.Err(); err != nil {
++		return BindingEvidence{}, err
++	}
++	return BindingEvidence{Schema: "zeo.binding-evidence/v1", Project: p, Status: Status{ProjectID: p.ProjectID, Bindings: projected}, Events: len(events), Digest: "sha256:" + hex.EncodeToString(h.Sum(nil))}, nil
++}
+diff --git a/internal/organization/binding_evidence_test.go b/internal/organization/binding_evidence_test.go
+new file mode 100644
+index 00000000..ece2c6b5
+--- /dev/null
++++ b/internal/organization/binding_evidence_test.go
+@@ -0,0 +1,129 @@
++package organization
++
++import (
++	"bytes"
++	"context"
++	"os"
++	"path/filepath"
++	"reflect"
++	"testing"
++)
++
++func bindingEvidenceFixture(t *testing.T) (Store, Project, BindingEvent) {
++	t.Helper()
++	s := privateEvidenceStore(t, Store{Root: t.TempDir()})
++	p := project()
++	first := binding("a-first", "master", "capsule-first", 101)
++	first.LeaseEpoch = 7 // Existing journals permit an initial epoch other than one.
++	if receipt, err := s.Bind(p, first); err != nil || receipt.Decision != "AUTHORIZED" {
++		t.Fatal(receipt, err)
++	}
++	second := binding("b-second", "master", "capsule-second", 102)
++	second.LeaseEpoch = 8
++	second.SupersedesEventID = first.EventID
++	second.RecordedAt = "2026-08-31T00:00:01Z"
++	second.ExpiresAt = "2026-08-31T00:01:00Z"
++	second.Revoked = true
++	if receipt, err := s.Bind(p, second); err != nil || receipt.Decision != "AUTHORIZED" {
++		t.Fatal(receipt, err)
++	}
++	return s, p, second
++}
++
++func TestBindingEvidenceRetainsPrivateHistoryAndRevokedExpiredFacts(t *testing.T) {
++	s, p, second := bindingEvidenceFixture(t)
++	projection := filepath.Join(s.Root, "organization-projection.sqlite")
++	before, err := os.ReadFile(projection)
++	if err != nil {
++		t.Fatal(err)
++	}
++	expected, err := s.InspectStatus(p)
++	if err != nil {
++		t.Fatal(err)
++	}
++	evidence, err := s.ReadBindingEvidence(context.Background(), p)
++	if err != nil || evidence.Events != 2 || evidence.Digest == "" || !reflect.DeepEqual(evidence.Status, expected) || len(evidence.Status.Bindings) != 1 || evidence.Status.Bindings[0] != second {
++		t.Fatal("lost binding evidence", evidence, err)
++	}
++	again, err := s.ReadBindingEvidence(context.Background(), p)
++	if err != nil || !reflect.DeepEqual(evidence, again) {
++		t.Fatal("unstable evidence", err)
++	}
++	p.Seats[0] = "changed"
++	if evidence.Project.Seats[0] == "changed" {
++		t.Fatal("project aliases caller")
++	}
++	after, err := os.ReadFile(projection)
++	if err != nil || !bytes.Equal(before, after) {
++		t.Fatal("read rewrote projection", err)
++	}
++	mustNotExist(t, "binding evidence quarantine", filepath.Join(s.Root, "quarantine"))
++}
++
++func TestBindingEvidenceRefusesUnreturnedHistoryAndUnsafeCustody(t *testing.T) {
++	for _, mode := range []string{"missing-predecessor", "old-corruption", "wrong-epoch", "cross-seat", "alias", "mode", "symlink", "hardlink", "directory"} {
++		t.Run(mode, func(t *testing.T) {
++			s, p, second := bindingEvidenceFixture(t)
++			dir := filepath.Join(s.Root, "binding-events")
++			path := filepath.Join(dir, second.EventID+".json")
++			var err error
++			switch mode {
++			case "missing-predecessor":
++				err = os.Remove(filepath.Join(dir, "a-first.json"))
++			case "old-corruption":
++				err = os.WriteFile(filepath.Join(dir, "a-first.json"), []byte("broken"), 0600)
++			case "wrong-epoch", "cross-seat":
++				if mode == "wrong-epoch" {
++					second.LeaseEpoch = 9
++				} else {
++					second.Seat = "principal"
++				}
++				raw, _ := canonical(second)
++				err = os.WriteFile(path, raw, 0600)
++			case "alias":
++				err = os.Rename(path, filepath.Join(dir, "alias.json"))
++			case "mode":
++				err = os.Chmod(path, 0644)
++			case "directory":
++				err = os.Chmod(dir, 0755)
++			case "symlink":
++				target := filepath.Join(t.TempDir(), "binding.json")
++				raw, _ := canonical(second)
++				if err := os.WriteFile(target, raw, 0600); err != nil {
++					t.Fatal(err)
++				}
++				if err := os.Remove(path); err != nil {
++					t.Fatal(err)
++				}
++				err = os.Symlink(target, path)
++			case "hardlink":
++				err = os.Link(path, filepath.Join(t.TempDir(), "linked.json"))
++			}
++			if err != nil {
++				t.Fatal(err)
++			}
++			evidence, err := s.ReadBindingEvidence(context.Background(), p)
++			if err == nil || !reflect.DeepEqual(evidence, BindingEvidence{}) {
++				t.Fatal("partial unsafe evidence returned", evidence, err)
++			}
++			mustNotExist(t, "binding read quarantine", filepath.Join(s.Root, "quarantine"))
++		})
++	}
++}
++
++func TestBindingEvidenceEmptyAndCancelledReadsCreateNothing(t *testing.T) {
++	s := privateEvidenceStore(t, Store{Root: t.TempDir()})
++	evidence, err := s.ReadBindingEvidence(context.Background(), project())
++	if err != nil || evidence.Events != 0 || len(evidence.Status.Bindings) != 0 {
++		t.Fatal(evidence, err)
++	}
++	ctx, cancel := context.WithCancel(context.Background())
++	cancel()
++	if _, err := s.ReadBindingEvidence(ctx, project()); err == nil {
++		t.Fatal("cancellation ignored")
++	}
++	entries, err := os.ReadDir(s.Root)
++	if err != nil || len(entries) != 0 {
++		t.Fatal("read created journal artifacts", entries, err)
++	}
++}
+diff --git a/internal/organization/organization.go b/internal/organization/organization.go
+index 739bb641..5b710558 100644
+--- a/internal/organization/organization.go
++++ b/internal/organization/organization.go
+@@ -367,6 +367,10 @@ func (s Store) readBindings(p Project, quarantine bool) ([]BindingEvent, error)
+ 		}
+ 		events = append(events, event)
+ 	}
++	return s.projectBindingEvents(events, quarantine, false)
++}
++
++func (s Store) projectBindingEvents(events []BindingEvent, quarantine, strict bool) ([]BindingEvent, error) {
+ 	sort.Slice(events, func(i, j int) bool {
+ 		left, leftErr := time.Parse(time.RFC3339Nano, events[i].RecordedAt)
+ 		right, rightErr := time.Parse(time.RFC3339Nano, events[j].RecordedAt)
+@@ -380,6 +384,12 @@ func (s Store) readBindings(p Project, quarantine bool) ([]BindingEvent, error)
+ 	})
+ 	active := map[string]BindingEvent{}
+ 	for _, event := range events {
++		if strict {
++			prior, present := active[event.Seat]
++			if (!present && event.SupersedesEventID != "") || (present && (event.SupersedesEventID != prior.EventID || event.LeaseEpoch != prior.LeaseEpoch+1)) {
++				return nil, errors.New("organization.binding_evidence_invalid")
++			}
++		}
+ 		if event.SupersedesEventID != "" {
+ 			for seat, prior := range active {
+ 				if prior.EventID == event.SupersedesEventID {
+diff --git a/internal/organization/ownership_evidence.go b/internal/organization/ownership_evidence.go
+new file mode 100644
+index 00000000..1ef6dc57
+--- /dev/null
++++ b/internal/organization/ownership_evidence.go
+@@ -0,0 +1,222 @@
++package organization
++
++import (
++	"context"
++	"crypto/sha256"
++	"encoding/hex"
++	"errors"
++	"fmt"
++	"io"
++	"os"
++	"path/filepath"
++	"strconv"
++	"strings"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/seatprofile"
++	"golang.org/x/sys/unix"
++)
++
++// OwnershipEvidence binds the private retained claim chain, not current actor
++// permission. LegacyOrigin explicitly preserves incomplete legacy attribution.
++type OwnershipEvidence struct {
++	Schema       string         `json:"schema"`
++	Head         OwnershipClaim `json:"head"`
++	Claims       uint64         `json:"claims"`
++	LegacyOrigin bool           `json:"legacy_origin"`
++	Digest       string         `json:"digest"`
++}
++
++// ReadOwnershipEvidence is read-only and must run under the caller's existing
++// ownership lock when a stable snapshot is required. It neither reacquires the
++// lock nor creates one. Canonical private bytes, contiguous epochs, predecessor
++// links and recorded identities are checked before returning any head. Current
++// binding, packet, session and endpoint admission remain separate requirements.
++func (s Store) ReadOwnershipEvidence(ctx context.Context, key string) (OwnershipEvidence, bool, error) {
++	if err := validateOwnershipKey(key); err != nil {
++		return OwnershipEvidence{}, false, err
++	}
++	if !filepath.IsAbs(s.Root) {
++		return OwnershipEvidence{}, false, ErrOwnershipClaimUnreadable
++	}
++	if err := seatprofile.ValidatePrivateDirectory(s.Root); err != nil {
++		return OwnershipEvidence{}, false, err
++	}
++	if err := ctx.Err(); err != nil {
++		return OwnershipEvidence{}, false, err
++	}
++	dir, err := s.ownershipClaimsDir(key)
++	if err != nil {
++		return OwnershipEvidence{}, false, err
++	}
++	var count, max uint64
++	if err := s.privateOwnershipParents(dir); err == nil {
++		file, err := os.OpenFile(dir, os.O_RDONLY|unix.O_DIRECTORY|unix.O_NOFOLLOW, 0)
++		if err != nil {
++			return OwnershipEvidence{}, false, err
++		}
++		defer file.Close()
++		for {
++			if err := ctx.Err(); err != nil {
++				return OwnershipEvidence{}, false, err
++			}
++			entries, readErr := file.ReadDir(128)
++			for _, entry := range entries {
++				// Nested keys are separate namespaces, not claims of this key.
++				if entry.IsDir() && filepath.Ext(entry.Name()) != ".json" {
++					continue
++				}
++				name := entry.Name()
++				epoch, err := strconv.ParseUint(strings.TrimSuffix(name, ".json"), 10, 64)
++				if err != nil || epoch == 0 || name != strconv.FormatUint(epoch, 10)+".json" || entry.IsDir() {
++					return OwnershipEvidence{}, false, ErrOwnershipClaimUnreadable
++				}
++				count++
++				if epoch > max {
++					max = epoch
++				}
++			}
++			if errors.Is(readErr, io.EOF) {
++				break
++			}
++			if readErr != nil {
++				return OwnershipEvidence{}, false, readErr
++			}
++		}
++	} else if !errors.Is(err, os.ErrNotExist) {
++		return OwnershipEvidence{}, false, err
++	}
++	legacy, legacyBytes, hasLegacy, err := s.privateLegacyOwnership(key)
++	if err != nil {
++		return OwnershipEvidence{}, false, err
++	}
++	if count == 0 && !hasLegacy {
++		if err := ctx.Err(); err != nil {
++			return OwnershipEvidence{}, false, err
++		}
++		return OwnershipEvidence{}, false, nil
++	}
++	// A retained legacy marker is the virtual first epoch. A modern epoch1 and
++	// a legacy marker together are ambiguous evidence, even if their text agrees.
++	if count != max && (!hasLegacy || max == 0 || count != max-1) {
++		return OwnershipEvidence{}, false, ErrOwnershipClaimUnreadable
++	}
++	if hasLegacy && count > 0 && count == max {
++		return OwnershipEvidence{}, false, ErrOwnershipClaimUnreadable
++	}
++	h := sha256.New()
++	io.WriteString(h, "zeo.ownership-evidence/v1\x00")
++	add := func(raw []byte) { fmt.Fprintf(h, "%d:", len(raw)); h.Write(raw) }
++	add([]byte(key))
++	evidence := OwnershipEvidence{Schema: "zeo.ownership-evidence/v1", LegacyOrigin: hasLegacy}
++	prior := OwnershipClaim{}
++	start := uint64(1)
++	if hasLegacy {
++		prior = legacy
++		evidence.Head = legacy
++		evidence.Claims = 1
++		start = 2
++		add(legacyBytes)
++	}
++	for epoch := start; epoch <= max && count > 0; epoch++ {
++		if err := ctx.Err(); err != nil {
++			return OwnershipEvidence{}, false, err
++		}
++		var claim OwnershipClaim
++		if err := readPrivateWorkRecord(filepath.Join(dir, strconv.FormatUint(epoch, 10)+".json"), &claim); err != nil {
++			return OwnershipEvidence{}, false, err
++		}
++		holder := claim.SessionID
++		if holder == "" {
++			holder = claim.ReleaseKind
++		}
++		if claim.SchemaVersion != SchemaVersion || claim.OwnershipKey != key || claim.Epoch != epoch || claim.ClaimID != ownershipClaimID(key, epoch, holder, claim.State) || claim.SupersedesClaimID != prior.ClaimID || validateRecordID(claim.PacketID) != nil || validateRecordID(claim.Seat) != nil {
++			return OwnershipEvidence{}, false, ErrOwnershipClaimUnreadable
++		}
++		if _, err := parseRecordedTime(claim.RecordedAt); err != nil {
++			return OwnershipEvidence{}, false, ErrOwnershipClaimUnreadable
++		}
++		switch claim.State {
++		case OwnershipHeld:
++			if validateRecordID(claim.SessionID) != nil || (claim.ReleaseKind != "" && claim.ReleaseKind != ReleaseHandover) {
++				return OwnershipEvidence{}, false, ErrOwnershipClaimUnreadable
++			}
++			if (prior.State == OwnershipHeld) != (claim.ReleaseKind == ReleaseHandover) {
++				return OwnershipEvidence{}, false, ErrOwnershipClaimUnreadable
++			}
++		case OwnershipReleased:
++			if prior.State != OwnershipHeld || claim.SessionID != "" || (claim.ReleaseKind != ReleaseGraceful && claim.ReleaseKind != ReleaseReclaim) {
++				return OwnershipEvidence{}, false, ErrOwnershipClaimUnreadable
++			}
++		default:
++			return OwnershipEvidence{}, false, ErrOwnershipClaimUnreadable
++		}
++		raw, err := canonical(claim)
++		if err != nil {
++			return OwnershipEvidence{}, false, err
++		}
++		add(raw)
++		evidence.Claims++
++		evidence.Head = claim
++		prior = claim
++		if epoch == max {
++			break
++		} // Avoid wrapping the uint64 iterator.
++	}
++	if err := ctx.Err(); err != nil {
++		return OwnershipEvidence{}, false, err
++	}
++	evidence.Digest = "sha256:" + hex.EncodeToString(h.Sum(nil))
++	return evidence, true, nil
++}
++
++func (s Store) privateOwnershipParents(path string) error {
++	relative, err := filepath.Rel(s.Root, path)
++	if err != nil || !filepath.IsLocal(relative) {
++		return ErrOwnershipClaimUnreadable
++	}
++	current := s.Root
++	for _, part := range strings.Split(relative, string(filepath.Separator)) {
++		current = filepath.Join(current, part)
++		if _, err := os.Lstat(current); err != nil {
++			return err
++		}
++		if err := seatprofile.ValidatePrivateDirectory(current); err != nil {
++			return err
++		}
++	}
++	return nil
++}
++
++func (s Store) privateLegacyOwnership(key string) (OwnershipClaim, []byte, bool, error) {
++	path, err := s.legacyOwnershipPath(key)
++	if err != nil {
++		return OwnershipClaim{}, nil, false, err
++	}
++	if err := s.privateOwnershipParents(filepath.Dir(path)); errors.Is(err, os.ErrNotExist) {
++		return OwnershipClaim{}, nil, false, nil
++	} else if err != nil {
++		return OwnershipClaim{}, nil, false, err
++	}
++	file, err := os.OpenFile(path, os.O_RDONLY|unix.O_NOFOLLOW|unix.O_NONBLOCK, 0)
++	if errors.Is(err, os.ErrNotExist) {
++		return OwnershipClaim{}, nil, false, nil
++	}
++	if err != nil {
++		return OwnershipClaim{}, nil, false, err
++	}
++	defer file.Close()
++	var st unix.Stat_t
++	if unix.Fstat(int(file.Fd()), &st) != nil || st.Mode&unix.S_IFMT != unix.S_IFREG || st.Mode&0777 != 0600 || st.Uid != uint32(os.Geteuid()) || st.Nlink != 1 {
++		return OwnershipClaim{}, nil, false, ErrOwnershipClaimUnreadable
++	}
++	raw, err := io.ReadAll(io.LimitReader(file, maxIdentifierBytes+3))
++	if err != nil || len(raw) > maxIdentifierBytes+2 {
++		return OwnershipClaim{}, nil, false, ErrOwnershipClaimUnreadable
++	}
++	session := strings.TrimSpace(string(raw))
++	if validateRecordID(session) != nil {
++		return OwnershipClaim{}, nil, false, ErrOwnershipClaimUnreadable
++	}
++	claim := OwnershipClaim{SchemaVersion: SchemaVersion, OwnershipKey: key, Epoch: 1, SessionID: session, State: OwnershipHeld, ClaimID: ownershipClaimID(key, 1, session, OwnershipHeld)}
++	return claim, raw, true, nil
++}
+diff --git a/internal/organization/ownership_evidence_test.go b/internal/organization/ownership_evidence_test.go
+new file mode 100644
+index 00000000..1eaaebd4
+--- /dev/null
++++ b/internal/organization/ownership_evidence_test.go
+@@ -0,0 +1,216 @@
++package organization
++
++import (
++	"context"
++	"encoding/json"
++	"os"
++	"path/filepath"
++	"reflect"
++	"testing"
++)
++
++func privateEvidenceStore(t *testing.T, s Store) Store {
++	t.Helper()
++	root, err := filepath.EvalSymlinks(s.Root)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := os.Chmod(root, 0700); err != nil {
++		t.Fatal(err)
++	}
++	s.Root = root
++	return s
++}
++
++func ownershipEvidenceFixture(t *testing.T) (Store, WorkPacket) {
++	t.Helper()
++	s, p, b, packet := ownershipFixture(t, "evidence")
++	s = privateEvidenceStore(t, s)
++	first := sessionFor(b, packet, "first-session", "2026-09-22T00:00:00Z")
++	if receipt, err := s.OpenSession(p, packet, first, b.CapsuleID, b.GitHubSubjectID); err != nil || receipt.Decision != "AUTHORIZED" {
++		t.Fatal(receipt, err)
++	}
++	if receipt, err := s.CloseSession(p, packet, first, 1, b.CapsuleID, b.GitHubSubjectID, "2026-09-22T00:01:00Z"); err != nil || receipt.Decision != "AUTHORIZED" {
++		t.Fatal(receipt, err)
++	}
++	second := sessionFor(b, packet, "second-session", "2026-09-22T00:02:00Z")
++	if receipt, err := s.OpenSession(p, packet, second, b.CapsuleID, b.GitHubSubjectID); err != nil || receipt.Decision != "AUTHORIZED" {
++		t.Fatal(receipt, err)
++	}
++	return s, packet
++}
++
++func TestOwnershipEvidenceVerifiesWholePrivateChainWithoutMutation(t *testing.T) {
++	s, packet := ownershipEvidenceFixture(t)
++	expected, present, err := s.InspectOwnershipStatusFor(packet.OwnershipKey)
++	if err != nil || !present {
++		t.Fatal(err)
++	}
++	evidence, present, err := s.ReadOwnershipEvidence(context.Background(), packet.OwnershipKey)
++	if err != nil || !present || evidence.Schema != "zeo.ownership-evidence/v1" || evidence.Claims != 3 || evidence.LegacyOrigin || evidence.Digest == "" || !reflect.DeepEqual(evidence.Head, expected) {
++		t.Fatal("incomplete ownership evidence", evidence, err)
++	}
++	again, present, err := s.ReadOwnershipEvidence(context.Background(), packet.OwnershipKey)
++	if err != nil || !present || !reflect.DeepEqual(again, evidence) {
++		t.Fatal("read changed evidence", err)
++	}
++	mustNotExist(t, "read-only evidence quarantine", filepath.Join(s.Root, "quarantine"))
++	ctx, cancel := context.WithCancel(context.Background())
++	cancel()
++	if _, _, err := s.ReadOwnershipEvidence(ctx, packet.OwnershipKey); err == nil {
++		t.Fatal("cancellation ignored")
++	}
++	empty := privateEvidenceStore(t, Store{Root: t.TempDir()})
++	if _, present, err := empty.ReadOwnershipEvidence(context.Background(), "missing"); err != nil || present {
++		t.Fatal("missing ownership invented", present, err)
++	}
++	mustNotExist(t, "empty read created claims", filepath.Join(empty.Root, "ownership-claims"))
++	mustNotExist(t, "empty read created lock", filepath.Join(empty.Root, ".ownership.lock"))
++}
++
++func TestOwnershipEvidenceRejectsCorruptionOutsideHeadAndUnsafeCustody(t *testing.T) {
++	for _, mode := range []string{"missing-first", "missing-middle", "old-corruption", "predecessor", "identity", "key", "unknown-field", "permissions", "symlink", "hardlink", "directory"} {
++		t.Run(mode, func(t *testing.T) {
++			s, packet := ownershipEvidenceFixture(t)
++			dir, _ := s.ownershipClaimsDir(packet.OwnershipKey)
++			path := filepath.Join(dir, "3.json")
++			raw, err := os.ReadFile(path)
++			if err != nil {
++				t.Fatal(err)
++			}
++			switch mode {
++			case "missing-first":
++				err = os.Remove(filepath.Join(dir, "1.json"))
++			case "missing-middle":
++				err = os.Remove(filepath.Join(dir, "2.json"))
++			case "old-corruption":
++				err = os.WriteFile(filepath.Join(dir, "1.json"), []byte("broken"), 0600)
++			case "permissions":
++				err = os.Chmod(path, 0644)
++			case "directory":
++				err = os.Chmod(dir, 0755)
++			case "symlink":
++				target := filepath.Join(t.TempDir(), "claim.json")
++				if err := os.WriteFile(target, raw, 0600); err != nil {
++					t.Fatal(err)
++				}
++				if err := os.Remove(path); err != nil {
++					t.Fatal(err)
++				}
++				err = os.Symlink(target, path)
++			case "hardlink":
++				err = os.Link(path, filepath.Join(t.TempDir(), "linked.json"))
++			default:
++				var claim OwnershipClaim
++				var fields map[string]any
++				if json.Unmarshal(raw, &fields) != nil || json.Unmarshal(raw, &claim) != nil {
++					t.Fatal("fixture")
++				}
++				var changedValue any = claim
++				switch mode {
++				case "predecessor":
++					claim.SupersedesClaimID = "wrong"
++				case "identity":
++					claim.ClaimID = "wrong"
++				case "key":
++					claim.OwnershipKey = "other"
++				case "unknown-field":
++					fields["caller_authority"] = "operator"
++				}
++				changedValue = claim
++				if mode == "unknown-field" {
++					changedValue = fields
++				}
++				changed, encodeErr := canonical(changedValue)
++				if encodeErr != nil {
++					t.Fatal(encodeErr)
++				}
++				err = os.WriteFile(path, changed, 0600)
++			}
++			if err != nil {
++				t.Fatal(err)
++			}
++			evidence, present, err := s.ReadOwnershipEvidence(context.Background(), packet.OwnershipKey)
++			if err == nil || present || !reflect.DeepEqual(evidence, OwnershipEvidence{}) {
++				t.Fatal("unsafe ownership evidence returned", evidence, err)
++			}
++			mustNotExist(t, "diagnostic quarantine", filepath.Join(s.Root, "quarantine"))
++		})
++	}
++}
++
++func TestOwnershipEvidenceRetainsLegacyOriginThroughRelease(t *testing.T) {
++	s, p, b, packet := ownershipFixture(t, "legacy-evidence")
++	s = privateEvidenceStore(t, s)
++	path, _ := s.legacyOwnershipPath(packet.OwnershipKey)
++	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(path, []byte("old-session\n"), 0600); err != nil {
++		t.Fatal(err)
++	}
++	legacy, present, err := s.ReadOwnershipEvidence(context.Background(), packet.OwnershipKey)
++	if err != nil || !present || !legacy.LegacyOrigin || legacy.Claims != 1 || legacy.Head.Seat != "" || legacy.Head.PacketID != "" {
++		t.Fatal("legacy attribution invented", legacy, err)
++	}
++	session := sessionFor(b, packet, "old-session", "2026-09-22T00:00:00Z")
++	if receipt, err := s.CloseSession(p, packet, session, 1, b.CapsuleID, b.GitHubSubjectID, "2026-09-22T00:01:00Z"); err != nil || receipt.Decision != "AUTHORIZED" {
++		t.Fatal(receipt, err)
++	}
++	released, present, err := s.ReadOwnershipEvidence(context.Background(), packet.OwnershipKey)
++	if err != nil || !present || !released.LegacyOrigin || released.Claims != 2 || released.Head.State != OwnershipReleased || released.Digest == legacy.Digest {
++		t.Fatal("legacy chain lost", released, err)
++	}
++	if err := os.Remove(path); err != nil {
++		t.Fatal(err)
++	}
++	if _, present, err := s.ReadOwnershipEvidence(context.Background(), packet.OwnershipKey); err == nil || present {
++		t.Fatal("missing legacy predecessor hidden", err)
++	}
++}
++
++func TestOwnershipEvidenceLegacyDigestBindsKeyAndRefusesAmbiguity(t *testing.T) {
++	s := privateEvidenceStore(t, Store{Root: t.TempDir()})
++	var prior string
++	for _, key := range []string{"first", "second"} {
++		path, _ := s.legacyOwnershipPath(key)
++		if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
++			t.Fatal(err)
++		}
++		if err := os.WriteFile(path, []byte("same-session\n"), 0600); err != nil {
++			t.Fatal(err)
++		}
++		evidence, present, err := s.ReadOwnershipEvidence(context.Background(), key)
++		if err != nil || !present || evidence.Digest == prior {
++			t.Fatal("legacy key not bound", err)
++		}
++		prior = evidence.Digest
++	}
++	modern, packet := ownershipEvidenceFixture(t)
++	path, _ := modern.legacyOwnershipPath(packet.OwnershipKey)
++	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(path, []byte("first-session\n"), 0600); err != nil {
++		t.Fatal(err)
++	}
++	if _, present, err := modern.ReadOwnershipEvidence(context.Background(), packet.OwnershipKey); err == nil || present {
++		t.Fatal("ambiguous first epoch accepted", err)
++	}
++	mustNotExist(t, "ambiguity quarantine", filepath.Join(modern.Root, "quarantine"))
++}
++
++func TestOwnershipEvidenceAndBindingEvidenceRefusePublicRoot(t *testing.T) {
++	s := privateEvidenceStore(t, Store{Root: t.TempDir()})
++	if err := os.Chmod(s.Root, 0755); err != nil {
++		t.Fatal(err)
++	}
++	if _, _, err := s.ReadOwnershipEvidence(context.Background(), "missing"); err == nil {
++		t.Fatal("public ownership root accepted")
++	}
++	if _, err := s.ReadBindingEvidence(context.Background(), project()); err == nil {
++		t.Fatal("public binding root accepted")
++	}
++	mustNotExist(t, "public root quarantine", filepath.Join(s.Root, "quarantine"))
++	mustNotExist(t, "public root lock", filepath.Join(s.Root, ".ownership.lock"))
++}

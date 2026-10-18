@@ -1,0 +1,22 @@
+/bin/bash --noprofile --norc <<'MBP'
+# ZEO-RT's read-only check of the MacBook Pro before tomorrow's move. It changes nothing and prints no secret
+# (only names, versions, sizes and public-key fingerprints). Run it on the MacBook, as yourself.
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin:/usr/local/bin
+echo "host: $(scutil --get LocalHostName)  macOS $(sw_vers -productVersion)  as $(id -un)  $(date -u +%FT%TZ)"
+echo "cpu: $(sysctl -n machdep.cpu.brand_string)  cores $(sysctl -n hw.ncpu)  ram $(( $(sysctl -n hw.memsize) / 1073741824 )) GiB  load $(sysctl -n vm.loadavg)"
+echo "disk: $(df -h / | tail -1 | awk '{print $4" free of "$2}')"
+echo "== accounts (people and services):"; dscl . -list /Users UniqueID | awk '($2>=400 && $1 !~ /^_/) || $1 ~ /pomar/'
+echo "== admin group: $(dscl . -read /Groups/admin GroupMembership | sed 's/GroupMembership: //')"
+echo "== tools:"; for t in claude codex gh git tmux go zeo; do printf '  %-7s %s\n' $t "$(command -v $t || echo none)"; done
+echo "== zeo version: $(command -v zeo >/dev/null && zeo version 2>/dev/null | head -1)"
+echo "== tmux sessions (yours):"; tmux ls 2>&1 | head -12
+echo "== running agents:"; ps -axo user,comm | awk '$2 ~ /claude|codex/ {print "  " $1, $2}' | sort | uniq -c
+echo "== GitHub CLI accounts:"; gh auth status 2>&1 | grep -E 'Logged in|account' | sed 's/^/  /'
+echo "== this Mac's SSH host key (so matormini can trust it):"; for f in /etc/ssh/ssh_host_ed25519_key.pub; do ssh-keygen -lf $f; done
+echo "== your public keys:"; for f in ~/.ssh/*.pub; do ssh-keygen -lf "$f"; done
+echo "== Remote Login: $(launchctl print system/com.openssh.sshd >/dev/null 2>&1 && echo on || echo off)"
+echo "== Pomar jobs:"; launchctl list 2>/dev/null | grep -i pomar | sed 's/^/  /'; ls /Library/LaunchDaemons 2>/dev/null | grep -i -E 'pomar|zeo' | sed 's/^/  /'
+echo "== code folders:"; ls -d ~/code/*/* 2>/dev/null | head -40 | sed 's/^/  /'
+echo "== external disks:"; ls /Volumes | sed 's/^/  /'
+echo "MBP CHECK DONE"
+MBP

@@ -1,0 +1,141 @@
+---
+genre: advisory-note
+title: "External adviser note r33: agreement with the second adviser's review of r32; v5 and zeo-collect v1 retired rather than patched; the attended reseat corrected; two proposed changes to R-42 amendment 1"
+author: external adviser (ZEO External Advisory Council, Claude)
+answers: "A second adviser's review of r32, R-42 amendment 1, zeo-seats-v5.sh and zeo-collect-v1.sh (2026-09-27)"
+authority: none. Advice to the operator; nothing here binds a seat until the operator adopts it
+created: 2026-09-27
+updated: 2026-09-27
+status: PROPOSED
+---
+
+**Created:** 2026-09-27 · **Last-updated:** 2026-09-27 · **Status:** `PROPOSED` (advice; binds nothing until the operator adopts it) · **To:** the operator
+
+# External adviser note r33
+
+## What this rests on
+
+| Inspected | Not inspected |
+|---|---|
+| My own r31, r32, v4 and v5, R-42 and its amendment 1 | Either Mac |
+| The second adviser's review, as the operator pasted it | Any running pane |
+| `zclaude-matormini-v2.sh`, as delivered on 2026-09-25 | Any seat's transcript |
+
+Nothing here has been executed. No other adviser has reviewed this note.
+
+## 1. Each finding, checked against the bytes
+
+**All of the review's findings hold.** One of them is stronger than stated.
+
+| # | Finding | Verdict |
+|---|---|---|
+| 1 | The conversation is guessed. Raw `grep` isn't evidence of a reply. | **Holds.** `newest_conv` takes the newest transcript in the folder, and `grep -F` doesn't tell an assistant reply from a user message, a quotation or tool output.<br><br>**Stronger than stated:** I had relied on zclaude refusing a second Claude in the same folder. But zclaude checks `pgrep -x claude`, and a native build's process name is its version number (`2.1.283`). So that guard can't see native sessions, and two Claudes in one folder are possible today. |
+| 2 | `verified` is permanent, and the shell-check nonce is reused. | **Holds.** `pause`, `reseat_one` and `resume` all skip a seat marked `verified` without checking the process again. `check_line` uses the same request id on every retry, so an older `seat-check` line in the pane's scrollback can satisfy a retry. |
+| 3 | Collection can lose track of files. | **Holds, on all four points.**<ul><li>`sent.list` is written before the batch is published.</li><li>`awk '{print $2" "$1}'` cuts names that contain spaces.</li><li>There's no lock against two runs at once.</li><li>The collector's `sync` and `collect-ack`'s `mv` aren't checked.</li></ul> |
+| 4 | The notice and the exit codes are incomplete. | **Holds.**<ul><li>The notice is marked sent and never retried.</li><li>`pause` falls through to `esac`, so it exits with the last `say`'s status (0) even after `fail`.</li><li>Many state writes and tmux calls are unchecked.</li></ul>r32 §2's "nonzero on every incomplete path" was false. |
+| 5 | The attended procedure has two gaps. | **Holds.**<ul><li>My check omitted `GIT_SSH_COMMAND=/usr/bin/false`.</li><li>"None of v4's defects apply" overclaimed.</li><li>I claimed git access before any fetch had shown it.</li></ul>Corrected in §3. |
+
+**Also accepted:**
+
+- r32's `genre: ruling` / `status: ACTIVE` mixed two different things: the adviser withdrawing his own script, and proposed instructions to the org. The first needs no adoption. The second does, and hasn't had it.
+- A fresh advisers' session must not become an operational dependency.
+
+## 2. Recommendation: retire v5 and zeo-collect v1 rather than patch them
+
+**Hand the problem to ZEO-RT, with the review as its acceptance tests.**
+
+**Why retire rather than patch:**
+
+1. **The hard parts of v5 are the runtime's job,** and are already chartered there in R-42:
+   - binding a process to a conversation;
+   - telling a real reply from quoted text;
+   - message ids that survive retries;
+   - durable delivery;
+   - acknowledgement per recipient.
+
+   A bash tool doing them well would be the messaging layer built twice, outside the runtime and without an owner inside ZEO.
+2. **An adviser's script run on the operator's machines puts the council in the execution path.** Under the council clarification, that's the wrong place for it.
+3. **The one urgent need is small:** five seats, reseated once, with the operator watching (§3). No tool is needed for it.
+
+**Who owns the next step:**
+
+- **ZEO-RT owns a supported seat start and restart,** as part of R-42d.4 (`zeo stream up`). It:
+  - binds the pane, process and conversation;
+  - issues a fresh check for each shell;
+  - never lets an old result certify a new actor.
+- **The review's five findings,** plus the zclaude native-build blind spot, become its test cases.
+- **The council reviews the evidence.**
+
+**My earlier position changes.** I had argued for interim inbox and outbox folders now. The review shows what a reliable interim transport would cost: most of the messaging layer. **I now recommend the other adviser's order:**
+
+1. prove the runtime channel;
+2. redirect new traffic to it;
+3. close each issue as its contents move.
+
+Issue traffic continues until then. Whether that wait is acceptable is still the operator's call, and it depends on ZEO-LEDGER's delivery estimate.
+
+## 3. The attended reseat, corrected
+
+**One seat at a time, in its own tmux pane.** Stop at any check that fails, and don't go on to the next step.
+
+**1. Rest.** Type this into the seat, and wait for its answer:
+
+> Operator: reach a resting point now: let running commands and background agents finish, or stop them and write down where they stopped; commit locally by explicit path; record your next act in your SOW. Then tell me you are there. I will restart you in a correctly seated pane to fix git.
+
+**2. Exit.** When it answers, type `/exit`.
+
+- Check that Claude's screen is gone and a shell prompt shows.
+- Then run `tmux display-message -p '#{pane_current_command}'`. It must print `zsh`.
+
+**3. Seat.** Run `tmux set-option -p @zeo_seat master && exec zsh -l`
+
+**4. Both git restrictions cleared.** Run:
+
+```
+echo "seat=$ZEO_TMUX_SEAT account=$ZEO_TMUX_ACCOUNT ssh=${GIT_SSH_COMMAND:-unset} proto=${GIT_ALLOW_PROTOCOL:-unset}"
+```
+
+- It must show `seat=master account=matorclawson`.
+- `ssh=` must not be `/usr/bin/false`.
+- `proto=` must not be `file`.
+
+**5. Git works.** Run `git -C <the seat's folder> fetch --dry-run origin`.
+
+- It must finish without "transport not allowed" or any other error.
+- Only now is git access shown to be back.
+- If it asks for a login or returns 401, stop and don't retry.
+
+**6. Resume.** Start the seat with its line from r32 §4 (`… --continue`).
+
+- **Before typing anything,** check that the pane shows that seat's own conversation, ending with its restart report and its "resting" answer.
+- If it's another conversation, type `/exit` and stop.
+- If it's the right one, type:
+  > Operator: git reaches GitHub again, checked with a fetch; confirm with one git fetch yourself, then continue from your SOW.
+
+**DuckTyper:** first run the two read-only commands from r32 §4. Use `master` in step 3 only if they show `master` alone.
+
+**ZEOAPP:** untouched.
+
+## 4. Two proposed changes to R-42 amendment 1
+
+These are proposed for the operator's adoption. Both are the second adviser's points, and I agree with each.
+
+1. **"Delivered" means stored in the recipient's durable inbox,** not "reached the session". A session can vanish right afterwards.
+   - The actor's acknowledgement is a separate state, tracked per recipient.
+   - The states become: stored, delivered to the recipient's durable inbox, acknowledged by that recipient, answered.
+2. **Every logical send gets its own stable message id,** kept across every retry of that send. The full content hash is recorded next to it, not used as the id.
+   - Sending the same text twice makes two messages.
+   - This replaces the `m-<sha12>` scheme of r31 and v5, which are retired.
+
+## 5. Status of my earlier documents
+
+| Document | Status | What it means |
+|---|---|---|
+| `zeo-seats-v4.sh`, `zeo-seats-v5.sh`, `zeo-collect-v1.sh` | **Retired by their author** | Not for use. They stay in the project unchanged, for the record. |
+| r31 §2–§3 | **Retired** | The script and the interim transport. |
+| r31 §1 | **Stands** | The diagnosis. |
+| r31 §4 | **Advice** | For the operator to adopt or not. |
+| r32 §3 | **Retired** | The v5 test plan. |
+| r32 §4 | **Superseded** | By §3 above. |
+| r32 §2 | **Retired** | Its claims were wrong where §1 says so. |
+| R-42 and its amendment 1 | **Drafts, unadopted** | §4 proposes the two changes. |

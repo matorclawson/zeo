@@ -1,0 +1,2409 @@
+# Staged changes in /Users/rodbot/code/zeroemployeeorg/zero-employee-pr138-trial-20260923 (detached at 5a496c06d0d38d674650da7b4dd48b63c609f34b), archived 2026-09-25T16:56:29Z. A trial integration of #138, which merged since; obsolete.
+diff --git a/.release/ci-deadlines-r27.md b/.release/ci-deadlines-r27.md
+new file mode 100644
+index 00000000..bd69717c
+--- /dev/null
++++ b/.release/ci-deadlines-r27.md
+@@ -0,0 +1,20 @@
++kind: minor
++
++CI never waits without a deadline (R-27a). Controller discovery (lock,
++credentials, candidate and pipeline reads) is bounded as one phase. An expired
++discovery deadline is transient: it holds nothing, and `ci server serve` keeps
++serving. Each candidate has its own deadline (`candidate_timeout_seconds`,
++default the larger of 15 minutes and the fetch deadline plus 5). A candidate
++whose deadline expires is recorded `BLOCKED` with `ci.server_deadline_exceeded`,
++`deadline_step` and `deadline_seconds`. Its check is closed as action required,
++and the pass continues with the other candidates. A pipeline still pending or
++running past `execution_timeout_seconds` (default 90 minutes) is dispatched
++again once for a pull request, then blocked with step `execution`. Main is never
++re-dispatched. Worker admission phases and periodic checks carry deadlines too;
++an expired one blocks the worker with the phase named, fail-closed as before.
++
++Serving controllers and workers print one `zeo-ci` progress line per phase with
++its duration (R-27b): cycle, discover, and per candidate dispatch, fetch, plan,
++execution (with agent and pipeline) and publish. Worker startup phases get one
++line each, and periodic checks are summarized every five minutes. One-shot
++commands keep their JSON-only output.
+diff --git a/.release/ci-failure-classes-r28a.md b/.release/ci-failure-classes-r28a.md
+new file mode 100644
+index 00000000..d739a2e6
+--- /dev/null
++++ b/.release/ci-failure-classes-r28a.md
+@@ -0,0 +1,30 @@
++kind: minor
++
++A controller cycle that fails no longer stops CI unless an operator must act
++(R-28a). Discovery failures are classified by their most severe line:
++
++- **Transport** (no response, timeout, reset, DNS, HTTP 5xx, 429 or a
++  rate-limited 403, an expired discovery deadline): the cycle is skipped and
++  nothing is held. `ci server serve` keeps serving and backs off 1, 2, 4, then
++  5 minutes, never shorter than a provider's `Retry-After` (bounded at an hour).
++  After 15 minutes of consecutive transport failure it prints a `zeo-ci ALERT`
++  line every cycle and writes one notification record. It never stops.
++- **Integrity** (invalid source, a target that moved, a malformed provider
++  response): the cycle is aborted without a hold, and the next one reads fresh.
++- **Credentials** (401, 403, unreadable or invalid App key, expired publisher
++  policy) and unrecognized failures hold as before. Each hold writes a
++  notification record under `server-ci/notifications/` and prints a
++  `zeo-ci NOTIFY kind=hold` line.
++
++GitHub non-2xx responses now report their status (`github_app.provider_http_<n>`,
++`github_app.provider_rate_limited`) instead of one `github_app.provider_refused`,
++so the class can be decided. `ci server retry` also clears the transport run.
++
++A hold no longer ends `serve` (R-29a). While the hold file exists, each cycle
++does no CI work and prints `zeo-ci HELD` with the recorded reason, its class
++and the `zeo ci server retry …` command that clears it. It re-reads the hold
++every cycle and resumes on the first cycle after the hold is cleared, with no
++process restart. `ci worker serve --resting-exit` likewise stays alive when
++blocked. It prints `zeo-ci HELD worker …` with the `zeo ci worker reconcile …`
++command and tries again after 1, 2, 4, then 5 minutes. A retained claim still
++refuses every attempt until it is reconciled.
+diff --git a/.release/ci-fleet-mirror-r27.md b/.release/ci-fleet-mirror-r27.md
+new file mode 100644
+index 00000000..96ba7d18
+--- /dev/null
++++ b/.release/ci-fleet-mirror-r27.md
+@@ -0,0 +1,12 @@
++kind: patch
++
++CI source acquisition keeps one persistent private bare mirror per remote under
++the runtime root (`fleet-ci-mirror/`), instead of cloning the whole repository
++into a fresh `fleet-ci-fetch-*` folder every cycle (R-27d.4). Head and base are
++still fetched by exact SHA and verified. The fetched tips stay referenced, so
++the next fetch transfers only new objects. Retained tips are capped, and git's
++automatic maintenance reclaims space. Each candidate is bundled from a
++throwaway repository that borrows the mirror's objects; the bundle is complete
++on its own. The fetch deadline, size bound, credential handling and diagnostics
++are unchanged. The mirror is locked while in use, and a mirror that is not a
++private directory is refused.
+diff --git a/.release/ci-worker-transport-lifetime.md b/.release/ci-worker-transport-lifetime.md
+new file mode 100644
+index 00000000..41c5fa10
+--- /dev/null
++++ b/.release/ci-worker-transport-lifetime.md
+@@ -0,0 +1,9 @@
++kind: patch
++
++Fix a worker regression from the R-27a deadlines: the transport phase's
++deadline context was cancelled when the phase returned, and `OpenTransport`
++starts its SSH tunnels and proxy with that context, so they would have been
++killed right after being established. The deadline now bounds only the
++establishment. On time, the transport's context lives as long as the worker
++serves. A stalled establishment still fails as the `transport` phase with its
++deadline named. Found before any binary carrying it was pinned.
+diff --git a/cmd/zeo/ci_server.go b/cmd/zeo/ci_server.go
+index ae19c807..b6baa2e1 100644
+--- a/cmd/zeo/ci_server.go
++++ b/cmd/zeo/ci_server.go
+@@ -4,13 +4,16 @@ import (
+ 	"context"
+ 	"errors"
+ 	"flag"
++	"fmt"
+ 	"os"
+ 	"os/signal"
++	"strings"
+ 	"syscall"
+ 	"time"
+ 
+ 	"github.com/zeroemployeeorg/zero-employee/internal/authorityjson"
+ 	"github.com/zeroemployeeorg/zero-employee/internal/delivery"
++	"github.com/zeroemployeeorg/zero-employee/internal/localci"
+ )
+ 
+ func serverCICommand(args []string) error {
+@@ -64,19 +67,45 @@ func serverCICommand(args []string) error {
+ 	}
+ 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+ 	defer cancel()
++	if args[0] == "serve" {
++		// R-27b: a serving controller reports each phase as it ends.
++		ctx = localci.WithProgress(ctx, os.Stdout)
++	}
+ 	for {
+ 		report, err := delivery.TickServerLifecycle(ctx, *root, *id)
+ 		if ctx.Err() != nil {
+ 			return nil
+ 		}
+-		if err != nil {
+-			if args[0] == "serve" {
+-				return writeBufferedJSON(map[string]string{"state": "BLOCKED", "reason": err.Error(), "policy_id": *id})
++		wait := time.Duration(*interval) * time.Second
++		skip, skipped := delivery.ServerSkipped(err)
++		hold, held := delivery.ServerHeld(err)
++		switch {
++		case err != nil && skipped && args[0] == "serve":
++			// R-28a: transport failures and integrity aborts skip this cycle
++			// only; serving goes on, backing off while transport fails.
++			wait = skip.Delay(wait)
++			if err := writeBufferedJSON(map[string]any{"state": "SKIPPED", "class": skip.Class, "reason": skip.Reason, "deadline_step": skip.Step, "failures": skip.Failures, "retry_in_seconds": int(wait.Seconds()), "policy_id": *id}); err != nil {
++				return err
+ 			}
++			if now := time.Now(); skip.Loud(now) {
++				fmt.Fprintf(os.Stdout, "zeo-ci ALERT policy=%s class=transport failing_for=%s failures=%d reason=%s\n", *id, now.Sub(skip.Since).Round(time.Second), skip.Failures, firstLine(skip.Reason))
++			}
++		case err != nil && held && args[0] == "serve":
++			// R-29a: a hold never ends the process. Each cycle does no CI
++			// work, says why and how to clear it, and re-reads the hold; the
++			// first cycle after it is cleared resumes.
++			if hold.New {
++				fmt.Fprintf(os.Stdout, "zeo-ci NOTIFY kind=hold policy=%s class=%s reason=%s\n", *id, hold.Class, firstLine(hold.Reason))
++			}
++			fmt.Fprintf(os.Stdout, "zeo-ci HELD policy=%s class=%s reason=%s clear=\"zeo ci server retry --runtime-root %s --policy %s\"\n", *id, hold.Class, firstLine(hold.Reason), *root, *id)
++		case err != nil && args[0] == "serve":
++			return writeBufferedJSON(map[string]string{"state": "BLOCKED", "reason": err.Error(), "policy_id": *id})
++		case err != nil:
+ 			return err
+-		}
+-		if err := writeBufferedJSON(report); err != nil {
+-			return err
++		default:
++			if err := writeBufferedJSON(report); err != nil {
++				return err
++			}
+ 		}
+ 		if args[0] == "tick" {
+ 			return nil
+@@ -84,7 +113,13 @@ func serverCICommand(args []string) error {
+ 		select {
+ 		case <-ctx.Done():
+ 			return nil
+-		case <-time.After(time.Duration(*interval) * time.Second):
++		case <-time.After(wait):
+ 		}
+ 	}
+ }
++
++// firstLine keeps a joined error to one token-free line for a log line.
++func firstLine(s string) string {
++	line, _, _ := strings.Cut(s, "\n")
++	return strings.ReplaceAll(line, " ", "_")
++}
+diff --git a/cmd/zeo/ci_worker.go b/cmd/zeo/ci_worker.go
+index 2aac8eeb..64613c8e 100644
+--- a/cmd/zeo/ci_worker.go
++++ b/cmd/zeo/ci_worker.go
+@@ -4,9 +4,12 @@ import (
+ 	"context"
+ 	"errors"
+ 	"flag"
++	"fmt"
++	"io"
+ 	"os"
+ 	"os/signal"
+ 	"syscall"
++	"time"
+ 
+ 	"github.com/zeroemployeeorg/zero-employee/internal/authorityjson"
+ 	"github.com/zeroemployeeorg/zero-employee/internal/localci"
+@@ -32,7 +35,7 @@ func workerCICommand(args []string) error {
+ 	binaryHash := f.String("binary-sha256", "", "launchd: reviewed executable SHA256")
+ 	homeDirectory := f.String("home-directory", "", "launchd: operator home directory")
+ 	migrateLabels := f.Bool("migrate-labels", false, "transition: atomically migrate the pinned guest labels and authenticate while paused")
+-	restingExit := f.Bool("resting-exit", false, "serve: report BLOCKED and exit normally so a service manager does not retry a missing prerequisite")
++	restingExit := f.Bool("resting-exit", false, "serve: never exit on a block; report it each attempt and try again after backoff, so no service manager restart is needed (R-29a)")
+ 	if err := f.Parse(args[1:]); err != nil {
+ 		return err
+ 	}
+@@ -114,11 +117,14 @@ func workerCICommand(args []string) error {
+ 		}
+ 		return writeBufferedJSON(map[string]string{"id": p.ID, "state": "CONFIGURED", "policy_digest": localci.Digest(p)})
+ 	case "serve":
+-		err := s.ServeWorker(ctx, *id)
+-		if err != nil && *restingExit {
+-			return writeBufferedJSON(map[string]string{"state": "BLOCKED", "reason": err.Error(), "plan_id": *id})
++		// R-27b: a serving worker reports each admission phase as it ends.
++		serve := func(c context.Context) error { return s.ServeWorker(localci.WithProgress(c, os.Stdout), *id) }
++		if !*restingExit {
++			return serve(ctx)
+ 		}
+-		return err
++		clear := "zeo ci worker reconcile --runtime-root " + *root + " --plan " + *id
++		return serveWorkerStayingAlive(ctx, serve, *id, clear, os.Stdout, time.Now, time.After)
++
+ 	case "reconcile":
+ 		if *next != "" {
+ 			return s.ReconcileWorkerNext(ctx, *id, *next)
+@@ -133,3 +139,35 @@ func workerCICommand(args []string) error {
+ 		return errors.New("ci.worker_command_invalid")
+ 	}
+ }
++
++// serveWorkerStayingAlive is R-29a for the worker: a block never ends the
++// process. Each blocked attempt prints one line with the reason and the
++// command that clears a retained claim, then tries again after 1, 2, 4, 5 …
++// minutes. Admission itself is unchanged: a surviving claim refuses every
++// attempt until it is reconciled, and the first attempt after that proceeds.
++func serveWorkerStayingAlive(ctx context.Context, serve func(context.Context) error, id, clear string, out io.Writer, now func() time.Time, after func(time.Duration) <-chan time.Time) error {
++	delay := time.Minute
++	for {
++		started := now()
++		err := serve(ctx)
++		if ctx.Err() != nil {
++			return nil
++		}
++		reason := "ci.worker_stopped"
++		if err != nil {
++			reason = err.Error()
++		}
++		// An attempt that served for a while before blocking starts a new
++		// backoff run.
++		if now().Sub(started) >= 10*time.Minute {
++			delay = time.Minute
++		}
++		fmt.Fprintf(out, "zeo-ci HELD worker plan=%s reason=%s retry_in=%s clear=%q\n", id, firstLine(reason), delay, clear)
++		select {
++		case <-ctx.Done():
++			return nil
++		case <-after(delay):
++		}
++		delay = min(delay*2, 5*time.Minute)
++	}
++}
+diff --git a/cmd/zeo/ci_worker_alive_test.go b/cmd/zeo/ci_worker_alive_test.go
+new file mode 100644
+index 00000000..03b02508
+--- /dev/null
++++ b/cmd/zeo/ci_worker_alive_test.go
+@@ -0,0 +1,57 @@
++package main
++
++import (
++	"bytes"
++	"context"
++	"errors"
++	"strings"
++	"testing"
++	"time"
++)
++
++// R-29a: a blocked worker never exits. It reports each blocked attempt with
++// the clearing command and tries again after 1, 2, 4, 5 … minutes, and a
++// long-serving attempt starts a fresh backoff run.
++func TestWorkerServeStaysAliveWhileBlocked(t *testing.T) {
++	ctx, cancel := context.WithCancel(context.Background())
++	defer cancel()
++	clock := time.Date(2026, 9, 23, 10, 0, 0, 0, time.UTC)
++	now := func() time.Time { return clock }
++	var waits []time.Duration
++	after := func(d time.Duration) <-chan time.Time {
++		waits = append(waits, d)
++		ch := make(chan time.Time, 1)
++		ch <- clock
++		return ch
++	}
++	attempts := 0
++	serve := func(context.Context) error {
++		attempts++
++		switch attempts {
++		case 5:
++			clock = clock.Add(time.Hour) // served for an hour, then blocked
++			return errors.New("ci.worker_admission_check_failed")
++		case 7:
++			cancel()
++			return context.Canceled
++		}
++		return errors.New("ci.worker_prior_execution_requires_reconciliation")
++	}
++	var out bytes.Buffer
++	if err := serveWorkerStayingAlive(ctx, serve, "plan-v3", "zeo ci worker reconcile --runtime-root R --plan plan-v3", &out, now, after); err != nil {
++		t.Fatal(err)
++	}
++	want := []time.Duration{time.Minute, 2 * time.Minute, 4 * time.Minute, 5 * time.Minute, time.Minute, 2 * time.Minute}
++	if attempts != 7 || len(waits) != len(want) {
++		t.Fatalf("attempts=%d waits=%v", attempts, waits)
++	}
++	for i := range want {
++		if waits[i] != want[i] {
++			t.Fatalf("waits %v, want %v", waits, want)
++		}
++	}
++	lines := strings.Split(strings.TrimSpace(out.String()), "\n")
++	if len(lines) != 6 || !strings.HasPrefix(lines[0], "zeo-ci HELD worker plan=plan-v3 reason=ci.worker_prior_execution_requires_reconciliation retry_in=1m0s") || !strings.Contains(lines[0], `clear="zeo ci worker reconcile --runtime-root R --plan plan-v3"`) {
++		t.Fatalf("held lines: %q", out.String())
++	}
++}
+diff --git a/internal/delivery/fleet_freeze.go b/internal/delivery/fleet_freeze.go
+index 9810443f..2a8ecfcf 100644
+--- a/internal/delivery/fleet_freeze.go
++++ b/internal/delivery/fleet_freeze.go
+@@ -26,7 +26,9 @@ package delivery
+ 
+ import (
+ 	"context"
++	"crypto/sha256"
+ 	"encoding/base64"
++	"encoding/hex"
+ 	"errors"
+ 	"os"
+ 	"os/exec"
+@@ -36,6 +38,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/zeroemployeeorg/zero-employee/internal/seatprofile"
++	"golang.org/x/sys/unix"
+ )
+ 
+ const (
+@@ -52,8 +55,8 @@ const (
+ 
+ // FreezeFleetSource fetches the exact head and base commit objects for an
+ // enrolled repository directly from the remote, using the fleet discovery
+-// client's short-lived contents:read-scoped installation token, into a
+-// fresh private bare repository under root, then bundles both into a
++// client's short-lived contents:read-scoped installation token, into the
++// repository's persistent private mirror under root, then bundles both into a
+ // self-contained, offline-clonable file. It returns the bundle's path
+ // (inside a private temp directory under root) and a cleanup function the
+ // caller MUST invoke once it has finished streaming the bundle elsewhere —
+@@ -85,33 +88,36 @@ func FreezeFleetSource(ctx context.Context, client GitHubAppClient, root, reposi
+ // header value to a file or a command-line argument — only into the child
+ // process's environment, matching fetchAppGitObjects's existing credential
+ // discipline (app_git.go).
++//
++// R-27d.4: objects are fetched into one persistent bare mirror per remote
++// under root, so each cycle transfers only what is new instead of the whole
++// history. The mirror keeps the fetched commits referenced, which is what lets
++// git's negotiation advertise them on the next fetch. Each candidate is then
++// bundled from a throwaway repository that borrows the mirror's objects
++// through objects/info/alternates; only that repository is removed.
+ func freezeFleetSourceFrom(ctx context.Context, root, remoteURL string, extraHTTPHeaders []string, head, base string, maxBytes int64, fetchTimeoutSeconds int) (string, func(), error) {
+ 	noop := func() {}
+ 	if seatprofile.ValidatePrivateDirectory(root) != nil {
+ 		return "", noop, errors.New(diagFleetRootUnsafe)
+ 	}
+-	dir, err := os.MkdirTemp(root, "fleet-ci-fetch-")
+-	if err != nil {
+-		return "", noop, err
+-	}
+-	cleanup := func() { os.RemoveAll(dir) }
+ 	env := appGitEnvironment()
+ 	run := func(args ...string) error {
+ 		cmd := exec.CommandContext(ctx, "git", args...)
+ 		cmd.Env = env
+ 		return cmd.Run()
+ 	}
+-	if err := run("init", "--bare", "-q", dir); err != nil {
+-		cleanup()
+-		return "", noop, errors.New(diagFleetGitObjectStoreFailed)
++	mirror, unlock, err := openFleetMirror(ctx, root, remoteURL, run)
++	if err != nil {
++		return "", noop, err
+ 	}
++	defer unlock()
+ 	fetchCtx := ctx
+ 	if fetchTimeoutSeconds > 0 {
+ 		var cancel context.CancelFunc
+ 		fetchCtx, cancel = context.WithTimeout(ctx, time.Duration(fetchTimeoutSeconds)*time.Second)
+ 		defer cancel()
+ 	}
+-	fetchArgs := []string{"-C", dir, "-c", "core.hooksPath=/dev/null", "-c", "http.followRedirects=false", "-c", "credential.helper=", "fetch", "--no-tags", "--no-write-fetch-head", remoteURL, head, base}
++	fetchArgs := []string{"-C", mirror, "-c", "core.hooksPath=/dev/null", "-c", "http.followRedirects=false", "-c", "credential.helper=", "fetch", "--no-tags", "--no-write-fetch-head", remoteURL, head, base}
+ 	fetchCmd := exec.CommandContext(fetchCtx, "git", fetchArgs...)
+ 	fetchEnv := append([]string{}, env...)
+ 	if len(extraHTTPHeaders) > 0 {
+@@ -122,7 +128,6 @@ func freezeFleetSourceFrom(ctx context.Context, root, remoteURL string, extraHTT
+ 	}
+ 	fetchCmd.Env = fetchEnv
+ 	if fetchCmd.Run() != nil {
+-		cleanup()
+ 		if fetchCtx.Err() == context.DeadlineExceeded {
+ 			return "", noop, errors.New(diagFleetFetchTimeout)
+ 		}
+@@ -132,11 +137,30 @@ func freezeFleetSourceFrom(ctx context.Context, root, remoteURL string, extraHTT
+ 		return "", noop, errors.New(diagFleetHeadChangedDuringFetch)
+ 	}
+ 	for _, sha := range []string{head, base} {
+-		out, err := exec.CommandContext(ctx, "git", "-C", dir, "cat-file", "-t", sha).Output()
++		out, err := exec.CommandContext(ctx, "git", "-C", mirror, "cat-file", "-t", sha).Output()
+ 		if err != nil || strings.TrimSpace(string(out)) != "commit" {
+-			cleanup()
+ 			return "", noop, errors.New(diagFleetGitObjectUnverified)
+ 		}
++		// Referenced objects are what the next fetch negotiates with.
++		if err := run("-C", mirror, "update-ref", fleetMirrorSeenPrefix+sha, sha); err != nil {
++			return "", noop, errors.New(diagFleetGitObjectStoreFailed)
++		}
++	}
++	if err := pruneFleetMirrorRefs(ctx, mirror, env, head, base); err != nil {
++		return "", noop, errors.New(diagFleetGitObjectStoreFailed)
++	}
++	dir, err := os.MkdirTemp(root, "fleet-ci-fetch-")
++	if err != nil {
++		return "", noop, err
++	}
++	cleanup := func() { os.RemoveAll(dir) }
++	if err := run("init", "--bare", "-q", dir); err != nil {
++		cleanup()
++		return "", noop, errors.New(diagFleetGitObjectStoreFailed)
++	}
++	if err := os.WriteFile(filepath.Join(dir, "objects", "info", "alternates"), []byte(filepath.Join(mirror, "objects")+"\n"), 0600); err != nil {
++		cleanup()
++		return "", noop, errors.New(diagFleetGitObjectStoreFailed)
+ 	}
+ 	if err := run("-C", dir, "update-ref", "refs/heads/frozen-head", head); err != nil {
+ 		cleanup()
+@@ -166,3 +190,104 @@ func freezeFleetSourceFrom(ctx context.Context, root, remoteURL string, extraHTT
+ 	}
+ 	return bundlePath, cleanup, nil
+ }
++
++const (
++	fleetMirrorSeenPrefix = "refs/zeo/seen/"
++	// Enough recent tips for negotiation to find a close common ancestor;
++	// beyond it only the two just fetched are kept.
++	fleetMirrorMaxSeenRefs = 512
++)
++
++// openFleetMirror returns the remote's persistent private bare mirror under
++// root, creating it on first use, and holds its lock until unlock is called:
++// fetch, ref upkeep and borrowing its objects never interleave.
++func openFleetMirror(ctx context.Context, root, remoteURL string, run func(...string) error) (string, func(), error) {
++	noop := func() {}
++	parent := filepath.Join(root, "fleet-ci-mirror")
++	if err := os.Mkdir(parent, 0700); err != nil && !os.IsExist(err) {
++		return "", noop, errors.New(diagFleetGitObjectStoreFailed)
++	}
++	if seatprofile.ValidatePrivateDirectory(parent) != nil {
++		return "", noop, errors.New(diagFleetRootUnsafe)
++	}
++	sum := sha256.Sum256([]byte(remoteURL))
++	name := hex.EncodeToString(sum[:])[:32]
++	unlock, err := lockFleetMirror(ctx, filepath.Join(parent, name+".lock"))
++	if err != nil {
++		return "", noop, err
++	}
++	mirror := filepath.Join(parent, name+".git")
++	if _, err := os.Lstat(mirror); os.IsNotExist(err) {
++		if err := os.Mkdir(mirror, 0700); err != nil {
++			unlock()
++			return "", noop, errors.New(diagFleetGitObjectStoreFailed)
++		}
++		if err := run("init", "--bare", "-q", mirror); err != nil {
++			os.RemoveAll(mirror)
++			unlock()
++			return "", noop, errors.New(diagFleetGitObjectStoreFailed)
++		}
++	}
++	if seatprofile.ValidatePrivateDirectory(mirror) != nil {
++		unlock()
++		return "", noop, errors.New(diagFleetRootUnsafe)
++	}
++	return mirror, unlock, nil
++}
++
++// lockFleetMirror takes an exclusive advisory lock, waiting no longer than ctx.
++func lockFleetMirror(ctx context.Context, path string) (func(), error) {
++	fd, err := unix.Open(path, unix.O_RDWR|unix.O_CREAT|unix.O_NOFOLLOW|unix.O_CLOEXEC, 0600)
++	if err != nil {
++		return nil, errors.New(diagFleetRootUnsafe)
++	}
++	for {
++		if err := unix.Flock(fd, unix.LOCK_EX|unix.LOCK_NB); err == nil {
++			return func() { unix.Flock(fd, unix.LOCK_UN); unix.Close(fd) }, nil
++		} else if !errors.Is(err, unix.EWOULDBLOCK) && !errors.Is(err, unix.EAGAIN) {
++			unix.Close(fd)
++			return nil, errors.New(diagFleetGitObjectStoreFailed)
++		}
++		select {
++		case <-ctx.Done():
++			unix.Close(fd)
++			return nil, ctx.Err()
++		case <-time.After(25 * time.Millisecond):
++		}
++	}
++}
++
++// pruneFleetMirrorRefs bounds the retained tips. When they exceed the limit,
++// every tip except the two just fetched is dropped; those two still share
++// most history with what comes next, so fetches stay incremental. Objects
++// themselves are only reclaimed by git's own automatic maintenance.
++func pruneFleetMirrorRefs(ctx context.Context, mirror string, env []string, keep ...string) error {
++	list := exec.CommandContext(ctx, "git", "-C", mirror, "for-each-ref", "--format=%(refname)", fleetMirrorSeenPrefix)
++	list.Env = env
++	out, err := list.Output()
++	if err != nil {
++		return err
++	}
++	refs := strings.Fields(string(out))
++	if len(refs) <= fleetMirrorMaxSeenRefs {
++		return nil
++	}
++	kept := map[string]bool{}
++	for _, sha := range keep {
++		kept[fleetMirrorSeenPrefix+sha] = true
++	}
++	var input strings.Builder
++	for _, ref := range refs {
++		if !kept[ref] {
++			input.WriteString("delete " + ref + "\n")
++		}
++	}
++	update := exec.CommandContext(ctx, "git", "-C", mirror, "update-ref", "--stdin")
++	update.Env, update.Stdin = env, strings.NewReader(input.String())
++	if err := update.Run(); err != nil {
++		return err
++	}
++	gc := exec.CommandContext(ctx, "git", "-C", mirror, "-c", "core.hooksPath=/dev/null", "gc", "--auto", "--quiet")
++	gc.Env = env
++	return gc.Run()
++}
+diff --git a/internal/delivery/fleet_freeze_test.go b/internal/delivery/fleet_freeze_test.go
+new file mode 100644
+index 00000000..29a08264
+--- /dev/null
++++ b/internal/delivery/fleet_freeze_test.go
+@@ -0,0 +1,182 @@
++package delivery
++
++import (
++	"context"
++	"crypto/sha256"
++	"encoding/hex"
++	"fmt"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"strconv"
++	"strings"
++	"testing"
++)
++
++type freezeFixture struct {
++	t              *testing.T
++	root, remote   string
++	commits        []string
++	mirror, parent string
++}
++
++func newFreezeFixture(t *testing.T, commits int) *freezeFixture {
++	t.Helper()
++	f := &freezeFixture{t: t, root: t.TempDir(), remote: t.TempDir()}
++	if err := os.Chmod(f.root, 0700); err != nil {
++		t.Fatal(err)
++	}
++	f.git("init", "-q", f.remote)
++	for i := range commits {
++		f.commit(fmt.Sprintf("file-%d.txt", i))
++	}
++	sum := sha256.Sum256([]byte(f.remote))
++	f.parent = filepath.Join(f.root, "fleet-ci-mirror")
++	f.mirror = filepath.Join(f.parent, hex.EncodeToString(sum[:])[:32]+".git")
++	return f
++}
++
++func (f *freezeFixture) git(args ...string) string {
++	f.t.Helper()
++	cmd := exec.Command("git", args...)
++	cmd.Env = appGitEnvironment()
++	out, err := cmd.CombinedOutput()
++	if err != nil {
++		f.t.Fatalf("git %v: %v %s", args, err, out)
++	}
++	return strings.TrimSpace(string(out))
++}
++
++func (f *freezeFixture) commit(name string) string {
++	f.t.Helper()
++	if err := os.WriteFile(filepath.Join(f.remote, name), []byte(strings.Repeat(name, 64)), 0600); err != nil {
++		f.t.Fatal(err)
++	}
++	f.git("-C", f.remote, "add", name)
++	f.git("-C", f.remote, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", name)
++	sha := f.git("-C", f.remote, "rev-parse", "HEAD")
++	f.commits = append(f.commits, sha)
++	return sha
++}
++
++func (f *freezeFixture) freeze(head, base string) (string, func()) {
++	f.t.Helper()
++	bundle, cleanup, err := freezeFleetSourceFrom(context.Background(), f.root, f.remote, nil, head, base, 64<<20, 60)
++	if err != nil {
++		f.t.Fatal(err)
++	}
++	return bundle, cleanup
++}
++
++func (f *freezeFixture) mirrorObjects() int {
++	f.t.Helper()
++	total := 0
++	for _, line := range strings.Split(f.git("-C", f.mirror, "count-objects", "-v"), "\n") {
++		key, value, _ := strings.Cut(line, ": ")
++		if key == "count" || key == "in-pack" {
++			n, _ := strconv.Atoi(value)
++			total += n
++		}
++	}
++	return total
++}
++
++// R-27d.4: the second cycle fetches only what is new, and every bundle is
++// still complete on its own once the throwaway repository is gone.
++func TestFreezeUsesPersistentMirrorIncrementally(t *testing.T) {
++	f := newFreezeFixture(t, 20)
++	base, head := f.commits[0], f.commits[19]
++	bundle, cleanup := f.freeze(head, base)
++	first := f.mirrorObjects()
++	if first < 60 {
++		t.Fatalf("first fetch holds %d objects, want the whole history", first)
++	}
++	if got := f.git("-C", f.mirror, "rev-parse", fleetMirrorSeenPrefix+head); got != head {
++		t.Fatalf("fetched head not retained for negotiation: %s", got)
++	}
++	f.assertBundle(bundle, cleanup, head, base)
++
++	next := f.commit("next.txt")
++	bundle, cleanup = f.freeze(next, base)
++	if added := f.mirrorObjects() - first; added < 1 || added > 5 {
++		t.Fatalf("second fetch added %d objects; want only the new commit's", added)
++	}
++	f.assertBundle(bundle, cleanup, next, base)
++
++	entries, err := os.ReadDir(f.root)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, e := range entries {
++		if strings.HasPrefix(e.Name(), "fleet-ci-fetch-") {
++			t.Fatalf("throwaway repository %s left behind", e.Name())
++		}
++	}
++	if info, err := os.Stat(f.mirror); err != nil || info.Mode().Perm() != 0700 {
++		t.Fatalf("mirror missing or not private: %v %v", info, err)
++	}
++}
++
++func (f *freezeFixture) assertBundle(bundle string, cleanup func(), head, base string) {
++	f.t.Helper()
++	copied := filepath.Join(f.t.TempDir(), "source.bundle")
++	data, err := os.ReadFile(bundle)
++	if err != nil {
++		f.t.Fatal(err)
++	}
++	if err := os.WriteFile(copied, data, 0600); err != nil {
++		f.t.Fatal(err)
++	}
++	cleanup()
++	// Clone with the mirror out of reach: the bundle must carry everything.
++	hidden := f.mirror + ".hidden"
++	if err := os.Rename(f.mirror, hidden); err != nil {
++		f.t.Fatal(err)
++	}
++	defer os.Rename(hidden, f.mirror)
++	clone := filepath.Join(f.t.TempDir(), "received")
++	f.git("clone", "-q", copied, clone)
++	if got := f.git("-C", clone, "rev-parse", "HEAD"); got != head {
++		f.t.Fatalf("bundle head %s, want %s", got, head)
++	}
++	if got := f.git("-C", clone, "rev-parse", "refs/remotes/origin/frozen-base"); got != base {
++		f.t.Fatalf("bundle base %s, want %s", got, base)
++	}
++	f.git("-C", clone, "fsck", "--no-dangling")
++}
++
++func TestFreezeMirrorBoundsRetainedRefs(t *testing.T) {
++	f := newFreezeFixture(t, 2)
++	base, head := f.commits[0], f.commits[1]
++	_, cleanup := f.freeze(head, base)
++	cleanup()
++	var input strings.Builder
++	for i := range fleetMirrorMaxSeenRefs + 1 {
++		fmt.Fprintf(&input, "create %sfake%04d %s\n", fleetMirrorSeenPrefix, i, base)
++	}
++	cmd := exec.Command("git", "-C", f.mirror, "update-ref", "--stdin")
++	cmd.Env, cmd.Stdin = appGitEnvironment(), strings.NewReader(input.String())
++	if out, err := cmd.CombinedOutput(); err != nil {
++		t.Fatalf("%v %s", err, out)
++	}
++	_, cleanup = f.freeze(head, base)
++	cleanup()
++	refs := strings.Fields(f.git("-C", f.mirror, "for-each-ref", "--format=%(refname)", fleetMirrorSeenPrefix))
++	if len(refs) != 2 {
++		t.Fatalf("retained %d refs after pruning, want the two just fetched: %v", len(refs), refs)
++	}
++}
++
++func TestFreezeRefusesUnsafeMirror(t *testing.T) {
++	f := newFreezeFixture(t, 2)
++	if err := os.Mkdir(f.parent, 0700); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.Symlink(t.TempDir(), f.mirror); err != nil {
++		t.Fatal(err)
++	}
++	_, _, err := freezeFleetSourceFrom(context.Background(), f.root, f.remote, nil, f.commits[1], f.commits[0], 64<<20, 60)
++	if err == nil || err.Error() != diagFleetRootUnsafe {
++		t.Fatalf("symlinked mirror accepted: %v", err)
++	}
++}
+diff --git a/internal/delivery/github_client.go b/internal/delivery/github_client.go
+index 886a02ee..802d73ed 100644
+--- a/internal/delivery/github_client.go
++++ b/internal/delivery/github_client.go
+@@ -19,6 +19,7 @@ const githubAPITimeout = 15 * time.Second
+ const (
+ 	diagProviderUnavailable = "github_app.provider_unavailable"
+ 	diagProviderRefused     = "github_app.provider_refused"
++	diagProviderRateLimited = "github_app.provider_rate_limited"
+ 	diagProviderInvalid     = "github_app.provider_invalid"
+ 	diagMergeStaleHead      = "github_app.merge_stale_head"
+ 	diagMergeWrongBase      = "github_app.merge_wrong_base"
+@@ -79,11 +80,15 @@ func (c GitHubAppClient) do(ctx context.Context, method, path string, body any,
+ 	defer response.Body.Close()
+ 	if response.StatusCode < 200 || response.StatusCode >= 300 {
+ 		_, _ = io.Copy(io.Discard, response.Body)
+-		switch response.StatusCode {
+-		case http.StatusUnauthorized, http.StatusForbidden, http.StatusTooManyRequests:
+-			return "github_app.provider_http_" + strconv.Itoa(response.StatusCode)
++		// R-28a: the status decides the class. Rate limits and 5xx are
++		// transport; 401 and 403 are credentials; the rest refuse.
++		if githubRateLimited(response) || response.StatusCode >= 500 {
++			noteRetryAfter(ctx, response.Header, time.Now())
+ 		}
+-		return diagProviderRefused
++		if githubRateLimited(response) {
++			return diagProviderRateLimited
++		}
++		return "github_app.provider_http_" + strconv.Itoa(response.StatusCode)
+ 	}
+ 	if target == nil {
+ 		_, _ = io.Copy(io.Discard, response.Body)
+@@ -140,6 +145,11 @@ func (x GitHubInstallationTokenExchanger) Exchange(ctx context.Context, appJWT s
+ 	defer response.Body.Close()
+ 	if response.StatusCode < 200 || response.StatusCode >= 300 {
+ 		_, _ = io.Copy(io.Discard, io.LimitReader(response.Body, 2<<20))
++		// The exchange reports only the status (its tested contract); the
++		// class of that status is decided in server_failure.go.
++		if githubRateLimited(response) || response.StatusCode >= 500 {
++			noteRetryAfter(ctx, response.Header, time.Now())
++		}
+ 		return InstallationToken{}, "app_auth.installation_token_http_" + strconv.Itoa(response.StatusCode)
+ 	}
+ 	var result struct {
+diff --git a/internal/delivery/server_deadline_test.go b/internal/delivery/server_deadline_test.go
+new file mode 100644
+index 00000000..e4bb8ada
+--- /dev/null
++++ b/internal/delivery/server_deadline_test.go
+@@ -0,0 +1,216 @@
++package delivery
++
++import (
++	"bytes"
++	"context"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"net/http"
++	"net/http/httptest"
++	"os"
++	"path/filepath"
++	"strconv"
++	"strings"
++	"sync"
++	"testing"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/localci"
++)
++
++// deadlineGitHub is a check-run provider whose reads can be made to hang.
++type deadlineGitHub struct {
++	mu      sync.Mutex
++	hang    int // number of check-run reads to hold until the client gives up
++	current *githubCheckRun
++	writes  []string
++	target  string // main's head; a PR candidate's base
++}
++
++func (g *deadlineGitHub) handler(t *testing.T, head string) http.Handler {
++	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
++		g.mu.Lock()
++		hang := r.Method == "GET" && strings.HasSuffix(r.URL.Path, "/check-runs") && g.hang > 0
++		if hang {
++			g.hang--
++		}
++		g.mu.Unlock()
++		if hang {
++			<-r.Context().Done()
++			return
++		}
++		g.mu.Lock()
++		defer g.mu.Unlock()
++		switch {
++		case r.URL.Path == "/repos/owner/repo/git/ref/heads/main":
++			target := g.target
++			if target == "" {
++				target = head
++			}
++			json.NewEncoder(w).Encode(map[string]any{"object": map[string]string{"sha": target}})
++		case strings.HasPrefix(r.URL.Path, "/repos/owner/repo/pulls/"):
++			number, _ := strconv.Atoi(strings.TrimPrefix(r.URL.Path, "/repos/owner/repo/pulls/"))
++			pull := livePull{Number: number, State: "open"}
++			pull.Head.SHA, pull.Head.Ref, pull.Head.Repo.FullName = head, "feature", "owner/repo"
++			pull.Base.SHA, pull.Base.Ref = g.target, "main"
++			json.NewEncoder(w).Encode(pull)
++		case r.URL.Path == "/repos/owner/repo/commits/"+head:
++			json.NewEncoder(w).Encode(map[string]any{"sha": head, "parents": []map[string]string{{"sha": strings.Repeat("b", 40)}}})
++		case r.Method == "GET" && strings.HasSuffix(r.URL.Path, "/check-runs"):
++			runs := []githubCheckRun{}
++			if g.current != nil {
++				runs = append(runs, *g.current)
++			}
++			json.NewEncoder(w).Encode(map[string]any{"total_count": len(runs), "check_runs": runs})
++		case r.Method == "POST" || r.Method == "PATCH":
++			var written githubCheckRun
++			if err := json.NewDecoder(r.Body).Decode(&written); err != nil {
++				w.WriteHeader(400)
++				return
++			}
++			written.ID, written.HeadSHA = 123, head
++			written.App.ID = 4796237
++			g.current = &written
++			g.writes = append(g.writes, written.Status+"/"+written.Conclusion)
++			json.NewEncoder(w).Encode(written)
++		default:
++			t.Error(r.Method, r.URL.Path)
++			w.WriteHeader(404)
++		}
++	})
++}
++
++func deadlineFixture(t *testing.T) (string, localci.Plan) {
++	t.Helper()
++	root := t.TempDir()
++	if err := os.Chmod(root, 0700); err != nil {
++		t.Fatal(err)
++	}
++	return root, localci.Plan{Repository: "owner/repo", CheckName: "ci/zeo/org", Server: &localci.ServerPolicy{Source: &localci.ServerSource{TargetBranch: "main"}}}
++}
++
++// R-27a: a call that never answers blocks its candidate with the step named,
++// within the candidate's deadline, and the blocked status is still posted.
++func TestServerCandidateDeadlineNamesStepAndPassContinues(t *testing.T) {
++	head, base := strings.Repeat("a", 40), strings.Repeat("b", 40)
++	gh := &deadlineGitHub{hang: 1, target: base}
++	server := httptest.NewServer(gh.handler(t, head))
++	defer server.Close()
++	root, template := deadlineFixture(t)
++	client := GitHubAppClient{BaseURL: server.URL, Repository: "owner/repo", Token: "fixture", AppID: 4796237}
++	policy := ServerLifecyclePolicy{FirstPipeline: 1, CandidateTimeoutSeconds: 1}
++	var out bytes.Buffer
++	ctx := localci.WithProgress(context.Background(), &out)
++	started := time.Now()
++	result := processServerCandidate(ctx, root, policy, template, DeliveryPolicy{}, client, serverCandidate{pull: 7, head: head, base: base, branch: "feature"}, nil)
++	if elapsed := time.Since(started); elapsed > 20*time.Second {
++		t.Fatalf("candidate held the pass for %s", elapsed)
++	}
++	if result.State != "BLOCKED" || result.Reason != "ci.server_deadline_exceeded" || result.DeadlineStep != "dispatch" || result.DeadlineSeconds != 1 {
++		t.Fatalf("result %+v", result)
++	}
++	if gh.current == nil || gh.current.Status != "completed" || gh.current.Conclusion != "action_required" {
++		t.Fatalf("PR left pending after the deadline: %+v writes=%v", gh.current, gh.writes)
++	}
++	line := out.String()
++	if !strings.Contains(line, "phase=dispatch pull_request=7 head=aaaaaaaa state=BLOCKED reason=ci.server_deadline_exceeded") {
++		t.Fatalf("no progress line for the expired step: %q", line)
++	}
++	// The pass goes on: the next candidate is processed normally and quickly.
++	next := processServerCandidate(ctx, root, ServerLifecyclePolicy{FirstPipeline: 1}, template, DeliveryPolicy{}, client, serverCandidate{head: head, base: base, branch: "main"}, nil)
++	if next.State != "WAITING" || next.Reason != "ci.server_main_execution_pending" {
++		t.Fatalf("next candidate %+v", next)
++	}
++}
++
++// R-27a: a pipeline that stays pending or running past the execution deadline
++// never leaves the PR pending: main is blocked at once (never re-dispatched),
++// and a PR whose retry was already attempted is blocked with the step named.
++func TestServerExecutionDeadlineBlocksAfterOneRetry(t *testing.T) {
++	head, base := strings.Repeat("a", 40), strings.Repeat("b", 40)
++	stale := time.Now().Add(-2 * time.Hour).Unix()
++	for _, tc := range []struct {
++		name          string
++		candidate     serverCandidate
++		run           localci.ServerPipeline
++		priorAttempts bool
++	}{
++		{"main is never re-dispatched", serverCandidate{head: head, base: base, branch: "main"}, localci.ServerPipeline{Number: 40, Commit: head, Event: "push", Ref: "refs/heads/main", Status: "running", Started: stale}, false},
++		{"pending never started uses created", serverCandidate{head: head, base: base, branch: "main"}, localci.ServerPipeline{Number: 41, Commit: head, Event: "push", Ref: "refs/heads/main", Status: "pending", Created: stale}, false},
++		{"pull request retried once already", serverCandidate{pull: 9, head: head, base: base, branch: "feature"}, localci.ServerPipeline{Number: 42, Commit: head, Event: "manual", Ref: "refs/heads/feature", Status: "running", Started: stale}, true},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			gh := &deadlineGitHub{}
++			if tc.candidate.pull != 0 {
++				gh.target = base
++			}
++			server := httptest.NewServer(gh.handler(t, head))
++			defer server.Close()
++			root, template := deadlineFixture(t)
++			client := GitHubAppClient{BaseURL: server.URL, Repository: "owner/repo", Token: "fixture", AppID: 4796237}
++			policy := ServerLifecyclePolicy{FirstPipeline: 1}
++			if tc.priorAttempts {
++				key := serverTriggerKey(policy, tc.candidate, serverDeadlineRetryGeneration)
++				if err := queueJSON(filepath.Join(root, "server-ci", "trigger-responses", key+".json"), map[string]int64{"pipeline": tc.run.Number}, true); err != nil {
++					t.Fatal(err)
++				}
++			}
++			result := processServerCandidate(context.Background(), root, policy, template, DeliveryPolicy{}, client, tc.candidate, []localci.ServerPipeline{tc.run})
++			if result.State != "BLOCKED" || result.Reason != "ci.server_deadline_exceeded" || result.DeadlineStep != "execution" || result.DeadlineSeconds != int(defaultServerExecutionTimeout.Seconds()) || result.Pipeline != tc.run.Number {
++				t.Fatalf("result %+v", result)
++			}
++			if gh.current == nil || gh.current.Conclusion != "action_required" {
++				t.Fatalf("PR left pending: %+v", gh.current)
++			}
++		})
++	}
++}
++
++func TestServerDeadlineHelpers(t *testing.T) {
++	now := time.Unix(10_000, 0)
++	for _, tc := range []struct {
++		run   localci.ServerPipeline
++		age   time.Duration
++		known bool
++	}{
++		{localci.ServerPipeline{Created: 9_000, Started: 9_400}, 600 * time.Second, true},
++		{localci.ServerPipeline{Created: 9_000}, 1000 * time.Second, true},
++		{localci.ServerPipeline{}, 0, false},
++		{localci.ServerPipeline{Started: 20_000}, 0, true}, // clock skew never goes negative
++	} {
++		if age, known := serverPipelineAge(tc.run, now); age != tc.age || known != tc.known {
++			t.Errorf("%+v: age %s known %v", tc.run, age, known)
++		}
++	}
++	// The retry check and the dispatcher must agree on the trigger identity.
++	root, _ := deadlineFixture(t)
++	policy, candidate := ServerLifecyclePolicy{FirstPipeline: 1}, serverCandidate{pull: 3, head: strings.Repeat("c", 40), base: strings.Repeat("d", 40)}
++	if attempted, err := serverTriggerAttempted(root, policy, candidate, serverDeadlineRetryGeneration); err != nil || attempted {
++		t.Fatalf("fresh root reports an attempt: %v %v", attempted, err)
++	}
++	intent := filepath.Join(root, "server-ci", "triggers", serverTriggerKey(policy, candidate, serverDeadlineRetryGeneration)+".json")
++	if err := queueJSON(intent, map[string]string{"state": "DISPATCHING"}, true); err != nil {
++		t.Fatal(err)
++	}
++	if attempted, err := serverTriggerAttempted(root, policy, candidate, serverDeadlineRetryGeneration); err != nil || !attempted {
++		t.Fatalf("dispatch intent not seen as an attempt: %v %v", attempted, err)
++	}
++	if step, ok := ServerDeadlineStep(fmt.Errorf("wrapped: %w", &serverDeadlineError{step: "discover", seconds: 120})); !ok || step != "discover" {
++		t.Fatalf("wrapped deadline not recognized: %q %v", step, ok)
++	}
++	if _, ok := ServerDeadlineStep(errors.New("ci.server_http_401")); ok {
++		t.Fatal("ordinary refusal treated as a transient deadline")
++	}
++	// Existing policies keep their digests: the new fields are omitted at zero.
++	encoded, _ := json.Marshal(ServerLifecyclePolicy{FetchTimeoutSeconds: 60})
++	if strings.Contains(string(encoded), "timeout_seconds\":0") || strings.Contains(string(encoded), "candidate_timeout") {
++		t.Fatalf("zero deadline fields serialized: %s", encoded)
++	}
++	for _, p := range []ServerLifecyclePolicy{{FetchTimeoutSeconds: 600, CandidateTimeoutSeconds: 600}, {ExecutionTimeoutSeconds: 60}} {
++		p.MaxRequests, p.MaxSourceBytes, p.MaxStoredSourceBytes = 1, 1, 1
++		if err := p.validate(); err == nil || err.Error() != "ci.server_lifecycle_deadline_invalid" {
++			t.Errorf("%+v accepted: %v", p, err)
++		}
++	}
++}
+diff --git a/internal/delivery/server_failure.go b/internal/delivery/server_failure.go
+new file mode 100644
+index 00000000..dc24d855
+--- /dev/null
++++ b/internal/delivery/server_failure.go
+@@ -0,0 +1,234 @@
++package delivery
++
++import (
++	"context"
++	"errors"
++	"net/http"
++	"os"
++	"path/filepath"
++	"strconv"
++	"strings"
++	"sync"
++	"time"
++)
++
++// R-28a: only credentials and integrity may stop CI; transport failures never
++// do. A discovery failure is classified once, by its most severe line.
++const (
++	serverFailureTransport  = "transport"
++	serverFailureIntegrity  = "integrity"
++	serverFailureCredential = "credential"
++	// Unrecognized failures still hold, as before: failing closed on the
++	// unknown is safer than serving on it. They notify like credentials.
++	serverFailureUnknown = "unknown"
++)
++
++var serverTransportExact = map[string]bool{
++	diagProviderUnavailable:                        true,
++	diagProviderRateLimited:                        true,
++	"ci.server_unavailable":                        true,
++	"ci.server_response_unavailable":               true,
++	"ci.server_http_429":                           true,
++	"github_app.provider_http_429":                 true,
++	"app_auth.installation_token_transport_failed": true,
++	"app_auth.installation_token_http_429":         true,
++	"ci.server_deadline_exceeded":                  true,
++}
++
++var serverTransportPrefixes = []string{"github_app.provider_http_5", "ci.server_http_5", "app_auth.installation_token_http_5"}
++
++var serverCredentialExact = map[string]bool{
++	"github_app.provider_http_401":           true,
++	"github_app.provider_http_403":           true,
++	"ci.server_http_401":                     true,
++	"ci.server_http_403":                     true,
++	"app_auth.installation_token_http_401":   true,
++	"app_auth.installation_token_http_403":   true,
++	"app_auth.secret_source_failed":          true,
++	"app_auth.private_key_pem_invalid":       true,
++	"app_auth.private_key_type_invalid":      true,
++	"app_auth.jwt_signing_failed":            true,
++	"app_auth.identity_invalid":              true,
++	"app_auth.installation_token_invalid":    true,
++	"app_auth.permission_scope_mismatch":     true,
++	"app_auth.repository_scope_mismatch":     true,
++	"ci.server_credential_unavailable":       true,
++	"ci.server_credential_invalid":           true,
++	"delivery.policy_expired":                true,
++	"ci.server_lifecycle_authority_mismatch": true,
++}
++
++var serverIntegrityExact = map[string]bool{
++	"ci.github_source_invalid":             true,
++	"ci.github_source_observation_changed": true,
++	"ci.github_target_invalid":             true,
++	"ci.github_parent_invalid":             true,
++	"ci.github_source_superseded":          true,
++	"ci.github_comparison_base_changed":    true,
++	diagProviderInvalid:                    true,
++}
++
++func classifyServerFailure(err error) string {
++	rank := map[string]int{serverFailureTransport: 0, serverFailureIntegrity: 1, serverFailureUnknown: 2, serverFailureCredential: 3}
++	class := ""
++	for _, line := range strings.Split(err.Error(), "\n") {
++		c := classifyServerFailureLine(strings.TrimSpace(line))
++		if class == "" || rank[c] > rank[class] {
++			class = c
++		}
++	}
++	return class
++}
++
++func classifyServerFailureLine(code string) string {
++	switch {
++	case serverCredentialExact[code]:
++		return serverFailureCredential
++	case serverIntegrityExact[code]:
++		return serverFailureIntegrity
++	case serverTransportExact[code]:
++		return serverFailureTransport
++	}
++	for _, prefix := range serverTransportPrefixes {
++		if strings.HasPrefix(code, prefix) {
++			return serverFailureTransport
++		}
++	}
++	return serverFailureUnknown
++}
++
++// ServerSkip is a cycle that failed without stopping CI: a transport failure
++// or an integrity abort. The serving loop keeps going and waits Delay.
++type ServerSkip struct {
++	Class      string
++	Reason     string
++	Step       string // the step whose deadline expired, if that was the cause
++	Failures   int    // consecutive transport failures, this one included
++	Since      time.Time
++	RetryAfter time.Duration
++	err        error
++}
++
++func (s *ServerSkip) Error() string { return s.err.Error() }
++func (s *ServerSkip) Unwrap() error { return s.err }
++
++// Loud reports whether transport has failed for 15 minutes or more.
++func (s *ServerSkip) Loud(now time.Time) bool {
++	return s.Class == serverFailureTransport && now.Sub(s.Since) >= serverTransportLoudAfter
++}
++
++// Delay is the wait before the next cycle: 1, 2, 4 … minutes capped at 5 for
++// transport, never shorter than the provider's Retry-After (bounded at an
++// hour), and the ordinary interval after an integrity abort.
++func (s *ServerSkip) Delay(interval time.Duration) time.Duration {
++	if s.Class != serverFailureTransport {
++		return interval
++	}
++	backoff := serverTransportBackoffMax
++	if s.Failures >= 1 && s.Failures <= 4 {
++		backoff = min(time.Minute<<(s.Failures-1), serverTransportBackoffMax)
++	}
++	return max(interval, backoff, min(s.RetryAfter, time.Hour))
++}
++
++// ServerSkipped reports whether err is a cycle skipped without a hold.
++func ServerSkipped(err error) (*ServerSkip, bool) {
++	var skip *ServerSkip
++	if errors.As(err, &skip) {
++		return skip, true
++	}
++	return nil, false
++}
++
++const (
++	serverTransportBackoffMax = 5 * time.Minute
++	serverTransportLoudAfter  = 15 * time.Minute
++)
++
++// serverTransportState persists the start of a run of transport failures, so
++// the 15-minute alarm survives a restart of the serving process.
++type serverTransportState struct {
++	Since    time.Time `json:"since"`
++	Failures int       `json:"failures"`
++	Reason   string    `json:"reason"`
++	Notified bool      `json:"notified,omitempty"`
++}
++
++func serverTransportPath(root, id string) string {
++	return filepath.Join(root, "server-ci", "transport", id+".json")
++}
++
++func clearServerTransport(root, id string) error {
++	if err := os.Remove(serverTransportPath(root, id)); err != nil && !os.IsNotExist(err) {
++		return err
++	}
++	return nil
++}
++
++// ServerNotification is what a hold or a long transport outage leaves for the
++// operator: one durable record per event, plus a NOTIFY line on stdout.
++type ServerNotification struct {
++	Kind     string    `json:"kind"`
++	PolicyID string    `json:"policy_id"`
++	Class    string    `json:"class"`
++	Reason   string    `json:"reason"`
++	At       time.Time `json:"at"`
++}
++
++func notifyServer(root string, n ServerNotification) (string, error) {
++	path := filepath.Join(root, "server-ci", "notifications", strconv.FormatInt(n.At.UnixNano(), 10)+"-"+n.PolicyID+".json")
++	return path, queueJSON(path, n, true)
++}
++
++// Retry-After, when a provider sends it, is collected per cycle through the
++// context so the serving loop can honor it without the transport layer
++// knowing about cycles.
++type retryAfterKey struct{}
++
++type retryAfterSink struct {
++	mu sync.Mutex
++	d  time.Duration
++}
++
++func withRetryAfter(ctx context.Context) (context.Context, *retryAfterSink) {
++	sink := &retryAfterSink{}
++	return context.WithValue(ctx, retryAfterKey{}, sink), sink
++}
++
++func (s *retryAfterSink) value() time.Duration {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	return s.d
++}
++
++func noteRetryAfter(ctx context.Context, header http.Header, now time.Time) {
++	sink, _ := ctx.Value(retryAfterKey{}).(*retryAfterSink)
++	if sink == nil {
++		return
++	}
++	var d time.Duration
++	if v := strings.TrimSpace(header.Get("Retry-After")); v != "" {
++		if seconds, err := strconv.Atoi(v); err == nil && seconds > 0 {
++			d = time.Duration(seconds) * time.Second
++		} else if at, err := http.ParseTime(v); err == nil {
++			d = at.Sub(now)
++		}
++	} else if header.Get("X-RateLimit-Remaining") == "0" {
++		if reset, err := strconv.ParseInt(header.Get("X-RateLimit-Reset"), 10, 64); err == nil {
++			d = time.Unix(reset, 0).Sub(now)
++		}
++	}
++	if d <= 0 {
++		return
++	}
++	sink.mu.Lock()
++	defer sink.mu.Unlock()
++	sink.d = max(sink.d, d)
++}
++
++// githubRateLimited recognizes GitHub's primary and secondary rate limits,
++// which arrive as 429 or as a 403 carrying rate-limit headers. They are
++// transport, not a credential refusal.
++func githubRateLimited(response *http.Response) bool {
++	return response.StatusCode == http.StatusTooManyRequests || response.StatusCode == http.StatusForbidden && (response.Header.Get("Retry-After") != "" || response.Header.Get("X-RateLimit-Remaining") == "0")
++}
+diff --git a/internal/delivery/server_failure_test.go b/internal/delivery/server_failure_test.go
+new file mode 100644
+index 00000000..95d2ff45
+--- /dev/null
++++ b/internal/delivery/server_failure_test.go
+@@ -0,0 +1,191 @@
++package delivery
++
++import (
++	"context"
++	"errors"
++	"net/http"
++	"net/http/httptest"
++	"os"
++	"path/filepath"
++	"testing"
++	"time"
++)
++
++func TestServerFailureClasses(t *testing.T) {
++	for _, tc := range []struct {
++		err  error
++		want string
++	}{
++		{errors.New(diagProviderUnavailable), serverFailureTransport},
++		{errors.New("github_app.provider_http_503"), serverFailureTransport},
++		{errors.New(diagProviderRateLimited), serverFailureTransport},
++		{errors.New("ci.server_unavailable"), serverFailureTransport},
++		{errors.New("ci.server_http_502"), serverFailureTransport},
++		{errors.New("ci.server_http_429"), serverFailureTransport},
++		{errors.New("app_auth.installation_token_transport_failed"), serverFailureTransport},
++		{errors.New("app_auth.installation_token_http_500"), serverFailureTransport},
++		{&serverDeadlineError{step: "discover", seconds: 120}, serverFailureTransport},
++		{errors.New("github_app.provider_http_401"), serverFailureCredential},
++		{errors.New("github_app.provider_http_403"), serverFailureCredential},
++		{errors.New("app_auth.installation_token_http_401"), serverFailureCredential},
++		{errors.New("app_auth.secret_source_failed"), serverFailureCredential},
++		{errors.New("ci.server_http_401"), serverFailureCredential},
++		{errors.New("delivery.policy_expired"), serverFailureCredential},
++		{errors.New("ci.github_source_observation_changed"), serverFailureIntegrity},
++		{errors.New("ci.github_source_invalid"), serverFailureIntegrity},
++		{errors.New(diagProviderInvalid), serverFailureIntegrity},
++		{errors.New("ci.server_lifecycle_inventory_invalid"), serverFailureUnknown},
++		// A joined error takes its most severe class.
++		{errors.Join(errors.New(diagProviderUnavailable), errors.New("github_app.provider_http_401")), serverFailureCredential},
++		{errors.Join(errors.New(diagProviderUnavailable), errors.New("ci.github_source_superseded")), serverFailureIntegrity},
++	} {
++		if got := classifyServerFailure(tc.err); got != tc.want {
++			t.Errorf("%q: class %s, want %s", tc.err, got, tc.want)
++		}
++	}
++}
++
++func settleFixture(t *testing.T) (string, func(string) bool) {
++	t.Helper()
++	root := t.TempDir()
++	if err := os.Chmod(root, 0700); err != nil {
++		t.Fatal(err)
++	}
++	return root, func(rel string) bool {
++		matches, _ := filepath.Glob(filepath.Join(root, "server-ci", rel))
++		return len(matches) > 0
++	}
++}
++
++// R-28a: transport never holds; it backs off 1, 2, 4, 5, 5 minutes, honors
++// Retry-After, and goes loud once after 15 minutes without ever stopping.
++func TestServerTransportNeverHolds(t *testing.T) {
++	root, exists := settleFixture(t)
++	const id = "policy-fixture"
++	start := time.Date(2026, 9, 23, 2, 35, 0, 0, time.UTC)
++	interval := 15 * time.Second
++	var delays []time.Duration
++	for i := range 6 {
++		now := start.Add(time.Duration(i) * 4 * time.Minute)
++		_, err := settleServerLifecycleTick(context.Background(), root, id, ServerLifecycleReport{}, errors.New(diagProviderUnavailable), 0, now)
++		skip, ok := ServerSkipped(err)
++		if !ok || skip.Class != serverFailureTransport || skip.Failures != i+1 || !skip.Since.Equal(start) {
++			t.Fatalf("cycle %d: %v %+v", i, err, skip)
++		}
++		if _, held := ServerHeld(err); held || exists("held/*") {
++			t.Fatalf("cycle %d: transport held", i)
++		}
++		delays = append(delays, skip.Delay(interval))
++		loud := now.Sub(start) >= 15*time.Minute
++		if skip.Loud(now) != loud {
++			t.Fatalf("cycle %d at %s: loud=%v", i, now.Sub(start), skip.Loud(now))
++		}
++	}
++	want := []time.Duration{time.Minute, 2 * time.Minute, 4 * time.Minute, 5 * time.Minute, 5 * time.Minute, 5 * time.Minute}
++	for i := range want {
++		if delays[i] != want[i] {
++			t.Fatalf("backoff %v, want %v", delays, want)
++		}
++	}
++	if notes, _ := filepath.Glob(filepath.Join(root, "server-ci", "notifications", "*")); len(notes) != 1 {
++		t.Fatalf("want exactly one transport notification after 15 minutes, got %d", len(notes))
++	}
++	// Retry-After above the backoff is honored, bounded at an hour.
++	_, err := settleServerLifecycleTick(context.Background(), root, id, ServerLifecycleReport{}, errors.New("github_app.provider_http_503"), 10*time.Minute, start.Add(30*time.Minute))
++	if skip, _ := ServerSkipped(err); skip == nil || skip.Delay(interval) != 10*time.Minute {
++		t.Fatalf("Retry-After not honored: %+v", skip)
++	}
++	// A clean cycle ends the run; the next failure starts a new one.
++	if _, err := settleServerLifecycleTick(context.Background(), root, id, ServerLifecycleReport{}, nil, 0, start.Add(31*time.Minute)); err != nil || exists("transport/*") {
++		t.Fatalf("success kept transport state: %v", err)
++	}
++}
++
++func TestServerIntegrityAbortsWithoutHold(t *testing.T) {
++	root, exists := settleFixture(t)
++	_, err := settleServerLifecycleTick(context.Background(), root, "p", ServerLifecycleReport{}, &serverSourceChangedError{}, 0, time.Now())
++	skip, ok := ServerSkipped(err)
++	if !ok || skip.Class != serverFailureIntegrity || skip.Delay(15*time.Second) != 15*time.Second || exists("held/*") || exists("notifications/*") {
++		t.Fatalf("integrity abort: %v %+v held=%v", err, skip, exists("held/*"))
++	}
++}
++
++// Credentials hold, and the hold is never silent.
++func TestServerCredentialFailureHoldsAndNotifies(t *testing.T) {
++	root, exists := settleFixture(t)
++	for _, reason := range []string{"github_app.provider_http_401", "ci.server_lifecycle_inventory_invalid"} {
++		os.RemoveAll(filepath.Join(root, "server-ci"))
++		_, err := settleServerLifecycleTick(context.Background(), root, "p", ServerLifecycleReport{}, errors.New(reason), 0, time.Now())
++		hold, held := ServerHeld(err)
++		if !held || !hold.New || hold.Reason != reason || !exists("held/p.json") || !exists("notifications/*-p.json") {
++			t.Fatalf("%s: held=%v hold=%+v file=%v note=%v", reason, held, hold, exists("held/p.json"), exists("notifications/*"))
++		}
++		if _, skipped := ServerSkipped(err); skipped {
++			t.Fatalf("%s: a hold was reported as a skip", reason)
++		}
++	}
++	// A shutdown records nothing.
++	os.RemoveAll(filepath.Join(root, "server-ci"))
++	ctx, cancel := context.WithCancel(context.Background())
++	cancel()
++	if _, err := settleServerLifecycleTick(ctx, root, "p", ServerLifecycleReport{}, errors.New("github_app.provider_http_401"), 0, time.Now()); err == nil || exists("held/*") || exists("notifications/*") {
++		t.Fatal("shutdown held or notified")
++	}
++}
++
++func TestGitHubStatusesMapToClasses(t *testing.T) {
++	for _, tc := range []struct {
++		status     int
++		header     map[string]string
++		want       string
++		retryAfter time.Duration
++	}{
++		{503, map[string]string{"Retry-After": "120"}, "github_app.provider_http_503", 2 * time.Minute},
++		{429, nil, diagProviderRateLimited, 0},
++		{403, map[string]string{"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "0"}, diagProviderRateLimited, 0},
++		{403, map[string]string{"Retry-After": "30"}, diagProviderRateLimited, 30 * time.Second},
++		{403, nil, "github_app.provider_http_403", 0},
++		{401, nil, "github_app.provider_http_401", 0},
++		{404, nil, "github_app.provider_http_404", 0},
++	} {
++		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
++			for k, v := range tc.header {
++				w.Header().Set(k, v)
++			}
++			w.WriteHeader(tc.status)
++		}))
++		ctx, sink := withRetryAfter(context.Background())
++		code := GitHubAppClient{BaseURL: server.URL, Repository: "owner/repo", Token: "fixture", AppID: 4796237}.do(ctx, "GET", "/repos/owner/repo", nil, nil)
++		server.Close()
++		if code != tc.want || sink.value() != tc.retryAfter {
++			t.Errorf("status %d %v: code %q retry %s, want %q %s", tc.status, tc.header, code, sink.value(), tc.want, tc.retryAfter)
++		}
++		if got := classifyServerFailure(errors.New(code)); (tc.status == 401 || tc.status == 403 && tc.header == nil) != (got == serverFailureCredential) {
++			t.Errorf("status %d %v classed %s", tc.status, tc.header, got)
++		}
++	}
++}
++
++// R-29a: a cycle that finds a hold does no CI work and names the recorded
++// reason and class, every cycle, so the serving loop can say it and stay up.
++func TestServerExistingHoldReportsReasonEachCycle(t *testing.T) {
++	root, _ := settleFixture(t)
++	if err := queueJSON(filepath.Join(root, "server-ci", "held", "p.json"), serverLifecycleHold{State: "BLOCKED", Reason: "github_app.provider_http_401"}, true); err != nil {
++		t.Fatal(err)
++	}
++	for range 2 {
++		report, err := TickServerLifecycle(context.Background(), root, "p")
++		hold, held := ServerHeld(err)
++		if !held || hold.New || hold.Class != serverFailureCredential || hold.Reason != "github_app.provider_http_401" || err.Error() != "ci.server_lifecycle_requires_retry" || len(report.Candidates) != 0 {
++			t.Fatalf("existing hold: %v %+v", err, hold)
++		}
++	}
++	if err := os.WriteFile(filepath.Join(root, "server-ci", "held", "p.json"), []byte("{"), 0600); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := TickServerLifecycle(context.Background(), root, "p"); err == nil {
++		t.Fatal("an unreadable hold was not treated as held")
++	} else if hold, held := ServerHeld(err); !held || hold.Reason != "ci.server_hold_unreadable" {
++		t.Fatalf("unreadable hold: %v %+v", err, hold)
++	}
++}
+diff --git a/internal/delivery/server_lifecycle.go b/internal/delivery/server_lifecycle.go
+index da656993..94055a97 100644
+--- a/internal/delivery/server_lifecycle.go
++++ b/internal/delivery/server_lifecycle.go
+@@ -31,12 +31,68 @@ type ServerLifecyclePolicy struct {
+ 	MaxRequests          int    `json:"max_requests"`
+ 	MaxStoredSourceBytes int64  `json:"max_stored_source_bytes"`
+ 	FetchTimeoutSeconds  int    `json:"fetch_timeout_seconds"`
++	// R-27a. Zero selects the default; both are omitted when zero so existing
++	// policies keep their digests.
++	CandidateTimeoutSeconds int `json:"candidate_timeout_seconds,omitempty"`
++	ExecutionTimeoutSeconds int `json:"execution_timeout_seconds,omitempty"`
++}
++
++// serverDiscoveryTimeout is a variable only so tests can shorten it.
++var serverDiscoveryTimeout = 2 * time.Minute
++
++const (
++	defaultServerExecutionTimeout = 90 * time.Minute
++	serverBlockedPostTimeout      = 30 * time.Second
++	// A pipeline past its execution deadline is dispatched again exactly once
++	// per candidate; the fixed generation makes that retry idempotent.
++	serverDeadlineRetryGeneration = "deadline-retry"
++)
++
++// candidateTimeout bounds all work on one candidate in one pass, so a stuck
++// call blocks that candidate and never the pass. It always leaves five
++// minutes beyond the fetch deadline it contains.
++func (p ServerLifecyclePolicy) candidateTimeout() time.Duration {
++	if p.CandidateTimeoutSeconds > 0 {
++		return time.Duration(p.CandidateTimeoutSeconds) * time.Second
++	}
++	return max(15*time.Minute, time.Duration(p.FetchTimeoutSeconds)*time.Second+5*time.Minute)
++}
++
++func (p ServerLifecyclePolicy) executionTimeout() time.Duration {
++	if p.ExecutionTimeoutSeconds > 0 {
++		return time.Duration(p.ExecutionTimeoutSeconds) * time.Second
++	}
++	return defaultServerExecutionTimeout
++}
++
++// serverDeadlineError names the step whose deadline expired (R-27a).
++type serverDeadlineError struct {
++	step    string
++	seconds int
++}
++
++func (e *serverDeadlineError) Error() string { return "ci.server_deadline_exceeded" }
++
++// ServerDeadlineStep reports whether err is an expired R-27a deadline and, if
++// so, which step it bounded. R-28a classes such an expiry as transport.
++func ServerDeadlineStep(err error) (string, bool) {
++	var deadline *serverDeadlineError
++	if errors.As(err, &deadline) {
++		return deadline.step, true
++	}
++	return "", false
+ }
+ 
+ func (p ServerLifecyclePolicy) validate() error {
+ 	if p.MaxRequests < 1 || p.MaxRequests > 10000 || p.MaxSourceBytes > cibounds.MaxSourceBytes || p.MaxStoredSourceBytes < p.MaxSourceBytes || p.MaxStoredSourceBytes > 4<<30 {
+ 		return errors.New("ci.server_lifecycle_storage_bounds_invalid")
+ 	}
++	if p.CandidateTimeoutSeconds != 0 && (p.CandidateTimeoutSeconds < p.FetchTimeoutSeconds+60 || p.CandidateTimeoutSeconds > 3600) {
++		return errors.New("ci.server_lifecycle_deadline_invalid")
++	}
++	if p.ExecutionTimeoutSeconds != 0 && (p.ExecutionTimeoutSeconds < 300 || p.ExecutionTimeoutSeconds > 86400) {
++		return errors.New("ci.server_lifecycle_deadline_invalid")
++	}
+ 	if p.Schema != "zeo.server-lifecycle-policy/v1" || !authorityName(p.ID) || !authorityName(p.TemplatePlanID) || !authorityName(p.PublisherPolicyID) || !validDigest("sha256:"+p.TemplateDigest) || !validDigest("sha256:"+p.PublisherDigest) || p.FirstPipeline < 1 || p.MaxCandidates < 1 || p.MaxCandidates > 25 || p.MaxSourceBytes < 1 || p.MaxSourceBytes > cibounds.MaxSourceBytes || p.FetchTimeoutSeconds < 1 || p.FetchTimeoutSeconds > 600 {
+ 		return errors.New("ci.server_lifecycle_policy_invalid")
+ 	}
+@@ -80,6 +136,10 @@ type ServerLifecycleResult struct {
+ 	RequestID    string `json:"request_id,omitempty"`
+ 	State        string `json:"state"`
+ 	Reason       string `json:"reason,omitempty"`
++	// R-27a: when Reason is ci.server_deadline_exceeded, the step whose
++	// deadline expired and that deadline.
++	DeadlineStep    string `json:"deadline_step,omitempty"`
++	DeadlineSeconds int    `json:"deadline_seconds,omitempty"`
+ }
+ type ServerLifecycleReport struct {
+ 	PolicyDigest string                  `json:"policy_digest,omitempty"`
+@@ -149,23 +209,98 @@ func TickServerLifecycle(ctx context.Context, root, id string) (ServerLifecycleR
+ 	}
+ 	hold := filepath.Join(root, "server-ci", "held", id+".json")
+ 	if _, err := os.Stat(hold); err == nil {
+-		return ServerLifecycleReport{}, errors.New("ci.server_lifecycle_requires_retry")
++		// R-29a: a held cycle does no CI work and says why, every cycle.
++		var existing serverLifecycleHold
++		reason := "ci.server_hold_unreadable"
++		if readErr := readEffectJSON(hold, &existing); readErr == nil && existing.Reason != "" {
++			reason = existing.Reason
++		}
++		return ServerLifecycleReport{}, &ServerHold{Class: classifyServerFailure(errors.New(reason)), Reason: reason, err: errors.New("ci.server_lifecycle_requires_retry")}
+ 	} else if !os.IsNotExist(err) {
+ 		return ServerLifecycleReport{}, err
+ 	}
++	ctx, retryAfter := withRetryAfter(ctx)
+ 	report, err := tickServerLifecycle(ctx, root, id)
+-	if err != nil && ctx.Err() == nil {
+-		held := serverLifecycleHold{State: "BLOCKED", Reason: err.Error(), PolicyDigest: report.PolicyDigest}
+-		var changed *serverSourceChangedError
+-		if errors.As(err, &changed) && changed.observation.valid() {
+-			observation := changed.observation
+-			held.SourceChange, report.SourceChange = &observation, &observation
+-		}
+-		if persistErr := queueJSON(hold, held, true); persistErr != nil {
++	return settleServerLifecycleTick(ctx, root, id, report, err, retryAfter.value(), time.Now().UTC())
++}
++
++// settleServerLifecycleTick applies R-28a to a finished cycle. Transport
++// failures and integrity aborts skip the cycle and never hold; credential and
++// unrecognized failures hold and notify the operator at once.
++func settleServerLifecycleTick(ctx context.Context, root, id string, report ServerLifecycleReport, err error, retryAfter time.Duration, now time.Time) (ServerLifecycleReport, error) {
++	if err == nil {
++		return report, clearServerTransport(root, id)
++	}
++	if ctx.Err() != nil {
++		return report, err
++	}
++	var changed *serverSourceChangedError
++	if errors.As(err, &changed) && changed.observation.valid() {
++		observation := changed.observation
++		report.SourceChange = &observation
++	}
++	class := classifyServerFailure(err)
++	step, _ := ServerDeadlineStep(err)
++	switch class {
++	case serverFailureIntegrity:
++		// The provider answered; only the observation was unusable. The next
++		// cycle reads fresh (R-21, R-28a).
++		if clearErr := clearServerTransport(root, id); clearErr != nil {
++			return report, errors.Join(err, clearErr)
++		}
++		return report, &ServerSkip{Class: class, Reason: err.Error(), err: err}
++	case serverFailureTransport:
++		state := serverTransportState{Since: now}
++		if readErr := readEffectJSON(serverTransportPath(root, id), &state); readErr != nil && !errors.Is(readErr, os.ErrNotExist) {
++			return report, errors.Join(err, readErr)
++		}
++		state.Failures++
++		state.Reason = err.Error()
++		skip := &ServerSkip{Class: class, Reason: err.Error(), Step: step, Failures: state.Failures, Since: state.Since, RetryAfter: retryAfter, err: err}
++		if skip.Loud(now) && !state.Notified {
++			if _, notifyErr := notifyServer(root, ServerNotification{Kind: "transport_failing", PolicyID: id, Class: class, Reason: err.Error(), At: now}); notifyErr != nil {
++				return report, errors.Join(err, notifyErr)
++			}
++			state.Notified = true
++		}
++		if persistErr := queueJSON(serverTransportPath(root, id), state, false); persistErr != nil {
+ 			return report, errors.Join(err, persistErr)
+ 		}
++		return report, skip
+ 	}
+-	return report, err
++	hold := filepath.Join(root, "server-ci", "held", id+".json")
++	held := serverLifecycleHold{State: "BLOCKED", Reason: err.Error(), PolicyDigest: report.PolicyDigest, SourceChange: report.SourceChange}
++	if persistErr := queueJSON(hold, held, true); persistErr != nil {
++		return report, errors.Join(err, persistErr)
++	}
++	// A silent hold is the defect R-28a removes: record it for the operator.
++	if _, notifyErr := notifyServer(root, ServerNotification{Kind: "hold", PolicyID: id, Class: class, Reason: err.Error(), At: now}); notifyErr != nil {
++		return report, errors.Join(err, notifyErr)
++	}
++	return report, &ServerHold{Class: class, Reason: err.Error(), New: true, err: err}
++}
++
++// ServerHold is a held cycle: credentials, or a failure not recognized. New
++// marks the cycle that wrote the hold. The serving loop stays alive and
++// reports it every cycle; clearing the hold file is the only recovery act
++// (R-29a).
++type ServerHold struct {
++	Class  string
++	Reason string
++	New    bool
++	err    error
++}
++
++func (h *ServerHold) Error() string { return h.err.Error() }
++func (h *ServerHold) Unwrap() error { return h.err }
++
++// ServerHeld reports whether err is a held cycle.
++func ServerHeld(err error) (*ServerHold, bool) {
++	var held *ServerHold
++	if errors.As(err, &held) {
++		return held, true
++	}
++	return nil, false
+ }
+ 
+ func RetryServerLifecycle(root, id string) error {
+@@ -180,10 +315,10 @@ func RetryServerLifecycle(root, id string) error {
+ 		return err
+ 	}
+ 	err := os.Remove(filepath.Join(root, "server-ci", "held", id+".json"))
+-	if os.IsNotExist(err) {
+-		return nil
++	if err != nil && !os.IsNotExist(err) {
++		return err
+ 	}
+-	return err
++	return clearServerTransport(root, id)
+ }
+ 
+ func ServerLifecycleIDs(root string) ([]string, error) {
+@@ -204,8 +339,20 @@ func ServerLifecycleIDs(root string) ([]string, error) {
+ 	return ids, nil
+ }
+ 
+-func tickServerLifecycle(ctx context.Context, root, id string) (ServerLifecycleReport, error) {
+-	report := ServerLifecycleReport{PolicyID: id, At: time.Now().UTC(), Candidates: []ServerLifecycleResult{}}
++func tickServerLifecycle(ctx context.Context, root, id string) (report ServerLifecycleReport, err error) {
++	report = ServerLifecycleReport{PolicyID: id, At: time.Now().UTC(), Candidates: []ServerLifecycleResult{}}
++	endCycle := localci.Phase(ctx, "cycle", "policy="+id)
++	defer func() {
++		counts := map[string]int{}
++		for _, c := range report.Candidates {
++			counts[c.State]++
++		}
++		outcome := "ok"
++		if err != nil {
++			outcome = err.Error()
++		}
++		endCycle("candidates="+strconv.Itoa(len(report.Candidates)), "passed="+strconv.Itoa(counts["PASSED"]), "failed="+strconv.Itoa(counts["FAILED"]), "blocked="+strconv.Itoa(counts["BLOCKED"]), "waiting="+strconv.Itoa(counts["WAITING"]+counts[""]), "outcome="+outcome)
++	}()
+ 	if !authorityName(id) {
+ 		return report, errors.New("ci.server_lifecycle_policy_invalid")
+ 	}
+@@ -222,26 +369,41 @@ func tickServerLifecycle(ctx context.Context, root, id string) (ServerLifecycleR
+ 		return report, err
+ 	}
+ 	store := localci.Store{Root: root}
++	// R-27a: the lock, provider credentials, candidate list and pipeline list
++	// share one discovery deadline; none of them may hold the cycle.
++	discoverCtx, cancelDiscover := context.WithTimeout(ctx, serverDiscoveryTimeout)
++	defer cancelDiscover()
++	endDiscover := localci.Phase(ctx, "discover", "policy="+id)
++	discovered := func(err error) error {
++		if err != nil && ctx.Err() == nil && discoverCtx.Err() == context.DeadlineExceeded {
++			err = &serverDeadlineError{step: "discover", seconds: int(serverDiscoveryTimeout.Seconds())}
++		}
++		if err != nil {
++			endDiscover("outcome=" + err.Error())
++		}
++		return err
++	}
+ 	// One admitted root owns discovery and initial publication. Separate roots
+ 	// must not be installed with competing authority for this repository.
+-	unlock, err := store.LockPublication(ctx, template.Repository, stringRepeatZeroSHA(), "server-lifecycle-"+id)
++	unlock, err := store.LockPublication(discoverCtx, template.Repository, stringRepeatZeroSHA(), "server-lifecycle-"+id)
+ 	if err != nil {
+-		return report, err
++		return report, discovered(err)
+ 	}
+ 	defer unlock()
+-	client, err := OpenServerCIClient(ctx, publisher)
++	client, err := OpenServerCIClient(discoverCtx, publisher)
+ 	if err != nil {
+-		return report, err
++		return report, discovered(err)
+ 	}
+ 	defer func() { client.Token = "" }()
+-	candidates, err := client.serverCandidates(ctx, publisher, policy.MaxCandidates)
++	candidates, err := client.serverCandidates(discoverCtx, publisher, policy.MaxCandidates)
+ 	if err != nil {
+-		return report, err
++		return report, discovered(err)
+ 	}
+-	runs, err := localci.ServerPipelines(ctx, template)
++	runs, err := localci.ServerPipelines(discoverCtx, template)
+ 	if err != nil {
+-		return report, err
++		return report, discovered(err)
+ 	}
++	endDiscover("candidates="+strconv.Itoa(len(candidates)), "pipelines="+strconv.Itoa(len(runs)))
+ 	for _, candidate := range candidates {
+ 		if ctx.Err() != nil {
+ 			return report, ctx.Err()
+@@ -319,14 +481,49 @@ func (c GitHubAppClient) discoverServerCandidates(ctx context.Context, p Deliver
+ 	return candidates, nil
+ }
+ 
+-func processServerCandidate(ctx context.Context, root string, policy ServerLifecyclePolicy, template localci.Plan, publisher DeliveryPolicy, client GitHubAppClient, candidate serverCandidate, runs []localci.ServerPipeline) ServerLifecycleResult {
+-	result := candidate.result()
++func processServerCandidate(parent context.Context, root string, policy ServerLifecyclePolicy, template localci.Plan, publisher DeliveryPolicy, client GitHubAppClient, candidate serverCandidate, runs []localci.ServerPipeline) (result ServerLifecycleResult) {
++	// R-27a: one deadline bounds every call made for this candidate in this
++	// pass. Expiry blocks this candidate with the step named; the pass goes on.
++	budget := policy.candidateTimeout()
++	ctx, cancel := context.WithTimeout(parent, budget)
++	defer cancel()
++	result = candidate.result()
++	// R-27b: one progress line per step, ended when the next step begins.
++	fields := []string{"pull_request=" + strconv.Itoa(candidate.pull), "head=" + shortSHA(candidate.head)}
++	venue := "agent=" + strconv.FormatInt(template.Server.AgentID, 10)
++	step, endStep := "", func(...string) {}
++	stage := func(name string, extra ...string) {
++		endStep()
++		step, endStep = name, localci.Phase(parent, name, append(append([]string{}, fields...), extra...)...)
++	}
++	defer func() {
++		outcome := []string{"state=" + result.State}
++		if result.Reason != "" {
++			outcome = append(outcome, "reason="+result.Reason)
++		}
++		if result.Pipeline > 0 {
++			outcome = append(outcome, "pipeline="+strconv.FormatInt(result.Pipeline, 10))
++		}
++		endStep(outcome...)
++	}()
+ 	var admittedPlan localci.Plan
+ 	var admittedRequest localci.Request
+ 	fail := func(err error) ServerLifecycleResult {
++		var deadline *serverDeadlineError
++		if !errors.As(err, &deadline) && ctx.Err() == context.DeadlineExceeded && parent.Err() == nil {
++			deadline = &serverDeadlineError{step: step, seconds: int(budget.Seconds())}
++			err = deadline
++		}
+ 		result.State = "BLOCKED"
+ 		result.Reason = err.Error()
+-		if ctx.Err() == nil {
++		if deadline != nil {
++			result.DeadlineStep, result.DeadlineSeconds = deadline.step, deadline.seconds
++		}
++		if parent.Err() == nil {
++			// The candidate's own deadline may be spent; the blocked status
++			// gets a fresh bounded one so the PR never stays pending.
++			ctx, cancel := context.WithTimeout(context.WithoutCancel(parent), serverBlockedPostTimeout)
++			defer cancel()
+ 			pendingPlan, pendingRequest := admittedPlan, admittedRequest
+ 			if pendingRequest.ID == "" {
+ 				// A refusal before source storage must also invalidate an old
+@@ -371,6 +568,7 @@ func processServerCandidate(ctx context.Context, root string, policy ServerLifec
+ 		}
+ 	}
+ 	if selected.Number == 0 || changedBase {
++		stage("dispatch")
+ 		// A normal main push is the admission event for main; absence cannot be
+ 		// replaced with an invented historical execution at service installation.
+ 		if candidate.pull == 0 {
+@@ -385,7 +583,32 @@ func processServerCandidate(ctx context.Context, root string, policy ServerLifec
+ 		result.Reason = "ci.server_execution_pending"
+ 		return result
+ 	}
++	if selected.Status == "pending" || selected.Status == "running" {
++		age, known := serverPipelineAge(selected, time.Now())
++		stage("execution", venue, "pipeline="+strconv.FormatInt(selected.Number, 10), "status="+selected.Status, "age="+age.Round(time.Second).String())
++		// R-27a: a pipeline that never finishes must not leave the PR pending
++		// forever. Dispatch it again once; after that the candidate is BLOCKED.
++		if limit := policy.executionTimeout(); known && age > limit {
++			retried, err := serverTriggerAttempted(root, policy, candidate, serverDeadlineRetryGeneration)
++			if err != nil {
++				return fail(err)
++			}
++			if !retried && candidate.pull != 0 {
++				stage("dispatch", "retry_of="+strconv.FormatInt(selected.Number, 10))
++				number, err := startServerCandidate(ctx, root, policy, template, client, candidate, serverDeadlineRetryGeneration)
++				if err != nil {
++					return fail(err)
++				}
++				result.Pipeline = number
++				result.Reason = "ci.server_execution_deadline_retried"
++				return result
++			}
++			result.Pipeline = selected.Number
++			return fail(&serverDeadlineError{step: "execution", seconds: int(limit.Seconds())})
++		}
++	}
+ 
++	stage("plan")
+ 	result.Pipeline = selected.Number
+ 	plan := template
+ 	server := *template.Server
+@@ -429,6 +652,7 @@ func processServerCandidate(ctx context.Context, root string, policy ServerLifec
+ 		if used > policy.MaxStoredSourceBytes-policy.MaxSourceBytes {
+ 			return fail(errors.New("ci.server_source_capacity_refused"))
+ 		}
++		stage("fetch")
+ 		bundle, cleanup, err := FreezeFleetSource(ctx, client, root, plan.Repository, candidate.head, candidate.base, policy.MaxSourceBytes, policy.FetchTimeoutSeconds)
+ 		if err != nil {
+ 			return fail(err)
+@@ -438,6 +662,7 @@ func processServerCandidate(ctx context.Context, root string, policy ServerLifec
+ 		if err != nil {
+ 			return fail(err)
+ 		}
++		stage("plan")
+ 		request, err = store.PrepareFrozen(ctx, plan.ID, candidate.head, candidate.base, "server", file, policy.MaxSourceBytes)
+ 		file.Close()
+ 		if err != nil {
+@@ -450,6 +675,7 @@ func processServerCandidate(ctx context.Context, root string, policy ServerLifec
+ 		return fail(err)
+ 	}
+ 	if selected.Status == "pending" || selected.Status == "running" {
++		stage("dispatch", "pipeline="+strconv.FormatInt(selected.Number, 10))
+ 		if err := client.serverPending(ctx, store, plan, request); err != nil {
+ 			return fail(err)
+ 		}
+@@ -459,12 +685,14 @@ func processServerCandidate(ctx context.Context, root string, policy ServerLifec
+ 	if selected.Status != "success" && selected.Status != "failure" {
+ 		return fail(fmt.Errorf("ci.server_execution_%s", selected.Status))
+ 	}
++	stage("execution", venue, "pipeline="+strconv.FormatInt(selected.Number, 10), "status="+selected.Status)
+ 	receipt, err := store.ObserveServer(ctx, request.ID, server.CredentialFile, selected.Number)
+ 	if err != nil {
+ 		return fail(err)
+ 	}
+ 	// Re-observe even after a known publication: evidence alteration or target
+ 	// movement is never hidden by a local success marker.
++	stage("publish")
+ 	publication, err := PublishCIReceipt(ctx, store, publisher, request.ID)
+ 	if err != nil {
+ 		return fail(err)
+@@ -475,3 +703,43 @@ func processServerCandidate(ctx context.Context, root string, policy ServerLifec
+ 	result.State = receipt.State
+ 	return result
+ }
++
++// serverPipelineAge measures how long a pipeline has been running, or waiting
++// if it never started. Without either time the age is unknown.
++func serverPipelineAge(run localci.ServerPipeline, now time.Time) (time.Duration, bool) {
++	from := run.Started
++	if from <= 0 {
++		from = run.Created
++	}
++	if from <= 0 {
++		return 0, false
++	}
++	return max(0, now.Sub(time.Unix(from, 0))), true
++}
++
++// serverTriggerAttempted reports whether a dispatch for this candidate and
++// generation was ever begun, answered or not.
++func serverTriggerAttempted(root string, policy ServerLifecyclePolicy, candidate serverCandidate, generation string) (bool, error) {
++	key := serverTriggerKey(policy, candidate, generation)
++	for _, dir := range []string{"triggers", "trigger-responses"} {
++		_, err := os.Stat(filepath.Join(root, "server-ci", dir, key+".json"))
++		if err == nil {
++			return true, nil
++		}
++		if !os.IsNotExist(err) {
++			return false, err
++		}
++	}
++	return false, nil
++}
++
++func serverTriggerKey(policy ServerLifecyclePolicy, candidate serverCandidate, generation string) string {
++	return localci.Digest(struct{ Policy, Head, Base, Generation string }{localci.Digest(policy), candidate.head, candidate.base, generation})
++}
++
++func shortSHA(sha string) string {
++	if len(sha) > 8 {
++		return sha[:8]
++	}
++	return sha
++}
+diff --git a/internal/delivery/server_trigger.go b/internal/delivery/server_trigger.go
+index 02730b0d..2f462965 100644
+--- a/internal/delivery/server_trigger.go
++++ b/internal/delivery/server_trigger.go
+@@ -66,7 +66,7 @@ func RequestServerQualification(ctx context.Context, root, id string, pull int,
+ }
+ 
+ func triggerServerCandidate(ctx context.Context, root string, policy ServerLifecyclePolicy, template localci.Plan, candidate serverCandidate, generation string) (int64, error) {
+-	key := localci.Digest(struct{ Policy, Head, Base, Generation string }{localci.Digest(policy), candidate.head, candidate.base, generation})
++	key := serverTriggerKey(policy, candidate, generation)
+ 	path := filepath.Join(root, "server-ci", "triggers", key+".json")
+ 	responsePath := filepath.Join(root, "server-ci", "trigger-responses", key+".json")
+ 	var existing struct {
+@@ -119,7 +119,7 @@ func startServerCandidate(ctx context.Context, root string, policy ServerLifecyc
+ 		return 0, err
+ 	}
+ 	defer unlock()
+-	key := localci.Digest(struct{ Policy, Head, Base, Generation string }{localci.Digest(policy), candidate.head, candidate.base, generation})
++	key := serverTriggerKey(policy, candidate, generation)
+ 	if err := store.RequireResolvedServerTriggers(template.Repository, candidate.head, template.CheckName, key); err != nil {
+ 		return 0, err
+ 	}
+diff --git a/internal/localci/progress.go b/internal/localci/progress.go
+new file mode 100644
+index 00000000..444052c8
+--- /dev/null
++++ b/internal/localci/progress.go
+@@ -0,0 +1,79 @@
++package localci
++
++import (
++	"context"
++	"fmt"
++	"io"
++	"strings"
++	"sync"
++	"time"
++)
++
++// R-27b: a serving cycle reports one line per phase, with its duration, so an
++// operator can see where time goes. Progress is opt-in through the context:
++// one-shot commands keep their stdout machine-readable.
++
++type progressKey struct{}
++
++type progressSink struct {
++	mu  sync.Mutex
++	w   io.Writer
++	now func() time.Time
++}
++
++// WithProgress returns a context whose phases are reported to w.
++func WithProgress(ctx context.Context, w io.Writer) context.Context {
++	return context.WithValue(ctx, progressKey{}, &progressSink{w: w, now: time.Now})
++}
++
++// Phase starts a timed phase and returns the function that ends it. The line
++// is written when the phase ends, carrying its duration and outcome fields.
++// Without a progress sink both calls do nothing.
++func Phase(ctx context.Context, name string, fields ...string) func(outcome ...string) {
++	sink, _ := ctx.Value(progressKey{}).(*progressSink)
++	if sink == nil {
++		return func(...string) {}
++	}
++	start := sink.now()
++	var once sync.Once
++	return func(outcome ...string) {
++		once.Do(func() {
++			end := sink.now()
++			var b strings.Builder
++			fmt.Fprintf(&b, "zeo-ci at=%s phase=%s", end.UTC().Format(time.RFC3339), progressValue(name))
++			for _, f := range append(append([]string{}, fields...), outcome...) {
++				if f != "" {
++					b.WriteString(" ")
++					b.WriteString(progressField(f))
++				}
++			}
++			fmt.Fprintf(&b, " duration=%.3fs\n", end.Sub(start).Seconds())
++			sink.mu.Lock()
++			defer sink.mu.Unlock()
++			io.WriteString(sink.w, b.String())
++		})
++	}
++}
++
++// progressField keeps one field one token: key=value with no whitespace, and
++// a bounded length so a provider message cannot flood or split the line.
++func progressField(f string) string {
++	key, value, found := strings.Cut(f, "=")
++	if !found {
++		return progressValue(f)
++	}
++	return progressValue(key) + "=" + progressValue(value)
++}
++
++func progressValue(v string) string {
++	v = strings.Map(func(r rune) rune {
++		if r <= ' ' || r == 0x7f {
++			return '_'
++		}
++		return r
++	}, v)
++	if len(v) > 160 {
++		v = v[:160] + "…"
++	}
++	return v
++}
+diff --git a/internal/localci/progress_test.go b/internal/localci/progress_test.go
+new file mode 100644
+index 00000000..75868bb6
+--- /dev/null
++++ b/internal/localci/progress_test.go
+@@ -0,0 +1,89 @@
++package localci
++
++import (
++	"bytes"
++	"context"
++	"errors"
++	"strings"
++	"testing"
++	"time"
++)
++
++func TestProgressWritesOneBoundedLinePerPhase(t *testing.T) {
++	var out bytes.Buffer
++	ctx := WithProgress(context.Background(), &out)
++	end := Phase(ctx, "fetch", "pull_request=7", "reason=two words\nsplit")
++	end("state=ok")
++	end("state=again") // ending twice must not write a second line
++	line := out.String()
++	if strings.Count(line, "\n") != 1 || !strings.HasPrefix(line, "zeo-ci at=") {
++		t.Fatalf("want exactly one progress line, got %q", line)
++	}
++	for _, want := range []string{" phase=fetch ", " pull_request=7 ", " reason=two_words_split ", " state=ok ", " duration="} {
++		if !strings.Contains(line, want) {
++			t.Fatalf("line %q lacks %q", line, want)
++		}
++	}
++	if long := progressValue(strings.Repeat("x", 500)); len(long) > 170 {
++		t.Fatalf("value not bounded: %d bytes", len(long))
++	}
++	Phase(context.Background(), "silent")("state=ok") // no sink: nothing to write, no panic
++}
++
++// slowAdmission blocks one named phase until its deadline.
++type slowAdmission struct {
++	*admissionProbe
++	slow string
++}
++
++func (s slowAdmission) wait(ctx context.Context, name string) error {
++	if s.slow == name {
++		<-ctx.Done()
++		return ctx.Err()
++	}
++	return nil
++}
++func (s slowAdmission) Prepare(ctx context.Context) error {
++	if err := s.wait(ctx, "prepare"); err != nil {
++		return err
++	}
++	return s.admissionProbe.Prepare(ctx)
++}
++func (s slowAdmission) Check(ctx context.Context) error {
++	if s.slow == "check" && s.checks >= 3 {
++		// The three startup checks pass; the first periodic check hangs.
++		return s.wait(ctx, "check")
++	}
++	return s.admissionProbe.Check(ctx)
++}
++
++func TestWorkerPhaseDeadlineBlocksWithPhaseNamed(t *testing.T) {
++	startup, check := workerStartupPhaseTimeout, workerCheckTimeout
++	workerStartupPhaseTimeout, workerCheckTimeout = 50*time.Millisecond, 50*time.Millisecond
++	defer func() { workerStartupPhaseTimeout, workerCheckTimeout = startup, check }()
++	for _, slow := range []string{"prepare", "check"} {
++		t.Run(slow, func(t *testing.T) {
++			var out bytes.Buffer
++			p := &admissionProbe{}
++			started := time.Now()
++			err := (WorkerAdmission{Backend: slowAdmission{p, slow}, Interval: time.Second}).Serve(WithProgress(context.Background(), &out))
++			var deadline *workerDeadlineError
++			if !errors.As(err, &deadline) || deadline.step != slow || err.Error() != "ci.worker_deadline_exceeded" {
++				t.Fatalf("err = %v, want worker deadline at %s", err, slow)
++			}
++			if time.Since(started) > 5*time.Second {
++				t.Fatal("deadline did not bound the phase")
++			}
++			last := p.states[len(p.states)-1]
++			if last.State != "BLOCKED" || last.DeadlineStep != slow || last.DeadlineSeconds != 0 || last.Reason != "ci.worker_deadline_exceeded" {
++				t.Fatalf("recorded %+v", last)
++			}
++			if strings.Contains(strings.Join(p.calls, ","), "enable") != (slow == "check") {
++				t.Fatalf("enable reached wrongly for %s: %v", slow, p.calls)
++			}
++			if slow == "prepare" && !strings.Contains(out.String(), "phase=worker.prepare outcome=ci.worker_deadline_exceeded") {
++				t.Fatalf("progress lacks the expired phase: %q", out.String())
++			}
++		})
++	}
++}
+diff --git a/internal/localci/server_policy.go b/internal/localci/server_policy.go
+index bd5938a3..98bc1aeb 100644
+--- a/internal/localci/server_policy.go
++++ b/internal/localci/server_policy.go
+@@ -110,6 +110,7 @@ type ServerPipeline struct {
+ 	Ref        string           `json:"ref"`
+ 	Status     string           `json:"status"`
+ 	Version    string           `json:"version"`
++	Created    int64            `json:"created"`
+ 	Started    int64            `json:"started"`
+ 	Finished   int64            `json:"finished"`
+ 	RerunCount int              `json:"rerun_count"`
+diff --git a/internal/localci/worker_admission.go b/internal/localci/worker_admission.go
+index 85893324..2502cd69 100644
+--- a/internal/localci/worker_admission.go
++++ b/internal/localci/worker_admission.go
+@@ -4,6 +4,7 @@ import (
+ 	"context"
+ 	"errors"
+ 	"fmt"
++	"strconv"
+ 	"sync"
+ 	"time"
+ )
+@@ -40,6 +41,8 @@ type WorkerAdmissionState struct {
+ 	StorageObservation   *StorageObservationDiagnostic `json:"storage_observation,omitempty"`
+ 	State                string                        `json:"state"`
+ 	Reason               string                        `json:"reason,omitempty"`
++	DeadlineStep         string                        `json:"deadline_step,omitempty"`
++	DeadlineSeconds      int                           `json:"deadline_seconds,omitempty"`
+ 	At                   time.Time                     `json:"at"`
+ }
+ 
+@@ -61,10 +64,77 @@ func (a WorkerAdmission) record(ctx context.Context, state string, cause error)
+ 			d := observation.diagnostic
+ 			s.StorageObservation = &d
+ 		}
++		var deadline *workerDeadlineError
++		if errors.As(cause, &deadline) {
++			s.DeadlineStep, s.DeadlineSeconds = deadline.step, int(deadline.limit.Seconds())
++		}
+ 	}
+ 	return a.Backend.Record(ctx, s)
+ }
+ 
++// R-27a: no admission phase waits without a deadline. Startup phases are
++// provisioning over bounded SSH; the periodic check must finish well inside
++// the interval it guards. Variables only so tests can shorten them.
++var (
++	workerStartupPhaseTimeout = 5 * time.Minute
++	workerCheckTimeout        = time.Minute
++	workerCheckReportEvery    = 5 * time.Minute
++)
++
++type workerDeadlineError struct {
++	step  string
++	limit time.Duration
++}
++
++func (e *workerDeadlineError) Error() string { return "ci.worker_deadline_exceeded" }
++
++// phase runs one admission phase under its own deadline and, when serving,
++// reports it as one progress line (R-27b).
++func phase(ctx context.Context, name string, limit time.Duration, fn func(context.Context) error) error {
++	end := Phase(ctx, "worker."+name)
++	c, cancel := context.WithTimeout(ctx, limit)
++	defer cancel()
++	err := fn(c)
++	if err != nil && ctx.Err() == nil && c.Err() == context.DeadlineExceeded {
++		err = &workerDeadlineError{step: name, limit: limit}
++	}
++	if err != nil {
++		end("outcome=" + err.Error())
++	} else {
++		end("outcome=ok")
++	}
++	return err
++}
++
++// establish bounds only the establishment of something that outlives the
++// call, such as the SSH tunnels OpenTransport starts with the context it is
++// given. A phase context would be cancelled on return and kill them. On time,
++// fn's context stays live until ctx ends; late, it is cancelled and the phase
++// fails with its deadline named.
++func establish(ctx context.Context, name string, limit time.Duration, fn func(context.Context) error) error {
++	end := Phase(ctx, "worker."+name)
++	c, cancel := context.WithCancel(ctx)
++	timer := time.AfterFunc(limit, cancel)
++	err := fn(c)
++	if !timer.Stop() {
++		// The deadline fired, possibly just after fn returned: whatever fn
++		// started is already cancelled, so the phase has failed.
++		if ctx.Err() == nil {
++			err = &workerDeadlineError{step: name, limit: limit}
++		}
++	} else {
++		// Release the context with ctx, not before.
++		context.AfterFunc(ctx, cancel)
++	}
++	if err != nil {
++		cancel()
++		end("outcome=" + err.Error())
++	} else {
++		end("outcome=ok")
++	}
++	return err
++}
++
+ func (a WorkerAdmission) Serve(ctx context.Context) (result error) {
+ 	if a.Backend == nil || a.Interval < time.Second || a.Interval > 10*time.Second {
+ 		return errors.New("ci.worker_admission_options_invalid")
+@@ -83,7 +153,11 @@ func (a WorkerAdmission) Serve(ctx context.Context) (result error) {
+ 	var stopObservation func()
+ 	// Existing or uncertain custody requires explicit reconciliation. Reading
+ 	// it must precede any destructive fence, including before a reservation wait.
+-	prior, err := b.PriorOwnership(ctx)
++	var prior bool
++	err := phase(ctx, "prior_ownership", workerStartupPhaseTimeout, func(c context.Context) (err error) {
++		prior, err = b.PriorOwnership(c)
++		return err
++	})
+ 	if err != nil || prior {
+ 		if err == nil {
+ 			err = errors.New("ci.worker_prior_execution_requires_reconciliation")
+@@ -91,14 +165,21 @@ func (a WorkerAdmission) Serve(ctx context.Context) (result error) {
+ 		_ = a.record(ctx, "BLOCKED", err)
+ 		return err
+ 	}
+-	release, err := b.Reserve(ctx)
++	var release func()
++	err = phase(ctx, "reserve", workerStartupPhaseTimeout, func(c context.Context) (err error) {
++		release, err = b.Reserve(c)
++		return err
++	})
+ 	if err != nil {
+ 		_ = a.record(ctx, "BLOCKED", err)
+ 		return err
+ 	}
+ 	// Ownership may have appeared while waiting for the reservation. No live
+ 	// effect or general cleanup is safe until this second read proves absence.
+-	prior, err = b.PriorOwnership(ctx)
++	err = phase(ctx, "prior_ownership", workerStartupPhaseTimeout, func(c context.Context) (err error) {
++		prior, err = b.PriorOwnership(c)
++		return err
++	})
+ 	if err != nil || prior {
+ 		if err == nil {
+ 			err = errors.New("ci.worker_prior_execution_requires_reconciliation")
+@@ -107,7 +188,7 @@ func (a WorkerAdmission) Serve(ctx context.Context) (result error) {
+ 		_ = a.record(ctx, "BLOCKED", err)
+ 		return err
+ 	}
+-	if err := b.Fence(ctx); err != nil {
++	if err := phase(ctx, "fence", workerStartupPhaseTimeout, b.Fence); err != nil {
+ 		release()
+ 		_ = a.record(ctx, "BLOCKED", err)
+ 		return err
+@@ -159,10 +240,10 @@ func (a WorkerAdmission) Serve(ctx context.Context) (result error) {
+ 		}
+ 		result = errors.Join(result, a.record(cleanup, state, result))
+ 	}()
+-	if err = b.Quiescent(ctx); err != nil {
++	if err = phase(ctx, "quiescent", workerStartupPhaseTimeout, b.Quiescent); err != nil {
+ 		return err
+ 	}
+-	if err = b.Claim(ctx); err != nil {
++	if err = phase(ctx, "claim", workerStartupPhaseTimeout, b.Claim); err != nil {
+ 		return err
+ 	}
+ 	claimed = true
+@@ -185,7 +266,7 @@ func (a WorkerAdmission) Serve(ctx context.Context) (result error) {
+ 	if err = a.record(ctx, "PREPARING", nil); err != nil {
+ 		return err
+ 	}
+-	if err = b.Prepare(ctx); err != nil {
++	if err = phase(ctx, "prepare", workerStartupPhaseTimeout, b.Prepare); err != nil {
+ 		return err
+ 	}
+ 	if requestedHold() {
+@@ -212,20 +293,21 @@ func (a WorkerAdmission) Serve(ctx context.Context) (result error) {
+ 		}
+ 		return b.Check(observation)
+ 	}
+-	if err = check(ctx); err != nil {
++	if err = phase(ctx, "check", workerCheckTimeout, check); err != nil {
+ 		return err
+ 	}
+-	if err = b.OpenTransport(transportCtx, check); err != nil {
++	// The transport outlives this call: only its establishment is bounded.
++	if err = establish(transportCtx, "transport", workerStartupPhaseTimeout, func(c context.Context) error { return b.OpenTransport(c, check) }); err != nil {
+ 		return err
+ 	}
+ 	// Check again after transport establishment; connecting is not admission.
+-	if err = check(ctx); err != nil {
++	if err = phase(ctx, "check", workerCheckTimeout, check); err != nil {
+ 		return err
+ 	}
+ 	if requestedHold() {
+ 		return nil
+ 	}
+-	if err = b.Enable(ctx); err != nil {
++	if err = phase(ctx, "enable", workerStartupPhaseTimeout, b.Enable); err != nil {
+ 		return err
+ 	}
+ 	if requestedHold() {
+@@ -241,14 +323,33 @@ func (a WorkerAdmission) Serve(ctx context.Context) (result error) {
+ 	}
+ 	ticker := time.NewTicker(a.Interval)
+ 	defer ticker.Stop()
++	// R-27b: periodic checks run every few seconds, so they are summarized in
++	// one line per reporting period rather than one line each.
++	checks, slowest, period := 0, time.Duration(0), Phase(ctx, "worker.checks")
++	defer func() { period("checks="+strconv.Itoa(checks), "slowest="+slowest.String()) }()
++	reported := time.Now()
+ 	for {
+ 		select {
+ 		case <-ctx.Done():
+ 			return nil
+ 		case <-ticker.C:
+-			if err = check(ctx); err != nil {
++			// A check that cannot finish in time is a failed check: admission
++			// stays fail-closed and the worker blocks with the phase named.
++			c, cancel := context.WithTimeout(ctx, workerCheckTimeout)
++			started := time.Now()
++			err = check(c)
++			if err != nil && ctx.Err() == nil && c.Err() == context.DeadlineExceeded {
++				err = &workerDeadlineError{step: "check", limit: workerCheckTimeout}
++			}
++			cancel()
++			checks, slowest = checks+1, max(slowest, time.Since(started))
++			if err != nil {
+ 				return err
+ 			}
++			if time.Since(reported) >= workerCheckReportEvery {
++				period("checks="+strconv.Itoa(checks), "slowest="+slowest.String())
++				checks, slowest, period, reported = 0, 0, Phase(ctx, "worker.checks"), time.Now()
++			}
+ 		}
+ 	}
+ }
+diff --git a/internal/localci/worker_transport_lifetime_test.go b/internal/localci/worker_transport_lifetime_test.go
+new file mode 100644
+index 00000000..95019dad
+--- /dev/null
++++ b/internal/localci/worker_transport_lifetime_test.go
+@@ -0,0 +1,60 @@
++package localci
++
++import (
++	"context"
++	"errors"
++	"testing"
++	"time"
++)
++
++// retainingTransport keeps the context OpenTransport receives, as the host
++// worker does for its SSH tunnels (exec.CommandContext) and proxy loop.
++type retainingTransport struct {
++	*admissionProbe
++	hang      bool
++	transport context.Context
++	liveAtUse bool
++}
++
++func (r *retainingTransport) OpenTransport(ctx context.Context, check func(context.Context) error) error {
++	if r.hang {
++		<-ctx.Done()
++		return ctx.Err()
++	}
++	r.transport = ctx
++	return r.admissionProbe.OpenTransport(ctx, check)
++}
++
++func (r *retainingTransport) Enable(ctx context.Context) error {
++	// By Enable the transport phase has returned; its context must still be
++	// live, or the tunnels it started would already be dead.
++	r.liveAtUse = r.transport != nil && r.transport.Err() == nil
++	return r.admissionProbe.Enable(ctx)
++}
++
++func TestWorkerTransportOutlivesItsEstablishmentDeadline(t *testing.T) {
++	ctx, cancel := context.WithCancel(context.Background())
++	defer cancel()
++	r := &retainingTransport{admissionProbe: &admissionProbe{cancel: cancel}}
++	if err := (WorkerAdmission{Backend: r, Interval: time.Second}).Serve(ctx); err != nil {
++		t.Fatal(err)
++	}
++	if !r.liveAtUse {
++		t.Fatal("the transport's context was cancelled when its phase returned; its tunnels would be killed")
++	}
++	if r.transport.Err() == nil {
++		t.Fatal("the transport's context outlived the worker")
++	}
++}
++
++func TestWorkerTransportEstablishmentStillHasADeadline(t *testing.T) {
++	startup := workerStartupPhaseTimeout
++	workerStartupPhaseTimeout = 50 * time.Millisecond
++	defer func() { workerStartupPhaseTimeout = startup }()
++	r := &retainingTransport{admissionProbe: &admissionProbe{}, hang: true}
++	err := (WorkerAdmission{Backend: r, Interval: time.Second}).Serve(context.Background())
++	var deadline *workerDeadlineError
++	if !errors.As(err, &deadline) || deadline.step != "transport" {
++		t.Fatalf("err = %v, want the transport deadline", err)
++	}
++}

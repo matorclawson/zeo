@@ -1,0 +1,108 @@
+INFO  opP upgrade 20261003T154253Z on macOS 27.0; uid=410(_pomar) gid=410(_pomar)
+INFO  --- 0. the installed build, before anything changes: the readbacks in full
+INFO  --- readbacks (the design's P-C tests; r22 section 6)
+OK    pomar runs as _pomar: pomar 0.0.0-dev
+OK    pomar-host runs as _pomar: pomar-host 0.0.0-dev containerization 0.45.0
+OK    pomar sha256 matches the install record (ce7422b05796791ec912e9a612cee7474b746f7d97982872ca9776ee6f6e5fd0)
+OK    pomar has no quarantine tag (read, not assumed)
+OK    pomar-host sha256 matches the install record (4625980db49e4444b10a9a01f0b13cc5267d7091857c92dd72920b1adeeddace)
+OK    pomar-host has no quarantine tag (read, not assumed)
+OK    pomar-shim-linux-arm64 sha256 matches the install record (207b1f78d5ab42daac4745c602f1b2cae0488533bda08fd5395b1912364d6d61)
+OK    pomar-shim-linux-arm64 has no quarantine tag (read, not assumed)
+OK    pomar CDHash matches the install record (60ca59af8c23dea3f69fd04b34d081b7cfc25a5b)
+OK    pomar-host CDHash matches the install record (605eb5766c1511abea72067a2906f53481c5b93f)
+OK    the manager runs as _pomar (pid 601, the same pid 5 s apart)
+OK    the control socket answers rodbot
+OK    /private/var/pomar/run is _pomar:pomarctl 0750
+OK    /private/var/pomar/run/ctl.sock is _pomar:pomarctl 0660
+OK    /private/var/pomar/data is _pomar:_pomar 0700
+OK    the signing key is _pomar 0600
+OK    rodbot cannot read the data root
+OK    rodbot cannot read the signing key
+OK    rodbot cannot reach the owner's socket
+OK    the control socket refuses eviction
+OK    the manager's public key: id bec32d7947c73487a721960b8f7119ded9a7b84b4c9016cadc2f08e4c4b643d0
+OK    the key is the one recorded at install (bec32d7947c73487a721960b8f7119ded9a7b84b4c9016cadc2f08e4c4b643d0)
+INFO  no class assertion for the build 968e38314590ab6aeba08c640eeb1a45853071ae: its class is the one install wrote
+INFO  --- a start through the control socket: zero-employee's gate (make verify), about 6 minutes
+OK    started p-gate-154259 as rodbot (the manager synced zero-employee as _pomar over its deploy key)
+INFO  p-gate-154259 ended: exited 0 
+OK    the gate passed (exited 0, no host condition)
+OK    the helper and the VM service ran as: _pomar 
+INFO  --- the signed result
+OK    fetched the result through the control socket
+OK    the result names the manager's key
+OK    the result verifies: result verify: ok (key bec32d7947c73487a721960b8f7119ded9a7b84b4c9016cadc2f08e4c4b643d0)
+OK    a hand-edited copy (exit_code 0 to 1) fails to verify
+OK    the control socket refuses a delete
+OK    the record is still there
+OK    no attempt is live (before the build)
+INFO  --- 1. build from a clean clone at 72f4b4fe4ea3a311ad6910bf97f0547e664bfe24
+OK    clean checkout at 72f4b4fe4ea3a311ad6910bf97f0547e664bfe24
+OK    the shim is a static linux/arm64 binary
+/private/var/tmp/pomar-p-20261003T154253Z/build/src/host/Package.swift: pomar-host-product: ld: warning: search path '/Library/Developer/CommandLineTools/Developer/Library/Frameworks' not found
+[3268 / 3270] pomar-host-product
+Build complete! (66.40 sec)
+/private/var/tmp/pomar-p-20261003T154253Z/build/src/host/.build/out/Products/Debug/pomar-host: replacing existing signature
+OK    pomar-host is signed with the Virtualization entitlement
+INFO  --- 2. keep the old build: archived, and kept in the record (condition 2)
+OK    the old build (968e38314590ab6aeba08c640eeb1a45853071ae) is archived in /private/var/pomar-p-archive/build-968e38314590ab6aeba08c640eeb1a45853071ae, its hashes checked
+OK    the record keeps the old build: prev_pin=968e38314590ab6aeba08c640eeb1a45853071ae, each key read back
+INFO  --- 3. replace: close the socket, stop the daemon, install the new build, write the plist, start it
+OK    the control socket is 0600: pomarctl cannot open new connections; existing connections still require inspection
+OK    no connection is open on the control socket: nothing can be admitted before the stop
+OK    no start is mid-admission: 10 s passed, and no mirror sync is running
+OK    no attempt is live (just before the daemon stops)
+OK    check_ok, reboot_ok and concurrency cleared: the build is about to change
+OK    daemon stopped
+OK    /private/var/pomar is 0711: others pass through to run/, and cannot list it
+OK    plist written and valid
+OK    daemon loaded
+OK    the control socket is up
+INFO  --- 4. the base re-verify at the manager's start (#27)
+OK    the base was re-verified at the manager's start: {"time":"2026-10-03T15:52:37.668412Z","detail":"ci-zero-employee"}
+INFO  --- 5. the readbacks in full, with the class and budget asserted (condition 3), and the key kept (condition 1)
+INFO  --- readbacks (the design's P-C tests; r22 section 6)
+OK    pomar runs as _pomar: pomar 0.0.0-dev
+OK    pomar-host runs as _pomar: pomar-host 0.0.0-dev containerization 0.45.0
+OK    pomar sha256 matches the install record (919cf13c9cc3a994e149d7a2870bc0e0a270623b383925261534ab14980a6816)
+OK    pomar has no quarantine tag (read, not assumed)
+OK    pomar-host sha256 matches the install record (2c97c9d651f419a3625333672b4e6aa080098dec2968e09a8a49062d823961a5)
+OK    pomar-host has no quarantine tag (read, not assumed)
+OK    pomar-shim-linux-arm64 sha256 matches the install record (8ce0b50d23a3e9c8a2e4892f9d7c585619f8a3d63880306a4cf169254d782a39)
+OK    pomar-shim-linux-arm64 has no quarantine tag (read, not assumed)
+OK    pomar CDHash matches the install record (6fd29c9bf263ee7f5bad234288684b343111d562)
+OK    pomar-host CDHash matches the install record (51d8d9d5dac69178495e7cf0772823ab65d64f62)
+OK    the manager runs as _pomar (pid 96104, the same pid 5 s apart)
+OK    the control socket answers rodbot
+OK    /private/var/pomar/run is _pomar:pomarctl 0750
+OK    /private/var/pomar/run/ctl.sock is _pomar:pomarctl 0660
+OK    /private/var/pomar/data is _pomar:_pomar 0700
+OK    the signing key is _pomar 0600
+OK    rodbot cannot read the data root
+OK    rodbot cannot read the signing key
+OK    rodbot cannot reach the owner's socket
+OK    the control socket refuses eviction
+OK    the manager's public key: id bec32d7947c73487a721960b8f7119ded9a7b84b4c9016cadc2f08e4c4b643d0
+OK    the key is the one recorded at install (bec32d7947c73487a721960b8f7119ded9a7b84b4c9016cadc2f08e4c4b643d0)
+OK    the class and budget are as installed: {"class":"ci-zero-employee","vcpu":4,"memory_bytes":6442450944,"concurrency":3,"time_limit_s":1800,"budget_vcpu":12,"budget_memory_bytes":25769803776,"budget":true}
+INFO  --- a start through the control socket: zero-employee's gate (make verify), about 6 minutes
+OK    started p-gate-155244 as rodbot (the manager synced zero-employee as _pomar over its deploy key)
+INFO  p-gate-155244 ended: exited 0 
+OK    the gate passed (exited 0, no host condition)
+OK    the helper and the VM service ran as: _pomar 
+INFO  --- the signed result
+OK    fetched the result through the control socket
+OK    the result names the manager's key
+OK    the result verifies: result verify: ok (key bec32d7947c73487a721960b8f7119ded9a7b84b4c9016cadc2f08e4c4b643d0)
+OK    a hand-edited copy (exit_code 0 to 1) fails to verify
+OK    the control socket refuses a delete
+OK    the record is still there
+OK    the key is unchanged across the upgrade (bec32d7947c73487a721960b8f7119ded9a7b84b4c9016cadc2f08e4c4b643d0) (condition 1)
+INFO  --- concurrency, re-measured as _pomar: 3 gates at once, twice (r12 section 2); about 15 minutes
+OK    run 1: the 4th start is refused: (class-concurrency): 4 attempts of class ci-zero-employee with this one, measured limit 3
+OK    run 1: all 3 gates exited 0
+OK    run 2: the 4th start is refused: (class-concurrency): 4 attempts of class ci-zero-employee with this one, measured limit 3
+OK    run 2: all 3 gates exited 0
+OK    concurrency 3 is clean twice as _pomar
+DONE  opP upgrade finished (failed=0). Log: /Users/Shared/zeo-prep/pomar-opP-upgrade-20261003T154253Z.log. Say 'P upgrade done' in the chat, or 'stuck at P upgrade'.

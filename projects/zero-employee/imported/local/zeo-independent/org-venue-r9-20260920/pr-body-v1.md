@@ -1,0 +1,7 @@
+The dedicated org/runtime worker required by [issue717 R-9](https://github.com/rodriveracom/org-zeroemployeeorg/issues/717#issuecomment-5747073010) must not share DuckTyper's scheduling pool. This changes the runtime workflow from `zeo-canary-20260914` to `zeo-org-20260920`.
+
+Two characterization tests retain the current admission behavior: a clean Serve shutdown removes the actual persisted claim and records STOPPED (F-14); a never-connected Woodpecker agent is refused by the first metadata check before transport. No production admission guard changes.
+
+Full isolated qualification PASSED/0 at `da801d1116b5d978dd66c15383ceda0bf6362443`, request `bd57ddf6991dce0da92e11fbdf660f93da04b092e7c2323ee9878ea27f4e8648`, including both named tests,20 race repetitions and make verify. Signed log21,426bytes SHA256 `a414122ee5d793b7f517ef39b8cc17a312d9761d5bef6214893cfbb50e7617f2`. The initial test fixture failed its private-directory guard; the corrected fixture uses the existing canonical private venue helper. Production guards were not relaxed. Source published through the receipt-gated publisher.
+
+Draft: new venue provisioning, first-agent authentication, cross-home control transport and App attestation remain unresolved. This PR has no App success claim and grants no activation authority. The org repository's active workflow needs the same pool change. PR132 remains at its separately approved head; incorporating the pool change there will require a new qualification and exact-head review.

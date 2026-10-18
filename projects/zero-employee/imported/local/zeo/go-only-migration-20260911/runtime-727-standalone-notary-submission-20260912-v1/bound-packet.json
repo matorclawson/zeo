@@ -1,0 +1,173 @@
+{
+  "schema": "zeo.standalone-runtime-notarization-submission/v1",
+  "created_at": "2026-09-12T21:11:17Z",
+  "status": "BOUND_PREPARED_NOT_ADMITTED_NOT_SUBMITTED",
+  "source": "727ac7cb32e70bfea4220a7c90a38fa6f324ae2c",
+  "signed": {
+    "path": "/Users/rodbot/.local/share/zeo/go-only-migration-20260911/runtime-727-darwin-package-signing-20260912-v1/package/zeo-signed",
+    "sha256": "23835ce2be03d726384aa0d56853725888ea7f19f7499cf0e6c466ed0a92afbd",
+    "size": 30646016,
+    "cdhash": "3eb87e3050340d3ef885865a000b5ed9dd69d045",
+    "architecture": "arm64",
+    "team": "4CY8NU24K8",
+    "identifier": "com.zeroemployeeorg.zero-employee.zeo"
+  },
+  "signing_record": {
+    "path": "/Users/rodbot/.local/share/zeo/go-only-migration-20260911/runtime-727-darwin-package-signing-20260912-v1/package/zeo-signed.signing-record.json",
+    "sha256": "17ccf693a2b9eed6f3b891f355d08a150af8df53d864d34391fa10d2f9b28f0b"
+  },
+  "signing_result": {
+    "path": "/Users/rodbot/.local/share/zeo/go-only-migration-20260911/runtime-727-signed-native-readback-20260912-v1/result.json",
+    "sha256": "c318d2aac07acc9a6982673ad56a31497e73529d9b8e7afc55882a728b0af8ea",
+    "state": "SIGNED_NATIVE_READBACK_PASS",
+    "original_held_preserved": "a74812517b8d3069825144d9a71f2b220ed785ce703dc6b65e7a3d8c6152f326"
+  },
+  "tools": [
+    {
+      "path": "/usr/bin/codesign",
+      "sha256": "844d30a12929b59c9f2215e2a308c3e1db572831a478f35906e452a54025603e"
+    },
+    {
+      "path": "/Applications/Xcode.app/Contents/Developer/usr/bin/notarytool",
+      "sha256": "5be5f129f4e78afe9ba8e707debd4e9580db40937628b8cd146d273170e19771"
+    }
+  ],
+  "environment": {
+    "HOME": "/Users/rodbot",
+    "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+    "LC_ALL": "C",
+    "TZ": "UTC",
+    "TMPDIR": "/Users/rodbot/.local/share/zeo/go-only-migration-20260911/runtime-727-standalone-notary-submission-20260912-v1/tmp/"
+  },
+  "environment_rule": "unsetenv_others; null stdin; no provider/auth value, Git, DYLD, ZIPOPT, UNZIPOPT or Ruby injection variables",
+  "archive": {
+    "path": "/Users/rodbot/.local/share/zeo/go-only-migration-20260911/runtime-727-standalone-notarization-20260912-v1/zeo-727ac7cb-darwin-arm64.zip",
+    "sha256": "7ace8c4b5f032a20f10a873a63aa30d2456956c8d04e19c0d190c604e17d7013",
+    "argv": [
+      "/usr/bin/zip",
+      "-j",
+      "-X",
+      "-0",
+      "/Users/rodbot/.local/share/zeo/go-only-migration-20260911/runtime-727-standalone-notarization-20260912-v1/zeo-727ac7cb-darwin-arm64.zip",
+      "/Users/rodbot/.local/share/zeo/go-only-migration-20260911/runtime-727-standalone-notarization-20260912-v1/input/zeo"
+    ],
+    "expected_members": [
+      "zeo"
+    ],
+    "expected_uncompressed_sha256": "23835ce2be03d726384aa0d56853725888ea7f19f7499cf0e6c466ed0a92afbd",
+    "listing_argv": [
+      "/usr/bin/unzip",
+      "-Z",
+      "-1",
+      "/Users/rodbot/.local/share/zeo/go-only-migration-20260911/runtime-727-standalone-notarization-20260912-v1/zeo-727ac7cb-darwin-arm64.zip"
+    ],
+    "member_stream_argv": [
+      "/usr/bin/unzip",
+      "-p",
+      "/Users/rodbot/.local/share/zeo/go-only-migration-20260911/runtime-727-standalone-notarization-20260912-v1/zeo-727ac7cb-darwin-arm64.zip",
+      "zeo"
+    ],
+    "verification": "Require exact one regular entry zeo, no symlink/extra/directory/encrypted member, exact streamed size+SHA and unchanged held signed input before/after; hash archive and freeze new admission before submit",
+    "size": 30646120
+  },
+  "submission": {
+    "precondition": "Principal admits exact frozen packet/runner after actual one-member archive and separate successful27 native readbacks; original Installer HELD remains unchanged",
+    "argv": [
+      "/Applications/Xcode.app/Contents/Developer/usr/bin/notarytool",
+      "submit",
+      "/Users/rodbot/.local/share/zeo/go-only-migration-20260911/runtime-727-standalone-notarization-20260912-v1/zeo-727ac7cb-darwin-arm64.zip",
+      "--keychain-profile",
+      "ZEO_NOTARY",
+      "--keychain",
+      "/Users/rodbot/Library/Keychains/login.keychain-db",
+      "--no-wait",
+      "--output-format",
+      "json"
+    ],
+    "maximum_attempts": 1,
+    "timeout_seconds": 180,
+    "stdout_limit_bytes": 1048576,
+    "stderr_limit_bytes": 1048576,
+    "id": null,
+    "id_rule": "Persist immutable intent with archive and source pins before effect; validate returned UUID and persist exact response immediately; any error/timeout/response loss is HELD_UNKNOWN without resubmit"
+  },
+  "poll": {
+    "argv": [
+      "/Applications/Xcode.app/Contents/Developer/usr/bin/notarytool",
+      "info",
+      "<ACTUAL_RETURNED_UUID>",
+      "--keychain-profile",
+      "ZEO_NOTARY",
+      "--keychain",
+      "/Users/rodbot/Library/Keychains/login.keychain-db",
+      "--output-format",
+      "json"
+    ],
+    "max_attempts": 12,
+    "minimum_interval_seconds": 30,
+    "per_call_timeout_seconds": 30,
+    "total_poll_budget_seconds": 720,
+    "terminal_states": [
+      "Accepted",
+      "Invalid",
+      "Rejected"
+    ],
+    "pending_disposition": "Preserve ID and pending status; later separately admitted read-only continuation, never resubmit",
+    "error_disposition": "First authentication/transport/schema failure stops, no blind retry"
+  },
+  "log": {
+    "argv": [
+      "/Applications/Xcode.app/Contents/Developer/usr/bin/notarytool",
+      "log",
+      "<ACTUAL_RETURNED_UUID>",
+      "--keychain-profile",
+      "ZEO_NOTARY",
+      "--keychain",
+      "/Users/rodbot/Library/Keychains/login.keychain-db"
+    ],
+    "timeout_seconds": 60,
+    "stdout_limit_bytes": 2097152,
+    "stderr_limit_bytes": 2097152,
+    "checks": [
+      "Read complete log even Accepted; no ignored log failure",
+      "Require jobId exact returned UUID; status Accepted/statusCode0 for success",
+      "Require archiveFilename exact basename and sha256 exact submitted ZIP",
+      "Require exactly one ticket for zeo-727ac7cb-darwin-arm64.zip/zeo arm64 SHA-256 CDHash 3eb87e3050340d3ef885865a000b5ed9dd69d045",
+      "Native post-observation codesign verifies original file unchanged; resulting proof binds source via original signed record and archive-to-member digest, not Apple-provided source metadata"
+    ]
+  },
+  "supervisor": "Proven407 one-upload runner with F1 deadline checks before waitpid and after marking completed child reaped. Exact source/full9 unsigned manifest and separately observed27 native checks are bound; original Installer failure is not relabeled.",
+  "excluded": [
+    "No runtime/companion execution",
+    "No re-signing or new credentials",
+    "No bootstrap/cutover substitution",
+    "No pkg creation or full inventory claim",
+    "No staple to ZIP or standalone executable",
+    "No installer/launcher/service/remote release mutation"
+  ],
+  "references": [
+    "/tmp/zeo-runtime-407-notary-submit-runner-20260912-v3.rb",
+    "/tmp/zeo-runtime-407-standalone-notarization-contract-finding-20260912-v1.md",
+    "scripts/package-zeo-runtime-v2.sh"
+  ],
+  "archive_result": {
+    "path": "/Users/rodbot/.local/share/zeo/go-only-migration-20260911/runtime-727-standalone-notarization-20260912-v1/archive-result-v1.json",
+    "sha256": "c8f5ea2326247a490598c8c3c5e9beb1827c9b1722cbd95285b72fdd2ff11b4f"
+  },
+  "submission_root": "/Users/rodbot/.local/share/zeo/go-only-migration-20260911/runtime-727-standalone-notary-submission-20260912-v1",
+  "retained_archive_custody": {
+    "path": "/Users/rodbot/.local/share/zeo/go-only-migration-20260911/runtime-727-standalone-notarization-20260912-v1",
+    "create": "Already created and verified; read-only reuse of exact archive/result pins; no replacement or reconstruction",
+    "existing_allowed": true
+  },
+  "new_submission_custody": {
+    "path": "/Users/rodbot/.local/share/zeo/go-only-migration-20260911/runtime-727-standalone-notary-submission-20260912-v1",
+    "existing_allowed": false,
+    "create": "Exclusive private mode0700 with private nonsymlink ancestry; files0600; immutable attempt intent before exactly one upload"
+  },
+  "manifest": {
+    "path": "/Users/rodbot/.local/share/zeo/go-only-migration-20260911/runtime-727-darwin-package-receiving-20260912-v1/received-input-v1/build-manifest.json",
+    "sha256": "a9effc95ef8311fa4aa620c9b7ed3b88487208eb54dca71bad9782fb8902ac21"
+  },
+  "post_acceptance": "Separate admitted native codesign --verify --strict -R=notarized --check-notarization observation before any unselected pin. No spctl application assessment for standalone CLI."
+}

@@ -1,0 +1,16 @@
+# vmnet probe on macOS 27.0 (26A428), head 6fa4432ae880e55e28a3f4439f7f2742f8776aa7, run as rodbot (non-admin), 2026-09-24T02:18:05Z
+{
+  "com.apple.security.virtualization" => true
+}
+CodeDirectory v=20400 size=152748 flags=0x2(adhoc) hashes=4762+7 location=embedded
+Signature=adhoc
+$ ifconfig -l (before)
+lo0 gif0 stf0 anpi2 anpi0 anpi1 en4 en5 en6 en12 en1 en2 en3 bridge0 ap1 en0 awdl0 llw0 utun0 utun1 utun2 utun3 nan0 utun4 utun5 utun6 utun7 utun8 utun9 utun10 utun11
+$ pomar-host probe-vmnet host
+mode=host created subnet=192.168.128.0/24 gateway=192.168.128.1
+# exit 0
+$ pomar-host probe-vmnet shared
+mode=shared created subnet=192.168.64.0/24 gateway=192.168.64.1
+# exit 0
+$ ifconfig -l (after)
+lo0 gif0 stf0 anpi2 anpi0 anpi1 en4 en5 en6 en12 en1 en2 en3 bridge0 ap1 en0 awdl0 llw0 utun0 utun1 utun2 utun3 nan0 utun4 utun5 utun6 utun7 utun8 utun9 utun10 utun11

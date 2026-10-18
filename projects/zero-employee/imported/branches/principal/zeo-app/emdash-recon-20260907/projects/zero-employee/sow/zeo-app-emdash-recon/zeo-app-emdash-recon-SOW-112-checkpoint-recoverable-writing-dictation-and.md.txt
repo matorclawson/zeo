@@ -1,0 +1,40 @@
+---
+sow: zeo-app-emdash-recon
+n: 112
+schema_rev: 17
+project: zero-employee
+status: PROGRESS
+lifecycle: DECISION-RECORD
+created: '2026-09-11'
+updated: '2026-09-11'
+genre: sow
+done_when: All NW01 through NW39 are qualified in the signed native app and the ten
+  working day NW40 trial is separately reported with actual operator evidence
+restaufwand: 7
+sow_repo: rodriveracom/org-zeroemployeeorg
+work_repo: rodriveracom/zero-employee
+requested_by: Operator request and elders issue681 complete attached notes in work
+  brief
+branch: master/zeo-internal-operations-20260910
+sow_worktree: /Users/rodbot/code/zeroemployeeorg/org-worktrees/principal-zeo-app-emdash-recon-20260907
+supersedes: 111
+work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-worktrees/master-zeo-console-20260907
+---
+
+**Created:** 2026-09-11 · **Last-updated:** 2026-09-11 · **Status:** PROGRESS
+
+Summary source cf34b8f and SOW111 2996cc72 are pushed. Native53 passes the final committed summary source. Dictation is committed as43cdc4b; its push is running and the next continuation must check /private/tmp/zeo-notes-push-dictation-v29.log. No signed notes release exists. This continues the full issue681 charter.
+
+OperatorWritingDictation uses the existing VoiceCapture input through a MainActor protocol. The shared task/project/capture/expense editor exposes Dictate and Command-Shift-D. Starting freezes the destination session, actual native field, authored document, rendered text and selected range, and restores editor focus. A single app-wide active dictation stops its predecessor. Partial speech stays transient input; final recognized words are staged as private recoverable text before insertion. No MeetingCapture, meeting record or audio attachment is created by this route.
+
+OperatorDocumentSession.retainDictation uses the existing durable pending-content journal, with purpose dictation and the exact recognized text as its retained original. It writes away from the main actor before publishing a pending item. Ordinary old paste records still decode without a purpose. A completed dictation inserts only if the exact document, projection, selection, original attached editor and input focus remain unchanged, with no composition or conflict. Otherwise Insert dictated text offers explicit placement. Pending text survives reopening, and consumption is recorded with the body so restart does not offer an already inserted result again. Native insertion preserves surrounding writing and normal Undo/Redo. A failed disk write keeps words in memory with Copy and Retry, without claiming a save. Retry durably retains the words and does not select a new insertion point. External pending-content insertion now refuses marked input. Dictated text does not inherit an asset, task or source link from neighboring content.
+
+VoiceCapture now creates its audio engine and recognizer lazily. Duplicate starts during permission, listening or final recognition are ignored. Both microphone and speech permission callbacks check their original epoch, so cancellation cannot be undone by a later grant. Installed tap state is tracked separately from running input, allowing cleanup after engine startup failure. A final recognizer result explicitly stops input. Stop ends audio immediately and bounds final recognition at eight seconds; useful partial text is retained at the deadline, while an empty result remains a visible failure. Cancellation clears the deadline and ignores late results. The production hardware path remains on-device speech recognition. No model or dependency changed.
+
+The lifecycle fixture uses production VoiceCapture with injected permission/input boundaries. It proves held microphone and speech permission cancellation, duplicate suppression, denied input refusal, stop cleanup exactly once, startup-failure cleanup and bounded empty-result finalization. It does not exercise a physical microphone or actual permission dialog. The native writing fixture uses the production session, TextKit field, pending-content storage and controller with a speech-result test double. It proves exact selection replacement, continued-typing retention, reopen recovery, exactly-once consumption, native Undo/Redo, late-result rejection, IME refusal, no meeting/audio artifacts in the fixture and failed-write recovery. v2 and v3 pass; v3 includes the filesystem barrier and explicit retry. The initial compilation failed because the default input factory closure lacked its MainActor function annotation. Adding that annotation resolves both the summary-integration compile v7 failure and dictation fixture v1 failure; all failed logs are retained.
+
+The existing recording gate first reached its static permission-order check and failed because its old grep required the pre-injection guard spelling. The new immutable test-playground-v12 keeps the order check, recognizes the actual device probe and runs the behavioral lifecycle fixture. Gate v12 passes, including actual capture startup/import orchestration, companion behavior and existing workspace/scheduling checks. The first Makefile edit assumed bash invocation, while the actual target used direct script execution; that assertion failed before changing Makefile and the old gate ran. The target was corrected to the existing direct-invocation form, and the new script preserves executable mode. Existing document and writing-capture suites pass with new dependencies, including Unicode, stable sources, lost replies, retries, continuing edits, offline/conflict recovery, promotion receipts and same-identity filing. Native54 passes the final dictation source. Full make verify24 passes. Evidence is qualification-v30. Real dictation audio, desktop rendering, keyboard/menu discovery and accessibility remain to be qualified with the unlocked desktop; no aesthetic verdict is claimed.
+
+The Mini was still screen_locked true on the last probe, with Accessibility and screen capture allowed. The pending unlock question remains. Owned GUI apps30464/30465 still run native25, isolated runtime96163 remains v7, and /Applications/ZEO.app is unchanged. Published signed download remains finance build15.
+
+Next prioritize exact legacy migration/backup/dry-run safety before exposing this editor to existing app data in a signed install. Initial source inspection: OperatorWorkspace.init directly decodes workspace-v1.json; its write path serializes the current snapshot and normalizes empty task titles. OperatorDocumentSession retains legacy body text but this is not yet the complete pre-migration workspace backup/report required by NW33. Inspect the complete schema and existing tests before changing the migration path. Agent handoff remains another required scope: OperatorStore.summon is a keyword navigation/status dispatcher, not a writing-proposal or brief mechanism. The gateway currently routes meeting intake/document-change review, writing storage, money and project activation. No accepted writing brief/amendment route was found in the inspected gateway files. Do not relabel arbitrary authored notes as a meeting or claim Ask Zeo satisfies NW24/25. Trace the runtime execution intake before designing the versioned handoff. Continue scoped search, receipt continuity, import/reimport/export/portable sources and clean restore, performance/accessibility, real-window review and signed distribution. All NW01–39 remain in scope, with NW40 the actual ten working day trial.

@@ -1,0 +1,41 @@
+ok         colima-vmnet-root-owned            zeo-rt   path
+ok         colima-run-root-owned              zeo-rt   path
+ok         user-zeo-gateway                   zeo-rt   user
+ok         group-zeo-gateway                  zeo-rt   group
+ok         no-share-points                    zeo-rt   share-points
+ok         user-zeo-runtime                   zeo-rt   user
+ok         group-zeo-seats                    zeo-rt   group
+ok         door-operator-folder               zeo-rt   path
+ok         door-seat-folder                   zeo-rt   path
+ok         door-seat-socket                   zeo-rt   path
+needs-root door-operator-socket               zeo-rt   path  run as rodadmin with sudo to read it
+ok         program-zeo                        zeo-rt   program
+ok         runtime-plist                      zeo-rt   program
+ok         runtime-running                    zeo-rt   launchd
+ok         runtime-data                       zeo-rt   path
+ok         runtime-logs                       zeo-rt   path
+ok         runtime-ssh                        zeo-rt   path
+needs-root records-copy                       zeo-rt   path  run as rodadmin with sudo to read it
+manual     records-deploy-key-on-github       operator manual  read-only deploy key 'zeo-runtime matormini' on rodriveracom/org-zeroemployeeorg, added by the operator; step 2c-iii-b showed a push refused as read-only
+ok         account-rodadmin                   zeo-rt   user
+ok         rodadmin-is-admin                  zeo-rt   group-member
+ok         rodbot-not-admin                   zeo-rt   group-member
+ok         sudo-secure-path-file              zeo-rt   path
+needs-root sudo-secure-path-content           zeo-rt   file-content  run as rodadmin with sudo to read it
+manual     rodadmin-created-in-system-settings operator manual  made by the operator in System Settings so its password never touched a shell; its key is the iMac's RSA SHA256:I/Ad9...
+needs-root rodadmin-login-key-imac-only       zeo-rt   authorized-keys  run as rodadmin with sudo to read it
+ok         ssh-no-passwords                   zeo-rt   config-line
+ok         ssh-no-keyboard-interactive        zeo-rt   config-line
+ok         woodpecker-local                   zeo-rt   http
+ok         vm-wp-control                      zeo-rt   vm-running
+ok         vm-wp-linux-canary                 zeo-rt   vm-running
+ok         vm-wp-linux-org                    zeo-rt   vm-running
+ok         vm-zeoci                           zeo-rt   vm-running
+ok         ci-controller.org.20260920         zeo-rt   launchd
+ok         ci-worker.org.20260920.v3          zeo-rt   launchd
+ok         ci-server.ducktyper.20260919       zeo-rt   launchd
+ok         ci-supervise.20260923              zeo-rt   launchd
+ok         ci-deploy.watch.20260923           zeo-rt   launchd
+ok         ci-worker.ducktyper.20260919       zeo-rt   launchd
+ok         ci-server.orgrepo.20260923         zeo-rt   launchd
+Mac-mini: 34 ok, 4 needs-root, 2 manual

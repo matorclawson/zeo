@@ -1,0 +1,18 @@
+app/Operator/OperatorWritingSource.swift:60:35: error: cannot find 'OperatorDocumentDisk' in scope
+58 |                 key += "}"
+59 |                 return origin.valid && (body.localOwner?.isEmpty ?? true) && (body.localPartition?.isEmpty ?? true)
+60 |                     && body.id == OperatorDocumentDisk.key(key) && (kind != "project" || body.owner.id == origin.project)
+   |                                   `- error: cannot find 'OperatorDocumentDisk' in scope
+61 |             }
+62 |             guard let local = body.localOwner, body.id == OperatorDocumentDisk.key(local),
+
+app/Operator/OperatorWritingSource.swift:62:59: error: cannot find 'OperatorDocumentDisk' in scope
+60 |                     && body.id == OperatorDocumentDisk.key(key) && (kind != "project" || body.owner.id == origin.project)
+61 |             }
+62 |             guard let local = body.localOwner, body.id == OperatorDocumentDisk.key(local),
+   |                                                           `- error: cannot find 'OperatorDocumentDisk' in scope
+63 |                   body.localPartition.map(Self.validDigest) ?? true else { return false }
+64 |             return local == kind + "/" + body.owner.id || (local.hasPrefix("runtime/") && Self.validDigest(String(local.dropFirst(8))))
+real 1.70
+user 1.54
+sys 0.11

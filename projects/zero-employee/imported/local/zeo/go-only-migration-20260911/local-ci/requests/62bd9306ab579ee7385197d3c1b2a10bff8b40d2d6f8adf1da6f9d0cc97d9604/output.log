@@ -1,0 +1,95 @@
+Note: switching to 'd1e49badec52383ef35d374eb1a6aa081c979b44'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "d1e49badec52383ef35d374eb1a6aa081c979b44"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main aa59e0440963e09e66784baf53d285c1fe13b36d
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-publication
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + su -s /bin/bash nobody -c 'set -euo pipefail; export HOME=/tmp/zeo-publication GOCACHE=/tmp/zeo-publication/cache GOMODCACHE=/tmp/zeo-publication/mod GOMAXPROCS=2; test $(id -u) -ne 0; go test -race -count=1 -v ./internal/localci -run "^TestWorker(CleanServeStopReleasesPersistedClaim|FirstCheckAcceptsNeverConnectedAgent|FirstCheckRefusesPartialAgent|FreshServeRegistersThroughProxy)$"; go test -race -count=20 ./internal/runtimecutover -run ^TestUncertainCandidateNeverAutoRestoresAndRecoveryOnlyForward$; make verify RELEASE_BASE=aa59e0440963e09e66784baf53d285c1fe13b36d; test -z "$(git status --porcelain)"'
+[verification:L8:0s] go: downloading golang.org/x/sys v0.47.0
+[verification:L9:11s] === RUN   TestWorkerCleanServeStopReleasesPersistedClaim
+[verification:L10:11s] --- PASS: TestWorkerCleanServeStopReleasesPersistedClaim (0.00s)
+[verification:L11:11s] === RUN   TestWorkerFirstCheckAcceptsNeverConnectedAgent
+[verification:L12:11s] --- PASS: TestWorkerFirstCheckAcceptsNeverConnectedAgent (0.05s)
+[verification:L13:11s] === RUN   TestWorkerFirstCheckRefusesPartialAgent
+[verification:L14:11s] === RUN   TestWorkerFirstCheckRefusesPartialAgent/unpaused
+[verification:L15:11s] === RUN   TestWorkerFirstCheckRefusesPartialAgent/version
+[verification:L16:11s] === RUN   TestWorkerFirstCheckRefusesPartialAgent/platform
+[verification:L17:11s] === RUN   TestWorkerFirstCheckRefusesPartialAgent/backend
+[verification:L18:11s] === RUN   TestWorkerFirstCheckRefusesPartialAgent/capacity
+[verification:L19:11s] === RUN   TestWorkerFirstCheckRefusesPartialAgent/labels
+[verification:L20:11s] === RUN   TestWorkerFirstCheckRefusesPartialAgent/contact
+[verification:L21:11s] === RUN   TestWorkerFirstCheckRefusesPartialAgent/identity
+[verification:L22:11s] --- PASS: TestWorkerFirstCheckRefusesPartialAgent (0.06s)
+[verification:L23:11s]     --- PASS: TestWorkerFirstCheckRefusesPartialAgent/unpaused (0.01s)
+[verification:L24:11s]     --- PASS: TestWorkerFirstCheckRefusesPartialAgent/version (0.01s)
+[verification:L25:11s]     --- PASS: TestWorkerFirstCheckRefusesPartialAgent/platform (0.01s)
+[verification:L26:11s]     --- PASS: TestWorkerFirstCheckRefusesPartialAgent/backend (0.01s)
+[verification:L27:11s]     --- PASS: TestWorkerFirstCheckRefusesPartialAgent/capacity (0.01s)
+[verification:L28:11s]     --- PASS: TestWorkerFirstCheckRefusesPartialAgent/labels (0.01s)
+[verification:L29:11s]     --- PASS: TestWorkerFirstCheckRefusesPartialAgent/contact (0.01s)
+[verification:L30:11s]     --- PASS: TestWorkerFirstCheckRefusesPartialAgent/identity (0.01s)
+[verification:L31:11s] === RUN   TestWorkerFreshServeRegistersThroughProxy
+[verification:L32:11s] === RUN   TestWorkerFreshServeRegistersThroughProxy/wrong_labels_false
+[verification:L33:12s]     worker_live_preconditions_test.go:271: fresh Serve: io: read/write on closed pipe
+[verification:L34:12s]         ci.worker_foreign_ownership [{State:PREPARING Reason: At:2026-09-20 11:58:23.386740548 +0000 UTC} {State:BLOCKED Reason:io: read/write on closed pipe
+[verification:L35:12s]         ci.worker_foreign_ownership At:2026-09-20 11:58:23.439415614 +0000 UTC}] checks=0
+[verification:L36:12s]     worker_migration_host_test.go:182: calls sha256sum '/home/worker/agent/bin/woodpecker-agent' '/home/worker/agent/agent.env' /etc/systemd/system/zeo-woodpecker-agent.service
+[verification:L37:12s]         sudo systemctl daemon-reload; test -z "$(sudo systemctl show zeo-woodpecker-agent.service -p DropInPaths --value)"; sudo systemctl stop zeo-woodpecker-agent.service; test "$(sudo systemctl show zeo-woodpecker-agent.service -p MainPID --value)" = 0
+[verification:L38:12s]         test "$(sudo systemctl show zeo-woodpecker-agent.service -p MainPID --value)" = 0; docker ps -q
+[verification:L39:12s]         set -eu
+[verification:L40:12s]         sha256sum '/home/worker/agent/bin/woodpecker-agent' '/home/worker/agent/agent.env' /etc/systemd/system/zeo-woodpecker-agent.service
+[verification:L41:12s]         sudo systemctl daemon-reload; test -z "$(sudo systemctl show zeo-woodpecker-agent.service -p DropInPaths --value)"; sudo systemctl start zeo-woodpecker-agent.service
+[verification:L42:12s]         test -z "$(sudo systemctl show zeo-woodpecker-agent.service -p DropInPaths --value)"; sudo systemctl is-active --quiet zeo-woodpecker-agent.service; worker_pid=$(sudo systemctl show zeo-woodpecker-agent.service -p MainPID --value); test "$worker_pid" -gt 1; sha256sum "/proc/$worker_pid/exe"
+[verification:L43:12s]         sha256sum '/home/worker/agent/bin/woodpecker-agent' '/home/worker/agent/agent.env' /etc/systemd/system/zeo-woodpecker-agent.service
+[verification:L44:12s]         sudo iptables -S ZEO_CI_EGRESS; sudo iptables -S DOCKER-USER; sudo iptables -S INPUT; sudo iptables -S FORWARD; sudo ip6tables -S INPUT; sudo ip6tables -S FORWARD
+[verification:L45:12s]         sha256sum '/home/worker/agent/bin/woodpecker-agent' '/home/worker/agent/agent.env' /etc/systemd/system/zeo-woodpecker-agent.service
+[verification:L46:12s]         sudo systemctl daemon-reload; test -z "$(sudo systemctl show zeo-woodpecker-agent.service -p DropInPaths --value)"; sudo systemctl stop zeo-woodpecker-agent.service; test "$(sudo systemctl show zeo-woodpecker-agent.service -p MainPID --value)" = 0
+[verification:L47:12s]         test "$(sudo systemctl show zeo-woodpecker-agent.service -p MainPID --value)" = 0; docker ps -q
+[verification:L48:12s]         
+[verification:L49:12s]     worker_migration_host_test.go:182: errors 
+[verification:L50:12s] === RUN   TestWorkerFreshServeRegistersThroughProxy/wrong_labels_true
+[verification:L51:12s]     worker_live_preconditions_test.go:268: wrong labels admitted: io: read/write on closed pipe
+[verification:L52:12s]         ci.worker_foreign_ownership [{State:PREPARING Reason: At:2026-09-20 11:58:23.466476419 +0000 UTC} {State:BLOCKED Reason:io: read/write on closed pipe
+[verification:L53:12s]         ci.worker_foreign_ownership At:2026-09-20 11:58:23.519527735 +0000 UTC}]
+[verification:L54:12s]     worker_migration_host_test.go:182: calls sha256sum '/home/worker/agent/bin/woodpecker-agent' '/home/worker/agent/agent.env' /etc/systemd/system/zeo-woodpecker-agent.service
+[verification:L55:12s]         sudo systemctl daemon-reload; test -z "$(sudo systemctl show zeo-woodpecker-agent.service -p DropInPaths --value)"; sudo systemctl stop zeo-woodpecker-agent.service; test "$(sudo systemctl show zeo-woodpecker-agent.service -p MainPID --value)" = 0
+[verification:L56:12s]         test "$(sudo systemctl show zeo-woodpecker-agent.service -p MainPID --value)" = 0; docker ps -q
+[verification:L57:12s]         set -eu
+[verification:L58:12s]         sha256sum '/home/worker/agent/bin/woodpecker-agent' '/home/worker/agent/agent.env' /etc/systemd/system/zeo-woodpecker-agent.service
+[verification:L59:12s]         sudo systemctl daemon-reload; test -z "$(sudo systemctl show zeo-woodpecker-agent.service -p DropInPaths --value)"; sudo systemctl start zeo-woodpecker-agent.service
+[verification:L60:12s]         test -z "$(sudo systemctl show zeo-woodpecker-agent.service -p DropInPaths --value)"; sudo systemctl is-active --quiet zeo-woodpecker-agent.service; worker_pid=$(sudo systemctl show zeo-woodpecker-agent.service -p MainPID --value); test "$worker_pid" -gt 1; sha256sum "/proc/$worker_pid/exe"
+[verification:L61:12s]         sha256sum '/home/worker/agent/bin/woodpecker-agent' '/home/worker/agent/agent.env' /etc/systemd/system/zeo-woodpecker-agent.service
+[verification:L62:12s]         sudo iptables -S ZEO_CI_EGRESS; sudo iptables -S DOCKER-USER; sudo iptables -S INPUT; sudo iptables -S FORWARD; sudo ip6tables -S INPUT; sudo ip6tables -S FORWARD
+[verification:L63:12s]         sha256sum '/home/worker/agent/bin/woodpecker-agent' '/home/worker/agent/agent.env' /etc/systemd/system/zeo-woodpecker-agent.service
+[verification:L64:12s]         sudo systemctl daemon-reload; test -z "$(sudo systemctl show zeo-woodpecker-agent.service -p DropInPaths --value)"; sudo systemctl stop zeo-woodpecker-agent.service; test "$(sudo systemctl show zeo-woodpecker-agent.service -p MainPID --value)" = 0
+[verification:L65:12s]         test "$(sudo systemctl show zeo-woodpecker-agent.service -p MainPID --value)" = 0; docker ps -q
+[verification:L66:12s]         
+[verification:L67:12s]     worker_migration_host_test.go:182: errors 
+[verification:L68:12s] --- FAIL: TestWorkerFreshServeRegistersThroughProxy (0.16s)
+[verification:L69:12s]     --- FAIL: TestWorkerFreshServeRegistersThroughProxy/wrong_labels_false (0.08s)
+[verification:L70:12s]     --- FAIL: TestWorkerFreshServeRegistersThroughProxy/wrong_labels_true (0.08s)
+[verification:L71:12s] FAIL
+[verification:L72:12s] FAIL	github.com/zeroemployeeorg/zero-employee/internal/localci	0.280s
+[verification:L73:12s] FAIL
+uuid=01M2ZAWN9SR1RK5WESP5ERCX0Q: exit code 1
+
+{"level":"fatal","error":"uuid=01M2ZAWN9SR1RK5WESP5ERCX0Q: exit code 1","time":"2026-09-20T12:58:23+01:00","message":"error running cli"}

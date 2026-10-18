@@ -1,0 +1,161 @@
+Note: switching to '515b41e81ce7c859461518e6d8cae0bb44f1f599'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "515b41e81ce7c859461518e6d8cae0bb44f1f599"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 2bcc12f18f182a69b15cac6a2a24814565e58953
+[verification:L5:0s] + sha256sum /lib/aarch64-linux-gnu/libjq.so.1 /lib/aarch64-linux-gnu/libc.so.6 /lib/aarch64-linux-gnu/libm.so.6 /lib/aarch64-linux-gnu/libonig.so.5 /lib/ld-linux-aarch64.so.1
+[verification:L6:0s] 8b4c3b2d4e89ed68bbdadd7c9dce13afa2d9f02a6a1cc84d03102b104b3e16ba  /lib/aarch64-linux-gnu/libjq.so.1
+[verification:L7:0s] e4ac8ae1d81e4865e3aadedb962879cf9415903b3f2ba81ec75e9962b86ab8b0  /lib/aarch64-linux-gnu/libc.so.6
+[verification:L8:0s] 3c4cb3be0b974edf05f023f85ab15107fb5afc2687163593d0d4cf8e80c17b39  /lib/aarch64-linux-gnu/libm.so.6
+[verification:L9:0s] 74d7ab0e4b036f559d232fd9fcf1dac673b9799f597f91ddb9805125fc8a5f76  /lib/aarch64-linux-gnu/libonig.so.5
+[verification:L10:0s] 17538b8f9889a470c061f69a8fea8124da89627311cd16546c133a89f09056df  /lib/ld-linux-aarch64.so.1
+[verification:L11:0s] + ldd /usr/bin/gh
+[verification:L12:0s] 	linux-vdso.so.1 (0x0000f58c835a7000)
+[verification:L13:0s] 	libc.so.6 => /lib/aarch64-linux-gnu/libc.so.6 (0x0000f58c833b0000)
+[verification:L14:0s] 	/lib/ld-linux-aarch64.so.1 (0x0000f58c83560000)
+[verification:L15:0s] + gh --version
+[verification:L16:0s] gh version 2.23.0 (2023-02-27 Debian 2.23.0+dfsg1-1)
+[verification:L17:0s] https://github.com/cli/cli/releases/tag/v2.23.0
+[verification:L18:0s] + jq --version
+[verification:L19:0s] jq-1.6
+[verification:L20:0s] + sha256sum /usr/bin/gh /usr/bin/jq
+[verification:L21:0s] b993beaeb63e8295059b6c224a24f91df4fcf4d6254941bfbdc4f5f7c40a0058  /usr/bin/gh
+[verification:L22:0s] 7783b0cb91736bb073d0cdeac6e3e05464abb0a5bddc235d03dd2cabad4aa080  /usr/bin/jq
+[verification:L23:0s] + ldd /usr/bin/jq
+[verification:L24:0s] 	linux-vdso.so.1 (0x0000fb750e7ed000)
+[verification:L25:0s] 	libjq.so.1 => /lib/aarch64-linux-gnu/libjq.so.1 (0x0000fb750e710000)
+[verification:L26:0s] 	libc.so.6 => /lib/aarch64-linux-gnu/libc.so.6 (0x0000fb750e560000)
+[verification:L27:0s] 	/lib/ld-linux-aarch64.so.1 (0x0000fb750e7b0000)
+[verification:L28:0s] 	libm.so.6 => /lib/aarch64-linux-gnu/libm.so.6 (0x0000fb750e4b0000)
+[verification:L29:0s] 	libonig.so.5 => /lib/aarch64-linux-gnu/libonig.so.5 (0x0000fb750e400000)
+[verification:L30:0s] + mkdir -m 0777 /tmp/zeo-go-migration
+[verification:L31:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L32:0s] + su -s /bin/sh nobody -c 'test $(id -u) -ne 0 && HOME=/tmp/zeo-go-migration GOCACHE=/tmp/zeo-go-migration/cache GOMODCACHE=/tmp/zeo-go-migration/mod go test -count=1 ./...'
+[verification:L33:0s] go: downloading github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
+[verification:L34:0s] go: downloading golang.org/x/sys v0.47.0
+[verification:L35:0s] go: downloading gopkg.in/yaml.v3 v3.0.1
+[verification:L36:0s] go: downloading github.com/pelletier/go-toml/v2 v2.2.3
+[verification:L37:1s] go: downloading modernc.org/sqlite v1.57.0
+[verification:L38:1s] go: downloading github.com/mattn/go-isatty v0.0.24
+[verification:L39:1s] go: downloading github.com/google/uuid v1.6.0
+[verification:L40:1s] go: downloading golang.org/x/text v0.14.0
+[verification:L41:7s] go: downloading modernc.org/libc v1.74.4
+[verification:L42:12s] go: downloading github.com/dustin/go-humanize v1.0.1
+[verification:L43:12s] go: downloading modernc.org/mathutil v1.7.1
+[verification:L44:12s] go: downloading modernc.org/memory v1.11.0
+[verification:L45:12s] go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+[verification:L46:32s] # github.com/zeroemployeeorg/zero-employee/internal/runtimecutover
+[verification:L47:32s] internal/runtimecutover/state.go:72:12: not enough return values
+[verification:L48:32s] 	have (error)
+[verification:L49:32s] 	want ([]SnapshotFile, error)
+[verification:L50:32s] {"schema_version":1,"admission_id":"admission_650b38f43050ec25cde6","reservation_id":"reservation_35a30921841138cb5aa4","organization_id":"zeroemployeeorg","project_id":"zero-employee","runtime_release_sha":"1111111111111111111111111111111111111111","runtime_root":"/tmp/zeo-admission-cli-2230970842/runtime","binding_root":"/tmp/zeo-admission-cli-2230970842/bindings","declared_seats":["operator","principal","master","sparring"],"claude_permission_mode":"bypassPermissions","subject_policy":"master-sparring-independent","endpoints":[{"seat":"principal","binding_id":"binding_e2ef2c8a1145198b2c80","lease_epoch":1,"runtime_id":"runtime_150e4309f9c007399ea0","capsule_id":"capsule_e713049b60182a1b2b22","capsule_ref":"/tmp/zeo-admission-cli-2230970842/runtime/capsules/principal.json","capsule_sha256":"79a06a999718728a4577848347914f5ed19697a3702919bcb24900ee10d2b753","external_subject_id":1,"external_subject":"author/1","provider":"codex","provider_session_id":"thread-principal","codex_allocation_id":"codexallocation_749dd98665a362b9ed87","approval_policy":"never","sandbox":"workspace-write","worktree":"/tmp/zeo-admission-cli-2230970842/principal","endpoint_id":"endpoint_ff08a3101e48543122fe","controller_id":"controller_ce6c9024ad89eb2605b3","generation":1,"ownership_ttl_seconds":3600},{"seat":"master","binding_id":"binding_b08a839c0f19c330677a","lease_epoch":1,"runtime_id":"runtime_c6c1455f20dd58c0f352","capsule_id":"capsule_426a1be62879ac7542d7","capsule_ref":"/tmp/zeo-admission-cli-2230970842/runtime/capsules/master.json","capsule_sha256":"993ac33dc9059bf2fa95b51dc5319511509a48e01affef47cd62a61b36a06f37","external_subject_id":1,"external_subject":"author/1","provider":"claude-code","provider_session_id":"86d8c354-6dd1-4d5a-8d89-a56ab53aa548","worktree":"/tmp/zeo-admission-cli-2230970842/master","agent":"zeo-master","endpoint_id":"endpoint_37b6d857bbc660406957","controller_id":"controller_80c0f44ab4ea84de388c","generation":1,"ownership_ttl_seconds":3600},{"seat":"sparring","binding_id":"binding_5186eb3374afce96687c","lease_epoch":1,"runtime_id":"runtime_64e0662049e45c2f37de","capsule_id":"capsule_d438c02ff364f47d64d7","capsule_ref":"/tmp/zeo-admission-cli-2230970842/runtime/capsules/sparring.json","capsule_sha256":"3d355b4523f9c602629efbf7f5f68c60e58db9841b91b803e74244aa8bf778d3","external_subject_id":2,"external_subject":"reviewer/2","provider":"claude-code","provider_session_id":"732fca44-0374-414e-a6e1-9999464d0c54","worktree":"/tmp/zeo-admission-cli-2230970842/sparring","agent":"zeo-sparring","endpoint_id":"endpoint_d92efd42d6cd74a8142c","controller_id":"controller_2ec8167c4e2defac3f9f","generation":1,"ownership_ttl_seconds":3600}]}
+[verification:L51:32s] [{"approval_policy":"never","binding_id":"binding_e2ef2c8a1145198b2c80","capsule_id":"capsule_e713049b60182a1b2b22","capsule_ref":"/tmp/zeo-admission-cli-2230970842/runtime/capsules/principal.json","capsule_sha256":"79a06a999718728a4577848347914f5ed19697a3702919bcb24900ee10d2b753","codex_allocation_id":"codexallocation_749dd98665a362b9ed87","controller_id":"controller_ce6c9024ad89eb2605b3","endpoint_id":"endpoint_ff08a3101e48543122fe","external_subject":"author/1","external_subject_id":1,"generation":1,"lease_epoch":1,"ownership_ttl_seconds":3600,"provider":"codex","provider_session_id":"thread-principal","runtime_id":"runtime_150e4309f9c007399ea0","sandbox":"workspace-write","seat":"principal","worktree":"/tmp/zeo-admission-cli-2230970842/principal"},{"agent":"zeo-master","binding_id":"binding_b08a839c0f19c330677a","capsule_id":"capsule_426a1be62879ac7542d7","capsule_ref":"/tmp/zeo-admission-cli-2230970842/runtime/capsules/master.json","capsule_sha256":"993ac33dc9059bf2fa95b51dc5319511509a48e01affef47cd62a61b36a06f37","controller_id":"controller_80c0f44ab4ea84de388c","endpoint_id":"endpoint_37b6d857bbc660406957","external_subject":"author/1","external_subject_id":1,"generation":1,"lease_epoch":1,"ownership_ttl_seconds":3600,"provider":"claude-code","provider_session_id":"86d8c354-6dd1-4d5a-8d89-a56ab53aa548","runtime_id":"runtime_c6c1455f20dd58c0f352","seat":"master","worktree":"/tmp/zeo-admission-cli-2230970842/master"},{"agent":"zeo-sparring","binding_id":"binding_5186eb3374afce96687c","capsule_id":"capsule_d438c02ff364f47d64d7","capsule_ref":"/tmp/zeo-admission-cli-2230970842/runtime/capsules/sparring.json","capsule_sha256":"3d355b4523f9c602629efbf7f5f68c60e58db9841b91b803e74244aa8bf778d3","controller_id":"controller_2ec8167c4e2defac3f9f","endpoint_id":"endpoint_d92efd42d6cd74a8142c","external_subject":"reviewer/2","external_subject_id":2,"generation":1,"lease_epoch":1,"ownership_ttl_seconds":3600,"provider":"claude-code","provider_session_id":"732fca44-0374-414e-a6e1-9999464d0c54","runtime_id":"runtime_64e0662049e45c2f37de","seat":"sparring","worktree":"/tmp/zeo-admission-cli-2230970842/sparring"}]
+[verification:L52:32s] {"endpoint_id":"endpoint_87aeef9e1371a49b3fa8","mode":"UNMANAGED_INTERACTIVE","relay_instance_id":"native-console-1","state":"ACTIVE"}
+[verification:L53:32s] --- FAIL: TestBridgeMaterialize_RefusesAnUnverifiedRelayInstance (0.00s)
+[verification:L54:32s]     bridge_materialize_test.go:120: expected missing relay instance refusal, got: zeo bridge materialize: refusing to register -- live verification of relay instance never-registered-instance failed: zeo bridge: zeo relay resolve failed: exit status 1 (stderr: zeo relay: no such file or directory
+[verification:L55:32s]         )
+[verification:L56:32s] --- FAIL: TestBridgeReadViewDoesNotAuthorizeUnsupportedRecords (0.00s)
+[verification:L57:32s]     bridge_read_view_test.go:20: run uv sync to prepare the checkout CLI: stat /woodpecker/src/.venv/bin/zeo: no such file or directory
+[verification:L58:32s] {
+[verification:L59:32s]   "schema_version": 1,
+[verification:L60:32s]   "applier": "go-unit2b-migrate-apply",
+[verification:L61:32s]   "generation_id": "gen-1f99db4df909d7ce",
+[verification:L62:32s]   "plan_digest": "sha256:1f99db4df909d7ced6e8b14bc6de81bd8cda7042acef4e9035e5c85b56901edd",
+[verification:L63:32s]   "source_sha256": "sha256:986ea7b610ef66e6a011cf08bde84edf0a36134cffe0990868580f4dfcc54e1c",
+[verification:L64:32s]   "target_state": "CURRENT",
+[verification:L65:32s]   "idempotent": false,
+[verification:L66:32s]   "applied_at": "1970-01-01T00:00:00Z"
+[verification:L67:32s] }
+[verification:L68:32s] {
+[verification:L69:32s]   "schema_version": 1,
+[verification:L70:32s]   "applier": "go-unit2b-migrate-apply",
+[verification:L71:32s]   "generation_id": "gen-1f99db4df909d7ce",
+[verification:L72:32s]   "plan_digest": "sha256:1f99db4df909d7ced6e8b14bc6de81bd8cda7042acef4e9035e5c85b56901edd",
+[verification:L73:32s]   "source_sha256": "sha256:986ea7b610ef66e6a011cf08bde84edf0a36134cffe0990868580f4dfcc54e1c",
+[verification:L74:32s]   "target_state": "CURRENT",
+[verification:L75:32s]   "idempotent": false,
+[verification:L76:32s]   "applied_at": "1970-01-01T00:00:00Z"
+[verification:L77:32s] }
+[verification:L78:32s] {"state":"CONFIGURED"}
+[verification:L79:32s] {"state":"CONFIGURED"}
+[verification:L80:32s] FAIL
+[verification:L81:32s] FAIL	github.com/zeroemployeeorg/zero-employee/cmd/zeo	0.607s
+[verification:L82:32s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-app-support	0.004s
+[verification:L83:32s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-bootstrap	0.003s
+[verification:L84:32s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-ci-guest	[no test files]
+[verification:L85:32s] FAIL	github.com/zeroemployeeorg/zero-employee/cmd/zeo-cutover [build failed]
+[verification:L86:32s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-native-runner	[no test files]
+[verification:L87:32s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-repo-check	[no test files]
+[verification:L88:33s] ok  	github.com/zeroemployeeorg/zero-employee/contracts	0.051s
+[verification:L89:33s] ok  	github.com/zeroemployeeorg/zero-employee/internal/authoring	0.139s
+[verification:L90:33s] ok  	github.com/zeroemployeeorg/zero-employee/internal/authoritygate	0.432s
+[verification:L91:33s] ok  	github.com/zeroemployeeorg/zero-employee/internal/authorization	0.065s
+[verification:L92:33s] ok  	github.com/zeroemployeeorg/zero-employee/internal/autonomy	0.007s
+[verification:L93:34s] ok  	github.com/zeroemployeeorg/zero-employee/internal/bootstraptools	0.010s
+[verification:L94:34s] ok  	github.com/zeroemployeeorg/zero-employee/internal/buildidentity	0.002s
+[verification:L95:34s] ok  	github.com/zeroemployeeorg/zero-employee/internal/capabilities	0.001s
+[verification:L96:34s] ok  	github.com/zeroemployeeorg/zero-employee/internal/ciusage	0.003s
+[verification:L97:34s] ok  	github.com/zeroemployeeorg/zero-employee/internal/consolegeometry	0.004s
+[verification:L98:39s] ok  	github.com/zeroemployeeorg/zero-employee/internal/consoleview	4.929s
+[verification:L99:39s] ok  	github.com/zeroemployeeorg/zero-employee/internal/contextledger	0.002s
+[verification:L100:39s] ok  	github.com/zeroemployeeorg/zero-employee/internal/corpus	0.026s
+[verification:L101:39s] ok  	github.com/zeroemployeeorg/zero-employee/internal/corpusmutation	0.076s
+[verification:L102:39s] ok  	github.com/zeroemployeeorg/zero-employee/internal/delivery	1.894s
+[verification:L103:39s] ok  	github.com/zeroemployeeorg/zero-employee/internal/domain	0.001s
+[verification:L104:39s] ok  	github.com/zeroemployeeorg/zero-employee/internal/governance	0.937s
+[verification:L105:39s] ok  	github.com/zeroemployeeorg/zero-employee/internal/guestcleanup	0.003s
+[verification:L106:39s] ok  	github.com/zeroemployeeorg/zero-employee/internal/legacyquery	0.001s
+[verification:L107:42s] ok  	github.com/zeroemployeeorg/zero-employee/internal/lifecycle	2.009s
+[verification:L108:42s] ok  	github.com/zeroemployeeorg/zero-employee/internal/localci	0.263s
+[verification:L109:42s] ok  	github.com/zeroemployeeorg/zero-employee/internal/mcp	0.001s
+[verification:L110:42s] ok  	github.com/zeroemployeeorg/zero-employee/internal/meetings	0.206s
+[verification:L111:42s] ok  	github.com/zeroemployeeorg/zero-employee/internal/memory	0.001s
+[verification:L112:84s] ok  	github.com/zeroemployeeorg/zero-employee/internal/migrate	43.204s
+[verification:L113:84s] ok  	github.com/zeroemployeeorg/zero-employee/internal/money	8.107s
+[verification:L114:84s] ok  	github.com/zeroemployeeorg/zero-employee/internal/nativeci	0.126s
+[verification:L115:84s] ok  	github.com/zeroemployeeorg/zero-employee/internal/nativecourier	0.051s
+[verification:L116:84s] ok  	github.com/zeroemployeeorg/zero-employee/internal/operator	0.125s
+[verification:L117:84s] ok  	github.com/zeroemployeeorg/zero-employee/internal/organization	0.108s
+[verification:L118:84s] ok  	github.com/zeroemployeeorg/zero-employee/internal/orientation	0.043s
+[verification:L119:84s] ok  	github.com/zeroemployeeorg/zero-employee/internal/outcomes	0.038s
+[verification:L120:84s] ok  	github.com/zeroemployeeorg/zero-employee/internal/processidentity	0.003s
+[verification:L121:84s] ?   	github.com/zeroemployeeorg/zero-employee/internal/providers	[no test files]
+[verification:L122:84s] ok  	github.com/zeroemployeeorg/zero-employee/internal/providers/fake	0.001s
+[verification:L123:84s] ok  	github.com/zeroemployeeorg/zero-employee/internal/publish	0.352s
+[verification:L124:84s] ok  	github.com/zeroemployeeorg/zero-employee/internal/reconcile	0.001s
+[verification:L125:84s] ok  	github.com/zeroemployeeorg/zero-employee/internal/relay	0.286s
+[verification:L126:84s] ok  	github.com/zeroemployeeorg/zero-employee/internal/repositorycheck	0.002s
+[verification:L127:84s] FAIL	github.com/zeroemployeeorg/zero-employee/internal/runtimecutover [build failed]
+[verification:L128:84s] ok  	github.com/zeroemployeeorg/zero-employee/internal/seatprofile	2.318s
+[verification:L129:84s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service	4.328s
+[verification:L130:84s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service/launchd	0.122s
+[verification:L131:84s] ok  	github.com/zeroemployeeorg/zero-employee/internal/sessiontools	0.546s
+[verification:L132:84s] ok  	github.com/zeroemployeeorg/zero-employee/internal/store	0.038s
+[verification:L133:84s] ok  	github.com/zeroemployeeorg/zero-employee/internal/terminal	0.013s
+[verification:L134:84s] ok  	github.com/zeroemployeeorg/zero-employee/internal/terminalactivation	10.225s
+[verification:L135:84s] ok  	github.com/zeroemployeeorg/zero-employee/internal/tooling	0.147s
+[verification:L136:84s] ok  	github.com/zeroemployeeorg/zero-employee/internal/unattendedbridge	2.934s
+[verification:L137:84s] ok  	github.com/zeroemployeeorg/zero-employee/internal/workspacetools	0.122s
+[verification:L138:84s] ok  	github.com/zeroemployeeorg/zero-employee/internal/writing	0.173s
+[verification:L139:84s] FAIL
+uuid=01M2904FK86A9V74BYFKCHDVW8: exit code 1
+
+{"level":"fatal","error":"uuid=01M2904FK86A9V74BYFKCHDVW8: exit code 1","time":"2026-09-11T20:48:20+01:00","message":"error running cli"}

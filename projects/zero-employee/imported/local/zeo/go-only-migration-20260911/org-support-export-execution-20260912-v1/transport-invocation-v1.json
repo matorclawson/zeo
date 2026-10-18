@@ -1,0 +1,15 @@
+{
+  "binary": "/Users/rodbot/.local/share/zeo/operating-proof-20260909/bin/colima",
+  "argv": [
+    "--profile",
+    "zeoci",
+    "ssh",
+    "--",
+    "sh",
+    "-c",
+    "set -eu; job=\"$HOME/zeo-ci-jobs/$1\"; test -d \"$job\"; test ! -L \"$job\"; test \"$(cat \"$job/outcome\")\" = 0; sudo -n /bin/bash -c \"$2\" -- \"$job/work/build/org-support-data-export-v1/output\"",
+    "--",
+    "a7844fc84e433d9a7a9796bccb70141c0d5eabfe35cf03b2f10015690f35bcd8",
+    "set -euo pipefail; out=\"$1\"; test -d \"$out\"; test ! -L \"$out\"; test \"$(realpath \"$out\")\" = \"$out\"; test \"$(find \"$out\" -mindepth 1 -maxdepth 1 | wc -l)\" -eq 3; test -d \"$out/repository.git\"; test -f \"$out/manifest.json\"; test -f \"$out/COMPLETE\"; test ! -e \"$out/INCOMPLETE\"; test -z \"$(find \"$out\" -type l -print -quit)\"; test -z \"$(find \"$out\" ! -type f ! -type d -print -quit)\"; test \"$(sha256sum \"$out/manifest.json\" | cut -d ' ' -f1)\" = bab2da104c0287839298513562a508700c90997c52d1af989040ed73bec638a9; test \"$(cat \"$out/COMPLETE\")\" = bab2da104c0287839298513562a508700c90997c52d1af989040ed73bec638a9; tar --format=ustar --sort=name --owner=0 --group=0 --numeric-owner -czf - -C \"$out\" repository.git manifest.json COMPLETE | head -c 67108865"
+  ]
+}

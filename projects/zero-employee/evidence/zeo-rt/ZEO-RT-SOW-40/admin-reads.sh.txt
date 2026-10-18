@@ -1,0 +1,20 @@
+#!/bin/bash
+# SOW-40 (R-36j item 9): the admin-only reads, for the operator's own gh login.
+# Read-only: GET requests only. Prints one tab-separated line per repo:
+#   repo  token=<read|write>  secrets=<names|none>  org_secrets=<names|none>  fork_approval=<policy>
+# A field that cannot be read shows ERR.
+who=$(gh api user --jq .login 2>/dev/null) || { echo "gh is not logged in"; exit 1; }
+echo "running as: $who"
+[ "$who" = matorclawson ] && { echo "refused: run this with the operator's own login, not matorclawson"; exit 1; }
+for r in \
+  profrodai/profrodai-resources profrodai/sovereign-agent profrodai/sovereign-agent-resources \
+  zeroemployeeorg/ffmpeg-zeo zeroemployeeorg/heist zeroemployeeorg/homework-pub-booking \
+  zeroemployeeorg/quackvideo zeroemployeeorg/zeocore zeroemployeeorg/zeocreator zeroemployeeorg/zeotool
+do
+  get() { local out; if out=$(gh api "$1" --jq "$2" 2>/dev/null); then printf "%s" "$out"; else printf "ERR"; fi; }
+  token=$(get "repos/$r/actions/permissions/workflow" '.default_workflow_permissions')
+  secrets=$(get "repos/$r/actions/secrets" '[.secrets[].name] | if length == 0 then "none" else join(",") end')
+  org=$(get "repos/$r/actions/organization-secrets" '[.secrets[].name] | if length == 0 then "none" else join(",") end')
+  fork=$(get "repos/$r/actions/permissions/fork-pr-contributor-approval" '.approval_policy')
+  printf '%s\ttoken=%s\tsecrets=%s\torg_secrets=%s\tfork_approval=%s\n' "$r" "$token" "$secrets" "$org" "$fork"
+done

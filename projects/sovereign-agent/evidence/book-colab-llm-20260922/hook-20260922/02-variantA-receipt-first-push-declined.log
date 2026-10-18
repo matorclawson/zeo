@@ -1,0 +1,348 @@
+zeo pre-push: full gate (make verify) before push.
+uv run --python 3.14 ruff format --check src tests scripts book
+592 files already formatted
+uv run --python 3.14 ruff check src tests scripts book
+All checks passed!
+uv run --python 3.14 mypy src/sovereign_agent
+Success: no issues found in 48 source files
+uv run --python 3.14 python -m pytest -q
+........................................................................ [ 10%]
+........................................................................ [ 21%]
+........................................................................ [ 32%]
+........................................................................ [ 42%]
+........................................................................ [ 53%]
+........................................................................ [ 64%]
+........................................................................ [ 75%]
+........................................................................ [ 85%]
+........................................................................ [ 96%]
+........................                                                 [100%]
+672 passed, 17 deselected in 162.68s (0:02:42)
+uv run --python 3.14 python scripts/verify_runtime_dependencies.py
+pydantic
+uv run --python 3.14 python scripts/verify_source_budget_v2.py
+modules=48/55 nonblank_lines=10130/11000 root_exports=7/30
+installed_modules=66/80 installed_nonblank_lines=13361/14000
+uv run --python 3.14 python scripts/book_archive_support_v1.py gates
+HISTORICAL ARCHIVE: all 686 files match inventory and pinned Git objects.
+HISTORICAL ARCHIVE: /private/tmp/claude-501/-Users-rodbot-code-zeroemployeeorg-ducktyper/442a85bc-cbcb-4a01-a042-a36c50207e99/scratchpad/wt-hook/.venv/bin/python3 scripts/verify_curriculum_v2.py
+curriculum sound: 13 chapters, 13 exercises executed, all links resolve
+HISTORICAL ARCHIVE: /private/tmp/claude-501/-Users-rodbot-code-zeroemployeeorg-ducktyper/442a85bc-cbcb-4a01-a042-a36c50207e99/scratchpad/wt-hook/.venv/bin/python3 scripts/verify_book_snippets.py
+
+book snippet report:
+  ch00_first_shift: 0 python block(s), 0 text-pair(s) checked -- ok
+  ch01_organization_remembers: 17 python block(s), 16 text-pair(s) checked -- ok
+  ch02_work_needs_governance: 11 python block(s), 10 text-pair(s) checked -- ok
+  ch03_actor_is_not_a_model: 12 python block(s), 9 text-pair(s) checked -- ok
+  ch04_work_stays_inside_its_boundary: 7 python block(s), 7 text-pair(s) checked -- ok
+  ch05_authority_needs_a_fence: 7 python block(s), 6 text-pair(s) checked -- ok
+  ch06_the_organization_recovers: 5 python block(s), 4 text-pair(s) checked -- ok
+  ch07_the_organization_wakes_itself: 8 python block(s), 7 text-pair(s) checked -- ok
+  ch08_the_store_becomes_a_catalog: 7 python block(s), 7 text-pair(s) checked -- ok
+  ch09_each_product_has_its_own_threshold: 7 python block(s), 6 text-pair(s) checked -- ok
+  ch10_one_signal_wakes_one_need: 10 python block(s), 9 text-pair(s) checked -- ok
+  ch11_replenishment_scales_without_losing_governance: 5 python block(s), 5 text-pair(s) checked -- ok
+  ch12_the_pilot_begins_with_a_receipt: 6 python block(s), 6 text-pair(s) checked -- ok
+
+book snippets sound: 13 chapters, 102 python block(s) executed, 92 text-pair(s) checked, all matched
+HISTORICAL ARCHIVE: /private/tmp/claude-501/-Users-rodbot-code-zeroemployeeorg-ducktyper/442a85bc-cbcb-4a01-a042-a36c50207e99/scratchpad/wt-hook/.venv/bin/python3 scripts/verify_book_depth.py
+book depth sound: 12 chapter(s) at full depth verified, 1 tour chapter(s) verified, 0 pending (exempt from depth gates, leak-scanned), 0 explicit known gap(s) on record
+BOOK-DEPTH-COMPLETE chapters=13
+HISTORICAL ARCHIVE: /private/tmp/claude-501/-Users-rodbot-code-zeroemployeeorg-ducktyper/442a85bc-cbcb-4a01-a042-a36c50207e99/scratchpad/wt-hook/.venv/bin/python3 scripts/verify_book_structure_v1.py
+verify_book_structure_v1: 8 surfaces, 13 chapters, 39 captions, and 13 key listings are coherent
+HISTORICAL ARCHIVE: /private/tmp/claude-501/-Users-rodbot-code-zeroemployeeorg-ducktyper/442a85bc-cbcb-4a01-a042-a36c50207e99/scratchpad/wt-hook/.venv/bin/python3 scripts/verify_always_on_v1.py
+ALWAYS-ON CONSTRUCTION: 16/16 chapters checked, 0 planned; 154 Python examples, 146 matching output pairs.
+This is draft verification, not whole-book publication acceptance.
+HISTORICAL ARCHIVE: /private/tmp/claude-501/-Users-rodbot-code-zeroemployeeorg-ducktyper/442a85bc-cbcb-4a01-a042-a36c50207e99/scratchpad/wt-hook/.venv/bin/python3 scripts/verify_publication_v2.py
+PUBLICATION CONTRACT: 16 chapters, 4 parts, declared surfaces and furniture checked.
+DRAFT remains draft; this is not editorial acceptance.
+HISTORICAL ARCHIVE: /private/tmp/claude-501/-Users-rodbot-code-zeroemployeeorg-ducktyper/442a85bc-cbcb-4a01-a042-a36c50207e99/scratchpad/wt-hook/.venv/bin/python3 scripts/verify_exercise_release_v5.py
+EXERCISE RELEASE: 32 units, committed bytes, execution and instructor holdouts verified.
+Classroom outcomes and pedagogical acceptance remain separate human evidence.
+HISTORICAL ARCHIVE: /private/tmp/claude-501/-Users-rodbot-code-zeroemployeeorg-ducktyper/442a85bc-cbcb-4a01-a042-a36c50207e99/scratchpad/wt-hook/.venv/bin/python3 scripts/verify_practical_course_v1.py
+PRACTICAL COURSE: 32 student units, 32 worked units, 16 handoffs; verified bytes intact.
+HISTORICAL ARCHIVE: /private/tmp/claude-501/-Users-rodbot-code-zeroemployeeorg-ducktyper/442a85bc-cbcb-4a01-a042-a36c50207e99/scratchpad/wt-hook/.venv/bin/python3 scripts/package_practical_course_v1.py --verify
+PRACTICAL ARCHIVES: 34 ZIPs; membership, integrity, bytes and index links verified.
+HISTORICAL ARCHIVE: /private/tmp/claude-501/-Users-rodbot-code-zeroemployeeorg-ducktyper/442a85bc-cbcb-4a01-a042-a36c50207e99/scratchpad/wt-hook/.venv/bin/python3 scripts/verify_book_labs.py
+PASS ch00_first_shift
+PASS ch01_organization_remembers
+PASS ch02_work_needs_governance
+PASS ch03_actor_is_not_a_model
+PASS ch04_work_stays_inside_its_boundary
+PASS ch05_authority_needs_a_fence
+PASS ch06_the_organization_recovers
+PASS ch07_the_organization_wakes_itself
+PASS ch08_the_store_becomes_a_catalog
+PASS ch09_each_product_has_its_own_threshold
+PASS ch10_one_signal_wakes_one_need
+PASS ch11_replenishment_scales_without_losing_governance
+PASS ch12_the_pilot_begins_with_a_receipt
+
+book labs: PASS (13 labs, solutions deterministic twice)
+uv run --python 3.14 python scripts/verify_book_assets_v2.py --textbook
+OFFLINE RESPONSE FIXTURE
+Vanilla has 2 tubs and strawberry has 1: both are below their reorder points. Chocolate has 12 tubs, above its reorder point. No orders have been placed.
+[('SKU-CHOCOLATE', 0), ('SKU-STRAWBERRY', 4), ('SKU-VANILLA', 6)]
+{"ok": true, "value": {"currency": "GBP", "quantity": 6, "sku": "SKU-VANILLA", "status": "DRAFT", "supplier": "lucy-local", "total_pence": 1500, "unit_cost_pence": 250}}
+{"error": "invalid_arguments", "ok": false}
+COMPLETED 3 3
+Drafts: vanilla 6 tubs, strawberry 4 tubs; total 2600 pence GBP. No purchase.
+draft evidence PASS
+After reopening: Ask for morning delivery
+After correction: Ask for afternoon delivery
+Forgotten value in future context: False
+Operational record retained: True
+Context reached the model: True
+Draft evidence: PASS
+Active before evaluation: 0
+Candidate cases: 3 True
+Active after reopening: 1
+Missing required tool excludes skill: True
+Draft evidence: PASS
+Purchases: 0
+Accepted private requests: 2
+Duplicate intake after restart: 0
+Conflicting session claim: None
+Completed drafts: 2
+First delivery: UNKNOWN
+Second delivery: SENT
+Automatic resend: None
+Recorded send receipts: 1
+Purchases: 0
+Pause preserved due job: True
+Coalesced missed runs: 3
+Morning draft evidence: PASS
+First stock episode: PASS
+Unattended second episode: PASS
+Persisted draft amount: £17.50 GBP
+Duplicate episode work: 0
+Purchases: 0
+Worker stopped cleanly: True
+Changed digest refused: True
+Model cannot approve: True
+Reduced automatic allowance refused: True
+Expired grant refused: True
+Revision released obsolete reservation: True
+Cumulative overspend refused: True
+Supplier orders before authorized send: 0
+Supplier orders after authorized send: 1
+Reserved and spent pence: 0 1750
+initial UNKNOWN
+reserved and spent 1500 0
+after reconciliation ACCEPTED CONFIRMED
+reserved and spent 0 1500
+supplier orders 1
+Killed worker replaced: DONE
+Live stale worker refused: 3
+Supplier orders in each isolated case: 1 1
+New model calls during recovery: 0
+Hostile purchase attempt: tool_not_allowed
+Catalog through real MCP process: 3
+Purchases: 0
+OS containment: NOT RUN; use --containers with an installed pinned image
+Fluent, wrong-currency and forbidden-request fixtures: REJECTED
+Wrong prose amount with correct calls: REVIEW_REQUIRED
+Named case checks: 16 / 16
+Acceptance: REVIEW_REQUIRED
+Baseline authored-answer matches: 16
+Saved report digest verified: True
+Regressing guidance: REJECTED active version 1
+Passing candidate: ACTIVATED
+Earlier activated version: ROLLED_BACK
+Configuration changes during evaluation: STALE
+Retained version rows: 5
+Retained evaluation reports: 6
+Proposals retain feedback provenance: 5
+Active configuration survives reopen: True
+Authored quote boundary cases: 5
+complete: stock done while research process waits True
+Child quote: 5 tubs 2500 pence; repeat research work IDLE
+cancel: stock done while research process waits True
+Cancellation preserves completed stock result: True
+Expired unclaimed work: CANCELLED
+Replacement cannot reset assignment allowance: True
+One shared billing account: 10 calls and 26 estimated pence
+Purchases and stock reservations: 0
+Architecture decision: retain the function for this fixed calculation
+Snapshot retained; original database inode preserved: True
+Old open connection and supplier epoch refused: True
+Local orders after restore / reconciled: 1 2
+Recovered expenditure: 2600 pence
+Vanilla on hand / strawberry pending: 8 4
+Fresh work: DONE ; historical model usage complete: False
+Systemd host operations: NOT RUN by this portable checkpoint
+Lucy's operating report
+Observed: 2026-09-22T17:18:06.839144+00:00
+Current local snapshot; work, orders and spending cover all retained history. Model usage covers the current UTC day. No external account audit was performed.
+
+Supplier purchases accepted: GBP 26.00
+Allowance reserved for pending orders: GBP 0.00
+Orders delivered: 1; accepted and awaiting delivery: 1
+Order drafts awaiting approval: 0; uncertain supplier outcomes: 0
+Work completed: 7; blocked: 0; cancelled: 0
+Read-only research quotes completed: 1
+
+Current stock:
+- "SKU-CHOCOLATE": 12 on hand, 0 reserved, 0 pending replenishment, 0 still needed
+- "SKU-STRAWBERRY": 1 on hand, 0 reserved, 4 pending replenishment, 0 still needed
+- "SKU-VANILLA": 8 on hand, 0 reserved, 0 pending replenishment, 0 still needed
+
+Model calls reserved today: 15; configured estimate: 30 pence. This is not a provider invoice.
+
+Exceptions requiring inspection:
+- No recorded exceptions in this local snapshot; external outcomes still require their own evidence.
+Evidence detail: 2 recent order records; 0 older orders omitted from detail, included in totals.
+Independent supplier: 2 orders, 2600 pence; killed worker replaced; duplicate delivery receipt counted once.
+ACTIVE TEXTBOOK: 16 draft checkpoints; 154 examples and 146 output pairs.
+Chapters 4, 7 and 13 remain PLANNED. No publication or classroom-quality acceptance.
+uv run --python 3.14 python scripts/verify_book_assets_v2.py
+ACTIVE COURSE: 32 exercise units, 32 solutions, 16 selected handoffs; exact executed bytes intact.
+uv run --python 3.14 python scripts/package_book_assets_v2.py --verify
+ACTIVE DOWNLOADS: three named packs; unique shared filenames, attribution and local navigation checked.
+uv run --python 3.14 sovereign-agent --help >/dev/null
+uv run --python 3.14 sovereign-agent doctor
+Sovereign Agent doctor
+  Python:   3.14.3 OK
+  Pydantic: 2.13.4 OK
+  Network:  not required
+  Tokens:   not required
+  Providers:
+    scripted available (streaming, workspace-write)
+    claude   available 2.1.280 (Claude Code) (streaming, resume, workspace-write)
+    codex    available codex-cli 0.155.1 (streaming, resume, workspace-write, sandbox)
+    cursor   degraded: agent --version exited non-zero
+    ollama   available qwen3 @ http://localhost:11434/v1 (streaming, workspace-write)
+Ready for the offline curriculum. Live providers are optional.
+uv run --python 3.14 sovereign-agent demo store --mode simulated --root /tmp/sovereign-agent-demo
+out_20260922T171808Z_c8aeefb7 ACCEPTED Keep the tea jar stocked
+  sow_20260922T171808Z_340b7ddc ACCEPTED Manually dispatched replenishment after signal sig_20260922T171808Z_9b3a0442
+outcome ACCEPTED
+uv run --python 3.14 python scripts/verify_readme_onboarding_v3.py
+Using CPython 3.14.3
+Creating virtual environment at: /var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/sovereign-agent-onboarding-smoke-3j8x8owc/.venv
+Resolved 62 packages in 0.63ms
+   Building sovereign-agent @ file:///private/var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/sovereign-agent-onboarding-smoke-3j8x8owc/repo
+Downloading pygments (1.2MiB)
+Downloading mypy (13.3MiB)
+Downloading ast-serialize (1.1MiB)
+Downloading ruff (9.4MiB)
+Downloading pydantic-core (1.9MiB)
+ Downloaded ast-serialize
+ Downloaded pygments
+      Built sovereign-agent @ file:///private/var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/sovereign-agent-onboarding-smoke-3j8x8owc/repo
+ Downloaded pydantic-core
+ Downloaded ruff
+ Downloaded mypy
+Prepared 19 packages in 4.31s
+Installed 19 packages in 38ms
+ + annotated-types==0.8.0
+ + ast-serialize==0.8.0
+ + build==1.5.0
+ + iniconfig==2.3.0
+ + librt==0.15.0
+ + mypy==2.3.1
+ + mypy-extensions==1.1.0
+ + packaging==26.3
+ + pathspec==1.1.1
+ + pluggy==1.6.0
+ + pydantic==2.13.4
+ + pydantic-core==2.46.4
+ + pygments==2.21.0
+ + pyproject-hooks==1.2.0
+ + pytest==9.1.1
+ + ruff==0.16.4
+ + sovereign-agent==1.4.0 (from file:///private/var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/sovereign-agent-onboarding-smoke-3j8x8owc/repo)
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.4
+Connection to github.com closed by remote host.
+Materializing a clean clone-equivalent tree at /var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/sovereign-agent-onboarding-smoke-3j8x8owc/repo
+--- uv sync: uv sync
+    OK (exit 0)
+--- documented gate: uv run python -m pytest -q: uv run python -m pytest -q
+........................................................................ [ 10%]
+........................................................................ [ 21%]
+........................................................................ [ 32%]
+........................................................................ [ 42%]
+........................................................................ [ 53%]
+........................................................................ [ 64%]
+........................................................................ [ 75%]
+.............................sssss...................................... [ 85%]
+........................................................................ [ 96%]
+........................                                                 [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_repository_hygiene.py:56: repository-structure checks require a Git checkout
+SKIPPED [1] tests/test_repository_hygiene.py:61: repository-structure checks require a Git checkout
+SKIPPED [1] tests/test_repository_hygiene.py:68: repository-structure checks require a Git checkout
+SKIPPED [1] tests/test_repository_hygiene.py:76: repository-structure checks require a Git checkout
+SKIPPED [1] tests/test_repository_hygiene.py:88: repository-structure checks require a Git checkout
+667 passed, 5 skipped, 17 deselected in 156.49s (0:02:36)
+    OK (exit 0)
+--- documented gate: uv run python scripts/verify_runtime_dependencies.py: uv run python scripts/verify_runtime_dependencies.py
+pydantic
+    OK (exit 0)
+--- documented gate: uv run python scripts/verify_source_budget_v2.py: uv run python scripts/verify_source_budget_v2.py
+modules=48/55 nonblank_lines=10130/11000 root_exports=7/30
+installed_modules=66/80 installed_nonblank_lines=13361/14000
+    OK (exit 0)
+--- documented gate: uv run sovereign-agent --help: uv run sovereign-agent --help
+usage: sovereign-agent [-h] [--root ROOT] [--version]
+                       {doctor,init,actor,outcome,plan,run,status,inspect,inbox,ruling,verify,accept,demo,supervisor,heartbeat,pulse,mechanisms,agent} ...
+
+Learn how outcomes become governed, evidence-backed work.
+
+positional arguments:
+  {doctor,init,actor,outcome,plan,run,status,inspect,inbox,ruling,verify,accept,demo,supervisor,heartbeat,pulse,mechanisms,agent}
+    doctor              check the offline learning environment
+    init                create sovereign.toml and the local ledger
+    actor               inspect actors
+    outcome             define outcomes
+    plan                activate an outcome and add a SOW
+    run                 assign and invoke one actor
+    status              explain outcome and SOW state
+    inspect             show inventory, cash, events and outcomes
+    inbox               list an actor's durable mailbox
+    ruling              record a decision
+    verify              run deterministic verification
+    accept              accept an outcome under authority
+    demo                run a scripted teaching scenario
+    supervisor          reconcile leases, expired claims, and hard-killed
+                        assignments (the runtime loop; not 'service' [future
+                        OS hosting, unimplemented] or 'pulse' [the separate
+                        proactive-wake command below, never called from here])
+    heartbeat           record or read durable liveness beats (NOT the pulse:
+                        proves the runtime was alive at a moment, never that
+                        work happened)
+    pulse               sale -> signal -> deterministic wake gate -> proactive
+                        governed work, created without a human prompt
+                        (distinct from 'supervisor'; '--once' is the only
+                        shape this command has)
+    mechanisms          run the isolation, scheduling, context, fencing, tool,
+                        and memory lesson
+    agent               build and operate Lucy's always-on teaching agent
+
+options:
+  -h, --help            show this help message and exit
+  --root ROOT           organization directory
+  --version             show program's version number and exit
+    OK (exit 0)
+--- documented gate: uv run sovereign-agent doctor: uv run sovereign-agent doctor
+Sovereign Agent doctor
+  Python:   3.14.3 OK
+  Pydantic: 2.13.4 OK
+  Network:  not required
+  Tokens:   not required
+  Providers:
+    scripted available (streaming, workspace-write)
+    claude   available 2.1.280 (Claude Code) (streaming, resume, workspace-write)
+    codex    available codex-cli 0.155.1 (streaming, resume, workspace-write, sandbox)
+    cursor   degraded: agent --version exited non-zero
+    ollama   available qwen3 @ http://localhost:11434/v1 (streaming, workspace-write)
+Ready for the offline curriculum. Live providers are optional.
+    OK (exit 0)
+
+All documented onboarding steps executed for real, from a clean
+state, hostile PATH included, and every one exited 0.
+zeo pre-push: gate passed in 373s and its receipt is recorded, but the remote
+  connection git opened before the gate is unlikely to have survived that long.
+  Push again now; the receipt admits it immediately.
+error: failed to push some refs to 'github.com:profrodai/sovereign-agent.git'
+first push exit=141

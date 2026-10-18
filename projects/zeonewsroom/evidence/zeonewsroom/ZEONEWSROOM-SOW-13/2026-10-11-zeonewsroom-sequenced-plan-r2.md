@@ -1,0 +1,93 @@
+# zeonewsroom: one sequenced plan for the desk, standards, profiles, scorers and parity
+
+**r2, 2026-10-11.** This is for the Architect, per zeonewsroom-central-publication-gates-operator-20261011. It folds in:
+- the comic desk;
+- the editorial-standards program (accepted in ans_0f0c426cdc1e5be6);
+- the central publication gates.
+
+The interfaces are in `2026-10-11-desk-interface-note-r3.md`.
+
+r2 folds in the operator's public/private ruling (msg-architect-zeonewsroom-public-private-split-operator-ruling-20261011):
+- **zeocreator, public:** the generic contract shapes, the `evaluate_rubric` engine and a scorer plugin protocol.
+- **zeonewsroom, private:** every opinionated piece: rubric instances (comic and standards), scorers, lexicons, personas, profiles, benchmark categories, the standards book, the calibration labels and the desk. Nothing in this plan puts an opinionated piece in public. zeonewsroom keeps one source PR open at a time, and the Architect reviews each one first. Each PR names its tests and gates.
+
+## The target
+
+| Piece | Where | Tier |
+|---|---|---|
+| **Publication profiles, as data:** id, domain, language and locale, personas, and content classes, each with its rubric version, floors and must-pass rules. One each for profrod.ai, rasa.community, the DuckTyper comic line, aiproduct.engineer, cosmovitral.mx and portaldiario.mx. | `src/zeo_newsroom/profiles/<id>.json`, validated by schema `publication-profile-v1` | both |
+| **ContentDocument,** the normalized input a site's adapter emits (schema `content-document-v1`). It holds the id, class, language, title, body blocks, metadata, links, media and the source revision and digest. | It's a generic shape, so under the ruling I propose it as a zeocreator public contract (open item 2). Newsroom consumes it, and the adapters live at the sites. | 1 |
+| **Scorers:** each one versioned, declaring its languages (BCP 47) and refusing others. They implement zeocreator's public scorer plugin protocol once it exists, and return typed evidence (text_quote, artifact_region, missing_element, corpus_match) and integer points. | `src/zeo_newsroom/scorers/`, private | 1 |
+| **Rubric instances,** as data: the comic rubric (moved here from zeocreator's withdrawn reference/), the standards rubric, and each profile's per-class rubrics. They have integer weights and floors, and rounding is declared. | `src/zeo_newsroom/rubrics/`, private | both |
+| `zeo-newsroom gate --profile <id> --class <c> <files>` follows cli_protocol 1. It prints a JSON verdict with the profile, the scorer versions, the findings and scores, and the digest. It exits 20 on any must-pass failure or floor miss, and 0 only when everything passes. | the CLI | 1 |
+| **The desk:** commission, submit, review, decide, publish, correct (the interface note). | `src/zeo_newsroom/desk.py` | 2 |
+| **The standards book v1,** in our own words, with rule ids and must_pass flags, citing NYT and AP by title and URL only. | `docs/standards/` plus `src/zeo_newsroom/standards/` | both |
+
+Tier 1 has no model calls, no secrets and no network. The reviewer-agent read and the operator's verdict happen only at the desk.
+
+## The PR sequence (zeonewsroom)
+
+1. **PR-1, the desk core.** `desk.py`:
+   - the new kinds COMMISSIONED, SUBMITTED, REVIEWED, AMEND_REQUESTED and PUBLISHED, beside the existing ones;
+   - the guards bound to the exact manifest digest and the exact latest review;
+   - the attempt sequence;
+   - the human verdict required before the first ACCEPTED;
+   - PUBLISHED only with a deployment receipt;
+   - `desk status`, `history`, `submit` and `review` on cli_protocol 1;
+   - canonical `profrod.ai`, with an explicit `prof-rod` alias test.
+   The bundle intake reads ready_for_approval, findings and approval_digest, all already in 0.5.4.
+2. **PR-2, profiles and ContentDocument, plus the gate CLI skeleton.**
+   - The `publication-profile-v1` and `content-document-v1` schemas, and the six profiles as data. Fields not yet known stay null, and a profile with a null rubric for a class refuses that class.
+   - `zeo-newsroom gate` with one scorer, schema and structure.
+   - Tests: language declarations are refused (no English-only scorer on es); there's no site-specific code (an architecture test); and there are no model or network calls in tier 1 (an import guard).
+3. **PR-3, the standards book and the human-language (AI-slop) scorer, plus calibration.**
+   - The book v1, with a test against long verbatim runs.
+   - `scorers/human_language` (en first), driven by quoted signals:
+     - process and provenance narration, seeded from the operator's examples;
+     - self-justification and hedging;
+     - filler and cliché;
+     - per-paragraph specificity;
+     - sameness against the corpus.
+   - `zeo-newsroom standards calibrate --labels`, reporting precision and recall.
+   - The negatives are captured today (below). It's must_pass and hard only once the operator accepts the agreement; until then it blocks, with his recorded verdict as the only override.
+4. **PR-4, port profrod's gates (M2).**
+   - Once profrod's M1 inventory is in: scripts/content-lint (config, score, lint-file, report, collections; rules schema, seo, directives and richness), plus the brand, audience and strict lint, as generic scorers configured by the profrod.ai profile.
+   - **Parity:** run the old and new on every current profrod content file, and match the verdicts and scores. Every difference is listed and explained in the PR. No floor is lowered.
+5. **PR-5, port rasa.community's gates (M2),** in the same way, with its own parity run.
+6. **PR-6, the remaining scorers:**
+   - plain language and readability per language (en, then es: Spanish needs its own measures, never an English formula);
+   - quality and richness;
+   - audience and persona fit, from the profile's personas;
+   - educational value: learning objective, traced technical correctness, worked example, and level fit;
+   - each with tests per language.
+7. **PR-7, rubric intake at REVIEWED, plus the comic rubric instance.** zeocreator's rubric PR 1 comes first: the generic ReviewRubric, RubricScorecard and evaluate_rubric, with typed evidence, integer arithmetic and declared languages, stacked on its cli-json-lines PR as one super PR if that hasn't merged. RubricScorecard and RubricEvaluation intake, pinning the full sha of a merged zeocreator commit for tests and the pilot. It then moves to the PyPI release when C8 cuts it. The desk binds the tier-1 verdict digest as an attestation.
+8. **PR-8, the release for CI.** A pinned, signed zeonewsroom CLI release that sites' CI installs: the wheel through SOW-14's PyPI adapter, and the image through SOW-25 when it's built. Never a moving branch.
+
+**At the sites:**
+- **M3:** each site switches its CI to `zeo-newsroom gate`, and removes its old logic in the same PR, only after its parity PR has merged.
+- **M4:** cosmovitral.mx, aiproduct.engineer and portaldiario.mx start with a profile and the call.
+- **The comic pilot:** 3 notes, as an offline preview after PR-1 and DuckTyper's submission PR, with zeocreator's rubric PR 1 pinned by sha. ACCEPTED and PUBLISHED wait for a production editor resolver (interface note §8).
+
+## Calibration negatives, captured 2026-10-11 before profrod's copy PR
+
+- **Where:** `/Volumes/ZeoWork/tmp/zeonewsroom-calibration/2026-10-11-operator-rejected/`.
+- **What:** the raw HTML and text of /labs/thinking-machines-lab, /researchers and /roles on www.profrod.ai (HTTP 200), with `fetched_at.txt`, `labels.json` (11 negatives, each a verbatim quote with its URL, the page sha256 and the signal) and `SHA256SUMS`.
+- **Examples:**
+  - "Recorded postings, not a live vacancy count. Partial update: some sources retain earlier observations; each listing has its own check date.";
+  - "Last complete company-board snapshot: 2026-10-02.";
+  - "Independent directory; inclusion does not imply endorsement or an available opening. …"
+- **Positives:** to be asked of the operator through the Architect once I have candidates.
+- **Into the repo:** they go in with PR-3, as test fixtures.
+
+## Open
+
+1. Who supplies each profile's personas and content classes: the sites, or the operator through the Architect?
+2. Under the ruling, `content-document-v1` is a generic shape, so I now propose that zeocreator owns it publicly and Newsroom consumes it. The other choice is a Newsroom-shipped schema. Please rule, and tell zeocreator if so.
+3. Spanish measures for cosmovitral.mx and portaldiario.mx: no es scorer runs until its measures are reviewed.
+4. The production editor resolver (§8 of the note): it isn't available, it has no date, and its owner is open.
+5. rasa.community's M1 inventory: asked in msg-zeonewsroom-20261011T113101Z-50d590.
+6. zeocreator's audit of opinionated material in its public tree (ruling item 2). Each item moves forward-only: a Newsroom PR adds it to private first, then zeocreator's PR removes it from public, so nothing is lost. These fit into the sequence where they're needed. The comic rubric lands in PR-7.
+
+## Records
+
+This round goes in ZEONEWSROOM-SOW-13: the note, this plan, the capture, and the asks.

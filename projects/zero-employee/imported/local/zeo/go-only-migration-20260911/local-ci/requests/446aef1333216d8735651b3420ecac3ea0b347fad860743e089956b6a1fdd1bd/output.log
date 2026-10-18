@@ -1,0 +1,89 @@
+Note: switching to '1d1fd727826547c685f530c74cecec954c2736d6'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "1d1fd727826547c685f530c74cecec954c2736d6"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main e0892043629e0d9c1043cea45c1e8937401306ab
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-publication
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + su -s /bin/bash nobody -c 'set -euo pipefail; export HOME=/tmp/zeo-publication GOCACHE=/tmp/zeo-publication/cache GOMODCACHE=/tmp/zeo-publication/mod GOMAXPROCS=2; test $(id -u) -ne 0; go test -race ./internal/workledger -run "TestReadSetAudit|TestReadAudit|TestRulingReadAudit|TestLaneInventory|TestHistorical|TestLearning|TestLaneQuery|TestLaneStateObservation|TestRecordedStateReason" -count=1; go test -race ./internal/service -run TestManagedSeatWritesLedgerOverActualSocketAndCloneReadsOffline -count=1; go test -race ./internal/inferenceadapter -run TestResponse -count=1; go test -race ./internal/lifecycle -run "TestEvidencePromptMeasurement|TestReviewGenerationRetains|TestReviewGenerationBindsExactPromptMeasurement|TestReviewUsage|TestReviewTokenSettlement" -count=1; go test -race ./internal/lifecycle -run "TestReviewBudget|TestReviewLaunch|TestReviewRecovery|TestReviewSelection|TestEvidenceTransactionClosure" -count=1; go test -race ./internal/reviewartifact -run TestSchedulingLane -count=1; go test -race ./internal/organization -run "TestBindingEvidence|TestOwnershipEvidence|TestOwnershipInspection|TestReviewObservation|TestReviewQueue|TestReviewClaimExpiryAfterInitialAdmission" -count=1; go test -race ./internal/organization -run TestRulingFinalization -count=1; go test -race ./internal/organization -run TestReviewOccupancy -count=1; go test -race ./internal/lifecycle -run TestReviewGenerationAdmission -count=1; go test -race ./cmd/zeo -run TestReviewSettlementConfiguration -count=1; go test -race ./internal/service -run "TestReviewSource|TestReviewSettlement" -count=1; go test -race ./internal/service -run TestManagedSeatRequestsRulingOverActualSocketAndAutomaticAnswer -count=5; go test -race ./internal/workledger -run "TestPreparedTransaction|TestRuling|TestTransactionIdentity" -count=1; go test -race ./contracts -count=1; go test -race ./internal/organization -run TestRuling -count=1; go test -race ./internal/workledger -run TestRuling -count=1; go test -race ./internal/lifecycle -run TestAsyncProviderStallDoesNotBlockOtherSeatOrInspection -count=5; go test -race ./internal/lifecycle -run TestReceiptPollingDefersTransitionAndRechecksSession -count=5; go test -race ./internal/service -run "TestManagedSeatRequestsRulingOverActualSocket|TestManagedArchitectAnswersRulingOverActualSocket" -count=1; go test -race ./internal/localci -run "TestWorkerTransport|TestWorkerPhaseDeadline|TestWorkerAdmission" -count=5; go test -race ./internal/delivery -run "TestServerFailure|TestServerTransport|TestServerExistingHold|TestServerCandidateDeadline|TestServerExecutionDeadline|TestFreeze" -count=5; go test -race ./cmd/zeo -run TestWorkerServeStaysAlive -count=5; go test -race ./internal/processidentity ./internal/corpus ./internal/workledger ./internal/contextledger ./contracts ./internal/authorityjson ./internal/localci ./internal/delivery ./internal/reviewartifact ./internal/organization ./internal/lifecycle ./internal/inferenceadapter ./internal/service; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/localci-darwin.test ./internal/localci; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/contextledger-darwin.test ./internal/contextledger; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/workledger-darwin.test ./internal/workledger; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/organization-darwin.test ./internal/organization; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/lifecycle-darwin.test ./internal/lifecycle; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/service-darwin.test ./internal/service; make verify RELEASE_BASE=e0892043629e0d9c1043cea45c1e8937401306ab; test -z "$(git status --porcelain)"'
+[verification:L8:0s] go: downloading golang.org/x/sys v0.47.0
+[verification:L9:0s] go: downloading gopkg.in/yaml.v3 v3.0.1
+[verification:L10:0s] go: downloading modernc.org/sqlite v1.57.0
+[verification:L11:0s] go: downloading github.com/pelletier/go-toml/v2 v2.2.3
+[verification:L12:0s] go: downloading github.com/google/uuid v1.6.0
+[verification:L13:4s] go: downloading modernc.org/libc v1.74.4
+[verification:L14:6s] go: downloading modernc.org/mathutil v1.7.1
+[verification:L15:6s] go: downloading github.com/dustin/go-humanize v1.0.1
+[verification:L16:6s] go: downloading modernc.org/memory v1.11.0
+[verification:L17:6s] go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+[verification:L18:56s] ok  	github.com/zeroemployeeorg/zero-employee/internal/workledger	28.635s
+[verification:L19:72s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service	8.228s
+[verification:L20:73s] ok  	github.com/zeroemployeeorg/zero-employee/internal/inferenceadapter	1.045s
+[verification:L21:78s] ok  	github.com/zeroemployeeorg/zero-employee/internal/lifecycle	2.689s
+[verification:L22:81s] ok  	github.com/zeroemployeeorg/zero-employee/internal/lifecycle	2.000s
+[verification:L23:82s] ok  	github.com/zeroemployeeorg/zero-employee/internal/reviewartifact	1.012s
+[verification:L24:92s] ok  	github.com/zeroemployeeorg/zero-employee/internal/organization	8.537s
+[verification:L25:97s] ok  	github.com/zeroemployeeorg/zero-employee/internal/organization	4.603s
+[verification:L26:98s] ok  	github.com/zeroemployeeorg/zero-employee/internal/organization	1.158s
+[verification:L27:100s] ok  	github.com/zeroemployeeorg/zero-employee/internal/lifecycle	1.289s
+[verification:L28:100s] go: downloading github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
+[verification:L29:100s] go: downloading github.com/mattn/go-isatty v0.0.24
+[verification:L30:100s] go: downloading golang.org/x/text v0.14.0
+[verification:L31:107s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo	1.041s
+[verification:L32:109s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service	1.413s
+[verification:L33:181s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service	71.555s
+[verification:L34:229s] ok  	github.com/zeroemployeeorg/zero-employee/internal/workledger	47.528s
+[verification:L35:230s] ok  	github.com/zeroemployeeorg/zero-employee/contracts	1.323s
+[verification:L36:250s] ok  	github.com/zeroemployeeorg/zero-employee/internal/organization	19.273s
+[verification:L37:298s] ok  	github.com/zeroemployeeorg/zero-employee/internal/workledger	47.808s
+[verification:L38:299s] ok  	github.com/zeroemployeeorg/zero-employee/internal/lifecycle	1.248s
+[verification:L39:301s] ok  	github.com/zeroemployeeorg/zero-employee/internal/lifecycle	1.336s
+[verification:L40:356s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service	54.581s
+[verification:L41:370s] ok  	github.com/zeroemployeeorg/zero-employee/internal/localci	13.012s
+[verification:L42:380s] ok  	github.com/zeroemployeeorg/zero-employee/internal/delivery	7.335s
+[verification:L43:381s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo	1.040s
+[verification:L44:383s] ok  	github.com/zeroemployeeorg/zero-employee/internal/processidentity	2.037s
+[verification:L45:383s] ok  	github.com/zeroemployeeorg/zero-employee/internal/corpus	1.340s
+[verification:L46:491s] ok  	github.com/zeroemployeeorg/zero-employee/internal/workledger	107.692s
+[verification:L47:491s] ok  	github.com/zeroemployeeorg/zero-employee/internal/contextledger	2.099s
+[verification:L48:491s] ok  	github.com/zeroemployeeorg/zero-employee/contracts	1.372s
+[verification:L49:491s] ok  	github.com/zeroemployeeorg/zero-employee/internal/authorityjson	1.043s
+[verification:L50:491s] ok  	github.com/zeroemployeeorg/zero-employee/internal/localci	11.642s
+[verification:L51:491s] --- FAIL: TestProviderDiagnosticPreservesStatusWithoutBodyOrReplay (0.00s)
+[verification:L52:491s]     --- FAIL: TestProviderDiagnosticPreservesStatusWithoutBodyOrReplay/GET-403 (0.00s)
+[verification:L53:491s]         provider_diagnostic_test.go:27: code="github_app.provider_rate_limited" calls=1
+[verification:L54:491s]     --- FAIL: TestProviderDiagnosticPreservesStatusWithoutBodyOrReplay/GET-429 (0.00s)
+[verification:L55:491s]         provider_diagnostic_test.go:27: code="github_app.provider_rate_limited" calls=1
+[verification:L56:491s]     --- FAIL: TestProviderDiagnosticPreservesStatusWithoutBodyOrReplay/POST-429 (0.00s)
+[verification:L57:491s]         provider_diagnostic_test.go:27: code="github_app.provider_rate_limited" calls=1
+[verification:L58:491s]     --- FAIL: TestProviderDiagnosticPreservesStatusWithoutBodyOrReplay/POST-403 (0.00s)
+[verification:L59:491s]         provider_diagnostic_test.go:27: code="github_app.provider_rate_limited" calls=1
+[verification:L60:491s] FAIL
+[verification:L61:491s] FAIL	github.com/zeroemployeeorg/zero-employee/internal/delivery	7.907s
+[verification:L62:491s] ok  	github.com/zeroemployeeorg/zero-employee/internal/reviewartifact	1.034s
+[verification:L63:491s] ok  	github.com/zeroemployeeorg/zero-employee/internal/organization	49.988s
+[verification:L64:529s] ok  	github.com/zeroemployeeorg/zero-employee/internal/lifecycle	67.970s
+[verification:L65:529s] ok  	github.com/zeroemployeeorg/zero-employee/internal/inferenceadapter	1.110s
+[verification:L66:586s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service	92.747s
+[verification:L67:586s] FAIL
+uuid=01M36YCDN5SXXR1Z910Q6D7HEV: exit code 1
+
+{"level":"fatal","error":"uuid=01M36YCDN5SXXR1Z910Q6D7HEV: exit code 1","time":"2026-09-23T12:03:18+01:00","message":"error running cli"}

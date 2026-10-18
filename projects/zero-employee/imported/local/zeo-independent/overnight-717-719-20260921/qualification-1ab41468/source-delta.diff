@@ -1,0 +1,1392 @@
+diff --git a/docs/work-ledger-runtime.md b/docs/work-ledger-runtime.md
+index 3469ca77..98a07a54 100644
+--- a/docs/work-ledger-runtime.md
++++ b/docs/work-ledger-runtime.md
+@@ -282,6 +282,43 @@ admitted session to read the original request and answer over the socket, and
+ returns a receipt with the actual provider turn fence. It requires one injection,
+ one answer/closure pair, exact replay, no subsequent reinjection and an identical
+ offline clone. These are controlled helper processes, not paid-model judgment or
+-native operational qualification. Durable per-obligation diagnostics, completed
+-ownership finalization, broader adversarial recovery and native acceptance remain
++native operational qualification. Durable per-obligation diagnostics,
++broader adversarial recovery and native acceptance remain
+ required.
++
++Completed-answer provenance has a separate read-only runtime API. It discovers
++the unique answer to an exact original request/question in fully validated
++committed history, then verifies the private v2 append intent, its canonical
++destination session, both receipt members and the introducing commit's parent.
++It does not accept a caller-selected operation or receipt. An active append,
++missing or changed private evidence, a different session, or a clone without
++the local journal refuses. Later lane records do not change the original proof.
++The reader never repairs an append, clears an intent, calls a provider or releases
++ownership. Its witness is only one input to the finalizer; an
++accepted lifecycle receipt and exact retained delivery ownership are also needed.
++
++A trusted organization finalization primitive prepares a stable completion intent
++before releasing the original delivery claim. Its runtime callback must prove
++both the accepted lifecycle receipt and the completed local answer provenance;
++actor assertions or a resolved status are insufficient. Binding and ownership
++locks cover repeated verification and durable writes. Exact replay accepts only
++the retained original claim or its own complete epoch-2 release, preserving the
++first intent's timestamp. Missing private claim bytes, contradictory finalization
++receipts, changed proof or binding, foreign releases and later ownership epochs
++refuse without overwriting ownership. Storage fixtures cover interrupted writes
++and retries; process-death/native qualification remains outstanding.
++
++A supervised completion sweep visits retained delivery intents independently of
++the pending-question query. Its directory census is bounded to 4096 selectors
++and refuses unsafe names, aliases or overflow without truncation. An intent alone
++does not prove complete admission. The sweep requires the exact deterministic
++command, an accepted completed receipt, one injection and the unchanged claimed
++process incarnation under lifecycle admission/run locks. Historical source
++provenance and configured journal authorization are verified separately from
++dispatch's still-required OPEN check. Local answer provenance and endpoint
++fences are rechecked during finalization under the existing lock order. No live
++provider call occurs. Pending, unknown or mismatched outcomes retain ownership.
++The controlled managed round trip requires exact epoch-2 release and stable replay
++after reopening coordinator configuration, while preserving one command,
++injection and answer pair. Durable diagnostic projection and wider adversarial
++completion qualification remain separate acceptance work.
+diff --git a/internal/lifecycle/peer_admission.go b/internal/lifecycle/peer_admission.go
+index 2e0b7d32..7808ff18 100644
+--- a/internal/lifecycle/peer_admission.go
++++ b/internal/lifecycle/peer_admission.go
+@@ -16,6 +16,10 @@ var ErrPeerAdmission = errors.New("lifecycle.peer_admission_refused")
+ // No provider/network call, endpoint mutation or lifecycle reentry is permitted.
+ // Invoke recheck after subsequent lock waits, immediately before local intent.
+ func (s *Store) WithPeerEndpoint(ctx context.Context, expected ActorEndpoint, commit func(ActorEndpoint, func() error) error) error {
++	return s.withEndpointRun(ctx, expected, commit)
++}
++
++func (s *Store) withEndpointRun(ctx context.Context, expected ActorEndpoint, commit func(ActorEndpoint, func() error) error) error {
+ 	if commit == nil || expected.EndpointID == "" || expected.ControllerInstanceID == "" || expected.ProcessIncarnation == 0 {
+ 		return ErrPeerAdmission
+ 	}
+diff --git a/internal/lifecycle/ruling_completion.go b/internal/lifecycle/ruling_completion.go
+new file mode 100644
+index 00000000..33d5039c
+--- /dev/null
++++ b/internal/lifecycle/ruling_completion.go
+@@ -0,0 +1,54 @@
++package lifecycle
++
++import (
++	"context"
++	"reflect"
++	"strings"
++)
++
++// WithCompletedRulingDelivery fences the current endpoint and claimed process
++// incarnation against a retained accepted command receipt. It does not require
++// a live provider process and never calls one. The callback must independently
++// verify ledger completion and organization admission before any local effect.
++// It may acquire organization binding/ownership and ledger checkout locks, but
++// must not reenter lifecycle admission or mutate this endpoint/run.
++func (s *Store) WithCompletedRulingDelivery(ctx context.Context, id string, commit func(ActorEndpoint, CommandStatus, func() error) error) error {
++	if commit == nil {
++		return ErrRulingDeliveryAuthority
++	}
++	status, err := s.Status(id)
++	if err != nil {
++		return err
++	}
++	if status.State != StateCompleted || status.Receipt == nil || len(status.Injections) != 1 || status.FollowUpCount != 0 || !strings.HasPrefix(status.Command.AuthorityRef, RulingDeliveryAuthorityPrefix) || status.Command.AuthorityRef == RulingDeliveryAuthorityPrefix || status.Command.DispatchAdmission != nil || status.Command.Kind != CommandCoordinationUpdate || status.Command.MaxFollowUps != 0 || status.Command.ProjectID != "@organization" || status.Command.Seat != "architect" || status.Receipt.Result != "COMMAND_COMPLETED" {
++		return ErrRulingDeliveryAuthority
++	}
++	in := status.Injections[0]
++	ep, err := s.Endpoint(status.Command.EndpointID)
++	if err != nil {
++		return err
++	}
++	if in.CommandID != id || in.ProviderSessionID != ep.ProviderSessionID || in.ControllerInstanceID == "" || in.ProcessIncarnation == 0 || in.ProviderTurnID == "" || in.DispatchedAt.IsZero() || status.Command.Validate(ep) != nil || status.Receipt.Validate(status.Command, ep, in.ProviderTurnID) != nil {
++		return ErrRulingDeliveryAuthority
++	}
++	ep.ControllerInstanceID, ep.ProcessIncarnation = in.ControllerInstanceID, in.ProcessIncarnation
++	return s.withEndpointRun(ctx, ep, func(current ActorEndpoint, endpointCurrent func() error) error {
++		check := func() error {
++			if err := endpointCurrent(); err != nil {
++				return err
++			}
++			got, err := s.Status(id)
++			if err != nil {
++				return err
++			}
++			if got.State != StateCompleted || !reflect.DeepEqual(got.Command, status.Command) || !reflect.DeepEqual(got.Receipt, status.Receipt) || !reflect.DeepEqual(got.Injections, status.Injections) || got.FollowUpCount != 0 {
++				return ErrRulingDeliveryAuthority
++			}
++			return nil
++		}
++		if err := check(); err != nil {
++			return err
++		}
++		return commit(current, status, check)
++	})
++}
+diff --git a/internal/lifecycle/ruling_completion_test.go b/internal/lifecycle/ruling_completion_test.go
+new file mode 100644
+index 00000000..df3901a4
+--- /dev/null
++++ b/internal/lifecycle/ruling_completion_test.go
+@@ -0,0 +1,101 @@
++package lifecycle
++
++import (
++	"context"
++	"testing"
++	"time"
++)
++
++func TestRulingCompletionFencesAcceptedReceiptAndRun(t *testing.T) {
++	for _, mode := range []string{"accepted", "pending", "missing-receipt", "wrong-turn", "wrong-session", "missing-incarnation", "released-run", "changed-run", "followup", "ordinary", "cancelled", "expiry-after-admission"} {
++		t.Run(mode, func(t *testing.T) {
++			now := time.Now().UTC()
++			s, err := NewStore(t.TempDir())
++			if err != nil {
++				t.Fatal(err)
++			}
++			s.now = func() time.Time { return now }
++			ep := endpointAt(now)
++			ep.ProjectID, ep.Seat = "@organization", "architect"
++			ep.OwnershipExpiresAt = now.Add(time.Minute)
++			if err := s.PutEndpoint(ep); err != nil {
++				t.Fatal(err)
++			}
++			run, err := s.ClaimEndpointRun(ep, "controller-completion")
++			if err != nil {
++				t.Fatal(err)
++			}
++			command := NewCommand(ep, CommandCoordinationUpdate, RulingDeliveryAuthorityPrefix+"fixture", "exact answer", now)
++			command.MaxFollowUps = 0
++			if mode == "ordinary" {
++				command.AuthorityRef = "ordinary"
++			}
++			if mode == "followup" {
++				command.MaxFollowUps = 1
++			}
++			if err := s.PutCommand(command); err != nil {
++				t.Fatal(err)
++			}
++			in := Injection{CommandID: command.CommandID, ProviderSessionID: ep.ProviderSessionID, ProviderTurnID: "providerturn_0123456789abcdefabcd", DispatchedAt: now, AcceptedAt: now, ControllerInstanceID: run.ControllerInstanceID, ProcessIncarnation: run.ProcessIncarnation}
++			if mode == "missing-incarnation" {
++				in.ProcessIncarnation = 0
++			}
++			if err := s.PutInjection(command.CommandID, in); err != nil {
++				t.Fatal(err)
++			}
++			receipt := NewReceipt(command, ep, in, "COMMAND_COMPLETED", now.Add(time.Second))
++			if mode == "wrong-turn" {
++				receipt.ProviderTurnID = "providerturn_ffffffffffffffffffff"
++			}
++			if mode == "wrong-session" {
++				receipt.ProviderSessionID = "foreign"
++			}
++			if mode != "missing-receipt" {
++				if err := s.PutReceipt(command.CommandID, receipt); err != nil {
++					t.Fatal(err)
++				}
++			}
++			states := []ControlState{StateRequestRecorded, StateControlPending, StateControlDispatching, StateControlInjected, StateControlConsumed, StateCompleted}
++			if mode == "pending" {
++				states = states[:4]
++			}
++			var from ControlState
++			for _, to := range states {
++				if err := s.AppendEvent(ControlEvent{CommandID: command.CommandID, From: from, To: to, Reason: "fixture", ProviderTurnID: in.ProviderTurnID}); err != nil {
++					t.Fatal(err)
++				}
++				from = to
++			}
++			if mode == "released-run" || mode == "changed-run" {
++				if err := s.ReleaseEndpointRun(ep.EndpointID, run.ControllerInstanceID, run.ProcessIncarnation); err != nil {
++					t.Fatal(err)
++				}
++				if mode == "changed-run" {
++					if _, err := s.ClaimEndpointRun(ep, "controller-replacement"); err != nil {
++						t.Fatal(err)
++					}
++				}
++			}
++			ctx, cancel := context.WithCancel(context.Background())
++			defer cancel()
++			if mode == "cancelled" {
++				cancel()
++			}
++			calls := 0
++			err = s.WithCompletedRulingDelivery(ctx, command.CommandID, func(current ActorEndpoint, status CommandStatus, recheck func() error) error {
++				calls++
++				if current.EndpointID != ep.EndpointID || status.Command.CommandID != command.CommandID {
++					t.Fatal("wrong completed attribution")
++				}
++				if mode == "expiry-after-admission" {
++					now = now.Add(2 * time.Minute)
++				}
++				return recheck()
++			})
++			accepted := mode == "accepted"
++			if (err == nil) != accepted || (calls == 1) != (accepted || mode == "expiry-after-admission") {
++				t.Fatal("completion fence mismatch", mode, calls, err)
++			}
++		})
++	}
++}
+diff --git a/internal/organization/ruling_delivery.go b/internal/organization/ruling_delivery.go
+index ef735902..6d5f2274 100644
+--- a/internal/organization/ruling_delivery.go
++++ b/internal/organization/ruling_delivery.go
+@@ -74,7 +74,7 @@ func (s Store) AdmitRulingDelivery(project Project, binding BindingEvent, target
+ // or reacquiring anything. The caller must separately revalidate the source.
+ func (s Store) ReadRulingDelivery(project Project, binding BindingEvent, id string) (RulingDelivery, error) {
+ 	var retained RulingDelivery
+-	if err := s.readAnalysisWork("ruling-deliveries", id, &retained); err != nil {
++	if err := s.readRulingWork("ruling-deliveries", id, &retained); err != nil {
+ 		return RulingDelivery{}, err
+ 	}
+ 	expected, err := prepareRulingDelivery(project, binding, retained.Target, retained.Session.OpenedAt)
+@@ -136,7 +136,7 @@ func (s Store) admitRulingDelivery(project Project, binding BindingEvent, target
+ 				return err
+ 			}
+ 			var retained RulingDelivery
+-			err := s.readAnalysisWork("ruling-deliveries", proposed.ID, &retained)
++			err := s.readRulingWork("ruling-deliveries", proposed.ID, &retained)
+ 			if err == nil {
+ 				expected, err := prepareRulingDelivery(project, binding, target, retained.Session.OpenedAt)
+ 				if err != nil || !reflect.DeepEqual(expected, retained) {
+@@ -262,6 +262,11 @@ func persistRulingRecord(path string, value any) error {
+ 	} else if err != nil {
+ 		return err
+ 	}
++	return verifyRulingRecord(path, data)
++}
++
++// Verify exact private bytes without creating or repairing a missing record.
++func verifyRulingRecord(path string, data []byte) error {
+ 	f, err := os.OpenFile(path, os.O_RDONLY|unix.O_NOFOLLOW|unix.O_NONBLOCK, 0)
+ 	if err != nil {
+ 		return err
+diff --git a/internal/organization/ruling_delivery_inventory.go b/internal/organization/ruling_delivery_inventory.go
+new file mode 100644
+index 00000000..9d681236
+--- /dev/null
++++ b/internal/organization/ruling_delivery_inventory.go
+@@ -0,0 +1,96 @@
++package organization
++
++import (
++	"context"
++	"errors"
++	"io"
++	"os"
++	"path/filepath"
++	"reflect"
++	"sort"
++	"strings"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/seatprofile"
++	"golang.org/x/sys/unix"
++)
++
++func (s Store) rulingWorkDirectory(kind string) (string, error) {
++	dir := filepath.Join(s.Root, "work", kind)
++	for _, path := range []string{s.Root, filepath.Join(s.Root, "work"), dir} {
++		if _, err := os.Lstat(path); err != nil {
++			return "", err
++		}
++		if err := seatprofile.ValidatePrivateDirectory(path); err != nil {
++			return "", err
++		}
++	}
++	return dir, nil
++}
++
++func (s Store) readRulingWork(kind, id string, value any) error {
++	if _, err := s.rulingWorkDirectory(kind); err != nil {
++		return err
++	}
++	return s.readAnalysisWork(kind, id, value)
++}
++
++// RulingDeliveryIDs includes completed and incomplete retained admissions. IDs
++// are selectors, not proof of dispatch, completion or held ownership. A bounded
++// census refuses overflow rather than silently excluding retained obligations.
++func (s Store) RulingDeliveryIDs(ctx context.Context) ([]string, error) {
++	if err := ctx.Err(); err != nil {
++		return nil, err
++	}
++	dir, err := s.rulingWorkDirectory("ruling-deliveries")
++	if errors.Is(err, os.ErrNotExist) {
++		return []string{}, nil
++	}
++	if err != nil {
++		return nil, err
++	}
++	f, err := os.OpenFile(dir, os.O_RDONLY|unix.O_NOFOLLOW|unix.O_DIRECTORY, 0)
++	if err != nil {
++		return nil, err
++	}
++	defer f.Close()
++	ids := []string{}
++	for {
++		entries, readErr := f.ReadDir(64)
++		if readErr != nil && !errors.Is(readErr, io.EOF) {
++			return nil, readErr
++		}
++		for _, entry := range entries {
++			if err := ctx.Err(); err != nil {
++				return nil, err
++			}
++			id := strings.TrimSuffix(entry.Name(), ".json")
++			if entry.Name() != id+".json" || !entry.Type().IsRegular() || !strings.HasPrefix(id, "ruling-") || !reviewRequestDigestPattern.MatchString("sha256:"+strings.TrimPrefix(id, "ruling-")) {
++				return nil, ErrRulingDelivery
++			}
++			ids = append(ids, id)
++			if len(ids) > 4096 {
++				return nil, ErrRulingInventoryCapacity
++			}
++		}
++		if errors.Is(readErr, io.EOF) {
++			break
++		}
++	}
++	sort.Strings(ids)
++	return ids, nil
++}
++
++// RetainedRulingDelivery reads only the immutable admission intent. It must not
++// be used as proof that packet/session/ownership publication completed. Unlike
++// ReadRulingDelivery it can select a delivery after its original claim releases.
++func (s Store) RetainedRulingDelivery(project Project, binding BindingEvent, id string) (RulingDelivery, error) {
++	var delivery RulingDelivery
++	if err := s.readRulingWork("ruling-deliveries", id, &delivery); err != nil {
++		return RulingDelivery{}, err
++	}
++	expected, err := prepareRulingDelivery(project, binding, delivery.Target, delivery.Session.OpenedAt)
++	if err != nil || expected.ID != id || !reflect.DeepEqual(expected, delivery) {
++		return RulingDelivery{}, ErrRulingDelivery
++	}
++	return delivery, nil
++}
+diff --git a/internal/organization/ruling_delivery_inventory_test.go b/internal/organization/ruling_delivery_inventory_test.go
+new file mode 100644
+index 00000000..9574fc4b
+--- /dev/null
++++ b/internal/organization/ruling_delivery_inventory_test.go
+@@ -0,0 +1,84 @@
++package organization
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"os"
++	"path/filepath"
++	"reflect"
++	"testing"
++)
++
++func TestRulingDeliveryInventoryIncludesCompletedObligations(t *testing.T) {
++	s, p, b, delivery, proof := rulingFinalizationFixture(t)
++	ctx := context.Background()
++	ids, err := s.RulingDeliveryIDs(ctx)
++	if err != nil || !reflect.DeepEqual(ids, []string{delivery.ID}) {
++		t.Fatal(ids, err)
++	}
++	if _, err := s.FinalizeRulingDelivery(p, b, delivery.ID, proof, func() error { return nil }); err != nil {
++		t.Fatal(err)
++	}
++	again, err := s.RulingDeliveryIDs(ctx)
++	if err != nil || !reflect.DeepEqual(ids, again) {
++		t.Fatal("released obligation disappeared", err)
++	}
++	retained, err := s.RetainedRulingDelivery(p, b, delivery.ID)
++	if err != nil || !reflect.DeepEqual(delivery, retained) {
++		t.Fatal("released intent unreadable", err)
++	}
++	if _, err := s.ReadRulingDelivery(p, b, delivery.ID); err == nil {
++		t.Fatal("inventory restored authority")
++	}
++}
++
++func TestRulingDeliveryInventoryRefusesUnsafeOrOverCapacity(t *testing.T) {
++	for _, mode := range []string{"directory-alias", "file-alias", "foreign-name", "capacity", "cancelled"} {
++		t.Run(mode, func(t *testing.T) {
++			s, p, b, delivery, _ := rulingFinalizationFixture(t)
++			dir := filepath.Join(s.Root, "work", "ruling-deliveries")
++			path := filepath.Join(dir, delivery.ID+".json")
++			ctx, cancel := context.WithCancel(context.Background())
++			defer cancel()
++			switch mode {
++			case "directory-alias":
++				if os.Rename(dir, dir+"-saved") != nil || os.Symlink(dir+"-saved", dir) != nil {
++					t.Fatal("alias fixture")
++				}
++			case "file-alias":
++				saved := filepath.Join(s.Root, "saved-intent")
++				if os.Rename(path, saved) != nil || os.Symlink(saved, path) != nil {
++					t.Fatal("alias fixture")
++				}
++			case "foreign-name":
++				if err := os.WriteFile(filepath.Join(dir, "unknown.json"), []byte("{}"), 0600); err != nil {
++					t.Fatal(err)
++				}
++			case "capacity":
++				for i := 0; i < 4096; i++ {
++					if err := os.WriteFile(filepath.Join(dir, fmt.Sprintf("ruling-%064x.json", i)), []byte("{}"), 0600); err != nil {
++						t.Fatal(err)
++					}
++				}
++			case "cancelled":
++				cancel()
++			}
++			ids, err := s.RulingDeliveryIDs(ctx)
++			if err == nil || ids != nil {
++				t.Fatal("unsafe inventory returned partial result", ids, err)
++			}
++			if mode == "capacity" && !errors.Is(err, ErrRulingInventoryCapacity) {
++				t.Fatal("capacity not explicit", err)
++			}
++			if mode == "directory-alias" || mode == "file-alias" {
++				if _, err := s.RetainedRulingDelivery(p, b, delivery.ID); err == nil {
++					t.Fatal("aliased intent readable")
++				}
++				if _, err := s.ReadRulingDelivery(p, b, delivery.ID); err == nil {
++					t.Fatal("aliased intent granted dispatch")
++				}
++			}
++		})
++	}
++}
+diff --git a/internal/organization/ruling_finalization.go b/internal/organization/ruling_finalization.go
+new file mode 100644
+index 00000000..adc452bd
+--- /dev/null
++++ b/internal/organization/ruling_finalization.go
+@@ -0,0 +1,181 @@
++package organization
++
++import (
++	"crypto/sha256"
++	"encoding/hex"
++	"errors"
++	"os"
++	"path/filepath"
++	"reflect"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/domain"
++	"github.com/zeroemployeeorg/zero-employee/internal/seatprofile"
++	"github.com/zeroemployeeorg/zero-employee/internal/workledger"
++)
++
++// RulingCompletion contains independently verified evidence, never authority
++// supplied by an actor. The runtime must reverify it in verifyCompletion below.
++type RulingCompletion struct {
++	CommandID             string                        `json:"command_id"`
++	ProviderReceiptDigest string                        `json:"provider_receipt_digest"`
++	Answer                workledger.RulingAnswerOrigin `json:"answer"`
++}
++
++type RulingFinalization struct {
++	SchemaVersion int              `json:"schema_version"`
++	DeliveryID    string           `json:"delivery_id"`
++	Completion    RulingCompletion `json:"completion"`
++	Release       OwnershipClaim   `json:"release"`
++}
++
++func prepareRulingFinalization(delivery RulingDelivery, completion RulingCompletion, at string) (RulingFinalization, error) {
++	if domain.ValidateID(completion.CommandID, "lifecycle") != nil || !reviewRequestDigestPattern.MatchString(completion.ProviderReceiptDigest) || !reflect.DeepEqual(completion.Answer.Target, delivery.Target) || completion.Answer.SessionID != delivery.Session.SessionID || completion.Answer.Receipt.Schema != "zeo.work-ledger-append/v2" || len(completion.Answer.Receipt.Records) != 2 || !reflect.DeepEqual(completion.Answer.Receipt.Scope, delivery.Target.Request.Scope) {
++		return RulingFinalization{}, ErrRulingDelivery
++	}
++	stamp, err := parseRecordedTime(at)
++	opened, openErr := parseRecordedTime(delivery.Session.OpenedAt)
++	if err != nil || openErr != nil || stamp.Before(opened) {
++		return RulingFinalization{}, ErrRulingDelivery
++	}
++	raw, err := canonical(completion)
++	if err != nil {
++		return RulingFinalization{}, err
++	}
++	sum := sha256.Sum256(raw)
++	claim := rulingDeliveryClaim(delivery)
++	release := OwnershipClaim{SchemaVersion: 1, OwnershipKey: claim.OwnershipKey, Epoch: 2, PacketID: claim.PacketID, Seat: claim.Seat, State: OwnershipReleased, ReleaseKind: ReleaseGraceful, SupersedesClaimID: claim.ClaimID, AuthorizationID: delivery.ID, Evidence: "sha256:" + hex.EncodeToString(sum[:]), RecordedAt: at}
++	release.ClaimID = ownershipClaimID(release.OwnershipKey, release.Epoch, release.ReleaseKind, release.State)
++	return RulingFinalization{SchemaVersion: 1, DeliveryID: delivery.ID, Completion: completion, Release: release}, nil
++}
++
++// FinalizeRulingDelivery is a trusted runtime primitive. verifyCompletion must
++// independently match the exact accepted lifecycle receipt and local answer
++// provenance to this delivery. It runs under binding then ownership locks and
++// may acquire the ledger checkout lock, but must not call a provider or acquire
++// either organization lock again. Unknown outcomes must not call this method.
++func (s Store) FinalizeRulingDelivery(project Project, binding BindingEvent, id string, completion RulingCompletion, verifyCompletion func() error) (RulingFinalization, error) {
++	return s.finalizeRulingDelivery(project, binding, id, completion, verifyCompletion, nil)
++}
++
++func (s Store) finalizeRulingDelivery(project Project, binding BindingEvent, id string, completion RulingCompletion, verifyCompletion func() error, after func(string)) (RulingFinalization, error) {
++	if verifyCompletion == nil {
++		return RulingFinalization{}, ErrRulingDelivery
++	}
++	permission, err := s.ValidateEffect(project, "architect", binding.CapsuleID, binding.GitHubSubjectID, "")
++	if err != nil {
++		return RulingFinalization{}, err
++	}
++	if permission.Decision != "AUTHORIZED" || permission.EventID != binding.EventID {
++		return RulingFinalization{}, ErrRulingDelivery
++	}
++	var result RulingFinalization
++	err = s.WithCurrentBinding(project, binding, func() error {
++		return s.withOwnershipLock(func() error {
++			guard := func() error {
++				if err := reviewWriterBindingCurrent(binding); err != nil {
++					return err
++				}
++				return verifyCompletion()
++			}
++			if err := guard(); err != nil {
++				return err
++			}
++			var delivery RulingDelivery
++			if err := s.readRulingWork("ruling-deliveries", id, &delivery); err != nil {
++				return err
++			}
++			expected, err := prepareRulingDelivery(project, binding, delivery.Target, delivery.Session.OpenedAt)
++			if err != nil || expected.ID != id || !reflect.DeepEqual(expected, delivery) {
++				return ErrRulingDelivery
++			}
++			var packet WorkPacket
++			var session DeliverySession
++			if s.readRulingWork("packets", delivery.Packet.PacketID, &packet) != nil || s.readRulingWork("sessions", delivery.Session.SessionID, &session) != nil || !reflect.DeepEqual(packet, delivery.Packet) || !reflect.DeepEqual(session, delivery.Session) {
++				return ErrRulingDelivery
++			}
++			proposed, err := prepareRulingFinalization(delivery, completion, time.Now().UTC().Format(time.RFC3339Nano))
++			if err != nil {
++				return err
++			}
++			var retained RulingFinalization
++			readErr := s.readRulingWork("ruling-finalization-intents", id, &retained)
++			if readErr == nil {
++				expected, err := prepareRulingFinalization(delivery, completion, retained.Release.RecordedAt)
++				if err != nil || !reflect.DeepEqual(expected, retained) {
++					return ErrRulingDelivery
++				}
++				proposed = retained
++			} else if !errors.Is(readErr, os.ErrNotExist) {
++				return readErr
++			}
++			dir, err := s.ownershipClaimsDir(delivery.Packet.OwnershipKey)
++			if err != nil {
++				return err
++			}
++			for _, path := range []string{filepath.Join(s.Root, "ownership-claims"), dir} {
++				if err := seatprofile.ValidatePrivateDirectory(path); err != nil {
++					return err
++				}
++			}
++			originalBytes, err := canonical(rulingDeliveryClaim(delivery))
++			if err != nil {
++				return err
++			}
++			if err := verifyRulingRecord(filepath.Join(dir, "1.json"), originalBytes); err != nil {
++				return err
++			}
++			head, present, err := s.ownershipHead(delivery.Packet.OwnershipKey)
++			if err != nil {
++				return err
++			}
++			original := reflect.DeepEqual(head, rulingDeliveryClaim(delivery))
++			ownRelease := readErr == nil && reflect.DeepEqual(head, proposed.Release)
++			if !present || (!original && !ownRelease) {
++				return ErrOwnershipFenceLost
++			}
++			var completed RulingFinalization
++			completedErr := s.readRulingWork("ruling-finalizations", id, &completed)
++			if completedErr == nil {
++				if !ownRelease || !reflect.DeepEqual(completed, proposed) {
++					return ErrRulingDelivery
++				}
++			} else if !errors.Is(completedErr, os.ErrNotExist) {
++				return completedErr
++			}
++			if err := guard(); err != nil {
++				return err
++			}
++			if err := s.persistRulingWork("ruling-finalization-intents", id, proposed); err != nil {
++				return err
++			}
++			if after != nil {
++				after("intent")
++			}
++			if err := guard(); err != nil {
++				return err
++			}
++			if err := persistRulingRecord(filepath.Join(dir, "2.json"), proposed.Release); err != nil {
++				return err
++			}
++			if after != nil {
++				after("release")
++			}
++			if err := guard(); err != nil {
++				return err
++			}
++			if err := s.persistRulingWork("ruling-finalizations", id, proposed); err != nil {
++				return err
++			}
++			if after != nil {
++				after("receipt")
++			}
++			result = proposed
++			return nil
++		})
++	})
++	if err != nil {
++		return RulingFinalization{}, err
++	}
++	return result, nil
++}
+diff --git a/internal/organization/ruling_finalization_test.go b/internal/organization/ruling_finalization_test.go
+new file mode 100644
+index 00000000..4e5a6f2b
+--- /dev/null
++++ b/internal/organization/ruling_finalization_test.go
+@@ -0,0 +1,171 @@
++package organization
++
++import (
++	"errors"
++	"os"
++	"path/filepath"
++	"reflect"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/domain"
++	"github.com/zeroemployeeorg/zero-employee/internal/workledger"
++)
++
++// The callback stands in for independent runtime proof verification in these
++// storage tests. It is not evidence of provider completion or service wiring.
++func rulingFinalizationFixture(t *testing.T) (Store, Project, BindingEvent, RulingDelivery, RulingCompletion) {
++	t.Helper()
++	s, p, b, target := rulingDeliveryFixture(t)
++	delivery, err := s.AdmitRulingDelivery(p, b, target, func() error { return nil })
++	if err != nil {
++		t.Fatal(err)
++	}
++	digest := "sha256:" + strings.Repeat("a", 64)
++	proof := RulingCompletion{CommandID: domain.MustNewID("lifecycle"), ProviderReceiptDigest: digest, Answer: workledger.RulingAnswerOrigin{Target: target, SessionID: delivery.Session.SessionID, Receipt: workledger.BatchAppendReceipt{Schema: "zeo.work-ledger-append/v2", Scope: target.Request.Scope, OperationID: "answer-operation", RequestDigest: digest, Commit: strings.Repeat("b", 40), Records: []workledger.BatchRecordReceipt{{Digest: digest, Path: "answer"}, {Digest: digest, Path: "closure"}}, RecordedAt: time.Now().UTC()}}}
++	return s, p, b, delivery, proof
++}
++
++func TestRulingFinalizationRetainsExactReleaseAcrossInterruptions(t *testing.T) {
++	for _, stage := range []string{"intent", "release", "receipt"} {
++		t.Run(stage, func(t *testing.T) {
++			s, p, b, delivery, proof := rulingFinalizationFixture(t)
++			interrupted := new(int)
++			func() {
++				defer func() {
++					if recover() != interrupted {
++						t.Fatal("missing interruption")
++					}
++				}()
++				_, _ = s.finalizeRulingDelivery(p, b, delivery.ID, proof, func() error { return nil }, func(at string) {
++					if at == stage {
++						panic(interrupted)
++					}
++				})
++			}()
++			var intent RulingFinalization
++			if err := s.readAnalysisWork("ruling-finalization-intents", delivery.ID, &intent); err != nil {
++				t.Fatal(err)
++			}
++			for i := 0; i < 2; i++ {
++				got, err := s.FinalizeRulingDelivery(p, b, delivery.ID, proof, func() error { return nil })
++				if err != nil || !reflect.DeepEqual(got, intent) {
++					t.Fatal("finalization identity changed", err)
++				}
++			}
++			head, present, err := s.OwnershipStatusFor(delivery.Packet.OwnershipKey)
++			if err != nil || !present || !reflect.DeepEqual(head, intent.Release) || head.Epoch != 2 || head.State != OwnershipReleased {
++				t.Fatal("wrong release", head, err)
++			}
++			dir, err := s.ownershipClaimsDir(delivery.Packet.OwnershipKey)
++			if err != nil {
++				t.Fatal(err)
++			}
++			entries, err := os.ReadDir(dir)
++			if err != nil || len(entries) != 2 {
++				t.Fatal("replay added ownership epochs", err)
++			}
++			if _, err := s.ReadRulingDelivery(p, b, delivery.ID); err == nil {
++				t.Fatal("release retained dispatch permission")
++			}
++			if _, err := s.AdmitRulingDelivery(p, b, delivery.Target, func() error { return nil }); !errors.Is(err, ErrOwnershipFenceLost) {
++				t.Fatal("released delivery readmitted", err)
++			}
++			if r, err := s.OpenSession(p, delivery.Packet, delivery.Session, b.CapsuleID, b.GitHubSubjectID); err != nil || r.Decision != "AUTHORIZED" {
++				t.Fatal("successor fixture", r, err)
++			}
++			successor, _, err := s.OwnershipStatusFor(delivery.Packet.OwnershipKey)
++			if err != nil || successor.Epoch != 3 {
++				t.Fatal("successor fixture", err)
++			}
++			if _, err := s.FinalizeRulingDelivery(p, b, delivery.ID, proof, func() error { return nil }); !errors.Is(err, ErrOwnershipFenceLost) {
++				t.Fatal("finalization accepted successor", err)
++			}
++			after, _, err := s.OwnershipStatusFor(delivery.Packet.OwnershipKey)
++			if err != nil || !reflect.DeepEqual(after, successor) {
++				t.Fatal("successor changed", err)
++			}
++		})
++	}
++}
++
++func TestRulingFinalizationRefusesUnprovenOrChangedCompletion(t *testing.T) {
++	for _, mode := range []string{"nil-guard", "guard", "binding", "session", "target", "command", "receipt-digest", "foreign-release", "orphan-receipt", "changed-intent", "missing-claim", "claim-symlink", "guard-after-intent"} {
++		t.Run(mode, func(t *testing.T) {
++			s, p, b, delivery, proof := rulingFinalizationFixture(t)
++			verify := func() error { return nil }
++			dir, err := s.ownershipClaimsDir(delivery.Packet.OwnershipKey)
++			if err != nil {
++				t.Fatal(err)
++			}
++			switch mode {
++			case "nil-guard":
++				verify = nil
++			case "guard":
++				verify = func() error { return errors.New("completion not proven") }
++			case "binding":
++				b.ProviderSessionID = "changed"
++			case "session":
++				proof.Answer.SessionID = "wrong"
++			case "target":
++				proof.Answer.Target.QuestionID = "wrong"
++			case "command":
++				proof.CommandID = "wrong"
++			case "receipt-digest":
++				proof.ProviderReceiptDigest = "wrong"
++			case "foreign-release":
++				r, err := s.CloseSession(p, delivery.Packet, delivery.Session, 1, b.CapsuleID, b.GitHubSubjectID, time.Now().UTC().Format(time.RFC3339Nano))
++				if err != nil || r.Decision != "AUTHORIZED" {
++					t.Fatal(r, err)
++				}
++			case "orphan-receipt":
++				final, err := prepareRulingFinalization(delivery, proof, time.Now().UTC().Format(time.RFC3339Nano))
++				if err != nil {
++					t.Fatal(err)
++				}
++				if err := s.persistRulingWork("ruling-finalizations", delivery.ID, final); err != nil {
++					t.Fatal(err)
++				}
++			case "changed-intent":
++				final, err := prepareRulingFinalization(delivery, proof, time.Now().UTC().Format(time.RFC3339Nano))
++				if err != nil {
++					t.Fatal(err)
++				}
++				final.Release.Evidence = "changed"
++				if err := s.persistRulingWork("ruling-finalization-intents", delivery.ID, final); err != nil {
++					t.Fatal(err)
++				}
++			case "missing-claim":
++				if err := os.Remove(filepath.Join(dir, "1.json")); err != nil {
++					t.Fatal(err)
++				}
++			case "claim-symlink":
++				path := filepath.Join(dir, "1.json")
++				if os.Rename(path, path+".saved") != nil || os.Symlink(path+".saved", path) != nil {
++					t.Fatal("symlink fixture")
++				}
++			case "guard-after-intent":
++				calls := 0
++				verify = func() error {
++					calls++
++					if calls >= 3 {
++						return errors.New("proof changed after intent")
++					}
++					return nil
++				}
++			}
++			before, present, err := s.OwnershipStatusFor(delivery.Packet.OwnershipKey)
++			if err != nil {
++				t.Fatal(err)
++			}
++			if got, err := s.FinalizeRulingDelivery(p, b, delivery.ID, proof, verify); err == nil || !reflect.DeepEqual(got, RulingFinalization{}) {
++				t.Fatal("unproven completion finalized", got, err)
++			}
++			after, afterPresent, err := s.OwnershipStatusFor(delivery.Packet.OwnershipKey)
++			if err != nil || present != afterPresent || !reflect.DeepEqual(before, after) {
++				t.Fatal("refusal changed ownership", err)
++			}
++		})
++	}
++}
+diff --git a/internal/service/coordinator.go b/internal/service/coordinator.go
+index eb9ab38d..ef483bb3 100644
+--- a/internal/service/coordinator.go
++++ b/internal/service/coordinator.go
+@@ -45,6 +45,9 @@ type Coordinator struct {
+ 	rulingSweepSource      uint64
+ 	rulingSweepScopes      map[int]uint64
+ 	rulingSweepRequests    map[string]uint64
++	rulingCompletionMu     sync.Mutex
++	rulingCompletionOrg    uint64
++	rulingCompletionIDs    map[string]uint64
+ 	// RecoveryScopes is fixed by protected startup configuration after admission.
+ 	// It is never loaded from provider/worker request parameters.
+ 	RecoveryScopes         map[string]standingrecovery.Store
+diff --git a/internal/service/ruling_completion.go b/internal/service/ruling_completion.go
+new file mode 100644
+index 00000000..48f2ee78
+--- /dev/null
++++ b/internal/service/ruling_completion.go
+@@ -0,0 +1,115 @@
++package service
++
++import (
++	"context"
++	"crypto/sha256"
++	"encoding/hex"
++	"encoding/json"
++	"reflect"
++	"sort"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/lifecycle"
++	"github.com/zeroemployeeorg/zero-employee/internal/organization"
++)
++
++func (c *Coordinator) rulingCompletionProof(ctx context.Context, delivery organization.RulingDelivery, status lifecycle.CommandStatus) (organization.RulingCompletion, error) {
++	index := -1
++	for i, source := range c.rulingSources {
++		if source.allows(delivery.Target.Request.Scope) {
++			if index != -1 {
++				return organization.RulingCompletion{}, errWorkLedgerRefused
++			}
++			index = i
++		}
++	}
++	source, writer, err := c.rulingSource(index)
++	if err != nil {
++		return organization.RulingCompletion{}, err
++	}
++	origin, err := writer.ReadHistoricalRulingRequestOrigin(ctx, delivery.Target)
++	if err != nil {
++		return organization.RulingCompletion{}, err
++	}
++	if _, err := (organization.Store{Root: source.BindingRoot}).ReadRulingRequestAuthorization(source.Project, origin); err != nil {
++		return organization.RulingCompletion{}, err
++	}
++	answer, err := writer.ReadRulingAnswerOrigin(ctx, delivery.Target, delivery.Session.SessionID)
++	if err != nil {
++		return organization.RulingCompletion{}, err
++	}
++	if !source.current() || status.Receipt == nil {
++		return organization.RulingCompletion{}, errWorkLedgerRefused
++	}
++	raw, err := json.Marshal(status.Receipt)
++	if err != nil {
++		return organization.RulingCompletion{}, err
++	}
++	sum := sha256.Sum256(raw)
++	return organization.RulingCompletion{CommandID: status.Command.CommandID, ProviderReceiptDigest: "sha256:" + hex.EncodeToString(sum[:]), Answer: answer}, ctx.Err()
++}
++
++// Completion inventory is independent of the pending-question projection:
++// answered obligations still require exact finalization or reconciliation.
++// Each pass visits one retained delivery. Cursors supply fairness, not authority.
++func (c *Coordinator) finalizeRulingDelivery(ctx context.Context) error {
++	c.rulingCompletionMu.Lock()
++	defer c.rulingCompletionMu.Unlock()
++	if err := ctx.Err(); err != nil {
++		return err
++	}
++	if len(c.rulingTargets) == 0 {
++		return nil
++	}
++	orgs := make([]string, 0, len(c.rulingTargets))
++	for org := range c.rulingTargets {
++		orgs = append(orgs, org)
++	}
++	sort.Strings(orgs)
++	org := orgs[c.rulingCompletionOrg%uint64(len(orgs))]
++	c.rulingCompletionOrg++
++	destination, err := c.rulingDestination(org)
++	if err != nil {
++		return err
++	}
++	ids, err := destination.journal.RulingDeliveryIDs(ctx)
++	if err != nil || len(ids) == 0 {
++		return err
++	}
++	if c.rulingCompletionIDs == nil {
++		c.rulingCompletionIDs = map[string]uint64{}
++	}
++	id := ids[c.rulingCompletionIDs[org]%uint64(len(ids))]
++	c.rulingCompletionIDs[org]++
++	delivery, err := destination.journal.RetainedRulingDelivery(destination.project, destination.binding, id)
++	if err != nil {
++		return err
++	}
++	command, err := rulingCommand(destination, delivery)
++	if err != nil {
++		return err
++	}
++	return c.lifecycle.Store.WithCompletedRulingDelivery(ctx, command.CommandID, func(ep lifecycle.ActorEndpoint, status lifecycle.CommandStatus, endpointCurrent func() error) error {
++		if !reflect.DeepEqual(status.Command, command) || !reflect.DeepEqual(ep, destination.endpoint) {
++			return errWorkLedgerRefused
++		}
++		proof, err := c.rulingCompletionProof(ctx, delivery, status)
++		if err != nil {
++			return err
++		}
++		guard := func() error {
++			if err := endpointCurrent(); err != nil {
++				return err
++			}
++			current, err := c.rulingCompletionProof(ctx, delivery, status)
++			if err != nil {
++				return err
++			}
++			if !reflect.DeepEqual(current, proof) {
++				return errWorkLedgerRefused
++			}
++			return endpointCurrent()
++		}
++		_, err = destination.journal.FinalizeRulingDelivery(destination.project, destination.binding, id, proof, guard)
++		return err
++	})
++}
+diff --git a/internal/service/ruling_delivery_test.go b/internal/service/ruling_delivery_test.go
+index 759b61b3..9ecf5bd0 100644
+--- a/internal/service/ruling_delivery_test.go
++++ b/internal/service/ruling_delivery_test.go
+@@ -7,6 +7,7 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"reflect"
++	"strings"
+ 	"testing"
+ 	"time"
+ 
+@@ -72,6 +73,12 @@ func exerciseAutomaticRulingAnswer(t *testing.T, ctx context.Context, serving *C
+ 	if err := restarted.queueRulingDelivery(ctx); err != nil {
+ 		t.Fatal("restart lost queued request", err)
+ 	}
++	if err := restarted.finalizeRulingDelivery(ctx); err == nil {
++		t.Fatal("pending provider command finalized ownership")
++	}
++	if _, err := journal.ReadRulingDelivery(project, binding, command.CausationRef); err != nil {
++		t.Fatal("pending completion sweep changed admission", err)
++	}
+ 	fixture := ledgerSocketFixture{Socket: socket, Result: filepath.Join(root, "automatic-result.json"), AutomaticRule: true}
+ 	raw, _ := json.Marshal(fixture)
+ 	fixturePath := filepath.Join(root, "automatic-fixture.json")
+@@ -123,6 +130,14 @@ func exerciseAutomaticRulingAnswer(t *testing.T, ctx context.Context, serving *C
+ 		t.Fatal("Architect did not read the original request")
+ 	}
+ 	writer := restarted.WorkLedgerStores[project.OrganizationID]
++	var dispatched rulingDispatchPayload
++	if json.Unmarshal([]byte(strings.TrimPrefix(command.Instruction, rulingInstruction)), &dispatched) != nil {
++		t.Fatal("invalid dispatched payload")
++	}
++	origin, err := writer.ReadRulingAnswerOrigin(ctx, target, dispatched.SessionID)
++	if err != nil || origin.SessionID != dispatched.SessionID || len(origin.Receipt.Records) != 2 {
++		t.Fatal("automatic answer lacks completed local provenance", err)
++	}
+ 	pending, err := writer.QueryPendingRulings(ctx, target.Request.Scope)
+ 	if err != nil || len(pending.Requests) != 0 {
+ 		t.Fatal("automatic answer did not close exact request", err)
+@@ -131,6 +146,24 @@ func exerciseAutomaticRulingAnswer(t *testing.T, ctx context.Context, serving *C
+ 	if err != nil || len(page.Records) != 5 || page.Records[1].Digest != target.Request.Digest || page.Records[3].Envelope.Kind != "ruling" || page.Records[4].Envelope.Kind != "transition" || page.Records[3].Envelope.Seat != "architect" {
+ 		t.Fatal("automatic answer pair lost original request", err)
+ 	}
++	// The answered request is absent from pending inventory. Completion must
++	// discover its retained delivery independently and release exactly once.
++	for i := 0; i < 2; i++ {
++		restarted = reopen()
++		bounded, cancel := context.WithTimeout(ctx, 5*time.Second)
++		err := restarted.finalizeRulingDelivery(bounded)
++		cancel()
++		if err != nil {
++			t.Fatal("automatic completion sweep failed", err)
++		}
++	}
++	claim, present, err := journal.OwnershipStatusFor(command.CausationRef)
++	if err != nil || !present || claim.Epoch != 2 || claim.State != organization.OwnershipReleased || claim.AuthorizationID != command.CausationRef {
++		t.Fatal("automatic completion did not release original ownership", claim, err)
++	}
++	if _, err := journal.ReadRulingDelivery(project, binding, command.CausationRef); err == nil {
++		t.Fatal("completed delivery retained dispatch authority")
++	}
+ 	for i := 0; i < 3; i++ {
+ 		if err := restarted.queueRulingDelivery(ctx); err != nil {
+ 			t.Fatal(err)
+@@ -230,6 +263,9 @@ func exerciseRulingDispatchLostReply(t *testing.T, root string, manifest workLed
+ 	if err := restarted.queueRulingDelivery(ctx); err == nil {
+ 		t.Fatal("unknown provider outcome disappeared after restart")
+ 	}
++	if err := restarted.finalizeRulingDelivery(ctx); err == nil {
++		t.Fatal("unknown provider outcome finalized ownership")
++	}
+ 	if err := restarted.lifecycle.Tick(ctx); err != nil {
+ 		t.Fatal(err)
+ 	}
+diff --git a/internal/service/supervisor_isolation.go b/internal/service/supervisor_isolation.go
+index 329ddd0b..aed1df69 100644
+--- a/internal/service/supervisor_isolation.go
++++ b/internal/service/supervisor_isolation.go
+@@ -20,6 +20,7 @@ func (c *Coordinator) scheduleSupervisor(ctx context.Context) {
+ 	runtimeCtx := ctx
+ 	c.scheduleRecoveryScopes(ctx)
+ 	c.supervise(ctx, "ruling-deliveries", c.queueRulingDelivery)
++	c.supervise(ctx, "ruling-completions", c.finalizeRulingDelivery)
+ 	c.supervise(ctx, "ownership", func(context.Context) error { return c.renewOwnedLifecycleEndpoints(time.Now().UTC()) })
+ 	c.supervise(ctx, "commands", c.lifecycle.Tick)
+ 	c.supervise(ctx, "capacity", c.capacity.Tick)
+diff --git a/internal/workledger/ruling_answer_origin.go b/internal/workledger/ruling_answer_origin.go
+new file mode 100644
+index 00000000..708137a1
+--- /dev/null
++++ b/internal/workledger/ruling_answer_origin.go
+@@ -0,0 +1,140 @@
++package workledger
++
++import (
++	"bytes"
++	"context"
++	"database/sql"
++	"encoding/json"
++	"errors"
++	"os"
++	"path/filepath"
++	"reflect"
++	"strings"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/authorityjson"
++	"github.com/zeroemployeeorg/zero-employee/internal/corpus"
++)
++
++// RulingAnswerOrigin proves a completed local append by the selected session.
++// It is not a provider receipt or permission to release delivery ownership.
++type RulingAnswerOrigin struct {
++	Target    PendingRuling      `json:"target"`
++	SessionID string             `json:"session_id"`
++	Receipt   BatchAppendReceipt `json:"receipt"`
++}
++
++// ReadRulingAnswerOrigin independently discovers the answer in complete
++// committed history. A caller cannot substitute an operation ID or a receipt.
++// Private intent and receipt must match that history and the exact destination
++// session. This observation never repairs an append or clears an active intent.
++func (s *GitStore) ReadRulingAnswerOrigin(ctx context.Context, target PendingRuling, sessionID string) (RulingAnswerOrigin, error) {
++	grant := RulingAdmission{Schema: "zeo.work-ledger-ruling-admission/v1", Request: target.Request, QuestionID: target.QuestionID}
++	if grant.Validate() != nil || !commandText(sessionID, 200) {
++		return RulingAnswerOrigin{}, ErrScope
++	}
++	unlock, err := lockCheckout(ctx, s.root, s.rootInfo)
++	if err != nil {
++		return RulingAnswerOrigin{}, err
++	}
++	defer unlock()
++	head, err := s.head(ctx)
++	if err != nil {
++		return RulingAnswerOrigin{}, err
++	}
++	if _, err := readOwned(filepath.Join(s.control, "active.json"), 4*MaxRecordBytes, 0600); err == nil {
++		return RulingAnswerOrigin{}, ErrPendingOperation
++	} else if !errors.Is(err, os.ErrNotExist) {
++		return RulingAnswerOrigin{}, err
++	}
++	var answer *Record
++	_, _, err = s.withLaneIndex(ctx, head, target.Request.Scope, func(db *sql.DB, _ int64) (*Record, *Record, error) {
++		rows, err := db.QueryContext(ctx, `SELECT path FROM records WHERE kind='ruling' ORDER BY seq`)
++		if err != nil {
++			return nil, nil, err
++		}
++		defer rows.Close()
++		count := 0
++		for rows.Next() {
++			// The committed organization ruling-number band contains 800 slots.
++			// Refuse overflow instead of returning a partial census.
++			count++
++			if count > 800 {
++				return nil, nil, ErrRecord
++			}
++			var path string
++			if err := rows.Scan(&path); err != nil {
++				return nil, nil, err
++			}
++			data, err := s.object(ctx, head, path)
++			if err != nil {
++				return nil, nil, err
++			}
++			record, err := ReadRulingRecord(s.root, target.Request.Scope, path, data)
++			if err != nil || record.Envelope.Transaction == nil {
++				return nil, nil, ErrRecord
++			}
++			fields, _, err := corpus.ParseFrontmatter(record.Document)
++			if err != nil {
++				return nil, nil, err
++			}
++			raw, err := json.Marshal(fields["work_ledger_ruling"])
++			var selected RulingTarget
++			if err != nil || authorityjson.Decode(raw, &selected) != nil {
++				return nil, nil, ErrRecord
++			}
++			if !reflect.DeepEqual(selected.Request, target.Request) || selected.QuestionID != target.QuestionID {
++				continue
++			}
++			if answer != nil {
++				return nil, nil, ErrOperationConflict
++			}
++			answer = &record
++		}
++		return nil, nil, rows.Err()
++	})
++	if err != nil {
++		return RulingAnswerOrigin{}, err
++	}
++	if answer == nil {
++		return RulingAnswerOrigin{}, ErrOperationConflict
++	}
++	operation := answer.Envelope.Transaction.OperationID
++	key := operationKey(target.Request.Scope, operation)
++	raw, err := readOwned(filepath.Join(s.control, key+".intent.json"), 4*MaxRecordBytes, 0600)
++	if err != nil {
++		return RulingAnswerOrigin{}, err
++	}
++	intent, err := s.decodeRulingIntent(ctx, raw)
++	if err != nil || intent.Operation.ID != operation || !reflect.DeepEqual(intent.Scope, target.Request.Scope) || !reflect.DeepEqual(intent.Records[0], *answer) {
++		return RulingAnswerOrigin{}, ErrStore
++	}
++	payload, err := decodeRulingPayload(intent.Scope, intent.Operation)
++	if err != nil || !reflect.DeepEqual(payload.Admission, grant) || payload.Session != "runtime-session:"+sessionID {
++		return RulingAnswerOrigin{}, ErrOperationConflict
++	}
++	raw, err = readOwned(filepath.Join(s.control, key+".receipt.json"), 65536, 0600)
++	if err != nil {
++		return RulingAnswerOrigin{}, err
++	}
++	var receipt BatchAppendReceipt
++	if authorityjson.Decode(raw, &receipt) != nil || !gitObjectID.MatchString(receipt.Commit) || !reflect.DeepEqual(receipt, batchReceiptFor(intent, receipt.Commit)) {
++		return RulingAnswerOrigin{}, ErrStore
++	}
++	canonical, err := json.Marshal(receipt)
++	if err != nil || !bytes.Equal(raw, canonical) {
++		return RulingAnswerOrigin{}, ErrStore
++	}
++	committed, err := s.rulingReceiptFromHistory(ctx, head, intent.Scope, operation, intent.RequestDigest)
++	if err != nil || committed == nil || !reflect.DeepEqual(*committed, receipt) {
++		return RulingAnswerOrigin{}, ErrStore
++	}
++	parent, err := s.run(ctx, nil, nil, 4096, "rev-parse", receipt.Commit+"^")
++	if err != nil || strings.TrimSpace(string(parent)) != intent.OldHead {
++		return RulingAnswerOrigin{}, ErrStore
++	}
++	if err := ctx.Err(); err != nil {
++		return RulingAnswerOrigin{}, err
++	}
++	target.Request.Scope.Issues = append([]int(nil), target.Request.Scope.Issues...)
++	return RulingAnswerOrigin{Target: target, SessionID: sessionID, Receipt: receipt}, nil
++}
+diff --git a/internal/workledger/ruling_answer_origin_test.go b/internal/workledger/ruling_answer_origin_test.go
+new file mode 100644
+index 00000000..9068d4bc
+--- /dev/null
++++ b/internal/workledger/ruling_answer_origin_test.go
+@@ -0,0 +1,148 @@
++package workledger
++
++import (
++	"context"
++	"encoding/json"
++	"errors"
++	"os"
++	"path/filepath"
++	"reflect"
++	"testing"
++)
++
++func completedRulingOriginFixture(t *testing.T) (*GitStore, PendingRuling, BatchAppendReceipt) {
++	t.Helper()
++	s, target, _ := rulingOriginFixture(t)
++	grant := RulingAdmission{Schema: "zeo.work-ledger-ruling-admission/v1", Request: target.Request, QuestionID: target.QuestionID}
++	receipt, err := s.AppendGuardedRuling(context.Background(), grant, "runtime-session:architect-answer", "completed-answer", RuleCommand{Title: "Capacity", Body: "Use the admitted capacity."}, func() error { return nil })
++	if err != nil {
++		t.Fatal(err)
++	}
++	return s, target, receipt
++}
++
++func TestRulingAnswerOriginRequiresPrivateCompletedSession(t *testing.T) {
++	s, target, receipt := completedRulingOriginFixture(t)
++	ctx := context.Background()
++	want := RulingAnswerOrigin{Target: target, SessionID: "architect-answer", Receipt: receipt}
++	for i := 0; i < 2; i++ {
++		if i == 1 {
++			message := MessageContent{Metadata: MessageMetadata{Recipients: []string{"master"}, Sources: []RecordReference{}}, Body: []byte("Later work does not change the answer's provenance.")}
++			_, err := s.AppendGuardedMessage(ctx, target.Request.Scope, "master", "runtime-session:request-session", "after-answer-message", message, func() error { return nil })
++			if err != nil {
++				t.Fatal(err)
++			}
++		}
++		got, err := s.ReadRulingAnswerOrigin(ctx, target, "architect-answer")
++		if err != nil || !reflect.DeepEqual(got, want) {
++			t.Fatal("completed origin changed", got, err)
++		}
++	}
++	if _, err := s.ReadRulingRequestOrigin(ctx, target); err == nil {
++		t.Fatal("completed answer reopened dispatch authority")
++	}
++	historical, err := s.ReadHistoricalRulingRequestOrigin(ctx, target)
++	if err != nil || historical.SessionID != "request-session" || !reflect.DeepEqual(historical.Target, target) {
++		t.Fatal("completed answer lost historical source provenance", err)
++	}
++	clone := filepath.Join(t.TempDir(), "clone")
++	storeGit(t, s.root, "clone", "--no-local", s.root, clone)
++	clone, err = filepath.EvalSymlinks(clone)
++	if err != nil {
++		t.Fatal(err)
++	}
++	storeGit(t, clone, "remote", "set-url", "origin", "https://github.com/owner/org.git")
++	offline, err := NewGitStore(ctx, GitStoreConfig{Root: clone, GitBinary: s.git, Ref: s.ref, Organization: s.organization, RecordRepository: s.repository})
++	if err != nil {
++		t.Fatal(err)
++	}
++	page, err := offline.QueryChain(ctx, target.Request.Scope, ChainQuery{Limit: 64})
++	if err != nil || len(page.Records) != 5 || page.Records[2].Digest != receipt.Records[0].Digest {
++		t.Fatal("clone lost completed pair", err)
++	}
++	if got, err := offline.ReadRulingAnswerOrigin(ctx, target, "architect-answer"); err == nil || !reflect.DeepEqual(got, RulingAnswerOrigin{}) {
++		t.Fatal("clone invented private append provenance", got, err)
++	}
++}
++
++func TestRulingAnswerOriginRefusesChangedOrIncompleteEvidence(t *testing.T) {
++	for _, mode := range []string{"session", "question", "request", "missing-intent", "missing-receipt", "active", "intent-session", "receipt-commit", "symlink", "cancelled"} {
++		t.Run(mode, func(t *testing.T) {
++			s, target, receipt := completedRulingOriginFixture(t)
++			key := operationKey(target.Request.Scope, receipt.OperationID)
++			intentPath := filepath.Join(s.control, key+".intent.json")
++			receiptPath := filepath.Join(s.control, key+".receipt.json")
++			raw, err := os.ReadFile(intentPath)
++			if err != nil {
++				t.Fatal(err)
++			}
++			write := func(path string, data []byte) {
++				t.Helper()
++				if err := os.WriteFile(path, data, 0600); err != nil {
++					t.Fatal(err)
++				}
++			}
++			session := "architect-answer"
++			ctx, cancel := context.WithCancel(context.Background())
++			defer cancel()
++			switch mode {
++			case "session":
++				session = "another-session"
++			case "question":
++				target.QuestionID = "another-question"
++			case "request":
++				target.Request.Digest = receipt.Records[1].Digest
++			case "missing-intent":
++				if err := os.Remove(intentPath); err != nil {
++					t.Fatal(err)
++				}
++			case "missing-receipt":
++				if err := os.Remove(receiptPath); err != nil {
++					t.Fatal(err)
++				}
++			case "active":
++				write(filepath.Join(s.control, "active.json"), raw)
++			case "intent-session":
++				var intent rulingIntent
++				if json.Unmarshal(raw, &intent) != nil {
++					t.Fatal("intent fixture")
++				}
++				var payload rulingPayload
++				if json.Unmarshal(intent.Operation.Payload, &payload) != nil {
++					t.Fatal("payload fixture")
++				}
++				payload.Session = "runtime-session:forged"
++				intent.Operation.Payload, _ = json.Marshal(payload)
++				raw, _ = json.Marshal(intent)
++				write(intentPath, raw)
++			case "receipt-commit":
++				receipt.Commit = storeGit(t, s.root, "rev-parse", "HEAD^")
++				raw, _ = json.Marshal(receipt)
++				write(receiptPath, raw)
++			case "symlink":
++				if os.Rename(intentPath, intentPath+".saved") != nil || os.Symlink(intentPath+".saved", intentPath) != nil {
++					t.Fatal("symlink fixture")
++				}
++			case "cancelled":
++				cancel()
++			}
++			before := storeGit(t, s.root, "rev-parse", "HEAD")
++			got, err := s.ReadRulingAnswerOrigin(ctx, target, session)
++			if err == nil || !reflect.DeepEqual(got, RulingAnswerOrigin{}) {
++				t.Fatal("unproven completed origin accepted", got, err)
++			}
++			if mode == "active" {
++				if !errors.Is(err, ErrPendingOperation) {
++					t.Fatal(err)
++				}
++				retained, readErr := os.ReadFile(filepath.Join(s.control, "active.json"))
++				if readErr != nil || string(retained) != string(raw) {
++					t.Fatal("read changed active intent", readErr)
++				}
++			}
++			if storeGit(t, s.root, "rev-parse", "HEAD") != before || storeGit(t, s.root, "status", "--porcelain") != "" {
++				t.Fatal("provenance read changed checkout")
++			}
++		})
++	}
++}
+diff --git a/internal/workledger/ruling_origin.go b/internal/workledger/ruling_origin.go
+index 80b83390..08e95b39 100644
+--- a/internal/workledger/ruling_origin.go
++++ b/internal/workledger/ruling_origin.go
+@@ -46,6 +46,20 @@ func (s *GitStore) ReadRulingRequestOrigin(ctx context.Context, target PendingRu
+ 	if !found {
+ 		return RulingRequestOrigin{}, ErrOperationConflict
+ 	}
++	return s.readHistoricalRulingRequestOrigin(ctx, target, pending.Commit)
++}
++
++// ReadHistoricalRulingRequestOrigin verifies the completed original append
++// after its question may have been answered. It never establishes dispatch
++// eligibility; callers dispatching work must use ReadRulingRequestOrigin.
++func (s *GitStore) ReadHistoricalRulingRequestOrigin(ctx context.Context, target PendingRuling) (RulingRequestOrigin, error) {
++	return s.readHistoricalRulingRequestOrigin(ctx, target, "")
++}
++
++func (s *GitStore) readHistoricalRulingRequestOrigin(ctx context.Context, target PendingRuling, expectedHead string) (RulingRequestOrigin, error) {
++	if (RulingAdmission{Schema: "zeo.work-ledger-ruling-admission/v1", Request: target.Request, QuestionID: target.QuestionID}).Validate() != nil || target.Request.Scope.Organization != s.organization || target.Request.Scope.RecordRepository != s.repository {
++		return RulingRequestOrigin{}, ErrScope
++	}
+ 	unlock, err := lockCheckout(ctx, s.root, s.rootInfo)
+ 	if err != nil {
+ 		return RulingRequestOrigin{}, err
+@@ -55,7 +69,7 @@ func (s *GitStore) ReadRulingRequestOrigin(ctx context.Context, target PendingRu
+ 	if err != nil {
+ 		return RulingRequestOrigin{}, err
+ 	}
+-	if head != pending.Commit {
++	if expectedHead != "" && head != expectedHead {
+ 		return RulingRequestOrigin{}, ErrHeadChanged
+ 	}
+ 	if _, err := readOwned(filepath.Join(s.control, "active.json"), 4*MaxRecordBytes, 0600); err == nil {
+diff --git a/internal/workledger/ruling_origin_test.go b/internal/workledger/ruling_origin_test.go
+index 62aeab75..27848d8a 100644
+--- a/internal/workledger/ruling_origin_test.go
++++ b/internal/workledger/ruling_origin_test.go
+@@ -101,6 +101,9 @@ func TestRulingOriginRefusesUnfinishedOrChangedEvidence(t *testing.T) {
+ 			if mode == "active" && !errors.Is(err, ErrPendingOperation) {
+ 				t.Fatal("active append not fenced", err)
+ 			}
++			if historical, err := s.ReadHistoricalRulingRequestOrigin(context.Background(), target); err == nil || !reflect.DeepEqual(historical, RulingRequestOrigin{}) {
++				t.Fatal("historical reader accepted changed provenance", historical, err)
++			}
+ 			if storeGit(t, s.root, "rev-parse", "HEAD") != before || storeGit(t, s.root, "status", "--porcelain") != "" {
+ 				t.Fatal("provenance read changed checkout")
+ 			}

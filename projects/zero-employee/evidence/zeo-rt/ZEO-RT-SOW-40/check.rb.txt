@@ -1,0 +1,58 @@
+# R-36j item 9: each public golden repo's workflows against R-36a's five
+# conditions. Read-only; input wf/<owner>__<repo>/*.yml and state.tsv.
+require "yaml"
+
+D = "/Volumes/ZeoWork/tmp/zeo-rt/item9"
+perm = {}
+File.readlines("#{D}/state.tsv").each { |l| r, _, p = l.chomp.split("\t"); perm[r] = p }
+
+def triggers(y)
+  on = y["on"] || y[true] # YAML 1.1 reads a bare `on:` key as true
+  case on
+  when String then [on]
+  when Array then on.map(&:to_s)
+  when Hash then on.keys.map(&:to_s)
+  else []
+  end
+end
+
+rows = []
+Dir.glob("#{D}/wf/*").sort.each do |dir|
+  repo = File.basename(dir).sub("__", "/")
+  Dir.glob("#{dir}/*.y*ml").sort.each do |f|
+    text = File.read(f)
+    y = begin YAML.safe_load(text, aliases: true) rescue nil end
+    unless y.is_a?(Hash) && y["jobs"].is_a?(Hash)
+      rows << [repo, File.basename(f), "INVALID (no jobs)", "", "", "", "", "", ""]
+      next
+    end
+    t = triggers(y)
+    pr = (t & %w[pull_request pull_request_target]).any?
+    c1 = if y.key?("permissions")
+           p = y["permissions"]
+           ro = p == "read-all" || p == {} || (p.is_a?(Hash) && p.values.all? { |v| %w[read none].include?(v.to_s) })
+           ro ? "ok (top-level read)" : "top-level has write: #{p.select { |_, v| v.to_s == 'write' }.keys.join(',')}"
+         else
+           "no top-level permissions (repo default #{perm[repo]})"
+         end
+    c2 = t.include?("pull_request_target") ? "FAIL: pull_request_target" : (t.include?("workflow_run") ? "check: workflow_run" : "ok")
+    uses = text.scan(/^\s*-?\s*uses:\s*([^\s#]+)/).flatten
+    unpinned = uses.reject { |u| u.start_with?("./", "docker://") || u =~ /@[0-9a-f]{40}\z/ }
+    c3 = unpinned.empty? ? "ok" : "unpinned: #{unpinned.uniq.join(', ')}"
+    jobs = y["jobs"]
+    no_to = jobs.reject { |_, j| j.is_a?(Hash) && (j.key?("timeout-minutes") || j.key?("uses")) }.keys
+    conc = y.key?("concurrency") || jobs.values.any? { |j| j.is_a?(Hash) && j.key?("concurrency") }
+    c4 = [no_to.empty? ? nil : "no timeout: #{no_to.join(',')}", conc ? nil : "no concurrency"].compact
+    c4 = c4.empty? ? "ok" : c4.join("; ")
+    secrets = text.scan(/secrets\.([A-Za-z0-9_]+)/).flatten.uniq - ["GITHUB_TOKEN"]
+    c5 = if secrets.empty? then "ok (no secrets)"
+         elsif pr then "FAIL: PR-triggered, uses #{secrets.join(',')}"
+         else "ok (secrets #{secrets.join(',')}; not PR-triggered)"
+         end
+    rows << [repo, File.basename(f), t.join(","), c1, c2, c3, c4, c5]
+  end
+end
+
+puts "| repo | workflow | triggers | 1 token | 2 trigger | 3 pins | 4 timeouts/concurrency | 5 secrets |"
+puts "|---|---|---|---|---|---|---|---|"
+rows.each { |r| puts "| " + r.first(8).map { |c| c.to_s.gsub("|", "/") }.join(" | ") + " |" }

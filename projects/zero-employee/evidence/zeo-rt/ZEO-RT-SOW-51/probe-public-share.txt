@@ -1,0 +1,43 @@
+# read-only probe, 2026-09-25T18:28:12Z, host Mac-mini, as rodbot
+$ sharing -l -f json
+{
+  "Rodbot’s Public Folder" : {
+    "path" : "\/Users\/rodbot\/Public",
+    "smb_guest_access" : 1,
+    "smb_name" : "Rodbot’s Public Folder",
+    "smb_read_only" : 0,
+    "smb_sealed" : 0,
+    "smb_shared" : 1
+  }
+}
+$ dscl . -read /SharePoints/<the one record>
+dsAttrTypeNative:afp_guestaccess: 1
+dsAttrTypeNative:afp_name:
+ Rodbot’s Public Folder
+dsAttrTypeNative:afp_shared: 1
+dsAttrTypeNative:com_apple_sharing_uuid: 2630F673-CFC2-4267-A4C8-DE04919FDD43
+dsAttrTypeNative:directory_path: /Users/rodbot/Public
+dsAttrTypeNative:ftp_name:
+ Rodbot’s Public Folder
+dsAttrTypeNative:record_daemon_version: 9480000
+dsAttrTypeNative:sharepoint_account_uuid: FFFFEEEE-DDDD-CCCC-BBBB-AAAA00000000
+dsAttrTypeNative:sharepoint_group_id: F483AAB5-21C0-4571-AE3F-9451D64BACFC
+dsAttrTypeNative:smb_createmask: 644
+dsAttrTypeNative:smb_directorymask: 755
+dsAttrTypeNative:smb_guestaccess: 1
+dsAttrTypeNative:smb_name:
+ Rodbot’s Public Folder
+dsAttrTypeNative:smb_shared: 1
+AppleMetaNodeLocation: /Local/Default
+GeneratedUID: C233DFCB-5BF4-4D6C-8704-B2D2DCC8F847
+RecordName:
+ Rodbot’s Public Folder
+RecordType: dsRecTypeStandard:SharePoints
+$ launchctl print system/com.apple.smbd | grep state
+	state = running
+$ ls -la /Users/rodbot/Public
+total 0
+drwxr-xr-x+  4 rodbot  staff   128 Feb 13  2026 .
+drwxr-x---+ 83 rodbot  staff  2656 Sep 25 19:12 ..
+-rw-r--r--   1 rodbot  staff     0 Feb 13  2026 .localized
+drwx-wx-wx+  3 rodbot  staff    96 Feb 13  2026 Drop Box

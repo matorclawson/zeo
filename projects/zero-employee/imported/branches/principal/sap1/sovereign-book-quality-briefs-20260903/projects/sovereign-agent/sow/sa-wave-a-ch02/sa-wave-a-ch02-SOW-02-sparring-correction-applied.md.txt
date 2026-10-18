@@ -1,0 +1,106 @@
+---
+sow: sa-wave-a-ch02
+project: sovereign-agent
+rev: b
+n: 2
+schema_rev: 17
+created: 2026-09-04
+updated: 2026-09-04
+supersedes: 1
+requested_by: "Coordinator relay of Sparring (sovereign-agent) sas5's PR #75 review: co-signed with one required correction before approval -- the chapter's Exercise 8 discussion swapped test_causal_binding.py's docstring attribution of the older-contributor/empty-contributor-bypass defect ('contribution false' case) onto the 'condition false' case instead. Fix that one attribution, re-run make verify, push to the same branch, report the new head SHA."
+status: HANDOVER
+lifecycle: HANDOVER
+sow_repo: rodriveracom/org-zeroemployeeorg
+sow_worktree: /Users/rodbot/code/zeroemployeeorg/org
+work_repo: profrodai/sovereign-agent
+work_worktree: /Users/rodbot/code/zeroemployeeorg/sovereign-agent
+branch: stream/sa-wave-a-ch02-2026-09-04
+last_host: rodbot-desktop
+last_head_sow_repo: n/a — no org-repo commits made by this stream beyond its own SOW files
+last_head_work_repo: 4810dd6d0df0ceb49d70c8799dd6950dff7cc5c4
+issue_first: false
+standdown_cause: DOD-MET
+standdown_ground: "Sparring's one required correction applied, verified against the primary source (not the correction message's own paraphrase), re-run through make verify clean twice (manual + independent pre-push hook re-run), pushed to the existing PR #75 branch. Nothing else touched per Sparring's explicit 'otherwise passed everything as-is' scope. Nothing further for this stream to do until a reviewing seat re-checks this specific fix."
+next_three_acts: ["Sparring (sovereign-agent) sas5 spot-checks the corrected attribution at the new head 4810dd6d0df0ceb49d70c8799dd6950dff7cc5c4 and finalizes approval", "Master (sovereign-agent) sam3 proceeds with merge once Sparring's approval is recorded at this exact head, same ritual as prior packets", "The rubric/pipeline gap flagged in rev A (figure captions structurally unreachable from sovereign-agent source under derive-book.mjs) remains open and unaddressed by this correction -- still a Principal-level call"]
+ledger:
+  - claim: docstring-re-read-directly-before-trusting-the-correction-message
+    state: FINDING
+    commit: n/a — recon only
+    check: "Re-read tests/test_causal_binding.py lines 1-13 directly rather than trusting the coordinator's paraphrase of Sparring's finding. Confirmed verbatim: 'Its \"contribution false\" case always had an older contributor, so it missed the empty-contributor bypass entirely; and its \"condition false\" case only called run_check() and never accept().' The chapter's prior text (rev A) had these two case names swapped in its own paraphrase of this same sentence."
+    gate: "direct cat -n of tests/test_causal_binding.py, exact line quote compared side-by-side with the chapter's prior wording"
+  - claim: single-word-swap-is-the-only-change-needed-and-the-only-change-made
+    state: SHIPPED
+    commit: "profrodai/sovereign-agent@4810dd6d0df0ceb49d70c8799dd6950dff7cc5c4"
+    check: "grep for 'condition false'/'contribution false'/'older contributor'/'empty-contributor' across the full chapter file found exactly one occurrence of the swapped pair, at the single sentence Sparring flagged -- no second instance had propagated elsewhere (recall question 13, the inline code comment, and the exercise's closing paragraph were all checked and do not name either case by label, so none needed touching). git diff confirms exactly 1 line changed, 1 word swapped ('condition' -> 'contribution'), nothing else in the file touched"
+    gate: "grep -n across the full README + git diff --stat showing exactly '1 file changed, 1 insertion(+), 1 deletion(-)'"
+  - claim: nothing-else-moved-after-the-fix
+    state: SHIPPED
+    commit: "profrodai/sovereign-agent@4810dd6d0df0ceb49d70c8799dd6950dff7cc5c4"
+    check: "Re-ran make verify in full after the fix (lint, mypy, 436 tests, curriculum, snippets, depth, labs, doctor, demo, onboarding smoke) -- clean, exit 0. Explicitly re-measured the two numbers Sparring's review had already passed on: word count unchanged at 6980 (single-word swap, no length change), book-snippet counts unchanged at 93 python blocks / 83 text-pairs matched (the fix touched prose outside any code fence). Pushed to the existing branch (not a new branch, not a force-push -- fast-forward 4603818..4810dd6), and the pre-push hook independently re-ran the full make verify gate a second time before allowing the push, also clean"
+    gate: "make verify -- exit 0, run twice independently; word-count and snippet-count scripts re-run and diffed against rev A's recorded values"
+  - claim: pr-75-reflects-the-corrected-head
+    state: SHIPPED
+    commit: "profrodai/sovereign-agent@4810dd6d0df0ceb49d70c8799dd6950dff7cc5c4"
+    check: "gh pr view 75 --json headRefOid reads 4810dd6d0df0ceb49d70c8799dd6950dff7cc5c4, matching the local commit exactly. Same PR #75, same branch stream/sa-wave-a-ch02-2026-09-04 -- no new PR opened for this fix"
+    gate: "gh pr view 75 --repo profrodai/sovereign-agent --json headRefOid -- direct API read post-push"
+---
+
+# SOW — sa-wave-a-ch02 · Rev B (Sparring's correction applied, pushed to PR #75)
+
+## 0. Boot and identity
+
+Execution model AGENT (RULING-206). Continuing stream `sa-wave-a-ch02` (chain dir already exists from rev A). `sow-lint --locate sa-wave-a-ch02` confirmed `YOUR NEXT n: 2 supersedes: 1` before filing this SOW. Same shared-checkout hazard as rev A noted again for completeness (org checkout still on `principal/sap1/sovereign-book-quality-briefs-20260903`, still carrying pre-existing untracked directories from sibling streams `sa-pr415-split` and `zeo-app-vs0`, still not touched by this stream).
+
+## 1. Task, as relayed
+
+The coordinator relayed Sparring (sovereign-agent) sas5's PR #75 review: co-signed with one required correction before final approval. Everything else — word count, Lucy/Andrea consistency, no score leakage, Exercise 8's mutation exercise itself (Sparring ran its code against the real interpreter and confirmed it's a genuine false-green exposer) — passed as-is. The one correction: the chapter's discussion of `tests/test_causal_binding.py`'s module docstring swapped which test case ("condition false" vs. "contribution false") the older-contributor/empty-contributor-bypass defect belongs to.
+
+Per standing discipline (and the coordinator's own instruction), re-read the docstring directly rather than trusting the correction message's paraphrase of it before making any edit.
+
+## 2. What was done
+
+Read `tests/test_causal_binding.py` lines 1-13 directly. Confirmed verbatim: the **"contribution false"** case is the one that "always had an older contributor... missed the empty-contributor bypass entirely"; the **"condition false"** case's own defect was different ("only called `run_check()` and never `accept()`"). The chapter's rev-A text had these swapped.
+
+Searched the full chapter file for every occurrence of either case name or the related phrases ("older contributor," "empty-contributor") — found exactly one occurrence, the single sentence Sparring flagged. No second instance had propagated into the recall question, the inline code comment, or the exercise's closing explanation (none of those three name either test case by its label).
+
+Made the one-word fix ("condition" → "contribution" in that one sentence), confirmed via `git diff` that this was the only change (`1 file changed, 1 insertion(+), 1 deletion(-)`), then re-ran the full `make verify` gate and explicitly re-checked the two numeric claims Sparring's review had already passed (word count, snippet block/pair counts) to confirm neither had shifted. Committed and pushed to the existing PR #75 branch — no new branch, no force-push, a plain fast-forward.
+
+## 3. Verification evidence
+
+```
+$ cat -n tests/test_causal_binding.py | sed -n '1,13p'
+...
+"contribution false" case always had an older
+contributor, so it missed the empty-contributor bypass entirely; and its
+"condition false" case only called `run_check()` and never `accept()`.
+
+$ git diff book/ch02_work_needs_governance/README.md
+-own "condition false" case always had an older contributor present — so it
++own "contribution false" case always had an older contributor present — so it
+
+$ make verify   (run twice: manual + independent pre-push hook re-run)
+... exit 0, all gates clean, no other output changed
+
+$ python3 -c "word count over README.md" -> 6980   (unchanged from rev A)
+$ uv run python scripts/verify_book_snippets.py -> 93 blocks / 83 pairs, all matched   (unchanged from rev A)
+
+$ git push origin stream/sa-wave-a-ch02-2026-09-04
+   4603818..4810dd6  stream/sa-wave-a-ch02-2026-09-04 -> stream/sa-wave-a-ch02-2026-09-04
+
+$ gh pr view 75 --repo profrodai/sovereign-agent --json headRefOid
+{"headRefOid":"4810dd6d0df0ceb49d70c8799dd6950dff7cc5c4"}
+```
+
+## 4. What is left (restaufwand)
+
+- Sparring's final approval at this corrected head — this stream applied the fix and verified it against the primary source, but does not self-certify review.
+- Master's merge, per the same ritual as prior packets, once Sparring's approval lands at `4810dd6d0df0ceb49d70c8799dd6950dff7cc5c4`.
+- The rev-A rubric/pipeline gap (figure captions unreachable from sovereign-agent source under `derive-book.mjs`) is unchanged by this correction and remains open, Principal-level, unresolved by this stream.
+
+## 5. Report back
+
+- **PR**: https://github.com/profrodai/sovereign-agent/pull/75 (same PR, not a new one)
+- **New head SHA**: `4810dd6d0df0ceb49d70c8799dd6950dff7cc5c4`
+- **Fix**: one-word attribution swap ("condition false" → "contribution false"), single line, verified against `tests/test_causal_binding.py`'s docstring directly
+- **Scope discipline**: nothing else touched, per Sparring's explicit "otherwise passed everything as-is"
+- **make verify**: clean, run twice independently; word count (6980) and snippet counts (93/83) confirmed unchanged from rev A

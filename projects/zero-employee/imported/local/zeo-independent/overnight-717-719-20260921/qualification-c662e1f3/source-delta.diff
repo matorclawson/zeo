@@ -1,0 +1,1653 @@
+diff --git a/internal/lifecycle/claude.go b/internal/lifecycle/claude.go
+index 8946d296..0e0283d5 100644
+--- a/internal/lifecycle/claude.go
++++ b/internal/lifecycle/claude.go
+@@ -16,6 +16,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/zeroemployeeorg/zero-employee/internal/domain"
++	"github.com/zeroemployeeorg/zero-employee/internal/processidentity"
+ )
+ 
+ var providerTurnPattern = regexp.MustCompile(`providerturn_[0-9a-z]{16,}`)
+@@ -31,6 +32,7 @@ type ClaudeDriver struct {
+ }
+ 
+ type claudeSession struct {
++	kernelRoot    processidentity.Identity // immutable launch observation; zero refuses seat socket access
+ 	stopRequested atomic.Bool
+ 	endpoint      ActorEndpoint
+ 	command       *exec.Cmd
+@@ -145,6 +147,7 @@ func (d *ClaudeDriver) start(ctx context.Context, endpoint ActorEndpoint, resume
+ 		return err
+ 	}
+ 	session := &claudeSession{endpoint: endpoint, command: command, stdin: stdin, pending: map[string]*claudePending{}, closed: make(chan struct{})}
++	session.kernelRoot, _ = processidentity.Observe(command.Process.Pid)
+ 	d.mu.Lock()
+ 	d.sessions[endpoint.EndpointID] = session
+ 	d.mu.Unlock()
+diff --git a/internal/lifecycle/claude_test.go b/internal/lifecycle/claude_test.go
+index 163b8a7c..5081c0cc 100644
+--- a/internal/lifecycle/claude_test.go
++++ b/internal/lifecycle/claude_test.go
+@@ -18,6 +18,8 @@ func TestClaudeManagedStreamInjectionAndReceipt(t *testing.T) {
+ 	}
+ 	now := time.Now().UTC()
+ 	endpoint := endpointAt(now)
++	endpoint.ControllerInstanceID = "controller-peer-fixture"
++	endpoint.ProcessIncarnation = 1
+ 	endpoint.ProviderSessionID = "00000000-0000-4000-8000-000000000001"
+ 	endpoint.Worktree = t.TempDir()
+ 	driver := NewClaudeDriver(os.Args[0], "-test.run=TestClaudeManagedStreamInjectionAndReceipt")
+@@ -28,6 +30,7 @@ func TestClaudeManagedStreamInjectionAndReceipt(t *testing.T) {
+ 		t.Fatal(err)
+ 	}
+ 	defer driver.Close(endpoint.EndpointID)
++	assertLaunchedProviderPeer(t, driver, endpoint, driver.sessions[endpoint.EndpointID].command.Process.Pid)
+ 	command := NewCommand(endpoint, CommandStatusProbe, "decision", "report status", now)
+ 	injection, err := driver.Inject(context.Background(), endpoint, command, RenderControlPrompt(command, endpoint, false, 0))
+ 	if err != nil {
+diff --git a/internal/lifecycle/codex.go b/internal/lifecycle/codex.go
+index 24f6ac47..58ef3918 100644
+--- a/internal/lifecycle/codex.go
++++ b/internal/lifecycle/codex.go
+@@ -14,6 +14,8 @@ import (
+ 	"sync/atomic"
+ 	"syscall"
+ 	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/processidentity"
+ )
+ 
+ type CodexDriver struct {
+@@ -42,6 +44,7 @@ type capacityNotice struct {
+ }
+ 
+ type codexSession struct {
++	kernelRoot       processidentity.Identity // immutable launch observation; zero refuses seat socket access
+ 	stopRequested    atomic.Bool
+ 	capacityOnce     sync.Once
+ 	capacityQueue    chan capacityNotice
+@@ -313,6 +316,7 @@ func (d *CodexDriver) openOwned(ctx context.Context, endpoint ActorEndpoint, own
+ 		return nil, err
+ 	}
+ 	session := &codexSession{capacityObserver: d.CapacityObserver, endpoint: endpoint, command: command, stdin: stdin, nextID: 1, responses: map[int64]chan rpcResponse{}, turnText: map[string]string{}, results: map[string]*ProviderResult{}, closed: make(chan struct{})}
++	session.kernelRoot, _ = processidentity.Observe(command.Process.Pid)
+ 	if owned != nil {
+ 		owned(session)
+ 	}
+diff --git a/internal/lifecycle/codex_test.go b/internal/lifecycle/codex_test.go
+index 8574c066..206c3acd 100644
+--- a/internal/lifecycle/codex_test.go
++++ b/internal/lifecycle/codex_test.go
+@@ -17,6 +17,8 @@ func TestCodexAppServerInjectionAndReceipt(t *testing.T) {
+ 	}
+ 	now := time.Now().UTC()
+ 	endpoint := endpointAt(now)
++	endpoint.ControllerInstanceID = "controller-peer-fixture"
++	endpoint.ProcessIncarnation = 1
+ 	endpoint.Provider = ProviderCodex
+ 	endpoint.ProviderSessionID = "thread_exact"
+ 	endpoint.Model = "gpt-6"
+@@ -30,6 +32,7 @@ func TestCodexAppServerInjectionAndReceipt(t *testing.T) {
+ 		t.Fatal(err)
+ 	}
+ 	defer driver.Close(endpoint.EndpointID)
++	assertLaunchedProviderPeer(t, driver, endpoint, driver.sessions[endpoint.EndpointID].command.Process.Pid)
+ 	command := NewCommand(endpoint, CommandStatusProbe, "decision", "report status", now)
+ 	injection, err := driver.Inject(context.Background(), endpoint, command, RenderControlPrompt(command, endpoint, false, 0))
+ 	if err != nil {
+diff --git a/internal/lifecycle/peer_admission.go b/internal/lifecycle/peer_admission.go
+new file mode 100644
+index 00000000..2e0b7d32
+--- /dev/null
++++ b/internal/lifecycle/peer_admission.go
+@@ -0,0 +1,72 @@
++package lifecycle
++
++import (
++	"bytes"
++	"context"
++	"errors"
++)
++
++var ErrPeerAdmission = errors.New("lifecycle.peer_admission_refused")
++
++// WithPeerEndpoint fences canonical endpoint state and its exact claimed run.
++// expected must come from PeerSessionDriver's owned session, never a request.
++// The callback still needs canonical work-packet/binding/ownership admission.
++// Lock order is provider transition -> lifecycle admission -> endpoint run ->
++// organization binding -> organization ownership -> local ledger checkout.
++// No provider/network call, endpoint mutation or lifecycle reentry is permitted.
++// Invoke recheck after subsequent lock waits, immediately before local intent.
++func (s *Store) WithPeerEndpoint(ctx context.Context, expected ActorEndpoint, commit func(ActorEndpoint, func() error) error) error {
++	if commit == nil || expected.EndpointID == "" || expected.ControllerInstanceID == "" || expected.ProcessIncarnation == 0 {
++		return ErrPeerAdmission
++	}
++	release, err := s.lockAdmissionTransaction()
++	if err != nil {
++		return err
++	}
++	defer release()
++	releaseRun, err := s.lockEndpointRun(expected.EndpointID)
++	if err != nil {
++		return err
++	}
++	defer releaseRun()
++	current, err := s.Endpoint(expected.EndpointID)
++	if err != nil || current.State != EndpointActive {
++		return ErrPeerAdmission
++	}
++	events, err := s.endpointRunEventsUnlocked(expected.EndpointID)
++	if err != nil || len(events) == 0 {
++		return ErrPeerAdmission
++	}
++	run := events[len(events)-1]
++	if run.State != EndpointRunClaimed || run.ControllerID != expected.ControllerID || run.ControllerInstanceID != expected.ControllerInstanceID || run.ProcessIncarnation != expected.ProcessIncarnation || run.ProviderSessionID != expected.ProviderSessionID {
++		return ErrPeerAdmission
++	}
++	// Mutable state and lease renewal come from the canonical record under lock;
++	// all assignment identity and policy fields must still match the owned launch.
++	a, b := current, expected
++	a.ControllerInstanceID, b.ControllerInstanceID = "", ""
++	a.ProcessIncarnation, b.ProcessIncarnation = 0, 0
++	b.State = a.State
++	b.OwnershipExpiresAt = a.OwnershipExpiresAt
++	actual, err := canonicalJSON(a)
++	if err != nil {
++		return ErrPeerAdmission
++	}
++	retained, err := canonicalJSON(b)
++	if err != nil || !bytes.Equal(actual, retained) {
++		return ErrPeerAdmission
++	}
++	check := func() error {
++		if ctx.Err() != nil {
++			return ctx.Err()
++		}
++		if current.OwnershipExpiresAt.IsZero() || !s.now().Before(current.OwnershipExpiresAt) {
++			return ErrPeerAdmission
++		}
++		return nil
++	}
++	if err := check(); err != nil {
++		return err
++	}
++	return commit(current, check)
++}
+diff --git a/internal/lifecycle/peer_admission_test.go b/internal/lifecycle/peer_admission_test.go
+new file mode 100644
+index 00000000..81077852
+--- /dev/null
++++ b/internal/lifecycle/peer_admission_test.go
+@@ -0,0 +1,81 @@
++package lifecycle
++
++import (
++	"context"
++	"errors"
++	"testing"
++	"time"
++)
++
++func TestPeerEndpointAdmissionFencesStateRunAndExpiry(t *testing.T) {
++	for _, mode := range []string{"current", "released", "changed-run", "changed-capsule", "changed-root", "inactive", "expired", "expiry-after-wait", "canceled"} {
++		t.Run(mode, func(t *testing.T) {
++			now := time.Now().UTC()
++			s, err := NewStore(t.TempDir())
++			if err != nil {
++				t.Fatal(err)
++			}
++			s.now = func() time.Time { return now }
++			ep := endpointAt(now)
++			ep.State = EndpointActive
++			ep.OwnershipExpiresAt = now.Add(time.Minute)
++			if mode == "inactive" {
++				ep.State = EndpointDisconnected
++			}
++			if mode == "expired" {
++				ep.OwnershipExpiresAt = now.Add(-time.Second)
++			}
++			if err := s.PutEndpoint(ep); err != nil {
++				t.Fatal(err)
++			}
++			run, err := s.ClaimEndpointRun(ep, "controller-peer")
++			if err != nil {
++				t.Fatal(err)
++			}
++			owned := ep
++			owned.ControllerInstanceID = run.ControllerInstanceID
++			owned.ProcessIncarnation = run.ProcessIncarnation
++			switch mode {
++			case "released":
++				if err := s.ReleaseEndpointRun(ep.EndpointID, run.ControllerInstanceID, run.ProcessIncarnation); err != nil {
++					t.Fatal(err)
++				}
++			case "changed-run":
++				owned.ProcessIncarnation++
++			case "changed-capsule":
++				owned.CapsuleID += "-foreign"
++			case "changed-root":
++				owned.BindingRoot += "-foreign"
++			}
++			ctx, cancel := context.WithCancel(context.Background())
++			defer cancel()
++			if mode == "canceled" {
++				cancel()
++			}
++			calls := 0
++			err = s.WithPeerEndpoint(ctx, owned, func(current ActorEndpoint, recheck func() error) error {
++				calls++
++				if current.EndpointID != ep.EndpointID || current.CapsuleID != ep.CapsuleID {
++					t.Fatal("canonical attribution changed")
++				}
++				if release, err := s.lockEndpointRun(ep.EndpointID); err == nil {
++					release()
++					t.Fatal("endpoint run not fenced")
++				} else if !errors.Is(err, ErrEndpointRunBusy) {
++					t.Fatal(err)
++				}
++				if mode == "expiry-after-wait" {
++					now = now.Add(2 * time.Minute)
++				}
++				return recheck()
++			})
++			wantCalls := mode == "current" || mode == "expiry-after-wait"
++			if (calls == 1) != wantCalls {
++				t.Fatalf("calls=%d error=%v", calls, err)
++			}
++			if (err == nil) != (mode == "current") {
++				t.Fatalf("admission result: %v", err)
++			}
++		})
++	}
++}
+diff --git a/internal/lifecycle/provider_peer.go b/internal/lifecycle/provider_peer.go
+new file mode 100644
+index 00000000..c4b3304d
+--- /dev/null
++++ b/internal/lifecycle/provider_peer.go
+@@ -0,0 +1,103 @@
++package lifecycle
++
++import (
++	"context"
++	"errors"
++	"os"
++	"slices"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/processidentity"
++)
++
++var ErrProviderPeer = errors.New("lifecycle.provider_peer_refused")
++
++// PeerSessionDriver resolves a kernel-authenticated socket peer to a provider
++// session held by this runtime. EndpointID is a selector, never authority.
++// The callback must separately admit the canonical work session and invoke
++// recheck after its lock waits and immediately before journaling a local effect.
++// It may not invoke a provider or start/stop/rebind an endpoint. No root identity,
++// capsule, seat or provider-session identity comes from socket request fields.
++type PeerSessionDriver interface {
++	WithPeerSession(context.Context, string, processidentity.Identity, func(ActorEndpoint, func() error) error) error
++}
++
++func (d *ClaudeDriver) WithPeerSession(ctx context.Context, id string, peer processidentity.Identity, commit func(ActorEndpoint, func() error) error) error {
++	if id == "" || commit == nil {
++		return ErrProviderPeer
++	}
++	finish, err := d.transitions.begin(id)
++	if err != nil {
++		return ErrProviderPeer
++	}
++	defer finish()
++	d.mu.Lock()
++	session := d.sessions[id]
++	if session == nil {
++		d.mu.Unlock()
++		return ErrProviderPeer
++	}
++	ep := session.endpoint
++	ep.DeclaredSeats = slices.Clone(ep.DeclaredSeats)
++	d.mu.Unlock()
++	if ep.EndpointID != id || ep.Provider != ProviderClaude || ep.Mode != ModeManagedStdio || ep.ControllerInstanceID == "" || ep.ProcessIncarnation == 0 {
++		return ErrProviderPeer
++	}
++	check := func() error {
++		if session.command == nil || session.command.Process == nil || session.command.Process.Pid != session.kernelRoot.PID || session.stopRequested.Load() {
++			return ErrProviderPeer
++		}
++		return checkProviderPeer(ctx, peer, session.kernelRoot, session.closed)
++	}
++	if err := check(); err != nil {
++		return err
++	}
++	return commit(ep, check)
++}
++
++func (d *CodexDriver) WithPeerSession(ctx context.Context, id string, peer processidentity.Identity, commit func(ActorEndpoint, func() error) error) error {
++	if id == "" || commit == nil {
++		return ErrProviderPeer
++	}
++	finish, err := d.transitions.begin(id)
++	if err != nil {
++		return ErrProviderPeer
++	}
++	defer finish()
++	d.mu.Lock()
++	session := d.sessions[id]
++	if session == nil || session.startFailed {
++		d.mu.Unlock()
++		return ErrProviderPeer
++	}
++	ep := session.endpoint
++	ep.DeclaredSeats = slices.Clone(ep.DeclaredSeats)
++	d.mu.Unlock()
++	if ep.EndpointID != id || ep.Provider != ProviderCodex || ep.Mode != ModeManagedStdio || ep.ControllerInstanceID == "" || ep.ProcessIncarnation == 0 {
++		return ErrProviderPeer
++	}
++	check := func() error {
++		if session.command == nil || session.command.Process == nil || session.command.Process.Pid != session.kernelRoot.PID || session.stopRequested.Load() {
++			return ErrProviderPeer
++		}
++		return checkProviderPeer(ctx, peer, session.kernelRoot, session.closed)
++	}
++	if err := check(); err != nil {
++		return err
++	}
++	return commit(ep, check)
++}
++
++func checkProviderPeer(ctx context.Context, peer, root processidentity.Identity, closed <-chan struct{}) error {
++	if closed == nil || root.ParentPID != os.Getpid() || root.UID != uint32(os.Geteuid()) {
++		return ErrProviderPeer
++	}
++	select {
++	case <-closed:
++		return ErrProviderPeer
++	default:
++	}
++	if err := processidentity.VerifyTree(ctx, peer, root); err != nil {
++		return ErrProviderPeer
++	}
++	return nil
++}
+diff --git a/internal/lifecycle/provider_peer_test.go b/internal/lifecycle/provider_peer_test.go
+new file mode 100644
+index 00000000..0bf6126c
+--- /dev/null
++++ b/internal/lifecycle/provider_peer_test.go
+@@ -0,0 +1,124 @@
++package lifecycle
++
++import (
++	"context"
++	"errors"
++	"testing"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/processidentity"
++)
++
++func assertLaunchedProviderPeer(t *testing.T, driver PeerSessionDriver, endpoint ActorEndpoint, pid int) {
++	t.Helper()
++	peer, err := processidentity.Observe(pid)
++	if err != nil {
++		t.Fatal(err)
++	}
++	calls := 0
++	err = driver.WithPeerSession(context.Background(), endpoint.EndpointID, peer, func(canonical ActorEndpoint, recheck func() error) error {
++		calls++
++		if !sameProviderFence(canonical, endpoint) {
++			t.Fatal("launched provider attribution changed")
++		}
++		return recheck()
++	})
++	if err != nil || calls != 1 {
++		t.Fatalf("launched provider peer not admitted: %v, calls=%d", err, calls)
++	}
++}
++
++func TestProviderPeerRequiresOwnedLiveIncarnationAndRetainsTransitionFence(t *testing.T) {
++	for _, provider := range []Provider{ProviderClaude, ProviderCodex} {
++		for _, mode := range []string{"authorized", "foreign-peer", "reused-root", "closed", "stopping", "missing", "unfenced", "recheck-stopped", "recheck-exited"} {
++			t.Run(string(provider)+"/"+mode, func(t *testing.T) {
++				child := ownedChild(t)
++				root, err := processidentity.Observe(child.Process.Pid)
++				if err != nil {
++					t.Fatal(err)
++				}
++				peer := root
++				if mode == "foreign-peer" {
++					other := ownedChild(t)
++					peer, err = processidentity.Observe(other.Process.Pid)
++					if err != nil {
++						t.Fatal(err)
++					}
++				}
++				ep := ActorEndpoint{EndpointID: "endpoint-ledger", Provider: provider, Mode: ModeManagedStdio, ControllerInstanceID: "controller-live", ProcessIncarnation: 1, Seat: "master", DeclaredSeats: []string{"master", "sparring"}}
++				if mode == "unfenced" {
++					ep.ProcessIncarnation = 0
++				}
++				closed := make(chan struct{})
++				if mode == "closed" {
++					close(closed)
++				}
++				if mode == "reused-root" {
++					root.Birth += "-different"
++				}
++				var driver PeerSessionDriver
++				var stop func()
++				var closeEndpoint func() error
++				var original func() ActorEndpoint
++				if provider == ProviderClaude {
++					d := NewClaudeDriver("unused")
++					s := &claudeSession{endpoint: ep, command: child, kernelRoot: root, closed: closed}
++					if mode != "missing" {
++						d.sessions[ep.EndpointID] = s
++					}
++					stop = func() { s.stopRequested.Store(true) }
++					driver = d
++					closeEndpoint = func() error { return d.Close(ep.EndpointID) }
++					original = func() ActorEndpoint { return s.endpoint }
++				} else {
++					d := NewCodexDriver("unused")
++					s := &codexSession{endpoint: ep, command: child, kernelRoot: root, closed: closed}
++					if mode != "missing" {
++						d.sessions[ep.EndpointID] = s
++					}
++					stop = func() { s.stopRequested.Store(true) }
++					driver = d
++					closeEndpoint = func() error { return d.Close(ep.EndpointID) }
++					original = func() ActorEndpoint { return s.endpoint }
++				}
++				if mode == "stopping" {
++					stop()
++				}
++				calls := 0
++				err = driver.WithPeerSession(context.Background(), ep.EndpointID, peer, func(canonical ActorEndpoint, recheck func() error) error {
++					calls++
++					if canonical.Seat != "master" {
++						t.Fatal("wrong canonical attribution")
++					}
++					canonical.DeclaredSeats[0] = "forged"
++					if original().DeclaredSeats[0] != "master" {
++						t.Fatal("callback aliased custody")
++					}
++					if closeEndpoint() == nil {
++						t.Fatal("provider transition was not fenced")
++					}
++					if mode == "recheck-stopped" {
++						stop()
++					}
++					if mode == "recheck-exited" {
++						if err := child.Process.Kill(); err != nil {
++							t.Fatal(err)
++						}
++						_ = child.Wait()
++					}
++					return recheck()
++				})
++				entered := mode == "authorized" || mode == "recheck-stopped" || mode == "recheck-exited"
++				if (calls == 1) != entered {
++					t.Fatalf("callback count %d error %v", calls, err)
++				}
++				if mode == "authorized" {
++					if err != nil {
++						t.Fatal(err)
++					}
++				} else if !errors.Is(err, ErrProviderPeer) {
++					t.Fatalf("unexpected admission result: %v", err)
++				}
++			})
++		}
++	}
++}
+diff --git a/internal/organization/review_attempt.go b/internal/organization/review_attempt.go
+index a7edb33f..b3072662 100644
+--- a/internal/organization/review_attempt.go
++++ b/internal/organization/review_attempt.go
+@@ -152,6 +152,15 @@ func (s Store) withReviewSession(project Project, sessionID, capsule string, sub
+ }
+ 
+ func (s Store) withCanonicalWorkSession(project Project, sessionID, capsule string, subject int64, diagnostic string, commit func(WorkPacket, DeliverySession) error) (Receipt, error) {
++	if commit == nil {
++		return refused(sessionID, errors.New("organization."+diagnostic+"_commit_missing")), nil
++	}
++	return s.withGuardedCanonicalWorkSession(project, sessionID, capsule, subject, diagnostic, func(packet WorkPacket, session DeliverySession, _ func() error) error {
++		return commit(packet, session)
++	})
++}
++
++func (s Store) withGuardedCanonicalWorkSession(project Project, sessionID, capsule string, subject int64, diagnostic string, commit func(WorkPacket, DeliverySession, func() error) error) (Receipt, error) {
+ 	failure := func(suffix string) error { return errors.New("organization." + diagnostic + "_" + suffix) }
+ 	if commit == nil {
+ 		return refused(sessionID, failure("commit_missing")), nil
+@@ -199,7 +208,7 @@ func (s Store) withCanonicalWorkSession(project Project, sessionID, capsule stri
+ 			if err := reviewWriterBindingCurrent(expected); err != nil {
+ 				return err
+ 			}
+-			return commit(packet, session)
++			return commit(packet, session, func() error { return reviewWriterBindingCurrent(expected) })
+ 		})
+ 	})
+ 	return permission, err
+diff --git a/internal/organization/work_ledger.go b/internal/organization/work_ledger.go
+index cb5f1ee8..6af1ee8c 100644
+--- a/internal/organization/work_ledger.go
++++ b/internal/organization/work_ledger.go
+@@ -7,6 +7,28 @@ import (
+ 	"github.com/zeroemployeeorg/zero-employee/internal/workledger"
+ )
+ 
++// WithBoundWorkLedgerSession ties the session selector to the exact binding and
++// provider session obtained from runtime-owned process custody. Matching capsule
++// or subject alone cannot authorize a session from a replacement provider.
++// commit must pass recheck into the guarded writer so lease expiry is checked
++// after checkout contention and history validation. Existing locks remain held.
++func (s Store) WithBoundWorkLedgerSession(project Project, sessionID string, scope workledger.Scope, verb, capsule string, subject int64, bindingID, providerSessionID string, commit func(workledger.Scope, string, func() error) error) (Receipt, error) {
++	if commit == nil || scope.Validate() != nil || bindingID == "" || providerSessionID == "" {
++		return refused(sessionID, errors.New("organization.work_ledger_request_invalid")), nil
++	}
++	return s.withGuardedCanonicalWorkSession(project, sessionID, capsule, subject, "work_ledger", func(packet WorkPacket, session DeliverySession, recheck func() error) error {
++		if session.BindingEventID != bindingID || session.ProviderSessionID != providerSessionID {
++			return errors.New("organization.work_ledger_actor_mismatch")
++		}
++		if packet.WorkLedgerAdmission == nil || !packet.WorkLedgerAdmission.Allows(scope, verb) {
++			return errors.New("organization.work_ledger_scope_refused")
++		}
++		canonical := packet.WorkLedgerAdmission.Scope
++		canonical.Issues = slices.Clone(canonical.Issues)
++		return commit(canonical, session.Seat, recheck)
++	})
++}
++
+ // WithWorkLedgerSession admits a local ledger commit against the retained work
+ // packet and the current seat and ownership fences. The caller supplies the
+ // authenticated capsule/subject from runtime custody, never from a payload.
+diff --git a/internal/organization/work_ledger_test.go b/internal/organization/work_ledger_test.go
+index d2f98e75..1c92cec7 100644
+--- a/internal/organization/work_ledger_test.go
++++ b/internal/organization/work_ledger_test.go
+@@ -235,3 +235,36 @@ func TestWorkLedgerWriterLeaseExpiresWhileWaitingForOwnership(t *testing.T) {
+ 		t.Fatal("expired lease produced ledger effect", err)
+ 	}
+ }
++
++func TestBoundWorkLedgerSessionRequiresExactProviderAndBinding(t *testing.T) {
++	s, p, b, packet, session := workLedgerFixture(t, time.Time{})
++	for _, ids := range [][2]string{{b.EventID, b.ProviderSessionID}, {"different-binding", b.ProviderSessionID}, {b.EventID, "different-provider"}, {"", b.ProviderSessionID}} {
++		calls := 0
++		receipt, err := s.WithBoundWorkLedgerSession(p, session.SessionID, packet.WorkLedgerAdmission.Scope, "open", b.CapsuleID, b.GitHubSubjectID, ids[0], ids[1], func(scope workledger.Scope, seat string, recheck func() error) error { calls++; return recheck() })
++		expected := ids[0] == b.EventID && ids[1] == b.ProviderSessionID
++		if expected {
++			if err != nil || receipt.Decision != "AUTHORIZED" || calls != 1 {
++				t.Fatal(receipt, err, calls)
++			}
++		} else if calls != 0 || (err == nil && receipt.Decision != "REFUSED") {
++			t.Fatal("foreign driver session admitted", receipt, err, calls)
++		}
++	}
++}
++
++func TestBoundWorkLedgerRecheckDetectsExpiryAfterAdmission(t *testing.T) {
++	expiry := time.Now().UTC().Add(3 * time.Second)
++	s, p, b, packet, session := workLedgerFixture(t, expiry)
++	calls := 0
++	_, err := s.WithBoundWorkLedgerSession(p, session.SessionID, packet.WorkLedgerAdmission.Scope, "open", b.CapsuleID, b.GitHubSubjectID, b.EventID, b.ProviderSessionID, func(_ workledger.Scope, _ string, recheck func() error) error {
++		calls++
++		if err := recheck(); err != nil {
++			t.Fatal("fixture expired before wait", err)
++		}
++		time.Sleep(time.Until(expiry) + 20*time.Millisecond)
++		return recheck()
++	})
++	if err == nil || calls != 1 {
++		t.Fatalf("expired binding was not refused: %v calls=%d", err, calls)
++	}
++}
+diff --git a/internal/processidentity/identity_test.go b/internal/processidentity/identity_test.go
+index 619beb56..de217f09 100644
+--- a/internal/processidentity/identity_test.go
++++ b/internal/processidentity/identity_test.go
+@@ -3,6 +3,7 @@
+ package processidentity
+ 
+ import (
++	"context"
+ 	"net"
+ 	"os"
+ 	"os/exec"
+@@ -65,6 +66,17 @@ func TestUnixPeerIdentityComesFromConnectingChild(t *testing.T) {
+ 		conn.Close()
+ 		t.Fatalf("peer was not connecting child: %+v", identity)
+ 	}
++	rootIdentity, err := Observe(os.Getpid())
++	if err != nil || VerifyTree(context.Background(), identity, rootIdentity) != nil {
++		conn.Close()
++		t.Fatalf("kernel peer descendant unproven: %v", err)
++	}
++	wrongRoot := rootIdentity
++	wrongRoot.Birth += "-different"
++	if VerifyTree(context.Background(), identity, wrongRoot) == nil {
++		conn.Close()
++		t.Fatal("kernel peer accepted under a reused root")
++	}
+ 	conn.Close()
+ 	if err := child.Wait(); err != nil {
+ 		t.Fatal(err)
+diff --git a/internal/processidentity/tree.go b/internal/processidentity/tree.go
+new file mode 100644
+index 00000000..56513315
+--- /dev/null
++++ b/internal/processidentity/tree.go
+@@ -0,0 +1,61 @@
++package processidentity
++
++import (
++	"context"
++	"errors"
++)
++
++var ErrTree = errors.New("processidentity.tree_unproven")
++
++// VerifyTree proves the current peer belongs to the retained root incarnation.
++// Root is captured by the launcher, never selected from request data. Exec in
++// the root process is permitted; its PID, birth, UID and parent must stay fixed.
++// Every observed link is checked again before return, including executable
++// identity during this observation. Reparented/orphaned tools are refused.
++// This is a process fence, not a grant of organizational or work authority.
++func VerifyTree(ctx context.Context, peer, root Identity) error {
++	return verifyTree(ctx, peer, root, Observe)
++}
++
++func verifyTree(ctx context.Context, peer, root Identity, observe func(int) (Identity, error)) error {
++	if peer.PID < 1 || root.PID < 1 || peer.Birth == "" || root.Birth == "" || peer.Executable == "" || root.Executable == "" || peer.UID != root.UID {
++		return ErrTree
++	}
++	chain := make([]Identity, 0, 8)
++	seen := make(map[int]bool)
++	pid := peer.PID
++	for len(chain) < 64 {
++		if ctx.Err() != nil {
++			return ctx.Err()
++		}
++		if pid < 1 || seen[pid] {
++			return ErrTree
++		}
++		current, err := observe(pid)
++		if err != nil || current.PID != pid || current.UID != root.UID || current.Birth == "" || current.Executable == "" {
++			return ErrTree
++		}
++		if len(chain) == 0 && current != peer {
++			return ErrTree
++		}
++		seen[pid] = true
++		chain = append(chain, current)
++		if pid == root.PID {
++			if current.Birth != root.Birth || current.ParentPID != root.ParentPID {
++				return ErrTree
++			}
++			for i := len(chain) - 1; i >= 0; i-- {
++				if ctx.Err() != nil {
++					return ctx.Err()
++				}
++				confirmed, err := observe(chain[i].PID)
++				if err != nil || confirmed != chain[i] {
++					return ErrTree
++				}
++			}
++			return nil
++		}
++		pid = current.ParentPID
++	}
++	return ErrTree
++}
+diff --git a/internal/processidentity/tree_test.go b/internal/processidentity/tree_test.go
+new file mode 100644
+index 00000000..ff8d31f5
+--- /dev/null
++++ b/internal/processidentity/tree_test.go
+@@ -0,0 +1,64 @@
++package processidentity
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"testing"
++)
++
++func TestTreeRevalidatesEveryIncarnationAndParent(t *testing.T) {
++	root := Identity{PID: 10, UID: 100, ParentPID: 1, Birth: "root", Executable: "/launcher"}
++	middle := Identity{PID: 20, UID: 100, ParentPID: 10, Birth: "middle", Executable: "/tool"}
++	peer := Identity{PID: 30, UID: 100, ParentPID: 20, Birth: "peer", Executable: "/client"}
++	for _, mode := range []string{"valid", "root-exec", "root-reused", "peer-reused", "reparented", "foreign-uid", "cycle", "vanished", "changed-on-recheck", "canceled", "depth"} {
++		t.Run(mode, func(t *testing.T) {
++			ctx, cancel := context.WithCancel(context.Background())
++			defer cancel()
++			processes := map[int]Identity{10: root, 20: middle, 30: peer}
++			mutate := func(pid int, f func(*Identity)) { v := processes[pid]; f(&v); processes[pid] = v }
++			switch mode {
++			case "root-exec":
++				mutate(10, func(v *Identity) { v.Executable = "/engine" })
++			case "root-reused":
++				mutate(10, func(v *Identity) { v.Birth = "other" })
++			case "peer-reused":
++				mutate(30, func(v *Identity) { v.Birth = "other" })
++			case "reparented":
++				mutate(20, func(v *Identity) { v.ParentPID = 1 })
++			case "foreign-uid":
++				mutate(20, func(v *Identity) { v.UID++ })
++			case "cycle":
++				mutate(20, func(v *Identity) { v.ParentPID = 30 })
++			case "vanished":
++				delete(processes, 20)
++			case "canceled":
++				cancel()
++			case "depth":
++				mutate(20, func(v *Identity) { v.ParentPID = 100 })
++				for i := 100; i < 170; i++ {
++					processes[i] = Identity{PID: i, UID: 100, ParentPID: i + 1, Birth: fmt.Sprint(i), Executable: "/tool"}
++				}
++			}
++			calls := map[int]int{}
++			err := verifyTree(ctx, peer, root, func(pid int) (Identity, error) {
++				calls[pid]++
++				v, ok := processes[pid]
++				if !ok {
++					return Identity{}, errors.New("gone")
++				}
++				if mode == "changed-on-recheck" && pid == 20 && calls[pid] == 2 {
++					v.Birth = "reused"
++				}
++				return v, nil
++			})
++			want := mode == "valid" || mode == "root-exec"
++			if (err == nil) != want {
++				t.Fatalf("tree admission: %v", err)
++			}
++			if want && (calls[10] != 2 || calls[20] != 2 || calls[30] != 2) {
++				t.Fatalf("unchecked chain: %v", calls)
++			}
++		})
++	}
++}
+diff --git a/internal/service/api.go b/internal/service/api.go
+index 66e7f40a..5ad8b9f3 100644
+--- a/internal/service/api.go
++++ b/internal/service/api.go
+@@ -14,6 +14,7 @@ import (
+ 	"sync"
+ 	"time"
+ 
++	"github.com/zeroemployeeorg/zero-employee/internal/authorityjson"
+ 	"github.com/zeroemployeeorg/zero-employee/internal/processidentity"
+ )
+ 
+@@ -131,7 +132,11 @@ func (s *APIServer) serveConn(ctx context.Context, conn *net.UnixConn) {
+ 		_ = writeFrame(conn, mustJSON(ResponseEnvelope{APIVersion: APIVersion, RequestID: request.RequestID, Error: &ErrorEnvelope{Code: "unsupported_version", Message: "unsupported api_version"}}))
+ 		return
+ 	}
+-	if strings.HasPrefix(request.Method, "architect.") || strings.HasPrefix(request.Method, "terminal.") || strings.HasPrefix(request.Method, "console.") || strings.HasPrefix(request.Method, "project.") || request.Method == "operator.request" {
++	if strings.HasPrefix(request.Method, "ledger.") && authorityjson.Decode(payload, &request) != nil {
++		_ = writeFrame(conn, mustJSON(ResponseEnvelope{APIVersion: APIVersion, RequestID: request.RequestID, Error: &ErrorEnvelope{Code: "ledger.request_invalid", Message: "invalid ledger envelope"}}))
++		return
++	}
++	if strings.HasPrefix(request.Method, "ledger.") || strings.HasPrefix(request.Method, "architect.") || strings.HasPrefix(request.Method, "terminal.") || strings.HasPrefix(request.Method, "console.") || strings.HasPrefix(request.Method, "project.") || request.Method == "operator.request" {
+ 		peer, err := processidentity.Peer(conn)
+ 		if err != nil {
+ 			prefix := strings.SplitN(request.Method, ".", 2)[0]
+@@ -146,11 +151,13 @@ func (s *APIServer) serveConn(ctx context.Context, conn *net.UnixConn) {
+ 			ctx, cancel = context.WithCancel(ctx)
+ 			defer cancel()
+ 			go func() { var extra [1]byte; _, _ = conn.Read(extra[:]); cancel() }()
++		} else if strings.HasPrefix(request.Method, "ledger.") {
++			ctx = context.WithValue(ctx, workLedgerPeerKey{}, peer)
+ 		} else {
+ 			ctx = context.WithValue(ctx, terminalPeerKey{}, peer)
+ 		}
+ 	}
+-	if strings.HasPrefix(request.Method, "terminal.") {
++	if strings.HasPrefix(request.Method, "terminal.") || strings.HasPrefix(request.Method, "ledger.") {
+ 		budget := 30 * time.Second
+ 		if request.Method == "terminal.activate" {
+ 			budget = TerminalActivationHandlerBudget
+@@ -191,6 +198,9 @@ func Call(ctx context.Context, socketPath string, request RequestEnvelope) (Resp
+ 		}
+ 	}
+ 	budget := 10 * time.Second
++	if strings.HasPrefix(request.Method, "ledger.") {
++		budget = 40 * time.Second
++	}
+ 	if request.Method == "operator.request" || strings.HasPrefix(request.Method, "project.") {
+ 		budget = 3 * time.Minute
+ 	}
+diff --git a/internal/service/coordinator.go b/internal/service/coordinator.go
+index 7f786de4..6147605e 100644
+--- a/internal/service/coordinator.go
++++ b/internal/service/coordinator.go
+@@ -30,9 +30,13 @@ import (
+ 	"github.com/zeroemployeeorg/zero-employee/internal/seatprofile"
+ 	"github.com/zeroemployeeorg/zero-employee/internal/standingrecovery"
+ 	"github.com/zeroemployeeorg/zero-employee/internal/store"
++	"github.com/zeroemployeeorg/zero-employee/internal/workledger"
+ )
+ 
+ type Coordinator struct {
++	// WorkLedgerStores is installed by protected runtime startup, keyed by
++	// organization. Socket callers cannot supply or replace store configuration.
++	WorkLedgerStores map[string]*workledger.GitStore
+ 	// RecoveryScopes is fixed by protected startup configuration after admission.
+ 	// It is never loaded from provider/worker request parameters.
+ 	RecoveryScopes         map[string]standingrecovery.Store
+@@ -325,6 +329,9 @@ func (c *Coordinator) Recover() error {
+ }
+ 
+ func (c *Coordinator) handle(ctx context.Context, request RequestEnvelope) ResponseEnvelope {
++	if strings.HasPrefix(request.Method, "ledger.") {
++		return c.handleWorkLedger(ctx, request)
++	}
+ 	if strings.HasPrefix(request.Method, "console.") {
+ 		return c.handleConsoleView(ctx, request)
+ 	}
+diff --git a/internal/service/work_ledger.go b/internal/service/work_ledger.go
+new file mode 100644
+index 00000000..2e7a73a1
+--- /dev/null
++++ b/internal/service/work_ledger.go
+@@ -0,0 +1,106 @@
++package service
++
++import (
++	"context"
++	"encoding/json"
++	"errors"
++	"strings"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/authorityjson"
++	"github.com/zeroemployeeorg/zero-employee/internal/domain"
++	"github.com/zeroemployeeorg/zero-employee/internal/lifecycle"
++	"github.com/zeroemployeeorg/zero-employee/internal/organization"
++	"github.com/zeroemployeeorg/zero-employee/internal/processidentity"
++	"github.com/zeroemployeeorg/zero-employee/internal/workledger"
++)
++
++type workLedgerPeerKey struct{}
++type workLedgerRequest struct {
++	EndpointID  string           `json:"endpoint_id"`
++	SessionID   string           `json:"session_id"`
++	OperationID string           `json:"operation_id"`
++	Scope       workledger.Scope `json:"scope"`
++	Command     json.RawMessage  `json:"command"`
++}
++
++var errWorkLedgerRefused = errors.New("ledger.authority_or_command_refused")
++
++func (c *Coordinator) handleWorkLedger(ctx context.Context, request RequestEnvelope) ResponseEnvelope {
++	peer, ok := ctx.Value(workLedgerPeerKey{}).(processidentity.Identity)
++	if !ok {
++		return responseError("ledger.peer_required", errWorkLedgerRefused)
++	}
++	verb := strings.TrimPrefix(request.Method, "ledger.")
++	switch verb {
++	case "open", "transition", "claim", "bind", "find", "close":
++	default:
++		return responseError("ledger.method_refused", errWorkLedgerRefused)
++	}
++	var input workLedgerRequest
++	if authorityjson.Decode(request.Params, &input) != nil || domain.ValidateID(input.EndpointID, "endpoint") != nil || input.SessionID == "" || input.OperationID == "" || input.Scope.Validate() != nil || len(input.Command) > workledger.MaxCommandBytes {
++		return responseError("ledger.request_invalid", errWorkLedgerRefused)
++	}
++	if c.lifecycle == nil || c.lifecycle.Store == nil || c.controllerInstanceID == "" {
++		return responseError("ledger.unavailable", errWorkLedgerRefused)
++	}
++	selected, err := c.lifecycle.Store.Endpoint(input.EndpointID)
++	if err != nil {
++		return responseError("ledger.refused", errWorkLedgerRefused)
++	}
++	driver, ok := c.lifecycle.Drivers[selected.Provider].(lifecycle.PeerSessionDriver)
++	if !ok {
++		return responseError("ledger.refused", errWorkLedgerRefused)
++	}
++	var result workledger.AppendReceipt
++	err = driver.WithPeerSession(ctx, input.EndpointID, peer, func(owned lifecycle.ActorEndpoint, peerCurrent func() error) error {
++		if owned.ControllerInstanceID != c.controllerInstanceID || owned.Seat == "operator" {
++			return errWorkLedgerRefused
++		}
++		return c.lifecycle.Store.WithPeerEndpoint(ctx, owned, func(endpoint lifecycle.ActorEndpoint, endpointCurrent func() error) error {
++			if endpoint.OrganizationID != input.Scope.Organization || endpoint.ProjectID != input.Scope.Project || endpoint.BindingRoot == "" {
++				return errWorkLedgerRefused
++			}
++			writer := c.WorkLedgerStores[endpoint.OrganizationID]
++			if writer == nil {
++				return errWorkLedgerRefused
++			}
++			version := endpoint.BindingSchemaVersion
++			if version == 0 {
++				version = organization.SchemaVersion
++			}
++			project := organization.Project{SchemaVersion: version, OrganizationID: endpoint.OrganizationID, ProjectID: endpoint.ProjectID, Seats: endpoint.DeclaredSeats}
++			journal := organization.Store{Root: endpoint.BindingRoot}
++			admission, err := journal.WithBoundWorkLedgerSession(project, input.SessionID, input.Scope, verb, endpoint.CapsuleID, endpoint.ExternalSubjectID, endpoint.BindingID, endpoint.ProviderSessionID, func(scope workledger.Scope, seat string, bindingCurrent func() error) error {
++				if seat != endpoint.Seat {
++					return errWorkLedgerRefused
++				}
++				guard := func() error {
++					if ctx.Err() != nil {
++						return ctx.Err()
++					}
++					if err := bindingCurrent(); err != nil {
++						return err
++					}
++					if err := endpointCurrent(); err != nil {
++						return err
++					}
++					return peerCurrent()
++				}
++				var err error
++				result, err = writer.AppendGuardedCommand(ctx, scope, seat, "runtime-session:"+input.SessionID, input.OperationID, verb, input.Command, guard)
++				return err
++			})
++			if err != nil {
++				return err
++			}
++			if admission.Decision != "AUTHORIZED" {
++				return errWorkLedgerRefused
++			}
++			return nil
++		})
++	})
++	if err != nil {
++		return responseError("ledger.refused", errWorkLedgerRefused)
++	}
++	return ResponseEnvelope{Result: result}
++}
+diff --git a/internal/service/work_ledger_socket_test.go b/internal/service/work_ledger_socket_test.go
+new file mode 100644
+index 00000000..cd17b511
+--- /dev/null
++++ b/internal/service/work_ledger_socket_test.go
+@@ -0,0 +1,236 @@
++package service
++
++import (
++	"bufio"
++	"context"
++	"encoding/json"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"reflect"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/domain"
++	"github.com/zeroemployeeorg/zero-employee/internal/lifecycle"
++	"github.com/zeroemployeeorg/zero-employee/internal/organization"
++	"github.com/zeroemployeeorg/zero-employee/internal/workledger"
++)
++
++type ledgerSocketFixture struct {
++	Socket, Result string
++	Input          workLedgerRequest
++}
++type ledgerSocketOutcome struct {
++	Replies []ResponseEnvelope
++	Error   string
++}
++
++func TestLedgerSocketProviderHelper(t *testing.T) {
++	path := os.Getenv("ZEO_LEDGER_SOCKET_FIXTURE")
++	if path == "" {
++		return
++	}
++	data, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	var fixture ledgerSocketFixture
++	if json.Unmarshal(data, &fixture) != nil {
++		t.Fatal("invalid fixture")
++	}
++	scanner := bufio.NewScanner(os.Stdin)
++	if !scanner.Scan() {
++		t.Fatal("provider trigger missing")
++	}
++	result := ledgerSocketOutcome{}
++	call := func(verb, id string, command any, foreign bool) bool {
++		input := fixture.Input
++		input.OperationID = id
++		input.Command, _ = json.Marshal(command)
++		if foreign {
++			input.Scope.Issues = []int{999}
++		}
++		params, _ := json.Marshal(input)
++		reply, err := Call(context.Background(), fixture.Socket, RequestEnvelope{APIVersion: 1, RequestID: id, Method: "ledger." + verb, Params: params})
++		if err != nil {
++			result.Error = err.Error()
++			return false
++		}
++		result.Replies = append(result.Replies, reply)
++		return true
++	}
++	open := workledger.OpenCommand{Title: "Socket work", DoneWhen: "A managed seat writes a complete offline chain.", Body: "# Socket charter\n"}
++	ok := call("open", "open", open, false) && call("open", "open", open, false) && call("transition", "progress", workledger.StateCommand{Status: "PROGRESS", Reason: "Work via the private socket."}, false) && call("transition", "foreign", workledger.StateCommand{Status: "PROGRESS", Reason: "Must refuse another lane."}, true)
++	if ok {
++		encoded, _ := json.Marshal(result.Replies[0].Result)
++		var receipt workledger.AppendReceipt
++		_ = json.Unmarshal(encoded, &receipt)
++		call("close", "close", workledger.StateCommand{Status: "CLOSEOUT", Reason: "Retain the fixture source chain.", Evidence: []string{receipt.RecordDigest}}, false)
++	}
++	encoded, _ := json.Marshal(result)
++	if err := os.WriteFile(fixture.Result, encoded, 0600); err != nil {
++		t.Fatal(err)
++	}
++	// Keep this managed provider alive through every response/readback.
++	scanner.Scan()
++}
++
++func ledgerSocketGit(t *testing.T, root string, args ...string) string {
++	t.Helper()
++	binary, err := exec.LookPath("git")
++	if err != nil {
++		t.Fatal(err)
++	}
++	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
++	defer cancel()
++	cmd := exec.CommandContext(ctx, binary, append([]string{"-C", root}, args...)...)
++	cmd.Env = []string{"PATH=/usr/bin:/bin", "HOME=/nonexistent", "GIT_CONFIG_NOSYSTEM=1", "GIT_CONFIG_GLOBAL=/dev/null", "GIT_AUTHOR_NAME=Fixture", "GIT_AUTHOR_EMAIL=fixture@example.invalid", "GIT_COMMITTER_NAME=Fixture", "GIT_COMMITTER_EMAIL=fixture@example.invalid"}
++	out, err := cmd.CombinedOutput()
++	if err != nil {
++		t.Fatalf("git fixture %v: %v %s", args, err, out)
++	}
++	return strings.TrimSpace(string(out))
++}
++func TestManagedSeatWritesLedgerOverActualSocketAndCloneReadsOffline(t *testing.T) {
++	root, err := os.MkdirTemp("/tmp", "zeo-ledger-")
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer os.RemoveAll(root)
++	root, err = filepath.EvalSymlinks(root)
++	if err != nil {
++		t.Fatal(err)
++	}
++	recordRoot := filepath.Join(root, "records")
++	if err := os.Mkdir(recordRoot, 0700); err != nil {
++		t.Fatal(err)
++	}
++	ledgerSocketGit(t, recordRoot, "init", "-b", "ledger")
++	if err := os.WriteFile(filepath.Join(recordRoot, "README.md"), []byte("Isolated ledger fixture\n"), 0644); err != nil {
++		t.Fatal(err)
++	}
++	ledgerSocketGit(t, recordRoot, "add", "README.md")
++	ledgerSocketGit(t, recordRoot, "commit", "-m", "Initialize fixture")
++	ledgerSocketGit(t, recordRoot, "remote", "add", "origin", "https://github.com/owner/org.git")
++	scope := workledger.Scope{Organization: "org", Project: "project", Stream: "work-ledger", Number: 1, WorkRepository: "owner/runtime", RecordRepository: "owner/org", Issues: []int{717, 719}}
++	binary, err := exec.LookPath("git")
++	if err != nil {
++		t.Fatal(err)
++	}
++	config := workledger.GitStoreConfig{Root: recordRoot, GitBinary: binary, Ref: "refs/heads/ledger", Organization: scope.Organization, RecordRepository: scope.RecordRepository}
++	writer, err := workledger.NewGitStore(context.Background(), config)
++	if err != nil {
++		t.Fatal(err)
++	}
++	project := organization.Project{SchemaVersion: 1, OrganizationID: scope.Organization, ProjectID: scope.Project, Seats: []string{"principal", "master", "sparring"}}
++	journal := organization.Store{Root: filepath.Join(root, "organization")}
++	if err := os.Mkdir(journal.Root, 0700); err != nil {
++		t.Fatal(err)
++	}
++	now := time.Now().UTC()
++	binding := organization.BindingEvent{SchemaVersion: 1, EventID: "binding-ledger", OrganizationID: scope.Organization, ProjectID: scope.Project, Seat: "master", LeaseEpoch: 1, RuntimeID: "runtime-ledger", ProviderSessionID: "00000000-0000-4000-8000-000000000001", CapsuleID: "capsule-ledger", GitHubSubjectID: 103, RecordedAt: now.Format(time.RFC3339Nano)}
++	check := func(r organization.Receipt, e error) {
++		t.Helper()
++		if e != nil || r.Decision != "AUTHORIZED" {
++			t.Fatal(r, e)
++		}
++	}
++	check(journal.Bind(project, binding))
++	packet := organization.WorkPacket{SchemaVersion: 1, PacketID: "packet-ledger", Organization: scope.Organization, ProjectID: scope.Project, OwnerSeat: binding.Seat, MandateRefs: []string{"fixture-mandate"}, Scope: []string{"ledger"}, AcceptanceRefs: []string{"offline-chain"}, Baselines: []string{"charter"}, OwnershipKey: "ledger-work", AuthorizationID: "fixture-admission", WorkLedgerAdmission: &workledger.Admission{Schema: "zeo.work-ledger-admission/v1", Scope: scope, Verbs: []string{"close", "open", "transition"}}}
++	check(journal.AdmitPacket(project, packet, binding.CapsuleID, binding.GitHubSubjectID))
++	session := organization.DeliverySession{SchemaVersion: 1, SessionID: "session-ledger", PacketID: packet.PacketID, Seat: binding.Seat, BindingEventID: binding.EventID, ProviderSessionID: binding.ProviderSessionID, OpenedAt: now.Format(time.RFC3339Nano)}
++	check(journal.OpenSession(project, packet, session, binding.CapsuleID, binding.GitHubSubjectID))
++	store, err := lifecycle.NewStore(root)
++	if err != nil {
++		t.Fatal(err)
++	}
++	ep := lifecycle.ActorEndpoint{SchemaVersion: 1, EndpointID: domain.MustNewID("endpoint"), OrganizationID: scope.Organization, ProjectID: scope.Project, Seat: binding.Seat, BindingID: binding.EventID, BindingRoot: journal.Root, BindingSchemaVersion: 1, DeclaredSeats: project.Seats, LeaseEpoch: 1, RuntimeID: binding.RuntimeID, CapsuleID: binding.CapsuleID, ExternalSubjectID: binding.GitHubSubjectID, Provider: lifecycle.ProviderClaude, ProviderSessionID: binding.ProviderSessionID, Mode: lifecycle.ModeManagedStdio, ControllerID: "controller-ledger", Generation: 1, Worktree: recordRoot, Model: "sonnet", State: lifecycle.EndpointActive, RegisteredAt: now, OwnershipExpiresAt: now.Add(time.Hour)}
++	if err := store.PutEndpoint(ep); err != nil {
++		t.Fatal(err)
++	}
++	run, err := store.ClaimEndpointRun(ep, "controller-instance-ledger")
++	if err != nil {
++		t.Fatal(err)
++	}
++	ep.ControllerInstanceID = run.ControllerInstanceID
++	ep.ProcessIncarnation = run.ProcessIncarnation
++	driver := lifecycle.NewClaudeDriver(os.Args[0], "-test.run=^TestLedgerSocketProviderHelper$")
++	driver.AcceptanceTimeout = time.Millisecond
++	c := &Coordinator{RuntimeRoot: root, controllerInstanceID: run.ControllerInstanceID, WorkLedgerStores: map[string]*workledger.GitStore{scope.Organization: writer}, lifecycle: &lifecycle.Controller{Store: store, Drivers: map[lifecycle.Provider]lifecycle.Driver{lifecycle.ProviderClaude: driver}}}
++	api := NewAPIServer(root, c.handle)
++	if err := api.Listen(); err != nil {
++		t.Fatal(err)
++	}
++	ctx, cancel := context.WithCancel(context.Background())
++	defer cancel()
++	defer api.Close()
++	served := make(chan error, 1)
++	go func() { served <- api.Serve(ctx) }()
++	defer func() { cancel(); api.Close(); <-served }()
++	fixture := ledgerSocketFixture{Socket: api.SocketPath(), Result: filepath.Join(root, "result.json"), Input: workLedgerRequest{EndpointID: ep.EndpointID, SessionID: session.SessionID, Scope: scope}}
++	encoded, _ := json.Marshal(fixture)
++	fixturePath := filepath.Join(root, "fixture.json")
++	if err := os.WriteFile(fixturePath, encoded, 0600); err != nil {
++		t.Fatal(err)
++	}
++	t.Setenv("ZEO_LEDGER_SOCKET_FIXTURE", fixturePath)
++	if err := driver.Start(ctx, ep); err != nil {
++		t.Fatal(err)
++	}
++	defer driver.Close(ep.EndpointID)
++	// Same UID and correct claimed session do not make this parent the actor.
++	input := fixture.Input
++	input.OperationID = "forged-parent"
++	input.Command = json.RawMessage(`{"title":"forged","done_when":"forged","body":"forged"}`)
++	params, _ := json.Marshal(input)
++	denied, err := Call(ctx, api.SocketPath(), RequestEnvelope{APIVersion: 1, RequestID: "foreign-parent", Method: "ledger.open", Params: params})
++	if err != nil || denied.Error == nil {
++		t.Fatal("unrelated parent admitted", denied, err)
++	}
++	command := lifecycle.NewCommand(ep, lifecycle.CommandStatusProbe, "fixture", "Start socket fixture", now)
++	if _, err := driver.Inject(ctx, ep, command, "Start socket fixture"); err != nil {
++		t.Fatal(err)
++	}
++	var outcome ledgerSocketOutcome
++	deadline := time.Now().Add(25 * time.Second)
++	for {
++		data, e := os.ReadFile(fixture.Result)
++		if e == nil && json.Unmarshal(data, &outcome) == nil {
++			break
++		}
++		if time.Now().After(deadline) {
++			t.Fatal("provider socket fixture did not finish")
++		}
++		time.Sleep(10 * time.Millisecond)
++	}
++	if outcome.Error != "" || len(outcome.Replies) != 5 {
++		t.Fatalf("socket outcome %+v", outcome)
++	}
++	for i, r := range outcome.Replies {
++		if (r.Error != nil) != (i == 3) {
++			t.Fatalf("unexpected reply %d: %+v", i, r)
++		}
++	}
++	if !reflect.DeepEqual(outcome.Replies[0].Result, outcome.Replies[1].Result) {
++		t.Fatal("socket replay changed receipt")
++	}
++	clone := filepath.Join(root, "clone")
++	ledgerSocketGit(t, recordRoot, "clone", "--no-hardlinks", recordRoot, clone)
++	ledgerSocketGit(t, clone, "remote", "set-url", "origin", "https://github.com/owner/org.git")
++	config.Root = clone
++	offline, err := workledger.NewGitStore(ctx, config)
++	if err != nil {
++		t.Fatal(err)
++	}
++	page, err := offline.QueryChain(ctx, scope, workledger.ChainQuery{Limit: 64})
++	if err != nil || len(page.Records) != 3 {
++		t.Fatal("offline chain incomplete", err, len(page.Records))
++	}
++	for i, r := range page.Records {
++		if r.Envelope.Sequence != uint64(i+1) || r.Envelope.Seat != "master" {
++			t.Fatal("lost canonical seat/sequence")
++		}
++	}
++}
+diff --git a/internal/workledger/command.go b/internal/workledger/command.go
+new file mode 100644
+index 00000000..112faa90
+--- /dev/null
++++ b/internal/workledger/command.go
+@@ -0,0 +1,197 @@
++package workledger
++
++import (
++	"bytes"
++	"context"
++	"encoding/json"
++	"errors"
++	"strings"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/authoring"
++	"github.com/zeroemployeeorg/zero-employee/internal/authorityjson"
++	"github.com/zeroemployeeorg/zero-employee/internal/corpus"
++)
++
++var ErrCommand = errors.New("workledger.command_refused")
++
++const MaxCommandBytes = 64 << 10
++
++type OpenCommand struct {
++	Title    string `json:"title"`
++	DoneWhen string `json:"done_when"`
++	Body     string `json:"body"`
++}
++type StateCommand struct {
++	Status   string   `json:"status"`
++	Reason   string   `json:"reason"`
++	Evidence []string `json:"evidence"`
++}
++type ClaimCommand struct {
++	Claim  string `json:"claim"`
++	State  string `json:"state"`
++	Commit string `json:"commit"`
++	Check  string `json:"check"`
++	Reason string `json:"reason"`
++}
++
++func commandText(v string, limit int) bool {
++	return strings.TrimSpace(v) != "" && len(v) <= limit && !strings.ContainsRune(v, 0)
++}
++func commandEvidence(refs []string) bool {
++	if len(refs) > 128 {
++		return false
++	}
++	seen := map[string]bool{}
++	for _, ref := range refs {
++		if !commandText(ref, 2048) || seen[ref] {
++			return false
++		}
++		seen[ref] = true
++	}
++	return true
++}
++
++// AppendCommand implements fixed SOW verbs. Runtime admission must precede it.
++// requestedBy is the canonical work-session reference, never caller attribution.
++// Requests cannot provide a whole replacement snapshot or runtime lineage.
++// Claimed evidence remains attributed data; this does not attest execution.
++func (s *GitStore) AppendCommand(ctx context.Context, scope Scope, seat, requestedBy, operation, verb string, payload []byte) (AppendReceipt, error) {
++	return s.AppendGuardedCommand(ctx, scope, seat, requestedBy, operation, verb, payload, func() error { return nil })
++}
++
++// AppendGuardedCommand requires a runtime authority recheck, invoked after
++// checkout acquisition, before intent/recovery writes, and before commit work.
++// It must only inspect already-fenced authority; no new locks or provider calls.
++func (s *GitStore) AppendGuardedCommand(ctx context.Context, scope Scope, seat, requestedBy, operation, verb string, payload []byte, guard func() error) (AppendReceipt, error) {
++	if guard == nil {
++		return AppendReceipt{}, ErrCommand
++	}
++	if len(payload) == 0 || len(payload) > MaxCommandBytes || !commandText(requestedBy, 256) {
++		return AppendReceipt{}, ErrCommand
++	}
++	payload = bytes.Clone(payload)
++	var open OpenCommand
++	var state StateCommand
++	var claim ClaimCommand
++	kind := ""
++	switch verb {
++	case "open":
++		kind = "charter"
++		if authorityjson.Decode(payload, &open) != nil || !commandText(open.Title, 256) || !commandText(open.DoneWhen, 8192) || !commandText(open.Body, 49152) {
++			return AppendReceipt{}, ErrCommand
++		}
++	case "transition", "find", "close":
++		kind = "transition"
++		if authorityjson.Decode(payload, &state) != nil || !commandText(state.Status, 64) || state.Status != authoring.NormalizeStatus(state.Status) || !commandText(state.Reason, 16384) || !commandEvidence(state.Evidence) {
++			return AppendReceipt{}, ErrCommand
++		}
++		if verb == "find" {
++			kind = "finding"
++			if state.Status != "FINDING" || len(state.Evidence) == 0 {
++				return AppendReceipt{}, ErrCommand
++			}
++		}
++		if verb == "close" {
++			kind = "closeout"
++			if (state.Status != "CLOSEOUT" && state.Status != "HANDOVER") || len(state.Evidence) == 0 {
++				return AppendReceipt{}, ErrCommand
++			}
++		}
++		if verb == "transition" && (state.Status == "FINDING" || state.Status == "CLOSEOUT" || state.Status == "HANDOVER") {
++			return AppendReceipt{}, ErrCommand
++		}
++	case "claim", "bind":
++		kind = verb
++		if authorityjson.Decode(payload, &claim) != nil || !commandText(claim.Claim, 2048) || !commandText(claim.State, 64) || claim.State != authoring.NormalizeStatus(claim.State) || len(claim.Commit) > 2048 || len(claim.Check) > 8192 || strings.ContainsRune(claim.Commit, 0) || strings.ContainsRune(claim.Check, 0) || !commandText(claim.Reason, 16384) {
++			return AppendReceipt{}, ErrCommand
++		}
++		if verb == "bind" && (!commandText(claim.Commit, 2048) || !commandText(claim.Check, 8192)) {
++			return AppendReceipt{}, ErrCommand
++		}
++	default:
++		return AppendReceipt{}, ErrCommand
++	}
++	// The installed session reference is retained in the exact operation digest,
++	// including on retries; it cannot change silently when a seat is rebound.
++	request, _ := json.Marshal(struct {
++		Verb    string          `json:"verb"`
++		Session string          `json:"session"`
++		Params  json.RawMessage `json:"params"`
++	}{verb, requestedBy, payload})
++	return s.appendSOW(ctx, scope, seat, SOWOperation{ID: operation, Kind: kind, Payload: request}, func(current *Record) ([]byte, error) {
++		if verb == "open" {
++			if current != nil {
++				return nil, ErrCommand
++			}
++			fields, err := authoring.BuildFrontmatter(s.root, authoring.SOWSpec{Project: scope.Project, Stream: scope.Stream, Title: open.Title, Status: "DESIGN", Lifecycle: "DESIGN-MEMO", DoneWhen: open.DoneWhen, RequestedBy: requestedBy, WorkRepo: scope.WorkRepository, SOWRepo: scope.RecordRepository, Today: time.Now().UTC(), Extra: map[string]any{"rev": 1, "supersedes": "none", "title": open.Title}}, scope.Number)
++			if err != nil {
++				return nil, ErrCommand
++			}
++			return corpus.RenderFrontmatter(fields, []byte(open.Body))
++		}
++		if current == nil {
++			return nil, ErrCommand
++		}
++		fields, body, err := corpus.ParseFrontmatter(current.Document)
++		if err != nil {
++			return nil, ErrRecord
++		}
++		delete(fields, envelopeField)
++		switch verb {
++		case "transition", "find", "close":
++			fields["status"] = state.Status
++			if verb == "find" {
++				fields["lifecycle"] = "RECON"
++			}
++			if verb == "close" {
++				fields["lifecycle"] = "CLOSEOUT-RECORD"
++				if state.Status == "HANDOVER" {
++					fields["lifecycle"] = "HANDOVER"
++				}
++			}
++		case "claim", "bind":
++			rows, ok := fields["ledger"].([]any)
++			if fields["ledger"] != nil && !ok {
++				return nil, ErrRecord
++			}
++			found := -1
++			for i, row := range rows {
++				item, ok := row.(map[string]any)
++				if !ok {
++					return nil, ErrRecord
++				}
++				if item["claim"] == claim.Claim {
++					if found != -1 {
++						return nil, ErrRecord
++					}
++					found = i
++				}
++			}
++			if verb == "bind" && found < 0 {
++				return nil, ErrCommand
++			}
++			updated := map[string]any{"claim": claim.Claim, "state": claim.State, "commit": claim.Commit, "check": claim.Check}
++			if found < 0 {
++				rows = append(rows, updated)
++			} else {
++				for key, value := range rows[found].(map[string]any) {
++					if _, replaced := updated[key]; !replaced {
++						updated[key] = value
++					}
++				}
++				rows[found] = updated
++			}
++			fields["ledger"] = rows
++		}
++		// Four-space JSON is inert attributed record data, not a provider instruction.
++		event, _ := json.Marshal(struct {
++			Verb   string          `json:"verb"`
++			Params json.RawMessage `json:"params"`
++		}{verb, payload})
++		body = append(body, []byte("\n\nRuntime ledger event:\n\n    ")...)
++		body = append(body, event...)
++		body = append(body, '\n')
++		return corpus.RenderFrontmatter(fields, body)
++	}, guard)
++}
+diff --git a/internal/workledger/command_guard_test.go b/internal/workledger/command_guard_test.go
+new file mode 100644
+index 00000000..0f02709f
+--- /dev/null
++++ b/internal/workledger/command_guard_test.go
+@@ -0,0 +1,59 @@
++package workledger
++
++import (
++	"context"
++	"errors"
++	"os"
++	"path/filepath"
++	"reflect"
++	"testing"
++)
++
++func TestGuardedCommandsRefuseBeforeIntentAndRetainRecoverableIntent(t *testing.T) {
++	denied := errors.New("fixture authority expired")
++	for _, refuseAt := range []int{1, 2, 3} {
++		t.Run(string(rune('0'+refuseAt)), func(t *testing.T) {
++			s, scope, _ := storeFixture(t)
++			before := storeGit(t, s.root, "rev-parse", "HEAD")
++			payload := commandJSON(t, OpenCommand{Title: "Guarded charter", DoneWhen: "Authority is current at intent.", Body: "# Fixture\n"})
++			calls := 0
++			_, err := s.AppendGuardedCommand(context.Background(), scope, "master", "session", "open", "open", payload, func() error {
++				calls++
++				if calls >= refuseAt {
++					return denied
++				}
++				return nil
++			})
++			if !errors.Is(err, denied) || calls != refuseAt {
++				t.Fatalf("guard bypass: calls=%d err=%v", calls, err)
++			}
++			if storeGit(t, s.root, "rev-parse", "HEAD") != before {
++				t.Fatal("ref changed after refusal")
++			}
++			_, activeErr := os.Lstat(filepath.Join(s.control, "active.json"))
++			if refuseAt < 3 && !os.IsNotExist(activeErr) {
++				t.Fatal("refusal before intent left an intent")
++			}
++			if refuseAt == 3 && activeErr != nil {
++				t.Fatal("post-intent refusal discarded intent", activeErr)
++			}
++			result, err := s.AppendGuardedCommand(context.Background(), scope, "master", "session", "open", "open", payload, func() error { return nil })
++			if err != nil {
++				t.Fatal(err)
++			}
++			// Exact retry still checks authority; it cannot turn an old receipt into a
++			// means of bypassing current caller admission or recovery fencing.
++			if _, err := s.AppendGuardedCommand(context.Background(), scope, "master", "session", "open", "open", payload, func() error { return denied }); !errors.Is(err, denied) {
++				t.Fatal("retry bypassed guard", err)
++			}
++			again, err := s.AppendGuardedCommand(context.Background(), scope, "master", "session", "open", "open", payload, func() error { return nil })
++			if err != nil || !reflect.DeepEqual(result, again) {
++				t.Fatal("recovery changed stable receipt", err)
++			}
++			page, err := s.QueryChain(context.Background(), scope, ChainQuery{Limit: 64})
++			if err != nil || len(page.Records) != 1 {
++				t.Fatal("guard recovery duplicated record", err)
++			}
++		})
++	}
++}
+diff --git a/internal/workledger/command_test.go b/internal/workledger/command_test.go
+new file mode 100644
+index 00000000..a90e50d8
+--- /dev/null
++++ b/internal/workledger/command_test.go
+@@ -0,0 +1,104 @@
++package workledger
++
++import (
++	"bytes"
++	"context"
++	"encoding/json"
++	"os"
++	"path/filepath"
++	"reflect"
++	"strings"
++	"testing"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/corpus"
++)
++
++func commandJSON(t *testing.T, v any) []byte {
++	t.Helper()
++	b, e := json.Marshal(v)
++	if e != nil {
++		t.Fatal(e)
++	}
++	return b
++}
++func TestFixedCommandsRetainRuntimeLineageAndPriorWork(t *testing.T) {
++	s, scope, _ := storeFixture(t)
++	ctx := context.Background()
++	open := OpenCommand{Title: "Scoped runtime work", DoneWhen: "Records are readable offline.", Body: "# Original charter\n\nRetain this purpose.\n"}
++	run := func(id, verb string, payload any) AppendReceipt {
++		t.Helper()
++		r, e := s.AppendCommand(ctx, scope, "master", "session-canonical", id, verb, commandJSON(t, payload))
++		if e != nil {
++			t.Fatalf("%s: %v", verb, e)
++		}
++		return r
++	}
++	first := run("open", "open", open)
++	replay := run("open", "open", open)
++	if !reflect.DeepEqual(first, replay) {
++		t.Fatal("open replay changed")
++	}
++	run("claim", "claim", ClaimCommand{Claim: "offline-history", State: "DESIGN", Reason: "Add the acceptance claim."})
++	bound := run("bind", "bind", ClaimCommand{Claim: "offline-history", State: "SHIPPED", Commit: strings.Repeat("a", 40), Check: "none — isolated schema fixture, not execution evidence", Reason: "Retain the attributed fixture binding."})
++	run("progress", "transition", StateCommand{Status: "PROGRESS", Reason: "Record preparation is proceeding.", Evidence: []string{bound.RecordDigest}})
++	final := run("close", "close", StateCommand{Status: "CLOSEOUT", Reason: "Fixture closeout retains its source.", Evidence: []string{bound.RecordDigest}})
++	page, e := s.QueryChain(ctx, scope, ChainQuery{Limit: 64})
++	if e != nil {
++		t.Fatal(e)
++	}
++	if len(page.Records) != 5 || page.Next != nil {
++		t.Fatalf("lost command chain: %+v", page)
++	}
++	last := page.Records[4]
++	fm, body, e := corpus.ParseFrontmatter(last.Document)
++	if e != nil {
++		t.Fatal(e)
++	}
++	if fm["status"] != "CLOSEOUT" || fm["requested_by"] != "session-canonical" || fm["done_when"] != open.DoneWhen || fm["title"] != open.Title || last.Digest != final.RecordDigest {
++		t.Fatal("command replaced unrelated charter fields")
++	}
++	if !bytes.Contains(body, []byte("Retain this purpose.")) || !bytes.Contains(body, []byte(bound.RecordDigest)) {
++		t.Fatal("prior body or source reference lost")
++	}
++	rows := fm["ledger"].([]any)
++	if len(rows) != 1 || rows[0].(map[string]any)["state"] != "SHIPPED" {
++		t.Fatal("binding duplicated/lost the claim")
++	}
++	for i, r := range page.Records {
++		if r.Envelope.Sequence != uint64(i+1) || r.Envelope.Seat != "master" {
++			t.Fatal("caller controlled runtime lineage")
++		}
++	}
++	if _, e := s.AppendCommand(ctx, scope, "master", "different-session", "open", "open", commandJSON(t, open)); e == nil {
++		t.Fatal("retry silently changed session provenance")
++	}
++}
++
++func TestFixedCommandsRejectReplacementSnapshotsAndInvalidVerbs(t *testing.T) {
++	for _, tc := range []struct{ verb, raw string }{
++		{"open", `{"title":"x","done_when":"x","body":"x","seat":"forged"}`},
++		{"open", `{"title":"x","title":"y","done_when":"x","body":"x"}`},
++		{"transition", `{"status":"PROGRESS","reason":"x","rev":999}`},
++		{"transition", `{"status":"CLOSEOUT","reason":"bypass close","evidence":["source"]}`},
++		{"close", `{"status":"CLOSEOUT","reason":"missing source"}`},
++		{"find", `{"status":"PROGRESS","reason":"wrong kind","evidence":["source"]}`},
++		{"bind", `{"claim":"missing","state":"SHIPPED","commit":"abc","check":"none — fixture","reason":"no claim"}`},
++		{"transition", `{"status":"invented","reason":"invalid vocabulary"}`},
++		{"shell", `{"command":"true"}`},
++	} {
++		t.Run(tc.verb+tc.raw, func(t *testing.T) {
++			s, scope, source := storeFixture(t)
++			openFixture(t, s, scope, source)
++			before := storeGit(t, s.root, "rev-parse", "HEAD")
++			if _, err := s.AppendCommand(context.Background(), scope, "master", "session-canonical", "invalid", tc.verb, []byte(tc.raw)); err == nil {
++				t.Fatal("invalid command accepted")
++			}
++			if after := storeGit(t, s.root, "rev-parse", "HEAD"); after != before {
++				t.Fatal("ref changed on refusal")
++			}
++			if _, err := os.Lstat(filepath.Join(s.control, "active.json")); !os.IsNotExist(err) {
++				t.Fatal("invalid command reserved active writer")
++			}
++		})
++	}
++}
+diff --git a/internal/workledger/git_store.go b/internal/workledger/git_store.go
+index 01ca47cf..899ad9f5 100644
+--- a/internal/workledger/git_store.go
++++ b/internal/workledger/git_store.go
+@@ -208,6 +208,12 @@ func (s *GitStore) boundary(stage string) {
+ // It must not invoke a model/provider or acquire organization custody locks.
+ // Scope, seat and verb/role permission must already come from runtime admission.
+ func (s *GitStore) AppendSOW(ctx context.Context, scope Scope, seat string, op SOWOperation, prepare func(*Record) ([]byte, error)) (AppendReceipt, error) {
++	return s.appendSOW(ctx, scope, seat, op, prepare, func() error { return nil })
++}
++
++// appendSOW keeps authorization rechecks inside the checkout lock. Expiry never
++// discards an existing intent; recovery requires another admitted exact retry.
++func (s *GitStore) appendSOW(ctx context.Context, scope Scope, seat string, op SOWOperation, prepare func(*Record) ([]byte, error), guard func() error) (AppendReceipt, error) {
+ 	if scope.Validate() != nil || scope.Organization != s.organization || scope.RecordRepository != s.repository || !opaque.MatchString(seat) || !opaque.MatchString(op.ID) || len(op.Payload) == 0 || len(op.Payload) > MaxRecordBytes || prepare == nil {
+ 		return AppendReceipt{}, ErrStore
+ 	}
+@@ -223,6 +229,12 @@ func (s *GitStore) AppendSOW(ctx context.Context, scope Scope, seat string, op S
+ 		return AppendReceipt{}, err
+ 	}
+ 	defer lock()
++	if guard == nil {
++		return AppendReceipt{}, ErrStore
++	}
++	if err := guard(); err != nil {
++		return AppendReceipt{}, err
++	}
+ 	if err := privateDirectory(s.control); err != nil {
+ 		return AppendReceipt{}, err
+ 	}
+@@ -305,6 +317,9 @@ func (s *GitStore) AppendSOW(ctx context.Context, scope Scope, seat string, op S
+ 				return AppendReceipt{}, ErrStore
+ 			}
+ 		}
++		if err := guard(); err != nil {
++			return AppendReceipt{}, err
++		}
+ 		if err := writeImmutable(intentPath, data, 0600); err != nil {
+ 			return AppendReceipt{}, err
+ 		}
+@@ -332,6 +347,9 @@ func (s *GitStore) AppendSOW(ctx context.Context, scope Scope, seat string, op S
+ 			if !gitObjectID.MatchString(id) {
+ 				return AppendReceipt{}, ErrStore
+ 			}
++			if err := guard(); err != nil {
++				return AppendReceipt{}, err
++			}
+ 			return receiptFor(scope, op.ID, want, *existing, id), nil
+ 		}
+ 		var offered *Record
+@@ -402,6 +420,9 @@ func (s *GitStore) AppendSOW(ctx context.Context, scope Scope, seat string, op S
+ 		if err != nil || len(data) > 4*MaxRecordBytes {
+ 			return AppendReceipt{}, ErrStore
+ 		}
++		if err := guard(); err != nil {
++			return AppendReceipt{}, err
++		}
+ 		if err := writeImmutable(activePath, data, 0600); err != nil {
+ 			return AppendReceipt{}, err
+ 		}
+@@ -410,6 +431,9 @@ func (s *GitStore) AppendSOW(ctx context.Context, scope Scope, seat string, op S
+ 		}
+ 		s.boundary("intent")
+ 	}
++	if err := guard(); err != nil {
++		return AppendReceipt{}, err
++	}
+ 	commit, err := s.commitRecord(ctx, intent, head)
+ 	if err != nil {
+ 		return AppendReceipt{}, err

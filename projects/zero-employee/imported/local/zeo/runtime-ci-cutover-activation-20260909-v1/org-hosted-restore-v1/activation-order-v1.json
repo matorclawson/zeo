@@ -1,0 +1,35 @@
+{
+  "state": "PREPARED_NOT_APPLIED",
+  "policies": [
+    {
+      "original": "org-master-zeoruntime-01",
+      "current_to_revoke": "org-master-zeoruntime-localci-02",
+      "replacement": "org-master-zeoruntime-hosted-02",
+      "file": "/Users/rodbot/.local/share/zeo/runtime-ci-cutover-activation-20260909-v1/org-hosted-restore-v1/org-master-zeoruntime-hosted-02.json",
+      "sha256": "0c7234663d8782aa47ddc8860d352e7ddbd9b3f9b655b2d1d0d403838c8101d5",
+      "validation": {
+        "policy_id": "org-master-zeoruntime-hosted-02",
+        "state": "INSTALLED"
+      }
+    },
+    {
+      "original": "org-principal-recovery-02",
+      "current_to_revoke": "org-principal-recovery-localci-02",
+      "replacement": "org-principal-recovery-hosted-03",
+      "file": "/Users/rodbot/.local/share/zeo/runtime-ci-cutover-activation-20260909-v1/org-hosted-restore-v1/org-principal-recovery-hosted-03.json",
+      "sha256": "05a5da7b9e5bf879e4d9cf2c3302a63749ef7e24b97a51fee1db60f750a086ce",
+      "validation": {
+        "policy_id": "org-principal-recovery-hosted-03",
+        "state": "INSTALLED"
+      }
+    }
+  ],
+  "order": [
+    "Finish local CI requests and verify receipts.",
+    "Stop owned operating daemon.",
+    "Operator runs only org rollback from its complete remote preimage.",
+    "Read back org hosted variable and original required checks; Runtime remains local.",
+    "Revoke the two org localci policies and install these two original-scope hosted replacements.",
+    "Probe all active policies and restart operating daemon."
+  ]
+}

@@ -1,0 +1,481 @@
+diff --git a/.release/20261012-proposed-actor-target-roles.md b/.release/20261012-proposed-actor-target-roles.md
+new file mode 100644
+index 00000000..8a677cce
+--- /dev/null
++++ b/.release/20261012-proposed-actor-target-roles.md
+@@ -0,0 +1,3 @@
++kind: minor
++
++Add a read-only proposed target-role schema and JSON projection for producer/consumer purposes, including consumer deployment and daily operations. The proposal does not grant permissions or install an actor policy.
+diff --git a/docs/examples/actors-target-roles.proposal.yaml b/docs/examples/actors-target-roles.proposal.yaml
+new file mode 100644
+index 00000000..6bac86ae
+--- /dev/null
++++ b/docs/examples/actors-target-roles.proposal.yaml
+@@ -0,0 +1,14 @@
++# Proposed target-purpose section, not an adopted actors.yaml or permission grant.
++# Only RT's declared Runtime producer purpose is represented; no other seat inferred.
++spec: actors-target-roles/v1
++actors:
++  - seat: zeo-rt
++    targets:
++      - target: zero-employee
++        role: producer
++        evidence_ref:
++          spec: record_ref/v1
++          repo: rodriveracom/org-zeroemployeeorg
++          commit: a387e760a059dc1f1e1bdeb38ebab9230043b621
++          path: projects/zero-employee/sow/zeo-rt/ZEO-RT-SOW-237-fork-publication-consumer-review-and-setup-gates.md
++          sha256: ac7150f4f10fc52b96298c6e2d8ae7c8cb6a50a0bae9f75cd28f22ce16d29b03
+diff --git a/docs/operations/actor-target-roles-proposal-v1.md b/docs/operations/actor-target-roles-proposal-v1.md
+new file mode 100644
+index 00000000..605d6071
+--- /dev/null
++++ b/docs/operations/actor-target-roles-proposal-v1.md
+@@ -0,0 +1,29 @@
++# Per-target producer and consumer purpose
++
++The operator assigned consumer seats both deployment and daily operations.
++Runtime prepares a closed target-purpose schema for the future `actors.yaml`:
++each seat occurs once, with one `role: producer` or `role: consumer` for each
++distinct target. A seat can produce one target and consume another. An interim
++dual-purpose run for the same target needs a separately reviewed role-run model;
++duplicate pairs are refused rather than silently treated as two permissions.
++
++Producers build tools/products and publish signed releases. Consumers deploy
++each signed release and use released tools to create, upload and publish content.
++These purpose descriptions are separate from capability roles such as Architect
++and Merger, native account allocation, repository grants and service admission.
++
++`zeo org-tools registry target-roles --from-file FILE` emits a read-only JSON
++projection with exact input and normalized role/evidence digests. Input is at most
++64 KiB, with 128 actors, 32 targets per actor and 1,024 assignments. Exact lowercase
++identifiers and full record-ref pointers are required. Unknown fields, duplicate
++pairs/keys, mixed roles, aliases, custom tags and multiple documents are refused.
++The file reader refuses symlinks, directories and FIFOs before reading, and emits
++bounded error codes without reflecting contents or filenames.
++
++The example `docs/examples/actors-target-roles.proposal.yaml` is a marked proposal,
++containing only RT's previously declared producer purpose. The canonical tools
++catalogue and its adopted source pin have not been supplied to this increment.
++Evidence is not fetched or authenticated by this reader. No GitHub, Broker, seat
++settings, wake/heartbeat, service or permission projection is installed. The
++Architect must review the schema and supply the authoritative catalogue before
++it becomes part of the single adopted `actors.yaml` and enforcement projections.
+diff --git a/internal/orgseatregistry/command.go b/internal/orgseatregistry/command.go
+index cac0ee89..c41a6db7 100644
+--- a/internal/orgseatregistry/command.go
++++ b/internal/orgseatregistry/command.go
+@@ -38,6 +38,9 @@ func (r Runner) Run(ctx context.Context, args []string, out, errOut io.Writer) e
+ 	return nil
+ }
+ func (r Runner) run(ctx context.Context, args []string, out io.Writer) error {
++	if len(args) > 0 && args[0] == "target-roles" {
++		return r.runTargetRoles(args[1:], out)
++	}
+ 	if len(args) > 0 && args[0] == "attention-plan" {
+ 		return r.runAttention(args[1:], out)
+ 	}
+@@ -48,7 +51,7 @@ func (r Runner) run(ctx context.Context, args []string, out io.Writer) error {
+ 		return SelfTest(ctx, out)
+ 	}
+ 	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
+-		_, err := fmt.Fprintln(out, "zeo org-tools registry status|render|orgchart|selftest [--seat S --project P] [--from-file PATH] [--repo O/N --issue N]\nregistry live --config PATH --observations PATH [--json] [--write-prefix PATH]\nregistry observe --config PATH --sequence N [--json]\nregistry attention-plan --config PATH --observations PATH --history PATH (offline JSON intent only)\nrender requires --clocks-file with --from-file; --no-write suppresses disposable views. No authority mutation verbs.")
++		_, err := fmt.Fprintln(out, "zeo org-tools registry status|render|orgchart|selftest [--seat S --project P] [--from-file PATH] [--repo O/N --issue N]\nregistry live --config PATH --observations PATH [--json] [--write-prefix PATH]\nregistry observe --config PATH --sequence N [--json]\nregistry attention-plan --config PATH --observations PATH --history PATH (offline JSON intent only)\nregistry target-roles --from-file PATH (offline proposed target-purpose JSON only)\nrender requires --clocks-file with --from-file; --no-write suppresses disposable views. No authority mutation verbs.")
+ 		return err
+ 	}
+ 	if len(args) == 0 {
+diff --git a/internal/orgseatregistry/target_roles.go b/internal/orgseatregistry/target_roles.go
+new file mode 100644
+index 00000000..26bb346c
+--- /dev/null
++++ b/internal/orgseatregistry/target_roles.go
+@@ -0,0 +1,174 @@
++package orgseatregistry
++
++import (
++	"bytes"
++	"crypto/sha256"
++	"encoding/hex"
++	"encoding/json"
++	"errors"
++	"io"
++	"path"
++	"regexp"
++	"sort"
++	"strings"
++
++	"gopkg.in/yaml.v3"
++)
++
++const maxTargetRoleBytes = 64 << 10
++
++var errTargetRoles = errors.New("registry.target_role_input_refused")
++var targetRoleCommit = regexp.MustCompile(`^[0-9a-f]{40}$`)
++var targetRoleHash = regexp.MustCompile(`^[0-9a-f]{64}$`)
++
++// roleScalar applies the 1,024-byte bound; Go's regexp repetition ceiling is
++// 1,000, so retain that explicit bound instead of an invalid counted pattern.
++var targetRolePath = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._/-]*$`)
++
++// TargetRoleEvidence is an immutable record pointer, not a verified authority.
++// The offline projection does not fetch it or turn it into a permission grant.
++type TargetRoleEvidence struct {
++	Spec   string `json:"spec"`
++	Repo   string `json:"repo"`
++	Commit string `json:"commit"`
++	Path   string `json:"path"`
++	SHA256 string `json:"sha256"`
++}
++
++type TargetRole struct {
++	Seat     string             `json:"seat"`
++	Target   string             `json:"target"`
++	Role     string             `json:"role"`
++	Evidence TargetRoleEvidence `json:"evidence_ref"`
++}
++
++type TargetRoleRow struct {
++	TargetRole
++	Duties []string `json:"duties"`
++}
++
++type TargetRoleProjection struct {
++	Spec          string          `json:"spec"`
++	InputSHA256   string          `json:"input_sha256"`
++	RolesSHA256   string          `json:"roles_sha256"`
++	Qualification string          `json:"qualification"`
++	Assignments   []TargetRoleRow `json:"assignments"`
++}
++
++func roleMapping(n *yaml.Node, fields ...string) (map[string]*yaml.Node, error) {
++	if n.Kind != yaml.MappingNode || n.Tag != "!!map" || n.Anchor != "" || len(n.Content) != len(fields)*2 {
++		return nil, errTargetRoles
++	}
++	want := map[string]bool{}
++	for _, f := range fields {
++		want[f] = true
++	}
++	out := map[string]*yaml.Node{}
++	for i := 0; i < len(n.Content); i += 2 {
++		key := n.Content[i]
++		if key.Kind != yaml.ScalarNode || key.Tag != "!!str" || key.Anchor != "" || !want[key.Value] || out[key.Value] != nil {
++			return nil, errTargetRoles
++		}
++		out[key.Value] = n.Content[i+1]
++	}
++	return out, nil
++}
++
++func roleScalar(n *yaml.Node) (string, error) {
++	if n == nil || n.Kind != yaml.ScalarNode || n.Tag != "!!str" || n.Anchor != "" || n.Value == "" || len(n.Value) > 1024 || strings.ContainsAny(n.Value, "\x00\r\n\t") {
++		return "", errTargetRoles
++	}
++	return n.Value, nil
++}
++
++func roleSequence(n *yaml.Node, max int) bool {
++	return n != nil && n.Kind == yaml.SequenceNode && n.Tag == "!!seq" && n.Anchor == "" && len(n.Content) > 0 && len(n.Content) <= max
++}
++
++func roleID(s string) bool { return liveID.MatchString(s) && strings.ToLower(s) == s }
++
++func roleEvidence(n *yaml.Node) (TargetRoleEvidence, error) {
++	m, err := roleMapping(n, "spec", "repo", "commit", "path", "sha256")
++	if err != nil {
++		return TargetRoleEvidence{}, errTargetRoles
++	}
++	var e TargetRoleEvidence
++	for key, dst := range map[string]*string{"spec": &e.Spec, "repo": &e.Repo, "commit": &e.Commit, "path": &e.Path, "sha256": &e.SHA256} {
++		*dst, err = roleScalar(m[key])
++		if err != nil {
++			return TargetRoleEvidence{}, errTargetRoles
++		}
++	}
++	if e.Spec != "record_ref/v1" || !regexpRepo(e.Repo) || !targetRoleCommit.MatchString(e.Commit) || !targetRoleHash.MatchString(e.SHA256) || !targetRolePath.MatchString(e.Path) || path.Clean(e.Path) != e.Path || strings.HasPrefix(e.Path, "/") {
++		return TargetRoleEvidence{}, errTargetRoles
++	}
++	return e, nil
++}
++
++// BuildTargetRoleProjection validates a proposed target-role section for the
++// future canonical actors.yaml. It accepts no capability roles, credentials,
++// native identities or enforcement settings. Evidence pointers remain unverified.
++func BuildTargetRoleProjection(raw []byte) (TargetRoleProjection, error) {
++	if len(raw) == 0 || len(raw) > maxTargetRoleBytes {
++		return TargetRoleProjection{}, errTargetRoles
++	}
++	d := yaml.NewDecoder(bytes.NewReader(raw))
++	var root, extra yaml.Node
++	if d.Decode(&root) != nil || root.Kind != yaml.DocumentNode || len(root.Content) != 1 || root.Anchor != "" || d.Decode(&extra) != io.EOF {
++		return TargetRoleProjection{}, errTargetRoles
++	}
++	m, err := roleMapping(root.Content[0], "spec", "actors")
++	if err != nil || !roleSequence(m["actors"], 128) {
++		return TargetRoleProjection{}, errTargetRoles
++	}
++	spec, err := roleScalar(m["spec"])
++	if err != nil || spec != "actors-target-roles/v1" {
++		return TargetRoleProjection{}, errTargetRoles
++	}
++	roles := []TargetRole{}
++	seenSeats := map[string]bool{}
++	for _, actor := range m["actors"].Content {
++		a, err := roleMapping(actor, "seat", "targets")
++		if err != nil || !roleSequence(a["targets"], 32) {
++			return TargetRoleProjection{}, errTargetRoles
++		}
++		seat, err := roleScalar(a["seat"])
++		if err != nil || !roleID(seat) || seenSeats[seat] {
++			return TargetRoleProjection{}, errTargetRoles
++		}
++		seenSeats[seat] = true
++		seenTargets := map[string]bool{}
++		for _, target := range a["targets"].Content {
++			t, err := roleMapping(target, "target", "role", "evidence_ref")
++			if err != nil {
++				return TargetRoleProjection{}, errTargetRoles
++			}
++			id, e1 := roleScalar(t["target"])
++			role, e2 := roleScalar(t["role"])
++			evidence, e3 := roleEvidence(t["evidence_ref"])
++			if e1 != nil || e2 != nil || e3 != nil || !roleID(id) || seenTargets[id] || (role != "producer" && role != "consumer") || len(roles) >= 1024 {
++				return TargetRoleProjection{}, errTargetRoles
++			}
++			seenTargets[id] = true
++			roles = append(roles, TargetRole{Seat: seat, Target: id, Role: role, Evidence: evidence})
++		}
++	}
++	sort.Slice(roles, func(i, j int) bool {
++		if roles[i].Seat != roles[j].Seat {
++			return roles[i].Seat < roles[j].Seat
++		}
++		return roles[i].Target < roles[j].Target
++	})
++	encoded, _ := json.Marshal(roles)
++	h := sha256.Sum256(encoded)
++	in := sha256.Sum256(raw)
++	p := TargetRoleProjection{Spec: "actors-target-role-projection/v1", InputSHA256: hex.EncodeToString(in[:]), RolesSHA256: hex.EncodeToString(h[:]), Qualification: "Offline proposed target-purpose metadata only; evidence is not fetched or adopted, and no permission, actor identity, deployment or daily-operation authority is granted.", Assignments: []TargetRoleRow{}}
++	for _, role := range roles {
++		duties := []string{"build_tools_and_products", "publish_signed_release"}
++		if role.Role == "consumer" {
++			duties = []string{"deploy_each_signed_release", "operate_released_tools", "create_content", "upload_and_publish_content"}
++		}
++		p.Assignments = append(p.Assignments, TargetRoleRow{TargetRole: role, Duties: duties})
++	}
++	return p, nil
++}
+diff --git a/internal/orgseatregistry/target_roles_command.go b/internal/orgseatregistry/target_roles_command.go
+new file mode 100644
+index 00000000..cbb223e4
+--- /dev/null
++++ b/internal/orgseatregistry/target_roles_command.go
+@@ -0,0 +1,37 @@
++package orgseatregistry
++
++import (
++	"encoding/json"
++	"flag"
++	"io"
++	"os"
++
++	"golang.org/x/sys/unix"
++)
++
++func (r Runner) runTargetRoles(args []string, out io.Writer) error {
++	f := flag.NewFlagSet("registry target-roles", flag.ContinueOnError)
++	f.SetOutput(io.Discard)
++	file := f.String("from-file", "", "explicit proposed target-role YAML, offline JSON projection")
++	if f.Parse(args) != nil || f.NArg() != 0 || *file == "" {
++		return errTargetRoles
++	}
++	in, err := os.OpenFile(*file, os.O_RDONLY|unix.O_NOFOLLOW|unix.O_NONBLOCK, 0)
++	if err != nil {
++		return errTargetRoles
++	}
++	defer in.Close()
++	info, err := in.Stat()
++	if err != nil || !info.Mode().IsRegular() || info.Size() <= 0 || info.Size() > maxTargetRoleBytes {
++		return errTargetRoles
++	}
++	raw, err := io.ReadAll(io.LimitReader(in, maxTargetRoleBytes+1))
++	if err != nil {
++		return errTargetRoles
++	}
++	p, err := BuildTargetRoleProjection(raw)
++	if err != nil {
++		return errTargetRoles
++	}
++	return json.NewEncoder(out).Encode(p)
++}
+diff --git a/internal/orgseatregistry/target_roles_test.go b/internal/orgseatregistry/target_roles_test.go
+new file mode 100644
+index 00000000..6df3a7b5
+--- /dev/null
++++ b/internal/orgseatregistry/target_roles_test.go
+@@ -0,0 +1,165 @@
++package orgseatregistry
++
++import (
++	"bytes"
++	"context"
++	"encoding/json"
++	"os"
++	"path/filepath"
++	"reflect"
++	"strings"
++	"testing"
++
++	"golang.org/x/sys/unix"
++)
++
++func targetRoleFixture() string {
++	return `spec: actors-target-roles/v1
++actors:
++  - seat: synthetic-seat
++    targets:
++      - target: tool-a
++        role: producer
++        evidence_ref:
++          spec: record_ref/v1
++          repo: synthetic/records
++          commit: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
++          path: projects/tool/sow/SOW-1.md
++          sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
++      - target: tool-b
++        role: consumer
++        evidence_ref:
++          spec: record_ref/v1
++          repo: synthetic/records
++          commit: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
++          path: projects/tool/sow/SOW-2.md
++          sha256: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
++`
++}
++
++func TestTargetRolesSeparatePurposePerTargetAndDailyOperations(t *testing.T) {
++	p, err := BuildTargetRoleProjection([]byte(targetRoleFixture()))
++	if err != nil || len(p.Assignments) != 2 {
++		t.Fatal(p, err)
++	}
++	if p.Assignments[0].Role != "producer" || !reflect.DeepEqual(p.Assignments[0].Duties, []string{"build_tools_and_products", "publish_signed_release"}) {
++		t.Fatal("producer acquired deploy or daily-operation purpose", p)
++	}
++	if p.Assignments[1].Role != "consumer" || !reflect.DeepEqual(p.Assignments[1].Duties, []string{"deploy_each_signed_release", "operate_released_tools", "create_content", "upload_and_publish_content"}) {
++		t.Fatal("consumer lost daily operations", p)
++	}
++	if !strings.Contains(p.Qualification, "no permission") || len(p.RolesSHA256) != 64 || len(p.InputSHA256) != 64 {
++		t.Fatal("proposal was presented as adopted authority", p)
++	}
++	other, err := BuildTargetRoleProjection([]byte(targetRoleFixture()))
++	if err != nil || !reflect.DeepEqual(p, other) {
++		t.Fatal("re-read renewed projection", err)
++	}
++}
++
++func TestTargetRoleProjectionCanonicalOrderAndEvidenceBinding(t *testing.T) {
++	raw := targetRoleFixture()
++	split := strings.Index(raw, "      - target: tool-b")
++	start := strings.Index(raw, "      - target: tool-a")
++	reordered := raw[:start] + raw[split:] + raw[start:split]
++	a, err := BuildTargetRoleProjection([]byte(raw))
++	if err != nil {
++		t.Fatal(err)
++	}
++	b, err := BuildTargetRoleProjection([]byte(reordered))
++	if err != nil || a.RolesSHA256 != b.RolesSHA256 || a.InputSHA256 == b.InputSHA256 || !reflect.DeepEqual(a.Assignments, b.Assignments) {
++		t.Fatal("cosmetic row order changed purpose", err)
++	}
++	changed := strings.Replace(raw, "path: projects/tool/sow/SOW-2.md", "path: projects/tool/sow/SOW-3.md", 1)
++	b, err = BuildTargetRoleProjection([]byte(changed))
++	if err != nil || a.RolesSHA256 == b.RolesSHA256 {
++		t.Fatal("changed evidence retained old projection digest", err)
++	}
++}
++
++func TestTargetRoleClosedSchemaRefusesAmbiguityAndPrivilegeFields(t *testing.T) {
++	f := targetRoleFixture()
++	for name, raw := range map[string]string{
++		"second document":  f + "---\nspec: actors-target-roles/v1\nactors: []\n",
++		"missing role":     strings.Replace(f, "        role: producer\n", "", 1),
++		"unknown root":     f + "credentials: private-body\n",
++		"unknown actor":    strings.Replace(f, "    targets:\n", "    uid: 501\n    targets:\n", 1),
++		"unknown target":   strings.Replace(f, "        role: producer\n", "        role: producer\n        approval: never\n", 1),
++		"both roles":       strings.Replace(f, "role: producer", "role: [producer, consumer]", 1),
++		"capability role":  strings.Replace(f, "role: producer", "role: architect", 1),
++		"duplicate role":   strings.Replace(f, "role: producer", "role: producer\n        role: consumer", 1),
++		"duplicate target": strings.Replace(f, "target: tool-b", "target: tool-a", 1),
++		"duplicate actor":  f + "  - seat: synthetic-seat\n    targets: []\n",
++		"case alias":       strings.Replace(f, "seat: synthetic-seat", "seat: Synthetic-Seat", 1),
++		"short commit":     strings.Replace(f, strings.Repeat("a", 40), "aaaaaaaa", 1),
++		"short hash":       strings.Replace(f, strings.Repeat("b", 64), "bbbbbbbb", 1),
++		"path traversal":   strings.Replace(f, "projects/tool/sow/SOW-1.md", "projects/../SOW-1.md", 1),
++		"bool scalar":      strings.Replace(f, "role: producer", "role: true", 1),
++		"custom tag":       strings.Replace(f, "role: producer", "role: !policy producer", 1),
++		"anchor":           strings.Replace(f, "role: producer", "role: &purpose producer", 1),
++		"alias":            strings.Replace(f, "role: consumer", "role: *purpose", 1),
++		"empty actors":     "spec: actors-target-roles/v1\nactors: []\n",
++		"oversize":         f + strings.Repeat("#padding\n", maxTargetRoleBytes),
++	} {
++		t.Run(name, func(t *testing.T) {
++			if _, err := BuildTargetRoleProjection([]byte(raw)); err != errTargetRoles {
++				t.Fatal("ambiguous/privileged input accepted or echoed", err)
++			}
++		})
++	}
++}
++
++func TestTargetRoleEvidencePathKeepsExplicitByteBound(t *testing.T) {
++	path := strings.Repeat("a/", 508) + "SOW-1.md"
++	if len(path) != 1024 {
++		t.Fatal("fixture byte bound changed")
++	}
++	good := strings.Replace(targetRoleFixture(), "projects/tool/sow/SOW-1.md", path, 1)
++	if _, err := BuildTargetRoleProjection([]byte(good)); err != nil {
++		t.Fatal("bounded evidence path refused", err)
++	}
++	bad := strings.Replace(targetRoleFixture(), "projects/tool/sow/SOW-1.md", path+"x", 1)
++	if _, err := BuildTargetRoleProjection([]byte(bad)); err != errTargetRoles {
++		t.Fatal("unbounded evidence path accepted", err)
++	}
++}
++
++func TestTargetRoleCLIIsReadOnlyAndRefusesUnsafeFiles(t *testing.T) {
++	dir := t.TempDir()
++	file := filepath.Join(dir, "proposal.yaml")
++	raw := []byte(targetRoleFixture())
++	if err := os.WriteFile(file, raw, 0600); err != nil {
++		t.Fatal(err)
++	}
++	runner := Runner{Fetch: func(context.Context, string, int) ([]Comment, error) {
++		t.Fatal("offline proposal fetched evidence or provider data")
++		return nil, nil
++	}}
++	var out, errors bytes.Buffer
++	if err := runner.Run(context.Background(), []string{"target-roles", "--from-file", file}, &out, &errors); err != nil {
++		t.Fatal(err, errors.String())
++	}
++	var p TargetRoleProjection
++	if err := json.Unmarshal(out.Bytes(), &p); err != nil || len(p.Assignments) != 2 {
++		t.Fatal("typed projection unavailable", err)
++	}
++	after, err := os.ReadFile(file)
++	if err != nil || !bytes.Equal(raw, after) {
++		t.Fatal("input changed")
++	}
++	link := filepath.Join(dir, "symlink")
++	if err := os.Symlink(file, link); err != nil {
++		t.Fatal(err)
++	}
++	fifo := filepath.Join(dir, "fifo")
++	if err := unix.Mkfifo(fifo, 0600); err != nil {
++		t.Fatal(err)
++	}
++	for _, path := range []string{dir, link, fifo, filepath.Join(dir, "absent")} {
++		out.Reset()
++		errors.Reset()
++		if err := runner.Run(context.Background(), []string{"target-roles", "--from-file", path}, &out, &errors); err == nil || out.Len() != 0 || strings.Contains(errors.String(), path) {
++			t.Fatal("unsafe source accepted, blocked or leaked", err, errors.String())
++		}
++	}
++}

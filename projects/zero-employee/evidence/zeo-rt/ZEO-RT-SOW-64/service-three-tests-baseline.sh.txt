@@ -1,0 +1,9 @@
+# Same command, same environment, on untouched main 8ee00e71 and on executor head e6864d14.
+set -u
+RUN='TestArchitectInspectionWithoutProvider|TestRecoveryProductionOperatorAdmission|TestLedgerConfigurationIsPinnedPrivateAtomicAndReadOnly'
+for d in /Volumes/ZeoWork/tmp/zeo-rt/baseline-8ee00e71 /Volumes/AIPEMedia1/code/zeroemployeeorg/zero-employee/.claude/worktrees/agent-aac716141889ce51f; do
+  echo "######## $(git -C $d rev-parse --short HEAD) $d"
+  echo "env: PATH=/usr/bin:\$PATH go=$(go version | cut -d' ' -f3) git=$(command -v git)"
+  (cd $d && PATH=/usr/bin:$PATH go test -count=1 -race ./internal/service -run "^($RUN)\$" -v 2>&1 | grep -E '^(=== RUN|--- (PASS|FAIL)|FAIL|ok)|_test.go:[0-9]+:' | head -40)
+done
+echo "baseline-done $(date -u +%FT%TZ)"

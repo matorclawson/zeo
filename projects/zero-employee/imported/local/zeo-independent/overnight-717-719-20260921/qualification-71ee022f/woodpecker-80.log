@@ -1,0 +1,104 @@
++ test "$(git rev-parse HEAD)" = "$CI_COMMIT_SHA"
++ test ! -e /var/run/docker.sock
++ test ! -e /Users
++ test -z ""
++ chown -R 65534:65534 .
++ su -s /bin/bash nobody -c 'set -euo pipefail; test "$(id -u)" -ne 0; export HOME=/opt/zeo-home GOCACHE=/opt/zeo-home/cache GOMODCACHE=/opt/zeo-home/mod; export GOTOOLCHAIN=local GOMAXPROCS=2 GOFLAGS=-p=2; if test "$CI_COMMIT_REF" = refs/heads/main; then
+  RELEASE_BASE=$(git rev-parse HEAD^1);
+elif test "$CI_PIPELINE_EVENT" = manual; then
+  RELEASE_BASE=$(git rev-parse --verify "$ZEO_GOVERNANCE_BASE^{commit}");
+else
+  RELEASE_BASE=$(git rev-parse refs/remotes/origin/main);
+fi; export RELEASE_BASE; printf "ZEO_GOVERNANCE_RANGE %s %s
+" "$RELEASE_BASE" "$CI_COMMIT_SHA"; make verify; printf "make verify GREEN: every configured Go corpus gate passed
+"'
+ZEO_GOVERNANCE_RANGE 9ed71c3eb9cf8f090b2b31f4b5886326dd0ddb6b 71ee022f571069bfb5dd20339ffdb3652b06dba2
+project registry valid
+  zeo-runtime: ACTIVE (verify-runtime, verify-projects)
+  zeo-app: PLANNED (verify-app)
+[34mRunning Go Unit 1 gate...(B[m
+ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo	39.216s
+ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-app-support	1.008s
+ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-archive-audit	1.022s
+ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-bootstrap	1.031s
+?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-ci-guest	[no test files]
+?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-ci-policy-mirror	[no test files]
+?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-ci-policy-release	[no test files]
+ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-cutover	1.060s
+?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-native-controller	[no test files]
+ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-native-runner	1.016s
+?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-org-governance	[no test files]
+ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-release-support	1.023s
+?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-repo-check	[no test files]
+ok  	github.com/zeroemployeeorg/zero-employee/contracts	1.337s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/archiveaudit	1.367s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/authoring	2.342s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/authoritygate	7.522s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/authorityjson	1.031s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/authorization	1.200s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/autonomy	1.034s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/bootstraptools	12.646s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/boundedtool	5.782s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/buildidentity	1.007s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/capabilities	1.018s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/cipolicygate	1.680s
+?   	github.com/zeroemployeeorg/zero-employee/internal/cipolicygate/testfixtures	[no test files]
+ok  	github.com/zeroemployeeorg/zero-employee/internal/cipolicymirror	51.597s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/cipolicyrelease	4.606s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/ciusage	1.026s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/consolegeometry	1.057s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/consoleview	6.127s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/contextledger	2.544s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/corpus	1.576s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/corpusmutation	2.512s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/custodianrecovery	15.287s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/delivery	9.152s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/doctrinecheck	1.033s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/domain	1.010s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/evidencemap	1.013s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/governance	3.394s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/guestcleanup	1.021s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/inferenceadapter	1.138s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/legacyquery	1.010s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/lifecycle	69.117s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/localci	10.869s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/mcp	1.027s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/meetings	1.412s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/memory	1.013s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/migrate	51.583s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/money	145.464s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/nativeci	7.803s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/nativecontroller	3.351s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/nativecourier	13.306s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/operator	2.282s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/operatorinteraction	1.152s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/organization	44.847s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/orgbriefcheck	1.043s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/orggovernance	1.532s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/orgseatregistry	1.019s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/orgwatchdog	1.034s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/orientation	1.116s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/outcomes	1.093s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/physicalpath	1.010s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/processidentity	2.015s
+?   	github.com/zeroemployeeorg/zero-employee/internal/providers	[no test files]
+ok  	github.com/zeroemployeeorg/zero-employee/internal/providers/fake	1.048s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/publish	1.646s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/reconcile	1.008s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/relay	4.850s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/releasesupport	1.104s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/repositorycheck	1.232s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/reviewartifact	1.069s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/runtimecutover	7.277s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/runtimepublication	1.475s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/seatprofile	4.942s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/service	84.868s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/service/launchd	1.119s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/sessiontools	2.060s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/sowmirror	1.026s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/standingrecovery	5.717s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/store	1.234s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/terminal	1.129s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/terminalactivation	22.967s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/tooling	8.592s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/unattendedbridge	18.266s

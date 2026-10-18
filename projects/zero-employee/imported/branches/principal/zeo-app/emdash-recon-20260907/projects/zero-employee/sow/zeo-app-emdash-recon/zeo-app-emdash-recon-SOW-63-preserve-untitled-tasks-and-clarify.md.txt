@@ -1,0 +1,26 @@
+---
+sow: zeo-app-emdash-recon
+n: 63
+schema_rev: 17
+project: zero-employee
+status: PROGRESS
+lifecycle: DECISION-RECORD
+created: '2026-09-10'
+updated: '2026-09-10'
+genre: sow
+done_when: make verify, make app-test, make verify-operator-shell pass; signed review
+  downloadable; layout and input verification limits recorded
+restaufwand: 3
+sow_repo: example-org/org
+work_repo: example-org/zero-employee
+requested_by: 'operator: 2026-09-10 disappearing untitled tasks, bottom hover help
+  and drag reordering'
+---
+
+**Created:** 2026-09-10 · **Last-updated:** 2026-09-10 · **Status:** PROGRESS
+
+AGENT execution. Continuing SOW62 from clean zero-employee@0bf1e7a and org@00253c61 on the existing app review branches. Direct defect: OperatorWorkspace.dismissTask removes any title/notes/checklist-empty task regardless of saved schedule or tags. Board filters immediately remove scheduled tasks from their old destination; Upcoming groups also hide a date-free editor. Row drag previously transferred plain strings and only inserted before targets without a drop indicator.
+
+Decision: preserve every explicitly created task. Disk writes give whitespace/empty titles the fallback New To-Do while keeping an active blank editor usable; dismissal finalizes its fallback without deleting. Pin an active editor in its list through scheduling, show a concise destination notice and Show action, and maintain actual Anytime/Someday/date membership. Upcoming new tasks inherit the selected day. Reordering uses a dedicated task transfer type, an explicit handle for expanded editors, before/after insertion feedback and durable atomic moves; cross-project/heading changes require the existing explicit project move affordance, not accidental reorder. Bottom controls use native tooltips including shortcuts, shared hover highlighting and Reduce Motion support.
+
+Use native-macos-delight. Verified Apple DropDelegate documentation: initiate provider loading inside performDrop before returning; asynchronously apply decoded data on MainActor. No dependencies added. Tests cover untitled scheduling/dismissal/recreation, whitespace title, metadata preservation and reorder endpoints, invalid/self drops, undo/redo and persistence. The desktop remains locked, so real-window pointer verification may remain unavailable; do not claim it passed. Implement, gate, render the isolated production view offscreen, then sign and publish a new immutable review.

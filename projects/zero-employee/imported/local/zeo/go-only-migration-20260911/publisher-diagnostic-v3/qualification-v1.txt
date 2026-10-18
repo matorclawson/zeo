@@ -1,0 +1,29 @@
+Created: 2026-09-11. Status: FINDING. Owner: session_migration, delegated by Principal.
+
+v2 falsification used a trusted Git invocation with -C pointing to a verified
+nonexistent path under /tmp, a clean environment and the literal push argument.
+It opened no repository and could not reach a remote. v2 exited 1 with Bash
+noclobber refusing /dev/fd/62 before exec. Its zero-byte capture therefore did
+not diagnose Git or authentication. All prior artifacts remain unchanged.
+
+v3 changes only its unique private output directory and the process-substitution
+redirection from 2> to 2>|. Noclobber remains active for exclusive real files.
+Wrapper: publisher-diagnostic-v3/bin/git, mode 0500.
+SHA256: 33efd1c0a3deaea87efc687da23c266aade6a67780f9c197a3ec9dc7e5372ae5
+Pinned Git SHA256: 5f0351f649aa1321345229d5256fc8043517778b134a3b4571ecdc3818f124b2
+Shell: /bin/bash 3.2.57, syntax check passed.
+
+Safe probe argv: -C /tmp/zeo-publisher-inert-missing-20260911-sessionprobe-v3 push
+Prerequisite: test ! -e for that exact path passed before both invocations.
+Environment: env -i PATH=/usr/bin:/bin LC_ALL=C.
+Wrapped trusted Git exit: 128; stdout empty; no terminal stderr.
+Captured private stderr: stderr/git-5372.stderr, 111 bytes.
+Text: fatal: cannot change to '/tmp/zeo-publisher-inert-missing-20260911-sessionprobe-v3': No such file or directory
+Completion: stderr/git-5372.stderr.capture, head_exit=0 extra_bytes=0.
+Direct pinned trusted Git control exit: 128; identical fatal diagnostic.
+
+This qualifies the observed capture plumbing, not real repository publication,
+authentication, truncation or hostile filesystem behavior. No repository or
+credential file was opened by the probe, no network operation was reached, and
+no actual publisher was retried by this worker. Principal owns any separately
+admitted instrumented existing-publisher invocation.

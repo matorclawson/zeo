@@ -1,0 +1,33 @@
+2c2
+< # opCI4 v2: CI-4, POMAR's grant: zeo-ci (ZEO-RT's CI controller account, made
+---
+> # opCI4 v3: CI-4, POMAR's grant: zeo-ci (ZEO-RT's CI controller account, made
+20,24c20,25
+< # control socket (capacity) and ci-zero-employee's validation, another class is
+< # refused as no such class, drain and evict have no route (404), and it
+< # cannot reach the owner's socket, read the data root or the signing key,
+< # list /private/var/pomar, set a drain or evict caches through the control
+< # socket. Nothing here makes, reads or moves a key or a token.
+---
+> # control socket (capacity) and ci-zero-employee's validation; in this
+> # single-class deployment another class answers "no job class" (the
+> # configuration, not caller-specific authorisation); drain and evict are
+> # unavailable through the control API (404); and it
+> # cannot reach the owner's socket, read the data root or the signing key, or
+> # list /private/var/pomar. Nothing here makes, reads or moves a key or a token.
+27c28
+< UPGRADED=72f4b4fe4ea3a311ad6910bf97f0547e664bfe24   # opP-v9's NEWPIN (POMAR-SOW-04 §46)
+---
+> UPGRADED=72f4b4fe4ea3a311ad6910bf97f0547e664bfe24   # the upgrade's NEWPIN (opP-v10; POMAR-SOW-04 §46, §54)
+98c99
+<         case "$out" in *"400 Bad Request: manager: no job class"*) say OK "$U is refused another class: no such class (Pomar reads no caller identity; one class exists)" ;; *) bad "a start in another class as $U was not refused as no such class: $out" ;; esac
+---
+>         case "$out" in *"400 Bad Request: manager: no job class"*) say OK "another class is not available to $U: this deployment configures one class (400 no job class). This shows the configuration, not caller-specific authorisation" ;; *) bad "a start in another class as $U was not refused as no such class: $out" ;; esac
+100c101
+<         case "$out" in *"404 Not Found"*) say OK "the control socket has no drain route for $U (404)" ;; *) bad "a drain through the control socket as $U: $out" ;; esac
+---
+>         case "$out" in *"404 Not Found"*) say OK "drain is unavailable to $U through the control API (404)" ;; *) bad "a drain through the control socket as $U: $out" ;; esac
+102c103
+<         case "$out" in *"404 Not Found"*) say OK "the control socket has no eviction route for $U (404)" ;; *) bad "an eviction through the control socket as $U: $out" ;; esac
+---
+>         case "$out" in *"404 Not Found"*) say OK "eviction is unavailable to $U through the control API (404)" ;; *) bad "an eviction through the control socket as $U: $out" ;; esac

@@ -1,0 +1,11 @@
+# Next implementation: authenticated, audited ledger reads
+
+Source review while qualification runs; no read API implemented by this checkpoint.
+
+The adopted #719 work-ledger design explicitly permits and logs cross-lane reads. Do not reuse the write grant's exact-lane predicate to silently forbid them. Authenticate current managed peer, endpoint/run and exact current bound work session as for writes, then derive the admitted organization and record repository from canonical work admission. Target lane is a selector, never caller-supplied authority. Cross-organization reads need separate explicit policy; the requirement only establishes intra-organization visibility.
+
+Current QueryChain validates full history and pins cursor to a snapshot, but embeds complete Record.Document bytes in a 4 MiB page. JSON base64 expansion and metadata can exceed the 1 MiB socket frame even at one record. A metadata page plus an exact-digest/snapshot document-chunk read can preserve all bytes and pointers with a bounded wire response. Verify the final encoded envelope budget, not just raw chunk size or record count. Cursor/offset locators do not grant access. Fresh clones must continue to read without runtime audit sidecars.
+
+Read audit should retain canonical reader/session/binding, target scope, exact snapshot/query/record range, and outcome without secrets or duplicating raw documents. Audit before returning data, refuse when audit retention fails; stable operation identity must bind request/result for unknown responses and retries. Do not turn audit failures into best-effort unaudited reads. Keep authority recheck after checkout waits/history work and immediately before durable audit/response. Avoid lock inversion: provider transition -> lifecycle admission/run -> organization binding/ownership -> checkout, preserving existing ordering.
+
+Tests must use the actual managed child socket fixture, include cross-lane allowed+logged, foreign organization refused, forged/expired/rebound session refused, audit write failure refusal, replay/cursor mismatch and records large enough to exceed the old frame representation. Reconstructed document bytes must equal the offline committed record hash. Broader lane/blocked/rulings/project projections still need the remaining event kinds.

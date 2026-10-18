@@ -1,0 +1,87 @@
+sudo /bin/bash <<'STEP2CII'
+# Step 2c-ii on matormini (rulings r4 §3, r5 §1, §8): the operator runtime's data folder, log folder and
+# LaunchDaemon, then start it. It runs as zeo-runtime, from the root-owned program of step 2b, and opens
+#   /private/var/zeo-operator/operator.sock  (only zeo-gateway; step 3 connects the app later)
+#   /private/var/zeo-seat/seat.sock          (only rodbot, console.catalog only; #167)
+# Its store starts empty (r4 §3.6). It never self-deploys: updates are operator steps (r4 §3.3).
+# Safe to run again: if everything is already as below and running, it says so and only reads back.
+[ "$(scutil --get LocalHostName)" = "Mac-mini" ] || { echo "STOP: this is not matormini ($(scutil --get LocalHostName)); run it in ssh rodbot@mac-mini"; exit 1; }
+echo "host: $(scutil --get LocalHostName)"
+[ "$(id -u)" = 0 ] || { echo "STOP: not running as root"; exit 1; }
+U=zeo-runtime; H=/Users/$U; R=$H/runtime; LOG=$H/logs
+BIN=/usr/local/libexec/zeo/zeo; L=org.zeroemployee.zeo.operator; P=/Library/LaunchDaemons/$L.plist
+OP=/private/var/zeo-operator; SE=/private/var/zeo-seat
+WANT=1b00af45aac8c135d40689950f33330517a545c256af19e93c737fc46d72e956
+# What the earlier steps made must still stand.
+[ "$(id -u $U 2>/dev/null)" = 451 ] || { echo "STOP: user $U (451) missing; step 2c-i first. Nothing changed."; exit 1; }
+[ "$(stat -f '%Su:%Sg %Lp' $H 2>/dev/null)" = "root:wheel 755" ] || { echo "STOP: $H is $(stat -f '%Su:%Sg %Lp' $H 2>/dev/null); nothing changed. Tell ZEO-RT."; exit 1; }
+[ "$(stat -f '%Su:%Sg %Lp' $OP 2>/dev/null)" = "zeo-runtime:zeo-gateway 750" ] && [ "$(stat -f '%Su:%Sg %Lp' $SE 2>/dev/null)" = "zeo-runtime:zeo-seats 750" ] || { echo "STOP: the socket folders are not as step 2a made them; nothing changed. Tell ZEO-RT."; exit 1; }
+[ "$(stat -f '%Su:%Sg %Lp' $BIN 2>/dev/null)" = "root:wheel 755" ] && [ "$(shasum -a 256 $BIN | cut -d' ' -f1)" = $WANT ] || { echo "STOP: $BIN is not step 2b's program; nothing changed. Tell ZEO-RT."; exit 1; }
+PLIST=$(cat <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key><string>$L</string>
+	<key>UserName</key><string>$U</string>
+	<key>GroupName</key><string>$U</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>$BIN</string><string>daemon</string><string>run</string>
+		<string>--label</string><string>$L</string>
+		<string>--runtime-root</string><string>$R</string>
+		<string>--operator-socket</string><string>$OP/operator.sock</string>
+		<string>--gateway-user</string><string>zeo-gateway</string>
+		<string>--seat-socket</string><string>$SE/seat.sock</string>
+		<string>--seat-user</string><string>rodbot</string>
+	</array>
+	<key>EnvironmentVariables</key>
+	<dict><key>HOME</key><string>$H</string><key>TMPDIR</key><string>$R/tmp/</string></dict>
+	<key>Umask</key><integer>63</integer>
+	<key>RunAtLoad</key><true/>
+	<key>KeepAlive</key><true/>
+	<key>StandardOutPath</key><string>$LOG/operator-runtime.out.log</string>
+	<key>StandardErrorPath</key><string>$LOG/operator-runtime.err.log</string>
+</dict>
+</plist>
+EOF
+)
+if [ -e $P ]; then
+  [ "$(cat $P)" = "$PLIST" ] && [ "$(stat -f '%Su:%Sg %Lp' $P)" = "root:wheel 644" ] || { echo "STOP: $P exists but differs from this step's; nothing changed. Tell ZEO-RT."; exit 1; }
+  echo "== the job file is already as this step makes it"
+else
+  for d in $R $LOG; do [ -e $d ] && { echo "STOP: $d exists without the job file (half-done); run the undo for step 2c-ii, then this step again."; exit 1; }; done
+  mkdir $R $R/tmp $LOG && chown $U:$U $R $R/tmp $LOG && chmod 700 $R $R/tmp $LOG &&
+  printf '%s\n' "$PLIST" > $P && chown root:wheel $P && chmod 644 $P && plutil -lint $P >/dev/null ||
+    { echo "STOP: creation failed part-way; run the undo for step 2c-ii, then this step again."; exit 1; }
+  echo "== made $R, $LOG and $P"
+fi
+launchctl print system/$L >/dev/null 2>&1 || { launchctl bootstrap system $P && echo "== started $L"; }
+for i in $(seq 1 30); do [ -S $OP/operator.sock ] && [ -S $SE/seat.sock ] && break; sleep 1; done
+# The seat door, asked as rodbot: one framed console.catalog request.
+ask() { sudo -u rodbot /bin/bash -c 'p="{\"api_version\":1,\"request_id\":\"readback\",\"method\":\"$1\"}"; n=${#p}; { printf "\\x$(printf %02x $((n>>24&255)))\\x$(printf %02x $((n>>16&255)))\\x$(printf %02x $((n>>8&255)))\\x$(printf %02x $((n&255)))"; printf "%s" "$p"; sleep 1; } | nc -U "$2" 2>&1 | tail -c +5' _ "$1" "$2"; }
+pidof() { launchctl print system/$L 2>/dev/null | awk '/^\tpid = /{print $3}'; }
+echo "--- readback (paste this back to ZEO-RT)"
+echo "job: $(launchctl print system/$L 2>/dev/null | awk '/^\tstate = /{print $3}') pid=$(pidof) user=$(ps -o user= -p $(pidof) 2>/dev/null)"
+ls -l $P $BIN; ls -ld $R $LOG; ls -l $OP/operator.sock $SE/seat.sock 2>&1
+echo "seat door, as rodbot, console.catalog: $(ask console.catalog $SE/seat.sock | head -c 160)"
+echo "seat door, as rodbot, operator.request: $(ask operator.request $SE/seat.sock | head -c 160)"
+echo "operator door, as rodbot: $(sudo -u rodbot /bin/test -r $OP && echo 'CAN ENTER (wrong)' || echo 'cannot enter the folder (right)')"
+echo "r4 item 10, rodbot writes: binary=$(sudo -u rodbot /bin/test -w $BIN && echo YES || echo no) plist=$(sudo -u rodbot /bin/test -w $P && echo YES || echo no) root=$(sudo -u rodbot /bin/test -w $R && echo YES || echo no) store=$(sudo -u rodbot /bin/test -w $R/index.db && echo YES || echo no)"
+echo "r4 item 11, rodbot reads the store: $(sudo -u rodbot /bin/ls $R >/dev/null 2>&1 && echo YES || echo no)"
+old=$(pidof); launchctl kill SIGKILL system/$L >/dev/null 2>&1; new=""
+for i in $(seq 1 30); do sleep 1; new=$(pidof); [ -n "$new" ] && [ "$new" != "$old" ] && break; done
+echo "r4 item 12, restart after kill: old pid $old, new pid ${new:-none}"
+for i in $(seq 1 30); do [ -S $SE/seat.sock ] && break; sleep 1; done
+echo "seat door after restart: $(ask console.catalog $SE/seat.sock | head -c 80)"
+ok=yes
+[ "$(stat -f '%Su:%Sg %Lp' $P)" = "root:wheel 644" ] || ok=no
+[ -n "$new" ] && [ "$new" != "$old" ] || ok=no
+[ "$(ps -o user= -p $new 2>/dev/null)" = "$U" ] || ok=no
+for f in $BIN $P $R; do sudo -u rodbot /bin/test -w $f && ok=no; done
+sudo -u rodbot /bin/ls $R >/dev/null 2>&1 && ok=no
+sudo -u rodbot /bin/test -r $OP && ok=no
+ask console.catalog $SE/seat.sock | grep -q '"error"' && ok=no
+ask operator.request $SE/seat.sock | grep -q 'operator.method_refused' || ok=no
+[ $ok = yes ] && echo "STEP 2C-II OK" || echo "STEP 2C-II NOT OK: see the lines above"
+STEP2CII

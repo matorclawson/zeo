@@ -1,0 +1,9 @@
+This prepares runtime changes for [org issue #717](https://github.com/rodriveracom/org-zeroemployeeorg/issues/717) and [#719](https://github.com/rodriveracom/org-zeroemployeeorg/issues/719). It is a review checkpoint; both issues retain implementation and operational work.
+
+The review path binds admitted source, policy, model and prompt identities to execution ownership, retained findings and organization-journal delivery. Informational GitHub publication uses immutable intent and independent readback, with no repeated POST after an unknown response. Policy-selected publication has durable attempt limits and an explicit, capability-gated reconciliation command. Findings and publication receipts confer no approval, merge authority or CI success.
+
+Worker changes add generation-bound custody and transport evidence, supervised scheduling hold/drain behavior, retained ownership when outcomes remain unknown, and historical owner-release inspection. CI diagnostics retain changed-source evidence with policy-generation pins. Scoped runtime observations are exposed through the operator gateway and a prepared native project-status sheet.
+
+Qualification: pending exact-head signed result. Earlier delegated runs found and fixed storage-probe ordering, private fixture setup, a stale capability assertion, and missing organization review schema fields. Their failed receipts and logs remain retained. The Linux gate does not establish native macOS/window behavior, actual model/provider behavior, live C1 recovery, act9, or completion of either issue. No controller/worker activation or live owner operation is included in this publication.
+
+Implementation and remaining scope: `docs/ci-review-reliability-20260921.md`, `docs/worker-custody-recovery-717.md`, and `docs/operator-review-reconciliation-719.md`.

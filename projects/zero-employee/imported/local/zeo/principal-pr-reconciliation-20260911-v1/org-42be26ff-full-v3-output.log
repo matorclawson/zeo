@@ -1,0 +1,171 @@
+Note: switching to '42be26ffe87ad472435aa7dda6672ec19a56c142'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "42be26ffe87ad472435aa7dda6672ec19a56c142"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 0684d3a361f76fb873f5d0691968681ca8c56979
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-org-pr-user
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + su -s /bin/sh nobody -c 'HOME=/tmp/zeo-org-pr-user UV_CACHE_DIR=/tmp/zeo-org-pr-user/uv-cache python3 -c '"'"'import base64;exec(base64.b64decode('"'"'"'"'"'"'"'"'ZnJvbSBwYXRobGliIGltcG9ydCBQYXRoCmltcG9ydCBvcywgc3VicHJvY2VzcywgdGVtcGZpbGUsIHRleHR3cmFwCndvcmtmbG93ID0gUGF0aCgnLmdpdGh1Yi93b3JrZmxvd3MvemVvLnltbCcpLnJlYWRfdGV4dCgpCm1hcmtlciA9ICcgICAgICAtIG5hbWU6IEluc3RhbGwgcGlubmVkIHplcm8tZW1wbG95ZWUgYmF0Y2ggQ0xJXG4nCmFzc2VydCB3b3JrZmxvdy5jb3VudChtYXJrZXIpID09IDEKc3RlcCA9IHdvcmtmbG93LnNwbGl0KG1hcmtlcilbMV0uc3BsaXQoJyAgICAgIC0gbmFtZTogWkVPIENMSSBzbW9rZScpWzBdCmluc3RhbGwgPSB0ZXh0d3JhcC5kZWRlbnQoc3RlcC5zcGxpdCgnICAgICAgICBydW46IHxcbicsIDEpWzFdKQp3aGVlbCA9IFBhdGgoJy5naXRodWIvY2ktdG9vbGNoYWluL3plcm8tZW1wbG95ZWUtZTc4NmI4Zi12MS96ZXJvX2VtcGxveWVlLTAuMTIuMC1weTMtbm9uZS1hbnkud2hsJykKd2l0aCB0ZW1wZmlsZS5UZW1wb3JhcnlEaXJlY3RvcnkocHJlZml4PSd6ZW8tdGFtcGVyZWQtd2hlZWwtJykgYXMgdGVtcDoKICAgIHNjcmF0Y2ggPSBQYXRoKHRlbXApCiAgICBkYW1hZ2VkID0gc2NyYXRjaCAvIHdoZWVsCiAgICBkYW1hZ2VkLnBhcmVudC5ta2RpcihwYXJlbnRzPVRydWUpCiAgICBwYXlsb2FkID0gYnl0ZWFycmF5KHdoZWVsLnJlYWRfYnl0ZXMoKSkKICAgIHBheWxvYWRbLTFdIF49IDEKICAgIGRhbWFnZWQud3JpdGVfYnl0ZXMocGF5bG9hZCkKICAgIGJpbmRpciA9IHNjcmF0Y2ggLyAnYmluJwogICAgYmluZGlyLm1rZGlyKCkKICAgIHNlbnRpbmVsID0gc2NyYXRjaCAvICdpbnN0YWxsZXItY2FsbGVkJwogICAgc3R1YiA9IGJpbmRpciAvICd1dicKICAgIHN0dWIud3JpdGVfdGV4dCgnIyEvYmluL3NoXG50b3VjaCAiJE1BUktFUiJcbmV4aXQgOTlcbicpCiAgICBzdHViLmNobW9kKDBvNzU1KQogICAgcmVzdWx0ID0gc3VicHJvY2Vzcy5ydW4oWydiYXNoJywgJy1jJywgaW5zdGFsbF0sIGN3ZD1zY3JhdGNoLAogICAgICAgIGVudj1kaWN0KG9zLmVudmlyb24sIFBBVEg9c3RyKGJpbmRpcikgKyBvcy5wYXRoc2VwICsgb3MuZW52aXJvblsnUEFUSCddLCBNQVJLRVI9c3RyKHNlbnRpbmVsKSksCiAgICAgICAgY2FwdHVyZV9vdXRwdXQ9VHJ1ZSwgdGV4dD1UcnVlKQogICAgYXNzZXJ0IHJlc3VsdC5yZXR1cm5jb2RlICE9IDAgYW5kIG5vdCBzZW50aW5lbC5leGlzdHMoKSwgcmVzdWx0LnN0ZG91dCArIHJlc3VsdC5zdGRlcnIKICAgIGFzc2VydCAnRkFJTEVEJyBpbiByZXN1bHQuc3Rkb3V0ICsgcmVzdWx0LnN0ZGVycgogICAgcHJpbnQoJ1BBU1MgZXhhY3Qgd29ya2Zsb3cgcmVqZWN0cyB0YW1wZXJlZCB3aGVlbCBiZWZvcmUgaW5zdGFsbGVyJywgZmx1c2g9VHJ1ZSkKc3VicHJvY2Vzcy5ydW4oWydiYXNoJywgJy1jJywgaW5zdGFsbF0sIGNoZWNrPVRydWUpCnRvb2xzID0gUGF0aChzdWJwcm9jZXNzLmNoZWNrX291dHB1dChbJ3V2JywgJ3Rvb2wnLCAnZGlyJ10sIHRleHQ9VHJ1ZSkuc3RyaXAoKSkKemVvID0gc3RyKHRvb2xzIC8gJ3plcm8tZW1wbG95ZWUvYmluL3plbycpCmFzc2VydCAnLS1jb21taXQtY2hlY2sgUEFUSCBbUEFUSCAuLi5dJyBpbiBzdWJwcm9jZXNzLmNoZWNrX291dHB1dChbemVvLCAnaGVscCcsICctLWFsbCddLCB0ZXh0PVRydWUpCnByaW50KCdQQVNTIGFjdHVhbCBwaW5uZWQgd29ya2Zsb3cgaW5zdGFsbCBzdXBwbGllcyBjYW5vbmljYWwgYmF0Y2ggQ0xJJywgZmx1c2g9VHJ1ZSkKc3VicHJvY2Vzcy5ydW4oWydtYWtlJywgJ3ZlcmlmeScsICdaRU89JyArIHplb10sIGNoZWNrPVRydWUpCnN1YnByb2Nlc3MucnVuKFsncHl0aG9uMycsICd0b29scy9jb3JwdXMtdmVyaWZ5L2NpX2NoYW5nZWRfZ292ZXJuYW5jZV92Mi5weScsICctLWJhc2UnLAogICAgJzA2ODRkM2EzNjFmNzZmYjg3M2Y1ZDA2OTE5Njg2ODFjYThjNTY5NzknLCAnLS1oZWFkJywKICAgICc0MmJlMjZmZmU4N2FkNDcyNDM1YWE3ZGRhNjY3MmVjMTlhNTZjMTQyJywgJy0temVvJywgemVvXSwgY2hlY2s9VHJ1ZSkK'"'"'"'"'"'"'"'"'))'"'"''
+[verification:L8:0s] PASS exact workflow rejects tampered wheel before installer
+[verification:L9:0s] .github/ci-toolchain/zero-employee-e786b8f-v1/zero_employee-0.12.0-py3-none-any.whl: OK
+[verification:L10:0s] Resolved 21 packages in 403ms
+[verification:L11:0s] Downloading pygments (1.2MiB)
+[verification:L12:0s] Downloading tiktoken (1.1MiB)
+[verification:L13:0s] Downloading pydantic-core (1.9MiB)
+[verification:L14:1s]  Downloaded tiktoken
+[verification:L15:1s]  Downloaded pygments
+[verification:L16:1s]  Downloaded pydantic-core
+[verification:L17:1s] Prepared 21 packages in 905ms
+[verification:L18:1s] Installed 21 packages in 8ms
+[verification:L19:1s]  + annotated-doc==0.0.5
+[verification:L20:1s]  + annotated-types==0.8.0
+[verification:L21:1s]  + certifi==2026.7.22
+[verification:L22:1s]  + charset-normalizer==3.5.1
+[verification:L23:1s]  + idna==3.19
+[verification:L24:1s]  + markdown-it-py==4.2.0
+[verification:L25:1s]  + mdurl==0.1.2
+[verification:L26:1s]  + pydantic==2.13.5
+[verification:L27:1s]  + pydantic-core==2.46.5
+[verification:L28:1s]  + pygments==2.21.0
+[verification:L29:1s]  + pyyaml==6.0.3
+[verification:L30:1s]  + regex==2026.9.10
+[verification:L31:1s]  + requests==2.34.2
+[verification:L32:1s]  + rich==15.0.0
+[verification:L33:1s]  + shellingham==1.5.4
+[verification:L34:1s]  + tiktoken==0.14.0
+[verification:L35:1s]  + typer==0.27.2
+[verification:L36:1s]  + typing-extensions==4.16.0
+[verification:L37:1s]  + typing-inspection==0.4.4
+[verification:L38:1s]  + urllib3==2.7.0
+[verification:L39:1s]  + zero-employee==0.12.0 (from file:///woodpecker/src/.github/ci-toolchain/zero-employee-e786b8f-v1/zero_employee-0.12.0-py3-none-any.whl)
+[verification:L40:1s] Installed 2 executables: sow-lint, zeo
+[verification:L41:1s] warning: `/tmp/zeo-org-pr-user/.local/bin` is not on your PATH. To use installed tools, add the directory to your PATH.
+[verification:L42:1s] PASS actual pinned workflow install supplies canonical batch CLI
+[verification:L43:1s] FORMAT: NOT CONFIGURED — this stdlib corpus has no formatter configuration
+[verification:L44:1s] LINT: NOT CONFIGURED — this stdlib corpus has no linter configuration
+[verification:L45:1s] TYPECHECK: NOT CONFIGURED — this stdlib corpus has no typechecker configuration
+[verification:L46:2s] ........................................................................ [ 64%]
+[verification:L47:3s] .......................................                                  [100%]
+[verification:L48:3s] 111 passed in 1.79s
+[verification:L49:4s] PASS generated-template
+[verification:L50:4s] PASS truncated-echo
+[verification:L51:4s] PASS bad-type
+[verification:L52:4s] PASS abbrev-sha
+[verification:L53:4s] PASS commentary-created-at
+[verification:L54:4s] PASS binding-in-from
+[verification:L55:4s] PASS supersedes-on-evidence
+[verification:L56:4s] REFUSED: no-flag-SOW-1.md: no opt-in: zeo_mirror='' (must be literal 'true') — default is stays org/-only
+[verification:L57:4s] REFUSED: RULING-999-should-never-mirror.md: HARD-BLOCK: genre='ruling' is never eligible for .zeo/ (RULING-321 §2(c)), regardless of any flag
+[verification:L58:4s] MIRRORED: /tmp/tmpc7f1r6yt/good-SOW-1.md -> /tmp/tmpc7f1r6yt/work-repo/.zeo/work-repo/sow/some-stream/good-SOW-1.md  (opted in: zeo_mirror: true, genre not in the never-eligible set)
+[verification:L59:4s] SELFTEST PASSED: 8/8 cases — opt-in default-deny holds, ruling/charter/intake hard-block holds, walk-up composes
+[verification:L60:4s] BRIEF-NUMBER-GATE: PASS (6 explicitly reconciled historical collision(s))
+[verification:L61:8s] COMMIT-CHECK-CORPUS: 0 ruling-number collisions across 392 ruling file(s), 0 SOW n-collisions across 3538 SOW file(s)
+[verification:L62:8s] doctrine identity: canonical bridges, declared revisions, and cold-start mirrors are consistent
+[verification:L63:10s] doctor: no changed SOW/ruling markdown
+[verification:L64:10s] make verify GREEN: every configured corpus gate passed
+[verification:L65:10s] BRIEF-NUMBER-GATE: PASS (6 explicitly reconciled historical collision(s))
+[verification:L66:24s] === zeo 0.12.0 · canonical Rev 17 ===
+[verification:L67:24s] 
+[verification:L68:24s] GOVERNANCE (graded first — the currency-enforcer):
+[verification:L69:24s]     ✓ design-authoring-SKILL.md current at Rev 17
+[verification:L70:24s]     ✓ learnings-authoring-SKILL.md current at Rev 17
+[verification:L71:24s]     ✓ message-envelope-SKILL.md current at Rev 17
+[verification:L72:24s]     ✓ ruling-authoring-SKILL.md current at Rev 17
+[verification:L73:24s]     ✓ sow-authoring-SKILL.md current at Rev 17
+[verification:L74:24s]     ✓ stream-instruments-SKILL.md current at Rev 17
+[verification:L75:24s]     ✓ BOOT-MASTER.md current at Rev 17
+[verification:L76:24s]     ⚠ [skill-rev-missing] skill has no 'Teaches CLAUDE.md Rev N' header - cannot determine its era
+[verification:L77:24s]     ✓ BOOT-SPARRING.md current at Rev 17
+[verification:L78:24s]     ⚠ [skill-rev-missing] skill has no 'Teaches CLAUDE.md Rev N' header - cannot determine its era
+[verification:L79:24s]     ⚠ [skill-rev-missing] skill has no 'Teaches CLAUDE.md Rev N' header - cannot determine its era
+[verification:L80:24s] 
+[verification:L81:24s] WARN: projects/zero-employee/sow/operator-runtime-restoration/operator-runtime-restoration-SOW-30-principal-successor-recovered-linux-worker.md
+[verification:L82:24s]     ⚠ [sow-repo-placeholder] sow_repo: 'example-org/org' is the packaged scaffold DEFAULT, not a real identity — this field was never filled in with the actual sows repo. Fix: set sow_repo to the real remote (e.g. from `git remote get-url origin`)
+[verification:L83:24s]     ⚠ [work-repo-placeholder] work_repo: 'example-org/zero-employee' starts with the packaged scaffold default prefix 'example-org/', not a real identity — this field was likely never filled in. Fix: set work_repo to the real work repo name or path
+[verification:L84:24s] 
+[verification:L85:24s] WARN: projects/zero-employee/sow/operator-runtime-restoration/operator-runtime-restoration-SOW-99-full-gate-finding-and-concrete.md
+[verification:L86:24s]     ⚠ [sow-repo-placeholder] sow_repo: 'example-org/org' is the packaged scaffold DEFAULT, not a real identity — this field was never filled in with the actual sows repo. Fix: set sow_repo to the real remote (e.g. from `git remote get-url origin`)
+[verification:L87:24s]     ⚠ [work-repo-placeholder] work_repo: 'example-org/zero-employee' starts with the packaged scaffold default prefix 'example-org/', not a real identity — this field was likely never filled in. Fix: set work_repo to the real work repo name or path
+[verification:L88:24s] 
+[verification:L89:24s] WARN: ruling/RULING-438-publisher-push-destination-binding.md
+[verification:L90:24s]     ⚠ [requested_by-legacy] requested_by is not in a gradeable form (<stream>#<n>, a path[+stated reason], comma-separated, or an operator form) - the board closes it by STEM-tolerant match where the basename resolves, else it needs a closure mapping (doctrine A1 / doctrine). Not a ghost; a pre-conformant form
+[verification:L91:24s] 
+[verification:L92:24s] WARN: ruling/RULING-439-worker-image-dependency-pinned-and-asserted.md
+[verification:L93:24s]     ⚠ [requested_by-legacy] requested_by is not in a gradeable form (<stream>#<n>, a path[+stated reason], comma-separated, or an operator form) - the board closes it by STEM-tolerant match where the basename resolves, else it needs a closure mapping (doctrine A1 / doctrine). Not a ghost; a pre-conformant form
+[verification:L94:24s] 
+[verification:L95:24s] WARN: ruling/RULING-440-single-canonical-authority-record.md
+[verification:L96:24s]     ⚠ [requested_by-legacy] requested_by is not in a gradeable form (<stream>#<n>, a path[+stated reason], comma-separated, or an operator form) - the board closes it by STEM-tolerant match where the basename resolves, else it needs a closure mapping (doctrine A1 / doctrine). Not a ghost; a pre-conformant form
+[verification:L97:24s] 
+[verification:L98:24s] WARN: ruling/RULING-441-delivery-must-prove-input-state-not-identity.md
+[verification:L99:24s]     ⚠ [requested_by-legacy] requested_by is not in a gradeable form (<stream>#<n>, a path[+stated reason], comma-separated, or an operator form) - the board closes it by STEM-tolerant match where the basename resolves, else it needs a closure mapping (doctrine A1 / doctrine). Not a ghost; a pre-conformant form
+[verification:L100:24s] 
+[verification:L101:24s] WARN: ruling/RULING-443-receiver-structured-result-submission-contract.md
+[verification:L102:24s]     ⚠ [requested_by-legacy] requested_by is not in a gradeable form (<stream>#<n>, a path[+stated reason], comma-separated, or an operator form) - the board closes it by STEM-tolerant match where the basename resolves, else it needs a closure mapping (doctrine A1 / doctrine). Not a ghost; a pre-conformant form
+[verification:L103:24s] 
+[verification:L104:24s] WARN: ruling/RULING-446-durable-outcomes-separate-from-execution-ownership.md
+[verification:L105:24s]     ⚠ [requested_by-legacy] requested_by is not in a gradeable form (<stream>#<n>, a path[+stated reason], comma-separated, or an operator form) - the board closes it by STEM-tolerant match where the basename resolves, else it needs a closure mapping (doctrine A1 / doctrine). Not a ghost; a pre-conformant form
+[verification:L106:24s] 
+[verification:L107:24s] HINT: projects/zero-employee/sow/runtime-bridge-supervisor/runtime-bridge-supervisor-SOW-31-authorization-contract-field-state-owner-draft.md
+[verification:L108:24s]     → [hint-missing-gate] ledger claim 'sow89-citation-independently-reverified-this-rev' has a check but no gate: naming the contract. Fix: add gate: "make verify" (or the contract this check satisfied)
+[verification:L109:24s] 
+[verification:L110:24s] HINT: projects/zero-employee/sow/runtime-bridge-supervisor/runtime-bridge-supervisor-SOW-35-authorization-source-implementation-landed.md
+[verification:L111:24s]     → [hint-missing-gate] ledger claim 'internal-authorization-package-source-landed' has a check but no gate: naming the contract. Fix: add gate: "make verify" (or the contract this check satisfied)
+[verification:L112:24s] 
+[verification:L113:24s] HINT: projects/zero-employee/sow/runtime-bridge-supervisor/runtime-bridge-supervisor-SOW-36-authorization-repaired-against-ci39-and-source-review.md
+[verification:L114:24s]     → [hint-missing-gate] ledger claim 'authorization-package-repaired-against-four-source-findings-and-ci39' has a check but no gate: naming the contract. Fix: add gate: "make verify" (or the contract this check satisfied)
+[verification:L115:24s]     → [hint-missing-gate] ledger claim 'prior-committed-test-evidence-preserved-append-only' has a check but no gate: naming the contract. Fix: add gate: "make verify" (or the contract this check satisfied)
+[verification:L116:24s] 
+[verification:L117:24s] HINT: projects/zero-employee/sow/runtime-bridge-supervisor/runtime-bridge-supervisor-SOW-37-q34-audit-stripped-and-push-still-refused.md
+[verification:L118:24s]     → [hint-missing-gate] ledger claim 'claimant-authentication-overclaim-stripped' has a check but no gate: naming the contract. Fix: add gate: "make verify" (or the contract this check satisfied)
+[verification:L119:24s] 
+[verification:L120:24s] HINT: projects/zero-employee/sow/runtime-bridge-supervisor/runtime-bridge-supervisor-SOW-38-ci46-ci47-defects-fixed.md
+[verification:L121:24s]     → [hint-missing-gate] ledger claim 'ci46-fixture-bug-and-ci47-three-behavioral-defects-fixed' has a check but no gate: naming the contract. Fix: add gate: "make verify" (or the contract this check satisfied)
+[verification:L122:24s] 
+[verification:L123:24s] HINT: projects/zero-employee/sow/runtime-bridge-supervisor/runtime-bridge-supervisor-SOW-39-delegation-narrowing-corrected-pre-commit.md
+[verification:L124:24s]     → [hint-missing-gate] ledger claim 'delegation-narrowing-rule-corrected-pre-commit' has a check but no gate: naming the contract. Fix: add gate: "make verify" (or the contract this check satisfied)
+[verification:L125:24s] 
+[verification:L126:24s] HINT: projects/zero-employee/sow/runtime-bridge-supervisor/runtime-bridge-supervisor-SOW-41-shared-ownership-contract-read-at-source.md
+[verification:L127:24s]     → [hint-missing-gate] ledger claim 'shared-contract-read-at-source-two-gaps-closed' has a check but no gate: naming the contract. Fix: add gate: "make verify" (or the contract this check satisfied)
+[verification:L128:24s] 
+[verification:L129:24s] HINT: projects/zero-employee/sow/runtime-bridge-supervisor/runtime-bridge-supervisor-SOW-49-q34-integration1-landed-one-commit.md
+[verification:L130:24s]     → [hint-missing-gate] ledger claim 'q34-and-integration1-landed-one-commit-both-controls' has a check but no gate: naming the contract. Fix: add gate: "make verify" (or the contract this check satisfied)
+[verification:L131:24s] 
+[verification:L132:24s] HINT: projects/zero-employee/sow/runtime-bridge-supervisor/runtime-bridge-supervisor-SOW-50-ambiguous-test-gap-closed-self-caught.md
+[verification:L133:24s]     → [hint-missing-gate] ledger claim 'sow49-overclaim-caught-on-own-reread-ambiguous-test-now-real' has a check but no gate: naming the contract. Fix: add gate: "make verify" (or the contract this check satisfied)
+[verification:L134:24s] 
+[verification:L135:24s] HINT: projects/zero-employee/sow/runtime-bridge-supervisor/runtime-bridge-supervisor-SOW-52-outcome-fixture-repaired-first-gate-contact.md
+[verification:L136:24s]     → [hint-missing-gate] ledger claim 'fixture-repaired-forbidden-shortcuts-avoided' has a check but no gate: naming the contract. Fix: add gate: "make verify" (or the contract this check satisfied)
+[verification:L137:24s] 
+[verification:L138:24s] HINT: projects/zero-employee/sow/runtime-master-delivery/runtime-master-delivery-SOW-01-master-consolidated-delivery-packet-for.md
+[verification:L139:24s]     → [hint-presence-check] ledger claim 'eight-rulings-filed-and-on-origin' check looks like a presence proof (import/ls/test -f), not behavior. Fix: replace with a gate/behavioral assertion, or use check: "none — <reason>" for taste claims. Got: 'ls ruling/RULING-4{29..36}* -> all eight present: 429 Tart+image pins, 430 Woodpecker darwin pin, 431 four-stream file ownership, 432 fleet source budget + three-term disk cap, 433 guest identity and outcome custody, 434 fresh zeobuild with GUI domain, 435 destructive host commands in tests, 436 enumerate channels not properties.'
+[verification:L140:24s] 
+[verification:L141:24s] HINT: projects/zero-employee/sow/runtime-principal-definition/runtime-principal-definition-SOW-13-concrete-seating-specs-for-review.md
+[verification:L142:24s]     → [hint-presence-check] ledger claim 'target-collision-evidence-gathered-against-live-and-historical-ids' check looks like a presence proof (import/ls/test -f), not behavior. Fix: replace with a gate/behavioral assertion, or use check: "none — <reason>" for taste claims. Got: "ls /Users/rodbot/.local/share/zeo/runtime-operating-20260909/terminal-activation/ | grep zeoruntime -> zeoruntime-master(-g1..g5), zeoruntime-sparring(-g1..g5) exist (historical journal/spec files, not live panes per Master's pane census); no zeoruntime-principal* entries exist at all -- proposed ids zeoruntime-principal-g1 and zeoruntime-sparring-g6 collide with neither"
+[verification:L143:24s] 
+[verification:L144:24s] HINT: projects/zero-employee/sow/runtime-principal-definition/runtime-principal-definition-SOW-53-restoration-v2-fixes-launchctl-path-and-absence-collapse.md
+[verification:L145:24s]     → [hint-presence-check] ledger claim 'v1-defect-independently-verified-not-taken-on-relay' check looks like a presence proof (import/ls/test -f), not behavior. Fix: replace with a gate/behavioral assertion, or use check: "none — <reason>" for taste claims. Got: "ls -la /usr/bin/launchctl -> No such file or directory (independently reproduced this round, matching Master's claim exactly). ls -la /bin/launchctl -> present, 363488 bytes, owner root:wheel, matching Master's byte count exactly. command -v launchctl -> /bin/launchctl. Read v1's own text (SOW-52's artifact): every launchctl invocation used the hardcoded /usr/bin/launchctl -- confirmed the defect exists in the actual committed-to-record artifact, not just in Master's description of it. Cross-checked EVERY OTHER hardcoded absolute path v1 used (shasum, id, mktemp, awk, cut under /usr/bin; cat, ps, sh under /bin) against both direct -x tests and command -v -- all correct; launchctl was the one wrong path, not a symptom of broader path-assumption rot in v1."
+[verification:L146:24s] 
+[verification:L147:24s] HINT: projects/zero-employee/sow/runtime-unattended-bridge/runtime-unattended-bridge-SOW-15-business-result-schema-proposal-and-native-courier-composition-design.md
+[verification:L148:24s]     → [hint-missing-gate] ledger claim 'native-courier-composition-verified-and-design-proposed-not-built' has a check but no gate: naming the contract. Fix: add gate: "make verify" (or the contract this check satisfied)
+[verification:L149:24s] 
+[verification:L150:24s] 466 passed · 0 failed · 0 cannot-grade
+[verification:L151:24s] Required governance passed for 466 changed artifacts
+

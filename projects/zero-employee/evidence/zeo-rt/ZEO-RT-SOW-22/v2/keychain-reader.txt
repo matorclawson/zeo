@@ -1,0 +1,17 @@
+# Who reads the App key (zero-employee 25967602), 2026-09-23T23:21:58Z
+
+internal/delivery/secret_source.go:33-35 (the only keychain read):
+	cmd := exec.CommandContext(ctx, "/usr/bin/security", "find-generic-password",
+		"-s", k.ServiceName, "-a", k.AccountName, "-w")
+	// A sanitized, minimal environment: this call never needs the caller's
+
+internal/delivery/secret_source.go:12:
+const keychainInspectionTimeout = 5 * time.Second
+
+internal/delivery/server_lifecycle.go:401 (every non-held tick, inside discovery):
+	client, err := OpenServerCIClient(discoverCtx, publisher)
+
+internal/delivery/server_source.go:24 (OpenServerCIClient -> ExchangeInstallationToken -> KeychainSecretSource):
+	token, err := ExchangeInstallationToken(ctx, p.Identity, KeychainSecretSource{ServiceName: p.KeychainService, AccountName: p.KeychainAccount}, GitHubInstallationTokenExchanger{BaseURL: p.Identity.API
+
+So the keychain's access check sees /usr/bin/security, never a zeo build; a dialog would name "security"; a blocked read times out after 5 s and the cycle fails, so a clean cycle proves a dialog-free read.

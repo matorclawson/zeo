@@ -1,0 +1,50 @@
+Command evidence; logs are actual captured stdout/stderr. UTC guest observations.
+Requested source HEAD was clean at entry; source-tools.txt gives exact SHA/tool versions.
+Initial metadata fetch: curl -fsS https://pypi.org/pypi/zeocore/json; exit 0.
+zeo orient --json: exit 127; unavailable command (orient.log).
+make setup: exit 0 (setup.log).
+uv lock: exit 0 (lock.log).
+Initial make verify-full on release diff sha256
+cea990e02e51814afd1f9e0a71baa1c849e3257d7ea1b4532b97165c98505a58:
+exit 2; 4209 passed, 2 failed, 20 skipped; coverage 90.95%; Pandoc missing.
+format-check, lint, strict mypy, architecture, hygiene, secrets and plugin boundary
+passed before pytest failed. docs-build did not run inside the failed gate.
+Full actual initial output remains build/pomar-evidence/verify-full.log, 586531 bytes,
+sha256 fd394261917d3c9c438b725e36d2986181e85ab16fd98ab719c6386ebd0f5220.
+It is retained intact locally; the quiet final rerun below carries both complete
+failure tracebacks and coverage output in the bounded return inventory.
+Initial make build, make release-check, and artifact smoke: exit 0 (original logs
+and artifacts remain in ignored build/pomar-evidence/ and dist/initial/).
+
+FINAL DIFF SHA256 057f89977ef532387fb9c595725777498e445190552b68052c590886c917dcfb
+Exact git diff --binary bytes 10869, retained build/pomar-evidence/final.diff.
+make test-docs docs-build: exit 0 (final-docs.log).
+make build: exit 0 (final-build.log); hatchling 1.32.4 isolated builds;
+wheel built FROM the actual sdist.
+First final smoke attempt exit 2: uv refused existing venv (final-smoke.log).
+Retry in NEW clean build/final-smoke-wheel and build/final-smoke-sdist:
+python3 build/pomar-evidence/smoke.py; exit 0 (rebuilt-smoke.log).
+Each isolated environment pinned --python 3.14. Base artifact install --no-cache,
+PyPI-only dependency index; imports from installed site-packages outside source.
+Then exact same artifact with runtime-host,revolut extras; local enrollment imports,
+workflow's offline examples and CLI authority refusal; uv pip freeze captured.
+make release-check: exit 0 (final-release-check.log). Release identity, installed
+version, Python floor, changelog, real PyPI and TestPyPI live controls/target pass.
+make verify PYTEST_ARGS=-q: exit 2 (final-verify.log); 4209 passed, 2 failed,
+20 skipped, 23 warnings; coverage 90.95%; Pandoc still absent from PATH.
+Failures: tests/authoring/test_receipt_failures.py::test_real_pandoc_receipts
+and tests/authoring/test_reference_consumer.py::test_reference_repeated_and_separate_environments.
+uv pip install --python .venv/bin/python --target build/pandoc-tool
+--default-index https://pypi.org/simple/ pypandoc-binary==1.17: exit 0;
+Pandoc 3.9 executable version captured in pandoc-tool.log. Project environment
+and dependency declarations unchanged by that tool installation.
+Evidence recorded 2026-10-05T17:50:32.220385+00:00
+
+FINAL COMPLETE GATE
+PATH=/work/build/pandoc-tool/pypandoc/files:$PATH make verify-full PYTEST_ARGS=-q
+exit 0; exact final diff SHA above. Fresh editable install and all established
+checks, including tests/coverage and strict docs build, completed successfully.
+Actual output is pandoc-verify-full.log. Earlier failures remain preserved.
+uv lock --check exit 0; final proposed diff unchanged after gate/build/smokes.
+Required test coverage of 90% reached. Total coverage: 90.98%
+4211 passed, 20 skipped, 23 warnings in 110.37s (0:01:50)

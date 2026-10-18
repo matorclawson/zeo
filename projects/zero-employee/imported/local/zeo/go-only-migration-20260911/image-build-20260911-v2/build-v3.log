@@ -1,0 +1,116 @@
+/home/rodbot.guest/.zeo-image-build-9152df0b-v3/context
+Dockerfile: OK
+debs/libevent-core-2.1-7_2.1.12-stable-8_arm64.deb: OK
+debs/libutempter0_1.2.1-3_arm64.deb: OK
+debs/tmux_3.3a-3_arm64.deb: OK
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0
+            environment-variable.
+
+Sending build context to Docker daemon  562.2kB
+Step 1/14 : FROM sha256:93d0d69b1ca8d0aaca00014f76c4b721b503b50e17ca674bfaa5ce27fadcdd64 AS approved_tools
+ ---> 93d0d69b1ca8
+Step 2/14 : RUN mkdir -m 0700 /zeo-retained-tools && cp -L -- /usr/bin/gh /zeo-retained-tools/file-0 && printf '%s  %s\n' 'b993beaeb63e8295059b6c224a24f91df4fcf4d6254941bfbdc4f5f7c40a0058' '/zeo-retained-tools/file-0' | sha256sum -c - && cp -L -- /usr/bin/jq /zeo-retained-tools/file-1 && printf '%s  %s\n' '7783b0cb91736bb073d0cdeac6e3e05464abb0a5bddc235d03dd2cabad4aa080' '/zeo-retained-tools/file-1' | sha256sum -c - && cp -L -- /lib/aarch64-linux-gnu/libjq.so.1 /zeo-retained-tools/file-2 && printf '%s  %s\n' '8b4c3b2d4e89ed68bbdadd7c9dce13afa2d9f02a6a1cc84d03102b104b3e16ba' '/zeo-retained-tools/file-2' | sha256sum -c - && cp -L -- /lib/aarch64-linux-gnu/libc.so.6 /zeo-retained-tools/file-3 && printf '%s  %s\n' 'e4ac8ae1d81e4865e3aadedb962879cf9415903b3f2ba81ec75e9962b86ab8b0' '/zeo-retained-tools/file-3' | sha256sum -c - && cp -L -- /lib/aarch64-linux-gnu/libm.so.6 /zeo-retained-tools/file-4 && printf '%s  %s\n' '3c4cb3be0b974edf05f023f85ab15107fb5afc2687163593d0d4cf8e80c17b39' '/zeo-retained-tools/file-4' | sha256sum -c - && cp -L -- /lib/aarch64-linux-gnu/libonig.so.5 /zeo-retained-tools/file-5 && printf '%s  %s\n' '74d7ab0e4b036f559d232fd9fcf1dac673b9799f597f91ddb9805125fc8a5f76' '/zeo-retained-tools/file-5' | sha256sum -c - && cp -L -- /lib/ld-linux-aarch64.so.1 /zeo-retained-tools/file-6 && printf '%s  %s\n' '17538b8f9889a470c061f69a8fea8124da89627311cd16546c133a89f09056df' '/zeo-retained-tools/file-6' | sha256sum -c -
+ ---> Running in 74175940e386
+/zeo-retained-tools/file-0: OK
+/zeo-retained-tools/file-1: OK
+/zeo-retained-tools/file-2: OK
+/zeo-retained-tools/file-3: OK
+/zeo-retained-tools/file-4: OK
+/zeo-retained-tools/file-5: OK
+/zeo-retained-tools/file-6: OK
+ ---> Removed intermediate container 74175940e386
+ ---> 447e05f38e5e
+Step 3/14 : FROM golang:1.27.0-bookworm@sha256:ded31c68586d2e49e760acc2e65a884b23d032e9bbbed0ae0c55abd3fcaf4452
+ ---> ded31c68586d
+Step 4/14 : COPY --from=approved_tools /zeo-retained-tools/file-0 /usr/bin/gh
+ ---> e732e535d8a9
+Step 5/14 : COPY --from=approved_tools /zeo-retained-tools/file-1 /usr/bin/jq
+ ---> 770253b70e49
+Step 6/14 : COPY --from=approved_tools /zeo-retained-tools/file-2 /lib/aarch64-linux-gnu/libjq.so.1
+ ---> 2e5bb5e12ddc
+Step 7/14 : COPY --from=approved_tools /zeo-retained-tools/file-3 /lib/aarch64-linux-gnu/libc.so.6
+ ---> 4773e5ee2f6b
+Step 8/14 : COPY --from=approved_tools /zeo-retained-tools/file-4 /lib/aarch64-linux-gnu/libm.so.6
+ ---> 523a4e2ee98d
+Step 9/14 : COPY --from=approved_tools /zeo-retained-tools/file-5 /lib/aarch64-linux-gnu/libonig.so.5
+ ---> 2075bab85ac3
+Step 10/14 : COPY --from=approved_tools /zeo-retained-tools/file-6 /lib/ld-linux-aarch64.so.1
+ ---> d0b86ee84ff6
+Step 11/14 : RUN printf '%s  %s\n' 'b993beaeb63e8295059b6c224a24f91df4fcf4d6254941bfbdc4f5f7c40a0058' '/usr/bin/gh' | sha256sum -c - && printf '%s  %s\n' '7783b0cb91736bb073d0cdeac6e3e05464abb0a5bddc235d03dd2cabad4aa080' '/usr/bin/jq' | sha256sum -c - && printf '%s  %s\n' '8b4c3b2d4e89ed68bbdadd7c9dce13afa2d9f02a6a1cc84d03102b104b3e16ba' '/lib/aarch64-linux-gnu/libjq.so.1' | sha256sum -c - && printf '%s  %s\n' 'e4ac8ae1d81e4865e3aadedb962879cf9415903b3f2ba81ec75e9962b86ab8b0' '/lib/aarch64-linux-gnu/libc.so.6' | sha256sum -c - && printf '%s  %s\n' '3c4cb3be0b974edf05f023f85ab15107fb5afc2687163593d0d4cf8e80c17b39' '/lib/aarch64-linux-gnu/libm.so.6' | sha256sum -c - && printf '%s  %s\n' '74d7ab0e4b036f559d232fd9fcf1dac673b9799f597f91ddb9805125fc8a5f76' '/lib/aarch64-linux-gnu/libonig.so.5' | sha256sum -c - && printf '%s  %s\n' '17538b8f9889a470c061f69a8fea8124da89627311cd16546c133a89f09056df' '/lib/ld-linux-aarch64.so.1' | sha256sum -c - && /usr/bin/gh --version && /usr/bin/jq --version
+ ---> Running in f1b27668db94
+/usr/bin/gh: OK
+/usr/bin/jq: OK
+/lib/aarch64-linux-gnu/libjq.so.1: OK
+/lib/aarch64-linux-gnu/libc.so.6: OK
+/lib/aarch64-linux-gnu/libm.so.6: OK
+/lib/aarch64-linux-gnu/libonig.so.5: OK
+/lib/ld-linux-aarch64.so.1: OK
+gh version 2.23.0 (2023-02-27 Debian 2.23.0+dfsg1-1)
+https://github.com/cli/cli/releases/tag/v2.23.0
+jq-1.6
+ ---> Removed intermediate container f1b27668db94
+ ---> bc6dc37edf8e
+Step 12/14 : RUN set -eu; for zeo_spec in mercurial=6.3.2-1+deb12u1 mercurial-common=6.3.2-1+deb12u1 python3=3.11.2-1+b1 python3-minimal=3.11.2-1+b1 libpython3-stdlib=3.11.2-1+b1 python3.11=3.11.2-6+deb12u8 python3.11-minimal=3.11.2-6+deb12u8 libpython3.11-minimal=3.11.2-6+deb12u8 libpython3.11-stdlib=3.11.2-6+deb12u8; do   zeo_package="${zeo_spec%%=*}"; zeo_version="${zeo_spec#*=}";   test "$(dpkg-query -W -f '${Version}' "$zeo_package")" = "$zeo_version"; done; dpkg --purge mercurial mercurial-common python3 python3-minimal libpython3-stdlib python3.11 python3.11-minimal libpython3.11-minimal libpython3.11-stdlib; zeo_audit="$(dpkg --audit)"; test -z "$zeo_audit"; zeo_packages="$(dpkg-query -W -f '${binary:Package}\n')"; for zeo_package in $zeo_packages; do   case "$zeo_package" in *python*|*pypy*|mercurial|mercurial-common) echo "retired package remains: $zeo_package" >&2; exit 1 ;; esac; done; for zeo_command in python python2 python3 python3.11 pypy pypy3 uv uvx hg; do   if command -v "$zeo_command"; then echo "retired executable remains: $zeo_command" >&2; exit 1; fi; done; zeo_interpreters="$(find /usr /opt -type f \( -name python -o -name 'python[0-9]*' -o -name 'pypy*' -o -name 'libpython*.so*' \) -print)"; test -z "$zeo_interpreters"; go version; git --version; gcc --version; g++ --version; make --version
+ ---> Running in 7096d799bf32
+(Reading database ... 15649 files and directories currently installed.)
+Removing mercurial (6.3.2-1+deb12u1) ...
+Purging configuration files for mercurial (6.3.2-1+deb12u1) ...
+Removing mercurial-common (6.3.2-1+deb12u1) ...
+Purging configuration files for mercurial-common (6.3.2-1+deb12u1) ...
+Removing python3 (3.11.2-1+b1) ...
+Purging configuration files for python3 (3.11.2-1+b1) ...
+Removing python3-minimal (3.11.2-1+b1) ...
+Removing libpython3-stdlib:arm64 (3.11.2-1+b1) ...
+Removing python3.11 (3.11.2-6+deb12u8) ...
+Removing python3.11-minimal (3.11.2-6+deb12u8) ...
+Unlinking and removing bytecode for runtime python3.11
+Purging configuration files for python3.11-minimal (3.11.2-6+deb12u8) ...
+Removing libpython3.11-stdlib:arm64 (3.11.2-6+deb12u8) ...
+[91mfind: '/usr/lib/python3': No such file or directory
+[0mRemoving libpython3.11-minimal:arm64 (3.11.2-6+deb12u8) ...
+[91mfind: '/usr/lib/python3': No such file or directory
+[0mPurging configuration files for libpython3.11-minimal:arm64 (3.11.2-6+deb12u8) ...
+go version go1.27.0 linux/arm64
+git version 2.39.5
+gcc (Debian 12.2.0-14+deb12u1) 12.2.0
+Copyright (C) 2022 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+g++ (Debian 12.2.0-14+deb12u1) 12.2.0
+Copyright (C) 2022 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+GNU Make 4.3
+Built for aarch64-unknown-linux-gnu
+Copyright (C) 1988-2020 Free Software Foundation, Inc.
+License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
+This is free software: you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.
+ ---> Removed intermediate container 7096d799bf32
+ ---> 16f895e73999
+Step 13/14 : COPY debs/libevent-core-2.1-7_2.1.12-stable-8_arm64.deb debs/libutempter0_1.2.1-3_arm64.deb debs/tmux_3.3a-3_arm64.deb /tmp/
+ ---> 13d9ccbc3e36
+Step 14/14 : RUN dpkg -i /tmp/libevent-core-2.1-7_2.1.12-stable-8_arm64.deb /tmp/libutempter0_1.2.1-3_arm64.deb /tmp/tmux_3.3a-3_arm64.deb  && dpkg-query -W -f '${Version}\n' libevent-core-2.1-7 | grep -qx '2.1.12-stable-8'  && dpkg-query -W -f '${Version}\n' libutempter0 | grep -qx '1.2.1-3'  && dpkg-query -W -f '${Version}\n' tmux | grep -qx '3.3a-3'  && test "$(tmux -V)" = "tmux 3.3a"  && rm /tmp/libevent-core-2.1-7_2.1.12-stable-8_arm64.deb /tmp/libutempter0_1.2.1-3_arm64.deb /tmp/tmux_3.3a-3_arm64.deb
+ ---> Running in b2b59d63786f
+Selecting previously unselected package libevent-core-2.1-7:arm64.
+(Reading database ... 14160 files and directories currently installed.)
+Preparing to unpack .../libevent-core-2.1-7_2.1.12-stable-8_arm64.deb ...
+Unpacking libevent-core-2.1-7:arm64 (2.1.12-stable-8) ...
+Selecting previously unselected package libutempter0:arm64.
+Preparing to unpack .../libutempter0_1.2.1-3_arm64.deb ...
+Unpacking libutempter0:arm64 (1.2.1-3) ...
+Selecting previously unselected package tmux.
+Preparing to unpack /tmp/tmux_3.3a-3_arm64.deb ...
+Unpacking tmux (3.3a-3) ...
+Setting up libevent-core-2.1-7:arm64 (2.1.12-stable-8) ...
+Setting up libutempter0:arm64 (1.2.1-3) ...
+Setting up tmux (3.3a-3) ...
+Processing triggers for libc-bin (2.36-9+deb12u14) ...
+ ---> Removed intermediate container b2b59d63786f
+ ---> ba9cbfa014e2
+Successfully built ba9cbfa014e2
+Successfully tagged zeo-ci-toolchain:go-only-9152df0b-v3
+IMAGE_BUILD_COMPLETE image=sha256:ba9cbfa014e2aa62a40f7b82c85212d5238f634df64da189d346686bacbdf64a source=9152df0b942f2f5d0dd690c6678fee4f0ec4629c context_sha256=c909e51dfb0b62b8c5d88564edcc319bf25baf887b8d123f1879e57737ec0193

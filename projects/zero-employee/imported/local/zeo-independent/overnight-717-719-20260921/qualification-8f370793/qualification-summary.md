@@ -1,0 +1,15 @@
+# #717/#719 historical lane preservation qualification
+
+Published head8f37079345436d7536a707e33a784a261998fb44, base9ed71c3eb9cf8f090b2b31f4b5886326dd0ddb6b, in https://github.com/rodriveracom/zero-employee/pull/138.
+
+Deleting a whole lane or a coherent tail previously could produce an empty or shorter valid current index. The store now compares historically added SOW/EVENT paths and Git blobs with the complete current validated index at one immutable snapshot. Missing or changed records refuse reads and appends, including referenced lanes. Rulings retain their paired SOW transaction/origin checks. Complete root/merge ancestry is streamed with bounded tokens; shallow or unavailable history refuses, and graft/replacement/commit-graph shortcuts cannot hide additions. Full offline clones need no fetch. This proves snapshot preservation, not remote freshness or absence of every intermediate modification/restoration.
+
+Full isolated zeoci PASSED2026-09-22T11:07:44.542311Z–11:24:59.662489Z. Request8d900ed1bf9fc287ad726dd55fcd6d499713812acf38357d22eecc772dc11e01; plan ci-review-8f370793-v1 digest86db8c3c1c709f9d24b4099d87418c9157d2dbaa4f08be4ea335f4d377f5a3c4. SourceSHA256918ba4922e3ad7a8c002249db5ba33472bf0231fba4757bdd17025051280a47a; output28830bytes SHA256c29ec8ed4ba1247b6351ae4714a451575ae60415b19e0d399a37a77f16c3ed9c.
+
+Focused historical/lane/state/learning tests26.459s, actual managed socket8.175s; all other focused suites, repeated ruling completion,13race packages,sixDarwin cross-compiles and make verify GREEN passed. Regression fixtures cover whole/tail deletion, append refusal after loss, shallow/graft refusal, root/both merge parents/old snapshot,40/64-character IDs and malformed/truncated/oversized NUL grammar. Existing full tests cover reference closure, offline clones and ruling transactions. Native execution acceptance is not claimed.
+
+Qualified signature and exact source/output hashes and size verified. External retained-8d900ed1/guest.tar.gz SHA256c11f1ab471fc8d3c69065f6c240b0f0beaf1f935209a4793ca71d729be6b70ec: source byte-identical,outcome0,worker28250bytes exactly matches signed output suffix. Fresh capacity/clock/capability/pins passed. Post11:26:12Z NTP synchronized/noCAP_SYS_TIME/idle; qualified retirement11:26:36.629503Z.
+
+Receipt-bound PUBLISHED sha256:8793220530a41108cb6b3118cce128959a4e69a407245ffd596069b1bfbaf899; independent GitHub ref exact. GitHub reports ci/woodpecker/pr/runtime-go-v1 pending at https://mac-mini.tail29b7b0.ts.net:8443/repos/2/pipeline/92/1. Provider terminal success and current-head runtime App attestation are not established.
+
+Both issues remain incomplete. Inventory576aea39 is separately under isolated qualification, unpublished. Admitted blocked-work disclosure/current next-actor policy, complete lifecycle projection/CLI/UI, scheduled distillation/boot/doctrine/mirror, production review integration and remaining cost/native/recovery/operator acceptance remain. No merge, activation or reserved operator act occurred.

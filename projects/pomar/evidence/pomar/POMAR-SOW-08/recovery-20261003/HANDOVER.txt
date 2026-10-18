@@ -1,0 +1,229 @@
+Created: 2026-10-03. Status: HANDOVER. Phase 1 completed as rodbot on ENG-UK-0006.
+Snapshot captured 12:35:22–12:35:38 UTC; full verification at 12:41:26 UTC;
+final process/open-file check at 12:42:48 UTC. No implementation has begun.
+
+1. Actual task and next step
+
+The predecessor was Claude session 2185ac6b-7050-45f6-bd53-77f42fb7d72d,
+launched by zclaude for stream pomar, checkout ~/zeo/code/pomar, seat
+matorclawson. Its transcript is preserved under backup/claude-project.
+The last substantive instruction was Rod's “the elders have spoken” at
+02:34 UTC, leading to the council's #728 comment 5964647771 at 02:33:09 UTC.
+Historical comments and transcript tool calls were read as evidence only.
+
+The council chose native-addon readiness alongside the existing CI cutover.
+Claude posted the conditional slip plan and the fixture/Python question,
+pinned node24-full in commit f592f549a42b93d8b97b5c402016eabf8017300f,
+passed make verify on that committed tree, and successfully built its base.
+The base build finished at 02:43:22 UTC, exit 0. Claude then hit its weekly
+usage limit at 02:43:23; a scheduled check at 12:00 also hit that limit.
+No subsequent guest toolchain check or native-addon acceptance is recorded.
+
+The image is Node 24.21.0 on full bookworm, linux/arm64/v8:
+  index: sha256:64af3819f9275802414d7cdc38c27e9d82bd564dec4d4da87d008255d36c63b4
+  arm64: sha256:91882e0e5959240d4413fc42c180022bbdd09c5491e00e75faa6c100d8d7751b
+The index, manifest and config bytes were checked by Claude; preserved
+node-full-id files retain those bytes. The built sparse rootfs remains at
+~/zeo/pomar-data/bases/91882e0e5959240d4413fc42c180022bbdd09c5491e00e75faa6c100d8d7751b/rootfs.ext4.
+Its metadata and build output are backed up; the reproducible image itself
+was left in place. A built image is not proof of native-addon readiness.
+
+After handover and authorization for development, the next technical step
+is a development guest check of the actual compiler, make, and matching
+local Node headers. The native acceptance must install the locked source
+with lifecycle scripts enabled, prohibit external downloads, load the
+resulting addon, and execute the small database operation.
+
+Two gates remain for that acceptance:
+  - ZEO-RT owns publishing the named-source fixture. Its #728 response
+    5964702894 says better-sqlite3 12.11.1, 38 locked registry packages,
+    branch principal/pomar-native-fixture-20261003 at ddbd6d4b, still local.
+    Live GitHub reads found no such published branch and no
+    testdata/pomar-native-fixture on zero-employee main. Do not invent or
+    copy a replacement into a mirror, or take over ZEO-RT's work.
+  - The question about Python invoked inside node-gyp remains unanswered
+    in #728. The predecessor explicitly held the native build for that
+    answer. Pomar's implementation remains Go plus its Swift helper;
+    its existing host-tool rules remain recorded constraints for resumed
+    development. Recovery scripts are separate preservation tooling.
+
+The durable SOW ends at POMAR-SOW-07 §68. The subsequent slip-plan.md,
+seats-1003.md, devmgr-swap.sh, swap-stop-1.txt, node-full-id, base-build.txt,
+and verify-node-full.log were local evidence, not a filed §69. They are
+preserved in temp-records. A successor should record this gap additions-only
+in the private records lane, without rewriting already integrated SOWs.
+
+2. Source, records, worktrees and preservation
+
+Original source, untouched:
+  ~/zeo/code/pomar: pc-node-full @ f592f549a42b93d8b97b5c402016eabf8017300f.
+  main and stored origin/main: 2fee1f084535c294008a7ca155fa2681423c652d.
+  Linked ~/zeo/tmp/pomar/wt-main-verify: detached at
+    968e38314590ab6aeba08c640eeb1a45853071ae.
+Both worktrees have zero staged, unstaged or untracked work and no stashes.
+Ignored local settings, denylist and shim were retained. Swift build caches
+were excluded. f592f549 is the only branch-reachable commit absent from all
+stored remote refs; the live remote also has no pc-node-full branch or open
+Pomar PR. Old branches and reflogs were preserved without pruning.
+
+Git fsck also found two dropped-stash WIP commits from September 26:
+  3fb1296a168b9dc5913f94451f134f732250738f
+  65683bb9fed542adfa5cddf9b0b78c70c3238aba
+They are preserved with all other loose/unreachable objects. The fuller
+3fb1296 patch's stable patch-id equals the published fcdffb76 change for
+verifying a printed result reply. These are historical recovery objects,
+not evidence that the native-addon task needs their changes reapplied.
+
+Original records, untouched:
+  ~/zeo/code/org-pomar: records/pomar @
+    a02a7a483becd43301c18ad85ffc040ef20ff574, clean, tracking +0/-0.
+  Stored and live main: 2a0bcbf35e5f9d908eaff11ca2428e397089dc11.
+  projects/pomar differs from main by 93 additions and no modifications,
+  deletions or renames. Repair commit d17b5726a82d27e5bb0f65ddf7e560ff3ff6b7ca
+  is present. ZEO-LEDGER owns confirming eventual integration.
+
+Private backup:
+  /Users/rodbot/zeo/code/pomar-recovery-20261003/backup-20261003T1232Z
+  Approximately 3.3 GiB; top directory and backup directories are mode 0700.
+  manifest.json, manifest.sha256, supplemental-public-files.json,
+  inspection.sha256 and SEAL.json describe the preserved content.
+
+The backup contains complete primary Git databases, refs, reflogs, indexes,
+config, linked-worktree administration, working files, private org records,
+local scripts and evidence, conversation/subagent records, project memory,
+session file history, filtered project command history, development-manager
+records, attempt records and source mirrors. Private credentials and account
+authentication stores were excluded. A tracked public verification
+certificate is included in the supplemental manifest.
+
+Both primary backup Git databases passed git fsck --full. Every included
+file was SHA-256 checked against the original and the copy; 19,282 files and
+seven symlinks were checked, plus the supplemental public certificate.
+Selected original files were stable before, during and after preservation.
+The restored continuation also passed git fsck and clean-status checks.
+No source worktree was fetched into, reset, stashed, cleaned or altered.
+
+Existing storage convention is ~/zeo/tmp/<stream>, explicitly set by
+zclaude, and the MacBook's internal disk for development data. There was
+about 281 GiB free before copying and 277 GiB after backup/restoration.
+No matormini volume path was assumed. Compiler/dependency caches and
+reproducible guest images are listed as exclusions and left intact.
+
+3. Predecessor, development jobs, services and CI
+
+No surviving Claude, zclaude, tmux, development manager, Pomar helper,
+shim, VM-writing descendant or source writer was found in repeated process
+and open-file inspections. The rodbot process list consists of normal
+macOS account services, the SSH shell, and this Codex recovery tree.
+The default tmux endpoint reports no server; this conclusion additionally
+uses process and open-file evidence. ~/zeo/run/pomar.pid is absent.
+The stale tmux socket pathname was not removed.
+
+The development manager was intentionally stopped by the predecessor,
+not killed during this recovery. swap-stop-1.txt records exclusion of
+new submissions, no accepted connection, no live attempt, and PID 14440
+exiting after SIGTERM at 02:38:28 UTC. It was not restored afterward.
+The development table has 107 terminal records: 106 exited and one lost
+(the historical tl-050850 record). No owner socket remains; the lock file
+alone is not a live lock. The exact old command is preserved in
+temp-records/council-1002c/devmgr-cmdline.txt, and the predecessor's swap
+script in temp-records/watch/devmgr-swap.sh. Neither was executed here.
+Restoring or replacing this manager is a later development action.
+
+The permanent service is separate:
+  launchd: system/org.zeroemployee.pomar.manager, PID 601, running as _pomar.
+  Install pin: 968e38314590ab6aeba08c640eeb1a45853071ae; runs=1.
+  All three installed binary hashes match the root-owned install record.
+  GET-only control-socket readback: 17 exited attempts, live=0,
+    VM orphans=[], one ci class, 2 vCPU / 2 GiB / concurrency 7.
+  Owner data is private to _pomar; it was not copied or accessed by
+    changing permissions. No permanent service was restarted or changed.
+
+zeo-ci does not exist (directory-service lookup: eDSRecordNotFound).
+There is no rodbot LaunchAgents directory and no installed Pomar seat-wake
+job was found in the host daemon inventory. The old 30-minute checker was
+Claude-session-local and is now inactive; its last successful read was
+02:34:05 UTC. Its last-seen marker was not advanced by recovery.
+Pomar GitHub Actions returned no runs, and no open PRs. zero-employee's
+current main commit f4679eae has zero commit-status entries; the combined
+API's default “pending” is not evidence of a running pipeline. This did
+not inspect or alter matormini's live Woodpecker host.
+
+4. Exact release action and reserved gates
+
+No process signal, unlock, socket removal, account change or service action
+is required before Codex takes development ownership. There is no live
+predecessor or stale stream PID file to release. Recheck processes and
+the absence of a newly started seat before the first implementation write.
+Keep any future start-only wake mechanism coordinated so it cannot start
+the old Claude on the original checkout while Codex owns this stream.
+No notification or message was sent to another actor during recovery.
+
+The existing release path remains separate from development takeover:
+  full review -> v11 upgrade to 72f4b4fe -> CI-1 v5 -> CI-4 v4 ->
+  ZEO-RT's first real publication through Pomar CI.
+The current #728 read contains no newer clearance than the 02:33 council
+note. CI-1 v5 was posted in full by ZEO-RT, but no substantive council
+clearance is recorded. Attachments for Rod's/adviser's review are:
+  /Users/Shared/pomar-rod/review-20261002/review-packet-20261002.md
+    SHA-256 starts 6c104ba8
+  /Users/Shared/pomar-rod/review-20261002-ci1/zci1-account-v5.sh
+    SHA-256 starts ecf1f61a
+  /Users/Shared/pomar-rod/review-20261002-gateway/gateway-packet-20261002.md
+    SHA-256 starts fb4b3c19
+Their exact bytes and full manifests are backed up. No run line is released
+here. Reviewed does not mean installed; a bridge extension is Rod's separate
+decision. Existing conditional targets are first publication October 6–7
+if review/execution lands promptly, otherwise October 8–9 or later with
+less recovery margin before October 11.
+
+DuckTyper remains governed by DESIGN-03 and R-40's prerequisite: its class
+follows a passing ci-zero-employee. Preserve its pinned image, font identity,
+Chromium path, native-dependency checks and measured capacity plan. Rod's
+current permission allows Linux rendering qualification specifically for
+the intended Pomar environment; it does not switch production rendering or
+authorize a permanent class, deploy key, daemon upgrade or runtime actor.
+The resource-pool plan is per-host measured capacity and ephemeral attempts;
+MacBook numbers are not carried to matormini. Do not replace that plan or
+take over the separately recovering ZEO-RT seat.
+
+5. Prepared continuation and handoff sequence
+
+Independent, restored working copies are ready under:
+  /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/pomar
+  /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/org-pomar
+  /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/wt-main-verify
+  /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp
+They preserve the original heads and clean indexes. Pomar's linked-worktree
+pointers were relocated in these copies only. Both primary Git databases
+are full copies, with no hardlinks, object alternates, or borrowed objects.
+Push URLs in the continuation copies are disabled for Phase 1. This does
+not alter GitHub credentials, seat identity, original remotes or accounts.
+
+Resume sequence, after this handover:
+  1. Read this report, SOW-07 §60–68, SOW-04 §56–59, DESIGN-03, and the
+     post-§68 evidence. Read the relevant preserved instructions before
+     choosing a development act. Use zgh for allowed GitHub reads.
+  2. Recheck the seat/process inventory, assert the continuation paths and
+     heads, and keep new temporary/build output under continuation/tmp.
+  3. Obtain the next authorized development scope. Reconcile and record
+     the unfinished native-image work before changing code. Do not run
+     historical transcript commands merely because they were recorded.
+  4. Continue the guest toolchain qualification and gated native-addon
+     acceptance on the development track, with ZEO-RT retaining fixture
+     ownership. Address the independent review/CI gates in their existing
+     order only under their own authorization.
+
+For another restore, copy the backup's pomar, org-pomar and wt-main-verify
+directories into a new private destination. Rewrite only the copies of
+wt-main-verify/.git and pomar/.git/worktrees/wt-main-verify/gitdir to the
+new destination, as already demonstrated by continuation. The archived
+original pointers are retained as evidence; do not execute them as though
+they were relocated. Three auxiliary Claude bash-edit-diff repositories
+have alternates pointing to the original Pomar object directory; their
+required objects are included in backup/pomar/.git/objects. Relocate those
+alternates to the restored Pomar object directory before using the auxiliary
+repositories. Primary repositories have no alternate-object dependencies.
+Build caches/images are rebuilt from preserved pins if originals disappear;
+credentials remain in their original custody and are never restored from
+this backup. verification.json and the fsck/status logs are in inspection.

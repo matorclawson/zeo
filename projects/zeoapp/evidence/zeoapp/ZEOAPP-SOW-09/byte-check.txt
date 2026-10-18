@@ -1,0 +1,24 @@
+# 2026-09-25T14:43:45Z: steward r3 §3's check, on zeoapp main 0bcd0bd: does anything compare a saved document's raw bytes or hash?
+== every JSONEncoder() save in the document store and the writing sync (before #7)
+origin/main:app/Operator/OperatorDocumentStore.swift:290:                queue.async { try? OperatorDocumentDisk.atomic(JSONEncoder().encode(values), destination) }
+origin/main:app/Operator/OperatorDocumentStore.swift:302:                    try OperatorDocumentDisk.atomic(JSONEncoder().encode(snapshot), draft)
+origin/main:app/Operator/OperatorDocumentStore.swift:312:                        try OperatorDocumentDisk.atomic(JSONEncoder().encode(file), canonical)
+origin/main:app/Operator/OperatorDocumentStore.swift:324:                        } else { try OperatorDocumentDisk.atomic(JSONEncoder().encode(revision), path) }
+origin/main:app/Operator/OperatorDocumentStore.swift:329:                    try OperatorDocumentDisk.atomic(JSONEncoder().encode(file), canonical)
+origin/main:app/Operator/OperatorDocumentStore.swift:467:            try OperatorDocumentDisk.atomic(JSONEncoder().encode(saved), target)
+origin/main:app/Operator/OperatorWritingSync.swift:91:                do { try OperatorDocumentDisk.atomic(JSONEncoder().encode(value), file); continuation.resume() }
+== every read of a saved document file: each decodes before comparing
+origin/main:app/Operator/OperatorDocumentStore.swift:117:                let saved = try JSONDecoder().decode(OperatorBodyFile.self, from: Data(contentsOf: canonical))
+origin/main:app/Operator/OperatorDocumentStore.swift:127:                try JSONDecoder().decode(OperatorBodyDraft.self, from: Data(contentsOf: $0))
+origin/main:app/Operator/OperatorDocumentStore.swift:136:                if saved.base != base, let bytes = try? Data(contentsOf: canonical) { conflict = try JSONDecoder().decode(OperatorBodyFile.self, from: bytes) }
+origin/main:app/Operator/OperatorDocumentStore.swift:141:            if let data = try? Data(contentsOf: position), let saved = try? JSONDecoder().decode([Int].self, from: data), saved.count == 3, saved[0] == base {
+origin/main:app/Operator/OperatorDocumentStore.swift:305:                        file = try JSONDecoder().decode(OperatorBodyFile.self, from: Data(contentsOf: canonical))
+origin/main:app/Operator/OperatorDocumentStore.swift:323:                            guard try JSONDecoder().decode(OperatorBodyRevision.self, from: Data(contentsOf: path)) == revision else { throw CocoaError(.fileWriteFileExists) }
+origin/main:app/Operator/OperatorDocumentStore.swift:378:            try JSONDecoder().decode(OperatorBodyFile.self, from: Data(contentsOf: canonical))
+origin/main:app/Operator/OperatorWritingSync.swift:101:            return try Data(contentsOf: file)
+== hashes that exist, and their encoders (all sorted-key or over file bytes written in the same act)
+origin/main:app/Operator/OperatorDocumentExport.swift:34:            let encoder = JSONEncoder(); encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+origin/main:app/Operator/OperatorGateway.swift:144:    e.outputFormatting = [.sortedKeys]
+origin/main:app/Operator/OperatorGateway.swift:150:    e.outputFormatting = [.sortedKeys]
+origin/main:app/Operator/OperatorDocumentExport.swift:72:        guard digest(semantic) == manifest.files["document.json"] else { throw CocoaError(.fileReadCorruptFile) }
+origin/main:app/Operator/OperatorDocumentExport.swift:79:            guard try digest(bytes(name)) == manifest.files[name] else { throw CocoaError(.fileReadCorruptFile) }

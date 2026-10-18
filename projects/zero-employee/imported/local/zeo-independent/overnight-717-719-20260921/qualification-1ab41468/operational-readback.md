@@ -1,0 +1,5 @@
+During the corrected-head gate, PR138 still pointed to published26418b938c693badfffbc87d1a8d3e240448dc4e with base9ed71c3eb9cf8f090b2b31f4b5886326dd0ddb6b, OPEN/draft/mergeable. Historical Woodpecker75 was independently observed SUCCESS. This status does not qualify the newer1ab41468 source.
+
+The standing controller remains BLOCKED on ci.github_source_observation_changed. No current-head App attestation is inferred from local qualification or Woodpecker success. No retry/start/hold clearing was performed; the explicit delegation names existing-zeoci qualification and receipt-bound publication, not the separately reserved lifecycle authority acts.
+
+Fresh paginated issue reads have no newer comments after #717 comment5768729471 (last published checkpoint) and #719 comment5745116008 (ledger scope). Full A1-A12 and #717 operational acceptance remain in the retained scope audit. No live store/charter, owner, credentials, rulesets, worker/controller activation, DuckTyper change or act9 was included.

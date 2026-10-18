@@ -1,0 +1,201 @@
+diff --git a/contract/broker-contract-v1-github-keymaster.md b/contract/broker-contract-v1-github-keymaster.md
+index a030fde..3f49421 100644
+--- a/contract/broker-contract-v1-github-keymaster.md
++++ b/contract/broker-contract-v1-github-keymaster.md
+@@ -20,11 +20,14 @@
+   4. **§9 states the questions as they stand at freeze,** listing the open dependencies.
+   5. **The standing-approval design is cited as below.**
+   6. **Base §10's admission-policy rule** is referenced in the compatibility paragraph (the Architect, `ans_8365cb0646b43feb`).
++  7. **Facts settled since the cleared pair** are stated as facts: the services App's installation (§2.4) and the double's merge (A.6). References to the removed question numbering now point at decision 3, §2.4 and §9 (the Architect, `ans_dac80da17787f813`).
++  8. **Every declared-capability refusal example carries its `subject`** (`door` for `door_required`, `effective` for `app_identity_unverified` and `no_principal`), as A.4.5 already requires (RT F1, `ans_e9ee1a572f5e961b`).
++- **Labels.** Labels in the text such as "draft 14", "HH2", "RT R1" or "zeonewsroom, draft 12" name review steps recorded in the org, in `projects/zeoconnect/design/contract-proposals/1.4-github-keymaster-draft-1.md` to `-draft-18.md` and their annexes. They are provenance, not normative.
+ - **Standing approvals** (role records are standing approvals of kind `role_policy`, §2): revision d, **merged, adoption pending zeo-ledger**: `projects/zeoconnect/design/standing-approvals-one-design-proposal.md`, org `32b206b6`, sha256 `1b0617000bb6fe674a32ab66588f6e867f5e85625cf69770e68cdfad2066948f`. When the operator signs zeo-ledger's actor-permissions ruling r5, which adopts exactly this revision (`ans_b097d39928179704`), the adoption is cited as r5's sha256 with this triple.
+ - **Compatibility (base §10).** 1.4.0 adds no response field outside `receipt` and no closed-enum value for clients that don't declare `github-keymaster`. The refusals it adds to every operation (`door_required`, `app_identity_unverified` and `no_principal`, in §2.5) use base shapes: 200 `failed_safe` with `REQUEST_REFUSED` and a fixed message, or 403. Refusing grants that 1.2 admitted is the operator's policy cut ("Cut it now"), made through those existing shapes, not a wire change. Base §10 now says so: admission policy is not part of the 1.x compatibility promise. zeocore cleared it and will name the messages in its client.
+ 
+ **Decisions:**
+-- **Decision 3** (2026-10-10): §9.1 is answered: results, not tokens. The Broker pushes through Git-data itself, after checking the role and prefix, and no GitHub token ever leaves it, because installation tokens can't be limited to a branch. This refines decision 1: the Broker uses keys on the seats' behalf.
++- **Decision 3** (2026-10-10): results, not tokens. The Broker pushes through Git-data itself, after checking the role and prefix, and no GitHub token ever leaves it, because installation tokens can't be limited to a branch. This refines decision 1: the Broker uses keys on the seats' behalf.
+ - **Decision 4** (2026-10-10, verbatim): local pre-push gates move to CI as required checks, "ideally at CI, CI is handled by Pomar and that is a part that we still have it weak, so we must improve it and be ready, coordinate with Pomar". Until a repository's CI carries its gate as a required check, the repository stays out of write roles.
+ - **Forks** (the actor-policy ruling, 2026-10-10): each seat works on its own fork and opens fork-to-gold PRs. The Architect reviews, and the merger, a zeocore app with its own custody, is the only identity that merges into gold.
+ - **Decision 1** (2026-10-10, verbatim): "i agree that zeoconnect should be the keymaster and have no decision or purview over merging, zeoconnect only hands out keys to allowed seats, in zeoconnect we will need some topology with roles such that it knows who has access to what".
+@@ -193,7 +196,7 @@ An always-on service, such as the operator's Newsroom intake (a launchd service)
+   - It names no fork, no gold, no prefix and no write operation. A read role with a write operation is refused when written.
+ - **A read-only App.** `github_app` for a read role must be an enrolled App whose installation permissions are read-only (`contents`, `pull_requests`, `checks`, `statuses` and `metadata`, each `read`). The Broker verifies that at every mint. The App is installed by the owner on each masthead account, on the named repositories only. It is neither the verification App nor a seat App.
+ - **Shared isolation allows reads,** so a read role can work before council item 11.
+-- **For the operator:** which read-only App, and its installation on the masthead accounts (§9.11).
++- **Installed (the operator, 2026-10-12):** `zeo-services-read`, App ID `5279432`, read-only as above, is installed only on `rodriveracom/profrod-site` (installation `170420825`), with no key. `RasaHQ/rasa-community` waits for its owner's agreement.
+ 
+ ### 2.5 Every operation goes through the door, GitHub first (the Architect, draft 14)
+ 
+@@ -209,12 +212,12 @@ An always-on service, such as the operator's Newsroom intake (a launchd service)
+ - **The order:** GitHub is the first class the door carries (this contract). Each other class (base §6's curated operations, 1.3.0's billed class, LLM chat) gets its own door draft, in order. Until a class's door draft freezes, seats can't reach it at all: not directly, because of the rule above, and not through the door.
+ - **Products are cut now, for every class (the operator's ruling, 2026-10-11, "Cut it now"; draft 18).**
+   - A `kind: app` grant is accepted only from an **observed OS identity that is that app's own `os_binding`**: through the door (§2.2.1), or on the host-local socket by peer credentials. Anything else is refused, before custody and with no provider call, with `app_identity_unverified`:
+-    - to a client declaring `github-keymaster`: 403 `{"code": "github_scope_refused", "reason": "app_identity_unverified"}`;
++    - to a client declaring `github-keymaster`: 403 `{"code": "github_scope_refused", "reason": "app_identity_unverified", "subject": "effective"}`;
+     - to a client without it, on `:invoke`: 200 `failed_safe`, `normalized_error {code: "REQUEST_REFUSED", message: "app_identity_unverified"}`;
+     - elsewhere: 403 `{"code": "app_identity_unverified"}`.
+   - **A grant presented over the network carries no OS identity,** so a product calling the Broker directly over the network is refused, for every class: GitHub, images, YouTube, Google, Kit, HubSpot, Bluesky, Revolut reads and LLM chat.
+   - **While everything runs as `rodbot`,** no app has an `os_binding` of its own (each tuple belongs to one principal, §2), so every product call is refused, through any route.
+-- **No unadopted grant.** From 1.4, every device grant must be adopted as a principal (seat, app or door). A grant adopted as none, such as a 1.2 pairing, is refused for every operation with `no_principal`, in the same three forms. So no product can keep calling on an old grant.
++- **No unadopted grant.** From 1.4, every device grant must be adopted as a principal (seat, app or door). A grant adopted as none, such as a 1.2 pairing, is refused for every operation with `no_principal`, in the same three forms. To a client declaring `github-keymaster` that is 403 `{"code": "github_scope_refused", "reason": "no_principal", "subject": "effective"}`: the subject names the grant's own standing, not a guessed caller identity. So no product can keep calling on an old grant.
+ - **The way back, for each product:**
+   1. **ZEO-RT gives the product its own service user,** under the operator's account model. zeocore keeps the product's grant in that user's own Keychain, out of seats' reach, with no zeocore change (`msg-zeocore-20261011T222159Z-baeee7`).
+   2. **The owner adopts its `os_binding`.**
+@@ -625,7 +628,7 @@ Answered, and folded into this text:
+ - RT's G, K, W, F, R, A, V and N findings, closed on paper.
+ 
+ **Open dependencies.** Each blocks enrolment or use; none blocks this text.
+-1. **For the operator (decision 5):** creating a PR in gold needs `pull_requests: write` on gold, so each seat App must also be installed on gold's account, without `contents: write`. If the operator says no, a 1.4.y removes `pr.open` and `pr.update`.
++1. **PRs on gold (decision 5).** Creating a PR in gold needs `pull_requests: write` on gold. The operator's identity ruling of 2026-10-11 says installation decides reach, and that only zeo-architect, zeo-release and the merger reach golden repositories. Today's installs follow it: `mator-principal` is on matorclawson's forks only. So, unless the operator revises it, the seat Apps aren't installed on gold, and `pr.open` and `pr.update` have no gold installation. A 1.4.y proposal says how PRs are opened under that ruling (the Architect, `ans_dac80da17787f813`).
+ 2. **Pomar:** CI meeting §5.5's four conditions for each gated repository, with a pinned App id. Until then, a write gets `ci_gate_missing`.
+ 3. **The merger's own enforcement** (§7, RT F4): an unestablished dependency until its owner qualifies it.
+ 4. **RT's qualification:** the exact signed release and configuration under the adopted door, holder and seat principals, including a second host (§8). The recording double, zeoconnect #72, proves adapter behaviour only.
+@@ -1394,6 +1397,6 @@ zeoconnect-double serve
+ - **No fallback:** the record shows no other request, and the facade's own test shows no `gh` or `git` subprocess.
+ - **Byte bounds:** the A.1 boundaries, with non-ASCII bodies at 49,152 and 49,153 bytes, escape-inflated requests over 64 KiB, and 4-byte-character titles at 1,024 bytes.
+ - **Quotas, feed and kill switch:** `--principals` carries each role's `quota`. `--stop github` starts the double stopped. The feed is served from the state directory.
+-- **Two hosts:** not shown by the double. Cross-host door-to-Broker transport is out of scope (§8). It shows only that the facade sends the tuple it observed. Host and kernel authentication are RT's qualification (§9.9).
++- **Two hosts:** not shown by the double. Cross-host door-to-Broker transport is out of scope (§8). It shows only that the facade sends the tuple it observed. Host and kernel authentication are RT's qualification (§9, open dependency 4).
+ 
+-**When.** The double is built after RT confirms this annex, as one ZEOconnect PR to the Architect under the one-PR rule. It is the **first** of the proof order's three stages (§8). The throwaway test App on one test fork comes next, and only then the real key. The double never substitutes for the test App's live minting checks.
++**Built.** The double is zeoconnect PR 72, merged at `8e98fbba`, from the head RT cleared at source (`f8f2036a`). It is the **first** of the proof order's three stages (§8). The throwaway test App on one test fork comes next, and only then the real key. The double never substitutes for the test App's live minting checks.
+diff --git a/contract/broker-contract-v1.md b/contract/broker-contract-v1.md
+index d890c62..e47a0ff 100644
+--- a/contract/broker-contract-v1.md
++++ b/contract/broker-contract-v1.md
+@@ -8,8 +8,8 @@ computation class, which is cleared and awaiting the operator's ruling.
+ `1.4.0` adds the GitHub keymaster and ZEO-RT's front door. Its text is the
+ companion file `contract/broker-contract-v1-github-keymaster.md`, which is
+ part of v1 and pinned with this one. This file gains only §3's capability
+-token, the §9 rows for the refusals 1.4.0 applies to every operation, and this
+-header.
++token, the §9 rows for the refusals 1.4.0 applies to every operation, §10's
++admission-policy rule, and this header.
+ **Path:** from 1.2.1 this file is `contract/broker-contract-v1.md`. Earlier pins
+ name `docs/contract/broker-contract-v1.md`, its path at their commits (the
+ operator's ruling, 2026-10-09).
+@@ -727,7 +727,9 @@ RT's**, decided by RT's own transaction.
+     the message exactly the refusal's name, and every other endpoint gets 403
+     `{"code": "<the name>"}`;
+   - **with it:** 403 `{"code": "github_scope_refused", "reason": "<the
+-    name>"}`.
++    name>", "subject": "<the subject>"}`, where the subject is `door` for
++    `door_required` and `effective` for `app_identity_unverified` and
++    `no_principal`.
+ 
+   Never a 5xx. The message strings are part of the contract, byte for byte.
+ - **Every 503 above carries the protocol header (1.1.0) and means an outage.**
+diff --git a/contract/fixtures/1.4.0-annex-a.json b/contract/fixtures/1.4.0-annex-a.json
+index a85e792..d3a4df7 100644
+--- a/contract/fixtures/1.4.0-annex-a.json
++++ b/contract/fixtures/1.4.0-annex-a.json
+@@ -549,6 +549,63 @@
+     "idempotency_key": "fixture-0001-abcdef-0123456789abcdef",
+     "request_sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+    }
++  },
++  {
++   "name": "refusal: declared-capability door_required, complete",
++   "schema": "zeoconnect:1.4:refusal",
++   "valid": true,
++   "instance": {
++    "code": "github_scope_refused",
++    "reason": "door_required",
++    "subject": "door"
++   }
++  },
++  {
++   "name": "refusal: declared-capability door_required without subject",
++   "schema": "zeoconnect:1.4:refusal",
++   "valid": false,
++   "instance": {
++    "code": "github_scope_refused",
++    "reason": "door_required"
++   }
++  },
++  {
++   "name": "refusal: declared-capability app_identity_unverified, complete",
++   "schema": "zeoconnect:1.4:refusal",
++   "valid": true,
++   "instance": {
++    "code": "github_scope_refused",
++    "reason": "app_identity_unverified",
++    "subject": "effective"
++   }
++  },
++  {
++   "name": "refusal: declared-capability app_identity_unverified without subject",
++   "schema": "zeoconnect:1.4:refusal",
++   "valid": false,
++   "instance": {
++    "code": "github_scope_refused",
++    "reason": "app_identity_unverified"
++   }
++  },
++  {
++   "name": "refusal: declared-capability no_principal, complete",
++   "schema": "zeoconnect:1.4:refusal",
++   "valid": true,
++   "instance": {
++    "code": "github_scope_refused",
++    "reason": "no_principal",
++    "subject": "effective"
++   }
++  },
++  {
++   "name": "refusal: declared-capability no_principal without subject",
++   "schema": "zeoconnect:1.4:refusal",
++   "valid": false,
++   "instance": {
++    "code": "github_scope_refused",
++    "reason": "no_principal"
++   }
+   }
+  ]
+ }
+diff --git a/tests/test_contract_1_4_conformance.py b/tests/test_contract_1_4_conformance.py
+index c24cc90..6c0c61d 100644
+--- a/tests/test_contract_1_4_conformance.py
++++ b/tests/test_contract_1_4_conformance.py
+@@ -126,9 +126,11 @@ def test_the_recording_double_answers_conform_to_the_frozen_schemas(
+         door_principal="prn_door",
+         door_incarnation=1,
+         door_grant="fake-door",
++        seat_grant="fake-seat",
++        app_grant="fake-app",
+         principals={"prn_zeonewsroom": principal},
+         may_act_for=MayActFor.model_validate(
+-            {"triple": triple, "principals": ["prn_zeonewsroom"]}
++            {"triple": triple, "principals": ["prn_zeonewsroom", "prn_unadopted"]}
+         ),
+     )
+     state = State(tmp_path / "state")
+@@ -189,7 +191,27 @@ def test_the_recording_double_answers_conform_to_the_frozen_schemas(
+             "on_behalf_of": {**who, "incarnation": 9},
+         }
+     )
++    product = call(
++        {**pr_open, "door_request_id": "door-conformance-3"}, grant="fake-app"
++    )
++    unadopted = call(
++        {
++            **pr_open,
++            "idempotency_key": "z" * 40,
++            "door_request_id": "door-conformance-4",
++            "on_behalf_of": {**who, "principal_id": "prn_unadopted"},
++        }
++    )
++    seat = call({**pr_open, "door_request_id": "door-conformance-5"}, grant="fake-seat")
+     state.close()
++    assert (product["reason"], product["subject"]) == (
++        "app_identity_unverified",
++        "effective",
++    )
++    assert (unadopted["reason"], unadopted["subject"]) == ("no_principal", "effective")
++    assert (seat["reason"], seat["subject"]) == ("door_required", "door")
++    for answer in (product, unadopted, seat):
++        assert refusal.is_valid(answer), list(refusal.iter_errors(answer))
+     for answer in (confirmed, replayed):
+         assert response.is_valid(answer), list(response.iter_errors(answer))
+     for answer in (unauthorized, unlisted):

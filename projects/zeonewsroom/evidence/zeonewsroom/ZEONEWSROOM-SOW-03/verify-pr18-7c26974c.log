@@ -1,0 +1,52 @@
+project environment ok: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeonewsroom/.venv
+uv run --locked --no-sync ruff check src tests migrations scripts
+All checks passed!
+uv run --locked --no-sync mypy src/zeo_newsroom
+Success: no issues found in 40 source files
+uv run --locked --no-sync pytest -q
+........................................ssssssss........................ [ 69%]
+...............................                                          [100%]
+=============================== warnings summary ===============================
+tests/test_corpus_versions.py::test_migration_preserves_existing_capture_payloads
+tests/test_corpus_versions.py::test_migration_preserves_existing_capture_payloads
+  /Volumes/AIPEMedia1/code/zeroemployeeorg/zeonewsroom/.venv/lib/python3.14/site-packages/alembic/config.py:598: DeprecationWarning: No path_separator found in configuration; falling back to legacy splitting on spaces, commas, and colons for prepend_sys_path.  Consider adding path_separator=os to Alembic config.
+    util.warn_deprecated(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+95 passed, 8 skipped, 2 warnings in 2.51s
+uv run --locked --no-sync alembic upgrade head --sql >/dev/null
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Generating static SQL
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001_newsroom_foundation, Create immutable artifacts and resumable collection records.
+INFO  [alembic.runtime.migration] Running upgrade 0001_newsroom_foundation -> 0002_authorized_collection, Bind collection runs to immutable source sets and lease checkpoints.
+INFO  [alembic.runtime.migration] Running upgrade 0002_authorized_collection -> 0003_service_jobs, Add durable Zeocore application jobs and transactional outbox.
+INFO  [alembic.runtime.migration] Running upgrade 0003_service_jobs -> 0004_capture_versions, Preserve source revisions and each collection run's observations.
+INFO  [alembic.runtime.migration] Running upgrade 0004_capture_versions -> 0005_editorial_exchange, Scoped editorial exchange; cursor ordering serialized per publication.
+INFO  [alembic.runtime.migration] Running upgrade 0005_editorial_exchange -> 0006_source_bindings, Append-only source binding revisions; references only, never credentials.
+rm -rf dist
+uv build
+Building source distribution...
+Building wheel from source distribution...
+Successfully built dist/zeo_newsroom-0.1.0.dev0.tar.gz
+Successfully built dist/zeo_newsroom-0.1.0.dev0-py3-none-any.whl
+uv run --locked --no-sync python scripts/check_distribution.py
+
+[notice] A new release of pip is available: 25.3 -> 26.2.1
+[notice] To update, run: /Volumes/ZeoWork/tmp/claude-zeonewsroom/zeo-newsroom-wheel-kxvgfyng/venv/bin/python -m pip install --upgrade pip
+verified zeo_newsroom-0.1.0.dev0-py3-none-any.whl
+uv run --locked --no-sync zeo-newsroom doctor --json
+{
+  "ok": true,
+  "zeo_newsroom": "0.1.0.dev0",
+  "zeo_creator": "0.5.4",
+  "zeocore": "0.11.0",
+  "checks": {
+    "python_3_14_or_newer": true,
+    "zeo_creator_0_5_4": true,
+    "zeocore_0_11_0": true,
+    "twenty_nine_creator_capabilities": true,
+    "newsroom_service_capabilities": true,
+    "relational_schema": true
+  }
+}

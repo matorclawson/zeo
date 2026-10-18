@@ -1,0 +1,75 @@
+gui/501/org.zeroemployee.zeo.ci.server.ducktyper.20260919 = {
+	active count = 0
+	path = /Users/rodbot/Library/LaunchAgents/org.zeroemployee.zeo.ci.server.ducktyper.20260919.plist
+	type = LaunchAgent
+	state = not running
+
+	program = /Volumes/ZeoWork/runtime/ducktyper-ci-migration-20260919/qualified-ci-integration/zeo-darwin-arm64
+	arguments = {
+		/Volumes/ZeoWork/runtime/ducktyper-ci-migration-20260919/qualified-ci-integration/zeo-darwin-arm64
+		ci
+		server
+		serve
+		--runtime-root
+		/Volumes/ZeoWork/runtime/ducktyper-ci-migration-20260919/server-runtime
+		--policy
+		ducktyper-production-20260919-v2
+		--interval
+		60
+	}
+
+	stdout path = /Users/rodbot/Library/Logs/zeo/ducktyper-ci-migration-20260919/server-launchd.stdout
+	stderr path = /Users/rodbot/Library/Logs/zeo/ducktyper-ci-migration-20260919/server-launchd.stderr
+	inherited environment = {
+		SSH_AUTH_SOCK => /var/run/com.apple.launchd.5C0gZxZZYQ/Listeners
+	}
+
+	default environment = {
+		PATH => /usr/bin:/bin:/usr/sbin:/sbin
+	}
+
+	environment = {
+		OSLogRateLimit => 64
+		PATH => /opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin
+		LC_ALL => C
+		HOME => /Users/rodbot
+		XPC_SERVICE_NAME => org.zeroemployee.zeo.ci.server.ducktyper.20260919
+	}
+
+	domain = gui/501 [100037]
+	asid = 100037
+	minimum runtime = 15
+	exit timeout = 40
+	runs = 3
+	last exit code = 0
+
+	semaphores = {
+		successful exit => 0
+	}
+
+	resource coalition = {
+		ID = 381736
+		type = resource
+		state = active
+		active count = 1
+		name = org.zeroemployee.zeo.ci.server.ducktyper.20260919
+	}
+
+	jetsam coalition = {
+		ID = 381737
+		type = jetsam
+		state = active
+		active count = 1
+		name = org.zeroemployee.zeo.ci.server.ducktyper.20260919
+	}
+
+	spawn type = daemon (3)
+	jetsam priority = 40
+	jetsam memory limit (active) = (unlimited)
+	jetsam memory limit (inactive) = (unlimited)
+	jetsamproperties category = daemon
+	jetsam thread limit = 32
+	cpumon = default
+
+	properties = runatload | inferred program
+}

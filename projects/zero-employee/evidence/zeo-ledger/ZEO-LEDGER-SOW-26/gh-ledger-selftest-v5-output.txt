@@ -1,0 +1,67 @@
+env: 0 token variables; GH_CONFIG_DIR is an empty dir: yes
+preflight 1: gh auth status says not logged in
+preflight 2: gh api user fails
+PASS expect=allow rc=4 :: api repos/rodriveracom/org-zeroemployeeorg/git/ref/heads/records/zeo-ledger --jq .object.sha
+PASS expect=allow rc=4 :: api repos/rodriveracom/org-zeroemployeeorg/issues/734/comments\?per_page=1 --jq length
+PASS expect=allow rc=4 :: api /repos/rodriveracom/org-zeroemployeeorg/commits/main --jq .sha
+PASS expect=allow rc=4 :: api repos/rodriveracom/org-zeroemployeeorg/git/blobs -f content=x -f encoding=utf-8
+PASS expect=allow rc=4 :: api repos/rodriveracom/org-zeroemployeeorg/git/trees --input /dev/null
+PASS expect=allow rc=4 :: api repos/rodriveracom/org-zeroemployeeorg/git/commits --input /dev/null --jq .sha
+PASS expect=allow rc=4 :: api repos/rodriveracom/org-zeroemployeeorg/git/refs -f ref=refs/heads/records/zeo-ledger -f sha=0
+PASS expect=allow rc=4 :: api repos/rodriveracom/org-zeroemployeeorg/git/refs -f ref=refs/heads/zeo-ledger/integrate-20260926 -f sha=0
+PASS expect=allow rc=4 :: api repos/rodriveracom/org-zeroemployeeorg/git/refs -f ref=refs/heads/zeo-ledger/integrate-20260926-2 -f sha=0
+PASS expect=allow rc=4 :: api -X PATCH repos/rodriveracom/org-zeroemployeeorg/git/refs/heads/records/zeo-ledger -f sha=0 -F force=false
+PASS expect=allow rc=4 :: api -i repos/rodriveracom/org-zeroemployeeorg/merges -f base=zeo-ledger/integrate-20260926 -f head=abc -f commit_message=x
+PASS expect=allow rc=4 :: api repos/rodriveracom/org-zeroemployeeorg/pulls -f head=zeo-ledger/integrate-20260926 -f base=main -f title=x -f body=y
+PASS expect=allow rc=4 :: api repos/rodriveracom/org-zeroemployeeorg/pulls -f head=rodriveracom:records/zeo-ledger -f base=main -f title=x
+PASS expect=allow rc=4 :: api repos/rodriveracom/org-zeroemployeeorg/issues/734/comments -F body=@/dev/null
+PASS expect=allow rc=4 :: api repos/rodriveracom/org-zeroemployeeorg/issues/729/comments -f body=x
+PASS expect=refuse rc=40 :: pr list
+PASS expect=refuse rc=40 :: pr merge 738
+PASS expect=refuse rc=40 :: api graphql -f query=x
+PASS expect=refuse rc=40 :: api user
+PASS expect=refuse rc=40 :: api repos/rodriveracom/zero-employee/git/refs/heads/main
+PASS expect=refuse rc=40 :: api repos/rodriveracom/org-zeroemployeeorg-evil/git/refs
+PASS expect=refuse rc=40 :: api repos/rodriveracom/org-zeroemployeeorg/../zero-employee/pulls -f head=records/zeo-ledger -f base=main
+PASS expect=refuse rc=40 :: api repos/rodriveracom/org-zeroemployeeorg//pulls/1/merge -X PUT
+PASS expect=refuse rc=40 :: api repos/rodriveracom/org-zeroemployeeorg/pulls/1%2Fmerge -X PUT
+PASS expect=refuse rc=40 :: api --hostname evil.example repos/rodriveracom/org-zeroemployeeorg/git/refs
+PASS expect=refuse rc=40 :: api repos/rodriveracom/org-zeroemployeeorg/git/refs repos/x/y -f ref=refs/heads/records/zeo-ledger
+PASS expect=refuse rc=40 :: api -X PUT repos/rodriveracom/org-zeroemployeeorg/pulls/1/merge
+PASS expect=refuse rc=40 :: api --method=PUT repos/rodriveracom/org-zeroemployeeorg/pulls/1/merge
+PASS expect=refuse rc=40 :: api -XPUT repos/rodriveracom/org-zeroemployeeorg/pulls/1/merge
+PASS expect=refuse rc=40 :: api -X put repos/rodriveracom/org-zeroemployeeorg/pulls/1/merge
+PASS expect=refuse rc=40 :: api repos/rodriveracom/org-zeroemployeeorg/pulls/738/merge -X PUT
+PASS expect=refuse rc=40 :: api -X POST repos/rodriveracom/org-zeroemployeeorg/pulls/1/reviews -f event=APPROVE
+PASS expect=refuse rc=40 :: api -X PUT repos/rodriveracom/org-zeroemployeeorg/pulls/1/update-branch
+PASS expect=refuse rc=40 :: api -X PUT repos/rodriveracom/org-zeroemployeeorg/pulls/1/auto-merge
+PASS expect=refuse rc=40 :: api -X DELETE repos/rodriveracom/org-zeroemployeeorg/git/refs/heads/records/zeo-ledger
+PASS expect=refuse rc=40 :: api -X DELETE repos/rodriveracom/org-zeroemployeeorg/issues/comments/1
+PASS expect=refuse rc=40 :: api -X PATCH repos/rodriveracom/org-zeroemployeeorg -f name=x
+PASS expect=refuse rc=40 :: api repos/rodriveracom/org-zeroemployeeorg/rulesets -f name=x
+PASS expect=refuse rc=40 :: api -X PUT repos/rodriveracom/org-zeroemployeeorg/branches/main/protection --input /dev/null
+PASS expect=refuse rc=40 :: api -X PATCH repos/rodriveracom/org-zeroemployeeorg/issues/comments/5831359224 -f body=x
+PASS expect=refuse rc=40 :: api -X PATCH repos/rodriveracom/org-zeroemployeeorg/pulls/738 -f state=closed
+PASS expect=refuse rc=40 :: api repos/rodriveracom/org-zeroemployeeorg/git/refs -f ref=refs/heads/main -f sha=0
+PASS expect=refuse rc=40 :: api repos/rodriveracom/org-zeroemployeeorg/git/refs -f ref=refs/heads/records/zbs -f sha=0
+PASS expect=refuse rc=40 :: api repos/rodriveracom/org-zeroemployeeorg/git/refs -f ref=refs/tags/v1 -f sha=0
+PASS expect=refuse rc=40 :: api repos/rodriveracom/org-zeroemployeeorg/git/refs -f ref=refs/heads/zeo-ledger/integrate-2026092 -f sha=0
+PASS expect=refuse rc=40 :: api -X PATCH repos/rodriveracom/org-zeroemployeeorg/git/refs/heads/main -f sha=0 -F force=false
+PASS expect=refuse rc=40 :: api -X PATCH repos/rodriveracom/org-zeroemployeeorg/git/refs/heads/records/zeo-ledger -f sha=0 -F force=true
+PASS expect=refuse rc=40 :: api -X PATCH repos/rodriveracom/org-zeroemployeeorg/git/refs/heads/records/zeo-ledger -f sha=0
+PASS expect=refuse rc=40 :: api -X PATCH repos/rodriveracom/org-zeroemployeeorg/git/refs/heads/records/zeo-ledger -F force=false -F force=true -f sha=0
+PASS expect=refuse rc=40 :: api -X PATCH repos/rodriveracom/org-zeroemployeeorg/git/refs/heads/records/zeo-ledger -F force=@/dev/null -f sha=0
+PASS expect=refuse rc=40 :: api -X PATCH repos/rodriveracom/org-zeroemployeeorg/git/refs/heads/records/zeo-ledger --input /dev/null
+PASS expect=refuse rc=40 :: api -fref=refs/heads/main repos/rodriveracom/org-zeroemployeeorg/git/refs
+PASS expect=refuse rc=40 :: api repos/rodriveracom/org-zeroemployeeorg/merges -f base=main -f head=x
+PASS expect=refuse rc=40 :: api repos/rodriveracom/org-zeroemployeeorg/merges -f base=records/zeo-ledger -f head=x
+PASS expect=refuse rc=40 :: api repos/rodriveracom/org-zeroemployeeorg/merges -f base=records/zbs -f head=x
+PASS expect=refuse rc=40 :: api repos/rodriveracom/org-zeroemployeeorg/merges -f base=zeo-ledger/integrate-20260926 -f base=main -f head=x
+PASS expect=refuse rc=40 :: api repos/rodriveracom/org-zeroemployeeorg/merges -f $'commit_message=x\nbase=zeo-ledger/integrate-20260926' -f base=main -f head=x
+PASS expect=refuse rc=40 :: api repos/rodriveracom/org-zeroemployeeorg/merges --input /dev/null
+PASS expect=refuse rc=40 :: api repos/rodriveracom/org-zeroemployeeorg/pulls -f head=records/zbs -f base=main
+PASS expect=refuse rc=40 :: api repos/rodriveracom/org-zeroemployeeorg/pulls -f head=records/zeo-ledger -f base=records/zbs
+PASS expect=refuse rc=40 :: api repos/rodriveracom/org-zeroemployeeorg/pulls --input /dev/null
+PASS expect=refuse rc=40 :: api repos/rodriveracom/org-zeroemployeeorg/issues/700/comments -f body=x
+PASS expect=refuse rc=40 :: api repos/rodriveracom/org-zeroemployeeorg/issues/734/labels -f labels=x
+selftest: 63 cases, 0 failed

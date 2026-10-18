@@ -1,0 +1,24 @@
+#!/bin/bash
+# One operation under operator fork transition, Architect ans_15ad972ea32c370d.
+# This is not a signed publishing receipt or a new identity boundary.
+# Default repository hook/config is untouched. No build runs on matormini.
+set -euo pipefail
+refuse() { echo "RT fork transition: refused" >&2; exit 1; }
+[ "$#" -eq 2 ] || refuse
+[ "$1" = fork ] || refuse
+[ "$2" = git@github.com:matorclawson/zero-employee.git ] || refuse
+current_date=$(/bin/date -u +%Y-%m-%d)
+[[ "$current_date" > "2026-10-11" && "$current_date" < "2026-10-26" ]] || refuse
+[ "$(/usr/bin/id -u)" = 501 ] || refuse
+[ "$(/usr/sbin/scutil --get LocalHostName)" = Mac-mini ] || refuse
+proof_dir=$(cd -- "$(dirname -- "$0")" && pwd -P)
+[ -f "$proof_dir/native-completion.json" ] && [ ! -L "$proof_dir/native-completion.json" ] || refuse
+[ "$(/usr/bin/shasum -a 256 "$proof_dir/native-completion.json" | /usr/bin/cut -d ' ' -f1)" = 175cd8af3db953fdcac8ac61d5409548c9f4df18e541586f8579b0dde24dc956 ] || refuse
+IFS=' ' read -r local_ref local_sha remote_ref remote_sha extra || refuse
+[ -z "$extra" ] || refuse
+[ "$local_ref" = refs/heads/zeo-rt/target-roles-20261012 ] || refuse
+[ "$remote_ref" = refs/heads/zeo-rt/target-roles-20261012 ] || refuse
+[ "$local_sha" = 84ca636616c65ca5ceed102d32527f656ba53f81 ] || refuse
+[[ "$remote_sha" =~ ^[0-9a-f]{40}$ ]] || refuse
+if IFS= read -r extra_line; then refuse; fi
+echo "RT fork transition: exact qualified head allowed; expiry 2026-10-26" >&2

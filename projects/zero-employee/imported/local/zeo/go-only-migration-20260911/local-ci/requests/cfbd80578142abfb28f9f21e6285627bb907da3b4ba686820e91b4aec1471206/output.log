@@ -1,0 +1,38 @@
+Note: switching to '9524af059cde9ed0f80417b498ab60241f978a92'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "9524af059cde9ed0f80417b498ab60241f978a92"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main aa59e0440963e09e66784baf53d285c1fe13b36d
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-publication
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + su -s /bin/bash nobody -c 'set -euo pipefail; export HOME=/tmp/zeo-publication GOCACHE=/tmp/zeo-publication/cache GOMODCACHE=/tmp/zeo-publication/mod GOMAXPROCS=2; test $(id -u) -ne 0; go test -race -count=1 -v ./internal/localci -run "^TestWorker(CleanServeStopReleasesPersistedClaim|FirstCheckRefusesNeverConnectedAgent)$"; go test -race -count=20 ./internal/runtimecutover -run ^TestUncertainCandidateNeverAutoRestoresAndRecoveryOnlyForward$; make verify RELEASE_BASE=aa59e0440963e09e66784baf53d285c1fe13b36d; test -z "$(git status --porcelain)"'
+[verification:L8:0s] go: downloading golang.org/x/sys v0.47.0
+[verification:L9:12s] === RUN   TestWorkerCleanServeStopReleasesPersistedClaim
+[verification:L10:12s]     worker_live_preconditions_test.go:50: ci.blob_unsafe
+[verification:L11:12s] --- FAIL: TestWorkerCleanServeStopReleasesPersistedClaim (0.00s)
+[verification:L12:12s] === RUN   TestWorkerFirstCheckRefusesNeverConnectedAgent
+[verification:L13:12s] --- PASS: TestWorkerFirstCheckRefusesNeverConnectedAgent (0.02s)
+[verification:L14:12s] FAIL
+[verification:L15:12s] FAIL	github.com/zeroemployeeorg/zero-employee/internal/localci	0.025s
+[verification:L16:12s] FAIL
+uuid=01M2YAVDP134VFP9A0EKS6BVRZ: exit code 1
+
+{"level":"fatal","error":"uuid=01M2YAVDP134VFP9A0EKS6BVRZ: exit code 1","time":"2026-09-20T03:38:29+01:00","message":"error running cli"}

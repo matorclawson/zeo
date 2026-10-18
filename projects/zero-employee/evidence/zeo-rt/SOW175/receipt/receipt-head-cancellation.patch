@@ -1,0 +1,14 @@
+--- a/cmd/zmsgd/receipt.go
++++ b/cmd/zmsgd/receipt.go
+@@ -237,6 +237,11 @@
+ 	if err != nil {
+ 		return err
+ 	}
++	// The head read can stall too. A returned head cannot revive an
++	// attribution attempt whose request has already timed out.
++	if cancelled != nil && cancelled.Load() {
++		return errReceiptCancelled
++	}
+ 	rec.Prev = head
+ 	b, err := json.Marshal(rec)
+ 	if err != nil {

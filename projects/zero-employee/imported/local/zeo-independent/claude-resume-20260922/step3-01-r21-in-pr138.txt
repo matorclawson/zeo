@@ -1,0 +1,54 @@
+== where is server_lifecycle.go
+internal/delivery/server_lifecycle.go
+internal/delivery/server_source.go
+internal/delivery/server_trigger.go
+file=internal/delivery/server_lifecycle.go
+== predicate on origin/main
+26:	MaxCandidates        int    `json:"max_candidates"`
+37:	if p.Schema != "zeo.server-lifecycle-policy/v1" || !authorityName(p.ID) || !authorityName(p.TemplatePlanID) || !authorityName(p.PublisherPolicyID) || !validDigest("sha256:"+p.TemplateDigest) || !validDigest("sha256:"+p.PublisherDigest) || p.FirstPipeline < 1 || p.MaxCandidates < 1 || p.MaxCandidates > 25 || p.MaxSourceBytes < 1 || p.MaxSourceBytes > 1<<30 || p.FetchTimeoutSeconds < 1 || p.FetchTimeoutSeconds > 600 {
+191:	candidates, err := client.serverCandidates(ctx, publisher, policy.MaxCandidates)
+230:		if !validSHA(pull.Head.SHA) || pull.Base.SHA != target {
+231:			return nil, errors.New("ci.github_source_observation_changed")
+234:			return nil, errors.New("ci.server_candidate_limit")
+== predicate on PR138 head
+28:	MaxCandidates        int    `json:"max_candidates"`
+39:	if p.Schema != "zeo.server-lifecycle-policy/v1" || !authorityName(p.ID) || !authorityName(p.TemplatePlanID) || !authorityName(p.PublisherPolicyID) || !validDigest("sha256:"+p.TemplateDigest) || !validDigest("sha256:"+p.PublisherDigest) || p.FirstPipeline < 1 || p.MaxCandidates < 1 || p.MaxCandidates > 25 || p.MaxSourceBytes < 1 || p.MaxSourceBytes > 1<<30 || p.FetchTimeoutSeconds < 1 || p.FetchTimeoutSeconds > 600 {
+77:	BaseSnapshot string `json:"base_snapshot,omitempty"`
+105:func (e *serverSourceChangedError) Error() string { return "ci.github_source_observation_changed" }
+125:	return ServerLifecycleResult{PullRequest: c.pull, Head: c.head, Base: c.base, BaseSnapshot: c.baseSnapshot, State: state, Reason: c.reason}
+236:	candidates, err := client.serverCandidates(ctx, publisher, policy.MaxCandidates)
+290:		if !validSHA(pull.Head.SHA) || !validSHA(pull.Base.SHA) {
+296:		candidate := serverCandidate{pull: id, head: pull.Head.SHA, base: target, branch: pull.Head.Ref, baseSnapshot: pull.Base.SHA}
+297:		if p.RequireCurrentBase && pull.Base.SHA != target {
+298:			candidate.state, candidate.reason = "BLOCKED", "ci.server_stale_base"
+300:			candidate.state, candidate.reason = "DEFERRED", "ci.server_candidate_limit"
+336:				source.BaseSnapshot = candidate.baseSnapshot
+396:	source.BaseSnapshot = candidate.baseSnapshot
+== diff stat of the server files
+ .../delivery/review_publication_reconcile_test.go  |  70 +++++
+ internal/delivery/review_publication_render.go     |  33 ++
+ .../delivery/review_publication_render_test.go     |  57 ++++
+ internal/delivery/review_publication_test.go       | 261 ++++++++++++++++
+ .../delivery/review_publisher_selection_test.go    |  50 +++
+ internal/delivery/server_discovery_test.go         | 132 ++++++++
+ internal/delivery/server_lifecycle.go              | 125 ++++++--
+ internal/delivery/server_projection.go             | 170 ++++++++++
+ internal/delivery/server_projection_pinned.go      |  44 +++
+ internal/delivery/server_projection_test.go        | 154 +++++++++
+ internal/delivery/server_source.go                 |   6 +-
+ internal/delivery/server_source_report_test.go     |  50 +++
+ internal/delivery/server_source_test.go            |   7 +
+ internal/delivery/server_trigger.go                |  19 +-
+ 46 files changed, 4111 insertions(+), 39 deletions(-)
+== PR138 commits mentioning R-21/discovery/predicate
+9dddc208 feat(ledger): expose an admitted bounded lane snapshot
+55059c07 feat(workledger): discover request lanes from pinned source journals
+10811a0b Bound SOW snapshots without discarding immutable command history
+bafe3929 Allow since queries to resume their pinned snapshot cursor
+e51ce301 Add bounded ledger summaries and exact snapshot document chunks
+12db2ac5 Add bounded snapshot-consistent offline work ledger chain queries
+86842eca Retain exact target revisions when CI discovery observes movement
+9398950b Connect canonical review selection and live PR source predicates
+8c0e4d46 Preserve legacy publication records when retaining check identity
+1d69e635 Retain independently verified GitHub check IDs in CI publication evidence
+7fcb7b71 Prepare isolated CI discovery and retained storage observations

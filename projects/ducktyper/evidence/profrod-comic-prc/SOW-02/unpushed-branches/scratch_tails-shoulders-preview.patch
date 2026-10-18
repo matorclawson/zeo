@@ -1,0 +1,348 @@
+From ab25a45ce8efe4e74d2e0046eac696e79131f1d8 Mon Sep 17 00:00:00 2001
+From: Mator Clawson <mator@aiautomators.club>
+Date: Fri, 25 Sep 2026 11:58:06 +0100
+Subject: [PATCH 1/2] Diagnose what binds a refused camera; honor a measured
+ shoulder line (org#730 Am. 11 Q4)
+
+diagnoseCamera reports, at each scale chooseCamera tries, whether the side
+edges and the face floor hold and how far the dialogue region's need
+exceeds the frame, with what sets each limit: the region or the world's
+bottom below, the speakers' shoulder line or the world's top above. The
+bridge hands it the camera's own input when no camera frames a panel
+(evidence hook), and can size the region at another type size (N4).
+
+Comic Chat asks only that part of the shoulders show. Anchors may now
+carry a measured shoulder line (optional shoulder.y, validated between the
+chin and the art's bottom); the camera uses it instead of the 0.5
+head-height proportion when present. Inert until a variant carries one.
+
+Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>
+---
+ .../comic-primitives/src/layout/anchors.ts    | 10 +++
+ .../comic-primitives/src/layout/camera.ts     | 74 ++++++++++++++++++-
+ .../comic-primitives/src/layout/solver.ts     |  5 ++
+ .../compositions/helpers/comicChatBridge.ts   | 28 +++++--
+ 4 files changed, 109 insertions(+), 8 deletions(-)
+
+diff --git a/packages/comic-primitives/src/layout/anchors.ts b/packages/comic-primitives/src/layout/anchors.ts
+index 3452e4c5..a9477cd4 100644
+--- a/packages/comic-primitives/src/layout/anchors.ts
++++ b/packages/comic-primitives/src/layout/anchors.ts
+@@ -100,6 +100,16 @@ export function assertAnchorInvariants(a: CharacterAnchors): void {
+   if (!pointInBox(a.mouth, a.head)) {
+     throw new InvalidAnchorError(a.variantId, "mouth ∉ head");
+   }
++  if (
++    a.shoulder !== undefined &&
++    (a.shoulder.y < a.head.y + a.head.h - 0.01 ||
++      a.shoulder.y > a.tight.y + a.tight.h + 0.01)
++  ) {
++    throw new InvalidAnchorError(
++      a.variantId,
++      "shoulder line above the chin or below the art",
++    );
++  }
+ }
+ 
+ /** Repo-root-relative path (for display/error messages — matches what a
+diff --git a/packages/comic-primitives/src/layout/camera.ts b/packages/comic-primitives/src/layout/camera.ts
+index 9ec9fa4c..e0ff0b9e 100644
+--- a/packages/comic-primitives/src/layout/camera.ts
++++ b/packages/comic-primitives/src/layout/camera.ts
+@@ -37,8 +37,17 @@ export interface CameraCharacter {
+   tight: Box;
+   feetY: number;
+   speaker: boolean;
++  /** Where "part of the shoulders" shows, world y, when the character's art
++   *  has a measured shoulder line (anchors `shoulder`); otherwise the camera
++   *  uses the SHOULDER_DROP proportion. Comic Chat asks only that part of the
++   *  shoulders show, no cut at the neck (org#730 Amendment 11 Q4). */
++  shoulderY?: number;
+ }
+ 
++/** The line the bottom edge must stay below for `c`'s shoulders to show. */
++const shoulderLine = (c: CameraCharacter) =>
++  c.shoulderY ?? c.head.y + c.head.h * (1 + SHOULDER_DROP);
++
+ export interface CameraInput {
+   frame: { w: number; h: number };
+   characters: readonly CameraCharacter[];
+@@ -91,9 +100,7 @@ function dyInterval(
+     need - s * tallest >= h - s * h ? "region" : "world";
+   let hi = 0;
+   // Shoulders (and so the whole head box) of every speaker stay in frame.
+-  const shoulders = Math.max(
+-    ...speakers.map((c) => c.head.y + c.head.h * (1 + SHOULDER_DROP)),
+-  );
++  const shoulders = Math.max(...speakers.map(shoulderLine));
+   if (h - s * shoulders < hi) {
+     hi = h - s * shoulders;
+     why = "shoulders";
+@@ -182,3 +189,64 @@ export function chooseCamera(input: CameraInput): CameraResult {
+   }
+   return lastFail ?? { ok: false, reason: "region" };
+ }
++
++/** Why no camera frames a panel, at one scale (org#730 Amendment 11 Q4). */
++export interface CameraScaleDiagnosis {
++  s: number;
++  /** Every declared character inside the side edges at this scale. */
++  sides: boolean;
++  /** Every speaker's head box at or above the face floor at this scale. */
++  faceFloor: boolean;
++  /** How far the region's need exceeds what the frame allows, px (≤ 0 fits):
++   *  the lowest legal offset minus the highest; null when the dialogue has
++   *  no region at all (a channel failure). */
++  deficitPx: number | null;
++  /** What sets the lowest offset: the dialogue region above the tallest
++   *  head, or the world's bottom edge. */
++  lower: "region" | "world-bottom";
++  /** What sets the highest offset: the speakers' shoulder line, or the
++   *  world's top edge (the camera never shows above the world). */
++  upper: "shoulders" | "world-top";
++}
++
++/** The camera's constraints at each scale it would try, for evidence: which
++ *  one binds a panel no camera frames. The same arithmetic as chooseCamera. */
++export function diagnoseCamera(input: CameraInput): CameraScaleDiagnosis[] {
++  const { w, h } = input.frame;
++  const maxScale = input.maxScale ?? 3;
++  const step = input.scaleStep ?? 0.01;
++  const speakers = input.characters.filter((c) => c.speaker);
++  const out: CameraScaleDiagnosis[] = [];
++  for (let s = maxScale; s >= 1 - 1e-9; s -= step) {
++    const sides = input.characters.every((c) => {
++      const l = cx(w) + s * (c.tight.x - cx(w));
++      const r = cx(w) + s * (c.tight.x + c.tight.w - cx(w));
++      return l >= 0 && r <= w;
++    });
++    const faceFloor = speakers.every((c) => s * c.head.h >= input.faceFloorPx);
++    const faceX = (id: string) => {
++      const c = input.characters.find((q) => q.id === id);
++      return c ? cx(w) + s * (c.head.x + c.head.w / 2 - cx(w)) : cx(w);
++    };
++    const need = input.lowestHeadTopFor(s, faceX);
++    const tallest = Math.min(...input.characters.map((c) => c.head.y));
++    const shoulders = Math.max(...speakers.map(shoulderLine));
++    const byShoulders = h - s * shoulders;
++    const upper = byShoulders < 0 ? "shoulders" : "world-top";
++    const hi = Math.min(0, byShoulders);
++    const regionLo = need === null ? null : need - s * tallest;
++    const worldLo = h - s * h;
++    const lower =
++      regionLo !== null && regionLo >= worldLo ? "region" : "world-bottom";
++    const lo = regionLo === null ? null : Math.max(regionLo, worldLo);
++    out.push({
++      s: Math.round(s * 100) / 100,
++      sides,
++      faceFloor,
++      deficitPx: lo === null ? null : lo - hi,
++      lower,
++      upper,
++    });
++  }
++  return out;
++}
+diff --git a/packages/comic-primitives/src/layout/solver.ts b/packages/comic-primitives/src/layout/solver.ts
+index fb610a7f..f729f12c 100644
+--- a/packages/comic-primitives/src/layout/solver.ts
++++ b/packages/comic-primitives/src/layout/solver.ts
+@@ -125,6 +125,9 @@ export interface CharacterAnchors {
+   mouth: Vec2;
+   facing: "left" | "right" | "front";
+   source: "derived" | "hand";
++  /** Where "part of the shoulders" shows, art y, when measured from the art
++   *  (org#730 Amendment 11 Q4); absent → the camera's SHOULDER_DROP proportion. */
++  shoulder?: { y: number };
+ }
+ 
+ // ── Public types ─────────────────────────────────────────────────────────
+@@ -2596,6 +2599,8 @@ export {
+ // org#730 Amendment 8 K2: the per-panel camera.
+ export {
+   chooseCamera,
++  diagnoseCamera,
++  type CameraScaleDiagnosis,
+   type Camera,
+   type CameraCharacter,
+   type ShotScale,
+diff --git a/packages/comic-slides/src/compositions/helpers/comicChatBridge.ts b/packages/comic-slides/src/compositions/helpers/comicChatBridge.ts
+index 17296ffa..ae6d9535 100644
+--- a/packages/comic-slides/src/compositions/helpers/comicChatBridge.ts
++++ b/packages/comic-slides/src/compositions/helpers/comicChatBridge.ts
+@@ -37,6 +37,8 @@ import {
+   bakedBubbleBounds,
+   captionBadgeReadingBox,
+   chooseCamera,
++  diagnoseCamera,
++  type CameraScaleDiagnosis,
+   edgeReadingBox,
+   layoutComicChat,
+   outlineReachAnyDownTail,
+@@ -225,12 +227,18 @@ function worldCharacters(
+       frame,
+       c.size,
+     );
++    // resolve() projects art space by one scalar from the tight box, so a
++    // measured shoulder line projects the same way.
++    const k = r.tight.h / anchors.tight.h;
+     world.push({
+       id: c.id,
+       head: r.head,
+       tight: paintedBox(r.tight, r.screenX),
+       feetY: r.feetY,
+       speaker: speakerIds.has(c.id),
++      ...(anchors.shoulder
++        ? { shoulderY: r.tight.y + (anchors.shoulder.y - anchors.tight.y) * k }
++        : {}),
+     });
+   }
+   return world;
+@@ -267,6 +275,12 @@ export interface ComicChatPanelOptions {
+    *  out from its own text, so the camera cannot frame above it: named
+    *  interim, the panel keeps the solver as on main (org#730). */
+   ctaLockupBand?: boolean;
++  /** The type size the camera sizes the dialogue region at: the R1 floor by
++   *  default (K2 constraint 1). Evidence may compare today's size (N4). */
++  regionFontPx?: number;
++  /** Evidence hook: when no camera frames the panel, the camera's
++   *  constraints at every scale it tried (Amendment 11 Q4). */
++  onCameraRefused?: (diagnosis: CameraScaleDiagnosis[]) => void;
+ }
+ 
+ /** The Comic Chat construction for `panel`, or why it does not apply or does
+@@ -346,19 +360,23 @@ export function trySolveComicChatPanel(
+   };
+ 
+   // K2: the tightest camera whose region holds the dialogue at the R1 floor.
+-  const chosen = chooseCamera({
++  const cameraInput = {
+     frame,
+     characters: world,
+     faceFloorPx: FACE_FLOOR_HEAD_PX,
+-    lowestHeadTopFor: (_s, faceX) =>
++    lowestHeadTopFor: (_s: number, faceX: (id: string) => number) =>
+       requiredRegion(
+         engineInput(
+           world.map((c) => ({ id: c.id, faceX: faceX(c.id), headTop: 0 })),
+-          R1_FLOOR_FONT_PX,
++          options.regionFontPx ?? R1_FLOOR_FONT_PX,
+         ),
+       )?.lowestHeadTop ?? null,
+-  });
+-  if (!chosen.ok) return refuse(`camera:${chosen.reason}`);
++  };
++  const chosen = chooseCamera(cameraInput);
++  if (!chosen.ok) {
++    options.onCameraRefused?.(diagnoseCamera(cameraInput));
++    return refuse(`camera:${chosen.reason}`);
++  }
+   // After the camera, so a panel C3 must split is named as such first.
+   if (options.ctaLockupBand) return refuse("cta-lockup-band");
+   const camera = chosen.camera;
+-- 
+2.55.0
+
+
+From 83e55d09d24dcefffb89d841202838d75745186d Mon Sep 17 00:00:00 2001
+From: Mator Clawson <mator@aiautomators.club>
+Date: Fri, 25 Sep 2026 13:29:34 +0100
+Subject: [PATCH 2/2] scratch: measured shoulder.y for six poses (preview only,
+ awaits operator approval)
+
+---
+ .../characters/mator/variants/default.anchors.json           | 5 ++++-
+ .../characters/mator/variants/studying.anchors.json          | 5 ++++-
+ .../characters/profrod/variants/act-presenting.anchors.json  | 5 ++++-
+ .../characters/profrod/variants/act-teaching.anchors.json    | 5 ++++-
+ .../characters/profrod/variants/default.anchors.json         | 5 ++++-
+ .../characters/quackster/variants/default.anchors.json       | 5 ++++-
+ 6 files changed, 24 insertions(+), 6 deletions(-)
+
+diff --git a/content/definitions/characters/mator/variants/default.anchors.json b/content/definitions/characters/mator/variants/default.anchors.json
+index 3ec6ad29..2632a13e 100644
+--- a/content/definitions/characters/mator/variants/default.anchors.json
++++ b/content/definitions/characters/mator/variants/default.anchors.json
+@@ -23,5 +23,8 @@
+     "y": 303
+   },
+   "facing": "front",
+-  "source": "hand"
++  "source": "hand",
++  "shoulder": {
++    "y": 460
++  }
+ }
+diff --git a/content/definitions/characters/mator/variants/studying.anchors.json b/content/definitions/characters/mator/variants/studying.anchors.json
+index f146d358..d3b4af4d 100644
+--- a/content/definitions/characters/mator/variants/studying.anchors.json
++++ b/content/definitions/characters/mator/variants/studying.anchors.json
+@@ -23,5 +23,8 @@
+     "y": 239
+   },
+   "facing": "left",
+-  "source": "hand"
++  "source": "hand",
++  "shoulder": {
++    "y": 400
++  }
+ }
+diff --git a/content/definitions/characters/profrod/variants/act-presenting.anchors.json b/content/definitions/characters/profrod/variants/act-presenting.anchors.json
+index 3ed9eaf8..b37afe65 100644
+--- a/content/definitions/characters/profrod/variants/act-presenting.anchors.json
++++ b/content/definitions/characters/profrod/variants/act-presenting.anchors.json
+@@ -23,5 +23,8 @@
+     "y": 378
+   },
+   "facing": "left",
+-  "source": "hand"
++  "source": "hand",
++  "shoulder": {
++    "y": 505
++  }
+ }
+diff --git a/content/definitions/characters/profrod/variants/act-teaching.anchors.json b/content/definitions/characters/profrod/variants/act-teaching.anchors.json
+index e94216d8..3ed597ec 100644
+--- a/content/definitions/characters/profrod/variants/act-teaching.anchors.json
++++ b/content/definitions/characters/profrod/variants/act-teaching.anchors.json
+@@ -23,5 +23,8 @@
+     "y": 384
+   },
+   "facing": "front",
+-  "source": "hand"
++  "source": "hand",
++  "shoulder": {
++    "y": 500
++  }
+ }
+diff --git a/content/definitions/characters/profrod/variants/default.anchors.json b/content/definitions/characters/profrod/variants/default.anchors.json
+index 3df19cd3..f065e17b 100644
+--- a/content/definitions/characters/profrod/variants/default.anchors.json
++++ b/content/definitions/characters/profrod/variants/default.anchors.json
+@@ -23,5 +23,8 @@
+     "y": 373
+   },
+   "facing": "front",
+-  "source": "hand"
++  "source": "hand",
++  "shoulder": {
++    "y": 500
++  }
+ }
+diff --git a/content/definitions/characters/quackster/variants/default.anchors.json b/content/definitions/characters/quackster/variants/default.anchors.json
+index fc704dc0..144a7355 100644
+--- a/content/definitions/characters/quackster/variants/default.anchors.json
++++ b/content/definitions/characters/quackster/variants/default.anchors.json
+@@ -23,5 +23,8 @@
+     "y": 335
+   },
+   "facing": "front",
+-  "source": "hand"
++  "source": "hand",
++  "shoulder": {
++    "y": 450
++  }
+ }
+-- 
+2.55.0
+

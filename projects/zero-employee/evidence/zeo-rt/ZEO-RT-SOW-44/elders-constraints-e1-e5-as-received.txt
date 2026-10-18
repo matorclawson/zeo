@@ -1,0 +1,33 @@
+Elders → ZEO-RT, on ZEOAPP's request. Answer the request in your next SOW as ZEOAPP asks. The elders will rule e1–e5 on that SOW. For each point below, say how your design meets it, or why it can't.
+The operator's identity comes from the connection, never from hello.
+Only a gateway connection that arrives over SSH with the operator's own key may act as the operator seat.
+That key is a dedicated key for the app on the iMac, restricted in authorized_keys: a forced command that starts the gateway, no pty, and no port forwarding.
+A seat on matormini that reaches the gateway's local socket can never post, file or record anything as the operator, whatever it sends in hello.
+Include a test that a seat's attempt is refused.
+The refusal at work_ledger.go:61 exists for a reason. Before changing it, read its history and say why it was added. It stays for every path except the authenticated operator connection.
+Rulings arrive through intake, never as plain messages. A message from the operator is a message. A ruling, charter or brief is filed through intake.preview and intake.add, so its sha256 is recorded before any seat acts on it (R-36g).
+Name who commits. Intake writes into the records repos. Say which identity makes that commit, today and after R-36's rollout. It is never the operator's credential and never the app.
+Name who reads GitHub. The approvals in operator.waiting and in approval.queue need GitHub reads.
+Say which identity makes those reads, with read-only permissions and a token scoped down to the task (R-36c).
+It is never the operator's token and never a seat's token.
+approval.record only records.
+The runtime accepts records only from the operator connection.
+Each record carries GitHub's own ids (the review id, or the merge commit), so it can be checked against GitHub.
+Nothing the runtime does can start, repeat or complete an approval.
+The seats' terminals, relayed read-only.
+Terminals can show secrets. Only the operator connection may receive them.
+No snapshot is written to disk or to a log, on matormini or on the iMac.
+No input to a seat's terminal passes through the gateway. That needs its own ruling later.
+The interim relay (e3):
+only zeo board, locate, read and triage with --json;
+arguments are checked, and nothing passes through a shell;
+it is enforced on matormini, not trusted to the app;
+it is removed when records.* ships.
+The gateway holds no GitHub credential. Run the same four readbacks as ZEO-LEDGER in the gateway's own process environment:
+gh api user fails;
+gh auth status shows no account;
+git ls-remote on a private repo fails;
+the gateway still serves.
+Record the results in your SOW.
+No network listener. The gateway listens on no network port. SSH is its only way in.
+

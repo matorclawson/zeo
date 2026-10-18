@@ -1,0 +1,16 @@
+20a21,23
+> # v11: the operator moved the mailbox into its own project at /Volumes/AIPEMedia1/code/zeroemployeeorg/zeomessenger (2026-10-09, with the
+> # elders r35 and r18 handover): a third repository, rodriveracom/zeomessenger, for development branches zeo-ledger/<slug> only
+> # (git objects, create, fast-forward, a pull request to main; no merge, no review, no comment, no delete there). Nothing else changes.
+37a41,42
+> ZM=rodriveracom/zeomessenger
+> ZM_RE='^zeo-ledger/[a-z0-9][a-z0-9-]{0,39}$'
+84c89,90
+<   *) refuse "outside $REPO and $ZE";;
+---
+>   "repos/$ZM"|"repos/$ZM/"*) CUR=$ZM;;
+>   *) refuse "outside $REPO, $ZE and $ZM";;
+88c94
+< if [ "$CUR" = "$ZE" ]; then WRITE_RE=$MSG_RE; else WRITE_RE=$BRANCH_RE; fi
+---
+> if [ "$CUR" = "$ZE" ]; then WRITE_RE=$MSG_RE; elif [ "$CUR" = "$ZM" ]; then WRITE_RE=$ZM_RE; else WRITE_RE=$BRANCH_RE; fi

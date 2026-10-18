@@ -1,0 +1,1464 @@
+Note: switching to 'a673d0afb078cf1b15f864578f1c4cb4b95c118d'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "a673d0afb078cf1b15f864578f1c4cb4b95c118d"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 2bcc12f18f182a69b15cac6a2a24814565e58953
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-go-migration
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + su -s /bin/sh nobody -c 'set -eu; export HOME=/tmp/zeo-go-migration GOCACHE=/tmp/zeo-go-migration/cache GOMODCACHE=/tmp/zeo-go-migration/mod; test $(id -u) -ne 0; go test -count=1 ./internal/archiveaudit ./cmd/zeo-archive-audit ./internal/releasesupport ./cmd/zeo-release-support ./internal/repositorycheck ./internal/relay ./internal/service ./internal/runtimecutover; mkdir -p build/history-audit; go build -buildvcs=true -o build/history-audit/zeo-archive-audit ./cmd/zeo-archive-audit; set +e; build/history-audit/zeo-archive-audit --repo /woodpecker/src > build/history-audit/report.json; audit_result=$?; set -e; printf "archive_audit_exit=%s
+[verification:L8:0s] " "$audit_result"; sha256sum build/history-audit/report.json; jq "{tool,tool_version,status,scope,counts,diagnostics,manifest_sha256,findings}" build/history-audit/report.json; test "$audit_result" -eq 0 || test "$audit_result" -eq 3'
+[verification:L9:0s] go: downloading golang.org/x/sys v0.47.0
+[verification:L10:0s] go: downloading github.com/pelletier/go-toml/v2 v2.2.3
+[verification:L11:0s] go: downloading gopkg.in/yaml.v3 v3.0.1
+[verification:L12:0s] go: downloading modernc.org/sqlite v1.57.0
+[verification:L13:5s] go: downloading modernc.org/libc v1.74.4
+[verification:L14:9s] go: downloading github.com/dustin/go-humanize v1.0.1
+[verification:L15:9s] go: downloading github.com/google/uuid v1.6.0
+[verification:L16:9s] go: downloading modernc.org/mathutil v1.7.1
+[verification:L17:9s] go: downloading modernc.org/memory v1.11.0
+[verification:L18:9s] go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+[verification:L19:15s] ok  	github.com/zeroemployeeorg/zero-employee/internal/archiveaudit	0.333s
+[verification:L20:15s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-archive-audit	0.002s
+[verification:L21:15s] ok  	github.com/zeroemployeeorg/zero-employee/internal/releasesupport	0.005s
+[verification:L22:15s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-release-support	[no test files]
+[verification:L23:16s] ok  	github.com/zeroemployeeorg/zero-employee/internal/repositorycheck	0.158s
+[verification:L24:17s] ok  	github.com/zeroemployeeorg/zero-employee/internal/relay	0.371s
+[verification:L25:35s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service	5.563s
+[verification:L26:35s] ok  	github.com/zeroemployeeorg/zero-employee/internal/runtimecutover	0.190s
+[verification:L27:58s] archive_audit_exit=3
+[verification:L28:58s] 794617ab098944f8969b32c9bf148cc7ddac02233589400f9f567524781fe951  build/history-audit/report.json
+[verification:L29:58s] {
+[verification:L30:58s]   "tool": "zeo-archive-audit",
+[verification:L31:58s]   "tool_version": "1.1.0",
+[verification:L32:58s]   "status": "review_required",
+[verification:L33:58s]   "scope": {
+[verification:L34:58s]     "source_kind": "repository",
+[verification:L35:58s]     "git_object_format": "sha1",
+[verification:L36:58s]     "replacement_objects_disabled": true,
+[verification:L37:58s]     "reachability": "all raw Git objects reachable from the exact resolved source refs, excluding reflogs and unrelated refs",
+[verification:L38:58s]     "credential_content": "every reachable blob, raw commit, and annotated tag object, including commit/tag messages, identity metadata, binary blobs, and synthetic fixtures",
+[verification:L39:58s]     "maximum_object_bytes": 67108864,
+[verification:L40:58s]     "bundle_objects_fully_covered": false
+[verification:L41:58s]   },
+[verification:L42:58s]   "counts": {
+[verification:L43:58s]     "commits": 748,
+[verification:L44:58s]     "trees": 2840,
+[verification:L45:58s]     "blobs": 3336,
+[verification:L46:58s]     "tags": 0,
+[verification:L47:58s]     "scanned_blobs": 3336,
+[verification:L48:58s]     "scanned_commits": 748,
+[verification:L49:58s]     "scanned_tags": 0,
+[verification:L50:58s]     "blob_bytes": 58947148
+[verification:L51:58s]   },
+[verification:L52:58s]   "diagnostics": [],
+[verification:L53:58s]   "manifest_sha256": "38f2ade15d5b613c767dc06458bbd8994e560a74519ca77b16ae1900f62a1c34",
+[verification:L54:58s]   "findings": [
+[verification:L55:58s]     {
+[verification:L56:58s]       "classification": "credential_assignment_candidate",
+[verification:L57:58s]       "object_type": "blob",
+[verification:L58:58s]       "git_oid": "01fb90d0d70afb2f215b39126d5e785f9f1603db",
+[verification:L59:58s]       "paths": [
+[verification:L60:58s]         "internal/lifecycle/admission_reservation_test.go"
+[verification:L61:58s]       ],
+[verification:L62:58s]       "occurrences": 1,
+[verification:L63:58s]       "review_status": "needs_review"
+[verification:L64:58s]     },
+[verification:L65:58s]     {
+[verification:L66:58s]       "classification": "credential_assignment_candidate",
+[verification:L67:58s]       "object_type": "blob",
+[verification:L68:58s]       "git_oid": "076a6513f5f8e9579959cdd710c5d8676c9b5a5b",
+[verification:L69:58s]       "paths": [
+[verification:L70:58s]         "internal/service/terminal.go"
+[verification:L71:58s]       ],
+[verification:L72:58s]       "occurrences": 2,
+[verification:L73:58s]       "review_status": "needs_review"
+[verification:L74:58s]     },
+[verification:L75:58s]     {
+[verification:L76:58s]       "classification": "credential_assignment_candidate",
+[verification:L77:58s]       "object_type": "blob",
+[verification:L78:58s]       "git_oid": "09765532d53e6b8403b05004d195473f06630b65",
+[verification:L79:58s]       "paths": [
+[verification:L80:58s]         "tests/test_executor_capabilities.py"
+[verification:L81:58s]       ],
+[verification:L82:58s]       "occurrences": 1,
+[verification:L83:58s]       "review_status": "needs_review"
+[verification:L84:58s]     },
+[verification:L85:58s]     {
+[verification:L86:58s]       "classification": "credential_assignment_candidate",
+[verification:L87:58s]       "object_type": "blob",
+[verification:L88:58s]       "git_oid": "0a2ca7aaf818af19754be8bd2c109f63c64b56e4",
+[verification:L89:58s]       "paths": [
+[verification:L90:58s]         "src/zero_employee/cli.py"
+[verification:L91:58s]       ],
+[verification:L92:58s]       "occurrences": 1,
+[verification:L93:58s]       "review_status": "needs_review"
+[verification:L94:58s]     },
+[verification:L95:58s]     {
+[verification:L96:58s]       "classification": "credential_assignment_candidate",
+[verification:L97:58s]       "object_type": "blob",
+[verification:L98:58s]       "git_oid": "0ad784fc6b8d764b75eaaf68cda073403b4db31c",
+[verification:L99:58s]       "paths": [
+[verification:L100:58s]         "internal/service/terminal.go"
+[verification:L101:58s]       ],
+[verification:L102:58s]       "occurrences": 2,
+[verification:L103:58s]       "review_status": "needs_review"
+[verification:L104:58s]     },
+[verification:L105:58s]     {
+[verification:L106:58s]       "classification": "credential_assignment_candidate",
+[verification:L107:58s]       "object_type": "blob",
+[verification:L108:58s]       "git_oid": "0afffc62c99f212b3141f48d35506e87853b9042",
+[verification:L109:58s]       "paths": [
+[verification:L110:58s]         "src/zero_employee/cli.py"
+[verification:L111:58s]       ],
+[verification:L112:58s]       "occurrences": 1,
+[verification:L113:58s]       "review_status": "needs_review"
+[verification:L114:58s]     },
+[verification:L115:58s]     {
+[verification:L116:58s]       "classification": "credential_assignment_candidate",
+[verification:L117:58s]       "object_type": "blob",
+[verification:L118:58s]       "git_oid": "0c86f89b3e6cfe7b0dfb2bad3217689607353df7",
+[verification:L119:58s]       "paths": [
+[verification:L120:58s]         "internal/lifecycle/admission_test.go"
+[verification:L121:58s]       ],
+[verification:L122:58s]       "occurrences": 1,
+[verification:L123:58s]       "review_status": "needs_review"
+[verification:L124:58s]     },
+[verification:L125:58s]     {
+[verification:L126:58s]       "classification": "credential_assignment_candidate",
+[verification:L127:58s]       "object_type": "blob",
+[verification:L128:58s]       "git_oid": "0c905bdea936db163cd33d9507e3a0d6dbd44ff1",
+[verification:L129:58s]       "paths": [
+[verification:L130:58s]         "src/zero_employee/cli.py"
+[verification:L131:58s]       ],
+[verification:L132:58s]       "occurrences": 1,
+[verification:L133:58s]       "review_status": "needs_review"
+[verification:L134:58s]     },
+[verification:L135:58s]     {
+[verification:L136:58s]       "classification": "credential_assignment_candidate",
+[verification:L137:58s]       "object_type": "blob",
+[verification:L138:58s]       "git_oid": "0e47f846c14611b3cdb97c86af752ba6ddf140f4",
+[verification:L139:58s]       "paths": [
+[verification:L140:58s]         "internal/service/terminal.go"
+[verification:L141:58s]       ],
+[verification:L142:58s]       "occurrences": 3,
+[verification:L143:58s]       "review_status": "needs_review"
+[verification:L144:58s]     },
+[verification:L145:58s]     {
+[verification:L146:58s]       "classification": "credential_assignment_candidate",
+[verification:L147:58s]       "object_type": "blob",
+[verification:L148:58s]       "git_oid": "0e4e59c26604323f670e6ea4ae9e1bb4a7e15e86",
+[verification:L149:58s]       "paths": [
+[verification:L150:58s]         "internal/service/testdata/consoleprobe/main.go"
+[verification:L151:58s]       ],
+[verification:L152:58s]       "occurrences": 1,
+[verification:L153:58s]       "review_status": "needs_review"
+[verification:L154:58s]     },
+[verification:L155:58s]     {
+[verification:L156:58s]       "classification": "credential_assignment_candidate",
+[verification:L157:58s]       "object_type": "blob",
+[verification:L158:58s]       "git_oid": "0ec2eae8ac241cd7f71ffe4feefe986660a76965",
+[verification:L159:58s]       "paths": [
+[verification:L160:58s]         "internal/service/terminal.go"
+[verification:L161:58s]       ],
+[verification:L162:58s]       "occurrences": 2,
+[verification:L163:58s]       "review_status": "needs_review"
+[verification:L164:58s]     },
+[verification:L165:58s]     {
+[verification:L166:58s]       "classification": "github_token_shape",
+[verification:L167:58s]       "object_type": "blob",
+[verification:L168:58s]       "git_oid": "128498860404263c13ad4aa29c0b2172a7a57bba",
+[verification:L169:58s]       "paths": [
+[verification:L170:58s]         "internal/delivery/probe23_test.go"
+[verification:L171:58s]       ],
+[verification:L172:58s]       "occurrences": 1,
+[verification:L173:58s]       "review_status": "needs_review"
+[verification:L174:58s]     },
+[verification:L175:58s]     {
+[verification:L176:58s]       "classification": "jwt_shape",
+[verification:L177:58s]       "object_type": "blob",
+[verification:L178:58s]       "git_oid": "128498860404263c13ad4aa29c0b2172a7a57bba",
+[verification:L179:58s]       "paths": [
+[verification:L180:58s]         "internal/delivery/probe23_test.go"
+[verification:L181:58s]       ],
+[verification:L182:58s]       "occurrences": 1,
+[verification:L183:58s]       "review_status": "needs_review"
+[verification:L184:58s]     },
+[verification:L185:58s]     {
+[verification:L186:58s]       "classification": "private_key_marker",
+[verification:L187:58s]       "object_type": "blob",
+[verification:L188:58s]       "git_oid": "128498860404263c13ad4aa29c0b2172a7a57bba",
+[verification:L189:58s]       "paths": [
+[verification:L190:58s]         "internal/delivery/probe23_test.go"
+[verification:L191:58s]       ],
+[verification:L192:58s]       "occurrences": 1,
+[verification:L193:58s]       "review_status": "needs_review"
+[verification:L194:58s]     },
+[verification:L195:58s]     {
+[verification:L196:58s]       "classification": "credential_assignment_candidate",
+[verification:L197:58s]       "object_type": "blob",
+[verification:L198:58s]       "git_oid": "13b1b8f1cadb3ecbec54668ea39a86e94cde00fc",
+[verification:L199:58s]       "paths": [
+[verification:L200:58s]         "app/ZEOPlayground/Voice/VoiceReply.swift"
+[verification:L201:58s]       ],
+[verification:L202:58s]       "occurrences": 1,
+[verification:L203:58s]       "review_status": "needs_review"
+[verification:L204:58s]     },
+[verification:L205:58s]     {
+[verification:L206:58s]       "classification": "credential_assignment_candidate",
+[verification:L207:58s]       "object_type": "blob",
+[verification:L208:58s]       "git_oid": "14985ba88d73d2e4f9c427f5bd231302c3801e27",
+[verification:L209:58s]       "paths": [
+[verification:L210:58s]         "src/zero_employee/cold_start.py"
+[verification:L211:58s]       ],
+[verification:L212:58s]       "occurrences": 1,
+[verification:L213:58s]       "review_status": "needs_review"
+[verification:L214:58s]     },
+[verification:L215:58s]     {
+[verification:L216:58s]       "classification": "openai_key_shape",
+[verification:L217:58s]       "object_type": "blob",
+[verification:L218:58s]       "git_oid": "14a5e1a4cad46200c4b638420f068ffd37bbb0b2",
+[verification:L219:58s]       "paths": [
+[verification:L220:58s]         "tests/test_cold_start.py"
+[verification:L221:58s]       ],
+[verification:L222:58s]       "occurrences": 2,
+[verification:L223:58s]       "review_status": "needs_review"
+[verification:L224:58s]     },
+[verification:L225:58s]     {
+[verification:L226:58s]       "classification": "credential_assignment_candidate",
+[verification:L227:58s]       "object_type": "blob",
+[verification:L228:58s]       "git_oid": "163d0d8312dcbabbb05f971838727e06945dddee",
+[verification:L229:58s]       "paths": [
+[verification:L230:58s]         "src/zero_employee/cli.py"
+[verification:L231:58s]       ],
+[verification:L232:58s]       "occurrences": 1,
+[verification:L233:58s]       "review_status": "needs_review"
+[verification:L234:58s]     },
+[verification:L235:58s]     {
+[verification:L236:58s]       "classification": "credential_assignment_candidate",
+[verification:L237:58s]       "object_type": "blob",
+[verification:L238:58s]       "git_oid": "1c264ff4d8190f0c75111cfffb8f7e5e8dbf275b",
+[verification:L239:58s]       "paths": [
+[verification:L240:58s]         "app/ZEOPlayground/Voice/VoiceReply.swift"
+[verification:L241:58s]       ],
+[verification:L242:58s]       "occurrences": 1,
+[verification:L243:58s]       "review_status": "needs_review"
+[verification:L244:58s]     },
+[verification:L245:58s]     {
+[verification:L246:58s]       "classification": "credential_assignment_candidate",
+[verification:L247:58s]       "object_type": "blob",
+[verification:L248:58s]       "git_oid": "1e50ee0a422db34d4cb1086348cbba5e9abf8113",
+[verification:L249:58s]       "paths": [
+[verification:L250:58s]         "tests/test_cold_start.py"
+[verification:L251:58s]       ],
+[verification:L252:58s]       "occurrences": 5,
+[verification:L253:58s]       "review_status": "needs_review"
+[verification:L254:58s]     },
+[verification:L255:58s]     {
+[verification:L256:58s]       "classification": "credential_url_candidate",
+[verification:L257:58s]       "object_type": "blob",
+[verification:L258:58s]       "git_oid": "1e50ee0a422db34d4cb1086348cbba5e9abf8113",
+[verification:L259:58s]       "paths": [
+[verification:L260:58s]         "tests/test_cold_start.py"
+[verification:L261:58s]       ],
+[verification:L262:58s]       "occurrences": 1,
+[verification:L263:58s]       "review_status": "needs_review"
+[verification:L264:58s]     },
+[verification:L265:58s]     {
+[verification:L266:58s]       "classification": "github_token_shape",
+[verification:L267:58s]       "object_type": "blob",
+[verification:L268:58s]       "git_oid": "1e50ee0a422db34d4cb1086348cbba5e9abf8113",
+[verification:L269:58s]       "paths": [
+[verification:L270:58s]         "tests/test_cold_start.py"
+[verification:L271:58s]       ],
+[verification:L272:58s]       "occurrences": 1,
+[verification:L273:58s]       "review_status": "needs_review"
+[verification:L274:58s]     },
+[verification:L275:58s]     {
+[verification:L276:58s]       "classification": "openai_key_shape",
+[verification:L277:58s]       "object_type": "blob",
+[verification:L278:58s]       "git_oid": "1e50ee0a422db34d4cb1086348cbba5e9abf8113",
+[verification:L279:58s]       "paths": [
+[verification:L280:58s]         "tests/test_cold_start.py"
+[verification:L281:58s]       ],
+[verification:L282:58s]       "occurrences": 3,
+[verification:L283:58s]       "review_status": "needs_review"
+[verification:L284:58s]     },
+[verification:L285:58s]     {
+[verification:L286:58s]       "classification": "credential_assignment_candidate",
+[verification:L287:58s]       "object_type": "blob",
+[verification:L288:58s]       "git_oid": "1f8764b68eef0230fe2250e85f9016f9d05aa479",
+[verification:L289:58s]       "paths": [
+[verification:L290:58s]         "internal/delivery/app_auth.go"
+[verification:L291:58s]       ],
+[verification:L292:58s]       "occurrences": 5,
+[verification:L293:58s]       "review_status": "needs_review"
+[verification:L294:58s]     },
+[verification:L295:58s]     {
+[verification:L296:58s]       "classification": "credential_assignment_candidate",
+[verification:L297:58s]       "object_type": "blob",
+[verification:L298:58s]       "git_oid": "206e33b1c98c1ac514c490cc5a2daa361d279f32",
+[verification:L299:58s]       "paths": [
+[verification:L300:58s]         "internal/delivery/pull_request_github_test.go"
+[verification:L301:58s]       ],
+[verification:L302:58s]       "occurrences": 1,
+[verification:L303:58s]       "review_status": "needs_review"
+[verification:L304:58s]     },
+[verification:L305:58s]     {
+[verification:L306:58s]       "classification": "credential_assignment_candidate",
+[verification:L307:58s]       "object_type": "blob",
+[verification:L308:58s]       "git_oid": "22858919fa72595010256ea6ba57498c0bf6d80c",
+[verification:L309:58s]       "paths": [
+[verification:L310:58s]         "internal/writing/store.go"
+[verification:L311:58s]       ],
+[verification:L312:58s]       "occurrences": 1,
+[verification:L313:58s]       "review_status": "needs_review"
+[verification:L314:58s]     },
+[verification:L315:58s]     {
+[verification:L316:58s]       "classification": "credential_assignment_candidate",
+[verification:L317:58s]       "object_type": "blob",
+[verification:L318:58s]       "git_oid": "2439fc252e304a443e07d7ec1ecdd58db11c51e7",
+[verification:L319:58s]       "paths": [
+[verification:L320:58s]         "src/zero_employee/cli.py"
+[verification:L321:58s]       ],
+[verification:L322:58s]       "occurrences": 1,
+[verification:L323:58s]       "review_status": "needs_review"
+[verification:L324:58s]     },
+[verification:L325:58s]     {
+[verification:L326:58s]       "classification": "credential_assignment_candidate",
+[verification:L327:58s]       "object_type": "blob",
+[verification:L328:58s]       "git_oid": "24dab8fbbb783a1ad3ebf0a402720e40d56ef501",
+[verification:L329:58s]       "paths": [
+[verification:L330:58s]         "src/zero_employee/cli.py"
+[verification:L331:58s]       ],
+[verification:L332:58s]       "occurrences": 1,
+[verification:L333:58s]       "review_status": "needs_review"
+[verification:L334:58s]     },
+[verification:L335:58s]     {
+[verification:L336:58s]       "classification": "openai_key_shape",
+[verification:L337:58s]       "object_type": "blob",
+[verification:L338:58s]       "git_oid": "288be35404b6d4bf36701461e77b2f78f86af4d2",
+[verification:L339:58s]       "paths": [
+[verification:L340:58s]         "tests/test_cold_start.py"
+[verification:L341:58s]       ],
+[verification:L342:58s]       "occurrences": 2,
+[verification:L343:58s]       "review_status": "needs_review"
+[verification:L344:58s]     },
+[verification:L345:58s]     {
+[verification:L346:58s]       "classification": "credential_assignment_candidate",
+[verification:L347:58s]       "object_type": "blob",
+[verification:L348:58s]       "git_oid": "2bfb689c53cf6aef0bdff5c8182f5c4a2d8bf921",
+[verification:L349:58s]       "paths": [
+[verification:L350:58s]         "tests/test_cold_start.py"
+[verification:L351:58s]       ],
+[verification:L352:58s]       "occurrences": 1,
+[verification:L353:58s]       "review_status": "needs_review"
+[verification:L354:58s]     },
+[verification:L355:58s]     {
+[verification:L356:58s]       "classification": "openai_key_shape",
+[verification:L357:58s]       "object_type": "blob",
+[verification:L358:58s]       "git_oid": "2bfb689c53cf6aef0bdff5c8182f5c4a2d8bf921",
+[verification:L359:58s]       "paths": [
+[verification:L360:58s]         "tests/test_cold_start.py"
+[verification:L361:58s]       ],
+[verification:L362:58s]       "occurrences": 2,
+[verification:L363:58s]       "review_status": "needs_review"
+[verification:L364:58s]     },
+[verification:L365:58s]     {
+[verification:L366:58s]       "classification": "credential_assignment_candidate",
+[verification:L367:58s]       "object_type": "blob",
+[verification:L368:58s]       "git_oid": "2c72a3f9414043d71f4726fbe290dea5488ca09e",
+[verification:L369:58s]       "paths": [
+[verification:L370:58s]         "tests/test_cold_start.py"
+[verification:L371:58s]       ],
+[verification:L372:58s]       "occurrences": 5,
+[verification:L373:58s]       "review_status": "needs_review"
+[verification:L374:58s]     },
+[verification:L375:58s]     {
+[verification:L376:58s]       "classification": "credential_url_candidate",
+[verification:L377:58s]       "object_type": "blob",
+[verification:L378:58s]       "git_oid": "2c72a3f9414043d71f4726fbe290dea5488ca09e",
+[verification:L379:58s]       "paths": [
+[verification:L380:58s]         "tests/test_cold_start.py"
+[verification:L381:58s]       ],
+[verification:L382:58s]       "occurrences": 1,
+[verification:L383:58s]       "review_status": "needs_review"
+[verification:L384:58s]     },
+[verification:L385:58s]     {
+[verification:L386:58s]       "classification": "github_token_shape",
+[verification:L387:58s]       "object_type": "blob",
+[verification:L388:58s]       "git_oid": "2c72a3f9414043d71f4726fbe290dea5488ca09e",
+[verification:L389:58s]       "paths": [
+[verification:L390:58s]         "tests/test_cold_start.py"
+[verification:L391:58s]       ],
+[verification:L392:58s]       "occurrences": 1,
+[verification:L393:58s]       "review_status": "needs_review"
+[verification:L394:58s]     },
+[verification:L395:58s]     {
+[verification:L396:58s]       "classification": "openai_key_shape",
+[verification:L397:58s]       "object_type": "blob",
+[verification:L398:58s]       "git_oid": "2c72a3f9414043d71f4726fbe290dea5488ca09e",
+[verification:L399:58s]       "paths": [
+[verification:L400:58s]         "tests/test_cold_start.py"
+[verification:L401:58s]       ],
+[verification:L402:58s]       "occurrences": 3,
+[verification:L403:58s]       "review_status": "needs_review"
+[verification:L404:58s]     },
+[verification:L405:58s]     {
+[verification:L406:58s]       "classification": "credential_assignment_candidate",
+[verification:L407:58s]       "object_type": "blob",
+[verification:L408:58s]       "git_oid": "2c9733e5ec419b663833e265427998be44a2346c",
+[verification:L409:58s]       "paths": [
+[verification:L410:58s]         "internal/service/recovery_test.go"
+[verification:L411:58s]       ],
+[verification:L412:58s]       "occurrences": 3,
+[verification:L413:58s]       "review_status": "needs_review"
+[verification:L414:58s]     },
+[verification:L415:58s]     {
+[verification:L416:58s]       "classification": "credential_assignment_candidate",
+[verification:L417:58s]       "object_type": "blob",
+[verification:L418:58s]       "git_oid": "2cb243b350c2b4d86dbb544a71333caa844c1152",
+[verification:L419:58s]       "paths": [
+[verification:L420:58s]         "tests/test_cold_start.py"
+[verification:L421:58s]       ],
+[verification:L422:58s]       "occurrences": 5,
+[verification:L423:58s]       "review_status": "needs_review"
+[verification:L424:58s]     },
+[verification:L425:58s]     {
+[verification:L426:58s]       "classification": "credential_url_candidate",
+[verification:L427:58s]       "object_type": "blob",
+[verification:L428:58s]       "git_oid": "2cb243b350c2b4d86dbb544a71333caa844c1152",
+[verification:L429:58s]       "paths": [
+[verification:L430:58s]         "tests/test_cold_start.py"
+[verification:L431:58s]       ],
+[verification:L432:58s]       "occurrences": 1,
+[verification:L433:58s]       "review_status": "needs_review"
+[verification:L434:58s]     },
+[verification:L435:58s]     {
+[verification:L436:58s]       "classification": "github_token_shape",
+[verification:L437:58s]       "object_type": "blob",
+[verification:L438:58s]       "git_oid": "2cb243b350c2b4d86dbb544a71333caa844c1152",
+[verification:L439:58s]       "paths": [
+[verification:L440:58s]         "tests/test_cold_start.py"
+[verification:L441:58s]       ],
+[verification:L442:58s]       "occurrences": 1,
+[verification:L443:58s]       "review_status": "needs_review"
+[verification:L444:58s]     },
+[verification:L445:58s]     {
+[verification:L446:58s]       "classification": "openai_key_shape",
+[verification:L447:58s]       "object_type": "blob",
+[verification:L448:58s]       "git_oid": "2cb243b350c2b4d86dbb544a71333caa844c1152",
+[verification:L449:58s]       "paths": [
+[verification:L450:58s]         "tests/test_cold_start.py"
+[verification:L451:58s]       ],
+[verification:L452:58s]       "occurrences": 3,
+[verification:L453:58s]       "review_status": "needs_review"
+[verification:L454:58s]     },
+[verification:L455:58s]     {
+[verification:L456:58s]       "classification": "openai_key_shape",
+[verification:L457:58s]       "object_type": "blob",
+[verification:L458:58s]       "git_oid": "2d47362c8aeeb88dfe8c0e0808b36275fd740da8",
+[verification:L459:58s]       "paths": [
+[verification:L460:58s]         "tests/test_cold_start.py"
+[verification:L461:58s]       ],
+[verification:L462:58s]       "occurrences": 2,
+[verification:L463:58s]       "review_status": "needs_review"
+[verification:L464:58s]     },
+[verification:L465:58s]     {
+[verification:L466:58s]       "classification": "credential_assignment_candidate",
+[verification:L467:58s]       "object_type": "blob",
+[verification:L468:58s]       "git_oid": "2f04815e29d585de26dd95cb958dc88707d8f20f",
+[verification:L469:58s]       "paths": [
+[verification:L470:58s]         "src/zero_employee/cli.py"
+[verification:L471:58s]       ],
+[verification:L472:58s]       "occurrences": 1,
+[verification:L473:58s]       "review_status": "needs_review"
+[verification:L474:58s]     },
+[verification:L475:58s]     {
+[verification:L476:58s]       "classification": "credential_assignment_candidate",
+[verification:L477:58s]       "object_type": "blob",
+[verification:L478:58s]       "git_oid": "2fe8692abcfeb5dca3addd8d5410c17c9f6ced1c",
+[verification:L479:58s]       "paths": [
+[verification:L480:58s]         "internal/lifecycle/admission_test.go"
+[verification:L481:58s]       ],
+[verification:L482:58s]       "occurrences": 1,
+[verification:L483:58s]       "review_status": "needs_review"
+[verification:L484:58s]     },
+[verification:L485:58s]     {
+[verification:L486:58s]       "classification": "credential_assignment_candidate",
+[verification:L487:58s]       "object_type": "blob",
+[verification:L488:58s]       "git_oid": "31bcf7aa98b9d39ce904835719e430d734157231",
+[verification:L489:58s]       "paths": [
+[verification:L490:58s]         "src/zero_employee/cli.py"
+[verification:L491:58s]       ],
+[verification:L492:58s]       "occurrences": 1,
+[verification:L493:58s]       "review_status": "needs_review"
+[verification:L494:58s]     },
+[verification:L495:58s]     {
+[verification:L496:58s]       "classification": "credential_assignment_candidate",
+[verification:L497:58s]       "object_type": "blob",
+[verification:L498:58s]       "git_oid": "336411f09be4149f87b00d8be5a6332561302269",
+[verification:L499:58s]       "paths": [
+[verification:L500:58s]         "internal/service/testdata/consoleprobe/main.go"
+[verification:L501:58s]       ],
+[verification:L502:58s]       "occurrences": 1,
+[verification:L503:58s]       "review_status": "needs_review"
+[verification:L504:58s]     },
+[verification:L505:58s]     {
+[verification:L506:58s]       "classification": "credential_assignment_candidate",
+[verification:L507:58s]       "object_type": "blob",
+[verification:L508:58s]       "git_oid": "38f721495d554489ca75ebf7e40572ee120e590d",
+[verification:L509:58s]       "paths": [
+[verification:L510:58s]         "src/zero_employee/cli.py"
+[verification:L511:58s]       ],
+[verification:L512:58s]       "occurrences": 1,
+[verification:L513:58s]       "review_status": "needs_review"
+[verification:L514:58s]     },
+[verification:L515:58s]     {
+[verification:L516:58s]       "classification": "credential_assignment_candidate",
+[verification:L517:58s]       "object_type": "blob",
+[verification:L518:58s]       "git_oid": "3e46be5d10a56b09f0d6f089ebdc0d75a22afaeb",
+[verification:L519:58s]       "paths": [
+[verification:L520:58s]         "app/ZEOPlayground/Voice/VoiceReply.swift"
+[verification:L521:58s]       ],
+[verification:L522:58s]       "occurrences": 1,
+[verification:L523:58s]       "review_status": "needs_review"
+[verification:L524:58s]     },
+[verification:L525:58s]     {
+[verification:L526:58s]       "classification": "credential_assignment_candidate",
+[verification:L527:58s]       "object_type": "blob",
+[verification:L528:58s]       "git_oid": "3f1447f60a2c4fa61e7b17675ac4e26cde2949cf",
+[verification:L529:58s]       "paths": [
+[verification:L530:58s]         "internal/service/terminal.go"
+[verification:L531:58s]       ],
+[verification:L532:58s]       "occurrences": 3,
+[verification:L533:58s]       "review_status": "needs_review"
+[verification:L534:58s]     },
+[verification:L535:58s]     {
+[verification:L536:58s]       "classification": "credential_assignment_candidate",
+[verification:L537:58s]       "object_type": "blob",
+[verification:L538:58s]       "git_oid": "41e1873cc7a57d7bf9ce44563aee0916e863f7a7",
+[verification:L539:58s]       "paths": [
+[verification:L540:58s]         "src/zero_employee/cli.py"
+[verification:L541:58s]       ],
+[verification:L542:58s]       "occurrences": 1,
+[verification:L543:58s]       "review_status": "needs_review"
+[verification:L544:58s]     },
+[verification:L545:58s]     {
+[verification:L546:58s]       "classification": "credential_assignment_candidate",
+[verification:L547:58s]       "object_type": "blob",
+[verification:L548:58s]       "git_oid": "431c20419801caa574537d29b9b49d40d29d08b2",
+[verification:L549:58s]       "paths": [
+[verification:L550:58s]         "internal/service/recovery_test.go"
+[verification:L551:58s]       ],
+[verification:L552:58s]       "occurrences": 3,
+[verification:L553:58s]       "review_status": "needs_review"
+[verification:L554:58s]     },
+[verification:L555:58s]     {
+[verification:L556:58s]       "classification": "credential_assignment_candidate",
+[verification:L557:58s]       "object_type": "blob",
+[verification:L558:58s]       "git_oid": "444a2cd282bc3ed03eeda8406402f93028d00fc7",
+[verification:L559:58s]       "paths": [
+[verification:L560:58s]         "internal/lifecycle/capacity_test.go"
+[verification:L561:58s]       ],
+[verification:L562:58s]       "occurrences": 2,
+[verification:L563:58s]       "review_status": "needs_review"
+[verification:L564:58s]     },
+[verification:L565:58s]     {
+[verification:L566:58s]       "classification": "credential_assignment_candidate",
+[verification:L567:58s]       "object_type": "blob",
+[verification:L568:58s]       "git_oid": "4598ac336b07304393b7698f351a85ff745c78a4",
+[verification:L569:58s]       "paths": [
+[verification:L570:58s]         "internal/delivery/app_auth.go"
+[verification:L571:58s]       ],
+[verification:L572:58s]       "occurrences": 5,
+[verification:L573:58s]       "review_status": "needs_review"
+[verification:L574:58s]     },
+[verification:L575:58s]     {
+[verification:L576:58s]       "classification": "credential_assignment_candidate",
+[verification:L577:58s]       "object_type": "blob",
+[verification:L578:58s]       "git_oid": "4dca17ab4a757c06d017c5399653654a6a491c2c",
+[verification:L579:58s]       "paths": [
+[verification:L580:58s]         "internal/delivery/fleet_scope_test.go"
+[verification:L581:58s]       ],
+[verification:L582:58s]       "occurrences": 1,
+[verification:L583:58s]       "review_status": "needs_review"
+[verification:L584:58s]     },
+[verification:L585:58s]     {
+[verification:L586:58s]       "classification": "credential_assignment_candidate",
+[verification:L587:58s]       "object_type": "blob",
+[verification:L588:58s]       "git_oid": "4f0376f840d64ffe0716ee44d8157469e8597acc",
+[verification:L589:58s]       "paths": [
+[verification:L590:58s]         "src/zero_employee/cli.py"
+[verification:L591:58s]       ],
+[verification:L592:58s]       "occurrences": 1,
+[verification:L593:58s]       "review_status": "needs_review"
+[verification:L594:58s]     },
+[verification:L595:58s]     {
+[verification:L596:58s]       "classification": "credential_assignment_candidate",
+[verification:L597:58s]       "object_type": "blob",
+[verification:L598:58s]       "git_oid": "50a795ff6324d6f2359c8f0b78c84fa6cd338c48",
+[verification:L599:58s]       "paths": [
+[verification:L600:58s]         "internal/lifecycle/admission_test.go"
+[verification:L601:58s]       ],
+[verification:L602:58s]       "occurrences": 1,
+[verification:L603:58s]       "review_status": "needs_review"
+[verification:L604:58s]     },
+[verification:L605:58s]     {
+[verification:L606:58s]       "classification": "credential_assignment_candidate",
+[verification:L607:58s]       "object_type": "blob",
+[verification:L608:58s]       "git_oid": "50ae5bf267f1b110b68a9a4486dd2157e5d751bc",
+[verification:L609:58s]       "paths": [
+[verification:L610:58s]         "internal/service/testdata/consoleprobe/main.go"
+[verification:L611:58s]       ],
+[verification:L612:58s]       "occurrences": 1,
+[verification:L613:58s]       "review_status": "needs_review"
+[verification:L614:58s]     },
+[verification:L615:58s]     {
+[verification:L616:58s]       "classification": "credential_assignment_candidate",
+[verification:L617:58s]       "object_type": "blob",
+[verification:L618:58s]       "git_oid": "52961b48a7577a6cedde5607dab888d21999df71",
+[verification:L619:58s]       "paths": [
+[verification:L620:58s]         "src/zero_employee/cli.py"
+[verification:L621:58s]       ],
+[verification:L622:58s]       "occurrences": 1,
+[verification:L623:58s]       "review_status": "needs_review"
+[verification:L624:58s]     },
+[verification:L625:58s]     {
+[verification:L626:58s]       "classification": "credential_assignment_candidate",
+[verification:L627:58s]       "object_type": "blob",
+[verification:L628:58s]       "git_oid": "5609f86c58a6d903d045303a79ce829beaaa528d",
+[verification:L629:58s]       "paths": [
+[verification:L630:58s]         "src/zero_employee/cold_start.py"
+[verification:L631:58s]       ],
+[verification:L632:58s]       "occurrences": 1,
+[verification:L633:58s]       "review_status": "needs_review"
+[verification:L634:58s]     },
+[verification:L635:58s]     {
+[verification:L636:58s]       "classification": "credential_url_candidate",
+[verification:L637:58s]       "object_type": "blob",
+[verification:L638:58s]       "git_oid": "58a03425cba573bf95ef4076da1f4d3f5ef1fadb",
+[verification:L639:58s]       "paths": [
+[verification:L640:58s]         "internal/seatprofile/profile_test.go"
+[verification:L641:58s]       ],
+[verification:L642:58s]       "occurrences": 1,
+[verification:L643:58s]       "review_status": "needs_review"
+[verification:L644:58s]     },
+[verification:L645:58s]     {
+[verification:L646:58s]       "classification": "credential_assignment_candidate",
+[verification:L647:58s]       "object_type": "blob",
+[verification:L648:58s]       "git_oid": "5a14bb6bac6d359bbc93a83b5922079351765983",
+[verification:L649:58s]       "paths": [
+[verification:L650:58s]         "src/zero_employee/cli.py"
+[verification:L651:58s]       ],
+[verification:L652:58s]       "occurrences": 1,
+[verification:L653:58s]       "review_status": "needs_review"
+[verification:L654:58s]     },
+[verification:L655:58s]     {
+[verification:L656:58s]       "classification": "credential_assignment_candidate",
+[verification:L657:58s]       "object_type": "blob",
+[verification:L658:58s]       "git_oid": "5ab1d96e6546961963226e79f746c711ad886fa5",
+[verification:L659:58s]       "paths": [
+[verification:L660:58s]         "src/zero_employee/cli.py"
+[verification:L661:58s]       ],
+[verification:L662:58s]       "occurrences": 1,
+[verification:L663:58s]       "review_status": "needs_review"
+[verification:L664:58s]     },
+[verification:L665:58s]     {
+[verification:L666:58s]       "classification": "credential_assignment_candidate",
+[verification:L667:58s]       "object_type": "blob",
+[verification:L668:58s]       "git_oid": "5c85ea23f742d35150c2a576dbfb159091d6fad7",
+[verification:L669:58s]       "paths": [
+[verification:L670:58s]         "internal/service/terminal.go"
+[verification:L671:58s]       ],
+[verification:L672:58s]       "occurrences": 3,
+[verification:L673:58s]       "review_status": "needs_review"
+[verification:L674:58s]     },
+[verification:L675:58s]     {
+[verification:L676:58s]       "classification": "credential_assignment_candidate",
+[verification:L677:58s]       "object_type": "blob",
+[verification:L678:58s]       "git_oid": "5d03530d9c521d058f1a1570b24c7037d33f2554",
+[verification:L679:58s]       "paths": [
+[verification:L680:58s]         "src/zero_employee/cli.py"
+[verification:L681:58s]       ],
+[verification:L682:58s]       "occurrences": 1,
+[verification:L683:58s]       "review_status": "needs_review"
+[verification:L684:58s]     },
+[verification:L685:58s]     {
+[verification:L686:58s]       "classification": "credential_assignment_candidate",
+[verification:L687:58s]       "object_type": "blob",
+[verification:L688:58s]       "git_oid": "6062ee7b9c3391ec6c6eb2be955cf0824a61dac4",
+[verification:L689:58s]       "paths": [
+[verification:L690:58s]         "internal/service/testdata/consoleprobe/main.go"
+[verification:L691:58s]       ],
+[verification:L692:58s]       "occurrences": 1,
+[verification:L693:58s]       "review_status": "needs_review"
+[verification:L694:58s]     },
+[verification:L695:58s]     {
+[verification:L696:58s]       "classification": "credential_assignment_candidate",
+[verification:L697:58s]       "object_type": "blob",
+[verification:L698:58s]       "git_oid": "617d3942d411861d3d7f2fa4e95903dd927e663d",
+[verification:L699:58s]       "paths": [
+[verification:L700:58s]         "internal/service/testdata/consoleprobe/main.go"
+[verification:L701:58s]       ],
+[verification:L702:58s]       "occurrences": 1,
+[verification:L703:58s]       "review_status": "needs_review"
+[verification:L704:58s]     },
+[verification:L705:58s]     {
+[verification:L706:58s]       "classification": "credential_assignment_candidate",
+[verification:L707:58s]       "object_type": "blob",
+[verification:L708:58s]       "git_oid": "638aeb67189215ded47ca29db4ea2fa3e5894024",
+[verification:L709:58s]       "paths": [
+[verification:L710:58s]         "src/zero_employee/cli.py"
+[verification:L711:58s]       ],
+[verification:L712:58s]       "occurrences": 1,
+[verification:L713:58s]       "review_status": "needs_review"
+[verification:L714:58s]     },
+[verification:L715:58s]     {
+[verification:L716:58s]       "classification": "credential_assignment_candidate",
+[verification:L717:58s]       "object_type": "blob",
+[verification:L718:58s]       "git_oid": "63cd62d3e1ebbe6b92d1498222db269df40f45e1",
+[verification:L719:58s]       "paths": [
+[verification:L720:58s]         "src/zero_employee/cold_start.py"
+[verification:L721:58s]       ],
+[verification:L722:58s]       "occurrences": 1,
+[verification:L723:58s]       "review_status": "needs_review"
+[verification:L724:58s]     },
+[verification:L725:58s]     {
+[verification:L726:58s]       "classification": "credential_assignment_candidate",
+[verification:L727:58s]       "object_type": "blob",
+[verification:L728:58s]       "git_oid": "64d53e009bfc8a631f6d65d64a34bc864cd936f6",
+[verification:L729:58s]       "paths": [
+[verification:L730:58s]         "internal/lifecycle/capacity_test.go"
+[verification:L731:58s]       ],
+[verification:L732:58s]       "occurrences": 2,
+[verification:L733:58s]       "review_status": "needs_review"
+[verification:L734:58s]     },
+[verification:L735:58s]     {
+[verification:L736:58s]       "classification": "credential_assignment_candidate",
+[verification:L737:58s]       "object_type": "blob",
+[verification:L738:58s]       "git_oid": "6502d8032210472f4cd95e5120be23c72722bda7",
+[verification:L739:58s]       "paths": [
+[verification:L740:58s]         "internal/service/testdata/consoleprobe/main.go"
+[verification:L741:58s]       ],
+[verification:L742:58s]       "occurrences": 1,
+[verification:L743:58s]       "review_status": "needs_review"
+[verification:L744:58s]     },
+[verification:L745:58s]     {
+[verification:L746:58s]       "classification": "credential_assignment_candidate",
+[verification:L747:58s]       "object_type": "blob",
+[verification:L748:58s]       "git_oid": "685356d433c2601a0eda58180887665076c3d040",
+[verification:L749:58s]       "paths": [
+[verification:L750:58s]         "internal/service/terminal.go"
+[verification:L751:58s]       ],
+[verification:L752:58s]       "occurrences": 3,
+[verification:L753:58s]       "review_status": "needs_review"
+[verification:L754:58s]     },
+[verification:L755:58s]     {
+[verification:L756:58s]       "classification": "openai_key_shape",
+[verification:L757:58s]       "object_type": "blob",
+[verification:L758:58s]       "git_oid": "687ddc7133682a46eb1bd480eb2ff2420ae30b8a",
+[verification:L759:58s]       "paths": [
+[verification:L760:58s]         "tests/test_cold_start.py"
+[verification:L761:58s]       ],
+[verification:L762:58s]       "occurrences": 2,
+[verification:L763:58s]       "review_status": "needs_review"
+[verification:L764:58s]     },
+[verification:L765:58s]     {
+[verification:L766:58s]       "classification": "credential_assignment_candidate",
+[verification:L767:58s]       "object_type": "blob",
+[verification:L768:58s]       "git_oid": "6ad3004b3b26d8e883b4ced2d48d8cf75a66bd1e",
+[verification:L769:58s]       "paths": [
+[verification:L770:58s]         "src/zero_employee/cli.py"
+[verification:L771:58s]       ],
+[verification:L772:58s]       "occurrences": 1,
+[verification:L773:58s]       "review_status": "needs_review"
+[verification:L774:58s]     },
+[verification:L775:58s]     {
+[verification:L776:58s]       "classification": "credential_assignment_candidate",
+[verification:L777:58s]       "object_type": "blob",
+[verification:L778:58s]       "git_oid": "709572f7ad374238e3c26349ebd1200650377b06",
+[verification:L779:58s]       "paths": [
+[verification:L780:58s]         "app/ZEOPlayground/prepare-local-voice.sh"
+[verification:L781:58s]       ],
+[verification:L782:58s]       "occurrences": 2,
+[verification:L783:58s]       "review_status": "needs_review"
+[verification:L784:58s]     },
+[verification:L785:58s]     {
+[verification:L786:58s]       "classification": "credential_assignment_candidate",
+[verification:L787:58s]       "object_type": "blob",
+[verification:L788:58s]       "git_oid": "75076ef32bc2abbc65add11a2df8db535ee94619",
+[verification:L789:58s]       "paths": [
+[verification:L790:58s]         "app/OperatorTests/OperatorTeamTests.swift"
+[verification:L791:58s]       ],
+[verification:L792:58s]       "occurrences": 1,
+[verification:L793:58s]       "review_status": "needs_review"
+[verification:L794:58s]     },
+[verification:L795:58s]     {
+[verification:L796:58s]       "classification": "credential_assignment_candidate",
+[verification:L797:58s]       "object_type": "blob",
+[verification:L798:58s]       "git_oid": "7745146d8207786b9ec442e96b81dcc7a201eacb",
+[verification:L799:58s]       "paths": [
+[verification:L800:58s]         "src/zero_employee/cli.py"
+[verification:L801:58s]       ],
+[verification:L802:58s]       "occurrences": 1,
+[verification:L803:58s]       "review_status": "needs_review"
+[verification:L804:58s]     },
+[verification:L805:58s]     {
+[verification:L806:58s]       "classification": "credential_assignment_candidate",
+[verification:L807:58s]       "object_type": "blob",
+[verification:L808:58s]       "git_oid": "7747ec7601cb4fedde22c6a5b6bcc940a70a79bb",
+[verification:L809:58s]       "paths": [
+[verification:L810:58s]         "tests/fixtures/sandcastle/probe.json"
+[verification:L811:58s]       ],
+[verification:L812:58s]       "occurrences": 1,
+[verification:L813:58s]       "review_status": "needs_review"
+[verification:L814:58s]     },
+[verification:L815:58s]     {
+[verification:L816:58s]       "classification": "credential_assignment_candidate",
+[verification:L817:58s]       "object_type": "blob",
+[verification:L818:58s]       "git_oid": "77785fb6047fec8b3b3c53813260679abd19064e",
+[verification:L819:58s]       "paths": [
+[verification:L820:58s]         "app/ZEOPlayground/Voice/VoiceReply.swift"
+[verification:L821:58s]       ],
+[verification:L822:58s]       "occurrences": 1,
+[verification:L823:58s]       "review_status": "needs_review"
+[verification:L824:58s]     },
+[verification:L825:58s]     {
+[verification:L826:58s]       "classification": "credential_assignment_candidate",
+[verification:L827:58s]       "object_type": "blob",
+[verification:L828:58s]       "git_oid": "7d18689573e5bbe9129238a6eab1bbc89fa85678",
+[verification:L829:58s]       "paths": [
+[verification:L830:58s]         "internal/lifecycle/codex_allocation_test.go"
+[verification:L831:58s]       ],
+[verification:L832:58s]       "occurrences": 1,
+[verification:L833:58s]       "review_status": "needs_review"
+[verification:L834:58s]     },
+[verification:L835:58s]     {
+[verification:L836:58s]       "classification": "credential_assignment_candidate",
+[verification:L837:58s]       "object_type": "blob",
+[verification:L838:58s]       "git_oid": "8040e89b8da4f41c7eb0200e75fc1d1c58efe2c0",
+[verification:L839:58s]       "paths": [
+[verification:L840:58s]         "app/ZEOPlayground/Voice/VoiceReply.swift"
+[verification:L841:58s]       ],
+[verification:L842:58s]       "occurrences": 1,
+[verification:L843:58s]       "review_status": "needs_review"
+[verification:L844:58s]     },
+[verification:L845:58s]     {
+[verification:L846:58s]       "classification": "credential_assignment_candidate",
+[verification:L847:58s]       "object_type": "blob",
+[verification:L848:58s]       "git_oid": "80c0b834b27fbd1be8b2d08bc2cf629ef1fa3369",
+[verification:L849:58s]       "paths": [
+[verification:L850:58s]         "testdata/python-corpus-sanitized/.zeo/provisioning/receipts/attempt.json"
+[verification:L851:58s]       ],
+[verification:L852:58s]       "occurrences": 1,
+[verification:L853:58s]       "review_status": "needs_review"
+[verification:L854:58s]     },
+[verification:L855:58s]     {
+[verification:L856:58s]       "classification": "credential_assignment_candidate",
+[verification:L857:58s]       "object_type": "blob",
+[verification:L858:58s]       "git_oid": "83e4bb75ff23763ba176daa260d08cc7b87f4e93",
+[verification:L859:58s]       "paths": [
+[verification:L860:58s]         "src/zero_employee/cli.py"
+[verification:L861:58s]       ],
+[verification:L862:58s]       "occurrences": 1,
+[verification:L863:58s]       "review_status": "needs_review"
+[verification:L864:58s]     },
+[verification:L865:58s]     {
+[verification:L866:58s]       "classification": "credential_assignment_candidate",
+[verification:L867:58s]       "object_type": "blob",
+[verification:L868:58s]       "git_oid": "859facb72e3db5a21a4f48656890610bbc44d755",
+[verification:L869:58s]       "paths": [
+[verification:L870:58s]         "internal/lifecycle/admission_reservation_test.go"
+[verification:L871:58s]       ],
+[verification:L872:58s]       "occurrences": 1,
+[verification:L873:58s]       "review_status": "needs_review"
+[verification:L874:58s]     },
+[verification:L875:58s]     {
+[verification:L876:58s]       "classification": "private_key_marker",
+[verification:L877:58s]       "object_type": "commit",
+[verification:L878:58s]       "git_oid": "86c0438becbaf5b0c935977cddcd328031e92594",
+[verification:L879:58s]       "paths": [],
+[verification:L880:58s]       "occurrences": 1,
+[verification:L881:58s]       "review_status": "needs_review"
+[verification:L882:58s]     },
+[verification:L883:58s]     {
+[verification:L884:58s]       "classification": "credential_assignment_candidate",
+[verification:L885:58s]       "object_type": "blob",
+[verification:L886:58s]       "git_oid": "881a80a9148be0434a0edc04b748f1e7f9ad17d4",
+[verification:L887:58s]       "paths": [
+[verification:L888:58s]         "internal/writing/store.go"
+[verification:L889:58s]       ],
+[verification:L890:58s]       "occurrences": 1,
+[verification:L891:58s]       "review_status": "needs_review"
+[verification:L892:58s]     },
+[verification:L893:58s]     {
+[verification:L894:58s]       "classification": "credential_assignment_candidate",
+[verification:L895:58s]       "object_type": "blob",
+[verification:L896:58s]       "git_oid": "92f4be4d13aedd2d6b727c8ac4b93b77ed31d9e2",
+[verification:L897:58s]       "paths": [
+[verification:L898:58s]         "internal/delivery/app_auth_test.go"
+[verification:L899:58s]       ],
+[verification:L900:58s]       "occurrences": 1,
+[verification:L901:58s]       "review_status": "needs_review"
+[verification:L902:58s]     },
+[verification:L903:58s]     {
+[verification:L904:58s]       "classification": "credential_assignment_candidate",
+[verification:L905:58s]       "object_type": "blob",
+[verification:L906:58s]       "git_oid": "931aa37c673cd3423be0d2d61c6229dabb84b7f8",
+[verification:L907:58s]       "paths": [
+[verification:L908:58s]         "internal/delivery/app_auth.go"
+[verification:L909:58s]       ],
+[verification:L910:58s]       "occurrences": 5,
+[verification:L911:58s]       "review_status": "needs_review"
+[verification:L912:58s]     },
+[verification:L913:58s]     {
+[verification:L914:58s]       "classification": "credential_assignment_candidate",
+[verification:L915:58s]       "object_type": "blob",
+[verification:L916:58s]       "git_oid": "94952c0c474a7f507e28c202dcc05f1150ebae2c",
+[verification:L917:58s]       "paths": [
+[verification:L918:58s]         "src/zero_employee/cold_start.py"
+[verification:L919:58s]       ],
+[verification:L920:58s]       "occurrences": 1,
+[verification:L921:58s]       "review_status": "needs_review"
+[verification:L922:58s]     },
+[verification:L923:58s]     {
+[verification:L924:58s]       "classification": "credential_assignment_candidate",
+[verification:L925:58s]       "object_type": "blob",
+[verification:L926:58s]       "git_oid": "96e01bcd982a11286a506e4adc0fbfdc63e14fed",
+[verification:L927:58s]       "paths": [
+[verification:L928:58s]         "src/zero_employee/core.py"
+[verification:L929:58s]       ],
+[verification:L930:58s]       "occurrences": 1,
+[verification:L931:58s]       "review_status": "needs_review"
+[verification:L932:58s]     },
+[verification:L933:58s]     {
+[verification:L934:58s]       "classification": "credential_assignment_candidate",
+[verification:L935:58s]       "object_type": "blob",
+[verification:L936:58s]       "git_oid": "982a6188e307a401a65de7e03a80d057bfa1dfc7",
+[verification:L937:58s]       "paths": [
+[verification:L938:58s]         "src/zero_employee/cli.py"
+[verification:L939:58s]       ],
+[verification:L940:58s]       "occurrences": 1,
+[verification:L941:58s]       "review_status": "needs_review"
+[verification:L942:58s]     },
+[verification:L943:58s]     {
+[verification:L944:58s]       "classification": "credential_assignment_candidate",
+[verification:L945:58s]       "object_type": "blob",
+[verification:L946:58s]       "git_oid": "99edf09bb902f6ce34f18180b4b8a25709c70c59",
+[verification:L947:58s]       "paths": [
+[verification:L948:58s]         "tests/test_cost.py"
+[verification:L949:58s]       ],
+[verification:L950:58s]       "occurrences": 3,
+[verification:L951:58s]       "review_status": "needs_review"
+[verification:L952:58s]     },
+[verification:L953:58s]     {
+[verification:L954:58s]       "classification": "credential_assignment_candidate",
+[verification:L955:58s]       "object_type": "blob",
+[verification:L956:58s]       "git_oid": "9a5848b9fdb9d6a1d7d371ca0cbc3beda3159295",
+[verification:L957:58s]       "paths": [
+[verification:L958:58s]         "src/zero_employee/cli.py"
+[verification:L959:58s]       ],
+[verification:L960:58s]       "occurrences": 1,
+[verification:L961:58s]       "review_status": "needs_review"
+[verification:L962:58s]     },
+[verification:L963:58s]     {
+[verification:L964:58s]       "classification": "credential_assignment_candidate",
+[verification:L965:58s]       "object_type": "blob",
+[verification:L966:58s]       "git_oid": "a16b01a90d29d2e5bdb3beb63be0fa5653564d40",
+[verification:L967:58s]       "paths": [
+[verification:L968:58s]         "internal/service/testdata/consoleprobe/main.go"
+[verification:L969:58s]       ],
+[verification:L970:58s]       "occurrences": 1,
+[verification:L971:58s]       "review_status": "needs_review"
+[verification:L972:58s]     },
+[verification:L973:58s]     {
+[verification:L974:58s]       "classification": "credential_assignment_candidate",
+[verification:L975:58s]       "object_type": "blob",
+[verification:L976:58s]       "git_oid": "a19df3da43d71c75c7d5ad627c68ff581663c9df",
+[verification:L977:58s]       "paths": [
+[verification:L978:58s]         "app/OperatorTests/OperatorTeamTests.swift"
+[verification:L979:58s]       ],
+[verification:L980:58s]       "occurrences": 1,
+[verification:L981:58s]       "review_status": "needs_review"
+[verification:L982:58s]     },
+[verification:L983:58s]     {
+[verification:L984:58s]       "classification": "credential_assignment_candidate",
+[verification:L985:58s]       "object_type": "blob",
+[verification:L986:58s]       "git_oid": "a1a6800e8921f810b0b67cfc6e0e471652877c31",
+[verification:L987:58s]       "paths": [
+[verification:L988:58s]         "src/zero_employee/cli.py"
+[verification:L989:58s]       ],
+[verification:L990:58s]       "occurrences": 1,
+[verification:L991:58s]       "review_status": "needs_review"
+[verification:L992:58s]     },
+[verification:L993:58s]     {
+[verification:L994:58s]       "classification": "credential_assignment_candidate",
+[verification:L995:58s]       "object_type": "blob",
+[verification:L996:58s]       "git_oid": "a1d76a75f7213cd15398d469522dd50ba001e312",
+[verification:L997:58s]       "paths": [
+[verification:L998:58s]         "src/zero_employee/cli.py"
+[verification:L999:58s]       ],
+[verification:L1000:58s]       "occurrences": 1,
+[verification:L1001:58s]       "review_status": "needs_review"
+[verification:L1002:58s]     },
+[verification:L1003:58s]     {
+[verification:L1004:58s]       "classification": "openai_key_shape",
+[verification:L1005:58s]       "object_type": "blob",
+[verification:L1006:58s]       "git_oid": "a202faea61aa5170cb8cd0a6c72d5b9e2651242a",
+[verification:L1007:58s]       "paths": [
+[verification:L1008:58s]         "tests/test_cold_start.py"
+[verification:L1009:58s]       ],
+[verification:L1010:58s]       "occurrences": 2,
+[verification:L1011:58s]       "review_status": "needs_review"
+[verification:L1012:58s]     },
+[verification:L1013:58s]     {
+[verification:L1014:58s]       "classification": "credential_assignment_candidate",
+[verification:L1015:58s]       "object_type": "blob",
+[verification:L1016:58s]       "git_oid": "a4990c9e8038bcd1d60001a36c976c3213373653",
+[verification:L1017:58s]       "paths": [
+[verification:L1018:58s]         "src/zero_employee/cli.py"
+[verification:L1019:58s]       ],
+[verification:L1020:58s]       "occurrences": 1,
+[verification:L1021:58s]       "review_status": "needs_review"
+[verification:L1022:58s]     },
+[verification:L1023:58s]     {
+[verification:L1024:58s]       "classification": "credential_assignment_candidate",
+[verification:L1025:58s]       "object_type": "blob",
+[verification:L1026:58s]       "git_oid": "a60f4653882b64d7283d271a71029d1a86609a2b",
+[verification:L1027:58s]       "paths": [
+[verification:L1028:58s]         "src/zero_employee/cli.py"
+[verification:L1029:58s]       ],
+[verification:L1030:58s]       "occurrences": 1,
+[verification:L1031:58s]       "review_status": "needs_review"
+[verification:L1032:58s]     },
+[verification:L1033:58s]     {
+[verification:L1034:58s]       "classification": "credential_assignment_candidate",
+[verification:L1035:58s]       "object_type": "blob",
+[verification:L1036:58s]       "git_oid": "a6959b69e54925b226b63e64e459055a0597b4a1",
+[verification:L1037:58s]       "paths": [
+[verification:L1038:58s]         "internal/lifecycle/admission_reservation_test.go"
+[verification:L1039:58s]       ],
+[verification:L1040:58s]       "occurrences": 1,
+[verification:L1041:58s]       "review_status": "needs_review"
+[verification:L1042:58s]     },
+[verification:L1043:58s]     {
+[verification:L1044:58s]       "classification": "credential_assignment_candidate",
+[verification:L1045:58s]       "object_type": "blob",
+[verification:L1046:58s]       "git_oid": "a749949868be91514d13fc6d7d304dbdfb8bbeb4",
+[verification:L1047:58s]       "paths": [
+[verification:L1048:58s]         "tests/test_relay_read_view.py"
+[verification:L1049:58s]       ],
+[verification:L1050:58s]       "occurrences": 3,
+[verification:L1051:58s]       "review_status": "needs_review"
+[verification:L1052:58s]     },
+[verification:L1053:58s]     {
+[verification:L1054:58s]       "classification": "credential_assignment_candidate",
+[verification:L1055:58s]       "object_type": "blob",
+[verification:L1056:58s]       "git_oid": "a97e90c93f4315af187285f1515a8acab644fd28",
+[verification:L1057:58s]       "paths": [
+[verification:L1058:58s]         "src/zero_employee/cli.py"
+[verification:L1059:58s]       ],
+[verification:L1060:58s]       "occurrences": 1,
+[verification:L1061:58s]       "review_status": "needs_review"
+[verification:L1062:58s]     },
+[verification:L1063:58s]     {
+[verification:L1064:58s]       "classification": "credential_assignment_candidate",
+[verification:L1065:58s]       "object_type": "blob",
+[verification:L1066:58s]       "git_oid": "ad4ca8253caa226985575988b78044e51d67f581",
+[verification:L1067:58s]       "paths": [
+[verification:L1068:58s]         "tests/test_cold_start.py"
+[verification:L1069:58s]       ],
+[verification:L1070:58s]       "occurrences": 5,
+[verification:L1071:58s]       "review_status": "needs_review"
+[verification:L1072:58s]     },
+[verification:L1073:58s]     {
+[verification:L1074:58s]       "classification": "credential_url_candidate",
+[verification:L1075:58s]       "object_type": "blob",
+[verification:L1076:58s]       "git_oid": "ad4ca8253caa226985575988b78044e51d67f581",
+[verification:L1077:58s]       "paths": [
+[verification:L1078:58s]         "tests/test_cold_start.py"
+[verification:L1079:58s]       ],
+[verification:L1080:58s]       "occurrences": 1,
+[verification:L1081:58s]       "review_status": "needs_review"
+[verification:L1082:58s]     },
+[verification:L1083:58s]     {
+[verification:L1084:58s]       "classification": "github_token_shape",
+[verification:L1085:58s]       "object_type": "blob",
+[verification:L1086:58s]       "git_oid": "ad4ca8253caa226985575988b78044e51d67f581",
+[verification:L1087:58s]       "paths": [
+[verification:L1088:58s]         "tests/test_cold_start.py"
+[verification:L1089:58s]       ],
+[verification:L1090:58s]       "occurrences": 1,
+[verification:L1091:58s]       "review_status": "needs_review"
+[verification:L1092:58s]     },
+[verification:L1093:58s]     {
+[verification:L1094:58s]       "classification": "openai_key_shape",
+[verification:L1095:58s]       "object_type": "blob",
+[verification:L1096:58s]       "git_oid": "ad4ca8253caa226985575988b78044e51d67f581",
+[verification:L1097:58s]       "paths": [
+[verification:L1098:58s]         "tests/test_cold_start.py"
+[verification:L1099:58s]       ],
+[verification:L1100:58s]       "occurrences": 3,
+[verification:L1101:58s]       "review_status": "needs_review"
+[verification:L1102:58s]     },
+[verification:L1103:58s]     {
+[verification:L1104:58s]       "classification": "credential_assignment_candidate",
+[verification:L1105:58s]       "object_type": "blob",
+[verification:L1106:58s]       "git_oid": "ad63c75e94a11d9f8549cac13bc99855afaf134f",
+[verification:L1107:58s]       "paths": [
+[verification:L1108:58s]         "internal/lifecycle/admission_test.go"
+[verification:L1109:58s]       ],
+[verification:L1110:58s]       "occurrences": 1,
+[verification:L1111:58s]       "review_status": "needs_review"
+[verification:L1112:58s]     },
+[verification:L1113:58s]     {
+[verification:L1114:58s]       "classification": "private_key_marker",
+[verification:L1115:58s]       "object_type": "blob",
+[verification:L1116:58s]       "git_oid": "b024eac07e927a45c4a85e839e84adda83205795",
+[verification:L1117:58s]       "paths": [
+[verification:L1118:58s]         "internal/delivery/secret_source_hex_test.go"
+[verification:L1119:58s]       ],
+[verification:L1120:58s]       "occurrences": 2,
+[verification:L1121:58s]       "review_status": "needs_review"
+[verification:L1122:58s]     },
+[verification:L1123:58s]     {
+[verification:L1124:58s]       "classification": "credential_assignment_candidate",
+[verification:L1125:58s]       "object_type": "blob",
+[verification:L1126:58s]       "git_oid": "b03d8df13d45c088f9aead17041950a5c60e7c8b",
+[verification:L1127:58s]       "paths": [
+[verification:L1128:58s]         "src/zero_employee/cli.py"
+[verification:L1129:58s]       ],
+[verification:L1130:58s]       "occurrences": 1,
+[verification:L1131:58s]       "review_status": "needs_review"
+[verification:L1132:58s]     },
+[verification:L1133:58s]     {
+[verification:L1134:58s]       "classification": "credential_assignment_candidate",
+[verification:L1135:58s]       "object_type": "blob",
+[verification:L1136:58s]       "git_oid": "b19e5c819e45d4fb23627302c6a5f6f8f15b9e37",
+[verification:L1137:58s]       "paths": [
+[verification:L1138:58s]         "src/zero_employee/cli.py"
+[verification:L1139:58s]       ],
+[verification:L1140:58s]       "occurrences": 1,
+[verification:L1141:58s]       "review_status": "needs_review"
+[verification:L1142:58s]     },
+[verification:L1143:58s]     {
+[verification:L1144:58s]       "classification": "credential_assignment_candidate",
+[verification:L1145:58s]       "object_type": "blob",
+[verification:L1146:58s]       "git_oid": "b2d78fa899d6feeabee61e19ec227a31141236b7",
+[verification:L1147:58s]       "paths": [
+[verification:L1148:58s]         "scripts/generate_unit2a_golden.py"
+[verification:L1149:58s]       ],
+[verification:L1150:58s]       "occurrences": 1,
+[verification:L1151:58s]       "review_status": "needs_review"
+[verification:L1152:58s]     },
+[verification:L1153:58s]     {
+[verification:L1154:58s]       "classification": "credential_assignment_candidate",
+[verification:L1155:58s]       "object_type": "blob",
+[verification:L1156:58s]       "git_oid": "c50a446502f999158cebe6306760ef94c3156c34",
+[verification:L1157:58s]       "paths": [
+[verification:L1158:58s]         "internal/service/terminal.go"
+[verification:L1159:58s]       ],
+[verification:L1160:58s]       "occurrences": 2,
+[verification:L1161:58s]       "review_status": "needs_review"
+[verification:L1162:58s]     },
+[verification:L1163:58s]     {
+[verification:L1164:58s]       "classification": "credential_assignment_candidate",
+[verification:L1165:58s]       "object_type": "blob",
+[verification:L1166:58s]       "git_oid": "c72a218a146c6ea5923125053477b74c76e9d97a",
+[verification:L1167:58s]       "paths": [
+[verification:L1168:58s]         "internal/writing/store.go"
+[verification:L1169:58s]       ],
+[verification:L1170:58s]       "occurrences": 1,
+[verification:L1171:58s]       "review_status": "needs_review"
+[verification:L1172:58s]     },
+[verification:L1173:58s]     {
+[verification:L1174:58s]       "classification": "credential_assignment_candidate",
+[verification:L1175:58s]       "object_type": "blob",
+[verification:L1176:58s]       "git_oid": "c731c1acfaa1500c748ab45547db5b9bcec3f25c",
+[verification:L1177:58s]       "paths": [
+[verification:L1178:58s]         "internal/service/recovery_test.go"
+[verification:L1179:58s]       ],
+[verification:L1180:58s]       "occurrences": 3,
+[verification:L1181:58s]       "review_status": "needs_review"
+[verification:L1182:58s]     },
+[verification:L1183:58s]     {
+[verification:L1184:58s]       "classification": "credential_assignment_candidate",
+[verification:L1185:58s]       "object_type": "blob",
+[verification:L1186:58s]       "git_oid": "c76a7eb079b4a199299586aac073143669221f8f",
+[verification:L1187:58s]       "paths": [
+[verification:L1188:58s]         "app/ZEOPlayground/Voice/VoiceReply.swift"
+[verification:L1189:58s]       ],
+[verification:L1190:58s]       "occurrences": 1,
+[verification:L1191:58s]       "review_status": "needs_review"
+[verification:L1192:58s]     },
+[verification:L1193:58s]     {
+[verification:L1194:58s]       "classification": "credential_assignment_candidate",
+[verification:L1195:58s]       "object_type": "blob",
+[verification:L1196:58s]       "git_oid": "c9252c82b0b8151a3785cb43e830de574ee04623",
+[verification:L1197:58s]       "paths": [
+[verification:L1198:58s]         "tests/test_app_v0_transaction_check.py"
+[verification:L1199:58s]       ],
+[verification:L1200:58s]       "occurrences": 1,
+[verification:L1201:58s]       "review_status": "needs_review"
+[verification:L1202:58s]     },
+[verification:L1203:58s]     {
+[verification:L1204:58s]       "classification": "credential_assignment_candidate",
+[verification:L1205:58s]       "object_type": "blob",
+[verification:L1206:58s]       "git_oid": "caa2598a11b3dd93e8d620d0255c681ef51f278f",
+[verification:L1207:58s]       "paths": [
+[verification:L1208:58s]         "internal/terminalactivation/team_configuration_test.go"
+[verification:L1209:58s]       ],
+[verification:L1210:58s]       "occurrences": 1,
+[verification:L1211:58s]       "review_status": "needs_review"
+[verification:L1212:58s]     },
+[verification:L1213:58s]     {
+[verification:L1214:58s]       "classification": "credential_assignment_candidate",
+[verification:L1215:58s]       "object_type": "blob",
+[verification:L1216:58s]       "git_oid": "cb7c5a1a35ccd64f84d05dd150098f9b579b365c",
+[verification:L1217:58s]       "paths": [
+[verification:L1218:58s]         "src/zero_employee/cli.py"
+[verification:L1219:58s]       ],
+[verification:L1220:58s]       "occurrences": 1,
+[verification:L1221:58s]       "review_status": "needs_review"
+[verification:L1222:58s]     },
+[verification:L1223:58s]     {
+[verification:L1224:58s]       "classification": "credential_assignment_candidate",
+[verification:L1225:58s]       "object_type": "blob",
+[verification:L1226:58s]       "git_oid": "cbb0abfa010fbb332346fcf0c03c2c93a0635614",
+[verification:L1227:58s]       "paths": [
+[verification:L1228:58s]         "src/zero_employee/cli.py"
+[verification:L1229:58s]       ],
+[verification:L1230:58s]       "occurrences": 1,
+[verification:L1231:58s]       "review_status": "needs_review"
+[verification:L1232:58s]     },
+[verification:L1233:58s]     {
+[verification:L1234:58s]       "classification": "credential_assignment_candidate",
+[verification:L1235:58s]       "object_type": "blob",
+[verification:L1236:58s]       "git_oid": "cd6990ad17198cd179c1a900e25d4e447616702c",
+[verification:L1237:58s]       "paths": [
+[verification:L1238:58s]         "src/zero_employee/cli.py"
+[verification:L1239:58s]       ],
+[verification:L1240:58s]       "occurrences": 1,
+[verification:L1241:58s]       "review_status": "needs_review"
+[verification:L1242:58s]     },
+[verification:L1243:58s]     {
+[verification:L1244:58s]       "classification": "credential_assignment_candidate",
+[verification:L1245:58s]       "object_type": "blob",
+[verification:L1246:58s]       "git_oid": "cfe9103cb3ea6025d198b9b4a9f63acde0965897",
+[verification:L1247:58s]       "paths": [
+[verification:L1248:58s]         "src/zero_employee/cli.py"
+[verification:L1249:58s]       ],
+[verification:L1250:58s]       "occurrences": 1,
+[verification:L1251:58s]       "review_status": "needs_review"
+[verification:L1252:58s]     },
+[verification:L1253:58s]     {
+[verification:L1254:58s]       "classification": "credential_assignment_candidate",
+[verification:L1255:58s]       "object_type": "blob",
+[verification:L1256:58s]       "git_oid": "d41676c5a8da5130af3eea8949fae7dd4cbfe9ef",
+[verification:L1257:58s]       "paths": [
+[verification:L1258:58s]         "app/ZEOPlayground/Voice/VoiceReply.swift"
+[verification:L1259:58s]       ],
+[verification:L1260:58s]       "occurrences": 1,
+[verification:L1261:58s]       "review_status": "needs_review"
+[verification:L1262:58s]     },
+[verification:L1263:58s]     {
+[verification:L1264:58s]       "classification": "credential_assignment_candidate",
+[verification:L1265:58s]       "object_type": "blob",
+[verification:L1266:58s]       "git_oid": "d455a35cc873df4aa3f364495bb98b0092b44b06",
+[verification:L1267:58s]       "paths": [
+[verification:L1268:58s]         "src/zero_employee/cli.py"
+[verification:L1269:58s]       ],
+[verification:L1270:58s]       "occurrences": 1,
+[verification:L1271:58s]       "review_status": "needs_review"
+[verification:L1272:58s]     },
+[verification:L1273:58s]     {
+[verification:L1274:58s]       "classification": "credential_assignment_candidate",
+[verification:L1275:58s]       "object_type": "blob",
+[verification:L1276:58s]       "git_oid": "d8ab9b827b4f88281c37dd5989acdbb262c2cc3c",
+[verification:L1277:58s]       "paths": [
+[verification:L1278:58s]         "tests/test_cost.py"
+[verification:L1279:58s]       ],
+[verification:L1280:58s]       "occurrences": 3,
+[verification:L1281:58s]       "review_status": "needs_review"
+[verification:L1282:58s]     },
+[verification:L1283:58s]     {
+[verification:L1284:58s]       "classification": "credential_assignment_candidate",
+[verification:L1285:58s]       "object_type": "blob",
+[verification:L1286:58s]       "git_oid": "d98c38eb7ab669956cb2d505b7eaabf860a6b094",
+[verification:L1287:58s]       "paths": [
+[verification:L1288:58s]         "src/zero_employee/cli.py"
+[verification:L1289:58s]       ],
+[verification:L1290:58s]       "occurrences": 1,
+[verification:L1291:58s]       "review_status": "needs_review"
+[verification:L1292:58s]     },
+[verification:L1293:58s]     {
+[verification:L1294:58s]       "classification": "credential_assignment_candidate",
+[verification:L1295:58s]       "object_type": "blob",
+[verification:L1296:58s]       "git_oid": "da62081597840387c8545c3086553660aa7d581f",
+[verification:L1297:58s]       "paths": [
+[verification:L1298:58s]         "app/ZEOPlayground/Voice/VoiceReply.swift"
+[verification:L1299:58s]       ],
+[verification:L1300:58s]       "occurrences": 1,
+[verification:L1301:58s]       "review_status": "needs_review"
+[verification:L1302:58s]     },
+[verification:L1303:58s]     {
+[verification:L1304:58s]       "classification": "credential_assignment_candidate",
+[verification:L1305:58s]       "object_type": "blob",
+[verification:L1306:58s]       "git_oid": "de7da99e075ecddadbf1836fe60dd1f6d167a402",
+[verification:L1307:58s]       "paths": [
+[verification:L1308:58s]         "app/ZEOPlayground/Voice/VoiceReply.swift"
+[verification:L1309:58s]       ],
+[verification:L1310:58s]       "occurrences": 1,
+[verification:L1311:58s]       "review_status": "needs_review"
+[verification:L1312:58s]     },
+[verification:L1313:58s]     {
+[verification:L1314:58s]       "classification": "credential_assignment_candidate",
+[verification:L1315:58s]       "object_type": "blob",
+[verification:L1316:58s]       "git_oid": "e177abf00df88388891fba12ecbef4ca45b7bb85",
+[verification:L1317:58s]       "paths": [
+[verification:L1318:58s]         "testdata/python-corpus-sanitized/.zeo/provisioning/bundles/local.toml"
+[verification:L1319:58s]       ],
+[verification:L1320:58s]       "occurrences": 1,
+[verification:L1321:58s]       "review_status": "needs_review"
+[verification:L1322:58s]     },
+[verification:L1323:58s]     {
+[verification:L1324:58s]       "classification": "credential_assignment_candidate",
+[verification:L1325:58s]       "object_type": "blob",
+[verification:L1326:58s]       "git_oid": "e45ab55ce797432356b4cc5d1244cb23cdbb9025",
+[verification:L1327:58s]       "paths": [
+[verification:L1328:58s]         "internal/delivery/app_auth.go"
+[verification:L1329:58s]       ],
+[verification:L1330:58s]       "occurrences": 5,
+[verification:L1331:58s]       "review_status": "needs_review"
+[verification:L1332:58s]     },
+[verification:L1333:58s]     {
+[verification:L1334:58s]       "classification": "credential_assignment_candidate",
+[verification:L1335:58s]       "object_type": "blob",
+[verification:L1336:58s]       "git_oid": "ea3edb5adbaa2d2dbac134ab58d050504fe5afa0",
+[verification:L1337:58s]       "paths": [
+[verification:L1338:58s]         "src/zero_employee/cold_start.py"
+[verification:L1339:58s]       ],
+[verification:L1340:58s]       "occurrences": 1,
+[verification:L1341:58s]       "review_status": "needs_review"
+[verification:L1342:58s]     },
+[verification:L1343:58s]     {
+[verification:L1344:58s]       "classification": "credential_assignment_candidate",
+[verification:L1345:58s]       "object_type": "blob",
+[verification:L1346:58s]       "git_oid": "ea6088a75f6b95bf0ccef31316552af6186bde7e",
+[verification:L1347:58s]       "paths": [
+[verification:L1348:58s]         "src/zero_employee/cli.py"
+[verification:L1349:58s]       ],
+[verification:L1350:58s]       "occurrences": 1,
+[verification:L1351:58s]       "review_status": "needs_review"
+[verification:L1352:58s]     },
+[verification:L1353:58s]     {
+[verification:L1354:58s]       "classification": "credential_assignment_candidate",
+[verification:L1355:58s]       "object_type": "blob",
+[verification:L1356:58s]       "git_oid": "ed18a380dd99e621b8080e7a83230e5ad98b0c38",
+[verification:L1357:58s]       "paths": [
+[verification:L1358:58s]         "src/zero_employee/cli.py"
+[verification:L1359:58s]       ],
+[verification:L1360:58s]       "occurrences": 1,
+[verification:L1361:58s]       "review_status": "needs_review"
+[verification:L1362:58s]     },
+[verification:L1363:58s]     {
+[verification:L1364:58s]       "classification": "credential_assignment_candidate",
+[verification:L1365:58s]       "object_type": "blob",
+[verification:L1366:58s]       "git_oid": "ed93e7ac02748f5d0885e2ec47370941e7e67eca",
+[verification:L1367:58s]       "paths": [
+[verification:L1368:58s]         "src/zero_employee/cli.py"
+[verification:L1369:58s]       ],
+[verification:L1370:58s]       "occurrences": 1,
+[verification:L1371:58s]       "review_status": "needs_review"
+[verification:L1372:58s]     },
+[verification:L1373:58s]     {
+[verification:L1374:58s]       "classification": "credential_assignment_candidate",
+[verification:L1375:58s]       "object_type": "blob",
+[verification:L1376:58s]       "git_oid": "f7e42ffc85a401923ccd73ac8dc94af4ec5b69ad",
+[verification:L1377:58s]       "paths": [
+[verification:L1378:58s]         "app/ZEOPlayground/Voice/VoiceReply.swift"
+[verification:L1379:58s]       ],
+[verification:L1380:58s]       "occurrences": 1,
+[verification:L1381:58s]       "review_status": "needs_review"
+[verification:L1382:58s]     },
+[verification:L1383:58s]     {
+[verification:L1384:58s]       "classification": "credential_assignment_candidate",
+[verification:L1385:58s]       "object_type": "blob",
+[verification:L1386:58s]       "git_oid": "f8ed62db8d6f61ca6d0e142823e5502a2aa3d3ca",
+[verification:L1387:58s]       "paths": [
+[verification:L1388:58s]         "src/zero_employee/cli.py"
+[verification:L1389:58s]       ],
+[verification:L1390:58s]       "occurrences": 1,
+[verification:L1391:58s]       "review_status": "needs_review"
+[verification:L1392:58s]     },
+[verification:L1393:58s]     {
+[verification:L1394:58s]       "classification": "credential_assignment_candidate",
+[verification:L1395:58s]       "object_type": "blob",
+[verification:L1396:58s]       "git_oid": "fd0b9d76d8c49695791b95051e64ac933ad6a60c",
+[verification:L1397:58s]       "paths": [
+[verification:L1398:58s]         "tests/test_cold_start.py"
+[verification:L1399:58s]       ],
+[verification:L1400:58s]       "occurrences": 5,
+[verification:L1401:58s]       "review_status": "needs_review"
+[verification:L1402:58s]     },
+[verification:L1403:58s]     {
+[verification:L1404:58s]       "classification": "credential_url_candidate",
+[verification:L1405:58s]       "object_type": "blob",
+[verification:L1406:58s]       "git_oid": "fd0b9d76d8c49695791b95051e64ac933ad6a60c",
+[verification:L1407:58s]       "paths": [
+[verification:L1408:58s]         "tests/test_cold_start.py"
+[verification:L1409:58s]       ],
+[verification:L1410:58s]       "occurrences": 1,
+[verification:L1411:58s]       "review_status": "needs_review"
+[verification:L1412:58s]     },
+[verification:L1413:58s]     {
+[verification:L1414:58s]       "classification": "github_token_shape",
+[verification:L1415:58s]       "object_type": "blob",
+[verification:L1416:58s]       "git_oid": "fd0b9d76d8c49695791b95051e64ac933ad6a60c",
+[verification:L1417:58s]       "paths": [
+[verification:L1418:58s]         "tests/test_cold_start.py"
+[verification:L1419:58s]       ],
+[verification:L1420:58s]       "occurrences": 1,
+[verification:L1421:58s]       "review_status": "needs_review"
+[verification:L1422:58s]     },
+[verification:L1423:58s]     {
+[verification:L1424:58s]       "classification": "openai_key_shape",
+[verification:L1425:58s]       "object_type": "blob",
+[verification:L1426:58s]       "git_oid": "fd0b9d76d8c49695791b95051e64ac933ad6a60c",
+[verification:L1427:58s]       "paths": [
+[verification:L1428:58s]         "tests/test_cold_start.py"
+[verification:L1429:58s]       ],
+[verification:L1430:58s]       "occurrences": 3,
+[verification:L1431:58s]       "review_status": "needs_review"
+[verification:L1432:58s]     },
+[verification:L1433:58s]     {
+[verification:L1434:58s]       "classification": "credential_assignment_candidate",
+[verification:L1435:58s]       "object_type": "blob",
+[verification:L1436:58s]       "git_oid": "fe61c105bcdb0c112b0cad52cc4944f0f753904a",
+[verification:L1437:58s]       "paths": [
+[verification:L1438:58s]         "internal/delivery/github_client_test.go"
+[verification:L1439:58s]       ],
+[verification:L1440:58s]       "occurrences": 2,
+[verification:L1441:58s]       "review_status": "needs_review"
+[verification:L1442:58s]     }
+[verification:L1443:58s]   ]
+[verification:L1444:58s] }
+

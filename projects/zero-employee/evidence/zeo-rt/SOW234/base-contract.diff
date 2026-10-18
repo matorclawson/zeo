@@ -1,0 +1,55 @@
+diff --git a/contract/broker-contract-v1.md b/contract/broker-contract-v1.md
+index e47a0ff..dcea8a4 100644
+--- a/contract/broker-contract-v1.md
++++ b/contract/broker-contract-v1.md
+@@ -1,10 +1,13 @@
+ # ZEOconnect Broker contract, version 1
+ 
+-**Version:** `1.4.0`. **Status:** FROZEN on the merge of this text. Build
++**Version:** `1.4.1`. **Status:** FROZEN on the merge of this text. Build
+ against it. `1.0.0` (FROZEN 2026-10-08), `1.1.0` (pinned at `40fd33ff`),
+-`1.2.0` (pinned at `31da8bda`), `1.2.1` (pinned at `707bb91b`) and `1.2.2`
+-(pinned at `243409bc`) remain valid. `1.3.0` is reserved for the billed
+-computation class, which is cleared and awaiting the operator's ruling.
++`1.2.0` (pinned at `31da8bda`), `1.2.1` (pinned at `707bb91b`), `1.2.2`
++(pinned at `243409bc`) and `1.4.0` (pinned at `c134661e`) remain valid.
++`1.3.0` is reserved for the billed computation class, which the operator
++approved on 2026-10-12 and which freezes next. `1.4.1` adds PRs on gold
++through `mator-pr` and the `github-pr-provider` capability. Its text is the
++companion file `contract/broker-contract-v1-github-pr.md`.
+ `1.4.0` adds the GitHub keymaster and ZEO-RT's front door. Its text is the
+ companion file `contract/broker-contract-v1-github-keymaster.md`, which is
+ part of v1 and pinned with this one. This file gains only §3's capability
+@@ -105,6 +108,18 @@ zeocore's Z5 ruling on org #787.
+   - zeonewsroom: `ans_fd3258559c78fff5`;
+   - RT: `ans_704f702dffdc2480`.
+ 
++  The pin is announced only from this text's merge commit.
++- **`1.4.1`**: PRs on gold through `mator-pr`, a PR-only App (App ID 5280408)
++  whose key is in the holder (the operator's option A). The companion file
++  `contract/broker-contract-v1-github-pr.md` holds its text, its freeze record
++  and Annex B's `zeoconnect:1.4.1` schemas.
++  - The cleared draft is draft 5 (org `660f15dd`, sha256 `525e22c4…`).
++  - RT cleared it (`ans_ca4c5d9c5caa567b`), as did zeonewsroom
++    (`ans_e22b8eae3dc7e24e`), the zeocore seat (`ans_7266b0c6724179c2`) and
++    the Architect (`ans_9bf8faebd199f8fd`).
++  - The keymaster part (1.4.0) is unchanged.
++  - Here, §3 names the `github-pr-provider` token.
++
+   The pin is announced only from this text's merge commit.
+ - **`1.4.0`**: the GitHub keymaster (contract proposal 1.4, eighteen drafts
+   over mailbox review). The companion file holds its text, its freeze record
+@@ -233,9 +248,10 @@ The text is marked in three ways:
+   - a repeated header is read as one list.
+ 
+   The known tokens are `stopped-code` (§9), `expected-binding` (§6a) and,
+-  from 1.4.0, `github-keymaster` (the companion file's §4 and annex A). A
+-  client may declare a capability statically, on every request, only if it
+-  fully implements it.
++  from 1.4.0, `github-keymaster` (the keymaster part's §4 and annex A),
++  and from 1.4.1, `github-pr-provider` (the PR part's §6, declared together
++  with `github-keymaster`). A client may declare a capability statically, on
++  every request, only if it fully implements it.
+ 
+   **Tokens are exact and case-sensitive (1.2.1).** A body carrying `expect`
+   without a recognised `expected-binding` token is refused with 422. Unknown

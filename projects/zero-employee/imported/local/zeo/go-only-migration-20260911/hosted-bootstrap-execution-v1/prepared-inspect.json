@@ -1,0 +1,206 @@
+[
+    {
+        "Id": "bf8d768d1afac3e0ab46c71972719558d9b6d7614b7df4564d6e7761f238deab",
+        "Created": "2026-09-12T11:29:46.492868742Z",
+        "Path": "/bin/bash",
+        "Args": [
+            "-c",
+            "set -euo pipefail\numask 077\ntest \"$(id -u)\" -eq 0\ntest ! -e /etc/zeo\ntest ! -e /usr/local/lib/zeo-ci-policy\nprintf '%s  /run/payload.tar.gz\\n' 1bfb547f0ed22e9741cfacbe7a15bd8496c98a5dad2d96076808f670163465e7 | sha256sum -c -\nmkdir -m 0700 /run/hosted-bootstrap-inputs\ntar -xzf /run/payload.tar.gz -C /run/hosted-bootstrap-inputs\ncd /run/hosted-bootstrap-inputs\nprintf '%s  zeo\\n%s  cipolicygate-fixture.test\\n%s  source-checkout.tar.gz\\n' 4500b7d9485274ed3267aa6410450b254fa0dc36f90a004d2dcd5be42f1de3e4 cc5bedac800098c27ea7ec5bdf2e03cef724b9308e6b6e0fe14c6fcd98a62518 0a4f699ca757f61bb78861f111778bc01d7760958d9039dca80a7736ed7da1d7 | sha256sum -c -\ntar -xzf source-checkout.tar.gz\nprintf '%s\\n' 129d107e8040deba2ef50dcaa5c6d3871e25ed81 > /run/zeo-hosted-bootstrap-source-v1\ncd source/internal/cipolicygate\nexec env -i PATH=/usr/local/go/bin:/usr/bin:/bin HOME=/nonexistent-hosted-fixture LC_ALL=C GOTOOLCHAIN=local ZEO_HOSTED_BOOTSTRAP_ISOLATED=disposable-root-container-v1 ZEO_HOSTED_BOOTSTRAP_CANDIDATE=/run/hosted-bootstrap-inputs/zeo ZEO_HOSTED_BOOTSTRAP_CANDIDATE_SHA256=4500b7d9485274ed3267aa6410450b254fa0dc36f90a004d2dcd5be42f1de3e4 go tool test2json -p github.com/zeroemployeeorg/zero-employee/internal/cipolicygate -t /run/hosted-bootstrap-inputs/cipolicygate-fixture.test -test.run '^TestHostedBootstrapGeneratedShellAndRootCLIQualification$' -test.count=1 -test.v=test2json\n"
+        ],
+        "State": {
+            "Status": "created",
+            "Running": false,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 0,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "0001-01-01T00:00:00Z",
+            "FinishedAt": "0001-01-01T00:00:00Z"
+        },
+        "Image": "sha256:ba9cbfa014e2aa62a40f7b82c85212d5238f634df64da189d346686bacbdf64a",
+        "ResolvConfPath": "",
+        "HostnamePath": "",
+        "HostsPath": "",
+        "LogPath": "",
+        "Name": "/zeo-hosted-bootstrap-129d107-20260912-v1",
+        "RestartCount": 0,
+        "Driver": "overlayfs",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": null,
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {}
+            },
+            "NetworkMode": "none",
+            "PortBindings": {},
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": [
+                "CAP_CHOWN",
+                "CAP_DAC_OVERRIDE",
+                "CAP_FOWNER"
+            ],
+            "CapDrop": [
+                "ALL"
+            ],
+            "CgroupnsMode": "private",
+            "Dns": null,
+            "DnsOptions": [],
+            "DnsSearch": [],
+            "ExtraHosts": null,
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": [
+                "no-new-privileges:true"
+            ],
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 1073741824,
+            "NanoCpus": 2000000000,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": [],
+            "BlkioDeviceReadBps": [],
+            "BlkioDeviceWriteBps": [],
+            "BlkioDeviceReadIOps": [],
+            "BlkioDeviceWriteIOps": [],
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": [],
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 2147483648,
+            "MemorySwappiness": null,
+            "OomKillDisable": false,
+            "PidsLimit": 128,
+            "Ulimits": [],
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "MaskedPaths": [
+                "/proc/acpi",
+                "/proc/asound",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/sys/devices/virtual/powercap",
+                "/sys/firmware"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "Storage": {
+            "RootFS": {
+                "Snapshot": {
+                    "Name": "overlayfs"
+                }
+            }
+        },
+        "Mounts": [],
+        "Config": {
+            "Hostname": "bf8d768d1afa",
+            "Domainname": "",
+            "User": "0:0",
+            "AttachStdin": false,
+            "AttachStdout": true,
+            "AttachStderr": true,
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "PATH=/go/bin:/usr/local/go/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "GOLANG_VERSION=1.27.0",
+                "GOTOOLCHAIN=local",
+                "GOPATH=/go"
+            ],
+            "Cmd": [
+                "/bin/bash",
+                "-c",
+                "set -euo pipefail\numask 077\ntest \"$(id -u)\" -eq 0\ntest ! -e /etc/zeo\ntest ! -e /usr/local/lib/zeo-ci-policy\nprintf '%s  /run/payload.tar.gz\\n' 1bfb547f0ed22e9741cfacbe7a15bd8496c98a5dad2d96076808f670163465e7 | sha256sum -c -\nmkdir -m 0700 /run/hosted-bootstrap-inputs\ntar -xzf /run/payload.tar.gz -C /run/hosted-bootstrap-inputs\ncd /run/hosted-bootstrap-inputs\nprintf '%s  zeo\\n%s  cipolicygate-fixture.test\\n%s  source-checkout.tar.gz\\n' 4500b7d9485274ed3267aa6410450b254fa0dc36f90a004d2dcd5be42f1de3e4 cc5bedac800098c27ea7ec5bdf2e03cef724b9308e6b6e0fe14c6fcd98a62518 0a4f699ca757f61bb78861f111778bc01d7760958d9039dca80a7736ed7da1d7 | sha256sum -c -\ntar -xzf source-checkout.tar.gz\nprintf '%s\\n' 129d107e8040deba2ef50dcaa5c6d3871e25ed81 > /run/zeo-hosted-bootstrap-source-v1\ncd source/internal/cipolicygate\nexec env -i PATH=/usr/local/go/bin:/usr/bin:/bin HOME=/nonexistent-hosted-fixture LC_ALL=C GOTOOLCHAIN=local ZEO_HOSTED_BOOTSTRAP_ISOLATED=disposable-root-container-v1 ZEO_HOSTED_BOOTSTRAP_CANDIDATE=/run/hosted-bootstrap-inputs/zeo ZEO_HOSTED_BOOTSTRAP_CANDIDATE_SHA256=4500b7d9485274ed3267aa6410450b254fa0dc36f90a004d2dcd5be42f1de3e4 go tool test2json -p github.com/zeroemployeeorg/zero-employee/internal/cipolicygate -t /run/hosted-bootstrap-inputs/cipolicygate-fixture.test -test.run '^TestHostedBootstrapGeneratedShellAndRootCLIQualification$' -test.count=1 -test.v=test2json\n"
+            ],
+            "Image": "sha256:ba9cbfa014e2aa62a40f7b82c85212d5238f634df64da189d346686bacbdf64a",
+            "Volumes": null,
+            "WorkingDir": "/go",
+            "Entrypoint": null,
+            "Labels": {}
+        },
+        "NetworkSettings": {
+            "SandboxID": "",
+            "SandboxKey": "",
+            "Ports": {},
+            "Networks": {
+                "none": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": null,
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "",
+                    "EndpointID": "",
+                    "Gateway": "",
+                    "IPAddress": "",
+                    "MacAddress": "",
+                    "IPPrefixLen": 0,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": null
+                }
+            }
+        },
+        "ImageManifestDescriptor": {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "digest": "sha256:ba9cbfa014e2aa62a40f7b82c85212d5238f634df64da189d346686bacbdf64a",
+            "size": 4052,
+            "platform": {
+                "architecture": "arm64",
+                "os": "linux"
+            }
+        }
+    }
+]

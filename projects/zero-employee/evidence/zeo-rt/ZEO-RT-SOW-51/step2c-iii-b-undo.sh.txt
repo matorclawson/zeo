@@ -1,0 +1,8 @@
+sudo /bin/bash <<'UNDO2CIIIB'
+# Undo for 2c-iii-b: moves the runtime's records copy to a root-only archive; nothing is deleted.
+[ "$(scutil --get LocalHostName)" = "Mac-mini" ] || { echo "STOP: this is not matormini ($(scutil --get LocalHostName)); run it in ssh rodbot@mac-mini"; exit 1; }
+[ "$(id -u)" = 0 ] || { echo "STOP: not running as root"; exit 1; }
+A=/Users/Shared/zeo-runtime-records-archive; C=/Users/zeo-runtime/runtime/records
+if [ -e $C ]; then mkdir -p $A && chown root:wheel $A && chmod 700 $A && mv $C $A/records-$(date -u +%Y%m%dT%H%M%SZ) && echo "== moved $C to $A"; else echo "== no $C"; fi
+ls -la /Users/zeo-runtime/runtime | head -20
+UNDO2CIIIB

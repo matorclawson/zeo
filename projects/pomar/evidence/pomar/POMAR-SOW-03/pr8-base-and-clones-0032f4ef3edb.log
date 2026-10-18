@@ -1,0 +1,51 @@
+# PR 8' live: base build and clone-backed attempts, head 0032f4ef3edbcfcd3b79518a2390b16b58179026, 2026-09-24T04:37:04Z
+{  "com.apple.security.virtualization" => true}
+$ pomar base build
+base sha256:4220c5d84f685eb34a728d389bab47674b46f433b5218ae9a75a5fbd5e0be724: built at <home>/zeo/pomar-data/bases/4220c5d84f685eb34a728d389bab47674b46f433b5218ae9a75a5fbd5e0be724/rootfs.ext4
+real 131.99
+user 130.00
+sys 1.22
+# exit 0
+$ ls -la base dir
+drwx------ 160 .
+drwx------ 96 ..
+-r--r--r-- 2147483648 rootfs.ext4
+-r-------- 65 rootfs.sha256
+-rw------- 11 verified-boot
+$ du -h (allocated) and logical size of the base
+917M
+2147483648 bytes logical
+recorded sha256: 3c7674354d5028f8d7a1e572d9222b8c116a77a9196906c4a2c9b31bc75eb9c8
+verified-boot: 1790211316  (kern.boottime sec: 876591)
+
+## clone-backed attempts (base present, so the manager passes --base)
+== c1: phase=exited, wall 2 s from start request to exit
+   status.json: {"attempt":"c1","bytes_written_approx":"315392","clone_ms":"0","exit_code":"0","phase":"exited","pid":"76362","time":"2026-09-24T04:39:35Z"}
+   output: clone-ok 6.18.35 
+== c2: phase=exited, wall 1 s from start request to exit
+   status.json: {"attempt":"c2","bytes_written_approx":"105340928","clone_ms":"0","exit_code":"0","phase":"exited","pid":"76391","time":"2026-09-24T04:39:36Z"}
+   output: -rw-r--r-- 1 root root 104857600 Sep 24 04:39 /root/fill wrote-100MiB 
+$ pomar venue status (during: store/containers should be empty after exits)
+  volume cache mirror-zeoconnect created path=mirrors/zeoconnect.git
+  volume cache mirror-zero-employee created path=mirrors/zero-employee.git
+  volume cache tmp created path=tmp
+unaccounted: 0
+
+## cleanup
+removed c1
+removed c2
+store/containers entries: 0
+VM processes: none
+manager stopped: yes
+$ pomar venue status
+fill: 61% (limit 85%, heavy work allowed)
+open objects: 7
+  image cache base-4220c5d84f68 created path=bases/4220c5d84f685eb34a728d389bab47674b46f433b5218ae9a75a5fbd5e0be724
+  image cache image-store created path=store
+  image cache kernel created path=kernels/vmlinux-6.18.35-197-debug
+  volume cache manager created path=manager
+  volume cache mirror-zeoconnect created path=mirrors/zeoconnect.git
+  volume cache mirror-zero-employee created path=mirrors/zero-employee.git
+  volume cache tmp created path=tmp
+unaccounted: 0
+# exit 0

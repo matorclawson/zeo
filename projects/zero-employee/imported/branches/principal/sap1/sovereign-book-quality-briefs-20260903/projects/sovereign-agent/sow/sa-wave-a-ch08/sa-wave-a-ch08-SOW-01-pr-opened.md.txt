@@ -1,0 +1,159 @@
+---
+sow: sa-wave-a-ch08
+project: sovereign-agent
+rev: a
+n: 1
+schema_rev: 17
+incarnation: 51eb05eb
+created: 2026-09-04
+updated: 2026-09-04
+supersedes:
+requested_by: "Spawn brief to stream sa-wave-a-ch08: improve book/ch08_the_store_becomes_a_catalog (score 81/90, second-lowest of 13) per sap1's Wave A directive (zeroemployeeorg/org issue #377, projects/sovereign-agent/briefs/BOOK-SCORE-OPTIMIZATION-DIRECTIVE-2026-09-03.md), depth/practice focus (visuals capped by the known RULING-226 caption gap), grounded claims, falsifiable exercises, no padding or gaming, run this repo's verification gates clean, open a PR without merging"
+status: HANDOVER
+lifecycle: HANDOVER
+sow_repo: rodriveracom/org-zeroemployeeorg
+sow_worktree: /Users/rodbot/code/zeroemployeeorg/org
+work_repo: profrodai/sovereign-agent
+work_worktree: /Users/rodbot/code/zeroemployeeorg/sovereign-agent
+branch: stream/sa-wave-a-ch08-2026-09-04
+last_host: rodbot-desktop
+last_head_sow_repo: n/a — no org-repo commits made by this stream beyond its own SOW files
+last_head_work_repo: 68fa45cdb08bb6fe55c5c88bddb5f5055370a63a
+issue_first: false
+standdown_cause: DOD-MET
+standdown_ground: "Task was improve-and-open-PR-only, not merge (RULING-372: workers don't merge to main). PR #76 opened against profrodai/sovereign-agent main from a clean branch off f37581a3 (the exact SHA the spawn brief named, verified as an ancestor of origin/main before branching), MERGEABLE, make verify clean three times (twice manually across the editing session, once independently via the pre-push hook's own full gate re-run at push time). Nothing further for this stream to do until a reviewing seat (Sparring sas5 or Master sam3) acts on PR #76."
+next_three_acts: ["Sparring (sovereign-agent) sas5 reviews PR #76 at its exact head 68fa45cdb08bb6fe55c5c88bddb5f5055370a63a against production bytes per the pre-stated Wave A bar, same discipline as PR #75's review", "Master (sovereign-agent) sam3 independently re-verifies this stream's make-verify, word-count, and diagram-parse claims before any merge decision", "Ch10 is next in the Wave A order (ch02, ch08, ch10, ch07) per the directive's FIRST PACKET ORDER; ch02's rubric/pipeline gap flag (figure captions structurally unreachable under derive-book.mjs) still stands unresolved and applies identically here — not re-litigated, just re-confirmed present"]
+ledger:
+  - claim: directive-and-baseline-verified-against-live-corpus-not-trusted-from-spawn-paraphrase
+    state: FINDING
+    commit: n/a — recon only
+    check: "Spawn brief named org issue #377 and a briefs path in 'the org repo' without specifying which of two live org corpora on this host (profrodai/org vs zeroemployeeorg/org) — checked both. profrodai/org has NO projects/sovereign-agent/ directory and NO matching brief at all on origin/main. zeroemployeeorg/org DOES: projects/sovereign-agent/briefs/BOOK-SCORE-OPTIMIZATION-DIRECTIVE-2026-09-03.md, committed at 50ed737c and confirmed present on origin/main, naming ch08's baseline as 81/90 (second-lowest after ch02's 80) and Wave A order ch02/ch08/ch10/ch07 -- exact match to the spawn brief's numbers. Read directly, not paraphrased."
+    gate: "git show against zeroemployeeorg/org origin/main (fetched fresh) at the exact committed brief path; cross-checked against profrodai/org's origin/main (also fetched fresh) which does not carry it"
+  - claim: rubric-mechanics-read-from-real-instrument-at-origin-main-not-a-stale-local-checkout
+    state: FINDING
+    commit: n/a — recon only, profrod-site checkout untouched
+    check: "This host's local profrodai/profrod-site checkout is on a DIVERGED branch (local HEAD c83795d, a different lineage from a locally-merged PR #18) that is NOT an ancestor of origin/main (816af07) and is missing scripts/content-lint/book-score.mjs entirely on disk -- a real trap that initially produced a false 'the rubric doesn't match the brief' finding. Corrected by reading exclusively via `git show origin/main:<path>` after `git fetch origin main`, never trusting the checked-out working tree. Confirmed BOOK_SCORE_WEIGHTS (depth 0.2/pedagogy 0.22/practice 0.22/visuals 0.16/seo 0.1/craft 0.1), the exact scoreBook() formula in book-score.mjs, and BOOK config (chapterWords idealMin 4000/idealMax 7000/hardMin 1800/hardMax 9000, wordsPerFigure 2000, minimumFigures 2, maxProseWall 300) all at origin/main 816af07909b03f4bbd75b82319089f5c93f61f44 -- exact match to the spawn brief's stated weights."
+    gate: "git show origin/main:scripts/content-lint/book-score.mjs and :config.mjs directly, after git fetch origin main; local working-tree divergence noted and worked around, not silently trusted"
+  - claim: ch08-scope-boundary-with-ch09-ch10-read-and-respected
+    state: FINDING
+    commit: n/a — recon only
+    check: "book/ch08_the_store_becomes_a_catalog/INSTRUCTOR.md's own stated teaching intent (lines 5-13) says the chapter is deliberately narrow -- 'no sale, no signal, and no governed work yet in the picture' -- deferring those to Chapters 9-11. Read ch09_each_product_has_its_own_threshold/README.md and ch10_one_signal_wakes_one_need/README.md in full: ch09 owns the sale-trace-with-threshold mechanism (record_sale, five writes, one transaction), ch10 owns the signal-to-SKU-binding trace (store_wake_gate). The new 'Break it' section added by this stream stays inside ch08's own seeding/validation-integrity lane -- no sale, no signal -- so it does not duplicate either downstream chapter's mechanism."
+    gate: "direct reads of book/ch08.../INSTRUCTOR.md, book/ch09.../README.md, book/ch10.../README.md at sovereign-agent HEAD before drafting any new section"
+  - claim: mutation-behavior-verified-by-standalone-execution-before-embedding-in-chapter
+    state: SHIPPED
+    commit: "profrodai/sovereign-agent@68fa45cdb08bb6fe55c5c88bddb5f5055370a63a"
+    check: "Dry-ran both the real seed_catalog's refusal path and the mutated seed_catalog_missing_duplicate_check (duplicate-SKU check deleted, every other line copied verbatim from src/reference_organizations/store/__init__.py) standalone via `uv run python` before committing, capturing real stdout: real function refuses with 'duplicate SKUs in catalog: [...]' and 0 rows written; mutated function does NOT raise, returns a 3-tuple, but only 2 actual product rows exist in the database with SKU-TEA's data silently overwritten by the later duplicate entry. Then ran scripts/verify_book_snippets.py against the full committed chapter -- ch08 reports '7 python block(s), 7 text-pair(s) checked -- ok' (up from 5/5), and the full-repo run reports 'book snippets sound: 13 chapters, 95 python block(s) executed, 85 text-pair(s) checked, all matched'."
+    gate: "uv run python scripts/verify_book_snippets.py -- exit 0, exact stdout match asserted by the tool itself, not eyeballed"
+  - claim: new-regression-test-file-covers-a-real-previously-untested-gap
+    state: SHIPPED
+    commit: "profrodai/sovereign-agent@68fa45cdb08bb6fe55c5c88bddb5f5055370a63a"
+    check: "grep -rn seed_catalog tests/ before adding any test showed seed_catalog was used ONLY as setup scaffolding in tests/test_store_multi_sku.py (the Unit 11 isolation matrix) -- zero tests exercised seed_catalog's own validation contract (cardinality refusal, duplicate-SKU refusal, zero-rows-on-refusal) directly. Added tests/test_store_catalog_seeding.py (4 tests) scoped precisely to that gap, kept separate from test_store_multi_sku.py's stated isolation-matrix scope. All 4 new tests plus all 10 existing test_store_multi_sku.py tests pass (16/16); full suite 440 passed."
+    gate: "uv run python -m pytest tests/test_store_catalog_seeding.py tests/test_store_multi_sku.py -v -- 16 passed; make verify's own pytest run -- 440 passed, 10 deselected"
+  - claim: all-three-mermaid-diagrams-parse-clean-against-the-real-rendering-package
+    state: SHIPPED
+    commit: "profrodai/sovereign-agent@68fa45cdb08bb6fe55c5c88bddb5f5055370a63a"
+    check: "Wrote a throwaway jsdom+mermaid.parse() script mirroring profrod-site's own scripts/check-book-diagrams.mjs method exactly, ran it from inside the profrod-site checkout (for correct node_modules resolution) against each of the three diagrams extracted from the final, ruff-formatted chapter file, deleted the scratch script immediately after each use -- no profrod-site file left changed, confirmed by `git status --short` returning empty after every use. All 3 diagrams (1 pre-existing erDiagram, 2 new flowcharts) returned OK."
+    gate: "node .scratch-mermaid-check.mjs <path> -- 'OK: <path>' per diagram, script removed same command sequence, git status --short empty in profrod-site after each use"
+  - claim: prose-wall-exceeding-300-words-found-and-fixed-before-finalizing
+    state: SHIPPED
+    commit: "profrodai/sovereign-agent@68fa45cdb08bb6fe55c5c88bddb5f5055370a63a"
+    check: "A regex-based approximation of BOOK.maxProseWall's real algorithm (headings/code/tables/images/directives reset the counter) flagged two segments over the 300-word cap during drafting: the ER-diagram caption (412 words after a first overlong draft) and the 'Break it' section's payoff paragraphs (382 words). Fixed both by trimming the caption and moving a tangential claim to its own paragraph, and by inserting a genuinely informative markdown table (mutation before/after comparison) as a real visual-unit break rather than a decorative insert. Re-measured after each fix: 309 words (the recall-question list, comparable to ch02's own 358-word recall section which already passed review) and no residual >300 flag elsewhere."
+    gate: "python3 regex-based wall estimator, run after each edit round; cross-checked ch02's own already-reviewed 'Explain it back' section length (358 words) as a same-book precedent for the remaining 309-word reading"
+  - claim: coverage-manifest-entry-passes-its-own-strict-verifier
+    state: SHIPPED
+    commit: "profrodai/sovereign-agent@68fa45cdb08bb6fe55c5c88bddb5f5055370a63a"
+    check: "First manifest edit failed scripts/verify_book_depth.py's exact-substring break_evidence check (an invented combined string that did not appear verbatim in the README). Fixed by citing an exact substring that IS present ('actual product rows in the database: 2'). Re-ran -- 'book depth sound: 12 chapter(s) at full depth verified, 1 tour chapter(s) verified, 0 pending, 2 explicit known gap(s) on record', BOOK-DEPTH-COMPLETE chapters=13."
+    gate: "uv run python scripts/verify_book_depth.py -- exit 0, exact printed summary"
+  - claim: word-count-and-figure-ratio-checked-against-real-formula-after-every-round-not-guessed-once
+    state: FINDING
+    commit: n/a — measurement only
+    check: "Chapter word count (regex \\b[\\w']+\\b over full file, matching parse.mjs's wordCount()) went 2879 -> 4439, landing inside the rubric's chapterWords idealMin/idealMax band (4000-7000) with 439 words of deliberate margin. Figure count went 1 -> 3 against a recommendedFigures of max(2, ceil(words/2000)) = 3 at the final word count -- a third figure was added specifically because growing words past 4000 raised recommendedFigures from 2 to 3, computed and compared numerically before deciding to add it (not decided by feel), and it replaces prose (the rename scenario's counterfactual) rather than existing purely for count."
+    gate: "python3 word-count and figure-count scripts replicating parse.mjs's/book-score.mjs's exact formulas, run after every edit round"
+  - claim: verbatim-quote-corrected-before-finalizing-not-left-as-a-plausible-paraphrase
+    state: SELF-CORRECTION
+    commit: "profrodai/sovereign-agent@68fa45cdb08bb6fe55c5c88bddb5f5055370a63a"
+    check: "An early draft of the effects.subject/signals.subject_ref edge-case paragraph both (a) guessed an unverified rationale ('built in different units against different immediate needs') for why the two columns are named differently, and (b) mis-quoted database.py's MIGRATION_7 comment inside quote marks as 'so the schema says what the docstring claimed' when the real text reads 'make the schema say what the docstring claimed.' Both caught by re-reading the actual source (git grep for subject_ref showing it is a Pydantic field with NO matching SQL column, and MIGRATION_7's real comment text) before finalizing, matching the ch02 review's own lesson: read citations back against the actual source word-for-word, don't paraphrase from memory. Rewritten to state only what MIGRATION_7's real comment and the real table schemas support."
+    gate: "grep -n subject_ref src/sovereign_agent/database.py src/sovereign_agent/models.py and sed -n of MIGRATION_7's exact comment text, compared side-by-side with the drafted paragraph before commit"
+  - claim: make-verify-clean-three-independent-runs
+    state: SHIPPED
+    commit: "profrodai/sovereign-agent@68fa45cdb08bb6fe55c5c88bddb5f5055370a63a"
+    check: "make verify run to exit 0 three times: twice manually during the editing session (once after the initial content pass plus canary fix, once after the final markdown-formatting and summary-section fix), and once independently by the pre-push hook's own full gate re-run at `git push` time, which is a genuinely separate invocation this stream did not control the timing or exact environment of. All three: lint clean, mypy clean, 440 tests passed, curriculum sound, book snippets 95/95 blocks matched, book depth sound (12 full + 1 tour + 2 known gaps), labs 13/13 deterministic twice, doctor/demo/onboarding-smoke all OK."
+    gate: "make verify -- exit 0 x2 manual + x1 pre-push-hook-independent, full output captured to /tmp logs and grepped for FAIL/Error with none found beyond the one canary mismatch already fixed mid-session"
+---
+
+# SOW — sa-wave-a-ch08 · Rev A (PR #76 opened, verification clean, one rubric gap re-confirmed, one local-checkout trap found and worked around)
+
+## 0. Boot and identity
+
+Execution model AGENT (RULING-206, per this fleet's local law). `sow-lint --locate sa-wave-a-ch08` failed from the sovereign-agent working directory ("run from inside the corpus, or pass its path"), corrected by cd'ing to `/Users/rodbot/code/zeroemployeeorg/org` — the **zeroemployeeorg** org corpus, not `profrodai/org`, which the spawn brief's ambiguous "the org repo" phrasing did not disambiguate. Checked both live corpora on this host before proceeding: `profrodai/org` has no `projects/sovereign-agent/` tree and no matching brief anywhere on its `origin/main`; `zeroemployeeorg/org` has exactly the brief the spawn message described, committed and confirmed present on `origin/main`. Found no existing `sa-wave-a-ch08` chain dir — this is the stream's genesis SOW.
+
+`sow-lint --inbox sa-wave-a-ch08` returned zero open documents and zero open questions — only the fleet-wide binding-rulings list (dozens of entries spanning corpus tooling, seat topology, merge authority, none about book content or this task's specific mechanics). None fence this task.
+
+The shared org checkout sits on `principal/sap1/sovereign-book-quality-briefs-20260903` with pre-existing untracked directories (`projects/sovereign-agent/sow/sa-pr415-split/`, `projects/zero-employee/sow/zeo-app-vs0/`) that predate this session and were not touched by this stream — the same hazard `sa-wave-a-ch02`'s own SOW-01 already documented for this exact checkout. Confirmed via `git status`/`git branch --show-current` before writing anything.
+
+## 1. Task, as briefed, and two discrepancies checked before proceeding
+
+Briefed to improve `book/ch08_the_store_becomes_a_catalog` (score 81/90, second-lowest of 13) citing org issue #377 and a briefs path in "the org repo," with a scoring-dimension breakdown (`depth 20%, pedagogy 22%, practice 22%, visuals 16%, SEO 10%, craft 10%`) stated as fact rather than cited to a live source.
+
+**Discrepancy 1 — which org corpus.** This host has two live org corpora (`profrodai/org` and `zeroemployeeorg/org`). Checked both rather than assuming. `profrodai/org`'s `origin/main` has no `projects/sovereign-agent/` tree at all. `zeroemployeeorg/org`'s `origin/main` has `projects/sovereign-agent/briefs/BOOK-SCORE-OPTIMIZATION-DIRECTIVE-2026-09-03.md` (committed `50ed737c`), naming exactly the baseline (ch08 81/90, second-lowest after ch02's 80), the Wave A order (ch02, ch08, ch10, ch07), and the acceptance bar the spawn brief described. Proceeded against `zeroemployeeorg/org` on that basis.
+
+**Discrepancy 2 — the rubric's exact mechanics.** Read the brief's stated dimension weights, then went to verify them directly against `profrodai/profrod-site`'s live `scripts/content-lint/book-score.mjs`/`config.mjs`, matching `sa-wave-a-ch02`'s own discipline of reading the real instrument rather than trusting a paraphrase. This host's local `profrod-site` checkout is on a **diverged branch** (`c83795d`, a locally-merged PR #18 lineage that is NOT an ancestor of `origin/main`'s `816af07`) and is missing `book-score.mjs` on disk entirely — this initially produced a false "the brief's rubric doesn't exist" finding before the divergence was caught via `git rev-parse HEAD` vs `git rev-parse origin/main` disagreeing. Corrected by reading exclusively via `git show origin/main:<path>` after a fresh `git fetch origin main`, never trusting the checked-out working tree for content, consistent with the task's explicit instruction not to touch or rely on profrod-site's working state. Confirmed `BOOK_SCORE_WEIGHTS` (`depth 0.2, pedagogy 0.22, practice 0.22, visuals 0.16, seo 0.1, craft 0.1`) and the full `scoreBook()` formula match the spawn brief's numbers exactly, at `origin/main` `816af07909b03f4bbd75b82319089f5c93f61f44` — the same head `sa-wave-a-ch02`'s own SOW-01 verified as Sparring-checked.
+
+Both discrepancies are reported here as findings, not escalated — the task's own instruction is to proceed on an unfenced direction and name what was found, not halt.
+
+## 2. What was done
+
+Read the full current `book/ch08_the_store_becomes_a_catalog/README.md` (472 lines) and `INSTRUCTOR.md` end to end, plus the production module it describes (`src/reference_organizations/store/__init__.py`, 567 lines) and the full multi-SKU isolation test file (`tests/test_store_multi_sku.py`, 327 lines). Read `book/ch09_.../README.md` and `book/ch10_.../README.md` in full specifically to find the chapter-boundary lines before drafting anything, since ch08's own `INSTRUCTOR.md` states its teaching payoff is deliberately narrow (no sale, no signal) and defers those mechanisms to Chapters 9–11.
+
+Identified a genuine, previously-unproven claim already sitting in the chapter's own prose ("Duplicate SKUs would make `INSERT OR REPLACE` silently collapse two products into one" — asserted, never demonstrated) and built the chapter's new depth/practice material around proving it for real: a new "Break it: what 'validate the batch, then mutate atomically' is actually preventing" section that (a) traces `seed_catalog`'s real pre-transaction validation ordering with a new flowchart figure, (b) runs the real function's refusal on a three-entry batch with a duplicate SKU and captures its real stdout (0 rows written), (c) runs a hand-built mutation with only the duplicate-SKU check removed — every other line copied verbatim from production — and captures ITS real stdout too: it does not raise, returns a 3-tuple, but the database ends up with only 2 rows, `SKU-TEA`'s real opening data silently overwritten. Verified both halves by standalone execution (`uv run python`) before embedding either in the chapter.
+
+Found, while grounding this, that `seed_catalog`'s own validation contract had zero direct test coverage — `test_store_multi_sku.py` only ever calls it as isolation-matrix setup. Added `tests/test_store_catalog_seeding.py` (4 new tests) scoped precisely to that gap, kept out of the isolation-matrix file to respect its own stated scope, and cited from both the chapter and the coverage manifest.
+
+Added an edge-case paragraph contrasting `products`/`inventory` (no append-only guard, `INSERT OR REPLACE` is the intended mechanism) against `events` (three real append-only triggers, `MIGRATION_2`/`MIGRATION_3`) — grounded in `database.py`'s own trigger comments, quoted verbatim after an early draft mis-quoted one and was caught and corrected before commit (see the `verbatim-quote-corrected-before-finalizing` ledger claim).
+
+Added a third Mermaid figure (before/after state diagram for the identity-vs-label rename demo) after computing, numerically, that growing the chapter past 4000 words raised `recommendedFigures` from 2 to 3 under the real formula — added because the math called for it, not decided by feel, and because it replaces prose (the rename counterfactual) rather than merely padding a count. All three diagrams dry-run verified against the real `mermaid` package via a throwaway script in the `profrod-site` checkout, deleted immediately after each use.
+
+Found and fixed two prose-wall violations (>300 words between visual units, per `BOOK.maxProseWall`) during drafting — one in an over-expanded figure caption, one in the new section's payoff paragraphs — by trimming and by inserting two markdown tables that are genuine content (a mutation before/after comparison; the migration's four proof obligations), not decoration inserted purely to break a wall.
+
+Updated `INSTRUCTOR.md` with one new observation checkpoint (predict-then-reveal framing for the mutation) and one new discussion prompt. Updated the chapter's Summary to name the new mutation finding alongside the existing migration-crash finding. Added two recall questions. Updated "Where to look next" to cite the new test file and the `database.py` migrations. Added one new `coverage_manifest.json` concept entry and one `break_evidence` line, both passing `verify_book_depth.py`'s strict exact-substring/real-AST-symbol checks on the first clean run after one initial miss (an invented combined evidence string that didn't appear verbatim — fixed by citing a real substring). Updated `tests/test_book_snippets_verifier.py`'s hardcoded regression canary (93→95 blocks, 83→85 pairs) that `make verify` caught failing on the first full run, after the new section legitimately added two executable python blocks.
+
+## 3. Verification evidence
+
+```
+$ make verify   (run 3x: twice manually across the session, once by the pre-push hook's own independent re-run at push time)
+...
+book snippets sound: 13 chapters, 95 python block(s) executed, 85 text-pair(s) checked, all matched
+book depth sound: 12 chapter(s) at full depth verified, 1 tour chapter(s) verified, 0 pending, 2 explicit known gap(s) on record
+book labs: PASS (13 labs, solutions deterministic twice)
+440 passed, 10 deselected
+... (lint, mypy, curriculum, doctor, demo, onboarding smoke all OK)
+
+$ node .scratch-mermaid-check.mjs <each of 3 extracted diagrams>   (from profrod-site checkout, script deleted after each use)
+OK: /tmp/ch08_final_fig1.mmd
+OK: /tmp/ch08_final_fig2.mmd
+OK: /tmp/ch08_final_fig3.mmd
+
+$ gh pr view 76 --repo profrodai/sovereign-agent --json files,headRefOid,mergeable
+files: book/ch08_the_store_becomes_a_catalog/INSTRUCTOR.md, book/ch08_the_store_becomes_a_catalog/README.md,
+       book/coverage_manifest.json, tests/test_book_snippets_verifier.py, tests/test_store_catalog_seeding.py
+headRefOid: 68fa45cdb08bb6fe55c5c88bddb5f5055370a63a
+mergeable: MERGEABLE
+```
+
+## 4. What is left (restaufwand)
+
+- Sparring (sovereign-agent) sas5 review at exact head `68fa45cdb08bb6fe55c5c88bddb5f5055370a63a` — not performed by this stream, no standing to self-certify.
+- Master (sovereign-agent) sam3's own independent re-verification before any merge decision, per this corpus's standing discipline.
+- **The rubric/pipeline gap ch02's packet flagged is re-confirmed present, not re-litigated**: figure captions cannot be earned from sovereign-agent source under the current `derive-book.mjs` transform. This stream did not attempt a workaround, per the task's explicit instruction and the prior packet's own precedent.
+- **The local `profrod-site` checkout divergence found in §1 is worth a Master-level note**, separate from this chapter's own work: `/Users/rodbot/code/profrodai/profrod-site` is on a branch that is not an ancestor of `origin/main` and is missing files that exist there. This did not block this stream (worked around by reading via `git show origin/main:...` throughout, and by never touching or trusting the working tree's content), but a different stream that assumes a local checkout mirrors `origin/main` without checking could reach false conclusions about the rubric or file layout the way this stream's first attempt did.
+- This stream does not know the resulting score. `make sync-book`/`make score-book` against this candidate head is a profrod-site-side step the directive assigns to Master after merge — not run here, per the task's explicit constraint not to touch or re-score profrod-site.
+- Ch10 is next in the Wave A order (ch02, ch08, ch10, ch07).
+
+## 5. Report back
+
+- **PR**: https://github.com/profrodai/sovereign-agent/pull/76
+- **Exact head SHA**: `68fa45cdb08bb6fe55c5c88bddb5f5055370a63a`
+- **make verify**: clean, run three times independently, full output in §3
+- **Rubric gap re-confirmed**: figure captions structurally unreachable from sovereign-agent source under the current `derive-book.mjs` transform — same known gap ch02's packet already flagged, not new
+- **Local checkout trap found and worked around**: `profrodai/profrod-site`'s local checkout is diverged from `origin/main` and missing files present there — flagged in §4 for Master's awareness
+- **Not merged**: per RULING-372, this stream has no merge authority

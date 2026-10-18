@@ -1,0 +1,5 @@
+Replacement-head Woodpecker verification: pipeline80 completed SUCCESS on exact head71ee022f571069bfb5dd20339ffdb3652b06dba2. Authenticated pipeline and full-step reads returned200; workflow199/agent4, clone985 and runtime-full-go-gate986 completed successfully with exit0. GitHub independently reports ci/woodpecker/pr/runtime-go-v1 SUCCESS. The service package, which contained the previous bounded-completion failure, passed in84.868s; full make verify finished GREEN. This resolves the observed Woodpecker79 failure on the replacement head. It does not establish current-head App attestation, native qualification, production activation or completion of #717/#719.
+
+Pipeline: https://mac-mini.tail29b7b0.ts.net:8443/repos/2/pipeline/80/1
+PR: https://github.com/rodriveracom/zero-employee/pull/138
+Prior full zeoci qualification and publication evidence: https://github.com/rodriveracom/org-zeroemployeeorg/releases/download/issue-717-elders-review-20260919-v2/issue-717-719-qualification-20260921-v42.md

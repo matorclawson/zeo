@@ -1,0 +1,82 @@
+<!-- #728 comment 6052241399, rodriveracom, 2026-10-08T04:29:03Z -->
+---
+doc: ZEO-pomar-external-adviser-note-github-credential-fork
+rev: 1
+reviews: "POMAR-CC's results since r46 (#75 merged, #77 open at e36a4e9a, replies on #783/#763/#764, the holds, the fork-2 fixture design) and its one fork (a GitHub write credential for ZBS in a guest); RT's corrections on rt7 and on the owner-only premise, as pasted"
+created: 2026-10-08
+updated: 2026-10-08
+status: ADVICE
+lifecycle: DECISION-RECORD
+schema_rev: 17
+authority: "external adviser (member of the ZEO External Advisory Council), deciding within Rod's delegation of 2026-10-07; Rod can override any line"
+outcome: "Fork decided: ZBS's guest gets no GitHub credential, so option (a) now and (c) later; (b) is refused. #77 is merged only after the POMAR Codex re-approves it. Two corrections to POMAR-CC's report are accepted from RT."
+---
+
+**Created:** 2026-10-08 · **Last-updated:** 2026-10-08 · **Status:** `ADVICE` · **From:** an external adviser, not a seat
+
+# External adviser's note r47: no GitHub credential in the guest, and #77 merges only after review
+
+**What I inspected:**
+
+- POMAR-CC's report and RT's reply, as pasted;
+- my own ZBS note r14.
+
+**What I didn't:** #75, #77, #783, or the fixture design.
+
+## 1. The fork: no GitHub credential in ZBS's guest
+
+**The decision: (a) now, and (c) as the target. (b) is refused.**
+
+- **Why not (b).** A deploy key in the guest is a credential the agent can read, and #55 shows it can leave through the workspace or controller text.
+  - Restricting it to `zbs/*` limits where it can push. It doesn't stop the key being copied and used from somewhere else, against the same four repositories.
+  - Keeping keys out of guests is the rule already set for ZBS's image and YouTube keys (r42 §4). A git write key falls under the same rule.
+  - The Claude provider token remains the only exception, and that one was Rod's explicit choice.
+- **(a), for now:**
+  - **Reading in the guest:** from a read-only mirror or git bundle that the owner supplies at environment start, pinned to a commit. No credential at all, not even a read-only one.
+  - **Writing:** ZBS reviews the exported diff on its host, then pushes `zbs/*` itself. That's the pattern POMAR-CC already uses.
+- **(c), when the host-act path exists:**
+  - the controller requests a push;
+  - a host-side helper applies the exported diff to `zbs/*` and pushes with a key that never enters the guest;
+  - the receipt records the commit.
+  - **That's the same mechanism as the image and YouTube host acts.** Build it once, for all three. Its owner is the POMAR Codex, together with RT; it isn't something ZBS builds.
+- **POMAR-CC:**
+  - writes the decision into the ZBS environment-class design;
+  - answers #783 with it.
+
+## 2. Two corrections from RT, accepted
+
+1. **"rt7 has restarted":** RT's own report is that its integration guest stayed stopped and no new guest started.
+   - **POMAR-CC records the owner's observation,** and keeps any separate identity distinct rather than merging the two.
+   - **A retry window still needs the five orphaned processes gone** (r46 §2). RT being stopped isn't enough.
+2. **"Pomar's APIs are owner-only, so ZBS needs a `zbs` account":** that overstates it.
+   - Pomar has a protected CI control path.
+   - **Whether ZBS gets a grant on that path or a separate venue is the POMAR Codex's decision as owner.** Agent-API privacy doesn't force either answer.
+   - **POMAR-CC corrects its #783 reply to say so.**
+
+## 3. #77, and the order of review and merge
+
+- **#75 was merged with a blocking defect still open.** That's the second time, after #53 (r41 §2).
+- **The rule from now on:** a PR touching the shared transport or contract merges only after its reviewer, the POMAR Codex, approves the exact head being merged.
+- **#77 at `e36a4e9a` follows that rule.** I haven't read #77. Going by its description, the fix is right: an evicted reuse is answered "not repeated", never dispatched again.
+
+## 4. The fork-2 fixture
+
+- **The design waiting on the POMAR Codex** (owner-only, scoped to the qualification profile, a random marker) **matches r45.**
+- **Using the same fixture for fork 1's Linux observation is sensible.** Record it as a fixture observation, not as a real sign-in failure.
+- **No council step is needed.** POMAR-CC builds it once the owner agrees.
+
+## 5. Who owns what
+
+- **POMAR-CC:**
+  - correct #783 (§1, §2.2);
+  - record RT's observation (§2.1);
+  - the fixture, once agreed;
+  - the retries, once the orphans are gone.
+- **The POMAR Codex:**
+  - re-review #77;
+  - ZBS's access decision (a grant on the CI path, or a venue);
+  - the fixture design;
+  - later, the host-act path for (c).
+- **Rod:**
+  - merge #77 only after the POMAR Codex approves it;
+  - the orphaned processes (r46 §2).

@@ -1,0 +1,1415 @@
+diff --git a/internal/organization/analysis_work.go b/internal/organization/analysis_work.go
+index fd91598f..40d0f231 100644
+--- a/internal/organization/analysis_work.go
++++ b/internal/organization/analysis_work.go
+@@ -79,7 +79,11 @@ func (s Store) readAnalysisWork(kind, id string, value any) error {
+ 	if validateRecordID(id) != nil {
+ 		return errors.New("organization.analysis_record_invalid")
+ 	}
+-	f, err := os.OpenFile(filepath.Join(s.Root, "work", kind, id+".json"), os.O_RDONLY|unix.O_NOFOLLOW|unix.O_NONBLOCK, 0)
++	return readPrivateWorkRecord(filepath.Join(s.Root, "work", kind, id+".json"), value)
++}
++
++func readPrivateWorkRecord(path string, value any) error {
++	f, err := os.OpenFile(path, os.O_RDONLY|unix.O_NOFOLLOW|unix.O_NONBLOCK, 0)
+ 	if err != nil {
+ 		return err
+ 	}
+diff --git a/internal/organization/ruling_delivery_inventory.go b/internal/organization/ruling_delivery_inventory.go
+index 9d681236..88306706 100644
+--- a/internal/organization/ruling_delivery_inventory.go
++++ b/internal/organization/ruling_delivery_inventory.go
+@@ -94,3 +94,34 @@ func (s Store) RetainedRulingDelivery(project Project, binding BindingEvent, id
+ 	}
+ 	return delivery, nil
+ }
++
++// InspectRulingDelivery preserves the original obligation identity for diagnostic
++// readers after binding replacement, expiry or revocation. It verifies the
++// historical binding's exact retained bytes, not current effect permission.
++// It neither repairs records nor proves admission, ownership or completion.
++// Dispatch and finalization must continue to use their current-binding guards.
++func (s Store) InspectRulingDelivery(project Project, id string) (RulingDelivery, error) {
++	var delivery RulingDelivery
++	if err := s.readRulingWork("ruling-deliveries", id, &delivery); err != nil {
++		return RulingDelivery{}, err
++	}
++	if delivery.Binding.Validate(project) != nil || validateRecordID(delivery.Binding.EventID) != nil {
++		return RulingDelivery{}, ErrRulingDelivery
++	}
++	expected, err := prepareRulingDelivery(project, delivery.Binding, delivery.Target, delivery.Session.OpenedAt)
++	if err != nil || expected.ID != id || !reflect.DeepEqual(expected, delivery) {
++		return RulingDelivery{}, ErrRulingDelivery
++	}
++	dir := filepath.Join(s.Root, "binding-events")
++	if err := seatprofile.ValidatePrivateDirectory(dir); err != nil {
++		return RulingDelivery{}, err
++	}
++	var binding BindingEvent
++	if err := readPrivateWorkRecord(filepath.Join(dir, delivery.Binding.EventID+".json"), &binding); err != nil {
++		return RulingDelivery{}, err
++	}
++	if !reflect.DeepEqual(binding, delivery.Binding) {
++		return RulingDelivery{}, ErrRulingDelivery
++	}
++	return delivery, nil
++}
+diff --git a/internal/organization/ruling_delivery_inventory_test.go b/internal/organization/ruling_delivery_inventory_test.go
+index 9574fc4b..97e38a26 100644
+--- a/internal/organization/ruling_delivery_inventory_test.go
++++ b/internal/organization/ruling_delivery_inventory_test.go
+@@ -8,6 +8,7 @@ import (
+ 	"path/filepath"
+ 	"reflect"
+ 	"testing"
++	"time"
+ )
+ 
+ func TestRulingDeliveryInventoryIncludesCompletedObligations(t *testing.T) {
+@@ -33,6 +34,108 @@ func TestRulingDeliveryInventoryIncludesCompletedObligations(t *testing.T) {
+ 	}
+ }
+ 
++func TestRulingDeliveryInspectionRetainsHistoricalIdentity(t *testing.T) {
++	for _, mode := range []string{"replacement", "revocation", "released"} {
++		t.Run(mode, func(t *testing.T) {
++			s, p, b, delivery, proof := rulingFinalizationFixture(t)
++			if mode == "released" {
++				if _, err := s.FinalizeRulingDelivery(p, b, delivery.ID, proof, func() error { return nil }); err != nil {
++					t.Fatal(err)
++				}
++			} else {
++				successor := b
++				successor.EventID = "replacement-binding"
++				successor.SupersedesEventID = b.EventID
++				successor.LeaseEpoch++
++				successor.ProviderSessionID = "replacement-provider-session"
++				at, err := time.Parse(time.RFC3339, b.RecordedAt)
++				if err != nil {
++					t.Fatal(err)
++				}
++				successor.RecordedAt = at.Add(time.Second).Format(time.RFC3339)
++				successor.Revoked = mode == "revocation"
++				if receipt, err := s.Bind(p, successor); err != nil || receipt.Decision != "AUTHORIZED" {
++					t.Fatal(receipt, err)
++				}
++				if _, err := s.RetainedRulingDelivery(p, successor, delivery.ID); err == nil {
++					t.Fatal("historical intent matched successor binding")
++				}
++			}
++			before, present, err := s.OwnershipStatusFor(delivery.Packet.OwnershipKey)
++			if err != nil || !present {
++				t.Fatal(err)
++			}
++			for i := 0; i < 2; i++ {
++				got, err := (Store{Root: s.Root}).InspectRulingDelivery(p, delivery.ID)
++				if err != nil || !reflect.DeepEqual(got, delivery) {
++					t.Fatal("historical obligation lost or changed", err)
++				}
++			}
++			after, present, err := s.OwnershipStatusFor(delivery.Packet.OwnershipKey)
++			if err != nil || !present || !reflect.DeepEqual(before, after) {
++				t.Fatal("inspection changed ownership", err)
++			}
++			if _, err := s.ReadRulingDelivery(p, b, delivery.ID); err == nil {
++				t.Fatal("historical inspection restored dispatch permission")
++			}
++		})
++	}
++}
++
++func TestRulingDeliveryInspectionRefusesUnprovenHistory(t *testing.T) {
++	for _, mode := range []string{"missing-binding", "changed-binding", "binding-symlink", "binding-hardlink", "binding-directory-alias", "foreign-project", "changed-intent", "intent-directory-alias"} {
++		t.Run(mode, func(t *testing.T) {
++			s, p, b, delivery, _ := rulingFinalizationFixture(t)
++			dir := filepath.Join(s.Root, "binding-events")
++			path := filepath.Join(dir, b.EventID+".json")
++			switch mode {
++			case "missing-binding":
++				if err := os.Remove(path); err != nil {
++					t.Fatal(err)
++				}
++			case "changed-binding":
++				b.ProviderSessionID = "forged"
++				raw, err := canonical(b)
++				if err != nil {
++					t.Fatal(err)
++				}
++				if err := os.WriteFile(path, raw, 0600); err != nil {
++					t.Fatal(err)
++				}
++			case "binding-symlink":
++				if os.Rename(path, path+"-saved") != nil || os.Symlink(path+"-saved", path) != nil {
++					t.Fatal("alias fixture")
++				}
++			case "binding-hardlink":
++				if err := os.Link(path, path+"-link"); err != nil {
++					t.Fatal(err)
++				}
++			case "binding-directory-alias", "intent-directory-alias":
++				if mode == "intent-directory-alias" {
++					dir = filepath.Join(s.Root, "work", "ruling-deliveries")
++				}
++				if os.Rename(dir, dir+"-saved") != nil || os.Symlink(dir+"-saved", dir) != nil {
++					t.Fatal("directory alias fixture")
++				}
++			case "foreign-project":
++				p.OrganizationID = "foreign"
++			case "changed-intent":
++				delivery.Target.QuestionID = "forged"
++				raw, err := canonical(delivery)
++				if err != nil {
++					t.Fatal(err)
++				}
++				if err := os.WriteFile(filepath.Join(s.Root, "work", "ruling-deliveries", delivery.ID+".json"), raw, 0600); err != nil {
++					t.Fatal(err)
++				}
++			}
++			if got, err := s.InspectRulingDelivery(p, delivery.ID); err == nil || !reflect.DeepEqual(got, RulingDelivery{}) {
++				t.Fatal("unproven historical identity returned", err)
++			}
++		})
++	}
++}
++
+ func TestRulingDeliveryInventoryRefusesUnsafeOrOverCapacity(t *testing.T) {
+ 	for _, mode := range []string{"directory-alias", "file-alias", "foreign-name", "capacity", "cancelled"} {
+ 		t.Run(mode, func(t *testing.T) {
+diff --git a/internal/organization/ruling_finalization_process_test.go b/internal/organization/ruling_finalization_process_test.go
+new file mode 100644
+index 00000000..8d0aa78c
+--- /dev/null
++++ b/internal/organization/ruling_finalization_process_test.go
+@@ -0,0 +1,148 @@
++package organization
++
++import (
++	"context"
++	"encoding/json"
++	"errors"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"reflect"
++	"syscall"
++	"testing"
++	"time"
++)
++
++type rulingFinalizationProcessInput struct {
++	Store    Store
++	Project  Project
++	Binding  BindingEvent
++	Delivery RulingDelivery
++	Proof    RulingCompletion
++}
++
++// These are storage/locking tests with a stub verifier. They do not establish
++// provider provenance, full daemon recovery, or power-loss durability.
++func TestRulingFinalizationRecoveryAcrossProcesses(t *testing.T) {
++	for _, stage := range []string{"intent", "release", "receipt"} {
++		t.Run(stage, func(t *testing.T) {
++			s, p, b, delivery, proof := rulingFinalizationFixture(t)
++			input := rulingFinalizationProcessInput{s, p, b, delivery, proof}
++			raw, err := json.Marshal(input)
++			if err != nil {
++				t.Fatal(err)
++			}
++			path := filepath.Join(t.TempDir(), "input.json")
++			if err := os.WriteFile(path, raw, 0600); err != nil {
++				t.Fatal(err)
++			}
++			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
++			defer cancel()
++			command := func(crash string) *exec.Cmd {
++				cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestRulingFinalizationProcessHelper$")
++				cmd.Env = append(os.Environ(), "ZEO_RULING_FINALIZATION_INPUT="+path, "ZEO_RULING_FINALIZATION_CRASH="+crash)
++				return cmd
++			}
++			out, err := command(stage).CombinedOutput()
++			var exited *exec.ExitError
++			if !errors.As(err, &exited) || ctx.Err() != nil {
++				t.Fatalf("child did not reach termination boundary: %v %s", err, out)
++			}
++			status, ok := exited.Sys().(syscall.WaitStatus)
++			if !ok || !status.Signaled() || status.Signal() != syscall.SIGKILL {
++				t.Fatalf("unexpected child exit: %v %s", err, out)
++			}
++			var intent RulingFinalization
++			if err := s.readRulingWork("ruling-finalization-intents", delivery.ID, &intent); err != nil {
++				t.Fatal(err)
++			}
++			head, present, err := s.OwnershipStatusFor(delivery.Packet.OwnershipKey)
++			if err != nil || !present {
++				t.Fatal(head, present, err)
++			}
++			expected := intent.Release
++			if stage == "intent" {
++				expected = rulingDeliveryClaim(delivery)
++			}
++			if !reflect.DeepEqual(head, expected) {
++				t.Fatal("termination crossed wrong release boundary", head)
++			}
++			var boundaryReceipt RulingFinalization
++			receiptErr := s.readRulingWork("ruling-finalizations", delivery.ID, &boundaryReceipt)
++			if stage == "receipt" {
++				if receiptErr != nil || !reflect.DeepEqual(boundaryReceipt, intent) {
++					t.Fatal("termination did not retain exact final receipt", receiptErr)
++				}
++			} else if !errors.Is(receiptErr, os.ErrNotExist) {
++				t.Fatal("final receipt appeared before its boundary", receiptErr)
++			}
++			type outcome struct {
++				raw []byte
++				err error
++			}
++			results := make(chan outcome, 4)
++			for i := 0; i < cap(results); i++ {
++				go func() { raw, err := command("").CombinedOutput(); results <- outcome{raw, err} }()
++			}
++			for i := 0; i < cap(results); i++ {
++				result := <-results
++				if result.err != nil {
++					t.Fatalf("competing recovery: %v %s", result.err, result.raw)
++				}
++			}
++			var completed RulingFinalization
++			if err := s.readRulingWork("ruling-finalizations", delivery.ID, &completed); err != nil || !reflect.DeepEqual(completed, intent) {
++				t.Fatal("recovery changed retained finalization", err)
++			}
++			head, present, err = s.OwnershipStatusFor(delivery.Packet.OwnershipKey)
++			if err != nil || !present || !reflect.DeepEqual(head, intent.Release) {
++				t.Fatal("recovery changed release", head, err)
++			}
++			dir, err := s.ownershipClaimsDir(delivery.Packet.OwnershipKey)
++			if err != nil {
++				t.Fatal(err)
++			}
++			entries, err := os.ReadDir(dir)
++			if err != nil || len(entries) != 2 {
++				t.Fatal("recovery added ownership epochs", err)
++			}
++			if _, err := s.ReadRulingDelivery(p, b, delivery.ID); err == nil {
++				t.Fatal("released delivery regained dispatch permission")
++			}
++		})
++	}
++}
++
++func TestRulingFinalizationProcessHelper(t *testing.T) {
++	path := os.Getenv("ZEO_RULING_FINALIZATION_INPUT")
++	if path == "" {
++		t.Skip("owned child only")
++	}
++	raw, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	var input rulingFinalizationProcessInput
++	if err := json.Unmarshal(raw, &input); err != nil {
++		t.Fatal(err)
++	}
++	crash := os.Getenv("ZEO_RULING_FINALIZATION_CRASH")
++	got, err := input.Store.finalizeRulingDelivery(input.Project, input.Binding, input.Delivery.ID, input.Proof, func() error { return nil }, func(stage string) {
++		if crash == stage {
++			if err := syscall.Kill(os.Getpid(), syscall.SIGKILL); err != nil {
++				t.Fatal(err)
++			}
++			t.Fatal("SIGKILL returned without terminating child")
++		}
++	})
++	if err != nil {
++		t.Fatal(err)
++	}
++	if crash != "" {
++		t.Fatal("termination boundary not reached")
++	}
++	var intent RulingFinalization
++	if err := input.Store.readRulingWork("ruling-finalization-intents", input.Delivery.ID, &intent); err != nil || !reflect.DeepEqual(got, intent) {
++		t.Fatal("recovered result differs from retained intent", err)
++	}
++}
+diff --git a/internal/organization/ruling_observation.go b/internal/organization/ruling_observation.go
+new file mode 100644
+index 00000000..18a1486a
+--- /dev/null
++++ b/internal/organization/ruling_observation.go
+@@ -0,0 +1,279 @@
++package organization
++
++import (
++	"context"
++	"crypto/sha256"
++	"encoding/hex"
++	"errors"
++	"io"
++	"os"
++	"path/filepath"
++	"reflect"
++	"strconv"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/domain"
++	"github.com/zeroemployeeorg/zero-employee/internal/seatprofile"
++	"github.com/zeroemployeeorg/zero-employee/internal/workledger"
++	"golang.org/x/sys/unix"
++)
++
++var (
++	ErrRulingObservation         = errors.New("organization.ruling_observation_invalid")
++	ErrRulingObservationCapacity = errors.New("organization.ruling_observation_capacity")
++)
++
++// Exhaustion refuses additional history without deleting retained obligations.
++// This bound is not an archival or long-term retention policy.
++const maxRulingObservations = 256
++
++type RulingObservationDetail struct {
++	Code                  string `json:"code"`
++	CommandID             string `json:"command_id,omitempty"`
++	EndpointDigest        string `json:"endpoint_digest,omitempty"`
++	ProviderReceiptDigest string `json:"provider_receipt_digest,omitempty"`
++	AnswerDigest          string `json:"answer_digest,omitempty"`
++}
++
++// RulingObservation is diagnostic data only. No dispatch, completion or owner
++// transition may use it as proof or as permission to retry an unknown effect.
++type RulingObservation struct {
++	SchemaVersion  int                      `json:"schema_version"`
++	DeliveryID     string                   `json:"delivery_id"`
++	Target         workledger.PendingRuling `json:"target"`
++	Sequence       int                      `json:"sequence"`
++	PreviousDigest string                   `json:"previous_digest,omitempty"`
++	Detail         RulingObservationDetail  `json:"detail"`
++	RecordedAt     string                   `json:"recorded_at"`
++}
++
++func (d RulingObservationDetail) validate() error {
++	switch d.Code {
++	case "SOURCE_UNPROVEN", "DESTINATION_UNPROVEN", "PROVIDER_PENDING", "PROVIDER_UNKNOWN", "ANSWER_UNPROVEN", "FINALIZATION_UNPROVEN", "COMPLETED":
++	default:
++		return ErrRulingObservation
++	}
++	if d.CommandID != "" && domain.ValidateID(d.CommandID, "lifecycle") != nil {
++		return ErrRulingObservation
++	}
++	for _, digest := range []string{d.EndpointDigest, d.ProviderReceiptDigest, d.AnswerDigest} {
++		if digest != "" && !reviewRequestDigestPattern.MatchString(digest) {
++			return ErrRulingObservation
++		}
++	}
++	if d.Code == "COMPLETED" && (d.CommandID == "" || d.EndpointDigest == "" || d.ProviderReceiptDigest == "" || d.AnswerDigest == "") {
++		return ErrRulingObservation
++	}
++	return nil
++}
++
++func rulingObservationDigest(record RulingObservation) (string, error) {
++	raw, err := canonical(record)
++	if err != nil {
++		return "", err
++	}
++	sum := sha256.Sum256(raw)
++	return "sha256:" + hex.EncodeToString(sum[:]), nil
++}
++
++// The dedicated lock never nests organization binding/ownership locks. It is
++// context bounded and also shared by read-only projections to avoid observing
++// temporary files during publication. Only the writer creates the lock.
++func withRulingObservationLock(ctx context.Context, path string, write bool, fn func() error) error {
++	if err := ctx.Err(); err != nil {
++		return err
++	}
++	flags, operation := os.O_RDONLY, unix.LOCK_SH
++	if write {
++		flags, operation = os.O_RDWR|os.O_CREATE, unix.LOCK_EX
++	}
++	f, err := os.OpenFile(path, flags|unix.O_NOFOLLOW|unix.O_NONBLOCK, 0600)
++	if err != nil {
++		return err
++	}
++	defer f.Close()
++	var st unix.Stat_t
++	if unix.Fstat(int(f.Fd()), &st) != nil || st.Mode&unix.S_IFMT != unix.S_IFREG || st.Mode&0777 != 0600 || st.Uid != uint32(os.Geteuid()) || st.Nlink != 1 {
++		return ErrRulingObservation
++	}
++	for {
++		err = unix.Flock(int(f.Fd()), operation|unix.LOCK_NB)
++		if err == nil {
++			break
++		}
++		if !errors.Is(err, unix.EWOULDBLOCK) && !errors.Is(err, unix.EAGAIN) {
++			return err
++		}
++		timer := time.NewTimer(10 * time.Millisecond)
++		select {
++		case <-ctx.Done():
++			timer.Stop()
++			return ctx.Err()
++		case <-timer.C:
++		}
++	}
++	defer unix.Flock(int(f.Fd()), unix.LOCK_UN)
++	if err := ctx.Err(); err != nil {
++		return err
++	}
++	return fn()
++}
++
++func readRulingObservations(ctx context.Context, dir string, delivery RulingDelivery) ([]RulingObservation, error) {
++	if err := seatprofile.ValidatePrivateDirectory(dir); err != nil {
++		return nil, err
++	}
++	f, err := os.OpenFile(dir, os.O_RDONLY|unix.O_NOFOLLOW|unix.O_DIRECTORY, 0)
++	if err != nil {
++		return nil, err
++	}
++	defer f.Close()
++	entries, err := f.ReadDir(maxRulingObservations + 1)
++	if err != nil && !errors.Is(err, io.EOF) {
++		return nil, err
++	}
++	if len(entries) > maxRulingObservations {
++		return nil, ErrRulingObservationCapacity
++	}
++	for _, entry := range entries {
++		if !entry.Type().IsRegular() {
++			return nil, ErrRulingObservation
++		}
++	}
++	records := make([]RulingObservation, 0, len(entries))
++	previous := ""
++	last, err := parseRecordedTime(delivery.Session.OpenedAt)
++	if err != nil {
++		return nil, ErrRulingObservation
++	}
++	for i := 1; i <= len(entries); i++ {
++		if err := ctx.Err(); err != nil {
++			return nil, err
++		}
++		var record RulingObservation
++		if err := readPrivateWorkRecord(filepath.Join(dir, strconv.Itoa(i)+".json"), &record); err != nil {
++			return nil, err
++		}
++		stamp, err := parseRecordedTime(record.RecordedAt)
++		if err != nil || stamp.Before(last) || record.SchemaVersion != 1 || record.DeliveryID != delivery.ID || !reflect.DeepEqual(record.Target, delivery.Target) || record.Sequence != i || record.PreviousDigest != previous || record.Detail.validate() != nil {
++			return nil, ErrRulingObservation
++		}
++		if len(records) > 0 && reflect.DeepEqual(records[len(records)-1].Detail, record.Detail) {
++			return nil, ErrRulingObservation
++		}
++		previous, err = rulingObservationDigest(record)
++		if err != nil {
++			return nil, err
++		}
++		last = stamp
++		records = append(records, record)
++	}
++	return records, nil
++}
++
++// RecordRulingObservation retains changes and recurrences in order. Consecutive
++// identical details reuse their retained timestamp: that timestamp describes a
++// state observation, not current provider freshness. Call only outside effect
++// guards; recording failure must not turn a refused effect into success.
++func (s Store) RecordRulingObservation(ctx context.Context, project Project, id string, detail RulingObservationDetail) (RulingObservation, error) {
++	if err := ctx.Err(); err != nil {
++		return RulingObservation{}, err
++	}
++	if err := detail.validate(); err != nil {
++		return RulingObservation{}, err
++	}
++	delivery, err := s.InspectRulingDelivery(project, id)
++	if err != nil {
++		return RulingObservation{}, err
++	}
++	base := filepath.Join(s.Root, "work", "ruling-observations")
++	if err := ensureRulingDirectory(base); err != nil {
++		return RulingObservation{}, err
++	}
++	dir := filepath.Join(base, id)
++	var result RulingObservation
++	err = withRulingObservationLock(ctx, filepath.Join(base, id+".lock"), true, func() error {
++		if err := ensureRulingDirectory(dir); err != nil {
++			return err
++		}
++		current, err := s.InspectRulingDelivery(project, id)
++		if err != nil || !reflect.DeepEqual(current, delivery) {
++			return ErrRulingObservation
++		}
++		records, err := readRulingObservations(ctx, dir, delivery)
++		if err != nil {
++			return err
++		}
++		if len(records) > 0 && reflect.DeepEqual(records[len(records)-1].Detail, detail) {
++			result = records[len(records)-1]
++			return nil
++		}
++		if len(records) >= maxRulingObservations {
++			return ErrRulingObservationCapacity
++		}
++		result = RulingObservation{SchemaVersion: 1, DeliveryID: id, Target: delivery.Target, Sequence: len(records) + 1, Detail: detail, RecordedAt: time.Now().UTC().Format(time.RFC3339Nano)}
++		opened, openErr := parseRecordedTime(delivery.Session.OpenedAt)
++		observed, _ := parseRecordedTime(result.RecordedAt)
++		if openErr != nil || observed.Before(opened) {
++			return ErrRulingObservation
++		}
++		if len(records) > 0 {
++			last := records[len(records)-1]
++			at, _ := parseRecordedTime(last.RecordedAt)
++			now, _ := parseRecordedTime(result.RecordedAt)
++			if now.Before(at) {
++				return ErrRulingObservation
++			}
++			result.PreviousDigest, err = rulingObservationDigest(last)
++			if err != nil {
++				return err
++			}
++		}
++		if err := ctx.Err(); err != nil {
++			return err
++		}
++		return persistRulingRecord(filepath.Join(dir, strconv.Itoa(result.Sequence)+".json"), result)
++	})
++	if err != nil {
++		return RulingObservation{}, err
++	}
++	return result, nil
++}
++
++// InspectRulingObservations verifies the complete bounded history. Missing
++// history returns no observation; malformed or over-capacity history returns no
++// partial projection. It never creates a lock, record or directory.
++func (s Store) InspectRulingObservations(ctx context.Context, project Project, id string) ([]RulingObservation, error) {
++	if err := ctx.Err(); err != nil {
++		return nil, err
++	}
++	delivery, err := s.InspectRulingDelivery(project, id)
++	if err != nil {
++		return nil, err
++	}
++	base := filepath.Join(s.Root, "work", "ruling-observations")
++	if _, err := os.Lstat(base); errors.Is(err, os.ErrNotExist) {
++		return []RulingObservation{}, nil
++	} else if err != nil {
++		return nil, err
++	}
++	if err := seatprofile.ValidatePrivateDirectory(base); err != nil {
++		return nil, err
++	}
++	dir := filepath.Join(base, id)
++	if _, err := os.Lstat(dir); errors.Is(err, os.ErrNotExist) {
++		return []RulingObservation{}, nil
++	} else if err != nil {
++		return nil, err
++	}
++	var result []RulingObservation
++	err = withRulingObservationLock(ctx, filepath.Join(base, id+".lock"), false, func() error {
++		var err error
++		result, err = readRulingObservations(ctx, dir, delivery)
++		return err
++	})
++	if err != nil {
++		return nil, err
++	}
++	return result, nil
++}
+diff --git a/internal/organization/ruling_observation_test.go b/internal/organization/ruling_observation_test.go
+new file mode 100644
+index 00000000..1d7881ea
+--- /dev/null
++++ b/internal/organization/ruling_observation_test.go
+@@ -0,0 +1,225 @@
++package organization
++
++import (
++	"context"
++	"errors"
++	"os"
++	"path/filepath"
++	"reflect"
++	"strconv"
++	"testing"
++	"time"
++)
++
++func TestRulingObservationRetainsChangesAndRecurrences(t *testing.T) {
++	s, p, _, delivery, _ := rulingFinalizationFixture(t)
++	ctx := context.Background()
++	unknown := RulingObservationDetail{Code: "PROVIDER_UNKNOWN"}
++	before, present, err := s.OwnershipStatusFor(delivery.Packet.OwnershipKey)
++	if err != nil || !present {
++		t.Fatal(err)
++	}
++	if got, err := s.InspectRulingObservations(ctx, p, delivery.ID); err != nil || len(got) != 0 {
++		t.Fatal(got, err)
++	}
++	if _, err := os.Lstat(filepath.Join(s.Root, "work", "ruling-observations")); !errors.Is(err, os.ErrNotExist) {
++		t.Fatal("inspection created journal", err)
++	}
++	first, err := s.RecordRulingObservation(ctx, p, delivery.ID, unknown)
++	if err != nil || first.Sequence != 1 {
++		t.Fatal(first, err)
++	}
++	replay, err := (Store{Root: s.Root}).RecordRulingObservation(ctx, p, delivery.ID, unknown)
++	if err != nil || !reflect.DeepEqual(first, replay) {
++		t.Fatal("retry changed observation", err)
++	}
++	held, err := s.RecordRulingObservation(ctx, p, delivery.ID, RulingObservationDetail{Code: "ANSWER_UNPROVEN"})
++	if err != nil || held.Sequence != 2 {
++		t.Fatal(held, err)
++	}
++	recurrence, err := s.RecordRulingObservation(ctx, p, delivery.ID, unknown)
++	if err != nil || recurrence.Sequence != 3 || recurrence.PreviousDigest == first.PreviousDigest {
++		t.Fatal("recurrence lost", recurrence, err)
++	}
++	got, err := (Store{Root: s.Root}).InspectRulingObservations(ctx, p, delivery.ID)
++	if err != nil || !reflect.DeepEqual(got, []RulingObservation{first, held, recurrence}) {
++		t.Fatal("history changed", got, err)
++	}
++	after, present, err := s.OwnershipStatusFor(delivery.Packet.OwnershipKey)
++	if err != nil || !present || !reflect.DeepEqual(before, after) {
++		t.Fatal("observation changed ownership", err)
++	}
++}
++
++func TestRulingObservationSerializesConcurrentWriters(t *testing.T) {
++	s, p, _, delivery, _ := rulingFinalizationFixture(t)
++	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
++	defer cancel()
++	detail := RulingObservationDetail{Code: "PROVIDER_PENDING"}
++	type outcome struct {
++		record RulingObservation
++		err    error
++	}
++	results := make(chan outcome, 8)
++	for i := 0; i < cap(results); i++ {
++		go func() {
++			record, err := (Store{Root: s.Root}).RecordRulingObservation(ctx, p, delivery.ID, detail)
++			results <- outcome{record, err}
++		}()
++	}
++	var first RulingObservation
++	for i := 0; i < cap(results); i++ {
++		result := <-results
++		if result.err != nil {
++			t.Fatal(result.err)
++		}
++		if i == 0 {
++			first = result.record
++		} else if !reflect.DeepEqual(first, result.record) {
++			t.Fatal("concurrent duplicate observation")
++		}
++	}
++	history, err := s.InspectRulingObservations(ctx, p, delivery.ID)
++	if err != nil || len(history) != 1 {
++		t.Fatal(history, err)
++	}
++	lock := filepath.Join(s.Root, "work", "ruling-observations", delivery.ID+".lock")
++	if err := withRulingObservationLock(ctx, lock, true, func() error {
++		short, cancel := context.WithTimeout(ctx, 30*time.Millisecond)
++		defer cancel()
++		_, err := s.RecordRulingObservation(short, p, delivery.ID, RulingObservationDetail{Code: "ANSWER_UNPROVEN"})
++		if !errors.Is(err, context.DeadlineExceeded) {
++			t.Fatal("lock wait ignored deadline", err)
++		}
++		return nil
++	}); err != nil {
++		t.Fatal(err)
++	}
++}
++
++func TestRulingObservationRefusesUnsafeHistoryAndCapacity(t *testing.T) {
++	for _, mode := range []string{"changed-code", "changed-target", "changed-chain", "missing-record", "record-symlink", "record-hardlink", "directory-alias", "lock-alias", "orphan-temp", "capacity", "cancelled"} {
++		t.Run(mode, func(t *testing.T) {
++			s, p, _, delivery, _ := rulingFinalizationFixture(t)
++			ctx, cancel := context.WithCancel(context.Background())
++			defer cancel()
++			first, err := s.RecordRulingObservation(ctx, p, delivery.ID, RulingObservationDetail{Code: "PROVIDER_UNKNOWN"})
++			if err != nil {
++				t.Fatal(err)
++			}
++			if _, err := s.RecordRulingObservation(ctx, p, delivery.ID, RulingObservationDetail{Code: "ANSWER_UNPROVEN"}); err != nil {
++				t.Fatal(err)
++			}
++			base := filepath.Join(s.Root, "work", "ruling-observations")
++			dir := filepath.Join(base, delivery.ID)
++			path := filepath.Join(dir, "1.json")
++			switch mode {
++			case "changed-code", "changed-target", "changed-chain":
++				if mode == "changed-code" {
++					first.Detail.Code = "raw provider secret"
++				}
++				if mode == "changed-target" {
++					first.Target.QuestionID = "foreign"
++				}
++				if mode == "changed-chain" {
++					first.RecordedAt = time.Now().UTC().Format(time.RFC3339Nano)
++				}
++				raw, err := canonical(first)
++				if err != nil {
++					t.Fatal(err)
++				}
++				if err := os.WriteFile(path, raw, 0600); err != nil {
++					t.Fatal(err)
++				}
++			case "missing-record":
++				if err := os.Remove(path); err != nil {
++					t.Fatal(err)
++				}
++			case "record-symlink":
++				if os.Rename(path, path+"-saved") != nil || os.Symlink(path+"-saved", path) != nil {
++					t.Fatal("alias fixture")
++				}
++			case "record-hardlink":
++				if err := os.Link(path, filepath.Join(s.Root, "record-link")); err != nil {
++					t.Fatal(err)
++				}
++			case "directory-alias":
++				if os.Rename(dir, dir+"-saved") != nil || os.Symlink(dir+"-saved", dir) != nil {
++					t.Fatal("directory alias fixture")
++				}
++			case "lock-alias":
++				lock := filepath.Join(base, delivery.ID+".lock")
++				if os.Rename(lock, lock+"-saved") != nil || os.Symlink(lock+"-saved", lock) != nil {
++					t.Fatal("lock alias fixture")
++				}
++			case "orphan-temp":
++				if err := os.WriteFile(filepath.Join(dir, ".ruling-interrupted"), []byte("partial"), 0600); err != nil {
++					t.Fatal(err)
++				}
++			case "capacity":
++				for i := 3; i <= maxRulingObservations+1; i++ {
++					if err := os.WriteFile(filepath.Join(dir, strconv.Itoa(i)+".json"), []byte("{}"), 0600); err != nil {
++						t.Fatal(err)
++					}
++				}
++			case "cancelled":
++				cancel()
++			}
++			got, err := s.InspectRulingObservations(ctx, p, delivery.ID)
++			if err == nil || got != nil {
++				t.Fatal("unsafe partial history returned", err)
++			}
++			if mode == "capacity" && !errors.Is(err, ErrRulingObservationCapacity) {
++				t.Fatal("capacity not explicit", err)
++			}
++			if _, err := s.RecordRulingObservation(ctx, p, delivery.ID, RulingObservationDetail{Code: "FINALIZATION_UNPROVEN"}); err == nil {
++				t.Fatal("unsafe history appended")
++			}
++		})
++	}
++}
++
++func TestRulingObservationFullHistoryAllowsExactReplayOnly(t *testing.T) {
++	s, p, _, delivery, _ := rulingFinalizationFixture(t)
++	ctx := context.Background()
++	var last RulingObservation
++	for i := 0; i < maxRulingObservations; i++ {
++		code := "PROVIDER_UNKNOWN"
++		if i%2 == 1 {
++			code = "ANSWER_UNPROVEN"
++		}
++		var err error
++		last, err = s.RecordRulingObservation(ctx, p, delivery.ID, RulingObservationDetail{Code: code})
++		if err != nil {
++			t.Fatal(i, err)
++		}
++	}
++	if got, err := s.RecordRulingObservation(ctx, p, delivery.ID, last.Detail); err != nil || !reflect.DeepEqual(got, last) {
++		t.Fatal("full-history retry changed", err)
++	}
++	if _, err := s.RecordRulingObservation(ctx, p, delivery.ID, RulingObservationDetail{Code: "FINALIZATION_UNPROVEN"}); !errors.Is(err, ErrRulingObservationCapacity) {
++		t.Fatal("full history did not refuse new observation", err)
++	}
++	if got, err := s.InspectRulingObservations(ctx, p, delivery.ID); err != nil || len(got) != maxRulingObservations {
++		t.Fatal("capacity refusal lost history", err)
++	}
++}
++
++func TestRulingObservationRejectsUnstructuredOrIncompleteDetails(t *testing.T) {
++	for _, detail := range []RulingObservationDetail{
++		{Code: "provider returned a private prompt"},
++		{Code: "PROVIDER_UNKNOWN", CommandID: "foreign"},
++		{Code: "ANSWER_UNPROVEN", ProviderReceiptDigest: "/private/path"},
++		{Code: "FINALIZATION_UNPROVEN", AnswerDigest: "not-a-digest"},
++		{Code: "DESTINATION_UNPROVEN", EndpointDigest: "not-a-digest"},
++		{Code: "COMPLETED"},
++	} {
++		s, p, _, delivery, _ := rulingFinalizationFixture(t)
++		if _, err := s.RecordRulingObservation(context.Background(), p, delivery.ID, detail); !errors.Is(err, ErrRulingObservation) {
++			t.Fatal("invalid detail accepted", err)
++		}
++		if _, err := os.Lstat(filepath.Join(s.Root, "work", "ruling-observations")); !errors.Is(err, os.ErrNotExist) {
++			t.Fatal("invalid detail created history", err)
++		}
++	}
++}
+diff --git a/internal/service/architect_visibility.go b/internal/service/architect_visibility.go
+index b2bec16b..19d39b13 100644
+--- a/internal/service/architect_visibility.go
++++ b/internal/service/architect_visibility.go
+@@ -15,6 +15,7 @@ import (
+ )
+ 
+ func (c *Coordinator) architectFacts(r *lifecycle.OperatorObservation) {
++	c.rulingObservationFacts(r)
+ 	c.ciObservationFacts(r)
+ 	c.architectRecoveryFacts(r)
+ 	c.standingRecoveryFacts(r)
+diff --git a/internal/service/ruling_completion.go b/internal/service/ruling_completion.go
+index 48f2ee78..a359bd10 100644
+--- a/internal/service/ruling_completion.go
++++ b/internal/service/ruling_completion.go
+@@ -5,6 +5,7 @@ import (
+ 	"crypto/sha256"
+ 	"encoding/hex"
+ 	"encoding/json"
++	"errors"
+ 	"reflect"
+ 	"sort"
+ 
+@@ -12,6 +13,8 @@ import (
+ 	"github.com/zeroemployeeorg/zero-employee/internal/organization"
+ )
+ 
++var errRulingAnswerUnproven = errors.New("ledger.ruling_answer_unproven")
++
+ func (c *Coordinator) rulingCompletionProof(ctx context.Context, delivery organization.RulingDelivery, status lifecycle.CommandStatus) (organization.RulingCompletion, error) {
+ 	index := -1
+ 	for i, source := range c.rulingSources {
+@@ -35,7 +38,7 @@ func (c *Coordinator) rulingCompletionProof(ctx context.Context, delivery organi
+ 	}
+ 	answer, err := writer.ReadRulingAnswerOrigin(ctx, delivery.Target, delivery.Session.SessionID)
+ 	if err != nil {
+-		return organization.RulingCompletion{}, err
++		return organization.RulingCompletion{}, errors.Join(errRulingAnswerUnproven, err)
+ 	}
+ 	if !source.current() || status.Receipt == nil {
+ 		return organization.RulingCompletion{}, errWorkLedgerRefused
+@@ -67,7 +70,7 @@ func (c *Coordinator) finalizeRulingDelivery(ctx context.Context) error {
+ 	sort.Strings(orgs)
+ 	org := orgs[c.rulingCompletionOrg%uint64(len(orgs))]
+ 	c.rulingCompletionOrg++
+-	destination, err := c.rulingDestination(org)
++	destination, err := c.rulingObservationDestination(org)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -80,22 +83,62 @@ func (c *Coordinator) finalizeRulingDelivery(ctx context.Context) error {
+ 	}
+ 	id := ids[c.rulingCompletionIDs[org]%uint64(len(ids))]
+ 	c.rulingCompletionIDs[org]++
+-	delivery, err := destination.journal.RetainedRulingDelivery(destination.project, destination.binding, id)
++	delivery, err := destination.journal.InspectRulingDelivery(destination.project, id)
++	if err != nil {
++		return err
++	}
++	detail := organization.RulingObservationDetail{Code: "DESTINATION_UNPROVEN"}
++	completionErr := c.completeObservedRuling(ctx, org, delivery, &detail)
++	_, observationErr := destination.journal.RecordRulingObservation(ctx, destination.project, id, detail)
++	return errors.Join(completionErr, observationErr)
++}
++
++// Observation is recorded only after lifecycle and organization effect locks
++// have been released. Neither a prior diagnostic nor its recording success is
++// consulted to authorize completion.
++func (c *Coordinator) completeObservedRuling(ctx context.Context, org string, delivery organization.RulingDelivery, detail *organization.RulingObservationDetail) error {
++	destination, err := c.rulingDestination(org)
+ 	if err != nil {
+ 		return err
+ 	}
++	if !reflect.DeepEqual(destination.binding, delivery.Binding) {
++		return errWorkLedgerRefused
++	}
+ 	command, err := rulingCommand(destination, delivery)
+ 	if err != nil {
+ 		return err
+ 	}
++	detail.CommandID = command.CommandID
++	detail.EndpointDigest, err = rulingEvidenceDigest(destination.endpoint)
++	if err != nil {
++		return err
++	}
++	detail.Code = "PROVIDER_UNKNOWN"
++	if status, err := c.lifecycle.Store.Status(command.CommandID); err == nil && reflect.DeepEqual(status.Command, command) && status.Receipt == nil && len(status.Injections) == 0 && status.FollowUpCount == 0 && (status.State == lifecycle.StateRequestRecorded || status.State == lifecycle.StateControlPending) {
++		detail.Code = "PROVIDER_PENDING"
++	}
+ 	return c.lifecycle.Store.WithCompletedRulingDelivery(ctx, command.CommandID, func(ep lifecycle.ActorEndpoint, status lifecycle.CommandStatus, endpointCurrent func() error) error {
+ 		if !reflect.DeepEqual(status.Command, command) || !reflect.DeepEqual(ep, destination.endpoint) {
+ 			return errWorkLedgerRefused
+ 		}
++		detail.Code = "SOURCE_UNPROVEN"
++		detail.ProviderReceiptDigest, err = rulingEvidenceDigest(status.Receipt)
++		if err != nil {
++			return err
++		}
+ 		proof, err := c.rulingCompletionProof(ctx, delivery, status)
++		if err != nil {
++			if errors.Is(err, errRulingAnswerUnproven) {
++				detail.Code = "ANSWER_UNPROVEN"
++			}
++			return err
++		}
++		detail.ProviderReceiptDigest = proof.ProviderReceiptDigest
++		detail.AnswerDigest, err = rulingEvidenceDigest(proof.Answer)
+ 		if err != nil {
+ 			return err
+ 		}
++		detail.Code = "FINALIZATION_UNPROVEN"
+ 		guard := func() error {
+ 			if err := endpointCurrent(); err != nil {
+ 				return err
+@@ -109,7 +152,19 @@ func (c *Coordinator) finalizeRulingDelivery(ctx context.Context) error {
+ 			}
+ 			return endpointCurrent()
+ 		}
+-		_, err = destination.journal.FinalizeRulingDelivery(destination.project, destination.binding, id, proof, guard)
++		_, err = destination.journal.FinalizeRulingDelivery(destination.project, destination.binding, delivery.ID, proof, guard)
++		if err == nil {
++			detail.Code = "COMPLETED"
++		}
+ 		return err
+ 	})
+ }
++
++func rulingEvidenceDigest(value any) (string, error) {
++	raw, err := json.Marshal(value)
++	if err != nil {
++		return "", err
++	}
++	sum := sha256.Sum256(raw)
++	return "sha256:" + hex.EncodeToString(sum[:]), nil
++}
+diff --git a/internal/service/ruling_delivery_test.go b/internal/service/ruling_delivery_test.go
+index 9ecf5bd0..baa97e90 100644
+--- a/internal/service/ruling_delivery_test.go
++++ b/internal/service/ruling_delivery_test.go
+@@ -13,6 +13,7 @@ import (
+ 
+ 	"github.com/zeroemployeeorg/zero-employee/internal/domain"
+ 	"github.com/zeroemployeeorg/zero-employee/internal/lifecycle"
++	"github.com/zeroemployeeorg/zero-employee/internal/operator"
+ 	"github.com/zeroemployeeorg/zero-employee/internal/organization"
+ 	"github.com/zeroemployeeorg/zero-employee/internal/workledger"
+ )
+@@ -24,8 +25,12 @@ func (d *rulingLostReplyDriver) Inject(context.Context, lifecycle.ActorEndpoint,
+ 	return lifecycle.Injection{}, errors.New("fixture provider accepted request but reply was lost")
+ }
+ 
+-func exerciseAutomaticRulingAnswer(t *testing.T, ctx context.Context, serving *Coordinator, driver *lifecycle.ClaudeDriver, socket, root string, manifest workLedgerStoreConfig, target workledger.PendingRuling) {
++func exerciseAutomaticRulingAnswer(t *testing.T, ctx context.Context, serving *Coordinator, driver *lifecycle.ClaudeDriver, socket, root string, manifest workLedgerStoreConfig, target workledger.PendingRuling, mode string) {
+ 	t.Helper()
++	corruptObservation := mode == "answered-corrupt-observation"
++	if corruptObservation {
++		mode = "answered"
++	}
+ 	now := time.Now().UTC()
+ 	project := organization.Project{SchemaVersion: 2, OrganizationID: target.Request.Scope.Organization, ProjectID: organization.OrganizationScope, Seats: []string{"operator", "architect"}}
+ 	journal := organization.Store{Root: filepath.Join(root, "automatic-architect-journal")}
+@@ -79,7 +84,17 @@ func exerciseAutomaticRulingAnswer(t *testing.T, ctx context.Context, serving *C
+ 	if _, err := journal.ReadRulingDelivery(project, binding, command.CausationRef); err != nil {
+ 		t.Fatal("pending completion sweep changed admission", err)
+ 	}
+-	fixture := ledgerSocketFixture{Socket: socket, Result: filepath.Join(root, "automatic-result.json"), AutomaticRule: true}
++	observationPath := filepath.Join(journal.Root, "work", "ruling-observations", command.CausationRef, "1.json")
++	corruptBytes := []byte("{\"interrupted\":true}\n")
++	if corruptObservation {
++		if _, err := os.Stat(observationPath); err != nil {
++			t.Fatal("missing observation corruption fixture", err)
++		}
++		if err := os.WriteFile(observationPath, corruptBytes, 0600); err != nil {
++			t.Fatal(err)
++		}
++	}
++	fixture := ledgerSocketFixture{Socket: socket, Result: filepath.Join(root, "automatic-result.json"), AutomaticRule: true, AutomaticOutcome: mode}
+ 	raw, _ := json.Marshal(fixture)
+ 	fixturePath := filepath.Join(root, "automatic-fixture.json")
+ 	if err := os.WriteFile(fixturePath, raw, 0600); err != nil {
+@@ -103,17 +118,33 @@ func exerciseAutomaticRulingAnswer(t *testing.T, ctx context.Context, serving *C
+ 		if status.State.Terminal() {
+ 			break
+ 		}
++		if mode == "lost-receipt" {
++			if raw, err := os.ReadFile(fixture.Result); err == nil {
++				var completed ledgerSocketOutcome
++				if json.Unmarshal(raw, &completed) == nil && len(completed.Replies) == 8 {
++					break
++				}
++			}
++		}
+ 		if time.Now().After(deadline) {
+ 			t.Fatal("automatic provider round trip did not finish", status.State)
+ 		}
+ 		time.Sleep(10 * time.Millisecond)
+ 	}
+-	if status.State != lifecycle.StateCompleted || status.Receipt == nil || len(status.Injections) != 1 {
++	if mode == "lost-receipt" {
++		if status.Receipt != nil || status.State != lifecycle.StateControlInjected || len(status.Injections) != 1 {
++			t.Fatal("withheld receipt became completion", status.State)
++		}
++	} else if status.State != lifecycle.StateCompleted || status.Receipt == nil || len(status.Injections) != 1 {
+ 		t.Fatal("automatic provider receipt not proven", status.State)
+ 	}
+ 	var outcome ledgerSocketOutcome
+ 	raw, err = os.ReadFile(fixture.Result)
+-	if err != nil || json.Unmarshal(raw, &outcome) != nil || outcome.Error != "" || len(outcome.Replies) != 8 || len(outcome.Reads) != 2 {
++	wantReplies := 8
++	if mode == "no-answer" {
++		wantReplies = 0
++	}
++	if err != nil || json.Unmarshal(raw, &outcome) != nil || outcome.Error != "" || len(outcome.Replies) != wantReplies || len(outcome.Reads) != 2 {
+ 		t.Fatal("automatic socket evidence incomplete", outcome.Error, err)
+ 	}
+ 	for i, reply := range outcome.Replies {
+@@ -121,7 +152,7 @@ func exerciseAutomaticRulingAnswer(t *testing.T, ctx context.Context, serving *C
+ 			t.Fatal("automatic answer authority mismatch", i, reply.Error)
+ 		}
+ 	}
+-	if !reflect.DeepEqual(outcome.Replies[0].Result, outcome.Replies[1].Result) {
++	if wantReplies != 0 && !reflect.DeepEqual(outcome.Replies[0].Result, outcome.Replies[1].Result) {
+ 		t.Fatal("automatic answer replay changed")
+ 	}
+ 	var document workledger.DocumentChunk
+@@ -134,6 +165,115 @@ func exerciseAutomaticRulingAnswer(t *testing.T, ctx context.Context, serving *C
+ 	if json.Unmarshal([]byte(strings.TrimPrefix(command.Instruction, rulingInstruction)), &dispatched) != nil {
+ 		t.Fatal("invalid dispatched payload")
+ 	}
++	checkObservation := func(code string) organization.RulingObservation {
++		t.Helper()
++		history, err := journal.InspectRulingObservations(ctx, project, command.CausationRef)
++		if err != nil || len(history) == 0 {
++			t.Fatal("missing durable completion observation", err)
++		}
++		last := history[len(history)-1]
++		if last.Detail.Code != code || last.Detail.CommandID != command.CommandID || !reflect.DeepEqual(last.Target, target) {
++			t.Fatal("wrong completion diagnostic", last)
++		}
++		view := lifecycle.OperatorObservation{Organization: project.OrganizationID}
++		restarted.rulingObservationFacts(&view)
++		if len(view.EvidenceGaps) != 0 || len(view.Facts) != 1 {
++			t.Fatal("missing diagnostic projection", view)
++		}
++		fact := view.Facts[0]
++		state, action, owner := rulingObservationAction(code)
++		if fact.Project != target.Request.Scope.Project || fact.Reference != command.CausationRef || fact.State != state || fact.Action != action || fact.ActionOwner != owner || fact.AsOf != last.RecordedAt || !reflect.DeepEqual(fact.Dependencies, []string{command.CommandID}) {
++			t.Fatal("diagnostic projection changed scope or outcome", fact)
++		}
++		for _, scopedProject := range []string{target.Request.Scope.Project, "foreign-project"} {
++			scope := operator.Scope{Organization: project.OrganizationID, Project: scopedProject}
++			params, err := json.Marshal(struct {
++				Scope operator.Scope `json:"scope"`
++			}{scope})
++			if err != nil {
++				t.Fatal(err)
++			}
++			request := operator.Request{Method: "runtime.observe", Params: params}
++			result, err := restarted.operatorRuntimeObservation(operator.Device{Scopes: []operator.Scope{scope}}, request)
++			if err != nil {
++				t.Fatal("scoped observation failed", err)
++			}
++			observation := result.(operatorRuntimeObservation)
++			found := false
++			for _, row := range observation.Facts {
++				if row.Kind == "RULING" {
++					if !reflect.DeepEqual(row, fact) {
++						t.Fatal("gateway changed ruling observation", row)
++					}
++					found = true
++				}
++			}
++			if found != (scopedProject == target.Request.Scope.Project) {
++				t.Fatal("ruling observation crossed project boundary")
++			}
++			if _, err := restarted.operatorRuntimeObservation(operator.Device{}, request); !errors.Is(err, operator.ErrDenied) {
++				t.Fatal("unenrolled observation accepted", err)
++			}
++		}
++		return last
++	}
++	if mode != "answered" {
++		var retainedObservation organization.RulingObservation
++		for i := 0; i < 3; i++ {
++			restarted = reopen()
++			bounded, cancel := context.WithTimeout(ctx, 5*time.Second)
++			err := restarted.finalizeRulingDelivery(bounded)
++			cancel()
++			if err == nil {
++				t.Fatal("incomplete proof finalized ownership", mode)
++			}
++			code := "PROVIDER_UNKNOWN"
++			if mode == "no-answer" {
++				code = "ANSWER_UNPROVEN"
++			}
++			observed := checkObservation(code)
++			if i == 0 {
++				retainedObservation = observed
++			} else if !reflect.DeepEqual(retainedObservation, observed) {
++				t.Fatal("unchanged failure lost retained observation identity")
++			}
++			claim, present, err := journal.OwnershipStatusFor(command.CausationRef)
++			if err != nil || !present || claim.Epoch != 1 || claim.State != organization.OwnershipHeld {
++				t.Fatal("incomplete completion changed owner", claim, err)
++			}
++			queueErr := restarted.queueRulingDelivery(ctx)
++			if mode == "no-answer" && queueErr == nil {
++				t.Fatal("completed provider without answer lost reconciliation obligation")
++			}
++			if mode == "lost-receipt" && queueErr != nil {
++				t.Fatal(queueErr)
++			}
++			if err := restarted.lifecycle.Tick(ctx); err != nil {
++				t.Fatal(err)
++			}
++		}
++		pending, err := writer.QueryPendingRulings(ctx, target.Request.Scope)
++		wantPending, wantRecords := 0, 5
++		if mode == "no-answer" {
++			wantPending, wantRecords = 1, 3
++		}
++		if err != nil || len(pending.Requests) != wantPending {
++			t.Fatal("wrong incomplete ledger outcome", mode, err)
++		}
++		page, err := writer.QueryChain(ctx, target.Request.Scope, workledger.ChainQuery{Limit: 64})
++		if err != nil || len(page.Records) != wantRecords || page.Records[1].Digest != target.Request.Digest {
++			t.Fatal("incomplete completion repeated or lost ledger effects", mode, err)
++		}
++		_, originErr := writer.ReadRulingAnswerOrigin(ctx, target, dispatched.SessionID)
++		if (originErr == nil) != (mode == "lost-receipt") {
++			t.Fatal("wrong private answer provenance", mode, originErr)
++		}
++		after, err := restarted.lifecycle.List()
++		if err != nil || len(after) != 1 || len(after[0].Injections) != 1 || (after[0].Receipt == nil) != (mode == "lost-receipt") {
++			t.Fatal("incomplete completion repeated dispatch", err)
++		}
++		return
++	}
+ 	origin, err := writer.ReadRulingAnswerOrigin(ctx, target, dispatched.SessionID)
+ 	if err != nil || origin.SessionID != dispatched.SessionID || len(origin.Receipt.Records) != 2 {
+ 		t.Fatal("automatic answer lacks completed local provenance", err)
+@@ -153,9 +293,22 @@ func exerciseAutomaticRulingAnswer(t *testing.T, ctx context.Context, serving *C
+ 		bounded, cancel := context.WithTimeout(ctx, 5*time.Second)
+ 		err := restarted.finalizeRulingDelivery(bounded)
+ 		cancel()
+-		if err != nil {
++		if (err != nil) != corruptObservation {
+ 			t.Fatal("automatic completion sweep failed", err)
+ 		}
++		if corruptObservation {
++			view := lifecycle.OperatorObservation{Organization: project.OrganizationID}
++			restarted.rulingObservationFacts(&view)
++			if len(view.EvidenceGaps) != 1 || len(view.Facts) != 0 {
++				t.Fatal("corrupt history produced a success projection", view)
++			}
++			retained, err := os.ReadFile(observationPath)
++			if err != nil || string(retained) != string(corruptBytes) {
++				t.Fatal("corrupt observation was erased or repaired", err)
++			}
++		} else {
++			checkObservation("COMPLETED")
++		}
+ 	}
+ 	claim, present, err := journal.OwnershipStatusFor(command.CausationRef)
+ 	if err != nil || !present || claim.Epoch != 2 || claim.State != organization.OwnershipReleased || claim.AuthorizationID != command.CausationRef {
+diff --git a/internal/service/ruling_observation.go b/internal/service/ruling_observation.go
+new file mode 100644
+index 00000000..39e34cca
+--- /dev/null
++++ b/internal/service/ruling_observation.go
+@@ -0,0 +1,102 @@
++package service
++
++import (
++	"context"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/lifecycle"
++	"github.com/zeroemployeeorg/zero-employee/internal/organization"
++	"github.com/zeroemployeeorg/zero-employee/internal/seatprofile"
++)
++
++// Select the configured journal for diagnostics without requiring an active
++// destination binding. Retired/replaced endpoints must not erase obligations
++// from observation. The returned destination carries no binding authority.
++func (c *Coordinator) rulingObservationDestination(org string) (rulingDestination, error) {
++	if c.lifecycle == nil || c.lifecycle.Store == nil || c.rulingTargets[org] == "" {
++		return rulingDestination{}, errWorkLedgerRefused
++	}
++	ep, err := c.lifecycle.Store.Endpoint(c.rulingTargets[org])
++	if err != nil {
++		return rulingDestination{}, err
++	}
++	if ep.OrganizationID != org || ep.ProjectID != organization.OrganizationScope || ep.Seat != "architect" || ep.BindingSchemaVersion != 2 || seatprofile.ValidatePrivateDirectory(ep.BindingRoot) != nil {
++		return rulingDestination{}, errWorkLedgerRefused
++	}
++	project := organization.Project{SchemaVersion: 2, OrganizationID: org, ProjectID: organization.OrganizationScope, Seats: ep.DeclaredSeats}
++	if organization.ValidateProject(project) != nil {
++		return rulingDestination{}, errWorkLedgerRefused
++	}
++	return rulingDestination{endpoint: ep, project: project, journal: organization.Store{Root: ep.BindingRoot}}, nil
++}
++
++func (c *Coordinator) rulingObservationFacts(r *lifecycle.OperatorObservation) {
++	if c.rulingTargets[r.Organization] == "" {
++		return
++	}
++	gap := func() {
++		r.EvidenceGaps = append(r.EvidenceGaps, "ruling observation history unavailable or incomplete")
++	}
++	destination, err := c.rulingObservationDestination(r.Organization)
++	if err != nil {
++		gap()
++		return
++	}
++	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
++	defer cancel()
++	ids, err := destination.journal.RulingDeliveryIDs(ctx)
++	if err != nil || len(ids)+len(r.Facts) > 512 {
++		gap()
++		return
++	}
++	facts := make([]lifecycle.OperatorFact, 0, len(ids))
++	for _, id := range ids {
++		delivery, err := destination.journal.InspectRulingDelivery(destination.project, id)
++		if err != nil {
++			gap()
++			return
++		}
++		history, err := destination.journal.InspectRulingObservations(ctx, destination.project, id)
++		if err != nil {
++			gap()
++			return
++		}
++		fact := lifecycle.OperatorFact{Kind: "RULING", Source: "ruling-observation-journal", Project: delivery.Target.Request.Scope.Project, Reference: id, Owner: "architect", State: "UNKNOWN", Action: "Observe retained ruling obligation", ActionOwner: "runtime", AsOf: delivery.Session.OpenedAt, Evidence: []string{"request=" + delivery.Target.Request.Digest, "question=" + delivery.Target.QuestionID, "freshness=unobserved"}}
++		if len(history) > 0 {
++			last := history[len(history)-1]
++			fact.AsOf = last.RecordedAt
++			fact.Evidence[2] = "freshness=retained-observation"
++			fact.Evidence = append(fact.Evidence, "code="+last.Detail.Code)
++			fact.State, fact.Action, fact.ActionOwner = rulingObservationAction(last.Detail.Code)
++			if last.Detail.CommandID != "" {
++				fact.Dependencies = []string{last.Detail.CommandID}
++			}
++			for _, entry := range []struct{ label, value string }{{"endpoint", last.Detail.EndpointDigest}, {"provider_receipt", last.Detail.ProviderReceiptDigest}, {"answer", last.Detail.AnswerDigest}} {
++				if entry.value != "" {
++					fact.Evidence = append(fact.Evidence, entry.label+"="+entry.value)
++				}
++			}
++		}
++		facts = append(facts, fact)
++	}
++	r.Facts = append(r.Facts, facts...)
++}
++
++func rulingObservationAction(code string) (state, action, owner string) {
++	switch code {
++	case "COMPLETED":
++		return "COMPLETED", "", ""
++	case "PROVIDER_PENDING":
++		return "PENDING", "Observe provider completion", "runtime"
++	case "PROVIDER_UNKNOWN":
++		return "UNKNOWN", "Reconcile retained provider outcome", "architect"
++	case "SOURCE_UNPROVEN":
++		return "HELD", "Inspect original request provenance", "architect"
++	case "DESTINATION_UNPROVEN":
++		return "HELD", "Inspect destination binding and ownership", "architect"
++	case "ANSWER_UNPROVEN":
++		return "HELD", "Inspect exact answer provenance", "architect"
++	default:
++		return "HELD", "Inspect finalization evidence", "architect"
++	}
++}
+diff --git a/internal/service/work_ledger_socket_test.go b/internal/service/work_ledger_socket_test.go
+index 2d4c92e5..a81e8186 100644
+--- a/internal/service/work_ledger_socket_test.go
++++ b/internal/service/work_ledger_socket_test.go
+@@ -24,13 +24,14 @@ import (
+ )
+ 
+ type ledgerSocketFixture struct {
+-	Socket, Result string
+-	AuditDirectory string
+-	Input          workLedgerRequest
+-	LargeScope     workledger.Scope
+-	Ask            bool
+-	Rule           *workLedgerRuleRequest
+-	AutomaticRule  bool
++	Socket, Result   string
++	AuditDirectory   string
++	Input            workLedgerRequest
++	LargeScope       workledger.Scope
++	Ask              bool
++	Rule             *workLedgerRuleRequest
++	AutomaticRule    bool
++	AutomaticOutcome string
+ }
+ type ledgerSocketOutcome struct {
+ 	Replies       []ResponseEnvelope
+@@ -135,7 +136,7 @@ func TestLedgerSocketProviderHelper(t *testing.T) {
+ 		if err := os.WriteFile(fixture.Result, encoded, 0600); err != nil {
+ 			t.Fatal(err)
+ 		}
+-		if automaticReceipt != nil {
++		if automaticReceipt != nil && fixture.AutomaticOutcome != "lost-receipt" {
+ 			automaticReceipt.ConsumedAt = time.Now().UTC()
+ 			raw, _ := json.Marshal(automaticReceipt)
+ 			output, _ := json.Marshal(map[string]any{"type": "result", "result": string(raw)})
+@@ -144,6 +145,10 @@ func TestLedgerSocketProviderHelper(t *testing.T) {
+ 		// Keep this managed provider alive through response/readback.
+ 		scanner.Scan()
+ 	}
++	if fixture.AutomaticRule && fixture.AutomaticOutcome == "no-answer" {
++		finish()
++		return
++	}
+ 	if fixture.Rule != nil {
+ 		for i, mode := range []string{"answer", "replay", "question", "digest", "scope", "changed-answer", "second-answer"} {
+ 			input := *fixture.Rule
+@@ -330,7 +335,17 @@ func TestManagedSeatRequestsRulingOverActualSocket(t *testing.T) {
+ }
+ 
+ func TestManagedSeatRequestsRulingOverActualSocketAndAutomaticAnswer(t *testing.T) {
+-	testManagedLedgerSocketMode(t, true, false, true)
++	testManagedLedgerSocketMode(t, true, false, "answered")
++}
++
++func TestManagedSeatRequestsRulingOverActualSocketWithCorruptObservation(t *testing.T) {
++	testManagedLedgerSocketMode(t, true, false, "answered-corrupt-observation")
++}
++
++func TestManagedSeatRequestsRulingOverActualSocketWithIncompleteCompletion(t *testing.T) {
++	for _, mode := range []string{"no-answer", "lost-receipt"} {
++		t.Run(mode, func(t *testing.T) { testManagedLedgerSocketMode(t, true, false, mode) })
++	}
+ }
+ 
+ func testManagedLedgerSocket(t *testing.T, ask bool) {
+@@ -341,7 +356,7 @@ func TestManagedArchitectAnswersRulingOverActualSocket(t *testing.T) {
+ 	testManagedLedgerSocketMode(t, false, true)
+ }
+ 
+-func testManagedLedgerSocketMode(t *testing.T, ask, rule bool, automatic ...bool) {
++func testManagedLedgerSocketMode(t *testing.T, ask, rule bool, automatic ...string) {
+ 	t.Helper()
+ 	root, err := os.MkdirTemp("/tmp", "zeo-ledger-")
+ 	if err != nil {
+@@ -611,7 +626,7 @@ func testManagedLedgerSocketMode(t *testing.T, ask, rule bool, automatic ...bool
+ 		if _, err := c.pendingRulingSource(ctx, 1, scope); err == nil {
+ 			t.Fatal("unconfigured source admitted")
+ 		}
+-		if len(automatic) == 0 || !automatic[0] {
++		if len(automatic) == 0 {
+ 			exerciseRulingDispatchLostReply(t, root, manifest, pending.Requests[0])
+ 		}
+ 		if outcome.Error != "" || len(outcome.Replies) != 8 {
+@@ -654,8 +669,8 @@ func testManagedLedgerSocketMode(t *testing.T, ask, rule bool, automatic ...bool
+ 		if !ok || len(questions) != 1 || questions[0].(map[string]any)["status"] != "OPEN" || questions[0].(map[string]any)["requested_from"] != "architect" {
+ 			t.Fatal("handover resolved or misrouted the request")
+ 		}
+-		if len(automatic) > 0 && automatic[0] {
+-			exerciseAutomaticRulingAnswer(t, ctx, c, driver, api.SocketPath(), root, manifest, pending.Requests[0])
++		if len(automatic) > 0 {
++			exerciseAutomaticRulingAnswer(t, ctx, c, driver, api.SocketPath(), root, manifest, pending.Requests[0], automatic[0])
+ 		}
+ 		return
+ 	}

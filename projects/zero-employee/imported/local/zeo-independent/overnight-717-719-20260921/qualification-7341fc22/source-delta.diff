@@ -1,0 +1,350 @@
+diff --git a/internal/lifecycle/provider_operations_test.go b/internal/lifecycle/provider_operations_test.go
+index 6ca6d302..be37b3d6 100644
+--- a/internal/lifecycle/provider_operations_test.go
++++ b/internal/lifecycle/provider_operations_test.go
+@@ -48,6 +48,12 @@ func TestAsyncProviderStallDoesNotBlockOtherSeatOrInspection(t *testing.T) {
+ 	d := &stalledSeatDriver{blocked: a.EndpointID, release: make(chan struct{}), calls: map[string]int{}, commands: map[string]LifecycleCommand{}}
+ 	defer close(d.release)
+ 	c := &Controller{Store: store, AsyncProviderCalls: true, ProviderCallBudget: 10 * time.Millisecond, Bindings: &fakeBindingVerifier{}, Drivers: map[Provider]Driver{ProviderClaude: d}}
++	// Hold lifecycle time until the provider has actually entered its stalled
++	// call. Setup/fsync under race instrumentation can exceed the command's
++	// short lease; expiry before dispatch does not exercise a stalled provider.
++	var clockMu sync.Mutex
++	clockNow := now
++	c.Now = func() time.Time { clockMu.Lock(); defer clockMu.Unlock(); return clockNow }
+ 	first := NewCommand(a, CommandStatusProbe, "operator", "blocked", now)
+ 	first.ExpiresAt = now.Add(100 * time.Millisecond)
+ 	first.AckDueAt = now.Add(50 * time.Millisecond)
+@@ -60,6 +66,14 @@ func TestAsyncProviderStallDoesNotBlockOtherSeatOrInspection(t *testing.T) {
+ 	}
+ 	deadline := time.Now().Add(2 * time.Second)
+ 	for time.Now().Before(deadline) {
++		d.mu.Lock()
++		entered := d.calls[a.EndpointID] != 0
++		d.mu.Unlock()
++		if entered && c.providerResponsiveness(a.EndpointID) == "CALL_DEADLINE_EXCEEDED_STOP_UNVERIFIED" {
++			clockMu.Lock()
++			clockNow = now.Add(200 * time.Millisecond)
++			clockMu.Unlock()
++		}
+ 		start := time.Now()
+ 		if err = c.Tick(context.Background()); err != nil {
+ 			t.Fatal(err)
+diff --git a/internal/service/work_ledger_socket_test.go b/internal/service/work_ledger_socket_test.go
+index 1f7078a7..372ced75 100644
+--- a/internal/service/work_ledger_socket_test.go
++++ b/internal/service/work_ledger_socket_test.go
+@@ -12,6 +12,7 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/zeroemployeeorg/zero-employee/internal/authoring"
+ 	"github.com/zeroemployeeorg/zero-employee/internal/domain"
+ 	"github.com/zeroemployeeorg/zero-employee/internal/lifecycle"
+ 	"github.com/zeroemployeeorg/zero-employee/internal/organization"
+@@ -22,11 +23,13 @@ type ledgerSocketFixture struct {
+ 	Socket, Result string
+ 	AuditDirectory string
+ 	Input          workLedgerRequest
++	LargeScope     workledger.Scope
+ }
+ type ledgerSocketOutcome struct {
+-	Replies []ResponseEnvelope
+-	Reads   []ResponseEnvelope
+-	Error   string
++	Replies       []ResponseEnvelope
++	Reads         []ResponseEnvelope
++	Error         string
++	LargeDocument []byte
+ }
+ 
+ func TestLedgerSocketProviderHelper(t *testing.T) {
+@@ -77,6 +80,10 @@ func TestLedgerSocketProviderHelper(t *testing.T) {
+ 			if err != nil {
+ 				result.Error = err.Error()
+ 			}
++			wire, err := json.Marshal(reply)
++			if err != nil || len(wire) > MaxFrameSize {
++				t.Fatal("unbounded read response", err)
++			}
+ 			result.Reads = append(result.Reads, reply)
+ 			return reply
+ 		}
+@@ -98,6 +105,43 @@ func TestLedgerSocketProviderHelper(t *testing.T) {
+ 		if err := os.Chmod(fixture.AuditDirectory, 0700); err != nil {
+ 			t.Fatal(err)
+ 		}
++		since := read("since", fixture.Input.Scope, workledger.ChainQuery{Limit: 1, Since: receipt.RecordDigest})
++		data, _ = json.Marshal(since.Result)
++		var delta workledger.SummaryPage
++		if json.Unmarshal(data, &delta) != nil || len(delta.Records) != 1 || delta.Next == nil {
++			t.Fatal("missing delta cursor")
++		}
++		resumed := read("since", fixture.Input.Scope, workledger.ChainQuery{Limit: 1, Cursor: delta.Next})
++		data, _ = json.Marshal(resumed.Result)
++		var tail workledger.SummaryPage
++		if json.Unmarshal(data, &tail) != nil || len(tail.Records) != 1 || tail.Next != nil || tail.Commit != delta.Commit || tail.Records[0].Envelope.Sequence != delta.Records[0].Envelope.Sequence+1 {
++			t.Fatal("delta snapshot failed to resume")
++		}
++		large := read("chain", fixture.LargeScope, workledger.ChainQuery{Limit: 1})
++		data, _ = json.Marshal(large.Result)
++		var summary workledger.SummaryPage
++		if json.Unmarshal(data, &summary) != nil || len(summary.Records) != 1 {
++			t.Fatal("large record summary missing")
++		}
++		for offset, count := 0, 0; ; count++ {
++			if count >= 8 {
++				t.Fatal("chunk cursor failed to finish")
++			}
++			reply := read("document", fixture.LargeScope, workledger.DocumentQuery{Commit: summary.Commit, Digest: summary.Records[0].Digest, Offset: offset, Limit: workledger.MaxChunkBytes})
++			data, _ = json.Marshal(reply.Result)
++			var chunk workledger.DocumentChunk
++			if json.Unmarshal(data, &chunk) != nil || len(chunk.Data) == 0 || chunk.Offset != offset || chunk.Total != summary.Records[0].Bytes || chunk.Digest != summary.Records[0].Digest {
++				t.Fatal("chunk identity changed")
++			}
++			result.LargeDocument = append(result.LargeDocument, chunk.Data...)
++			if chunk.NextOffset == nil {
++				break
++			}
++			if *chunk.NextOffset != offset+len(chunk.Data) {
++				t.Fatal("chunk gap")
++			}
++			offset = *chunk.NextOffset
++		}
+ 	}
+ 	encoded, _ := json.Marshal(result)
+ 	if err := os.WriteFile(fixture.Result, encoded, 0600); err != nil {
+@@ -193,6 +237,21 @@ func TestManagedSeatWritesLedgerOverActualSocketAndCloneReadsOffline(t *testing.
+ 	if err := c.loadWorkLedgerStores(context.Background()); err != nil {
+ 		t.Fatal("reviewed ledger store configuration refused", err)
+ 	}
++	// Seed a large committed record through the trusted local writer. This is
++	// fixture setup, not a claim that a single socket write accepts a large body.
++	largeScope := scope
++	largeScope.Stream = "large-record"
++	fm, err := authoring.BuildFrontmatter(recordRoot, authoring.SOWSpec{Project: largeScope.Project, Stream: largeScope.Stream, Title: "Large offline record", Status: "DESIGN", Lifecycle: "DESIGN-MEMO", DoneWhen: "Exact bytes survive bounded socket reads.", RequestedBy: "fixture", WorkRepo: largeScope.WorkRepository, SOWRepo: largeScope.RecordRepository, Today: now, Extra: map[string]any{"rev": 1, "supersedes": "none"}}, 1)
++	if err != nil {
++		t.Fatal(err)
++	}
++	largeSource, err := authoring.RenderSOW(fm, "# Large record\n"+strings.Repeat("é<", 290000)+"\n")
++	if err != nil {
++		t.Fatal(err)
++	}
++	if _, err := c.WorkLedgerStores[scope.Organization].AppendSOW(context.Background(), largeScope, "principal", workledger.SOWOperation{ID: "large-fixture", Kind: "charter", Payload: []byte("large-fixture")}, func(*workledger.Record) ([]byte, error) { return largeSource, nil }); err != nil {
++		t.Fatal(err)
++	}
+ 	api := NewAPIServer(root, c.handle)
+ 	if err := api.Listen(); err != nil {
+ 		t.Fatal(err)
+@@ -203,7 +262,7 @@ func TestManagedSeatWritesLedgerOverActualSocketAndCloneReadsOffline(t *testing.
+ 	served := make(chan error, 1)
+ 	go func() { served <- api.Serve(ctx) }()
+ 	defer func() { cancel(); api.Close(); <-served }()
+-	fixture := ledgerSocketFixture{Socket: api.SocketPath(), Result: filepath.Join(root, "result.json"), AuditDirectory: filepath.Join(recordRoot, ".git", "zeo-work-ledger", "reads"), Input: workLedgerRequest{EndpointID: ep.EndpointID, SessionID: session.SessionID, Scope: scope}}
++	fixture := ledgerSocketFixture{Socket: api.SocketPath(), Result: filepath.Join(root, "result.json"), AuditDirectory: filepath.Join(recordRoot, ".git", "zeo-work-ledger", "reads"), Input: workLedgerRequest{EndpointID: ep.EndpointID, SessionID: session.SessionID, Scope: scope}, LargeScope: largeScope}
+ 	encoded, _ := json.Marshal(fixture)
+ 	fixturePath := filepath.Join(root, "fixture.json")
+ 	if err := os.WriteFile(fixturePath, encoded, 0600); err != nil {
+@@ -223,6 +282,11 @@ func TestManagedSeatWritesLedgerOverActualSocketAndCloneReadsOffline(t *testing.
+ 	if err != nil || denied.Error == nil {
+ 		t.Fatal("unrelated parent admitted", denied, err)
+ 	}
++	readParams, _ := json.Marshal(workLedgerReadRequest{EndpointID: ep.EndpointID, SessionID: session.SessionID, Scope: scope, Query: json.RawMessage(`{"limit":1}`)})
++	denied, err = Call(ctx, api.SocketPath(), RequestEnvelope{APIVersion: 1, RequestID: "foreign-parent-read", Method: "ledger.chain", Params: readParams})
++	if err != nil || denied.Error == nil {
++		t.Fatal("unrelated parent read admitted", denied, err)
++	}
+ 	command := lifecycle.NewCommand(ep, lifecycle.CommandStatusProbe, "fixture", "Start socket fixture", now)
+ 	if _, err := driver.Inject(ctx, ep, command, "Start socket fixture"); err != nil {
+ 		t.Fatal(err)
+@@ -250,16 +314,16 @@ func TestManagedSeatWritesLedgerOverActualSocketAndCloneReadsOffline(t *testing.
+ 	if !reflect.DeepEqual(outcome.Replies[0].Result, outcome.Replies[1].Result) {
+ 		t.Fatal("socket replay changed receipt")
+ 	}
+-	if len(outcome.Reads) != 5 {
++	if len(outcome.Reads) != 12 {
+ 		t.Fatalf("missing socket reads: %+v", outcome)
+ 	}
+ 	for i, r := range outcome.Reads {
+-		if (r.Error != nil) != (i >= 3) {
++		if (r.Error != nil) != (i == 3 || i == 4) {
+ 			t.Fatalf("read %d: %+v", i, r)
+ 		}
+ 	}
+ 	audits, err := filepath.Glob(filepath.Join(recordRoot, ".git", "zeo-work-ledger", "reads", "*", "*.json"))
+-	if err != nil || len(audits) != 3 {
++	if err != nil || len(audits) != 10 {
+ 		t.Fatalf("unaudited disclosure: %v %v", audits, err)
+ 	}
+ 	crossLane := false
+@@ -298,4 +362,12 @@ func TestManagedSeatWritesLedgerOverActualSocketAndCloneReadsOffline(t *testing.
+ 	if json.Unmarshal(encoded, &chunk) != nil || !reflect.DeepEqual(chunk.Data, page.Records[0].Document) || chunk.Digest != page.Records[0].Digest {
+ 		t.Fatal("socket document differs from offline clone")
+ 	}
++	largePage, err := offline.QueryChain(ctx, largeScope, workledger.ChainQuery{Limit: 1})
++	if err != nil || len(largePage.Records) != 1 || !reflect.DeepEqual(outcome.LargeDocument, largePage.Records[0].Document) {
++		t.Fatal("large socket document differs from offline clone", err)
++	}
++	whole, err := json.Marshal(largePage.Records[0])
++	if err != nil || len(whole) <= MaxFrameSize {
++		t.Fatal("fixture did not exceed one response frame", err)
++	}
+ }
+diff --git a/internal/workledger/command.go b/internal/workledger/command.go
+index 112faa90..b0b06ea5 100644
+--- a/internal/workledger/command.go
++++ b/internal/workledger/command.go
+@@ -189,9 +189,48 @@ func (s *GitStore) AppendGuardedCommand(ctx context.Context, scope Scope, seat,
+ 			Verb   string          `json:"verb"`
+ 			Params json.RawMessage `json:"params"`
+ 		}{verb, payload})
+-		body = append(body, []byte("\n\nRuntime ledger event:\n\n    ")...)
+-		body = append(body, event...)
+-		body = append(body, '\n')
++		body, err = replaceCommandEvent(fields, body, event)
++		if err != nil {
++			return nil, err
++		}
+ 		return corpus.RenderFrontmatter(fields, body)
+ 	}, guard)
+ }
++
++const commandBodyField = "work_ledger_event_body"
++
++type commandBodyBoundary struct {
++	PrefixBytes  int    `json:"prefix_bytes"`
++	SuffixDigest string `json:"suffix_digest"`
++}
++
++// A canonical marker identifies only the prior machine-generated event suffix.
++// Legacy prose without a marker is preserved in full on its first update.
++// Every earlier event remains in its immutable predecessor record.
++func commandBodyPrefix(fields map[string]any, body []byte) (int, error) {
++	raw, present := fields[commandBodyField]
++	if !present {
++		return len(body), nil
++	}
++	encoded, err := json.Marshal(raw)
++	var boundary commandBodyBoundary
++	if err != nil || authorityjson.Decode(encoded, &boundary) != nil || boundary.PrefixBytes < 0 || boundary.PrefixBytes > len(body) || !hash.MatchString(boundary.SuffixDigest) {
++		return 0, ErrRecord
++	}
++	suffix := body[boundary.PrefixBytes:]
++	if !bytes.HasPrefix(suffix, []byte("\n\nRuntime ledger event:\n\n    ")) || digest(suffix) != boundary.SuffixDigest {
++		return 0, ErrRecord
++	}
++	return boundary.PrefixBytes, nil
++}
++
++func replaceCommandEvent(fields map[string]any, body, event []byte) ([]byte, error) {
++	prefix, err := commandBodyPrefix(fields, body)
++	if err != nil {
++		return nil, err
++	}
++	suffix := append([]byte("\n\nRuntime ledger event:\n\n    "), event...)
++	suffix = append(suffix, '\n')
++	fields[commandBodyField] = map[string]any{"prefix_bytes": prefix, "suffix_digest": digest(suffix)}
++	return append(bytes.Clone(body[:prefix]), suffix...), nil
++}
+diff --git a/internal/workledger/command_test.go b/internal/workledger/command_test.go
+index a90e50d8..20be7ae0 100644
+--- a/internal/workledger/command_test.go
++++ b/internal/workledger/command_test.go
+@@ -102,3 +102,73 @@ func TestFixedCommandsRejectReplacementSnapshotsAndInvalidVerbs(t *testing.T) {
+ 		})
+ 	}
+ }
++
++func TestCommandSnapshotsStayBoundedWhileImmutableHistoryRetainsEvents(t *testing.T) {
++	s, scope, _ := storeFixture(t)
++	ctx := context.Background()
++	original := "# Charter\n\nRuntime ledger event:\n\n    literal charter prose, not a runtime suffix\n"
++	if _, err := s.AppendCommand(ctx, scope, "master", "canonical-session", "open", "open", commandJSON(t, OpenCommand{Title: "Long-lived work", DoneWhen: "History remains readable without snapshot growth.", Body: original})); err != nil {
++		t.Fatal(err)
++	}
++	reasons := []string{}
++	sizes := []int{}
++	for i, id := range []string{"first", "second", "third", "fourth", "fifth", "sixth"} {
++		reason := id + ":" + strings.Repeat("x", 16000)
++		reasons = append(reasons, reason)
++		if _, err := s.AppendCommand(ctx, scope, "master", "canonical-session", id, "transition", commandJSON(t, StateCommand{Status: "PROGRESS", Reason: reason})); err != nil {
++			t.Fatal(err)
++		}
++		page, err := s.QueryChain(ctx, scope, ChainQuery{Limit: 64})
++		if err != nil || len(page.Records) != i+2 {
++			t.Fatal("lost history", err)
++		}
++		latest := page.Records[len(page.Records)-1]
++		fm, body, err := corpus.ParseFrontmatter(latest.Document)
++		if err != nil || !bytes.HasPrefix(body, []byte(original)) {
++			t.Fatal("charter prose changed", err)
++		}
++		prefix, err := commandBodyPrefix(fm, body)
++		if err != nil || prefix != len(original) {
++			t.Fatal("wrong retained prose boundary", err)
++		}
++		sizes = append(sizes, len(latest.Document))
++		if i > 0 && sizes[i] > sizes[0]+256 {
++			t.Fatal("snapshot copied prior machine event history", sizes)
++		}
++		for j, want := range reasons {
++			_, eventBody, err := corpus.ParseFrontmatter(page.Records[j+1].Document)
++			if err != nil || !bytes.Contains(eventBody, []byte(want)) {
++				t.Fatal("historical event lost", j, err)
++			}
++		}
++	}
++}
++
++func TestCommandBodyBoundaryRejectsChangedSuffixAndPreservesLegacyProse(t *testing.T) {
++	fields := map[string]any{}
++	legacy := []byte("legacy\n\nRuntime ledger event:\n\n    old prose\n")
++	body, err := replaceCommandEvent(fields, legacy, []byte(`{"verb":"transition"}`))
++	if err != nil || !bytes.HasPrefix(body, legacy) {
++		t.Fatal("legacy prose dropped", err)
++	}
++	for _, mode := range []string{"digest", "offset", "unknown", "suffix"} {
++		copyFields := map[string]any{commandBodyField: fields[commandBodyField]}
++		boundary := fields[commandBodyField].(map[string]any)
++		changed := map[string]any{"prefix_bytes": boundary["prefix_bytes"], "suffix_digest": boundary["suffix_digest"]}
++		copyFields[commandBodyField] = changed
++		copyBody := bytes.Clone(body)
++		switch mode {
++		case "digest":
++			changed["suffix_digest"] = "sha256:" + strings.Repeat("0", 64)
++		case "offset":
++			changed["prefix_bytes"] = -1
++		case "unknown":
++			changed["caller_override"] = true
++		case "suffix":
++			copyBody[len(copyBody)-1] = 'x'
++		}
++		if _, err := replaceCommandEvent(copyFields, copyBody, []byte(`{}`)); err == nil {
++			t.Fatal("changed boundary accepted", mode)
++		}
++	}
++}
+diff --git a/internal/workledger/record.go b/internal/workledger/record.go
+index 91be7462..ebcd06bb 100644
+--- a/internal/workledger/record.go
++++ b/internal/workledger/record.go
+@@ -189,6 +189,9 @@ func BuildSOWRecord(root string, e Envelope, document []byte) (Record, error) {
+ 	if err != nil || !unambiguousFields(fm) {
+ 		return Record{}, ErrRecord
+ 	}
++	if _, err := commandBodyPrefix(fm, body); err != nil {
++		return Record{}, err
++	}
+ 	for key := range fm {
+ 		if strings.EqualFold(key, envelopeField) {
+ 			return Record{}, ErrRecord
+@@ -243,6 +246,9 @@ func ReadSOWRecord(root string, scope Scope, relativePath string, data []byte) (
+ 	if err != nil || !unambiguousFields(fm) {
+ 		return Record{}, ErrRecord
+ 	}
++	if _, err := commandBodyPrefix(fm, body); err != nil {
++		return Record{}, err
++	}
+ 	encoded, err := json.Marshal(fm[envelopeField])
+ 	if err != nil {
+ 		return Record{}, ErrRecord

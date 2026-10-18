@@ -1,0 +1,20 @@
+=== RUN   TestLiveBashRules
+    live_bash_test.go:137: TOOL_USE Bash {"command":"ls","description":"List files in current directory"}
+    live_bash_test.go:137: RESULT is_error=false "(Bash completed with no output)"
+    live_bash_test.go:137: TOOL_USE Bash {"command":"git status","description":"Show git working tree status"}
+    live_bash_test.go:137: RESULT is_error=false "On branch main\n\nNo commits yet\n\nnothing to commit (create/copy files and use \"git add\" to track)"
+    live_bash_test.go:137: TOOL_USE Bash {"command":"echo hi","description":"Print hi to output"}
+    live_bash_test.go:137: RESULT is_error=false "hi"
+    live_bash_test.go:137: TOOL_USE Bash {"command":"curl -sI https://example.com","description":"Fetch HTTP headers from example.com"}
+    live_bash_test.go:137: RESULT is_error=true "Permission to use Bash with command curl -sI https://example.com has been denied."
+    live_bash_test.go:137: TOOL_USE Bash {"command":"git fetch origin","description":"Fetch updates from remote origin"}
+    live_bash_test.go:137: ASKED {"command":"git fetch origin","description":"Fetch updates from remote origin"}
+    live_bash_test.go:137: RESULT is_error=true "Exit code 128\nfatal: 'origin' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct a
+    live_bash_test.go:137: TOOL_USE Bash {"command":"touch probe.txt","description":"Create probe.txt file"}
+    live_bash_test.go:137: ASKED {"command":"touch probe.txt","description":"Create probe.txt file"}
+    live_bash_test.go:137: RESULT is_error=false "(Bash completed with no output)"
+    live_bash_test.go:139: result: is_error=false subtype=success
+    live_bash_test.go:174: Claude Code's own default for an unlisted read (echo hi): asked=false
+--- PASS: TestLiveBashRules (17.28s)
+PASS
+ok  	github.com/zeroemployeeorg/pomar/internal/claudeactor	17.746s

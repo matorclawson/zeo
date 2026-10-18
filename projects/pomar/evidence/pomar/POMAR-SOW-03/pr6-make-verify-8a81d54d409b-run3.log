@@ -1,0 +1,47 @@
+$ make verify HYGIENE_DENYLIST=<records>/projects/pomar/config/hygiene-denylist.txt HYGIENE_REQUIRE=1   (run 3 of 3; run 1 after swift package clean)
+# at 2026-09-24T02:59:32Z head=8a81d54d409bbf8129a61f39bb35b7128ada18cf branch=pb-06-source-mirror macOS=27.0/26A428 tree-clean=yes
+=== versions
+go version go1.27.0 darwin/arm64
+  ProductName:		macOS
+  ProductVersion:		27.0
+  BuildVersion:		26A428
+8a81d54d409bbf8129a61f39bb35b7128ada18cf
+=== no-docker
+=== hygiene
+hygiene: deny-list entries=17 sha256=6cf93fa75be31fc33679bda21d3b1270cf0811aeab5f4df01e99d5a35e002654
+hygiene: files=41 findings=0
+=== gofmt
+=== go vet
+=== go test
+ok  	github.com/zeroemployeeorg/pomar/cmd/pomar	0.132s
+?   	github.com/zeroemployeeorg/pomar/cmd/pomar-hygiene	[no test files]
+ok  	github.com/zeroemployeeorg/pomar/internal/hygiene	0.106s
+ok  	github.com/zeroemployeeorg/pomar/internal/manager	0.314s
+ok  	github.com/zeroemployeeorg/pomar/internal/mirror	1.709s
+ok  	github.com/zeroemployeeorg/pomar/internal/proc	0.228s
+ok  	github.com/zeroemployeeorg/pomar/internal/sign	0.183s
+ok  	github.com/zeroemployeeorg/pomar/internal/smoke	0.292s
+ok  	github.com/zeroemployeeorg/pomar/internal/venue	0.347s
+=== swift build
+swift-driver version: 1.168.6 Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)
+Building for debugging...
+[Computing dependencies]
+[Using on-disk description]
+[1 / 5]
+[1 / 4] ContainerizationOCI
+Build complete! (1.76 sec)
+=== swift test
+◇ Test run started.
+↳ Testing Library Version: 2401
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Test kernelDescribesArm64Guest() started.
+◇ Test guestPlatformIsLinuxArm64() started.
+✔ Test kernelDescribesArm64Guest() passed after 0.001 seconds.
+✔ Test guestPlatformIsLinuxArm64() passed after 0.001 seconds.
+✔ Test run with 2 tests in 0 suites passed after 0.001 seconds.
+=== swift sign (ad-hoc, virtualization entitlement)
+/Users/rodbot/zeo/code/pomar/host/.build/out/Products/Debug/pomar-host: replacing existing signature
+	[Key] com.apple.security.virtualization
+pomar-host 0.0.0-dev containerization 0.45.0
+=== make verify GREEN ===
+# exit 0

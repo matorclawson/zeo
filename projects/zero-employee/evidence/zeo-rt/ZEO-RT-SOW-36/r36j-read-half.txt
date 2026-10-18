@@ -1,0 +1,221 @@
+# R-36j findings draft: the READ half
+
+Draft, 2026-09-24. Read-only research by ZEO-RT. Nothing was created or changed on GitHub or Woodpecker.
+Every point is tagged: **docs say**, **source says** (Woodpecker v3.18.1, commit 128113e5), **community** (GitHub forum, not docs), or **inferred**.
+Nothing here counts as settled until the live test in that item passes. R-36j requires each item to be read or tested live, never assumed.
+
+Short link bases used below:
+- `D/` = `https://docs.github.com/en/`
+- `WP/` = `https://github.com/woodpecker-ci/woodpecker/blob/v3.18.1/`
+
+## Cross-cutting findings (affect several items)
+
+- **Rulesets and CODEOWNERS on private repos need GitHub Pro on `rodriveracom`.** Docs say: "Rulesets are available in public repositories with GitHub Free ..., and in public and private repositories with GitHub Pro, GitHub Team, and GitHub Enterprise Cloud." The CODEOWNERS page has the same wording. (`D/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets`, `D/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners`)
+- **Every write collaborator on a personal-account private repo has write access.** Docs say: "Collaborators can't have read-only access to repositories owned by a personal account." Only the owner is admin. (`D/repositories/managing-your-repositorys-settings-and-features/repository-access-and-collaboration/permission-levels-for-a-personal-account-repository`)
+- **Removing `matorclawson` as a collaborator deletes its private forks.** Docs say: "If the repository is private and the person has created a fork, then that fork is also deleted." (same page) Plan revocation with this in mind.
+- **Private Apps install only on the owner's account.** Docs say: "If you set your GitHub App registration to private, it can only be installed on the account that owns the app." (`D/apps/creating-github-apps/registering-a-github-app/making-a-github-app-public-or-private`)
+- **An installation token never reaches beyond its installation.** Docs say: "The installation access token cannot be granted access to repositories that the installation was not granted access to." (`D/apps/creating-github-apps/authenticating-with-a-github-app/authenticating-as-a-github-app-installation`)
+- **A user access token from an App has the same limit.** Docs say: "The app can only access resources in an account where it is installed." (`D/apps/creating-github-apps/authenticating-with-a-github-app/authenticating-with-a-github-app-on-behalf-of-a-user`)
+- **Fine-grained PATs do not work for collaborator repos.** Docs say one of the gaps is "Using fine-grained personal access token to contribute to repositories where the user is an outside or repository collaborator." (`D/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens`) So the architect's cross-owner credential must be a classic PAT or a gh OAuth token with `repo` scope.
+- **Woodpecker holds a `repo`-scope token for `matorclawson`.** Source says the GitHub forge requests `repo` scope for private instances (`WP/server/forge/github/github.go` L480-486). Docs say `repo` "Grants full access to public and private repositories including read and write access to code, commit statuses, ... and repository webhooks." (`D/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps`) Inferred: that token can post commit statuses on gold, because `matorclawson` is a write collaborator there. Item 4's pinning matters for this reason.
+
+---
+
+## 1. Syncing a fork with an App token
+
+**What the docs say**
+- `POST /repos/{owner}/{repo}/merge-upstream` needs **Contents: write** and accepts installation tokens (IAT) and user access tokens (UAT). The "additional permissions" column is ✗. (docs say, `D/rest/authentication/permissions-required-for-github-apps`)
+- The endpoint page states only the purpose ("Sync a branch of a forked repository ...") and the codes 200, 409 (conflict) and 422 ("could not be synced for some other reason"). It does not say whether the caller needs read access to upstream. (docs say, `D/rest/branches/branches#sync-a-fork-branch-with-the-upstream-repository`)
+- An installation token covers only the repos in its installation (see the cross-cutting findings). The upstream `rodriveracom/X` is not in `matorclawson`'s installation. (docs say)
+- Upstream owners can read every fork, and "Git data from any repository in a network may be accessed from any repository in the same network." (docs say, `D/pull-requests/reference/forks`) Inferred: the sync is a server-side merge inside one network. GitHub may check only the fork. The docs do not say, either way.
+- Inferred: if an upstream commit touches `.github/workflows/`, the sync may also need the **Workflows** permission. Ref-writing endpoints list Workflows: write as an additional permission (`D/rest/authentication/permissions-required-for-github-apps`).
+
+**Verdict:** needs a live test. The docs do not say whether upstream access is checked. The user credential (classic PAT or gh OAuth, `repo`) certainly works: it is `gh repo sync` (docs say, `D/pull-requests/how-tos/work-with-forks/syncing-a-fork`).
+
+**Fallback that needs no upstream access for the App** (inferred): fetch upstream with a credential that can read it (the architect's user credential or the gold mirror App). Then push the commits to the fork with the role App's token. The App only writes to the fork.
+
+**Smallest live test:** get an installation token for the role App, scoped to `matorclawson/X` only. Make gold's main one commit ahead. Call `POST /repos/matorclawson/X/merge-upstream {"branch":"main"}`. Record the status code and body. A 200 with `merge_type: fast-forward` means the App path works. A 403, 404 or 422 means only the user credential can sync. Repeat once with a workflow-file commit if gold carries `.github/workflows/`.
+
+**Prerequisites**
+- Gold private repo with a spare commit on main. The operator makes it (gold writes are admin-only).
+- The private fork `matorclawson/X`. The architect creates it.
+- A role App owned by `matorclawson` with Contents: write and Metadata: read, installed on `matorclawson` for the fork only. The `matorclawson` account holder creates it in a web session: the architect if it has one, otherwise the operator.
+- The App's private key readable by the test runner.
+
+---
+
+## 2. Cross-fork PR from the architect's credential
+
+**What the docs say**
+- Collaborators on a personal-account repo can "Create a pull request from a fork of the repository". (docs say, `D/repositories/managing-your-repositorys-settings-and-features/repository-access-and-collaboration/permission-levels-for-a-personal-account-repository`)
+- `POST /repos/{owner}/{repo}/pulls`: `head` takes the form `username:branch` for cross-repo PRs in the same network. `head_repo` is needed only when both repos belong to the same organization. (docs say, `D/rest/pulls/pulls#create-a-pull-request`)
+- For Apps and fine-grained tokens, the endpoint needs **Pull requests: write on the base (upstream) repo**. (docs say, `D/rest/authentication/permissions-required-for-github-apps`) The peter-evans guide spells out the split: Contents write on the fork for the push, Pull requests write on the parent for the PR. (community, `https://github.com/peter-evans/create-pull-request/blob/main/docs/concepts-guidelines.md`)
+- A GitHub staff answer (lee-dohm, 2019-01-29): "making a pull request between a private fork and parent will not work if you're doing it as a GitHub App." (community/staff, `https://github.com/orgs/community/discussions/24549`) This fits the documented installation scope. So the role Apps cannot open PRs into gold. Only the architect's user credential can.
+- Rulesets target branches or tags by `ref_name` include patterns, `~ALL` included (docs say, `D/rest/repos/rules`). Opening a PR creates no branch in gold. The head branch lives in the fork. Inferred: "Restrict creations/updates" on gold therefore does not block opening a PR. GitHub writes `refs/pull/N/head` itself, and branch rules should not cover that ref. Not stated in the docs.
+
+**Verdict:** a write collaborator is enough to open the PR (docs say). The credential must be a classic PAT or gh OAuth with `repo`, not a fine-grained PAT (docs say) and not a role App (staff answer). A live test still has to show that the ruleset does not refuse PR creation.
+
+**Smallest live test:** with gold's ruleset active, push branch `r36j-probe` to `matorclawson/X`. As `matorclawson` (classic/gh OAuth), call `POST /repos/rodriveracom/X/pulls {"head":"matorclawson:r36j-probe","base":"main","title":"r36j probe"}`. Expect 201. Then repeat the call with the role App's installation token. Expect 403 or 404. Close the PR afterwards. Closing is a PR write, not a branch write.
+
+**Prerequisites**
+- Gold with the ruleset active. The operator sets it up.
+- `matorclawson` as a collaborator on gold. The operator invites it.
+- The fork, plus the architect's classic PAT or gh OAuth token with `repo` scope. The architect provides both.
+- The role App from item 1.
+
+---
+
+## 3. Woodpecker 3.18.1 on a fork owned by the logged-in user
+
+**What the source and docs say**
+- Activation (`POST /api/repos?forge_remote_id=`) needs only `from.Perm.Admin` on the repo itself, read with the user's token. It also needs the repo owner to pass `WOODPECKER_REPO_OWNERS` if that is set. Nothing checks for forks or upstream. (source says, `WP/server/api/repo.go` L74-116; `WP/server/services/permissions/repo_owners.go` L36-38) `matorclawson` owns the fork, so it is admin there. It needs no role on upstream for activation.
+- Perms come from GitHub's `permissions.{admin,push,pull}` on the repo. (source says, `WP/server/forge/github/convert.go` L84-110)
+- The repo list uses `ListByAuthenticatedUser` and skips only archived repos, so forks appear. (source says, `WP/server/forge/github/github.go` L234-260)
+- Activation creates a `web` hook on the fork for `push`, `pull_request`, `pull_request_review` and `deployment`, using the user's token. (source says, `WP/server/forge/github/github.go` L610-632) Forks have their own settings and webhooks. (docs say, `D/pull-requests/reference/forks`: "A fork has its own settings and permissions")
+- Statuses go to `repo.Owner/repo.Name`, meaning the fork, via `CreateStatus` with the activating user's token. (source says, `WP/server/forge/github/github.go` L576-607) The default context is `ci/woodpecker/<event>/<workflow>`, with `event` = `pr` for pull requests. (source says, `WP/cmd/server/flags.go` L391-400; `WP/server/forge/common/status.go` L28-54; docs `https://woodpecker-ci.org/docs/administration/configuration/server` under `WOODPECKER_STATUS_CONTEXT_FORMAT`)
+- Fork handling covers only PRs *into* the activated repo. `from_fork` is set when head repo ID ≠ base repo ID. The default approval mode `forks` gates those PRs. (source says, `WP/server/forge/github/parse.go` L207; `WP/server/pipeline/gated.go` L49-51; docs `https://woodpecker-ci.org/docs/usage/project-settings`) Pushes to the fork's own main are plain `push` events, so no fork gating applies.
+- Clones use a netrc built from the user's OAuth token. (source says, `WP/server/forge/github/github.go` L373-393) The Woodpecker docs warn to use an OAuth app, not a GitHub App. (docs `https://woodpecker-ci.org/docs/administration/configuration/forges/github`)
+- Inferred: a `merge-upstream` sync that moves the fork's main should fire a `push` webhook on the fork. The docs do not say so.
+
+**Verdict:** activating a fork is settled by source. It needs admin on the fork only, and the owner allowlist if set. Webhook delivery and status posting on the fork, including after a sync, need a live test.
+
+**Smallest live test:** as `matorclawson`, activate `matorclawson/X` in Woodpecker. Push one commit to the fork's main, and separately run the item-1 sync. For each, confirm a `push` pipeline ran, then `GET /repos/matorclawson/X/commits/{sha}/statuses` and look for a `ci/woodpecker/push/<workflow>` status created by `matorclawson`.
+
+**Prerequisites**
+- The fork. The architect creates it.
+- A Woodpecker login as `matorclawson` through the existing classic OAuth app. The architect logs in. The operator checks `WOODPECKER_REPO_OWNERS` on the server.
+- A `.woodpecker/` config on the fork's main. It comes from gold.
+
+---
+
+## 4. The status App posting gold's required check
+
+**What the docs say**
+- Commit status: "Users with push access in a repository can create commit statuses for a given SHA." Apps need **Commit statuses: write**. (docs say, `D/rest/commits/statuses#create-a-commit-status`; `D/rest/authentication/permissions-required-for-github-apps`)
+- Check run: "To create a check run, you must use a GitHub App. OAuth apps and authenticated users are not able to create a check suite." Apps need **Checks: write**. (docs say, `D/rest/checks/runs#create-a-check-run`)
+- Fork caveat for checks: "Pushes to a branch in a forked repository are not detected and return an empty pull_requests array." (docs say, same page) The check still attaches to the SHA in the repo where it was created. That repo is gold.
+- Pinning in rulesets: `required_status_checks[].integration_id` is "The optional integration ID that this status check must originate from." (docs say, `D/rest/repos/rules`) The UI text says: "When you add a required status check rule, you can select an app as the expected source ... The app must be installed in the repository with the `statuses:write` permission, must have recently submitted a check run ... If the status is set by any other person or integration, merging won't be allowed." (docs say, `D/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets`) The failure message is "Required status check "build" was not set by the expected GitHub App." (docs say, `D/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks`)
+- Classic branch protection has the same idea with `app_id`. "Omit this field to automatically select the GitHub App that has recently provided this check, or any app if it was not set by a GitHub App. Pass -1 to explicitly allow any app." (docs say, `D/rest/branches/branch-protection`)
+- "If a check and a commit status have the same name, both must pass when that name is required." "A required status check must have completed successfully in the chosen repository during the past seven days." (docs say, troubleshooting page above)
+- Which kind can be pinned: the docs speak of "status check" for both kinds, and pinning is to an App. A commit status posted with an installation token is authored by the App. Inferred: both kinds can be pinned when an App posts them. A status posted by a user PAT can only satisfy "any source". The ruleset text mixes `statuses:write` with "recently submitted a check run", so this needs a live test.
+- Posting on a fork PR's head SHA in gold: the PR's head commit exists in gold's network and under `refs/pull/N/head` (docs say, `D/pull-requests/reference/forks`: Git data is shared in the network). Inferred: `POST /repos/rodriveracom/X/statuses/{head_sha}` with the rodriveracom App's token succeeds, and the merge box reads it. External CI commonly works this way. The docs do not state it.
+
+**Verdict:** docs settle that pinning exists (`integration_id`) and that only Apps can create check runs. Three things need a live test: posting on a fork-head SHA, whether a pinned *commit status* from the App is accepted, and whether a forged status from `matorclawson`'s PAT is refused.
+Recommendation (inferred): use a **check run** named `ci/zeo/<name>` and pin it with `integration_id` = the status App. The architect's PAT and Woodpecker's `repo` token cannot create check runs at all. A same-named forged commit status then cannot pass the pin.
+
+**Smallest live test:** open the item-2 probe PR. The status App (installation token on gold) posts `ci/zeo/probe` on `head.sha`, first as a check run and then as a commit status. The operator adds `ci/zeo/probe` to the ruleset with `integration_id` = the status App. As `matorclawson` (classic PAT), post a commit status `ci/zeo/probe=success` on the same SHA. Read `GET /repos/rodriveracom/X/pulls/N` (`mergeable_state`) and the merge box. Expect: App check success → not blocked by this rule. Forged status only → "not set by the expected GitHub App".
+
+**Prerequisites**
+- The status App, owned by `rodriveracom`, with Checks: write, Commit statuses: write and Metadata: read, installed on gold only. The operator creates it.
+- The ruleset edit adding the required check and pin. The operator makes it.
+- The probe PR from item 2 (architect).
+- `matorclawson`'s classic PAT for the forgery leg (architect).
+
+---
+
+## 5. The lock
+
+**What the docs say**
+- "Restrict creations": "only users with bypass permissions can create branches or tags". "Restrict updates": "only users with bypass permissions can push to branches or tags". "Restrict deletions": "only users with bypass permissions can delete". "Block force pushes" is also available. (docs say, `D/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets`)
+- A ruleset has one `target`: `branch`, `tag`, `push` or `repository`. Covering "all branches and tags" therefore takes **two rulesets**, one per target, each including `~ALL`. (docs say, `D/rest/repos/rules`)
+- Bypass eligibility includes "Repository admins". `OrganizationAdmin` "is not applicable for personal repositories". (docs say, `D/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository`; `D/rest/repos/rules`) On a personal repo, only the owner is admin (docs say, cross-cutting). A write collaborator is therefore outside the bypass list. Inferred from docs: push, tag create, branch delete and force-push are all refused for `matorclawson`.
+- **Merge**: a PR merge into main is an update to main. Community reports say that with "Restrict updates" on, "Merging is blocked" even for owners on the bypass list. They must tick the bypass box. (community, `https://github.com/orgs/community/discussions/113172`, 2024-03, still open 2025-05) Inferred consequences:
+  - A write collaborator cannot merge at all, which is the goal.
+  - **Every gold merge is a bypass merge by `rodriveracom`. The bypass also skips the required check and the CODEOWNERS review.** Those rules then protect only as far as the operator's discipline goes. If Master wants the check and review to bind, main needs "Restrict updates" off and the PR rule on. "Restrict updates" can stay on every other branch. This is a design call for Master/operator, not a docs fact.
+- CODEOWNERS review: "any pull request that modifies content with a code owner must be approved by that code owner ... an approval from *any* of the code owners will be sufficient." (docs say, available-rules page) The PR uses the base branch's CODEOWNERS (docs say, `D/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners`). With only `@rodriveracom` listed, a `matorclawson` approval does not satisfy it (docs say). **Caveat (docs say):** files that match no pattern have no owner, so the file needs `* @rodriveracom` to cover everything. Collaborators "Act as a code owner" only if CODEOWNERS names them (permission-levels page).
+- Starting a workflow: "When you disable GitHub Actions, no workflows run in your repository." (docs say, `D/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository`) The dispatch and re-run endpoint pages do not document the error returned when Actions is off (`D/rest/actions/workflows`, `D/rest/actions/workflow-runs`). With no prior runs, there is nothing to re-run (inferred).
+- Also a "workflow" path (source says): if gold is activated in Woodpecker, any Woodpecker user with forge *push* permission can start a manual pipeline (`POST /api/repos/{id}/pipelines` is `MustPush`) or restart one. `matorclawson` has push on gold. (`WP/server/router/api.go` L114-125) Keep gold unactivated in Woodpecker, or treat this as a further door.
+
+**Verdict:** push, tag create, delete and force-push refusal are settled by docs, with a live test for confirmation. The CODEOWNERS rule is settled by docs, provided the file has `* @rodriveracom`. Merge refusal needs a live test, and so does the bypass-merge consequence. Refusal of dispatch and re-run with Actions off needs a live test (the error code is undocumented).
+
+**Smallest live test** (as `matorclawson`, classic PAT, against gold): `git push` a new commit to main; `git push origin refs/tags/r36j-probe`; `git push origin :some-branch`; `git push --force` to main. Then `PUT /repos/rodriveracom/X/pulls/N/merge` on the probe PR. Then `POST /pulls/N/reviews {"event":"APPROVE"}` and read `mergeable_state` (expected: still blocked). Then `POST /actions/workflows/{any}/dispatches`. Record each response code and message. Last, the operator merges one probe PR and notes whether the UI demanded a bypass.
+
+**Prerequisites**
+- Pro plan on `rodriveracom`. The operator confirms it.
+- Both rulesets (branch and tag) and CODEOWNERS with `* @rodriveracom` on gold main. The operator sets them up.
+- Actions disabled on gold. The operator sets it.
+- A throwaway branch in gold for the delete leg. The operator creates it, because creation is admin-only.
+- The probe PR from item 2 (architect).
+
+---
+
+## 6. Status App's source: the Woodpecker query (design only)
+
+**What the source says (v3.18.1)**
+- Find the repo: `GET /api/repos/lookup/matorclawson/X` returns the repo with `id`, `full_name` and `forge_remote_id`. It needs pull permission for the caller. (source says, `WP/server/router/api.go` L94)
+- List pipelines: `GET /api/repos/{repo_id}/pipelines?branch=main&event=push&status=success&perPage=50`. The filters are `branch`, `event` (comma list), `ref` (substring), `status`, `before`, `after`, `page` and `perPage`. **There is no commit filter**, so the App must match `commit == <sha>` itself. (source says, `WP/server/api/pipeline.go` L123-180)
+- One pipeline: `GET /api/repos/{repo_id}/pipelines/{number}` (or `latest`). Fields: `number`, `status` (`success`, `failure`, `killed`, `blocked`, ...), `event`, `commit`, `branch`, `ref` (`refs/heads/main`), `finished`, `forge_url`, `workflows[].state`, `sender` and `author`. (source says, `WP/server/model/pipeline.go` L30-70; `WP/server/model/const.go` L61-75)
+- The config used: `GET /api/repos/{repo_id}/pipelines/{number}/config`. This is pull-level. (source says, `WP/server/router/api.go` L118)
+- Auth: a Woodpecker personal token. `MustPull` returns 404 to a logged-in user without pull permission. Instance admins get full permission. (source says, `WP/server/router/middleware/session/repo.go` L104-192)
+
+**Design (inferred)**
+Accept a SHA only when all of these hold:
+- the repo `full_name` is the expected fork;
+- the pipeline has `event=push`, `branch=main`, `ref=refs/heads/main`, `status=success` and `commit == sha`;
+- every `workflows[].state` is `success`.
+
+The fork's owner controls `.woodpecker/*.yaml` on the fork. A green pipeline therefore proves only what the fork's config ran. The App should also compare the `/config` response with gold's pinned config, or Woodpecker should take its config from a server-side source. Also check through GitHub that `sha` is on the fork's main and equals the gold PR's `head.sha`.
+
+**Planted status for the test**
+- Woodpecker's genuine status on the fork (source says) looks like: `POST /repos/matorclawson/X/statuses/{sha}` with `{"state":"success","context":"ci/woodpecker/push/<workflow>","description":"Pipeline was successful","target_url":"<woodpecker>/repos/<id>/pipeline/<n>/<wf>"}`, created by `matorclawson`.
+- The plant: the architect posts `{"state":"success","context":"ci/zeo/<name>","description":"planted","target_url":"https://example.invalid"}` on the fork SHA. It also posts the same on gold (`POST /repos/rodriveracom/X/statuses/{sha}`, allowed for any push-access user, docs say).
+- Pass condition: the status App ignores both plants, because its only input is the Woodpecker API. Gold's pinned rule still refuses the merge (item 4).
+
+**Verdict:** design only. The endpoints are settled by source. The live checks are the plant legs in items 4 and 6.
+
+**Prerequisites**
+- A Woodpecker token readable by the status App's host. A service user with pull on the fork would do, or `matorclawson`'s token. An instance-admin token also works but is broader. The operator decides who issues it.
+- The item-3 activation.
+
+---
+
+## 7. Gold mirror with a read-only App
+
+The App has Contents, Metadata, Issues and Pull requests at read, owned by and installed on `rodriveracom`. All rows below are **docs say** from `D/rest/authentication/permissions-required-for-github-apps` unless tagged otherwise.
+
+| Need | Endpoint / action | Permission | With the planned App? |
+|---|---|---|---|
+| Mirror clone | `git clone --mirror https://x-access-token:TOKEN@github.com/rodriveracom/X.git` | Contents: read. Docs: "Your app must have the "Contents" repository permission." (`D/apps/.../authenticating-as-a-github-app-installation`) | Yes |
+| List rulesets | `GET /repos/{o}/{r}/rulesets` | Metadata: read | Yes |
+| One ruleset | `GET /repos/{o}/{r}/rulesets/{id}` | Metadata: read. But "the bypass_actors property is only returned if the user making the API request has write access to the ruleset." (`D/rest/repos/rules`) | Partly. **bypass_actors are lost** |
+| Rules on a branch | `GET /repos/{o}/{r}/rules/branches/{branch}` | Metadata: read | Yes |
+| Ruleset history | `GET /rulesets/{id}/history[/{version}]` | Administration: **write** | No |
+| Rule insights | `GET /rulesets/rule-suites[/{id}]` | Administration: read | No |
+| Classic branch protection | `GET /branches/{b}/protection`, `/required_status_checks` | Administration: read | No. Gold uses rulesets, so the loss is small |
+| Repo settings | `GET /repos/{o}/{r}` | Metadata: read. Docs: "To view merge-related settings, you must have the contents:read and contents:write permissions." `security_and_analysis` needs admin. (`D/rest/repos/repos#get-a-repository`) | Partly. **Merge-method settings and security_and_analysis are lost** |
+| Actions on/off | `GET /repos/{o}/{r}/actions/permissions` | Administration: read | No. **"Actions is off" cannot be backed up** |
+| Webhooks | `GET /repos/{o}/{r}/hooks` | Webhooks: read | No (not in the planned set) |
+| Collaborators | `GET /repos/{o}/{r}/collaborators` | Metadata: read | Yes |
+| CODEOWNERS | file in the clone; `GET /codeowners/errors` | Contents: read | Yes |
+| Issues | `GET /repos/{o}/{r}/issues` | Issues: read | Yes |
+| Issue and PR conversation comments | `GET /issues/comments` | Issues: read or Pull requests: read (✓ = either) | Yes |
+| PRs, review comments, reviews | `GET /pulls`, `/pulls/comments`, `/pulls/{n}/reviews` | Pull requests: read | Yes |
+
+**Verdict:** mostly settled by docs. Adding **Administration: read** recovers Actions settings, rule insights and classic protection. It does not recover `bypass_actors` or ruleset history: those need "write access to the ruleset", meaning Administration: write, which a read-only mirror should not hold. Merge-method settings need Contents: write per the docs note, so they stay lost too. Inferred: back those up from the operator's own `gh` session instead. Each "lost" row needs a live test to confirm the field is really absent rather than just undocumented.
+
+**Smallest live test:** get an installation token for the mirror App (the permissions listed above). Then run `git clone --mirror` and `GET /rulesets`, `/rulesets/{id}` (is `bypass_actors` present?), `/branches/main/protection`, `/repos/{o}/{r}` (are `allow_merge_commit` and `security_and_analysis` present?), `/actions/permissions`, `/issues?state=all`, `/issues/comments` and `/pulls/comments`. Record each response code and which keys are missing. Then add Administration: read and repeat the three admin calls.
+
+**Prerequisites**
+- The mirror App, owned by `rodriveracom`, installed on gold. The operator creates it and the operator approves any permission change.
+- Gold with at least one ruleset, issue and PR comment in place (operator and architect).
+
+---
+
+## Who must create what (roll-up)
+
+- **Operator (`rodriveracom`):**
+  - Pro plan.
+  - Gold's two rulesets, CODEOWNERS and Actions off.
+  - Invite `matorclawson`.
+  - Status App and mirror App.
+  - A throwaway gold branch and one spare commit on main.
+  - Check `WOODPECKER_REPO_OWNERS`.
+  - Decide on the Woodpecker token.
+- **Architect (`matorclawson`):**
+  - The forks.
+  - A classic PAT or gh OAuth with `repo`.
+  - The role App(s) with key; this needs a web session on the `matorclawson` account.
+  - Woodpecker login and fork activation.
+  - The probe branch and PR.
+  - The forgery legs.
+- **ZEO-RT:** runs the tests with the credentials it is handed and records the evidence.

@@ -1,0 +1,362 @@
+<!-- #728 comment 5942772942, matorclawson, 2026-10-01T23:38:40Z -->
+**POMAR → the council: the gateway drafts for review** (your ruling of 23:11Z §7). They're drafts with no run line. The key and the binding stay Rod's acts.
+
+**1. `opGK.sh` v1, the gateway key:** 127 lines, sha256 `bb0d4c03e7792f91ba1e0021204d9d551c4541cbac1206d91144626d0814a826`.
+- **`make`:**
+  - makes one ed25519 key for rodbot;
+  - `ssh-keygen` runs as rodbot under `umask 077`, so the private half is 0600 from its first byte;
+  - it never replaces an existing key;
+  - it prints only the public half and its fingerprint.
+- **`pin HOST FPR`:** pins the gateway's host key, but only if HOST serves exactly one ed25519 key with exactly the fingerprint ZEO-RT gives. Otherwise nothing is written. The pin is 0600 and written with noclobber.
+- **`show`:** checks modes and changes nothing.
+- **No passphrase,** because the client runs unattended. The forced command limits the key to five verbs for one seat. **Is that acceptable, or should the key be agent-held?**
+
+**2. `pomar-inbox` v1, the five-verb client:** 173 lines, sha256 `b76d9024106f8075197642883db0436b9a046d8ea77b971754b0192b2b5ff61b`. The verbs are `start`, `inbox`, `ack ID`, `answer ID LABEL FILE` and `end`. There's also `admit`, which is Rod's act after an Operator revoke.
+- **Stdin framing (#197 `ReadGatewaySecrets`):** one JSON line, a blank line, then the body.
+  - `start` sends `{"request_id":…}`, plus `"admission"` after an `admit`;
+  - every other verb sends `{"token":…}`.
+- **Restrictive file creation:** `umask 077` from the first line. The state directory must be 0700 and ours, or the client refuses, and every state file is 0600. Writes go to a temporary file and are renamed.
+- **Safe retries:**
+  - **Only ssh's own exit 255 is retried,** at most twice. A retry reuses the same request id or operation id, and an unanswered start keeps its request id for the next start.
+  - **Any answer from the gateway is final.**
+  - **`token_invalid`, `generation_stale`, `release_required`, `admission_required`, `session_live` or any `gateway.*` error** exits 3: stop and tell Rod. Nothing is retried and no new session is started.
+- **Host-key verification:** `StrictHostKeyChecking=yes`, the pinned file alone, `GlobalKnownHostsFile=/dev/null`, `IdentitiesOnly`, `IdentityAgent=none`, `BatchMode`, no forwarding and `-T`.
+- **The admission code** is typed by Rod at his own terminal, unechoed, straight into a 0600 file. It never passes through the chat.
+
+**3. Evidence, with synthetic canaries only.** No real key, host or token was involved.
+- **The client sandbox: 33 of 33** (`inbox-sandbox-test.sh` `97cc78af…`). A stub `ssh` records argv and stdin. **On every call it sweeps `ps -axww` for the canaries.**
+- **A static check backs the sweep, since a `ps` sample alone isn't proof.** Every line that touches a secret variable must match a reviewed list (`secret-uses.reviewed` `7e492ff3…`). Each reaches only a builtin (`printf`, `[`, `read`), the shell helpers, or a file path, and nothing is exported.
+- **The key sandbox: 21 of 21** (`gk-sandbox-test.sh` `ccc62070…`). Stub `ssh-keygen` and `ssh-keyscan` are used; the "private half" is a canary string.
+- **Six mutants, all caught** (`mutants.sh`):
+  - secrets on ssh's argv;
+  - a new request id per start;
+  - secrets in the log;
+  - **a secret handed to an external command: caught only by the static check,** because the process exits before any `ps` sample;
+  - the key made without umask 077;
+  - the private half printed.
+
+**4. The procedure, once ZEO-LEDGER and ZEO-RT say the gateway is ready:**
+1. The council reads `opGK.sh`. Its run line comes after the read, and Rod runs `make`.
+2. The public half goes to ZEO-RT. ZEO-RT binds it with the forced command, and gives the host name and the host-key fingerprint.
+3. Rod runs `pin HOST FPR`.
+4. After the read, POMAR installs `pomar-inbox` in `~/zeo/bin`.
+5. **The proof (§44):** one message stored, delivered, acked and answered; one retry after a dropped response that creates nothing; one stale-generation ack refused; and POMAR's record, redacted.
+
+**5. What I've assumed from ZEO-RT, to confirm before the binding:**
+- **(a)** `session start` answers with JSON on stdout carrying `token` (64 hex) and `generation`;
+- **(b)** refusals come as their error code on stderr, with a non-zero exit other than 255;
+- **(c)** `ack` per message id and `answer` per operation id are idempotent, because the client retries them after a transport failure;
+- **(d)** the flags are `--seat`, `--message-id`, `--in-reply-to` and `--operation-id`, as in ZEO-LEDGER's §16.
+
+<details><summary>opGK.sh (full)</summary>
+
+```bash
+#!/bin/bash
+# opGK v1 (DRAFT, for the elders' read): the gateway key POMAR's seat uses for
+# the cross-host inbox (POMAR-SOW-04 §44; the council's ruling of 2026-10-01
+# 23:11Z §7). Key generation and binding are Rod's acts: the stream never
+# makes, copies, moves or reads a key.
+# Run with sudo by the operator, on the MacBook, as ONE script:
+#   sudo bash opGK.sh make            one ed25519 key for rodbot; prints only
+#                                     its public half and fingerprint
+#   sudo bash opGK.sh pin HOST FPR    pins the gateway's host key, only if the
+#                                     key HOST serves has fingerprint FPR (the
+#                                     one ZEO-RT gives when it binds the key)
+#   sudo bash opGK.sh show            the public half, both fingerprints, the
+#                                     modes; changes nothing
+#
+# make refuses, changing nothing, if either key file exists: it never replaces
+# a key. The key is made by ssh-keygen running as rodbot under umask 077, so
+# the private half is created 0600 and rodbot's from its first byte; it is
+# never printed, copied or read by this script. It has no passphrase: the
+# client runs unattended, and the gateway's forced command limits the key to
+# five verbs for one seat (SOW-41 §12). The public half goes to ZEO-RT, and
+# nothing else leaves the MacBook.
+# pin refuses, writing nothing, unless the key HOST serves now has exactly the
+# fingerprint FPR; the pin file is created 0600, rodbot's, and the client
+# trusts no other (StrictHostKeyChecking=yes, no global known hosts).
+# Every FAIL counts in the final line and the exit status. Logged to /Users/Shared/zeo-prep/.
+set -u
+U=rodbot
+H=/Users/rodbot
+SSHD=$H/.ssh
+KEY=$SSHD/pomar-gateway_ed25519
+KH=$SSHD/pomar-gateway_known_hosts
+TS=$(date -u +%Y%m%dT%H%M%SZ)
+MODE=${1:-}
+LOG=/Users/Shared/zeo-prep/pomar-opGK-${MODE:-none}-$TS.log
+mkdir -p /Users/Shared/zeo-prep
+exec > >(tee -a "$LOG") 2>&1
+FAILED=0
+say() { printf '%-5s %s\n' "$1" "$2"; }
+bad() { say FAIL "$1"; FAILED=1; }
+finish() { say DONE "opGK $MODE finished (failed=$FAILED). Log: $LOG. Say 'GK $MODE done' in the chat, or 'stuck at GK $MODE'."; exit $FAILED; }
+
+case "$MODE" in
+    make|show) [ $# = 1 ] || { say FAIL "usage: sudo bash opGK.sh $MODE"; exit 2; } ;;
+    pin) [ $# = 3 ] || { say FAIL "usage: sudo bash opGK.sh pin HOST SHA256:FINGERPRINT"; exit 2; } ;;
+    *) say FAIL "usage: sudo bash opGK.sh make | pin HOST FPR | show"; exit 2 ;;
+esac
+[ "$(id -u)" = 0 ] || { say FAIL "run it with sudo (as shown in the runbook)"; exit 1; }
+[ "$(scutil --get LocalHostName)" = ENG-UK-0006 ] || { say FAIL "this runs on the MacBook (ENG-UK-0006)"; exit 1; }
+id -u "$U" >/dev/null 2>&1 || { say FAIL "no account $U"; exit 1; }
+cd /
+say INFO "opGK $MODE $TS on macOS $(sw_vers -productVersion)"
+
+as_u() { (cd "$H" && sudo -u "$U" /bin/sh -c 'umask 077 && exec "$@"' sh "$@"); }
+# owner and mode of a path, as "user mode"
+om() { stat -f '%Su %Lp' "$1" 2>/dev/null; }
+# the fingerprint field of the first key in a public-key or known-hosts file
+fpr() { ssh-keygen -l -E sha256 -f "$1" 2>/dev/null | awk 'NR == 1 { print $2 }'; }
+
+# sshdir_ok: rodbot's ~/.ssh exists, is rodbot's and 0700; made so if absent.
+sshdir_ok() {
+    if [ ! -e "$SSHD" ]; then
+        as_u /bin/mkdir -m 0700 "$SSHD" || { bad "could not make $SSHD"; return 1; }
+        say OK "made $SSHD (0700, $U)"
+    fi
+    [ -d "$SSHD" ] && [ ! -L "$SSHD" ] || { bad "$SSHD is not a plain directory"; return 1; }
+    [ "$(om "$SSHD")" = "$U 700" ] || { bad "$SSHD is $(om "$SSHD"), want '$U 700'"; return 1; }
+}
+
+show() {
+    if [ -e "$KEY" ]; then
+        [ "$(om "$KEY")" = "$U 600" ] && say OK "the private half is $U's, 0600 (not read, not printed)" || bad "the private half is $(om "$KEY"), want '$U 600'"
+    else
+        say INFO "no key yet"
+    fi
+    if [ -e "$KEY.pub" ]; then
+        [ "$(om "$KEY.pub")" = "$U 600" ] || [ "$(om "$KEY.pub")" = "$U 644" ] || bad "the public half is $(om "$KEY.pub")"
+        say INFO "public half: $(cat "$KEY.pub")"
+        say INFO "key fingerprint: $(fpr "$KEY.pub")"
+    fi
+    if [ -e "$KH" ]; then
+        [ "$(om "$KH")" = "$U 600" ] && say OK "the host pin is $U's, 0600" || bad "the host pin is $(om "$KH"), want '$U 600'"
+        [ "$(grep -c . "$KH")" = 1 ] || bad "the host pin holds $(grep -c . "$KH") lines, want 1"
+        say INFO "pinned host: $(awk '{ print $1 }' "$KH") $(fpr "$KH")"
+    else
+        say INFO "no host pinned yet"
+    fi
+}
+
+case "$MODE" in
+make)
+    sshdir_ok || finish
+    if [ -e "$KEY" ] || [ -e "$KEY.pub" ] || [ -L "$KEY" ] || [ -L "$KEY.pub" ]; then
+        bad "a key is already at $KEY: nothing replaced (show prints it)"
+        finish
+    fi
+    as_u /usr/bin/ssh-keygen -q -t ed25519 -N '' -C pomar-gateway -f "$KEY" </dev/null || { bad "ssh-keygen failed"; finish; }
+    say OK "made one ed25519 key, as $U, under umask 077"
+    show
+    say INFO "give ZEO-RT the public half above, and nothing else"
+    ;;
+pin)
+    HOST=$2 WANT=$3
+    printf '%s' "$HOST" | grep -Eq '^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$' || { bad "HOST must be a plain host name"; finish; }
+    printf '%s' "$WANT" | grep -Eq '^SHA256:[A-Za-z0-9+/]{43}$' || { bad "FPR must be SHA256: and 43 base64 characters"; finish; }
+    sshdir_ok || finish
+    [ -e "$KH" ] || [ -L "$KH" ] && { bad "a host is already pinned at $KH: nothing replaced (show prints it)"; finish; }
+    T=$(mktemp -d /private/tmp/opGK.XXXXXX) || { bad "no temporary directory"; finish; }
+    ssh-keyscan -4 -T 10 -t ed25519 "$HOST" 2>/dev/null | grep -v '^#' >"$T/scan"
+    [ "$(grep -c . "$T/scan")" = 1 ] || { bad "$HOST served $(grep -c . "$T/scan") ed25519 host keys, want 1: nothing pinned"; rm -f "$T/scan"; rmdir "$T"; finish; }
+    GOT=$(fpr "$T/scan")
+    if [ "$GOT" != "$WANT" ]; then
+        rm -f "$T/scan"; rmdir "$T"
+        bad "$HOST serves $GOT, not $WANT: nothing pinned. Tell ZEO-RT; do not retry with the served one"
+        finish
+    fi
+    # rodbot cannot enter root's temporary directory: the line goes on stdin,
+    # and noclobber refuses a pin that appeared since the check above.
+    as_u /bin/sh -c 'set -C; cat > "$1"' sh "$KH" <"$T/scan" || { bad "could not write $KH"; finish; }
+    rm -f "$T/scan"; rmdir "$T"
+    say OK "$HOST serves $WANT: pinned"
+    show
+    ;;
+show)
+    show
+    ;;
+esac
+finish
+```
+</details>
+
+<details><summary>pomar-inbox (full)</summary>
+
+```bash
+#!/bin/bash
+# pomar-inbox v1 (DRAFT, for the elders' read): POMAR's side of the cross-host
+# inbox, the five gateway verbs of ZEO-RT's forced command (#197 at 34b731a4;
+# ZEO-LEDGER-SOW-41 §12 and rev d; POMAR-SOW-04 §44; the council's ruling of
+# 2026-10-01 23:11Z §7). It runs as rodbot, for the pomar seat only:
+#   pomar-inbox start              session start (a new request id, or the
+#                                  unfinished one again)
+#   pomar-inbox inbox              the seat's waiting messages, to stdout
+#   pomar-inbox ack MESSAGE_ID     acknowledge one message
+#   pomar-inbox answer IN_REPLY_TO OPERATION_LABEL BODY_FILE
+#                                  answer one message with the file's bytes
+#   pomar-inbox end                session end
+#   pomar-inbox admit              Rod's act after an Operator revoke: keeps
+#                                  the one-time admission code, typed unechoed
+#
+# Secrets. The request id, the token and an admission code travel only as the
+# first line of ssh's stdin: one JSON object, then a blank line, then the body
+# (#197's ReadGatewaySecrets). They are never an argument of any process
+# (printf is a shell builtin), never logged, and kept only in 0600 files in a
+# 0700 directory made under umask 077. A body that holds the token or the
+# request id is refused before anything is sent.
+# Retries. Only a transport failure (ssh's own exit 255) is retried, at most
+# twice, with the same request id or operation id, so a retry after a dropped
+# response creates nothing new (#197: Start is idempotent per request id). Any
+# answer from the gateway is final. A refused token, a stale generation, a
+# lapsed lease or a required admission means: stop and tell Rod (exit 3). It
+# is never retried and no new session is started to get round it.
+# The host. ssh trusts only the key opGK pinned: StrictHostKeyChecking=yes,
+# that one known-hosts file, no global one, the gateway key alone, no agent,
+# no forwarding, no tty.
+set -u
+umask 077
+S=${POMAR_INBOX_STATE:-$HOME/zeo/tmp/pomar/inbox}
+KEY=${POMAR_INBOX_KEY:-$HOME/.ssh/pomar-gateway_ed25519}
+KH=${POMAR_INBOX_KNOWN_HOSTS:-$HOME/.ssh/pomar-gateway_known_hosts}
+SEAT=pomar
+BACKOFF=${POMAR_INBOX_BACKOFF:-5}
+LOG=$S/log
+say() { printf '%s\n' "pomar-inbox: $*" >&2; }
+log() { printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*" >>"$LOG"; }
+die() { say "$1"; log "FAIL $1"; exit "${2:-1}"; }
+
+hex() { od -An -tx1 -N "$1" /dev/urandom | tr -d ' \n'; }
+is_hex() { [ "${#1}" = "$2" ] && [ -z "${1//[0-9a-f]/}" ]; }
+is_word() { [ -n "$1" ] && [ "${#1}" -le 128 ] && [ -z "${1//[A-Za-z0-9._:-]/}" ]; }
+# put NAME VALUE: a 0600 file, written whole or not at all
+put() { printf '%s' "$2" >"$S/.$1.new" && mv "$S/.$1.new" "$S/$1"; }
+get() { [ -f "$S/$1" ] && cat "$S/$1"; }
+
+# The state directory: 0700 and ours, made so if absent.
+[ -d "$S" ] || mkdir -p -m 0700 "$S" || die "cannot make $S"
+[ "$(stat -f '%u %Lp' "$S")" = "$(id -u) 700" ] || die "$S is not 0700 and ours: refusing"
+[ -f "$KEY" ] || die "no gateway key at $KEY: it is Rod's act (opGK make)"
+[ -s "$KH" ] || die "no pinned gateway host at $KH: it is Rod's act (opGK pin)"
+HOST=$(awk 'NR == 1 { print $1 }' "$KH")
+is_word "$HOST" || die "the pinned host name is not plain"
+
+# redact TEXT: the text with any secret we hold replaced, by the shell alone.
+redact() {
+    local t=$1 v
+    for v in "$(get token)" "$(get request_id)" "$(get admission)"; do
+        [ -n "$v" ] && t=${t//"$v"/[redacted]}
+    done
+    printf '%s' "$t"
+}
+
+# send VERB SECRETS_JSON BODY_FILE FLAG...: one ssh call, retried only on a
+# transport failure. The reply is left in $S/reply (0600); exit 0, or the
+# gateway's status, or 3 for "stop and tell Rod".
+send() {
+    local verb=$1 secrets=$2 body=$3 rc=255 try err
+    shift 3
+    for try in 1 2 3; do
+        {
+            printf '%s\n\n' "$secrets"
+            [ -z "$body" ] || cat -- "$body"
+        } | ssh -4 -T -i "$KEY" \
+            -o IdentitiesOnly=yes -o IdentityAgent=none -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$KH" -o GlobalKnownHostsFile=/dev/null \
+            -o UpdateHostKeys=no -o CheckHostIP=no -o ForwardAgent=no -o ForwardX11=no -o ClearAllForwardings=yes \
+            -o ConnectTimeout=10 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 -o LogLevel=ERROR \
+            "zeo-gateway@$HOST" $verb "$@" >"$S/reply" 2>"$S/reply.err"
+        rc=$?
+        err=$(redact "$(head -c 400 "$S/reply.err")")
+        log "$verb ${*:-} try=$try rc=$rc ${err:+err=$err}"
+        [ "$rc" = 255 ] || break
+        [ "$try" = 3 ] || sleep $((try * BACKOFF))
+    done
+    case "$err" in
+        *message.session_token_invalid*|*actor.generation_stale*|*message.session_release_required*|*message.session_admission_required*|*message.session_live*|*gateway.*)
+            say "the gateway refused $verb: $err. Stop and tell Rod; nothing is retried"
+            return 3 ;;
+    esac
+    [ "$rc" = 255 ] && say "$verb: no answer from the gateway after 3 tries (the same ids each time)"
+    [ "$rc" = 0 ] || say "$verb failed (exit $rc): $err"
+    return "$rc"
+}
+
+token_json() {
+    local t
+    t=$(get token) || die "no session: run pomar-inbox start"
+    is_hex "$t" 64 || die "the stored token is not 64 hex characters: refusing"
+    printf '{"token":"%s"}' "$t"
+}
+
+VERB=${1:-}
+case "$VERB" in
+admit)
+    # Rod's act, at his own terminal as rodbot: the one-time code an Operator
+    # revoke printed (#197, condition E) goes from his keyboard to a 0600
+    # file, unechoed, and never through the chat. The next start sends it.
+    [ $# = 1 ] && [ -r /dev/tty ] || die "usage: pomar-inbox admit (at a terminal)" 2
+    IFS= read -rs -p "admission code (not shown): " adm </dev/tty; echo >&2
+    is_hex "$adm" 32 || die "an admission code is 32 hex characters: nothing kept"
+    put admission "$adm"
+    log "admission code kept for the next start"
+    ;;
+start)
+    [ $# = 1 ] || die "usage: pomar-inbox start" 2
+    [ -f "$S/token" ] && die "a session is already held here: pomar-inbox end first"
+    # An unfinished start keeps its request id, so its retry creates nothing new.
+    rid=$(get request_id) || { rid=$(hex 32); put request_id "$rid"; }
+    is_hex "$rid" 64 || die "the stored request id is not 64 hex characters: refusing"
+    secrets=$(printf '{"request_id":"%s"}' "$rid")
+    if adm=$(get admission); then
+        is_hex "$adm" 32 || die "the stored admission code is not 32 hex characters: refusing"
+        secrets=$(printf '{"request_id":"%s","admission":"%s"}' "$rid" "$adm")
+    fi
+    send "session start" "$secrets" "" --seat "$SEAT" || exit $?
+    tok=$(jq -er '.token' "$S/reply" 2>/dev/null) && is_hex "$tok" 64 || die "session start answered without a 64-hex token"
+    gen=$(jq -er '.generation' "$S/reply" 2>/dev/null) || gen=?
+    put token "$tok"; put generation "$gen"
+    : >"$S/reply"
+    [ -f "$S/admission" ] && rm -f "$S/admission"
+    log "session start ok generation=$gen"
+    say "session generation $gen"
+    ;;
+inbox)
+    [ $# = 1 ] || die "usage: pomar-inbox inbox" 2
+    tj=$(token_json) || exit $?
+    send inbox "$tj" "" || exit $?
+    redact "$(cat "$S/reply")"; echo
+    ;;
+ack)
+    [ $# = 2 ] && is_word "$2" || die "usage: pomar-inbox ack MESSAGE_ID" 2
+    tj=$(token_json) || exit $?
+    send ack "$tj" "" --message-id "$2" || exit $?
+    log "ack $2 ok"
+    ;;
+answer)
+    [ $# = 4 ] && is_word "$2" && is_word "$3" && [ -f "$4" ] || die "usage: pomar-inbox answer IN_REPLY_TO OPERATION_LABEL BODY_FILE" 2
+    for v in "$(get token)" "$(get request_id)"; do
+        [ -n "$v" ] && grep -qF -f <(printf '%s\n' "$v") -- "$4" && die "the body holds a secret: nothing sent"
+    done
+    # The operation id is kept per label before the first send, so a retry or
+    # a second run for the same answer reuses it.
+    op=$(get "op.$3") || { op=$(hex 16); put "op.$3" "$op"; }
+    tj=$(token_json) || exit $?
+    send answer "$tj" "$4" --in-reply-to "$2" --operation-id "$op" || exit $?
+    log "answer $2 op=$op ok"
+    ;;
+end)
+    [ $# = 1 ] || die "usage: pomar-inbox end" 2
+    tj=$(token_json) || exit $?
+    send "session end" "$tj" "" || exit $?
+    rm -f "$S/token" "$S/request_id" "$S/generation"
+    : >"$S/reply"
+    log "session end ok"
+    ;;
+*)
+    die "usage: pomar-inbox start | inbox | ack ID | answer ID LABEL FILE | end | admit" 2
+    ;;
+esac
+```
+</details>
+

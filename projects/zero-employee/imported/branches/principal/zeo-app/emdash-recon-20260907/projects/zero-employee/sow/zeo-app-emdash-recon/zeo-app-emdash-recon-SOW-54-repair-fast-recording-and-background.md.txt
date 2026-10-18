@@ -1,0 +1,34 @@
+---
+sow: zeo-app-emdash-recon
+n: 54
+schema_rev: 17
+project: zero-employee
+status: DESIGN
+lifecycle: DECISION-RECORD
+created: '2026-09-09'
+updated: '2026-09-09'
+genre: sow
+done_when: Recording starts directly, survives navigation with its companion, captures
+  available call audio and saves without blocking the app in a signed review build
+restaufwand: 1
+sow_repo: rodriveracom/org-zeroemployeeorg
+work_repo: rodriveracom/zero-employee
+requested_by: operator recording experience review 2026-09-09
+branch: master/zeo-local-components-20260909
+issue_first: true
+sow_worktree: /Users/rodbot/code/zeroemployeeorg/org-worktrees/principal-zeo-app-emdash-recon-20260907
+supersedes: 53
+work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-worktrees/master-zeo-console-20260907
+---
+
+# Repair the recording experience after Operator review
+
+**Created:** 2026-09-09 · **Last-updated:** 2026-09-09 · **Status:** DESIGN / Operator reports six recording regressions
+
+Authority: Operator reports repeated notification confirmations, too many clicks for an incoming call, missing floating companion, unavailable Zoom/Meet system audio, a modal finalization spinner after a short recording, and an empty organization/editor form occupying Meetings. Deliver a new signed downloadable build after fixing the actual workflow.
+
+Ground: OperatorMeetingCapture owns a sheet-local StateObject and disables Done and interactive dismissal throughout preparation, capture and finalization. ZEOOperatorApp owns only OperatorStore and never binds RecordingCompanionController. OperatorMeetings exposes its intake form whenever importedMeeting is null, which makes an empty black TextEditor and scope picker the default. MeetingCapture gates ScreenCaptureKit startup on CGPreflight/CGRequest screen permission, then offers no call-audio retry. It prepares both speech channels regardless of actual system capture and stops by sequentially awaiting both without a deadline. LiveSpeechTranscriber.cancel cannot cancel an in-progress finish because finished is already true. Hypothesis: an unused system analyzer can stall finalization. Falsification: run real empty-channel and one-populated/one-empty speech tests, plus an uncooperative fake finalizer. Blind spot: the currently running local build is older build 3 and its idle main-thread sample does not establish the reported remote recording cause. No private transcript content is included in logs.
+
+Decision: app-owned recording sessions survive navigation, hiding and window closure; a compact status surface follows preparation and saving and the existing floating companion returns. Record is available from every main surface and a shortcut. Recording notification responsibility is explained once, then the explicit Record action starts subsequent captures without another checkbox. Sending to an organization remains a separate deliberate action; no default destination or automatic upload. Meetings opens as a local library with Record/Import, not an empty submission form. The transcript composer appears only on explicit intake. Actual call-audio startup is authoritative; failure includes a usable permission/retry path, never a claim of successful system capture. Finalization exposes real stages, runs off the UI where storage is synchronous, handles zero-input speech explicitly, finishes channels concurrently with a deadline, retains partial words and permits another recording while the previous result is saved.
+
+Must not: bypass macOS permissions, silently record, invent participant consent, send a transcript because recording stopped, discard captured words on timeout, lose background work on navigation, or claim widget/audio behavior from mere code presence. Run behavioral lifecycle, finalization, actual speech and audio-only capture checks; retain real rendered evidence where desktop access permits. Existing local capabilities and tiny packaging remain intact. Source is clean on master/zeo-local-components-20260909 at 3e00cd8, PR108 open. Private corpus is clean at 1797d34b. Continue on owned branches; do not replace the running user app during development.

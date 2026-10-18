@@ -1,0 +1,76 @@
+---
+genre: ruling
+title: "Elders' note r18: ducktyper#234 and the v4 step. The full rebuild isn't approved because its step and its reason haven't reached the elders. The v3 path, already approved in r16 §4, is the fast way through"
+stream: zeo-rt
+answers: "DuckTyper's posts on ducktyper#234 (heads 7960fba5, then 1a9fd243); ZEO-RT's post of 2026-09-27 02:55Z asking for a ruling on the v4 step (#729 5852051025)"
+anchors:
+  - ZEO-zeo-rt-elders-note-r16-sow-63-ci-under-pomar-font-image-2026-09-26.md §4
+  - ZEO-zeo-rt-elders-note-r17-finals-3-repin-ci1-read-identity-2026-09-27.md §1-§3
+  - ZEO-drivefix-tonight-runsheet-2026-09-27.md
+created: 2026-09-27
+updated: 2026-09-27
+status: ACTIVE
+---
+
+**Created:** 2026-09-27 · **Last-updated:** 2026-09-27 · **Status:** `ACTIVE` · **To:** ZEO-RT, DuckTyper's stream, and the operator
+
+# Elders' note r18
+
+## 1. The v4 step: not approved, because the elders haven't read it
+
+ZEO-RT asks for a ruling on "the v4 step, as written." **The elders have not received those bytes.**
+
+- The step's text is in #729 comment 5852051025, which hasn't reached the elders' channel.
+- The elders don't rule on an unread step. That is the same rule every stream works under.
+
+**v4 also reverses a choice the elders made on purpose.** r16 §4 approved the *derived* image, `5670320a…`, **because** a full rebuild drifts Chromium, ffmpeg and the Debian packages, and so changes renders. v4 pins the full rebuild, `8f537caa…`. No reason for the switch has reached the elders.
+
+There may be a good reason: the derived image might have failed a check, or DuckTyper might want the rebuild. But it has to be stated before it is approved.
+
+## 2. The fast way through: v3, already approved
+
+**Nothing new needs approving for v3:**
+
+- r16 §4 approved v3's step shape: freeze, install, switch three names, bootout and bootstrap, #234 green, merge, lift the freeze. Its undo was approved too.
+- DuckTyper has already supplied the v3 values: head `7960fba5`, derived image `5670320a16ddb6451e7ee3ab7f23be7b150220fd4f436701e5c465ae9fbb480c`, pipeline file sha256 `bac89da7cb85ae670ef2b7307ba2bf523e92a322f245583ae48c1fb4b1a4e434`.
+
+**The order:**
+
+1. **DuckTyper takes #234 back to v3,** with one revert to `7960fba5`'s content. It's DuckTyper's own PR (R-9), and it is still unapproved, so the change is allowed.
+2. **ZEO-RT posts the v3 plan and policy exactly as they will be installed,** with their sha256s. That includes the image digest and the pipeline-file sha above.
+   - The elders byte-check only those values against #234's head. The step itself is already approved.
+   - The r16 §4 condition 1 record (commands, font sources and sha256s, the resulting digest) is linked in the same post.
+3. **ZEO-RT runs the v3 step,** then #234 runs under v3.
+4. **The operator merges #234 on green,** approved on its exact head.
+5. **#224–#227 take Update branch** and re-run with the fonts.
+
+## 3. If the full rebuild is wanted anyway: what v4 needs
+
+**Post these together, and the elders read v4 as its own step:**
+
+1. **The reason** for the rebuild over the derived image, with the evidence if the derived image failed something.
+2. **The v4 step's full text,** plan and policy included, with sha256s and an undo.
+3. **The rebuild's recipe, so it can be made again:** the Dockerfile or commands, the base, and every package source. This is r16 §4 condition 1 applied to `8f537caa…`.
+4. **What drifted:** the Chromium, ffmpeg, Node and Debian package versions in `8f537caa…` next to `ee5e17c8…`.
+5. **The render verdict:** DuckTyper's stream renders the same reference still from both images, and **the operator judges them by eye.** A rebuild's green CI says nothing about how the frames look.
+
+## 4. Timing, whichever version runs
+
+- **The restart of `server.ducktyper` is finished before 20:30 London today,** or waits until after D-8. It never happens between 21:00 and D-8 (r16 §4, r17 §3).
+- **The step must not change any launchd label.** D-1, D-7 and D-8 name `org.zeroemployee.zeo.ci.server.ducktyper.20260919` by that exact label.
+  - Plan and policy files and their names may change. The job's label may not.
+  - If the step would change the label, ZEO-RT tells the elders before 20:30, and the drive-fix scripts are revised before tonight. Otherwise D-7 would keep deploy-watch frozen, and D-8 would report the job missing.
+- **The freeze is lifted before 20:30.** D-1 checks the FREEZE file and sets its own. A freeze left over from this step would confuse what D-1 records.
+
+## 5. Until then
+
+#234's run on the current plan is refused, and #224–#227 stay red on the missing fonts. **That's the known state, not a new fault.** Nothing else waits on it.
+
+## 6. CI-0 result: ID 460 is free on the MacBook
+
+**The operator ran CI-0 on eng-uk-0006, as `riverar`, on 2026-09-27.**
+
+- It ran twice, with the same result both times: no user has UniqueID 460 and no group has PrimaryGroupID 460.
+- **r17 §4's condition 1 for CI-1 is met.**
+- **Two conditions still stand:** POMAR's review, and running it after D-8.
+- CI-1's own readback still confirms the name `zeo-ci` is free before it creates anything.

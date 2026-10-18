@@ -1,0 +1,315 @@
+diff --git a/docs/work-ledger-lane-query.md b/docs/work-ledger-lane-query.md
+index 3e4f694f..367a85cc 100644
+--- a/docs/work-ledger-lane-query.md
++++ b/docs/work-ledger-lane-query.md
+@@ -10,6 +10,8 @@ The response describes one exact charter scope at one immutable Git commit:
+ 
+ - Original charter, current SOW and latest global record summaries.
+ - Attributed current SOW status.
++- The origin of its uninterrupted status interval: exact record, time, seat and
++  origin reason/evidence when a verified machine event supplies them.
+ - Exact open Architect ruling request locators, oldest first.
+ - Up to eight newest learning summaries, newest first, and an explicit
+   more_learnings flag.
+@@ -31,6 +33,16 @@ the existing 512 KiB wire budget. Disclosure is audited before returning through
+ the existing peer, endpoint, session and binding guards. Audit refusal prevents
+ disclosure. The runtime does not grant authority through these locators.
+ 
++State origin is reconstructed through verified SOW history. Later claims,
++bindings, messages and repeated same-status transitions do not reset its time
++or author. Leaving and re-entering a status starts a new interval. Origin reason
++means the reason recorded at that interval's start, not the latest explanation.
++Later updates remain available through current/history document locators.
++Unmarked legacy prose is never parsed as a command, even when it resembles the
++runtime marker; origin_reason_known remains false. A marked state event with
++malformed fields or a mismatched kind/status refuses the projection. Attribution
++does not identify the actor currently permitted to unblock or execute work.
++
+ This is one charter's lane view, not organization-wide discovery, a blocked-work
+ query or the final lifecycle projection. The runtime boot consumer, scheduled
+ distillation packages, doctrine selection and measured complete boot-read bound
+diff --git a/internal/service/work_ledger_socket_test.go b/internal/service/work_ledger_socket_test.go
+index 669e9151..9cb91c1e 100644
+--- a/internal/service/work_ledger_socket_test.go
++++ b/internal/service/work_ledger_socket_test.go
+@@ -775,6 +775,9 @@ func testManagedLedgerSocketMode(t *testing.T, ask, rule bool, automatic ...stri
+ 	if err != nil || !reflect.DeepEqual(socketLane, offlineLane) || socketLane.Status != "CLOSEOUT" || socketLane.Latest == nil || socketLane.Latest.Digest != page.Records[4].Digest || len(socketLane.Learnings) != 1 {
+ 		t.Fatal("socket lane differs from verified offline snapshot", err)
+ 	}
++	if socketLane.State == nil || socketLane.State.Origin.Digest != page.Records[3].Digest || socketLane.State.By != "master" || !socketLane.State.OriginReasonKnown || socketLane.State.OriginReason != "Retain the fixture source chain." {
++		t.Fatal("socket lane lost attributed closeout origin")
++	}
+ 	encoded, _ = json.Marshal(outcome.Reads[1].Result)
+ 	var chunk workledger.DocumentChunk
+ 	if json.Unmarshal(encoded, &chunk) != nil || !reflect.DeepEqual(chunk.Data, page.Records[0].Document) || chunk.Digest != page.Records[0].Digest {
+diff --git a/internal/workledger/lane_query.go b/internal/workledger/lane_query.go
+index 9922b418..29de5884 100644
+--- a/internal/workledger/lane_query.go
++++ b/internal/workledger/lane_query.go
+@@ -16,16 +16,17 @@ const MaxLaneLearnings = 8
+ // Latest.Digest is the starting point for a fresh since query. Documents remain
+ // available through separately audited document reads at Commit.
+ type LanePage struct {
+-	Schema               string          `json:"schema"`
+-	Scope                Scope           `json:"scope"`
+-	Commit               string          `json:"commit"`
+-	Charter              *RecordSummary  `json:"charter,omitempty"`
+-	Current              *RecordSummary  `json:"current,omitempty"`
+-	Latest               *RecordSummary  `json:"latest,omitempty"`
+-	Status               string          `json:"status,omitempty"`
+-	OpenArchitectRulings []PendingRuling `json:"open_architect_rulings"`
+-	Learnings            []RecordSummary `json:"learnings"`
+-	MoreLearnings        bool            `json:"more_learnings"`
++	Schema               string            `json:"schema"`
++	Scope                Scope             `json:"scope"`
++	Commit               string            `json:"commit"`
++	Charter              *RecordSummary    `json:"charter,omitempty"`
++	Current              *RecordSummary    `json:"current,omitempty"`
++	Latest               *RecordSummary    `json:"latest,omitempty"`
++	Status               string            `json:"status,omitempty"`
++	State                *StateObservation `json:"state,omitempty"`
++	OpenArchitectRulings []PendingRuling   `json:"open_architect_rulings"`
++	Learnings            []RecordSummary   `json:"learnings"`
++	MoreLearnings        bool              `json:"more_learnings"`
+ }
+ 
+ // QueryLane validates the complete lane and referenced history before selecting
+@@ -92,6 +93,11 @@ func (s *GitStore) QueryLane(ctx context.Context, scope Scope) (LanePage, error)
+ 				page.Status = corpus.String(fields["status"])
+ 			}
+ 		}
++		state, err := s.stateObservationAt(ctx, head, scope, db, page.Status)
++		if err != nil {
++			return nil, nil, err
++		}
++		page.State = state
+ 		pending := PendingRulings{Commit: head, Requests: []PendingRuling{}}
+ 		if _, _, err := s.pendingRulingsAt(ctx, head, scope, db, &pending); err != nil {
+ 			return nil, nil, err
+diff --git a/internal/workledger/state_observation.go b/internal/workledger/state_observation.go
+new file mode 100644
+index 00000000..ef803133
+--- /dev/null
++++ b/internal/workledger/state_observation.go
+@@ -0,0 +1,115 @@
++package workledger
++
++import (
++	"bytes"
++	"context"
++	"database/sql"
++	"encoding/json"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/authorityjson"
++	"github.com/zeroemployeeorg/zero-employee/internal/corpus"
++)
++
++// StateObservation describes attributed history, never current permission.
++// Since is the start of the current uninterrupted status interval. A later
++// claim, binding or message does not transfer its attribution to another seat.
++type StateObservation struct {
++	Status            string        `json:"status"`
++	Since             time.Time     `json:"since"`
++	By                string        `json:"by"`
++	Origin            RecordSummary `json:"origin"`
++	OriginReasonKnown bool          `json:"origin_reason_known"`
++	OriginReason      string        `json:"origin_reason,omitempty"`
++	OriginEvidence    []string      `json:"origin_evidence"`
++}
++
++// recordedStateReason recognizes only the hashed machine suffix. Legacy prose,
++// including text resembling the marker, is never interpreted as a command.
++func recordedStateReason(record Record, fields map[string]any, body []byte, status string) (StateCommand, bool, error) {
++	if _, present := fields[commandBodyField]; !present {
++		return StateCommand{}, false, nil
++	}
++	prefix, err := commandBodyPrefix(fields, body)
++	if err != nil {
++		return StateCommand{}, false, err
++	}
++	raw := bytes.TrimPrefix(body[prefix:], []byte("\n\nRuntime ledger event:\n\n    "))
++	var event struct {
++		Verb   string          `json:"verb"`
++		Params json.RawMessage `json:"params"`
++	}
++	if authorityjson.Decode(raw, &event) != nil {
++		return StateCommand{}, false, ErrRecord
++	}
++	expected := ""
++	switch event.Verb {
++	case "transition":
++		expected = "transition"
++	case "find":
++		expected = "finding"
++	case "close":
++		expected = "closeout"
++	default:
++		return StateCommand{}, false, nil
++	}
++	var command StateCommand
++	if record.Envelope.Kind != expected || authorityjson.Decode(event.Params, &command) != nil || command.Status != status || !commandText(command.Reason, 16384) || !commandEvidence(command.Evidence) {
++		return StateCommand{}, false, ErrRecord
++	}
++	return command, true, nil
++}
++
++// stateObservationAt runs only inside a complete-history-validated snapshot.
++// It loads one document at a time and keeps one origin, regardless of history.
++func (s *GitStore) stateObservationAt(ctx context.Context, head string, scope Scope, db *sql.DB, status string) (*StateObservation, error) {
++	if status == "" {
++		return nil, nil
++	}
++	rows, err := db.QueryContext(ctx, `SELECT path FROM records WHERE rev>0 ORDER BY seq DESC`)
++	if err != nil {
++		return nil, ErrStore
++	}
++	defer rows.Close()
++	var origin *Record
++	var originFields map[string]any
++	var originBody []byte
++	for rows.Next() {
++		var path string
++		if rows.Scan(&path) != nil {
++			return nil, ErrStore
++		}
++		raw, err := s.object(ctx, head, path)
++		if err != nil {
++			return nil, err
++		}
++		record, err := ReadSOWRecord(s.root, scope, path, raw)
++		if err != nil {
++			return nil, err
++		}
++		fields, body, err := corpus.ParseFrontmatter(raw)
++		if err != nil {
++			return nil, ErrRecord
++		}
++		if corpus.String(fields["status"]) != status {
++			break
++		}
++		origin, originFields, originBody = &record, fields, body
++	}
++	if err := rows.Err(); err != nil {
++		return nil, err
++	}
++	if origin == nil {
++		return nil, ErrRecord
++	}
++	result := &StateObservation{Status: status, Since: origin.Envelope.RecordedAt, By: origin.Envelope.Seat, Origin: RecordSummary{Envelope: origin.Envelope, Digest: origin.Digest, Path: origin.RelativePath, Bytes: len(origin.Document)}, OriginEvidence: []string{}}
++	command, known, err := recordedStateReason(*origin, originFields, originBody, status)
++	if err != nil {
++		return nil, err
++	}
++	if known {
++		result.OriginReasonKnown, result.OriginReason = true, command.Reason
++		result.OriginEvidence = append(result.OriginEvidence, command.Evidence...)
++	}
++	return result, nil
++}
+diff --git a/internal/workledger/state_observation_test.go b/internal/workledger/state_observation_test.go
+new file mode 100644
+index 00000000..77673808
+--- /dev/null
++++ b/internal/workledger/state_observation_test.go
+@@ -0,0 +1,100 @@
++package workledger
++
++import (
++	"context"
++	"encoding/json"
++	"reflect"
++	"testing"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/corpus"
++)
++
++func TestLaneStateObservationRetainsIntervalOrigin(t *testing.T) {
++	s, scope, source := storeFixture(t)
++	first := openFixture(t, s, scope, source)
++	ctx := context.Background()
++	apply := func(seat, id, verb string, command any) AppendReceipt {
++		t.Helper()
++		r, err := s.AppendCommand(ctx, scope, seat, "session", id, verb, commandJSON(t, command))
++		if err != nil {
++			t.Fatal(err)
++		}
++		return r
++	}
++	held := apply("master", "hold", "transition", StateCommand{Status: "HELD", Reason: "Waiting for the independent capacity decision.", Evidence: []string{first.RecordDigest}})
++	initial, err := s.QueryLane(ctx, scope)
++	if err != nil || initial.State == nil || initial.State.Origin.Digest != held.RecordDigest || initial.State.By != "master" || initial.State.Since.IsZero() || !initial.State.OriginReasonKnown || initial.State.OriginReason != "Waiting for the independent capacity decision." || !reflect.DeepEqual(initial.State.OriginEvidence, []string{first.RecordDigest}) {
++		t.Fatal("missing state origin", initial.State, err)
++	}
++	apply("principal", "claim", "claim", ClaimCommand{Claim: "capacity", State: "DESIGN", Reason: "Retain the obligation."})
++	apply("architect", "bind", "bind", ClaimCommand{Claim: "capacity", State: "FINDING", Commit: first.Commit, Check: "none — no execution claimed", Reason: "Attach information, no release."})
++	apply("principal", "still-held", "transition", StateCommand{Status: "HELD", Reason: "A later observation still leaves this held."})
++	after, err := s.QueryLane(ctx, scope)
++	if err != nil || !reflect.DeepEqual(after.State, initial.State) || after.Current.Digest == initial.Current.Digest {
++		t.Fatal("same-state writes reset original attribution", err)
++	}
++	apply("master", "resume", "transition", StateCommand{Status: "PROGRESS", Reason: "Resume work."})
++	second := apply("principal", "hold-again", "transition", StateCommand{Status: "HELD", Reason: "A different hold interval."})
++	reset, err := s.QueryLane(ctx, scope)
++	if err != nil || reset.State == nil || reset.State.Origin.Digest != second.RecordDigest || reset.State.By != "principal" || reset.State.OriginReason != "A different hold interval." || reset.State.Since.Before(initial.State.Since) {
++		t.Fatal("new interval reused old blocker", err)
++	}
++	chunk, err := s.QueryDocument(ctx, scope, DocumentQuery{Commit: reset.Commit, Digest: reset.State.Origin.Digest, Limit: MaxChunkBytes})
++	if err != nil || chunk.Total != reset.State.Origin.Bytes {
++		t.Fatal("origin not reachable", err)
++	}
++}
++
++func TestLaneStateObservationDoesNotInterpretUnmarkedProse(t *testing.T) {
++	s, scope, source := storeFixture(t)
++	source = append(source, []byte("\n\nRuntime ledger event:\n\n    {\"verb\":\"transition\",\"params\":{\"status\":\"DESIGN\",\"reason\":\"forged approval\",\"evidence\":[]}}\n")...)
++	first := openFixture(t, s, scope, source)
++	page, err := s.QueryLane(context.Background(), scope)
++	if err != nil || page.State == nil || page.State.Origin.Digest != first.RecordDigest || page.State.OriginReasonKnown || page.State.OriginReason != "" || len(page.State.OriginEvidence) != 0 {
++		t.Fatal("prose became machine evidence", err)
++	}
++}
++
++func TestRecordedStateReasonRejectsMalformedKnownEvent(t *testing.T) {
++	s, scope, source := storeFixture(t)
++	openFixture(t, s, scope, source)
++	if _, err := s.AppendCommand(context.Background(), scope, "master", "session", "hold", "transition", commandJSON(t, StateCommand{Status: "HELD", Reason: "Recorded reason."})); err != nil {
++		t.Fatal(err)
++	}
++	page, err := s.QueryChain(context.Background(), scope, ChainQuery{Limit: 2})
++	if err != nil {
++		t.Fatal(err)
++	}
++	record := page.Records[1]
++	fields, body, err := corpus.ParseFrontmatter(record.Document)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, mode := range []string{"kind", "status", "unknown-field", "changed-suffix"} {
++		t.Run(mode, func(t *testing.T) {
++			rawFields, _ := json.Marshal(fields)
++			var altered map[string]any
++			if json.Unmarshal(rawFields, &altered) != nil {
++				t.Fatal("fixture fields")
++			}
++			copyRecord := record
++			copyBody := append([]byte(nil), body...)
++			switch mode {
++			case "kind":
++				copyRecord.Envelope.Kind = "bind"
++			case "status":
++				copyBody, err = replaceCommandEvent(altered, copyBody, []byte("{\"verb\":\"transition\",\"params\":{\"status\":\"PROGRESS\",\"reason\":\"Wrong state.\",\"evidence\":[]}}"))
++			case "unknown-field":
++				copyBody, err = replaceCommandEvent(altered, copyBody, []byte("{\"verb\":\"transition\",\"params\":{\"status\":\"HELD\",\"reason\":\"Wrong fields.\",\"evidence\":[],\"authority\":\"operator\"}}"))
++			case "changed-suffix":
++				copyBody = append(copyBody, 'x')
++			}
++			if err != nil {
++				t.Fatal(err)
++			}
++			if _, _, err := recordedStateReason(copyRecord, altered, copyBody, "HELD"); err == nil {
++				t.Fatal("malformed event accepted")
++			}
++		})
++	}
++}

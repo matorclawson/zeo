@@ -1,0 +1,403 @@
+docs/operations/smart-attention-v1.md@cac0349af2a59c98d51a482b00a5876215489d13:1
+1: # Smart attention, source increment
+2: 
+3: `zeo org-tools registry attention-plan --config CONFIG --observations EXPORT
+4: --history HISTORY` emits an offline `org-attention-plan/v1` JSON intent. It uses
+5: the same bounded, strict regular-file reader and current session/observer bindings
+6: as `registry live`. It never queues a prompt, sends mail, installs a service,
+7: restarts an actor or renews a lease. M1 activity freshness remains enforced.
+8: 
+9: `org-attention-history/v1` contains `keys`, `last_nudge` (seat to original
+10: reservation time), and per-item `focus` budgets. Each focus budget retains
+11: `first_at`, `through`, `until` and charged nanoseconds `held`. A live adapter must derive them from the retained notice
+12: journal, including UNCERTAIN attempts, never an actor assertion or a reset empty
+docs/operations/smart-attention-v1.md@cac0349af2a59c98d51a482b00a5876215489d13:17
+17: nudge. Optional fresh complete `work` contains `observed_at`, `complete`, and at
+18: most 128 `items`: `id`, `revision`, `owner_seat`, `priority`, `state` and `since`.
+19: Only this seat's CHANGES_REQUESTED PRs or owner-admitted ACTIVE tasks are
+20: candidates; RESOLVED items withdraw
+21: attention. The source owner supplies review facts through admitted metadata;
+22: the actor cannot invent its own review, progress or receipt.
+23: 
+24: A completed turn idle for 20 minutes with an open ask, own PR repair or owned active task produces
+25: one NUDGE at the configured first activity bound. The second configured bound
+26: (default 45 minutes) produces a STALE intent for the Architect. New pending work
+27: does not reset the actor's original idle clock. Original mail delivery age also
+28: triggers the configured p0/p1 first and second bounds. Priority p1 honours focus
+29: bounded to 90 minutes, without resetting item age. `focus_updates` are proposed per-item cumulative
+30: budget charges; `RecordNoticeFocus` must persist them under the same admitted
+31: policy and execution fences before any delivery. Reopening or a consecutive
+32: focus block cannot reset the spent budget. Unobserved intervals are charged
+33: conservatively; missing samples cannot grant extra focus time. Budgets are
+34: independent of cosmetic policy edits and do not disappear when notices rotate.
+35: Ordinary nudges are at least
+36: 15 minutes apart per seat; p0 bypasses cooldown and focus, but still waits for a
+37: fresh completed-turn boundary. RUNNING and UNKNOWN turns never receive a nudge.
+38: Each directive names its recipient: NUDGE to the observed seat, STALE and
+docs/operations/smart-attention-v1.md@cac0349af2a59c98d51a482b00a5876215489d13:51
+51: 
+52: A current wake route UNREACHABLE with a stable failure ID overrides WORKING in
+53: the chart and creates one p0 WAKE_UNREACHABLE intent for the Architect. Repeated
+54: polls and altered timestamps do not re-arm the occurrence. Only an owner-bound
+55: new failure ID after recovery denotes another occurrence. No actor prompt is
+56: attempted through a failed route. Missing route coverage remains unknown.
+57: 
+58: The existing `standingrecovery.Store` has optional exact-admitted `NoticePolicy`:
+59: Seat, Session, Observer, Digest, CooldownSeconds (900–3600) MaxNotices (1–256), RetentionSeconds (at least cooldown, up to 86400) and
+60: MaxArchivedNotices (1–8192).
+61: Digest is `AttentionPolicyDigest(CONFIG)`. It belongs to the supervised notice
+62: dispatcher policy; it does not grant the observed actor a new execution lease.
+63: Legacy policies omit Notice and preserve their existing digests.
+64: `ReserveNotice` consumes current supervisor and dispatcher execution fences
+65: inside the existing authority/store transaction. It durably reserves UNCERTAIN
+66: before a caller may attempt one submission. Only `first=true` permits an attempt;
+67: exact replay returns false after reopen, overlapping keys refuse, and all stages have a bounded active-window quota. Terminal attempts older than
+68: RetentionSeconds rotate to immutable archive records and consumed-key indexes;
+69: UNCERTAIN attempts never rotate. Archived keys remain consumed across reopen.
+70: Archives have separately bounded notice/key counts (8192 keys maximum), never
+71: automatically deleted. Quota, archive or focus-metadata failure persists a
+72: NoticeHealth occurrence addressed explicitly to architect, stage WAKE_UNREACHABLE,
+73: priority p0, outside the ordinary notice pool. ErrHeld therefore means loudly
+74: unavailable delivery; the live adapter/doctor must surface NoticeHealth even
+75: when ordinary notices cannot be reserved. It may clear only after successful
+docs/operations/smart-attention-v1.md@cac0349af2a59c98d51a482b00a5876215489d13:76
+76: recovery/reservation, not a poll or lease renewal.
+77: `RecordNoticeOutcome` binds a receipt digest to QUEUED or FAILED_NO_EFFECT;
+78: neither means read, continued work, lease renewal or a successful provider effect.
+79: UNCERTAIN and failed attempts remain consumed. Reconcile ambiguous submission
+80: with the delivery owner instead of blindly retrying or changing the item's key.
+81: 
+82: No production delivery adapter is installed in this increment. Before deployment,
+83: retain owner-approved sanitised collector/sequence/clock bindings, signed exact
+84: artifact hashes, admitted notice policy and journal roots, and a supported
+85: between-turn queue route on each host. At actual submission recheck turn, current
+86: session, item ownership/withdrawal, focus, cooldown and admission, then retain the
+87: provider receipt. Codex queue acceptance alone is not inbox reading. Messenger
+88: owns its queue transport, failure reporting and ENG-UK installation. Runtime owns
+89: these attention decisions and fences; neither may hide unknown host coverage.
+90: 
+91: Acceptance requires real idle actors on matormini and ENG-UK receiving and reading
+92: p0/p1 mail without a manual prompt, plus measured busy/focus/rate-limit/crash and
+93: failed-route cases. Synthetic source tests cannot establish that deployment.
+internal/orgwatchdog/watchdog.go@cac0349af2a59c98d51a482b00a5876215489d13:1
+1: // Package orgwatchdog preserves the org's fixture-driven watchdog model.
+2: // There is no live scheduler, service observer, model client or cleanup adapter.
+3: package orgwatchdog
+4: 
+5: import (
+6: 	"crypto/sha1"
+7: 	"encoding/hex"
+8: 	"errors"
+9: 	"fmt"
+10: 	"strings"
+11: 	"time"
+12: )
+13: 
+14: const (
+15: 	SweepIntervalSeconds     = 60
+16: 	InboxScanIntervalSeconds = 30
+17: 	ProbeDueAfterSeconds     = 3600
+18: 	ReceiptSLASeconds        = 600
+19: 	AtRiskSeconds            = 5400
+20: 	StalledSeconds           = 7200
+21: 	LaunchAgentLabel         = "org.zeroemployee.watchdog"
+internal/orgwatchdog/watchdog.go@cac0349af2a59c98d51a482b00a5876215489d13:141
+141: // contact receipt is itself liveness evidence, matching the retained reducer.
+142: func ApplyReceiptToClocks(c Clocks, r StatusReceipt) Clocks {
+143: 	switch r.Kind {
+144: 	case "PONG":
+145: 		c.LastRuntimeHeartbeatAt = pointer(r.ReceivedAt)
+146: 	case "NO_MATERIAL_CHANGE", "STATUS":
+147: 		c.LastAccountableContactAt = pointer(r.ReceivedAt)
+148: 		c.LastRuntimeHeartbeatAt = pointer(r.ReceivedAt)
+149: 		if r.Kind == "STATUS" && r.Material {
+150: 			c.LastMaterialProgressAt = pointer(r.ReceivedAt)
+151: 		}
+152: 	}
+153: 	return c
+154: }
+155: func ApplyDurableEvidence(c Clocks, at string) Clocks {
+156: 	c.LastMaterialProgressAt = pointer(at)
+157: 	return c
+158: }
+159: func IsIdleOrDeadline(r RuntimeState, now time.Time) (bool, error) {
+160: 	if !r.Busy {
+161: 		return true, nil
+162: 	}
+163: 	if text(r.BusyDeadline) != "" {
+164: 		t, err := parseTime(*r.BusyDeadline)
+165: 		return !now.Before(t), err
+166: 	}
+167: 	return false, nil
+internal/seatwake/seatwake.go@cac0349af2a59c98d51a482b00a5876215489d13:1
+1: // Package seatwake keeps a remote stream seat's tmux session present between
+2: // messages (POMAR's request, #728 5958242761; the council, #729 5959706866
+3: // Q2 and Q3). Each run, from a LaunchAgent as the seat's own user:
+4: //
+5: //   - starts the seat's named tmux session only when tmux itself reports it
+6: //     absent, at most once per quiet period;
+7: //   - records new comments addressed to the seat as pending.
+8: //
+9: // It never types into a session: a pane that looks idle is not evidence that
+10: // an agent is ready for input, so a pending comment waits for a supported
+11: // delivery mechanism or an attended session, and is never marked delivered.
+12: // The ticket is read with the host's existing gh login (or a wrapper); this
+13: // package never reads a credential and never posts.
+14: package seatwake
+internal/orgseatregistry/attention.go@cac0349af2a59c98d51a482b00a5876215489d13:57
+57: 
+58: // BuildAttentionPlan is an offline decision only. A live adapter must recheck
+59: // current turn, item withdrawal, ownership and binding before delivery. It
+60: // never invokes Codex, sends mail or renews an execution lease.
+61: func BuildAttentionPlan(c LiveConfig, o LiveObservations, history AttentionHistory, now time.Time) (AttentionPlan, error) {
+62: 	chart, err := BuildLiveChart(c, o, now)
+63: 	if err != nil || history.Spec != "org-attention-history/v1" || len(history.Keys) > 32768 || len(history.LastNudge) > 128 || len(history.Focus) > 8192 {
+64: 		return AttentionPlan{}, errLive
+65: 	}
+internal/orgseatregistry/attention.go@cac0349af2a59c98d51a482b00a5876215489d13:109
+109: 			continue
+110: 		}
+111: 		if !obs.Reachable || !liveFresh(obs.ObservedAt, now, c.Policy.FreshSeconds) || obs.Source != "observer-events" {
+112: 			continue
+113: 		}
+114: 		items := []attentionItem{}
+115: 		if m := obs.Mail; m != nil && m.Complete && liveFresh(m.ObservedAt, now, c.Policy.FreshSeconds) {
+116: 			for _, a := range m.Asks {
+117: 				if a.Priority != "p2" {
+118: 					items = append(items, attentionItem{a.ID, a.Revision, a.Priority, "mail", a.DeliveredAt})
+119: 				}
+120: 			}
+121: 		}
+122: 		if w := obs.Work; w != nil && w.Complete && liveFresh(w.ObservedAt, now, c.Policy.FreshSeconds) {
+123: 			for _, a := range w.Items {
+124: 				if a.Priority != "p2" && (a.State == "CHANGES_REQUESTED" || a.State == "ACTIVE") {
+125: 					kind := "pr"
+126: 					if a.State == "ACTIVE" {
+127: 						kind = "task"
+128: 					}
+129: 					items = append(items, attentionItem{a.ID, a.Revision, a.Priority, kind, a.Since})
+130: 				}
+131: 			}
+132: 		}
+133: 		sort.Slice(items, func(i, j int) bool {
+134: 			if items[i].priority != items[j].priority {
+internal/orgseatregistry/attention.go@cac0349af2a59c98d51a482b00a5876215489d13:180
+180: 				idleDue := obs.TurnState == "COMPLETED" && now.Sub(idleSince) >= time.Duration(idleBound)*time.Second
+181: 				if !(item.kind == "mail" && now.Sub(item.since) >= time.Duration(mailBound)*time.Second) && !idleDue {
+182: 					continue
+183: 				}
+184: 				key := attentionDigest(append(append([]string{}, base...), stage, item.kind, item.id, item.revision))
+185: 				if !seen[key] {
+186: 					due = append(due, item)
+187: 					keys = append(keys, key)
+188: 					origins = append(origins, item.since)
+189: 				}
+190: 			}
+191: 			if len(due) == 0 {
+192: 				continue
+193: 			}
+194: 			if stage == "NUDGE" {
+195: 				// Even p0 queues only at a fresh completed-turn boundary.
+196: 				if obs.TurnState != "COMPLETED" || r.WakeRoute != "YES" {
+197: 					continue
+198: 				}
+199: 				if due[0].priority != "p0" && now.Sub(history.LastNudge[b.Seat]) < 15*time.Minute {
+200: 					continue
+201: 				}
+202: 			}
+203: 			prompt := fmt.Sprintf("%d waiting: %s, %s", len(due), due[0].id, due[0].priority)
+204: 			recipient := b.Seat
+205: 			if stage != "NUDGE" {
+206: 				recipient = "architect"
+207: 			}
+208: 			p.Directives = append(p.Directives, AttentionDirective{Recipient: recipient, Seat: b.Seat, Session: b.Session, Observer: b.Observer, PolicyDigest: digest, Stage: stage, Priority: due[0].priority, Keys: keys, Origins: origins, Prompt: prompt})
+209: 		}
+internal/standingrecovery/notice.go@cac0349af2a59c98d51a482b00a5876215489d13:96
+96: 	return true
+97: }
+98: 
+99: // ReserveNotice persists uncertainty BEFORE a caller may attempt one queue
+100: // submission. Replays return first=false, even after crash or failed delivery.
+101: // This does not itself permit a provider effect: the admitted delivery adapter
+102: // must revalidate item/turn/session facts at its own effect boundary.
+103: func (s Store) ReserveNotice(supervisor, execution Token, draft NoticeDraft, now time.Time) (notice Notice, first bool, err error) {
+104: 	if !validNotice(draft) || s.Policy.Notice == nil || now.IsZero() {
+internal/standingrecovery/notice.go@cac0349af2a59c98d51a482b00a5876215489d13:188
+188: 			noticeHealth(v, "NOTICE_WINDOW_FULL", now)
+189: 			held = true
+190: 			return nil
+191: 		}
+192: 		draft.Keys = append([]string{}, draft.Keys...)
+193: 		draft.Origins = append([]time.Time{}, draft.Origins...)
+194: 		notice = Notice{ID: id, Execution: execution, Draft: draft, ReservedAt: now.UTC(), Outcome: "UNCERTAIN"}
+195: 		v.Notices = append(v.Notices, notice)
+196: 		v.NoticeHealth = nil
+197: 		event(v, now, "NOTICE_RESERVED_UNCERTAIN")
+198: 		first = true
+199: 		return nil
+200: 	})
+201: 	if err != nil {
+202: 		return Notice{}, false, err
+203: 	}
+204: 	if held {
+205: 		return Notice{}, false, ErrHeld
+206: 	}
+207: 	return notice, first, nil
+208: }
+209: 
+210: // RecordNoticeOutcome records a bound transport receipt, not an inbox read or
+211: // useful progress. A failure remains deduplicated, never automatically retried.
+212: func (s Store) RecordNoticeOutcome(supervisor, execution Token, id, outcome, receiptDigest string, now time.Time) error {
+213: 	if !noticeHash(id) || !noticeHash(receiptDigest) || (outcome != "QUEUED" && outcome != "FAILED_NO_EFFECT") {
+214: 		return ErrDenied
+215: 	}
+internal/lifecycle/codex.go@cac0349af2a59c98d51a482b00a5876215489d13:189
+189: 	}
+190: 	params := map[string]any{"threadId": endpoint.ProviderSessionID}
+191: 	if endpoint.Model != "" {
+192: 		params["model"] = endpoint.Model
+193: 	}
+194: 	if _, err := session.call(ctx, "thread/resume", params); err != nil {
+195: 		_ = d.closeLocked(endpoint.EndpointID, session)
+196: 		return err
+197: 	}
+internal/lifecycle/codex.go@cac0349af2a59c98d51a482b00a5876215489d13:353
+353: func (d *CodexDriver) Inject(ctx context.Context, endpoint ActorEndpoint, command LifecycleCommand, prompt string) (Injection, error) {
+354: 	session, err := d.session(endpoint)
+355: 	if err != nil {
+356: 		return Injection{}, err
+357: 	}
+358: 	session.dispatchMu.Lock()
+359: 	defer session.dispatchMu.Unlock()
+360: 	if err := session.beginTurnDispatch(); err != nil {
+361: 		return Injection{}, err
+362: 	}
+363: 	prompt = codexReceiptPrompt(prompt)
+364: 	response, err := session.call(ctx, "turn/start", map[string]any{
+365: 		"threadId": endpoint.ProviderSessionID,
+366: 		"input":    []map[string]any{{"type": "text", "text": prompt}},
+367: 		"cwd":      endpoint.Worktree,
+368: 	})
+369: 	if err != nil {
+370: 		return Injection{}, err
+371: 	}
+372: 	var result struct {
+373: 		Turn struct {
+374: 			ID string `json:"id"`
+375: 		} `json:"turn"`
+376: 	}
+377: 	if err := json.Unmarshal(response, &result); err != nil || result.Turn.ID == "" {
+internal/lifecycle/codex.go@cac0349af2a59c98d51a482b00a5876215489d13:668
+668: 	case "item/agentMessage/delta":
+669: 		if delta, ok := params["delta"].(string); ok {
+670: 			s.turnText[turnID] += delta
+671: 		}
+672: 	case "item/completed":
+673: 		item, _ := params["item"].(map[string]any)
+674: 		if item["type"] == "agentMessage" {
+675: 			if text, ok := item["text"].(string); ok {
+676: 				s.turnText[turnID] = text
+677: 			}
+678: 		}
+679: 	case "turn/completed":
+680: 		receipt, err := parseActorReceipt(s.turnText[turnID])
+681: 		if err == nil {
+682: 			receipt.ProviderSessionID = s.endpoint.ProviderSessionID
+683: 			receipt.ProviderTurnID = turnID
+684: 			s.results[turnID] = &ProviderResult{Receipt: receipt, ActorText: actorResponseText(s.turnText[turnID])}
+685: 		} else {
+686: 			s.results[turnID] = &ProviderResult{Malformed: malformedActorReceipt(s.turnText[turnID])}
+687: 		}
+688: 	case "thread/tokenUsage/updated":
+689: 		threadID, _ := params["threadId"].(string)
+690: 		if threadID != s.endpoint.ProviderSessionID {
+691: 			return
+692: 		}
+693: 		usage, _ := params["tokenUsage"].(map[string]any)
+694: 		last, _ := usage["last"].(map[string]any)
+695: 		used, _ := numberAsInt64(last["totalTokens"])
+internal/organization/work.go@cac0349af2a59c98d51a482b00a5876215489d13:18
+18: type WorkPacket struct {
+19: 	WorkLedgerAdmission       *workledger.Admission       `json:"work_ledger_admission,omitempty"`
+20: 	WorkLedgerRulingAdmission *workledger.RulingAdmission `json:"work_ledger_ruling_admission,omitempty"`
+21: 	ReviewDispositionTargets  []string                    `json:"review_disposition_targets,omitempty"`
+22: 	ReviewAdmission           *reviewartifact.Admission   `json:"review_admission,omitempty"`
+23: 	SchemaVersion             int                         `json:"schema_version"`
+24: 	PacketID                  string                      `json:"packet_id"`
+25: 	Organization              string                      `json:"organization"`
+26: 	ProjectID                 string                      `json:"project_id"`
+27: 	MandateRefs               []string                    `json:"mandate_refs"`
+28: 	OwnerSeat                 string                      `json:"owner_seat"`
+29: 	Scope                     []string                    `json:"scope"`
+30: 	NonGoals                  []string                    `json:"non_goals"`
+31: 	Dependencies              []string                    `json:"dependencies"`
+32: 	AcceptanceRefs            []string                    `json:"acceptance_refs"`
+33: 	Targets                   []string                    `json:"targets"`
+34: 	Baselines                 []string                    `json:"baselines"`
+35: 	OwnershipKey              string                      `json:"ownership_key"`
+36: 	AuthorizationID           string                      `json:"authorization_id"`
+37: }
+38: type DeliverySession struct {
+39: 	SchemaVersion     int    `json:"schema_version"`
+40: 	SessionID         string `json:"session_id"`
+41: 	PacketID          string `json:"packet_id"`
+42: 	Seat              string `json:"seat"`
+43: 	BindingEventID    string `json:"binding_event_id"`
+44: 	ProviderSessionID string `json:"provider_session_id"`
+45: 	OpenedAt          string `json:"opened_at"`
+46: 	CurrentAttemptID  string `json:"current_attempt_id,omitempty"`
+47: 	CheckpointID      string `json:"checkpoint_id,omitempty"`
+48: }
+49: type Attempt struct {
+50: 	ReviewRequestDigest string                `json:"review_request_digest,omitempty"`
+51: 	ReviewInput         *reviewartifact.Input `json:"review_input,omitempty"`
+52: 	ReviewGeneration    uint64                `json:"review_generation,omitempty"`
+53: 	ReviewSupersedes    string                `json:"review_supersedes,omitempty"`
+54: 	// RecoveryRoot opts this admitted attempt into effect-side broker fencing.
+55: 	RecoveryRoot         string `json:"recovery_root,omitempty"`
+56: 	SchemaVersion        int    `json:"schema_version"`
+57: 	AttemptID            string `json:"attempt_id"`
+58: 	PacketID             string `json:"packet_id"`
+59: 	SessionID            string `json:"session_id"`
+60: 	Seat                 string `json:"seat"`
+61: 	BindingEventID       string `json:"binding_event_id"`
+62: 	ProviderSessionID    string `json:"provider_session_id"`
+63: 	Occupancy            string `json:"occupancy"`
+64: 	ExpectedCheckpointAt string `json:"expected_checkpoint_at,omitempty"`
+65: 	Blocker              string `json:"blocker,omitempty"`
+66: 	StartedAt            string `json:"started_at"`
+67: 	TerminalEvidence     string `json:"terminal_evidence,omitempty"`
+68: }
+69: type OccupancyEvent struct {
+70: 	SchemaVersion        int    `json:"schema_version"`
+71: 	EventID              string `json:"event_id"`
+72: 	AttemptID            string `json:"attempt_id"`
+73: 	State                string `json:"state"`
+74: 	CreatedAt            string `json:"created_at"`
+75: 	RecordedAt           string `json:"recorded_at"`
+76: 	NextAction           string `json:"next_action,omitempty"`
+77: 	LastEvidence         string `json:"last_evidence,omitempty"`
+78: 	Blocker              string `json:"blocker,omitempty"`
+79: 	ActionOwner          string `json:"action_owner,omitempty"`
+80: 	ExpectedCheckpointAt string `json:"expected_checkpoint_at,omitempty"`
+81: }
+82: type WorkStatus struct {
+internal/organization/work.go@cac0349af2a59c98d51a482b00a5876215489d13:204
+204: 		return refused(attempt.AttemptID, errors.New("organization.attempt_invalid")), nil
+205: 	}
+206: 	return s.writeOwnershipWork("attempts", attempt.AttemptID, attempt)
+207: }
+208: 
+209: // RecordOccupancy appends under the ownership fence. Callers must not already
+210: // hold that lock (including a WithOwnershipClaims callback).
+211: func (s Store) RecordOccupancy(attempt Attempt, event OccupancyEvent) (Receipt, error) {
+212: 	if event.SchemaVersion != SchemaVersion || event.EventID == "" || event.AttemptID != attempt.AttemptID || event.RecordedAt == "" || event.CreatedAt == "" || event.State != attempt.Occupancy {
+213: 		return refused(event.EventID, errors.New("organization.occupancy_invalid")), nil
+214: 	}
+215: 	if event.State == "ACTIVE" && (event.NextAction == "" || event.LastEvidence == "" || event.ExpectedCheckpointAt == "") {
+216: 		return refused(event.EventID, errors.New("organization.active_fields_required")), nil
+217: 	}
+218: 	if event.State == "BLOCKED" && (event.Blocker == "" || event.NextAction == "" || event.ActionOwner == "") {
+219: 		return refused(event.EventID, errors.New("organization.blocked_fields_required")), nil
+220: 	}
+221: 	if _, err := parseRecordedTime(event.RecordedAt); err != nil {

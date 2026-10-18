@@ -1,0 +1,17 @@
+--- d2-check-v8.sh	2026-10-08 22:07:54
++++ d2-check-v9.sh	2026-10-08 23:12:15
+@@ -1,4 +1,5 @@
+ #!/usr/bin/env bash
++# d2-check-v9.sh - (v9: adds the zeocreator and zeonewsroom lanes, each seat's own sow and evidence dirs and learnings, for records/zeocreator and records/zeonewsroom, approved by council rulings org 795 6069754402 C8 and org 796 6069740644 N5. Otherwise v8.)
+ # d2-check-v8.sh - (v8: adds the pomar-cc lane, projects/pomar/(sow|evidence)/pomar-cc/ and learnings/pomar-cc/; v7 had none, so records/pomar-cc was merged in integrations 1 and 2 of 2026-10-08 without a saved D2 result. Otherwise v7.)
+ # d2-check-v7.sh - (v7: adds the zeoconnect lane, projects/zeoconnect/{design,briefs}/, its seat SOW dir and its flat evidence dir, for its own add-only branch, which the zeoconnect seat pushed under r14 §1 (org 734 6062440662); states its shell, per elders r15; nothing else changes.) v6 header follows.
+ # d2-check-v6.sh - (v6: validator zeo-pinned-v2.sh, the qualified 4c17a09b runtime; adds the ducktyper lane projects/ducktyper/ for its relocated evidence, which the operator directed into the org on 2026-10-08, ZEO-LEDGER-SOW-72; the 1 MB limit still reports, and its hits are the operator-directed exception recorded there. v5: the zeo-ledger lane also admits ruling/RULING-469-*, R-42 amendment 1 under its own number, per the elders note of 2026-10-01 (org 734 comment 5942397930, item 2); nothing else changes. v4: the zeo-ledger lane also admits ruling/RULING-468-*, the number elders note r13 section 2 has ZEO-LEDGER file R-42 and its amendment 1 under; nothing else changes. v3: elders r8. PERMITTED_MODS=<file of paths> admits modifications only when the set of modified paths equals that file exactly, the one permitted in-place edit of Q-R7; every lane gains projects/<own project>/design/ per Q-L2. v2: SHA256SUMS paths written as ./file are normalised; a touched evidence dir without SHA256SUMS is a warning, as in the 09-25 run, which checked only the sums that exist; schema is checked on the whole merge candidate by the build, so it is dropped here. v1 read ./file as a missing file and refused.) the per-branch D2 checks of the daily integration (elders' review r1 D2 as amended by r1 to r4,
+@@ -20,6 +21,8 @@
+   zeoapp) LANE='^(projects/zeoapp/design/|projects/zeoapp/(sow|evidence)/zeoapp/|projects/zeoapp/briefs/|learnings/zeoapp/)';;
+   pomar) LANE='^(projects/pomar/design/|projects/pomar/(sow|evidence)/pomar/|projects/pomar/briefs/|projects/pomar/config/hygiene-denylist\.txt$|learnings/pomar/)';;
+   pomar-cc) LANE='^(projects/pomar/(sow|evidence)/pomar-cc/|learnings/pomar-cc/)';;
++  zeocreator) LANE='^(projects/zeocreator/(sow|evidence)/zeocreator/|learnings/zeocreator/)';;
++  zeonewsroom) LANE='^(projects/zeonewsroom/(sow|evidence)/zeonewsroom/|learnings/zeonewsroom/)';;
+   ducktyper) LANE='^projects/ducktyper/(sow|evidence|design)/';;
+   zeoconnect) LANE='^(projects/zeoconnect/(design|briefs)/|projects/zeoconnect/sow/zeoconnect-seat/|projects/zeoconnect/evidence/|learnings/zeoconnect/)';;
+   *) echo "REFUSE: no lane for $S"; exit 2;;

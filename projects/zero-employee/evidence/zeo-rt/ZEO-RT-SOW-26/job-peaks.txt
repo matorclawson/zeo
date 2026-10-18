@@ -1,0 +1,21 @@
+# Measured job peaks for R-34b, 2026-09-24T02:41:10Z
+
+Method: an 8 MiB band of a sparse image is created (APFS birth time) the first time a region is written, so band creation = growth of the image on its parent volume, the quantity the workers' storage rule measures. Setup days excluded (ci-private before 09-20: VM creation 09-19 ~00:30Z, 10.8 GiB in 10 min; org venue before 09-21: image import 09-20, 3.56 GiB in 8 s). Growth after a region is freed and reused does not show, so these are lower bounds; the VM data disks' remaining room is the upper bound.
+
+ci-private (DuckTyper VM + control VM), since 2026-09-20:
+  max in any 10 min: 4.09 GiB (09-24 01:38Z..01:40Z = job #123)
+  max in any 1 h: 5.15 GiB (09-21 05:23Z..06:23Z)
+  max in any 2 h: 7.70 GiB (09-21 04:31Z..06:23Z)
+org venue, since 2026-09-21:
+  max in any 10 min: 1.80 GiB; 30 min: 2.98 GiB; 1 h: 5.57 GiB; 2 h: 5.69 GiB (09-21 01:40Z..03:28Z)
+
+VM disks (limactl, ls -ls):
+  colima-wp-linux-canary: data disk 40.0 GiB apparent, 20.6 GiB allocated (room 19.4); guest /var/lib/docker 21G used of 40G
+  colima-wp-linux-org: data disk 64.0 GiB apparent, 31.5 GiB allocated (room 32.5); guest 5.9G used of 63G (host allocation is a high-water mark)
+  colima-wp-control: data disk 8.0 GiB apparent, 0.0 allocated
+
+Chosen job peak = the worst 2 h window, rounded up: DuckTyper 8 GiB, org 6 GiB. Reserve = peak + 10 GiB: DuckTyper 18 GiB (was 72 venue / 128 parent), org 16 GiB (was 96 / 160). Both stay under the VMs' upper bounds plus margin.
+
+New worker policies (only id and the two reserves differ; canonical bytes from a sandbox install with main 25967602's code):
+0ea0a97f5ff62ae44d94cb2e2e4a0c83e3f028197f94d60acb4593ea1cdc6cb9  workers/ducktyper-worker-20260919-v3.json
+3d4295ef0cd0ecf6cac534421a793d3d00d72a1af90fa5784cf7bdba2821361f  workers/org-runtime-worker-20260920-v4.json

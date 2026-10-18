@@ -1,0 +1,21 @@
+{
+  "schema": "zeo.ci-plan/v1",
+  "id": "org-super-pr-full-nonroot-20260911-v1",
+  "repository": "rodriveracom/org-zeroemployeeorg",
+  "repository_path": "/Users/rodbot/code/zeroemployeeorg/org-worktrees/principal-zeo-runtime-recovery-20260907",
+  "check_name": "ci/zeo/org",
+  "colima": {
+    "path": "/Users/rodbot/.local/share/zeo/operating-proof-20260909/bin/colima",
+    "sha256": "55278419bd4288e4ab11eb30be13f5e655f3886c0979b68e435df910dbc9bbdf"
+  },
+  "profile": "zeoci",
+  "worker_binary": ".local/bin/woodpecker-cli",
+  "worker_sha256": "576052efdfe4d6d1effa1f113892eebfdcbf2de558a610012d7c406c73b93ab6",
+  "image": "sha256:0d18ca32e590454fd13058de887def99e672c5233cc12ae2ebe21fb31e64006e",
+  "commands": [
+    "mkdir -m 0777 /tmp/zeo-org-pr-user",
+    "chown -R nobody:$(id -g nobody) /woodpecker/src",
+    "su -s /bin/sh nobody -c 'test $(id -u) -ne 0 && git update-ref refs/remotes/origin/main 0684d3a361f76fb873f5d0691968681ca8c56979 && HOME=/tmp/zeo-org-pr-user make verify && python3 /opt/zeo-ci/org-gate.py --base 0684d3a361f76fb873f5d0691968681ca8c56979 --head 290bbd608b67cc69e980725bf20d66c79044d373'"
+  ],
+  "timeout_seconds": 900
+}

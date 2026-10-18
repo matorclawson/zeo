@@ -1,0 +1,98 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______________ test_digest_fixtures_ignore_inherited_git_identity ______________
+
+tmp_path = PosixPath('/private/var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/pytest-of-rodbot/pytest-623/test_digest_fixtures_ignore_in0')
+
+    def test_digest_fixtures_ignore_inherited_git_identity(tmp_path):
+        suite = tmp_path / "suite"
+        suite.mkdir()
+        source = Path(__file__).parent
+        for name in ("conftest.py", "test_digest_item4.py"):
+            shutil.copyfile(source / name, suite / name)
+        env = dict(os.environ)
+        for name in list(env):
+            if name.startswith(("GIT_CONFIG_KEY_", "GIT_CONFIG_VALUE_")):
+                del env[name]
+        env.update(
+            GIT_AUTHOR_NAME="managed-host",
+            GIT_AUTHOR_EMAIL="managed@example.invalid",
+            GIT_COMMITTER_NAME="managed-host",
+            GIT_COMMITTER_EMAIL="managed@example.invalid",
+            GIT_CONFIG_COUNT="2",
+            GIT_CONFIG_KEY_0="user.name",
+            GIT_CONFIG_VALUE_0="managed-host",
+            GIT_CONFIG_KEY_1="user.email",
+            GIT_CONFIG_VALUE_1="managed@example.invalid",
+            GIT_CONFIG_PARAMETERS="'user.name=managed-host' 'user.email=managed@example.invalid'",
+            PYTEST_DISABLE_PLUGIN_AUTOLOAD="1",
+            PYTHONPATH=str(source.resolve().parent / "src"),
+        )
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "pytest",
+                "-q",
+                "test_digest_item4.py::test_digest_walks_the_author_boundary_not_a_clock_window",
+                "test_digest_item4.py::test_digest_rulings_and_sows_filed_sections",
+            ],
+            cwd=suite,
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+>       assert result.returncode == 0, result.stdout + result.stderr
+E       AssertionError: FF                                                                       [100%]
+E         =================================== FAILURES ===================================
+E         ___________ test_digest_walks_the_author_boundary_not_a_clock_window ___________
+E         
+E         two_author_repo = PosixPath('/private/var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/pytest-of-rodbot/pytest-624/test_digest_walks_the_author_b0')
+E         capsys = <_pytest.capture.CaptureFixture object at 0x10ad1c290>
+E         
+E             def test_digest_walks_the_author_boundary_not_a_clock_window(two_author_repo, capsys):
+E                 """Default (no since): only seat-b's TWO commits count, not seat-a's seed."""
+E                 rc = cli.main(["--digest", str(two_author_repo)])
+E                 out = capsys.readouterr().out
+E                 assert rc == 0
+E         >       assert "total: 2" in out
+E         E       AssertionError: assert 'total: 2' in '===== ZEO SESSION DIGEST · since  · 2026-09-09 12:14 · Mac-mini =====\n\n--- COMMITS ---\n  87fd3ef managed-host  sel...anything a seat left behind) ---\n  clean\n  unpushed: 0\n\n--- SESSION COST ---\n  no log\n\n===== END DIGEST =====\n'
+E         
+E         test_digest_item4.py:84: AssertionError
+E         _________________ test_digest_rulings_and_sows_filed_sections __________________
+E         
+E         two_author_repo = PosixPath('/private/var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/pytest-of-rodbot/pytest-624/test_digest_rulings_and_sows_f0')
+E         capsys = <_pytest.capture.CaptureFixture object at 0x10b8eef00>
+E         
+E             def test_digest_rulings_and_sows_filed_sections(two_author_repo, capsys):
+E                 rc = cli.main(["--digest", str(two_author_repo)])
+E                 out = capsys.readouterr().out
+E                 assert rc == 0
+E                 assert "RULING-002-y.md" in out
+E                 assert "A test ruling filed this session" in out
+E         >       assert (
+E                     "RULING-001-x.md" not in out.split("--- SOWs FILED ---")[0].split("--- RULINGS FILED ---")[1]
+E                 )  # the SEED ruling (seat-a) is not "filed this session"
+E         E       AssertionError: assert 'RULING-001-x.md' not in '\n  RULING-... session\n\n'
+E         E         
+E         E         'RULING-001-x.md' is contained here:
+E         E           
+E         E             RULING-001-x.md
+E         E                 r1
+E         E             RULING-002-y.md
+E         E                 A test ruling filed this session
+E         
+E         test_digest_item4.py:95: AssertionError
+E         =========================== short test summary info ============================
+E         FAILED test_digest_item4.py::test_digest_walks_the_author_boundary_not_a_clock_window
+E         FAILED test_digest_item4.py::test_digest_rulings_and_sows_filed_sections - As...
+E         2 failed in 0.36s
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/rodbot/code/zeroemployeeorg/zero-employee-worktrees/principal-zeo-runtime-recovery-2026...dow\nFAILED test_digest_item4.py::test_digest_rulings_and_sows_filed_sections - As...\n2 failed in 0.36s\n', stderr='').returncode
+
+tests/test_digest_identity_isolation.py:49: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_digest_identity_isolation.py::test_digest_fixtures_ignore_inherited_git_identity
+1 failed in 0.48s

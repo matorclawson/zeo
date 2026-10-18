@@ -1,0 +1,30 @@
+1a2
+> # api-push-messenger-v1.sh - api-push-msg-v1.sh aimed at rodriveracom/zeomessenger for branches zeo-ledger/<slug> only, through gh-ledger-v11.sh (the operator moved the mailbox into its own project, 2026-10-09). Otherwise unchanged: inline trees, every tree and commit SHA equal to local, fast-forward only, readback.
+10c11
+< REPO=rodriveracom/zero-employee
+---
+> REPO=rodriveracom/zeomessenger
+12c13
+< [[ "$BRANCH" =~ ^zeo-ledger/msg-[a-z0-9][a-z0-9-]{0,39}$ ]] || { echo "REFUSE: $BRANCH is not covered by the push route"; exit 1; }
+---
+> [[ "$BRANCH" =~ ^zeo-ledger/[a-z0-9][a-z0-9-]{0,39}$ ]] || { echo "REFUSE: $BRANCH is not covered by the push route"; exit 1; }
+18c19
+< api_post() { calls=$((calls+1)); sleep "$PAUSE"; bash /Volumes/ZeoWork/tmp/zeo-ledger/gh-ledger-v9.sh api "$@"; }
+---
+> api_post() { calls=$((calls+1)); sleep "$PAUSE"; bash /Volumes/ZeoWork/tmp/zeo-ledger/gh-ledger-v11.sh api "$@"; }
+24c25
+< REFERR=$(mktemp); if OUT=$(bash /Volumes/ZeoWork/tmp/zeo-ledger/gh-ledger-v9.sh api "repos/$REPO/git/ref/$REF" --jq .object.sha 2>"$REFERR"); then OLD=$OUT; elif grep -q "HTTP 404" "$REFERR"; then OLD=""; else echo "REFUSE: cannot read refs/$REF"; cat "$REFERR"; exit 1; fi
+---
+> REFERR=$(mktemp); if OUT=$(bash /Volumes/ZeoWork/tmp/zeo-ledger/gh-ledger-v11.sh api "repos/$REPO/git/ref/$REF" --jq .object.sha 2>"$REFERR"); then OLD=$OUT; elif grep -q "HTTP 404" "$REFERR"; then OLD=""; else echo "REFUSE: cannot read refs/$REF"; cat "$REFERR"; exit 1; fi
+41c42
+<     else bash /Volumes/ZeoWork/tmp/zeo-ledger/gh-ledger-v9.sh api "repos/$REPO/git/commits/$P" --jq .sha >/dev/null || { echo "REFUSE: parent $P not on origin"; exit 1; }; fi
+---
+>     else bash /Volumes/ZeoWork/tmp/zeo-ledger/gh-ledger-v11.sh api "repos/$REPO/git/commits/$P" --jq .sha >/dev/null || { echo "REFUSE: parent $P not on origin"; exit 1; }; fi
+86c87
+<   [[ "$BRANCH" =~ ^zeo-ledger/msg-[a-z0-9][a-z0-9-]{0,39}$ ]] || { echo "REFUSE: only zeo-ledger/msg branches may be created here"; exit 1; }
+---
+>   [[ "$BRANCH" =~ ^zeo-ledger/[a-z0-9][a-z0-9-]{0,39}$ ]] || { echo "REFUSE: only zeo-ledger branches may be created here"; exit 1; }
+91c92
+< for try in 1 2 3 4 5; do READ=$(bash /Volumes/ZeoWork/tmp/zeo-ledger/gh-ledger-v9.sh api "repos/$REPO/git/ref/$REF" --jq .object.sha); [ "$READ" = "$LAST" ] && break; sleep 2; done
+---
+> for try in 1 2 3 4 5; do READ=$(bash /Volumes/ZeoWork/tmp/zeo-ledger/gh-ledger-v11.sh api "repos/$REPO/git/ref/$REF" --jq .object.sha); [ "$READ" = "$LAST" ] && break; sleep 2; done

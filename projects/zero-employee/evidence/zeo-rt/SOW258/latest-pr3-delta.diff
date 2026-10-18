@@ -1,0 +1,299 @@
+diff --git a/internal/ghapi/ghapi.go b/internal/ghapi/ghapi.go
+index 0a692f9..98fd644 100644
+--- a/internal/ghapi/ghapi.go
++++ b/internal/ghapi/ghapi.go
+@@ -82,6 +82,9 @@ type Fake struct {
+ 	Posted    map[string][]Status // "owner/name@sha", in posting order
+ 	CreatorID int64
+ 	FailPost  error // when set, Post fails with it, once
++	// BeforePost, when set, runs before each post, outside the fake's lock: a test uses it to interleave a second
++	// caller with a post in flight.
++	BeforePost func(repo, sha string, s Status)
+ }
+ 
+ // NewFake returns an empty fake posting as creator.
+@@ -123,6 +126,9 @@ func (f *Fake) Latest(_ context.Context, repo, sha, context string) (Status, boo
+ 
+ // Post implements Statuses.
+ func (f *Fake) Post(_ context.Context, repo, sha string, s Status) error {
++	if f.BeforePost != nil {
++		f.BeforePost(repo, sha, s)
++	}
+ 	f.mu.Lock()
+ 	defer f.mu.Unlock()
+ 	if f.FailPost != nil {
+diff --git a/internal/lane/lane.go b/internal/lane/lane.go
+index 5ccb761..7046897 100644
+--- a/internal/lane/lane.go
++++ b/internal/lane/lane.go
+@@ -11,10 +11,13 @@ import (
+ 	"encoding/json"
+ 	"errors"
+ 	"fmt"
++	"os"
+ 	"path"
++	"path/filepath"
+ 	"regexp"
+ 	"sort"
+ 	"strings"
++	"syscall"
+ 	"time"
+ 
+ 	"github.com/rodriveracom/zeocouncil/internal/ghapi"
+@@ -117,6 +120,11 @@ type SummonedData struct {
+ // Decide takes the verdicts on one head and acts on them. It approves only when every check holds; any verdict
+ // other than an approval, from any voice, holds the PR and records why.
+ func (l *Lane) Decide(ctx context.Context, envs []verdict.Envelope) (Result, error) {
++	unlock, err := l.lock()
++	if err != nil {
++		return Result{}, err
++	}
++	defer unlock()
+ 	if err := l.checkConfig(); err != nil {
+ 		return Result{}, err
+ 	}
+@@ -159,6 +167,15 @@ func (l *Lane) checkConfig() error {
+ 	case l.Cfg.ApproverUserID <= 0 || l.Cfg.ForkOwner == "" || l.Cfg.ArchitectSeat == "":
+ 		return refuse("config", "approver user id, fork owner and the Architect's seat are required")
+ 	}
++	// One private key must be one trusted entry: the same public key under two ids or identities would let one signer
++	// speak as two voices (re-review of PR 3).
++	ids, pubs := map[string]bool{}, map[string]bool{}
++	for _, k := range l.Cfg.Trusted {
++		if ids[k.ID] || pubs[k.Public] {
++			return refuse("config", "trusted key %q repeats an id or a public key", k.ID)
++		}
++		ids[k.ID], pubs[k.Public] = true, true
++	}
+ 	return nil
+ }
+ 
+@@ -479,6 +496,11 @@ func (l *Lane) provenance(ctx context.Context, pr ghapi.PR, seat string) (Proven
+ // Withdraw takes back an approval of one head: a failing council/approve on it and a withdrawn line in the register.
+ // The head is terminal from then on.
+ func (l *Lane) Withdraw(ctx context.Context, repo string, pr int, head, reason string) error {
++	unlock, err := l.lock()
++	if err != nil {
++		return err
++	}
++	defer unlock()
+ 	desc := "withdrawn: " + reason
+ 	if len(desc) > 140 {
+ 		desc = desc[:140]
+@@ -493,7 +515,7 @@ func (l *Lane) Withdraw(ctx context.Context, repo string, pr int, head, reason s
+ 		ghapi.Status{State: "failure", Context: Context, Description: desc}); err != nil {
+ 		return err
+ 	}
+-	_, err := l.Register.Withdraw(repo, pr, head, reason)
++	_, err = l.Register.Withdraw(repo, pr, head, reason)
+ 	return err
+ }
+ 
+@@ -559,3 +581,20 @@ func After(body string) []string {
+ 	}
+ 	return out
+ }
++
++// lock serializes every Decide and Withdraw, across processes, on a lock file beside the journal: a withdrawal can't
++// interleave with an approval of the same head and leave success posted on a withdrawn head (re-review of PR 3).
++func (l *Lane) lock() (func(), error) {
++	f, err := os.OpenFile(filepath.Join(filepath.Dir(l.J.Path), "lane.lock"), os.O_RDWR|os.O_CREATE, 0o600)
++	if err != nil {
++		return nil, err
++	}
++	if err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX); err != nil {
++		f.Close()
++		return nil, err
++	}
++	return func() {
++		syscall.Flock(int(f.Fd()), syscall.LOCK_UN)
++		f.Close()
++	}, nil
++}
+diff --git a/internal/lane/lane_test.go b/internal/lane/lane_test.go
+index 0ac441b..82c0c75 100644
+--- a/internal/lane/lane_test.go
++++ b/internal/lane/lane_test.go
+@@ -586,3 +586,55 @@ func TestAWithdrawalInTheRegisterAloneIsTerminal(t *testing.T) {
+ 		t.Fatal("posted a status for a withdrawn head")
+ 	}
+ }
++
++// TestOnePrivateKeyIsOneTrustedEntry is the medium finding of the re-review of PR 3: the same public key under two ids
++// and identities would sign as two voices, so the config is refused.
++func TestOnePrivateKeyIsOneTrustedEntry(t *testing.T) {
++	f := newFixture(t, PhaseLive)
++	alias := f.elderA.key
++	alias.ID, alias.Identity = "runtime-a-alias", "elder-b"
++	f.lane.Cfg.Trusted = []verdict.Key{f.delegate.key, f.elderA.key, alias}
++	f.put(head, "docs/seat-charters/x.md")
++	f.openConsultation(head)
++	aliasSigner := signer{alias, f.elderA.priv}
++	_, err := f.decide(f.verdict(f.elderA, verdict.Approve, head), f.verdict(aliasSigner, verdict.Approve, head))
++	if !isRefusal(err, "config") || f.registerLines() != nil {
++		t.Fatalf("one private key as two trusted entries: %v", err)
++	}
++
++	g := newFixture(t, PhaseLive)
++	dupID := g.elderB.key
++	dupID.ID = g.elderA.key.ID
++	g.lane.Cfg.Trusted = []verdict.Key{g.elderA.key, dupID}
++	if _, err := g.decide(g.verdict(g.elderA, verdict.Approve, head)); !isRefusal(err, "config") {
++		t.Fatalf("two trusted entries with one id: %v", err)
++	}
++}
++
++// TestAWithdrawalCantInterleaveWithAnApproval is the concurrency low of the re-review: a withdrawal arriving while an
++// approval's status post is in flight waits for it, so the last status on a withdrawn head is the failure.
++func TestAWithdrawalCantInterleaveWithAnApproval(t *testing.T) {
++	f := newFixture(t, PhaseInterim)
++	ctx := context.Background()
++	done := make(chan error, 1)
++	started := false
++	f.gh.BeforePost = func(_, _ string, s ghapi.Status) {
++		if s.State != "success" || started {
++			return
++		}
++		started = true
++		go func() { done <- f.lane.Withdraw(ctx, repo, 2, head, "withdrawn mid-approval") }()
++		time.Sleep(100 * time.Millisecond) // the withdrawal would post its failure now, if nothing serialized them
++	}
++	if _, err := f.decide(f.verdict(f.delegate, verdict.Approve, head)); err != nil {
++		t.Fatal(err)
++	}
++	if err := <-done; err != nil {
++		t.Fatal(err)
++	}
++	st, _, _ := f.gh.Latest(ctx, repo, head, Context)
++	l := f.registerLines()
++	if st.State != "failure" || !strings.Contains(l[len(l)-1], `"event":"withdrawn"`) {
++		t.Fatalf("last status %+v, register %v", st, l)
++	}
++}
+diff --git a/internal/register/register.go b/internal/register/register.go
+index 6832d0c..928fd08 100644
+--- a/internal/register/register.go
++++ b/internal/register/register.go
+@@ -138,12 +138,12 @@ func (r Register) Approve(e Event) (Approval, error) {
+ 	return out, err
+ }
+ 
+-// Withdraw writes a withdrawn event for the head, unless the PR's last event already withdraws or holds it. From then
++// Withdraw writes a withdrawn event for the head, unless the head was already withdrawn. From then
+ // on that head is terminal.
+ func (r Register) Withdraw(repo string, pr int, head, reason string) (written bool, err error) {
+ 	err = r.locked(func(s state, write func(Event) error) error {
+-		if prev, ok := s.last[key{repo, pr}]; ok && (prev.Event == "withdrawn" || prev.Event == "held") &&
+-			prev.Head == head {
++		// A held head isn't terminal, so it is withdrawn too; only a head already withdrawn needs nothing more.
++		if s.withdrawn[headKey{key{repo, pr}, head}] {
+ 			return nil
+ 		}
+ 		written = true
+@@ -337,7 +337,14 @@ func walk(dec *json.Decoder) error {
+ 				return err
+ 			}
+ 			k, _ := kt.(string)
+-			// encoding/json matches field names case-insensitively, so "Head" and "head" are the same field to it.
++			// encoding/json matches field names with its own case folding, under which "Head", "head" and even a
++			// non-ASCII look-alike can be one field. Every field name in these formats is ASCII, so a non-ASCII key is
++			// refused outright and ASCII keys are compared folded.
++			for _, r := range k {
++				if r > 0x7f {
++					return fmt.Errorf("non-ASCII key %q", k)
++				}
++			}
+ 			fold := strings.ToLower(k)
+ 			if seen[fold] {
+ 				return fmt.Errorf("duplicate field %s", k)
+diff --git a/internal/register/register_test.go b/internal/register/register_test.go
+index 76f809f..3c04a5c 100644
+--- a/internal/register/register_test.go
++++ b/internal/register/register_test.go
+@@ -183,3 +183,29 @@ func TestTheArchitectsRegisterParses(t *testing.T) {
+ 		t.Fatal("no PRs in the register")
+ 	}
+ }
++
++func TestAHeldHeadIsWithdrawnAndThenTerminal(t *testing.T) {
++	r := reg(t)
++	held := `{"v":1,"event":"held","time":"t","repo":"rodriveracom/zeocouncil","pr":1,"head":"` + head +
++		`","reason":"x"}` + "\n"
++	if err := os.WriteFile(r.Path, []byte(held), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	if w, err := r.Withdraw("rodriveracom/zeocouncil", 1, head, "withdrawn while held"); err != nil || !w {
++		t.Fatalf("withdraw of a held head: %v %v", w, err)
++	}
++	if _, err := r.Approve(ready(head)); !errors.Is(err, ErrTerminal) {
++		t.Fatalf("approve after: %v, want ErrTerminal", err)
++	}
++}
++
++func TestANonASCIIKeyMakesTheRegisterUnreadable(t *testing.T) {
++	r := reg(t)
++	line := `{"v":1,"event":"withdrawn","time":"t","repo":"o/r","pr":1,"head":"` + head + `","reaſon":"x","reason":"y"}` + "\n"
++	if err := os.WriteFile(r.Path, []byte(line), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := r.Last(); err == nil {
++		t.Fatal("parsed a line with a non-ASCII key")
++	}
++}
+diff --git a/internal/verdict/verdict.go b/internal/verdict/verdict.go
+index 255cd61..6f62607 100644
+--- a/internal/verdict/verdict.go
++++ b/internal/verdict/verdict.go
+@@ -215,7 +215,14 @@ func walk(dec *json.Decoder) error {
+ 				return err
+ 			}
+ 			k, _ := kt.(string)
+-			// encoding/json matches field names case-insensitively, so "Head" and "head" are the same field to it.
++			// encoding/json matches field names with its own case folding, under which "Head", "head" and even a
++			// non-ASCII look-alike can be one field. Every field name in these formats is ASCII, so a non-ASCII key is
++			// refused outright and ASCII keys are compared folded.
++			for _, r := range k {
++				if r > 0x7f {
++					return fmt.Errorf("non-ASCII key %q", k)
++				}
++			}
+ 			fold := strings.ToLower(k)
+ 			if seen[fold] {
+ 				return fmt.Errorf("duplicate key %q", k)
+diff --git a/internal/verdict/verdict_test.go b/internal/verdict/verdict_test.go
+index 421224b..7633aec 100644
+--- a/internal/verdict/verdict_test.go
++++ b/internal/verdict/verdict_test.go
+@@ -130,3 +130,16 @@ func TestValidateRefusals(t *testing.T) {
+ 		t.Fatalf("baseline: %v", err)
+ 	}
+ }
++
++// TestNonASCIIKeysAreRefused is a low of the re-review of PR 3: encoding/json folds "baſe_ref" (long s) onto
++// base_ref, which strings.ToLower doesn't, so a non-ASCII key is refused outright.
++func TestNonASCIIKeysAreRefused(t *testing.T) {
++	k, priv := keypair(t, "architect-1", RoleDelegate, "architect")
++	good, _ := Sign(sample(), k.ID, priv)
++	raw := []byte(strings.Replace(string(good.Verdict), `"verdict":`, `"baſe_ref":"evil","verdict":`, 1))
++	env := Envelope{Verdict: raw, KeyID: k.ID,
++		Sig: base64.StdEncoding.EncodeToString(ed25519.Sign(priv, append([]byte(Domain), raw...)))}
++	if v, _, err := Verify(env, []Key{k}); err == nil {
++		t.Fatalf("verified, base_ref %q", v.BaseRef)
++	}
++}
+diff --git a/scripts/mutations.txt b/scripts/mutations.txt
+index 14fb5bc..b17f5fd 100644
+--- a/scripts/mutations.txt
++++ b/scripts/mutations.txt
+@@ -54,3 +54,11 @@ internal/lane/lane.go|s/if s.v.Verdict != verdict.Approve \{/if false {/
+ internal/lane/lane.go|s/voices\[s.key.Identity\] = true/voices[s.key.ID] = true/
+ internal/lane/lane.go|s/case required == 2 && len\(voices\) == 1 && delegateVoice && !l.Cfg.AttestedAdvisers:/case required == 2 \&\& len(voices) == 1:/
+ internal/lane/lane.go|s/\|\| cur.CreatorID != l.Cfg.ApproverUserID//
++# re-review of PR 3: one key one entry, ASCII keys, held then withdrawn, serialized approvals
++internal/lane/lane.go|s/if ids\[k.ID\] \|\| pubs\[k.Public\] \{/if ids[k.ID] {/
++internal/lane/lane.go|s/if ids\[k.ID\] \|\| pubs\[k.Public\] \{/if pubs[k.Public] {/
++internal/verdict/verdict.go|s/if r > 0x7f \{/if false {/
++internal/register/register.go|s/if r > 0x7f \{/if false {/
++internal/register/register.go|s/if s.withdrawn\[headKey\{key\{repo, pr\}, head\}\] \{\n\t\t\treturn nil/if prev, ok := s.last[key{repo, pr}]; ok \&\& prev.Head == head {\n\t\t\treturn nil/
++internal/lane/lane.go|s/func \(l \*Lane\) Decide\(ctx context.Context, envs \[\]verdict.Envelope\) \(Result, error\) \{\n\tunlock, err := l.lock\(\)/func (l *Lane) Decide(ctx context.Context, envs []verdict.Envelope) (Result, error) {\n\tunlock, err := func() (func(), error) { return func() {}, nil }()/
++internal/lane/lane.go|s/reason string\) error \{\n\tunlock, err := l.lock\(\)/reason string) error {\n\tunlock, err := func() (func(), error) { return func() {}, nil }()/

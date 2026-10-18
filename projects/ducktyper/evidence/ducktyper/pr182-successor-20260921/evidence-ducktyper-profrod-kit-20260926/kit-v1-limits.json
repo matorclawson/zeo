@@ -1,0 +1,219 @@
+{
+  "schemaVersion": "profrod-native-kit-limits/1",
+  "created": "2026-09-26",
+  "character": "character.json",
+  "units": "kit part angle in degrees relative to the part rest drawing (positive = clockwise on screen); a family key means the limit applies while that drawing family is selected",
+  "method": "Each joint swept alone through createNativeCharacterPlayer with every other part at rest; rendered by headless Chromium at 2048 px (1254 canonical units), cardboard stripped so seams are not softened, and inspected at ~2.5-3x zoom crops of the neck end, outer shoulder join and armpit (shoulders), cuff (wrists), collar (neck), hem (waist) and hip contour. Limit = last angle indistinguishable in seam quality from the rest pose (which itself carries the approved art small join kinks). Conservative: first visible artifact excluded, then rounded inward. Left side was measured separately (art is near-mirror, not exact).",
+  "standard": "strict: artifacts visible only at 2x zoom count as failures",
+  "followerParts": "backings (-bk), shoulder transitions, neck and waist strip always take angle 0; they inherit their parent. Transitions are children of their sleeve (they rotate with it).",
+  "combinedPoses": "All pose-library keys were checked against these limits at build time (tools/poses.mjs checkPose). Combinations were spot-checked visually; joints are spatially separate, the only interaction observed is shoulder fade band vs Rod lettering which the individual limits already cover.",
+  "joints": {
+    "neck": {
+      "part": "head",
+      "family": null,
+      "min": -2,
+      "max": 5,
+      "direction": "+ tilts the head clockwise (toward screen right)",
+      "failureOutside": {
+        "belowMin": "white sliver opens between the hair tuft and the neck contour at the head clip edge (from -3)",
+        "aboveMax": "head clip edge shows as a stub where the neck contour meets the jaw (from +7)"
+      },
+      "evidence": "evidence/neck.png",
+      "sweep": {
+        "from": -5,
+        "to": 8,
+        "step": 1
+      }
+    },
+    "waist": {
+      "part": "torso",
+      "family": null,
+      "min": -3,
+      "max": 3,
+      "direction": "+ tilts the upper body clockwise about the waist joint (625,843)",
+      "failureOutside": {
+        "belowMin": "pelvis top corner pokes out past the sweater hem on the screen-right side (from -4/-5)",
+        "aboveMax": "pelvis top corner pokes out on the screen-left side (from +4/+5)"
+      },
+      "evidence": "evidence/waist.png",
+      "sweep": {
+        "from": -6,
+        "to": 6,
+        "step": 1
+      }
+    },
+    "shoulder-r-relaxed": {
+      "part": "sleeve-r",
+      "family": "relaxed",
+      "min": -5,
+      "max": 4,
+      "direction": "+ swings the screen-left arm outward/away from the body",
+      "failureOutside": {
+        "belowMin": "transition fade band slides over the R of Rod (smear) and the transition/sleeve outer contour steps (from -6/-8)",
+        "aboveMax": "armpit wedge opens with the transition bottom fade smeared over background; inner-arm stroke kinks (from +6)"
+      },
+      "evidence": "evidence/shoulder-r-relaxed.png",
+      "sweep": {
+        "from": -8,
+        "to": 7,
+        "step": 1
+      }
+    },
+    "shoulder-l-relaxed": {
+      "part": "sleeve-l",
+      "family": "relaxed",
+      "min": -4,
+      "max": 5,
+      "direction": "- swings the screen-right arm outward",
+      "failureOutside": {
+        "belowMin": "mirror of r aboveMax (from -5/-6)",
+        "aboveMax": "mirror of r belowMin; fade band reaches the d of Rod (from +6)"
+      },
+      "evidence": "evidence/shoulder-l-relaxed.png",
+      "sweep": {
+        "from": -7,
+        "to": 8,
+        "step": 1
+      }
+    },
+    "shoulder-r-present": {
+      "part": "sleeve-r",
+      "family": "present",
+      "min": -5,
+      "max": 2,
+      "direction": "+ raises the outstretched screen-left arm, - lowers it",
+      "failureOutside": {
+        "belowMin": "fade band smears the R of Rod; neck-end bump (from -6/-8)",
+        "aboveMax": "armpit: torso side line fades and a pink smear opens under the arm (from +3/+4)"
+      },
+      "evidence": "evidence/shoulder-r-present.png",
+      "sweep": {
+        "from": -8,
+        "to": 5,
+        "step": 1
+      }
+    },
+    "shoulder-l-present": {
+      "part": "sleeve-l",
+      "family": "present",
+      "min": -2,
+      "max": 5,
+      "direction": "- raises the outstretched screen-right arm, + lowers it",
+      "failureOutside": {
+        "belowMin": "mirror of r aboveMax (from -3)",
+        "aboveMax": "fade band smears the d of Rod (from +6/+7)"
+      },
+      "evidence": "evidence/shoulder-l-present.png",
+      "sweep": {
+        "from": -5,
+        "to": 8,
+        "step": 1
+      }
+    },
+    "wrist-r-relaxed": {
+      "part": "hand-r",
+      "family": "relaxed",
+      "min": -20,
+      "max": 30,
+      "direction": "+ swings fingers outward (screen left)",
+      "failureOutside": {
+        "belowMin": "small hook/notch where the hand edge leaves the cuff (from -30)",
+        "aboveMax": "notch at the cuff on the thumb side (from +40)"
+      },
+      "evidence": "evidence/wrist-r-relaxed.png",
+      "sweep": {
+        "from": -30,
+        "to": 40,
+        "step": 5
+      }
+    },
+    "wrist-l-relaxed": {
+      "part": "hand-l",
+      "family": "relaxed",
+      "min": -30,
+      "max": 20,
+      "direction": "- swings fingers outward (screen right)",
+      "failureOutside": {
+        "belowMin": "mirror (from -40)",
+        "aboveMax": "mirror (from +30)"
+      },
+      "evidence": "evidence/wrist-l-relaxed.png",
+      "sweep": {
+        "from": -40,
+        "to": 30,
+        "step": 5
+      }
+    },
+    "wrist-r-present": {
+      "part": "hand-r",
+      "family": "present",
+      "min": -10,
+      "max": 15,
+      "direction": "+ tips fingers up",
+      "failureOutside": {
+        "belowMin": "thin wrist outline stub sticks out above the cuff (from -20)",
+        "aboveMax": "lower wrist outline runs out below the cuff as a loose line (from +20/+25)"
+      },
+      "evidence": "evidence/wrist-r-present.png",
+      "sweep": {
+        "from": -20,
+        "to": 25,
+        "step": 5
+      }
+    },
+    "wrist-l-present": {
+      "part": "hand-l",
+      "family": "present",
+      "min": -15,
+      "max": 10,
+      "direction": "- tips fingers up",
+      "failureOutside": {
+        "belowMin": "mirror (from -20/-25)",
+        "aboveMax": "mirror (from +20)"
+      },
+      "evidence": "evidence/wrist-l-present.png",
+      "sweep": {
+        "from": -25,
+        "to": 20,
+        "step": 5
+      }
+    },
+    "hip-r": {
+      "part": "leg-r",
+      "family": null,
+      "min": -1,
+      "max": 3,
+      "direction": "+ swings the foot outward (screen left)",
+      "failureOutside": {
+        "belowMin": "outer pelvis/leg contour steps (double line) at the hip (from -2)",
+        "aboveMax": "crotch inner edge steps (from +5)"
+      },
+      "evidence": "evidence/hip-r.png",
+      "sweep": {
+        "from": -4,
+        "to": 6,
+        "step": 1
+      }
+    },
+    "hip-l": {
+      "part": "leg-l",
+      "family": null,
+      "min": -3,
+      "max": 1,
+      "direction": "- swings the foot outward (screen right)",
+      "failureOutside": {
+        "belowMin": "mirror (from -5)",
+        "aboveMax": "mirror (from +2)"
+      },
+      "evidence": "evidence/hip-l.png",
+      "sweep": {
+        "from": -6,
+        "to": 4,
+        "step": 1
+      }
+    }
+  },
+  "unmeasured": {
+    "root": "root offset is a pure translation of the whole figure; no seams"
+  }
+}

@@ -1,0 +1,996 @@
+diff --git a/internal/contextledger/integrity_test.go b/internal/contextledger/integrity_test.go
+new file mode 100644
+index 00000000..d1e4cb86
+--- /dev/null
++++ b/internal/contextledger/integrity_test.go
+@@ -0,0 +1,309 @@
++package contextledger
++
++import (
++	"bytes"
++	"fmt"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"strings"
++	"sync"
++	"testing"
++	"time"
++)
++
++func integritySource() SourceMessage {
++	return SourceMessage{SchemaVersion: 1, MessageID: "message", OrganizationID: "org", ProjectID: "project", SessionID: "session", Role: "user", Content: "original", Sequence: 1, OccurredAt: time.Date(2026, 9, 21, 0, 0, 0, 0, time.UTC)}
++}
++func integrityStore(t *testing.T) *Store {
++	t.Helper()
++	s, err := NewStore(t.TempDir())
++	if err != nil {
++		t.Fatal(err)
++	}
++	return s
++}
++func retainTestRecord(t *testing.T, path string, v any) {
++	t.Helper()
++	data, err := canonical(v)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(path, data, 0600); err != nil {
++		t.Fatal(err)
++	}
++}
++func admitTestSummary(t *testing.T, s *Store, id string, through uint64) Summary {
++	t.Helper()
++	v := Summary{SchemaVersion: 1, SummaryID: id, OrganizationID: "org", ProjectID: "project", SessionID: "session", Content: "retained summary", FromSequence: 1, ToSequence: through, CreatedAt: integritySource().OccurredAt}
++	if err := s.AdmitSummary(v); err != nil {
++		t.Fatal(err)
++	}
++	manifest, err := s.Manifest("org", "project", "session")
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, item := range manifest.Summaries {
++		if item.SummaryID == id {
++			return item
++		}
++	}
++	t.Fatal("admitted summary absent")
++	return Summary{}
++}
++func TestContextScopeRefusedBeforeFilesystemAccess(t *testing.T) {
++	for _, bad := range []string{"../escape", "..", "*", "project?", "[org]", "a/b", "a\\b", "tab\tvalue", strings.Repeat("a", 129)} {
++		t.Run(fmt.Sprintf("%q", bad), func(t *testing.T) {
++			s := integrityStore(t)
++			m := integritySource()
++			m.OrganizationID = bad
++			if s.AddSource(m) == nil {
++				t.Fatal("source scope accepted")
++			}
++			if _, err := s.Manifest(bad, "project", "session"); err == nil {
++				t.Fatal("manifest scope accepted")
++			}
++			if _, err := s.Cursor("org", bad, "session"); err == nil {
++				t.Fatal("cursor scope accepted")
++			}
++			summary := Summary{SchemaVersion: 1, SummaryID: bad, OrganizationID: "org", ProjectID: "project", SessionID: "session", Content: "summary", FromSequence: 1, ToSequence: 1, CreatedAt: time.Now()}
++			if s.AdmitSummary(summary) == nil {
++				t.Fatal("summary path accepted")
++			}
++			if s.AdvanceCursor(CompactionCursor{OrganizationID: "org", ProjectID: "project", SessionID: bad, SummaryID: "summary", AdvancedAt: time.Now()}) == nil {
++				t.Fatal("cursor path accepted")
++			}
++			entries, err := os.ReadDir(s.Root)
++			if err != nil || len(entries) != 0 {
++				t.Fatal("invalid scope changed filesystem", entries, err)
++			}
++		})
++	}
++}
++func TestContextMissingReadIsReadOnly(t *testing.T) {
++	s := integrityStore(t)
++	if m, err := s.Manifest("org", "project", "absent"); err != nil || len(m.Sources) != 0 {
++		t.Fatal(m, err)
++	}
++	if _, err := s.Cursor("org", "project", "absent"); !os.IsNotExist(err) {
++		t.Fatal(err)
++	}
++	entries, err := os.ReadDir(s.Root)
++	if err != nil || len(entries) != 0 {
++		t.Fatal(entries, err)
++	}
++}
++func TestContextConflictingAppendsKeepOneCompleteRecord(t *testing.T) {
++	s := integrityStore(t)
++	var wg sync.WaitGroup
++	results := make(chan error, 16)
++	for i := 0; i < 16; i++ {
++		wg.Add(1)
++		go func(i int) {
++			defer wg.Done()
++			m := integritySource()
++			m.MessageID = fmt.Sprintf("message-%02d", i)
++			m.Content = fmt.Sprint(i)
++			results <- (&Store{Root: s.Root}).AddSource(m)
++		}(i)
++	}
++	wg.Wait()
++	close(results)
++	successes := 0
++	for err := range results {
++		if err == nil {
++			successes++
++		}
++	}
++	if successes != 1 {
++		t.Fatal("sequence was not unique", successes)
++	}
++	manifest, err := s.Manifest("org", "project", "session")
++	if err != nil || len(manifest.Sources) != 1 {
++		t.Fatal(manifest, err)
++	}
++	selected := manifest.Sources[0]
++	path := filepath.Join(s.Root, "org", "project", "session", "sources", filename(1, selected.MessageID))
++	before, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for i := 0; i < 4; i++ {
++		if err := (&Store{Root: s.Root}).AddSource(selected); err != nil {
++			t.Fatal("exact replay", err)
++		}
++	}
++	selected.Content = "overwrite"
++	if s.AddSource(selected) == nil {
++		t.Fatal("conflicting replay accepted")
++	}
++	after, err := os.ReadFile(path)
++	if err != nil || !bytes.Equal(before, after) {
++		t.Fatal("history overwritten", err)
++	}
++}
++func TestContextAppendProcess(t *testing.T) {
++	root := os.Getenv("ZEO_CONTEXT_TEST_ROOT")
++	if root == "" {
++		return
++	}
++	m := integritySource()
++	m.Content = os.Getenv("ZEO_CONTEXT_TEST_CONTENT")
++	if err := (&Store{Root: root}).AddSource(m); err != nil {
++		os.Exit(23)
++	}
++	os.Exit(0)
++}
++func TestContextIndependentProcessesCannotOverwrite(t *testing.T) {
++	s := integrityStore(t)
++	var children []*exec.Cmd
++	for i := 0; i < 4; i++ {
++		cmd := exec.Command(os.Args[0], "-test.run=^TestContextAppendProcess$")
++		cmd.Env = append(os.Environ(), "ZEO_CONTEXT_TEST_ROOT="+s.Root, "ZEO_CONTEXT_TEST_CONTENT="+fmt.Sprint(i))
++		if err := cmd.Start(); err != nil {
++			t.Fatal(err)
++		}
++		children = append(children, cmd)
++	}
++	successes := 0
++	for _, cmd := range children {
++		err := cmd.Wait()
++		if err == nil {
++			successes++
++		} else if exit, ok := err.(*exec.ExitError); !ok || exit.ExitCode() != 23 {
++			t.Fatal(err)
++		}
++	}
++	if successes != 1 {
++		t.Fatal("cross-process overwrite", successes)
++	}
++	manifest, err := s.Manifest("org", "project", "session")
++	if err != nil || len(manifest.Sources) != 1 {
++		t.Fatal(manifest, err)
++	}
++}
++func TestContextReadbackRejectsCorruptOrForeignEvidence(t *testing.T) {
++	for _, mode := range []string{"foreign-scope", "source-changed", "summary-link", "unknown-field", "symlink", "hardlink", "malformed-cursor"} {
++		t.Run(mode, func(t *testing.T) {
++			s := integrityStore(t)
++			m := integritySource()
++			if err := s.AddSource(m); err != nil {
++				t.Fatal(err)
++			}
++			summary := admitTestSummary(t, s, "summary", 1)
++			dir := filepath.Join(s.Root, "org", "project", "session")
++			path := filepath.Join(dir, "sources", filename(1, m.MessageID))
++			switch mode {
++			case "foreign-scope":
++				m.ProjectID = "foreign"
++				m.Digest = digest([]byte(m.Content))
++				retainTestRecord(t, path, m)
++			case "source-changed":
++				m.Content = "substituted"
++				m.Digest = digest([]byte(m.Content))
++				retainTestRecord(t, path, m)
++			case "summary-link":
++				summary.SourceDigests = []string{strings.Repeat("a", 64)}
++				retainTestRecord(t, filepath.Join(dir, "summaries", "summary.json"), summary)
++			case "unknown-field":
++				data, err := os.ReadFile(path)
++				if err != nil {
++					t.Fatal(err)
++				}
++				data = bytes.Replace(data, []byte("{\n"), []byte("{\n  \"injected\": true,\n"), 1)
++				if err := os.WriteFile(path, data, 0600); err != nil {
++					t.Fatal(err)
++				}
++			case "symlink":
++				moved := filepath.Join(t.TempDir(), "outside.json")
++				if err := os.Rename(path, moved); err != nil {
++					t.Fatal(err)
++				}
++				if err := os.Symlink(moved, path); err != nil {
++					t.Fatal(err)
++				}
++			case "hardlink":
++				if err := os.Link(path, filepath.Join(t.TempDir(), "alias.json")); err != nil {
++					t.Fatal(err)
++				}
++			case "malformed-cursor":
++				cursorPath := filepath.Join(dir, "cursor.json")
++				if err := os.WriteFile(cursorPath, []byte("{"), 0600); err != nil {
++					t.Fatal(err)
++				}
++				cursor := CompactionCursor{OrganizationID: "org", ProjectID: "project", SessionID: "session", SummaryID: summary.SummaryID, AggregateDigest: summary.AggregateDigest, ThroughSequence: 1, AdvancedAt: time.Now()}
++				if s.AdvanceCursor(cursor) == nil {
++					t.Fatal("corrupt cursor replaced")
++				}
++				retained, err := os.ReadFile(cursorPath)
++				if err != nil || string(retained) != "{" {
++					t.Fatal("corrupt cursor erased", err)
++				}
++				return
++			}
++			if _, err := s.Manifest("org", "project", "session"); err == nil {
++				t.Fatal("invalid history accepted", mode)
++			}
++		})
++	}
++}
++func TestContextCursorMonotonicReplayAndSourceVerification(t *testing.T) {
++	s := integrityStore(t)
++	m := integritySource()
++	if err := s.AddSource(m); err != nil {
++		t.Fatal(err)
++	}
++	one := admitTestSummary(t, s, "one", 1)
++	m.MessageID = "second"
++	m.Sequence = 2
++	m.Content = "second"
++	if err := s.AddSource(m); err != nil {
++		t.Fatal(err)
++	}
++	two := admitTestSummary(t, s, "two", 2)
++	now := time.Now().UTC()
++	cursor := func(v Summary, at time.Time) CompactionCursor {
++		return CompactionCursor{OrganizationID: "org", ProjectID: "project", SessionID: "session", SummaryID: v.SummaryID, AggregateDigest: v.AggregateDigest, ThroughSequence: v.ToSequence, AdvancedAt: at}
++	}
++	first := cursor(one, now)
++	second := cursor(two, now.Add(time.Second))
++	if err := s.AdvanceCursor(first); err != nil {
++		t.Fatal(err)
++	}
++	if err := s.AdvanceCursor(second); err != nil {
++		t.Fatal(err)
++	}
++	if err := s.AdvanceCursor(second); err != nil {
++		t.Fatal("exact replay refused", err)
++	}
++	if s.AdvanceCursor(first) == nil {
++		t.Fatal("cursor regressed")
++	}
++	changed := second
++	changed.AdvancedAt = now.Add(2 * time.Second)
++	if s.AdvanceCursor(changed) == nil {
++		t.Fatal("same-sequence history rewritten")
++	}
++	retained, err := s.Cursor("org", "project", "session")
++	if err != nil || retained.SummaryID != "two" || !retained.AdvancedAt.Equal(second.AdvancedAt) {
++		t.Fatal(retained, err)
++	}
++	if err := os.Remove(filepath.Join(s.Root, "org", "project", "session", "summaries", "two.json")); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := s.Cursor("org", "project", "session"); err == nil {
++		t.Fatal("orphan cursor trusted")
++	}
++}
++func TestContextDirectoryAliasRefused(t *testing.T) {
++	s := integrityStore(t)
++	if err := os.Symlink(t.TempDir(), filepath.Join(s.Root, "org")); err != nil {
++		t.Fatal(err)
++	}
++	if s.AddSource(integritySource()) == nil {
++		t.Fatal("aliased scope written")
++	}
++	if _, err := s.Manifest("org", "project", "session"); err == nil {
++		t.Fatal("aliased scope read")
++	}
++}
+diff --git a/internal/contextledger/ledger.go b/internal/contextledger/ledger.go
+index cdee6197..8c829a28 100644
+--- a/internal/contextledger/ledger.go
++++ b/internal/contextledger/ledger.go
+@@ -5,12 +5,11 @@ package contextledger
+ import (
+ 	"crypto/sha256"
+ 	"encoding/hex"
+-	"encoding/json"
+ 	"errors"
++	"fmt"
+ 	"os"
+ 	"path/filepath"
+-	"sort"
+-	"strings"
++	"reflect"
+ 	"time"
+ )
+ 
+@@ -56,30 +55,71 @@ type CompactionCursor struct {
+ type Store struct{ Root string }
+ 
+ func NewStore(runtimeRoot string) (*Store, error) {
+-	r := filepath.Join(runtimeRoot, "context-ledger")
+-	if err := os.MkdirAll(r, 0o700); err != nil {
++	root, err := filepath.EvalSymlinks(runtimeRoot)
++	if err != nil {
+ 		return nil, err
+ 	}
+-	return &Store{r}, nil
+-}
+-func (s *Store) AddSource(m SourceMessage) error {
+-	if m.SchemaVersion != 1 || !safe(m.MessageID) || !safe(m.OrganizationID) || !safe(m.ProjectID) || !safe(m.SessionID) || m.Sequence == 0 || m.Content == "" || m.OccurredAt.IsZero() {
+-		return errors.New("context.source_invalid")
++	root, err = filepath.Abs(root)
++	if err != nil {
++		return nil, err
+ 	}
+-	sum := sha256.Sum256([]byte(m.Content))
+-	m.Digest = hex.EncodeToString(sum[:])
+-	return immutable(filepath.Join(s.Root, m.OrganizationID, m.ProjectID, m.SessionID, "sources", filename(m.Sequence, m.MessageID)), m)
++	root = filepath.Join(root, "context-ledger")
++	if err := privateDirectory(root, true); err != nil {
++		return nil, err
++	}
++	return &Store{Root: root}, nil
+ }
++
+ func safe(v string) bool {
+-	return v != "" && v != "." && v != ".." && !strings.ContainsAny(v, "/\\\x00\n\r")
++	if len(v) == 0 || len(v) > 128 || v == "." || v == ".." {
++		return false
++	}
++	for _, r := range v {
++		if !(r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || r == '-' || r == '_' || r == '.' || r == ':') {
++			return false
++		}
++	}
++	return true
+ }
+-func (s *Store) AdmitSummary(v Summary) error {
+-	sources, err := s.sources(v.OrganizationID, v.ProjectID, v.SessionID)
++func scope(org, project, session string) bool { return safe(org) && safe(project) && safe(session) }
++func validSource(m SourceMessage) bool {
++	return m.SchemaVersion == 1 && safe(m.MessageID) && scope(m.OrganizationID, m.ProjectID, m.SessionID) && m.Sequence > 0 && m.Content != "" && len(m.Content) <= maxRecordBytes/2 && safe(m.Role) && !m.OccurredAt.IsZero()
++}
++func validSummary(v Summary) bool {
++	return v.SchemaVersion == 1 && safe(v.SummaryID) && scope(v.OrganizationID, v.ProjectID, v.SessionID) && v.FromSequence > 0 && v.ToSequence >= v.FromSequence && v.ToSequence-v.FromSequence < maxRecords && v.Content != "" && len(v.Content) <= maxRecordBytes/2 && !v.CreatedAt.IsZero()
++}
++
++func (s *Store) AddSource(m SourceMessage) error {
++	if !validSource(m) {
++		return errors.New("context.source_invalid")
++	}
++	m.Digest = digest([]byte(m.Content))
++	dir, release, err := s.lockSession(m.OrganizationID, m.ProjectID, m.SessionID, true)
+ 	if err != nil {
+ 		return err
+ 	}
+-	if v.SchemaVersion != 1 || v.SummaryID == "" || v.FromSequence == 0 || v.ToSequence < v.FromSequence || v.Content == "" || v.CreatedAt.IsZero() {
+-		return errors.New("context.summary_invalid")
++	defer release()
++	sources, err := readSources(dir, m.OrganizationID, m.ProjectID, m.SessionID)
++	if err != nil {
++		return err
++	}
++	for _, prior := range sources {
++		if prior.Sequence == m.Sequence || prior.MessageID == m.MessageID {
++			if reflect.DeepEqual(prior, m) {
++				return syncDirectory(filepath.Join(dir, "sources"))
++			}
++			return errors.New("context.source_identity_conflict")
++		}
++	}
++	if len(sources) >= maxRecords {
++		return errors.New("context.inventory_limit")
++	}
++	return immutable(filepath.Join(dir, "sources", filename(m.Sequence, m.MessageID)), m)
++}
++
++func bindSummary(v Summary, sources []SourceMessage) (Summary, error) {
++	if !validSummary(v) {
++		return Summary{}, errors.New("context.summary_invalid")
+ 	}
+ 	var selected []SourceMessage
+ 	for _, m := range sources {
+@@ -87,118 +127,186 @@ func (s *Store) AdmitSummary(v Summary) error {
+ 			selected = append(selected, m)
+ 		}
+ 	}
+-	if len(selected) != int(v.ToSequence-v.FromSequence+1) {
+-		return errors.New("context.summary_source_gap")
++	if uint64(len(selected)) != v.ToSequence-v.FromSequence+1 {
++		return Summary{}, errors.New("context.summary_source_gap")
+ 	}
+ 	h := sha256.New()
+ 	v.SourceDigests = nil
+ 	for i, m := range selected {
+ 		if m.Sequence != v.FromSequence+uint64(i) {
+-			return errors.New("context.summary_source_gap")
++			return Summary{}, errors.New("context.summary_source_gap")
+ 		}
+ 		v.SourceDigests = append(v.SourceDigests, m.Digest)
+ 		h.Write([]byte(m.Digest))
+ 	}
+ 	v.AggregateDigest = hex.EncodeToString(h.Sum(nil))
+-	return immutable(filepath.Join(s.Root, v.OrganizationID, v.ProjectID, v.SessionID, "summaries", v.SummaryID+".json"), v)
++	return v, nil
++}
++func (s *Store) AdmitSummary(v Summary) error {
++	if !validSummary(v) {
++		return errors.New("context.summary_invalid")
++	}
++	dir, release, err := s.lockSession(v.OrganizationID, v.ProjectID, v.SessionID, true)
++	if err != nil {
++		return err
++	}
++	defer release()
++	manifest, err := readManifest(dir, v.OrganizationID, v.ProjectID, v.SessionID)
++	if err != nil {
++		return err
++	}
++	bound, err := bindSummary(v, manifest.Sources)
++	if err != nil {
++		return err
++	}
++	for _, prior := range manifest.Summaries {
++		if prior.SummaryID == bound.SummaryID {
++			return immutable(filepath.Join(dir, "summaries", bound.SummaryID+".json"), bound)
++		}
++	}
++	if len(manifest.Summaries) >= maxRecords {
++		return errors.New("context.inventory_limit")
++	}
++	return immutable(filepath.Join(dir, "summaries", bound.SummaryID+".json"), bound)
+ }
+ func (s *Store) Manifest(org, project, session string) (Manifest, error) {
+-	src, err := s.sources(org, project, session)
++	dir, release, err := s.lockSession(org, project, session, false)
++	if errors.Is(err, os.ErrNotExist) {
++		return Manifest{Sources: []SourceMessage{}}, nil
++	}
++	if err != nil {
++		return Manifest{}, err
++	}
++	defer release()
++	return readManifest(dir, org, project, session)
++}
++func readManifest(dir, org, project, session string) (Manifest, error) {
++	sources, err := readSources(dir, org, project, session)
++	if err != nil {
++		return Manifest{}, err
++	}
++	entries, err := documents(filepath.Join(dir, "summaries"))
+ 	if err != nil {
+ 		return Manifest{}, err
+ 	}
+-	paths, _ := filepath.Glob(filepath.Join(s.Root, org, project, session, "summaries", "*.json"))
+-	sort.Strings(paths)
+-	out := Manifest{Sources: src}
+-	for _, p := range paths {
++	out := Manifest{Sources: sources}
++	total := 0
++	for _, name := range entries {
+ 		var v Summary
+-		if err := read(p, &v); err != nil {
++		data, err := readRecord(filepath.Join(dir, "summaries", name), &v)
++		total += len(data)
++		if err != nil {
+ 			return Manifest{}, err
+ 		}
++		if total > maxInventoryBytes {
++			return Manifest{}, errors.New("context.inventory_limit")
++		}
++		if !validSummary(v) || v.OrganizationID != org || v.ProjectID != project || v.SessionID != session || name != v.SummaryID+".json" {
++			return Manifest{}, errors.New("context.summary_identity_invalid")
++		}
++		expected, err := bindSummary(v, sources)
++		if err != nil || !reflect.DeepEqual(expected, v) {
++			return Manifest{}, errors.New("context.summary_sources_changed")
++		}
+ 		out.Summaries = append(out.Summaries, v)
+ 	}
+ 	return out, nil
+ }
+-func (s *Store) AdvanceCursor(v CompactionCursor) error {
+-	manifest, err := s.Manifest(v.OrganizationID, v.ProjectID, v.SessionID)
++func readSources(dir, org, project, session string) ([]SourceMessage, error) {
++	entries, err := documents(filepath.Join(dir, "sources"))
+ 	if err != nil {
+-		return err
++		return nil, err
++	}
++	out := make([]SourceMessage, 0, len(entries))
++	ids := map[string]bool{}
++	sequences := map[uint64]bool{}
++	total := 0
++	for _, name := range entries {
++		var m SourceMessage
++		data, err := readRecord(filepath.Join(dir, "sources", name), &m)
++		total += len(data)
++		if err != nil {
++			return nil, err
++		}
++		if total > maxInventoryBytes {
++			return nil, errors.New("context.inventory_limit")
++		}
++		if !validSource(m) || m.OrganizationID != org || m.ProjectID != project || m.SessionID != session || name != filename(m.Sequence, m.MessageID) || m.Digest != digest([]byte(m.Content)) || ids[m.MessageID] || sequences[m.Sequence] {
++			return nil, errors.New("context.source_identity_invalid")
++		}
++		ids[m.MessageID], sequences[m.Sequence] = true, true
++		out = append(out, m)
++	}
++	return out, nil
++}
++func validCursor(v CompactionCursor, org, project, session string, manifest Manifest) bool {
++	if v.SchemaVersion != 1 || !safe(v.SummaryID) || v.OrganizationID != org || v.ProjectID != project || v.SessionID != session || v.AdvancedAt.IsZero() {
++		return false
+ 	}
+-	found := false
+ 	for _, summary := range manifest.Summaries {
+ 		if summary.SummaryID == v.SummaryID && summary.AggregateDigest == v.AggregateDigest && summary.ToSequence == v.ThroughSequence {
+-			found = true
++			return true
+ 		}
+ 	}
+-	if !found {
+-		return errors.New("context.cursor_summary_unadmitted")
++	return false
++}
++func (s *Store) AdvanceCursor(v CompactionCursor) error {
++	if !scope(v.OrganizationID, v.ProjectID, v.SessionID) || !safe(v.SummaryID) || v.AdvancedAt.IsZero() {
++		return errors.New("context.cursor_invalid")
++	}
++	// Historical callers omit schema_version; the stored contract remains v1.
++	if v.SchemaVersion != 0 && v.SchemaVersion != 1 {
++		return errors.New("context.cursor_invalid")
+ 	}
+ 	v.SchemaVersion = 1
+-	if v.AdvancedAt.IsZero() {
+-		return errors.New("context.cursor_time_missing")
+-	}
+-	path := filepath.Join(s.Root, v.OrganizationID, v.ProjectID, v.SessionID, "cursor.json")
+-	data, _ := json.MarshalIndent(v, "", "  ")
+-	data = append(data, '\n')
+-	tmp := path + ".tmp"
+-	if err := os.WriteFile(tmp, data, 0o600); err != nil {
++	dir, release, err := s.lockSession(v.OrganizationID, v.ProjectID, v.SessionID, true)
++	if err != nil {
+ 		return err
+ 	}
+-	return os.Rename(tmp, path)
+-}
+-func (s *Store) Cursor(org, project, session string) (CompactionCursor, error) {
+-	var v CompactionCursor
+-	err := read(filepath.Join(s.Root, org, project, session, "cursor.json"), &v)
+-	return v, err
+-}
+-func (s *Store) sources(org, project, session string) ([]SourceMessage, error) {
+-	paths, _ := filepath.Glob(filepath.Join(s.Root, org, project, session, "sources", "*.json"))
+-	sort.Strings(paths)
+-	out := make([]SourceMessage, 0, len(paths))
+-	for _, p := range paths {
+-		var v SourceMessage
+-		if err := read(p, &v); err != nil {
+-			return nil, err
+-		}
+-		sum := sha256.Sum256([]byte(v.Content))
+-		if v.Digest != hex.EncodeToString(sum[:]) {
+-			return nil, errors.New("context.source_digest_mismatch")
+-		}
+-		out = append(out, v)
++	defer release()
++	manifest, err := readManifest(dir, v.OrganizationID, v.ProjectID, v.SessionID)
++	if err != nil {
++		return err
+ 	}
+-	return out, nil
+-}
+-func filename(seq uint64, id string) string { return fmtSequence(seq) + "-" + id + ".json" }
+-func fmtSequence(v uint64) string {
+-	const d = "00000000000000000000"
+-	s := ""
+-	for {
+-		s = string(rune('0'+v%10)) + s
+-		v /= 10
+-		if v == 0 {
+-			break
+-		}
++	if !validCursor(v, v.OrganizationID, v.ProjectID, v.SessionID, manifest) {
++		return errors.New("context.cursor_summary_unadmitted")
+ 	}
+-	return d[:len(d)-len(s)] + s
+-}
+-func immutable(path string, v any) error {
+-	data, _ := json.MarshalIndent(v, "", "  ")
+-	data = append(data, '\n')
+-	if old, err := os.ReadFile(path); err == nil {
+-		if string(old) == string(data) {
+-			return nil
++	path := filepath.Join(dir, "cursor.json")
++	var prior CompactionCursor
++	_, err = readRecord(path, &prior)
++	if err == nil {
++		if !validCursor(prior, v.OrganizationID, v.ProjectID, v.SessionID, manifest) {
++			return errors.New("context.cursor_invalid")
+ 		}
+-		return errors.New("context.immutable_conflict")
+-	}
+-	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
++		if reflect.DeepEqual(prior, v) {
++			return syncDirectory(dir)
++		}
++		if v.ThroughSequence <= prior.ThroughSequence || v.AdvancedAt.Before(prior.AdvancedAt) {
++			return errors.New("context.cursor_regression_or_conflict")
++		}
++	} else if !errors.Is(err, os.ErrNotExist) {
+ 		return err
+ 	}
+-	return os.WriteFile(path, data, 0o600)
++	return replaceRecord(path, v)
+ }
+-func read(path string, v any) error {
+-	data, err := os.ReadFile(path)
++func (s *Store) Cursor(org, project, session string) (CompactionCursor, error) {
++	dir, release, err := s.lockSession(org, project, session, false)
+ 	if err != nil {
+-		return err
++		return CompactionCursor{}, err
++	}
++	defer release()
++	manifest, err := readManifest(dir, org, project, session)
++	if err != nil {
++		return CompactionCursor{}, err
++	}
++	var v CompactionCursor
++	if _, err := readRecord(filepath.Join(dir, "cursor.json"), &v); err != nil {
++		return CompactionCursor{}, err
++	}
++	if !validCursor(v, org, project, session, manifest) {
++		return CompactionCursor{}, errors.New("context.cursor_invalid")
+ 	}
+-	return json.Unmarshal(data, v)
++	return v, nil
+ }
++func filename(seq uint64, id string) string { return fmt.Sprintf("%020d-%s.json", seq, id) }
++func digest(data []byte) string             { sum := sha256.Sum256(data); return hex.EncodeToString(sum[:]) }
+diff --git a/internal/contextledger/storage.go b/internal/contextledger/storage.go
+new file mode 100644
+index 00000000..cbf3ab11
+--- /dev/null
++++ b/internal/contextledger/storage.go
+@@ -0,0 +1,308 @@
++package contextledger
++
++import (
++	"bytes"
++	"encoding/json"
++	"errors"
++	"io"
++	"os"
++	"path/filepath"
++	"sort"
++	"strings"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/authorityjson"
++	"golang.org/x/sys/unix"
++)
++
++const maxRecordBytes = 1 << 20
++const maxInventoryBytes = 16 << 20
++const maxRecords = 4096
++
++// Runtime owns these private directories. Session directory flocks serialize
++// cooperating processes, including readers, without creating files on a read.
++// This is not a sandbox against another process with the runtime's own UID.
++func privateDirectory(path string, create bool) error {
++	if create {
++		if err := os.Mkdir(path, 0700); err != nil && !errors.Is(err, os.ErrExist) {
++			return err
++		}
++	}
++	info, err := os.Lstat(path)
++	if err != nil {
++		return err
++	}
++	f, err := os.OpenFile(path, os.O_RDONLY|unix.O_DIRECTORY|unix.O_NOFOLLOW, 0)
++	if err != nil {
++		return err
++	}
++	defer f.Close()
++	var st unix.Stat_t
++	if unix.Fstat(int(f.Fd()), &st) != nil || st.Mode&0777 != 0700 || st.Uid != uint32(os.Geteuid()) || !info.IsDir() {
++		return errors.New("context.directory_unsafe")
++	}
++	opened, err := f.Stat()
++	if err != nil || !os.SameFile(info, opened) {
++		return errors.New("context.directory_changed")
++	}
++	if create {
++		return syncDirectory(filepath.Dir(path))
++	}
++	return nil
++}
++func syncDirectory(path string) error {
++	f, err := os.OpenFile(path, os.O_RDONLY|unix.O_DIRECTORY|unix.O_NOFOLLOW, 0)
++	if err != nil {
++		return err
++	}
++	defer f.Close()
++	return f.Sync()
++}
++func (s *Store) lockSession(org, project, session string, write bool) (string, func(), error) {
++	if !scope(org, project, session) {
++		return "", nil, errors.New("context.scope_invalid")
++	}
++	if !filepath.IsAbs(s.Root) || filepath.Clean(s.Root) != s.Root {
++		return "", nil, errors.New("context.root_invalid")
++	}
++	if err := privateDirectory(s.Root, false); err != nil {
++		return "", nil, err
++	}
++	dir := s.Root
++	for _, part := range []string{org, project, session} {
++		dir = filepath.Join(dir, part)
++		if err := privateDirectory(dir, write); err != nil {
++			return "", nil, err
++		}
++	}
++	f, err := os.OpenFile(dir, os.O_RDONLY|unix.O_DIRECTORY|unix.O_NOFOLLOW, 0)
++	if err != nil {
++		return "", nil, err
++	}
++	kind := unix.LOCK_SH
++	if write {
++		kind = unix.LOCK_EX
++	}
++	deadline := time.Now().Add(5 * time.Second)
++	for {
++		err = unix.Flock(int(f.Fd()), kind|unix.LOCK_NB)
++		if err == nil {
++			break
++		}
++		if (!errors.Is(err, unix.EWOULDBLOCK) && !errors.Is(err, unix.EAGAIN)) || !time.Now().Before(deadline) {
++			f.Close()
++			return "", nil, errors.New("context.session_busy")
++		}
++		time.Sleep(5 * time.Millisecond)
++	}
++	release := func() { _ = unix.Flock(int(f.Fd()), unix.LOCK_UN); _ = f.Close() }
++	opened, err := f.Stat()
++	current, statErr := os.Lstat(dir)
++	if err != nil || statErr != nil || !os.SameFile(opened, current) || privateDirectory(dir, false) != nil {
++		release()
++		return "", nil, errors.New("context.session_changed")
++	}
++	return dir, release, nil
++}
++func documents(dir string) ([]string, error) {
++	if err := privateDirectory(dir, false); errors.Is(err, os.ErrNotExist) {
++		return nil, nil
++	} else if err != nil {
++		return nil, err
++	}
++	f, err := os.OpenFile(dir, os.O_RDONLY|unix.O_DIRECTORY|unix.O_NOFOLLOW, 0)
++	if err != nil {
++		return nil, err
++	}
++	defer f.Close()
++	entries, err := f.ReadDir(maxRecords + 1)
++	if err != nil && !errors.Is(err, io.EOF) {
++		return nil, err
++	}
++	if len(entries) > maxRecords {
++		return nil, errors.New("context.inventory_limit")
++	}
++	names := make([]string, 0, len(entries))
++	for _, entry := range entries {
++		// A unique temporary file is never a committed record. Interrupted writes
++		// retain it as uncommitted evidence; it still counts against inventory size.
++		if strings.HasPrefix(entry.Name(), ".pending-") {
++			continue
++		}
++		if !strings.HasSuffix(entry.Name(), ".json") || entry.Type()&os.ModeType != 0 {
++			return nil, errors.New("context.inventory_invalid")
++		}
++		names = append(names, entry.Name())
++	}
++	sort.Strings(names)
++	return names, nil
++}
++func canonical(v any) ([]byte, error) {
++	data, err := json.MarshalIndent(v, "", "  ")
++	if err != nil {
++		return nil, err
++	}
++	data = append(data, '\n')
++	if len(data) > maxRecordBytes {
++		return nil, errors.New("context.record_limit")
++	}
++	return data, nil
++}
++func readBytes(path string) ([]byte, error) {
++	if err := privateDirectory(filepath.Dir(path), false); err != nil {
++		return nil, err
++	}
++	f, err := os.OpenFile(path, os.O_RDONLY|unix.O_NOFOLLOW|unix.O_NONBLOCK, 0)
++	if err != nil {
++		return nil, err
++	}
++	defer f.Close()
++	var st unix.Stat_t
++	if unix.Fstat(int(f.Fd()), &st) != nil || st.Mode&unix.S_IFMT != unix.S_IFREG || st.Mode&0777 != 0600 || st.Uid != uint32(os.Geteuid()) || st.Nlink != 1 || st.Size > maxRecordBytes {
++		return nil, errors.New("context.record_unsafe")
++	}
++	data, err := io.ReadAll(io.LimitReader(f, maxRecordBytes+1))
++	if err != nil {
++		return nil, err
++	}
++	if len(data) > maxRecordBytes {
++		return nil, errors.New("context.record_limit")
++	}
++	before, err := f.Stat()
++	after, statErr := os.Lstat(path)
++	if err != nil || statErr != nil || !os.SameFile(before, after) {
++		return nil, errors.New("context.record_changed")
++	}
++	return data, nil
++}
++func readRecord(path string, v any) ([]byte, error) {
++	data, err := readBytes(path)
++	if err != nil {
++		return nil, err
++	}
++	if err := authorityjson.Decode(data, v); err != nil {
++		return nil, errors.New("context.record_invalid")
++	}
++	expected, err := canonical(v)
++	if err != nil || !bytes.Equal(data, expected) {
++		return nil, errors.New("context.record_noncanonical")
++	}
++	return data, nil
++}
++func stageRecord(path string, data []byte) (string, error) {
++	dir := filepath.Dir(path)
++	if err := privateDirectory(dir, true); err != nil {
++		return "", err
++	}
++	f, err := os.CreateTemp(dir, ".pending-")
++	if err != nil {
++		return "", err
++	}
++	name := f.Name()
++	fail := func(err error) (string, error) { f.Close(); os.Remove(name); return "", err }
++	if err := f.Chmod(0600); err != nil {
++		return fail(err)
++	}
++	if _, err := f.Write(data); err != nil {
++		return fail(err)
++	}
++	if err := f.Sync(); err != nil {
++		return fail(err)
++	}
++	if err := f.Close(); err != nil {
++		os.Remove(name)
++		return "", err
++	}
++	return name, nil
++}
++func immutable(path string, v any) error {
++	data, err := canonical(v)
++	if err != nil {
++		return err
++	}
++	prior, err := readBytes(path)
++	if err == nil {
++		if !bytes.Equal(prior, data) {
++			return errors.New("context.immutable_conflict")
++		}
++		return syncDirectory(filepath.Dir(path))
++	}
++	if !errors.Is(err, os.ErrNotExist) {
++		return err
++	}
++	if err := checkAppendCapacity(path, data); err != nil {
++		return err
++	}
++	tmp, err := stageRecord(path, data)
++	if err != nil {
++		return err
++	}
++	defer os.Remove(tmp)
++	if err := os.Link(tmp, path); err != nil {
++		if !errors.Is(err, os.ErrExist) {
++			return err
++		}
++		prior, readErr := readBytes(path)
++		if readErr != nil || !bytes.Equal(prior, data) {
++			return errors.New("context.immutable_conflict")
++		}
++	} else if err := os.Remove(tmp); err != nil {
++		return err
++	}
++	if err := syncDirectory(filepath.Dir(path)); err != nil {
++		return err
++	}
++	retained, err := readBytes(path)
++	if err != nil || !bytes.Equal(retained, data) {
++		return errors.New("context.record_changed")
++	}
++	return nil
++}
++
++// Called only while holding the session's exclusive lock, after validating the
++// previous cursor and monotonic advancement. Temporary names never collide.
++func replaceRecord(path string, v any) error {
++	data, err := canonical(v)
++	if err != nil {
++		return err
++	}
++	tmp, err := stageRecord(path, data)
++	if err != nil {
++		return err
++	}
++	defer os.Remove(tmp)
++	if err := os.Rename(tmp, path); err != nil {
++		return err
++	}
++	if err := syncDirectory(filepath.Dir(path)); err != nil {
++		return err
++	}
++	retained, err := readBytes(path)
++	if err != nil || !bytes.Equal(retained, data) {
++		return errors.New("context.record_changed")
++	}
++	return nil
++}
++
++func checkAppendCapacity(path string, data []byte) error {
++	dir := filepath.Dir(path)
++	names, err := documents(dir)
++	if err != nil {
++		return err
++	}
++	if len(names) >= maxRecords {
++		return errors.New("context.inventory_limit")
++	}
++	total := len(data)
++	for _, name := range names {
++		prior, err := readBytes(filepath.Join(dir, name))
++		if err != nil {
++			return err
++		}
++		total += len(prior)
++		if total > maxInventoryBytes {
++			return errors.New("context.inventory_limit")
++		}
++	}
++	return nil
++}

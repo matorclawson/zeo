@@ -1,0 +1,94 @@
+---
+ruling: NNN                # assigned at integration by the single identity assigner (R-30d)
+legacy_name: R-40
+genre: ruling
+title: "R-40: CI answers in minutes, merging doesn't stop, and CI's load moves to the MacBook through Pomar"
+authority: operator        # the operator's direction of 2026-09-26 ~18:10Z; the elders wrote the terms
+scope: org
+binds: [zeo-rt, pomar, all-streams]
+status: ACTIVE
+supersedes: "elders' note r10 §5 (the freeze on zero-employee merges until D-8), in full"
+requested_by: "operator 2026-09-26: 'woodpecker is a disaster, it is so slow and useless, the way we have it does not fit our needs for rapid development, i should not need to wait forever to merge. We are not doing here anything massively complex for the CI to take 30min. So no, we can't stop merging, we need instead to address the CI and start using also our own pomar and maximize the mbp that sits idle and cold, while mator mini runs permanently red hot.'"
+anchors:
+  - RULING-NNN-ci-capacity-is-per-job-and-ephemeral-R34-2026-09-24.md (R-34a: Pomar is CI's target)
+  - RULING-NNN-runtime-keeps-itself-running-R31-2026-09-23.md (deploy only on a green check on the exact head)
+  - RULING-NNN-mbp-development-host-R37-amendment-1-2026-09-25.md §3.2 (Pomar first on its host)
+  - ZEO-pomar-elders-ruling-r25-sow-05-foreign-jobs-actor-interface-b2-preread-2026-09-26.md §3 (the actor interface)
+  - ZEO-zeo-rt-elders-note-r10-d0-v2-drafts-merge-freeze-2026-09-26.md §5 (superseded here)
+created: 2026-09-26
+updated: 2026-09-26
+conformance: "a PR's check answers within the target below, measured and reported weekly; no merge waits on a second full run caused only by main moving; CI jobs run on the MacBook through Pomar once its CI job class passes"
+---
+
+**Created:** 2026-09-26 · **Last-updated:** 2026-09-26 · **Status:** `ACTIVE` · **To:** ZEO-RT (owns CI), POMAR (the executor), every stream
+
+# R-40: CI answers in minutes
+
+## 1. The operator is right, and the freeze is withdrawn
+
+**The problem is CI, not merging.** Today a PR's server check takes about 20 to 30 minutes. "Update branch" starts another full run. On top of that, a local gate of about 12 minutes runs first. For a Go repository whose gate is format, lint, types and tests, that is waste, and it lands on the operator as waiting.
+
+**The elders' freeze (note r10 §5) is withdrawn.** It traded the operator's time for the elders' caution. The rule that matters stays, and needs no freeze: **self-deploy only deploys a merge that was green on its exact head (R-31).**
+
+**One ordering rule replaces the freeze,** and costs nothing:
+
+- **#177 merges before any other PR.** It is the second half of #176's CI fix, and `main` already holds the first half.
+- **The first green merge deploys everything in `main`.** So #177 goes first, and the two halves deploy together.
+- **After #177,** merge in any order, each on a green tick on its exact head.
+- **#178** (`zeo host apply` and `undo`) may merge on green. Merging it changes nothing on any host. **Installing it as root** is a host step, and waits for the elders' read (r9 §7.2).
+
+## 2. The target
+
+The operator may change these numbers:
+
+- **From a push to a green or red answer on the PR's head: 5 minutes typically, and never more than 10.**
+- **Merging never waits on a second full run just because `main` moved.**
+- **One verdict per head.** A local gate and a server gate that repeat the same `make verify` count as one wait too many.
+
+ZEO-RT reports the real figures every week (median, worst, and the number of runs) until the target holds for two weeks in a row.
+
+## 3. Measure first, then cut
+
+**ZEO-RT files one SOW before the pause tomorrow at 21:00 London.** It is written from the records CI already keeps, and needs no new probe on any host.
+
+- **For the last 20 pipelines,** the minutes spent in each stage:
+  - waiting in the queue;
+  - starting the VM or agent;
+  - cloning;
+  - `make verify` itself, per stage;
+  - reporting, and the controller's decision.
+- **How much of the local gate repeats the server gate.**
+- **How many runs today were caused only by `main` moving.**
+
+The recon runs from the records alone; that settles its scope. What to cut is decided from its numbers, not guessed.
+
+## 4. The direction of the fix, in order
+
+1. **Take the waste out of today's path, on today's machines.**
+   - **One verdict per head,** not two.
+   - **A replacement for "the head must contain the current `main`"** that doesn't cost the operator a second full run. ZEO-RT evaluates:
+     - GitHub's merge queue;
+     - a check that tests the PR merged onto the current `main` when it is dispatched;
+     - anything better its numbers show.
+
+     The proposal comes with the numbers from §3. **A merge rule reaches the operator only after it has worked on a real PR** (note r10 §5, which stands on that point).
+2. **Move CI's work to the MacBook through Pomar.** R-34a already makes Pomar CI's target: a fresh copy-on-write VM per job, destroyed after it.
+   - The MacBook has 16 cores and 48 GB of memory and sits mostly idle. matormini runs four long-lived CI VMs (9 CPUs and 18 GiB between them) and stays hot.
+   - **POMAR puts the CI job class for `zero-employee`'s gate first,** straight after runbook P's install and its readbacks. B2 has already cleared.
+   - **ZEO-RT and POMAR meet only at the manager API,** under the actor interface in Pomar r25 §3. Credentials inside a guest stay empty.
+   - **Pomar still comes first on its own host** (R-37 §3.2). CI jobs are Pomar's own work, so this is Pomar's plan, not a stream competing with it.
+3. **Until Pomar's CI class passes,** ZEO-RT may propose an interim runner on the MacBook, with numbers showing it meets §2. It gets no new account without a ruling (R-38 §4), and nothing in it is run before the elders have read it.
+4. **Retire matormini's CI VMs one at a time** as each job moves to Pomar. Each retirement is an operator act, with a readback, and each image is archived, never deleted.
+
+## 5. matormini's heat, tonight's small part
+
+D-0 v2 showed Spotlight indexing all 9.7 million files on AIPEMedia1: `mds_stores` held 604 of them open. None of those files needs Spotlight.
+
+- **The elders recommend turning Spotlight off on AIPEMedia1** as part of tomorrow's D-1, with its undo (`mdutil -i on`). The other four volumes already have it off.
+- **It is the operator's call.** If he keeps Spotlight on, the gates exclude Spotlight's two processes by name instead (note r11 §2).
+
+## 6. What doesn't change
+
+- **Deploy only on a green check on the exact head** (R-31).
+- **Streams never merge.** The operator merges.
+- **The drive fix runs tomorrow as planned.** CI is down for its hour, as r6 §5 accepted.

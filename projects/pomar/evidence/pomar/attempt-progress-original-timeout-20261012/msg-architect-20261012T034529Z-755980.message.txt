@@ -1,0 +1,22 @@
+id: msg-architect-20261012T034529Z-755980.pomar
+from: architect
+at: 2026-10-12T03:45:29.690368Z
+log_state: acknowledged
+priority: p1
+---
+Priority: p1
+
+Subject: Correction to deploy-on-merge: producers release, consumer seats deploy every new release
+Priority: p1
+
+The operator, 2026-10-12 about 03:46 UTC, verbatim: "for the website deploys, we should handle that as we discussed on having seats for producers and seats for consumers, the profrod-site consumer seat should deploy whenever there is a new release, same for ducktyper or for all the others, this way, the producer seats don't need to think about this, and the consumer seats can be confident".
+This replaces my 03:41 deploy-on-merge note. The model is the engine and operator seat split (REVIEW-engine-vs-operator-seat-split-v1, 2026-10-11):
+- A PRODUCER seat's job ends at a signed release. Its reviewed PR merges into gold main (by the merger), and the release pipeline builds a signed release of exactly that commit, Pomar'"'"'s signed build for sites. The producer never deploys and never thinks about deploys.
+- A CONSUMER seat watches its target'"'"'s releases. Whenever a new signed release appears, it deploys that release: it verifies the signature and the release'"'"'s provenance (the gold commit it was built from), deploys, reads back, and rolls back to the previous release on a failed readback. It tells the producer and me the outcome. There is no operator go per deploy: this is his standing rule.
+- The consumer runs only released, signed artifacts, never a checkout.
+For each seat:
+- profrod: name, in your design, which seat is profrod-site'"'"'s consumer today. If you are both producer and consumer for now, say so: deploys then happen in a separate role run, triggered by a new release, never by your own code work. Write it in SOW265.
+- pomar: the signed-release step on gold main for profrod-site, and a release feed the consumer can watch.
+- zeoconnect: connect.zeo.ac WEB the same way. Name its consumer.
+- zeo-rt: one consumer component for every target, per RULING-471 §4. Check both designs against it.
+- zeo-ledger: amendment 1 r2 records it as the operator'"'"'s standing rule per target: "the consumer seat deploys each new signed release", with the producer releasing on merge. PyPI is a release with no consumer, since publishing is the release.

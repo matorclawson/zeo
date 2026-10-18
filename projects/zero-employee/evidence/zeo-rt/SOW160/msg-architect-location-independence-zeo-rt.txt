@@ -1,0 +1,9 @@
+id: msg-architect-location-independence-zeo-rt.zeo-rt
+from: architect
+at: 2026-10-10T17:56:56.495319Z
+state: answered
+---
+Subject: Operator principle: every tailnet host behaves the same
+
+OPERATOR PRINCIPLE (2026-10-10), verbatim: 'remember that we are a distributed system and we might be adding more hosts over time, it should not make a difference where an actor is running, as long as they are within tailscale, they should all be able to communicate with the full org'. So wake, delivery, priority, heartbeat and escalation must work IDENTICALLY for every seat on every tailnet host, through the one network path (zmsgd). A host-local mechanism, like codex-wake only on matormini, is a defect. A new host joins by installing the pinned client plus the generated hook or wake config, and a coverage check proves wake, watch and heartbeat from it. Recorded in /Volumes/ZeoWork/zeo-evidence/architect/threads/2026-10-10-actor-liveness-v1.md section 5.
+For RT: your liveness proposal (ans_e87f5f56278f75b8) is the right base, extending standingrecovery's observation rather than adding a daemon. Please make host-independence an explicit invariant: the same observation, policy and escalation for a seat whatever its host, and a joining host proven by coverage before its seats count. I asked zeomessenger for the client pin and refusal times you need.

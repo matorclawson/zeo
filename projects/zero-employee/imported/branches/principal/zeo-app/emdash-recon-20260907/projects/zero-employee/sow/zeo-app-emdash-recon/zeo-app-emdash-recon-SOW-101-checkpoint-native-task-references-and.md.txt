@@ -1,0 +1,40 @@
+---
+sow: zeo-app-emdash-recon
+n: 101
+schema_rev: 17
+project: zero-employee
+status: PROGRESS
+lifecycle: DECISION-RECORD
+created: '2026-09-11'
+updated: '2026-09-11'
+genre: sow
+done_when: All NW01 through NW39 are qualified in the signed native app and the ten
+  working day NW40 trial is separately reported with actual operator evidence
+restaufwand: 7
+sow_repo: rodriveracom/org-zeroemployeeorg
+work_repo: rodriveracom/zero-employee
+requested_by: Operator request and elders issue681 complete attached notes in work
+  brief
+branch: master/zeo-internal-operations-20260910
+sow_worktree: /Users/rodbot/code/zeroemployeeorg/org-worktrees/principal-zeo-app-emdash-recon-20260907
+supersedes: 100
+work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-worktrees/master-zeo-console-20260907
+---
+
+**Created:** 2026-09-11 · **Last-updated:** 2026-09-11 · **Status:** PROGRESS
+
+# Native task references and single status ownership
+
+Source25ec09d introduces schema4 ordered task references in document runs. A task reference carries the real task ID and a retained caption, with no copied completion state. A containing block cannot also have a local checklist/check state. Schema1 through3 remain readable, but a schema3 document cannot silently carry the new reference semantics. Go validation enforces caption equality with the semantic run text, identifier/size bounds, no newline in a task caption, no asset/task ambiguity and at most64 references per paragraph. Repeated references to the same real task are valid and share its status. Runtime commit/history tests retain the identity.
+
+The initial uncommitted representation kept references at paragraph end. Data-flow review found that typing after a reference would change its relative position when the document was projected again. References therefore live in ordered runs and use a standard native inline attachment. The v2 native regression types beside a reference and verifies exact rendered-string equality after semantic projection. It also checks that nearby typed text is ordinary writing, deleting a paragraph's reference retains its authored text, older schemas refuse the new semantics, and a linked item cannot acquire an independent checkbox.
+
+The attachment renders a compact native label with a task affordance. Actual task title/completion/Trash state is read through the workspace and updates its appearance, never the document's retained caption or source history. Task changes notify active editors; ordinary note checkpoints do not broadcast status changes. Clicking a reference invokes the existing task-open path and retains Money's existing draft navigation protection. An unavailable task is identified as unavailable on this Mac. It does not invent a task or completion state. Component tests exercise a changed completion/title presentation while asserting that the semantic document is unchanged, and assert the exact task ID delivered to the open command. Visual/VoiceOver/actual-click qualification is still pending on the locked Mini.
+
+Copied references retain schema4 in ZEO's semantic clipboard flavor. Native RTFD and readable text represent the reference with its caption/link rather than an opaque attachment. Markdown exports include zeo-task links; plain-text exports retain readable captions. Financial explanation plainText remains semantic run text and contains no derived completion markers. Source range mapping treats the task attachment's retained caption as its UTF-16 semantic text, like an attachment filename, so native object characters are not mistaken for portable offsets.
+
+Full make verify v13 and make verify-operator-shell native build29 pass. Focused native and Go v2 task-reference tests pass. Qualification-v19 retains v1 groundwork and v2 ordered-run tests separately. Source25ec09d is committed; its push is running in /private/tmp/zeo-notes-push-task-links-v18.log. SOW100 is pushed at564bbe28. Runtime93846 is still /private/tmp/zeo-notes-runtime-v6 and supports schema3; rebuild the owned fixture runtime before actual schema4 task-reference synchronization. The built native29 app has schema4 support. Owned apps30464 and30465 still run native25. The Mini is locked; the operator was notified and no GUI acceptance is claimed.
+
+The task creation UI and operation recovery are not yet implemented. Current untracked app/Operator/OperatorWritingPromotion.swift is an initial DTO/private journal draft, excluded from this commit and not counted in build29 qualification. It defines approved/created/linked/needsLinkReview/undone phases with stable target IDs, source basis and selected bodies. Continue by strengthening its phase return/lookup semantics, testing exact replay and corruption refusal, then wiring the explicit preview, async durable task/project installation, source-link application, restart recovery and safe Undo. A completed old operation must return its existing outcome, not recreate or reapply a stale source edit. Project creation from capture remains explicit and may file the original capture as its reference. No task/delegation command is inferred from note typing or Return.
+
+Continue every remaining requirement in NW01 through NW39 from SOW100. No signed notes candidate exists; finance build15 is not a notes release. NW40 still requires actual operator corpus and ten working days. No scope is dropped.

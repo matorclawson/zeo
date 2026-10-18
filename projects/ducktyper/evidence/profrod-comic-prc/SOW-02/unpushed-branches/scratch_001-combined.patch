@@ -1,0 +1,159 @@
+From 8cc409a604a99d865a65f0f4219329b14b7e4a91 Mon Sep 17 00:00:00 2001
+From: Mator Clawson <mator@aiautomators.club>
+Date: Wed, 23 Sep 2026 19:18:41 +0100
+Subject: [PATCH 1/2] Re-point protocol 001 to renderable poses and quarantine
+ 972
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+org#730 Amendment 1 A6.1: re-point to registered poses if the intent
+survives, otherwise quarantine with an asset finding. Never invent a pose.
+
+001-memory-architecture used three poses with no anchor file:
+- Mator `working` → `default` ("neutral, ready to help"). `lightning`
+  was rejected by the carousel's one-style-per-character rule: it is
+  painterly, and Mator's other poses here are flat.
+- Rod `pointing` → `act-presenting`, explaining the three memory layers.
+- Mator timeline `searching` → `strategy`, working out what layer three
+  means.
+
+With its anchors resolved, 001 now fails further along: slide 1 has
+no legal bubble layout ("no-legal-layout: 0/144 candidates, top killer
+H1, baked bubble outline overlaps head_hard"). This is the same class as
+974 and is handed to the 974 diagnosis item. It is not authored around
+here, so a possible solver bug stays visible.
+
+972-fixture-rope-jump-slides exists only to prove the rope-jump
+AnimatedVariant's frame clock, so no other pose keeps its intent. It
+moves byte-identical to docs/quarantine/comic-slides/, outside content/
+(so outside the protocols collection and content-lint), with an asset
+finding in the README: the five cels are committed, and only
+rope-jump.anchors.json is missing. The content-lint "real legacy
+protocol" test now uses 973, which is registry-valid and renders.
+
+Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>
+---
+ content/protocols/001-memory-architecture.md  |  6 ++--
+ .../972-fixture-rope-jump-slides.md           |  0
+ docs/quarantine/comic-slides/README.md        | 28 +++++++++++++++++++
+ .../content-lint/tests/content-lint.test.ts   |  2 +-
+ 4 files changed, 32 insertions(+), 4 deletions(-)
+ rename {content/protocols => docs/quarantine/comic-slides}/972-fixture-rope-jump-slides.md (100%)
+ create mode 100644 docs/quarantine/comic-slides/README.md
+
+diff --git a/content/protocols/001-memory-architecture.md b/content/protocols/001-memory-architecture.md
+index 1373078b..7722ce63 100644
+--- a/content/protocols/001-memory-architecture.md
++++ b/content/protocols/001-memory-architecture.md
+@@ -36,7 +36,7 @@ slides:
+             exit: "none"
+             flip: true
+           - id: "mator"
+-            variant: "working"
++            variant: "default"
+             lane: "mid"
+             x: "left"
+             size: "sm"
+@@ -138,7 +138,7 @@ slides:
+     panels:
+       - characters:
+           - id: "profrod"
+-            variant: "pointing"
++            variant: "act-presenting"
+             lane: "mid"
+             x: "left"
+             size: "sm"
+@@ -167,7 +167,7 @@ slides:
+             exit: "none"
+             variantTimeline:
+               - afterDialogue: { character: "mator", index: 0 }   # ← changed: was `0`
+-                variant: "searching"
++                variant: "strategy"
+         dialogue:
+           - character: "mator"
+             text: "So layer one forgets everything... two remembers facts... three remembers meaning?"
+diff --git a/content/protocols/972-fixture-rope-jump-slides.md b/docs/quarantine/comic-slides/972-fixture-rope-jump-slides.md
+similarity index 100%
+rename from content/protocols/972-fixture-rope-jump-slides.md
+rename to docs/quarantine/comic-slides/972-fixture-rope-jump-slides.md
+diff --git a/docs/quarantine/comic-slides/README.md b/docs/quarantine/comic-slides/README.md
+new file mode 100644
+index 00000000..9cf88f90
+--- /dev/null
++++ b/docs/quarantine/comic-slides/README.md
+@@ -0,0 +1,28 @@
++# Quarantined comic-slides protocols
++
++A protocol lands here when it cannot render and its intent does not survive re-pointing to a
++registered pose (org#730 Amendment 1 A6.1: "re-point them to registered poses if their intent
++survives; otherwise quarantine them with an asset finding naming each missing anchor. Never invent a
++pose."). This directory sits outside `content/protocols/`, so the `protocols` collection, lint-all
++and `dt comic-slides-render --protocol=` no longer see these files. They are kept unchanged, so a
++fix can move them back.
++
++Each entry names the missing anchor and what would release it.
++
++## 972-fixture-rope-jump-slides
++
++- **Why it exists:** a deliberately minimal fixture that proves the comic-slides `CharacterAdapter`
++  resolves an AnimatedVariant's frame clock (`resolveCharacterAssetAtFrame`). Not for publication.
++- **Missing anchor:** `content/definitions/characters/profrod/variants/rope-jump.anchors.json`.
++  `loadAnchors` throws `MissingAnchorError`, a hard render failure, so this protocol has not
++  rendered on `main`.
++- **Why it is not re-pointed:** its only purpose is the `rope-jump` AnimatedVariant. Any other pose
++  would stop it testing the thing it exists for.
++- **What exists:** the art is committed as five cels,
++  `packages/assets/src/assets/profrod/profrod-rope-jump-0{0..4}.svg`. The pose is registered in
++  `ProfRodRegistry.ts`. Only the anchor geometry is missing.
++- **Release condition (asset finding):** author `rope-jump.anchors.json` from the real cels (head,
++  mouth and body boxes that satisfy `assertAnchorInvariants`, and are valid across all five cels or
++  specified per cel if the anchor schema grows that). Then move the file back to
++  `content/protocols/` and render it. This is asset work for the character-art owner, not something
++  to approximate from another pose's anchors.
+diff --git a/packages/content-lint/tests/content-lint.test.ts b/packages/content-lint/tests/content-lint.test.ts
+index 3f15b6cc..394909a4 100644
+--- a/packages/content-lint/tests/content-lint.test.ts
++++ b/packages/content-lint/tests/content-lint.test.ts
+@@ -155,7 +155,7 @@ describe("checkCollection (protocol-legacy) — closed-catalog gate", () => {
+     const schemas = await loadCollectionSchemas();
+     const file = path.join(
+       repo,
+-      "content/protocols/972-fixture-rope-jump-slides.md",
++      "content/protocols/973-fixture-backpressure-slides.md",
+     );
+     const text = readFileSync(file, "utf8");
+     const r = await checkCollection(file, text, PROTOCOL_LEGACY_KIND, schemas);
+-- 
+2.55.0
+
+
+From a615e60b363d35f552dbe4e7c5e1944e14216645 Mon Sep 17 00:00:00 2001
+From: Mator Clawson <mator@aiautomators.club>
+Date: Wed, 23 Sep 2026 19:22:12 +0100
+Subject: [PATCH 2/2] State the quarantine's real location in its README
+
+The directory is outside content/ entirely, not just outside
+content/protocols/, which is why content-lint no longer sees it.
+
+Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>
+---
+ docs/quarantine/comic-slides/README.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/quarantine/comic-slides/README.md b/docs/quarantine/comic-slides/README.md
+index 9cf88f90..6acddec2 100644
+--- a/docs/quarantine/comic-slides/README.md
++++ b/docs/quarantine/comic-slides/README.md
+@@ -3,7 +3,7 @@
+ A protocol lands here when it cannot render and its intent does not survive re-pointing to a
+ registered pose (org#730 Amendment 1 A6.1: "re-point them to registered poses if their intent
+ survives; otherwise quarantine them with an asset finding naming each missing anchor. Never invent a
+-pose."). This directory sits outside `content/protocols/`, so the `protocols` collection, lint-all
++pose."). This directory sits outside `content/` entirely, so the `protocols` collection, content-lint
+ and `dt comic-slides-render --protocol=` no longer see these files. They are kept unchanged, so a
+ fix can move them back.
+ 
+-- 
+2.55.0
+

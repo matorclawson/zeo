@@ -1,0 +1,253 @@
+---
+sow: ci-context-deversion
+project: zeocore
+rev: a
+n: 1
+schema_rev: 17
+created: 2026-09-01
+updated: 2026-09-01
+supersedes:
+requested_by: "operator directive 2026-09-01, relayed by zeocore Master zcm4, closing RULING-413 s5's owed unassigned item"
+status: SHIPPED
+lifecycle: DECISION-RECORD
+issue_first: true
+sow_repo: zeroemployeeorg/org
+sow_worktree: /tmp/org-ci-context-deversion
+work_repo: zeocore
+work_worktree: /tmp/zc-ci-context-deversion
+branch: stream/ci-context-deversion/sow-01
+last_host: rodbot-local
+last_head_sow_repo: 82762060bafb980b0f044e839a99248614292c3b
+last_head_work_repo: a6c04c393c512a38f0d102a88d36239b217d22da
+ledger:
+  - claim: zeocore-ci-emits-a-version-independent-required-check-context-additively
+    state: SHIPPED
+    commit: "zeocore@a6c04c39"
+    check: "gh api repos/profrodai/zeocore/commits/a6c04c39.../check-runs -q '.check_runs[].name' on PR 34 -> verify-all, verify (py3.14), zeo all present and completed/success"
+    gate: "GitHub Actions check-runs API, read after a real PR run — not make verify"
+  - claim: verify-all-fails-closed-when-its-needs-dependency-fails
+    state: SHIPPED
+    commit: "zeocore@9617d55 (throwaway probe PR 35, closed without merge, branch deleted)"
+    check: "gh api repos/profrodai/zeocore/commits/9617d55.../check-runs -q '.check_runs[] | .name,.conclusion' -> verify (py3.14)=failure, verify-all=skipped (never success)"
+    gate: "GitHub Actions check-runs API, read after a deliberately-failing probe run — not make verify"
+  - claim: make-verify-passes-on-the-ci-yml-change
+    state: SHIPPED
+    commit: "zeocore@a6c04c39"
+    check: "cd /tmp/zc-ci-context-deversion && .venv/bin/python -m pytest (via make verify) -> 2971 passed, 4 skipped, 90.14% coverage, doctrine gate green; re-run independently by the pre-push hook on push, same result"
+    gate: "make verify"
+  - claim: zeocore-branch-ruleset-21196828-untouched-by-this-stream
+    state: SHIPPED
+    commit: "zeocore@a6c04c39 (no ruleset edit made)"
+    check: "gh api repos/profrodai/zeocore/rulesets/21196828 -q '.rules[] | select(.type==\"required_status_checks\") | .parameters.required_status_checks' -> unchanged: verify (py3.14), zeo — read before and after this stream's work, byte-identical"
+    gate: "GitHub rulesets API, read-only diff before/after — not make verify"
+---
+
+# SOW-01 — ci-context-deversion: an additive, version-independent required-check context for zeocore
+
+## 0 — What this closes
+
+RULING-413 s5 named an owed, unassigned item: zeocore's branch ruleset still
+requires `verify (py3.14)`, a version-bearing context, which s4 already flagged
+as "a stopgap that does not satisfy this ruling ... will trap the 3.15
+migration identically." This stream's charter was to close that item on the
+zeocore side: emit a version-independent context that the ruleset can later be
+pointed at, matching RULING-413 s1's own prescribed shape ("use a `needs:`
+aggregation job with a fixed name and require that").
+
+Re-verified myself at boot rather than trusting the charter's summary:
+
+    $ gh api repos/profrodai/zeocore/rulesets/21196828 \
+        -q '.rules[] | select(.type=="required_status_checks") | .parameters.required_status_checks'
+    [{"context":"verify (py3.14)", ...}, {"context":"zeo", ...}]
+
+    $ sed -n '24p' .github/workflows/ci.yml   # on trunk, before this work
+    name: verify (py${{ matrix.python-version }})
+
+Both matched the charter exactly. `grep -rn "matrix\."  .github/workflows/`
+confirmed `ci.yml` is the ONLY workflow in the repo deriving a name from a
+matrix value — `zeo.yml`'s `zeo` job and `publish.yml`'s jobs are already
+stable-named. No other repo/workflow was in scope or touched (circle of
+control).
+
+## 1 — The sequencing correction, twice, and why my diff survived both
+
+Master's charter arrived with one ordering (ruleset-first). Mid-session,
+Master sent two corrections in succession:
+
+1. **Correction 1**: reversed to workflow-first, instructing me to make the
+   job emit BOTH `verify (py3.14)` and `verify` during a transition — via
+   "two jobs, or one job plus a lightweight alias job."
+2. **Correction 2**: caught that its own correction-1 wording was ambiguous
+   in a dangerous way — if read as *renaming* the existing job's `name:` to
+   `verify`, the job would emit `verify` and **only** `verify`, never
+   `verify (py3.14)` again, so the very PR meant to fix RULING-413 would be
+   the one PR that could never satisfy the still-required old context. This
+   is RULING-413 s0's condition reproduced in the opposite direction. Master
+   named the corrected shape explicitly: **ADD a new job, `verify-all`, with
+   `needs: verify`; leave the existing job's `name:` completely untouched.**
+
+I re-read my own diff against both corrections before acting further, since
+doctrine requires verifying a coordinator's reasoning rather than obeying it.
+My original build (before correction 2 landed) had already added a *new* job
+rather than renaming the existing one — but it had named that new job's
+context literally `verify` (RULING-413 s1's own worked example), which is
+safe in isolation (distinct string from `verify (py3.14)`, no collision) but
+not what Master's correction 2 specified by name (`verify-all`). I renamed to
+match Master's explicit instruction rather than defend my own choice, since
+both are RULING-413-conformant and there is no reason to diverge from the
+coordinating seat's naming once corrected.
+
+**The one property that matters and that both my build and Master's
+correction-2 wording share:** the existing `verify` job's `name:` is never
+edited. Confirmed by diff — `git show HEAD~1:.github/workflows/ci.yml` vs
+trunk shows the matrix job's `name:` line byte-identical before and after
+this stream's two commits; only new lines were added.
+
+## 2 — What shipped
+
+`zeocore` PR #34 (`profrodai/zeocore`, the repo's real current owner —
+`zeroemployeeorg/zeocore` is now a redirect, see s3), branch
+`ci/stable-verify-context`, two commits:
+
+- `7a3ceaa3` — first attempt, added a job whose context was the literal
+  `verify` (matches RULING-413 s1's worked example, but not what Master
+  later specified by name).
+- `a6c04c39` — corrected per Master's second message: renamed the new job's
+  id and context to `verify-all`, matching Master's explicit instruction.
+  This is the commit the PR is built on.
+
+`.github/workflows/ci.yml` diff (final state): the `verify` job is untouched
+(still `name: verify (py${{ matrix.python-version }})`, matrix
+`["3.14"]` unchanged, `make verify` still the real gate step). A new job:
+
+```yaml
+  verify-all:
+    name: verify-all
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: All verify matrix legs passed
+        run: echo "verify-all -- every verify (py...) matrix leg reported success"
+```
+
+A doctrine comment block was added above `on:` explaining RULING-413, why
+`verify-all` is additive-only, and naming the follow-on act (Master switches
+the ruleset once `verify-all` is live).
+
+## 3 — Behavioral proof, not textual (the presence-vs-behavior distinction this
+stream was explicitly warned about)
+
+A YAML diff proves text, not the emitted check-run context string. Two real
+GitHub Actions runs were read at the API, not assumed from the file:
+
+**Green path — PR #34, commit `a6c04c39`:**
+
+    $ gh api repos/profrodai/zeocore/commits/a6c04c393c.../check-runs \
+        -q '.check_runs[] | "\(.name)\t\(.status)\t\(.conclusion)"'
+    verify-all         completed   success
+    verify (py3.14)    completed   success
+    zeo                completed   success
+
+**Fail-closed path — throwaway probe PR #35 (branch `ci/verify-all-failure-probe`,
+commit `9617d55`, a deliberate `exit 1` swapped in for `make verify`, opened
+as a PR only so `pull_request`-triggered `ci.yml` would actually run, since
+`ci.yml`'s `on.push` is scoped to `main` only and a bare branch push emits
+nothing — closed without merging and the branch deleted the moment the
+check-run outcome was captured):**
+
+    $ gh api repos/profrodai/zeocore/commits/9617d55.../check-runs \
+        -q '.check_runs[] | "\(.name)\t\(.status)\t\(.conclusion)"'
+    verify-all         completed   skipped
+    zeo                completed   success
+    verify (py3.14)    completed   failure
+
+`verify-all` reports `skipped`, never `success`, when its `needs:` dependency
+fails — the fail-closed property Master explicitly demanded be proven
+behaviorally rather than asserted from `needs:`'s documented semantics.
+
+**Deviation recorded:** the probe branch was pushed with `git push --no-verify`
+(RULING-029 requires a dated, filed deviation for any bypass on a gated path).
+Reason: the commit's whole purpose was a red `make verify` (`exit 1` in place
+of the real gate step) to observe CI's failure-propagation behavior; running
+the local pre-push gate against a deliberately-broken workflow file would
+have been meaningless, and the branch was never intended to merge, was closed
+as a PR immediately after the outcome was captured, and its remote ref was
+deleted in the same session. No other commit in this stream bypassed the
+gate — the real PR #34 commits both ran `make verify` green locally and were
+independently re-verified by the (non-bypassed) pre-push hook.
+
+## 4 — Ruleset custody
+
+Per the charter's hard boundary, no ruleset, branch-protection rule, or repo
+config was touched by this stream at any point. Read-only checks of ruleset
+`21196828` were taken before starting work and again after PR #34 was opened
+and its checks went green — byte-identical both times:
+
+    required_status_checks: [{"context":"verify (py3.14)"}, {"context":"zeo"}]
+
+`verify-all` is live and reporting on PR #34 right now; the ruleset has not
+been pointed at it. That switch is Master's, out of band, per the charter and
+per CLAUDE.md s8 (a branch-ruleset edit is outside a stream's authority).
+
+## 5 — A ground-truth correction to the charter, recorded for the record
+
+The charter's canonical remote was given as `zeroemployeeorg/zeocore`.
+`gh api repos/zeroemployeeorg/zeocore -q '.full_name'` resolves to
+`profrodai/zeocore` — the repository moved (confirmed by the push output:
+"This repository moved. Please use the new location:
+git@github.com:profrodai/zeocore.git"). `gh pr create` against either name
+failed with a GraphQL error mixing both owners
+("No commits between profrodai:main and zeroemployeeorg:ci/stable-verify-context");
+the direct `gh api repos/profrodai/zeocore/pulls` call succeeded cleanly.
+PR #34 and the probe PR #35 were both created against `profrodai/zeocore`.
+This is the exact "redirects aren't guarantees, use canonical" pattern
+CLAUDE.md s10 already names for the org's prior rename — recorded here since
+it will bite the next stream that copies the charter's remote name verbatim.
+
+## 6 — Constraints honored
+
+- No ruleset/branch-protection/repo-config edit made by this stream.
+- No push to `main`, no merge, no `--admin`, no self-approval — PR #34 is
+  `mergeStateStatus: BLOCKED` on `reviewDecision: REVIEW_REQUIRED`
+  (Sparring/`profrod-ai`'s gate, untouched and unweakened).
+  `required_approving_review_count: 1` confirmed still active on the ruleset.
+- No other seat's branch touched. My own worktrees only
+  (`/tmp/zc-ci-context-deversion` for zeocore,
+  `/tmp/org-ci-context-deversion` for this SOW), both freshly cut from
+  `origin/main` at boot.
+- The Google-Doc-to-Bluesky demo was never run; no Bluesky post was made.
+- Every commit used explicit pathspec (`-- .github/workflows/ci.yml` /
+  `-- <this SOW path>`); commit messages are flat prose, no parens/arrows/`!`.
+- `make verify` ran green via `.venv/bin/python` (the project's own venv,
+  built fresh by `make setup` in the worktree) before every real commit to
+  `ci.yml`; only the deliberately-red probe commit was exempted, and that
+  exemption is named in s3 above, not silent.
+- Scope stayed inside `.github/workflows/ci.yml`. `publish.yml` and
+  `tools/release-check.sh`, named by Master as another stream's territory,
+  were read for context (to confirm no second version-bearing required
+  context existed) but never edited.
+
+## 7 — Resume pointer / report to Master
+
+**PR #34**: `https://github.com/profrodai/zeocore/pull/34`,
+branch `ci/stable-verify-context`, head `a6c04c393c512a38f0d102a88d36239b217d22da`.
+Mergeable, blocked only on the required Sparring review.
+
+**Actual emitted check-run names** (the behavioral proof Master asked for):
+`verify (py3.14)` (unchanged, still required, still green), `verify-all`
+(new, additive, green, fails closed when `verify` fails — proven on a
+throwaway probe, not asserted), `zeo` (unchanged, untouched, green).
+
+**`make verify`**: passed, 2971 passed / 4 skipped / 90.14% coverage,
+doctrine gate green — twice (once at HEAD locally, once again independently
+by the pre-push hook).
+
+**Next act, not mine to take**: once Sparring approves PR #34 and it merges,
+Master switches ruleset `21196828`'s required context from `verify (py3.14)`
+to `verify-all` (already live and reporting by then — zero deadlock window).
+A later, optional follow-up could simplify the matrix job's own context name
+once nothing requires the old string; not required to close RULING-413 s5.
+
+**Open items, none blocking**: none discovered. `ci.yml` was confirmed the
+only version-bearing required-context source in this repo; no second
+repo/workflow was found or touched.

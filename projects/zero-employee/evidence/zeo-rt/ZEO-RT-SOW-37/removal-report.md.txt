@@ -1,0 +1,39 @@
+# Removing the GitHub Actions workflows, 2026-09-25 (first pass)
+
+**PRs opened (8):**
+- rodriveracom/zeoconnect#18
+- rodriveracom/profrod-site#133
+- zeroemployeeorg/ffmpeg-zeo#2. Before merging, the operator drops the required checks `test (3.12)`, `test (3.13)` and `zeo` from ruleset 21196817.
+- zeroemployeeorg/heist#1
+- zeroemployeeorg/quackvideo#1
+- zeroemployeeorg/zeocreator#12. PyPI publishing and the automatic gh-pages docs deploy end.
+- zeroemployeeorg/zeotool#2
+- profrodai/sovereign-agent-resources#18. The weekly and daily scheduled checks end.
+
+**By ZEO-RT directly:**
+- rodriveracom/zeonewsroom#9
+- rodriveracom/org-zeroemployeeorg#739
+- rodriveracom/zero-employee: gating
+
+**No PR yet: code or comments refer to the files**
+- **org-profrodai:** instrument scripts read zeo.yml (profrod-article-ci-check-v1.py:13, -shards-v1.py:13, profrod-pilot-packet-v8.py:90). `zeo` is a required check.
+- **homework-pub-booking:** a docstring only (grader/run_full.py:3,6). grade.yml is triggered by the central grader repo at the cohort deadline.
+- **sovereign-agent-private:** scripts/doctor.py:416-431 checks that ci.yml and publish.yml exist. Also Makefile:145,518 and MANIFEST-CRITICAL.txt:38-39.
+- **zeocore:** tests/test_release_consistency.py:50 and tests/test_release_metadata.py:44 read the workflow files. `zeo` and `verify-all` are required checks.
+- **profrodai-resources:** tools/check_ci_trust.py:11-12, run by `make ci-trust-check`, is a prerequisite of `make verify` and `make verify-pr`.
+- **sovereign-agent:** a docstring only (scripts/verify_book_snippets.py:131). A daily zeo-certify run and PyPI publishing end.
+
+**Not touched; waiting on the operator:**
+- RasaHQ/rasa-community and RasaHQ/rasa-community-resources (Rasa's org).
+- DuckTyper (R-9): ducktyper-ai/demo-repository, quackresearch, tldw; rodriveracom/ducktyper-assets and org-ducktyper-ai.
+
+**Second pass (comments and records only):**
+- **profrodai/sovereign-agent#105:** the daily zeo-certify run, PR checks and PyPI publishing end. A docstring was reworded.
+- **zeroemployeeorg/homework-pub-booking#22:**
+  - The central grader's grade.yml path ends; the operator chooses when to merge.
+  - Before merging, drop the 3 required checks (ruleset 21196831).
+- **rodriveracom/org-profrodai#136:**
+  - Workflows only; the dated instruments that read them are not edited.
+  - Before merging, drop the required check `zeo` (ruleset 21196781).
+
+**Still waiting on the operator:** the classifier denied removing tests and trust checks in zeocore, profrodai-resources and sovereign-agent-private.

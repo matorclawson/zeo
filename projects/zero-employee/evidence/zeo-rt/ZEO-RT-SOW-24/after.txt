@@ -1,0 +1,36 @@
+# after the move, 2026-09-24T00:51:27Z
+
+checks before detach (all empty): lsof on the image and under its mount; ps naming it; LaunchAgents/LaunchDaemons plists naming it; loaded gui jobs naming it; *.json|*.plist|*.conf|*.yaml|*.yml|*.toml|*.env under ~/.local/share/zeo, ~/.local/share/zeo-independent, /Volumes/ZeoWork/runtime, /Volumes/ZeoCI20260914/runtime-ci, /Volumes/ZeoOrg20260920/runtime-ci, /Volumes/ZeoNativeCI20260915
+
+ACLs found (set 2026-09-18 by the architect-native work; not ZEO-RT's):
+  file: 0: user:rodbot deny write,delete,append,writeattr,writeextattr,writesecurity,chown
+  dir allocation-v1: 0: user:rodbot deny add_file,delete,add_subdirectory,delete_child,writeattr,writeextattr,writesecurity,chown
+  cp -p carried the file ACL to the .partial, so its rename and removal were refused; the final name was made by an APFS clone (cp -c -p), which carries no ACL
+
+operator's Terminal: chmod -N on the file and the dir, rm the original, re-lock the dir; chmod -N and rm the .partial; lock the archived copy with the file ACL
+
+total 0
+drwx------@ 2 rodbot  staff  68 Sep 18 02:59 qualification-volume
+drwx------@ 3 rodbot  staff  102 Sep 24 01:47 /Volumes/AIPEMedia1/zeo-independent/architect-native-20260917/allocation-v1
+ 0: user:rodbot deny add_file,delete,add_subdirectory,delete_child,writeattr,writeextattr,writesecurity,chown
+total 268435456
+-rw-------@ 1 rodbot  staff  137438953472 Sep 24 00:49 proof-volume-v1.raw
+ 0: user:rodbot deny write,delete,append,writeattr,writeextattr,writesecurity,chown
+
+Filesystem    1024-blocks       Used Available Capacity iused      ifree %iused  Mounted on
+/dev/disk4s1    976760032  525749728 451010304    54% 6644127 4288323152    0%   /Volumes/AIPEMedia1
+/dev/disk14s1  1953276972 1573835400 379148760    81%  609198 3791487600    0%   /Volumes/ZeoWork
+
+org worker:
+1790210718762871000-BLOCKED.json
+1790211020326305000-PREPARING.json
+1790211025246482000-ENABLED.json
+zeo-ci at=2026-09-24T00:50:19Z phase=worker.reserve outcome=ok duration=0.406s
+zeo-ci at=2026-09-24T00:50:25Z phase=worker.enable outcome=ok duration=0.602s
+
+ducktyper worker:
+1790211035494407000-BLOCKED.json {"state":"BLOCKED","reason":"ci.worker_provider_execution_unresolved","at":"2026-09-24T00:50:35.494407Z"}
+1790211050701541000-BLOCKED.json {"state":"BLOCKED","reason":"ci.worker_prior_execution_requires_reconciliation","at":"2026-09-24T00:50:50.701541Z"}
+reconcile (re-pin 1 binary e98daa88…): zeo: ci.worker_reconciliation_refused: ci.worker_provider_execution_unresolved
+rule: internal/localci/worker_admission_host.go:923-941 refuses while an admitted repository has a pipeline neither final nor unassigned-pending
+GitHub statuses: main ci/woodpecker/push/ducktyper pending since 2026-09-23T23:24:31Z -> repos/21/pipeline/122; PR #196 (b9ec0ebd) pending since 00:12:18Z -> repos/21/pipeline/123

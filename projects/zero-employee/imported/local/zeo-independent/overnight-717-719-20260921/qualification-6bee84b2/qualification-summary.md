@@ -1,0 +1,15 @@
+# #717/#719 exact attempt measurement binding
+
+Head6bee84b2ffacd8338a46dd80ccbd8bd8762b6387, base9ed71c3eb9cf8f090b2b31f4b5886326dd0ddb6b, PR https://github.com/rodriveracom/zero-employee/pull/138.
+
+Full isolated zeoci PASSED 2026-09-22T07:09:58.574128Z–07:25:24.226353Z. Request786112517cddc94d546e27458310b105279a5cfad863787d8a04abef161deadd; plan ci-review-6bee84b2-v1 digestda13138febe2dba6c1126be4ea736d6e5332d938c81fb3632516eb16a33f8133. SourceSHA256a433eb220c37298a61cbe39fd064fc3952c276fe531a823a7b013eadbb960f1b; output27858bytes SHA256c6c47c2ede020af1424940a4cd93099380fa4b9a0083dd7316a80145de1fa974. Qualified CLI verified signed receipt; independent retained hashes and size matched.
+
+New exact measurement/attempt binding and custody tests passed, along with budget/recovery/source/queue/ledger/provider/socket suites, five actual-socket automatic ruling completion repetitions, all13 race packages, six Darwin cross-compiles and full make verify GREEN. Candidate ran as nobody in the admitted pinned venue. Native macOS execution is not claimed.
+
+Preflight07:09:29Z: host10607248KiB/root1315204/docker23680732 above admitted floors; NTP synchronized, lima-guestagent lacked CAP_SYS_TIME, idle venue and all binary/image pins matched. Terminal archive retained-78611251/guest.tar.gz SHAfc95669340307e1dc77ed874eb5843d73f1875dc264690fcf2bb94505d092445: archived source exact, outcome0, worker27278bytes exact signed-output suffix. Post07:26:38Z clock/capability/idle checks passed. Qualified retirement07:26:50.601368Z preserved host evidence.
+
+Receipt-bound PUBLISHED sha256:0dd98ce2b11eaf04fc584778d53864a94123109ebf308247cb9e7ddcc4ea98d2. Independent GitHub remote ref matched exact head. Woodpecker85 is RUNNING on exact6bee (pipeline998/workflow204/agent4; clone995SUCCESS/fullgate996RUNNING), authenticated HTTP200. GitHub independently pending, no current-head App check. https://mac-mini.tail29b7b0.ts.net:8443/repos/2/pipeline/85/1. This is not terminal provider success.
+
+First qualification9d689a49/request04c88c9e FAILED the positive test fixture at private-directory custody. Production creates0700; the fixture did not. Corrected fixture explicitlychmods0700 and adds public-directory refusal; production checks unchanged. Failed signed receipt/log/source/archive verified, archivedworker4816bytes at signed-output offset580, outcome1. FailedarchiveSHA5ddb073a0d581774f4205d8f5a0cf9b945b7270d811aff93cf92dcdde70fda29. Qualified retired07:09:09.203406Z; never published failedhead. Full corrected gate above is independent.
+
+User delegation covers existing-zeoci qualification and receipt-bound publication including fixes. Both issues remain incomplete. This change binds generation evidence to one measurement/attempt; it does not authorize settlement or refund held usage. Production observer/queue/retry/worker integration, panels/cost/author-fix, ledger/mirror/distillation/retention and native/recovery/operator gates remain. No merge, activation, controller retry, credential/ruleset, owner, act9, DuckTyper or new-venue act occurred. Original operator checkout untouched.

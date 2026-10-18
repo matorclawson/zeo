@@ -1,0 +1,294 @@
+=== 2026-09-24T05:19:01Z branch 673f15a + worktree; pomar-host pomar-host 0.0.0-dev containerization 0.45.0
+com.apple.security.virtualization</key><true/>
+volume diskfull: mounted at /Users/rodbot/zeo/pomar-data/volumes/diskfull/mnt
+/dev/disk6s1    20766680    28  20714908     1%       3 207149080    0%   /Users/rodbot/zeo/pomar-data/volumes/diskfull/mnt
+fill: 1% (limit 85%, heavy work allowed)
+disk: /dev/disk6s1, a dedicated container: no fill floor, peak plus headroom only
+open objects: 0
+unaccounted: 0
+=== 2026-09-24T05:19:12Z fetch-kernel
+kernel_tarball_url=https://github.com/kata-containers/kata-containers/releases/download/3.32.0/kata-static-3.32.0-arm64.tar.zst
+kernel_tarball_bytes=696573576
+kernel_tarball_sha256=8736c054d9223974735394f822000823baef509e1c33405ec798240fa9b6e4b5
+extracted_bytes=30423552
+kernel_sha256=fb2cfb79eb1ae19447a85d75682d7fa5cfec97e24beb2609a492b806e8072c8d
+kernel_tarball=removed
+=== 2026-09-24T05:20:13Z base build
+base sha256:4220c5d84f685eb34a728d389bab47674b46f433b5218ae9a75a5fbd5e0be724: built at /Users/rodbot/zeo/pomar-data/volumes/diskfull/mnt/root/bases/4220c5d84f685eb34a728d389bab47674b46f433b5218ae9a75a5fbd5e0be724/rootfs.ext4
+=== 2026-09-24T05:24:26Z done
+/dev/disk6s1    20766680 2584104  18130832    13%      84 181308320    0%   /Users/rodbot/zeo/pomar-data/volumes/diskfull/mnt
+=== 2026-09-24T05:24:38Z capacity
+{
+  "class": {
+    "name": "ci",
+    "vcpu": 2,
+    "memory_bytes": 1073741824,
+    "disk_peak_bytes": 4294967296,
+    "measured": false
+  },
+  "host": {
+    "cpu_slots": 14,
+    "memory_bytes": 42949672960
+  },
+  "space": {
+    "Used": 2699112448,
+    "Avail": 18565967872,
+    "Device": "/dev/disk6s1",
+    "Shared": false
+  },
+  "live": 0,
+  "fits_idle": 1
+}
+=== 2026-09-24T05:24:38Z start
+{
+  "attempt": "fill1",
+  "command": [
+    "/bin/sh",
+    "-c",
+    "echo waiting; sleep 60; echo start-fill; dd if=/dev/zero of=/fill bs=1M count=1500 conv=fsync; echo dd-exit=$?; sync; echo sync-exit=$?; df -k /; echo end"
+  ],
+  "pid": 87635,
+  "start": "Thu Sep 24 06:24:38 2026",
+  "state": "starting",
+  "created": "2026-09-24T05:24:38.213537Z",
+  "class": {
+    "name": "ci",
+    "vcpu": 2,
+    "memory_bytes": 1073741824,
+    "disk_peak_bytes": 4294967296,
+    "measured": false
+  }
+}
+=== 2026-09-24T05:24:46Z second claim (expect disk-peak refusal)
+{
+  "attempt": "fill2",
+  "command": [
+    "/bin/true"
+  ],
+  "pid": 87691,
+  "start": "Thu Sep 24 06:24:46 2026",
+  "state": "starting",
+  "created": "2026-09-24T05:24:46.316645Z",
+  "class": {
+    "name": "ci",
+    "vcpu": 2,
+    "memory_bytes": 1073741824,
+    "disk_peak_bytes": 4294967296,
+    "measured": false
+  }
+}
+exit=0
+{"attempt":"fill1","phase":"booting","pid":"87635","time":"2026-09-24T05:24:38Z"}
+=== 2026-09-24T05:24:46Z host filler: 17355 MiB, leaving ~300 MiB
+18198036480 bytes transferred in 6.446435 secs (2822961293 bytes/sec)
+/dev/disk6s1    20766680 20597164    117772   100%     107 1177720    0%   /Users/rodbot/zeo/pomar-data/volumes/diskfull/mnt
+=== 2026-09-24T05:24:52Z filled
+=== 2026-09-24T05:25:51Z run 1 (contaminated: fill1 falsely marked lost) observation
+05:26:01 free_kb=117860 helper=gone out=end phase="phase":"exited"
+05:26:11 free_kb=117860 helper=gone out=end phase="phase":"exited"
+05:26:21 free_kb=117860 helper=gone out=end phase="phase":"exited"
+05:26:31 free_kb=117860 helper=gone out=end phase="phase":"exited"
+05:26:41 free_kb=117860 helper=gone out=end phase="phase":"exited"
+05:26:51 free_kb=117860 helper=gone out=end phase="phase":"exited"
+05:27:01 free_kb=117860 helper=gone out=end phase="phase":"exited"
+05:27:11 free_kb=117860 helper=gone out=end phase="phase":"exited"
+05:27:21 free_kb=117860 helper=gone out=end phase="phase":"exited"
+05:27:32 free_kb=117860 helper=gone out=end phase="phase":"exited"
+05:27:42 free_kb=117860 helper=gone out=end phase="phase":"exited"
+05:27:52 free_kb=117860 helper=gone out=end phase="phase":"exited"
+--- output.log
+waiting
+start-fill
+dd: error writing '/fill': No space left on device
+dd: fsync failed for '/fill': Input/output error
+1103+0 records in
+1102+0 records out
+1156018176 bytes (1.2 GB, 1.1 GiB) copied, 0.495087 s, 2.3 GB/s
+dd-exit=1
+sync-exit=0
+Filesystem     1K-blocks    Used Available Use% Mounted on
+/dev/vdb         2064248 2047864         0 100% /
+end
+=== 2026-09-24T05:34:46Z RUN 2 (race fixed; guest writes 700 MiB, under its own ext4 free space)
+{"class":{"name":"ci","vcpu":2,"memory_bytes":1073741824,"disk_peak_bytes":4294967296,"measured":false},"host":{"cpu_slots":14,"memory_bytes":42949672960},"space":{"used":2946359296,"avail":18318721024,"device":"/dev/disk6s1","shared":false},"live":0,"fits_idle":1}
+  "attempt": "fill3",
+  "state": "starting",
+=== 2026-09-24T05:34:47Z second claim (expect a disk-peak refusal)
+manager: 503 Service Unavailable: capacity: refused (disk-peak): 28.0 GiB claimed with this attempt (peak + 10.0 GiB each), 17.1 GiB free
+exit=1
+    "attempt": "fill3",
+    "state": "running",
+=== 2026-09-24T05:34:50Z host filler: 17170 MiB
+18004049920 bytes transferred in 18.478061 secs (974347358 bytes/sec)
+/dev/disk6s1    20766680 20407728    307208    99%     103 3072080    0%   /Users/rodbot/zeo/pomar-data/volumes/diskfull/mnt
+    "attempt": "fill3",
+    "state": "running",
+    "disk_full": true
+05:35:28 free_kb=307208 out=/dev/vdb         2064248 918936   1128928  45% / "state":"running",
+05:35:36 free_kb=307048 out=/dev/vdb         2064248 918936   1128928  45% / "state":"running",
+05:35:44 free_kb=307048 out=/dev/vdb         2064248 918936   1128928  45% / "state":"running",
+05:35:52 free_kb=307296 out=end "state":"exited",
+--- output.log
+waiting
+Filesystem     1K-blocks   Used Available Use% Mounted on
+/dev/vdb         2064248 918936   1128928  45% /
+start-fill
+dd: fsync failed for '/fill': Input/output error
+700+0 records in
+700+0 records out
+734003200 bytes (734 MB, 700 MiB) copied, 0.322971 s, 2.3 GB/s
+dd-exit=1
+sync-exit=0
+Filesystem     1K-blocks    Used Available Use% Mounted on
+/dev/vdb         2064248 1635740    412124  80% /
+end
+--- status.json
+{"attempt":"fill3","bytes_written_approx":"18281275392","clone_ms":"0","cpus":"2","exit_code":"0","host_free_bytes":"37441536","memory_bytes":"1073741824","phase":"exited","pid":"93781","time":"2026-09-24T05:35:47Z"}
+--- events
+{"attempt":"fill1","detail":"","event":"removed","pid":0,"time":"2026-09-24T05:28:07.904322Z"}
+{"attempt":"fill2","detail":"","event":"removed","pid":0,"time":"2026-09-24T05:28:07.9593Z"}
+{"attempt":"","detail":"","event":"manager-start","pid":0,"time":"2026-09-24T05:34:38.92401Z"}
+{"attempt":"fill3","detail":"Thu Sep 24 06:34:47 2026","event":"start","pid":93781,"time":"2026-09-24T05:34:47.14676Z"}
+{"attempt":"fill4","detail":"capacity: refused (disk-peak): 28.0 GiB claimed with this attempt (peak + 10.0 GiB each), 17.1 GiB free","event":"start-refused","pid":0,"time":"2026-09-24T05:34:47.177669Z"}
+{"attempt":"fill3","detail":"","event":"running","pid":93781,"time":"2026-09-24T05:34:48.197815Z"}
+{"attempt":"fill3","detail":"","event":"host-disk-full","pid":93781,"time":"2026-09-24T05:35:08.129469Z"}
+{"attempt":"fill3","detail":"","event":"ended-exited","pid":93781,"time":"2026-09-24T05:35:48.226634Z"}
+=== 2026-09-24T05:40:25Z RUN 3 (final code; command exits with dd's status)
+  "attempt": "fill5",
+  "state": "starting",
+=== 2026-09-24T05:40:25Z second claim (expect disk-peak)
+manager: 503 Service Unavailable: capacity: refused (disk-peak): 28.0 GiB claimed with this attempt (peak + 10.0 GiB each), 17.1 GiB free
+exit=1
+=== 2026-09-24T05:40:25Z host filler: 17170 MiB
+18004049920 bytes transferred in 19.076535 secs (943779880 bytes/sec)
+/dev/disk6s1    20766680 20407728    307208    99%     103 3072080    0%   /Users/rodbot/zeo/pomar-data/volumes/diskfull/mnt
+05:40:53 free_kb=307208 "state":"running","disk_full":true
+05:41:01 free_kb=307048 "state":"running","disk_full":true
+05:41:09 free_kb=307048 "state":"running","disk_full":true
+05:41:17 free_kb=307296 "state":"failed","reason":"host-disk-full(exited1)","exit_code":1,"disk_full":true
+--- output.log
+waiting
+start-fill
+dd: fsync failed for '/fill': Input/output error
+700+0 records in
+700+0 records out
+734003200 bytes (734 MB, 700 MiB) copied, 0.334401 s, 2.2 GB/s
+dd-exit=1
+Filesystem     1K-blocks    Used Available Use% Mounted on
+/dev/vdb         2064248 1635740    412124  80% /
+--- status.json
+{"attempt":"fill5","bytes_written_approx":"18281275392","clone_ms":"0","cpus":"2","exit_code":"1","host_free_bytes":"37441536","memory_bytes":"1073741824","phase":"exited","pid":"98472","time":"2026-09-24T05:41:11Z"}
+--- attempt list
+[
+  {
+    "attempt": "fill5",
+    "command": [
+      "/bin/sh",
+      "-c",
+      "echo waiting; sleep 45; echo start-fill; dd if=/dev/zero of=/fill bs=1M count=700 conv=fsync; rc=$?; echo dd-exit=$rc; df -k /; exit $rc"
+    ],
+    "pid": 98472,
+    "start": "Thu Sep 24 06:40:25 2026",
+    "state": "failed",
+    "reason": "host-disk-full (exited 1)",
+    "exit_code": 1,
+    "created": "2026-09-24T05:40:25.808706Z",
+    "ended": "2026-09-24T05:41:12.651639Z",
+    "class": {
+      "name": "ci",
+      "vcpu": 2,
+      "memory_bytes": 1073741824,
+      "disk_peak_bytes": 4294967296,
+      "measured": false
+    },
+    "disk_full": true
+  }
+]
+--- events
+{"attempt":"","detail":"","event":"manager-start","pid":0,"time":"2026-09-24T05:24:33.008737Z"}
+{"attempt":"fill1","detail":"Thu Sep 24 06:24:38 2026","event":"start","pid":87635,"time":"2026-09-24T05:24:38.233808Z"}
+{"attempt":"fill1","detail":"helper gone in phase booting","event":"ended-lost","pid":87635,"time":"2026-09-24T05:24:38.253895Z"}
+{"attempt":"fill2","detail":"Thu Sep 24 06:24:46 2026","event":"start","pid":87691,"time":"2026-09-24T05:24:46.337812Z"}
+{"attempt":"fill2","detail":"","event":"ended-exited","pid":87691,"time":"2026-09-24T05:24:49.203434Z"}
+{"attempt":"fill1","detail":"","event":"removed","pid":0,"time":"2026-09-24T05:28:07.904322Z"}
+{"attempt":"fill2","detail":"","event":"removed","pid":0,"time":"2026-09-24T05:28:07.9593Z"}
+{"attempt":"","detail":"","event":"manager-start","pid":0,"time":"2026-09-24T05:34:38.92401Z"}
+{"attempt":"fill3","detail":"Thu Sep 24 06:34:47 2026","event":"start","pid":93781,"time":"2026-09-24T05:34:47.14676Z"}
+{"attempt":"fill4","detail":"capacity: refused (disk-peak): 28.0 GiB claimed with this attempt (peak + 10.0 GiB each), 17.1 GiB free","event":"start-refused","pid":0,"time":"2026-09-24T05:34:47.177669Z"}
+{"attempt":"fill3","detail":"","event":"running","pid":93781,"time":"2026-09-24T05:34:48.197815Z"}
+{"attempt":"fill3","detail":"","event":"host-disk-full","pid":93781,"time":"2026-09-24T05:35:08.129469Z"}
+{"attempt":"fill3","detail":"","event":"ended-exited","pid":93781,"time":"2026-09-24T05:35:48.226634Z"}
+{"attempt":"fill3","detail":"","event":"removed","pid":0,"time":"2026-09-24T05:38:29.271299Z"}
+{"attempt":"","detail":"","event":"manager-start","pid":0,"time":"2026-09-24T05:40:16.339249Z"}
+{"attempt":"fill5","detail":"Thu Sep 24 06:40:25 2026","event":"start","pid":98472,"time":"2026-09-24T05:40:25.828296Z"}
+{"attempt":"fill6","detail":"capacity: refused (disk-peak): 28.0 GiB claimed with this attempt (peak + 10.0 GiB each), 17.1 GiB free","event":"start-refused","pid":0,"time":"2026-09-24T05:40:25.848201Z"}
+{"attempt":"fill5","detail":"","event":"running","pid":98472,"time":"2026-09-24T05:40:26.55644Z"}
+{"attempt":"fill5","detail":"","event":"host-disk-full","pid":98472,"time":"2026-09-24T05:40:44.61602Z"}
+{"attempt":"fill5","detail":"host-disk-full (exited 1)","event":"ended-failed","pid":98472,"time":"2026-09-24T05:41:12.664655Z"}
+=== 2026-09-24T05:41:31Z RUN 4 (stall path: a helper frozen with SIGSTOP on a full host)
+  "attempt": "hang1",
+  "pid": 98617,
+  "state": "starting",
+18004049920 bytes transferred in 18.559637 secs (970064766 bytes/sec)
+/dev/disk6s1    20766680 20407732    307204    99%     107 3072040    0%   /Users/rodbot/zeo/pomar-data/volumes/diskfull/mnt
+helper pid=98617
+98617 Ss     0:00.06 /Users/rodbot/zeo/code/pomar/host/.build/out/Products/Debug/pomar-host helper --attempt h
+05:41:53 SIGSTOP sent
+98617 Ts     0:00.06
+=== 2026-09-24T05:43:11Z run 4 check
+05:43:11 helper=Ts   vm_xpc=Ss   "state":"failed","reason":"host-disk-full(exited1)","state":"running",
+{"attempt":"fill5","detail":"host-disk-full (exited 1)","event":"ended-failed","pid":98472,"time":"2026-09-24T05:41:12.664655Z"}
+{"attempt":"hang1","detail":"Thu Sep 24 06:41:31 2026","event":"start","pid":98617,"time":"2026-09-24T05:41:31.495546Z"}
+{"attempt":"hang1","detail":"","event":"running","pid":98617,"time":"2026-09-24T05:41:32.592506Z"}
+{"attempt":"hang1","detail":"","event":"host-disk-full","pid":98617,"time":"2026-09-24T05:41:52.600879Z"}
+05:43:18 helper=Ts   vm_xpc=Ss   "reason":"host-disk-full(exited1)","state":"running",
+{"attempt":"hang1","detail":"Thu Sep 24 06:41:31 2026","event":"start","pid":98617,"time":"2026-09-24T05:41:31.495546Z"}
+{"attempt":"hang1","detail":"","event":"running","pid":98617,"time":"2026-09-24T05:41:32.592506Z"}
+{"attempt":"hang1","detail":"","event":"host-disk-full","pid":98617,"time":"2026-09-24T05:41:52.600879Z"}
+05:43:25 helper=Ts   vm_xpc=Ss   hang1 "state":"running"
+05:43:35 helper=Ts   vm_xpc=Ss   hang1 "state":"stopping"
+05:43:45 helper=Ts   vm_xpc=Ss   hang1 "state":"stopping"
+05:43:55 helper=Ts   vm_xpc=Ss   hang1 "state":"stopping"
+05:44:05 helper=Ts   vm_xpc=Ss   hang1 "state":"stopping"
+05:44:15 helper=Ts   vm_xpc=Ss   hang1 "state":"stopping"
+05:44:25 helper=Ts   vm_xpc=Ss   hang1 "state":"stopping"
+05:44:35 helper=Ts   vm_xpc=Ss   hang1 "state":"stopping"
+05:44:45 helper=Ts   vm_xpc=Ss   hang1 "state":"stopping"
+05:44:55 helper=Ts   vm_xpc=Ss   hang1 "state":"stopping"
+05:45:05 helper=Ts   vm_xpc=Ss   hang1 "state":"stopping"
+05:45:16 helper=Ts   vm_xpc=Ss   hang1 "state":"stopping"
+05:45:26 helper=Ts   vm_xpc=Ss   hang1 "state":"stopping"
+05:45:36 helper=gone vm_xpc=gone hang1 "state":"failed"
+{"attempt":"hang1","detail":"Thu Sep 24 06:41:31 2026","event":"start","pid":98617,"time":"2026-09-24T05:41:31.495546Z"}
+{"attempt":"hang1","detail":"","event":"running","pid":98617,"time":"2026-09-24T05:41:32.592506Z"}
+{"attempt":"hang1","detail":"","event":"host-disk-full","pid":98617,"time":"2026-09-24T05:41:52.600879Z"}
+{"attempt":"hang1","detail":"host full; no progress for 2m1s","event":"stall-sigterm","pid":98617,"time":"2026-09-24T05:43:32.675567Z"}
+{"attempt":"hang1","detail":"host full; no progress for 4m1s","event":"stall-sigkill","pid":98617,"time":"2026-09-24T05:45:32.676949Z"}
+{"attempt":"hang1","detail":"host-disk-full (lost: helper gone in phase running)","event":"ended-failed","pid":98617,"time":"2026-09-24T05:45:33.723946Z"}
+=== 2026-09-24T05:45:47Z nested venue after runs 3-4
+fill: 99% (limit 85%, heavy work REFUSED)
+disk: /dev/disk6s1, a dedicated container: no fill floor, peak plus headroom only
+open objects: 7
+  image cache base-4220c5d84f68 created path=bases/4220c5d84f685eb34a728d389bab47674b46f433b5218ae9a75a5fbd5e0be724
+  image cache image-store created path=store
+  image cache kernel created path=kernels/vmlinux-6.18.35-197-debug
+  volume attempt attempt-fill5 created path=attempts/fill5
+  volume attempt attempt-hang1 created path=attempts/hang1
+  volume cache manager created path=manager
+  volume cache tmp created path=tmp
+unaccounted: 0
+caches: planned=0 (see caches.json)
+no VM XPC processes
+=== 2026-09-24T05:45:48Z volume rm
+volume diskfull: removed
+fill: 61% (limit 85%, heavy work allowed)
+disk: /dev/disk3s5, shared with /System/Volumes/Data: admission keeps the fill floor
+open objects: 7
+  image cache base-4220c5d84f68 created path=bases/4220c5d84f685eb34a728d389bab47674b46f433b5218ae9a75a5fbd5e0be724
+  image cache image-store created path=store
+  image cache kernel created path=kernels/vmlinux-6.18.35-197-debug
+  volume cache manager created path=manager
+  volume cache mirror-zeoconnect created path=mirrors/zeoconnect.git
+  volume cache mirror-zero-employee created path=mirrors/zero-employee.git
+  volume cache tmp created path=tmp
+unaccounted: 0

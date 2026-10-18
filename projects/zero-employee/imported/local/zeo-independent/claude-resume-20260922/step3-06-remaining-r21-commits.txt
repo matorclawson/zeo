@@ -1,0 +1,51 @@
+== 86842eca: server_lifecycle.go hunk
+-	PolicyID   string                  `json:"policy_id"`
+-	At         time.Time               `json:"at"`
+-	Candidates []ServerLifecycleResult `json:"candidates"`
++	PolicyID     string                  `json:"policy_id"`
++	At           time.Time               `json:"at"`
++	Candidates   []ServerLifecycleResult `json:"candidates"`
++	SourceChange *ServerSourceChange     `json:"source_change,omitempty"`
++}
++
++// ServerSourceChange retains only validated target revisions and observation
++// time. It is diagnostic evidence, never a candidate or permission to retry.
++type ServerSourceChange struct {
++	Before     string    `json:"before"`
++	After      string    `json:"after"`
++	ObservedAt time.Time `json:"observed_at"`
++}
++
++func (s ServerSourceChange) valid() bool {
++	return validSHA(s.Before) && validSHA(s.After) && s.Before != s.After && !s.ObservedAt.IsZero()
++}
++
++type serverSourceChangedError struct{ observation ServerSourceChange }
++
++func (e *serverSourceChangedError) Error() string { return "ci.github_source_observation_changed" }
++
++type serverLifecycleHold struct {
++	State        string              `json:"state"`
++	Reason       string              `json:"reason"`
++	SourceChange *ServerSourceChange `json:"source_change,omitempty"`
+-		if persistErr := queueJSON(hold, map[string]string{"state": "BLOCKED", "reason": err.Error()}, true); persistErr != nil {
++		held := serverLifecycleHold{State: "BLOCKED", Reason: err.Error()}
++		var changed *serverSourceChangedError
++		if errors.As(err, &changed) && changed.observation.valid() {
++			observation := changed.observation
++			held.SourceChange, report.SourceChange = &observation, &observation
++		}
++		if persistErr := queueJSON(hold, held, true); persistErr != nil {
+-		return nil, errors.New("ci.github_source_observation_changed")
++		return nil, &serverSourceChangedError{observation: ServerSourceChange{Before: target, After: current, ObservedAt: time.Now().UTC()}}
+== 9398950b summary
+9398950b Connect canonical review selection and live PR source predicates
+
+
+ docs/ci-review-reliability-20260921.md          | 18 ++++++++
+ internal/delivery/review_github.go              | 12 +++++
+ internal/lifecycle/review_delivery_test.go      | 11 +++++
+ internal/lifecycle/review_publication_source.go | 61 +++++++++++++++++++++++++
+ internal/service/review_publication.go          | 47 +++++++++++++++++++
+ internal/service/review_publication_test.go     | 28 ++++++++++++
+ 6 files changed, 177 insertions(+)

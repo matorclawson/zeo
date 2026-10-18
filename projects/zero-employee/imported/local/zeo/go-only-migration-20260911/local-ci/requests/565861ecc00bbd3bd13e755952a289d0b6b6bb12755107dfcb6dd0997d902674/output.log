@@ -1,0 +1,401 @@
+Note: switching to 'd8092ec64c1c877f1ceef873736469a107ebc1fa'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "d8092ec64c1c877f1ceef873736469a107ebc1fa"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main c77a44a220deb242d8146c6ac3c7f8360a712d24
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-image
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + printf %s c2V0IC1ldW8gcGlwZWZhaWwKdGVzdCAhIC1lIC9Vc2Vycwp0ZXN0ICEgLWUgL3Zhci9ydW4vZG9ja2VyLnNvY2sKZ28gdGVzdCAtcmFjZSAtY291bnQ9MTAgLXYgLXJ1biAiXihUZXN0RXZpZGVuY2VMYXVuY2h8VGVzdE93bmVkRXZpZGVuY2UpIiAuL2ludGVybmFsL2xpZmVjeWNsZQpnbyB0ZXN0IC1yYWNlIC4vaW50ZXJuYWwvaW5mZXJlbmNlYWRhcHRlcgo= | base64 -d > /tmp/zeo-image/qualify.sh
+[verification:L8:0s] + echo 050f3c405c0fc524dbe517cbadd303e8a8994ae3c6bf86270f43e8b783b33b73 /tmp/zeo-image/qualify.sh | sha256sum -c -
+[verification:L9:0s] /tmp/zeo-image/qualify.sh: OK
+[verification:L10:0s] + su -s /bin/bash nobody -c 'set -euo pipefail; export HOME=/tmp/zeo-image GOCACHE=/tmp/zeo-image/cache GOMODCACHE=/tmp/zeo-image/mod; bash /tmp/zeo-image/qualify.sh'
+[verification:L11:0s] go: downloading golang.org/x/sys v0.47.0
+[verification:L12:0s] go: downloading modernc.org/sqlite v1.57.0
+[verification:L13:3s] go: downloading modernc.org/libc v1.74.4
+[verification:L14:6s] go: downloading github.com/dustin/go-humanize v1.0.1
+[verification:L15:6s] go: downloading github.com/google/uuid v1.6.0
+[verification:L16:6s] go: downloading modernc.org/mathutil v1.7.1
+[verification:L17:6s] go: downloading modernc.org/memory v1.11.0
+[verification:L18:6s] go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+[verification:L19:25s] === RUN   TestEvidenceLaunchGateChild
+[verification:L20:25s] --- PASS: TestEvidenceLaunchGateChild (0.00s)
+[verification:L21:25s] === RUN   TestEvidenceLaunchCrashChild
+[verification:L22:25s] --- PASS: TestEvidenceLaunchCrashChild (0.00s)
+[verification:L23:25s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding
+[verification:L24:25s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/launch-committed
+[verification:L25:25s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/child-started
+[verification:L26:25s] --- PASS: TestEvidenceLaunchInterruptedBeforeBinding (0.06s)
+[verification:L27:25s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/launch-committed (0.02s)
+[verification:L28:25s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/child-started (0.03s)
+[verification:L29:25s] === RUN   TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate
+[verification:L30:25s] --- PASS: TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate (0.03s)
+[verification:L31:25s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L32:25s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L33:25s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L34:25s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L35:25s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L36:25s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L37:25s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L38:25s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L39:25s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L40:25s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L41:25s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L42:25s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L43:25s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L44:25s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L45:25s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L46:25s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L47:25s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L48:25s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L49:25s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L50:25s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L51:25s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L52:25s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L53:25s] === RUN   TestOwnedEvidenceExecCannotAcquireSecondJob
+[verification:L54:25s] --- PASS: TestOwnedEvidenceExecCannotAcquireSecondJob (0.02s)
+[verification:L55:25s] === RUN   TestEvidenceLaunchGateChild
+[verification:L56:25s] --- PASS: TestEvidenceLaunchGateChild (0.00s)
+[verification:L57:25s] === RUN   TestEvidenceLaunchCrashChild
+[verification:L58:25s] --- PASS: TestEvidenceLaunchCrashChild (0.00s)
+[verification:L59:25s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding
+[verification:L60:25s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/launch-committed
+[verification:L61:25s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/child-started
+[verification:L62:25s] --- PASS: TestEvidenceLaunchInterruptedBeforeBinding (0.05s)
+[verification:L63:25s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/launch-committed (0.02s)
+[verification:L64:25s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/child-started (0.03s)
+[verification:L65:25s] === RUN   TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate
+[verification:L66:25s] --- PASS: TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate (0.03s)
+[verification:L67:25s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L68:25s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L69:25s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L70:25s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L71:25s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L72:25s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L73:25s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L74:25s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L75:25s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L76:25s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L77:25s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L78:25s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L79:25s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L80:25s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L81:25s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L82:25s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L83:25s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L84:25s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L85:25s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L86:25s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L87:25s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L88:25s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L89:25s] === RUN   TestOwnedEvidenceExecCannotAcquireSecondJob
+[verification:L90:25s] --- PASS: TestOwnedEvidenceExecCannotAcquireSecondJob (0.02s)
+[verification:L91:25s] === RUN   TestEvidenceLaunchGateChild
+[verification:L92:25s] --- PASS: TestEvidenceLaunchGateChild (0.00s)
+[verification:L93:25s] === RUN   TestEvidenceLaunchCrashChild
+[verification:L94:25s] --- PASS: TestEvidenceLaunchCrashChild (0.00s)
+[verification:L95:25s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding
+[verification:L96:25s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/launch-committed
+[verification:L97:25s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/child-started
+[verification:L98:25s] --- PASS: TestEvidenceLaunchInterruptedBeforeBinding (0.05s)
+[verification:L99:25s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/launch-committed (0.02s)
+[verification:L100:25s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/child-started (0.03s)
+[verification:L101:25s] === RUN   TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate
+[verification:L102:25s] --- PASS: TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate (0.03s)
+[verification:L103:25s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L104:25s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L105:25s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L106:25s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L107:25s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L108:25s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L109:25s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L110:25s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L111:25s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L112:25s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L113:25s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L114:25s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L115:25s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L116:25s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L117:25s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L118:25s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L119:25s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L120:25s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L121:25s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L122:25s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L123:25s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L124:25s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L125:25s] === RUN   TestOwnedEvidenceExecCannotAcquireSecondJob
+[verification:L126:25s] --- PASS: TestOwnedEvidenceExecCannotAcquireSecondJob (0.02s)
+[verification:L127:25s] === RUN   TestEvidenceLaunchGateChild
+[verification:L128:25s] --- PASS: TestEvidenceLaunchGateChild (0.00s)
+[verification:L129:25s] === RUN   TestEvidenceLaunchCrashChild
+[verification:L130:25s] --- PASS: TestEvidenceLaunchCrashChild (0.00s)
+[verification:L131:25s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding
+[verification:L132:25s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/launch-committed
+[verification:L133:25s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/child-started
+[verification:L134:25s] --- PASS: TestEvidenceLaunchInterruptedBeforeBinding (0.05s)
+[verification:L135:25s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/launch-committed (0.02s)
+[verification:L136:25s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/child-started (0.03s)
+[verification:L137:25s] === RUN   TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate
+[verification:L138:25s] --- PASS: TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate (0.03s)
+[verification:L139:25s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L140:25s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L141:25s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L142:25s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L143:25s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L144:25s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L145:25s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L146:25s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L147:25s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L148:25s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L149:25s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L150:25s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L151:25s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L152:26s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L153:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L154:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L155:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L156:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L157:26s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L158:26s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L159:26s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L160:26s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L161:26s] === RUN   TestOwnedEvidenceExecCannotAcquireSecondJob
+[verification:L162:26s] --- PASS: TestOwnedEvidenceExecCannotAcquireSecondJob (0.02s)
+[verification:L163:26s] === RUN   TestEvidenceLaunchGateChild
+[verification:L164:26s] --- PASS: TestEvidenceLaunchGateChild (0.00s)
+[verification:L165:26s] === RUN   TestEvidenceLaunchCrashChild
+[verification:L166:26s] --- PASS: TestEvidenceLaunchCrashChild (0.00s)
+[verification:L167:26s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding
+[verification:L168:26s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/launch-committed
+[verification:L169:26s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/child-started
+[verification:L170:26s] --- PASS: TestEvidenceLaunchInterruptedBeforeBinding (0.05s)
+[verification:L171:26s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/launch-committed (0.02s)
+[verification:L172:26s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/child-started (0.03s)
+[verification:L173:26s] === RUN   TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate
+[verification:L174:26s] --- PASS: TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate (0.03s)
+[verification:L175:26s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L176:26s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L177:26s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L178:26s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L179:26s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L180:26s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L181:26s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L182:26s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L183:26s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L184:26s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L185:26s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L186:26s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L187:26s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L188:26s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L189:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L190:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L191:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L192:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L193:26s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L194:26s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L195:26s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L196:26s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L197:26s] === RUN   TestOwnedEvidenceExecCannotAcquireSecondJob
+[verification:L198:26s] --- PASS: TestOwnedEvidenceExecCannotAcquireSecondJob (0.02s)
+[verification:L199:26s] === RUN   TestEvidenceLaunchGateChild
+[verification:L200:26s] --- PASS: TestEvidenceLaunchGateChild (0.00s)
+[verification:L201:26s] === RUN   TestEvidenceLaunchCrashChild
+[verification:L202:26s] --- PASS: TestEvidenceLaunchCrashChild (0.00s)
+[verification:L203:26s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding
+[verification:L204:26s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/launch-committed
+[verification:L205:26s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/child-started
+[verification:L206:26s] --- PASS: TestEvidenceLaunchInterruptedBeforeBinding (0.05s)
+[verification:L207:26s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/launch-committed (0.02s)
+[verification:L208:26s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/child-started (0.03s)
+[verification:L209:26s] === RUN   TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate
+[verification:L210:26s] --- PASS: TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate (0.03s)
+[verification:L211:26s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L212:26s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L213:26s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L214:26s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L215:26s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L216:26s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L217:26s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L218:26s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L219:26s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L220:26s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L221:26s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L222:26s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L223:26s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L224:26s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L225:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L226:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L227:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L228:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L229:26s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L230:26s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L231:26s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L232:26s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L233:26s] === RUN   TestOwnedEvidenceExecCannotAcquireSecondJob
+[verification:L234:26s] --- PASS: TestOwnedEvidenceExecCannotAcquireSecondJob (0.02s)
+[verification:L235:26s] === RUN   TestEvidenceLaunchGateChild
+[verification:L236:26s] --- PASS: TestEvidenceLaunchGateChild (0.00s)
+[verification:L237:26s] === RUN   TestEvidenceLaunchCrashChild
+[verification:L238:26s] --- PASS: TestEvidenceLaunchCrashChild (0.00s)
+[verification:L239:26s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding
+[verification:L240:26s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/launch-committed
+[verification:L241:26s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/child-started
+[verification:L242:26s] --- PASS: TestEvidenceLaunchInterruptedBeforeBinding (0.05s)
+[verification:L243:26s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/launch-committed (0.02s)
+[verification:L244:26s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/child-started (0.03s)
+[verification:L245:26s] === RUN   TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate
+[verification:L246:26s] --- PASS: TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate (0.03s)
+[verification:L247:26s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L248:26s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L249:26s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L250:26s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L251:26s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L252:26s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L253:26s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L254:26s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L255:26s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L256:26s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L257:26s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L258:26s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L259:26s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L260:26s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L261:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L262:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L263:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L264:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L265:26s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L266:26s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L267:26s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L268:26s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L269:26s] === RUN   TestOwnedEvidenceExecCannotAcquireSecondJob
+[verification:L270:26s] --- PASS: TestOwnedEvidenceExecCannotAcquireSecondJob (0.02s)
+[verification:L271:26s] === RUN   TestEvidenceLaunchGateChild
+[verification:L272:26s] --- PASS: TestEvidenceLaunchGateChild (0.00s)
+[verification:L273:26s] === RUN   TestEvidenceLaunchCrashChild
+[verification:L274:26s] --- PASS: TestEvidenceLaunchCrashChild (0.00s)
+[verification:L275:26s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding
+[verification:L276:26s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/launch-committed
+[verification:L277:26s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/child-started
+[verification:L278:26s] --- PASS: TestEvidenceLaunchInterruptedBeforeBinding (0.05s)
+[verification:L279:26s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/launch-committed (0.02s)
+[verification:L280:26s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/child-started (0.03s)
+[verification:L281:26s] === RUN   TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate
+[verification:L282:26s] --- PASS: TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate (0.03s)
+[verification:L283:26s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L284:26s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L285:26s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L286:26s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L287:26s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L288:26s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L289:26s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L290:26s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L291:26s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L292:26s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L293:26s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L294:26s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L295:26s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L296:26s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L297:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L298:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L299:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L300:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L301:26s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L302:26s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L303:26s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L304:26s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L305:26s] === RUN   TestOwnedEvidenceExecCannotAcquireSecondJob
+[verification:L306:26s] --- PASS: TestOwnedEvidenceExecCannotAcquireSecondJob (0.02s)
+[verification:L307:26s] === RUN   TestEvidenceLaunchGateChild
+[verification:L308:26s] --- PASS: TestEvidenceLaunchGateChild (0.00s)
+[verification:L309:26s] === RUN   TestEvidenceLaunchCrashChild
+[verification:L310:26s] --- PASS: TestEvidenceLaunchCrashChild (0.00s)
+[verification:L311:26s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding
+[verification:L312:26s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/launch-committed
+[verification:L313:26s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/child-started
+[verification:L314:26s] --- PASS: TestEvidenceLaunchInterruptedBeforeBinding (0.06s)
+[verification:L315:26s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/launch-committed (0.02s)
+[verification:L316:26s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/child-started (0.04s)
+[verification:L317:26s] === RUN   TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate
+[verification:L318:26s] --- PASS: TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate (0.03s)
+[verification:L319:26s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L320:27s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.05s)
+[verification:L321:27s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L322:27s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L323:27s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L324:27s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L325:27s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L326:27s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L327:27s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L328:27s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L329:27s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L330:27s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L331:27s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L332:27s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L333:27s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L334:27s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L335:27s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L336:27s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L337:27s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L338:27s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L339:27s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L340:27s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L341:27s] === RUN   TestOwnedEvidenceExecCannotAcquireSecondJob
+[verification:L342:27s] --- PASS: TestOwnedEvidenceExecCannotAcquireSecondJob (0.02s)
+[verification:L343:27s] === RUN   TestEvidenceLaunchGateChild
+[verification:L344:27s] --- PASS: TestEvidenceLaunchGateChild (0.00s)
+[verification:L345:27s] === RUN   TestEvidenceLaunchCrashChild
+[verification:L346:27s] --- PASS: TestEvidenceLaunchCrashChild (0.00s)
+[verification:L347:27s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding
+[verification:L348:27s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/launch-committed
+[verification:L349:27s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/child-started
+[verification:L350:27s] --- PASS: TestEvidenceLaunchInterruptedBeforeBinding (0.05s)
+[verification:L351:27s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/launch-committed (0.02s)
+[verification:L352:27s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/child-started (0.03s)
+[verification:L353:27s] === RUN   TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate
+[verification:L354:27s] --- PASS: TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate (0.03s)
+[verification:L355:27s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L356:27s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L357:27s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L358:27s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L359:27s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L360:27s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L361:27s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L362:27s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L363:27s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L364:27s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L365:27s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L366:27s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L367:27s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L368:27s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L369:27s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L370:27s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L371:27s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L372:27s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L373:27s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L374:27s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L375:27s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L376:27s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L377:27s] === RUN   TestOwnedEvidenceExecCannotAcquireSecondJob
+[verification:L378:27s] --- PASS: TestOwnedEvidenceExecCannotAcquireSecondJob (0.02s)
+[verification:L379:27s] PASS
+[verification:L380:28s] ok  	github.com/zeroemployeeorg/zero-employee/internal/lifecycle	3.183s
+[verification:L381:33s] ok  	github.com/zeroemployeeorg/zero-employee/internal/inferenceadapter	1.058s
+

@@ -1,0 +1,130 @@
+Note: switching to 'e2bf558af42979da701ac2441f27c4ceaeac2c7b'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "e2bf558af42979da701ac2441f27c4ceaeac2c7b"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 2bcc12f18f182a69b15cac6a2a24814565e58953
+[verification:L5:0s] + sha256sum /lib/aarch64-linux-gnu/libjq.so.1 /lib/aarch64-linux-gnu/libc.so.6 /lib/aarch64-linux-gnu/libm.so.6 /lib/aarch64-linux-gnu/libonig.so.5 /lib/ld-linux-aarch64.so.1
+[verification:L6:0s] 8b4c3b2d4e89ed68bbdadd7c9dce13afa2d9f02a6a1cc84d03102b104b3e16ba  /lib/aarch64-linux-gnu/libjq.so.1
+[verification:L7:0s] e4ac8ae1d81e4865e3aadedb962879cf9415903b3f2ba81ec75e9962b86ab8b0  /lib/aarch64-linux-gnu/libc.so.6
+[verification:L8:0s] 3c4cb3be0b974edf05f023f85ab15107fb5afc2687163593d0d4cf8e80c17b39  /lib/aarch64-linux-gnu/libm.so.6
+[verification:L9:0s] 74d7ab0e4b036f559d232fd9fcf1dac673b9799f597f91ddb9805125fc8a5f76  /lib/aarch64-linux-gnu/libonig.so.5
+[verification:L10:0s] 17538b8f9889a470c061f69a8fea8124da89627311cd16546c133a89f09056df  /lib/ld-linux-aarch64.so.1
+[verification:L11:0s] + ldd /usr/bin/gh
+[verification:L12:0s] 	linux-vdso.so.1 (0x0000fd5c9fd55000)
+[verification:L13:0s] 	libc.so.6 => /lib/aarch64-linux-gnu/libc.so.6 (0x0000fd5c9fb60000)
+[verification:L14:0s] 	/lib/ld-linux-aarch64.so.1 (0x0000fd5c9fd10000)
+[verification:L15:0s] + gh --version
+[verification:L16:0s] gh version 2.23.0 (2023-02-27 Debian 2.23.0+dfsg1-1)
+[verification:L17:0s] https://github.com/cli/cli/releases/tag/v2.23.0
+[verification:L18:0s] + jq --version
+[verification:L19:0s] jq-1.6
+[verification:L20:0s] + sha256sum /usr/bin/gh /usr/bin/jq
+[verification:L21:0s] b993beaeb63e8295059b6c224a24f91df4fcf4d6254941bfbdc4f5f7c40a0058  /usr/bin/gh
+[verification:L22:0s] 7783b0cb91736bb073d0cdeac6e3e05464abb0a5bddc235d03dd2cabad4aa080  /usr/bin/jq
+[verification:L23:0s] + ldd /usr/bin/jq
+[verification:L24:0s] 	linux-vdso.so.1 (0x0000e530e7c96000)
+[verification:L25:0s] 	libjq.so.1 => /lib/aarch64-linux-gnu/libjq.so.1 (0x0000e530e7bb0000)
+[verification:L26:0s] 	libc.so.6 => /lib/aarch64-linux-gnu/libc.so.6 (0x0000e530e7a00000)
+[verification:L27:0s] 	/lib/ld-linux-aarch64.so.1 (0x0000e530e7c50000)
+[verification:L28:0s] 	libm.so.6 => /lib/aarch64-linux-gnu/libm.so.6 (0x0000e530e7950000)
+[verification:L29:0s] 	libonig.so.5 => /lib/aarch64-linux-gnu/libonig.so.5 (0x0000e530e78a0000)
+[verification:L30:0s] + mkdir -m 0777 /tmp/zeo-go-migration
+[verification:L31:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L32:0s] + su -s /bin/sh nobody -c 'test $(id -u) -ne 0 && HOME=/tmp/zeo-go-migration GOCACHE=/tmp/zeo-go-migration/cache GOMODCACHE=/tmp/zeo-go-migration/mod go test -count=1 ./...'
+[verification:L33:0s] go: downloading github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
+[verification:L34:0s] go: downloading golang.org/x/sys v0.47.0
+[verification:L35:0s] go: downloading gopkg.in/yaml.v3 v3.0.1
+[verification:L36:0s] go: downloading github.com/pelletier/go-toml/v2 v2.2.3
+[verification:L37:0s] go: downloading modernc.org/sqlite v1.57.0
+[verification:L38:0s] go: downloading github.com/mattn/go-isatty v0.0.24
+[verification:L39:0s] go: downloading github.com/google/uuid v1.6.0
+[verification:L40:0s] go: downloading golang.org/x/text v0.14.0
+[verification:L41:6s] go: downloading modernc.org/libc v1.74.4
+[verification:L42:10s] go: downloading github.com/dustin/go-humanize v1.0.1
+[verification:L43:10s] go: downloading modernc.org/mathutil v1.7.1
+[verification:L44:10s] go: downloading modernc.org/memory v1.11.0
+[verification:L45:10s] go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+[verification:L46:31s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo	0.704s
+[verification:L47:31s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-app-support	0.002s
+[verification:L48:31s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-bootstrap	0.002s
+[verification:L49:31s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-ci-guest	[no test files]
+[verification:L50:31s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-cutover	[no test files]
+[verification:L51:31s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-native-runner	[no test files]
+[verification:L52:31s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-repo-check	[no test files]
+[verification:L53:31s] ok  	github.com/zeroemployeeorg/zero-employee/contracts	0.056s
+[verification:L54:32s] ok  	github.com/zeroemployeeorg/zero-employee/internal/authoring	0.159s
+[verification:L55:32s] ok  	github.com/zeroemployeeorg/zero-employee/internal/authoritygate	0.441s
+[verification:L56:32s] ok  	github.com/zeroemployeeorg/zero-employee/internal/authorization	0.068s
+[verification:L57:32s] ok  	github.com/zeroemployeeorg/zero-employee/internal/autonomy	0.007s
+[verification:L58:32s] ok  	github.com/zeroemployeeorg/zero-employee/internal/bootstraptools	0.015s
+[verification:L59:32s] ok  	github.com/zeroemployeeorg/zero-employee/internal/buildidentity	0.002s
+[verification:L60:32s] ok  	github.com/zeroemployeeorg/zero-employee/internal/capabilities	0.002s
+[verification:L61:32s] ok  	github.com/zeroemployeeorg/zero-employee/internal/ciusage	0.003s
+[verification:L62:32s] ok  	github.com/zeroemployeeorg/zero-employee/internal/consolegeometry	0.005s
+[verification:L63:38s] ok  	github.com/zeroemployeeorg/zero-employee/internal/consoleview	4.925s
+[verification:L64:38s] ok  	github.com/zeroemployeeorg/zero-employee/internal/contextledger	0.002s
+[verification:L65:38s] ok  	github.com/zeroemployeeorg/zero-employee/internal/corpus	0.024s
+[verification:L66:38s] ok  	github.com/zeroemployeeorg/zero-employee/internal/corpusmutation	0.074s
+[verification:L67:38s] ok  	github.com/zeroemployeeorg/zero-employee/internal/delivery	1.915s
+[verification:L68:38s] ok  	github.com/zeroemployeeorg/zero-employee/internal/domain	0.001s
+[verification:L69:38s] ok  	github.com/zeroemployeeorg/zero-employee/internal/governance	0.963s
+[verification:L70:38s] ok  	github.com/zeroemployeeorg/zero-employee/internal/guestcleanup	0.004s
+[verification:L71:38s] ok  	github.com/zeroemployeeorg/zero-employee/internal/legacyquery	0.003s
+[verification:L72:40s] ok  	github.com/zeroemployeeorg/zero-employee/internal/lifecycle	2.035s
+[verification:L73:40s] --- FAIL: TestRetirementRefusesMissingChangedSymlinkedOrNonExecutableHelper (0.01s)
+[verification:L74:40s]     --- FAIL: TestRetirementRefusesMissingChangedSymlinkedOrNonExecutableHelper/symlink (0.00s)
+[verification:L75:40s]         retirement_helper_test.go:186: unproven helper or input accepted
+[verification:L76:40s] FAIL
+[verification:L77:40s] FAIL	github.com/zeroemployeeorg/zero-employee/internal/localci	0.313s
+[verification:L78:40s] ok  	github.com/zeroemployeeorg/zero-employee/internal/mcp	0.001s
+[verification:L79:40s] ok  	github.com/zeroemployeeorg/zero-employee/internal/meetings	0.202s
+[verification:L80:40s] ok  	github.com/zeroemployeeorg/zero-employee/internal/memory	0.001s
+[verification:L81:83s] ok  	github.com/zeroemployeeorg/zero-employee/internal/migrate	43.305s
+[verification:L82:83s] ok  	github.com/zeroemployeeorg/zero-employee/internal/money	8.218s
+[verification:L83:83s] ok  	github.com/zeroemployeeorg/zero-employee/internal/nativeci	0.120s
+[verification:L84:83s] ok  	github.com/zeroemployeeorg/zero-employee/internal/nativecourier	0.059s
+[verification:L85:83s] ok  	github.com/zeroemployeeorg/zero-employee/internal/operator	0.132s
+[verification:L86:83s] ok  	github.com/zeroemployeeorg/zero-employee/internal/organization	0.109s
+[verification:L87:83s] ok  	github.com/zeroemployeeorg/zero-employee/internal/orientation	0.042s
+[verification:L88:83s] ok  	github.com/zeroemployeeorg/zero-employee/internal/outcomes	0.040s
+[verification:L89:83s] ok  	github.com/zeroemployeeorg/zero-employee/internal/processidentity	0.003s
+[verification:L90:83s] ?   	github.com/zeroemployeeorg/zero-employee/internal/providers	[no test files]
+[verification:L91:83s] ok  	github.com/zeroemployeeorg/zero-employee/internal/providers/fake	0.001s
+[verification:L92:83s] ok  	github.com/zeroemployeeorg/zero-employee/internal/publish	0.347s
+[verification:L93:83s] ok  	github.com/zeroemployeeorg/zero-employee/internal/reconcile	0.001s
+[verification:L94:83s] ok  	github.com/zeroemployeeorg/zero-employee/internal/relay	0.299s
+[verification:L95:83s] ok  	github.com/zeroemployeeorg/zero-employee/internal/repositorycheck	0.007s
+[verification:L96:83s] ok  	github.com/zeroemployeeorg/zero-employee/internal/runtimecutover	0.087s
+[verification:L97:83s] ok  	github.com/zeroemployeeorg/zero-employee/internal/seatprofile	2.320s
+[verification:L98:83s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service	4.299s
+[verification:L99:83s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service/launchd	0.118s
+[verification:L100:83s] ok  	github.com/zeroemployeeorg/zero-employee/internal/sessiontools	0.567s
+[verification:L101:83s] ok  	github.com/zeroemployeeorg/zero-employee/internal/store	0.036s
+[verification:L102:83s] ok  	github.com/zeroemployeeorg/zero-employee/internal/terminal	0.014s
+[verification:L103:83s] ok  	github.com/zeroemployeeorg/zero-employee/internal/terminalactivation	10.203s
+[verification:L104:83s] ok  	github.com/zeroemployeeorg/zero-employee/internal/tooling	0.146s
+[verification:L105:83s] ok  	github.com/zeroemployeeorg/zero-employee/internal/unattendedbridge	2.953s
+[verification:L106:83s] ok  	github.com/zeroemployeeorg/zero-employee/internal/workspacetools	0.121s
+[verification:L107:83s] ok  	github.com/zeroemployeeorg/zero-employee/internal/writing	0.168s
+[verification:L108:83s] FAIL
+uuid=01M290HRMC09MF80YZJG3K6SY5: exit code 1
+
+{"level":"fatal","error":"uuid=01M290HRMC09MF80YZJG3K6SY5: exit code 1","time":"2026-09-11T20:55:34+01:00","message":"error running cli"}

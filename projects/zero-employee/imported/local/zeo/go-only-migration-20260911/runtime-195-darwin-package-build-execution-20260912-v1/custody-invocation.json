@@ -1,0 +1,11 @@
+[
+  "/Users/rodbot/.local/share/zeo/operating-proof-20260909/bin/colima",
+  "--profile",
+  "zeoci",
+  "ssh",
+  "--",
+  "sh",
+  "-c",
+  "set -eu\njob=\"$HOME/zeo-ci-jobs/a54a611d9545cf7b8c4643a2c211bcaba1725ff84aa258c21e5cc2f10a211a47\"\nsudo -n sh -c '\nset -eu\ndist=\"$1/work/dist\"\nwalk=\"$dist\"\nwhile :; do\n test ! -L \"$walk\"\n test -d \"$walk\"\n stat -c \"DIRECTORY %n uid=%u gid=%g mode=%a dev=%d ino=%i\" \"$walk\"\n test \"$walk\" != / || break\n walk=$(dirname \"$walk\")\ndone\ntest \"$(realpath -e \"$dist\")\" = \"$dist\"\nprintf \"BINDPATH %s\\n\" \"$dist\"\nfor name in zeo_0.13.0_darwin_arm64.tar.gz SOURCE_COMMIT QUALIFICATION_VERSION package-input-names.txt unsigned-build-manifest.json SHA256SUMS; do\n path=\"$dist/$name\"\n test -f \"$path\"\n test ! -L \"$path\"\n stat -c \"FILE %n uid=%u gid=%g mode=%a bytes=%s dev=%d ino=%i\" \"$path\"\n sha256sum \"$path\"\ndone\n' -- \"$job\"\n",
+  "--"
+]

@@ -1,0 +1,31 @@
+== cherry-pick first three
+[codex/r21-discovery-predicate-20260922 fc3f5e2a] Preserve legacy publication records when retaining check identity
+ Date: Mon Sep 21 04:41:19 2026 +0100
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+fc3f5e2a Preserve legacy publication records when retaining check identity
+7b680bda Retain independently verified GitHub check IDs in CI publication evidence
+17bac97c Prepare isolated CI discovery and retained storage observations
+== try 86842eca
+hint: To abort and get back to the state before "git cherry-pick",
+hint: run "git cherry-pick --abort".
+hint: Disable this message with "git config set advice.mergeConflict false"
+86842eca applied cleanly
+fc3f5e2a Preserve legacy publication records when retaining check identity
+7b680bda Retain independently verified GitHub check IDs in CI publication evidence
+17bac97c Prepare isolated CI discovery and retained storage observations
+== gofmt
+== status
+UU docs/ci-review-reliability-20260921.md
+M  internal/delivery/server_discovery_test.go
+M  internal/delivery/server_lifecycle.go
+DU internal/delivery/server_projection.go
+DU internal/delivery/server_projection_test.go
+== predicate now
+101:type serverSourceChangedError struct{ observation ServerSourceChange }
+103:func (e *serverSourceChangedError) Error() string { return "ci.github_source_observation_changed" }
+155:		var changed *serverSourceChangedError
+286:		if !validSHA(pull.Head.SHA) || !validSHA(pull.Base.SHA) {
+293:		if p.RequireCurrentBase && pull.Base.SHA != target {
+294:			candidate.state, candidate.reason = "BLOCKED", "ci.server_stale_base"
+296:			candidate.state, candidate.reason = "DEFERRED", "ci.server_candidate_limit"
+312:		return nil, &serverSourceChangedError{observation: ServerSourceChange{Before: target, After: current, ObservedAt: time.Now().UTC()}}

@@ -1,0 +1,26 @@
+app/OperatorTests/OperatorDocumentTests.swift:131:9: error: call can throw but is not marked with 'try'
+129 |         let snapshot = tableSession.exportSnapshot
+130 |         try OperatorDocumentExport.write(snapshot, to: exportDirectory)
+131 |         require(try OperatorDocumentExport.read(exportDirectory) == snapshot, "portable semantic export did not round trip")
+    |         |       `- note: call is to 'rethrows' function, but argument function can throw
+    |         `- error: call can throw but is not marked with 'try'
+132 |         require(try String(contentsOf: exportDirectory.appendingPathComponent("notes.md"), encoding: .utf8).contains("| Microphone | 48 GBP |"), "readable export lost table content")
+133 |         do { try OperatorDocumentExport.write(first.exportSnapshot, to: exportDirectory); fatalError("export replaced an existing destination") } catch CocoaError.fileWriteFileExists { }
+
+app/OperatorTests/OperatorDocumentTests.swift:132:9: error: call can throw but is not marked with 'try'
+130 |         try OperatorDocumentExport.write(snapshot, to: exportDirectory)
+131 |         require(try OperatorDocumentExport.read(exportDirectory) == snapshot, "portable semantic export did not round trip")
+132 |         require(try String(contentsOf: exportDirectory.appendingPathComponent("notes.md"), encoding: .utf8).contains("| Microphone | 48 GBP |"), "readable export lost table content")
+    |         |       `- note: call is to 'rethrows' function, but argument function can throw
+    |         `- error: call can throw but is not marked with 'try'
+133 |         do { try OperatorDocumentExport.write(first.exportSnapshot, to: exportDirectory); fatalError("export replaced an existing destination") } catch CocoaError.fileWriteFileExists { }
+134 |         require(try OperatorDocumentExport.read(exportDirectory) == snapshot, "refused export damaged original destination")
+
+app/OperatorTests/OperatorDocumentTests.swift:134:9: error: call can throw but is not marked with 'try'
+132 |         require(try String(contentsOf: exportDirectory.appendingPathComponent("notes.md"), encoding: .utf8).contains("| Microphone | 48 GBP |"), "readable export lost table content")
+133 |         do { try OperatorDocumentExport.write(first.exportSnapshot, to: exportDirectory); fatalError("export replaced an existing destination") } catch CocoaError.fileWriteFileExists { }
+134 |         require(try OperatorDocumentExport.read(exportDirectory) == snapshot, "refused export damaged original destination")
+    |         |       `- note: call is to 'rethrows' function, but argument function can throw
+    |         `- error: call can throw but is not marked with 'try'
+135 |         try Data("changed".utf8).write(to: exportDirectory.appendingPathComponent("notes.txt"))
+136 |         do { _ = try OperatorDocumentExport.read(exportDirectory); fatalError("corrupt export accepted") } catch CocoaError.fileReadCorruptFile { }

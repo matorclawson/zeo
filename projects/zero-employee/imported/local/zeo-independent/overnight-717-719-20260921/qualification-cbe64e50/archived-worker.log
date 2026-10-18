@@ -1,0 +1,225 @@
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "cbe64e50d635b7f4e8a390bdb9bfc2586f7239dc"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 9ed71c3eb9cf8f090b2b31f4b5886326dd0ddb6b
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-publication
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + su -s /bin/bash nobody -c 'set -euo pipefail; export HOME=/tmp/zeo-publication GOCACHE=/tmp/zeo-publication/cache GOMODCACHE=/tmp/zeo-publication/mod GOMAXPROCS=2; test $(id -u) -ne 0; go test -race ./internal/workledger -run "TestLearning|TestLaneQuery|TestLaneStateObservation|TestRecordedStateReason" -count=1; go test -race ./internal/service -run TestManagedSeatWritesLedgerOverActualSocketAndCloneReadsOffline -count=1; go test -race ./internal/inferenceadapter -run TestResponse -count=1; go test -race ./internal/lifecycle -run "TestEvidencePromptMeasurement|TestReviewGenerationRetains|TestReviewGenerationBindsExactPromptMeasurement|TestReviewUsage|TestReviewTokenSettlement" -count=1; go test -race ./internal/lifecycle -run "TestReviewBudget|TestReviewLaunch|TestReviewRecovery|TestReviewSelection|TestEvidenceTransactionClosure" -count=1; go test -race ./internal/reviewartifact -run TestSchedulingLane -count=1; go test -race ./internal/organization -run "TestReviewObservation|TestReviewQueue|TestReviewClaimExpiryAfterInitialAdmission" -count=1; go test -race ./internal/organization -run TestRulingFinalization -count=1; go test -race ./internal/organization -run TestReviewOccupancy -count=1; go test -race ./internal/lifecycle -run TestReviewGenerationAdmission -count=1; go test -race ./cmd/zeo -run TestReviewSettlementConfiguration -count=1; go test -race ./internal/service -run "TestReviewSource|TestReviewSettlement" -count=1; go test -race ./internal/service -run TestManagedSeatRequestsRulingOverActualSocketAndAutomaticAnswer -count=5; go test -race ./internal/workledger -run "TestPreparedTransaction|TestRuling|TestTransactionIdentity" -count=1; go test -race ./contracts -count=1; go test -race ./internal/organization -run TestRuling -count=1; go test -race ./internal/workledger -run TestRuling -count=1; go test -race ./internal/lifecycle -run TestAsyncProviderStallDoesNotBlockOtherSeatOrInspection -count=5; go test -race ./internal/lifecycle -run TestReceiptPollingDefersTransitionAndRechecksSession -count=5; go test -race ./internal/service -run "TestManagedSeatRequestsRulingOverActualSocket|TestManagedArchitectAnswersRulingOverActualSocket" -count=1; go test -race ./internal/processidentity ./internal/corpus ./internal/workledger ./internal/contextledger ./contracts ./internal/authorityjson ./internal/localci ./internal/delivery ./internal/reviewartifact ./internal/organization ./internal/lifecycle ./internal/inferenceadapter ./internal/service; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/localci-darwin.test ./internal/localci; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/contextledger-darwin.test ./internal/contextledger; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/workledger-darwin.test ./internal/workledger; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/organization-darwin.test ./internal/organization; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/lifecycle-darwin.test ./internal/lifecycle; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/service-darwin.test ./internal/service; make verify RELEASE_BASE=9ed71c3eb9cf8f090b2b31f4b5886326dd0ddb6b; test -z "$(git status --porcelain)"'
+[verification:L8:0s] go: downloading golang.org/x/sys v0.47.0
+[verification:L9:0s] go: downloading gopkg.in/yaml.v3 v3.0.1
+[verification:L10:12s] go: downloading modernc.org/sqlite v1.57.0
+[verification:L11:13s] go: downloading github.com/pelletier/go-toml/v2 v2.2.3
+[verification:L12:23s] go: downloading github.com/google/uuid v1.6.0
+[verification:L13:118s] go: downloading modernc.org/libc v1.74.4
+[verification:L14:124s] go: downloading modernc.org/mathutil v1.7.1
+[verification:L15:124s] go: downloading github.com/dustin/go-humanize v1.0.1
+[verification:L16:125s] go: downloading modernc.org/memory v1.11.0
+[verification:L17:125s] go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+[verification:L18:172s] ok  	github.com/zeroemployeeorg/zero-employee/internal/workledger	24.970s
+[verification:L19:187s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service	7.976s
+[verification:L20:189s] ok  	github.com/zeroemployeeorg/zero-employee/internal/inferenceadapter	1.046s
+[verification:L21:194s] ok  	github.com/zeroemployeeorg/zero-employee/internal/lifecycle	2.719s
+[verification:L22:196s] ok  	github.com/zeroemployeeorg/zero-employee/internal/lifecycle	1.989s
+[verification:L23:197s] ok  	github.com/zeroemployeeorg/zero-employee/internal/reviewartifact	1.009s
+[verification:L24:207s] ok  	github.com/zeroemployeeorg/zero-employee/internal/organization	8.384s
+[verification:L25:212s] ok  	github.com/zeroemployeeorg/zero-employee/internal/organization	4.547s
+[verification:L26:213s] ok  	github.com/zeroemployeeorg/zero-employee/internal/organization	1.149s
+[verification:L27:215s] ok  	github.com/zeroemployeeorg/zero-employee/internal/lifecycle	1.291s
+[verification:L28:215s] go: downloading github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
+[verification:L29:215s] go: downloading github.com/mattn/go-isatty v0.0.24
+[verification:L30:217s] go: downloading golang.org/x/text v0.14.0
+[verification:L31:289s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo	1.044s
+[verification:L32:290s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service	1.409s
+[verification:L33:360s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service	69.054s
+[verification:L34:406s] ok  	github.com/zeroemployeeorg/zero-employee/internal/workledger	45.518s
+[verification:L35:407s] ok  	github.com/zeroemployeeorg/zero-employee/contracts	1.335s
+[verification:L36:427s] ok  	github.com/zeroemployeeorg/zero-employee/internal/organization	19.069s
+[verification:L37:472s] ok  	github.com/zeroemployeeorg/zero-employee/internal/workledger	45.046s
+[verification:L38:474s] ok  	github.com/zeroemployeeorg/zero-employee/internal/lifecycle	1.335s
+[verification:L39:475s] ok  	github.com/zeroemployeeorg/zero-employee/internal/lifecycle	1.361s
+[verification:L40:528s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service	51.931s
+[verification:L41:530s] ok  	github.com/zeroemployeeorg/zero-employee/internal/processidentity	2.026s
+[verification:L42:530s] ok  	github.com/zeroemployeeorg/zero-employee/internal/corpus	1.355s
+[verification:L43:635s] ok  	github.com/zeroemployeeorg/zero-employee/internal/workledger	104.425s
+[verification:L44:635s] ok  	github.com/zeroemployeeorg/zero-employee/internal/contextledger	2.113s
+[verification:L45:635s] ok  	github.com/zeroemployeeorg/zero-employee/contracts	1.373s
+[verification:L46:635s] ok  	github.com/zeroemployeeorg/zero-employee/internal/authorityjson	1.041s
+[verification:L47:635s] ok  	github.com/zeroemployeeorg/zero-employee/internal/localci	10.354s
+[verification:L48:635s] ok  	github.com/zeroemployeeorg/zero-employee/internal/delivery	7.683s
+[verification:L49:635s] ok  	github.com/zeroemployeeorg/zero-employee/internal/reviewartifact	1.040s
+[verification:L50:635s] ok  	github.com/zeroemployeeorg/zero-employee/internal/organization	49.814s
+[verification:L51:682s] ok  	github.com/zeroemployeeorg/zero-employee/internal/lifecycle	72.930s
+[verification:L52:682s] ok  	github.com/zeroemployeeorg/zero-employee/internal/inferenceadapter	1.117s
+[verification:L53:731s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service	93.920s
+[verification:L54:740s] go: downloading github.com/ncruces/go-strftime v1.0.0
+[verification:L55:756s] project registry valid
+[verification:L56:756s]   zeo-runtime: ACTIVE (verify-runtime, verify-projects)
+[verification:L57:756s]   zeo-app: PLANNED (verify-app)
+[verification:L58:756s] [34mRunning Go Unit 1 gate...(B[m
+[verification:L59:800s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo	36.387s
+[verification:L60:800s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-app-support	1.021s
+[verification:L61:800s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-archive-audit	1.019s
+[verification:L62:800s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-bootstrap	1.012s
+[verification:L63:800s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-ci-guest	[no test files]
+[verification:L64:800s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-ci-policy-mirror	[no test files]
+[verification:L65:800s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-ci-policy-release	[no test files]
+[verification:L66:800s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-cutover	1.048s
+[verification:L67:800s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-native-controller	[no test files]
+[verification:L68:800s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-native-runner	1.012s
+[verification:L69:800s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-org-governance	[no test files]
+[verification:L70:800s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-release-support	1.021s
+[verification:L71:800s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-repo-check	[no test files]
+[verification:L72:800s] ok  	github.com/zeroemployeeorg/zero-employee/contracts	1.322s
+[verification:L73:800s] ok  	github.com/zeroemployeeorg/zero-employee/internal/archiveaudit	1.377s
+[verification:L74:800s] ok  	github.com/zeroemployeeorg/zero-employee/internal/authoring	2.203s
+[verification:L75:800s] ok  	github.com/zeroemployeeorg/zero-employee/internal/authoritygate	7.562s
+[verification:L76:800s] ok  	github.com/zeroemployeeorg/zero-employee/internal/authorityjson	1.025s
+[verification:L77:800s] ok  	github.com/zeroemployeeorg/zero-employee/internal/authorization	1.134s
+[verification:L78:800s] ok  	github.com/zeroemployeeorg/zero-employee/internal/autonomy	1.046s
+[verification:L79:802s] ok  	github.com/zeroemployeeorg/zero-employee/internal/bootstraptools	11.352s
+[verification:L80:806s] ok  	github.com/zeroemployeeorg/zero-employee/internal/boundedtool	5.791s
+[verification:L81:806s] ok  	github.com/zeroemployeeorg/zero-employee/internal/buildidentity	1.007s
+[verification:L82:806s] ok  	github.com/zeroemployeeorg/zero-employee/internal/capabilities	1.010s
+[verification:L83:806s] ok  	github.com/zeroemployeeorg/zero-employee/internal/cipolicygate	1.575s
+[verification:L84:806s] ?   	github.com/zeroemployeeorg/zero-employee/internal/cipolicygate/testfixtures	[no test files]
+[verification:L85:845s] ok  	github.com/zeroemployeeorg/zero-employee/internal/cipolicymirror	39.413s
+[verification:L86:845s] ok  	github.com/zeroemployeeorg/zero-employee/internal/cipolicyrelease	2.902s
+[verification:L87:845s] ok  	github.com/zeroemployeeorg/zero-employee/internal/ciusage	1.034s
+[verification:L88:845s] ok  	github.com/zeroemployeeorg/zero-employee/internal/consolegeometry	1.013s
+[verification:L89:845s] ok  	github.com/zeroemployeeorg/zero-employee/internal/consoleview	6.053s
+[verification:L90:845s] ok  	github.com/zeroemployeeorg/zero-employee/internal/contextledger	2.092s
+[verification:L91:845s] ok  	github.com/zeroemployeeorg/zero-employee/internal/corpus	1.596s
+[verification:L92:845s] ok  	github.com/zeroemployeeorg/zero-employee/internal/corpusmutation	2.244s
+[verification:L93:845s] ok  	github.com/zeroemployeeorg/zero-employee/internal/custodianrecovery	10.844s
+[verification:L94:845s] ok  	github.com/zeroemployeeorg/zero-employee/internal/delivery	7.776s
+[verification:L95:847s] ok  	github.com/zeroemployeeorg/zero-employee/internal/doctrinecheck	1.040s
+[verification:L96:847s] ok  	github.com/zeroemployeeorg/zero-employee/internal/domain	1.012s
+[verification:L97:848s] ok  	github.com/zeroemployeeorg/zero-employee/internal/evidencemap	1.013s
+[verification:L98:850s] ok  	github.com/zeroemployeeorg/zero-employee/internal/governance	2.946s
+[verification:L99:850s] ok  	github.com/zeroemployeeorg/zero-employee/internal/guestcleanup	1.020s
+[verification:L100:850s] ok  	github.com/zeroemployeeorg/zero-employee/internal/inferenceadapter	1.100s
+[verification:L101:851s] ok  	github.com/zeroemployeeorg/zero-employee/internal/legacyquery	1.016s
+[verification:L102:914s] ok  	github.com/zeroemployeeorg/zero-employee/internal/lifecycle	63.075s
+[verification:L103:914s] ok  	github.com/zeroemployeeorg/zero-employee/internal/localci	9.693s
+[verification:L104:914s] ok  	github.com/zeroemployeeorg/zero-employee/internal/mcp	1.029s
+[verification:L105:914s] ok  	github.com/zeroemployeeorg/zero-employee/internal/meetings	1.292s
+[verification:L106:914s] ok  	github.com/zeroemployeeorg/zero-employee/internal/memory	1.007s
+[verification:L107:914s] ok  	github.com/zeroemployeeorg/zero-employee/internal/migrate	46.049s
+[verification:L108:1037s] ok  	github.com/zeroemployeeorg/zero-employee/internal/money	124.433s
+[verification:L109:1037s] ok  	github.com/zeroemployeeorg/zero-employee/internal/nativeci	2.960s
+[verification:L110:1037s] ok  	github.com/zeroemployeeorg/zero-employee/internal/nativecontroller	2.688s
+[verification:L111:1037s] ok  	github.com/zeroemployeeorg/zero-employee/internal/nativecourier	13.248s
+[verification:L112:1037s] ok  	github.com/zeroemployeeorg/zero-employee/internal/operator	1.926s
+[verification:L113:1037s] ok  	github.com/zeroemployeeorg/zero-employee/internal/operatorinteraction	1.097s
+[verification:L114:1037s] ok  	github.com/zeroemployeeorg/zero-employee/internal/organization	48.521s
+[verification:L115:1037s] ok  	github.com/zeroemployeeorg/zero-employee/internal/orgbriefcheck	1.012s
+[verification:L116:1037s] ok  	github.com/zeroemployeeorg/zero-employee/internal/orggovernance	1.385s
+[verification:L117:1037s] ok  	github.com/zeroemployeeorg/zero-employee/internal/orgseatregistry	1.018s
+[verification:L118:1037s] ok  	github.com/zeroemployeeorg/zero-employee/internal/orgwatchdog	1.032s
+[verification:L119:1037s] ok  	github.com/zeroemployeeorg/zero-employee/internal/orientation	1.091s
+[verification:L120:1037s] ok  	github.com/zeroemployeeorg/zero-employee/internal/outcomes	1.071s
+[verification:L121:1037s] ok  	github.com/zeroemployeeorg/zero-employee/internal/physicalpath	1.006s
+[verification:L122:1037s] ok  	github.com/zeroemployeeorg/zero-employee/internal/processidentity	2.016s
+[verification:L123:1037s] ?   	github.com/zeroemployeeorg/zero-employee/internal/providers	[no test files]
+[verification:L124:1037s] ok  	github.com/zeroemployeeorg/zero-employee/internal/providers/fake	1.006s
+[verification:L125:1037s] ok  	github.com/zeroemployeeorg/zero-employee/internal/publish	1.454s
+[verification:L126:1037s] ok  	github.com/zeroemployeeorg/zero-employee/internal/reconcile	1.007s
+[verification:L127:1037s] ok  	github.com/zeroemployeeorg/zero-employee/internal/relay	4.663s
+[verification:L128:1037s] ok  	github.com/zeroemployeeorg/zero-employee/internal/releasesupport	1.068s
+[verification:L129:1037s] ok  	github.com/zeroemployeeorg/zero-employee/internal/repositorycheck	1.193s
+[verification:L130:1037s] ok  	github.com/zeroemployeeorg/zero-employee/internal/reviewartifact	1.038s
+[verification:L131:1037s] ok  	github.com/zeroemployeeorg/zero-employee/internal/runtimecutover	6.420s
+[verification:L132:1037s] ok  	github.com/zeroemployeeorg/zero-employee/internal/runtimepublication	1.342s
+[verification:L133:1037s] ok  	github.com/zeroemployeeorg/zero-employee/internal/seatprofile	4.186s
+[verification:L134:1098s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service	73.093s
+[verification:L135:1098s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service/launchd	1.118s
+[verification:L136:1098s] ok  	github.com/zeroemployeeorg/zero-employee/internal/sessiontools	1.804s
+[verification:L137:1098s] ok  	github.com/zeroemployeeorg/zero-employee/internal/sowmirror	1.023s
+[verification:L138:1098s] ok  	github.com/zeroemployeeorg/zero-employee/internal/standingrecovery	4.777s
+[verification:L139:1098s] ok  	github.com/zeroemployeeorg/zero-employee/internal/store	1.068s
+[verification:L140:1098s] ok  	github.com/zeroemployeeorg/zero-employee/internal/terminal	1.085s
+[verification:L141:1098s] ok  	github.com/zeroemployeeorg/zero-employee/internal/terminalactivation	18.184s
+[verification:L142:1098s] ok  	github.com/zeroemployeeorg/zero-employee/internal/tooling	8.454s
+[verification:L143:1098s] ok  	github.com/zeroemployeeorg/zero-employee/internal/unattendedbridge	18.191s
+[verification:L144:1194s] ok  	github.com/zeroemployeeorg/zero-employee/internal/workledger	96.485s
+[verification:L145:1194s] ok  	github.com/zeroemployeeorg/zero-employee/internal/workspacetools	1.195s
+[verification:L146:1194s] ok  	github.com/zeroemployeeorg/zero-employee/internal/writing	1.928s
+[verification:L147:1194s] [32m=== make verify-go GREEN ===(B[m
+[verification:L148:1194s] ADVISORY /woodpecker/src/cmd/zeo/operator_test.go:82: process-handle signal; verify test owns the child
+[verification:L149:1194s] ADVISORY /woodpecker/src/cmd/zeo/operator_test.go:106: process-handle signal; verify test owns the child
+[verification:L150:1194s] ADVISORY /woodpecker/src/cmd/zeo/operator_test.go:127: process-handle signal; verify test owns the child
+[verification:L151:1194s] ADVISORY /woodpecker/src/cmd/zeo/principal_test.go:103: process-handle signal; verify test owns the child
+[verification:L152:1194s] ADVISORY /woodpecker/src/cmd/zeo/principal_test.go:104: process-handle signal; verify test owns the child
+[verification:L153:1194s] ADVISORY /woodpecker/src/internal/authoritygate/gate_test.go:390: process-handle signal; verify test owns the child
+[verification:L154:1194s] ADVISORY /woodpecker/src/internal/consolegeometry/geometry_test.go:112: process-handle signal; verify test owns the child
+[verification:L155:1194s] ADVISORY /woodpecker/src/internal/custodianrecovery/process_continuity_test.go:49: process-handle signal; verify test owns the child
+[verification:L156:1194s] ADVISORY /woodpecker/src/internal/delivery/effect_concurrent_test.go:70: process-handle signal; verify test owns the child
+[verification:L157:1194s] ADVISORY /woodpecker/src/internal/lifecycle/evidence_generation_test.go:154: process-handle signal; verify test owns the child
+[verification:L158:1194s] ADVISORY /woodpecker/src/internal/lifecycle/evidence_host_pool_test.go:68: process-handle signal; verify test owns the child
+[verification:L159:1194s] ADVISORY /woodpecker/src/internal/lifecycle/evidence_launch_test.go:109: process-handle signal; verify test owns the child
+[verification:L160:1194s] ADVISORY /woodpecker/src/internal/lifecycle/evidence_launch_test.go:145: process-handle signal; verify test owns the child
+[verification:L161:1194s] ADVISORY /woodpecker/src/internal/lifecycle/evidence_map_test.go:69: process-handle signal; verify test owns the child
+[verification:L162:1194s] ADVISORY /woodpecker/src/internal/lifecycle/evidence_ownership_test.go:58: process-handle signal; verify test owns the child
+[verification:L163:1194s] ADVISORY /woodpecker/src/internal/lifecycle/evidence_ownership_test.go:109: process-handle signal; verify test owns the child
+[verification:L164:1194s] ADVISORY /woodpecker/src/internal/lifecycle/evidence_ownership_test.go:244: process-handle signal; verify test owns the child
+[verification:L165:1194s] ADVISORY /woodpecker/src/internal/lifecycle/evidence_ownership_test.go:313: process-handle signal; verify test owns the child
+[verification:L166:1194s] ADVISORY /woodpecker/src/internal/lifecycle/evidence_ownership_test.go:346: process-handle signal; verify test owns the child
+[verification:L167:1194s] ADVISORY /woodpecker/src/internal/lifecycle/evidence_resources_test.go:84: process-handle signal; verify test owns the child
+[verification:L168:1194s] ADVISORY /woodpecker/src/internal/lifecycle/evidence_timer_test.go:44: process-handle signal; verify test owns the child
+[verification:L169:1194s] ADVISORY /woodpecker/src/internal/lifecycle/evidence_transaction_test.go:371: process-handle signal; verify test owns the child
+[verification:L170:1194s] ADVISORY /woodpecker/src/internal/lifecycle/evidence_transaction_test.go:377: process-handle signal; verify test owns the child
+[verification:L171:1194s] ADVISORY /woodpecker/src/internal/lifecycle/evidence_usage_test.go:52: process-handle signal; verify test owns the child
+[verification:L172:1194s] ADVISORY /woodpecker/src/internal/lifecycle/native_stop_boundary_test.go:37: process-handle signal; verify test owns the child
+[verification:L173:1194s] ADVISORY /woodpecker/src/internal/lifecycle/native_stop_boundary_test.go:40: process-handle signal; verify test owns the child
+[verification:L174:1194s] ADVISORY /woodpecker/src/internal/lifecycle/native_stop_boundary_test.go:61: process-handle signal; verify test owns the child
+[verification:L175:1194s] ADVISORY /woodpecker/src/internal/lifecycle/provider_peer_test.go:103: process-handle signal; verify test owns the child
+[verification:L176:1194s] ADVISORY /woodpecker/src/internal/lifecycle/provider_stop_fence_test.go:49: process-handle signal; verify test owns the child
+[verification:L177:1194s] ADVISORY /woodpecker/src/internal/lifecycle/review_launch_test.go:30: process-handle signal; verify test owns the child
+[verification:L178:1194s] ADVISORY /woodpecker/src/internal/lifecycle/review_launch_test.go:78: process-handle signal; verify test owns the child
+[verification:L179:1194s] ADVISORY /woodpecker/src/internal/lifecycle/review_recovery_test.go:64: process-handle signal; verify test owns the child
+[verification:L180:1194s] ADVISORY /woodpecker/src/internal/lifecycle/review_selection_integration_test.go:30: process-handle signal; verify test owns the child
+[verification:L181:1194s] ADVISORY /woodpecker/src/internal/lifecycle/review_selection_integration_test.go:103: process-handle signal; verify test owns the child
+[verification:L182:1194s] ADVISORY /woodpecker/src/internal/lifecycle/review_usage_test.go:92: process-handle signal; verify test owns the child
+[verification:L183:1194s] ADVISORY /woodpecker/src/internal/organization/ruling_finalization_process_test.go:132: self-scoped signal; verify child-test guard
+[verification:L184:1194s] ADVISORY /woodpecker/src/internal/organization/ruling_observation_process_test.go:185: self-scoped signal; verify child-test guard
+[verification:L185:1194s] ADVISORY /woodpecker/src/internal/organization/scope_index_test.go:619: process-handle signal; verify test owns the child
+[verification:L186:1194s] ADVISORY /woodpecker/src/internal/processidentity/absence_test.go:37: process-handle signal; verify test owns the child
+[verification:L187:1194s] ADVISORY /woodpecker/src/internal/processidentity/absence_test.go:45: process-handle signal; verify test owns the child
+[verification:L188:1194s] ADVISORY /woodpecker/src/internal/processidentity/identity_test.go:55: process-handle signal; verify test owns the child
+[verification:L189:1194s] ADVISORY /woodpecker/src/internal/relay/project_projection_test.go:318: process-handle signal; verify test owns the child
+[verification:L190:1194s] ADVISORY /woodpecker/src/internal/service/launchd/real_darwin_test.go:112: test command reaches host verb launchctl
+[verification:L191:1194s] ADVISORY /woodpecker/src/internal/service/project_relay_projection_test.go:77: process-handle signal; verify test owns the child
+[verification:L192:1194s] ADVISORY /woodpecker/src/internal/service/project_relay_projection_test.go:105: process-handle signal; verify test owns the child
+[verification:L193:1194s] ADVISORY /woodpecker/src/internal/service/project_start_replacement_test.go:56: process-handle signal; verify test owns the child
+[verification:L194:1194s] ADVISORY /woodpecker/src/internal/service/project_team_test.go:169: process-handle signal; verify test owns the child
+[verification:L195:1194s] ADVISORY /woodpecker/src/internal/service/project_team_test.go:253: process-handle signal; verify test owns the child
+[verification:L196:1194s] ADVISORY /woodpecker/src/internal/service/recovery_test.go:190: process-handle signal; verify test owns the child
+[verification:L197:1194s] ADVISORY /woodpecker/src/internal/service/recovery_test.go:561: process-handle signal; verify test owns the child
+[verification:L198:1194s] ADVISORY /woodpecker/src/internal/service/recovery_test.go:582: process-handle signal; verify test owns the child
+[verification:L199:1194s] ADVISORY /woodpecker/src/internal/service/terminal_live_fleet_test.go:214: process-handle signal; verify test owns the child
+[verification:L200:1194s] ADVISORY /woodpecker/src/internal/service/terminal_live_replacement_test.go:511: process-handle signal; verify test owns the child
+[verification:L201:1194s] ADVISORY /woodpecker/src/internal/service/terminal_live_test.go:309: process-handle signal; verify test owns the child
+[verification:L202:1194s] ADVISORY /woodpecker/src/internal/terminalactivation/legacy_reader_proof_test.go:132: process-handle signal; verify test owns the child
+[verification:L203:1194s] ADVISORY /woodpecker/src/internal/terminalactivation/legacy_reader_proof_test.go:193: process-handle signal; verify test owns the child
+[verification:L204:1194s] ADVISORY /woodpecker/src/internal/terminalactivation/project_generation_test.go:61: process-handle signal; verify test owns the child
+[verification:L205:1194s] ADVISORY /woodpecker/src/internal/terminalactivation/project_generation_test.go:84: process-handle signal; verify test owns the child
+[verification:L206:1194s] ADVISORY /woodpecker/src/internal/terminalactivation/retire_test.go:22: process-handle signal; verify test owns the child
+[verification:L207:1194s] ADVISORY /woodpecker/src/internal/terminalactivation/retire_test.go:54: process-handle signal; verify test owns the child
+[verification:L208:1194s] ADVISORY /woodpecker/src/internal/terminalactivation/retire_test.go:122: self-scoped signal; verify child-test guard
+[verification:L209:1194s] ADVISORY /woodpecker/src/internal/terminalactivation/retire_test.go:145: process-handle signal; verify test owns the child
+[verification:L210:1194s] ADVISORY /woodpecker/src/internal/terminalactivation/retire_test.go:183: process-handle signal; verify test owns the child
+[verification:L211:1194s] ADVISORY /woodpecker/src/internal/terminalactivation/retire_test.go:200: process-handle signal; verify test owns the child
+[verification:L212:1194s] ADVISORY /woodpecker/src/internal/terminalactivation/seat_replacement_test.go:63: process-handle signal; verify test owns the child
+[verification:L213:1194s] ADVISORY /woodpecker/src/internal/terminalactivation/seat_replacement_test.go:123: process-handle signal; verify test owns the child
+[verification:L214:1194s] ADVISORY /woodpecker/src/internal/terminalactivation/seat_replacement_test.go:135: process-handle signal; verify test owns the child
+[verification:L215:1194s] ADVISORY /woodpecker/src/internal/terminalactivation/seat_replacement_test.go:294: process-handle signal; verify test owns the child
+[verification:L216:1194s] ADVISORY /woodpecker/src/internal/terminalactivation/seat_replacement_test.go:563: process-handle signal; verify test owns the child
+[verification:L217:1194s] ADVISORY /woodpecker/src/internal/terminalactivation/seat_replacement_test.go:619: process-handle signal; verify test owns the child
+[verification:L218:1194s] ADVISORY /woodpecker/src/internal/terminalactivation/seat_replacement_test.go:778: process-handle signal; verify test owns the child
+[verification:L219:1194s] ADVISORY /woodpecker/src/internal/terminalactivation/workspace_retirement_test.go:63: process-handle signal; verify test owns the child
+[verification:L220:1194s] ADVISORY /woodpecker/src/internal/terminalactivation/workspace_retirement_test.go:79: process-handle signal; verify test owns the child
+[verification:L221:1194s] 
+[verification:L222:1194s] [32m=== make verify GREEN (registry + active projects) ===(B[m
+

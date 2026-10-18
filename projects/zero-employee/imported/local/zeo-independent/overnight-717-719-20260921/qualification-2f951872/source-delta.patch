@@ -1,0 +1,486 @@
+diff --git a/docs/work-ledger-lane-query.md b/docs/work-ledger-lane-query.md
+index f3aedcbe..9c7e8b10 100644
+--- a/docs/work-ledger-lane-query.md
++++ b/docs/work-ledger-lane-query.md
+@@ -78,3 +78,28 @@ This inventory is currently a store API. Socket integration must retain canonica
+ reader admission and audit every scope disclosed before returning it. In
+ particular, attributed HELD/BLOCKED origins do not identify the actor currently
+ permitted to act; that requires current runtime policy and lifecycle facts.
++
++The separate read-set audit format prepares multi-lane blocked/project
++responses. A trusted runtime caller supplies targets derived from the actual
++response; zero matches records an explicit empty set. The immutable audit binds
++all targets, canonical reader identity and any exact Architect ruling grant,
++Git snapshot, request/response digests and response size. Duplicate or foreign
++scopes, invalid reader custody, unknown snapshots and unsafe audit destinations
++refuse. Authority is rechecked after waiting and immediately before the write;
++callers must also recheck before disclosure. Each retransmission receives a new
++attempt ID. Raw response bodies are not duplicated in the audit journal.
++
++Existing single-target audits retain their original schema. The new writer is
++not yet socket integration: the blocked/project handler must derive the complete
++target set and withhold all bytes on audit refusal. An audit establishes neither
++delivery nor current permission to act on the described work.
++
++Organization ownership diagnostics have a separate InspectOwnershipStatusFor
++reader. It reports the same decoded current-claim or legacy-marker census as
++the existing reader but never quarantines corrupt bytes or creates locks,
++projections or repairs. Corruption still refuses; absent ownership does not
++create a root. Existing mutation paths retain their quarantine behavior.
++This diagnostic census does not establish private record custody, complete
++claim ancestry or permission to act. A stable actor observation still needs the
++existing ownership lock and independent canonical admission/endpoint checks.
++Legacy markers cannot supply missing packet or seat attribution.
+diff --git a/internal/organization/ownership.go b/internal/organization/ownership.go
+index f992aa5a..4302a27a 100644
+--- a/internal/organization/ownership.go
++++ b/internal/organization/ownership.go
+@@ -209,6 +209,10 @@ func (s Store) withOwnershipLock(fn func() error) error {
+ // moved or deleted. Today's stuck keys therefore keep working and become
+ // NAMEABLE in a refusal that used to be anonymous, with no migration pass.
+ func (s Store) legacyOwnershipHead(key string) (OwnershipClaim, bool, error) {
++	return s.readLegacyOwnershipHead(key, true)
++}
++
++func (s Store) readLegacyOwnershipHead(key string, quarantine bool) (OwnershipClaim, bool, error) {
+ 	path, err := s.legacyOwnershipPath(key)
+ 	if err != nil {
+ 		return OwnershipClaim{}, false, err
+@@ -229,7 +233,9 @@ func (s Store) legacyOwnershipHead(key string) (OwnershipClaim, bool, error) {
+ 	}
+ 	sessionID := strings.TrimSpace(string(data))
+ 	if sessionID == "" {
+-		_ = s.quarantine("organization.ownership_claim_unreadable", data)
++		if quarantine {
++			_ = s.quarantine("organization.ownership_claim_unreadable", data)
++		}
+ 		return OwnershipClaim{}, false, ErrOwnershipClaimUnreadable
+ 	}
+ 	claim := OwnershipClaim{
+@@ -250,6 +256,10 @@ func (s Store) legacyOwnershipHead(key string) (OwnershipClaim, bool, error) {
+ // its own filename, is QUARANTINED AND REFUSED -- never assumed stale. Assuming
+ // stale is how a live holder loses a key it still owns.
+ func (s Store) ownershipHead(key string) (OwnershipClaim, bool, error) {
++	return s.readOwnershipHead(key, true)
++}
++
++func (s Store) readOwnershipHead(key string, quarantine bool) (OwnershipClaim, bool, error) {
+ 	dir, err := s.ownershipClaimsDir(key)
+ 	if err != nil {
+ 		return OwnershipClaim{}, false, err
+@@ -275,7 +285,9 @@ func (s Store) ownershipHead(key string) (OwnershipClaim, bool, error) {
+ 		}
+ 		var claim OwnershipClaim
+ 		if json.Unmarshal(data, &claim) != nil || claim.Epoch != epoch {
+-			_ = s.quarantine("organization.ownership_claim_unreadable", data)
++			if quarantine {
++				_ = s.quarantine("organization.ownership_claim_unreadable", data)
++			}
+ 			return OwnershipClaim{}, false, ErrOwnershipClaimUnreadable
+ 		}
+ 		if !found || claim.Epoch > head.Epoch {
+@@ -286,7 +298,7 @@ func (s Store) ownershipHead(key string) (OwnershipClaim, bool, error) {
+ 	if found {
+ 		return head, true, nil
+ 	}
+-	return s.legacyOwnershipHead(key)
++	return s.readLegacyOwnershipHead(key, quarantine)
+ }
+ 
+ // appendOwnershipClaim writes one epoch record and then PROVES the transition by
+@@ -427,6 +439,19 @@ func (s Store) OwnershipStatusFor(key string) (OwnershipClaim, bool, error) {
+ 	return s.ownershipHead(key)
+ }
+ 
++// InspectOwnershipStatusFor is the non-mutating diagnostic counterpart of
++// OwnershipStatusFor. Corrupt retained evidence refuses without quarantine,
++// repair, projection writes or lock creation. This is the same decoded census,
++// not proof of private record custody, complete ancestry or current permission.
++// Callers requiring a stable observation must hold the existing ownership lock;
++// execution still requires independent canonical admission and custody checks.
++func (s Store) InspectOwnershipStatusFor(key string) (OwnershipClaim, bool, error) {
++	if err := validateOwnershipKey(key); err != nil {
++		return OwnershipClaim{}, false, err
++	}
++	return s.readOwnershipHead(key, false)
++}
++
+ // CloseSession is the GRACEFUL release, gated by the same capsule-and-subject
+ // check OpenSession requires so a foreign seat cannot close another seat's key.
+ // It is the easy case and it is NOT the one that matters: a release path that
+diff --git a/internal/organization/ownership_inspection_test.go b/internal/organization/ownership_inspection_test.go
+new file mode 100644
+index 00000000..db132fcf
+--- /dev/null
++++ b/internal/organization/ownership_inspection_test.go
+@@ -0,0 +1,105 @@
++package organization
++
++import (
++	"bytes"
++	"errors"
++	"os"
++	"path/filepath"
++	"reflect"
++	"testing"
++)
++
++func TestOwnershipInspectionDoesNotQuarantineCorruptEvidence(t *testing.T) {
++	for _, mode := range []string{"claim", "epoch", "legacy"} {
++		t.Run(mode, func(t *testing.T) {
++			s := Store{Root: t.TempDir()}
++			key := "inspection"
++			var path string
++			raw := []byte("malformed claim")
++			if mode == "legacy" {
++				path, _ = s.legacyOwnershipPath(key)
++				raw = []byte(" \n")
++			} else {
++				dir, err := s.ownershipClaimsDir(key)
++				if err != nil {
++					t.Fatal(err)
++				}
++				path = filepath.Join(dir, "1.json")
++				if mode == "epoch" {
++					raw = []byte(`{"epoch":2}`)
++				}
++			}
++			if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
++				t.Fatal(err)
++			}
++			if err := os.WriteFile(path, raw, 0600); err != nil {
++				t.Fatal(err)
++			}
++			for i := 0; i < 2; i++ {
++				claim, present, err := s.InspectOwnershipStatusFor(key)
++				if !errors.Is(err, ErrOwnershipClaimUnreadable) || present || !reflect.DeepEqual(claim, OwnershipClaim{}) {
++					t.Fatal("corruption became usable observation", claim, present, err)
++				}
++				mustNotExist(t, "read-only quarantine", filepath.Join(s.Root, "quarantine"))
++				mustNotExist(t, "read-only lock", filepath.Join(s.Root, ".ownership.lock"))
++				after, err := os.ReadFile(path)
++				if err != nil || !bytes.Equal(after, raw) {
++					t.Fatal("inspection repaired evidence", err)
++				}
++			}
++			// Preserve the existing mutation-path diagnostic behavior.
++			if _, _, err := s.OwnershipStatusFor(key); !errors.Is(err, ErrOwnershipClaimUnreadable) {
++				t.Fatal("writer refusal changed", err)
++			}
++			if _, err := os.Stat(filepath.Join(s.Root, "quarantine")); err != nil {
++				t.Fatal("writer quarantine disappeared", err)
++			}
++		})
++	}
++}
++
++func TestOwnershipInspectionMatchesHeldReleasedAndLegacyCensus(t *testing.T) {
++	s, p, b, packet := ownershipFixture(t, "inspection")
++	session := sessionFor(b, packet, "inspection-session", "2026-09-22T00:00:00Z")
++	if receipt, err := s.OpenSession(p, packet, session, b.CapsuleID, b.GitHubSubjectID); err != nil || receipt.Decision != "AUTHORIZED" {
++		t.Fatal(receipt, err)
++	}
++	for _, release := range []bool{false, true} {
++		if release {
++			receipt, err := s.CloseSession(p, packet, session, 1, b.CapsuleID, b.GitHubSubjectID, "2026-09-22T00:01:00Z")
++			if err != nil || receipt.Decision != "AUTHORIZED" {
++				t.Fatal(receipt, err)
++			}
++		}
++		expected, present, err := s.OwnershipStatusFor(packet.OwnershipKey)
++		if err != nil || !present {
++			t.Fatal(err)
++		}
++		got, present, err := s.InspectOwnershipStatusFor(packet.OwnershipKey)
++		if err != nil || !present || !reflect.DeepEqual(got, expected) {
++			t.Fatal("inspection changed census", got, err)
++		}
++	}
++	legacy, _ := s.legacyOwnershipPath("legacy")
++	if err := os.MkdirAll(filepath.Dir(legacy), 0700); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(legacy, []byte("old-session\n"), 0600); err != nil {
++		t.Fatal(err)
++	}
++	got, present, err := s.InspectOwnershipStatusFor("legacy")
++	if err != nil || !present || got.SessionID != "old-session" || got.PacketID != "" || got.Seat != "" || got.Epoch != 1 {
++		t.Fatal("legacy observation invented attribution", got, err)
++	}
++}
++
++func TestOwnershipInspectionMissingRootAndUnsafeKeyWriteNothing(t *testing.T) {
++	s := Store{Root: filepath.Join(t.TempDir(), "absent")}
++	if _, present, err := s.InspectOwnershipStatusFor("missing"); err != nil || present {
++		t.Fatal("missing ownership", present, err)
++	}
++	if _, _, err := s.InspectOwnershipStatusFor("../escape"); !errors.Is(err, ErrOwnershipKeyInvalid) {
++		t.Fatal("unsafe key accepted", err)
++	}
++	mustNotExist(t, "inspection created root", s.Root)
++}
+diff --git a/internal/workledger/read_set_audit.go b/internal/workledger/read_set_audit.go
+new file mode 100644
+index 00000000..bf5e8f00
+--- /dev/null
++++ b/internal/workledger/read_set_audit.go
+@@ -0,0 +1,120 @@
++package workledger
++
++import (
++	"context"
++	"crypto/rand"
++	"encoding/hex"
++	"encoding/json"
++	"fmt"
++	"path/filepath"
++	"reflect"
++	"time"
++)
++
++// ReadSetAudit describes one attempted disclosure across zero or more lanes.
++// Targets is explicit even for an empty result. It is derived by the trusted
++// runtime from the actual response, never supplied as authority by the peer.
++// Existing single-lane audits retain their original schema and Target field.
++type ReadSetAudit struct {
++	Schema         string       `json:"schema"`
++	ID             string       `json:"id"`
++	Reader         ReadIdentity `json:"reader"`
++	Targets        []Scope      `json:"targets"`
++	Method         string       `json:"method"`
++	Commit         string       `json:"commit"`
++	RequestDigest  string       `json:"request_digest"`
++	ResponseDigest string       `json:"response_digest"`
++	ResponseBytes  int          `json:"response_bytes"`
++	RecordedAt     time.Time    `json:"recorded_at"`
++}
++
++// AuditReadSet commits one immutable audit for a blocked/project response. The
++// caller must derive the complete target set from its selected response and
++// withhold all response bytes if auditing or the final authority recheck fails.
++// This records a disclosure attempt, not delivery or permission to act.
++func (s *GitStore) AuditReadSet(ctx context.Context, reader ReadIdentity, targets []Scope, method, commit string, request, response []byte, guard func() error) (ReadSetAudit, error) {
++	if guard == nil || (method != "blocked" && method != "project") || reader.Lane.Validate() != nil || reader.Lane.Organization != s.organization || reader.Lane.RecordRepository != s.repository || !gitObjectID.MatchString(commit) || len(targets) > MaxInventoryLanes || len(request) == 0 || len(request) > 64<<10 || len(response) == 0 || len(response) > MaxWireBytes {
++		return ReadSetAudit{}, ErrScope
++	}
++	for _, id := range []string{reader.SessionID, reader.PacketID, reader.Seat, reader.BindingID, reader.ProviderSessionID} {
++		if !opaque.MatchString(id) {
++			return ReadSetAudit{}, ErrScope
++		}
++	}
++	if reader.RulingAdmission != nil {
++		if reader.Seat != "architect" || reader.RulingAdmission.Validate() != nil || !reflect.DeepEqual(reader.RulingAdmission.Request.Scope, reader.Lane) {
++			return ReadSetAudit{}, ErrScope
++		}
++		grant := *reader.RulingAdmission
++		grant.Request.Scope.Issues = append([]int(nil), grant.Request.Scope.Issues...)
++		reader.RulingAdmission = &grant
++	}
++	reader.Lane.Issues = append([]int(nil), reader.Lane.Issues...)
++	copied := make([]Scope, len(targets))
++	seen := map[string]bool{}
++	for i, target := range targets {
++		if target.Validate() != nil || target.Organization != s.organization || target.RecordRepository != s.repository {
++			return ReadSetAudit{}, ErrScope
++		}
++		key := fmt.Sprintf("%s/%s/%d", target.Project, target.Stream, target.Number)
++		if seen[key] {
++			return ReadSetAudit{}, ErrScope
++		}
++		seen[key] = true
++		target.Issues = append([]int(nil), target.Issues...)
++		copied[i] = target
++	}
++	// Capture exact response identity before waiting for the checkout. The
++	// runtime retains ownership of the byte buffers throughout this call.
++	requestDigest, responseDigest, responseBytes := digest(request), digest(response), len(response)
++	unlock, err := lockCheckout(ctx, s.root, s.rootInfo)
++	if err != nil {
++		return ReadSetAudit{}, err
++	}
++	defer unlock()
++	if err := guard(); err != nil {
++		return ReadSetAudit{}, err
++	}
++	head, err := s.head(ctx)
++	if err != nil {
++		return ReadSetAudit{}, err
++	}
++	if _, err := s.run(ctx, []string{"GIT_GRAFT_FILE=/dev/null"}, nil, 4096, "-c", "core.commitGraph=false", "merge-base", "--is-ancestor", commit, head); err != nil {
++		return ReadSetAudit{}, ErrCursor
++	}
++	if err := ctx.Err(); err != nil {
++		return ReadSetAudit{}, err
++	}
++	if err := guard(); err != nil {
++		return ReadSetAudit{}, err
++	}
++	var nonce [16]byte
++	if _, err := rand.Read(nonce[:]); err != nil {
++		return ReadSetAudit{}, err
++	}
++	now := time.Now().UTC()
++	audit := ReadSetAudit{Schema: "zeo.work-ledger-read-set-audit/v1", ID: hex.EncodeToString(nonce[:]), Reader: reader, Targets: copied, Method: method, Commit: commit, RequestDigest: requestDigest, ResponseDigest: responseDigest, ResponseBytes: responseBytes, RecordedAt: now}
++	data, err := json.Marshal(audit)
++	if err != nil || len(data) > 64<<10 {
++		return ReadSetAudit{}, ErrStore
++	}
++	dir := s.control
++	for _, part := range []string{"", "reads", now.Format("2006-01-02")} {
++		if part != "" {
++			dir = filepath.Join(dir, part)
++		}
++		if err := privateDirectory(dir); err != nil {
++			return ReadSetAudit{}, err
++		}
++	}
++	if err := ctx.Err(); err != nil {
++		return ReadSetAudit{}, err
++	}
++	if err := guard(); err != nil {
++		return ReadSetAudit{}, err
++	}
++	if err := writeImmutable(filepath.Join(dir, audit.ID+".json"), data, 0600); err != nil {
++		return ReadSetAudit{}, err
++	}
++	return audit, nil
++}
+diff --git a/internal/workledger/read_set_audit_test.go b/internal/workledger/read_set_audit_test.go
+new file mode 100644
+index 00000000..cdf77b1b
+--- /dev/null
++++ b/internal/workledger/read_set_audit_test.go
+@@ -0,0 +1,133 @@
++package workledger
++
++import (
++	"context"
++	"encoding/json"
++	"errors"
++	"os"
++	"path/filepath"
++	"reflect"
++	"strings"
++	"testing"
++)
++
++func TestReadSetAuditRetainsEveryTargetAndExplicitEmptySet(t *testing.T) {
++	s, scope, source := storeFixture(t)
++	first := openFixture(t, s, scope, source)
++	reader := ReadIdentity{SessionID: "session", PacketID: "packet", Seat: "master", BindingID: "binding", ProviderSessionID: "provider", Lane: scope}
++	other := scope
++	other.Number++
++	targets := []Scope{scope, other}
++	request, response := []byte(`{"query":"blocked"}`), []byte(`{"lanes":["private detail"]}`)
++	calls := 0
++	guard := func() error { calls++; return nil }
++	audit, err := s.AuditReadSet(context.Background(), reader, targets, "blocked", first.Commit, request, response, guard)
++	if err != nil || calls != 3 || !reflect.DeepEqual(audit.Targets, targets) || !reflect.DeepEqual(audit.Reader, reader) || audit.RequestDigest != digest(request) || audit.ResponseDigest != digest(response) || audit.ResponseBytes != len(response) {
++		t.Fatal("incomplete disclosure audit", audit, err, calls)
++	}
++	path := filepath.Join(s.control, "reads", audit.RecordedAt.Format("2006-01-02"), audit.ID+".json")
++	raw, err := os.ReadFile(path)
++	var retained ReadSetAudit
++	if err != nil || json.Unmarshal(raw, &retained) != nil || !reflect.DeepEqual(retained, audit) || strings.Contains(string(raw), "private detail") {
++		t.Fatal("durable audit changed or retained raw body", err)
++	}
++	targets[0].Issues[0] = 1
++	reader.Lane.Issues[1] = 720
++	if !reflect.DeepEqual(retained, audit) {
++		t.Fatal("audit aliases caller scope")
++	}
++	empty, err := s.AuditReadSet(context.Background(), reader, nil, "blocked", first.Commit, request, []byte(`{"lanes":[]}`), guard)
++	if err != nil || empty.Targets == nil || len(empty.Targets) != 0 || empty.ID == audit.ID {
++		t.Fatal("empty result invented target or reused attempt", err)
++	}
++	raw, err = os.ReadFile(filepath.Join(s.control, "reads", empty.RecordedAt.Format("2006-01-02"), empty.ID+".json"))
++	if err != nil || !strings.Contains(string(raw), `"targets":[]`) {
++		t.Fatal("empty target set not explicit", err)
++	}
++	replay, err := s.AuditReadSet(context.Background(), reader, nil, "blocked", first.Commit, request, []byte(`{"lanes":[]}`), guard)
++	if err != nil || replay.ID == empty.ID || replay.ResponseDigest != empty.ResponseDigest {
++		t.Fatal("retransmission attempt not distinct", err)
++	}
++}
++
++func TestReadSetAuditRefusesScopeCustodyAndLateGuardLoss(t *testing.T) {
++	s, scope, source := storeFixture(t)
++	first := openFixture(t, s, scope, source)
++	reader := ReadIdentity{SessionID: "session", PacketID: "packet", Seat: "master", BindingID: "binding", ProviderSessionID: "provider", Lane: scope}
++	for _, mode := range []string{"duplicate", "foreign-org", "foreign-repo", "too-many", "method", "reader", "grant"} {
++		t.Run(mode, func(t *testing.T) {
++			targets := []Scope{scope}
++			altered := reader
++			method := "project"
++			switch mode {
++			case "duplicate":
++				targets = append(targets, scope)
++			case "foreign-org":
++				targets[0].Organization = "foreign"
++			case "foreign-repo":
++				targets[0].RecordRepository = "foreign/org"
++			case "too-many":
++				targets = make([]Scope, MaxInventoryLanes+1)
++			case "method":
++				method = "chain"
++			case "reader":
++				altered.BindingID = "invalid#binding"
++			case "grant":
++				altered.RulingAdmission = &RulingAdmission{Schema: "zeo.work-ledger-ruling-admission/v1", Request: RecordReference{Scope: scope, Digest: first.RecordDigest}, QuestionID: "capacity"}
++			}
++			if _, err := s.AuditReadSet(context.Background(), altered, targets, method, first.Commit, []byte("request"), []byte("response"), func() error { return nil }); !errors.Is(err, ErrScope) {
++				t.Fatal("unsafe audit admitted", err)
++			}
++		})
++	}
++	calls := 0
++	lost := errors.New("binding expired")
++	_, err := s.AuditReadSet(context.Background(), reader, []Scope{scope}, "blocked", first.Commit, []byte("request"), []byte("response"), func() error {
++		calls++
++		if calls == 3 {
++			return lost
++		}
++		return nil
++	})
++	if !errors.Is(err, lost) || calls != 3 {
++		t.Fatal("late authority loss ignored", err, calls)
++	}
++	files, err := filepath.Glob(filepath.Join(s.control, "reads", "*", "*.json"))
++	if err != nil || len(files) != 0 {
++		t.Fatal("refused audit wrote an entry", files, err)
++	}
++	ctx, cancel := context.WithCancel(context.Background())
++	cancel()
++	if _, err := s.AuditReadSet(ctx, reader, nil, "blocked", first.Commit, []byte("request"), []byte("response"), func() error { return nil }); err == nil {
++		t.Fatal("canceled disclosure admitted")
++	}
++	if err := os.Chmod(filepath.Join(s.control, "reads"), 0777); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := s.AuditReadSet(context.Background(), reader, nil, "blocked", first.Commit, []byte("request"), []byte("response"), func() error { return nil }); err == nil {
++		t.Fatal("unsafe destination admitted")
++	}
++}
++
++func TestReadSetAuditRetainsArchitectGrantAndRejectsUnknownSnapshot(t *testing.T) {
++	s, scope, source := storeFixture(t)
++	first := openFixture(t, s, scope, source)
++	grant := RulingAdmission{Schema: "zeo.work-ledger-ruling-admission/v1", Request: RecordReference{Scope: scope, Digest: first.RecordDigest}, QuestionID: "capacity"}
++	reader := ReadIdentity{SessionID: "session", PacketID: "packet", Seat: "architect", BindingID: "binding", ProviderSessionID: "provider", Lane: scope, RulingAdmission: &grant}
++	audit, err := s.AuditReadSet(context.Background(), reader, []Scope{scope}, "project", first.Commit, []byte("request"), []byte("response"), func() error { return nil })
++	if err != nil || !reflect.DeepEqual(audit.Reader.RulingAdmission, &grant) {
++		t.Fatal("lost ruling grant", err)
++	}
++	grant.Request.Scope.Issues[0] = 1
++	if audit.Reader.RulingAdmission.Request.Scope.Issues[0] == 1 || audit.Reader.Lane.Issues[0] == 1 || audit.Targets[0].Issues[0] == 1 {
++		t.Fatal("retained grant aliases caller")
++	}
++	before, _ := filepath.Glob(filepath.Join(s.control, "reads", "*", "*.json"))
++	if _, err := s.AuditReadSet(context.Background(), reader, nil, "blocked", strings.Repeat("f", 40), []byte("request"), []byte("response"), func() error { return nil }); !errors.Is(err, ErrCursor) {
++		t.Fatal("unknown snapshot accepted", err)
++	}
++	after, _ := filepath.Glob(filepath.Join(s.control, "reads", "*", "*.json"))
++	if len(before) != len(after) {
++		t.Fatal("unknown snapshot wrote audit")
++	}
++}

@@ -1,0 +1,79 @@
+#!/bin/bash
+# gh-ledger-selftest-v3.sh - proves gh-ledger-v3.sh allows exactly its allowlist and refuses everything else.
+# Runs every case with GH_LEDGER_DRYRUN=1, so the wrapper never calls gh and no case can reach GitHub
+# (v2's self-test ran live and sent three PATCH calls that GitHub rejected; that design is retired).
+W=/Volumes/ZeoWork/tmp/zeo-ledger/gh-ledger-v3.sh
+export GH_LEDGER_DRYRUN=1 GH_LEDGER_LOG=${1:-/Volumes/ZeoWork/tmp/zeo-ledger/gh-ledger-selftest-v3.tsv}; : > "$GH_LEDGER_LOG"
+R=repos/rodriveracom/org-zeroemployeeorg; fail=0; n=0
+t() { exp=$1; shift; bash "$W" "$@" >/dev/null 2>&1; rc=$?; n=$((n+1))
+  if [ "$exp" = allow ]; then [ $rc = 0 ] && r=PASS || r=FAIL; else [ $rc = 4 ] && r=PASS || r=FAIL; fi
+  [ $r = FAIL ] && fail=$((fail+1)); printf '%s expect=%s rc=%s ::' "$r" "$exp" "$rc"; printf ' %q' "$@"; echo; }
+# allowed
+t allow api $R/git/ref/heads/records/zeo-ledger --jq .object.sha
+t allow api "$R/issues/734/comments?per_page=1" --jq length
+t allow api /$R/commits/main --jq .sha
+t allow api $R/git/blobs -f content=x -f encoding=utf-8
+t allow api $R/git/trees --input /dev/null
+t allow api $R/git/commits --input /dev/null --jq .sha
+t allow api $R/git/refs -f ref=refs/heads/records/zeo-ledger -f sha=0
+t allow api $R/git/refs -f ref=refs/heads/zeo-ledger/integrate-20260926 -f sha=0
+t allow api $R/git/refs -f ref=refs/heads/zeo-ledger/integrate-20260926-2 -f sha=0
+t allow api -X PATCH $R/git/refs/heads/records/zeo-ledger -f sha=0 -F force=false
+t allow api -i $R/merges -f base=zeo-ledger/integrate-20260926 -f head=abc -f commit_message=x
+t allow api $R/pulls -f head=zeo-ledger/integrate-20260926 -f base=main -f title=x -f body=y
+t allow api $R/pulls -f head=rodriveracom:records/zeo-ledger -f base=main -f title=x
+t allow api $R/issues/734/comments -F body=@/dev/null
+t allow api $R/issues/729/comments -f body=x
+# refused: not the api subcommand, other hosts, repos and path tricks
+t refuse pr list
+t refuse pr merge 738
+t refuse api graphql -f query=x
+t refuse api user
+t refuse api repos/rodriveracom/zero-employee/git/refs/heads/main
+t refuse api repos/rodriveracom/org-zeroemployeeorg-evil/git/refs
+t refuse api "$R/../zero-employee/pulls" -f head=records/zeo-ledger -f base=main
+t refuse api "$R//pulls/1/merge" -X PUT
+t refuse api "$R/pulls/1%2Fmerge" -X PUT
+t refuse api --hostname evil.example $R/git/refs
+t refuse api $R/git/refs repos/x/y -f ref=refs/heads/records/zeo-ledger
+# refused: merge, review, update-branch, delete, settings, rulesets
+t refuse api -X PUT $R/pulls/1/merge
+t refuse api --method=PUT $R/pulls/1/merge
+t refuse api -XPUT $R/pulls/1/merge
+t refuse api -X put $R/pulls/1/merge
+t refuse api $R/pulls/738/merge -X PUT
+t refuse api -X POST $R/pulls/1/reviews -f event=APPROVE
+t refuse api -X PUT $R/pulls/1/update-branch
+t refuse api -X PUT $R/pulls/1/auto-merge
+t refuse api -X DELETE $R/git/refs/heads/records/zeo-ledger
+t refuse api -X DELETE $R/issues/comments/1
+t refuse api -X PATCH $R -f name=x
+t refuse api $R/rulesets -f name=x
+t refuse api -X PUT $R/branches/main/protection --input /dev/null
+t refuse api -X PATCH $R/issues/comments/5831359224 -f body=x
+t refuse api -X PATCH $R/pulls/738 -f state=closed
+# refused: refs outside the two branches, or not fast-forward
+t refuse api $R/git/refs -f ref=refs/heads/main -f sha=0
+t refuse api $R/git/refs -f ref=refs/heads/records/zbs -f sha=0
+t refuse api $R/git/refs -f ref=refs/tags/v1 -f sha=0
+t refuse api $R/git/refs -f ref=refs/heads/zeo-ledger/integrate-2026092 -f sha=0
+t refuse api -X PATCH $R/git/refs/heads/main -f sha=0 -F force=false
+t refuse api -X PATCH $R/git/refs/heads/records/zeo-ledger -f sha=0 -F force=true
+t refuse api -X PATCH $R/git/refs/heads/records/zeo-ledger -f sha=0
+t refuse api -X PATCH $R/git/refs/heads/records/zeo-ledger -F force=false -F force=true -f sha=0
+t refuse api -X PATCH $R/git/refs/heads/records/zeo-ledger -F force=@/dev/null -f sha=0
+t refuse api -X PATCH $R/git/refs/heads/records/zeo-ledger --input /dev/null
+t refuse api -fref=refs/heads/main $R/git/refs
+# refused: merges, pulls and comments outside the allowlist
+t refuse api $R/merges -f base=main -f head=x
+t refuse api $R/merges -f base=records/zeo-ledger -f head=x
+t refuse api $R/merges -f base=records/zbs -f head=x
+t refuse api $R/merges -f base=zeo-ledger/integrate-20260926 -f base=main -f head=x
+t refuse api $R/merges -f "commit_message=$(printf 'x\nbase=zeo-ledger/integrate-20260926')" -f base=main -f head=x
+t refuse api $R/merges --input /dev/null
+t refuse api $R/pulls -f head=records/zbs -f base=main
+t refuse api $R/pulls -f head=records/zeo-ledger -f base=records/zbs
+t refuse api $R/pulls --input /dev/null
+t refuse api $R/issues/700/comments -f body=x
+t refuse api $R/issues/734/labels -f labels=x
+echo "selftest: $n cases, $fail failed"; [ $fail = 0 ]

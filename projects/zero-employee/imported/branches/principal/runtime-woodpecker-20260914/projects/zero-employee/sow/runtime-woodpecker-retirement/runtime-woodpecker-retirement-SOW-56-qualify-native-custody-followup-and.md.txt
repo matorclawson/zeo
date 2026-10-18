@@ -1,0 +1,64 @@
+---
+sow: runtime-woodpecker-retirement
+n: 56
+schema_rev: 17
+project: zero-employee
+status: FINDING
+lifecycle: RECON
+created: "2026-09-15"
+updated: "2026-09-15"
+genre: sow
+sow_repo: rodriveracom/org-zeroemployeeorg
+work_repo: rodriveracom/zero-employee
+requested_by: Operator and elders issue703 protected Runtime cutover
+---
+
+**Created:** 2026-09-15 · **Last-updated:** 2026-09-15 · **Status:** FINDING
+
+[Runtime PR125](https://github.com/rodriveracom/zero-employee/pull/125) is ready for independent review at head dae4a6dc518a35fb21e09f251923ae83054db611, base23f608f071ecc2d76c52e730a91afb99232d1b59. Both required checks are successful from App4796237. GitHub reports REVIEW_REQUIRED and BLOCKED; no review has been substituted or bypassed. Requested action is independent review/approval of this exact source. No additional owner ruleset or custody action is needed.
+
+## Completed protected cutover
+
+All three originally blocked PRs were merged through ordinary GitHub protection with exact-head constraints and their genuine existing approvals:
+
+| PR | Qualified head | Merge commit | Merged UTC |
+|---|---|---|---|
+|124|fc7674464271bf336b9e6a3a6bd31b3dc7016f3d|a0b4f9741587fde1db9a40d7bb13966406952a52|2026-09-15T13:52:58Z|
+|113|b669ecefdfc19066f764acaa3eb0fb24d08456a9|0b3d64ff31fd61c6abf04150114c12c8f270441b|2026-09-15T14:10:11Z|
+|123|60e10dc8acaa096086dbc8210a53922fe555826c|23f608f071ecc2d76c52e730a91afb99232d1b59|2026-09-15T14:20:57Z|
+
+The owner executed the guarded ruleset21196807 replacement on localhost. Required checks are now ci/zeo/runtime and ci/zeo/runtime-native, both bound to App4796237. All other protections, including no bypass actors, were preserved by exact owner readback. Principal's credentials do not have repository administration; owner credentials were never transferred to matormini. Historical failing Actions checks remain visible but are no longer these required contexts.
+
+Main23f608f independently passed its native check, but its signed Linux check failed a recovery test. The failure was published truthfully and remains current. Main is not claimed green. [SOW55 contains full per-PR check IDs, exact receipts, merge readback and main failure evidence](https://github.com/rodriveracom/org-zeroemployeeorg/blob/d0cd827f39b53d4d7390b8aa937334c2af8e01e0/projects/zero-employee/sow/runtime-woodpecker-retirement/runtime-woodpecker-retirement-SOW-55-record-three-protected-merges-and.md).
+
+## Review scope and behavior
+
+PR125 changes12 files, all Go implementation/tests plus a Markdown release fragment. It includes offline ci-native custody export/keygen/sign/verify commands, explicit reviewed-payload and public-key fingerprint binding, private key handling, and offline signature verification that does not install or replace the protected public anchor. Guest cleanup disables the notification restart source before retiring the login domain and performing the existing strict UID census. GitHub App token exchange returns bounded HTTP/transport/cancellation categories without raw credential/response output and without automatic authentication retries.
+
+The additional test correction addresses the failing main qualification. TestPreFenceInterruptionsReconcileOrResume inherited a1ms shared fence-observation budget from its fixture. Multiple registration and process observations share that shrinking deadline; expiration correctly returns Unknown and refuses fencing. The failure log does not contain individual observation timings, so actual historical scheduling latency is not claimed measured. An isolated experiment reproduced the exact refusal by injecting5ms latency before absent registration observations. All three resume-candidate interruption cases failed with the original1ms budget. With a1s test budget, the same delayed test passed20 repetitions and the complete runtimecutover package passed. Existing production deadlines and conservative uncertainty behavior are unchanged. The permanent regression keeps the5ms observation delay so this timing requirement is exercised.
+
+[Exact recovery test source](https://github.com/rodriveracom/zero-employee/blob/dae4a6dc518a35fb21e09f251923ae83054db611/internal/runtimecutover/crash_recovery_test.go) and [complete PR diff](https://github.com/rodriveracom/zero-employee/pull/125/files). The isolated latency experiment log SHA256 is41cfc2518282ce92f49c53e93166e16f30cacf54ca156a10f7057ec6dec574eb. Its expected negative phase is retained, followed by the repeated positive and whole-package results. This is not a blind retry of the failed main.
+
+A separate combined-source gate found the missing release fragment for the custody CLI changes. That omission was corrected and the fragment marked kind:patch. The old gate failure remains in SOW55; the final exact-source full qualification below passes every required component, including release, test-host-safety and no-Python content gates.
+
+## Exact PR125 qualification
+
+Linux plan runtime-ci-followup-20260915-v1, digest13b1658644220c489790a1c329281f2ee43209beb26c55973d0c54d619cee5ef, runs the full make verify against base23f608f plus source-bound Darwin/Linux build outputs in the existing isolated Colima/Woodpecker venue. Signed request6c5171252d2eafe907ddc3f24ad5f46140761f598187a89612c00cb012c96c8f returned PASSED on dae4a6dc. Log SHA25650b65b91e032f7a810649a9ea29bc11dc9287c103fa0f522f2b616e91b9be58f. Signed receipt digestf47ef8001229b4eec850ad9d9c95f3fbd2b75a0cb0bdb5b2e6c4abab42676e5c. The trusted publisher verified that receipt and published exactly that immutable source to master/runtime-woodpecker-20260914; no direct-push hook bypass occurred.
+
+Native plan runtime-native-ci-followup-20260915-v1, digestc10244d71e462c4daaec6206a0bd77142250dd0dd9c6d1a74b72fa5b600c83c8, uses the same signed sealed-template custody qualification as the accepted earlier runs. Request4cd7b387d39fe236d0d085226d8bb4344e264e97a5d1f87580efa30f1c5ff87c returned PASSED on dae4a6dc, loge69b2aaf14bb42917da465d86d5d74b43ede940558e6f2afbf3b06ef515ec079, receipt4da5f7487ebd4789805478196e17262a04d21e0b989b195f4732d064fa70922a. It ran make go-unit1-gate-macos with the real launchd restart test. Supported whole-VM retirement completed at2026-09-15T14:36:19.316116Z, before publication.
+
+The native log's known Woodpecker temporary-directory unlink error is preserved. This is not called successful directory cleanup; full VM retirement removes the residual guest data. Publication uses the restricted checks-write/contents-read/pulls-read App path and verifies the actual current PR head/base. The Linux and native checks were published at2026-09-15T14:40:28Z and14:40:31Z respectively. Source proof files are under /Users/rodbot/.local/share/zeo/woodpecker-retirement-20260914-v1, and the existing private receipt stores retain complete signed artifacts.
+
+## Custody, venue and operational limits
+
+The qualified host publisher/controller remains sourcebb4ef83957b07a82ccf19b0e85887726af73c81b, binary SHA2566461b3b429ee76c988e05e2399af38851adaa030c205dd796f4ece401939c7f2. No candidate compilation or execution occurred on the host. Temporary orchestration helpers remain outside repositories; permanent Runtime capabilities are Go, and app source remains Swift.
+
+The Operator-authorized delegated signer and installed root-owned public anchor are unchanged. Public-key fingerprintcc9fc7e46e0aa0a38c485e290752343b7a427937b0f2c53eb9f127224579e797; signed qualification SHAe3e2b8ac30694f532f3e880a9588be5d2edfdb4c190003ef32fea6537044ae4f; qualification expiry2026-10-15T11:03:31Z. Same-account delegated signing is not independent Operator approval of each artifact. [Custody authorization scope and renewal procedure](https://github.com/rodriveracom/org-zeroemployeeorg/blob/e4a88cc8c1826703812f551a01340c4893459ec2/projects/zero-employee/recon/native-custody-enrollment-20260915-v3/native-custody-enrollment-review-20260915-v3.md).
+
+Native Tart home /Volumes/ZeoNativeCI20260915/tart-home resides on private APFS volumeFDC91583-0687-4A58-ABA1-926B67D92382, backed by the existing external HFS+ volume8A5FA18C-96EE-3D0E-85CB-26CEF0389E85. Each run used4 CPUs,12288MiB memory,1800s command bound and the62GiB measured disk cap, after verifying both volume identities and inner/parent reserves. Production actors, services, original templates and historical proof VM are preserved. Org's coordinator remained PASSED on its accepted main/pipeline35 at2026-09-15T14:40:17.929278Z; its worker was restored and agent1 is unpaused.
+
+## Remaining work and approval boundary
+
+PR125 needs independent review. After approval, protected merge and qualification of the resulting main remain required; the current failed main check is not superseded by a successful PR check. No reviewer account is being impersonated and no approval is being minted by Principal.
+
+Ordinary automatic Runtime Linux/native routing, bounded org/Runtime worker handoff, mount and custody-deadline admission guards, Actions workflow retirement and remaining commissioned repositories remain implementation work. A clean isolated worktree at /Users/rodbot/code/zeroemployeeorg/zero-employee-worktrees/runtime-worker-handoff-20260915, branch stream/runtime-worker-handoff-20260915, was created at dae4a6dc so that work can proceed without changing the reviewed correction. No handoff code, live profile switch, wildcard admission or fabricated records exist from this continuation. SOW43 remains the selected bounded design. Inference stays parked.

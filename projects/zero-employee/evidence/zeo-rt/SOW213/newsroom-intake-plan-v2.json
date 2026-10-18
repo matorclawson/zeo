@@ -1,0 +1,67 @@
+{
+  "spec": "rt-product-principal-preparation-draft/v2",
+  "status": "PROPOSED_NOT_PROVISIONED",
+  "created": "2026-10-11",
+  "product": "Newsroom intake",
+  "principal": {
+    "kind": "app",
+    "proposed_name": "zeonewsroom-intake",
+    "adopted_principal_id": null,
+    "incarnation": null,
+    "os_bindings": [],
+    "device_grants": []
+  },
+  "service_account": {
+    "proposed_name": "zs-newsroom-intake",
+    "prefix_status": "RT proposal for a service, not the za actor namespace",
+    "host_id": null,
+    "host_incarnation": null,
+    "uid": null,
+    "gid": null,
+    "account_incarnation": null,
+    "home": null,
+    "actual_created": false,
+    "local_name_check": "matormini dscl record read returned eDSRecordNotFound; not an allocation or another host's census"
+  },
+  "transport": {
+    "github": "own OS identity through the Door",
+    "door_socket": null,
+    "door_grant_location": "protected Door custody, not the intake account",
+    "remote": "adopted host authenticator, host incarnation and authenticated channel required; never a UID or label alone"
+  },
+  "read_role": {
+    "status": "Operator choice relayed by Architect; concrete enrolment still absent",
+    "app_owner": "rodriveracom",
+    "app_id": null,
+    "installation_id": null,
+    "initial_repository": "rodriveracom/profrod-site",
+    "initial_repository_id": null,
+    "future_repository": "rasa.community, exact owner/name and numeric pins still needed before addition",
+    "permissions": {"contents": "read", "pull_requests": "read", "checks": "read", "statuses": "read", "metadata": "read"},
+    "operations": ["github.pr.list", "github.ref.read", "github.contents.read", "github.pr.read", "github.checks.read"],
+    "key_custody": "protected holder only"
+  },
+  "database": {
+    "preferred_authentication": "local Unix socket peer",
+    "database": "zeonewsroom",
+    "role": "zeonewsroom_intake",
+    "socket_directory": null,
+    "mapping": "exact zs-newsroom-intake to zeonewsroom_intake, only after account adoption",
+    "migration_and_grant_owner": "zeonewsroom and database owner",
+    "credential_required_for_preferred_route": false,
+    "host_constraint": "peer requires the database on the selected service host; other placement needs a separately specified authenticated route"
+  },
+  "release": {"status": "Newsroom S1 and PR8 not built/released", "tag": null, "wheel_sha256": null, "lock_sha256": null, "executable": null, "configuration_sha256": null},
+  "unit": {"domain": "system", "proposed_label": "com.zeroemployeeorg.zeonewsroom.intake", "plist_sha256": null, "umask_decimal": 63, "installed": false},
+  "messenger": {"proposed_sender": "zeonewsroom-intake", "registration": null, "wake_or_service_delivery_route": null},
+  "health": {"process_presence_is_responsiveness": false, "last_successful_cycle_is_editorial_progress": false, "actual_collector_wired": false},
+  "operator_acts": [
+    "Select the service host and adopt the typed app and proposed service-account name; record actual host and account incarnations.",
+    "Authorise a concrete reviewed service-account creation procedure; its collision checks allocate actual UID/GID and private owned paths without reusing an actor tuple. No provisioner command is claimed available today.",
+    "Adopt the measured OS binding after isolation and kernel peer-identity readbacks, then list this app in the adopted Door may_act_for record.",
+    "Confirm/create the read-only services App under rodriveracom and its profrod-site-only installation, record numeric pins and enrol its private key directly into protected holder custody. Do not supply it to an actor or intake process.",
+    "Adopt the read-role binding; enrol/qualify a protected Door grant if no qualified one exists. The GitHub-only intake needs no separate Broker bearer or Keychain credential.",
+    "After the product's signed release and reviewed database grants exist, install immutable release/config/system unit through the qualified release path; register its Messenger sender and bounded health input.",
+    "Start only after qualified Door/holder and product readbacks pass; verify allowed reads, denied wrong principal and unlisted repository, bounded health and normal stop/restart. Account creation alone grants no provider access."
+  ]
+}

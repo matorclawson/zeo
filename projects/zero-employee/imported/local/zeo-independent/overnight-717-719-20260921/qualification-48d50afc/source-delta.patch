@@ -1,0 +1,291 @@
+diff --git a/internal/inferenceadapter/adapter.go b/internal/inferenceadapter/adapter.go
+index 1d5b9464..294d5770 100644
+--- a/internal/inferenceadapter/adapter.go
++++ b/internal/inferenceadapter/adapter.go
+@@ -92,6 +92,10 @@ func (a *Adapter) Close() { a.client.CloseIdleConnections() }
+ type Result struct {
+ 	Content      string
+ 	OutputTokens int
++	// Optional provider-reported counts. Nil is unknown, distinct from an
++	// explicit zero and from the worker's independently measured prompt count.
++	InputTokens  *int `json:",omitempty"`
++	TotalTokens  *int `json:",omitempty"`
+ 	FinishReason string
+ 	// Private generation custody only; never part of a selected evidence map.
+ 	Reasoning string `json:",omitempty"`
+diff --git a/internal/inferenceadapter/response.go b/internal/inferenceadapter/response.go
+index 1a8b35f0..42e94665 100644
+--- a/internal/inferenceadapter/response.go
++++ b/internal/inferenceadapter/response.go
+@@ -6,8 +6,8 @@ import (
+ )
+ 
+ // decodeResponse validates every object on the consumed path with exact names,
+-// duplicate detection and required fields. Only the listed optional telemetry
+-// envelopes are accepted; their JSON values are discarded without interpretation.
++// duplicate detection and required fields. Optional input/total token counts
++// retain explicit absence. Other listed telemetry envelopes remain opaque.
+ // In particular, token counts hidden inside telemetry cannot replace usage's
+ // required completion_tokens. Unknown fields fail closed at consumed objects.
+ func decodeResponse(raw []byte, limit int, credential string) (Result, error) {
+@@ -52,7 +52,22 @@ func decodeEvidenceResponse(raw []byte, limit int, credential string, reasoningE
+ 		tokens < 1 || tokens > limit {
+ 		return Result{}, ErrBackend
+ 	}
++	var inputTokens, totalTokens *int
++	for name, target := range map[string]**int{"prompt_tokens": &inputTokens, "total_tokens": &totalTokens} {
++		if raw, present := usage[name]; present {
++			var count int
++			if !integer(raw, &count) || count < 0 {
++				return Result{}, ErrBackend
++			}
++			*target = &count
++		}
++	}
++	// Subtraction avoids overflowing when checking a provider-supplied sum.
++	// Total-only telemetry does not manufacture a measured/reported input count.
++	if totalTokens != nil && (*totalTokens < tokens || (inputTokens != nil && *totalTokens-tokens != *inputTokens)) {
++		return Result{}, ErrBackend
++	}
+ 	// Preserve nonempty content byte-for-byte, including surrounding whitespace.
+ 	// Empty/whitespace-only content is a refusal, not an ordinary successful result.
+-	return Result{Content: content, OutputTokens: tokens, FinishReason: finish, Reasoning: reasoning}, nil
++	return Result{Content: content, OutputTokens: tokens, InputTokens: inputTokens, TotalTokens: totalTokens, FinishReason: finish, Reasoning: reasoning}, nil
+ }
+diff --git a/internal/inferenceadapter/response_test.go b/internal/inferenceadapter/response_test.go
+index 7174259e..a0fbc669 100644
+--- a/internal/inferenceadapter/response_test.go
++++ b/internal/inferenceadapter/response_test.go
+@@ -75,14 +75,32 @@ func TestResponseConsumedFieldsAreExactAndPresent(t *testing.T) {
+ func TestResponsePermittedTelemetryCannotChangeResult(t *testing.T) {
+ 	for _, finish := range []string{"stop", "length"} {
+ 		t.Run(finish, func(t *testing.T) {
+-			// Optional telemetry is opaque and discarded, including embedded names
+-			// that resemble consumed fields. Only usage's exact count is consumed.
++			// Nested telemetry cannot override the exact top-level usage counts.
+ 			response := `{"id":"test","object":"chat.completion","created":1,"model":"candidate","system_fingerprint":"pin","timings":{"completion_tokens":2000},"choices":[{"index":0,"logprobs":null,"message":{"role":"assistant","content":"  evidence\n"},"finish_reason":"` + finish + `"}],"usage":{"completion_tokens":1,"prompt_tokens":36,"total_tokens":37,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":0}}}`
+ 			a, _ := fixture(t, func(w http.ResponseWriter, _ *http.Request) { io.WriteString(w, response) })
+ 			r, err := a.Generate(context.Background(), []byte(validInput), 16)
+-			if err != nil || r.Content != "  evidence\n" || r.OutputTokens != 1 || r.FinishReason != finish {
++			if err != nil || r.Content != "  evidence\n" || r.OutputTokens != 1 || r.FinishReason != finish || r.InputTokens == nil || *r.InputTokens != 36 || r.TotalTokens == nil || *r.TotalTokens != 37 {
+ 				t.Fatal(r, err)
+ 			}
+ 		})
+ 	}
+ }
++
++func TestResponseUsagePreservesMissingAndExplicitCounts(t *testing.T) {
++	for _, counts := range []string{"", `,"prompt_tokens":0`, `,"total_tokens":10`, `,"prompt_tokens":9,"total_tokens":10`} {
++		response := strings.Replace(validResponse, `"completion_tokens":1`, `"completion_tokens":1`+counts, 1)
++		result, err := decodeResponse([]byte(response), 16, "secret")
++		if err != nil {
++			t.Fatal(err)
++		}
++		if (result.InputTokens != nil) != strings.Contains(counts, "prompt_tokens") || (result.TotalTokens != nil) != strings.Contains(counts, "total_tokens") {
++			t.Fatal("missing usage became an inferred count", result)
++		}
++		if counts == `,"prompt_tokens":0` && *result.InputTokens != 0 {
++			t.Fatal("explicit zero lost")
++		}
++	}
++	for _, counts := range []string{`,"prompt_tokens":null`, `,"prompt_tokens":-1`, `,"prompt_tokens":1.5`, `,"prompt_tokens":"2"`, `,"total_tokens":0`, `,"total_tokens":null`, `,"prompt_tokens":9,"total_tokens":9`, `,"prompt_tokens":9,"prompt_tokens":0`, `,"Prompt_Tokens":9`, `,"total_tokens":99999999999999999999999999`} {
++		assertResponseRefused(t, strings.Replace(validResponse, `"completion_tokens":1`, `"completion_tokens":1`+counts, 1))
++	}
++}
+diff --git a/internal/lifecycle/evidence_generation.go b/internal/lifecycle/evidence_generation.go
+index e6b2b3ce..b7a67a38 100644
+--- a/internal/lifecycle/evidence_generation.go
++++ b/internal/lifecycle/evidence_generation.go
+@@ -77,6 +77,9 @@ func (w *EvidenceWorker) authorizeGeneration(j EvidenceJob) error {
+ }
+ 
+ type evidenceGenerationRecord struct {
++	SchemaVersion      int                      `json:"schema_version,omitempty"`
++	RequestSHA256      string                   `json:"request_sha256,omitempty"`
++	ProfileSHA256      string                   `json:"profile_sha256,omitempty"`
+ 	Ordinal            int                      `json:"ordinal"`
+ 	Phase              string                   `json:"phase"`
+ 	StartedAt          time.Time                `json:"started_at"`
+@@ -136,7 +139,8 @@ func runRetainedGenerationsWithAdmission(ctx context.Context, request []byte, di
+ 			phase = "warm-after-prior-generation"
+ 		}
+ 		var start time.Time
+-		record := evidenceGenerationRecord{Ordinal: ordinal, Phase: phase, OutputLimit: profile.outputTokenLimit()}
++		requestSum := sha256.Sum256(request)
++		record := evidenceGenerationRecord{SchemaVersion: 1, RequestSHA256: hex.EncodeToString(requestSum[:]), ProfileSHA256: profile.Digest(), Ordinal: ordinal, Phase: phase, OutputLimit: profile.outputTokenLimit()}
+ 		name := fmt.Sprintf("generation-%02d", ordinal)
+ 		commits := 0
+ 		var intentErr error
+diff --git a/internal/lifecycle/evidence_usage.go b/internal/lifecycle/evidence_usage.go
+new file mode 100644
+index 00000000..d01397c0
+--- /dev/null
++++ b/internal/lifecycle/evidence_usage.go
+@@ -0,0 +1,44 @@
++package lifecycle
++
++import (
++	"crypto/sha256"
++	"encoding/hex"
++	"encoding/json"
++	"path/filepath"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/processidentity"
++)
++
++// This is a measured input count from the owned pinned engine, not provider
++// billing telemetry or a settlement receipt. It never authorizes a refund.
++type evidencePromptMeasurement struct {
++	SchemaVersion int                      `json:"schema_version"`
++	JobID         string                   `json:"job_id"`
++	GrantID       string                   `json:"grant_id"`
++	AttemptID     string                   `json:"attempt_id"`
++	InputSHA256   string                   `json:"input_sha256"`
++	RequestSHA256 string                   `json:"request_sha256"`
++	ProfileSHA256 string                   `json:"profile_sha256"`
++	Engine        processidentity.Identity `json:"engine"`
++	MeasuredAt    time.Time                `json:"measured_at"`
++	Tokens        int                      `json:"tokens"`
++	Limit         int                      `json:"limit"`
++	OutputLimit   int                      `json:"output_limit"`
++}
++
++// The worker calls this only after authenticated template/token measurement.
++// Recheck the exact retained incarnation before making the measurement durable.
++// Exclusive publication prevents a later count from replacing old evidence.
++func retainEvidencePromptMeasurement(dir string, job EvidenceJob, profile EvidenceProfile, request []byte, count int) error {
++	if !validEvidenceJobID(job.ID) || job.AccountingClosed || job.Ownership == nil || job.Ownership.Engine == nil || job.Execution == nil || job.Execution.ProfileSHA256 != profile.Digest() || !validEvidenceDigest(job.RequestSHA256) || count < 1 || count > 6144 || len(request) == 0 || processidentity.Verify(*job.Ownership.Engine) != nil {
++		return ErrEvidenceAuthority
++	}
++	sum := sha256.Sum256(request)
++	record := evidencePromptMeasurement{SchemaVersion: 1, JobID: job.ID, GrantID: job.Ownership.GrantID, AttemptID: job.Ownership.AttemptID, InputSHA256: job.RequestSHA256, RequestSHA256: hex.EncodeToString(sum[:]), ProfileSHA256: job.Execution.ProfileSHA256, Engine: *job.Ownership.Engine, MeasuredAt: time.Now().UTC(), Tokens: count, Limit: 6144, OutputLimit: profile.outputTokenLimit()}
++	raw, err := json.Marshal(record)
++	if err != nil {
++		return err
++	}
++	return writeEvidenceGenerationIntent(filepath.Join(dir, "prompt-budget.json"), raw)
++}
+diff --git a/internal/lifecycle/evidence_usage_test.go b/internal/lifecycle/evidence_usage_test.go
+new file mode 100644
+index 00000000..da7232dd
+--- /dev/null
++++ b/internal/lifecycle/evidence_usage_test.go
+@@ -0,0 +1,55 @@
++package lifecycle
++
++import (
++	"bytes"
++	"crypto/sha256"
++	"encoding/json"
++	"fmt"
++	"os"
++	"path/filepath"
++	"testing"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/processidentity"
++)
++
++func TestEvidencePromptMeasurementPreservesExactAttemptAndRefusesReplacement(t *testing.T) {
++	child := ownedChild(t)
++	identity, err := processidentity.Observe(child.Process.Pid)
++	if err != nil {
++		t.Fatal(err)
++	}
++	profile := EvidenceProfile{OutputTokens: 512}
++	job := ownedJob("measured-job")
++	job.Execution = &EvidenceExecution{ProfileSHA256: profile.Digest()}
++	job.Ownership = &EvidenceOwnership{GrantID: "grant-one", AttemptID: "attempt-one", Engine: &identity}
++	dir := t.TempDir()
++	wire := []byte("exact admitted request bytes")
++	if err := retainEvidencePromptMeasurement(dir, job, profile, wire, 123); err != nil {
++		t.Fatal(err)
++	}
++	path := filepath.Join(dir, "prompt-budget.json")
++	before, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	var record evidencePromptMeasurement
++	if json.Unmarshal(before, &record) != nil || record.JobID != job.ID || record.AttemptID != job.Ownership.AttemptID || record.GrantID != job.Ownership.GrantID || record.Engine != identity || record.Tokens != 123 || record.InputSHA256 != job.RequestSHA256 || record.RequestSHA256 != fmt.Sprintf("%x", sha256.Sum256(wire)) || record.ProfileSHA256 != profile.Digest() || record.MeasuredAt.IsZero() {
++		t.Fatal("measurement attribution lost", record)
++	}
++	for _, count := range []int{123, 124, 0, 6145} {
++		if err := retainEvidencePromptMeasurement(dir, job, profile, wire, count); err == nil {
++			t.Fatal("retained measurement replaced", count)
++		}
++	}
++	after, err := os.ReadFile(path)
++	if err != nil || !bytes.Equal(before, after) {
++		t.Fatal("refusal changed measurement", err)
++	}
++	if err := child.Process.Kill(); err != nil {
++		t.Fatal(err)
++	}
++	_ = child.Wait()
++	if err := retainEvidencePromptMeasurement(t.TempDir(), job, profile, wire, 123); err == nil {
++		t.Fatal("absent incarnation produced measurement")
++	}
++}
+diff --git a/internal/lifecycle/evidence_worker.go b/internal/lifecycle/evidence_worker.go
+index 43811bd2..aaa98999 100644
+--- a/internal/lifecycle/evidence_worker.go
++++ b/internal/lifecycle/evidence_worker.go
+@@ -375,7 +375,7 @@ func (w *EvidenceWorker) execute(parent context.Context, j EvidenceJob) (resultE
+ 		}
+ 		count, err := adapter.PromptTokens(ctx, request, 6144)
+ 		if err == nil {
+-			if err := atomicJSON(filepath.Join(dir, "prompt-budget.json"), map[string]int{"tokens": count, "limit": 6144, "output_limit": w.Profile.outputTokenLimit()}); err != nil {
++			if err := retainEvidencePromptMeasurement(dir, jobs[j.ID], w.Profile, request, count); err != nil {
+ 				return err
+ 			}
+ 			break
+diff --git a/internal/lifecycle/review_generation_test.go b/internal/lifecycle/review_generation_test.go
+index 74e2afa0..77e44829 100644
+--- a/internal/lifecycle/review_generation_test.go
++++ b/internal/lifecycle/review_generation_test.go
+@@ -8,6 +8,7 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
++	"reflect"
+ 	"strings"
+ 	"testing"
+ 
+@@ -41,6 +42,10 @@ func TestReviewGenerationRetainsRejectedOutputAndNeverReplaysIntent(t *testing.T
+ 				generationErr = inferenceadapter.ErrBackend
+ 				errorWant = generationErr
+ 			}
++			if mode != "transport-failure" {
++				inputTokens, totalTokens := 29, 130
++				generated.InputTokens, generated.TotalTokens = &inputTokens, &totalTokens
++			}
+ 			dir := t.TempDir()
+ 			digest, _ := input.Digest()
+ 			calls := 0
+@@ -67,11 +72,24 @@ func TestReviewGenerationRetainsRejectedOutputAndNeverReplaysIntent(t *testing.T
+ 			if err := json.Unmarshal(data, &retained); err != nil {
+ 				t.Fatal(err)
+ 			}
++			profile := EvidenceProfile{ReviewModelID: input.Input.ModelID, OutputTokens: 512}
++			wire, err := reviewartifact.BuildWithOutputLimit(input, profile.outputTokenLimit())
++			if err != nil {
++				t.Fatal(err)
++			}
++			intentBytes, err := os.ReadFile(filepath.Join(dir, "generation-01-intent.json"))
++			if err != nil {
++				t.Fatal(err)
++			}
++			var intent evidenceGenerationRecord
++			if json.Unmarshal(intentBytes, &intent) != nil || retained.SchemaVersion != 1 || retained.RequestSHA256 != fmt.Sprintf("%x", sha256.Sum256(wire)) || retained.ProfileSHA256 != profile.Digest() || intent.RequestSHA256 != retained.RequestSHA256 || intent.ProfileSHA256 != retained.ProfileSHA256 || !intent.StartedAt.Equal(retained.StartedAt) {
++				t.Fatal("generation lost request/profile binding")
++			}
+ 			if mode == "transport-failure" {
+ 				if retained.Result != nil || retained.ResultSHA256 != "" {
+ 					t.Fatal("unknown transport response became observed zero usage", retained)
+ 				}
+-			} else if retained.Result == nil || *retained.Result != generated || retained.ResultSHA256 == "" {
++			} else if retained.Result == nil || !reflect.DeepEqual(*retained.Result, generated) || retained.ResultSHA256 == "" {
+ 				t.Fatal("rejected generation evidence lost", retained)
+ 			}
+ 			if retained.StructurallyValid != (mode == "unable") {

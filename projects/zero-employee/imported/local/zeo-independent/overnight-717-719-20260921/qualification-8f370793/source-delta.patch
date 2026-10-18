@@ -1,0 +1,363 @@
+diff --git a/docs/work-ledger-lane-query.md b/docs/work-ledger-lane-query.md
+index 367a85cc..4c3fceef 100644
+--- a/docs/work-ledger-lane-query.md
++++ b/docs/work-ledger-lane-query.md
+@@ -47,3 +47,13 @@ This is one charter's lane view, not organization-wide discovery, a blocked-work
+ query or the final lifecycle projection. The runtime boot consumer, scheduled
+ distillation packages, doctrine selection and measured complete boot-read bound
+ remain separate work. Bounded metadata alone does not prove those requirements.
++
++Lane validation also checks additions in the selected commit's complete Git
++ancestry against the current validated record blobs. Deleting an entire lane
++or a tail cannot turn retained history into an empty or shorter valid response.
++This applies to appends as well as reads and referenced lanes. Shallow or
++unavailable ancestry refuses; replacement objects, grafts and commit-graph
++shortcuts cannot hide additions. A full offline clone needs no network fetch.
++The check proves preservation at that selected snapshot, not remote freshness
++or organization-wide scope discovery. It does not claim that no intermediate
++commit ever modified and later restored a record.
+diff --git a/internal/workledger/git_store.go b/internal/workledger/git_store.go
+index 6bbb8ec5..69810695 100644
+--- a/internal/workledger/git_store.go
++++ b/internal/workledger/git_store.go
+@@ -480,13 +480,13 @@ func (s *GitStore) withLaneIndexRaw(ctx context.Context, head string, scope Scop
+ 	}
+ 	defer db.Close()
+ 	db.SetMaxOpenConns(1)
+-	if _, err := db.ExecContext(ctx, `CREATE TABLE records(seq INTEGER PRIMARY KEY CHECK(seq>0), digest TEXT UNIQUE NOT NULL, previous TEXT NOT NULL, operation TEXT UNIQUE NOT NULL, path TEXT NOT NULL, seconds INTEGER NOT NULL, nanos INTEGER NOT NULL, rev INTEGER NOT NULL, kind TEXT NOT NULL, sow_previous TEXT NOT NULL, transaction_id TEXT NOT NULL, ordinal INTEGER NOT NULL)`); err != nil {
++	if _, err := db.ExecContext(ctx, `CREATE TABLE records(seq INTEGER PRIMARY KEY CHECK(seq>0), digest TEXT UNIQUE NOT NULL, previous TEXT NOT NULL, operation TEXT UNIQUE NOT NULL, path TEXT NOT NULL, seconds INTEGER NOT NULL, nanos INTEGER NOT NULL, rev INTEGER NOT NULL, kind TEXT NOT NULL, sow_previous TEXT NOT NULL, transaction_id TEXT NOT NULL, ordinal INTEGER NOT NULL, git_blob TEXT NOT NULL)`); err != nil {
+ 		return nil, nil, ErrStore
+ 	}
+ 	prefix := fmt.Sprintf("%s-SOW-%02d-", scope.Stream, scope.Number)
+ 	eventPrefix := fmt.Sprintf("%s-EVENT-%02d-", scope.Stream, scope.Number)
+ 	dir := filepath.ToSlash(filepath.Join("projects", scope.Project, "sow", scope.Stream))
+-	insert := func(path string, data []byte) error {
++	insert := func(path, blob string, data []byte) error {
+ 		record, err := ReadRecord(s.root, scope, path, data)
+ 		if err != nil || record.Envelope.RequestDigest == "" || record.Envelope.Sequence > math.MaxInt64 {
+ 			return ErrRecord
+@@ -511,7 +511,7 @@ func (s *GitStore) withLaneIndexRaw(ctx context.Context, head string, scope Scop
+ 			}
+ 			sowPrevious = record.Envelope.sowPredecessor()
+ 		}
+-		_, err = db.ExecContext(ctx, `INSERT INTO records VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`, record.Envelope.Sequence, record.Digest, record.Envelope.Previous, record.Envelope.OperationID, path, record.Envelope.RecordedAt.Unix(), record.Envelope.RecordedAt.Nanosecond(), rev, record.Envelope.Kind, sowPrevious, transaction, ordinal)
++		_, err = db.ExecContext(ctx, `INSERT INTO records VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)`, record.Envelope.Sequence, record.Digest, record.Envelope.Previous, record.Envelope.OperationID, path, record.Envelope.RecordedAt.Unix(), record.Envelope.RecordedAt.Nanosecond(), rev, record.Envelope.Kind, sowPrevious, transaction, ordinal, blob)
+ 		if err != nil {
+ 			return ErrRecord
+ 		}
+@@ -528,7 +528,7 @@ func (s *GitStore) withLaneIndexRaw(ctx context.Context, head string, scope Scop
+ 		if err != nil {
+ 			return err
+ 		}
+-		return insert(path, data)
++		return insert(path, blob, data)
+ 	})
+ 	if err != nil {
+ 		return nil, nil, err
+@@ -551,6 +551,9 @@ func (s *GitStore) withLaneIndexRaw(ctx context.Context, head string, scope Scop
+ 	if err := s.validateRulingTransactions(ctx, head, scope, db); err != nil {
+ 		return nil, nil, err
+ 	}
++	if err := s.validateHistoricalLane(ctx, head, scope, db); err != nil {
++		return nil, nil, err
++	}
+ 	return use(db, maxSeq)
+ }
+ 
+diff --git a/internal/workledger/history_preservation.go b/internal/workledger/history_preservation.go
+new file mode 100644
+index 00000000..db7fbf7f
+--- /dev/null
++++ b/internal/workledger/history_preservation.go
+@@ -0,0 +1,124 @@
++package workledger
++
++import (
++	"bufio"
++	"context"
++	"database/sql"
++	"errors"
++	"fmt"
++	"io"
++	"path/filepath"
++	"strings"
++)
++
++var ErrHistory = errors.New("workledger.history_unavailable")
++
++// validateHistoricalLane prevents deletion of a complete lane or a suffix from
++// being mistaken for a shorter valid history. The disposable current index has
++// already validated canonical record bytes; historical Git blob identity must
++// still match it. Rulings are bound to their retained SOW transaction member by
++// the existing transaction validator. This supplies no remote freshness proof.
++func (s *GitStore) validateHistoricalLane(ctx context.Context, head string, scope Scope, db *sql.DB) error {
++	shallow, err := s.run(ctx, nil, nil, 4096, "rev-parse", "--is-shallow-repository")
++	if err != nil || strings.TrimSpace(string(shallow)) != "false" {
++		return ErrHistory
++	}
++	dir := filepath.ToSlash(filepath.Join("projects", scope.Project, "sow", scope.Stream))
++	sowPrefix := fmt.Sprintf("%s-SOW-%02d-", scope.Stream, scope.Number)
++	eventPrefix := fmt.Sprintf("%s-EVENT-%02d-", scope.Stream, scope.Number)
++	return s.walkHistoricalAdditions(ctx, head, dir, func(path, mode, blob string) error {
++		name := filepath.Base(path)
++		if !strings.HasPrefix(name, sowPrefix) && !strings.HasPrefix(name, eventPrefix) {
++			return nil
++		}
++		if filepath.ToSlash(filepath.Dir(path)) != dir || mode != "100644" {
++			return ErrRecord
++		}
++		var current string
++		if err := db.QueryRowContext(ctx, `SELECT git_blob FROM records WHERE path=?`, path).Scan(&current); err != nil || current != blob {
++			return ErrRecord
++		}
++		return nil
++	})
++}
++
++// walkHistoricalAdditions streams complete reachable history, including root
++// and merge additions, with bounded tokens. It disables graft/replacement and
++// commit-graph shortcuts so ancestry comes from the immutable commit objects.
++// It never fetches missing objects. Callers hold the checkout lock and pin head.
++func (s *GitStore) walkHistoricalAdditions(ctx context.Context, head, dir string, visit func(string, string, string) error) error {
++	if err := s.verifyGit(); err != nil {
++		return err
++	}
++	ctx, cancel := context.WithCancel(ctx)
++	defer cancel()
++	cmd := s.command(ctx, []string{"GIT_GRAFT_FILE=/dev/null"}, "-c", "core.commitGraph=false", "log", "--root", "--full-history", "--diff-merges=separate", "--no-renames", "--no-ext-diff", "--no-textconv", "--diff-filter=A", "--raw", "-r", "--no-abbrev", "-z", "--format=%H", head, "--", dir)
++	pipe, err := cmd.StdoutPipe()
++	if err != nil {
++		return ErrHistory
++	}
++	cmd.Stderr = &boundedOutput{limit: 8192}
++	if err := cmd.Start(); err != nil {
++		return ErrHistory
++	}
++	result := readHistoricalAdditions(pipe, visit)
++	if result != nil {
++		cancel()
++	}
++	waitErr := cmd.Wait()
++	if ctx.Err() != nil && result == nil {
++		return ctx.Err()
++	}
++	if result != nil {
++		return result
++	}
++	if waitErr != nil {
++		return ErrHistory
++	}
++	return nil
++}
++
++func readHistoricalAdditions(input io.Reader, visit func(string, string, string) error) error {
++	reader := bufio.NewReaderSize(input, 8192)
++	objectLength := 0
++	for {
++		token, err := reader.ReadSlice(0)
++		if err == io.EOF && len(token) == 0 {
++			return nil
++		}
++		if err != nil {
++			return ErrHistory
++		}
++		value := strings.TrimLeft(string(token[:len(token)-1]), "\n")
++		if value == "" {
++			continue
++		}
++		if gitObjectID.MatchString(value) {
++			if objectLength != 0 && objectLength != len(value) {
++				return ErrHistory
++			}
++			objectLength = len(value)
++			continue
++		}
++		parts := strings.Fields(value)
++		if objectLength == 0 || len(parts) != 5 || parts[0] != ":000000" || !gitObjectID.MatchString(parts[2]) || !gitObjectID.MatchString(parts[3]) || len(parts[3]) != objectLength || parts[2] != strings.Repeat("0", objectLength) || parts[3] == parts[2] || parts[4] != "A" {
++			return ErrHistory
++		}
++		switch parts[1] {
++		case "100644", "100755", "120000", "160000":
++		default:
++			return ErrHistory
++		}
++		pathToken, err := reader.ReadSlice(0)
++		if err != nil {
++			return ErrHistory
++		}
++		path := string(pathToken[:len(pathToken)-1])
++		if !filepath.IsLocal(path) || filepath.ToSlash(filepath.Clean(path)) != path {
++			return ErrHistory
++		}
++		if err := visit(path, parts[1], parts[3]); err != nil {
++			return err
++		}
++	}
++}
+diff --git a/internal/workledger/history_preservation_test.go b/internal/workledger/history_preservation_test.go
+new file mode 100644
+index 00000000..ae7464e2
+--- /dev/null
++++ b/internal/workledger/history_preservation_test.go
+@@ -0,0 +1,139 @@
++package workledger
++
++import (
++	"context"
++	"errors"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++)
++
++func TestHistoricalLaneDeletionRefusesReadsAndAppend(t *testing.T) {
++	for _, whole := range []bool{false, true} {
++		t.Run(map[bool]string{false: "tail", true: "whole"}[whole], func(t *testing.T) {
++			s, scope, source := storeFixture(t)
++			first := openFixture(t, s, scope, source)
++			second, err := s.AppendSOW(context.Background(), scope, "master", transition("second"), appendMarker("second"))
++			if err != nil {
++				t.Fatal(err)
++			}
++			paths := []string{second.RecordPath}
++			if whole {
++				paths = append(paths, first.RecordPath)
++			}
++			storeGit(t, s.root, append([]string{"rm", "--"}, paths...)...)
++			storeGit(t, s.root, "commit", "-m", "Remove immutable history")
++			if _, err := s.QueryLane(context.Background(), scope); !errors.Is(err, ErrRecord) {
++				t.Fatal("lost history accepted", err)
++			}
++			if _, err := s.QueryChain(context.Background(), scope, ChainQuery{Limit: 1}); !errors.Is(err, ErrRecord) {
++				t.Fatal("shortened chain accepted", err)
++			}
++			called := false
++			_, err = s.AppendSOW(context.Background(), scope, "master", transition("after-loss"), func(*Record) ([]byte, error) { called = true; return source, nil })
++			if !errors.Is(err, ErrRecord) || called {
++				t.Fatal("append passed lost history", called, err)
++			}
++		})
++	}
++}
++
++func TestHistoricalLaneShallowRefuses(t *testing.T) {
++	s, scope, source := storeFixture(t)
++	first := openFixture(t, s, scope, source)
++	if err := os.WriteFile(filepath.Join(s.root, ".git", "shallow"), []byte(first.Commit+"\n"), 0600); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := s.QueryLane(context.Background(), scope); !errors.Is(err, ErrHistory) {
++		t.Fatal("shallow history accepted", err)
++	}
++}
++
++func TestHistoricalLaneGraftCannotHideDeletedRecord(t *testing.T) {
++	s, scope, source := storeFixture(t)
++	first := openFixture(t, s, scope, source)
++	storeGit(t, s.root, "rm", "--", first.RecordPath)
++	storeGit(t, s.root, "commit", "-m", "Delete lane")
++	head := storeGit(t, s.root, "rev-parse", "HEAD")
++	if err := os.WriteFile(filepath.Join(s.root, ".git", "info", "grafts"), []byte(head+"\n"), 0600); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := s.QueryLane(context.Background(), scope); !errors.Is(err, ErrRecord) {
++		t.Fatal("graft hid deleted lane", err)
++	}
++}
++
++func TestHistoricalAdditionsParser(t *testing.T) {
++	for _, size := range []int{40, 64} {
++		commit, blob, zero := strings.Repeat("a", size), strings.Repeat("b", size), strings.Repeat("0", size)
++		raw := commit + "\x00\n:000000 100644 " + zero + " " + blob + " A\x00projects/test/record.md\x00"
++		count := 0
++		visit := func(path, mode, id string) error {
++			count++
++			if path != "projects/test/record.md" || mode != "100644" || id != blob {
++				t.Fatal(path, mode, id)
++			}
++			return nil
++		}
++		if err := readHistoricalAdditions(strings.NewReader(raw+raw), visit); err != nil || count != 2 {
++			t.Fatal("root/merge grammar", count, err)
++		}
++		for _, bad := range []string{
++			raw[:len(raw)-1],
++			strings.Replace(raw, "100644", "100600", 1),
++			strings.Replace(raw, " A\x00", " M\x00", 1),
++			strings.Replace(raw, zero, commit, 1),
++			strings.Replace(raw, blob, zero, 1),
++			strings.Replace(raw, "projects/test/record.md", "../escape", 1),
++			strings.Replace(raw, "projects/test/record.md", strings.Repeat("x", 8193), 1),
++			raw + "truncated",
++		} {
++			if err := readHistoricalAdditions(strings.NewReader(bad), func(string, string, string) error { return nil }); !errors.Is(err, ErrHistory) {
++				t.Fatal("malformed history accepted", err)
++			}
++		}
++		sentinel := errors.New("stop")
++		if err := readHistoricalAdditions(strings.NewReader(raw), func(string, string, string) error { return sentinel }); err != sentinel {
++			t.Fatal("visitor error lost", err)
++		}
++	}
++	if err := readHistoricalAdditions(strings.NewReader(""), func(string, string, string) error { t.Fatal("empty visit"); return nil }); err != nil {
++		t.Fatal(err)
++	}
++}
++
++func TestHistoricalAdditionsWalksRootAndBothMergeParents(t *testing.T) {
++	s, _, _ := storeFixture(t)
++	root := storeGit(t, s.root, "rev-parse", "HEAD")
++	storeGit(t, s.root, "checkout", "-b", "side")
++	if err := os.WriteFile(filepath.Join(s.root, "side.md"), []byte("side\n"), 0644); err != nil {
++		t.Fatal(err)
++	}
++	storeGit(t, s.root, "add", "side.md")
++	storeGit(t, s.root, "commit", "-m", "Side addition")
++	storeGit(t, s.root, "checkout", "ledger")
++	if err := os.WriteFile(filepath.Join(s.root, "main.md"), []byte("main\n"), 0644); err != nil {
++		t.Fatal(err)
++	}
++	storeGit(t, s.root, "add", "main.md")
++	storeGit(t, s.root, "commit", "-m", "Main addition")
++	storeGit(t, s.root, "merge", "--no-ff", "side", "-m", "Merge both histories")
++	head := storeGit(t, s.root, "rev-parse", "HEAD")
++	found := map[string]bool{}
++	if err := s.walkHistoricalAdditions(context.Background(), head, ".", func(path, mode, blob string) error { found[path] = true; return nil }); err != nil {
++		t.Fatal(err)
++	}
++	for _, path := range []string{"README.md", "side.md", "main.md"} {
++		if !found[path] {
++			t.Fatal("missing reachable addition", path, found)
++		}
++	}
++	found = map[string]bool{}
++	if err := s.walkHistoricalAdditions(context.Background(), root, ".", func(path, mode, blob string) error { found[path] = true; return nil }); err != nil {
++		t.Fatal(err)
++	}
++	if len(found) != 1 || !found["README.md"] {
++		t.Fatal("snapshot crossed into future", found)
++	}
++}
+diff --git a/internal/workledger/ruling_history.go b/internal/workledger/ruling_history.go
+index f0729c9c..e5cc479e 100644
+--- a/internal/workledger/ruling_history.go
++++ b/internal/workledger/ruling_history.go
+@@ -27,7 +27,7 @@ func isSOWKind(kind string) bool {
+ 	}
+ }
+ 
+-func (s *GitStore) indexRulingRecords(ctx context.Context, head string, scope Scope, insert func(string, []byte) error) error {
++func (s *GitStore) indexRulingRecords(ctx context.Context, head string, scope Scope, insert func(string, string, []byte) error) error {
+ 	return s.walkTree(ctx, head, "ruling", func(path, blob string) error {
+ 		if !strings.HasPrefix(filepath.Base(path), "RULING-") {
+ 			return nil
+@@ -59,7 +59,7 @@ func (s *GitStore) indexRulingRecords(ctx context.Context, head string, scope Sc
+ 		if !reflect.DeepEqual(e.Scope, scope) {
+ 			return nil
+ 		}
+-		return insert(path, data)
++		return insert(path, blob, data)
+ 	})
+ }
+ 

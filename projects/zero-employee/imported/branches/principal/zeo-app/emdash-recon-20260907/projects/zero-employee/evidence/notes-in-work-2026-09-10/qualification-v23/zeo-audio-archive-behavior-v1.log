@@ -1,0 +1,7 @@
+/private/tmp/MeetingAudioArchiveTests-v1.swift:29:30: error: call can throw, but it is executed in a non-throwing autoclosure
+27 |         for part in result.manifest.parts {
+28 |             let url = root.appendingPathComponent("Audio").appendingPathComponent(part.file)
+29 |             precondition(try MeetingAudioArchive.digestFile(url) == part.sha256)
+   |                              `- error: call can throw, but it is executed in a non-throwing autoclosure
+30 |             let file = try AVAudioFile(forReading: url)
+31 |             precondition(file.length == part.frames && file.processingFormat.sampleRate == part.sampleRate)

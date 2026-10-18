@@ -1,0 +1,112 @@
+{
+  "purpose": "PROJECTION_CONTRACT_EXAMPLES_NOT_PRODUCTION_TEST_RESULTS",
+  "cases": [
+    {
+      "name": "partial-page",
+      "responses": [
+        "capacity-v2.fixture.json",
+        "queue-v1-page0.fixture.json"
+      ],
+      "expected": "queue membership count UNKNOWN; partial observed2; host ENG vectors usable if authenticated/fresh, mat totals/free UNKNOWN"
+    },
+    {
+      "name": "complete-membership-partial-resource",
+      "responses": [
+        "queue-v1-page0.fixture.json",
+        "queue-v1-page1.fixture.json"
+      ],
+      "expected": "4 unique jobs countable; mat known subtotal explicit, host complete reserved/free remains UNKNOWN"
+    },
+    {
+      "name": "same-sequence-replay",
+      "response": "queue-v1-page0.fixture.json",
+      "repeat_after_ms": 16000,
+      "expected": "idempotent, NO refreshed receiver contact/progress/sample freshness"
+    },
+    {
+      "name": "same-sequence-conflict",
+      "response": "queue-v1-page0.fixture.json",
+      "mutation": {
+        "path": "jobs[0].reserved_vector.cpu_millicores",
+        "value": 9999
+      },
+      "expected": "CONFLICT, retain previous valid evidence; never accept altered budget"
+    },
+    {
+      "name": "old-sequence",
+      "mutation": {
+        "path": "snapshot_sequence",
+        "value": 42
+      },
+      "expected": "cannot replace current43 evidence or refresh contact"
+    },
+    {
+      "name": "predecessor-exporter",
+      "mutation": {
+        "path": "authority.exporter_incarnation",
+        "value": 1
+      },
+      "expected": "historical-only, no current replacement/effect authority"
+    },
+    {
+      "name": "different-observer-page",
+      "mutation": {
+        "path": "observer_scope.scope_id",
+        "value": "another-scope"
+      },
+      "expected": "scope/cursor/cut conflict, cannot assemble the queue"
+    },
+    {
+      "name": "duplicate-distinct-page-row",
+      "mutation": {
+        "path": "page1.jobs[0]",
+        "copy": "page0.jobs[0]"
+      },
+      "expected": "reject cut membership, retain healthy last evidence, no zero conversion"
+    },
+    {
+      "name": "metadata-exhaustion",
+      "resource": "METADATA_STORAGE",
+      "host": "fixture-host-a",
+      "demand_bytes": 16384,
+      "available_bytes": 0,
+      "deficit_bytes": 16384,
+      "expected": "refuse NEW placement; preserve incumbent and UNKNOWN reservations",
+      "wait_occurrence": {
+        "resource": "METADATA_STORAGE",
+        "host": "fixture-host-a",
+        "since": "2026-10-11T05:31:00Z",
+        "clock_id": "fixture-owner-retained-receiver-clock-1",
+        "occurrence_id": "fixture-metadata-full-1",
+        "unit": "bytes",
+        "demand": 16384,
+        "available": 0,
+        "deficit": 16384
+      }
+    },
+    {
+      "name": "overdue-uncertainty",
+      "job": "fixture-uncertain",
+      "expected": "UNKNOWN + RECONCILIATION_REQUIRED, explicit retained4000/6757023744/13958643712; no release/replay; action not runnable"
+    },
+    {
+      "name": "fairness-N3-remainder",
+      "budget_cpu_millicores": 8000,
+      "N": 3,
+      "shares": [
+        2667,
+        2667,
+        2666
+      ],
+      "next_remainder_cursor": 2,
+      "expected": "sum8000; next fairness round carries cursor, no extra name/requests create shares"
+    },
+    {
+      "name": "fairness-N4-minimum",
+      "N": 4,
+      "memory_share_bytes": 5368709120,
+      "minimum_actual_class_memory_bytes": 6757023744,
+      "expected": "fair feasible whole-job rotation; no simultaneous minimum guarantee"
+    }
+  ]
+}

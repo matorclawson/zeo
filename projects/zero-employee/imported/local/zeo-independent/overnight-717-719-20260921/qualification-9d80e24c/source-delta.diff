@@ -1,0 +1,474 @@
+commit 9d80e24c76d9d5cc6d2913f6844efd0ab7ccf277
+Author:     Mator Clawson <mator@aiautomators.club>
+AuthorDate: Mon Sep 21 15:13:05 2026 +0100
+Commit:     Mator Clawson <mator@aiautomators.club>
+CommitDate: Mon Sep 21 15:13:05 2026 +0100
+
+    Fence ledger admission with retained packet scope and seat custody
+
+diff --git a/internal/organization/review_attempt.go b/internal/organization/review_attempt.go
+index 0670999c..a7edb33f 100644
+--- a/internal/organization/review_attempt.go
++++ b/internal/organization/review_attempt.go
+@@ -148,6 +148,14 @@ func ReviewEligible(attempt Attempt, current reviewartifact.Input) bool {
+ // Callbacks may append journal data only, never invoke models or providers while
+ // holding the existing canonical binding -> ownership lock order.
+ func (s Store) withReviewSession(project Project, sessionID, capsule string, subject int64, commit func(WorkPacket, DeliverySession) error) (Receipt, error) {
++	return s.withCanonicalWorkSession(project, sessionID, capsule, subject, "review", commit)
++}
++
++func (s Store) withCanonicalWorkSession(project Project, sessionID, capsule string, subject int64, diagnostic string, commit func(WorkPacket, DeliverySession) error) (Receipt, error) {
++	failure := func(suffix string) error { return errors.New("organization." + diagnostic + "_" + suffix) }
++	if commit == nil {
++		return refused(sessionID, failure("commit_missing")), nil
++	}
+ 	var session DeliverySession
+ 	if err := s.readAnalysisWork("sessions", sessionID, &session); err != nil {
+ 		return Receipt{}, err
+@@ -157,14 +165,14 @@ func (s Store) withReviewSession(project Project, sessionID, capsule string, sub
+ 		return Receipt{}, err
+ 	}
+ 	if session.SessionID != sessionID || session.SchemaVersion != 1 || packet.Validate(project) != nil || packet.PacketID != session.PacketID || packet.OwnerSeat != session.Seat {
+-		return refused(sessionID, errors.New("organization.review_lane_mismatch")), nil
++		return refused(sessionID, failure("lane_mismatch")), nil
+ 	}
+ 	permission, err := s.ValidateEffect(project, session.Seat, capsule, subject, "")
+ 	if err != nil || permission.Decision == "REFUSED" {
+ 		return permission, err
+ 	}
+ 	if permission.EventID != session.BindingEventID {
+-		return refused(sessionID, errors.New("organization.review_binding_changed")), nil
++		return refused(sessionID, failure("binding_changed")), nil
+ 	}
+ 	status, err := s.InspectStatus(project)
+ 	if err != nil {
+@@ -177,7 +185,7 @@ func (s Store) withReviewSession(project Project, sessionID, capsule string, sub
+ 		}
+ 	}
+ 	if expected.EventID == "" {
+-		return refused(sessionID, errors.New("organization.review_binding_changed")), nil
++		return refused(sessionID, failure("binding_changed")), nil
+ 	}
+ 	claim, present, err := s.OwnershipStatusFor(packet.OwnershipKey)
+ 	if err != nil {
+diff --git a/internal/organization/work.go b/internal/organization/work.go
+index 1352c331..60f7250b 100644
+--- a/internal/organization/work.go
++++ b/internal/organization/work.go
+@@ -6,14 +6,17 @@ import (
+ 	"errors"
+ 	"os"
+ 	"path/filepath"
++	"reflect"
+ 	"sort"
+ 	"time"
+ 
+ 	"github.com/zeroemployeeorg/zero-employee/internal/reviewartifact"
++	"github.com/zeroemployeeorg/zero-employee/internal/workledger"
+ )
+ 
+ // WorkPacket is immutable authorized work; amendments are later records, never edits.
+ type WorkPacket struct {
++	WorkLedgerAdmission      *workledger.Admission     `json:"work_ledger_admission,omitempty"`
+ 	ReviewDispositionTargets []string                  `json:"review_disposition_targets,omitempty"`
+ 	ReviewAdmission          *reviewartifact.Admission `json:"review_admission,omitempty"`
+ 	SchemaVersion            int                       `json:"schema_version"`
+@@ -83,6 +86,9 @@ type WorkStatus struct {
+ }
+ 
+ func (p WorkPacket) Validate(project Project) error {
++	if p.WorkLedgerAdmission != nil && (p.WorkLedgerAdmission.Validate() != nil || p.WorkLedgerAdmission.Scope.Organization != p.Organization || p.WorkLedgerAdmission.Scope.Project != p.ProjectID) {
++		return errors.New("organization.work_ledger_admission_invalid")
++	}
+ 	if len(p.ReviewDispositionTargets) > 128 {
+ 		return errors.New("organization.review_disposition_scope_invalid")
+ 	}
+@@ -154,9 +160,13 @@ func (s Store) AdmitPacket(project Project, packet WorkPacket, capsule string, s
+ 	return s.writeWork("packets", packet.PacketID, packet)
+ }
+ func (s Store) OpenSession(project Project, packet WorkPacket, session DeliverySession, capsule string, subject int64) (Receipt, error) {
+-	if err := s.loadWork("packets", packet.PacketID, &WorkPacket{}); err != nil {
++	var admitted WorkPacket
++	if err := s.readAnalysisWork("packets", packet.PacketID, &admitted); err != nil {
+ 		return refused(session.SessionID, errors.New("organization.packet_not_admitted")), nil
+ 	}
++	if admitted.Validate(project) != nil || !reflect.DeepEqual(admitted, packet) {
++		return refused(session.SessionID, errors.New("organization.packet_identity_mismatch")), nil
++	}
+ 	receipt, err := s.ValidateEffect(project, packet.OwnerSeat, capsule, subject, "")
+ 	if err != nil || receipt.Decision == "REFUSED" {
+ 		return receipt, err
+diff --git a/internal/organization/work_ledger.go b/internal/organization/work_ledger.go
+new file mode 100644
+index 00000000..cb5f1ee8
+--- /dev/null
++++ b/internal/organization/work_ledger.go
+@@ -0,0 +1,29 @@
++package organization
++
++import (
++	"errors"
++	"slices"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/workledger"
++)
++
++// WithWorkLedgerSession admits a local ledger commit against the retained work
++// packet and the current seat and ownership fences. The caller supplies the
++// authenticated capsule/subject from runtime custody, never from a payload.
++// The callback receives canonical scope and attribution, not caller metadata.
++// It may journal and commit local records only: no model/provider calls and no
++// binding or ownership mutations while these locks are held. Append durability,
++// operation replay, and verb-specific role policy belong to the ledger writer.
++func (s Store) WithWorkLedgerSession(project Project, sessionID string, scope workledger.Scope, verb, capsule string, subject int64, commit func(workledger.Scope, string) error) (Receipt, error) {
++	if commit == nil || scope.Validate() != nil {
++		return refused(sessionID, errors.New("organization.work_ledger_request_invalid")), nil
++	}
++	return s.withCanonicalWorkSession(project, sessionID, capsule, subject, "work_ledger", func(packet WorkPacket, session DeliverySession) error {
++		if packet.WorkLedgerAdmission == nil || !packet.WorkLedgerAdmission.Allows(scope, verb) {
++			return errors.New("organization.work_ledger_scope_refused")
++		}
++		canonicalScope := packet.WorkLedgerAdmission.Scope
++		canonicalScope.Issues = slices.Clone(canonicalScope.Issues)
++		return commit(canonicalScope, session.Seat)
++	})
++}
+diff --git a/internal/organization/work_ledger_test.go b/internal/organization/work_ledger_test.go
+new file mode 100644
+index 00000000..d2f98e75
+--- /dev/null
++++ b/internal/organization/work_ledger_test.go
+@@ -0,0 +1,237 @@
++package organization
++
++import (
++	"errors"
++	"os"
++	"path/filepath"
++	"reflect"
++	"strings"
++	"sync"
++	"testing"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/workledger"
++	"golang.org/x/sys/unix"
++)
++
++func workLedgerFixture(t *testing.T, expires time.Time) (Store, Project, BindingEvent, WorkPacket, DeliverySession) {
++	t.Helper()
++	s := Store{Root: t.TempDir()}
++	p := project()
++	b := binding("ledger-binding", "master", "ledger-capsule", 103)
++	if !expires.IsZero() {
++		b.ExpiresAt = expires.UTC().Format(time.RFC3339Nano)
++	}
++	if receipt, err := s.Bind(p, b); err != nil || receipt.Decision != "AUTHORIZED" {
++		t.Fatal(receipt, err)
++	}
++	admission := &workledger.Admission{Schema: "zeo.work-ledger-admission/v1", Scope: workledger.Scope{Organization: p.OrganizationID, Project: p.ProjectID, Stream: "work-ledger", Number: 1, WorkRepository: "owner/runtime", RecordRepository: "owner/org", Issues: []int{717, 719}}, Verbs: []string{"claim", "open", "transition"}}
++	packet := WorkPacket{SchemaVersion: 1, PacketID: "ledger-packet", Organization: p.OrganizationID, ProjectID: p.ProjectID, OwnerSeat: b.Seat, MandateRefs: []string{"ledger-mandate"}, Scope: []string{"ledger"}, AcceptanceRefs: []string{"retained-record"}, Baselines: []string{"charter"}, OwnershipKey: "ledger-work", AuthorizationID: "ledger-admission", WorkLedgerAdmission: admission}
++	if receipt, err := s.AdmitPacket(p, packet, b.CapsuleID, b.GitHubSubjectID); err != nil || receipt.Decision != "AUTHORIZED" {
++		t.Fatal(receipt, err)
++	}
++	session := DeliverySession{SchemaVersion: 1, SessionID: "ledger-session", PacketID: packet.PacketID, Seat: b.Seat, BindingEventID: b.EventID, ProviderSessionID: b.ProviderSessionID, OpenedAt: time.Now().UTC().Format(time.RFC3339Nano)}
++	if receipt, err := s.OpenSession(p, packet, session, b.CapsuleID, b.GitHubSubjectID); err != nil || receipt.Decision != "AUTHORIZED" {
++		t.Fatal(receipt, err)
++	}
++	return s, p, b, packet, session
++}
++
++func TestWorkLedgerAdmissionUsesRetainedScopeAndBothFences(t *testing.T) {
++	s, p, b, packet, session := workLedgerFixture(t, time.Time{})
++	calls := 0
++	receipt, err := s.WithWorkLedgerSession(p, session.SessionID, packet.WorkLedgerAdmission.Scope, "open", b.CapsuleID, b.GitHubSubjectID, func(scope workledger.Scope, seat string) error {
++		calls++
++		if !reflect.DeepEqual(scope, packet.WorkLedgerAdmission.Scope) || seat != b.Seat {
++			t.Fatal("caller metadata replaced canonical attribution")
++		}
++		for _, name := range []string{".binding.lock", ".ownership.lock"} {
++			f, err := os.OpenFile(filepath.Join(s.Root, name), os.O_RDWR, 0600)
++			if err != nil {
++				return err
++			}
++			defer f.Close()
++			err = unix.Flock(int(f.Fd()), unix.LOCK_EX|unix.LOCK_NB)
++			if err == nil {
++				_ = unix.Flock(int(f.Fd()), unix.LOCK_UN)
++				return errors.New("callback lacks canonical fence")
++			}
++			if !errors.Is(err, unix.EWOULDBLOCK) && !errors.Is(err, unix.EAGAIN) {
++				return err
++			}
++		}
++		scope.Issues[0] = 999 // A callback cannot mutate the stored grant or caller slice.
++		return nil
++	})
++	if err != nil || receipt.Decision != "AUTHORIZED" || calls != 1 {
++		t.Fatal(receipt, err, calls)
++	}
++	var retained WorkPacket
++	if err := s.readAnalysisWork("packets", packet.PacketID, &retained); err != nil || !reflect.DeepEqual(retained, packet) {
++		t.Fatal("grant changed", err)
++	}
++}
++
++func TestWorkLedgerAdmissionRefusesBeforeCallback(t *testing.T) {
++	for _, scenario := range []string{"foreign-scope", "unadmitted-verb", "wrong-capsule", "wrong-subject", "missing-session", "nil-callback", "packet-without-grant", "changed-binding", "changed-owner"} {
++		t.Run(scenario, func(t *testing.T) {
++			s, p, b, packet, session := workLedgerFixture(t, time.Time{})
++			scope, verb, capsule, subject := packet.WorkLedgerAdmission.Scope, "open", b.CapsuleID, b.GitHubSubjectID
++			calls := 0
++			callback := func(workledger.Scope, string) error { calls++; return nil }
++			switch scenario {
++			case "foreign-scope":
++				scope.Issues = []int{720}
++			case "unadmitted-verb":
++				verb = "rule"
++			case "wrong-capsule":
++				capsule = "foreign"
++			case "wrong-subject":
++				subject++
++			case "missing-session":
++				session.SessionID = "missing"
++			case "nil-callback":
++				callback = nil
++			case "packet-without-grant":
++				packet.WorkLedgerAdmission = nil
++				data, err := canonical(packet)
++				if err != nil {
++					t.Fatal(err)
++				}
++				if err := os.WriteFile(filepath.Join(s.Root, "work", "packets", packet.PacketID+".json"), data, 0600); err != nil {
++					t.Fatal(err)
++				}
++			case "changed-binding":
++				next := b
++				next.EventID = "ledger-binding-next"
++				next.LeaseEpoch++
++				next.SupersedesEventID = b.EventID
++				next.ProviderSessionID = "new-provider"
++				next.RecordedAt = time.Now().UTC().Add(time.Second).Format(time.RFC3339Nano)
++				if r, err := s.Bind(p, next); err != nil || r.Decision != "AUTHORIZED" {
++					t.Fatal(r, err)
++				}
++			case "changed-owner":
++				claim, ok, err := s.OwnershipStatusFor(packet.OwnershipKey)
++				if err != nil || !ok {
++					t.Fatal(err)
++				}
++				if r, err := s.CloseSession(p, packet, session, claim.Epoch, b.CapsuleID, b.GitHubSubjectID, time.Now().UTC().Format(time.RFC3339Nano)); err != nil || r.Decision != "AUTHORIZED" {
++					t.Fatal(r, err)
++				}
++			}
++			before, err := snapshotTree(s.Root)
++			if err != nil {
++				t.Fatal(err)
++			}
++			r, err := s.WithWorkLedgerSession(p, session.SessionID, scope, verb, capsule, subject, callback)
++			if calls != 0 || (err == nil && r.Decision != "REFUSED") {
++				t.Fatalf("refusal bypass: %+v %v calls=%d", r, err, calls)
++			}
++			after, e := snapshotTree(s.Root)
++			if e != nil || after != before {
++				t.Fatal("refusal changed journal", e)
++			}
++		})
++	}
++}
++
++func TestOpenSessionCannotReplaceAdmittedPacket(t *testing.T) {
++	for _, change := range []string{"ownership-key", "issues", "verbs", "scope", "authorization"} {
++		t.Run(change, func(t *testing.T) {
++			s, p, b, packet, session := workLedgerFixture(t, time.Time{})
++			session.SessionID = "forged-session"
++			switch change {
++			case "ownership-key":
++				packet.OwnershipKey = "foreign-work"
++			case "issues":
++				packet.WorkLedgerAdmission.Scope.Issues = []int{720}
++			case "verbs":
++				packet.WorkLedgerAdmission.Verbs = []string{"rule"}
++			case "scope":
++				packet.Scope = []string{"everything"}
++			case "authorization":
++				packet.AuthorizationID = "foreign"
++			}
++			before, err := snapshotTree(s.Root)
++			if err != nil {
++				t.Fatal(err)
++			}
++			receipt, err := s.OpenSession(p, packet, session, b.CapsuleID, b.GitHubSubjectID)
++			if err != nil || receipt.Decision != "REFUSED" {
++				t.Fatal("forged packet opened session", receipt, err)
++			}
++			after, err := snapshotTree(s.Root)
++			if err != nil || before != after {
++				t.Fatal("forged packet changed custody", err)
++			}
++		})
++	}
++}
++
++func TestWorkLedgerWriterLeaseExpiresWhileWaitingForOwnership(t *testing.T) {
++	expiry := time.Now().Add(3 * time.Second)
++	s, p, b, packet, session := workLedgerFixture(t, expiry)
++	held, release := make(chan struct{}), make(chan struct{})
++	holderDone := make(chan error, 1)
++	go func() { holderDone <- s.withOwnershipLock(func() error { close(held); <-release; return nil }) }()
++	var once sync.Once
++	unlock := func() { once.Do(func() { close(release) }) }
++	defer unlock()
++	select {
++	case <-held:
++	case err := <-holderDone:
++		t.Fatal(err)
++	case <-time.After(time.Second):
++		t.Fatal("ownership holder timeout")
++	}
++	done := make(chan error, 1)
++	marker := filepath.Join(s.Root, "unexpected-ledger-effect")
++	go func() {
++		_, err := s.WithWorkLedgerSession(p, session.SessionID, packet.WorkLedgerAdmission.Scope, "open", b.CapsuleID, b.GitHubSubjectID, func(workledger.Scope, string) error { return os.WriteFile(marker, []byte("effect"), 0600) })
++		done <- err
++	}()
++	lock, err := os.OpenFile(filepath.Join(s.Root, ".binding.lock"), os.O_RDWR, 0600)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer lock.Close()
++	waiting := false
++	for time.Now().Before(expiry) {
++		err := unix.Flock(int(lock.Fd()), unix.LOCK_EX|unix.LOCK_NB)
++		if errors.Is(err, unix.EWOULDBLOCK) || errors.Is(err, unix.EAGAIN) {
++			waiting = true
++			break
++		}
++		if err != nil {
++			t.Fatal(err)
++		}
++		if err := unix.Flock(int(lock.Fd()), unix.LOCK_UN); err != nil {
++			t.Fatal(err)
++		}
++		select {
++		case err := <-done:
++			t.Fatal("writer finished before ownership release", err)
++		case <-time.After(5 * time.Millisecond):
++		}
++	}
++	if !waiting {
++		t.Fatal("writer did not reach binding fence")
++	}
++	time.Sleep(time.Until(expiry.Add(20 * time.Millisecond)))
++	unlock()
++	if err := <-holderDone; err != nil {
++		t.Fatal(err)
++	}
++	select {
++	case err := <-done:
++		if err == nil || !strings.Contains(err.Error(), "organization.binding_expired") {
++			t.Fatal("expired writer admitted", err)
++		}
++	case <-time.After(time.Second):
++		t.Fatal("writer did not finish")
++	}
++	if _, err := os.Stat(marker); !os.IsNotExist(err) {
++		t.Fatal("expired lease produced ledger effect", err)
++	}
++}
+diff --git a/internal/workledger/admission.go b/internal/workledger/admission.go
+new file mode 100644
+index 00000000..c0bd3dd7
+--- /dev/null
++++ b/internal/workledger/admission.go
+@@ -0,0 +1,43 @@
++package workledger
++
++import "slices"
++
++// Admission is an immutable work-packet grant installed by the trusted runtime.
++// It grants no authority when supplied directly by a socket caller. The runtime
++// must resolve it from the admitted packet under current seat/ownership fences.
++type Admission struct {
++	Schema string   `json:"schema"`
++	Scope  Scope    `json:"scope"`
++	Verbs  []string `json:"verbs"`
++}
++
++func ledgerVerb(verb string) bool {
++	switch verb {
++	case "open", "transition", "claim", "bind", "say", "ask", "rule", "find", "distill", "close":
++		return true
++	}
++	return false
++}
++
++func (a Admission) Validate() error {
++	if a.Schema != "zeo.work-ledger-admission/v1" || a.Scope.Validate() != nil || len(a.Verbs) == 0 || len(a.Verbs) > 10 {
++		return ErrScope
++	}
++	for i, verb := range a.Verbs {
++		if !ledgerVerb(verb) || (i > 0 && a.Verbs[i-1] >= verb) {
++			return ErrScope
++		}
++	}
++	return nil
++}
++
++// Allows requires the complete lane identity, including both repositories and
++// the ordered issue set. Textual packet scope or a matching stream name alone
++// cannot authorize a ledger effect.
++func (a Admission) Allows(scope Scope, verb string) bool {
++	return a.Validate() == nil && scope.Validate() == nil &&
++		a.Scope.Organization == scope.Organization && a.Scope.Project == scope.Project &&
++		a.Scope.Stream == scope.Stream && a.Scope.Number == scope.Number &&
++		a.Scope.WorkRepository == scope.WorkRepository && a.Scope.RecordRepository == scope.RecordRepository &&
++		slices.Equal(a.Scope.Issues, scope.Issues) && slices.Contains(a.Verbs, verb)
++}
+diff --git a/internal/workledger/admission_test.go b/internal/workledger/admission_test.go
+new file mode 100644
+index 00000000..1a21648f
+--- /dev/null
++++ b/internal/workledger/admission_test.go
+@@ -0,0 +1,41 @@
++package workledger
++
++import "testing"
++
++func TestAdmissionRequiresExactLaneAndExplicitVerb(t *testing.T) {
++	scope := Scope{Organization: "org", Project: "project", Stream: "work-ledger", Number: 1, WorkRepository: "owner/runtime", RecordRepository: "owner/org", Issues: []int{717, 719}}
++	admission := Admission{Schema: "zeo.work-ledger-admission/v1", Scope: scope, Verbs: []string{"claim", "open", "transition"}}
++	if admission.Validate() != nil || !admission.Allows(scope, "open") {
++		t.Fatal("valid grant rejected")
++	}
++	changes := map[string]func(*Scope){
++		"organization": func(s *Scope) { s.Organization = "foreign" }, "project": func(s *Scope) { s.Project = "foreign" },
++		"stream": func(s *Scope) { s.Stream = "foreign" }, "number": func(s *Scope) { s.Number++ },
++		"work repository": func(s *Scope) { s.WorkRepository = "owner/foreign" }, "record repository": func(s *Scope) { s.RecordRepository = "owner/foreign" },
++		"issues": func(s *Scope) { s.Issues = []int{717} },
++	}
++	for name, change := range changes {
++		t.Run(name, func(t *testing.T) {
++			altered := scope
++			change(&altered)
++			if admission.Allows(altered, "open") {
++				t.Fatal("expanded lane accepted")
++			}
++		})
++	}
++	for _, verb := range []string{"", "rule", "OPEN", "open ", "delete"} {
++		if admission.Allows(scope, verb) {
++			t.Fatalf("unadmitted verb %q", verb)
++		}
++	}
++	for _, verbs := range [][]string{nil, {"open", "open"}, {"transition", "open"}, {"delete"}, {"open", "rule", "say", "transition"}} {
++		bad := admission
++		bad.Verbs = verbs
++		if len(verbs) == 4 {
++			bad.Schema = "unknown"
++		}
++		if bad.Validate() == nil {
++			t.Fatalf("invalid grant accepted: %+v", bad)
++		}
++	}
++}

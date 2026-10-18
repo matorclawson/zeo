@@ -1,0 +1,263 @@
+diff --git a/internal/workledger/ruling_closure.go b/internal/workledger/ruling_closure.go
+new file mode 100644
+index 00000000..add3c349
+--- /dev/null
++++ b/internal/workledger/ruling_closure.go
+@@ -0,0 +1,98 @@
++package workledger
++
++import (
++	"fmt"
++	"reflect"
++	"strings"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/corpus"
++)
++
++// prepareRulingClosure prepares only the SOW half of an answer transaction.
++// The caller must resolve request/current from the committed snapshot under the
++// checkout lock, admit the Architect, allocate the ruling number, and commit the
++// answer and this source together. A citation alone is never answer authority.
++func prepareRulingClosure(root string, grant RulingAdmission, request, current Record, rulingNumber int) ([]byte, error) {
++	if grant.Validate() != nil || rulingNumber < 200 || rulingNumber > 999 || request.Digest != grant.Request.Digest || !reflect.DeepEqual(request.Envelope.Scope, grant.Request.Scope) || !reflect.DeepEqual(current.Envelope.Scope, grant.Request.Scope) {
++		return nil, ErrScope
++	}
++	for _, record := range []Record{request, current} {
++		parsed, err := ReadSOWRecord(root, grant.Request.Scope, record.RelativePath, record.Document)
++		if err != nil || !reflect.DeepEqual(parsed, record) {
++			return nil, ErrRecord
++		}
++	}
++	if request.Envelope.Kind != "ruling-request" || current.Envelope.Sequence < request.Envelope.Sequence || current.Envelope.RecordedAt.Before(request.Envelope.RecordedAt) {
++		return nil, ErrRecord
++	}
++	original, _, err := corpus.ParseFrontmatter(request.Document)
++	if err != nil {
++		return nil, ErrRecord
++	}
++	fields, body, err := corpus.ParseFrontmatter(current.Document)
++	if err != nil {
++		return nil, ErrRecord
++	}
++	switch corpus.String(fields["status"]) {
++	case "SHIPPED", "CLOSEOUT", "SUPERSEDED", "VOIDED", "STALE":
++		return nil, ErrCommand
++	}
++	requested, err := uniqueRulingQuestion(original, grant.QuestionID)
++	if err != nil {
++		return nil, err
++	}
++	question, err := uniqueRulingQuestion(fields, grant.QuestionID)
++	if err != nil {
++		return nil, err
++	}
++	// Comparing the whole retained row binds reason/evidence and routing as well
++	// as the text. A later revision cannot silently replace the granted question.
++	if corpus.String(requested["status"]) != "OPEN" || corpus.String(requested["requested_from"]) != "architect" || !reflect.DeepEqual(requested, question) {
++		return nil, ErrOperationConflict
++	}
++	citation := fmt.Sprintf("ruling: RULING-%03d", rulingNumber)
++	prior := corpus.String(fields["resolved_by"])
++	if strings.TrimSpace(prior) == "" {
++		fields["resolved_by"] = citation
++	} else {
++		// Existing unrelated citations remain byte-for-byte as retained data.
++		fields["resolved_by"] = prior + ", " + citation
++	}
++	question["status"] = "RESOLVED"
++	question["resolved_by"] = citation
++	delete(fields, envelopeField)
++	// Preserve status, other obligations, claims and all charter prose. Resolving
++	// a question is not an implicit transition to PROGRESS or SHIPPED.
++	source, err := corpus.RenderFrontmatter(fields, body)
++	if err != nil || len(source) > MaxRecordBytes {
++		return nil, ErrRecord
++	}
++	return source, nil
++}
++
++func uniqueRulingQuestion(fields map[string]any, id string) (map[string]any, error) {
++	rows, ok := fields["open_questions"].([]any)
++	if !ok || len(rows) == 0 || len(rows) > 128 {
++		return nil, ErrRecord
++	}
++	var found map[string]any
++	seen := map[string]bool{}
++	for _, row := range rows {
++		question, ok := row.(map[string]any)
++		if !ok {
++			return nil, ErrRecord
++		}
++		key, ok := question["id"].(string)
++		if !ok || !questionID.MatchString(key) || seen[key] {
++			return nil, ErrRecord
++		}
++		seen[key] = true
++		if key == id {
++			found = question
++		}
++	}
++	if found == nil {
++		return nil, ErrRecord
++	}
++	return found, nil
++}
+diff --git a/internal/workledger/ruling_closure_test.go b/internal/workledger/ruling_closure_test.go
+new file mode 100644
+index 00000000..af56ff9d
+--- /dev/null
++++ b/internal/workledger/ruling_closure_test.go
+@@ -0,0 +1,153 @@
++package workledger
++
++import (
++	"bytes"
++	"reflect"
++	"testing"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/corpus"
++)
++
++func rulingClosureFixture(t *testing.T) (string, RulingAdmission, Record, Record) {
++	t.Helper()
++	root, e, source := fixture(t)
++	charter, err := BuildSOWRecord(root, e, source)
++	if err != nil {
++		t.Fatal(err)
++	}
++	fields, body, err := corpus.ParseFrontmatter(source)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := appendRulingQuestion(fields, AskCommand{ID: "capacity", Question: "Which capacity applies?", Reason: "Two plans differ.", Evidence: []string{charter.Digest}}); err != nil {
++		t.Fatal(err)
++	}
++	fields["rev"] = 2
++	fields["supersedes"] = charter.Digest
++	source, err = corpus.RenderFrontmatter(fields, body)
++	if err != nil {
++		t.Fatal(err)
++	}
++	e.Kind, e.Sequence, e.Previous, e.OperationID = "ruling-request", 2, charter.Digest, "ask-capacity"
++	e.RecordedAt = e.RecordedAt.Add(time.Second)
++	request, err := BuildSOWRecord(root, e, source)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := appendRulingQuestion(fields, AskCommand{ID: "owner", Question: "Who owns the next step?", Reason: "Still open."}); err != nil {
++		t.Fatal(err)
++	}
++	fields["rev"] = 3
++	fields["supersedes"] = request.Digest
++	fields["status"] = "HANDOVER"
++	fields["resolved_by"] = "ruling: RULING-201"
++	source, err = corpus.RenderFrontmatter(fields, body)
++	if err != nil {
++		t.Fatal(err)
++	}
++	e.Kind, e.Sequence, e.Previous, e.OperationID = "closeout", 3, request.Digest, "handover"
++	e.RecordedAt = e.RecordedAt.Add(time.Second)
++	current, err := BuildSOWRecord(root, e, source)
++	if err != nil {
++		t.Fatal(err)
++	}
++	grant := RulingAdmission{Schema: "zeo.work-ledger-ruling-admission/v1", Request: RecordReference{Scope: e.Scope, Digest: request.Digest}, QuestionID: "capacity"}
++	return root, grant, request, current
++}
++
++func TestRulingClosurePreservesOtherObligationsAndSourceBytes(t *testing.T) {
++	root, grant, request, current := rulingClosureFixture(t)
++	beforeRequest, beforeCurrent := bytes.Clone(request.Document), bytes.Clone(current.Document)
++	source, err := prepareRulingClosure(root, grant, request, current, 202)
++	if err != nil {
++		t.Fatal(err)
++	}
++	fields, body, err := corpus.ParseFrontmatter(source)
++	if err != nil {
++		t.Fatal(err)
++	}
++	prior, priorBody, err := corpus.ParseFrontmatter(current.Document)
++	if err != nil {
++		t.Fatal(err)
++	}
++	questions := fields["open_questions"].([]any)
++	target := questions[0].(map[string]any)
++	if target["status"] != "RESOLVED" || target["resolved_by"] != "ruling: RULING-202" || fields["resolved_by"] != "ruling: RULING-201, ruling: RULING-202" || fields["status"] != "HANDOVER" {
++		t.Fatal("incorrect closure", fields)
++	}
++	if !hasOpenQuestions(fields) || !reflect.DeepEqual(questions[1], prior["open_questions"].([]any)[1]) || !bytes.Equal(body, priorBody) {
++		t.Fatal("lost other obligation or prose")
++	}
++	target["status"] = "OPEN"
++	delete(target, "resolved_by")
++	fields["resolved_by"] = prior["resolved_by"]
++	delete(prior, envelopeField)
++	if !reflect.DeepEqual(fields, prior) {
++		t.Fatal("closure changed unrelated fields")
++	}
++	if !bytes.Equal(request.Document, beforeRequest) || !bytes.Equal(current.Document, beforeCurrent) {
++		t.Fatal("closure mutated immutable input")
++	}
++}
++
++func TestRulingClosureRejectsChangedQuestionOrTarget(t *testing.T) {
++	for _, mode := range []string{"digest", "question", "foreign-scope", "non-request", "resolved", "claim", "evidence", "destination", "duplicate", "missing", "terminal", "number-low", "number-high"} {
++		t.Run(mode, func(t *testing.T) {
++			root, grant, request, current := rulingClosureFixture(t)
++			number := 202
++			switch mode {
++			case "digest":
++				grant.Request.Digest = current.Digest
++			case "question":
++				grant.QuestionID = "absent"
++			case "foreign-scope":
++				grant.Request.Scope.Project = "other"
++			case "non-request":
++				request = current
++				grant.Request.Digest = current.Digest
++			case "number-low":
++				number = 199
++			case "number-high":
++				number = 1000
++			default:
++				fields, body, err := corpus.ParseFrontmatter(current.Document)
++				if err != nil {
++					t.Fatal(err)
++				}
++				rows := fields["open_questions"].([]any)
++				question := rows[0].(map[string]any)
++				switch mode {
++				case "resolved":
++					question["status"] = "RESOLVED"
++				case "claim":
++					question["claim"] = "Replacement question"
++				case "evidence":
++					question["evidence"] = []string{"changed-evidence"}
++				case "destination":
++					question["requested_from"] = "operator"
++				case "duplicate":
++					fields["open_questions"] = append(rows, question)
++				case "missing":
++					fields["open_questions"] = rows[1:]
++				case "terminal":
++					fields["status"] = "CLOSEOUT"
++				}
++				delete(fields, envelopeField)
++				source, err := corpus.RenderFrontmatter(fields, body)
++				if err != nil {
++					t.Fatal(err)
++				}
++				e := current.Envelope
++				e.SourceDigest = ""
++				current, err = BuildSOWRecord(root, e, source)
++				if err != nil {
++					t.Fatal("invalid fixture", err)
++				}
++			}
++			if source, err := prepareRulingClosure(root, grant, request, current, number); err == nil || len(source) != 0 {
++				t.Fatal("unsafe closure accepted", mode, err)
++			}
++		})
++	}
++}

@@ -1,0 +1,7 @@
+ssh -t rodbot@mac-mini '
+  export PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin
+  packet=/Users/rodbot/.local/share/zeo-independent/worker-v2-migration-f8569db9-20260920/publication
+  /usr/bin/security unlock-keychain /Users/rodbot/Library/Keychains/login.keychain-db </dev/tty &&
+  shasum -a 256 -c "$packet/prepared.sha256" &&
+  /bin/bash "$packet/operator-publish.sh"
+'

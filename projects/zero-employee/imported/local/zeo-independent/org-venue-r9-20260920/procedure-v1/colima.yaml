@@ -1,0 +1,29 @@
+cpu: 4
+memory: 8
+disk: 64
+rootDisk: 20
+arch: aarch64
+runtime: docker
+hostname: colima-wp-linux-org
+vmType: vz
+autoActivate: false
+sshConfig: false
+mounts: []
+portForwarder: ssh
+rosetta: false
+kubernetes:
+  enabled: false
+provision:
+  - mode: system
+    script: |
+      set -eu
+      unit=/etc/systemd/system/lima-guestagent.service.d/90-zeo-clock-custody.conf
+      install -d -m 0755 /etc/systemd/system/lima-guestagent.service.d
+      if test -e "$unit"; then
+        test "$(cat "$unit")" = "$(printf '[Service]\nCapabilityBoundingSet=~CAP_SYS_TIME')"
+      else
+        printf '[Service]\nCapabilityBoundingSet=~CAP_SYS_TIME\n' > "$unit"
+        chmod 0644 "$unit"
+      fi
+      systemctl daemon-reload
+      systemctl restart lima-guestagent

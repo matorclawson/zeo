@@ -1,0 +1,55 @@
+// devscan is an untracked development tool, never committed: it reads `git cat-file --batch` output on stdin and,
+// for each blob with frontmatter, writes <dir>/<sha>.yaml (the block) and <dir>/<sha>.ours (our JSON or refusal).
+package main
+
+import (
+	"bufio"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+
+	"github.com/rodriveracom/zeorecorder/internal/frontmatter"
+)
+
+func main() {
+	dir := os.Args[1]
+	r := bufio.NewReaderSize(os.Stdin, 1<<20)
+	counts := map[string]int{}
+	for {
+		var sha, typ string
+		var size int
+		if _, err := fmt.Fscanf(r, "%s %s %d\n", &sha, &typ, &size); err != nil {
+			break
+		}
+		buf := make([]byte, size+1)
+		if _, err := io.ReadFull(r, buf); err != nil {
+			panic(err)
+		}
+		buf = buf[:size]
+		block, _, ok, err := frontmatter.Split(buf)
+		switch {
+		case err != nil:
+			counts["split-refused"]++
+			os.WriteFile(filepath.Join(dir, sha+".ours"), []byte("ERR "+err.Error()+"\n"), 0o600)
+			continue
+		case !ok:
+			counts["none"]++
+			continue
+		}
+		os.WriteFile(filepath.Join(dir, sha+".yaml"), block, 0o600)
+		m, err := frontmatter.ParseBlock(block, 2)
+		var out []byte
+		if err != nil {
+			counts["refused"]++
+			out = []byte("ERR " + err.Error() + "\n")
+		} else {
+			counts["ok"]++
+			out, _ = json.Marshal(m)
+			out = append(out, '\n')
+		}
+		os.WriteFile(filepath.Join(dir, sha+".ours"), out, 0o600)
+	}
+	fmt.Println(counts)
+}

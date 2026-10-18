@@ -1,0 +1,73 @@
+5e518c9f4f120d2d192fe9343726a4c864ec6fb7
+PASS: pinned Newsroom snapshot hashes; Runtime schemas remain proposed
+PASS: shell/JSON/whitespace only; native compilation and execution NOT tested
+PASS: Xcode 27.1 (27A9269), macOS SDK 27.0
+PASS editorial revisions, concurrent editing, recoverable conflicts, persisted intent, unknown response and Runtime/provider separation
+Pinned Newsroom wire pure checks passed; network, native UI and Runtime integration remain unqualified
+PASS atomic feed snapshots, cursor recovery, duplicate tombstones, preserved edits and ordered receipt presentation
+Editorial delivery fixture and escaping checks passed
+Fetching https://github.com/migueldeicaza/SwiftTerm.git from cache
+Fetching https://github.com/apple/swift-argument-parser from cache
+Fetched https://github.com/migueldeicaza/SwiftTerm.git from cache (0.02s)
+Fetched https://github.com/apple/swift-argument-parser from cache (0.02s)
+Creating working copy for https://github.com/migueldeicaza/SwiftTerm.git
+Creating working copy for https://github.com/apple/swift-argument-parser
+Working copy of https://github.com/apple/swift-argument-parser resolved at 1.8.2
+Working copy of https://github.com/migueldeicaza/SwiftTerm.git resolved at 5d14406844143538cd8f8851d2d8a67c1fe443e5
+Building for production...
+[Planning deferred tasks]
+[34 / 62]
+[35 / 63] SwiftTermBuildInfoGenerator-product
+[46 / 98]
+[51 / 98]
+[54 / 98]
+[55 / 98]
+[59 / 98]
+[61 / 98]
+[64 / 98]
+[67 / 98]
+[68 / 98]
+[69 / 98]
+[70 / 98]
+[71 / 98] SwiftTermBuildInfoGenerator-product
+[73 / 98] SwiftTermBuildInfoGenerator-product
+[78 / 98] SwiftTerm_SwiftTerm
+[81 / 98] SwiftTerm
+[82 / 99] SwiftTerm
+[100 / 140]
+[105 / 140]
+[109 / 140]
+[115 / 140]
+[117 / 140]
+[118 / 140]
+[120 / 140]
+[121 / 140]
+[123 / 140]
+[124 / 140] SwiftTerm
+[131 / 141] ZEOConsoleRenderer
+[133 / 146]
+[134 / 146]
+[136 / 146]
+[137 / 146] ZEOConsoleRenderer
+[144 / 146] ZEOConsoleRenderer-product
+[145 / 146] ZEOConsoleRenderer-product
+Build complete! (34.32 sec)
+app/ZEOPlayground/Voice/VoiceReply.swift:89:27: error: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+ 64 |         let started = ContinuousClock.now
+ 65 |         let quotePreparation = words == Self.quoteConfirmation ? preparedQuote : nil
+ 66 |         generation = Task {
+    |                           |- note: 'self' implicitly strongly captured here
+    |                           `- note: add 'self' as a capture list item to silence
+ 67 |             do {
+ 68 |                 let audio: URL
+    :
+ 87 |                 logger.notice("Local voice ready latency_ms=\(latencyMilliseconds, privacy: .public)")
+ 88 |                 player.scheduleFile(file, at: nil, completionCallbackType: .dataPlayedBack) {
+ 89 |                     [weak self] _ in
+    |                           |- error: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+    |                           `- note: explicitly assign the capture list item to silence
+ 90 |                     Task { @MainActor in self?.finishedPlayback() }
+ 91 |                 }
+
+[#ImplicitStrongCapture]: <https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture>
+make: *** [verify-operator-shell] Error 1

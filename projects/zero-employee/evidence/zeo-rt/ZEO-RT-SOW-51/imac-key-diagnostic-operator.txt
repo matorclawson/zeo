@@ -1,0 +1,33 @@
+❯ echo "== key files on this iMac:"; for f in ~/.ssh/*.pub; do ssh-keygen -lf "$f"; done
+echo "== keys in the SSH agent:"; ssh-add -l 2>&1
+echo "== settings used for mac-mini:"; ssh -G rodbot@mac-mini | grep -E '^(user|hostname|port|identityfile|identitiesonly|identityagent) '
+echo "== which key logs in as rodbot:"; ssh -v -o BatchMode=yes rodbot@mac-mini true 2>&1 | grep -E 'Offering public key|Server accepts key|Authenticated to'
+echo "== what rodadmin is offered:"; ssh -v -o BatchMode=yes rodadmin@mac-mini true 2>&1 | grep -E 'Offering public key|Server accepts key|Authenticated to|Permission denied'
+== key files on this iMac:
+256 SHA256:sk7aXJ1Kg76quRSuBPMZibNGDCmPVoQI3EHbUYkJRNI profrod-principal (ED25519)
+256 SHA256:x1Xj6saDhKCmN5lc5odKaDkd10E/IOh136//X/8gaoY profrod-steward (ED25519)
+256 SHA256:G/GAj+8LDMIryY4zjPVReAv1JjLZq3qKmibqI+K9z0U rodrivera@rodimac.local (ED25519)
+4096 SHA256:a2NRPr1A7Du/HFhPejlExKcf72a3ZIn3dK8DtI2rde0 rodjentic@github (RSA)
+3072 SHA256:I/Ad9yiYAzoMKc6W+fhu0gbuzbbW14viNpl5wFtdboc rodrivera@Rods-iMac.fritz.box (RSA)
+256 SHA256:RN5ZLH4XccpPCxLhLaF09C0L4m2epaRJTH1ULY5oFkI zeoapp@rodimac (ED25519)
+== keys in the SSH agent:
+The agent has no identities.
+== settings used for mac-mini:
+user rodbot
+hostname mac-mini
+port 22
+identitiesonly no
+identityfile ~/.ssh/id_rsa
+identityfile ~/.ssh/id_ecdsa
+identityfile ~/.ssh/id_ecdsa_sk
+identityfile ~/.ssh/id_ed25519
+identityfile ~/.ssh/id_ed25519_sk
+identityfile ~/.ssh/id_xmss
+== which key logs in as rodbot:
+debug1: Offering public key: /Users/rodrivera/.ssh/id_rsa RSA SHA256:I/Ad9yiYAzoMKc6W+fhu0gbuzbbW14viNpl5wFtdboc
+debug1: Server accepts key: /Users/rodrivera/.ssh/id_rsa RSA SHA256:I/Ad9yiYAzoMKc6W+fhu0gbuzbbW14viNpl5wFtdboc
+Authenticated to mac-mini ([100.123.206.49]:22) using "publickey".
+== what rodadmin is offered:
+debug1: Offering public key: /Users/rodrivera/.ssh/id_rsa RSA SHA256:I/Ad9yiYAzoMKc6W+fhu0gbuzbbW14viNpl5wFtdboc
+debug1: Offering public key: /Users/rodrivera/.ssh/id_ed25519 ED25519 SHA256:G/GAj+8LDMIryY4zjPVReAv1JjLZq3qKmibqI+K9z0U
+rodadmin@mac-mini: Permission denied (publickey).

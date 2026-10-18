@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Authoring loop mock v2</title>
+<style>
+:root{--bg:#ececee;--win:#fff;--side:#f2f2f4;--fg:#1d1d1f;--muted:#6e6e73;--line:#d9d9de;--fill:#f4f4f6;--accent:#0a66d8;--edit:#fff;--green:#2f9e44;--orange:#d97706;--sel:rgba(10,102,216,.16)}
+body{margin:0;padding:24px 16px;background:var(--bg);color:var(--fg);font:14px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif}
+main{max-width:1180px;margin:0 auto;display:grid;gap:28px}
+h1{font-size:22px;margin:0}p.lede{color:var(--muted);margin:6px 0 0;max-width:80ch}
+.frame h2{font-size:15px;margin:0 0 8px;color:var(--muted);font-weight:600}
+.win{background:var(--win);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:grid;grid-template-columns:210px 1fr;min-height:430px}
+.side{background:var(--side);border-right:1px solid var(--line);padding:14px 10px;font-size:13px}
+.side .g{color:var(--muted);font-size:11px;font-weight:600;margin:12px 6px 4px}.side div.r{padding:4px 8px;border-radius:6px;display:flex;gap:6px;align-items:center}
+.side .sel{background:rgba(127,127,127,.18)}.side .ind{padding-left:22px}.side .link{margin-left:auto;color:var(--muted);font-size:11px}
+.page{padding:22px 28px}
+.title{display:flex;align-items:center;gap:10px}.title b{font-size:26px}.title .sym{font-size:22px;color:#a64ed1}
+.meta{color:var(--muted);font-size:12px;margin:2px 0 14px}
+.cols{display:grid;grid-template-columns:1.1fr 1fr;gap:18px}
+.label{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;display:flex;gap:8px;align-items:center}
+.edit{background:var(--edit);border:1px solid var(--line);border-radius:7px;padding:12px 14px;min-height:220px}
+.edit.focus{border:2px solid var(--accent);padding:11px 13px}
+.edit h3{font-size:17px;margin:0 0 6px}.edit ul{margin:4px 0;padding-left:20px}
+.sel-text{background:var(--sel);border-radius:3px}
+.content{padding:4px 2px;font-size:13px}.content .who{font-weight:600}.content .t{color:var(--muted);font-size:11px;margin-left:6px}.content p{margin:0 0 10px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+.btn{border:1px solid var(--line);background:var(--fill);border-radius:6px;padding:3px 10px;font-size:12px}
+.btn.primary{background:var(--accent);color:#fff;border-color:transparent}.kbd{color:var(--muted);font-size:11px}
+.todo{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:6px}
+.box{width:13px;height:13px;border:1.4px solid var(--muted);border-radius:3px;flex:none}
+.from{color:var(--muted);font-size:11px}.spacer{flex:1}
+.st{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);white-space:nowrap}.st i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.st i.hollow{background:transparent!important;border:1px solid var(--muted);width:6px;height:6px}
+.timeline{display:grid;gap:6px;margin-top:10px;font-size:12px}.timeline div{display:flex;gap:8px;align-items:center}
+.sheet{margin:14px auto 0;max-width:560px;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:16px 18px;background:var(--win)}
+.sheet .row{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:12px}
+.pick{border:1px solid var(--line);border-radius:6px;padding:2px 8px;background:var(--fill);white-space:nowrap}.pick.off{color:var(--muted)}
+.note{color:var(--muted);font-size:12px;border-top:1px solid var(--line);margin-top:16px;padding-top:8px}
+.changed{color:var(--accent);font-size:11px;font-weight:600}
+</style></head><body><main>
+<header><h1>Authoring loop mock, v2</h1>
+<p class="lede">Steward r8 §5 step 3: the meeting, the note and the to-dos as one flow, then sending and coming back. v2 brings v1 (ZEOAPP-SOW-14) up to date with what the app now is: lists linked to a project (r11 §3.2), the seat as a picker (r11 §3.3), "Not delivered" and "Unavailable" never looking like done (r10 §1.4), and Show Markdown Source (r9 §2.1). <strong>White with a hairline</strong> is his and editable; <strong>plain text</strong> is content from others; grey is interface. A mock, not the app. The operator approves it before any SwiftUI changes.</p></header>
+
+<section class="frame"><h2>1 · The meeting: its title is the meeting's, its notes and transcript on one page <span class="changed">changed from v1: no "Meetings" page title above it</span></h2>
+<div class="win"><nav class="side"><div class="g">Capture</div><div class="r">Intake</div><div class="r">Inbox</div><div class="r sel">Meetings</div><div class="g">Planning</div><div class="r">Today</div><div class="r">Upcoming</div><div class="r">Zeroemployee</div><div class="r ind">Zeo app: the design reset <span class="link">zeoapp</span></div><div class="g">Running</div><div class="r">Cockpit</div><div class="r">zeoapp</div></nav>
+<div class="page"><div class="from">‹ All meetings</div><div class="title"><span class="sym">〰</span><b>Design review with the steward</b></div>
+<div class="meta">Sep 26, 2026 at 10:00 · 32 min · on this Mac · list: Zeo app: the design reset (zeoapp)</div>
+<div class="cols"><div><div class="label">Your notes <span class="kbd">markdown as you type · ⌥⌘U shows the source</span></div>
+<div class="edit focus"><h3>Decisions</h3><ul><li>The Cockpit is the home screen</li><li><span class="sel-text">Route pastes to a seat with ⌘↩</span></li><li><span class="sel-text">Keep the bytes exactly as pasted</span></li></ul><h3>Open</h3><ul><li>Where do meeting notes live?</li></ul></div>
+<div class="bar"><span class="btn">Make To-Dos from Selection <span class="kbd">⇧⌘T</span></span><span class="btn">Send to Project… <span class="kbd">⇧⌘↩</span></span><span class="btn">Create Notes from Transcript</span></div></div>
+<div><div class="label">Transcript <span class="kbd">content · selectable</span></div><div class="content">
+<p><span class="who">You</span><span class="t">00:14</span><br>The screens don't separate interface from content.</p>
+<p><span class="who">Steward (call audio)</span><span class="t">00:31</span><br>Then the stream looks at every screen before the operator does.</p>
+<p><span class="who">You</span><span class="t">01:02</span><br>Agreed. Contact sheet first, build second.</p></div></div></div>
+<div class="note">The meeting belongs to a list. That list is linked to the project zeoapp, so everything taken out of this meeting knows where it goes. Selecting lines and pressing ⇧⌘T makes one to-do per line, in that list, each linked back to this meeting.</div></div></div></section>
+
+<section class="frame"><h2>2 · Sending from a note: the project comes from the list, the seat is picked, and nothing claims delivery <span class="changed">changed from v1: seat picker, project chosen for him</span></h2>
+<div class="win"><nav class="side"><div class="g">Planning</div><div class="r sel">Today</div></nav>
+<div class="page"><div class="title"><b style="font-size:20px">Send to a project</b></div>
+<div class="sheet"><div class="from">The passage "Route pastes to a seat with ⌘↩ · Keep the bytes exactly as pasted"</div>
+<div class="edit" style="min-height:70px;margin-top:8px">- Route pastes to a seat with ⌘↩<br>- Keep the bytes exactly as pasted</div>
+<div class="row">Project <span class="pick">zeoapp ⌄</span> <span class="from">from the list "Zeo app: the design reset"</span><span class="spacer"></span>Seat <span class="pick off">Seats come from the runtime ⌄</span></div>
+<div class="row"><span class="spacer"></span><span class="btn">Cancel</span><span class="btn primary">Send ⌘↩</span></div>
+<div class="note">Until the runtime serves intake, what is sent is kept on this Mac, byte for byte with its sha256, and reads "Not delivered". It never looks sent.</div></div></div></div></section>
+
+<section class="frame"><h2>3 · A to-do opened: where it came from, and what became of it</h2>
+<div class="win"><nav class="side"><div class="g">Planning</div><div class="r sel">Today</div></nav>
+<div class="page"><div class="title"><span class="box" style="width:16px;height:16px"></span><b style="font-size:20px">Route pastes to a seat with ⌘↩</b></div>
+<div class="meta">From <span style="color:var(--accent)">Design review with the steward</span>, Sep 26 · list: Zeo app: the design reset · sent to zeoapp</div>
+<div class="edit">Keep the preview beside the paste, and make ⌘K choose the project.</div>
+<div class="label" style="margin-top:14px">What became of it</div>
+<div class="timeline"><div><span class="st"><i style="background:var(--green)"></i>Sent</span> Sep 26, 10:41 · intake 4f1c… · exact bytes</div>
+<div><span class="st"><i style="background:var(--green)"></i>Delivered</span> to renderer (claimed) · 10:41</div>
+<div><span class="st"><i style="background:var(--green)"></i>Seen</span> 10:44</div>
+<div><span class="st"><i style="background:var(--accent)"></i>PR open</span> zeoapp #219 · checks pending</div>
+<div><span class="st"><i class="hollow"></i>Checks</span> Unavailable: the runtime has no GitHub read identity yet</div></div>
+<div class="bar"><span class="btn">Open PR</span><span class="btn">Send Again…</span></div>
+<div class="note">The stages come from intake.status (SOW-14 §5.5). Until the runtime serves intake, the first line reads "Not delivered: kept on this Mac" and nothing below it is shown. A stage the runtime can't read shows as Unavailable with a hollow dot, never as done or as none (r10 §1.4).</div></div></div></section>
+</main></body></html>

@@ -1,0 +1,25 @@
+--- gh-ledger-v9.sh	2026-09-30 21:39:40
++++ gh-ledger-v10.sh	2026-10-09 00:31:44
+@@ -1,4 +1,4 @@
+-#!/bin/bash
++#!/usr/bin/env bash
+ # gh-ledger-v9.sh - the only way ZEO-LEDGER reaches GitHub while its pane holds the architect's credential
+ # (elders' review r5, Q-G1 B condition 1, org#734 comment 5832226477). Refuses every call outside the allowlist
+ # and logs every call, allowed or refused, as time, method, path, decision and exit. Field values are never logged.
+@@ -17,6 +17,7 @@
+ # for development branches zeo-ledger/msg-<slug> only (git objects, create, fast-forward, a pull request to main; no merge,
+ # no comment, no delete there), and comments on org issue 740 (ZEOAPP's thread). Review, publication, gold-merge and
+ # deployment stay refused in both repositories.
++# v10: the operator (2026-10-09: "share with your peers a personalized relevant update of what you are up to in their respective ticket") adds comments, and only comments, on each peer seat's own ticket: 722 zeoconnect, 763 ZEO-RT, 764 POMAR council review, 765 ZEOAPP recovery, 768 DuckTyper council, 769 POMAR briefing, 787 zeocore, 795 zeocreator, 796 zeonewsroom. Nothing else changes.
+ # Usage: gh-ledger-v9.sh api <gh api arguments>   (only the api subcommand; no graphql)
+ # Allowlist:
+ #   repository  rodriveracom/org-zeroemployeeorg, and rodriveracom/zero-employee for the msg branches below
+@@ -35,7 +36,7 @@
+ REPO=rodriveracom/org-zeroemployeeorg
+ ZE=rodriveracom/zero-employee
+ MSG_RE='^zeo-ledger/msg-[a-z0-9][a-z0-9-]{0,39}$'
+-COMMENT_THREADS=" 734 729 728 730 735 740 "
++COMMENT_THREADS=" 734 729 728 730 735 740 722 763 764 765 768 769 787 795 796 "
+ LOG=${GH_LEDGER_LOG:-/Volumes/ZeoWork/tmp/zeo-ledger/gh-ledger-calls.tsv}
+ BRANCH_RE='^(records/zeo-ledger|zeo-ledger/integrate-[0-9]{8}(-[0-9]+)?|zeo-ledger/org-fix-[a-z0-9-]{1,40})$'
+ INTEG_RE='^zeo-ledger/integrate-[0-9]{8}(-[0-9]+)?$'

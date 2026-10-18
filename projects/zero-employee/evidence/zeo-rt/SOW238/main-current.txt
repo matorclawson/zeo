@@ -1,0 +1,216 @@
+// zeomerger merges PRs the Architect approved, under RULING-467 amendment 3 r11 and QUEUE-SPEC-v2.
+//
+//	zeomerger plan -config FILE   decide every candidate and write the decisions; never merges, whatever the config
+//	zeomerger run  -config FILE   decide and, only when the config says live, merge; one pass, run periodically
+//
+// The config is strict JSON: an unknown or missing field refuses the run.
+package main
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"regexp"
+	"sort"
+	"strings"
+	"time"
+
+	"github.com/rodriveracom/zeomerger/internal/apptoken"
+	"github.com/rodriveracom/zeomerger/internal/github"
+	"github.com/rodriveracom/zeomerger/internal/journal"
+	"github.com/rodriveracom/zeomerger/internal/merger"
+	"github.com/rodriveracom/zeomerger/internal/queue"
+)
+
+// fileConfig is the config file.
+type fileConfig struct {
+	Register        string            `json:"register"`
+	Journal         string            `json:"journal"`
+	API             string            `json:"api"`
+	AppID           string            `json:"app_id"`
+	Installations   map[string]string `json:"installations"`
+	KeyPath         string            `json:"key_path"`         // exactly one of key_path and keychain_service
+	KeychainService string            `json:"keychain_service"` // the key's item in the merger user's login Keychain
+	KeychainAccount string            `json:"keychain_account"` // optional: the item's account, to pin the exact item
+	KeychainPath    string            `json:"keychain_path"`    // optional: the keychain file, instead of the search list
+	VetoRepo        string            `json:"veto_repo"`
+	VetoPath        string            `json:"veto_path"`
+	ApproverUserID  int64             `json:"approver_user_id"`
+	ApprovalContext string            `json:"approval_context"` // optional; council/approve when empty
+	ArchitectUserID int64             `json:"architect_user_id"`
+	// CouncilLaneLive is true only once r15 section 5 item 5 records the council's review lane as live. Until then the
+	// Architect approves as the council's delegate and its own work is refused; omitted, it is false.
+	CouncilLaneLive bool `json:"council_lane_live"`
+	// AcknowledgedRegisterLines are sha256 sums of exact historical register lines whose only fault is a merged
+	// event's malformed sha (queue.ParseAcknowledging). Each is a reviewed exception; any other bad line still refuses.
+	AcknowledgedRegisterLines []string         `json:"acknowledged_register_lines"`
+	Interim                   *interimConfig   `json:"interim"`
+	MergerUserID              int64            `json:"merger_user_id"`
+	MergerRepo                string           `json:"merger_repo"`
+	ProtectedPaths            []string         `json:"protected_paths"`
+	RoleApps                  map[string]int64 `json:"role_apps"`
+	Repos                     map[string]struct {
+		ID         int64  `json:"id"`
+		BasePolicy string `json:"base_policy"`
+	} `json:"repos"`
+	Live bool `json:"live"`
+}
+
+// interimConfig is r14 section 2 item 8's interim provenance transition. Omitted, only role-App provenance applies.
+type interimConfig struct {
+	ForkOwner       string              `json:"fork_owner"`
+	Seats           map[string][]string `json:"seats"`
+	ArchitectPrefix string              `json:"architect_prefix"`
+	Expires         string              `json:"expires"` // RFC 3339
+}
+
+// maxInterim caps how far ahead the interim's expiry may be set; clock is replaceable in tests.
+var (
+	maxInterim = 30 * 24 * time.Hour
+	clock      = time.Now
+	sha256Hex  = regexp.MustCompile(`^[0-9a-f]{64}$`)
+)
+
+func loadConfig(path string) (fileConfig, error) {
+	var c fileConfig
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return c, err
+	}
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&c); err != nil {
+		return c, fmt.Errorf("%s: %w", path, err)
+	}
+	if dec.More() {
+		return c, fmt.Errorf("%s: trailing data", path)
+	}
+	switch {
+	case c.Register == "" || c.Journal == "" || c.API == "" || c.AppID == "" || len(c.Installations) == 0:
+		return c, errors.New("config lacks register, journal, api, app_id or installations")
+	case (c.KeyPath == "") == (c.KeychainService == ""):
+		return c, errors.New("config must name exactly one key source: keychain_service or key_path")
+	case c.Live && c.KeyPath != "":
+		// r14 section 1: the merger's key is held in its user's Keychain. A key file is for plan mode and scratch
+		// qualification only, never for a live merger.
+		return c, errors.New("a live merger reads its key only from the Keychain: use keychain_service, not key_path")
+	case c.VetoRepo == "" || c.VetoPath == "" || c.ApproverUserID <= 0 || c.ArchitectUserID <= 0 || c.MergerUserID <= 0 || c.MergerRepo == "":
+		return c, errors.New("config lacks the veto list, the approver id, the Architect's id, the merger id or the merger repository")
+	case c.ApproverUserID == c.ArchitectUserID || c.ApproverUserID == c.MergerUserID:
+		return c, errors.New("the approver id must be the approver App's own, distinct from the Architect's and the merger's")
+	case len(c.Repos) == 0:
+		return c, errors.New("config names no repository in scope")
+	}
+	for _, h := range c.AcknowledgedRegisterLines {
+		if !sha256Hex.MatchString(h) {
+			return c, fmt.Errorf("acknowledged register line %q is not a sha256 in lowercase hex", h)
+		}
+	}
+	if in := c.Interim; in != nil {
+		if in.ForkOwner == "" || len(in.Seats) == 0 || !strings.HasSuffix(in.ArchitectPrefix, "/") {
+			return c, errors.New("interim lacks fork_owner, seats or an architect_prefix ending in /")
+		}
+		exp, err := time.Parse(time.RFC3339, in.Expires)
+		if err != nil {
+			return c, fmt.Errorf("interim expires: %w", err)
+		}
+		if exp.After(clock().Add(maxInterim)) {
+			return c, fmt.Errorf("interim expires %s, more than %v ahead; the transition is named and short", in.Expires, maxInterim)
+		}
+		for repo, prefixes := range in.Seats {
+			if _, ok := c.Repos[repo]; !ok {
+				return c, fmt.Errorf("interim seats name %s, which is not in scope", repo)
+			}
+			for _, p := range prefixes {
+				// A seat prefix may neither be, nor contain, nor lie inside the Architect's prefix.
+				if !strings.HasSuffix(p, "/") || len(p) < 2 || strings.HasPrefix(p, in.ArchitectPrefix) || strings.HasPrefix(in.ArchitectPrefix, p) {
+					return c, fmt.Errorf("interim seat prefix %q for %s must end in / and not overlap the Architect's", p, repo)
+				}
+			}
+		}
+	}
+	return c, nil
+}
+
+func main() {
+	if len(os.Args) < 2 || (os.Args[1] != "plan" && os.Args[1] != "run") {
+		fmt.Fprintln(os.Stderr, "usage: zeomerger plan|run -config FILE")
+		os.Exit(2)
+	}
+	fs := flag.NewFlagSet(os.Args[1], flag.ExitOnError)
+	cfgPath := fs.String("config", "", "the merger's config file")
+	fs.Parse(os.Args[2:])
+	if err := run(os.Args[1], *cfgPath, os.Stdout); err != nil {
+		fmt.Fprintln(os.Stderr, "zeomerger:", err)
+		os.Exit(1)
+	}
+}
+
+func run(mode, cfgPath string, stdout io.Writer) error {
+	fc, err := loadConfig(cfgPath)
+	if err != nil {
+		return err
+	}
+	cfg := merger.Config{Repos: map[string]merger.Repo{}, ApproverUserID: fc.ApproverUserID, ApprovalContext: fc.ApprovalContext,
+		ArchitectUserID: fc.ArchitectUserID, Delegation: !fc.CouncilLaneLive, RoleAppIDs: map[int64]string{},
+		MergerUserID: fc.MergerUserID, MergerRepo: fc.MergerRepo, ProtectedPaths: fc.ProtectedPaths,
+		Live: fc.Live && mode == "run", Now: time.Now}
+	if in := fc.Interim; in != nil {
+		exp, _ := time.Parse(time.RFC3339, in.Expires) // validated by loadConfig
+		cfg.Interim = &merger.Interim{ForkOwner: in.ForkOwner, Seats: in.Seats, ArchitectPrefix: in.ArchitectPrefix, Expires: exp}
+	}
+	for name, r := range fc.Repos {
+		cfg.Repos[name] = merger.Repo{ID: r.ID, BasePolicy: r.BasePolicy}
+	}
+	for seat, id := range fc.RoleApps {
+		cfg.RoleAppIDs[id] = seat
+	}
+	http := github.NewHTTP()
+	gh := &github.Client{API: fc.API, HTTP: http, VetoRepo: fc.VetoRepo, VetoPath: fc.VetoPath,
+		Tokens: &apptoken.Source{API: fc.API, AppID: fc.AppID, Installations: fc.Installations, KeyPath: fc.KeyPath, KeychainService: fc.KeychainService, KeychainAccount: fc.KeychainAccount, KeychainPath: fc.KeychainPath, HTTP: http, Now: time.Now}}
+	j, err := journal.Open(fc.Journal)
+	if err != nil {
+		return err
+	}
+	defer j.Close()
+	ack := map[string]bool{}
+	for _, h := range fc.AcknowledgedRegisterLines {
+		ack[h] = true
+	}
+	warned := false
+	load := func() (*queue.Register, error) {
+		f, err := os.Open(fc.Register)
+		if err != nil {
+			return nil, err
+		}
+		defer f.Close()
+		reg, err := queue.ParseAcknowledging(f, ack)
+		if err == nil && !warned {
+			for _, w := range reg.Warnings {
+				fmt.Fprintln(stdout, "register warning:", w)
+			}
+			warned = true
+		}
+		return reg, err
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Minute)
+	defer cancel()
+	rs, err := merger.Pass{Cfg: cfg, GH: gh, Journal: j, Load: load, Now: time.Now}.Run(ctx)
+	counts := merger.Count(rs)
+	keys := make([]string, 0, len(counts))
+	for k := range counts {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	fmt.Fprintf(stdout, "%s (live=%v): %d candidates;", mode, cfg.Live, len(rs))
+	for _, k := range keys {
+		fmt.Fprintf(stdout, " %s=%d", k, counts[k])
+	}
+	fmt.Fprintln(stdout)
+	return err
+}

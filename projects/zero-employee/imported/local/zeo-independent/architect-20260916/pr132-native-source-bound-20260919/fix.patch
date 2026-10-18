@@ -1,0 +1,73 @@
+diff --git a/.release/ducktyper-source-custody-bound.md b/.release/ducktyper-source-custody-bound.md
+index 2834c519..2eec1b38 100644
+--- a/.release/ducktyper-source-custody-bound.md
++++ b/.release/ducktyper-source-custody-bound.md
+@@ -7,3 +7,5 @@ server receipt custody. DuckTyper's 456-MiB history previously passed fleet
+ admission but failed the receipt store's obsolete 256-MiB bound. File ownership,
+ symlink refusal, per-plan storage budgets, log limits and signed receipt checks
+ remain enforced; oversized sparse-file regressions cover both executors.
++The protected native controller uses the same ceiling, with framed request
++tests covering the former boundary, the 456-MiB case and the one-GiB limit.
+diff --git a/internal/nativeci/protected_transport_test.go b/internal/nativeci/protected_transport_test.go
+index f4ddce91..fabc1782 100644
+--- a/internal/nativeci/protected_transport_test.go
++++ b/internal/nativeci/protected_transport_test.go
+@@ -27,6 +27,39 @@ func protectedFixture(t *testing.T) (Plan, Request) {
+ 	return p, r
+ }
+ 
++// Exercise the host's real request constructor and the guest's framed protocol
++// without allocating a GiB payload merely to test request admission.
++func TestProtectedSourceRequestBounds(t *testing.T) {
++	p, r := protectedFixture(t)
++	for _, tc := range []struct {
++		name  string
++		size  int64
++		valid bool
++	}{
++		{"old-limit", 256 << 20, true},
++		{"above-old-limit", (256 << 20) + 1, true},
++		{"ducktyper", 456 << 20, true},
++		{"ceiling", 1 << 30, true},
++		{"oversize", (1 << 30) + 1, false},
++		{"empty", 0, false},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			request := controlRequest(p, r, "run", tc.size)
++			var frame bytes.Buffer
++			if err := nativecontroller.WriteJSON(&frame, request); err != nil {
++				t.Fatal(err)
++			}
++			var decoded nativecontroller.Request
++			if err := nativecontroller.ReadJSON(&frame, &decoded); err != nil {
++				t.Fatal(err)
++			}
++			if err := decoded.Validate(); (err == nil) != tc.valid {
++				t.Fatalf("size %d: valid=%v, error=%v", tc.size, tc.valid, err)
++			}
++		})
++	}
++}
++
+ func TestProtectedPlanSeparatesHistoricalReadabilityFromLiveGuestAgentExecution(t *testing.T) {
+ 	_, old, r := fixture(t)
+ 	if old.validateShape() != nil {
+diff --git a/internal/nativecontroller/protocol.go b/internal/nativecontroller/protocol.go
+index 8d0110e3..6896a6ad 100644
+--- a/internal/nativecontroller/protocol.go
++++ b/internal/nativecontroller/protocol.go
+@@ -14,12 +14,13 @@ import (
+ 	"regexp"
+ 	"strings"
+ 
++	"github.com/zeroemployeeorg/zero-employee/internal/cibounds"
+ 	"github.com/zeroemployeeorg/zero-employee/internal/operator"
+ )
+ 
+ const Schema = "zeo.native-control/v1"
+ const ConfigPath = "/private/etc/zeo-native/controller.json"
+-const MaxSourceBytes = 256 << 20
++const MaxSourceBytes = cibounds.MaxSourceBytes
+ const MaxLogBytes = 64 << 20
+ 
+ var digestPattern = regexp.MustCompile(`^[0-9a-f]{64}$`)
