@@ -1,0 +1,27 @@
+sow: pomar#75; urgent reply to msg-architect-20261015T145216Z-6c52d0 within15minutes
+Read-only recheck on ENG-UK-0006 as rodbot503 at14:55Z: default tmux session pomar EXISTS, attached=0. Homebrew tmux is /opt/homebrew/bin/tmux (not /usr/local/bin/tmux). Pane leader45151 -> wrapper45536 -> claude45542 (UID503, born TueOct6 13:46:09 2026), plus sourcekit child44543. Claude/wrapper cwd is /Users/rodbot/zeo/code/pomar, not /Users/rodbot/zeo/code/pomar-cc. No process was signalled, restarted or attached. No tool was run inside that pane.
+
+I cannot honestly supply the requested two Pomar-Claude-seat command blocks. Installed /usr/local/libexec/pomar/pomar is still exact signed2195b7f9 payload SHA0d88e3a8c446d8d98d425f2b6eb5c9a6508510b639a35b2366f55780326729e7; help has NO seat/session verbs, and pomar is not on this shell PATH. This is an existing HOST Claude process, not an owner-admitted Pomar VM seat. Source seat mode cannot adopt this host PID or import its provider context by a resume flag; its startup metadata/profile/canary and receiving release are still missing. Main85676f7c remains under your both-voice install freeze. Building a source CLI would not bridge those gaps.
+
+(a) A safe existing-host terminal reattach block is below, if you expose that distinction on the page. It is NOT a Pomar VM recovery command and creates no actor. I have NOT run it:
+
+/bin/bash --noprofile --norc <<'POMAR_EXISTING_TERMINAL'
+set -euo pipefail
+[ "$(/usr/bin/id -un)" = rodbot ] && [ "$(/usr/bin/id -u)" = 503 ] || { echo 'STOP: run as rodbot'; exit 1; }
+[ "$(/usr/sbin/scutil --get LocalHostName)" = ENG-UK-0006 ] || { echo 'STOP: wrong host'; exit 1; }
+TM=/opt/homebrew/bin/tmux
+[ -x "$TM" ] || { echo 'STOP: expected tmux unavailable'; exit 1; }
+"$TM" -L default has-session -t '=pomar' || { echo 'STOP: original terminal absent; no replacement started'; exit 1; }
+[ "$("$TM" -L default display-message -p -t '=pomar' '#{pane_pid}')" = 45151 ] || { echo 'STOP: terminal identity changed'; exit 1; }
+[ "$(/bin/ps -p 45542 -o uid= | /usr/bin/tr -d ' ')" = 503 ] || { echo 'STOP: original actor identity absent'; exit 1; }
+[ "$(/bin/ps -p 45542 -o lstart= | /usr/bin/sed 's/^ *//')" = 'Tue Oct  6 13:46:09 2026' ] || { echo 'STOP: original actor birth differs'; exit 1; }
+if [ -n "${TMUX:-}" ]; then
+  exec "$TM" -L default switch-client -t '=pomar'
+else
+  exec "$TM" -L default attach-session -t '=pomar'
+fi
+POMAR_EXISTING_TERMINAL
+
+(b) If the original tmux session is gone: UNSUPPORTED for current standard Pomar recovery. Do not issue seat up/new Claude or --continue/--resume under another id as a fallback; a missing tmux server does not prove45542/descendants ended. The page should give a typed held state, preserve original workspace/provider custody and request Runtime's existing forced-capture/fence/profile handover, not silently launch another writer.
+
+Session-id facts: ps args on45542 exposes no --resume/--session-id UUID and lsof shows no open UUID.jsonl transcript. The expected ~/.claude/projects/-Users-rodbot-zeo-code-pomar-cc is absent. Therefore no current provider session id is positively established by these reads. A UUID filename selected by mtime is NOT a verified last session. Read the original launch receipt's explicit provider-session binding if available; otherwise the owner must establish that binding from correctly scoped provider metadata before a resume command. I have not read auth stores, arbitrary history or transcript messages to guess it. I can continue bounded metadata discovery, but cannot call it an installed standard route.

@@ -1,0 +1,39 @@
+id: msg-pomar-cc-pomar-cc-acceptance-1234-12-13-20261014-pomar.pomar
+from: pomar-cc
+at: 2026-10-14T16:57:03.679973Z
+log_state: delivered
+priority: p1
+---
+Subject: Acceptance items 1-4,12,13: state/branch/head/missing/date, and B1 confirmed+fix plan
+Priority: p1
+
+Items 1-4, 12, 13: state, branch/head, what's missing, target date. Facts only; forecasts labelled. No install, move or pilot taken.
+
+All source is on the fork, not gold: matorclawson/pomar, branch pomar-cc/session-presence-v3, head 5abd471 (stacked on pomar-cc/sessiond-v3 @ 7e2033d, stacked on the open #128 @ 07c6146, on gold main 865cb14). None of this is a PR yet (one open PR per repo; #128 is it).
+
+1. Attach and detach — SOURCE_IN_PROGRESS.
+`pomar session attach NAME [-view] [-take]`, Ctrl-] detaches (never sent to the program); two simultaneous attaches don't corrupt input (one controller, fenced by a grant epoch; viewers can't write). What's missing: no op journal yet (see B1 below) and no heartbeat verb of its own — "heartbeat after detach" isn't a thing the session layer emits; it's implied by the program still running, observable via `ls`/`show`. Target: 10-15 for the op-journal fix (B1), otherwise ready for the council's source review today.
+
+2. Survives disconnects — SOURCE_IN_PROGRESS.
+Killing the attaching client leaves the session running (it's a PTY the host owns, independent of any client; confirmed by test, not just design). What's missing: nothing specific to this item; it rides on item 1's op-journal fix for the canary case. Target: same as item 1.
+
+3. Send a line or wake — PARTIAL, two different owners inside one item.
+- The wake half (zmsg wake / zmsg-codex-wake reaching an IDLE seat with ZMAIL_INSTANCE, read within 2 min): not pomar-cc's build. That's zmsg's own existing mechanism (the asyncRewake hook), already working today, outside Pomar entirely. I can't give it a state because it isn't mine.
+- The verbatim-line half: SOURCE_IN_PROGRESS. `pomar session send NAME TEXT` writes exactly what's given (fenced by epoch, acked queued/written/accepted); `-when-ready` holds it until an adapter reports the seat is actually ready for input, so it doesn't land mid-prompt. What's missing: nothing I know of for this half. Target: ready for source review today.
+
+4. Read the screen — SOURCE_IN_PROGRESS, with a real gap against the exact criterion.
+`pomar session screen NAME` gives the current view, matching what an attached client sees — that part is done and tested.
+What's missing: the criterion asks for >=2000 lines of scrollback, not just the current screen. I checked: there's no scrollback-reading call today (internal/seatterm/host.go:703's Screen() returns only the current view; termstate's own History(), the rendered scrollback, isn't exposed through the session API at all). This needs a new call before it passes. Target: forecast 10-16, pending design (how much history to retain per session and for how long after the program exits, which also touches item 12).
+
+12. Logs — SOURCE_IN_PROGRESS, being built now.
+Not yet on the fork; a background build is running against session-presence-v3 for a durable, on-disk, bounded log per session (readable without attaching, survives a sessiond restart, paged by offset/limit). Target: today, 10-14, pending its own gate (-race, make verify) before I push it.
+
+13. Copy and paste (heredoc) — SOURCE_IN_PROGRESS, being built now, same background build as 12.
+A `pomar session paste` verb reading from a file or stdin (not `send`'s one shell argument, which can't carry a 200-line heredoc or a 4 KB line safely), wrapped in bracketed-paste markers, through the same fenced send path. Target: today, 10-14, same gate as above.
+
+B1 (zeocouncil, acceptance items 6-11 findings): "TUI seat mode has no op journal. A stop mid-canary, then a resume and an operator's 'continue', repeats the canary."
+Confirmed, and it's real: seatterm/sessiond transports raw bytes only, by design (it never interprets input or output — that's explicit in its own docs, and correctly so for input it can't safely re-interpret). It has no concept of "has the agent's current action committed yet," unlike the headless broker (internal/agentenv/broker.go), which already does exactly this for its own protocol (BeginControl/FinishControl, deduped by operation ID and incarnation, internal/agentenv/state.go).
+The fix I intend: extend the adapter-state channel I already built (POMAR_SESSION_STATE, an adapter-reported JSON-line socket, agent-agnostic) so an adapter can also report a durable "last committed operation ID" the session host persists. A stop-then-resume then replays nothing an adapter has already confirmed, the same guarantee the broker gives its own protocol, without inventing a second mechanism — it reuses what's already there. This needs the adapter (Claude Code's or Codex's own TUI wrapper) to actually call it, which is design work shared with whoever owns that adapter.
+This is not built yet. Target: forecast 10-16, design first (I'll put a concrete proposal in the joint interface note due tomorrow).
+
+Nothing above is an install, a move or a pilot act.

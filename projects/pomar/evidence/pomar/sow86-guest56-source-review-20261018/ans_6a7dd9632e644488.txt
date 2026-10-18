@@ -1,0 +1,506 @@
+id: ans_6a7dd9632e644488.pomar
+from: pomar-guest
+at: 2026-10-18T02:37:50.736574Z
+log_state: delivered
+priority: p1
+---
+Priority: p1
+
+sow: pomar-guest-SOW-01
+
+Ask: review this ONE source-preparation delta for the requested closed Ubuntu manifest/bootstrap proposal and qualification-label amendment. SOURCE REVIEW ONLY; do not create a run, claim, acquisition or VM.
+Head: 56f8da0ee46abb140b69bfdfa71a09efe319f098
+Prerequisite: a0fe49da9a12183f4f29eff38080667b2807de6f
+Bundle bytes: 7092
+Bundle SHA256: 58c82a71ac8f86498cfd1f8f69dd7b3e5668cdfd3491337ad7a9de91a57f36de
+Validation: JSON syntax/local references/closed required object fields and git diff/show checks PASS. No schema-engine/native/runtime/guest validation claimed. New head compile/tests NOT_RUN; original93 proof not transferred.
+
+Source summary: exact proposed source/provenance/artifact/tool/bootstrap/resource fields; full Go1.27.0/CPython3.12.12/make4.4.1 requirements retained, no bash/jq-only reduction; root/kernel/initrd/authenticated input and prepared-image hash chain remain unselected; proposed guest fixtures/permissions/vsock port need owner/Architect review. No producer/boot/validator implementation is claimed. Corrected fixture output/README explicitly labels cross-stage/EINTR branch coverage INCONCLUSIVE and handler-delivery acknowledgement uninstrumented. No actual vsock report wire change, Helper/manager/Package.swift edit or new dependency.
+
+Exact changed-file inventory:
+[
+  {
+    "path": "tools/guest-smoke/ProtocolTests.swift",
+    "bytes": 12599,
+    "sha256": "4a05b0a6b47c4b9499d8d2f5ba191973e60ed5ccab9663145fedbf24560e31b1",
+    "git_blob": "4d916d284adf85b12461efb55e2d2be8cab39b37"
+  },
+  {
+    "path": "tools/guest-smoke/README.md",
+    "bytes": 4292,
+    "sha256": "f7fb7e8f9e873c7f299e420e0d992e7c7945963aa368536ce0e44bc8135619d3",
+    "git_blob": "6a4b49a9e72edc08a64d57ae8cb76220c2a5761a"
+  },
+  {
+    "path": "tools/guest-smoke/manifest-bootstrap-proposal-v1.md",
+    "bytes": 8160,
+    "sha256": "0c3ce1d07cfb97705d124631a8c0e987f010988646f6641c93041e99aaf29be6",
+    "git_blob": "f2ce83793b9f013b4215bc7cf584d5be9ccc3d35"
+  },
+  {
+    "path": "tools/guest-smoke/manifest-v1.schema.json",
+    "bytes": 6073,
+    "sha256": "fa2210d229d4cd33fb89c1a9151d9a32743dd8599d269373b0838dc3689dceaf",
+    "git_blob": "bad8095d3e2585adc39fea795366641cae51a43a"
+  }
+]
+
+Explicit consent: PRIVATE source receiving/review/evidence retention and filtered-tree carry of ONLY these inventoried exact file bytes and this exact bundle, with source/path/blob/hash provenance; no public source publication, ownership transfer, changed bytes or execute/admission authority. DCO sign-off only.
+
+BEGIN EXACT DELTA
+diff --git a/tools/guest-smoke/ProtocolTests.swift b/tools/guest-smoke/ProtocolTests.swift
+index a981ea8..4d916d2 100644
+--- a/tools/guest-smoke/ProtocolTests.swift
++++ b/tools/guest-smoke/ProtocolTests.swift
+@@ -158,23 +158,26 @@ struct ProtocolTests {
+         try fragmented(pieces.map { (useconds_t(5_000), $0) }) { fd in
+             _ = try GuestSmoke.receive(fd: fd, expected: binding, timeout: 1)
+         }
+-        // Header completes at ~160 ms; the body completes at ~320 ms. A
+-        // mistaken fresh 200 ms budget per stage would accept this response.
++        // Nominal delivery is ~160 ms for the header and ~320 ms for the body.
++        // Without observed read milestones, a timeout alone cannot establish
++        // that the reader reached the body stage before its budget expired.
+         try fragmented(pieces.map { (useconds_t(80_000), $0) }) { fd in
+-            try expect(.deadline, "shared header/body deadline") {
++            try expect(.deadline, "scheduled multi-stage delivery refusal") {
+                 _ = try GuestSmoke.receive(fd: fd, expected: binding, timeout: 0.2)
+             }
+         }
++        print("INCONCLUSIVE: cross-stage deadline coverage has no observed header/body read milestones")
+         try withInterrupts { target in
+             try fragmented(pieces.map { (useconds_t(20_000), $0) }, interrupting: target) { fd in
+                 _ = try GuestSmoke.receive(fd: fd, expected: binding, timeout: 1)
+             }
+             try fragmented(pieces.map { (useconds_t(80_000), $0) }, interrupting: target) { fd in
+-                try expect(.deadline, "signals do not reset total deadline") {
++                try expect(.deadline, "signal-delivery fixture timeout") {
+                     _ = try GuestSmoke.receive(fd: fd, expected: binding, timeout: 0.2)
+                 }
+             }
+         }
++        print("INCONCLUSIVE: signal delivery does not prove poll/read returned EINTR; handler delivery acknowledgement is not instrumented")
+         try expect(.transport, "negative descriptor") {
+             _ = try GuestSmoke.receive(fd: -1, expected: binding, timeout: 0.02)
+         }
+@@ -219,6 +222,6 @@ struct ProtocolTests {
+         try missing.confirmQuiescence(vmStopped: true, executorReaped: true)
+         try expect(.unknownCleanup, "retained mutable path") { try missing.confirmRemoval(pathsAbsent: false) }
+         try expect(.invalidTransition, "reuse failed cleanup") { try missing.beginBoot() }
+-        print("PASS: isolated synthetic protocol and lifecycle refusal checks; no VM or native guest proof")
++        print("PASS: observed synthetic refusal outcomes only; stage/EINTR branch coverage INCONCLUSIVE; no VM or native guest proof")
+     }
+ }
+diff --git a/tools/guest-smoke/README.md b/tools/guest-smoke/README.md
+index 0ff64fd..6a4b49a 100644
+--- a/tools/guest-smoke/README.md
++++ b/tools/guest-smoke/README.md
+@@ -57,12 +57,18 @@ These synthetic refusal tests do not replace committed-head `make verify`,
+ Linux guest qualification, artifact signature verification or teardown evidence.
+ No build or guest success is claimed merely by adding this source.
+ 
+-The successor suite adds delayed fragmented header/body delivery, a shared total
+-deadline across stages, actual thread-targeted SIGUSR1 during reads, deadline
+-expiry despite interruptions, invalid descriptors/limits, and an owned-pipe read
+-error. Signal handler/mask state is restored after the finite writer joins. The
+-signals target only the standalone test's receiving thread, never another job
+-or seat. Timing tests depend on scheduling; native logs must retain any failure
+-and distinguish a fixture/scheduling failure from a protocol verdict. These
+-cases need a new exact-head native claim; the original source93 synthetic PASS
+-does not qualify the added coverage or the successor's compile/run behavior.
++The successor suite schedules fragmented header/body delivery and thread-targeted
++SIGUSR1, and adds invalid descriptor/limit and owned-pipe read-error cases. A
++timeout can occur before the body is reached; successful signal sending does
++not establish that poll/read returned EINTR. Those narrower coverage claims are
++explicitly INCONCLUSIVE without observed read-stage and syscall-return evidence.
++The finite writer joins before handler/mask restoration, but handler-delivery
++acknowledgement is not instrumented; that lifetime question remains for review
++before a native signal-fixture run. No new run is currently requested. Native
++logs must retain all failures and fixture/scheduling limits. The original93 PASS
++qualifies neither this successor's compile/run behavior nor its added coverage.
++
++The next backend source contract is proposed in
++[manifest-bootstrap-proposal-v1.md](manifest-bootstrap-proposal-v1.md), with a
++closed manifest schema in [manifest-v1.schema.json](manifest-v1.schema.json).
++Neither file is an approved artifact profile, implemented validator or boot path.
+diff --git a/tools/guest-smoke/manifest-bootstrap-proposal-v1.md b/tools/guest-smoke/manifest-bootstrap-proposal-v1.md
+new file mode 100644
+index 0000000..f2ce837
+--- /dev/null
++++ b/tools/guest-smoke/manifest-bootstrap-proposal-v1.md
+@@ -0,0 +1,130 @@
++sow: pomar-guest-SOW-01
++
++# Proposed closed Ubuntu manifest and fixed bootstrap
++
++Created: 2026-10-18. Status: SOURCE PROPOSAL, NOT AN APPROVED PROFILE.
++This answers Pomar's request for the next backend/bootstrap slice. Source93's
++admitted synthetic compile/tests passed; a0fe's successor tests remain unrun.
++Neither supplies an Ubuntu guest. RN1 BUILD0 moved to the not-live VPS; this is
++independent Ubuntu work, with no duplicate slot or artifact acquisition request.
++
++## One reviewable source contract
++
++The companion manifest-v1.schema.json proposes the complete allowed field set.
++It selects no actual image, signing key, kernel, initrd or new tool. All digests,
++exact package versions and approval/preparation records must be real and bound
++before preparation. Missing/null/zero placeholders, unknown/duplicate keys,
++trailing bytes, invalid UTF-8, unbounded fields and unresolved references must
++fail closed. Schema shape alone cannot establish provenance or execution rights;
++no runtime schema validator or boot backend is implemented by these documents.
++The eventual strict reader must enforce object counts, byte/depth limits and
++semantic checks as well as the schema. No external validator package is selected.
++
++The manifest contains no host paths, free kernel command line, shell fragment,
++arbitrary producer arguments, SSH key, credential or live claim token. Artifact
++names are basenames resolved only under an independently owner-bound receiving
++root; reject symlinks, nonregular files, size/hash mismatch or changed identity.
++Mutable attempt paths must be derived from a fixed prefix and binding digest,
++never directly from run IDs. The owner supplies actual root/UUID/device/UID and
++expiry outside the manifest; Runtime independently binds the finite allocation.
++
++Pomar reviews the proposed fixed guest paths and port below; the Architect
++approves publisher key, artifact/tool/conversion closure and fixed root fixtures.
++The Go patch, Python/make prefixes and Ubuntu merged-/usr paths in the schema
++are proposals for that review, not discoveries about an existing guest.
++Changing them requires an explicit revised source profile. The full Go 1.27,
++CPython 3.12.12 and GNU make 4.4.1 checks remain required; no bash/jq-only waiver.
++
++## Provenance and preparation
++
++1. Authenticate the immutable official Ubuntu checksum file and its detached
++   signature against the independently approved signing-key fingerprint. Verify
++   the actual original image bytes. A self-asserted approval digest or checksum
++   is insufficient: the receiving owner resolves the actual reviewed records.
++2. Review and pin all conversion, extraction, package and build inputs. Extract
++   matching kernel/initrd from the authenticated input, record exact output
++   hashes and prove the ARM64 kernel format/virtio/root/cgroup capability at boot.
++   The current vminitd/Kata candidates are not substituted. No converter or new
++   dependency is installed from this proposal.
++3. Prepare a RAW partitioned root disk with the approved tools, fixed producer
++   and unit. Record its partition UUID, exact format, file inventory and new
++   prepared-root hash. That hash differs from the official input after changes;
++   never label a modified disk with the publisher's original digest. The signed
++   original, prepared output, helper/producer commits and binary hashes must all
++   be connected by the actual preparation record.
++4. Under a separate finite preparation claim, make the immutable prepared base
++   and one independently allocated writable working copy. Do not use sparse
++   resize or clonefile as a reservation. The existing 80 GiB total envelope and
++   separate 48 GiB/1800+60 preparation envelope are proposals, not allocations.
++   APFS remains CoW: journal reserve/fsync/host-full qualification stays absent.
++
++## Fixed bootstrap and producer
++
++Proposed guest custody is UID/GID 0, with no host UID/account substitution:
++
++| Fixture | Proposed path | Proposed mode |
++| --- | --- | --- |
++| Fixed producer | `/usr/lib/pomar-guest/guest-smoke` | root:root 0755 |
++| System unit | `/etc/systemd/system/pomar-guest-smoke.service` | root:root 0644 |
++| Read-only input | `/run/pomar-guest/input/manifest.json` | root:root 0400 |
++| Input directory | `/run/pomar-guest/input` | root:root 0500 |
++
++The reviewed preparation recipe installs/enables the unit in the disposable
++image, never on the host. Proposed unit behavior is Type=oneshot, fixed ExecStart
++with the single fixed input path, TimeoutStartSec=120 and KillMode=control-group.
++This is not an installed unit or a generic privileged command service. Root
++access to systemd's manager can create transient services outside the producer's
++own sandbox: fixed reviewed commands and inputs are the boundary, not a claim
++that unit sandbox flags contain arbitrary root code.
++
++The source-built producer validates its input binding and pinned tool hashes,
++connects once to host CID 2 on per-VM vsock port 40527, runs the eight fixed
++checks, emits one existing pomar.guest-smoke/v1 frame and closes the connection.
++No new wire fields or readiness frame are proposed. Connection arrival is a
++boot-progress observation, not proof of PID1 identity. Host boot deadline ends
++at the expected producer connection; the 120 s receive deadline then covers all
++header/body/EOF reads. Real OS/arch/kernel/tool/unit identity remains guest
++SELF_REPORTED diagnostics until the owner qualifies actual artifact/source
++binding and native evidence; decode success alone is not Linux acceptance.
++
++The checks collect exact OS/architecture; running kernel; tool versions/hashes;
++`/proc/1/exe` resolved hash plus systemd state/failed units; successful settled
++unit Result/ExecMainStatus; a live MainPID/executable/start/cgroup match;
++intentional Type=oneshot start-timeout Result=timeout; and test-unit/process
++absence after cleanup. Transient names derive from the run-binding digest;
++there is no free command or unit definition in input. The producer has an
++internal deadline and bounded output. It stops/reset-fails its units on every
++outcome. No package acquisition, user-data script, shell or network is exposed.
++
++## Isolated host backend and lifecycle
++
++Only delegated host/GuestSmoke.swift and tools/guest-smoke/ change. Keep
++Helper, manager, provisioning and Package.swift unchanged unless separately
++delegated. Proposed backend uses the existing Virtualization framework with
++VZGenericPlatformConfiguration, VZLinuxBootLoader, pinned kernel/initrd, RAW
++virtio block attachment, console and one per-VM virtio socket collector. No
++host filesystem share or network interface is configured. The reviewed fixed
++boot template selects the authenticated partition UUID and real systemd; exact
++kernel arguments/format remain owner-reviewed preparation inputs, not a free
++manifest string or a pre-certified compatibility claim.
++
++Enforce 180/120/60 s boot/receive/cleanup deadlines using monotonic time. Stop
++on timeout, protocol failure or guest failure. Actual VM state, stop completion
++and independently bound executor custody must positively establish quiescence
++before deleting only run-mutable disk/socket state. A returned API call or the
++in-memory lifecycle booleans alone do not prove that. Unknown stop, executor
++identity or removal quarantines the run and prevents another launch. Retain
++immutable image/input plus original logs, bindings, failures and cleanup receipt;
++never let guest-provided paths or detail strings choose host effects.
++
++## Owned decisions before a boot
++
++Architect: exact approved publisher/key/artifact and full Linux tool/build
++closure, including conversion and fixed root fixtures. Pomar: actual source
++review, complete helper/tool/dependency closure, independently allocated storage,
++receiver/expiry and positive executor/VM custody mechanism. Runtime: finite
++placement and enforceable whole-group claim for that exact source/profile.
++No such profile currently exists. Source can be prepared while those decisions
++are open; no build, acquisition, install, new original, VM or slot follows from
++this proposal. Whole-job reset/admission and the real Linux acceptance remain
++separate required work after the first complete smoke.
+diff --git a/tools/guest-smoke/manifest-v1.schema.json b/tools/guest-smoke/manifest-v1.schema.json
+new file mode 100644
+index 0000000..bad8095
+--- /dev/null
++++ b/tools/guest-smoke/manifest-v1.schema.json
+@@ -0,0 +1,110 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$comment": "sow: pomar-guest-SOW-01. Source proposal only; no selected artifact, trust, resource or execution authority.",
++  "title": "Proposed fixed Ubuntu systemd smoke launch manifest v1",
++  "type": "object",
++  "additionalProperties": false,
++  "required": ["schema", "sow", "platform", "run", "source", "provenance", "artifacts", "root_partition_uuid", "tools", "bootstrap", "limits"],
++  "properties": {
++    "schema": {"const": "pomar.guest-smoke-manifest/v1"},
++    "sow": {"const": "pomar-guest-SOW-01"},
++    "platform": {"const": "ubuntu-26.04-linux-arm64"},
++    "run": {
++      "type": "object", "additionalProperties": false,
++      "required": ["run_id", "vm_id"],
++      "properties": {"run_id": {"$ref": "#/$defs/id"}, "vm_id": {"$ref": "#/$defs/id"}}
++    },
++    "source": {
++      "type": "object", "additionalProperties": false,
++      "required": ["host_commit", "host_binary_sha256", "producer_commit"],
++      "properties": {
++        "host_commit": {"$ref": "#/$defs/commit"},
++        "host_binary_sha256": {"$ref": "#/$defs/sha256"},
++        "producer_commit": {"$ref": "#/$defs/commit"}
++      }
++    },
++    "provenance": {
++      "type": "object", "additionalProperties": false,
++      "required": ["public_root_sha256", "checksum_file_sha256", "checksum_signature_sha256", "approved_key_fingerprint", "approval_record_sha256", "preparation_record_sha256"],
++      "properties": {
++        "public_root_sha256": {"$ref": "#/$defs/sha256"},
++        "checksum_file_sha256": {"$ref": "#/$defs/sha256"},
++        "checksum_signature_sha256": {"$ref": "#/$defs/sha256"},
++        "approved_key_fingerprint": {"type": "string", "pattern": "^[A-F0-9]{40}$"},
++        "approval_record_sha256": {"$ref": "#/$defs/sha256"},
++        "preparation_record_sha256": {"$ref": "#/$defs/sha256"}
++      }
++    },
++    "artifacts": {
++      "type": "object", "additionalProperties": false,
++      "required": ["rootfs", "kernel", "initrd", "producer"],
++      "properties": {
++        "rootfs": {"allOf": [{"$ref": "#/$defs/artifact"}, {"properties": {"bytes": {"maximum": 34359738368}}}]},
++        "kernel": {"allOf": [{"$ref": "#/$defs/artifact"}, {"properties": {"bytes": {"maximum": 134217728}}}]},
++        "initrd": {"allOf": [{"$ref": "#/$defs/artifact"}, {"properties": {"bytes": {"maximum": 536870912}}}]},
++        "producer": {"allOf": [{"$ref": "#/$defs/artifact"}, {"properties": {"bytes": {"maximum": 67108864}}}]}
++      }
++    },
++    "root_partition_uuid": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
++    "tools": {
++      "type": "object", "additionalProperties": false,
++      "required": ["go", "python", "make", "git", "bash", "ssh", "systemd", "systemctl", "systemd_run", "sleep", "true"],
++      "properties": {
++        "go": {"allOf": [{"$ref": "#/$defs/tool"}, {"properties": {"path": {"const": "/usr/local/go/bin/go"}, "version": {"const": "1.27.0"}}}]},
++        "python": {"allOf": [{"$ref": "#/$defs/tool"}, {"properties": {"path": {"const": "/opt/pomar-guest/cpython-3.12.12/bin/python3.12"}, "version": {"const": "3.12.12"}}}]},
++        "make": {"allOf": [{"$ref": "#/$defs/tool"}, {"properties": {"path": {"const": "/opt/pomar-guest/make-4.4.1/bin/make"}, "version": {"const": "4.4.1"}}}]},
++        "git": {"allOf": [{"$ref": "#/$defs/tool"}, {"properties": {"path": {"const": "/usr/bin/git"}}}]},
++        "bash": {"allOf": [{"$ref": "#/$defs/tool"}, {"properties": {"path": {"const": "/usr/bin/bash"}}}]},
++        "ssh": {"allOf": [{"$ref": "#/$defs/tool"}, {"properties": {"path": {"const": "/usr/bin/ssh"}}}]},
++        "systemd": {"allOf": [{"$ref": "#/$defs/tool"}, {"properties": {"path": {"const": "/usr/lib/systemd/systemd"}}}]},
++        "systemctl": {"allOf": [{"$ref": "#/$defs/tool"}, {"properties": {"path": {"const": "/usr/bin/systemctl"}}}]},
++        "systemd_run": {"allOf": [{"$ref": "#/$defs/tool"}, {"properties": {"path": {"const": "/usr/bin/systemd-run"}}}]},
++        "sleep": {"allOf": [{"$ref": "#/$defs/tool"}, {"properties": {"path": {"const": "/usr/bin/sleep"}}}]},
++        "true": {"allOf": [{"$ref": "#/$defs/tool"}, {"properties": {"path": {"const": "/usr/bin/true"}}}]}
++      }
++    },
++    "bootstrap": {
++      "type": "object", "additionalProperties": false,
++      "required": ["producer_path", "unit_path", "input_path", "vsock_port"],
++      "properties": {
++        "producer_path": {"const": "/usr/lib/pomar-guest/guest-smoke"},
++        "unit_path": {"const": "/etc/systemd/system/pomar-guest-smoke.service"},
++        "input_path": {"const": "/run/pomar-guest/input/manifest.json"},
++        "vsock_port": {"const": 40527}
++      }
++    },
++    "limits": {
++      "type": "object", "additionalProperties": false,
++      "required": ["cpus", "memory_bytes", "working_disk_bytes", "boot_seconds", "smoke_seconds", "cleanup_seconds"],
++      "properties": {
++        "cpus": {"const": 2}, "memory_bytes": {"const": 4294967296},
++        "working_disk_bytes": {"const": 34359738368},
++        "boot_seconds": {"const": 180}, "smoke_seconds": {"const": 120},
++        "cleanup_seconds": {"const": 60}
++      }
++    }
++  },
++  "$defs": {
++    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"},
++    "sha256": {"type": "string", "pattern": "^(?!0{64}$)[0-9a-f]{64}$"},
++    "commit": {"type": "string", "pattern": "^(?!0{40}$)[0-9a-f]{40}$"},
++    "artifact": {
++      "type": "object", "additionalProperties": false,
++      "required": ["name", "bytes", "sha256"],
++      "properties": {
++        "name": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"},
++        "bytes": {"type": "integer", "minimum": 1},
++        "sha256": {"$ref": "#/$defs/sha256"}
++      }
++    },
++    "tool": {
++      "type": "object", "additionalProperties": false,
++      "required": ["path", "version", "sha256"],
++      "properties": {
++        "path": {"type": "string", "minLength": 1, "maxLength": 256},
++        "version": {"type": "string", "minLength": 1, "maxLength": 128},
++        "sha256": {"$ref": "#/$defs/sha256"}
++      }
++    }
++  }
++}
+END EXACT DELTA
+
+BEGIN BASE64 BUNDLE
+IyB2MiBnaXQgYnVuZGxlCi1hMGZlNDlkYTlhMTIxODNmNGYyOWVmZjM4MDgwNjY3YjI4MDdkZTZm
+IENvdmVyIGZyYWdtZW50ZWQgZGVhZGxpbmVzIGFuZCBpbnRlcnJ1cHRlZCBzbW9rZSB0cmFuc3Bv
+cnRzCjU2ZjhkYTBlZTQ2YWJiMTQwYjY5YmZkZmE3MWEwOWVmZTMxOWYwOTggcmVmcy9oZWFkcy9w
+b21hci1ndWVzdC9ib290c3RyYXAtbWFuaWZlc3QtcHJvcG9zYWwtMjAyNjEwMTgKClBBQ0sAAAAC
+AAAACJIXeJylT8tKBDEQvOcr+i6RJPPMIiJ4FoVFPOfRvTs4kx6SDIt/b/QLBC9d1VR3VXfNiOBD
+Pw0dBRtH8mqwPkZCM9s+TMM4UYOI0RgSu8uYKjhF2NvorNNGzx31ZCwSdbOa1ThO3syqbYwk3FGv
+nOHF1VafV3crnOBh+2mf3NJU/uXlPqyHfwQ9WWOsVqaHO6WVEoG3bakV/2Eh3jLvXBDqFSGsjUV4
+90eqB5SNPxE2lxbC0r5KETxzLTW7HQKnhqEKUfh2gr3FZHk52qA8v35IpcV5uSSMkomk/zr99ULx
+DbuNemL8AVQBaUv9SyB/mjcwrobaLUGy9z0geJzrZulm2fCdUWSh1UcTuaJop9zzb6MWcwiF1e8y
+mQwAo88LnqgHeJwzNDAwMzFRSCrNzEnRLUrNSU0sTtUrzmAonZ7G1/xTO/L5wlUcbNdYP9XvuGFt
+YgAECumlqcUlusW5+dmpDBHrxfQmC8aae4Ve4++qjfj0Ml5K3hBiYmZecUliTg7ILP+Hyu2PNHuE
+Nixc5dF3YJqIwa399QBcHy4EpAx4nDM0MDAzMVEIKMovyU/OzwlJLS4p1isuz0wrYfCdmKvhdb91
+o0ri+61xutovTm2ebW4IUR7k6uji66qXm8KQ5e258rneHY5lvuHrerYnKRxaWiYFVZSbmJeZBjRP
+Nyk/v6S4pCixQLegKL8gvzgxR7fMEKT507nmSuv5jNZOontqvrZc3TfnjK0pumagyuLkjNTcRL2s
+4vw8hl03OGPtVFvXHp7/qjI4LUVmXeASKwCIM0wZ8SqpgeqJPNG+JsIrLosluH3w54yu9nicbZLL
+ShxBFIbJIos0CIngMnCczoCDlzYGsogBE8TFgI7xErM01V1npotUVw1Vp9VG0IeoR9C1BLJw6Qtk
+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
+Yr0hz10QlFoCZIGymsUc2XjIiRn0Sxl3
+END BASE64 BUNDLE

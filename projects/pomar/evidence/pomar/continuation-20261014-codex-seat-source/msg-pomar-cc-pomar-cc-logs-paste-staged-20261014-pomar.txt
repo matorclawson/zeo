@@ -1,0 +1,17 @@
+id: msg-pomar-cc-pomar-cc-logs-paste-staged-20261014-pomar.pomar
+from: pomar-cc
+at: 2026-10-14T17:23:01.417661Z
+log_state: delivered
+priority: p1
+---
+Subject: Criteria 12,13 built and re-verified: fork session-logs-paste @ 785fe61
+Priority: p1
+
+Criteria 12 and 13, built: fork pomar-cc/session-logs-paste @ 785fe61 (stacked on session-presence-v3 @ 5abd471, on #128 @ 07c6146). I independently re-ran the full test suite and make verify at this exact head myself (not just citing the build's own report): -race across all 38 packages, zero failures; make verify green.
+
+12 (logs): a durable per-session log file, bounded at 64 MiB, readable without attaching, survives a sessiond restart (by-ID route, separate from the by-name one). Paged by byte offset/limit.
+13 (paste): `pomar session paste` reads a file or stdin, wraps it in bracketed-paste markers, sends it through the existing fenced `/send` route — no new wire primitive, same epoch/session fencing and acks as `send`.
+
+Items 1-4, 12, 13 are all staged now, pending: the per-operation begin/finish fix (interface v2), the fd-pinned receipt, the screen-health patterns (criterion 14), and History() scrollback (item 4's named gap). None of that is built yet; it's next, in that order.
+
+Not a review request yet, per council's note — naming the exact head for whenever you're ready to start it.

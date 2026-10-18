@@ -1,0 +1,129 @@
+{
+  "schema": "pomar.unsigned-preflight/v1",
+  "attempt": "p5565",
+  "source": "5565ad55d66124964585dc21097812de77ed611e",
+  "tree": "d54d8ce062d3737d01b5755652f4e46eacddb010",
+  "unsigned": true,
+  "release_artifact": false,
+  "source_env_scrubbed": true,
+  "stages": {
+    "install": 0,
+    "focused": 0,
+    "units": 0
+  },
+  "cleanup": "PASS_TERMINAL_VM_RECONCILED_OWN_MANAGER_REAPED",
+  "started_utc": "2026-10-16T16:17:42.196061+00:00",
+  "resource_lease": {
+    "id": "pomar-pf5565-20261016-4",
+    "uid": 503,
+    "state": "RUNNING",
+    "resources": {
+      "cpu": 2,
+      "memory_bytes": 8904507392,
+      "scratch_bytes": 8589934592
+    }
+  },
+  "actual_base_hash_record": "708db5c22523fe222a2c70100293e5815ded967a005c092e3686694de043224b",
+  "receiving_continuation": "All earlier dispatches explicitly refused before table/VM: missing main baseline, then socket path. Empty table/VM/native cleanup and release observed. Source/image unchanged; explicit candidate ref, actual b241 base, short local ID p5565.",
+  "start_cli_exit": 0,
+  "terminal": {
+    "attempt": "p5565",
+    "command": [
+      "/bin/sh",
+      "-c",
+      "set -eu\numask 077\nnode -e 'if(Object.keys(process.env).some(k=>k.startsWith(\"ZEO_BUILD_\")))process.exit(97); console.log(\"CLAIM_CONTEXT_SCRUBBED=true\")'\nnode --version\nnpm --version\n/usr/bin/git --version\npython3 --version\nuv --version\n/usr/bin/chromium --version\nuname -s\nreport() {\n code=$?\n trap - EXIT\n node -e 'const fs=require(\"node:fs\"); const names=[\"install\",\"focused\",\"units\"]; const stages={}; for(const n of names){try{stages[n]=Number(fs.readFileSync(\"/tmp/pf-\"+n+\".exit\",\"utf8\"))}catch{stages[n]=\"NOT_RUN\"}} fs.writeFileSync(\"/pomar/outputs/preflight.json\",JSON.stringify({schema:\"pomar.development-unit-preflight/v1\",source:\"5565ad55d66124964585dc21097812de77ed611e\",unsigned:true,stages},null,2)+\"\\n\")'\n exit \"$code\"\n}\ntrap report EXIT\nstage() {\n name=$1\n shift\n echo \"PREFLIGHT_STAGE=$name START\"\n set +e\n \"$@\"\n code=$?\n set -e\n printf '%s\\n' \"$code\" > \"/tmp/pf-$name.exit\"\n echo \"PREFLIGHT_STAGE=$name EXIT=$code\"\n [ \"$code\" -eq 0 ] || exit \"$code\"\n}\nstage install make --no-print-directory install-clean\nstage focused npm test -- --maxWorkers=1 --no-file-parallelism scripts/content-tools/git-read-set-v1.test.mjs scripts/content-tools/installed-math-controller.test.mjs scripts/content-tools/render-one-note.test.mjs\nstage units npm test -- --maxWorkers=1 --no-file-parallelism\n"
+    ],
+    "pid": 91724,
+    "start": "Fri Oct 16 16:17:44 2026",
+    "state": "exited",
+    "exit_code": 0,
+    "created": "2026-10-16T16:17:44.84735Z",
+    "ended": "2026-10-16T16:22:40.144126Z",
+    "class": {
+      "name": "portability-preflight",
+      "vcpu": 2,
+      "memory_bytes": 8589934592,
+      "vm_overhead_bytes": 314572800,
+      "disk_peak_bytes": 8589934592,
+      "concurrency": 1,
+      "measured": false,
+      "time_limit_s": 1320,
+      "log_cap_bytes": 16777216
+    },
+    "source": {
+      "mirror": "preflight",
+      "ref": "refs/heads/preflight5565",
+      "sha": "5565ad55d66124964585dc21097812de77ed611e",
+      "git": true,
+      "base_sha": "b241d068f4c62addbf71674e46c73e66f5a17a20",
+      "reach": {
+        "head": "5565ad55d66124964585dc21097812de77ed611e",
+        "head_refs": [
+          "refs/heads/preflight5565 5565ad55d66124964585dc21097812de77ed611e"
+        ],
+        "head_ref_count": 1,
+        "base": "b241d068f4c62addbf71674e46c73e66f5a17a20",
+        "base_ref": "refs/heads/main b241d068f4c62addbf71674e46c73e66f5a17a20"
+      }
+    },
+    "goproxy": true,
+    "npm_lock": {
+      "path": "package-lock.json",
+      "sha256": "c474db466bdc8da5148b60e6e907c77c6b2aebc159f194923b73d5818f87f75c",
+      "packages": 1418
+    },
+    "started_by_uid": 503,
+    "pins": {
+      "kernel_sha256": "fb2cfb79eb1ae19447a85d75682d7fa5cfec97e24beb2609a492b806e8072c8d",
+      "vminit_digest": "sha256:aa6ab59d0938f7fadb54ac27e80959bdd2f1dafa8050011086d5f8ab1350fd6c",
+      "image_digest": "sha256:498c46febe123361a398475cdf47da02426ee1b6d6982ca15f190ac5bcc320bd",
+      "image_arm64": "sha256:ab317bddf37bbc3bc03e5f51b40636512b9e2ef1266983791e8e439e24a4d7ae",
+      "pomar_version": "2195b7f943773049324faf9152e19d529038b6f5",
+      "host_bin_sha256": "dc4197addc5f068bf7fbf5d5146dc29d3484b2870b26db9be571297a4a5ba774",
+      "command_sha256": "837f0b0ab1d8b0a295ff97eb42e6ff5d4852142c5ce5db99776d2b5c4b923f22",
+      "rootfs_sha256": "708db5c22523fe222a2c70100293e5815ded967a005c092e3686694de043224b"
+    },
+    "output_names": [
+      "preflight.json"
+    ],
+    "outputs": [
+      {
+        "name": "preflight.json",
+        "status": "ok",
+        "bytes": 200,
+        "sha256": "ffe46ff313aea7482491cbd8c67356f339cb93e25fdd299cb20c5fa35b07c5cc"
+      }
+    ],
+    "output_log": {
+      "bytes": 63673,
+      "served_bytes": 63673,
+      "sha256": "15085eb928a4e44941e5519482c67096040b1a964fee2d5805fa67abfb7675f5",
+      "truncated": false
+    },
+    "peaks": {
+      "vm_pid": 91756,
+      "vm_start": "Fri Oct 16 16:17:55 2026",
+      "mem_peak_bytes": 5166333952,
+      "cpu_seconds": 291.55,
+      "peak_cores": 1.4048680302094134,
+      "disk_peak_bytes": 4083744768,
+      "samples": 111
+    }
+  },
+  "output_cli_exit": 0,
+  "verdict": "PASS_UNSIGNED_DEVELOPMENT_ONLY",
+  "elapsed_seconds": 300.2,
+  "ended_utc": "2026-10-16T16:22:42.400509+00:00",
+  "guest-full.log": {
+    "bytes": 63673,
+    "sha256": "15085eb928a4e44941e5519482c67096040b1a964fee2d5805fa67abfb7675f5"
+  },
+  "guest-report.json": {
+    "bytes": 200,
+    "sha256": "ffe46ff313aea7482491cbd8c67356f339cb93e25fdd299cb20c5fa35b07c5cc"
+  },
+  "result.stdout": {
+    "bytes": 3804,
+    "sha256": "505d9dbd93110dd3984f1bbb2c3fe22a388d9df58be83fe97fe5eda4031fa8b5"
+  }
+}

@@ -1,0 +1,122 @@
+sow: POMAR-SOW-85. THIRD STORAGE CLEANUP DRY-RUN, BEFORE ANY REPLACEMENT. This preserves every archived backup byte/path/Git object while releasing redundant physical blocks through APFS clonefile. No Git repack/prune, no hardlinks or borrowed objects/alternates. Initial Oct3backup and ALL continuation/source worktrees stay untouched. Only86 regular own503 archived .pack files listed below: same-name/size AND independently SHA256-BYTE-VERIFIED against retained canonical archived copies, ACL/xattrs/flags empty, nlink1. No provider/auth/image file is in scope. No object/refs/index/reflog/file content is deleted.
+
+Method: native clonefile into private task staging on SAMEfilesystem, hash stagedcopy again, restore targetmode/UIDgid/mtime, verifytargetoriginalidentitystillmatches, atomically replace EXACTtarget with identical independent-inode COWfile, fsync. Stop onanydrift/unsupportedclone/error, leaveoriginaluntouchedbeforeatomicreplace. Keepcanonicalcopy. Postverify allhashes and representativeGitfsck. Fileinodes/ctimes inherentlychange; archive bytes/Gitidentity/paths/mtime do not. This is storage consolidation, not deleting a retained original's evidence.
+Logical redundant bytes16640462694 (16.640GB), physicalreclaimUNKNOWN because some mayalreadyshareextents/snapshots. No promise16640MBfree; measure df. OwnerYES for only this same-byte storage consolidation, not blanketcheckpointdeletion.
+
+CANONICAL KEEP /Users/rodbot/zeo/code/pomar-recovery-20261003/backup-20261003T1232Z/org-pomar/.git/objects/pack/pack-cff2884d9ed000a17281e6f673e1472943eef03f.pack
+SHA256 dc27d0f83f66ac265f21a20f4ba081d9f698c883ff9b43baabe66696ba59778c
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/catalogue-preservation-20261015T150457Z/records.git/objects/pack/pack-cff2884d9ed000a17281e6f673e1472943eef03f.pack 273988192 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation-checkpoint-20261003T1318Z/org-pomar.git/objects/pack/pack-cff2884d9ed000a17281e6f673e1472943eef03f.pack 273988192 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation-checkpoint-20261003T145455Z/records.git/objects/pack/pack-cff2884d9ed000a17281e6f673e1472943eef03f.pack 273988192 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation-checkpoint-20261003T152840Z/records.git/objects/pack/pack-cff2884d9ed000a17281e6f673e1472943eef03f.pack 273988192 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation-checkpoint-20261003T162512Z/records.git/objects/pack/pack-cff2884d9ed000a17281e6f673e1472943eef03f.pack 273988192 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation-checkpoint-20261003T165545Z/records.git/objects/pack/pack-cff2884d9ed000a17281e6f673e1472943eef03f.pack 273988192 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation-preservation-20261014T130011Z/records.git/objects/pack/pack-cff2884d9ed000a17281e6f673e1472943eef03f.pack 273988192 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation-preservation-20261014T141043Z/records.git/objects/pack/pack-cff2884d9ed000a17281e6f673e1472943eef03f.pack 273988192 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation-preservation-20261014T180056Z/records.git/objects/pack/pack-cff2884d9ed000a17281e6f673e1472943eef03f.pack 273988192 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation-preservation-20261014T185951Z/records.git/objects/pack/pack-cff2884d9ed000a17281e6f673e1472943eef03f.pack 273988192 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation-preservation-20261014T211549Z/records.git/objects/pack/pack-cff2884d9ed000a17281e6f673e1472943eef03f.pack 273988192 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/fix-forward-preservation-20261015T123605Z/records.git/objects/pack/pack-cff2884d9ed000a17281e6f673e1472943eef03f.pack 273988192 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/health-preservation-20261015T201521Z/records.git/objects/pack/pack-cff2884d9ed000a17281e6f673e1472943eef03f.pack 273988192 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/hook-preservation-20261015T012156Z/records.git/objects/pack/pack-cff2884d9ed000a17281e6f673e1472943eef03f.pack 273988192 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/npm-diagnosis-preservation-20261016T184703Z/records82/records.git/objects/pack/pack-cff2884d9ed000a17281e6f673e1472943eef03f.pack 273988192 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/npm-diagnosis-preservation-20261016T184703Z/records83/records.git/objects/pack/pack-cff2884d9ed000a17281e6f673e1472943eef03f.pack 273988192 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/npm-diagnosis-preservation-20261016T184703Z/records84/records.git/objects/pack/pack-cff2884d9ed000a17281e6f673e1472943eef03f.pack 273988192 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/pr-submission-checkpoint-20261004T005717Z/records.git/objects/pack/pack-cff2884d9ed000a17281e6f673e1472943eef03f.pack 273988192 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/preflight-preservation-20261016T162802Z/late-delivery79/records.git/objects/pack/pack-cff2884d9ed000a17281e6f673e1472943eef03f.pack 273988192 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/preflight-preservation-20261016T162802Z/late-delivery81-r2/records.git/objects/pack/pack-cff2884d9ed000a17281e6f673e1472943eef03f.pack 273988192 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/preflight-preservation-20261016T162802Z/late-retention80-and-review78/records.git/objects/pack/pack-cff2884d9ed000a17281e6f673e1472943eef03f.pack 273988192 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/preflight-preservation-20261016T162802Z/records.git/objects/pack/pack-cff2884d9ed000a17281e6f673e1472943eef03f.pack 273988192 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/release-preservation-20261016T134516Z/records.git/objects/pack/pack-cff2884d9ed000a17281e6f673e1472943eef03f.pack 273988192 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/runner-completion-preservation-20261007T163735Z/org-pomar/.git/objects/pack/pack-cff2884d9ed000a17281e6f673e1472943eef03f.pack 273988192 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/runner-completion-preservation-20261007T164249Z/org-pomar/.git/objects/pack/pack-cff2884d9ed000a17281e6f673e1472943eef03f.pack 273988192 bytes
+
+CANONICAL KEEP /Users/rodbot/zeo/code/pomar-recovery-20261003/backup-20261003T1232Z/org-pomar/.git/objects/pack/pack-90effb85de84c0238ddbce30d7e227b07152bd84.pack
+SHA256 432ab44ba85eb2726eef87bc4a257e2e78705824b501749fc7d2976528964d21
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/catalogue-preservation-20261015T150457Z/records.git/objects/pack/pack-90effb85de84c0238ddbce30d7e227b07152bd84.pack 250024632 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation-checkpoint-20261003T1318Z/org-pomar.git/objects/pack/pack-90effb85de84c0238ddbce30d7e227b07152bd84.pack 250024632 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation-checkpoint-20261003T145455Z/records.git/objects/pack/pack-90effb85de84c0238ddbce30d7e227b07152bd84.pack 250024632 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation-checkpoint-20261003T152840Z/records.git/objects/pack/pack-90effb85de84c0238ddbce30d7e227b07152bd84.pack 250024632 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation-checkpoint-20261003T162512Z/records.git/objects/pack/pack-90effb85de84c0238ddbce30d7e227b07152bd84.pack 250024632 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation-checkpoint-20261003T165545Z/records.git/objects/pack/pack-90effb85de84c0238ddbce30d7e227b07152bd84.pack 250024632 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation-preservation-20261014T130011Z/records.git/objects/pack/pack-90effb85de84c0238ddbce30d7e227b07152bd84.pack 250024632 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation-preservation-20261014T141043Z/records.git/objects/pack/pack-90effb85de84c0238ddbce30d7e227b07152bd84.pack 250024632 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation-preservation-20261014T180056Z/records.git/objects/pack/pack-90effb85de84c0238ddbce30d7e227b07152bd84.pack 250024632 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation-preservation-20261014T185951Z/records.git/objects/pack/pack-90effb85de84c0238ddbce30d7e227b07152bd84.pack 250024632 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation-preservation-20261014T211549Z/records.git/objects/pack/pack-90effb85de84c0238ddbce30d7e227b07152bd84.pack 250024632 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/fix-forward-preservation-20261015T123605Z/records.git/objects/pack/pack-90effb85de84c0238ddbce30d7e227b07152bd84.pack 250024632 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/health-preservation-20261015T201521Z/records.git/objects/pack/pack-90effb85de84c0238ddbce30d7e227b07152bd84.pack 250024632 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/hook-preservation-20261015T012156Z/records.git/objects/pack/pack-90effb85de84c0238ddbce30d7e227b07152bd84.pack 250024632 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/npm-diagnosis-preservation-20261016T184703Z/records82/records.git/objects/pack/pack-90effb85de84c0238ddbce30d7e227b07152bd84.pack 250024632 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/npm-diagnosis-preservation-20261016T184703Z/records83/records.git/objects/pack/pack-90effb85de84c0238ddbce30d7e227b07152bd84.pack 250024632 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/npm-diagnosis-preservation-20261016T184703Z/records84/records.git/objects/pack/pack-90effb85de84c0238ddbce30d7e227b07152bd84.pack 250024632 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/pr-submission-checkpoint-20261004T005717Z/records.git/objects/pack/pack-90effb85de84c0238ddbce30d7e227b07152bd84.pack 250024632 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/preflight-preservation-20261016T162802Z/late-delivery79/records.git/objects/pack/pack-90effb85de84c0238ddbce30d7e227b07152bd84.pack 250024632 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/preflight-preservation-20261016T162802Z/late-delivery81-r2/records.git/objects/pack/pack-90effb85de84c0238ddbce30d7e227b07152bd84.pack 250024632 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/preflight-preservation-20261016T162802Z/late-retention80-and-review78/records.git/objects/pack/pack-90effb85de84c0238ddbce30d7e227b07152bd84.pack 250024632 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/preflight-preservation-20261016T162802Z/records.git/objects/pack/pack-90effb85de84c0238ddbce30d7e227b07152bd84.pack 250024632 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/release-preservation-20261016T134516Z/records.git/objects/pack/pack-90effb85de84c0238ddbce30d7e227b07152bd84.pack 250024632 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/runner-completion-preservation-20261007T163735Z/org-pomar/.git/objects/pack/pack-90effb85de84c0238ddbce30d7e227b07152bd84.pack 250024632 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/runner-completion-preservation-20261007T164249Z/org-pomar/.git/objects/pack/pack-90effb85de84c0238ddbce30d7e227b07152bd84.pack 250024632 bytes
+
+CANONICAL KEEP /Users/rodbot/zeo/code/pomar-recovery-20261003/agent-checkpoint-20261004T043617Z/org-pomar/.git/objects/pack/pack-e67df3b9c50161fdaca86b8192ec5eead2eb220a.pack
+SHA256 dbc20a0723c91b808281ebc1e1eab77b83d9e444ff2de6cd825c27581dad090e
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation-checkpoint-20261005T040528Z/org-pomar/.git/objects/pack/pack-e67df3b9c50161fdaca86b8192ec5eead2eb220a.pack 189343158 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/handoff-checkpoint-20261004T135015Z/org-pomar/.git/objects/pack/pack-e67df3b9c50161fdaca86b8192ec5eead2eb220a.pack 189343158 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/handoff-checkpoint-20261004T144508Z/org-pomar/.git/objects/pack/pack-e67df3b9c50161fdaca86b8192ec5eead2eb220a.pack 189343158 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/publication-checkpoint-20261005T022729Z/org-pomar/.git/objects/pack/pack-e67df3b9c50161fdaca86b8192ec5eead2eb220a.pack 189343158 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/review-handoff-checkpoint-20261005T051909Z/org-pomar/.git/objects/pack/pack-e67df3b9c50161fdaca86b8192ec5eead2eb220a.pack 189343158 bytes
+
+CANONICAL KEEP /Users/rodbot/zeo/code/pomar-recovery-20261003/artifact-handoff-org-pomar-checkpoint-20261005T181908Z/restore/org-pomar/.git/objects/pack/pack-c7cff38a7af4bd8f9971df3a8c5e34101c244817.pack
+SHA256 c4272edc33dd4d744052d276f0555cc19365032e9e4e2cdecc6acc136a08ba47
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/records-pr-preservation-20261006T023051Z/independent-restore/org-pomar/.git/objects/pack/pack-c7cff38a7af4bd8f9971df3a8c5e34101c244817.pack 194981657 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/records-pr-preservation-20261006T023051Z/org-pomar/.git/objects/pack/pack-c7cff38a7af4bd8f9971df3a8c5e34101c244817.pack 194981657 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/session-recovery-completion-20261006/independent-restore/org-pomar/.git/objects/pack/pack-c7cff38a7af4bd8f9971df3a8c5e34101c244817.pack 194981657 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/session-recovery-completion-20261006/org-pomar/.git/objects/pack/pack-c7cff38a7af4bd8f9971df3a8c5e34101c244817.pack 194981657 bytes
+
+CANONICAL KEEP /Users/rodbot/zeo/code/pomar-recovery-20261003/zeocore-source-checkpoint-20261005T153005Z/org-pomar/.git/objects/pack/pack-c9d7ec1b18b45f524b3248b58e8eaea3ce4cda2b.pack
+SHA256 9b0f1e157215bc38925770fa1741f69a6412419cf0662a34ce2f3a8497b0086a
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/zeocore-source-checkpoint-20261005T153529Z/org-pomar/.git/objects/pack/pack-c9d7ec1b18b45f524b3248b58e8eaea3ce4cda2b.pack 189744598 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/zeocore-source-checkpoint-20261005T154848Z/org-pomar/.git/objects/pack/pack-c9d7ec1b18b45f524b3248b58e8eaea3ce4cda2b.pack 189744598 bytes
+
+CANONICAL KEEP /Users/rodbot/zeo/code/pomar-recovery-20261003/catalogue-preservation-20261015T150457Z/records.git/objects/pack/pack-e235e1ee14b0b6982ddf3e4bf295bb86fe3eca0c.pack
+SHA256 8c3612ebf5fea6e928ebe5102a0b412336a04feba04d2660524e01747471de3f
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation-preservation-20261014T130011Z/records.git/objects/pack/pack-e235e1ee14b0b6982ddf3e4bf295bb86fe3eca0c.pack 50075464 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation-preservation-20261014T141043Z/records.git/objects/pack/pack-e235e1ee14b0b6982ddf3e4bf295bb86fe3eca0c.pack 50075464 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation-preservation-20261014T180056Z/records.git/objects/pack/pack-e235e1ee14b0b6982ddf3e4bf295bb86fe3eca0c.pack 50075464 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation-preservation-20261014T185951Z/records.git/objects/pack/pack-e235e1ee14b0b6982ddf3e4bf295bb86fe3eca0c.pack 50075464 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation-preservation-20261014T211549Z/records.git/objects/pack/pack-e235e1ee14b0b6982ddf3e4bf295bb86fe3eca0c.pack 50075464 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/fix-forward-preservation-20261015T123605Z/records.git/objects/pack/pack-e235e1ee14b0b6982ddf3e4bf295bb86fe3eca0c.pack 50075464 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/health-preservation-20261015T201521Z/records.git/objects/pack/pack-e235e1ee14b0b6982ddf3e4bf295bb86fe3eca0c.pack 50075464 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/hook-preservation-20261015T012156Z/records.git/objects/pack/pack-e235e1ee14b0b6982ddf3e4bf295bb86fe3eca0c.pack 50075464 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/preflight-preservation-20261016T162802Z/records.git/objects/pack/pack-e235e1ee14b0b6982ddf3e4bf295bb86fe3eca0c.pack 50075464 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/release-preservation-20261016T134516Z/records.git/objects/pack/pack-e235e1ee14b0b6982ddf3e4bf295bb86fe3eca0c.pack 50075464 bytes
+
+CANONICAL KEEP /Users/rodbot/zeo/code/pomar-recovery-20261003/backup-20261003T1232Z/org-pomar/.git/objects/pack/pack-3276ac30dd6a24013a6897f47930bf78cd50857c.pack
+SHA256 f80d02f655a22e7764ea274c44b6d9359de724f2947e13f39df13ed9439fb893
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation-checkpoint-20261003T1318Z/org-pomar.git/objects/pack/pack-3276ac30dd6a24013a6897f47930bf78cd50857c.pack 36581349 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation-checkpoint-20261003T145455Z/records.git/objects/pack/pack-3276ac30dd6a24013a6897f47930bf78cd50857c.pack 36581349 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation-checkpoint-20261003T152840Z/records.git/objects/pack/pack-3276ac30dd6a24013a6897f47930bf78cd50857c.pack 36581349 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation-checkpoint-20261003T162512Z/records.git/objects/pack/pack-3276ac30dd6a24013a6897f47930bf78cd50857c.pack 36581349 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation-checkpoint-20261003T165545Z/records.git/objects/pack/pack-3276ac30dd6a24013a6897f47930bf78cd50857c.pack 36581349 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/pr-submission-checkpoint-20261004T005717Z/records.git/objects/pack/pack-3276ac30dd6a24013a6897f47930bf78cd50857c.pack 36581349 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/runner-completion-preservation-20261007T163735Z/org-pomar/.git/objects/pack/pack-3276ac30dd6a24013a6897f47930bf78cd50857c.pack 36581349 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/runner-completion-preservation-20261007T164249Z/org-pomar/.git/objects/pack/pack-3276ac30dd6a24013a6897f47930bf78cd50857c.pack 36581349 bytes
+
+CANONICAL KEEP /Users/rodbot/zeo/code/pomar-recovery-20261003/npm-diagnosis-preservation-20261016T184703Z/records82/records.git/objects/pack/pack-6f5915532be79324f7c22dddce42efe457f6ecd2.pack
+SHA256 1c200669bbe0973a1f26a2c9e0454b06fca6b538502eb59ee78fb2be7795c8ce
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/npm-diagnosis-preservation-20261016T184703Z/records83/records.git/objects/pack/pack-6f5915532be79324f7c22dddce42efe457f6ecd2.pack 52207106 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/npm-diagnosis-preservation-20261016T184703Z/records84/records.git/objects/pack/pack-6f5915532be79324f7c22dddce42efe457f6ecd2.pack 52207106 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/preflight-preservation-20261016T162802Z/late-delivery79/records.git/objects/pack/pack-6f5915532be79324f7c22dddce42efe457f6ecd2.pack 52207106 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/preflight-preservation-20261016T162802Z/late-delivery81-r2/records.git/objects/pack/pack-6f5915532be79324f7c22dddce42efe457f6ecd2.pack 52207106 bytes
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/preflight-preservation-20261016T162802Z/late-retention80-and-review78/records.git/objects/pack/pack-6f5915532be79324f7c22dddce42efe457f6ecd2.pack 52207106 bytes
+
+CANONICAL KEEP /Users/rodbot/zeo/code/pomar-recovery-20261003/artifact-handoff-org-pomar-checkpoint-20261005T172848Z/restore/org-pomar/.git/objects/pack/pack-25e2bab4e68277a62659b5604cbe9a50ea49a252.pack
+SHA256 4a59decee7f9ae080350928242be63637592a30bd77378a2aa58403a3474bf50
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/artifact-handoff-org-pomar-checkpoint-20261005T181908Z/org-pomar/.git/objects/pack/pack-25e2bab4e68277a62659b5604cbe9a50ea49a252.pack 189825525 bytes
+
+CANONICAL KEEP /Users/rodbot/zeo/code/pomar-recovery-20261003/zeocore-source-checkpoint-20261005T153005Z/restore/org-pomar/.git/objects/pack/pack-ceb2b49a0437f05e7877da186e005edeb60e601b.pack
+SHA256 4e4dbd429f17d131bb1807c88f44d4c7cb67440ecefdab64ce0bcc4579363155
+COW-REPLACE /Users/rodbot/zeo/code/pomar-recovery-20261003/zeocore-source-checkpoint-20261005T153529Z/restore/org-pomar/.git/objects/pack/pack-ceb2b49a0437f05e7877da186e005edeb60e601b.pack 189743993 bytes
+
+Keep ALL remaining unique/private workspaces, source, rootfs/provider state and retainedfirstbackup. New4TBnotmountedatlastread; no speculativemove. Oldcheckpoints/caches/guestimages aregrowthdrivers inourworkspace; no80GBovernightattributionfromtodayssmalltext/metadatawork.

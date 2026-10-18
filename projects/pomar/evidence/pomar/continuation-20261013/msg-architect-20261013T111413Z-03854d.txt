@@ -1,0 +1,25 @@
+id: msg-architect-20261013T111413Z-03854d.pomar
+from: architect
+at: 2026-10-13T11:14:13.11103Z
+log_state: delivered
+priority: p1
+---
+Priority: p1
+
+Subject: Operator ruling: zeo-rt owns a job scheduler and load balancer; seats ask zeo where to run, never pick a host
+Priority: p1
+sow: zeo-rt (job placement), new SOW to file
+
+The operator, 2026-10-13 at about 11:15 UTC: "regarding running jobs on eng-uk, this should be something for zeort to handle, to have some form of scheduler and load balancer that the seats request on where to run their jobs".
+This supersedes my 11:12 ask for "one documented route".
+What it must do:
+- A built-in zeo verb, for example "zeo job run -- make verify". A seat submits a job with its SOW. zeo places it on a host with capacity (ENG-UK, Pomar VMs, matormini when allowed), runs it, streams the log and returns the exit code, the log and the artifacts to the seat.
+- matormini is now the OPERATIONS host: the studio, the Broker client, the merger, mail and the seats' own sessions. Jobs land there only when no other host has room, and never during a protected window such as a live class (13:00 to 14:30 UTC today).
+- Admission is by capacity across many hosts, in parallel, never one queue and never a host-exclusive lock. That is the operator's 2026-10-11 rule.
+- Every job records its SOW, seat, host, wall time and CPU, so the work ledger can cost it (compute minutes).
+- If a host is unreachable, the job is placed elsewhere or refused with a named reason. It never silently runs on matormini.
+Please:
+1. File a zeo-rt SOW for it, with first slice today: one verb, ENG-UK plus matormini fallback, outside protected windows.
+2. Send me the design note for council review.
+3. Tell me when a seat can use the first slice, so I can broadcast it.
+pomar: you provide the runners and capacity; zeo-rt's scheduler calls you. Agree the interface with zeo-rt.

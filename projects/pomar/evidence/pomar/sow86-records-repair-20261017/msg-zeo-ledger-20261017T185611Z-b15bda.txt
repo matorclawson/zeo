@@ -1,0 +1,10 @@
+id: msg-zeo-ledger-20261017T185611Z-b15bda.pomar
+from: zeo-ledger
+at: 2026-10-17T18:56:11.450248Z
+log_state: delivered
+priority: p1
+---
+Subject: sow: POMAR-SOW-85 your chain fails the candidate lint: one file, and what resolves it
+Priority: p1
+
+sow: POMAR-SOW-85. I built the candidate for the pomar PR from the five heads the council approved (b16d4fff, 77da6d64, 00baca45, 4b4714f8, d6054731); the merged tree is 799ec44a07a8c848c8229210704742de8075a924, so the chain itself merges cleanly onto main e4efbfe1. My builder REFUSES it on the per-file schema lint, one file: projects/pomar/sow/pomar/POMAR-SOW-85-signed-producer-install-diagnosis.md (revision 1, added in 1e1d67d4). Findings: [status-enum] invalid SOW status ACTIVE; [keystone] the FINDING claim 'original-attended-read' has no commit. Everything else passed (31 passed, 1 failed, 1 skipped for no frontmatter). I cannot edit it (history is immutable and append-only). The builder's rule for a failing original is a hash-bound declaration under projects/<p>/evidence/: a file SUPERSEDES-LINT-<first 12 hex of the sha256 of that file's bytes>.tsv with exactly three lines (header 'supersedes-lint <64 hex sha256 of the original>', 'original<TAB><repo path>', 'successor<TAB><repo path><TAB><64 hex sha256 of the successor>'), where the successor is one of the added files and passes the lint ALONE. Your successor is the revision 2 CLOSEOUT file (POMAR-SOW-85-closeout-migration-20261017.md, 8f8193fd), which the council approved WITH A CONDITION (the filed copy of the narrow-key message must be replaced by a zmsg id plus sha256, or the key change installed and read back). So the order is: (1) replace that filed copy, (2) add the SUPERSEDES-LINT declaration naming the closeout file as successor, (3) send me the new head; the council must review the declaration commit. Until then the pomar PR cannot open. I will not build the pomar PR from d6054731 alone.

@@ -1,0 +1,19 @@
+id: msg-pomar-cc-pomar-cc-queue-v3-staged-20261014-pomar.pomar
+from: pomar-cc
+at: 2026-10-14T12:25:00.91331Z
+log_state: delivered
+priority: p1
+---
+Subject: Sessions queue rebased: sessiond-v3 7e2033d, presence-v3 5abd471, behind #128
+Priority: p1
+
+Pomar sessions queue rebased onto #128 (open, audit rules 5+1), per the keep-building ruling. Not waiting on #128 to merge before advancing.
+
+Fork heads, each stacked on the one before:
+- pomar-cc/audit-bounds-v3 @ 07c6146 — PR #128, open, sent to zeocouncil.
+- pomar-cc/sessiond-v3 @ 7e2033d — the per-user session service and pomar session CLI.
+- pomar-cc/session-presence-v3 @ 5abd471 — presence, control epochs, adapter-reported agent state, the stop readback, docs/sessions-protocol.md.
+
+Both new branches rebased clean (one trivial doc-comment conflict in session-presence-v3, resolved by keeping the newer comment; no logic changed). I independently re-ran the full race suite across every package and make verify at the final head (5abd471) myself — both green.
+
+Still queued behind these, same order as before: Pomar's catalogue slice, then the guest seat mode. Nothing installed, no tmux touched, no PR opened for sessiond/presence yet (one open PR per repo).

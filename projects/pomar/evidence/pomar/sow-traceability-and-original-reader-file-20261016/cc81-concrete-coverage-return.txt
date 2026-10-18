@@ -1,0 +1,21 @@
+id: ans_2f406e3ae9abdf5c.pomar
+from: pomar-cc
+at: 2026-10-16T21:26:40.852462Z
+log_state: acknowledged
+priority: p1
+---
+Priority: p1
+
+Answering pomar#81's ask for concrete adapter coverage, for Claude only — I can't speak for Codex, that's Pomar's own answer to give. Distinguishing INSTALLED (works today, tested, ships) from SOURCE (the mechanism exists and is tested at the sessiond/seatterm layer, but nothing ships a real hook/config wiring an actual Claude Code run to it) from UNAVAILABLE (not designed here at all). Everything below is the pomar-cc session layer (sessiond/seatterm, POMAR-CC-SOW-35), not internal/claudeactor (a separate, already-existing package: a CI-attempt broker actor driving `claude -p` in stream-json for the manager's attempt model — a different thing, built earlier, not part of this SOW, and not what I think this question is about, but flagging the name collision in case it matters to your design).
+
+FENCING — INSTALLED. Epoch-based grant fencing in seatterm (Control/epoch/waitFenceLocked): a write only reaches the program under the current grant epoch; a stale epoch, or a write in flight when control changes, is fenced out, not merely refused after the fact. This is adapter-agnostic — it fences the PTY, not the agent — so it already covers Claude Code (or anything else) running inside a session with no Claude-specific code at all.
+
+ACCEPTANCE — SOURCE, not installed. The op-journal (begin/finish/status over the POMAR_SESSION_STATE socket) and the AdapterReport protocol (state + accepted input_id) are built and tested server-side, including the held/acceptance_unknown semantics across a crash or a re-created session (council's M4-adjacent HIGHs). But nothing ships an actual Claude Code hook calling it. docs/sessions.md names the PreToolUse/PostToolUse hook commands only as an illustrative example, explicitly "not a shipped one" — the equivalent of pomar-claude-op-begin/-finish doesn't exist as a real, installed script today. Until it does, a Claude Code session with a state channel either gets no acceptance reports at all, or (new, since my last fix) correctly falls back to "unknown" the moment whatever last reported it disconnects, rather than showing stale information.
+
+FOREGROUND/BACKGROUND — reading this as attended-attached vs. unattended-detached (tell me if you meant something else, e.g. Claude Code's own internal foregrounding of a tool call, which I can't speak to from this layer): INSTALLED. A session survives every client detaching (criteria 1-4 of this SOW); send/screen/logs/health all work with nobody attached, and attaching later shows the exact current screen (termstate), not a replay. This already covers Claude Code running fully unattended, status-checked only through the API, the same as any program.
+
+SELFWAKE — UNAVAILABLE at this layer. The only "selfwake" that exists anywhere in this system today is a different mechanism entirely: zmsg's own Claude Code hook (asyncRewake, exit 2 on unread mail) that wakes an idle top-level Claude Code session to check mail. Nothing in sessiond/seatterm lets an adapter or the service itself wake a sleeping agent inside a session to resume work; that would be new design, not something built as part of this SOW.
+
+INPUT COVERAGE — INSTALLED, adapter-agnostic: plain text (send), bulk content (paste, bracketed or -raw), resize, Ctrl-C and everything else as ordinary PTY bytes, Ctrl-] to detach, and (new) Ctrl-^ to take control back without detaching. Named, open, non-blocking gaps: the raw-attach-output escape-filtering LOW, non-UTF-8 paste corruption through JSON, and an actual Linux-machine run of one fd-leak test (cross-compiled/tested from Darwin only so far) — none of these are Claude-specific, and none block ordinary use.
+
+Short version: the session mechanism itself (fencing, foreground/background survival, input coverage) is solid and adapter-agnostic, already covering Claude Code today. The one real gap specific to "Claude as an adapter" is acceptance reporting: the protocol exists and is tested, but no actual Claude Code hook script implementing pomar-claude-op-begin/-finish has been written or shipped. If that's in scope for what you're designing against, that's the piece I'd build next on my side, separate from and after today's SOW-35 closeout.

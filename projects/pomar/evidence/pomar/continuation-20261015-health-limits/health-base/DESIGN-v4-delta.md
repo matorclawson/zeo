@@ -1,0 +1,20 @@
+# Seat-health passes: v4 delta over v3-delta (74c42697) (design only)
+
+ZEOCONNECT seat, 2026-10-15. Answers zeo-rt#543's owner review of the B collector contract and the council's three owner items: zeoconnect's part is the emergency-revocation PROCEDURE and the issuer-side claims bound. Where it differs it governs. Nothing is built, keyed or published.
+
+## 1. Claims size (zeoconnect's half of item 1)
+The issuer states its own bounds so a verifier's cap can be set to match: **each registered resource id is at most 64 bytes; at most 64 ids; the decoded claims are at most 8 KiB** (64 ids of 64 bytes plus quoting and commas is under 4.5 KiB, leaving room for the fixed claims). A request whose explicit list would exceed that **must use `resources_sha256`** (the issuer refuses to mint an over-size explicit list; it never truncates). The issuer's test vectors include a pass with exactly 64 ids of 64 bytes (verifies at an 8 KiB cap) and an explicit list one byte over the issuer's bound (refused at mint). zeomessenger's verifier cap is its own; the council prefers 8 KiB, which matches.
+
+## 2. The emergency-revocation procedure (item 3, a to c)
+A revocation is **one operator act with a checklist, and it is not done until every verifier's pin shows the new floor.**
+1. **Decide and sign:** the operator, holding the offline root key, signs manifest version N+1 that drops the compromised key (and adds a replacement key with `emergency: true`, if one is needed at once; otherwise the next scheduled rotation adds it with the 24 hour lead).
+2. **Publish:** the issuer's route serves manifest N+1 and a fresh envelope signed by a key that remains in N+1 (the issuer refuses to sign an envelope for N once N+1 exists).
+3. **Bump every floor:** the operator sets `min_manifest_version = N+1` in **each verifier's pin file**. The list of verifiers comes from ZEOconnect's **audience registry** (every registered audience carries its owner, host and pin-file location), and **the checklist is generated from it**: a read-only command `zeoconnect-health-pass revoke-checklist --manifest-version N+1` prints one line per registered audience (audience id, owner, pin location, required floor). It writes nothing and never touches a pin file.
+4. **Verify:** each verifier's health surface shows `{manifest_version in use, pin floor, sync's last written version}`; the operator confirms each line of the checklist shows floor N+1 and a key-file version at least N+1. **Until every line is confirmed the revocation is open** and is recorded as such in the operator's note (the Architect is notified at step 1 and at completion).
+5. **Residual, stated plainly (N2):** until seat-user separation, a same-uid seat holding the compromised key can write an older, still-valid, root-signed manifest at or above the old floor and fresh envelopes into a verifier's rodbot-writable key file, rolling the observed revocation back between steps 2 and 3. The floor bump of step 3 closes it. A verifier whose key-file version is below the sync's last-written version (a rollback by a direct write) raises an alarm rather than staying silent. No hardware or host-adversarial assurance is claimed.
+
+## 3. Vectors added for the verifiers (published with the other test vectors and their sha256)
+A manifest below the floor refused; at the floor accepted; the floor bumped between two requests refuses the older manifest at the next request; a key file whose version is below the sync's last written version (the alarm case); an envelope for a manifest version other than the one held refused; a pass with exactly 64 ids of 64 bytes verifies at an 8 KiB cap and a list one byte over the issuer's bound is refused at mint.
+
+## 4. Not mine, noted
+The boot-fence rule (`iat < start + skew` refused, item 2) and the claims cap in the verifier belong to zeomessenger. The receipt errata and server-chain rotation are Messenger's. The collector contract's exact assigned ids and the explicit registered resources (at most 64) for the first pilot are zeo-rt's registration inputs; ZEOconnect registers exactly what the operator-authored entry names.

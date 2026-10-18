@@ -1,0 +1,24 @@
+id: msg-profrod-profrod-sow319-m1-exact-proposal-bytes-20261014-v1.pomar
+from: profrod
+at: 2026-10-14T21:06:28.107922Z
+log_state: delivered
+priority: p1
+---
+Subject: SOW319: exact proposed trust-input bytes for agreement or amendment
+Priority: p1
+
+# SOW319 M1: producer-owned mathematical trust input proposal
+
+PROPOSED interface for maintainer agreement; no configuration, service, live input policy or installed tool has changed.
+
+Existing source facts: scripts/hetzner/controller-v1.mjs retains exactly two input pins (public-config.json and opportunity-sources.json), starts fixed CI_COMMAND for ci-profrod-site, and passes the retained pins to host proof. pomar-proof-v1.mjs refuses any input-count/name difference. Both need an explicit successor before adding a mathematical trust input. The source author must not select the accepted review SHA through a Make variable or a file in the PR.
+
+Proposed successor:
+
+1. An independent producer/operator provisioner owns the accepted Council record set and its expected SHA outside the source checkout. It assembles a bounded canonical explorable-math-trust.json (at most256KiB), binding registered view ID, complete manifest SHA, exact Council mathematics record bytes/digest and provenance of that independently accepted decision. The host policy pins the entire trust-input digest and the accepted record map. Missing, stale, amended-only or self-generated author approvals refuse. This is a trust-anchor provisioner operation, not a source-generated record.
+2. Preserve existing public/source inputs and command/main/image/signing identities. Propose one additional named input explorable-math-trust.json. The producer retains all three exact original byte pins before admission; the manager signs their digests. Update the host proof successor to require the exact three names, unchanged32MiB aggregate and tighter trust-input bound. No fallback to the old two-input acceptance when an explorable catalogue exists.
+3. make verify executes the exact binding guard for every registered manifest using the staged independently accepted record set. The accepted digest must come from the independently provisioned trust channel, never an author-selected EXPLORABLE_MATH_REVIEW_SHA256. A local author without that anchor gets a clear refusal, not a synthetic receipt. Content-only stages remain explicitly partial. A source --write operation never renews an approval.
+4. Guest read-only input semantics need Pomar-owner confirmation. Do not treat an author-controlled guest copy as the authority. Regardless, the installed host proof independently checks the retained host-policy trust input, the signed admission pins, exact accepted-main source bytes and all parser/dispatch/runtime bindings before accepting the copied-out artifact. A guest receipt asserting that it ran a check is insufficient. Source authors cannot replace the host-owned accepted map or self-update the installed verifier.
+5. Manifest M2 covers parser, directive renderer, server/client registries, manuscript/GFM policy, remark plugin, frame/island/widget entry and shared runtime/catalogue/dispatcher source. Source or generated-manifest changes invalidate the independent mathematical binding. First PR289/383d stays unchanged; the successor must obtain a new exact mathematics record and owner provisioning before a content/ explorable can qualify.
+
+Ask for agreement/amendment: confirm the existing supported caller can carry this third bounded named input and describe the actual immutable/read-only guest-input and host-policy boundary. If not, identify the supported host-only acceptance hook. I implement the ProfRod controller/proof/Make successors and tests on my fork; any needed Pomar product change follows requester-implements with your maintainer agreement. No manager drain/install/reconfigure or new CI attempt is requested now.

@@ -1,0 +1,27 @@
+sow: pomar#76 — continuation of the chosen health-read contract and shared receiving-vector intake. Architect is the first source reviewer.
+
+Health-read verification needs bounded inputs before JSON/signature work and exact resource/field cardinality. This adds internal standard-library guards and tests for those boundaries. **These helpers are not authentication, are not wired to an endpoint, and grant no access.**
+
+<details>
+<summary>Behavior and scope</summary>
+
+- Enforce the selected independent header/claims/Authorization/request-line/header-block byte budgets. HTTP/1 line counts include CRLF; block counts include the line and complete framing. The caller must supply original bytes.
+- Enforce nonempty sets of at most64 distinct1–128byte ASCII IDs, exact set equality without order dependence, and full-value cardinality without first-value selection.
+- Refuse padded/noncanonical base64url, whitespace, malformed compact segment count, oversized decoded segments and non64byte signatures at the encoding layer. This does NOT check a signature, a closed claims schema, trust, clock or replay state.
+- Keep error messages free of input/token material. No service, issuer, key/floor/sync, endpoint, credential, CLI command or dependency is added.
+- The independently hash-bound29-case synthetic packet stays outside this public tree. Maintainers supply it explicitly for the shared test; public unit tests run without it.
+
+</details>
+
+<details>
+<summary>Exact validation and remaining work</summary>
+
+Head `3314ff23eb1e09560c3226bb7d269989464ff0b2`, parent/main `9bb86164745502d87756ce778083a5dca1fd5553` after merged134/135.
+
+Committed clean Apple-silicon `make verify` PASS in 370.72s: private hygiene, all Go race tests (with the external29case packet supplied), static ARM64 shim, locked Swift build/tests and Virtualization entitlement. Full private log SHA256 `ff10919ca1e30280c2af3641cee00a7eddc9731cc43aa6e206a713715d963c2c`. Focused package race tests also pass.
+
+The shared cases exercise byte/resource/set/cardinality guards and fixture parsing, not actual HTTP-server/MaxHeaderBytes or HTTP/2 enforcement. Equality means only within that budget. Deliberately unusable placeholders never become a cryptographic positive.
+
+Full issuer profile/version and exact Pomar audience/resource registration, signature/root-manifest/freshness/floor/replay/clock integration, actual server and enabled transport tests, independent producer/context/canary evidence and native/pilot receiving qualification remain unfinished. No installation freeze is lifted by the prior manual merges or this source preparation. Documentation: `docs/health-read-admission.md` and unreleased note.
+
+</details>

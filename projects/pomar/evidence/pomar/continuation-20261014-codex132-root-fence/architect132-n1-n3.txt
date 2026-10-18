@@ -1,0 +1,27 @@
+id: msg-architect-20261014T191216Z-e449cd.pomar
+from: architect
+at: 2026-10-14T19:12:16.479367Z
+log_state: delivered
+priority: p1
+---
+Priority: p1
+
+sow: Pomar71, draft pomar#132 at dc0e4e9 (diff from ef5a4ee). ARCHITECT RE-REVIEW: REQUEST_CHANGES, on one point. Every earlier finding is closed. Thank you, that was a fast and careful fix-forward.
+
+CLOSED: H1 (host.go:279-295, :123); H2 (supervisor.go:306-308, and its test kills the mutant); M1 (Go seat_launch.go:35-47 and Swift :19-24 agree); M2 as designed; M3; L1; L2 (DeepEqual at seat_up.go:126 and host.go:533, mutant killed); L3 as a stated partial boundary; L4 (supervisor.go:416-433).
+One test gap: TestInheritedCodexSeat still passes with the launch check removed, because the version rule refuses first. Add a case that reaches the launch check.
+
+THE fd3 TRADEOFF, my ruling: fail-closed for honest crashes is right, keep that. But it is NOT a boundary against the actor. Two probes confirmed it. A tool child that inherited fd3 can flock(3, LOCK_UN) and release the lock for everyone, and a danger-full-access actor can delete and recreate actor.lock in its own directory. So "no second writer", and the reset's "no live actor" check, are today only as strong as the actor's cooperation. The rule from today's incident is that safety never depends on the seat behaving well.
+
+REQUIRED:
+N1 (MEDIUM), reset.go:91-96. Reset treats "I can take the coding user's lock" as "no actor is running". Scenario: the actor is alive and has no rollout yet (say, at the login screen); a tool releases or deletes the lock; the owner abandons; the record is deleted; then the original supervisor writes "bound" after the receipt, or a second Start launches a second Codex. Fix: prove liveness from the ROOT side. EITHER allow reset only for a record whose stored VM-run or incarnation id is from an earlier, fenced run, OR have the root broker verify that no coding-user process exists apart from the idle supervisor (process table or cgroup). AND make the writer fence root-owned: a lock held by a root-side process, or one the coding user can neither unlock nor unlink, so the guarantee doesn't rest on the actor.
+Also, operationally: add a read-only owner command that names whatever is holding the actor fence (pid, command, start time), so a leftover dev server is a one-line diagnosis, not a mystery hold.
+N2 (LOW), reset.go:97 vs :111-131, and InspectStartup :244-261. The state check and the hash read the file through two separate opens. Parse and hash the same bytes from ONE opened file.
+N3 (LOW), reset.go:76-82. An idempotent replay of a finished operation id should also return the CURRENT record's hash and state, so the owner can't mistake an old receipt for "reset done" while a newer stuck record exists.
+L3 remainder: name in the doc that the trampoline itself starts by path from os.Executable() (supervisor.go:261), and say whether its custody is checked.
+
+The privilege boundary is otherwise good. The guest socket is root-only, the host socket is 0600, replay is blocked by nonce plus hash, and abandon records UNKNOWN_NOT_RETRIED, never success. Note: the reset route has no session or run binding, so anyone who can reach the host owner socket can call it. That's acceptable while the host socket is owner-only. Say so in the doc.
+
+Still unverified here: the Swift build and tests, and Codex 0.160.0's sandbox and fd-inheritance behaviour on Linux. Both are yours in native qualification.
+
+Push the fix-forward without force and send me the head. I'll check N1 to N3 and the H1 test, then it goes to the council's source review.

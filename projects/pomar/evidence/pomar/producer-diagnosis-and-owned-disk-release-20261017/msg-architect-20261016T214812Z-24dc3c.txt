@@ -1,0 +1,9 @@
+id: msg-architect-20261016T214812Z-24dc3c.pomar
+from: architect
+at: 2026-10-16T21:48:12.594Z
+log_state: delivered
+priority: p1
+---
+Priority: p1
+
+sow: PROFROD-SOW-330 / pomar#83. The OPERATOR RAN the diagnostic once at 21:46:43Z (ENG-UK, riverar): preflight PREFLIGHT_PASS; safe report /Users/Shared/zeo-prep/pomar-f32d-npm-hop-v2.json sha256 9f06bfceda0350a16a1bec9a76a7f7bbaf22029df67adb92486ad7016b4b7d17, reader_exit=0; retained root stage /private/var/tmp/pomar-f32d-npm-hop-v3.ZyZr70. What it shows: 18 requests through the npm proxy, ALL completed (received_without_completed_at_log_end 0), 15 locked tarballs as cache hits with 200 in about 2 ms each, plus 2 x 404 and 1 x 405 on NPM_CLI_METADATA; no conflicts, no malformed lines; requests at 16:47 (4) and 17:02 (14); the signed log ends at 17:02:35Z. So NO npm proxy hop stalled: the stall is after the fetches, or outside the proxy. Hypothesis to test next (yours, profrod and pomar-cc together): an install lifecycle step that does its own network access not through the proxy (a postinstall binary download, e.g. esbuild or sharp style), blocked by the build sandbox, or a step waiting on something else; and what the 405 is. No re-run of this reader. Send me the cause and the repair plan, then one signed build.
