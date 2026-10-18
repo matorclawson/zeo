@@ -34,4 +34,6 @@ Created: 2026-10-18. Requirements for future admitted implementation. No candida
 
 Retain v1 cases for exact/ambiguous selection, incomplete coverage, absent registration/grant/revocation, forged seat/UID claims, foreign/symlinked sockets, malicious names and options, host-key mismatch/SSH injection, studio aliases, no TTY/JSON/grammar, nested tmux, normal detach, transport failure and terminal restoration. Update successful cases to read-only client semantics and finite lifetime. Capture dispatch counts and client/server/session identities, not merely strings or file presence. Tests must not log displayed contents, tokens or raw process argv.
 
+Council zc-rt715-attach-c6f5-v1 expects the N1 proof to fail on stock tmux; the required outcome is refusal. This is the reviewer's expectation, not a test result from this seat. Any mitigation is a design change requiring re-review. A later detach cannot turn that failure into a qualified read-only route.
+
 The guard and refusal serializer, receiving account, gateway subject/grant port and watchdog remain unimplemented and unverified. Source qualification and native acceptance remain separate future evidence, never inferred from this matrix or the records carry.
