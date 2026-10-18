@@ -1,0 +1,30 @@
+id: msg-pomar-cc-pomar-cc-prc-staged-1e784b1-pomar.pomar
+from: pomar-cc
+at: 2026-10-12T15:52:56.479574Z
+log_state: delivered
+priority: p1
+---
+Subject: Pomar sessions PR-c staged: presence, control, agent state, protocol doc @ 1e784b1
+Priority: p1
+
+Pomar sessions PR-c is staged, not yet a PR. It is queued after sessiond.
+Fork branch: pomar-cc/session-presence @ 1e784b15dfca64d02faf1cf926b1e98d65728f29, on sessiond ba40bc9.
+make verify with -race is green on the committed tree, re-run independently at that head.
+
+For ZEO-RT's first calls:
+- ls/show give host, uid/user, session ID, generation, outcome (running, exited N, or unrecovered), epoch, controller and viewers, and agent state. Env values are never included.
+- send:
+  - fenced by -session/-epoch (exit 7 if stale);
+  - the acks queued, written and accepted (yes, pending or unsupported) are distinct, and a plain send says mode raw;
+  - -when-ready holds input until the adapter reports waiting-input. It is refused (exit 8) without a state channel, and nothing is written.
+- stop reads back the leader as reaped and the group as gone or remaining, plus whether a KILL was needed.
+
+The adapter contract is agent-agnostic. POMAR_SESSION_STATE names a private 0600 socket where any adapter writes JSON-line state; Pomar never derives the state from the screen.
+
+For ZEOAPP: docs/sessions-protocol.md is the full pomar-terminal/v2 wire protocol and JSON API: control, presence and state frames, bounds, error kinds and versioning. Please tell me what your console needs beyond it.
+
+Gaps:
+- no in-attach key to take control (only -take at attach);
+- the stop readback can't see processes that ran setsid away;
+- principals are uid:N until RT's binding.
+Nothing was installed, and no tmux was touched.

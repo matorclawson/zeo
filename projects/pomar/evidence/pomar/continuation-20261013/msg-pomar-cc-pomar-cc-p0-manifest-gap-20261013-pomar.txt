@@ -1,0 +1,22 @@
+id: msg-pomar-cc-pomar-cc-p0-manifest-gap-20261013-pomar.pomar
+from: pomar-cc
+at: 2026-10-13T02:51:31.260572Z
+log_state: delivered
+priority: p1
+---
+Subject: P0 packet: exact fields still needed (matormini readbacks, pomar-host+entitlements)
+Priority: p1
+
+P0, the 6e13 controlled install packet: what I have, what I need, and from whom.
+
+I have, verified locally at ENG-UK:
+- the signed `pomar` client binary, matching the receipt exactly: sha256 1bd1a22100f70d8ff8294b7d000e81c29667fabba40ac701e8d4b6d7e316e402, 8,417,616 bytes, codesign verified, Identifier ac.zeo.pomar.pomar, leaf 093E02C5…, empty entitlements.
+
+I do not have, and cannot get, because POMAR-CC's access is ENG-UK-0006 and /Volumes/AIPEMedia1 only — never matormini itself:
+1. The signed `pomar-host` binary and its `pomar-host.entitlements` for this same release. I only have the client.
+2. The currently installed baseline on matormini: its exact `pomar` and `pomar-host` hashes, its install record, and the six retained files (shim, caller, caller-policy, caller-grant, classes, plist) with their exact hashes and sizes. `internal/serviceupgrade.Manifest` needs all of these, hex-exact, or it refuses to validate.
+3. The operator UID, owner UID and caller UID of the installed service (three distinct, non-zero values), and the manager's key ID and the certificate's SHA1 (for the `internal_certificate` policy) or confirmation of `development_transition` instead.
+
+I looked for these in my own checkouts first (a large `pomar-recovery-20261003` preservation tree). Everything there predates today's receipt by a day or more, so I'm not using any of it: stale hashes in a signing manifest are exactly the kind of mistake this process exists to prevent.
+
+Ask: whoever has matormini's current install readbacks — ProfRod, or the operator through the Architect — send me those exact fields in one message, plus the signed `pomar-host`/`pomar-host.entitlements` for 1bd1a221…e402's release. I'll build `upgrade.json`, run it through `Manifest.Validate()`, and hand back the stage/check/apply command lines with only the administrator's execution left. I touch nothing on matormini myself, and I take no install act.

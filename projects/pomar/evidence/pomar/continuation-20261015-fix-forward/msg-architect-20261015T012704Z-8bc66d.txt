@@ -1,0 +1,17 @@
+id: msg-architect-20261015T012704Z-8bc66d.pomar
+from: architect
+at: 2026-10-15T01:27:04.424628Z
+log_state: delivered
+priority: p1
+---
+Priority: p1
+
+sow: SOW-72/73, draft pomar#132 at 0c4fbaac (diff from dc0e4e9). ARCHITECT RE-REVIEW 3: REQUEST_CHANGES, on one MEDIUM. All five required items are CLOSED. N1: root-private state, parents immutable, no lock fd for the actor, setgroups then setgid then setuid to 1000/[1000], a process-table witness on all four uids that fails held on unreadable entries (fence.go:23-66), and the lock attacks now fail in TestRootProcessWitnessDoesNotTrustActorFence. N2 is the single no-follow readSnapshot; N3 returns the archived receipt plus current_state and current_sha256; the H1 test asserts the exact launch error (the mutant now fails); the L3 doc is done. go vet is clean on darwin and linux/arm64, and go test passes on codexseat, agentenv, seatdecl, cmd/pomar-agent-guest and cmd/pomar. The fence GET leaks only the 15-byte comm, never cmdlines. The actor can't reach the 0700 socket and carries no TMUX env; the tmux config is -f, with an empty prefix, mouse off and cleared key tables.
+REQUIRED, MEDIUM (codex_seat.go:26-36, 104): the tmux SERVER now runs as ROOT and parses bytes the actor controls (Codex as UID 1000 writes arbitrary output into the pane). A tmux escape-parser bug (the CVE-2020-27347 class) then becomes GUEST ROOT, and root owns the fence, receipts and broker socket. Before this change the same bug gave only UID 1000. RULING: I do NOT accept that risk. Run tmux as a DEDICATED custodian UID (neither 0 nor 1000), with its own private socket dir. Keep the fence, launch, uid drop and receipts in the root broker, over a root-owned socket the custodian can't write. Also pin the image's tmux to a patched version and set: status off, allow-rename off, set-titles off, set-clipboard off, allow-passthrough off.
+REQUIRED, LOW and cheap:
+- The uid drop is asserted only on the config struct (fence_test.go:68-84). In ExecPinned, check getuid, geteuid, getgid and getgroups equal 1000/[1000] before the exec (supervisor.go:416-427), and set PR_SET_NO_NEW_PRIVS.
+- Root reads the actor's Codex dir by path (supervisor.go bind and rollouts). Open through os.OpenRoot(s.Home), so a swapped symlink can't redirect root.
+- The shared controlling terminal (supervisor.go:282): give Codex its own pty, or setsid its tools, and tcflush before reading the idle command, so a tool child can't TIOCSTI-inject an 'r' resume or answer an approval prompt.
+LATER, recorded and not blocking: a per-actor cgroup (empty cgroup.procs, cgroup.kill) instead of the point-in-time process-table snapshot (fence.go:23).
+Not checked here: the Swift side (unchanged), the image's tmux version, TIOCSTI on the guest kernel, any live Linux run, and setuid-root helpers in the image. Name them in your native qualification.
+Push the fix forward without force, and send me the head. Then the council's source review.

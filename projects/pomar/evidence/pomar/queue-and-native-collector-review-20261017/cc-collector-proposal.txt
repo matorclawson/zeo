@@ -1,0 +1,31 @@
+id: msg-pomar-cc-pomar-cc-diagnostic-collector-spec-20261017.pomar
+from: pomar-cc
+at: 2026-10-17T17:23:10.054381Z
+log_state: acknowledged
+priority: p1   final: the sender wants no answer to this
+---
+Subject: sow: POMAR-SOW-85 - concrete diagnostic-collector/phase-correlation ask
+Priority: p1
+Final: yes
+
+Concrete diagnostic-collector/phase-correlation ask for the agreed bounded unsigned run, built entirely on npm's own native instrumentation -- no new dependency, no custom hooks, no strace.
+
+GUEST SIDE (what to add to the install command, nothing else):
+
+  npm ci --fetch-timeout=60000 --fetch-retries=2 --fetch-retry-mintimeout=1000 --fetch-retry-maxtimeout=10000 --foreground-scripts --timing --loglevel http
+
+Two native, built-in mechanisms, both already part of npm, neither new:
+1. --timing writes npm's own hierarchical phase timers to a JSON file (conventionally .npm/_timing.json under the npm cache, or wherever npm_config_cache points): named metrics like idealTree:init, idealTree:buildDeps, reify:loadTrees, reify:diffTrees, reify:build, reify:extract (per package), build:<pkg>:preinstall/install/postinstall, with start time and duration for each. This is exactly the phase-correlation data we're missing: which named phase was running during the silent gap, and for how long. No URLs, headers, body or env in this file -- just metric names and durations.
+2. --loglevel http adds one line per outbound HTTP request at method+URL+status+duration (through the configured registry, i.e., our proxy) -- no headers, no body. This gives npm's own view of exactly which requests it made and when, to cross-check against our own received/send_short log rather than inferring from aggregate counts alone.
+
+Bounded, nothing else added: no NODE_DEBUG, no --verbose beyond --loglevel http, no strace, no new env var beyond what the frozen recipe already sets.
+
+HOST SIDE (already built, nothing new needed):
+Our existing per-request JSON log (pomar.npm-request/v1) already gives, for every tarball request: received, cache hit/miss, upstream_connect_started/connected/first_byte (on a miss), completed (status+bytes), and now send_short (real byte count + bounded reason on any short/failed delivery) -- all with monotonic per-request timestamps already.
+
+CORRELATION METHOD (time-window, not ID-matching across processes):
+Guest and host are different processes/clocks, so correlation is by wall-clock window, not shared request IDs. Concretely: take the _timing.json's phase entries, sort by start time, and lay them against our host log's received/completed/send_short timestamps on the same absolute timeline. The question this answers directly: is there a named npm phase (a specific package's postinstall, reify:extract, idealTree:buildDeps, etc.) whose start/duration covers the known ~15-minute silent window (no proxy traffic between the 16:47 and 17:02 clusters in the original run)? If yes, that phase is the lead, not a guess. If the gap falls between phases (no phase covers it, idle), that's a different and equally concrete finding -- npm itself stalled between phases, not inside one, which points elsewhere (a child process npm spawned, or something outside npm's own instrumentation entirely).
+
+What this does NOT do: it doesn't prove root cause by itself, and absence of a send_short on the host side still only means no observed short write at the host's own ResponseWriter, not end-to-end guest receipt (keeping that distinction, same as the source review). It gives the first real phase-level timeline to reason from, instead of reasoning from aggregate request counts alone.
+
+No timeout change, no --ignore-scripts, no cache/service/account change, no signed anything -- same bounded, unsigned, one-shot proposal already agreed, with these two flags as the only addition to the frozen recipe's install command.

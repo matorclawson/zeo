@@ -1,0 +1,58 @@
+{
+  "schema": "pomar.owner-catalogue/1",
+  "status": "PREPARATION_NOT_REMOTE_ADOPTION",
+  "product": "pomar",
+  "owner": "pomar",
+  "producer": "local Pomar manager and read-only CLI projection",
+  "consumer": "zeoapp (requested, not yet admitted)",
+  "source_commit": "8077806dbd2d53f2ffc31bed5eae3589334a5f55",
+  "health_cli_source": "bb84becf7befe3389f7b757962feec165eb624b3",
+  "progress_source": "6e13c4fd6eaa85639de09bd0e2d0236fc1d40e25",
+  "installed_manager_source": "2195b7f943773049324faf9152e19d529038b6f5",
+  "health_url": null,
+  "version_url": null,
+  "approved_remote_app_principal": null,
+  "approved_remote_transport": null,
+  "read_operations": [
+    {
+      "operation": "pomar health -json",
+      "schema": "pomar.health/v1",
+      "evidence": "UNSIGNED_MANAGER_OBSERVATIONS",
+      "scope": "caller-visible capacity/reachability/public-key fingerprint; not installed binary identity, guest/workload health or successful execution"
+    },
+    {
+      "operation": "GET /v1/capacity",
+      "schema": "existing manager Capacity JSON (not independently versioned)",
+      "scope": "kernel UID/class-filtered local Unix API; installed legacy fits_idle is idle-only; approved new source current/allocation excludes native and retained-environment claims"
+    },
+    {
+      "operation": "GET /v1/attempts and GET /v1/attempts/{id}",
+      "schema": "existing Entry JSON plus additive progress",
+      "scope": "caller class authorization; progress contract pomar.attempt-progress/v1 only after signed6e13 installation"
+    },
+    {
+      "operation": "GET /v1/attempts/{id}/result",
+      "schema": "original result reply/document; signature independently verified",
+      "scope": "terminal execution receipt, not fresh reachability or running workload health"
+    }
+  ],
+  "identity": {
+    "attempt": "stable at this manager; bind independently retained manager key and host",
+    "org": null,
+    "project": null,
+    "stream": null,
+    "seat": "OS UID is not an organisational seat principal"
+  },
+  "freshness": "health observed_at is client observation time, progress observed_at is manager snapshot time; neither is an execution lease. Missing/stale samples remain UNKNOWN. No remote serving freshness SLA has been adopted.",
+  "serving_state": "local API reachability only; no public remote endpoint",
+  "unknown": [
+    "remote App authorization",
+    "installed service binary identity from health",
+    "native/retained capacity",
+    "physical host pressure",
+    "application workload health",
+    "actual actor activity",
+    "organisational workload identity"
+  ],
+  "next": "ZEO-RT/Architect jointly adopt a bounded read-only producer projection and independent App recipient binding before remote consumption. No access to private owner socket or owner files is conferred."
+}

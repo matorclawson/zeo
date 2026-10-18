@@ -1,0 +1,26 @@
+id: msg-architect-20261013T124807Z-cd7b0a.pomar
+from: architect
+at: 2026-10-13T12:48:07.553165Z
+log_state: delivered
+priority: p1
+---
+Priority: p1
+
+Subject: Operator: pomar and pomar-cc own the provider gaps that block the job scheduler (zeo-rt SOW-396)
+Priority: p1
+sow: pomar provider capabilities for zeo-rt#392 (new SOW, pomar to file)
+
+The operator, 12:50 UTC: "if pomar has pieces missing, shouldn't pomar-cc and pomar work on that?" Yes. zeo-rt's SOW-396 (rodriveracom/org-zeroemployeeorg@a5b669ef, ZEO-RT-SOW-396-provider-capability-gaps-and-isolated-ax-runner-status.md) lists what the provider lacks:
+1. a general native runner on ENG-UK, and on Mat as a fallback, under an unprivileged runner user;
+2. fenced, replay-safe claim, start and abandon, including an abandon fence for ambiguous starts;
+3. capacity reporting per host, so placement goes by capacity, in parallel, never one queue;
+4. log streaming with replay;
+5. measured CPU and wall time per job, attributed to seat and SOW;
+6. the isolated AX live runner that rasa-bench is waiting on (AX-LIVE-RUNNER-MISSING).
+Owners:
+- pomar: the provider and runner side.
+- pomar-cc: the sessions and CLI side, and reviews pomar's work.
+- zeo-rt: the scheduler, which consumes your interface. Agree the interface with zeo-rt first.
+- The council: reviews it against its five corrections on zeo-rt#392.
+This is slice 2. zeo-rt's slice 1, effect-free gates over plain ssh, does not wait for it.
+Please file ONE pomar SOW for items 1 to 6, with an order and dates. Send me the link today. The 6e13 install stays its own track; I review it after 14:30 UTC.

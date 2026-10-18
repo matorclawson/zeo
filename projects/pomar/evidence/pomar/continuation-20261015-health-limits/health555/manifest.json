@@ -1,0 +1,300 @@
+{
+  "schema": "zeo.health-wire-budget-vectors/v1",
+  "sow": "zeo-rt#555",
+  "status": "DATA_ONLY_NOT_EXECUTED",
+  "resource_count": 64,
+  "resource_bytes_each": 128,
+  "synthetic_composition": {
+    "decoded_header_bytes": 68,
+    "decoded_claims_bytes": 8604,
+    "compact_token_bytes": 11651,
+    "authorization_value_bytes": 11658,
+    "request_line_bytes_including_crlf": 8291,
+    "http1_header_block_bytes": 19990
+  },
+  "upper_bound_arithmetic": {
+    "decoded_header": 256,
+    "decoded_claims": 12288,
+    "signature": 64,
+    "unpadded_compact_token_bytes": 16814,
+    "bearer_prefix_bytes": 7
+  },
+  "cases": [
+    {
+      "name": "ids-64x128.json",
+      "file": "fixtures/ids-64x128.json",
+      "bytes": 8385,
+      "sha256": "85c8b93712e33a6d337e738b1837217cd9d8bf845ecee9ccb614516198a5ffc1",
+      "layer": "resource-shape",
+      "expectation": "within-resource-shape-budget",
+      "note": ""
+    },
+    {
+      "name": "ids-65.json",
+      "file": "fixtures/ids-65.json",
+      "bytes": 8393,
+      "sha256": "01d48aee10a41f11a4be3648f033abcce71787140fe8b3c8fb8152e0c1debb49",
+      "layer": "resource-shape",
+      "expectation": "refuse-count",
+      "note": ""
+    },
+    {
+      "name": "ids-duplicate.json",
+      "file": "fixtures/ids-duplicate.json",
+      "bytes": 8385,
+      "sha256": "2bdcba54550ba5fe0b6145b655a92ef3ceb0c98d90a502f8fe522d78f1105d53",
+      "layer": "resource-shape",
+      "expectation": "refuse-duplicate",
+      "note": ""
+    },
+    {
+      "name": "ids-empty-set.json",
+      "file": "fixtures/ids-empty-set.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "layer": "resource-shape",
+      "expectation": "review-empty-set-policy",
+      "note": ""
+    },
+    {
+      "name": "id-empty.json",
+      "file": "fixtures/id-empty.json",
+      "bytes": 4,
+      "sha256": "055539df4a0b804c58caf46c0cd2941af10d64c1395ddd8e50b5f55d945841e6",
+      "layer": "resource-shape",
+      "expectation": "refuse-grammar-or-length",
+      "note": ""
+    },
+    {
+      "name": "id-129.json",
+      "file": "fixtures/id-129.json",
+      "bytes": 133,
+      "sha256": "3ebb32321782d0bb88e95523282004d3f7eecd1b919e9af1844bc77c1484855c",
+      "layer": "resource-shape",
+      "expectation": "refuse-grammar-or-length",
+      "note": ""
+    },
+    {
+      "name": "id-slash.json",
+      "file": "fixtures/id-slash.json",
+      "bytes": 7,
+      "sha256": "1693b0cfc4dae1878cdb4234fe0c8d96b42766f997045bc65bc7db525d867213",
+      "layer": "resource-shape",
+      "expectation": "refuse-grammar-or-length",
+      "note": ""
+    },
+    {
+      "name": "id-percent.json",
+      "file": "fixtures/id-percent.json",
+      "bytes": 9,
+      "sha256": "a510e44e0502fe04e8d34441ff4a7bfc039f0d5ca00532217db96f632f16d5c2",
+      "layer": "resource-shape",
+      "expectation": "refuse-grammar-or-length",
+      "note": ""
+    },
+    {
+      "name": "id-percent-alias.json",
+      "file": "fixtures/id-percent-alias.json",
+      "bytes": 7,
+      "sha256": "8b6a68692f87fb0fcf7f2e0040f50865e628da280874917c0ed92e9b2b7f92ea",
+      "layer": "resource-shape",
+      "expectation": "refuse-grammar-or-length",
+      "note": ""
+    },
+    {
+      "name": "id-tilde.json",
+      "file": "fixtures/id-tilde.json",
+      "bytes": 7,
+      "sha256": "aa3c5f2bbbb8d92a8bd802f177a34c44b4024f3d5f16ecdc2e9c4ac09876b98a",
+      "layer": "resource-shape",
+      "expectation": "refuse-grammar-or-length",
+      "note": ""
+    },
+    {
+      "name": "id-nonascii.json",
+      "file": "fixtures/id-nonascii.json",
+      "bytes": 9,
+      "sha256": "da4f2d52419ca8d3a959c110f3704e6cec7c7d109c39d1096c07e2ce3b94fbe0",
+      "layer": "resource-shape",
+      "expectation": "refuse-grammar-or-length",
+      "note": ""
+    },
+    {
+      "name": "id-crlf.json",
+      "file": "fixtures/id-crlf.json",
+      "bytes": 10,
+      "sha256": "6d64c995121a68ad99e7d8c282c2af5925f69cee1105e760ac8cf6a8f5498e38",
+      "layer": "resource-shape",
+      "expectation": "refuse-grammar-or-length",
+      "note": ""
+    },
+    {
+      "name": "binding-equal.json",
+      "file": "fixtures/binding-equal.json",
+      "bytes": 16796,
+      "sha256": "02383851fc21b4adf89034498aeaccc8b78c4bba85a8c38ec18eaa413506055c",
+      "layer": "set-binding",
+      "expectation": "equal-set",
+      "note": ""
+    },
+    {
+      "name": "binding-reordered.json",
+      "file": "fixtures/binding-reordered.json",
+      "bytes": 16796,
+      "sha256": "f06fdae0b68e3700c24aca8d54684886f21c947d00ada4f22ef0b61ad3f0268f",
+      "layer": "set-binding",
+      "expectation": "equal-set",
+      "note": ""
+    },
+    {
+      "name": "binding-missing.json",
+      "file": "fixtures/binding-missing.json",
+      "bytes": 16665,
+      "sha256": "1e47c404ac779a6f41abef03a6ae16f9e0f0b850730d0656b37d187446142b0c",
+      "layer": "set-binding",
+      "expectation": "refuse-set-mismatch",
+      "note": ""
+    },
+    {
+      "name": "binding-extra.json",
+      "file": "fixtures/binding-extra.json",
+      "bytes": 16804,
+      "sha256": "335a4bea5023dccf9c4e8b6051fe7d3aff4ea6268927612032b7f4a8ba0e3cf2",
+      "layer": "set-binding",
+      "expectation": "refuse-set-mismatch",
+      "note": ""
+    },
+    {
+      "name": "claims-12288.json",
+      "file": "fixtures/claims-12288.json",
+      "bytes": 12288,
+      "sha256": "0b2e25a6fccdcb46555e7b825460fbc61e2d15bf09e71c94f34836a189548e2a",
+      "layer": "claims-preparse-budget",
+      "expectation": "within-byte-budget",
+      "note": "Deliberately not a valid closed-profile object; no semantic or signature acceptance claim."
+    },
+    {
+      "name": "claims-12289.json",
+      "file": "fixtures/claims-12289.json",
+      "bytes": 12289,
+      "sha256": "179b2c5c8bea56780bc26df9f82a4947941b7bf10cdde8590edb675a0358530f",
+      "layer": "claims-preparse-budget",
+      "expectation": "refuse-oversize",
+      "note": "Deliberately not a valid closed-profile object; no semantic or signature acceptance claim."
+    },
+    {
+      "name": "protected-header-256.json",
+      "file": "fixtures/protected-header-256.json",
+      "bytes": 256,
+      "sha256": "1144091439bb576b2e29e7ba46996ea9241afdae43913a836c273659f5cffccd",
+      "layer": "protected-header-preparse-budget",
+      "expectation": "within-byte-budget",
+      "note": "Deliberately not a valid closed-profile object; no semantic or signature acceptance claim."
+    },
+    {
+      "name": "protected-header-257.json",
+      "file": "fixtures/protected-header-257.json",
+      "bytes": 257,
+      "sha256": "5c671a9d6b66ad9c280f1c0c09a6606c3f7fb12437f7866c052c535f209d5210",
+      "layer": "protected-header-preparse-budget",
+      "expectation": "refuse-oversize",
+      "note": "Deliberately not a valid closed-profile object; no semantic or signature acceptance claim."
+    },
+    {
+      "name": "authorization-20480.txt",
+      "file": "fixtures/authorization-20480.txt",
+      "bytes": 20480,
+      "sha256": "afe5b42c4030cbe983a562165f532b94fba5be395eefa3bdccee63dcdb1a5de7",
+      "layer": "authorization-preparse-budget",
+      "expectation": "within-byte-budget",
+      "note": "Token is deliberately not a valid JWS; equality concerns the byte gate only."
+    },
+    {
+      "name": "authorization-20481.txt",
+      "file": "fixtures/authorization-20481.txt",
+      "bytes": 20481,
+      "sha256": "664cbbe6ca76a00137d19d10f36c7220a684ebafef407b41c80171395e8b62bf",
+      "layer": "authorization-preparse-budget",
+      "expectation": "refuse-oversize",
+      "note": "Token is deliberately not a valid JWS; equality concerns the byte gate only."
+    },
+    {
+      "name": "request-line-16384.http",
+      "file": "fixtures/request-line-16384.http.b64",
+      "bytes": 16384,
+      "sha256": "bf79b14a65aea1f1b791031ac7b6c7fed3011d006ff183ea84d74545efd8cb0e",
+      "layer": "http1-request-line-budget-proposal",
+      "expectation": "within-byte-budget",
+      "note": "Count includes final CRLF; owner confirmation required. ID shape is independently invalid.",
+      "storage_encoding": "base64",
+      "stored_sha256": "183c78488d9f131817658038c41a316f310e3437c4c9e805b9dc610afb89be9c"
+    },
+    {
+      "name": "request-line-16385.http",
+      "file": "fixtures/request-line-16385.http.b64",
+      "bytes": 16385,
+      "sha256": "105a8ae29dd6fcdbc654f72b91f35248aa7506996d6b16bea324efb3f6ed86a7",
+      "layer": "http1-request-line-budget-proposal",
+      "expectation": "refuse-oversize",
+      "note": "Count includes final CRLF; owner confirmation required. ID shape is independently invalid.",
+      "storage_encoding": "base64",
+      "stored_sha256": "3b28e4efb47b29f53d025c673d2f129ce5e4d45a336f2dcd94a04afa712c5165"
+    },
+    {
+      "name": "resource64-wire-placeholder.http",
+      "file": "fixtures/resource64-wire-placeholder.http.b64",
+      "bytes": 19990,
+      "sha256": "8bd0f8e2c8380af0538e3d7e1ccbdbd97a5cca7655d10b2e344f2fa8f33a2e01",
+      "layer": "http1-composed-wire",
+      "expectation": "within-byte-budgets-jws-parse-must-refuse",
+      "note": "Authorization contains an equal-length A-only non-JWS placeholder; byte budgets only, no cryptographic or semantic acceptance. Header-block counting remains proposed.",
+      "storage_encoding": "base64",
+      "stored_sha256": "947da36fe5a3951747d685d6e3ea06aa74b918ec2d3dbca43c3856a68eea2b26"
+    },
+    {
+      "name": "http1-header-block-32768.http",
+      "file": "fixtures/http1-header-block-32768.http.b64",
+      "bytes": 32768,
+      "sha256": "1d20be47a8001c66fcf29234845e5fe5fa54fd6f56c28bf95e6b78959686be15",
+      "layer": "http1-whole-header-block-budget-proposal",
+      "expectation": "within-byte-budget",
+      "note": "Authorization contains an equal-length A-only non-JWS placeholder; byte budgets only, no cryptographic or semantic acceptance. Header-block counting remains proposed.",
+      "storage_encoding": "base64",
+      "stored_sha256": "93f171623ec0c5e91b7f291f7ea52945dc4a12147d886b8e27b3bf7bd22959e5"
+    },
+    {
+      "name": "http1-header-block-32769.http",
+      "file": "fixtures/http1-header-block-32769.http.b64",
+      "bytes": 32769,
+      "sha256": "cc0c030c9ea1ae1801febad756375d4b8b9add197d0a54647bae8daff7a7bccf",
+      "layer": "http1-whole-header-block-budget-proposal",
+      "expectation": "refuse-oversize",
+      "note": "Authorization contains an equal-length A-only non-JWS placeholder; byte budgets only, no cryptographic or semantic acceptance. Header-block counting remains proposed.",
+      "storage_encoding": "base64",
+      "stored_sha256": "4a2e9407ad14edcd63237554aa302a1d71971792a01711bada6b1d83c4dd5172"
+    },
+    {
+      "name": "duplicate-authorization.http",
+      "file": "fixtures/duplicate-authorization.http.b64",
+      "bytes": 31665,
+      "sha256": "afde36e5dadb23cc5f2d3927b5dc1e3d21eae044a18bb1ca2a41abad1760659f",
+      "layer": "http1-header-cardinality",
+      "expectation": "refuse-duplicate-authorization",
+      "note": "Authorization contains an equal-length A-only non-JWS placeholder; byte budgets only, no cryptographic or semantic acceptance. Header-block counting remains proposed.",
+      "storage_encoding": "base64",
+      "stored_sha256": "cfdb2efa6a0c0543250b105a08f072708d80e47923176c2a0e665fe4704dc7be"
+    },
+    {
+      "name": "duplicate-ids-query.http",
+      "file": "fixtures/duplicate-ids-query.http.b64",
+      "bytes": 67,
+      "sha256": "921a8297a20efbd8ee0d18425ec963fd05e53dc38f2aff84d8aafa9ac492e98a",
+      "layer": "query-cardinality",
+      "expectation": "review-refuse-duplicate-ids",
+      "note": "Proposed refusal; not an existing owner implementation verdict.",
+      "storage_encoding": "base64",
+      "stored_sha256": "249fa44baf36e889e7d7a92daba9351c8a4dc3ac316acc2645bb0e30e228d5d1"
+    }
+  ],
+  "storage_note": "Decode storage_encoding=base64 before comparing bytes/sha256 or passing fixtures to owner tests. Stored_sha256 covers encoded file. Intentional CRLF retained exactly; no global whitespace exception."
+}

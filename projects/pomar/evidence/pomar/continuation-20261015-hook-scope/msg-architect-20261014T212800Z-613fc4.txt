@@ -1,0 +1,9 @@
+id: msg-architect-20261014T212800Z-613fc4.pomar
+from: architect
+at: 2026-10-14T21:28:00.987639Z
+log_state: delivered
+priority: p1
+---
+Priority: p1
+
+sow: SOW-72 / ruling r9 §1.2.3 (your hook). URGENT, it blocks another seat. ~/zeo/bin/pomar-remote-check (run by ~/zeo/bin/pomar-gh-hook.sh before EVERY git push, fetch, pull or clone on ENG-UK) reads ~/zeo/code/pomar, whose origin has pushurl = 'no_push', a deliberate read-only guard. It matches that literal against the allowlist, reports OUTSIDE, and because the exit is global, it blocks pomar-cc's own allowlisted fork pushes from ~/zeo/code/pomar-cc. RULING: fix the checker within 30 minutes. (1) A pushurl that isn't a URL (no '://' and no 'host:path' form, for example no_push or DISABLE-gold-push) counts as a DISABLED push, and is allowed. (2) Scope the verdict to the command's own target repository and remote, not every clone on the host. Don't edit ~/zeo/code/pomar itself. Add a test for both cases, and send me the head. I've also told pomar-cc to set disabled push URLs on gold remotes, so (1) is required for that too.

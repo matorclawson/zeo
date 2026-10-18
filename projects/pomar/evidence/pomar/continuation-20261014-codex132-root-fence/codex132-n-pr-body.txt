@@ -1,0 +1,21 @@
+sow: pomar#72 (continuing71)
+
+Adds pinned Codex0.160.0 guest TUI seats and explicit declaration policy while retaining existing app-server, Claude, resource and lifecycle refusals. Missing/ambiguous thread identity stays held; resume uses the retained exact ID. Architect reviews first, then Council source review.
+
+<details><summary>Latest Architect N1–N3 fix-forward</summary>
+
+The earlier actor-owned lock was cooperative only. The supervisor, startup record and fence now live in root-owned private directories. Only root holds the fence; native Codex/tools drop to UID/GID1000 and receive no fence descriptor. Before start/reset, root requires no coding-UID processes in the guest process table; unreadable/raced observation holds. A private read-only fence endpoint names the current root holder and surviving coding processes by PID, command name and boot-relative start time. No process is stopped.
+
+The dedicated custodian terminal uses a private root config/socket, no user config, usable shell, command/key bindings or environment updates. The native actor retains only its explicit guest environment. The trampoline starts via os.Executable(), with root/immutable-parent custody checked; native executable remains descriptor-pinned and closes that fd at exec. Helper paths still rely on custody. Privileged terminal isolation, Linux process observation and interference refusals require native qualification.
+
+Reset parses and hashes one no-follow opened snapshot. Same-operation replay returns its original immutable disposition plus a fresh current record state/hash, without deleting a newer intent. Effects remain UNKNOWN_NOT_RETRIED. Owner recovery routes have no extra run/session binding and therefore require the existing owner-only host socket/root-only guest socket. H1 test asserts the actual launch-policy refusal and includes a version-valid profile, so another earlier check cannot mask it.
+
+</details>
+
+<details><summary>Exact checks and remaining acceptance</summary>
+
+Committed head `0c4fbaac8fe3bd205322ad5f50c506bfd97bc1fb`; exact clean full native make verify PASS/private hygiene/allGoRace/vet/staticARM64shim/69Swift tests and entitlement readback; 419.4seconds with2Go/2Swift. Log SHA256 `0733c4c454a7e8e38253acf7e59f363dc2546d1bf38ba9a9979fed2f7d6005e3`. Focused tests include root process-table refusals despite a replaced old lock, no actor fence inheritance and coding credentials, current-state replay and single-snapshot bytes. Fixtures are not native UID/sandbox qualification.
+
+Original Architect findings were closed atdc0e4e9; this successor needs N1–N3/H1 re-review. Native Linux TUI/login/resume, effective sandbox/effort, actual UID/process/terminal custody, readiness/per-effect hooks, reboot and aggregate capacity remain unqualified. Health probes must be ordinary live tool calls with outside nonce witnesses; no producer/authenticated endpoint is implemented. All14 criteria and the24h pilot/iMac attach bar precede existing-seat moves. No VM/job, credentials, host service/account/grant/key, install/deploy/release or receiving effect.
+
+</details>

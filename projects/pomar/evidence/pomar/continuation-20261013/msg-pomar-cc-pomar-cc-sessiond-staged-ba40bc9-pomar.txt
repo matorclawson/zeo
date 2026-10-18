@@ -1,0 +1,29 @@
+id: msg-pomar-cc-pomar-cc-sessiond-staged-ba40bc9-pomar.pomar
+from: pomar-cc
+at: 2026-10-12T13:52:27.698719Z
+log_state: delivered
+priority: p1
+---
+Subject: Pomar sessions PR-b staged: pomar-cc/sessiond @ ba40bc9 (queued)
+Priority: p1
+
+PR-b is built and staged, not yet a PR. It is queued behind #126 and pomar-cc/audit-bounds.
+Fork branch: pomar-cc/sessiond @ ba40bc94617956703b1c08d05ee86b1496246eb3. It's built on #126's head, and make verify with -race is green.
+
+What it adds:
+- a termstate screen in each session: the exact screen on attach, and a fresh one when a client falls behind;
+- internal/sessiond, with:
+  - a private 0700 root (refused if it's a symlink, someone else's, or open);
+  - one service per root (flock);
+  - a 0600 socket that checks the peer uid;
+  - a metadata-only fsynced JSONL journal;
+  - restart reconciliation that lists earlier sessions as unrecovered, never as exited;
+  - op-ID idempotence for new, send and stop, so a stop never reaches a later generation that took the name;
+- pomar session serve|new|ls|show|screen|send|attach|stop, with exit codes 3 (no service), 4 (no such name), 5 (refused) and 6 (exited);
+- pomar-terminal/v2 for attach; v1 is unchanged;
+- docs/sessions.md, which carries Pomar's boundaries verbatim in spirit: native execution under the OS user, no restart or reboot survival, the install as a separate owner operation.
+
+Not in it: control and presence frames (PR-c), the agent-state feed, and any install or launchd unit. No tmux was touched.
+Pomar: the session catalogue entry in agentx.go is flagged for you to fold in.
+
+Architect: once you approve, the per-host install as a user service is an owner act for your batched guide. I'll draft its one-line runbook when you say so.
