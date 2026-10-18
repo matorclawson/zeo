@@ -1,0 +1,26 @@
+1a2
+> # d2-check-v30.sh - (v30 DRAFT, nothing installed, not reviewed: zeo-ledger's proposal on the open lane questions of 2026-10-17. Changes from v29, all of them: (1) the zeoconnect-ops lane also admits projects/zeoconnect/scripts/zeoconnect-ops/; (2) five new seat lanes: zeoconnect-tools, zeo-rt-sched, pomar-guest, zeointegrations, zeo-rt-review; (3) an optional hash-pinned allowance: when PIN_FILE and PIN_SHA256 are set (PIN_SHA256 must equal the sha256 of PIN_FILE, else REFUSE), a path outside the lane is allowed only if it is an ADDED path listed in PIN_FILE .paths_sha256 AND its blob at the head hashes to the pinned value; every other outside path still refuses. Nothing else changes.)
+100a102
+> if [ -n "${PIN_FILE:-}" ]; then { [ -f "$PIN_FILE" ] && [ "$(shasum -a 256 < "$PIN_FILE" | cut -c1-64)" = "${PIN_SHA256:-x}" ]; } || { echo "REFUSE: PIN_FILE needs PIN_SHA256 equal to its sha256"; exit 2; }; fi
+116c118
+<   zeoconnect-ops) LANE='^(projects/zeoconnect/(sow|evidence)/zeoconnect-ops/|learnings/zeoconnect-ops/)';;
+---
+>   zeoconnect-ops) LANE='^(projects/zeoconnect/(sow|evidence)/zeoconnect-ops/|projects/zeoconnect/scripts/zeoconnect-ops/|learnings/zeoconnect-ops/)';;
+121a124,128
+>   zeoconnect-tools) LANE='^(projects/zeoconnect/(sow|evidence)/zeoconnect-tools/|learnings/zeoconnect-tools/)';;
+>   zeo-rt-sched) LANE='^(projects/zero-employee/(sow|evidence)/zeo-rt-sched/|learnings/zeo-rt-sched/)';;
+>   pomar-guest) LANE='^(projects/pomar/(sow|evidence)/pomar-guest/|learnings/pomar-guest/)';;
+>   zeointegrations) LANE='^(projects/zeointegrations/(sow|evidence)/zeointegrations/|learnings/zeointegrations/)';;
+>   zeo-rt-review) LANE='^(projects/zero-employee/(sow|evidence)/zeo-rt-review/|learnings/zeo-rt-review/)';;
+148c155,163
+< echo "## lane outside:"; n=$(cut -f2 "$O/diff-$S.tsv" | grep -vE "$LANE" | tee /dev/stderr | wc -l | tr -d ' '); [ "$n" = 0 ] && echo none || fail=1
+---
+> echo "## lane outside:"; cut -f2 "$O/diff-$S.tsv" | grep -vE "$LANE" > "$O/outside-$S.txt" || true
+> n=0; PINNED=0
+> while IFS= read -r p; do [ -n "$p" ] || continue
+>   want=""; [ -n "${PIN_FILE:-}" ] && want=$(jq -r --arg p "$p" '.paths_sha256[$p] // empty' "$PIN_FILE" 2>/dev/null)
+>   got=""; [ -n "$want" ] && got=$(git cat-file blob "$H:$p" 2>/dev/null | shasum -a 256 | cut -c1-64)
+>   if [ -n "$want" ] && [ "$got" = "$want" ] && awk -F'\t' -v p="$p" '$2==p && $1=="A"{f=1} END{exit !f}' "$O/diff-$S.tsv"; then PINNED=$((PINNED+1)); echo "pinned-allowed $p sha256 $got"
+>   else echo "$p" | tee /dev/stderr; n=$((n+1)); fi
+> done < "$O/outside-$S.txt"
+> [ "$n" = 0 ] && echo "none ($PINNED path(s) allowed by the pin file ${PIN_FILE:-unset})" || fail=1

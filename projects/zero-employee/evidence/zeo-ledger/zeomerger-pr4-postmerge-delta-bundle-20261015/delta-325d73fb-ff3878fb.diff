@@ -1,0 +1,29 @@
+diff --git a/cmd/zeomerger/findings_test.go b/cmd/zeomerger/findings_test.go
+index df303b3..c6455eb 100644
+--- a/cmd/zeomerger/findings_test.go
++++ b/cmd/zeomerger/findings_test.go
+@@ -63,6 +63,9 @@ func TestObservationNeedsADirectoryOfItsOwn(t *testing.T) {
+ 		if err := os.Mkdir(own, 0o755); err != nil {
+ 			t.Fatal(err)
+ 		}
++		if err := os.Chmod(own, 0o755); err != nil {
++			t.Fatal(err)
++		}
+ 		if _, err := loadConfig(withObservation(t, cfg, filepath.Join(own, "explanation.json"), key)); err != nil {
+ 			t.Fatal(err)
+ 		}
+diff --git a/cmd/zeomerger/observation_test.go b/cmd/zeomerger/observation_test.go
+index 0806430..0795170 100644
+--- a/cmd/zeomerger/observation_test.go
++++ b/cmd/zeomerger/observation_test.go
+@@ -130,6 +130,10 @@ func observedConfig(t *testing.T) (cfg, register, obs string) {
+ 	if err := os.Mkdir(dir, 0o755); err != nil {
+ 		t.Fatal(err)
+ 	}
++	// Mkdir is subject to the umask, so say the mode the publication guard requires.
++	if err := os.Chmod(dir, 0o755); err != nil {
++		t.Fatal(err)
++	}
+ 	obs = filepath.Join(dir, "explanation.json")
+ 	raw, _ := os.ReadFile(cfg)
+ 	raw = bytes.Replace(raw, []byte(`"live":false}`), []byte(`"live":false,"observation":"`+obs+`"}`), 1)

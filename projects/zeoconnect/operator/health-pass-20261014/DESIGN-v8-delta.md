@@ -1,0 +1,10 @@
+# Seat-health passes: v8 delta over v7-delta (d5420257) (design only)
+
+ZEOCONNECT seat, 2026-10-15. From the council's static review of #136 (REQUEST CHANGES, 3 P2 and 4 P3) and the Architect's direction that the matormini sync tool is written in Go. Where it differs it governs. Nothing is built or keyed beyond the NOT_ACTIVATED source.
+
+- **One canonical JSON, pinned (the bytes the root and the envelope signatures cover):** object keys sorted by byte value; `,` and `:` as separators, no spaces; UTF-8; no HTML escaping (Go `SetEscapeHTML(false)`, Python `ensure_ascii=False`); integers in plain decimal; no floats, no `null` in the manifest or the envelope. Every string in the manifest and the envelope is ASCII by grammar, so escaping cannot differ between implementations: **`kid` is 1 to 64 characters of `[A-Za-z0-9._-]`**, `alg` is the literal `EdDSA`, `x` is unpadded base64url, `manifest_sha256` is 64 lower hex. A manifest or a pass with another `kid` is refused by the issuer, the verifier and the sync tool.
+- **Explicit resources only, in every component.** The digest form (`resources_sha256`) is removed from mint and from verification (it is an unknown claim, refused). A separately reviewed profile change is the only way back.
+- **The request binding is mandatory** in the reference verifier: no default, and a missing request is refused (`request binding missing`).
+- **The freshness envelope is bounded on verify:** `valid_until - generated_at` at most 24 hours plus the 60 second skew (`envelope lifetime too long`), so a signing key valid now cannot sign an envelope that defeats freshness. The sync tool applies the same rule.
+- **Fields are type-checked, never coerced:** a non-string `root_public`, `root_signature`, `envelope_signature`, `envelope_kid` or `x` is `malformed`.
+- **Ed25519 parity is a shared data file, not a promise:** `ed25519-edge-cases-0.json` (114 cases, with Go 1.27.0's verdicts) is re-verified by the Go test and by the Python test; OpenSSL and Go agree on all of them; any divergence is a failing test (P1).

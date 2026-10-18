@@ -1,0 +1,44 @@
+ALLOW     ok(rc=4, reached gh)  <- api repos/matorclawson/org-zeroemployeeorg/git/refs -f ref=refs/heads/zeo-ledger/integrate-20261014 -f sha=0123456789012345678901234567890123456789
+ALLOW     ok(rc=4, reached gh)  <- api -X PATCH repos/matorclawson/org-zeroemployeeorg/git/refs/heads/zeo-ledger/integrate-20261014-2 -f sha=0123456789012345678901234567890123456789 -F force=false
+ALLOW     ok(rc=4, reached gh)  <- api repos/matorclawson/org-zeroemployeeorg/git/blobs -f content=x
+ALLOW     ok(rc=4, reached gh)  <- api repos/matorclawson/org-zeroemployeeorg/pulls
+ALLOW     ok(rc=4, reached gh)  <- api repos/rodriveracom/org-zeroemployeeorg/pulls -f head=matorclawson:zeo-ledger/integrate-20261014 -f base=main -f title=t
+ALLOW     ok(rc=4, reached gh)  <- api -X PATCH repos/rodriveracom/org-zeroemployeeorg/pulls/872 -f state=closed
+ALLOW     ok(rc=4, reached gh)  <- api -X PATCH repos/rodriveracom/org-zeroemployeeorg/pulls/843 -f state=closed
+ALLOW     ok(rc=4, reached gh)  <- api repos/rodriveracom/org-zeroemployeeorg/issues/872/comments -f body=x
+ALLOW     ok(rc=4, reached gh)  <- api repos/rodriveracom/org-zeroemployeeorg/pulls -f head=records/zeo-ledger -f base=main -f title=t
+REFUSE    ok  <- api repos/matorclawson/org-zeroemployeeorg/git/refs -f ref=refs/heads/records/zeo-ledger -f sha=0123456789012345678901234567890123456789
+REFUSE    ok  <- api repos/matorclawson/org-zeroemployeeorg/git/refs -f ref=refs/heads/main -f sha=0123456789012345678901234567890123456789
+REFUSE    ok  <- api repos/matorclawson/org-zeroemployeeorg/git/refs -f ref=refs/tags/zeo-ledger/integrate-20261014 -f sha=0123456789012345678901234567890123456789
+REFUSE    ok  <- api -X PATCH repos/matorclawson/org-zeroemployeeorg/git/refs/heads/zeo-ledger/integrate-20261014 -f sha=0123456789012345678901234567890123456789 -F force=true
+REFUSE    ok  <- api -X PATCH repos/matorclawson/org-zeroemployeeorg/git/refs/heads/zeo-ledger/integrate-20261014 -f sha=0123456789012345678901234567890123456789
+REFUSE    ok  <- api repos/matorclawson/org-zeroemployeeorg/pulls -f head=zeo-ledger/integrate-20261014 -f base=main -f title=t
+REFUSE    ok  <- api repos/matorclawson/org-zeroemployeeorg/issues/1/comments -f body=x
+REFUSE    ok  <- api -X DELETE repos/matorclawson/org-zeroemployeeorg/git/refs/heads/zeo-ledger/integrate-20261014
+REFUSE    ok  <- api -X PATCH repos/matorclawson/org-zeroemployeeorg/pulls/872 -f state=closed
+REFUSE    ok  <- api repos/matorclawson/org-zeroemployeeorg/merges -f base=zeo-ledger/integrate-20261014 -f head=main
+REFUSE    ok  <- api repos/matorclawson/org-zeroemployeeorgx/git/blobs -f content=x
+REFUSE    ok  <- api repos/rodriveracom/org-zeroemployeeorg/pulls -f head=zeo-ledger/integrate-20261014 -f base=main -f title=t
+REFUSE    ok  <- api repos/rodriveracom/org-zeroemployeeorg/pulls -f head=evil:zeo-ledger/integrate-20261014 -f base=main -f title=t
+REFUSE    ok  <- api repos/rodriveracom/org-zeroemployeeorg/pulls -f head=matorclawson:matorclawson:zeo-ledger/integrate-20261014 -f base=main -f title=t
+REFUSE    ok  <- api repos/rodriveracom/org-zeroemployeeorg/pulls -f head=matorclawson:zeo-ledger/integrate-20261014 -f base=develop -f title=t
+REFUSE    ok  <- api -X PATCH repos/rodriveracom/org-zeroemployeeorg/pulls/873 -f state=closed
+REFUSE    ok  <- api -X PATCH repos/rodriveracom/org-zeroemployeeorg/pulls/125 -f state=closed
+REFUSE    ok  <- api -X PATCH repos/rodriveracom/org-zeroemployeeorg/pulls/872 -f state=open
+REFUSE    ok  <- api -X PATCH repos/rodriveracom/org-zeroemployeeorg/pulls/872 -f state=closed -f title=x
+REFUSE    ok  <- api -X PATCH repos/rodriveracom/org-zeroemployeeorg/pulls/872 -f state=closed -f state=closed
+REFUSE    ok  <- api -X PATCH repos/rodriveracom/org-zeroemployeeorg/pulls/872 -f title=x
+REFUSE    ok  <- api -X PATCH repos/rodriveracom/org-zeroemployeeorg/pulls/872 -F state=closed -F body=@/etc/hosts
+REFUSE    ok  <- api -X PATCH repos/rodriveracom/org-zeroemployeeorg/pulls/872?x=1 -f state=closed
+REFUSE    ok  <- api -X PATCH repos/rodriveracom/org-zeroemployeeorg/pulls/872 --input /etc/hosts
+REFUSE    ok  <- api -X PATCH repos/rodriveracom/org-zeroemployeeorg/pulls/872/merge -f state=closed
+REFUSE    ok  <- api -X PUT repos/rodriveracom/org-zeroemployeeorg/pulls/872/merge
+REFUSE    ok  <- api -X PATCH repos/rodriveracom/zeocore/pulls/872 -f state=closed
+REFUSE    ok  <- api -X PATCH repos/rodriveracom/org-zeroemployeeorg/pulls/872 -fstate=closed
+REFUSE    ok  <- api repos/rodriveracom/org-zeroemployeeorg/issues/873/comments -f body=x
+REFUSE    ok  <- api repos/rodriveracom/org-zeroemployeeorg/pulls/872/reviews -f event=APPROVE
+REFUSE    ok  <- api -X PUT repos/rodriveracom/org-zeroemployeeorg/pulls/872/merge
+REFUSE    ok  <- api graphql -f query=x
+REFUSE    ok  <- api repos/zeroemployeeorg/zeocore/pulls/125
+REFUSE    ok  <- api -X DELETE repos/rodriveracom/org-zeroemployeeorg/git/refs/heads/records/zeo-ledger
+REFUSE    ok  <- pr close 872

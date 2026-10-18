@@ -1,0 +1,87 @@
+{
+  "rule": "sha256 over each id as UTF-8 bytes plus one LF, ids sorted byte-wise",
+  "valid": [
+    {
+      "name": "empty set",
+      "ids": [],
+      "digest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "one id",
+      "ids": [
+        "42"
+      ],
+      "digest": "sha256:084c799cd551dd1d8d5c5f9a5d593b2e931f5e36122ee5c793c1d08a19839cc0"
+    },
+    {
+      "name": "bytewise sort, not numeric",
+      "ids": [
+        "9",
+        "10",
+        "2"
+      ],
+      "digest": "sha256:d8a629ab91336d483ff47b406b544099fcca0d52a4772f09b3439823ed16b972"
+    },
+    {
+      "name": "order of input does not matter",
+      "ids": [
+        "2",
+        "10",
+        "9"
+      ],
+      "digest": "sha256:d8a629ab91336d483ff47b406b544099fcca0d52a4772f09b3439823ed16b972"
+    },
+    {
+      "name": "hubspot-like ids",
+      "ids": [
+        "101234567",
+        "98765",
+        "5000000001"
+      ],
+      "digest": "sha256:341b6fbf5d44c3e52421be5ae6686d1ac1061194402394bd06db258a2ec2eda3"
+    },
+    {
+      "name": "non-ascii id sorts on utf-8 bytes",
+      "ids": [
+        "a",
+        "\u00e9",
+        "z"
+      ],
+      "digest": "sha256:daa8ae37676a958b5c2338960112657c1c6a92133698e1801dc9cd830ea2b3b6"
+    }
+  ],
+  "refused": [
+    {
+      "name": "empty id",
+      "ids": [
+        "1",
+        ""
+      ]
+    },
+    {
+      "name": "duplicate id",
+      "ids": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "name": "space inside",
+      "ids": [
+        "1 2"
+      ]
+    },
+    {
+      "name": "newline inside",
+      "ids": [
+        "1\n2"
+      ]
+    },
+    {
+      "name": "not a string",
+      "ids": [
+        1
+      ]
+    }
+  ]
+}

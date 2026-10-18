@@ -1,0 +1,48 @@
+# /etc/systemd/system/zeoconnect-intake.service
+# Settles sealed provider keys pasted in WEB (migration 20261012120000): opens
+# each with the Broker's intake key, checks it with the provider, seals it into
+# custody, creates the connection and wipes the ciphertext. Run by
+# zeoconnect-intake.timer; one pass per run.
+[Unit]
+Description=ZEOconnect BROKER: settle sealed provider keys from WEB
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/srv/zeoconnect/current/release.json
+ConditionPathExists=/etc/zeoconnect/broker.env
+
+[Service]
+Type=oneshot
+User=zeoconnect-broker
+Group=zeoconnect-broker
+WorkingDirectory=/srv/zeoconnect/current
+EnvironmentFile=/etc/zeoconnect/broker.env
+Environment=ZEOCONNECT_RUNTIME_PROFILE=broker
+Environment=ZEOCONNECT_ENVIRONMENT=production
+# The intake key (0600, created and published on first run) lives here only.
+StateDirectory=zeoconnect-intake
+StateDirectoryMode=0700
+ExecStart=/srv/zeoconnect/current/.venv/bin/python -m app.intake.processor_cli --env-file /etc/zeoconnect/broker.env --key-file /var/lib/zeoconnect-intake/enrolment-key.pem
+TimeoutStartSec=120
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectProc=invisible
+ProcSubset=pid
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+LockPersonality=true
+CapabilityBoundingSet=
+UMask=0077
+MemoryMax=384M
+# A pasted key is in this process's memory for one submission: never let a
+# crash write it to a core file (zeocouncil's LOW 3 on #87).
+LimitCORE=0
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM

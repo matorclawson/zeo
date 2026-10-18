@@ -1,0 +1,23 @@
+ok   control: PASS as expected
+ok   no-marker: REFUSE with 'no successor marker'
+ok   header-wrong: REFUSE with 'header is not'
+FAIL row-line-not-failing: expected REFUSE 'is not a failing line', exit 1:   successor refused: row 2: original line 99 is not a failing line 
+FAIL row-duplicated: expected REFUSE 'listed twice', exit 1:   successor refused: row 3: original line 1 listed twice 
+FAIL row-sha-flipped: expected REFUSE 'is not the original line', exit 1:   successor refused: row 2: row sha256 is not the original line's sha256 
+FAIL path-dotdot: expected REFUSE 'unsafe repo path', exit 1:   successor refused: row 2: unsafe repo path 
+FAIL path-absolute: expected REFUSE 'unsafe repo path', exit 1:   successor refused: row 2: unsafe repo path 
+FAIL path-directory: expected REFUSE 'is not a regular tracked object', exit 1:   successor refused: row 2: projects/zero-employee/evidence/zeo-rt/sow537-20261014 is not a regular tracked object at the head 
+FAIL path-missing: expected REFUSE 'is not a regular tracked object', exit 1:   successor refused: row 2: projects/zero-employee/evidence/zeo-rt/sow537-20261014/NOPE.md is not a regular tracked object at the head 
+FAIL path-other-file: expected REFUSE 'does not hash to the row sha256', exit 1:   successor refused: row 2: projects/zero-employee/evidence/zeo-rt/sow537-20261014/SHA256SUMS does not hash to the row sha256 
+FAIL tracked-extra-field: expected REFUSE 'tracked needs exactly 4 fields', exit 1:   successor refused: row 2: tracked needs exactly 4 fields 
+FAIL unknown-kind: expected REFUSE 'unknown row kind', exit 1:   successor refused: row 2: unknown row kind 
+FAIL blank-line: expected REFUSE 'line number not numeric', exit 1:   successor refused: row 2: line number not numeric 
+ok   incomplete-no-rows: REFUSE with 'incomplete'
+FAIL omitted-note-sha-wrong: expected REFUSE 'note missing or does not hash', exit 1:   successor refused: row 2: note missing or does not hash to note-sha256 
+FAIL omitted-claim-wrong: expected REFUSE 'claimed path is not the original', exit 1:   successor refused: row 2: claimed path is not the original line's path 
+FAIL omitted-wrong-note: expected REFUSE 'note does not name the original manifest', exit 1:   successor refused: row 2: note does not name the original manifest sha256 
+FAIL omitted-ruling-not-architect: expected REFUSE 'ruling lacks a', exit 1:   successor refused: row 2: ruling lacks a 'from: architect' header 
+FAIL omitted-ruling-sha-wrong: expected REFUSE 'ruling missing or does not hash', exit 1:   successor refused: row 2: ruling missing or does not hash to ruling-sha256 
+FAIL omitted-as-tracked: expected REFUSE 'tracked needs exactly 4 fields', exit 1:   successor refused: row 2: tracked needs exactly 4 fields 
+FAIL omitted-missing-fields: expected REFUSE 'omitted needs exactly 8 fields', exit 1:   successor refused: row 2: omitted needs exactly 8 fields 
+qualification: 4 ok, 18 FAIL

@@ -1,0 +1,95 @@
+/* ZEO theme layer on Pico CSS 2.0.6 (MIT): colours, one spacing scale, one
+   type scale. Everything else is Pico's own, accessible defaults. */
+:root {
+  --pico-font-family-sans-serif: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --pico-font-size: 106.25%;
+  --pico-border-radius: 0.75rem;
+  --pico-spacing: 1rem;
+  --pico-form-element-spacing-vertical: 0.85rem;
+  --pico-form-element-spacing-horizontal: 1rem;
+  --zeo-orange: #e8692a;
+  --zeo-orange-hover: #cf5718;
+  --zeo-ink: #1f1d1a;
+  --zeo-muted: #6b6560;
+  --zeo-ok: #1f7a5c;
+  --zeo-ok-bg: #e6f4ee;
+  --zeo-surface: #ffffff;
+  --zeo-page: #faf8f5;
+}
+:root:not([data-theme="dark"]),
+[data-theme="light"] {
+  --pico-primary: var(--zeo-orange);
+  --pico-primary-background: var(--zeo-orange);
+  --pico-primary-border: var(--zeo-orange);
+  --pico-primary-hover: var(--zeo-orange-hover);
+  --pico-primary-hover-background: var(--zeo-orange-hover);
+  --pico-primary-hover-border: var(--zeo-orange-hover);
+  --pico-primary-focus: rgba(232, 105, 42, 0.3);
+  --pico-primary-inverse: #fff;
+  --pico-color: var(--zeo-ink);
+  --pico-muted-color: var(--zeo-muted);
+  --pico-background-color: var(--zeo-page);
+  --pico-card-background-color: var(--zeo-surface);
+  --pico-card-sectioning-background-color: var(--zeo-surface);
+  /* Secondary: warm grey, not Pico's slate. */
+  --pico-secondary: #5c564f;
+  --pico-secondary-background: #ffffff;
+  --pico-secondary-border: #d9d2ca;
+  --pico-secondary-hover: #2f2b27;
+  --pico-secondary-hover-background: #f3efea;
+  --pico-secondary-hover-border: #c9c1b8;
+  --pico-secondary-inverse: #2f2b27;
+  --pico-secondary-focus: rgba(92, 86, 79, 0.25);
+}
+
+body { min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; }
+
+/* Header: brand left, three destinations right, sign-out last. */
+.site-nav { border-bottom: 1px solid #ece7e1; background: var(--zeo-surface); }
+.site-nav nav { padding-block: 0; }
+.site-nav nav li { padding-block: 0.6rem; }
+.site-nav nav a:not(.brand) { color: var(--zeo-muted); }
+.site-nav nav a:not(.brand):hover { color: var(--zeo-ink); }
+main.container { padding-top: 2.25rem; }
+.brand { font-weight: 700; letter-spacing: 0.02em; color: var(--zeo-ink); text-decoration: none; }
+.brand span { color: var(--zeo-orange); }
+.site-nav a[aria-current="page"] { font-weight: 600; color: var(--zeo-ink); }
+
+/* Type scale: 2 headings only. */
+h1 { font-size: 1.9rem; margin-bottom: 0.4rem; }
+h2 { font-size: 1.2rem; margin-bottom: 0.75rem; }
+.lead { color: var(--zeo-muted); font-size: 1.05rem; margin-bottom: 2rem; }
+
+/* Service rows: one row per service that works today. */
+.services article { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.75rem; padding: 1.1rem 1.25rem; }
+.services .logo { width: 2.5rem; height: 2.5rem; border-radius: 0.6rem; display: grid; place-items: center; font-weight: 700; color: #fff; flex: none; }
+.services .logo.hubspot { background: #ff7a59; }
+.services .logo.kit { background: #1a1a1a; }
+.services .what { flex: 1; min-width: 0; }
+.services .what strong { display: block; }
+.services .what small { color: var(--zeo-muted); }
+.services [role="button"] { margin: 0; white-space: nowrap; }
+.status-ok { color: var(--zeo-ok); background: var(--zeo-ok-bg); border-radius: 999px; padding: 0.3rem 0.8rem; font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
+
+/* One narrow column for single tasks. */
+.task { max-width: 34rem; margin-inline: auto; }
+.task ol { padding-left: 1.2rem; }
+.task ol li { margin-bottom: 0.35rem; }
+.reassure { color: var(--zeo-muted); font-size: 0.9rem; }
+.back { display: inline-block; margin-top: 0.5rem; }
+
+footer.site { text-align: center; color: var(--zeo-muted); font-size: 0.85rem; padding: 2rem 1rem; }
+
+@media (max-width: 36rem) {
+  h1 { font-size: 1.6rem; }
+  .services article { flex-wrap: wrap; }
+  .services .what { flex-basis: calc(100% - 3.5rem); }
+  .services [role="button"] { width: 100%; text-align: center; }
+  .services .status-ok { margin-left: 3.5rem; }
+  /* Phone: brand and sign-out on one row, the three places below it. */
+  .site-nav nav { flex-wrap: wrap; }
+  .site-nav nav ul:last-child { width: 100%; justify-content: space-between; margin-inline: 0; }
+  .site-nav nav ul:last-child li { padding-inline: 0; }
+  main.container { padding-top: 1.5rem; }
+}

@@ -1,0 +1,7 @@
+D2 v30 (draft) tests, run 2026-10-17 on matorclawson/org-zeroemployeeorg heads, main e4efbfe16e5d6e8e78e1141ead1f86863f0da4aa, out-dirs under /Volumes/ZeoWork/tmp/zeo-ledger/t30-*
+T1 A/A   zeo-rt 7ecf0fa9d869aa494f0c9c53499ee677ca574474, no pin           -> PASS, 7354 added  (v29 on the same head: PASS, 7354 added)
+T2       zeo-rt 5c3943d1b61f332f477d3653dced261cd6d81220, no pin           -> REFUSE, 7406 added (nine zeoconnect-seat paths outside the lane)
+T3       same head, PIN_FILE=pin-file-foreign-mint-carry21-a2a1b625.json (sha256 75d047f58d8ab6e5561813a75a96ac32c7467b6a2873b8d0123dcced2c184f2d), PIN_SHA256 equal -> PASS, 9 paths "pinned-allowed" with their sha256
+T4       same head, a copy of the pin file with the hash of ONE path (zeoconnect-seat-SOW-13-rev-b) set to zeros, PIN_SHA256 equal to the altered file -> REFUSE, that path listed as outside the lane, 8 other paths still allowed
+T5       same head, PIN_SHA256=0000 (does not equal the pin file's sha256) -> REFUSE at start, exit 2: "PIN_FILE needs PIN_SHA256 equal to its sha256"
+NOT YET RUN: the zeoconnect-ops script lane on a real head (9b8393b6 or later) and the five new seat lanes on a real head; a lane test needs a head from each seat (zeoconnect-tools 3875107f, zeo-rt-review 22fdd4cb, zeo-rt-sched, pomar-guest, zeointegrations).

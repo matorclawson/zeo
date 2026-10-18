@@ -1,0 +1,8 @@
+1a2
+> # v19 (the Architect's review of v18 at 2f8295f3, REVIEW-zeo-ledger-push-v18-2f8295f3-2026-10-17.md: C1 refuses an empty commit list before anything else happens; C2 copies the approved wrapper into the private $TMP right after the argument checks, re-hashes the copy and calls only the copy. Nothing else changes from v18; his notes N1 and N2 are left for a later version so his re-review stays a diff of exactly C1 and C2.)
+15a17
+> [ "$#" -ge 1 ] || { echo "REFUSE: no commits given (v19 C1)"; exit 1; }
+20a23,25
+> cp "$WRAP" "$TMP/gh-wrapper-v14.sh"
+> [ "$(shasum -a 256 "$TMP/gh-wrapper-v14.sh" | cut -c1-64)" = "$WRAPSHA" ] || { echo "REFUSE: the private copy of the wrapper does not hash to the approved v14 (sha256 $WRAPSHA) (v19 C2)"; exit 1; }
+> WRAP=$TMP/gh-wrapper-v14.sh
