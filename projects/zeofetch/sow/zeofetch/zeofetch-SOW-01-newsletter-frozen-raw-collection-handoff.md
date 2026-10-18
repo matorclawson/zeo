@@ -1,11 +1,11 @@
 ---
-branch: zeofetch/refresh-durability
+branch: zeofetch/gmail-data-handling
 created: "2026-10-18"
 done_when: make verify exits 0; python3 -m zeofetch.gmail --config "$ZEOFETCH_CONFIG" --store "$ZEOFETCH_STORE" exits 0 with state complete and inputs > 0; verified private summary balances listed = retained + skipped + outside_window and read_raw rehashes retained bytes. Interim authorization governs the first download; Runtime formalizes its evidence afterward.
 genre: sow
 issue_first: true
-last_head_sow_repo: c6f4afdd41f6c3e6d4ac15ced1f6e6dc07d2b5ae
-last_head_work_repo: add1b476a4fe35363552d345e4146c6db5b01170
+last_head_sow_repo: 1988bf18f6cb55726650cf1885af8a682c125f33
+last_head_work_repo: 2cc35e83546f4571c59f7c2069ed91cb6433877d
 last_host: matormini
 lifecycle: DESIGN-MEMO
 "n": 1
@@ -20,7 +20,7 @@ sow_worktree: /Volumes/ZeoWork/zeofetch/records/org-zeroemployeeorg
 status: PROGRESS
 updated: "2026-10-18"
 work_repo: rodriveracom/zeofetch
-work_worktree: /Volumes/ZeoWork/zeofetch/refresh-durability
+work_worktree: /Volumes/ZeoWork/zeofetch/gmail-data-handling
 ---
 
 # zeofetch-SOW-01 — Newsletter issue 2 first slice
@@ -236,3 +236,89 @@ occurred. Current actual Gmail RAW/download count remains 0.
 
 Channel audit: all current decisions/ruling-requests are recorded here; yes.
 No SOW closure or new reservation is claimed. The active SOW remains incomplete.
+
+
+## Latest owner progress — 2026-10-18, operator DEC3
+
+sow: zeofetch-SOW-01
+
+This is a new owner progress record after PR879 merged, not another semantic
+correction of that frozen review. Earlier snapshots above remain history; this
+section supersedes their moving PR/readiness and parked-downstream assumptions.
+Reserved project/stream/n1 identity and the exact issued receiving commit remain.
+
+Source PR4 merged as `rodriveracom/zeofetch@149c656c27b51a5fc9cf7ae2a3349f8b4ced9d12`
+after council APPROVE `zc-zf4-add1-v1` and Architect signature. Its code tree is
+`cc6a4435e572c232c2e032dc7dc2e8254eb1c43e`; owner `make verify` passed 69 tests
+and 27 assertion-killed semantic mutants. This closes source implementation of
+REFRESH-DURABILITY-1; it is not live or native qualification. Records PR879
+merged as `rodriveracom/org-zeroemployeeorg@1988bf18f6cb55726650cf1885af8a682c125f33`.
+The reviewer-requested merge-only head `1f4f455792fa1dc86f66d4b273c011433ccd0bb4`
+preserved all 238 SOW lines/issuer receiving commit, with independent records
+APPROVE after ancestry, file/doctor/diff and lane checks. No records gate remains
+from PR879.
+
+The binding operator priority stack activates the FULL newsletter chain: Gmail,
+cleaning, editorial/draft, HubSpot preview/edit, Friday test and final send.
+Zeofetch still owns acquisition/verified RAW and deletion evidence; it does not
+assume the editor, library or sender's role. dt-library reports 12 synthetic
+RFC822 cases qualified against the supported installed runtime (9 conversions,
+1 warning exception, 2 refusals); this is not actual Gmail cleaning or M3 success.
+Its immutable owner record is `matorclawson/org-ducktyper-ai@e2ddba1d81f573fe11b223c879efd8f29c0b6fa0`:
+`projects/dt-library/evidence/synthetic-qualification-20261018`.
+
+**Operator DEC3 item 5 is current.** Architect
+`msg-architect-arch-dec3-retention-correction-20261018` explicitly WITHDRAWS
+his intervening app-age encryption, blanket 14-day RAW/derivative deletion and
+disconnect-purge rulings. The 14-day setting is an observation window, not a
+retention rule. Deliberately ingested source newsletters, cleaned items,
+provenance and published material are durable. Disconnect revokes access/stops
+fetching and does NOT delete a collection; deletion is a separate explicit act.
+Broker token custody/revocation, temporary processing files and durable content
+are distinct categories. Record the actual account owner's consent for selected
+newsletter retention; account-specific consent is not claimed captured here.
+No encryption/deletion prerequisite may be inferred from the withdrawn ruling.
+The policy exception across three Workspaces remains an inference for the policy
+owner to settle before public rollout, not a legal conclusion by this seat.
+
+A prototype was briefly developed in an isolated branch for the intervening
+ruling, then stopped on DEC3. No prototype code was committed or submitted;
+tracked source was restored to the reviewed merged code. No age installation,
+Keychain item, scheduled job, deletion or live call occurred. The dependency
+checkpoint was cancelled. Metadata-only preservation/withdrawal receipt:
+`projects/zeofetch/evidence/continuation-20261018/withdrawn-controls-prototype.json`.
+Do not resume that prototype without a new authorized instruction.
+
+Source PR5 https://github.com/rodriveracom/zeofetch/pull/5 is documentation only,
+submitted at `2cc35e83546f4571c59f7c2069ed91cb6433877d`, tree
+`dd982e65aa6744370bd88e5aa9ea71ccb815612e`, with one announced DEC3 correction
+and one-review-owner routing requested at council intake. Nine facts and 15
+pinned code ranges were checked; diff check passed; code/tests/tools are unchanged
+from merged PR4. No new test result is claimed for that documentation change.
+The corrected nine-line section was delivered to joint-note owner zeoconnect in
+`msg-zeofetch-zeofetch-dec3-corrected-compliance-section-2cc35e8` for assembly and
+org filing. Local RAW/session writes are plaintext, ZeoWork reports no encryption
+or FileVault, and shared-user access is a residual. The note reports those facts
+and a host-owner storage/backup precaution; it starts no encryption project and
+claims no compliance approval or completed joint-record filing.
+
+Core r5 producer count/mapping amendments were accepted. r6 SHA256
+`58fab254ee2ebeb022a172cd71dfbfeabbd0b3c5608c7f037c7c71d35bdb107c` preserves
+them; reply `ans_85d2da5338ec2e88` requires G.1 to remove the now-withdrawn
+retention/encryption references. No shared schema implementation is started or
+made a Gmail download gate.
+
+Current main initiative and next objective: the first actual bounded Gmail
+Newsletters acquisition with nonzero verified retained RFC822 and balanced
+retained/skipped/outside-window counts, followed by the producer-owned dt-library
+handoff into the end-to-end newsletter chain. Actual Gmail RAW/download count
+remains 0. Production release/consumer/env readiness, normal owner OAuth and own
+device/read-grant readiness are still unconfirmed to this seat. The Architect
+has the structured status `ans_ba5568e4b1ce3358` and the request for the actual
+account-owner consent record/reference; no secret re-paste is sought. Until those
+concrete outcomes arrive, keep source review heads frozen and report only a
+material review/readiness/run/refusal event. Do not create replacement providers,
+new security projects or unchanged acknowledgment loops.
+
+Channel audit: current decisions, findings, requests and withdrawals are recorded
+here; yes. SOW01 remains active and incomplete; no new reservation or closeout.
