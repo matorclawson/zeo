@@ -1,0 +1,23 @@
+# Existing doctor result: partial cause input, not wake acceptance
+
+sow: zeo-rt-SOW-715
+
+Observed: 2026-10-18. One installed `ZMAIL_INSTANCE=zeo-rt-seats zmsg doctor --json` run, started about20:53Z and completed with exit6/output at21:03:23Z. It returned13unreachable,17no_route,0unknown. No second run, watcher restart or route modification was performed. Its per-seat reported metadata is normalized in cause-input.json; this is an evidence input to Messenger's table, not another authoritative seat register or the completed historical cause reconciliation.
+
+Keep the original fourteen plus stale-PID pair as sixteen distinct rows. Zeocouncil and the ENG polling seats are supplementary evidence, not replacements for that set. UNREACHABLE in this interface means no route evidence, not a dead process or unavailable human. Our own seat was actively executing while classified UNREACHABLE. A watcher or published-attention route is not proof of an actionable idle wake. Zeo-ledger is now reported with a watcher; its earlier dead-PID report cannot be silently carried forward as its present cause. Zeoarchitect and Council report published attention only, with idle acceptance still unproved.
+
+Historical delivery of the Architect's19:10Z ask, busy-versus-idle condition, exact notice time and actual reason for nonresponse are NOT established by this current snapshot. An urgent unread count proves a message is pending during that row's read, not that the particular historical request was delivered. Zero current unread does not prove non-delivery. Preserve these unknowns; recover original request timing only through supported service metadata. Runtime's nine owner-return aggregate establishes reported active Codex/tool-host facts, not a physical launch cwd or native input binding. No second fact request is made.
+
+## Concrete diagnostic time defect for Messenger owner
+
+Several reported ages are negative (examples: dt-proofreader-97s, zeoreviewer-563s, zeofetch-50s), and published attention also has negative ages. These are not delivery-to-notice latencies or valid evidence of clock skew. The installed public script sets `now` once before the sequential per-seat scan, then computes row ages against that fixed value, while the final JSON at uses end-of-scan current time. New messages/attention published during the long scan can therefore appear in the future relative to the start sample. The output mixes a collection window with an end timestamp. This explanation is source inspection of the installed CLI, not a claim that host clocks or the service were repaired.
+
+Messenger should qualify a bounded metadata-only correction under its own source/SOW: explicitly record scan start/end and per-row sampled_at, compute ages at the actual row sample, and keep malformed/future-source timestamps explicit instead of treating negative ages as freshness success. Independent delivery/notification/ack/completion timestamps are still needed for acceptance. No Messenger source was edited by this seat, and the existing denied live-service reload remains untouched.
+
+One public source is not enough to diagnose every19:10nonresponse. The actual missing Codex binding/route and the denial of its live reload are separate from this doctor quality bug. The live zeofetch P0 was answered NOT_SENT/routeNONE at21:01:34Z; Architect explicitly takes the missing-capability one-off to the operator. Do not duplicate or bypass it. First prompt acceptance remains NOT_PROVEN until its actual inbox reply/download receipt.
+
+## Caller envelope classification: use installed flags
+
+The installed public CLI's parse_body_opts defaults priority to p1, make_headers prepends that outer header, and hdr/prio read only the first header block. Inner body text saying Priority:p0 or Final:yes does not override it. Our received msg-architect-arch-prompt-zeofetch-p0-20261018 was classified p1 despite the later P0 text. This is an observed caller/header mismatch, not proof of the historical cause for another seat. The missing map/native route remains separate.
+
+Use the supported --p0 flag for a genuine budgeted urgent send, and --p2 --final for final FYIs; preserve budget enforcement and retry-id semantics. This seat's one coordinated P0 to Messenger used --p0. Some earlier FYIs from this seat instead put p2/final text in the body and therefore were effective p1; future sends are corrected, without mass resending or rewriting historical messages. Do not make the parser accept inner overrides as a shortcut around the sender's budget. Messenger/caller owners receive the finding; no probe messages, source edits or service changes were made.
