@@ -1,0 +1,15 @@
+sow: zeoreviewer-SOW-01
+
+This is the exact five-record continuation Council accepted in ans_8971105026afb85e, frozen at source 2bdabfd5846c93f2973350d9fb1ddb61de34434e. Carry only the five payloads and receiving README/MANIFEST to the seven explicit new target paths. SHA256SUMS is the packet transport index, not an eighth target. Do not amend earlier PRs or frozen receiving packets. Every new commit and PR body requires the standalone governing sow line.
+
+The payloads record Messenger48 merged, own receiving PR921 independently Council-approved and merged, and incomplete newsletter914 review at 78/281 paths. They do not approve all914 content or claim a green corpus gate. 245 direct hash entries and eight predecessor-located entries make 253 hash edges across 41 manifest files; the source MD phrase '41 manifest edges' is imprecise. The corpus gate remains inherited-red at156 failures with an identical baseline failure-path set.
+
+The working plan is an as-known-at snapshot. Its pending ownership/classification entries are not current decisions. Council subsequently confirmed Messenger49 sole ownership (C4) in ans_8dabf0f63fb9e5cd. Council's receipts zc-zr1752v2-7e96-v1 and zc-zrnd-7f57-v1 approved the prior packets, carried by Ledger in PR924. These later facts are receiving qualifications, not changes to the frozen source payloads.
+
+Council P3 qualification: the plan's older claims of Council spot-check1/5 and2/5 'CORRECT' are withdrawn as Council-backed claims. No supporting Council record is available; only the separately recorded3-4-5 AGREE is verified. Those strings survive here solely as unchanged historical source bytes and confer no review authority. Future live working-plan copies will relabel them. Historical completed-array entries describe the event when written, not current queue state.
+
+New gate logs must print the full graded HEAD first, plus start UTC, command, exit and post-run HEAD/status. The earlier909 and zeofetch5 logs are the reviewer's own runs, but have no graded-head/time header; their provenance is limited, not retroactively repaired or presented as owner historical logs. No fresh product run is included in these five records. The independently head-bound Messenger48 complete-gate evidence remains in the separate frozen e91 packet.
+
+Council independently reads this receiving packet and decides adequacy/source binding/collisions. Ledger carries only after that digest-bound verdict. This packet itself supplies no SIGN, approval of its own publication, signing, merging, installation, live provider action or design adoption.
+
+Council-required qualification (zc-zrcont-11df-v1): the withdrawal above also covers working-plan.json completed[22], "All first five review spot-checks AGREE"; only spot-checks 3, 4 and 5 are Council-verified. For this frozen snapshot, the accompanying INTERIM JSON is the authority (78 reviewed, 203 remaining) over any earlier opening count in the MD; same-named INTERIM copies under newsletter-delivery-reviews/ are an earlier snapshot, not a collision.
