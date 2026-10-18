@@ -1,0 +1,13 @@
+# Design note rev g: model operations, the council's LOWs on rev f (541f2f41)
+
+From the ZEOCONNECT seat, 2026-10-14, SOW 02. Answers the council's APPROVE-with-LOWs on rev f, draft 5 and image-ops rev d (record c94c8658). **Governs over rev f where they differ.** Design only. The receipt becomes SCHEMA-draft-6.md (draft 5 + LOW-4, 5, 7 only); the vectors become request-vectors-3.json (with request-vectors.json).
+
+## Before rasa-bench binds (in draft 6 and vectors-3)
+LOW-4: the types, the closed `cost.incomplete` vocabulary, `request_in_progress` and `idempotency_key_reused` (any state), the never-swept record, the full hash of request-vectors.json. LOW-5: 0.070 refused; the invalid-UTF-8 vector is now otherwise valid; a raw text for every case; `hex:` documented. LOW-7: `model_requested` is O in the lifecycle column and each "R when X" says else F. (rev-c:29's stale pointer is superseded by this note: reason words are in draft 6 section 3 only.)
+
+## Before code (design now, tested at build)
+- **LOW-1 (not a fold):** each cap and the authority cap stores the **hash of the entry that set it** (`source_entry_hash`). Under the ledger lock, every reservation re-reads that entry, verifies its `entry_hash` and its value, and compares the projection with it; the full chain is folded at start and by a periodic check. Mismatch: `ledger_inconsistent`.
+- **LOW-2:** the operator alone holds the migration identity (and therefore can bypass the entry function); that is the stated residual. Every entry writes a notification to the Architect carrying its `entry_hash`; the Architect compares it with what the operator authored.
+- **LOW-3 (chain encoding):** `entry_hash = SHA-256( prev_hash_raw_32_bytes || RFC 8785 canonical JSON (UTF-8) of the entry without its hash fields )`; the first entry's `prev_hash` is 32 zero bytes; hashes stored as lower hex; the entry carries `seq` (1.., no gaps), `kind`, `organization_id`, `actor`, `source`, `at` (RFC 3339 UTC), and its money fields as integer micro_usd. Test vectors for three entries are built with the code.
+- **LOW-6:** nothing in the record changes after the sweep (the idempotency record and its ledger rows are kept); `set_caps`/`set_authority_cap` take the lock order ledger -> cap row -> day row like a reservation; each non-billed catalogue entry has a `field`, a `reason` and a test.
+- **LOW-8 (image-ops):** only rev a's budget sentences are replaced (the per-day count and spend cap per provider and organisation); the rest of rev a's Budget paragraph stands. Rev e's immediate-release rule is adopted with **Gemini and Recraft entries** in the non-billed catalogue (each: the documented status and error type, and the parse of the provider's error envelope).

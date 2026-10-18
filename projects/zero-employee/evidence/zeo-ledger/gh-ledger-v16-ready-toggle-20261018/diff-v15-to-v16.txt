@@ -1,0 +1,20 @@
+65a66,84
+> # v16 (2026-10-18, the operator's routine-toggle ruling relayed by the Architect, msg-architect-arch-ledger-ready-toggle-20261018): exactly ONE new action, `gh-ledger-v16.sh ready <pr-number>`, which marks ready for review a PR of rodriveracom/org-zeroemployeeorg that is OPEN, a DRAFT, based on main, and whose head is a zeo-ledger/integrate-<date>[-n] or zeo-ledger/org-fix-<slug> branch on matorclawson/org-zeroemployeeorg. It reads the PR first (REST GET), refuses on any mismatch, and sends one FIXED GraphQL mutation (markPullRequestReadyForReview) whose only variable is the PR node id, checked to be a PR id. The `api` verb still refuses every graphql path and every other write; nothing else changes from v15.
+> READY_RE='^zeo-ledger/(integrate-[0-9]{8}(-[0-9]+)?|org-fix-[a-z0-9-]{1,40})$'
+> if [ "${1:-}" = ready ]; then
+>   METHOD=READY; APATH="pulls/${2:-none}/ready"
+>   [ $# = 2 ] || refuse "ready takes exactly one PR number"
+>   rn=$2
+>   [[ "$rn" =~ ^[1-9][0-9]{0,6}$ ]] || refuse "ready needs a PR number"
+>   rinfo=$("$GH" api "repos/$REPO/pulls/$rn" --jq '[.base.repo.full_name,.head.repo.full_name,.head.ref,.base.ref,.state,(.draft|tostring),.node_id]|@tsv' 2>/dev/null) || refuse "cannot read PR $rn"
+>   IFS=$'\t' read -r r_base r_headrepo r_headref r_baseref r_state r_draft r_node <<<"$rinfo"
+>   [ "$r_base" = "$REPO" ] || refuse "PR $rn is not in $REPO"
+>   [ "$r_headrepo" = "$ORGF" ] || refuse "PR $rn head is not on $ORGF"
+>   [[ "$r_headref" =~ $READY_RE ]] || refuse "PR $rn head branch is not a zeo-ledger integrate or org-fix branch"
+>   [ "$r_baseref" = main ] || refuse "PR $rn base is not main"
+>   [ "$r_state" = open ] || refuse "PR $rn is not open"
+>   [ "$r_draft" = true ] || refuse "PR $rn is not a draft"
+>   [[ "$r_node" =~ ^PR_[A-Za-z0-9_-]{4,60}$ ]] || refuse "PR $rn node id is not a pull request id"
+>   DONE=1; log "READY" "pulls/$rn" "ALLOWED: mark ready PR #$rn from $r_headref" "0"
+>   exec "$GH" api graphql -f query='mutation($id:ID!){markPullRequestReadyForReview(input:{pullRequestId:$id}){pullRequest{number isDraft}}}' -f id="$r_node" --jq '"ready #"+(.data.markPullRequestReadyForReview.pullRequest.number|tostring)+" draft="+(.data.markPullRequestReadyForReview.pullRequest.isDraft|tostring)'
+> fi

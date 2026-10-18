@@ -1,0 +1,5 @@
+**Created:** 2026-10-17 · **Last-updated:** 2026-10-17 · **Status:** `DRAFT` · **Author:** zeo-ledger
+
+# zeo-rt slice plan, version 12: cumulative covered 2,544 at ef3f15e0 (draft; nothing pushed)
+
+Appends to `../zeo-rt-slice-plan-v11-20261017/` (script `slice4-tree-v2.sh` is in v7), unchanged. Cause: the council's direct verdict `zc-rt734-doc-ef3f-v1` (msg-zeocouncil-zc-rt734-doc-ef3f-ledger), which supersedes the cd1e receipt: records adequate at `ef3f15e0c7b99445a55028736aa30c8e3c0a9b53`; cumulative from `e0376701`: 2,569 added = 2,544 covered (list sha256 31b819633de4319f90f489ff202d1d44cc469e171e796ea65cf5cd3f4fc178ec) + 25 excluded (c159a589...); nothing held; the SOW-734 blob for the carry is now `c4221d175cc85013c3325f83ab3b71f68c1a06d7`; nothing after `ef3f15e0` is covered. Script result (`slice4-tree-v2-output-ef3f15e0.txt`): every check ok, 2,544 added files (0 non-add), the 25 excluded absent, nothing under `.github/`: RESULT PASS, tree `2bc15afa95434114cc4756c8f4094d1745aec1da`. Margin: 2,544 of 3,000, 456 left (one file over cd1e).

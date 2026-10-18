@@ -1,0 +1,10 @@
+**Created:** 2026-10-17 · **Last-updated:** 2026-10-17 · **Status:** `DRAFT` · **Author:** zeo-ledger
+
+# zeo-rt slice plan, version 3: cumulative covered 2,103 at d0f2236e (draft; nothing pushed)
+
+Appends to `../zeo-rt-slice-plan-v2-20261017/`, which stays unchanged. Cause: the council's direct verdict `zc-rt734-doc-d0f2-v1` (msg-zeocouncil-zc-rt734-doc-d0f2-ledger): records adequate for `07515f05` to `d0f2236e0c727345f6b7388244ec4ffbf41b2f60` (56 new paths plus the append-only SOW-734 update); cumulative from the replayed head `e0376701`: 2,128 added paths, 2,103 covered, 25 excluded (unchanged). Not covered: `ef7e212c` or later.
+
+Checked by me with git: the council's lists hash as it says (covered_d0f2.txt c9095ebdb93dc2dd683a3bd1587c20324e4e31c310d2291e5d416b924beed05f, exclude_d0f2.txt c159a5899dac29534bb6b2c8c3cfc1d4878ede8a21840ad2934cd4c3318a32eb; sorted copies filed here); the delta `e0376701..d0f2236e` is 2,128 A, every path is in exactly one list, none is outside, none in both; the exclude list is the same as at `07515f05`; every path covered at `07515f05` is still covered. Slices 1 to 3 are unchanged (`../zeo-rt-slice-plan-v2-20261017/slices.tsv`).
+Slice 4, the filtered tree: tree of `e0376701` plus exactly the 2,103 covered blobs taken from `d0f2236e`: tree `89c3a9c704b9c8a83b605b90f0bc6481ef0684bd`, 2,103 added files, all mode 100644, 0 excluded paths present, 0 under `.github/`. It replaces the 2,047-path tree `15ee25f0b110f022704e42e45fd0db7ff7f9dcc1` of the earlier plan. Still a new commit with this tree, never a merge of `d0f2236e`.
+
+Council erratum (msg-zeocouncil-zc-pipes-erratum-ledger): `zc-rt734-rootmode-c684-v1` and `zc-rt734-keypreflight-6a2b-v1` are revised from ADEQUATE to CHANGES (the two operator pastes contain a pipe pair the operator's copy strips). I carry neither; no record I filed or carried presents either paste as approved (checked: no mention in my handover and evidence files); the documentary verdicts `zc-rt734-doc-0751-v1` and `zc-rt734-doc-d0f2-v1` are unchanged.

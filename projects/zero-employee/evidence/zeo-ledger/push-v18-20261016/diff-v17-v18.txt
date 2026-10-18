@@ -1,0 +1,34 @@
+1a2
+> # v18 (the fork route, PUSH-V18-SPEC.md): target matorclawson/org-zeroemployeeorg; every call through gh-ledger-v14.sh, whose sha256 must be b213142e99fcf8a6b6d2a3b0707a84574dbf7f4d50c8f1d5241e961b6de81771; only zeo-ledger/integrate-YYYYMMDD[-N] branches (records/zeo-ledger and org-fix stay on v17); an absent integrate branch is created at the last pushed commit, an existing one is fast-forwarded with force=false; single parent, no signature, tree and commit shas equal the local ones, the deletion manifest rule, chunking and the readback are v17.
+11c12,14
+< REPO=rodriveracom/org-zeroemployeeorg
+---
+> REPO=matorclawson/org-zeroemployeeorg
+> WRAP=${WRAP:-/Volumes/ZeoWork/tmp/zeo-ledger/gh-ledger-v14.sh}; WRAPSHA=b213142e99fcf8a6b6d2a3b0707a84574dbf7f4d50c8f1d5241e961b6de81771
+> [ "$(shasum -a 256 "$WRAP" | cut -c1-64)" = "$WRAPSHA" ] || { echo "REFUSE: wrapper $WRAP is not the approved v14 (sha256 $WRAPSHA)"; exit 1; }
+13c16
+< if [ "$BRANCH" != records/zeo-ledger ] && ! [[ "$BRANCH" =~ ^zeo-ledger/(integrate-[0-9]{8}(-[0-9]+)?|org-fix-[a-z0-9-]{1,40})$ ]]; then echo "REFUSE: $BRANCH is not covered by the push route"; exit 1; fi
+---
+> if ! [[ "$BRANCH" =~ ^zeo-ledger/integrate-[0-9]{8}(-[0-9]+)?$ ]]; then echo "REFUSE: $BRANCH is not covered by the v18 push route (records/zeo-ledger and org-fix branches stay on v17)"; exit 1; fi
+19c22
+< api_post() { calls=$((calls+1)); sleep "$PAUSE"; bash /Volumes/ZeoWork/tmp/zeo-ledger/gh-ledger-v8.sh api "$@"; }
+---
+> api_post() { calls=$((calls+1)); sleep "$PAUSE"; bash "$WRAP" api "$@"; }
+25c28
+< REFERR=$(mktemp); if OUT=$(bash /Volumes/ZeoWork/tmp/zeo-ledger/gh-ledger-v8.sh api "repos/$REPO/git/ref/$REF" --jq .object.sha 2>"$REFERR"); then OLD=$OUT; elif grep -q "HTTP 404" "$REFERR"; then OLD=""; else echo "REFUSE: cannot read refs/$REF"; cat "$REFERR"; exit 1; fi
+---
+> REFERR=$(mktemp); if OUT=$(bash "$WRAP" api "repos/$REPO/git/ref/$REF" --jq .object.sha 2>"$REFERR"); then OLD=$OUT; elif grep -q "HTTP 404" "$REFERR"; then OLD=""; else echo "REFUSE: cannot read refs/$REF"; cat "$REFERR"; exit 1; fi
+28d30
+< case "$BRANCH" in zeo-ledger/integrate-*) [ -n "$OLD" ] || { echo "REFUSE: integrate branch must already exist"; exit 1; };; esac
+51c53
+<     else bash /Volumes/ZeoWork/tmp/zeo-ledger/gh-ledger-v8.sh api "repos/$REPO/git/commits/$P" --jq .sha >/dev/null || { echo "REFUSE: parent $P not on origin"; exit 1; }; fi
+---
+>     else bash "$WRAP" api "repos/$REPO/git/commits/$P" --jq .sha >/dev/null || { echo "REFUSE: parent $P not on origin"; exit 1; }; fi
+96c98
+<   [ "$BRANCH" = records/zeo-ledger ] || [[ "$BRANCH" =~ ^zeo-ledger/org-fix-[a-z0-9-]{1,40}$ ]] || { echo "REFUSE: only records/zeo-ledger may be created here"; exit 1; }
+---
+>   : # v18: an absent integrate branch is created at the last pushed commit; the first commit parent was read in the fork above
+101c103
+< for try in 1 2 3 4 5; do READ=$(bash /Volumes/ZeoWork/tmp/zeo-ledger/gh-ledger-v8.sh api "repos/$REPO/git/ref/$REF" --jq .object.sha); [ "$READ" = "$LAST" ] && break; sleep 2; done
+---
+> for try in 1 2 3 4 5; do READ=$(bash "$WRAP" api "repos/$REPO/git/ref/$REF" --jq .object.sha); [ "$READ" = "$LAST" ] && break; sleep 2; done

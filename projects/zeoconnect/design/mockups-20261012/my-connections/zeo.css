@@ -1,0 +1,183 @@
+/* ZEOconnect WEB: the ZEO layer over Pico CSS 2.0.6 (pico.min.css, MIT,
+   vendored; the operator's yes, 2026-10-12). Pico gives the structure, forms
+   and accessible defaults; this file gives the brand (zeo-site's atomic
+   orange, warm greys, Space Grotesk for display), one spacing scale, two
+   heading sizes, and one primary action per page. Served from /assets: the
+   CSP allows no outside origin. */
+
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("fonts/space-grotesk-latin.woff2") format("woff2");
+}
+
+:root {
+  --zeo-orange: #e8692a;
+  --zeo-orange-hover: #cf5718;
+  --zeo-ink: #1f1d1a;
+  --zeo-muted: #6b6560;
+  --zeo-line: #ece7e1;
+  --zeo-page: #faf8f5;
+  --zeo-surface: #ffffff;
+  --zeo-ok: #1f7a5c;
+  --zeo-ok-bg: #e6f4ee;
+  --zeo-note-bg: #fbf3e4;
+  --zeo-note-line: #e0b252;
+  --zeo-alert-bg: #fcebe6;
+  --zeo-alert-line: #d0553a;
+  --zeo-display: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* One spacing scale. */
+  --s1: 0.25rem; --s2: 0.5rem; --s3: 0.75rem; --s4: 1rem; --s5: 1.5rem; --s6: 2rem; --s7: 3rem;
+  --pico-font-family-sans-serif: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --pico-font-size: 106.25%;
+  --pico-line-height: 1.55;
+  --pico-border-radius: 0.75rem;
+  --pico-spacing: var(--s4);
+  --pico-typography-spacing-vertical: var(--s4);
+  --pico-form-element-spacing-vertical: 0.8rem;
+  --pico-form-element-spacing-horizontal: 1rem;
+}
+:root:not([data-theme="dark"]),
+[data-theme="light"] {
+  --pico-primary: var(--zeo-orange);
+  --pico-primary-background: var(--zeo-orange);
+  --pico-primary-border: var(--zeo-orange);
+  --pico-primary-underline: rgba(232, 105, 42, 0.5);
+  --pico-primary-hover: var(--zeo-orange-hover);
+  --pico-primary-hover-background: var(--zeo-orange-hover);
+  --pico-primary-hover-border: var(--zeo-orange-hover);
+  --pico-primary-focus: rgba(232, 105, 42, 0.3);
+  --pico-primary-inverse: #ffffff;
+  --pico-secondary: #5c564f;
+  --pico-secondary-background: #ffffff;
+  --pico-secondary-border: #d9d2ca;
+  --pico-secondary-underline: rgba(92, 86, 79, 0.4);
+  --pico-secondary-hover: #2f2b27;
+  --pico-secondary-hover-background: #f3efea;
+  --pico-secondary-hover-border: #c9c1b8;
+  --pico-secondary-focus: rgba(92, 86, 79, 0.25);
+  --pico-secondary-inverse: #2f2b27;
+  --pico-color: var(--zeo-ink);
+  --pico-h1-color: var(--zeo-ink);
+  --pico-h2-color: var(--zeo-ink);
+  --pico-h3-color: var(--zeo-ink);
+  --pico-muted-color: var(--zeo-muted);
+  --pico-muted-border-color: var(--zeo-line);
+  --pico-background-color: var(--zeo-page);
+  --pico-card-background-color: var(--zeo-surface);
+  --pico-card-sectioning-background-color: var(--zeo-surface);
+  --pico-card-box-shadow: 0 1px 2px rgba(31, 29, 26, 0.04), 0 8px 24px -12px rgba(31, 29, 26, 0.12);
+  --pico-form-element-background-color: #fffdfb;
+  --pico-form-element-border-color: #d9d2ca;
+  --pico-code-background-color: #f3efea;
+}
+
+/* Frame ------------------------------------------------------------------ */
+body { min-height: 100vh; display: flex; flex-direction: column; }
+main.page { flex: 1; padding-top: var(--s6); padding-bottom: var(--s7); }
+
+.topbar { background: var(--zeo-surface); border-bottom: 1px solid var(--zeo-line); }
+.topbar::before { content: ""; display: block; height: 3px; background: linear-gradient(90deg, var(--zeo-orange), #e0b252); }
+.topbar nav { padding-block: 0; }
+.topbar nav li { padding-block: var(--s3); }
+.logo { font-family: var(--zeo-display); font-weight: 700; letter-spacing: 0.02em; color: var(--zeo-ink); text-decoration: none; }
+.logo span { color: var(--zeo-orange); }
+.topbar a:not(.logo):not([role="button"]) { color: var(--zeo-muted); font-family: var(--zeo-display); text-decoration: none; }
+.topbar a:not(.logo):not([role="button"]):hover { color: var(--zeo-ink); }
+.topbar a[aria-current="page"] { color: var(--zeo-ink) !important; font-weight: 600; }
+.topbar form { margin: 0; }
+.topbar button { margin: 0; padding: var(--s1) var(--s3); font-size: 0.9rem; }
+
+footer.footer { text-align: center; color: var(--zeo-muted); font-size: 0.85rem; padding: var(--s6) var(--s4); }
+footer.footer p { margin: 0; }
+
+/* Type: two heading sizes, display face for headings and controls. ------- */
+h1, h2, h3, button, [role="button"], dt { font-family: var(--zeo-display); }
+h1 { font-size: 1.9rem; letter-spacing: -0.02em; margin-bottom: var(--s2); }
+h2, h3 { font-size: 1.15rem; margin-bottom: var(--s3); }
+.eyebrow { font-family: var(--zeo-display); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--zeo-orange); margin-bottom: var(--s2); }
+.lede { color: var(--zeo-muted); font-size: 1.05rem; max-width: 44rem; }
+.muted { color: var(--zeo-muted); font-size: 0.92rem; }
+.hero { margin-bottom: var(--s5); }
+p, dd, li { overflow-wrap: anywhere; }
+
+/* Cards: Pico's <article> look for every .card. -------------------------- */
+.card {
+  background: var(--pico-card-background-color);
+  border-radius: var(--pico-border-radius);
+  box-shadow: var(--pico-card-box-shadow);
+  padding: var(--s5);
+  margin-bottom: var(--s5);
+}
+.card > :last-child { margin-bottom: 0; }
+.card.narrow { max-width: 34rem; margin-inline: auto; }
+.grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: var(--s5); margin-bottom: var(--s5); }
+.grid-cards .card { margin: 0; }
+
+/* Actions: one primary per page; everything else secondary or a link. ---- */
+a.button, a[role="button"] { display: inline-block; }
+a.button.secondary, button.secondary { --pico-background-color: var(--pico-secondary-background); --pico-border-color: var(--pico-secondary-border); --pico-color: var(--pico-secondary-inverse); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; margin-top: var(--s4); }
+.actions form { margin: 0; }
+.actions button, .actions [role="button"] { margin: 0; }
+form { margin-bottom: var(--s4); }
+
+/* States: status (in progress / info), alert (refused), done. -------------- */
+[role="status"], [role="alert"], .done {
+  border-radius: calc(var(--pico-border-radius) * 0.75);
+  padding: var(--s3) var(--s4);
+  border-left: 4px solid var(--zeo-note-line);
+  background: var(--zeo-note-bg);
+}
+[role="alert"] { border-left-color: var(--zeo-alert-line); background: var(--zeo-alert-bg); }
+.done { border-left-color: var(--zeo-ok); background: var(--zeo-ok-bg); }
+[role="status"]:empty, [role="alert"]:empty { display: none; }
+.badge-ok { display: inline-block; color: var(--zeo-ok); background: var(--zeo-ok-bg); border-radius: 999px; padding: var(--s1) var(--s3); font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
+.badge-wait { display: inline-block; color: #8a5a00; background: var(--zeo-note-bg); border-radius: 999px; padding: var(--s1) var(--s3); font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
+
+/* Services: one row per service that works today. -------------------------- */
+ul.services { list-style: none; padding: 0; margin: 0 0 var(--s3); }
+ul.services li { list-style: none; display: flex; align-items: center; gap: var(--s4); padding: var(--s4) var(--s5); margin-bottom: var(--s3); background: var(--zeo-surface); border-radius: var(--pico-border-radius); box-shadow: var(--pico-card-box-shadow); }
+ul.services .mark { width: 2.5rem; height: 2.5rem; border-radius: 0.6rem; display: grid; place-items: center; font-family: var(--zeo-display); font-weight: 700; color: #fff; flex: none; }
+ul.services .mark.hubspot { background: #ff7a59; }
+ul.services .mark.kit { background: #1a1a1a; }
+ul.services .what { flex: 1; min-width: 0; }
+ul.services .what strong { display: block; font-family: var(--zeo-display); }
+ul.services .what small { color: var(--zeo-muted); }
+ul.services [role="button"] { margin: 0; white-space: nowrap; }
+
+/* Connections and devices: one card each, details as a short list. -------- */
+.connection { border-top: 1px solid var(--zeo-line); padding-top: var(--s4); margin-top: var(--s4); }
+.connection:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+.connection h3 { margin-bottom: var(--s2); }
+.connection dl { display: grid; grid-template-columns: minmax(8rem, 12rem) 1fr; gap: var(--s1) var(--s4); margin: 0 0 var(--s3); }
+.connection dt { font-weight: 600; font-size: 0.92rem; color: var(--zeo-muted); }
+.connection dd { margin: 0; }
+.connection details { margin-bottom: var(--s3); }
+ul.orgs { list-style: none; padding: 0; }
+ul.orgs li { list-style: none; padding: var(--s3) var(--s4); border: 1px solid var(--zeo-line); border-radius: calc(var(--pico-border-radius) * 0.75); margin-bottom: var(--s2); font-weight: 600; }
+ul.orgs li span { font-weight: 400; color: var(--zeo-muted); }
+
+/* Tasks: one narrow column for a single job. ------------------------------- */
+.task ol { padding-left: 1.2rem; }
+.task ol li { margin-bottom: var(--s1); }
+pre#preview { white-space: pre-wrap; max-height: 28rem; overflow: auto; }
+
+/* Phone: the nav wraps to its own row, buttons go full width. -------------- */
+@media (max-width: 36rem) {
+  h1 { font-size: 1.6rem; }
+  main.page { padding-top: var(--s5); }
+  .topbar nav { flex-wrap: wrap; }
+  .topbar nav ul.places { width: 100%; flex-wrap: wrap; justify-content: flex-start; gap: 0 var(--s4); margin-inline: 0; }
+  .topbar nav ul.places li { padding: var(--s2) 0; white-space: nowrap; }
+  .topbar nav ul.places li:last-child { margin-left: auto; }
+  ul.services li { flex-wrap: wrap; }
+  ul.services .what { flex-basis: calc(100% - 3.5rem); }
+  ul.services [role="button"] { width: 100%; text-align: center; }
+  ul.services .badge-ok { margin-left: 3.5rem; }
+  .connection dl { grid-template-columns: 1fr; }
+  .actions > * { width: 100%; }
+  .actions button, .actions [role="button"] { width: 100%; }
+}

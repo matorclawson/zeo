@@ -20,3 +20,19 @@ Arithmetic re-checked, all consistent:
 - **T4 (minor): card 49's "(file reopened, cell 4.5)"** is an unclear reference; name the beat or drop it.
 
 None of these changes the teaching. The layout gate passed because nothing overflows; M1 is a CONTENT split that the layout gate cannot see. After the fixes: re-run the writing gate on the changed cards only, and re-run the layout gate.
+
+## Addendum 14:45Z: the Architect's read of the FINAL versions (1019-v4 85ca7db8, 1020-v6 46f4c8a5), diffed against what I read before
+- **Monday v4:** M1 is fixed (card 34 lists all four compaction misses; card 35 lists both retrieval misses). M2 is fixed (Procedural row added, "three still open", narration updated). M3 is fixed (card 2 says when a card is not a real run). No other changes. **Monday: PASS from me.**
+- **Tuesday v6:** T2 fixed (run 2 named); T3 fixed ("The model we used"). T4: the narration now explains "cell four point five"; the on-screen line keeps "(cell 4.5)", acceptable as explained. T1 is answered by a new card 63, "THE FIVE RULES", BUT spar-B's T5 is CONFIRMED: the rules are written as findings, so the breaks shown next cannot be predicted from them.
+  - The supplier rule, rented, breaks 1 and 5 but NOT 4, while the rented price breaks 4. So rule 4 must say what it guards: a money fact must not depend on a hosted run whose cost is unknown.
+  - Only the allergy breaks 2 and 3. So rule 2 must say what it guards: a fact about a person must sit where we can verify its deletion.
+  - **Fix:** restate each rule as the CONDITION the checker in s06 cell 4 actually tests, using the checker's own words, so a student can predict the breaks on cards 65 and 66 before they appear. **Tuesday: PASS once T5 is fixed.**
+
+## Addendum 14:50Z: Tuesday v7 (ee741640), the final read
+Card 63 is now "THE FIVE TESTS", in the checker's own terms. I re-derived every break shown from the five tests:
+- naive price {1, 4, 5};
+- naive allergy {1, 2, 3, 4, 5};
+- naive supplier rule {1, 5};
+- reference: all three placements break none (bar 2.0 is not under 2.0, and 2.5 is not under 2.5).
+
+All match the cards. **Tuesday: PASS from me.** Both final texts have now passed my read: Mon 1019-v4 (85ca7db8) and Tue 1020-v7 (ee741640).

@@ -1,0 +1,19 @@
+1 own integrate draft PR (expect rc=0, 1 graphql): rc=0 graphql_calls=1 | ready #7 draft=false
+2 head on another owner (expect refuse): rc=40 graphql_calls=0 | gh-ledger REFUSE: PR 901 head is not on matorclawson/org-zeroemployeeorg (READY pulls/901/ready)
+3 PR in another repo (expect refuse): rc=40 graphql_calls=0 | gh-ledger REFUSE: PR 901 is not in rodriveracom/org-zeroemployeeorg (READY pulls/901/ready)
+4 not a zeo-ledger branch (expect refuse): rc=40 graphql_calls=0 | gh-ledger REFUSE: PR 901 head branch is not a zeo-ledger integrate or org-fix branch (READY pulls/901/ready)
+5 records/zeo-ledger branch (expect refuse): rc=40 graphql_calls=0 | gh-ledger REFUSE: PR 901 head branch is not a zeo-ledger integrate or org-fix branch (READY pulls/901/ready)
+6 already ready (expect refuse): rc=40 graphql_calls=0 | gh-ledger REFUSE: PR 901 is not a draft (READY pulls/901/ready)
+7 closed (expect refuse): rc=40 graphql_calls=0 | gh-ledger REFUSE: PR 901 is not open (READY pulls/901/ready)
+8 base not main (expect refuse): rc=40 graphql_calls=0 | gh-ledger REFUSE: PR 901 base is not main (READY pulls/901/ready)
+9 bad node id (expect refuse): rc=40 graphql_calls=0 | gh-ledger REFUSE: PR 901 node id is not a pull request id (READY pulls/901/ready)
+10 PR number not numeric (expect refuse): rc=40 graphql_calls=0 | gh-ledger REFUSE: ready needs a PR number (READY pulls/901x/ready)
+11 two arguments (expect refuse): rc=40 graphql_calls=0 | gh-ledger REFUSE: ready takes exactly one PR number (READY pulls/901/ready)
+12 no argument (expect refuse): rc=40 graphql_calls=0 | gh-ledger REFUSE: ready takes exactly one PR number (READY pulls/none/ready)
+13 PR unreadable (expect refuse): rc=40 graphql_calls=0 | gh-ledger REFUSE: cannot read PR 901 (READY pulls/901/ready)
+14 api graphql path (expect refuse): rc=40 graphql_calls=0 | gh-ledger REFUSE: graphql is not allowed (POST graphql)
+15 api -X POST graphql (expect refuse): rc=40 graphql_calls=0 | gh-ledger REFUSE: graphql is not allowed (POST graphql)
+16 api merge PR (expect refuse): rc=40 graphql_calls=0 | gh-ledger REFUSE: write not on the allowlist (PUT repos/rodriveracom/org-zeroemployeeorg/pulls/901/merge)
+17 ordinary read still allowed: rc=0 graphql_calls=0 | rodriveracom/org-zeroemployeeorg	matorclawson/org-zeroemployeeorg	zeo-ledger/integrate-20261018-16	main	open	t
+the one graphql call of case 1:
+api graphql -f query=mutation($id:ID!){markPullRequestReadyForReview(input:{pullRequestId:$id}){pullRequest{number isDraft}}} -f id=PR_kwDOabcdef12 --jq "ready #"+(.data.markPullRequestReadyForReview.
