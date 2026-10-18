@@ -4,8 +4,8 @@ created: "2026-10-18"
 done_when: make verify exits 0; python3 -m zeofetch.gmail --config "$ZEOFETCH_CONFIG" --store "$ZEOFETCH_STORE" exits 0 with state complete and inputs > 0; verified private summary balances listed = retained + skipped + outside_window and read_raw rehashes retained bytes. Interim authorization governs the first download; Runtime formalizes its evidence afterward.
 genre: sow
 issue_first: true
-last_head_sow_repo: 1988bf18f6cb55726650cf1885af8a682c125f33
-last_head_work_repo: 2cc35e83546f4571c59f7c2069ed91cb6433877d
+last_head_sow_repo: 991d3adb2c13c0dc3dfaf09c585d7ce95dd89f34
+last_head_work_repo: bf36d0d602c2776ca7e444130828ee32082bb994
 last_host: matormini
 lifecycle: DESIGN-MEMO
 "n": 1
@@ -16,7 +16,7 @@ restaufwand_unit: hours
 schema_rev: 17
 sow: zeofetch
 sow_repo: rodriveracom/org-zeroemployeeorg
-sow_worktree: /Volumes/ZeoWork/zeofetch/records/org-zeroemployeeorg
+sow_worktree: /Volumes/ZeoWork/zeofetch/records-pairing
 status: PROGRESS
 updated: "2026-10-18"
 work_repo: rodriveracom/zeofetch
@@ -322,3 +322,100 @@ new security projects or unchanged acknowledgment loops.
 
 Channel audit: current decisions, findings, requests and withdrawals are recorded
 here; yes. SOW01 remains active and incomplete; no new reservation or closeout.
+
+
+## Owner progress — merged reviews and source-free boundary, 2026-10-18
+
+This snapshot supersedes earlier readiness claims while preserving issued identity
+and earlier snapshots. Source PR5 merged as
+`rodriveracom/zeofetch@c814f2a0d88d7bbd21281f12bac3cb41687ba3ea` after
+zeoreviewer APPROVE at exact `bf36d0d602c2776ca7e444130828ee32082bb994`.
+The reviewer independently reported `make verify` PASS, 69 tests and 27
+assertion-killed mutants; the documentation-only PR changes no caller code.
+Records PR909 merged as
+`rodriveracom/org-zeroemployeeorg@991d3adb2c13c0dc3dfaf09c585d7ce95dd89f34`
+after exact-head records review at `76991b968445a45217c22a48c2605f219d771271`.
+Both reviewed payload blobs were preserved through the authorized main refresh.
+These merges establish source/records disposition, not Gmail download readiness.
+
+### Operator source and organisation decision
+
+The full operator decision
+`DECISION-content-sources-and-orgs-v1-2026-10-18.md`, relayed by Architect
+`msg-architect-arch-orgs-sources-20261018`, assigns ingestion/device/Gmail to
+profrodai. The rasahq newsletter side reads only dt-library, holds no Gmail
+or zeofetch grant, and learns no acquisition identity. Original provenance stays
+inside the private ingestion/library boundary. dt-library's pinned readiness row
+at `matorclawson/org-ducktyper-ai@eafb33215e39d3871b591630d811f9f8bda88a9a`,
+`projects/dt-library/evidence/source-agnostic-boundary-20261018/readiness-row-delta.json`,
+was read and applied to the lead readiness snapshot; the source-free transport
+remains DESIGN ONLY, and its pending supported converter and two visible-removal
+oracle mismatches remain explicit owner-reported gaps.
+
+Zeocore owner-agreement r8 was read and SHA-256 verified as
+`e2cf080f1d0cf50dd3cff2f4b36d435b15fb03dec296471fdf87fbb42018cdf7`.
+Zeofetch agreed G.9: separate closed `zeo.library-view/v1`, exact full bytes or
+a separately hashed bounded span, minimum library-approved attribution and
+rights, and no RAW locator, acquisition identity or private provenance under any
+name. A body that exposes private acquisition identity cannot be ready; cleaning
+creates a new pinned revision. This is design agreement, not a coded schema,
+transport, grant, library adoption or first-download prerequisite.
+
+### Pairing correction and execution authority
+
+The first authorization expired unconsumed. Its only token check was pending at
+18:00:26Z, before the operator approval relayed at 18:03Z; no post-approval poll
+ran before expiry at 18:07:20Z. The missing device-list entry therefore does not
+establish a UI bug. Private expired pending state was archived outside Git.
+Architect `msg-architect-arch-repair-poll-20261018` explicitly replaced the prior
+one-poll restriction with the standard interval-poll flow, bounded to the code's
+expiry and stopping on approval/refusal/unknown outcome. One replacement begin
+succeeded at 18:27:35Z, with five-second interval and expiry 18:37:36Z. Normal
+approval fields were relayed immediately through Architect. No credential,
+private device code, approval code or account identity belongs in this record.
+The terminal metadata receipt below records successful pairing. No token
+refresh loop or Gmail read was included in this pairing execution.
+
+### Remaining acquisition gates
+
+Recorded owner consent remains resolved at the immutable decision with SHA-256
+`cb04d36ca10f14520c3c47771b9ce57a7c6743a40a82e6e1cf60767f5051a48d`.
+Actual retained Gmail RAW remains zero. Pairing success alone does not establish
+the own app assignment, actual profrodai Gmail connection/revision, selected
+Newsletters label or both read-operation grants. Those facts must be established
+through the normal owner-approved Connect setup; no borrowed session, direct
+Google call or invented binding is permitted. The 14-day bound remains an
+observation window, never a deletion policy; withdrawn TTL/encryption/purge
+prototype work remains withdrawn.
+
+Integrations response `ans_68ab11d120b25738` reports future typed source PR167
+under C1 CHANGES and unmerged contract1.4.2 work; it preserves the existing first
+download/manual continuation ruling. Neither its future retry timings nor its
+continuation-restart rules have been adopted here. Same-run operator status
+acceptance and policy reconciliation remain future rollout obligations, not a
+new first-download gate. Request exact setup readiness from zeoconnect; on actual
+approved binding, execute the already bounded frozen RAW path and report real
+counts, byte hashes and a verified authorized library handoff without publishing
+private acquisition identity to rasahq.
+
+
+### Terminal setup milestone — paired at 18:33:14 UTC
+
+The replacement flow completed successfully at 18:33:14.470033Z after 63 token
+polls (62 pending, one paired); the poller stopped at 18:33:14.882695Z.
+Every poll respected the five-second server interval and started before expiry.
+The own session was retained mode 0600 under a mode 0700 private directory
+outside Git, and pending authorization state was removed normally. Tokens and
+all device/approval/account identifiers are excluded from the attached metadata.
+No refresh request, Gmail request, retained RAW or new authorization followed.
+
+Evidence: `projects/zeofetch/evidence/pairing-source-boundary-20261018/pairing-receipt.json`
+and `readiness-delta.json`. The Architect received the actual terminal outcome
+in `msg-zeofetch-zeofetch-replacement-pair-success-20261018`; the precise remaining
+own-app/connection/grant setup request went to zeoconnect in
+`msg-zeofetch-zeofetch-profrodai-binding-setup-facts-20261018`.
+Council `ans_0fc2547dbfa01470` authorized this one ordinary records PR after the
+terminal milestone, in zeoreviewer's lane. No custody or identity contract is
+changed, and source documentation changes, if needed, require a separate scope.
+The next concrete outcome is an actual approved profrodai Gmail/Newsletters read
+binding followed by a bounded frozen RAW run, not another pairing loop.
