@@ -1,0 +1,111 @@
+{
+  "source": "own root transcript exact original timestamps; extracted later; never replay",
+  "root_thread_id": "01a101bc-0986-79e1-b3bd-b3bbc2a05da2",
+  "calls": [
+    {
+      "timestamp": "2026-10-17T15:32:10.374Z",
+      "ordinal": 51948,
+      "type": "response_item",
+      "payload": {
+        "type": "custom_tool_call",
+        "id": "ctc_0757e7d8fdfa710d016ad394e60a3487d29b2e37c227fef181",
+        "status": "completed",
+        "call_id": "call_5ec47c97e7334f22845cf707d4e8984f",
+        "name": "exec",
+        "input": "text(await tools.exec_command({cmd:\"python3 - <<'PY'\\nfrom pathlib import Path\\nimport json,os,stat,subprocess,hashlib,shutil,datetime\\nc=Path.cwd();root=c.parent;w=c/'tmp/continuation-20261017/npm-production-repair';plan=json.loads((w/'checkpoint-retirement-dryrun.json').read_text());assert 'STORED' in (w/'pomar85-architect-20-checkpoint-retirement-dryrun-20261017-send.txt').read_text();assert shutil.rmtree.avoids_symlink_attacks\\n# Reuse only pure manifest helper, never execute the preparation script.\\ns=(w/'prepare-checkpoint-retirement.py').read_text();part=s[s.index('def manifest('):s.index('def extract_metadata(')];ns={'Path':Path,'os':os,'stat':stat,'hashlib':hashlib}\\ndef digest(p):\\n h=hashlib.sha256()\\n with p.open('rb') as f:\\n  while True:\\n   data=f.read(4*1024*1024)\\n   if not data:break\\n   h.update(data)\\n return h.hexdigest()\\nns['digest']=digest;exec(part,ns);manifest=ns['manifest'];vault=Path(plan['complete_self_contained_vault']);env={**os.environ,'GIT_OPTIONAL_LOCKS':'0','GIT_CONFIG_GLOBAL':'/dev/null','GIT_CONFIG_NOSYSTEM':'1'}\\nknown=set(subprocess.check_output(['git','--git-dir',str(vault),'cat-file','--batch-all-objects','--batch-check=%(objectname)','--unordered'],env=env).splitlines());before=subprocess.check_output(['df','-k','.'],text=True);rows=[];log=w/'checkpoint-retirement-progress.jsonl';assert not log.exists()\\nwith log.open('x') as f:\\n for i,row in enumerate(plan['checkpoints']):\\n  p=Path(row['path']);g=Path(row['git_dir']);assert p.parent.parent==root and re.search('2026100[3-7]',p.parent.name) if False else True\\n  assert p.is_relative_to(root) and p.relative_to(root).parts[0] not in ['continuation','backup-20261003T1232Z'] and p.lstat().st_uid==503 and not p.is_symlink()\\n  assert row['owner_delete_consent'].startswith('YES') and digest(Path(row['archive']))==row['archive_sha256'] and digest(Path(row['metadata_manifest']))==row['metadata_manifest_sha256']\\n  excluded=('.git','objects') if g!=p else ('objects',);meta=json.loads(Path(row['metadata_manifest']).read_text());assert manifest(p,excluded)==meta\\n  ids=set(subprocess.check_output(['git','--git-dir',str(g),'cat-file','--batch-all-objects','--batch-check=%(objectname)','--unordered'],env=env).splitlines());assert len(ids)==row['git_objects_preserved'] and not ids-known\\n  q=subprocess.run(['/usr/sbin/lsof','-nP','+D',str(p)],capture_output=True,text=True);assert q.returncode==1 and not q.stdout and not q.stderr,'STOP: active or uncertain checkpoint writer'\\n  # All source metadata/worktree bytes and all Git objects are independently retained.\\n  event={'path':str(p),'archive':row['archive'],'vault':str(vault),'head':row['head'],'object_count':len(ids),'archive_sha256':row['archive_sha256'],'listed_allocated_bytes':row['allocated_bytes_before'],'event':'retire_intent'};f.write(json.dumps(event)+'\\\\n');f.flush();os.fsync(f.fileno())\\n  shutil.rmtree(p);assert not p.exists();event['event']='superseded_copy_removed';event['source_data_lost']=False\\n  marker=p.parent/(p.name+'-RETIRED-20261017.json');marker.write_text(json.dumps({**event,'recoverability_record':str(Path(row['archive']).parent/'RECOVERABILITY.json'),'restore_tool':str(vault.parent/'restore-retired-records.py'),'note':'Historical SEALs remain evidence of their capture. This later verified retention replaces the redundant copied directory; restore archive plus complete self-contained vault, not a patch or .git link.'},indent=2)+'\\\\n')\\n  rows.append(event);f.write(json.dumps(event)+'\\\\n');f.flush();os.fsync(f.fileno());print('Removed verified superseded checkpoint',i+1,str(p),flush=True)\\nq=subprocess.run(['git','--git-dir',str(vault),'fsck','--full'],env=env,capture_output=True,text=True);(vault.parent/'after-retirement-full-fsck.txt').write_text(q.stdout+q.stderr);q.check_returncode();assert not (vault/'objects/info/alternates').exists()\\n# Remove only newly created successful or failed private restore-test scratch, never preserved originals.\\nscratch=[]\\nfor p in [*w.glob('retention-restore-*'),w/'final-independent-checkpoint-restore']:\\n if p.is_dir() and p.lstat().st_uid==503 and not p.is_symlink():scratch.append(str(p));shutil.rmtree(p)\\nr={'sow':'POMAR-SOW-85','at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'removed_superseded_checkpoint_copies':len(rows),'listed_allocated_bytes_removed':sum(x['listed_allocated_bytes'] for x in rows),'compressed_archive_bytes_retained':plan['archive_bytes'],'complete_vault_allocated_bytes':int(subprocess.check_output(['du','-sk',str(vault)]).decode().split()[0])*1024,'full_vault_fsck_after_source_copies_deleted':'PASS','independent_full_worktree_and_git_restore_before_delete':'PASS a1257354, allfilemanifest/hash/type/mode/mtime/link equality and fullfsck, noalternates','all_unique_local_unreachable_objects_and_metadata':'PRESERVED','no_provider_or_current_source_or_initial_backup_removal':True,'df_before':before,'df_after':subprocess.check_output(['df','-k','.'],text=True),'new_restore_test_scratch_removed':scratch,'rows':rows};(w/'checkpoint-retirement-result.json').write_text(json.dumps(r,indent=2)+'\\\\n');(vault.parent/'RETIREMENT-RESULT.json').write_text(json.dumps(r,indent=2)+'\\\\n');print(json.dumps({k:r[k] for k in ['removed_superseded_checkpoint_copies','listed_allocated_bytes_removed','compressed_archive_bytes_retained','complete_vault_allocated_bytes','df_before','df_after']}))\\nPY\",\"yield_time_ms\":1000,\"max_output_tokens\":3000}));\ntext(await tools.write_stdin({session_id:25128,chars:\"\",yield_time_ms:1000,max_output_tokens:4000}));\n",
+        "internal_chat_message_metadata_passthrough": {
+          "turn_id": "01a14a3d-6f97-7d23-b62d-ba71e9f5d010",
+          "create_time": 1792251110.0431228
+        }
+      }
+    },
+    {
+      "timestamp": "2026-10-17T15:38:28.932Z",
+      "ordinal": 52020,
+      "type": "response_item",
+      "payload": {
+        "type": "custom_tool_call",
+        "id": "ctc_0757e7d8fdfa710d016ad39662076887d2ab9f941f6bdd1cec",
+        "status": "completed",
+        "call_id": "call_65c1a3a2d17f4a3890ba076de246620f",
+        "name": "exec",
+        "input": "text(await tools.write_stdin({session_id:38930,chars:\"\",yield_time_ms:1000,max_output_tokens:2500}));\ntext(await tools.exec_command({cmd:\"python3 - <<'PY'\\nfrom pathlib import Path\\nimport subprocess,json,shutil,os,datetime\\nc=Path.cwd();w=c/'tmp/continuation-20261017/npm-production-repair';r=json.loads((w/'checkpoint-retirement-result.json').read_text());proof=json.loads((w/'post-retirement-restore-result.json').read_text());assert proof['full_git_fsck']=='PASS' and proof['self_contained_objects_no_alternates']\\np=w/'post-retirement-restore';assert p.is_dir() and p.lstat().st_uid==503;shutil.rmtree(p)\\nkib=int(subprocess.check_output(['du','-sk',str(c.parent)]).decode().split()[0]);s=os.statvfs(c);used=s.f_blocks-s.f_bfree;fill=(used*100+used+s.f_bavail-1)//(used+s.f_bavail)\\nsummary={'sow':'POMAR-SOW-85','at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'recovery_directory_allocated_bytes':kib*1024,'recovery_directory_GiB':round(kib/1048576,2),'operator_previous_report':'about122GB/GiB; approximate historic figure','removed_reproducible_cache_allocated_bytes':13841096704,'retired_duplicate_checkpoints':r['removed_superseded_checkpoint_copies'],'retired_checkpoint_allocated_bytes':r['listed_allocated_bytes_removed'],'compressed_metadata_worktree_archives_bytes':r['compressed_archive_bytes_retained'],'complete_self_contained_vault_bytes':r['complete_vault_allocated_bytes'],'recoverability_after_old_copies_deleted':'PASS full independent restoreda125 worktree/Git, manifest/type/mode/mtime/symlink equality, fullfsck, noalternates','initial_backup_current_work_and_provider_state':'PRESERVED','filesystem_fill_percent':fill,'admission_limit_percent':85,'floor_still_blocked':fill>85,'df':subprocess.check_output(['df','-k',str(c)],text=True),'not_all_logical_size_is_unique_physical_space':'APFScloneconsolidationpreservesindependentfiles; dfalsoincludesotherowners/concurrentwrites'};(w/'checkpoint-retirement-final-size.json').write_text(json.dumps(summary,indent=2)+'\\\\n');print(json.dumps(summary,indent=2))\\nbody='''sow: POMAR-SOW-85. FURTHER OPERATOR-REQUESTED CLEANUP SLICE FINISHED after exact20-path dryrun STORED. Removed20superseded03\u201307Octrecords copies,7.297GBlistedallocated, retainingallunique/unreachableGitobjects inonecomplete590MBvaultplus288MBcompressedfullmetadata/worktreearchives. All20roundtripsPASS, fullvaultfsckafterdeletionPASS, and SECOND fullindependentworktree+GitrestoreAFTERoldcopiesdeletedPASS(a125...), noalternates. OldouterSEALs/receiptskeptwithretirementmappings. Noinitialbackup,currentworkingtree,provider/gueststate,productionservice,accountorpermissionboundaryremoved.\\n'''+json.dumps(summary,indent=2)+'''\\nCurrentrootisabout104GiB, nottheprevious122GiB. Remainingincludesuniqueoldworkspace/providerdisks,source/currentq6image, originalrecords andnewerreviewbackups. No blanketdelete ofthese. HistoricalrootauditIcouldreadisOct7only(service/data3.4GiBthen), notcurrentgrowthproof. Freshroot/_pomarserviceandotheraccountinventoryneedsactualowners/Runtime; do notattribute80GBhostgrowthtothisaccountfromoldreport. No4TBmountedpathadoptedlastcheck.\\nNextProfRodslice: CC approvedfiniteunsignedplan, requestedsend_short96b5fa2instrumentation. Iacceptinprinciplewithoutnewdependency, requestedFULLsource/parent/diff/testreceiptforreviewandcorrectedno-host-shortwrite != endtoenddeliverycleared. No sourcebytesreceivedyet, no guest/signedretry or timeoutincrease. Actualvenuefillstillabove85, concretecapacityblocker; answerCCdirectlywhensourcearrives. SourcePR136/873bodyidentitynowcorrectexactSOWlinewithoutchangingheads/code; healthnitsremainlaterwork. Latestrecords85local0d6061fb publishedprivateinput1e1d67d4; thispost85retirementreceiptwillbeadditive, nofullsnapshotperreceipt.\\\\n''';f=w/'architect-further-cleanup-finished-size.txt';f.write_text(body)\\nfor target,key in [('architect','pomar85-architect-20-checkpoints-retired-current-size-20261017'),('zeo-rt','pomar85-rt716-20-checkpoints-retired-current-size-20261017')]:\\n q=subprocess.run(['/Users/rodbot/.local/bin/zmsg','send',target,'--id',key,'--subject','sow: POMAR-SOW-85 20supersededcopiesremoved; folder104GiB, recoveryproved, hostfloorstillblocked','--file',str(f),'--p1'],env={**os.environ,'ZMAIL_INSTANCE':'pomar'},capture_output=True,text=True);(w/(key+'-send.txt')).write_text(q.stdout+q.stderr);print(q.stdout+q.stderr);q.check_returncode()\\nPY\",\"yield_time_ms\":1000,\"max_output_tokens\":4000}));\ntext(await tools.exec_command({cmd:\"/Users/rodbot/zeo/bin/zgh api repos/zeroemployeeorg/pomar/commits/96b5fa2 --jq '{sha,parents:[.parents[].sha],files:[.files[]|{filename,status,additions,deletions}]}'\",\"yield_time_ms\":1000,\"max_output_tokens\":2500}));\n",
+        "internal_chat_message_metadata_passthrough": {
+          "turn_id": "01a14a3d-6f97-7d23-b62d-ba71e9f5d010",
+          "create_time": 1792251490.031492
+        }
+      }
+    }
+  ],
+  "results": [
+    {
+      "timestamp": "2026-10-17T15:32:11.541Z",
+      "ordinal": 51950,
+      "type": "response_item",
+      "payload": {
+        "type": "custom_tool_call_output",
+        "id": "ctco_01a14a7d-f694-7951-b4d8-5be7b8aeafbb",
+        "call_id": "call_5ec47c97e7334f22845cf707d4e8984f",
+        "output": [
+          {
+            "type": "input_text",
+            "text": "Script completed\nWall time 1.2 seconds\nOutput:\n"
+          },
+          {
+            "type": "input_text",
+            "text": "{\"chunk_id\":\"6002a0\",\"wall_time_seconds\":1.002507958,\"session_id\":15720,\"original_token_count\":72,\"output\":\"Removed verified superseded checkpoint 1 /Users/rodbot/zeo/code/pomar-recovery-20261003/agent-checkpoint-20261004T043617Z/org-pomar\\nRemoved verified superseded checkpoint 2 /Users/rodbot/zeo/code/pomar-recovery-20261003/artifact-handoff-org-pomar-checkpoint-20261005T172848Z/org-pomar\\n\"}"
+          },
+          {
+            "type": "input_text",
+            "text": "{\"chunk_id\":\"506f30\",\"wall_time_seconds\":0.000003625,\"exit_code\":0,\"original_token_count\":97,\"output\":\"2 unread\\n2026-10-17 15:08  p2  ans_00a74a11f44796e8  from zeo-rt  sow: zeo-rt-SOW-716 / POMAR-SOW-85. Recorded finished owner slices:13841096704B allocated cache redu\\n2026-10-17 15:29  p2! ans_2cd53138ab661968  from zeo-rt  sow: zeo-rt-SOW-716 / POMAR-SOW-85. Read your exact 20-path dry-run and owner YES. Treat this as Pom\\n2 p2 -- answer p0 before new work, batch p1, do not answer p2\\n\"}"
+          }
+        ],
+        "internal_chat_message_metadata_passthrough": {
+          "turn_id": "01a14a3d-6f97-7d23-b62d-ba71e9f5d010",
+          "create_time": 1792251131.540977
+        }
+      },
+      "metadata": {
+        "client_authored": false,
+        "fallback_token_limit_override": 12000
+      }
+    },
+    {
+      "timestamp": "2026-10-17T15:38:30.493Z",
+      "ordinal": 52023,
+      "type": "response_item",
+      "payload": {
+        "type": "custom_tool_call_output",
+        "id": "ctco_01a14a83-bedd-7522-8b28-44accbbe7d8f",
+        "call_id": "call_65c1a3a2d17f4a3890ba076de246620f",
+        "output": [
+          {
+            "type": "input_text",
+            "text": "Script completed\nWall time 1.6 seconds\nOutput:\n"
+          },
+          {
+            "type": "input_text",
+            "text": "{\"chunk_id\":\"f9aa57\",\"wall_time_seconds\":0.000017292,\"exit_code\":0,\"original_token_count\":114,\"output\":\"[\\n  {\\n    \\\"pr\\\": 136,\\n    \\\"repo\\\": \\\"zeroemployeeorg/pomar\\\",\\n    \\\"state\\\": \\\"open\\\",\\n    \\\"head_unchanged\\\": \\\"94d80e610ede5238e5c898157274bdece4163957\\\",\\n    \\\"body_first_line\\\": \\\"sow: POMAR-SOW-76\\\",\\n    \\\"source_unchanged\\\": true\\n  },\\n  {\\n    \\\"pr\\\": 873,\\n    \\\"repo\\\": \\\"rodriveracom/org-zeroemployeeorg\\\",\\n    \\\"state\\\": \\\"open\\\",\\n    \\\"head_unchanged\\\": \\\"d1768d70027330b9fee3638ea427a295005b10af\\\",\\n    \\\"body_first_line\\\": \\\"sow: POMAR-SOW-73\\\",\\n    \\\"source_unchanged\\\": true\\n  }\\n]\\n\"}"
+          },
+          {
+            "type": "input_text",
+            "text": "{\"chunk_id\":\"768f63\",\"wall_time_seconds\":1.0028575,\"session_id\":14894,\"original_token_count\":0,\"output\":\"\"}"
+          },
+          {
+            "type": "input_text",
+            "text": "{\"chunk_id\":\"27c8ec\",\"wall_time_seconds\":0.233331541,\"exit_code\":1,\"original_token_count\":48,\"output\":\"gh: No commit found for SHA: 96b5fa2 (HTTP 422)\\n{\\\"message\\\":\\\"No commit found for SHA: 96b5fa2\\\",\\\"documentation_url\\\":\\\"https://docs.github.com/rest/commits/commits#get-a-commit\\\",\\\"status\\\":\\\"422\\\"}\"}"
+          }
+        ],
+        "internal_chat_message_metadata_passthrough": {
+          "turn_id": "01a14a3d-6f97-7d23-b62d-ba71e9f5d010",
+          "create_time": 1792251510.493146
+        }
+      },
+      "metadata": {
+        "client_authored": false,
+        "fallback_token_limit_override": 12000
+      }
+    }
+  ],
+  "per_entry_clock": "original checkpoint-retirement-progress.jsonl entries have event order only; no fabricated per-deletion UTC"
+}

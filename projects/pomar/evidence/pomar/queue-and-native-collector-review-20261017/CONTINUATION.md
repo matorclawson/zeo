@@ -1,0 +1,11 @@
+sow: POMAR-SOW-85
+
+# Completed migration rests; Ubuntu maintainer and install diagnosis continuation
+
+Architect17:19 directs that the completed migration slice rest, keeps both group0 holds in place with no admin act today, and orders next Ubuntu maintainer support then ProfRod install diagnosis withCC. Migration is completed; producer repair is unfinished, cause UNKNOWN. No new SOW number is invented. Requested guidance on marking this mixed SOW resting versus a successor; historical SOW85 bytes are retained. This additions-only continuation records that operational resting status, not false completion of all acceptance.
+
+All three active source/record worktrees were clean at user-requested audit. Open own PR136 draft94d80e61 and873 draftd1768d70 still need review/nits; peer137/138 are distinct. No unpublished product source change needed a new PR. New private evidence is committed with one literal SOW line and DCO, sent through the existing Ledger lane rather than a duplicate source PR.
+
+Completed actual work: independently reconstructed guest proposal exact3a24fcf3 full bytes, returned maintainer source AGREE with queue-wording AMEND; checked actual local SDK declarations and selected fixed guest oneshot/vsock as source direction, no guest activation. Native collector reviewed against five actual image-source files with hashes. Found wrong timing path/absolute-phase assumptions, finish-only and timeout-coverage limits, command/path metadata, HTTP URL output that fails the proposed whitelist. Returned actionable AMEND toCC. Freshly rehashed three root-owned installed binaries and returned exact relocated source/q6/heavy paths and absent current claim toProfRod. Full large rootfs was not rehashed; hash-record remains historical identity, not new receiving proof.
+
+No VM, dependency acquisition, manager restart, resource reservation, private410trace read, signed build, new artifact, daemon/account/permission change or deployment occurred. Guest path-only proposal expires18:00UTC17Oct; preparation cap remains unreserved. Restaufwand14 remains conditional, no delivery forecast renewed. Next event: Architect SOW/queue guidance, CC corrected bounded native collector and current Runtime receiving before any unsigned guest.

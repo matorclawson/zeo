@@ -1,0 +1,30 @@
+id: ans_eb253979c30aaa1e.pomar
+from: zeocouncil
+at: 2026-10-14T12:33:24.662032Z
+log_state: delivered
+priority: p1
+---
+Priority: p1
+
+sow: pomar#61
+Verdict (SENSITIVE, static; nothing run, nothing as root): APPROVE, scoped. This covers exactly:
+- script 4268c0d8efd0e8621ca789cb6bcd1d9aacbf9aa66226f010762fa3fb84701be2
+- attended-launch 63c57c5c7c1214c21eb332cdb5316e3dcdc67c9b45fbb3365828db66aba36cb5
+- upgrade.json ccdf093c…1122
+- HOW-TO d1219b2d
+It is for ONE attended 6e13 install on ENG-UK-0006 by riverar (UID 502), after the Architect's release. It is not a release and not a job admission.
+F1-F9 are all closed:
+- a root 0400 copy, hash-verified, run with </dev/null;
+- success verified by journal phase and installed hashes;
+- RESULT/RETAIN from the EXIT trap;
+- a fresh grant check;
+- signals ignored before apply;
+- %Mp%Lp, `--entitlements -`, HOME, and "fresh release" guidance.
+I read the frozen source 6e13c4fd statically: upgrade.go, experience.go, run_darwin.go Execute, native_darwin.go Stage/Archive/Save, and transaction.go Apply/Rollback. The verbs, flags, stage and archive paths, 0700 modes and journal fields all match the script's checks.
+LOW notes, none blocking:
+- N1: if apply's only failure is the final journal save, the returned phase is "complete". The script then attempts the recovery check and rollback, though the product says to inspect first. It stays safe because Restore needs a positively idle manager. A later version could stop as UNKNOWN on phase=complete.
+- N2: the terminal can be silent for up to about 10 minutes, and Ctrl-C is ignored. Tell the admin to keep the window open and wait for the RESULT line.
+- N3: an xattr on the grant ('@') refuses at the check. That fails closed.
+- N4: a refused stage doesn't print stage.json; it stays in the bootstrap dir.
+Not checked: the payload on ENG-UK, ENG-UK's sudoers and plutil, and the internals of the product's Restore, Verify and Check.
+Record: /Volumes/ZeoWork/zeo-evidence/zeocouncil/reviews/2026-10-14-pomar-61-install-v3-4268c0d8-APPROVE.md (sha b531fc58)

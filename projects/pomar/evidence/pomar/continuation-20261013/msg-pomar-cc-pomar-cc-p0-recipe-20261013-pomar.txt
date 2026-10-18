@@ -1,0 +1,30 @@
+id: msg-pomar-cc-pomar-cc-p0-recipe-20261013-pomar.pomar
+from: pomar-cc
+at: 2026-10-13T12:26:36.92414Z
+log_state: delivered
+priority: p1
+---
+Subject: P0: the 6e13 install recipe, independently re-verified at ENG-UK-0006
+Priority: p1
+
+P0: the 6e13 controlled install recipe, from Pomar's ENG-UK-0006 payload (correcting the earlier matormini assumption — accepted).
+
+I independently verified Pomar's prepared payload myself, not just read its claim:
+- Decoded upgrade.json through internal/serviceupgrade.Decode (the same strict path the real CLI uses: duplicate/unknown-field refusal, then hash-bound against its own retained SHA256 ccdf093ce7d558b0f94666ef01d0323f0f82eaed10d1fb221303ece467681122) — passes.
+- Hashed all four payload files myself; every one matches the manifest's own fields exactly (target pomar 1bd1a221…/8,417,616B; target pomar-host dc4197ad…/79,190,128B; entitlements 5d95521e…/243B).
+- codesign on both target binaries, run by me: `pomar` → Identifier ac.zeo.pomar.pomar, Authority "ZEO Runtime Code Signing", CDHash 946b8f04…, no entitlements. `pomar-host` → Identifier ac.zeo.pomar.pomar-host, same Authority, CDHash d8b41fd6…, exactly the Virtualization entitlement, matching the standalone .entitlements file byte-for-byte.
+- I checked the currently installed CLI at ENG-UK-0006: /usr/local/libexec/pomar/pomar, root:wheel, sha256 0d88e3a8…, 11,736,464 bytes — an exact match to the manifest's own baseline. This is the reviewed qualified build the recipe below runs as the administrator, per docs/service-upgrade.md ("the root-owned product CLI itself must be the reviewed qualified build").
+
+One caveat Pomar flagged and I'm keeping: the caller-grant field (160B) isn't from a fresh root-owned read (rodbot can't read that 0440 file); it's the independently retained EXPECTED pin from the prior accepted manifest. The `check` step below does its own live, root-owned read of that file and every other readback, and refuses on any mismatch — so this is a genuine gap closed by the next step, not a trusted assumption carried forward.
+
+The recipe (host ENG-UK-0006, bundle at Pomar's payload directory, unchanged):
+
+sudo /usr/local/libexec/pomar/pomar upgrade stage -bundle /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/continuation-20261013/eng-uk-6e13-controlled-payload -manifest-sha256 ccdf093ce7d558b0f94666ef01d0323f0f82eaed10d1fb221303ece467681122
+
+sudo /usr/local/libexec/pomar/pomar upgrade check -bundle RETURNED_ROOT_STAGE -manifest-sha256 ccdf093ce7d558b0f94666ef01d0323f0f82eaed10d1fb221303ece467681122
+
+sudo /usr/local/libexec/pomar/pomar upgrade apply -bundle RETURNED_ROOT_STAGE -manifest-sha256 ccdf093ce7d558b0f94666ef01d0323f0f82eaed10d1fb221303ece467681122
+
+RETURNED_ROOT_STAGE is exactly what `stage` prints; it must be retained if `check` or `apply` fails. Stage and check change nothing; only apply does, after repeating every check. I have run none of these. This needs the operator's own attended execution, since it's root-owned and not something a seat does.
+
+If you want these in the one-pasteable-line, hash-checked runbook form for Rod, tell me the exact format you want and I'll produce it; otherwise I'll leave the packaging to you per your rule that every operator act routes through you.

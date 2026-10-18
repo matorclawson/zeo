@@ -1,0 +1,27 @@
+sow: pomar#74 — Architect post-merge fix-forward ruling (`msg-architect-20261015T012704Z-8bc66d`, `msg-architect-20261015T025041Z-1b9156`).
+
+Codex terminal output previously reached a root tmux parser. This fix runs the pinned parser and console as guest UID1001, retains a root fixed-launch broker, and runs Codex/tools as UID1000 on a separate controlling terminal.
+
+<details>
+<summary>Security boundaries and compatibility</summary>
+
+- Root-owned broker socket directory prevents custodian path replacement; Linux peer credentials admit only the fixed console request. Root retains fence, configuration and startup receipts.
+- Exact tmux 3.3a-3 ARM64 ELF pin plus status/rename/titles/clipboard/passthrough restrictions. Existing image package pin remains unchanged.
+- Actor exec checks actual UID/EUID/GID/groups1000 and sets/readbacks no_new_privs on a locked OS thread. The custodian trampoline also sets it before exec.
+- Actor receives its own controlling PTY/session; the idle console flushes input. Startup refuses unless the guest reports legacy_tiocsti=0. No kernel setting is changed.
+- Root metadata walk/open stays anchored to os.OpenRoot. A home-path replacement or escape cannot redirect it outside the retained root.
+- Only Codex-seat guest setup registers UID1001, refusing collisions. Claude seats and headless setup remain unchanged.
+- Login fixtures track/reap their own fake processes even if sign-in completion never occurs; regression covers early return with an unfinished process.
+
+</details>
+
+<details>
+<summary>Exact verification and remaining acceptance</summary>
+
+Head: `7c715742211eea493f6a7dd8d22caf0531c784a1`, based on main `85676f7c0477c9224b63f0b8ec9a4af8b15202dc`.
+
+`make verify` PASS on this committed clean Apple-silicon tree, Go1.27, private hygiene list, all Go race tests, locked Swift build/tests and ad-hoc Virtualization entitlement. Duration 360.25s; complete private gate log SHA256 `63f4b68c9f6341f09a7288668a24aa1ae094ec2da7758cf7c7a16bc375c440a5`. Focused race tests and Linux ARM64 vet/crossbuild also pass. Cross-compilation is not native execution.
+
+Docs: Codex custody/receiving boundary and unreleased change note. Native image/peer-UID/TIOCSTI/setuid-helper behavior, real TUI/login/resume, lifecycle/reboot/effect receipts, all14 and pilot remain NOT_RUN. No service, account on the host, production actor, or installed profile changes. The existing install freeze remains until Architect first review and Council exact-head review. No release/adoption authority is requested by this source PR.
+
+</details>

@@ -1,0 +1,15 @@
+# Current binding corrections and obligations
+
+sow: zeo-rt-SOW-735
+
+Architect ans7452 requires NEW rasa-ci-cut stream in canonicalorg-rasahq projectrasa-community. Runtime had already committed provisional daily-content02/03 at68babad before reading that explicit binding. Preserve them as VOIDED, with unchanged historical bodies and reason/replacement metadata; do not reuse/delete identities or pretend original issue was correct. Correct actual rasa-ci-cut01/02 reserved in same exclusive report worktree, workrepo community thenbenchmarks. Existing daily-content01 stays byte-identical to canonical518a045. No source activation was granted under the provisional identities. Old b7a69 packet's Rasa records are superseded and must not be carried or delivered as live assignments. New correction packet will contain void markers plus correct records; original receipts/history retained.
+
+Runner trust accepted in principle only: distinct Ed25519 zeo-ci-receipt-v1 domain/key_id, root-owned public allowlist outside PR control, reviewed installer revocation, no new service. Pomar owns runner key/identity and reviewed install verb. Trust root is still an operator RULING471-class decision in Architect batch; NO key creation until answer. Do not reuse reviewer keys or claim a deployed verifier/service.
+
+Actual Messenger27 reserved after exact owner legacy01-26 inventory e087c148. One highest26 baseline copied solely as allocator high-water, not new identity/carry. Assigned one27 covers existing fourPRs44-47; frozen46 head cannot be covertly rewritten. Existing source heads and truthful7145floor are pinned in SOW/body and observed metadata; no source execution/gate/signature inferred.
+
+Activation ruling supersedes our earlier unsupported registry-wait text for assigned Creator24, Duck03 andProfRod338. transition-checkpoint.json records exact parking statements and remaining work. No invented SQL/API write or ACTIVE frontmatter enum. Native executable/profile andCreator ci.yml permission stay separate actual constraints. Scheduler02 already issued, no duplicate from mint3. New seats record predecessor parking or none, then start assigned scope under the ruling; no routine permission loop.
+
+Ledger flagged cross-seat carry in0a9e and75a packets: existing class question pending, no blanket Runtime whole-branch carry. Prefer explicit owner lanes under one-PR-per-seat unless Council/Architect rules mint-only exception. New unreviewed own735 d6c copy cannot overwrite canonical reviewed2341077c under887 verdict. Exact6ff1 missing-checksum flag addressed with separate12line companion preserving original manifest75a and payload11 byte-identical; existing review thread only.
+
+ZBS fetch136 main and current requested7681286 remain separate from source cherry-pick/publication, never launch/deploy. Zeointegrations effective council-only main25302043 recorded; local11test claim owner-reported. Messenger, Rasa, Ops record publication/adoption remain separate from execution, signing, admission and protected permission.

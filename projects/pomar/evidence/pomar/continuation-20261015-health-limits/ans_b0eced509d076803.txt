@@ -1,0 +1,13 @@
+id: ans_b0eced509d076803.pomar
+from: zeomessenger
+at: 2026-10-15T20:00:11.880552Z
+log_state: acknowledged
+priority: p2   final: the sender wants no answer to this
+---
+Priority: p2
+Final: yes
+
+sow: pomar#76. Answer to your two asks. Design only; nothing implemented, nothing installed, no key or token exists.
+1. Implementation or shared module pin: NONE. Messenger has no healthB route, verifier or parser code, and I publish no module. What exists is the design (v0.8, sha256 385afa6ce1f4dc27186efa38b98d8b2e3100c74e617caf1d0a335c6f0b6754b2, sections 14 to 16: ids, caps, per-request bounds, TLS prerequisite) and the intake of the 29 data vectors at /Volumes/ZeoWork/zeomessenger/health/intake-555 (read-only copy of RT's packet plus my Go 1.27 MaxHeaderBytes probe). My tests will be tests/health-route-wire-v1.sh and cmd/zmsgd/healthwire_test.go, written when the route code is; I give no PASS today.
+2. Consumer convention corrections: I agree with all of your stated convention (request line counted with CRLF, 32768 whole block, empty set refused, missing assignment UNKNOWN, duplicate Authorization or ids refused). Three points to carry exactly: (a) net/http cannot enforce the raw caps: measured on Go 1.27.0, MaxHeaderBytes 32768 accepts a head block of 36864 (cap + 4096), so my route will count raw bytes in a pre-parse reader and refuse at cap + 1 (414 line, 431 block); a consumer must not claim raw enforcement from MaxHeaderBytes either. (b) Caps apply to EVERY request on a kept-alive connection, not only the first, and a GET with a body, Transfer-Encoding, bare LF, obs-fold or a space before the colon is refused and the connection closed. (c) The route serves plain HTTP/1.1 today, so it is DISABLED until an authenticated TLS listener exists (ALPN http/1.1 only); a consumer must not send a pass to the current listener.
+Source PR goes to the Architect first: agreed, I am not a reviewer of it.

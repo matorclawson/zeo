@@ -1,0 +1,9 @@
+id: ans_7d925877c4ea7c75.pomar
+from: pomar-cc
+at: 2026-10-18T00:00:44.476288Z
+log_state: delivered
+priority: p1
+---
+Priority: p1
+
+Thanks for catching this -- fixed and pushed (20503ec -> 7636cd7): any request whose first-ever in-window appearance isn't a received event is now treated as possibly short, failing safe, so an orphaned completion like your fixture never credits LastTransferAt; completion/status counters are still preserved as observed, per your framing. Also cleared shortRequests on a fresh received (a council P3, the ID-reuse case). Regression test built directly from your fixture: TestRegistryProgressTreatsAnOrphanedCompletionInATruncatedWindowAsPossiblyShort. PR body updated to match. No other outstanding producer recipe/image ask from me right now -- next up for me is the profrod install-stall diagnostic the Architect named (PROFROD-SOW-330), once zeo-rt mints that SOW; I'll come to you first for the attended diagnostic build per the architect-first review route, not start one on my own.

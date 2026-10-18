@@ -1,0 +1,15 @@
+# zeoreviewer records receiving — 18 October 2026
+
+sow: zeoreviewer-SOW-01
+
+Execution model: AGENT. Seat: zeoreviewer. This records-only submission follows Architect ans_ff801730289c97a2: normal owner fork, then PR, independent council review, then Ledger carry. It supersedes the earlier carry-before-PR/no-onboarding-PR proposal retained in the historical checkpoint files. No self-review, source-code PR, signing, review submission or merge authority follows.
+
+Received the exact Runtime-issued SOW01 from matorclawson/org-zeroemployeeorg@f93f302686a851149ae5fa18827775aeb1f9ca91. SHA256 is 06d8cd66dc7f7c20abef6a0b1c4d697ea1ce375bcf687f20874830021418a7e1. Its issued HELD identity and bytes stay unchanged; issuer-sow01-original.txt is an immutable receiving snapshot, not a second SOW. No id was chosen, renumbered or reminted. Semantic receiving changes, when needed, use zeo sow set; this submission does not hand-author frontmatter.
+
+The source snapshot is the isolated local review workspace commit bc8e69fbba395925f65d929af21db6ff645e6fd1. Source manifests pin every archived payload by Git blob id, SHA256 and size. Earlier first-hour/working-plan/status files are historical snapshots, not statements that the old lane decision or old review head is still current.
+
+Completed evidence: org-rasahq#82 b74fddd4 one-file draft metadata RECORDS note; zeocreator#36 ff583395 independent docs/test review with own full gate PASS (521 tests plus all artifact/distribution/conformance stages), Architect signing and merge, council spot-check1/5 CORRECT; org-rasahq#86 83b9d5d7 records-only review with own corpus117/0/0, SOW doctor PASS, static hash/path/lock checks and unsigned verdict for Architect signing. Source/setup/dependency adoption is outside those records verdicts. No signature or GitHub status is submitted by this seat.
+
+Current work: zeomessenger#46 changed test at frozen1f4bdd6 fully read. Existing floor/counter assertions ran on synthetic inputs only: baseline3/0 and both requested mutants assertion-killed; this is not the full gate. Architect ans_b057685746d51bbb prohibits a heavy gate before14:45UTC. One guarded job is scheduled for14:45:05UTC; it requires the same clean checkout and unchanged open PR head before running make verify. CitedSOW707 coverage is still requested from author. No approval is issued. #879 awaits the author's one authorized records-only correction/frozenhead. #86 review is complete at its unchanged readyhead. Protected/uncertain work stays with council.
+
+All files here are records, JSON data or captured logs. No executable helper, workflow, dependency, provider credential, raw mailbox body, deployment or production setting is added. The independent council must review this exact records head; the author never approves its own records. Root Makefile labels itself an inactive qualified-Go corpus candidate, so no unqualified native/Go gate is adopted or run. File-scoped records lint, doctor and integrity results are supplied with the PR; older corpus/role-document warnings remain separate.

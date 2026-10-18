@@ -1,0 +1,11 @@
+sow: pomar#68
+
+When an environment is execution_unknown, revoking or launching, `seat stop` currently prints that it is not running and exits0. This can be mistaken for a confirmed stop. The command now refuses uncertain, unstarted, malformed or unrecognized phases with exit1 and the observed phase, without issuing another owner mutation or retry. Confirmed stopped/fenced/retired snapshots and the original running stop operation retain their behavior.
+
+<details><summary>Qualification and remaining lifecycle gaps</summary>
+
+Exact head: `b634ce2eceed2d1373f217271b9377856fc3cbb2`, stacked on provider source84620f80 (draftPR130). Full native make verify passed including17-entry private hygiene, allGo race/vet/shim and68Swift tests. Exact log SHA256: `330b7a076a64efb09823af49fe1338264518a62970b7caea9a9acd822cc07520`. Each refused phase is exercised twice against the same original environment/records; negative API fixtures prove no owner mutation or retry record, and existing running-stop coverage stays green.
+
+Fixes the CLI false-success findingH2 only. Re-adopted helper watching, refusal disposition, reboot/reconcile commands, actual guest TUI replay and Codex seat/profile/capacity acceptance remain separate. No source-only check establishes a stopped live seat. No account, service, permission, job, tag, release, process signal or move occurred. Draft for Architect first review; no ready-merge claim.
+
+</details>
