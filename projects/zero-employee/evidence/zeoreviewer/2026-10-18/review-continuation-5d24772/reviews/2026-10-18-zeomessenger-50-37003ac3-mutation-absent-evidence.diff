@@ -1,0 +1,11 @@
+--- original/bin/zmsg
++++ mutated/bin/zmsg
+@@ -868,7 +868,7 @@
+         # file) is reported as a route that was established and is now lost (zeomessenger-SOW-28).
+         if [ ! -r "$REQLOG" ]; then detail="NO WAKE ROUTE (history unknown: the request log cannot be read); $detail"
+         elif [ ! -e "$pf" ] && [ ! -e "$af" ] && [ -z "$at2" ] && [ -z "$(awk -F'\t' -v s="$s" '$1==s' <<< "$codexmap")" ]; then
+-          detail="NO WAKE ROUTE (no evidence of any route here; earlier history unknown); $detail"
++          detail="NO WAKE ROUTE (never had one); $detail"
+         else detail="NO WAKE ROUTE (earlier route evidence found, now lost); $detail"; fi
+       fi
+       # Over HALF the REST limit is flagged (the Architect, accepting the paged inbox's deferral): above the whole of

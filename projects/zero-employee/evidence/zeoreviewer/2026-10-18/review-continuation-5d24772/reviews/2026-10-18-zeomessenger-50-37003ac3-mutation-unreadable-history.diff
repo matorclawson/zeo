@@ -1,0 +1,11 @@
+--- original/bin/zmsg
++++ mutated/bin/zmsg
+@@ -866,7 +866,7 @@
+         # prove a route never existed, so with NO evidence at all the history is reported as UNKNOWN, and when the
+         # request log cannot be read it is unknown too; earlier evidence (a stale pid, an old poll, an old attention
+         # file) is reported as a route that was established and is now lost (zeomessenger-SOW-28).
+-        if [ ! -r "$REQLOG" ]; then detail="NO WAKE ROUTE (history unknown: the request log cannot be read); $detail"
++        if [ ! -r "$REQLOG" ]; then detail="NO WAKE ROUTE (earlier route evidence found, now lost); $detail"
+         elif [ ! -e "$pf" ] && [ ! -e "$af" ] && [ -z "$at2" ] && [ -z "$(awk -F'\t' -v s="$s" '$1==s' <<< "$codexmap")" ]; then
+           detail="NO WAKE ROUTE (no evidence of any route here; earlier history unknown); $detail"
+         else detail="NO WAKE ROUTE (earlier route evidence found, now lost); $detail"; fi

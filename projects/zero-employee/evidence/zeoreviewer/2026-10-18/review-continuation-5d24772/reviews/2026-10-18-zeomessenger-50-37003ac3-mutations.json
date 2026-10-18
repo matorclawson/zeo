@@ -1,0 +1,100 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "source_sow": "zeomessenger-SOW-28",
+  "source_head": "37003ac355290fded76ea9aba2a94645543c4af6",
+  "scope": "Own isolated synthetic assertion mutation checks only; no full gate or source approval",
+  "preparation_exception": "First live-route mutation NOT_APPLIED: scratch matcher indentation did not match; no test ran and no kill credited. Corrected matcher adds forbidden text to all routes; preserved four completed mutants and control without rerunning.",
+  "cases": [
+    {
+      "case": "control",
+      "exit_code": 0,
+      "elapsed_seconds": 12.339,
+      "started_at": "2026-10-18T22:21:26.745301+00:00",
+      "log": "/Volumes/ZeoWork/tmp/zeoreviewer/zeomessenger-50-37003ac3-review-run/mutations/control/doctor.log",
+      "log_sha256": "4d9e80fd6879ec32aceb9babfccc23d460ea4972b2c69e4c2c30d4e76008c90a",
+      "failures": [],
+      "expected_assertion": null,
+      "outcome": "CONTROL_PASS",
+      "resumed_without_rerun": true
+    },
+    {
+      "case": "lost-evidence",
+      "exit_code": 1,
+      "elapsed_seconds": 12.53,
+      "started_at": "2026-10-18T22:21:39.087222+00:00",
+      "log": "/Volumes/ZeoWork/tmp/zeoreviewer/zeomessenger-50-37003ac3-review-run/mutations/lost-evidence/doctor.log",
+      "log_sha256": "8dbf78dfa00f3fee3212150e5a941e0d24de8e5fff6b401b1ba74bb28bf69d8e",
+      "failures": [
+        "FAIL a seat that polled long ago reads 'earlier route evidence found, now lost'",
+        "FAIL a seat with a stale pid file reads 'earlier route evidence found, now lost'"
+      ],
+      "expected_assertion": "a seat that polled long ago",
+      "outcome": "KILLED",
+      "resumed_without_rerun": true
+    },
+    {
+      "case": "absent-evidence",
+      "exit_code": 1,
+      "elapsed_seconds": 12.842,
+      "started_at": "2026-10-18T22:21:51.621182+00:00",
+      "log": "/Volumes/ZeoWork/tmp/zeoreviewer/zeomessenger-50-37003ac3-review-run/mutations/absent-evidence/doctor.log",
+      "log_sha256": "e63e385c91e1d229031aa72c2dd93361b01ce85adde62ceb79de512694f7fe47",
+      "failures": [
+        "FAIL a seat with no evidence at all reads 'no evidence of any route here; earlier history unknown', never 'never had one'"
+      ],
+      "expected_assertion": "a seat with no evidence at all",
+      "outcome": "KILLED",
+      "resumed_without_rerun": true
+    },
+    {
+      "case": "unreadable-history",
+      "exit_code": 1,
+      "elapsed_seconds": 14.073,
+      "started_at": "2026-10-18T22:22:04.466672+00:00",
+      "log": "/Volumes/ZeoWork/tmp/zeoreviewer/zeomessenger-50-37003ac3-review-run/mutations/unreadable-history/doctor.log",
+      "log_sha256": "692ab591bd61402736017ebcd445f3edc48826455e9656390b5d8542778a4968",
+      "failures": [
+        "FAIL with an unreadable request log the history is UNKNOWN, not 'no evidence' and not 'lost'"
+      ],
+      "expected_assertion": "with an unreadable request log",
+      "outcome": "KILLED",
+      "resumed_without_rerun": true
+    },
+    {
+      "case": "footer-delivery",
+      "exit_code": 1,
+      "elapsed_seconds": 11.675,
+      "started_at": "2026-10-18T22:22:18.543056+00:00",
+      "log": "/Volumes/ZeoWork/tmp/zeoreviewer/zeomessenger-50-37003ac3-review-run/mutations/footer-delivery/doctor.log",
+      "log_sha256": "fb40b226abf712b4367efac9c0998583ea350984e1e3f5ec9631c547b0557e76",
+      "failures": [
+        "FAIL the footer says mail is stored and delivered either way"
+      ],
+      "expected_assertion": "the footer says mail is stored and delivered either way",
+      "outcome": "KILLED",
+      "resumed_without_rerun": true
+    },
+    {
+      "case": "live-route-guard",
+      "exit_code": 1,
+      "elapsed_seconds": 15.468,
+      "started_at": "2026-10-18T22:22:56.245478+00:00",
+      "log": "/Volumes/ZeoWork/tmp/zeoreviewer/zeomessenger-50-37003ac3-review-run/mutations/live-route-guard/doctor.log",
+      "log_sha256": "bf47fa1e9948b0d9bea082f996b6a58e142b18c9f24998ab90d7dca86adff707",
+      "failures": [
+        "FAIL a seat that polled long ago reads 'earlier route evidence found, now lost'",
+        "FAIL a seat with a stale pid file reads 'earlier route evidence found, now lost'",
+        "FAIL a seat with no evidence at all reads 'no evidence of any route here; earlier history unknown', never 'never had one'",
+        "FAIL a seat with a live route has no NO WAKE ROUTE text",
+        "FAIL with an unreadable request log the history is UNKNOWN, not 'no evidence' and not 'lost'"
+      ],
+      "expected_assertion": "a seat with a live route has no NO WAKE ROUTE text",
+      "outcome": "KILLED"
+    }
+  ],
+  "post_head": "37003ac355290fded76ea9aba2a94645543c4af6",
+  "post_status": "",
+  "complete": true,
+  "observed_at": "2026-10-18T22:24:07.213764+00:00",
+  "control_header_qualification": "Original shared log template says copy intentionally mutated; control bin/zmsg is actually unmodified and byte equality is independently checked here."
+}

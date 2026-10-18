@@ -1,0 +1,11 @@
+--- original/bin/zmsg
++++ mutated/bin/zmsg
+@@ -915,7 +915,7 @@
+       echo "${nnr:-0} seat(s) with no evidence of a live route; ${nun:-0} of them hold urgent unread mail or could not be read"
+       [ "${nunk:-0}" = 0 ] || echo "UNKNOWN: ${nunk} seat(s) whose inbox could not be read -- a store problem looks like this, never like zero"
+       [ -n "$big" ] && echo "inbox --all is over half the REST limit for: $big"
+-      [ "${nun:-0}" = 0 ] || echo "UNREACHABLE means no evidence of a live route was found, not that the seat is dead: a session busy in one long turn shows none until its next Stop. Mail to the seat is stored and delivered either way; with no wake route an idle seat only sees it at its next hook or poll. The last sign of life is in each line."
++      [ "${nun:-0}" = 0 ] || echo "UNREACHABLE means no evidence of a live route was found, not that the seat is dead: a session busy in one long turn shows none until its next Stop. Mail is not delivered; with no wake route an idle seat only sees it at its next hook or poll. The last sign of life is in each line."
+     fi
+     [ "${nun:-0}" = 0 ] || exit 6
+     exit 0;;
