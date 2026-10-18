@@ -5,10 +5,10 @@ n: 86
 rev: 2
 schema_rev: 17
 created: 2026-10-17
-updated: 2026-10-17
+updated: 2026-10-18
 supersedes: 85
 requested_by: "operator directive 2026-10-17 and Architect ans_569667318dcc0006; Runtime actual mint144e901e"
-status: PROGRESS
+status: HELD
 lifecycle: SELF-CORRECTION
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
@@ -19,6 +19,7 @@ branch: pomar/health-read-limits-20261015
 last_host: ENG-UK-0006
 last_head_sow_repo: 5958189ab9d3bf47430e0583488bcb7eeccdc984
 last_head_work_repo: 94d80e610ede5238e5c898157274bdece4163957
+done_when: "Original producer diagnosis, Ubuntu venue qualification and owner receiving are evidenced before any execution; unfinished scope remains HELD under the issued87 exclusive transition"
 restaufwand: 14
 next_three_acts:
   - "Repair the record-chain carry condition and hash-bound lint supersession; keep old records unchanged except the explicit reference replacement"

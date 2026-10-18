@@ -5,10 +5,10 @@ n: 85
 rev: 1
 schema_rev: 17
 created: 2026-10-17
-updated: 2026-10-17
+updated: 2026-10-18
 supersedes: 84
 requested_by: "Operator/Architect urgent2026-10-17; direct producer-owner cooperation with POMAR-CC on PROFROD-SOW-330"
-status: ACTIVE
+status: HELD
 lifecycle: SELF-CORRECTION
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
@@ -28,6 +28,7 @@ next_three_acts:
 ledger:
   - claim: original-attended-read
     state: FINDING
+    commit: rodriveracom/org-zeroemployeeorg@424ddf1988747bb48af5d22c0216d77b22e4d00c
     check: "Actual root0444 stable8791B aggregate9f06bfce retained17Oct; Architect reports16Oct21:46 once-only run. All18handlerscomplete,4early14late; handlercompletion does not establish clientdelivery or guestphase"
   - claim: producer-repair
     state: HELD
