@@ -1,0 +1,47 @@
+{
+  "sow": "zeoconnect-tools-SOW-01",
+  "source_head": "e172fcf9b8fa96ee8ec1c3bd6e8de578eae9612c",
+  "scope": "descriptive acceptance cases for maintainer-owned future behaviour-preserving refactor; not implemented tests",
+  "cases": [
+    {
+      "id": "invalid-or-unadmitted-device",
+      "source": "app/api/application.py device dependency before wrapped handler",
+      "expected": "Preserve existing authentication/device-admission refusal and do not enter provider execution; do not claim the inner audited wrapper runs when its dependency did not resolve"
+    },
+    {
+      "id": "operation-grant-refusal",
+      "source": "@audited invoke wraps operation-grant check inside invoke_operation",
+      "expected": "Once device dependency resolves, append attempt before inner operation admission; append refused outcome on denied operation; kernel/provider dispatch never runs"
+    },
+    {
+      "id": "attempt-write-unavailable",
+      "source": "audited begin raises HTTP503 if invocation_log.attempt raises",
+      "expected": "No inner operation or provider call; fixed service-unavailable response; no fallback to unrecorded dispatch"
+    },
+    {
+      "id": "confirmed-outcome-append-failure",
+      "source": "audited finish catches append error; handler answer preserved",
+      "expected": "Preserve actual confirmed API/kernel result; an audit attempt without an outcome follows existing in_progress-to-unknown activity aging. Do not rerun provider or relabel actual success as failed_safe"
+    },
+    {
+      "id": "exact-kernel-replay",
+      "source": "audited invoke is per HTTP call; MemberBroker owns recorded exact replay",
+      "expected": "Preserve a new per-call audit attempt/outcome while returning recorded kernel result with no provider call; do not create a second kernel execution or conflate audit attempt id with execution id"
+    },
+    {
+      "id": "approval-required-and-resume",
+      "source": "_outcome_of maps approval_required and records approval execution id",
+      "expected": "Attempt/outcome recorded for each request; owner approves exact browser preview; identical request/key resumes same kernel invocation; component or MCP confirmation creates no approval"
+    },
+    {
+      "id": "provider-call-uncertainty",
+      "source": "outcome_of maps CustodyProviderCallFault and unknown exceptions to unknown",
+      "expected": "Retain uncertain outcome and reconciliation on same canonical request/key; do not report failed-safe or create a new invocation merely because transport cancelled/timed out"
+    },
+    {
+      "id": "rest-stdio-parity",
+      "source": "maintainer shared-application-service prerequisite; existing hosted client for first MCP boundary",
+      "expected": "Extract shared policy without copying/reordering admission or recording; stdio uses member client, no second provider path, audit trail, credential store or new network authentication surface"
+    }
+  ]
+}

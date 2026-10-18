@@ -1,0 +1,103 @@
+{
+  "sow": "zeoconnect-tools-SOW-01",
+  "kind": "static source and synthetic grammar comparison; not runtime/provider conformance",
+  "component_design": {
+    "head": "21b861dc882b85e9da5a2a745f7a68b07a40bde3",
+    "sha256": "d4dc3d1dba386132801c0048d41790f4f70c50cbc60c6eb5ca548a5806680cbe"
+  },
+  "broker_head": "d4dcbe8906479b7f339da3c0c356b160d9c51e98",
+  "source_files": {
+    "app/connectors/gmail.py": "2522ae2bef1cd841000a052c25673719364cfdc7b42b220dfb7bffdbd596178c",
+    "app/connectors/newsroom_registry.py": "94da76b598467813229b69659b5bf4ff8474519d3d91eb239675565f38b5060d",
+    "app/broker/member.py": "29b60bda8b705650d030768d297f4127606094776822fb7ef4b99fc67601d3d2",
+    "app/broker/artifacts.py": "ac3b2e11bea895d8c9d54971fe1aed7716002275114e6273933015e3fc4f3dbf",
+    "app/fence.py": "42582ae8356b84fcc6e44078fc6e7716c30f7a351a01bdb3c78512e330f0ddb3",
+    "app/api/application.py": "df01134ae10b59d088e48ed715934d4bba3004614789cda6d04ddbf9a62daeea"
+  },
+  "synthetic_owner_ref_checks": [
+    {
+      "value": "observation-00000000-0000-4000-8000-000000000000",
+      "fits": true
+    },
+    {
+      "value": "execution-00000000-0000-4000-8000-000000000000",
+      "fits": true
+    },
+    {
+      "value": "apr_00000000-0000-4000-8000-000000000000",
+      "fits": true
+    },
+    {
+      "value": "art_00000000-0000-4000-8000-000000000000",
+      "fits": true
+    },
+    {
+      "value": "zeo-observation-artifact:v1:00000000-0000-4000-8000-000000000000",
+      "fits": true
+    },
+    {
+      "value": "observation-refused",
+      "fits": true
+    },
+    {
+      "value": "execution-refused",
+      "fits": true
+    }
+  ],
+  "known_operation_id_checks": [
+    {
+      "value": "google.gmail.labels.list",
+      "fits": true
+    },
+    {
+      "value": "google.gmail.messages.read_page",
+      "fits": true
+    },
+    {
+      "value": "hubspot.newsletter.create_draft",
+      "fits": true
+    },
+    {
+      "value": "kit.newsletter.create_draft",
+      "fits": true
+    },
+    {
+      "value": "kit.newsletter.inspect_draft",
+      "fits": true
+    }
+  ],
+  "connector_revision_checks": [
+    {
+      "value": "google.gmail.newsroom@1",
+      "fits_owner_ref": false
+    },
+    {
+      "value": "hubspot.newsroom@1",
+      "fits_owner_ref": false
+    },
+    {
+      "value": "kit.newsroom@2",
+      "fits_owner_ref": false
+    }
+  ],
+  "gmail_cursor_declared_max_characters": 1000,
+  "synthetic_cursor_checks": [
+    {
+      "case": "base64 punctuation",
+      "characters": 6,
+      "fits": true
+    },
+    {
+      "case": "256 ASCII",
+      "characters": 256,
+      "fits": true
+    },
+    {
+      "case": "257 ASCII",
+      "characters": 257,
+      "within_Gmail_cursor_field_length": true,
+      "fits": false
+    }
+  ],
+  "note": "No actual retained provider cursor or credential inspected; no SDK or application module imported. Numeric connection_revision fits owner-ref; it is distinct from connector_revision containing @."
+}
