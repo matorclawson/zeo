@@ -30,6 +30,19 @@
 > and sows-home cells now name `rodriveracom/org-zeroemployeeorg`, this repo's actual remote;
 > `zeroemployeeorg/org` stays as its earlier name. Nothing else in this file changed.
 
+> **2026-10-17 (ZEO-LEDGER, records, on the Architect's order after the operator's decision
+> `DECISION-repo-renames-go-v1/v2-2026-10-17`):** GitHub repository renames, ids unchanged, the
+> old names redirect: `rodriveracom/zero-employee` -> `zeoruntime`; `zeobroadcastingstudio` ->
+> `dt-broadcastingstudio`; `zeobroadcastingstudio-assets` -> `dt-broadcastingstudio-assets`;
+> `zeonewsroom` -> `dt-newsroom`; `ducktyper` -> `dt-animationstudio`; `ducktyper-visuals` ->
+> `dt-animationstudio-visuals`; `ducktyper-assets` -> `dt-animationstudio-assets`;
+> `zeroemployeeorg/ffmpeg-zeo` -> `dt-ffmpeg`; `zeroemployeeorg/quackvideo` -> `dt-video`
+> Not renamed yet:
+> `zeo-site`, `zeocreator`, `zeo-operator`. Historical SOWs, rulings and the PROJECT FOLDER names
+> (`projects/zero-employee/`, `projects/ducktyper/`) keep the names they were written under: a
+> folder is not a repository. The same day the operator archived 146 legacy repositories
+> (record: `projects/zero-employee/handover/REPO-ARCHIVE-PASS-2026-10-17.md`).
+
 ## The convention (operator-ruled 2026-07-19)
 Each GitHub org carries an **org/** repo holding ALL sows, rulings, charters, and
 governance artifacts for that org's repos. The org/ repo is the coordination substrate;
@@ -47,7 +60,7 @@ code repos hold code. STRUCTURE RULE (operator-ruled 2026-07-19, executed 0c516e
 | sows home | rodriveracom/org-zeroemployeeorg · git@github.com:rodriveracom/org-zeroemployeeorg.git (earlier: zeroemployeeorg/org) | old sovereignagents-sows frozen locally as sovereignagents-sows-RETIRED (deletion pending, verified GM-TOPO-16 [5]); org itself renamed sovereignagents -> zeroemployeeorg (operator, 2026-08-17) |
 | docs-sort | promoted to **zero-employee/** project; chain at projects/zero-employee/sow/docs-sort/ (nested 0c516ef, operator-ruled 2026-07-19: under a project sow/ ONLY stream directories - the flat interim was the anachronism) | RULING-026/027 |
 | org-scope acts | top-level **ruling/** forward-only | projects/ducktyper/ruling/ paths remain valid history |
-| ducktyper engine | zeroemployeeorg/ducktyper (né sovereignagents/ducktyper, né sovereignagents-platform) · /Users/riverar/repos/profrodai/sovereignagents/ducktyper | transfer to ducktyper-ai DEFERRED behind arch-sep extraction (R-G4); its own `@sa/`-scoped imports are a SEPARATE later refactor to `dt`, explicitly deferred (operator, 2026-08-17) |
+| ducktyper engine | rodriveracom/dt-animationstudio (renamed 2026-10-17 from ducktyper, id unchanged; earlier zeroemployeeorg/ducktyper, né sovereignagents/ducktyper, né sovereignagents-platform) · /Users/riverar/repos/profrodai/sovereignagents/ducktyper | transfer to ducktyper-ai DEFERRED behind arch-sep extraction (R-G4); its own `@sa/`-scoped imports are a SEPARATE later refactor to `dt`, explicitly deferred (operator, 2026-08-17) |
 | quackverse | zeroemployeeorg/quackverse (né sovereignagents/quackverse) · /Users/riverar/repos/profrodai/sovereignagents/quackverse | three stream worktrees physically remain under ducktyper-ai/ (functional; cosmetic move optional) |
 | new-SOW identity | sow_repo: zeroemployeeorg/org · sow_worktree: /Users/riverar/repos/profrodai/sovereignagents/org (fossil path) | migrate emits these per RULING-023 A2 |
 | zeocreator | zeroemployeeorg/zeocreator (né profrodai/zeocreator; transfer observed between 2026-09-10 and 2026-09-26) · /Volumes/AIPEMedia1/code/zeroemployeeorg/zeocreator | records: projects/zeocreator/sow/zeocreator/ on records/zeocreator; seat: zeocreator (#795); do not recreate profrodai/zeocreator — it would break the GitHub redirect. Row as proposed in ZEOCREATOR-SOW-02 §3; added by ZEO-LEDGER as integrator, council ruling org 795 6069754402 C8 |

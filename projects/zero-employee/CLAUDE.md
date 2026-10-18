@@ -4,7 +4,7 @@
 
 ## Project Context
 
-- **Repository:** `zero-employee`
+- **Repository:** `zeoruntime` (renamed from `zero-employee` on 2026-10-17, id unchanged; this project keeps its folder name `zero-employee`)
 - **Institutional Knowledge:** `projects/zero-employee/`
 - **Workstreams Directory:** `sow/`
 

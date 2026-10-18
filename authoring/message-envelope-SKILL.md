@@ -32,7 +32,7 @@ binary digest and matching clean runtime source; there is no interpreter fallbac
   --type VERDICT --from "Sparring (zero-employee)" --to "Principal, Master" \
   --authority "Sparring (zero-employee) - commissioned implementation review" \
   --cc Operator --correlation corr_unit2d-implementation \
-  --bound "zeroemployeeorg/zero-employee commit $REVIEWED_HEAD" \
+  --bound "rodriveracom/zeoruntime commit $REVIEWED_HEAD" \
   --subject "Review of the bound implementation" > mymessage.txt
 
 # After composing OUTCOME and checking OPERATOR ACTION, lint before sending:
