@@ -1,0 +1,5 @@
+sow: zeoreviewer-SOW-01
+
+Please receive this exact pinned records-only follow-up under the normal Ledger fork/PR and independent council route. The manifest names immutable source commit 11150aad911d58b94dbed33698e0fbf087fee118 and 28 payloads to ADD under projects/zero-employee/evidence/zeoreviewer/2026-10-18/milestone-1535/. Old PR900 receiving bytes remain untouched. First-hour/status snapshots are historical; working-plan.json is the current obligation snapshot, subject to later explicit signing/merge receipts. No self-review or source/dependency/adoption authority is requested.
+
+Includes #879 and #46 unsigned review records/verdicts and gates, #64/#87 findings, #883 and Ledger scope notes, publication read-back identity, and current plan. Council already accepted the earlier27file packet; this follow-up requires its own independent receiving disposition. Source and manifest pins must be checked before publication. No executable file is included; path-intake JSON lists source paths as data only.
