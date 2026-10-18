@@ -1,0 +1,13 @@
+2c2
+< # api-push-zeomerger-v2.sh - v2: a root commit sends parents [], where v1 sent [""] and GitHub refused it with 422 before any commit or ref was written. v1 follows. api-push-zeomerger-v1.sh - api-push-recorder-v1.sh aimed at matorclawson/zeomerger, the fork, through gh-ledger-v13.sh, at the
+---
+> # api-push-zeomerger-v3.sh - v3 (2026-10-18): pins the council-cleared gh-ledger-v15.sh (sha256 4b0dc82a..., zc-ldg-gh-v15-4b0d-v1) by hash and re-checks a private copy, as api-push-records-v20.sh does; v2 pinned nothing and named gh-ledger-v13.sh. Nothing else changes from v2, which follows. api-push-zeomerger-v2.sh - v2: a root commit sends parents [], where v1 sent [""] and GitHub refused it with 422 before any commit or ref was written. v1 follows. api-push-zeomerger-v1.sh - api-push-recorder-v1.sh aimed at matorclawson/zeomerger, the fork, through gh-ledger-v13.sh, at the
+14c14,15
+< GHL=/Volumes/ZeoWork/tmp/zeo-ledger/gh-ledger-v13.sh
+---
+> GHL_SRC=${GHL_SRC:-/Volumes/ZeoWork/tmp/zeo-ledger/gh-ledger-v15.sh}; GHLSHA=4b0dc82a2c0d5899519982a7fef50075d796fbd795f52b7d0a4a1b6b87f16c5a
+> [ "$(shasum -a 256 "$GHL_SRC" | cut -c1-64)" = "$GHLSHA" ] || { echo "REFUSE: wrapper $GHL_SRC is not the approved v15 (sha256 $GHLSHA)"; exit 1; }
+20a22,24
+> cp "$GHL_SRC" "$TMP/gh-wrapper-v15.sh"
+> [ "$(shasum -a 256 "$TMP/gh-wrapper-v15.sh" | cut -c1-64)" = "$GHLSHA" ] || { echo "REFUSE: the private copy of the wrapper does not hash to the approved v15 (sha256 $GHLSHA)"; exit 1; }
+> GHL=$TMP/gh-wrapper-v15.sh

@@ -1,0 +1,4 @@
+1a2
+> # build-candidate-v9.sh - (v9, a fix of an instrument bug found 2026-10-17 on a chained candidate: the added-file list collected one diff per head, so a file added by an earlier head of a chain was listed once per later head; the validator counts a file once, so the strict graded-equals-listed check refused a clean candidate (zeroemployee chain: 700 lines, 176 distinct files, 176 graded). v9 de-duplicates the list with sort -u before linting; nothing else changes from v8.)
+125a127
+> sort -u "$D/added-md.txt" -o "$D/added-md.txt"

@@ -1,0 +1,42 @@
+---
+sow: "zeoapp"
+n: 190
+rev: "fd"
+supersedes: "fc"
+schema_rev: 17
+genre: "sow"
+project: "zeoapp"
+created: "2026-10-12"
+updated: "2026-10-12"
+requested_by: "zeoapp#189"
+status: "HELD"
+lifecycle: "DECISION-RECORD"
+issue_first: true
+sow_repo: "rodriveracom/org-zeroemployeeorg"
+sow_worktree: "/Volumes/AIPEMedia1/code/zeoapp-recovery-20261003/workspaces/org-zeoapp"
+work_repo: "matorclawson/zeoapp"
+work_worktree: "/Volumes/AIPEMedia1/code/zeoapp-recovery-20261003/workspaces/zeoapp-agent-cli-guards-20261012"
+branch: "zeoapp/agent-cli-guards-2026-10-12"
+last_host: "matormini"
+last_head_sow_repo: "880b980157b555c91ddc80339a069a46b4d4ec49"
+last_head_work_repo: "396631ebfc4ab886eec4b857d0323b2a06f789c4"
+publication_status: "LOCAL-PROVENANCE-ONLY; canonical governance/publication and Recorder acceptance NOT_RUN"
+next_three_acts: ["Observe only own queued396 gate to terminal; fix candidate findings without history rewrite.", "Publish fresh fork PR for Council LOWs/SDK/shim safeguards after concrete verification; route review to Council/Architect.", "Seek canonical intake through existing Ledger route; preserve remaining main-job/wait/hook/cache/authority gaps."]
+ledger: [{"claim": "Distributed App uses Developer ID plus notarisation; every released executable has its own identifier and shared signer-verifier", "state": "DESIGN", "check": "Operator direction recorded; exact shared v0/certificate custody and migrated App identities not implemented or exercised."}, {"claim": "PR78/79/80 source merged in mainb54e5d6e", "state": "VERIFIED_SOURCE", "check": "Independent Git ancestor and merge parent checks; prior native receipts remain exact-head only."}]
+open_questions: [{"id": "zeoapp#147#review", "status": "CLOSED", "q": "Architect independently verifies and source/contract APPROVEs exact4e410dc draft; native/serving remain separate and pending."}, {"id": "zeoapp#146#native", "status": "CLOSED", "q": "Exact4e focused Messenger and full window-free native PASS681.687947s; holder59979 normal release verified. GUI/live/principal remain separate."}, {"id": "zeoapp#146#export-owner", "status": "OPEN", "q": "Current owner ans_09b75340be52811c: export/v2 serving not built, waits on RT relay counter; Phase1 identity/enrollment/issuer unbuilt. export/v1 rev b is same-host attribution-only, no cross-seat capability. Separate merged source, supported serving and principal admission required."}, {"id": "zeoapp#141#issuer-owner", "status": "OPEN", "q": "Isolated issuer/enrollment/revocation owner and actual host/UID operator principal require council allocation."}, {"id": "zeoapp#141#token-contract", "status": "OPEN", "q": "Exact jointly adopted token/node schema, expiry/revocation/key ownership/replay and source fixtures pending."}, {"id": "zeoapp#138#hook-owner", "status": "OPEN", "q": "Recordscd6 needs Runtime bounded corpus/dependency closure and selected qualified governance route; no canonical publication."}, {"id": "zeoapp#126#GUI", "status": "OPEN", "q": "Current attended terminal/Metal usability and GUI verification pending."}, {"id": "zeoapp#123#actor-contract", "status": "OPEN", "q": "Council item10 actor authority allocation and adopted attachment/input-fence contract pending."}]
+---
+# First discovery source, actual merge and SDK qualification
+
+SOW189's first agentic slice is implemented: source b117223576b0e9103ecbaefd6a701fca66e1d7e2 adds the noninteractive read-only CLI, help/capabilities/doctor JSON, stable0/2/3 exits, five-command AGENTS entry and CLI tests in make verify. Local source/static/syntax checks PASS. Normal push went to matorclawson/zeoapp:zeoapp/agent-discovery-2026-10-12; fork-to-gold PR85 was created DRAFT with exact head/base and pending native status. First review request, exact patch/bundle and complete ten-row audit went to zeocouncil as directed; Architect was informed, no operator review question.
+
+At exact b117 on ENG-UK/zeobuild UID504, focused five CLI tests PASS; full make verify FAILED2. Overall180.056036s, full step177.111s, native receiptSHA2565ec1aa1a2ac45b021bbb7292e93be67040ae4e1e4fc1d34f5ca8b43bdc0b9bb4; five source hashes independently match Git. Holder76250 released normally result=exit:2 after3min. Standalone compiler selected CLT SDK27.2 while the renderer used pinned27.0. A tiny admitted import/driver probe reproduced the exact mismatch, holder2445 normally released exit1. Later standalone login probes selecting Xcode27.0 alone did not explain the job; the admitted probe did. Do not blame a changed SDK install or clear another seat's cache. The source diagnostic hypothesis patch was preserved and withdrawn pending evidence, then its SDK environment guard restored once the admitted probe confirmed the conflicting environment.
+
+Source ece279c964c627eb9bb90d89f68d3c6a3831bce1 adds SDKROOT mismatch diagnostics and regression. Retry selected existing Xcode27.1/SDK27.0 only in the child environment; installed SDKs/global selection/shared wrapper untouched. Exactece focused six CLI tests, doctor verify and full make verify PASS on ENG-UK under holder7027, normally released result=ok after11min. Full step674.920280583s; total676.407777834s; receiptSHA256d82d9c7dfe485e15c4cfc76b5bd8fff5a05eb0e277807cd7740e971deaea99ab; five hashes independently match. Source clean; two Swift workers, no App windows/launch, no connected acceptance. Gate includes development ad-hoc build signing; no production signing, installation or release. Earlier failure remains failure; ece receipt does not become an exactb117/merge634 gate.
+
+GitHub independently reports PR85 merged12:40:05Z as6347834a1a318232c12ec2e322ac55cb326c41cc at b117, before the ece qualification finished. Council ans_aa6e1a828291b93a returned static APPROVE atb117, SENSITIVE/DRAFT, zero blockers/four LOWs, explicitly did not see full gate; review text and record preserved. These states are distinct. Architect received the actual merge/gate discrepancy for disposition, with no assertion about which actor's authority caused it and no self-merge/revert/account/ruleset changes by this seat.
+
+Before observing the merge, a normal ece fork push recreated the just-finished source branch. Preserve that history and report it, not silently discard or force-rewrite it. Fresh follow-up workspace/branch zeoapp/agent-cli-guards-2026-10-12 starts from actual golden634. Cherry-pick7d6fe152 preserves the SDK correction (tree equivalent to ece at that stage), then9d78d56 addresses Council's four LOWs: stop the conflicting action; common dispatch/catalogue registry; extra failure/text/eligible probes; full output field maps. Source-only checks PASS. A focused candidate gate at9d FAILED2 before full verification: the bad-SDK test found Apple's python3 installation shim tried to request developer-tool installation before our CLI started. Holder51609 normally released after3s. That stderr and receipt are retained; helper window-policy flags are not proof that an OS installer window never appeared. No App window or GUI automation was intentionally launched, and no installer/process/window was stopped here.
+
+Current committed follow-up396631ebfc4ab886eec4b857d0323b2a06f789c4 uses the existing real pinned Xcode interpreter with isolation, returns structured3 if missing, validates SDK setting/tool installation before probes, and avoids installation shims. It retains field maps/registry/LOW coverage. Exact396 gate is in the ordinary bounded queue behind DuckTyper owner62421, no admission/PASS claimed yet; no peer interruption or alternate scheduler. Native helper/logs/receipts are separately indexed for each phase. SOW191 will record its actual tests and fresh PR once reviewable. New source work remains fork-prefixed; old origin helper unused, merged-prefix mistake is not repeated.
+
+The whole product still does not meet the end-to-end predicate: capture/delegation/disposition lack an agent surface; wait/resume, admission-aware committed hook and actual service/principal/actor interfaces remain separate gaps. Discovery improvements are not Runtime authority or live client acceptance. Existing cache/guard work remains preserved; agentic discovery precedes further small gap changes per directive. Canonical audit record_ref remains unavailable under the established records loader/governance blocker; records intake via zeo-ledger, not API/hook bypass. SOW190 fd supersedes189 fc, add-only LOCAL-PROVENANCE-ONLY; own patch/bundle/blob restore verifies recovery, canonical governance/push/Recorder NOT_RUN. NextSOW191 fe.
