@@ -1,0 +1,105 @@
+# sow: zeo-rt-review-SOW-02
+# Reviewer-owned bounded inert-data analysis. Never loads or executes supplied recipes.
+from pathlib import Path
+import json,tarfile,hashlib,subprocess,re,collections
+repo=Path('/Volumes/ZeoWork/zeo-rt-review/records-full')
+head='3207e2dfa84b7f5d85d151a46af8baa547e0e4eb';base='fe9f12f4a0785cee85bf45272778be7863d41dd4'
+prefix='projects/zero-employee/evidence/zeo-rt-ledger/zeo-rt-ledger-SOW-03-owner-e1-v1/'
+prior='projects/zero-employee/evidence/zeo-rt-ledger/zeo-rt-ledger-SOW-03-design-v3/'
+with tarfile.open('/Volumes/ZeoWork/zeo-evidence/zeo-rt-ledger/delegation-20261018/review3207/records-3207-e1-files.tar') as archive:
+ data={m.name:archive.extractfile(m).read() for m in archive.getmembers() if m.isfile()}
+git=lambda *a:subprocess.check_output(['git',*a],cwd=repo)
+assert git('rev-parse',head+'^').decode().strip()==base
+assert git('rev-parse',head+'^{tree}').decode().strip()=='91d7d7062b0e36c3d3ba1b46ab734d801c0ca4fb'
+assert sorted(git('diff','--name-only',base,head).decode().splitlines())==sorted(data)
+for path,raw in data.items():assert git('show',head+':'+path)==raw
+for line in data[prefix+'SHA256SUMS'].decode().splitlines():
+ h,name=line.split(None,1);assert hashlib.sha256(data[prefix+name.strip()]).hexdigest()==h
+owner=git('show','225ae29f38ad8f15dc0acc77c4944f1ed5e40f44:projects/zero-employee/evidence/zeo-rt/sow734-20261017/architect-reset-ledger03-owner-review-v1/owner-review.json')
+assert owner==data[prefix+'owner-review-225ae29f.json']
+fold=lambda s:s.translate(str.maketrans('ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'))
+safe=lambda s:isinstance(s,str) and re.fullmatch('[A-Za-z0-9][A-Za-z0-9_-]*',s) is not None
+
+def analyse(rows,actual):
+ # Derive contribution/hold events directly from the written N1/N2 rules.
+ declarations=collections.defaultdict(set)
+ for row in rows:
+  if row['chain'] and row['direct_chain_leaf'] and row['frontmatter']=='valid' and row.get('sow_kind')=='Scalar' and safe(row.get('sow_lexeme')):
+   declarations[row['chain']].add(row['sow_lexeme'])
+ for row in rows:
+  if row['chain'] and not declarations[row['chain']]:declarations[row['chain']].add(row['chain'].rsplit('/',1)[-1])
+ contributions=collections.defaultdict(list);holds=collections.defaultdict(set);counts=collections.defaultdict(collections.Counter)
+ def add(stream,n,path,kind):
+  key=fold(stream);contributions[key].append((n,path));counts[key][kind]+=1
+ def mark(names,path,reason):
+  for name in set(names):holds[fold(name)].add((path,reason))
+ ambiguous_positive=0
+ for row in rows:
+  physical=declarations.get(row['chain'],set());path=row['path'];filename=row['filename_stream'];digits=row['filename_digits']
+  affected=set(physical)|({filename} if filename else set());binding=[];ambiguity=None
+  if row.get('sow_present'):
+   decl=row.get('sow_lexeme') if row.get('sow_kind')=='Scalar' else None
+   if safe(decl):affected.add(decl)
+   if safe(decl) and fold(decl) in {fold(s) for s in physical}:
+    binding=[decl];affected={decl}|({filename} if filename else set())
+   else:ambiguity='declaration_not_bound_to_direct_chain_identity'
+  elif filename:binding=[filename];affected={filename}
+  elif len(physical)==1:binding=list(physical)
+  else:ambiguity='ambiguous_unbound_metadata_ordinal'
+  regular=row['mode'] in ('100644','100755')
+  if filename:
+   if not regular:mark([filename],path,'filename_nonregular')
+   elif len(digits)>5 or int(digits)<1:mark([filename],path,'filename_zero_or_overbound')
+   else:add(filename,int(digits),path,'filename_occupants')
+  if not row['chain'] or not path.endswith('.md'):continue
+  if not regular:mark(affected,path,'chain_nonregular');continue
+  if row['frontmatter']=='error':mark(affected,path,'malformed_frontmatter');continue
+  if row['frontmatter']=='none' or not row.get('n_present'):continue
+  lexeme=row.get('n_lexeme')
+  if row.get('n_kind')!='Scalar' or not isinstance(lexeme,str) or re.fullmatch('[0-9]{1,5}',lexeme) is None:
+   mark(affected,path,'unknown_or_invalid_n')
+   if ambiguity:mark(affected,path,ambiguity)
+   continue
+  ordinal=int(lexeme,10)
+  if not ordinal:
+   if filename:mark(affected,path,'numbered_zero_n')
+   continue
+  if filename and int(digits)!=ordinal:mark(affected,path,'filename_frontmatter_n_mismatch')
+  if ambiguity:
+   ambiguous_positive+=1;mark(affected,path,ambiguity);continue
+  for identity in binding:add(identity,ordinal,path,'metadata_occupants')
+ for key,value in actual.items():
+  candidates=contributions[key];maximum=max((n for n,path in candidates),default=0)
+  maxpath=min((path for n,path in candidates if n==maximum),default=None)
+  assert (value['observed_max'],value['observed_max_path'])==(maximum,maxpath),(key,'highwater')
+  assert value['filename_occupants']==counts[key]['filename_occupants'],(key,'filename count')
+  assert value['metadata_occupants']==counts[key]['metadata_occupants'],(key,'metadata count')
+  assert {(h['path'],h['reason']) for h in value['holds']}==holds[key],(key,'holds')
+  held=bool(holds[key]) or maximum>=99999
+  assert value['outcome']==('HOLD' if held else 'NUMERIC_FLOOR_AVAILABLE_NOT_TARGET_OR_RECEIVING_APPROVAL')
+  assert value['numeric_next_if_no_hold']==(None if held else maximum+1)
+ assert set(contributions)|set(holds)<=set(actual)
+ return {'rows_read':len(rows),'stream_summaries_checked':len(actual),'ambiguous_positive_metadata_rows':ambiguous_positive,'highwater_counts_holds_and_next':'MATCH_WRITTEN_RULE_EVENT_DERIVATION','native_or_parser_qualification':False}
+
+reports=json.loads(data[prefix+'census-change-report.json']);results=[]
+for label in ('own4bac','ledger9e72','runtimea249'):
+ old=json.loads(git('show',base+':'+prior+label+'-census.json'));new=json.loads(data[prefix+label+'-census-v2.json'])
+ source=Path('/Volumes/ZeoWork/zeo-evidence/zeo-rt-ledger/allocator03-real-census-20261018')/(label+'-metadata.json');raw=source.read_bytes();metadata=json.loads(raw)
+ assert hashlib.sha256(raw).hexdigest()==new['input_metadata_sha256']==old['input_metadata_sha256']
+ assert metadata['commit']==new['input_commit'] and metadata['tree']==new['input_tree']
+ changes=[{'stream':k,'before':old['streams'].get(k),'after':new['streams'].get(k)} for k in sorted(old['streams'].keys()|new['streams'].keys()) if old['streams'].get(k)!=new['streams'].get(k)]
+ report=next(r for r in reports if r['label']==label)
+ assert report['changes']==changes and report['changed_stream_count']==len(changes)==15
+ assert report['before_case_counts']==old['case_counts'] and report['after_case_counts']==new['case_counts']
+ assert set(old['streams'])==set(new['streams'])
+ assert all(v['filename_occupants']==old['streams'][k]['filename_occupants'] for k,v in new['streams'].items())
+ result=analyse(metadata['rows'],new['streams']);result.update(label=label,input_sha256=new['input_metadata_sha256'],changed_streams=len(changes),new_hold_streams=[r['stream'] for r in changes if r['before']['outcome']!='HOLD' and r['after']['outcome']=='HOLD'],prior_hold_next_suppressed=sum(r['before']['outcome']=='HOLD' and r['after']['outcome']=='HOLD' for r in changes),numeric_floors={k:[new['streams'][k]['observed_max'],new['streams'][k]['numeric_next_if_no_hold']] for k in ['zeo-ledger','master','build']});results.append(result)
+synthetics=[]
+expected={'unbound_positive_n':{'a':(1,'HOLD',None),'b':(2,'HOLD',None)},'unknown_descendant_declaration':{'a':(1,'HOLD',None),'b':(2,'HOLD',None),'c':(0,'HOLD',None)},'known_descendant_declaration_control':{'a':(7,'NUMERIC_FLOOR_AVAILABLE_NOT_TARGET_OR_RECEIVING_APPROVAL',8),'b':(2,'NUMERIC_FLOOR_AVAILABLE_NOT_TARGET_OR_RECEIVING_APPROVAL',3)},'filename_binding_control':{'a':(1,'NUMERIC_FLOOR_AVAILABLE_NOT_TARGET_OR_RECEIVING_APPROVAL',2),'b':(7,'NUMERIC_FLOOR_AVAILABLE_NOT_TARGET_OR_RECEIVING_APPROVAL',8)}}
+for name,want in expected.items():
+ inp=json.loads(data[prefix+'synthetic-'+name+'.json']);out=json.loads(data[prefix+'synthetic-'+name+'-result.json']);result=analyse(inp['rows'],out['streams'])
+ assert {k:(v['observed_max'],v['outcome'],v['numeric_next_if_no_hold']) for k,v in out['streams'].items()}==want
+ result.update(case=name,state='INPUT_OUTPUT_AND_EXPECTATION_MATCH');synthetics.append(result)
+record={'sow':'zeo-rt-review-SOW-02','reviewed_sow':'zeo-rt-ledger-SOW-03','head':head,'base':base,'archive_git_file_matches':len(data),'payload_sha256_matches':20,'original_owner_review_byte_match':True,'censuses':results,'synthetic_data_checks':synthetics,'limits':['No supplied recipe executed','Independent derivation consumes existing lexical metadata, not raw YAML parser qualification or fresh corpus extraction','No native tests, allocator source, live store, lock, mint or installed receiving checked']}
+out=Path('/Volumes/ZeoWork/zeo-rt-review/receipts/ledger3207-independent-data-checks-20261018.json');out.write_text(json.dumps(record,indent=2)+'\n')
+print(json.dumps(record,indent=2))
