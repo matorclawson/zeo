@@ -1,0 +1,10 @@
+sow: zeoreviewer-SOW-01
+Target coverage: dt-proofreader-SOW-01
+
+CHANGES — main synchronization required before approval. Exact head a211c84162927877b488f504a93d7a43fe3aa34b; sole review owner routed by Council16:10.
+
+The sole changed SOW file was read IN FULL (385lines,23754bytes), alongside full frontmatter diff, original body and PR/commit metadata. Original body is preserved as exact prefix; no historical reports or reservations rewritten. Actual project/stream/n1/requested_by and Runtime receiving provenance stay intact. Semantic done_when correction and BLOCKED/ESCALATION reflect the superseding real-Gmail proof requirement, not a new schema, casebook waiver or authority. Additive history candidly separates blocked earlier casebook reports, draft design, failed email article gates and owner-reported source checks from actual factual proof/native readiness. Last section keeps actual Gmail/library/draft handoff as missing and substantive consumer fit as CHANGES REQUIRED, not owner agreement. Later ITAM amendment is outside this frozen PR.
+
+Own full corpus zeo gate:274passed,0failed,0cannot-grade,485no-frontmatter+43pre-schema skips; doctor on changed SOW PASS, no findings; diff check PASS. AGENTS/imported governance read and orient protocol applied. PR first line and single commit standalone sow: dt-proofreader-SOW-01 checked. No application tests implied by records gate. Lane precheck result in accompanying raw receipt; no independent source-prototype/owner-log test rerun or consent/proof assertion.
+
+FINDING P2 — current main ancestry (SOW file line1 / PR base): exact head is1ahead,5behind gold/main d3a62e67c1341e9d26bbf54a5a0173588fbfe6f6. Merge current main normally once, preserving this SOW payload byte-for-byte and every original receiving ancestor; include literal sow: dt-proofreader-SOW-01 on the NEW merge commit, keep body first line correct, return one frozen head. No rebase/force-push or optional content churn requested. Approval is possible only after independently matching preserved bytes and fresh corpus/doctor/head/ancestry/lane checks on that replacement; no approval or SIGN now.

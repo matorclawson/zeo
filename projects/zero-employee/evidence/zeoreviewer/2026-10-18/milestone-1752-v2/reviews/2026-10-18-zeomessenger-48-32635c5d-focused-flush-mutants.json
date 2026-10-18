@@ -1,0 +1,666 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "target_sow": "zeomessenger-SOW-27",
+  "head": "32635c5d98ada6258c2e30ec6baf92264854fbc0",
+  "kind": "independent reviewer deterministic flush fixtures and semantic mutants",
+  "source_file_sha256": "ba0632bbb82bc817dfce8c64fd96d36618acb6915e8aa9fa399bdf55fe46bd8c",
+  "source_functions": "Exact JQ_ATTN and flush_set extracted; only clock/breakpoint/focus inputs stubbed, no store or network",
+  "synthetic_only": true,
+  "full_make_verify": "NOT this focused check",
+  "results": [
+    {
+      "variant": "baseline",
+      "passed": 14,
+      "failed": 0,
+      "failing_cases": [],
+      "results": [
+        {
+          "case": "fresh p1 mid-turn",
+          "expected": [
+            "one"
+          ],
+          "actual": [
+            "one"
+          ],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "all p0 and p1 beside held p2",
+          "expected": [
+            "zero",
+            "one",
+            "other"
+          ],
+          "actual": [
+            "zero",
+            "one",
+            "other"
+          ],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "p1 through focus",
+          "expected": [
+            "one"
+          ],
+          "actual": [
+            "one"
+          ],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "p2 held mid-turn",
+          "expected": [],
+          "actual": [],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "p2 before bound held",
+          "expected": [],
+          "actual": [],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "p2 at bound mid-turn",
+          "expected": [
+            "two"
+          ],
+          "actual": [
+            "two"
+          ],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "focus extends p2 bound",
+          "expected": [],
+          "actual": [],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "focus cap cannot starve p2",
+          "expected": [
+            "two"
+          ],
+          "actual": [
+            "two"
+          ],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "quiet settle due",
+          "expected": [
+            "two"
+          ],
+          "actual": [
+            "two"
+          ],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "quiet fresh p2 held",
+          "expected": [],
+          "actual": [],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "quiet frames due",
+          "expected": [
+            "p0",
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "actual": [
+            "p0",
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "frames do not flush mid-turn",
+          "expected": [],
+          "actual": [],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "unknown priority safely p1",
+          "expected": [
+            "unknown"
+          ],
+          "actual": [
+            "unknown"
+          ],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "empty queue",
+          "expected": [],
+          "actual": [],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        }
+      ],
+      "module_sha256": "12db176a03302dc6d2fae38805a0aa023ac02fa55062b8ecedff5da0a3dc4047"
+    },
+    {
+      "variant": "mutant_p0_alone",
+      "passed": 10,
+      "failed": 4,
+      "failing_cases": [
+        "fresh p1 mid-turn",
+        "all p0 and p1 beside held p2",
+        "p1 through focus",
+        "unknown priority safely p1"
+      ],
+      "results": [
+        {
+          "case": "fresh p1 mid-turn",
+          "expected": [
+            "one"
+          ],
+          "actual": [],
+          "passed": false,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "all p0 and p1 beside held p2",
+          "expected": [
+            "zero",
+            "one",
+            "other"
+          ],
+          "actual": [
+            "zero"
+          ],
+          "passed": false,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "p1 through focus",
+          "expected": [
+            "one"
+          ],
+          "actual": [],
+          "passed": false,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "p2 held mid-turn",
+          "expected": [],
+          "actual": [],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "p2 before bound held",
+          "expected": [],
+          "actual": [],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "p2 at bound mid-turn",
+          "expected": [
+            "two"
+          ],
+          "actual": [
+            "two"
+          ],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "focus extends p2 bound",
+          "expected": [],
+          "actual": [],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "focus cap cannot starve p2",
+          "expected": [
+            "two"
+          ],
+          "actual": [
+            "two"
+          ],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "quiet settle due",
+          "expected": [
+            "two"
+          ],
+          "actual": [
+            "two"
+          ],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "quiet fresh p2 held",
+          "expected": [],
+          "actual": [],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "quiet frames due",
+          "expected": [
+            "p0",
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "actual": [
+            "p0",
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "frames do not flush mid-turn",
+          "expected": [],
+          "actual": [],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "unknown priority safely p1",
+          "expected": [
+            "unknown"
+          ],
+          "actual": [],
+          "passed": false,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "empty queue",
+          "expected": [],
+          "actual": [],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        }
+      ],
+      "module_sha256": "9776eb9da41a866de60a9740c0635543b25c0bd88c176abbde07f6a964c337a3"
+    },
+    {
+      "variant": "mutant_p1_only_at_breakpoint",
+      "passed": 10,
+      "failed": 4,
+      "failing_cases": [
+        "fresh p1 mid-turn",
+        "all p0 and p1 beside held p2",
+        "p1 through focus",
+        "unknown priority safely p1"
+      ],
+      "results": [
+        {
+          "case": "fresh p1 mid-turn",
+          "expected": [
+            "one"
+          ],
+          "actual": [],
+          "passed": false,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "all p0 and p1 beside held p2",
+          "expected": [
+            "zero",
+            "one",
+            "other"
+          ],
+          "actual": [
+            "zero"
+          ],
+          "passed": false,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "p1 through focus",
+          "expected": [
+            "one"
+          ],
+          "actual": [],
+          "passed": false,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "p2 held mid-turn",
+          "expected": [],
+          "actual": [],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "p2 before bound held",
+          "expected": [],
+          "actual": [],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "p2 at bound mid-turn",
+          "expected": [
+            "two"
+          ],
+          "actual": [
+            "two"
+          ],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "focus extends p2 bound",
+          "expected": [],
+          "actual": [],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "focus cap cannot starve p2",
+          "expected": [
+            "two"
+          ],
+          "actual": [
+            "two"
+          ],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "quiet settle due",
+          "expected": [
+            "two"
+          ],
+          "actual": [
+            "two"
+          ],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "quiet fresh p2 held",
+          "expected": [],
+          "actual": [],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "quiet frames due",
+          "expected": [
+            "p0",
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "actual": [
+            "p0",
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "frames do not flush mid-turn",
+          "expected": [],
+          "actual": [],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "unknown priority safely p1",
+          "expected": [
+            "unknown"
+          ],
+          "actual": [],
+          "passed": false,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "empty queue",
+          "expected": [],
+          "actual": [],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        }
+      ],
+      "module_sha256": "f7b3747ce160a4135d19e4b56d3973ecd13edb4f42555485c9e3f1e2068acfe7"
+    },
+    {
+      "variant": "mutant_p2_bound_ignored_in_focus",
+      "passed": 13,
+      "failed": 1,
+      "failing_cases": [
+        "focus cap cannot starve p2"
+      ],
+      "results": [
+        {
+          "case": "fresh p1 mid-turn",
+          "expected": [
+            "one"
+          ],
+          "actual": [
+            "one"
+          ],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "all p0 and p1 beside held p2",
+          "expected": [
+            "zero",
+            "one",
+            "other"
+          ],
+          "actual": [
+            "zero",
+            "one",
+            "other"
+          ],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "p1 through focus",
+          "expected": [
+            "one"
+          ],
+          "actual": [
+            "one"
+          ],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "p2 held mid-turn",
+          "expected": [],
+          "actual": [],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "p2 before bound held",
+          "expected": [],
+          "actual": [],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "p2 at bound mid-turn",
+          "expected": [
+            "two"
+          ],
+          "actual": [
+            "two"
+          ],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "focus extends p2 bound",
+          "expected": [],
+          "actual": [],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "focus cap cannot starve p2",
+          "expected": [
+            "two"
+          ],
+          "actual": [],
+          "passed": false,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "quiet settle due",
+          "expected": [
+            "two"
+          ],
+          "actual": [
+            "two"
+          ],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "quiet fresh p2 held",
+          "expected": [],
+          "actual": [],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "quiet frames due",
+          "expected": [
+            "p0",
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "actual": [
+            "p0",
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "frames do not flush mid-turn",
+          "expected": [],
+          "actual": [],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "unknown priority safely p1",
+          "expected": [
+            "unknown"
+          ],
+          "actual": [
+            "unknown"
+          ],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        },
+        {
+          "case": "empty queue",
+          "expected": [],
+          "actual": [],
+          "passed": true,
+          "exit": 0,
+          "error": ""
+        }
+      ],
+      "module_sha256": "9eef7654fecb2ac5a0e7ee1a71e12ee7260b2d98dcfedd0f3d10dd4c50748e97"
+    }
+  ]
+}
