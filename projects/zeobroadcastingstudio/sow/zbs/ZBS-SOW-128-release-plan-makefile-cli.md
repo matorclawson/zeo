@@ -1,43 +1,46 @@
 ---
-sow: zbs
-n: 128
-rev: 1
-created: 2026-10-10
-updated: 2026-10-10
-schema_rev: 17
-genre: sow
-project: zeobroadcastingstudio
-status: PLANNED
-lifecycle: HANDOVER
-title: "Release-plan addendum (SOW-127 is filed, so the operator's Makefile-and-CLI addition lands here): make verify, make install and make release over one zbs-studio CLI with --help, JSON and fixed exit codes; the four .sh scripts become named transitions"
-requested_by: "the operator 2026-10-10, via the Architect (msg-architect-makefile-cli-principle-zbs): 'yes .sh are temporary solutions, all our projects should always provide a makefile and have a cli that other seats can operate and understand'"
-authority: "the operator's release principle and its Makefile/CLI addition (Architect, 2026-10-10); ZEOCORE-SOW-14 (draft)"
-charter: "ZBS charter rev 3, #735 comment 5832233359, sha256 05a82ff118b4d4543ad121522fde26dd31a7425e80fc3eb63dfecf4ff9e43498"
-predecessor: projects/zeobroadcastingstudio/sow/zbs/ZBS-SOW-127-studio-release-plan.md
-sow_repo: rodriveracom/org-zeroemployeeorg   # private
-work_repo: "rodriveracom/zeobroadcastingstudio"
-records_branch: records/zbs
+authority: the operator's release principle and its Makefile/CLI addition (Architect, 2026-10-10); ZEOCORE-SOW-14 (draft)
+charter: 'ZBS charter rev 3, #735 comment 5832233359, sha256 05a82ff118b4d4543ad121522fde26dd31a7425e80fc3eb63dfecf4ff9e43498'
+created: 2026-10-10T00:00:00Z
+done_when: 'as SOW-127, and also: make verify, make install and make release exist over the zbs-studio CLI, and no .sh script is on a path other seats use'
 evidence_path: projects/zeobroadcastingstudio/evidence/zbs/ZBS-SOW-128/
-last_host: Mac-mini
-last_head_sow_repo: f7dee428
-last_head_work_repo: "studio main 5871f28c; open: studio #121 (9d78d063, approved by the Architect); serving e05c64b + 70008c2, untouched"
+genre: sow
 issue_first: false
-standdown_cause: AWAITING-COUNCIL
-standdown_ground: "with SOW-127, waiting for the Architect's review; the work starts after the 10-15 class"
-done_when: "as SOW-127, and also: make verify, make install and make release exist over the zbs-studio CLI, and no .sh script is on a path other seats use"
-restaufwand: 5
-next_three_acts: ["with SOW-127's PR 3: the zbs-studio CLI with the protocol below, and make install / make release over it", "studio.sh retired by PR once make install deploys a class; screensaver install.sh and release.sh moved under the CLI or retired with that product", "check-vendor.sh becomes a make check step in node"]
+last_head_sow_repo: f7dee428
+last_head_work_repo: 'studio main 5871f28c; open: studio #121 (9d78d063, approved by the Architect); serving e05c64b + 70008c2, untouched'
+last_host: Mac-mini
 ledger:
-  - claim: "Today: a Makefile with make verify (the gate) and 27 other targets, but no install or release target. Four .sh scripts: scripts/deploy/studio.sh, scripts/screensaver/install.sh, scripts/screensaver/release.sh, src/vendor/ducktyper-visuals/check-vendor.sh"
+  - check: inventory.txt
+    claim: 'Today: a Makefile with make verify (the gate) and 27 other targets, but no install or release target. Four .sh scripts: scripts/deploy/studio.sh, scripts/screensaver/install.sh, scripts/screensaver/release.sh, src/vendor/ducktyper-visuals/check-vendor.sh'
+    commit: '-'
+    gate: '-'
     state: SHIPPED
-    commit: "-"
-    gate: "-"
-    check: "inventory.txt"
-  - claim: "Plan below; nothing built yet"
+  - check: '-'
+    claim: Plan below; nothing built yet
+    commit: '-'
+    gate: '-'
     state: PLANNED
-    commit: "-"
-    gate: "-"
-    check: "-"
+lifecycle: HANDOVER
+"n": 128
+next_three_acts:
+  - 'with SOW-127''s PR 3: the zbs-studio CLI with the protocol below, and make install / make release over it'
+  - studio.sh retired by PR once make install deploys a class; screensaver install.sh and release.sh moved under the CLI or retired with that product
+  - check-vendor.sh becomes a make check step in node
+predecessor: projects/zeobroadcastingstudio/sow/zbs/ZBS-SOW-127-studio-release-plan.md
+project: zeobroadcastingstudio
+records_branch: records/zbs
+requested_by: 'the operator 2026-10-10, via the Architect (msg-architect-makefile-cli-principle-zbs): ''yes .sh are temporary solutions, all our projects should always provide a makefile and have a cli that other seats can operate and understand'''
+restaufwand: 5
+rev: 1
+schema_rev: 17
+sow: zbs
+sow_repo: rodriveracom/org-zeroemployeeorg
+standdown_cause: AWAITING-COUNCIL
+standdown_ground: with SOW-127, waiting for the Architect's review; the work starts after the 10-15 class
+status: DESIGN
+title: 'Release-plan addendum (SOW-127 is filed, so the operator''s Makefile-and-CLI addition lands here): make verify, make install and make release over one zbs-studio CLI with --help, JSON and fixed exit codes; the four .sh scripts become named transitions'
+updated: "2026-10-18"
+work_repo: rodriveracom/zeobroadcastingstudio
 ---
 
 **Created:** 2026-10-10 · **Last-updated:** 2026-10-10 · **Status:** `PLANNED` · **Lifecycle:** HANDOVER

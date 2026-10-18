@@ -7,8 +7,9 @@ updated: 2026-10-15
 schema_rev: 17
 genre: sow
 project: zeobroadcastingstudio
-status: ACTIVE
-lifecycle: PROGRESS
+status: PROGRESS
+restaufwand: 2
+lifecycle: HANDOVER
 title: "Class quality, the permanent fix: a writing gate and a layout gate built into the class build, a contact-sheet preview, and a first application to the 10-15 class and notebook"
 requested_by: "the operator via the Architect: msg-architect-20261015T130217Z-fa9386 (the operator, during the 10-15 class: 'it reads horribly and so artificially ... section 7 continue having the title bleeding over ... I feel ashamed of showing any of this, and you have to find a permanent fix')"
 authority: "the operator's order above; the fork rule RULING-471; one PR per project; the live-session rule; never push onto an approved head; the council reviews the gate DESIGN before any code"

@@ -1,43 +1,46 @@
 ---
-sow: zbs
-n: 127
-rev: 1
-created: 2026-10-10
-updated: 2026-10-10
-schema_rev: 17
-genre: sow
-project: zeobroadcastingstudio
-status: PLANNED
-lifecycle: HANDOVER
-title: "The studio's release plan: a versioned, fingerprinted tested pair (engine + pinned content) installed by one command into an immutable release directory, with state outside it; the studio stops running from the serving checkout; built on ZEOCORE-SOW-14's 'process restart on a host' adapter"
-requested_by: "the operator 2026-10-10, via the Architect (msg-architect-release-principle-zbs): 'we need to decouple development from release, we should never need to work with the checkout branch, there should always be a release version and it should be straightforward to get started'"
-authority: "the operator's release principle (Architect record 2026-10-10-release-not-checkout-principle.md); the actor-policy ruling (ZBS-SOW-126); ZEOCORE-SOW-14 (draft, org #813); r14, r17, r19; the live-session rule; the council's tested-pair ruling"
-charter: "ZBS charter rev 3, #735 comment 5832233359, sha256 05a82ff118b4d4543ad121522fde26dd31a7425e80fc3eb63dfecf4ff9e43498"
-predecessor: projects/zeobroadcastingstudio/sow/zbs/ZBS-SOW-126-actor-policy-release-facts.md
-sow_repo: rodriveracom/org-zeroemployeeorg   # private
-work_repo: "rodriveracom/zeobroadcastingstudio"
-records_branch: records/zbs
+authority: 'the operator''s release principle (Architect record 2026-10-10-release-not-checkout-principle.md); the actor-policy ruling (ZBS-SOW-126); ZEOCORE-SOW-14 (draft, org #813); r14, r17, r19; the live-session rule; the council''s tested-pair ruling'
+charter: 'ZBS charter rev 3, #735 comment 5832233359, sha256 05a82ff118b4d4543ad121522fde26dd31a7425e80fc3eb63dfecf4ff9e43498'
+created: 2026-10-10T00:00:00Z
+done_when: a class has been deployed from an installed release by one command, with its run-through, and the serving checkout no longer runs the studio
 evidence_path: projects/zeobroadcastingstudio/evidence/zbs/ZBS-SOW-127/
-last_host: Mac-mini
-last_head_sow_repo: 61bdd5d4
-last_head_work_repo: "studio main 5871f28c; open: studio #121 (9d78d063, approved by the Architect); serving e05c64b + 70008c2 from the operator's checkout, untouched"
+genre: sow
 issue_first: false
-standdown_cause: AWAITING-COUNCIL
-standdown_ground: "the plan waits for the Architect's review; steps 1-3 are engine PRs ZBS can start after the 10-15 class; step 5 waits for ZEOCORE-SOW-14's adoption and build"
-done_when: "a class has been deployed from an installed release by one command, with its run-through, and the serving checkout no longer runs the studio"
-restaufwand: 5
-next_three_acts: ["send this record to the Architect for review", "after the 10-15 class: PR 1 (the state directory and the release id in /api/health), under Architect review", "then PR 2 (make release: the artifact and SHA256SUMS) and PR 3 (the zbs-studio command), then the dry run on 4398"]
+last_head_sow_repo: 61bdd5d4
+last_head_work_repo: 'studio main 5871f28c; open: studio #121 (9d78d063, approved by the Architect); serving e05c64b + 70008c2 from the operator''s checkout, untouched'
+last_host: Mac-mini
 ledger:
-  - claim: "Today: the studio runs from the operator's git checkout (dist/, dist-server/, scripts/, node_modules, data/ all under it). studio.sh swaps the builds in place, link.mjs --live checks out content, and a tmux session restarts it. The server resolves everything from the checkout root, and /api/health carries no release id"
+  - check: runtime-evidence.txt
+    claim: 'Today: the studio runs from the operator''s git checkout (dist/, dist-server/, scripts/, node_modules, data/ all under it). studio.sh swaps the builds in place, link.mjs --live checks out content, and a tmux session restarts it. The server resolves everything from the checkout root, and /api/health carries no release id'
+    commit: '-'
+    gate: '-'
     state: SHIPPED
-    commit: "-"
-    gate: "-"
-    check: "runtime-evidence.txt"
-  - claim: "Plan, steps 1-6 below; nothing built yet"
+  - check: '-'
+    claim: Plan, steps 1-6 below; nothing built yet
+    commit: '-'
+    gate: '-'
     state: PLANNED
-    commit: "-"
-    gate: "-"
-    check: "-"
+lifecycle: HANDOVER
+"n": 127
+next_three_acts:
+  - send this record to the Architect for review
+  - 'after the 10-15 class: PR 1 (the state directory and the release id in /api/health), under Architect review'
+  - 'then PR 2 (make release: the artifact and SHA256SUMS) and PR 3 (the zbs-studio command), then the dry run on 4398'
+predecessor: projects/zeobroadcastingstudio/sow/zbs/ZBS-SOW-126-actor-policy-release-facts.md
+project: zeobroadcastingstudio
+records_branch: records/zbs
+requested_by: 'the operator 2026-10-10, via the Architect (msg-architect-release-principle-zbs): ''we need to decouple development from release, we should never need to work with the checkout branch, there should always be a release version and it should be straightforward to get started'''
+restaufwand: 5
+rev: 1
+schema_rev: 17
+sow: zbs
+sow_repo: rodriveracom/org-zeroemployeeorg
+standdown_cause: AWAITING-COUNCIL
+standdown_ground: the plan waits for the Architect's review; steps 1-3 are engine PRs ZBS can start after the 10-15 class; step 5 waits for ZEOCORE-SOW-14's adoption and build
+status: DESIGN
+title: 'The studio''s release plan: a versioned, fingerprinted tested pair (engine + pinned content) installed by one command into an immutable release directory, with state outside it; the studio stops running from the serving checkout; built on ZEOCORE-SOW-14''s ''process restart on a host'' adapter'
+updated: "2026-10-18"
+work_repo: rodriveracom/zeobroadcastingstudio
 ---
 
 **Created:** 2026-10-10 · **Last-updated:** 2026-10-10 · **Status:** `PLANNED` · **Lifecycle:** HANDOVER
