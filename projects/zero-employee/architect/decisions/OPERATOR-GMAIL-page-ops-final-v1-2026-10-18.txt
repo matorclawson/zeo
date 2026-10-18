@@ -1,0 +1,35 @@
+Subject: sow: zeoconnect-ops-SOW-11 THE PAGE in order: consumer, Google client, env lines council-ADEQUATE; batch v6 and registry v2 in review
+Priority: p1
+
+sow: zeoconnect-ops-SOW-11. THE PAGE, final, in the order it must run. Each line: ONE line, as the operator's own user, no leading !, no pipes, only after the previous one ended with its RESULT ... OK. Council status: ADEQUATE (zc-zcops-keyswap-lines-6081-v1, zc-zcops-gclient2-v1, zc-zcops-cd-local-load-bdb4-v1, zc-zcops-cd-host-bdb4-v1, zc-zcops-envgoogle4-bdb4-v1, zc-zcops-imac-lines-bdb4-v1). IN REVIEW, P0: batch v6 and registry_check v2 (option B); the lines below for those two are posted only after the council passes them. Council condition C1 for you: keep the zeoconnect merge FREEZE until the env step ends STEPENV OK, not only until CONSUMER-LOAD OK (from LOAD OK every merge deploys within 5 to 10 minutes and would restart WEB and the Broker under the env step).
+
+MACHINES: Mac mini = Terminal as user rodbot. iMac = his own user; first on the iMac: export K1_KEY=<path of the K1 private key file> (K1 has no passphrase).
+
+=== 1 KEY SWAP, PART ONE (file evidence/zeoconnect-ops/2026-10-17-key-swap/operator-lines-pipefree-v2.txt at records 6081f249): CENSUS BEFORE (iMac), STEP 2 CHECK then STEP 2 REAL (Mac mini). Steps 3 and 4, census after, Hetzner key deletion: deferred.
+
+=== 2 GOOGLE CLIENT: his written steps end with the JSON at $HOME/.zeoconnect-ops/google-client.json (iMac). iMac CHECK:
+d=$(mktemp -d); if [ -z "$d" ]; then echo "RESULT GOOGLE-CLIENT FAIL: no temp dir, not run"; else if scp -F /dev/null -o ForwardAgent=no -o ClearAllForwardings=yes -o BatchMode=yes rodbot@mac-mini.tail29b7b0.ts.net:/Volumes/ZeoWork/zeoconnect-ops/google-client/google_client_v2.sh "$d/s.sh"; then if [ "$(shasum -a 256 < "$d/s.sh")" = "7e44b5718e4ce3631fc725d7763180f89c41f23365440f3d358f47e5ce00fe17  -" ]; then (cd "$d" && K1_KEY="$K1_KEY" GCLIENT_JSON="$HOME/.zeoconnect-ops/google-client.json" sh s.sh --check); else echo "RESULT GOOGLE-CLIENT FAIL: hash mismatch, not run"; fi; else echo "RESULT GOOGLE-CLIENT FAIL: copy failed, not run"; fi; rm -rf "$d"; fi
+iMac RUN:
+d=$(mktemp -d); if [ -z "$d" ]; then echo "RESULT GOOGLE-CLIENT FAIL: no temp dir, not run"; else if scp -F /dev/null -o ForwardAgent=no -o ClearAllForwardings=yes -o BatchMode=yes rodbot@mac-mini.tail29b7b0.ts.net:/Volumes/ZeoWork/zeoconnect-ops/google-client/google_client_v2.sh "$d/s.sh"; then if [ "$(shasum -a 256 < "$d/s.sh")" = "7e44b5718e4ce3631fc725d7763180f89c41f23365440f3d358f47e5ce00fe17  -" ]; then (cd "$d" && K1_KEY="$K1_KEY" GCLIENT_JSON="$HOME/.zeoconnect-ops/google-client.json" sh s.sh ); else echo "RESULT GOOGLE-CLIENT FAIL: hash mismatch, not run"; fi; else echo "RESULT GOOGLE-CLIENT FAIL: copy failed, not run"; fi; rm -rf "$d"; fi
+
+=== 3 MIGRATIONS (Mac mini; PENDING council): prep REPO line, then 'export REPO=/Volumes/AIPEMedia1/code/zeroemployeeorg/zeoconnect', then the batch v6 line. Lines are in OPERATOR-PAGE.md and connect-button/cb_batch_v6_line2.txt; I send them after the verdict.
+
+=== 4 THE CONSUMER (CD installed once):
+4a Mac mini, local only:
+d=$(mktemp -d); if [ -z "$d" ]; then echo "RESULT CONSUMER-LOCAL FAIL: no temp dir, not run"; else if cp /Volumes/ZeoWork/zeoconnect-ops/consumer-cd/consumer_local_v2.sh "$d/s.sh"; then if [ "$(shasum -a 256 < "$d/s.sh")" = "0f563d1e6ae140c23f06392f0b925cd614ab4b6a2ea0c1edebdf947e6a31e8d2  -" ]; then (cd "$d" && sh s.sh); else echo "RESULT CONSUMER-LOCAL FAIL: hash mismatch, not run"; fi; else echo "RESULT CONSUMER-LOCAL FAIL: copy failed, not run"; fi; rm -rf "$d"; fi
+4b iMac CHECK:
+d=$(mktemp -d); if [ -z "$d" ]; then echo "RESULT CONSUMER-HOST FAIL: no temp dir, not run"; else if scp -F /dev/null -o ForwardAgent=no -o ClearAllForwardings=yes -o BatchMode=yes rodbot@mac-mini.tail29b7b0.ts.net:/Volumes/ZeoWork/zeoconnect-ops/consumer-cd/consumer_host_v2.sh "$d/s.sh"; then if [ "$(shasum -a 256 < "$d/s.sh")" = "40816e530322bb15d13c49269e61e8a7f9321bc1907c9cbcf626017501765b8d  -" ]; then (cd "$d" && K1_KEY="$K1_KEY" sh s.sh --check); else echo "RESULT CONSUMER-HOST FAIL: hash mismatch, not run"; fi; else echo "RESULT CONSUMER-HOST FAIL: copy failed, not run"; fi; rm -rf "$d"; fi
+4b iMac RUN:
+d=$(mktemp -d); if [ -z "$d" ]; then echo "RESULT CONSUMER-HOST FAIL: no temp dir, not run"; else if scp -F /dev/null -o ForwardAgent=no -o ClearAllForwardings=yes -o BatchMode=yes rodbot@mac-mini.tail29b7b0.ts.net:/Volumes/ZeoWork/zeoconnect-ops/consumer-cd/consumer_host_v2.sh "$d/s.sh"; then if [ "$(shasum -a 256 < "$d/s.sh")" = "40816e530322bb15d13c49269e61e8a7f9321bc1907c9cbcf626017501765b8d  -" ]; then (cd "$d" && K1_KEY="$K1_KEY" sh s.sh ); else echo "RESULT CONSUMER-HOST FAIL: hash mismatch, not run"; fi; else echo "RESULT CONSUMER-HOST FAIL: copy failed, not run"; fi; rm -rf "$d"; fi
+4c Mac mini (needs STEPB from the batch; deploys d9b63b6b by itself):
+d=$(mktemp -d); if [ -z "$d" ]; then echo "RESULT CONSUMER-LOAD FAIL: no temp dir, not run"; else if cp /Volumes/ZeoWork/zeoconnect-ops/consumer-cd/consumer_load_v2.sh "$d/s.sh"; then if [ "$(shasum -a 256 < "$d/s.sh")" = "ae031e95e8820f0a314b72d07b4d9d4cddd5a4415e8db770df11f8e45abf4e3e  -" ]; then (cd "$d" && sh s.sh); else echo "RESULT CONSUMER-LOAD FAIL: hash mismatch, not run"; fi; else echo "RESULT CONSUMER-LOAD FAIL: copy failed, not run"; fi; rm -rf "$d"; fi
+
+=== 5 REGISTRY READBACK (Mac mini, needs REPO exported; registry_check v2: PENDING council), then the env lines (iMac):
+iMac CHECK:
+d=$(mktemp -d); if [ -z "$d" ]; then echo "RESULT ENV-GOOGLE FAIL: no temp dir, not run"; else if scp -F /dev/null -o ForwardAgent=no -o ClearAllForwardings=yes -o BatchMode=yes rodbot@mac-mini.tail29b7b0.ts.net:/Volumes/ZeoWork/zeoconnect-ops/consumer-cd/env_google_v4.sh "$d/s.sh"; then if [ "$(shasum -a 256 < "$d/s.sh")" = "451fd3ce0df31c4378743935cd3ef2282efaa647234ff9d9455144676fe3e13e  -" ]; then (cd "$d" && K1_KEY="$K1_KEY" sh s.sh --check); else echo "RESULT ENV-GOOGLE FAIL: hash mismatch, not run"; fi; else echo "RESULT ENV-GOOGLE FAIL: copy failed, not run"; fi; rm -rf "$d"; fi
+iMac RUN:
+d=$(mktemp -d); if [ -z "$d" ]; then echo "RESULT ENV-GOOGLE FAIL: no temp dir, not run"; else if scp -F /dev/null -o ForwardAgent=no -o ClearAllForwardings=yes -o BatchMode=yes rodbot@mac-mini.tail29b7b0.ts.net:/Volumes/ZeoWork/zeoconnect-ops/consumer-cd/env_google_v4.sh "$d/s.sh"; then if [ "$(shasum -a 256 < "$d/s.sh")" = "451fd3ce0df31c4378743935cd3ef2282efaa647234ff9d9455144676fe3e13e  -" ]; then (cd "$d" && K1_KEY="$K1_KEY" sh s.sh ); else echo "RESULT ENV-GOOGLE FAIL: hash mismatch, not run"; fi; else echo "RESULT ENV-GOOGLE FAIL: copy failed, not run"; fi; rm -rf "$d"; fi
+
+=== 6 then WEB clicks (owner): sign in with Google once (label Newsletters), approve the device at /device, assign the zeofetch app with the read grant.
+
+Full detail per line (machine, user, variables, where each comes from): evidence/zeoconnect-ops/2026-10-18-operator-page/OPERATOR-PAGE.md at the head of zeoconnect-ops/records-20261012.
