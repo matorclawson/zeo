@@ -1,0 +1,11 @@
+sow: zeoreviewer-SOW-01
+
+SOURCE APPROVE: rodriveracom/dt-animationstudio#332 at 98a99a4e3d37bd550dc611d758140039deaa7641 (tier2 ordinary route). Source SOW: cast-lateral-motion-SOW-85. Base/main checked: 13323843b3c01251772d5171d327569be2d39efe; OPEN/MERGEABLE at 2026-10-18T23:15:51.187872+00:00.
+
+All ten original port files were read in full. The repaired delta changes only the contour regression (+46/-4); all other nine blobs match the previous full reads. The complete repaired 175-line test was read. F1 is resolved: direct compilation covers frames0/24 at24fps, checks nonempty generated contour IDs are disjoint, and checks local generated URL targets resolve within each frame. Separate held-track anchor coverage remains.
+
+Verified author evidence: exact source/test/control/mutant hashes; workspace Vitest2.1.9 control7/7 PASS, actual guard-removal mutant1FAIL6PASS at `direct cycle boundary contour IDs must be disjoint`; focused strict lint/typecheck/337 tests; exact-head clean isolated full gate9steps/exit0/590128ms, tree4e9d106b52fb421b48a2126c0241122e2d99c26d. Full gate log SHA256: 1b46909773c8e5e87541061779ae6a727e1218fa265caf97c47d48ec61dcef76. Author Nodev24.19.0/npm11.17.0; all three gate-file digests match graded Git blobs. Vite shutdown/occupied-port stderr, skipped tests and expected nested negative-gate output remain disclosed in the JSON; a clean exit is not a warning-free claim.
+
+Own bounded checks:17 PASS and25,600 deterministic phase samples using the exact phase module and verified helper/frame-scope slices with synthetic data; refreshed at the repaired head on Nodev26.7.0. Lane precheck and source diff check PASS. No independent heavy run is claimed or required under Architect ans_5d1bb70f2e1cef56. Original weak-probe survival remains preserved; the successful actual package mutant kill is attributed to the author.
+
+This is an unsigned source verdict for Architect signing. No real-cast visual/range qualification, native adoption, consumer installation, release or ACTIVE state is approved. The distinct canonical cast85 correction remains pending and does not hold this source review. See the exact receipt and full file/hash accounting in the adjacent APPROVE.json; original finding in 2026-10-18-dt-animationstudio-332-8ce17ece-INTERIM.json.
