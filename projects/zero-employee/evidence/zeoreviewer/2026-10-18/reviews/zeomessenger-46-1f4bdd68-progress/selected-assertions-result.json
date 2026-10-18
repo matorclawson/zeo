@@ -1,0 +1,32 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "head": "1f4bdd6811e1d5b3a22f4e9a4e922fc2797ab0d3",
+  "scope": "Selected existing floor/counter assertions executed on synthetic inputs only; no Go build or full gate, no live chain reads or writes, no checkout edits.",
+  "results": [
+    {
+      "name": "baseline",
+      "full_test_source_sha256": "f4541bdc8adc401436a4555c4cc17c6cd89a7a92508026f1d3cbae4155359e53",
+      "executed_excerpt_sha256": "fc0d5340c14943cf9f027e197d72738951d6e51bad23cbaa0f4a10a41603fb53",
+      "exit_code": 0,
+      "log": "/Volumes/ZeoWork/tmp/zeoreviewer/zeomessenger-46-1f4bdd68-review-run/baseline.log",
+      "output": "PASS the live chain holds no MORE than the disclosed 7145 fixture-seat receipts (now 7145)\nPASS counter: a fixture-named unregistered seat is counted, a non-fixture unregistered seat and a registered seat are not (got 1, want 1)\nPASS counter: when both fixture names are registered nothing is counted (got 0, want 0)\nselected-existing-assertions: 3 passed, 0 failed"
+    },
+    {
+      "name": "mutant-stale-floor",
+      "full_test_source_sha256": "ac1a3b44412a13d5cc9fa49dfd4ae79735ae74e874ea2eef3c7cf918099ecd4f",
+      "executed_excerpt_sha256": "d1a859ed0669f4e06926a238226527d49cac8c36b33a524fb30aee5a4213058d",
+      "exit_code": 1,
+      "log": "/Volumes/ZeoWork/tmp/zeoreviewer/zeomessenger-46-1f4bdd68-review-run/mutant-stale-floor.log",
+      "output": "FAIL the live chain holds no MORE than the disclosed 7120 fixture-seat receipts (now 7145)\nPASS counter: a fixture-named unregistered seat is counted, a non-fixture unregistered seat and a registered seat are not (got 1, want 1)\nPASS counter: when both fixture names are registered nothing is counted (got 0, want 0)\nselected-existing-assertions: 2 passed, 1 failed"
+    },
+    {
+      "name": "mutant-no-fixture-filter",
+      "full_test_source_sha256": "6e6ec0e7dc696dc594ad0f15904f87d8e33170e16c6331176e559b85dbf44406",
+      "executed_excerpt_sha256": "af71be2a20dfff49e20015a172448c021a9481239ff0bf53bf4f90ba54d0a668",
+      "exit_code": 1,
+      "log": "/Volumes/ZeoWork/tmp/zeoreviewer/zeomessenger-46-1f4bdd68-review-run/mutant-no-fixture-filter.log",
+      "output": "PASS the live chain holds no MORE than the disclosed 7145 fixture-seat receipts (now 7145)\nFAIL counter: a fixture-named unregistered seat is counted, a non-fixture unregistered seat and a registered seat are not (got 3, want 1)\nFAIL counter: when both fixture names are registered nothing is counted (got 2, want 0)\nselected-existing-assertions: 1 passed, 2 failed"
+    }
+  ],
+  "issued_at": "2026-10-18T13:11:25.346244+00:00"
+}
