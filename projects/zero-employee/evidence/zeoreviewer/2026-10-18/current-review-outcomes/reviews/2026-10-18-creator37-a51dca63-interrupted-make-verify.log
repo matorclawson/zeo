@@ -1,0 +1,81 @@
+head: a51dca63a259b7f864c9de5f4d06168270cbadf5
+started_at: 2026-10-18T21:28:59.229755+00:00
+cwd: /Volumes/ZeoWork/tmp/zeoreviewer/zeocreator-37-a51dca63
+command: make verify DIST_DIR=/Volumes/ZeoWork/tmp/zeoreviewer/zeocreator-37-a51dca63-review-run/dist SITE_DIR=/Volumes/ZeoWork/tmp/zeoreviewer/zeocreator-37-a51dca63-review-run/site
+head: a51dca63a259b7f864c9de5f4d06168270cbadf5
+/Library/Developer/CommandLineTools/usr/bin/make release-check verify-publication-core check digest-vectors dist-check
+uv run python -m scripts.check_release_v1
+Using CPython 3.14.3
+Creating virtual environment at: /Volumes/ZeoWork/tmp/zeoreviewer/zeocreator-37-a51dca63-review-run/venv
+   Building zeocreator @ file:///Volumes/ZeoWork/tmp/zeoreviewer/zeocreator-37-a51dca63
+      Built zeocreator @ file:///Volumes/ZeoWork/tmp/zeoreviewer/zeocreator-37-a51dca63
+Installed 70 packages in 1.11s
+verified zeocreator 0.6.0 on Python >= 3.14
+node packages/publication-core/tools/check-contract.mjs
+{"exports":5,"declarationCheck":"Names only; no compiler/type soundness claim"}
+node --test packages/publication-core/test/*.test.mjs
+✔ caller-owned classifications and explicit clock yield immutable public metadata (1.943292ms)
+✔ two caller origins and slash conventions retain deterministic canonical routes (0.284917ms)
+✔ there is no built-in kind, status or access default (0.328458ms)
+✔ schema factory requires registries, explicit mapping and source validation (0.128791ms)
+✔ source validation applies to hidden data before any selector (0.122292ms)
+✔ all routes register before source validators and publication selectors (0.236ms)
+✔ duplicate IDs and malformed hidden routes fail registration (0.119ms)
+✔ unapproved or restricted documents never reach selector (0.411834ms)
+✔ finite explicit time has no fallback (0.159542ms)
+✔ missing or invalid availability fails even if a selector would hide it (0.213792ms)
+✔ selector exclusion and before/at/after boundary use the same clock (0.196708ms)
+✔ publication/update instants enforce ordering and evaluation bounds (0.200917ms)
+✔ availability does not invent display labels or publication history (0.063417ms)
+✔ source metadata copy is deeply immutable and strips bodies before callbacks (0.077292ms)
+✔ accessors, functions, cycles and non-data prototypes are refused without invoking getters (0.121667ms)
+✔ selector must return null or plain data (0.116708ms)
+✔ canonical mismatch and malformed origin/path fail (0.164375ms)
+✔ ordering is locale independent and input order remains unchanged (0.118625ms)
+✔ UTC precision is retained and impossible instants fail (0.037917ms)
+✔ dependency-free declaration/export and package-content gate passes (0.429875ms)
+✔ declaration gate rejects omitted and invented runtime exports (0.62925ms)
+✔ sparse registries cannot register missing classifications (0.062541ms)
+✔ sparse document collections fail before every callback (0.071125ms)
+✔ sparse nested metadata is refused rather than silently changing its shape (0.048583ms)
+✔ gate requires the admitted Node24 major and refuses other runtimes (0.136291ms)
+✔ hidden source summaries need not be fabricated before selection (0.084916ms)
+✔ a selected public entry still requires a real nonempty summary (0.097416ms)
+✔ present malformed hidden or future summary fails before every callback (0.180375ms)
+✔ malformed title and supplied summary strings refuse before any caller callback (0.356292ms)
+✔ ignorable-only title and supplied summary strings refuse even for excluded metadata (0.191125ms)
+✔ meaningful joiners combining characters and supplementary text preserve original bytes (0.083458ms)
+✔ control and blank-looking non-ignorable metadata stays consumer-owned and unchanged (0.077709ms)
+✔ rejected metadata errors name the field without disclosing its value (0.114834ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 47.765208
+uv run ruff format --check src tests scripts examples
+146 files already formatted
+uv run ruff check --no-cache src tests scripts examples
+All checks passed!
+uv run mypy src/zeo_creator examples
+Success: no issues found in 85 source files
+uv run pytest -q
+........................................................................ [ 13%]
+........................................................................ [ 27%]
+........................................................................ [ 40%]
+........................................................................ [ 54%]
+........................................................................ [ 67%]
+........................................................................ [ 81%]
+........................................................................ [ 94%]
+............................                                             [100%]
+532 passed in 223.31s (0:03:43)
+uv run python -m scripts.export_reference_artifacts_v9
+make[1]: *** [reference] Error 143
+make: *** [verify] Terminated: 15
+
+exit_code: -15
+finished_at: 2026-10-18T21:33:08.034181+00:00
+post_head: a51dca63a259b7f864c9de5f4d06168270cbadf5
+post_status: 'D reference/schemas/email-remote-result.v4.schema.json\n M src/zeo_creator/schemas/catalog.json\n D src/zeo_creator/schemas/email-remote-result.v4.schema.json'

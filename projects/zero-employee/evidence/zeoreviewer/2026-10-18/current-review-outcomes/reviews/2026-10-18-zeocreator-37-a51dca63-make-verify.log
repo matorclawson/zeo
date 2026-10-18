@@ -1,0 +1,307 @@
+head: a51dca63a259b7f864c9de5f4d06168270cbadf5
+started_at: 2026-10-18T21:34:22.712986+00:00
+cwd: /Volumes/ZeoWork/tmp/zeoreviewer/zeocreator-37-a51dca63
+command: make verify DIST_DIR=/Volumes/ZeoWork/tmp/zeoreviewer/zeocreator-37-a51dca63-review-run/dist SITE_DIR=/Volumes/ZeoWork/tmp/zeoreviewer/zeocreator-37-a51dca63-review-run/site
+attempt: 2 (prior interrupted, preserved separately)
+head: a51dca63a259b7f864c9de5f4d06168270cbadf5
+/Library/Developer/CommandLineTools/usr/bin/make release-check verify-publication-core check digest-vectors dist-check
+uv run python -m scripts.check_release_v1
+verified zeocreator 0.6.0 on Python >= 3.14
+node packages/publication-core/tools/check-contract.mjs
+{"exports":5,"declarationCheck":"Names only; no compiler/type soundness claim"}
+node --test packages/publication-core/test/*.test.mjs
+✔ caller-owned classifications and explicit clock yield immutable public metadata (3.567292ms)
+✔ two caller origins and slash conventions retain deterministic canonical routes (0.281958ms)
+✔ there is no built-in kind, status or access default (0.29425ms)
+✔ schema factory requires registries, explicit mapping and source validation (0.130166ms)
+✔ source validation applies to hidden data before any selector (0.122458ms)
+✔ all routes register before source validators and publication selectors (0.506792ms)
+✔ duplicate IDs and malformed hidden routes fail registration (0.105792ms)
+✔ unapproved or restricted documents never reach selector (0.515667ms)
+✔ finite explicit time has no fallback (0.137541ms)
+✔ missing or invalid availability fails even if a selector would hide it (0.187583ms)
+✔ selector exclusion and before/at/after boundary use the same clock (0.17075ms)
+✔ publication/update instants enforce ordering and evaluation bounds (0.197458ms)
+✔ availability does not invent display labels or publication history (0.0635ms)
+✔ source metadata copy is deeply immutable and strips bodies before callbacks (0.2445ms)
+✔ accessors, functions, cycles and non-data prototypes are refused without invoking getters (0.17475ms)
+✔ selector must return null or plain data (0.157584ms)
+✔ canonical mismatch and malformed origin/path fail (0.172959ms)
+✔ ordering is locale independent and input order remains unchanged (0.125ms)
+✔ UTC precision is retained and impossible instants fail (0.040541ms)
+✔ dependency-free declaration/export and package-content gate passes (0.575167ms)
+✔ declaration gate rejects omitted and invented runtime exports (0.67775ms)
+✔ sparse registries cannot register missing classifications (0.074375ms)
+✔ sparse document collections fail before every callback (0.080334ms)
+✔ sparse nested metadata is refused rather than silently changing its shape (0.052083ms)
+✔ gate requires the admitted Node24 major and refuses other runtimes (0.147292ms)
+✔ hidden source summaries need not be fabricated before selection (0.094708ms)
+✔ a selected public entry still requires a real nonempty summary (0.10475ms)
+✔ present malformed hidden or future summary fails before every callback (0.19775ms)
+✔ malformed title and supplied summary strings refuse before any caller callback (0.37825ms)
+✔ ignorable-only title and supplied summary strings refuse even for excluded metadata (0.209291ms)
+✔ meaningful joiners combining characters and supplementary text preserve original bytes (0.088416ms)
+✔ control and blank-looking non-ignorable metadata stays consumer-owned and unchanged (0.078084ms)
+✔ rejected metadata errors name the field without disclosing its value (0.116291ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 57.221125
+uv run ruff format --check src tests scripts examples
+146 files already formatted
+uv run ruff check --no-cache src tests scripts examples
+All checks passed!
+uv run mypy src/zeo_creator examples
+Success: no issues found in 85 source files
+uv run pytest -q
+........................................................................ [ 13%]
+........................................................................ [ 27%]
+........................................................................ [ 40%]
+........................................................................ [ 54%]
+........................................................................ [ 67%]
+........................................................................ [ 81%]
+........................................................................ [ 94%]
+............................                                             [100%]
+532 passed in 212.61s (0:03:32)
+uv run python -m scripts.export_reference_artifacts_v9
+git diff --exit-code -- reference src/zeo_creator/schemas src/zeo_creator/reference_artifacts src/zeo_creator/examples
+uv run mkdocs build --strict --site-dir "/Volumes/ZeoWork/tmp/zeoreviewer/zeocreator-37-a51dca63-review-run/site"
+
+[31m │  ⚠  Warning from the Material for MkDocs team[0m
+[31m │[0m
+[31m │[0m  MkDocs 2.0, the underlying framework of Material for MkDocs,
+[31m │[0m  will introduce backward-incompatible changes, including:
+[31m │[0m
+[31m │  × [0mAll plugins will stop working – the plugin system has been removed
+[31m │  × [0mAll theme overrides will break – the theming system has been rewritten
+[31m │  × [0mNo migration path exists – existing projects cannot be upgraded
+[31m │  × [0mClosed contribution model – community members can't report bugs
+[31m │  × [0mCurrently unlicensed – unsuitable for production use
+[31m │[0m
+[31m │[0m  Our full analysis:
+[31m │[0m
+[31m │[0m  [4mhttps://squidfunk.github.io/mkdocs-material/blog/2026/02/18/mkdocs-2.0/[0m
+[0m
+INFO    -  Cleaning site directory
+INFO    -  Building documentation to directory: /Volumes/ZeoWork/tmp/zeoreviewer/zeocreator-37-a51dca63-review-run/site
+INFO    -  The following pages exist in the docs directory, but are not included in the "nav" configuration:
+  - releases/0.5.3.md
+  - releases/0.5.4.md
+INFO    -  Documentation built in 0.82 seconds
+node contracts/verify-digest-vectors.mjs
+verified 3 cross-language digest vectors
+node contracts/verify-email-digest-vectors-v1.mjs
+verified 18 email digest vectors in JavaScript
+node contracts/verify-jcs-shared-vectors-v1.mjs
+verified 13 valid and refused 7 invalid JCS shared vectors
+rm -rf "/Volumes/ZeoWork/tmp/zeoreviewer/zeocreator-37-a51dca63-review-run/dist"
+uv build --out-dir "/Volumes/ZeoWork/tmp/zeoreviewer/zeocreator-37-a51dca63-review-run/dist"
+Building source distribution...
+Building wheel from source distribution...
+Successfully built /Volumes/ZeoWork/tmp/zeoreviewer/zeocreator-37-a51dca63-review-run/dist/zeocreator-0.6.0.tar.gz
+Successfully built /Volumes/ZeoWork/tmp/zeoreviewer/zeocreator-37-a51dca63-review-run/dist/zeocreator-0.6.0-py3-none-any.whl
+ZEOCREATOR_DIST_DIR="/Volumes/ZeoWork/tmp/zeoreviewer/zeocreator-37-a51dca63-review-run/dist" uv run python -m scripts.check_distribution_v10
+Using CPython 3.14.3
+Creating virtual environment at: /Volumes/ZeoWork/tmp/zeoreviewer/zeocreator-37-a51dca63-review-run/tmp/creator-host-wheel-5k7pkt3j/venv
+Activate with: source /Volumes/ZeoWork/tmp/zeoreviewer/zeocreator-37-a51dca63-review-run/tmp/creator-host-wheel-5k7pkt3j/venv/bin/activate
+Using Python 3.14.3 environment at: /Volumes/ZeoWork/tmp/zeoreviewer/zeocreator-37-a51dca63-review-run/tmp/creator-host-wheel-5k7pkt3j/venv
+Resolved 69 packages in 24ms
+Installed 69 packages in 1.66s
+ + annotated-doc==0.0.5
+ + annotated-types==0.8.0
+ + anyio==4.15.1
+ + ast-serialize==0.9.0
+ + attrs==26.1.0
+ + babel==2.18.0
+ + backrefs==8.0
+ + certifi==2026.7.22
+ + charset-normalizer==3.5.1
+ + click==8.5.0
+ + colorama==0.4.6
+ + coverage==7.15.4
+ + dnspython==2.8.0
+ + email-validator==2.3.0
+ + ghp-import==2.1.0
+ + griffelib==2.3.0
+ + h11==0.16.0
+ + httpcore==1.0.9
+ + httpx==0.28.1
+ + idna==3.19
+ + iniconfig==2.3.0
+ + jinja2==3.1.6
+ + jsonschema==4.26.0
+ + jsonschema-specifications==2025.9.1
+ + librt==0.15.0
+ + markdown==3.10.3
+ + markdown-it-py==4.2.0
+ + markupsafe==3.0.3
+ + mdurl==0.1.2
+ + mergedeep==1.3.4
+ + mkdocs==1.6.1
+ + mkdocs-autorefs==1.4.4
+ + mkdocs-get-deps==0.2.2
+ + mkdocs-material==9.7.7
+ + mkdocs-material-extensions==1.3.1
+ + mkdocstrings==1.0.6
+ + mkdocstrings-python==2.0.8
+ + mypy==2.3.1
+ + mypy-extensions==1.1.0
+ + packaging==26.3
+ + paginate==0.5.7
+ + pathspec==1.1.1
+ + platformdirs==4.11.7
+ + pluggy==1.6.0
+ + pydantic==2.13.4
+ + pydantic-core==2.46.4
+ + pygments==2.21.0
+ + pymdown-extensions==11.0.2
+ + pytest==9.1.1
+ + pytest-cov==7.1.0
+ + python-dateutil==2.9.0.post0
+ + python-dotenv==1.2.3
+ + pyyaml==6.0.3
+ + pyyaml-env-tag==1.1
+ + referencing==0.37.0
+ + requests==2.34.2
+ + rfc8785==0.1.4
+ + rich==15.0.0
+ + rpds-py==2026.6.3
+ + ruff==0.16.3
+ + shellingham==1.5.4
+ + six==1.17.0
+ + tqdm==4.70.0
+ + typer==0.27.1
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.4
+ + urllib3==2.7.0
+ + watchdog==6.0.0
+ + zeocore==0.18.0
+Using Python 3.14.3 environment at: /Volumes/ZeoWork/tmp/zeoreviewer/zeocreator-37-a51dca63-review-run/tmp/creator-host-wheel-5k7pkt3j/venv
+Resolved 1 package in 2ms
+Prepared 1 package in 117ms
+Installed 1 package in 11ms
+ + zeocreator==0.6.0 (from file:///Volumes/ZeoWork/tmp/zeoreviewer/zeocreator-37-a51dca63-review-run/dist/zeocreator-0.6.0-py3-none-any.whl)
+{"checks": {"python_3_14_or_newer": true, "twenty_nine_manifests": true, "twenty_nine_openai_projections": true, "zeocore_0_18_0": true}, "next": [], "ok": true, "python": "3.14.3", "schema": "zeocreator.doctor/v1", "zeocore": "0.18.0"}
+Running installed example: assess_performance
+{
+  "publication_id": "publication-a.example",
+  "relative_to_objective": "Observed views=1200 relative to objective: Teach reliable creator operations.",
+  "confidence": "medium",
+  "hypotheses": [
+    "Hypothesis: the normalized views signal may reflect audience-format fit; causal evidence is not available."
+  ]
+}
+Running installed example: complete_content_portfolio
+{
+  "assignments": 8,
+  "briefs_by_publication": {
+    "publication-a.example": 4,
+    "publication-b.example": 4
+  },
+  "artifact_manifests": 8,
+  "approved_deliveries": 8,
+  "publication_proposals": 16,
+  "executed_operations": 0,
+  "assessments": [
+    "publication-a.example",
+    "publication-b.example"
+  ]
+}
+Running installed example: create_content_brief
+{
+  "brief_id": "brief_b5dc223844f4e49f9028",
+  "publication_id": "publication-a.example",
+  "content_kind": "article",
+  "content_digest": "sha256:3574e705584272f5d8ec9450df4276b0b1ede1ffc85c49ad1d90f345b464c7f3"
+}
+Running installed example: email_marketing
+Rasa / publication-a/weekly-newsletter: 4 messages, 13 simulated effects; assessment partial
+Rasa / publication-a/learning-nurture: 4 messages, 13 simulated effects; assessment partial
+Prof Rod / publication-b/weekly-newsletter: 4 messages, 13 simulated effects; assessment partial
+Prof Rod / publication-b/lead-magnet-welcome: 4 messages, 13 simulated effects; assessment partial
+Prof Rod / publication-b/membership-campaign: 4 messages, 13 simulated effects; assessment partial
+Zero Employee / publication-c/weekly-newsletter: 4 messages, 13 simulated effects; assessment partial
+Zero Employee / publication-c/orientation: 4 messages, 13 simulated effects; assessment partial
+Zero Employee / publication-c/product-interest-campaign: 4 messages, 13 simulated effects; assessment partial
+Running installed example: inspect_capabilities
+creator.assess_email_program@4.0.0            effects=read                         services=none
+creator.assess_performance@1.0.0              effects=external_communication, read services=creator.metrics_source
+creator.build_story_dossier@1.0.0             effects=read                         services=none
+creator.compose_commentary@1.0.0              effects=read                         services=none
+creator.compose_email_message@4.0.0           effects=read                         services=none
+creator.compose_news_article@1.0.0            effects=read                         services=none
+creator.compose_newsletter_issue@1.0.0        effects=read                         services=none
+creator.create_content_brief@1.0.0            effects=read                         services=none
+creator.extract_editorial_signals@1.0.0       effects=read                         services=none
+creator.finalize_email_campaign@4.0.0         effects=read                         services=none
+creator.identify_engagement_opportunities@1.0.0 effects=read                         services=none
+creator.plan_content_portfolio@1.0.0          effects=read                         services=none
+creator.plan_edition@1.0.0                    effects=read                         services=none
+creator.plan_editorial_agenda@1.0.0           effects=read                         services=none
+creator.plan_email_campaign@4.0.0             effects=read                         services=none
+creator.plan_email_message@4.0.0              effects=read                         services=none
+creator.plan_email_sequence@4.0.0             effects=read                         services=none
+creator.plan_newsletter_issue@1.0.0           effects=read                         services=none
+creator.prepare_correction@1.0.0              effects=read                         services=none
+creator.prepare_distribution@1.0.0            effects=read                         services=none
+creator.prepare_email_delivery@4.0.0          effects=read                         services=none
+creator.propose_email_operation@4.0.0         effects=read                         services=none
+creator.research_synthesis@1.0.0              effects=external_communication, read services=creator.evidence_source
+creator.review_commentary@1.0.0               effects=read                         services=none
+creator.review_email_message@4.0.0            effects=read                         services=none
+creator.review_news_article@1.0.0             effects=read                         services=none
+creator.review_newsletter_issue@1.0.0         effects=read                         services=none
+creator.update_story_revisions@1.0.0          effects=read                         services=none
+creator.validate_delivery@1.0.0               effects=read                         services=none
+Running installed example: research_connector
+{
+  "publication_id": "publication-a.example",
+  "themes": [
+    "Bounded retries make automation predictable"
+  ],
+  "evidence_refs": [
+    "evidence_bounded_retries"
+  ],
+  "coverage_gaps": [
+    "Fewer than three independent evidence items"
+  ]
+}
+Running installed example: runtime_portfolio
+{"arguments":{"constraints":{"avoid_recent_topics":true,"requirements":[{"content_kind":"article","quantity":1}]},"content_history":[],"created_at":"2026-09-05T08:00:00Z","due_at":"2026-09-05T16:00:00Z","editorial_agendas":[],"objectives":[{"desired_audience_action":"Try a bounded workflow","objective":"Teach reliable creator operations","publication_id":"publication-a.example"}],"organization_id":"org_example","planning_window":{"ends_at":"2026-09-05T08:00:00Z","starts_at":"2026-09-04T08:00:00Z"},"profiles":[{"approval_policy_ref":"approval_example@1","audience_definition":"Practitioners building reliable systems","content_digest":"sha256:6825e9e3f4b0e3955bb340cc6ed83ce5c151cbee93ee8c34f539e178b3fc66e7","created_at":"2026-09-05T08:00:00Z","cta_policy":"Invite the reader to test the idea.","default_channels":["website"],"display_name":"Example Publication A","editorial_pillars":["evidence","operations"],"input_refs":[],"organization_id":"org_example","participant_refs":["host.example"],"profile_id":"profile_example_a","prohibited_claims":["guaranteed results"],"prohibited_topics":["rumour"],"publication_id":"publication-a.example","revision":1,"schema_version":"1.0.0","style_ref":"style_example_a@1","voice_rules":["Be concrete"]}],"revision":1,"story_dossiers":[],"syntheses":[{"candidate_claims":[{"claim_id":"claim_1","evidence_refs":["evidence_1"],"text":"Retries need bounds"},{"claim_id":"claim_2","evidence_refs":["evidence_2"],"text":"Briefs improve handoffs"},{"claim_id":"claim_3","evidence_refs":["evidence_3"],"text":"Digests bind approval"}],"content_digest":"sha256:45f8b4036aa9844c801fb5b6bd79349c2adde2b3c465b112b79e2c19576eebb4","content_history_refs":[],"coverage_gaps":[],"created_at":"2026-09-05T08:00:00Z","evidence_refs":["evidence_1","evidence_2","evidence_3"],"input_refs":[],"opportunities":["Reliable workflows","Typed handoffs","Approval integrity"],"organization_id":"org_example","publication_id":"publication-a.example","research_window":{"ends_at":"2026-09-05T08:00:00Z","starts_at":"2026-09-04T08:00:00Z"},"revision":1,"risks":[],"schema_version":"1.0.0","synthesis_id":"synthesis_example","themes":["Reliable workflows","Typed handoffs","Approval integrity"]}]},"capability_id":"creator.plan_content_portfolio@1.0.0","protocol_version":1}
+Running installed example: validate_and_prepare
+{
+  "ready_for_approval": true,
+  "approval_digest": "sha256:fc1ce8cc229587b8fa560e8de70d227e075b1f06fd9d380a9f029d55b9ebd4af",
+  "proposals": [
+    {
+      "operation_id": "operation_f3fe903b7921cfe2ab42",
+      "channel": "website",
+      "provider_kind": "website",
+      "selected_artifact_refs": [
+        "artifact_html"
+      ],
+      "idempotency_key": "publish_f3fe903b7921cfe2ab42"
+    }
+  ],
+  "executed_operations": 0
+}
+Verified 135 portable receipt cases; issuer authentication not established
+Verified zeocreator==0.6.0, eight installed examples and 135 receipt cases
+..................................                                       [100%]
+34 passed in 75.13s (0:01:15)
+verified zeocreator-0.6.0-py3-none-any.whl and zeocreator-0.6.0.tar.gz
+verified all email schemas, vectors, three-publication artifacts and documentation in wheel
+verified installed receipt union and 135 portable behavioral cases
+verified release identity and all runnable example sources and fixtures
+verified actual installed Creator wheel and Core host subprocess conformance
+ZEOCREATOR_DIST_DIR="/Volumes/ZeoWork/tmp/zeoreviewer/zeocreator-37-a51dca63-review-run/dist" uv run python -m scripts.check_publication_core_distribution
+verified JavaScript packages absent from actual Python wheel and sdist
+
+exit_code: 0
+finished_at: 2026-10-18T21:41:03.249464+00:00
+post_head: a51dca63a259b7f864c9de5f4d06168270cbadf5
+post_status: ''
