@@ -1,11 +1,11 @@
 ---
-branch: zeofetch/deletion-recovery
+branch: zeofetch/refresh-durability
 created: "2026-10-18"
-done_when: make verify exits 0 and a Runtime-admitted Gmail run retains actual Newsletters RFC822 bytes with verified SHA256, provenance and balanced retained/skipped/failed counts
+done_when: make verify exits 0; python3 -m zeofetch.gmail --config "$ZEOFETCH_CONFIG" --store "$ZEOFETCH_STORE" exits 0 with state complete and inputs > 0; verified private summary balances listed = retained + skipped + outside_window and read_raw rehashes retained bytes. Interim authorization governs the first download; Runtime formalizes its evidence afterward.
 genre: sow
 issue_first: true
-last_head_sow_repo: b4c85bca79528149f3db0027eb59f92c4a2a87cf
-last_head_work_repo: 67ec11b0ffe7e9e0a361f0252d259b23d6afbeee
+last_head_sow_repo: c6f4afdd41f6c3e6d4ac15ced1f6e6dc07d2b5ae
+last_head_work_repo: add1b476a4fe35363552d345e4146c6db5b01170
 last_host: matormini
 lifecycle: DESIGN-MEMO
 "n": 1
@@ -20,10 +20,16 @@ sow_worktree: /Volumes/ZeoWork/zeofetch/records/org-zeroemployeeorg
 status: PROGRESS
 updated: "2026-10-18"
 work_repo: rodriveracom/zeofetch
-work_worktree: /Volumes/ZeoWork/zeofetch/deletion-recovery
+work_worktree: /Volumes/ZeoWork/zeofetch/refresh-durability
 ---
 
 # zeofetch-SOW-01 — Newsletter issue 2 first slice
+
+Created: 2026-10-18 · Last-updated: 2026-10-18 · Status: ACTIVE
+
+The current owner snapshot at the end of this record supersedes earlier
+source/readiness assumptions. Issued wording and earlier owner snapshots remain
+as history; they do not add a Runtime admission gate to the first download.
 
 sow: zeofetch-SOW-01
 
@@ -122,3 +128,111 @@ are ready. Upstream production/OAuth readiness controls real-download ETA;
 no success or time is invented. Report each owner-row change to the Architect.
 All current decisions and requests are recorded here; source tests are local
 owner checks, not native qualification. The SOW remains active and incomplete.
+
+
+## Current owner snapshot — 2026-10-18 recovery correction
+
+sow: zeofetch-SOW-01
+
+This is the ONE records-only correction authorized by zeoreviewer
+`ans_871dae061f8cf08b`, before substantive PR879 review starts. It covers row 6,
+whole-RAW dependencies and current source/owner state in a single delta. It is
+not records approval or source/provider/credential authorization. The reserved
+identity, issued-byte receiving commit and earlier snapshots above are unchanged.
+Their earlier readiness assumptions are superseded by this section.
+
+### Source outcomes and open review
+
+PR1 https://github.com/rodriveracom/zeofetch/pull/1 and PR2
+https://github.com/rodriveracom/zeofetch/pull/2 are merged. PR2 merge:
+`rodriveracom/zeofetch@3d1c9978a56ae41bf764ac7a3486ee16931f0731`.
+PR3 https://github.com/rodriveracom/zeofetch/pull/3 is merged as
+`rodriveracom/zeofetch@351acc60e10a544b3306785fcb565b49caf4aa3a`, council
+APPROVE `zc-zf3-68ee-v1`. Its tested head was
+`68eec55b1720bf58e715072f5a55b5095f0893ee`, tree
+`499c6d40033690f7843463a3a39173ff30d6678e`. Local `make verify` passed:
+67 tests and 25 semantic mutants killed by assertions. Receipt:
+`/Volumes/ZeoWork/zeofetch/evidence/sow01-gmail-caller-20261018/pr3-final/verification.json`.
+Log SHA256 `9c9dfa129a3099cb4e405cebdf5cfbaed3d384a43b26fc9d8a860feea668b809`.
+These are source outcomes, not actual download or Runtime qualification.
+
+Runtime finding REFRESH-DURABILITY-1 identified a post-rename recovery gap:
+matching rotated session bytes did not prove that the parent directory had been
+synced. Follow-up PR4 https://github.com/rodriveracom/zeofetch/pull/4 is OPEN and
+frozen for council at `add1b476a4fe35363552d345e4146c6db5b01170`, tree
+`cc6a4435e572c232c2e032dc7dc2e8254eb1c43e`. It syncs the parent in equality
+recovery before result publication; fault tests cover parent-open and parent-fsync
+failure after rename, another failed restarted local recovery, then successful
+local completion with exactly one total remote refresh POST. Local `make verify`
+passed: 69 tests and 27 assertion-killed mutants, including removal of each sync
+path. Receipt:
+`/Volumes/ZeoWork/zeofetch/evidence/sow01-recovery-20261018/refresh-durability/verification.json`.
+Log SHA256 `0bce94e7e82ac04cc7ce068edf64dbc12ea51b174d8cf36de847f1f9c6a8da47`.
+PR4 is implemented and checked, not approved or merged. Council decision owed.
+
+### Current seven-step Gmail table
+
+| Step | Owner | Current evidence | Next concrete prerequisite |
+| --- | --- | --- | --- |
+| 1. Production release, migrations, Google client and approved device switch | zeoconnect-ops, zeoconnect; operator owns one-time Google Cloud act | No production readiness confirmation received by zeofetch. PR159 merge is not deployment evidence. | Ops publishes exact release/migration/client/device readiness; owner performs only the normal approved setup act. No key/token re-paste. |
+| 2. First Google connect and failure handling | zeoconnect | First-connect source is on main. Reconnect/typed401 mapping is after-first-download work, not a new pre-read PR gate; owner generic 503 cause remains unqualified. | Use normal first OAuth; any 401 stops without retry. A generic 503 alone does not establish retry-safe cause. |
+| 3. Newsletters Gmail connection | zeoconnect prepares; operator OAuth | No owner-confirmed production Newsletters connection available to this seat. | One normal OAuth sign-in after row 1 readiness. |
+| 4. Own paired zeofetch device/application and read grants | zeoconnect prepares; owner approves | Pair helper source merged in PR3; no actual paired session loaded, connection binding or grants provisioned here. The credential is a paired-device token, not a static app key or newsroom token. | Normal device approval and assignment to zeofetch app plus exact connection/labels.list/read_page grants after row 1 readiness. |
+| 5. Checked oversized skip and cursor advance | zeoconnect-integrations, deployment owner | PR159 merged at 257cda54f8eaa0520ee3c2d579831a03c0ec30a0; deployment unconfirmed. Schema 2 exact marker and balanced counts are implemented in merged caller. | Deploy schema 2; maximum_bytes 7000000. Other schemas/provider refusals stop; no body projection or cursor workaround. |
+| 6. Whole-RAW caller and retained run | zeofetch; Runtime formalizes afterward | PR3 merged, 67 tests/25 mutants; PR4 durability follow-up open, 69 tests/27 mutants. Interim own-session run already permitted. Actual retained Gmail messages 0. | Once rows 1,3,4,5 are genuinely ready, use the existing labels.list/read_page caller under interim authorization; send exact entry/config contract and run/refusal evidence to Runtime afterward. No new Runtime admission, OS identity, schema or converter gate before download. |
+| 7. Convert verified actual RAW and typed exceptions | dt-library | Latest owner ans_cd12b279d6ea31d3: whole-RAW/skip-only accepted, converter 0.24.0 facts received; dependency checkpoint in preparation. No actual RAW delivered. | After first download, hand off hash-verified RFC822 and skip receipts; dt-library completes its supported-converter checkpoint before cleaning. It ignores attachments; this checkpoint does not gate zeofetch download. |
+
+Producer record for row 5: `matorclawson/org-zeroemployeeorg@277808e16ed5f95c55b345f47ca3706cb7647f63`,
+`projects/zeoconnect/evidence/zeoconnect-integrations/ZEOCONNECT-INTEGRATIONS-SOW-1/gmail-skip-pr159-v1/producer-contract-v2.txt`
+and `producer-example-v2.json` beside it; source contract, not rollout proof.
+
+The first run retains whole original RFC822 privately, including attachment
+bytes; dt-library ignores attachments. It uses Newsletters only, rolling 14 days
+ending at recorded start, at most 1000 provider page/message slots and 500000000
+decoded retained bytes. Every request carries maximum_bytes 7000000; schema 2
+checks listed = retained + skipped + outside_window. Oversized markers carry
+no RAW/hash. Source tests do not measure provider HTTP/quota or prove rollout.
+
+Pin ONE absolute private store for the first run and all continuations; bounds
+are store-scoped. Unknown outcomes first reuse the LAST ACTUAL key. Only a known
+failed_safe/PROVIDER_UNAVAILABLE read_page outcome permits an explicit scoped key,
+with frozen arguments and bounds unchanged; at most 3 continuations, at least 5
+minutes apart, one logical-cursor counter across keys. No automatic retries.
+Council approval recommends STOP and report after the first scoped-key replayed
+failure rather than spending remaining continuations. A Broker integration
+assertion is needed before calling recovery qualified, not before the first read.
+Only ONE explicit pair refresh is authorized; unknown consumption is held for
+owner reconciliation and never resent. PR4 documents private candidate retention.
+
+### Recovery obligations and next objective
+
+All response-requiring inbox items were answered. Runtime received verbatim
+Architect Q1/Q2 rulings and council unknown-key clarification in
+`ans_263f2e28bcf9093e`; that forwarding is complete, not native qualification.
+The structured recovery status was sent to Architect in
+`msg-zeofetch-zeofetch-recovery-once-20261018-refresh-durability` and requests
+production/owner readiness evidence and priority guidance without blocking source
+progress. PR4 scope, SOW, checks and exact-head source decision were sent to council
+in `msg-zeofetch-zeofetch-pr4-add1b47-refresh-durability-review`.
+
+Owner agreement r2 was read in full and hash-verified:
+SHA256 `815a82d747293bda09bb22d637fea8ddb8f32384c6d876dc80d597c252fe0de5`.
+Reply `ans_ee0f3bdce04ed931` gives exact producer-fit amendments: stable mailbox
+source_ref independent of acquisition binding, listed versus eligible/unique
+counts and complete/bounded/stopped states, optional unextracted attachment
+manifest/part capability, not_retained refusal for skipped refs, and verified
+skip-marker backfill without invented RAW. These are pending design decisions
+under zeocore-SOW-39; no schema implementation is authorized or started. They
+must not block the first download. Earlier r1 requests are superseded.
+
+Next objective: first actual bounded Gmail acquisition with nonzero verified
+retained RFC822, balanced skip/outside-window counts, and private provenance;
+then provide dt-library the producer-owned verified handoff and exceptions.
+Immediate independent work: finish this one records correction and return its
+new frozen head to zeoreviewer, while PR4 awaits source review. The download
+itself awaits the explicit production and owner readiness above. No live call,
+credential loading, production write, content draft/proof or arXiv detour has
+occurred. Current actual Gmail RAW/download count remains 0.
+
+Channel audit: all current decisions/ruling-requests are recorded here; yes.
+No SOW closure or new reservation is claimed. The active SOW remains incomplete.
