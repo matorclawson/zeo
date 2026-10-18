@@ -1,0 +1,171 @@
+{
+  "schema": "ducktyper-push-gate/v1",
+  "key": "2386cebadc3eefd5056bda2db560d37af88c7151b8d93b86d42d8241af859ac7",
+  "inputs": {
+    "commit": "98a99a4e3d37bd550dc611d758140039deaa7641",
+    "tree": "4e9d106b52fb421b48a2126c0241122e2d99c26d",
+    "lintBase": "3dee9416a9a89f4e74ca8157ea98e432b9c6cd1d",
+    "gate": {
+      "name": "pre-push",
+      "version": "7577a83724af6457377c662e4d2ff8590a57d80eab3c6b968a98add81c9a628f"
+    },
+    "environment": {
+      "node": "v24.19.0",
+      "npm": "11.17.0",
+      "platform": "darwin",
+      "arch": "arm64",
+      "osRelease": "27.0.0",
+      "envFile": "47dbea680a6c26b72bd5868f2cdc90c7c0b6aee716c09abd22b7adf61386fc6f",
+      "mediaRoot": "/Users/zeobuild/ducktyper/inputs"
+    }
+  },
+  "gateFiles": {
+    ".husky/pre-push": "6edffa56e324348dd7245bd76ecb3d6c57b3d713a7bcb98508179748d2305d5e",
+    "packages/cli/src/ops/gates/push-gate.ts": "27850896837d11c8ebffca3b954bfc1dd8db12b95ea961f91349b81b6e700b27",
+    "packages/cli/src/ops/gates/dependency-tree.ts": "ca11ba32f2da33ea470db3f68d63e9f225bd49ca5c440f0ffddbe10c881d4379"
+  },
+  "result": "pass",
+  "failedStep": null,
+  "steps": [
+    {
+      "name": "link-media",
+      "argv": [
+        "node",
+        "packages/cli/bin/dt.mjs",
+        "link-media"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "ms": 668,
+      "setup": true
+    },
+    {
+      "name": "link-fonts",
+      "argv": [
+        "node",
+        "packages/cli/bin/dt.mjs",
+        "link-fonts"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "ms": 516,
+      "setup": true
+    },
+    {
+      "name": "content-lint-changed",
+      "argv": [
+        "node",
+        "packages/cli/bin/dt.mjs",
+        "content-lint-changed",
+        "--range=3dee9416a9a89f4e74ca8157ea98e432b9c6cd1d...98a99a4e3d37bd550dc611d758140039deaa7641"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "ms": 1595
+    },
+    {
+      "name": "hygiene-check",
+      "argv": [
+        "node",
+        "packages/cli/bin/dt.mjs",
+        "hygiene-check"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "ms": 322
+    },
+    {
+      "name": "sfx-enum-check",
+      "argv": [
+        "node",
+        "packages/cli/bin/dt.mjs",
+        "sfx-enum-check"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "ms": 711
+    },
+    {
+      "name": "lint-ci",
+      "argv": [
+        "node",
+        "packages/cli/bin/dt.mjs",
+        "lint-ci"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "ms": 106628
+    },
+    {
+      "name": "typecheck",
+      "argv": [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "ms": 79370
+    },
+    {
+      "name": "image-bundle",
+      "argv": [
+        "npm",
+        "run",
+        "build-bundle",
+        "-w",
+        "@sa/image"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "ms": 1088
+    },
+    {
+      "name": "test",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "ms": 369740
+    }
+  ],
+  "checkout": {
+    "path": "/Volumes/ZeoWork02/zeobuild/ducktyper/walk-cycle-push1-20261018/trees/98a99a4e3d37-64329-mvefb3hl",
+    "cleanBeforeGate": true,
+    "head": "98a99a4e3d37bd550dc611d758140039deaa7641"
+  },
+  "deps": {
+    "key": "a8317ebf6a4e58a30fe13e34e9dbed03",
+    "mode": "npm-ci",
+    "ms": 27746
+  },
+  "startedAt": "2026-10-18T22:55:00.926Z",
+  "finishedAt": "2026-10-18T23:04:51.054Z",
+  "durationMs": 590128,
+  "load": {
+    "start": {
+      "load": [
+        2.44,
+        4.06,
+        3.79
+      ],
+      "cores": 16
+    },
+    "end": {
+      "load": [
+        4.83,
+        4.77,
+        4.24
+      ],
+      "cores": 16
+    }
+  },
+  "host": "ENG-UK-0006",
+  "pushedFrom": {
+    "cwd": "/Volumes/ZeoWork02/zeobuild/ducktyper/walk-port-workspace-20261018",
+    "head": "98a99a4e3d37bd550dc611d758140039deaa7641",
+    "dirtyEntries": 0
+  }
+}
