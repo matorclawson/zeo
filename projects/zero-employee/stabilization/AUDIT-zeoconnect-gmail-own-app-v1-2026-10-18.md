@@ -38,3 +38,13 @@ If a provider constraint limits what can be promised, it is surfaced for a decis
 - A2: zeofetch's paired device calls read_page and receives RFC822 messages from the Newsletters label (the first download).
 - A3: an @gmail.com account that is NOT on the test-user list connects the same way, once the app is published.
 - A4: no step in A1 to A3 asked any user for a console visit, a client or a key.
+
+## Addendum 14:35Z: production compatibility (directive 6), reported separately
+- **FINDING (zeoconnect's proof, production-equivalent non-superuser venue; logs in /Volumes/ZeoWork/zeoconnect/builds/, sha256 listed in msg-zeoconnect-20261018T142648Z-38428b):**
+  - **A** (running 0.1.0a1+3c9bf93 on production's 52 applied): READS work, but every write that creates or replaces a connection is REFUSED ('connection change refused: no actor named', from migration 20261013260000, one of the 23 applied by v9 at 13:48Z). 29 of 82 tests fail for that one cause.
+  - **B** (the same app on all 61): no NEW break; only non-owner approval decisions are refused, which is intended.
+  - **C** (the new app af523e57 on 61): 543 of 543 pass.
+  - **NOT proven:** an HTTP invoke on PostgreSQL. That smoke is the next PR.
+- **REPAIR:** #163 (af523e57) fixes the owner-role grants; the non-superuser replay of all 61 passes. Repair path: forward, v12 then the new app.
+- **DEPLOYMENT STATE:** production serves 3c9bf93 on 52 migrations. v12 is ADEQUATE and paged at 14:35Z. The consumer is re-cut to af523e57, then loaded. Until then: reads only; no connection writes; connect nothing.
+- **RECOVERY:** each migration is its own transaction; the re-run re-reads the state; the export restore point is 20261018T134843Z; none of the 9 is irreversible in data terms (council-verified).

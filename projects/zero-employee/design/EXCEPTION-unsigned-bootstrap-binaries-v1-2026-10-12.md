@@ -2,7 +2,7 @@
 genre: operator-exception
 title: "The unsigned bootstrap binaries of zeomerger and zeocouncil serve may run until their first signed releases, at the latest 2026-10-26"
 authority: operator
-status: DRAFT
+status: SUPERSEDED
 created: '2026-10-12'
 updated: '2026-10-12'
 excepts: "the operator's rule that every org runnable is signed (sign-all-runnables)"
@@ -11,7 +11,7 @@ expires: '2026-10-26'
 in_force: "only when the operator signs this exact text"
 ---
 
-**Created:** 2026-10-12 · **Last-updated:** 2026-10-12 · **Status:** `DRAFT`, not in force until the operator signs it
+**Created:** 2026-10-12 · **Last-updated:** 2026-10-12 · **Status:** `SUPERSEDED-BY EXCEPTION-unsigned-bootstrap-binaries-v2-2026-10-12.md`, which names the council's PR 7 build
 
 # Exception: the unsigned bootstrap binaries
 
