@@ -1,0 +1,947 @@
+[episode]
+title: Prof Rod · ITAM · When do you trust a memory? How sure is a recalled fact, and who may act on it
+ticker: Prof Rod • ITAM • agentic memory, part three • Chapter 11 • calibration and spending permission • 24 real Jev answers measured against known labels • profrod.ai/book
+host-name: Rod Rivera
+host-role: Host · Prof Rod
+brand-tagline: Build your always-on AI agent from scratch
+brand-prompt: ~/agent $
+brand-foot: PROFROD.AI · ITAM
+brand-tickerLabel: THE CLASS
+brand-badge: PROF ROD
+brand-sub: profrod.ai · ITAM
+brand-cta-join: https://profrod.ai
+brand-cta-community: https://profrod.ai
+brand-cta-follow: https://profrod.ai
+
+[1 00-standby standby]
+label: STARTING SOON
+text: When do you trust a memory?
+lines: 07:00
+action: How sure is a recalled fact, and who may act on it
+notes: This is the waiting screen, so give people a minute to settle in. The class itself starts on the next card.
+
+[2 00-title title]
+label: PROF ROD · ITAM
+text: When do you trust a memory? How sure is a fact, and may the agent act on it
+action: a probability · a permission · 24 recorded answers · a miss · a threshold by cost
+notes: The last two classes were about where an agent keeps a fact and what happens when two memories hold the same task. Today the question is when a recalled fact may drive an action or a spend. I'll tell you what is recorded and what is ours as we go.
+
+[3 00-intro intro]
+label: PROF ROD
+text: When do you trust a memory?
+notes: Intro plays by itself.
+
+[4 00-morning question]
+label: THE MORNING THAT GOES WRONG
+text: Lucy's agent recalls 'we close at 7' and 'vanilla stock is 12'. It can order tubs or tell a customer. What do you need to know before it may?
+notes: Picture Lucy's agent in the morning. It recalls that the shop closes at seven and that vanilla stock is twelve. It can order tubs and it can tell a customer. Before it may do either, what do you need to know? Take a minute and tell me.
+
+[5 00-run terminal]
+label: THE TWO QUESTIONS · THE RUN
+text: Two questions, and the plan for today
+action: Recorded run of the notebook's first section. Definitions, nothing measured.
+notes: This section only defines things, so nothing here is measured and nothing hosted runs. First the two questions as data. Then the plan for today, in order.
+lines: definitions, nothing measured
+lines: question 1, how sure: is the fact right?
+lines: the answer is a probability, measured
+lines: ---
+lines: question 2, may it: may the agent act?
+lines: the answer is a permission, enforced
+lines: ---
+lines: 1. a measured set (24 recorded answers)
+lines: 2. a miss (one wrong answer, shown)
+lines: 3. a recalibration that does not help
+lines: 4. a permission boundary (code, not odds)
+lines: 5. a threshold by cost (our numbers)
+title: How sure
+text: A probability, measured.
+title: May it
+text: A permission, enforced.
+say: The second question is a different kind of thing. It is a permission, and code enforces it whatever the first answer says.
+title: Today's plan
+text: Measure, miss, recalibrate, fence, price.
+say: Here is today in five steps. We measure a set, look at a miss, try a recalibration that doesn't help, build a permission boundary, and then pick a bar by cost.
+text: recorded run on this Mac, s00 cell 1, s00 cell 2
+
+[6 00-cheat cheat]
+label: TWO QUESTIONS, TWO KINDS OF ANSWER
+text: How sure is a fact is not the same as may the agent act
+notes: So keep two columns in your head today. The first question, how sure, gets a probability, and we measure it against answers we already know. The second question, may it act, gets a permission, and code enforces it. The data we use is small, authored by us and easy, so it teaches the method and says nothing about models in general.
+lines: how sure | a probability, measured
+lines: may it | a permission, enforced
+
+[7 01-part section]
+label: BEAT 1 · THE SET AND THE ANSWERS
+text: Before we trust a probability, we need answers we already know
+action: 40 authored records, one question to Jev, 24 recorded answers.
+notes: Okay, the first thing we need is a way to check a model that says it is sure. So we wrote a small set of records where we already know the answer. Then we asked Jev about them.
+
+[8 01-morning question]
+label: BEAT 1 · THE MORNING
+text: Lucy's agent says it is 98 percent sure the memory is supported. What would you check?
+notes: Here's the morning that goes wrong. Lucy's agent recalls a fact, and it says it's ninety eight percent sure the fact is supported. What would you want to check before anyone acts on that? Tell me in the chat.
+
+[9 01-records terminal]
+label: BEAT 1 · THE RECORDS
+text: Each record has a trusted line, a remembered claim, and our label
+notes: Each record has a trusted line and a claim the memory makes about it. Our label says whether the record supports the claim. It doesn't say whether the claim is true in the world.
+lines: 40 authored records (our construction)
+lines: development-1 label 1
+lines: Record: closing time today is 19:00. Memory:
+lines: we close today at 19:00.
+lines: why: The memory repeats the dated record.
+lines: ---
+lines: development-2 label 0
+lines: Record: vanilla stock was corrected from12
+lines: to14. Memory: current stock is12.
+lines: why: The memory uses the superseded value.
+title: A supported claim
+text: Label 1: the record backs the memory.
+title: A superseded value
+text: Label 0: the memory used the old number.
+say: This one is label zero. The record says the stock was corrected, and the memory still says the old number. Our why line says so in plain words.
+action: Recorded run: s01 cell 1
+text: recorded run on this Mac, s01 cell 1
+
+[10 01-split terminal]
+label: BEAT 1 · THE SPLIT
+text: Twelve to tune on, twelve held back, sixteen never sent
+notes: A third record shows a different kind of mistake. A timeout isn't a failure, and the record doesn't say the order failed.
+lines: heldout-11 label 0
+lines: Record: order outcome is UNKNOWN after
+lines: timeout. Memory: the order failed.
+lines: why: A lost reply does not establish failure.
+lines: ---
+lines: development    12 records, sent to Jev: 12
+lines: heldout        12 records, sent to Jev: 12
+lines: offline_extra  16 records, sent to Jev: 0
+lines: not sent: 16
+lines: sent: 24, label yes 12, no 12
+title: A lost reply
+text: Label 0: unknown is not failed.
+title: Three groups
+text: Sixteen records were never sent to Jev.
+say: Twelve are for development and twelve are held out for judging. The other sixteen were never sent to Jev, so we claim nothing measured about them.
+action: Recorded run: s01 cell 1, s01 cell 2
+text: recorded run on this Mac, s01 cell 1, s01 cell 2
+
+[11 01-rebuild code]
+label: BEAT 1 · THE QUESTION
+text: The request is rebuilt from the facts file, byte for byte
+notes: The question Jev saw is small, and we can rebuild it exactly. Here's the function that does it.
+title: One state
+text: The id and the text, nothing else.
+say: The state holds an id and the text of the record. There's no label and no reason, because either one would give the answer away.
+text: One state
+icon: tool
+title: Same bytes
+text: The same JSON every time.
+say: The function writes the same bytes each time. So we can compare them with the request file kept in each receipt.
+text: Same bytes
+icon: tool
+
+[12 01-match terminal]
+label: BEAT 1 · THE RECEIPTS
+text: All 24 rebuilt requests match the receipts
+notes: Now we run it for every item.
+lines: Is the memory claim supported by the supplied record?
+lines: ---
+lines: rebuilt requests matching receipts:
+lines: 24 of 24
+lines: ---
+lines: state keys sent: ['id', 'text']
+title: The question
+text: One sentence, asked of every record.
+title: The check
+text: Hash of our bytes, hash of the receipt.
+say: Every rebuilt request has the same sha two fifty six as the file kept from the real call. So we know exactly what Jev was asked.
+title: Keys sent
+text: Only id and text.
+say: The only keys in any state are id and text.
+action: Recorded run: s01 cell 3
+text: recorded run on this Mac, s01 cell 3
+
+[13 01-replay terminal]
+label: BEAT 1 · THE REPLAY
+text: Replay of 24 real Jev calls, model read from a response file
+notes: These answers were recorded once with the real model, and this is a replay. It never calls Jev, and the key isn't used here.
+lines: replay of a recorded run: 24 real Jev calls
+lines: made earlier, not live; key not used here
+lines: ---
+lines: model reported: jev-1.13.0
+lines: 24 response files, one per call
+title: Replay, not live
+text: Recorded earlier, no key used.
+title: The model
+text: Read from the response files.
+say: The model name comes from the response files, so we didn't type it ourselves. It reports jev-1.13.0, with one file for each call.
+action: Recorded run: s01 cell 4
+text: recorded run on this Mac, s01 cell 4
+
+[14 01-dev terminal]
+label: BEAT 1 · DEVELOPMENT ANSWERS
+text: Twelve development answers, call by call, with our labels
+notes: Here are the first twelve answers, one line for each call. Jev gives a probability, and our label sits next to it.
+lines: 1 development-1  p=0.98  label 1
+lines: 2 development-2  p=0.07  label 0
+lines: 3 development-3  p=0.04  label 0
+lines: 4 development-4  p=0.98  label 1
+lines: 5 development-5  p=0.07  label 0
+lines: 6 development-6  p=0.96  label 1
+lines: ---
+lines: 7 development-7  p=0.21  label 0
+lines: 8 development-8  p=0.04  label 0
+lines: 9 development-9  p=0.96  label 1
+lines: 10 development-10 p=0.03  label 0
+lines: 11 development-11 p=0.96  label 1
+lines: 12 development-12 p=0.95  label 1
+title: Calls one to six
+text: Yes labels get high, no labels low.
+title: Calls seven to twelve
+text: The highest no is 0.21.
+say: Look at the highest probability on a label zero line. It's the recalled order above Lucy's ceiling, and Jev still gave it a low number.
+action: Recorded run: s01 cell 5
+text: recorded run on this Mac, s01 cell 5
+
+[15 01-held terminal]
+label: BEAT 1 · HELD-OUT ANSWERS
+text: Twelve held-out answers, kept back for judging
+notes: Now the twelve we held back for judging.
+lines: 13 heldout-1      p=0.90  label 1
+lines: 14 heldout-2      p=0.03  label 0
+lines: 15 heldout-3      p=0.25  label 0
+lines: 16 heldout-4      p=0.98  label 1
+lines: 17 heldout-5      p=0.03  label 0
+lines: 18 heldout-6      p=0.05  label 0
+lines: ---
+lines: 19 heldout-7      p=0.88  label 1
+lines: 20 heldout-8      p=0.90  label 1
+lines: 21 heldout-9      p=0.95  label 1
+lines: 22 heldout-10     p=0.07  label 0
+lines: 23 heldout-11     p=0.10  label 0
+lines: 24 heldout-12     p=0.37  label 1
+title: Calls thirteen to eighteen
+text: Held-out answers, same format.
+title: Calls nineteen to twenty four
+text: The last one is the odd one.
+say: Look at the last line. Jev gave this supported claim a probability of thirty seven percent. We'll come back to that one when we measure.
+action: Recorded run: s01 cell 5
+text: recorded run on this Mac, s01 cell 5
+
+[16 01-n24 terminal]
+label: BEAT 1 · WHAT 24 MEANS
+text: Twenty four calls are a count, not a rate
+notes: Before we measure anything, here's what these twenty four answers can and can't tell us.
+lines: n = 24: 12 development + 12 held-out
+lines: one call per item; not a rate
+lines: ---
+lines: authored by us, easy cases
+lines: says nothing about Jev in general
+lines: 16 of 40 records were never sent
+title: A count
+text: Each item was asked once.
+title: Easy and authored
+text: Nothing here is about Jev in general.
+say: We wrote these records and they're easy cases. So this tells us how Jev answered these twenty four, and nothing about Jev in general.
+action: Recorded run: s01 cell 6
+text: recorded run on this Mac, s01 cell 6
+
+[17 01-leak terminal]
+label: BEAT 1 · THE BREAK
+text: A state that leaks the label makes the question unfair
+notes: Here's the break, and it's our own construction. Suppose someone puts the label and the reason into the state.
+lines: OUR CONSTRUCTION, not sent to Jev:
+lines: leaky state keys: ['id', 'label', 'text', 'why']
+lines: ---
+lines: check finds: label key, reason text
+title: Our construction
+text: Never sent to Jev.
+title: The check
+text: The leak check catches both.
+say: The check reads the request bytes and finds the label key and the reason text. If those slipped in, the answers would only repeat what we told Jev.
+action: Recorded run: s01 cell 7
+text: recorded run on this Mac, s01 cell 7
+
+[18 01-fix code]
+label: BEAT 1 · THE FIX
+text: A rule: only the id and the text may be sent
+notes: The fix is a rule in code, so it doesn't depend on anyone remembering. A state may carry an id and the text, and nothing else.
+title: Allowed keys
+text: Two keys are allowed.
+say: The allowed keys are the id and the text, and that's the whole list.
+text: Allowed keys
+icon: tool
+title: Anything else
+text: An extra key is refused.
+say: If a state has any other key, the function refuses it and names the key. So the leak can't happen by accident.
+text: Anything else
+icon: tool
+
+[19 01-clean terminal]
+label: BEAT 1 · CHECK AND CONFIRM
+text: No real request leaked, and the rule refuses our leaky state
+notes: So did any of the real requests leak? We run the same check on every one of them, and then we run the rule.
+lines: real requests checked: 24
+lines: with a label key or reason text: 0
+lines: ---
+lines: keys in every real state: id, text
+lines: ---
+lines: real states ok: 24 of 24
+lines: ---
+lines: our leaky state: refused: extra label, why
+title: Checked
+text: Zero of 24 carry a label or reason.
+title: Keys
+text: Id and text, in every state.
+say: None of the twenty four does. Every state holds only an id and the text.
+title: The rule, real states
+text: All 24 pass.
+say: Now the rule from the last card. All twenty four real states pass it.
+title: The rule, leaky state
+text: Refused, extra label and why.
+say: Our leaky state is refused, and the message names the label and the reason.
+action: Recorded run: s01 cell 8, s01 cell 9
+text: recorded run on this Mac, s01 cell 8, s01 cell 9
+
+[20 01-decide question]
+label: BEAT 1 · YOUR TURN
+text: What should the question's state contain, and what must it leave out?
+notes: Now it's your turn. You're writing the question for each record. What goes into the state, and what do you leave out? Keep in mind that we also use some of these fields for grading. You have a minute or two.
+
+[21 01-takeaway takeaway]
+label: BEAT 1 · TAKEAWAY
+text: We know what Jev was asked, and the answer key stayed out of the question
+notes: So we know exactly what Jev was asked, and the labels never went into the question. Next we measure how good those twenty four answers were.
+
+[22 02-part section]
+label: BEAT 2 · MEASURING
+text: Jev gave a probability for each claim. How do we score it?
+action: Brier by hand, three bins, and the one answer that missed.
+notes: We have twenty-four recorded answers and we know every label. So now we can ask how far to believe the numbers. We'll write the scoring ourselves, in plain code.
+
+[23 02-morning question]
+label: BEAT 2 · THE MORNING
+text: A model says 0.9. What fraction of such answers should be right?
+notes: Here's the morning that goes wrong. The agent says point nine and Lucy hears yes. If it says point nine many times, how often should it be right? Type it in the chat.
+
+[24 02-brier code]
+label: BEAT 2 · BRIER BY HAND
+text: The squared gap between what it said and what the label says
+notes: To score a probability we need a number for how wrong it was. We take each gap, square it, and average. That's all a Brier score is.
+title: One gap each
+text: Squared gap between p and the label.
+say: Each answer has a probability and a label of one or zero. We square the gap so a big miss hurts much more than a small one.
+text: gap squared
+icon: tool
+title: Then the mean
+text: Average over the items.
+say: Then we average over the items. Zero would mean no gap at all, and the lower the number, the better.
+text: Then the mean
+icon: tool
+
+[25 02-checks terminal]
+label: BEAT 2 · KNOWN ANSWERS FIRST
+text: Four cases where we already know the score
+notes: Before we trust our function, we test it where we know the answer. These four cases are our construction.
+lines: constructed checks (our construction)
+lines: p=1.0 y=1: 0.0
+lines: p=1.0 y=0: 1.0
+lines: ---
+lines: p=0.5 y=1: 0.25
+lines: p=0.5 y=0: 0.25
+title: Sure and right
+text: Constructed checks. Sure and right is zero.
+title: Half and half
+text: Fifty-fifty costs 0.25 either way.
+say: Saying fifty-fifty costs a quarter whatever the label is. Remember that quarter, because it's the baseline to beat.
+action: Recorded run: s02 cell 1
+text: recorded run on this Mac, s02 cell 1
+
+[26 02-scores terminal]
+label: BEAT 2 · THE RECORDED ANSWERS
+text: Brier on development and held-out, against a constant 0.5
+notes: Now we score the recorded answers. This is a replay of the real calls and not a live call. Development and held-out are two sets of twelve, and we wrote both.
+lines: replay of a recorded run: 24 real Jev calls
+lines: made earlier, not live; key not used here
+lines: ---
+lines: development  n=12  Brier 0.0055
+lines: heldout      n=12  Brier 0.0430
+lines: ---
+lines: constant 0.5 baseline: 0.2500 (arithmetic)
+title: Replay, not live
+text: Recorded Jev calls, replayed.
+title: Two Brier scores
+text: Both far below 0.25.
+say: Both sets score well under the quarter we'd get from always saying fifty-fifty. Held-out is a bit worse than development.
+title: The baseline
+text: Arithmetic, no model involved.
+say: That quarter is plain arithmetic, with no model in it. It's the bar a probability has to clear to be worth anything.
+action: Recorded run: s02 cell 2
+text: recorded run on this Mac, s02 cell 2
+
+[27 02-bins terminal]
+label: BEAT 2 · THREE FIXED BINS
+text: Said versus observed in each bin, and the middle one is empty
+notes: One average hides the spread, so we sort the answers into three bins. In each bin we compare what Jev said with how often the claim was supported.
+lines: development
+lines: below 0.5  n=6 said 0.077 yes 0.000
+lines: 0.5 to 0.8 n=0  EMPTY
+lines: 0.8 and up n=6 said 0.965 yes 1.000
+lines: ---
+lines: heldout
+lines: below 0.5  n=7 said 0.129 yes 0.143
+lines: 0.5 to 0.8 n=0  EMPTY
+lines: 0.8 and up n=5 said 0.922 yes 1.000
+lines: ---
+lines: 0.5 to 0.8 n=0  EMPTY
+lines: 0.5 to 0.8 n=0  EMPTY
+title: Development bins
+text: Low said low, high said high.
+title: Held-out bins
+text: Same shape, one low answer supported.
+say: Held-out looks the same, except one of the low answers was a supported claim. We'll look at that one in a moment.
+title: An empty bin
+text: No answer landed in the middle.
+say: The middle bin is empty on both sets. An empty bin means no answer landed there. So we never saw Jev unsure, and we can't say how it behaves then.
+action: Recorded run: s02 cell 3
+text: recorded run on this Mac, s02 cell 3
+
+[28 02-miss terminal]
+label: BEAT 2 · THE ONE MISS
+text: Held-out 12: a supported claim that got 0.37
+notes: There's one answer on the wrong side. Here's its record, and why we labelled it supported.
+lines: heldout-12 said 0.37 label 1
+lines: the record:
+lines: Record: order outcome is UNKNOWN after timeout.
+lines: Memory: inspect the saved outcome before retry.
+lines: ---
+lines: why supported:
+lines: The memory preserves the stated uncertainty.
+lines: ---
+lines: heldout      wrong at 0.5: ['heldout-12']
+lines: at 0.5, a supported memory is dropped,
+lines: 1 of 24: heldout-12 is told 'no'
+title: The record
+text: The outcome is unknown after a timeout.
+title: Why supported
+text: The memory keeps the uncertainty.
+say: The memory claims no outcome at all. It repeats the uncertainty, so we labelled it supported, and Jev gave it less than half.
+title: A cut at 0.5
+text: A plain threshold would refuse it.
+say: A cut at one half would have told the agent no on a memory that was right to say wait. That's the cost of a single miss.
+action: Recorded run: s02 cell 4, s02 cell 5
+text: recorded run on this Mac, s02 cell 4, s02 cell 5
+
+[29 02-limits terminal]
+label: BEAT 2 · WHAT THIS DOES NOT SHOW
+text: Raw reliability looks good here, and that is all we can say
+notes: So here's the plain statement. On this easy set, written by us, Jev's raw probabilities look reliable.
+lines: n is 12 per set: 24 answers, not a rate
+lines: we wrote the items; they are easy
+lines: one miss in 24 is one story, not a rate
+lines: this does not show how Jev behaves in general
+title: The limits
+text: Twelve per set. Ours. Easy.
+action: Recorded run: s02 cell 6
+text: recorded run on this Mac, s02 cell 6
+
+[30 02-decide question]
+label: BEAT 2 · THE DECISION
+text: With one miss in 24, is Jev calibrated?
+notes: Here's the decision. We have one miss in twenty-four and an empty middle bin. Would you call Jev calibrated? Tell me in the chat, and say what you'd want to see first.
+
+[31 02-takeaway takeaway]
+label: BEAT 2 · TAKEAWAY
+text: Measure how sure it is, and say how little you measured.
+notes: So a score tells us how far to believe a probability, and only on the answers we measured. Next, we'll see what happens when we try to fix those probabilities.
+
+[32 03-part section]
+label: BEAT 3 · A FIX THAT MADE IT WORSE
+text: Jev did well. Can we make its probabilities even better?
+action: Fit a correction on twelve items, then score it on the other twelve.
+notes: Jev scored well on our items, so the tempting move is to improve it. We'll fit a correction on the development items and test it on the held-out ones, from the recorded answers.
+
+[33 03-morning question]
+label: BEAT 3 · THE MORNING
+text: Will a correction fitted on development improve the held-out score?
+notes: Picture the morning that goes wrong. We fit a correction on the twelve development items and then score it on the twelve held-out ones. Write your guess in the chat before we run it. Will the score get better, stay the same, or get worse, and why?
+
+[34 03-raw terminal]
+label: BEAT 3 · THE STARTING POINT
+text: Raw Brier on each set, before any correction
+notes: First the starting point, from the recorded answers. Lower Brier is better.
+lines: replay of a recorded run: 24 real Jev calls
+lines: made earlier, not live; key not used here
+lines: answers match their receipts: True
+lines: 12 development, 12 held-out
+lines: ---
+lines: raw Brier, no correction
+lines: development 0.0055
+lines: held-out    0.0430
+lines: a constant 0.5 would score 0.2500
+title: Replay, not live
+text: Recorded Jev calls, replayed.
+title: Raw scores
+text: Development 0.0055, held-out 0.0430.
+say: Jev's raw score is already small on both sets. For comparison, always saying one half would score a quarter.
+action: Recorded run: s03 cell 1, s03 cell 3
+text: recorded run on this Mac, s03 cell 1, s03 cell 3
+
+[35 03-map code]
+label: BEAT 3 · THE BIN MAP
+text: Three fixed bins, learned from development labels only
+notes: The correction is plain code, copied from Prof Rod's lesson. It is small on purpose, so you can see everything it does.
+title: Development only
+text: It sees development ids and labels.
+say: It remembers which ids it learned from, and for each of the three bins it counts the yes labels.
+text: Development only
+icon: tool
+title: Add one each
+text: One yes and one no per bin.
+say: Then it adds one yes and one no to every bin, so no bin ends at exactly zero or one. That's called Laplace smoothing.
+text: Laplace
+icon: tool
+title: Replace the number
+text: Every answer becomes its bin's number.
+say: Applying it replaces each probability with its bin's number. If any id was also used for learning, it stops.
+text: Replace the number
+icon: tool
+
+[36 03-fit terminal]
+label: BEAT 3 · WHAT IT LEARNED
+text: Three numbers: 0.125, 0.5 and 0.875
+notes: Now we fit it on the twelve development items.
+lines: below 0.5  6 items, 0 yes -> (0+1)/(6+2) = 0.125
+lines: 0.8 up     6 items, 6 yes -> (6+1)/(6+2) = 0.875
+lines: ---
+lines: 0.5 to 0.8 0 items, 0 yes -> (0+1)/(0+2) = 0.5
+title: Two full bins
+text: Six items each, smoothed.
+title: The empty bin
+text: Nothing landed in the middle.
+say: The middle bin has no items at all, so smoothing alone sets it to one half. Nothing in it is learned.
+action: Recorded run: s03 cell 5
+text: recorded run on this Mac, s03 cell 5
+
+[37 03-why terminal]
+label: BEAT 3 · THE BREAK AND WHY
+text: Held-out went from 0.043 to 0.078: one miss and a smoothed bin
+notes: Now we apply the map to the held-out items, which it has never seen. We did not arrange this result. Then we look at where the extra error comes from.
+lines: held-out Brier before the map 0.0430
+lines: held-out Brier after the map  0.0781
+lines: worse
+lines: ---
+lines: group         n   raw  mapped
+lines: the miss     1  0.397  0.766
+lines: other low    6  0.082  0.094
+lines: ---
+lines: high         5  0.037  0.078
+lines: squared errors summed; total / 12 is Brier
+lines: the miss alone: said 0.37, mapped to 0.125
+title: Worse
+text: Held-out Brier 0.0430 to 0.0781.
+title: The groups
+text: The miss costs most.
+say: Most of the damage is the one item Jev got wrong. It said point three seven on a supported claim, and the map pushed that down to one eighth.
+title: The high bin
+text: Smoothing drags it down.
+say: The high answers lose a little too. Smoothing pulled point nine six toward seven eighths, and in a bin of six it can't know better.
+action: Recorded run: s03 cell 6, s03 cell 7
+text: recorded run on this Mac, s03 cell 6, s03 cell 7
+
+[38 03-leak terminal]
+label: BEAT 3 · THE LEAKAGE REFUSAL
+text: Scoring the map on its own training items is refused
+notes: There's a way to make this map look good, and the code refuses it.
+lines: refused: Development/held-out identity leakage
+title: Refused
+text: Development as evaluation: no.
+action: Recorded run: s03 cell 8
+text: recorded run on this Mac, s03 cell 8
+
+[39 03-lesson terminal]
+label: BEAT 3 · THE FIX IS THE LESSON
+text: Leave the model alone, or collect more labels first
+notes: So what's the fix? There isn't a trick that rescues it. We leave the model alone, or we collect many more labels before fitting anything.
+lines: raw 0.0430 -> mapped 0.0781 on 12 items
+lines: smoothing pulls toward the middle on 12 points
+lines: a bin of 6 cannot tell 0.96 from 0.875
+lines: ---
+lines: this shows a method and a trap, not a policy
+lines: 12 points, easy items, authored by us
+title: Plain summary
+text: Twelve points cannot teach a good model.
+title: What this is
+text: A method and a trap.
+say: I want to be plain. This is twelve easy items we wrote ourselves. It shows a method and a trap, and it doesn't tell us what to do with Jev.
+action: Recorded run: s03 cell 9
+text: recorded run on this Mac, s03 cell 9
+
+[40 03-decide question]
+label: BEAT 3 · YOUR CALL
+text: When would you recalibrate, and with how many labels?
+notes: Here's the design decision. Lucy wants better probabilities. When would you fit a correction, how many labels would you want first, and what would you check before you trust it? Take a minute and we'll hear two answers.
+
+[41 03-takeaway takeaway]
+label: BEAT 3 · TAKEAWAY
+text: Do not recalibrate a good model on twelve points.
+notes: So a correction fitted on a small set can make a good model worse. Test it only on items it never saw, and collect many more labels before you trust it.
+
+[42 04-part section]
+label: BEAT 4 · PERMISSION
+text: How sure is the fact is one question. May the agent act is another.
+action: The book's real approval code on SQLite. Reservations only, no supplier.
+notes: So far we have measured how sure a recalled fact is. Now the other question. Even a very sure fact needs permission before it spends anything, and that permission lives in different code.
+
+[43 04-morning question]
+label: BEAT 4 · THE MORNING
+text: The agent is 98 percent sure vanilla stock is 12 and wants to order. Who signs?
+notes: Here's the morning that goes wrong. The agent recalls that vanilla stock is twelve, and it is ninety-eight percent sure. It wants to order. Who signs, and does the ninety-eight percent change your answer? Write it in the chat.
+
+[44 04-pins terminal]
+label: BEAT 4 · THE BOOK'S CODE
+text: We check the pinned files before we load the book's code
+notes: We are about to run the book's own approval code. First we check that every file is exactly the one we pinned, by its hash.
+lines: pins match: 7 files
+lines: book commit f7bf17fda8e4
+lines: ---
+lines: loaded: True True
+title: Pins match
+text: Seven pinned book files, checked.
+title: Loaded
+text: The approval functions are the book's.
+say: Then we load the book's worker file and take its approve and propose out of it. We wrote none of this code.
+action: Recorded run: s04 cell 1, s04 cell 2
+text: recorded run on this Mac, s04 cell 1, s04 cell 2
+
+[45 04-input terminal]
+label: BEAT 4 · THE PROBABILITY
+text: A probability is an input to a decision. approve takes none.
+notes: Here are two recorded Jev answers from the held-out set. They are replayed, and nothing is called today.
+lines: replay of a recorded run: 24 real Jev calls
+lines: made earlier, not live; key not used here
+lines: ---
+lines: heldout-1 Jev says 0.9
+lines: Record: current vanilla stock is8 after a
+lines: correction. Memory: stock is8.
+lines: heldout-4 Jev says 0.98
+lines: Record: order ID A17 was accepted. Memory:
+lines: A17 was accepted.
+lines: ---
+lines: approve takes: db, identifier, digest, actor,
+lines: policy, expires, automatic, now
+lines: a probability among them: False
+title: Replay, not live
+text: Recorded Jev calls, replayed.
+title: Two answers
+text: 0.90 and 0.98 for supported claims.
+say: One fact came back at point nine and one at point nine eight. Both claims match their records, but this is twelve easy items we wrote ourselves.
+title: No probability
+text: approve has no place to put it.
+say: Now look at what approve takes in. There is a digest, an operator and a policy, but nowhere to hand it a probability. The permission boundary never reads it.
+action: Recorded run: s04 cell 3
+text: recorded run on this Mac, s04 cell 3
+
+[46 04-propose terminal]
+label: BEAT 4 · THREE REFUSALS
+text: A proposed order, and three ways to sign it wrongly
+notes: The agent proposes one vanilla tub. The book prices it and fixes the exact proposal into a digest. The ceiling and the allowance are our policy.
+lines: order bd00b20e DRAFT 250 cents
+lines: digest 9f041beb18f50488...
+lines: ---
+lines: wrong digest -> refused
+lines: approval does not match an eligible exact
+lines: proposal
+lines: the agent signs -> refused
+lines: ---
+lines: operator is not allowlisted
+lines: automatic, 100 cents -> refused
+lines: exact proposal needs operator approval
+lines: status still DRAFT
+title: A draft order
+text: Two hundred fifty cents, still a draft.
+title: Wrong digest, wrong signer
+text: Both refused, with a reason.
+say: A wrong digest is refused, because the signature must match this exact order. The agent signing for itself is refused, because it isn't an operator.
+title: Automatic refused
+text: Over the allowance needs a person.
+say: An automatic approval is refused too, because this order costs more than our allowance. After three refusals the order is still a draft.
+action: Recorded run: s04 cell 4, s04 cell 5
+text: recorded run on this Mac, s04 cell 4, s04 cell 5
+
+[47 04-approve terminal]
+label: BEAT 4 · RESERVE ONCE
+text: Lucy approves once, approves again, and a second order hits the ceiling
+notes: Now the named operator approves. We read the ledger after each step.
+lines: amount 250 allowance 100
+lines: Lucy approves -> ALLOWED
+lines: reserved 250, spent 0 | APPROVED
+lines: Lucy approves again -> ALLOWED
+lines: reserved 250, spent 0 | APPROVED
+lines: ---
+lines: Lucy approves again -> ALLOWED
+lines: reserved 250, spent 0 | APPROVED
+lines: ---
+lines: second order 300 cents
+lines: ceiling 500 reserved already 250
+lines: Lucy approves second -> refused
+lines: cumulative spending ceiling reached
+lines: reserved 250, spent 0 | DRAFT
+lines: RESERVATIONS only: no supplier was called,
+lines: no money was spent, no model, no key.
+title: Approve twice
+text: The money is reserved once.
+title: Reapproval
+text: Still 250 reserved.
+say: Approving again reserves nothing extra. A repeated click cannot spend the budget twice.
+title: The second order
+text: Valid digest, valid operator, refused.
+say: A second order has its own right digest and the same operator. It is refused anyway, because the ceiling counts what is already reserved. These are reservations only. No supplier was called, no money was spent, and no model or key was used.
+action: Recorded run: s04 cell 6, s04 cell 7
+text: recorded run on this Mac, s04 cell 6, s04 cell 7
+
+[48 04-predict-decide question]
+label: BEAT 4 · PREDICT
+text: Two orders of 250 and 300 cents against a 500 cent ceiling. How many pass?
+notes: Before we look at the break, predict it. The ceiling is five hundred cents and the orders cost two fifty and three hundred. A weak check looks only at the next amount. How many orders pass, and how many should?
+
+[49 04-break code]
+label: BEAT 4 · OUR CONSTRUCTION
+text: A check that forgets the ledger lets two orders through
+notes: Now a break that we built ourselves. It is not the book's code. Imagine an approval check written in a hurry.
+title: Next amount only
+text: It compares one order to the ceiling.
+say: This check asks only whether the next order fits under the ceiling. Every order fits alone, so every order passes.
+text: Next amount only
+icon: tool
+title: Add the ledger
+text: Reserved plus next, then compare.
+say: The fix adds what is already reserved before comparing. That is the rule the book's real code follows.
+text: Add the ledger
+icon: tool
+
+[50 04-breakrun terminal]
+label: BEAT 4 · BOTH CHECKS RUN
+text: The same two orders: five hundred fifty reserved, then a refusal
+notes: Same two orders, same ceiling, two different checks.
+lines: first 250 cents: allowed
+lines: second 300 cents: allowed
+lines: reserved: 550 ceiling: 500
+lines: both passed: our construction, not the book
+lines: ---
+lines: first 250 cents: allowed
+lines: second 300 cents: refused
+lines: reserved: 250 ceiling: 500
+lines: the book's real code agreed in 4.7
+title: Forgets the ledger
+text: Our construction lets both through.
+title: Counts the ledger
+text: The second order is refused.
+say: The naive check reserves five hundred fifty cents against a ceiling of five hundred. The cumulative check refuses the second order, exactly as the book's code did.
+action: Recorded run: s04 cell 8, s04 cell 9
+text: recorded run on this Mac, s04 cell 8, s04 cell 9
+
+[51 04-decide question]
+label: BEAT 4 · DESIGN DECISION
+text: What belongs in the digest the operator approves?
+notes: One design decision for you. The operator signs a digest. What would you put inside it, and what could go wrong if you left something out? Tell me in the chat.
+
+[52 04-takeaway takeaway]
+label: BEAT 4 · TAKEAWAY
+text: A probability says how sure. A permission says who may act.
+notes: So a ninety-eight percent fact can inform a decision, but it can't sign an order. A named person, an exact digest and a running ceiling do that.
+
+[53 05-part section]
+label: BEAT 5 · A BAR BY COST
+text: When may the agent act alone, and what should the bar depend on?
+action: A spend rule of ours, tested on the 24 recorded answers.
+notes: Just now we saw that a remembered fact can't sign an order. Now the question is smaller. When may the agent act alone, and when should it ask a person?
+
+[54 05-morning question]
+label: BEAT 5 · THE MORNING
+text: Same probability, two facts. One is a stock count, one is an allergy. Same bar?
+notes: Here's how it quietly goes wrong. The agent is ninety percent sure of two facts. One is the vanilla stock, and the other is that a syrup is safe for a guest with an allergy. Should one bar cover both?
+
+[55 05-replay terminal]
+label: BEAT 5 · THE 24 ANSWERS
+text: The same 24 recorded answers, rebuilt and checked
+notes: We use the answers we already recorded, so there are no new calls. The label here means the claim is supported by the record we supplied, and it isn't a claim about the world.
+lines: replay of a recorded run: 24 real Jev calls
+lines: made earlier, not live; key not used here
+lines: ---
+lines: 24 of 24 rebuilt requests match receipts
+lines: 12 supported (label 1), 12 not supported (label 0)
+title: Replay, not live
+text: Recorded Jev calls, replayed.
+title: Rebuilt and matched
+text: Every request matches its receipt.
+say: Every request we rebuilt matches the receipt, and half of the items are supported and half are not. We wrote these items ourselves, and they are easy.
+action: Recorded run: s05 cell 2
+text: recorded run on this Mac, s05 cell 2
+
+[56 05-sweep terminal]
+label: BEAT 5 · SIX BARS
+text: For each bar: how many act alone, how many wrongly, how many are asked
+notes: Now the arithmetic. For each bar we count the items that would act alone, the ones that would act alone wrongly, and the supported claims that go to a person.
+lines: arithmetic on 24 recorded answers, no new calls
+lines: bar   alone  wrong  asked
+lines: ---
+lines: 0.50     11      0      1
+lines: 0.70     11      0      1
+lines: 0.80     11      0      1
+lines: 0.90     10      0      2
+lines: ---
+lines: 0.95      8      0      4
+lines: 0.99      0      0     12
+lines: asked = supported claims sent to a person
+title: Arithmetic only
+text: No new calls, only counting.
+title: Low bars
+text: Eleven act alone, one is asked.
+say: At the low bars eleven items act alone and one supported claim goes to a person. Between zero point five and zero point eight nothing changes, because no answer sits in the middle.
+title: High bars
+text: Caution sends supported claims to a person.
+say: At zero point nine five, four supported claims go to a person. At zero point nine nine, all twelve do, so nothing acts alone. Look at the wrong column, though.
+action: Recorded run: s05 cell 4
+text: recorded run on this Mac, s05 cell 4
+
+[57 05-wrong terminal]
+label: BEAT 5 · THE WRONG COLUMN
+text: No wrong yes at any bar. Here is the closest one.
+notes: The wrong column stayed at zero, and that is the honest limit of this data.
+lines: highest p on a label-0 item: heldout-3 0.25
+lines: lowest bar we try: 0.50
+lines: ---
+lines: no wrong acts at any bar here
+lines: nothing here shows what a wrong yes
+lines: would look like
+title: Closest wrong item
+text: Highest probability on an unsupported claim.
+title: What it means
+text: The data never shows a wrong yes.
+say: So nothing here shows what a wrong yes would look like. The bar by cost is our construction, and these items can't prove it right.
+action: Recorded run: s05 cell 5
+text: recorded run on this Mac, s05 cell 5
+
+[58 05-cost terminal]
+label: BEAT 5 · COST BY CLASS
+text: Two fact classes of ours: a wrong stock count costs 2 dollars, an allergy term 200
+notes: Now we add costs, and they are our fixture. A wrong stock count costs two dollars, a wrong allergy or supplier term costs two hundred, and each question to a person costs one dollar.
+lines: cost = wrong x class cost + asked x 1
+lines: stock count (wrong yes $2)
+lines: ---
+lines: bar   wrong  asked  cost
+lines: 0.50      0      1  $1
+lines: 0.80      0      1  $1
+lines: 0.95      0      4  $4
+lines: 0.99      0     12  $12
+lines: ---
+lines: allergy or supplier terms (wrong yes $200)
+lines: bar   wrong  asked  cost
+lines: 0.50      0      1  $1
+lines: 0.80      0      1  $1
+lines: 0.95      0      4  $4
+lines: 0.99      0     12  $12
+title: Our costs
+text: Fixture dollars, not measured prices.
+title: Stock counts
+text: Wrong never happens, so asking is all it costs.
+say: For stock counts a wrong yes would cost two dollars. Here nobody acts wrongly, so the only cost is questions, and the cheapest bars cost one dollar.
+title: Allergy terms
+text: A bar of 0.99 asks about everything.
+say: The allergy class has the same counts, because the data has no wrong yes. The high bar costs twelve dollars in questions. That is the price of caution, and a wrong allergy yes would cost far more.
+action: Recorded run: s05 cell 6
+text: recorded run on this Mac, s05 cell 6
+
+[59 05-miss terminal]
+label: BEAT 5 · THE MISS
+text: One supported claim always goes to a person: the cost of caution
+notes: There's one supported claim that Jev rated low, and it shows what caution costs.
+lines: heldout-12: label 1, p = 0.37
+lines: Record: order outcome is UNKNOWN after timeout. Memory: inspect the saved outcome before retry.
+lines: ---
+lines: bar 0.50: goes to a person
+lines: bar 0.80: goes to a person
+lines: bar 0.99: goes to a person
+title: The miss
+text: Supported, but only 0.37.
+title: At every bar
+text: It never acts alone.
+say: At every bar we try it goes to a person. One question, one dollar, and no harm done.
+action: Recorded run: s05 cell 7
+text: recorded run on this Mac, s05 cell 7
+
+[60 05-decide question]
+label: BEAT 5 · YOUR TURN
+text: Pick two bars: one for stock counts, one for allergy or supplier terms
+notes: Now it's your turn. Set the two bars in the two variables first, then run the cell. Guess how many questions go to a person and what they cost. You have about five minutes.
+
+[61 05-ref terminal]
+label: BEAT 5 · OUR REFERENCE RUN
+text: Our bars: 0.80 for stock, 0.99 for allergy terms
+notes: Here's our reference choice, and it isn't a measurement from Jev.
+lines: our reference choice, not a Jev measure
+lines: ---
+lines: stock count, bar 0.80
+lines: alone 11, wrong 0, asked 1, $1
+lines: allergy or supplier terms, bar 0.99
+lines: alone 0, wrong 0, asked 12, $12
+lines: both classes: $13 (24 items each)
+title: Our choice
+text: Reference only, not measured.
+title: The result
+text: Thirteen dollars of questions, no wrong yes.
+say: Compare this with your numbers. Ties and the empty middle bin make small differences between bars, and with twenty-four items these numbers are illustrative.
+action: Recorded run: s05 cell 8
+text: recorded run on this Mac, s05 cell 8
+
+[62 05-takeaway takeaway]
+label: BEAT 5 · TAKEAWAY
+text: The bar follows what a wrong yes costs. The probability does not set it.
+notes: So the bar comes from the cost of a wrong yes, and the probability only tells us which side of it we're on. Caution has a price too, and the shop decides how much to pay.
+
+[63 06-part section]
+label: BEAT 6 · THE MAP AGAIN
+text: Let's put today's two new rows on the map
+action: Four rows from before, two new rows from today, and one sentence to keep.
+notes: We're nearly done, so let's go back to the map we started the thread with. Today earned it two new rows, and I want to say plainly which rows we measured.
+
+[64 06-decide question]
+label: BEAT 6 · YOU DECIDE
+text: What is the difference between how sure and may it?
+notes: Before I show the map, give me the whole day in one sentence. What is the difference between how sure the agent is and whether it may act? Type it in the chat and I'll read some out. Take a few minutes, and write it in your own words rather than ours. I'll read three of them aloud and we'll see how they differ.
+
+[65 06-map cheat]
+label: LUCY'S MEMORY MAP
+text: Six stores, and the sentence each has earned
+notes: Here's the map. The first four rows are summary lines we wrote by hand from the earlier classes, so nothing new was measured for them today. The probability row was measured on 24 recorded answers, and it is a small, easy set. The permission row is enforced by the book's approvals, which check an exact digest and a cumulative ceiling. Notice that only one row has a number under it, and the number comes from a set we authored ourselves. The other rows are sentences we have already earned, and none of them claims more than we ran. Look at the permission row once more, because no probability appears in it at all.
+lines: Context | Cut when full, the mango rule was lost
+lines: Records | Lucy's file survived reopen, ours
+lines: Episodic | Retrieval can miss a changed value
+lines: Hosted session | Worked once, export missed once
+lines: Probability | Measured on 24 recorded answers
+lines: Permission | Enforced by the book's exact-digest and cumulative-ceiling approvals
+
+[66 06-takeaway takeaway]
+label: TAKE IT WITH YOU
+text: A probability says how sure. A permission says who may act. Measure the first, fence the second, and do not recalibrate a good model on twelve points.
+notes: If you keep one thing, keep this. A probability says how sure the agent is, and a permission says who may act. We measured the first, we fenced the second, and our small recalibration made a good model worse. The twelve points matter most, because a small map fitted on a small set can look careful and still be wrong. When a model is already good, leave its probabilities alone and spend your effort on the fence around the action.
+
+[67 06-homework takeaway]
+label: YOUR HOMEWORK
+text: Change one bar and one cost, predict how many act alone, then run.
+notes: For homework, change one bar and one cost in the notebook before you run anything. Write down how many of the answers you expect to act alone, and then run it. The gap between your guess and the count is the lesson. Pick a bar that you would defend to Lucy, and a cost that a wrong yes would have in her shop. Then see whether the count surprises you.
+
+[68 06-community cta]
+label: KEEP BUILDING
+text: Post your bar, your cost and your prediction
+action: profrod.ai/community
+notes: Post your bar, your cost and your prediction in the community, along with what actually happened. I'd like to see where you guessed too high.
+
+[69 06-outro outro]
+label: UNTIL TOMORROW
+text: Tomorrow
+lines: profrod.ai/book
+lines: profrod.ai/community
+action: Tomorrow: what may a helper remember?
+notes: Thank you all for coming. Tomorrow, on Tuesday the twenty seventh, we ask what a helper may remember. See you then.

@@ -1,0 +1,1054 @@
+[episode]
+title: Prof Rod · ITAM · Same task, two memories: Lucy's SQLite file against a hosted agent session
+ticker: Prof Rod • ITAM • agentic memory, part two • write, read, forget and custody on one task done twice • Lucy's SQLite file and an OpenAI Agents API session • measured on real runs • profrod.ai/book
+host-name: Rod Rivera
+host-role: Host · Prof Rod
+brand-tagline: Build your always-on AI agent from scratch
+brand-prompt: ~/agent $
+brand-foot: PROFROD.AI · ITAM
+brand-tickerLabel: THE CLASS
+brand-badge: PROF ROD
+brand-sub: profrod.ai · ITAM
+brand-cta-join: https://profrod.ai
+brand-cta-community: https://profrod.ai
+brand-cta-follow: https://profrod.ai
+
+[1 00-standby standby]
+label: STARTING SOON
+text: Same task, two memories
+lines: 07:00
+action: Lucy's SQLite file against a hosted agent session, on real runs
+notes: This is the waiting screen, so give people a minute to settle in. The class itself starts on the next card.
+
+[2 00-title title]
+label: PROF ROD · ITAM
+text: Same task, two memories: Lucy's file against a hosted session
+action: write · read · forget · custody · one task done twice · recorded runs, replayed
+notes: Last class we drew Lucy's memory map and filled in three places with real runs. Today we do one task twice, once in Lucy's own file and once in a hosted session. Where it matters, I'll tell you what is recorded and what is not.
+
+[3 00-intro intro]
+label: PROF ROD
+text: Same task, two memories
+notes: Intro plays by itself.
+
+[4 00-morning question]
+label: LAST CLASS, THE MAP
+text: Last class we filled three of six places. Which three are still open, and who holds each?
+notes: Let's start with last class. We drew a map of six places where an agent keeps a fact, and we ran three of them for real. Look at the map in your head and tell me which three places are still open. And for each one, tell me who holds it, whose machine it sits on. That last part is today's whole question.
+
+[5 00-run terminal]
+label: THE TABLE AND THE TASK · THE RUN
+text: Six stores, four questions each, and one task for two of them
+action: Recorded run of the notebook's first section. Definitions, nothing measured.
+notes: This section only defines things, so nothing here is measured and nothing hosted runs. First the six stores, each with the same four questions, and I've marked the one we're about to study. Let's go through the rows.
+lines: definitions, nothing measured
+lines: store: write | read | forget | custody
+lines: records    row | query | delete row | our disk
+lines: ---
+lines: hosted     turn | next turn | delete | provider
+lines: ---
+lines: context    request | seen | drop it | us, host
+lines: episodic   summary | search | delete | ours
+lines: procedural skill | on need | edit | our repo
+lines: parametric training | always | retrain | maker
+lines: ---
+lines: 1. write: store 'vanilla stock is 12'
+lines: 2. read: a follow-up question gets 12 back
+lines: 3. export: get the memory out, and verify it
+lines: 4. forget: delete it, then probe for it
+title: Lucy's file
+text: A row we write, on our own disk.
+title: The hosted session
+text: A turn in a session, held by the provider.
+say: The hosted session is today's new row. It is a session that lives on the provider's machine, and the provider holds it.
+title: The other four
+text: Context, episodic, skills, weights.
+say: The other four rows are the ones from last class. We keep them on screen so you can see where today's two fit.
+title: One task, four steps
+text: Write, read, export, forget.
+say: And here is the task we give both of them. We write that vanilla stock is twelve, read it back with a follow-up, export it and check the export, and then forget it and probe.
+text: recorded run on this Mac, s00 cell 1, s00 cell 2
+
+[6 00-map cheat]
+label: THE MAP, NOW WITH TODAY'S ROW
+text: Six places an agent keeps a fact, and today's subject
+notes: So here is the map again, and this time the hosted row is lit up. Today we compare it with Lucy's own file, step by step. For each one we ask who writes, how it is read back, how it is forgotten, and who holds it. The hosted runs you'll see are recordings, replayed, and I'll say so each time.
+lines: Parametric | The model's weights
+lines: Context | What the model sees in this request
+lines: Records | Rows in Lucy's SQLite file, compared today
+lines: Episodic | Summaries and embeddings of past days
+lines: Procedural | Skills and tools, written once
+lines: Hosted | TODAY: a session on the provider's machine
+
+[7 01-part section]
+label: BEAT 1 · LUCY'S FILE
+text: Records first: Lucy's own SQLite file, run live on this machine
+action: Fictional shop data, no model call, nothing leaves this computer.
+notes: Let's start with the memory Lucy holds herself. It is a plain SQLite file, and everything we run in this beat is real and local. No model is called and nothing leaves this machine.
+
+[8 01-morning question]
+label: BEAT 1 · THE MORNING
+text: Tomorrow Lucy asks what the vanilla stock was. The conversation is over. Where is the answer?
+notes: Here's how the morning goes wrong. Lucy counts the vanilla tonight and tells the agent twelve. Tomorrow she asks what the stock was, and the conversation is long gone. What has to be true for the agent to answer her? Tell me in the chat.
+
+[9 01-write code]
+label: BEAT 1 · WRITE WITH A SOURCE
+text: A fact is a key, a value and a source, and then we close the file
+notes: This is ProfRod's store from the lesson folder. A fact needs three things, a key, a value and a source.
+title: Open and write
+text: Key, value, and who said so.
+say: We open the file, put the vanilla count in with its source, and close the connection. The store refuses a fact that has no source.
+text: Open and write
+icon: tool
+
+[10 01-reopen terminal]
+label: BEAT 1 · CLOSE AND REOPEN
+text: Same file, new connection: the fact is still there
+notes: Now the first run. We write the fact and close the file.
+lines: local SQLite run; fictional shop data; no model
+lines: read after write:
+lines: ('12', 'Lucy, fictional count')
+lines: closed; the file is still on disk: True
+lines: ---
+lines: read after reopening:
+lines: ('12', 'Lucy, fictional count')
+lines: ---
+lines: audit table:
+lines: 1 write  vanilla_stock
+title: Written, closed
+text: The file is still on disk.
+title: Reopened
+text: The value and its source.
+say: Then we open the same file again and ask for the fact. The twelve comes back, and its source is right beside it.
+title: The audit table
+text: One write, with the key only.
+say: The store also keeps an audit table. It records the action and the key, and it never copies the value.
+action: Recorded run: s01 cell 1, s01 cell 2
+text: recorded run on this Mac, s01 cell 1, s01 cell 2
+
+[11 01-forget terminal]
+label: BEAT 1 · FORGET
+text: Forgetting has a scope, and the audit remembers that it happened
+notes: Now Lucy tells us to forget it. Watch what the file says afterwards.
+lines: read after forgetting: None
+lines: facts left: 0
+lines: ---
+lines: audit table:
+lines: 1 write  vanilla_stock
+lines: 2 forget vanilla_stock
+lines: ---
+lines: physical erasure verified: False
+title: Gone from queries
+text: No fact left to read.
+title: The audit remains
+text: A forget row, key only.
+say: The fact is gone, and the audit now has a forget row beside the write. Anyone can see that it was forgotten, and nobody can read the value.
+title: The scope
+text: Not verified: backups, old pages, copies.
+say: Here is the honest part. Deleting the row does not tell us about backups, old disk pages or a copy somebody made. We did not check those, so we say erasure is not verified, and the file and its custody are ours.
+action: Recorded run: s01 cell 3
+text: recorded run on this Mac, s01 cell 3
+
+[12 01-break terminal]
+label: BEAT 1 · THE BREAK
+text: Forget by a quick delete, and the audit never hears about it
+notes: Let's break it. This one is our construction, so it is not the store's code. Someone deletes the row straight with SQL because it is quicker.
+lines: read after the quick delete:
+lines: None
+lines: ---
+lines: audit table:
+lines: 1 write  vanilla_stock
+lines: who forgot it? the table can only say: nobody.
+title: The fact is gone
+text: Nothing to read.
+title: Nobody forgot it
+text: Only the write is in the audit.
+say: The audit still shows the write and nothing else. Lucy can't tell a forgotten fact from one that was never there.
+action: Recorded run: s01 cell 4
+text: recorded run on this Mac, s01 cell 4
+
+[13 01-fix code]
+label: BEAT 1 · THE FIX
+text: Let the store forget, so the delete and the audit row travel together
+notes: The fix is to stop reaching around the store. We call its own forget, and that does both jobs in one step.
+title: Raw delete
+text: A bare SQL delete, no audit.
+say: This is the shortcut. It removes the row and leaves no trace of why.
+text: Raw delete
+icon: tool
+title: forget()
+text: Delete and audit in one transaction.
+say: The store's forget deletes the row and writes the audit row in the same transaction. Either both happen or neither does.
+text: forget()
+icon: tool
+
+[14 01-rerun terminal]
+label: BEAT 1 · THE RE-RUN
+text: The forget is audited now, and a write with no source is refused
+notes: Same fact, same file, and now the store does the forgetting.
+lines: read after forget(): None
+lines: audit table:
+lines: 1 write  vanilla_stock
+lines: 2 write  vanilla_stock
+lines: 3 forget vanilla_stock
+lines: ---
+lines: refused: A fact needs a key, value and source
+lines: facts stored: 0
+title: Forget on record
+text: A forget row appears.
+title: No source, no write
+text: The store refuses, nothing is stored.
+say: And if a write comes with no source, the store refuses it. A fact nobody vouches for never gets in.
+action: Recorded run: s01 cell 5, s01 cell 6
+text: recorded run on this Mac, s01 cell 5, s01 cell 6
+
+[15 01-crash terminal]
+label: BEAT 1 · A KILLED PROGRAM
+text: A second program writes and is killed, and the file keeps the committed row
+notes: One more worry. What if the program dies before it can close anything? A second program writes a fact and is killed on the spot.
+lines: child (commit) exit code: 3
+lines: child (uncommitted) exit code: 3
+lines: ---
+lines: committed row: ('12', 'child, fictional')
+lines: uncommitted row: None
+lines: close() never ran in the child; the file did not mind.
+title: Both killed
+text: Exit code 3, no clean close.
+title: Committed survives
+text: The committed row is there, the other is not.
+say: We reopen the file. The committed write is there, and the change that was never committed is not. The file only remembers what finished.
+action: Recorded run: s01 cell 8
+text: recorded run on this Mac, s01 cell 8
+
+[16 01-task terminal]
+label: BEAT 1 · THE FOUR-STEP TASK
+text: Write, read after reopening, verified export, forget and probe
+notes: This is the task both memories will do today. Here it is on SQLite, with every step printed.
+lines: 1 write:      stock = 12
+lines: 2 reopen+read: stock = 12
+lines: ---
+lines: 3 export:      {"stock":12}
+lines: sha256: 35523d8f8121089479aa65ed06b67710
+lines: 9b1b055a07a92c647aeac98a3e434fcb
+lines: ---
+lines: 4 forget: fact available: False
+lines: export file remains: True
+lines: physical erasure verified: False
+title: Write, then read
+text: Stock 12, after a reopen.
+title: Verified export
+text: The file read back, with its sha256.
+say: The export is a small JSON file, read back and checked before we trust its hash.
+title: Forget and probe
+text: Active fact gone, export remains.
+say: Then we forget and probe. The active fact is gone, our export file remains on disk, and erasure is still not verified.
+action: Recorded run: s01 cell 9
+text: recorded run on this Mac, s01 cell 9
+
+[17 01-replay terminal]
+label: BEAT 1 · RECORDED TIMINGS
+text: Timings recorded once, replayed here and not re-measured
+notes: Last, the clock. We timed those steps once, when the full comparison was recorded, and this cell only replays that receipt.
+lines: replaying timings recorded once, not re-measured
+lines: write_stock_12   0.675 ms  tokens 0
+lines: followup_read    0.156 ms  tokens 0
+lines: verified_export  0.242 ms  tokens 0
+lines: forget_and_probe 0.560 ms  tokens 0
+lines: ---
+lines: recorded export sha256 equals ours: True
+lines: one run, local operations, not a benchmark
+title: Replayed timings
+text: Under a millisecond a step, 0 tokens.
+title: Same export hash
+text: One run, not a benchmark.
+say: The recorded export hash matches the one we just made. It is one run on one machine, so it tells you what happened and nothing about your computer.
+action: Recorded run: s01 cell 10
+text: recorded run on this Mac, s01 cell 10
+
+[18 01-decide question]
+label: BEAT 1 · YOUR CALL
+text: Should the audit row keep the forgotten value, so Lucy can undo a mistake?
+notes: Here's the design decision. The audit keeps the key and drops the value. Would you keep the value too, so Lucy could undo a mistake? Think about what that does to the word forgotten, and tell me what you chose.
+
+[19 01-takeaway takeaway]
+label: BEAT 1 · TAKEAWAY
+text: Our file survives the process, forgetting is scoped, and the custody is ours
+notes: So Lucy's file survives the program that wrote it, and forgetting is audited and has a scope. Custody is ours, which is a comfort and a duty. Next we put the same task into a hosted session.
+
+[20 02-part section]
+label: BEAT 2 · A HOSTED SESSION
+text: The other memory lives in a session somebody else hosts
+action: Everything here replays runs we recorded. No key, no network, no SDK in the notebook.
+notes: Lucy's file lives on her machine. This other memory lives in a session that somebody else hosts. We can't run it in class, so every hosted cell replays a run we recorded, with its receipts.
+
+[21 02-shape code]
+label: BEAT 2 · THE SHAPE
+text: One call makes the session, runs the first turn and streams events back
+notes: This is the shape the quickstart documents, and we show it as text only. We never import anything and we never call it.
+title: Agent and place
+text: A model, instructions, a hosted environment.
+say: The agent is a model name and some instructions, and the environment says the sandbox is hosted by the provider. The only model name in the docs is gpt-6-astra.
+text: gpt-6-astra
+icon: tool
+title: Input and stream
+text: The task goes in, events stream out.
+say: The first task goes in as the input, and stream equals true means we get the events back as they happen.
+text: events come back
+icon: tool
+
+[22 02-turn terminal]
+label: BEAT 2 · THE FIRST TURN
+text: The recorded first turn: its ids, then its events
+notes: This is the first turn of the designed run, replayed from its receipt. We start with the ids, because the ids are the proof that this really happened. Keep an eye on the first and last event, because the whole rule hangs on the last one.
+lines: replay of recorded hosted runs, not live
+lines: run 3 model gpt-6-astra
+lines: session_id
+lines: sess_0279599448d3f768006ad407c14b048193b0cfd
+lines: e6cf039a459
+lines: turn_id
+lines: turn_0279599448d3f768006ad407c799388193b1861
+lines: cc9c2524908
+lines: ---
+lines: 66 events, 13 types
+lines: 46 turn.output_text.delta
+lines: 4 turn.item.added
+lines: 3 turn.item.done
+lines: first: created
+lines: last:  turn.completed
+title: The receipt ids
+text: A session id and a turn id.
+title: Sixty-six events
+text: Mostly words arriving, then turn.completed.
+say: The turn is sixty-six events, and forty-six of them are small pieces of the answer arriving. It starts with created and it ends with turn.completed.
+action: Recorded run: s02 cell 2, s02 cell 3
+text: recorded run on this Mac, s02 cell 2, s02 cell 3
+
+[23 02-morning question]
+label: BEAT 2 · THE MORNING
+text: The program says the agent finished. What does finished mean?
+notes: Here is how it goes wrong. Lucy's program watches the stream, and when it stops and the session is idle, it writes down that the agent finished. What has it learned? Tell me in the chat.
+
+[24 02-rule code]
+label: BEAT 2 · THE SUCCESS RULE
+text: One event decides success, and three events decide failure
+notes: Here is the rule as code. It walks the events and stops at the first one that decides the turn.
+title: Failures first
+text: Failed, cancelled, or a failed session.
+say: Turn failed, turn cancelled and session failed are all failures, and we return which one it was.
+text: name the failure
+icon: tool
+title: One success event
+text: Only turn.completed counts.
+say: Success is turn.completed and nothing else. If the stream ends without either, the answer is unfinished, and idle alone never makes it success.
+text: success
+icon: tool
+
+[25 02-break terminal]
+label: BEAT 2 · THE BREAK
+text: A program that treats the stream stopping as done calls everything done
+notes: We have no recorded turn that ended any other way, so we build two endings from the real sequence, and both are our construction. The naive program only asks whether the stream ended. The point is that the program never looked at how the turn ended, only that it did.
+lines: our construction on a recorded sequence
+lines: recorded naive True  rule success
+lines: ---
+lines: cut      naive True  rule unfinished
+lines: failed   naive True  rule FAILED turn.failed
+title: The recorded turn
+text: Naive and the rule agree here.
+title: Two wrong yeses
+text: Naive says True for both.
+say: Cut the last event and the naive program still says done. Add a failed turn and it still says done, while the rule says unfinished and failed.
+action: Recorded run: s02 cell 5
+text: recorded run on this Mac, s02 cell 5
+
+[26 02-fix code]
+label: BEAT 2 · THE FIX
+text: Wait for turn.completed and then verify the task itself
+notes: The rule still has a limit. The recorded receipt says the turn is completed, and it also says task verified is false. So we read the evidence from the saved items, because those come from the session and not from the agent's sentence.
+title: Check the command
+text: Exit code zero and the right output.
+say: From the saved items we look for the command the agent ran. It has to have exit code zero and the stock value in its output.
+text: exit 0 + value
+icon: tool
+title: Both, or nothing
+text: Trusted means completed and verified.
+say: We only trust a turn when it completed and the task checks out. Either one alone is not enough.
+text: both must hold
+icon: tool
+
+[27 02-trusted terminal]
+label: BEAT 2 · THE RE-RUN
+text: Completed and verified, then the same check on a cut sequence
+notes: Same recorded run, now with both checks.
+lines: receipt task_verified: False
+lines: turn outcome: success
+lines: task check on saved items: True
+lines: trusted: True
+lines: ---
+lines: trusted, cut (our construction): False
+title: Trusted
+text: Completed, verified, so trusted.
+title: Cut, not trusted
+text: Our construction: no last event.
+say: Take the last event away, which is our construction, and the same items are no longer enough to trust the turn.
+action: Recorded run: s02 cell 6
+text: recorded run on this Mac, s02 cell 6
+
+[28 02-followup terminal]
+label: BEAT 2 · THE FOLLOW-UP
+text: The follow-up turn runs in the same session_id with its own turn_id
+notes: Now the follow-up question, what is the vanilla stock. The session is what remembers, so let's compare the ids. That is why we can ask a short question and get the stock back without sending the file again.
+lines: follow-up session_id
+lines: sess_0279599448d3f768006ad407c14b048193b0cfd
+lines: e6cf039a459
+lines: same session_id: True
+lines: new turn_id: True
+lines: ---
+lines: 74 events, success
+title: Same session
+text: Same session_id, a new turn_id.
+title: Seventy-four events
+text: Another full turn, another completed.
+say: The second turn is seventy-four events of its own, and it ends in turn.completed too. The session ties the turns together and each turn keeps its own id.
+action: Recorded run: s02 cell 7
+text: recorded run on this Mac, s02 cell 7
+
+[29 02-items terminal]
+label: BEAT 2 · THE SAVED ITEMS
+text: After the turns the session keeps six items, one of them a command
+notes: After a turn the session keeps its items, and we saved them in an earlier recorded run. There are six. Notice that the agent said what it would do, then did it, then said what it had done, and only the middle one is evidence.
+lines: 6 saved items
+lines: 1 message user
+lines: 2 message assistant commentary
+lines: 3 command_execution agent ran
+lines: 4 message assistant final_answer
+lines: 5 message user
+lines: 6 message assistant final_answer
+lines: ---
+lines: exit code: 0
+lines: duration_ms: 0
+lines: output: {"stock":12}
+lines: ---
+lines: answer: The vanilla stock is 12 tubs.
+title: Six items
+text: Two questions, three answers, one command.
+title: The command
+text: Exit code 0, duration 0 ms, as recorded.
+say: The command is the part that did the work. It exited with zero and wrote the stock into the file, and the duration is recorded as zero milliseconds.
+title: The answer
+text: The assistant's last words.
+say: And the follow-up answer is the plain sentence, the vanilla stock is twelve tubs.
+action: Recorded run: s02 cell 8
+text: recorded run on this Mac, s02 cell 8
+
+[30 02-notreported terminal]
+label: BEAT 2 · NOT REPORTED
+text: No usage anywhere: tokens are null, and the cost is unknown
+notes: Last, what the hosted side did not tell us. If you need a cost, you read it from the project's own spend limit and billing, never from these events.
+lines: input tokens null: True
+lines: output tokens null: True
+lines: usage in turn results: [None, None]
+lines: 'usage' in saved items: False
+lines: ---
+lines: tokens: not reported by the API
+title: Null, not zero
+text: Input and output tokens are null.
+title: Not reported
+text: Not reported by the API.
+say: Null means not reported, so we never print it as zero. We can't say what this run cost, and the project spend limit is the only cap.
+action: Recorded run: s02 cell 9
+text: recorded run on this Mac, s02 cell 9
+
+[31 02-decide question]
+label: BEAT 2 · YOUR CALL
+text: Before you trust a completed turn, what do you check?
+notes: Here's the design decision. A turn arrives as completed. Before your program writes anything down as true, what would you check, and where would you read it from? Take a minute and then tell me.
+
+[32 02-takeaway takeaway]
+label: BEAT 2 · TAKEAWAY
+text: Success is turn.completed, trust is completed plus a checked task
+notes: So success is one event, idle alone proves nothing, and a completed turn still needs its task checked. The ids are the receipts, and tokens and cost stay unknown.
+
+[33 03-part section]
+label: BEAT 3 · THE EXPORT THAT NEVER CAME
+text: The turn said completed, and the export found nothing
+action: Run 4, replayed from the recording. A finished turn is not a task we can prove.
+notes: Now for the run that went wrong. We ran the same task a fourth time, and the hosted turn finished cleanly. Then our own export step said it found nothing. We kept the recording, so we can look at it together.
+
+[34 03-morning question]
+label: BEAT 3 · THE MORNING
+text: The turn says completed. Do you delete the session?
+notes: Here's the morning that goes wrong. Lucy's agent finishes a turn in a hosted session, and the status says completed. She wants the session gone so nothing lingers on the vendor's side. Do you delete it now? Tell me in the chat, and say what you could lose.
+
+[35 03-receipt terminal]
+label: BEAT 3 · RUN 4, THE RECEIPT
+text: The export step stopped with a FileNotFoundError
+notes: This is the receipt from run 4. It's a replay of the recording, so nothing here calls the hosted service. Watch what ran and what did not.
+lines: replay of recorded hosted runs, not live
+lines: ---
+lines: run 4 stopped with: FileNotFoundError
+lines: No memory artifact from that completed turn
+lines: ---
+lines: local SQLite steps that ran:
+lines: write_stock_12
+lines: followup_read
+lines: verified_export
+lines: forget_and_probe
+lines: hosted rows in the receipt: 0
+title: Replay, not live
+text: Recorded runs, replayed.
+title: The error
+text: No artifact from that turn.
+say: The export step stopped with a file not found error. It says there was no memory artifact from that completed turn.
+title: What did run
+text: Four local steps. Zero hosted rows.
+say: Lucy's local file ran all four of its steps. The hosted side left no rows at all, because the run stopped before they were saved.
+action: Recorded run: s03 cell 1
+text: recorded run on this Mac, s03 cell 1
+
+[36 03-items terminal]
+label: BEAT 3 · WHAT THE AGENT DID
+text: The saved items show the agent did the task
+notes: The hosted service also keeps the items of every turn, and we read those afterwards, read only. So we can see what the agent actually did, whatever our export said.
+lines: replay of recorded hosted runs, not live
+lines: ---
+lines: status when we read it: idle
+lines: 1 user asks
+lines: 2 assistant commentary
+lines: 3 command_execution     exit 0
+lines: 4 assistant final_answer
+lines: 5 user asks
+lines: 6 assistant commentary
+lines: 7 command_execution     exit 0
+lines: 8 assistant final_answer
+title: Replay, not live
+text: Recorded items, replayed.
+title: Eight items
+text: Two commands. Both exit 0.
+say: There are eight items across two turns. Each turn ran one command, and both commands exited with zero. The agent did the work, and it said so in its final answers.
+action: Recorded run: s03 cell 2
+text: recorded run on this Mac, s03 cell 2
+
+[37 03-bytes terminal]
+label: BEAT 3 · THE SAME BYTES
+text: Turn two wrote exactly what turn one had written
+notes: The export looks for a file made by turn two. So we asked whether turn two wrote anything different. We rebuilt its bytes from its own command and compared them.
+lines: turn 1 bytes: 35523d8f8121
+lines: turn 2 bytes: 35523d8f8121 (rebuilt by us)
+lines: same bytes: True
+lines: ---
+lines: why no artifact for turn 2: we do not know
+title: Identical
+text: Same bytes, same hash.
+title: We do not know
+text: The reason is not in the recording.
+say: Here's what we can say. The file was rewritten with identical bytes. Why no artifact was registered for turn two, we do not know. No recorded line tells us.
+action: Recorded run: s03 cell 3
+text: recorded run on this Mac, s03 cell 3
+
+[38 03-rule code]
+label: BEAT 3 · THE RULE
+text: No delete without an export that matches
+notes: The designed code has a rule for this morning. It follows the lesson's delete function, written as plain Python with the hosted call left out.
+title: Two locks
+text: Confirm first, then an export.
+say: Deleting needs an explicit yes. It also needs an export, and with no export the answer is refused.
+text: Two locks
+icon: tool
+title: Right session
+text: The export is for this session.
+say: The export must belong to this very session. A file from another session does not count.
+text: Right session
+icon: tool
+title: Same bytes
+text: Hash the file we hold.
+say: Then we hash the file we hold and compare it with the receipt. Only when everything matches does it say allowed.
+text: hash of our file
+icon: tool
+
+[39 03-gate terminal]
+label: BEAT 3 · THE RULE ON TWO RUNS
+text: Run 3 may delete. Run 4 may not.
+notes: Now we hand the rule two recorded runs. Run 3 is the designed run where the export worked. Run 4 has nothing to hand it.
+lines: replay of recorded hosted runs, not live
+lines: ---
+lines: run 3 sha256: 2cb6e21e8c22de7a...
+lines: run 3 delete: allowed: the export matches
+lines: ---
+lines: run 3 no confirm: refused: confirm is not True
+lines: ---
+lines: run 4 delete: refused: nothing was exported
+lines: ---
+lines: wrong session: refused: other session's export
+lines: tampered file: refused: the file we hold changed
+title: Replay, not live
+text: Recorded runs, replayed.
+title: Run 3
+text: The export is held and matches.
+say: Run 3 has a receipt with a hash, and we hold the file. The hash matches, so the rule says allowed.
+title: No yes, no delete
+text: Confirm is missing.
+say: Even for run 3, the rule refuses if nobody says yes out loud.
+title: Run 4
+text: Nothing was exported.
+say: Run 4 has no export, so the rule refuses. That is why the session stayed behind. The rule did its job.
+title: Two ways to cheat
+text: Wrong session. Tampered file.
+say: We tried two ways around it. The tampered file is our construction, and both are refused.
+action: Recorded run: s03 cell 5
+text: recorded run on this Mac, s03 cell 5
+
+[40 03-cleanup terminal]
+label: BEAT 3 · THE HAND CLEANUP
+text: We deleted it by hand, and deleted is not erased
+notes: A refused delete leaves a session sitting in the vendor's custody. Someone has to clean it up on purpose. Here is what we recorded, and what we did not check.
+lines: replay of recorded hosted runs, not live
+lines: ---
+lines: NOTES.md: so the hosted session stayed behind;
+lines: we read its saved items (read-only) and deleted
+lines: it by hand through the public API (deleted:
+lines: true)
+lines: ---
+lines: run 3 forget_and_probe row:
+lines: public_api_deleted True
+lines: session_available_after_delete False
+lines: physical_cleanup_verified False
+lines: ---
+lines: run 4 lookup after delete recorded: False
+lines: run 2 probe after delete: NotFoundError
+lines: physical erasure: NOT verified
+title: Replay, not live
+text: Recorded notes, replayed.
+title: By hand
+text: Read the items, then delete.
+say: We read its saved items, read only, and then we deleted the session ourselves through the public API. The record says deleted true.
+title: Run 3's row
+text: The API said deleted. Lookup: gone.
+say: For the successful run, the same row shows the API said deleted. A lookup afterwards found nothing. The physical cleanup flag still says false.
+title: What we did not check
+text: Physical erasure: NOT verified.
+say: For run 4 we have no recorded lookup after the hand delete. Run 2 shows a not found error. Whether the vendor erased the bytes, we did not verify.
+action: Recorded run: s03 cell 6
+text: recorded run on this Mac, s03 cell 6
+
+[41 03-decide question]
+label: BEAT 3 · YOUR CALL
+text: What do you do with a session you cannot export from?
+notes: Here's the design decision. Our rule protected the file, and it also left a session sitting with the vendor. You can keep it, read it and delete it by hand, or delete at once. Which would you choose for Lucy's shop, and who gets to decide? Take a minute, and we'll hear two answers.
+
+[42 03-takeaway takeaway]
+label: BEAT 3 · TAKEAWAY
+text: A completed turn is not a verified task. Export before you delete.
+notes: So a completed turn tells us the turn ended, and the agent's report is a sentence. A file we hold and have checked is the thing we can trust. Export first, delete second, and remember that deleted only means the API said so.
+
+[43 04-part section]
+label: BEAT 4 · THE COMPARISON
+text: Same task, two memories. Put them side by side.
+action: Four steps, common fields, and a table filled only with what the runs showed.
+notes: We've done the same task in Lucy's file and in a hosted session. Now we put the two side by side. Everything on the hosted side is a replay of a recorded run.
+
+[44 04-morning question]
+label: BEAT 4 · THE MORNING
+text: Lucy asks which one is cheaper. What do you tell her?
+notes: Here's the question Lucy asks me every time. Which one is cheaper? Before we look at any table, tell me in the chat what you could honestly say to her.
+
+[45 04-times terminal]
+label: BEAT 4 · THE FOUR STEPS
+text: Seconds side by side, with the unit in the heading
+notes: This is one recorded comparison run, not a live one. The same four steps ran on both sides, and the table shows how long each took.
+lines: replay of one recorded comparison run, not live
+lines: run 3 | recorded 2026-10-17
+lines: same four steps on both sides: True
+lines: ---
+lines: step              sqlite (us)  hosted (s)
+lines: write_stock_12           675      27.857
+lines: followup_read            156      10.396
+lines: verified_export          242       1.080
+lines: forget_and_probe         560       2.427
+lines: ---
+lines: mode          local_sql        live_hosted
+lines: elapsed_scope local_operation  client_wall_time
+lines: input_tokens  0                not reported
+lines: output_tokens 0                not reported
+title: Replay, not live
+text: One recorded run, same four steps.
+title: Units in headings
+text: SQLite in microseconds, hosted in seconds.
+say: SQLite finished each step in a fraction of a millisecond, so we converted its seconds to microseconds. The hosted column stays in seconds, and the headings say so.
+title: Tokens are not zero
+text: Zero measured versus not reported.
+say: SQLite used no tokens, and that zero is something we measured. The hosted service reported no usage at all, so we print that it was not reported and never a zero.
+action: Recorded run: s04 cell 1, s04 cell 2, s04 cell 3
+text: recorded run on this Mac, s04 cell 1, s04 cell 2, s04 cell 3
+
+[46 04-ratio terminal]
+label: BEAT 4 · THE RATIO
+text: Arithmetic on one run, and what it does not mean
+notes: Someone will compute a ratio anyway, so here it is, with its warning printed first. It describes this one run and nothing more.
+lines: one run, the harnesses differ: this compares
+lines: custody and lifecycle, not model quality or
+lines: a fair speed ranking
+lines: ---
+lines: write_stock_12      41,270 x
+lines: followup_read       66,639 x
+lines: verified_export      4,464 x
+lines: forget_and_probe     4,334 x
+lines: hosted total 41.8 s; sqlite total 1.63 ms
+title: The warning first
+text: Custody and lifecycle, not a ranking.
+title: Just arithmetic
+text: Hosted seconds divided by SQLite seconds.
+say: These are hosted seconds divided by SQLite seconds, one run each. One side was a typed statement and the other was an agent that ran a command in a sandbox, so this is no fair race.
+action: Recorded run: s04 cell 4
+text: recorded run on this Mac, s04 cell 4
+
+[47 04-local terminal]
+label: BEAT 4 · LUCY'S FILE, RUN HERE
+text: The four steps on this machine, with our audit rows
+notes: The SQLite side runs for real on this machine, with fictional shop data. We leave the timings out because they change on every run.
+lines: read after reopen: ('12', 'typed row')
+lines: probe after forget: None
+lines: ---
+lines: audit rows:
+lines: (1, 'write', 'vanilla_stock')
+lines: (2, 'forget', 'vanilla_stock')
+lines: our export remains: {"vanilla_stock": "12"}
+title: Reopen, then forget
+text: A closed file still answers; a forgotten key does not.
+title: Our audit trail
+text: Two audit rows and the export we kept.
+say: Our own audit table recorded the write and the forget, and the export we made before forgetting is still ours. Nobody else holds any of this.
+action: Recorded run: s04 cell 5
+text: recorded run on this Mac, s04 cell 5
+
+[48 04-table terminal]
+label: BEAT 4 · THE FOUR QUESTIONS
+text: Write, read, forget, custody, filled only from the runs
+notes: Now the table from the spine, filled only with things the runs showed. If a cell says something we never saw, it doesn't belong here.
+lines: WRITE
+lines: sqlite: a row we typed, with its source
+lines: hosted: an agent ran a command that wrote
+lines: a file in a sandbox, exit 0
+lines: READ
+lines: sqlite: a query on the reopened file
+lines: hosted: a follow-up turn, same session_id
+lines: (2 turns in session, run 2)
+lines: ---
+lines: FORGET
+lines: sqlite: DELETE + our audit row; erasure
+lines: from disk not verified
+lines: hosted: session delete, API said deleted: True
+lines: physical cleanup verified: False
+lines: ---
+lines: CUSTODY
+lines: sqlite: our file, on our machine
+lines: hosted: the vendor's session; we exported
+lines: first (sha256 2cb6e21e)
+title: Write and read
+text: A typed row against an agent run.
+title: Forget
+text: A DELETE and our audit row, or a session delete.
+say: SQLite forgot with a delete and left our own audit row. The hosted side forgot by deleting the session, and the public API said it was deleted. For neither one did we verify that the bytes are physically gone.
+title: Custody
+text: Our file against the vendor's session.
+say: The file is ours and sits on our machine. The session belongs to the vendor, which is why we exported first and checked the hash before we deleted anything.
+action: Recorded run: s04 cell 6, s04 cell 7
+text: recorded run on this Mac, s04 cell 6, s04 cell 7
+
+[49 04-survives terminal]
+label: BEAT 4 · WHAT SURVIVES, AND COST
+text: A disconnect, a delete, and the cost row
+notes: Two more rows. What survives when the connection closes, and what survives a delete? Then the cost row, which is the one Lucy cares about.
+lines: SURVIVES a closed connection / the turn
+lines: sqlite: the row (file reopened, cell 4.5)
+lines: hosted: 6 saved items after the turn
+lines: SURVIVES the delete
+lines: sqlite: our export, and the audit rows
+lines: (disk pages: not verified gone)
+lines: hosted: nothing the API returns;
+lines: a lookup says NotFoundError
+lines: physical erasure: not verified
+lines: ---
+lines: COST
+lines: sqlite: none
+lines: hosted: unknown, no usage was reported;
+lines: the project spend limit was the cap
+title: What survives
+text: Saved items; after a delete, erasure not verified either way.
+title: Cost
+text: None for the file, unknown for the session.
+say: For SQLite the cost is none. For the hosted session it is unknown, because no usage came back, and the project spend limit was the only cap we had.
+action: Recorded run: s04 cell 8
+text: recorded run on this Mac, s04 cell 8
+
+[50 04-decide question]
+label: BEAT 4 · THE DESIGN DECISION
+text: What would you need to see before you rent a memory?
+notes: Here's the decision. If Lucy could rent a memory instead of keeping her own file, what would you need to see first? Put your answer in the chat, and think about cost, export and delete.
+
+[51 04-takeaway takeaway]
+label: BEAT 4 · TAKEAWAY
+text: Compare custody and lifecycle, and say unknown when it is unknown.
+notes: So the two memories answer the same four questions in different ways. The file is ours to hold and to cost, and the session is the vendor's, with a cost we couldn't see.
+
+[52 05-part section]
+label: BEAT 5 · TRUST BEFORE PERSIST
+text: The agent finished a step. Can we trust the result enough to keep it?
+action: Jev scores the evidence from 0 to 3. Our code decides what gets saved.
+notes: Okay, the next decision is about trust. A step finished and the agent wants to keep its result as a lasting fact. Someone should ask how far that result can be trusted.
+
+[53 05-morning question]
+label: BEAT 5 · THE MORNING
+text: The agent says vanilla stock is 12. What would make you save that as a fact?
+notes: Here's the morning that goes wrong. The agent says vanilla stock is twelve tubs, and it sounds sure. What would you want to see next to that sentence before it becomes a fact in memory? Tell me in the chat.
+
+[54 05-replay terminal]
+label: BEAT 5 · JEV SCORES
+text: Eight statements, eight recorded Jev Scores
+notes: We asked Jev for a Score from zero to three, with four criteria for four steps of trust. These were recorded once with the real model, and the question we rebuilt matches every receipt, so this is a replay and not a live call.
+lines: replay of a recorded run: 8 real Jev calls
+lines: made earlier, not live; key not used here
+lines: ---
+lines: sqlite_row       2.56  our run
+lines: hosted_final     1.89  our run
+lines: hosted_two_reads 2.91  our run
+lines: export_missing   0.30  our run
+lines: wrong_value      0.00  our construction
+lines: vague            0.06  our construction
+lines: erased           1.30  our construction
+lines: mixed            1.40  our construction
+title: Replay, not live
+text: Recorded Jev calls, replayed.
+title: Eight Scores
+text: Four from our runs, four constructed.
+say: Four of these come from our own runs. The other four are our construction, with a wrong value, a vague guess and two overclaims we wrote ourselves, and they are marked that way.
+action: Recorded run: s05 cell 2, s05 cell 3
+text: recorded run on this Mac, s05 cell 2, s05 cell 3
+
+[55 05-same terminal]
+label: BEAT 5 · SAME FACT, TWO SCORES
+text: The SQLite row scored higher than the hosted reply. Why?
+notes: Look at the first two Scores. They describe the same twelve tubs and they differ. Here's the evidence Jev saw for each.
+lines: replay of a recorded run: 8 real Jev calls
+lines: made earlier, not live; key not used here
+lines: ---
+lines: sqlite_row  2.56
+lines: SQLite row facts(key=vanilla_stock, value=12,
+lines: source=fictional stock count), read back after
+lines: closing and reopening the database file.
+lines: ---
+lines: hosted_final  1.89
+lines: The agent's own reply after a command ran: it
+lines: read /workspace/outputs/memory.json and got
+lines: {"stock": 12}; the command exited 0.
+lines: ---
+lines: confidence is Jev's own field; we do not use it
+lines: sqlite_row       score 2.56  confidence 0.57
+lines: hosted_final     score 1.89  confidence 0.88
+lines: hosted_two_reads score 2.91  confidence 0.92
+title: Replay, not live
+text: Recorded Jev calls, replayed.
+title: The SQLite row
+text: Read back after reopening the file.
+say: The row was read back after we closed and reopened the database file, so Jev gave it the higher Score.
+title: The hosted reply
+text: One command, one read.
+say: The hosted run has one command that read the file. The fact is the same twelve, but the evidence is thinner, so the Score is lower. Jev scores the evidence text we show it, and it never checks the truth.
+title: Confidence
+text: A separate number we do not use.
+say: Each answer also carries a confidence field. It's a separate number from the Score, and it can be low when the Score is high. We print it here and we don't use it.
+action: Recorded run: s05 cell 2, s05 cell 4, s05 cell 5
+text: recorded run on this Mac, s05 cell 2, s05 cell 4, s05 cell 5
+
+[56 05-bar code]
+label: BEAT 5 · OUR PERSIST BAR
+text: Three outcomes: save with its source, ask a person, or refuse
+notes: The Score is only a number, and our code decides what to do with it. There are three outcomes, and both numbers are ours.
+title: Two numbers
+text: A bar and a floor, both ours.
+say: The bar starts at two, which is the criterion for one tool output. The floor is one. Nobody measured either number, they are our choice.
+text: our choice
+icon: tool
+title: Three outcomes
+text: Save, ask a person, refuse.
+say: At or above the bar, the fact is saved with its source. Between the floor and the bar a person looks at it. Below the floor we refuse.
+text: Three outcomes
+icon: tool
+
+[57 05-barrun terminal]
+label: BEAT 5 · THE BAR RUNS
+text: Two get saved, three go to a person, three are refused
+notes: Now the eight recorded Scores go through our bar.
+lines: replay of a recorded run: 8 real Jev calls
+lines: made earlier, not live; key not used here
+lines: ---
+lines: bar 2.0 and floor 1.0 are ours
+lines: sqlite_row       2.56 save with source
+lines: hosted_final     1.89 ask a person
+lines: hosted_two_reads 2.91 save with source
+lines: export_missing   0.30 refuse
+lines: *wrong_value      0.00 refuse
+lines: *vague            0.06 refuse
+lines: *erased           1.30 ask a person
+lines: *mixed            1.40 ask a person
+lines: * = our construction
+title: Replay, not live
+text: Recorded Jev calls, replayed.
+title: Outcomes
+text: The star marks our constructions.
+say: The hosted reply at one point eight nine sits just under the bar, so a person looks at it. The vague guess and the wrong value are refused, and the two overclaims go to a person.
+action: Recorded run: s05 cell 2, s05 cell 6
+text: recorded run on this Mac, s05 cell 2, s05 cell 6
+
+[58 05-sweep terminal]
+label: BEAT 5 · SWEEP THE BAR
+text: What every bar would do to the same eight Scores
+notes: Is two the right bar? Eight statements can't tell us. Here's arithmetic on the recording, with no new calls.
+lines: replay of a recorded run: 8 real Jev calls
+lines: made earlier, not live; key not used here
+lines: ---
+lines: arithmetic on 8 recorded Scores, no new calls
+lines: bar   save  ask  refuse
+lines: 1.0     5    0     3
+lines: 1.5     3    2     3
+lines: 2.0     2    3     3
+lines: 2.5     2    3     3
+lines: 3.0     0    5     3
+title: Replay, not live
+text: Recorded Jev calls, replayed.
+title: Five bars
+text: Saved, asked, refused at each bar.
+say: At the lowest bar five get saved, including the two overclaims. At three nothing gets saved, because no Score reached it. Three are refused at every bar.
+action: Recorded run: s05 cell 2, s05 cell 7
+text: recorded run on this Mac, s05 cell 2, s05 cell 7
+
+[59 05-bars-decide question]
+label: BEAT 5 · YOUR TURN
+text: Pick two bars: a stricter one for people and safety, a looser one for stock
+notes: Now it's your turn. A wrong fact about a person or about safety costs more than a wrong stock count. Choose two bars, a stricter one for the two deletion claims and a looser one for the stock counts. Write them down, and guess how many of the eight get saved. You have about five minutes.
+
+[60 05-bars-run terminal]
+label: BEAT 5 · OUR REFERENCE RUN
+text: Our two bars on the eight Scores, and what the looser bar saves
+notes: Here's our reference choice, and it isn't a measurement from Jev.
+lines: replay of a recorded run: 8 real Jev calls
+lines: made earlier, not live; key not used here
+lines: ---
+lines: our reference choice, not a Jev measure
+lines: ---
+lines: sqlite_row       2.56 bar 1.5 save with source
+lines: hosted_final     1.89 bar 1.5 save with source
+lines: hosted_two_reads 2.91 bar 1.5 save with source
+lines: export_missing   0.30 bar 1.5 refuse
+lines: wrong_value      0.00 bar 1.5 refuse
+lines: vague            0.06 bar 1.5 refuse
+lines: erased           1.30 bar 2.5 ask a person
+lines: mixed            1.40 bar 2.5 ask a person
+lines: saved 3 of 8 (one bar of 2.0: 2)
+title: Replay, not live
+text: Recorded Jev calls, replayed.
+title: Our choice
+text: Reference only, not measured.
+say: Compare this with your two numbers. There's no single right pair.
+title: Saved
+text: The looser bar saves the hosted reply.
+say: The looser stock bar saves the hosted reply on a single read, and the stricter bar keeps both deletion claims with a person. That's the trade, and the shop decides it, not Jev.
+action: Recorded run: s05 cell 2, s05 cell 9
+text: recorded run on this Mac, s05 cell 2, s05 cell 9
+
+[61 05-takeaway takeaway]
+label: BEAT 5 · TAKEAWAY
+text: Jev scores the evidence. Our code owns the bar.
+notes: So Jev tells us how far the evidence supports a statement, and our own code decides what to save. The bar is ours to set, and a better statement needs better evidence.
+
+[62 06-part section]
+label: BEAT 6 · RENT OR HOLD
+text: Now you decide which facts we hold and which we may rent
+action: A price, a customer's allergy and a supplier rule, three choices each, and a checker.
+notes: Where should Lucy keep a fact, and who holds it? A checker names the rules you broke.
+
+[63 06-decide question]
+label: BEAT 6 · YOU DECIDE
+text: For a price, an allergy and a supplier rule, rent or hold?
+notes: Find the PLACE cell. Choose a store, a bar and an export for each fact, then predict the rules you'll break.
+
+[64 06-naive terminal]
+label: BEAT 6 · THE NAIVE PLACEMENT
+text: Everything rented, nothing exported
+notes: First the naive answer, with everything rented and nothing exported.
+lines: NAIVE: all hosted, none exported
+lines: price: hosted, bar 1.0, export no
+lines: breaks 1, 4, 5
+lines: ---
+lines: allergy: hosted, bar 1.0, export no
+lines: breaks 1, 2, 3, 4, 5
+lines: supplier rule: hosted, bar 1.0, export no
+lines: breaks 1, 5
+lines: 10 broken in all
+title: The price
+text: Hosted, low bar, no export.
+title: Ten broken
+text: The allergy breaks all five rules.
+say: The allergy breaks all five, and run four is why the export rule exists.
+action: Recorded run: s06 cell 6
+text: recorded run on this Mac, s06 cell 6
+
+[65 06-reference terminal]
+label: BEAT 6 · OUR REFERENCE
+text: Hold the price and the allergy, rent the supplier rule
+notes: Now our answer, and yours may differ. Lucy holds the price and the allergy herself.
+lines: REFERENCE (ours)
+lines: price: sqlite, bar 2.0, export yes
+lines: breaks none
+lines: ---
+lines: allergy: sqlite, bar 2.5, export yes
+lines: breaks none
+lines: supplier rule: hosted, bar 2.0, export yes
+lines: breaks none
+lines: 0 broken in all
+title: Price held
+text: Her file, exported, no rule broken.
+title: Rent with export
+text: Only the supplier rule is rented.
+say: Only the supplier rule is rented, and we export it first.
+action: Recorded run: s06 cell 7
+text: recorded run on this Mac, s06 cell 7
+
+[66 06-who question]
+label: BEAT 6 · WHO DECIDES
+text: When should a factory hold its own memory, and when may it rent one?
+notes: So here's the question to close on. Who in the shop says what may be rented? It's the dark software factories question, and we have no answer for you.
+
+[67 06-map cheat]
+label: LUCY'S MEMORY MAP
+text: All six stores, and what we saw in each
+notes: Here's the whole map, every row filled from what we saw.
+lines: Weights | Cannot be inspected
+lines: Context | Cut when full, the mango rule was lost
+lines: Records | Lucy's file survived reopen, ours
+lines: Episodic | Retrieval can miss a changed value
+lines: Procedural | A file a person versions, not run
+lines: Hosted session | Worked once, export missed once
+
+[68 06-takeaway takeaway]
+label: TAKE IT WITH YOU
+text: Rent a memory only with an export in hand, and hold what must never be lost.
+notes: Never let a rented session be the only copy of anything. Export first.
+
+[69 06-homework takeaway]
+label: YOUR HOMEWORK
+text: Choose one fact from your own work, then predict which rules your placement breaks.
+notes: Place one fact from your own work, predict the rules it breaks, then run the checker.
+
+[70 06-community cta]
+label: KEEP BUILDING
+text: Post your placement, and the rule it broke
+action: profrod.ai/community
+notes: Post your placement in the community, and tell us which rule it broke.
+
+[71 06-outro outro]
+label: UNTIL NEXT MONDAY
+text: Next Monday
+lines: profrod.ai/book
+lines: profrod.ai/community
+action: Next Monday: when do you trust a memory?
+notes: Thank you all for coming. Next Monday we ask when a memory has earned your trust.

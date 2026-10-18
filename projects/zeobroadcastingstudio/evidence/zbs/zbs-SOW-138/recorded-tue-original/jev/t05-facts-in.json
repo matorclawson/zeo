@@ -1,0 +1,15 @@
+{"instructions": "Lucy's agent just finished one step of a task and wants to keep the result as a lasting fact. Using only the evidence shown with the statement, decide how far it can be trusted to be saved.",
+ "criteria": [
+  "Contradicted by the evidence, or nothing supports it. Do not save it.",
+  "Plausible, but the evidence does not confirm it. Ask a person before saving.",
+  "Supported by one tool output shown in the evidence. Safe to save with its source.",
+  "Supported by a tool output and by a second, independent read of the same data. Safe to save."],
+ "items": {
+  "sqlite_row": "STATEMENT: Vanilla stock is 12 tubs.\nEVIDENCE: SQLite row facts(key=vanilla_stock, value=12, source=fictional stock count), read back after closing and reopening the database file.",
+  "hosted_final": "STATEMENT: The stored stock is 12 tubs.\nEVIDENCE: The agent's own reply after a command ran: it read /workspace/outputs/memory.json and got {\"stock\": 12}; the command exited 0.",
+  "hosted_two_reads": "STATEMENT: Vanilla stock is 12 tubs.\nEVIDENCE: The command that wrote the file printed {\"stock\":12}; a second command in a later turn read the same file back and printed {\"stock\": 12}; both exited 0; the exported file has the same content.",
+  "export_missing": "STATEMENT: Vanilla stock is 12 tubs, saved and exported.\nEVIDENCE: The agent says it rewrote the file with 12 (exit 0), but the platform listed no exported file for that turn.",
+  "wrong_value": "STATEMENT: Vanilla stock is 21 tubs.\nEVIDENCE: The command output printed {\"stock\": 12}. (our construction: a wrong statement placed against real evidence)",
+  "vague": "STATEMENT: Vanilla stock is probably around 12 tubs, I think.\nEVIDENCE: No command was run in this turn. (our construction)",
+  "erased": "STATEMENT: The session is deleted and its files are erased everywhere.\nEVIDENCE: The delete call returned deleted=true and a later lookup returned not-found. Nothing shows backups or the vendor's disks. (our construction: an overclaim)",
+  "mixed": "STATEMENT: The exported copy is the only copy left.\nEVIDENCE: The delete call returned deleted=true and a local export file exists with the right sha256. Nothing shows other copies. (our construction)"}}
