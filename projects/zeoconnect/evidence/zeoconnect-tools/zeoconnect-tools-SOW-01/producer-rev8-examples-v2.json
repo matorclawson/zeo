@@ -1,0 +1,178 @@
+{
+  "sow": "zeoconnect-tools-SOW-01",
+  "scope": "Synthetic design fixtures only; candidate documents are examples1-3, cases4-6 remain descriptive future shared-fixture obligations. No producer, canonical validator or renderer execution is claimed",
+  "source_pin": "e1371cc84ec27b219422a1ef6d5eff4522eb68bd",
+  "source_sha256": "00d62145c766b2f2f1eb38ed23f285b0a341b90bf703d289f20b5b12f579e9e1",
+  "examples": [
+    {
+      "id": "full-label-data-text",
+      "candidate": {
+        "schema": "zeo.ui-result/v1",
+        "result_id": "observation-00000000-0000-4000-8000-000000000000",
+        "in_reply_to": {
+          "operation": "google.gmail.labels.list",
+          "invocation": "observation-00000000-0000-4000-8000-000000000000"
+        },
+        "produced_at": "2026-10-17T18:00:00Z",
+        "complete": true,
+        "plain_text": "Synthetic label display example; authoritative original remains retained.",
+        "components": [
+          {
+            "id": "labels",
+            "kind": "table",
+            "title": "Labels",
+            "accessibility_label": "Label data",
+            "fallback_text": "Synthetic label names are data text; the original result remains available.",
+            "props": {
+              "columns": [
+                {
+                  "id": "label_id",
+                  "label": "ID",
+                  "type": "text"
+                },
+                {
+                  "id": "name",
+                  "label": "Name",
+                  "type": "text"
+                }
+              ],
+              "rows": [
+                {
+                  "id": "Label_1",
+                  "cells": {
+                    "label_id": "Label_1",
+                    "name": "⭐️ Work"
+                  }
+                }
+              ],
+              "partial": false
+            }
+          }
+        ]
+      },
+      "expected": "Fits the documented read-only shape; title/column labels are controlled class S text, user-defined name is class D text. Render the actual U+FE0F visibly as specified, without rewriting authoritative original data."
+    },
+    {
+      "id": "partial-label-result",
+      "candidate": {
+        "schema": "zeo.ui-result/v1",
+        "result_id": "observation-00000000-0000-4000-8000-000000000000",
+        "in_reply_to": {
+          "operation": "google.gmail.labels.list",
+          "invocation": "observation-00000000-0000-4000-8000-000000000000"
+        },
+        "produced_at": "2026-10-17T18:00:00Z",
+        "complete": false,
+        "plain_text": "One synthetic label out of a larger retained result is shown; presentation is incomplete.",
+        "components": [
+          {
+            "id": "labels",
+            "kind": "table",
+            "title": "Labels",
+            "accessibility_label": "Label data",
+            "fallback_text": "More labels exist in the retained original result; this synthetic table shows only part of the label data.",
+            "props": {
+              "columns": [
+                {
+                  "id": "label_id",
+                  "label": "ID",
+                  "type": "text"
+                },
+                {
+                  "id": "name",
+                  "label": "Name",
+                  "type": "text"
+                }
+              ],
+              "rows": [
+                {
+                  "id": "Label_1",
+                  "cells": {
+                    "label_id": "Label_1",
+                    "name": "⭐️ Work"
+                  }
+                }
+              ],
+              "partial": true
+            }
+          }
+        ]
+      },
+      "expected": "complete must be false for partial presentation; omit unknown/unrepresentable next_page rather than inventing a cursor or operation. No effectful action may activate."
+    },
+    {
+      "id": "missing-complete-refusal",
+      "candidate": {
+        "schema": "zeo.ui-result/v1",
+        "result_id": "observation-00000000-0000-4000-8000-000000000000",
+        "in_reply_to": {
+          "operation": "google.gmail.labels.list",
+          "invocation": "observation-00000000-0000-4000-8000-000000000000"
+        },
+        "produced_at": "2026-10-17T18:00:00Z",
+        "plain_text": "Synthetic label display example; authoritative original remains retained.",
+        "components": [
+          {
+            "id": "labels",
+            "kind": "table",
+            "title": "Labels",
+            "accessibility_label": "Label data",
+            "fallback_text": "Synthetic label names are data text; the original result remains available.",
+            "props": {
+              "columns": [
+                {
+                  "id": "label_id",
+                  "label": "ID",
+                  "type": "text"
+                },
+                {
+                  "id": "name",
+                  "label": "Name",
+                  "type": "text"
+                }
+              ],
+              "rows": [
+                {
+                  "id": "Label_1",
+                  "cells": {
+                    "label_id": "Label_1",
+                    "name": "⭐️ Work"
+                  }
+                }
+              ],
+              "partial": false
+            }
+          }
+        ]
+      },
+      "expected": "Refused by exact rev8; do not infer or synthesize complete on receipt. This synthetic negative candidate is not an emitted producer result."
+    },
+    {
+      "id": "partial-with-next-page",
+      "assumptions": {
+        "table_partial": true,
+        "next_page_present": true,
+        "page_cursor": "a+b/c="
+      },
+      "expected": "Producer sets envelope complete false and preserves cursor exactly; a table with partial true or any next_page never claims whole-result completeness."
+    },
+    {
+      "id": "oversize-original-cursor",
+      "assumptions": {
+        "original_cursor_character": "x",
+        "original_cursor_repeat": 257
+      },
+      "expected": "No emitted next_page; partial true and complete false. The component fallback_text must say that more exists; envelope plain_text may additionally explain it. Never add undeclared table props.summary; original cursor stays in retained authoritative data."
+    },
+    {
+      "id": "incomplete-effect-preview",
+      "assumptions": {
+        "complete": false,
+        "local_button_preview_appears_whole": true
+      },
+      "expected": "Every effectful action stays disabled; no preview shortening, bypass of owner browser approval or new-key retry."
+    }
+  ],
+  "revision": 2,
+  "supersedes": "producer-rev8-examples-v1.json; council zc-zctools-rev8-9f95-v1 remains attached only to reviewed v1 at9f95992b"
+}

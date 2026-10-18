@@ -1,0 +1,99 @@
+{
+  "sow": "zeoconnect-tools-SOW-01",
+  "source_head": "e172fcf9b8fa96ee8ec1c3bd6e8de578eae9612c",
+  "scope": "descriptive acceptance cases for maintainer-owned future behaviour-preserving refactor; not implemented tests",
+  "cases": [
+    {
+      "id": "invalid-or-unadmitted-device",
+      "source": "app/api/application.py device dependency before wrapped handler",
+      "expected": "Preserve existing authentication/device-admission refusal and do not enter provider execution; do not claim the inner audited wrapper runs when its dependency did not resolve"
+    },
+    {
+      "id": "operation-grant-refusal",
+      "source": "@audited invoke wraps operation-grant check inside invoke_operation",
+      "expected": "Once device dependency resolves, append attempt before inner operation admission; append refused outcome on denied operation; kernel/provider dispatch never runs"
+    },
+    {
+      "id": "attempt-write-database-outage",
+      "source": "audited begin raises HTTP503 if invocation_log.attempt raises",
+      "expected": "For a valid recordable request, a database/recorder outage yields fixed503 before inner operation/provider work; no unrecorded dispatch. No automatic503 retry in the stdio facade; explicit recovery retains canonical request/key."
+    },
+    {
+      "id": "confirmed-outcome-append-failure",
+      "source": "audited finish catches append error; handler answer preserved",
+      "expected": "Preserve actual confirmed API/kernel result; an audit attempt without an outcome follows existing in_progress-to-unknown activity aging. Do not rerun provider or relabel actual success as failed_safe"
+    },
+    {
+      "id": "exact-kernel-replay",
+      "source": "audited invoke is per HTTP call; MemberBroker owns recorded exact replay",
+      "expected": "A new per-call audit attempt/outcome returns recorded kernel result with no provider call/new effect. Current confirmed-effect replay calls the current confirmed_result reader: this is a known seam, not immutable generic-package replay. Before package admission, replace package-derived replay with Broker-owned stored result and presentation bytes bound to immutable revision/artifact identity. Stored exactness applies only to revision-defined safe replay projection, excluding one-time capabilities; current provider-specific ephemeral replay semantics remain."
+    },
+    {
+      "id": "approval-required-and-resume",
+      "source": "_outcome_of maps approval_required and records approval execution id",
+      "expected": "Each request has attempt/outcome. First approval_required returns apr_ approval id without an execution yet. Exact browser approval plus identical request/key authorizes the first execution on resumption; later same-key calls replay/reconcile that execution. MCP/component confirmation never supplies owner approval."
+    },
+    {
+      "id": "provider-call-uncertainty",
+      "source": "outcome_of maps CustodyProviderCallFault and unknown exceptions to unknown",
+      "expected": "Retain uncertain outcome and reconciliation on same canonical request/key; do not report failed-safe or create a new invocation merely because transport cancelled/timed out"
+    },
+    {
+      "id": "rest-stdio-parity",
+      "source": "maintainer shared-application-service prerequisite; existing hosted client for first MCP boundary",
+      "expected": "Extract shared policy without copying/reordering admission or recording; stdio uses member client, no second provider path, audit trail, credential store or new network authentication surface"
+    },
+    {
+      "id": "attempt-unrecordable-input",
+      "source": "invocation_log.py:33-38,54-67; application.py:430-445",
+      "expected": "Proposed new facade keys are 1-200 printable ASCII U+0020-007E, subject to owner approval; operation/connection grammars unchanged. Before qualification align facade/Python/SQL locale-independent acceptance and prove on PostgreSQL venue including C0/C1,U+2028/U+2029/U+200D/U+FEFF and legacy Unicode recovery. No normalize/rekey. Current SQL locale behavior unverified; fixed503 is terminal for automatic retries and not an indefinite manual retry instruction."
+    },
+    {
+      "id": "replay-under-dispatch-stop",
+      "source": "member.py:588-609 after existing device/API admission, connection grant and revision checks",
+      "expected": "With all access/revision preconditions still valid, an exact retained replay is served before the dispatch stop check. New per-call audit attempt and actual outcome; no new kernel effect/provider call. Stop still refuses a fresh act."
+    },
+    {
+      "id": "replay-after-operation-or-connection-revoke",
+      "source": "application.py:683-719; member.py:1082-1135",
+      "expected": "Valid device but revoked owner application-operation grant, disabled allowlist operation, or revoked device-connection grant refuses even an exact old key; append attempt then refused outcome, no replay/provider work. Revoked device fails earlier dependency and has no attempt row."
+    },
+    {
+      "id": "sync-async-outcome-value-parity",
+      "source": "application.py:463-485; async relay currently hardcodes confirmed on no exception",
+      "expected": "Any future async invoke refactor must compute _outcome_of(answer) on both sync and async invoke paths, asserting exact outcome, approval_id and remote_id for approval_required/refused/failed_safe/ambiguous/confirmed and exception classifications. Do not preserve hardcoded confirmed from relay for returned domain refusals; current async invoke parity is not implemented."
+    },
+    {
+      "id": "activity-counts-requests",
+      "source": "invocation_log.py record fields; no receipt.replayed persisted",
+      "expected": "Original invocation and exact replay each add per-request audit rows with the actual outcome; Activity counts requests, not provider effects, and cannot infer replay from these rows. No third trail added."
+    },
+    {
+      "id": "package-upgrade-replay-immutable",
+      "source": "new Slice1 qualification obligation; current member.py:1346-1354 is inadequate for generic packages",
+      "expected": "Changed artifact without reviewed equivalence refuses composition. Approved-equivalent artifact preserves SAME revision/connection binding and replays exact stored SAFE REPLAY PROJECTION bytes/schema pin with zero package result-reader/provider calls or new effect. Schema/dispatch-semantic new revision upgrade is held until contract-owner-approved old-revision read-only recovery, connection rebind and client revision discovery qualify; never resend old key under new revision."
+    },
+    {
+      "id": "stdio-bounds-and-timeout",
+      "source": "proposed local facade limits in whole-broker-design-review-index-v3.md, not implemented",
+      "expected": "Reject input frame over1048576 UTF8 bytes before parsing; reject JSON depth over32 and oversized output without truncating actionable preview. Single in-flight call, discovery deadline5s, operation deadline30s. If a sent effect times out/cancels/disconnects or its response exceeds output bound, report unknown/ambiguous with retained same request/key and normal recovery; never invite new key or imply failed_safe. No automatic401/403/503 retry."
+    },
+    {
+      "id": "ephemeral-capability-replay-projection",
+      "source": "youtube.py:756-774; revision-defined new generic projection prerequisite",
+      "expected": "Fresh ephemeral upload_url/relay_seal never enter durable result/component/log/audit. Persist safe replay projection at transition to confirmed, including after reconciliation; replay null capabilities with replayed marker as revision contract specifies, not original fresh bytes. No package result reader/provider call."
+    },
+    {
+      "id": "isolated-startup-environment",
+      "source": "index v3 proposed release launcher qualification, not implemented",
+      "expected": "Before interpreter execution reject extra/changed hooks and pyc/cache artifacts against locked inventory; isolated -I -B, read-only reviewed prefix, no ambient PYTHONPATH/PYTHONHOME/user site/customize/cache injection. Inventory-approved prefix hooks require explicit review; entry-point selection alone is not containment."
+    },
+    {
+      "id": "discovery-status-labels",
+      "source": "GET /v1/connections status includes non-active connections, no admission catalogue",
+      "expected": "Expose only device-granted connection metadata with accurate status; revoked/repair-required entries not callable in facade. Listed active exposed operation can still be refused by live Broker admission; no list visibility interpreted as permission."
+    }
+  ],
+  "revision": 3,
+  "supersedes": "shared-service-parity-cases-v2.json; descriptive requirements, not executed tests"
+}

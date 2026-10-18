@@ -1,0 +1,43 @@
+{
+  "sow": "zeoconnect-tools-SOW-01",
+  "purpose": "Design acceptance cases for the rev6 producer-fit adoption notes; descriptive fixtures, not an implemented API or executable conformance result",
+  "fit_record_head": "9b3fa60b407fbf8514fe979e4f9636f58d5bc5af",
+  "schema_design_head": "21b861dc882b85e9da5a2a745f7a68b07a40bde3",
+  "cases": [
+    {
+      "id": "cursor-at-ui-bound",
+      "input": {"synthetic_cursor": {"character": "x", "repeat": 256}, "ui_cursor_byte_cap": 256},
+      "expected": "Representable if the registered operation, scope and remaining component bounds pass; pass the original cursor unchanged only on explicit next-page invocation"
+    },
+    {
+      "id": "cursor-outside-ui-inside-existing-field",
+      "input": {"synthetic_cursor": {"character": "x", "repeat": 257}, "gmail_cursor_field_max_characters": 1000, "ui_cursor_byte_cap": 256},
+      "expected": "Do not emit an invalid pagination component, truncate, alias or rewrite the cursor; retain authoritative original operation result/artifact and a bounded non-actionable fallback. No automatic next-page call"
+    },
+    {
+      "id": "cursor-punctuation-kept",
+      "input": {"synthetic_cursor": "a+b/c="},
+      "expected": "Presentation cursor grammar accepts it unchanged; neither URL encoding nor owner-ref normalization changes the cursor sent to the admitted operation"
+    },
+    {
+      "id": "stale-expectation-not-replaced",
+      "input": {"retained_expected_binding": {"external_identity": "synthetic-account", "connection_revision": "7"}, "current_binding": {"external_identity": "synthetic-account", "connection_revision": "8"}},
+      "expected": "A proposed action must not replace the retained expectation with current revision 8. It stays disabled or invokes through the existing explicit fence with the retained expectation and is refused before provider dispatch"
+    },
+    {
+      "id": "expected-reference-unresolvable",
+      "input": {"component_expected": {"kind": "revision", "ref": "7"}, "retained_authenticated_binding_available": false},
+      "expected": "A scalar reference is insufficient to manufacture the missing external identity. Disable/refuse the action; never omit expect to run unfenced and never create a new authority store from component data"
+    },
+    {
+      "id": "connector-revision-distinct-from-connection-revision",
+      "input": {"connector_revision": "kit.newsroom@2", "connection_revision": "7", "owner_ref_grammar": "^[A-Za-z0-9._:/-]{1,128}$"},
+      "expected": "The numeric connection revision fits; the connector revision does not. Do not strip @, rename either identifier, or treat one as the other. Unsupported direct reference representation means unavailable presentation/action until a reviewed contract resolves it"
+    },
+    {
+      "id": "effect-approval-and-timeout-resumption",
+      "input": {"operation": "kit.newsletter.create_draft", "invocation_key": "synthetic-ui-action-001", "sequence": ["explicit activation", "approval_required", "owner approves exact preview in WEB", "caller timeout", "resume or reconcile"]},
+      "expected": "One canonical request and key throughout resumption/reconciliation. Component activation creates no approval, timeout creates no fresh effect, current grants are rechecked, and the recorded outcome retains its confirmed or ambiguous meaning"
+    }
+  ]
+}
