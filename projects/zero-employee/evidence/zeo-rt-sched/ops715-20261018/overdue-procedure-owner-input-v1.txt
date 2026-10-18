@@ -1,0 +1,53 @@
+sow: zeo-rt-SOW-715
+Created: 2026-10-18. Status: DESIGN INPUT, no installed schedule or implementation.
+
+Scheduler component review of Runtime4fa90fcd8b1b55878852911099360b07237d19de
+commitments-design-v1/design.txt; delivered ans_809260b0fb78e40a.
+
+OWNER AMEND: agree persistent one-shot reconciliation every60s under launchd
+now and shared Runtime client on Hetzner later, independent of Architect session.
+Actual source SOW is requested from delegated sole issuer, not self-minted.
+Existing02 CI design is not broadened; finite calendar already has explicit715
+delegation. No launchd install, live mutation, synthetic test creation or C1
+aging/closure performed by this proposal.
+
+Use sole Ledger read/transition/outbox API; no direct SQLite, local shadow DB,
+new service/register, independent cursor-authority store or session timer.
+Bound each run by pages/items/time, use explicit snapshot revision/cursor and
+trusted UTC as_of. Ledger defines due-boundary and stale predicates; propose
+now>=due for nonterminal items, subject to owner agreement. Unavailable clock,
+incomplete/stale snapshot or transport failure means procedure UNAVAILABLE,
+not fabricated per-item stale/completed/overdue facts. Expose last successful
+scan time and incomplete state to observer so silent timer failure is visible.
+
+Ledger owns atomic expected-revision transition plus outbox creation. A close,
+due-date change or authorized owner reassignment racing a tick must CAS-refuse
+and re-read, not send to stale owner or silently reset due history. Duplicate
+or concurrent ticks and restart cannot create a second transition intent. Key
+(item_id,persisted_transition_event_id,escalation_level), not repeated state
+label, preserves one logical escalation per actual transition. Coalesce owner,
+principal and Architect recipients under protected routing. Messenger alone
+performs idempotent delivery/inspection; queued does not prove delivered or
+noticed and notification never closes work. UNKNOWN delivery reuses original
+identity; no fresh-message retry loop. No p0 for routine overdue status.
+
+Acceptance: clearly isolated synthetic past-due item at exact edge; repeated
+and concurrent ticks; crash after outbox commit before send; owner/due/close
+race; pagination/transport/clock failure; process restart; one retained logical
+escalation with actual delivery evidence; close without evidence refuses, close
+with evidence succeeds; no later notification for closed item; history survives
+Architect session exit. Preserve real C1 unresolved; import C1 and its route
+dependency only through owner-approved migration. Architect owns acknowledged
+route dependency per corrected register, not Runtime by third-party attribution.
+
+Installed zeo0.13.0 help provides no adopted commitment read/CAS contract to
+this consumer; seats--json actually exits6 with184input gaps. Store/client/API,
+exact source base/worker and deployment identity remain owner prerequisites.
+No fixed passing code/exits or supported CLI verb is invented here.
+
+Proposed19Oct12:00 joint demo is conditional design checkpoint, not accepted
+implementation delivery. Design input ready before21:30; Runtime joint Council
+C4/C5 note due22:30. C12 plainly remains missing: no durable report trigger is
+installed, and existing session timers do not survive session exit. The new
+procedure may support a qualified scheduled report after actual adoption; this
+document itself supplies no automatic future report.
