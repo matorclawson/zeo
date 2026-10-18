@@ -543,3 +543,9 @@ Evidence: `projects/zeofetch/evidence/first-granted-run-20261018/run-stage-recei
 and `readiness-delta.json`. Owner-reported library updates retain that qualifier;
 the eight additional visible-content losses and unreleased converter are not
 new Gmail gates or independent acceptance claims.
+
+Architect21:10Z final replies `ans_1c12fc7cd2b0c077` and
+`ans_cfb86991f3d18672` confirm Council as sole C5 owner for source PR6 and accept
+the separate stage evidence: readiness/start done, full download and library
+acceptance NOT done. The operator recovery prompt, not Runtime, is the recorded
+wake cause. This resolves the earlier lane question without a competing review.
