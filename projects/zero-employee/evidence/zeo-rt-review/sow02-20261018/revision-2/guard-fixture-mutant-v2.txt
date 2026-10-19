@@ -1,0 +1,41 @@
+sow: zeo-rt-review-SOW-02
+Guard -> fixture/assertion -> mutant. ALL NOT_RUN. Grouped variants each require their own saved mutant and failing assertion receipt in admitted worker.
+
+1. G0 sha grammar | abbrev/HEAD/zero/revision expressions ->exit2 empty stdout | accept abbreviated SHA
+2. G0 ref grammar | nonASCII/control/space/dotlock/dotdot/atbrace/option chars ->exit2 | skip literal ref validation
+3. G0 flags | unknown/duplicate/missing JSON/extra arg ->exit2 empty stdout | accept duplicate last-value flag
+4. G1 executable/version | relative executable orGit<2.45 ->unsupported_repository | accept PATH-selected Git
+5. G1 isolated env | poisonGIT_DIR/WORK_TREE/INDEX/OBJECT/ALTERNATES/CONFIG andloader/helper vars absent in captured child env | inherit os.Environ
+6. G1 config | local include/includeIf target remains unread and unsupported_repository | permit include expansion
+7. G1 helper denial | captured prefix fsmonitor=false/hooksPathnull/protocolnever and no helper/network reached | drop protocol.allow=never
+8. G2 replacement | replace ref fixture ->unsupported_repository before comparison | ignore replacement ref scan
+9. G2 graft | graft fixture ->unsupported_repository | skip graft check
+10. G2 shallow | shallow fixture ->unsupported_repository | skip shallow check
+11. G2 alternates | alternates/environment/commonroot escape ->unsupported_repository | allow object alternate
+12. G2 promisor | partial/promisor fixture withmissing object ->refuse without network | permit promisor repository
+13. G3 initial head | first read differsN ->head_moved | skip initial head check
+14. G3 initial main | first read differsM ->main_moved | skip initial main check
+15. G4 object | missing commit/blob ->object_missing; malformed framing/type ->object_invalid | treat missing witness as empty
+16. G5 parents | wrong/reversed/third parent and extra featurecommit ->topology_invalid | check parents unordered
+17. G5 ancestry | unrelated B/M orredundant main ->ancestry_invalid | skip Bancestor guard
+18. G5 mergebase | multiple merge bases ->ambiguous_merge_base | select first mergebase
+19. G6 ASCII | unchanged nonASCII/NFD/invalidUTF8 path inA orN ->path_invalid | validate changed paths only
+20. G6 path components | empty/absolute/dot/dotdot/NUL/control/DEL/over4096 ->path_invalid | allow dotdot component
+21. G6 case collision | unchanged Foo/foo full-tree pair ->path_collision | fold changed entries only
+22. G6 directory collision | tree/file prefix case collision ->path_collision | skip directory prefix check
+23. G7 changed modes | changed symlink/gitlink/executable ->unsupported_mode_or_type; unchanged entries remain opaque full-tree path witnesses | ignore changed entry mode
+24. G7 complete diff | 3001complete equality passes; differing sentinel beyond3000 ->net_change_different | truncate enumeration at3000
+25. G7 absence | add/delete000000 slots distinguished fromemptyblob and malformedbothabsent ->object_invalid | hash absent as empty blob
+26. G8 old preimage | changedoldblob same newblob ->net_change_different | omit old blob from equality
+27. G8 new/path/mode | eachnewbyte/whitespace/binary/path/mode delta ->typedrefusal | omit each changed field one mutant per variant
+28. G8 binary/rename | exactbinary anddelete+add equality passes, changedrename path refuses | normalize binary or infer rename similarity
+29. G8 hash/count | golden canonical framing/digest match; partial failure countnull/digestempty | emit partial count0 or digest on refusal
+30. G9 final head | late headread differsN ->head_moved | remove final head recheck
+31. G9 final main | late mainread differsM ->main_moved | remove final main recheck
+32. cross argv allowlist | unexpected subcommand/argv fails fixture before execution | permit arbitrary adapter read argv
+33. cross bounds | each count/byte limit exact/+1 andstdout truncation ->resource_limit no success | treat capped readerEOF as complete
+34. cross timeout | 10scall/60sdecision expires ->exit1 emptystdout timeout diagnostic | map timeout toexit3 resource_limit
+35. cross unknown error | unclassified child/I/O ->exit1 emptystdout git_io | convert arbitraryerror toobject_missing or merge_only
+36. cross no effects | write-bombGitHub/prechecker/signer never touched inCLI success/refusal | route delta through prlint.Open
+37. G10 JSON | golden byte equality fixed order compact null noHTMLescaping exactlyLF | enable HTML escaping or map encoding
+38. authority | success authorityfactual_only_no_approval, no approved aliases, freshNverdict docs | add approval/status publication on equality
