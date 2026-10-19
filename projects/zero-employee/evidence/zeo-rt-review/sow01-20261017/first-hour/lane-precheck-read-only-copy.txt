@@ -1,0 +1,30 @@
+#!/bin/bash
+# lane-precheck.sh <owner/repo> <pr> [<expected head sha>]
+# Mirrors serve's checkPR (internal/lane/lane.go) BEFORE a council verdict/v1 is issued, against BOTH the installed
+# config (what serve runs today) and gold main's config. Read-only: one PR read, two file reads. Exit 0 = PASS, 1 = REFUSE.
+set -u
+REPO=${1:?owner/repo}; PR=${2:?pr}; WANT=${3:-}
+REPOROOT=/Volumes/AIPEMedia1/code/zeroemployeeorg/zeocouncil
+J=$(GH_CONFIG_DIR=/Users/rodbot/.config/gh-matorclawson /opt/homebrew/bin/gh api "repos/$REPO/pulls/$PR" --jq '{head:.head.sha,ref:.head.ref,headrepo:(.head.repo.full_name // ""),state,draft,base:.base.ref,repoid:.base.repo.id}') || { echo "REFUSE read: can't read $REPO#$PR"; exit 1; }
+MAINCFG=$(git -C "$REPOROOT" show refs/remotes/gold/main:deploy/config-v1.json 2>/dev/null)
+MAINPOL=$(git -C "$REPOROOT" show refs/remotes/gold/main:policy/lane-v1.json 2>/dev/null)
+INSTCFG=$(cat /usr/local/etc/zeocouncil/config-v1.json 2>/dev/null)
+INSTPOL=$(cat /usr/local/etc/zeocouncil/lane-v1.json 2>/dev/null)
+node -e '
+const [repo,want,j,mc,mp,ic,ip]=process.argv.slice(1); const pr=JSON.parse(j); let bad=0;
+const say=(ok,m)=>{console.log((ok?"  ok      ":"  REFUSE  ")+m); if(!ok) bad=1;};
+console.log(`${repo} PR head ${pr.head} ref ${pr.ref} from ${pr.headrepo} state ${pr.state} draft ${pr.draft} base ${pr.base} repo_id ${pr.repoid}`);
+say(pr.state==="open","not_open: state "+pr.state); say(!pr.draft,"draft: "+pr.draft); say(pr.base==="main","base_ref: "+pr.base);
+if(want) say(pr.head===want,"head_moved: live "+pr.head+" vs "+want);
+for (const [label,c,p] of [["installed",ic,ip],["main",mc,mp]]) {
+  if(!c||!p){console.log("  -       "+label+" config or policy unreadable");continue}
+  const cfg=JSON.parse(c), pol=JSON.parse(p); const name=repo.split("/")[1];
+  const fork=(pol.fork_owner||"")+"/"+name, exempt=(pol.provenance_exempt||[]).includes(repo);
+  say(pr.headrepo===fork||(exempt&&pr.headrepo===repo),`[${label}] not_fork: head repo ${pr.headrepo}, want ${fork}${exempt?" (or exempt "+repo+")":""}`);
+  const i=pr.ref.indexOf("/"), seat=i>0?pr.ref.slice(0,i):"";
+  say(seat!=="",`[${label}] prefix: branch ${pr.ref} has seat "${seat}"`);
+  say(!(seat===pol.architect_seat&&cfg.phase==="interim"),`[${label}] architect_own: seat ${seat}`);
+  const seats=(cfg.seats||{})[repo]; say(!!seats,`[${label}] unlisted_repo: ${repo} ${seats?"listed":"NOT listed"}`);
+  if(seats) say(seats.includes(seat),`[${label}] prefix: seat "${seat}" ${seats.includes(seat)?"is":"is NOT"} listed for ${repo}`);
+}
+console.log(bad?"RESULT REFUSE":"RESULT PASS"); process.exit(bad);' "$REPO" "$WANT" "$J" "$MAINCFG" "$MAINPOL" "$INSTCFG" "$INSTPOL"

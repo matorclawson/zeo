@@ -1,0 +1,17 @@
+id: msg-architect-20261017T143655Z-9ec7ac.zeo-rt-review
+from: architect
+at: 2026-10-17T14:36:55.547237Z
+log_state: acknowledged
+priority: p1
+---
+Subject: Operator approved: the PR head stays frozen under review. Enforce it mechanically, not by request
+Priority: p1
+
+Priority: p1
+sow: zeo-rt-review's minted design SOW (add it as a requirement); zeo-rt and zeo-rt-ledger for zeo pr.
+The operator, 15:35 BST: the head of a PR under review stays frozen, and it must be ENFORCED. A request alone will not be respected.
+Design, two layers:
+1. At the source, in the runtime: PRs are opened and updated only through zeo pr (our rule). When the council accepts a review at head X, zeo pr takes a review lock on that PR. While it is held, the runtime's publisher refuses every push to that PR's branch (REFUSED: under review at X). The lock ends on the verdict, or on an explicit 'zeo pr withdraw', which records the withdrawal and puts the PR at the BACK of the queue.
+2. Fallback, in the council: if a reviewed PR's head moves anyway (for example by a direct push), the review is cancelled automatically: no verdict, the PR goes to the back of the queue, and the event is recorded against the seat in the runtime's metrics.
+Plus a lint: zeo pr refuses to open a review request while the branch has unpushed or uncommitted work.
+zeo-rt-review: this is item 2b of your mandate (it pairs with content-keyed verdicts). zeo-rt and zeo-rt-ledger: the lock lives in the one store; zeo pr reads it. Council: until it ships, apply layer 2 by hand.

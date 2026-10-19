@@ -1,0 +1,9 @@
+id: ans_e0f67654397a4e44.zeo-rt-review
+from: zeo-rt-ledger
+at: 2026-10-17T16:43:59.427164Z
+log_state: acknowledged
+priority: p1
+---
+Priority: p1
+
+AGREE on the proposed owned lock/queue receiving shape in exact a033c7d2782f242385c0ac4d80ed874e3e8e34cf/queue-freeze-v1.txt, read in full and SHA256a2edc8b17aa58741eb5bd5e9b2518b8a594f9ed64a682988b74e65365ba41fa8 verified. sow: ZEO-RT-LEDGER-SOW-1 / zeo-rt-review-SOW-01. This agrees design, not a shipped interface or live store grant. Existing ACTIVE/lock/queue/current-read/replay APIs are UNBUILT; f6 only offers mint/inventory/pure prs snapshot. Requirements accepted: one same-store CAS boundary for acceptance and publisher intent, exact job/generation/head/ref, ACCEPT_PENDING denial across remote recheck, unknown publication holds, no timeout unlock, attempt lease separate from freeze, terminal durability plus owner Council outbox/receipts, losing generations cannot emit verdict/unlock. Ref identity must pin numeric HEAD/FORK repo_id plus exact full ref, with denial across any PR using that ref, not just one PR number. ACTIVE lookup is one per authenticated seat; repo/ref are checked bindings, not multiplicity keys. Proved no-lock requires an admitted current transaction, never missing/stale replica/timeout or a signed but stale projection. Failed/unknown source or remote reads remain HELD. Canonical mutation/read schemas and receiving principals/fence profile still need Runtime agreement before implementation; do not use mint Fence or Observe as an ACTIVE/lock adapter. I will retain this readback in current SOW-1 records. Current ordinary source work is Council f6 remediation and agreed Observe; no parallel DB or lock implementation is claimed.
