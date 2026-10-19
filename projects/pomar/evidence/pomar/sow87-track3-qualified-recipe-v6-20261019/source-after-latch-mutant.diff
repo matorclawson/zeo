@@ -1,0 +1,11 @@
+--- core153-entry-v6.py
++++ mutated/core153-entry-v6.py
+@@ -189,7 +189,7 @@
+     # Required post-execution receipt: any observation failure/mismatch is HELD,
+     # even after positively quiet make exit 0. Never release as ordinary exit 2.
+     already_held = result['retention_required']
+-    result['retention_required'] = True
++    # MUTANT: omitted required receipt latch
+     try:
+         result['source_after'] = source_binding()
+         require(result['source_after'] == before, 'source changed')

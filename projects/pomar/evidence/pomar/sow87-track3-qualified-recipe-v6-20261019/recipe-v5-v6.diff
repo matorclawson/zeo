@@ -1,0 +1,68 @@
+--- entry-v5
++++ entry-v6
+@@ -19,7 +19,11 @@
+ HERE = pathlib.Path(__file__).resolve().parent
+ # Review successor only. No allocation is bundled; never replay the finished job.
+ SOURCE = pathlib.Path('/Volumes/ZeoWork02/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/heavy-work-20261017/zeocore153-postboot-20261019/source')
+-OUT = SOURCE.parent / 'result'
++OUT = HERE / 'run-result'
++LOCKED_ENV = SOURCE.parent / 'result/work/source-2117932961/venv'
++INTERNAL_ROOT = pathlib.Path('/Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/track3-core153-internal-20261019')
++PANDOC = '/Volumes/ZeoWork02/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/heavy-work-20261017/track3-pandoc311-20261019/pandoc-3.11'
++PANDOC_SHA256 = 'a6f7e009fa9f4b9c8302fbf88b4c9be4800b0f038bdd2288431fda669b15566e'
+ ORIGINAL = None
+ HEAD = '155d8b9a968b0e5ba9c42a09fd72ec9cba4b0540'
+ TREE = 'e4e15ec9b81875d0c358cd36851ffe7786156cd2'
+@@ -29,7 +33,7 @@
+ PYTHON = '/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/bin/python3.14'
+ MAKE = '/Users/Shared/zeo-build-tools-20261016/gmake-4.4.1'
+ UV = '/opt/homebrew/Cellar/uv/0.9.16/bin/uv'
+-GUARD = HERE / 'core153-custody-v3.py'
++GUARD = HERE / 'core153-custody-v4.py'
+ ABORT = False
+ POSSIBLE_LIVE = False
+ CLAIM_KEYS = ('ZEO_BUILD_CLAIM_ID', 'ZEO_BUILD_CLAIM_TOKEN')
+@@ -112,6 +116,16 @@
+        'ZEO_WORK_DIR': str(OUT / 'work'), 'UV_CACHE_DIR': str(OUT / 'cache/uv'),
+        'UV_PYTHON': PYTHON, 'UV_PYTHON_DOWNLOADS': 'never', 'UV_NO_CONFIG': '1',
+        'MAKE': MAKE, 'TERM': 'dumb', 'NO_COLOR': '1', 'PYTHONNOUSERSITE': '1'}
++
++
++# Exact comparison recipe: small security-sensitive scratch stays under safe
++# internal ancestors; reproducible environments/cache and logs remain external.
++ENV.update(PATH=str(HERE / 'tools') + ':/usr/bin:/bin:/usr/sbin:/sbin',
++           HOME=str(INTERNAL_ROOT / 'home'), TMPDIR=str(INTERNAL_ROOT / 'tmp') + '/',
++           XDG_CONFIG_HOME=str(INTERNAL_ROOT / 'config'),
++           XDG_DATA_HOME=str(INTERNAL_ROOT / 'data'),
++           CFFIXED_USER_HOME=str(INTERNAL_ROOT / 'home'),
++           ZEO_WORK_DIR=str(HERE / 'work'), UV_CACHE_DIR=str(HERE / 'dependency-cache/uv'))
+ 
+ 
+ def source_metadata():
+@@ -225,7 +239,7 @@
+                 live = scope.scan(DEADLINE)
+                 try:
+                     row['last_budget'] = guard.budget(
+-                        kernel, live, supervisors, SOURCE.parent, DEADLINE,
++                        kernel, live, supervisors, (HERE, SOURCE, LOCKED_ENV, INTERNAL_ROOT, pathlib.Path(PANDOC).parent), DEADLINE,
+                         RESOURCES['memory_bytes'], RESOURCES['scratch_bytes'])
+                 except Exception as exc:
+                     scope.gap = 'RESOURCE_OBSERVATION_OR_LIMIT: ' + type(exc).__name__
+@@ -305,6 +319,8 @@
+     CONTROL_READY.set()
+     require(digest(PYTHON) == '4f00ea2ad53d62437a6a3946b73c73614a97e8accdc5b96dc095ea1a0d9c6a56', 'Python changed')
+     require(digest(MAKE) == '12a51e784b90bd1aa2e9c207e3dfd6fc6390771c331ff03c073bd16950d5fdfd', 'make changed')
++    require(digest(PANDOC) == PANDOC_SHA256, 'qualified Pandoc changed')
++    require(command([PANDOC, '--version']).startswith(b'pandoc 3.11\n'), 'not qualified Pandoc3.11')
+     require(digest(UV) == '2df048afc190d0523724ed1a8a7593c912d138345e18407bb23ade83e1752bc8', 'uv changed')
+     require(digest(GUARD) == intake['guard_sha256'], 'guard changed')
+     held = json.loads(command([str(HELPER), 'verify-held', '--root', HELPER_ROOT,
+@@ -320,7 +336,7 @@
+             {'head': HEAD, 'tree': TREE, 'status': ''}, 'source not exact clean Core153')
+     require(os.statvfs(OUT.parent).f_bavail * os.statvfs(OUT.parent).f_frsize > 4 << 30, 'disk floor')
+     OUT.mkdir(mode=0o700)  # Original is once-only, including failed prior entries.
+-    for name in ['home', 'tmp', 'config', 'cache', 'data', 'logs']:
++    for name in ['cache', 'logs']:
+         (OUT / name).mkdir(mode=0o700)
+     spec = importlib.util.spec_from_file_location('p87_guard', GUARD)
+     guard = importlib.util.module_from_spec(spec)

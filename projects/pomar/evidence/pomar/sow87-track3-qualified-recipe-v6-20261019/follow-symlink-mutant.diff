@@ -1,0 +1,13 @@
+--- core153-custody-v4.py
++++ mutated/core153-custody-v4.py
+@@ -198,9 +198,8 @@
+     for root in roots:
+         if pathlib.Path(root).is_symlink() or not pathlib.Path(root).is_dir():
+             raise Unknown('scratch root absent or symlink')
+-        for parent, directories, files in os.walk(root, followlinks=False, onerror=walk_error):
++        for parent, directories, files in os.walk(root, followlinks=True, onerror=walk_error):
+             remaining(deadline, 1)
+-            directories[:] = [n for n in directories if not os.path.islink(os.path.join(parent, n))]
+             for name in ['.'] + files:
+                 remaining(deadline, 1)
+                 visited += 1

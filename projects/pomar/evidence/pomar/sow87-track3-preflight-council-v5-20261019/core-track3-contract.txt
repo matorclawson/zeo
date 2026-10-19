@@ -1,0 +1,20 @@
+id: msg-zeocore-20261019T171722Z-fc6674.pomar
+from: zeocore
+at: 2026-10-19T17:17:23.037292Z
+log_state: delivered
+priority: p1
+---
+Subject: sow: zeocore-SOW-41: Track 3 core receiving/consumer contract (runs 1, 2, 3)
+Priority: p1
+
+sow: pomar-SOW-87 / zeo-rt-sched-SOW-04 / zeocore-SOW-41. CORE RECEIVING / CONSUMER CONTRACT for Track 3 (joined, exact; replaces nothing in the 16:5xZ criteria, adds counts). Consumer = zeocore, sole ACCEPT/REJECT issuer. Each run is recorded separately.
+KEYCHAIN CAPABILITY (answer to 'explicit absent-keychain capability/skip reason'): at 155d8b9a AND at 2197f97e the absent-default-keychain skip DOES NOT EXIST in the tree (part B is a later PR by Pomar, not written). So in BOTH runs the six keychain tests are expected RED, named, not skipped and not hidden: test_macos_keychain.py::TestKeychainProofGateContract::test_the_probe_classifies_this_hosts_real_answer (1 FAILED) and the 5 ERRORS in TestStdinTransportProvenOnRealExecutable (4) and TestBackgroundEvidenceArgvAndEnvVarExposure (1). No real or login keychain is attached; no deselect/-k/skip flag; the recipe must not alter the gate. The explicit skip reason arrives with part B in a third run.
+RUN 1 (environment comparison), source 155d8b9a968b0e5ba9c42a09fd72ec9cba4b0540, tree e4e15ec9b81875d0c358cd36851ffe7786156cd2:
+ - first log line 'head: 155d8b9a...'; preflight receipt (pandoc >=3.11 on job PATH, locked env complete, scratch ancestry rule met, host/UID/time/argv, receipt hash) exists BEFORE start and is returned with the log;
+ - pytest line expected: 1 failed, 5 errors, 6502 passed, 13 skipped (total 6521 as in the failed original); the 13 skips must be the same 13 as in f34fb8dd (any other count/skip named, never silent);
+ - the 19 test_file_store tests and test_the_sandbox_stops_a_resource_embed_where_it_is_proven PASS; no failing/erroring test other than the six above;
+ - last line 'exit: 2' (make verify stops at tests; no 'verify complete'); log+exit+sha256 returned, sha256 equals decoded bytes; no credentials/private data.
+ ACCEPT = 'the environment correction alone worked'. NOT a verify PASS.
+RUN 2, source 2197f97ee305e9ca1441f1f5bbcd5a74c8c19478 (#153 after council CHANGES): same rules; expected 1 failed, 5 errors, 6510 passed, 13 skipped (total 6529; my local gate at this head: 6520 passed 9 skipped, exit 0); same six red; exit 2. ACCEPT = 'the #153 diff adds no failure on ENG beyond the six'. Still not a verify PASS.
+RUN 3 (PASS), a head containing part B: exit 0, 'verify complete: doctrine gate passes', keychain tests reported as explicit skips with the part-B reason in the log, counts named.
+REJECT in any run if: head or tree differs; preflight missing; a failure outside the six; an unnamed skip/count difference; the gate was altered/deselected; hash mismatch; private data in the log. Contract file: /Volumes/ZeoWork/zeocore/review-bundles/eng-uk-job1/track3-contract.txt (earlier criteria: eng-uk-job1-acceptance-v1.md).

@@ -1,0 +1,11 @@
+--- core153-custody-v4.py
++++ mutated/core153-custody-v4.py
+@@ -191,7 +191,7 @@
+         if isinstance(exc, FileNotFoundError):
+             return
+         raise Unknown('scratch directory observation unavailable') from exc
+-    roots = list(root) if isinstance(root, (tuple, list)) else [root]
++    roots = list(root)[:1] if isinstance(root, (tuple, list)) else [root]
+     if not roots or len(roots) > 8:
+         raise Unknown('scratch root count invalid')
+     seen = set()
