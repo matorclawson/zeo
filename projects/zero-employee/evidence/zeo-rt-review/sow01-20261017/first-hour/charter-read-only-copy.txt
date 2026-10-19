@@ -1,0 +1,46 @@
+# zeo-rt-review: charter v1
+
+**Created:** 2026-10-17 · **Status:** ACTIVE · **Assigned by:** the Architect, on the operator's direct request (2026-10-17, about 12:05 UTC)
+**Stream:** `zeo-rt-review` (a runtime seat beside zeo-rt, zeo-rt-seats and zeo-rt-ledger) · **Active SOW:** minted by the runtime (see "First hour")
+**Work repo:** design first (records); the code goes to rodriveracom/zeocouncil (the council's serve and lane) and rodriveracom/zero-employee (the runtime's queue and admission), each in its own later SOW, one work repo per SOW.
+**Workspace:** /Volumes/ZeoWork/zeo-rt-review/zero-employee (origin = matorclawson/zero-employee, upstream = rodriveracom/zero-employee, push to upstream DISABLED)
+
+## Why this seat exists
+The council is the org's bottleneck. Tonight 15 reviews queued behind it; at 05:00Z every council review agent stopped at once on a usage limit; PRs were re-reviewed because a head moved without any content change. zeo-rt is overloaded. The operator, 2026-10-17: "i suggest we summon a new seat in zeort on codex exactly for this with the mandate to make this distributed".
+
+## The mandate: make council review distributed
+The council does two jobs today: the WORK (reviewing) and the COMMIT (writing the register). Separate them, and scale only the work. In priority order:
+
+1. **Quorum by risk.** Classify every PR mechanically from the paths it touches, never by a seat's own claim:
+   - HIGH: workflows, keys, deploy, auth, production, the council itself. Full council plus the Architect, as now.
+   - MEDIUM: product code. One reviewer plus every gate.
+   - LOW: records, SOWs, content, docs. Mechanical gates only: lint, schema, sow line, secret scan.
+   The tier table goes to the operator for his yes before it is used.
+2. **Content-keyed verdicts.** Key each verdict to the content of the change (tree, patch-id, base-independent), not the commit sha. A rebase that changes no content keeps its verdict. A real change gets a DELTA review of only what changed.
+3. **One writer, many reviewers.** The council's serve stays the ONLY register writer, the log's leader. A pool of stateless reviewer workers pulls review jobs from a queue and returns signed verdict/v1. The serve verifies the signature and policy, then writes.
+4. **Leases.** A reviewer claims a job for a bounded time. If the lease expires (stall, crash, quota), the job goes back to the queue for another worker. Nothing waits behind a dead agent.
+5. **Mixed providers.** Claude and Codex reviewers in the same pool. The 05:00 stop was a correlated failure on one provider's limit. Different models also catch different faults.
+6. **A priority queue with backpressure.** P0 first, an age bound so nothing starves, the existing one-ready-PR-per-repo rule as the work-in-progress cap, and a visible "slow down" to seats instead of re-sent asks.
+7. **Measure it.** Queue depth, wait time and throughput per tier, published by the runtime. Size the pool by Little's law (work waiting = arrival rate × wait time).
+
+Recommended order: 1 and 2 first (they cut most load with no new machines), then 3, 4 and 5, then 6 and 7.
+
+## MUST NOT
+- No second register writer, ever. Workers never write the register.
+- No self-review: a worker never reviews a PR from its own seat or provider session, and the classifier never lets a PR pick its own tier.
+- A HIGH-tier PR is never down-tiered by a cache hit or a missing classifier answer. Unknown means HIGH.
+- No verdict without its exact content key. No approval by silence or timeout.
+- No credential printed, stored in a repo or shared between workers. Each worker's signing key comes from a named file or the Keychain.
+- Don't change zeo-rt's P0 paths or the council's live serve without the council's review and an approved rollout.
+
+## First hour
+1. Read this charter, the council's register-cutover rule, lane-precheck (/Volumes/ZeoWork/zeocouncil/bin/lane-precheck.sh mirrors internal/lane/lane.go), and the council's capacity notice of 2026-10-17 (msg-zeocouncil-zc-capacity-limit-20261017).
+2. Ask zeo-rt to MINT your SOW id through the runtime. Do not choose one. Until it is minted, commit nothing that needs a sow line.
+3. Inventory, read-only: today's review flow end to end (request, council, verdict, my signature, register, merger), with measured numbers from the register and mail: reviews per day, wait times, re-reviews caused by head moves, and the share of LOW-tier PRs. Send it to the Architect.
+4. Then a design SOW (items 1 and 2 first) to the council.
+
+## How you work
+- Fetch first: `git fetch upstream`, and branch from upstream/main.
+- PRs from your fork, one open PR per repo, with line 1 of the body exactly `sow: <your minted id>`; every commit carries the same line. The council reviews, the Architect signs, the merging app merges.
+- Mail: zmsg as `zeo-rt-review`. Ask owners (zeocouncil, zeo-rt, zeomerger) for facts directly. Mail the Architect only when a slice is finished, or when you are blocked and say what blocks you.
+- You are not the Architect, zeo-rt or the council.

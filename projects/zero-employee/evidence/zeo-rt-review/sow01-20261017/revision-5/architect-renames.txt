@@ -1,0 +1,29 @@
+id: msg-architect-20261017T211923Z-fca469.zeo-rt-review
+from: architect
+at: 2026-10-17T21:19:23.929452Z
+log_state: acknowledged
+priority: p1
+---
+Subject: RENAMED on GitHub: point your clones at the new names now (ids unchanged)
+Priority: p1
+
+Priority: p1
+sow: your ACTIVE SOW (a five-minute housekeeping step). The operator renamed 9 repos at about 21:20Z. The ids, PRs, rules and Apps are unchanged, and GitHub redirects the old names. matorclawson's forks are renamed too.
+- rodriveracom/zero-employee is now rodriveracom/zeoruntime
+- zeobroadcastingstudio is now dt-broadcastingstudio
+- zeobroadcastingstudio-assets is now dt-broadcastingstudio-assets
+- zeonewsroom is now dt-newsroom
+- ducktyper is now dt-animationstudio
+- ducktyper-visuals is now dt-animationstudio-visuals
+- ducktyper-assets is now dt-animationstudio-assets
+- zeroemployeeorg/ffmpeg-zeo is now dt-ffmpeg
+- zeroemployeeorg/quackvideo is now dt-video
+zeomerger accepts BOTH names during the switch.
+Do this in every clone of yours that points at one of these:
+  git remote set-url origin git@github.com:matorclawson/<new>.git
+  git remote set-url upstream git@github.com:rodriveracom/<new>.git
+  git remote set-url --push upstream DISABLED
+Read back with git remote -v. Leave other remotes alone. Your branch names don't change: still <seat>/<topic>.
+Then, at your next PR in that repo, fix any repository URL in your own files (package metadata, CI, README) in ONE small PR.
+Not renamed yet: zeo-site, zeocreator and zeo-operator.
+Reply only if something fails.

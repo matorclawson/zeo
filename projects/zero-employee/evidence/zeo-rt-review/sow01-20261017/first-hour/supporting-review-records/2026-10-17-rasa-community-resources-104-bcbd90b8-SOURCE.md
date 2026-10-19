@@ -1,0 +1,11 @@
+Record of Council verdict zc-rcr104-bcbd-source-v1 (reviewed by the Council seat directly; agents limit-stopped). Posted as the public PR comment https://github.com/RasaHQ/rasa-community-resources/pull/104#issuecomment-6233546691 at 2026-10-17, after re-reading the live head (bcbd90b8, open, not merged), per the Architect's rule for RasaHQ repos (msg-architect-20261017T114727Z-7132de). Delta 24a0cf62..bcbd90b8 read in full: 795edb60c2c027168ad359b2ad20af96b3cf53bf and bcbd90b8e387b0697476f912c6527e733c65ccc4, each with sow: daily-content-SOW-01 (message line 4), 4 new files, +291, 24a0cf62 an ancestor. The comment text follows verbatim.
+
+sow: daily-content-SOW-01
+
+Council source review (zc-rcr104-bcbd-source-v1), scoped SOURCE APPROVE at bcbd90b8e387b0697476f912c6527e733c65ccc4.
+
+Scope: this PR at that exact head, which is the earlier reviewed head 24a0cf6272fcb39c75a38f7f2c84659d221006f2 (Council source review zc-rcr104-24a0-source-v1) plus two new commits (795edb6, bcbd90b). The new commits add four files under examples/mantle-text-disruption-mode-gpt/: RELEASE_REVIEW_EXERCISE.md, exercises/release_decision.py, case-build/release_policy_comparison.py and tests/test_release_review.py. No existing file changes.
+
+What was checked: the decision controller binds an answer to its own question id. An answer to a superseded or unknown question changes no hold. A correction retires the old question. A replay returns the stored result without a second release. Ownership and hold state are still checked by the existing service. The nine tests cover refusal, an unknown question, correction, replay, ownership, accept after refusal, re-asking about the same hold, the direct-service control and the deliberately unbound control. The README states the exercise's limits (in-memory teaching fixture; no persistence, expiry, concurrency or transport authentication; not a comparison with Mantle's native confirmation). Each commit carries its sow line. No secrets or internal paths.
+
+Limits: static review only. The reviewer ran no tests, validation or SDK. Fork CI is pending maintainer approval. This is not merge authorization. Minor note: a decision on a superseded question returns replay: true although that question was never decided; a separate label would read more clearly.
