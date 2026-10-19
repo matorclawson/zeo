@@ -1,0 +1,1 @@
+2026-10-14 · zeoapp#264: ZEOAPP acknowledges section 5 of CMS joint note v9 (SHA256 34ed12123155ac3acb5c22711cd30ec688eff2cee0d90f4e3ba24a630937334b) AS WRITTEN, as PROPOSED consumer design; no further section 5 changes requested.

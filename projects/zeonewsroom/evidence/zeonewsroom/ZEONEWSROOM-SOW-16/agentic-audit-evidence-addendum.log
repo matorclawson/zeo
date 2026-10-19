@@ -1,0 +1,69 @@
+# Agentic audit evidence addendum (zeocouncil LOW 1 on SOW-15)
+# audited commit 4be0802da8a2896099604ac2c71d78015097f47d; run 2026-10-12T16:23:52+00:00
+# Each check reads the audited commit with 'git show <commit>:<path>', so it matches the audit, not later code.
+
+## Rule 2: operating commands always print one JSON document; doctor prints text unless --json
+
+$ git show 4be0802da8a2:src/zeo_newsroom/cli.py | grep -n -E '^def _emit' (+3 lines)
+src/zeo_newsroom/cli.py:76: def _emit(payload: dict[str, Any], exit_code: int = 0) -> None:
+src/zeo_newsroom/cli.py:77:     typer.echo(json.dumps(payload, indent=2, sort_keys=True))
+src/zeo_newsroom/cli.py:78:     if exit_code:
+src/zeo_newsroom/cli.py:79:         raise typer.Exit(exit_code)
+
+$ git show 4be0802da8a2:src/zeo_newsroom/cli.py | grep -n -E 'def doctor\(json_output'
+src/zeo_newsroom/cli.py:365: def doctor(json_output: bool = typer.Option(False, "--json")) -> None:
+
+$ git show 4be0802da8a2:src/zeo_newsroom/cli.py | grep -n -E 'if json_output' (+1 lines)
+src/zeo_newsroom/cli.py:386:         if json_output
+src/zeo_newsroom/cli.py:387:         else "\n".join(f"{k}: {v}" for k, v in checks.items())
+
+## Rule 3: two exit schemes in one product
+
+$ git show 4be0802da8a2:src/zeo_newsroom/cli.py | grep -n -E '^EXIT_[A-Z_]+ = |typer\.Exit\(1\)|typer\.Exit\(2\)'
+src/zeo_newsroom/cli.py:67: EXIT_BLOCKED = 3
+src/zeo_newsroom/cli.py:68: EXIT_NOT_FOUND = 4
+src/zeo_newsroom/cli.py:69: EXIT_CONFLICT = 5
+src/zeo_newsroom/cli.py:390:         raise typer.Exit(1)
+src/zeo_newsroom/cli.py:400:         raise typer.Exit(2)
+
+$ git show 878eaf8bacd9:src/zeo_newsroom/desk_cli.py | grep -n -E 'EXIT_DONE, EXIT_INTERNAL'
+src/zeo_newsroom/desk_cli.py:31: EXIT_DONE, EXIT_INTERNAL, EXIT_INVALID, EXIT_REFUSED = 0, 1, 2, 20
+
+## Rule 6: doctor checks pins, contracts and an in-memory schema, as booleans, with no next step
+
+$ git show 4be0802da8a2:src/zeo_newsroom/cli.py | grep -n -E '"(python_3_14_or_newer|zeo_creator_0_5_4|zeocore_0_11_0|twenty_nine_creator_capabilities|newsroom_service_capabilities|relational_schema)"'
+src/zeo_newsroom/cli.py:370:         "python_3_14_or_newer": sys.version_info >= (3, 14),
+src/zeo_newsroom/cli.py:371:         "zeo_creator_0_5_4": importlib.metadata.version("zeocreator") == "0.5.4",
+src/zeo_newsroom/cli.py:372:         "zeocore_0_11_0": importlib.metadata.version("zeocore") == "0.11.0",
+src/zeo_newsroom/cli.py:373:         "twenty_nine_creator_capabilities": len(capability_manifests()) == 29,
+src/zeo_newsroom/cli.py:374:         "newsroom_service_capabilities": len(capability_registry().manifests()) == 3,
+src/zeo_newsroom/cli.py:375:         "relational_schema": len(inspect(repository.engine).get_table_names()) >= 6,
+
+$ (doctor() body, cli.py:365-392) grep -n -i -E '\bnext\b|\bfix\b|\bhint\b|\bremed'
+(no match: no check names a next step)
+
+## Rule 8: idempotent and resumable
+
+$ git show 4be0802da8a2:src/zeo_newsroom/cli.py | grep -n -E 'EXIT_CONFLICT'
+src/zeo_newsroom/cli.py:69: EXIT_CONFLICT = 5
+src/zeo_newsroom/cli.py:710:         raise typer.Exit(EXIT_CONFLICT) from None
+
+$ git show 4be0802da8a2:AGENTS.md | grep -n -E '(?i)resume'
+AGENTS.md:5: - Collection must expose partial coverage and resume the same immutable run.
+
+$ git show 4be0802da8a2:src/zeo_newsroom/adapters/newsletter_delivery.py | grep -n -E 'key = stable_id'
+src/zeo_newsroom/adapters/newsletter_delivery.py:95:     key = stable_id(
+
+## Rule 9: AGENTS.md has rules and make verify, but no product summary or command list
+
+$ git show 4be0802da8a2:AGENTS.md | wc -l
+26
+
+$ git show 4be0802da8a2:AGENTS.md | grep -n -E 'zeo-newsroom [a-z]'
+(no match)
+
+$ git show 4be0802da8a2:AGENTS.md | grep -n -E 'make verify'
+AGENTS.md:9: - Run `make verify` before committing. Never perform live provider effects in tests.
+AGENTS.md:24: - No CI runs `make verify`; GitHub Actions was removed. The editorial Runtime seam in
+
+## Verdicts that rest on code reading alone: none. Every verdict in SOW-15 §4 now has a command above or in agentic-audit-evidence.log.

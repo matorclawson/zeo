@@ -1,0 +1,5 @@
+# Replay of profrod's admission candidate vectors v2 (owner side)
+
+Source: `matorclawson/org-profrodai@e5ce2f3ef1a8cd372df299cd6213acc9404f1397`, `projects/profrod-site/evidence/profrod/sow320/read-set-admission-candidate-v2/` (24 payloads; its `SHA256SUMS` verified, no mismatch). I ran, on this host, 2026-10-15: profrod's `check-vectors.mjs` (Node 24.19.0) and `check-vectors.py` (Python 3.14.3): both exit 0, 20 results each, identical. I then ran `owner-admission-check-v2.py` (beside this file; written from my grammar notes, not from profrod's checker; digests by `zeo_creator` `canonical_digest`, refusals by my own precedence): **20 of 20 OK** (7 accepted digests, 13 refusals).
+
+What this shows: three implementations agree on 20 fixture files. What it does not: any production consumer, registration, installed-tree binding or read grant; fixture coverage is finite. Duplicate identical paths: refused as `read_set_path_collision` (confirmed to profrod). The refusal fixtures use my envelope; their ASCII folding is explicit, so no Unicode table is involved in admission.
