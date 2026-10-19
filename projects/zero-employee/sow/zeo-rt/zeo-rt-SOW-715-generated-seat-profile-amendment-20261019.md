@@ -1,0 +1,603 @@
+---
+abweichung: BLOCKED-EXTERNAL
+created: "2026-10-17"
+done_when: Original715 design and owner-port obligations remain; C21 hookpolicy and idleeligible projection pass exact-head meaningful requiredgates and independent Root-Council source review; no-nudge durable-restart duplicate-claim-refusal pilot accepted separately
+genre: sow
+issue_first: true
+last_head_sow_repo: 5c3943d1b61f332f477d3653dced261cd6d81220
+last_host: matormini
+lifecycle: DECISION-RECORD
+"n": 715
+next_three_acts:
+  - Obtain Council design verdict on repo-create/session-start and exact missing owner interfaces
+  - Resolve D2 foreign-mint publication route without widening source lanes; bind issuer receipts to owner files
+  - Bind admitted App/profile/model and operation store ports before source implementation and reviewed first case
+project: zero-employee
+requested_by: operator directive 2026-10-19 Architect msg-architect-msg-architect-seat-profiles-impl-1635 forwarded by assigned Seats implementer
+restaufwand: 3
+restaufwand_unit: design_review_owner_port_binding_and_source_intake_stages
+rev: 15
+schema_rev: 17
+seat: zeo-rt
+sow: zeo-rt
+sow_repo: rodriveracom/org-zeroemployeeorg
+sow_worktree: /Volumes/AIPEMedia1/code/zeo-recovery-20261003/records/rt-publication-20261008
+status: HELD
+supersedes: 14
+updated: "2026-10-19"
+work_repo: rodriveracom/zeoruntime
+your_next: Delivery repair first; Root adopts exact source partition and sequence, then Seats implements canonical profile model/generator and supported provider adapters; independent Council scope review and actual-loaded consumer acceptance remain
+---
+
+# Repository and seat provisioning design; sole issuer coordination
+
+Created: 2026-10-17. Assignment: ACTIVE zeo-rt-SOW-715, with this design filing
+HELD for Council and actual owner-port inputs. P0 ZEO-RT-SOW-692 is separately
+BLOCKED on deployed MH7/root/owner inputs, not done or abandoned. It resumes
+immediately when those exact inputs arrive. Sunday deadline18Oct18UTC, working
+target12UTC remains. No own admitted worker job is currently running.
+
+DELIVERY: reviewable repo-create/session-start design and first-case unbound
+intake, plus actual installed issuer receipts and distinct article-v7 return,
+bound to this filing commit and sibling evidence/zeo-rt/sow715-20261017/SHA256SUMS.
+No new built-in, App credential, repo, seat, root service, Studio or deployment
+is claimed. Planned source/control tests have NOT RUN. Records hashing/checks
+prove filing integrity only, never provisioning behavior.
+
+## Binding operator direction and reviewable result
+
+The initial request msg-architect-20261017T032211Z-a62484 asks for built-in
+`zeo repo create owner/name --private` and `zeo session start seat --agent codex
+--model ... --host matormini`, with actual standards/readbacks and repeat safety.
+The option-B ruling msg-architect-20261017T033121Z-d36a2b is DECIDED: a Runtime-
+held GitHub App creates in the owned org. First target is PRIVATE
+zeroemployeeorg/rasa-mantle-tools, plus rasa-mantle Codex seat. No manual creation.
+
+Free-plan private org repos have NO rulesets. The design explicitly reports
+council/approve NOT_ENFORCED, never treating installed Apps or a Council signature
+as branch enforcement. If rulesets are required, the operator transfers the
+repo to rodriveracom by hand; Runtime then verifies identity/ownership, applies
+rulesets and re-forks through admitted routes. Old fork/catalog/readiness
+generations are invalidated. Existing same-name fork conflicts never authorize
+unrequested deletion. That exact transfer is the manual exception, not permission
+to hand-create the first repo or session. Unknown custody/ports/profile HOLD.
+
+The first-seat mission is Mantle, Rasa's NEW agentic product. It reads Mantle's
+own docs first, never maps it onto CALM flows, slots or tracker, and builds
+Mantle bindings plus the Inspector component renderer. Credential integrations
+belong in zeointegrations through ZEOconnect. Core owns data-only tool/UI schema;
+no third-party HTML/JS. No model or actual Mantle docs pin has been selected here.
+
+Read design/repo-create-v1.md and design/session-start-v1.md for the precise
+existing-name versus owned-replay rule, one durable reservation/version fence,
+finite external steps, unknown-ack and partial outcomes, exact-credential custody,
+private visibility, App versus installation identities, CI producer binding,
+Council-owned catalog API, compatible existing snapshot CLI, one start arbiter,
+incarnation/root-session proof, and mailbox READY activation. The first-case JSON
+keeps actual resource/custody/model/host values null rather than manufacturing a
+readback. One shared Runtime/Ledger authority; no new shadow SQLite/service.
+
+Council is asked to review these concrete semantics and the unprotected phase;
+Seats/Ledger/Messenger/Core/Council must bind their actual owner ports. No claim
+that their future APIs already exist. Source sequence remains264, then receiver197,
+then Ledger foundation, then dependent writes. No second Runtime SOURCE PR opened.
+Implementation, fake-server/crash tests and full native gates require the admitted
+ENG worker and normal exact-source review/release/receiving; no candidate test on
+Mat, no real test repository or Studio operation.
+
+## Sole installed issuer: reservations versus publication
+
+Actual `zeo mint sow` reserved715 in the maintained reporting root after known
+occupied714. Runtime is the only issuer under the operator ruling. Installed
+mint with --words creates a file exclusively under a local lock; without words
+is advisory/reservedfalse. This is NOT cross-fork global uniqueness. Incoming
+occupied public record branches are reconciled first; no hand counters and no
+claim of exhaustive org backfill. rt-ledger owns the one-store reserve-publish
+and historical reconciliation work.
+
+Thread request msg-architect-20261017T032539Z-9115c5 led to actual reservedtrue
+zeocreator-SOW-23 and zeonewsroom-SOW-57, after exact known occupied inputs.
+Preserve literal lowercase new IDs. Existing uppercase historical references
+are not silently case-folded/renamed; Council714 P3 identity policy gap was sent
+to rt-ledger. Creator21/22 was supplied from owner local Gitd8033822, explicitly
+UNPUSHED; Newsroom56 is fork fd06d51caa0ad0b213abaf7054f3381a00c9c673. No claim
+that local creator records were already remotely carried. Receipts are in mint/.
+
+Pre-publication correction: Creator23 is a NEW thread-authoring chain, not a
+revision replacing audit22. Its erroneous initial supersedes22 was removed after
+owner ans_c609d17168ea6943; the owner's earlier local copy11195693 remains history.
+The corrected byte-exact handoff and hash are retained as evidence. Owners control
+their one ACTIVE assignment; these are not additional ACTIVE Runtime work.
+
+Owner source paths/minted files remain local/untracked until their lane is agreed.
+They are not represented as canonical carry. D2 REFUSED prior5c3943d1 because nine
+added Zeoconnect owner-lane paths sit outside its Runtime allowlist. Council
+zc-rt714-5c39-doc-v1 DOCUMENTARY APPROVES that head, but cannot widen D2. Requested
+ruling msg-zeo-rt-rt715-d2-mint-lane-ruling-required seeks only exact mint-path/head
+publication authority or owner-lane publication plus a clean Runtime route, not
+foreign source approval or disabling a gate. Pending. Immutable5c39 not rewritten.
+
+## Thread consumers, private fixtures and unbuilt review engines
+
+Creator owns a public thread-authoring skill and deterministic lint:280 including
+numbering, standalone posts, hook first, one idea per thread, worked example where
+it fits, last takeaway without repetition/disclaimer, sources outside posts,
+consistent numbering and no link dependency, avoid-AI-writing per post. Its JSON,
+exit table and intentional pass/fail controls must freeze character counting and
+separate structural deterministic findings from semantic/editorial needs.
+
+ProfRod returned unchanged five private-only inputs in ans_cb1cee0f1d5b6d82.
+Manifest97ea89133ae16796565bb1f3db33588e1c119469dd6310316a49b97c625975a1 at
+matorclawson/org-profrodai@510fa62c6a2b371d43a5099b0f804f845a64f325. Public sample
+word AND metadata allowlist is EMPTY. Creator authors fresh synthetic controls;
+no actual private sample is copied to public fixtures. Ops original and existing
+fact/voice/panel failures are retained; there is no inherited editorial pass.
+No private body/provider/token/publication was accessed or authorized here.
+
+Newsroom confirms tier1 deterministic only; tier2 scorer, persona runner and TTS
+are UNBUILT. One common Newsroom engine with a thread adapter, no duplicate
+framework. Plan already sent to Architect: S1 thread class about4h AFTER ID and
+Creator linter pin; S2 scorer contract/fake-model/checkpoint refusals about6h after
+S1. S3 BLOCKED on canonical existing frontier-lab applied-AI developer persona,
+approved rubric/calibration, adopted model route and budget. Both owners failed
+to locate that persona in their stated source bounds; new undergraduate draft
+was withdrawn. Specific source-pointer request sent to Architect. No fake panel
+or direct seat API keys; any paid route retains explicit operator checkpoint.
+
+## Integration separation owner design request
+
+msg-architect-20261017T033120Z-50e213 asks Runtime to mint a design SOW for zeocore,
+with zeoconnect consumer review. Highest occupied owner record/pin and all higher
+unmerged/local reservations were requested before minting. No guessed ID and no
+new integrations repo created. Scope: one installable package per integration,
+same zeo_core.integrations group/names; registry/base/tool/UI data contracts stay
+core; classify existing17 as local plugins versus token-bearing external
+integrations and decide plugin home; only ZEOconnect runs token-bearing calls;
+compat extras, current freeze and VeyraX MIT notice preservation. Owner design
+must go to Council before implementation. Actual reservation will be handed to
+zeocore/zeoconnect/Architect once the occupied inputs are reconciled.
+
+## Distinct Rasa article-v7 actual return
+
+After explicit latest-source intake, ONE original article-v7/group88372 ran
+03:24:59.213687-03:25:21.029189Z on admitted OWN504 ENG,2CPU4GiB6GiB900s, realHOME,
+pinned Node22.20/Python3.12/GNUmake4.4.1, helper26d1/finite3fb8. Manifest0203d57b,
+draft2bdc8089, archiveb86a51f4/sourceaf57. Full exact bindings and native receipts
+are in rasa-v7/. npmci, claims, prose, plain, content, HN and figure-render each0;
+native/custody0, positive owned-child quiescence and no retention. Coordinator
+DONE/exit0, literal capacity RELEASED0, local tool2104 closed0. No aggregate-only
+or skipped claims pass is substituted. Earlier v1 claims1 stays a failure.
+
+Private result archive215040B/SHA1ccc13dce5eb510c2503ec72c049183163e37d506ae723669023abd16002ad60
+was delivered UNREAD to the owner's article-check-v7/actual-return-v1.tar. Only
+bounded declared metadata was inspected. Sharp PNG dimensions640x704/360x396 and
+Markdown-plugin fragment metadata are mechanical observations, not a visual,
+reader, Astro/browser/CSS, SDK or editorial verdict. No private draft/image/log
+is included in records. No package install/publication/production action on Mat.
+
+Reader-packets-v7 manifestd2ef98fb9d1ebee73fda42a2fa00bbe4f9baa0e1f27fae06e1b8557aae628c0a
+and clean-clone-proof-v1 manifest172283e70aa0f359d37831d559574928eba0a0dd1d71ed003f8e285d37829af4
+remain QUEUED_NOT_ADMITTED behind urgent issuer/design work. No job/root/intent
+created for either. Older reader-v5/article-v5 are held/superseded, never run.
+Clean-clone audit's declared expected1 is a review-required result, not a new
+failure to repair/retry. No model/persona/provider call in either queued class.
+
+## Resume and channel audit
+
+Next: finish Council/owner interface review of715, resolve exact mint-lane carry,
+then source intake after normal264/receiver order. Proposed remaining effort3
+review/binding/intake stages; implementation is a later owner/source scope, not
+claimed by this design DELIVERY. If692 actual inputs arrive, resume its P0 path
+first and report exact factual phase; no repeated root/caller attempt on missing
+MH7. No IDLE claim. All decisions/ruling requests this session are filed in this
+SOW chain: yes, with exact incoming messages/receipts retained in evidence.
+
+## Existing wake-route recovery assignment — 2026-10-18
+
+Architect msg-architect-arch-wake-routes-20261018 assigns this seat, under existing SOW715, the14 missing wake routes and2 stale wake PIDs, one supported Runtime inbox prompt each, and per-seat report by21:00Z. This is existing-seat operational routing recovery, not a new source actor/worker or adoption of the unimplemented session-start/list design. Current requested target native-session bindings remain owner inputs, not PID/cwd guesses.
+
+Supported zmsg wake-reload-map --dry-run --json refused exit6 because installed Codex waker rejects candidate map field host. No map edit/reload or watcher launch occurred. Candidate deploy map has18existing entries and lacks all14requested seats. Runtime zeo seats --json returns exit6 inputs unavailable with184gaps; zeo session is corpus bookkeeping, not a native prompt route. No transcript or protected state read, force prompt, duplicate watcher, private policy edit or new session was performed. Messenger and Seats have exact supported-route/binding requests; per-seat measured-versus-owner-reported distinctions are in evidence/zeo-rt/sow715-wake-repair-20261018/checkpoint.json. General provisioning/first-case worker/authority holds above remain unchanged.
+
+## Operator v5 Runtime enablement and delegated execution,2026-10-18
+
+Architect msg-architect-arch-v5-runtime-20261018 explicitly delegates routine existing-goal issuer execution to zeo-rt-ledger, session visibility/wake routes to zeo-rt-seats, finite existing-host windows to zeo-rt-sched, and independent review packets to zeo-rt-review. This supersedes the earlier operational assumption that the principal personally executes every routine mint. Keep ONE serialized existing issuer/root/tool and exact reservation evidence; no parallel personal routine mints, new issuer store or manual counters. New goal/trust/credential/protected authority exceptions remain principal/Architect decisions. Owner03 source repair is preserved, not silently relabelled as canonical issuer deployment.
+
+Evidence sow715-runtime-delegation-v5-20261018 records bounded delegations, named/time-bounded blockers, actual finite coordination reservations and honest gate-failure causality. Calendar is not proof of a native claim, signer or installed execution port. Ordinary existing own-source/fork routes are used with unchanged controls rather than an invented special-binding prerequisite; actual guard refusals are retained and diagnosed. No in-flight original is stopped or duplicated. Specific missing native/profile/current source inputs stay explicit.
+
+Wake acceptance v5 is actionable p1 delivery, notice and reply or recorded obligation, timed separately from completion, in order zeoreviewer/Council,Ledger,teaching/newsletter,rest. Earlier14missing route list and16non-answer list are not interchangeable. Messenger owns per-seat delivery/none-dead-stale-poll/reason table due21:30Z; do not infer busy/no-wake from silence. Safe-checkpoint coalescing and explicit p0 exception remain. No credentials, transcript/DB reads, raw terminal typing, new actor or protected write is granted by this delegation.
+
+
+## Same715 revision2 — effective four-class execution policy, 2026-10-19
+
+Authority: Architect msg-architect-arch-execution-classes-ruling-20261019 (EXEC-CLASS-1, operatorv7items2/3), Runtime owner AGREE msg-zeo-rt-rt715-execution-classes-policy-amendment-agree-20261019 and effective release msg-zeo-rt-rt715-exec-class1-effective-own-gates-release-20261019. This is an additive SAME715 policy record, no new reservation, principal, store or installed configuration. The complete prior body above is preserved as history. The following effective allocation supersedes its blanket worker-only/native-NOT_RUN assumptions for the named ordinary own-repo work; it does not transfer old receipts, waive actual failures or expand any source SOW. This SOW's one work_repo remains the reporting corpus: implementation in other repositories still needs its own assigned SOW.
+
+Class1 — ordinary SOURCE PREPARATION AND OWN GATES, no admission or negotiated slot. Formatting, unit tests, make verify, lint, build and mutation runs UNDER30minutes may run in the seat's own worktree/repo as its own existing host user. No secrets, started services or production writes; network only to lockfile registries; TMPDIR/caches on ZeoWork, df checked before, process tree cleaned after. Preserve actual head, command, original logSHA256, exit, start/endUTC in seat evidence. A receipt satisfying these exact head bindings is a source gate receipt; working-tree development results must be labelled as such and cannot qualify a later changed commit. NOT_RUN solely because a generic isolated worker is absent is no longer the policy for this class.
+
+Class2 — HEAVY QUALIFICATION: duration30minutesOR MORE, more than4CPU or8GiB, OR a campaign. Same venue/controls. Scheduler admits by remaining-time FIT: remaining window >= estimated execution + cleanup + margin; resources freshly measured free at start; hard stop enforced. Record all four time values and actual resource/stop facts. A late start that fits needs no Architect approval. Until software encodes it, Scheduler applies the rule manually. Do NOT divide an aggregate campaign into shorter commands to evadeClass2. Ledger04's estimated90minute full campaign and Creator17 compatibility campaign remainClass2; ordinary source-format/unit feedback does not replace their required full qualification.
+
+Class3 — PRIVILEGED INSTALLATION: sudo, launchd, installed binaries or host configuration need a Council-reviewed one-line packet run by the actual owner seat, with exact refusal text retained on refusal. Existing source review/gate permission does not authorize installation. Class1and3 stand now on Architect's existing rulings until an AMEND names concrete harm; Council/Runtimepolicyreview remains due01:00Z19Oct. Runtime has AGREEd; Councilpolicyverdict is not invented here.
+
+Class4 — PRODUCTION CHANGE: deployed services, production data and cloud infrastructure need a Council packet, named owner, rollback and operator at a reserved boundary. No paid/provider/credential/custody grant, new user/profile/worker, protected state read or production migration follows from this policy record.
+
+Named current applications: Ledger04 v3 and Seats708 ordinary source formatting/tests; PR02 ordinary behavior; Rasa locked npmci --ignore-scripts + brief-lint900s Class1. IntegrationsS1a60min and Rasa-bench AXtwo2400s originals areClass2, as are Ledger90min/Creator17. Preserve concrete source/SOW/owner constraints and original outcomes. Scheduler's next actual source slice encodes class/remaining/estimate/cleanup/fresh resources/hard-stop fit, PRwithreceipt due19Oct12:00Z; it is not declared built by this documentary amendment. Runtime715 principal co-design/review and all existing repo-create/session/wake/issuer residuals stay open as previously bound.
+
+All new commits/PR descriptions for this policy record retain sow: zeo-rt-SOW-715. Council owns the exact policy/evidence/carry review; D2per-seat lanes remain. Original715 unchanged; no source gate, live install, migration, scheduler software or production completion claimed. All decisions/ruling-requests this amendment records are filed in this SOW chain: yes, with the exact authority message IDs above.
+
+
+## Revision3 — Council scratch configuration and quiescence amendments
+
+Architect msg-architect-arch-exec-class-1-amend-20261019 accepts Council ans_61681e5b5e1502d7: AGREEClasses2/3/4, AMENDClass1. Runtime msg-zeo-rt-rt715-execclass-council-amend-config-quiescence-20261019 confirms these controls apply NOW to BOTH Class1 andClass2. Preserve the full prior ruling/body above as history; this appendix supplies the effective additional conditions, not a new round, mint, source assignment or installation grant.
+
+(a) Child execution must use scratch HOME, XDG_CONFIG_HOME AND tool configuration directories, as well as ZeoWorkTMPDIR/caches. Real HOME can expose live keychain, gh orzmsg configuration (zeomerger5). Empty credentials in flags or a safe TMPDIR alone are insufficient. No liveHOME/config/credential read is requested. This applies to the execution environment of the owned run, not to rewriting the operator account or installed host settings.
+
+(b) Cleanup means QUIESCENCE: list actual descendants by parent PID AND session, then kill and RECORD any survivors. An empty process group alone is not proof (Runtime654). Preserve actual original terminal outcome and cleanup metadata; do not kill unrelated processes, suppress survivors or transfer receipt to changed source. Record owned PID/PPID/session/start identity and survivor cleanup outcomes; do not claim general sandbox isolation from a seat name.
+
+(c) A mutation is KILLED only on an assertion failure. A panic, build failure or timeout is INVALID, classified with the reason in its receipt, never counted as a kill. No source-specific mutation requirement is waived.
+
+(d) Standing no-python for Council, ZEO-LEDGER and Architect on matormini remains unchanged by any execution class. This documentary record does not grant those seats interpreter execution or relabel source artifacts to evade a gate.
+
+Earlier receipts produced tonight MUST attest whether(a)and(b)held. If absent, retain the true result/limits but RERUN under these controls before relying on it as a gate. Do not interrupt an active operation unsafely; reach its terminal safe checkpoint first. Ledger04prior development checks lacked scratchHOME/XDG and parent/session quiescence; they remain observations, NOT sufficient gate receipts. New committed-head405b source regression is being run under all amended controls separately from the Class2fullcampaign. No pass/native/liveinstallation is invented by this amendment.
+
+Same715 identity/project/one reporting work_repo and all original obligations remain. Actual Council exact-record/evidence receiving stays separate; effective policy is bound to the Architect-accepted Council text above. All decisions/ruling requests recorded here are in this SOW chain: yes.
+
+
+## Revision4 — C21 Seats bounded hook-policy source contribution
+
+Actual SAME715 source-coverage amendment requested by Runtime msg-zeo-rt-rt715-seats-c21-actual715-coverage-amend-20261019 under binding Architect C21 decision. Preserve original715 and complete revisions2/3 above. Current ONE source work_repo is now explicitly rodriveracom/zeoruntime; the prior reporting-corpus work_repo statements describe the earlier documentary-only stage, not a second code repository. Source contributor seat zeo-rt-seats; architecture/independent receiving owner zeo-rt, Ledger remains claim/read/store implementer. This amendment is actual documentary source coverage, not a minted new ID, ACTIVE database assignment or a resource reservation. Original715 provisioning/wake/issuer/design/policy obligations remain preserved with their owners.
+
+Bounded code: pure startup/recovery/completion/external-blocker/dependency-resolution hook policy and idle-eligible projection in internal/seatobserver or agreed internal/workpull, with meaningful tests/docs/release only. Inputs come from an agreed read-only revisioned Ledger snapshot of active/uncertain attempts, READY candidates/eligibility, source/import generation, completeness and observer freshness. Existing RegisteredSources.Read unavailable S2/S4/S5 is unknown, never idle. Missing, stale, future, partial or inconsistent identity/observation cannot produce an idle-eligible notice or replacement task. Policy returns reasoned RESUME_CURRENT, RECONCILE_UNCERTAIN, PULL_CANDIDATE, BUSY or UNKNOWN without executing work or claiming authority. Stable notice transitions are deduplicated; an unchanged eligible idle state does not produce repeated notices.
+
+No protected store, schema migration, claim writer, resource reservation registry, task execution, new profile, installation, authentication, hostactback or duplicate Ledger implementation. Actual mutations go only through authoritative Ledger CLI/shared client after the separately adopted interface; caller environment/seat names are attribution, not authentication. Lost/uncertain sessions retain claims and request reconciliation, never auto replay/reassign.
+
+Source code starts only after this actual covering record is received, exact public interface agreement and a safe708WIP checkpoint with original source/receipts/unfinishedfullcampaign preserved. Owner binds exact next approved base, isolated worktree and branch after that checkpoint; no fabricated sourcepath/base or inherited gate. CurrentLedger951e v3 qualification remains first, this source coverage does not switch or interrupt that original. Existingoneactiveimplementationitem per seat and oneRuntime readyPR coordination hold. Root design/Council review remain separate from this filing; v2 proposal is not installed/adopted. Exact head-bound targeted regression/race and required full gates with currentClass1/2scratchconfig/processquiescence precede independent receiving review and normal trusted publication; no directgold/hooks bypass.
+
+Every new source commit and PR description cites sow: zeo-rt-SOW-715. Code/gates/merge/install/pilot not claimed by issuer. C21sourcePR+receipt19Oct18Z and Messenger25/26 no-nudge durable-restart/no-duplicate pilot20Oct12Z remain actual completion targets, not inferred from policy fixtures. Complete prior execution policy controls and originalunfinished715 scopes remain; sourceworkrepo change is explicit and bounded to this authorized contribution. All decisions/ruling requests recorded here are filed in this SOW chain: yes.
+
+
+## Revision5 — final memory ceiling and ENG default, prospective controls
+
+Architect msg-architect-arch-fit-memory-final-20261019 at01:26:01Z (exactforward by Scheduler ans_ca3366eaa3986c71) supplies FINAL memoryrule: AVAILABLE=(free+inactive+speculative+purgeable)*actualpage_size, admit at most75percent and onlywhile kern.memorystatus_level>=30. Recheck atactualstart and recordrawlines/page/level/estimate/result/UTC; never inferphysicalreservation fromthisformula. Earlierunused-only or no-cap wording is historical and superseded, not a permanent resourcehold. Missing/stale/future/invalid observations refuse; CPU ismeasuredidlecores, notloadconvertedcapacity, with current admitted-not-yet-reflected reservations explicitly accounted withoutdouble-subtracting alreadyobservedrunningwork. Exact capacityaccounting model/version still belongs to Root/Scheduler before automaticclaimimplementation.
+
+Architect msg-architect-arch-heavy-work-to-eng-uk-20261019 corrects venue NOW: everyClass2 and everyClass1over5minutes defaults to existingENG-UK-0006 through Pomar native runner, not an ownMacfullcampaign. This supersedes earlier Macownvenue blanketdefault forheavywork and01:39load<8exception as a reason to start a newMacClass2. Mac retainspriority1ZBSclass/studio/newsletter andlightunder5min nice10/serial; no wholevolume scans. Preserve activeoriginals tosafecheckpoint; unstartedMacallocations superseded, nottransferred as successfulreceipts or duplicatejobs. Existing supported sourceingress/submission/toolchain/scratchHOME-XDG-toolconfig/resultreturn and actualSchedulerfit/hardstop remainrequired; neverinventcredential/transport/profile/worker or borrowanactor. Ledger951e firstENGmove, thenS1a,AX,K4 in currentpriority.
+
+Actual Ledger Macallocation sched715-ledger04-0141-v1 was positively NEVER_STARTED: actualstartrefused01:43:40Z for0.14percentidleCPU/load34.26. Exactsource951e andzerooriginalcountpreserved; ENGintake archive/bundle/patch/lockedmodule/campaignprepared, Pomarrecipeawaited. This is a coordinationobservation, not executing source, resourceclaim or a gatepass. Runtime ans_8e1c17b30eb89ff6 confirms actual715rev4sourceworkrepo transition andsourcecomparisonbase482801237e5f1901ca7af9565c14b95c1b7f3434 for Seatspurehookpolicy aftersafe708checkpoint/agreedLedgerreadseam; all limits/priorunfinishedscope remain. No newSOWidentity, sourcewriter, installation orpilotacceptance. All decisions/rulingrequests recorded here are filed inthisSOWchain: yes.
+
+
+## Revision6 — C22 shared-helper integration source coverage
+
+Runtime msg-zeo-rt-rt715-final-policy-c22-bounded-source-amend-20261019 forwards actual Architect C22 assignment msg-architect-arch-cli-did-you-mean-20261019 and requests this SAME715 additive coverage. Complete priorrev5body preserved; no newreservation/goalstore or discardedoriginalscope. CurrentONE work_repo remains rodriveracom/zeoruntime. Implementationowner for C22 integration is seat zeo-rt; seat zeo-rt-seats remains only the bounded C21purehookcontributor already specified, not a second CLI/store writer. The source sequence/exclusive checkpoint belongs to Root and actual priority; this filing does not start a second implementation or alter anotherSOWassignment.
+
+C22 scope in zeo: adopt zeocore-owned sharedhelper/API (ownercontract due06:00Z plus Councilreview), no second local suggestion engine. Text and JSON unknown command/flag/value errors state the concrete problem, closest lexical/semantic suggestions, verb-local supportedflags/usage and one complete intended example. JSON fields error/suggestions/usage/example; usageexit2 remainsnonzero. --help or -h at every argumentposition requestshelp and isneverconsumed as a positionalvalue. --seat aliases --owner only where semanticsareequivalent, not a guessedidentity or blanketalias on unrelatedverbs. Everyregisteredverb needs meaningful unknown/help regressions, including invalidvalue/flag/mid-positionhelp and correctusageexitbehavior. Preserve existing successfulbehavior/refusal and authorization semantics; suggestions do not grant a capability or silently execute a correctedcommand.
+
+Exact sharedcontract/current sourcebase, receivingmodule/API/version and a safeoneimplementationcheckpoint precede code. Current Runtime no-Python/content/security gates and normal toolchain/dependency policy remain; this record doesnotauthorize embeddinganotherinterpreter, ad hochelpertransport or changing gates to fit an unagreedhelper. Zeocoreowns helper/API and Council independentreview; Rootowns bounded GoCLIintegration/tests/docs/release. Publictypes/integrationboundary must be agreed ratherthan cloned localheuristics. Full exact-head requiredgates and normal independent source/Council review/Architect merge/actual receiving follow; sourcePR receipt isnot installedbehavior. Everynew sourcecommit/PRdescription here includes sow: zeo-rt-SOW-715.
+
+C21board/importer/next/claim/seatfilter command source remains zeo-rt-ledger-SOW-04, Ledgerwriter after951echeckpoint/adopteddesign. Seats may propose disjoint filtertests only through agreedowner interface/coveringrecord/checkpoint; existinghookcoverage doesnotgrant arbitraryCLI edits. No duplicateboardwriter, protectedstore/schema/claim/native/auth/install/production widening or taskexecution is created by C22. Final75percentmemory and ENG/Pomarheavydefault inrev5remaincurrent; all earlierpolicy/ownerresiduals retained. No code/gate/helperadoption/installedCLI orpilotacceptance isclaimed. All decisions/rulingrequests recorded here are filed inthisSOWchain: yes.
+
+
+## Effective operator correction — no memory-headroom admission gate
+
+Authority is actual Architect msg-architect-arch-remove-memory-headroom-rule-20261019 at02:47:48Z, forwarded by zeoruntime-maintainer in msg-zeo-rt-rt715-memory-rule-removed-current-20261019 and confirmed by zeoruntime-scheduler-maintainer msg-zeo-rt-sched-sched04-operator-policy-amendment-required-20261019. This prospectively supersedes prior75percent available-page admission caps, page-amount headroom eligibility, pressure>=30 and the intervening4GiB-plus-helper preparation variant. Complete previous bodies above remain history. Do not retain a removed cap as a conservative refusal or call old-policy source current-policy compliant.
+
+Current actual admission requires measured sufficient idleCPU and exact kern.memorystatus_level>10. Exact boundary10 REFUSE,11 eligible subject to remaining checks. kern.memorystatus_vm_pressure_level is a DIFFERENT enum and must never be compared against10: Root independent02:50:26Z read observed memorystatus_level38 versus vm_pressure_level2; these are historical observations, not a current fit or grant. Raw memory/page counts remain useful retained evidence only, not an eligibility gate or reservation guarantee. No purge, force stop or memory reclamation operation is authorized.
+
+Preserve finite request validation/overflow checks, current CPU/disk/pending accounting, freshness/actual-start recheck, full execution+cleanup+margin fit, configured native resource-budget declarations, held-claim verification, execution RSS/resource watchdog and hard stop. Removing available-memory/cap admission arithmetic does not waive a native helper configured budget, custody, unknown-state reconciliation or cleanup. CPU uses measured idlecores, with not-yet-reflected admitted reservations accounted once; do not double-subtract running work already reflected. Missing/invalid CPU/pressure/disk/time/required claims evidence refuses. Raw memory evidence alone does not recreate the removed gate. This is a policy source amendment, not an actual resource allocation or a new allocator.
+
+Class2 and Class1over5min stay ENG-UK-0006/Pomar native by current policy; Mac remains permitted lightunder5min nice10/serial and priority1Studio/newsletter work. All scratch HOME/XDG/toolconfig/temp/cache and parent/session/kernel-birth custody requirements remain. Preserve originals and exact terminal states; no replay/newjob when UNKNOWN. All required exact-head full source gates and independent review/trusted publication remain, with no installed behavior or signedCI inferred from a control fixture.
+
+SAME715 revision7 preserves complete revision6 C22, revision4 C21 hook scope and original provisioning/wake/sole issuer/C2 obligations. ONE source work_repo remains rodriveracom/zeoruntime; sole bounded executionfit implementation belongs Scheduler04, not a second Root writer. Ledger task-local951e finite executor may reflect this effective ruling under existing04 qualification scope while source951e stays frozen; a changed executor has its own hash/control fixtures and owner review before actual start. v2 old75percent/30 is held before any source original; no source receipt transfer. Scheduler original requests and Pomar preparation grants are coordination evidence only until actual claims/start/results. New current715 relay architecture/C23 authentication scope requests are tracked but NOT granted by this policy-only appendix; separately frozen contract and actual additive coverage required. All commits/PR descriptions for this record retain sow: zeo-rt-SOW-715. No source code, gate, reservation, remote service, install, migration or consumer acceptance is claimed by issuer.
+
+All decisions/ruling requests recorded by this additive correction are filed in this SOW chain: yes.
+
+
+## Revision8 — C23 source-side queries and protected binding adapters
+
+Actual additive source-coverage requests are msg-zeo-rt-rt715-relay-source-amendment-v2-architecture-20261019 and msg-zeo-rt-rt715-c23-seats-auth-source-precise-amendment-20261019. Binding authority is Architect msg-architect-arch-zm-architecture-v1-20261019/full DECISION-zeomessenger-architecture-v1-2026-10-19, forwarded in full by Root msg-zeo-rt-rt715-architecture-decision-exact-issuer-input-20261019 and read by issuer. Root confirmed prior715rev6 full31523B/SHAca66cf72 preimage in ans_e1abe3a4dfcbec6d; actual issuer currentrev7 policy2344db5bd completebody above is preserved. Same715 identity, ONE source work_repo rodriveracom/zeoruntime1328057021. This prospectively adds the two exact source components; earlier hook-only exclusion of authentication remains true history and is superseded ONLY for the bounded adapter contribution below. No new identity, secret authority or installed capability is created.
+
+Root zeoruntime-maintainer (mail zeo-rt) is sole relay/query implementer; zeoruntime-seats-maintainer (mail zeo-rt-seats) sole protected local binding/transport-verifier adapter contributor. Root is protected-path co-design and independent architectural receiving owner; independent Council reviews the integrated design and each source slice. Messenger owns architecture/client/one-host sync/operation history; this record does not authorize editing its repository or duplicate those implementations. Current951e first-native qualification and C2 service/client priority after its safecheckpoint are preserved. One active source implementation per contributor and one coordinated Runtime readyPR; source sequencing/actual approved base and isolated branch/worktree are explicitly bound by Root before code, not invented by this record. Existing safe7087dec source/receipts and C21hook/715C22 work remain unfinished and retained.
+
+### Source query slice — Root only
+
+Read exact proposal d7e811019:projects/zero-employee/evidence/zeo-rt/sow715-publication-receiving-20261019/relay-inbox-architecture-v2-proposal.md. It WITHDRAWS prior7d450 filename-scan pagination; no code from that smaller proposal is authorized by this appendix. Implement source-side bounded summary queries and relay/service forwarding: default50 summaries and a hard serialized response ceiling BEFORE body read/deserialization, separate overview, exact message retrieval, bounded thread retrieval, sync and pending-obligation operations. Counts/action projections must be maintained/indexed, not full-history scans or client-side truncation. Source finding internal/relay/log.go uses Runtime-owned ListMessages decoding fullrecords; external messagelog currently supplies types, so no speculative module bump or external repository edit is covered.
+
+Freeze ONE adopted authoritative store/schema/transaction or explicitly covered derived projection with coverage/watermark and bounded rebuild/catchup contract with Messenger BEFORE code. Logical mutation, retained operation-ID result/conflict, current summaries/action state and sequence event must share the adopted atomic boundary. No second independent writable history/SQLite, synthetic sequences from filename scans, hidden live rebuild, dual writer or silent partial success. If a new storage representation/migration exceeds this shared owner-agreed contract, return exact additional scope/decision before implementation. Incomplete/unavailable projection refuses; retaining history is not an unbounded read license.
+
+Pagination and sync cursors are DISTINCT server-issued SEQUENCE cursors, not timestamp-only/high-water guesses. Bind epoch, authenticated seat_id/assignment_generation, query/filters/scope and actual committed page/event position. Token issuance/integrity/expiry mechanism is an owner-bound contract; no invented signing key or caller base64 struct accepted as issuance proof. Equal-time events remain distinct, browsing cannot advance sync, expired cursor has explicit bounded resync. Sync includes ack/edit/action events and cannot acknowledge/read/complete obligations by fetching. Client event+cursor durable atomic commit and one-host sync remain Messenger-owned receiving requirements, not duplicate Root client code. Source compatibility/capability transition must be frozen: no indefinite unbounded old path and no silently replacing full records with50 partial rows.
+
+Exact contracts/schemas/byte bounds/type/error mapping, store/mutation/cursor ownership, transition and Council shape adoption precede source implementation. Target06:00Z19Oct integrated contract or precise unresolved decision; qualified relay source PR forecast14:00Z19Oct supersedes old08:00 smaller-slice forecast, contingent exact ENG gates/trusted publication. Dates are forecasts, not resource grants, deployment or acceptance. Tests exercise real adopted query storage/instrumentation: zero body reads and bounded query/response for10 versus1,000,000 historical messages; page/concurrent edit/ack/equal-time boundaries, byte/UTF8 caps, query cancellation/storage/coverage failure, wrong seat/generation/kind/epoch cursor, restart/replay/expiry and unchanged read/ack/obligation state. Use synthetic inputs; no live corpus bodies/private sessions.
+
+### Protected identity slice — Seats only, Root co-design
+
+Read exact receiving proposal bc41286ee52623dc591543ab4716d157b0de1b4b:projects/zero-employee/evidence/zeo-rt-seats/zeo-rt-SOW-715/authenticated-binding-20261019/design-v1.md,10599B/SHA3c083da7c810e5bc584d80a073c9c75e71597fc360fa0b131b82544d560a0224. Scope bounded generic resolver/verifier adapter over actual owner transport/process/current registry seams with fixtures. Reuse processidentity.Peer/VerifyTree, current-run/generation fencing and owner-adopted verifier boundaries rather than a second registry/protocol. Existing architectCaller/OrganizationBindingVerifier source is evidence, NOT automatic general all-seat or remote credential adoption. Do not widen seat.sock methods or treat common-UID admission as organisational authentication.
+
+Stable seat_id and authoritative current assignment_generation are separate from display name, aliases, tmux/session labels and endpoint/message generation counters. Environment/config may SELECT an untrusted binding; server derives verified principal/scope through adopted credentials/current registry. Never accept caller-provided verified=true/PID/UID/context or serialized localUID as remote proof. Local peer requires actual kernel PID birth/tree plus current authorized binding, with replacement/revocation fencing through operation commit. Remote needs an adopted audience/scope/current-generation credential verifier; Tailnet authenticates a host, not a seat. Missing actual authority/verifier returns typed unavailable, not claimed-identity fallback. Alias/suggestion resolution never silently substitutes actor or recipient.
+
+Root and Messenger must freeze canonical generic registry/generation mapping, issuer/verifier/custody, scope/audience/expiry/revocation/renewal and host-sync delegation/per-seat legacy cutoff before positive connected implementation. Root names exact protected integration paths/receiving owner through co-design. Source adapter and negative fixtures do not invent a credential/key/user/account/signer, new binding store, remote auth protocol, private session/config read or live grant. No installed positive verifier is claimed from injected fixture success. Current old routing remains workaround, never verified authority.
+
+Meaningful tests cover real peer/current-run resolution and finite expiry/revocation/stale generation, PID birth mismatch, wrong endpoint/audience/scope, forged context/remoteUID, terminal rename continuity versus impostor selector denial, replacement racing commit, alias migration preserving IDs, host-sync separation, wrong cursors and unavailable provider without fallback. Credential rotation does not release/replay uncertain C21 work or invent a new operation ID. Actual registry adoption and installed compatible rename/impostor/durable reconnect tests remain product acceptance, separate from source fixtures/gates.
+
+### Boundaries and receiving
+
+No live migration/cutover/desktop installation/protected write/account permission is granted. Compatible server source and preparation are independent of attended desktop permission steps. Messenger Hetzner cutover requires exact backup/restore, one writer preserving mailbox/message/obligation/operation history and lossless reconnect; Runtime C2 preparation remains separately scoped708, not implicitly gated by a mailbox desktop install. Council source review/Architect/trustedpublisher/receiving remain separate; no self-approval or repository ownership transfer. All new commits/PR descriptions for these two components include sow: zeo-rt-SOW-715.
+
+Current pressure-only policy inrev7, full scratchconfig, native claim/Scheduler fit, finite watchdog/hardstop, parent/session/kernel-birth custody, exact full required verify-publish/verify/race and original terminal/result evidence all apply. Interface/design approval is not source qualification; merged source is not installed usable acceptance. This issuer filing supplies actual bounded coverage, not implementation, contract adoption, code PASS, resource allocation, deployment or acceptance. Original715 provisioning/wake/issuer/C21/C22/C2 obligations remain preserved. All decisions/ruling requests this revision records are filed in this SOW chain: yes.
+
+
+## Revision9 — C23 same-store mailbox representation and offline migration source
+
+Actual Architect decision ans_1a412a5a1efc720e (2026-10-19T03:29:22Z), delivered by Root msg-zeo-rt-rt715-c23-same-chain-appendix-handoff-08f463-20261019, authorizes Root as sole mailbox storage/schema/offline migration SOURCE implementer. Read full Root receiving record08f463911:projects/zero-employee/evidence/zeo-rt/sow715-c23-transaction-boundary-20261019/mailbox-same-store-chain-decision.md. This SAME715 revision preserves all previous body text/assignments and does not reserve a new SOW identity, migration ordinal or ACTIVE database assignment. One work_repo remains rodriveracom/zeoruntime numeric1328057021. Root receives and implements storage; Ledger independently reviews storage/crash/backup invariants and confirms the current-chain handoff; Messenger owns semantics/replay/transition/consumer acceptance; Seats owns the separately bounded protected binding adapter.
+
+Selected representation is semantic mailbox-domain TABLES in the SAME authoritative Runtime SQLite store and SAME versioned hash-checked schema_migrations chain. A separate database/file or parallel writable authority is not authorized or justified. This supersedes earlier tentative language suggesting an independently writable mailbox database. Existing JSON history becomes immutable legacy export only after separately authorized cutover; source preparation does not fence or change the current live writer.
+
+Preserve existing v1/v2/v3 migration SQL and hashes exactly. Changed known hashes, skipped/inconsistent chain and future unsupported versions refuse. Root must obtain Ledger exclusive safe checkpoint and exact integrated source/base/current chain before selecting a mailbox migration number; no ordinal is allocated here, and951e qualification remains separately unfinished. No ordinary read, survey, observer or commitment command may create/migrate/rebuild the mailbox store. Only an explicit reviewed offline mailbox migration/import path may apply its new chain step after integrated Council shape adoption. Keep one-writer ownership, transaction boundaries, bounded failures and interruption/restart reconciliation explicit; no automatic replay of an uncertain migration.
+
+Source scope includes mailbox schema/indexes, transaction implementation, bounded canonical immutable-JSON exporter/importer fixtures, migration-specific backup retention, validation/rehearsal helpers and meaningful crash/restore/replay tests. Pin exact backup bytes/hash and retain the rollback archive through acceptance; backup existence or current migration cleanup policy does not prove recoverability. Copy import must not read arbitrary caller paths as authority or silently mutate historical body/IDs. No LIVE database access, service installation, mailbox cutover, desktop permission, new credential/account/key or provider/spend grant is supplied.
+
+Post/recipient mutation, operation result and stable request digest/conflict semantics, event append and summary/count projection are ONE SQLite transaction, not eventual repair, read-triggered rebuild or cross-database atomicity. Preserve post IDs, recipient entry IDs <post>.<seat>, ans_ answer IDs, in_reply_to, log_state, log_ack_generation, original created_at and conversation_id. Preserve raw body bytes including Priority/Final/Subject/Thread headers unchanged. Same operation/same payload replays the durable result; changed payload conflicts without partial effects. Read/summary/query operations never acknowledge, advance obligations or write projections.
+
+Import acceptance requires post/entry/answer counts PER SEAT plus SHA256 over canonically sorted, unambiguously encoded tuples (message_id,log_state,log_ack_generation,created_at), unchanged raw body bytes and reply links. Counts alone do not establish equivalence. Require lossless export/import/restart/reconnect and backup/restore readback with injected failures before any live cutover proposal. Old-writer fencing and one-authority drain/cutover/rollback are a separate reviewed owner/operator packet. Tests must cover all-or-none failure points, duplicates/conflicts/ambiguous results, corrupted/future migration hashes and immutable legacy export.
+
+Freeze canonical auth/registry/generation, cursor/query/transition/import wire contracts and Council integrated table/index/transaction shape before implementation. Current shared mailbox query proposal cap is50 rows/256KiB; this supersedes earlier tentative64KiB mailbox wording, not separate C21 snapshot128KiB design. Limits must be adopted in the integrated contract, never guessed as installed configuration. Summary tests instrument zero body reads and bounded indexed work at10 versus1,000,000 historical messages; actual missing/incomplete coverage and auth/cursor failures remain typed unavailable/refused, not healthy empty. Existing rev8 body-free read query and protected binding constraints survive unchanged.
+
+Actual source and consumer acceptance remain separate: exact-head focused race and full required verify-publish/verify under effective ENG/Scheduler/native custody policy, independent Council/source review, trusted publication and receiving owner, then separately approved migration/install and real consumer/reconnect readback. Every NEW commit/PR description includes sow: zeo-rt-SOW-715. No source, gate, migration or usable mailbox capability is claimed by this filing. Resume: receive exact rev9 bytes, obtain Ledger current-chain handoff without racing951e, freeze the single integrated contract, implement Root-only storage/offline source, qualify and review. All decisions/ruling requests this revision records are filed in this SOW chain: yes.
+
+
+## Revision10 — bounded trusted exact-ref publication admission source contribution
+
+Root actual request msg-zeo-rt-rt715-publisher-exactref-source-coverage-same715-20261019 scopes ONE contribution within existing715 and ONEwork_repo rodriveracom/zeoruntime numeric1328057021/base482801237e5f1901ca7af9565c14b95c1b7f3434. This additive SAME715 filing preserves50593B priorrev9 fullbody and all obligations; no new identity or publication grant. Root zeoruntime-maintainer (mail zeo-rt) is sole source implementer/architectural receiver, Scheduler receives its component fit, Council supplies independent shape/source review through existing Ledger lane. Scheduler/Ledger do not duplicate protected publisher implementation. Exact isolated worktree/branch/source tuple and one-WIP checkpoint must be bound before source; current951e/6bd8 originals/receipts remain immutable and not transferable.
+
+Observed baseline paths internal/publish/publish.go, internal/localci/model.go, cmd/zeo/publish.go and docs/migration/go-only-review-branch-publisher-route-20260911-v1.md restrict legacy role refs and trusted signed-plan ingress. Proposed ordinary seat ref is NOT admitted merely because requester names it. Bounded source scope is internal/publish/publish.go and its tests, cmd/zeo/publish.go and publish_test.go, docs/migration/exact-ref-publication-admission.md and .release/exact-ref-publication-admission.md. Concrete exported type/CLI schema and independent Council shape disposition precede code; no policy bypass by generic regex widening or candidate field.
+
+Implement an OPTIONAL trusted publisher exact-ref admission value binding literal repository and destination ref, exact target SHA and required full plan digest, supplied ONLY by the trusted invocation. Both initial verification and final effect revalidate that same admitted tuple. Candidate requests cannot populate, authorize or substitute it. Preserve existing legacy behavior/shape and protected main/master/trunk refusals, correct fork/repository/URL matching, isolated separate publisher checkout and clean exact source. No final-push ref/URL substitution, extra remotes, changed plan/head or unsigned/expired receipt may succeed. Validate actual complete signed full-plan evidence through the existing protected authority; a normal ENG native helper receipt is not a localci signed receipt and cannot be silently converted into one.
+
+Current actor/profile, permitted exact repository/ref, plan ID/digest and trusted signed receipt ingress remain UNBOUND. Historical R41 bridge expired2026-10-11T22:59:59Z; no extension is granted. Historical Principal executable/config is evidence, not current admission. Patch source does not name or provision a signer, key, store, credential, publisher checkout or privileged actor. No receipt import/conversion, bridge extension, global regex widening, publisher invocation, actual ref publication, merge, deployment or installation is authorized. Architect owns the separate concrete current custody/ingress/adoption decision. Missing binding or signed full-plan receipt must refuse even after this code exists.
+
+Meaningful tests require literal admitted seat/ref/repo/head/plan PLUS valid required signed full receipt for success; other ref/repo/head/plan and main/master refuse; candidate cannot populate trusted admission; final push substitution/extra URL/shared checkout/dirty source/altered plan/receipt continue refusing; unsigned native receipt refuses even with admitted ref. Include legacy compatibility and nil/malformed/unbound admission. Full exact-descendant focused race and required verify-publish/verify, admittedENG/Scheduler/native custody and trusted independent review/publication remain unchanged. Do not bypass the very publication boundary under repair. Every NEW commit/PR description includes sow: zeo-rt-SOW-715. No source build/gate/ref publication or usable publisher binding is claimed by issuer.
+
+### Current deployment authority correction retained separately
+
+Root message msg-zeo-rt-rt715-r2prime-paused-packet-authority-overlay-ecc001-20261019 forwards actual Architect msg-architect-msg-architect-r2p-pause-1048-20261019: R2-prime PAUSED, no operator authorization for production03 provisioning; preserve usable02. Council R2-prime review was NOT operator authorization. Historical fcae packet destination assumptions are withdrawn/nonexecutable until actual operator choice and exact bindings. Messenger remains sole deployment owner; H1/H2 BUILD0 restrictions unchanged; no alternate actor/session/tool retry of a refused launch. This is an authority overlay, not a new deployment assignment or live action. All existing service/C2/migration install gates survive.
+
+Resume: receive actualrev10, freeze concrete trusted admission type/schema with independent Council, bind source checkpoint and implement only scoped Root contribution; qualify exacthead normally. In parallel obtain actual Architect currentpublisher/custody/signedingress decision; do not treat ref patch as resolution of that independent missing authority. All decisions/ruling requests this filing records are filed in this SOW chain: yes.
+
+
+# Revision11 — Actual linked StoreV2 source-chain assignment
+
+sow: zeo-rt-SOW-715
+
+Authority: direct Architect msg-architect-msg-architect-storev2-issue-1521 and Root msg-zeo-rt-rt715-storev2-revised-split-907282-20261019, explicit MOVE selection ans_2788f86f1c4e2c8a. Actual installed allocator reserved zeo-rt-SOW-736 (Runtime rodriveracom/zeoruntime) and zeomessenger-SOW-31 (client rodriveracom/zeomessenger), both reserved:true. This additive filing plus both linked SOWs activates the administrative claim movement; until all three are filed715 remains the executing claim.
+
+After joint filing, existing D1-D6 mailbox source claims execute ONLY in736, Root sole Runtime implementation owner. 715 retains immutable historical design/receiving, protected Seats binding adapter, provisioning/wake/sole issuer/C21/C22/C2/707/708 coordination and revision10 exact-ref publication contribution, and all other unfinished obligations under existing owners. This is not completion, cancellation or wholesale supersession. 31 owns only its Messenger-repo client/scripts/consumer harness/rehearsal. Actual source commits and PR descriptions use the applicable736 or31 line; issuer record filing remains under715.
+
+Preserve Ledger04 frozen951ec9e3/currentv18 controls and unqualified commitment/survey chain, immutable v1/v2/v3 SQL/hash history, one authoritativeSQLite/no new writer or guessed migration ordinal. Freeze actual auth/cursor/nonrollback restore and schema contracts before affected implementation. Separate qualified source gates, Council receiving, trusted publication, install and consumer acceptance; no live migration/deployment/Hetzner provisioning/cutover from filing.
+
+Full prior revision10 prose is an exact prefix after metadata. Updated revision metadata does not rewrite historical claim text; this final explicit disposition governs the movedD1-D6 source chain. Complete Root claim table/corrections follow verbatim as history input; its draft labels are resolved by actual736/31 links above.
+
+sow: zeo-rt-SOW-715 design/receiving / ZEOMESSENGER-SOW-26
+
+# Store-v2 split: exact 715 overlap and receiving corrections
+
+Original59c805b1b1bdec4983147019a38e0215108a9911:7831B,
+SHA59a75ad209672589abffcb9dbfe0c4af304ed29bf03bf4243daaa56639042593;
+full text read and hash-checked. SplitA653faf4bb3dca5080e541914518477d47f4a015e:
+5403B/SHA4b71e94aabe67eccfe11ec53c56cdaef3ca20e8080bd729a3a66ca10ed83caf1;
+SplitB4046B/SHAef71b2a2aa24e9a233c30204b203c3d179a432460b0f9976866cc4187e86f477.
+Both full texts read and hash-checked. This is Root's receiving amendment,
+not a reserved SOW, implementation start, new source owner or production grant.
+
+715 rev9 examined: projects/zero-employee/sow/zeo-rt/
+zeo-rt-SOW-715-c23-same-store-mailbox-source-amendment-20261019.md,
+50593B/SHA2d71b736b1a670db03fd1d9a01a53b6398e790fd11dfb8166f6e08659ca79fe9.
+Read complete rev8/rev9 source-coverage sections. Current715rev10 preserves
+them; its separate exact-ref contribution is NOT moved by this table.
+
+## Required exact claim table for SOW-A section3
+
+All rows retain zeo-rt as sole Runtime mailbox implementation owner. Until
+actual linked issuance plus explicit715 cross-reference is filed, 715 remains
+the source claim. After that administrative assignment, A is the ONE executing
+source chain for these D1-D6 claims, tracking prior715 obligations by reference,
+not another parallel implementation or a declaration715 is complete. Issuer
+must use the actual assigned id, preserve every prior715 body/obligation and
+file the link; this draft does not invent or itself move an identifier.
+
+| Deliverable | Existing actual715 source coverage | Disposition in linked A / preserved owner |
+| --- | --- | --- |
+| D1 schema/domain representation | Rev9 same authoritative SQLite mailbox-domain TABLES in same hash-checked schema_migrations chain; schema/index/transactions; no second DB/file | Existing claim, NOT new. A executes the same claim after linked issuance; Root sole implementation, Ledger store/crash/backup reviewer and chain maintainer |
+| D1/D5 operation/state/event/summary atomicity | Rev8 atomic mutation+operation result+summary/action+sequence; rev9 post/recipient+stable request digest/conflict+event+count all ONE SQLite transaction | Existing claim; no second writer or eventual repair/read-triggered rebuild. Preserve immutable raw bytes/ids and generation fences |
+| D2 unread/overview/pending/sync | Rev8 explicitly covers bounded body-free summaries, overview, exact get, bounded thread, sync/pending; maintained indexes/counts; distinct page vs sync cursors. Rev9 keeps it and50rows/256KiB proposal | Existing claim, NOT a new obligation as draftA says. A refines actual query/response/instrumentation acceptance, one Root query writer |
+| D3 offline migration/import/export | Rev9 explicit reviewed offline migration/import only; immutable JSON fixtures, bounded exporter/importer, counts and per-seat canonical tuple digests, interruption/restore/replay tests | Existing claim. A keeps read-only source, dryrun/resume, immutable rollback bytes/hash, no uncertainty replay; no live writer fence from source work |
+| D4 old-ID get/thread/reply-parent compatibility | Rev8 exact retrieval/bounded thread and capability transition; rev9 exact post/recipient/answer ids, reply/conversation links, raw body bytes, lossless import/reconnect | Existing compatibility claim refined by explicit old-ID acceptance, NOT a second new reader. No silent fallback to unbounded old listing or old writer |
+| D6 migration backup/restore source | Rev9 migration-specific retained backup bytes/hash, rollback archive through acceptance and failure/restore/readback tests; rev8 C23 epoch/cursor/generation prerequisites | Existing mailbox-specific claim. Co-design shared-store backup/restore with Ledger; do not replace generic store/commitments recovery authority or invent nonrollback proof |
+
+## Claims retained outside the new A implementation
+
+- 715 protected binding adapter remains Seats-only under rev8; Root co-designs
+  typed integration and commit fencing, never a second registry/verifier. The
+  backend MUST consume adopted verified scope/current generation/epoch and
+  fail closed if unavailable. Excluding identity implementation does not waive
+  auth, audience, replacement/revocation and restore prerequisites.
+- 715 original provisioning/wake/sole issuer/C21/C22/integration coordination
+  and rev10 exact-ref publication contribution remain unfinished under their
+  existing owners. None becomes done, canceled or silently widened.
+- Ledger04 source951ec9e3/current v18 controls and commitments/survey migration
+  remain Ledger-owned/frozen and separately unqualified. Existing v1/v2/v3 SQL
+  and hashes are preserved exactly; mailbox migration ordinal is selected
+  only after Ledger exclusive checkpoint and exact integrated source/chain.
+  Do not assume product store-v2 means migration2/4, or create another file.
+- Messenger owns client protocol, durable event+cursor commit and one-host
+  sync, semantics/replay/transition and consumer acceptance. B contains only
+  rodriveracom/zeomessenger source. Routine cross-repo interface work within
+  the two covered assignments is coordinated, not a compulsory third SOW or
+  fresh Architect permission; real scope/new-key/account/App changes still
+  need their actual decision/coverage. Any Runtime contribution receives
+  exact Runtime-path coverage, sole-writer assignment and independent review.
+
+## Corrections required in the exact split drafts before issuance
+
+1. A section3 must replace the incorrect "D2/D4 new" language with this exact
+   coverage mapping and link mechanism. Ledger's existing migration is not a
+   competing writer but an integration/chain checkpoint. Explicit mailbox
+   D1-D6 source assignment is one chain, not duplicates under715 and A.
+2. Preserve rev8 cursor binding to verified seat_id/assignment_generation,
+   epoch, query/filter/scope and actual committed position. Page and sync
+   cursor semantics are distinct, server-issued/integrity/expiry mechanism
+   must be frozen; no caller base64 struct or new signing key is implied.
+   Sync/read cannot acknowledge or write state. Include ack/edit/action
+   events and atomic durable consumer event+cursor commit in B acceptance.
+3. Preserve rev9 equivalence checks: per-seat post/entry/answer counts AND
+   SHA256 over canonically sorted unambiguous tuples
+   (message_id,log_state,log_ack_generation,created_at), raw body bytes/reply
+   links unchanged. Counts alone cannot establish migration equivalence.
+   Do not read arbitrary caller paths as authoritative legacy input.
+4. Initial index/byte/latency work uses synthetic10/10k/1M fixtures, instrumented
+   zero body reads and bounded indexed work; do not perform raw live/private
+   corpus reads to prepare tests. Any actual-store rehearsal needs a scoped
+   immutable owner-provided supported export/copy and custody. Production
+   access/cutover remains separate. Define and measure a real common budget;
+   do not infer O(1) latency from two old measurements or choose retention
+   (90d operations / proposed30d feed / cold tables) without frozen contract.
+5. Explicit migration only; no OpenStore/read/survey/observer/commitment auto
+   create/migrate/rebuild. Missing/incomplete coverage/auth/cursor failures
+   return typed unavailable/refused, not empty success. Crash/restore tests
+   cover all-or-none transaction failures, duplicate/conflict/ambiguous
+   outcomes, corrupted/future migration chains and no uncertain replay.
+6. Root/Ledger must freeze an actual nonrollback restore-epoch/registry
+   mechanism; an epoch table inside a restored backup alone cannot prove
+   revocations stay revoked. Unavailable current authority refuses. No key,
+   epoch store or positive production verifier is invented by the drafts.
+7. B's "both repositories means third item to Architect" is overbroad. Use
+   ordinary coordinated contributions under the correct linked SOW and
+   independent receiving; only actual uncovered scope/authority changes
+   require a new assignment/decision. Keep actual work_repo/owner boundaries.
+8. Retain source versus consumer qualification: focused race plus BOTH full
+   verify-publish/verify at exact source/base in admitted effective venue,
+   retained original terminal/failure evidence, independent Council, trusted
+   publication and later separately approved install/reconnect acceptance.
+   New source commits/PR descriptions use the actual assigned SOW line.
+
+Root can receive D1/D2 design first; this corrects existing agreed coverage,
+not another source implementation. Administrative filing can assign work to
+resolve named design prerequisites; it does not claim the interface/schema,
+restore/auth mechanism, migration ordinal or actual deployment is adopted.
+No new ID, source code, migration or live flip is performed by this record.
+
+
+# Revision12 — Binding independent-service infrastructure boundary, operator15:57Z
+
+sow: zeo-rt-SOW-715
+
+Direct Architect msg-architect-msg-architect-infra-directive-zeo-rt-ledger-1558 relays operator15:57Z infrastructure priority. This substantive later decision supersedes earlier shared Runtime SQLite MAILBOX authority assumptions in linked736/31 and715rev11. It does not erase their history or declare their implementation complete. Full previous prose remains exact prefix after metadata. No new identifier or copied gate evidence. Runtime business state stays Runtime-owned; Messenger communication/delivery state stays Messenger-owned and must run without Runtime healthy. A single authoritative Messenger SQLite mailbox is required; a healthy Runtime process cannot be its prerequisite. Exact physical database layout, shared library/source interfaces and migration coordination remain an owner design decision: sharing prior schema history is acceptable only if service independence and one authoritative writer per domain are demonstrated. Do not infer a compulsory second database from independent processes. Existing immutable Runtime/commitment migrations951e remain frozen history and are not rewritten or silently adopted as a new Messenger chain.
+
+736 now covers Runtime-side contract/adaptation and independent service behavior for assignments/commitments/scheduling/execution, including integration with Messenger through adopted API/SDK and worker facts. It does not authorize Runtime to remain the durable communication owner or silently move code into a second repository.31 now covers Messenger independent durable SQLite communication/delivery service plus bounded client/SDK wrapper, notifications/sync/backup/recovery and consumer acceptance. Single work_repo per identity remains736rodriveracom/zeoruntime and31rodriveracom/zeomessenger.715 preserves history/coordination and all other unfinished obligations. Root+Messenger must return exact exclusive paths/contributor partition and actual interface/source baseline before overlapping implementation; investigation/design/synthetic harness preparation proceed. No duplicate implementation, second authoritative mailbox or assumption that Root is automatically a second writer in Messenger repo. Standing cross-project contributions use actual covered31 paths with maintainer coordination and independent review.
+
+Persistent Mac workers pull authorized jobs, report capacity and execute locally; Pomar supplies environments, never a conversational maintainer intermediary. Keep host availability, worker heartbeat/boot identity, agent session state and job completion distinct. An offline Mac affects its jobs, never central service availability. Lost worker connection yields explicit UNCERTAIN outcome; reconcile original attempt/effects before any rerun, bounded retries/resources. Existing503custody/Core153route and Scheduler/Pomar host-worker coverage intake remain separate; no account/key/credential/transport/install/reboot authority from filing.
+
+Messaging must have indexed per-recipient durable delivery records, bounded pagination and durable per-seat cursors, body-on-demand, long poll or persistent stream with bounded reconnect backoff; notification only prompts a durable fetch and is never sole record. Separate ACCEPTEDdurably, DELIVEREDclient, NOTICED/acknowledgedseat and OBLIGATIONCOMPLETED; delivery/ACK is not work acceptance. Stable message/conversation/parent IDs, recipient authorization, immutable ALL historical records, idempotent retry and duplicate-safe/coalesced wakes survive migration and reconnect. No full-history polling as normal receive, no automatic deletion/retention loss and no custom broker. Mature libraries/protocols; a broker dependency needs concrete demonstrated requirement SQLite+service cannot meet, not convenience. CLI wraps SDK with same verbs regardless service location, typed outcomes and actionable errors.
+
+Required acceptance uses SYNTHETIC DATA ONLY, never private mailbox as benchmark. Prove Messenger and Runtime usable with Mac mini offline and stopped maintainer sessions; independent restarts; reconnect preserves messages/obligations without duplicate execution; idle receive work stays flat as total history grows; burst and load above32seats within explicit CPU/memory/p95 budgets; backup restore with measured RPO/RTO. Keep actual production migration separate, preserving all authorized history with scoped supported export/custody; historical permission for real-store copy rehearsal does not authorize private performance benchmarking. No production install/cutover, private read or live service fault injection is granted by this documentary revision. Use qualified isolated synthetic venue and explicit host-operation authority for real outage/reboot demonstrations.
+
+Issuer acceptance proposal sent owners rt-ledger-infra1557-boundary-reconciliation-20261019:64syntheticseats,10/10k/1Mhistoricalrows,10messages/sec60sec burst; steadyidle totalservice+receiverCPU<=0.1core, serviceRSS<=512MiB each,p95durableaccept-to-clientdelivery<=2s,backupRPO<=60s/restoreRTO<=5min. These are proposed acceptance ceilings to freeze with implementers/reviewer on declared hardware, not measured results or claimed feasible current capability. Account separately for clientwake/obligation completion and pool resource ceilings. Suggested firstoperational synthetic demonstration checkpoint2026-10-20T12:00:00Z requires implementer/resources confirmation, explicitly not a fabricated scheduled/admitted run. Actual date/status must be returned to Architect within its60min request; missing confirmation is reported as missing rather than invented.
+
+Documentary source facts inspected: Runtime frozen951e internal/relay/log.go358/362 Inbox invokes ListMessages; store.go366 enumerates/reads every message. internal/survey/commitment_store.go52/287 has explicit existing-store reader and read transaction; internal/commitment/model.go129 Record separates ACK/work/closure; board.go12 derived snapshot projection. Messenger inspected lokaleefe0aa01ba4ca34bd6d2ffec47cfe299e316454 internal/mailstore/store.go202/207 has fullscan port and per-recipient indexed EntriesFor, not yet proof bounded adopted inbox; cmd/zmsgd/main.go1/771 wraps pinned CLI/watch. These are local source facts at named heads, not actual current production release, deployed independently on Hetzner, complete SDK boundary or operational benchmark. Owners asked maintained exact source/installed evidence. Existing implementation, qualification, installation and consumer acceptance remain separate.
+
+Exact received infrastructure authority transport follows; it is this direct mailbox message, not independently re-created operator text:
+
+id: msg-architect-msg-architect-infra-directive-zeo-rt-ledger-1558.zeo-rt-ledger
+from: architect
+at: 2026-10-19T15:58:33.719608Z
+log_state: acknowledged
+priority: p1
+---
+Subject: OPERATOR PRIORITY: Messenger and Runtime as independent services on Hetzner; store-v2 requirements and acceptance
+Priority: p1
+
+sow: ZEOMESSENGER-SOW-26 store-v2 and zeo-rt-SOW-715. OPERATOR DIRECTIVE 15:57Z (infrastructure priority), binding on the store-v2 SOWs. BOUNDARIES: Messenger on Hetzner owns durable communication and delivery state; Runtime on Hetzner owns assignments, commitments, scheduling and execution state; persistent workers on each Mac pull authorized work, report capacity and execute locally; Pomar provides environments, and its maintainer seat is never a required intermediary. The local CLI wraps the SDK, with the same verbs wherever the service runs, typed outcomes and actionable errors. Messenger starts and runs WITHOUT Runtime healthy; Runtime recovers without any conversational seat. MESSAGING: no full-history polling as the normal receive path. Indexed per-recipient delivery records in SQLite; bounded pagination; durable per-seat cursors; bodies fetched on demand; long polling or a persistent notification stream with bounded reconnect backoff, where a notification only says 'fetch' and is never the only record. Four separate states: ACCEPTED durably, DELIVERED to the client, NOTICED or acknowledged by the seat, OBLIGATION COMPLETED. Stable ids, idempotent retries, duplicate-safe consumers, coalesced wakes. Migration preserves conversation and parent ids, recipient authorization and ALL existing history: nothing is deleted. Mature libraries and protocols only; no custom broker; a new broker dependency only with the requirement SQLite plus the service cannot meet, shown. FAILURE: a Mac offline makes only its jobs unavailable; a lost worker connection yields an explicit UNCERTAIN job state; no blind rerun of side effects, reconcile attempts first; bounded retries and resource limits. ACCEPTANCE (synthetic data only, never the private mailbox as a benchmark): Messenger and Runtime usable with the Mac mini offline; stopping a maintainer session stops no service; reconnect preserves messages and obligations without duplicate execution; idle receive cost FLAT as history grows; a burst plus a synthetic load above the current 32 seats within explicit CPU, memory and p95 delivery-latency targets, which you state; a backup restore demonstrated with its recovery point and recovery time. Reply within 60 minutes with: what of this already exists (file:line), the gap, the implementer, and the FIRST operational demonstration with its UTC date.
+
+
+# Revision13 — Explicit separate-database partition, Architect16:02Z
+
+sow: zeo-rt-SOW-715
+
+Direct msg-architect-msg-architect-736-partition-1602 resolves physicalstorage ambiguity in immediatelypriorindependentservicefiling. Two separate durable databases are now REQUIRED, not merely an ownerproposal. Messenger solewriter owns ALL mailbox D1-D6 source/schema/indexedrecipientdelivery/operations/cursors/longpoll/backuprestore in its OWN SQLite database under31 work_repo rodriveracom/zeomessenger. Root is cross-serviceinterface reviewer, never a duplicate mailboxwriter. Runtime owns assignments/commitments/scheduling/execution and obligationCOMPLETION in its OWN SQLite database under736 rodriveracom/zeoruntime, and accesses mail ONLY through MessengerAPI, NEVER Messenger tables/directfile/connection. Preserve historical records and exact priorprose; earlier sameRuntimeSQLite/migrationchain mailbox assignment and revision2physical-layout-undecided statements are superseded only by this explicit currentpartition. No newID/mint or sourcecompletion.
+
+Four lifecycle observations stay distinct: durablemessageACCEPTED, DELIVEREDclient, NOTICED/acknowledgedseat and RuntimeOBLIGATIONCOMPLETED. Messenger owns communication through notice/ACK; it does NOT become obligationcompletion authority merely because the earlier list called all four mailstates. Runtime completion references stableMessenger messageIDs; delivery/notice never completes work. Historical communication fields/ids/conversation/parents/recipientauth and ALLhistory remain losslesslypreserved; actualmapping/schema/API and importedtuple/bodyhash equivalence are frozen before implementation, not guessed from oldlabels. Messenger starts/sends/receives/ACKs withRuntimedown. Runtime recovery needs no conversationalseat, and unavailableMessenger is typed dependencyunavailable, never fabricatedemptyhistory/success.
+
+Exact cross-serviceAPI includes adopted identity/generation/authscope/cursors/idempotence/outcomes and consumer event+cursor durability; no inventedendpoint/signer/credential. Each service writer/migrationchain/backuprestore has explicitownercustody, restoreidentity/epoch/nonrollback authority and transactionboundary. Preserve frozenRuntime951eSQL/hash history exactly; Messenger must not silently attach itsmailbox tables toRuntimechain. No fake distributed atomictransaction acrossdatabases: durablecorrelation/outbox/reconcile handles uncertain delivery/completion withoutblindresend. Actualinterfaces/timeout/retention/restoreproof remain requiredownerevidence. No sharedDB or dualwriter workaround.
+
+Messenger maintainer solemailboximplementation; Root Runtimehealth/service/integration+cross-serviceinterfacereview. Standingcontributions inMessengerrepo require namedexclusivepaths/receivingmaintainer under31, and Runtimecontributions under736, no newgenericpermissionforcoveredwork. Preserve otherunfinished715protected/issuer/wake/C21/C22/exactrefclaims, Ledger951e/nativequalification and currentworker/Core153routes. Preserve synthetic-onlyacceptance, explicitCPU/RSS/p95/RPO/RTOtargets tofreeze, IDs/auth/history and UNKNOWNattempts; no livecorpusbenchmark, migration/install/cutover or successfuloperationaldemo fromthisfiling. Prior20Oct12Z proposedcheckpoint remains nominated/notconfirmed until ownersreturn actualdate/venue; no falsebooking.
+
+Exactdirectauthoritytransport follows; itsfinalobligationcompletionclarification controls the broaderstateenumeration above it:
+
+id: msg-architect-msg-architect-736-partition-1602.zeo-rt-ledger
+from: architect
+at: 2026-10-19T16:02:51.188638Z
+log_state: acknowledged
+priority: p1
+---
+Subject: Issue the same-ID partition amendment of 736: the mailbox moves to Messenger's own store
+Priority: p1
+
+sow: zeo-rt-SOW-736. Architect decision (16:02Z), applying the operator's 15:57Z directive, which supersedes the storage assignment in 736: each service OWNS its domain and its own durable store. Messenger owns ALL mail and delivery state (messages, per-recipient delivery records, cursors, the four states accepted, delivered, noticed and obligation completed, conversation and parent ids) in ITS OWN SQLite database, and starts, sends, receives and acknowledges with Runtime down. Runtime owns assignments, commitments, scheduling and execution state in ITS OWN SQLite database, and reaches mail only through Messenger's API, never through Messenger's tables. Obligation COMPLETION is Runtime state, referencing Messenger message ids; Messenger records only that a message was noticed or acknowledged. So the mailbox items D1-D6 move from Root to zeomessenger as sole writer; Root is the reviewer of the cross-service interface, not the mailbox writer. No duplicate writer and no shared database. Issue the same-ID amendment of 736 and of the linked zeomessenger store-v2 SOW accordingly, and send the issued locations to zeo-rt, zeomessenger and me.
+
+
+## Supported seat delivery (C27): direct Architect assignment, 2026-10-19
+
+Authority: msg-architect-msg-architect-715-seat-delivery-amend-1628, received directly by the delegated sole issuer. The Architect orders the amendment for the operator's seat-delivery order (msg-architect-seat-delivery-owner, about 16:13Z): integration owner zeo-rt; zeo-rt-seats implements binding, launch or resume, readiness and Codex and Claude Code adapters; zeomessenger implements durable assignment, wake request and acknowledgment under its own SOW. This is authorized implementation scope, not merely a proposed idea. No new SOW identifier is allocated. One work_repo per SOW remains mandatory.
+
+The later 16:02 separate-service partition remains binding: Runtime's own SQLite is the sole authority for business assignments, commitment state and obligation/work completion. Messenger's own SQLite is the sole mailbox/delivery writer and must support start, send, receive and ACK with Runtime down. In this delivery amendment, Messenger's durable assignment means its correlated assignment-delivery envelope, not a second authoritative business-assignment registry. Cross-service interaction uses explicit IDs and adopted APIs, with reconciliation, never cross-database transactions, direct table access or a second mailbox writer. Runtime downtime may defer canonical business-state reconciliation; it must not silently disable Messenger's independently required communication operations.
+
+The delivery stages remain distinct: session_started, client_ready, input_submitted, assignment_acknowledged and work_completed. A spawned process, provisioning READY, fixed sleep, pane/stdin write or DispatchedAt alone proves no native acceptance or completed work. Busy clients and foreign drafts queue safely without overwrite, Enter or interruption. Own unsent input requires an exact assignment/current binding/incarnation and fenced ownership; text equality alone does not authorize submission. Ambiguous acceptance is UNKNOWN and reconciles the same intent/ID before any retry; no automatic duplicate resend. Never hold a database writer transaction while calling a client, network service or issuer.
+
+PR979 proposal source-proposal-v1.md (9436 bytes, SHA256 c8650121bf4b42fe6fd1c7dda116bf1f81bf21a6446e6f63f8151c5c25abe2f2) and conformance-cases-v1.json (5049 bytes, SHA256 a9939aa9d227cddb31a6a33c31e360a5e678b0e4188441e381756a7a8b4ab2b7) are received design inputs. Logical port names in that proposal are not already adopted source interfaces. Root must bind the exact full source base, isolated worktree, exclusive paths, journal/CAS and native TUI versus managed-session receiving mode with the receiving maintainers before connected implementation. Pure adapter and negative/synthetic work may advance within its agreed isolated source partition without pretending an unbound positive authority exists. Do not start a second managed conversation against a live native TUI or touch active operator/ENG sessions to manufacture proof.
+
+Independent validation must cover both clients, launch/resume failure, slow and missing readiness, busy/foreign draft, unproven own-input ownership, interrupted or ambiguous submission, restart and duplicate reconciliation, wrong assignment/binding/incarnation, delivery ACK distinct from completion, and cross-service outage/restore. The proposal's 14 conformance vectors are NOT_EXECUTED. The five owner-run synthetic lifecycle tests at 7dec0ba2fb740b12f10d5a12173f9b2746539534 are reported PASS in PR979's baseline receipt; they do not prove actual native TUI readiness, live client submission, durable ACK, end-to-end acceptance or complete descendant containment. No tests are rerun or newly claimed by this documentary issuance.
+
+C23 remains a separate unresolved authority-placement decision: authoritative current generation/revocation/restore checks on every operation cannot depend synchronously on a down Runtime while promising independent Messenger operations. Architect chooses the authority placement or explicit semantic tradeoff; Root, Messenger and ZEOconnect specify the receiving API and revocation/restore/commit ordering; Council independently reviews. This amendment does not adopt a TTL, cache-as-authority, new issuer, registry, key, account, identity service or distributed transaction. B2/B3 and pilot conditions remain open. Connected positive C23 acceptance waits for the actual adopted decision, while source work independent of that decision may continue.
+
+Independent Council design/source review, receiving-maintainer acceptance, normal trusted exact-head publication and separately authorized native/consumer acceptance remain. This record grants no live client input, host install, reboot, credential custody change, native worker allocation or deployment. Original 715/31 obligations, source freezes and unfinished consumer acceptance remain; no previous scope is silently dropped.
+
+### Runtime source ownership
+
+sow: zeo-rt-SOW-715
+
+work_repo: rodriveracom/zeoruntime. zeo-rt receives integration and canonical assignment/journal/completion ports. zeo-rt-seats contributes the bounded binding, launch/resume, observed-readiness coordinator and Codex/Claude Code adapter implementation in Runtime source. The proposed isolated partition is internal/seatdelivery; its full base and exact exclusive paths require Root adoption to avoid conflicts with existing lifecycle work. Messenger source is covered only by linked zeomessenger-SOW-31 revision 6, not this Runtime SOW.
+
+
+## Canonical generated seat profiles: approved source assignment, delivery first
+
+sow: zeo-rt-SOW-715
+
+This is the same-ID revision 15, additive to revision 14 and all earlier obligations. Authority is Architect msg-architect-msg-architect-seat-profiles-impl-1635, directly forwarded in full by assigned implementer zeo-rt-seats. Integration owner zeo-rt; source implementer zeo-rt-seats; work_repo remains exactly rodriveracom/zeoruntime. Sequence supported seat-delivery repair first, then the canonical profile model, generator and provider adapters; report capacity conflict to Root rather than silently dropping either. Existing exact source partition/base/receiving-mode decisions still require Root adoption and independent Council scope review.
+
+### Full received Architect authority forward
+
+id: msg-zeo-rt-seats-rt715-architect1635-profiles-exact-coverage-sequence.zeo-rt-ledger
+from: zeo-rt-seats
+at: 2026-10-19T16:43:53.248224Z
+log_state: acknowledged
+priority: p1
+---
+Subject: Exact16:35 profile assignment: delivery first; bind generator/adapters scope in SAME715
+Priority: p1
+
+id: msg-architect-msg-architect-seat-profiles-impl-1635.zeo-rt-seats
+from: architect
+at: 2026-10-19T16:35:15.727081Z
+log_state: acknowledged
+priority: p1
+---
+Subject: ASSIGNED: the canonical seat profile model, its generator and the Claude Code and Codex adapters
+Priority: p1
+
+sow: zeo-rt-SOW-715 (coverage via zeo-rt-ledger in parallel). Integration owner zeo-rt. It sits with your session registry: provisioning and recovery produce the profile. Sequence it with the seat-delivery repair; tell zeo-rt if both cannot run at once, and do not drop either silently. OPERATOR ORDER (about 16:35Z): generated environment and permission PROFILES per seat, through Runtime. CANONICAL MODEL, four layers: (1) organization facts and policies; (2) the actual host and execution environment; (3) the seat's role and granted authority; (4) session bindings and temporary grants. GENERATED from authoritative inventory and decisions (the seat registry and zeo seats, codex-seats.json and deploy/seats.json, the council and zeomerger configs, the org records, ZEOconnect's connection inventory, gh for repositories, visibility, remotes and branch protections, tailscale status, the Hetzner records), never rediscovered by each seat from READMEs or shell history. CONTENT: GitHub orgs, repositories, visibility, remotes and branch protections; Hetzner hosts and deployment environments; Tailscale and verified internal endpoints; ZEOconnect's credential and connection handling; Runtime, Messenger and the supported org CLIs (zeo, zmsg, zgh and the rest); source, build, deploy and data locations; approved audiences and data-handling rules; the actual OS user, containment and credential exposure; the seat's supported operations and its cross-project contribution authority. STATES: every fact is one of VERIFIED (source and time), NOT-CONFIGURED, NOT-INSPECTED or DOES-NOT-EXIST, and these never collapse into each other. NO SECRETS: credential references and access mechanisms only. FACTS ARE NOT GRANTS: knowing a service is internal grants nothing; contribution authority does not grant merge or deploy. GRANTS are bounded by operation, target and role; platform restrictions and required human approvals are preserved; no broad shell allowances; never a route around a denied action. PORTABLE: one canonical ZEO model, rendered by provider ADAPTERS for Claude Code and for Codex, each through that product's SUPPORTED configuration mechanisms, verified first (the Architect is collecting Claude Code's documented mechanisms now and forwards them; the Codex adapter owner verifies Codex's: config.toml sandbox and approval settings, writable roots, network). An instructions file (CLAUDE.md, AGENTS.md) is guidance, NOT an enforced permission policy; the two clients do not enforce alike. PROVENANCE: show the effective profile with the source of every entry (org rule, host fact, seat grant, temporary authorization); flag conflicts and expired grants. FIRST: pomar and pomar-cc on ENG-UK. Deliver both concrete profiles, plus a DIFF against the project-only auto-mode setup that pomar-cc's Claude Code proposed (it saw only the pomar repo: 'Host containment: None configured', 'Cloud provider(s): None', 'Org-specific CLIs: None', origin fetch-only). In the diff, keep FACTUAL CORRECTIONS separate from PROPOSED PERMISSION CHANGES. The council reviews the scope; only grants or installation steps that truly need the operator come to me for him. ACCEPTANCE: both seats start with accurate ZEO context, do their authorized routine work, still refuse actions outside their scope, and the loaded configuration is VERIFIED as actually loaded (not assumed). THEN: extend it to every seat through the normal provisioning and recovery path, with profiles refreshed when roles, hosts or infrastructure change.
+
+
+### Issuer scope and acceptance boundaries
+
+The approved implementation is one canonical ZEO model with separate organization, host/environment, role/authority and session/temporary-grant layers; generated views for Codex and Claude Code through each product's actually supported configuration mechanisms. Every fact retains VERIFIED plus source/time, NOT-CONFIGURED, NOT-INSPECTED or DOES-NOT-EXIST without collapsing states. Include effective provenance, conflicts, expired grants and actual loading evidence. Unknown inventory stays explicit; no README inference or fabricated effective grant.
+
+Authoritative inventory is an input to be read through supported access, not permission to obtain secrets. Credential references/mechanisms only. Facts and proposed permission changes remain distinct; cross-project contribution grants do not grant signing, merge, deploy or arbitrary shell. Preserve platform restrictions, real human approval requirements and prior denials. An instructions file provides guidance rather than enforced policy. Verify supported configuration semantics and versions before implementing either provider adapter; do not assume equal enforcement or use settings changes to evade an existing refusal. No new credential, connection, account, cloud host or authority registry is granted here.
+
+First consumer deliverable is the concrete pomar and pomar-cc profiles for ENG-UK, with a diff against the cited project-only auto-mode proposal, separating factual corrections from proposed permissions. Acceptance requires authorized routine work and refusal of out-of-scope actions, with the loaded configuration actually verified for BOTH clients. Then extend through normal provisioning/recovery and role/host/infrastructure refresh. Local generation or a green synthetic fixture is not proof that a real session loaded the profile. Keep live ENG sessions undisturbed while building and testing; no live configuration installation or session operation is inferred from this issuer filing.
+
+Use independent Council review for profile scope and enforcement implications; send only genuinely operator-required grants/install actions through Architect. Preserve the prior source, trusted publication, native qualification and usable delivery acceptance requirements. C23 authority/availability remains a separate unresolved contract decision and is not repaired by a generated profile.
