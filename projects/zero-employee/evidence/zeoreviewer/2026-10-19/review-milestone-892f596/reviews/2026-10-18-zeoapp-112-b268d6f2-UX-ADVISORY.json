@@ -1,0 +1,113 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "source_sow": "zeoapp-SOW-33",
+  "kind": "UX_ADVISORY_ONLY",
+  "disposition": "P2_RECOVERY_VISIBILITY_CHANGE_REQUESTED",
+  "reviewed_at": "2026-10-18T23:45:23.014112+00:00",
+  "pr": "https://github.com/rodriveracom/zeoapp/pull/112",
+  "head": "b268d6f2f7408efc476423cd6b96c825c06e6ca3",
+  "review_packet_base": "d0a6014928677c44e5059e8fdeb43fe92d213c5c",
+  "live_PR_main_observed": "c0c2102e4770d11d93ba9e635e310e05b10900e5",
+  "source_draft": true,
+  "priority_authority": "Architect final ans_94615aee5c7a90f9: App112 UX first after7; thenrecords70,thenCreator39",
+  "scope": "Source/UX advisory delta requested by owner; Council retains C4/finalsource and known N1 native qualification. No unsigned PRverdict/SIGN.",
+  "artifacts": "Both oldaa5e packet and currentb268 bundle/manifest/staticlog/transport sums verified. Currentten source file hashes matchmanifest. Oldaa5e superseded for this UX review.",
+  "full_read_files": [
+    {
+      "path": "app/Operator/OperatorNewsletterEditorView.swift",
+      "lines": 331,
+      "bytes": 19982,
+      "sha256": "527eb61a2386c23ed89540d63ac26f251c58da0ad120b67cc98d61eee8e79bfe"
+    },
+    {
+      "path": "app/Operator/OperatorNewsletterSampleFeedbackView.swift",
+      "lines": 236,
+      "bytes": 13036,
+      "sha256": "5f44eecbf9eaade1367e8b41c927cd1aeeb1ac27147b0312afd2c78a2dc8a30a"
+    },
+    {
+      "path": "app/Operator/OperatorNewsletterFeedbackReceipt.swift",
+      "lines": 68,
+      "bytes": 3632,
+      "sha256": "74f353843f544eb2dc5a3780536cce0a3cc78d5c7b8aec7d219ebacfe20039d2"
+    },
+    {
+      "path": "app/Operator/OperatorNewsletterSampleRendering.swift",
+      "lines": 213,
+      "bytes": 11679,
+      "sha256": "e43ed906bf6f8e14581aea5f1e04df4a38e17feb171bf801e84e8f0b301a2c68"
+    },
+    {
+      "path": "app/Operator/OperatorNewsletterFeedbackExport.swift",
+      "lines": 133,
+      "bytes": 6894,
+      "sha256": "0745bd615b054196a65109816506b3eef79bd4089df2158cd40b4f64b9ec2212"
+    },
+    {
+      "path": "app/Operator/OperatorNewsletterFeedbackFiles.swift",
+      "lines": 89,
+      "bytes": 4490,
+      "sha256": "fbf1e121f99a77365d76856545c208c96898835a26483ffd4e0f46ed5ac28d93"
+    },
+    {
+      "path": "app/OperatorTests/OperatorNewsletterFeedbackExportTests.swift",
+      "lines": 163,
+      "bytes": 12694,
+      "sha256": "0b0249153fa61e6414d3ecc731f392717cbd5f8ecaae7446616572b8e69373c6"
+    },
+    {
+      "path": "docs/proposals/zeoapp-newsletter-roundtrip-20261018.md",
+      "lines": 145,
+      "bytes": 7932,
+      "sha256": "15ba9358c778779ce9f419239121aeba72d3c5295fc8d969c613c534cd5bbd1d"
+    }
+  ],
+  "full_read_scope_count": 8,
+  "not_full_source_review": "Makefile/CHANGELOG hashes verified only; ancillary gate/history files not semantically reviewed. Not allten files fullread and no fullPRverdict claimed.",
+  "repository_instructions_read": [
+    "AGENTS.md",
+    "CONTRIBUTING.md",
+    "DEVELOPMENT.md",
+    "SECURITY.md",
+    "ci/README.md"
+  ],
+  "own_bounded_checks": {
+    "source_diff_check_exit": 0,
+    "all_three_transport_sums_and_ten_manifest_source_digests": true,
+    "independent_Python_G6_fixture_sha256": "14e6da9f44ebfe180015e6c89cf5c75047e2789a4d4b3b26658e2179b5d44c70",
+    "G6_scope": "Recomputes the documented ASCII/slash/LF fixture in Python; does not execute Swift JSONEncoder/Decoder, validate allG6 cases, or close native N1"
+  },
+  "source_observations": [
+    "Entry is existing Newsletter->ReviewSAMPLE sheet; explicitSAMPLE title/binding and provenance warning; no imported approval or sending permission",
+    "Saved recovery freezes prepared fields before exact-byte export; errors retain content; unsavedfeedback prevents ordinarydismissal/targetreplacement in source",
+    "HTML displayed via SwiftUI Text as inert source; no WebKit resource/script execution path in this sheet",
+    "Advisoryreceipt mismatch visible; checkpoint and opaque/unverified timestamp wording explicit; only advisoryReceipt/notice change, not targetbinding or approvals",
+    "Approve and Permit sending are disabled with explicit proof/freshreadback/independentpermission reasons; actual addressed-response and approvalreadback still unimplemented",
+    "N2-N4 code additions reflect Council source notes; nativeN1 remains open; reviewer issues no independentC4closure"
+  ],
+  "findings": [
+    {
+      "id": "UX-F1",
+      "priority": "P2",
+      "path": "app/Operator/OperatorNewsletterSampleFeedbackView.swift",
+      "restore_line": 96,
+      "view_gate_line": 179,
+      "export_controls_line": 206,
+      "title": "Recovered feedback can be exported without displaying its retained text",
+      "trigger": "Save SAMPLE feedback recovery, close/restart sheet, restore the .zeofeedback archive",
+      "static_evidence": "Restore success sets prepared=request, rendering=nil and text=\"\". Entire feedback editor/content sits under if let rendering=review.rendering. The prepared-only branch contains Export retained feedback and Inspect owner receipt buttons, while the binding panel displays only target/renderdigest. No retained item text/anchor/kind or feedbackpayloadID/hash is shown after restore.",
+      "operator_effect": "Operator cannot inspect which saved feedback will be handed to Newsroom before re-exporting the retained request from this sheet. Exact-byte retention tests do not exercise this presentation path.",
+      "requested_change": "Show a read-only retained-feedback summary (original items anchor/kind/text, feedbackID and requestSHA) whenever prepared exists, including restore with no rendering. Keep original bytes immutable and export them without re-serialization; label missing rendering/provenance as now.",
+      "validation_needed": "At exact repaired head, restore a request with distinctive multiline feedback and verify visible retained item text/ID/hash plus byte-identical re-export; native/attended GUI check remains under proper owner venue.",
+      "finding_scope": "Source-control-flow UX finding, not an observed native GUI failure, C4 ruling or wholePR CHANGES verdict"
+    }
+  ],
+  "limits": [
+    "Native compilation/tests/fullmakeverify/GUI/connected/operator workflow NOT_RUN by reviewer",
+    "No screenshot of exactb268; old111images notborrowed",
+    "No candidate execution on credentialed reviewer venue, no newrunner/dependency/privateenvironment/permission grant",
+    "Not ready for an accepted desktop round trip: producerresponse/operatoraddressedconfirmation/admittedproofanddecisionreadback remain outstanding",
+    "No source installation, operatorapproval, transportauth, release or actualGmail/library acceptance"
+  ],
+  "next": "Owner addressUX-F1 at one newexacthead; Council retainsnativeN1 and finalC4/source decisions; Architect sequences operatorwindow."
+}
