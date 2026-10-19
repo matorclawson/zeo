@@ -4,7 +4,7 @@ created: "2026-10-18"
 done_when: make verify exits 0; python3 -m zeofetch.gmail --config "$ZEOFETCH_CONFIG" --store "$ZEOFETCH_STORE" exits 0 with state complete and inputs > 0; verified private summary balances listed = retained + skipped + outside_window and read_raw rehashes retained bytes. Interim authorization governs the first download; Runtime formalizes its evidence afterward.
 genre: sow
 issue_first: true
-last_head_sow_repo: ee79bdfa14bb5a7a0b87ddadb5521c81fb52a928
+last_head_sow_repo: 8bd60faaa3afed4dcbb17b6dc1b7f8fac5c929cf
 last_head_work_repo: 502f63bdae11cb276a597ec0da84ed38d92ba5a4
 last_host: matormini
 lifecycle: DESIGN-MEMO
@@ -16,7 +16,7 @@ restaufwand_unit: hours
 schema_rev: 17
 sow: zeofetch
 sow_repo: rodriveracom/org-zeroemployeeorg
-sow_worktree: /Volumes/ZeoWork/zeofetch/records-offline-admission
+sow_worktree: /Volumes/ZeoWork/zeofetch/records-full-live-handoff
 status: PROGRESS
 updated: "2026-10-19"
 work_repo: rodriveracom/zeofetch
@@ -666,3 +666,64 @@ Original failed-run artifact/evidence remain preserved. The completion reply is
 `ans_aaad2ae549c73862`. A concrete receiving-owner resolution/action for this
 hidden-markup exception was requested before any clean admission or conversion;
 no original sanitization or intake-guard bypass is authorized or performed.
+
+
+## Owner progress — normal live completion and full private custody handoff, 2026-10-19
+
+sow: zeofetch-SOW-01
+
+The original frozen run completed through the admitted normal caller at
+2026-10-19T10:56:16.932234Z, after one supported named renewal. It retained
+203 whole RFC822 messages / 26,477,336 bytes. Logical counts balance:
+listed204 = retained203 + skipped0 + outside_window1; duplicates0 and no
+next cursor. Every retained RAW was re-read and rehashed after the run.
+There are205 completed page checkpoints including the original offline page;
+204 genuinely subsequent LIVE page invocations completed, including two pages
+without retained RAW. Page counts are not logical input or HTTP counts.
+
+Source PR8 merged as rodriveracom/zeofetch@393940e8edf85aca3effb1606758ab129bba17fb
+from reviewed502f63b. The supported renewal rotated and durably published the
+owned pair once; there was no automatic renewal loop, 401 retry or direct-provider
+fallback. The original observation window remains
+2026-10-04T20:55:28.370603Z–2026-10-18T20:55:28.370603Z. Completion does not
+claim late-Sunday coverage. Original failed-result/refusal/manifest/artifact
+bytes remain unchanged. Historical serving release headers remain unavailable.
+
+The unused04:06Z authorization was never consumed and was explicitly cancelled
+by the Architect. This actual phase used the separate10:37Z authorization and
+ops' fresh exclusion, with a real held-pass confirmation before first live call.
+Terminal RESULT msg-zeofetch-zeofetch-online-terminal-RESULT-20261019T1056 is
+the release reference; no protected operation remains active. Expiry alone
+never authorizes release.
+
+All202 newly retained originals were published through the agreed neutral
+private custody route in11 bounded batches, 26,373,422 bytes. The previously
+received original accounts for the remaining103,914 bytes. Every exported
+payload inventory/hash/length/private permission was reverified after
+publication. Exact native provenance, namespace/membership, frozen-run,
+page-checkpoint and acquisition-manifest links remain private. Source originals
+remain durable. Publication is not receiver consumption or clean acceptance.
+
+The receiver reports a queued strict LIVE custody adapter at
+matorclawson/dt-library@d9d2212fba466bf9795b53f59721e459029f7174, owner gate
+110tests/65 intended-test kills PASS; independent receiving/security review
+and actual LIVE intake remain pending. No self-approval or privacy-head change
+is inferred. Its actual released0.25.2 replay of the original still reports
+converted/exception hidden_max_size1, clean transition false, no retained
+Markdown. The consumed0.25.2 temporary leaf was removed only after its explicit
+closure receipt and the durable source was rehashed. A separate fresh bounded
+global-context diagnostic export awaits its own receipt; old lifetimes are
+not reused. Zeocore is the sole diagnostic/schema implementation claimant
+pending real target coverage; our producer fields/vectors have been received.
+
+The source acquisition outcome is complete; this SOW stays PROGRESS until the
+usable verified receiving handoff is accepted. Remaining work: independent
+receiving review, native validation/dedup/intake/conversion/audit and explicit
+clean or exception disposition, then per-export closure/cleanup. Library
+privacy/rights/serving and newsroom acceptance are separate, never inferred.
+
+Evidence: projects/zeofetch/evidence/normal-live-run-20261019/run-outcome.json
+and handoff-outcome.json. These records contain no RAW/body/credentials,
+provider/account/binding identities or private export paths/refs. This is a
+queued draft after frozen records PR952, not an authorized refresh of that
+review head or a second open PR.
