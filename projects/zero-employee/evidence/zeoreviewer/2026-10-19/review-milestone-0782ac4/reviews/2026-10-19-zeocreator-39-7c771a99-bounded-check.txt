@@ -1,0 +1,23 @@
+# sow: zeoreviewer-SOW-01
+import json,hashlib,subprocess,sys
+from pathlib import Path
+from datetime import UTC,datetime
+import rfc8785
+from zeo_creator.contracts.rubric import ReviewRubric,RubricEvaluation,RubricScorecard
+from zeo_creator.capabilities.evaluate_rubric import EvaluateRubricRequest,EvaluateRubricResponse
+from zeo_creator.registry import capability_manifests
+p=Path('/Volumes/ZeoWork/tmp/zeoreviewer/creator39-7c771a99'); t=p.parent
+assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=p,text=True).strip()=='7c771a9919f35bfe26e166dd1a389ae6e8cf4552'
+a={json.dumps(x['id'],sort_keys=True):x for x in json.loads((t/'creator39-base-manifests.json').read_text())};b={json.dumps(x['id'],sort_keys=True):x for x in json.loads((t/'creator39-repair-manifests.json').read_text())}
+assert len(a)==29 and len(b)==30 and len(set(b)-set(a))==1 and 'evaluate_rubric' in next(iter(set(b)-set(a)))
+assert all(a[k]==b[k] for k in a)
+assert not subprocess.check_output(['git','diff','6b509e5b','HEAD','--','src/zeo_creator/provider.py','pyproject.toml','uv.lock','.github'],cwd=p)
+cat=json.loads((p/'src/zeo_creator/schemas/catalog.json').read_text())
+for n,c in [('review-rubric',ReviewRubric),('rubric-evaluation',RubricEvaluation),('rubric-scorecard',RubricScorecard)]:
+ f=n+'.v1.schema.json';d=json.loads((p/'reference/schemas'/f).read_text());assert d==c.model_json_schema()
+ assert next(x['schema_digest'] for x in cat['contracts'] if x['filename']==f)=='sha256:'+hashlib.sha256(rfc8785.dumps(d)).hexdigest()
+for n,c in [('request',EvaluateRubricRequest),('response',EvaluateRubricResponse)]:
+ assert json.loads((p/f'reference/schemas/creator_evaluate_rubric.{n}.schema.json').read_text())==c.model_json_schema()
+subprocess.run(['git','diff','--check','6b509e5b','HEAD'],cwd=p,check=True)
+assert not subprocess.check_output(['git','status','--porcelain'],cwd=p)
+print(json.dumps({'sow':'zeoreviewer-SOW-01','at':datetime.now(UTC).isoformat(),'head':'7c771a9919f35bfe26e166dd1a389ae6e8cf4552','common_manifests_exact':29,'added':['creator.evaluate_rubric@1.0.0'],'removed':[],'provider_dependencies_workflows_unchanged':True,'schemas_match_models':5,'catalog_new_contract_jcs_hashes':3,'diff_check':0,'working_tree':'clean','python':sys.version,'scope':'Static offline metadata only; no Runtime admission, provider launch, network or installation.'},indent=2))

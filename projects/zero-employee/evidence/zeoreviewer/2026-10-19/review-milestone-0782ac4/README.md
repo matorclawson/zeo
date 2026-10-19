@@ -1,0 +1,11 @@
+sow: zeoreviewer-SOW-01
+
+Frozen completed reviewer milestone0782ac4:29 reviewer-owned payloads plus README.md and MANIFEST.json,31 add-only receiving targets. Source commit is local, not claimed pushed. Request independent Council content/path/size/digest review before Ledger builds ONE zeoreviewer-lane PR. SHA256SUMS is transport-only, never a receiving target.
+
+Includes final repaired70 documentary approval and73 one-SOW receiving approval/gates; both independently signed by Architect and now merged, not new decisions. Both verdict-v1.json copies are UNSIGNED REVIEWER DRAFTS, EVIDENCE ONLY: never sign or submit the gold copies. Original70CHANGES in merged953 remains unchanged. This packet carries the later repaired-head decision separately.
+
+Creator39 finding/reproduction, full-read repair checkpoint and commit-message CHANGES are dated evidence at their pinned heads. Later40 exact-tree successor resolvesF2; source31-file work is review input, not an approval. Council now solely owns whole40 for the one-lineC5CIrepair; author owns repair/newhead/gates, operator owns WorkflowsAppgrant. No CI/gate/permission bypass or new authority follows from carrying these records. The dated31-read checkpoint is not a finalsourceverdict; the delivery milestone records its disposition.
+
+Also carries zeomerger01/ducktyper07/ledger04rev5 exact SOW documentary reviews and own doctors, proposed Rasa opening CLEAR with exactpatch/source boundaries, and953postmerge37-target transport verification. SOW adequacy is documentary, not independentissuerDB/source/installation approval. Rasa CLEAR is for the immutable proposed opening only; adoption/newhead/freshaudience/sourcegates remain with its owner; older conflicting verdicts remain unchanged. Own953 transport is not self-approval.
+
+All old paths, authoring statements, denial reports and qualifications remain exact. Excludes partial39READ3/12,914121 progress/interim, working plan, source code, author-owned inputs and live/native/admission assertions. Actualproduct/consumer acceptance remains separately required. The prior raw-log correction line was included exactly once in953; that obligation is fulfilled, not silently reissued here.
