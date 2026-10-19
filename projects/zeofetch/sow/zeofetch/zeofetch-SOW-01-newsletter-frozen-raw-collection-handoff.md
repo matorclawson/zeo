@@ -1,11 +1,11 @@
 ---
-branch: zeofetch/artifact-metadata-recovery
+branch: zeofetch/repeatable-refresh-c1
 created: "2026-10-18"
 done_when: make verify exits 0; python3 -m zeofetch.gmail --config "$ZEOFETCH_CONFIG" --store "$ZEOFETCH_STORE" exits 0 with state complete and inputs > 0; verified private summary balances listed = retained + skipped + outside_window and read_raw rehashes retained bytes. Interim authorization governs the first download; Runtime formalizes its evidence afterward.
 genre: sow
 issue_first: true
-last_head_sow_repo: 0dedc0648c9cf7f3a08002f81c2f7a73f694b3e2
-last_head_work_repo: fe482255ce607d610e44be6004d24a31f611b201
+last_head_sow_repo: ee79bdfa14bb5a7a0b87ddadb5521c81fb52a928
+last_head_work_repo: 502f63bdae11cb276a597ec0da84ed38d92ba5a4
 last_host: matormini
 lifecycle: DESIGN-MEMO
 "n": 1
@@ -16,11 +16,11 @@ restaufwand_unit: hours
 schema_rev: 17
 sow: zeofetch
 sow_repo: rodriveracom/org-zeroemployeeorg
-sow_worktree: /Volumes/ZeoWork/zeofetch/records-first-run
+sow_worktree: /Volumes/ZeoWork/zeofetch/records-offline-admission
 status: PROGRESS
-updated: "2026-10-18"
+updated: "2026-10-19"
 work_repo: rodriveracom/zeofetch
-work_worktree: /Volumes/ZeoWork/zeofetch/artifact-metadata-recovery
+work_worktree: /Volumes/ZeoWork/zeofetch/repeatable-refresh-c1
 ---
 
 # zeofetch-SOW-01 — Newsletter issue 2 first slice
@@ -549,3 +549,120 @@ Architect21:10Z final replies `ans_1c12fc7cd2b0c077` and
 the separate stage evidence: readiness/start done, full download and library
 acceptance NOT done. The operator recovery prompt, not Runtime, is the recorded
 wake cause. This resolves the earlier lane question without a competing review.
+
+
+## Current owner milestone — 2026-10-19 original-page offline admission
+
+This snapshot supersedes earlier zero-RAW/source-recovery assumptions while
+preserving all issued wording and prior snapshots. Source PR6 was C5 APPROVE
+`zc-zf6-1415-v2`, signed and merged at reviewed
+`rodriveracom/zeofetch@1415a82e5d7a8937804941afbca225d27755b2a1`.
+Producer-golden PR7 was independently SOURCE APPROVE and merged at
+`rodriveracom/zeofetch@552d3bedf7239e69912616f68698cca2f413a289`:
+86 tests/38 assertion-killed mutants, unchanged producer-generated contract1.4.2
+invoke response, GET envelope and page bytes, with exact producer SHA provenance.
+The root cause was the consumer FakeBroker and parser sharing an unverified
+internal `artifact_ref` assumption; the public serializer supplied `artifact_id`.
+This source qualification is separate from live adoption and receiver intake.
+
+### Actual local admission and protected-operation result
+
+The original-page offline phase finished at2026-10-19T01:17:17.982154Z:
+**one whole RFC822 admitted, one durable page checkpoint, exact internal RAW
+readback and hashes verified**. Original acquisition and owner binding revision2,
+artifact bytes against descriptor AND receipt.result_digest, immutable consent
+record and producer/receiver duplicate checks passed. Broker/token/provider/
+refresh calls were0. The receiver-owned01:14:10Z preflight reported entries0,
+pending0 and receivedRAW0; it does not itself establish receiver acceptance.
+No next page was fetched and no complete acquisition summary was written.
+
+The first local launch failed to locate the package before any custody step;
+setting the explicit reviewed-source PYTHONPATH corrected that local launch.
+There was no source modification or remote retry. All original failed-run
+result/refusal/label/page/manifest evidence and the original preserved artifact
+remain byte-identical by operator requirement. Only a separately inspected
+processing copy was imported and consumed; the processing cache is empty.
+Historical failure evidence was not rewritten into success.
+
+The old23:21Z permission was unused and cancelled; a new01:16:36Z exclusion hold
+and explicit ops permission `msg-zeoconnect-ops-phase-permission-0117` covered
+this at-most-two-minute offline phase while feed000011 was held pending. The
+terminal RESULT `zeofetch-original-page-offline-RESULT-20261019` includes fresh
+finished/lock/process proof and is the sole release reference supplied to ops.
+Future online phases require settled deployment and fresh coordination.
+
+**Correction to the earlier interlock narrative:** the earlier claim that no
+deploy overlapped either phase is withdrawn. Ops later established that the
+original20:58Z artifact-preservation interval fell within the0.1.9 activation
+intent-to-receipt interval. Actual release switch/restart time and each request's
+serving release remain UNKNOWN; the consumer never persisted release headers
+or exact per-request completion times. A receipt after RESULT alone did not
+prove exclusion. No historical header/version is reconstructed from current
+server state. The later installed hold demonstration is separately owner-reported
+with its limits (no newer activation available to exercise in that demonstration,
+and new consumer processes per pass rather than a launchd reboot).
+
+### Handoff and continuing work
+
+A bounded original-RFC822 export with exact hashes/lengths, existing provenance,
+frozen-run and offline-admission receipts was atomically published in the
+explicitly agreed neutral private processing root, outside both seat workspaces
+and Git, with directory0700/files0600. Only its opaque ref and receipt digest
+went to dt-library. Receiver acknowledgment of delivery is not clean intake;
+its own exact hash/namespace/known-store duplicate check and body-free outcome
+must distinguish clean acceptance from exception/quarantine. Temporary export
+removal waits for receiver export_consumed and export_deletion_ready with all
+handles released. Durable source RAW remains subject to explicit human deletion.
+The handoff evidence record carries the latest receiver outcome and qualifier.
+
+Source PR8 is the separately authorized C1 one-time client correctness fix,
+not a PR per token expiry: explicit repeatable named generations use the existing
+supported refresh endpoint, serialize calls, preserve prior journals, prevent
+unknown-consumption escape and retain atomic rotated-pair publication. It is
+frozen at `rodriveracom/zeofetch@502f63bdae11cb276a597ec0da84ed38d92ba5a4`;
+exact-head make verify PASS92 tests/40 assertion-killed mutants. It has not been
+used for live refresh. Council review, Architect sign and admitted merge precede
+use; later online-page success is a separate report, never inferred from offline
+recovery, private handoff or source review. Full ingestion remains incomplete.
+
+Metadata-only evidence: `projects/zeofetch/evidence/original-page-offline-20261019/`.
+No original RFC822, artifact body, credentials, account/binding identifiers or
+private provider message IDs are filed in this repository.
+
+
+### Subsequent ops release and Council activation hold
+
+Ops `msg-zeoconnect-ops-hold-swap-council-ruling-0121` reports the offline hold
+was released using the terminal RESULT reference. It then opened a DIFFERENT
+Council activation hold at01:20:18Z under `zc-zc167-act-v1`, preventing pending
+feed000011 activation until contract1.4.2 is merged on main with a merge SHA.
+Live/installed remains0.1.10 by ops' report; no online phase permission exists.
+The release/reopen gap is owner-estimated, not an independently timed claim.
+The original-page result is finished; no active source run is protected by the
+new Council hold. It is a separate producer release/contract gate, not an
+expired source hold that zeofetch may clear or bypass.
+
+
+### Receiver-owned actual disposition and completed temporary cleanup
+
+Receiver `msg-dt-library-resume-20261019-first-raw-disposition` reports at01:21:03Z:
+**received1, exception1, clean0, pending0, duplicate0**, reason
+`hidden_markup_present`. It verified exact originalRFC822 length/hash, all four
+manifest files, frozen-run membership, native namespace/provenance links and
+known-store duplicate state, then committed/rechecked its own ledger. It created
+no curated item and performed no conversion; it persisted no RAW/body copy.
+These are receiver-owned body-free claims, not an independent read of its private
+workspace. It checked0 deployed RAW-index databases; no private identity index
+is newly claimed. This is a completed exception accounting, NOT clean acceptance.
+
+The producer confirmed `fetched_at` as local validated offline processing time,
+not original acquisition:01:17:17.975506Z differs from original artifact-capture
+completion20:58:10.141088Z on the previous date. Both observations are preserved;
+no acquisition time was rewritten. Receiver handles were closed and its receipt
+explicitly marked export_consumed/export_deletion_ready true. At01:24:26Z the
+producer verified the exact owned publication and removed only that temporary
+export, then fsynced the directory/parent and re-read/rehashed durable source RAW.
+Original failed-run artifact/evidence remain preserved. The completion reply is
+`ans_aaad2ae549c73862`. A concrete receiving-owner resolution/action for this
+hidden-markup exception was requested before any clean admission or conversion;
+no original sanitization or intake-guard bypass is authorized or performed.
