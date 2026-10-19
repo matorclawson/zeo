@@ -1,0 +1,100 @@
+{
+  "measurement": {
+    "sow": "zeo-rt-SOW-715",
+    "authority": "msg-architect-arch-sched-temp-delegate-zeo-rt-20261019",
+    "measured_utc": "2026-10-19T01:09:32Z/01:09:36Z",
+    "host": "Mac-mini.local",
+    "logical_cpu": 12,
+    "idle_percent_samples": [
+      0.0,
+      0.7,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "load_last": [
+      23.49,
+      16.92,
+      13.7
+    ],
+    "physically_unused_mib_samples": [
+      135,
+      186,
+      818,
+      152,
+      462
+    ],
+    "disk_available_kib_at010847": 358613736,
+    "memory_pressure_at010847_percent": 69,
+    "memory_observation_limit": "pressure percentage and reclaimable pages are not a reserved physical memory allocation; unused samples recorded separately",
+    "active_allocations_by_this_delegate": []
+  },
+  "decisions": [
+    {
+      "priority": 1,
+      "seat": "pomar",
+      "sow": "pomar-SOW-87",
+      "decision": "REFUSAL",
+      "reason": "No current supported ENG-UK-0006 CPU/memory/disk/load sample; Mac sample cannot admit remote host",
+      "execution_minutes": 30,
+      "cleanup_minutes": 5,
+      "margin_minutes": 5,
+      "required_remaining_minutes": 40,
+      "requested_resources": "4CPU/8GiB/64GiB nonexclusive",
+      "must_end_before": "2026-10-19T07:00:00Z",
+      "next_fit": "on fresh ENG owner sample already requested; no boot allocated"
+    },
+    {
+      "priority": 2,
+      "seat": "zeo-rt-ledger",
+      "sow": "zeo-rt-ledger-SOW-04",
+      "decision": "REFUSAL",
+      "reason": "Fresh Mac CPU0\u20130.7%idle cannot provide requested4CPU; physical unused135\u2013818MiB does not establish requested campaign memory headroom",
+      "execution_minutes": 90,
+      "cleanup_minutes": 5,
+      "margin_minutes": 10,
+      "required_remaining_minutes": 105,
+      "source": "951ec9e3cd79f3d41bc87b6c924697ce1f088798",
+      "next_fit": "fresh owner-ready resource recheck no earlier planned review01:25Z; no promised freed capacity;04:00PRforecast needs explicit revision if latest02:00start cannot fit"
+    },
+    {
+      "priority": 3,
+      "seat": "zeointegrations",
+      "sow": "zeointegrations-SOW-02",
+      "decision": "REFUSAL",
+      "reason": "Fresh Mac CPU0\u20130.7%idle; higher-priority local campaign not yet admitted; no present resource-fit allocation",
+      "execution_minutes": 60,
+      "cleanup_minutes": null,
+      "margin_minutes": null,
+      "next_fit": "after actual higher-priority allocation outcome and fresh supported resource sample; owner exact cleanup/margin/resource envelope retained or must be supplied; no invented start"
+    },
+    {
+      "priority": 4,
+      "seat": "rasa-bench",
+      "sow": "voice-agent-ax-SOW-02",
+      "decision": "REFUSAL",
+      "reason": "Fresh Mac CPU0\u20130.7%idle is below2CPU; physically unused135\u2013818MiB does not establish8GiB headroom; preserve higher-priority queue",
+      "originals": [
+        "rasa-bench-core-consolidated-full-20261017",
+        "rasa-bench-benchmark-consolidated-full-20261017"
+      ],
+      "execution_minutes_per_original": 40,
+      "proposed_cleanup_minutes_per_original": 5,
+      "proposed_margin_minutes_per_original": 5,
+      "proposed_required_remaining_minutes_serial": 100,
+      "resources_per_original": "2CPU/8GiB RAM/8GiB scratch",
+      "next_fit": "after higher-priority actual outcomes and fresh resource fit; earliest planned assessment01:25Z, not a reservation or guaranteed future availability"
+    },
+    {
+      "priority": 5,
+      "seat": "zeocreator",
+      "sow": "zeocreator-SOW-25",
+      "decision": "REFUSAL_FOR_CURRENT_START",
+      "reason": "Fresh Mac resource saturation; future02:05proposal is not present admission; method scope/control reconciliation remains distinct",
+      "proposed_window": "2026-10-19T02:05Z/02:50Z",
+      "next_fit": "fresh readiness/resource/remaining-time check before proposed02:05 start; no admission on clock alone; honest per-candidate complete9min fit"
+    }
+  ],
+  "handoff_rule": "authority ends when Scheduler reads backlog and explicitly takes queue back by message; hand over this allocation/refusal ledger; do not duplicate originals",
+  "future_trigger": "no persistent timer promised; reassess on owner READY/resource receipt or active-session planned01:25 review"
+}
