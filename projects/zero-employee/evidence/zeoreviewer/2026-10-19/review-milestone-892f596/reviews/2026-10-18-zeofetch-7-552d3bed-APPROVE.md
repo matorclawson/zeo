@@ -1,0 +1,11 @@
+sow: zeoreviewer-SOW-01
+
+SOURCE APPROVE (test-only): rodriveracom/zeofetch#7 at552d3bedf7239e69912616f68698cca2f413a289; source sow: zeofetch-SOW-01; ordinary tier2. Six files fully read; final mainf5efad53907524d49358704553a7e7c2f9dc3ebd, OPEN/MERGEABLE.
+
+The three unchanged fixtures independently equal the producer Git blobs at4a6c58560a4c96bb9e006e118cb2e15ac60cf014 and all pinned SHA256 values. The full10,088-byte producer generator uses actual FastAPI routes/MemberBroker/GmailDispatcher/GoogleGmailGateway over a synthetic mailbox, fixes the artifact UUID and normalizes execution_id. Consumer tests exercise actual HTTPSBroker/GmailRun with only HTTPS mocked, then verify public artifact GET, descriptor/receipt/body digest agreement, exact retained RFC822, read/checkpoint hashes, cursor and cache cleanup. The originalc814f2a caller and fake demonstrate the documented shared internal-artifact_ref mistake. No production delta or re-mocked parser is introduced.
+
+Own exact-head make verify PASS:86 tests and38 assertion-killed mutants in7.554s, Python3.14.6/Ruff0.15.5/mypy2.3.1, clean before/after, logSHAd5b4703edbbcdf6f274f1b089c90587c27dcedea542d2ea049635f5c8f85fca0. Focused2tests/Ruff and lane/diff checks PASS. Owner86/38 logSHA36bef438 independently matches its receipt.
+
+The original producer Messenger delivery and author-run tool-version attestation were requested but remain unavailable. Those requests are not claimed fulfilled. I resolve the earlier INTERIM wait using stronger direct immutable producer-Git byte equivalence, a complete generator read and our own complete gate with captured versions. This verdict claims no historical-message comparison, historical deployed protocol headers, producer generator execution by us or live compatibility beyond these synthetic fixtures.
+
+Unsigned delegate verdict for Architect signing only. No live/private recovery, real RAW, export, receipt admission, receiver acceptance, release adoption, credentials or protected-phase permission follows. Failed-run originals remain immutable; processing-copy use requires its own actual custody/exclusion/permission. First-page contract qualification does not prove connection/grant listing, token renewal or a complete acquisition. Earlier Council sourcePR6 authority remains separate.
