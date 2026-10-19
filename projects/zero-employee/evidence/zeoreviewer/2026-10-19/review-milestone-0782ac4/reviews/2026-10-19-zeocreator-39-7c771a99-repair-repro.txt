@@ -1,0 +1,26 @@
+# sow: zeoreviewer-SOW-01. Bounded reviewer reproduction; no product source modified.
+from datetime import UTC, datetime
+from pathlib import Path
+import json
+from zeo_creator.contracts.rubric import Criterion,CriterionScore,ManifestSubject,ReviewRubric,RubricScorecard,TextQuote
+from zeo_creator.services.rubric import evaluate_rubric
+from zeo_creator.errors import CreatorDomainError
+import zeo_creator.services.rubric as module
+assert str(Path(module.__file__).resolve()).startswith('/Volumes/ZeoWork/tmp/zeoreviewer/creator39-7c771a99/')
+now=datetime(2026,10,19,tzinfo=UTC);text='Synthetic source text.'
+subject=ManifestSubject(brief_id='b',manifest_id='m',content_digest='sha256:'+'a'*64)
+def make(backing):return Criterion(criterion_id='unique',kind='scored',rule_ref='house.unique',guidance='Producer uniqueness check',max_points=5,floor=3,weight=1,backing_check_id=backing)
+base=ReviewRubric(created_at=now,organization_id='o',publication_id='p',rubric_id='house',rubric_version='1.0.0',medium='note',scope='house',languages=('en',),criteria=(make('producer.uniqueness'),))
+results=[]
+for backing in ['producer.uniqueness',None,'producer.other']:
+ child=ReviewRubric(created_at=now,organization_id='o',publication_id='p',rubric_id='masthead',rubric_version='1.0.0',medium='note',scope='masthead',languages=('en',),criteria=(make(backing),),base_rubric_ref=base.ref())
+ common=dict(created_at=now,organization_id='o',publication_id='p',rubric_ref=child.ref(),subject=subject,language='en',reviewer_ref='reviewer')
+ agent=RubricScorecard(**common,scorecard_id='agent',reviewer_role='agent',scores=(CriterionScore(criterion_id='unique',state='scored',points=1,reason='Producer failure',evidence=(TextQuote(quote=text),)),))
+ human=RubricScorecard(**common,scorecard_id='human',reviewer_role='human',human_participation_ref='synthetic-human-ref',overrides_ref=agent.ref(),scores=(CriterionScore(criterion_id='unique',state='scored',points=5,reason='Human override'),))
+ try:
+  result=evaluate_rubric(rubric=child,scorecards=[agent,human],subject=subject,subject_text=text,created_at=now,base_rubric=base,supported_bases=[base.ref()]);observed={'passed':result.passed,'overridden_criteria':list(result.overridden_criteria)}
+ except CreatorDomainError as error:observed={'refused':True,'message':str(error)}
+ results.append({'child_backing_check_id':backing,'observed':observed})
+assert results[0]['observed'].get('refused') is True
+assert all(x['observed'].get('refused') is True for x in results)
+print(json.dumps({'sow':'zeoreviewer-SOW-01','head':'7c771a9919f35bfe26e166dd1a389ae6e8cf4552','source_module':module.__file__,'results':results,'scope':'Synthetic pure actual-source reproduction, no product modifications or live/provider/native execution.'},indent=2))

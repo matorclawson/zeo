@@ -1,0 +1,82 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "source_sow_reported": "zeocreator-SOW-20",
+  "repo": "zeroemployeeorg/zeocreator",
+  "pr": 39,
+  "head": "6cf8fcaf977f871124e29533c3d2736a4f97893b",
+  "at": "2026-10-19T01:37:48.654682+00:00",
+  "state": "INTERIM_FINDING_C39_F1;7_OF31_FULLREAD;NO_APPROVAL",
+  "findings": [
+    {
+      "id": "C39-F1",
+      "priority": "P2",
+      "path": "src/zeo_creator/services/rubric.py",
+      "line": 73,
+      "title": "Preserve producer-check binding in inherited criteria",
+      "trigger": "A supported, digest-pinned house rubric has a scored criterion with backing_check_id=producer.uniqueness. The masthead keeps id/kind/max_points/floor/weight but sets backing_check_id=None. Give the primary score1/5 belowfloor3 and a linked human override5/5.",
+      "observed": "Actual6cf8fcaf modules: preserving producer.uniqueness refuses human override; removing it passes with overridden_criteria=[unique]. Parentbase pin and support checks still pass.",
+      "reason": "check_masthead_raises_only checks kind/maxpoints/floor/weight but does not preserve original.backing_check_id. Later _effective checks only childcriterion.backing_check_id, allowing a derived rubric to remove the inherited producer-backed no-human-rescoring constraint.",
+      "requested_change": "Refuse removal or replacement of a non-null inherited backing_check_id; keep the original producer-check association. Add a failure-path test using the pinned housebase plus a human override, alongside a passing unchanged-binding control. If the intended supported inheritance differs, resolve that substantive contract decision explicitly before accepting this behavior.",
+      "validation": "Same bounded repro should refuse both preserved and removed/rebound variants; existing valid human overrides on nonproducer criteria should remain valid. Run the normal fullgate once at repaired frozenhead and capture tree/clean/tools/log binding.",
+      "scope": "Interim ordinary product finding, not a whole31-file verdict or auth/runtimeinventory finding."
+    }
+  ],
+  "full_reads": [
+    {
+      "path": "src/zeo_creator/capabilities/evaluate_rubric.py",
+      "bytes": 2362,
+      "sha256": "87b8b76a0e04eb2392cadd309db45c2300584959565386f0136a23f95885015a",
+      "full_read": true
+    },
+    {
+      "path": "src/zeo_creator/contracts/rubric.py",
+      "bytes": 9533,
+      "sha256": "34efd58f4c10c1d3a1f3dc789b62dd2102c8cdd53f29d89533c2f80b59eaab10",
+      "full_read": true
+    },
+    {
+      "path": "src/zeo_creator/services/rubric.py",
+      "bytes": 11122,
+      "sha256": "693b6fd2161fdc13f3c71cfa8ea331445e9bd1aa96026b0c297e358fa1ad8fd5",
+      "full_read": true
+    },
+    {
+      "path": "src/zeo_creator/capabilities/_rubric_examples.py",
+      "bytes": 2598,
+      "sha256": "4699bcd56a2a6830e1b41b2115b8f5fd346b298b5bb2b7f441eb401b0753bde4",
+      "full_read": true
+    },
+    {
+      "path": "src/zeo_creator/registry.py",
+      "bytes": 3019,
+      "sha256": "fe069da26447cc21f5871b53c0d7a90b8c0b23d73e9c3fdd68207957e6a465a9",
+      "full_read": true
+    },
+    {
+      "path": "tests/test_rubric.py",
+      "bytes": 15800,
+      "sha256": "44f8c74f8f45fb591f5818636aff42200c94eb67f377311e5304ca239cf81822",
+      "full_read": true
+    },
+    {
+      "path": "docs/reference/capabilities.md",
+      "bytes": 6694,
+      "sha256": "ec67031df7bd17910b54bab02fcc0adae02a331c403d9d34bc790c205baa2a53",
+      "full_read": true
+    }
+  ],
+  "remaining_full_reads": 24,
+  "reproduction": {
+    "inherited-backing-repro.txt": {
+      "record": "reviews/2026-10-19-zeocreator-39-6cf8fcaf-inherited-backing-repro.txt",
+      "sha256": "ce6b759ffbebaee89cb4ddfc0f2005dc8359cab8a04ccdf60bb07d82d99495de"
+    },
+    "inherited-backing-result.json": {
+      "record": "reviews/2026-10-19-zeocreator-39-6cf8fcaf-inherited-backing-result.json",
+      "sha256": "5f905b538f364ee9b1785e87abc892751051905fc31df53e5d5c7ebc5f681791"
+    }
+  },
+  "execution": "Existing reviewer-owned prior37venv;PYTHONPATH exact39scratchsrc; module.__file__ asserted exactcandidatepath; no install/provider/native execution or product modifications; clean worktree before/after.",
+  "author_gate_observation": "Actual retained exactheadlog states558tests+34conformance exit0; later owner547count inconsistent, useactual558 log asattributed evidence. Fullversioned/tree/clean gatebinding still not verified; no heavyduplicate run.",
+  "coverage": "Ownerprovidedcommit0f0af231/path/SHA21c60f75 and forwardedArchitectroute; exactSOW20bytes/localGitlocator stillrequested, old37grandfather not reused."
+}
