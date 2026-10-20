@@ -1,0 +1,82 @@
+---
+created: "2026-10-20"
+done_when: make verify-publish -> 0 on admitted exact source; supported pinned-job install/readback/registry, actual scheduled occurrence protected result accepted by Controlling and recorded by Scheduler, then safe same-job uninstall accepted
+genre: sow
+lifecycle: DECISION-RECORD
+"n": 742
+project: zero-employee
+requested_by: operator directive 2026-10-20 Architect msg-architect-20261020T073133Z-a754e7
+restaufwand: 5
+rev: 1
+schema_rev: 17
+sow: zeo-rt
+sow_repo: rodriveracom/org-zeroemployeeorg
+status: HELD
+updated: "2026-10-20"
+work_repo: rodriveracom/zeoruntime
+---
+
+# zeo-rt SOW-742: install a pinned scheduled software job through Runtime
+
+sow: zeo-rt-SOW-742
+
+## Actual assignment, outcome and ownership
+
+Architect msg-architect-20261020T073133Z-a754e7 at07:31:33Z assigns a supported Council-reviewed Runtime operation installing a scheduled SOFTWARE job from a pinned spec: plist, run script and binary SHA; user LaunchAgent as the seat user; registry entry; result reader; uninstall. Runtime owns and receives; zeocontrolling may contribute source; zeo-rt-sched records run results. First consumer is ac.zeo.zeocontrolling.report with supplied spec zeo-evidence/zeocontrolling/job-spec-1cc0bdb. This is a scheduled software process, not a seat/session/model invocation or agent summons.
+
+Installed issuer mint actually reserves Runtime742, exactly one work_repo rodriveracom/zeoruntime, report rodriveracom/org-zeroemployeeorg. Root zeo-rt owns the operation and receiving architecture. Zeocontrolling is permitted to contribute its agreed disjoint Runtime source after Root binds writer/path/preimage/isolation; it does not gain live installation authority. Scheduler receives and records actual occurrence outcomes through an agreed existing result interface; this assignment does not duplicate Scheduler's admission/lifecycle/result writer or authorize Pomar source. Council/independent Runtime reviewer assess sensitive install, registry, principal, occurrence and result boundaries; Architect sequences design/integration. No self-approval.
+
+Usable outcome: the authorized seat user installs the reviewed pinned job through supported Runtime, sees its exact registry/schedule/artifact binding, receives a real scheduled occurrence result through the protected result reader with Scheduler recording, then can uninstall the same job without harming other jobs or losing required occurrence evidence. A rendered plist, prepared binary, registry proposal, merged PR or manually run report alone is insufficient. Actual install readback, scheduled software execution, truthful outcome/UNKNOWN and uninstall acceptance remain separate.
+
+## Co-design with supervised Pomar host, no competing writer
+
+Architect permits coalescing with Pomar88's supervised agent-host service IF Root says one design covers both. Runtime741 is the actual separate Runtime supervised-service receiving coverage for that Pomar operation; it does not yet include scheduled software jobs by implication. Issuer sent rt-ledger-scheduled-job-0731-coalesce-source-owner-decision-20261020 to Root, requesting concrete shared design or distinct seam and exclusive writer boundaries. Root's co-design decision is not yet received by this issuance.742 records the explicit scheduled-job outcome now, without guessing that source allocation or creating a second installer.
+
+Before implementation, Root decides whether one underlying maintained installer/registry/receipt design supports both uses. If shared, cite741/742 and Pomar88 as applicable, bind ONE implementation writer for each shared hunk and consumer-specific disjoint source, and preserve long-lived-service versus scheduled-occurrence semantics. If distinct, name the smallest separate maintained seam and justification. Coalesced implementation is not two competing frameworks or a second daemon. No existing715/738/739/740/741 path, shared dispatch/model/CLI, root/credential or release hunk is silently widened. Return actual current source/base/head/tree, clean isolated branch/worktree, exact paths/preimages and sole-writer sequence before edits; changed shared preimage needs reconciliation.
+
+## Exact supplied draft evidence, not installed authority
+
+Issuer read the complete five text inputs in /Volumes/ZeoWork/zeo-evidence/zeocontrolling/job-spec-1cc0bdb and hashed the binary without executing it. MANIFEST names draft zeocontrolling PR3 source1cc0bdb7a95c8a212ba058a3239fc9ceafab43fe, explicitly not yet reviewed; source/qualification/install identity cannot be inferred from that label or an executable version claim.
+
+Actual file pins verified by issuer:
+
+- zeoctl-darwin-arm64:5006546B SHA256216520ffae95fb0dbb8acee9b4d4d88fe45523b43b4d3556fd6df2937c6684e4.
+- run-report.sh:1537B SHA256e78382ef7a8e714a0456e5c34e1e3c8ef9bd63e929576327226fec7900dd833d.
+- ac.zeo.zeocontrolling.report.plist.template:1320B SHA256c0ff4f950cc4cb4bc201a1964eb75c0c19f787a064775863d9adee3a7415d224.
+- MANIFEST.md:1615B SHA256ce4e52f08284deb8cea3baf1b81d87e8c80a1f00e58bc8c94c0e16c6a660f350.
+- schedule-entry-input.md:2049B SHA256e5e2dc601f2c8143a79fbe32591d6b244da043cfb7d0184523be7f22ff2e3f41.
+- install-trial.sh:6815B SHA2563afd955d0675e94081ee192043a129844756cd7502783c716b7c0755552c2386.
+
+These are input custody pins only, not approval of source, shell quoting, install safety, qualified binary, existing auth binding or actual job result. No binary, script, dry-run, launchctl, plutil or install operation was invoked. The manual install-trial script is review context, not the supported Runtime operation to execute as a workaround. Preserve any prior direct-host-install refusal and obtain the actual supported installation resolution; do not try its alternate load/actor paths to evade an access denial.
+
+The input draft names a user-owned zeoctl data root, plist under that user's LaunchAgents, report snapshots/reports/job.log/last-run.json and read-only source inputs including gh, zmsg export and ZeoWork records. It explicitly leaves reviewed commit, actual installed paths/tools, credential supplier and Scheduler reader port NOT YET. It proposes whole10minutes/log1MiB/no automatic same-occurrence retry, while its plist uses local08:00/17:00 and the receiving table states07:00/16:00UTC with a date-dependent offset. These are design inputs to reconcile with the owner, not values silently adopted. Do not choose a timezone/DST policy or future adjustment by assumption. The current script's mutable last-run.json is not by itself an authoritative occurrence/result registry.
+
+## Supported installation and registry contract
+
+Design and Council-review a pinned spec that binds exact reviewed/qualified source/binary/script/template and rendered plist bytes, current seat principal/UID and its own service domain/root, dependencies/allowed environment, schedule/timezone and bounded execution/result policy. Named spec is selected through authorized owner mapping, not arbitrary shell/argv, PATH lookup or caller-supplied user authority. Refuse missing/changed assets, foreign user/home/root, traversal/symlink/collision, ambiguous schedule, unqualified tool, unknown source or missing current permission before effects. Never copy another seat's gh/auth/config store, guess a service UID or take secrets from the supplied script's defaults. Credential ownership/read-only scopes must be explicitly received through the actual supported owner path.
+
+User LaunchAgent runs as the actual authorized seat user, never root/sudo or another seat's service domain. Source coverage is not install/account permission. Reuse Runtime's maintained supervised install mechanism or implement its smallest agreed source extension, with correct registration and uninstall. Do not hand-install a plist, use shell background execution, create an agent/model session or start a second service framework. An existing service/job collision must be inspected and reconciled without overwriting an unrelated descriptor, disabling other workloads or replacing evidence.
+
+Registry records exact spec/artifacts/rendered descriptor, owner/account/root, schedule identity and actual lifecycle state, distinguishing prepared/validated/installed/loaded/next-due/start/outcome/uninstalled. Installation and durable registry receipt must tolerate partial writes, failed loads, response loss and restart without duplicate effects or false installed state. Agree atomicity, rollback, ownership, retention and compatibility through actual maintained APIs; no unimplemented registry schema or result-reader verb is asserted here. Missing maintained port refuses NOT_ALLOCATED before effects; it must be supplied as a covered contribution rather than silently simulated.
+
+## Scheduled occurrence and result-reader behavior
+
+Bind each occurrence to the exact installed spec/version, owner/schedule and actual occurrence identity. Agree overlap, missed occurrence, restart, timezone/DST/clock adjustment and schedule replacement semantics, distinguishing future occurrence from retry of the same unknown one. A lost launch/result is not authority to replay that occurrence or replace identity. Do not equate a mutable timestamp/last-run file or a new immutable report filename with proof of once-only execution. Scheduler records actual run outcomes under its owning interface; do not add a parallel result ledger/controller or import guessed entries.
+
+Enforce the actual agreed whole-run bound including setup/read/execute/control/TERM/KILL/Wait/drain/cleanup/result return, output/log limits and complete host/native charges. A three-minute installer poll is not enforcement of a ten-minute job budget. Preserve original failure status; timeout/transport loss/absent result/unreconciled descendants or durability remains UNKNOWN/charged as applicable, with no false success or fresh-ID same-occurrence retry. This assignment does not grant resource admission or transfer a completed Core/App grant.
+
+Result reader binds exact occurrence/job/spec/source/tool/principal and actual report/log/stderr/exit/time and completeness/digests. Refuse a mismatched, foreign, stale, truncated or changed result; distinguish read failure, no occurrence yet, still running, failed job, complete terminal and unknown custody. Verify the report actually read required ZeoWork/register/receipt inputs under the installed LaunchAgent context, not just that a report file exists or a manual run worked. No assumption that macOS grants volume access. Preserve the exact denial and supported rollback/uninstall outcome if actual installation/run is refused.
+
+Uninstall addresses only the exact owned installed job/spec, prevents future occurrences, reconciles an already active occurrence and removes only owned registration/descriptor/assets under the agreed retention policy. Do not delete immutable snapshots/results or mark an unreaped run stopped. Lost uninstall acknowledgment is reconciled through the same operation/registry state, not a second destructive attempt. Define supported stop/rollback/resume for partial install and preserve original unknowns.
+
+## Contribution, review, qualification and acceptance
+
+Root decides shared741 design and exact writer allocation before edits. Zeocontrolling may implement the smallest coherent agreed Runtime contribution in an isolated worktree, with Root compatibility receiving and Council/independent Runtime source review. Source contribution does not transfer live root/config/install authority. App/Pomar/Scheduler's other source partitions and priorities remain separate. First consumer fixture/spec changes in rodriveracom/zeocontrolling need their owning zeocontrolling-SOW-01 coverage; this Runtime-only work_repo does not authorize them by implication.
+
+Behavioral controls must falsify install/spec guards, foreign user/root, bad asset hashes/rendering, schedule/DST choice, durable registry/receipt failure, concurrent duplicate installs, collisions, restart/partial load, same-occurrence response loss/UNKNOWN, overlaps, whole-budget/descendant/output failures, inaccessible ZeoWork source, wrong/mutable result and safe uninstall with active job/retained records. Tests must remove a core guard and fail meaningfully rather than mirror configuration literals. Retain actual failed evidence; pure fake supervisor tests do not prove an installed LaunchAgent result or macOS authority.
+
+Every implementation commit/PR has sow: zeo-rt-SOW-742 and agreed shared-scope citations if applicable. Candidate compiler/formatter/tests/race/validators/full make verify-publish run only on an actually admitted isolated worker at exact source and approved RELEASE_BASE. Keep unchanged normal hooks and the already narrow installed-external-gofmt staged-byte allowance; no local candidate execution, direct source push, hook bypass, old receipt transfer or alternate actor after refusal. Independent exact-head owner/Council/Architect review, normal publisher/integration and actual privileged receiving follow; merged source alone is not deployment.
+
+Final acceptance requires supported install/readback/registry for the actual reviewed qualified ac.zeo.zeocontrolling.report spec as its seat user, at least one real scheduled occurrence within its agreed bound with complete protected result read and Scheduler recording accepted by Controlling, and supported uninstall/active-occurrence custody with retained evidence. Require explicit current authority for real effects, never execute the supplied install-trial script as a substitute. No source/adoption/scheduled-run/uninstall acceptance is claimed by issuance.
+
+Next checkpoint: Root returns741co-design versus distinct maintained seam and exact exclusive writer/source tuple; Controlling returns reviewed/qualified spec, actual dependency/credential/root/schedule/result contracts; Scheduler receives occurrence/result-recording contract. Issuer binds only actual agreed paths, then independent design/source review and isolated gates, normal publication, real install/scheduled result/uninstall acceptance. StatusHELD records documentary receiving and missing concrete bindings, not an operator pause or a request for another general product approval. Existing Controlling01 outcomes and H1/-02 priorities remain open and are not closed by this assignment.
