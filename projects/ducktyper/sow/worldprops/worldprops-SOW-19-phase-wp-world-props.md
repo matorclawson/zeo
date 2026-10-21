@@ -1,5 +1,7 @@
 ---
+requested_by: UNKNOWN-HISTORICAL
 corpus: org
+project: ducktyper
 n: 19
 predecessor: worldprops-SOW-18-phase-wp-world-props.md
 legacy_name: sow-phase-wp-world-props-rev-r.md
