@@ -1,0 +1,1209 @@
+{
+  "sow": "zeoconnect-tools-SOW-02",
+  "authority": "DECISION-veyrax-approach-rulings-v1-2026-10-18.md; SOUND WITH CORRECTIONS, not implementation completion",
+  "deadline": "2026-10-19T12:00:00Z",
+  "source": {
+    "veyrax": "1cdddde9d5d76b9891896ca78a95e069647e81df",
+    "broker_current_main_inspected": "af523e575ddcc9b8159a0b8d2ed0fb75626dc63b",
+    "broker_reviewed_design_source": "e172fcf9b8fa96ee8ec1c3bd6e8de578eae9612c"
+  },
+  "capabilities": [
+    {
+      "id": "C01",
+      "capability": "Uniform tool catalogue/invoke and simplified tool selection",
+      "veyrax_evidence": "aci_server/main.py",
+      "baseline": "Broker has member operations/admission, no generic83-provider parity",
+      "owner_repo": "rodriveracom/zeoconnect",
+      "owner_seat": "zeoconnect-tools",
+      "slice": "S1",
+      "acceptance": "Synthetic installed package discovered only at explicit composition; invalid inventory fails closed; request crosses existing grant/journal/custody path; duplicate/revoked/stale/mismatched requests have zero provider calls; full gate and mutations pass.",
+      "reviewer_sees": "A reviewer sees an authorized agent request return a declared result, and an unadmitted call return a fixed refusal with zero provider calls."
+    },
+    {
+      "id": "C02",
+      "capability": "Per-tool OAuth, encrypted custody and scoped app identity",
+      "veyrax_evidence": "main/app/api/oauth; aci_server/integrations/common/auth.py",
+      "baseline": "Broker custody/device grants plus selective provider enrolment; not80 OAuth apps",
+      "owner_repo": "rodriveracom/zeoconnect",
+      "owner_seat": "zeoconnect-tools",
+      "slice": "S2",
+      "acceptance": "Connect once for each supported provider auth type; per-tool granted scope enforced; revoke/reconnect cannot widen grants; state/PKCE/callback/tenant tests and secret-canary tests pass; no operator key re-paste; owner-reviewed enrollment delta after Gmail M1.",
+      "reviewer_sees": "A reviewer connects an account through native custody once and sees only granted tool scope; revoke causes the next request to refuse.",
+      "keys_once_classes": {
+        "a": "User provider key enters once via existing native WEB custody flow only.",
+        "b": "BYO LLM keys are ZEOconnect provider kinds; no WEB validate-key box.",
+        "c": "Org server keys only from existing ops inventory; otherwise provider waits and nobody asks operator."
+      }
+    },
+    {
+      "id": "C03",
+      "capability": "Explicit package contracts and installed discovery",
+      "veyrax_evidence": "aci_server/integrations; aci_server/db/scripts/catalog.json",
+      "baseline": "Approved generic design, owner manifest/protocol work separate",
+      "owner_repo": "zeroemployeeorg/zeointegrations",
+      "owner_seat": "zeointegrations",
+      "slice": "S1",
+      "acceptance": "Real installed synthetic distribution has closed metadata and explicit named entry; no credential initialization/import side effects; rejects duplicate/missing/unknown/incompatible entries; release hashes and dependency closure pinned.",
+      "reviewer_sees": "A reviewer installs the approved package in an admitted venue and sees its explicit entry discovered, while a duplicate entry refuses rather than choosing a winner."
+    },
+    {
+      "id": "C04",
+      "capability": "Connected tools over MCP list/call",
+      "veyrax_evidence": "aci_server/integrations/veyrax-mcp; main/app/api/integrations/mcp",
+      "baseline": "No shipped generic facade attested; hosted member boundary available",
+      "owner_repo": "rodriveracom/zeoconnect",
+      "owner_seat": "zeoconnect-tools",
+      "slice": "S4",
+      "acceptance": "Pinned MCP client lists exposed granted-connection operations with status; each call rechecks admission; approval/refusal/ambiguous status and same key retained; provider-double counts equal member API; no new auth surface in first stdio slice.",
+      "reviewer_sees": "A reviewer uses an MCP client to list exposed operations of granted active connections and sees each invocation recheck access, including refusal after revocation."
+    },
+    {
+      "id": "C05",
+      "capability": "External MCP repository discovery and connection",
+      "veyrax_evidence": "main/app/modules/deploy; main/app/api/integrations/mcp",
+      "baseline": "No Broker external MCP registry attested",
+      "owner_repo": "rodriveracom/zeoconnect",
+      "owner_seat": "zeoconnect-tools",
+      "slice": "S5",
+      "acceptance": "Permission-filtered search/detail connects only reviewed artifact/endpoint; cross-tenant catalogue and arbitrary URL/SSRF tests refused; revocation stops future dispatch; no remote credential forwarding.",
+      "reviewer_sees": "A reviewer searches the authorized MCP catalogue and sees eligible reviewed entries only, with a private or arbitrary URL refused."
+    },
+    {
+      "id": "C06",
+      "capability": "MCP server deployment/build/image lifecycle",
+      "veyrax_evidence": "aci_server/mcp_deployment; .github/workflows",
+      "baseline": "Existing WEB deployment is not MCP hosting",
+      "owner_repo": "rodriveracom/zeoconnect",
+      "owner_seat": "zeoconnect-tools",
+      "slice": "S5",
+      "acceptance": "Reviewer sees a reviewed pinned repository built/run as Pomar environment or signed binary, status/health/rollback in WEB, exact source/license/provenance and dependency receipts. No Docker/container image or GitHub Actions build; remote auth separately approved.",
+      "reviewer_sees": "A reviewer sees a pinned reviewed server built and running in a Pomar environment or as a signed binary, with WEB status, health and rollback; no Docker or Actions build."
+    },
+    {
+      "id": "C07",
+      "capability": "Memory create/read/update/delete, per-tool retrieval and cross-agent use",
+      "veyrax_evidence": "aci_server/integrations/common/get_memory.py; main/app/modules/settings",
+      "baseline": "Invocation records are audit, not a memory service",
+      "owner_repo": "rodriveracom/zeoconnect",
+      "owner_seat": "zeoconnect-tools",
+      "slice": "S6",
+      "acceptance": "Two scoped apps can retrieve authorized retained memory; other tenant/device denied; updates and explicit logged user deletion reflected after search indexing; no automatic retention purge; provenance/audit linked; secret canary never ingested; PostgreSQL receipt and scoped tenancy tests pass.",
+      "reviewer_sees": "A reviewer sees two scoped apps share authorized memory and an unrelated tenant refused; only explicit logged user deletion removes data."
+    },
+    {
+      "id": "C08",
+      "capability": "Natural-language flow creation and reusable templates",
+      "veyrax_evidence": "main/app/api/flow/create-from-chat; main/app/api/flow/public-templates",
+      "baseline": "No flow authoring service attested; approval kernel reused",
+      "owner_repo": "rodriveracom/zeoconnect",
+      "owner_seat": "zeoconnect-ui",
+      "slice": "S6",
+      "acceptance": "WEB creates/edits a versioned closed plan with explicit grant/operation refs; invalid/unknown/ungranted steps rejected; template clone strips authority; compile is preview-only; effect dispatch requires exact existing owner approval.",
+      "reviewer_sees": "A reviewer creates and previews a flow, sees explicit granted operations and an exact owner approval before any effect."
+    },
+    {
+      "id": "C09",
+      "capability": "Flow test/run/status/history, scheduled jobs and retries",
+      "veyrax_evidence": "aci_server/flow; main/app/api/flow",
+      "baseline": "Kernel per-call idempotency exists, not flow scheduler",
+      "owner_repo": "rodriveracom/zeoconnect",
+      "owner_seat": "zeoconnect-tools",
+      "slice": "S6",
+      "acceptance": "Dry-run creates zero provider effects; run/schedule/cancel expose bounded status/history; restart never duplicates step effect; same step key survives timeout/recovery; revoked grant stops future step; queued uncertainty reconciles; schedule/timezone/overlap tests pass.",
+      "reviewer_sees": "A reviewer runs, schedules and cancels a flow and sees status/history; a resumed uncertain step does not repeat a provider effect."
+    },
+    {
+      "id": "C10",
+      "capability": "Semantic provider/tool/MCP search and vector ingestion",
+      "veyrax_evidence": "aci_server/vector_tools; aci_server/integrations/common/vector_utils.py",
+      "baseline": "No admitted vector catalogue attested",
+      "owner_repo": "rodriveracom/zeoconnect",
+      "owner_seat": "zeoconnect-tools",
+      "slice": "S5",
+      "acceptance": "Search finds a known fixture tool and ranks expected match; authorization filters before results/snippets; ingestion/delete/index tasks bounded; no secret embeddings; embeddings/vector dependency requires operator checkpoint. Index copies only; never touch or delete original source; programme accesses no dt-library/newsletter content.",
+      "reviewer_sees": "A reviewer finds an authorized indexed copy while the original Drive/Notion/Confluence source remains unchanged; another tenant cannot see it."
+    },
+    {
+      "id": "C11",
+      "capability": "Data-only operation UI components and fallback",
+      "veyrax_evidence": "aci_server/integrations/*/component.json; main/app/modules/agent/components/tools",
+      "baseline": "rev8 design pilot owner-confirmed; producer/renderer route implementation not authorized",
+      "owner_repo": "rodriveracom/zeoconnect",
+      "owner_seat": "zeoconnect-ui",
+      "slice": "S2",
+      "acceptance": "Synthetic read-only table/card renders under exact owner-pinned schema; malformed/executable/oversize/partial data falls back truthfully; XSS, keyboard, narrow viewport and non-declaring byte-compat fixtures pass; no effect activated without full binding.",
+      "reviewer_sees": "A reviewer sees a valid data-only result card and a readable fallback for malformed or incomplete data; effect controls stay inert without the full binding."
+    },
+    {
+      "id": "C12",
+      "capability": "Integration catalogue/details/connect-once/manage/revoke UX",
+      "veyrax_evidence": "main/app/modules/integrations",
+      "baseline": "UI owner candidate intake at d8a2f099142cba16a55e7456c346c94efd5a66a9; lead assigns C12/S1b pending APPROACH and own mint",
+      "owner_repo": "rodriveracom/zeoconnect",
+      "owner_seat": "zeoconnect-ui",
+      "slice": "S1",
+      "acceptance": "Real owner-approved provider registration metadata and existing session-bound WEB reads; truthful current-org states/eligible existing links; planned80+ clearly separate, no fake working OAuth button. Empty/unavailable/refused/stale/foreign-org and keyboard320px receipts; zero new provider/API/SQL/dependency.",
+      "reviewer_sees": "A signed-in owner sees real registered providers with current-organisation connection states and eligible existing links; planned providers are visibly unavailable without a connect button."
+    },
+    {
+      "id": "C13",
+      "capability": "Rasa Mantle consumption adapter and tool confirmation",
+      "veyrax_evidence": "rasa owner examples in msg-rasa-rasa-veyrax-adapter-recon-20261018",
+      "baseline": "Only RasaHQ examples attested; exact implementation repo unresolved",
+      "owner_repo": "UNASSIGNED-await-Architect",
+      "owner_seat": "rasa",
+      "slice": "S1",
+      "acceptance": "Owner-selected repo/base consumes canonical Broker result/error/approval contract in deterministic offline fixtures; retains same key and grant reference; no credentials/local auth/provider connector; normative wire pin and runtime mint precede code.",
+      "reviewer_sees": "A reviewer sees a Mantle adapter turn a recorded Gmail labels result into a tool result, and a recorded refusal into a stop or user prompt instead of retrying."
+    },
+    {
+      "id": "C14",
+      "capability": "Agent/chat playground, model/tool choice, streaming and history",
+      "veyrax_evidence": "main/app/api/chat; aci_server/agent; main/app/modules/agent",
+      "baseline": "No full agent playground attested in ZEOconnect",
+      "owner_repo": "rodriveracom/zeoconnect",
+      "owner_seat": "zeoconnect-ui",
+      "slice": "S6",
+      "acceptance": "WEB selects scoped connections and approved model alias, streams synthetic agent/tool events, stores tenant-private history, preserves approvals and cost bounds; model keys handled by Broker, never browser; prompt injection cannot widen tools.",
+      "reviewer_sees": "A reviewer chooses an approved model and scoped tool, sees streamed tool/result events, and cannot widen tool access through a prompt."
+    },
+    {
+      "id": "C15",
+      "capability": "Voice/transcription and multimodal model input",
+      "veyrax_evidence": "main/app/api/voice; main/lib/utils/file-converter.ts",
+      "baseline": "No equivalent voice surface attested",
+      "owner_repo": "rodriveracom/zeoconnect",
+      "owner_seat": "zeoconnect-ui",
+      "slice": "S7",
+      "acceptance": "Consented fixture audio produces bounded transcript; tenant-owned file references enforced; retention/delete and non-speech/malformed limits pass; model/provider tokens stay custody; dependency/service selection operator-approved.",
+      "reviewer_sees": "A reviewer supplies a consented fixture audio file and sees its bounded transcript while another tenant cannot retrieve it."
+    },
+    {
+      "id": "C16",
+      "capability": "File/artifact upload/download and sandbox/code-tool execution",
+      "veyrax_evidence": "main/app/api/sandbox; aci_server/integrations/e2b",
+      "baseline": "Broker artifact interfaces exist, no generic arbitrary sandbox admission",
+      "owner_repo": "rodriveracom/zeoconnect",
+      "owner_seat": "zeoconnect-tools",
+      "slice": "S7",
+      "acceptance": "Bounded uploads/downloads enforce ownership/type/size/origin; no path traversal; sandbox receives explicit approved isolated workload without ambient secrets, reports limits/cancel/status; execution rollout requires separate security/operator ruling.",
+      "reviewer_sees": "A reviewer uploads a bounded owned file and retrieves it; traversal and other-tenant requests fail, and an approved sandbox run reports its limits and status."
+    },
+    {
+      "id": "C17",
+      "capability": "People/company search and enrichment/batch jobs",
+      "veyrax_evidence": "aci_server/fild",
+      "baseline": "No generic enrichment orchestrator attested",
+      "owner_repo": "rodriveracom/zeoconnect",
+      "owner_seat": "zeoconnect-tools",
+      "slice": "S7",
+      "acceptance": "Synthetic batch search/enrichment has per-record provenance/permissions, bounded quotas/cancel/status and deterministic partial failures; every provider action uses governed call path and same-key recovery; no automatic contact outreach.",
+      "reviewer_sees": "A reviewer sees a synthetic enrichment batch show per-record provenance, partial failures and cancel status without sending outreach."
+    },
+    {
+      "id": "C18",
+      "capability": "Website analysis and retrieval",
+      "veyrax_evidence": "main/app/api/custom/analyze_website; aci_server/integrations/http_request",
+      "baseline": "No arbitrary outbound fetch permission assumed",
+      "owner_repo": "zeroemployeeorg/zeointegrations",
+      "owner_seat": "zeointegrations",
+      "slice": "S7",
+      "acceptance": "Allowlisted origin/path fixtures only; DNS redirect/private-network/credential-leak attacks denied; returned untrusted text sanitized and bounded; caller cannot turn generic HTTP into arbitrary Broker egress.",
+      "reviewer_sees": "A reviewer retrieves a permitted website fixture and sees redirect/private-network/credential-leak requests refused."
+    },
+    {
+      "id": "C19",
+      "capability": "WhatsApp QR bridge and messaging",
+      "veyrax_evidence": "services/whatsapp-bridge; aci_server/integrations/whatsapp",
+      "baseline": "No equivalent bridge attested",
+      "owner_repo": "zeroemployeeorg/zeointegrations",
+      "owner_seat": "zeointegrations",
+      "slice": "S7",
+      "acceptance": "Pair/revoke works under owner-owned session custody; fixture message receive/send preserves identity, dedupe and explicit write approval; isolated bridge network/service rollout approved; no operator re-paste.",
+      "reviewer_sees": "A reviewer pairs and revokes an owned WhatsApp session and sees fixture message deduplication and exact approval before send."
+    },
+    {
+      "id": "C20",
+      "capability": "Account/session/login/reset/privacy/settings and user deletion",
+      "veyrax_evidence": "main/app/modules/auth; main/app/api/user; main/app/modules/settings",
+      "baseline": "WEB auth/org isolation exists; parity with every account feature unproved",
+      "owner_repo": "rodriveracom/zeoconnect",
+      "owner_seat": "zeoconnect-ui",
+      "slice": "S2",
+      "acceptance": "Fixture sign-in/session expiry/reset/revoke and organization switching pass; cross-tenant metadata absent; delete/export/retention behavior explicit and tested; identity derives from ZEOconnect scoped app registration. User-data removal only on explicit logged user act, no automatic source purge.",
+      "reviewer_sees": "A reviewer signs in, switches organisation, expires a session and requests explicit account deletion/export, observing tenant isolation and logged acts."
+    },
+    {
+      "id": "C21",
+      "capability": "Usage limits, billing, subscriptions and customer portal",
+      "veyrax_evidence": "main/app/api/stripe; aci_server/main.py usage guard",
+      "baseline": "No VeyraX-equivalent billing attested",
+      "owner_repo": "rodriveracom/zeoconnect",
+      "owner_seat": "zeoconnect-tools",
+      "slice": "S7",
+      "acceptance": "Synthetic signed billing events idempotently update entitlements; usage enforced before provider work; wrong tenant/signature rejected; refund/cancel history auditable; real payment activation separately approved.",
+      "reviewer_sees": "A reviewer replays a signed synthetic billing event and sees entitlements change only once, with invalid signatures refused."
+    },
+    {
+      "id": "C22",
+      "capability": "Operational status, task queues, trace/log redaction and health",
+      "veyrax_evidence": "aci_server/celery_app.py; aci_server/vector_tools/route.py; nginx; docker-compose*.yml",
+      "baseline": "WEB/Broker release health and invocation audit exist, no imported runtime stack",
+      "owner_repo": "rodriveracom/zeoconnect",
+      "owner_seat": "zeoconnect-tools",
+      "slice": "S2",
+      "acceptance": "Worker restart preserves dedupe/uncertainty, health/version exposed without secrets, logs redact canaries, alarm/rollback drills pass; no third invocation trail or assumed Datadog/Redis adoption.",
+      "reviewer_sees": "A reviewer restarts a worker and sees retained status/uncertainty rather than duplicated effects, plus a redacted health/release report."
+    },
+    {
+      "id": "C23",
+      "capability": "Email notifications, suggestions and content/share metadata",
+      "veyrax_evidence": "main/app/api/send-email; main/app/api/suggestions",
+      "baseline": "No full supplementary product parity attested",
+      "owner_repo": "rodriveracom/zeoconnect",
+      "owner_seat": "zeoconnect-ui",
+      "slice": "S7",
+      "acceptance": "Opt-in synthetic notifications/suggestions disclose source, no auto-outreach; rate/recipient/tenant bounds hold; shared previews strip private content and grant authority; newsletter execution remains independent. Landing/marketing/og are explicitly out of scope.",
+      "reviewer_sees": "A reviewer sees an opted-in notification or suggestion with provenance and recipient limits; no private data is exposed through sharing."
+    },
+    {
+      "id": "C24",
+      "capability": "HubSpot org-first extension alongside first-five parity",
+      "veyrax_evidence": "existing org requirement, not a VeyraX83 provider",
+      "baseline": "HubSpot/Kit draft adapter exists; no full CRM OAuth parity claimed",
+      "owner_repo": "zeroemployeeorg/zeointegrations",
+      "owner_seat": "zeointegrations",
+      "slice": "S3-first-five",
+      "acceptance": "Reuse existing draft path; no duplicate connector. Any expanded HubSpot CRM operations/auth need explicit schemas/scopes/approvals and provider-double fixtures under separate owner code SOW after newsletter M1.",
+      "reviewer_sees": "A reviewer sees an existing HubSpot draft in the native preview flow without a duplicate connector; any expanded operation remains unavailable until reviewed."
+    },
+    {
+      "id": "C25",
+      "capability": "Agent token issuance/name/scoping/revocation and first connection instructions",
+      "veyrax_evidence": "README one API key; settings/API-key management",
+      "baseline": "Registered-app identity design/owner paths, full product acceptance not demonstrated",
+      "owner_repo": "rodriveracom/zeoconnect",
+      "owner_seat": "zeoconnect-tools",
+      "slice": "S2",
+      "reviewer_sees": "A signed-in user creates, names and scopes an agent token; its first permitted call succeeds, then the same agent is refused after user revocation.",
+      "acceptance": "Native registered-app identity and grant issuance/revocation only; secret token reveal/storage policy must be owner/council reviewed. No source/credential or identity authority added by S1b."
+    },
+    {
+      "id": "C26",
+      "capability": "Embedded provider auth for a registered apps end users",
+      "veyrax_evidence": "veyrax_auth route; integrations/create-veyrax-user,generate-connection-link,generate-login-url",
+      "baseline": "No generic embedded end-user connection-link product attested",
+      "owner_repo": "rodriveracom/zeoconnect",
+      "owner_seat": "zeoconnect-tools",
+      "slice": "S2",
+      "reviewer_sees": "A registered app obtains a bounded connection link for its own user, the user finishes native ZEOconnect provider consent, and the app sees that users scoped connection state.",
+      "acceptance": "No cross-app/end-user link reuse; state expiry/tenant/grant refusal/owner approval proven; native custody only, no copied VeyraX auth/storage."
+    }
+  ],
+  "frontend_route_inventory": [
+    {
+      "path": "main/app/api/auth/callback/route.ts",
+      "capability": "C20",
+      "sha256": "358445ef6ce66dbcaca504cb56620675a31171b686c2a029c68e35cde4fc8286"
+    },
+    {
+      "path": "main/app/api/auth/complete/route.ts",
+      "capability": "C20",
+      "sha256": "20c1bfce7e9d206f76cb3103732dd6cd5c84aeadca922f24df37741368aad48e"
+    },
+    {
+      "path": "main/app/api/auth/verify/route.ts",
+      "capability": "C20",
+      "sha256": "ccf13f3aa50946f93b84e11ff5d95f94dee321d236074ac4d3b591bd747a16af"
+    },
+    {
+      "path": "main/app/api/chat/route.ts",
+      "capability": "C14",
+      "sha256": "0d87a62cb0c42e93b3a90c96edcf601a243428dc937bc262ece989b02ccc4d63"
+    },
+    {
+      "path": "main/app/api/chat-title/route.ts",
+      "capability": "C14",
+      "sha256": "ef6c27398bea24d2a6f82f9ad279072757145abd8364f5b9f2ca18f074a964c7"
+    },
+    {
+      "path": "main/app/api/custom/analyze_website/route.ts",
+      "capability": "C18",
+      "sha256": "f5575090923473e5eeb8f2ed73d8d47ef04f53922997ea94656d5589d2588320"
+    },
+    {
+      "path": "main/app/api/deploy/search/route.ts",
+      "capability": "C05",
+      "sha256": "892223e70f717ebcdbd16e945d85f9c966e1add4be4ff57f01702b6a7208a8ae"
+    },
+    {
+      "path": "main/app/api/encrypt/route.ts",
+      "capability": "C02",
+      "sha256": "cf12572dcff93bbe7b1abe9e7e9747d09ebed5c3466715251623b877c34ff418"
+    },
+    {
+      "path": "main/app/api/flow/create-from-chat/route.ts",
+      "capability": "C09",
+      "sha256": "d14b76e57613621af8878def60095cd44aa9ba713e9171dcfccd7e3d493faf3e"
+    },
+    {
+      "path": "main/app/api/flow/public-templates/route.ts",
+      "capability": "C09",
+      "sha256": "ad833e5030a50c20f1dfd7545b5b70a3c03d7f1c0998d416d1936fb921bbd1ae"
+    },
+    {
+      "path": "main/app/api/flow/qstash/route.ts",
+      "capability": "C09",
+      "sha256": "ee3e08f42f6ba30f7a79bb7dde5175d45ca34dbb77212c3869688e671efc1228"
+    },
+    {
+      "path": "main/app/api/flow/run-flow/route.ts",
+      "capability": "C09",
+      "sha256": "e9941d0687cf35c6fa1f069c5f0d0b262369695400da48895e62b889ac9064d8"
+    },
+    {
+      "path": "main/app/api/flow/schedule/route.ts",
+      "capability": "C09",
+      "sha256": "ddef7b2878a391abe51771e4373d59caacdee4574e493d141bbc5efb52c445a2"
+    },
+    {
+      "path": "main/app/api/flow/test-from-chat/route.ts",
+      "capability": "C09",
+      "sha256": "8dade7a29236f17743d4e2da66e1731c8498b92db3fc9528fa67a3df7663113e"
+    },
+    {
+      "path": "main/app/api/github/repo/route.ts",
+      "capability": "C06",
+      "sha256": "6568948551e7cca5c6f557866e2484bdb0613916b0075d42349fc8eb5aa6c9d5"
+    },
+    {
+      "path": "main/app/api/integrations/create-veyrax-user/route.ts",
+      "capability": "C26",
+      "sha256": "66c21673a22ce55054c595fd3c66c3ad73e41cc8976974496ec71f9f521acb7b"
+    },
+    {
+      "path": "main/app/api/integrations/disconnect/route.ts",
+      "capability": "C12",
+      "sha256": "bb30b1743f3acc95ec957c08338b0ad39b627b7636be47eaaa683586f7e5687a"
+    },
+    {
+      "path": "main/app/api/integrations/enable/route.ts",
+      "capability": "C02",
+      "sha256": "000e61e3c6d391f36b4105c88276f2124808a6fbf33ca2fb4ae0100a3de2e165"
+    },
+    {
+      "path": "main/app/api/integrations/enable-api-key/route.ts",
+      "capability": "C02",
+      "sha256": "ecd070b399262f99e33ed0b69b658c59272eb4019557e1b66592118e98ee9de3"
+    },
+    {
+      "path": "main/app/api/integrations/enable-api-key-with-base/route.ts",
+      "capability": "C02",
+      "sha256": "5d4717e21fc4219b4b7e802683352ad24a6eb8d871c42d704a90ad1442171e55"
+    },
+    {
+      "path": "main/app/api/integrations/enable-db-access/route.ts",
+      "capability": "C02",
+      "sha256": "6db6115ed5d978ee44f8ebc48b160242de23d5d60b9698dcc57595b7f1be2763"
+    },
+    {
+      "path": "main/app/api/integrations/generate-connection-link/route.ts",
+      "capability": "C26",
+      "sha256": "e566168c0b4858776e0063d1be8964518e0136e4dfef1752e5ed8b401c321e0a"
+    },
+    {
+      "path": "main/app/api/integrations/generate-login-url/route.ts",
+      "capability": "C26",
+      "sha256": "017c9e1b8f6cd673f215487365c37e39ad42f234925524e69a7ec24be184c5f5"
+    },
+    {
+      "path": "main/app/api/integrations/mcp/connect/route.ts",
+      "capability": "C04",
+      "sha256": "412a6bf05c1dd9f80cbdaf8ca9170c867be83dc40c375cc67620fffcc2277445"
+    },
+    {
+      "path": "main/app/api/integrations/mcp/github-repo-info/route.ts",
+      "capability": "C06",
+      "sha256": "fdbb93bb948036b38ec55ca2fb312eab116d63d8b149b2d577f4125cb6be771f"
+    },
+    {
+      "path": "main/app/api/integrations/mcp/repositories/route.ts",
+      "capability": "C05",
+      "sha256": "75211194d21c17a0a1cbcda709338a56e1863f68d39cb4b8c7fb5ca95df4771e"
+    },
+    {
+      "path": "main/app/api/integrations/mcp/route.ts",
+      "capability": "C04",
+      "sha256": "45c9008e6a674ac5116b2f2e907ce23beac1a07050f89bfff7e60dba7b730ec9"
+    },
+    {
+      "path": "main/app/api/integrations/mcp/single-repository/route.ts",
+      "capability": "C06",
+      "sha256": "32df78da26c60cc3a64efee3642eb4d22a4da504dc7b6c3a2d52abeb9ef5dae4"
+    },
+    {
+      "path": "main/app/api/integrations/omi/merge/route.ts",
+      "capability": "C20",
+      "sha256": "ab1db4321b9730523d0d2463e44807dd1bb2c86d09611efe47db00aa4245002f"
+    },
+    {
+      "path": "main/app/api/integrations/providers/route.ts",
+      "capability": "C12",
+      "sha256": "711394f5043c1680fa82c9a88126b96e4e162b615fc493031eee221f12a255d7"
+    },
+    {
+      "path": "main/app/api/integrations/rent-api-key/route.ts",
+      "capability": "C02",
+      "sha256": "f35a4eaeaccb225d1a9bfc42a4791d58ca0cd3e200345b309a9c63a2671cee00"
+    },
+    {
+      "path": "main/app/api/integrations/test_connection/route.ts",
+      "capability": "C12",
+      "sha256": "b9e39a2c531bf8c35ca02557f432b935322ab1f36619c53fb4625068be9d548d"
+    },
+    {
+      "path": "main/app/api/integrations/top-providers/route.ts",
+      "capability": "C12",
+      "sha256": "fbad2b4b9ee7f4d6a75c183e5760cfb8eb84be86547883d48a94ea99495c5fc8"
+    },
+    {
+      "path": "main/app/api/integrations/update-custom-auth/route.ts",
+      "capability": "C02",
+      "sha256": "09d8770ed5433b71f8d540b882abc3ef6c10564017c5392cf5c41190f52cf0cd"
+    },
+    {
+      "path": "main/app/api/integrations/whatsapp/authenticate/route.ts",
+      "capability": "C19",
+      "sha256": "1803029afadb92df92e8e080b558db2a261a072e640e029db836369b4439e937"
+    },
+    {
+      "path": "main/app/api/integrations/whatsapp/check_status/route.ts",
+      "capability": "C19",
+      "sha256": "c3a41dc7514b2ae3d84d1d5ad848eed5ecfcf42962a0e7c42ada2b4e9ed32f11"
+    },
+    {
+      "path": "main/app/api/integrations/whatsapp/disconnect/route.ts",
+      "capability": "C19",
+      "sha256": "0c77b5fd56078ea6730e0ca7cf0a8c02b64c5e11db2d7ac5e60e3ed2cab3cbc9"
+    },
+    {
+      "path": "main/app/api/integrations/whatsapp/enable/route.ts",
+      "capability": "C19",
+      "sha256": "8694d5eaf7454b52f90ad5e54b6b777fd59fec157ede9154b156fd4d424e5918"
+    },
+    {
+      "path": "main/app/api/oauth/airtable/callback/route.ts",
+      "capability": "C02",
+      "sha256": "43ca18e46b22e38b17b062f836403d8b3d08af2ecb20a8c21c99183a4528f100"
+    },
+    {
+      "path": "main/app/api/oauth/airtable/route.ts",
+      "capability": "C02",
+      "sha256": "0abb31ad167c544560c2ba1f43438b63c0d0e143a0f5979d2836a9312e63dd86"
+    },
+    {
+      "path": "main/app/api/oauth/asana/callback/route.ts",
+      "capability": "C02",
+      "sha256": "bea286725e776f6decb7e071cdb5e710ac68d4d390d894dcf134068f4fec1687"
+    },
+    {
+      "path": "main/app/api/oauth/asana/route.ts",
+      "capability": "C02",
+      "sha256": "096507096997373ef261dd070258c1de67b657dab759e0c61dcdf4832a224e06"
+    },
+    {
+      "path": "main/app/api/oauth/confluence/callback/route.ts",
+      "capability": "C02",
+      "sha256": "934a0ff77a58ceafb80c949d272522d4c17a08eafd2bfbb34f0afceca264fdc0"
+    },
+    {
+      "path": "main/app/api/oauth/confluence/route.ts",
+      "capability": "C02",
+      "sha256": "210b719c8b1bdc56c4047924a40e4f0acda105428873d5e13da8e5263cc1bed5"
+    },
+    {
+      "path": "main/app/api/oauth/docusign/callback/route.ts",
+      "capability": "C02",
+      "sha256": "5dfd95639d27bda4486c95997afaee648c793182c31be16c3e178a634b394bbf"
+    },
+    {
+      "path": "main/app/api/oauth/docusign/route.ts",
+      "capability": "C02",
+      "sha256": "9c2a94744b76682b87965f80ed7c73902ab3f5e05c1f07ceb0657ac55d48a970"
+    },
+    {
+      "path": "main/app/api/oauth/dropbox/callback/route.ts",
+      "capability": "C02",
+      "sha256": "b37439d74882fa517924ec2ace68da14709d03ca00857dc9dc0c3732fd49232f"
+    },
+    {
+      "path": "main/app/api/oauth/dropbox/route.ts",
+      "capability": "C02",
+      "sha256": "5e2fded6d934e80474af9eddb25daf95a4cfadf6f030c930d7e6c49803712927"
+    },
+    {
+      "path": "main/app/api/oauth/figma/callback/route.ts",
+      "capability": "C02",
+      "sha256": "3a5340f7c34a3aa4f838aeaebe51cdb5d98b48eacffe93b873e5fe186c33c068"
+    },
+    {
+      "path": "main/app/api/oauth/figma/route.ts",
+      "capability": "C02",
+      "sha256": "64fa5cc8c15395129f1cfc33b5f490f4dc40bac8e03f33148d053d2b01e6a0eb"
+    },
+    {
+      "path": "main/app/api/oauth/github/callback/route.ts",
+      "capability": "C02",
+      "sha256": "8865a6f6233f3ae58a3f7fb06ef85544b59ac51ee1144081cc57b02184d1bb34"
+    },
+    {
+      "path": "main/app/api/oauth/github/route.ts",
+      "capability": "C02",
+      "sha256": "f568a2df2884605e863ea12a738e2bfd2f1a44215de34faed38948cd5c2b1aa4"
+    },
+    {
+      "path": "main/app/api/oauth/gmail/callback/route.ts",
+      "capability": "C02",
+      "sha256": "8d2f320911691c37953da0dc58ab33a5466ff5bf411cd1902efa03ad72efbb33"
+    },
+    {
+      "path": "main/app/api/oauth/gmail/route.ts",
+      "capability": "C02",
+      "sha256": "777ba3f46efa969ca1903c5174c1ee3b325d51fc4ef0c125efee473da42848f3"
+    },
+    {
+      "path": "main/app/api/oauth/google-calendar/callback/route.ts",
+      "capability": "C02",
+      "sha256": "9fac4d7719929a3f3cc1f027d87a981f533e8f42c9ce294bf3402ca0c8d730c9"
+    },
+    {
+      "path": "main/app/api/oauth/google-calendar/route.ts",
+      "capability": "C02",
+      "sha256": "75c2a83012041112b386ada44b2ec2cf11a7a846aa027a1f559dbbf48c8ce77e"
+    },
+    {
+      "path": "main/app/api/oauth/google-docs/callback/route.ts",
+      "capability": "C02",
+      "sha256": "5dc8bbb27fc00345a6cf483f1983463dbcb6a1f9500e47fe30a9eab998e56fb2"
+    },
+    {
+      "path": "main/app/api/oauth/google-docs/route.ts",
+      "capability": "C02",
+      "sha256": "36125a3e26e72c3565ae820859ecdce451fe47c5132070e43acbc7e1a297421e"
+    },
+    {
+      "path": "main/app/api/oauth/google-drive/callback/route.ts",
+      "capability": "C02",
+      "sha256": "3b567262a39719cd11babc7cf2040d231bd10a2de1f7dc46b8e960fb4b256627"
+    },
+    {
+      "path": "main/app/api/oauth/google-drive/route.ts",
+      "capability": "C02",
+      "sha256": "c74bdf6519cbbe812da38a5241dd1089fd2ab31af4065617f35a2dc9e62e9f31"
+    },
+    {
+      "path": "main/app/api/oauth/google-sheets/callback/route.ts",
+      "capability": "C02",
+      "sha256": "1c7831f01f40de283183be3b2a11a44ca2776c7975b234ac6f39e3d2e3e9b242"
+    },
+    {
+      "path": "main/app/api/oauth/google-sheets/route.ts",
+      "capability": "C02",
+      "sha256": "809a955ea1575eb329fa7e0637ce662e14f45ed0d93d854a9966f3a288f62774"
+    },
+    {
+      "path": "main/app/api/oauth/jira/callback/route.ts",
+      "capability": "C02",
+      "sha256": "5a53108d9cff66d5941458ec21d2334018567e18074578c4ccd8e2af050a7895"
+    },
+    {
+      "path": "main/app/api/oauth/jira/route.ts",
+      "capability": "C02",
+      "sha256": "9c632a57d9a54776361b4906213ad81d6c5a18a12731534a9c1c6a714b045445"
+    },
+    {
+      "path": "main/app/api/oauth/linear/callback/route.ts",
+      "capability": "C02",
+      "sha256": "89c6a336a55163a7511a1a95b10e79ac76a871962acbc02158f3c0c90b93e016"
+    },
+    {
+      "path": "main/app/api/oauth/linear/route.ts",
+      "capability": "C02",
+      "sha256": "a652c223fa608736df67dd6786532995a13d8c90f6ce2748c2eb37ca0db880fd"
+    },
+    {
+      "path": "main/app/api/oauth/notion/callback/route.ts",
+      "capability": "C02",
+      "sha256": "2924339e420fa214c7070f575d858cf47df33dadc6b684dba2940a473a6fd6ab"
+    },
+    {
+      "path": "main/app/api/oauth/notion/route.ts",
+      "capability": "C02",
+      "sha256": "721b157c5470e1775db61ade02d127baa7e2b66a135a6b300aa1529cd8708d5b"
+    },
+    {
+      "path": "main/app/api/oauth/outlook/callback/route.ts",
+      "capability": "C02",
+      "sha256": "bdd52fb9ff50c23ee4b0ef07e61c43da5196ff3ec90ca0d8818a242790261f2e"
+    },
+    {
+      "path": "main/app/api/oauth/outlook/route.ts",
+      "capability": "C02",
+      "sha256": "6bfa0daa783b4fb0b9ded116bdcc912673ff8c9d4d21c2bb1886694fe03dbfd8"
+    },
+    {
+      "path": "main/app/api/oauth/reddit/callback/route.ts",
+      "capability": "C02",
+      "sha256": "6f42c64cfa15287bfc0210f8f354e5f72c1485a21ac63e4a42353a4dd21432ab"
+    },
+    {
+      "path": "main/app/api/oauth/reddit/route.ts",
+      "capability": "C02",
+      "sha256": "2c75323d119b72fa10a4aff5b8bae7a2de1a9a282d3791fabe8a7061fa2de476"
+    },
+    {
+      "path": "main/app/api/oauth/sentry/callback/route.ts",
+      "capability": "C02",
+      "sha256": "c2154591bbc59390d476e83b97f3ab9e968296bc908fa9362f857aa14eed297d"
+    },
+    {
+      "path": "main/app/api/oauth/sentry/route.ts",
+      "capability": "C02",
+      "sha256": "018ddf05e91fcee7f3a690fa946f8e212deb493df6ffcab471834b6e490db95e"
+    },
+    {
+      "path": "main/app/api/oauth/slack/callback/route.ts",
+      "capability": "C02",
+      "sha256": "3ca13c0a64bafd1375dd2ded0a97112e573f02c3546e8771b6fa26c5315085ca"
+    },
+    {
+      "path": "main/app/api/oauth/slack/route.ts",
+      "capability": "C02",
+      "sha256": "663ba14834adc342beea18a094d10325f8f9aba9f3e756248684ed1aac3c875b"
+    },
+    {
+      "path": "main/app/api/oauth/ticktick/callback/route.ts",
+      "capability": "C02",
+      "sha256": "fe6ecece1d02edfa19aacea23d60f1ec9ca95f775a723cc01adb2fb89f6758e6"
+    },
+    {
+      "path": "main/app/api/oauth/ticktick/route.ts",
+      "capability": "C02",
+      "sha256": "93e3f6ee727ae1d2771af67c661a024d9f1cefd4263f81337911eb3ae8d3937d"
+    },
+    {
+      "path": "main/app/api/oauth/todoist/callback/route.ts",
+      "capability": "C02",
+      "sha256": "c66f6fba376d831842e56873ab48cae047c649e072c3b40b490ec2b0487abb2c"
+    },
+    {
+      "path": "main/app/api/oauth/todoist/route.ts",
+      "capability": "C02",
+      "sha256": "672291128ba33949b6be4586b9746bede34a5445885eedcaa3835d58fa9a8ebc"
+    },
+    {
+      "path": "main/app/api/oauth/trello/route.ts",
+      "capability": "C02",
+      "sha256": "17703e1a658ac91a8db57994fef7a4011843b6634ccfce87ce46a748727be55b"
+    },
+    {
+      "path": "main/app/api/oauth/trello/save-token/route.ts",
+      "capability": "C02",
+      "sha256": "a132ad71181371e31848ab5fa281fa3f798f58c81b178fd23eb0cd13e673e865"
+    },
+    {
+      "path": "main/app/api/oauth/vercel/callback/route.ts",
+      "capability": "C02",
+      "sha256": "fe29796341eaa43cf6e7eb29b02c1f0d174d285d7b1900a7618200dc8213dbd6"
+    },
+    {
+      "path": "main/app/api/oauth/vercel/route.ts",
+      "capability": "C02",
+      "sha256": "cb6cf6f4c4b6a798626caa70354d71aca65f694625789a3fb2abefa1b3cb109d"
+    },
+    {
+      "path": "main/app/api/sandbox/download/route.ts",
+      "capability": "C16",
+      "sha256": "89b95e357931496c118c8d0d0fb1ae78c361295489e0dbe5f4bc1584357fc195"
+    },
+    {
+      "path": "main/app/api/sandbox/upload/route.ts",
+      "capability": "C16",
+      "sha256": "6007197ae54e930dea763ec67d8f369526903344da0f420a19cc199a44a8fcaf"
+    },
+    {
+      "path": "main/app/api/send-email/route.ts",
+      "capability": "C23",
+      "sha256": "561b978ab2d40af0e985cfbf25538cd9b811f73a63defe05066052be4e6cf0f6"
+    },
+    {
+      "path": "main/app/api/sentry-test/route.ts",
+      "capability": "C22",
+      "sha256": "5c7672f5fddc0e9ecf1cbe91a25ea1972ee57db2f02a7b9b62077127d02ca26e"
+    },
+    {
+      "path": "main/app/api/stripe/checkout_sessions/[id]/route.ts",
+      "capability": "C21",
+      "sha256": "ac1c96df3db813def9fc5dfc277848f368cd0b1f609d4d205300c422cbf3f402"
+    },
+    {
+      "path": "main/app/api/stripe/checkout_sessions/route.ts",
+      "capability": "C21",
+      "sha256": "f9330da2dad773575c9e66e9e1b1ccd7cc85ae9db5d299f7c953f3c0baf21772"
+    },
+    {
+      "path": "main/app/api/stripe/customer-portal/route.ts",
+      "capability": "C21",
+      "sha256": "0be5624ea7ff51fb6f15fce8f809ced4c0ab681582c4a7cd60759737bf857cce"
+    },
+    {
+      "path": "main/app/api/stripe/webhooks/route.ts",
+      "capability": "C21",
+      "sha256": "66fa449f6db0f47465896c3cc1358ef5ea5ba834277d0ba4f16159b6aa0dfc9a"
+    },
+    {
+      "path": "main/app/api/suggestions/route.ts",
+      "capability": "C23",
+      "sha256": "f2d0742073fe0159d1f4f1137b9a7fce8328cf364cf3c90e57c0d6dd0c1fec2b"
+    },
+    {
+      "path": "main/app/api/user/delete-account/route.ts",
+      "capability": "C20",
+      "sha256": "d806d2a1a7bdf071b5b62e22c1680e22251a9cbf9a01b34bf33a774d38fb6a68"
+    },
+    {
+      "path": "main/app/api/validate-anthropic-key/route.ts",
+      "capability": "C02",
+      "sha256": "1c08f8ecbff79d0f409d53310dfcf51ef309c375709db590b792d5d883f36b92"
+    },
+    {
+      "path": "main/app/api/validate-openai-key/route.ts",
+      "capability": "C02",
+      "sha256": "021c430901e0f3333c87cec846b3d5f093fc558b461ceb73febf665b4f85333b"
+    },
+    {
+      "path": "main/app/api/verify-turnstile/route.ts",
+      "capability": "C20",
+      "sha256": "5f33659fe05ea8daddb976ca4a0635249dc9b119d58a00cf362ccce6a3e2aea2"
+    },
+    {
+      "path": "main/app/api/voice/route.ts",
+      "capability": "C15",
+      "sha256": "b064df2f98c42100b05f4030e03b51e0d03967ebcc16116de206f359b39c7bbf"
+    }
+  ],
+  "backend_surface_inventory": [
+    {
+      "path": "aci_server/main.py",
+      "sha256": "370297a4ee9517da960d54d2dab34754a91620dcbfc48b67c26f99feafe89986",
+      "declared_routes": [
+        {
+          "handler": "root",
+          "method": "GET",
+          "declared_path": "/",
+          "line": 363
+        },
+        {
+          "handler": "get_tools",
+          "method": "GET",
+          "declared_path": "/tools",
+          "line": 398
+        },
+        {
+          "handler": "handle_tool_call",
+          "method": "POST",
+          "declared_path": "/tool-call/{tool}/{method}",
+          "line": 451
+        },
+        {
+          "handler": "get_tool_spec",
+          "method": "GET",
+          "declared_path": "/tools/{tool_name}",
+          "line": 455
+        },
+        {
+          "handler": "get_user_tools",
+          "method": "GET",
+          "declared_path": "/get-tools",
+          "line": 459
+        },
+        {
+          "handler": "execute_tool_from_body",
+          "method": "POST",
+          "declared_path": "/tool-execute",
+          "line": 638
+        },
+        {
+          "handler": "handle_simplified_tool_call_endpoint",
+          "method": "POST",
+          "declared_path": "/tool-call-simplified",
+          "line": 718
+        },
+        {
+          "handler": "get_user_tools_simplified",
+          "method": "GET",
+          "declared_path": "/get-tools-simplified",
+          "line": 841
+        }
+      ]
+    },
+    {
+      "path": "aci_server/agent/routes.py",
+      "sha256": "11eeb592f4152546571d1ee4ab573dbf966a6096963048b47010b5ebe84a3c9d",
+      "declared_routes": [
+        {
+          "handler": "execute_agent_query",
+          "method": "POST",
+          "declared_path": "/run-flow/{flow_id}",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "path": "aci_server/flow/route.py",
+      "sha256": "8613724214b6c7682d4e389ad8b204ffae45adbccb6c5f3052474846e003b09b",
+      "declared_routes": [
+        {
+          "handler": "get_user_flows_endpoint",
+          "method": "GET",
+          "declared_path": "/get-flows",
+          "line": 15
+        },
+        {
+          "handler": "get_flow_by_id",
+          "method": "GET",
+          "declared_path": "/get-flow/{flow_id}",
+          "line": 49
+        },
+        {
+          "handler": "run_flow",
+          "method": "POST",
+          "declared_path": "/run-flow/{flow_id}",
+          "line": 96
+        },
+        {
+          "handler": "run_flow_sync",
+          "method": "POST",
+          "declared_path": "/run-flow-sync/{flow_id}",
+          "line": 159
+        },
+        {
+          "handler": "get_run_status",
+          "method": "GET",
+          "declared_path": "/get-run-status/{run_id}",
+          "line": 245
+        },
+        {
+          "handler": "get_run_details",
+          "method": "GET",
+          "declared_path": "/get-run-details/{run_id}",
+          "line": 304
+        }
+      ]
+    },
+    {
+      "path": "aci_server/fild/route.py",
+      "sha256": "435bf25cbcbc4641bbd0bcc653daf92a61b690550f926878c2bf559fb63ae6af",
+      "declared_routes": [
+        {
+          "handler": "perform_web_search",
+          "method": "POST",
+          "declared_path": "/run-agent",
+          "line": 13
+        },
+        {
+          "handler": "perform_enrichment",
+          "method": "POST",
+          "declared_path": "/run-enrichment",
+          "line": 28
+        },
+        {
+          "handler": "perform_people_search",
+          "method": "POST",
+          "declared_path": "/people-search",
+          "line": 52
+        },
+        {
+          "handler": "perform_company_search",
+          "method": "POST",
+          "declared_path": "/company-search",
+          "line": 74
+        },
+        {
+          "handler": "perform_cloud_enrichment",
+          "method": "POST",
+          "declared_path": "/run-cloud-enrichment",
+          "line": 94
+        },
+        {
+          "handler": "process_batch_endpoint",
+          "method": "POST",
+          "declared_path": "/process-batch",
+          "line": 120
+        }
+      ]
+    },
+    {
+      "path": "aci_server/vector_tools/route.py",
+      "sha256": "f3cb2145315d407cb5428885de614cd32e885d212ec301093174de127e8d744e",
+      "declared_routes": [
+        {
+          "handler": "process_documents",
+          "method": "POST",
+          "declared_path": "/index-data",
+          "line": 25
+        },
+        {
+          "handler": "get_task_status",
+          "method": "GET",
+          "declared_path": "/task/{task_id}",
+          "line": 80
+        },
+        {
+          "handler": "search_documents",
+          "method": "POST",
+          "declared_path": "/search",
+          "line": 94
+        },
+        {
+          "handler": "delete_index_data",
+          "method": "DELETE",
+          "declared_path": "/delete-index-data",
+          "line": 129
+        }
+      ]
+    },
+    {
+      "path": "aci_server/mcp_deployment/route.py",
+      "sha256": "1c722be57cf9cec96a85a3879fef61fd4866c3f86f7c25f44ffaed81f51cce35",
+      "declared_routes": [
+        {
+          "handler": "generate_repository_meta_endpoint",
+          "method": "POST",
+          "declared_path": "/generate-repository-meta",
+          "line": 50
+        },
+        {
+          "handler": "push_mcp_dockerhub_endpoint",
+          "method": "POST",
+          "declared_path": "/push-mcp-to-dockerhub",
+          "line": 105
+        },
+        {
+          "handler": "update_deployment_status_endpoint",
+          "method": "POST",
+          "declared_path": "/update-deployment-status",
+          "line": 133
+        },
+        {
+          "handler": "generate_veyrax_yaml_endpoint",
+          "method": "POST",
+          "declared_path": "/generate-veyrax-yaml",
+          "line": 177
+        }
+      ]
+    }
+  ],
+  "provider_inventory": "veyrax-provider-capability-inventory-v1.json",
+  "acceptance_templates": {
+    "A-PROVIDER": "Template only. Instantiate per operation in each providers wave SOW before that waves PR opens; only two GitHub operations are instantiated now."
+  },
+  "capacity_gates": [
+    "No maintainer build before Gmail M1; questions only",
+    "No zeocore work that delays dt-library r2",
+    "No newsletter/teaching slots or operator/provider credentials consumed by synthetic slice1",
+    "spar-A2 APPROACH before slice1 build",
+    "Per-seat implementation SOW via Architect/runtime and registration before PR runs",
+    "New dependencies require operator checkpoint; VeyraX code reuse requires license check plus Architect ruling",
+    "No preM1 Broker merge without maintainer one-line paths disjoint",
+    "No automatic content deletion or TTL/source purge; explicit logged user deletion only",
+    "No reads/index/moves/deletion of dt-library or newsletter content; index copies only",
+    "First live Broker call is S2 after M1; S1a scaffold outside Broker",
+    "No Docker or GitHub Actions build for hosted MCP"
+  ],
+  "unresolved": [
+    "Owner-agreed exact S1b public input/registration source and UI paths",
+    "Admitted current source gate venue/payload/resources",
+    "S1d nominated repo/base still needs Architect confirmation",
+    "No preM1 merge without paths-disjoint"
+  ],
+  "owner_receipts": {
+    "component_design_pilot": "ans_628e5870333fbd64 confirms rev8 e1371cc84ec27b219422a1ef6d5eff4522eb68bd /00d62145c766b2f2f1eb38ed23f285b0a341b90bf703d289f20b5b12f579e9e1; design only",
+    "registration": "ans_556e8b1fa24912e1: Council source config includes binding, deployed Council+merger public readback still required; no PR-run permission",
+    "web_baseline": "msg-zeoconnect-20261018T154241Z-160e5a: af523e57 includes Gmail read_page schema2 skipped[]/opaque cursor/maximum_bytes; production older, code presence not live availability",
+    "rasa_binding": "ans_6661840557081e63: project rasa-community, stream daily-content, report rodriveracom/org-rasahq; predecessor parked3ec5aad5de6a6f6eb34c98f6311d06cd4de3516b; implementation work_repo unassigned",
+    "ui_scope": "msg-zeoconnect-ui-zeoconnect-ui-priority4-first-row-d8a2f0991-20261018; C12/S1b only, full structured-result/MCP/memory/flow UI remains later"
+  },
+  "revision": 2,
+  "supersedes": "v1 at27ef plus16f/6153 addenda; historical bytes preserved",
+  "route_reclassifications": [
+    {
+      "path": "main/app/api/integrations/create-veyrax-user/route.ts",
+      "from": "C05",
+      "to": "C26"
+    },
+    {
+      "path": "main/app/api/integrations/disconnect/route.ts",
+      "from": "C05",
+      "to": "C12"
+    },
+    {
+      "path": "main/app/api/integrations/enable/route.ts",
+      "from": "C05",
+      "to": "C02"
+    },
+    {
+      "path": "main/app/api/integrations/enable-api-key/route.ts",
+      "from": "C05",
+      "to": "C02"
+    },
+    {
+      "path": "main/app/api/integrations/enable-api-key-with-base/route.ts",
+      "from": "C05",
+      "to": "C02"
+    },
+    {
+      "path": "main/app/api/integrations/enable-db-access/route.ts",
+      "from": "C05",
+      "to": "C02"
+    },
+    {
+      "path": "main/app/api/integrations/generate-connection-link/route.ts",
+      "from": "C05",
+      "to": "C26"
+    },
+    {
+      "path": "main/app/api/integrations/generate-login-url/route.ts",
+      "from": "C05",
+      "to": "C26"
+    },
+    {
+      "path": "main/app/api/integrations/mcp/connect/route.ts",
+      "from": "C05",
+      "to": "C04"
+    },
+    {
+      "path": "main/app/api/integrations/mcp/github-repo-info/route.ts",
+      "from": "C05",
+      "to": "C06"
+    },
+    {
+      "path": "main/app/api/integrations/mcp/route.ts",
+      "from": "C05",
+      "to": "C04"
+    },
+    {
+      "path": "main/app/api/integrations/mcp/single-repository/route.ts",
+      "from": "C05",
+      "to": "C06"
+    },
+    {
+      "path": "main/app/api/integrations/omi/merge/route.ts",
+      "from": "C05",
+      "to": "C20"
+    },
+    {
+      "path": "main/app/api/integrations/providers/route.ts",
+      "from": "C05",
+      "to": "C12"
+    },
+    {
+      "path": "main/app/api/integrations/rent-api-key/route.ts",
+      "from": "C05",
+      "to": "C02"
+    },
+    {
+      "path": "main/app/api/integrations/test_connection/route.ts",
+      "from": "C05",
+      "to": "C12"
+    },
+    {
+      "path": "main/app/api/integrations/top-providers/route.ts",
+      "from": "C05",
+      "to": "C12"
+    },
+    {
+      "path": "main/app/api/integrations/update-custom-auth/route.ts",
+      "from": "C05",
+      "to": "C02"
+    },
+    {
+      "path": "main/app/api/integrations/whatsapp/authenticate/route.ts",
+      "from": "C05",
+      "to": "C19"
+    },
+    {
+      "path": "main/app/api/integrations/whatsapp/check_status/route.ts",
+      "from": "C05",
+      "to": "C19"
+    },
+    {
+      "path": "main/app/api/integrations/whatsapp/disconnect/route.ts",
+      "from": "C05",
+      "to": "C19"
+    },
+    {
+      "path": "main/app/api/integrations/whatsapp/enable/route.ts",
+      "from": "C05",
+      "to": "C19"
+    }
+  ],
+  "out_of_scope": [
+    "landing pages",
+    "marketing assets",
+    "og share-image route"
+  ],
+  "slices": {
+    "S1a": {
+      "owner": "zeointegrations",
+      "repo": "zeroemployeeorg/zeointegrations",
+      "sow": "zeointegrations-SOW-02",
+      "scope": "scaffold/inventory validator; outside Broker"
+    },
+    "S1b": {
+      "tools": "zeoconnect-tools-SOW-02",
+      "ui": "zeoconnect-ui-SOW-30",
+      "repo": "rodriveracom/zeoconnect",
+      "scope": "real registration/status/eligible existing links versus planned",
+      "merge_gate": "M1 or maintainer paths disjoint"
+    },
+    "S1c": {
+      "owner": "zeointegrations",
+      "repo": "zeroemployeeorg/zeointegrations",
+      "sow": "zeointegrations-SOW-02",
+      "scope": "public GitHub repository/issue read package and provider doubles, no synthetic substitute",
+      "gate": "foundationPR2 merged; no private org fixture data; licence classii; no live calls in tests"
+    },
+    "S1d": {
+      "owner": "rasa",
+      "scope": "deferred until Architect confirms nominated RasaHQ/rasa-community-resources base e02c48c6; nomination not assignment",
+      "merge": "RasaHQ manual merge if assigned there"
+    },
+    "S2": "First live Broker call; owner-reviewed composition/custody/identity and pending revision/storage/key decisions after M1",
+    "S3": "First-three GitHub/Drive/Calendar plus reused newsletter Gmail/HubSpot; not program-owned Gmail acceptance",
+    "S7_waves": {
+      "A": "Already Broker providers YouTube/Bluesky/Kit/Workspace",
+      "B": "Org-used OAuth providers, exact selection confirmed by owner",
+      "C": "API-key and genuinely no-auth providers",
+      "D": "RapidAPI/server-key and finance last; known inventory and financial gates"
+    }
+  },
+  "github_operation_acceptance": [
+    {
+      "source": "github POST/get_repository",
+      "semantic": "read",
+      "input": "public owner/repository identifiers; strict typed closed fields",
+      "reviewer_sees": "Pinned public repository identity and expected name/description/default branch returned from provider double; malformed or denied request refuses with zero outbound calls.",
+      "proof": "valid/invalid/404/401-no-retry/timeout/refusal typed fixtures; no private names/member/tokens/responses; no live test request",
+      "operation_id": "owner chooses normative name before build, not source path inferred"
+    },
+    {
+      "source": "github POST/get_issue",
+      "semantic": "read",
+      "input": "public owner/repository and positive issue number; typed closed fields",
+      "reviewer_sees": "Pinned public issue number/title/state/body summary matches fixture; malformed/denied input returns explicit refusal without provider work.",
+      "proof": "valid/invalid/404/401-no-retry/timeout/refusal typed fixtures; public provenance and safe data-only output; no live test request",
+      "operation_id": "owner chooses normative name before build, not source path inferred"
+    }
+  ]
+}
