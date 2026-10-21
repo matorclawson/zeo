@@ -3,7 +3,7 @@ intake: 2026-08-07-unattended-sessions
 project: zero-employee
 genre: intake
 created: 2026-08-07
-status: RESOLVED
+status: CHARTERED
 resolved_by: "ruling: RULING-223 / DUAL-COMPATIBILITY whitelist"
 ---
 WHAT: let a seat start without a human at a keyboard.

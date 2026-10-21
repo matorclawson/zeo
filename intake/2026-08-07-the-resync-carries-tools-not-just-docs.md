@@ -3,7 +3,8 @@ intake: 2026-08-07-the-resync-carries-tools-not-just-docs
 project: zero-employee
 genre: intake
 created: 2026-08-07
-status: CHARTERED / GOV-MASTER-SOW-19
+status: CHARTERED
+chartered_by: GOV-MASTER-SOW-19
 ---
 WHAT: a tool built in one corpus reaches the other without a human copying it.
 WHY: FOUR instances today. intake/ (a whole genre), roles/TOOL-RUNBOOK.md (imported by a seat
