@@ -1,0 +1,29 @@
+{# bulletproof button: table cell + anchor for every client, VML round-rect for Outlook desktop. args: label, url, bg, fg, border #}
+{% macro button(label, url, bg, fg, border, new_tab) %}
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;">
+  <tr>
+    <td align="center" bgcolor="{{ bg }}" style="background-color:{{ bg }};border:1px solid {{ border }};border-radius:4px;mso-padding-alt:14px 28px;">
+      <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{ url }}" style="height:48px;v-text-anchor:middle;width:{{ 200 if (label|length) * 9 + 64 < 200 else (label|length) * 9 + 64 }}px;" arcsize="8%" strokecolor="{{ border }}" fillcolor="{{ bg }}"><w:anchorlock/><center style="color:{{ fg }};font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;">{{ label }}</center></v:roundrect><![endif]-->
+      <!--[if !mso]><!-- --><a class="btn" href="{{ url }}"{% if new_tab %} target="_blank"{% endif %} style="display:inline-block;padding:14px 28px;font-family:'STK Bureau Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:20px;font-weight:bold;color:{{ fg }};text-decoration:none;">{{ label }}</a><!--<![endif]-->
+    </td>
+  </tr>
+</table>
+{% endmacro %}
+{# RASA EMAIL CONTENT CARDS: bright cream panel, 16px radius, serif 28/32 title, solid ink button (no gradient, no image/VML background). #}
+{% for card in module['cards'] %}
+{% set feature = card['card_style'] in ['feature', 'dark', 'purple'] %}
+{% set soft = (card['card_style'] == 'lavender') %}
+{% set href = (card['button_link']['url']['href'] if card['button_link'] and card['button_link']['url'] else (card['button_link']['href'] if card['button_link'] else '')) %}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;margin:0 0 20px 0;">
+  <tr><td class="gutter" style="padding:0 24px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{{ '#181210' if feature else ('#F3EEE7' if soft else '#FFFBF5') }}" style="border-collapse:separate;background-color:{{ '#181210' if feature else ('#F3EEE7' if soft else '#FFFBF5') }};border:1px solid {{ '#181210' if feature else '#EDE8E0' }};border-radius:16px;">
+      <tr><td class="card-pad" style="padding:24px;">
+        {% if card['image'] and card['image']['src'] %}{% if card['image_shape'] == 'circle' %}<img src="{{ card['image']['src'] }}" alt="{{ card['image']['alt'] }}" width="160" height="160" style="display:block;width:160px;max-width:100%;height:160px;border:0;border-radius:80px;margin:0 0 20px 0;">{% else %}<img src="{{ card['image']['src'] }}" alt="{{ card['image']['alt'] }}" width="504" style="display:block;width:100%;max-width:504px;height:auto;border:0;border-radius:{{ '0' if card['image_shape'] == 'square' else '12px' }};margin:0 0 20px 0;">{% endif %}{% endif %}
+        <h3 class="h3" style="margin:0 0 12px 0;font-family:'STK Bureau Serif',Georgia,'Times New Roman',serif;font-size:28px;line-height:32px;font-weight:400;color:{{ '#FFFBF5' if feature else '#181210' }};">{{ card['headline'] }}</h3>
+        <div class="rt{{ ' rt-invert' if feature else '' }}" style="font-family:'STK Bureau Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:{{ '#C8C0B6' if feature else '#181210' }};">{{ card['body_copy'] }}</div>
+        {% if card['button_label'] and href %}<div style="padding-top:20px;">{{ button(card['button_label'], href, '#E85A91' if feature else '#181210', '#181210' if feature else '#FFFBF5', '#E85A91' if feature else '#181210', card['button_link']['open_in_new_tab']) }}</div>{% endif %}
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+{% endfor %}
