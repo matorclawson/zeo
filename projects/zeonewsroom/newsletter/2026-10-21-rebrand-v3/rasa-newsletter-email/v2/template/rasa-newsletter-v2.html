@@ -1,0 +1,322 @@
+<!--
+  templateType: email
+  isAvailableForNewContent: true
+  label: Rasa — Newsletter v2
+-->
+{#
+  RASA NEWSLETTER v2 (brand RasaHQ/brand a3b78c78: ink #181210, cream #FAF6F0, bright #FFFBF5, taupe #F3EEE7/#C8C0B6/#524A43, link pink #AA1E54, pink button #E85A91 with ink label).
+  Differences from v1: (1) a LEAD ARTICLE section after the hero; (2) the six modules (hero, section-header, content-cards,
+  insight-list, cta-band, footer) are REWRITTEN with brand inline styles, VML buttons and no gradients, same field names as v1 so saved emails keep their values;
+  (3) ASSET_BASE points to a verified rasa.community folder; (4) the legal row (unsubscribe link, postal address) stays in this template.
+  Upload with the modules at the same folder depth as this file so ../modules resolves. No HubSpot compilation or email-client test performed.
+#}
+{% set ASSET_BASE = "https://rasa.community/newsletter/issue-1/" %}
+
+{% set sans = "'STK Bureau Sans',Arial,Helvetica,sans-serif" %}
+{% set mono = "'STK Bureau Sans Mono','Courier New',Courier,monospace" %}
+{% set serif = "'STK Bureau Serif',Georgia,'Times New Roman',serif" %}
+
+<!DOCTYPE html>
+<html lang="en" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="x-apple-disable-message-reformatting">
+  <meta name="color-scheme" content="light">
+  <meta name="supported-color-schemes" content="light">
+  <title>{{ content.name }}</title>
+
+  <!--[if mso]>
+  <noscript><xml><o:OfficeDocumentSettings>
+    <o:PixelsPerInch>96</o:PixelsPerInch>
+    <o:AllowPNG/>
+  </o:OfficeDocumentSettings></xml></noscript>
+  <![endif]-->
+
+  <style type="text/css">
+    /* Licensed brand fonts are optional; no unverified font URLs. */
+    .h1, .h2 { font-family:{{ serif }}; font-weight:400; }
+    .h3 { font-family:{{ serif }}; font-weight:400; }
+    /* ---- resets ---- */
+    html, body { margin:0 !important; padding:0 !important; width:100% !important; }
+    body, table, td, a { -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; }
+    table, td { mso-table-lspace:0pt; mso-table-rspace:0pt; }
+    table { border-collapse:collapse !important; }
+    img { -ms-interpolation-mode:bicubic; border:0; height:auto; line-height:100%; outline:none; text-decoration:none; }
+    a[x-apple-data-detectors] { color:inherit !important; text-decoration:none !important; font-size:inherit !important; font-family:inherit !important; font-weight:inherit !important; line-height:inherit !important; }
+    #outlook a { padding:0; }
+    .im { color:inherit !important; }
+
+    /* ---- rich text coming out of the HubSpot editor ---- */
+    .rt { font-family:{{ sans }}; }
+    .rt h1, .rt h2 { font-family:{{ serif }}; font-weight:400; }
+    .rt code, .rt pre { font-family:{{ mono }}; }
+    .rt p { margin:0 0 16px 0; }
+    .rt p:last-child { margin-bottom:0; }
+    .rt ul, .rt ol { margin:0 0 16px 0; padding-left:22px; }
+    .rt li { margin:0 0 6px 0; }
+    .rt a, .rt a:link, .rt a:visited { color:#AA1E54 !important; text-decoration:underline !important; }
+    .rt-invert a, .rt-invert a:link, .rt-invert a:visited { color:#FFFBF5 !important; }
+    .rt strong, .rt b { font-weight:600; }
+
+    /* ---- mobile ---- */
+    @media only screen and (max-width:620px) {
+      .wrapper   { width:100% !important; max-width:100% !important; }
+      .gutter    { padding-left:18px !important; padding-right:18px !important; }
+      .card-pad  { padding:22px !important; }
+      .h1        { font-size:42px !important; line-height:46px !important; }
+      .h2        { font-size:28px !important; line-height:32px !important; }
+      .h3        { font-size:22px !important; line-height:28px !important; }
+      .lede      { font-size:20px !important; padding-left:0 !important; padding-right:0 !important; }
+      .sect-pad  { padding-top:52px !important; padding-bottom:52px !important; }
+      .stack     { display:block !important; width:100% !important; }
+      .stack-left, .left-sm { text-align:left !important; }
+      .stack-left { padding-top:28px !important; }
+      .btn       { font-size:16px !important; letter-spacing:normal !important; padding-left:20px !important; padding-right:20px !important; text-align:center !important; line-height:1.35 !important; }
+    }
+  </style>
+  <!--[if mso]>
+  <style type="text/css">
+    body, table, td, a, .rt, .h3 { font-family:Arial,Helvetica,sans-serif !important; }
+    .h1, .h2, .rt h1, .rt h2 { font-family:Georgia,'Times New Roman',serif !important; }
+  </style>
+  <![endif]-->
+</head>
+
+<body style="margin:0;padding:0;width:100%;background-color:#FAF6F0;color:#181210;font-family:{{ sans }};">
+
+  {# ---------- preheader (inbox preview text, hidden in the email body) ---------- #}
+  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#FAF6F0;opacity:0;">
+    {% text "preheader" label="Preview text (inbox only)", value="Practical ideas, new builds, and updates for AI teams building with Rasa." %}
+    &#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;
+  </div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;background-color:#FAF6F0;">
+    <tr>
+      <td align="center" style="padding:0;">
+
+        <!--============================ 1. HERO ============================-->
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+          <tr>
+            <td align="center" bgcolor="#181210"
+                style="background-color:#181210;color:#FFFBF5;">
+                <table role="presentation" class="wrapper" width="600" cellpadding="0" cellspacing="0" border="0" align="center" style="width:600px;max-width:600px;border-collapse:collapse;">
+                  <tr>
+                    <td>
+                      {% module "hero"
+                         path="../modules/rasa-email-hero",
+                         logo_src=ASSET_BASE ~ "rasa-logo-horizontal-cream.png",
+                         label="Hero"
+                      %}
+                    </td>
+                  </tr>
+                </table>
+
+            </td>
+          </tr>
+        </table>
+
+        <!--=================== 1b. LEAD ARTICLE (bright cream) ===================-->
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFBF5" style="border-collapse:collapse;background-color:#FFFBF5;">
+          <tr>
+            <td align="center" class="sect-pad" style="padding:64px 0;">
+              <table role="presentation" class="wrapper" width="600" cellpadding="0" cellspacing="0" border="0" align="center" style="width:600px;max-width:600px;border-collapse:collapse;">
+                <tr>
+                  <td>
+                    {% module "lead_article" path="../modules/rasa-email-lead-article", label="Lead article" %}
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+
+        <!--=================== 2. WHAT WE'RE READING (light) ===================-->
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FAF6F0" style="border-collapse:collapse;background-color:#FAF6F0;">
+          <tr>
+            <td align="center" class="sect-pad" style="padding:64px 0;">
+              <table role="presentation" class="wrapper" width="600" cellpadding="0" cellspacing="0" border="0" align="center" style="width:600px;max-width:600px;border-collapse:collapse;">
+                <tr>
+                  <td>
+                    {% module "reading_header" path="../modules/rasa-email-section-header", theme="light", label="Section header — What we're reading" %}
+                  </td>
+                </tr>
+                <tr><td height="36" style="height:36px;line-height:36px;font-size:0;">&nbsp;</td></tr>
+                <tr>
+                  <td>
+                    {% module "reading_cards"
+                       path="../modules/rasa-email-content-cards",
+                       button_gradient="",
+                       label="Cards — What we're reading"
+                    %}
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+
+        <!--======================= 3. EDGE CASE (taupe) =======================-->
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+          <tr>
+            <td align="center" bgcolor="#F3EEE7"
+                class="sect-pad"
+                style="padding:64px 0;background-color:#F3EEE7;">
+                <table role="presentation" class="wrapper" width="600" cellpadding="0" cellspacing="0" border="0" align="center" style="width:600px;max-width:600px;border-collapse:collapse;">
+                  <tr>
+                    <td>
+                      {% module "edge_header" path="../modules/rasa-email-section-header", theme="light", label="Section header — Edge case" %}
+                    </td>
+                  </tr>
+                  <tr><td height="36" style="height:36px;line-height:36px;font-size:0;">&nbsp;</td></tr>
+                  <tr>
+                    <td>
+                      {% module "edge_cards"
+                         path="../modules/rasa-email-content-cards",
+                         button_gradient="",
+                         label="Cards — Edge case"
+                      %}
+                    </td>
+                  </tr>
+                </table>
+
+            </td>
+          </tr>
+        </table>
+
+        <!--=============== 4. WHAT WE'RE THINKING ABOUT (light) ===============-->
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FAF6F0" style="border-collapse:collapse;background-color:#FAF6F0;">
+          <tr>
+            <td align="center" class="sect-pad" style="padding:64px 0;">
+              <table role="presentation" class="wrapper" width="600" cellpadding="0" cellspacing="0" border="0" align="center" style="width:600px;max-width:600px;border-collapse:collapse;">
+                <tr>
+                  <td>
+                    {% module "thinking_header" path="../modules/rasa-email-section-header", theme="light", label="Section header — What we're thinking about" %}
+                  </td>
+                </tr>
+                <tr><td height="36" style="height:36px;line-height:36px;font-size:0;">&nbsp;</td></tr>
+                <tr>
+                  <td>
+                    {% module "thinking_list" path="../modules/rasa-email-insight-list", label="Insights — What we're thinking about" %}
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+
+        <!--================== 5. RASA IN THE NEWS (bright cream) ==================-->
+        <!-- Optional editorial section. Empty modules do not remove this wrapper or its spacing. -->
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFBF5" style="border-collapse:collapse;background-color:#FFFBF5;">
+          <tr>
+            <td align="center" class="sect-pad" style="padding:64px 0;">
+              <table role="presentation" class="wrapper" width="600" cellpadding="0" cellspacing="0" border="0" align="center" style="width:600px;max-width:600px;border-collapse:collapse;">
+                <tr>
+                  <td>
+                    {% module "news_header" path="../modules/rasa-email-section-header", theme="light", label="Section header — Rasa in the news" %}
+                  </td>
+                </tr>
+                <tr><td height="36" style="height:36px;line-height:36px;font-size:0;">&nbsp;</td></tr>
+                <tr>
+                  <td>
+                    {% module "news_list" path="../modules/rasa-email-insight-list", label="Insights — Rasa in the news" %}
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+
+        <!--================ 6. WHAT RASA IS UP TO (cream) ================-->
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FAF6F0" style="border-collapse:collapse;background-color:#FAF6F0;">
+          <tr>
+            <td align="center" class="sect-pad" style="padding:64px 0;">
+              <table role="presentation" class="wrapper" width="600" cellpadding="0" cellspacing="0" border="0" align="center" style="width:600px;max-width:600px;border-collapse:collapse;">
+                <tr>
+                  <td>
+                    {% module "updates_header" path="../modules/rasa-email-section-header", theme="light", label="Section header — What Rasa is up to" %}
+                  </td>
+                </tr>
+                <tr><td height="36" style="height:36px;line-height:36px;font-size:0;">&nbsp;</td></tr>
+                <tr>
+                  <td>
+                    {% module "updates_cards"
+                       path="../modules/rasa-email-content-cards",
+                       button_gradient="",
+                       label="Cards — What Rasa is up to"
+                    %}
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+
+        <!--========================== 7. CTA BAND ==========================-->
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+          <tr>
+            <td align="center" bgcolor="#181210"
+                style="background-color:#181210;color:#FFFBF5;">
+                <table role="presentation" class="wrapper" width="600" cellpadding="0" cellspacing="0" border="0" align="center" style="width:600px;max-width:600px;border-collapse:collapse;">
+                  <tr>
+                    <td>
+                      {% module "cta" path="../modules/rasa-email-cta-band", label="Closing CTA" %}
+                    </td>
+                  </tr>
+                </table>
+
+            </td>
+          </tr>
+        </table>
+
+        <!--=========================== 8. FOOTER ===========================-->
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#181210" style="border-collapse:collapse;background-color:#181210;color:#FFFBF5;">
+          <tr>
+            <td align="center" style="padding:56px 0 48px 0;">
+              <table role="presentation" class="wrapper" width="600" cellpadding="0" cellspacing="0" border="0" align="center" style="width:600px;max-width:600px;border-collapse:collapse;">
+                <tr>
+                  <td>
+                    {% module "footer"
+                       path="../modules/rasa-email-footer",
+                       asset_base=ASSET_BASE,
+                       label="Footer — logo, tagline, socials"
+                    %}
+                  </td>
+                </tr>
+
+                {# ---- legal row: required by HubSpot + CAN-SPAM. Kept in the
+                       template (not a module) so publish validation always
+                       finds the unsubscribe link and the postal address. ---- #}
+                <tr><td height="40" style="height:40px;line-height:40px;font-size:0;">&nbsp;</td></tr>
+                <tr>
+                  <td class="gutter" style="padding:0 24px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+                      <tr>
+                        <td class="stack" width="50%" valign="top" align="left" style="width:50%;font-family:{{ sans }};font-size:15px;line-height:1.5;color:#C8C0B6;">
+                          Not interested? <a href="{{ unsubscribe_link }}" style="color:#C8C0B6;text-decoration:underline;">Unsubscribe here</a>.
+                        </td>
+                        <td class="stack stack-left" width="50%" valign="top" align="right" style="width:50%;font-family:{{ sans }};font-size:15px;line-height:1.5;color:#C8C0B6;">
+                          &copy; {{ site_settings.company_name|default('Rasa', true) }}. All rights reserved.
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="gutter" align="left" style="padding:22px 24px 0 24px;font-family:{{ sans }};font-size:13px;line-height:1.5;color:#C8C0B6;">
+                    {{ site_settings.company_name }}, {{ site_settings.company_street_address_1 }} {{ site_settings.company_street_address_2 }}, {{ site_settings.company_city }} {{ site_settings.company_state }} {{ site_settings.company_zip }} {{ site_settings.company_country }}<br>
+                    <a href="{{ view_as_page_url }}" style="color:#C8C0B6;text-decoration:underline;">View in browser</a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+
+      </td>
+    </tr>
+  </table>
+
+</body>
+</html>

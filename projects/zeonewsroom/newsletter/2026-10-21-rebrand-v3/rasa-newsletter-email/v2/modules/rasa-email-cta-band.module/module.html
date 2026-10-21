@@ -1,0 +1,20 @@
+{# bulletproof button: table cell + anchor for every client, VML round-rect for Outlook desktop. args: label, url, bg, fg, border #}
+{% macro button(label, url, bg, fg, border, new_tab) %}
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;">
+  <tr>
+    <td align="center" bgcolor="{{ bg }}" style="background-color:{{ bg }};border:1px solid {{ border }};border-radius:4px;mso-padding-alt:14px 28px;">
+      <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{ url }}" style="height:48px;v-text-anchor:middle;width:{{ 200 if (label|length) * 9 + 64 < 200 else (label|length) * 9 + 64 }}px;" arcsize="8%" strokecolor="{{ border }}" fillcolor="{{ bg }}"><w:anchorlock/><center style="color:{{ fg }};font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;">{{ label }}</center></v:roundrect><![endif]-->
+      <!--[if !mso]><!-- --><a class="btn" href="{{ url }}"{% if new_tab %} target="_blank"{% endif %} style="display:inline-block;padding:14px 28px;font-family:'STK Bureau Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:20px;font-weight:bold;color:{{ fg }};text-decoration:none;">{{ label }}</a><!--<![endif]-->
+    </td>
+  </tr>
+</table>
+{% endmacro %}
+{# RASA EMAIL CTA BAND: ink background, cream serif heading, pink button with ink label (brand a3b78c78 pink button). #}
+{% set href = (module['button_link']['url']['href'] if module['button_link'] and module['button_link']['url'] else (module['button_link']['href'] if module['button_link'] else '')) %}
+{% if module['heading'] or href %}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#181210" style="border-collapse:collapse;background-color:#181210;">
+  <tr><td class="gutter" style="padding:64px 24px 0 24px;"><h2 class="h2" style="margin:0;font-family:'STK Bureau Serif',Georgia,'Times New Roman',serif;font-size:40px;line-height:44px;font-weight:400;letter-spacing:-.4px;color:#FFFBF5;">{{ module['heading'] }}</h2></td></tr>
+  {% if module['subheading'] %}<tr><td class="gutter" style="padding:16px 24px 0 24px;font-family:'STK Bureau Sans',Arial,Helvetica,sans-serif;font-size:18px;line-height:26px;color:#C8C0B6;">{{ module['subheading'] }}</td></tr>{% endif %}
+  {% if module['button_label'] and href %}<tr><td class="gutter" style="padding:28px 24px 64px 24px;">{{ button(module['button_label'], href, '#E85A91', '#181210', '#E85A91', module['button_link']['open_in_new_tab']) }}</td></tr>{% else %}<tr><td height="64" style="height:64px;font-size:0;line-height:0;">&nbsp;</td></tr>{% endif %}
+</table>
+{% endif %}
