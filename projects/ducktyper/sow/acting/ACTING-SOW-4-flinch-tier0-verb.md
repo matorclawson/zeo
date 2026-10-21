@@ -1,4 +1,5 @@
 ---
+requested_by: UNKNOWN-HISTORICAL
 sow: acting
 project: ducktyper
 rev: d
@@ -18,7 +19,6 @@ branch: feat/acting-flinch-verb-v2
 last_host: rodbot
 last_head_sow_repo: a2e8343
 last_head_work_repo: 69392332
-issue_first: true
 ledger:
   - claim: operator-override-lifts-the-sequencing-hold
     state: FINDING
