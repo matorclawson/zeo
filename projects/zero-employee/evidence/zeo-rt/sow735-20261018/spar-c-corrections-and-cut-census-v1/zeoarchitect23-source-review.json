@@ -1,0 +1,50 @@
+{
+  "sow": "zeo-rt-SOW-735",
+  "source_sow": "zeoarchitect-SOW-10",
+  "head": "1a48ad2b46fd82cf3aa2126c86a0a11c898aa46e",
+  "base": "ed1208c13552419cc969618525fd908dbe3e8eff",
+  "url": "https://github.com/rodriveracom/zeoarchitect/pull/23",
+  "files": [
+    {
+      "sha": "e2f893d9fd5655e41d62b6f042bf51bae6d28a2c",
+      "filename": ".github/workflows/gate.yml",
+      "status": "removed",
+      "additions": 0,
+      "deletions": 42,
+      "changes": 42,
+      "blob_url": "https://github.com/rodriveracom/zeoarchitect/blob/ed1208c13552419cc969618525fd908dbe3e8eff/.github%2Fworkflows%2Fgate.yml",
+      "raw_url": "https://github.com/rodriveracom/zeoarchitect/raw/ed1208c13552419cc969618525fd908dbe3e8eff/.github%2Fworkflows%2Fgate.yml",
+      "contents_url": "https://api.github.com/repos/rodriveracom/zeoarchitect/contents/.github%2Fworkflows%2Fgate.yml?ref=ed1208c13552419cc969618525fd908dbe3e8eff",
+      "patch": "@@ -1,42 +0,0 @@\n-# The gate: make verify-full (format, vet, tests with -race, and every\n-# mutation list). A surviving mutant not marked accepted fails it.\n-#\n-# It is not a required check (the Architect's ruling, 2026-10-12). Pushes\n-# to main and pull requests trigger it, but on a private repository GitHub\n-# runs fork PRs' workflows only when an admin enables that, and this one has\n-# not; every PR here comes from a fork. So in practice it runs on pushes to\n-# main (zeocouncil, PR 13 at 0a5138d9, INFO). A PR's exact-head verdict is\n-# zeocouncil's own verify-full, recorded in its verdict, until Pomar CI posts\n-# checks (AGENTS.md).\n-#\n-# So that a run means the same thing every time, nothing it runs may change\n-# under it: the actions are pinned to full commit shas (the tag is a comment)\n-# and the runner image is named, not latest (zeocouncil, PR 11 at 201c2446,\n-# LOW and INFO).\n-name: gate\n-on:\n-  pull_request:\n-  push:\n-    branches: [main]\n-permissions:\n-  contents: read\n-concurrency:\n-  # A new push to a PR supersedes its running gate; runs on main all finish.\n-  group: gate-${{ github.event.pull_request.number || github.sha }}\n-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}\n-jobs:\n-  verify-full:\n-    # macOS: the codesign tests and the release identity checks run here.\n-    runs-on: macos-15\n-    timeout-minutes: 45\n-    steps:\n-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0\n-        with:\n-          # The PR's exact head, not the merge GitHub would make of it.\n-          ref: ${{ github.event.pull_request.head.sha || github.sha }}\n-          persist-credentials: false\n-      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0\n-        with:\n-          go-version-file: go.mod\n-      - name: make verify-full\n-        run: make verify-full"
+    },
+    {
+      "sha": "9c9ee0bf8d93c8597bb5258cac1764e309716fdd",
+      "filename": "AGENTS.md",
+      "status": "modified",
+      "additions": 5,
+      "deletions": 5,
+      "changes": 10,
+      "blob_url": "https://github.com/rodriveracom/zeoarchitect/blob/1a48ad2b46fd82cf3aa2126c86a0a11c898aa46e/AGENTS.md",
+      "raw_url": "https://github.com/rodriveracom/zeoarchitect/raw/1a48ad2b46fd82cf3aa2126c86a0a11c898aa46e/AGENTS.md",
+      "contents_url": "https://api.github.com/repos/rodriveracom/zeoarchitect/contents/AGENTS.md?ref=1a48ad2b46fd82cf3aa2126c86a0a11c898aa46e",
+      "patch": "@@ -71,11 +71,11 @@ PR body. This is the Architect's ruling C (`ans_64c447a5`, confirmed to\n zeocouncil in `ans_7c255831`), in force from the AX-1 follow-up on. Earlier\n zeoarchitect verdicts were static, and the run figures in them are the\n author's.\n-- **CI:** the `gate` workflow is not a required check. This is a private\n-  repository, and GitHub does not run workflows on its fork PRs, so it runs\n-  only on pushes to main.\n-- **Later:** Pomar CI at the exact head replaces both runs, once Pomar's\n-  check-posting App exists.\n+- **CI:** there is none in GitHub Actions. This is a private repository, and the\n+  operator's ruling of 2026-10-18 keeps no Actions CI on private and internal\n+  repositories. The gate is your local `make verify-full` now.\n+- **Later:** Pomar CI on ENG-UK at the exact head replaces both runs, once it\n+  posts `zeo-ci/gate`.\n \n Each mutation list line breaks one guard, and a test must fail. A survivor\n fails the run unless its line's fifth column reads `accepted: <why>`. Run one"
+    },
+    {
+      "sha": "7c81d58972b3a7bdb86f77b23f4c762f9e753501",
+      "filename": "README.md",
+      "status": "modified",
+      "additions": 3,
+      "deletions": 3,
+      "changes": 6,
+      "blob_url": "https://github.com/rodriveracom/zeoarchitect/blob/1a48ad2b46fd82cf3aa2126c86a0a11c898aa46e/README.md",
+      "raw_url": "https://github.com/rodriveracom/zeoarchitect/raw/1a48ad2b46fd82cf3aa2126c86a0a11c898aa46e/README.md",
+      "contents_url": "https://api.github.com/repos/rodriveracom/zeoarchitect/contents/README.md?ref=1a48ad2b46fd82cf3aa2126c86a0a11c898aa46e",
+      "patch": "@@ -169,6 +169,6 @@ standard v1, rule 10.\n   exact head, recorded in its verdict, alongside the author's run (the\n   Architect's ruling C; see AGENTS.md). Run it at your head before asking for\n   review. Pomar CI at the exact head replaces both.\n-- **The `gate` workflow** runs `make verify-full` on pushes to main. It is not\n-  a required check: GitHub does not run workflows on fork PRs of this private\n-  repository (the Architect's ruling, 2026-10-12).\n+- **There is no Actions CI.** The operator's ruling of 2026-10-18 keeps none on a\n+  private repository, so the gate is your local `make verify-full` until pomar\n+  CI posts `zeo-ci/gate`."
+    }
+  ],
+  "owner_full_gate": "SEAT-REPORTED make verify-full PASS236killed0notkilled, isolatedHOME; owner explicitly does not claim adopted qualification",
+  "runtime_review": "SOURCE_APPROVE_SCOPED_CLASS_AND_DIFF_ONLY",
+  "runtime_candidate_tests": false,
+  "council_gate_and_verdict_pending": true,
+  "ruleset_changes": false
+}

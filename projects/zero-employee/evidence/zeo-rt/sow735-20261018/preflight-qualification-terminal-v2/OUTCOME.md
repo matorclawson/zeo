@@ -1,0 +1,11 @@
+# Terminal qualification outcome: SSH preflight repair
+
+sow: zeo-rt-SOW-735
+
+Exact source9ef929c94d9ebe88fabc6b8e5c7b78ab55cb2173, approvedbase48280123, originalssh-preflight735-qualification-v2/group23762. Completed2026-10-18T14:31:44.510525UTC exit2. Actual retained result confirms native_children_quiescent TRUE and retention_required FALSE; helper launcher records capacity RELEASED result exit2. No timeout/signal/error. No job replay or cleanup/limit relaxation. First originalv1/22929 remains independently retained.
+
+Prepare/focused-race/verify-publish exits0; full make verify exit2. Exact full logSHA7b28a72a25728356c17c8fe46438c40778913e34e35631ac6018b27d63f4f1c3,211262B. All downloaded step-log hashes verified against original result. Original terminal/result and other logs copied here; fullverify readable log is whitespace-normalized for record lint, exact raw retained at locations in raw-log-retention.json; do not substitute derived hash for original log. no private-key/GitHub/OpenAI token/Bearer-shaped marker found by bounded static scan, no credential file read. Failed cases listed without dropping failures. Broader failing packages include cmd/zeo,cmd/zeo-cutover,cipolicygate,custodianrecovery and others in failed-cases.json; reported issues include untrusted directory custody: ZeoWork02 and unavailable seatprofile fixtures. Baseline reproduction NOT run, failures NOT declared pre-existing or harmless.
+
+Disposition: FULL_GATE_FAILED, NOT qualified for source publication/PR/install. Source fix remains clean committed and frozen; no signed receipt manufactured, no protected apply or publisher-hook bypass. Pomar owns supported trusted temp/qualification decision per Architect; current publisher contract owner separately asked. Need actual adopted environment/fixture recipe before new bounded attempt. Do not expand into unrelated custody/source fixes.16:00UTC ProfRod own-clean-matormini make verify+timedverify-pr/full logSHA fallback remains authorized until repair installed.
+
+Meaningful StreamC milestone: qualification is terminal, no longer RUNNING. Principal report79ff initial observations remain dated history; this file supersedes only current run state. Architect owns queuev2, no competing queue snapshot. Next report on actual owner binding, independent verdict or fallback outcome, not repeated unchanged status.
