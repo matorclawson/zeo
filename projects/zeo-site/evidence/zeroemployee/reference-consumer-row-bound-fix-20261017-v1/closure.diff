@@ -1,0 +1,25 @@
+diff --git a/examples/reference-astro/source/plan.test.mjs b/examples/reference-astro/source/plan.test.mjs
+index 7bbb4b3..c7f5928 100644
+--- a/examples/reference-astro/source/plan.test.mjs
++++ b/examples/reference-astro/source/plan.test.mjs
+@@ -55,10 +55,19 @@ test('fixed UNAVAILABLE declaration: source fixtures never attest native output
+   ]});
+   assert.equal(createReferenceConsumerPlan(input()).qualityReport, undefined);
+ });
+-test('32-row bound accepts exactly 32 valid rows; refuses 33 before reading any row getter', () => {
++test('32-row bound accepts 32 valid rows; refuses 33 valid rows before walking indexed descriptors', () => {
+   const args = input();
+   args.metadata = Array.from({length:32}, (_,i) => ({...metadata[0],id:'id'+i,path:'/row/'+i}));
+   assert.equal(createReferenceConsumerPlan(args).manifest.pages.length,32);
++  const valid33 = Array.from({length:33}, (_,i) => ({...metadata[0],id:'id'+i,path:'/row/'+i}));
++  // No other invalid shape may independently refuse this boundary fixture.
++  refuse({...args,metadata:valid33});
++  let indexReads = 0;
++  const tracked = new Proxy(valid33, {getOwnPropertyDescriptor(target,key) {
++    if (/^\d+$/.test(String(key))) indexReads++;
++    return Reflect.getOwnPropertyDescriptor(target,key);
++  }});
++  refuse({...args,metadata:tracked}); assert.equal(indexReads,0);
+   let reads = 0;
+   const excess = Array.from({length:33}, () => null);
+   Object.defineProperty(excess, '0', {get(){reads++; throw Error('SECRET_SENTINEL');}});
