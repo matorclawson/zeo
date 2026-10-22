@@ -1,0 +1,339 @@
+diff --git a/Makefile b/Makefile
+index 3d6dee2..91dcf6e 100644
+--- a/Makefile
++++ b/Makefile
+@@ -1,12 +1,12 @@
+ NODE ?= node
+ NPM ?= npm
+ 
+-.PHONY: verify doctor verify-provenance verify-publication-core verify-astro-integration verify-artifact-tool
++.PHONY: verify doctor verify-provenance verify-publication-core verify-astro-integration verify-artifact-tool verify-reference-consumer
+ 
+ verify:
+ 	@git rev-parse HEAD
+ 	$(NODE) scripts/check_clean_worktree.mjs
+-	$(MAKE) verify-provenance verify-publication-core verify-astro-integration verify-artifact-tool
++	$(MAKE) verify-provenance verify-publication-core verify-astro-integration verify-artifact-tool verify-reference-consumer
+ 
+ doctor:
+ 	NPM="$(NPM)" $(NODE) scripts/doctor.mjs
+@@ -23,3 +23,6 @@ verify-astro-integration:
+ 
+ verify-artifact-tool:
+ 	$(NODE) --test preparation/tools/test/*.test.mjs
++
++verify-reference-consumer:
++	NPM="$(NPM)" $(NODE) scripts/check_reference_consumer.mjs
+diff --git a/docs/reference-consumer-source-unit.md b/docs/reference-consumer-source-unit.md
+new file mode 100644
+index 0000000..41aa312
+--- /dev/null
++++ b/docs/reference-consumer-source-unit.md
+@@ -0,0 +1,29 @@
++# Reference consumer: source-only first unit
++
++sow: zeroemployee-SOW-176
++
++Status: bounded proposal for owner agreement, 2026-10-17. Assigned by Architect ans_ee1721a3307e83d7; runtime reservation44ea7f4b3059a5275839547594f7ba2b8d191b6e. Base e9c40d05ebd2823bade3a1f0d45f03c1be6cb2cc. This narrows the first unit of reference-consumer-design.md; it does not qualify its later native-output requirements.
++
++## Placement and ownership
++
++Use examples/reference-astro/source/ for an example-owned adapter and independently authored metadata/expected fixtures. No public package, pure-core or integration edits; no provenance-manifest changes. The example uses the two actual locally packed candidate packages through their existing named exports. It has no dependency on another site's installation or any external Astro/parser/decoder artifact. Existing bootstrap PR1 stays frozen at3a0922554a54a91d6f06e5425a40980f2692a079. Later fork work is held for a separate review lane after bootstrap.
++
++The adapter is an illustrative Zero Employee editorial policy, not a shared access policy for six sites. It selects published/public documents whose explicit release instant has arrived. Draft, members-only, future and explicitly omitted fixtures must not reach page-description callbacks or generated public plans. The evaluation clock is supplied by the caller; no current-time default. Site origin/slash convention are explicit core SiteInput. Caller source metadata is independently authored; expected results never come from compiled output or the adapter under test.
++
++## Exact proposed interface
++
++createReferenceConsumerPlan({site, metadata, evaluatedAt}) returns a frozen plan containing manifest, headPlan, headElements, sitemapEntries and nativeAvailability. Metadata rows use id, kind, status, access, path, title, summary, availableAt and includeInPublication. The closed example vocabulary is lesson/tutorial; published/draft; public/members. includeInPublication is an explicit boolean. Each availableAt must be a core-valid UTC instant, and each summary nonempty. Metadata contains no body or evidence fields: reject unknown fields and accessors without invoking getters. Require a finite explicit evaluation instant and bound rows to32 before invoking the core. Failure is a closed generic TypeError, never a raw metadata dump.
++
++Use existing defineMetadataSchema and createPublicationManifest; eligibility remains enforced by core status/access and the example's clock/include selector. describePage adds an explicitly fixed example brand suffix, uses the source summary and a local-origin /og/reference.webp URL, and sets indexable true. The OG URL is a planned expectation only, not evidence that an image exists or has decoded. Head descriptors use the existing createPublicationHeadElements with explicit index/follow and summary_large_image policy. headPlan binds each selected canonical slash-normalized path to its static index.html-style reference, with the root mapped to index.html. Sitemap entries use createPublicationSitemapEntries, explicit pageOrigin and lastModified:null: this unit does not invent publication/update dates.
++
++No HTML/XML serializer, image, parser, filesystem observation, network, subprocess, receipt issuer, namespace or supervisor port belongs to this adapter. nativeAvailability is exactly {status:'UNAVAILABLE',missing:['admitted-toolchain','isolated-native-backend','native-observer','native-output-evidence']}. This is a fixed declaration of missing qualification, never permission to fill gaps with fabricated observations. Do not register an Astro build hook or return a successful quality/native receipt in this source-only stage.
++
++## Meaningful fixture controls and gate
++
++Independent literal expected fixtures must cover two public nested/root routes, title/summary/Unicode punctuation fidelity, canonical URLs, descriptor values and deterministic sitemap ordering. Negative controls cover missing clock, invalid metadata/vocabulary/UTC instant, unknown/accessor fields with zero getter calls, oversized rows, invalid hidden metadata, duplicate normalized routes including hidden duplicates, and malformed site policy. Exclusion controls cover draft/members/future/explicit omission, expected selected IDs and absence of hidden sentinels from every public plan field. The immutable output plan must remain unaffected by later input metadata mutation. Verify nativeAvailability always remains UNAVAILABLE; no synthetic observation can become native success.
++
++Run fixtures from their own offline temporary consumer containing the two actual local tarballs; assert physical named imports resolve inside that consumer's node_modules, without symlinks. Add a separate example gate and invoke it from full make verify, keeping original imported scripts unchanged. The runner mirrors existing pack/install controls: Node24, owned ZeoWork TMPDIR/npm cache, offline install, ignore-scripts, no audit/fund, cleanup in finally. New runner/example source is outside immutable imported package trees. Record exact clean source head, original full make doctor/verify outcomes and example assertion counts. These are source/installed-package proofs only, not native Astro acceptance, resource enforcement or production SEO evidence.
++
++## Receiving and exclusions
++
++Obtain precise owner/design agreement before implementation; then implement only this adapter/fixture unit, qualify the committed clean head, and request Council source review with outstanding native gaps explicit. Preserve every prior receipt at its original head; no SOW175/bootstrap gate transfer. No second ready PR, release, package naming change, native artifact acquisition/execution, backend installation, site migration, hosting or live studio work. Later actual Astro output parsing/decoding requires separately reviewed toolchain and containment evidence.
+diff --git a/examples/reference-astro/README.md b/examples/reference-astro/README.md
+new file mode 100644
+index 0000000..a1b1afd
+--- /dev/null
++++ b/examples/reference-astro/README.md
+@@ -0,0 +1,13 @@
++# Source-only reference consumer
++
++sow: zeroemployee-SOW-176
++
++This example consumes the actual local publication-core and Astro-integration candidate packages. It currently creates **plans**, not an Astro site or native output observation. `source/plan.mjs` owns this example's editorial rules; each production site retains its own rules and layouts.
++
++`createReferenceConsumerPlan({site, metadata, evaluatedAt})` accepts explicit plain metadata (at most 32 rows), a site policy and an evaluation instant. It returns a frozen manifest, route/file plan, head descriptors, sitemap entries and a fixed native-availability declaration. Rows must match the closed fields in `docs/reference-consumer-source-unit.md`; body/evidence fields and accessors are refused. Hidden rows are validated before exclusion. No current clock, invented last-modified date, observation port or successful native receipt is provided.
++
++The `/og/reference.webp` URL is a planned expectation only. No image asset is supplied, decoded or attested. Head descriptors preserve raw text for a future escaping template; no HTML or XML serialization is claimed here. The fixed `UNAVAILABLE` declaration names the admitted toolchain, isolated native backend, native observer and native-output evidence still missing.
++
++Run `make verify-reference-consumer` using the existing Node24/npm toolchain and an owned `/Volumes/ZeoWork/...` TMPDIR. The runner packs both local candidates, installs them offline with scripts disabled in isolated scratch, checks physical package resolution, runs independent positive/refusal fixtures and removes scratch. `make verify` includes this gate. Candidate tarball identities are local evidence, not released artifacts. No external Astro/parser/decoder package is installed.
++
++The full native consumer remains governed by `docs/reference-consumer-design.md` and `docs/reference-native-contract-v2.md`. This source unit does not discharge their actual-output, resource-containment, custody, image or browser requirements. Bootstrap PR1 and pure imported package files remain unchanged.
+diff --git a/examples/reference-astro/source/fixtures.mjs b/examples/reference-astro/source/fixtures.mjs
+new file mode 100644
+index 0000000..2edb66a
+--- /dev/null
++++ b/examples/reference-astro/source/fixtures.mjs
+@@ -0,0 +1,14 @@
++// Authored inputs and literal expected public identities, independent of the adapter.
++export const site = {id: 'reference', origin: 'https://reference.example', trailingSlash: 'always'};
++export const evaluatedAt = 1792231200000; // 2026-10-17T10:00:00Z
++export const metadata = [
++  {id: 'nested', kind: 'tutorial', status: 'published', access: 'public', path: '/tutorials/first', title: 'Queues & “workers”', summary: 'Build <safe> systems — step by step.', availableAt: '2026-10-16T00:00:00Z', includeInPublication: true},
++  {id: 'home', kind: 'lesson', status: 'published', access: 'public', path: '/', title: 'Start here', summary: 'A practical reference.', availableAt: '2026-10-15T00:00:00Z', includeInPublication: true},
++  {id: 'draft', kind: 'lesson', status: 'draft', access: 'public', path: '/draft', title: 'DRAFT_SENTINEL', summary: 'Draft summary.', availableAt: '2026-10-15T00:00:00Z', includeInPublication: true},
++  {id: 'members', kind: 'lesson', status: 'published', access: 'members', path: '/members', title: 'MEMBERS_SENTINEL', summary: 'Members summary.', availableAt: '2026-10-15T00:00:00Z', includeInPublication: true},
++  {id: 'future', kind: 'lesson', status: 'published', access: 'public', path: '/future', title: 'FUTURE_SENTINEL', summary: 'Future summary.', availableAt: '2027-01-01T00:00:00Z', includeInPublication: true},
++  {id: 'omitted', kind: 'lesson', status: 'published', access: 'public', path: '/omitted', title: 'OMITTED_SENTINEL', summary: 'Omitted summary.', availableAt: '2026-10-15T00:00:00Z', includeInPublication: false},
++];
++export const expectedIds = ['home', 'nested'];
++export const expectedRoutes = [{path: '/', reference: 'index.html'}, {path: '/tutorials/first/', reference: 'tutorials/first/index.html'}];
++export const expectedSitemap = [{url: 'https://reference.example/', lastModified: null}, {url: 'https://reference.example/tutorials/first/', lastModified: null}];
+diff --git a/examples/reference-astro/source/plan.mjs b/examples/reference-astro/source/plan.mjs
+new file mode 100644
+index 0000000..80e55fb
+--- /dev/null
++++ b/examples/reference-astro/source/plan.mjs
+@@ -0,0 +1,64 @@
++// Example-owned source policy; not a shared runtime or native observer.
++import {defineSite, defineMetadataSchema, utcInstant} from '@zeroemployeeorg/publication-core';
++import {createPublicationManifest, createPublicationHeadElements, createPublicationSitemapEntries} from '@zeroemployeeorg/astro-integration';
++
++const invalid = () => { throw new TypeError('Invalid reference consumer metadata or policy'); };
++const fields = ['id', 'kind', 'status', 'access', 'path', 'title', 'summary', 'availableAt', 'includeInPublication'];
++function record(input, keys) {
++  if (!input || ![Object.prototype, null].includes(Object.getPrototypeOf(input))) invalid();
++  const descriptors = Object.getOwnPropertyDescriptors(input);
++  if (Reflect.ownKeys(descriptors).length !== keys.length) invalid();
++  const copy = {};
++  for (const key of keys) {
++    const descriptor = descriptors[key];
++    if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) invalid();
++    copy[key] = descriptor.value;
++  }
++  return copy;
++}
++function rows(input) {
++  if (!Array.isArray(input) || Object.getPrototypeOf(input) !== Array.prototype) invalid();
++  // Inspect the length before walking descriptors: no unbounded row copy.
++  const length = Object.getOwnPropertyDescriptor(input, 'length').value;
++  if (length > 32 || Reflect.ownKeys(input).length !== length + 1) invalid();
++  const result = [];
++  for (let i = 0; i < length; i++) {
++    const descriptor = Object.getOwnPropertyDescriptor(input, String(i));
++    if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) invalid();
++    const row = record(descriptor.value, fields);
++    if (fields.slice(0, 8).some(key => typeof row[key] !== 'string') || typeof row.includeInPublication !== 'boolean') invalid();
++    utcInstant(row.availableAt); // Hidden metadata is validated too.
++    if (!row.summary.trim()) invalid();
++    const {includeInPublication, ...metadata} = row;
++    result.push({...metadata, sourceMetadata: {includeInPublication}});
++  }
++  return result;
++}
++
++export function createReferenceConsumerPlan(input) {
++  try {
++    const options = record(input, ['site', 'metadata', 'evaluatedAt']);
++    const site = defineSite(record(options.site, ['id', 'origin', 'trailingSlash']));
++    if (typeof options.evaluatedAt !== 'number' || !Number.isFinite(options.evaluatedAt) || !Number.isFinite(new Date(options.evaluatedAt).getTime())) invalid();
++    const documents = rows(options.metadata);
++    const schema = defineMetadataSchema({
++      kinds: ['lesson', 'tutorial'], statuses: ['published', 'draft'], accessLevels: ['public', 'members'],
++      publishedStatus: 'published', publicAccess: 'public', validateSource: () => true,
++    });
++    const manifest = createPublicationManifest({site, documents,
++      projection: {schema, now: options.evaluatedAt, selectPublication: (entry, now) =>
++        entry.sourceMetadata.includeInPublication && Date.parse(entry.availableAt) <= now ? {} : null},
++      describePage: entry => ({title: entry.title + ' · Reference', description: entry.summary,
++        image: site.origin + '/og/reference.webp', indexable: true}),
++    });
++    const headPlan = Object.freeze(manifest.pages.map(page => Object.freeze({path: page.path,
++      reference: page.path === '/' ? 'index.html' : page.path.slice(1).replace(/\/$/, '') + '/index.html'})));
++    const headElements = Object.freeze(manifest.pages.map(page => Object.freeze({path: page.path,
++      elements: createPublicationHeadElements(page.expected, {robots: 'index,follow', twitterCard: 'summary_large_image'})})));
++    const sitemapEntries = createPublicationSitemapEntries(manifest, {pageOrigin: site.origin, selectLastModified: () => null});
++    const nativeAvailability = Object.freeze({status: 'UNAVAILABLE', missing: Object.freeze([
++      'admitted-toolchain', 'isolated-native-backend', 'native-observer', 'native-output-evidence',
++    ])});
++    return Object.freeze({manifest, headPlan, headElements, sitemapEntries, nativeAvailability});
++  } catch { invalid(); }
++}
+diff --git a/examples/reference-astro/source/plan.test.mjs b/examples/reference-astro/source/plan.test.mjs
+new file mode 100644
+index 0000000..7bbb4b3
+--- /dev/null
++++ b/examples/reference-astro/source/plan.test.mjs
+@@ -0,0 +1,115 @@
++import {test} from 'node:test';
++import assert from 'node:assert/strict';
++import {realpathSync, lstatSync} from 'node:fs';
++import {fileURLToPath} from 'node:url';
++import path from 'node:path';
++import {createReferenceConsumerPlan} from './plan.mjs';
++import {site, evaluatedAt, metadata, expectedIds, expectedRoutes, expectedSitemap} from './fixtures.mjs';
++const input = () => structuredClone({site, evaluatedAt, metadata});
++const refuse = value => assert.throws(() => createReferenceConsumerPlan(value), error =>
++  error instanceof TypeError && error.message === 'Invalid reference consumer metadata or policy' && error.cause === undefined);
++
++test('reference uses actual installed named packages inside isolated consumer, without symlinks', () => {
++  for (const name of ['@zeroemployeeorg/publication-core', '@zeroemployeeorg/astro-integration']) {
++    const entry = fileURLToPath(import.meta.resolve(name));
++    assert.equal(realpathSync(entry), entry);
++    assert.ok(entry.startsWith(path.join(process.cwd(), 'node_modules') + path.sep));
++    assert.equal(lstatSync(path.dirname(entry)).isSymbolicLink(), false);
++  }
++});
++test('independent authored public routes and sitemap order match; no invented last-modified date', () => {
++  const plan = createReferenceConsumerPlan(input());
++  assert.deepEqual(plan.manifest.inventory.entries.map(row => row.id), expectedIds);
++  assert.deepEqual(plan.headPlan, expectedRoutes);
++  assert.deepEqual(plan.sitemapEntries, expectedSitemap);
++  assert.equal(plan.manifest.inventory.evaluatedAt, evaluatedAt);
++  const nested = plan.manifest.pages[1];
++  assert.deepEqual(nested.expected, {canonical: 'https://reference.example/tutorials/first/', title: 'Queues & “workers” · Reference',
++    description: 'Build <safe> systems — step by step.', image: 'https://reference.example/og/reference.webp', indexable: true});
++});
++test('literal head descriptors preserve Unicode/editorial text without claiming HTML rendering', () => {
++  const elements = createReferenceConsumerPlan(input()).headElements[1].elements;
++  assert.deepEqual(elements, [
++    {tag:'title',attrs:{},text:'Queues & “workers” · Reference'},
++    {tag:'link',attrs:{rel:'canonical',href:'https://reference.example/tutorials/first/'}},
++    {tag:'meta',attrs:{name:'description',content:'Build <safe> systems — step by step.'}},
++    {tag:'meta',attrs:{property:'og:title',content:'Queues & “workers” · Reference'}},
++    {tag:'meta',attrs:{property:'og:description',content:'Build <safe> systems — step by step.'}},
++    {tag:'meta',attrs:{property:'og:url',content:'https://reference.example/tutorials/first/'}},
++    {tag:'meta',attrs:{property:'og:image',content:'https://reference.example/og/reference.webp'}},
++    {tag:'meta',attrs:{name:'twitter:title',content:'Queues & “workers” · Reference'}},
++    {tag:'meta',attrs:{name:'twitter:description',content:'Build <safe> systems — step by step.'}},
++    {tag:'meta',attrs:{name:'twitter:image',content:'https://reference.example/og/reference.webp'}},
++    {tag:'meta',attrs:{name:'twitter:card',content:'summary_large_image'}},
++    {tag:'meta',attrs:{name:'robots',content:'index,follow'}},
++  ]);
++});
++test('draft, members, future and explicitly omitted rows leave no public plan sentinel', () => {
++  const plan = createReferenceConsumerPlan(input());
++  assert.deepEqual(plan.manifest.pages.map(row => row.id), ['home','nested']);
++  assert.doesNotMatch(JSON.stringify(plan), /DRAFT_SENTINEL|MEMBERS_SENTINEL|FUTURE_SENTINEL|OMITTED_SENTINEL|sourceMetadata|includeInPublication/);
++});
++test('fixed UNAVAILABLE declaration: source fixtures never attest native output or backend readiness', () => {
++  assert.deepEqual(createReferenceConsumerPlan(input()).nativeAvailability, {status:'UNAVAILABLE',missing:[
++    'admitted-toolchain','isolated-native-backend','native-observer','native-output-evidence',
++  ]});
++  assert.equal(createReferenceConsumerPlan(input()).qualityReport, undefined);
++});
++test('32-row bound accepts exactly 32 valid rows; refuses 33 before reading any row getter', () => {
++  const args = input();
++  args.metadata = Array.from({length:32}, (_,i) => ({...metadata[0],id:'id'+i,path:'/row/'+i}));
++  assert.equal(createReferenceConsumerPlan(args).manifest.pages.length,32);
++  let reads = 0;
++  const excess = Array.from({length:33}, () => null);
++  Object.defineProperty(excess, '0', {get(){reads++; throw Error('SECRET_SENTINEL');}});
++  refuse({...args,metadata:excess}); assert.equal(reads,0);
++});
++test('deeply frozen public plan is detached from subsequent input metadata and site mutation', () => {
++  const args = input(), plan = createReferenceConsumerPlan(args), before = JSON.stringify(plan);
++  args.metadata[0].title = 'CHANGED'; args.metadata.reverse(); args.site.origin = 'https://changed.example';
++  assert.equal(JSON.stringify(plan),before);
++  const visit = value => {if(value && typeof value==='object'){assert.ok(Object.isFrozen(value));for(const child of Object.values(value))visit(child);}};
++  visit(plan);
++});
++test('never-slash policy still binds root and nested index references explicitly', () => {
++  const args=input();args.site.trailingSlash='never';
++  const plan=createReferenceConsumerPlan(args);
++  assert.equal(plan.headPlan[1].path,'/tutorials/first');
++  assert.equal(plan.headPlan[1].reference,'tutorials/first/index.html');
++  assert.equal(plan.sitemapEntries[1].url,'https://reference.example/tutorials/first');
++});
++test('explicit empty inventory succeeds without pretending native success', () => {
++  const plan=createReferenceConsumerPlan({...input(),metadata:[]});
++  assert.deepEqual(plan.headPlan,[]);assert.deepEqual(plan.sitemapEntries,[]);
++  assert.equal(plan.nativeAvailability.status,'UNAVAILABLE');
++});
++for (const value of [undefined,null,NaN,Infinity,'2026-10-17T10:00:00Z',1e30]) test('explicit finite clock refuses '+String(value), () => refuse({...input(),evaluatedAt:value}));
++for (const [field,value] of [['kind','course'],['status','ready'],['access','open'],['availableAt','2026-02-30T00:00:00Z'],['availableAt','2026-10-15'],['summary',' '],['title',''],['includeInPublication',1],['path','/../escape']]) {
++  test('invalid metadata refuses '+field+'='+JSON.stringify(value)+' even on hidden row', () => {
++    const args=input();args.metadata[2][field]=value;refuse(args);
++  });
++}
++test('unknown body/evidence fields and row/input/site accessors refuse with zero getter calls', () => {
++  let reads=0; const getter={enumerable:true,get(){reads++;throw Error('SECRET_SENTINEL');}};
++  for(const field of ['body','evidence','title']) {
++    const args=input();Object.defineProperty(args.metadata[0],field,getter);refuse(args);
++  }
++  for(const field of ['body','evidence']) {const args=input();args.metadata[0][field]='SECRET_SENTINEL';refuse(args);}
++  const args=input();Object.defineProperty(args,'metadata',getter);refuse(args);
++  const other=input();Object.defineProperty(other.site,'origin',getter);refuse(other);
++  assert.equal(reads,0);
++});
++test('sparse/extended/accessor arrays and symbol metadata refuse without row getter evaluation', () => {
++  const sparse=input();delete sparse.metadata[0];refuse(sparse);
++  const extra=input();extra.metadata.extra=true;refuse(extra);
++  const symbol=input();symbol.metadata[0][Symbol('hidden')]=true;refuse(symbol);
++  let reads=0;const args=input();Object.defineProperty(args.metadata,'0',{enumerable:true,get(){reads++;throw Error('SECRET');}});
++  refuse(args);assert.equal(reads,0);
++});
++test('duplicate normalized routes including hidden duplicates refuse before public plan', () => {
++  const args=input();args.metadata[2].path='/TUTORIALS/first/';refuse(args);
++  const ids=input();ids.metadata[2].id='home';refuse(ids);
++});
++for(const changed of [{origin:'http://reference.example'},{origin:'https://reference.example/extra'},{trailingSlash:undefined},{id:'Invalid ID'}]) {
++  test('malformed explicit site policy refuses '+JSON.stringify(changed), () => refuse({...input(),site:{...site,...changed}}));
++}
+diff --git a/scripts/check_reference_consumer.mjs b/scripts/check_reference_consumer.mjs
+new file mode 100644
+index 0000000..3fef040
+--- /dev/null
++++ b/scripts/check_reference_consumer.mjs
+@@ -0,0 +1,42 @@
++// SOW176: source-only consumer of actual local candidate tarballs, never native Astro.
++import assert from 'node:assert/strict';
++import {execFileSync} from 'node:child_process';
++import {mkdtempSync, mkdirSync, writeFileSync, readFileSync, cpSync, rmSync, realpathSync} from 'node:fs';
++import {tmpdir} from 'node:os';
++import path from 'node:path';
++import {fileURLToPath} from 'node:url';
++import {createHash} from 'node:crypto';
++
++const root = fileURLToPath(new URL('../', import.meta.url));
++assert.equal(process.versions.node.split('.')[0], '24');
++assert.equal(execFileSync('git', ['status','--porcelain','--untracked-files=all'], {cwd:root,encoding:'utf8'}), '', 'Committed clean source required');
++const head = execFileSync('git', ['rev-parse','HEAD'], {cwd:root,encoding:'utf8'}).trim();
++const temporaryRoot = realpathSync(tmpdir());
++assert.ok(temporaryRoot.startsWith('/Volumes/ZeoWork/'), 'Reference candidate writes require owned ZeoWork TMPDIR');
++const scratch = mkdtempSync(path.join(temporaryRoot, 'reference-consumer-'));
++const npm = process.env.NPM || 'npm';
++try {
++  const config = path.join(scratch,'empty.npmrc');writeFileSync(config,'');
++  const env = {...process.env, npm_config_cache:path.join(scratch,'npm-cache'), npm_config_userconfig:config,
++    npm_config_globalconfig:path.join(scratch,'global.npmrc'), npm_config_offline:'true', npm_config_ignore_scripts:'true',
++    npm_config_audit:'false', npm_config_fund:'false'};
++  writeFileSync(env.npm_config_globalconfig,'');
++  const invoke = (args,cwd) => execFileSync(npm,args,{cwd,env,encoding:'utf8',maxBuffer:8*1024*1024});
++  const packs = path.join(scratch,'packs');mkdirSync(packs);
++  const candidates = [];
++  for(const directory of ['packages/publication-core','integrations/astro']) {
++    const [packed] = JSON.parse(invoke(['pack','--json','--ignore-scripts','--pack-destination',packs],path.join(root,directory)));
++    const file = path.join(packs,packed.filename);
++    candidates.push({file,name:packed.name,version:packed.version,sha256:createHash('sha256').update(readFileSync(file)).digest('hex')});
++  }
++  const consumer=path.join(scratch,'consumer');mkdirSync(consumer);
++  writeFileSync(path.join(consumer,'package.json'),JSON.stringify({private:true,type:'module'}));
++  invoke(['install','--offline','--ignore-scripts','--no-audit','--no-fund',...candidates.map(row=>row.file)],consumer);
++  cpSync(path.join(root,'examples/reference-astro/source'),path.join(consumer,'source'),{recursive:true});
++  process.stdout.write(execFileSync(process.execPath,['--test','source/plan.test.mjs'],{cwd:consumer,env,encoding:'utf8',maxBuffer:8*1024*1024}));
++  const report={schema:'dt-publication-platform.reference-source/v1',head,ok:true,
++    candidates:candidates.map(({file,...identity})=>identity),nativeAvailability:'UNAVAILABLE',maxMetadataRows:32,
++    scope:'source-only installed-candidate fixture; no Astro/native output, backend, release or site adoption'};
++  if(process.env.ZEO_REFERENCE_GATE_OUTPUT)writeFileSync(process.env.ZEO_REFERENCE_GATE_OUTPUT,JSON.stringify(report,null,2)+'\n');
++  console.log(JSON.stringify(report));
++} finally {rmSync(scratch,{recursive:true,force:true});}
