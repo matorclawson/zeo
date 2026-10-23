@@ -1,0 +1,19 @@
+{
+  "url": "https://github.com/zeroemployeeorg/dt-video/pull/3",
+  "head": "a1deaf69381bf6640a45c4494ad32222dafad135",
+  "base": "42a36dc989f8fd80f1fc4bf516abc655b138b7c7",
+  "files": [
+    {
+      "sha": "386f68eb60e2034f393cfd87d538c2038b6d3def",
+      "filename": ".github/workflows/verify.yml",
+      "status": "modified",
+      "additions": 21,
+      "deletions": 9,
+      "changes": 30,
+      "blob_url": "https://github.com/zeroemployeeorg/dt-video/blob/a1deaf69381bf6640a45c4494ad32222dafad135/.github%2Fworkflows%2Fverify.yml",
+      "raw_url": "https://github.com/zeroemployeeorg/dt-video/raw/a1deaf69381bf6640a45c4494ad32222dafad135/.github%2Fworkflows%2Fverify.yml",
+      "contents_url": "https://api.github.com/repos/zeroemployeeorg/dt-video/contents/.github%2Fworkflows%2Fverify.yml?ref=a1deaf69381bf6640a45c4494ad32222dafad135",
+      "patch": "@@ -1,18 +1,30 @@\n name: verify\n on:\n-  push:\n-    branches: [main]\n   pull_request:\n \n+permissions:\n+  contents: read\n+\n+concurrency:\n+  group: ${{ github.workflow }}-${{ github.ref }}\n+  cancel-in-progress: true\n+\n jobs:\n-  verify:\n+  smoke:\n+    name: smoke\n     runs-on: ubuntu-latest\n+    timeout-minutes: 2\n     steps:\n-      - uses: actions/checkout@v4\n-      - uses: astral-sh/setup-uv@v4\n-      - uses: actions/setup-python@v5\n+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n+        with:\n+          persist-credentials: false\n+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1\n         with:\n+          enable-cache: true\n           python-version: \"3.12\"\n-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg\n-      - run: uv sync --extra dev\n-      - run: make verify\n+      - name: Lint and format smoke\n+        run: |\n+          uvx --from ruff==0.16.3 ruff check src tests\n+          uvx --from ruff==0.16.3 ruff format --check src tests\n+      - name: Build distributions\n+        run: uv build"
+    }
+  ]
+}
