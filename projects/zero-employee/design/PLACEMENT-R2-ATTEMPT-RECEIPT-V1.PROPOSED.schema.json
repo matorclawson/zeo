@@ -219,7 +219,9 @@
         "exit_code",
         "signal",
         "io_custody_record_sha256",
-        "cleanup_record_sha256"
+        "cleanup_record_sha256",
+        "signal_origin",
+        "signal_evidence_ref"
       ],
       "properties": {
         "class_revision_digest": {
@@ -265,6 +267,23 @@
               "type": "null"
             }
           ]
+        },
+        "signal_origin": {
+          "enum": [
+            "workload",
+            "infrastructure",
+            null
+          ]
+        },
+        "signal_evidence_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "allOf": [
@@ -282,6 +301,12 @@
                 "type": "integer"
               },
               "signal": {
+                "type": "null"
+              },
+              "signal_origin": {
+                "type": "null"
+              },
+              "signal_evidence_ref": {
                 "type": "null"
               }
             }
@@ -302,11 +327,21 @@
               },
               "signal": {
                 "type": "integer"
+              },
+              "signal_origin": {
+                "enum": [
+                  "workload",
+                  "infrastructure"
+                ]
+              },
+              "signal_evidence_ref": {
+                "$ref": "#/$defs/id"
               }
             }
           }
         }
-      ]
+      ],
+      "$comment": "Signal evidence is an authenticated immutable workload observation or infrastructure stop/decision reference. Missing/ambiguous provenance is UNKNOWN. Infrastructure SIGNALED is observation only and cannot be accepted by Commit or ResolveHOLD."
     },
     "outputs": {
       "type": "object",

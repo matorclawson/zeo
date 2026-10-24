@@ -1,136 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:zeo:runtime:acceptance:proposed-v1",
-  "$comment": "sow: consolidated placement v2 deliverable1 R1/R2. Design DATA; only authoritative atomic commit creates this envelope. No schema download and no installed acceptance capability claimed. Unsigned envelope alone MUST NOT be accepted offline. Required external authenticated authority-log readback at authority_revision binds envelope digest/current controller/terminal transaction without circular hashing.",
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-    "schema",
-    "schema_sha256",
-    "org_id",
-    "job_id",
-    "attempt_id",
-    "generation",
-    "controller_incarnation",
-    "commit_grant_sha256",
-    "execution_receipt_sha256",
-    "revalidation_event_sha256",
-    "output_manifest_sha256",
-    "authority_revision",
-    "accepted_at",
-    "controller_id",
-    "authorization_ref",
-    "controller_execution_times"
-  ],
-  "properties": {
-    "schema": {
-      "const": "zeo.runtime.acceptance/v1"
-    },
-    "schema_sha256": {
-      "$ref": "#/$defs/digest"
-    },
-    "org_id": {
-      "$ref": "#/$defs/id"
-    },
-    "job_id": {
-      "$ref": "#/$defs/id"
-    },
-    "attempt_id": {
-      "$ref": "#/$defs/id"
-    },
-    "generation": {
-      "$ref": "#/$defs/positive_integer"
-    },
-    "controller_incarnation": {
-      "$ref": "#/$defs/positive_integer"
-    },
-    "commit_grant_sha256": {
-      "$ref": "#/$defs/digest"
-    },
-    "execution_receipt_sha256": {
-      "$ref": "#/$defs/digest"
-    },
-    "revalidation_event_sha256": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/digest"
-        },
-        {
-          "type": "null"
-        }
-      ]
-    },
-    "output_manifest_sha256": {
-      "$ref": "#/$defs/digest"
-    },
-    "authority_revision": {
-      "$ref": "#/$defs/positive_integer"
-    },
-    "accepted_at": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "controller_clock_domain",
-        "host_id",
-        "boot_id",
-        "ticks",
-        "timebase_numer",
-        "timebase_denom",
-        "observed_utc"
-      ],
-      "properties": {
-        "controller_clock_domain": {
-          "$ref": "#/$defs/id"
-        },
-        "host_id": {
-          "$ref": "#/$defs/id"
-        },
-        "boot_id": {
-          "$ref": "#/$defs/id"
-        },
-        "ticks": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 9007199254740991
-        },
-        "timebase_numer": {
-          "$ref": "#/$defs/positive_integer"
-        },
-        "timebase_denom": {
-          "$ref": "#/$defs/positive_integer"
-        },
-        "observed_utc": {
-          "$ref": "#/$defs/utc"
-        }
-      }
-    },
-    "controller_id": {
-      "$ref": "#/$defs/id"
-    },
-    "authorization_ref": {
-      "$ref": "#/$defs/id"
-    },
-    "controller_execution_times": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "started_observed_utc",
-        "ended_observed_utc",
-        "evidence_record_sha256"
-      ],
-      "properties": {
-        "started_observed_utc": {
-          "$ref": "#/$defs/utc"
-        },
-        "ended_observed_utc": {
-          "$ref": "#/$defs/utc"
-        },
-        "evidence_record_sha256": {
-          "$ref": "#/$defs/digest"
-        }
-      }
-    }
-  },
+  "$comment": "sow: consolidated placement v2 deliverable1 R1/R2. Proposed authority record union, design DATA only. Only an authenticated durable transaction/readback establishes acceptance or terminal disposition; no installed capability or offline unsigned-envelope authority.",
   "$defs": {
     "id": {
       "type": "string",
@@ -171,7 +42,9 @@
         "UNKNOWN",
         "HOLD",
         "EXECUTED_UPLOAD_PENDING",
-        "DURABLY_ACCEPTED"
+        "DURABLY_ACCEPTED",
+        "ABANDONED",
+        "CANCELLED"
       ]
     },
     "api_disposition": {
@@ -193,13 +66,15 @@
         "incomplete_evidence",
         "authorization_mismatch",
         "store_unavailable",
-        "hold_resolution_required"
+        "hold_resolution_required",
+        "infrastructure_signal"
       ]
     },
     "job_authority_record": {
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "schema",
         "job_id",
         "controller_id",
         "controller_incarnation",
@@ -210,7 +85,10 @@
         "authorization_ref",
         "state",
         "accepted_terminal_result",
-        "revision"
+        "revision",
+        "hold_owner_ref",
+        "hold_decision_ref",
+        "terminal_disposition_sha256"
       ],
       "properties": {
         "job_id": {
@@ -275,9 +153,425 @@
         },
         "revision": {
           "$ref": "#/$defs/positive_integer"
+        },
+        "hold_owner_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hold_decision_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "terminal_disposition_sha256": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "schema": {
+          "const": "zeo.runtime.job-authority/v1"
         }
       },
-      "$comment": "SUBMITTED has generation0/null attempt/grants; authorized/terminal states require semantic current-attempt/grant/terminal consistency. Unknown state/reason refuse."
+      "$comment": "HOLD requires nonnull owner/decision refs. DURABLY_ACCEPTED requires accepted_terminal_result and null terminal_disposition_sha256. ABANDONED/CANCELLED require terminal_disposition_sha256 and null accepted_terminal_result. Other states have neither terminal marker. Either terminal marker forbids authorization/retry. These cross-field state invariants are mandatory semantic checks.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "HOLD"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "hold_owner_ref": {
+                "$ref": "#/$defs/id"
+              },
+              "hold_decision_ref": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "DURABLY_ACCEPTED"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "accepted_terminal_result": {
+                "$ref": "#/$defs/digest"
+              },
+              "terminal_disposition_sha256": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "ABANDONED",
+                  "CANCELLED"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "accepted_terminal_result": {
+                "type": "null"
+              },
+              "terminal_disposition_sha256": {
+                "$ref": "#/$defs/digest"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "SUBMITTED",
+                  "AUTHORIZED",
+                  "DISPATCHED",
+                  "UNKNOWN",
+                  "HOLD",
+                  "EXECUTED_UPLOAD_PENDING"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "accepted_terminal_result": {
+                "type": "null"
+              },
+              "terminal_disposition_sha256": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "acceptance_envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "schema_sha256",
+        "org_id",
+        "job_id",
+        "attempt_id",
+        "generation",
+        "controller_incarnation",
+        "commit_grant_sha256",
+        "execution_receipt_sha256",
+        "revalidation_event_sha256",
+        "output_manifest_sha256",
+        "authority_revision",
+        "accepted_at",
+        "controller_id",
+        "authorization_ref",
+        "controller_execution_times"
+      ],
+      "properties": {
+        "schema": {
+          "const": "zeo.runtime.acceptance/v1"
+        },
+        "schema_sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "org_id": {
+          "$ref": "#/$defs/id"
+        },
+        "job_id": {
+          "$ref": "#/$defs/id"
+        },
+        "attempt_id": {
+          "$ref": "#/$defs/id"
+        },
+        "generation": {
+          "$ref": "#/$defs/positive_integer"
+        },
+        "controller_incarnation": {
+          "$ref": "#/$defs/positive_integer"
+        },
+        "commit_grant_sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "execution_receipt_sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "revalidation_event_sha256": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "output_manifest_sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "authority_revision": {
+          "$ref": "#/$defs/positive_integer"
+        },
+        "accepted_at": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "controller_clock_domain",
+            "host_id",
+            "boot_id",
+            "ticks",
+            "timebase_numer",
+            "timebase_denom",
+            "observed_utc"
+          ],
+          "properties": {
+            "controller_clock_domain": {
+              "$ref": "#/$defs/id"
+            },
+            "host_id": {
+              "$ref": "#/$defs/id"
+            },
+            "boot_id": {
+              "$ref": "#/$defs/id"
+            },
+            "ticks": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "timebase_numer": {
+              "$ref": "#/$defs/positive_integer"
+            },
+            "timebase_denom": {
+              "$ref": "#/$defs/positive_integer"
+            },
+            "observed_utc": {
+              "$ref": "#/$defs/utc"
+            }
+          }
+        },
+        "controller_id": {
+          "$ref": "#/$defs/id"
+        },
+        "authorization_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "controller_execution_times": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "started_observed_utc",
+            "ended_observed_utc",
+            "evidence_record_sha256"
+          ],
+          "properties": {
+            "started_observed_utc": {
+              "$ref": "#/$defs/utc"
+            },
+            "ended_observed_utc": {
+              "$ref": "#/$defs/utc"
+            },
+            "evidence_record_sha256": {
+              "$ref": "#/$defs/digest"
+            }
+          }
+        }
+      }
+    },
+    "terminal_disposition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "job_id",
+        "state",
+        "decision_owner_ref",
+        "decision_ref",
+        "authority_revision"
+      ],
+      "properties": {
+        "schema": {
+          "const": "zeo.runtime.terminal-disposition/v1"
+        },
+        "job_id": {
+          "$ref": "#/$defs/id"
+        },
+        "state": {
+          "enum": [
+            "ABANDONED",
+            "CANCELLED"
+          ]
+        },
+        "decision_owner_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "decision_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "authority_revision": {
+          "$ref": "#/$defs/positive_integer"
+        }
+      }
+    },
+    "api_response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "disposition",
+        "rejection_reason",
+        "job"
+      ],
+      "properties": {
+        "schema": {
+          "const": "zeo.runtime.authority-response/v1"
+        },
+        "disposition": {
+          "$ref": "#/$defs/api_disposition"
+        },
+        "rejection_reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/rejection_reason"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "job": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/job_authority_record"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "$comment": "REFUSED requires a nonnull rejection_reason; ACCEPTED requires null reason and an actual durable job. DEFERRED_STORE_UNAVAILABLE has reason store_unavailable and null job. HOLD returns the retained job/decision; never a fabricated acceptance.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "disposition": {
+                "const": "REFUSED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "rejection_reason": {
+                "$ref": "#/$defs/rejection_reason"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "disposition": {
+                "const": "ACCEPTED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "rejection_reason": {
+                "type": "null"
+              },
+              "job": {
+                "$ref": "#/$defs/job_authority_record"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "disposition": {
+                "const": "DEFERRED_STORE_UNAVAILABLE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "rejection_reason": {
+                "const": "store_unavailable"
+              },
+              "job": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "disposition": {
+                "const": "HOLD"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "job": {
+                "$ref": "#/$defs/job_authority_record"
+              }
+            }
+          }
+        }
+      ]
     }
-  }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/acceptance_envelope"
+    },
+    {
+      "$ref": "#/$defs/job_authority_record"
+    },
+    {
+      "$ref": "#/$defs/api_response"
+    },
+    {
+      "$ref": "#/$defs/terminal_disposition"
+    }
+  ]
 }
