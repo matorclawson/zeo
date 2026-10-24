@@ -88,7 +88,9 @@
         "revision",
         "hold_owner_ref",
         "hold_decision_ref",
-        "terminal_disposition_sha256"
+        "terminal_disposition_sha256",
+        "current_attempt_stop_ref",
+        "hold_entry_ref"
       ],
       "properties": {
         "job_id": {
@@ -186,9 +188,29 @@
         },
         "schema": {
           "const": "zeo.runtime.job-authority/v1"
+        },
+        "current_attempt_stop_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hold_entry_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
-      "$comment": "HOLD requires nonnull owner/decision refs. DURABLY_ACCEPTED requires accepted_terminal_result and null terminal_disposition_sha256. ABANDONED/CANCELLED require terminal_disposition_sha256 and null accepted_terminal_result. Other states have neither terminal marker. Either terminal marker forbids authorization/retry. These cross-field state invariants are mandatory semantic checks.",
+      "$comment": "HOLD requires nonnull owner/decision refs. DURABLY_ACCEPTED requires accepted_terminal_result and null terminal_disposition_sha256. ABANDONED/CANCELLED require terminal_disposition_sha256 and null accepted_terminal_result. Other states have neither terminal marker. Either terminal marker forbids authorization/retry. These cross-field state invariants are mandatory semantic checks. Current stop ref must agree with complete attempt history, never inferred from a receipt; null is not authority to ignore historical/revalidated stop lineage. HOLD entry ref binds actor/decision/immutable resolution owner. Cross-record checks require authenticated authoritative log readback.",
       "allOf": [
         {
           "if": {
@@ -206,6 +228,9 @@
                 "$ref": "#/$defs/id"
               },
               "hold_decision_ref": {
+                "$ref": "#/$defs/id"
+              },
+              "hold_entry_ref": {
                 "$ref": "#/$defs/id"
               }
             }
@@ -558,6 +583,120 @@
           }
         }
       ]
+    },
+    "stop_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "job_id",
+        "attempt_id",
+        "generation",
+        "controller_id",
+        "controller_incarnation",
+        "decision_actor_ref",
+        "decision_ref",
+        "reason",
+        "authority_revision"
+      ],
+      "properties": {
+        "schema": {
+          "const": "zeo.runtime.stop-record/v1"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "job_id": {
+          "$ref": "#/$defs/id"
+        },
+        "attempt_id": {
+          "$ref": "#/$defs/id"
+        },
+        "generation": {
+          "$ref": "#/$defs/positive_integer"
+        },
+        "controller_id": {
+          "$ref": "#/$defs/id"
+        },
+        "controller_incarnation": {
+          "$ref": "#/$defs/positive_integer"
+        },
+        "decision_actor_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "decision_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "reason": {
+          "enum": [
+            "drain",
+            "cancel",
+            "timeout",
+            "cleanup",
+            "shutdown"
+          ]
+        },
+        "authority_revision": {
+          "$ref": "#/$defs/positive_integer"
+        }
+      },
+      "$comment": "Authoritative attempt stop intent durably appended under current store epoch/lock BEFORE owned Stop/drain/kill. Immutable ID is shared by subsequent durably recorded escalation actions. Receipt claims cannot manufacture absence or reset this history. Not proof signal delivery or cleanup."
+    },
+    "hold_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "job_id",
+        "resolution_owner_ref",
+        "decision_actor_ref",
+        "actor_role",
+        "decision_ref",
+        "reason",
+        "authority_revision"
+      ],
+      "properties": {
+        "schema": {
+          "const": "zeo.runtime.hold-entry/v1"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "job_id": {
+          "$ref": "#/$defs/id"
+        },
+        "resolution_owner_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "decision_actor_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "actor_role": {
+          "enum": [
+            "controller",
+            "resolution_owner"
+          ]
+        },
+        "decision_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "reason": {
+          "enum": [
+            "uncertain_execution",
+            "store_recovery",
+            "clock_loss",
+            "output_custody_loss",
+            "owner_request",
+            "policy_mismatch"
+          ]
+        },
+        "authority_revision": {
+          "$ref": "#/$defs/positive_integer"
+        }
+      },
+      "$comment": "Controller entrant must authenticate under current durable epoch; owner entrant must equal immutable authorization-designated resolution owner. Both require actor/decision refs. Only that resolution owner can ResolveHOLD. No fabricated durable HOLD while store recovery/locking is unverified."
     }
   },
   "oneOf": [
@@ -572,6 +711,12 @@
     },
     {
       "$ref": "#/$defs/terminal_disposition"
+    },
+    {
+      "$ref": "#/$defs/stop_record"
+    },
+    {
+      "$ref": "#/$defs/hold_entry"
     }
   ]
 }

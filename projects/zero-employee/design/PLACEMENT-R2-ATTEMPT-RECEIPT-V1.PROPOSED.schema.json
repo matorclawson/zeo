@@ -221,7 +221,8 @@
         "io_custody_record_sha256",
         "cleanup_record_sha256",
         "signal_origin",
-        "signal_evidence_ref"
+        "signal_evidence_ref",
+        "supervisor_sent_signal"
       ],
       "properties": {
         "class_revision_digest": {
@@ -284,6 +285,13 @@
               "type": "null"
             }
           ]
+        },
+        "supervisor_sent_signal": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "$comment": "Authenticated supervisor attests whether it or its delegated signal paths sent a signal. Wait alone cannot identify the sender. False is required for workload origin, but store-side stop records override it."
         }
       },
       "allOf": [
@@ -307,6 +315,9 @@
                 "type": "null"
               },
               "signal_evidence_ref": {
+                "type": "null"
+              },
+              "supervisor_sent_signal": {
                 "type": "null"
               }
             }
@@ -336,12 +347,31 @@
               },
               "signal_evidence_ref": {
                 "$ref": "#/$defs/id"
+              },
+              "supervisor_sent_signal": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "signal_origin": {
+                "const": "workload"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "supervisor_sent_signal": {
+                "const": false
               }
             }
           }
         }
       ],
-      "$comment": "Signal evidence is an authenticated immutable workload observation or infrastructure stop/decision reference. Missing/ambiguous provenance is UNKNOWN. Infrastructure SIGNALED is observation only and cannot be accepted by Commit or ResolveHOLD."
+      "$comment": "SIGNALED infrastructure signal_evidence_ref must equal the actual attempt stop-record ID. A receipt cannot create or erase that record. Commit/ResolveHOLD read authoritative stop history under the lock and reject any SIGNALED when a stop exists, regardless of receipt label/attestation. No record plus authenticated no-signal supervisor attestation permits workload attribution; missing/ambiguous provenance is UNKNOWN/HOLD. EXITED signal fields/attestation are null."
     },
     "outputs": {
       "type": "object",
