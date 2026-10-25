@@ -1,0 +1,22 @@
+warning: remote HEAD refers to nonexistent ref, unable to checkout
+HEAD aee4bca674e59d75f081301a78aa07282e0f4a1e DIRTY 0 HOST eng-uk-0006 ACCOUNT zeobuild
+PASS: Xcode 27.1 (27A9269), macOS SDK 27.0
+app/OperatorTests/OperatorNewsletterContinuationTests.swift:72:18: error: type '_ErrorCodeProtocol' has no member 'noAcceptedParent'
+ 70 |                               selectedIssueID: "\u{212a}", localBatch: asciiIssue),
+ 71 |               .issueContextMismatch, "canonical-equivalent issue context is not exact bytes")
+ 72 |         if case .noAcceptedParent = Model.reconcile(index: Data(), response: nil,
+    |                  `- error: type '_ErrorCodeProtocol' has no member 'noAcceptedParent'
+ 73 |                 selectedIssueID: first.issueID, localBatch: first) { }
+ 74 |         else { require(false, "empty accepted index has no parent") }
+
+app/OperatorTests/OperatorNewsletterContinuationTests.swift:72:18: error: expression pattern of type 'Self' cannot match values of type 'OperatorNewsletterContinuation.Result'
+ 70 |                               selectedIssueID: "\u{212a}", localBatch: asciiIssue),
+ 71 |               .issueContextMismatch, "canonical-equivalent issue context is not exact bytes")
+ 72 |         if case .noAcceptedParent = Model.reconcile(index: Data(), response: nil,
+    |                  `- error: expression pattern of type 'Self' cannot match values of type 'OperatorNewsletterContinuation.Result'
+ 73 |                 selectedIssueID: first.issueID, localBatch: first) { }
+ 74 |         else { require(false, "empty accepted index has no parent") }
+make: *** [newsletter-continuation-test] Error 1
+FOCUSED_EXIT 2
+DIRTY_AFTER 0
+EXIT 2
