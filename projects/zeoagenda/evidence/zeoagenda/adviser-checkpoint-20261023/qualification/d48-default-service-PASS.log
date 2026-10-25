@@ -1,0 +1,24 @@
+HEAD d48ad35892301f58cd8d1335003231e7dacb1273
+DIRTY 0
+HOST eng-uk-0006
+KIND bounded scheduling-profile diagnostic; not full gate
+PROFILE DEFAULT_OS_PRIORITY
+AUTHORITY Architect ans_6e1fe6ccc03a76d2 own-lane; ans_4f25dc4295c7a1d2 fix EXIT2 first
+START 2026-10-24T19:51:43Z
+LIMITS source/fixture deadlines/toolchain/TMPDIR/GOMAXPROCS2/-p2 unchanged; no source edits
+COMMAND go test -p 2 -race -count=1 -timeout=5m -run \^\(TestManagedSeatWritesLedgerOverActualSocketAndCloneReadsOffline\|TestManagedSeatRequestsRulingOverActualSocketAndAutomaticAnswer\|TestManagedSeatRequestsRulingOverActualSocketWithCorruptObservation\)\$ -v ./internal/service
+=== RUN   TestManagedSeatWritesLedgerOverActualSocketAndCloneReadsOffline
+--- PASS: TestManagedSeatWritesLedgerOverActualSocketAndCloneReadsOffline (17.96s)
+=== RUN   TestManagedSeatRequestsRulingOverActualSocketAndAutomaticAnswer
+    work_ledger_socket_test.go:364: completion deadline retained the original obligation; observing next bounded pass
+    work_ledger_socket_test.go:364: completion deadline retained the original obligation; observing next bounded pass
+--- PASS: TestManagedSeatRequestsRulingOverActualSocketAndAutomaticAnswer (44.31s)
+=== RUN   TestManagedSeatRequestsRulingOverActualSocketWithCorruptObservation
+    work_ledger_socket_test.go:368: completion deadline retained the original obligation; observing next bounded pass
+    work_ledger_socket_test.go:368: completion deadline retained the original obligation; observing next bounded pass
+--- PASS: TestManagedSeatRequestsRulingOverActualSocketWithCorruptObservation (44.30s)
+PASS
+ok  	github.com/zeroemployeeorg/zero-employee/internal/service	108.052s
+DIRTY_AFTER 0
+END 2026-10-24T19:53:32Z
+EXIT 0
