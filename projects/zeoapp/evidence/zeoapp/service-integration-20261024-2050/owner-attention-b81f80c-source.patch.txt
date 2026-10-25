@@ -1,0 +1,131 @@
+diff --git a/internal/humanapi/handlers.go b/internal/humanapi/handlers.go
+index 1bf7064..a1e9a2e 100644
+--- a/internal/humanapi/handlers.go
++++ b/internal/humanapi/handlers.go
+@@ -41,7 +41,8 @@ type Store interface {
+ 
+ // AttentionStore is optional. Messenger supplies the real per-human record,
+ // atomic original-operation replay/conflict, current conversation membership,
+-// displayed-body revision checks, CAS and newer-explicit-unread protection.
++// displayed-body revision checks and newer-explicit-unread protection. Stale
++// reads use per-item skips; unread and future revisions use CAS refusal.
+ // The handler cannot substitute a read cache or an organisational ack writer.
+ type AttentionStore interface {
+ 	ReadAttention(context.Context, Scope, string, string) (AttentionPage, error)
+diff --git a/internal/humanapi/handlers_test.go b/internal/humanapi/handlers_test.go
+index f48df7d..7a26491 100644
+--- a/internal/humanapi/handlers_test.go
++++ b/internal/humanapi/handlers_test.go
+@@ -785,6 +785,7 @@ type attentionFixture struct {
+ 	attentionMu sync.Mutex
+ 	revision    int64
+ 	read        map[string]bool
++	unreadAt    map[string]int64
+ 	operations  map[string]struct {
+ 		digest string
+ 		result AttentionResult
+@@ -792,7 +793,7 @@ type attentionFixture struct {
+ }
+ 
+ func newAttentionFixture() *attentionFixture {
+-	return &attentionFixture{memoryStore: newMemoryStore(), read: map[string]bool{},
++	return &attentionFixture{memoryStore: newMemoryStore(), read: map[string]bool{}, unreadAt: map[string]int64{},
+ 		operations: map[string]struct {
+ 			digest string
+ 			result AttentionResult
+@@ -834,7 +835,7 @@ func (s *attentionFixture) ApplyAttention(_ context.Context, sc Scope, in Attent
+ 		}
+ 		return prior.result, nil
+ 	}
+-	if in.ExpectedRevision != s.revision {
++	if in.ExpectedRevision > s.revision || (in.Mark == "unread" && in.ExpectedRevision < s.revision) {
+ 		return AttentionResult{}, AttentionRevisionConflict{s.revision}
+ 	}
+ 	for _, shown := range in.Displayed {
+@@ -852,7 +853,14 @@ func (s *attentionFixture) ApplyAttention(_ context.Context, sc Scope, in Attent
+ 	s.revision++
+ 	out := AttentionResult{OperationID: in.OperationID, Revision: s.revision, Read: []string{}, Skipped: []AttentionSkipped{}}
+ 	for _, shown := range in.Displayed {
++		if in.Mark == "read" && !s.read[shown.MessageID] && s.unreadAt[shown.MessageID] > in.ExpectedRevision {
++			out.Skipped = append(out.Skipped, AttentionSkipped{shown.MessageID, "newer-unread"})
++			continue
++		}
+ 		next := in.Mark == "read"
++		if !next {
++			s.unreadAt[shown.MessageID] = s.revision
++		}
+ 		if s.read[shown.MessageID] != next {
+ 			out.Read = append(out.Read, shown.MessageID)
+ 		}
+@@ -893,9 +901,15 @@ func TestAttentionRealHandlerReplayCASAndNoAck(t *testing.T) {
+ 	if replay["attention_revision"] != first["attention_revision"] || s.revision != 2 || s.read[fixtureRoot] {
+ 		t.Fatal("old read replay erased newer explicit unread")
+ 	}
+-	stale := value(t, call(h, "POST", "/v1/attention", attentionInput("attention-stale-001", "read", 0)), 409)
+-	if stale["reason"] != "stale-revision" || stale["attention_revision"] != float64(2) {
+-		t.Fatal("stale CAS not explicit")
++	stale := value(t, call(h, "POST", "/v1/attention", attentionInput("attention-stale-001", "read", 0)), 200)
++	if stale["attention_revision"] != float64(3) || len(stale["read"].([]any)) != 0 || len(stale["skipped"].([]any)) != 1 || s.read[fixtureRoot] {
++		t.Fatal("stale read erased newer explicit unread instead of skipping it")
++	}
++	for _, revision := range []int64{1, 4} {
++		conflict := value(t, call(h, "POST", "/v1/attention", attentionInput(fmt.Sprintf("attention-unread-cas-%d", revision), "unread", revision)), 409)
++		if conflict["reason"] != "stale-revision" || conflict["attention_revision"] != float64(3) {
++			t.Fatal("unread/future CAS not explicit")
++		}
+ 	}
+ 	read["mark"] = "unread"
+ 	value(t, call(h, "POST", "/v1/attention", read), 409)
+@@ -903,6 +917,38 @@ func TestAttentionRealHandlerReplayCASAndNoAck(t *testing.T) {
+ 		t.Fatal("attention invoked message writer")
+ 	}
+ }
++
++// Exercise the owner's21:21 changed-ID/no-op examples against the synthetic
++// store. Use real body hashes, not the illustrative aaaa/bbbb wire placeholders.
++func TestAttentionOwnerExamplesChangedIDsNoOpAndPerItemSkip(t *testing.T) {
++	s, _, h := attentionHandlers()
++	peer2 := s.add(fixtureConv, fixtureRoot, "second", "architect")
++	s.revision = 4
++	s.read[fixtureRoot] = true
++	unread := attentionInput("owner-unread-001", "unread", 4)
++	firstResponse := call(h, "POST", "/v1/attention", unread)
++	first := value(t, firstResponse, 200)
++	if first["attention_revision"] != float64(5) || fmt.Sprint(first["read"]) != "["+fixtureRoot+"]" {
++		t.Fatal("unread did not report exactly the changed ID")
++	}
++	replay := call(h, "POST", "/v1/attention", unread)
++	if replay.Code != 200 || replay.Body.String() != firstResponse.Body.String() || s.revision != 5 {
++		t.Fatal("identical unread replay changed its result or revision")
++	}
++	stale := attentionInput("owner-stale-read-001", "read", 4)
++	secondHash := sha256.Sum256([]byte("second"))
++	stale["displayed"] = append(stale["displayed"].([]map[string]string), map[string]string{
++		"message_id": peer2.ID, "content_revision": "sha256:" + hex.EncodeToString(secondHash[:])})
++	out := value(t, call(h, "POST", "/v1/attention", stale), 200)
++	if out["attention_revision"] != float64(6) || fmt.Sprint(out["read"]) != "["+peer2.ID+"]" || len(out["skipped"].([]any)) != 1 || s.read[fixtureRoot] || !s.read[peer2.ID] {
++		t.Fatal("stale read failed the per-item newer-unread rule")
++	}
++	noop := value(t, call(h, "POST", "/v1/attention", attentionInput("owner-unread-noop-001", "unread", 6)), 200)
++	if len(noop["read"].([]any)) != 0 || len(noop["skipped"].([]any)) != 0 {
++		t.Fatal("already-unread no-op fabricated changed or skipped IDs")
++	}
++}
++
+ func TestAttentionCurrentAuthorityBodyBindingAndNilPorts(t *testing.T) {
+ 	s, checker, h := attentionHandlers()
+ 	wrong := attentionInput("attention-body-001", "read", 0)
+diff --git a/internal/humanapi/wire.go b/internal/humanapi/wire.go
+index 06cca56..4b25629 100644
+--- a/internal/humanapi/wire.go
++++ b/internal/humanapi/wire.go
+@@ -424,6 +424,9 @@ type AttentionSkipped struct {
+ 	MessageID string `json:"message_id"`
+ 	Reason    string `json:"reason"`
+ }
++
++// AttentionResult.Read is the IDs changed by this call for EITHER mark, not
++// the resulting read-set. Unread no-ops are absent from both Read and Skipped.
+ type AttentionResult struct {
+ 	OperationID string
+ 	Revision    int64
