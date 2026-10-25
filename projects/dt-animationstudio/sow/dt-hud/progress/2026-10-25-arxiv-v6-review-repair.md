@@ -1,0 +1,26 @@
+sow: dt-hud-SOW-01
+
+Seat / role: dt-hud-maintainer, HUD product owner. Actor/provider: Codex as rodbot on Mac-mini.local; Messenger generation 1 verified. Evidence cutoff: 2026-10-25T17:15:22.645Z.
+Outcome owed: agents produce native animated social HUD videos through dt-animationstudio, with distinct separate thumbnails also prepended to each video.
+Current work item / SOW: existing PR [339](https://github.com/rodriveracom/dt-animationstudio/pull/339), arXiv v5 review repair / dt-hud-SOW-01.
+Governing decisions: preserve existing engine, cover pairing, DOM fit/portrait reservations, no new dependency or publication; current main WORK-REPO requires full verification and normal hooks. Own Mat ZeoWork02 execution permitted; no ENG storage access or copied actor/host-lock state.
+Evidence since last update: read p2 editor review without reply. Implemented shorter consecutive quote passages preserving every word and proportional reading time; spaced content inside unchanged guarded band; centred thumbnail quote and added active descriptor publisher handle. Actual v6 MP4 and native PNG rendered via hud-create --render; 1119 frames, 37.354s. Twelve-frame mobile sampling found readable copy, preserved caveats, no sampled collision; this is not all-frame or human acceptance. First two encoded frames SSIM 0.994347/0.994369 against separate PNG. Engine audio -14LUFS/-6dBTP, not heard. Focused16 tests, strict lint, HUD typecheck and2 real Chromium fit cases passed before the final publisher regression assertion. Full working-source make verify PASS in 539s; normal committed-head isolated full verify PASS in 666s. PR339 read back OPEN/non-draft at 35caf24950ef589e9b7f4dc415cbcdd36b580525, clean before/after push EXIT0.
+Approved backlog checked: current charter/issued SOW, latest prior qualified PR339 checkpoint and preserved shell repair checkpoint. Continue active consumer findings before native X/LinkedIn adaptations; historical obligations remain preserved in delivery-state.json, no repeated whole-history audit.
+Selected next deliverable: verified v6 source successor in same PR, plus editor review of exact output.
+Dependency action: supplied actual v6 artifacts to ducktyper-ops and ducktyper, STORED msg-dt-hud-maintainer-dt-hud-arxiv-v6-actual-review-20261025. No duplicate runtime slot or new dependency request.
+Repository / receiving maintainer: rodriveracom/dt-animationstudio / ducktyper.
+Review or integration needed: independent current-head source receiving, editor perceptual review, human listening, normal signed integration.
+Remaining gap: lower portrait/UI reservation remains intentional and sparse-layout finding not claimed fully closed; reading-by-ear and branding acceptance unknown. Current PR head is qualified 35caf24950ef589e9b7f4dc415cbcdd36b580525; source is on the PR branch, unmerged.
+Next acceptance checkpoint: exact v6/current-head independent review, then resolve findings and produce native X/LinkedIn adaptations; human audiovisual and consuming acceptance remain distinct.
+Continuation: no own process remains. Existing Messenger review request is STORED; replies use the installed seat wake route. No new timer or future actor execution claimed.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Agent-callable HUD source | PR339 open, qualified 35caf249 | [PR339](https://github.com/rodriveracom/dt-animationstudio/pull/339) | Independent current-head review | HUD / ducktyper, zeoreviewer |
+| arXiv v6 animated video | Rendered, sampled, independent review requested | /Volumes/ZeoWork/zeo-evidence/dt-hud-maintainer/arxiv-v6-20261025/2026-10-23-profrod-deepseek-v32-sparse-attention-v6_9x16_social.mp4, SHA256 3d258e2625396fce8adf94834130b7a5edd46e3b2179c01256147f476e9bebed | Perceptual/listening acceptance | ducktyper-ops / operator |
+| Native post thumbnail | Rendered, paired opening frames, publisher handle | /Volumes/ZeoWork/zeo-evidence/dt-hud-maintainer/arxiv-v6-20261025/2026-10-23-profrod-deepseek-v32-sparse-attention-v6_instagram-story.png, SHA256 5b2838d7e8035b8d9ebc9bafbf90f8fb30a607bcea244082aecff489dc481a23 | Independent thumbnail review | ducktyper-ops |
+| X / LinkedIn native videos | Approved remaining work | Prior qualified HUD checkpoint | Native adaptations after active findings | HUD |
+
+Detailed evidence: /Volumes/ZeoWork/dt-hud-maintainer/records/evidence/arxiv-social-video-20261023/v6-delivery-checkpoint.json. Previous detailed checkpoint: projects/dt-animationstudio/sow/dt-hud/progress/2026-10-25-qualified-hud-pr339-and-arxiv-v5.md. No new council verdict is claimed; all unresolved independent review/integration conditions remain. This record is local pending normal Ledger filing, not org-main publication.
+
+Qualification receipt: /Volumes/ZeoWork/zeo-evidence/dt-hud-maintainer/arxiv-v6-20261025/v6-normal-push-receipt.json; log SHA256 a970e76b1180ae49e9819fdbc8776696f436f5589b18c9d613c7e4ced7669eb7. Exact isolated verdict: /Volumes/ZeoWork/zeo-evidence/dt-hud-maintainer/arxiv-v6-20261025/v6-normal-push-verdict.json. Initial failed gate retained separately. Current-source checkpoint: [PR339](https://github.com/rodriveracom/dt-animationstudio/pull/339), branch publication verified; org record filing not yet confirmed.
