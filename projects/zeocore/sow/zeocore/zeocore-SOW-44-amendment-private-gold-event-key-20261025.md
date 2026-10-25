@@ -7,7 +7,7 @@ schema_rev: 17
 genre: sow
 project: zeocore
 created: "2026-10-25"
-updated: "2026-10-25"  # rev 4
+updated: "2026-10-25"  # rev 5
 requested_by: "the Architect, ans_eeca242fed376ab8 (2026-10-25 15:04Z): 'Decided: option 2, the pinned-key model, because private-repository attestations are not available on the current plan. Please write the SOW-44 amendment: the key purpose, the exact producer and consumer interface for the private Engine, key custody (a 0400 file in a role account, like zeomerger's), rotation and the Core paths. The council reviews it before anything is built. If the key itself needs the operator, it comes to me as one prepared step.' The asking seat is ducktyper (msg-ducktyper-ducktyper-private-gold-current-core-attestation-gap-20261025)"
 status: DESIGN
 lifecycle: DESIGN-MEMO
@@ -57,7 +57,7 @@ One new key purpose, named exactly: **`release_event_signing/v1`**: "sign the ca
 
 ## 3. The exact producer interface (the private Engine's release host)
 
-The producer is a small signer on the Engine's release host, run by the role account that holds the key (section 5). It is NOT part of Core: Core ships the verifier only, and never holds, generates or touches a signing key. Contract of the signer, which the Engine owns:
+The producer is a small signer on the Engine's release host, run by the role account that holds the key (section 5). **Assignment (the Architect, ans_71f9017e6d04ca68 and ans_d0ea6a2d480029df):** the signer is owned by Root (zeo-rt), under the macOS role account `za-release-signer`, which no agent user can reach and which the host owner creates in the section 7 step; the Engine owns only the later consumer. It is NOT part of Core: Core ships the verifier only, and never holds, generates or touches a signing key. Contract of the signer, which the Engine owns:
 
 1. Input: the path of the finished `release-event.json` (the file that will be uploaded). The signer first runs the same strictness as `read_event` (exactly the event's fields, schema `zeo.release-event/v1`, `event_sha256` equal to the digest of the payload) and refuses to sign anything else.
 2. The signer is run with an explicit `--repository owner/name` (the producer's counterpart of the consumer's request field) and refuses unless the event's `repository` equals it AND is the one repository its key is minted for (a second check; the key is also bound to the repository in the trust file).
@@ -88,7 +88,7 @@ The producer is a small signer on the Engine's release host, run by the role acc
 | `signature` | path of the `zeo.release-event-signature/v1` file |
 | `trust` | path of the pin, a `zeo.release-trust/v1` file supplied by the consumer from outside the release |
 | `repository` | **required**, explicit `owner/name` (K44-3); it must equal the event's `repository` and the trust file's `repository`. A repository rename means a NEW trust file; nothing maps the old name to the new |
-| `expected_tag` / `expected_commit` | required as now (M2-3): the event has no freshness of its own |
+| `tag` / `commit` | the existing `verify-event` request spellings (no new names); at least one is required, as now (M2-3): the event has no freshness of its own. The same `tag`/`commit` values the public path takes |
 
 The trust file (closed, canonical JSON): `schema` `zeo.release-trust/v1`; `repository` (exactly one `owner/name`); `keys`, a list of at most **2** entries, each `{key_id, algorithm: "ed25519", public_key (64 hex), valid_from, valid_until}`; the trust file also has `purpose` (exactly `release_event_signing/v1`, checked). Both times are strict RFC 3339 UTC with a `Z` (`YYYY-MM-DDTHH:MM:SSZ`, no offset, no fractional seconds), `valid_until` is **required** and at most **90 days** after `valid_from` (K44-4). The verifier derives `key_id` from `public_key` itself and refuses an entry whose `key_id` differs.
 
@@ -111,6 +111,8 @@ Outcomes keep the three of M2 exactly: `authenticated` (all of the above), `refu
 
 **Generation and installation** are the operator's or the host owner's act, not an agent's: section 7 is the one prepared step. Core has no key-generation code.
 
+**Bootstrap, initial and rotation (DuckTyper's point 1).** The pin never comes from the release it authenticates: not from the Engine archive, a sidecar, a release asset or any release-controlled path. INITIAL: the host owner's step (section 7) produces the public key; the Architect hands the `public_key` and `key_id` to the consumer; the consumer adds them to the trust file in its OWN reviewed change and its own signed build. ROTATION: a new consumer build with the new key added (and later the old one removed), never a release that carries a key. Until a consumer build carries the pin, the answer is `held`.
+
 **Where the pin lives (recommendation).** The trust file is supplied by the consumer that installs the Engine (the platform's installed-engine reader, `installed-engine-identity.ts` on the Engine side): shipped with the platform's own signed build or its own configuration, and never taken from the same location or release as the event. A release can therefore not introduce, replace or widen a key. Core embeds no default pin for any private repository.
 
 **Rotation.** The trust file holds at most two keys, so a rotation is: (1) mint the next key, (2) the consumer's next signed build adds it to the trust file with `valid_from`, (3) the signer switches to it, (4) after the last release signed by the old key is superseded, a later build removes the old key (or sets its `valid_until`). Events signed by a removed or expired key are refused. There is no revocation list to fetch: a compromise is answered by the consumer shipping a trust file without the key, and the exposure is limited to events a consumer accepts between the compromise and that file (stated, not removed).
@@ -119,33 +121,39 @@ Outcomes keep the three of M2 exactly: `authenticated` (all of the above), `refu
 
 Authenticity does not authorize. For a private repository the existing `check-approval` reader (`gh api` of the repository) works only if the account running it can read that repository, and `council/approve` statuses are read on the pull request's head exactly as for the public repository, with the repository id in the description (`apr1-<repo id>-<pr>-<head>`). Whether the private Engine's review chain emits that status, and whether the verifying account has read access, are the Engine's and the Architect's to confirm; **this amendment does not claim a private release is authorized, only that its event bytes can be authenticated**.
 
-## 7. The one prepared step for the operator (not performed; K44-8, rev 4)
+## 7. The one prepared step for the operator (not performed; K44-8, rev 5)
 
-For the host owner of the Engine's release host (an administrator of that host, not an agent), after the council clears this revision. Root (zeo-rt) owns the signer (the Architect's ruling, ans_71f9017e6d04ca68). Core, the agents and this record never run it, and no private-key byte appears in argv, stdout, a history file, a message or a repository. **Who creates the role account:** the host owner, in step 1. The two files are public and not secret; they are placed by the host owner, never written into the role account by an agent or by the Architect's account.
+For the host owner of the Engine's release host (an administrator of that host, not an agent), after the council clears this revision. The signer is owned by Root (zeo-rt) under the role account `za-release-signer`, which the host owner creates in this step (the Architect's ruling, ans_d0ea6a2d480029df). Core, the agents and this record never run it, and no private-key byte appears in argv, stdout, a history file, a message or a repository.
 
 | File | sha256 (full 64) |
 |---|---|
-| `keygen.py` | `923260e337110f4990605653759945d3e9b90fdaf0478545bee30b385d82c38d` |
+| `keygen.py` | `e06c8765a93d5232f64a992162a8ecf5d1613152faa687a0dca5a794ef1a7084` |
 | `keytool-requirements.txt` | `11eb177f01f2eeed6f590b25f2be91be85202ed500dde39fe4cf36807afff477` |
 
-The Architect names a read-only drop directory (`DROP` below, an absolute path) holding exactly those two files, copied from `/Volumes/ZeoWork/zeo-evidence/zeocore/private-key-step/` on the zeocore host. `keytool-requirements.txt` is generated by `uv pip compile --generate-hashes` for `cryptography==50.0.0` (the version in Core's lock) and carries 148 hashes of every wheel and the source distribution of `cryptography`, `cffi` and `pycparser`; it is installed with `--require-hashes --only-binary :all:`, so which wheel pip uses depends on the interpreter, and the Python 3.11 floor is this record's rule, enforced inside `keygen.py`, not inferred from a wheel tag.
+**The DROP (K8-3).** The Architect named the evidence directory `/Volumes/ZeoWork/zeo-evidence/zeocore/private-key-step/` as the source. That directory is owned by an agent user, so it is the SOURCE only, never the DROP: the council's rule is that the DROP is a directory NO agent UID can write. The DROP is `/opt/zeo-release-step` on the release host, created by the host owner as `root:wheel`, mode 0755, its files 0444; the host owner copies the two files into it from a copy of the source that the Architect delivers by a channel the host owner trusts (the source path is `SRC` below). `sudo install` follows symlinks and reads whatever `SRC` is, so trust comes from the full-64 hash check that follows every copy, not from the copy. The Architect confirms the DROP path with the host owner.
 
-Every command uses absolute paths; none changes directory. Run them one at a time and send back the full output of each (each prints a RESULT line unless it says otherwise). Any RESULT: FAILED stops the step.
+Every command uses absolute paths and none changes directory (the one shell opened in step 4 is a login-free shell used only so `umask` applies). Run them one at a time and send back the full output of each; each prints a RESULT line, and any RESULT: FAILED stops the step. The account-creation syntax in step 2 is the macOS tool's usual form and has NOT been run by an agent; the host owner confirms it against the host's macOS version.
 
-1. As the host owner, create the role account `ROLE` (the Architect names it) and the work directory it owns: `sudo install -d -o ROLE -m 0700 /Users/ROLE/keystep`; then place each file with the role account as owner and a read-only mode: `sudo install -o ROLE -m 0400 DROP/keygen.py /Users/ROLE/keystep/keygen.py` and `sudo install -o ROLE -m 0400 DROP/keytool-requirements.txt /Users/ROLE/keystep/keytool-requirements.txt`.
-2. As ROLE, in a clean shell, `umask 077`; then the two hash checks, one line each, in full:
-   `if [ "$(shasum -a 256 /Users/ROLE/keystep/keygen.py | awk '{print $1}')" = "923260e337110f4990605653759945d3e9b90fdaf0478545bee30b385d82c38d" ]; then echo "RESULT: OK keygen.py hash matches"; else echo "RESULT: FAILED keygen.py hash differs"; fi`
-   `if [ "$(shasum -a 256 /Users/ROLE/keystep/keytool-requirements.txt | awk '{print $1}')" = "11eb177f01f2eeed6f590b25f2be91be85202ed500dde39fe4cf36807afff477" ]; then echo "RESULT: OK requirements hash matches"; else echo "RESULT: FAILED requirements hash differs"; fi`
-3. The interpreter: a Python 3.11 or newer that the host owner names by absolute path as `PY` (Command Line Tools `/usr/bin/python3` is 3.9 and is refused; Homebrew's Python refuses `pip install` outside a virtual environment, PEP 668, so a venv is used). Check it: `PY -I -c "import sys; print('RESULT: OK python ' + sys.version.split()[0] + ' at ' + sys.executable) if sys.version_info >= (3, 11) else print('RESULT: FAILED python is older than 3.11')"`.
-4. The venv and install, with a RESULT after each: `if PY -m venv /Users/ROLE/keytool-venv; then echo "RESULT: OK venv"; else echo "RESULT: FAILED venv"; fi`, then `if /Users/ROLE/keytool-venv/bin/python -m pip install --require-hashes --only-binary :all: -r /Users/ROLE/keystep/keytool-requirements.txt; then echo "RESULT: OK install"; else echo "RESULT: FAILED install"; fi`.
-5. The import pre-check, which creates nothing: `/Users/ROLE/keytool-venv/bin/python -I /Users/ROLE/keystep/keygen.py --check`. It prints `RESULT: OK check: cryptography <version> python <version> at <path>`.
-6. The key directory and its Time Machine exclusion, BEFORE any key exists: `mkdir -m 0700 /Users/ROLE/keys`, then `tmutil addexclusion /Users/ROLE/keys`, then `tmutil isexcluded /Users/ROLE/keys` (it must print `[Excluded]`). **This is also enforced by the script (K8-1):** `keygen.py` runs `tmutil isexcluded` on the key directory itself and refuses with a RESULT: FAILED line unless it says `[Excluded]`, and it also refuses unless the directory is a real directory (a link is refused: `lstat`), mode 0700 and owned by the running account.
-7. The key: `/Users/ROLE/keytool-venv/bin/python -I /Users/ROLE/keystep/keygen.py /Users/ROLE/keys/release-event-ed25519.key`. The script refuses root; refuses unless Python is 3.11 or newer; creates the file exclusively with mode 0400; checks the OPEN file descriptor (a plain file, one link, mode 0400, owned by the running account) before writing; writes the 32 raw bytes, flushes and `fsync`s the file, and checks the length on the same descriptor (K8-2); only then prints ONLY `public_key=<64 hex>`, `key_id=rk_<32 hex>` and `RESULT: OK`. On ANY failure after the file exists (an exception, or Ctrl-C) it removes its own partial file only if the file at the path is still the one it created (same device and inode), and prints one `RESULT: FAILED: <cause>: <remedy>` line (or, if it cannot, the exact file to remove by hand before running again). The key bytes never appear in argv, stdout or the environment.
-8. Send the Architect the `public_key` and `key_id` lines and every RESULT line. The `public_key` is public; the `key_id` is derived from the raw 32 public bytes, so no SPKI wrapper check applies (the format is raw on both sides). The Architect gives the public key and `key_id` to the consumer's trust file. The private key stays only in that file.
+1. DROP, as the host owner: `if sudo install -d -o root -g wheel -m 0755 /opt/zeo-release-step; then echo "RESULT: OK drop directory"; else echo "RESULT: FAILED drop directory"; fi`; then `if sudo install -o root -g wheel -m 0444 SRC/keygen.py /opt/zeo-release-step/keygen.py; then echo "RESULT: OK drop keygen.py"; else echo "RESULT: FAILED drop keygen.py"; fi` and the same for `keytool-requirements.txt`. Then the two hash checks on the DROP copies:
+   `if [ "$(shasum -a 256 /opt/zeo-release-step/keygen.py | awk '{print $1}')" = "e06c8765a93d5232f64a992162a8ecf5d1613152faa687a0dca5a794ef1a7084" ]; then echo "RESULT: OK drop keygen.py hash matches"; else echo "RESULT: FAILED drop keygen.py hash differs"; fi`
+   `if [ "$(shasum -a 256 /opt/zeo-release-step/keytool-requirements.txt | awk '{print $1}')" = "11eb177f01f2eeed6f590b25f2be91be85202ed500dde39fe4cf36807afff477" ]; then echo "RESULT: OK drop requirements hash matches"; else echo "RESULT: FAILED drop requirements hash differs"; fi`
+2. The role account and its home, as the host owner: `if sudo sysadminctl -addUser za-release-signer -fullName "ZEO release signer" -shell /bin/zsh; then echo "RESULT: OK account"; else echo "RESULT: FAILED account"; fi`, then `if sudo createhomedir -c -u za-release-signer; then echo "RESULT: OK home"; else echo "RESULT: FAILED home"; fi`. The account has no administrator right and is not added to any group an agent user is in.
+3. The work directory and the files, from the DROP, as the host owner: `sudo install -d -o za-release-signer -m 0700 /Users/za-release-signer/keystep`, then `sudo install -o za-release-signer -m 0400 /opt/zeo-release-step/keygen.py /Users/za-release-signer/keystep/keygen.py` and `sudo install -o za-release-signer -m 0400 /opt/zeo-release-step/keytool-requirements.txt /Users/za-release-signer/keystep/keytool-requirements.txt` (each wrapped in the same if/else RESULT form as step 1).
+4. Become the role account in a shell that reads no startup file, and apply the umask: `sudo -u za-release-signer -H /bin/zsh -f`, then `umask 077`. Steps 5 to 11 run in that shell.
+5. The two hash checks, in full, on the role account's copies:
+   `if [ "$(shasum -a 256 /Users/za-release-signer/keystep/keygen.py | awk '{print $1}')" = "e06c8765a93d5232f64a992162a8ecf5d1613152faa687a0dca5a794ef1a7084" ]; then echo "RESULT: OK keygen.py hash matches"; else echo "RESULT: FAILED keygen.py hash differs"; fi`
+   `if [ "$(shasum -a 256 /Users/za-release-signer/keystep/keytool-requirements.txt | awk '{print $1}')" = "11eb177f01f2eeed6f590b25f2be91be85202ed500dde39fe4cf36807afff477" ]; then echo "RESULT: OK requirements hash matches"; else echo "RESULT: FAILED requirements hash differs"; fi`
+6. The interpreter: a Python 3.11 or newer that the host owner names by absolute path as `PY` (Command Line Tools `/usr/bin/python3` is 3.9 and is refused; Homebrew's Python refuses `pip install` outside a virtual environment, PEP 668, so a venv is used). Check it: `PY -I -c "import sys; print('RESULT: OK python ' + sys.version.split()[0] + ' at ' + sys.executable) if sys.version_info >= (3, 11) else print('RESULT: FAILED python is older than 3.11')"`.
+7. The venv and install, a RESULT after each: `if PY -m venv /Users/za-release-signer/keytool-venv; then echo "RESULT: OK venv"; else echo "RESULT: FAILED venv"; fi`, then `if /Users/za-release-signer/keytool-venv/bin/python -m pip install --require-hashes --only-binary :all: -r /Users/za-release-signer/keystep/keytool-requirements.txt; then echo "RESULT: OK install"; else echo "RESULT: FAILED install"; fi`. The requirements file carries 148 hashes of the wheels and source distribution of `cryptography`, `cffi` and `pycparser` (generated by `uv pip compile --generate-hashes` for `cryptography==50.0.0`); which wheel pip uses depends on the interpreter, and the Python 3.11 floor is this record's rule, enforced inside `keygen.py`.
+8. The import pre-check, which creates nothing: `/Users/za-release-signer/keytool-venv/bin/python -I /Users/za-release-signer/keystep/keygen.py --check`, printing `RESULT: OK check: cryptography <version> python <version> at <path>`.
+9. The key directory and its Time Machine exclusion, BEFORE any key exists, a RESULT after each: `if mkdir -m 0700 /Users/za-release-signer/keys; then echo "RESULT: OK key directory"; else echo "RESULT: FAILED key directory"; fi`, then `if tmutil addexclusion /Users/za-release-signer/keys; then echo "RESULT: OK exclusion added"; else echo "RESULT: FAILED exclusion"; fi`, then `tmutil isexcluded /Users/za-release-signer/keys`, which must print `[Excluded]` and the directory on one line. The script enforces this too (K8-1): `keygen.py` runs `tmutil isexcluded` itself, requires exit 0 and a line that is exactly `[Excluded]` and the directory, and refuses otherwise; it also refuses unless the directory is a real directory (a link is refused: `lstat`), mode 0700 and owned by the running account.
+10. The key: `/Users/za-release-signer/keytool-venv/bin/python -I /Users/za-release-signer/keystep/keygen.py /Users/za-release-signer/keys/release-event-ed25519.key`. The script refuses root; refuses unless Python is 3.11 or newer; creates the file exclusively with mode 0400 and checks the OPEN descriptor (a plain file, one link, mode 0400, owned by the running account) before writing; writes the 32 raw bytes, `fsync`s the file and, on macOS, `F_FULLFSYNC`s it, checks the length on the same descriptor, and `fsync`s (and `F_FULLFSYNC`s) the directory; only then prints ONLY `public_key=<64 hex>`, `key_id=rk_<32 hex>` and `RESULT: OK`. On ANY failure after the file exists, including Ctrl-C (which is then re-raised), it removes its own partial file only if the file at the path is still the one it created (same device and inode), and prints one `RESULT: FAILED: <cause with its reason>: <remedy>` line; if this run created no file it could verify, it removes nothing and says to inspect the path. The key bytes never appear in argv, stdout or the environment.
+11. Send the Architect the `public_key` and `key_id` lines and every RESULT line. The `public_key` is public; the `key_id` is derived from the raw 32 public bytes, so no SPKI wrapper check applies (the format is raw on both sides). The Architect gives the public key and `key_id` to the consumer (section 5, bootstrap). The private key stays only in that file.
 
-Shell hygiene: no command above contains a doubled space, and none contains two vertical bars in a row. The Python file's own leading indentation is in the FILE, which is why it ships as a file and is hash-compared, never pasted. `keygen.py` was syntax-checked; its `--check`, usage and absolute-path refusals and its directory check (refusing a directory that is not excluded from Time Machine, a missing one and a wrong-mode one) were exercised on throwaway directories; **the key-creating path has never been run by an agent**, and none will.
+Shell hygiene: no command above contains a doubled space, and none contains two vertical bars in a row. The Python file's own leading indentation is in the FILE, which is why it ships as a file and is hash-compared, never pasted. `keygen.py` was syntax-checked; its `--check`, usage and absolute-path refusals and its directory check (refusing a directory that is not excluded from Time Machine, a missing one and a wrong-mode one) were exercised on throwaway directories, and its exact-line parse of `tmutil isexcluded` on sample output; **the key-creating path has never been run by an agent**, and none will.
 
 ```python
+import fcntl
 import hashlib
 import os
 import stat
@@ -187,7 +195,11 @@ def check_directory(directory):
             )
         except Exception as error:
             fail("tmutil isexcluded did not run: " + type(error).__name__)
-        if "[Excluded]" not in answer.stdout:
+        listed = [line.split(None, 1) for line in answer.stdout.splitlines()]
+        excluded = answer.returncode == 0 and ["[Excluded]", directory] in [
+            [part.strip() for part in pair] for pair in listed
+        ]
+        if not excluded:
             fail("the key directory is not excluded from Time Machine: run tmutil addexclusion on it first")
 
 
@@ -213,12 +225,11 @@ def main():
         fail("do not run as root")
     check_directory(os.path.dirname(path))
     os.umask(0o077)
+    descriptor = None
+    created = None
     try:
         descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o400)
-    except OSError as error:
-        fail("cannot create the key file (it must not exist): " + str(error.strerror))
-    created = os.fstat(descriptor)
-    try:
+        created = os.fstat(descriptor)
         if not stat.S_ISREG(created.st_mode) or created.st_nlink != 1:
             raise ValueError("the open key file is not a plain single-link file")
         if stat.S_IMODE(created.st_mode) != 0o400 or created.st_uid != os.geteuid():
@@ -233,24 +244,41 @@ def main():
             handle.write(raw)
             handle.flush()
             os.fsync(handle.fileno())
+            if sys.platform == "darwin":
+                fcntl.fcntl(handle.fileno(), fcntl.F_FULLFSYNC)
             if os.fstat(handle.fileno()).st_size != 32:
                 raise ValueError("the key file has the wrong length")
+        folder = os.open(os.path.dirname(path), os.O_RDONLY)
+        try:
+            os.fsync(folder)
+            if sys.platform == "darwin":
+                fcntl.fcntl(folder, fcntl.F_FULLFSYNC)
+        finally:
+            os.close(folder)
         public = key.public_key().public_bytes(
             serialization.Encoding.Raw, serialization.PublicFormat.Raw
         )
         if len(public) != 32:
             raise ValueError("the public key has the wrong length")
     except BaseException as error:
-        try:
-            now = os.lstat(path)
-            if (now.st_dev, now.st_ino) == (created.st_dev, created.st_ino):
-                os.unlink(path)
-                remedy = "the partial key file was removed; fix the cause and run again"
-            else:
-                remedy = "the file at " + path + " is not the one this run created; inspect it, do not trust it"
-        except OSError:
-            remedy = "remove " + path + " by hand as this account, then run again"
-        print("RESULT: FAILED: " + type(error).__name__ + ": " + remedy)
+        reason = type(error).__name__
+        if isinstance(error, (ValueError, OSError)):
+            reason += ": " + str(error)
+        if created is None:
+            remedy = "this run created no file it could verify; inspect " + path + " before running again"
+        else:
+            try:
+                now = os.lstat(path)
+                if (now.st_dev, now.st_ino) == (created.st_dev, created.st_ino):
+                    os.unlink(path)
+                    remedy = "the partial key file was removed; fix the cause and run again"
+                else:
+                    remedy = "the file at " + path + " is not the one this run created; inspect it, do not trust it"
+            except OSError:
+                remedy = "remove " + path + " by hand as this account, then run again"
+        print("RESULT: FAILED: " + reason + ": " + remedy)
+        if isinstance(error, KeyboardInterrupt):
+            raise
         sys.exit(1)
     print("public_key=" + public.hex())
     print("key_id=rk_" + hashlib.sha256(public).hexdigest()[:32])
@@ -260,14 +288,14 @@ def main():
 main()
 ```
 
-(Rev 4, 25 Oct 16:3xZ: K8-1 (script refuses a directory not excluded from Time Machine), K8-2 (fsync, fstat on the descriptor), K8-3 (the host owner places the files; absolute paths) and the P3s (identity-checked unlink, BaseException, regular single-link file, lstat of the directory, in-script Python 3.11 floor, RESULT on steps 3-4, the second hash line written out, the wheel-tag wording) answer the council's ans_04ab1edf99dec868. Rev 3, 25 Oct 15:5xZ: K44-8 answered per the council's re-clear ans_a06855b9c078c0df: interpreter and venv with hash-pinned requirements and an import pre-check; files with a one-line full-hash compare; Time Machine exclusion before the key; failure paths print RESULT and remove the partial file; fstat before write; directory created and checked by command; output instructions reconciled; SPKI check moot. P3s: payload recomputation, the producer's `--repository`, and who creates the role account.)
+(Rev 5, 25 Oct 16:5xZ: the council's rev-4 record (ans_f7d5b3f114ad1891, item 86) K8-3 P2 (the DROP is a root-owned directory no agent UID can write; the evidence directory is only the source) and its P3s (the ValueError reason printed, exact-line `tmutil` parsing with its exit code, KeyboardInterrupt re-raised and the open inside the guarded block, `F_FULLFSYNC` and a directory fsync, RESULT on the account and directory steps, and the commands to create and become the role account), plus DuckTyper's four points (the pin's bootstrap, the `tag`/`commit` spellings, the checked `purpose` which rev 2 already carries, and the named signer owner) and the Architect's naming of the role account and the signer owner. Rev 4, 25 Oct 16:3xZ: K8-1 (script refuses a directory not excluded from Time Machine), K8-2 (fsync, fstat on the descriptor), K8-3 (the host owner places the files; absolute paths) and the P3s (identity-checked unlink, BaseException, regular single-link file, lstat of the directory, in-script Python 3.11 floor, RESULT on steps 3-4, the second hash line written out, the wheel-tag wording) answer the council's ans_04ab1edf99dec868. Rev 3, 25 Oct 15:5xZ: K44-8 answered per the council's re-clear ans_a06855b9c078c0df: interpreter and venv with hash-pinned requirements and an import pre-check; files with a one-line full-hash compare; Time Machine exclusion before the key; failure paths print RESULT and remove the partial file; fstat before write; directory created and checked by command; output instructions reconciled; SPKI check moot. P3s: payload recomputation, the producer's `--repository`, and who creates the role account.)
 
 ## 8. Open points and what this record does not claim
 
 1. Algorithm and dependency: Ed25519 via `cryptography` behind a new extra `release-keys` (the council prefers it, since LibreSSL's Ed25519 is unverified here). **K44-9: `cryptography` on the verify path needs the operator's OK, asked of the Architect now**; until it is given the verifier is not built and the mechanism stays unadopted.
 2. The pin's home (section 5): the consumer's signed build at a CONSTANT path inside that build (the council's opinion; the Architect and the Engine's consumer confirm the path).
 3. The signer's owner and the role account: the Architect names them, a role account **no agent UID can reach**; the merger seat confirms the 0400 pattern.
-4. Whether the Engine's private repository can emit a `council/approve` status the reader can verify (section 6): the council's condition is a lane listing for the private repository plus the approver installed, with the repository id bound in the `apr1-<repo id>-<pr>-<head>` description.
+4. Whether the Engine's private repository can emit a `council/approve` status the reader can verify (section 6). DuckTyper reports (record_ref core44-private-design-consumer-feedback.json) that Engine pull request 336 already has a `council/approve` success by the adopted approver (id 341600801) with description `apr1-1159694060-336-<head>`, so the format is there; the VERIFYING account's read access to the private repository is unproven. The council's condition: the council's condition is a lane listing for the private repository plus the approver installed, with the repository id bound in the `apr1-<repo id>-<pr>-<head>` description.
 5. Exposure window after a key compromise (sections 3 and 5): `valid_until` is required and at most 90 days; the Architect may set a shorter policy.
 6. Not claimed: that any private-gold release is authorized, that the Engine consumes the result (the Engine owns that code and has offered it, fail-closed, once this contract is fixed), or that the key exists.
 
