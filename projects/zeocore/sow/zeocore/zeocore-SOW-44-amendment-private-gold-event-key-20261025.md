@@ -7,7 +7,7 @@ schema_rev: 17
 genre: sow
 project: zeocore
 created: "2026-10-25"
-updated: "2026-10-25"  # rev 2
+updated: "2026-10-25"  # rev 3
 requested_by: "the Architect, ans_eeca242fed376ab8 (2026-10-25 15:04Z): 'Decided: option 2, the pinned-key model, because private-repository attestations are not available on the current plan. Please write the SOW-44 amendment: the key purpose, the exact producer and consumer interface for the private Engine, key custody (a 0400 file in a role account, like zeomerger's), rotation and the Core paths. The council reviews it before anything is built. If the key itself needs the operator, it comes to me as one prepared step.' The asking seat is ducktyper (msg-ducktyper-ducktyper-private-gold-current-core-attestation-gap-20261025)"
 status: DESIGN
 lifecycle: DESIGN-MEMO
@@ -52,7 +52,7 @@ A successful authenticity answer never makes a build eligible. The public path (
 One new key purpose, named exactly: **`release_event_signing/v1`**: "sign the canonical payload of one `zeo.release-event/v1` document of one named private repository". It is used for nothing else: not for code signing (`codesign` stays the only code signature), not for kits, not for messages, not for tokens. A key is minted for ONE repository and ONE purpose; the trust file names both, and the verifier refuses a key whose purpose or repository is not the pinned pair.
 
 - Algorithm: **Ed25519** (RFC 8032), deterministic, no per-signature randomness to leak, small keys and signatures.
-- Signed bytes: `b"zeo.release-event-signature/v1\nrelease_event_signing/v1\n" + payload` (K44-1: the purpose is in the domain string, so the domain string IS the binding, AND the trust file carries a `purpose` field that the verifier checks equals `release_event_signing/v1`; either alone would be enough to refuse a wrong-purpose key, both are required). `payload` is the exact `payload.json` bytes: the event's canonical bytes as `read_event` returns them (every field but `event_sha256`, sorted keys, no spaces; the codec of `.github/release/event.py`). The signer computes these bytes once, checks that their sha256 equals the event's `event_sha256`, and signs those very bytes; nobody re-serializes them (K44-2). A **cross-language vector** is committed with the implementation: one event, its `payload` in hex, the domain-prefixed message in hex and the signature from a PUBLIC test seed (a test constant, never a real key), checked by Core's tests and by the signer's own tests in whatever language it is written, so the two sides cannot diverge on the bytes.
+- Signed bytes: `b"zeo.release-event-signature/v1\nrelease_event_signing/v1\n" + payload` (K44-1: the purpose is in the domain string, so the domain string IS the binding, AND the trust file carries a `purpose` field that the verifier checks equals `release_event_signing/v1`; either alone would be enough to refuse a wrong-purpose key, both are required). `payload` is the exact `payload.json` bytes: the event's canonical bytes as `read_event` returns them (every field but `event_sha256`, sorted keys, no spaces; the codec of `.github/release/event.py`). The signer RECOMPUTES these bytes from the event with the codec, checks that their sha256 equals the event's `event_sha256` (so a recomputation that differed by a byte would refuse, and cannot be signed by mistake), and signs those very bytes; nobody re-serializes them afterwards (K44-2). A **cross-language vector** is committed with the implementation: one event, its `payload` in hex, the domain-prefixed message in hex and the signature from a PUBLIC test seed (a test constant, never a real key), checked by Core's tests and by the signer's own tests in whatever language it is written, so the two sides cannot diverge on the bytes.
 - The event already binds `repository`, `tag`, `tag_object`, `commit`, `tree`, every artifact digest and the notes digest, so one signature over it covers them; nothing is re-encoded.
 
 ## 3. The exact producer interface (the private Engine's release host)
@@ -60,7 +60,7 @@ One new key purpose, named exactly: **`release_event_signing/v1`**: "sign the ca
 The producer is a small signer on the Engine's release host, run by the role account that holds the key (section 5). It is NOT part of Core: Core ships the verifier only, and never holds, generates or touches a signing key. Contract of the signer, which the Engine owns:
 
 1. Input: the path of the finished `release-event.json` (the file that will be uploaded). The signer first runs the same strictness as `read_event` (exactly the event's fields, schema `zeo.release-event/v1`, `event_sha256` equal to the digest of the payload) and refuses to sign anything else.
-2. It refuses unless the event's `repository` is the one repository its key is minted for (a second check; the key is also bound to the repository in the trust file).
+2. The signer is run with an explicit `--repository owner/name` (the producer's counterpart of the consumer's request field) and refuses unless the event's `repository` equals it AND is the one repository its key is minted for (a second check; the key is also bound to the repository in the trust file).
 3. Output: a detached signature file `release-event.sig.json`, exactly this document (schema `zeo.release-event-signature/v1`, closed, canonical JSON, at most 512 bytes):
 
 | Field | Value |
@@ -119,17 +119,29 @@ Outcomes keep the three of M2 exactly: `authenticated` (all of the above), `refu
 
 Authenticity does not authorize. For a private repository the existing `check-approval` reader (`gh api` of the repository) works only if the account running it can read that repository, and `council/approve` statuses are read on the pull request's head exactly as for the public repository, with the repository id in the description (`apr1-<repo id>-<pr>-<head>`). Whether the private Engine's review chain emits that status, and whether the verifying account has read access, are the Engine's and the Architect's to confirm; **this amendment does not claim a private release is authorized, only that its event bytes can be authenticated**.
 
-## 7. The one prepared step for the operator (not performed; K44-8)
+## 7. The one prepared step for the operator (not performed; K44-8, rev 3)
 
-For the host owner of the Engine's release host, after the council clears rev 2 and the Architect has named the role account. It is one script, delivered with its sha256; nothing else is typed. Core, the agents and this record never run it, and no private-key byte appears in argv, stdout, a history file, a message or a repository.
+For the host owner of the Engine's release host, after the council clears this revision and the Architect has named the role account. Core, the agents and this record never run it, and no private-key byte appears in argv, stdout, a history file, a message or a repository. **Who creates the role account:** the host owner, as the first command of the step (the Architect names the account; rev 1 had this and rev 2 dropped it by mistake). The script and its requirements file are shipped as FILES, never pasted: the Architect delivers two files into the role account's home from `/Volumes/ZeoWork/zeo-evidence/zeocore/private-key-step/` on the zeocore host:
 
-1. As the role account, in a clean shell: `umask 077`.
-2. Save the script below as `keygen.py` in the role account's home. Before running, compare its sha256 with the value in the Architect's message: it must equal `16478e4196116a7429eebadc65cc4528bfed16faf9fb3fb829c0e16568755768`. Compare by hash, never by eye.
-3. Run it with the absolute key path as its only argument and the interpreter's isolated mode: `python3 -I keygen.py /Users/ROLE/keys/release-event-ed25519.key` (the key directory is created beforehand with mode 0700). The script creates the file exclusively with mode 0400, refuses to run as root, refuses if the file exists, checks the mode and that the owner is the running account, prints ONLY `public_key=<64 hex>`, `key_id=rk_<32 hex>` and a final `RESULT: OK` line; every failure prints one `RESULT: FAILED: <reason>` line and exits non-zero, so the host owner sends back the RESULT line and nothing else.
-4. Exclude the key file and its directory from Time Machine: `tmutil addexclusion /Users/ROLE/keys` and the same for the file. Confirm with `tmutil isexcluded` and report the answer.
-5. Send the Architect the `public_key`, the `key_id` and the RESULT lines. The Architect gives them to the consumer's trust file. The private key stays only in that file.
+| File | sha256 (full 64) |
+|---|---|
+| `keygen.py` | `d488a6029f112327a9407d3bfc4149fb9ec0fb6010ae4b4219df893c04b42207` |
+| `keytool-requirements.txt` | `11eb177f01f2eeed6f590b25f2be91be85202ed500dde39fe4cf36807afff477` |
 
-The commands above contain no `||` and no doubled spaces; they are single commands to be run one at a time and the host owner reports the output of each.
+`keytool-requirements.txt` is generated by `uv pip compile --generate-hashes` for `cryptography==50.0.0` (the version in Core's lock), every wheel hash-pinned; it is installed with `--require-hashes --only-binary :all:`.
+
+Run these one at a time as the role account, sending back the full output of each (the RESULT lines; for the key run, also the two value lines):
+
+1. Create the account if it does not exist (host owner's own command, administrator action) and open a clean shell as it; then `umask 077`.
+2. Hash check of both files, one line each, replacing nothing: `if [ "$(shasum -a 256 keygen.py | awk '{print $1}')" = "d488a6029f112327a9407d3bfc4149fb9ec0fb6010ae4b4219df893c04b42207" ]; then echo "RESULT: OK keygen.py hash matches"; else echo "RESULT: FAILED keygen.py hash differs"; fi` and the same with `keytool-requirements.txt` and `11eb177f01f2eeed6f590b25f2be91be85202ed500dde39fe4cf36807afff477`. Any FAILED stops the step.
+3. The interpreter. The exact interpreter is a Python 3.11 or newer that the host owner names by absolute path (the locked wheels are `cp311-abi3`); `/usr/bin/python3` (Command Line Tools, 3.9) is not usable, and a Homebrew Python refuses `pip install` outside a virtual environment (PEP 668), which is why a venv is used. Print it: `/ABSOLUTE/PATH/python3 --version`; the version is in the report.
+4. The venv: `/ABSOLUTE/PATH/python3 -m venv /Users/ROLE/keytool-venv`, then `/Users/ROLE/keytool-venv/bin/python -m pip install --require-hashes --only-binary :all: -r keytool-requirements.txt`.
+5. The import pre-check, which creates nothing: `/Users/ROLE/keytool-venv/bin/python -I keygen.py --check`. It prints `RESULT: OK check: cryptography <version> python <version> at <path>` or a `RESULT: FAILED` line, and the step stops on FAILED.
+6. The key directory, then the Time Machine exclusion, BEFORE any key exists: `mkdir -m 0700 /Users/ROLE/keys`, then `tmutil addexclusion /Users/ROLE/keys`, then `tmutil isexcluded /Users/ROLE/keys` (the report says whether it prints Excluded). The directory is excluded so the file created in it is excluded from its first moment.
+7. The key: `/Users/ROLE/keytool-venv/bin/python -I keygen.py /Users/ROLE/keys/release-event-ed25519.key`. The script checks that the directory is mode 0700 and owned by the running account, refuses root, creates the file exclusively with mode 0400, checks the OPEN file descriptor (mode and owner) before writing, writes the 32 raw bytes, prints ONLY `public_key=<64 hex>`, `key_id=rk_<32 hex>` and `RESULT: OK`. On ANY failure after the file exists it removes its own partial file and prints one `RESULT: FAILED: <cause>: <remedy>` line (or, if it cannot remove it, the exact file to remove by hand before running again). The key bytes never appear in argv, stdout or the environment.
+8. Send the Architect the three lines of step 7 (`public_key`, `key_id`, `RESULT`) and every other RESULT line. The `public_key` is public; the `key_id` is derived from the raw 32 public bytes, so no SPKI wrapper check applies (the format is raw on both sides). The Architect gives the public key and `key_id` to the consumer's trust file. The private key stays only in that file.
+
+Shell hygiene (K44-8): no `||` and no doubled spaces occur in any command above, and each command is run alone. The Python file's own leading indentation is in the FILE, which is why it ships as a file and is hash-compared, never pasted. `keygen.py` was syntax-checked, and only its `--check` and usage paths were exercised (on a venv that already has `cryptography` 50.0.0 and on one that does not); **the key-creating path has never been run by an agent**, and none will.
 
 ```python
 import hashlib
@@ -137,42 +149,75 @@ import os
 import stat
 import sys
 
-from cryptography.hazmat.primitives import serialization
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-
 
 def fail(reason):
     print("RESULT: FAILED: " + reason)
     sys.exit(1)
 
 
+try:
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+except Exception as error:
+    fail("cryptography is not importable by " + sys.executable + ": " + type(error).__name__)
+
+
 def main():
+    if len(sys.argv) == 2 and sys.argv[1] == "--check":
+        import cryptography
+
+        print(
+            "RESULT: OK check: cryptography "
+            + cryptography.__version__
+            + " python "
+            + sys.version.split()[0]
+            + " at "
+            + sys.executable
+        )
+        sys.exit(0)
     if len(sys.argv) != 2:
-        fail("usage: keygen.py ABSOLUTE_KEY_PATH")
+        fail("usage: keygen.py --check or keygen.py ABSOLUTE_KEY_PATH")
     path = sys.argv[1]
     if not os.path.isabs(path):
         fail("the path is not absolute")
     if os.geteuid() == 0:
         fail("do not run as root")
+    directory = os.path.dirname(path)
+    try:
+        info = os.stat(directory)
+    except OSError as error:
+        fail("the key directory is not readable: " + str(error.strerror))
+    if stat.S_IMODE(info.st_mode) != 0o700 or info.st_uid != os.geteuid():
+        fail("the key directory is not mode 0700 owned by this account")
     os.umask(0o077)
     try:
         descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o400)
     except OSError as error:
-        fail("cannot create the key file: " + str(error.strerror))
-    key = Ed25519PrivateKey.generate()
-    raw = key.private_bytes(
-        serialization.Encoding.Raw,
-        serialization.PrivateFormat.Raw,
-        serialization.NoEncryption(),
-    )
-    with os.fdopen(descriptor, "wb") as handle:
-        handle.write(raw)
-    info = os.stat(path)
-    if stat.S_IMODE(info.st_mode) != 0o400 or info.st_uid != os.geteuid():
-        fail("the key file is not mode 0400 owned by this account")
-    public = key.public_key().public_bytes(
-        serialization.Encoding.Raw, serialization.PublicFormat.Raw
-    )
+        fail("cannot create the key file (it must not exist): " + str(error.strerror))
+    try:
+        held = os.fstat(descriptor)
+        if stat.S_IMODE(held.st_mode) != 0o400 or held.st_uid != os.geteuid():
+            raise ValueError("the open key file is not mode 0400 owned by this account")
+        key = Ed25519PrivateKey.generate()
+        raw = key.private_bytes(
+            serialization.Encoding.Raw,
+            serialization.PrivateFormat.Raw,
+            serialization.NoEncryption(),
+        )
+        with os.fdopen(descriptor, "wb") as handle:
+            handle.write(raw)
+        public = key.public_key().public_bytes(
+            serialization.Encoding.Raw, serialization.PublicFormat.Raw
+        )
+        if len(public) != 32 or os.stat(path).st_size != 32:
+            raise ValueError("the key or its file has the wrong length")
+    except Exception as error:
+        try:
+            os.unlink(path)
+            remedy = "the partial key file was removed; fix the cause and run again"
+        except OSError:
+            remedy = "remove " + path + " by hand as this account, then run again"
+        fail(type(error).__name__ + ": " + remedy)
     print("public_key=" + public.hex())
     print("key_id=rk_" + hashlib.sha256(public).hexdigest()[:32])
     print("RESULT: OK")
@@ -181,7 +226,7 @@ def main():
 main()
 ```
 
-The script needs the `cryptography` package on the host, which is the same package the verifier would use (K44-9, section 8).
+(Rev 3, 25 Oct 15:5xZ: K44-8 answered per the council's re-clear ans_a06855b9c078c0df: interpreter and venv with hash-pinned requirements and an import pre-check; files with a one-line full-hash compare; Time Machine exclusion before the key; failure paths print RESULT and remove the partial file; fstat before write; directory created and checked by command; output instructions reconciled; SPKI check moot. P3s: payload recomputation, the producer's `--repository`, and who creates the role account.)
 
 ## 8. Open points and what this record does not claim
 
