@@ -1,0 +1,36 @@
+import os,pathlib,subprocess,json,sys
+root=pathlib.Path("/Users/zeobuild/zeoapp/app34-real-verifier-dff7866-20261025")
+root.mkdir();(root/"tmp").mkdir()
+app=root/"app"
+subprocess.run(["git","clone","--quiet","--branch","zeoapp/messenger-service-integration-20261024","/Users/zeobuild/zeoapp/app34-real-verifier-receipt-20261025.bundle",str(app)],check=True)
+msg=pathlib.Path("/Users/zeobuild/zeoapp/humanverify-7dca5cb-20261024/src")
+attention=pathlib.Path("/Users/zeobuild/zeoapp/owner-attention-followup-20261024/msg")
+def head(p):return subprocess.check_output(["git","rev-parse","HEAD"],cwd=p,text=True).strip()
+def dirty(p):return subprocess.check_output(["git","status","--porcelain"],cwd=p,text=True)
+assert head(app).startswith("dff7866")
+assert head(msg)=="7dca5cbc4d326f91e0d24343b1ec631b42dfe908"
+assert head(attention)=="b81f80c22ebbbe9b9141a359a103e3d188d594f8"
+assert not any(dirty(x) for x in [app,msg,attention])
+print("HEAD",head(app),"DIRTY 0 HOST eng-uk-0006 ACCOUNT zeobuild",flush=True)
+print("VERIFIER_HEAD",head(msg),"ATTENTION_HEAD",head(attention),"OVERLAY TEST COMPOSITION ONLY",flush=True)
+replaces={}
+for name in ["handlers.go","handlers_test.go","wire.go"]:
+ replaces[str(msg/"internal/humanapi"/name)]=str(attention/"internal/humanapi"/name)
+for source,target in [("messenger_server_test.go","app_adapter_fixture_test.go"),("messenger_verifier_test.go","app_verifier_integration_test.go")]:
+ replaces[str(msg/"internal/humanapi"/target)]=str(app/"app/ConversationWeb/tests/integration"/source)
+overlay=root/"overlay.json"
+overlay.write_text(json.dumps({"Replace":replaces},indent=2)+"\n")
+env=os.environ.copy()
+env.pop("SDKROOT",None)
+env.update(DEVELOPER_DIR="/Applications/Xcode.app/Contents/Developer",GOTOOLCHAIN="local",GOPROXY="off",GOSUMDB="off",GOWORK="off",GOFLAGS="-p=2 -mod=readonly",GOMAXPROCS="2",CGO_ENABLED="1",GOCACHE="/Users/zeobuild/zeoapp/owner-attention-followup-20261024/go-cache",GOMODCACHE="/Users/zeobuild/zeoapp/owner-attention-followup-20261024/go-modules",GOTMPDIR=str(root/"tmp"),TMPDIR=str(root/"tmp"),PYTHONDONTWRITEBYTECODE="1",ZEO_SWIFT_JOBS="2",NO_LAUNCH="1")
+def run(cmd,cwd):
+ print("COMMAND",json.dumps(cmd),flush=True)
+ r=subprocess.run(cmd,cwd=cwd,env=env)
+ print("COMMAND_EXIT",r.returncode,flush=True)
+ if r.returncode:print("EXIT",r.returncode,flush=True);sys.exit(r.returncode)
+binary=root/"real-verifier-handler.test"
+run(["/opt/homebrew/bin/go","test","-race","-overlay",str(overlay),"-c","-o",str(binary),"./internal/humanapi"],msg)
+run(["/usr/bin/python3",str(app/"app/ConversationWeb/tests/integration/run_actual_handlers.py"),"--messenger-test-binary",str(binary)],app)
+run(["/usr/bin/python3","-m","unittest","discover","-s","app/ConversationWeb/tests","-p","test_*.py"],app)
+assert not any(dirty(x) for x in [app,msg,attention])
+print("DIRTY_AFTER 0\nEXIT 0",flush=True)

@@ -1,0 +1,30 @@
+HEAD 9d384a80d40c8047e4ea4ed874b857f2071968c4 DIRTY 0 HOST eng-uk-0006 ACCOUNT zeobuild
+PASS: Xcode 27.1 (27A9269), macOS SDK 27.0
+PASS advisory continuation bounds, accepted/refused conflict, unchanged parent and safe diagnostics
+app/OperatorTests/OperatorNewsletterRecoveryCodecTests.swift:179:90: error: cannot find 'n' in scope
+177 |             _ = try Codec.restorePrepared(escapedKey, issueID: first.issueID, basename: prepared.basename)
+178 |         }
+179 |         for (value, expected) in [("YQ", Codec.Hold.malformed), ("YR==", .noncanonical),\n                                  ("YQ== ", .malformed), ("_w==", .malformed), ("-w==", .malformed)] {
+    |                                                                                          `- error: cannot find 'n' in scope
+180 |             let bytes = try altered(prepared.bytes, key: "batch_archive", value: value)
+181 |             refuses(expected, "specific base64 refusal for " + value) {
+
+app/OperatorTests/OperatorNewsletterRecoveryCodecTests.swift:179:89: error: cannot convert value of type 'WritableKeyPath<Root, Root>' to expected element type '(String, OperatorNewsletterRecoveryCodec.Hold)'
+177 |             _ = try Codec.restorePrepared(escapedKey, issueID: first.issueID, basename: prepared.basename)
+178 |         }
+179 |         for (value, expected) in [("YQ", Codec.Hold.malformed), ("YR==", .noncanonical),\n                                  ("YQ== ", .malformed), ("_w==", .malformed), ("-w==", .malformed)] {
+    |                                                                                         `- error: cannot convert value of type 'WritableKeyPath<Root, Root>' to expected element type '(String, OperatorNewsletterRecoveryCodec.Hold)'
+180 |             let bytes = try altered(prepared.bytes, key: "batch_archive", value: value)
+181 |             refuses(expected, "specific base64 refusal for " + value) {
+
+app/OperatorTests/OperatorNewsletterRecoveryCodecTests.swift:179:136: error: type 'Hashable' has no member 'malformed'
+177 |             _ = try Codec.restorePrepared(escapedKey, issueID: first.issueID, basename: prepared.basename)
+178 |         }
+179 |         for (value, expected) in [("YQ", Codec.Hold.malformed), ("YR==", .noncanonical),\n                                  ("YQ== ", .malformed), ("_w==", .malformed), ("-w==", .malformed)] {
+    |                                                                                                                                        `- error: type 'Hashable' has no member 'malformed'
+180 |             let bytes = try altered(prepared.bytes, key: "batch_archive", value: value)
+181 |             refuses(expected, "specific base64 refusal for " + value) {
+make: *** [newsletter-recovery-codec-test] Error 1
+FOCUSED_EXIT 2
+DIRTY_AFTER 0
+EXIT 2

@@ -1,0 +1,61 @@
+APP_HEAD 94128fbce0ac2d2f2edf346ca02c0a49634c6b7a MESSENGER_HEAD b81f80c22ebbbe9b9141a359a103e3d188d594f8 HOST eng-uk-0006 ACCOUNT zeobuild; intentional mutation overlays, restored after each
+NEGATIVE consumer-original-malformed-validation EXIT 1
+F
+======================================================================
+FAIL: test_attention_refuses_duplicate_overlap_or_skipped_unread_results (test_messenger_wire.MutationWireTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zeobuild/zeoapp/owner-attention-followup-20261024/app/app/ConversationWeb/tests/test_messenger_wire.py", line 295, in test_attention_refuses_duplicate_overlap_or_skipped_unread_results
+    reader.attention(GRANT, "conv_example1", {"operation_id": "attention-op-001",
+AssertionError: Problem not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (failures=1)
+
+NEGATIVE consumer-inferred-all-requested EXIT 1
+F
+======================================================================
+FAIL: test_owner_attention_examples_use_changed_ids_for_unread_and_noop (test_messenger_wire.MutationWireTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zeobuild/zeoapp/owner-attention-followup-20261024/app/app/ConversationWeb/tests/test_messenger_wire.py", line 274, in test_owner_attention_examples_use_changed_ids_for_unread_and_noop
+    self.assertEqual(reader.attention(GRANT, "conv_example1", change)["applied"], [])
+AssertionError: Lists differ: ['msg-peer-1'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'msg-peer-1'
+
+- ['msg-peer-1']
++ []
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (failures=1)
+
+NEGATIVE synthetic-global-stale-CAS EXIT 1
+--- FAIL: TestAttentionOwnerExamplesChangedIDsNoOpAndPerItemSkip (0.00s)
+    handlers_test.go:942: status 409 != 200: {"attention_revision":5,"reason":"stale-revision","state":"conflict"}
+FAIL
+FAIL	github.com/rodriveracom/zeomessenger/internal/humanapi	0.428s
+FAIL
+
+NEGATIVE synthetic-erase-newer-unread EXIT 1
+--- FAIL: TestAttentionOwnerExamplesChangedIDsNoOpAndPerItemSkip (0.00s)
+    handlers_test.go:944: stale read failed the per-item newer-unread rule
+FAIL
+FAIL	github.com/rodriveracom/zeomessenger/internal/humanapi	0.382s
+FAIL
+
+NEGATIVE synthetic-fabricate-noop-applied EXIT 1
+--- FAIL: TestAttentionOwnerExamplesChangedIDsNoOpAndPerItemSkip (0.00s)
+    handlers_test.go:948: already-unread no-op fabricated changed or skipped IDs
+FAIL
+FAIL	github.com/rodriveracom/zeomessenger/internal/humanapi	0.396s
+FAIL
+
+ALL5_KILLED APP_DIRTY_RESTORED 0 MESSENGER_DIRTY_RESTORED 0
+EXIT 0

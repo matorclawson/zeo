@@ -1,0 +1,35 @@
+import pathlib,subprocess,os,json,sys,hashlib
+root=pathlib.Path('/Users/zeobuild/zeoapp/app34-http-refusal-7730171-20261025');root.mkdir();(root/'tmp').mkdir()
+app=root/'app'
+subprocess.run(['git','clone','--quiet','/Users/zeobuild/zeoapp/app34-http-refusal-20261025.bundle',str(app)],check=True)
+head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=app,text=True).strip()
+assert head.startswith('7730171')
+assert not subprocess.check_output(['git','status','--porcelain'],cwd=app)
+print('HEAD',head,'DIRTY 0 HOST eng-uk-0006 ACCOUNT zeobuild',flush=True)
+env=os.environ.copy();env.pop('SDKROOT',None)
+env.update(DEVELOPER_DIR='/Applications/Xcode.app/Contents/Developer',TMPDIR=str(root/'tmp'),PYTHONDONTWRITEBYTECODE='1',ZEO_SWIFT_JOBS='2',NO_LAUNCH='1')
+binary=pathlib.Path('/Users/zeobuild/zeoapp/app34-real-verifier-dff7866-20261025/real-verifier-handler.test')
+assert hashlib.sha256(binary.read_bytes()).hexdigest()=='be14a06ca1db6f220de640c1d54cb6f605bf7cb65c87c82149890f6c80def81e'
+for file in ['messenger_server_test.go','messenger_verifier_test.go']:
+ a=(app/'app/ConversationWeb/tests/integration'/file).read_bytes()
+ b=(binary.parent/'app/app/ConversationWeb/tests/integration'/file).read_bytes()
+ assert a==b
+print('ACTUAL_HANDLER_BINARY',str(binary),'UNCHANGED GO SOURCES VERIFIED',flush=True)
+script=app/'app/ConversationWeb/tests/integration/run_actual_handlers.py'
+services=app/'app/ConversationWeb/services.py';fixed=services.read_bytes()
+old=subprocess.check_output(['git','show','HEAD^:app/ConversationWeb/services.py'],cwd=app)
+try:
+ services.write_bytes(old)
+ print('NEGATIVE_CONTROL old HTTP adapter; source intentionally changed for isolated control',flush=True)
+ control=subprocess.run(['/usr/bin/python3',str(script),'--messenger-test-binary',str(binary)],cwd=app,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+ print(control.stdout,flush=True)
+ assert control.returncode!=0 and 'access_refused' in control.stdout and 'membership' in control.stdout, 'control failed outside intended membership assertion'
+ print('CONTROL old403body-discard ASSERTION_KILLED',flush=True)
+finally:services.write_bytes(fixed)
+assert not subprocess.check_output(['git','status','--porcelain'],cwd=app)
+for cmd in [['/usr/bin/python3','-m','unittest','discover','-s','app/ConversationWeb/tests','-p','test_*.py'],['/usr/bin/python3',str(script),'--messenger-test-binary',str(binary)],['make','verify']]:
+ print('COMMAND',json.dumps(cmd),flush=True)
+ r=subprocess.run(cmd,cwd=app,env=env);print('COMMAND_EXIT',r.returncode,flush=True)
+ if r.returncode:print('EXIT',r.returncode,flush=True);sys.exit(r.returncode)
+assert not subprocess.check_output(['git','status','--porcelain'],cwd=app)
+print('DIRTY_AFTER 0\nEXIT 0',flush=True)

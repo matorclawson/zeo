@@ -1,0 +1,29 @@
+import os,pathlib,subprocess,json,sys
+root=pathlib.Path("/Users/zeobuild/zeoapp/app34-real-verifier-dff7866-20261025")
+app=root/"app";msg=pathlib.Path("/Users/zeobuild/zeoapp/humanverify-7dca5cb-20261024/src")
+env=os.environ.copy();env.pop("SDKROOT",None)
+env.update(DEVELOPER_DIR="/Applications/Xcode.app/Contents/Developer",GOTOOLCHAIN="local",GOPROXY="off",GOSUMDB="off",GOWORK="off",GOFLAGS="-p=2 -mod=readonly",GOMAXPROCS="2",CGO_ENABLED="1",GOCACHE="/Users/zeobuild/zeoapp/owner-attention-followup-20261024/go-cache",GOMODCACHE="/Users/zeobuild/zeoapp/owner-attention-followup-20261024/go-modules",GOTMPDIR=str(root/"tmp"),TMPDIR=str(root/"tmp"),PYTHONDONTWRITEBYTECODE="1")
+print("HEAD",subprocess.check_output(["git","rev-parse","HEAD"],cwd=app,text=True).strip(),"DIRTY 0 HOST eng-uk-0006 ACCOUNT zeobuild",flush=True)
+original=(msg/"internal/humanverify/verify.go").read_text()
+base=json.loads((root/"overlay.json").read_text())
+controls=[("signature","!ed25519.Verify(key.PublicKey, []byte(parts[0]+\".\"+parts[1]), signature)","(!ed25519.Verify(key.PublicKey, []byte(parts[0]+\".\"+parts[1]), signature) && false)","assert status == 403"),("current-authority","if err = v.current.Check(ctx, request); err != nil {","if err = v.current.Check(ctx, request); err != nil && false {","('revoked', 200,")]
+failed=False
+for label,old,new,marker in controls:
+ assert old in original
+ mutated=root/("control-"+label+".go");mutated.write_text(original.replace(old,new))
+ overlay=json.loads(json.dumps(base));overlay["Replace"][str(msg/"internal/humanverify/verify.go")]=str(mutated)
+ spec=root/("control-"+label+".json");spec.write_text(json.dumps(overlay))
+ binary=root/("control-"+label+".test")
+ build=subprocess.run(["/opt/homebrew/bin/go","test","-race","-overlay",str(spec),"-c","-o",str(binary),"./internal/humanapi"],cwd=msg,env=env,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+ print("CONTROL",label,"BUILD_EXIT",build.returncode,flush=True)
+ print(build.stdout,flush=True)
+ if build.returncode:failed=True;continue
+ r=subprocess.run(["/usr/bin/python3",str(app/"app/ConversationWeb/tests/integration/run_actual_handlers.py"),"--messenger-test-binary",str(binary)],cwd=app,env=env,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+ killed=r.returncode==1 and "AssertionError" in r.stdout and marker in r.stdout
+ print(r.stdout,flush=True)
+ print("CONTROL",label,"ASSERTION_KILLED",killed,flush=True)
+ failed=failed or not killed
+dirty=sum(len(subprocess.check_output(["git","status","--porcelain"],cwd=p,text=True).splitlines()) for p in [app,msg])
+print("DIRTY_AFTER",dirty,"(source unchanged; control overlays isolated)",flush=True)
+print("EXIT",int(failed or bool(dirty)),flush=True)
+sys.exit(int(failed or bool(dirty)))
