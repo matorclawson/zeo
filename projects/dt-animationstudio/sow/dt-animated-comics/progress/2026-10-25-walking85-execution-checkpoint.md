@@ -2,7 +2,7 @@
 
 sow: dt-animated-comics-SOW-01
 
-**Seat:** dt-animated-comics-maintainer. **Actor/provider:** native Codex / OpenAI, session `01a15758-8bc9-7d22-a419-267f254eb8b1`, sole author, no delegates. **Evidence cutoff:** 2026-10-25 18:50:34Z. Earlier observations below retain their original time. **Active scope:** [SOW-01 revision 3](https://github.com/rodriveracom/org-zeroemployeeorg/blob/72c77efbc52070ef80b35920f7a34969df7cda8e/projects/dt-animationstudio/sow/dt-animated-comics/dt-animated-comics-SOW-01-walking85-five-path-fixed-harness-20261023.md).
+**Seat:** dt-animated-comics-maintainer. **Actor/provider:** native Codex / OpenAI, session `01a15758-8bc9-7d22-a419-267f254eb8b1`, sole author, no delegates. **Evidence cutoff:** 2026-10-25 19:14:28Z. Earlier observations below retain their original time. **Active scope:** [SOW-01 revision 3](https://github.com/rodriveracom/org-zeroemployeeorg/blob/72c77efbc52070ef80b35920f7a34969df7cda8e/projects/dt-animationstudio/sow/dt-animated-comics/dt-animated-comics-SOW-01-walking85-five-path-fixed-harness-20261023.md).
 
 The outcome owed is a complete established-character walking sequence that fixes the current defects, reviewed through motion and transitions. **No accepted walk or new247SVG native qualification is available yet.** Consumers can inspect the fixed qualification source and verified input preparation; these are intermediate evidence.
 
@@ -20,7 +20,7 @@ Repaired both the split-output and suite-local font views through supported `dt 
 
 | Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
 |---|---|---|---|---|
-| Walking85 source harness | Precommit full gate passed; committed c7b0097; isolated exact-H gate running | Current execution section and embedded source manifest | Exact-H gate, independent review and authorised PR | This seat; ordinary gate and receiving |
+| Walking85 source harness | Committed and published c7b0097; full isolated gate and normal push hook passed | Current execution section and embedded source manifest | Independent review and authorised PR; native admission remains separate | This seat; zeoreviewer / DuckTyper receiving |
 | Complete walking motion | Not natively qualified or accepted | Preserved source studies; measured swing-clearance defect remains |247SVG original/stance qualification, full contours/playback/range and consumer review | This seat; native lifecycle/tool binding and Ops/operator receiving |
 | Frozen15 and pose24 motion work | Earlier approved obligation preserved | Prior rigging batch/pose records; no accepted render batch | Native motion execution and review after current walking priority | This seat; execution and review |
 | Reusable props/articulated authored scenes | Frozen V8 / selected297 source preparation | Prior authored-scene qualification records | Integrated compiler/native round trip and full-sequence consumer acceptance | Product seats with DuckTyper receiving |
@@ -48,6 +48,8 @@ The full provisioned precommit `dt verify` passed on Mat: HEAD `6a8560934eb21d8f
 Ledger `msg-zeo-ledger-msg-zeo-ledger-held-lint-dtac-b-20261025` held the seven evidence files out of org carrier PR1222: progress-lint-v4 permits only dated Markdown under `progress/`. Folded their complete contents into this existing dated Markdown below. Their original bytes remain in prior commit `6405ab0069afd330660df90e410c698536de474e`; each embedded payload declares its original SHA256. There is no request to carry the in-place SOW edit. The canonical SOW remains the earlier issuer body, embedded here as evidence and linked to its issuer carrier above. This correction needs only the existing single Markdown progress path, not a new evidence lane.
 
 Rasa supplied its actual terminal release event in `ans_cb126c16586ccec3`: its gate ended17:53:58Z. That is a historical release, not a reserved slot. Our precommit gate independently acquired and released the normal lock. No wake registration was created. The same actor is awaiting its own exact-H gate, then will address its result before ending the execution cycle. Acceptance still requires independent source receiving and native complete-motion qualification.
+
+<a id="embedded-issuer-rev3-full-issued-txt"></a>
 
 ## Embedded issuer-rev3-full-issued.txt
 
@@ -214,6 +216,8 @@ Preservesource212d, historicale787/oldfailedbaseline/rawgates/nativeoriginalsand
 47installedtool-roleobservations/nestedSharp0.33.5/libvips1.0.4 and4stagedDATAfilesaremaintainerpreparationNOTqualifiednativeclosure, no worker/admission/dependencyinstallgranted. DoNOTrepeatknownredhistoricalbaselinejusttoappearbusy; actualnewsource6acomparisonandmeaningfulcontrolsare nextqualifiedwork. FinalusableWalking85motion/contour/region/native/range/OpsoperatoracceptanceUNCHANGED, realDuckTyperengineonly/noalternaterenderer/handoutput. Runtimehighestprioritymigrationtodaynotpreempted; maintainerusesitsactualadmittedcapacity underexistinglimits, no borrowedresourcebooking. No extrapath or package/lock/engineedit/Runtimewrapper/platformredesign.
 ~~~~
 
+<a id="embedded-issuer-rev3-reconciliation-json"></a>
+
 ## Embedded issuer-rev3-reconciliation.json
 
 Original payload: 1161 bytes; SHA256 `02eed0fe6d3114d61e046fea7ac38c5698b04dbc29e1c823e0311bd81b05b281`.
@@ -236,6 +240,8 @@ Original payload: 1161 bytes; SHA256 `02eed0fe6d3114d61e046fea7ac38c5698b04dbc29
 }
 ~~~~
 
+<a id="embedded-rev3-font-links-confirmed-json"></a>
+
 ## Embedded rev3-font-links-confirmed.json
 
 Original payload: 494 bytes; SHA256 `794b25f358058d86b4f74a93a38d7e5c6eec1eb676638e3e93535d880466f638`.
@@ -251,6 +257,8 @@ Original payload: 494 bytes; SHA256 `794b25f358058d86b4f74a93a38d7e5c6eec1eb6766
 }
 ~~~~
 
+<a id="embedded-rev3-lock-completion-event-request-json"></a>
+
 ## Embedded rev3-lock-completion-event-request.json
 
 Original payload: 377 bytes; SHA256 `3e3469c3a8baec1693858dd5e79749d07ff11a25ce01c8ca921f4eca8711c4ce`.
@@ -262,6 +270,8 @@ Original payload: 377 bytes; SHA256 `3e3469c3a8baec1693858dd5e79749d07ff11a25ce0
   "stderr": "  rasa-bench: 1 from you today; unknown (quiet -1s, context 0 tokens)\n  zeo-rt: 1 from you today; unknown (quiet -1s, context 0 tokens)\n  architect: 2 from you today; unknown (quiet -1s, context 0 tokens)\n"
 }
 ~~~~
+
+<a id="embedded-rev3-precommit-dt-verify-json"></a>
 
 ## Embedded rev3-precommit-dt-verify.json
 
@@ -281,6 +291,8 @@ Original payload: 450 bytes; SHA256 `8ecc487a09481727516b0cd9029a11fd42ba844f64d
 }
 ~~~~
 
+<a id="embedded-rev3-provisioned-precommit-dt-verify-json"></a>
+
 ## Embedded rev3-provisioned-precommit-dt-verify.json
 
 Original payload: 462 bytes; SHA256 `0e9985939f24f7d72103dee7853d284a7f332c614e130c497eac75896ed7001e`.
@@ -298,6 +310,8 @@ Original payload: 462 bytes; SHA256 `0e9985939f24f7d72103dee7853d284a7f332c614e1
   "candidateCommit": null
 }
 ~~~~
+
+<a id="embedded-source-manifest-json"></a>
 
 ## Embedded source-manifest.json
 
@@ -348,4 +362,41 @@ Original payload: 1752 bytes; SHA256 `8b19197328cf46f60872d06347fa07537f456c2a61
   "gate": "Full precommit verify running; no pass or H asserted."
 }
 ~~~~
+
+
+## Completed source execution and next receiving checkpoint
+
+2026-10-25 19:14:28Z — The full isolated exact-H gate passed on Mat, HEAD `c7b0097b901249da8f240f9ac233234c51ea7ea5`, DIRTY0, EXIT0. It verified the actual committed tree in isolation, including Compose browser smoke at desktop and narrow widths. Full-log SHA256 `a25e150b212cadf8052c119fabc1c9c59441db2cb7904e69885013c8d29b034c`. The normal own-fork push hook then independently passed its required isolated gate; push EXIT0, log SHA256 `e7ea842b4c6299b20fdba45feacc7b74d92056d15b778067a2ac772361e8d002`. Neither hook nor host lock was bypassed. Both jobs are terminal.
+
+GitHub ref API independently confirmed the source branch at that exact H. [Published qualification source](https://github.com/matorclawson/dt-animationstudio/tree/c7b0097b901249da8f240f9ac233234c51ea7ea5/qualification/walking85) is on this seat's fork branch, **not merged upstream**. Exactly five Product paths differ from the issued rev3 base; engine and lock blobs remain unchanged. The exact source packet and complete logs are preserved at `/Volumes/ZeoWork/zeo-evidence/dt-animated-comics-maintainer/walking85-c7b0097-source-20261025/`.
+
+The ordinary independent-review request `msg-dt-animated-comics-maintainer-dt-animated-comics-maintainer-walking85-c7b0097-exact-source-review-20261025` is stored with zeoreviewer and DuckTyper. The source/gate completion and fork URL are being supplied to that same receiving lane. Final independent exact-H acceptance and the current native lifecycle/profile/tool/cleanup/FIT receiving remain open. No native driver execution,247SVG result, accepted walk, source PR, merge or installed release is asserted. Next action: receive the exact-H source verdict, resolve any finding, then use the authorised contribution path and actual native admission for complete walking-motion qualification.
+
+Continuation uses this same actor's existing Messenger mail wake when the receiving owners answer; no separate scheduled wake or second actor is claimed. The shared lock was released at gate completion. Earlier running/waiting descriptions above are historical checkpoints.
+
+### Completed isolated full-gate receipt
+
+```json
+{
+  "head": "c7b0097b901249da8f240f9ac233234c51ea7ea5",
+  "dirty": false,
+  "host": "Mac-mini.local",
+  "startedAt": "2026-10-25T18:49:46.185715+00:00",
+  "exit": 0,
+  "log": "/Volumes/ZeoWork/dt-animated-comics-maintainer/outputs/mission-check-20261020/operator-resume-20261025/rev3-c7b0097-exact-head-verify.log",
+  "sha256": "a25e150b212cadf8052c119fabc1c9c59441db2cb7904e69885013c8d29b034c"
+}
+```
+
+### Completed normal own-fork push receipt
+
+```json
+{
+  "head": "c7b0097b901249da8f240f9ac233234c51ea7ea5",
+  "exit": 0,
+  "log": "/Volumes/ZeoWork/dt-animated-comics-maintainer/outputs/mission-check-20261020/operator-resume-20261025/rev3-c7b0097-ownfork-push.log",
+  "sha256": "e7ea842b4c6299b20fdba45feacc7b74d92056d15b778067a2ac772361e8d002",
+  "startedAt": "2026-10-25T19:03:55.605337+00:00"
+}
+```
 
