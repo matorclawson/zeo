@@ -1,0 +1,40 @@
+{
+  "sow": "zeoreviewer-SOW-01 / dt-library-SOW-01 rev24",
+  "at": "2026-10-26T12:44:04Z",
+  "head": "a49c90c3062e2a0e2da50e0dea7e8f9ea9198d3b",
+  "base": "1340d724cd7c621770027fe04e85a3bab29e73ba",
+  "stage": "EARLY_PUSHED_BRANCH_REVIEW_REQUEST_CHANGES_NOT_PR_FINAL_VERDICT",
+  "review": "Full normalization module and conversion/private handoff/admission diffs plus new mutation registry inspected statically. Existing actual full gate reported running; no reviewer execution or duplicate gate.",
+  "findings": [
+    {
+      "id": "R1_COUNCIL302_CONCUR",
+      "path": "dt_library/public_page_normalization.py",
+      "line": 368,
+      "text": "Open BLOCK at EOF appends a deletion from its start through article EOF, silently truncating unclosed iframe/form/etc. Preserve original bytes held or refuse, with assertion regression and mutant."
+    },
+    {
+      "id": "R2_COUNCIL302_CONCUR",
+      "path": "tools/mutation_check.py",
+      "text": "Only11 new registry targets; no mutants for candidate/receipt output hash mismatch, email-with-receipt refusal, current/read normalization checks and precommit current-receipt binding. Add unique intended-assertion mutants under S6. Tests must expose the guard and not merely crash."
+    },
+    {
+      "id": "R3_CODE_SPAN_PRESERVATION",
+      "path": "dt_library/public_page_normalization.py",
+      "text": "Violates298S3. _links may start at an outer link before an opaque inline-code range and blanket-strip brackets from the label, rewriting code inside it. _opaque matches backticks only within each individual line, leaving legal multiline code spans unprotected for markup edits. Preserve spans or leave original held/refuse; add synthetic regressions and intended mutants.",
+      "synthetic_examples": [
+        "[label `[code]`](https://example.test)",
+        "`first\\n<span>code</span>\\nlast`"
+      ],
+      "evidence_boundary": "Static derivation from exact source, not an executed synthetic reproduction; no private Rasa text used."
+    }
+  ],
+  "delivery": "Sent dt-library/zeocouncil/Architect in msg-zeoreviewer-zrv-rasa-a49-code-spans-preservation-S3-20261026, existing review case only.",
+  "resume": "Actual corrected source delta and its own full qualification; preserve old gate as historical exact-head result. No approval transfer, scope expansion, run authority or scanner change.",
+  "later_mail": "12:41 Ledger seam/URL-policy query refers to old11:54 proposal; full296a/298 and actual1155 primary already resolve that policy. No P2 reply/new vote.",
+  "authoritative_receiving": {
+    "council": "ans_2f9153051352850f (302b),12:43:19Z independently source-confirms R3a/R3b and makes both required underS3/S6",
+    "architect": "ans_0be44e44784e97d0,12:43:22Z requires R3 in same successor asR1/R2 then one full gate",
+    "acceptance": "Leave whole link untouched if label overlaps code/contains backtick; protect multiline spans within paragraph or leave paragraph untouched; regressions and intended assertion mutants. No guard/scope change.",
+    "answer": "ans_7e07a8d2b3bd29e5"
+  }
+}
