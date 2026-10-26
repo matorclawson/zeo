@@ -1,0 +1,74 @@
+{
+ "run": 4,
+ "kind": "same-task comparison (itam_1020_comparison.local_task + hosted_task, live=True)",
+ "cap_cents": 100,
+ "cap_enforced_by": "operator project spend limit (no documented per-session field)",
+ "model": "gpt-6-astra",
+ "started": "2026-10-17T23:42:39Z",
+ "sqlite_rows": [
+  {
+   "backend": "sqlite",
+   "step": "write_stock_12",
+   "mode": "local_sql",
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "elapsed_seconds": 0.000695,
+   "elapsed_scope": "local_operation",
+   "fixture_elapsed_seconds": null,
+   "hosted_observed": false,
+   "result": {
+    "stock": 12
+   }
+  },
+  {
+   "backend": "sqlite",
+   "step": "followup_read",
+   "mode": "local_sql",
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "elapsed_seconds": 0.0002,
+   "elapsed_scope": "local_operation",
+   "fixture_elapsed_seconds": null,
+   "hosted_observed": false,
+   "result": {
+    "stock": 12,
+    "connection_reopened": true
+   }
+  },
+  {
+   "backend": "sqlite",
+   "step": "verified_export",
+   "mode": "local_sql",
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "elapsed_seconds": 0.000246,
+   "elapsed_scope": "local_operation",
+   "fixture_elapsed_seconds": null,
+   "hosted_observed": false,
+   "result": {
+    "stock": 12,
+    "sha256": "35523d8f8121089479aa65ed06b677109b1b055a07a92c647aeac98a3e434fcb"
+   }
+  },
+  {
+   "backend": "sqlite",
+   "step": "forget_and_probe",
+   "mode": "local_sql",
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "elapsed_seconds": 0.000705,
+   "elapsed_scope": "local_operation",
+   "fixture_elapsed_seconds": null,
+   "hosted_observed": false,
+   "result": {
+    "active_fact_available": false,
+    "local_export_remains": true,
+    "physical_erasure_verified": false
+   }
+  }
+ ],
+ "failed": "FileNotFoundError",
+ "error": "No memory artifact from that completed turn",
+ "trace_tail": "class-1019/incoming/profrod/bound-zbs-SOW-138-90df570cc39d/source/shows/profrod/lessons/itam_1020_comparison.py\", line 96, in hosted_task\n    exported = export_memory(client, first[\"session_id\"], second[\"turn_id\"],\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Volumes/ZeoWork/zbs/class-1019/incoming/profrod/bound-zbs-SOW-138-90df570cc39d/source/shows/profrod/lessons/itam_1020_hosted_lab.py\", line 147, in export_memory\n    raise FileNotFoundError(\"No memory artifact from that completed turn\")\nFileNotFoundError: No memory artifact from that completed turn\n",
+ "finished": "2026-10-17T23:43:18Z"
+}

@@ -1,0 +1,1081 @@
+[episode]
+title: Prof Rod · ITAM · Memory that survives failure: kill the worker, retry the order, count the tubs
+ticker: Prof Rod • ITAM • agentic memory, part five • Chapters 12 and 13 • idempotency, leases and crash recovery • 6 real process kills • profrod.ai/book
+host-name: Rod Rivera
+host-role: Host · Prof Rod
+brand-tagline: Build your always-on AI agent from scratch
+brand-prompt: ~/agent $
+brand-foot: PROFROD.AI · ITAM
+brand-tickerLabel: THE CLASS
+brand-badge: PROF ROD
+brand-sub: profrod.ai · ITAM
+brand-cta-join: https://profrod.ai
+brand-cta-community: https://profrod.ai
+brand-cta-follow: https://profrod.ai
+
+[1 00-standby standby]
+label: STARTING SOON
+text: Memory that survives failure
+lines: 07:00
+action: Keys, leases and fences for the worker that dies mid-task
+notes: This is the waiting screen, so give people a minute to settle in. The class itself starts on the next card.
+
+[2 00-title title]
+label: PROF ROD · ITAM
+text: Memory that survives failure: a key, a lease and a fence
+action: retry · crash · lease · fence · the receiver remembers
+notes: Last time the question was what a helper may remember. Today the question is what a worker remembers after it is killed. I'll tell you what is recorded and what is ours as we go.
+
+[3 00-intro intro]
+label: PROF ROD
+text: Memory that survives failure
+notes: Intro plays by itself.
+
+[4 00-morning question]
+label: LUCY'S WORKER IS KILLED
+text: Lucy's worker sent an order for six more tubs of vanilla, then died before it noted it finished. Retry, or not?
+notes: Picture Lucy's morning. Her worker sent an order to add six tubs of vanilla to the stock. Then it died before it wrote down that it had finished. Did the update happen? If you retry, you might double the order. If you do not, you might lose it. What would you do? Take a minute and tell me.
+
+[5 00-worlds terminal]
+label: THREE POSSIBLE WORLDS
+text: After the worker dies, the stock is in one of three states
+action: Recorded run. Our construction with made-up values. No kill, no database, nothing hosted.
+notes: This beat only sets up the problem. The values are made up, and nothing is killed and no database runs. First the three worlds the stock can be in.
+lines: our construction, made-up values
+lines: stock 2 tubs, order +6
+lines: ---
+lines: world 1: update never ran
+lines: stock now 2, acknowledged False
+lines: world 2: ran, worker died first
+lines: stock now 8, acknowledged False
+lines: ---
+lines: world 3: ran and acknowledged
+lines: stock now 8, acknowledged True
+title: Two tubs, plus six
+text: Our construction. Made-up values.
+title: World 1 and world 2
+text: Never ran, or ran and died.
+say: In world one the update never ran, so stock is two. In world two it ran, so stock is eight, but nobody was told.
+title: World 3
+text: Ran and acknowledged.
+say: In world three the update ran and the worker heard back. That is the only world where the worker knows.
+text: recorded run on this Mac, s00 cell 1
+
+[6 00-cannot terminal]
+label: WHAT THE WORKER CAN KNOW
+text: A worker with only its own memory cannot tell world 1 from world 2
+action: Recorded run. Our construction.
+notes: Here is what the worker holds in each world. Its own memory is the same in the first two, so no amount of care inside the worker settles it.
+lines: worker holds sent, no ack
+lines: worlds: 1, 2
+lines: worker holds sent, ack
+lines: worlds: 3
+lines: ---
+lines: tell world 1 from 2: False
+lines: ---
+lines: retry in world 2: 14 tubs
+lines: no retry in world 1: 2 tubs
+title: Same memory
+text: Sent, no acknowledgement. Worlds 1 and 2.
+title: Cannot tell apart
+text: False: it cannot separate them.
+say: From inside, worlds one and two look the same. The worker sent the order and never saw an acknowledgement.
+title: Both mistakes
+text: Retry doubles. Skip loses.
+say: So retrying in world two doubles the order to fourteen tubs. Not retrying in world one leaves the stock at two.
+text: recorded run on this Mac, s00 cell 2
+
+[7 00-tools cheat]
+label: THE THREE TOOLS
+text: A key, a lease and a fence, and the receiver remembers
+notes: These are the tools for today. A key names the order, a lease says who may work on it, and a fence refuses the old worker. The receiver holds the memory of what happened.
+lines: key | names the order so it is recognized
+lines: lease | says who may work on it
+lines: fence | refuses the old worker
+lines: receiver | the memory of what happened
+
+[8 00-table terminal]
+label: THE CAPSTONE TABLE
+text: Every memory place, and what is left after a crash
+action: Recorded run. Definitions only. Nothing is measured and no hosted call runs.
+notes: This is the whole thread as one table. The column on the right asks what survives a crash. Today we fill it.
+lines: memory place        after a crash
+lines: parametric          ?
+lines: context             ?
+lines: records (SQLite)    ?
+lines: episodic            ?
+lines: ---
+lines: procedural          ?
+lines: hosted session      ?
+lines: delegation          ?
+lines: routing             ?
+lines: ---
+lines: ? = to be filled today
+title: Rows so far
+text: Five of eight rows.
+title: The rest of the rows
+text: Three more rows, all still a question mark.
+say: Hosted sessions, delegation and routing complete the rows. Every answer is still a question mark.
+title: To fill today
+text: Every question mark gets an answer.
+say: By the end of class each question mark gets an answer, and each answer comes with where it was measured.
+text: recorded run on this Mac, s00 cell 3
+
+[9 00-takeaway takeaway]
+label: BEAT 0 · TAKEAWAY
+text: A worker cannot remember what it never learned. The receiver has to remember for it.
+notes: That is the problem for today. Next we watch the retry that doubles the order, and then we fix it with a key.
+
+[10 01-part section]
+label: BEAT 1 · THE RETRY
+text: A retry can run an order twice. Let us watch it happen.
+action: A SQLite teaching fixture of our own, plus the book's operation_key. No supplier, no network.
+notes: Lucy's worker died after sending a stock order. Retrying sounds safe. In this part we test whether it is, on a receiver small enough to see.
+
+[11 01-morning question]
+label: BEAT 1 · THE QUESTION
+text: The order went out and the reply was lost. Do we send it again?
+notes: The worker sent an order for six tubs and the reply never came back. Do we send it again? Write what you would need to know first.
+
+[12 01-pins terminal]
+label: BEAT 1 · THE BOOK'S CODE
+text: We check the seven pinned files before we load the book's key
+notes: The book's key function comes from a file we pinned by hash. We check all seven pins first.
+lines: pins match: 7 files
+lines: book commit f7bf17fda8e4
+lines: ---
+lines: loaded: True
+title: Pins match
+text: Seven pinned book files, checked.
+title: Loaded
+text: operation_key is the book's.
+say: Then we load chapter twelve and take out operation_key. We wrote none of it, and it calls no supplier.
+action: Recorded run: s01 cell 1, s01 cell 2
+text: recorded run on this Mac, s01 cell 1, s01 cell 2
+
+[13 01-unkeyed-code code]
+label: BEAT 1 · OUR CONSTRUCTION
+text: A receiver with no identity commits whatever arrives
+notes: This receiver is our own teaching fixture in SQLite, with two fictional tubs of stock. It is the simplest receiver we could write.
+title: Insert and add
+text: Every call inserts and adds stock.
+say: Every call inserts a row and adds the tubs. Nothing in it can tell a retry from a new order.
+text: Insert and add
+icon: tool
+
+[14 01-unkeyed-run terminal]
+label: BEAT 1 · SENT TWICE
+text: Same order, sent twice: the stock goes to fourteen
+notes: We send the order of six tubs, then send it again as a retry.
+lines: attempt 1 -> effects 1 stock 8
+lines: attempt 2 -> effects 2 stock 14
+lines: ---
+lines: recorded by ProfRod, lab commit ffcda0c7
+lines: duplicate counterexample effects: 2
+lines: ---
+lines: this cell: effects 2 for 2 attempts
+title: Two attempts
+text: Two effects, fourteen tubs.
+title: Recorded counterexample
+text: ProfRod's lab run gave two effects too.
+say: The same counterexample in ProfRod's lab, recorded earlier, also gave two effects.
+title: Ours, this run
+text: Two attempts, two effects.
+say: Ours gives two as well. The stock should be eight, and it is fourteen.
+action: Recorded run: s01 cell 4, s01 cell 5
+text: recorded run on this Mac, s01 cell 4, s01 cell 5
+
+[15 01-key-code code]
+label: BEAT 1 · THE BOOK'S KEY
+text: The receiver saves the key with the effect and replays on a repeat
+notes: Now the book's operation_key. It is built from the work id, the destination and the canonical payload. The same intended effect always gets the same key.
+title: Look up the key
+text: Is there a saved effect for this key?
+say: The receiver first looks for a saved effect under this key. That saved row is the receipt.
+text: Look up the key
+icon: tool
+title: Found: replay
+text: Same key, same payload: replay.
+say: If the key is there with the same payload, it replays the receipt and does nothing new.
+text: Found: replay
+icon: tool
+title: Not found: commit
+text: First time: insert and add.
+say: Only a key it has never seen commits an effect. That happens once, whatever the caller does.
+text: Not found: commit
+icon: tool
+
+[16 01-key-run terminal]
+label: BEAT 1 · SAME KEY, TWICE
+text: One effect, eight tubs, and a replayed receipt
+notes: The book computes the key from the work id, the destination and the payload.
+lines: key ef150c9861df...
+lines: attempt 1 committed
+lines: attempt 2 replayed the saved receipt
+lines: ---
+lines: effects 1 stock 8
+title: Two attempts
+text: First commits, second replays.
+title: One effect
+text: Effects 1, stock 8.
+say: One effect and eight tubs. The retry did no harm.
+action: Recorded run: s01 cell 6
+text: recorded run on this Mac, s01 cell 6
+
+[17 01-bind terminal]
+label: BEAT 1 · THE KEY BINDS ITS PAYLOAD
+text: Same key, changed payload: refused
+notes: What if the retry carries a different order under the same key? Say sixty tubs instead of six.
+lines: refused: key cannot change its payload
+lines: effects 1 stock 8
+lines: ---
+lines: new key for the new payload: True
+title: Refused
+text: The key cannot change its payload.
+title: New payload, new key
+text: A changed order needs its own key.
+say: A different order is a different effect, so it gets a different key.
+action: Recorded run: s01 cell 7
+text: recorded run on this Mac, s01 cell 7
+
+[18 01-memory terminal]
+label: BEAT 1 · WHO REMEMBERS
+text: A fresh worker remembers nothing, and the receiver still answers
+notes: Here is the point of the beat. Watch where the memory lives.
+lines: worker remembers: False
+lines: receiver says it happened: True
+lines: ---
+lines: a retry now: replayed the saved receipt
+lines: effects 1 stock 8
+title: Two memories
+text: The worker has none. The receiver has it.
+title: A retry now
+text: Replayed, one effect.
+say: So a retry now replays the receipt. The receiver's record answers whether it happened, not the worker's memory.
+action: Recorded run: s01 cell 8
+text: recorded run on this Mac, s01 cell 8
+
+[19 01-break code]
+label: BEAT 1 · OUR CONSTRUCTION
+text: A key made fresh on every try is no key at all
+notes: Now a break that we built ourselves, not the book's code. Imagine a key made from the clock or a random value.
+title: New key each try
+text: A random value, drawn every attempt.
+say: This key comes from a random value drawn on every attempt. It looks like a key, but the retry makes a new one.
+text: New key each try
+icon: tool
+title: Stable key
+text: Derived from what does not change.
+say: The fix derives the key from the work id, the destination and the payload. Nothing in it changes between attempts.
+text: Stable key
+icon: tool
+
+[20 01-breakrun terminal]
+label: BEAT 1 · BOTH KEYS RUN
+text: The unstable key doubles the order, the stable one does not
+notes: Same fixture, same two attempts, two different keys.
+lines: attempt 1 key order-52e6b438
+lines: committed
+lines: attempt 2 key order-f2a74de4
+lines: committed
+lines: effects 2 stock 14
+lines: a key that changes is no key: our construction
+lines: ---
+lines: attempt 1 key ef150c9861df...
+lines: committed
+lines: attempt 2 key ef150c9861df...
+lines: replayed the saved receipt
+lines: effects 1 stock 8
+lines: this fixture is not proof of exactly-once delivery
+lines: for an arbitrary supplier
+title: Unstable key
+text: Two keys, two effects, fourteen tubs.
+title: Stable key
+text: One effect, eight tubs.
+say: With a stable key the second attempt replays. And this fixture is not a proof of exactly-once delivery for an arbitrary supplier.
+action: Recorded run: s01 cell 10, s01 cell 9
+text: recorded run on this Mac, s01 cell 10, s01 cell 9
+
+[21 01-decide question]
+label: BEAT 1 · DESIGN DECISION
+text: What belongs in the key, and what must stay out of it?
+notes: One design decision for you. What belongs in the key, and what must stay out of it? Tell me in the chat.
+
+[22 01-takeaway takeaway]
+label: BEAT 1 · TAKEAWAY
+text: Retry only what the receiver can recognize.
+notes: A stable key that binds its payload lets the receiver answer whether something happened. That works on our fixture, and we have not shown it for every supplier.
+
+[23 02-part section]
+label: BEAT 2 · THE LEASE
+text: A lease says who may write now. A fence enforces it.
+action: The book's real queue on SQLite. Logical time is injected, no clock is read.
+notes: Last beat the receiver learned to recognize a retry. Now we meet the other half of a crash, the old worker that comes back after someone replaced it.
+
+[24 02-morning question]
+label: BEAT 2 · THE MORNING
+text: The worker is slow, not dead, and a second worker starts. Who may write?
+notes: Picture Lucy's worker taking a long time on one job. It is slow, but it is not dead. The lease runs out, a second worker starts the same job, and then the first one wakes up. Both want to write the stock. Who may write, and who decides? Write it in the chat.
+
+[25 02-claim code]
+label: BEAT 2 · THE CLAIM
+text: Enqueue one job and claim it for ten units of time
+notes: This is the book's own queue, loaded from files we pinned by their hashes. We wrote none of it. The time is a number we hand in, so no clock is read.
+title: One job
+text: Lucy's queue admits it.
+say: Lucy enqueues one job. The queue admits it and the job waits for a worker.
+text: One job
+icon: tool
+title: Claim at zero
+text: ttl 10, at logical time 0.
+say: A worker claims it for ten units, at time zero. We pass the time in ourselves, so the run is the same every time.
+text: Claim at zero
+icon: tool
+
+[26 02-claimrun terminal]
+label: BEAT 2 · THE BOOK'S QUEUE
+text: The pins match, then the claim shows its generation and expiry
+notes: First we check that the seven files are exactly the ones we pinned. Then the worker claims the job and we read what the claim carries.
+lines: pins match: 7 files
+lines: book commit f7bf17fda8e4
+lines: ---
+lines: loaded: True
+lines: ---
+lines: time is injected: no clock is read
+lines: claimed at 0 by Lucy
+lines: generation 1 | ttl 10
+lines: expires at 10
+title: Pins match
+text: Seven pinned book files, checked.
+title: Loaded
+text: The queue functions are the book's.
+say: Then we load the worker file and take the queue out of it. Nothing here calls a supplier, a model or a key.
+title: The claim
+text: Generation 1, expires at 10.
+say: The claim says who holds the job, which generation this is, and when the lease ends. Generation one expires at time ten.
+action: Recorded run: s02 cell 1, s02 cell 2, s02 cell 3
+text: recorded run on this Mac, s02 cell 1, s02 cell 2, s02 cell 3
+
+[27 02-takeover terminal]
+label: BEAT 2 · EXPIRY AND TAKEOVER
+text: At time 11 the lease is gone and a replacement gets generation 2
+notes: The worker is slow. At time five the claim still holds. At time eleven the book's check refuses it, and a replacement worker steps in.
+lines: time 5 -> claim holds
+lines: time 11 -> refused
+lines: worker claim expired or superseded
+lines: ---
+lines: replacement owner: Lucy
+lines: generation 2 | expires 21
+lines: same label: True
+lines: same identity: False
+lines: ---
+lines: old identity: Lucy#1
+lines: new identity: Lucy#2
+title: Lease runs out
+text: Holds at 5, refused at 11.
+title: Same label, new number
+text: Lucy again, now generation 2.
+say: The replacement claims the job under the same owner label, Lucy. The label repeats, but the generation is now two.
+title: Identities differ
+text: Lucy#1 and Lucy#2.
+say: Underneath, the identity the queue checks is the label and the generation together. So the two workers look different to the queue.
+action: Recorded run: s02 cell 4, s02 cell 5
+text: recorded run on this Mac, s02 cell 4, s02 cell 5
+
+[28 02-stale terminal]
+label: BEAT 2 · THE STALE CLAIM
+text: Generation 1 is refused before any effect, generation 2 passes
+notes: Now the old worker wakes up at time twelve and wants to write. The check runs first, before anything is written.
+lines: old gen 1 -> refused before any effect
+lines: worker claim expired or superseded
+lines: ---
+lines: new gen 2 -> passes, lease until 21.0
+lines: refused: it is superseded. Dead? unknown.
+title: Old claim refused
+text: Refused before any effect.
+title: New claim passes
+text: Generation 2 may write.
+say: The new claim passes. And look at the last line. The fence knows the old claim is superseded. It does not know whether the old process is dead.
+action: Recorded run: s02 cell 6
+text: recorded run on this Mac, s02 cell 6
+
+[29 02-break code]
+label: BEAT 2 · OUR CONSTRUCTION
+text: A receiver that never checks the claim lets the stale worker write
+notes: Here is a break we built ourselves. It is our construction and it is not the book's. The book's lab takes the queue lock first and holds it across the receiver commit. Our trimmed version does the same, on a SQLite teaching receiver with fictional stock.
+title: No check
+text: It holds the lock and never asks.
+say: This receiver takes the lock and writes. It never asks whether the worker still holds the job.
+text: No check
+icon: tool
+title: One line
+text: Ask assert_current under the lock.
+say: The fix is one line. We ask the book's assert_current inside the same lock, before the receiver opens its transaction.
+text: One line
+icon: tool
+
+[30 02-breakrun terminal]
+label: BEAT 2 · NO FENCE
+text: The slow worker writes after takeover, then the new one writes too
+notes: Same scenario both times. Claim at zero, takeover at eleven, and then both workers try to write at time twelve. Stock starts at two tubs.
+lines: our construction: no fence
+lines: stock before: 2 tubs (+6 planned)
+lines: gen 1, slow -> wrote +6
+lines: stock 8
+lines: ---
+lines: gen 2 -> wrote +6
+lines: stock 14
+title: Stale write lands
+text: Generation 1 adds six tubs.
+title: And again
+text: One job, two writes.
+say: Then the new worker writes as well. The stock reads fourteen for one job, and nothing complained.
+action: Recorded run: s02 cell 9
+text: recorded run on this Mac, s02 cell 9
+
+[31 02-fixrun terminal]
+label: BEAT 2 · WITH THE FENCE
+text: The stale write is refused and only generation 2 adds six
+notes: Now the same scenario with the one line added.
+lines: with the fence
+lines: stock before: 2 tubs (+6 planned)
+lines: gen 1, slow -> refused
+lines: stock 2
+lines: ---
+lines: gen 2 -> wrote +6
+lines: stock 8
+lines: construction: not a proof about real suppliers
+title: Stale refused
+text: Stock stays at 2.
+title: Only the new writes
+text: Eight tubs, one write.
+say: The new worker writes once and the stock reads eight. This is a local fixture, so it shows the idea and proves nothing about a real supplier.
+action: Recorded run: s02 cell 10
+text: recorded run on this Mac, s02 cell 10
+
+[32 02-limits terminal]
+label: BEAT 2 · THE LIMITS
+text: Same owner label, new generation. A lease is not proof of death.
+notes: Two limits to keep in mind. The label alone cannot tell workers apart, and an expired lease says only that time passed.
+lines: same label: True
+lines: same identity: False
+lines: old identity: Lucy#1
+lines: new identity: Lucy#2
+lines: ---
+lines: refused: it is superseded. Dead? unknown.
+title: Label is not identity
+text: The generation tells them apart.
+title: Refused, not known
+text: The fence cannot see the old process.
+say: The old process may be asleep, slow or finished. The fence refuses it and does not know which. It also only protects writers that follow the protocol, so a writer that bypasses it is not stopped.
+action: Recorded run: s02 cell 5, s02 cell 6
+text: recorded run on this Mac, s02 cell 5, s02 cell 6
+
+[33 02-decide question]
+label: BEAT 2 · DESIGN DECISION
+text: What should the lease time be, and what does a ttl that is too short cost?
+notes: One design decision for you. How long should the lease be, and what does it cost if it is too short? Think about a healthy worker on a slow day. Tell me in the chat.
+
+[34 02-takeaway takeaway]
+label: BEAT 2 · TAKEAWAY
+text: A new generation fences the old worker. The fence refuses it and does not know if it died.
+notes: So a lease says who holds the job, and the generation lets the receiver refuse anyone older. It refuses before the effect, and that is the whole job.
+
+[35 03-part section]
+label: BEAT 3 · KILL IT FOR REAL
+text: Lucy's worker is killed at two exact points, six times
+action: Replay 6 recorded process kills, then repeat the two crash points in-process as our construction.
+notes: So far the worker has only been late or replaced. Now somebody killed it on purpose, in a lab, and wrote down what the receiver held.
+
+[36 03-morning question]
+label: BEAT 3 · THE MORNING
+text: Kill the worker before commit, then after commit. What is the stock each time?
+notes: Here is a question for your working time. The shop has two tubs of vanilla and the order adds six. Kill the worker before commit, then after commit. Write down what the receiver holds each time. You have a couple of minutes.
+
+[37 03-facts terminal]
+label: BEAT 3 · THE RECORDING
+text: A replay of six real kills, made earlier on this Mac
+notes: Nothing here is started or killed live. This is a recording that ProfRod's lab made earlier, and we read it back.
+lines: replay of a recorded run: 6 real process kills
+lines: made earlier, not live; nothing is started or killed here
+lines: ---
+lines: recorded (UTC): 2026-10-18T02:29:23Z
+lines: python: 3.12.13 on Darwin arm64
+lines: lab commit: ffcda0c7
+lines: runs recorded: 6
+title: Replay, not live
+text: Made earlier, nothing killed here.
+title: Recording facts
+text: Time, Python, platform, lab commit.
+say: The recording says when it was made, which Python ran it, and which commit of the lab. Six runs are in it.
+action: Recorded run: s03 cell 1
+text: recorded run on this Mac, s03 cell 1
+
+[38 03-table terminal]
+label: BEAT 3 · THE SIX RUNS
+text: Before commit leaves 0 effects and 2 tubs, after commit leaves 1 and 8
+notes: Each row is one run, built from the recording by code. Read the before column first, because it is the receiver right after the kill.
+lines: run phase     killed before  replay  after
+lines: 1   after     yes    1/8     yes     1/8
+lines: ---
+lines: 2   before    yes    0/2     no      1/8
+lines: 2   after     yes    1/8     yes     1/8
+lines: ---
+lines: 3   before    yes    0/2     no      1/8
+lines: 3   after     yes    1/8     yes     1/8
+lines: columns before and after are effects/tubs
+title: Before commit
+text: The kill leaves nothing behind.
+title: After commit
+text: The effect is already there.
+say: In the after commit rows the receiver already holds one effect and eight tubs. The replay column says yes, because the key was recognized.
+title: Same every time
+text: Three runs per point, same rows.
+say: Every run ends at one effect and eight tubs. The last line tells you how to read the columns.
+action: Recorded run: s03 cell 2
+text: recorded run on this Mac, s03 cell 2
+
+[39 03-checks terminal]
+label: BEAT 3 · THE CHECKS
+text: Six of six killed by SIGKILL, six of six ended with 1 effect and 8 tubs
+notes: Instead of trusting the table, we check the claims in code. All six children died to a SIGKILL, and the stale first generation was refused each time.
+lines: killed by SIGKILL: 6 of 6
+lines: stale generation 1 refused: 6 of 6
+lines: ended with 1 effect and 8 tubs: 6 of 6
+lines: ---
+lines: distinct results: 2 (one per crash point)
+lines: deterministic fixture: six is not a distribution
+title: Counted in code
+text: Killed, refused, ended right.
+title: Six is not a distribution
+text: Two distinct results, one per point.
+say: The six results come to just two distinct ones, one for each crash point. The fixture is deterministic, so six identical runs do not make a distribution.
+action: Recorded run: s03 cell 3
+text: recorded run on this Mac, s03 cell 3
+
+[40 03-points terminal]
+label: BEAT 3 · THE TWO POINTS
+text: One commit line separates a lost effect from a kept one
+notes: This is a trimmed excerpt of the lab's apply_once. It prints as text, and nothing runs against a process here.
+lines: excerpt of the lab's apply_once, trimmed:
+lines: remote.execute('BEGIN IMMEDIATE')
+lines: remote.execute('INSERT INTO effects ...')
+lines: remote.execute('UPDATE stock SET tubs=tubs+?')
+lines: ---
+lines: # kill point 1: before_commit
+lines: remote.commit()
+lines: # kill point 2: after_commit, queue not yet acknowledged
+lines: queue.execute("UPDATE work SET state='finished'")
+title: Before commit
+text: Open transaction, nothing durable.
+title: After commit
+text: Durable, but the queue is not told.
+say: After the second point the effect is durable. The worker just never told the queue, so the queue still thinks the work is open.
+action: Recorded run: s03 cell 4
+text: recorded run on this Mac, s03 cell 4
+
+[41 03-analog code]
+label: BEAT 3 · THE ANALOG
+text: Our construction: raise an exception at the same two points
+notes: Now we make the same two points ourselves, in one process. An exception stands in for the kill. The receiver is a teaching SQLite fixture with fictional stock.
+title: Key check
+text: Open, look up the key, apply if new.
+say: The worker opens a transaction and looks for the key. If the key is new, it adds the effect and the six tubs.
+text: Key check
+icon: tool
+title: Point one
+text: Raise before commit.
+say: The first exception comes while the transaction is still open. Closing the connection rolls it back.
+text: Point one
+icon: tool
+title: Point two
+text: Raise after commit.
+say: The second comes right after the commit. The effect is durable, and the queue never hears about it.
+text: Point two
+icon: tool
+
+[42 03-crash terminal]
+label: BEAT 3 · THE ANALOG RUN
+text: Our construction: before commit leaves 0 effects, after commit leaves 1
+notes: We run each point on a fresh receiver. This is an exception and not a process kill, and we say so again at the end.
+lines: before_commit: raised open transaction
+lines: receiver: 0 effects, 2 tubs
+lines: queue still says: claimed
+lines: ---
+lines: after_commit: raised committed
+lines: receiver: 1 effects, 8 tubs
+lines: queue still says: claimed
+title: Before commit
+text: Rolled back: 0 effects, 2 tubs.
+title: After commit
+text: Kept: 1 effect, 8 tubs.
+say: Here the receiver kept the effect, and the queue still says claimed. This matches the recording, and the queue's word alone would not tell us.
+action: Recorded run: s03 cell 7
+text: recorded run on this Mac, s03 cell 7
+
+[43 03-recover terminal]
+label: BEAT 3 · RECOVERY BY KEY
+text: Our construction: the same call with the same key ends at 1 effect, 8 tubs
+notes: Recovery is the same call again with the same key. The receiver decides what to do, so we never have to guess which point we crashed at.
+lines: before_commit: replayed False
+lines: receiver: 1 effects, 8 tubs, queue finished
+lines: ---
+lines: after_commit: replayed True
+lines: receiver: 1 effects, 8 tubs, queue finished
+title: After a rollback
+text: Applied once, queue finished.
+title: After a commit
+text: Recognized the key, no new tubs.
+say: After the commit the receiver recognized the key and replayed. There are still eight tubs, so the order was not added twice.
+action: Recorded run: s03 cell 8
+text: recorded run on this Mac, s03 cell 8
+
+[44 03-limits terminal]
+label: BEAT 3 · THE LIMITS
+text: An exception is not a process kill
+notes: Before we lean on this, here is what it does not show.
+lines: an exception is not a process kill
+lines: real kills: only in the recording
+lines: local SQLite fixture, fictional stock
+lines: ---
+lines: not proof of exactly-once for a supplier
+lines: not power-loss durability
+lines: not all failure cases
+title: Not a kill
+text: The real kills are only in the recording.
+title: Not a proof
+text: Exactly-once, power loss, other failures.
+say: This does not prove exactly-once for a real supplier. It does not test power loss, and it does not cover every way a worker can fail.
+action: Recorded run: s03 cell 9
+text: recorded run on this Mac, s03 cell 9
+
+[45 03-decide question]
+label: BEAT 3 · YOUR TURN
+text: What would you also test before trusting this recovery?
+notes: Your turn. We have six recorded kills and a matching analog. Write down what you would still test before trusting this with a real supplier.
+
+[46 03-takeaway takeaway]
+label: BEAT 3 · TAKEAWAY
+text: After a crash, ask the receiver, because the queue can say claimed either way
+notes: So the commit is the line that matters, and only the receiver knows which side of it we are on. A retry by key is safe from both sides.
+
+[47 04-part section]
+label: BEAT 4 · WHAT A SESSION KEEPS
+text: A hosted session keeps a dialogue, and that is all it keeps
+action: Replay saved items of two real hosted sessions, then ask what they can and cannot prove.
+notes: So far the memory sat in our own files. Now the work runs in a session the vendor keeps for us. Let's see what we get when we read it.
+
+[48 04-morning question]
+label: BEAT 4 · THE MORNING
+text: The connection dropped mid-turn. Do we resend the task?
+notes: Here is a small crisis. The helper runs in a hosted session, and our connection drops in the middle of a turn. Do you resend the task? Take a minute and write down your first move.
+
+[49 04-facts terminal]
+label: BEAT 4 · THE READ
+text: Two sessions, read by id, both idle
+notes: These are two real sessions from Tuesday 20, saved when we read them. This run is a replay and it calls nothing. Notice that we read by session id. We never create a new session.
+lines: replay of recorded reads: 2 real hosted sessions
+lines: made earlier, not live; key not used here
+lines: ---
+lines: run 2: status idle, 6 items
+lines: run 4: status idle, 8 items
+title: Replay, not live
+text: Recorded earlier, no key used.
+title: Status and items
+text: Read by id: idle, items counted.
+say: The status says idle and the items are counted by the code. That is the whole answer a read gives us, so it is where recovery starts.
+action: Recorded run: s04 cell 1
+text: recorded run on this Mac, s04 cell 1
+
+[50 04-items2 terminal]
+label: BEAT 4 · RUN 2 ITEMS
+text: Run 2 kept six items, in order
+notes: Here is what run two kept. It is a short conversation, and each item is a message or a tool call with its output.
+lines: run 2 items, in order:
+lines: 1 user message, input
+lines: 2 assistant message, commentary
+lines: 3 tool call and output, exit 0
+lines: ---
+lines: 4 assistant message, final_answer
+lines: 5 user message, input
+lines: 6 assistant message, final_answer
+title: First turn
+text: Asked, answered, ran a command.
+title: Second turn
+text: A follow-up and one answer.
+say: The second turn asks a follow-up question. The answer comes from the dialogue itself, with no new command.
+action: Recorded run: s04 cell 2
+text: recorded run on this Mac, s04 cell 2
+
+[51 04-items4 terminal]
+label: BEAT 4 · RUN 4 ITEMS
+text: Run 4 kept eight items, two commands, both exit zero
+notes: Run four has the same shape with one more command. This is the session whose file never appeared at the export, and its items look complete.
+lines: run 4 items, in order:
+lines: 1 user message, input
+lines: 2 assistant message, commentary
+lines: 3 tool call and output, exit 0
+lines: ---
+lines: 4 assistant message, final_answer
+lines: 5 user message, input
+lines: 6 assistant message, commentary
+lines: 7 tool call and output, exit 0
+lines: 8 assistant message, final_answer
+title: First turn
+text: Same first turn as run 2.
+title: Second turn
+text: A second command, exit zero.
+say: In the second turn the assistant runs a second command and it also exits with zero. Nothing in the items looks wrong.
+action: Recorded run: s04 cell 2
+text: recorded run on this Mac, s04 cell 2
+
+[52 04-messages terminal]
+label: BEAT 4 · THE MESSAGES
+text: The saved messages recover the dialogue, shortened to fit
+notes: The assistant's messages are saved too, and we shortened each one to fit the screen. They tell us what was said. They do not tell us where anything was written.
+lines: run 2 assistant:
+lines: I’ll write `{"stock":12}` to the requested...
+lines: Saved and read back...
+lines: The vanilla stock is 12 tubs.
+lines: ---
+lines: run 4 assistant:
+lines: I’ll write `{"stock":12}` to...
+lines: Saved and read back...
+lines: I’ll read the stored stock, then rewrite the...
+lines: The stored stock is **12 tubs**. Rewrote...
+title: Run 2 said
+text: The assistant's words, shortened.
+title: Run 4 said
+text: Same words, one more turn.
+say: Run four says the same kind of thing. The words read fine, and that is exactly why a saved message can fool us.
+action: Recorded run: s04 cell 3
+text: recorded run on this Mac, s04 cell 3
+
+[53 04-run4 terminal]
+label: BEAT 4 · RUN 4
+text: Complete items, and the file never appeared
+notes: Now the puzzle from Tuesday twenty. The items look complete, and yet the file never showed up at the export. We read the receipt for exactly what it says.
+lines: run 4 receipt failed: FileNotFoundError
+lines: No memory artifact from that completed turn
+lines: ---
+lines: run 4 items: 2 tool calls, exit codes [0, 0]
+lines: ---
+lines: run 2 export sha256: 35523d8f8121
+lines: run 4 export: none recorded
+lines: ---
+lines: why it was missing: unknown
+title: What failed
+text: The receipt names the error.
+title: The items
+text: Two commands, both exit zero.
+say: The items show two commands and both exited with zero. By the items alone, the work looks done.
+title: Run 2 vs run 4
+text: Run 2 has an export, run 4 none.
+say: Run two has an export with a hash. Run four has none recorded, so the two receipts differ.
+title: The reason
+text: Unknown.
+say: Why the file was missing is unknown. The receipt does not say, and we will not guess.
+action: Recorded run: s04 cell 5
+text: recorded run on this Mac, s04 cell 5
+
+[54 04-rule code]
+label: BEAT 4 · THE RULE
+text: True only from a receiver's durable record
+notes: This tiny rule is our construction. It answers one question: did the effect happen? The answer can only come from the receiver's own record.
+title: Not a record
+text: Anything else is False.
+say: If we are not handed a record at all, the answer is False. Saved items are not a record from the receiver.
+text: Not a record
+icon: tool
+title: Three checks
+text: Receiver, durable, one effect.
+say: A record counts only if it comes from the receiver, is durable, and shows at least one effect.
+text: Three checks
+icon: tool
+
+[55 04-verdict terminal]
+label: BEAT 4 · THE VERDICT
+text: For both hosted sessions the rule says False
+notes: We apply the rule to both sessions. A hosted session has no receiver record, so the rule has nothing to accept.
+lines: run 2 effect_verified: False
+lines: run 4 effect_verified: False
+lines: ---
+lines: saved items as record: False
+lines: a receiver's durable record: True
+title: Both sessions
+text: False: no receiver record exists.
+title: Items vs receiver
+text: Items give False, receiver gives True.
+say: Our construction hands the saved items to the rule, and it says False. A durable receiver record says True, and a hosted session never gives us one.
+action: Recorded run: s04 cell 7
+text: recorded run on this Mac, s04 cell 7
+
+[56 04-limits terminal]
+label: BEAT 4 · THE LIMITS
+text: No usage reported, cost unknown, erasure not verified
+notes: Before we leave, here is what we do not know. The receipts report no token usage, and we write not reported, never zero.
+lines: run 2 step 1 usage: not reported
+lines: run 2 step 3 usage: not reported
+lines: run 4 hosted rows saved: 0
+lines: run 4 usage: not reported
+lines: ---
+lines: items are from Tuesday 20's runs
+lines: no hosted session is called now
+lines: cost: unknown
+lines: ---
+lines: public API reported deleted: True
+lines: physical cleanup verified: False
+title: Usage
+text: Not reported, never zero.
+title: Today
+text: Old items, no call now, cost unknown.
+say: These items are from Tuesday twenty. We call no hosted session today, and the cost stays unknown.
+title: Deletion
+text: Reported, not verified.
+say: The public API reported the delete. Physical cleanup is not verified, so we do not say the data is erased.
+action: Recorded run: s04 cell 4, s04 cell 8
+text: recorded run on this Mac, s04 cell 4, s04 cell 8
+
+[57 04-decide question]
+label: BEAT 4 · YOUR DESIGN
+text: What would you store on your side to know a task's effect happened?
+notes: Here is your design question. A hosted task can change something outside the session. What would you store on your side so you can say whether that effect happened? Take a couple of minutes and write it down.
+
+[58 04-takeaway takeaway]
+label: BEAT 4 · TAKEAWAY
+text: After a drop, read the session. Ask the receiver whether it happened.
+notes: After a disconnect we read the session and its saved items, and we never resend. The items bring back the dialogue. The receiver's record tells us whether the effect happened.
+
+[59 05-part section]
+label: BEAT 5 · WHICH MEMORY SURVIVES
+text: After a crash, a timeout and a retry, which memory is still there?
+action: The whole table, every memory place, with the source of each cell.
+notes: We have a key, a lease and a fence. Now one table asks what each memory place holds after trouble.
+
+[60 05-morning question]
+label: BEAT 5 · THE MORNING
+text: The worker was killed. Which of Lucy's memories can you trust?
+notes: Lucy's worker was just killed. Of everything her shop remembers, which memories can you trust, and which can't tell you what happened?
+
+[61 05-table-a terminal]
+label: BEAT 5 · THE TABLE, FIRST HALF
+text: Three events for each memory place, and where each cell comes from
+notes: The measured part is replayed from the recording and starts nothing. Each cell ends in a letter that says where it comes from.
+lines: replay of a recorded run: 6 real process kills
+lines: made earlier, not live; nothing is started or killed here
+lines: 6 kills, effects after recovery: [1]
+lines: tubs after recovery: [8]
+lines: unkeyed receiver, 2 attempts: 2 effects
+lines: ---
+lines: place         crash      timeout    retry
+lines: parametric    kept E     kept E     no write E
+lines: context       lost E     lost E     rebuilt E
+lines: records       kept M     ask key R  once M
+lines: ---
+lines: episodic/sem  kept E     ask key R  needs key R
+lines: procedural    kept E     ask key R  needs key R
+title: Measured today
+text: Six recorded kills, one effect each.
+title: The first rows
+text: Records is measured: one effect, eight tubs.
+say: Records is the row we measured. After every kill, recovery left one effect and eight tubs.
+title: Earlier and ours
+text: The retry cell is our rule.
+say: Episodic and procedural come from earlier classes. Their retry cell is our rule.
+action: Recorded run: s05 cell 1, s05 cell 4
+text: recorded run on this Mac, s05 cell 1, s05 cell 4
+
+[62 05-table-b terminal]
+label: BEAT 5 · THE TABLE, SECOND HALF
+text: The hosted session keeps items, but items are not an effect record
+notes: The hosted row was measured from two recorded reads. Delegation and routing come from the earlier classes.
+lines: hosted        saved M    no proof M unsafe R
+lines: deleg shared  kept E     ask key R  needs key R
+lines: deleg private kept E     ask key R  needs key R
+lines: deleg sent    theirs E   theirs E   needs key R
+lines: routing       no store E no store E recompute E
+lines: ---
+lines: M = measured today (4 cells)
+lines: E = from earlier classes, not re-measured here (15 cells)
+lines: R = our rule (11 cells)
+lines: not a table of every failure, only these three
+title: Hosted, sent, routing
+text: Saved items, no proof of an effect.
+title: The sources
+text: Four measured cells, the rest earlier or ours.
+say: Only four cells are measured. The earlier ones were not run again, and the R cells are our rule.
+action: Recorded run: s05 cell 4, s05 cell 5
+text: recorded run on this Mac, s05 cell 4, s05 cell 5
+
+[63 05-rule code]
+label: BEAT 5 · THE RULE
+text: Retry only what you can recognize: kept, keyed and fenced
+notes: The R cells come from one small function. A place is safe to retry only if it can recognize a repeat.
+title: Kept and keyed
+text: It keeps the order and names each effect.
+say: The place has to keep what it was told, and each effect needs a stable key. Otherwise a repeat looks new.
+text: Kept and keyed
+icon: tool
+title: Fenced
+text: A stale writer is refused.
+say: A lease generation fences the old worker. Any missing piece makes the answer unsafe.
+text: Fenced
+icon: tool
+
+[64 05-break terminal]
+label: BEAT 5 · THE RULE, THEN A BREAK
+text: Records passes the rule. Our cache, with no key, does not.
+notes: First the rule on records. Then a break of our own, a cache that keeps and fences but gives each effect no identity.
+lines: our rule, applied to two rows above
+lines: records
+lines: crash   : kept
+lines: timeout : ask by key
+lines: retry   : safe
+lines: ---
+lines: our construction
+lines: cache
+lines: crash   : kept
+lines: timeout : unknown
+lines: retry   : unsafe
+lines: ---
+lines: timeout : ask by key
+lines: retry   : safe
+title: Records
+text: Kept, keyed, fenced: safe.
+title: A cache, no key
+text: Kept and fenced, yet unsafe.
+say: This cache cannot tell a repeat from a new order, so the rule says unsafe.
+title: One line, a key
+text: A key from operation and payload.
+say: One line adds a key. Now it can ask by key and retry is safe.
+action: Recorded run: s05 cell 7, s05 cell 8, s05 cell 9
+text: recorded run on this Mac, s05 cell 7, s05 cell 8, s05 cell 9
+
+[65 05-limits terminal]
+label: BEAT 5 · THE LIMITS
+text: What this table does not show
+notes: Before you try your own place, here is what this table cannot tell you.
+lines: - rule and properties are ours
+lines: - E rows are not re-measured today
+lines: - six kills, identical, not a distribution
+lines: - a fence refuses, it does not know a death
+lines: - a saved item is not an effect record
+title: Not shown
+text: Ours, old, and untested at the edges.
+action: Recorded run: s05 cell 10
+text: recorded run on this Mac, s05 cell 10
+
+[66 05-decide question]
+label: BEAT 5 · YOUR TURN
+text: Name a memory place of yours and fill its three cells with our rule
+notes: Now it's your turn, and you have about five minutes. Name a memory place of your own. Set the three properties as you believe they are for your tool. Predict the crash, timeout and retry cells before you run.
+
+[67 05-ref terminal]
+label: BEAT 5 · OUR REFERENCE RUN
+text: Our reference guesses for four places
+notes: Here are our guesses, which don't measure any real product, so check them against your own tool.
+lines: vector store
+lines: kept / unknown / retry unsafe
+lines: store + doc id + fence
+lines: kept / ask by key / retry safe
+title: Vector store, with a key
+text: Add a doc id and a fence.
+action: Recorded run: s05 cell 12
+text: recorded run on this Mac, s05 cell 12
+
+[68 05-takeaway takeaway]
+label: BEAT 5 · TAKEAWAY
+text: Retry only what you can recognize: a key, a lease generation, and the receiver's record.
+notes: If a place can't recognize a repeat, we don't retry it.
+
+[69 06-part section]
+label: BEAT 6 · THE MAP, CLOSED
+text: Let's close the map with every row taught
+action: The full table, an honest list of what we did not show, and the three tools.
+notes: We're at the end of the thread, so let's close the map. Every row has been taught now. I want to say plainly which rows we measured and which we only built.
+
+[70 06-decide question]
+label: BEAT 6 · YOU DECIDE
+text: Which of today's four rows rests on the least?
+notes: Before I show the table, look back at today. Which of the four new rows rests on the least? Type your pick in the chat, and say what you would add to trust it.
+
+[71 06-map terminal]
+label: BEAT 6 · THE MAP
+text: Earlier rows, then this thread's rows
+notes: Here's the table. The first four rows are summaries we wrote by hand from earlier classes, so nothing about them was re-measured today.
+lines: from earlier classes, not re-measured here
+lines: context: cut when full, a rule was lost
+lines: records: Lucy's file survived reopen
+lines: episodic: retrieval can miss a changed value
+lines: hosted: worked once, export missed once
+lines: ---
+lines: this thread
+lines: calibration: 24 recorded answers, class 3
+lines: routing: 16 recorded answers, class 4
+title: Earlier rows
+text: Hand-written, not re-measured here
+title: This thread
+text: Calibration and routing, authored items
+say: Calibration rests on twenty four recorded answers and routing on sixteen. We wrote those items ourselves, so they are not rates.
+action: Recorded run: s06 cell 1
+text: recorded run on this Mac, s06 cell 1
+
+[72 06-today terminal]
+label: BEAT 6 · TODAY'S ROWS
+text: The four rows we taught today
+notes: Now today's four rows. Each one says what it rests on, and none of them is a guarantee.
+lines: today
+lines: retry: stable key at the receiver
+lines: worker: lease generation fence
+lines: crash: 6 recorded kills, identical
+lines: hosted session: saved items, not receipts
+title: Today's rows
+text: Key, fence, kills, saved items
+action: Recorded run: s06 cell 1
+text: recorded run on this Mac, s06 cell 1
+
+[73 06-notshown terminal]
+label: BEAT 6 · WHAT WE DID NOT SHOW
+text: Six things this thread did not show
+notes: An honest table includes the list of what we did not show. I'd rather you hear it from me than find it later.
+lines: this thread did not show
+lines: - no distributed exactly-once delivery
+lines: - no power loss, only a killed process
+lines: - six identical kills are not a distribution
+lines: ---
+lines: - 24 and 16 authored items are not rates
+lines: - no live hosted session in class
+lines: - bars, allowlists and counters are ours
+lines: ---
+lines: homework
+lines: make the key unstable, remove the fence,
+lines: predict, then run the Chapter 12 and 13 code
+title: Not shown
+text: No exactly-once, no power loss
+title: Not rates
+text: Authored items, no live session
+say: Twenty four and sixteen authored items are not rates, and no live hosted session ran in class. Bars, allowlists and counters are ours.
+title: Homework
+text: Break the key and the fence, predict, run
+say: For homework, make the key unstable and remove the fence check. Write down what you expect, then run the Chapter twelve and thirteen code. The gap is the lesson.
+action: Recorded run: s06 cell 2
+text: recorded run on this Mac, s06 cell 2
+
+[74 06-takeaway takeaway]
+label: TAKE IT WITH YOU
+text: A key, a lease, a fence. The receiver is the memory of what happened.
+notes: If you keep one thing, keep these three tools. A key lets the receiver recognize a repeat. A lease says who may work now. A fence refuses the worker whose time ran out. Together they make the receiver the memory of what happened.
+
+[75 06-community cta]
+label: KEEP BUILDING
+text: Post your broken key, your prediction and what you saw
+action: profrod.ai/community
+notes: Post what you broke, what you predicted and what the run showed in the community. I'd like to see where your guess was off.
+
+[76 06-outro outro]
+label: THANK YOU
+text: Thank you
+lines: profrod.ai/book
+lines: profrod.ai/community
+action: Memory that survives failure
+notes: Thank you all for building this with me, class after class. Keep the book open and keep breaking things on purpose. It was a pleasure.

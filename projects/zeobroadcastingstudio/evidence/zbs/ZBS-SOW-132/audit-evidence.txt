@@ -1,0 +1,15 @@
+ZBS-SOW-132 audit evidence: studio engine at main 99965590 (rodriveracom/zeobroadcastingstudio), read-only, 2026-10-12.
+Clone: /Volumes/ZeoWork/tmp/zbs/studio-publish, detached at origin/main.
+
+R1 prompts:   grep -rn -E "readline|createInterface|prompt\(|confirm\(|read -p|input\(" scripts server | grep -v test  -> no matches
+              human steps: scripts/yt.mjs:53-58 (yt-auth opens Google consent in a browser); Makefile:72 (screensaver-release asks the key password)
+R2 json:      no CLI takes --json. content:lint writes --out report.json (scripts/editorial/review.mjs:9); the controller API answers JSON without a schema id (server/live.ts:141 /api/health)
+R3 exits:     die() exits 1 for every failure: scripts/yt.mjs:35, scripts/cuts.mjs:19, scripts/content/link.mjs:29, scripts/deploy/studio.sh:23 (REFUSED = 1)
+              usage = 2 in class-ready.mjs:40, name-check.mjs:73, thumbnails/run.mjs:140; pin-status.mjs:59 uses 2 for "missing". Nothing documents the set.
+R4 catalogue: make help (Makefile:11-12) is human text only; it and make start/stop/status/report/load/director name port 4310 (6 lines), while the studio serves on 4397
+R5 wait:      post-production queued through the Director goes to /api/post/jobs (server/post-jobs.ts:53); results arrive by SSE or polling, no wait. The CLI path (scripts/post/post.mjs) blocks and exits with its own code.
+R6 doctor:    grep -rln doctor scripts server Makefile -> none. Partial checks: scripts/deploy/studio.sh --check, scripts/deploy/class-ready.mjs, scripts/content/pin-status.mjs
+R7 errors:    some name the fix (pin-status.mjs:59 "run make content"; post-jobs.ts:96 "The studio restarted during this job. Start it again."); most are a bare "✗ <msg>"
+R8 idempotent: cuts is a dry run unless run=1 (scripts/cuts.mjs:75); make content refuses to overwrite real folders (Makefile:16); post jobs running at a restart are marked failed, not resumed (server/post-jobs.ts:96); studio.env written with set -C (SOW-121)
+R9 AGENTS.md: present at root; it holds the content rules, the skills order and make verify, but no product summary, no five main commands and no main-job walkthrough
+R10 gate:     make verify = make check + build + test:built (Makefile:40-45); make check fetches (pin-status --fetch, Makefile:42) unless CONTENT_OFFLINE=1; no committed pre-push hook (no .githooks, core.hooksPath unset)

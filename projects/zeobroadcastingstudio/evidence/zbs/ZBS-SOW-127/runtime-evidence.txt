@@ -1,0 +1,29 @@
+# ZBS-SOW-127 evidence: what the studio needs at run time (studio main 5871f28c), 2026-10-10
+
+## server paths resolved from the checkout root (server/live.ts: root = dist-server/..)
+14:resolve(root, 'data/thumbnails'
+21:resolve(root, 'runner.lock'
+27:resolve(root, 'dist'
+29:resolve(o.root, 'data'
+29:resolve(root, 'dist-server/bake-bed.mjs'
+29:resolve(root, 'vendor/ducktyper/content/music'
+32:resolve(o.root, 'scripts/yt.mjs'
+33:resolve(root, 'dist/audio'
+35:resolve(root, 'data'
+60:resolve(o.root, 'scripts/post/post.mjs'
+66:resolve(root, 'jobs'
+
+## /api/health today (no build or release id)
+5871f28c:server/live.ts:141:    if (req.method === 'GET' && path === '/api/health') { json(200, { owner: process.env.BROADCAST_OWNER || '', pid: process.pid, episode: state.episode.id }); return; }
+
+## the bed bake reads vendored music, not studio content
+5871f28c:server/bed.ts:29:  const dir = resolve(dataDir, 'beds'), contentDir = resolve(root, 'vendor/ducktyper/content/music'), baker = resolve(root, 'dist-server/bake-bed.mjs');
+
+## today's deploy (scripts/deploy/studio.sh): runs from the operator's serving checkout
+5871f28c:scripts/deploy/studio.sh:36:git -C .content fetch -q --prune origin
+5871f28c:scripts/deploy/studio.sh:56:node scripts/content/link.mjs --live
+5871f28c:scripts/deploy/studio.sh:62:tmux new-session -d -s "$session" "cd '$here' && set -a && . data/studio.env && set +a && node dist-server/live.mjs 2>&1 | tee -a '$log'"
+
+## mail
+in:  msg-architect-release-principle-zbs (file ONE short SOW with the release plan, built on ZEOCORE-SOW-14)
+ref: ZEOCORE-SOW-14 draft, org PR #813 (records/zeocore-sow14-unified-release), rev e
