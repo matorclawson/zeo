@@ -1,0 +1,62 @@
+{
+  "sow": "zeoreviewer-SOW-01 / zeointegrations-SOW-02 rev21",
+  "issued_at": "2026-10-26T18:15:21Z",
+  "state": "SOURCE_APPROVE_BOTH_FINDINGS_CLOSED_MERGE_HOLDS_REMAIN",
+  "repo": "zeroemployeeorg/zeointegrations",
+  "pr": 16,
+  "head": "df1790a7526e7938bed6c2efb9b2d1a2649b362d",
+  "tree": "0a1f94f0b9410aa39c48c6db649f84a5b6839fd4",
+  "base": "3de3e0b255c541afa3f5cebe7054d007fe750666",
+  "scope": "Eight admitted paths: two retired workflow/docs deletions, six current postimages independently Gitblob verified/read, release-only Hatchling closure; runtime SDK pins unchanged.",
+  "findings_closed": [
+    {
+      "id": "ZI-PUBLISH-CONCURRENT-VERSION-01",
+      "evidence": "Whole-workflow static concurrency group spans build/decision/upload; cancel-in-progress false; individual-file skip-existing false. Independent build-job hash outputs checked before receipt/remote decision. A second different same-version pair conflicts, never fills another build partial release."
+    },
+    {
+      "id": "ZI-PUBLISH-PARTIAL-VERSION-02",
+      "evidence": "published_matches requires correct project/version, exactly two expected filenames, both matching SHA256. Fake controls cover wheel only, sdist only, unrelated filename, wrong version, wrong project and digest conflict; complete identical pair skips, 404 publishes, service errors refuse. Sequential same-version/interrupted-upload test exercises pure decision behavior; concurrency wiring independently statically inspected, not a real hosted interleaving test."
+    }
+  ],
+  "workflow": "Push main only; hosted ubuntu24.04 performs locked toolchain installation, source-archive double build/installed-wheel import, artifact transfer/hash check, metadata decision and OIDC upload only. No repository tests or secret references. Checkout credentials not persisted; contents read; id-token write confined to environment pypi publisher job. Actions pinned. Normal source gates remain ENG. Bootstrap explicitly supersedes old blank environment, conditions retired HubSpot trust removal on actual account state, and preserves main-only policy until trust revoked.",
+  "gate": {
+    "raw_sha256": "03d64d0c3141bb478d1342dcbaed406331c257d5df73ec0d6842fbeada41b264",
+    "raw_bytes": 37674,
+    "host": "ENG-UK-0006",
+    "start": "2026-10-26T18:05:50.802216Z",
+    "finish": "2026-10-26T18:06:15.835638Z",
+    "head": "df1790a7526e7938bed6c2efb9b2d1a2649b362d",
+    "dirty_before_after": [
+      0,
+      0
+    ],
+    "exit": 0,
+    "observed": "Original log hash/identity/clean/terminal checked, actual3.14 and3.12 provider1317/root15/installed4, floor0, legacy34/32/33, bare15. Actual two hatch builds shown; receipt says identical; source build code compares exact pairs before writing receipt. Binary hashes unchanged in frames. No reviewer execution.",
+    "receipt": {
+      "repository": "zeroemployeeorg/zeointegrations",
+      "commit": "df1790a7526e7938bed6c2efb9b2d1a2649b362d",
+      "tree": "0a1f94f0b9410aa39c48c6db649f84a5b6839fd4",
+      "project": "zeo-integrations",
+      "version": "0.1.0",
+      "source_date_epoch": "1793037830",
+      "lock_sha256": "61dc45b24e0a49adae10245c0d089ef26444365c7679a0560a6769be1cf3d5e8",
+      "python": "3.14.3 (main, Mar 25 2026, 03:28:18) [Clang 22.1.1 ]",
+      "uv": "uv 0.12.2 (46ead6098 2026-08-05 aarch64-apple-darwin)",
+      "repeated_builds_identical": true,
+      "artifacts": {
+        "zeo_integrations-0.1.0-py3-none-any.whl": "4be722b7105abf93c1e5e104e6a43ec2f42443dbbf31b732a94f5ea32ef7824b",
+        "zeo_integrations-0.1.0.tar.gz": "9cd722cf6990dfcab995a59c7e4b3b224ca1aa8929688442425660505ffc8c23"
+      }
+    },
+    "independent_check": "Receipt head/tree and uv.lock SHA256 match verified current source; emitted wheel/sdist job outputs equal receipt. Built private artifact bytes not rehashed by reviewer; reported hashes attributed to producer receipt."
+  },
+  "api": "Actual OPEN/non-draft/samehead re-read; one GitHub smoke check SUCCESS, no commit statuses",
+  "merge_holds": {
+    "required": true,
+    "authority": "Actual Architect msg-architect-20261026T181239Z-9a46f5",
+    "environment": "Independent read-only API: pypi exists, protection_rules [], deployment_branch_policy null; deployment-branch-policies HTTP404. Operator admin must configure custom policy with exactly one Branch main rule and no reviewers/wait/secrets; owner must read back before merge.",
+    "workflows_permission": "Normal merger Workflows permission remains operator-owned prerequisite; not independently established by reviewer.",
+    "verdict_boundary": "Source approval does not clear either hold. No signature/integration until both prerequisites actually established; no new per-release manual approval."
+  },
+  "boundary": "No reviewer source/test/build/gate/real PyPI API/upload/enrollment/account/settings action. No hosted run, installed consumer or publication acceptance inferred. Existing one-time operator page carries admin needs, no duplicate approval campaign. Old bb988 preliminary findings now closed only for this exact repaired head."
+}
