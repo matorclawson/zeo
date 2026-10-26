@@ -1,0 +1,168 @@
+{
+  "sow": "dt-comic-slides-SOW-01",
+  "cutoff": "2026-10-26T17:51:26.393719+00:00",
+  "head": "75369045117e4bd7de455b99261cdc2b04254904",
+  "tree": "e03d9a3069c4897f00dfbbccdee1675029465aa2",
+  "base": "8721d63b971a56d180097faaa240dad5812de190",
+  "changed_paths": {
+    "packages/cli/tests/host-lock-marker.test.ts": "44c2f4f2a2db354d2a720a7d07cb5223309c9b42",
+    "packages/render-cli/src/observation-frames.mjs": "a5493277c05bce395e4d98c5103ad8a9b2ecf38d"
+  },
+  "commits": [
+    "commit 8f88f26e65c33dcf89312de04cb2cce4a9e6ff9c\nAuthor: Mator Clawson <mator@aiautomators.club>\nCommit: Mator Clawson <mator@aiautomators.club>\n\n    Keep sparse observation frame extraction compatible with FFmpeg 9\n    \n    sow: dt-comic-slides-SOW-01\n    \n    Use the existing fps_mode passthrough API to preserve selected frame identity, order, count and pixels. Existing sparse-frame and observation-packet tests remain unchanged. Receiving scope: dt-animationstudio-SOW-01; Architect msg-architect-20261026T172157Z-6efb3c. WIP backup only; ENG qualification follows.",
+    "commit 75369045117e4bd7de455b99261cdc2b04254904\nAuthor: Mator Clawson <mator@aiautomators.club>\nCommit: Mator Clawson <mator@aiautomators.club>\n\n    Reuse DuckTyper marker fixture readiness repair and prove cleanup\n    \n    sow: dt-comic-slides-SOW-01\n    \n    Original-author: DuckTyper native01a101c7-a342-7001-9465-c67760e0c933. Reuse preserved 5522-byte patch SHA256 83859039334cbe7f1d0a22318238096d99226fac899bf1828537ecbff7177547 from source aed306c5c2f74b795c9059f50b0fa52aab6079ef; initial reused postimage 6c6bb9a107753b7b5c4caa92a6692d3aefd9897e. Add real owned-holder cleanup checks for consuming assertion failure and readiness timeout. Preserve all existing marker diagnostic assertions and production ownership guards. Delegation: Architect msg-architect-20261026T172157Z-6efb3c / receiving dt-animationstudio-SOW-01. WIP backup only; focused and full ENG qualification follows."
+  ],
+  "owner_patch_sha256": "83859039334cbe7f1d0a22318238096d99226fac899bf1828537ecbff7177547",
+  "initial_reuse_postimage": "6c6bb9a107753b7b5c4caa92a6692d3aefd9897e",
+  "assertions": "Existing marker diagnostic expectations retained; owned cleanup failure/timeout tests added; production guard/Makefile untouched; observation-frame and packet pixel tests untouched.",
+  "normal_branch": "dt-comic-slides-maintainer/comic-baseline-ffmpeg-marker-20261026",
+  "source_publication": "Verified exact normal branch head on own fork; review/merge pending.",
+  "qualification": {
+    "schema": "ducktyper-push-gate/v1",
+    "key": "fc4af1182ca0d5af59195ef94b50a90bafae43b3634287e84361a2ac6cdd02d6",
+    "inputs": {
+      "commit": "75369045117e4bd7de455b99261cdc2b04254904",
+      "tree": "e03d9a3069c4897f00dfbbccdee1675029465aa2",
+      "lintBase": null,
+      "gate": {
+        "name": "verify",
+        "version": "f042949e4310406895d3c15a59e95dbe4df009db2827b769ebef89c89dac7543"
+      },
+      "environment": {
+        "node": "v24.22.1",
+        "npm": "11.19.1",
+        "platform": "darwin",
+        "arch": "arm64",
+        "osRelease": "27.0.0",
+        "envFile": "a4a536565effdeea2fd4f3f13a64c3d5c64a2b18bdcae2bdc9dc141aeafd742f",
+        "mediaRoot": "/Users/rodbot/zeo/media-vault"
+      }
+    },
+    "gateFiles": {
+      ".husky/pre-push": "f54d435cee3db8b4c10afee4aed302303783447c5b90bfe7d22383cbd2a937e1",
+      ".husky/pre-push.mjs": "8ff36d63950fe1e880898b30c77436539bfd00d4fbdd540c51e25542a5bc9fe6",
+      "packages/cli/src/ops/gates/push-gate.ts": "fa2688f1c2daf0dcc979f746486c6bb5ca1b07a3340e6b75e088c67cd8ae34c1",
+      "packages/cli/src/ops/gates/dependency-tree.ts": "ca11ba32f2da33ea470db3f68d63e9f225bd49ca5c440f0ffddbe10c881d4379"
+    },
+    "result": "pass",
+    "failedStep": null,
+    "steps": [
+      {
+        "name": "link-media",
+        "argv": [
+          "node",
+          "packages/cli/bin/dt.mjs",
+          "link-media"
+        ],
+        "exitCode": 0,
+        "signal": null,
+        "ms": 1154,
+        "setup": true
+      },
+      {
+        "name": "link-fonts",
+        "argv": [
+          "node",
+          "packages/cli/bin/dt.mjs",
+          "link-fonts"
+        ],
+        "exitCode": 0,
+        "signal": null,
+        "ms": 813,
+        "setup": true
+      },
+      {
+        "name": "make-verify",
+        "argv": [
+          "make",
+          "--no-print-directory",
+          "verify"
+        ],
+        "exitCode": 0,
+        "signal": null,
+        "ms": 964920
+      }
+    ],
+    "checkout": {
+      "path": "/Users/rodbot/zeo/seat-gates/dt-comic-slides-maintainer/baseline-7536-gate/trees/75369045117e-3268-mvpjb6h2",
+      "cleanBeforeGate": true,
+      "head": "75369045117e4bd7de455b99261cdc2b04254904"
+    },
+    "deps": {
+      "key": "38e563ced3695a5d24d21ea093b9765a",
+      "mode": "npm-ci",
+      "ms": 50258
+    },
+    "startedAt": "2026-10-26T17:32:31.223Z",
+    "finishedAt": "2026-10-26T17:49:30.411Z",
+    "durationMs": 1019188,
+    "load": {
+      "start": {
+        "load": [
+          8.81,
+          6.04,
+          6.25
+        ],
+        "cores": 16
+      },
+      "end": {
+        "load": [
+          6.22,
+          6.09,
+          6.27
+        ],
+        "cores": 16
+      }
+    },
+    "host": "ENG-UK-0006",
+    "pushedFrom": {
+      "cwd": "/Users/rodbot/zeo/seat-gates/dt-comic-slides-maintainer/baseline-7536",
+      "head": "75369045117e4bd7de455b99261cdc2b04254904",
+      "dirtyEntries": 0
+    }
+  },
+  "receipt": {
+    "sow": "dt-comic-slides-SOW-01",
+    "host": "ENG-UK-0006",
+    "started_epoch": 1793035922.296891,
+    "stage": "terminal",
+    "reason": null,
+    "peak_rss_bytes": 3816079360,
+    "peak_descendants": 26,
+    "peak_disk_bytes": 12081246208,
+    "pid": 95182,
+    "pgid": 95182,
+    "tmpdir": "/tmp/dtcs-zm946ofk",
+    "elapsed_seconds": 1057.5032606250024,
+    "current_rss_bytes": 321290240,
+    "current_descendants": 9,
+    "sampled_pids": [
+      2875,
+      2878,
+      2881,
+      3027,
+      3043,
+      3074,
+      3178,
+      3268,
+      58444,
+      95182
+    ],
+    "output_bytes": 6168576,
+    "exit": 0,
+    "remaining_owned_group_pids": [],
+    "log_bytes": 197245,
+    "log_sha256": "f3919dfd6a90909346eb8d22c604548456b0e8c4470f3c0ec97fd6f855f43960",
+    "cleanup": "TMPDIR retained until owned group absence verified; cleanup cannot erase receipt"
+  },
+  "artifacts": {
+    "baseline-7536-focused-normal-push-after-recovery.log": {
+      "bytes": 197245,
+      "sha256": "f3919dfd6a90909346eb8d22c604548456b0e8c4470f3c0ec97fd6f855f43960"
+    },
+    "baseline7536-normal-isolated-gate-verdict.json": {
+      "bytes": 2706,
+      "sha256": "4aa85246740a5817aa7aca625e95128fc2034242ea1ce3e98a600f52a16d87c1"
+    }
+  }
+}
