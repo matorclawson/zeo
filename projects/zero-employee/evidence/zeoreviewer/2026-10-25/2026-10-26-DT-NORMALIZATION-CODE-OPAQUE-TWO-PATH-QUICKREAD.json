@@ -1,0 +1,23 @@
+{
+  "sow": "zeoreviewer-SOW-01 / dt-library-SOW-01 rev24",
+  "issued_at": "2026-10-26T18:36:36Z",
+  "state": "BOUNDED_STATIC_QUICKREAD_NO_BLOCKER_NOT_QUALIFIED",
+  "base": "fb4bbc62abe0aa76d13b5208c4e80c058ff235d4",
+  "patch": {
+    "path": "/Volumes/ZeoWork02/rodbot/dt-library/private-evidence/rasa-six-20261026/normalization-code-opaque-two-path-repair.patch",
+    "bytes": 1737,
+    "sha256": "feace4085f5fb5f841b1c54657e6e1ecdd84306065923539fd56e0fc66b51804"
+  },
+  "changed_paths": [
+    "tests/test_public_page_normalization.py",
+    "tools/mutation_check.py"
+  ],
+  "preimages": {
+    "test": "e24348d37be7bb9a78ddada988449fa68412ce37",
+    "mutation": "aa662189c7d57a0aeae9d7af612bbb120e5e5297"
+  },
+  "verification": "Read exact patch; Git show immutable fb4 preimages independently hashed equal patch index prefixes. Owner current working tree already contains exactly this two-file diff (13 insertions/3 deletions), reverse-apply check succeeds; no source edits by reviewer. Original normalizer starttag protection and unchanged mutant replacement read.",
+  "assessment": "New named test directly asserts normalizer returns exact original bytes and receipt.counts empty for inline/fenced/indented span markup. Existing normalization_code_opaque still replaces only if self.protected(start) with if False. Rebinding intended target to this exact test addresses missing semantic oracle: mutated opening span is removed/receipt increments, so equality/count assertions should fail. No production normalizer/scanner/mutant/harness/timeout/rules change; no static blocker.",
+  "proof_required": "Static expectation only, not executed result. Existing bounded ENG baseline must PASS and unchanged mutant must fail specifically in test_markup_inside_code_is_preserved_byte_for_byte via byte-preservation assertion (not setup/import/error or unrelated test). Then exact corrected committed head/tree needs entire fresh baseline/all432 healthy gate under current owner dispatch/capacity; old396 partial run remains failed. Lastreportedload12.96 is owner observation, not current admission.",
+  "boundary": "No reviewer Python/source/tests/build/gate execution, commit/source PR/whole qualification/admission/nativecampaign/approval granted by this quick-read. No new host allocation or timer. Existing issuer/Scheduler authority governs work."
+}
