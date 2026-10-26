@@ -1,0 +1,304 @@
+{
+  "sow": "zeo-rt-review-SOW-02 rev3 / Seats01rev4 / Runtime715rev43",
+  "reviewer_candidate_execution": "NONE",
+  "seats01": {
+    "disposition": "PREPARED_SOURCE_AND_FIVE_OVERLAY_INTEGRITY_AGREE_NOT_EXECUTED_OR_ADMITTED",
+    "head": "f3d72cd807ca7c2b7efd501d8e56bf2c9d31a491",
+    "tree": "bbdf42245aa398462d52a75c405e0ad5cfefdd2d",
+    "base": "482801237e5f1901ca7af9565c14b95c1b7f3434",
+    "manifest": {
+      "path": "/Volumes/ZeoWork/zeo-rt-seats/evidence/digest-20261025-early/seats01-f3d72cd8-complete-source-manifest.json",
+      "bytes": 269011,
+      "sha256": "83cb1b9f317182efaa0b0fa71ea3b1085040115a90e03f52a99b3a33ff95d696"
+    },
+    "bundle": {
+      "path": "seats01-f3d72cd8-from482.REF.bundle",
+      "bytes": 58848,
+      "sha256": "c3eac460e0d58ac715e0831ecece9ad8cd2ead64930b747c2805fac22bdac7e8",
+      "prerequisite": "482801237e5f1901ca7af9565c14b95c1b7f3434"
+    },
+    "overlays": {
+      "path": "/Volumes/ZeoWork/zeo-rt-seats/evidence/digest-20261025-early/seats01-f3d72cd8-five-mutant-overlays.json",
+      "bytes": 4698,
+      "sha256": "e3e1057c7dd6adab52a7772c563c019cd488aecee182b1c3637acd81de4f3943",
+      "cases": [
+        {
+          "id": "engine-peer-validity",
+          "path": "internal/lifecycle/onboarding_engine.go",
+          "before": "if !e.initiatingPeer().valid(){return refuse(&OnboardingFailure{Code:\"insufficient_authority\"},false)}",
+          "after": "",
+          "test": "TestOnboardingCallerAuthenticationRequiredBeforeJournalOrOwnerEffects/missing-kernel-peer",
+          "oracle": "refused caller crossed journal/effect boundary",
+          "preimage_sha256": "32a95a8dfb3af735edae582d17560b77bbf2c52c73a324eeb7d8e7d35f22420d",
+          "postimage_sha256": "95738def95594651e609f451105b857a8046527cad4361605695fcb4b8354987",
+          "postimage_bytes": 15479,
+          "status": "PREPARED_NOT_RUN",
+          "execution": "Only isolated admitted worker overlay; pristine baseline first, intended assertion required (no compile/setup/timeout kill), exact restore then pass; never publish mutant"
+        },
+        {
+          "id": "journal-initiator-comparison",
+          "path": "internal/lifecycle/onboarding_store.go",
+          "before": "if record.Initiator!=authorization.Initiator{return OnboardingRecord{},ErrOnboardingInitiatorChanged}",
+          "after": "",
+          "test": "TestOnboardingJournalPinsAuthenticatedInitiatorAndFirstKernelObservation",
+          "oracle": "different authenticated initiator resumed",
+          "preimage_sha256": "7a65d6673b8827c0c3623ab34b21bcafa52482950fabaea83e661ca9ba868246",
+          "postimage_sha256": "7d109d0d492be78bfc9782261a3b1fd22f723cf70861108446d2590184972415",
+          "postimage_bytes": 16755,
+          "status": "PREPARED_NOT_RUN",
+          "execution": "Only isolated admitted worker overlay; pristine baseline first, intended assertion required (no compile/setup/timeout kill), exact restore then pass; never publish mutant"
+        },
+        {
+          "id": "zero-peer-begin",
+          "path": "internal/lifecycle/onboarding_store.go",
+          "before": "if !peer.valid(){return OnboardingRecord{},errors.New(\"onboarding.initiating_peer_invalid\")}",
+          "after": "",
+          "test": "TestOnboardingZeroPeerRefusesBeforeStoreMutation",
+          "oracle": "zero peer reached journal creation",
+          "preimage_sha256": "7a65d6673b8827c0c3623ab34b21bcafa52482950fabaea83e661ca9ba868246",
+          "postimage_sha256": "52f7b0a8f534ee08cc080b611cdae22410de017ca619827a78b1f19d33aa144d",
+          "postimage_bytes": 16764,
+          "status": "PREPARED_NOT_RUN",
+          "execution": "Only isolated admitted worker overlay; pristine baseline first, intended assertion required (no compile/setup/timeout kill), exact restore then pass; never publish mutant"
+        },
+        {
+          "id": "pending-registration-promotion",
+          "path": "internal/lifecycle/onboarding_engine.go",
+          "before": "if fact.State==\"PENDING\"{allVerified=false;continue}",
+          "after": "if fact.State==\"PENDING\"{continue}",
+          "test": "TestOnboardingRegistrationModelRequiresEveryCurrentOwnerReadback",
+          "oracle": "model readiness skipped owner/fixture requirements",
+          "preimage_sha256": "32a95a8dfb3af735edae582d17560b77bbf2c52c73a324eeb7d8e7d35f22420d",
+          "postimage_sha256": "6d0a47f591e903e8b8550fa45e275564692a3575ca1b19f6c4f9a1af73debb5a",
+          "postimage_bytes": 15563,
+          "status": "PREPARED_NOT_RUN",
+          "execution": "Only isolated admitted worker overlay; pristine baseline first, intended assertion required (no compile/setup/timeout kill), exact restore then pass; never publish mutant"
+        },
+        {
+          "id": "original-dispatch-lock",
+          "path": "internal/lifecycle/onboarding_engine.go",
+          "before": "releaseDispatch,lockErr:=e.Store.lockOnboardingOperation(ctx,spec)\n if lockErr!=nil{return refuse(&OnboardingFailure{Code:\"reconciliation_required\"},true)}\n defer releaseDispatch()",
+          "after": "",
+          "test": "TestOnboardingEngineSerializesInflightOriginalAndRepeatedReconciling",
+          "oracle": "assert original owner invocation serialization; exact failing assertion must be read from terminal",
+          "preimage_sha256": "32a95a8dfb3af735edae582d17560b77bbf2c52c73a324eeb7d8e7d35f22420d",
+          "postimage_sha256": "9b17c95f14732c27a90a42c2398a919d8168eb3a60075d14603f7f94f179d8b5",
+          "postimage_bytes": 15401,
+          "status": "PREPARED_NOT_RUN",
+          "execution": "Only isolated admitted worker overlay; pristine baseline first, intended assertion required (no compile/setup/timeout kill), exact restore then pass; never publish mutant"
+        }
+      ]
+    },
+    "verification": "All18 complete embedded bodies match lengths/SHA256/computedGitblobs. All5 anchors occur exactlyonce; reconstructed replacement matches pre/postsha and postbytes. Source/test surrounding boundaries and selected complete oracle functions inspected. Bundle58848B/c3eac460 hash, declared482 prerequisite and advertised exactf3d ref header verified; no import or independent full commit membership claimed from header alone.",
+    "oracle_note": "Original-dispatch-lock negative must fail actual entry-count/effect/reconciliation/duplicate-effect assertions, not first-call timeout/setup/compile failure. Actual terminal oracle attribution remains pending; prepared descriptive oracle alone is not executed proof.",
+    "remaining": "Pristine compile/vet/race baseline, five intended mutants/restored and full exactH gates; actual existing original claim reconciliation and admitted worker/tool/custody binding remain. No protected715UNKNOWN2520/64 reuse, job dispatched or global absence claim; no live issuer credential prerequisite for failclosed fixtures."
+  },
+  "council_receiving": {
+    "primary": "ans_18aeeea228bc90f6 at05:27",
+    "state": "Council ready to perform actualPR271 four-path delta/precheck/P2-2 original caller recheck after Root receiving advances head.",
+    "actual_PR271": {
+      "head": "1dbf161b991d45a5bbb0c8daa2dc2b6c2df93369",
+      "state": "OPEN",
+      "draft": false,
+      "ref": "zeo-rt/zeoagenda-reminder-api-20261024",
+      "source": "fresh officialAPI read"
+    },
+    "next": "Root receives exact qualified29f through existing normal mapped owner route; if actually different integratedH, its own gates. Council then final verdict/precheck. Reviewer30c11357 exact29f gates and blobs remain; no selfclosingP2-2 or gate transfer. Retention65fHOLD/a826 remains separate and cannot silently replace frozen29f."
+  },
+  "retention_a826": {
+    "disposition": "FRAMING_CAP_ADDRESSED_AT_EXACT_SOURCE_AND_OWNER_EXECUTED_LOWERED_BOUNDARY_CONTROLS_FULL_PUBLISH_PENDING",
+    "head": "a826d305592baa5720f8390a7bf02695465f103b",
+    "tree": "2015ec6b7a2407a3f0e1be68337f41c402ca437f",
+    "parent": "65f52714b94012066bc70476f6a98aea2b8a242b",
+    "source": "Complete seven postimage byte/SHA pins verified; changed Store/test hashes equal previously officialverified exacta826, other five unchanged from65f. Earlier static delta correction remains.",
+    "focused": [
+      {
+        "kind": "host-safety",
+        "exit": 0,
+        "raw": "host-safety.log",
+        "bytes": 18676,
+        "sha256": "bc32caff61d48f9c984215539f8f3d23bca5fe1687751707be3cee8bf88b016b",
+        "top_level_pass": 0,
+        "start": "2026-10-25T05:25:56Z",
+        "end": "2026-10-25T05:26:08Z"
+      },
+      {
+        "kind": "focused-service",
+        "exit": 0,
+        "raw": "focused-service.log",
+        "bytes": 9721,
+        "sha256": "504e9d48d6f642475d27b7a71d818cbdd0921993803e14b9b5bd4e9fabb73670",
+        "top_level_pass": 32,
+        "start": "2026-10-25T05:26:08Z",
+        "end": "2026-10-25T05:26:24Z"
+      },
+      {
+        "kind": "focused-autonomy",
+        "exit": 0,
+        "raw": "focused-autonomy.log",
+        "bytes": 12469,
+        "sha256": "d1fb32e17a28762fdbd598950395596f1ffebf1e47197cb22d03c05b65647b21",
+        "top_level_pass": 38,
+        "start": "2026-10-25T05:26:24Z",
+        "end": "2026-10-25T05:26:33Z"
+      },
+      {
+        "kind": "vet",
+        "exit": 0,
+        "raw": "vet.log",
+        "bytes": 457,
+        "sha256": "3c1f0a72c7da5eb6f31f81de61f145c838e9239fa68a5bdfdfb188afea84d812",
+        "top_level_pass": 0,
+        "start": "2026-10-25T05:26:33Z",
+        "end": "2026-10-25T05:26:35Z"
+      }
+    ],
+    "mutants": {
+      "sow": "zeo-rt-SOW-715",
+      "head": "a826d305592baa5720f8390a7bf02695465f103b",
+      "at": "2026-10-25T05:28:38Z",
+      "host": "eng-uk-0006",
+      "cases": [
+        {
+          "mutation": "age-reset",
+          "assertion": "replacement replay reset retention age",
+          "exit": 1,
+          "compiled_and_intended_assertion_red": true,
+          "artifacts": [
+            {
+              "path": "mutant-age-reset.log",
+              "bytes": 1850,
+              "sha256": "e0312c04ef0000a787fd0cc87e0eb62e12e16c3c081daa608bce61e596966108"
+            },
+            {
+              "path": "retention-age-reset-mutant.go",
+              "bytes": 24147,
+              "sha256": "e6bd7032b64a7a5c96aaec59b3afe2d960ed58d305136c8ac1ebcd5758b21dab"
+            },
+            {
+              "path": "age-reset-overlay.json",
+              "bytes": 261,
+              "sha256": "7f38eeabb6bf2cd924405df25e089cc52b312f1ad2e3dcfce307339a0df19d1e"
+            }
+          ]
+        },
+        {
+          "mutation": "ignore-digest",
+          "assertion": "compaction allowed changed intent",
+          "exit": 1,
+          "compiled_and_intended_assertion_red": true,
+          "artifacts": [
+            {
+              "path": "mutant-ignore-digest.log",
+              "bytes": 949,
+              "sha256": "c1ad9b9ff81cf2f223efbc577cfb7abc0475daa1bd86cbff4eae884f3547ab81"
+            },
+            {
+              "path": "retention-ignore-digest-mutant.go",
+              "bytes": 15041,
+              "sha256": "2f2da0539ee15827c36724e5e42bd48213b19a906452789a2895ec3bb202b3c2"
+            },
+            {
+              "path": "ignore-digest-overlay.json",
+              "bytes": 272,
+              "sha256": "cb2efaa46128398f2f38126aa7711dae8358330475ec7f67d5aa4d74d3dac1f9"
+            }
+          ]
+        },
+        {
+          "mutation": "auto-disposition",
+          "assertion": "automatic maintenance inferred disposition or storage",
+          "exit": 1,
+          "compiled_and_intended_assertion_red": true,
+          "artifacts": [
+            {
+              "path": "mutant-auto-disposition.log",
+              "bytes": 1624,
+              "sha256": "fe6c0f2eebc3b751526a77a36c39a45bc49be01ddbbedb4dfff9806ee79f17d6"
+            },
+            {
+              "path": "retention-auto-disposition-mutant.go",
+              "bytes": 15350,
+              "sha256": "455e5109a22439b8f4f1c9ae55743afc5d54b18882a06d344b7f190b902f49be"
+            },
+            {
+              "path": "auto-disposition-overlay.json",
+              "bytes": 275,
+              "sha256": "6bacd52f63b66cd55d28ef882c75ab74e00c24442b9b9e821565391b6dea4104"
+            }
+          ]
+        },
+        {
+          "mutation": "framing",
+          "assertion": "writer acknowledged snapshot exceeding reader cap by framing byte",
+          "exit": 1,
+          "compiled_and_intended_assertion_red": true,
+          "artifacts": [
+            {
+              "path": "mutant-framing.log",
+              "bytes": 999,
+              "sha256": "dd5660f895d1b66e1bd96137650a8154f19d744c162fd4bf63c6691e5ec56536"
+            },
+            {
+              "path": "retention-framing-mutant.go",
+              "bytes": 24043,
+              "sha256": "099b80c5d3e9e0a41e3cc8d177d257cf8171e3e77b890e5aff959d47d2f1aa5a"
+            },
+            {
+              "path": "framing-overlay.json",
+              "bytes": 259,
+              "sha256": "480a9ab8e17fd51fb7c70783060874ed2e47e936f809fc8db3d9767e28dd7a5f"
+            }
+          ]
+        }
+      ],
+      "restored": {
+        "raw": "restored.log",
+        "bytes": 4453,
+        "sha256": "83f187403ba1802e7a22b7fee6110f0fbc141778c7ae78c1f90d180aafec9da6",
+        "exit": 0
+      },
+      "no_compile_setup_timeout_kills": true,
+      "full_gate": "RUNNING_NOT_CLAIMED_GREEN"
+    },
+    "verification": "All4 focused byte/hash pairs, all12 mutant log/source/overlay pins and restored4453B83f18740 verified. Raw exactH/dirty/argv/time/exit and intended failures inspected.32service+38autonomy racePASS/vetPASS; framing legacy comparison mutant fails exact writer acknowledged snapshot exceeding reader cap by framing byte <nil> assertion; other3 intended age/digest/auto-disposition failures, restoredPASS. Source overlay diff inspected. Not a100MiB physical stress test or native/service/auth proof.",
+    "new_terminal_discovered_in_shared_packet": {
+      "sow": "zeo-rt-SOW-715",
+      "head": "a826d305592baa5720f8390a7bf02695465f103b",
+      "at": "2026-10-25T06:10:38Z",
+      "kind": "FULL_MAKE_VERIFY_TERMINAL_PASS",
+      "start": "2026-10-25T05:26:45Z",
+      "end": "2026-10-25T06:09:08Z",
+      "exit": 0,
+      "dirty_before": 0,
+      "dirty_after": 0,
+      "host": "eng-uk-0006",
+      "bytes": 27600,
+      "sha256": "771d1e0df176253844db1eca4567a8248b6f8cf5b2b07449b7c006ea49c93356",
+      "raw": "full-make-verify.log",
+      "author_run": true,
+      "signed_isolated_ci": false,
+      "verify_publish": "RUNNING_NOT_YET_TERMINAL",
+      "operational": "No auth/provider/owner maintenance/adoption/installation or real reminder/pilot proof"
+    },
+    "new_terminal_verification": "Complete27600B raw hash771d1e0df176253844db1eca4567a8248b6f8cf5b2b07449b7c006ea49c93356 verified; exacta826/clean before-after, ENG ordinary author lane, approvedbase48280123, make verify GREEN EXIT0 at06:09:08. Whole gate result lines/head/dirty/argv/time/exit inspected. Author note06:10:38 says verify-publish RUNNING_NOT_YET_TERMINAL; no publication receipt file supplied at inspection. This advances the original05:30 message cutoff without claiming both gates.",
+    "prior65f": "HOLD for known framing mismatch. Its original tests and fullgreen receipts remain historical, not readiness or transferred clearance.",
+    "remaining": "Exacta826 verify-publish terminal; normal onePR receiving/composition and applicable resultingH qualification; Root protected maintenance/attention/current authority/operational adoption remains unwired. No new PR/readiness from partial gate."
+  },
+  "runtime715rev43": {
+    "disposition": "DIRECT_STARTUP8_DOCUMENTATION_RECORD_CONFLICT_CLOSED",
+    "bytes": 287872,
+    "sha256": "efc3548904dfb697ed4420f938e2a863c332c9a1717aca17bc168c8f16da6b15",
+    "prior42_prose_exact_prefix": true,
+    "new_addition_full_read": true,
+    "primary": "Direct Architect03:08 ans_99450a4c6cafc7ac",
+    "scope": "Root sole actualcurrent1db source6 plus exactNEW docs/notification-peer-startup.md1459B76475e38 and .release/notification-peer-startup.md290B2123e47a KIND MINOR, no existing doc edit or ninthfile. Old proposedvalidationdoc/patch withdrawn; closure/provider/ABI/native/gate/operational boundaries unchanged.",
+    "p2": [
+      "ans_1cc8fada34976297",
+      "ans_1b40def404155065",
+      "ans_392a7c501e9b8da7"
+    ],
+    "replies": "none",
+    "historical_status_correction": "F11 access prose no-restoration is older source record status. Actual author later supplied freshENG exact2ee focused execution; retain that existing received evidence without rewriting sourcegrant. MessengerPR104 actualpublished successor also already received; no rollback to earlier PR100-only pending classification."
+  }
+}

@@ -1,0 +1,24 @@
+--- a/internal/tooling/codex_probe_test.go
++++ b/internal/tooling/codex_probe_test.go
+@@ -22,9 +22,10 @@
+ 	for _, operation := range []string{"--version", "--help", "exec --help"} {
+ 		t.Run(operation, func(t *testing.T) {
+ 			t.Setenv("ZEO_TEST_CODEX_PROBE_MODE", "timeout:"+operation)
+-			ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+-			defer cancel()
+-			_, err := ProbeCodexChecked(ctx, bin)
++			// Exercise the production per-operation deadline. A shorter shared
++			// parent deadline can expire during an earlier operation and test
++			// its startup latency instead of this operation's timeout result.
++			_, err := ProbeCodexChecked(context.Background(), bin)
+ 			var timeout *CodexProbeTimeoutError
+ 			if !errors.As(err, &timeout) || !errors.Is(err, context.DeadlineExceeded) || timeout.Operation != operation {
+ 				t.Fatalf("want typed timeout for %s, got %T %v", operation, err, err)
+--- /dev/null
++++ b/.release/codex-probe-fixture-timeout-attribution.md
+@@ -0,0 +1,5 @@
++kind: no-user-change
++
++Exercise the existing per-operation Codex probe timeout in timeout-attribution
++fixtures without an earlier fixture-wide deadline preempting a different probe.
++Production probe deadlines and error contracts remain unchanged.

@@ -1,0 +1,279 @@
+package tooling
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"os"
+	"os/exec"
+	"sort"
+	"strings"
+	"sync"
+	"time"
+)
+
+type CodexCapabilities struct {
+	Binary        *string  `json:"binary"`
+	Version       *string  `json:"version"`
+	InstallMethod *string  `json:"install_method"`
+	MCPServer     bool     `json:"mcp_server"`
+	ExecResume    bool     `json:"exec_resume"`
+	AppServer     bool     `json:"app_server"`
+	Subagents     bool     `json:"subagents"`
+	Authenticated *bool    `json:"authenticated"`
+	Notes         []string `json:"notes"`
+}
+
+func ProbeCodex(ctx context.Context, binary string) CodexCapabilities {
+	caps, _ := probeCodex(ctx, binary, false)
+	return caps
+}
+
+// CodexProbeTimeoutError distinguishes an interrupted capability probe from a
+// completed probe that reports an unavailable or partially capable executable.
+type CodexProbeTimeoutError struct {
+	Operation string
+}
+
+func (e *CodexProbeTimeoutError) Error() string {
+	return "codex capability probe timed out during " + e.Operation
+}
+func (e *CodexProbeTimeoutError) Unwrap() error { return context.DeadlineExceeded }
+
+// ProbeCodexChecked preserves the capability payload but reports subprocess
+// timeouts to callers, such as MCP, whose contract requires a tool error.
+// ProbeCodex deliberately retains its standalone partial-result behavior.
+func ProbeCodexChecked(ctx context.Context, binary string) (CodexCapabilities, error) {
+	return probeCodex(ctx, binary, true)
+}
+
+func probeCodex(ctx context.Context, binary string, failOnTimeout bool) (CodexCapabilities, error) {
+	if binary == "" {
+		binary = "codex"
+	}
+	c := CodexCapabilities{Notes: []string{}}
+	path, e := exec.LookPath(binary)
+	if e != nil {
+		c.Notes = append(c.Notes, "codex binary not on PATH")
+		return c, nil
+	}
+	c.Binary = &path
+	method := "path"
+	if strings.Contains(strings.ToLower(path), "homebrew") {
+		method = "brew"
+	}
+	c.InstallMethod = &method
+	run := func(args ...string) (string, error) {
+		cc, cancel := context.WithTimeout(ctx, 8*time.Second)
+		defer cancel()
+		b, e := exec.CommandContext(cc, path, args...).CombinedOutput()
+		if errors.Is(cc.Err(), context.DeadlineExceeded) {
+			return string(b), context.DeadlineExceeded
+		}
+		return string(b), e
+	}
+	timedOut := func(err error) bool {
+		var timeout *CodexProbeTimeoutError
+		return failOnTimeout && errors.As(err, &timeout)
+	}
+	version, e := run("--version")
+	if timedOut(e) {
+		return c, e
+	}
+	if e == nil && strings.TrimSpace(version) != "" {
+		v := strings.Split(strings.TrimSpace(version), "\n")[0]
+		c.Version = &v
+	} else {
+		c.Notes = append(c.Notes, "codex --version failed")
+	}
+	help, e := run("--help")
+	if timedOut(e) {
+		return c, e
+	}
+	eh, e := run("exec", "--help")
+	if timedOut(e) {
+		return c, e
+	}
+	lower := strings.ToLower(help + eh)
+	c.MCPServer = strings.Contains(lower, "mcp-server") || strings.Contains(lower, "mcp server")
+	c.ExecResume = strings.Contains(lower, "resume")
+	c.AppServer = strings.Contains(lower, "app-server") || strings.Contains(lower, "app server")
+	c.Subagents = strings.Contains(lower, "subagent") || strings.Contains(lower, "agents")
+	if os.Getenv("ZEO_CODEX_CANARY") == "1" {
+		yes := true
+		c.Authenticated = &yes
+		c.Notes = append(c.Notes, "authentication declared by ZEO_CODEX_CANARY; no authentication probe performed")
+	}
+	return c, nil
+}
+
+type CodexRuntime struct {
+	Binary  string
+	mu      sync.Mutex
+	caps    *CodexCapabilities
+	threads map[string][]string
+}
+
+func NewCodexRuntime(binary string) *CodexRuntime {
+	return &CodexRuntime{Binary: binary, threads: map[string][]string{}}
+}
+func (r *CodexRuntime) Probe(ctx context.Context) CodexCapabilities {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.caps == nil {
+		c := ProbeCodex(ctx, r.Binary)
+		r.caps = &c
+	}
+	return *r.caps
+}
+func (r *CodexRuntime) AttachOrStart(ctx context.Context, seat, corpus string) (string, error) {
+	if r.Probe(ctx).Binary == nil {
+		return "", fmt.Errorf("codex is not on PATH")
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if a := r.threads[seat]; len(a) > 0 {
+		return a[0], nil
+	}
+	id := "unbound-" + seat
+	r.threads[seat] = []string{id}
+	return id, nil
+}
+func (r *CodexRuntime) Deliver(ctx context.Context, thread, text string) error {
+	c := r.Probe(ctx)
+	if c.Binary == nil {
+		return fmt.Errorf("codex is not on PATH")
+	}
+	if thread == "" || strings.HasPrefix(thread, "unbound-") {
+		return fmt.Errorf("thread is unbound; register a real --thread-id first")
+	}
+	if !c.ExecResume {
+		return fmt.Errorf("Codex does not advertise exec resume")
+	}
+	cc, cancel := context.WithTimeout(ctx, 30*time.Second)
+	defer cancel()
+	b, e := exec.CommandContext(cc, *c.Binary, "exec", "resume", thread, text).CombinedOutput()
+	if e != nil {
+		return fmt.Errorf("codex exec resume: %w: %s", e, strings.TrimSpace(string(b)))
+	}
+	return nil
+}
+func (r *CodexRuntime) ThreadIDsFor(seat string) []string {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return append([]string{}, r.threads[seat]...)
+}
+
+type FakeCodexRuntime struct {
+	mu              sync.Mutex
+	Threads         map[string][]string
+	SeatThreads     map[string][]string
+	Dead            map[string]bool
+	FailNextDeliver bool
+	n               int
+}
+
+func NewFakeCodexRuntime() *FakeCodexRuntime {
+	return &FakeCodexRuntime{Threads: map[string][]string{}, SeatThreads: map[string][]string{}, Dead: map[string]bool{}}
+}
+
+func (r *FakeCodexRuntime) Probe(context.Context) CodexCapabilities {
+	binary, version, method, authenticated := "fake-codex", "fake", "test", true
+	return CodexCapabilities{Binary: &binary, Version: &version, InstallMethod: &method, MCPServer: true, ExecResume: true, AppServer: true, Subagents: true, Authenticated: &authenticated, Notes: []string{"FakeCodexRuntime"}}
+}
+func (r *FakeCodexRuntime) AttachOrStart(ctx context.Context, seat, corpus string) (string, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for _, id := range r.SeatThreads[seat] {
+		if !r.Dead[id] {
+			return id, nil
+		}
+	}
+	r.n++
+	id := fmt.Sprintf("fake-%s-%d", seat, r.n)
+	r.Threads[id] = []string{}
+	r.SeatThreads[seat] = append(r.SeatThreads[seat], id)
+	return id, nil
+}
+func (r *FakeCodexRuntime) Deliver(ctx context.Context, thread, text string) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.FailNextDeliver {
+		r.FailNextDeliver = false
+		return fmt.Errorf("fake deliver failed")
+	}
+	if _, ok := r.Threads[thread]; !ok || r.Dead[thread] {
+		return fmt.Errorf("unknown or dead thread")
+	}
+	r.Threads[thread] = append(r.Threads[thread], text)
+	return nil
+}
+func (r *FakeCodexRuntime) ThreadIDsFor(seat string) []string {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return append([]string{}, r.SeatThreads[seat]...)
+}
+func (r *FakeCodexRuntime) Kill(thread string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.Dead[thread] = true
+}
+
+type ScheduledTask struct {
+	TaskID       string  `json:"task_id"`
+	SessionID    string  `json:"session_id"`
+	Cadence      *string `json:"cadence"`
+	PromptDigest *string `json:"prompt_digest"`
+	State        string  `json:"state"`
+}
+type SchedulerBackend interface {
+	ListTasks(context.Context, string) ([]ScheduledTask, error)
+	Cancel(context.Context, string) (bool, error)
+}
+
+var ErrSchedulerUnavailable = errors.New("scheduler unavailable")
+
+func EnumerateScheduledTasks(ctx context.Context, b SchedulerBackend, session string) ([]ScheduledTask, error) {
+	return b.ListTasks(ctx, session)
+}
+func CancelScheduledTask(ctx context.Context, b SchedulerBackend, id string) (bool, error) {
+	return b.Cancel(ctx, id)
+}
+
+type FakeSchedulerBackend struct {
+	Tasks         map[string]ScheduledTask
+	Unavailable   bool
+	FailCancelIDs map[string]bool
+}
+
+func (b *FakeSchedulerBackend) ListTasks(ctx context.Context, session string) ([]ScheduledTask, error) {
+	if b.Unavailable {
+		return nil, fmt.Errorf("%w: enumeration", ErrSchedulerUnavailable)
+	}
+	out := []ScheduledTask{}
+	for _, t := range b.Tasks {
+		if t.SessionID == session {
+			out = append(out, t)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].TaskID < out[j].TaskID })
+	return out, nil
+}
+func (b *FakeSchedulerBackend) Cancel(ctx context.Context, id string) (bool, error) {
+	if b.Unavailable {
+		return false, fmt.Errorf("%w: cancel", ErrSchedulerUnavailable)
+	}
+	t, ok := b.Tasks[id]
+	if !ok {
+		return false, nil
+	}
+	if t.State == "CANCELLED" || t.State == "EXPIRED" {
+		return true, nil
+	}
+	t.State = "CANCELLED"
+	if b.FailCancelIDs[id] {
+		t.State = "CANCEL_FAILED"
+	}
+	b.Tasks[id] = t
+	return t.State == "CANCELLED", nil
+}

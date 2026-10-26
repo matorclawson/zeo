@@ -1,0 +1,84 @@
+{
+  "sow": "zeo-rt-review-SOW-02 / Runtime715 / Pomar source-import independent review",
+  "cutoff": "2026-10-25T22:56:50Z",
+  "disposition": "AMEND_THREE_MEDIUM_SOURCE_FINDINGS",
+  "source_head": "1cbf42616da1b2f71a19f79bc491f1b5f5ee2789",
+  "reported_tree": "15ee75e43156a641c2691aecc8a07be36a1b5e3e",
+  "base": "2b33e8fbdcd2ef6bb757409cc3be4176bd3469dc",
+  "source_record": "https://github.com/matorclawson/org-zeroemployeeorg/blob/640828f9cb099578d227b1f08eb9b70036affe0e/projects/zero-employee/migration/cleanup-receiving-20261025-2150/POMAR-SOURCE-IMPORT-1CBF-IMPLEMENTED.json",
+  "record_bytes": 5978,
+  "record_sha256": "6a8cbb1e3358dbb0ae55c5d2f947402415e746262ed8263bc94fbb3cec318200",
+  "integrity": "Full four exact commit-object file bytes/SHA matched; commit metadata confirms sow+DCO and exact four NEW paths. Released complete-history bundle1860471B/SHA98d738ee726b17d2c969f1f643c86c5f4c31903b0d92b0af6a72180a90f58c9c independently length/hash matched. Empty-restore/fsck is Root-reported, not rerun. No candidate parser/compiler/formatter/test or helper command executed.",
+  "files": [
+    {
+      "path": "cmd/pomar-source-import/main.go",
+      "bytes": 9389,
+      "sha256": "c65f55ff4a4d0bd9aba7914100fcf3f179070932296c62666cddfff329c7bcf1"
+    },
+    {
+      "path": "internal/sourceimport/import.go",
+      "bytes": 14208,
+      "sha256": "2daa83d3a7b467d3fcfd59c210b495a08a3e367a19896ceeceb2a13ed02a74ea"
+    },
+    {
+      "path": "internal/sourceimport/import_test.go",
+      "bytes": 9581,
+      "sha256": "60fd493d41d70a6e18e587c8408b8868d7e0721e8d39059dc45537cd01815880"
+    },
+    {
+      "path": "docs/source-import.md",
+      "bytes": 6933,
+      "sha256": "854b66a53bc9821776b7764d8d537c7319c0fae4e0c6b1b04504102d4e7f63b3"
+    }
+  ],
+  "findings": [
+    {
+      "id": "SOURCE-IMPORT-GATE-STDOUT-CAP-1",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "path": "cmd/pomar-source-import/main.go",
+      "lines": "metadataWriter.Write and processRunner.Run, approximately127\u2013166",
+      "trigger": "An ordinary make verify/go test command emits >65536 bytes of stdout while the separately admitted aggregate LogBytes still has room. Every command uses io.MultiWriter(r.log,meta); meta cancels the shared context at MaxDocumentBytes.",
+      "impact": "Nonmetadata command output is incorrectly limited by the metadata buffer, aborting otherwise within-budget qualification and later commands. This is a functional source defect, not evidence a particular gate was run or failed.",
+      "fix": "Make bounded metadata capture explicit only for queries whose return value is consumed (head/tree/status/config/changed paths). Stream formatter/commit/bundle/test/full-gate stdout and stderr to the one aggregate log budget without retaining their whole stdout as metadata. Keep per-query metadata limit and whole-original aggregate cancellation.",
+      "controls": "Through actual process adapter in admitted route: a nonmetadata command emits >64KiB but less than LogBytes and completes with full log retained; actual metadata command >64KiB and aggregate stdout+stderr overflow refuse with intended reasons. Include both channels, multi-command cumulative budget and restored positive; fakeRunner returning empty output does not exercise this code."
+    },
+    {
+      "id": "SOURCE-IMPORT-GIT-ENV-CUSTODY-1",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "path": "cmd/pomar-source-import/main.go",
+      "lines": "run environment refusal and processRunner.Run inherited environment",
+      "trigger": "The runner copies os.Environ except RELEASE_BASE. Existing denylist omits GIT_COMMON_DIR/GIT_OBJECT_DIRECTORY/GIT_SHALLOW_FILE and author/committer override variables; verified config user.name/email does not establish effective commit identity.",
+      "impact": "Helper cannot enforce its claimed private adopted repository and actual DCO identity from current checks. Environment can redirect Git internals or override effective author/committer despite passing config comparisons. Actual profile adoption is not permission to infer a closed environment from this source.",
+      "fix": "Construct an independently owner-bound minimal command environment that permits only required fixed tool/offline/home/cache fields and sets/rejects Git repository/config/author/committer overrides explicitly; enforce actual resolved Git directory/worktree/object custody under adopted private /work and actual effective author/committer identity. Never override an access denial, import host config/credentials, or disable normal hooks. Make hook tool resolution consistent with the admitted pinned tool environment.",
+      "controls": "In admitted disposable input exercise GIT_COMMON_DIR, GIT_OBJECT_DIRECTORY, GIT_SHALLOW_FILE, GIT_CONFIG_GLOBAL/SYSTEM and GIT_AUTHOR/COMMITTER overrides; require fixed refusal before apply/format/commit or independently bound fixed values with exact resulting metadata. External sentinel/config/object paths remain untouched. No broad blacklist-only proof or fabricated runtime adoption.",
+      "primary_reference": "https://code.googlesource.com/git/+/0d464a4e6a5a19bd8fbea1deae22d48d14dccb01/Documentation/git.txt",
+      "reference_support": "Git documents common-directory redirection and author/committer environment precedence over config. Actual installed tool still requires owning qualification."
+    },
+    {
+      "id": "SOURCE-IMPORT-FORMAT-SYMLINK-1",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "path": "internal/sourceimport/import.go",
+      "lines": "Execute imported_tree/changed_paths then format loop, approximately326\u2013348",
+      "trigger": "A sealed allowed path ending .go has imported Git mode120000 (symlink), with the target a writable valid Go file outside the allowed patch set. Tree/name equality succeeds because no regular-mode or nonsymlink target check precedes formatter invocation.",
+      "impact": "Formatter may write the symlink target outside the permitted path set before later clean-source checks. Expected tree identity proves the supplied tree, not a regular-file containment invariant. This is static inference; no symlink or formatter test executed.",
+      "fix": "Before formatting/staging/normal commit, validate exact imported stage0 index path/mode set and reject120000/160000/unsupported modes. Verify actual declared paths and ancestors are nonsymlink regular files in owned private workspace and match index identities; refuse before formatter if containment/custody is uncertain. Preserve deletion support explicitly rather than invoking formatter on deleted paths. Do not broaden source paths or mutate source guards.",
+      "controls": "Sealed exact-tree symlink .go targeting an unallocated writable valid-Go sentinel must refuse before any format/commit with sentinel unchanged; test ordinary644/755 positives and deletion behavior. Also cover gitlink/unmerged stages and altered workspace path/ancestor. Fake runner must return mode metadata, with real admitted filesystem control for containment; no timeout/panic/setup failure counted as intended kill.",
+      "primary_reference": "https://go.googlesource.com/go/+/refs/heads/release-branch.go1.24/src/cmd/gofmt/gofmt.go",
+      "reference_support": "Go formatter source handles explicit symlink arguments and writes through os.OpenFile(filename,...); actual pinned formatter behavior still requires owning control."
+    }
+  ],
+  "positive_receiving": [
+    "Exact Root four-path contribution; no manager/StartRequest/auth/SourceGuard/signer/Scheduler/module edits.",
+    "Owner file+manifest seal and fixed import/qualify phases; normal hooks/formatter+sowDCO direction retained.",
+    "Local O_EXCL intent deliberately not called cross-VM dedup; same manager original and no fresh-ID retry remain required.",
+    "Shared deadline and bounded aggregate log, direct-child cleanup distinguished from outer VM descendant exclusion/signed result.",
+    "Receipt qualification/publication alwaysfalse; successor rebind separate from qualification and trusted publication."
+  ],
+  "authored_tests": "Ten internal production-engine/fake-runner/original-claim groups inspected, all NOT_RUN. They do not exercise processRunner stdout/environment or real filesystem formatter containment. New controls must reach actual production adapters through existing four-path scope, not pass solely through canned metadata. Refactor testable production logic into existing internal sourceimport files if needed; no fifth test path assumed.",
+  "additional_receiving_limits": "Artifact bundle cap is checked after Git writes file; actual manager/VM storage/whole budget/cleanup/result receiving still mandatory. CLI currently normalizes failures to1 with END ok boolean; final owning gate receipt must separately bind actual command terminal statuses/signals and exact raw log/source hashes. No inherited pristine/mutant/gate proof.",
+  "remaining": "Return corrected coherent four-path successor/pins; formatter changes source => new head and independent review/control rebind. Pomar owns architectural receiving and actual helper-image/class/profile/tool/sourceGit/offline/caller/FIT/originalID/cleanup/signature adoption. Architect implementation direction remains valid; no new generic adapter mandate or second worker/job requested.",
+  "stage_change": "Source dependency now implemented and preserved locally; three source findings open, qualification and actual operational route still unavailable.26Oct12 route checkpoint retained."
+}

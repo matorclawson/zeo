@@ -1,0 +1,157 @@
+{
+  "sow": "zeo-rt-review-SOW-02 / zeo-rt-sched-SOW-04 rev7 independent receiving",
+  "cutoff": "2026-10-25T22:15:38Z",
+  "disposition": "SCOPED_STATIC_SOURCE_AGREE_NO_NEW_BLOCKING_FINDING",
+  "findings": [],
+  "source": {
+    "owner": "Scheduler sole four paths",
+    "head_base": "482801237e5f1901ca7af9565c14b95c1b7f3434",
+    "base_tree": "42863c0969c3170c98f62fada1db2d5df96c540e",
+    "reported_staged_tree": "a4ab1cbd3f12177e0334ab314bc175ccd4b95781",
+    "candidate_commit": null,
+    "state": "DIRTY4_UNQUALIFIED_NOT_PARSED_FORMATTED_COMPILED_OR_TESTED",
+    "limits": "Review verified full postimage hashes/blobIDs and append-only delta prefix identities; did not inspect owner index or independently reconstruct full staged tree."
+  },
+  "integrity": {
+    "postimages": [
+      {
+        "path": "internal/jobplacement/planner.go",
+        "bytes": 39872,
+        "sha256": "bd5f02d120fc7441f11528d1ccde452340f1bff904b32046a10a2c9987e42a54",
+        "git_blob": "402ed765e4abc368b283e11867bfd1f316c4a2f5"
+      },
+      {
+        "path": "internal/jobplacement/planner_test.go",
+        "bytes": 45256,
+        "sha256": "4f18eaf295a0d8f35c689bb8558647149364fdd902a600966981db95f2bfde5b",
+        "git_blob": "177dda6a186365919bc92ef144a1c639f140be91"
+      },
+      {
+        "path": "docs/migration/job-placement-pure-planner-v1.md",
+        "bytes": 12413,
+        "sha256": "e9341038934d2951502178b48bf43cd0396c755067af3e41a18e789f836f56fb",
+        "git_blob": "8e63187a4ab4b908cf6236a4509ab9b2d54de9d9"
+      },
+      {
+        "path": ".release/capacity-host-placement.md",
+        "bytes": 1340,
+        "sha256": "fad43209a30eefe46171ff81e60326e5e25ce77d1285c429b054a9dcd5dd4edc",
+        "git_blob": "24bf79438f2abd755bae882d02914be17f44533b"
+      }
+    ],
+    "prefix_comparison": [
+      {
+        "path": ".release/capacity-host-placement.md",
+        "previous_blob": "1a3c7de95eabd2ad3b9333c5141daea937d6c918",
+        "postimage_blob": "24bf79438f2abd755bae882d02914be17f44533b",
+        "pure_append_lines": 7,
+        "previous_prefix_bytes": 864
+      },
+      {
+        "path": "docs/migration/job-placement-pure-planner-v1.md",
+        "previous_blob": "9ab645e09c71cac8ed9302e63dac25d90e85f862",
+        "postimage_blob": "8e63187a4ab4b908cf6236a4509ab9b2d54de9d9",
+        "pure_append_lines": 56,
+        "previous_prefix_bytes": 8811
+      },
+      {
+        "path": "internal/jobplacement/planner.go",
+        "previous_blob": "7e426d9b28e65a32482c8ff65f5ec250bd96e119",
+        "postimage_blob": "402ed765e4abc368b283e11867bfd1f316c4a2f5",
+        "pure_append_lines": 303,
+        "previous_prefix_bytes": 27427
+      },
+      {
+        "path": "internal/jobplacement/planner_test.go",
+        "previous_blob": "6b7adabdf4986222a11827dbe88bc6669c49b094",
+        "postimage_blob": "177dda6a186365919bc92ef144a1c639f140be91",
+        "pure_append_lines": 205,
+        "previous_prefix_bytes": 28963
+      }
+    ],
+    "patches_and_mutants_hash_match": true,
+    "candidate_execution": false
+  },
+  "static_assessment": [
+    {
+      "area": "Scope and host separation",
+      "observation": "Only exact four supplied paths. Prior8706 planner/test/doc/release prefixes hash to delta old blobs. Ordinary Select unchanged; provider input decision has no reserve/network/provider/CLI/launch path. Root must join same RequestBinding hostFIT then atomically authenticate/recheck and reserve."
+    },
+    {
+      "area": "Owner assignment and freshness",
+      "observation": "Explicit opaque vendor/account/model/service, expected assignment and actor generations bind to seat/actor. Proof unavailable, invalid generation/digest, stale/future/expired observations and missing policies refuse. Verified/reference are typed observations, not proof producers or authentication."
+    },
+    {
+      "area": "Complete owner-declared scopes",
+      "observation": "Nonempty <=64 required scopes, unique applicable keys, mandatory account scope, exact matching budget/census counts; duplicate/unrelated scope/policy identities refuse. Model/service account-specific or vendor-wide and global vendor-wide require owner declaration. Pure evaluator cannot discover an omitted owner policy; actual completeness/authentication remains Root responsibility."
+    },
+    {
+      "area": "Charged attempts and identity",
+      "observation": "Each scope bounds <=1024 attempts. Stable attemptID and nonempty OperationDigest required; per-scope RESERVED/INFLIGHT transitions deduplicate only matching originals. Cross-scope digest conflicts refuse; UNKNOWN retains a charge, local UNKNOWN-to-known contradictory duplicate refuses. No predicted completion, account rotation or quota reset."
+    },
+    {
+      "area": "Retained retry",
+      "observation": "Original RetainedRetryNotBefore copied initially and maxed with all valid applicable observations before the per-scope evaluation loop. Active failure kinds remain distinct fixed holds. Crossing retry time alone cannot allow: aggregate and per-scope census/pressure observations must be at or after retained maximum and otherwise fresh; NONE observation never erases original timestamp."
+    },
+    {
+      "area": "Determinism and copies",
+      "observation": "Required scope sort uses copied slice; bounded maps and canonical scope iteration; deadline pointer copied and returned scope evidence owns fresh slice. Ordinary strings/time identity fields copied by value. Fixed refusal outputs do not rotate original/account."
+    }
+  ],
+  "controls_assessed": {
+    "groups": [
+      "TestProviderRequestEligibilityAndHostFitStaySeparate",
+      "TestProviderRequestIdentityAndFreshnessRefusals",
+      "TestProviderRequestRequiresEveryApplicableBudget",
+      "TestProviderAttemptOperationDigestAndRetainedCharges",
+      "TestProviderOriginalRetryDeadlineSurvivesNewNoneAndCensus",
+      "TestProviderFailuresDoNotRotateAccounts",
+      "TestProviderScopeAndWorkBoundsFailClosed",
+      "TestProviderPermutationAndDefensiveEvidence"
+    ],
+    "mutants": [
+      {
+        "id": "NORMALIZE-OPERATION-DIGEST",
+        "patch": "SOW04-REV7-A4AB-MUTANT-NORMALIZE-OPERATION-DIGEST.patch",
+        "bytes": 495,
+        "sha256": "3fab4706ef53045124b6a92ad7ad440f0c62b49395adaeeed93d6d732a6a26f1",
+        "source_sha256": "bd5f02d120fc7441f11528d1ccde452340f1bff904b32046a10a2c9987e42a54",
+        "test": "TestProviderAttemptOperationDigestAndRetainedCharges",
+        "intended_assertion": "missing/conflicting original digest accepted",
+        "state": "AUTHORED_TEXT_ONLY_NOT_APPLIED_OR_EXECUTED",
+        "execution_contract": "Admitted isolated disposable overlay only, named pure control test. Pristine PASS then intended unchanged test assertion failure then byte-identical restore/PASS. Setup/parse/build failure, panic or timeout is INVALID. Formatting changes preimage: return exact successor and regenerate/review before mutation; no blind line-number rebase."
+      },
+      {
+        "id": "DROP-ORIGINAL-RETRY",
+        "patch": "SOW04-REV7-A4AB-MUTANT-DROP-ORIGINAL-RETRY.patch",
+        "bytes": 645,
+        "sha256": "c5af2274168df139dbd0a64dfd23f9572b0d94c9c57615d0f56c28bf0bb19295",
+        "source_sha256": "bd5f02d120fc7441f11528d1ccde452340f1bff904b32046a10a2c9987e42a54",
+        "test": "TestProviderOriginalRetryDeadlineSurvivesNewNoneAndCensus",
+        "intended_assertion": "NONE/new census erased retained original hold",
+        "state": "AUTHORED_TEXT_ONLY_NOT_APPLIED_OR_EXECUTED",
+        "execution_contract": "Admitted isolated disposable overlay only, named pure control test. Pristine PASS then intended unchanged test assertion failure then byte-identical restore/PASS. Setup/parse/build failure, panic or timeout is INVALID. Formatting changes preimage: return exact successor and regenerate/review before mutation; no blind line-number rebase."
+      },
+      {
+        "id": "ALLOW-RETRY-ON-EXPIRY",
+        "patch": "SOW04-REV7-A4AB-MUTANT-ALLOW-RETRY-ON-EXPIRY.patch",
+        "bytes": 896,
+        "sha256": "c1ab8877dbd053865ac3a11ac8709c9f7511aa3b1164af40fc19a27746b6001f",
+        "source_sha256": "bd5f02d120fc7441f11528d1ccde452340f1bff904b32046a10a2c9987e42a54",
+        "test": "TestProviderOriginalRetryDeadlineSurvivesNewNoneAndCensus",
+        "intended_assertion": "expiry alone authorized retry",
+        "state": "AUTHORED_TEXT_ONLY_NOT_APPLIED_OR_EXECUTED",
+        "execution_contract": "Admitted isolated disposable overlay only, named pure control test. Pristine PASS then intended unchanged test assertion failure then byte-identical restore/PASS. Setup/parse/build failure, panic or timeout is INVALID. Formatting changes preimage: return exact successor and regenerate/review before mutation; no blind line-number rebase."
+      }
+    ],
+    "assessment": "All eight new production-evaluator groups and three exact source-only overlays read. Normalization mutant removes digest conflicts, original-retry mutant drops retained hold, expiry mutant removes post-deadline-observation guard; each targets named unchanged assertion in a complete fixture. This is static reachability assessment only: no pristine PASS, mutant failure, restore PASS, compile or gate result exists. Additional controls may be warranted by actual failures; no passing check inferred.",
+    "required_execution": "Admitted isolated exact formatted/committed H only. If formatting changes bd5f source, regenerate/review overlays for exact successor, no blind hunk rebasing. Preserve compiler/setup/panic/timeout as invalid mutant outcomes. Required changed-package race and full verify/verify-publish exact approved482 base remain."
+  },
+  "operational_limits": [
+    "Actual trusted model account producer unavailable; live input stays deny without owner-adopted proof.",
+    "Root current original custody, host/provider same-request atomic recheck/reservation and loss-ACK retention remain effectful obligations.",
+    "Source review is neither source commit qualification, trusted publication, maintainer/Council approval nor working multi-account demonstration.",
+    "No source modification, candidate import/parser/formatter/compiler/test, reservation, credentials or native operation performed."
+  ],
+  "next": "Scheduler receives scoped static agreement in existing review thread; preserve exact source/controls until admitted qualification route and actual formatting/commit, then exact-head independent receiving. No new worker or generic start vote."
+}

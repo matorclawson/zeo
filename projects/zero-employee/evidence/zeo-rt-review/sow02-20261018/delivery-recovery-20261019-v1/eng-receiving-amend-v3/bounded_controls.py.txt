@@ -1,0 +1,106 @@
+"""Finite review02 qualification controls; no runtime source or publication API."""
+import datetime, json, os, selectors, signal, subprocess, time
+UNKNOWN_EXIT=3
+class UnknownCustody(RuntimeError): pass
+class BoundExceeded(RuntimeError): pass
+class Window:
+    def __init__(self, grant, now=None):
+        now=time.time() if now is None else now
+        values=[]
+        for name in ['execution_stop_utc','cleanup_end_utc','margin_end_utc']:
+            value=grant[name]
+            if not isinstance(value,str) or not value.endswith('Z'):raise ValueError('absolute UTC grant required')
+            values.append(datetime.datetime.fromisoformat(value.replace('Z','+00:00')).timestamp())
+        stop,cleanup,margin=values
+        if stop-now<3600 or cleanup-stop<300 or margin-cleanup<300:raise ValueError('complete60+5+5minute grant not remaining')
+        mono=time.monotonic();self.execution=mono+stop-now;self.cleanup=mono+cleanup-now;self.margin=mono+margin-now
+    @staticmethod
+    def remaining(end, cap):
+        value=min(cap,end-time.monotonic())
+        if value<=0:raise TimeoutError('absolute deadline reached')
+        return value
+class OutputBudget:
+    def __init__(self, per_file=64*1024**2,total=256*1024**2):self.per_file=per_file;self.total=total;self.used=0;self.sizes={}
+    def write(self, file, data):
+        name=file.name;current=self.sizes.get(name,0)
+        allowed=max(0,min(self.per_file-current,self.total-self.used))
+        kept=data[:allowed]
+        file.write(kept);file.flush();self.used+=len(kept);self.sizes[name]=current+len(kept)
+        if len(kept)!=len(data):raise BoundExceeded('output bound exceeded; original prefix retained, never PASS')
+def bounded_json(obj, limit=4*1024**2):
+    chunks=[];size=0
+    for part in json.JSONEncoder(separators=(',',':')).iterencode(obj):
+        b=part.encode();size+=len(b)
+        if size>limit:raise BoundExceeded('receipt bound exceeded')
+        chunks.append(b)
+    return b''.join(chunks)+b'\n'
+def capture(argv,env,end,limit=65536,cwd=None):
+    # Trusted finite metadata/helper command only. No blocking communicate/Wait.
+    Window.remaining(end,1)
+    p=subprocess.Popen(argv,cwd=cwd,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,start_new_session=True)
+    os.set_blocking(p.stdout.fileno(),False);sel=selectors.DefaultSelector();sel.register(p.stdout,selectors.EVENT_READ)
+    data=bytearray();eof=False
+    try:
+        while not (p.poll() is not None and eof):
+            if time.monotonic()>=end:raise TimeoutError('capture deadline')
+            for key,_ in sel.select(min(.05,Window.remaining(end,.05))):
+                b=os.read(key.fd,65536)
+                if not b:eof=True;sel.unregister(key.fileobj);continue
+                if len(data)+len(b)>limit:raise BoundExceeded('metadata output bound exceeded')
+                data.extend(b)
+        return p.returncode,bytes(data)
+    except BaseException as original:
+        # Unreaped direct child cannot have its PID reused. Never wait past end.
+        if p.poll() is None:
+            p.kill()
+            while p.poll() is None and time.monotonic()<end:time.sleep(min(.01,max(0,end-time.monotonic())))
+        if p.poll() is None:raise UnknownCustody('metadata/helper child Wait unresolved') from original
+        raise
+    finally:
+        sel.close();p.stdout.close()
+def retain_unknown(invoke, end):
+    outcome={'state':'UNKNOWN','exit':UNKNOWN_EXIT,'retain_acknowledged':False,'reason':'custody_unreconciled'}
+    try:
+        Window.remaining(end,1)
+        rc,data=invoke('custody_unreconciled',end)
+        # CLI acknowledgment, never serialize the inherited lease token or raw claim.
+        ack=rc==0 and data.strip()==b'capacity RETAINED; native reconciliation required before capacity reuse'
+        outcome['retain_exit']=rc;outcome['retain_acknowledged']=ack
+        if ack:outcome['state']='RETAINED_UNKNOWN'
+    except BaseException as e:outcome['retain_error']=type(e).__name__
+    return outcome  # Always exit3, including refused/lost retain acknowledgment.
+def cleanup_owned(observe, signal_one, wait_done, rootpid, seen, end, max_rows=4096):
+    def rows():
+        Window.remaining(end,1)
+        value=observe(end)
+        if len(value)>max_rows:raise UnknownCustody('observation row bound exceeded')
+        return value
+    def owned(current):
+        root=[r for r in current if r['pid']==rootpid]
+        if root and seen and (rootpid,root[0]['birth']) not in seen:raise UnknownCustody('root birth changed; no signal permitted')
+        ids={rootpid};changed=True
+        while changed:
+            changed=False
+            for r in current:
+                key=(r['pid'],r['birth'])
+                if (r['ppid'] in ids or r['sid']==rootpid or key in seen) and r['pid'] not in ids:ids.add(r['pid']);changed=True
+        live=[]
+        for r in current:
+            if r['pid'] in ids or (r['pid'],r['birth']) in seen:
+                seen[(r['pid'],r['birth'])]=r;live.append(r)
+        return live
+    try:
+        for sig in [signal.SIGTERM,signal.SIGKILL]:
+            live=owned(rows())
+            if not live:return bool(wait_done(end))
+            for original in live:
+                Window.remaining(end,1)
+                current={r['pid']:r for r in rows()}.get(original['pid'])
+                if current and current['birth']==original['birth'] and current['sid']==original['sid']:
+                    signal_one(current,sig,end)
+            until=min(end,time.monotonic()+2)
+            while time.monotonic()<until:
+                if not owned(rows()):return bool(wait_done(end))
+                time.sleep(min(.02,max(0,until-time.monotonic())))
+        return not owned(rows()) and bool(wait_done(end))
+    except BaseException:return False

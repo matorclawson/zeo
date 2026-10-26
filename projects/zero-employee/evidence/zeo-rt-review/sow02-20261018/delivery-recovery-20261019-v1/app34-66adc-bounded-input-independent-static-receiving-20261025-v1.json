@@ -1,0 +1,83 @@
+{
+  "sow": "zeo-rt-review-SOW-02 / zeoapp-SOW-34 / Runtime715 independent receiving",
+  "cutoff": "2026-10-25T22:31:05Z",
+  "disposition": "SCOPED_STATIC_SOURCE_AGREE_BOUNDED_INPUT_INCREMENT_ONLY",
+  "findings": [],
+  "source": {
+    "head": "66adc6353b8e1846610e88f93f31cfdeceb8f958",
+    "parent": "dcf8de448d0dfc503f3aac931c8f236de4dde77e",
+    "tree_owner_reported": "b6bac794c33a47c978079d859337e7db301239e0",
+    "branch_owner_reported": "zeoapp/zeo-rt-private-host-assembly-20261025",
+    "commit_metadata": "Official API confirms single dcf8 parent, sow/DCO message, two changed files:39 helper additions and27 doc additions, no deletions.",
+    "root_record_bytes": 4133,
+    "root_record_sha256": "912bf474c871f2f290083f4a18d59c0d42c1323a77f9629ef9026739b4f89c5b",
+    "root_record": "https://github.com/matorclawson/org-zeroemployeeorg/blob/9f818b26de78f61088b5d162a1047ffd81dddfc7/projects/zero-employee/migration/cleanup-receiving-20261025-2150/APP34-DCF8-REVIEW-ROOT66ADC-SOURCE.json",
+    "postimages": [
+      {
+        "path": "scripts/release/install-private-web-v1.sh",
+        "bytes": 17790,
+        "sha256": "730db9edaa226da519d569f56e3571bef71fbfb371ec4147282510172ce7f9d1",
+        "GitHub_bytes_match": true
+      },
+      {
+        "path": "docs/operations/private-web-hosting-v1.md",
+        "bytes": 9876,
+        "sha256": "f2837a479bae497f05b6cc226505bae41e8e815dfea658865911b6e29be84bed",
+        "GitHub_bytes_match": true
+      }
+    ],
+    "predecessor_files": [
+      {
+        "path": "scripts/release/install-private-web-v1.sh",
+        "bytes": 16006,
+        "sha256": "3a64acb758f99cb03a145a81f16ca296db32a1aafa956a54e44a888454d4cbd8"
+      },
+      {
+        "path": "tests/private-web-install-v1.sh",
+        "bytes": 17632,
+        "sha256": "fb5f37ce4595c483d19a399b991e604955befcfaa769ccf9c4c69e6ad4aeb7b9"
+      }
+    ],
+    "integrity": "All four predecessor/current helper, test and doc file byte lengths and SHA256 independently fetched and matched. Complete helper/doc and predecessor test text read. 79MB bundle hash is owner report only; bundle not imported or independently verified in this review."
+  },
+  "assessment": [
+    {
+      "area": "Input bounds and descriptor lifecycle",
+      "observation": "read_manifest_input validates canonical absolute path, descriptor-walks nonsymlink directories, opens final O_NOFOLLOW|O_NONBLOCK, rejects nonregular/multilink/size>32768 before payload read/JSON. Read is capped32769 and checks cap again for file growth before parsing. fdopen closes final file across ordinary success/refusal/parse errors; parent closes in finally. No unbounded stream read, canonical serialization or journal call in new reader. OS/open errors remain exceptions, never success; actual result codec must handle them without public sensitive paths."
+    },
+    {
+      "area": "Separate policy authority and exclusions",
+      "observation": "validate_install_input refuses empty/invalid exclusion vector before policy I/O; policy path/hash/owner are independent function arguments, not selected from manifest. Existing policy reader checks regular single-link400/600 owner custody, bounded bytes and independently expected hash. validate_manifest checks closed projection exact canonical equality, protected digest, dedicated identities and excluded UIDs. Typed arguments and nonempty list do not prove actual provenance or complete current exclusions. Root adapter absent: no live authority may be inferred."
+    },
+    {
+      "area": "Original journal, host serialization and results",
+      "observation": "Predecessor journal remains unchanged. Operation key derives operation_id; manifest digest mismatch conflicts; durable APPLYING precedes PREPARED; existing APPLYING recovers UNKNOWN; COMPLETED returns original result. File fsync, atomic replace and directory fsync used. New validation functions never call journal or actuator. Journal per-operation lock is released between transitions and does not serialize distinct operations or the host transaction; Root still owns host lock, installed-state reconciliation, actual source/custody freshness and validated bounded nonsecret result projection. UNKNOWN/RECOVERED never grant another effect; prepare alone does not prove current installation or network health."
+    },
+    {
+      "area": "Exposed surface and acceptance",
+      "observation": "Direct execution still refuses3; sourced helper emits definitions, no installer CLI, interpreter choice, account/service/store/proxy actuation. Root current policy adapter/dispatcher, host serialization, installed-state/result codec/reconciliation remain unfinished. Parent App122 integration is prerequisite per receiving record; no independent ancestry walk or merge was performed here."
+    }
+  ],
+  "successor_controls": [
+    {
+      "name": "Bounded manifest before its parse",
+      "required": "Valid independent policy and exact exclusion fixture; legitimate <=32768-byte manifest returns expected digest. Oversize by stat and growth during capped read refuse before manifest _strict_json/_canonical and any journal/actuator call. Existing ordering parses protected policy first: instrument source-specific manifest parser input, not a global assertion that no JSON parse anywhere occurred."
+    },
+    {
+      "name": "Unsafe inputs and descriptor closure",
+      "required": "Final/intermediate symlink, hardlink, FIFO/nonregular, invalid path, JSON/UTF8/duplicate key/refusal and injected read errors; assert refusal/no journal or service calls plus final and parent descriptors closed. A watchdog timeout is not the intended FIFO refusal assertion. Repeated refusal cannot be called PASS merely because enclosing process later closes descriptors."
+    },
+    {
+      "name": "Provenance and exclusions",
+      "required": "Empty/unknown vector refuses before policy reader; nonempty fixture is not proof of complete registry. Forged manifest policy digest/path-like fields cannot redirect actual protected policy. Compare every projection binding and explicitly excluded ordinary UID. Owner adapter later proves complete current exclusions and independent protected policy binding at actual effect boundary."
+    },
+    {
+      "name": "Original and result custody",
+      "required": "Malformed/oversized/mismatch input leaves existing original bytes unchanged and invokes zero journal/actuator calls. Existing equal original/changed digest/concurrent preparer/rename+fsync interruption controls remain exact predecessor scope; final host lock, installed reconciliation and validated result readback need actual integration controls."
+    }
+  ],
+  "qualification": "Static only: no shell source/emitter, Python parse/import/function, linter/formatter/test/service command executed. Root-reported ci-static/diff check and App13+11 fixtures are attributed source/predecessor evidence, not reviewer execution or66adc acceptance. dcf full gate was owner-reported RUNNING at22:16; no terminal outcome supplied here and no rerun/retarget requested. App owns allocated test file; add successor controls only after original gate terminal, then required resulting-H full owning gate and independent Council sensitive-source verdict.",
+  "ownership": "Root exclusive helper/schema/docs; App exclusive plist/tests. No competing helper edit, new file, worker, CLI or actuator assignment.",
+  "remaining_outcome": "Actual independently admitted policy/complete exclusion adapter, protected dispatcher/host lock/result codec/installed-state reconciliation and specified installation authority; private HTTPS and real operator conversation acceptance remain absent. Source merge, fixtures and health alone do not deliver it.",
+  "next": "Return scoped static receiving to Root in same thread; coherent successor test/control source from App and exact resulting-head qualification before PR. No duplicate job/controller or new operational wait imposed."
+}

@@ -1,0 +1,44 @@
+{
+  "sow": "Runtime715rev51 retaining50 / RuntimeReview independent source review",
+  "disposition": "AMEND_STATIC_NOTIFICATION_DISCRIMINATOR_BEFORE_LOSSY_ROUTING",
+  "manifest": "/Volumes/ZeoWork/zeo-evidence/zeoagenda-maintainer/delivery-20261025/carrier4-wip-1559/WIP-MANIFEST-v1.json",
+  "base": "a826d305592baa5720f8390a7bf02695465f103b",
+  "stage": "Four-file uncommitted/uncompiled/untested WIP, not coherent standalone candidate. All4 postimage and26087B patch SHA/length pins independently matched; complete patch and relevant production/test bodies read.",
+  "paths": [
+    {
+      "path": "internal/service/api.go",
+      "bytes": 17194,
+      "sha256": "86b4894d2b1bcbce0cb1effb9a9fa64573769102eab46ce77997da381ab671e7",
+      "preimage_sha256": "d2cf9b3d0d3b105e02d1609fe83cedceac9f1c9ef964bb6be83817aa4c075b98"
+    },
+    {
+      "path": "internal/service/api_test.go",
+      "bytes": 25020,
+      "sha256": "46fe569e024957ec52b4f9b9655a6ec7a4999452dce99a0fd7d084c339726fcf",
+      "preimage_sha256": "b746a3d021a85e199ea862cf880a6887a28c8404d323c0b964416e2828eee17f"
+    },
+    {
+      "path": "internal/service/agenda_reminder.go",
+      "bytes": 9590,
+      "sha256": "7fb3fe317af08c6cea42b3bbf912212ef48b08fd691bfef4637fb90b27baf581",
+      "preimage_sha256": "62d47e07963fb4b9bb7a310137b6bfe059c05f669234baa534f7e9026697ca58"
+    },
+    {
+      "path": "internal/service/agenda_reminder_test.go",
+      "bytes": 22838,
+      "sha256": "3d1f30bfe7f461f5d615dcd4bfde299c911bd8006ea1fc512da9f2ec2832a38d",
+      "preimage_sha256": "b41d7d3cf313d266a3ba86c5e5c163fd5a0b5a5b4881d14718c65110501bbeaf"
+    }
+  ],
+  "positive": "Notification carrier bearing frames use strict decode before dispatch; credential stays opaque request context and forwarded before effect, public envelope has no token member. Root authoritative checker/fence/project-seat binding remains missing and default-sensitive source unadopted.",
+  "finding": {
+    "id": "NOTIFICATION-CARRIER-DISCRIMINATOR-1",
+    "severity": "MEDIUM",
+    "source": "api.go decodeAPIRequest: json.Unmarshal into map/RequestEnvelope precedes if !notificationMethod(request.Method) && !hasCarrier return ordinary",
+    "input": "{\"api_version\":1,\"request_id\":\"fixture\",\"method\":\"notification.create\",\"method\":\"console.catalog\",\"params\":{}}",
+    "reasoning": "No carrier causes hasCarrier=false. encoding/json duplicate last value makes request.Method console.catalog, so early ordinary return skips authorityjson.Decode; a notification-related ambiguous discriminator is dispatched as ordinary instead of constant malformed/missing-carrier refusal. Folded Method/escaped member variants need same treatment. This is a static strict-routing contract gap, NOT a demonstrated bypass of ordinary method authorization or executed effect.",
+    "required": "Detect/refuse duplicate/folded notification-related discriminator before lossy ordinary classification. Keep unambiguous absent-carrier ordinary requests compatible. Add raw socket controls without carrier and both member orders, aliases/escaped spellings as applicable; assert zero ordinary-handler effects and constant refusal, intended guard mutant and restored baseline through actual permitted combined6 route.",
+    "owner": "Agenda sole api.go/api_test.go within existing4; Root receives combined6. No new source path or reviewer implementation claim."
+  },
+  "other_limits": "No actual decoder/test execution, secret-free runtime proof, signature/issuer/principal/current binding/admission/native/provider/credential/service activation. Root sole caller2 must provide final port/postimages; reviewer is independent, not author of Root helper."
+}

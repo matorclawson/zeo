@@ -1,0 +1,117 @@
+"""Task-local control unit fixtures. Installed broker/native acceptance is separate."""
+import datetime, importlib.util, io, os, pathlib, sys, tempfile, time, unittest
+path=pathlib.Path(__file__).with_name('bounded_controls.py')
+spec=importlib.util.spec_from_file_location('bounded_controls',path);b=importlib.util.module_from_spec(spec);spec.loader.exec_module(b)
+class NamedBytes(io.BytesIO):name='unit.log'
+class Controls(unittest.TestCase):
+    def test_failed_retain_never_claims_retained(self):
+        called=[]
+        def denied(reason,end):called.append(reason);return 1,b'capacity.retain_reason_refused'
+        r=b.retain_unknown(denied,time.monotonic()+1)
+        self.assertEqual(called,['custody_unreconciled']);self.assertEqual(r['exit'],3);self.assertFalse(r['retain_acknowledged']);self.assertEqual(r['state'],'UNKNOWN')
+    def test_lost_retain_reply_stays_unknown_exit3(self):
+        def lost(*_):raise TimeoutError()
+        r=b.retain_unknown(lost,time.monotonic()+1)
+        self.assertEqual(r['exit'],3);self.assertEqual(r['state'],'UNKNOWN');self.assertFalse(r['retain_acknowledged'])
+    def test_positive_retain_still_reserved_unknown_exit3(self):
+        r=b.retain_unknown(lambda *_:(0,b'capacity RETAINED; native reconciliation required before capacity reuse\n'),time.monotonic()+1)
+        self.assertEqual(r['exit'],3);self.assertEqual(r['state'],'RETAINED_UNKNOWN');self.assertTrue(r['retain_acknowledged'])
+    def test_receipt_oversize_refuses(self):
+        with self.assertRaises(b.BoundExceeded):b.bounded_json({'rows':['x'*1024]*20},2048)
+    def test_log_limit_preserves_prefix_and_refuses(self):
+        f=NamedBytes();budget=b.OutputBudget(4,8)
+        with self.assertRaises(b.BoundExceeded):budget.write(f,b'123456')
+        self.assertEqual(f.getvalue(),b'1234');self.assertEqual(budget.used,4)
+    def test_total_log_limit_is_job_wide(self):
+        class Other(NamedBytes):name='second.log'
+        budget=b.OutputBudget(8,6);budget.write(NamedBytes(),b'1234');f=Other()
+        with self.assertRaises(b.BoundExceeded):budget.write(f,b'abcd')
+        self.assertEqual(f.getvalue(),b'ab');self.assertEqual(budget.used,6)
+    def test_expired_cleanup_does_not_observe_signal_or_wait(self):
+        called=[]
+        r=b.cleanup_owned(lambda *_:called.append('observe'),lambda *_:called.append('signal'),lambda *_:called.append('wait'),8,{},time.monotonic()-1)
+        self.assertFalse(r);self.assertEqual(called,[])
+    def test_missing_observation_refuses(self):
+        def failed(*_):raise OSError('observation absent')
+        self.assertFalse(b.cleanup_owned(failed,lambda *_:self.fail('signal'),lambda *_:True,8,{},time.monotonic()+1))
+    def test_nonreturning_wait_representation_cannot_pass(self):
+        # The production callback is poll-only until the unchanged absolute end.
+        end=time.monotonic()+.02;calls=[]
+        def unresolved(actual):calls.append(actual);return False
+        self.assertFalse(b.cleanup_owned(lambda *_:[],lambda *_:self.fail('signal'),unresolved,8,{},end));self.assertEqual(calls,[end])
+    def test_changed_birth_never_signals(self):
+        old={'pid':8,'ppid':1,'sid':8,'birth':'1.000001'}
+        new=dict(old,birth='2.000001');signals=[]
+        self.assertFalse(b.cleanup_owned(lambda *_:[new],lambda *a:signals.append(a),lambda *_:True,8,{(8,old['birth']):old},time.monotonic()+1));self.assertEqual(signals,[])
+    def test_too_many_descendants_refuses(self):
+        self.assertFalse(b.cleanup_owned(lambda *_:[{}]*4097,lambda *_:self.fail('signal'),lambda *_:True,8,{},time.monotonic()+1))
+    def test_many_observations_share_one_absolute_bound(self):
+        end=time.monotonic()+.03;seen={};rows=[{'pid':n,'ppid':8,'sid':8,'birth':str(n)} for n in range(9,109)];calls=[]
+        def observe(actual):self.assertEqual(actual,end);time.sleep(.005);return rows
+        began=time.monotonic();self.assertFalse(b.cleanup_owned(observe,lambda *_:calls.append(1),lambda *_:True,8,seen,end))
+        self.assertLess(time.monotonic()-began,.2);self.assertLess(len(calls),100)
+    def test_window_requires_complete_actual_grant(self):
+        now=time.time()
+        def stamp(t):return datetime.datetime.fromtimestamp(t,datetime.timezone.utc).isoformat().replace('+00:00','Z')
+        with self.assertRaises(ValueError):b.Window({'execution_stop_utc':stamp(now+10),'cleanup_end_utc':stamp(now+310),'margin_end_utc':stamp(now+610)},now)
+        w=b.Window({'execution_stop_utc':stamp(now+3601),'cleanup_end_utc':stamp(now+3901),'margin_end_utc':stamp(now+4201)},now)
+        self.assertGreater(w.cleanup,w.execution);self.assertGreater(w.margin,w.cleanup)
+    def test_metadata_output_flood_is_bounded_and_not_pass(self):
+        env={'PATH':'/usr/bin:/bin','HOME':os.environ['HOME'],'TMPDIR':os.environ['TMPDIR']}
+        with self.assertRaises(b.BoundExceeded):b.capture([sys.executable,'-I','-B','-c','import sys;sys.stdout.write("x"*65536)'],env,time.monotonic()+3,1024)
+    def test_unbound_executor_refuses_before_helper_or_source(self):
+        import hashlib
+        root=path.parent;config=root/'receiver-config.UNBOUND.json'
+        env={'PATH':'/usr/bin:/bin','HOME':os.environ['HOME'],'TMPDIR':os.environ['TMPDIR']}
+        rc,data=b.capture([sys.executable,'-I','-B',str(root/'executor.py'),str(config),hashlib.sha256(config.read_bytes()).hexdigest()],env,time.monotonic()+3,65536)
+        self.assertEqual(rc,1);self.assertIn(b'receiver/config NOT BOUND',data)
+    def test_missing_observation_cleanup_success_stops_publish(self):
+        latch=b.CampaignLatch();started=[]
+        def run_one(label,target):
+            started.append(label)
+            latch.fail_control(RuntimeError('required observation unavailable'))
+            return {'exit':1,'quiescent':True,'control_failure':'observation missing, cleanup later succeeded'}
+        with self.assertRaises(b.UnknownCustody):b.run_gate_sequence([('full-verify','verify'),('verify-publish','verify-publish')],run_one,latch)
+        self.assertEqual(started,['full-verify']);self.assertTrue(latch.unknown)
+    def test_latched_unknown_returned_step_still_stops_next_gate(self):
+        latch=b.CampaignLatch();started=[]
+        def returned(label,target):
+            started.append(label);latch.fail_control(b.UnknownCustody('observation lost'))
+            return {'exit':0,'quiescent':True}
+        with self.assertRaises(b.UnknownCustody):b.run_gate_sequence([('full-verify','verify'),('verify-publish','verify-publish')],returned,latch)
+        self.assertEqual(started,['full-verify'])
+    def test_known_test_failure_positive_controls_allows_next_gate(self):
+        latch=b.CampaignLatch();started=[]
+        def known(label,target):
+            started.append(label);return {'exit':1 if label=='full-verify' else 0,'quiescent':True}
+        results=b.run_gate_sequence([('full-verify','verify'),('verify-publish','verify-publish')],known,latch)
+        self.assertEqual(started,['full-verify','verify-publish']);self.assertEqual(len(results),2);self.assertFalse(latch.unknown)
+    def test_unknown_cannot_reenter_any_source_command(self):
+        latch=b.CampaignLatch();latch.fail_control(RuntimeError('scratch observation failed'))
+        with self.assertRaises(b.UnknownCustody):latch.before_command()
+    def test_pre_go_observation_failure_closes_input_and_stays_unknown(self):
+        import ast,hashlib,types
+        script=pathlib.Path(__file__).with_name('executor.py');tree=ast.parse(script.read_text())
+        main=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='main')
+        run=next(n for n in main.body if isinstance(n,ast.FunctionDef) and n.name=='run')
+        class Input(io.BytesIO):
+            def close(self):proc.returncode=2;super().close()
+        class Proc:
+            pid=91;returncode=None
+            def __init__(self):self.stdin=Input();self.stdout=io.BytesIO()
+            def poll(self):return self.returncode
+        proc=Proc();latch=b.CampaignLatch();record={'steps':[],'signals':[],'quiescent':True,'unknown':False};calls=[]
+        def table(*_):
+            calls.append(1)
+            if len(calls)==1:raise RuntimeError('pre-GO kernel observation absent')
+            return {}
+        def require(ok,why):
+            if not ok:raise RuntimeError(why)
+        with tempfile.TemporaryDirectory() as folder:
+            scope=dict(HEAD='unit-exact-head',time=time,P=pathlib.Path,os=os,sys=sys,__file__=str(script),campaign=latch,receipt=record,save=lambda:None,out=pathlib.Path(folder),output_budget=b.OutputBudget(),deadline=time.monotonic()+2,window=types.SimpleNamespace(cleanup=time.monotonic()+2),env={},c={'tools':{'python':{'path':sys.executable},'nice':{'path':'/usr/bin/nice'}}},utc=lambda:'unit',subprocess=types.SimpleNamespace(PIPE=-1,STDOUT=-2,Popen=lambda *a,**k:proc),table=table,custody=lambda *_:[],cleanup_owned=b.cleanup_owned,observe=lambda *_:[],Window=b.Window,UnknownCustody=b.UnknownCustody,retain_unknown=b.retain_unknown,capture=lambda *_:(0,b'capacity RETAINED; native reconciliation required before capacity reuse'),HELPER='unit-helper',ADMISSION='unit-root',henv={},digest=lambda p:hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest(),require=require)
+            exec(compile(ast.Module(body=[run],type_ignores=[]),str(script),'exec'),scope)
+            with self.assertRaises(b.UnknownCustody):scope['run']('full-verify',['unit-candidate'],pathlib.Path(folder),1)
+            self.assertTrue(proc.stdin.closed);self.assertEqual(proc.returncode,2)
+            self.assertTrue(record['unknown']);self.assertTrue(record['quiescent']);self.assertTrue(latch.unknown)
+            self.assertTrue(record['retention']['retain_acknowledged']);self.assertEqual(record['retention']['exit'],3)
+if __name__=='__main__':unittest.main(verbosity=2)

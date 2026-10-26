@@ -1,0 +1,145 @@
+{
+  "sow": "zeo-rt-review-SOW-02 rev3",
+  "state": "EXACT_SOURCE_READY_PAYLOAD_NOT_EXECUTED_NO_WORKER_ROUTE_INFERRED",
+  "head": "90145b8f23a07b285df51f2c4938454fd9f6d01e",
+  "tree": "53b7280dd7f13bfa7b819f19801d692a717ad179",
+  "parent": "d81fe1eea6bb70152b2759a4ce86050e9181654c",
+  "release_base": "d81fe1eea6bb70152b2759a4ce86050e9181654c",
+  "branch": "zeo-rt-review/codex-timeout-fixture-20261019",
+  "source_clean_at_preparation": true,
+  "source_bundle": {
+    "bytes": 3549,
+    "sha256": "3af9bc75078bbf29a564ad3a50f8ea2470c9e02f5be941964f9a1e635b8f63ab",
+    "path": "/Volumes/ZeoWork/zeo-rt-review/qualification/sow02-timeout-20261019/source-90145b8f.bundle"
+  },
+  "pristine": {
+    "codex.go.pristine": {
+      "bytes": 8408,
+      "sha256": "5ca5de5ba20142844240d4a561628956c400383f587b9827147fcb70a03e5a80",
+      "git_blob": "bfff32575d81fd1b1176ddbe80723b864acc7cae"
+    },
+    "codex_probe_test.go.pristine": {
+      "bytes": 2752,
+      "sha256": "f842b434c44575ae9f338145f1312051f66894b7be24311dbb4b98b5304a3d3d",
+      "git_blob": "bfb246081b23390bbd5e177a470256fd0bd41b5b"
+    }
+  },
+  "mutants": [
+    {
+      "name": "wrong-operation",
+      "logical_overlay": {
+        "replace_relative_source": "internal/tooling/codex.go",
+        "with_payload": "codex.go.wrong-operation"
+      },
+      "overlay_pin": {
+        "bytes": 8402,
+        "sha256": "a838eaf947aa8cd353d04e8dca614e54ce9161dd6919f28ae8ee8770dd4e60ec",
+        "git_blob": "dd2245ba87bc0cc90a5b93957c48aa37f191d6ee"
+      },
+      "original_occurrences": 1,
+      "replacement": "&CodexProbeTimeoutError{Operation: \"wrong-operation\"}",
+      "argv": [
+        "go",
+        "test",
+        "-p",
+        "1",
+        "-race",
+        "-count=1",
+        "-timeout=180s",
+        "-run",
+        "^TestCodexProbeCheckedTimeoutAndStandaloneCompatibility$/^--version$",
+        "./internal/tooling"
+      ],
+      "required_terminal": "EXIT1 plus intended assertion; compiler/build/setup error, panic, process timeout or unrelated failure INVALID",
+      "required_assertion": "want typed timeout for --version; printed typed timeout contains wrong-operation",
+      "result": "NOT_RUN"
+    },
+    {
+      "name": "untyped-deadline",
+      "logical_overlay": {
+        "replace_relative_source": "internal/tooling/codex.go",
+        "with_payload": "codex.go.untyped-deadline"
+      },
+      "overlay_pin": {
+        "bytes": 8373,
+        "sha256": "a4be816ae98f41cfeaf48fff7e8b6c37435532c8cfbcb5aa044bb10082cb2233",
+        "git_blob": "360d16876f0ee041da74cefa4b05ed6028012620"
+      },
+      "original_occurrences": 1,
+      "replacement": "context.DeadlineExceeded",
+      "argv": [
+        "go",
+        "test",
+        "-p",
+        "1",
+        "-race",
+        "-count=1",
+        "-timeout=180s",
+        "-run",
+        "^TestCodexProbeCheckedTimeoutAndStandaloneCompatibility$/^--version$",
+        "./internal/tooling"
+      ],
+      "required_terminal": "EXIT1 plus intended assertion; compiler/build/setup error, panic, process timeout or unrelated failure INVALID",
+      "required_assertion": "want typed timeout for --version; missing typed CodexProbeTimeoutError",
+      "result": "NOT_RUN"
+    }
+  ],
+  "baseline_and_restore": {
+    "argv": [
+      "go",
+      "test",
+      "-p",
+      "1",
+      "-race",
+      "-count=1",
+      "-timeout=240s",
+      "./internal/tooling"
+    ],
+    "required": "Exact pristine H, no overlay, original production/test pins unchanged, terminal0; retain independent baseline and restored receipts. Existing historical focused receipt not transferred.",
+    "result": "NOT_RUN"
+  },
+  "full_gates": [
+    {
+      "argv": [
+        "make",
+        "verify"
+      ],
+      "result": "NOT_RUN"
+    },
+    {
+      "argv": [
+        "make",
+        "verify-publish",
+        "RELEASE_BASE=d81fe1eea6bb70152b2759a4ce86050e9181654c"
+      ],
+      "result": "NOT_RUN"
+    }
+  ],
+  "required_receipt_fields": [
+    "actual worker identity and admission/route",
+    "actual source canonical root",
+    "head/tree/base before and after",
+    "dirty before and after",
+    "toolchain/tool/cache pins",
+    "argv/environment names without secrets",
+    "overlay JSON absolute paths and exact payload hashes",
+    "start/end/exit/original terminal",
+    "raw stdout/stderr log path bytes SHA256",
+    "quiescent owned process cleanup outcome"
+  ],
+  "authority_boundary": {
+    "execution": "Only actual admitted isolated worker under current user instruction. No actual worker route/claim/booking or credentials supplied by this payload.",
+    "outer_guard": "No generic outer guard, Messenger ownership transfer or executor-v4.1 build prerequisite: closed by existing Root/Architect ordinary qualification classification.",
+    "publication": "Current session receipt-gated publication/hook boundary remains; later owner ordinary-lane decisions do not self-change injected instruction. Actual publisher receiving route independently required.",
+    "source": "No candidate source edit, production patch, build/formatter/validator/test/push or remote act occurred. Overlay copies are inert qualification inputs only. Not a new helper/executor grant.",
+    "scope": "Existing test-only source90145 and exact covered release fragment. No other three historical d81 failure families repaired/reclassified; no broadened original delta/tier.",
+    "acceptance": "Both full gates exactH and independent Root/Council receiving before any new PR; actual source/publication/adoption distinct."
+  },
+  "supersedes_stale_preparation_only": {
+    "old_plan": "/Volumes/ZeoWork/zeo-rt-review/qualification/sow02-timeout-20261019/eng-campaign-plan.json",
+    "old_release_base_placeholder": "Resolved by Root to exactd81fe1ee; not requested again.",
+    "old_outer_guard": "Not current gating dependency; preserve old artifacts/history without executing them.",
+    "resource_estimates": "Old70-minute estimate is historical, not an allocation. Actual isolated worker fits current resource policy before execution."
+  },
+  "next_owner_action": "Bind existing qualification work item to an actual current-compliant isolated worker route and materialize these two exact overlays there. Reviewer owns results/analysis; Root receives independently. No alternate actor/protocol/session to evade a refusal."
+}

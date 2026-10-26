@@ -1,0 +1,60 @@
+{
+  "sow": "zeo-rt-review-SOW-02 rev3 / Runtime715 rev35 existing gate diagnostic",
+  "priority_input": {
+    "source": "User digest only; full zmsg read timed out once",
+    "digest": "Architect ans_4f25dc4295c7a1d2 19:34 accepts 2026-10-25T12:00:00Z decision checkpoint",
+    "status": "Full ruling body and diagnostic allocation not verified; do not infer new source scope, execution authority or deadline commitment from truncated digest."
+  },
+  "original_gate": {
+    "head": "5e4177070496e3533835034308e956c6a677c340",
+    "base": "482801237e5f1901ca7af9565c14b95c1b7f3434",
+    "log_sha256": "712c898cb9da923485e08d4258907b6f199dc055eaf16f67269e14574ea7c054",
+    "exit": 2,
+    "state": "Preserved red; cause unclassified"
+  },
+  "exact_sources": {
+    "internal/workledger/git_store.go": {
+      "sha256": "5d9c0b3d6b62ced2e2fbffdfe329c588931dd80667d4903bc7249df44dedcff1",
+      "identical_to_base": true
+    },
+    "internal/workledger/message_process_test.go": {
+      "sha256": "b2e235577bbf9731204a0bd917c64e2c4c671fc8e25edaf4a255579319a91ccc",
+      "identical_to_base": true
+    },
+    "internal/seatprofile/workspace_identity.go": {
+      "sha256": "39e8745a1dc7b065264a489cdbabaeeaaf361326bbd74eca5dab33fd21694ea3",
+      "identical_to_base": true
+    }
+  },
+  "new_static_triage": [
+    "git_store.go returns ErrHeadChanged for several distinct predicates, including failed current-head query or mismatched head; recovery index comparison also collapses query failure. Preserve underlying Git argv/exit/context error before calling this a competing-ref race.",
+    "Retained service timeout stack has ClaudeDriver.start waiter in Cmd.Wait. Retained workledger stack has two message children in CombinedOutput/Wait and parent awaiting result channel. These are wait locations at package timeout, not proof of child failure cause, deadlock, storage contention or leaked process.",
+    "Terminal VerifyLocal uses a one-second context across multiple workspace Git queries; learning test uses shared45s context across children and recovery. These are hypotheses, not authorization to raise budgets."
+  ],
+  "prepared_bounded_diagnostics": [
+    {
+      "order": 1,
+      "name": "workspace query failure",
+      "target": "TestLocalVerificationDoesNotInvokeNetworkExecutables",
+      "package": "./internal/terminalactivation",
+      "capture": "Exact failing Git argv, child exit and stderr, ctx.Err and elapsed time for that operation; actual fixture root and sanctioned environment metadata, never credentials. Preserve network-not-called negative control and positive remote-check witness."
+    },
+    {
+      "order": 2,
+      "name": "learning recovery",
+      "target": "TestLearningConcurrentProcessesAndLostResponse",
+      "package": "./internal/workledger",
+      "capture": "Each child terminal outcome; phase intent versus git-ref; parent context state; old/current head and index/tree identities; exact failing Git operation behind ErrHeadChanged. Retain interruption exit42 and same-receipt assertions."
+    },
+    {
+      "order": 3,
+      "name": "managed socket and process timeout",
+      "target": "One specifically failing managed socket case, then one mixed-false message-process case if needed",
+      "package": "./internal/service then ./internal/workledger sequentially",
+      "capture": "Child task/PID ownership and phase, provider completion/error record, exact pending child argv/exit and bounded cleanup outcome. Preserve safe-boundary/identity and complete offline readback assertions. No pattern process kills."
+    }
+  ],
+  "execution_contract": "Prepared diagnostic input only, not executed or assigned. Current source author must first identify active claim to avoid duplication and use its actually authorized route. Reviewer candidate commands still require admitted isolated worker. Initial unchanged targeted reproduction needs no new source edit; instrumentation or correction requires existing valid scope or exact amendment. Compare exact5e and base482 serially under same recorded toolchain/venue/environment only when causally useful. No unchanged full-suite rerun, timeout inflation, assertion deletion, Makefile waiver, or PR before exact-head green.",
+  "checkpoint_outcome": "Return classified demonstrated cause and the smallest reviewable correction, or exact unresolved observation/owner and next bounded step; not another date-only request.",
+  "delivery": "One p1 reply will be attempted; no duplicate Root ownership message because existing request already pending."
+}

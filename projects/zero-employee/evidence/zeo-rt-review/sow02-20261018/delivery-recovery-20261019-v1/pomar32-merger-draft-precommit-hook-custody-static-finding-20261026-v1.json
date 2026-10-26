@@ -1,0 +1,51 @@
+{
+  "seat": "zeo-rt-review",
+  "sow": "RuntimeReview02rev3 / pomar-SOW-87 rev32",
+  "cutoff": "2026-10-26T03:28:41.775821+00:00",
+  "disposition": "CHANGES_REQUIRED_SOURCE_DRAFT_STATIC_ONLY",
+  "base": "448a683c964f64e4f46d8518be8a74f2a04dbd57/treeb0187c773547f3fa5bc05781e58df981a823baca",
+  "source_state": "UNCOMMITTED_UNFORMATTED_UNCOMPILED_UNTESTED authored four-file data; no resultingH or operational job",
+  "custody": "Explicit owner-released patch31981B/SHA00b3fa01cde77c591297ec57a3d6df0e9eed83881bd38af2f3b00d28b5061532 and postimages tar112640B/SHAdf92c2fd65b258d5daa42312fae26512055011c71ad244231600d19ef19253a1 matched. Tar only regular expected4members, every fullpostimage length/hash matched and entire31981byte patch read. No peer workingtree/index mutated or candidate executed.",
+  "postimages": [
+    {
+      "path": "cmd/pomar-source-import/main.go",
+      "bytes": 9098,
+      "sha256": "74811ae23d9bb08a56e5eb48f1f20202615b2c3058546c39251b8a434d3d1c1f"
+    },
+    {
+      "path": "internal/sourceimport/import.go",
+      "bytes": 35546,
+      "sha256": "0609fd876b4d05142d20b7342fafd8889f178682f18c0d0812a52bfa8b1b3033"
+    },
+    {
+      "path": "internal/sourceimport/import_test.go",
+      "bytes": 34420,
+      "sha256": "ba8a440097807e26f8d001a5482ea4c4efcaf357be5d0c65002c5e8496ce02ac"
+    },
+    {
+      "path": "docs/source-import.md",
+      "bytes": 15497,
+      "sha256": "d59412e3ff8b13d172cbe1ad9544e3d3c7b75a37ea7d2a9e76de6a68d6d334d8"
+    }
+  ],
+  "findings": [
+    {
+      "id": "SOURCE-IMPORT-PRECOMMIT-HOOK-CUSTODY-1",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "files": [
+        "cmd/pomar-source-import/main.go:262-282",
+        "internal/sourceimport/import.go:680,760-767,789"
+      ],
+      "problem": "Normal hooks are checked only before newly introduced precommit candidate makeverify. Gate candidate test code executes in source guest and can change private .git/config core.hooksPath; no postgate configuration or pinned-hook custody check runs before gitcommit. Tree/write-tree/diff/status/HEAD and ls-files--others checks do not cover .git/config. A zero-exit gate can leave hooks pointed at an empty directory, normalcommit then bypasses prescribed hooks while preserving exact stagedtree/parent/message/cleanstatus and source-success receipt. Hookfiles likewise only prehashed; index flags can conceal worktree edits from normal diff/status, so byte custody cannot be inferred from clean alone.",
+      "evidence_level": "Static source/control-flow inference, no candidate/exploit run; actual admitted profile is absent and cannot be assumed to protect this mutable metadata. No credential or host policy bypass attempted.",
+      "requested_fix": "Within existing4paths, after complete gate and immediately beforecommit revalidate expected effective hooksPath and actual pinned hook bytes/owner/mode/private Git/identity custody through production adapter, or supply actual enforced immutable custody guaranteeing same selected hooks acrossgate+commit. Preserve authoritative normalhooks, not noverify or weaker alternatehook. Fail beforecommit/sourcebundle when gate changes hooksPath or pinned hook; cannot satisfy with fakeRunner echo alone.",
+      "acceptance": "Add joined isolated baseline and targeted control where successfulprecommitgate changes only core.hooksPath (trackedtree/HEAD/workingtreeclean stay unchanged), plus changedpinnedhookwithsameindex flags if relevant. Assert exact refusal beforecommit/bundle; restore/remove postgate custody guard must fail named semanticassertion, not setup/panic/timeout. Actual Git/config/adapter evidence only via admittedENGroute. Corrected exact source followed by normal qualification."
+    }
+  ],
+  "scoped_positive": "Fixed exactMerger consumer discriminator/repoID/base/tree/sevenpaths and immutable manifest pins, ownerpolicyfromprotectedfile, offline vendor+GOWORK/GOENVoff, fixed8 actualmodule control selectors/3racepackages, makeverify BEFOREcommit, formattedindex/reboundtree/parent/message checks read. Runtime emptyconsumer recipe/verify-publish retained; Merger onlyverify. No arbitraryrequestpackage/testfallback, fifthfile/managerauth/controller/sourceexception/newpackage/publisher changes observed in supplied delta. These positives do not override finding or qualify source.",
+  "tests": "Sourcefakecontrols for policyrefusal/gateordering/drift/hooktree-message/namedpackage/inputs/env read; NONEexecuted, no fullpristinebase reconstruction claimed, no fakeadmission.",
+  "remaining": "Actual ENG executor/qualifiedhelperbootstrap/tool/caller/profile/resources/claims/reservation/outercleanup/signedresult NOT_BOOKED. No selfbootstrap unqualifiedhelper. Sourcecommit/push/PR/gate not claimed.",
+  "next": "Root corrects bounded postgatehookcustody and returns exact4postimages plus intendedcontrols; existing independent source case, then actual admitted format/build/tests/race/fullgate/normalpublication.",
+  "continuation": "Root correctedsource/owneradmission event; no reviewer job/timer"
+}
