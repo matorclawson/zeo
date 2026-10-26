@@ -1,0 +1,20 @@
+{
+  "sow": "zeoreviewer-SOW-01 / SOW-002 receiving",
+  "issued_at": "2026-10-26T04:44:41Z",
+  "head": "af55c5fd7e03038d29bb38c306668e59638353e4",
+  "parent": "178c0c7502b09de34105ddb3ad9bc4c2c1e9ed33",
+  "low_findings": {
+    "ZC-SANDBOX-ABSENCE-01": "CLOSED_STATIC: probe proof=absence and selftest separateabsence/networkcontrol labels",
+    "ZC-SANDBOX-ENG-DOC-01": "CLOSED_STATIC: all testsENG; oldcustodyrun datedhistory, no Macexception"
+  },
+  "finding": {
+    "id": "ZC-SANDBOX-PRESENCE-UNKNOWN-01",
+    "severity": "MEDIUM",
+    "path": "scripts/signer-test-sandbox.sh",
+    "line": 109,
+    "text": "No-custody presence uses [[ -e path ]] as the only discriminator. Unsearchable ancestor/stat failure makes -e false just as ENOENT does; a dangling symlink is also an existing directory entry for which -e is false. resolve() uses the same predicate, so it does not establish absence independently. The loop can report proof=absence for a presence-unknown path. Refuse ambiguous inspection (and dangling existing entries) instead of treating all false results as absent. No observed production key access is alleged."
+  },
+  "counterexample": "Static shell trace: existing ownedparent/.config-like path chmod000 with a childoverride key directory -> stat(child) EACCES -> [[ -e child ]] false; wrapper takes absent branch without errno distinction. A merely unreadable leaf with searchableparent is detected as present; that is not the disputed case.",
+  "requested_validation": "Bounded synthetic existing-owned fixture for unsearchableparent/danglingsymlink + positive known-absent path; no production credentials/foreign chown/alternateactor. Read-only source reasoning only by reviewer; owner qualifies final exacthead ENG afterexclusive through existingcase, no extra separatecampaign requested.",
+  "execution": "No candidate command/test/gate run; actualfinalhead/terminalpacket pending. Old54 stopped0430 preserved as failure/stopped, notPASS."
+}
