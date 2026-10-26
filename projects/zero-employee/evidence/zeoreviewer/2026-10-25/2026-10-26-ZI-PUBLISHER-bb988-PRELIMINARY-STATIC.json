@@ -1,0 +1,36 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "kind": "PRELIMINARY_STATIC_FINDINGS_NO_VERDICT",
+  "issued_at": "2026-10-26T17:56:17Z",
+  "repo": "zeroemployeeorg/zeointegrations",
+  "candidate": "bb988a3ae2a6ff592f020d3ac3ae35cfcc85372d",
+  "tree": "9f883adb60426431c43cc9826bbedd4b4a399e7e",
+  "base": "3de3e0b255c541afa3f5cebe7054d007fe750666",
+  "scope": "Eight-path aggregate publisher candidate; all six added/modified postimages Git-blob verified and statically read; two workflow/docs deletions reviewed in compare. Existing rev21 aggregate/main/OIDC/environment-blank hosted packaging exception respected.",
+  "qualification": "WIP candidate has no PR; full gate and double build NOT_RUN. No source, test, build, gate, upload, account or PyPI API execution by reviewer. No final source approval, signature or publication authorization.",
+  "findings": [
+    {
+      "id": "ZI-PUBLISH-CONCURRENT-VERSION-01",
+      "severity": "MEDIUM",
+      "path": ".github/workflows/publish-integrations.yml",
+      "line": 58,
+      "text": "There is no serialization covering plan through upload. Two main pushes with the same absent metadata version can both observe 404, build different pairs and enter individual-file skip-existing upload. Interleaving wheel A, wheel B skipped, sdist B, sdist A skipped can leave a mixed release even though each run independently reproduced and verified its own pair. The pinned action forwards skip-existing to Twine; already-exists upload responses are skipped individually.",
+      "repair": "Serialize the version decision through publication/reconciliation without cancelling an in-flight upload, and refuse conflicting existing artifact bytes. Preserve the authorized single publisher, OIDC and blank environment. Add inert interleaving/conflict controls demonstrating that a successful release cannot combine two source commits."
+    },
+    {
+      "id": "ZI-PUBLISH-PARTIAL-VERSION-02",
+      "severity": "MEDIUM",
+      "path": "tools/release_integrations.py",
+      "line": 50,
+      "text": "version_exists accepts any nonempty urls list with the project name. If an upload stops after the wheel, the next run declares the version present and skips building/publishing the missing sdist. The positive fixture itself accepts a single arbitrary filename wheel without info.version, so a partial release is treated as the documented complete wheel+sdist outcome.",
+      "repair": "Distinguish a complete expected same-version pair from partial, unrelated, conflicting or uncertain responses. Refuse incomplete success with precise recovery, or reconcile only approved identical bytes. Validate expected version and artifact identity/integrity as appropriate. Add fake responses for wheel only, sdist only, unrelated filename, wrong version, digest conflict and complete pair."
+    }
+  ],
+  "primary_references": [
+    "https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency",
+    "https://github.com/pypa/gh-action-pypi-publish/blob/dc37677b2e1c63e2034f94d8a5b11f265b73ba33/twine-upload.sh",
+    "https://twine.readthedocs.io/en/stable/_modules/twine/commands/upload.html"
+  ],
+  "evidence_local": "/Volumes/ZeoWork/zeo-evidence/zeoreviewer/zi-publisher-bb988/",
+  "boundary": "Static counterexamples, not executed reproductions. Findings belong to the same aggregate candidate intake; no new Council campaign or release account action."
+}

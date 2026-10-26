@@ -1,0 +1,58 @@
+{
+  "sow": "zeoreviewer-SOW-01 / zeocontrolling-SOW-01",
+  "issued_at": "2026-10-26T17:47:19Z",
+  "state": "REQUEST_CHANGES",
+  "repo": "rodriveracom/zeocontrolling",
+  "pr": 40,
+  "head": "d3d9c77a3e2ddf197cd5f076b7c5dcdef198cf32",
+  "base": "bb71790bb3129a8af6dc019a67f9a8bddb8ab40f",
+  "checks_read_first": {
+    "check_runs": 0,
+    "statuses": [
+
+    ]
+  },
+  "actual_PR_rechecked": "OPEN/non-draft/exactd3d9 before verdict, firstbodyline sow: zeocontrolling-SOW-01",
+  "source_scope": "All eight postimages Gitblob-hash verified; full509line newleadlists.go,227line tests and six existingfile diffs read. No Go execution/test/gate by reviewer.",
+  "source_findings": [
+    {
+      "severity": "MEDIUM",
+      "path": "internal/council/leadlists.go",
+      "line": 458,
+      "text": "CTL40-RELEASED-EFFECTIVE-PARKED-01: Released iterates every raw parked-file row, unlike ClosedUnmergedWith which resolves last declaration per PR and admits parked status only for current CLOSED-unmerged rows with owed/no disposition. With two parked rows for o/a#270 (old ReleasedBy=o/a#269 already MERGED; later row clears/changes ReleasedBy and changes the resume condition), the disposition table uses the latest condition but Released still emits the obsolete row as can resume. It also emits cancelled/superseded/reopened/unknown target PRs because LeadMarkdown never receives/checks effective dispositions or target eligibility. Build one effective parked set using last-row-wins plus current closed-unmerged/owed-or-absent eligibility, and use it for both the disposition/parked tables and Released. Add regressions through LoadParked and the CLI/lead output for superseded parked declarations and cancelled/superseded/reopened/unknown targets; assert no contradictory can-resume row and preserve positive merged-release and missing-evidence cases."
+    }
+  ],
+  "static_counterexample": {
+    "set": "o/a#269 MERGED, o/a#270 CLOSED",
+    "parked_TSV_rows_in_order": [
+      "o/a#270, resume after269, ReleasedBy=o/a#269",
+      "o/a#270, new owner resume condition, ReleasedBy empty"
+    ],
+    "table": "ClosedUnmergedWith map keeps last row, no merged release",
+    "lead": "LeadMarkdown raw slice processes old row and emits can resume from269; newer empty release row is skipped",
+    "additional_eligibility": "Existing test changes270 disposition to superseded and asserts only ClosedUnmergedWith; it never rechecks LeadMarkdown. Lead function has no dispositions parameter, so cannot enforce same eligibility."
+  },
+  "observed_sound_paths": [
+    "Queue nil versus provided-empty running is explicit, own running-completeness note preserved; items without job IDs retain raw fields",
+    "Finished is separately labelled scheduler completions and GitHub merges, merge not deployment",
+    "Pilot map covers five numbered proof slots, lastproof declaration wins; aggregatePASSED only fivePASS, FAIL/NOT_RUN/unknown tested",
+    "Owner text remains unchanged, machine flags appended with both timestamps; parked rows are separated from waiting in ClosedUnmergedWith"
+  ],
+  "qualification": {
+    "original_log": "/Volumes/ZeoWork/zeo-evidence/zeocontrolling/gate-logs-eng/zeocontrolling-ctl40-lead-lists-v2-d3d9c77a-make-verify.log",
+    "sha256": "2fb55b39121769b77aaa376f0410fa1ef7ec98227404c0b8c55d463a591e4ff7",
+    "hash_match": true,
+    "head": "d3d9c77a3e2ddf197cd5f076b7c5dcdef198cf32",
+    "host": "ENG-UK-0006",
+    "dirty_before_after": [
+      0,
+      0
+    ],
+    "exit": 0,
+    "start": "2026-10-26T17:34:00Z",
+    "finish": "2026-10-26T17:35:45Z",
+    "reviewer_read": "Hash and identity/clean/start/terminal frames independently checked; no claim of own suite execution.111 ok lines not111 test cases.",
+    "earlier_attempts": "Earlier branch/rebase gates remain historical, not qualification transferred"
+  },
+  "next": "Owner coherently repairs samePR effective parked selection and actual regression+newhead fullgate; independent re-review. No extra design approval, signature, installed INDEX or consumer acceptance inferred."
+}
