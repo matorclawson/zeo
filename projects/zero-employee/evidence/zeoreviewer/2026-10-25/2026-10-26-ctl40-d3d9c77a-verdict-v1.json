@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeocontrolling",
+  "repo_id": 1426249005,
+  "pr": 40,
+  "head": "d3d9c77a3e2ddf197cd5f076b7c5dcdef198cf32",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "path": "internal/council/leadlists.go",
+      "line": 458,
+      "text": "CTL40-RELEASED-EFFECTIVE-PARKED-01: Released iterates every raw parked-file row, unlike ClosedUnmergedWith which resolves last declaration per PR and admits parked status only for current CLOSED-unmerged rows with owed/no disposition. With two parked rows for o/a#270 (old ReleasedBy=o/a#269 already MERGED; later row clears/changes ReleasedBy and changes the resume condition), the disposition table uses the latest condition but Released still emits the obsolete row as can resume. It also emits cancelled/superseded/reopened/unknown target PRs because LeadMarkdown never receives/checks effective dispositions or target eligibility. Build one effective parked set using last-row-wins plus current closed-unmerged/owed-or-absent eligibility, and use it for both the disposition/parked tables and Released. Add regressions through LoadParked and the CLI/lead output for superseded parked declarations and cancelled/superseded/reopened/unknown targets; assert no contradictory can-resume row and preserve positive merged-release and missing-evidence cases."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "Codex",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-10-26T17:47:19Z"
+}
