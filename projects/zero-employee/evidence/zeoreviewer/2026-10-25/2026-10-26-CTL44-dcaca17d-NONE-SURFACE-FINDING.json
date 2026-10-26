@@ -1,0 +1,43 @@
+{
+  "sow": "zeoreviewer-SOW-01 / zeocontrolling-SOW-01",
+  "issued_at": "2026-10-26T22:10:11Z",
+  "state": "REQUEST_CHANGES",
+  "pr": 44,
+  "head": "dcaca17da251466deb06c091c4dc1cda8a86a770",
+  "base": "549f8fa57c7ef1e179b55962683e69d020617a9d",
+  "source": "All six postimages independently Gitblob verified; full new loader/renderer/tests plus CLI/index/docs changes read. ActualOPEN/non-draft/exacthead re-read beforeverdict; zero GitHub checks/statuses.",
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "path": "internal/council/websurfaces.go",
+      "line": 56,
+      "text": "CTL44-NONE-SURFACE-CONFLICT-01: Replacement is keyed only by(project,surface), so a named surface and the project-wide none declaration survive together. Given p/App first then p/none (or the reverse), the renderer publishes both the App URL row and Seats that declared no web surface:p. This contradicts the stated ownership conclusion and turns historical declarations into simultaneous current facts. Resolve none against the effective project inventory, or refuse conflicting declarations as an explicit run gap instead of asserting both. Add loader-to-render/CLI regressions for both orders, same-answer conflicts and repeated none while preserving multiple distinct surfaces, same-surface replacement and unknown/no-answer behavior."
+    }
+  ],
+  "static_counterexample": {
+    "rows": [
+      "p, App, https://example.test/app, declared21:00",
+      "p, none, empty fields, declared22:00"
+    ],
+    "loader": "Different surface keys retain both rows, no project-wide reconciliation.",
+    "renderer": "App emitted in surface table and p emitted in owns-no-surface list; reverseorder has identical contradiction.",
+    "execution": "Static control-flow/input derivation only, no reviewer Go/test execution."
+  },
+  "sound_paths": "Empty URL/audience/usage/missing fields render unknown, explicit nobodyyet remains verbatim. none omitted from surface table; no-answer explicitly does not mean no surface. Loader validates9columns/date/nonemptyproject+surface. File error adds machine gap/exit20. WebMD consumed in grouped and ungrouped output, CLI regression covers nonregister/missing/no flag.",
+  "gate": {
+    "path": "/Volumes/ZeoWork/zeo-evidence/zeocontrolling/gate-logs-eng/zeocontrolling-ctl44-web-surfaces-dcaca17d-make-verify.log",
+    "sha256": "d55a9bed0c57bd405fc8d66a9eeef804f9368860cf8a699ff459c15fd0859cf5",
+    "head": "dcaca17da251466deb06c091c4dc1cda8a86a770",
+    "host": "ENG-UK-0006",
+    "start": "2026-10-26T22:02:01Z",
+    "finish": "2026-10-26T22:03:56Z",
+    "load1": 1.88,
+    "dirty_before_after": [
+      0,
+      0
+    ],
+    "exit": 0,
+    "verification": "Original supplied hash and expected/fetched head/clean/terminal frames independently verified. Valid existing coverage omits contradictory none+surface;111ok not testcount. Admission underhold producerattribution, no reviewergrant."
+  },
+  "boundary": "Source finding/normal samePR repair/newhead qualification/independent receiving; no new design vote, actual web ownership/usage/endpoint/schedule acceptance. No reviewer Go/source/tests/build/gate/probe/install. Rasae0775400 actualterminal not yet received."
+}

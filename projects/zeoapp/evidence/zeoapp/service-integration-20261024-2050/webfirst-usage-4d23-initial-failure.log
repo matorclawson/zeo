@@ -1,0 +1,110 @@
+head: 4d23a428df2b4479f7d24de3d16d3e4ea4eeb132
+dirty:        0
+Mon Oct 26 21:47:26 UTC 2026
+{ 4.44 4.83 4.38 }
+test_ambiguity_cannot_assert_working (test_organisation.OwnershipTests.test_ambiguity_cannot_assert_working) ... ok
+test_duplicate_fields_refused (test_organisation.OwnershipTests.test_duplicate_fields_refused) ... ok
+test_duplicate_identity_and_wrong_schema_refused (test_organisation.OwnershipTests.test_duplicate_identity_and_wrong_schema_refused) ... ok
+test_future_missing_naive_invalid_observations_unknown (test_organisation.OwnershipTests.test_future_missing_naive_invalid_observations_unknown) ... ok
+test_marker_required_cross_origin_entry_refused_and_unavailable_preserved (test_organisation.OwnershipTests.test_marker_required_cross_origin_entry_refused_and_unavailable_preserved) ... ok
+test_missing_source_not_empty_inventory (test_organisation.OwnershipTests.test_missing_source_not_empty_inventory) ... ok
+test_new_fetch_never_refreshes_source (test_organisation.OwnershipTests.test_new_fetch_never_refreshes_source) ... ok
+test_pilot_entry_has_no_real_identity_and_no_actions (test_organisation.OwnershipTests.test_pilot_entry_has_no_real_identity_and_no_actions) ... ok
+test_real_projection_preserves_age_and_separates_assignment (test_organisation.OwnershipTests.test_real_projection_preserves_age_and_separates_assignment) ... ok
+test_source_sidecar_mismatch_is_unavailable_not_partial (test_organisation.OwnershipTests.test_source_sidecar_mismatch_is_unavailable_not_partial) ... ok
+test_symlink_refused (test_organisation.OwnershipTests.test_symlink_refused) ... ok
+test_transport_copy_time_never_becomes_observation (test_organisation.OwnershipTests.test_transport_copy_time_never_becomes_observation) ... ok
+test_actual_decoder_array_and_null_gap_negative (test_mantle_read.ReadToolTests.test_actual_decoder_array_and_null_gap_negative) ... ok
+test_malformed_rows_and_missing_snapshot_refused (test_mantle_read.ReadToolTests.test_malformed_rows_and_missing_snapshot_refused) ... ok
+test_malformed_top_level_and_gaps_refuse_without_exception (test_mantle_read.ReadToolTests.test_malformed_top_level_and_gaps_refuse_without_exception) ... ok
+test_no_model_url_or_path_is_fetched (test_mantle_read.ReadToolTests.test_no_model_url_or_path_is_fetched) ... ok
+test_snapshot_and_row_freshness_and_global_gaps_survive (test_mantle_read.ReadToolTests.test_snapshot_and_row_freshness_and_global_gaps_survive) ... ok
+test_unselected_row_fields_do_not_escape (test_mantle_read.ReadToolTests.test_unselected_row_fields_do_not_escape) ... ok
+test_dangling_local_environment_link_is_also_refused (test_mantle_launcher.LauncherBindingTests.test_dangling_local_environment_link_is_also_refused) ... ok
+test_parent_environment_cannot_be_selected_by_fallback (test_mantle_launcher.LauncherBindingTests.test_parent_environment_cannot_be_selected_by_fallback) ... ok
+test_project_local_environment_refused_without_reading (test_mantle_launcher.LauncherBindingTests.test_project_local_environment_refused_without_reading) ... ok
+test_corrupt_or_unreadable_history_never_resets (test_mantle_usage.UsageTests.test_corrupt_or_unreadable_history_never_resets) ... ok
+test_empty_existing_and_duplicate_key_history_never_reset (test_mantle_usage.UsageTests.test_empty_existing_and_duplicate_key_history_never_reset) ... ok
+test_one_conversation_survives_restart_and_unknown_start (test_mantle_usage.UsageTests.test_one_conversation_survives_restart_and_unknown_start) ... ERROR
+test_only_hashes_and_minimal_metadata_persist (test_mantle_usage.UsageTests.test_only_hashes_and_minimal_metadata_persist) ... ERROR
+test_public_file_or_directory_and_symlink_refused (test_mantle_usage.UsageTests.test_public_file_or_directory_and_symlink_refused) ... ERROR
+test_reservations_concurrent_one_wins (test_mantle_usage.UsageTests.test_reservations_concurrent_one_wins) ... ERROR
+test_three_turns_and_duplicate_request_refusal (test_mantle_usage.UsageTests.test_three_turns_and_duplicate_request_refusal) ... ERROR
+
+======================================================================
+ERROR: test_one_conversation_survives_restart_and_unknown_start (test_mantle_usage.UsageTests.test_one_conversation_survives_restart_and_unknown_start)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zeobuild/zeoapp/web-ownership-20261026-receiving/source/app/ConversationWeb/test_mantle_usage.py", line 18, in test_one_conversation_survives_restart_and_unknown_start
+    self.assertTrue(self.budget.reserve('pilot-one','package','package-one'))
+                    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/zeobuild/zeoapp/web-ownership-20261026-receiving/source/app/ConversationWeb/mantle/usage.py", line 43, in reserve
+    raise ValueError('private usage directory required')
+ValueError: private usage directory required
+
+======================================================================
+ERROR: test_only_hashes_and_minimal_metadata_persist (test_mantle_usage.UsageTests.test_only_hashes_and_minimal_metadata_persist)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zeobuild/zeoapp/web-ownership-20261026-receiving/source/app/ConversationWeb/test_mantle_usage.py", line 58, in test_only_hashes_and_minimal_metadata_persist
+    self.assertTrue(self.budget.reserve('private-conversation','turn','private-request'))
+                    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/zeobuild/zeoapp/web-ownership-20261026-receiving/source/app/ConversationWeb/mantle/usage.py", line 43, in reserve
+    raise ValueError('private usage directory required')
+ValueError: private usage directory required
+
+======================================================================
+ERROR: test_public_file_or_directory_and_symlink_refused (test_mantle_usage.UsageTests.test_public_file_or_directory_and_symlink_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zeobuild/zeoapp/web-ownership-20261026-receiving/source/app/ConversationWeb/test_mantle_usage.py", line 52, in test_public_file_or_directory_and_symlink_refused
+    with self.assertRaises(OSError):self.budget.reserve('one','startup','one')
+                                    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/zeobuild/zeoapp/web-ownership-20261026-receiving/source/app/ConversationWeb/mantle/usage.py", line 43, in reserve
+    raise ValueError('private usage directory required')
+ValueError: private usage directory required
+
+======================================================================
+ERROR: test_reservations_concurrent_one_wins (test_mantle_usage.UsageTests.test_reservations_concurrent_one_wins)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zeobuild/zeoapp/web-ownership-20261026-receiving/source/app/ConversationWeb/test_mantle_usage.py", line 33, in test_reservations_concurrent_one_wins
+    results=list(workers.map(lambda n: UsageBudget(self.path).reserve('one','startup',str(n)),range(4)))
+  File "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/concurrent/futures/_base.py", line 645, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/concurrent/futures/_base.py", line 312, in _result_or_cancel
+    return fut.result(timeout)
+           ~~~~~~~~~~^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/concurrent/futures/_base.py", line 447, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    raise self._exception
+  File "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "/Users/zeobuild/zeoapp/web-ownership-20261026-receiving/source/app/ConversationWeb/test_mantle_usage.py", line 33, in <lambda>
+    results=list(workers.map(lambda n: UsageBudget(self.path).reserve('one','startup',str(n)),range(4)))
+                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/zeobuild/zeoapp/web-ownership-20261026-receiving/source/app/ConversationWeb/mantle/usage.py", line 43, in reserve
+    raise ValueError('private usage directory required')
+ValueError: private usage directory required
+
+======================================================================
+ERROR: test_three_turns_and_duplicate_request_refusal (test_mantle_usage.UsageTests.test_three_turns_and_duplicate_request_refusal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zeobuild/zeoapp/web-ownership-20261026-receiving/source/app/ConversationWeb/test_mantle_usage.py", line 26, in test_three_turns_and_duplicate_request_refusal
+    self.assertTrue(self.budget.reserve('one','startup','start'))
+                    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/zeobuild/zeoapp/web-ownership-20261026-receiving/source/app/ConversationWeb/mantle/usage.py", line 43, in reserve
+    raise ValueError('private usage directory required')
+ValueError: private usage directory required
+
+----------------------------------------------------------------------
+Ran 28 tests in 0.015s
+
+FAILED (errors=5)
+focused_test_exit: 1

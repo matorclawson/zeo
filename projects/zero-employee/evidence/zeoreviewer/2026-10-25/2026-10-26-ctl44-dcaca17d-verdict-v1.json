@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeocontrolling",
+  "repo_id": 1426249005,
+  "pr": 44,
+  "head": "dcaca17da251466deb06c091c4dc1cda8a86a770",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "path": "internal/council/websurfaces.go",
+      "line": 56,
+      "text": "CTL44-NONE-SURFACE-CONFLICT-01: Replacement is keyed only by(project,surface), so a named surface and the project-wide none declaration survive together. Given p/App first then p/none (or the reverse), the renderer publishes both the App URL row and Seats that declared no web surface:p. This contradicts the stated ownership conclusion and turns historical declarations into simultaneous current facts. Resolve none against the effective project inventory, or refuse conflicting declarations as an explicit run gap instead of asserting both. Add loader-to-render/CLI regressions for both orders, same-answer conflicts and repeated none while preserving multiple distinct surfaces, same-surface replacement and unknown/no-answer behavior."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "Codex",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-10-26T22:10:11Z"
+}
