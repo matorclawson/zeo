@@ -1,0 +1,72 @@
+{
+  "reviewed_head": "b1b8552b530837c755d925927b94c78c9847e689",
+  "source_makefile_sha256": "78696e6a1e442fa25f5f191f19952918a12043c7c77cc358f7a7c517a7c56477",
+  "host": "ENG-UK-0006",
+  "make": "GNU Make 4.4.1",
+  "wall_seconds": 2.6523242499970365,
+  "scope": "Reviewed Makefile check-env target only, synthetic fixtures, curated child environment, no install/smoke/API/model/venue operations",
+  "cases": [
+    {
+      "case": "missing-file",
+      "expected_accept": false,
+      "actual_accept": false,
+      "exit": 2,
+      "matches_expected": true,
+      "output": "\u001b[31m\u2717 .env file not found.\u001b(B\u001b[m\n  Run: \u001b[32mcp .env.example .env\u001b(B\u001b[m\n  Then open .env and paste your NEBIUS_KEY.\nmake: *** [Makefile:94: check-env] Error 1\n"
+    },
+    {
+      "case": "missing-key",
+      "expected_accept": false,
+      "actual_accept": false,
+      "exit": 2,
+      "matches_expected": true,
+      "output": "\u001b[31m\u2717 NEBIUS_KEY is missing from .env.\u001b(B\u001b[m\n  Add a line like: \u001b[32mNEBIUS_KEY=your-real-key\u001b(B\u001b[m\nmake: *** [Makefile:95: check-env] Error 1\n"
+    },
+    {
+      "case": "empty",
+      "expected_accept": false,
+      "actual_accept": true,
+      "exit": 0,
+      "matches_expected": false,
+      "output": "\u001b[32m\u2713 .env file found\u001b(B\u001b[m\n"
+    },
+    {
+      "case": "placeholder",
+      "expected_accept": false,
+      "actual_accept": true,
+      "exit": 0,
+      "matches_expected": false,
+      "output": "\u001b[32m\u2713 .env file found\u001b(B\u001b[m\n"
+    },
+    {
+      "case": "valid-with-other-placeholder",
+      "expected_accept": true,
+      "actual_accept": true,
+      "exit": 0,
+      "matches_expected": true,
+      "output": "\u001b[32m\u2713 .env file found\u001b(B\u001b[m\n"
+    },
+    {
+      "case": "comment-only-empty",
+      "expected_accept": false,
+      "actual_accept": true,
+      "exit": 0,
+      "matches_expected": false,
+      "output": "\u001b[32m\u2713 .env file found\u001b(B\u001b[m\n"
+    },
+    {
+      "case": "commented-placeholder",
+      "expected_accept": false,
+      "actual_accept": true,
+      "exit": 0,
+      "matches_expected": false,
+      "output": "\u001b[32m\u2713 .env file found\u001b(B\u001b[m\n"
+    }
+  ],
+  "regex_diagnostic": {
+    "grep": "/usr/bin/grep",
+    "exit": 2,
+    "stdout": "",
+    "stderr": "grep: empty (sub)expression\n"
+  }
+}

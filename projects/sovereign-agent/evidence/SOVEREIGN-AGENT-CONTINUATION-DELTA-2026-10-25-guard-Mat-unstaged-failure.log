@@ -1,0 +1,54 @@
+uv run --python 3.12 ruff format --check src tests scripts
+148 files already formatted
+uv run --python 3.12 ruff check src tests scripts
+All checks passed!
+uv run --python 3.12 mypy src/sovereign_agent
+Success: no issues found in 53 source files
+uv run --python 3.12 python -m pytest -q
+........................................................................ [ 10%]
+........................................................................ [ 20%]
+........................................................................ [ 31%]
+........................................................................ [ 41%]
+........................................................................ [ 51%]
+........................................................................ [ 62%]
+........................................................................ [ 72%]
+........................................................................ [ 82%]
+........................................................................ [ 93%]
+..............................................                           [100%]
+694 passed, 17 deselected in 129.99s (0:02:09)
+uv run --python 3.12 python scripts/verify_runtime_dependencies.py
+pydantic
+uv run --python 3.12 python scripts/verify_source_budget_v2.py
+modules=53/55 nonblank_lines=11466/11500 root_exports=7/30
+installed_modules=71/80 installed_nonblank_lines=14698/14750
+uv run --python 3.12 sovereign-agent --help >/dev/null
+uv run --python 3.12 sovereign-agent doctor
+Sovereign Agent doctor
+  Python:   3.12.13 OK
+  Pydantic: 2.13.4 OK
+  Network:  not required
+  Tokens:   not required
+  Providers:
+    scripted available (streaming, workspace-write)
+    claude   available 2.1.310 (Claude Code) (streaming, resume, workspace-write)
+    codex    available codex-cli 0.164.0 (streaming, resume, workspace-write, sandbox)
+    cursor   degraded: agent --version exited non-zero
+    ollama   available qwen3 @ http://localhost:11434/v1 (streaming, workspace-write)
+Ready for the offline curriculum. Live providers are optional.
+out_20261025T035227Z_887f633c ACCEPTED Keep the tea jar stocked
+  sow_20261025T035227Z_651cc157 ACCEPTED Manually dispatched replenishment after signal sig_20261025T035227Z_7ea3db39
+outcome ACCEPTED
+uv run --python 3.12 python scripts/verify_readme_onboarding_v3.py
+Materializing a clean clone-equivalent tree at /var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/sovereign-agent-onboarding-smoke-xd062me2/repo
+Traceback (most recent call last):
+  File "/Volumes/ZeoWork02/rodbot/sovereign-agent-maintainer/research-vertical/scripts/verify_readme_onboarding_v3.py", line 189, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/Volumes/ZeoWork02/rodbot/sovereign-agent-maintainer/research-vertical/scripts/verify_readme_onboarding_v3.py", line 163, in main
+    _clean_worktree_copy(fresh_repo)
+  File "/Volumes/ZeoWork02/rodbot/sovereign-agent-maintainer/research-vertical/scripts/verify_readme_onboarding_v3.py", line 103, in _clean_worktree_copy
+    subprocess.run(["git", "diff", "--quiet", "--exit-code"], cwd=ROOT, check=True)
+  File "/Users/rodbot/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', 'diff', '--quiet', '--exit-code']' returned non-zero exit status 1.
+make: *** [verify] Error 1
