@@ -1,0 +1,37 @@
+{
+  "sow": "zeoreviewer-SOW-01 / zeocontrolling-SOW-01",
+  "issued_at": "2026-10-26T23:10:16Z",
+  "state": "REQUEST_CHANGES_CURRENT_HEAD",
+  "pr": 45,
+  "head": "849ac2795eddd5e4a7d88ffabff64b628182c91f",
+  "base": "c386808af97fa7185fefb49276d9b2bad5726fa7",
+  "handed_off_head": "246757937ec65baef602192ac4dbc8e7a30485f4",
+  "source": "Actual current PR OPEN/non-draft/head849ac read; all seven current postimages independently Gitblob verified. Full new latest loader/renderer/tests, CLI/index integration and lead delta read; old246→849 queue_summary/queue_state delta independently read. No Go/test/source execution.",
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "path": "internal/council/leadlists.go",
+      "line": 464,
+      "text": "CTL45-EMPTY-QUEUE-SUMMARY-01: The authoritative queue_summary renderer is nested inside if q != nil && len(q.Queued)>0. A valid published queue with queued:[] (or omitted), running entries and queue_summary therefore silently loses the current five-state counts, waiting count/exclusions, observation time and history count. This occurs precisely when no items remain in that legacy list; supplying a summary should not depend on legacy history/list population. Render q.Summary whenever q != nil && q.Summary != nil, outside the queued-table branch; preserve zero versus unknown when summary absent. Add loader-to-LeadMarkdown regressions with empty and absent queued plus nonnil summary (running1/waiting0/history populated), and nil summary fallback."
+    }
+  ],
+  "counterexample": "LoadLiveQueue accepts updated_at + running:[one running row], queued:[], queue_summary:{by_state:{running:1,terminal:2},waiting_count:0,waiting_excludes:[running,terminal],history_attempt_event_records:3}. Summary pointer populated, but queued guard false, so no authoritative current-summary paragraph emitted. Same with queued omitted. Static branch/input proof, not executed test.",
+  "sound_paths": "Latest manual reconciliation rows preserve prior history below, require item/evidence/action and RFC3339 timestamps, last item wins, consumed only explicit yes-prefix, blank installed/consumed unknown, no passing-check/merge inference. LatestMD leads grouped/ungrouped before chart; missingfile machinegap/exit20. Completions wording distinguishes stopped/no-result entries, result fallback supported; queue-state details not labelled all not-started. Current populated-queue five-state regression covers typical path only.",
+  "gate": {
+    "path": "/Volumes/ZeoWork/zeo-evidence/zeocontrolling/gate-logs-eng/zeocontrolling-ctl45-latest-state-24675793-make-verify.log",
+    "sha256": "8e7e2b2a5b11bd675638211cfaff6d4336580bff5e6728037fda4842d1167764",
+    "head": "246757937ec65baef602192ac4dbc8e7a30485f4",
+    "host": "ENG-UK-0006",
+    "load1": 2.57,
+    "start": "2026-10-26T23:04:33Z",
+    "finish": "2026-10-26T23:06:19Z",
+    "dirty_before_after": [
+      0,
+      0
+    ],
+    "exit": 0,
+    "verification": "Original bytes/hash/expected-fetchedhead/clean/terminal frames independently read. Qualifies earlier246 only; does not qualify849 queue-summary changes.111ok is not testcount; admission underhold producerattribution, not reviewer resourcegrant."
+  },
+  "next": "Normal samePR repair, meaningful empty/absent queue regressions and actual full exactcorrectedhead gate/independent receiving; no new generic review vote.",
+  "boundary": "Source finding only, no final approval/signing/merge/installedINDEX/durablepublisher/actual dependency-consumed acceptance. No reviewer source/tests/gate or new heavy job."
+}
