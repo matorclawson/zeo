@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeocontrolling",
+  "repo_id": 1426249005,
+  "pr": 42,
+  "head": "c80266dd6ef586e953e7c4ed69ad6c8a566e557e",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "path": "internal/cli/council.go",
+      "line": 262,
+      "text": "CTL42-ORGCHART-RUN-GAPS-01: With a registry roster and only --org-chart-url supplied, LoadOrgChart(\"\") returns nil,nil, so the renderer says not read but idx.Gaps is unchanged. A valid chart older than30min similarly renders STALE yet adds no run gap. Otherwise complete runs can therefore emit INDEX.json with no org-chart gap and exit0, contradicting the missing/stale source state; the stale early return also drops the generator-named gaps. Return/propagate chart health and named gaps into the run result, keep stale source gaps explicitly historical, and add CLI regressions for URL-only/missing/unreadable/stale inputs asserting rendered warning, machine gap and exit20; fresh valid chart stays successful."
+    },
+    {
+      "severity": "MEDIUM",
+      "path": "internal/cli/council.go",
+      "line": 225,
+      "text": "CTL42-ORGCHART-NONREGISTER-02: The accepted --org-chart/--org-chart-url flags are processed only inside if rosterMeta != nil, and IndexMarkdown adds OrgChartMD only in groupedRows. A normal index invocation without --register silently ignores even a supplied valid or unreadable chart and emits no org-chart block/gap. Handle requested chart loading/rendering independently of roster/grouped mode, or explicitly reject an unsupported flag combination before writing output. Add CLI/renderer coverage for ungrouped and empty-roster indexes so chart requests cannot disappear silently."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "Codex",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-10-26T20:00:23Z"
+}

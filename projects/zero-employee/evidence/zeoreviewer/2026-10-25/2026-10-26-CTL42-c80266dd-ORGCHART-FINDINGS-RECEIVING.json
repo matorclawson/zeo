@@ -1,0 +1,46 @@
+{
+  "sow": "zeoreviewer-SOW-01 / zeocontrolling-SOW-01",
+  "issued_at": "2026-10-26T20:00:23Z",
+  "state": "REQUEST_CHANGES",
+  "repo": "rodriveracom/zeocontrolling",
+  "pr": 42,
+  "head": "c80266dd6ef586e953e7c4ed69ad6c8a566e557e",
+  "requested_head": "1e24144a4e55233efb4723ee3cf378b3a7faa9ab",
+  "base": "44ad9606866ccc3e4c8b6bee53da3780c84683a2",
+  "source": "All five original postimages Gitblob verified/read with full new reader/tests and CLI/index/docs delta. Pre-verdict live head moved to c80266dd; both changed successor postimages fetched/Gitblob verified and entire delta read. Successor adds generator state notes only, leaving both findings present. Current actual head re-read OPEN/non-draft/c802 before verdict.",
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "path": "internal/cli/council.go",
+      "line": 262,
+      "text": "CTL42-ORGCHART-RUN-GAPS-01: With a registry roster and only --org-chart-url supplied, LoadOrgChart(\"\") returns nil,nil, so the renderer says not read but idx.Gaps is unchanged. A valid chart older than30min similarly renders STALE yet adds no run gap. Otherwise complete runs can therefore emit INDEX.json with no org-chart gap and exit0, contradicting the missing/stale source state; the stale early return also drops the generator-named gaps. Return/propagate chart health and named gaps into the run result, keep stale source gaps explicitly historical, and add CLI regressions for URL-only/missing/unreadable/stale inputs asserting rendered warning, machine gap and exit20; fresh valid chart stays successful."
+    },
+    {
+      "severity": "MEDIUM",
+      "path": "internal/cli/council.go",
+      "line": 225,
+      "text": "CTL42-ORGCHART-NONREGISTER-02: The accepted --org-chart/--org-chart-url flags are processed only inside if rosterMeta != nil, and IndexMarkdown adds OrgChartMD only in groupedRows. A normal index invocation without --register silently ignores even a supplied valid or unreadable chart and emits no org-chart block/gap. Handle requested chart loading/rendering independently of roster/grouped mode, or explicitly reject an unsupported flag combination before writing output. Add CLI/renderer coverage for ungrouped and empty-roster indexes so chart requests cannot disappear silently."
+    }
+  ],
+  "static_examples": [
+    "Register/otherwise clean index with --org-chart-url only: nil chart,nil error, unknown Markdown but no idx.Gaps/exit20.",
+    "Register/otherwise clean index with now20:45 and chart generated20:00: STALE early return, generator named gaps not listed, no chart idx.Gaps/exit20.",
+    "No register: requested chart loading inside rosterMeta block never executes; ungrouped renderer never includes block. Existing tests force Group=g and only assert renderer warning, not CLI gap/exit."
+  ],
+  "scope_notes": "Reader contract remains owner-assumed pending Runtime schema confirmation; source review does not establish actual two-host generator compatibility or durable10min refresh. No independent own probe/data fabricated. Generator notes preserved in successor; unknown state words retained as action rows in fresh renderer. No final live chart acceptance.",
+  "gate": {
+    "head": "1e24144a4e55233efb4723ee3cf378b3a7faa9ab",
+    "sha256": "85d597dc541bdfb0ead1eb5973d9a2d05dce5df2f5a83e7f37afdd3a24ff9ad0",
+    "start": "2026-10-26T19:54:06Z",
+    "finish": "2026-10-26T19:55:52Z",
+    "host": "ENG-UK-0006",
+    "dirty_before_after": [
+      0,
+      0
+    ],
+    "exit": 0,
+    "receiving": "Original hash and identity/clean/terminal frames verified; no gate qualification transferred to new c802 head.111ok lines not a test-case count. No source/test/Go/gate execution by reviewer."
+  },
+  "checks": "Current c802 GitHub zero check runs/statuses",
+  "boundary": "Static concrete input/control-flow findings, not executed reproductions. Owner repair in samePR, exact newhead qualification and independent receiving; no new design vote/polling or reviewer job. Rasa original e077 full gate remains without terminal received."
+}
