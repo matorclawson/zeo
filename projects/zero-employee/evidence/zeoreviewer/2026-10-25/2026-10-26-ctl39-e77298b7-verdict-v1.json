@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeocontrolling",
+  "repo_id": 1426249005,
+  "pr": 39,
+  "head": "e77298b711d2a103f13dc62d34af32d082618eda",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "path": "internal/council/dispositions.go",
+      "line": 146,
+      "text": "CTL39-EMPTY-OWNER-01: The new owedBy[d.By] grouping treats every declared owed row as owner-confirmed, including d.By == empty. LoadDispositions requires seven TSV columns, valid kind/date and nonempty Detail, but never requires nonempty By. A valid owed TSV row with an empty fifth column therefore produces a blank owner heading and increments PR(s) owed with an owner instead of Owner unconfirmed. Keep missing declaring-seat identity unknown: either reject missing/whitespace-only By at intake or route it to the unconfirmed group with consistent table/summary counts. Add a regression through LoadDispositions for blank/whitespace By and the generated owner section; preserve last-declaration-wins and unknown GitHub-state exclusions."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "Codex",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-10-26T15:41:44Z"
+}

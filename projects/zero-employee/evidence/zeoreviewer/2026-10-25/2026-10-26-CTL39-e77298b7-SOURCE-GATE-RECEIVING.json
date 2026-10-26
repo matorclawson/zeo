@@ -1,0 +1,41 @@
+{
+  "sow": "zeoreviewer-SOW-01 / zeocontrolling-SOW-01",
+  "issued_at": "2026-10-26T15:41:44Z",
+  "state": "REQUEST_CHANGES",
+  "repo": "rodriveracom/zeocontrolling",
+  "head": "e77298b711d2a103f13dc62d34af32d082618eda",
+  "base": "9074611f0ad075f81b5b60a41733f9b43e62a28a",
+  "pr": 39,
+  "checks_read_first": {
+    "check_runs": 0,
+    "statuses": [
+
+    ]
+  },
+  "current_head_recheck": "OPEN/nondraft/exacte77298b7",
+  "source_review": "Full three-file diff and entire dispositions.go read; owner grouping sorted; superseded/cancelled/unknown-state excluded; absence branch checked; TSV loader accepts empty By, new section counts it confirmed",
+  "finding": {
+    "severity": "MEDIUM",
+    "path": "internal/council/dispositions.go",
+    "line": 146,
+    "text": "CTL39-EMPTY-OWNER-01: The new owedBy[d.By] grouping treats every declared owed row as owner-confirmed, including d.By == empty. LoadDispositions requires seven TSV columns, valid kind/date and nonempty Detail, but never requires nonempty By. A valid owed TSV row with an empty fifth column therefore produces a blank owner heading and increments PR(s) owed with an owner instead of Owner unconfirmed. Keep missing declaring-seat identity unknown: either reject missing/whitespace-only By at intake or route it to the unconfirmed group with consistent table/summary counts. Add a regression through LoadDispositions for blank/whitespace By and the generated owner section; preserve last-declaration-wins and unknown GitHub-state exclusions."
+  },
+  "qualification": {
+    "raw_log": "/Volumes/ZeoWork/zeo-evidence/zeocontrolling/gate-logs-eng/zeocontrolling-ctl39-owed-by-owner-e77298b7-make-verify.log",
+    "sha256": "d7e2718f5db4b1e332ec07115e6009af9449edb09ee228c8e7ab53f013787b48",
+    "hash_match": true,
+    "host": "ENG-UK-0006",
+    "head": "e77298b711d2a103f13dc62d34af32d082618eda",
+    "dirty": [
+      0,
+      0
+    ],
+    "exit": 0,
+    "start": "2026-10-26T15:30:44Z",
+    "finish": "2026-10-26T15:32:29Z",
+    "checks": "Go vet/all packages/build, shell/deploy regression commands pass;111 ok lines not111 test cases",
+    "reviewer_ran_tests": false
+  },
+  "reproduction": "Static control-flow/input-shape demonstration only; no Go execution on Mac",
+  "next": "Owner repair plus meaningful blank-owner intake/section regression, qualified successor then independent source re-review"
+}
