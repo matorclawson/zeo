@@ -1,0 +1,53 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_owned_worker_excludes_parent_secrets_and_still_returns_measurement ____
+
+tmp_path = PosixPath('/private/var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/pytest-of-rodbot/pytest-15774/test_owned_worker_excludes_par0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b3dd490>
+
+    def test_owned_worker_excludes_parent_secrets_and_still_returns_measurement(tmp_path, monkeypatch):
+        expected = {
+            k: os.environ[k]
+            for k in ("PATH", "HOME", "USER", "LOGNAME", "LANG", "LC_ALL", "TMPDIR")
+            if k in os.environ
+        }
+        for name in (
+            "ANTHROPIC_API_KEY",
+            "ANTHROPIC_BASE_URL",
+            "CLAUDE_CONFIG_DIR",
+            "HTTPS_PROXY",
+            "UNRELATED_SECRET",
+            "PYTHONPATH",
+        ):
+            monkeypatch.setenv(name, "synthetic-untrusted-parent")
+        original = subprocess.Popen
+        children = []
+    
+        def launch(*args, **kwargs):
+            assert kwargs["env"] == expected
+            child = original(*args, **kwargs)
+            children.append(child)
+            return child
+    
+        monkeypatch.setattr(executor.subprocess, "Popen", launch)
+        request = executor.Request(operation="c" * 32, x=0.0, delay=0.0)
+>       executor.submit(tmp_path, request.model_dump_json())
+
+../fixture-env-before-f65/tests/test_research_boundaries.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../fixture-env-before-f65/src/sovereign_agent/research_executor.py:67: in submit
+    subprocess.Popen(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = (['/Volumes/ZeoWork02/rodbot/sovereign-agent-maintainer/fixture-env-followup/.venv/bin/python', '-m', 'sovereign_agent.../pytest-of-rodbot/pytest-15774/test_owned_worker_excludes_par0/.sovereign/executor/cccccccccccccccccccccccccccccccc'],)
+kwargs = {'stdin': -3, 'stdout': -3, 'stderr': -3, 'start_new_session': True}
+
+    def launch(*args, **kwargs):
+>       assert kwargs["env"] == expected
+               ^^^^^^^^^^^^^
+E       KeyError: 'env'
+
+../fixture-env-before-f65/tests/test_research_boundaries.py:33: KeyError
+=========================== short test summary info ============================
+FAILED ../fixture-env-before-f65/tests/test_research_boundaries.py::test_owned_worker_excludes_parent_secrets_and_still_returns_measurement
+1 failed, 9 deselected in 1.30s

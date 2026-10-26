@@ -1,0 +1,173 @@
+{"HEAD": "f65a13fb97f4ec07c0e30c475b30d8b199898254", "TREE": "8c28b14fe1cb2aea8ba633c84f6652ccee807218", "DIRTY": 0, "host": "ENG-UK-0006", "uid": 503, "started": "2026-10-25T15:00:25.718462+00:00"}
+/opt/homebrew/bin/uv run --python 3.12 ruff format --check src tests scripts
+Using CPython 3.12.12
+Creating virtual environment at: /Users/rodbot/zeo/seat-gates/sovereign-agent-maintainer/cache/venv-probe-f65a13f
+   Building sovereign-agent @ file:///Users/rodbot/zeo/seat-gates/sovereign-agent-maintainer/src/research-continuation-probe-f65a13f
+      Built sovereign-agent @ file:///Users/rodbot/zeo/seat-gates/sovereign-agent-maintainer/src/research-continuation-probe-f65a13f
+Installed 19 packages in 32ms
+148 files already formatted
+/opt/homebrew/bin/uv run --python 3.12 ruff check src tests scripts
+All checks passed!
+/opt/homebrew/bin/uv run --python 3.12 mypy src/sovereign_agent
+Success: no issues found in 53 source files
+/opt/homebrew/bin/uv run --python 3.12 python -m pytest -q
+........................................................................ [ 10%]
+........................................................................ [ 20%]
+........................................................................ [ 30%]
+........................................................................ [ 41%]
+........................................................................ [ 51%]
+........................................................................ [ 61%]
+........................................................................ [ 71%]
+........................................................................ [ 82%]
+........................................................................ [ 92%]
+.....................................................                    [100%]
+701 passed, 17 deselected in 89.58s (0:01:29)
+/opt/homebrew/bin/uv run --python 3.12 python scripts/verify_runtime_dependencies.py
+pydantic
+/opt/homebrew/bin/uv run --python 3.12 python scripts/verify_source_budget_v2.py
+modules=53/55 nonblank_lines=11469/11500 root_exports=7/30
+installed_modules=71/80 installed_nonblank_lines=14701/14750
+/opt/homebrew/bin/uv run --python 3.12 sovereign-agent --help >/dev/null
+/opt/homebrew/bin/uv run --python 3.12 sovereign-agent doctor
+Sovereign Agent doctor
+  Python:   3.12.12 OK
+  Pydantic: 2.13.4 OK
+  Network:  not required
+  Tokens:   not required
+  Providers:
+    scripted available (streaming, workspace-write)
+    claude   available 2.1.280 (Claude Code) (streaming, resume, workspace-write)
+    codex    missing executable
+    cursor   missing executable
+    ollama   available qwen3 @ http://localhost:11434/v1 (streaming, workspace-write)
+Ready for the offline curriculum. Live providers are optional.
+out_20261025T150158Z_a0765c6b ACCEPTED Keep the tea jar stocked
+  sow_20261025T150158Z_87adc464 ACCEPTED Manually dispatched replenishment after signal sig_20261025T150158Z_d38c3fe0
+outcome ACCEPTED
+/opt/homebrew/bin/uv run --python 3.12 python scripts/verify_readme_onboarding_v3.py
+Using CPython 3.12.12
+Creating virtual environment at: /Users/rodbot/zeo/seat-gates/sovereign-agent-maintainer/tmp/sovereign-agent-onboarding-smoke-t5eksny5/.venv
+Resolved 20 packages in 1ms
+   Building sovereign-agent @ file:///Users/rodbot/zeo/seat-gates/sovereign-agent-maintainer/tmp/sovereign-agent-onboarding-smoke-t5eksny5/repo
+Downloading ast-serialize (1.1MiB)
+Downloading pygments (1.2MiB)
+Downloading mypy (13.4MiB)
+Downloading ruff (9.4MiB)
+Downloading pydantic-core (1.9MiB)
+ Downloaded ast-serialize
+ Downloaded pygments
+ Downloaded pydantic-core
+      Built sovereign-agent @ file:///Users/rodbot/zeo/seat-gates/sovereign-agent-maintainer/tmp/sovereign-agent-onboarding-smoke-t5eksny5/repo
+ Downloaded ruff
+ Downloaded mypy
+Prepared 19 packages in 2.25s
+Installed 19 packages in 25ms
+ + annotated-types==0.8.0
+ + ast-serialize==0.8.0
+ + build==1.5.0
+ + iniconfig==2.3.0
+ + librt==0.15.0
+ + mypy==2.3.1
+ + mypy-extensions==1.1.0
+ + packaging==26.3
+ + pathspec==1.1.1
+ + pluggy==1.6.0
+ + pydantic==2.13.4
+ + pydantic-core==2.46.4
+ + pygments==2.21.0
+ + pyproject-hooks==1.2.0
+ + pytest==9.1.1
+ + ruff==0.16.4
+ + sovereign-agent==1.4.0 (from file:///Users/rodbot/zeo/seat-gates/sovereign-agent-maintainer/tmp/sovereign-agent-onboarding-smoke-t5eksny5/repo)
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.4
+Materializing a clean clone-equivalent tree at /Users/rodbot/zeo/seat-gates/sovereign-agent-maintainer/tmp/sovereign-agent-onboarding-smoke-t5eksny5/repo
+--- uv sync: uv sync
+    OK (exit 0)
+--- documented gate: uv run python -m pytest -q: uv run python -m pytest -q
+........................................................................ [ 10%]
+........................................................................ [ 20%]
+........................................................................ [ 30%]
+........................................................................ [ 41%]
+........................................................................ [ 51%]
+........................................................................ [ 61%]
+........................................................................ [ 71%]
+...sssss................................................................ [ 82%]
+........................................................................ [ 92%]
+.....................................................                    [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_repository_hygiene.py:56: repository-structure checks require a Git checkout
+SKIPPED [1] tests/test_repository_hygiene.py:61: repository-structure checks require a Git checkout
+SKIPPED [1] tests/test_repository_hygiene.py:68: repository-structure checks require a Git checkout
+SKIPPED [1] tests/test_repository_hygiene.py:76: repository-structure checks require a Git checkout
+SKIPPED [1] tests/test_repository_hygiene.py:88: repository-structure checks require a Git checkout
+696 passed, 5 skipped, 17 deselected in 98.12s (0:01:38)
+    OK (exit 0)
+--- documented gate: uv run python scripts/verify_runtime_dependencies.py: uv run python scripts/verify_runtime_dependencies.py
+pydantic
+    OK (exit 0)
+--- documented gate: uv run python scripts/verify_source_budget_v2.py: uv run python scripts/verify_source_budget_v2.py
+modules=53/55 nonblank_lines=11469/11500 root_exports=7/30
+installed_modules=71/80 installed_nonblank_lines=14701/14750
+    OK (exit 0)
+--- documented gate: uv run sovereign-agent --help: uv run sovereign-agent --help
+usage: sovereign-agent [-h] [--root ROOT] [--version]
+                       {doctor,init,actor,outcome,plan,run,status,inspect,inbox,ruling,verify,accept,demo,supervisor,heartbeat,pulse,mechanisms,agent}
+                       ...
+
+Learn how outcomes become governed, evidence-backed work.
+
+positional arguments:
+  {doctor,init,actor,outcome,plan,run,status,inspect,inbox,ruling,verify,accept,demo,supervisor,heartbeat,pulse,mechanisms,agent}
+    doctor              check the offline learning environment
+    init                create sovereign.toml and the local ledger
+    actor               inspect actors
+    outcome             define outcomes
+    plan                activate an outcome and add a SOW
+    run                 assign and invoke one actor
+    status              explain outcome and SOW state
+    inspect             show inventory, cash, events and outcomes
+    inbox               list an actor's durable mailbox
+    ruling              record a decision
+    verify              run deterministic verification
+    accept              accept an outcome under authority
+    demo                run a scripted teaching scenario
+    supervisor          reconcile leases, expired claims, and hard-killed
+                        assignments (the runtime loop; not 'service' [future
+                        OS hosting, unimplemented] or 'pulse' [the separate
+                        proactive-wake command below, never called from here])
+    heartbeat           record or read durable liveness beats (NOT the pulse:
+                        proves the runtime was alive at a moment, never that
+                        work happened)
+    pulse               sale -> signal -> deterministic wake gate -> proactive
+                        governed work, created without a human prompt
+                        (distinct from 'supervisor'; '--once' is the only
+                        shape this command has)
+    mechanisms          run the isolation, scheduling, context, fencing, tool,
+                        and memory lesson
+    agent               build and operate Lucy's always-on teaching agent
+
+options:
+  -h, --help            show this help message and exit
+  --root ROOT           organization directory
+  --version             show program's version number and exit
+    OK (exit 0)
+--- documented gate: uv run sovereign-agent doctor: uv run sovereign-agent doctor
+Sovereign Agent doctor
+  Python:   3.12.12 OK
+  Pydantic: 2.13.4 OK
+  Network:  not required
+  Tokens:   not required
+  Providers:
+    scripted available (streaming, workspace-write)
+    claude   available 2.1.280 (Claude Code) (streaming, resume, workspace-write)
+    codex    missing executable
+    cursor   missing executable
+    ollama   available qwen3 @ http://localhost:11434/v1 (streaming, workspace-write)
+Ready for the offline curriculum. Live providers are optional.
+    OK (exit 0)
+
+All documented onboarding steps executed for real, from a clean
+state, hostile PATH included, and every one exited 0.
+
+EXIT=0
