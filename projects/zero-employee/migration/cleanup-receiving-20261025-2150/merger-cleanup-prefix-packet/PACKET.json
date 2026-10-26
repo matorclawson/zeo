@@ -1,0 +1,145 @@
+{
+  "at": "2026-10-26T05:19:33.738231+00:00",
+  "sow": "zeo-rt-SOW-715 / actual Architect ans_a0100d5871ddca72 operator packet",
+  "stage": "COUNCIL284C_ADEQUATE_ARCHITECT_PAGE_PLACED_OPERATOR_NOT_EXECUTED",
+  "old_raw_sha256": "96f550238d90d2824c990dc484395032164a14bffa57d38656b54c69b1d488ed",
+  "new_raw_sha256": "340d373e16ffc2088840f2f0997d87fbb7f86ad3f39d29f024a3fad70c757610",
+  "old_public_sha256": "6b6e9d7353f2257fb49ba9f375238a9ec8c367db58329d38367671d8dd4956d5",
+  "new_public_sha256": "7b01845231220684a129589755b51679bcc66eb003b3e75db524352c200a73da",
+  "candidate_private_path": "/Volumes/ZeoWork/zeo-rt/contributions/merger-prefix-enrollment-20261026/config.reviewed-candidate.json",
+  "candidate_bytes": 32596,
+  "preimages": {
+    "profrodai/sovereign-agent": [
+      "profrod/"
+    ],
+    "rodriveracom/org-profrodai": [
+      "profrod/",
+      "profrod-ops/"
+    ]
+  },
+  "changes": {
+    "profrodai/sovereign-agent": "sovereign-agent-maintainer/",
+    "rodriveracom/org-profrodai": "profrod-site-designer/"
+  },
+  "all_other_semantic_fields_equal": true,
+  "code_sha256": "89940c5b476a994b42ece4a1147cabd418c6735ad75f1bbd979104c7d532daba",
+  "apply_line_sha256": "ed3914a17c4fc2c62732c7be3064193c4b9c92aa8b4e173e610083eeb65fb93d",
+  "undo_line_sha256": "b8bf3bf5f4687379315849c556dfc6d3974b0b3f7dd42d7982f097c94872f6a3",
+  "success_prints": "RESULT ZEOMERGER-PREFIX-ENROLLMENT OK action=apply config_sha256=340d373e16ffc2088840f2f0997d87fbb7f86ad3f39d29f024a3fad70c757610 public_config_sha256=7b01845231220684a129589755b51679bcc66eb003b3e75db524352c200a73da",
+  "undo": "Exact new config preimage required; restore root-owned fsynced original backup, otherwise refuse",
+  "acceptance": "Existing next merger pass public digest equals expected new public hash; transaction does not trigger/restart service, access a key, or merge anything",
+  "authorization": "Architect review/policy authorization and operator/custodian action remain; agent executes neither privileged mode",
+  "validation": {
+    "exact_code_filesystem": {
+      "host": "ENG-UK-0006",
+      "uid": 503,
+      "source_sha256": "89940c5b476a994b42ece4a1147cabd418c6735ad75f1bbd979104c7d532daba",
+      "scope": "Real private file reads/writes/rename/fsync and policy logic, with root ownership/euid/chown simulated; no privileged action or real config/key access",
+      "root": "/Users/rodbot/zeo/seat-gates/zeo-rt/prefix-packet-filesystem-tests-v2-20261026",
+      "cases": [
+        {
+          "case": "apply",
+          "pass": true,
+          "error": null,
+          "events": [
+            "requested-root-owner-only-mocked",
+            "atomic-replace"
+          ],
+          "stdout": "RESULT ZEOMERGER-PREFIX-ENROLLMENT OK action=apply config_sha256=eff4a2308f3623cad5e8f27b4885c837d30980a346db1aa4c40537827b09cd9e public_config_sha256=fixture-new\n"
+        },
+        {
+          "case": "rollback",
+          "pass": true,
+          "error": null,
+          "events": [
+            "requested-root-owner-only-mocked",
+            "atomic-replace"
+          ],
+          "stdout": "RESULT ZEOMERGER-PREFIX-ENROLLMENT OK action=rollback config_sha256=4490954914218681d0704dec1c194fd202ea1d79a6cb55a6bd8ddf40fbca57df public_config_sha256=fixture-old\n"
+        },
+        {
+          "case": "already-applied",
+          "pass": true,
+          "error": null,
+          "events": [],
+          "stdout": "RESULT ZEOMERGER-PREFIX-ENROLLMENT OK action=already-applied config_sha256=eff4a2308f3623cad5e8f27b4885c837d30980a346db1aa4c40537827b09cd9e public_config_sha256=fixture-new\n"
+        },
+        {
+          "case": "rollback-conflict",
+          "pass": true,
+          "error": "CURRENT_CONFIG_CHANGED",
+          "events": [],
+          "stdout": ""
+        },
+        {
+          "case": "concurrent",
+          "pass": true,
+          "error": "CURRENT_CONFIG_CHANGED",
+          "events": [
+            "requested-root-owner-only-mocked"
+          ],
+          "stdout": ""
+        },
+        {
+          "case": "unrelated",
+          "pass": true,
+          "error": "UNRELATED_CONFIG_CHANGE",
+          "events": [],
+          "stdout": ""
+        },
+        {
+          "case": "bad-backup",
+          "pass": true,
+          "error": "BACKUP_PREIMAGE_REQUIRED",
+          "events": [],
+          "stdout": ""
+        },
+        {
+          "case": "unsafe-backup",
+          "pass": true,
+          "error": "CONTROLLED_FILE_REQUIRED",
+          "events": [],
+          "stdout": ""
+        },
+        {
+          "case": "busy",
+          "pass": true,
+          "error": "INSTALL_LOCK_EXISTS_RECONCILE_ORIGINAL",
+          "events": [],
+          "stdout": ""
+        },
+        {
+          "case": "write-failure",
+          "pass": true,
+          "error": "controlled fixture write failure",
+          "events": [],
+          "stdout": ""
+        },
+        {
+          "case": "cleanup-failure",
+          "pass": true,
+          "error": "controlled lock cleanup failure",
+          "events": [
+            "requested-root-owner-only-mocked",
+            "atomic-replace"
+          ],
+          "stdout": ""
+        }
+      ],
+      "guard_removal": {
+        "mutant": "pre-rename-preimage-fence-removed",
+        "intended_assertion_failure": "concurrent config overwritten instead of fenced before rename"
+      },
+      "authority": "Architect ans_4a8e488a99ed8f59 05:37 GO",
+      "cutoff": "2026-10-26T05:38:19.849481+00:00",
+      "interpreter": "/usr/bin/python3 -I",
+      "exit": 0
+    },
+    "previous_policy_evidence": "ENG-POLICY-AND-UNPRIVILEGED-REFUSAL.json applies to pre-output-fence e5 source; historical only"
+  },
+  "previous_code_sha256": "e5d952fb8276247606f6b96ba8e3aa5b1818af3cd5cc08e83daaffff47094c74",
+  "output_order_correction": "Success tuple returned only after finally releases/fsyncs lock; CLI prints OK after successful cleanup. No premature OK if post-effect lock cleanup fails.",
+  "council_receiving": "ans_041811a0385b4086",
+  "architect_page_placement": "ans_8013077807f68adf",
+  "actual_v2_driver": "ENG-filesystem-fixture-driver-v2.py.txt"
+}

@@ -1,0 +1,70 @@
+
+import os,sys,json,pathlib,tempfile,hashlib,types,io,contextlib,copy,stat
+code=sys.stdin.read();real=os;root=pathlib.Path('/Users/rodbot/zeo/seat-gates/zeo-rt/prefix-packet-filesystem-tests-v2-20261026');root.mkdir(mode=0o700,parents=True,exist_ok=False)
+class RootOwnershipFixture:
+ def __init__(self,parent,inject=None):self.parent=parent;self.inject=inject;self.opens=0;self.fds={};self.events=[]
+ def __getattr__(self,k):return getattr(real,k)
+ def geteuid(self):return 0
+ def fstat(self,fd):
+  s=real.fstat(fd);return types.SimpleNamespace(st_uid=0,st_gid=s.st_gid,st_mode=s.st_mode,st_nlink=s.st_nlink,st_size=s.st_size)
+ def fchown(self,fd,uid,gid):assert uid==0;self.events.append('requested-root-owner-only-mocked')
+ def open(self,name,flags,*a,**kw):
+  if name=='config.json' and kw.get('dir_fd') is not None:
+   self.opens+=1
+   if self.inject=='concurrent' and self.opens==2:(self.parent/'config.json').write_bytes(b'concurrent-change')
+  fd=real.open(name,flags,*a,**kw);self.fds[fd]=str(name);return fd
+ def write(self,fd,data):
+  if self.inject=='write-failure' and self.fds.get(fd,'').startswith('.prefix-config-'):raise OSError('controlled fixture write failure')
+  return real.write(fd,data)
+ def unlink(self,name,*a,**kw):
+  if self.inject=="cleanup-failure" and name==".prefix-enrollment.lock":raise OSError("controlled lock cleanup failure")
+  return real.unlink(name,*a,**kw)
+ def replace(self,*a,**kw):self.events.append('atomic-replace');return real.replace(*a,**kw)
+def namespace(text):
+ ns={'__name__':'__main__'};argv=sys.argv;sys.argv=['fixture','test-policy']
+ try:
+  with contextlib.redirect_stdout(io.StringIO()):exec(compile(text,'<reviewed-operator-transaction>','exec'),ns)
+ finally:sys.argv=argv
+ return ns
+class FenceAssertion(AssertionError):pass
+def case(label,variant,text=code):
+ p=root/label;p.mkdir(mode=0o700);ns=namespace(text);before={'interim':{'seats':copy.deepcopy(ns['PREIMAGES']),'expires':'same'},'untouched':{'n':3,'flag':True}};after=ns['proposed'](before)
+ old=(json.dumps(before,indent=2)+chr(10)).encode();new=(json.dumps(after,indent=2)+chr(10)).encode();sha=lambda b:hashlib.sha256(b).hexdigest();ns.update(PARENT=str(p),OLD=sha(old),NEW=sha(new),SIZE=len(new),OLDPUB='fixture-old',NEWPUB='fixture-new')
+ config=p/'config.json';config.write_bytes(old);config.chmod(0o644);backup=p/('config.json.before-seat-prefixes-'+ns['OLD']);ns['BACKUP']=backup.name
+ inject=variant if variant in ['concurrent','write-failure','cleanup-failure'] else None;sim=RootOwnershipFixture(p,inject);ns['os']=sim;stdin=sys.stdin;mode='apply';payload=new
+ if variant in ['rollback','rollback-conflict','already-applied']:
+  config.write_bytes(new);backup.write_bytes(old);backup.chmod(0o600)
+ if variant in ['rollback','rollback-conflict']:mode='rollback'
+ if variant=='rollback-conflict':config.write_bytes(b'newer-custodian-data')
+ if variant=='bad-backup':backup.write_bytes(b'bad');backup.chmod(0o600)
+ if variant=='unsafe-backup':backup.write_bytes(old);backup.chmod(0o666)
+ if variant=='busy':(p/'.prefix-enrollment.lock').write_bytes(b'other-original')
+ if variant=='unrelated':
+  changed=copy.deepcopy(after);changed['untouched']['flag']=False;payload=(json.dumps(changed)+chr(10)).encode();ns['NEW']=sha(payload);ns['SIZE']=len(payload)
+ output=io.StringIO();error=None;sys.stdin=io.TextIOWrapper(io.BytesIO(payload))
+ try:
+  with contextlib.redirect_stdout(output):
+   result=ns['operate'](mode);ns['report'](*result)
+ except (ValueError,OSError) as ex:error=str(ex)
+ finally:sys.stdin=stdin
+ if variant in ['apply','already-applied']:assert error is None and config.read_bytes()==new and backup.read_bytes()==old
+ elif variant=='rollback':assert error is None and config.read_bytes()==old and backup.read_bytes()==old
+ elif variant=='concurrent':
+  if error!='CURRENT_CONFIG_CHANGED' or config.read_bytes()!=b'concurrent-change':raise FenceAssertion('concurrent config overwritten instead of fenced before rename')
+ elif variant=='rollback-conflict':assert error=='CURRENT_CONFIG_CHANGED' and config.read_bytes()==b'newer-custodian-data'
+ elif variant=='unrelated':assert error=='UNRELATED_CONFIG_CHANGE' and config.read_bytes()==old
+ elif variant=='bad-backup':assert error=='BACKUP_PREIMAGE_REQUIRED' and config.read_bytes()==old
+ elif variant=='unsafe-backup':assert error=='CONTROLLED_FILE_REQUIRED' and config.read_bytes()==old
+ elif variant=='busy':assert error=='INSTALL_LOCK_EXISTS_RECONCILE_ORIGINAL' and (p/'.prefix-enrollment.lock').read_bytes()==b'other-original' and config.read_bytes()==old
+ elif variant=='write-failure':assert error=='controlled fixture write failure' and config.read_bytes()==old and backup.read_bytes()==old
+ elif variant=='cleanup-failure':assert error=='controlled lock cleanup failure' and config.read_bytes()==new and backup.read_bytes()==old and not output.getvalue() and (p/'.prefix-enrollment.lock').exists()
+ assert not list(p.glob('.prefix-config-*'))
+ if variant not in ['busy','cleanup-failure']:assert not (p/'.prefix-enrollment.lock').exists()
+ if variant=='already-applied':assert 'atomic-replace' not in sim.events
+ return {'case':variant,'pass':True,'error':error,'events':sim.events,'stdout':output.getvalue()}
+results=[case('case-'+variant,variant) for variant in ['apply','rollback','already-applied','rollback-conflict','concurrent','unrelated','bad-backup','unsafe-backup','busy','write-failure','cleanup-failure']]
+mutant=code.replace('if sha(current_again)!=expected:raise ValueError("CURRENT_CONFIG_CHANGED")','if False:raise ValueError("CURRENT_CONFIG_CHANGED")');assert mutant!=code
+try:case('mutant-no-preimage-fence','concurrent',mutant)
+except FenceAssertion as ex:negative={'mutant':'pre-rename-preimage-fence-removed','intended_assertion_failure':str(ex)}
+else:raise AssertionError('mutant did not fail intended concurrent-write assertion')
+r={'host':'ENG-UK-0006','uid':real.getuid(),'source_sha256':hashlib.sha256(code.encode()).hexdigest(),'scope':'Real private file reads/writes/rename/fsync and policy logic, with root ownership/euid/chown simulated; no privileged action or real config/key access','root':str(root),'cases':results,'guard_removal':negative};(root/'receipt.json').write_text(json.dumps(r,indent=2)+chr(10));print(json.dumps(r))
