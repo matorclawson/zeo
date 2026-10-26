@@ -1,0 +1,37 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeocontrolling",
+  "repo_id": 1426249005,
+  "pr": 43,
+  "head": "d7e633d2eef1ee33d7e6e8f49ba91a3e95ad2f61",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "path": "internal/cli/orgchart.go",
+      "line": 83,
+      "text": "CTL43-INPUT-SNAPSHOT-01: jb is read/hashed at74, mb at78, then LoadOrgChart reopens --in at83 to obtain freshness/rows. During an atomic generator refresh, jb can be stale generationA while validation reads freshB: publication succeeds using oldA JSON, B metadata and potentially B Markdown, bypassing stale refusal and misbinding the receipt. Validate exactly the captured bytes that will be copied and establish/recheck a coherent generator JSON/Markdown generation before writing output; refuse unstable/mismatched inputs while retaining last-good outputs. Add deterministic refresh-between-reads and mismatched-pair regression controls without weakening freshness."
+    },
+    {
+      "severity": "MEDIUM",
+      "path": "internal/cli/orgchart.go",
+      "line": 117,
+      "text": "CTL43-UNCHANGED-OUTPUT-INTEGRITY-02: Matching .last-published and mere output existence returns unchanged0 even if output JSON/Markdown was truncated, corrupted, replaced with a directory or unreadable. JSON is never read; output_json_sha256 is copied from input despite potentially different output bytes. Markdown read errors are ignored and hash is not compared to any expected published hash. Verify both existing output bytes against the expected prior publication before unchanged success; repair or refuse mismatches, and report only hashes actually observed/written. Add same-input reruns after JSON/Markdown corruption, unreadable/directory output, plus unchanged positive control."
+    },
+    {
+      "severity": "MEDIUM",
+      "path": "internal/cli/orgchart.go",
+      "line": 49,
+      "text": "CTL43-READONLY-INPUT-OVERLAP-03: No path separation is enforced. With --out equal to the generator input directory, replaceFile(pagePath) overwrites the supposedly read-only generator ORG-CHART.md with the attribution/banner; repeated runs then treat the publisher output as generator input. Other --md/--banner choices can collide with output/receipt/marker names too. Validate canonical input/output identities including symlinked parent aliases before any writes, reject overlap while leaving all generator bytes untouched, and cover same-directory and alias collisions in CLI tests."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "Codex",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-10-26T20:23:56Z"
+}
