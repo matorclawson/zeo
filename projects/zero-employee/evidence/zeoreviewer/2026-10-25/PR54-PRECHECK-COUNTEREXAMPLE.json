@@ -1,0 +1,28 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "source_sow": "ZEOCOUNCIL-SOW-002",
+  "finding": "ZC54-PRECHECK-PARTIAL-03",
+  "priority": "P3_NONBLOCKING_ADVISORY_CLIENT_VALIDATION",
+  "head": "6dd61c2785647fae6755f6258263d63f2a84de7d",
+  "path": "cmd/zeocouncil/precheck.go",
+  "line": 92,
+  "input": {
+    "http_status": 200,
+    "body": {
+      "schema": "zeocouncil.precheck/v1",
+      "ok": true,
+      "rules": [
+        {}
+      ]
+    }
+  },
+  "static_trace": [
+    "json.Unmarshal succeeds; schema matches; len(Rules)==1, so incomplete-document guard does not reject.",
+    "Optional text/JSON printing does not validate rule fields or bind Repo/HeadBranch to request.",
+    "doc.OK true skips refusal branch and returns nil; kit maps nil to exit0."
+  ],
+  "execution": "NOT_RUN. Source reasoning only; no HTTP server, candidate imports/build/test/provider/key/tool execution.",
+  "impact": "Advisory precheck success on incomplete or wrong-request response. Actual signed serve decision remains authoritative; no council/approve/register/merge bypass claimed.",
+  "suggested_control": "Extend existing TestPrecheckExits/precheckServer with HTTP200 partial rules[{}], empty/unknown rule result, wrong repo/branch and a genuine positive. Validate response request binding and rule shapes before rendering/return. Add guard-removal mutation if adopted.",
+  "owner": "zeocouncil source owner; independent review remains reviewer/Architect. P3 does not add a new blocking Council wait."
+}
