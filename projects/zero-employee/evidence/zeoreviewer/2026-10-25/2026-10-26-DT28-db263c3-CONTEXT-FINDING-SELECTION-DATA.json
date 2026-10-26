@@ -1,0 +1,63 @@
+{
+  "sow": "zeoreviewer-SOW-01 / dt-library-SOW-01 rev23",
+  "at": "2026-10-26T05:37:43Z",
+  "pr": "https://github.com/rodriveracom/dt-library/pull/28",
+  "head": "db263c3b08e8b7338bb244e62d23ef4911983b53",
+  "tree": "eb34a6d88583f6e0b5a6bc7cd15e29a57a0d46cd",
+  "base": "8d4a83a7266f93c119e5c7e2e63feeadac8fcce6",
+  "state": "OPEN_DRAFT",
+  "disposition": "REQUEST_CHANGES_STATIC_CONTEXT_BOUNDARY; FINAL_QUALIFICATION_PENDING",
+  "source_files": [
+    {
+      "path": "dt_library/public_page_receiving.py",
+      "blob": "b02802510e1dbc38e2b710b702f12d9d7ff60d69",
+      "bytes": 15727
+    },
+    {
+      "path": "tests/test_public_page_receiving.py",
+      "blob": "98f1e1469db0cc39fbdfad36e2565241d03b4f9c",
+      "bytes": 30524
+    },
+    {
+      "path": "tools/mutation_check.py",
+      "blob": "fec4c84598a6de901fe9a81228ca0fddd172e30e",
+      "bytes": 178067
+    }
+  ],
+  "read_scope": "Complete receiver postimage, complete changed test hunks and all33 additive mutation/INTENDED_TESTS definitions. Git blob IDs independently recomputed from fresh GitHub postimages. No source execution.",
+  "findings": [
+    {
+      "id": "DT23-CONTEXT-STACK-01",
+      "priority": "P2",
+      "location": "dt_library/public_page_receiving.py:_PrintProjection.handle_endtag and handle_startendtag",
+      "trigger": "<div><template></div><button hidden data-print type=\"button\">Print this guide</button></template>",
+      "static_trace": "After div/template stack is [div,template]. End div slices stack before div, clearing template without its end tag. Next exact hidden print button becomes eligible; its span is removed. Requirement is to skip template/noscript context and refuse unsupported hidden markup. Equivalent noscript variant; also investigate nonvoid template/> in handle_startendtag, which clears candidate but records no inert context.",
+      "impact": "Malformed/ambiguous skipped context can authorize removal outside the adopted leaf context. No actual retained six page failure claimed.",
+      "requested": "Sole DT writer confirms in inert owned ENG fixtures and fails closed on ambiguous/nonvoid-selfclosing/mismatched boundaries or maintains opaque skipped context until its actual close; add meaningful intended assertion controls, preserve generic guard and old352/30s. No new dependency/DOM/extra path or authority vote.",
+      "evidence_level": "Static source trace only, not an executed reproduction."
+    }
+  ],
+  "preservation": {
+    "old_registry_and_main": "Removing only the new DT23 block makes complete current registry+main byte-identical to actual base157744B/SHA9e64b35f216c1c0312e8d7325aff21f873aa239ca8877270e280fa4c564fed60.",
+    "new_mutations": 33,
+    "new_intended_test_mappings": 33,
+    "old_control_count": 352,
+    "full_gate": "Owner reports preflight only; actual owning full gate pending Scheduler first GO/load1under8. No source/qualification approval transferred from PR27."
+  },
+  "changed_selection_data": {
+    "worksheet_sha256": "0c4637be34cc6d56c827f389f64be4e0bf224b0af8724fdca82ecde7434fb9df",
+    "head_bound": true,
+    "rows": 6,
+    "independently_checked": "Every row URL/raw SHA matches previously independently adopted manifest; original metadata SHA equals adopted producer receipt SHA; all six receipt self-hashes canonical sorted compact JSON+newline match and raw/metadata/selected/count fields equal row; count1 and Subject_unchanged marker present. No protected Subject/inventory values published.",
+    "owner_report": "Actual read-only original RAW derivation and unchanged Subject assertions by DT. Reviewer did not execute candidate parser or independently regenerate selected output from RAW.",
+    "disposition": "ACCEPT_CONSISTENT_BINDING_DATA_ONLY; not final changed-selection/source acceptance while context finding and full gate outstanding. No new RAW/fact/rights adoption, no native run/reservation/replay permission invented.",
+    "next_head": "Confirm resulting selected/receipt data for the repaired exact head; unchanged outputs may be rebound with evidence, not assumed."
+  },
+  "coordination": {
+    "owner_reply": "ans_5a9c0307ae51be27",
+    "existing_council_route": "msg-zeoreviewer-zrv-dt28-db263c3-context-finding-existing-rasa-review-20261026 via Ledger; Architect copied",
+    "writer": "dt-library sole",
+    "publication": "New records belong NEXT carrier after currently frozen28-file carrier merges; no mutation of frozen inputs."
+  },
+  "execution": "No reviewer Python/candidate/test/build/GET/native/DB operation, no competing ENG gate. Source identities and JSON evidence compared using read-only GitHub/Ruby operations."
+}
