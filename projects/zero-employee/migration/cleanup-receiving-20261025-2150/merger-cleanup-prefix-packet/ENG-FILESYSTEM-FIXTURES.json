@@ -1,0 +1,105 @@
+{
+  "host": "ENG-UK-0006",
+  "uid": 503,
+  "source_sha256": "89940c5b476a994b42ece4a1147cabd418c6735ad75f1bbd979104c7d532daba",
+  "scope": "Real private file reads/writes/rename/fsync and policy logic, with root ownership/euid/chown simulated; no privileged action or real config/key access",
+  "root": "/Users/rodbot/zeo/seat-gates/zeo-rt/prefix-packet-filesystem-tests-v2-20261026",
+  "cases": [
+    {
+      "case": "apply",
+      "pass": true,
+      "error": null,
+      "events": [
+        "requested-root-owner-only-mocked",
+        "atomic-replace"
+      ],
+      "stdout": "RESULT ZEOMERGER-PREFIX-ENROLLMENT OK action=apply config_sha256=eff4a2308f3623cad5e8f27b4885c837d30980a346db1aa4c40537827b09cd9e public_config_sha256=fixture-new\n"
+    },
+    {
+      "case": "rollback",
+      "pass": true,
+      "error": null,
+      "events": [
+        "requested-root-owner-only-mocked",
+        "atomic-replace"
+      ],
+      "stdout": "RESULT ZEOMERGER-PREFIX-ENROLLMENT OK action=rollback config_sha256=4490954914218681d0704dec1c194fd202ea1d79a6cb55a6bd8ddf40fbca57df public_config_sha256=fixture-old\n"
+    },
+    {
+      "case": "already-applied",
+      "pass": true,
+      "error": null,
+      "events": [],
+      "stdout": "RESULT ZEOMERGER-PREFIX-ENROLLMENT OK action=already-applied config_sha256=eff4a2308f3623cad5e8f27b4885c837d30980a346db1aa4c40537827b09cd9e public_config_sha256=fixture-new\n"
+    },
+    {
+      "case": "rollback-conflict",
+      "pass": true,
+      "error": "CURRENT_CONFIG_CHANGED",
+      "events": [],
+      "stdout": ""
+    },
+    {
+      "case": "concurrent",
+      "pass": true,
+      "error": "CURRENT_CONFIG_CHANGED",
+      "events": [
+        "requested-root-owner-only-mocked"
+      ],
+      "stdout": ""
+    },
+    {
+      "case": "unrelated",
+      "pass": true,
+      "error": "UNRELATED_CONFIG_CHANGE",
+      "events": [],
+      "stdout": ""
+    },
+    {
+      "case": "bad-backup",
+      "pass": true,
+      "error": "BACKUP_PREIMAGE_REQUIRED",
+      "events": [],
+      "stdout": ""
+    },
+    {
+      "case": "unsafe-backup",
+      "pass": true,
+      "error": "CONTROLLED_FILE_REQUIRED",
+      "events": [],
+      "stdout": ""
+    },
+    {
+      "case": "busy",
+      "pass": true,
+      "error": "INSTALL_LOCK_EXISTS_RECONCILE_ORIGINAL",
+      "events": [],
+      "stdout": ""
+    },
+    {
+      "case": "write-failure",
+      "pass": true,
+      "error": "controlled fixture write failure",
+      "events": [],
+      "stdout": ""
+    },
+    {
+      "case": "cleanup-failure",
+      "pass": true,
+      "error": "controlled lock cleanup failure",
+      "events": [
+        "requested-root-owner-only-mocked",
+        "atomic-replace"
+      ],
+      "stdout": ""
+    }
+  ],
+  "guard_removal": {
+    "mutant": "pre-rename-preimage-fence-removed",
+    "intended_assertion_failure": "concurrent config overwritten instead of fenced before rename"
+  },
+  "authority": "Architect ans_4a8e488a99ed8f59 05:37 GO",
+  "cutoff": "2026-10-26T05:38:19.849481+00:00",
+  "interpreter": "/usr/bin/python3 -I",
+  "exit": 0
+}

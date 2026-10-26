@@ -1,0 +1,119 @@
+# sow: zeo-rt-SOW-715; prepared operator transaction; agent does not execute privileged modes.
+import os,sys,json,hashlib,copy,stat,secrets
+OLD="96f550238d90d2824c990dc484395032164a14bffa57d38656b54c69b1d488ed";NEW="340d373e16ffc2088840f2f0997d87fbb7f86ad3f39d29f024a3fad70c757610";OLDPUB="6b6e9d7353f2257fb49ba9f375238a9ec8c367db58329d38367671d8dd4956d5";NEWPUB="7b01845231220684a129589755b51679bcc66eb003b3e75db524352c200a73da";SIZE=32596
+PARENT="/Library/Application Support/zeomerger";NAME="config.json";BACKUP="config.json.before-seat-prefixes-"+OLD
+RULES={"profrodai/sovereign-agent":"sovereign-agent-maintainer/","rodriveracom/org-profrodai":"profrod-site-designer/"}
+PREIMAGES={"profrodai/sovereign-agent":["profrod/"],"rodriveracom/org-profrodai":["profrod/","profrod-ops/"]}
+def sha(b):return hashlib.sha256(b).hexdigest()
+def unique(pairs):
+ d={}
+ for k,v in pairs:
+  if k in d:raise ValueError("DUPLICATE_JSON_KEY")
+  d[k]=v
+ return d
+def decode(b):return json.loads(b,object_pairs_hook=unique)
+def proposed(before):
+ after=copy.deepcopy(before)
+ for repo,prefix in RULES.items():
+  if after.get("interim",{}).get("seats",{}).get(repo)!=PREIMAGES[repo]:raise ValueError("PREFIX_PREIMAGE_CHANGED")
+  after["interim"]["seats"][repo].append(prefix)
+ return after
+def policy(before,after):
+ if proposed(before)!=after:raise ValueError("UNRELATED_CONFIG_CHANGE")
+def report(action,digest,pub):print("RESULT ZEOMERGER-PREFIX-ENROLLMENT OK action="+action+" config_sha256="+digest+" public_config_sha256="+pub)
+def selftest():
+ base={"interim":{"seats":copy.deepcopy(PREIMAGES),"expires":"unchanged"},"other":{"preserved":[1,True,"x"]}}
+ out=proposed(base);policy(base,out);assert base["other"]==out["other"] and base["interim"]["seats"]==PREIMAGES
+ for repo,prefix in RULES.items():assert out["interim"]["seats"][repo]==PREIMAGES[repo]+[prefix]
+ rejected=0
+ for kind in ["missing","not-listed","already-listed","unrelated","wrong-prefix"]:
+  before=copy.deepcopy(base);after=copy.deepcopy(out)
+  if kind=="missing":del before["interim"]["seats"][next(iter(RULES))]
+  if kind=="not-listed":before["interim"]["seats"][next(iter(RULES))]=["someone/"]
+  if kind=="already-listed":before=copy.deepcopy(out)
+  if kind=="unrelated":after["other"]["preserved"][0]=2
+  if kind=="wrong-prefix":after["interim"]["seats"]["rodriveracom/org-profrodai"][-1]="profrod-site-design/"
+  try:policy(before,after)
+  except ValueError:rejected+=1
+  else:raise AssertionError("NEGATIVE_POLICY_ACCEPTED_"+kind)
+ assert rejected==5
+ print("POLICY_TESTS_PASS positive=1 refusal=5 privileged_apply=NOT_RUN")
+def operate(mode):
+ if os.geteuid()!=0:raise ValueError("ROOT_CUSTODIAN_REQUIRED")
+ if os.path.realpath(PARENT)!=PARENT:raise ValueError("CANONICAL_PARENT_REQUIRED")
+ dfd=os.open(PARENT,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+ ds=os.fstat(dfd)
+ if ds.st_uid!=0 or stat.S_IMODE(ds.st_mode)&0o022:os.close(dfd);raise ValueError("PROTECTED_PARENT_REQUIRED")
+ def read(name,backup=False):
+  fd=os.open(name,os.O_RDONLY|os.O_NOFOLLOW,dir_fd=dfd)
+  try:
+   s=os.fstat(fd)
+   if not stat.S_ISREG(s.st_mode) or s.st_uid!=0 or s.st_nlink!=1 or stat.S_IMODE(s.st_mode)&0o022 or s.st_size>65536:raise ValueError("CONTROLLED_FILE_REQUIRED")
+   if backup and stat.S_IMODE(s.st_mode)!=0o600:raise ValueError("PRIVATE_BACKUP_REQUIRED")
+   parts=[];size=0
+   while size<=65536:
+    b=os.read(fd,65537-size)
+    if not b:break
+    parts.append(b);size+=len(b)
+   b=b"".join(parts)
+   if len(b)!=s.st_size:raise ValueError("COMPLETE_READ_REQUIRED")
+   return b,s
+  finally:os.close(fd)
+ def write(fd,data):
+  view=memoryview(data)
+  while view:
+   count=os.write(fd,view)
+   if count<=0:raise OSError("SHORT_WRITE")
+   view=view[count:]
+  os.fsync(fd)
+ lock=None;tmp=None
+ try:
+  try:lock=os.open(".prefix-enrollment.lock",os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600,dir_fd=dfd)
+  except FileExistsError:raise ValueError("INSTALL_LOCK_EXISTS_RECONCILE_ORIGINAL")
+  write(lock,json.dumps({"old":OLD,"new":NEW,"action":mode}).encode());os.fsync(dfd)
+  before,metadata=read(NAME);current=sha(before)
+  if mode=="apply":
+   target=sys.stdin.buffer.read(65537)
+   if len(target)!=SIZE or sha(target)!=NEW:raise ValueError("REVIEWED_CANDIDATE_REQUIRED")
+   if current==NEW:
+    previous,_=read(BACKUP,True)
+    if sha(previous)!=OLD:raise ValueError("BACKUP_PREIMAGE_REQUIRED")
+    return ("already-applied",NEW,NEWPUB)
+   if current!=OLD:raise ValueError("CURRENT_CONFIG_CHANGED")
+   policy(decode(before),decode(target))
+   try:backup=os.open(BACKUP,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600,dir_fd=dfd)
+   except FileExistsError:
+    previous,_=read(BACKUP,True)
+    if sha(previous)!=OLD:raise ValueError("BACKUP_PREIMAGE_REQUIRED")
+   else:
+    try:write(backup,before)
+    finally:os.close(backup)
+    os.fsync(dfd)
+   expected=OLD;digest=NEW;pub=NEWPUB
+  elif mode=="rollback":
+   if current==OLD:return ("already-original",OLD,OLDPUB)
+   if current!=NEW:raise ValueError("CURRENT_CONFIG_CHANGED")
+   target,_=read(BACKUP,True)
+   if sha(target)!=OLD:raise ValueError("BACKUP_PREIMAGE_REQUIRED")
+   expected=NEW;digest=OLD;pub=OLDPUB
+  else:raise ValueError("INVALID_ACTION")
+  name=".prefix-config-"+secrets.token_hex(12)
+  fd=os.open(name,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600,dir_fd=dfd);tmp=name
+  try:write(fd,target);os.fchown(fd,0,metadata.st_gid);os.fchmod(fd,stat.S_IMODE(metadata.st_mode));os.fsync(fd)
+  finally:os.close(fd)
+  current_again,_=read(NAME)
+  if sha(current_again)!=expected:raise ValueError("CURRENT_CONFIG_CHANGED")
+  os.replace(tmp,NAME,src_dir_fd=dfd,dst_dir_fd=dfd);tmp=None;os.fsync(dfd)
+  return (mode,digest,pub)
+ finally:
+  if tmp is not None:os.unlink(tmp,dir_fd=dfd)
+  if lock is not None:os.close(lock);os.unlink(".prefix-enrollment.lock",dir_fd=dfd);os.fsync(dfd)
+  os.close(dfd)
+try:
+ mode=sys.argv[1] if len(sys.argv)==2 else ""
+ if mode=="test-policy":selftest()
+ elif mode in ("apply","rollback"):report(*operate(mode))
+ else:raise ValueError("INVALID_ACTION")
+except Exception as ex:
+ print("RESULT ZEOMERGER-PREFIX-ENROLLMENT REFUSED reason="+(str(ex) if isinstance(ex,ValueError) else type(ex).__name__),file=sys.stderr)
+ sys.exit(3)

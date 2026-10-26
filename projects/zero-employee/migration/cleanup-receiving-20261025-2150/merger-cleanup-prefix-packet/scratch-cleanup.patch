@@ -1,0 +1,68 @@
+--- a/run-sb.sh
++++ b/run-sb.sh
+@@ -17,7 +17,36 @@
+ BASE=b376fe362fc330e5c1abf91c1e53bcdbf50ef4ed
+ PRINTED=
+ die() { PRINTED=1; printf 'RESULT ZEOMERGER-RELEASE-RUN REFUSED reason=%s\n' "$*"; exit 1; }
+-trap 'rc=$?; [ $rc = 0 ] || [ -n "$PRINTED" ] || printf "RESULT ZEOMERGER-RELEASE-RUN FAILED reason=unexpected-exit rc=%s\n" "$rc"' EXIT
++# sow: zeo-rt-SOW-715 (operator-assigned inactive scratch-harness cleanup).
++# This file remains a test harness; maintained production release is scripts/release.sh.
++WORK_ROOT=/Volumes/ZeoWork
++RESULT_ROOT="$(cd -- "$(dirname -- "$0")" && pwd -P)/retained-results"
++D= SUCCESS= RESULT_DIRECTORY=
++cleanup_release_work() {
++  rc=$?
++  trap - EXIT
++  if [ -n "$D" ]; then
++    case "$D" in
++      "$WORK_ROOT"/zeo-release.??????)
++        if [ ! -L "$D" ] && [ -d "$D" ] && [ "$(/usr/bin/stat -f %u "$D")" = "$(id -u)" ]; then
++          # Leave the clone before removing it; never follow a substituted root.
++          cd -- "$WORK_ROOT" || rc=1
++          /bin/rm -r -- "$D" </dev/null || rc=1
++        else
++          printf '%s\n' 'release cleanup refused: work-root custody changed' >&2
++          rc=1
++        fi ;;
++      *) printf '%s\n' 'release cleanup refused: unexpected work-root name' >&2; rc=1 ;;
++    esac
++  fi
++  if [ "$rc" = 0 ] && [ "$SUCCESS" = 1 ]; then
++    printf "RESULT ZEOMERGER-RELEASE-RUN OK dir=%s commit=%s binary-sha256=%s release-json-sha256=%s\n" "$RESULT_DIRECTORY" "$H" "$S" "$RJ"
++  elif [ "$rc" != 0 ] && [ -z "$PRINTED" ]; then
++    printf "RESULT ZEOMERGER-RELEASE-RUN FAILED reason=unexpected-exit rc=%s\n" "$rc"
++  fi
++  exit "$rc"
++}
++trap cleanup_release_work EXIT
+ # bash does not run the EXIT trap when a signal kills it unless the signal itself is trapped (found by sandbox case R10): turn INT, HUP and TERM into exits
+ trap 'exit 130' INT; trap 'exit 129' HUP; trap 'exit 143' TERM
+ [ "$(id -u)" != 0 ] || die "run as the operator, not root"
+@@ -32,7 +61,7 @@
+   case "$h" in *[!0-9a-f]*|"") die "argument $a: the head is not lowercase hex";; esac
+   [ ${#h} = 40 ] || die "argument $a: the head is not 40 hex"
+ done
+-D=$(mktemp -d /Volumes/ZeoWork/zeo-release.XXXXXX) || die "cannot make a work directory under /Volumes/ZeoWork"
++D=$(mktemp -d "$WORK_ROOT/zeo-release.XXXXXX") || die "cannot make a work directory under /Volumes/ZeoWork"
+ git clone -q "$GOLD" "$D/zeomerger" || die "cannot clone gold main"
+ cd "$D/zeomerger"
+ H=$(git rev-parse HEAD)
+@@ -54,5 +83,16 @@
+ S=$(shasum -a 256 "$R/zeomerger" | cut -d' ' -f1)
+ [ "$S" = "$(jq -r .sha256 "$R/RELEASE.json")" ] || die "binary sha256 differs from RELEASE.json"
+ RJ=$(shasum -a 256 "$R/RELEASE.json" | cut -d' ' -f1)
+-PRINTED=1
+-printf "RESULT ZEOMERGER-RELEASE-RUN OK dir=%s/%s commit=%s binary-sha256=%s release-json-sha256=%s\n" "$D/zeomerger" "$R" "$H" "$S" "$RJ"
++# Preserve only the verified result bundle, not the disposable source clone.
++# Each successful invocation retains a distinct result; never overwrite an old one.
++if [ -e "$RESULT_ROOT" ]; then
++  [ ! -L "$RESULT_ROOT" ] && [ -d "$RESULT_ROOT" ] && [ "$(/usr/bin/stat -f %u "$RESULT_ROOT")" = "$(id -u)" ] || die "retained-result root custody changed"
++else
++  (umask 077; mkdir -- "$RESULT_ROOT") || die "cannot create retained-result root"
++fi
++RESULT_DIRECTORY=$(mktemp -d "$RESULT_ROOT/result.XXXXXX") || die "cannot reserve retained result"
++mv -- "$D/zeomerger/$R" "$RESULT_DIRECTORY/bundle" || die "cannot retain verified result"
++RESULT_DIRECTORY="$RESULT_DIRECTORY/bundle"
++SUCCESS=1
++# The EXIT handler prints OK only after its own disposable clone is gone.
++exit 0
