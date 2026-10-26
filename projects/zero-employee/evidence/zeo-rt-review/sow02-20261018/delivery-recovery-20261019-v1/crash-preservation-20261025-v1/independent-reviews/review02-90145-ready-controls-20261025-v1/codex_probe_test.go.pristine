@@ -1,0 +1,65 @@
+package tooling
+
+import (
+	"context"
+	"errors"
+	"os/exec"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+func TestCodexProbeCheckedTimeoutAndStandaloneCompatibility(t *testing.T) {
+	// The executable is inert Go fixture code; never invoke a real provider.
+	bin := filepath.Join(t.TempDir(), "codex")
+	buildCtx, cancelBuild := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer cancelBuild()
+	build := exec.CommandContext(buildCtx, "go", "build", "-o", bin, "./testdata/codex-probe-helper")
+	if output, err := build.CombinedOutput(); err != nil {
+		t.Fatalf("build inert probe fixture: %v\n%s", err, output)
+	}
+	t.Setenv("ZEO_CODEX_CANARY", "")
+	for _, operation := range []string{"--version", "--help", "exec --help"} {
+		t.Run(operation, func(t *testing.T) {
+			t.Setenv("ZEO_TEST_CODEX_PROBE_MODE", "timeout:"+operation)
+			// Exercise the production per-operation deadline. A shorter shared
+			// parent deadline can expire during an earlier operation and test
+			// its startup latency instead of this operation's timeout result.
+			_, err := ProbeCodexChecked(context.Background(), bin)
+			var timeout *CodexProbeTimeoutError
+			if !errors.As(err, &timeout) || !errors.Is(err, context.DeadlineExceeded) || timeout.Operation != operation {
+				t.Fatalf("want typed timeout for %s, got %T %v", operation, err, err)
+			}
+		})
+	}
+	t.Run("standalone_still_returns_partial_capabilities", func(t *testing.T) {
+		t.Setenv("ZEO_TEST_CODEX_PROBE_MODE", "timeout:--version")
+		ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+		defer cancel()
+		caps := ProbeCodex(ctx, bin)
+		if caps.Binary == nil || caps.Version != nil || caps.Authenticated != nil || len(caps.Notes) != 1 || caps.Notes[0] != "codex --version failed" {
+			t.Fatalf("standalone partial-result contract changed: %#v", caps)
+		}
+	})
+	for _, mode := range []string{"", "nonzero"} {
+		t.Run("completed_"+mode, func(t *testing.T) {
+			t.Setenv("ZEO_TEST_CODEX_PROBE_MODE", mode)
+			caps, err := ProbeCodexChecked(context.Background(), bin)
+			if err != nil || caps.Binary == nil {
+				t.Fatalf("completed probe became an error: %#v %v", caps, err)
+			}
+			if mode == "" && (caps.Version == nil || !caps.MCPServer || !caps.ExecResume || !caps.AppServer || !caps.Subagents) {
+				t.Fatalf("successful probe lost capabilities: %#v", caps)
+			}
+			if mode == "nonzero" && caps.Version != nil {
+				t.Fatalf("nonzero version probe claimed a version: %#v", caps)
+			}
+		})
+	}
+	t.Run("missing_executable", func(t *testing.T) {
+		caps, err := ProbeCodexChecked(context.Background(), filepath.Join(t.TempDir(), "absent"))
+		if err != nil || caps.Binary != nil || len(caps.Notes) != 1 {
+			t.Fatalf("missing executable changed its diagnostic result: %#v %v", caps, err)
+		}
+	})
+}

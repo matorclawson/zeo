@@ -1,0 +1,25 @@
+{
+  "sow": "Runtime715 CI5 / RuntimeReview02rev3 independent source review",
+  "at": "2026-10-25T18:38:55.385127+00:00",
+  "disposition": "SCOPED_STATIC_AUTOMATIC_DEFERRAL_DIRECTION_AGREE_AMEND_TEST_CONTROL",
+  "source_ref": "matorclawson/org-zeroemployeeorg@1d7482d891fb9774cc795a5267573ae813e830fe:projects/zero-employee/evidence/zeo-rt/ci5-source-20261025-1745/",
+  "base": "a696140aed28ea6aed182385ec0ee6910db8e97f",
+  "stage": "AUTHORED_UNCOMMITTED_UNQUALIFIED",
+  "pins": "All5 full postimage sizes/SHA matched manifest, full7250B patch SHA9f274cd41035e925fed59de014ec64b3b88aba205bf801a4a4fa59184154cd22 matched; complete patch/YAML/test/docs and relevant production paths read. No candidate parser/formatter/compiler/test executed.",
+  "static_flow": "tickServerLifecycle calls processAutomaticServerCandidate for empty-state candidates; candidate.pull>0 returns DEFERRED before processServerCandidate. Existing main delegates unchanged and SelfDeploy gated pull0. Prevents this automatic path reaching saved-success consumption, retry, keep-green or dispatch. Explicit owner path not changed by patch; no live receipt or authority inferred.",
+  "finding": {
+    "id": "CI5-DEFERRAL-INTEGRATION-CONTROL-1",
+    "severity": "MEDIUM",
+    "file": "internal/delivery/server_ci_test.go",
+    "evidence": "New TestAutomaticServerPullCannotConsumeOrDispatchQualification invokes only processAutomaticServerCandidate with localci.Plan{}; comment intentionally relies on nil server config panicking in processor.",
+    "gap": "Removing tickServerLifecycle call-site change leaves direct helper test unchanged and green, so actual automatic path bypass is not detected. Removing helper pull guard sends nil template.Server into processServerCandidate and panics before the intended no-effect assertion; panic is not meaningful intended mutant kill. No actual mutation/test run claimed.",
+    "required": "Within existing server_ci_test.go add real tickServerLifecycle fake-provider/valid configuration control (reuse existing fixtures) with PR present and zero/saved/pending/failed/stale-base/manual/push matching runs. Assert DEFERRED and zero dispatch/retry/publication/full receipts/requests; main and separately admitted explicit-owner positives retained. Call-site bypass and removed guard must fail intended counter/result assertions with valid fixtures, not panic/setup/timeout. Three event strings alone do not cover these provider state variants.",
+    "ownership": "Root sole issued CI5 source writer, no sixth path or new controller/job requested."
+  },
+  "parser_contract": {
+    "primary_documentation": "https://woodpecker-ci.org/docs/3.18/usage/workflow-syntax",
+    "observation": "Published3.18 docs support step when event conditions and multi-event arrays including push/manual; this makes syntax direction plausible only. Actual maintained parser/version/config still unverified.",
+    "required_actual_evidence": "Admitted parse/event matrix PR excludes full step, push/manual excludes PR step; misrouted PR event fails before chown/su/make; fixed repository/head/base/clone settings/isolation and credential rejection actually exercised. No candidate YAML parser run here."
+  },
+  "hold": "Source WIP uncommitted/unqualified; installed HELD controller/provider422, active parser/repo/event export/adoption/F11 release remain separate. No source approval, full-gate credit, source PR, live config/auth or signing/status/ruleset change."
+}

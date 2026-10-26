@@ -1,0 +1,22 @@
+"""Intentional hung-I/O native fixtures. ONLY under the adopted finite owner guard.
+No original source command/helper/broker/service is started by this file.
+"""
+import os,pathlib,sys
+if len(sys.argv)!=3 or sys.argv[1] not in ['preflight','save','finalization']:
+    raise SystemExit('usage: owner-guard -- pinned-python -I -B fixture.py PHASE OWN_PRIVATE_FIXTURE_ROOT')
+phase=sys.argv[1];root=pathlib.Path(sys.argv[2])
+if not root.is_absolute() or root.resolve()!=root or root.stat().st_uid!=os.getuid() or root.stat().st_mode & 0o077:
+    raise SystemExit('private owned canonical fixture root required')
+marker=root/('phase-'+phase+'.json');fifo=root/('blocked-'+phase+'.fifo')
+if marker.exists() or fifo.exists():raise SystemExit('existing checkpoint: reconcile original fixture; do not replay')
+# The native owner must record actual PID/kernel birth/session/parent and wall deadlines.
+with marker.open('x') as f:f.write('{"phase":"'+phase+'","original_candidate_commands":0,"intentional_hang":true}\n')
+os.mkfifo(fifo,0o600)
+if phase=='preflight':
+    # Simulates synchronous input/config/digest read before any candidate start.
+    fd=os.open(fifo,os.O_RDONLY)
+else:
+    # Simulates synchronous save/finalization I/O with no matching receiver.
+    fd=os.open(fifo,os.O_WRONLY)
+os.close(fd)
+raise SystemExit('fixture unexpectedly unblocked: INVALID, never PASS')

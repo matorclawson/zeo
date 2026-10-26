@@ -1,0 +1,23 @@
+--- v39
++++ v40
+@@ -1,4 +1,5 @@
+ #!/usr/bin/env bash
++# d2-check-v40.sh - (v40, on the council ruling of 2026-10-19 (msg-zeocouncil ans_7449ab241c5aaeca, Architect ans_ff30a451): a PATH-NAMED SIZE EXCEPTION. Optional SIZE_EXCEPTIONS=<file of lines "<path> <git blob id>">: a file over 1 MB passes the size step only when its exact path and its exact git blob id are listed; any other over-limit file, or no file given, refuses as before; the exception file sha256 is printed. Otherwise v39 (council-cleared), byte for byte; cleared v39 is not edited, this is a new file. Awaiting the council exact-sha clearing.)
+ # d2-check-v39.sh - (v39, on the Architect ruling ans_0701ca9cc1da8371 of 2026-10-18: 'add the repository's full records governance to your own D2 carry check, so a carry can no longer land red'. New step before the result: the installed pre-push helper /Users/rodbot/.local/share/zeo/org-governance-hook-v1/bin/zeo-org-governance is run on the candidate head from its pinned initial base (pin-v1.txt line 5), in a dedicated detached worktree (GOV_WT, default /Volumes/ZeoWork/zeo-ledger/tmp/gov-wt); a nonzero exit refuses. Optional GOV_KNOWN_RED_FILE: a list of repository paths that are inherited failures on main; the step then passes ONLY if every failing path is in that list, and prints the list's sha256 and 'KNOWN RED'. Otherwise v38 (cleared by the council at sha256 46475fb394821ba1570bd653b09accc62e7e7b3e0495d321d36149ab45bf1038), unchanged. Awaiting the council exact-sha clearing.)
+ # d2-check-v38.sh - (v38, on the Architect ruling ans_d77d9211363b3778 of 2026-10-18: the zeo-ledger lane also admits EXACTLY three shared paths, TOPOLOGY.md, authoring/message-envelope-SKILL.md and projects/zero-employee/CLAUDE.md, nothing broader; PERMITTED_MODS is still required for the in-place edit. Otherwise v37 (cleared by the council at sha256 d60587f5431485b05d17ec61873e2becdaeedd97b9d219ced0402035856c6721), byte for byte. Cleared v37 is not edited: this is a new file. Awaiting the council exact-sha clearing.)
+ # d2-check-v37.sh - (v37, on the council's statement ans_6894df8a35847458 that the Architect's ruling puts the zeo-rt-pr and zeo-rt-review seats on org-zeroemployeeorg for their SOW records and that the D2 regexes are zeo-ledger's to add, mirroring the zeo-rt-seats pattern: exactly two new seat lanes on top of v36 and nothing else. zeo-rt-pr: projects/zero-employee/(sow|evidence)/zeo-rt-pr/ and learnings/zeo-rt-pr/. zeo-rt-review: projects/zero-employee/(sow|evidence)/zeo-rt-review/ and learnings/zeo-rt-review/. Otherwise v36 (cleared by the council at sha256 39abe26816adb4b6da67a428bbc9120de9d3c0f68e314ab651647b85ea5fa913), byte for byte. The zeo-rt-pr recon proposal path projects/zero-employee/recon/ is NOT in this lane. Awaiting the council exact-sha clearing.)
+@@ -181,7 +182,13 @@
+ echo "(end)"
+ echo "## over 1 MB"
+ awk -F'\t' '$1=="A"{print $2}' "$O/diff-$S.tsv" | while IFS= read -r p; do case "$p" in \"*) echo "QUOTED $p"; continue;; esac; sz=$(git cat-file -s "$H:$p" 2>/dev/null); case "$sz" in ""|*[!0-9]*) echo "UNREADABLE $p"; continue;; esac; [ "$sz" -gt 1048576 ] && echo "$sz $p"; done | tee "$O/big-$S.txt"
+-[ -s "$O/big-$S.txt" ] && fail=1
++if [ -s "$O/big-$S.txt" ]; then
++  if [ -n "${SIZE_EXCEPTIONS:-}" ] && [ -f "$SIZE_EXCEPTIONS" ]; then
++    echo "size exceptions file sha256 $(shasum -a 256 < "$SIZE_EXCEPTIONS" | cut -c1-16): a path passes only when its exact path and git blob id are listed"
++    unc=0; while IFS= read -r l; do bp=${l#* }; bid=$(git rev-parse "$H:$bp" 2>/dev/null); if grep -qxF "$bp $bid" "$SIZE_EXCEPTIONS"; then echo "SIZE EXCEPTION (path and blob id named): $bp $bid"; else echo "SIZE REFUSE: $bp is over 1 MB and not excepted"; unc=1; fi; done < "$O/big-$S.txt"
++    [ $unc = 1 ] && fail=1
++  else fail=1; fi
++fi
+ echo "(end)"
+ echo "## full records governance (the installed pre-push helper, from its pinned initial base)"
+ GOVWT=${GOV_WT:-/Volumes/ZeoWork/zeo-ledger/tmp/gov-wt}; GOVPIN=$HOME/.local/share/zeo/org-governance-hook-v1; GOVBIN=$GOVPIN/bin/zeo-org-governance

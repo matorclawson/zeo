@@ -1,0 +1,72 @@
+{
+  "sow": "zeo-rt-review-SOW-02 / Runtime715 / Messenger independent receiving",
+  "cutoff": "2026-10-25T22:17:59Z",
+  "disposition": "AMEND_TWO_CONCRETE_TEARDOWN_FINDINGS",
+  "source_head": "bcf1a3b09305adfbbba2427e4f3849eee50b385f",
+  "repo": "rodriveracom/zeomessenger",
+  "patch_ref": "https://github.com/matorclawson/org-zeroemployeeorg/blob/851351a07d699a58235a8bbe75fa92af7a8b7d66/projects/zero-employee/migration/cleanup-receiving-20261025-2150/MESSENGER-TEARDOWN-THREE-TESTS.PROPOSED.patch",
+  "patch_bytes": 2764,
+  "patch_sha256": "ae0827751159e8fd607506781f00ce811ad4260fa20c1049ff02c68bd8b05072",
+  "preimages": [
+    {
+      "path": "tests/council-v1.sh",
+      "preimage_bytes": 6763,
+      "preimage_sha256": "a79fca0e59da56da60f497674020ceae50f950f25aeedca1df85443d53adbe3e",
+      "postimage_sha256": "525a4ad43660f61fbf6477c37e83235005943d4b9cd26c70241e87b00aa31f9e",
+      "note": "PROPOSED_ONLY exact existing mktemp lifecycle; maintainer must confirm child/stream teardown order before source adoption"
+    },
+    {
+      "path": "tests/inbox-export-v1.sh",
+      "preimage_bytes": 23553,
+      "preimage_sha256": "b6482d7be0e6da3a36b45b420bf4602fc9199aa16af58ba5f9c311336c02517d",
+      "postimage_sha256": "d0f8d968d4d69569756450d1ec3924bba2d515888fb9ac30105803b57d83583e",
+      "note": "PROPOSED_ONLY exact existing mktemp lifecycle; maintainer must confirm child/stream teardown order before source adoption"
+    },
+    {
+      "path": "tests/upgrade-install-v1.sh",
+      "preimage_bytes": 58951,
+      "preimage_sha256": "91a2b646bb3906028358583bae23565c65130fc8b1118f7620793ca0e1e33b01",
+      "postimage_sha256": "91ffd254f70bb12d7437e744749d6a63855f88501e1120e8362fbdeeda8b94cd",
+      "note": "PROPOSED_ONLY exact existing mktemp lifecycle; maintainer must confirm child/stream teardown order before source adoption"
+    }
+  ],
+  "integrity": "All three exact preimage bytes and full hashes independently fetched and matched pinned public bcf1 source. Patch full body read; no shell parser, execution or mutation applied.",
+  "findings": [
+    {
+      "id": "MESSENGER-FIXTURE-TRAP-EARLY-1",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "path": "tests/upgrade-install-v1.sh",
+      "location": "Pinned line22 initialization chain; proposed trap placed after it",
+      "trigger": "mktemp succeeds, then cd/pwd-P canonicalization or chmod fails. Original chain immediately exits1 before newly inserted cleanup_test_fixture and trap are defined.",
+      "impact": "Owned created directory remains despite the proposed unconditional failure cleanup contract.",
+      "fix": "Split mktemp success from subsequent fallible setup; record the exact owned created directory and arm cleanup immediately after successful allocation, before canonicalization/chmod/mkdir. Keep original setup nonzero and never let unset/failed mktemp become a deletion target. Restrict cleanup to original owned fixture even if canonicalization later fails.",
+      "controls": "In admitted owning route inject canonicalization and chmod failures after successful mktemp; require same original nonzero plus exact created fixture absent and external sentinel untouched. Preserve failed-allocation no-target control. Meaningful revert of early trap placement must fail cleanup assertion, not setup/panic/timeout."
+    },
+    {
+      "id": "MESSENGER-FIXTURE-FAILURE-CUSTODY-1",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "paths": [
+        "tests/council-v1.sh",
+        "tests/inbox-export-v1.sh",
+        "tests/upgrade-install-v1.sh"
+      ],
+      "trigger": "A suite/setup/assertion fails, ordinary EXIT trap then unconditionally deletes T. Proposed patch exports no fixture-only diagnostics before deletion.",
+      "source_basis": "Install invoke_install writes per-case json/err/rc under T; receipts/calls/state and simulated events are also inside T. Existing final suite summaries name scratch T for inspection; new cleanup removes it immediately. stdout PASS/FAIL and original exit alone do not preserve those bytes.",
+      "impact": "New failing runs lose diagnostic and result-reconciliation evidence; unconditional cleanup must not be represented as preservation of original failure-log custody. This does not claim old already-exported logs were deleted by this unapplied proposal.",
+      "fix": "Before deletion complete a bounded owning-route approved evidence handoff of selected synthetic diagnostics outside T, with exact source run/exit, artifact hashes, output/error/truncation states and cleanup result. Use existing approved receiver/artifact root; no arbitrary environment-controlled destination or broad raw/private copying. If receiver is absent or return fails, report explicit evidence/cleanup failure and follow owning failure-custody policy; never declare evidence retained merely because scratch was deleted. Exact operational exception/retention choice belongs to owning maintainer, not reviewer.",
+      "controls": "Injected assertion/installer failure: original status unchanged, exact bounded err/json/rc or equivalent selected receipt retrievable after T removed, success cleanup result separate. Evidence-return failure and rm failure must not produce success; already-nonzero test status retained and both secondary failures observable."
+    }
+  ],
+  "scoped_agreement": "For ordinary shell EXIT after trap registration, captured status precedes cleanup; successful cleanup retains original status and cleanup failure converts only original success to nonzero. No production/assertion/whitelist change in exact proposed3. This does not qualify Bash signal/process behavior.",
+  "signal_and_child_acceptance": {
+    "state": "UNPROVEN_NOT_EXECUTED",
+    "required": "Owning admitted tests cover TERM delivered to shell while idle and while a controlled owned child/stream is active, INT/HUP if covered, and cleanup interruption/reentrancy. Establish exact-child terminal/reap/stream order before deleting its paths; do not add broad pkill/PID scans or claim EXIT trap itself proves descendant exclusion. Preserve original signal/nonzero and cleanup outcome separately. SIGKILL/host crash cannot be guaranteed by a shell trap and requires explicit residual reconciliation, not success.",
+    "reference": "https://www.gnu.org/software/bash/manual/html_node/Signals.html",
+    "reference_limit": "Bash documents deferred trap execution while waiting for a foreground command; installed owning Bash/version and exact signal routing remain untested. No blanket claim EXIT never runs on TERM."
+  },
+  "ownership_and_coverage": "Reviewer supplies independent AMEND, not source assignment. Root willing sole3 remains proposed until owning Messenger current author/hunks/no-overlap and issuer identifies covering clause or exact three-existing-test amendment. Existing two-file limit cannot silently expand. No full current source-coverage body supplied in this cycle, no claim it was checked.",
+  "cleanup_operations": "No fixture deletion, du, child stop, service action or source write performed. Root80 fixtures/998.42MiB is peer-reported prior cleanup, not independently executed or verified here. One delete-or-du per seat remains binding.",
+  "acceptance": "Correct same-three-path patch plus exact successor pins; intended ordinary success/failure, early setup failure, signal/child/evidence-return/rm-failure controls through owning admitted route; exact-H full gate and independent receiving before PR. No inherited legacy gate acceptance."
+}

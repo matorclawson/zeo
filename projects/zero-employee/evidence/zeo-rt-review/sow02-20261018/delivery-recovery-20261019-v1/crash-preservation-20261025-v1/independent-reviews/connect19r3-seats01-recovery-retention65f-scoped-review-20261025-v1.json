@@ -1,0 +1,229 @@
+{
+  "sow": "zeo-rt-review-SOW-02 rev3 / Runtime715 retention B8 / Seats01rev4 / Connect19rev3",
+  "candidate_execution_by_reviewer": "NONE",
+  "retention": {
+    "verdict": "SCOPED_STATIC_AND_OWNER_FOCUSED_CONTROLS_AGREE_EXACT_65F_FINDINGS_EMPTY_FULL_GATE_PENDING",
+    "head": "65f52714b94012066bc70476f6a98aea2b8a242b",
+    "tree": "ff448a6243a2d6476c35640b0f72405d1ca93909",
+    "parent": "29f3b098f4be9800397ab168edfbc7c75720ac5b",
+    "source": [
+      {
+        "path": ".release/agenda-notification-backend.md",
+        "bytes": 1490,
+        "sha256": "dd93b3c57956d7136bcbdb331fde049b741f5417337de6ee7352f09e726c9f14"
+      },
+      {
+        "path": "internal/autonomy/notification.go",
+        "bytes": 15086,
+        "sha256": "fef63bfecf0671d2ea33ac28e5202ce1b036a55074158341259a9c0f4e600e7f"
+      },
+      {
+        "path": "internal/autonomy/notification_test.go",
+        "bytes": 53217,
+        "sha256": "eaa2d8d5bad98e1c5b6256d5e7ae4c32388fcb47ff6c6887e929e1012f3ccb90"
+      },
+      {
+        "path": "internal/autonomy/store.go",
+        "bytes": 23193,
+        "sha256": "5db537bbf4649bc3dc3be8e1c08cf871e948d6cda10ce93c0c23bac016836263"
+      },
+      {
+        "path": "internal/autonomy/types.go",
+        "bytes": 9971,
+        "sha256": "faa41f8af86e3381243b675a89fee712eb65ef469f20700192940d67c50e7294"
+      },
+      {
+        "path": "internal/service/agenda_reminder.go",
+        "bytes": 9379,
+        "sha256": "62d47e07963fb4b9bb7a310137b6bfe059c05f669234baa534f7e9026697ca58"
+      },
+      {
+        "path": "internal/service/agenda_reminder_test.go",
+        "bytes": 20616,
+        "sha256": "b41d7d3cf313d266a3ba86c5e5c163fd5a0b5a5b4881d14718c65110501bbeaf"
+      }
+    ],
+    "evidence": "All seven complete postimage byte/SHA/Gitblob pins match official immutable commit membership. Full production delta and changed test hunks inspected, including eight new retention controls and facade replay/refusal test. Four focused receipts, all nine mutant artifact pins and restored raw SHA checked; full intended assertion logs, source overlay diffs and relevant regression control bodies read. No reviewer execution.",
+    "semantics": [
+      "First durable server clock assigned only to genuinely new creation; replay preserves age/digest and compacted payload absence.",
+      "Resolved outcomes compact only body, retaining original IDs/principal/recipient/time/digest/attempts/rolling charges/receipt/separate acknowledgment.",
+      "UNKNOWN is not inferred STORED or disposed automatically. Day25 durable flag is pure maintenance; explicit reference disposition is expired UNKNOWN only, append-only and idempotent; later correlated RESULT can preserve historical disposition and record actual storage.",
+      "Same canonical lock/CAS/fsync/cap path and sticky post-use UNKNOWN retained. No-op revision behavior, stale-CAS and before/after-rename controls inspected.",
+      "Notification-only schema/marker2 refuses old/missing-age/corrupt journals without rewriting; work-loop schema1 unchanged. This is explicit incompatible storage version, no operational migration authority.",
+      "New intake beyond30day horizon or while original body overdue refuses; no eviction to admit. UNKNOWN retained beyond30days pending actual owner action is conservative preservation, not operational retention compliance.",
+      "Public Go maintenance port unwired; consumer maintain/dispose methods explicitly refused before authority, Root current-caller/lifecycle/startup unchanged. No sender/READ/current key or authority from Reference."
+    ],
+    "focused": {
+      "sow": "zeo-rt-SOW-715",
+      "recorded_at": "2026-10-25T04:32:57Z",
+      "head": "65f52714b94012066bc70476f6a98aea2b8a242b",
+      "status": "FOCUSED_RACE_VET_PASS_FULL_GATE_RUNNING",
+      "host": "eng-uk-0006",
+      "admission": "Architect ans_6e1fe6ccc03a76d2 ordinary own-lane author run; not signed isolated CI or deployment",
+      "checks": [
+        {
+          "kind": "host-safety",
+          "exit": 0,
+          "top_level_pass": 0,
+          "bytes": 18676,
+          "sha256": "10ca2e69c6ec491c00a3be662f4daa68244c0766082a1958a5344dc555185dd0",
+          "raw": "host-safety.log",
+          "start": "2026-10-25T04:30:40Z",
+          "end": "2026-10-25T04:31:07Z"
+        },
+        {
+          "kind": "focused-service",
+          "exit": 0,
+          "top_level_pass": 32,
+          "bytes": 9721,
+          "sha256": "cbe19ff83cef9ea319c998f9a6515ab685d0ea188638c31c60b8b0b019ef11f6",
+          "raw": "focused-service.log",
+          "start": "2026-10-25T04:31:07Z",
+          "end": "2026-10-25T04:31:27Z"
+        },
+        {
+          "kind": "focused-autonomy",
+          "exit": 0,
+          "top_level_pass": 37,
+          "bytes": 12325,
+          "sha256": "c1ed4030496efda40e6d07b267e930acb1203404595d7015771d5ca84a99f9e1",
+          "raw": "focused-autonomy.log",
+          "start": "2026-10-25T04:31:27Z",
+          "end": "2026-10-25T04:31:35Z"
+        },
+        {
+          "kind": "vet",
+          "exit": 0,
+          "top_level_pass": 0,
+          "bytes": 457,
+          "sha256": "a0704278d4605942abb0ff56d51fb4f6b9faae0e91ed290890c41d196f8882c6",
+          "raw": "vet.log",
+          "start": "2026-10-25T04:31:35Z",
+          "end": "2026-10-25T04:31:37Z"
+        }
+      ],
+      "full_gate": "RUNNING; no terminal success claimed; no new PR before full exact-head GREEN",
+      "owner_invocation": "UNWIRED; Root protected receiving/adoption still required",
+      "contract": "No new consumer method, credential, SEND or READ; retention body digest/age, safe compaction, explicit UNKNOWN disposition",
+      "pr": "Existing PR271 still at1db; separate retention branch starts frozen29f; no duplicate PR",
+      "separate_rootlock3": "ded4 full qualification/integration remains; not covered by these receipts"
+    },
+    "mutations": {
+      "sow": "zeo-rt-SOW-715",
+      "head": "65f52714b94012066bc70476f6a98aea2b8a242b",
+      "recorded_at": "2026-10-25T04:35:13Z",
+      "host": "eng-uk-0006",
+      "author_run": true,
+      "cases": [
+        {
+          "mutation": "age-reset",
+          "assertion": "replacement replay reset retention age",
+          "exit": 1,
+          "intended_assertion_red": true,
+          "compile_or_timeout_credit": false,
+          "artifacts": [
+            {
+              "path": "mutant-age-reset.log",
+              "bytes": 1850,
+              "sha256": "4cce9bca5ef390dbf39667638e90765b5234b4ec8fc574806a8b3163de52de13"
+            },
+            {
+              "path": "retention-age-reset-mutant.go",
+              "bytes": 23296,
+              "sha256": "d2ec0b1573d0339d5e8564563ce7f24764272440d32e7da39355220a63497f98"
+            },
+            {
+              "path": "age-reset-overlay.json",
+              "bytes": 261,
+              "sha256": "12f8f17fa9b9e33bebbffcc1ad7ff483c6b0dd5885445c3f2dafbb1fce6f4703"
+            }
+          ]
+        },
+        {
+          "mutation": "ignore-digest",
+          "assertion": "compaction allowed changed intent",
+          "exit": 1,
+          "intended_assertion_red": true,
+          "compile_or_timeout_credit": false,
+          "artifacts": [
+            {
+              "path": "mutant-ignore-digest.log",
+              "bytes": 949,
+              "sha256": "aacd6d0b0c7bce32a15c1e46fa02c9d22fbafaadb9be99caad5d1b06a0f93263"
+            },
+            {
+              "path": "retention-ignore-digest-mutant.go",
+              "bytes": 15041,
+              "sha256": "2f2da0539ee15827c36724e5e42bd48213b19a906452789a2895ec3bb202b3c2"
+            },
+            {
+              "path": "ignore-digest-overlay.json",
+              "bytes": 272,
+              "sha256": "d9439fe9608ff0f7f191485aafd1f55422470eebe9cf9b116b40be3e2ffc52d1"
+            }
+          ]
+        },
+        {
+          "mutation": "auto-disposition",
+          "assertion": "automatic maintenance inferred disposition or storage",
+          "exit": 1,
+          "intended_assertion_red": true,
+          "compile_or_timeout_credit": false,
+          "artifacts": [
+            {
+              "path": "mutant-auto-disposition.log",
+              "bytes": 1624,
+              "sha256": "958df7e8320276b083c0118a9bea34ea3bd827c00d7d0f2015e45918472fc0bb"
+            },
+            {
+              "path": "retention-auto-disposition-mutant.go",
+              "bytes": 15350,
+              "sha256": "455e5109a22439b8f4f1c9ae55743afc5d54b18882a06d344b7f190b902f49be"
+            },
+            {
+              "path": "auto-disposition-overlay.json",
+              "bytes": 275,
+              "sha256": "2d601d78975b9218fed1be471f67b14a9c16076a78593d74acbe46f88e533d17"
+            }
+          ]
+        }
+      ],
+      "restored": {
+        "raw": "restored.log",
+        "exit": 0,
+        "sha256": "d9a77e04129b222a91138005327addef80c066c770673648cbbb08632e66803b"
+      },
+      "full_gates": "RUNNING_NOT_CLAIMED_GREEN",
+      "claims": "Regression controls only; no owner authority, authentication, installation, maintenance adoption or pilot acceptance"
+    },
+    "findings": [],
+    "remaining": "Full make verify RUNNING at supplied04:35:36 cutoff; verify-publish pending. No new PR or29f gate transfer. Root protected owner invocation/attention delivery/current authority/adoption and migration compatibility receiving remain separate; no installed retention or pilot readiness. No competing source writer found in reviewed assignments, not global certification."
+  },
+  "seats01": {
+    "head": "f3d72cd807ca7c2b7efd501d8e56bf2c9d31a491",
+    "tree": "bbdf42245aa398462d52a75c405e0ad5cfefdd2d",
+    "parent": "ad5777eb372ab89eb3c304f457f2ca2924320dbe",
+    "existing_packet": {
+      "path": "/Volumes/ZeoWork/zeo-rt-review/qualification/seats01-f3d72cd8-checkpoint-20261020/packet.json",
+      "bytes": 60585,
+      "sha256": "98efb33fc73ee932513fe1b7bc99dc6cbe7c3fea086e38e44e8d465974caf5a7"
+    },
+    "recovery": "Existing packet rehashed; originalNOTE/PIN recovered. Production unchanged at this increment; three doc/authored-oracle files previously independently verified. No admitted job/claim/terminal present in this recovered reviewer checkpoint; this is not proof none exists globally.",
+    "qualification": "Compile/vet/race/authored tests, initiatingPeer.valid and initiator-comparison removal, zero-peer Begin allowance, PENDING-ready promotion and reconcile-only/no-lock meaningful mutants, restored source, full verify/verify-publish exact eventualH remain NOT_RUN in supplied owner evidence.",
+    "next": "Seats prepares exact complete source/bundle/mutant manifest without reimplementing. Root/Scheduler/Pomar identify any existing original claim before actually admitting distinct onboarding job. Reviewer cannot grant worker authority/booking or reuse protected715 original UNKNOWN/2520/64. Independent source and canonical issuer/Messenger32 service composition remain separate."
+  },
+  "connect19": {
+    "full_body_bytes": 25723,
+    "full_body_sha256": "0b1a0ea893bb2d9586ba5503538211d08b0eab9bf51b80513734039afd579a18",
+    "verdict": "DOCUMENTARY_SOURCE_ALLOCATION_RECEIVED_CONDITIONAL_WIRE_CLARIFICATIONS_RETAINED_NOT_CODE_APPROVAL",
+    "read": "Complete declared body extracted/hashed; rev3 full addition read, original and rev2 contractual sections inspected from mail. Actual owner code/base pin/25 absence claims remain issuer attribution; not independently fetched all31 here.",
+    "manifest": "Exactly25 unique NEW +6 named bounded EXISTING, one original model suite, factory.py mount not application.py; one0000 fragment later actualN rename with changed-head gates; no contract/pins followup union.",
+    "authority": "FlagOFF/source only, actualRoot current read/effect fence separate from bearer credential, stored current binding/intersection/replay atomic/RLS/log/expiry checks before operational acceptance;4h pilot constrained by binding/max24h.",
+    "specific_inputs": [
+      "Owner literal sub versus closed org/prj/seat claims reconciliation before positive wire fixtures.",
+      "Logical root-issuer versus wire chan-root in v3 compromise CLI needs exact owner alias wording; no guessed key alias.",
+      "Agenda verifier identity/audience/key mapping remains owner confirmation."
+    ],
+    "next": "Connect sole source proceeds for covered code/negative fixtures; current lease and exact pending wording before positive behavior, full gate/disposablePG and Council sensitive source receiving/signature/normal merger. No actual key/endpoint/credential generation or provisioning by reviewer."
+  }
+}

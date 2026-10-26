@@ -1,0 +1,227 @@
+"""Finite review02 campaign only. Receiving owner must bind/pin config and interpreter.
+No runtime source or publication functionality is implemented here.
+"""
+import ctypes, datetime, hashlib, json, os, pathlib, re, signal, subprocess, sys, time
+P = pathlib.Path
+HEAD = '90145b8f23a07b285df51f2c4938454fd9f6d01e'
+BASE = 'd81fe1eea6bb70152b2759a4ce86050e9181654c'
+TREE = '53b7280dd7f13bfa7b819f19801d692a717ad179'
+HELPER = '/Users/Shared/zeo-build-admission-20261016/zeo-build-admission-26d1e7eb07c9a6ae'
+ADMISSION = '/Users/Shared/zeo-build-admission-20261016'
+HELPER_SHA = '26d1e7eb07c9a6aefd482793945816da7f1e2f062b8ed49c493d4be4f5f4420b'
+MAKE_SHA = '12a51e784b90bd1aa2e9c207e3dfd6fc6390771c331ff03c073bd16950d5fdfd'
+RES = ['--cpu','2','--memory',str(6*1024**3),'--scratch',str(10*1024**3)]
+def digest(p): return hashlib.sha256(P(p).read_bytes()).hexdigest()
+def require(ok, reason):
+    if not ok: raise RuntimeError(reason)
+def utc(): return datetime.datetime.now(datetime.timezone.utc).isoformat()
+require(len(sys.argv)==3, 'usage: pinned-python -I executor.py absolute-config config-sha256')
+config_path = P(sys.argv[1]); require(config_path.is_absolute(), 'config path must be absolute')
+require(digest(config_path)==sys.argv[2], 'config digest mismatch')
+c=json.loads(config_path.read_text())
+require(c.get('bound') is True, 'receiver/config NOT BOUND')
+require(c.get('uid')==os.getuid(), 'actual approved receiving UID mismatch')
+require(c.get('head')==HEAD and c.get('release_base')==BASE, 'source/base mismatch')
+require(c.get('job_id') and c.get('job_disposition')=='NOT_STARTED', 'original job identity/disposition required; no retry')
+require(digest(HELPER)==HELPER_SHA, 'admission helper digest mismatch')
+# Claim output contains a lease token: parse in memory; never log full output.
+a=[HELPER,'verify-held','--root',ADMISSION]+RES
+held=subprocess.run(a,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=15)
+require(held.returncode==0, 'verify-held refused; no candidate effects started')
+claim=json.loads(held.stdout)
+require(claim.get('id')==c['job_id'] and claim.get('sow')=='zeo-rt-review-SOW-02', 'inherited claim job/SOW mismatch')
+require(claim.get('seat')=='zeo-rt-review', 'claim routing-seat mismatch')
+require(claim.get('resources')=={'cpu':2,'memory_bytes':6*1024**3,'scratch_bytes':10*1024**3}, 'claim resources mismatch')
+require(claim.get('uid')==os.getuid() and claim.get('state')=='RUNNING', 'claim UID/state mismatch')
+root=P(c['root']); src=P(c['source'])
+require(root.is_absolute() and root.resolve()==root and root.is_dir(), 'root must be prebound canonical private scratch')
+require(root.stat().st_uid==os.getuid() and root.stat().st_mode & 0o077 == 0, 'root must be private and owned')
+def inside(p):
+    p=P(p); return p.is_absolute() and p.resolve().is_relative_to(root)
+require(inside(src), 'source must be inside own receiving root')
+for name in ['python','go','gofmt','make','git','cc','top','sysctl','ps','df','nice']:
+    t=c['tools'][name]; require(P(t['path']).is_absolute() and len(t['sha256'])==64, 'unbound tool '+name)
+    require(digest(t['path'])==t['sha256'], 'tool digest mismatch '+name)
+require(P(sys.executable).resolve()==P(c['tools']['python']['path']).resolve(), 'wrong interpreter')
+require(c['tools']['make']['sha256']==MAKE_SHA, 'GNU make owner pin mismatch')
+require(c['tools']['go']['path']=='/opt/homebrew/bin/go', 'owner Go path mismatch')
+require(inside(c['module_cache']) and P(c['module_cache']).is_dir(), 'own receiving module closure required; no cache transport or download')
+controls=c['host_controls']
+require(isinstance(controls.get('idle_start_min_percent'),(float,int)) and isinstance(controls.get('idle_run_min_percent'),(float,int)), 'owner-fit idle CPU thresholds required')
+require(0<=controls['idle_run_min_percent']<=controls['idle_start_min_percent']<=100, 'invalid owner-fit idle CPU thresholds')
+require(isinstance(controls.get('sample_seconds'),(float,int)) and 1<=controls['sample_seconds']<=30, 'owner watchdog cadence required')
+require(controls.get('memory_level_must_exceed')==10, 'operator02:47 memory level must exceed10')
+start=time.monotonic(); deadline=start+3600
+out=root/'review02-results-v2'; require(not out.exists(), 'existing results: reconcile original job; do not overwrite/retry')
+out.mkdir(mode=0o700)
+scratch=root/'review02-config-v2'; scratch.mkdir(mode=0o700)
+for n in ['home','tmp','config','cache','state','data','gh','docker','zeo','runtime','gopath','go-cache']:
+    (scratch/n).mkdir(mode=0o700)
+for n in ['gitconfig','kubeconfig']: (scratch/n).write_text('')
+# Explicit tool shims avoid ambient provider/local-bin discovery.
+shim=scratch/'tool-bin';shim.mkdir(mode=0o700)
+for n in ['go','gofmt','git','cc']: (shim/n).symlink_to(c['tools'][n]['path'])
+env={'PATH':str(shim)+':/usr/bin:/bin:/usr/sbin:/sbin','HOME':str(scratch/'home'),'TMPDIR':str(scratch/'tmp'),
+'XDG_CONFIG_HOME':str(scratch/'config'),'XDG_CACHE_HOME':str(scratch/'cache'),'XDG_STATE_HOME':str(scratch/'state'),'XDG_DATA_HOME':str(scratch/'data'),
+'GH_CONFIG_DIR':str(scratch/'gh'),'DOCKER_CONFIG':str(scratch/'docker'),'ZEO_CONFIG_DIR':str(scratch/'zeo'),'ZEO_RUNTIME_DIR':str(scratch/'runtime'),
+'GIT_CONFIG_GLOBAL':str(scratch/'gitconfig'),'GIT_CONFIG_NOSYSTEM':'1','GIT_NO_REPLACE_OBJECTS':'1','GIT_NO_LAZY_FETCH':'1','GIT_TERMINAL_PROMPT':'0',
+'KUBECONFIG':str(scratch/'kubeconfig'),'GOENV':'off','GOTOOLCHAIN':'local','GOWORK':'off','GOFLAGS':'-mod=readonly -p=1','GOMAXPROCS':'2','GOMEMLIMIT':'2GiB',
+'GOPROXY':'off','GOSUMDB':'off','GOPATH':str(scratch/'gopath'),'GOCACHE':str(scratch/'go-cache'),'GOMODCACHE':c['module_cache'],
+'CC':c['tools']['cc']['path'],'CXX':c['tools']['cc']['path'],'LC_ALL':'C','TZ':'UTC','MAKEFLAGS':'-j1'}
+receipt={'sow':'zeo-rt-review-SOW-02','job_id':c['job_id'],'uid':os.getuid(),'head':HEAD,'tree':TREE,'release_base':BASE,'started':utc(),
+'config_sha256':sys.argv[2],'executor_sha256':digest(__file__),'tools':c['tools'],'env':env,'hard_execution_seconds':3600,'steps':[],'signals':[],
+'qualification':'NOT_QUALIFIED','admission_verified':True,'resources':{'cpu':2,'memory':6*1024**3,'scratch':10*1024**3},'quiescent':True,'host_controls':controls,'raw_host_samples':[]}
+def save():
+    (out/'result.json').write_text(json.dumps(receipt,indent=2)+'\n')
+class BSDInfo(ctypes.Structure):
+    # Darwin SDK sys/proc_info.h proc_bsdinfo, 136 bytes, PROC_PIDTBSDINFO=3.
+    _fields_=[('prefix',ctypes.c_uint32*12),('comm',ctypes.c_char*16),('name',ctypes.c_char*32),('suffix',ctypes.c_uint32*6),('seconds',ctypes.c_uint64),('microseconds',ctypes.c_uint64)]
+require(sys.platform=='darwin' and ctypes.sizeof(BSDInfo)==136, 'unsupported native process ABI')
+libproc=ctypes.CDLL('/usr/lib/libproc.dylib',use_errno=True)
+libproc.proc_pidinfo.argtypes=[ctypes.c_int,ctypes.c_int,ctypes.c_uint64,ctypes.c_void_p,ctypes.c_int]
+libproc.proc_pidinfo.restype=ctypes.c_int
+def kernel(pid):
+    info=BSDInfo(); n=libproc.proc_pidinfo(pid,3,0,ctypes.byref(info),ctypes.sizeof(info))
+    if n!=ctypes.sizeof(info):
+        try:os.kill(pid,0)
+        except ProcessLookupError:return None
+        except PermissionError:return None
+        raise RuntimeError('live process kernel birth unavailable')
+    if info.prefix[5]!=os.getuid():return None
+    return {'pid':int(info.prefix[3]),'ppid':int(info.prefix[4]),'pgid':int(info.suffix[1]),'uid':int(info.prefix[5]),'birth':str(info.seconds)+'.'+str(info.microseconds).zfill(6)}
+def host_sample(phase, running):
+    # Owner-bound native Darwin top, zero process rows; raw CPU/memory evidence.
+    top=subprocess.run([c['tools']['top']['path'],'-l','2','-s','1','-n','0'],env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,timeout=6)
+    mem=subprocess.run([c['tools']['sysctl']['path'],'-n','kern.memorystatus_level'],env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,timeout=5)
+    sample={'at':utc(),'phase':phase,'running':running,'top_exit':top.returncode,'top_stdout':top.stdout,'top_stderr':top.stderr,'memory_exit':mem.returncode,'memory_stdout':mem.stdout,'memory_stderr':mem.stderr}
+    receipt['raw_host_samples'].append(sample)
+    idle=re.findall(r'([0-9.]+)% idle',top.stdout)
+    try: level=int(mem.stdout.strip())
+    except ValueError:level=None
+    sample['idle_percent']=float(idle[-1]) if idle else None;sample['memory_level']=level
+    threshold=controls['idle_run_min_percent'] if running else controls['idle_start_min_percent'];sample['required_idle_percent']=threshold
+    sample['fit']=top.returncode==0 and mem.returncode==0 and sample['idle_percent'] is not None and level is not None and sample['idle_percent']>=threshold and level>10
+    save();return sample['fit']
+def table():
+    raw=subprocess.check_output([c['tools']['ps']['path'],'-axo','pid=,uid=,rss=,lstart='],env=env,text=True,timeout=5)
+    rows={}
+    for line in raw.splitlines():
+        x=line.split(None,3)
+        if len(x)!=4 or int(x[1])!=os.getuid(): continue
+        pid=int(x[0]); first=kernel(pid)
+        if first is None:continue
+        try:sid=os.getsid(pid)
+        except ProcessLookupError:continue
+        second=kernel(pid)
+        if second is None or second['birth']!=first['birth']:continue
+        second.update(sid=sid,rss_kib=int(x[2]),birth_display=x[3]);rows[pid]=second
+    return rows
+def custody(rows, rootpid, seen):
+    owned={rootpid};again=True
+    while again:
+        again=False
+        for pid,r in rows.items():
+            if (r['ppid'] in owned or r['sid']==rootpid or (pid,r['birth']) in seen) and pid not in owned:
+                owned.add(pid);again=True
+    for pid in owned:
+        if pid in rows: seen[(pid,rows[pid]['birth'])]=rows[pid]
+    return [r for pid,r in rows.items() if (pid,r['birth']) in seen or r['sid']==rootpid]
+def clean(rootpid, seen):
+    for sig,grace in [(signal.SIGTERM,5),(signal.SIGKILL,5)]:
+        rows=table(); live=custody(rows,rootpid,seen)
+        if not live: return True
+        for r in live:
+            # Recheck kernel session and birth immediately before each signal.
+            now=table().get(r['pid'])
+            if now and now['birth']==r['birth'] and now['sid']==r['sid']:
+                try: os.kill(r['pid'],sig);receipt['signals'].append({'pid':r['pid'],'birth':r['birth'],'sid':r['sid'],'signal':int(sig)})
+                except ProcessLookupError: pass
+        until=time.monotonic()+grace
+        while time.monotonic()<until:
+            if not custody(table(),rootpid,seen): return True
+            time.sleep(.2)
+    return not custody(table(),rootpid,seen)
+def run(label, argv, cwd, limit):
+    require(time.monotonic()<deadline, 'campaign hard bound reached')
+    require(host_sample(label+'-start',False), 'native host start fit failed; no candidate command started')
+    step={'label':label,'argv':argv,'cwd':str(cwd),'started':utc()};receipt['steps'].append(step);save()
+    log=out/(label+'.log'); seen={}; p=None; began=time.monotonic(); timeout=False
+    with log.open('wb') as f:
+        f.write(('source_head='+HEAD+'\n').encode());f.flush()
+        p=subprocess.Popen([c['tools']['nice']['path'],'-n','10']+argv,cwd=cwd,env=env,stdout=f,stderr=subprocess.STDOUT,start_new_session=True)
+        step['root_pid']=p.pid;step['session_requested']=p.pid
+        next_sample=time.monotonic()+controls['sample_seconds']
+        try:
+            while True:
+                live=custody(table(),p.pid,seen)
+                if sum(r['rss_kib'] for r in live)>6*1024**2:
+                    step['resource_limit']='owned aggregate RSS exceeds6GiB';timeout=True;break
+                if p.poll() is not None: break
+                if time.monotonic()>=next_sample:
+                    if not host_sample(label+'-watchdog',True):
+                        step['control_stop']='native CPU/memory watchdog failed; hard stop own descendants';break
+                    next_sample=time.monotonic()+controls['sample_seconds']
+                if time.monotonic()>=min(deadline,began+limit): timeout=True;break
+                time.sleep(.5)
+        finally:
+            try:
+                was_live=bool(custody(table(),p.pid,seen))
+                quiescent=clean(p.pid,seen)
+            except Exception as custody_error:
+                was_live=True;quiescent=False;step['custody_error']=str(custody_error)
+            if p.poll() is None:
+                try:p.wait(timeout=5)
+                except subprocess.TimeoutExpired: quiescent=False
+            step.update(exit=p.returncode,timed_out=timeout,cleanup_required=was_live,quiescent=quiescent,observed=list(seen.values()),ended=utc(),seconds=time.monotonic()-began)
+            receipt['quiescent']=receipt['quiescent'] and quiescent
+            step['log_sha256']=digest(log);save()
+            if not quiescent:
+                # Keep the original claim held; never report release or PASS.
+                subprocess.run([HELPER,'retain','--root',ADMISSION,'--reason','review02 descendant custody UNKNOWN'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=15)
+                raise RuntimeError('owned descendants not quiescent; claim retained')
+    return step, log.read_text(errors='replace')
+def git(*args):
+    r=subprocess.run([c['tools']['git']['path'],*args],cwd=src,env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=15)
+    require(r.returncode==0, 'source metadata command failed');return r.stdout.decode().strip()
+def ok(r): return r['exit']==0 and not r['timed_out'] and not r['cleanup_required'] and not r.get('control_stop') and r['quiescent']
+try:
+    receipt['df_before']=subprocess.check_output([c['tools']['df']['path'],'-k',str(root)],env=env,text=True,timeout=5)
+    require(P(git('rev-parse','--path-format=absolute','--git-common-dir')).resolve().is_relative_to(root), 'source Git database must be dedicated inside own root')
+    require(git('rev-parse','HEAD')==HEAD and git('rev-parse','HEAD^{tree}')==TREE and not git('status','--porcelain'), 'source not pristine pinned head/tree')
+    require(git('diff','--name-only',BASE,HEAD).splitlines()==['.release/codex-probe-fixture-timeout-attribution.md','internal/tooling/codex_probe_test.go'], 'unexpected contribution paths')
+    require(git('rev-parse','HEAD:internal/tooling/codex.go')==git('rev-parse',BASE+':internal/tooling/codex.go'), 'production source changed')
+    receipt['interpreter_version']=sys.version
+    for name in ['go','make','cc']:
+        r,_=run('tool-'+name,[c['tools'][name]['path'],'version' if name=='go' else '--version'],src,30);require(ok(r), 'tool version failed')
+    r,_=run('focused-race',[c['tools']['go']['path'],'test','-race','-count=1','-p=1','-timeout','3m','./internal/tooling'],src,240)
+    require(ok(r),'focused race failed; preserve original result')
+    old='&CodexProbeTimeoutError{Operation: strings.Join(args, " ")}'
+    replacements=[('operation','&CodexProbeTimeoutError{Operation: "wrong-operation"}'),('type','context.DeadlineExceeded')]
+    for name,replacement in replacements:
+        copy=root/('mutant-'+name);require(not copy.exists(), 'existing mutant; reconcile original job')
+        r,_=run('create-mutant-'+name,[c['tools']['git']['path'],'worktree','add','--detach',str(copy),HEAD],src,30);require(ok(r),'mutation copy creation failed')
+        target=copy/'internal/tooling/codex.go';raw=target.read_text();require(raw.count(old)==1,'mutation precondition mismatch')
+        target.write_text(raw.replace(old,replacement))
+        r,text=run('mutant-'+name,[c['tools']['go']['path'],'test','-race','-count=1','-p=1','-timeout','2m','-run','^TestCodexProbeCheckedTimeoutAndStandaloneCompatibility$/^--version$','./internal/tooling'],copy,180)
+        invalid=any(x in text for x in ['[build failed]','panic:','fatal error:','test timed out','build inert probe fixture:'])
+        killed=r['exit']==1 and not r['timed_out'] and not r['cleanup_required'] and not r.get('control_stop') and r['quiescent'] and not invalid and 'want typed timeout for --version, got' in text
+        if name=='operation': killed=killed and 'wrong-operation' in text
+        r['mutated_file_sha256']=digest(target)
+        target.write_text(raw)
+        r['restored_file_sha256']=digest(target)
+        r['mutation_verdict']='KILLED_INTENDED_ASSERTION' if killed else 'INVALID_OR_SURVIVED';save()
+        require(killed,'mutant not killed by intended assertion; no qualification')
+    require(git('rev-parse','HEAD')==HEAD and not git('status','--porcelain'), 'original source changed during mutants')
+    for label,target in [('full-verify','verify'),('verify-publish','verify-publish')]:
+        # Preserve both independent terminal gate results, even if first fails.
+        run(label,[c['tools']['make']['path'],'-j1',target,'RELEASE_BASE='+BASE],src,1500)
+    require(git('rev-parse','HEAD')==HEAD and not git('status','--porcelain'), 'source changed during gates')
+    receipt['qualification']='NATIVE_GATES_PASS_INDEPENDENT_REVIEW_PENDING' if all(ok(r) for r in receipt['steps'] if r['label'] in ['full-verify','verify-publish']) else 'FULL_GATE_FAILURE'
+except Exception as e:
+    receipt['failure']=str(e);receipt['qualification']='NOT_QUALIFIED'
+finally:
+    receipt['ended']=utc();receipt['seconds']=time.monotonic()-start
+    receipt['df_after']=subprocess.check_output([c['tools']['df']['path'],'-k',str(root)],env=env,text=True,timeout=5)
+    save()
+print(json.dumps({'job_id':c['job_id'],'head':HEAD,'qualification':receipt['qualification'],'quiescent':receipt['quiescent'],'result_sha256':digest(out/'result.json')}))
+sys.exit(0 if receipt['qualification']=='NATIVE_GATES_PASS_INDEPENDENT_REVIEW_PENDING' and receipt['quiescent'] else 1)

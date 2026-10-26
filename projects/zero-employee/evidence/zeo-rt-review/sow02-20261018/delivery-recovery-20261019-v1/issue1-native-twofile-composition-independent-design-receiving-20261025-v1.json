@@ -1,0 +1,37 @@
+{
+  "sow": "zeo-rt-review-SOW-02 / Runtime715 / DT01rev19 receiving",
+  "cutoff": "2026-10-25T22:08:43Z",
+  "disposition": "SCOPED_DESIGN_AGREE_WITH_EXPLICIT_IMPLEMENTATION_CONTROLS_NOT_SOURCE_APPROVAL",
+  "source_proposal": "https://github.com/matorclawson/org-zeroemployeeorg/blob/3ad156ed65955ac0d0fae1d49ff17d59e1b83c20/projects/zero-employee/migration/cleanup-receiving-20261025-2150/ISSUE1-SIX-EXACT-EXECUTION-SEAM.json",
+  "proposal_bytes": 6821,
+  "proposal_sha256": "49c51141720d6212c4a85bb9e0b4251244b8fc00eab170821d1921b11e17c169",
+  "repository": "rodriveracom/dt-library",
+  "accepted_comparison_head": "20dbc16ef21b9fde06a1b2468ed5a582755898fe",
+  "exact_two_new_paths": [
+    "dt_library/native_campaign.py",
+    "tests/test_native_campaign.py"
+  ],
+  "verified": "Untruncated84-entry public tree confirms both NEW paths absent. Full admission_runner.py24779B/adf16a0589f508297110c3dbe1cf5677c0e96cfe728a5e2a77b6e3586888bea5 and conversion_runner.py14211B/d4b67a4b18b1b2e44082500de498b73413752df3eb9bd6d05ce81724e03979cc fetched and hash matched; runner/adapter/bounded-child interfaces statically inspected. No candidate imported, parsed, formatted or executed.",
+  "controls": [
+    {
+      "id": "NATIVE-CAMPAIGN-ORIGINAL-NO-REPLAY",
+      "source_basis": "AdmissionRunner._run registers campaign, then derives each admission binding via _admission_id including uuid.uuid4 before evidence and item effects. run catches ordinary exceptions into reconciliation error; RunSummary is not a returned owner receipt.",
+      "required": "Outside durable original intent, atomic expected-generation invocation claim and recoverable result must precede worker construction/effects. A lost ACK, concurrent original invocation, process death or uncertain DB/return preserves the original UNKNOWN and charged claims; query/reconcile only, never call run again merely because no success reply exists. Do not replace or reset existing admission IDs or assert UUID randomness provides idempotency.",
+      "controls": "Fake supervisor exact invocation counter, concurrent duplicate/lostACK/crash cuts before and after register/DB/return. Duplicate must produce zero additional runner calls/IDs/effects; original lookup and restored positive succeed. Intended mutants fail named assertions, not setup/panic/timeout."
+    },
+    {
+      "id": "NATIVE-CAMPAIGN-WHOLE-ENVELOPE",
+      "source_basis": "NativeConversionAdapter delegates qualify without a campaign deadline argument; _bounded starts a fresh monotonic per child and bounds each stdout/stderr stream independently. Runner constructors attach store callbacks; prehash/read/qualification/DB/return are outside that child bound.",
+      "required": "Validate complete closed owner packet before effectful constructors, hashing/RAW/DB/child. Require separately admitted outside-workload supervisor to bound entire original process and descendants, cumulative output across both streams and all phases/items, wall/monotonic deadline including cleanup/reap/return allowance, resources and exclusion. An in-process callback/timer or before/after check alone cannot interrupt a blocked loader/DB. Missing adopted supervisor must refuse before effects; fake capability is test input only. No new daemon/worker implementation or profile policy granted.",
+      "controls": "Blocked fake prehash/loader/DB/return phases and escaped/delayed child cleanup; aggregate outputs individually under child limits but over original cap; expired preflight counter=zero, deadline never resets across six, cleanup UNKNOWN prevents success and reservation release."
+    },
+    {
+      "id": "NATIVE-CAMPAIGN-IDENTITY-AND-RESULT",
+      "required": "Bind exact ordered six subjects/digests and immutable original, source/tool/policy/profile/controller identity and generations, adopted claims/FIT reservation and return receiver. Authenticate owner provenance through actual adopted port; schema-valid booleans/callables do not prove authority. Recheck mutable authority at effect boundary. Distinguish all-six terminal requested outcome from RunSummary/counts/conversion success; per-item journal/store readback, verified parent/descendant exclusion and immutable owner return required. Refuse absent/stale/mismatched inputs without raw identifiers or sensitive paths in logs."
+    }
+  ],
+  "ownership": "Root is willing sole composer only after DT current owner/no-overlap and exact issuer source allocation; no reviewer implementation claim. Reuse an existing whole-six composer if DT supplies it. Runtime56 migration7 does not cover these two cross-repository files.",
+  "coverage_limit": "No full DT01rev19 body supplied or located in current records checkout in this cycle; reviewer cannot certify an exact existing coverage clause. Issuer must identify already-covering clause or issue smallest additive two-file allocation; no broad or duplicate product vote.",
+  "acceptance": "Actual current HEAD/tree/hunks and DT compatibility; coherent source patch with intended synthetic controls; actual admitted isolated exact-head owning gates and independent Review/DT/Council source receiving; actual MatUID501 owner packet and observed six admissions remain separate. No RAW/DB/native/service effect, worker construction or gate started by reviewer.",
+  "continuation": "Existing Root-owned intake only; await DT/issuer actual allocation and coherent patch. Separate Pomar/Scheduler ports remain owner inputs, no duplicate reservation/job/controller."
+}

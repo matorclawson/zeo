@@ -1,0 +1,61 @@
+{
+  "sow": "zeo-rt-review-SOW-02",
+  "source_head": "90145b8f23a07b285df51f2c4938454fd9f6d01e",
+  "input_base": "d81fe1eea6bb70152b2759a4ce86050e9181654c",
+  "venue": "ENG-UK-0006 via Pomar supported native runner; submission/transport not yet supplied",
+  "admission": "REQUESTED_NOT_ADMITTED",
+  "release_base": "Owner decision requested; not inferred",
+  "mac_focused_race": "PASS; receipt separate; does not qualify full campaign",
+  "campaign": [
+    {
+      "step": "mutation_operation",
+      "disposable_only": true,
+      "path": "internal/tooling/codex.go",
+      "original": "&CodexProbeTimeoutError{Operation: strings.Join(args, \" \")}",
+      "replacement": "&CodexProbeTimeoutError{Operation: \"wrong-operation\"}",
+      "test_regex": "^TestCodexProbeCheckedTimeoutAndStandaloneCompatibility$/^--version$",
+      "kill_requires": "exit nonzero and exact want typed timeout for --version assertion, showing wrong-operation; no build failure, panic, timeout or environmental error"
+    },
+    {
+      "step": "mutation_type",
+      "disposable_only": true,
+      "path": "internal/tooling/codex.go",
+      "original": "&CodexProbeTimeoutError{Operation: strings.Join(args, \" \")}",
+      "replacement": "context.DeadlineExceeded",
+      "test_regex": "^TestCodexProbeCheckedTimeoutAndStandaloneCompatibility$/^--version$",
+      "kill_requires": "exit nonzero and exact want typed timeout for --version assertion, showing absent typed error; no build failure, panic, timeout or environmental error"
+    },
+    {
+      "step": "restore",
+      "requires": "discard disposable mutation copy; source HEAD exact90145b8f, clean; hash original production and test files"
+    },
+    {
+      "step": "full_gates",
+      "argv": [
+        "make verify",
+        "make verify-publish RELEASE_BASE=<owner-bound exact base>"
+      ],
+      "requires": "both terminal0 on exact pristine head with supported scratch environment; preserve independent outcomes on failure"
+    }
+  ],
+  "requested_resources": {
+    "cpu": 2,
+    "ram_GiB": 6,
+    "scratch_GiB": 10,
+    "estimated_execution_minutes": 60,
+    "cleanup_minutes": 5,
+    "margin_minutes": 5,
+    "reservation_minutes": 70,
+    "execution_hard_bound_minutes": 60,
+    "actual_fit": "scheduler/Pomar decision, not granted"
+  },
+  "controls": [
+    "fresh scratch HOME/XDG/all tool configs, no ambient credentials",
+    "qualified toolchain and pinned caches; no new dependency/provider config",
+    "nice10 serial where applicable",
+    "new owned process session; record birth/ancestry; quiescent cleanup",
+    "full source/head/base/tool/argv/time/exit/logSHA receipts",
+    "no changed-source receipt transfer; do not split campaign to evade admission",
+    "no source push/PR/receiving qualification until required gates and independent lane"
+  ]
+}

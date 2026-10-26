@@ -1,0 +1,98 @@
+{
+  "sow": "zeo-rt-review-SOW-02 rev3 / Runtime715 caller-carrier prospective semantic amendment / zeoagenda-SOW-01",
+  "verdict": "AMEND_CONCRETE_WIRE_AND_TYPED_PORT_BOUNDARIES_PROPOSED_NOT_ISSUED",
+  "source_proposal": {
+    "path": "/Volumes/ZeoWork/zeoagenda-maintainer/evidence/delivery-20261025/ACTOR-CARRIER-FINITE-PARTITION-v1.json",
+    "bytes": 3939,
+    "sha256": "1f7251e9f7399c073269dcd46a7ac60c6dba19a5307a9ea976d71f8628400c15"
+  },
+  "reference": "a826d305592baa5720f8390a7bf02695465f103b",
+  "reference_pins": [
+    {
+      "path": "internal/service/api.go",
+      "bytes": 15074,
+      "sha256": "d2cf9b3d0d3b105e02d1609fe83cedceac9f1c9ef964bb6be83817aa4c075b98",
+      "git_blob": "9bf51f6273a3a1b284a4134c4b43b8d7027c2c9c",
+      "proposed_owner_hunk": "Agenda: one envelope field and no-secret decode/notification-only handling"
+    },
+    {
+      "path": "internal/service/api_test.go",
+      "bytes": 19078,
+      "sha256": "b746a3d021a85e199ea862cf880a6887a28c8404d323c0b964416e2828eee17f",
+      "git_blob": "cd1dbbf449c8aa9df68d96bd55f16054984bc71e",
+      "proposed_owner_hunk": "Agenda: missing/malformed/foreign-operation/log-safe forwarding controls"
+    },
+    {
+      "path": "internal/service/agenda_reminder.go",
+      "bytes": 9379,
+      "sha256": "62d47e07963fb4b9bb7a310137b6bfe059c05f669234baa534f7e9026697ca58",
+      "git_blob": "a954cfbc955b2b27bf4629e086e6fda9b0363624",
+      "proposed_owner_hunk": "Agenda: unchanged typed carrier forwarding only, never intent/payload/state"
+    },
+    {
+      "path": "internal/service/agenda_reminder_test.go",
+      "bytes": 20616,
+      "sha256": "b41d7d3cf313d266a3ba86c5e5c163fd5a0b5a5b4881d14718c65110501bbeaf",
+      "git_blob": "4c5afe6f56220860764ed1592e3f7b5804167a6e",
+      "proposed_owner_hunk": "Agenda: carrier separation, rotation/replay, no token retention or output"
+    },
+    {
+      "path": "internal/service/seat_caller.go",
+      "bytes": 4756,
+      "sha256": "e364118a137f3aba832c32fe3243b5bda03a06635a13c62b1adcdfe70c490081",
+      "git_blob": "95447d222c4e8ad7d93077666ca56e399b6039f7",
+      "proposed_owner_hunk": "Root: exact typed private secret/authority/provider signature and actual verification/fence boundary"
+    },
+    {
+      "path": "internal/service/seat_caller_test.go",
+      "bytes": 8355,
+      "sha256": "3953436038d73aea2c4692881ea3e69e86f60c6ff9e5d4976a06f67d56e1e673",
+      "git_blob": "9b2918e7afe24fd5db5528293d0292621b4e0e0b",
+      "proposed_owner_hunk": "Root: caller-type/authority/refusal controls; preserve error uncertainty"
+    }
+  ],
+  "verification": "All six full preimages fetched from official immutable source; byte/SHA/Gitblob pins match. Actual RequestEnvelope/serveConn/Call, facade construction/dispatch and entire Root caller contract inspected. No candidate execution or source edits.",
+  "partition": "Four proposed Agenda api.go/api_test.go/agenda_reminder.go/agenda_reminder_test.go wire+notification-only typed forwarding hunks and two Root seat_caller.go/test sensitive type/parser/provider-signature hunks are coherent references. Actual Root active branch/fullH/tree/exclusive shared hunks must be returned before issuer binds changes; actual lifecycle/provider/checkclient/startup/keycustody excluded from Agenda slice.",
+  "actual_existing_port": {
+    "file": "internal/service/seat_caller.go",
+    "interface": "seatCallerAuthority.WithCurrentSeat(context.Context, processidentity.Identity, seatCallerOperation, string, func(seatCallerPrincipal) error) error",
+    "coordinator": "withCurrentSeatCaller(ctx, peer, operation, targetOwner, effect) forwards to helper with nil authority in inspected source.",
+    "facade": "agendaReminderFacade.withCurrentSeat uses same credential-free signature.",
+    "secret_port": "No adopted credential-bearing type/parser/provider port in these supplied reference files. Existing source contract explicitly not maintained authority. Cannot name a real Root private active port from absent source/input.",
+    "principal": "seatCallerPrincipal has PrincipalID/OwnerID/OrganizationID and EndpointID/RunID/Generation/Incarnation; no explicit project field. Do not invent mapping of Connect org/prj/seat into those fields or slash-join a principal."
+  },
+  "required_amendments": [
+    {
+      "boundary": "Method discrimination and ordinary-handler exclusion",
+      "source_evidence": "RequestEnvelope is shared by every Handler. Initial json.Unmarshal is liberal; only later exact notification methods use strict authorityjson.Decode. Ordinary handlers otherwise receive the generic envelope.",
+      "required": "Before dispatch, any carrier-bearing frame must reject unsupported/nonnotification methods and duplicate/case-folded discriminator/carrier aliases with fixed errors. Only three notification methods may obtain the typed request-scoped carrier. Do not pass raw carrier through ordinary Handler payloads/context or widen ordinary-method semantics silently. Preserve absent-carrier ordinary compatibility."
+    },
+    {
+      "boundary": "Secret-safe parsing and serialization",
+      "source_evidence": "Initial api.go json.Unmarshal refusal writes err.Error() before strict notification parsing; generic RequestEnvelope also has public marshal/Call path.",
+      "required": "Introduce no secret-bearing decoder error text, formatting/debug output, request/response/intent projection or persistent state. Use fixed bounded refusal codes for carrier-related decode/type/size/charset/alias errors. Test raw malformed frames and capture all relevant logs/error/format/JSON/response/state/sender paths using inert sentinels. Request-scoped only; no memory-zeroization claim. Explicit outbound authorized Connect check preserves exact token bytes."
+    },
+    {
+      "boundary": "Exact grammar before check work",
+      "required": "Exactly one proposed actor_credential string, present/non-null for notification calls, <=2048 bytes allASCII, exactlythree NONEMPTY base64url segments separated by exactlytwo dots, segment alphabet is ASCII letters, digits, underscore and hyphen ONLY; dots are separators ONLY. No trim/casefold/reencoding/decoding into authority or arbitrary JWS normalization. Format pass is not cryptographic verification. Null/wrongtype/extraempty/extra-segment/Unicode/oversize/refolded fields fail closed before lookup/check/effect."
+    },
+    {
+      "boundary": "Root-owned adopted typed provider and identity mapping",
+      "required": "Root returns actual existing adopted signature if it exists in current owned WIP, or explicitly adopts/amends the private shape proposed below with actual current branch/fullH/tree/sole-hunk lease. Root names actual org/project/seat-to-current-binding/resource mapping and provider/check client seam. No positive operational caller from fixture names, unsigned token claims, same UID or verifier PASS alone. Verification/current binding/effect remains Root-held synchronous fence; network/provider check outside durable fence, no stale pre/post check substitution. Root must state check-response freshness/expiry/revocation semantics at the final effect; a Root replacement lock does not itself create atomic cross-service token-revocation fencing."
+    },
+    {
+      "boundary": "Effect errors and immutable operation",
+      "required": "Preserve original ctx/deadline/cancel, duplicate-callback guard, original effect error and uncertainty dominance. Missing/invalid/unavailable/unmapped carrier refuses before effect/disclosure. Token rotation must not change immutable intent/createKey/payload digest, original retry semantics or counter/receipt/ack state. No secret retained in intent/message/store/audit/counters/logs."
+    }
+  ],
+  "proposed_private_port_ONLY_NOT_ADOPTED": {
+    "type": "notificationActorCredential (Root-owned private value with unexported compact-JWS bytes/string and explicit safe formatting/serialization boundary)",
+    "parser": "parseNotificationActorCredential(string) (notificationActorCredential,error); constant refusal errors; no token echo. Exact name/representation requires Root adoption.",
+    "authority_signature": "WithCurrentSeat(context.Context, processidentity.Identity, seatCallerOperation, string, notificationActorCredential, func(seatCallerPrincipal) error) error",
+    "propagation": "Root updates helper/coordinator guarded callback port; Agenda facade receives typed value only on notification route. No callback from untrusted token fields; actual protected check/provider integration remains Root-owned and separately covered.",
+    "adoption": "Reviewer design input, not claim a maintained type/API exists or source grant."
+  },
+  "audiences": "Preserve distinct credential audience zeoagenda:reminder-api:v1 and Connect receiver-proof audience zeoconnect:actor-credentials:v1 as owner-supplied requirements; neither request-selectable. Actual adopted namespace/pins/custody/Agenda verifier identity remain actual owner inputs, not manufactured here.",
+  "coverage": "CurrentAPI4 and rev43 startup8 do NOT issue this secret wire semantic change. Root actual receiving plus precise Ledger amendment and sensitive independent Council review are required before edits; existing covered unrelated source proceeds. No new general architecture/SOW identity/credential/provider permission request.",
+  "next": "Deliver AMEND to Agenda and bounded owner-port adoption/input request to Root/Ledger on this existing proposal. Source full gates and no-newPR rule remain. No key values/actual token/check/hostoperation/install/adoption by reviewer."
+}
