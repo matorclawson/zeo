@@ -1,0 +1,63 @@
+{"head": "b4d26bc040d28ce9508d18f2da279359af53f216", "staged_tree": "cb288fa3e4c3c1c6b46148b29bb36f3f00789405", "dirty_before": 1, "host": "ENG-UK-0006", "uid": 503, "load": [6.498046875, 4.48388671875, 3.54248046875], "UV_OFFLINE": true, "started": "2026-10-27T00:25:43.818302+00:00"}
+uv run --python 3.12 ruff format --check src tests scripts
+Using CPython 3.12.12
+Creating virtual environment at: /Users/rodbot/zeo/seat-gates/sovereign-agent-maintainer/cache/venv-doc139
+   Building sovereign-agent @ file:///Users/rodbot/zeo/seat-gates/sovereign-agent-maintainer/doc139/source
+      Built sovereign-agent @ file:///Users/rodbot/zeo/seat-gates/sovereign-agent-maintainer/doc139/source
+Installed 19 packages in 55ms
+148 files already formatted
+uv run --python 3.12 ruff check src tests scripts
+All checks passed!
+uv run --python 3.12 mypy src/sovereign_agent
+Success: no issues found in 53 source files
+uv run --python 3.12 python -m pytest -q
+........................................................................ [ 10%]
+........................................................................ [ 20%]
+........................................................................ [ 30%]
+........................................................................ [ 41%]
+........................................................................ [ 51%]
+........................................................................ [ 61%]
+........................................................................ [ 71%]
+........................................................................ [ 82%]
+........................................................................ [ 92%]
+......................................................                   [100%]
+702 passed, 17 deselected in 95.09s (0:01:35)
+uv run --python 3.12 python scripts/verify_runtime_dependencies.py
+pydantic
+uv run --python 3.12 python scripts/verify_source_budget_v2.py
+modules=53/55 nonblank_lines=11474/11500 root_exports=7/30
+installed_modules=71/80 installed_nonblank_lines=14706/14750
+uv run --python 3.12 sovereign-agent --help >/dev/null
+uv run --python 3.12 sovereign-agent doctor
+Sovereign Agent doctor
+  Python:   3.12.12 OK
+  Pydantic: 2.13.4 OK
+  Network:  not required
+  Tokens:   not required
+  Providers:
+    scripted available (streaming, workspace-write)
+    claude   available 2.1.280 (Claude Code) (streaming, resume, workspace-write)
+    codex    missing executable
+    cursor   missing executable
+    ollama   available qwen3 @ http://localhost:11434/v1 (streaming, workspace-write)
+Ready for the offline curriculum. Live providers are optional.
+out_20261027T002722Z_f856b6de ACCEPTED Keep the tea jar stocked
+  sow_20261027T002722Z_cc474b2a ACCEPTED Manually dispatched replenishment after signal sig_20261027T002722Z_9356adb0
+outcome ACCEPTED
+uv run --python 3.12 python scripts/verify_readme_onboarding_v3.py
+Using CPython 3.12.12
+Creating virtual environment at: /Users/rodbot/zeo/seat-gates/sovereign-agent-maintainer/td139/sovereign-agent-onboarding-smoke-p0y76l3u/.venv
+Resolved 20 packages in 0.73ms
+  × Failed to download `mypy==2.3.1`
+  ╰─▶ Network connectivity is disabled, but the
+      requested data wasn't found in the cache for:
+      `https://files.pythonhosted.org/packages/85/da/d6effc4f808a842d91edc22535dc9e799d2ff6e91449168b7f47a0771f54/mypy-2.3.1-cp312-cp312-macosx_11_0_arm64.whl`
+  help: `mypy` (v2.3.1) was included because `sovereign-agent:dev` (v1.4.0)
+        depends on `mypy`
+Materializing a clean clone-equivalent tree at /Users/rodbot/zeo/seat-gates/sovereign-agent-maintainer/td139/sovereign-agent-onboarding-smoke-p0y76l3u/repo
+--- uv sync: uv sync
+FAIL: documented step failed (exit 1): uv sync
+  command: uv sync
+make: *** [Makefile:39: verify] Error 1
+
+EXIT=2
