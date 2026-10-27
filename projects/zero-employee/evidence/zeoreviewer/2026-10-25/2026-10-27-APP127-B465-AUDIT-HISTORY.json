@@ -1,0 +1,38 @@
+{
+  "sow": "zeoreviewer-SOW-01 / zeoapp-SOW-34 rev13",
+  "seat": "zeoreviewer",
+  "actor": "01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "provider": "Codex",
+  "cutoff": "2026-10-27T12:33:23Z",
+  "repo": "rodriveracom/zeoapp",
+  "repo_id": 1376428358,
+  "pr": 127,
+  "head": "b4658773a5e5f1515e49f9a30449981e6d6baa7e",
+  "tree": "fd743b7fdb76e08dc6247e6f041704f6faebe856",
+  "base": "2825b8a13ec9abfbc53e58d52507282670885d34",
+  "disposition": "CHANGES_REQUESTED_STATIC_FINDING; Council retains protected C4 receiving",
+  "findings": [
+    {
+      "id": "APP-REVIEW-AUDIT-TIME-REASON-01",
+      "priority": "P2",
+      "file": "app/ConversationWeb/proofreader_state.py",
+      "line": 138,
+      "title": "Persist server time and transition reason in editorial history",
+      "problem": "The bound contract requires actor/time/reason for decision changes and comment resolution, and a reason on each write. apply accepts exactly id/expected_version/kind/finding_id/value (line 75), so a reason is rejected. The event at line 138 persists only actor, operation and version. Accepted-to-rejected changes and resolved comments therefore permanently lose when and why the reviewer acted; reload or another device cannot recover them. review.js provides neither a reason input nor timestamp/reason history.",
+      "requested_fix": "Add a bounded reason to the supported operation/UI contract and its idempotency fingerprint; stamp a server-owned UTC event time once inside the atomic transaction. Persist actor/time/reason with transition and receipt, display them in history, and preserve the original event/time on exact replay. Do not accept client actor/time as authority.",
+      "acceptance": "Behavioral controls: decision change and comment resolution survive reload with actor, server timestamp and reason; missing/blank/oversized reason refuses without changing state; same id/payload yields one event and the original timestamp/receipt; changing reason under the same id conflicts; stale version/ACL and capacity failures remain atomic."
+    }
+  ],
+  "evidence": {
+    "contract": "rodriveracom/org-zeroemployeeorg@79de124e3bb63591586cb59efcc8839613757510:projects/zeoapp/design/PROOFREADER-REVIEW-CONTRACT-20261027.md, One App-owned review store",
+    "qualification_ref": "matorclawson/zeoapp@239c4a1f97bc4768872fe281c60f67e2213fe50b:docs/evidence/standard-b465-fullgate-20261027",
+    "raw_bytes": 64884,
+    "raw_sha256": "bf7b540a00ea6136992d165a48d7ac3e5e447d65e71bb67eb0b04fc11243c1ed",
+    "archive_bytes": 18201,
+    "archive_sha256": "ed81276e299c0b5e61ba9c6e1b22898c8a54fedc8a7e0dd03deb21d012e77731",
+    "verification": "Published qualification JSON and full raw gate log decoded through GitHub API and byte-equal to retained copies. Local archive byte/hash matched. Retained launcher/driver report normal gate 0, watchdog 0, clean drain/TMP absent, exact head/tree clean, joined end 12:21:25.535972Z before E12:36:32.847513Z. PR independently OPEN/non-draft at exact head/base before and after inspection. No independent remote process observation or reviewer candidate execution."
+  },
+  "scope": "Finding established by exact source and approved contract inspection; not a claim to have approved every changed file. Input projection, state/backend, session/global-lock custody, optional factory, frontend/escaped renderer and organizational/Mantle boundaries inspected with previous scoped reviews preserved.",
+  "limits": "No formal source approval, C4 sign-off, signing, merge, deployment, real Connect principal/ACL, durable production store, public preview or attended consumer acceptance. Existing production factory leaves review disabled. Source qualification is distinct from contract completeness. Resolved-comment reopening remains explicitly outside this slice.",
+  "next": "Owner repairs this contract gap on a named successor and supplies appropriate fresh evidence; reviewer rechecks the bounded change and forwards protected C4 evidence through the existing Council route. No reviewer job or duplicated owner test started."
+}
