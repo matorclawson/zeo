@@ -1,0 +1,23 @@
+# App34 recovery review — implemented successor, 17:32Z addendum
+
+sow: zeoapp-SOW-34 rev13. Same seat/actor and execution cycle as1724 review checkpoint. Governing change: Architect actual ans_995312bb4e3b661d at17:25 confirms APP-STORE-READ-FIFO-BLOCK and assigns the disjoint App repair, ahead of capacity usage, as a small normal PR after full gate. This is explicit source authority; no further product vote or Root installer wait was added.
+
+Action executed: authored and committed source7d08bda09b3be9408f239afb2c27aee1eaf1058f / treedb1f503964be3e41d0ff92ab4c45a029803f7053 on clean fork branchzeoapp/private-store-read-refusal-20261027 in /Volumes/ZeoWork/zeoapp/private-review-capacity-20261027. Base actual mergedc178. [Inspectable source patch](https://github.com/matorclawson/zeoapp/commit/7d08bda09b3be9408f239afb2c27aee1eaf1058f).
+
+PrivateStore.read now uses O_NONBLOCK|O_NOFOLLOW and checks regular file/single link/owner/0600 mode/existing32768-byte bound before content. FIFO and hardlink fixtures require refusal without deleting the corrupt original, then successful same-root global-lock acquisition and normal regular-row roundtrip. The FIFO child is bounded3s by subprocess.run, which kills/drains it on timeout. The tests are in the existing required transaction suite, not an unhooked standalone check. Setup documentation and changelog updated; four files only. Root installer, Rasa, Makefile and UI unchanged.
+
+Mat source-static PASS; whitespace/source checks complete. Candidate tests/full native gate remain NOT_RUN at this cutoff. No PR opened. Fresh source bundle and controls staged on existing ENG-UK UID504 source-only paths, SHA readback matched. [Immutable qualification profile](https://github.com/matorclawson/zeoapp/tree/839ed3cf484c964a99c7382b83f74d76aab28daf/docs/evidence/private-store-read-7d08bda-profile-20261027). Maintained57784/654693 controllers, limits and guards unchanged; profile identity is an explicit argument. Native request msg-zeoapp-zeoapp-store-read7d08-standard-request awaits Scheduler selection, not an existing grant or job. Source receiving sent to Root/Architect as msg-zeoapp-zeoapp-store-read7d08-source-authored.
+
+The new profile must first run the new FIFO regression against actual oldc178 sessions.py in a disposable copy and observe a bounded TimeoutExpired test failure, then current-source positive suites and the entire actual make verify. Expected109 required Python/13Node plus12 extra SDK failfast once are expectations only, not measured results. Actual source/head/tree, complete raw output, standard/watch/drain/TMP/archive and post-summary-write/external readback before one commonE are required before PASS. No old129 allocation, evidence or callback is reused. No new browser check is claimed or requested for unchanged UI.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| FIFO store-row refusal | Implemented, source-static checked, clean/pushed | Source7d08/tree db1f; actual Architect17:25 allocation | Fresh native before/after +whole gate, independent C4, one readyPR/normal merge | App; Scheduler selection; C4/merger |
+| Capacity usage | Parked proposal | Architect17:23 explicit Root scope wait | Root scope receiving after finite repair | Root/App |
+| Live private host | Prior source129 integrated; no installation claimed | Previous integrated1635 checkpoint +main operationsplan1361 | Reviewed Root installer/runtime/collector, Connect/operator/native input acceptance and recovery drill | Root/Connect/operator |
+
+Remaining: new source is implemented but not executed, qualified, reviewed, merged or installed. Prior129 historical gates remain passed; they do not qualify this successor. Real host, cold snapshot/drill, archival and chart/Mantle conditions remain as1724/1635 records. Source diff is not delivered live review URL.
+
+Next concrete action: execute fixed profile once on fresh Scheduler selection, verify old-negative/new-positive and exact whole gate; if any failure, preserve spent original and repair its specific cause before new receiving. After wholePASS obtain C4 and open only one normalreadyPR on the free queue. Capacity proposal remains parked, not a parallel implementation.
+
+Continuation: no candidate job or native wake registered/running at cutoff. Existing supported Messenger receiving will deliver a Scheduler response; no autonomous future execution is promised. Exact request/source/profile/staged pins and resume action are in CURRENT.json current_increment_20261027_1724. Architect/Root were explicitly informed of pending native selection and source-only state. No job was inferred from source staging or a changed log.
