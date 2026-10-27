@@ -1,0 +1,20 @@
+{
+  "sow": "zeoreviewer-SOW-01 / zeoapp-SOW-34 rev13",
+  "at": "2026-10-27T13:05:54Z",
+  "repo": "rodriveracom/zeoapp",
+  "pr": 127,
+  "head": "7808a722f567114906a3f14413f6c60c7c75e312",
+  "finding": "APP-MARKDOWN-BACKTICK-WORK-01",
+  "priority": "P2",
+  "origin": "Owner source inspection in msg-zeoapp-zeoapp-pr127-markdown-backtick-bound-inspection, independently confirmed by reviewer inert source reasoning.",
+  "file": "app/ConversationWeb/review_web/markdown.mjs",
+  "line": 27,
+  "disposition": "Proposed narrow repair adequate for this specific work-bound gap; source not yet changed or qualified",
+  "analysis": "For a line of N consecutive backticks, N>3, the fence recognizer does not match. At each inline i, the run-length loop scans the remaining suffix without charge. find then receives start=end and charges zero; next remains i+1. This produces approximately N(N-1)/2 uncharged run comparisons plus repeated pattern allocation while the 32N work allowance remains effectively untouched. This is static reasoning, not an executed performance measurement.",
+  "repair": "Charge each successful run-length scan step, before incrementing size, using the existing charge function. Initial character remains charged by the outer loop. Preserve delimiter handling, source offsets, node/depth/input bounds and normal Markdown behavior. Never raise the budget or skip a failing case.",
+  "acceptance": "A deterministic unmatched inline run such as 4096 backticks must reach markdown_bounds rather than consume quadratic uncharged work; use a regression asserting the named bound, not a wall-clock benchmark. Preserve normal matched inline code, fenced code, Unicode/source anchors, existing square-bracket adversity, dense short matches and 500KB ordinary copy controls. Admitted execution stays owner-controlled.",
+  "sequencing": "Preserve the immutable7808 original while it runs. Consolidate incoming findings before one source successor; recheck exact diff and obtain fresh exact-head normal qualification and applicable changed-UI browser proof. Any7808 PASS remains historical for the changed successor. No reviewer start/stop, source edit, duplicate job or new broad authority wait.",
+  "next": "Owner supplies a named source successor after existing review inputs; reviewer checks the bounded repair and terminal evidence.",
+  "continuation": "Existing Messenger completion wake; no reviewer job or timer.",
+  "report_predecessor": "https://github.com/rodriveracom/org-zeroemployeeorg/blob/981a1b767f665e33a5e9633e83a8528f0dbfcc5d/projects/zero-employee/evidence/zeoreviewer/2026-10-25/2026-10-27-APP127-7808-LEGACY-REPLAY-STATIC.json"
+}
