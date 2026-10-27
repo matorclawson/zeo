@@ -1,0 +1,39 @@
+{
+  "sow": "dt-comic-slides-SOW-01 / dt-animationstudio-SOW-01 receiving",
+  "verifiedAt": "2026-10-27T17:24:55.414324+00:00",
+  "commit": "8521e996866ff159880946f7f193d742c03b93ac",
+  "tree": "714eb038d317becd6594909ff55c932d58d4df16",
+  "base": "edca0103d6e14453f399edc54f929b2eca0b4b38",
+  "url": "https://github.com/matorclawson/dt-animationstudio/commit/8521e996866ff159880946f7f193d742c03b93ac",
+  "branch": "dt-comic-slides-maintainer/wip/cast-staging-env-20261027",
+  "paths": [
+    {
+      "path": "packages/cast-art-pipeline/src/core/stagingPath.ts",
+      "blob": "7309179b9ae148ae2d7d77da359c8489745ab608",
+      "sha256": "de6775be3ad67d3edb0cf785c70e63659decd7a700c88c6fd8adec322fc903aa"
+    },
+    {
+      "path": "packages/cast-art-pipeline/test/stagingPath.test.ts",
+      "blob": "785a898590558bafb68ffef957b86838e4c2f660",
+      "sha256": "1edbbc7bb655f6978435002c335d50ebbd359c197d8b4e933032cf335811a282"
+    },
+    {
+      "path": "packages/render-cli/src/paths.mjs",
+      "blob": "3305a789caaeabf31c447d31f6539d831602e449",
+      "sha256": "0a552b8c3c9a2cbac7a7ec390d98ef9c87c1d0444e2d8e48067ab7962ef9e059"
+    },
+    {
+      "path": "packages/render-cli/src/paths.d.ts",
+      "blob": "429bce90e12424e4978024d2d0526f3c217f12fc",
+      "sha256": "d44a93774483ed3ee035cf607343881d056faa881aa6aef6b5ad8edb85cf3a01"
+    }
+  ],
+  "stage": "CURRENT_MAIN_BASED_WIP_IMPLEMENTED_FOCUSED_TEST_NOT_RUN",
+  "problem": "stagingRoot(env) drops caller env at castArtStagingDir, so the shared output resolver uses process.env instead; explicit caller output selection and path validation can be ignored",
+  "fix": "Thread optional env through stagingRoot and castArtStagingDir to outputRootFor; matching type declaration, default process.env preserved",
+  "regressions": "Authored deterministic ambient-versus-caller output precedence and invalid-relative caller output cases; existing fallback/traversal tests use isolated env. NOT RUN under current custody/admission constraints.",
+  "checks": "Normal precommit ESLint/Prettier and WIPONLY4sourcefiles push PASS; all4 actual GitHub file bytes verified against source commit. No full qualification, PR or acceptance.",
+  "indexReconciliation": "lint-staged explicit-path commit left formatter-only old test index; asserted worktree bytes equal committed HEAD and sole dirty path, restored only own staged path, then clean F5bd4 checkout restored",
+  "originalWork": "Original native31 staged work untouched; only four coherent paths ported onto actual current main; no shared badge/host/selector/Studio path edit",
+  "ownJob": null
+}
