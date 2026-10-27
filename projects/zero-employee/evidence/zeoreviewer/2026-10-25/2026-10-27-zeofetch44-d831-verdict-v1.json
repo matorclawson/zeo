@@ -1,0 +1,26 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeofetch",
+  "repo_id": 1423654259,
+  "pr": 44,
+  "head": "d83157ff3f9c89c5e90de9cd462e885ba1641fad",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "id": "ZF44-PRIOR-DEDUP-EVIDENCE-01",
+      "severity": "P2",
+      "file": "zeofetch/daily_gmail.py",
+      "line": 23,
+      "message": "_prior accepts raw_hashes from every earlier summary with state complete and matching run_id, but never reconciles that summary to confirmed page records. start_daily validates only the latest successful run via _daily_success. With valid success A followed by valid latest success B, modifying older A.summary.raw_hashes to include a future/current Gmail message ID and matching RAW digest leaves B validation intact; _result marks that new item duplicate and omits it from the private DT handoff. Cached completed redelivery also calls _prior without start_daily validation. Refuse inconsistent prior summaries or derive dedup sets from independently validated confirmed pages for every consumed prior acquisition. Add deterministic older-summary-injected-ID and changed-existing-ID controls with valid latest success; must refuse rather than silently suppress handoff."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "Codex",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-10-27T06:35:41Z"
+}
