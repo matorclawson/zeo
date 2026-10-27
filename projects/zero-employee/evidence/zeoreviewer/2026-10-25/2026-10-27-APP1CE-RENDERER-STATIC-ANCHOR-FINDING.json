@@ -1,0 +1,23 @@
+{
+  "sow": "zeoreviewer-SOW-01 / App34rev13",
+  "at": "2026-10-27T10:41:10Z",
+  "message": "msg-zeoapp-zeoapp-renderer-1ce-static-review",
+  "head": "1ce8377e67660686c536c5c2a5070ea6552c4bb7",
+  "tree": "4f54b39d7c33a2e9c968549490f65c05203e8739",
+  "state": "STATIC_CHANGES_REQUESTED_SOURCE_ANCHOR_COVERAGE",
+  "method": "Actual GitHub exact renderer source read in full (markdown.mjs), product application/reviewJS/CSS/HTML diff and all8Node test sources inspected; no candidate execution or duplicate job.",
+  "positive": "DOM createElement/createTextNode/textContent only; fixed tag allowlist, no innerHTML/fetchedimages, HTTPS no credentials/control links with noopener/noreferrer/referrerpolicy; rawcopy hash remains before display. Codepoint conversion and exactquote validation, overlapping ranges, metadata and positive strong-marker test present. These are static observations, not runtime qualification.",
+  "findings": [
+    {
+      "id": "APP-READER-SOURCE-ANCHOR-GAP-01",
+      "priority": "p2",
+      "file": "app/ConversationWeb/review_web/markdown.mjs",
+      "problem": "Valid findings confined to raw syntax omitted without a corresponding wrapper can disappear from DOM data-findings, making Show in copy a silent no-op. Inline escape case produces only text at escaped char, skips preceding backslash; block formatting detection only checks before first/after last child, not internal gaps. Blank lines between blocks omitted too.",
+      "repro": "Source a \\* b (ASCII): finding location span start_codepoint2,end_codepoint3,quote backslash. Parser flush yields text0..2,text3..4,text4..6; no token covering2..3 and paragraph first0/last6 excludes internalgap. No mark/element gets findingid. Source a newline newline b with span1..3 likewise has no covering block.",
+      "change": "Guarantee every validated span has a rendered source-bound target, including escaped delimiters, block separators and other omitted raw gaps. Preserve exact original range/identity; attach explicit metadata/fallback anchor to suitable visible context without exposing hidden syntax or using quote-text search. Reject/explicitly signal unsupported anchor rather than silently losing it.",
+      "validation": "Add exact two regressions above plus astralUnicode/codepoint and existing overlapping/strong/link/code controls; assert one-or-more target contains exactfindingid/originalrange and Show-in-copy resolves. Existing8Node/26Python/browser run pending, not executed here."
+    }
+  ],
+  "limits": "No finalPR/sourceapproval, browserPASS or C4permission verdict. Existingb918 rawMarkdown browserPASS not transferred to changedrenderer. Pendingunstarted profile remains Scheduler-owned; no reviewer testlaunch/cancel or broadauthoritywait.",
+  "next": "Return bounded anchor-gap repair or concrete source explanation, then samecase actualsuccessor/admitted tests. Keep safeDOM/link/copyhash/ACL/capacity/logout behavior."
+}
