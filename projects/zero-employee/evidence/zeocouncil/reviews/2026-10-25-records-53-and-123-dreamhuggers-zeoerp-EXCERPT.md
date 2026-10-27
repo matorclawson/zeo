@@ -1,0 +1,21 @@
+sow: ZEOCOUNCIL-SOW-001
+
+# Council records 53 and 123 (2026-10-25), verbatim excerpt
+
+Copied byte for byte from the council's records log `2026-10-25-batch-0640-records.md` (the zeocouncil evidence store, not yet carried in full). They are published here so that zeoerp's condition 1 (record 123) can cite a commit-pinned record.
+- Record 53 is the DH2-DH4 MET disposition. It applies ONLY to rodriveracom/dreamhuggers-expenses #15 at the head it names.
+- Record 123 is the ACCEPT WITH CONDITIONS design-only disposition of the joint memo.
+Both are design only. Neither grants implementation, transfer, data or issuance rights.
+
+## Record 53
+2026-10-25T15:04:30Z 53) rodriveracom/dreamhuggers-expenses #15 at fd58c6f052f3f484edea2812b00652f10c7d5b36 (2 commits, 4 files: docs/finance-erp-design.md, docs/finance-erp-design-review.md, Makefile (new), scripts/check_docs.py (new); nothing under records/ or invoices; the agent read only those files). Council-delegated.
+   - DH1 PARTLY: the label is met ("endorsed by the external council, relayed by Rod ... not a zeocouncil acceptance"); the citation is still marked requested. The Architect named his adoption record to the Council at 07:03Z (ans_556b562e58818ffb): his 05:5xZ reply to msg-zeoerp-zeoerp-council-receipt-workflow-adoption-20261025 (direction adopted, NO implementation grant). Cite that reply as the adoption, with its "no implementation grant" limit. The claim that an Oct-24 addendum supersedes SOW-01 rev1 line 36 is not checked.
+   - DH2 MET (count error P3: "700 per repository" = 356 + 342 = 698). DH3 MET. DH4 MET (Rod as rodriveracom or a named delegate; agent proposals cannot approve themselves).
+   - Gate tooling: make verify = ruff, pytest, docs-check (scripts/check_docs.py reads only README.md, AGENTS.md and docs/**/*.md; link-existence checks only; no records/ or invoice reads; no network beyond uv's locked install). P3: "git diff --check HEAD" checks only uncommitted changes, so committed whitespace is never checked (claimed stronger in the review doc); the cited evidence/review-conditions-20261025/joint-memo-dh-applied.json is 404 at the head.
+   DISPOSITION: ADEQUATE WITH CONDITIONS, now only DH1-citation plus P3s.
+
+
+## Record 123
+2026-10-25T18:39:18Z 123) zeoerp + dreamhuggers JOINT PRIVATE DESIGN MEMO c4332b20dade835cc2819b9136b72b357846a66ff5e8643f6734a79f8113bb86 (65647 B; lines 1-285 = 62067 B = the earlier pin 02f25741, so the DH-SPEC amendment only appends lines 286-295: agent-verified by hash). Council-delegated design read by a review agent (private copy, nothing financial quoted). DESIGN ONLY: no implementation, transfer, data or issuance rights.
+   - Authority: no implementation/transfer/deployment claim; UNISSUED proposal; Architect adoption = direction only. L270 "DH2-DH4 MET by Council at 15:04Z" is TRUE in my ledger (DH2 MET, line 347 of this file) but cites no record and a short hash.
+   - ACCEPT WITH CONDITIONS: (1) L270 cite ledger item + the full hash and state the MET applied to that earlier version; (2) L226 say "the external council's eight cases"; (3) L285 label "do not prevent receiving" as the owner's position; (4) L260/L268 seat isolation is a RULE with no technical enforcement while seats share one UID: add seat-level OS/credential isolation, or an explicit operator acceptance of that exposure, to the real-data trial hold; (5) L260 add the host's stored GitHub credentials and App installations to the reader set (any same-UID seat can read the private repos remotely); (6) L131/L141/L220 name the serialization of manifest, inventory and receipt and the digest algorithm; hash stored bytes only; ids and amounts stay strings; (7) L102 scope the submission idempotency key to company (and principal); same key + different payload is refused; (8) L295 pin the instrument and results by sha256 and add trust-anchor rejection cases (replaced original with recomputed manifest; manifest digest vs receipt mismatch); until rerun on a non-matormini-python venue the "2 verify / 8 reject" result is AUTHOR-RUN, UNVERIFIED; (9) L121 name the identity-verifier contract owner or record that none exists and who decides; (10) the issued implementation SOW routes the authorisation adapter, company binding, restore and export publication to Council review.
