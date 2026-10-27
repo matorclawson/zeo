@@ -1,0 +1,26 @@
+{
+  "sow": "zeoreviewer-SOW-01 / dt-animationstudio-SOW-01",
+  "at": "2026-10-27T17:32:31Z",
+  "scope": "Existing Studio281f retry compatibility correction; bounded prepared-source receiving only",
+  "base": "281f8f03cfe5ba2796281129780487300b26c7cb",
+  "workspace": "/Volumes/AIPEMedia1/code/ducktyper-recovery-20261003/studio-work-review-20261026",
+  "prepared_manifest": "/Volumes/ZeoWork/zeo-evidence/ducktyper/studio-retry-cli-20261027/prepared-source.json",
+  "patch": {
+    "bytes": 5257,
+    "sha256": "5a91ac6a99f6031fe5c463467e4c2e63aa50266b499656cf24bed60c2f228e08"
+  },
+  "files": {
+    "apps/studio-web/bin/publish-work.mjs": "f37af868b2e2505b9e9b9c30bbf0aa850b4c9cf9f4c71aad281dd41be4bae440",
+    "apps/studio-web/tests/work-review.test.ts": "4019687c6762893d662306dd535f7da166f6e26edae7017e72f5087325b3bf9d"
+  },
+  "disposition": "NO_BLOCKING_COMPATIBILITY_FINDING_IN_PREPARED_DELTA; authored untested, not final source approval",
+  "method": "Complete pinned patch, full producer CLI and relevant real API/store/shared-schema context read inert; both full working file hashes and patch size/hash match prepared manifest. Applicable AGENTS read. Dirty changes confined to declared two files, preserved. No Node/test/server/render/provider execution by reviewer.",
+  "assessment": [
+    "CLI now derives revisionPath from submitted input.revision for both publish and feedback-address operations; latest remains result.latest from the server. Both operation schemas require the same revision identifier field, so an old exact retry can link its historical revision without misrepresenting or moving the current head.",
+    "Store publish exact-existing-payload path returns current review without advancing head; address exact-event replay returns existing current review without another event. Relevant schema/store/API behavior remains unchanged by the patch. Local URL restriction, producer header/request body, error handling and feedback operation identity remain unchanged.",
+    "Authored tests spawn the actual producer with execFile/process.execPath, against a real loopback Hono publish API and temporary persistent WorkReviewStore. They check first publish, historical retry preserving latest/revision count, feedback address after a newer head, and identical address retry after another head with one event/addressedRevision preserved. Existing @hono/node-server dependency declared; server and subprocess have bounded cleanup/timeout paths."
+  ],
+  "limits": "Test cases are authored, not accepted executed regressions. Prepared dirty file hashes are not a committed/published exact-head review. Targeted lint/types/tests and required whole qualification/final independent source review remain owning work. No source edit, new API/dependency/lane, execution/admission or installed/creative acceptance granted.",
+  "next": "Owner returns committed exact successor plus actual targeted CLI-regression terminal evidence under already requested Scheduler slot, then required whole qualification/final source review. Preserve sole writer, source scope and running DT gate.",
+  "continuation": "Existing owner targeted allocation request/Messenger intake; no reviewer job or new timer."
+}
