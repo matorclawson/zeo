@@ -1,0 +1,100 @@
+head: 0ef88fb50f8f26b2278192dec2ee6edfcd6f684c
+DIRTY 0
+HOST ENG-UK-0006 ACCOUNT zeobuild
+T0 2026-10-27T08:05:21.916600+00:00
+CONTROL fe6afb13cf845b439ce56ee83f87972083ec05d92cdd6d42fbd6876731ff5a61
+test_post_reap_metadata_failure_does_not_signal_released_identity (test_light_supervisor_stop.FinalizationFixtures.test_post_reap_metadata_failure_does_not_signal_released_identity) ... ok
+test_top_level_live_eperm_records_unknown_without_alternative_signal (test_light_supervisor_stop.FinalizationFixtures.test_top_level_live_eperm_records_unknown_without_alternative_signal) ... ok
+test_top_level_metadata_failure_records_unknown_without_signal (test_light_supervisor_stop.FinalizationFixtures.test_top_level_metadata_failure_records_unknown_without_signal) ... ok
+test_empty_failed_malformed_or_missing_observer_metadata_never_signals (test_light_supervisor_stop.StopFixtures.test_empty_failed_malformed_or_missing_observer_metadata_never_signals) ... ERROR
+test_foreign_uid_observation_refuses_signal (test_light_supervisor_stop.StopFixtures.test_foreign_uid_observation_refuses_signal) ... ERROR
+test_live_eperm_is_preserved_without_alternative_signal (test_light_supervisor_stop.StopFixtures.test_live_eperm_is_preserved_without_alternative_signal) ... ERROR
+test_live_owned_group_requests_one_exact_signal (test_light_supervisor_stop.StopFixtures.test_live_owned_group_requests_one_exact_signal) ... ERROR
+test_no_group_needs_no_signal_with_valid_global_observation (test_light_supervisor_stop.StopFixtures.test_no_group_needs_no_signal_with_valid_global_observation) ... ERROR
+test_reaped_leader_cannot_regain_signal_rights (test_light_supervisor_stop.StopFixtures.test_reaped_leader_cannot_regain_signal_rights) ... ok
+test_reserved_zombie_leader_needs_no_signal (test_light_supervisor_stop.StopFixtures.test_reserved_zombie_leader_needs_no_signal) ... ERROR
+test_vanished_owned_group_is_not_retried (test_light_supervisor_stop.StopFixtures.test_vanished_owned_group_is_not_retried) ... ERROR
+
+======================================================================
+ERROR: test_empty_failed_malformed_or_missing_observer_metadata_never_signals (test_light_supervisor_stop.StopFixtures.test_empty_failed_malformed_or_missing_observer_metadata_never_signals)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zeobuild/zeoapp/web-ownership-20261026-receiving/source-input-stop-fixtures-0ef8/docs/evidence/web-first-ownership-20261026/test_light_supervisor_stop.py", line 53, in test_empty_failed_malformed_or_missing_observer_metadata_never_signals
+    with self.assertRaises((RuntimeError, ValueError)): self.env['stop'](signal.SIGTERM)
+                                                        ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "<scoped-stop-fixtures>", line 62, in stop
+  File "<scoped-stop-fixtures>", line 38, in rows
+AttributeError: 'types.SimpleNamespace' object has no attribute 'PIPE'
+
+======================================================================
+ERROR: test_foreign_uid_observation_refuses_signal (test_light_supervisor_stop.StopFixtures.test_foreign_uid_observation_refuses_signal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zeobuild/zeoapp/web-ownership-20261026-receiving/source-input-stop-fixtures-0ef8/docs/evidence/web-first-ownership-20261026/test_light_supervisor_stop.py", line 62, in test_foreign_uid_observation_refuses_signal
+    with self.assertRaises(RuntimeError): self.env['stop'](signal.SIGTERM)
+                                          ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "<scoped-stop-fixtures>", line 62, in stop
+  File "<scoped-stop-fixtures>", line 38, in rows
+AttributeError: 'types.SimpleNamespace' object has no attribute 'PIPE'
+
+======================================================================
+ERROR: test_live_eperm_is_preserved_without_alternative_signal (test_light_supervisor_stop.StopFixtures.test_live_eperm_is_preserved_without_alternative_signal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zeobuild/zeoapp/web-ownership-20261026-receiving/source-input-stop-fixtures-0ef8/docs/evidence/web-first-ownership-20261026/test_light_supervisor_stop.py", line 47, in test_live_eperm_is_preserved_without_alternative_signal
+    with self.assertRaises(PermissionError): self.env['stop'](signal.SIGTERM)
+                                             ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "<scoped-stop-fixtures>", line 62, in stop
+  File "<scoped-stop-fixtures>", line 38, in rows
+AttributeError: 'types.SimpleNamespace' object has no attribute 'PIPE'
+
+======================================================================
+ERROR: test_live_owned_group_requests_one_exact_signal (test_light_supervisor_stop.StopFixtures.test_live_owned_group_requests_one_exact_signal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zeobuild/zeoapp/web-ownership-20261026-receiving/source-input-stop-fixtures-0ef8/docs/evidence/web-first-ownership-20261026/test_light_supervisor_stop.py", line 41, in test_live_owned_group_requests_one_exact_signal
+    self.env['stop'](signal.SIGTERM)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "<scoped-stop-fixtures>", line 62, in stop
+  File "<scoped-stop-fixtures>", line 38, in rows
+AttributeError: 'types.SimpleNamespace' object has no attribute 'PIPE'
+
+======================================================================
+ERROR: test_no_group_needs_no_signal_with_valid_global_observation (test_light_supervisor_stop.StopFixtures.test_no_group_needs_no_signal_with_valid_global_observation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zeobuild/zeoapp/web-ownership-20261026-receiving/source-input-stop-fixtures-0ef8/docs/evidence/web-first-ownership-20261026/test_light_supervisor_stop.py", line 36, in test_no_group_needs_no_signal_with_valid_global_observation
+    self.env['stop'](signal.SIGTERM)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "<scoped-stop-fixtures>", line 62, in stop
+  File "<scoped-stop-fixtures>", line 38, in rows
+AttributeError: 'types.SimpleNamespace' object has no attribute 'PIPE'
+
+======================================================================
+ERROR: test_reserved_zombie_leader_needs_no_signal (test_light_supervisor_stop.StopFixtures.test_reserved_zombie_leader_needs_no_signal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zeobuild/zeoapp/web-ownership-20261026-receiving/source-input-stop-fixtures-0ef8/docs/evidence/web-first-ownership-20261026/test_light_supervisor_stop.py", line 31, in test_reserved_zombie_leader_needs_no_signal
+    self.env['stop'](signal.SIGTERM)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "<scoped-stop-fixtures>", line 62, in stop
+  File "<scoped-stop-fixtures>", line 38, in rows
+AttributeError: 'types.SimpleNamespace' object has no attribute 'PIPE'
+
+======================================================================
+ERROR: test_vanished_owned_group_is_not_retried (test_light_supervisor_stop.StopFixtures.test_vanished_owned_group_is_not_retried)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zeobuild/zeoapp/web-ownership-20261026-receiving/source-input-stop-fixtures-0ef8/docs/evidence/web-first-ownership-20261026/test_light_supervisor_stop.py", line 75, in test_vanished_owned_group_is_not_retried
+    self.env['stop'](signal.SIGTERM)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "<scoped-stop-fixtures>", line 62, in stop
+  File "<scoped-stop-fixtures>", line 38, in rows
+AttributeError: 'types.SimpleNamespace' object has no attribute 'PIPE'
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.084s
+
+FAILED (errors=7)
+RESULT FAILED
+REASON RuntimeError('focused test exit 1')
