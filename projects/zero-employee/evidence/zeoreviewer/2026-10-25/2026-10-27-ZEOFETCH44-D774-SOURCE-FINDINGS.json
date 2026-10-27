@@ -1,0 +1,42 @@
+{
+  "sow": "zeoreviewer-SOW-01 / zeofetch-SOW-01 rev37",
+  "issued_at": "2026-10-27T05:35:58Z",
+  "state": "PR44_D774_SOURCE_CHANGES_REQUESTED",
+  "repo": "rodriveracom/zeofetch",
+  "pr": 44,
+  "head": "d774c619a596e9952260f355b2c5b88d5cd7ded3",
+  "base": "392ba93684d8164788e4f7adae88f2fe4a9626c6",
+  "findings": [
+    {
+      "id": "ZF-DAILY-COMPAT-01",
+      "priority": "P2",
+      "path": "dt_fetch/daily_gmail.py",
+      "line": 1,
+      "title": "Required implementation-sharing alias is absent",
+      "evidence": "Original73205f28 full gate ERROR test_dt_fetch_compat on importing dt_fetch.daily_gmail. Existing test dynamically requires identical module object for every zeofetch module. All4 issued paths exclude required alias.",
+      "change": "Actual precise fifth-path addition then standard existing dt_fetch/gmail alias pattern, retaining shared module identity and module __main__ dispatch. Existing compatibility assertion must pass, no skipped test or dynamic-loader bypass."
+    },
+    {
+      "id": "ZF-DAILY-POST-FENCE-DEADLINE-02",
+      "priority": "P2",
+      "path": "zeofetch/daily_gmail.py",
+      "line": 240,
+      "title": "Deadline is not rechecked after the owner fence before Broker send",
+      "evidence": "BoundedBroker checks monotonic>=deadline, then calls active_fence(), then calls broker.request immediately. A legitimate owner currentness check that consumes the remaining time allows a send after this job deadline. Static counterexample: initial elapsed<deadline, fence advances injected monotonic todeadline and returns, Broker still invoked. Existing expiry regression only makes fence raise; it does not cover verification crossing the local deadline.",
+      "change": "Recheck this job monotonic deadline after active_fence returns immediately before invoking underlying Broker. Add deterministic fake-clock fence-crossing test asserting no subsequent underlying request/POST; keep existing owner currentness and deadline controls."
+    }
+  ],
+  "additional_low": {
+    "id": "ZF-DAILY-UNKNOWN-COUNT-CONTRACT-03",
+    "path": "zeofetch/daily_gmail.py",
+    "lines": [
+      105,
+      208
+    ],
+    "observation": "No completed page plus metadata refusal/transport stop produces0 inputs/new_items/duplicates/decoded_bytes in failed/RESUME_REQUIRED/partial, while docs promise unknown countsnull. State remains correctly non-success, so this is not authentic_zero promotion.",
+    "request": "Clarify/repair no-page unknown count contract: preserve unknown source coverage counts asnull, or make completed-page prefix counts explicit and do not expose them as known full-window counts. Add refusal/transport-with-no-confirmed-page assertions; authentic successful zero remains separately confirmed."
+  },
+  "method": "Exact published400-line newwrapper, new14-test semantics and additive6mutation registry/documentation inspected inert. Existing alias module and dynamic compatibility test read. Original fullgate log independently hash checked73205f28df35e3b289bf8b462831e6924d92d8132348148f35e2e013b7b88442;436 tests/one alias ERROR,EXIT2 clean0/0. Counterexample is static reasoning, no reviewer test/provider execution.",
+  "positive": "Default missing Runtime resume authority is held, not a source-review prerequisite on operational adoption. Samekey durable reconciliation, fresh owner fence, original run/callerlock/caps, actual SIGALRM interruption test, private manifest/current RAW policy/dedup and authenticzero distinctions remain useful. CLI notregistered/deployresilient; actual118RAW/DT processing claims not independently verified in this source review.",
+  "next": "Owner already requests fifth alias amendment; correct deadline in existing coveredwrapper/test paths, resolve count wording, coherent newhead/full original gate and exact review/sign. No newgeneric operating vote/duplicate worker/unchanged retry."
+}

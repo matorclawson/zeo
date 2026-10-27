@@ -1,0 +1,37 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeofetch",
+  "repo_id": 1423654259,
+  "pr": 44,
+  "head": "d774c619a596e9952260f355b2c5b88d5cd7ded3",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "id": "ZF-DAILY-COMPAT-01",
+      "priority": "P2",
+      "path": "dt_fetch/daily_gmail.py",
+      "line": 1,
+      "title": "Required implementation-sharing alias is absent",
+      "evidence": "Original73205f28 full gate ERROR test_dt_fetch_compat on importing dt_fetch.daily_gmail. Existing test dynamically requires identical module object for every zeofetch module. All4 issued paths exclude required alias.",
+      "change": "Actual precise fifth-path addition then standard existing dt_fetch/gmail alias pattern, retaining shared module identity and module __main__ dispatch. Existing compatibility assertion must pass, no skipped test or dynamic-loader bypass."
+    },
+    {
+      "id": "ZF-DAILY-POST-FENCE-DEADLINE-02",
+      "priority": "P2",
+      "path": "zeofetch/daily_gmail.py",
+      "line": 240,
+      "title": "Deadline is not rechecked after the owner fence before Broker send",
+      "evidence": "BoundedBroker checks monotonic>=deadline, then calls active_fence(), then calls broker.request immediately. A legitimate owner currentness check that consumes the remaining time allows a send after this job deadline. Static counterexample: initial elapsed<deadline, fence advances injected monotonic todeadline and returns, Broker still invoked. Existing expiry regression only makes fence raise; it does not cover verification crossing the local deadline.",
+      "change": "Recheck this job monotonic deadline after active_fence returns immediately before invoking underlying Broker. Add deterministic fake-clock fence-crossing test asserting no subsequent underlying request/POST; keep existing owner currentness and deadline controls."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "Codex",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-10-27T05:35:58Z"
+}
