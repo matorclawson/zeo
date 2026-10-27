@@ -1,0 +1,21 @@
+**Created:** 2026-10-27 · **Status:** `ACTIVE` (reference data, not instructions) · The list the operator pasted at about 18:30Z on 27 Oct as his example of foundation topics for the profrod.ai newsletter lead. It is the post index of Prof. Tom Yeh's "AI by Hand" publication (titles and dates only; counts dropped). Used by DIRECTION-operator-profrod-newsletter-foundation-lead-2026-10-27.md as a model of topic kind and style, never as material to copy.
+
+- Counting AI by Hand: Recordings (Mohsena Ashraf on measuring what AI costs, in Excel), 22 Aug 2026
+- Attention: 11 interactive diagrams, 25 May 2026
+- Activation chapter, complete: 12 interactive lessons, 11 May 2026; Activation, 12 interactive lessons, 30 Apr 2026
+- Single vs Multi-Head Attention (Attention 9 of 11), 27 Apr 2026; Self Attention vs Cross Attention (Attention 5 of 11), 25 Apr 2026
+- Two New Interactive Workbooks: Matmul and Linear Layer, 11 Apr 2026; Deep Learning Math Workbook, now interactive, 2 Apr 2026
+- Self Attention Flow, 28 Mar 2026; Matmul Flow, 17 Mar 2026
+- AI Isn't Human (with Jaime Teevan), 7 Mar 2026
+- GAN, draw by hand, 27 Feb 2026; CNN, draw by hand, 16 Feb 2026 (both with Luke Yeh)
+- Transformer: Six Levels of Understanding, 13 Feb 2026
+- Sinusoidal Positional Encoding (Essential AI Math), 3 Feb 2026
+- Building Multi-Agents from Paper by Hand (with Mohsena Ashraf), 29 Jan 2026
+- 9 AI Eval Formulas You Must Know, 24 Jan 2026
+- The Architect: open-source tool from the AI by Hand Lab (with Jubair), 20 Jan 2026
+- Attention (seminar), 15 Jan 2026; Coding on Paper with Tivadar Danka, 13 Jan 2026; Generative AI (seminar), 11 Jan 2026
+- Agentic AI Problem Set, 16 Dec 2025; MCP Workbook, 28 Nov 2025; Agent Hallucination, 12 Nov 2025; LLM vs RAG vs Agent Workbook, 6 Nov 2025; Linear Regression Workbook, 15 Oct 2025
+- Adding Two Arrays in GPU by Hand, 22 Jul 2025; Context Engineering by Hand, 20 Jul 2025; Matmul on GPU/TPU by Hand, 18 Jul 2025
+- In Excel: Multihead Attention, 14 Dec 2024; Temperature, 10 Dec 2024; Backpropagation, 7 Oct 2024; Recurrent Neural Network, 9 Sep 2024
+- Spreadsheets: Self Attention, 3 Sep 2024; MLP, 25 Aug 2024; Vector Database, 25 Jul 2024; Transformer, 8 Jul 2024
+- Calculating AI by Hand (series of 28): Matrix Multiplication (1), MLP (2), Backpropagation (3), SVM (4), Batch Normalization (5), Dropout (6), RNN (7), Deep RNN (9), Self Attention (10), Transformer (11), Autoencoder (12), VAE (13), GAN (15), Sampling a Sentence (16), Residual Network (17), U-Net (18), Discrete Fourier Transform (19), GCN (20), Vector Database (22); Dec 2023 to Jun 2024
