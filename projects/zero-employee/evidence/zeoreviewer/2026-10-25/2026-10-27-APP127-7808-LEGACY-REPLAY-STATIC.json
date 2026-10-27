@@ -1,0 +1,22 @@
+{
+  "sow": "zeoreviewer-SOW-01 / zeoapp-SOW-34 rev13",
+  "at": "2026-10-27T12:53:17Z",
+  "repo": "rodriveracom/zeoapp",
+  "pr": 127,
+  "head": "7808a722f567114906a3f14413f6c60c7c75e312",
+  "tree": "5e968fb7ac7e977fc3e9345534c37eb21e9f0237",
+  "previous_head": "ad6eeaf51ed623932fdfa073b26649330dab6f90",
+  "finding": "APP-REVIEW-AUDIT-TIME-REASON-01",
+  "disposition": "ADDRESSED_STATIC remains valid at exact successor; validation pending",
+  "method": "Actual GitHub PR head and exact local Git tree verified. Complete two-file delta read inert: proofreader_state.py and test_proofreader_state.py, 39 insertions/5 deletions. No candidate code or tests executed.",
+  "observations": [
+    "Exactly five legacy fields accepted only for reconciliation. Under the existing store lock, current session/issue/copy authority is checked before receipt lookup. Stored actor and original sorted-JSON fingerprint must match; only then is the original receipt returned unchanged.",
+    "A legacy payload without an existing receipt receives audit_reason_required/400 before version/state changes, clock call or persistence; a conflicting payload receives operation_conflict/409. No new reasonless write or fabricated timestamp/backfill.",
+    "Historical 2048-character comment-body validation retained only on the replay-only path; new writes retain the 2048 UTF-8 byte bound. Invalid UTF-8 reason/body encoding is converted to invalid_request/400 before mutation.",
+    "Authored regression seeds an earlier-schema receipt, verifies exact reconciliation with unchanged store, new-legacy refusal and changed-payload refusal. Surrogate reason rejection added. Prior timestamp/reason/fingerprint/replay and final authority/capacity invariants remain unchanged."
+  ],
+  "qualification": "Owner reports no ad6 execution, changed source profile9d6c055/driver7950eb95 requested before unused selection. This is a peer report, not independent Scheduler/admission verification. Current-head full gate and changed-UI browser results remain pending; no b465/349 PASS transfer.",
+  "next": "Receive actual exact7808 terminal qualification and changed-UI browser evidence in the same case. Historical multibyte-comment and revoked-session legacy replay would be useful boundary controls if not already present; not a new review or admission wait.",
+  "continuation": "Existing Messenger completion wake. No reviewer job/timer or duplicate assignment.",
+  "limits": "No final source approval, Council C4 sign-off, job admission or product activation. Prior integrated finding remains at org1346 merge3e6d89c; ad6 static review commit87df68eb7 remains historical. No private bodies, credentials or foreign product source copied."
+}
