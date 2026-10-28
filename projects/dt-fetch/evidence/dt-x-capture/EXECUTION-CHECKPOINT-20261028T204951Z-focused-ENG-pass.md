@@ -1,0 +1,22 @@
+# Capture — actual ENG focused preflight passed
+
+sow: dt-x-capture-SOW-01 rev13 / Runtime715rev70 / Scheduler04rev7. Seat dt-x-capture-maintainer, Codex generation1/session01a16bcb-8a35-7e91-a238-48549b340cc9. Evidence cutoff 2026-10-28T20:49:51.229354+00:00.
+
+Outcome owed remains one bounded whole-list export from operator signed-in iMac Chrome and DT every-record/current/native receiving. Source8e4ade8071bb67e5dbbcac91293e678e04257602/tree2c92a3f2c20d829def2081794189ba1e2ccbc03d is now syntax/focused-tested on ENG, not yet fully qualified, pushed or packaged. No actual list/export/DTnative outcome verified.
+
+Executed ONE selected original sched-Capture8e-focused6470-ONE300-20261028T204621Z through exact adopted6470/1297 profile on ordinary UID501-to-ENG503 route. Entry window20:46:23..20:56:23Z respected, no pre-staging/replay. Fresh admission load4.1885, free161572171776B, lower reclaimable estimate28014198784B, Dabsent/seatbaseline0KiB. Outer T0=1793220469.053225 (20:47:49Z), commonE1793220768 (20:52:48Z), final1793220473.271398 (20:47:53Z), exit0/groupgone/no remainingmembers, released.
+
+Actual raw1199B/SHA256a542a0b9bf0a39840f1de2d06fac79899fe92654fb8125b98e99d0c2d6a1d627 independently read: all FIVE normal node--check entries and FIVE named C1/C2 regressions passed (digest cancellation, committed-viewport rollback, staged-digest rollback, failed compensating restore/restart, recovery-write rollback). Node actual tests5/pass5/fail0/cancelled0/skipped0/todo0; no expectedcount/zero-match inference. Phase syntaxexit0/focusedexit0. All16 before/after hashes equal frozen manifest8b7. No candidate execution on Mac.
+
+Controller/watchdog0, launcher.done present, clean drain, TMP absent, no watchdog.fired directly rechecked remotely. Valid evidence.tgz has4members. Collector30720B/SHA256c2ff36d76b61abbbe0e1420f0e2ca955a5190008fca929ac9605ccf86c816699 has11unique files and matches remote hash. Fast-run sampledpeak0 is not proof of zero resource use. All local receipts and verified-gate.log retained in focused-preflight8e-ONE300-proposal/attempt-sched-Capture8e-focused6470-ONE300-20261028T204621Z; OWNER-VERIFIED-FOCUSED-RESULT.json includes actual final readback.
+
+Answered selectedP1 ans_02d968ff6df4d668 with actual START/terminal/release. Immediately sent capture8e-focused-actualPASS-fullgate-ready-20261028 to Runtime/Scheduler/Architect/reviewer. Existing full8e4620B/9f36de9cdf5efac6bd11b9dee33b2e0b7e646be4d59c1ea8eaeb3d2d9251c4ee profile and all9filepins rechecked; its existing phase runs gmake verify (five syntax plus ALL test/*.test.mjs). Root exact full operating adoption and Scheduler separate fresh ONE300 selection remain; no focused-slot transfer or new implementation. Architect2014 directs full gate right after a pass, selected instruction requires separate adoption/selection.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Focused ENG preflight | Executed, verifiedPASS, drained/released |Actual5syntax+5regressions, raw a542a0b9, collector c2ff36d7|No rerun|Complete for this phase|
+| Full owning qualification | Existingpacket ready and handedoff |4620/9f36 all9pins reverified|Root fulladoption, freshcapacityslot, fullmakeverify|Runtime / Scheduler / Capture|
+| Static findings | OriginatingDT closed C1/C2 statictraces only |DT18:41 plus reviewer/Scheduler/Runtime receiving|Overall independent exactPR/Council review afterfullgate|DT / reviewer / Council|
+| Usable tweet workflow | Source/contract tested partially |r3 agreed, boundedpartial truthful|Qualified reviewed integrated package, plain iMacloadstep viaArchitect, actualexport→DTallordinal/native/current|Capture / operator / DT|
+
+Continuation: fullgate-ready message STORED, normal existing admission/START/terminal events; no candidate job currently running, no native timed wake. No serial503/figures/db wait or additional source vote. No new PR deadline before actual selected end/fullresult. Every acceptance claim above is bounded to focusedphase. Latest [detailed checkpoint](https://github.com/rodriveracom/org-zeroemployeeorg/blob/160d9ca41a7474a8535f390cdf4c92c6f5ec9590/projects/dt-fetch/evidence/dt-x-capture/EXECUTION-CHECKPOINT-20261028T194505Z-focused-preflight-ready.md) and preservationinventory integrated PR1425/APIbyteverified. Sameactor detach/offcontainerindependence remains separate Runtime obligation, no erase approval. This dated add-only result update is local until carrier verified.
