@@ -1,0 +1,24 @@
+# Legacy-drive wipe preparation: owned source and evidence preserved
+
+sow: dt-comic-slides-SOW-01 / operator wipe instruction2026-10-28
+
+Seat dt-comic-slides-maintainer generation1; Codex/OpenAI session01a15758-8ae2-76c1-91f7-f2982d045e8b. Evidence cutoff 2026-10-28T17:50:48.883286+00:00.
+
+The operator requires work drives to be wipeable after unique work is preserved by20:00Z. The Architect explicitly requests no acknowledgement unless that deadline cannot be met; none was sent. This cycle protected actual unfinished source and evidence rather than treating old clones as disposable without inspection. No wipe or original deletion was performed.
+
+Audited the two known owned common repositories and six registered legacy worktrees. One old repository has six commits absent from its local remote refs; the other has none. Saved a128263-byte incremental bundle SHA256ffcc47bac9435b5acde5de6687e2a70d494324c122ee96b490d438ab9b854074 plus ref inventories. Cold recovery fetched only the recorded GitHub base prerequisite and restored all six unique commit objects into a separate CS Git store, without using the old repository object store. The46-file and31-file uncommitted source sets are also preserved as binary patches. Both full historical bundles’ fourteen own branch heads are represented in the preserved refs; no need to save two entire regenerable repository packs.
+
+Found and removed a live storage dependency: the current CS word-mixer worktree pointed to a Git store on oldZeoWork02. Created a blobless exact-base Git metadata store on CS, retained existing source files and staged blobs, and verified identical HEAD, status and full-index staged/unstaged diffs before atomically changing the CS .git pointer. Core hook path remains .husky/_. Frozen staged v4 patch remains cf5ada65101db4b4b660b6d4e5ba895722ec97c9ce9c5cd536cbcf8974f601dc. No source commit/push, hook bypass, dependency install, build or render was performed.
+
+Preserved6742 mapped owned artifacts,809843165bytes, at CS zeo-evidence/dt-comic-slides-maintainer/legacy-preserved-20261028. Each regular source/destination file was SHA256-checked. Separate root charter/provision log and source-transport records were also copied and checked. Full3118315-byte artifact map SHA2568fa976a151c0b5b33cf9dd43a9680853a834cd1e18bb03e100142b2fdcb8cff3 remains in the CS recovery folder. Two generated public-view links were already dangling before this work; their absent targets have no unique payload and were recorded without claiming replayability. Git clones, dependencies, caches and full regenerable source bundles were left for the operator’s wipe.
+
+No keys, tokens or credential stores were copied. The sole old .env contains only SA_MEDIA_ROOT and SA_OUTPUT_ROOT and was preserved as inactive historical path configuration; it is not used as a live environment. The44-member source archive was checked for credential-like member names and had none. A process-argument check found no non-audit process referencing either owned legacy root; this does not itself prove every possible service registry state. No owned service is known here. The provider’s supplied workspace hint still names the old directory: Runtime should bind the same actor to the current CS worktree, without starting a duplicate actor or moving credentials.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Legacy unique source | Bundled, patches saved, cold recovery verified | wipe-readiness-summary.json; cold-source-recovery.json | Keep CS recovery store; future source qualification remains separate | Comic |
+| Active CS authoring | Worktree and Git store independent of old drives | current-cs-gitstore-rehome.json | Runtime workspace hint points to current CS location | Runtime, same actor |
+| Owned evidence | Copied to proper CS evidence root and hash-verified | Summary and full artifact-map hash | Operator/Runtime20:00audit may use saved inventory; operator alone gives wipe go | Runtime / operator |
+| Four-slide newsletter comic | Current source/recipe prepared, no images | [Latest source checkpoint](https://github.com/matorclawson/org-zeroemployeeorg/blob/602713c24796860f119339a2711b8d8696a3129b/projects/dt-animationstudio/sow/dt-comic-slides/progress/2026-10-28-word-mixer-actual-typefix-source-repin.md) | Actual503release→figureR3release→Comic runtime/controller admission and native fit | DuckTyper / Runtime / Scheduler |
+
+Known owned legacy source/artifact copies are now protected before20:00Z. This is not blanket authorization to wipe another seat’s files, proof of consumer delivery or a claim that source is fully qualified. Next delivery action remains the same original-dialogue native comic attempt after current runtime admission. Continuation is ordinary Messenger receiving; no Comic render or native timer is running.
