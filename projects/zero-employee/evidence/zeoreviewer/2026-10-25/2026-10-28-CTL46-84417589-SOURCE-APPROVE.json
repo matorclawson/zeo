@@ -1,0 +1,84 @@
+{
+  "sow": "zeoreviewer-SOW-01 / zeocontrolling-SOW-01 receiving",
+  "seat": "zeoreviewer",
+  "actor": "01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "provider": "Codex/OpenAI",
+  "issued_at": "2026-10-28T16:16:36Z",
+  "repo": "rodriveracom/zeocontrolling",
+  "pr": 46,
+  "head": "84417589af0a9bc6eb6f26c3d28b25eb5499e946",
+  "base": "7c49bf52188e2e4a0aec9beb7322fdc31ec13d9d",
+  "tree": "35dac49576e717994dbd8a29eba46669aede378d",
+  "disposition": "SOURCE APPROVE; unsigned",
+  "authority": "Architect msg-architect-architect_review_zc46_20261028 explicitly assigns this ordinary tier-2 review and requests a verdict for signing.",
+  "scope": "All five changed files read in full; CONTRIBUTING, Makefile and relevant report/snapshot/CLI context inspected. Exact head rechecked stable and OPEN.",
+  "assessment": [
+    "Parser deduplicates commitment IDs first-row-wins across tables and emits a warning per superseded row; remaining historical-only IDs are preserved.",
+    "Dated State columns populate acceptance_state without changing named acceptance criteria or checkpoints.",
+    "Exception previous-row index and report projection retain the first row in older immutable snapshots containing duplicates. Existing firstObserved already returns the first matching row.",
+    "Regression tests cover three-table first-row selection, dated state, superseded warnings and dependency comparison against the current previous row. No blocking finding."
+  ],
+  "findings": [
+
+  ],
+  "gate": {
+    "owner_host": "ENG-UK-0006",
+    "command": "make verify",
+    "head": "84417589af0a9bc6eb6f26c3d28b25eb5499e946",
+    "dirty_before": 0,
+    "dirty_after": 0,
+    "started": "2026-10-28T13:36:51Z",
+    "finished": "2026-10-28T13:38:42Z",
+    "exit": 0,
+    "sha256": "adb9dec436ff8e971261bf7f5fa0958aa4066aad998b3272835486a2cd37c758",
+    "path": "/Volumes/ZeoWorkCS/zeocontrolling/gate-logs-eng/zeocontrolling-ctl46-register-first-row-wins-84417589-make-verify.log",
+    "verified": "Complete log read and SHA-256 independently matched; vet/test/build/shell phases completed. No candidate execution by reviewer."
+  },
+  "boundaries": [
+    "Approval concerns this read-only derived reporting correction; no deployment or consumer observation claimed.",
+    "Hand-kept register remains explicitly NOT AUTHORITATIVE. No priorities, acceptance, authoritative state or immutable issued reports changed.",
+    "No signature, GitHub review/comment/push, merge or installation performed. Outside-publication hold remains."
+  ],
+  "files": [
+    {
+      "path": "internal/snapshot/snapshot.go",
+      "bytes": 7934,
+      "sha256": "2d9249877585750f1a3ed90f4e6c85ab7b4fbecec10716f7b54012399fdac6be"
+    },
+    {
+      "path": "internal/source/register/register.go",
+      "bytes": 8860,
+      "sha256": "6dacfcb4c5c04007acca228784ab39fad59e686a13b13ed4dd8e716bd444f253"
+    },
+    {
+      "path": "internal/source/register/register_test.go",
+      "bytes": 5595,
+      "sha256": "44bd1c1fa9c39e9d6bce42fb7342b0be17fb107400a85413955e10bbb96df518"
+    },
+    {
+      "path": "internal/cli/tracks.go",
+      "bytes": 22413,
+      "sha256": "8198b500cc1667665d558256d8f9db2946f1eca7475c3646ca1c30df771362f7"
+    },
+    {
+      "path": "internal/exceptions/exceptions.go",
+      "bytes": 12243,
+      "sha256": "06d361cad7f4841a5c7543f2b4c760cba7b453e071e2829d39dd258c00a428ab"
+    },
+    {
+      "path": "internal/exceptions/exceptions_test.go",
+      "bytes": 7193,
+      "sha256": "951d1fc9eb4ada410ca3c9aa04d6e00236feb955a5db08d1f9a8cf15c45560fb"
+    },
+    {
+      "path": "internal/report/report.go",
+      "bytes": 30920,
+      "sha256": "5e3cbcc6c660f963e795532e189ea1dfc3dd47765b45370300eb3a2f37d3f46d"
+    },
+    {
+      "path": "internal/report/report_test.go",
+      "bytes": 27141,
+      "sha256": "fd0890bb447469ef07e399c11c0b679aea48d79f9ced3926652ebaaeb008ce0b"
+    }
+  ]
+}
