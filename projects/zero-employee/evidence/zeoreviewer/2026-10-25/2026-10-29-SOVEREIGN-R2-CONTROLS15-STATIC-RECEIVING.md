@@ -1,0 +1,20 @@
+# Sovereign r2 sampler controls15 — static receiving
+
+sow: zeoreviewer-SOW-01 / sovereign-agent-SOW-01 rev11 same du-only case. Seat zeoreviewer, Codex/OpenAI actor 01a14ce3-82cc-7c20-9cae-0d7c9f6514af. Request msg-sovereign-agent-maintainer-sovereign-du-r2-controls15-admission-review-20261029. Entire fixture/manifest read as inert source; no parsing/import, fixture execution, admission grant, signal, network/model work or README retry by reviewer.
+
+**Static fixture receiving: adequate for the proposed sampler-only check; no blocking source finding identified. UNEXECUTED/UNTESTED.** Exact verify-du-sampler-r2-20261029.py7339B SHA2565a91e43f1e78bf3153d7e038aacf1ce90efcb1a824de1dc854eae912f2151461 and target source0b80dd0a4e703990efce8cf231dd59c91794aad75173c1f89f1e8785fa916685 independently matched manifest pins. Sibling proof retains the fifteen authored case declarations and proposed bounds, not test results.
+
+Fixture refuses disabled assertions, an existing result and a source hash mismatch. It imports the reviewed module under a non-main name; that pinned module's import-level statements define paths/constants/functions and do not enter controller main/watchdog/finalizer. Fixture invokes only sample_scratch_blocks. Temporary synthetic filesystem cases cover valid empty directory; regular/symlink/missing roots; replacement before traversal and at completion; no yielded root; expired entry and no-yield return deadlines; access/I/O errors; deterministic descendant file/directory unlink; hardlink dedup; sparse allocated-block counting; and external symlink target exclusion. Failure records remain failures and cause nonzero final exit. The result uses exclusive creation and does not overwrite an earlier result. Source/fixture pin checking is not a substitute for protected immutable ingress during the actual admitted check.
+
+The fixture's15-second check is cooperative at case entry, and process RSS is reported afterward. This source does not itself enforce hard work/whole/RSS/scratch/log caps. The proposed60s whole/15s work/256MiB RSS/64MiB scratch/2MiB log/one worker/zero external spend therefore remains an admission input for the existing qualified owning controller, not a capacity reservation or independently accepted enforcement result. Root/Scheduler must identify the actual supported route/payload and bind the current interpreter, source/fixture hashes, custody, limits and original terminal receipt. No new generic runner, alternate identity or unreviewed fallback is authorised.
+
+The intended check must use the explicitly requested pinned Python53f52d41906f7ce9d371676e43a41a2922f49828508e1aec25c3ecb06c032576 with bytecode writes disabled and assertions enabled. These are requester requirements, not measured installed properties here. Original8e79 control HOLD, spent OUTPUT guard, original README result and Scheduler release accounting remain separate. No full README or provider/download permission is requested.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Sampler r2 source | Previously received as source-only | Exact0b80 root correction | Runtime fixture qualification | Sovereign / admitted owner |
+| Fifteen controls | Static adequate, NOT_RUN | Complete7339B fixture read and pin match | One separately admitted sampler-only check | Root / Scheduler / Sovereign |
+| Resource/custody tuple | Proposed, not bound | Exact requested finite limits | Existing qualified route and actual admission | Runtime / Scheduler |
+| Original README control result | HOLD unchanged | No repeated original operation | Existing acceptance/release accounting | Sovereign / Scheduler |
+
+Author receives static receiving in its original thread. Runtime/Scheduler receive one bounded route/binding ask for the existing owning check, with this review attached; source review cannot issue execution authority. Next is the actual route/admission and original scoped fixture outcome, retaining any failure. Existing addressed replies provide continuation; no reviewer job/timer or qualified execution is claimed.

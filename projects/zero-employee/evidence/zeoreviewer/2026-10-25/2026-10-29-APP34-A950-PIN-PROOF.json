@@ -1,0 +1,14 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "head": "a950c51cbd2c12347abf96e3983549b5ff5892b3",
+  "tree": "e32b49340a33a9e2a01ec45b46efe9c10e7cf7ab",
+  "parent": "1df2a5783e0e826dad73a1a2d55af6c55a9b9e1d",
+  "scope": "One test file only; production source unchanged",
+  "file": {
+    "path": "app/ConversationWeb/test_chart_receiver.py",
+    "bytes": 31634,
+    "sha256": "cc793e5f2fdf94e26fddc0e03b3da724b23b241a9503622ceb40ed832c54d388",
+    "git_blob": "8817eeb96c14bc0b90dffc6126e093c19419aec7"
+  },
+  "patch": "@@ -515,10 +515,14 @@ def test_wrong_address_expired_key_or_missing_stable_identity_refuses(self):\n             with self.assertRaises(Problem): self.whois.resolve(('100.73.120.49', 1234))\n \n     def test_unavailable_whois_never_falls_back_to_body_or_header(self):\n-        def unavailable(_): raise OSError('fixture denial')\n+        entered = []\n+        def unavailable(target, deadline):\n+            entered.append((target, deadline))\n+            raise OSError('fixture denial')\n         self.whois._request = unavailable\n         with self.assertRaises(Problem) as result: self.whois.resolve(('100.73.120.49', 1234))\n         self.assertEqual(result.exception.code, 'peer_identity_unavailable')\n+        self.assertEqual(len(entered), 1, 'OSError stub was not entered')\n \n     def test_verified_but_unlisted_node_is_refused_before_body_access(self):\n         self.value['Node']['StableID'] = 'fixture-unlisted'"
+}
