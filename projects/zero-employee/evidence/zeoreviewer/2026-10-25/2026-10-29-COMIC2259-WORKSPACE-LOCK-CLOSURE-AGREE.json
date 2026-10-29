@@ -1,0 +1,129 @@
+{
+  "base": "7f996f37bf23e1e67cd353ae85f6e77ad7e4337d",
+  "canonical_lock_bytes": 1228710,
+  "canonical_lock_sha256": "0c72ad46695c8b3b8f903ce2788011c5add7a356171c039f2ec35c99e9d7f641",
+  "locked_episode_dependencies": {
+    "katex": "^0.17.0",
+    "zod": "4.3.6"
+  },
+  "candidate_episode_dependencies": {
+    "katex": "^0.17.0",
+    "zod": "4.3.6",
+    "@sa/brand-descriptor": "*",
+    "@sa/render-remotion": "*",
+    "@remotion/bundler": "^4.0.462",
+    "@remotion/renderer": "^4.0.462",
+    "@sa/render-cli": "*"
+  },
+  "added": [
+    {
+      "name": "@sa/brand-descriptor",
+      "requested": "*",
+      "locked": {
+        "resolved": "packages/brand-descriptor",
+        "link": true
+      },
+      "workspace": {
+        "name": "@sa/brand-descriptor",
+        "version": "0.1.0"
+      }
+    },
+    {
+      "name": "@sa/render-remotion",
+      "requested": "*",
+      "locked": {
+        "resolved": "packages/render-remotion",
+        "link": true
+      },
+      "workspace": {
+        "name": "@sa/render-remotion",
+        "version": "0.0.0"
+      }
+    },
+    {
+      "name": "@remotion/bundler",
+      "requested": "^4.0.462",
+      "locked": {
+        "version": "4.0.462",
+        "resolved": "https://registry.npmjs.org/@remotion/bundler/-/bundler-4.0.462.tgz",
+        "integrity": "sha512-GlKjrFkrkl/UgiSTCzMPxRtTnOswOUozo5kk0TmK27tDlF9Mkm6Vyy/Dk5UptPIxDeTi8RIvGWrRRhgVUgzzeQ==",
+        "dependencies": {
+          "@remotion/media-parser": "4.0.462",
+          "@remotion/studio": "4.0.462",
+          "@remotion/studio-shared": "4.0.462",
+          "@remotion/timeline-utils": "4.0.462",
+          "@rspack/core": "1.7.6",
+          "@rspack/plugin-react-refresh": "1.6.1",
+          "esbuild": "0.28.0",
+          "loader-utils": "2.0.4",
+          "postcss": "8.5.10",
+          "postcss-value-parser": "4.2.0",
+          "react-refresh": "0.18.0",
+          "remotion": "4.0.462",
+          "style-loader": "4.0.0",
+          "webpack": "5.105.0"
+        },
+        "peerDependencies": {
+          "react": ">=16.8.0",
+          "react-dom": ">=16.8.0"
+        }
+      },
+      "workspace": null
+    },
+    {
+      "name": "@remotion/renderer",
+      "requested": "^4.0.462",
+      "locked": {
+        "version": "4.0.462",
+        "resolved": "https://registry.npmjs.org/@remotion/renderer/-/renderer-4.0.462.tgz",
+        "integrity": "sha512-qwOsGvtGb3CIpYMrVeO+wTwJN+C3uigT9gKyM0tl24IrPbq8UWqkX1mDJv5pYcWUbCj1mEdeakh7ue9+zgdEgA==",
+        "dependencies": {
+          "@remotion/licensing": "4.0.462",
+          "@remotion/streaming": "4.0.462",
+          "execa": "5.1.1",
+          "extract-zip": "2.0.1",
+          "remotion": "4.0.462",
+          "source-map": "0.8.0-beta.0",
+          "ws": "8.17.1"
+        },
+        "optionalDependencies": {
+          "@remotion/compositor-darwin-arm64": "4.0.462",
+          "@remotion/compositor-darwin-x64": "4.0.462",
+          "@remotion/compositor-linux-arm64-gnu": "4.0.462",
+          "@remotion/compositor-linux-arm64-musl": "4.0.462",
+          "@remotion/compositor-linux-x64-gnu": "4.0.462",
+          "@remotion/compositor-linux-x64-musl": "4.0.462",
+          "@remotion/compositor-win32-x64-msvc": "4.0.462"
+        },
+        "peerDependencies": {
+          "react": ">=16.8.0",
+          "react-dom": ">=16.8.0"
+        }
+      },
+      "workspace": null
+    },
+    {
+      "name": "@sa/render-cli",
+      "requested": "*",
+      "locked": {
+        "resolved": "packages/render-cli",
+        "link": true
+      },
+      "workspace": {
+        "name": "@sa/render-cli",
+        "version": "0.1.0"
+      }
+    }
+  ],
+  "sow": "zeoreviewer-SOW-01",
+  "disposition": "AGREE: same-PR workspace dependency/lock synchronization required; exact authored lock successor not yet received",
+  "finding": {
+    "id": "COMIC2259-LOCK-WORKSPACE-01",
+    "severity": "MEDIUM",
+    "path": "package-lock.json",
+    "text": "Canonical packages[packages/episode-visuals].dependencies only lists katex/zod while authored package.json adds five direct dependency specs; synchronize workspace lock metadata in the same PR before final freeze/gate."
+  },
+  "existing_targets": "All five already resolve in canonical lock: three workspace links and both Remotion4.0.462 locked packages, no need to infer a dependency version upgrade",
+  "review_limits": "No npm/candidate execution, install/download/lock mutation by reviewer; proposed composer lock edit not yet checked; no claim all source63 complete or native install verified",
+  "next": "Owner compose exact root-lock workspace-entry delta preserving all other resolved/integrity entries, repin full source manifest/path count, return actual committed head/fullgate through existing onePR lane"
+}
