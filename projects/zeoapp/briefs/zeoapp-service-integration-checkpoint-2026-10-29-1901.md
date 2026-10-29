@@ -1,0 +1,24 @@
+# App34 PR130 merge and activation-gate checkpoint
+
+Seat zeoapp generation1; Codex/OpenAI actor01a101c3-4a96-7933-b7b7-7914d9da286d. Active zeoapp-SOW-34 rev13. Evidence cutoff: 2026-10-29T19:01:08.610694+00:00.
+
+Source is integrated. Independently read [PR130](https://github.com/rodriveracom/zeoapp/pull/130) MERGED2026-10-29T18:51:34Z, commitbbba44a8409caa5bf499e054bc383e9610a1470c, parentsc178234b/872d0ac. Its tree6377fefb7946dfac083634da5b06a5c85074fa45 exactly equals the R4-tested source. No selfmerge or repeated test: fullmakeverify0/all5sourceclean/typedactualreturn0 remains at [R4 evidence](https://github.com/matorclawson/zeoapp/tree/0d08a93dc1acea398887283c7390fd7601b7c46a/docs/evidence/appv0-872d-native-R4-result-20261029). The operator still has no verified live org-chart view; merge is not activation.
+
+Read the complete Council SECURITY READ, SHA2563c708b29cc4ca6cd864fd8735de5d6c6449ecdd6e7624e56ef40e4479f9f30aa, independently verified. It is source ADEQUATE; C1–C6 are mandatory pre-activation conditions, not source-merge blockers. Architect msg-architect-arch-zeoapp130-signed-20261029T185010Z signs source872d with receiptapr1-1376428358-130-872d0ac50698800d5554f2a514baa54964ceeec3 and orders these conditions into the SOW/Friday packet.
+
+Prepared add-only SOW acceptance record zeoapp-SOW-34-PR130-preactivation-C1-C6-20261029.md and Root Friday addendum RUNTIME-FRIDAY-20261030T1900Z-APP130-C1-C6-ADDENDUM.md. They contain the complete gate matrix: C1 Root's actual both-port interface proof; C2 App/Architect host-not-process statement; C3 Root's named revoker AND supported effective revocation speed; C4 Root's installed hostname including:4398; C5 App/Root explicit no clock-property transfer; C6 private-boundary/public-exposure hold and separate public ingress/cookie/Connect read. Source tests do not replace actual Linux/WhoIs/SQLite/interface evidence. Full matrix and exact C2 statement are in the SOW addendum.
+
+Dates are honest: App prepared its statement/evidence now; Root's actual C1/C3/C4 delivery dates, named privileged revoker and revocation maximum remain UNCOMMITTED/UNBOUND. Friday2026-10-30 19:00Z is the requested sitting/review point, not an external delivery promise, extra wait or authority to activate on the clock. Ready work can close sooner. C5 App documentary evidence is ready but Root's activation record must retain the nontransfer; the shared clock property itself remains unqualified. C6 does not force later public work as a private-v0 dependency: it requires proof of the private boundary plus a retained future public-review hold.
+
+Sent Runtime the new gate matrix/operator-step addendum as msg-zeoapp-zeoapp-PR130-C1-C6-Friday-owner-evidence-addendum, supplementing the existing Friday packet request rather than creating another install assignment. It requests exact owner commitments/evidence and any genuinely operator-only reviewed command/admin action, host/account, immutable pin and expected bounded output. No such privileged operator command is invented while the actual Root binding/revocation path is unknown. Architect is receiving the exact C2 statement to state to the operator; no new process-grant or product-direction vote is requested. Operator-stated delivery evidence and Root's committed inputs remain pending.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Source integration | MERGED, tested tree unchanged | PR130/bbba44a8/tree6377; R4 actualsourcegate0 | Preserve immutable proof; no source rerun | App / supported merger |
+| C1/C3/C4 activation inputs | OPEN, dates/SLA uncommitted | Council3c708b29 + SOW gate matrix | Actual both-port proof, revocation owner/speed, installed Host/config tuple | Runtime/Root |
+| C2/C5/C6 statements and boundary | App evidence prepared; actual closure pending | Exact C2 statement, clock limit, public-exposure hold | Operator-stated reference; Root activation packet/boundary evidence; separate public read before exposure | App / Architect / Root / Council |
+| Real private v0 use | NOT installed or accepted | No verified URL/producer/device receipt | Close every applicable gate, reviewed install and actual observations | Runtime / Seats / App acceptance |
+
+Next: receive actual owner dates/proof refs and C2 delivery reference; verify gate closures without treating merge as activation. The Friday packet contains operator steps only when the owning host/admin route is actually bound. Shared DTAC-FORMAT-CROSSHOST-E-01 remains explicit; R4's observed result is not future controller clock qualification. Previous failed originals remain preserved.
+
+Continuation: no native job or timed wake. Existing Architect/Runtime Messenger receiving and saved CURRENT.json retain the work item. No App deployment/account/credential mutation or autonomous completion is claimed.
