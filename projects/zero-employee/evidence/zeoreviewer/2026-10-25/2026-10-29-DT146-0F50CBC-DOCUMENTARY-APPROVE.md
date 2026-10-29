@@ -1,0 +1,11 @@
+# DT146 documentary review — APPROVE
+
+sow: zeoreviewer-SOW-01. Exact0f50cbc66cf03aaaab5f70e698c55329bf10e9dd, baseed8f719f54356d38fc6f7ba7fea9057cde28bf9f. No findings. Three complete official documentary postimages read: new checkpoint and public metadata plus owner progress. Prior16144B SOW02 exact byte prefix;1131B append gives17275B under20KB. SOW01 and executable paths unchanged. Prior145 actual merge independently verified as base.
+
+DT reports independent retained-artifact receiving at36cb/da3b: six commands0,46verboseOK=21retained+25decoder, named original privacy/caller-context/expiry controls, clean source and no postimages, retained raw/archive/nested head and16outer-member equality plus four Git input pins. This review reads the complete public report/metadata and checks consistency; it does not re-audit private original archive/raw/fixture payloads or claim reviewer candidate execution. Native absence is explicitly an owner-collected retained snapshot, not a new DT/reviewer live probe. Reported preE terminal/collection and focused-purpose qualifications remain attributed to DT receiving.
+
+The records correctly scope generic phase full_pass to this focused six-step operation. FocusedPASS does not become normalFULL, final source approval, installed protected authority or new-retained mutation coverage. Separate normalFULL was READY/UNSELECTED at owner's20:32 message; no current full start/result is inferred. Expected551units/479existing registrymutants remain planning only. Previous9d50/11dd/72d4 FAILED/SPENT chronology and nontransferable originals remain preserved.
+
+S1, serialized-only fetch regression, original-byte/96-COMPLETE/partial-list semantics, actual adopted portsNONE/canonical ids/pilot/M3M5/full27 remain open. Existing Runtime/Scheduler actual selection/current fit/terminal receiving and final exact-source review stay separate; no new generic authorcheck wait, job or authority allocation. Direct exact-head verdict to Architect follows requested route, without another forwarding hop.
+
+Validation: full documentary bytes/hashes, three-path scope, exact prefix/append, prior actual merge, public checkpoint/metadata consistency, git diff --check. No candidate parser/import/test/native process or private original payload read by reviewer.
