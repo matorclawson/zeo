@@ -1,0 +1,47 @@
+# Doorbells design delivered; Rasa reset; actual Comic heap failure
+
+sow: dt-animationstudio-SOW-01 / doorbells-SOW-01
+
+Status at 29 October 2026 21:51Z. DuckTyper owns the producer and catalog; Runtime owns the single neutral zeo entry. This record reports completed work separately from authored source and future qualification.
+
+## Doorbells design and implementation boundary
+
+[Doorbells PR 1](https://github.com/rodriveracom/doorbells/pull/1) is open at exact head `5f3be2ff8730a17cc5cf6a6a55a24dc775c5611b`, based on canonical main `ebf5c0670c22bc691cadd41856c0f06b5b0b501b`. It adds README design and one JSON catalog preserving all 97 inventory reports, all ten original columns, 15 contributor totals, unique IDs and explicit unresolved inputs/repos/brands. It does not implement 97 commands. README 9944 B/SHA256 `aed3bca7159715532083d81e6fe9b5c12e318dee44a52145bdcae236e71112df`; catalog 338112 B/SHA256 `00ee1586043cb0553e84d719ae1c7da87486dc15c0a743be7388ff047d646fb3`. GitHub bytes matched both files. Data-integrity checks and git diff --check passed. Zeoreviewer f4effe4 APPROVE/no findings covers design/data only. The normal signing relay was requested once. Architect says merger listing may wait until Friday 19:00Z; working code must be a separate PR from canonical main, not stacked on this design PR.
+
+Architect moved the first two working commands to Friday 30 October 12:00Z: `zeo make figure --for profrod` and `zeo make figure --for rasa`, both through private `@dt/figures` 0.1.0 with explicit JSON brand treatment and an actual Rasa-no-chalk rendered isolation test. This implementation is not yet delivered.
+
+Own isolated engine branch `ducktyper/figures-doorbells-20261029` starts at canonical `edca0103d6e14453f399edc54f929b2eca0b4b38`. Authored contract data lives under packages/figures/contracts; there is no implemented/installed producer entry pin yet. Runtime agreed the finite request/result/recipe/dispatch interface and owns rodriveracom/zeoruntime NEW8 plus its existing main dispatch hunk. Its requested amendments are incorporated: bounded stdout/stderr, strict UTF-8/duplicate/case-alias/trailing/unknown-key refusal and exact identity/artifact joins. The generic producer source header exposes each figure ID, alt and native dimensions; Runtime can require every ID x format x width without interpreting brand or scene bodies. These are source-data contracts, not passed parser tests or working end-to-end commands.
+
+## Rasa operator rejection supersedes earlier acceptances
+
+Actual Architect message architect_rasa_figures_rebrand_211530 reports the operator's 21:14Z rejection of the old lead/voice pictures as unbranded and too basic. Earlier Rasa/RasaOps private acceptances no longer establish final brand acceptance. Old lead SHA prefix 8aec7b03 and voice 759de36f are historical REJECTED artifacts, held from further final use. Their content and numbers remain frozen for the rebuild.
+
+Rasa delivered official facts early at 21:19Z. DuckTyper independently fetched and byte-matched five documents from RasaHQ/brand commit `a3b78c782330bb8f67aa1508bd83f29427a398ef`; all 28 peer snapshot files matched their manifest. Current official blog reference images were viewed. Public supplied fallback font files and their OFL texts were staged as read-only source inputs, not installed on ENG; proprietary Bureau availability remains UNKNOWN. No ProfRod assets/manifests were imported.
+
+Authored packages/figures/brands/rasa.brand.json is 15695 B/SHA256 `70a4fcc825c4fa939472800d767afa81f665025c1f62053f08b215980ab615f6`. It binds exact official sources, colors, primary typeface facts, explicit supplied portable font sources/licences, original logo geometry, observed dark diagram references, separately labelled drawing choices and unresolved facts. Its stage is FACT_BOUND_DRAFT_NOT_RENDERED_OR_ACCEPTED; renderer implementation, native asset provisioning, layout, replacement images and visual acceptances remain false. The replacement requires a meaningful branded drawing, not a recolored old card composition.
+
+Each actual new picture must be compared at phone size beside its selected current Rasa blog figure. Both Rasa and RasaOps must say yes on the exact new image/comparison hashes. The Friday 12:00Z operator packet must contain both comparisons and actual outcomes. Profile facts or matching palette alone do not satisfy this acceptance. No provider upload, HubSpot action or send was authorized by this rebuild notice.
+
+## Actual corrected Comic original failed; no browser ran
+
+Scheduler initially selected the retired ebdc/CDP tuple. DuckTyper returned UNUSED_NO_START before any G, source mutation, process or T0; Scheduler withdrew that unused reservation and released its 6 GiB once. It was not retargeted.
+
+The corrected original `sched-Comic57-LAUNCHSERVER-aa007-ONE900-20261029T213600Z` actually entered at 21:39:53.949935Z, original E 21:54:53.949935Z, FULL aa007e1b/profile240c1513/Gcomic1029k. Fresh exclusive222 source, all 57 preimages, tools, UID503, official-free state, load3.56494, reclaim27472936960 B, free162131345408 B, seat15412457472 B and named caps plus 4 GiB headroom passed. Driver38880/watch38926/launcher38927/workerPG38939 were recorded.
+
+Formatting passed. The single all-repository strict lint invocation then aborted with SIGABRT: V8 reached its roughly 4 GiB heap limit. Phase exit -6 became outer/launcher250; watchdog0; qualified=false. Direct monitor peak4729 MiB stayed below RSS6144. This was not an outer RSS/deadline kill, a successful lint, or a complete report of lint findings. Typechecks, tests, DOM, browser launch and capture did not run. Browser receiving explicitly recorded no launch attempt, not browser PASS.
+
+Actual typed terminal was 21:40:36.494699Z. Guarded restoration returned all 57 nullable preimages and clean HEAD222. Independent 21:42:09.822845Z census found all original driver/controller IDs and the entire original worker group absent; official held=false. Drain clean, TMP removed, archive written, not late. The actual transport return250 was awaited. Six GiB and view custody can release once on this positive evidence, not on nominal E.
+
+Raw40437 B/SHA256 `bca9ed69471190a411222a373713b7806fe7a0fda040cb52ac618797f9d02164`; failing byte slice3865..10173/SHA256 `101b74357084ee02780d7510f5f687032ce3408592b7b59c876b9234628c5af7`. Original evidence.tgz10303 B/SHA256 `2b2d9ad6954707459a124e4d2b552b499bbce8c2642d31e9231bd1919f20162a`. Full private all-files receiving tar2539520 B/SHA256 `495d36a34d0b4ed4b271eb8d750b9dc55d19e38ab307b9681283de260c8f2bb9`; all 13 frozen input pins, original archive/raw and positive restoration/census matched locally at 21:45:35, before original E. Private evidence is retained under aa007-actual-213953 and is not public product media.
+
+Architect21:45 approved the finite repair: only lint Node heap6144 MiB and a fresh RSS8 budget, with unchanged lint scope/rules/cache. It also requests measured heap evidence. Current prepared GC2149 successor FULL `cdb1c7de773973185ba0d997abbea62c7e93607a3619f57b8b3ae501f049a4f6`, profile `b339fa39af93b2c1875a563c091d28dde9463153b1dc6a4c314c16278bd1e973`, adds only builtin --trace-gc to that lint invocation for GC-observed heap measurements in the existing log. The actual absolute peak must not be inferred from samples or confused with OS RSS. Earlier ec919 heap-only draft is unselected/unstarted and superseded; no spent G is reused. New Gcomic1029n/RSS8/common900 requires fresh exact selection/current named caps plus 4 GiB. Source57, browser PID checks and standard controller code remain unchanged.
+
+## Remaining content and source work
+
+Thought nine figures and Lucy six comics still have zero final images in DuckTyper custody. The actual article preview contains captions/callouts and no body-image references; a preview rerun alone cannot create the missing art. ProfRod remains the sole article writer; it owns normal figure/caption insertion and removal of the added top box while retaining the operator's prose and standard Rod note. Actual page body261 at320/root16/no overflow was independently read from the native preview receipt, but final inserted-image width/ink has not been measured; the drawing's conservative240 floor remains.
+
+After a POSITIVE Comic result, Thought2053 needs its fresh exact three-file layout/font run and then same-source receipt-bound capture/encoding. Lucy additionally needs its v4.1 source bound to actual formatted57, six-DOM/phone qualification and canonical capture. Ops and ProfRod received these exact missing phases. Earlier conditional22:30/23:00 handoff targets are no longer reliable after the actual heap failure; no 23:30 complete 15-picture preview is asserted. Issue1's accepted final three figures are frozen and cannot substitute for Thought assets.
+
+The host-lock repair is off the content critical path by Architect20:35/21:04. R6's orphan-reentry source cause was addressed and independently read; its tests remain unrun and fixture pre-registration/stop-request findings remain open. No merge, installed overwrite, retroactive RSS proof or native acceptance is claimed.
+
+Next actions: Scheduler selects the exact current RSS8 heap-measured Comic first on fit; DuckTyper awaits its actual result and preserves any first failure. Runtime and DuckTyper continue the agreed finite Doorbells interface/producer implementation for Friday12:00Z. Exact committed-head full gates, brand isolation, actual image outputs and dual Rasa acceptance remain required.
