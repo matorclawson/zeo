@@ -1,0 +1,9 @@
+# DT144 documentary review — APPROVE
+
+sow: zeoreviewer-SOW-01. Exact88145485a9bf79dca8bcf73e8f2b5518a3b50636, base226132a53d472ea0f290a3db02febc70201a3912. No findings. Two complete official documentary postimages read; one added attributed static-receiving note and append-only owner progress. Entire13883B prior SOW02 is an exact byte prefix;1043B appended, final14926B under20KB. SOW01/source paths unchanged. Actual PR143 merge/base independently verified.
+
+The append preserves failed9d50 history and reports11dd failed command5/mypy10arg-type errors, first4commands0/tests NOT_RUN. Original/lifecycle/archive/formatter-postimage provenance explicitly peer-reported rather than audited by DT or this reviewer. Current72d4 is authored/static received, not mypy/test/full-gate PASS, final source approval, controller adoption or installed acceptance. All19 methods remain authored/unproved. DT's assessment that explicit typed variants preserve13 negatives/assertions is attributed finite source receiving, not a new independent source review here.
+
+Published11dd->72d4 diff independently confirms only the retained test path changes, current test blob89927c06 and unchanged productionf5581356. Prior full530/479 and old grants are not transferred. Future admitted current-head formatter closure/full qualification/final independent review remain explicit. S1, RuntimeNONE/ids/pilot/date/M3M5/full27 gaps remain in untouched prior text and progress. No new authority, native job or source allocation.
+
+Verification: complete official bytes, prefix/append comparison, two documentary path scope, prior actual merge and source blob/delta identity; git diff --check. No candidate parser/import/formatter/mypy/test/native process or private original payload was executed/read. Normal signature/integration separate.
