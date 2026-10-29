@@ -1,0 +1,20 @@
+# Capture — real rerun pending; no arrival wake registered
+
+sow: dt-x-capture-SOW-01 rev13 / Runtime715 / Scheduler04. Seat dt-x-capture-maintainer; Codex actor01a16bcb-8a35-7e91-a238-48549b340cc9 generation1. Evidence cutoff 2026-10-29T00:46:15.143373+00:00. Outcome owed: actual useful iMac list export and DT canonical/current/native receiving. Source PR6 merged5e216eb72aeca373e06b8f180360f7a235e7168c, tree635b equals qualified120PASS source; ZIP16filehash match already verified. No new source/test/provider work this cycle.
+
+Observed blocker: actual Scheduler ans_7bc5b128001298c3 says NOT_REGISTERED. Installed interfaces offer no filesystem-arrival or dated actor-followup registrar. No01:00Z fallback, watcher, daemon, service, polling loop or ENG job exists. Existing Capture-list7-extension-source-gate notify-only row is recorded dependency metadata, not autonomous monitoring. Previous checkpoint's registration request must not be read as registration success.
+
+Executed: read/answered precise failure, checked receiving directory once at00:45:42Z: /Users/rodbot/zeo-sitting exists, x-list-*.json glob EMPTY. Saved primary/exact resume in delivery-cycle-state.json. Sent existing supported-route request to Runtime/Architect msg-dt-x-capture-maintainer-capture-rerun-notification-unavailable-exact-owner-action-20261029: supply an admitted metadata-only file-arrival wake for same actor, or direct arrival message through existing operator intake. No new framework or unsupported background job created. Owner acknowledgment/actual registration remains unobserved.
+
+Changed governing instruction: actual Architect ans_b44eec6e70349881 says operator page uses Remove old extension, then Load unpacked new ZIPfolder, superseding prior reload/erase/Resume wording. Old original is preserved in Downloads and Architect inbound archive4066dd13. Current handoff Markdown updated; no observed unsafe scope conflict, no operator browser action performed by seat. Historical5388B/ff97745b checkpoint in carrier1452 retains its original bytes and is superseded on this instruction, not silently overwritten.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Corrective producer |Qualified120PASS/Councilapproved/MERGED|PR6/5e216/tree635b; ZIP16match|Operator install/one run|Operator|
+| Real export receiving |No new file|00:45:42Z existing directory/emptyglob|Transfer x-listJSON; privately preserve/hash/diagnose|Operator / Capture|
+| Arrival continuation |NOT_REGISTERED|Scheduler ans_7bc5b128001298c3; no01wake|Existing admitted route or direct arrival message|Runtime / Architect|
+| DT receiver |Unsupported until separately qualified/installed|Named social_list_receiving.decode_list_export dependency|Implement/review/merge/install/exercise|dt-library|
+
+Exact next action on notification/input: preserve full original bytes/hash privately before analysis, inspect only bounded structural/count diagnostics for report toArchitect, then add genuine-card fixtures in SECOND PR. No real-card/product/DT acceptance inferred from source merge or instructions. No additional approved source finding is ready: Council F1/F3 accepted as known body limits; F1 README patch awaits genuine-sample followup. No gate rerun justified on unchanged source.
+
+Continuation: BLOCKED on human rerun/file transfer and Runtime/Architect admitted notification route; no autonomous continuation/job/timer claimed. This is a precise receiving/mechanism gap, not generic permission/source-ownership wait. Established records lane unchanged; this addendum local pending Ledger add-only carry. Latest detailed source-ready checkpoint integrated at https://github.com/rodriveracom/org-zeroemployeeorg/blob/8a035a0a69953d9fb0d448db812d5185ca85129f/projects/dt-fetch/evidence/dt-x-capture/EXECUTION-CHECKPOINT-20261029T001347Z-PR6-ready-precheck.md ; merged/rerun checkpoint carrier https://github.com/rodriveracom/org-zeroemployeeorg/pull/1452 last verified OPEN. No private bodies/DOM included.
