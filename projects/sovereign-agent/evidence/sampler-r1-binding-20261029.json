@@ -1,0 +1,83 @@
+{
+  "sow": "sovereign-agent-SOW-01 rev11",
+  "state": "PROPOSED_NOT_ADOPTED_NOT_SELECTED_UNEXECUTED",
+  "owning_receiver": "zeo-rt / Runtime715",
+  "phase_root": "/Users/rodbot/zeo/seat-gates/sovereign-agent-maintainer/artifacts/du-sampler-r1-20261029",
+  "controller_source_sha256": "0b80dd0a4e703990efce8cf231dd59c91794aad75173c1f89f1e8785fa916685",
+  "reviewed_standalone_fixture_sha256": "5a91e43f1e78bf3153d7e038aacf1ce90efcb1a824de1dc854eae912f2151461",
+  "bound_fixture_sha256": "aac55cfbfe17558b227d790a53f1cbf7c44191d876ce8f9febe3c97e0c3fb566",
+  "python": {
+    "path": "/Users/rodbot/zeo/seat-gates/sovereign-agent-maintainer/cache/python/cpython-3.12.12-macos-aarch64-none/bin/python3.12",
+    "sha256": "53f52d41906f7ce9d371676e43a41a2922f49828508e1aec25c3ecb06c032576"
+  },
+  "selection_binding": {
+    "dispatch": "REQUIRED_FROM_SCHEDULER_NOT_ISSUED",
+    "earliest_start": "REQUIRED",
+    "start_before": "REQUIRED",
+    "max_end": "REQUIRED",
+    "load_below": "REQUIRED",
+    "whole_seconds": 60,
+    "work_seconds": 15,
+    "T0": "owning outside caller actual entry before phase preparation",
+    "E": "T0+60, immutable common epoch; actual T0+60<=selection max_end",
+    "minimum_reclaimable_memory": "256MiB phase plus current peer reservations and headroom; current Scheduler fit required",
+    "disk": "fresh phase64MiB plus existing retained own-prefix charge, do not silently release oldscratch"
+  },
+  "R1": {
+    "watchdog_argv": [
+      "/Users/rodbot/zeo/seat-gates/sovereign-agent-maintainer/cache/python/cpython-3.12.12-macos-aarch64-none/bin/python3.12",
+      "/Users/rodbot/zeo/seat-gates/sovereign-agent-maintainer/artifacts/du-sampler-r1-20261029/gate-watchdog.py",
+      "/Users/rodbot/zeo/seat-gates/sovereign-agent-maintainer/artifacts/du-sampler-r1-20261029",
+      "{E}"
+    ],
+    "launcher_argv": [
+      "/Users/rodbot/zeo/seat-gates/sovereign-agent-maintainer/cache/python/cpython-3.12.12-macos-aarch64-none/bin/python3.12",
+      "/Users/rodbot/zeo/seat-gates/sovereign-agent-maintainer/artifacts/du-sampler-r1-20261029/gate-bounded.py",
+      "/Users/rodbot/zeo/seat-gates/sovereign-agent-maintainer/artifacts/du-sampler-r1-20261029",
+      "--deadline-epoch",
+      "{E}",
+      "--grace",
+      "5",
+      "--reserve",
+      "40",
+      "--rss-mib",
+      "256",
+      "--disk-mib",
+      "64",
+      "--log-bytes",
+      "2097152",
+      "--poll",
+      "0.2",
+      "--watchdog-ready-timeout",
+      "5",
+      "--cmd",
+      "/usr/bin/nice",
+      "-n",
+      "19",
+      "/bin/bash",
+      "/Users/rodbot/zeo/seat-gates/sovereign-agent-maintainer/artifacts/du-sampler-r1-20261029/sampler-command.sh"
+    ],
+    "order": "watchdog FIRST, same E, freshW1 directory; ready handshake mandatory before command",
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "PYTHONOPTIMIZE": "0",
+      "PATH": "/usr/bin:/bin:/usr/sbin:/sbin"
+    },
+    "ceilings": "existing R1 sampled ceilings, not kernel quotas; inherited R1 numeric-id/setsid/readiness limitations preserved"
+  },
+  "owning_caller_requirements": [
+    "Use existing adopted Root outside caller/selection ingress; no new generic runner, private database or direct actor lifecycle workaround.",
+    "Validate exact selection/current restrictions/capacity and all source/fixture/control/tool pins; reject stale or unknown inputs before effect.",
+    "Start one commonE before any actual prepare/copy/mkdir/import; no E reset for watchdog/launcher/collector. Root must identify/adopt its actual bounded caller source before admission.",
+    "Refuse preexisting phase or result, symlink/foreign/nonprivate parent, stale pid/pgid/marker/ready/receipt/fired state. Never delete original namespaces to make room.",
+    "Copy only sealed files into the fresh phase with private modes; prep and transfers consume original60. Keep materialization bound by the existing outside-caller deadline.",
+    "Launch watchdog FIRST in separate control session, wait positive readiness through unchanged launcher timeout5; child command creates only phase/tmp.",
+    "Join actual launcher and watchdog beforeE; record each exit independently, check gate result15 cases PASS plus source hash; R1 receipt final_exit/gate_exit0, drainclean, TMPremoved, archivewritten, done/freshready, no watchdogfired.",
+    "Record beforeE process/group/cwd/TMP/result/log/archive/source/fixture/pin readback within sameE using the actual adopted caller. Unknown custody -> hold, retainTMP, no auto replay or foreignsignal.",
+    "Bound any crosshost collection/final readback under sameE; refuse late observation rather than claim grace. Collect sampler-result separately plus R1 archive; guard total64MiB and log2MiB.",
+    "Do not count payload rc or fixture workclock as wholephase control. R1 mechanical PASS alone is not research competence, deployment, or oldHOLD reversal."
+  ],
+  "explicit_non_goals": [
+    "No README, provider/network/download/model, experiment, productsource/lock rewrite, genericR1 helper mutation, custody-algorithm repair, oldscratch cleanup or secondcoldattempt."
+  ]
+}
