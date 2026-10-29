@@ -1,0 +1,122 @@
+{
+  "head": "6417844fb7461b6d41eb8d879fb9fb25f81cbe3f",
+  "manifest_sha256": "74f12a827cd1215d9dfa5a098c4622425f62af3b2e7e511c1dff62118ae02b87",
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 19,
+      "sha256": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793"
+    },
+    {
+      "path": "OPERATING-BINDING.json",
+      "bytes": 3885,
+      "sha256": "e9ca81c40af017ad071e40a15369ecf836658662a1965af6063a91d23670795e"
+    },
+    {
+      "path": "QUALIFICATION-CONTROLS.json",
+      "bytes": 1279,
+      "sha256": "daae43246083fe8ba800fe3e5075d6ff604c4c9afcb715d6171dc365bd7d838a"
+    },
+    {
+      "path": "README.md",
+      "bytes": 2867,
+      "sha256": "8752a993aec5fa3d6c5ddf7708dd1d35ae03fcdf5cddffad81fa801cc49210f3"
+    },
+    {
+      "path": "inputs/sampler-source-r2.py",
+      "bytes": 23745,
+      "sha256": "0b80dd0a4e703990efce8cf231dd59c91794aad75173c1f89f1e8785fa916685"
+    },
+    {
+      "path": "inputs/verify-du-sampler-bound.py",
+      "bytes": 7339,
+      "sha256": "aac55cfbfe17558b227d790a53f1cbf7c44191d876ce8f9febe3c97e0c3fb566"
+    },
+    {
+      "path": "patches/sampler-driver.py.diff",
+      "bytes": 20400,
+      "sha256": "7ebd41e805a4ae8276359be4b38286f8d8ec945ebba71bbdec6f0c2b99ef5f1c"
+    },
+    {
+      "path": "patches/sampler-outer.py.diff",
+      "bytes": 23321,
+      "sha256": "e1ff3d5bca69a680d0d628c5f3a5ce319f6f73b7aacbf75c83b1a09d99b2644d"
+    },
+    {
+      "path": "patches/sampler-recipe.sh.diff",
+      "bytes": 4455,
+      "sha256": "a75509c001f4ab716ed219b13cfe1bcc06a9c4ca12d8350365b8a8e5d3081d7c"
+    },
+    {
+      "path": "sampler-command.sh",
+      "bytes": 680,
+      "sha256": "7da803b80e9f29b150b1a9a0a9c56cb93032bb933821a6e43f9e93c45d95ddee"
+    },
+    {
+      "path": "sampler-driver.py",
+      "bytes": 15277,
+      "sha256": "5b6f2c3f15414571c9a9d8d75149aea8b20761a3e893b2288a37bc4e10825cf3"
+    },
+    {
+      "path": "sampler-outer.py",
+      "bytes": 16120,
+      "sha256": "96b8bf4afd26482a35a0364ad1d33cd222beaf410385f76c473c06754782209f"
+    },
+    {
+      "path": "sampler-recipe.sh",
+      "bytes": 1503,
+      "sha256": "292283435d398334bfd7324b950f9200c68cfbf153c0c72484cce7d979056378"
+    }
+  ],
+  "baselines": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-rt/capture-list27fc-ONE300-20261028/capture-outer-v1.py",
+      "bytes": 6658,
+      "sha256": "435dc99e318a7d33a872e0c233fde795de8559b10255720c714e491b1f128b20",
+      "status": "COPYING_SOURCE_ONLY_DO_NOT_INVOKE"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-rt/capture-list27fc-ONE300-20261028/capture-recipe-v1.sh",
+      "bytes": 2853,
+      "sha256": "5d4ab245620ec05081b5d0a3239ae87ff2279ca4f48009b601e2f070c09b78aa",
+      "status": "COPYING_SOURCE_ONLY_DO_NOT_INVOKE"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-rt/capture-list27fc-ONE300-20261028/capture-driver-v1.py",
+      "bytes": 4655,
+      "sha256": "34aa1a530589374f1680ba04681429a381580df2f29c52bf795c808b1360c3b4",
+      "status": "COPYING_SOURCE_ONLY_DO_NOT_INVOKE"
+    }
+  ],
+  "bundle_sha256": "10af3d90ca1e405c4775f0a0e3e6315548b9421fe338e8fd32052570c7c6309d",
+  "clean": true,
+  "sow": "zeoreviewer-SOW-01",
+  "observed_at": "2026-10-29T16:35:51Z",
+  "disposition": "CHANGES_SOURCE_ONLY_NOT_ADOPTED_NOT_SELECTED_UNEXECUTED",
+  "findings": [
+    {
+      "id": "SOV641-BOOTSTRAP-EXPIRY-01",
+      "severity": "MEDIUM",
+      "path": "sampler-recipe.sh",
+      "line": 11,
+      "related": [
+        "sampler-driver.py:283-290",
+        "sampler-outer.py:7-11,315-327"
+      ],
+      "text": "Independent expiry is armed only after Python startup/source parse and early imports; remote driver is streamed to python - before any remote guard exists. A stalled remote source read/startup/import precedes arm_fixed_expiry and can outlive commonE; killing local SSH is not positive remote drain. Outer T0 likewise starts after its early imports. Existing Root protected invocation must arm independent commonE expiry before the unguarded startup/streaming boundary, or supply an explicitly adopted earlier bounded bootstrap covering it. Qualify a stall before the remote first statement, not only during later recipe/finalizer."
+    },
+    {
+      "id": "SOV641-EXPIRY-LOSS-02",
+      "severity": "MEDIUM",
+      "path": "sampler-outer.py",
+      "line": 114,
+      "related": [
+        "sampler-driver.py:245-267"
+      ],
+      "text": "Timer readiness is checked once. local_members treats any observed TIMER_PID as sufficient, including a defunct timer, and excludes it from remaining members; remote success path has no timer liveness check. After expiry child death, parent can continue to pending-PASS/F and enter blocking fsync/stdout with no independent expiry. F pipe is not a child-liveness receipt. Define fail-closed expiry-loss handling under an independently held Root/transport deadline and reject completion on exited/zombie/missing expiry; add a kill-expiry-before-finalizer control on both sides."
+    }
+  ],
+  "execution": "Only inert text/JSON/Git/file hashes; no Python parser/import/compiler/helper/fixture/transport/timer or native job executed",
+  "authority": "Copying baseline authority peer-cited Rootans_f5c15d86371621a3; no Root adoption, current selection, oldHOLD clearance, cleanup or spend reset inferred",
+  "primary_source": "https://docs.python.org/3.12/using/cmdline.html#interface-options"
+}
