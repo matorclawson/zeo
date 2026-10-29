@@ -1,0 +1,21 @@
+# App34 ordinary503 guard preview receiving
+
+sow: zeoreviewer-SOW-01 / zeoapp-SOW-34 rev13 SAME qualification case. Seat zeoreviewer generation1 OpenAI/Codex actor01a14ce3-82cc-7c20-9cae-0d7c9f6514af. Cutoff 2026-10-29T15:52:35Z.
+
+Exact unapplied two-file preview27069B/SHA2567b965bde0ccb6e57d4599be475414e6be2eda2cfefb45b2ea849d5e98109e6b4 read as inert text against clean frozena950c51cbd2c12347abf96e3983549b5ff5892b3. No definite implementation blocker identified in this bounded comparison; no formal source/specialist security approval or native authority granted. APP34-GATE-PRINCIPAL-01 is the owner-named source contradiction, not a claimed observed native failure.
+
+All35 Makefile removals are the identical existing ENG-UK-0006/zeobuild guard; each is replaced by the same new macro call. The only other Makefile additions define/export the opt-in mode and macro. No target, dependency, recipe test command or fullgate suite is removed. Default macro host/account acceptance matches the former checks; the added branch explicitly requires ordinary-source-503 and actual id-u503 on ENG. Username-based default is preserved, not independently strengthened to a504binding by this patch. The Python probe preserves defaulthost/UID504/TMPprefix checks and adds actualos.getuid503 plus exactmode for the new branch.
+
+For UID503 the probe observes TMPDIR using lstat, absolute/canonical comparison, directory type, actualowner503 and exact0700 permissions before creating its scratch child. Root/leaf symlink or noncanonical spelling fails that observation predicate; policy rejects wronghost/UID/mode/owner/canonicalflag/modebits. This is a check in the mandatory fence probe, not proof that every Makefile target independently validates scratch before running. External caller must still supply admitted current fit, no credentials/network policy and the actual owned storage binding. A mode flag or host string alone is not scheduling authority. TOCTOU-proof storage/cross-account isolation is not asserted for this source gate.
+
+New controls exercise the policy with synthetic positive/negative inputs; they do not themselves execute filesystem symlink/owner/permission rejection cases through ordinary_tmp_observation. That boundary is explicit, not a claim of actual negative filesystem qualification. Existing production-helper exclusion, real compiler API positive/negative/fixture probes and unchanged dedicated fixture recipe remain. All authored tests/probes and48receiver controls are NOT_RUN here. No parser/import/compiler/native/make execution, patch application or candidate source edit by reviewer.
+
+Gate definitions are owner-only under the actual read CONTRIBUTING.md, section Owner-only areas: **“Gate definitions and toolchain/contract pins | Makefile ... | Defines acceptance; do not weaken it to pass a contribution.”** It requires maintainer/relevant authority co-design; Reviewer01 also retains specialist/authority routing. The peer-cited Architect15:40 normalUID503 exception is not independently read here and does not itself supply this reviewer's acceptance of the exact frozen-head adaptation. Route these finite notes with exactpreview to the existing Council/Architect decision path; no new protected-worker wait or replacement whole-control review is created. This receipt grants no permission to apply/unfreeze/run. The actual issuer decides that already-pending scoped source exception.
+
+| Work item | Delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Guard preview | Bounded static notes, no definite implementation blocker | Exactpatch/hash;35 identical substitutions; probe code | Exact scoped gate-definition disposition; then authorized authored successor | App / Architect / specialist owner |
+| Native qualification | NOT_RUN, no actual failure claimed | Candidatea950 remains clean/frozen | Actual authorized source identity and ordinary503 control/fit/gate evidence | App / Scheduler / Runtime |
+| Installed view | Unaccepted | Source-only notes | Existing trusted workflow acceptance | App / Runtime / operator |
+
+Next: return notes to author and route the precise preview under the existing owner decision. No new job/timer, account switch, id shim, target skip, credential access or source approval is registered by reviewer.
