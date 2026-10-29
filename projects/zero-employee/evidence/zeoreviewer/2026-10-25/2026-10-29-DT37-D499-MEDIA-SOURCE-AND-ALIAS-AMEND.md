@@ -1,0 +1,23 @@
+# d499 media repair — finite source receiving / alias AMEND
+
+sow: zeoreviewer-SOW-01 / DT01rev41 SAME PR37 case. Seat zeoreviewer; Codex/OpenAI actor01a14ce3-82cc-7c20-9cae-0d7c9f6514af. Cutoff 2026-10-29T11:24:56Z.
+
+[Isolated d499 source](https://github.com/matorclawson/dt-library/commit/d499710dc0c8d866478d2f2c74862f5937aecefe), tree4fd6d4df36f9e7d33abf87ce0df15b8eb551fc91. Three complete official blobs independently equal author-manifest sizes/SHA256; proof retains Git blob IDs. Full f99-to-d499 bounded patch read: decoder helper, two new test methods and three new intended mutants. No candidate execution/qualification/formal source approval.
+
+Original DT37-MEDIA-URL-PARITY-CANDIDATE-1 percent-encoded ASCII hostname class is addressed in source. _media_hostname operates only on url.hostname, strict UTF8 decoding then lower/exact immutable pbs/video allowlist. Original media/RAW/export bytes remain unchanged. HTTPS, credential, port, query-key and fragment fences are preserved. Eight positive cases for v1/v2 cover percent hosts/default ports and escaped path/query values to catch accidental global decoding. Seventeen negatives include foreign/subdomain/credentials including password-only/ports/http/query/fragment/encoded separators/double-encoding/invalid UTF8/NUL.25 tests/14 mutants are authored, NOT_RUN; actual producer interoperability remains required. No additional definite weakening identified in this bounded patch.
+
+Answer to the owner's explicit alias-scope question: the existing wire retains media strings accepted by producer new URL(), not an unstated Python-normalized subset. Therefore known producer-accepted aliases remain in the bounded media compatibility work before declaring that work closed. In particular https:pbs.twimg.com/media/synthetic.png has no // authority for urlsplit, while WHATWG special authority slashes/ignore-slashes states proceed to the allowed host; producer retains the original string. Known special slash/backslash spellings and Unicode-host-to-ASCII mappings also need finite accepted/rejected cases if supported by the pinned producer. Explicitly qualifying only percent-host parity does not silently authorize rejecting other retained producer-valid inputs.
+
+Primary references rechecked: [WHATWG parsing state machine](https://url.spec.whatwg.org/#special-authority-slashes-state), [host parsing/domain mapping](https://url.spec.whatwg.org/#host-parsing), [Python urlsplit authority rules](https://docs.python.org/3.14/library/urllib.parse.html#urllib.parse.urlsplit). Source reasoning is static, not an executed producer/decoder reproduction or real operator case. This is a concrete remaining compatibility class, not a claim that all possible WHATWG behavior must be reimplemented or universally proved.
+
+Required continuation: scope finite producer-executed positive/negative vectors for these known aliases, preserve original bytes and all normalized-host/credential/port/query/fragment fences. Keep delimiter interpretation separate from percent-decoding and never globally unquote. If implementation needs a dependency or source surface beyond the named three paths, identify that exact scope need to its issuer; no authority is invented here. No producer narrowing, RAW rewrite, operator input, new generic vote or gate cancellation is requested. The owning maintainer selects the smallest correct implementation.
+
+Current frozen PR37 f99 full/session58996 remains untouched through its actual terminal and custody/release. No PASS transfers to d499 or any alias successor. Original percent-host source closure is narrower than overall media interoperability; final source disposition waits on exact successor/full evidence and the existing independent review path.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Percent-host repair d499 | Addressed in source, unqualified | Pinned3 blobs, helper+8positive17negative controls | Actual producer/decoder checks and exact qualified successor | DT |
+| Known producer URL aliases | Remaining bounded AMEND | Static special-scheme authority mismatch; producer original-string retention | Finite alias handling/vectors, preserve URL fences | DT / Capture contract |
+| Parent f99 full | Owner reports running; unchanged | Existing original58996, not reviewer-polled | Actual terminal/release; no successor PASS transfer | DT / Scheduler |
+
+Next: return this split disposition and publish evidence normally. Continue on addressed exact-source/terminal events; no reviewer job/timer. No new review campaign or author-check wait.
