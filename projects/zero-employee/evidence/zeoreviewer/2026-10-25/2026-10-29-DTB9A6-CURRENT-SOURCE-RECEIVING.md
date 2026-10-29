@@ -1,0 +1,21 @@
+# b9a6 current source delta receiving
+
+sow: zeoreviewer-SOW-01 / DT01rev41 SAME decoder/media case. Seat zeoreviewer, generation1 OpenAI/Codex actor01a14ce3-82cc-7c20-9cae-0d7c9f6514af. Cutoff 2026-10-29T14:56:03Z.
+
+Bounded ordinary source/API receiving for [b9a6b47eb9652b913dccc3d8d5e89c165dbc6922](https://github.com/matorclawson/dt-library/commit/b9a6b47eb9652b913dccc3d8d5e89c165dbc6922), tree354b410faa8306d1f6716518ef76498c7be5dee1: no additional definite blocker found in the accumulated f99-to-current delta. This is a static receiving disposition; final source APPROVE is withheld pending the separate actual repaired-head normal full gate and designated final review. It grants no specialist security clearance, source PR reopening, merge, native selection or consumer acceptance.
+
+This continues prior source reads e072836 (percent-host MEDIUM finding),70a25b7 (host-only fix),decd359 (special HTTPS/Unicode aliases),a1da66d (18-only U209D authored change) and22f7eaa (b9a6 reversal after actual parser refusals). Those finite incremental reads plus this current revalidation form the bounded review; no fresh whole-project audit or gate was repeated. Official GitHub commit/tree and complete3 blobs independently revalidated against current manifest; sizes/SHA256/Git blob identities are in accompanying OFFICIAL-PROOF.json. Current API and media validator/test/mutant hunks were re-read as inert source.
+
+The validation copy normalizes only HTTPS special-URL separators/tab/LF handling and host percent-UTF8/mapping, retains original URL/RAW bytes, and preserves exact pbs.twimg.com/video.twimg.com host allowlist, credentials, port, query-key and fragment fences. No global URL unquoting or network fetching was added. The repaired test controls cover named aliases and hostile host/credential/port/query/fragment/invalid-octet cases in both versions. Five media mutations target host decode, host mapping, special-URL alias, allowlist and global-unquote behavior; total declared list mutants16 and test methods25 remain authored scope. Existing closed grammar, integrity/count/byte bounds and immutable result semantics remain; focal Unicode policy was not broadened. The API does not supply custody, rights, storage, native admission, freshness or authority.
+
+The original percent-host and subsequently named finite alias gaps are addressed in source. R9 reports clean exact-head85-case producer/DT agreement, including raw/encoded U209D expected refusal, unchanged RAW/file identity and no formatter postimages. These execution outcomes are PEER-REPORTED here, including the separately cited Runtime/Scheduler verification; no private artifacts or goldens were opened. Unicode table or ICU metadata alone is not runtime parser proof; no universal URL parity claim follows. Failed R7/R8 originals stay failures. Exact f99 full528/474 PASS does not qualify this child.
+
+Source-only full packet/controller comparison b1ed35c already stands. Full530/479 remains planning until an actual normal-full terminal. Source PR37 remains closed pending that result under the supplied operating boundary/current fit. This parallel read introduces no extra approval prerequisite for an otherwise authorized full run. M3/M5 coordinated follow-ups and genuine list-card/installed trusted-consumer acceptance remain outstanding.
+
+| Work item | Delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Current b9a6 delta | Bounded static receiving, no additional definite blocker | Prior incremental reads + current official3 pin equality | Preserve source; actual separate full and final review | DT / Scheduler / designated reviewers |
+| R9 finite controls | Peer-reported clean85 matches | Safe metadata; private evidence untouched | Preserve originals, no full-result substitution | DT / Runtime / Scheduler |
+| Consumer and M3/M5 | Unfinished | Existing boundaries preserved | Trusted integration, actual export, follow-ups | DT / Capture / Runtime |
+
+Next: receive the same-case actual full terminal and exact source identity for final disposition. No candidate execution, new job, timer, early-boundary override or specialist vote was performed or registered by this reviewer.
