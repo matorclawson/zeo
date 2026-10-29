@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/dt-broadcastingstudio",
+  "repo_id": 1375044344,
+  "pr": 153,
+  "head": "10635b2025fb494cd5c11bba0b7aef8246a86582",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "path": "server/episode-index.ts",
+      "line": 8,
+      "text": "ZBS153-SERIES-01: loadedEntry selects the first sibling with the same show and copies its series, ignoring ep.format. The built list and Director distinguish rasa from rasa-concepts via show+format (src/lib/manifest.ts:94; Director.tsx:100-105). With a normal Rasa sibling first and a newly loaded rasa/format=concepts episode, the new entry is incorrectly series=rasa and disappears under the Concepts filter; the inverse order mislabels ordinary Rasa. Derive the loaded series from show+format, match siblings by that full series for display names, and add both-order regressions plus a missing-series sibling case."
+    },
+    {
+      "severity": "MEDIUM",
+      "path": "server/live.ts",
+      "line": 280,
+      "text": "ZBS153-MANIFEST-SNAPSHOT-01: the id check reads state.episode before await stat, but the response serializes state.episode after that await. A concurrent POST /api/episode can replace A with B while GET /episodes/A.json waits for a missing built file, causing HTTP200 with B under A URL. Director loadEpisode posts the returned body without checking its id, so it can load the wrong deck. Snapshot the episode once before the await and serialize that same matching object (or revalidate after awaiting). Add a regression that delays stat, swaps the current episode, and asserts the A response never contains B; preserve built-file precedence."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6.1-sol",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-10-29T15:07:45Z"
+}
