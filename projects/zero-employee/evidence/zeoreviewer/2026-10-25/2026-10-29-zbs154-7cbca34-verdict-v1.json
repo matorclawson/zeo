@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/dt-broadcastingstudio",
+  "repo_id": 1375044344,
+  "pr": 154,
+  "head": "7cbca346fc2f0ed57a348b945c36fcbc4237921f",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "path": "server/publish/routes.ts",
+      "line": 86,
+      "text": "ZBS154-CAPTURED-LIMITS-01: stageProblems validates sizes from statSync during prepare, but prepare then awaits store.list, other batch items are prepared, and store.create later re-stats and hashes each mutable pathname (jobs.ts:59-74). A thumbnail/video/caption can be replaced or grow after passing this check; create captures the new oversized file and persists a job without rerunning limits against those captured FileRefs. Enforce the limits on the actual captured references before any job is persisted, retaining all-or-nothing batch validation. Add a route/store regression that changes a valid thumbnail to >2MiB between prepare and capture and asserts no job is written. This needs no implementation of the separately planned transport staging feature."
+    },
+    {
+      "severity": "LOW",
+      "path": "server/publish/prestage.ts",
+      "line": 27,
+      "text": "ZBS154-CASE-MIME-02: the new validator lowercases extensions and explicitly tests a.PNG as accepted, but prepare still assigns thumbnail MIME with case-sensitive endsWith(.png), so that accepted PNG is written as image/jpeg (routes.ts:97). Uppercase .VTT has the corresponding text/vtt vs application/x-subrip mismatch at98. Normalize extension once for validation and FileRef MIME, and test the actual route-created job for uppercase accepted paths. This integration mismatch already exists in the unchanged downstream mapping; it is now an explicit accepted value in the new checks."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6.1-sol",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-10-29T16:49:22Z"
+}
