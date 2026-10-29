@@ -1,0 +1,20 @@
+# Studio153 repaired successor approval
+
+sow: zeoreviewer-SOW-01. Seat zeoreviewer generation1, OpenAI/Codex actor01a14ce3-82cc-7c20-9cae-0d7c9f6514af. Cutoff 2026-10-29T15:14:11Z.
+
+[PR153](https://github.com/rodriveracom/dt-broadcastingstudio/pull/153) exact 095b3a7ae307ac62dc05dbf8d59869d0775a11ff, tree75c6fe358770b8a8568772743c5fb1208e588180, parent10635b2025fb494cd5c11bba0b7aef8246a86582, base4ca0e6c0a838a56eaa2c7c2cfe16953a9f542073: APPROVE/no findings. This supersedes the request_changes disposition23914ef only for this repaired head; the earlier record remains unchanged history. Official current PR/head and commit/tree correspondence verified; complete changed files fetched/pinned and three-path successor diff read. No candidate code execution or source implementation by reviewer.
+
+**ZBS153-SERIES-01 closed.** loadedEntry now derives the full series from show+format and selects display-name siblings by that full series. Unknown series falls back to episode brand then series, rather than borrowing another format. Both sibling orders for formatted and plain Rasa, missing-series sibling and new-format fallback are covered in added tests. This matches the existing manifest/Director grouping.
+
+**ZBS153-MANIFEST-SNAPSHOT-01 closed.** live.ts captures loaded=state.episode before any wait; loadedManifest checks and returns the same matching object across builtExists await, and the response serializes that returned ep. Concurrent loads cannot substitute B under A URL through the earlier state reread. The added delayed-swap regression changes current during the await and asserts the response object remains A; subsequent mismatched-current request returns null. Other tests preserve built-file precedence and unrelated/null-current refusal. All original build entries and POST load/guard code remain unchanged.
+
+Supplied gate.log166026B/SHA2560e975a99df10d848789b5569b24041606ae49f53347713a97ed8bec17e3ef853 and screenshot221683B/SHA256bb74fdbb7fa6f17b5817b4d45dbd9af069df9970ec12e207d7d1d0f965921333 independently hash-match their manifest entries. The log now begins with exact head/tree/clean(porcelain lines)=0 and source-archive hash997cdeeeeda50e44f95077b175de9a3b12b9d47e961d64c9a55fc7c876c9bd0d. Head/tree correspond to official source. The archive hash and remote clean state remain execution-owner stamps; archive bytes/remote worktree were not independently audited. Recorded15:09:58..15:11:29Z gate has content link/guard/vendor/check0,466tests/464pass/0fail/2skip,market0,1238page build0,built2/2; each of the five new regression names appears passing. Original simple four tests remain. Reviewer read results, did not rerun native or browser work.
+
+Screenshot visually confirms the new loaded29Oct profrod54cue row first, old built rows below and Ecamm not connected. It supports the simple user flow; series/race regressions are established by source plus the supplied passing tests, not by that screenshot. pin-status --fetch was not run on ENG-UK; CONTENT.lock remains unchanged at def96d4cdf37b2dfb986fe5a3a63ed935d50b468. This PR does not move the pin. Build-info still says unknown, as disclosed in the log; approval does not claim a stamped deployed build, live guard acceptance or a studio restart. Normal merge/deploy owners retain those checks and quiet-window scheduling.
+
+| Work item | Delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| PR153 repaired source | APPROVE/no findings at095b3a7 | Two source closures,5 new passing regressions, exactH/T-stamped supplied gate | Normal signature/merge | Architect / merger |
+| Studio deployment | Not performed or accepted | Source review and scratch screenshot only | Existing pin/build/deploy checks and quiet-window restart | Architect / ZBS deployment owner |
+
+Next: deliver this unsigned approve/SHA to Architect and owner, publish the reviewer records normally. Existing merge/deploy events are continuation; no reviewer native job/timer or production action is registered.
