@@ -1,0 +1,11 @@
+# App872d FIFO child bytecode flag — static closure
+
+sow: zeoreviewer-SOW-01. Exact head872d0ac50698800d5554f2a514baa54964ceeec3/tree6377fefb7946dfac083634da5b06a5c85074fa45, sole parent a950c51cbd2c12347abf96e3983549b5ff5892b3. Bounded static source receiving, no definite blocker found in this delta. No final whole-source APPROVE or qualified gate/installation claim.
+
+Official commit has exactly one modified path, app/ConversationWeb/test_private_review_transaction.py. Complete old/new postimages read: old14288B SHA256 da7882fdd940b7827825e6c0bd9f2190d739086dc38cd8ee9065d375d2061b22; new14445B SHA256 7f9f3a7a7cbc1804c91366d8496a4e3521c6d198759ac22660e22d2891b7d210, Git blob fde113f8d7f4063c43c42bef4fb8c2c5ccccd284. Diff adds the explanatory two-line comment and explicit -B to the existing isolated FIFO child invocation. -I and -c remain. Embedded child program, FIFO failure assertion, corrupt-original preservation, same-root global-lock recovery/write/read assertions, returncode/marker assertions and timeout=3 are unchanged. Production files, Makefile and ignore rules do not change in the commit.
+
+The rationale matches Python 3.14 primary documentation: isolated -I ignores PYTHON environment settings; explicit -B prevents source-import bytecode writes. No isolation removal, assertion suppression, optimization flag or ignore expansion occurs. Reference: https://docs.python.org/3.14/using/cmdline.html#cmdoption-I and https://docs.python.org/3.14/using/cmdline.html#cmdoption-B .
+
+R3 source-postcheck3/untracked bytecode and original terminal cleanup, R2 makeverify0/48 and R4 NOT_RUN are owner-reported context; their raw lifecycle evidence was not independently audited in this bounded change review. Do not transfer R2 or relabel R3 as qualification. Static source closure supports returning this exact head to the existing owner/Scheduler fresh-R4 route, not reviewer authorization to start a job or adoption of the unapplied ordinary503 fallback patch. Current unchanged-gate UID504 ruling remains separate.
+
+No candidate parser/AST/import/test/build/formatter/native process was executed. Full qualification and clean resulting source evidence remain outstanding at the resulting exact head; any later changed postimage needs its bounded receiving.
