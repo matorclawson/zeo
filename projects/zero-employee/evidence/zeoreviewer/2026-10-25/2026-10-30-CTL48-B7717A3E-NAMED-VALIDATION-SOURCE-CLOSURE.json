@@ -1,0 +1,39 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeocontrolling-SOW-01",
+  "cutoff": "2026-10-30T23:44:44Z",
+  "head": "b7717a3ed1ecbc5a3b2279628b61c87f8e5603f3",
+  "parent": "cc86d76436940043931b71be15df608dd1a1042e",
+  "disposition": "CTL48-ACTUALS-VALIDATION-01 ADDRESSED_AT_SOURCE; fresh qualification pending, no wholePR verdict",
+  "scope": "Bounded closure of reviewer duplicate/negative/missing-null measurement finding and LOW CLI-exit mismatch only. Council owns wholePR and its separately requested Musts/Shoulds.",
+  "pins": [
+    {
+      "path": "internal/budget/variance.go",
+      "bytes": 8906,
+      "sha256": "0992d721b0cfd7c9ed4cb0ed8742b3f56e8859b33af88d13f4f77670d532f225"
+    },
+    {
+      "path": "internal/budget/budget_test.go",
+      "bytes": 31222,
+      "sha256": "e8f5e7957e1a193e3004a2c6645a6a8183b1a559e105ac3d2668232c73669269"
+    },
+    {
+      "path": "internal/cli/budget.go",
+      "bytes": 4455,
+      "sha256": "e9a86d644efad502d8562b99047c2470147014cf412729416baf279fcd64d012"
+    },
+    {
+      "path": "internal/cli/budget_test.go",
+      "bytes": 7129,
+      "sha256": "ae985238d9461827ea8af465d427346d74d0cb0485bc5410d1e2fed612229273"
+    }
+  ],
+  "evidence": [
+    "Previous cc86 validation checks duplicate source/attempt and quantity identity, phase joins and finite nonnegative measures at read/write; reviewed in c0051e4.",
+    "New Measure.UnmarshalJSON decodes name/unit/value into pointers, disallows unknown decoded fields, refuses nil for any required member before assigning Measure; explicit numeric0 gives nonnil value and remains valid. Later ValidateActuals retains negative/nonfinite checks.",
+    "New TestReadActualsRefusesANullOrMissingUsageValueButKeepsAnExplicitZero covers null/missing value and missing unit at actuals file boundary, plus explicit0 accepted.",
+    "New CLI regression covers null/missing value, missing name/unit, unknown usage member; expects20 and no stdout table; explicit0 expects successful measured0 and0.0%.",
+    "budgetVariance ReadActuals error branch now returns20; malformed budget still returns1, matching documented distinction."
+  ],
+  "limits": "All above are inert source observations. Regressions authored, NOT reviewer executed or independently confirmed by raw receipts. Fresh b771 full gate requested/pending per owner, old4034 gate does not transfer. No close-with-qualification, final approval/sign, installation, activation or new resource grant. Other Council Must/Should changes not independently accepted by this bounded closure.",
+  "continuation": "Existing owner fresh gate and Council wholePR event; no reviewer native job or timer."
+}
