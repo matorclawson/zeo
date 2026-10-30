@@ -1,0 +1,84 @@
+{
+  "sow": "zeoreviewer-SOW-01 / Agenda01rev11 owner-reported current receiving",
+  "seat": "zeoreviewer",
+  "actor": "01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "cutoff": "2026-10-30T19:56:03Z",
+  "request": "msg-zeoagenda-maintainer-agenda-shared-record-calendar-6f8ef48-static-review-20261030",
+  "source": {
+    "repo": "matorclawson/zeoagenda",
+    "head": "6f8ef481ba20d83749f395e8424aeda67a414f85",
+    "tree": "4123824abe7b4da69dd6f78777c37b7beab423ac",
+    "prior": "2c7c9d4742887497c853f7e89dc960a1c47c653f",
+    "commits": [
+      "4fbed07bbdcf46239f0eb2f477522012d379a64a",
+      "46ed2c7a40f3b89e2fab0f624f5299277a58050a",
+      "6f8ef481ba20d83749f395e8424aeda67a414f85"
+    ],
+    "files": [
+      {
+        "path": "internal/agenda/store.go",
+        "bytes": 12420,
+        "sha256": "b1efd1c6adc2ebcd514649e1739f5f321b57ff500734c94d41b05788e00c2dbd",
+        "blob": "ba7c92e00ac39f039827e1c85c8174159b3651e4"
+      },
+      {
+        "path": "internal/agenda/todo.go",
+        "bytes": 40372,
+        "sha256": "7cb5b4de0cee634c9c61f0aa4489518c7474c9c634fc14ddd0deb89e0bd1a717",
+        "blob": "9185eece0772f9e8bb855511e318109f5456a38d"
+      },
+      {
+        "path": "internal/agenda/todo_test.go",
+        "bytes": 38793,
+        "sha256": "e305ec2445c58841a49b77954cbb1c7431fad9e2a0db478490651696479ba9cd",
+        "blob": "d30a1f863309c29c66f1ec3cadc3221b673a1897"
+      }
+    ]
+  },
+  "support": [
+    {
+      "path": "internal/agenda/codec.go",
+      "bytes": 2396,
+      "sha256": "95e42e827fd53b1561f49ba8f2e0263bcc17e6f112ea442b9a5d39edd17ee925",
+      "blob": "7d7a1f09c25715c7556e01cc819b59157d98dc8e"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-rt/records-messenger-recovery-20261028/projects/zero-employee/migration/cleanup-receiving-20261025-2150/Shared-phase-record-contract-v1-20261030/source-v2/internal/phasecontract/records.go",
+      "bytes": 5769,
+      "sha256": "dfb9f79b7926732bb7e89a057258b1be3d0e31bce4a091e6ccd9bd0b469c0d74"
+    }
+  ],
+  "disposition": "SCOPED_STATIC_CHANGES_REQUIRED; NOT_A_PR_OR_FULL_SOURCE_ACCEPTANCE",
+  "findings": [
+    {
+      "id": "AGENDA6F-CANONICAL-NULLABLE-DIGEST-TYPE-01",
+      "severity": "MEDIUM",
+      "path": "internal/agenda/todo.go",
+      "line": 800,
+      "summary": "Calendar decoder accepts non-string non-null input/spec digests despite exact canonical nullable-string record contract.",
+      "counterexample": [
+        "Start with canonicalPhaseFixtureRecords, change all four record_mode values to observed as existing approval-reference tests already do; retain all required members/reasons/joins.",
+        "Change only attempt.input_digest from null to JSON number42 (similarly reservation.spec_digest can be42). No real observed data or authority is asserted by this synthetic parser example.",
+        "phaseObject retains json.RawMessage without canonical field typing; phaseHeader validates only header. The null-reason loop skips the non-null number. No later type check for input_digest or spec_digest exists outside the fixture-only null branch, which observed mode skips. Other join/time/state/quantity checks are unchanged.",
+        "ProjectPhaseCalendar can therefore return a derived view bound to the digest of an Attempt that the canonical Root Attempt.InputDigest *string contract could not decode. Exact-member checks and source-byte hashes do not establish typed canonical input."
+      ],
+      "repair": "Apply explicit nullable canonical field validation to every digest member, including non-null string type and owning-contract digest rules; null still requires its reason. Add observed-mode number/bool/object/array negatives for input_digest/spec_digest (and audit receipt_digest unknown-state branch), preserve valid string/null positives and exact source-byte digest behavior.",
+      "evidence": "Root source-v2 records.go SHA256dfb9f79b7926732bb7e89a057258b1be3d0e31bce4a091e6ccd9bd0b469c0d74 defines InputDigest/SpecDigest as *string. Exact source todo.go only checks raw null for these members in observed mode.",
+      "method": "Static counterexample only; no Go parser/compiler/test/native execution and no live authentication, approval or dispatch claim."
+    }
+  ],
+  "scope": "Exact3existing paths/3commits from2c7c9d4 to6f8ef481/tree4123824a pinned via official Git API. Complete new261line workphase/calendar implementation and432line tests/delta, store clone/read/update/persist/reopen and Principal/codec context read. Prior unrelated source not reapproved; exact tree has no AGENTS.md. Existing Agenda receiving preserved from issuedrev6/rev8 readbacks; rev11 source implementation coverage is owner-reported, no new grant or permission wait asserted.",
+  "positive_assessment": [
+    "New work/phase updates use existing cloned snapshot update, validate before persistence, immutable ID conflicts and replay no-op. Postrename directory-sync error marks writer uncertain and subsequent reads/writes refuse until explicit reopen/fsync; source tests target original record recovery, not replacement IDs. Reader returns detached cloned snapshot. New maps bounded, restored dependencies/cycles checked.",
+    "Put/Inspect enforce supplied Principal verified assurance and owner seat (or org-inspect capability for read). Principal type explicitly requires owning trusted adapter; caller-provided Seat/Assurance alone is not live authenticated owner proof. No new public handler/source transport implemented by this delta.",
+    "Calendar validates exact members with existing duplicate/depth/unknown-member codec, joined phase/budget/revision/reservation/attempt/mode, original byte digests, matching approval digest references, null reasons, timestamp order/state and measured versus estimated usage rules. These checks are parsing/join integrity, never receipt signature/approval/capacity/dispatch authentication.",
+    "Root canonical source-v2 exact records.go pin verified. Raw JSON output retains null and decimal quantity members rather than interpreting fetched data as execution; mode is a provenance claim. Existing479/etc unrelated coverage not borrowed; no canonical product adoption inferred."
+  ],
+  "coverage": "Authored tests cover work replay/memory detach/reopen/conflicts/dependencies/uncertain fsync, exact fixture/member/reference/mode/revision joins, duplicate key refusal, null/sourcebyte digest preservation, estimated usage and approval-reference/legacyalias refusal. They omit non-null wrong-typed input/spec digest cases; source cannot be accepted as exact canonical JSON on those paths yet.",
+  "qualification": {
+    "owner_report": "Only gitdiff--check0. Formatter/parser/compiler/unit/race/mutation/fullgates NOT_RUN; currentDo0/admittedvenue restriction persists.",
+    "reviewer": "No candidate Go parser/formatter/compiler/test/CLI/native/network provider/worker/browser execution. Own records diffcheck only. Source comments/tests are authored claims, not observed passing behavior."
+  },
+  "remaining": "Exact owner source fix and authored positive/negative controls, then existing admitted full exacthead gate before PR/readiness; normal owner/Council/Architect/merger path remains. No live trusted-adapter/owner authorization, installed durable migration, actual calendar provenance or user acceptance established.",
+  "method": "Read-only exact Git/text/JSON/hash and canonical source definition inspection, no private store/data/credential/RAW inspection, no source changes. Existing Messenger event only, no reviewer job/timer; no new general architecture/Council round or sourcepermissionwait."
+}
