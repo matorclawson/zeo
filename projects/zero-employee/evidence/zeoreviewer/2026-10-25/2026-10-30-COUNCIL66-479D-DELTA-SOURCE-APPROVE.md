@@ -1,0 +1,13 @@
+# Council66 successor source review: approve
+
+sow: zeoreviewer-SOW-01 / ZEOCOUNCIL-SOW-002. Existing Architect whole-PR assignment ans_e0aee9e6f499ae5d and owning Council finite delta handoff.
+
+APPROVE, no findings, source PR66 at 479dd063e687b262c9db22258297cf81cfb811df over main abbf98838c1dca273c2c4719a35a3fd3a19cede0. This combines the prior complete dbcf492e source review with the two-commit successor delta. It does not clear the owning App-coverage prerequisite or request immediate signing/install.
+
+The exact dbcf492e-to-479dd063 delta changes config seats only: zeoerp-maintainer is added on rodriveracom/zeoruntime and its alias rodriveracom/zero-employee, and profrod-ops is added beside profrod and zbs on profrodai/profrodai-resources. No seats are removed, arrays remain sorted/unique, Runtime's two names remain identical, and all repo_ids and other config fields equal the previously reviewed bytes. Official repository IDs independently match Runtime 1328057021 and resources 1346726202. The three new repository rows from dbcf492e remain unchanged.
+
+The shipped-file test updates the full config SHA256 to f59e316b8c855d6e8a519474d686a003fd8929f9d006fffe1caaf038853e4bb8, adds the requested Runtime seat to both expected aliases and asserts the exact resources seat list. Repository-row count remains unchanged. No serving, signing, policy or key-handling implementation changes occur. The explicit superseding comment 6512245346 accurately states the complete current scope, head, base and gate; it replaces the stale description for these facts.
+
+Both complete source postimages were fetched and hashed. The complete supplied gate log was read and independently hashed to 982ab32cb7dd7a27ece972dbf83a490922d8b9028c5b891afcbd9ea4806bfa34. It records exact head and clean state before/after, probe denied/unreachable/denied, fmt/vet/tests and mutation selftest passing, 472/472 assertion kills with no invalid/survived/nonapplied cases, and EXIT0 at 00:55:55Z. This is retained evidence review; the reviewer ran no candidate binary, probe, compiler or tests.
+
+Lane precheck PASS remains owner-reported, not proof of deployed policy or downstream prechecks. App installation coverage and clearance stay with the Architect and Council; no actual receipt was provided here. The required aipengineer-site/org-aipengineer/doorbells coverage must follow the existing owning sequence before install/sign/merge as applicable. PR276 and resources PR77/78 post-install readbacks remain pending. This unsigned source verdict grants no registration, configuration install, key access, signature or merge. Prior dbcf492e verdicts apply only to their original head; use this exact successor for subsequent checks.
