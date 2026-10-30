@@ -1,0 +1,68 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "repo": "profrodai/profrodai-resources",
+  "pr": 79,
+  "head": "5660c5844b526df77439b71afbec58e1e137fe3a",
+  "base": "6fd1531f3cb709236032270069e8587a831b4811",
+  "disposition": "APPROVE_NO_BLOCKING_FINDINGS_EXACT_CURRENT_SUCCESSOR",
+  "closed": [
+    "PUBLIC79-PYDANTIC-MAJOR-01"
+  ],
+  "prior": "45fb366 request_changes at495b432a only; prior103f unchanged product source assessments retained",
+  "review": {
+    "repo": "profrodai/profrodai-resources",
+    "repo_id": 1346726202,
+    "head": "5660c5844b526df77439b71afbec58e1e137fe3a",
+    "base": "6fd1531f3cb709236032270069e8587a831b4811",
+    "state": "open",
+    "pr_body": "Adds the starter project for the ITAM class project: an always-on agent for a small business that talks to its customers and its owner on Telegram. Lucy's ice cream shop is the worked example.\n\nFolder `courses/zeo-itam-autumn-2026/projects/always-on-agent-starter`:\n\n- The book's learner code, copied unchanged (see `PROVENANCE.md` for the hashes), plus new files for customer enrollment, one hosted Agents API session per conversation, the Jev decision step (answer, ask the owner, or refuse), a daily job at a set time, delivery of owner-bound messages through the same durable queue, a secrets scan, a peer-review script, five demo scenes and a small recorder for terminal casts.\n- `README.md` and `always_on_agent_starter.ipynb`, the Colab notebook that downloads the starter, runs the tests and a fake day, and then connects the student's own bot.\n- 35 tests that run offline with a fake messenger and a fake Agents API: `python3 -m unittest`. `python3 run.py --fake` shows a scripted day.\n\nChecks run: the 35 tests pass; the secrets scan finds nothing; every file the notebook downloads matches the hash list in its first cell; the pinned notebook is retrievable through the GitHub contents API.\n\nNot done: the real Telegram, OpenAI Agents API and Jev calls have not been run from this starter, only the fakes. The notebook has not been run in Colab. The notebook downloads its files from a pinned fork commit and needs a re-pin to the merge commit after the merge.\n\nsow: public\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\n",
+    "new_commits": [
+      {
+        "sha": "ea8345a557981f2820f1f8b5c36bed40eda36b05",
+        "message": "Starter README: say what it needs (Python 3.11 or newer and pydantic 2)\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
+      },
+      {
+        "sha": "495b432a8beab10ccd38734ef4af09831647d12a",
+        "message": "Starter notebook: check for pydantic before the tests, and pin to the current starter commit\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
+      },
+      {
+        "sha": "a79cda88588c7ead9fe0d52ae94f4134be74e766",
+        "message": "Starter README: pin the install to Pydantic 2 with the same python3 and say it needs internet\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
+      },
+      {
+        "sha": "5fcd849ce5495d2c143a3a079dd5fdd93013ed4d",
+        "message": "Starter notebook: the setup cell requires Pydantic 2, installs it if needed, and stops with a clear message otherwise\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
+      },
+      {
+        "sha": "5660c5844b526df77439b71afbec58e1e137fe3a",
+        "message": "Starter notebook: the setup cell reads the Pydantic version without importing it and asks for a restart after an upgrade\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
+      }
+    ],
+    "files": [
+      {
+        "path": "courses/zeo-itam-autumn-2026/projects/always-on-agent-starter/README.md",
+        "blob": "7476e51d960c30610a8ba1f2a0c7bd99b0b3d3cd",
+        "bytes": 3341,
+        "sha256": "21287df065c154f8528790edc5f2c9f51a07a6b8b53f47b3d49928a20a2f2b13"
+      },
+      {
+        "path": "courses/zeo-itam-autumn-2026/projects/always-on-agent-starter/always_on_agent_starter.ipynb",
+        "blob": "f83a605862cc6a6ab471b9ae4b112feb20d34d8f",
+        "bytes": 15094,
+        "sha256": "694da42910a73aff78160b14193c1036a6be2dc68c0e0c22585970b213c44be5"
+      }
+    ],
+    "downloads_verified": 30,
+    "outputs": 0
+  },
+  "source_reasoning": [
+    "Requested immutable5fcd notebook hash2255d56f independently matched. Live PR head had already advanced to5660c584; inspected the complete additional one-notebook-only diff and bound final verdict to actual5660, not superseded5fcd.",
+    "README now requires Python3.11+ and interpreter-matched python3 -m pip install pydantic>=2,<3, states install network requirement and separates later offline/fake checks. No unconditional Colab availability promise.",
+    "Current notebook reads installed distribution metadata before importing Pydantic, installs only missing/unsupported major with exact>=2,<3 under sys.executable. Verifies resulting metadata; unsupported previous installation stops and explicitly requires runtime restart. Final imported module major check precedes ready print, so cached1.x does not silently pass. No sys.modules deletion or fresh-process-equivalence claim from hot swapping.",
+    "Complete103f..5660 source difference remains only README/notebook. Five new neutral commit messages and current public PR body read; sow: public retained. All30 advertised download SHA/byte-tree bindings independently match fork a79cda88 and current head. Notebook15094B/SHA694da42910a73aff78160b14193c1036a6be2dc68c0e0c22585970b213c44be5, no cell outputs."
+  ],
+  "evidence_limits": [
+    "Owner supplied35testPASS and realv2/no-install plus shadowmissing/v1 mocked-installer refusal reports for earlier5fcd; reviewer did not run them. A real1-to2 upgrade or Colab rehearsal has not been established. Current5660 static behavior reviewed without inventing executable results.",
+    "No candidate Python import/parser/compile/test/pip, liveTelegram/OpenAI/Jev, Colab/browser or secret access. Exact-head source approval is not installation, runtime service/Colab qualification, signature or merge. Post-merge notebook repin remains the explicitly declared maintainer follow-up."
+  ]
+}

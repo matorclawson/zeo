@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "profrodai/profrodai-resources",
+  "repo_id": 1346726202,
+  "pr": 79,
+  "head": "495b432a8beab10ccd38734ef4af09831647d12a",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "path": "courses/zeo-itam-autumn-2026/projects/always-on-agent-starter/always_on_agent_starter.ipynb",
+      "line": 95,
+      "text": "New prerequisite cell treats any successful import pydantic as ready. A preinstalled1.x satisfies that branch and skips pip, despite README requiring2 and bundled tool/skill code calling BaseModel.model_validate/model_dump_json (v2 API). README pip install pydantic is also unversioned and can report an existing1.x requirement already satisfied. Check supported major before claiming ready; use a versioned2.x requirement in executable install guidance. For unsupported installed versions either give actionable refusal/restart instructions or upgrade with a fresh-process/kernel check before success; do not trust a previously imported stale module. Retain missing dependency, installed1.x and installed2.x cases. No automatic system interpreter change requested."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6.1-sol",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-10-30T11:52:18Z"
+}
