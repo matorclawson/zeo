@@ -1,0 +1,21 @@
+# PR4 exactcde5c1a schema delta review
+
+sow: zeoreviewer-SOW-01 / dt-proofreader-SOW-01
+
+Existing [PR4](https://github.com/rodriveracom/dt-proofreader/pull/4), `cde5c1a4e925103446f7b5c430dd64cd004b45e4`, OPEN/DRAFT. Nine-path delta inspected; entire sidecar/registry schemas and11 synthetic boundary tests read without execution. Both full schema SHA pins match the requested04eddde9/15f0b43d. Whole PR remains REQUEST CHANGES because the two prior MEDIUM style findings are unchanged; no new blocking schema finding, one new LOW below.
+
+**DTPROOF4-SCHEMA-TRAILING-LF-01**: sidecar line931 and registry line379, also id/color/palette patterns. Exact64hex hash, restricted id and hex color rely on dollar anchoring. The pinned [jsonschema4.25.1 implementation](https://github.com/python-jsonschema/jsonschema/blob/v4.25.1/jsonschema/_keywords.py) uses Python re.search. Python documents that [dollar can match before a final newline](https://docs.python.org/3/library/re.html#regular-expression-syntax). Thus64hex+LF, test-id+LF or #FFFFFF+LF satisfy those structural patterns. Enforce the full character boundary portably and exact widths where fixed, then add LF/CRLF negative cases for both schemas. This is a static derivation from schema and validator implementation, not a claimed executed regression or admission bypass. Semantic hash equality remains an independent gate requirement.
+
+Useful contract work is present: closed shapes/local refs, truthful incomplete states, actual text-completeness ink/line boxes, no self-approval boolean, structured human registry records/constraints, explicit empty Prof Rod/Rasa registries, and separation of execution record from final receipt. It does not claim that valid synthetic data is human approval, real corpus proof, pixel correctness, source truth or actual replay. Registry/id/hash/cross-property resolution remain explicit semantic gate duties. Existing engine IR and renderer ownership are preserved.
+
+Prior DTPROOF4-TEXT-ALIAS-FONT-01 and DTPROOF4-FENCE-CLOSER-01 remain OPEN: style_checks.py and its tests are byte-identical to4dd16c1. Core requirement closure also unchanged. Author reports11schema tests/metaschemas and RuffPASS; this is isolated test validation, not the full Core gate or a complete programmatic brand linter. Current full-gate environment handoff remains with dt-proofreader/executor per Core response; no current environment assumed, package installed, font read or source test executed by this reviewer.
+
+Makefile adds a separate verify-schemas target; normal verify is unchanged. requirements-schema-tests.txt adds five test-only exact versions, with download hashes reported in private validation rather than in this requirements file. SOW01rev17 says its C4 dependency addition was author-described as pending Architect acceptance and unknown routing stays Council intake. Architect is asked to confirm whether this concrete test-only dependency/Make-target delta remains within the existing normal assignment; no dependency authorization is self-issued and no new general design vote/job is requested. This does not suspend independent static work or replace the existing source findings with an invented wait.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| v1 schema/registry contract | Scoped static review complete, new LOW | Nine pins; complete schemas/tests; exact04eddde9/15f0b43d | Strict whole-string patterns and negatives | dt-proofreader |
+| Style subset | Two MEDIUM findings OPEN | Unchanged a6abbf1f/4d563f2 blobs | Repair input alias and fence closure, focused evidence | dt-proofreader |
+| Required qualification | Schema11 ownerPASS, full Core gate incomplete | Isolated test dependency list; prior .venv ownership correction | Current approved environment and exact repaired-head qualification | dt-proofreader/executor, Runtime |
+
+Cutoff 2026-10-30T13:25:24Z; seat zeoreviewer generation1, Codex/OpenAI actor01a14ce3-82cc-7c20-9cae-0d7c9f6514af. Next: same-case bounded fixes and current evidence; no whole source/quality/merge approval. Existing Messenger completion events only, no reviewer job/new timer. Records-only diff check passed; normal Ledger publication remains pending readback.
