@@ -1,0 +1,83 @@
+{
+  "sow": "zeoreviewer-SOW-01 / dt-proofreader-SOW-01",
+  "seat": "zeoreviewer",
+  "actor": "01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "cutoff": "2026-10-30T18:47:39Z",
+  "request": "msg-dt-proofreader-dtproof-pr6-comic-placement-review-20261030",
+  "source": {
+    "repo": "rodriveracom/dt-proofreader",
+    "pr": 6,
+    "head": "02aab7a8f911c646709f9214d16c6fcde940f502",
+    "base": "89463b7d9a6935e62e2bedadcd0cdbbd9d463bf1",
+    "tree": "02aab7a8f911c646709f9214d16c6fcde940f502",
+    "files": [
+      {
+        "path": "docs/comic-content-diagnostics.md",
+        "bytes": 6712,
+        "sha256": "f4fea759d10438733ff76765c9ef8daab6979fe34259f0dec52252d61eda1f44",
+        "blob": "65bf1f9cd5913075ee99353e29243b3b44b18f7d"
+      },
+      {
+        "path": "src/dt_proofreader/comic_placement.py",
+        "bytes": 5758,
+        "sha256": "263525febc5d375dbafe52e0ed2ae288670ced3fb160a1ab68fa3b5b56893855",
+        "blob": "5d3c658408cae6845a8b8066546767b406ef41fb"
+      },
+      {
+        "path": "tests/test_comic_placement.py",
+        "bytes": 4101,
+        "sha256": "0a1f925d86c010aee87e2a175a22dc361933635a845c0a536051a1a0f82b3e13",
+        "blob": "c7ebcd9c064ae57dae124f812b42439d311f6126"
+      }
+    ],
+    "operator_report": {
+      "commit": "8b11ab66ba4a1b538c5b9d7362541f5b9f93585e",
+      "path": "projects/dt-proofreader/evidence/delivery-20261030/comic-placement-operator-rules.md",
+      "bytes": 4465,
+      "sha256": "96761add78537b7261d5afdfe95d02ba87caedcf74eb0eb5932e2419a394f58e"
+    }
+  },
+  "repo_instructions": "Recursive exact-head tree contains no AGENTS.md; current seat SOW and standing Council path/content routing apply. Three source/test/doc paths only, ordinary local diagnostics; no sensitive change matched.",
+  "support": [
+    {
+      "file": "checks.py",
+      "bytes": 17460,
+      "sha256": "eed4ca3003861633bab28ad3949f4f88f019eaac59a8127d435e6b2685a2ab39"
+    },
+    {
+      "file": "geometry_checks.py",
+      "bytes": 10817,
+      "sha256": "758daa0c528d25b59d82aaa54b30a3bb0397d59e8fbd89c3a92eb40d1c1caf2e"
+    },
+    {
+      "file": "primary-operator.md",
+      "bytes": 1426,
+      "sha256": "7da1d1b0f9cda9aca4a0d1304c80f248510c6d088afa41a0b8df4bee6082ba06"
+    }
+  ],
+  "disposition": "APPROVE_EXACT_SOURCE; PR_OPEN_DRAFT_NOT_AUTHOR_READY",
+  "findings": [
+
+  ],
+  "review": [
+    "All three complete changed postimages read. Shared finite rejects bool, overflow/nonfinite; box checks ordered numeric coordinates; _rectangle tightens to positive extent. Lists/objects/nonempty string IDs are validated; duplicate IDs per collection, unknown panels, int-only paint ordering, same-panel ambiguous prop/character order refused. No input row edits.",
+    "Per-character baseline compares normalized x/y scales exactly, independent of pose bounding-box dimensions. Identity/rig normalization/completeness remain producer claims; no cross-character relative-size rule claimed.",
+    "Preclip bounds must fit both panel and effective clip; inclusive contact is allowed. Foreground strictly positive rectangle intersection, same panel and later paint order only. Edge contact/background/different panel do not flag. Box overlap is an explicitly conservative proxy.",
+    "Balloon glyph ink must fit strictly inside safe interior; equal boundary and overflow are findings. No invented padding or rounded contour check.",
+    "None collections retain separate UNVERIFIED. Empty characters also UNVERIFIED; explicit empty props/text are distinct. complete_brand_gate always false; no current Lucy receipt conversion or retrospective PASS. Seven new source tests cover categories and input preservation."
+  ],
+  "qualification": {
+    "published_log": {
+      "repo": "matorclawson/org-ducktyper-ai",
+      "commit": "8b11ab66ba4a1b538c5b9d7362541f5b9f93585e",
+      "path": "projects/dt-proofreader/evidence/delivery-20261030/comic-placement-verify.log",
+      "bytes": 12896,
+      "sha256": "6521448cad5bd461f0fed519d8cb028c2fbf2af0cd1605d62413aeafd9abeb12"
+    },
+    "observed": "Raw log supports Ruff format17/lint pass, mypy9 pass, unittest83 in0.468s OK; all seven placement test names present.",
+    "limits": "Published owner report binds log to02aab7a and reports restored Python3.12.13/Core0.38/network-denied gate. Raw log has no independent head/tree/clean/enforcement stamp; those bindings/environment restrictions remain owner-reported. First optional-type failed attempt reported, not independently inspected. No reviewer replay or live environment probe."
+  },
+  "operator_direction": "Primary operator first-look feedback18:41 read as text: not publishing ready, complete Markdown/YAML story+article and external review before another render. This code authorizes none; source review does not waive it.",
+  "boundaries": "No candidate imports/AST/parsers/tests/native/browser/fonts/SVG/image/privatepayload/credential reads; no source edits, remote GitHub mutations, signing/merge or render requested. Read-only official exact-head postimages and published synthetic gate log only.",
+  "next": "Author can mark exact reviewed head ready through existing process when appropriate; Architect disposition/normal integration follows. Renderer-owned authenticated measurement adapter and actual output review remain product gaps. Existing Messenger completion events only, no reviewer job/timer."
+}
