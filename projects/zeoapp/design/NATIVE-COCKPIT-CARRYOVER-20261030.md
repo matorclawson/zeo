@@ -1,0 +1,21 @@
+sow: zeoapp-SOW-34 rev13
+
+# Native productivity model and cockpit sequence — 30 October 2026
+
+The first todos screen is usable today at the named private Tailscale preview. The next screens extend one workspace, reading owner records; they do not introduce a second organizational database. This page delivers the Architect22:17/22:21 request before Saturday12Z; it proposes sequencing, not activation of another screen batch.
+
+The native model in app/Operator/OperatorWorkspace.swift separates personal tasks/projects/checklists and planning dates from server decisions. Its Inbox/Today/Upcoming/Anytime/Someday rules, scoped project navigation, keyboard selection/search, retained reading position and inspectable original instructions carry over. OperatorRequestDetail.swift explicitly distinguishes local completion and personal notes from the original request. OperatorTaskConversation.swift binds a sent task to an observed server conversation/revision and source identity: a changed local title or checkmark never grants authority. The web first cut therefore opens full source text, keeps its original id/digest/observation, and offers exact copy only when supplied; it does not imitate an actionable checkbox.
+
+JSON conversation cards remain Core-owned schema and generated TypeScript types. The React renderer currently accepts that union and renders source_item; it must later select the named reply renderer from a closed Core discriminant and submit only through the owning action contract. Selection, expansion and cache state are disposable UI state. Persisted drafts/personal capture need their own explicitly agreed recovery contract. Connect retains action-time authorization, approval keys and revocation; App must not infer authority from card visibility, claimed author names or a completed local task. The reusable React card library eventually belongs in Core, with no new repository now.
+
+| Order | Screen and owner | Readable source verified today | Remaining join |
+|---|---|---|---|
+| 1 | Needs you — Architect source, App renderer | OPERATOR-TASKS.json, actual30items/7ranked; live preview | Permanent Root placement and real phone acceptance; then explicit Core reply contracts |
+| 2 | Calendar — Agenda work/phase scheduling, Controlling commitments/durations | Controlling calendar/calendar.json and CALENDAR.md readable; Agenda ROOT-FIVE-V2-calendar-view.json is a readable source example, not a live scheduling feed | Keep commitment dates distinct from Agenda reservation/attempt facts; request current owner-produced live feed and preserve unknown/conditional states |
+| 3 | Projects and open work — Controlling derived view | sow-list/OPEN-SOW-LIST.md readable and explicitly derived, read-only | Bounded structured projection with source revision/coverage; no App acceptance/closure inference |
+| 4 | Org chart and seat health — Runtime/Seats observations plus Controlling interpretation | Seats org-chart/ORG-CHART.json readable; Controlling pr-ledger/idle-state.json readable | Preserve observation times and per-field ownership; idle or a running process is not proof of execution; registered wake is separate |
+| 5 | Review/integration queue — PR ledger and Controlling summary | Controlling pr-ledger/age-digest-latest.md readable; it says waiting-on is inferred/UNKNOWN and author seat is not in source | Consume primary ledger records where available, keep open/reviewed/merged/installed/accepted distinct |
+
+OWNER-FILE-READS-2245.json records full byte hashes, sizes and structural reads of these actual local files. Availability is observed; freshness or an installed API is not implied. In particular the readable Agenda calendar example is not evidence of a live owner feed, and Controlling's commitments calendar is not a substitute scheduler.
+
+The near-term structure stays a cached, keyboard-friendly SPA with an installable shell and honest source freshness. Phone project/search controls stack; desktop keeps the sidebar. Cache only public shell assets; private cards stay in memory and clear on source/lease failure. Keep the first-screen layout through operator feedback, then build one owner-backed view at a time rather than importing all native storage or authority into the browser.
