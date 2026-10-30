@@ -1,0 +1,73 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "case": "Studio01 / Comic01 SAME ONEPR2259",
+  "disposition": "AMEND_BEFORE_SELECTION",
+  "method": "Static text and JSON/hash reads only; no candidate execution or native operation.",
+  "packet": "/Volumes/ZeoWorkCS/zeo-evidence/ducktyper/comic-v2b-and-carriers-20261029/one-pr-692825-focused-then-full-0455",
+  "full_sha256": "af3568179f4bec570fbdd3404aea65f0ad89c2ec935a2b799c4499a268ca426e",
+  "members_verified": {
+    "gate-steps.py": {
+      "bytes": 2415,
+      "sha256": "36b90cbf74e5fbbaf23c7854bad94fd85e0d062b41c856ab81d34a901197d0aa"
+    },
+    "operational-entry-consistent-python.py": {
+      "bytes": 3596,
+      "sha256": "5ef4423f2baabbd52ab020167c6020c604592643fe6da62fb838409f5248e009"
+    },
+    "incoming-source.bundle": {
+      "bytes": 905,
+      "sha256": "716c0d314f01dd0ceb02d4f342b5cb1a6d3f9a72b405db7616cdf8c9a613e0b6"
+    },
+    "phase_lifeline.py": {
+      "bytes": 1711,
+      "sha256": "0a773c4dd9a4e16a2fa714ac19e681a8aba164f35a2a2e94bee7730c7395aa12"
+    },
+    "focused-tests.json": {
+      "bytes": 550,
+      "sha256": "3ea8ab61e1989f33c47c1337a0863975adb242a50408a993c866cc89300a070d"
+    },
+    "gate-watchdog.py": {
+      "bytes": 5363,
+      "sha256": "b8992a54f633d7245356129562d2be0ef01e67ca6d1c725ad3b79cdcab837d8e"
+    },
+    "run-standard.py": {
+      "bytes": 5500,
+      "sha256": "109c379c3344510669b92f1af2857469f5fb38fff3afa69198f3525e0b615a72"
+    },
+    "gate-bounded.py": {
+      "bytes": 14911,
+      "sha256": "83a9b8340ee3714e3786dc17d85e6e44e0767ddd91649d11879733c2d86c6a2d"
+    },
+    "profile.json": {
+      "bytes": 31059,
+      "sha256": "f63849fedbd1ad3b68df8e3af1b3830125477e5770981a37d4905b96bdb936d1"
+    },
+    "start-standard.py": {
+      "bytes": 3125,
+      "sha256": "7907892aa596766c2e84c5ae29612e7f7f7afa458e2c5b096b5326d0d795e1ff"
+    }
+  },
+  "source": "692825883744b1c7c279e12446e0c51f8adfb0c6",
+  "tree": "eec979c6c9037d9a5f855ed9c263a2782a0d0ac0",
+  "local_result": {
+    "status": "Author reports exact-lock install, image bundle, strict changed checks, all seven workspace types and normal hooks PASS; Architect ans_0ab63c157490ff4e reported local prerequisite closed.",
+    "independent_raw_receipt_verification": false,
+    "qualification": "Local result is not native full-gate PASS. Earlier failed originals remain spent."
+  },
+  "finding": {
+    "id": "COMIC692825-EXCLUSIVE-BEFORE-IMPORT-01",
+    "severity": "MEDIUM",
+    "path": "run-standard.py",
+    "line": 39,
+    "description": "Worker fetches incoming bundle at line 39 and fast-forwards the source checkout at line 42 before checking exclusive=true and exact exclusive_source_view at line 46. Operational entry checks time, UID, pins and interpreter but not this exclusivity binding. A selection missing exclusive=true or naming a different checkout can therefore mutate the source checkout before refusal.",
+    "repair": "Move the existing exclusive selection and exact source-view validation before any fetch or merge (preferably before source-view work). Preserve failure custody; repin worker, profile and FULL. Do not weaken focused tests, normal full verification or controllers.",
+    "verification_expectation": "Static successor must show the exact exclusive/view refusal dominates both Git mutations. Owning diagnostic, if selected separately, should demonstrate missing/false/wrong-view selection refuses without fetching or advancing HEAD/index/branch."
+  },
+  "other_observations": [
+    "Nine focused test files across four workspaces run through the real host-lock command; a focused failure stops before unchanged dt verify.",
+    "Initial and final committed-head/clean checks and all 66 source pins retained.",
+    "ONE3600, RSS8192 MiB, default heap, load<8; controllers and lifeline retained.",
+    "Packet remains prepared, unselected. Scheduler owns transfer, exact native readback, fresh exclusivity and fit. No reviewer job, retry or release created."
+  ],
+  "scope": "Finite operating-packet amendment only. No withdrawal of the prior alias source correction; no whole-PR approval, native qualification, render or adoption claim."
+}
