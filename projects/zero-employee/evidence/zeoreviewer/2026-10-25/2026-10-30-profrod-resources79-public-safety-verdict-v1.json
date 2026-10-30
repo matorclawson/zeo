@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "profrodai/profrodai-resources",
+  "repo_id": 1346726202,
+  "pr": 79,
+  "head": "c976fdbd581f7304904c5c70b7fb9fe36c23123b",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "courses/zeo-itam-autumn-2026/projects/always-on-agent-starter/agent_runner.py",
+      "line": 26,
+      "text": "PUBLIC79-OWNER-ESCALATION-01: For ask_owner (including low confidence and Jev failure), the branch only selects HOLD and queue.finish writes the customer report. It never notifies the configured owner or creates an owner escalation, yet HOLD says the owner has already been asked and README/decision.py describe owner decision routing. A refund or unclear request is therefore marked finished with a false safety assurance and no human follow-up. Either implement explicit durable owner escalation with a fake-messenger regression asserting the owner destination and no premature completion claim, or accurately describe/refuse the unsupported escalation in response, notebook, README and policy docs. Keep the spending-tool refusal intact; no live service run is requested."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6.1-sol",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-10-30T00:13:00Z"
+}
