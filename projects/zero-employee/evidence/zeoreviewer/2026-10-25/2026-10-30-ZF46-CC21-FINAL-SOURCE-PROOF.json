@@ -1,0 +1,247 @@
+{
+  "sow": "zeoreviewer-SOW-01 / Zeofetch48",
+  "observed_at": "2026-10-30T14:48:03Z",
+  "repo": "rodriveracom/zeofetch",
+  "repo_id": 1423654259,
+  "pr": 46,
+  "head": "cc21ec42eb4ab56c9a18acce42a56bf615952a6b",
+  "tree": "e029e3120b6ffb74ce7ba261e6f42614542c0e92",
+  "base": "b8746e8c0f13fa474554581403dfd2796caabc4f",
+  "state": "open",
+  "draft": true,
+  "files": [
+    {
+      "path": "docs/public-page-source-v1.md",
+      "blob": "0b91574950ed18f8175bffd0090147a996dd04ba",
+      "bytes": 18110,
+      "sha256": "1d03b93a3a5de877becb70abf9b390c0864716505e431b59e407fccb15adb9c0"
+    },
+    {
+      "path": "tests/test_browser_intake.py",
+      "blob": "001637b081a5be50b57fa1af52d3bdb0fb49a765",
+      "bytes": 19462,
+      "sha256": "18a387aa95d9ac1bbe47fe886aebeb6db698afceda13dea58aab66df03a602e8"
+    },
+    {
+      "path": "tests/test_public_pages.py",
+      "blob": "d516224d625029bf140183e0830dd6b92869bf1d",
+      "bytes": 62055,
+      "sha256": "a3c4285859be95d439bbbde51fea8c4594ed79577649185a2b5b38aef86b1255"
+    },
+    {
+      "path": "tools/check_no_network.py",
+      "blob": "c177d0e0a3b8ec35e6fd116a6abd21a359b471b6",
+      "bytes": 5105,
+      "sha256": "5ade635871787bcefefb8c6a890f7efcbd05f55ab6dbd6db98586661817f90fd"
+    },
+    {
+      "path": "zeofetch/public_pages.py",
+      "blob": "ddc33c2642002905055a6d6d22fe627f16a083c0",
+      "bytes": 53972,
+      "sha256": "cb60612228111a82b0d7165e405fbe535a12776a44f33721bcbf36018c7694d2"
+    }
+  ],
+  "disposition": "FINAL_SOURCE_APPROVE_NO_BLOCKING_FINDINGS",
+  "finding": {
+    "id": "ZF48-WORKER-DEADLINE-CLEANUP-01",
+    "status": "CLOSED_EXACT_CC21_SOURCE_PLUS_ACTUAL_FOCUSED_REGRESSION_AND_NORMAL_QUALIFICATION",
+    "source_review": "b7e9676 exactcc21 staticclosure; c143f3f originalfinding; priorHTTPcustody/depth repairs preserved"
+  },
+  "original": {
+    "selection": "sched-ZF48-CC21-SIX-NORMAL7-ONE900-20261030T143235Z",
+    "T0": 1793371142.3069282,
+    "E": 1793372042.3069282,
+    "launcher_exit": 0,
+    "watchdog_exit": 0,
+    "receipt": {
+      "start": "2026-10-30T14:39:02Z",
+      "deadline": "2026-10-30T14:54:02Z",
+      "stop_at": "2026-10-30T14:48:32Z",
+      "limits": {
+        "rss_mib": 12288,
+        "log_bytes": 1048576,
+        "disk_mib": 8192,
+        "cache_growth_mib": 4096
+      },
+      "peak": {
+        "rss_mib": 198,
+        "log_bytes": 85197,
+        "disk_mib": 9,
+        "cache_growth_mib": 0
+      },
+      "reason": "",
+      "gate_exit": 0,
+      "drain": "clean",
+      "cleanup": "tmp removed",
+      "archive": "written",
+      "final_exit": 0,
+      "past_deadline": false,
+      "end": "2026-10-30T14:40:59Z"
+    },
+    "focused_source_checks_success": true,
+    "project_installed": false,
+    "protected_route_qualified": false,
+    "archive_bytes": 42563,
+    "archive_sha256": "5b48460f898dac42aad62f5c287af2b4ae3686e2a2b9ac30b90cff3203f20858",
+    "returned_epoch": 1793371260.039985
+  },
+  "controls": {
+    "scope": "EXACT_cc21_NORMAL_MAKE_VERIFY_SOURCE_ONLY",
+    "all_controls_passed": true,
+    "steps": [
+      {
+        "name": "clone-offline",
+        "exit": 0,
+        "finished_epoch": 1793371142.581465
+      },
+      {
+        "name": "checkout-exact",
+        "exit": 0,
+        "finished_epoch": 1793371142.6289809
+      },
+      {
+        "name": "REV48_FOCUSED_SIX_REGRESSIONS",
+        "argv": [
+          "/Users/rodbot/zeo/dt-library/tooling-20261024/venv/bin/python",
+          "-m",
+          "unittest",
+          "-v",
+          "tests.test_public_pages.PublicPagesTests.test_interrupted_pending_files_clean_only_under_writer_lock",
+          "tests.test_public_pages.PublicPagesTests.test_pending_symlink_is_not_a_committed_record_or_ignored_as_safe",
+          "tests.test_browser_intake.BrowserIntakeTests.test_browser_ledger_refuses_public_directory_and_symlink",
+          "tests.test_public_pages.RequestedPagesTests.test_spawn_return_after_deadline_retains_unknown_without_publication",
+          "tests.test_public_pages.RequestedTransportTests.test_post_spawn_wait_failure_kills_and_reaps_with_original_budget",
+          "tests.test_public_pages.RequestedTransportTests.test_failed_reap_retains_exact_worker_and_never_resets_deadline"
+        ],
+        "exit": 0,
+        "finished_epoch": 1793371142.996494
+      },
+      {
+        "name": "UNCHANGED_NORMAL_MAKE_VERIFY",
+        "argv": [
+          "/usr/bin/make",
+          "verify",
+          "PYTHON=/Users/rodbot/zeo/dt-library/tooling-20261024/venv/bin/python"
+        ],
+        "exit": 0,
+        "finished_epoch": 1793371259.1692631
+      }
+    ],
+    "protected_route_qualified": false,
+    "acquisition_performed": false,
+    "head_before": "cc21ec42eb4ab56c9a18acce42a56bf615952a6b",
+    "tree_before": "e029e3120b6ffb74ce7ba261e6f42614542c0e92",
+    "dirty_before": "",
+    "head_after": "cc21ec42eb4ab56c9a18acce42a56bf615952a6b",
+    "tree_after": "e029e3120b6ffb74ce7ba261e6f42614542c0e92",
+    "dirty_after": "",
+    "make_exit": 0,
+    "finished_epoch": 1793371259.221938
+  },
+  "archive_members": [
+    {
+      "name": "original.json",
+      "bytes": 177,
+      "sha256": "3e3842aa9187d159a4fc8e9f6071e874a39bb711496f5b15f0378a7bd024249c",
+      "equals_retained": true
+    },
+    {
+      "name": "controller-pids.json",
+      "bytes": 57,
+      "sha256": "7217112d1eb00d320ac2cda0dcfe1298048e7d4930b0ac981cbde45ffd23246c",
+      "equals_retained": true
+    },
+    {
+      "name": "gate.log",
+      "bytes": 117642,
+      "sha256": "c80017969c8e968c30a4cd7f836a9c2490c0027e1cb1df2f74d74ab7fb94a060",
+      "equals_retained": true
+    },
+    {
+      "name": "launcher-receipt.json",
+      "bytes": 489,
+      "sha256": "ff0c46f3bc0af634437c2db4569e164cf859293cdf10d5fece9e87f3858dee69",
+      "equals_retained": true
+    },
+    {
+      "name": "watchdog.out",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "equals_retained": true
+    },
+    {
+      "name": "launcher.out",
+      "bytes": 117642,
+      "sha256": "c80017969c8e968c30a4cd7f836a9c2490c0027e1cb1df2f74d74ab7fb94a060",
+      "equals_retained": true
+    },
+    {
+      "name": "controls-result.json",
+      "bytes": 1974,
+      "sha256": "d226c79a51bd93bc8bfda5040e14b584d85c2bf783340daa8eba06e233ad45dc",
+      "equals_retained": true
+    },
+    {
+      "name": "bootstrap.log",
+      "bytes": 769,
+      "sha256": "f1f08114899659becf91e4d8a16336ce56199ad36b9d8be3db6d25a1825526f0",
+      "equals_retained": true
+    }
+  ],
+  "raw": {
+    "bytes": 117642,
+    "sha256": "c80017969c8e968c30a4cd7f836a9c2490c0027e1cb1df2f74d74ab7fb94a060"
+  },
+  "distinct_assertion_kills": {
+    "python": 292,
+    "browser": 9
+  },
+  "positive_preE_custody": {
+    "at": 1793371296.794561,
+    "E": 1793372042.3069282,
+    "before_E": true,
+    "uid": 503,
+    "controller_pids": {
+      "original": 74722,
+      "watchdog": 74773,
+      "launcher": 74774
+    },
+    "matching_known_processes": [
+
+    ],
+    "tmp_absent": true,
+    "FIRED_absent": true,
+    "raw_bytes": 117642,
+    "raw_sha256": "c80017969c8e968c30a4cd7f836a9c2490c0027e1cb1df2f74d74ab7fb94a060",
+    "known_pid_and_pg_ids": [
+      74722,
+      74773,
+      74774,
+      74792
+    ],
+    "matching_known_pid_or_pg_rows": [
+
+    ],
+    "custody_status": "POSITIVE_KNOWN_IDENTITIES_ABSENT_BEFORE_SAME_E",
+    "known_rows_recomputed_empty": true,
+    "unrelated_process_rows_and_embedded_base64_not_published": true
+  },
+  "separate_preparation": {
+    "path": "/Volumes/ZeoWorkCS/zeofetch/operations/issue1-three-bindings-20261030/cc21-ORIGINAL-EVIDENCE/controlled-preparation.json",
+    "bytes": 241,
+    "sha256": "2aa0daed372db9dff50f0078b7377718a679353032745bb9ed7aa7fc15e2e110",
+    "metadata": {
+      "at": 1793371142.496324,
+      "reclaimable_bytes": 26694893568,
+      "load1": 5.76171875,
+      "source_exclusion": "foreign jobs retained; own exact identities only excluded",
+      "known_own_ids": [
+        74722,
+        74773,
+        74774,
+        74792
+      ]
+    }
+  },
+  "limits": "Ordinary source qualification and exact-head approval only. In-memory UNKNOWNhold not durable/crash-safe; parentloss stays owning Runtime UNKNOWN. No reviewer candidate execution/GET/kernel containment/install/actual policy/bootstrap/authority/admission/sourcepublication/capacity release inferred. Old28970 remains spent, no result transfer."
+}
