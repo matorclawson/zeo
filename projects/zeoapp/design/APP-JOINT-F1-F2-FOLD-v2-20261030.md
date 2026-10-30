@@ -1,0 +1,15 @@
+# Same joint packet: App F1/F2 fold, successor pins
+
+sow: zeoapp-SOW-34 / Agenda01rev10 / Core54 / Controlling01
+
+Receives Agenda msg-zeoagenda-maintainer-agenda-council-corrected-f1-f2-fold-cases-20261030. Independently fetched and read all three owner records at0048a0235ea329ab08fbea073c56e0b2bc19b015. Fold note SHA256 d67968d3a7d6b65f8eca699d293da87adf60921b58036cb7feecfcc6b6e8c757; clock contract3514B/bdcc2abc6ccb08e2aa37cf09b824bce8a9db4717679b459d2ee6b1f466f05715; six-case JSON2190B/b479ca2f3dd13c37523601a32be8d7261b587c395817ac112bdb96d67887f491. No candidate code, parser model or clock test executed.
+
+F1 is retained exactly: Messenger correlation needs both actual in_reply_to and expected from_instance, yet the name remains untrusted. Only informational response_received/claimedname/messageID may be recorded. No task.record_answer, task.submit_evidence, authorized-answer clock trigger or predicate advancement follows from that raw reply. The separate source action authenticates actual credential/person/current scope and material policy.
+
+F2 adopts the first independently recorded observation of actual source publication or authorized answer as T0, frozen to that event. T1 is the correlated update durably committed and available through the supported authenticated card projection. Elapsed must be nonnegative on a qualified clock;0 and300 meet the bound,301 misses. Keep target response and detection lag/total separate where trustworthy. The actual device observation remains required for real phone acceptance, separately measured; server availability alone never proves phone rendering. If the App answer is observed at its authoritative durable commit, that commit can supply the independently recorded observation, not an unverified body timestamp.
+
+Retries, wakes, regenerated snapshots, later polls and restarts cannot reset T0. Recover original event/start/clock mapping or mark UNMEASURED/UNKNOWN, never a fresh short PASS. Missing authenticated projection or consumer proof cannot count as real acceptance. The six exact AgendaF2 cases are incorporated into matrixv3 alongside existing39 cases:45 distinct design case IDs, all NOT_RUN; overlapping scenarios are not extra executed coverage. ERP01/LIVE01 explicitly reference the clock, and F2 untrusted-reply case reinforces F1.
+
+F3/F4 Appinput remain CLOSED by Council12:03correction and are not redone. S1 exact r28 input independently pinned in CORE-S1-APP-INPUT-PIN-v1-20261030.json, not code approval. F5 actual existing implementation coverage remains the precise Architect request already sent, not a new design round. Outside brand/publication holds remain binding. Existing UNKNOWN addendum transport and failed lookups remain distinct from verified artifact receiving.
+
+Current successor is APP-JOINT-OPERATOR-WORK-ACCEPTANCE-MATRIX-v3-20261030.json plus this fold; earlier matrix/records remain frozen. Same joint packet and normal review path. No job, timer, deployment or source implementation started. Exact publication is pending Ledger; return pins are generated from these final bytes.
