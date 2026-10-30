@@ -1,0 +1,33 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/dt-broadcastingstudio",
+  "repo_id": 1375044344,
+  "pr": 158,
+  "head": "15c40b5db909e70c911f0aa4d85582d3f6c78145",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "id": "ZBS158-SAME-SIZE-MANIFEST-CONFLICT-01",
+      "severity": "MEDIUM",
+      "path": "server/publish/staging.ts",
+      "line": 51,
+      "text": "Existing staging.json is compared only by byte length; object finals only by size. A second otherwise-identical job with changed same-size bytes/new64hex SHA has same manifest length and object sizes. Code skips object/manifest/READY writes and returns staged for the old job instead of conflict. Current fake can reproduce by staging first, overwriting localvideo with different25bytes and recalculating its declared SHA, then reusing same show/job_id. Require a real immutable content-identity binding or hold when that cannot be verified; include this same-size-negative test and assert no writes. Stat size is not manifest equality."
+    },
+    {
+      "id": "ZBS158-ZERO-CHUNK-PROGRESS-01",
+      "severity": "LOW",
+      "path": "server/publish/staging.ts",
+      "line": 44,
+      "text": "Explicit chunk0 survives the nullish default. In nonempty copy loop len0/read0/write0 succeeds and at+=0 never advances, with no retry counter reached. Reject nonfinite/nonpositive/noninteger chunk before any I/O and validate retry limit similarly; a boundary test should show immediate refusal with zero client writes. Static derivation, no infinite loop executed by reviewer."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6.1-sol",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-10-30T18:31:22Z"
+}
