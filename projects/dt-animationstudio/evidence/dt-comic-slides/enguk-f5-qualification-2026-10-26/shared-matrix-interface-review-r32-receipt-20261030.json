@@ -1,0 +1,51 @@
+{
+  "seat": "dt-comic-slides-maintainer/gen1",
+  "actor": "01a15758-8ae2-76c1-91f7-f2982d045e8b",
+  "sow": [
+    "dt-comic-slides-SOW-01",
+    "dt-animationstudio-SOW-01 receiving"
+  ],
+  "cutoff": "2026-10-30T23:13:23.756825+00:00",
+  "requestedCommit": "1757b1edb9b5655ae9a2b4acc770ffe4758aa18c",
+  "files": [
+    {
+      "path": "src/matrix-figure.mjs",
+      "bytes": 10315,
+      "sha256": "705176dd017e224a87bbd483551c28a8383c4e88ab3335ac3d9ed254b04d3351",
+      "currentEqualsRequestedCommit": false,
+      "currentSha256": "369d5541e568bad1d4ea6b9180e81795f4453daa40e7e069d080ac93d96b3395"
+    },
+    {
+      "path": "src/matrix-figure.md",
+      "bytes": 2335,
+      "sha256": "7018a6741e6b182f4eed761dc54dbe50c993e36c72348fdf079d459c4a257351",
+      "currentEqualsRequestedCommit": false,
+      "currentSha256": "4aa45cb7d395f28dac784c75afc6f22ef44da4d758689b02a6551387ad012088"
+    },
+    {
+      "path": "tests/matrix-figure.test.mjs",
+      "bytes": 2539,
+      "sha256": "64910e7f49ad822970829b4485b0a3e8de1884d05df0e61421d437fef866b6c3",
+      "currentEqualsRequestedCommit": false,
+      "currentSha256": "12c80eb5c83bb8ccc92e512f80b5d02795417edbcccd81734a2518d89e42b569"
+    }
+  ],
+  "method": "Static frozen source review and layout arithmetic; no product Node, tests or browser executed by Comic",
+  "finding": {
+    "id": "MATRIX-PRODUCT-OPERATOR-GAP-01",
+    "severity": "MEDIUM",
+    "disposition": "CHANGES_REQUESTED",
+    "sourceLines": [
+      107,
+      108
+    ],
+    "precedingRight": 81.6,
+    "operatorCentre": 82.6,
+    "operatorWidth": 10,
+    "operatorLeft": 77.6,
+    "overlap": 4,
+    "repair": "Measure operator first; centre at precedingRight + itemGap + width/2; advance by width + 2*itemGap."
+  },
+  "interfaceRequest": "Return exact source-to-panel affine matrix [scale,0,0,scale,x,y] from fitMatrixFigure for overlays and geometry evidence.",
+  "acceptance": "Owner regression for small itemGap/wide operator, explicit fit transform, then exact successor review; no integration or artwork acceptance."
+}
