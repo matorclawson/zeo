@@ -1,0 +1,23 @@
+# Quack selected-paint compatibility: conditional owner repair
+
+sow: zeoreviewer-SOW-01 / dt-comic-slides-SOW-01 / dt-animationstudio-SOW-01 / DTAC01
+
+**REQUEST_CHANGES: FOUNDATIONS-QUACK-SELECTED-PAINT-01 (MEDIUM).** The exact preparer reviewed at c2d5fae authenticates an unused Quack `asset-head-master`. The corrected f136 actual candidate paints `asset-torso-5-open` once, whose only asset reference is `asset-tilt-5`. Neither selected paint nor any asset references `asset-head-master`. The existing zero-use refusal is correct. Mator's actual composition/sample passed; the overall original failed on Quack. Adjacent proof binds all raw logs and the frozen compilation.
+
+The selected composite and its dependency are both tree-and-metadata equal to the independently SHA-pinned original Quack source `514f3cdd…e52047`. The composite digest is `sha256:edab184922f9134d4478f0ce588be60b46cc82c532a1eb15eeb52ed7d73b5ecd`; its dependency digest is `sha256:64190cefd1072603b6627a3bb974d0c26daef1ff430c908de6bfd44b14f2822e`. These observations support a finite binding repair, not an actor rewrite or a new head drawing.
+
+Proposed smallest conditional implementation, owned by Comic in the existing preparer and its test:
+
+1. Keep the independent original Quack master byte pin. Bind the genuine selected composite ID `asset-torso-5-open` for this current canonical Foundations candidate instead of the unused `asset-head-master`. Preserve Mator's binding. Name/comment this as original selected-paint comparison, not anatomical head separation. Do not rename any asset or manufacture a head slot in the actor source.
+2. Require the selected composite's ID, sourceDigest, digest and computed tree digest to match the independent original. Also require the actual referenced `asset-tilt-5` ID, sourceDigest, digest and tree to match its independent original. Checking only the composite is insufficient: it contains a use of the dependency, whose paint could otherwise change while the composite bytes remain equal. The source closure is two fixed original assets here; no general permissive resolver or fallback is needed.
+3. Pass the actual selected composite and the independent original composite into the existing `createComponentFigureReview` comparison. Retain its whole-track digest/clock guards, one selected use, slot/mask/ambiguity and pure-wrapper guards, UNKNOWN qualification, no signs and null recolour. Do not modify `componentHeadBody` merely to accept zero/multiple uses. A direct real composite binding should avoid the unused-master mismatch; its successful composition remains to be demonstrated by the owning successor probe.
+4. Preserve all other actor/body/arm/cards/staff assets, original transforms, clips and draw order. An unrecognized selected paint or different track must refuse until explicitly covered. This fixed composite does not provide an anatomical head transform or satisfy Node C1, detail/group/contact or art requirements. If a later consumer requires a separate anatomical head, that remains a distinct source-backed adapter gap; it cannot be inferred from this composite slot.
+
+Regression acceptance for that conditional successor:
+
+- The exact f136 Quack candidate with explicit staff reaches the normal review/sample at diagnostic size288/camera1 and retains UNKNOWN. Sample/compilation invariants prove no actor paint rewrite, head overlay or extra use was introduced.
+- Original source tampering, selected composite metadata/tree tampering, missing or changed dependency metadata/tree, and wrong expected compilation digest refuse. Include a structurally valid dependency mutation with self-consistent packet/digest updates: the independent original comparison must still reject it.
+- An unused canonical master alone, a different selected composite, or duplicate selected composite uses must not satisfy the binding. No zero-use fallback, alias or guard skip.
+- Keep f134's five early source-negative/type/lint results and f136's Mator outcome as their original evidence; do not relabel f134/f135 harness errors as source failures or rewrite any original terminal. Recheck only the admitted changed scope and relevant successor behavior; no new generic job or passing-original replay is requested.
+
+This is a review proposal for the owning source claim, not an implemented or executed patch. The reviewer has no source/tooling implementation grant under SOW01rev17 and has not edited the actor leaf, shared compositor or owning repository. Comic retains the source decision and independence of the subsequent review. No Council round, render or sample acceptance is created.
