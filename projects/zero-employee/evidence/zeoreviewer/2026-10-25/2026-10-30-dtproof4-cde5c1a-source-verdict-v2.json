@@ -1,0 +1,37 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/dt-proofreader",
+  "repo_id": 1421258565,
+  "pr": 4,
+  "head": "cde5c1a4e925103446f7b5c430dd64cd004b45e4",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "src/dt_proofreader/style_checks.py",
+      "line": 118,
+      "text": "DTPROOF4-TEXT-ALIAS-FONT-01: suffix validation applies only to the supplied path, then Path.read_bytes follows symlinks. A copy.md symlink to a forbidden .ttf/.otf target passes and opens the font before UTF-8 decoding can reject it. Reject symlink inputs/components or resolve and validate the actual permitted target with a no-follow/confinement policy before content read; never sniff font bytes. Add a fake synthetic symlink-to-forbidden-suffix regression proving no read. No real font fixture needed."
+    },
+    {
+      "severity": "medium",
+      "path": "src/dt_proofreader/style_checks.py",
+      "line": 49,
+      "text": "DTPROOF4-FENCE-CLOSER-01: same-character/length prefix is treated as a closing fence even with a non-whitespace suffix or four-plus-space indentation. Example lines ~~~text / ~~~not-a-close / traveller JSON October 21 / ~~~ are one literal code block, but this loop clears fence at line2 and emits findings on line3. Use valid separate opening/closing syntax (closing suffix spaces/tabs only; supported indentation) and regress literal content plus real prose after the actual close. CommonMark0.31.2 section4.5."
+    },
+    {
+      "severity": "low",
+      "path": "schemas/brand-sidecar-v1.schema.json",
+      "line": 931,
+      "text": "DTPROOF4-SCHEMA-TRAILING-LF-01: sha256/id/color (and palette-role) patterns in both schemas rely on $. Pinned jsonschema4.25.1 pattern uses Python re.search, whose $ matches before a final LF. A64hex+LF, test-id+LF and #FFFFFF+LF therefore pass the declared structural patterns despite not being exact allowed values. Add validator-portable end-of-string/invalid-character exclusion and exact length for fixed-width values; add synthetic LF/CRLF negatives across sidecar and registry. No semantic hash-authority/pixel bypass is alleged."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6.1-sol",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-10-30T13:25:24Z"
+}
