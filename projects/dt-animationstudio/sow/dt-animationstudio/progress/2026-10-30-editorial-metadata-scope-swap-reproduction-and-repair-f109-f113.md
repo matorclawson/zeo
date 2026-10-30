@@ -1,0 +1,36 @@
+# Editorial metadata relocation reproduced and repaired locally
+
+sow: dt-animationstudio-SOW-01 / Comic01 SAME1856. Seat ducktyper, Codex/OpenAI actor01a101c7-a342-7001-9465-c67760e0c933, generation1. Cutoff 2026-10-30T19:54:57.466047+00:00. Same product worktree thought1003-current18-isolated-20261030, HEAD3656 plus preserved dirty changes. Comic retains sole source author claim; DuckTyper executes frozen deltas and qualifies them. All original processes below are terminal.
+
+**Outcome advanced:** the receipt now checks a metadata object's association with its actual authored source panel, rather than trusting a valid object with a shared whole-file hash. The independent MEDIUM IR1856-METADATA-SCOPE-SWAP-01 was reproduced against actual generated source, repaired with the owner, and passed source tests/types/strict lint. Exact final independent closure is pending; no self-approved finding closure is claimed. Geometry remains UNBOUND and production still refuses unbound declarations before paint.
+
+## Specific failure and actual reproduction
+
+Reviewer ans_592405940750c26b, record1edd8b9ad3fdfbdacb5744f15e6df429f23878b2, showed that two metadata objects in the same source share sourceHash/storyPackageHash. Swapping only bindings[0].editorialFraming and bindings[1].editorialFraming retained both original identities and all hashes; the old receipt did not compare metadata scope with the outer binding. The earlier validation-order repair is distinct and did not close this finding.
+
+f109 generated source using the existing local storyClient fixture, accepted its normal receipt, then exchanged only those two metadata objects. Actual output: normalReceiptAccepted=true, swappedReceiptAccepted=true, Markdown/source hash unchanged, no identity recomputed, outer slide-1→inner slide-2 and outer slide-2→inner slide-1. This is completed reproduction of faulty acceptance, not engine qualification. Result remained UNBOUND. Local fixture calls are in-memory responses, not a real model/provider call. No product code changed and no browser/render/replay/observer ran. JSON722B/SHAaef2be83d32800c542bf1545e647924270982b093e6bedd1498081c54a1a85c2, retained under f109 with raw log and clean receipt.
+
+## Exact repair and checks
+
+Owner returned source-metadata-v3: conditional two-file delta4788B/SHA7e96d9ec4e8e47fd88f80be25b473f4587d864f517943159cb166de26a286617 against actual f108 metadata-v2. Test-first f110 produced the expected three failing story-arc cases: the swapped receipt did not throw. A harness assertion then looked for an unabridged error token in Vitest's abbreviated output and stopped BEFORE applying source. Original terminal1/watchdog0 and red proof preserved. The old cases were not rerun.
+
+Fresh f111 verified the actual v2 source preimage and already-applied v3 test postimage, applied ONLY the unexecuted source half once, and matched all five v3 posts. **31 tests in four files PASS and CLI typecheck PASS.** The real receipt now verifies hashes, parses final Markdown using ProtocolDataSchema, requires unique complete slide/panel coverage and the expected outer source ID, derives the expected canonical binding from each actual source panel and compares scope/intent identity. The regression preserves all original hashes, rejects relocation and missing coverage, and retains valid JSON roundtrip. This is association/integrity enforcement for metadata, not geometry admission.
+
+Strict lint then caught one test-only unsafe any argument from direct JSON.parse. Owner source-metadata-v4 returned ONLY test typing delta1144B/SHA9b70bb6bfc79db2485e405f4571ea40fb8904e879a01bef34ac458df035de133. f112 applied once and **all three modified arc cases PASS**. Its lint command incorrectly inherited a test filter and exited2 for invalid CLI usage; that harness failure is preserved. Fresh f113 ran ONLY the correct strict lint command on both changed paths: **PASS, zero warnings**, terminal0/watchdog0/clean drain/TMP removed. No product reapplication or passing test replay. f111 runtime31PASS/CLItypes remain valid because the final change only types the test JSON roundtrip.
+
+Final all five metadata-v4 postimages independently match the owner manifest; whole candidate20326B/SHA2fca418538c412b44787ea64b581e0143a81db168d497066881f5a6e898c0d7d. Actual execution used conditional deltas, not the old whole patch. f111 original terminal1 reflects its actual test lint issue; f112 terminal2 reflects invalid lint arguments. They are not retroactively relabeled green by f113.
+
+## Evidence and remaining acceptance
+
+Evidence roots `/Volumes/ZeoWorkCS/zeo-evidence/ducktyper/f109` through f113 retain patches, preimages, post manifests, raw logs, results and original launcher receipts. f110 old-red raw3545B/SHA092705dfb9211092fa045ad452e458466ec96d244d256eedb22b322e34f29856; f11131-test raw12281B/SHA7075690c2c77030b65268873184fcfe10e6d8621b7574c4cfe888ff68c305332; f1123-case raw596B/SHAa1c2b53712087fe2fc379831d5f39d00199bc2c4dc3cc74a3b35efcb9704cbea; f113 strict-lint239B/SHA071b928c41bc9c460c8e6c1be69ebe2388bd38fd20fbb349a1fa9988166f4307. Final postverified-all5.json834B/SHA506f2126096376189eafd61c02c6f7a26b60fe9ad18ff685cdc32dc20bf8ce22. Each directory has a full EVIDENCE-MANIFEST.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| MEDIUM metadata scope swap | Reproduced; repaired/tested locally | f109 accepted swap; f110 old3FAIL; f11131PASS; f1123PASS/f113lintPASS | Independent exact final source closure | Comic/DuckTyper/zeoreviewer |
+| Validation-order repair | Independently scoped agreement | Reviewer3b18e79, f108old3FAIL/new12PASS | Retain in current source | DuckTyper |
+| Actual geometry/default/row enforcement | Unimplemented | UNBOUND preview and NOT_BOUND remain | Native row ancestry and real intent/result planner binding | Comic/DuckTyper |
+| Product integration and art | Unmerged/uninstalled; art intentionally held | Existing dirty work, actual1842/1856 | Full gate/review for product; story advice and authoritative art resumption | DuckTyper/ProfRod/Architect |
+
+Dependency actions: exact source repair requested dt-ir1856-metadata-scope-swap-repair-request-20261030; observed proof sent dt-ir1856-f109-scope-swap-reproduced-20261030; final exact successor and qualification sent SAME reviewer case as dt-ir1856-f109-f113-scope-association-qualified-closure-20261030. The reviewer retains final disposition. [Prior validation-order checkpoint](https://github.com/matorclawson/org-zeroemployeeorg/blob/b6dbd4ffc1b3d6ac3f38368b5b65d20037285d98/projects/dt-animationstudio/sow/dt-animationstudio/progress/2026-10-30-editorial-source-scope-validation-order-red-green-f108.md) is historical on the remaining scope gap; it does not falsely claim to have repaired relocation.
+
+Next: consume exact metadata-v4 independent closure/findings, then review the smallest actual planner binding increment. No new Council wait or scope change. Face/text/prop limits and1856 editorial flexibility remain unchanged. No provider, browser, render, replay, observer, art, product commit/PR/install, whole-workspace PASS or whole1856 completion. Continuation is the existing Messenger completion hook; all jobs terminal, no timer/running job claimed. Resume references are f113 and the same owner/reviewer requests above.
