@@ -1,0 +1,158 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zbs-SOW-142",
+  "cutoff": "2026-10-30T18:25:45Z",
+  "seat": "zeoreviewer",
+  "actor": "01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "request": "msg-zbs-zbs-pr158-review-20261030T1822Z",
+  "repo": "rodriveracom/dt-broadcastingstudio",
+  "pr": 158,
+  "source": {
+    "head": "15c40b5db909e70c911f0aa4d85582d3f6c78145",
+    "tree": "d1178f724b4868a11300a78b69d0b362d34c7e2e",
+    "base": "84f6d4877935af0596b74327c8ec58b0598e6a80",
+    "files": [
+      {
+        "path": "package.json",
+        "bytes": 3731,
+        "sha256": "827fa48b986e9d90a925b94f472bf67edb12785d1859e9dd3c608b51bad70091",
+        "blob": "5738f6efce6dcca5aa2cb7959022fa6f2443e58a"
+      },
+      {
+        "path": "server/publish/staging.test.ts",
+        "bytes": 8654,
+        "sha256": "575294d7e7d5890db421cfa30d077c8c5c934f8fc26d0662168ee8995c0eb151",
+        "blob": "eae8bd16341482588d218cabc4e465dd348b2115"
+      },
+      {
+        "path": "server/publish/staging.ts",
+        "bytes": 6936,
+        "sha256": "791ad1efb156b299b192b20e054f83d43c959cae246d0a89ccad155987809bd4",
+        "blob": "933e77f10f345b3abc7d94f13a2f745d41b55fc5"
+      }
+    ]
+  },
+  "technical_disposition": "CHANGES_REQUIRED; FORMAL_REVIEW_OWNER_PENDING_SPECIFIC_ROUTE",
+  "findings": [
+    {
+      "id": "ZBS158-SAME-SIZE-MANIFEST-CONFLICT-01",
+      "severity": "MEDIUM",
+      "path": "server/publish/staging.ts",
+      "line": 51,
+      "text": "Existing staging.json is compared only by byte length; object finals only by size. A second otherwise-identical job with changed same-size bytes/new64hex SHA has same manifest length and object sizes. Code skips object/manifest/READY writes and returns staged for the old job instead of conflict. Current fake can reproduce by staging first, overwriting localvideo with different25bytes and recalculating its declared SHA, then reusing same show/job_id. Require a real immutable content-identity binding or hold when that cannot be verified; include this same-size-negative test and assert no writes. Stat size is not manifest equality."
+    },
+    {
+      "id": "ZBS158-ZERO-CHUNK-PROGRESS-01",
+      "severity": "LOW",
+      "path": "server/publish/staging.ts",
+      "line": 44,
+      "text": "Explicit chunk0 survives the nullish default. In nonempty copy loop len0/read0/write0 succeeds and at+=0 never advances, with no retry counter reached. Reject nonfinite/nonpositive/noninteger chunk before any I/O and validate retry limit similarly; a boundary test should show immediate refusal with zero client writes. Static derivation, no infinite loop executed by reviewer."
+    }
+  ],
+  "source_basis": "All3completepostimages plus eleven test controls read as text. Tests cover larger-size conflict/differentobjectset, not same-length changedmanifest; fake job helper creates same bytes for same size, so a second equal-size job() alone is not the needed negative.",
+  "boundary": "No real SFTPclient/hostkey/uploadprincipal/storagecredential/networkcopy or delete capability added in this PR. Client only stat/list/writeAt/rename. Source still violates its own differentmanifest conflict promise; a fake does not excuse that.",
+  "gate": {
+    "raw": {
+      "bytes": 224188,
+      "sha256": "ebb6945c10c8a5aab9b35b1ab3789c8ac4debfd9f09026de5a3940d0859405d8"
+    },
+    "archive": {
+      "bytes": 32092,
+      "sha256": "72983a8fbbe80cbf0dd590b3a8ad24d6e7e3a2e53abc85a0fae2a54c80529ed7"
+    },
+    "verified_members": [
+      {
+        "file": "original.json",
+        "bytes": 182,
+        "sha256": "fb1e4460120fe92c173a46c2c1fcf709dd2b80e2a535d449996adee1f713a5d2"
+      },
+      {
+        "file": "controller-pids.json",
+        "bytes": 57,
+        "sha256": "ad21b017e8d3e088845ed21d0928f53c19db232cf0338503321fbb6b0551bb2c"
+      },
+      {
+        "file": "gate.log",
+        "bytes": 224188,
+        "sha256": "ebb6945c10c8a5aab9b35b1ab3789c8ac4debfd9f09026de5a3940d0859405d8"
+      },
+      {
+        "file": "launcher-receipt.json",
+        "bytes": 493,
+        "sha256": "62823d96f2fac106e6d42dc1cbc9e328349b6eee8165596beb323203585ff256"
+      },
+      {
+        "file": "watchdog.out",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "file": "launcher.out",
+        "bytes": 138,
+        "sha256": "85b760abc853883188daaababd718a82fbeb36bca15f6f0bf710ed4dee2cfcae"
+      },
+      {
+        "file": "format-output/result.json",
+        "bytes": 208,
+        "sha256": "d9b764789bd9aa942bcba48640aa39cbacf0b46e00203cc9d12c824387b41fea"
+      }
+    ],
+    "steps": [
+      "--- exit 0: node scripts/content/link.mjs",
+      "--- exit 0: node scripts/content/guard.mjs",
+      "--- exit 0: sh src/vendor/ducktyper-visuals/check-vendor.sh",
+      "--- exit 0: nice -n 10 npm run check",
+      "--- exit 0: nice -n 10 npm test",
+      "--- exit 0: nice -n 10 npm run content:market",
+      "--- exit 0: nice -n 10 npm run build",
+      "--- exit 0: nice -n 10 npm run test:built"
+    ],
+    "result": {
+      "scope": "ZBS_PR158_EXACT_EIGHT_STEP_FULL_GATE",
+      "head": "15c40b5db909e70c911f0aa4d85582d3f6c78145",
+      "tree": "d1178f724b4868a11300a78b69d0b362d34c7e2e",
+      "gate_exit": 0,
+      "terminal_epoch": 1793384386.7865222
+    },
+    "receipt": {
+      "start": "2026-10-30T18:18:11Z",
+      "deadline": "2026-10-30T18:28:11Z",
+      "stop_at": "2026-10-30T18:27:01Z",
+      "limits": {
+        "rss_mib": 4096,
+        "log_bytes": 33554432,
+        "disk_mib": 8192,
+        "cache_growth_mib": 2048
+      },
+      "peak": {
+        "rss_mib": 1642,
+        "log_bytes": 223704,
+        "disk_mib": 416,
+        "cache_growth_mib": 0
+      },
+      "reason": "",
+      "gate_exit": 0,
+      "drain": "clean",
+      "cleanup": "tmp removed",
+      "archive": "written",
+      "final_exit": 0,
+      "past_deadline": false,
+      "end": "2026-10-30T18:19:50Z"
+    },
+    "original": {
+      "selection": "sched-ZBS158-15C40B5D-R3RECIPE-FULL-ONE600-20261030T181504Z",
+      "T0": 1793384291.0477598,
+      "E": 1793384891.0477598,
+      "original_pid": 54662,
+      "monotonic_start": 0.025288416
+    },
+    "limits": "Retained author native8step evidence verified, not reviewerexecution. No sourcecleanbefore/after claim added beyond artifacts; no independent liveprocess probe/resource release. Npmrc configs not opened or copied; archivewholehash only for those entries."
+  },
+  "routing": {
+    "request": "zeoreviewer-zbs158-15c-test-definition-owner-route-20261030",
+    "state": "Architect exactroute confirmation outstanding; no priorZBS/PR4exception transferred.",
+    "basis": "package.json npmtest list entry changes; standing C4literalpackage and C5gate definition rules match though no dependency/version/lockfile changed. PendingunknowncaseCouncilintakeuntilArchitectruling."
+  },
+  "instructions": "Exact-head AGENTS.md read; engine-only content boundary retained. No content or credentials read, source/nativejob run, signing/merging or remote mutation.",
+  "next": "Author can repair concrete identity conflict now in same case; designated owner receives exact technical evidence and reviews bounded successor/new qualification. No newjob or passinggate replay requested by reviewer.",
+  "continuation": "Existing Messenger routing/sourcecompletionevents only; no reviewer job/timer."
+}
