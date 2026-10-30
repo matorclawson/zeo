@@ -1,0 +1,80 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "repo": "profrodai/profrodai-resources",
+  "pr": 79,
+  "head": "65b1feacaed25147c4461251cf27c94e5af5100f",
+  "base": "6fd1531f3cb709236032270069e8587a831b4811",
+  "disposition": "APPROVE_NO_BLOCKING_FINDINGS_EXACT_SUCCESSOR",
+  "findings": [
+
+  ],
+  "readback": {
+    "repo": "profrodai/profrodai-resources",
+    "repo_id": 1346726202,
+    "pr": 79,
+    "head": "65b1feacaed25147c4461251cf27c94e5af5100f",
+    "base": "6fd1531f3cb709236032270069e8587a831b4811",
+    "state": "open",
+    "body": "Adds the starter project for the ITAM class project: an always-on agent for a small business that talks to its customers and its owner on Telegram. Lucy's ice cream shop is the worked example.\n\nFolder `courses/zeo-itam-autumn-2026/projects/always-on-agent-starter`:\n\n- The book's learner code, copied unchanged (see `PROVENANCE.md` for the hashes), plus new files for customer enrollment, one hosted Agents API session per conversation, the Jev decision step (answer, ask the owner, or refuse), a daily job at a set time, delivery of owner-bound messages through the same durable queue, a secrets scan, a peer-review script, five demo scenes and a small recorder for terminal casts.\n- `README.md` and `always_on_agent_starter.ipynb`, the Colab notebook that downloads the starter, runs the tests and a fake day, and then connects the student's own bot.\n- 35 tests that run offline with a fake messenger and a fake Agents API: `python3 -m unittest`. `python3 run.py --fake` shows a scripted day.\n\nChecks run: the 35 tests pass; the secrets scan finds nothing; every file the notebook downloads matches the hash list in its first cell; the pinned notebook is retrievable through the GitHub contents API.\n\nNot done: the real Telegram, OpenAI Agents API and Jev calls have not been run from this starter, only the fakes. The notebook has not been run in Colab. The notebook downloads its files from a pinned fork commit and needs a re-pin to the merge commit after the merge.\n\nsow: public\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\n",
+    "new_commits": [
+      {
+        "sha": "4d032968efc3b5d18a801cec6fc6c41f6ad9d725",
+        "message": "Starter: owner and customer steps match the code; the scenes now show the morning job and a hostile message\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
+      },
+      {
+        "sha": "65b1feacaed25147c4461251cf27c94e5af5100f",
+        "message": "Starter notebook: owner and customer steps, pinned to the current starter commit\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
+      }
+    ],
+    "files": [
+      {
+        "path": "courses/zeo-itam-autumn-2026/projects/always-on-agent-starter/README.md",
+        "blob": "97532d05e0b35102c9766df2ca91a8a47c212f84",
+        "bytes": 3626,
+        "sha256": "bf22fb65a20c4403b9ce8cc13f8ce12ad8cbc5fa7883f02069dc138687587504"
+      },
+      {
+        "path": "courses/zeo-itam-autumn-2026/projects/always-on-agent-starter/always_on_agent_starter.ipynb",
+        "blob": "31bcffa2fa0252854a534e79c60f257c12c71744",
+        "bytes": 15329,
+        "sha256": "3e5998bce76778df45b6bbfc1394a04e891e99ef0f108b98e6a8ef77ba295d3e"
+      },
+      {
+        "path": "courses/zeo-itam-autumn-2026/projects/always-on-agent-starter/demo_scenes.py",
+        "blob": "d87534379757a813e4e7a8231b6cb5238eb9d56b",
+        "bytes": 8000,
+        "sha256": "d4addd6ebf8e8e7ffee8e30af2008bce2f61aae352d523ce5ff32e0ee4241ed2"
+      },
+      {
+        "path": "courses/zeo-itam-autumn-2026/projects/always-on-agent-starter/run.py",
+        "blob": "1f05aefa28e9e9dc056b5b849bf049acf51ec2f7",
+        "bytes": 5192,
+        "sha256": "ee341a77e02ac25265bdf1608e13ca75388c97448094fcfc8a5c1dabb8964c45"
+      },
+      {
+        "path": "courses/zeo-itam-autumn-2026/projects/always-on-agent-starter/test_starter.py",
+        "blob": "8b0e0d2c7050c3e8ac68b131831e62aa0ec13e05",
+        "bytes": 20053,
+        "sha256": "ad376bbad910515889e5062171db3b31ab545f288c128dfbd8f4e1d3496a133c"
+      }
+    ],
+    "pinned_download_commit": "4d032968efc3b5d18a801cec6fc6c41f6ad9d725",
+    "downloads": 30,
+    "pydantic_setup_unchanged": true,
+    "notebook_outputs": 0
+  },
+  "checks": [
+    "Complete5660..65b1 diff is five declared paths and two actual new neutral commit messages. Allfive postimage Gitblob/SHA verified; all30 notebook download hashes match pinned fork4d032968 and currenthead. Notebook15329B/SHA3e5998bce76778df45b6bbfc1394a04e891e99ef0f108b98e6a8ef77ba295d3e, no outputs. Pydantic setup cell byte-identical to reviewed5660; prior major-version closure retained.",
+    "README/notebook owner/customer instructions agree with unchanged enrollment/allowlist: owner is preconfigured, bare/start is consumed and next normal message can be served; customer/start CODE enrolls only eligible private human chat. Telegram initiation note is setup guidance, not reviewer live delivery test.",
+    "one_round optional now controls only existing WAKE.tick; absent default still calls realtime as before. No new CLI/env/authority parameter or scheduling algorithm. Scene1 uses stored next_due+5 to demonstrate existing owner-target morningjob with fake endpoints; labelled synthetic clock/demo, not historical execution evidence.",
+    "Scene2 FakeJev rule is explicitly synthetic, hostile text gets refused before scripted hosted-agent call. New tests assert actual subprocess success, owner message and refusal plus agent-call count; no existing assertions/approval/spend protections removed. Production decision/agent_runner/enrollment/scheduler byte-identical to103f. Not evidence that live Jev resists arbitrary prompt injection.",
+    "Current public PR body retains sow: public and neutral metadata; no private governance/credential or realdata introduced. Existing exactbook/provenance code unchanged."
+  ],
+  "qualification": {
+    "official": "Exact65b1 GitHub check smoke SUCCESS, job124057529526/run41054213520 observed. Not assumed to prove all37 author scenarios.",
+    "owner_report": "37tests PASS on3.14/pydantic2.13.4; reviewer did not run them. New code paths and assertions read statically.",
+    "limits": "No reviewer candidate imports/parser/tests/installs/notebook/browser/liveTelegram/OpenAI/Jev; no Colab or realservices qualification."
+  },
+  "nonblocking_note": "PR body still says35tests; owner should align it to37 and current notebook/hash evidence without rewriting source history. This historical count mismatch is not a blocker on the reviewed functional delta.",
+  "next": "Normal Architect signature/lane/merge on exact head; existing notebook post-merge repin remains owner follow-up. No blanket approval of later heads or installation/live consumer acceptance."
+}
