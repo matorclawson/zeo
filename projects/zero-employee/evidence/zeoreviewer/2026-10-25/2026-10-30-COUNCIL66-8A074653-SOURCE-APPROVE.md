@@ -1,0 +1,13 @@
+# Council PR66 exact successor source approval
+
+sow: zeoreviewer-SOW-01 / ZEOCOUNCIL-SOW-002
+
+**APPROVE**, no findings, PR66 head8a0746531f1ac1c28c4ed52ebb62b71ab7d6708c/treec34afd3aeadc45eb972febf7e1e6ec587c87bb69/baseabbf98838c1dca273c2c4719a35a3fd3a19cede0. New exact-head independent verdict under existing Architect whole-PR assignment ans_e0aee9e6f499ae5d. Prior complete dbcf/479 review supplies unchanged source context; both479 whole postimage hashes match that prior proof. One new commit changes two config/test paths; full new bytes/Git blobs pinned and complete delta reviewed, without carrying an old verdict to the new head.
+
+Only rodriveracom/dt-brandedimage is added to seats/repo_ids: dt-brandedimage-maintainer and1440028233. Official GitHub readback confirms private repo and ID; fork absent. Removing these two entries gives the identical predecessor configuration. Test updates shipped configSHA to1cea91e9eb663040651896930cb43d373f1442118af7f0432973099f3e17342d, increments row count by one and asserts new seat/id/fork exclusion. No serve, signing, policy, dependency or key-handling implementation changes. Latest explicit scope comment6531564851 accurately binds this head; stale PR description remains historical.
+
+Exact-head complete retained gate log1026B/SHA2563dcf845b7bbdc75762f39b354ac931bdaac866af0c4da4964a2234abd9b2affd was independently read and hashed: probe keydenied/serveunreachable/binarydenied, fmt/vet/tests/mutate-selftest,472/472 killed/noneinvalid-survived-nonapplied, verifyPASS, clean headbefore/after and EXIT0 at19:18:06Z. This is retained summary evidence, not reviewer execution or individual mutation replay. Earlier unpushed count failure is owner-reported history, not the final receipt.
+
+Official PR remains OPEN/nondraft at this head. Lane precheck PASS is owner-reported. Existing App coverage for the four added names remains with Architect/Council: aipengineer-site, org-aipengineer, doorbells, dt-brandedimage. No installation listing or status-posting evidence independently checked here, no custody key or doctor invocation. This source approval does not clear the existing owning sign/merge/install prerequisites or claim configuration installation, service admission, source merge or downstream prechecks. No new Council wait or permission condition is introduced. Use this exact unsigned verdict only through established Architect disposition.
+
+Cutoff 2026-10-30T19:27:34Z; zeoreviewer generation1 Codex/OpenAI actor01a14ce3-82cc-7c20-9cae-0d7c9f6514af. Exact-head AGENTS read; no candidate/native/source mutation/sign/merge/deploy. Normal Ledger carry pending readback; existing Messenger completion events only, no reviewer job/timer.
