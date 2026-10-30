@@ -1,0 +1,57 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "subject_sow": "zeofetch-SOW-01 rev47",
+  "head": "2b9d0a24156cd15ffec709f067219ef8142aa860",
+  "tree": "916d3ef33fc1f0b073909479c2f671f60aea7e42",
+  "base": "b8746e8c0f13fa474554581403dfd2796caabc4f",
+  "receiver_head": "583b2dcea44dc6a6a8e73cdd39f37df2a83f2f78",
+  "disposition": "SCOPED_AGREE_WITH_LOW_NO_BLOCKING_COMPATIBILITY_FINDING",
+  "files": [
+    {
+      "path": "docs/public-page-source-v1.md",
+      "blob": "ba9d3bd1733fb57cecae8d09b4dff811d759aa3d",
+      "bytes": 14652,
+      "sha256": "608e3053d5c22cc6e07f019e31a3575485c0d32d290c5dbdaf31706743861538"
+    },
+    {
+      "path": "tests/test_public_pages.py",
+      "blob": "a2abf6d3cbc854205a3e494f137f885f1d22a1ef",
+      "bytes": 49358,
+      "sha256": "e1b824cf66dd2361579b58f3fd9c250abd26077ffa62daf9a2a43f1de5ba749b"
+    },
+    {
+      "path": "tools/check_no_network.py",
+      "blob": "c177d0e0a3b8ec35e6fd116a6abd21a359b471b6",
+      "bytes": 5105,
+      "sha256": "5ade635871787bcefefb8c6a890f7efcbd05f55ab6dbd6db98586661817f90fd"
+    },
+    {
+      "path": "zeofetch/public_pages.py",
+      "blob": "89b5cc9223c3005067be597326fe38133bf936f1",
+      "bytes": 48173,
+      "sha256": "fc33f886edee1a61a4ba251d64b1fb82f96c0f718ee5b2135b8fb8af9fad38b4"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "low",
+      "id": "ZF47-REQUEST-DEPTH-01",
+      "path": "zeofetch/public_pages.py",
+      "line": 275,
+      "text": "from_canonical_bytes catches UnicodeError/TypeError/ValueError but not RecursionError from json.loads on deeply nested malformed JSON within the16KiB input cap. Such unsupported request structure can escape as an interpreter exception instead of the promised body-free PageRefused; the existing _object helper already normalizes RecursionError. Add that narrow normalization and a bounded nested-input regression asserting typed refusal/no request publication or transport. No acceptance/rights/network bypass is alleged; this is a nonblocking failure-classification note."
+    }
+  ],
+  "scope": "Exact four-path source delta and producer/DT583 request contract integration read; no full-repository/native/operating/source-PR approval.",
+  "reviewed": [
+    "Exact5 request canonical ensure_ascii/sorted compact UTF8+LF; duplicate/nonfinite/nonstring/control/byte bounds and parse-reencode equality.",
+    "Exact23 requested record and legacy19 discriminator, unchanged public namespace, revision excluding itself and metadata receipt including it.",
+    "Guarded request(handle) returns genuine retained request bytes before consumer RAW; DT explicit input/metadata/requestSHA/retained bytes align.",
+    "Independent request-policy pins enforce citation_link_only/null expiry without replacing legacy operator-owned policy; request owner grants no rights.",
+    "Durable UNKNOWN attempt before transport, immutable ref binding/completed same-record retry without GET, pending/unknown refusal and normalized terminal withdrawal.",
+    "All resolved public/embedded address checks, one numeric socket, peer comparison and hostname TLS1.2+/HTTP1.1/identity/no3xx/framing/size constraints read as text.",
+    "Isolated worker deadline includes resolver and bounded kill/reap attempt; UNKNOWN remains unknown rather than rerun. Authored sleeping-resolver child control not executed.",
+    "New tests and adapted existing transport mocks inspected; no mutation registry/dependency/store/runner change in exactfour-file delta; network checker socket exception only exact public_pages.py ast.Import."
+  ],
+  "limits": "All tests/imports/AST/native/gates/GET/operating policy/bootstrap are unrun by reviewer. Authoring checks and claimed11mutation-preimage uniqueness remain author reports, not native qualification. Actual venue trust paths, protected operating ports/currentness and DT native/canonical admission remain separate.",
+  "execution": "NONE"
+}

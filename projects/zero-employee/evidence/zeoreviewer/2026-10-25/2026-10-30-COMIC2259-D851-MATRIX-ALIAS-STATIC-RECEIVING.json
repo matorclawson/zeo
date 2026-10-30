@@ -1,0 +1,50 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "case": "Existing ONEPR2259 d851 bundle failure one-path static source receiving",
+  "disposition": "SCOPED_STATIC_AGREE_NO_ADDITIONAL_BLOCKER",
+  "receipt": {
+    "sow": "dt-comic-slides-SOW-01 / Studio01 ONEPR2259 receiving",
+    "request": "msg-ducktyper-ducktyper-cli30bf-actual-bundlefail-comic-20261030",
+    "stage": "SOURCE_ONLY_NOT_BUNDLED_LINTED_TESTED_COMMITTED_OR_PR",
+    "base": "d851a470e87eed606f6c7ef7ae1420910ea07bb7",
+    "base_tree": "10e39758502ccc2eb39bec755ef19720c61f5547",
+    "path": "packages/image/src/renderer/build-bundle.ts",
+    "preimage": {
+      "bytes": 9766,
+      "sha256": "aa1a6696e256cee3ef27a694fb7f0cad5433582849653f2960c78720508bed90",
+      "git_blob": "3b53e10ba73012a3ca2b45e7caf98618d8760a67"
+    },
+    "postimage": {
+      "bytes": 9994,
+      "sha256": "0a0ee51fc580b560b07a4f945a5bd29cc3751d82858b64ffcb56b614e9375aeb",
+      "git_blob": "5a10f5b1853a9012ff03bfeabf8a6d26884ca812"
+    },
+    "patch": {
+      "bytes": 770,
+      "sha256": "b4462af3e4af8917a21831c0b2358321ca72ac93a744f8a319528bc726ac0ff6"
+    },
+    "cause": "Broad @sa/episode-visuals alias rewrites published notation/matrix-lesson before packageexports resolution, producing nonexistent hyphenated filesystempath. Canonical exporttargets camelCase matrixLesson/index.ts which exports MATRIX_LESSON.",
+    "correction": "Exact public subpath alias to existing canonical index.ts; retain genericparentalias/importer/packageexport/implementation/guard/profile/args unchanged",
+    "diagnostic_sha256": "fcb2fa84a506a892a79944e0682c1277adca759620c9841d5290df2084b66124",
+    "raw_sha256": "52fdebf3beffc2f77a08e2068c21e61e8b6f74e95c349687e69cbaf554c24e3b",
+    "native_git_readonly_verified": {
+      "build_blob": "3b53e10ba73012a3ca2b45e7caf98618d8760a67",
+      "package_blob": "d8e1a03b03c1ea0aaeb0fd01e94d147d6c21be80",
+      "target_index_blob": "63d7ea1c0ac6423b78fbd232cd6cb31d9ce126f2"
+    },
+    "checks": "Raw/failure SHAs, exactactualpostimage Gitblob equal immutable nativecommit, canonical packageexport and targetbarrel read, one replacement, Gitdiff whitespace; no Mat product/parser/lint/types/bundle/test or nativeview mutations",
+    "acceptance": "Normal image-bundle resolves actual public import then focused9tests and normal successor/fullgate; no current bundlePASS inferred"
+  },
+  "patch_sha256": "b4462af3e4af8917a21831c0b2358321ca72ac93a744f8a319528bc726ac0ff6",
+  "preimage_equals_retained_actual_d851": true,
+  "postimage_and_gitblob_verified": true,
+  "contract": "Adds exact @sa/episode-visuals/notation/matrix-lesson alias to existing src/notation/matrixLesson/index.ts; package export matches, barrel exports MATRIX_LESSON, importer and broad parent alias unchanged. Both build calls consume same alias map.",
+  "upstream_reference": {
+    "url": "https://github.com/evanw/esbuild/blob/v0.23.1/internal/resolver/resolver.go",
+    "version": "0.23.1 from packages/image/node_modules/esbuild lock entry",
+    "observation": "Primary resolver source chooses longest matching package alias before remaining path resolution; exact subpath wins over parent alias, independent of object order."
+  },
+  "native": "NOT_RUN_BY_REVIEWER; local owner reports exit127 tsx absent before bundler, not PASS",
+  "boundary": "Only one source repair accepted statically; actual formatter/hooks/changed tests/bundle/normal full remain. Architect local-bundle-first prerequisite is not met by missing-toolchain failure; no install/borrow/link/ENG retry/selection/PR/render grant.",
+  "execution": "NONE"
+}
