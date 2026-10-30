@@ -1,0 +1,128 @@
+{
+  "sow": "zeoreviewer-SOW-01 / zeocontrolling-SOW-01",
+  "cutoff": "2026-10-30T20:37:29Z",
+  "request": "msg-architect-architect_review_ctl47_2035",
+  "repo": "rodriveracom/zeocontrolling",
+  "pr": 47,
+  "head": "f9dcd37ff7a37aad83f528030eca50e2eec5f954",
+  "tree": "087c92caf5fde2c87cde551da8d924e66214b056",
+  "base": "0c9245a8cbe33a7a42168bd4b03e6e231da3614c",
+  "state": "open",
+  "draft": false,
+  "disposition": "REQUEST_CHANGES",
+  "finding": {
+    "id": "CTL47-OWNER-CACHE-REFRESH-01",
+    "severity": "MEDIUM",
+    "path": "internal/prledger/prledger.go",
+    "line": 312,
+    "text": "Cache persistence calls existing writeAtomic, which refuses any existing destination at lines718-720. First owner-lists.json creation succeeds; after TTL expiry a successful fresh listing updates only in-memory cache, writeAtomic returns already-exists and error is ignored. Every later run reloads expired first file and lists owner again; new owners and corrupt-cache recovery also cannot persist. Existing TTL test checks the refresh call but never the next cache hit. Use a separate atomic replacement path for mutable cache under existing lock; preserve no-overwrite behavior for immutable observation/report files. Regression: t0 caches, t0+31m refreshes changed repos/push times, t0+32m must make no third listing, mark owner cached and use refreshed data. Also verify adding second owner/corrupt cache rebuild persists. Static source derivation; no candidate execution."
+  },
+  "source_pins": [
+    {
+      "path": "docs/pr-ledger.md",
+      "bytes": 7712,
+      "sha256": "3c323df52e86eb680e58b29b74f9decf7e2ed9cfa138e12caccd140acbaea615",
+      "blob": "fbadcd32fc3d707041aaa77e8fc66e134f84ae99"
+    },
+    {
+      "path": "internal/cli/cli.go",
+      "bytes": 2809,
+      "sha256": "680b13368df8e188802ea9e2c3e8cf079efdcc6fe2c4d04c65ada36e7cdc4e7b",
+      "blob": "e10b512a6962c733379d8bc6412b5e13d8a5a15b"
+    },
+    {
+      "path": "internal/cli/cli_test.go",
+      "bytes": 13112,
+      "sha256": "cc1275158ad48e86f619cc6098d0bb9f470ebb2ba68a8e8dfbb256f58852cbf0",
+      "blob": "cf60ad6e3bc37418618707c69400f587caf44d3e"
+    },
+    {
+      "path": "internal/cli/prledger.go",
+      "bytes": 6749,
+      "sha256": "695f0047fe84bc0f72ee8d3169053f3d0deedcb998b0fa23049649ca36c53490",
+      "blob": "b255d5ce60eb0df0702cffa745da05370c78c984"
+    },
+    {
+      "path": "internal/prledger/prledger.go",
+      "bytes": 28899,
+      "sha256": "65e6f16bc2a115b922353977c3327a8f7c65301a1dd405a2aae7bc61d4d12969",
+      "blob": "9663225fea8a23df892c26c0d4d6c48934536a2b"
+    },
+    {
+      "path": "internal/prledger/prledger_test.go",
+      "bytes": 25559,
+      "sha256": "0ff8fab0f093c4cb02172131f9edc88c051ea4c0b822df7c36fe884ae0a36026",
+      "blob": "889c9eb92b3816cb55931789e2480d3d6fa9c7c5"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "bytes": 2503,
+      "sha256": "5f8fa16a1300ea59a4ae5b408dc37ec6801e51c337b7dfcfa28c6d1d0c8ef1b9",
+      "blob": "debb231134901ae88f6a08533aa3c9328851f288"
+    }
+  ],
+  "scope": "All6changed paths fulltext/delta inspected; source control/cache/worker/CLI/test/doc changes and unchanged atomic persistence/lock/diff flow inspected. No implementation edits by reviewer.",
+  "authority": "Exact own-addressed Architect20:34 assignment explicitly says ordinary lane and verdict to Architect. CONTRIBUTING default says council reviews, Architect signs; this explicit case routing is applied, no blanket charter exemption or signature claimed. No auth/credential/dependency/schema/gate changes in this PR; derived local owner cache only.",
+  "other_assessment": [
+    "Semaphore bounds whole per-repository archived check+PRread to8default/max12, each goroutine writes its own reads[i], WaitGroup joins before deterministic ordered assembly and global PRsort. No concurrent append/sharedmap writes in new production code.",
+    "Successful owner lists only cached; failed/truncated1000 stay gaps and cache bypass. Fresh openPRs always queried, explicitrepo archived/refusal fallback and capped/failed coverage retained. Futurecache timestamps avoided, TTL0disabled. CLI rejects0/13concurrency and negativeTTL.",
+    "Immutable report/observation helper intentionally prevents replacement, making reuse for mutablecache incorrect. Repair must not weaken issued-report immutability or remove observation lock. No samefailingjob rerun required to establish source finding."
+  ],
+  "qualification": {
+    "scheduler_proof_path": "/Volumes/ZeoWorkCS/zeo-rt-sched/ops/ctl47-E-original-PASS-proof.json",
+    "scheduler_proof_sha256": "09d3d3318e60d2ba44f529e2135ce7fc8bbdfebbe0c1555b967f18621120048c",
+    "embedded_gate_bytes": 7941,
+    "embedded_gate_sha256": "7ab4a0b342ffc6b7e370d469e9faaaa21fe9180fd7d93f8e8ba1dcd3055c88e5",
+    "gate_log_independently_hash_checked": true,
+    "scheduler_claim": {
+      "sg": "sched-CTL47-F9DCD37F-E-ONE420-20261030T141318Z",
+      "T0": 1793369907.0,
+      "E": 1793370327.0,
+      "finished_shell": 1793370020.0,
+      "finished_at_decision": 1793370020.939151,
+      "before_E": true,
+      "launcher_exit": "0",
+      "launcher_state": "joined",
+      "watchdog_exit": "0",
+      "watchdog_state": "joined",
+      "launcher_receipt": {
+        "start": "2026-10-30T14:18:27Z",
+        "deadline": "2026-10-30T14:25:27Z",
+        "stop_at": "2026-10-30T14:24:07Z",
+        "limits": {
+          "rss_mib": 2048,
+          "log_bytes": 1048576,
+          "disk_mib": 1024,
+          "cache_growth_mib": 2048
+        },
+        "peak": {
+          "rss_mib": 138,
+          "log_bytes": 7739,
+          "disk_mib": 1,
+          "cache_growth_mib": 0
+        },
+        "reason": "",
+        "gate_exit": 0,
+        "drain": "clean",
+        "cleanup": "tmp removed",
+        "archive": "written",
+        "final_exit": 0,
+        "past_deadline": false,
+        "end": "2026-10-30T14:20:19Z"
+      },
+      "gate_exit_line": "EXIT 0 2026-10-30T14:20:17Z",
+      "tmp_gone": true,
+      "dirty_line": [
+        "DIRTY no (tree hash 40a05bece4aa4385e08b8f9d47878c68846d43b8 before and after)"
+      ],
+      "head_line": [
+        "HEAD_AFTER f9dcd37ff7a37aad83f528030eca50e2eec5f954"
+      ],
+      "PASS": true
+    },
+    "original_caller_receipt_sha256_reported": "998b4718c701a2141bd1d39f729ac960c42053a444b367fb4040cda0362b29d2",
+    "limits": "Raw ENG caller-receipt and gate files not directly available at remoteG localpath; Scheduler saved proof embeds fullgate whose exact7941bytes/hash match PR receipt. Caller receipt hash and nestedarchiveequality/afterE observations are attributed to Scheduler, not separately reexecuted. Gate fullfmt/vet/test/build/shell PASS exactH, clean tree and preE supported by retained log/receipt; no race test. Gate tests omit repeat reuse after cache expiry; passing gate does not close finding."
+  },
+  "next": "Maintainer adds mutable-cache atomic replacement and t0/31m/32m persistent-refresh regression, normal exactsuccessor qualification then samecase independent recheck. Architect retains signature/integration. No installed-calendar speed/budget-window acceptance or new runtime operation from this source review.",
+  "method": "Read-only exact Git/API source bytes and fullhash/retainedsyntheticgate text. No candidate imports/AST/parser/gofmt/vet/test/build/shellgate/native/provider/browser/SSH/credentials/privateRAW or GitHub mutations."
+}
