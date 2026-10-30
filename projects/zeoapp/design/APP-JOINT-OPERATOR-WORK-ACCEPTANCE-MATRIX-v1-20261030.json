@@ -1,0 +1,204 @@
+{
+  "schema": "zeoapp-design-acceptance-matrix/1",
+  "sow": "zeoapp-SOW-34 rev13",
+  "status": "DESIGN_ONLY_NOT_EXECUTED",
+  "cutoff": "2026-10-30T11:48:17.625732+00:00",
+  "cases": [
+    {
+      "id": "ID01",
+      "trigger": "new request retries concurrently",
+      "expected": "one canonical work_id and original receipt; changed intent conflicts",
+      "owner": "App",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "ID02",
+      "trigger": "projection/event/plan receives unknown work_id",
+      "expected": "refuse or quarantine without mint/upsert",
+      "owner": "App/Agenda/Controlling",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "AUTH01",
+      "trigger": "member attempts operator.read/act attempt, grant or check",
+      "expected": "refuse regardless of member_write_allowed",
+      "owner": "Connect",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "AUTH02",
+      "trigger": "another owner has valid Connect class but fails exact operator D1",
+      "expected": "refuse reserved read/action before disclosing work",
+      "owner": "App/Connect",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "AUTH03",
+      "trigger": "seat A sends body seat B without B credential; shared UID valid",
+      "expected": "refuse; process/environment naming confers no authority",
+      "owner": "Seats/App/Agenda",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "AUTH04",
+      "trigger": "credential revoked/expired/wrong org,audience,assignment or scope",
+      "expected": "refuse current action and scoped replay",
+      "owner": "Seats/Runtime/App",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "REV01",
+      "trigger": "approval at material A, then target/options become B",
+      "expected": "B unapproved; preserve A audit; current backend refuses stale action",
+      "owner": "App",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "REV02",
+      "trigger": "plan order or report observed time changes without material change",
+      "expected": "do not silently revise approval material or create timing episode",
+      "owner": "App/Agenda",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "TX01",
+      "trigger": "crash after canonical commit before response or outbox dispatch",
+      "expected": "reconcile original command; one request and durable outbox",
+      "owner": "App",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "TX02",
+      "trigger": "Agenda commits plan but App loses reply",
+      "expected": "App shows UNKNOWN and reconciles same key; never asserts local atomic cross-store success",
+      "owner": "App/Agenda",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "SNAP01",
+      "trigger": "scope revoked between snapshot pages",
+      "expected": "hide revoked data; refuse/reset scope-bound cursor",
+      "owner": "App",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "SNAP02",
+      "trigger": "partial snapshot, event gap, restart, expiry or byte overflow",
+      "expected": "retain explicit stale/gap; no healthy empty replacement or truncation",
+      "owner": "App",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "SNAP03",
+      "trigger": "retention compacts replay while UNKNOWN command exists",
+      "expected": "reset replay as needed; retain canonical audit and UNKNOWN correlation",
+      "owner": "App",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "DAY01",
+      "trigger": "Incoming received; day deferred; session item unready",
+      "expected": "no automatic day acceptance, original deadline retained, session refuses unready item",
+      "owner": "Agenda",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "CAL01",
+      "trigger": "DST, month/leap rollover, skipped local date, healthy days empty",
+      "expected": "exact one/seven consecutive civil buckets; reject skip/healthy empty",
+      "owner": "Core/App",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "CAL02",
+      "trigger": "coverage unavailable with undated row or a dated bucket",
+      "expected": "reject whole-view leakage; explicit unavailable",
+      "owner": "Core",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "CAL03",
+      "trigger": "view2 items sent to view1 rows adapter; unknown third schema",
+      "expected": "refuse version mismatch; no guessed coercion",
+      "owner": "App/Core",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "CAL04",
+      "trigger": "open item forecast difference negative/zero/positive with other causes false",
+      "expected": "negative/zero not forecast-late; positive forecast-late; preserve owner cause separately",
+      "owner": "Controlling/Core",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "CAL05",
+      "trigger": "done item has positive/negative completion offsets",
+      "expected": "show source finish-time date performance; do not treat as current open lateness",
+      "owner": "Controlling/Core/App",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "CAL06",
+      "trigger": "forecast shifted; original deadline remains missed; dropped item",
+      "expected": "retain original/forecast apart; dropped visibly not_counted",
+      "owner": "App/Core",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "CAL07",
+      "trigger": "owner-scoped/filter view with source-wide aggregates",
+      "expected": "authorize before grouping; label source totals, no leaked or misleading filtered counts",
+      "owner": "App",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "CARD01",
+      "trigger": "generated text supplies arbitrary action or App-only substitute",
+      "expected": "reject action; exercise actual registered Core component",
+      "owner": "Core/App",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "VERIFY01",
+      "trigger": "target sends done or acknowledges without predicate evidence",
+      "expected": "remain reported/unverified; no dependent release asserted",
+      "owner": "App/Controlling",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "ERP01",
+      "trigger": "labelled-fake ERP location/checkpoint/publication event",
+      "expected": "same request updated from independently observed artifact within controlled 300s; fakes stay labelled",
+      "owner": "App/Runtime/Controlling",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "LIVE01",
+      "trigger": "actual phone action on real ready artifact",
+      "expected": "authenticated registered card, exact answer receipt, same ID in owner views, verified predicate and independent release within300s",
+      "owner": "App/source owners",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "PUB01",
+      "trigger": "new material/day, revoked approval, unknown provider result or stale claim",
+      "expected": "no inherited release; original occurrence and claim generation reconcile; no duplicate send",
+      "owner": "Connect/App",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "TG01",
+      "trigger": "trusted callback acknowledged versus actual view/review",
+      "expected": "durable notice receipt only; no approval or fake view-open claim",
+      "owner": "Integrations/App",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "ACT01",
+      "trigger": "source gate passed but C1-C6 deployment proofs absent",
+      "expected": "do not expose installed/accepted status; retain named Root prerequisites",
+      "owner": "Runtime/App",
+      "execution": "NOT_RUN"
+    }
+  ]
+}
