@@ -1,0 +1,96 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / dt-proofreader-SOW-01",
+  "cutoff": "2026-10-30T16:48:12Z",
+  "seat": "zeoreviewer",
+  "actor": "01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "request": "msg-dt-proofreader-dtproof-pr5-frame-area-bounded-closure-20261030",
+  "repo": "rodriveracom/dt-proofreader",
+  "pr": 5,
+  "head": "787c8975b42aef36d9b9873c61d945fd73cd8e52",
+  "tree": "fd5294b029a766176df013e400de3c83e86b53be",
+  "base": "5fd5e368df0dc9e585a6895ed443c86abdc2a9df",
+  "prior_approval": "1b6090e exact614839a, not transferred blindly",
+  "changed_files": [
+    {
+      "path": "src/dt_proofreader/comic_checks.py",
+      "bytes": 4920,
+      "sha256": "fda1d17e6bb28242ea11867836721e64285ffabe414a025d50a3f0d9ed5771eb",
+      "blob": "23e33e210114ca955484aebd2d6f8f9e7ab391e4"
+    },
+    {
+      "path": "tests/test_comic_checks.py",
+      "bytes": 3771,
+      "sha256": "acd561304152730c53d2ce62a89f7446743636d39997c72447b0e3f9977be2f0",
+      "blob": "f138e29bed1e5171c1a3b57715e5ac0fe176d0f5"
+    }
+  ],
+  "official_scope": "Only checker and its test changed; five other PR5 postimages remain identical by official full commit comparison.",
+  "finding": {
+    "id": "DTPROOF5-FRAME-AREA-UNDERFLOW-01",
+    "status": "CLOSED_SOURCE_AND_ACTUAL_REGRESSION",
+    "basis": "Compute finite(width*height), require area>0 before division, use validated area. Underflow1e-200*1e-200 now InputError; overflow1e200*1e200 rejected by finite. New single test exercises both with visible label."
+  },
+  "verdict": "APPROVE_NO_FINDINGS",
+  "report_pins": {
+    "repo": "matorclawson/org-ducktyper-ai",
+    "commit": "50f89ca81c9574fd07e248ecb7252272e772adc2",
+    "files": [
+      {
+        "path": "projects/dt-proofreader/evidence/delivery-20261030/f57-rejected-comic-content-rules.md",
+        "bytes": 14228,
+        "sha256": "f1ada9e729f5e9d829df898285ae26e5db47dbe0438a223988f120cf7f7a4274",
+        "blob": "f49a37c6596616af0b3e142f2a3b3de387b7e747"
+      },
+      {
+        "path": "projects/dt-proofreader/evidence/delivery-20261030/f57-comic-content/underflow-repair-full-gate-receipt.json",
+        "bytes": 807,
+        "sha256": "8ecca14416c7ee857dc1ce35c41df80b90501abcc4fa979fa76d76b0da5d5f7a",
+        "blob": "9db4d2561c3b8577d303435f5d8eb50480ad8844"
+      },
+      {
+        "path": "projects/dt-proofreader/evidence/delivery-20261030/f57-comic-content/underflow-repair-full-gate.log",
+        "bytes": 11759,
+        "sha256": "4af37a44573d06b33524cbb713e89637fdb49108e810c59d062322477f83acf7",
+        "blob": "53891e01092dd4fec5f97a3d1ba120e761ba9fd6"
+      },
+      {
+        "path": "projects/dt-proofreader/evidence/delivery-20261030/f57-comic-content/underflow-repair-code-readback.json",
+        "bytes": 589,
+        "sha256": "79cc0e2de7522e84d27c203193c81b42ba39aebdf1f9eb746611e829a816c181",
+        "blob": "5dd1c7d392a9b75ae559b51e81a0aaf868e21428"
+      }
+    ]
+  },
+  "gate_receipt": {
+    "head": "787c8975b42aef36d9b9873c61d945fd73cd8e52",
+    "started": "2026-10-30T16:44:34.085306+00:00",
+    "ended": "2026-10-30T16:44:35.174624+00:00",
+    "command": [
+      "sandbox-exec",
+      "-p",
+      "(version 1) (allow default) (deny network*)",
+      "make",
+      "verify",
+      "PYTHON=/Volumes/ZeoWorkCS/dt-proofreader/evidence/2026-10-30/core038-restoration/consumer-env/bin/python",
+      "MYPY=/Users/rodbot/.pyenv/shims/mypy --python-executable /Volumes/ZeoWorkCS/dt-proofreader/evidence/2026-10-30/core038-restoration/consumer-env/bin/python",
+      "RUFF=/Users/rodbot/.local/bin/ruff"
+    ],
+    "exit": 0,
+    "dirty_before": "",
+    "dirty_after": "",
+    "log_sha256": "4af37a44573d06b33524cbb713e89637fdb49108e810c59d062322477f83acf7",
+    "scope": "PR5 frame-area boundary repair; source qualification only"
+  },
+  "independent_checks": "Full changed blobs/Git SHA/size/SHA and report/receipt/log/readback bytes checked. Counted76individualok+terminalOK including boundary test; Ruff15/mypy8PASS/networkdenied/selectors/head/cleanreceipt verified. No candidate import/parser/test/native execution.",
+  "inherited_scope": "Original seven-path ordinary diagnostic review and independently verified nine primary negatives/36encodedWebPs remain in1b6090e; unchanged policy/corpus bytes are not reread or requalified via new rendering.",
+  "nine_case_parity": "Owner reports retained nine diagnostic result dictionaries unchanged at newhead; no new bitmap/font/render observation claimed by reviewer.",
+  "upstream_update": "New owner report says existing producer input answered: current f57 pipeline has no story-slot/registered-instance bindings; painted placement proof unavailable. This is attributed producer input, not reviewer pixel observation or invented ABSENT label; existing code keeps UNVERIFIED.",
+  "limits": [
+    "Proposal40words/30percent remains unapproved diagnostic policy, not taste/beauty/story guarantee.",
+    "Every component complete_brand_gatefalse; no approved template/source/persona/pixel/replay/complete consumer acceptance.",
+    "No new dependency/IR/renderer/policy grant or general expansion of PR4C4 route.",
+    "No signing/merge/install or image output admission by reviewer."
+  ],
+  "next": "Replace old614 verdict with exact787 unsignedv2; authorready/Architect signature/Merger liveheadbasechecks through normal route. Receive actualintegrationevent once.",
+  "continuation": "Existing Messenger events only, no reviewer job/timer."
+}
