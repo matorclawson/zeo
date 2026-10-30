@@ -1,0 +1,461 @@
+{
+  "sow": "zeoapp-SOW-34 rev13 / Core54 / Agenda01rev9",
+  "status": "DESIGN_FIXTURES_NOT_VALIDATOR_TESTED",
+  "core_manifest_sha256": "59e5a07bed7d0718a3fdec4612b77a7145054c11c861af7301b1963a8b2758ed",
+  "note": "Exact authored upsert and referenced data examples for the six required situations. Synthetic identifiers and digest strings are fixture data, never actual work IDs or material proofs. Source bytes pinned per entry; original JSON semantics copied without modification. Core registry implementation/gate and backend authority are not established.",
+  "examples": [
+    {
+      "situation": "work_location",
+      "provenance": "Core r27 authored fixture, synthetic and NOT_RUN; not live API/identity/approval",
+      "files": [
+        {
+          "source_path": "/Volumes/ZeoWorkCS/zeocore/cards-54/r27/valid/work_location.upsert.json",
+          "bytes": 175,
+          "sha256": "9be8782d19681948e37b56ba74104b235d532842244f9e9a509409e3e9286a8f",
+          "json": {
+            "type": "widget.upsert",
+            "request_id": "req-board-1",
+            "widget_id": "fake-asg-0142",
+            "component": "intervention_card",
+            "data_ref": "data-work_location",
+            "revision": 1
+          }
+        },
+        {
+          "source_path": "/Volumes/ZeoWorkCS/zeocore/cards-54/r27/valid/work_location.dataref.json",
+          "bytes": 1254,
+          "sha256": "d957bbe1b559d06aefab8b722dd2befdf77a8cecb9591b3fb24f96b513a59cd9",
+          "json": {
+            "id": "data-work_location",
+            "source": "fake-app",
+            "fetched_at": "2026-10-30T09:56:30Z",
+            "as_of": "2026-10-30T09:56:00Z",
+            "replay": false,
+            "payload": {
+              "situation": "work_location",
+              "subject_ref": {
+                "project_id": "fake-project",
+                "seat_id": "fake-seat",
+                "assignment_id": "fake-asg-0142"
+              },
+              "subject_revision": 7,
+              "evidence": [
+                {
+                  "kind": "source",
+                  "ref": "git:fake-repo/main"
+                }
+              ],
+              "freshness": [
+                {
+                  "source": "git",
+                  "observed_at": "2026-10-30T09:02:00Z",
+                  "collected_at": "2026-10-30T09:03:10Z",
+                  "state": "healthy"
+                },
+                {
+                  "source": "seat-report",
+                  "observed_at": "2026-10-29T14:00:00Z",
+                  "collected_at": "2026-10-30T09:03:10Z",
+                  "state": "stale"
+                }
+              ],
+              "primary_action": {
+                "route": "intervention",
+                "action_id": "act-locate",
+                "type": "locate_work",
+                "label": "Locate the work",
+                "enabled": true
+              },
+              "secondary_actions": [
+                {
+                  "route": "intervention",
+                  "action_id": "act-checkpoint",
+                  "type": "request_checkpoint",
+                  "label": "Request a checkpoint",
+                  "enabled": true
+                }
+              ],
+              "claimed_work": "Invoice export",
+              "artifact_refs": [
+                {
+                  "kind": "local_only",
+                  "ref": "seat-working-tree"
+                }
+              ],
+              "location_state": "local_only"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "situation": "checkpoint",
+      "provenance": "Core r27 authored fixture, synthetic and NOT_RUN; not live API/identity/approval",
+      "files": [
+        {
+          "source_path": "/Volumes/ZeoWorkCS/zeocore/cards-54/r27/valid/checkpoint.upsert.json",
+          "bytes": 172,
+          "sha256": "0cc5170c6bb731a0f6a226b0d04e7f10e805c1264a410b7c4b61e1a3007fb36e",
+          "json": {
+            "type": "widget.upsert",
+            "request_id": "req-board-1",
+            "widget_id": "fake-asg-0142",
+            "component": "intervention_card",
+            "data_ref": "data-checkpoint",
+            "revision": 2
+          }
+        },
+        {
+          "source_path": "/Volumes/ZeoWorkCS/zeocore/cards-54/r27/valid/checkpoint.dataref.json",
+          "bytes": 1163,
+          "sha256": "c8da63a567bbc1e7908702c1c8cda39f119a007be39d1e87d2faea60c21d3acc",
+          "json": {
+            "id": "data-checkpoint",
+            "source": "fake-app",
+            "fetched_at": "2026-10-30T09:56:30Z",
+            "as_of": "2026-10-30T09:56:00Z",
+            "replay": false,
+            "payload": {
+              "situation": "checkpoint",
+              "subject_ref": {
+                "project_id": "fake-project",
+                "seat_id": "fake-seat",
+                "assignment_id": "fake-asg-0142"
+              },
+              "subject_revision": 8,
+              "intervention_ref": "wi_01J8Z3Q4R5S6T7V8W9X0Y1Z2A3",
+              "evidence": [
+                {
+                  "kind": "source",
+                  "ref": "git:fake-repo/pr/41"
+                }
+              ],
+              "freshness": [
+                {
+                  "source": "git",
+                  "observed_at": "2026-10-30T09:20:00Z",
+                  "collected_at": "2026-10-30T09:21:00Z",
+                  "state": "healthy"
+                }
+              ],
+              "primary_action": {
+                "route": "intervention",
+                "action_id": "act-update",
+                "type": "request_update",
+                "label": "Ask for an update",
+                "enabled": true
+              },
+              "secondary_actions": [],
+              "requested_at": "2026-10-30T09:10:00Z",
+              "due_at": "2026-10-30T09:40:00Z",
+              "delivery": "delivered",
+              "response": "acknowledged",
+              "work_ref": {
+                "work_id": "wi_01J8Z3Q4R5S6T7V8W9X0Y1Z2A3",
+                "source_ref": "repo:fake-repo/pr/41",
+                "revision": "sha256:ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "situation": "blocker",
+      "provenance": "Core r27 authored fixture, synthetic and NOT_RUN; not live API/identity/approval",
+      "files": [
+        {
+          "source_path": "/Volumes/ZeoWorkCS/zeocore/cards-54/r27/valid/blocker.upsert.json",
+          "bytes": 169,
+          "sha256": "b8c4a96168a9ce9c20e6485eeb450bec9aa61b5051b27971989d14427b75fc8f",
+          "json": {
+            "type": "widget.upsert",
+            "request_id": "req-board-1",
+            "widget_id": "fake-asg-0142",
+            "component": "intervention_card",
+            "data_ref": "data-blocker",
+            "revision": 3
+          }
+        },
+        {
+          "source_path": "/Volumes/ZeoWorkCS/zeocore/cards-54/r27/valid/blocker.dataref.json",
+          "bytes": 1127,
+          "sha256": "56e22fa5fa7179535f83c3f422e06f05104acc70175a4cd487bb9431bb02b71d",
+          "json": {
+            "id": "data-blocker",
+            "source": "fake-app",
+            "fetched_at": "2026-10-30T09:56:30Z",
+            "as_of": "2026-10-30T09:56:00Z",
+            "replay": false,
+            "payload": {
+              "situation": "blocker",
+              "subject_ref": {
+                "project_id": "fake-project",
+                "seat_id": "fake-seat",
+                "assignment_id": "fake-asg-0142"
+              },
+              "subject_revision": 9,
+              "evidence": [
+                {
+                  "kind": "document",
+                  "ref": "mail:fake-msg-0421"
+                }
+              ],
+              "freshness": [
+                {
+                  "source": "seat-report",
+                  "observed_at": "2026-10-30T09:30:00Z",
+                  "collected_at": "2026-10-30T09:31:00Z",
+                  "state": "healthy"
+                }
+              ],
+              "primary_action": {
+                "route": "intervention",
+                "action_id": "act-unblock",
+                "type": "request_unblock",
+                "label": "Ask who can unblock",
+                "enabled": true
+              },
+              "secondary_actions": [
+                {
+                  "route": "intervention",
+                  "action_id": "act-escalate",
+                  "type": "escalate",
+                  "label": "Escalate",
+                  "enabled": false,
+                  "reason": "Already escalated"
+                }
+              ],
+              "reported_blocker": "Waiting for the tax-code table",
+              "since": "2026-10-30T08:00:00Z",
+              "depends_on": "fake-service",
+              "release_condition": "Table published"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "situation": "decision",
+      "provenance": "Core r27 authored fixture, synthetic and NOT_RUN; not live API/identity/approval",
+      "files": [
+        {
+          "source_path": "/Volumes/ZeoWorkCS/zeocore/cards-54/r27/valid/decision.upsert.json",
+          "bytes": 170,
+          "sha256": "25103a35182336e0766d7a871a5230c544e5201f2b84947341231173c8b929ba",
+          "json": {
+            "type": "widget.upsert",
+            "request_id": "req-board-1",
+            "widget_id": "fake-asg-0142",
+            "component": "intervention_card",
+            "data_ref": "data-decision",
+            "revision": 4
+          }
+        },
+        {
+          "source_path": "/Volumes/ZeoWorkCS/zeocore/cards-54/r27/valid/decision.dataref.json",
+          "bytes": 1330,
+          "sha256": "40d25f2859e67b59db96b3430210b4a2430a8f38e9edcae1d10939e5be2d4163",
+          "json": {
+            "id": "data-decision",
+            "source": "fake-app",
+            "fetched_at": "2026-10-30T09:56:30Z",
+            "as_of": "2026-10-30T09:56:00Z",
+            "replay": false,
+            "payload": {
+              "situation": "decision",
+              "subject_ref": {
+                "project_id": "fake-project",
+                "seat_id": "fake-seat",
+                "assignment_id": "fake-asg-0142"
+              },
+              "subject_revision": 10,
+              "evidence": [
+                {
+                  "kind": "source",
+                  "ref": "git:fake-repo/issue/77"
+                }
+              ],
+              "freshness": [
+                {
+                  "source": "git",
+                  "observed_at": "2026-10-30T09:35:00Z",
+                  "collected_at": "2026-10-30T09:36:00Z",
+                  "state": "healthy"
+                }
+              ],
+              "primary_action": {
+                "route": "intervention",
+                "action_id": "act-explain",
+                "type": "explain_blocker",
+                "label": "Ask what the choice blocks",
+                "enabled": true
+              },
+              "secondary_actions": [],
+              "question": "Ship the narrow invoice export now?",
+              "ask_type": "decide",
+              "why_operator": "judgment",
+              "work_ref": {
+                "work_id": "wi_01J8Z3Q4R5S6T7V8W9X0Y1Z2A3",
+                "source_ref": "repo:fake-repo/pr/41",
+                "revision": "sha256:ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12"
+              },
+              "intervention_ref": "wi_01J8Z3Q4R5S6T7V8W9X0Y1Z2A3",
+              "answer": {
+                "kind": "choice",
+                "options": [
+                  {
+                    "id": "narrow",
+                    "label": "Ship narrow"
+                  },
+                  {
+                    "id": "full",
+                    "label": "Wait for full"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "situation": "request_status",
+      "provenance": "Core r27 authored fixture, synthetic and NOT_RUN; not live API/identity/approval",
+      "files": [
+        {
+          "source_path": "/Volumes/ZeoWorkCS/zeocore/cards-54/r27/valid/request_status.upsert.json",
+          "bytes": 176,
+          "sha256": "861107437489894291c5466537df3212c68207d05111c5aa92e64e6dc5cf50b4",
+          "json": {
+            "type": "widget.upsert",
+            "request_id": "req-board-1",
+            "widget_id": "fake-asg-0142",
+            "component": "intervention_card",
+            "data_ref": "data-request_status",
+            "revision": 5
+          }
+        },
+        {
+          "source_path": "/Volumes/ZeoWorkCS/zeocore/cards-54/r27/valid/request_status.dataref.json",
+          "bytes": 1232,
+          "sha256": "17d8e192d125faf25675bb893a4c84200deea5f9b48958a0f275b844615befeb",
+          "json": {
+            "id": "data-request_status",
+            "source": "fake-app",
+            "fetched_at": "2026-10-30T09:56:30Z",
+            "as_of": "2026-10-30T09:56:00Z",
+            "replay": false,
+            "payload": {
+              "situation": "request_status",
+              "subject_ref": {
+                "project_id": "fake-project",
+                "seat_id": "fake-seat",
+                "assignment_id": "fake-asg-0142"
+              },
+              "subject_revision": 11,
+              "intervention_ref": "wi_01J8Z3Q4R5S6T7V8W9X0Y1Z2A3",
+              "evidence": [
+                {
+                  "kind": "source",
+                  "ref": "git:fake-repo/pr/41"
+                }
+              ],
+              "freshness": [
+                {
+                  "source": "git",
+                  "observed_at": "2026-10-30T09:50:00Z",
+                  "collected_at": "2026-10-30T09:51:00Z",
+                  "state": "healthy"
+                }
+              ],
+              "primary_action": {
+                "route": "intervention",
+                "action_id": "act-verify",
+                "type": "verify_delivery",
+                "label": "Verify delivery",
+                "enabled": true
+              },
+              "secondary_actions": [],
+              "delivery": "delivered",
+              "response": "evidence_returned",
+              "outcome": "verifying",
+              "overdue": false,
+              "deadline": "2026-10-30T10:10:00Z",
+              "summary": "Evidence returned, being verified",
+              "work_ref": {
+                "work_id": "wi_01J8Z3Q4R5S6T7V8W9X0Y1Z2A3",
+                "source_ref": "repo:fake-repo/pr/41",
+                "revision": "sha256:ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "situation": "outcome",
+      "provenance": "Core r27 authored fixture, synthetic and NOT_RUN; not live API/identity/approval",
+      "files": [
+        {
+          "source_path": "/Volumes/ZeoWorkCS/zeocore/cards-54/r27/valid/outcome.upsert.json",
+          "bytes": 169,
+          "sha256": "034122f3f6f689cd020980de73681e86476af6d97bbdae14d53dd6bd7711a188",
+          "json": {
+            "type": "widget.upsert",
+            "request_id": "req-board-1",
+            "widget_id": "fake-asg-0142",
+            "component": "intervention_card",
+            "data_ref": "data-outcome",
+            "revision": 6
+          }
+        },
+        {
+          "source_path": "/Volumes/ZeoWorkCS/zeocore/cards-54/r27/valid/outcome.dataref.json",
+          "bytes": 827,
+          "sha256": "e607035dd3865f5e36b0c75df2a8a4dc8696c95a38d57a7dd2c2aa5e51b476af",
+          "json": {
+            "id": "data-outcome",
+            "source": "fake-app",
+            "fetched_at": "2026-10-30T09:56:30Z",
+            "as_of": "2026-10-30T09:56:00Z",
+            "replay": false,
+            "payload": {
+              "situation": "outcome",
+              "subject_ref": {
+                "project_id": "fake-project",
+                "seat_id": "fake-seat",
+                "assignment_id": "fake-asg-0142"
+              },
+              "subject_revision": 12,
+              "evidence": [
+                {
+                  "kind": "receipt",
+                  "ref": "git:fake-repo/commit/d4e5f6a"
+                }
+              ],
+              "freshness": [
+                {
+                  "source": "git",
+                  "observed_at": "2026-10-30T09:55:00Z",
+                  "collected_at": "2026-10-30T09:56:00Z",
+                  "state": "healthy"
+                }
+              ],
+              "secondary_actions": [],
+              "outcome": "verified",
+              "completion_evidence": [
+                {
+                  "kind": "source",
+                  "ref": "git:fake-repo/pr/41/merged"
+                }
+              ],
+              "closed_at": "2026-10-30T09:56:00Z",
+              "verification_ref": "verify:fake-req-001"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
