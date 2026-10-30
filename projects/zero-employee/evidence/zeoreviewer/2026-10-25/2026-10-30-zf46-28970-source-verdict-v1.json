@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeofetch",
+  "repo_id": 1423654259,
+  "pr": 46,
+  "head": "28970b526b34d3b8ff341087ec61c11ca4a638b6",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "zeofetch/public_pages.py",
+      "line": 523,
+      "text": "ZF48-WORKER-DEADLINE-CLEANUP-01: after successful Popen, parent scheduling/Popen delay can consume the original FETCH_SECONDS deadline. The remaining>0 _need raises PageRefused, but only TimeoutExpired is caught, so the live isolated worker is neither signalled nor waited/reaped and its identity is lost to the caller. A resolver stalled in getaddrinfo can continue after typed refusal. Ensure every post-spawn failure retains ownership and terminates the exact child, reaping only within the original remaining budget; when cleanup cannot be confirmed, surface UNKNOWN and preserve child identity for owning collection rather than treating it as an ordinary completed refusal. Add a synthetic monotonic/Popen regression that advances time beyond the original deadline before Popen returns a live child, asserting termination/no page/no publication/no retry and bounded UNKNOWN when reap is unconfirmed. No fresh time budget or global process sweep."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6.1-sol",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-10-30T12:36:57Z"
+}

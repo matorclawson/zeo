@@ -1,0 +1,340 @@
+{
+  "repo": "rodriveracom/dt-library",
+  "repo_id": 1423665608,
+  "pr": 40,
+  "head": "32f84bd410dcfe89cb9e3fffb220546f262bdda6",
+  "base": "7446671f4cd86defd8c730f14c300e6027a3fed8",
+  "state": "open",
+  "draft": false,
+  "body": "sow: dt-library-SOW-02\n\nThe public-page receiver previously accepted only fixed configured URLs. Add a general owner-requested HTTPS page contract while retaining the existing namespace, legacy metadata behavior and admission guards. An arbitrary supported public page now needs a canonical five-field request with an accountable owner and reason, retained request bytes, and a matching guarded producer receipt before RAW can be read. This is receiver source support; it does not perform a fetch or establish installed producer/admission bindings.\n\nThe successor public.requested-page/v1 metadata has exactly23 fields, including request reference, owner, reason and request hash. The actual request-byte port is read inside the producer guard and must equal canonical sorted compact ensure_ascii JSON plus LF and the expected request/hash. Requested and final URLs must match. HTTPS only, no redirects or HTTP upgrade; strict host/port/control/Unicode bounds remain. Request ownership grants no copyright or publication rights. Citation-link-only handling and private RAW/current withdrawal/privacy checks remain. Legacy19 metadata, public namespace and the existing specific Rasa print projection retain their behavior; general HTML gets no print waiver.\n\nScope is the issued four files: receiver, receiver tests, new docs/public-page-requests.md, and only the existing print_projection_public_scope mutant replacement preimages needed for the changed source layout. Mutant identity, intended assertion, count479, single-match behavior, timeout30 and ERROR/invalid acceptance are unchanged. No new service, dependencies, provider IO or direct canonical store writes.\n\nValidation: one selected native normal full original on exact32f84bd410dcfe89cb9e3fffb220546f262bdda6/tree36c40fe1ae7b6d794e746fdacf7d3ea782b25b21, based on canonical7446671. All three commands exited0: owned import/format, then unchanged make verify including repository format/lint/strict types,559 unit tests, identical-layout baseline and ALL479 existing distinct mutants killed by assertions. The original per-mutant30s criterion was preserved. HEAD/index/worktree stayed exact and clean, no formatter postimages. Prior scoped cleanbb14 check separately passed56 receiver and84 related tests plus one intended print-scope diagnostic. Canonical retained39 files were inherited byte-identically before the separate resulting-head full gate; no changed-head PASS transfer.\n\nOriginal T0 2026-10-30T10:28:14Z, common E12:28:14Z; terminal12:07:58.787770Z, launcher/watchdog0, no watchdog fired, clean drain and TMP removed. Positive original-group absence and collection completed before E. Raw217911B/SHA2561dd3edc350ebcd7016fe21dc30a91cc4814d58280a0d5970d66fec5ae3e1b288; archive215040B/SHA256e769d3d3aa8f14e128767dee64939883b6885a946d8a415fcebdefb4d9def8ee. Nested raw equals collected raw; all17 artifact pins and Git input pins rechecked. Scheduler independently read native terminal/phase/receipt/raw and released1GiB once; archive verification is DT-owned.\n\nSource is frozen at the qualified head. Independent source/security review, Council lane and Architect signature remain required. No installed source authority, live collection, real canonical IDs or consumer acceptance is claimed. The three original requested items still require actual producer request/RAW/policy bindings and canonical admission/readback after integration.\n",
+  "files": [
+    {
+      "path": "docs/public-page-requests.md",
+      "status": "added",
+      "bytes": 3280,
+      "sha256": "625b07f807c6c9a2444413b12f5b7d21a73cf94d7b8e73730f701c1cf741f091",
+      "patch": "@@ -0,0 +1,51 @@\n+# Requested public pages\n+\n+sow: dt-library-SOW-02 rev4\n+\n+`PublicPageRequest` is the explicit trusted request argument to\n+`receive_public_page(..., request=request)`. A request has an exact URL,\n+request reference, accountable owner and reason. Its canonical bytes contain\n+exactly schema/requested_url/request_ref/request_owner/request_reason, schema\n+`public.page-request/v1`, sorted compact `ensure_ascii=True` JSON encoded UTF-8\n+with one LF. SHA256 hashes those bytes. Owner means requester, never copyright.\n+\n+The producer owns acquiring and retaining the request, policy and original RAW.\n+The successor `public.requested-page/v1` metadata has exactly the old19 fields\n+plus request_ref/request_owner/request_reason/request_sha256. Its source revision\n+hashes all fields except itself; the full metadata receipt includes it. The\n+public_web_page kind and dt-fetch/public_web_page/v1 namespace stay unchanged.\n+Legacy19-field records keep their original schema and policy; they cannot accept\n+a request argument or acquire synthetic owner/reason defaults.\n+\n+DT reads actual retained canonical request bytes through source.request(handle)\n+under the genuine producer guard, rejects duplicate/non-string/nonfinite JSON,\n+requires exact parse/re-encode byte equality, and checks the supplied request\n+against those bytes and metadata\n+before loading RAW. New requests permit arbitrary ordinary public HTTPS targets;\n+there is no compiled URL membership test for this schema. Missing/mismatched\n+request evidence refuses. It requires citation_link_only; owner text cannot\n+upgrade use. Body type/length/hash, strict decoding, Unicode/hidden markup and\n+all existing source revision/current guard checks remain. Generic pages get no\n+Rasa hidden-print-control projection waiver. Independently adopted exact Rasa\n+URL/label pairs retain only their existing projection behavior.\n+\n+URL bounds are4096ASCII bytes; reference512ASCII bytes; owner128UTF-8 bytes;\n+reason2048UTF-8 bytes. All must be nonempty and refuse Unicode Cc/Cf, U+2028/U+2029 and lone surrogates\n+under strict UTF-8 byte bounds. URLs reject userinfo,\n+fragments, backslashes, malformed authorities, IP literals, non-443 ports,\n+trailing-dot and empty-label hosts. Hosts must already be ASCII/punycode. HTTP-only\n+requests get public_page_unsupported_scheme without RAW loading or network;\n+Architect confirmed HTTPS-only/no redirects. Final URL must equal requested URL.\n+\n+DT never fetches or resolves DNS. Zeofetch must check and pin actual public\n+connection addresses and verify requested-host TLS/SNI, without a second DNS\n+resolution/retry fallback. Retain25s/1MB/no cookies/redirects/proxy credentials/\n+subresources. DTO construction or a JSON claim does not supply those protections.\n+Actual producer request/policy/custody/bootstrap adoption is still mandatory.\n+\n+Receiving is not admission. Native conversion and privacy, reviewed human facts\n+and private inventory, source commit guard, actual canonical COMMIT/cleanup and\n+current readback remain required before handing genuine li_ references to\n+Newsroom. No source gate, URI hash or direct store insertion proves that outcome.\n+Operator's30October issue1 no-wait exception is editorial; it does not admit the\n+three pending sources. This source is authored, not qualified/installed/accepted."
+    },
+    {
+      "path": "dt_library/public_page_receiving.py",
+      "status": "modified",
+      "bytes": 21842,
+      "sha256": "05e134bd071173b92428b21221b46fafda2da75a16b40771cc489ad5f5c8d985",
+      "patch": "@@ -6,15 +6,18 @@\n from __future__ import annotations\n \n import hashlib\n+import ipaddress\n import json\n import re\n+import unicodedata\n from collections.abc import Mapping\n from contextlib import AbstractContextManager\n from dataclasses import dataclass, field\n from datetime import date, datetime, timedelta\n from html.parser import HTMLParser\n from types import MappingProxyType\n from typing import Literal, Protocol\n+from urllib.parse import urlsplit\n \n from dt_library.admission_evidence import Subject\n from dt_library.html_guard import refuse_explicit_hidden_markup\n@@ -113,6 +116,137 @@ def _encoded(value: object) -> bytes:\n     return (json.dumps(value, sort_keys=True, separators=(\",\", \":\")) + \"\\n\").encode()\n \n \n+REQUEST_SCHEMA = \"public.page-request/v1\"\n+REQUESTED_SCHEMA = \"public.requested-page/v1\"\n+REQUESTED_FIELDS = FIELDS | {\n+    \"request_ref\",\n+    \"request_owner\",\n+    \"request_reason\",\n+    \"request_sha256\",\n+}\n+\n+\n+def _request_text(value: object, maximum: int, *, ascii_only: bool = False) -> str:\n+    _need(type(value) is str)\n+    assert isinstance(value, str)\n+    _need(bool(value.strip()) and len(value.encode(\"utf-8\")) <= maximum)\n+    _need(\n+        not any(\n+            unicodedata.category(c) in {\"Cc\", \"Cf\"} or c in \"\\u2028\\u2029\"\n+            for c in value\n+        )\n+    )\n+    if ascii_only:\n+        _need(value.isascii())\n+    return value\n+\n+\n+def _request_url(value: str) -> str:\n+    _request_text(value, 4096, ascii_only=True)\n+    _need(not any(c in value for c in \" \\\\#\"))\n+    parsed = urlsplit(value)\n+    _need(parsed.scheme in {\"http\", \"https\"} and bool(parsed.netloc))\n+    _need(parsed.username is None and parsed.password is None)\n+    authority = parsed.netloc.split(\":\")\n+    _need(len(authority) == 1 or (len(authority) == 2 and authority[1] == \"443\"))\n+    host = parsed.hostname\n+    _need(host is not None)\n+    assert host is not None\n+    _need(parsed.port is None or parsed.port == 443)\n+    _need(not host.endswith(\".\"))\n+    try:\n+        ipaddress.ip_address(host)\n+    except ValueError:\n+        _need(\n+            re.fullmatch(\n+                r\"(?:0[xX][0-9A-Fa-f]+|[0-9]+)(?:\\.(?:0[xX][0-9A-Fa-f]+|[0-9]+)){0,3}\",\n+                host,\n+            )\n+            is None\n+        )\n+        labels = host.split(\".\")\n+        _need(\n+            len(host) <= 253\n+            and all(\n+                re.fullmatch(r\"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\", label)\n+                is not None\n+                for label in labels\n+            )\n+        )\n+    else:\n+        _need(False)  # Requested pages require DNS hosts, never IP literals.\n+    return parsed.scheme\n+\n+\n+def _request_pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:\n+    value: dict[str, object] = {}\n+    for key, item in pairs:\n+        _need(key not in value)\n+        value[key] = item\n+    return value\n+\n+\n+def _request_constant(value: str) -> object:\n+    raise IntakeError(\"public_page_unavailable\")\n+\n+\n+@dataclass(frozen=True, repr=False)\n+class PublicPageRequest:\n+    \"\"\"Explicit trusted request input; construction does not adopt its authority.\"\"\"\n+\n+    requested_url: str\n+    request_ref: str\n+    request_owner: str\n+    request_reason: str\n+\n+    @classmethod\n+    def from_canonical_bytes(cls, body: bytes) -> PublicPageRequest:\n+        _need(type(body) is bytes and 0 < len(body) <= 16384)\n+        value = json.loads(\n+            body.decode(\"utf-8\", errors=\"strict\"),\n+            object_pairs_hook=_request_pairs,\n+            parse_constant=_request_constant,\n+        )\n+        _need(\n+            type(value) is dict\n+            and set(value)\n+            == {\n+                \"schema\",\n+                \"requested_url\",\n+                \"request_ref\",\n+                \"request_owner\",\n+                \"request_reason\",\n+            }\n+        )\n+        _need(value[\"schema\"] == REQUEST_SCHEMA)\n+        request = cls(\n+            _request_text(value[\"requested_url\"], 4096, ascii_only=True),\n+            _request_text(value[\"request_ref\"], 512, ascii_only=True),\n+            _request_text(value[\"request_owner\"], 128),\n+            _request_text(value[\"request_reason\"], 2048),\n+        )\n+        _need(request.canonical_bytes() == body)\n+        return request\n+\n+    def canonical_bytes(self) -> bytes:\n+        _request_url(self.requested_url)\n+        _request_text(self.request_ref, 512, ascii_only=True)\n+        _request_text(self.request_owner, 128)\n+        _request_text(self.request_reason, 2048)\n+        return _encoded(\n+            {\n+                \"schema\": REQUEST_SCHEMA,\n+                \"requested_url\": self.requested_url,\n+                \"request_ref\": self.request_ref,\n+                \"request_owner\": self.request_owner,\n+                \"request_reason\": self.request_reason,\n+            }\n+        )\n+\n+    def sha256(self) -> str:\n+        return hashlib.sha256(self.canonical_bytes()).hexdigest()\n+\n+\n class _PrintProjection(HTMLParser):\n     \"\"\"Remove only the issuer-adopted inert leaf control, preserving other bytes.\"\"\"\n \n@@ -260,6 +394,7 @@ class PublicPageSource(Protocol):\n     \"\"\"Configured owner port; untrusted request metadata is not an implementation.\"\"\"\n \n     def metadata(self, handle: str) -> Mapping[str, object]: ...\n+    def request(self, handle: str) -> bytes: ...\n     def read(self, handle: str, raw_sha256: str, source_revision: str) -> bytes: ...\n     def guard(\n         self, handle: str, raw_sha256: str, source_revision: str\n@@ -306,7 +441,12 @@ def item_id(self) -> str:\n \n \n def receive_public_page(\n-    source: PublicPageSource, handle: str, raw_sha256: str, source_revision: str\n+    source: PublicPageSource,\n+    handle: str,\n+    raw_sha256: str,\n+    source_revision: str,\n+    *,\n+    request: PublicPageRequest | None = None,\n ) -> PublicWebPage:\n     \"\"\"Rehash exact retained HTML under the genuine producer current-use guard.\n \n@@ -322,8 +462,27 @@ def receive_public_page(\n         )\n         with source.guard(handle, raw_sha256, source_revision):\n             value = dict(source.metadata(handle))\n-            _need(set(value) == FIELDS)\n-            _need(value[\"schema\"] == SCHEMA and value[\"source_kind\"] == SOURCE_KIND)\n+            requested = value.get(\"schema\") == REQUESTED_SCHEMA\n+            _need(set(value) == (REQUESTED_FIELDS if requested else FIELDS))\n+            _need(value[\"schema\"] in {SCHEMA, REQUESTED_SCHEMA})\n+            _need(value[\"source_kind\"] == SOURCE_KIND)\n+            if requested:\n+                _need(type(request) is PublicPageRequest)\n+                assert request is not None\n+                if _request_url(request.requested_url) != \"https\":\n+                    raise IntakeError(\"public_page_unsupported_scheme\")\n+                _need(value[\"requested_url\"] == request.requested_url)\n+                _need(value[\"request_ref\"] == request.request_ref)\n+                _need(value[\"request_owner\"] == request.request_owner)\n+                _need(value[\"request_reason\"] == request.request_reason)\n+                retained_request = PublicPageRequest.from_canonical_bytes(\n+                    source.request(handle)\n+                )\n+                _need(retained_request == request)\n+                _need(value[\"request_sha256\"] == request.sha256())\n+                _need(value[\"allowed_use\"] == \"citation_link_only\")\n+            else:\n+                _need(request is None)\n             _need(\n                 value[\"source_handle\"] == handle\n                 and value[\"raw_sha256\"] == raw_sha256\n@@ -336,7 +495,7 @@ def receive_public_page(\n                 == source_revision\n             )\n             _need(\n-                value[\"requested_url\"] in URLS\n+                (requested or value[\"requested_url\"] in URLS)\n                 and value[\"final_url\"] == value[\"requested_url\"]\n             )\n             _need(\n@@ -383,7 +542,11 @@ def receive_public_page(\n             if publication is not None:\n                 _need(date.fromisoformat(str(publication)).isoformat() == publication)\n             use = value[\"allowed_use\"]\n-            expected = EXPECTED_USE[str(value[\"requested_url\"])]\n+            expected = (\n+                \"citation_link_only\"\n+                if requested\n+                else EXPECTED_USE[str(value[\"requested_url\"])]\n+            )\n             _need(use == expected)\n             body = source.read(handle, raw_sha256, source_revision)\n             _need(type(body) is bytes, \"public_page_body_type\")\n@@ -400,10 +563,9 @@ def receive_public_page(\n             _need(\"\\x00\" not in text, \"public_page_body_nul\")\n             refuse_invisible_format_characters(text, \"text/html\")\n             projection_count = 0\n-            if use == \"citation_link_only\":\n-                projection = _PrintProjection(\n-                    text, PRINT_LABELS[str(value[\"requested_url\"])]\n-                )\n+            print_label = PRINT_LABELS.get(str(value[\"requested_url\"]))\n+            if use == \"citation_link_only\" and print_label is not None:\n+                projection = _PrintProjection(text, print_label)\n                 text = projection.selected()\n                 projection_count = len(projection.spans)\n             refuse_invisible_format_characters(text, \"text/html\")"
+    },
+    {
+      "path": "tests/test_public_page_receiving.py",
+      "status": "modified",
+      "bytes": 47158,
+      "sha256": "1d10a4b65752f26b3cd3432265bba3c3a680126bf7ef0a95d932747c9ec84b72",
+      "patch": "@@ -19,6 +19,7 @@\n from dt_library.intake import InspectedEmail, IntakeError\n from dt_library.public_page_receiving import (\n     URLS,\n+    PublicPageRequest,\n     PublicWebPage,\n     receive_public_page,\n )\n@@ -32,6 +33,7 @@ def __init__(self, index: int = 0) -> None:\n         self.active = False\n         self.allowed = True\n         self.loads = 0\n+        self.request_wire: bytes | None = None\n         self.value: dict[str, Any] = {\n             \"schema\": \"public.firstparty-page/v1\",\n             \"source_kind\": \"public_web_page\",\n@@ -54,6 +56,11 @@ def __init__(self, index: int = 0) -> None:\n         }\n         self.revise()\n \n+    def value_bytes(self) -> bytes:\n+        return (\n+            json.dumps(self.value, sort_keys=True, separators=(\",\", \":\")) + \"\\n\"\n+        ).encode()\n+\n     def revise(self) -> None:\n         value = {k: v for k, v in self.value.items() if k != \"source_revision\"}\n         self.value[\"source_revision\"] = hashlib.sha256(\n@@ -77,6 +84,11 @@ def metadata(self, handle: str) -> Mapping[str, object]:\n             raise OSError(\"unguarded metadata\")\n         return self.value\n \n+    def request(self, handle: str) -> bytes:\n+        if not self.active or self.request_wire is None:\n+            raise OSError(\"unguarded or unavailable request\")\n+        return self.request_wire\n+\n     def read(self, handle: str, raw_sha256: str, source_revision: str) -> bytes:\n         if not self.active:\n             raise OSError(\"unguarded body\")\n@@ -717,6 +729,268 @@ def test_each_selected_url_refuses_wrong_use_before_body(self) -> None:\n                 self.assert_refusal(source, \"public_page_unavailable\")\n                 self.assertEqual(source.loads, 0)\n \n+    def requested_source(\n+        self, url: str = \"https://unlisted.example.net/a/new/page?edition=1\"\n+    ) -> tuple[SyntheticSource, PublicPageRequest]:\n+        source = SyntheticSource()\n+        request = PublicPageRequest(\n+            url, \"synthetic:request:1\", \"editor\", \"Compare sources\"\n+        )\n+        source.request_wire = request.canonical_bytes()\n+        source.value.update(\n+            schema=\"public.requested-page/v1\",\n+            requested_url=url,\n+            final_url=url,\n+            allowed_use=\"citation_link_only\",\n+            request_ref=request.request_ref,\n+            request_owner=request.request_owner,\n+            request_reason=request.request_reason,\n+            request_sha256=request.sha256(),\n+        )\n+        source.revise()\n+        return source, request\n+\n+    def receive_requested(\n+        self, source: SyntheticSource, request: PublicPageRequest | None\n+    ) -> PublicWebPage:\n+        return receive_public_page(\n+            source,\n+            source.value[\"source_handle\"],\n+            source.value[\"raw_sha256\"],\n+            source.value[\"source_revision\"],\n+            request=request,\n+        )\n+\n+    def test_requested_public_pages_need_no_compiled_url_list(self) -> None:\n+        urls = (\n+            \"https://claude.com/resources/articles/claude-duet\",\n+            \"https://mistral.ai/news/voxtral-3/\",\n+            (\n+                \"https://github.com/RasaHQ/rasa-community-resources/\"\n+                \"tree/main/community/samrudh-gemini-voice-agent\"\n+            ),\n+            \"https://unlisted.example.net/a/new/page?edition=1\",\n+            \"https://another-public.example.org:443/article\",\n+        )\n+        for url in urls:\n+            with self.subTest(url=url):\n+                source, request = self.requested_source(url)\n+                page = self.receive_requested(source, request)\n+                self.assertEqual(page.requested_url, url)\n+                self.assertEqual(page.body.encode(), source.body)\n+                self.assertEqual(\n+                    page.raw.raw_sha256, hashlib.sha256(source.body).hexdigest()\n+                )\n+                self.assertEqual(page.allowed_use, \"citation_link_only\")\n+                self.assertEqual(page.projection_count, 0)\n+                self.assertEqual(\n+                    page.subject().producer_receipt_sha256,\n+                    hashlib.sha256(source.value_bytes()).hexdigest(),\n+                )\n+                self.assertEqual(source.loads, 1)\n+                self.assertFalse(source.active)\n+\n+    def test_request_canonical_bytes_use_exact_legacy_ascii_json_encoding(self) -> None:\n+        request = PublicPageRequest(\n+            \"https://example.org/new\", \"synthetic:1\", \"éditor\", \"雪\"\n+        )\n+        expected = (\n+            b'{\"request_owner\":\"\\\\u00e9ditor\",\"request_reason\":\"\\\\u96ea\",'\n+            b'\"request_ref\":\"synthetic:1\",\"requested_url\":\"https://example.org/new\",'\n+            b'\"schema\":\"public.page-request/v1\"}\\n'\n+        )\n+        self.assertEqual(request.canonical_bytes(), expected)\n+        self.assertEqual(request.sha256(), hashlib.sha256(expected).hexdigest())\n+\n+    def test_requested_metadata_cannot_replace_actual_request_or_legacy_shape(\n+        self,\n+    ) -> None:\n+        for key, changed in (\n+            (\"request_ref\", \"synthetic:other\"),\n+            (\"request_owner\", \"other-editor\"),\n+            (\"request_reason\", \"Another reason\"),\n+            (\"request_sha256\", \"0\" * 64),\n+            (\"allowed_use\", \"operator_owned\"),\n+            (\"final_url\", \"https://elsewhere.example.org/redirect\"),\n+            (\"requested_url\", \"https://elsewhere.example.org/other\"),\n+            (\"schema\", \"public.firstparty-page/v1\"),\n+        ):\n+            with self.subTest(key=key):\n+                source, request = self.requested_source()\n+                source.value[key] = changed\n+                source.revise()\n+                with self.assertRaisesRegex(IntakeError, \"^public_page_unavailable$\"):\n+                    self.receive_requested(source, request)\n+                self.assertEqual(source.loads, 0)\n+                self.assertFalse(source.active)\n+        source, request = self.requested_source()\n+        with self.assertRaisesRegex(IntakeError, \"^public_page_unavailable$\"):\n+            self.receive_requested(source, None)\n+        self.assertEqual(source.loads, 0)\n+        source.value.pop(\"request_ref\")\n+        source.revise()\n+        with self.assertRaisesRegex(IntakeError, \"^public_page_unavailable$\"):\n+            self.receive_requested(source, request)\n+        self.assertEqual(source.loads, 0)\n+\n+    def test_request_field_bounds_and_controls_refuse_before_raw(self) -> None:\n+        for field, value in (\n+            (\"request_owner\", \"\"),\n+            (\"request_reason\", \" \"),\n+            (\"request_ref\", \"\"),\n+            (\"request_owner\", \"é\" * 65),\n+            (\"request_reason\", \"雪\" * 683),\n+            (\"request_ref\", \"r\" * 513),\n+            (\"request_owner\", \"editor\\nother\"),\n+            (\"request_reason\", \"bad\\x00text\"),\n+            (\"request_ref\", \"non-ascii-é\"),\n+            (\"request_reason\", \"bad\\u202atext\"),\n+            (\"request_owner\", \"bad\\u2069text\"),\n+            (\"request_reason\", \"bad\\u200btext\"),\n+            (\"request_owner\", \"bad\\ufefftext\"),\n+            (\"request_reason\", \"bad\\u2028text\"),\n+            (\"request_reason\", \"bad\\u2029text\"),\n+            (\"request_reason\", \"bad\\ud800text\"),\n+        ):\n+            with self.subTest(field=field, length=len(value)):\n+                source, original = self.requested_source()\n+                values = {\n+                    \"requested_url\": original.requested_url,\n+                    \"request_ref\": original.request_ref,\n+                    \"request_owner\": original.request_owner,\n+                    \"request_reason\": original.request_reason,\n+                }\n+                values[field] = value\n+                request = PublicPageRequest(**values)\n+                source.request_wire = (\n+                    json.dumps(\n+                        {\"schema\": \"public.page-request/v1\", **values},\n+                        sort_keys=True,\n+                        separators=(\",\", \":\"),\n+                    )\n+                    + \"\\n\"\n+                ).encode()\n+                source.value[field] = value\n+                source.value[\"request_sha256\"] = hashlib.sha256(\n+                    source.request_wire\n+                ).hexdigest()\n+                source.revise()\n+                with self.assertRaisesRegex(IntakeError, \"^public_page_unavailable$\"):\n+                    self.receive_requested(source, request)\n+                self.assertEqual(source.loads, 0)\n+\n+    def test_requested_unsafe_urls_and_http_refuse_before_raw(self) -> None:\n+        invalid = (\n+            \"file:///etc/passwd\",\n+            \"https://user:secret@example.org/\",\n+            \"https://example.org/#fragment\",\n+            \"https://example.org/with space\",\n+            \"https://example.org/\\\\@evil.invalid/a\",\n+            \"https://example.org/\\npath\",\n+            \"https://127.0.0.1/\",\n+            \"https://[::1]/\",\n+            \"https://169.254.169.254/\",\n+            \"https://10.0.0.1/\",\n+            \"https://224.0.0.1/\",\n+            \"https://[ff02::1]/\",\n+            \"https://[::ffff:127.0.0.1]/\",\n+            \"https://example.org:65536/\",\n+            \"https://example.org/\" + \"x\" * 4096,\n+            \"https://8.8.8.8/\",\n+            \"https://[2606:4700:4700::1111]/\",\n+            \"https://example.org:8443/\",\n+            \"https://example.org:/\",\n+            \"https://example.org:0443/\",\n+            \"https://example.org./\",\n+            \"https://bad..example.org/\",\n+            \"https://éxample.org/\",\n+        )\n+        for url in invalid:\n+            with self.subTest(url=url[:80]):\n+                source = SyntheticSource()\n+                request = PublicPageRequest(url, \"synthetic:1\", \"editor\", \"Compare\")\n+                with self.assertRaisesRegex(IntakeError, \"^public_page_unavailable$\"):\n+                    request.canonical_bytes()\n+                source.value.update(\n+                    schema=\"public.requested-page/v1\",\n+                    requested_url=url,\n+                    final_url=url,\n+                    request_ref=request.request_ref,\n+                    request_owner=request.request_owner,\n+                    request_reason=request.request_reason,\n+                    request_sha256=\"0\" * 64,\n+                    allowed_use=\"citation_link_only\",\n+                )\n+                source.revise()\n+                with self.assertRaisesRegex(IntakeError, \"^public_page_unavailable$\"):\n+                    self.receive_requested(source, request)\n+                self.assertEqual(source.loads, 0)\n+        source, request = self.requested_source(\"http://example.org/article\")\n+        with self.assertRaisesRegex(IntakeError, \"^public_page_unsupported_scheme$\"):\n+            self.receive_requested(source, request)\n+        self.assertEqual(source.loads, 0)\n+\n+    def test_retained_request_must_be_canonical_unique_string_members(self) -> None:\n+        source, request = self.requested_source()\n+        canonical = request.canonical_bytes()\n+        malformed = (\n+            None,\n+            b\"\",\n+            b\"\\xff\",\n+            canonical + b\" \",\n+            canonical.replace(\n+                b'\"request_owner\":\"editor\"', b'\"request_owner\": \"editor\"'\n+            ),\n+            canonical.replace(\n+                b'\"request_owner\":\"editor\"',\n+                b'\"request_owner\":\"first\",\"request_owner\":\"editor\"',\n+            ),\n+            canonical.replace(b'\"request_owner\":\"editor\"', b'\"request_owner\":NaN'),\n+            canonical.replace(b'\"request_owner\":\"editor\"', b'\"request_owner\":Infinity'),\n+            canonical.replace(b'\"request_owner\":\"editor\"', b'\"request_owner\":123'),\n+            canonical.replace(b'\"request_owner\":\"editor\"', b'\"request_owner\":null'),\n+            canonical.replace(b'\"request_owner\":\"editor\"', b'\"request_owner\":\"other\"'),\n+            canonical.replace(\n+                b'\"request_owner\":\"editor\"', b'\"request_owner\":\"\\\\ud800\"'\n+            ),\n+        )\n+        for body in malformed:\n+            with self.subTest(body=body):\n+                source.request_wire = body\n+                with self.assertRaisesRegex(IntakeError, \"^public_page_unavailable$\"):\n+                    self.receive_requested(source, request)\n+                self.assertEqual(source.loads, 0)\n+                self.assertFalse(source.active)\n+\n+    def test_requested_html_does_not_inherit_rasa_print_waiver(self) -> None:\n+        source, request = self.requested_source()\n+        source.body = (\n+            b'<article><p>Public prose.</p><button hidden data-print type=\"button\">'\n+            b\"Print this guide</button></article>\"\n+        )\n+        source.value.update(\n+            raw_length=len(source.body),\n+            raw_sha256=hashlib.sha256(source.body).hexdigest(),\n+        )\n+        source.revise()\n+        with self.assertRaisesRegex(IntakeError, \"^hidden_markup_present$\"):\n+            self.receive_requested(source, request)\n+        self.assertEqual(source.loads, 1)\n+        self.assertFalse(source.active)\n+\n+    def test_requested_raw_hash_and_current_guard_are_not_bypassed(self) -> None:\n+        source, request = self.requested_source()\n+        source.allowed = False\n+        with self.assertRaisesRegex(IntakeError, \"^public_page_unavailable$\"):\n+            self.receive_requested(source, request)\n+        self.assertEqual(source.loads, 0)\n+        source.allowed = True\n+        source.body = b\"x\" * len(source.body)\n+        with self.assertRaisesRegex(IntakeError, \"^public_page_body_digest$\"):\n+            self.receive_requested(source, request)\n+        self.assertEqual(source.loads, 1)\n+        self.assertFalse(source.active)\n+\n     def test_each_unknown_url_refuses_before_body(self) -> None:\n         unknown = (\n             ("
+    },
+    {
+      "path": "tools/mutation_check.py",
+      "status": "modified",
+      "bytes": 222981,
+      "sha256": "5970718d58f9df4bc4a55f962105d3ccf462afc811a0e1131ce1f56f9b1a4e43",
+      "patch": "@@ -4555,11 +4555,11 @@\n         \"print_projection_public_scope\": {\n             \"dt_library/public_page_receiving.py\": [\n                 (\n-                    'if use == \"citation_link_only\":\\n                projection =',\n-                    \"if True:\\n                projection =\",\n+                    'if use == \"citation_link_only\" and print_label is not None:',\n+                    \"if True:\",\n                 ),\n                 (\n-                    'PRINT_LABELS[str(value[\"requested_url\"])]',\n+                    'PRINT_LABELS.get(str(value[\"requested_url\"]))',\n                     'PRINT_LABELS.get(str(value[\"requested_url\"]), \"Print this guide\")',\n                 ),\n             ]"
+    }
+  ],
+  "mutation_changed_lines": [
+    4558,
+    4559,
+    4562
+  ],
+  "qualification_metadata": {
+    "path": "/Volumes/ZeoWorkCS/dt-library/operations/public-request-32f84bd-normal-full-20261030/COLLECTED-NORMAL-FULL-RESULT.json",
+    "bytes": 5337,
+    "sha256": "998f55555c99a3d38937fda92f68e584a4efa68f6fbc81ac2b95e64c4bfaaaee",
+    "result": {
+      "sow": "DT02rev5 retaininggeneric4",
+      "classification": "NORMAL_FULL_PASS_EXACT_CLEAN_32F",
+      "source_head": "32f84bd410dcfe89cb9e3fffb220546f262bdda6",
+      "source_tree": "36c40fe1ae7b6d794e746fdacf7d3ea782b25b21",
+      "resulting_worktree_tree": "36c40fe1ae7b6d794e746fdacf7d3ea782b25b21",
+      "formatter_postimages": {
+      },
+      "steps": [
+        {
+          "exit": 0,
+          "index": 1
+        },
+        {
+          "exit": 0,
+          "index": 2
+        },
+        {
+          "exit": 0,
+          "index": 3
+        }
+      ],
+      "unit_runs": [
+        [
+          "559",
+          "12.104s"
+        ]
+      ],
+      "unique_assertion_kills": 479,
+      "total_assertion_kill_lines": 479,
+      "baseline_pass": true,
+      "terminal": {
+        "dispatch": "sched-DT32F-NORMAL3-FULL-ONE7200-20261030T102453Z",
+        "earliest_start": "2026-10-30T10:27:54+00:00",
+        "start_before": "2026-10-30T10:57:54+00:00",
+        "max_end": "2026-10-30T12:57:54+00:00",
+        "T0": 1793356094.108219,
+        "E": 1793363294.108219,
+        "uid": 503,
+        "nice": 10,
+        "load_start": [
+          5.06494140625,
+          6.2294921875,
+          4.46044921875
+        ],
+        "head": "32f84bd410dcfe89cb9e3fffb220546f262bdda6",
+        "tree": "36c40fe1ae7b6d794e746fdacf7d3ea782b25b21",
+        "seat_baseline_bytes": 4351553536,
+        "watchdog_pid": 43915,
+        "launcher_pid": 43916,
+        "command": [
+          "/Users/rodbot/zeo/dt-library/tooling-20261024/venv/bin/python",
+          "/Users/rodbot/zeo/seat-gates/zeomessenger/tools-v34r1/gate-bounded.py",
+          "/Users/rodbot/zeo/dt-library/public-request-32f84bd-normal-full-20261030",
+          "--deadline-epoch",
+          "1793363294.108219",
+          "--grace",
+          "10",
+          "--reserve",
+          "20",
+          "--rss-mib",
+          "1024",
+          "--disk-mib",
+          "2048",
+          "--log-bytes",
+          "4194304",
+          "--poll",
+          ".25",
+          "--watchdog-ready-timeout",
+          "5",
+          "--cmd",
+          "/Users/rodbot/zeo/dt-library/tooling-20261024/venv/bin/python",
+          "/Users/rodbot/zeo/dt-library/public-request-32f84bd-normal-full-20261030/cheap-source-phase.py"
+        ],
+        "ended_at": "2026-10-30T12:07:58.787770+00:00",
+        "launcher_exit": 0,
+        "watchdog_exit": 0,
+        "watchdog_fired": false,
+        "tmp_exists": false
+      },
+      "receipt": {
+        "start": "2026-10-30T10:28:16Z",
+        "deadline": "2026-10-30T12:28:14Z",
+        "stop_at": "2026-10-30T12:27:44Z",
+        "limits": {
+          "rss_mib": 1024,
+          "log_bytes": 4194304,
+          "disk_mib": 2048,
+          "cache_growth_mib": 2048
+        },
+        "peak": {
+          "rss_mib": 180,
+          "log_bytes": 215820,
+          "disk_mib": 9,
+          "cache_growth_mib": 0
+        },
+        "reason": "",
+        "gate_exit": 0,
+        "drain": "clean",
+        "cleanup": "tmp removed",
+        "archive": "written",
+        "final_exit": 0,
+        "past_deadline": false,
+        "end": "2026-10-30T12:07:58Z"
+      },
+      "absence": {
+        "at_epoch": 1793362080.14313,
+        "matching_original_group": [
+
+        ],
+        "tmp_absent": true
+      },
+      "artifact_pins": {
+        "GROUP-TMP-READBACK.json": {
+          "bytes": 90,
+          "sha256": "7e05217edc60427f220e9bb961ebd11de31979131bc6e4e1517513fc49aa5b98"
+        },
+        "original-D.tgz": {
+          "bytes": 215040,
+          "sha256": "e769d3d3aa8f14e128767dee64939883b6885a946d8a415fcebdefb4d9def8ee"
+        },
+        "D/intent.json": {
+          "bytes": 469,
+          "sha256": "87cf849f941e86191a3b9ed4da7f333562f6164710b52c8b131dec113f172d1e"
+        },
+        "D/phase-result.json": {
+          "bytes": 2462,
+          "sha256": "e8e1d30847f14447df11b4f32a9ccb345496bbee25f873fff1effd9704e6d429"
+        },
+        "D/launcher.done": {
+          "bytes": 2,
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "D/launcher-receipt.json": {
+          "bytes": 489,
+          "sha256": "d6c2d87b72220d02f1a751e5373dd60f6192d95d79d2e9360a0558765d66f561"
+        },
+        "D/watchdog.ready": {
+          "bytes": 24,
+          "sha256": "e4455356fd1c5eeeaa0961dfe2f64044d1c743732100f88e40781b9e86bbe372"
+        },
+        "D/launcher.pgid": {
+          "bytes": 6,
+          "sha256": "c51606c23db6437111003e366639aed9bebab4288f280789523b3b14f93f3c98"
+        },
+        "D/bounded.log": {
+          "bytes": 138,
+          "sha256": "85b760abc853883188daaababd718a82fbeb36bca15f6f0bf710ed4dee2cfcae"
+        },
+        "D/watchdog.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "D/launcher.out": {
+          "bytes": 217911,
+          "sha256": "1dd3edc350ebcd7016fe21dc30a91cc4814d58280a0d5970d66fec5ae3e1b288"
+        },
+        "D/original-terminal.json": {
+          "bytes": 1395,
+          "sha256": "06f7b90ebe1e87fd6de925aabe2a7194d7dd7403bb6ce386617efa05d27f7e58"
+        },
+        "D/cheap-source-phase.py": {
+          "bytes": 185421,
+          "sha256": "0ee75dab2f95e2eff5362e37c8a292062cace0b623f14be9fbee8494becc247f"
+        },
+        "D/launcher.pid": {
+          "bytes": 6,
+          "sha256": "cf12f9571d32ff7028a31ac21d471be8074ab6d2961cab8b86c58cfae22fec58"
+        },
+        "D/original-started.json": {
+          "bytes": 1251,
+          "sha256": "ab1afd62c951a3d15bf4698df46de3536f6083701d76c32b48b449b4bc7c6cd0"
+        },
+        "D/evidence.tgz": {
+          "bytes": 31541,
+          "sha256": "11528151b123734ca0a38162a9154c8cd621789e7e0193d8193f80d81d951fff"
+        },
+        "D/.head": {
+          "bytes": 41,
+          "sha256": "633da36a256e9981081893ebcb7b888734e11a055f2ac454d1fdcb98e25bd490"
+        }
+      },
+      "limits": "Native source qualification only, not review/merge/install/admission. Scheduler owns one release. No automatic retry or sourcePR."
+    },
+    "artifact_hashes_verified": [
+      {
+        "path": "GROUP-TMP-READBACK.json",
+        "bytes": 90,
+        "sha256": "7e05217edc60427f220e9bb961ebd11de31979131bc6e4e1517513fc49aa5b98",
+        "hash_only": true
+      },
+      {
+        "path": "original-D.tgz",
+        "bytes": 215040,
+        "sha256": "e769d3d3aa8f14e128767dee64939883b6885a946d8a415fcebdefb4d9def8ee",
+        "hash_only": true
+      },
+      {
+        "path": "D/intent.json",
+        "bytes": 469,
+        "sha256": "87cf849f941e86191a3b9ed4da7f333562f6164710b52c8b131dec113f172d1e",
+        "hash_only": true
+      },
+      {
+        "path": "D/phase-result.json",
+        "bytes": 2462,
+        "sha256": "e8e1d30847f14447df11b4f32a9ccb345496bbee25f873fff1effd9704e6d429",
+        "hash_only": true
+      },
+      {
+        "path": "D/launcher.done",
+        "bytes": 2,
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "hash_only": true
+      },
+      {
+        "path": "D/launcher-receipt.json",
+        "bytes": 489,
+        "sha256": "d6c2d87b72220d02f1a751e5373dd60f6192d95d79d2e9360a0558765d66f561",
+        "hash_only": true
+      },
+      {
+        "path": "D/watchdog.ready",
+        "bytes": 24,
+        "sha256": "e4455356fd1c5eeeaa0961dfe2f64044d1c743732100f88e40781b9e86bbe372",
+        "hash_only": true
+      },
+      {
+        "path": "D/launcher.pgid",
+        "bytes": 6,
+        "sha256": "c51606c23db6437111003e366639aed9bebab4288f280789523b3b14f93f3c98",
+        "hash_only": true
+      },
+      {
+        "path": "D/bounded.log",
+        "bytes": 138,
+        "sha256": "85b760abc853883188daaababd718a82fbeb36bca15f6f0bf710ed4dee2cfcae",
+        "hash_only": true
+      },
+      {
+        "path": "D/watchdog.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "hash_only": true
+      },
+      {
+        "path": "D/launcher.out",
+        "bytes": 217911,
+        "sha256": "1dd3edc350ebcd7016fe21dc30a91cc4814d58280a0d5970d66fec5ae3e1b288",
+        "hash_only": true
+      },
+      {
+        "path": "D/original-terminal.json",
+        "bytes": 1395,
+        "sha256": "06f7b90ebe1e87fd6de925aabe2a7194d7dd7403bb6ce386617efa05d27f7e58",
+        "hash_only": true
+      },
+      {
+        "path": "D/cheap-source-phase.py",
+        "bytes": 185421,
+        "sha256": "0ee75dab2f95e2eff5362e37c8a292062cace0b623f14be9fbee8494becc247f",
+        "hash_only": true
+      },
+      {
+        "path": "D/launcher.pid",
+        "bytes": 6,
+        "sha256": "cf12f9571d32ff7028a31ac21d471be8074ab6d2961cab8b86c58cfae22fec58",
+        "hash_only": true
+      },
+      {
+        "path": "D/original-started.json",
+        "bytes": 1251,
+        "sha256": "ab1afd62c951a3d15bf4698df46de3536f6083701d76c32b48b449b4bc7c6cd0",
+        "hash_only": true
+      },
+      {
+        "path": "D/evidence.tgz",
+        "bytes": 31541,
+        "sha256": "11528151b123734ca0a38162a9154c8cd621789e7e0193d8193f80d81d951fff",
+        "hash_only": true
+      },
+      {
+        "path": "D/.head",
+        "bytes": 41,
+        "sha256": "633da36a256e9981081893ebcb7b888734e11a055f2ac454d1fdcb98e25bd490",
+        "hash_only": true
+      }
+    ],
+    "private_payload_contents_read": false,
+    "attribution": "DT-owned metadata and archive verification; Scheduler independent native raw/terminal/phase/controller read and once-release reported by DT, not independently replayed here."
+  }
+}
