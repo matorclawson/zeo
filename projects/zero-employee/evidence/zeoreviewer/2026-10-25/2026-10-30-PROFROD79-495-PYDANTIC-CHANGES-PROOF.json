@@ -1,0 +1,57 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "repo": "profrodai/profrodai-resources",
+  "pr": 79,
+  "head": "495b432a8beab10ccd38734ef4af09831647d12a",
+  "base": "6fd1531f3cb709236032270069e8587a831b4811",
+  "disposition": "REQUEST_CHANGES_DEPENDENCY_VERSION_CONTRACT",
+  "readback": {
+    "repo": "profrodai/profrodai-resources",
+    "repo_id": 1346726202,
+    "head": "495b432a8beab10ccd38734ef4af09831647d12a",
+    "base": "6fd1531f3cb709236032270069e8587a831b4811",
+    "state": "open",
+    "pr_body": "Adds the starter project for the ITAM class project: an always-on agent for a small business that talks to its customers and its owner on Telegram. Lucy's ice cream shop is the worked example.\n\nFolder `courses/zeo-itam-autumn-2026/projects/always-on-agent-starter`:\n\n- The book's learner code, copied unchanged (see `PROVENANCE.md` for the hashes), plus new files for customer enrollment, one hosted Agents API session per conversation, the Jev decision step (answer, ask the owner, or refuse), a daily job at a set time, delivery of owner-bound messages through the same durable queue, a secrets scan, a peer-review script, five demo scenes and a small recorder for terminal casts.\n- `README.md` and `always_on_agent_starter.ipynb`, the Colab notebook that downloads the starter, runs the tests and a fake day, and then connects the student's own bot.\n- 35 tests that run offline with a fake messenger and a fake Agents API: `python3 -m unittest`. `python3 run.py --fake` shows a scripted day.\n\nChecks run: the 35 tests pass; the secrets scan finds nothing; every file the notebook downloads matches the hash list in its first cell; the pinned notebook is retrievable through the GitHub contents API.\n\nNot done: the real Telegram, OpenAI Agents API and Jev calls have not been run from this starter, only the fakes. The notebook has not been run in Colab. The notebook downloads its files from a pinned fork commit and needs a re-pin to the merge commit after the merge.\n\nsow: public\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\n",
+    "new_commits": [
+      {
+        "sha": "ea8345a557981f2820f1f8b5c36bed40eda36b05",
+        "message": "Starter README: say what it needs (Python 3.11 or newer and pydantic 2)\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
+      },
+      {
+        "sha": "495b432a8beab10ccd38734ef4af09831647d12a",
+        "message": "Starter notebook: check for pydantic before the tests, and pin to the current starter commit\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
+      }
+    ],
+    "files": [
+      {
+        "path": "courses/zeo-itam-autumn-2026/projects/always-on-agent-starter/README.md",
+        "blob": "e39894ee8ef213e9b45c6d6c0501d58ad9ba287a",
+        "bytes": 3231,
+        "sha256": "30c1f29796d665e1e44de1d50ba03d2069e5cd94a7d16cc8b60ea230f5d38733"
+      },
+      {
+        "path": "courses/zeo-itam-autumn-2026/projects/always-on-agent-starter/always_on_agent_starter.ipynb",
+        "blob": "39cf5783c00b374b018c869d87b1d3278430b660",
+        "bytes": 14087,
+        "sha256": "2ed2610f22eb124428e6317d1e8d76bfc85567cd3da1cbcedec439199254d336"
+      }
+    ],
+    "downloads_verified": 30,
+    "outputs": 0
+  },
+  "findings": [
+    {
+      "id": "PUBLIC79-PYDANTIC-MAJOR-01",
+      "severity": "MEDIUM",
+      "path": "courses/zeo-itam-autumn-2026/projects/always-on-agent-starter/always_on_agent_starter.ipynb",
+      "line": 95,
+      "text": "New prerequisite cell treats any successful import pydantic as ready. A preinstalled1.x satisfies that branch and skips pip, despite README requiring2 and bundled tool/skill code calling BaseModel.model_validate/model_dump_json (v2 API). README pip install pydantic is also unversioned and can report an existing1.x requirement already satisfied. Check supported major before claiming ready; use a versioned2.x requirement in executable install guidance. For unsupported installed versions either give actionable refusal/restart instructions or upgrade with a fresh-process/kernel check before success; do not trust a previously imported stale module. Retain missing dependency, installed1.x and installed2.x cases. No automatic system interpreter change requested."
+    }
+  ],
+  "checks": [
+    "Exact103f5dce..495b432a compare contains only README and notebook. New neutral commit messages and public PR body read; sow: public preserved. Existing code is unchanged.",
+    "Notebook exact14087B/SHA2ed2610f matched; both complete changed postimages read; all30 download SHA/pinned tree bindings independently match current head and pinned fork ea8345a5. Notebook outputs empty.",
+    "Static counterexample: successful import with VERSION1.x goes directly to print ready. No version predicate occurs before unit-test cell. Existing bundled chapter02tool arguments.model_validate and chapter07Skill.model_validate/model_dump_json require the statedv2 contract. README unversioned installer does not request an upgrade to2."
+  ],
+  "limits": "Static text/GitHubAPI/hash/JSON only. No Python import/AST/compile/test/install/network calls from notebook, Colab/browser/live Telegram/Agents/Jev call. Author reports35tests on3.14/pydantic2.13.4, not independently executed or treated as1.x qualification. Prior103f public-safety acceptance remains historical; current495b is not approved until finding addressed."
+}
