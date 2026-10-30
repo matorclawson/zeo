@@ -1,0 +1,13 @@
+# Runtime PR277 exact99aa final source approval reissue
+
+sow: zeoreviewer-SOW-01 / zeo-rt-SOW-715 rev75 / ERP02rev3
+
+APPROVE / NO_BLOCKING_FINDINGS, [PR277](https://github.com/rodriveracom/zeoruntime/pull/277), head`99aa9eed8c0776a989864878ccb550094570f518`, tree`2dedc75371514eb2600252b01c0ede6002c42a61`, base`ab264dd08a238f106660bccf78c07e03c06146a2`. This reissues existing final source verdict30636d8 on the same immutable source under the replacement PR number. No new source review/gate campaign or test rerun. Current official API verifies OPEN/non-draft, forkmatorclawson branchzeo-rt/wip/preparation-diagnostics-99aa, precisely the same five changed paths. All complete current remote blobs/bytes/SHA equal the independently reviewed original pins.
+
+Old PR276 is CLOSED_NOT_MERGED. Head/base and title/body are byte-identical across both PRs. Owner reports actual Architect carrier ruling selecting Counciloption2; existing Architect-directed independent source assignment remains. Previous30636d8/e08d434 complete implementation/context/test review and original full raw/archive qualification stay the evidence basis. Unsigned current PR277 verdict is adjacent, bound to actual repo/number/head.
+
+Preserved evidence precision: original H/tree and full-history assertions were before the targets, with clean tracked status before/after. There was no distinct post-target H/tree command; current official H/tree is independently read now. Source makeverify/verify-publish nine exits/race/clean ordinary full PASS and raw43978B/12d82891ed60da48d7340a82c458fab53250458ca8423664ba53db26616b57ff, archive5071B/a0cb0d4e699fab94eb311f330c29f8aa3a6207001c45017b35f21de1ebc0604b were already independently verified once. Nothing replays that spent original or invents stronger identity observation. Old approvemetadata was re-read, not overwritten.
+
+Source behavior remains fixed bounded/redacted preparation markers and bounded validated remote alias fallback with original refusal/retention/source-published-head protections. No historical unknown cause is recovered. This approves source only, not isolated publisher, deployment, actual consumer or live ERP execution. No config, lane, keys, credentials, sourcepublisher, host/SSH dispatch, job reuse or capacity release authority. Owning Runtime receiving, Council intake/precheck and Architect signature/Merger normal path remain required at live head/base.
+
+Cutoff 2026-10-30T14:41:01Z; zeoreviewer gen1/Codex actor01a14ce3-82cc-7c20-9cae-0d7c9f6514af. No candidate compiler/parser/formatter/import/native/SSH/probe/test/install executed. Records-only diff check. Next: established Council/Architect/Merger route and exact merge readback on completion event; no new reviewer job/timer.
