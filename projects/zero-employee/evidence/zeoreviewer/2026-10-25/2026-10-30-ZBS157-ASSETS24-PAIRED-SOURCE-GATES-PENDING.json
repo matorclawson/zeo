@@ -1,0 +1,82 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "case": "zbs-SOW-142 paired builder/content replacement",
+  "disposition": "SOURCE_ACCEPTED_PENDING_EXACT_HEAD_GATES",
+  "engine": {
+    "repo": "rodriveracom/dt-broadcastingstudio",
+    "repo_id": 1375044344,
+    "pr": 157,
+    "head": "86b4da4568e31770df8f1b1adf654e2b2035909e",
+    "base": "399ebe62fc193719134939bd735b9dd953b204c0",
+    "tree": "0693485137e190f42e7ab52e495456ab5f6ca0e1",
+    "files": [
+      {
+        "path": "docs/classes.md",
+        "status": "modified",
+        "blob": "e46d2fc3bcbf4fd0f29df42fc3bbaa6e58c25936",
+        "bytes": 5433,
+        "sha256": "8f224fb316cc5a6c75ba44794c97c85eb23d05a8e618d6414b621709ae7e617d"
+      },
+      {
+        "path": "package.json",
+        "status": "modified",
+        "blob": "611d6c056fc8cc4ab164453023dc6541339d22e1",
+        "bytes": 3668,
+        "sha256": "7c560a480d0ad3016d899d51fdc76bf0d6816840bc6a2b0575d36eda6121d656"
+      },
+      {
+        "path": "scripts/authoring/class-deck.py",
+        "status": "added",
+        "blob": "14e266258b7fd2b2722e3204d37f6b52bfa4d586",
+        "bytes": 5329,
+        "sha256": "88658777917c0a897b66442fb72e74c6d0504e4278ee1785e9240f614f855e50"
+      },
+      {
+        "path": "scripts/authoring/class-deck.test.mjs",
+        "status": "added",
+        "blob": "9d07a3f0dbafbd4eb08c056139be5b52efabc06b",
+        "bytes": 4299,
+        "sha256": "21c2505087c2c79db1fe32a1cd0e0d30bab8c082234eaafe3962f7145a444c9d"
+      }
+    ]
+  },
+  "assets": {
+    "repo": "rodriveracom/dt-broadcastingstudio-assets",
+    "repo_id": 1402186799,
+    "pr": 24,
+    "head": "17f4ec2336deacc71cf4491daed34176080b32c5",
+    "base": "def96d4cdf37b2dfb986fe5a3a63ed935d50b468",
+    "tree": "17c53338609e3555c8a127884c349c35187e5d87",
+    "files": [
+      {
+        "path": "shows/profrod/lessons/class-deck-1029/episode.json",
+        "status": "added",
+        "blob": "acfbf57cd35479e9665864ac4fe28cbe96018b5a",
+        "bytes": 71299,
+        "sha256": "43ff19332424017339590466c0d50f6a5fe47c8834e44a91e78efbef8bf999fa"
+      },
+      {
+        "path": "shows/profrod/lessons/class-deck-1029/spec.json",
+        "status": "added",
+        "blob": "16352af00c7085609999d702bbb1a0dc642414bf",
+        "bytes": 44102,
+        "sha256": "92ac24a23b238e4bff3acf21f3ed9575ac7156927deba8f93870edb96c9af6ff"
+      }
+    ]
+  },
+  "findings_status": [
+    "Prior PR156 content-in-engine MEDIUM addressed: reusable engine reads content spec; actual 54-card payload lives in assets shows/profrod/lessons/class-deck-1029/spec.json. Engine single parent is PR155 merge; PR156 closed/unmerged.",
+    "Prior PR156 arbitrary-output/overwrite MEDIUM addressed: no direct destination output open; destination preflight before private staging, publication through destination.mjs --stage, --overwrite only explicitly forwarded. Output restricted to public/lessons/*.json without .. and cannot use spec basename."
+  ],
+  "checks": [
+    "Complete engine source/test changes and paired asset postimages fetched and hash verified as inert text/JSON. Package test script adds class-deck.test.mjs; meaningful authored controls cover pure assembly, malformed inputs and destination refusal. No reviewer execution.",
+    "Assets spec base equals episode non-cue fields; all 54 cue nonteaching fields and interactions match supplied spec rows; 5305 seconds. Episode SHA256 43ff19332424017339590466c0d50f6a5fe47c8834e44a91e78efbef8bf999fa matches supplied historical deck pin. This is correspondence/hash verification, not candidate execution or proof of live loading.",
+    "No new blocking source issue found within the requested relocation/builder scope. Content payload has explicit fictional-data, lexical-only and not-Colab limitations. Measurement validity and educational/rendered quality are not independently recertified by moving it."
+  ],
+  "remaining": [
+    "Engine PR157 exact-head full gate receipt and terminal/current clean source binding.",
+    "Assets PR24 exact-head make check against its pinned ENGINE.lock, with outcome and publication effect stated. Guard-only result is not the full required content check.",
+    "Final ordinary verdict after required evidence; no source execution, merge, deploy, live load or publication authorization inferred."
+  ],
+  "limits": "Scoped source acceptance and original finding closure only. No unsigned approve verdict issued while exact-head gates are pending. Owner reports local eight tests and end-to-end result; not reviewer-run."
+}
