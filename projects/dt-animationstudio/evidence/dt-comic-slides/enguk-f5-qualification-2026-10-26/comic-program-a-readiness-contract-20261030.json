@@ -1,0 +1,73 @@
+{
+  "stage": "PROPOSED_READINESS_CONTRACT_NOT_IMPLEMENTED_OR_RUN",
+  "sow": [
+    "dt-comic-slides-SOW-01",
+    "dt-animationstudio-SOW-01"
+  ],
+  "checks": [
+    {
+      "class": "stale_generated",
+      "inputs": [
+        "source commit/tree",
+        "generator version",
+        "all generator input hashes",
+        "generated output receipt"
+      ],
+      "refuse": [
+        "missing input/output binding",
+        "generated output differs from bound inputs"
+      ],
+      "repair": "Run existing generator via owner workflow; never hand edit generated outputs."
+    },
+    {
+      "class": "fresh_worktree_fonts",
+      "inputs": [
+        "actual render publicDir",
+        "resolved font realpaths",
+        "font bytes/family/weight hashes",
+        "same-process font-resolution receipt"
+      ],
+      "refuse": [
+        "missing/dangling link",
+        "wrong hash or weight",
+        "no actual consumer resolution"
+      ],
+      "regression": "Retain300ms late font and exact image-byte equality plus process custody."
+    },
+    {
+      "class": "stale_fixture_contract",
+      "inputs": [
+        "accepted production request SHA",
+        "selected slide binding",
+        "current profile SHA",
+        "live guard receipt",
+        "consumer acceptance receipt"
+      ],
+      "refuse": [
+        "foreign brand asset/scene",
+        "missing actual acceptance provenance",
+        "world placement violation"
+      ],
+      "current": "Architect06:38 explicitly permits NEW synthetic current-catalog regression fixture, not production acceptance. Owner current scene/geometry binding and actual raster pending."
+    },
+    {
+      "class": "gate_setup",
+      "inputs": [
+        "source/lock closure",
+        "tool/dependency versions",
+        "generator availability",
+        "image-bundle resolution",
+        "browser executable",
+        "output/font prerequisites"
+      ],
+      "refuse": [
+        "missing workspace dependency",
+        "unsupported alias/import",
+        "unresolved executable",
+        "forbidden output root"
+      ],
+      "repair": "Owner local focused readiness before Scheduler fullgate booking; full gate still required for PR."
+    }
+  ],
+  "acceptance": "Each class has a deliberately broken input that refuses before booking and a correctly provisioned positive input; preflight does not replace source full gate or creative acceptance."
+}
