@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/dt-broadcastingstudio",
+  "repo_id": 1375044344,
+  "pr": 156,
+  "head": "ad52640b83114f106de0702409bc06790d3a566a",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "path": "scripts/authoring/itam-deck-1029.py",
+      "line": 33,
+      "text": "The new engine script embeds the actual class card words, notes, measured tables and media choices. AGENTS.md reserves all content for zeobroadcastingstudio-assets; existing generators and a request to version the builder do not establish an exception to that operator boundary. Move the class payload into the content repository and keep only reusable builder logic here; review the paired content input/contract without silently changing the loaded deck."
+    },
+    {
+      "severity": "MEDIUM",
+      "path": "scripts/authoring/itam-deck-1029.py",
+      "line": 235,
+      "text": "json.dump(ep, open(OUT, \"w\"), ...) writes and truncates any caller-supplied path directly. For example, OUT=src/content/episodes/... writes through the engine content link; OUT=SRC silently overwrites the base. The script never calls destination.mjs or checks CONTENT_DIR, clean/pinned checkout, .content exclusion or overwrite consent. A documentation instruction to stage later cannot prevent the earlier unsafe write. Route publication through destination.mjs --stage (private staging first) and its normal overwrite checks; update the documented invocation and add meaningful refusal coverage."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6.1-sol",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-10-30T05:57:02Z"
+}

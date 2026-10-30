@@ -1,0 +1,47 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "repo": "rodriveracom/dt-broadcastingstudio",
+  "repo_id": 1375044344,
+  "pr": 156,
+  "head": "ad52640b83114f106de0702409bc06790d3a566a",
+  "base": "399ebe62fc193719134939bd735b9dd953b204c0",
+  "tree": "e5d7f00441aabfe698c8aea9246368493eede725",
+  "state": "open",
+  "files": [
+    {
+      "path": "docs/classes.md",
+      "status": "modified",
+      "blob": "2c6b827a81bbc0f0f8b7d8982d472fccf749f356",
+      "bytes": 5334,
+      "sha256": "d09399176048da3acf0955eadc4c88f7c58b9c2a9771d14892cc45fafcd205a3"
+    },
+    {
+      "path": "scripts/authoring/itam-deck-1029.py",
+      "status": "added",
+      "blob": "8f9010718026d20501f251b0862ad1e355ea8b40",
+      "bytes": 36111,
+      "sha256": "a7e09a601d56b0554ed9eaf3b9fad9a6fb20c4649660985db94a83a3f2142b64"
+    }
+  ],
+  "disposition": "REQUEST_CHANGES",
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "path": "scripts/authoring/itam-deck-1029.py",
+      "line": 33,
+      "text": "The new engine script embeds the actual class card words, notes, measured tables and media choices. AGENTS.md reserves all content for zeobroadcastingstudio-assets; existing generators and a request to version the builder do not establish an exception to that operator boundary. Move the class payload into the content repository and keep only reusable builder logic here; review the paired content input/contract without silently changing the loaded deck."
+    },
+    {
+      "severity": "MEDIUM",
+      "path": "scripts/authoring/itam-deck-1029.py",
+      "line": 235,
+      "text": "json.dump(ep, open(OUT, \"w\"), ...) writes and truncates any caller-supplied path directly. For example, OUT=src/content/episodes/... writes through the engine content link; OUT=SRC silently overwrites the base. The script never calls destination.mjs or checks CONTENT_DIR, clean/pinned checkout, .content exclusion or overwrite consent. A documentation instruction to stage later cannot prevent the earlier unsafe write. Route publication through destination.mjs --stage (private staging first) and its normal overwrite checks; update the documented invocation and add meaningful refusal coverage."
+    }
+  ],
+  "checks": [
+    "Exact two-file delta, full script source hash matches a7e09a601d56b0554ed9eaf3b9fad9a6fb20c4649660985db94a83a3f2142b64. PR155 actual merge matches base399ebe62.",
+    "Pinned AGENTS.md and destination.mjs read. Engine/content boundary and destination/overwrite guard requirements explicitly apply to authoring generators.",
+    "Static source and documentation review only. No candidate import, parser, execution, gate, render or private content inspection."
+  ],
+  "limits": "Full exact-head gate remains owner-scheduled/pending. Byte identity to the claimed historical builder does not independently establish loaded output equivalence, measured evidence or educational quality. No approval or native qualification."
+}
