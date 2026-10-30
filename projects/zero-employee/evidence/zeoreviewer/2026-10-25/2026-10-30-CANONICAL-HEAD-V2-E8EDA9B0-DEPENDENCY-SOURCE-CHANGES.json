@@ -1,0 +1,51 @@
+{
+  "sow": "zeoreviewer-SOW-01 / Comic01 Studio01 DTAC01",
+  "cutoff": "2026-10-30T22:03:56Z",
+  "request": "msg-dt-comic-slides-maintainer-dtcs-canonical-head-selected-paint-v2-review-20261030",
+  "supplement": "msg-dt-animated-comics-maintainer-dtac-f136-quack-head-selected-paint-proposal-20261030 (read only; donor is not a separately selected implementation)",
+  "disposition": "REQUEST_CHANGES_SELECTED_PAINT_DEPENDENCY; DIRECT_ID_MAPPING_ADDRESSED_AT_SOURCE",
+  "delta": {
+    "bytes": 575,
+    "sha256": "e8eda9b06091b102065a77ab7987f689c33b2379241e8e3a693e0c3d4cba4bf8",
+    "files": [
+      {
+        "path": "packages/comic-primitives/src/rigPose/foundationsHeadSource.ts",
+        "preimage": {
+          "bytes": 2730,
+          "sha256": "2c6d692ed17738dd024dd987850dbf2e0a3fef5bdea4935cc04b9e2f86be3e85"
+        },
+        "postimage": {
+          "bytes": 2885,
+          "sha256": "d3ed41ea0e6133bfe60c80a61608aed717ce5710051cb76e5298a3a1aac124e0"
+        }
+      }
+    ]
+  },
+  "full_identity": {
+    "bytes": 4191,
+    "sha256": "471f553c05527bf0b204caa2d6520ae3509b75044a0c63fe169b777c682d6993",
+    "not_to_reapply": true
+  },
+  "probe": {
+    "bytes": 5000,
+    "sha256": "c579fb227321a5110cfe41b344daa36962c63c2e23ffe513c2045e4cf1f771f1"
+  },
+  "frozen": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/canonical-head-source-v2-e8eda9b0",
+  "assessment": "Exact conditional preimage matches reviewed2730B/2c6d692e; post2885B/d3ed41ea and full/probe pins verified. Actual Quack native asset-torso-5-open is selected original paint, so the mapping change and comments address the unused-master error without an actor rewrite/alias. Mator source branch and shared compositor/ambiguity guards unchanged. This does not yet satisfy the independent selected-paint closure proposed in3ef333a.",
+  "findings": [
+    {
+      "id": "FOUNDATIONS-QUACK-PAINT-DEPENDENCY-02",
+      "severity": "MEDIUM",
+      "path": "packages/comic-primitives/src/rigPose/foundationsHeadSource.ts",
+      "line": 52,
+      "assessment": "The newly bound original composite contains use#asset-tilt-5. The selected composite tree, declared digest and sourceDigest can remain exactly canonical while referenced asset-tilt-5 changes. Current code checks only selected composite; nativeVectorDigest takes its node and cannot resolve/check another scene asset. Downstream playback checks asset digest self-consistency and caller expected compilation digest, not dependency equality with independent original. Thus source equality of this directly checked asset is not complete independent equality of its selected paint.",
+      "counterexample": "STATIC, NOT EXECUTED: start from f136 exact compilation/original. Keep asset-torso-5-open unchanged. Give only asset-tilt-5 a structurally valid transform change, update that asset digest and expected compilation digest using normal owner helpers. The new preparer direct selected-head check still has no mismatching operand. Existing independent original514f and selected composite edab remain unchanged. A real owner regression must establish outcome; no successful bypass/paint result is claimed by reviewer.",
+      "repair": "In the same finite preparer, bind the selected composite AND its fixed asset-tilt-5 dependency to independent original IDs/sourceDigest/digest/computed tree identity before normal component review. Missing or changed dependency refuses even if candidate packet/digests are internally consistent. No general resolver/fallback, actor edit, ID rename, global componentHeadBody change or weakened pure/ambiguity guard needed.",
+      "regression": "Add actual Quack positive plus missing/changed dependency source/tree/digest negatives. Include a valid dependency mutation with recomputed asset and compilation digests so it tests independent original identity rather than merely old-packet mismatch. Retain explicit staff, original-source/selected-composite/wrong-digest/duplicate/missing paint controls and UNKNOWN; diagnostic geometry stays unbound."
+    }
+  ],
+  "qualification": "Only private applycheck reported; V2 positive and successor lint unexecuted in request. Supplied probe tests direct composite id/sourceDigest/tree but not the dependency. Some mutations keep old compilation digest, so those alone cannot prove independent source closure under self-consistent changed packets. No old/source PASS transferred to V2 overall consumer acceptance.",
+  "retained": "f136 real selected composite and dependency are presently both exact independent originals; the issue is absence of enforcement against later mismatched input, not a claim those current assets are tampered. f136 Mator PASS and f134 source negatives/types/lint remain; transport f133/f132 qualification unchanged.",
+  "next": "Comic owner adds the fixed dependency comparison/regression under existing source claim, then returns exact conditional successor and admitted original evidence. Preserve any already active original/run at safe checkpoint; this is no new job or cancellation request. Reviewer performs no owning source/actor implementation.",
+  "execution": "Inert source/probe text and JSON/hash checks only. No candidate counterexample, import/AST/compiler/test/lint/player/render executed. No private font/generated SVG inspected or art/NodeC1/contact/NOT_BOUND admission inferred."
+}

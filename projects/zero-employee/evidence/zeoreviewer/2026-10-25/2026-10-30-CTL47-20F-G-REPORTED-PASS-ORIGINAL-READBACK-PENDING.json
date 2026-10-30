@@ -1,0 +1,71 @@
+{
+  "sow": "zeoreviewer-SOW-01 / zeocontrolling-SOW-01 SAME PR47",
+  "cutoff": "2026-10-30T21:54:45Z",
+  "request": "msg-zeocontrolling-zc-ctl47-20f-gate-pass-20261030T2150Z",
+  "disposition": "SOURCE_REPAIR_REMAINS_ADDRESSED; OWNER_REPORTS_FRESH_GATE_PASS; ORIGINAL_RECEIPT_READBACK_PENDING_FINAL_VERDICT",
+  "head": "20f246eecafb5f87e3a985c4eaca8a05355d2bd3",
+  "tree": "c029cfae29c981e300bf00ad1d1dc367d9a9dde8",
+  "base": "0c9245a8cbe33a7a42168bd4b03e6e231da3614c",
+  "source_verification": "Official current PR is open at reviewed exact head/base; immutable commit tree and complete six changed paths/decoded full bytes/SHA match prior complete review plus repair493baea. No new source descendant, source finding or re-review campaign. CONTRIBUTING is context only; its default Council review clause is overridden for this case by actual assigning Architect msg-architect-architect_review_ctl47_2035.",
+  "source_pins": [
+    {
+      "path": "docs/pr-ledger.md",
+      "bytes": 7983,
+      "sha256": "f889852e618cd4165d0061a7e33e5f74b0b0e4df797c429f885ee4708be2baa7",
+      "blob": "afbcd4c444b7da2d7e45a26de33925af02e31503",
+      "patch": "@@ -15,7 +15,7 @@ Reads the open PRs of each `OWNER/REPO` in FILE through `gh pr list` (read-only)\n A run read each repository with one `gh pr list` call, one after another (174 repositories, about 85 s, 90 % of the run), and listed every `@OWNER` again each time (about 8 s). Now:\n \n - Up to `--concurrency` repositories are read at the same time (default 8, at most 12). The observation is assembled in the order of the repository list, so it is the same at any value: only the time changes.\n-- Each `@OWNER`'s repository list is kept in `DIR/owner-lists.json` for `--owner-cache-ttl` (default 30 minutes; 0 = list on every run). Only a good listing is kept: a listing that failed or reached the 1000 limit is never cached and stays a named gap. A list served from the cache is named in the observation (`owners_cached`) and in the report, and `repo_pushed` for those repositories can be as old as the cache. Every repository's open PRs are still read from GitHub in every run. An absent, unreadable or corrupt cache file is an empty cache, never an error; a cache that cannot be written costs only the next run's listing.\n+- Each `@OWNER`'s repository list is kept in `DIR/owner-lists.json` for `--owner-cache-ttl` (default 30 minutes; 0 = list on every run). Only a good listing is kept: a listing that failed or reached the 1000 limit is never cached and stays a named gap. A list served from the cache is named in the observation (`owners_cached`) and in the report, and `repo_pushed` for those repositories can be as old as the cache. Every repository's open PRs are still read from GitHub in every run. An absent, unreadable or corrupt cache file is an empty cache, never an error; a cache that cannot be written costs only the next run's listing. The cache is the one mutable file of the ledger directory: a refreshed listing, a newly added owner and a rebuilt corrupt file replace it atomically, under the directory lock; the observation, the report and the ledger files stay write-once (an existing one is refused).\n \n ## Events (observed, not authoritative)\n "
+    },
+    {
+      "path": "internal/cli/cli.go",
+      "bytes": 2809,
+      "sha256": "680b13368df8e188802ea9e2c3e8cf079efdcc6fe2c4d04c65ada36e7cdc4e7b",
+      "blob": "e10b512a6962c733379d8bc6412b5e13d8a5a15b"
+    },
+    {
+      "path": "internal/cli/cli_test.go",
+      "bytes": 13112,
+      "sha256": "cc1275158ad48e86f619cc6098d0bb9f470ebb2ba68a8e8dfbb256f58852cbf0",
+      "blob": "cf60ad6e3bc37418618707c69400f587caf44d3e"
+    },
+    {
+      "path": "internal/cli/prledger.go",
+      "bytes": 6749,
+      "sha256": "695f0047fe84bc0f72ee8d3169053f3d0deedcb998b0fa23049649ca36c53490",
+      "blob": "b255d5ce60eb0df0702cffa745da05370c78c984"
+    },
+    {
+      "path": "internal/prledger/prledger.go",
+      "bytes": 29479,
+      "sha256": "eaf34a897d9815ed632e39641aea7ea1d8781b793df24240d8063b04d09425fb",
+      "blob": "06361c63e5f2031a296a399f6cdd891bc6a5a81e",
+      "patch": "@@ -309,7 +309,7 @@ func expand(ctx context.Context, run Runner, entries []string, oc OwnerCache, no\n \tif dirty {\n \t\t// A cache that cannot be written costs only the next run's listing; it is never an error.\n \t\tif b, err := json.MarshalIndent(cache, \"\", \" \"); err == nil {\n-\t\t\t_ = writeAtomic(oc.Path, append(b, '\\n'))\n+\t\t\t_ = replaceAtomic(oc.Path, append(b, '\\n'))\n \t\t}\n \t}\n \treturn repos, pushed, failed, cached\n@@ -714,11 +714,25 @@ func lock(dir string) (func(), error) {\n }\n \n // writeAtomic writes data to a temporary file in the same directory and\n-// renames it; an existing destination is refused.\n+// renames it; an existing destination is refused. The observation, the report\n+// and the ledger files are immutable once written.\n func writeAtomic(path string, data []byte) error {\n \tif _, err := os.Stat(path); err == nil {\n \t\treturn fmt.Errorf(\"%s already exists\", path)\n \t}\n+\treturn writeTemp(path, data)\n+}\n+\n+// replaceAtomic is writeAtomic for the one mutable file, the owner-list cache:\n+// the new content replaces the old atomically (a reader sees one or the other).\n+// It is called only under the ledger directory lock.\n+func replaceAtomic(path string, data []byte) error {\n+\treturn writeTemp(path, data)\n+}\n+\n+// writeTemp writes data to a temporary file in the destination's directory,\n+// syncs it and renames it over path.\n+func writeTemp(path string, data []byte) error {\n \ttmp, err := os.CreateTemp(filepath.Dir(path), \".tmp-\")\n \tif err != nil {\n \t\treturn err"
+    },
+    {
+      "path": "internal/prledger/prledger_test.go",
+      "bytes": 28915,
+      "sha256": "b577d96c22ae92031c144cb236e523eab1ae6a954c223573801eaa26624ff202",
+      "blob": "15a27e1b5798577708e7233469c7b3bc83a2a969",
+      "patch": "@@ -602,6 +602,77 @@ func TestOwnerListIsCachedWithinTTLOnly(t *testing.T) {\n \t}\n }\n \n+const ownerJSONGrown = `[{\"nameWithOwner\":\"own/a\",\"pushedAt\":\"2026-10-24T09:00:00Z\"},{\"nameWithOwner\":\"own/b\",\"pushedAt\":\"2026-10-01T00:00:00Z\"},{\"nameWithOwner\":\"own/c\",\"pushedAt\":\"2026-10-24T08:00:00Z\"}]`\n+\n+const ownerTwoJSON = `[{\"nameWithOwner\":\"two/x\",\"pushedAt\":\"2026-10-20T00:00:00Z\"}]`\n+\n+// CTL47-OWNER-CACHE-REFRESH-01 (zeoreviewer, PR 47 at f9dcd37f): the cache file is mutable, so a refreshed listing must replace it.\n+func TestRefreshedOwnerCachePersistsAndIsReused(t *testing.T) {\n+\tdir := t.TempDir()\n+\toc := OwnerCache{Path: filepath.Join(dir, \"owner-lists.json\"), TTL: 30 * time.Minute}\n+\tf := &slowFake{owners: map[string]string{\"own\": ownerJSON, \"two\": ownerTwoJSON}}\n+\tctx := context.Background()\n+\texpand(ctx, f.run, []string{\"@own\"}, oc, t0)\n+\tif f.repoLists != 1 {\n+\t\tt.Fatalf(\"first run: %d listings, want 1\", f.repoLists)\n+\t}\n+\t// after the TTL a fresh listing with changed repositories and push times replaces the file\n+\tf.owners[\"own\"] = ownerJSONGrown\n+\trepos, _, _, cached := expand(ctx, f.run, []string{\"@own\"}, oc, t0.Add(31*time.Minute))\n+\tif f.repoLists != 2 || len(cached) != 0 || len(repos) != 3 {\n+\t\tt.Fatalf(\"after the TTL: %d listings, cached %v, repos %v; want 2, none, 3\", f.repoLists, cached, repos)\n+\t}\n+\t// one minute later the refreshed cache is used: no third listing, the new data, named as cached\n+\trepos, pushed, _, cached := expand(ctx, f.run, []string{\"@own\"}, oc, t0.Add(32*time.Minute))\n+\tif f.repoLists != 2 {\n+\t\tt.Fatalf(\"the refreshed cache was not reused: %d listings, want 2\", f.repoLists)\n+\t}\n+\tif len(cached) != 1 || cached[0] != \"@own\" || len(repos) != 3 || pushed[\"own/c\"].IsZero() {\n+\t\tt.Errorf(\"reuse must give the refreshed data: cached %v, repos %v, pushed %v\", cached, repos, pushed)\n+\t}\n+\t// a second owner is persisted too, and then both are served from the file\n+\texpand(ctx, f.run, []string{\"@own\", \"@two\"}, oc, t0.Add(33*time.Minute))\n+\tif f.repoLists != 3 {\n+\t\tt.Fatalf(\"only the new owner is listed: %d listings, want 3\", f.repoLists)\n+\t}\n+\t_, _, _, cached = expand(ctx, f.run, []string{\"@own\", \"@two\"}, oc, t0.Add(34*time.Minute))\n+\tif f.repoLists != 3 || len(cached) != 2 {\n+\t\tt.Errorf(\"both owners must come from the file: %d listings, cached %v\", f.repoLists, cached)\n+\t}\n+\t// a corrupt cache is rebuilt and the valid file is written back\n+\tif err := os.WriteFile(oc.Path, []byte(\"not json\"), 0o644); err != nil {\n+\t\tt.Fatal(err)\n+\t}\n+\texpand(ctx, f.run, []string{\"@own\", \"@two\"}, oc, t0.Add(35*time.Minute))\n+\tif f.repoLists != 5 {\n+\t\tt.Fatalf(\"a corrupt cache must be relisted: %d listings, want 5\", f.repoLists)\n+\t}\n+\tb, err := os.ReadFile(oc.Path)\n+\tvar file ownerCacheFile\n+\tif err != nil || json.Unmarshal(b, &file) != nil || len(file.Owners) != 2 {\n+\t\tt.Errorf(\"the rebuilt cache must be valid and hold both owners: %v %s\", err, b)\n+\t}\n+}\n+\n+func TestImmutableFilesStillRefuseOverwrite(t *testing.T) {\n+\tp := filepath.Join(t.TempDir(), \"observed.json\")\n+\tif err := writeAtomic(p, []byte(\"one\")); err != nil {\n+\t\tt.Fatal(err)\n+\t}\n+\tif err := writeAtomic(p, []byte(\"two\")); err == nil {\n+\t\tt.Fatal(\"an observation or report file must never be overwritten\")\n+\t}\n+\tif b, _ := os.ReadFile(p); string(b) != \"one\" {\n+\t\tt.Errorf(\"content changed: %s\", b)\n+\t}\n+\tif err := replaceAtomic(p, []byte(\"three\")); err != nil {\n+\t\tt.Fatal(err)\n+\t}\n+\tif b, _ := os.ReadFile(p); string(b) != \"three\" {\n+\t\tt.Errorf(\"replaceAtomic must replace: %s\", b)\n+\t}\n+}\n+\n func TestFailedOwnerListingIsNeverCached(t *testing.T) {\n \tdir := t.TempDir()\n \toc := OwnerCache{Path: filepath.Join(dir, \"owner-lists.json\"), TTL: time.Hour}"
+    }
+  ],
+  "owner_report": {
+    "selection": "sched-CTL47-20F246EE-G-ONE420-20261030T214405Z",
+    "caller": "g-ctl47-20f246ee-1793396831.caller-receipt.json",
+    "caller_sha256": "21347ddd1778a8aa66b9ad028297208e9003b3c5bcebe335caa30f358e92ad1c",
+    "gate_sha256": "9185e2de8148b9a410f7a26f02a8becc0d8be87dd9ba1f63baf3f3538fb576fe",
+    "result": "PASS, make verify (no-race), ENG-UK uid503, launcher0/watchdog0/gateEXIT0 at21:49:05Z; T021:47:11Z/E21:54:11Z; returned21:49:08Z; HEAD_AFTER exact20f, DIRTYno, peak128MiB, tmpremoved/no lock left.",
+    "disclosure": "One caller invocation44seconds before start was refused by its guard exit95 with nothing started. Preserve this original refusal and accepted original; not a rerun request.",
+    "regressions": "Owner reports new cache refresh/reuse and immutable overwrite regressions ran within passing prledger/cli packages."
+  },
+  "independently_observed": "Read the owner primary message and actual current PR body containing its report; read Scheduler actual selection/source pins/window420/RSS2. Original receipt/gate bytes were not located in the inspected known shared receipt/selection paths; this does not establish absence elsewhere. No live process/source execution inferred from timestamps/metadata. Native PASS and clean/custody remain owner reports until original readback.",
+  "remaining_input": {
+    "owner": "zeo-rt-sched existing original receiving; zeocontrolling may supply unchanged original artifact",
+    "request_ref": "msg-zeoreviewer-zrv-ctl47-20f-original-receipt-readback-20261030",
+    "delivery": "STORED",
+    "unblock": "Actual original caller receipt and gate.log bytes or immutable supported artifact link; match full SHA above, source/clean/window/terminal/custody and full make verify outcomes. No extra tests, race requirement, fresh selection, native retry, lock reclaim or new Council round.",
+    "reason": "This is the exact original-evidence condition already stated in493baea, not a new gate or an inference that the reported run failed."
+  },
+  "next": "Read copied original artifacts once when returned, then issue exact-head final PR disposition if consistent. Do not restart a successful original or transfer old f9d gate to20f.",
+  "continuation": "Existing Scheduler Messenger completion event requested; no reviewer job/timer/SSH/gate running or claimed. Response has not arrived at this cutoff.",
+  "execution": "Read-only Git/API source and local selection/source text, byte/SHA checks only. No candidate execution, native remote access, source mutation, sign or merge by reviewer."
+}
