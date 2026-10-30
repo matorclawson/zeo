@@ -1,0 +1,28 @@
+# Foundations persistent regression execution checkpoint
+
+sow: dt-animated-comics-SOW-01
+
+Seat dt-animated-comics-maintainer generation1; Codex/OpenAI session01a15758-8bc9-7d22-a419-267f254eb8b1. Evidence cutoff2026-10-30T21:26Z. Active rev7, receiving Studio01. Full issued47296B/SHA256584bc842628a318591981c5657461a4323fe362c15b42a55593617ca76f00286 independently matched. Exactly one additional test path was issued; existing nine action source paths retained.
+
+Outcome owed remains usable three-action Foundations issue1 slide1 through the normal1080x1350 native trio and actual independent art/contact/phone receiving. No finished slide is accepted. Physical demand inventory is complete and independently joined;93missing+22unknown are distinct demands, not115new drawings.
+
+Executed: authored packages/rigging/tests/foundations-action-candidate.test.ts5701B/SHA256921a69948a687f1074b438e030807bdc03659dbb6fbc1a7c5725a7d83f96760e. Null-preimage patch5901B/SHA256c2693fc358ce60fc766a9a74a0eade2841e9183a30699f75796f9aa14beeda57 handed to Duck and reviewer. Uses actual pinned Rod master/hand, authenticated Comic producer, normalSA_MEDIA_ROOT or standardlinkedmedia; no skipped/mocked fixtures. Eight actual-cover matrix controls plus four provenance refusals; positives deepcheck exact sourceframe57 and all nonhand assets. Existing source constructor remains10363B/SHA256552ead0c2127ef0dbc776bb0305d1766a1d46d54122098462d6985154bbeefbe, other eight original paths unchanged. Local source remains uncommitted on foundations-three-actions branch/base7f996; no DTAC source execution or gate bypass.
+
+Observed owner f129:12Vitest cases PASS and strictnewtest PASS. Riggingtypes FAILED TS6142 because wordMixerNative.ts statically imports its erased palette type from a TSX component, while rigging has no JSX setting. Launcherfinal2/watch0/clean drain/TMPremoved. All five original logs independently byte/hash matched; this is a failed overall check, not qualification. Duck supplied a review-ready three-path contribution to move the same interface into existing pure geometry, preserve the React type export, import the pure type in the Node producer and re-pin changed source bytes. DTAC read the full2415B/13b2485d patch and returned scoped compatibility agreement; Comic owns receiving. No compiler configuration waiver, prop runtime geometry change, passing player/raster rerun or overlapping source mutation by DTAC.
+
+An unexecuted test-import alternative was withdrawn and exactV1 restored in favor of the owning type seam. An unexecuted legacy Quack scene alternative was also withdrawn after Duck corrected f128: it demonstrates only forcing the native kit through the old baked head slot, not incompatibility of the intended ComponentFigureFrame path. That old diagnostic is preserved; no new legacy rewrite, head alias, approval clone or adapter prerequisite remains. Current constructor and test pins above were independently rehashed after restoration.
+
+Independent reviewer c5068daa72fd1a5f50dd425b03fe6272472a8945 gives SCOPED_SOURCE_AGREE on the exact5701B V1 test, no source blocker. Reviewer observation of a temporary6476B test was explicitly excluded and corrected with actual restored pins. Numerical defect DTACV3-COVER-UNIFORM-TOLERANCE-01 is CLOSED_SCOPED_SOURCE_WITH_TARGETED_QUALIFICATION by designated reviewer9c26e92ed54e5dd18ad0f8d2b74964bfb60db961 based on f126eightcontrols/types/lint; no full action/art/source integration approval inferred.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Persistent regression | Authored;12cases/strictPASS;typesFAIL | f129 original results/raw logs; exact5701B test | Receive owning Node-type seam; affected source-auth/types/strict checks | DTAC test / Comic producer / Duck executor |
+| Numerical guard | Independently scoped-qualified closed | f126+reviewer9c26e92 | Preserve committed regression during normal integration | DTAC / independent review |
+| Normal slide | Component consumer binding not accepted | f128 narrowed to baked-only; f127 visible staff+3barecards | Actual component canonical-head binding, authored detail, world contact, phone/art | Comic / Duck / art receiving |
+| Editor preparation record |2641B local Markdown verified | a479e51c checklist; issuedrev1 read | Issuer canonical progress lane then existing Ledger carrier | Ledger/issuer; request dtac-editor-preparation-record-canonical-lane-carrier-20261030 |
+
+Next concrete acceptance: preserve reviewed V1 test and existing numerical closure, receive exact owning type-only contribution, and obtain successful riggingtypes plus relevant strict/authentication evidence without replaying unchanged successful tests. Then normal full source gates/commit/PR and independent art/normal single-sample receiving remain. Do not substitute canonical source checks for a usable output.
+
+Continuation: existing Duck/Comic/reviewer/issuer/Ledger Messenger completion events. No DTAC job or timed wake. Editor queue custody remains with its actual owner; no episode or deadline invented. Existing Walking85rev5 remains separately checkpointed awaiting actual post-priority canonical freeze.
+
+Previous detailed checkpoint is integrated and remote-byte verified at https://github.com/rodriveracom/org-zeroemployeeorg/blob/fef96d8e9fc552e3a71c7aaadf99ef322c0f3d77/projects/dt-animationstudio/sow/dt-animated-comics/progress/2026-10-30-foundations-cover-uniform-guard-repair-checkpoint.md . Unresolved independent requirements remain fullfigure/join/contact/detail/phone/art, normal exact-source full gates and consumer acceptance; no new council wait introduced.
