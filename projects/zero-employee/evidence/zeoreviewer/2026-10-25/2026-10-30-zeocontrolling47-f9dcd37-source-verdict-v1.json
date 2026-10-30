@@ -1,0 +1,26 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeocontrolling",
+  "repo_id": 1426249005,
+  "pr": 47,
+  "head": "f9dcd37ff7a37aad83f528030eca50e2eec5f954",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "id": "CTL47-OWNER-CACHE-REFRESH-01",
+      "severity": "MEDIUM",
+      "path": "internal/prledger/prledger.go",
+      "line": 312,
+      "text": "Cache persistence calls existing writeAtomic, which refuses any existing destination at lines718-720. First owner-lists.json creation succeeds; after TTL expiry a successful fresh listing updates only in-memory cache, writeAtomic returns already-exists and error is ignored. Every later run reloads expired first file and lists owner again; new owners and corrupt-cache recovery also cannot persist. Existing TTL test checks the refresh call but never the next cache hit. Use a separate atomic replacement path for mutable cache under existing lock; preserve no-overwrite behavior for immutable observation/report files. Regression: t0 caches, t0+31m refreshes changed repos/push times, t0+32m must make no third listing, mark owner cached and use refreshed data. Also verify adding second owner/corrupt cache rebuild persists. Static source derivation; no candidate execution."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6.1-sol",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-10-30T20:37:29Z"
+}
