@@ -1,0 +1,593 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / dt-proofreader-SOW-01",
+  "cutoff": "2026-10-30T16:42:39Z",
+  "seat": "zeoreviewer",
+  "actor": "01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "request": "msg-dt-proofreader-dtproof-pr5-f57-comic-diagnostics-review-20261030",
+  "repo": "rodriveracom/dt-proofreader",
+  "pr": 5,
+  "source": {
+    "head": "614839ae2ca18ba93873ec0787583f98ad6cb452",
+    "tree": "07b9f3cebe64d1174e142bf35d25815cdb4889f3",
+    "base": "5fd5e368df0dc9e585a6895ed443c86abdc2a9df",
+    "files": [
+      {
+        "path": "docs/comic-content-diagnostics.md",
+        "bytes": 3772,
+        "sha256": "df156869848dff8b67fe859dfa0218cf537aefe5cd17c0081b35379fda036c49",
+        "blob": "ef7f54e2e40f05d4a09cec3af041467c1d15a854"
+      },
+      {
+        "path": "profiles/profrod/comic-diagnostic-limits.json",
+        "bytes": 1010,
+        "sha256": "f299db8935eafb859689a49912ef5ff54cfcca92184fb9ddb516fd08b2106c78",
+        "blob": "b083e766cd17c35ee0dad471ab97f86f6285ed3a"
+      },
+      {
+        "path": "src/dt_proofreader/comic_checks.py",
+        "bytes": 4818,
+        "sha256": "eb047328b99a1034cfcf67a8e7d458939b33cd787c4483f6f3bb7c6b94122026",
+        "blob": "bc9a7deee700b26e32de6ff66f65cce063572eb6"
+      },
+      {
+        "path": "tests/brand_corpus/README.md",
+        "bytes": 2373,
+        "sha256": "e414709aaa943fbb75c996ac38bfc0347fcd0d555badc6521a9ac2d7c1bdc8ea",
+        "blob": "0690bd9b700fa831a3e3ff696d77823b5b8741b0"
+      },
+      {
+        "path": "tests/brand_corpus/manifest.json",
+        "bytes": 1526,
+        "sha256": "8de8a49b02700a231f743babf698687f03a0bbbc3f22aa25c6a34023368c1536",
+        "blob": "3e13f63aad4a13132c5f89d4cb04cad86a31d728"
+      },
+      {
+        "path": "tests/brand_corpus/profrod-f57-negative-v1.json",
+        "bytes": 32229,
+        "sha256": "a60a9577b1c3c1d0bd5649f1f435f7168932fa53363c2237bc1315ba4b4123d2",
+        "blob": "656b6a7ed1c0dc428387a31cfbb54cceadf062b6"
+      },
+      {
+        "path": "tests/test_comic_checks.py",
+        "bytes": 3282,
+        "sha256": "0d2ceb9571db8fa81f499b4ded89ca94bbc4031d003ef31c3edaae2619fe99fd",
+        "blob": "d9e009a0ecc718b21d74c8f1bd2d17cee8d4bd23"
+      }
+    ]
+  },
+  "routing": "Standing RULE0 ordinary product route after exact C1-C6 inspection: seven paths/added content add no dependency, schema/migration, auth/custody/security, CI/gate/deploy/operator script. No general expansion of PR4-specific C4 ruling used.",
+  "instructions": "Exact-head recursive Git tree has no AGENTS.md or CONTRIBUTING.md; existing SOW/static review boundaries apply.",
+  "verdict": "APPROVE_WITH_NONBLOCKING_LOW",
+  "findings": [
+    {
+      "id": "DTPROOF5-FRAME-AREA-UNDERFLOW-01",
+      "severity": "LOW",
+      "path": "src/dt_proofreader/comic_checks.py",
+      "line": 83,
+      "text": "Finite positive width and height do not ensure their floating-point product is positive. width=height=1e-200 passes the dimension guards but width*height rounds to0.0; with an ordinary visible label the division raises ZeroDivisionError instead of the component InputError. Compute and require finite positive frame_area before dividing, with one underflow boundary case. Static derivation, not executed by reviewer; nonblocking for captured normal-sized frames."
+    }
+  ],
+  "qualification": {
+    "remote_artifacts": {
+      "repo": "matorclawson/org-ducktyper-ai",
+      "commit": "ad9da7b71672d196f6c1c10d7a14935bf0e1a716",
+      "files": [
+        {
+          "path": "projects/dt-proofreader/evidence/delivery-20261030/f57-rejected-comic-content-rules.md",
+          "bytes": 8803,
+          "sha256": "9d883967ded1fde905bb07a4142045d75b661803c08a3d2d8a61f76beeff7776",
+          "blob": "1768c30a405c5307170dd3636a32fd868fef0bf5"
+        },
+        {
+          "path": "projects/dt-proofreader/evidence/delivery-20261030/f57-comic-content/full-gate-receipt.json",
+          "bytes": 877,
+          "sha256": "e1abb6df421834a0aad2fe07cc49810644356ca197f19b3b42e9f588d419ec1f",
+          "blob": "a1186e3e1d5f42d5d8154d95a0469042a39fca04"
+        },
+        {
+          "path": "projects/dt-proofreader/evidence/delivery-20261030/f57-comic-content/full-gate.log",
+          "bytes": 11604,
+          "sha256": "f363e380d048e91a36164e084ea8e80ca9d60cc3d12f26d9db26493716efa388",
+          "blob": "3c2596afe7815071dc34d75e313d1eec29e14705"
+        },
+        {
+          "path": "projects/dt-proofreader/evidence/delivery-20261030/f57-comic-content/actual-nine-case-results.log",
+          "bytes": 1702,
+          "sha256": "b501a63b723680740f92e032d748c8dbae3d8aadbaa344adc40ffcf090cafa67",
+          "blob": "3bc990e17d116e681f7e1802f83796dfb56342c6"
+        },
+        {
+          "path": "projects/dt-proofreader/evidence/delivery-20261030/f57-comic-content/code-readback.json",
+          "bytes": 2125,
+          "sha256": "b16d3eda2d8450a884f6818cfc249df7d296c15bc630972e90bf9b16d9c618e7",
+          "blob": "0f8d88b79cf8806dc4fe156057be014daf50703a"
+        }
+      ]
+    },
+    "receipt": {
+      "head": "614839ae2ca18ba93873ec0787583f98ad6cb452",
+      "started": "2026-10-30T16:34:36.694155+00:00",
+      "ended": "2026-10-30T16:34:37.540980+00:00",
+      "command": [
+        "sandbox-exec",
+        "-p",
+        "(version 1) (allow default) (deny network*)",
+        "make",
+        "verify",
+        "PYTHON=/Volumes/ZeoWorkCS/dt-proofreader/evidence/2026-10-30/core038-restoration/consumer-env/bin/python",
+        "MYPY=/Users/rodbot/.pyenv/shims/mypy --python-executable /Volumes/ZeoWorkCS/dt-proofreader/evidence/2026-10-30/core038-restoration/consumer-env/bin/python",
+        "RUFF=/Users/rodbot/.local/bin/ruff"
+      ],
+      "exit": 0,
+      "dirty_before": "",
+      "dirty_after": "",
+      "log_sha256": "f363e380d048e91a36164e084ea8e80ca9d60cc3d12f26d9db26493716efa388",
+      "core_closure": "unchanged original24package/Python3.12.13/Core0.38.0",
+      "scope": "source gate, not completed image/beauty/template gate"
+    },
+    "independent_log_observation": "75individualok/terminalOK, Ruffformat15/checkPASS,mypy8sourcefilesPASS; loghash matchesreceipt, explicitnetworkdeniedsandbox/selectors; sourcecleanliness ownerreceipt.",
+    "old_core_closure": "Inherited unchanged original24Python3.12.13/Core0.38.0 environment; no dependency diff, no reinstall or independent live inventory probe.",
+    "candidate_execution_by_reviewer": false
+  },
+  "corpus_verified": {
+    "primary_rejection": {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/threads/FEEDBACK-operator-post-eat-it-all-figures-rejected-2026-10-30.md",
+      "bytes": 1050,
+      "sha256": "bfb209a526fb2b43a46b4cc96d024bbb39b4ee996151ef39cb3ba19b9a3a39e3"
+    },
+    "delivery_manifest": {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/ducktyper/f57/DELIVERY-MANIFEST.json",
+      "bytes": 33483,
+      "sha256": "9319b5a0c2a987466b5d3ee9b408037012d5767bd685cbed96b77ae5a4f82fa5"
+    },
+    "measurements": {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/ducktyper/f57/phone-webp-measurements.json",
+      "bytes": 90989,
+      "sha256": "be2e5d067a483f2c92f39670bb9d91b57d4bdaa0dcaa664f1b6e511fad48990f"
+    },
+    "encoded_webps": [
+      {
+        "case": "profrod.f57.thought-eat-fig1-misprint",
+        "file": "d-thought-eat-fig1-misprint-5377ad782280-w320.webp",
+        "bytes": 10462,
+        "sha256": "aa802ca50e68238c95e1206e36702576dec9ecbb195efc059e3bacde192aac7a"
+      },
+      {
+        "case": "profrod.f57.thought-eat-fig1-misprint",
+        "file": "d-thought-eat-fig1-misprint-5377ad782280-w640.webp",
+        "bytes": 26292,
+        "sha256": "d3b32803a5bdddc16469c491bbdd7cfeb90b373def0e66c01d7e2e35d160ded2"
+      },
+      {
+        "case": "profrod.f57.thought-eat-fig1-misprint",
+        "file": "d-thought-eat-fig1-misprint-5377ad782280-w960.webp",
+        "bytes": 42932,
+        "sha256": "8627eca5484da7edfecea1e6df9f0f3eac859dbf9d314beac5ed03c92cf18e2d"
+      },
+      {
+        "case": "profrod.f57.thought-eat-fig1-misprint",
+        "file": "d-thought-eat-fig1-misprint-5377ad782280-w1520.webp",
+        "bytes": 72142,
+        "sha256": "b550e2c1e99a3980eea5e575f065149cd502f4ec8fe8306cf7d906c8106eac27"
+      },
+      {
+        "case": "profrod.f57.thought-eat-fig2-model-answers-first-prompt",
+        "file": "d-thought-eat-fig2-model-answers-first-prompt-d6b2e69310ce-w320.webp",
+        "bytes": 19058,
+        "sha256": "787d10cc99348c5e6f957672c2da652c6bbe33f9d2a5e42b84d7193bc4296bb8"
+      },
+      {
+        "case": "profrod.f57.thought-eat-fig2-model-answers-first-prompt",
+        "file": "d-thought-eat-fig2-model-answers-first-prompt-d6b2e69310ce-w640.webp",
+        "bytes": 47358,
+        "sha256": "ec31a6d56dfe915e01fde249c2d2b997e43ee8b4fcb53a274b12d38a4ffbefcb"
+      },
+      {
+        "case": "profrod.f57.thought-eat-fig2-model-answers-first-prompt",
+        "file": "d-thought-eat-fig2-model-answers-first-prompt-d6b2e69310ce-w960.webp",
+        "bytes": 76278,
+        "sha256": "807c04f71490404fd57683e5dc49d26071db899735870ec17bbdc2fc2f65bb8b"
+      },
+      {
+        "case": "profrod.f57.thought-eat-fig2-model-answers-first-prompt",
+        "file": "d-thought-eat-fig2-model-answers-first-prompt-d6b2e69310ce-w1520.webp",
+        "bytes": 126084,
+        "sha256": "5e50a3c41129d14fa548ffcee7b5e54222ff62067ea2e7dc7bb9a314449d06f9"
+      },
+      {
+        "case": "profrod.f57.thought-eat-fig2-model-answers-clearer-prompt",
+        "file": "d-thought-eat-fig2-model-answers-clearer-prompt-135268bed502-w320.webp",
+        "bytes": 13612,
+        "sha256": "67d09ce19b75fa7a7ababb3327902650ba8982f4310899c62af6cf4200ce0bdf"
+      },
+      {
+        "case": "profrod.f57.thought-eat-fig2-model-answers-clearer-prompt",
+        "file": "d-thought-eat-fig2-model-answers-clearer-prompt-135268bed502-w640.webp",
+        "bytes": 34314,
+        "sha256": "244ee268120aa1606d169a58b31eccb2071707834a234a4018af38ffe5175f04"
+      },
+      {
+        "case": "profrod.f57.thought-eat-fig2-model-answers-clearer-prompt",
+        "file": "d-thought-eat-fig2-model-answers-clearer-prompt-135268bed502-w960.webp",
+        "bytes": 53338,
+        "sha256": "1c284f32f45f46fe24351bd5487119c15b6393b0e9bff4abbc3d6323641e5eb4"
+      },
+      {
+        "case": "profrod.f57.thought-eat-fig2-model-answers-clearer-prompt",
+        "file": "d-thought-eat-fig2-model-answers-clearer-prompt-135268bed502-w1520.webp",
+        "bytes": 88312,
+        "sha256": "ab0cd232c7f5e707c58794631bd1850fd34e173d17c96a32999cbb3e2b439df3"
+      },
+      {
+        "case": "profrod.f57.thought-eat-fig2-model-answers-cloud",
+        "file": "d-thought-eat-fig2-model-answers-cloud-114494837063-w320.webp",
+        "bytes": 16774,
+        "sha256": "c238c602bf551025cba188d83e5fe19ae50b1c4488f2c4e8f479ef163ee25f44"
+      },
+      {
+        "case": "profrod.f57.thought-eat-fig2-model-answers-cloud",
+        "file": "d-thought-eat-fig2-model-answers-cloud-114494837063-w640.webp",
+        "bytes": 40432,
+        "sha256": "3c21b77d860955c5ac8264827a9462da297f8a21f7b458f58f0dde9422a1a24c"
+      },
+      {
+        "case": "profrod.f57.thought-eat-fig2-model-answers-cloud",
+        "file": "d-thought-eat-fig2-model-answers-cloud-114494837063-w960.webp",
+        "bytes": 63646,
+        "sha256": "382eb62f19f3d47c2ecd32610c3105c61caff425cc1dfb6eb3b86c04cc9c1635"
+      },
+      {
+        "case": "profrod.f57.thought-eat-fig2-model-answers-cloud",
+        "file": "d-thought-eat-fig2-model-answers-cloud-114494837063-w1520.webp",
+        "bytes": 105004,
+        "sha256": "0a74abc874ff8c25cc47ac199b3f6f0ac7b4aaef2423450e0f065f945ee6ae96"
+      },
+      {
+        "case": "profrod.f57.thought-eat-fig3-dense-page-illustration-overview",
+        "file": "d-thought-eat-fig3-dense-page-illustration-overview-8930ce5f8bf8-w320.webp",
+        "bytes": 19472,
+        "sha256": "a9d2a79d41ea3886ef4cd8ce6d8cb5265cc061401d2cd4d1c613625c810ff635"
+      },
+      {
+        "case": "profrod.f57.thought-eat-fig3-dense-page-illustration-overview",
+        "file": "d-thought-eat-fig3-dense-page-illustration-overview-8930ce5f8bf8-w640.webp",
+        "bytes": 46968,
+        "sha256": "135b3e9352e5bc2c0273cb7f490d63eaa45067245d864c8c5ecb6ce4306cb97e"
+      },
+      {
+        "case": "profrod.f57.thought-eat-fig3-dense-page-illustration-overview",
+        "file": "d-thought-eat-fig3-dense-page-illustration-overview-8930ce5f8bf8-w960.webp",
+        "bytes": 76524,
+        "sha256": "339e469843ca89988633760040781d6911a4fcff3c4a72689b68d314a7748635"
+      },
+      {
+        "case": "profrod.f57.thought-eat-fig3-dense-page-illustration-overview",
+        "file": "d-thought-eat-fig3-dense-page-illustration-overview-8930ce5f8bf8-w1520.webp",
+        "bytes": 145076,
+        "sha256": "67c97dc802d0a8ae04a0f93479731622d1652c1a0041c006dbae63ddebda36de"
+      },
+      {
+        "case": "profrod.f57.thought-eat-fig3-dense-page-illustration-product-b",
+        "file": "d-thought-eat-fig3-dense-page-illustration-product-b-2fb0971713f3-w320.webp",
+        "bytes": 12016,
+        "sha256": "d9ccfa99e3f85d9522f36273cb81c25f1fd5c99a89a7ef56934a7d3cab0d29b4"
+      },
+      {
+        "case": "profrod.f57.thought-eat-fig3-dense-page-illustration-product-b",
+        "file": "d-thought-eat-fig3-dense-page-illustration-product-b-2fb0971713f3-w640.webp",
+        "bytes": 28770,
+        "sha256": "20ae35e215cdf1593918d9fdad3367836165b82631d4586b4247a4c176c58b00"
+      },
+      {
+        "case": "profrod.f57.thought-eat-fig3-dense-page-illustration-product-b",
+        "file": "d-thought-eat-fig3-dense-page-illustration-product-b-2fb0971713f3-w960.webp",
+        "bytes": 47038,
+        "sha256": "faea1d64249bd4aa9890b50ccbdbdd4a2773895d5854fc76d61d788ee1c8d45a"
+      },
+      {
+        "case": "profrod.f57.thought-eat-fig3-dense-page-illustration-product-b",
+        "file": "d-thought-eat-fig3-dense-page-illustration-product-b-2fb0971713f3-w1520.webp",
+        "bytes": 96300,
+        "sha256": "a7b5199bc3114ece8d3666d72eb02af8e1ece263ee594af438fc438848cd71e5"
+      },
+      {
+        "case": "profrod.f57.thought-eat-fig4-two-problems-reading-checking",
+        "file": "d-thought-eat-fig4-two-problems-reading-checking-3c0a3a8a06f9-w320.webp",
+        "bytes": 9598,
+        "sha256": "723c3aad722b9312b6850924dcb4c9858f40df810f837e649e8d5040816fb3b0"
+      },
+      {
+        "case": "profrod.f57.thought-eat-fig4-two-problems-reading-checking",
+        "file": "d-thought-eat-fig4-two-problems-reading-checking-3c0a3a8a06f9-w640.webp",
+        "bytes": 23922,
+        "sha256": "639ae7f70360dd619da9cb2ff6d80fc437f38ded136dbeda8089d84292f073e8"
+      },
+      {
+        "case": "profrod.f57.thought-eat-fig4-two-problems-reading-checking",
+        "file": "d-thought-eat-fig4-two-problems-reading-checking-3c0a3a8a06f9-w960.webp",
+        "bytes": 37852,
+        "sha256": "fde562da3a06383afee9817ed70a24fd9a87efdeb96a8302a79c98244fdb4a75"
+      },
+      {
+        "case": "profrod.f57.thought-eat-fig4-two-problems-reading-checking",
+        "file": "d-thought-eat-fig4-two-problems-reading-checking-3c0a3a8a06f9-w1520.webp",
+        "bytes": 63704,
+        "sha256": "e3dff3f172d4321ff0e769904325657331a861cc8417fdd10c3b82b341ee0fec"
+      },
+      {
+        "case": "profrod.f57.thought-eat-fig4-two-problems-structure-uncertainty",
+        "file": "d-thought-eat-fig4-two-problems-structure-uncertainty-2589dd25a7d1-w320.webp",
+        "bytes": 19306,
+        "sha256": "e2c6a671cb78cc74d9ab69bce0f185ceb5016d660cdbff79811ca7284e0d9ec2"
+      },
+      {
+        "case": "profrod.f57.thought-eat-fig4-two-problems-structure-uncertainty",
+        "file": "d-thought-eat-fig4-two-problems-structure-uncertainty-2589dd25a7d1-w640.webp",
+        "bytes": 49074,
+        "sha256": "80b48a1e42db8e97f11a5bbaa618ce6aa16f4be3d7d4dd0066e3a2a80a0ad40d"
+      },
+      {
+        "case": "profrod.f57.thought-eat-fig4-two-problems-structure-uncertainty",
+        "file": "d-thought-eat-fig4-two-problems-structure-uncertainty-2589dd25a7d1-w960.webp",
+        "bytes": 77736,
+        "sha256": "b2336f826ae62836dff84050e4ae5578d05aa269942a257a7ec702fd7a4ff7fa"
+      },
+      {
+        "case": "profrod.f57.thought-eat-fig4-two-problems-structure-uncertainty",
+        "file": "d-thought-eat-fig4-two-problems-structure-uncertainty-2589dd25a7d1-w1520.webp",
+        "bytes": 129428,
+        "sha256": "10eb836ef318e2f6db73e22af871aaab11891587409f0ce7f22aef400bb2a6a5"
+      },
+      {
+        "case": "profrod.f57.thought-eat-fig5-survey-record",
+        "file": "d-thought-eat-fig5-survey-record-495756877b44-w320.webp",
+        "bytes": 16904,
+        "sha256": "02f523288631193c9b55c9c291e3bbb293b7cfaa0ca1d581acd03cb142d87cad"
+      },
+      {
+        "case": "profrod.f57.thought-eat-fig5-survey-record",
+        "file": "d-thought-eat-fig5-survey-record-495756877b44-w640.webp",
+        "bytes": 42092,
+        "sha256": "ba24383ef5bc71f5bca67f54aaa1ddd0536ce8c10ddeb091999536fdf281c190"
+      },
+      {
+        "case": "profrod.f57.thought-eat-fig5-survey-record",
+        "file": "d-thought-eat-fig5-survey-record-495756877b44-w960.webp",
+        "bytes": 66450,
+        "sha256": "8f16f0a168dc3e7ce4e1b1351c31b298b3a25651f7a673ba0d9cfefc1146cd67"
+      },
+      {
+        "case": "profrod.f57.thought-eat-fig5-survey-record",
+        "file": "d-thought-eat-fig5-survey-record-495756877b44-w1520.webp",
+        "bytes": 110482,
+        "sha256": "33a198ff5d5ef1760ec6f5b81954e0f8aed139eadfc73fa9a12139af647a67eb"
+      }
+    ],
+    "case_summaries": [
+      {
+        "id": "profrod.f57.thought-eat-fig1-misprint",
+        "human_label": "OPERATOR_REJECTED_ALL_NINE_2026-10-30",
+        "expected": "FAIL",
+        "actual_complete": null,
+        "metrics": {
+          "words": 27,
+          "text_rectangle_union_fraction": 0.303504403010819
+        },
+        "findings": [
+          {
+            "code": "COMIC_TEXT_BOX_SHARE",
+            "observed": 0.303504403010819,
+            "limit": 0.3
+          },
+          {
+            "code": "COMIC_STORY_VISUAL_UNVERIFIED"
+          }
+        ],
+        "visual_evidence": "unavailable",
+        "complete": false
+      },
+      {
+        "id": "profrod.f57.thought-eat-fig2-model-answers-first-prompt",
+        "human_label": "OPERATOR_REJECTED_ALL_NINE_2026-10-30",
+        "expected": "FAIL",
+        "actual_complete": null,
+        "metrics": {
+          "words": 47,
+          "text_rectangle_union_fraction": 0.339140651695769
+        },
+        "findings": [
+          {
+            "code": "COMIC_WORD_LIMIT",
+            "observed": 47,
+            "limit": 40
+          },
+          {
+            "code": "COMIC_TEXT_BOX_SHARE",
+            "observed": 0.339140651695769,
+            "limit": 0.3
+          },
+          {
+            "code": "COMIC_STORY_VISUAL_UNVERIFIED"
+          }
+        ],
+        "visual_evidence": "unavailable",
+        "complete": false
+      },
+      {
+        "id": "profrod.f57.thought-eat-fig2-model-answers-clearer-prompt",
+        "human_label": "OPERATOR_REJECTED_ALL_NINE_2026-10-30",
+        "expected": "FAIL",
+        "actual_complete": null,
+        "metrics": {
+          "words": 32,
+          "text_rectangle_union_fraction": 0.3423010144334604
+        },
+        "findings": [
+          {
+            "code": "COMIC_TEXT_BOX_SHARE",
+            "observed": 0.3423010144334604,
+            "limit": 0.3
+          },
+          {
+            "code": "COMIC_STORY_VISUAL_UNVERIFIED"
+          }
+        ],
+        "visual_evidence": "unavailable",
+        "complete": false
+      },
+      {
+        "id": "profrod.f57.thought-eat-fig2-model-answers-cloud",
+        "human_label": "OPERATOR_REJECTED_ALL_NINE_2026-10-30",
+        "expected": "FAIL",
+        "actual_complete": null,
+        "metrics": {
+          "words": 38,
+          "text_rectangle_union_fraction": 0.34537962550094686
+        },
+        "findings": [
+          {
+            "code": "COMIC_TEXT_BOX_SHARE",
+            "observed": 0.34537962550094686,
+            "limit": 0.3
+          },
+          {
+            "code": "COMIC_STORY_VISUAL_UNVERIFIED"
+          }
+        ],
+        "visual_evidence": "unavailable",
+        "complete": false
+      },
+      {
+        "id": "profrod.f57.thought-eat-fig3-dense-page-illustration-overview",
+        "human_label": "OPERATOR_REJECTED_ALL_NINE_2026-10-30",
+        "expected": "FAIL",
+        "actual_complete": null,
+        "metrics": {
+          "words": 43,
+          "text_rectangle_union_fraction": 0.32339735376603956
+        },
+        "findings": [
+          {
+            "code": "COMIC_WORD_LIMIT",
+            "observed": 43,
+            "limit": 40
+          },
+          {
+            "code": "COMIC_TEXT_BOX_SHARE",
+            "observed": 0.32339735376603956,
+            "limit": 0.3
+          },
+          {
+            "code": "COMIC_STORY_VISUAL_UNVERIFIED"
+          }
+        ],
+        "visual_evidence": "unavailable",
+        "complete": false
+      },
+      {
+        "id": "profrod.f57.thought-eat-fig3-dense-page-illustration-product-b",
+        "human_label": "OPERATOR_REJECTED_ALL_NINE_2026-10-30",
+        "expected": "FAIL",
+        "actual_complete": null,
+        "metrics": {
+          "words": 24,
+          "text_rectangle_union_fraction": 0.2748187000363848
+        },
+        "findings": [
+          {
+            "code": "COMIC_STORY_VISUAL_UNVERIFIED"
+          }
+        ],
+        "visual_evidence": "unavailable",
+        "complete": false
+      },
+      {
+        "id": "profrod.f57.thought-eat-fig4-two-problems-reading-checking",
+        "human_label": "OPERATOR_REJECTED_ALL_NINE_2026-10-30",
+        "expected": "FAIL",
+        "actual_complete": null,
+        "metrics": {
+          "words": 17,
+          "text_rectangle_union_fraction": 0.3152309337142273
+        },
+        "findings": [
+          {
+            "code": "COMIC_TEXT_BOX_SHARE",
+            "observed": 0.3152309337142273,
+            "limit": 0.3
+          },
+          {
+            "code": "COMIC_STORY_VISUAL_UNVERIFIED"
+          }
+        ],
+        "visual_evidence": "unavailable",
+        "complete": false
+      },
+      {
+        "id": "profrod.f57.thought-eat-fig4-two-problems-structure-uncertainty",
+        "human_label": "OPERATOR_REJECTED_ALL_NINE_2026-10-30",
+        "expected": "FAIL",
+        "actual_complete": null,
+        "metrics": {
+          "words": 41,
+          "text_rectangle_union_fraction": 0.33751144105665953
+        },
+        "findings": [
+          {
+            "code": "COMIC_WORD_LIMIT",
+            "observed": 41,
+            "limit": 40
+          },
+          {
+            "code": "COMIC_TEXT_BOX_SHARE",
+            "observed": 0.33751144105665953,
+            "limit": 0.3
+          },
+          {
+            "code": "COMIC_STORY_VISUAL_UNVERIFIED"
+          }
+        ],
+        "visual_evidence": "unavailable",
+        "complete": false
+      },
+      {
+        "id": "profrod.f57.thought-eat-fig5-survey-record",
+        "human_label": "OPERATOR_REJECTED_ALL_NINE_2026-10-30",
+        "expected": "FAIL",
+        "actual_complete": null,
+        "metrics": {
+          "words": 36,
+          "text_rectangle_union_fraction": 0.34066258630476165
+        },
+        "findings": [
+          {
+            "code": "COMIC_TEXT_BOX_SHARE",
+            "observed": 0.34066258630476165,
+            "limit": 0.3
+          },
+          {
+            "code": "COMIC_STORY_VISUAL_UNVERIFIED"
+          }
+        ],
+        "visual_evidence": "unavailable",
+        "complete": false
+      }
+    ]
+  },
+  "diagnostic_counts": {
+    "COMIC_WORD_LIMIT": 3,
+    "COMIC_TEXT_BOX_SHARE": 8,
+    "COMIC_STORY_VISUAL_UNVERIFIED": 9
+  },
+  "boundaries": [
+    "40words/30percent caps explicit proposals, not approved template thresholds.",
+    "Rectangle union merges vertical intervals per horizontal slab without duplicate overlap area. Metric retains translated rectangle proxy, no frame clipping/glyphpixel/occlusion proof.",
+    "Unicodeword-token regex counts repeated visible labels separately, preserves internal apostrophes/hyphens; not universal linguistic segmentation.",
+    "Comic absent versus unavailable distinct; present supplied by upstream and not authenticated here. All outputs complete_brand_gatefalse.",
+    "Ninehumannegatives primarynames exactbatch;36actualencodedWebPs hashchecked withoutdecode/view. AuthoredSVG and exportedSVG/PNG producerclaims retained; reviewer opened no SVG/font binary.",
+    "One humannegative fits both proposed budgets; beauty/story/relevance judgment remains uncaught. No manual approval manufactured."
+  ],
+  "unresolved_upstream": "Existing owner request msg-dt-proofreader-dtproof-f57-existing-comic-component-evidence-20261030 for true engine instance/slot/registry/painted-placement bindings, no duplicate render/ask.",
+  "next": "Normal author-ready/Architect exact-head signature/Merger path; LOW numeric guard can be bounded follow-up. No complete brand/image/workflow acceptance.",
+  "continuation": "Existing Messenger signature/merge or bounded source-delta event; no reviewer job/timer."
+}
