@@ -1,0 +1,60 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeocontrolling-SOW-01",
+  "head": "cc86d76436940043931b71be15df608dd1a1042e",
+  "parent": "403404271880ccff4e83e0e946270af44ac2887a",
+  "cutoff": "2026-10-30T23:41:20Z",
+  "scope": "Same CTL48-ACTUALS-VALIDATION-01 bounded repair source read; Council formal owner unchanged",
+  "disposition": "PARTIALLY_ADDRESSED_AT_SOURCE; MEDIUM remains open",
+  "pins": [
+    {
+      "path": "docs/budget.md",
+      "bytes": 6858,
+      "sha256": "c57cd5dbe525f4c8ffef2ea506a6c961bc99b0f03ff35cea5ee7d72e34269a93"
+    },
+    {
+      "path": "internal/budget/actuals.go",
+      "bytes": 14183,
+      "sha256": "0beaafcf606cd4cca1cfb3fdc05201e68ae2e05a0df30589b2c5562abc49d0fa"
+    },
+    {
+      "path": "internal/budget/budget_test.go",
+      "bytes": 24679,
+      "sha256": "186902c22ae721e52f925369e3e8306ed1e8efed0f5b0078d8f1e8e882118af0"
+    }
+  ],
+  "addressed": [
+    "ReadActuals now checks set schema and unknown decoded members, invokes shared ValidateActuals; WriteActuals also invokes it.",
+    "ValidateActuals checks source/attempt uniqueness, row schema/kind, phase/attempt joins, nonnegative finite optional metrics and derived measures, duplicate quantity pairs including collisions with derived Measures.",
+    "Authored regressions include duplicate source/attempt, negative usage/wall/rss, malformed joins, unknown fields, set schema, multiple values and valid roundtrip. These are source observations, not executed results."
+  ],
+  "remaining": {
+    "id": "CTL48-ACTUALS-VALIDATION-01",
+    "severity": "MEDIUM",
+    "location": "internal/budget/variance.go Measure.Value and internal/budget/actuals.go ReadActuals/ValidateActuals",
+    "evidence": "Measure.Value is float64, without JSON-presence/null distinction. ReadActuals directly decodes []Actual. A usage element with name whole_phase_wall and unit seconds, but omitted value or value:null, leaves Value at0. finiteNonNegative(0) accepts it. Variance then treats the row as a measured zero and may report0% instead of unknown or refusing malformed actuals.",
+    "static_counterexample": {
+      "schema": "zeo.actual/v1-set",
+      "rows": [
+        {
+          "schema": "zeo.actual/v1",
+          "source_id": "r1",
+          "kind": "gate-receipt",
+          "phase_id": "phase-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "attempt_id": "att-1",
+          "usage": [
+            {
+              "name": "whole_phase_wall",
+              "unit": "seconds",
+              "value": null
+            }
+          ]
+        }
+      ]
+    },
+    "requested_change": "Require an explicitly present numeric value for every usage Measure before decoding/aggregating, or represent nullable/presence explicitly and preserve unknown semantics. Reject both omission and explicitnull; keep genuine explicitly measured0 valid. Add direct ReadActuals/CLI input regressions for both cases, not only ValidateActuals on already-decoded structs.",
+    "acceptance": "Input usage without value or value:null cannot produce a measured zero/successful variance; explicit value0 remains valid. Existing negative/duplicate and roundtrip cases pass on admitted venue."
+  },
+  "secondary_low": "docs/budget.md now says budget variance refusal exits20, while unchanged budgetVariance returns1 on ReadActuals error. Align source/docs contract; this is not the remaining numeric correctness blocker.",
+  "gate": "Fresh cc86d764 full gate requested/pending per owner. Oldcaller10779ecb covers40340427 only; no transfer. No candidate execution/import/test/compiler/lint by reviewer.",
+  "continuation": "Owner same-case repair and original regression/gate event; existing Council normal review, no new round/job."
+}

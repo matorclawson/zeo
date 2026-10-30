@@ -1,0 +1,76 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeocontrolling-SOW-01",
+  "cutoff": "2026-10-30T23:34:42Z",
+  "pr": "https://github.com/rodriveracom/zeocontrolling/pull/48",
+  "head": "403404271880ccff4e83e0e946270af44ac2887a",
+  "base": "70eaf4de671c56113fa94702dd19037af162118a",
+  "disposition": "PRELIMINARY_REQUEST_CHANGES_SOURCE_FINDING; no final whole-PR verdict",
+  "routing": "Standing RULE0/C4 untrusted deserialization: budget/actuals/receipt JSON readers. CTL47 Architect2035 explicit delegation was PR47-specific; no new exemption inferred for48. Existing ordinary Council intake via Ledger once, not new architecture round.",
+  "source_pins": [
+    {
+      "path": "docs/budget.md",
+      "bytes": 6268,
+      "sha256": "44b77a8223815cc9b82d005f160d2173bf7fae4670898953a508a942acdfde28"
+    },
+    {
+      "path": "docs/examples/budget-b739-rev2-proposal.json",
+      "bytes": 2633,
+      "sha256": "7bc123bce47453cc89f672d2003039a5b1143ed53db93bcdc8d485fdd082cd49"
+    },
+    {
+      "path": "internal/budget/actuals.go",
+      "bytes": 11004,
+      "sha256": "c636a02ee52b21f7065e4f9ee8a9066400c3ae8c9b31dd31c7d7a7cdddc1b492"
+    },
+    {
+      "path": "internal/budget/budget.go",
+      "bytes": 7150,
+      "sha256": "5874292ce60ac9af5a36f706e28e3a762a5cc76e61f557335c746aeb4b64ec35"
+    },
+    {
+      "path": "internal/budget/budget_test.go",
+      "bytes": 20368,
+      "sha256": "7174930580d10c6a146378892f8046cbfe8296bac4a22f7b85e01333f3076d07"
+    },
+    {
+      "path": "internal/budget/variance.go",
+      "bytes": 6928,
+      "sha256": "81cc298cb87863dce44a49765ea8af251e12caced105f4b5ead16258a179b991"
+    },
+    {
+      "path": "internal/cli/budget.go",
+      "bytes": 4454,
+      "sha256": "b6faaca550bfe853d0cfe087c61ac82f0a41c97bbac8bdffbcdf8b2007a92f6d"
+    },
+    {
+      "path": "internal/cli/budget_test.go",
+      "bytes": 5449,
+      "sha256": "6989a3303d29db2d5500a0c837806ff5a129187ea4fea3e0226f3f6bbfcfc15c"
+    },
+    {
+      "path": "internal/cli/cli.go",
+      "bytes": 3403,
+      "sha256": "b2dd709cc1a630c269e7c529b55b104fd7813322a339807dcaa079879d777f74"
+    }
+  ],
+  "finding": {
+    "id": "CTL48-ACTUALS-VALIDATION-01",
+    "severity": "MEDIUM",
+    "paths": [
+      "internal/budget/actuals.go:ReadActuals",
+      "internal/cli/budget.go:budgetVariance",
+      "internal/budget/variance.go:measureLimit"
+    ],
+    "problem": "ReadActuals decodes only Rows with json.Unmarshal, ignoring the document schema and validating neither per-row schema/identity/phase/attempt nor measurement bounds or uniqueness. budgetVariance calls it directly then Variance, without CheckUnique (used only by actuals read). Duplicated actuals therefore count twice and negative Usage values become negative measured usage/ratios.",
+    "static_reproduction": "Take a valid zeo.actual/v1-set with one joined row, source_id gate:x:1, valid budget PhaseID, and usage whole_phase_wall seconds10. Duplicate that exact row in rows. ReadActuals returns both; measureLimit appends both10 values and combine(sum) yields20 for a single receipt. Alternatively change usage.value to -10: ordinary JSON decoding accepts it and the variance becomes -10 with a negative used-of-limit percentage. These are source-traced counterexamples, NOT executed tests.",
+    "requested_change": "Validate exact actual-set/row schema and required structure at ReadActuals; refuse duplicate source/attempt identities and malformed phase joins; require nonnegative finite measurements (including optional wall/reserved/RSS) and reject duplicate quantity names or collisions with derived Measures. Propagate invalid-input errors before emitting a successful variance. Apply shared validation to receipt-derived rows as appropriate.",
+    "acceptance": "Admitted-venue regression rejects duplicated rows and negative measurements at budget variance input; normal WriteActuals/ReadActuals roundtrip and valid unknown measurements still work; elapsed time from two distinct legitimate rows is summed once each."
+  },
+  "observations": [
+    "Exact name/unit joining preserves process wall versus whole phase wall and process-family RSS versus VM memory. Unknown missing measures do not silently become zero.",
+    "Budget parser checks required members and disallows unknown decoded fields; full canonical Runtime semantic/duplicate-key parity has not been established by this finite read.",
+    "Source-only activation held remains explicit. No resource/scheduler/approval grant is inferred."
+  ],
+  "validation": "No candidate execution, import, compiler, test, lint or native job by reviewer. Full gate PASS and caller10779ecb are author reports in PR body; original gate not independently downloaded/verified in this finite source read. This finding is not negated by a reported passing suite.",
+  "remaining": "Owner repair then exact source delta/original regression evidence; Council formal whole-PR source/security/contract/gate disposition; no final reviewer APPROVE/SIGN."
+}
