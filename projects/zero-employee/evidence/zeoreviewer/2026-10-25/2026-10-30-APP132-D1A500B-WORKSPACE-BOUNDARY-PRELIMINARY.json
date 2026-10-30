@@ -1,0 +1,143 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeoapp-SOW-34 rev13",
+  "cutoff": "2026-10-30T23:40:07Z",
+  "head": "d1a500b12873edda5163964b0c997d4b4ad4b386",
+  "pr": "https://github.com/rodriveracom/zeoapp/pull/132",
+  "disposition": "PRELIMINARY_REQUEST_CHANGES_SOURCE_RETENTION; formal Council whole-PR C4/C5 review unchanged",
+  "scope": "Named external-workspace React port: HTML, local storage, source lifecycle, listener text. No replacement deployment or final approval by reviewer.",
+  "pins": [
+    {
+      "path": "app/ConversationWeb/TODOS-SERVICE.md",
+      "bytes": 5879,
+      "sha256": "24c92181bc78bffe43515da319ee177fcc9de5d38c891fc77506dabfdbc17d67"
+    },
+    {
+      "path": "app/ConversationWeb/todos_preview.py",
+      "bytes": 8477,
+      "sha256": "8f79c57ca155580c3c8805647cd5e71626d9069060ec3eb994c31cd3d9c190bd"
+    },
+    {
+      "path": "app/TodosWeb/README.md",
+      "bytes": 2728,
+      "sha256": "d129b7fbebd9fac3fae5bc973ad1db56726422e635f95e171190efb74f38e9fc"
+    },
+    {
+      "path": "app/TodosWeb/index.html",
+      "bytes": 477,
+      "sha256": "9ff5c9ca88888836d40f2a748d60d87e11f57381152982e2d190cb4117dbce89"
+    },
+    {
+      "path": "app/TodosWeb/licenses/dm-sans-OFL.txt",
+      "bytes": 4502,
+      "sha256": "6fbd040a29c2037a765dfb9f2561e9965b5c95c6dcb5dce516089d63d5f17af7"
+    },
+    {
+      "path": "app/TodosWeb/licenses/manrope-OFL.txt",
+      "bytes": 4383,
+      "sha256": "d826ab6583b12c26807d8716a545bdbbb672df04f48608a364ba9efdbe501c30"
+    },
+    {
+      "path": "app/TodosWeb/package-lock.json",
+      "bytes": 47866,
+      "sha256": "ec2a62eba335cbc9d9e56c6c56004836700c78a72c486a41d8344f30ba8ab172"
+    },
+    {
+      "path": "app/TodosWeb/package.json",
+      "bytes": 818,
+      "sha256": "844106f6240ecb500cb21ec66ce4210dbdfef75baaab47237b0b93681b9eca2a"
+    },
+    {
+      "path": "app/TodosWeb/src/external-workspace/UPSTREAM.json",
+      "bytes": 1224,
+      "sha256": "853d14cfa7c78f1e2ab355a096530f699732e07f173836b9dbf2103f4d93cfe6"
+    },
+    {
+      "path": "app/TodosWeb/src/main.tsx",
+      "bytes": 595,
+      "sha256": "6ec9606ee6575cf56c7d1a61b02389f1223115264ee60702d6f1c724105c5e53"
+    },
+    {
+      "path": "app/TodosWeb/src/personal.ts",
+      "bytes": 5922,
+      "sha256": "e0e73be4e2b99a33bea7e77b55356633915062c40175743d5eaaddd30138dd69"
+    },
+    {
+      "path": "app/TodosWeb/src/workspace-icons.tsx",
+      "bytes": 1222,
+      "sha256": "8de7cf9a5f1a8f7bbab06fe6a8ebf70e12b42a1fbb5fa48fcead3ecfdf852c1e"
+    },
+    {
+      "path": "app/TodosWeb/src/workspace-views.tsx",
+      "bytes": 21502,
+      "sha256": "bc0ef4573954368bb880410dd35ad950ebd5cf7d877c177d1660c411ded6e954"
+    },
+    {
+      "path": "app/TodosWeb/src/workspace.css",
+      "bytes": 17003,
+      "sha256": "d8b6b4a1244883ee224d01a1febb6391434cd7164fbe5edc6809fc2e3e4fcb44"
+    },
+    {
+      "path": "app/TodosWeb/src/workspace.tsx",
+      "bytes": 15346,
+      "sha256": "7de3e3e4ad9ceb90da26c659d6714dc6421658611bd4f38fc3a9210ead556081"
+    },
+    {
+      "path": "app/TodosWeb/tests/todos.spec.ts",
+      "bytes": 9329,
+      "sha256": "3cf811b0f64672817d903a2d5b5acf989a01a989a5b80315600f3ec54f7fd345"
+    },
+    {
+      "path": "app/TodosWeb/vite.config.ts",
+      "bytes": 3360,
+      "sha256": "a38df60a9c669b69ce6c1fc83d38b4336e6096e7def92d5360e308ceec7babdf"
+    },
+    {
+      "path": "app/TodosWeb/src/api.ts",
+      "bytes": 2910,
+      "sha256": "d5a9515aa5ca23be8b00e0bf7970b735610ce3446e63b10d7412cbd69a6e5fc1"
+    },
+    {
+      "path": "app/TodosWeb/src/sw-template.js",
+      "bytes": 959,
+      "sha256": "bf07feab3402f27fc8ecb792603bc24f32f06b9a5dd0b1a21a8b156249e653d5"
+    }
+  ],
+  "findings": [
+    {
+      "id": "APP132-COMPOSE-SOURCE-CLEAR-03",
+      "severity": "MEDIUM",
+      "files": [
+        "app/TodosWeb/src/workspace.tsx",
+        "app/TodosWeb/src/workspace-views.tsx"
+      ],
+      "evidence": "useController only closes a missing task dialog when dialog.kind===detail. ComposeDraft seeds an uncontrolled textarea defaultValue with Regarding cleanTitle(t). Dialogs key is stable compose:id; on source failure/lease loss, t disappears but compose dialog remains mounted, so changing defaultValue does not clear the existing textarea value. Unedited automatically copied source title therefore survives the failure boundary and can still be saved to localStorage after the imported task has been removed.",
+      "static_reproduction": "Open an imported task; click Ask for context (or Draft response); do not type or save. Return503 from the next todos refresh or expire/refuse session. data becomes undefined and tasksFor removes source cards, but dialog.kind remains compose and textarea retains the prefilled task title. This is a source-traced React lifecycle case, NOT a reviewer browser execution.",
+      "requested_change": "Clear or detach automatic imported context on source failure/lease expiry, covering compose as well as detail. Keep explicitly authored personal drafts intact: separate user-authored draft body from volatile source context, or close only an untouched source-prefilled compose with an explicit preservation policy for edits. Do not silently destroy user-authored notes/drafts.",
+      "acceptance": "Add an admitted browser regression opening an untouched imported-task compose then testing both503 refresh and lease failure: imported text is cleared and cannot be saved from the expired context; separately authored/saved personal drafts and notes still survive as authorised."
+    }
+  ],
+  "prior_findings": [
+    {
+      "id": "APP132-ABSENT-COPY-STATUS-02",
+      "state": "ADDRESSED_AT_SOURCE",
+      "evidence": "TaskDetail renders No copy line supplied for imported rows when copy_line is absent, with no copy action. Dedicated authored regression covers it; execution not independently replayed."
+    },
+    {
+      "id": "APP132-CONNECT-CLIENT-CONTRACT-01",
+      "state": "OPEN_DEFERRED",
+      "evidence": "api.ts byte-identical d5a9515aa5ca23be8b00e0bf7970b735610ce3446e63b10d7412cbd69a6e5fc1; docs explicitly retain inactive Connect contract/CSP/static-asset repair before activation. Not a temporary-preview blocker."
+    }
+  ],
+  "observations": [
+    "Reviewed React source renders user/source strings as text/attrs, no application innerHTML/dangerouslySetInnerHTML/eval or imported sample task engine observed in fetched new renderer. Evidence URLs use HTTPS/no credentials; export creates an owned Blob URL.",
+    "Personal store restricts override field names, bounds rows/text/document, validates loaded state and preserves corrupt initial storage by refusing automatic overwrite. Plan seed stores source IDs and dates, not imported bodies. Notes, captured local tasks and explicitly saved drafts are intentionally persistent and are not source records.",
+    "Listener direct parent delta is audience log only. Compared with earlier reviewed663 source, current text also factors and strengthens guarded cleanup status parsing, and attempts own-route cleanup on already-expired startup. Fixed routes/Host/loopback/semaphore/timeouts/file limits/CSP/expiry remain source-only observations; no CLI/server/process action by reviewer.",
+    "Port input archive/fonts/23:25 personal persistence authority are attributed to owner-provided exact manifest and message. No original archive execution, font binary view, operator identity adoption or visual approval. No new authority inferred."
+  ],
+  "validation": {
+    "reviewer": "Only official GitHub metadata/full source download, inert text diff and SHA256 comparisons; no candidate execution/import/AST/compiler/lint/test/browser/native/server/HTTP/process/CLI probe.",
+    "author_reports": "Local build/10browser/19Python/ci-staticPASS; full native make verifyNOT_RUN. Raw execution receipts not independently verified here; authored cases do not cover open imported compose at expiry."
+  },
+  "remaining": "Repair the bounded source-lifecycle finding and provide original targeted evidence; formal Council required listener/HTML/dependency review before named HTTPS replacement. No reviewer production release or gate waiver.",
+  "continuation": "Existing Messenger repair/disposition event; no reviewer job or timer running. Architect Monday11Z manual handoff and12Z expiry remain as owner-reported governing instructions."
+}
