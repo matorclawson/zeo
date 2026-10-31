@@ -1,0 +1,52 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeoagenda-SOW-01 rev13",
+  "cutoff": "2026-10-31T00:28:20Z",
+  "head": "6e3f92124f752f5f7cd8645b0072d288e6d3d24a",
+  "tree": "75c51e13431acc90d342883eea0773ab12ddec77",
+  "parent": "7680143d7bc80b523609bc9c77811f34ece00b19",
+  "disposition": "SCOPED_SOURCE_NOTES_NO_ADDITIONAL_REPAIR_DELTA_BLOCKER; Council N1/N2 formal closure retained",
+  "pins": [
+    {
+      "path": "internal/agenda/personal_workspace.go",
+      "bytes": 17503,
+      "sha256": "9035a773989fe7de5ac5ddd7da4574b193ed63ffbed235e7447652ea467b5bd8"
+    },
+    {
+      "path": "internal/agenda/personal_workspace_http.go",
+      "bytes": 3274,
+      "sha256": "b50a455d871e419abb4775ca866758c287a8addde8c74cf35771d102148df234"
+    },
+    {
+      "path": "internal/agenda/personal_workspace_http_test.go",
+      "bytes": 4526,
+      "sha256": "3e9665bcc746b6e49775364f48aa6784ef31d1fa3b2396ffb27852c982ca0ca4"
+    },
+    {
+      "path": "internal/agenda/personal_workspace_test.go",
+      "bytes": 15650,
+      "sha256": "d6293ae10b460d18cb8e80fd9f1a0c50cd9f2a0287bb01f4af88378b3dbaafef"
+    },
+    {
+      "path": "internal/agenda/store.go",
+      "bytes": 13049,
+      "sha256": "0d654e290a92bf1871f05e1c59b79bbf87b91d5276f4f21b5449824e0f72ab73"
+    },
+    {
+      "path": "internal/app/server.go",
+      "bytes": 2849,
+      "sha256": "94ee5ecde2a4c7b6180edda8dcce814368a3cd5b763581b233ac5bdcf48b4167"
+    }
+  ],
+  "source_observations": [
+    "persistPersonal now writes/fsyncs/closes/renames/syncs data before ensurePersonalMarker. Any marker creation uses owned temp write/fsync/close/rename/root sync, rather than directly exposing partial marker bytes. Failure after data rename retains unknown state until reopen.",
+    "openPersonal distinguishes marker missing with surviving data from marker-only loss: validates strictly bounded personal data, file/root syncs, then atomically creates marker and returns surviving state. Existing malformed marker still refuses; marker-only or bad data never becomes empty. Bounded len(marker)+1 check remains in ensurePersonalMarker.",
+    "Store.Open existing fenced cleanup now includes .personal-* under same Lstat regular/euid/mode0600 conditions as .state-*, preserving symlinks and other modes. This is private crash-temp cleanup, not source/data reset.",
+    "New authored first-save directory-sync interruption case shows expected data-present/marker-absent state then reopen/replay original receipt; new temp cleanup case expects owned0600 temporary removed,0644 file and symlink preserved. These source cases are not executed by reviewer.",
+    "Named marker/date source repairs retained. Normal source-gate process still must format/compile/test resulting current head."
+  ],
+  "peer_evidence": "Owner attributes Council F1-F4 prior f1 read/run including4200 writes to ans_4672688b10e399bb. Not independently executed or promoted to current-head full qualification here. Actual Council reply on768 says N1/N2 still open at that earlier head; this successor is source input to its existing disposition, not a reviewer claim Council closed them.",
+  "execution": "Goformatter/parser/compiler/tests UNRUN,13 authored functions per owner. Native DATA/capsule files/tool-match/absence and superseded-unstarted tuples are owner reports, not operating receiving or candidate launch by reviewer. Root/RuntimeReview and Scheduler retain current source-capsule/admission work; no clock/original/selection reset or retarget.",
+  "backup": "Owner reports issuer ans_a62dc805b41cff3c confirms backup.go/backup_test.go already issued in retained15/rev7: no amendment wait is required. After this six-path source gate, owner registers sole two-path backup contribution under same allowance. Existing encrypted export still does not implement personal recovery; no live backup/restore acceptance.",
+  "next": "Current native exact22 formatting/normalcommit/clean-resulting-head freeze/full unchanged makeverify; Council formal qualified-head N1/N2 and whole-increment review. Actual private principal/transport/App binding/install remain Root unbound.",
+  "continuation": "Existing owner/Runtime/Scheduler/Council Messenger events; no reviewer candidate job or timer."
+}
