@@ -1,0 +1,112 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / Sovereign01rev14 peer-reported issue",
+  "cutoff": "2026-10-31T06:38:12Z",
+  "head": "ae1fffd0e747b56702f1e582585774b4018318a4",
+  "tree": "7df3430ff51ef470ac694a7c946125898aa05f52",
+  "base": "b4d26bc040d28ce9508d18f2da279359af53f216",
+  "disposition": "DRAFT_STATIC_CHANGES_REQUESTED; no PR/fullsourceapproval/qualification",
+  "finding": {
+    "id": "SOV-PAPER-CARD-EVIDENCE-SNAPSHOT-01",
+    "severity": "MEDIUM",
+    "path": "src/sovereign_agent/paper_assessment.py:472",
+    "issue": "private_report selects all paper_observation events sharing latest.card.input_sha256 without event-sequence cutoff or stored evidence snapshot. Later same-input reads retroactively extend assessment_observations and render_private_card examined-portions/evidence appendix while card identity/time/judgments stayfixed.",
+    "source_derived_sequence": "Attachfixture; readA; assesscardA (event seqK); reportA; resume/readB fromsameinput afterK, withoutnewassessment; reportAagain. latest remainscardA and current stays true because revision/input/rubric/assessor unchanged. NewB appears under oldcard examinedportions. Applies to stalehistoricalcard too if same-input reads followobjectivechange.",
+    "impact": "Private historical assessment projection misstates what had been inspected at assessment time and is not immutable under later evidence acquisition; scientific entailment disclaimers do not resolve chronology.",
+    "repair": "Persist exact inspected-observation IDs or a maximum observation event-seq with each assessment. Build assessment_observations/markdown from that immutable snapshot, validating sameinput and nofutureevents; retain current observations separately. For existing storedcards derive prior sameinput events with seq<assessment.seq ifbackwardcompatibilityneeded.",
+    "acceptance": "Synthetic normalruntime readA/assess/report thenresume/readB/report: cardID/generatedUTC and card evidence/markdown remain stable and excludeB; current observations includeB. Newassessment may includeB. Preserve changed-input/stale/rubric/crash controls. Tests owner-run only."
+  },
+  "pins": {
+    "head": "ae1fffd0e747b56702f1e582585774b4018318a4",
+    "tree": "7df3430ff51ef470ac694a7c946125898aa05f52",
+    "files": [
+      {
+        "path": "docs/rulings/2026-10-31-private-paper-assessment-source-budget.md",
+        "bytes": 1215,
+        "sha256": "332a9b2abe627b75ad7da863fe788daf8a90d18772ab3803deec2d315529e134",
+        "changed": true
+      },
+      {
+        "path": "scripts/verify_source_budget_v2.py",
+        "bytes": 2086,
+        "sha256": "5ad366fdf07691086c3238909694d3255464bb5d16252c805b49ecdd19ce660c",
+        "changed": true
+      },
+      {
+        "path": "src/sovereign_agent/assistant_cli.py",
+        "bytes": 25300,
+        "sha256": "82a56f0d433332788df1a576f5d6a894a08cb9a7ab6e4cdae2ebeefc35585adf",
+        "changed": true
+      },
+      {
+        "path": "src/sovereign_agent/paper_assessment.py",
+        "bytes": 26976,
+        "sha256": "e53a205db1f493ec850003e6d1046c20e5d3b96f14e4d950ad8e34f408bea972",
+        "changed": true
+      },
+      {
+        "path": "src/sovereign_agent/research.py",
+        "bytes": 35167,
+        "sha256": "f71bd2da995382aa0f092d87e73a2c7388b38992b8c813e236a1d0d78f418e40",
+        "changed": true
+      },
+      {
+        "path": "src/sovereign_agent/research_executor.py",
+        "bytes": 5125,
+        "sha256": "1f6fc8b6f6144b0ab57d1fcb4a4026bd4f90cf5864e11254ed96333d7b954c13",
+        "changed": true
+      },
+      {
+        "path": "tests/test_paper_assessment.py",
+        "bytes": 9653,
+        "sha256": "3a38f53e95019c14e5ee4f63ed74ea90f7a176203a78b9c73541a00c6bb15231",
+        "changed": true
+      },
+      {
+        "path": "tests/test_research_paper_continuity.py",
+        "bytes": 16498,
+        "sha256": "32af9ab68fec7c229de5611336aebc6288594ad171fad0fb36172099f621682a",
+        "changed": true
+      },
+      {
+        "path": "CONTRIBUTING.md",
+        "bytes": 4451,
+        "sha256": "8a1a5213a325e130ac0c2b44d665ed97641203b99648ef8c4dba158623f30d4f",
+        "changed": false
+      },
+      {
+        "path": "SECURITY.md",
+        "bytes": 3079,
+        "sha256": "5aa5ab8afb2952e9cc9cbf7a19a4d3c74b1f76c854dc2ef835b1c733fe7f59e7",
+        "changed": false
+      },
+      {
+        "path": "src/sovereign_agent/research_allowance.py",
+        "bytes": 8665,
+        "sha256": "e2f0fecd9813dee717530110b4fe58c7c42230439e713dfd77751214ad35b6f0",
+        "changed": false
+      },
+      {
+        "path": "src/sovereign_agent/events.py",
+        "bytes": 1411,
+        "sha256": "24bcd2a597e9a93d6e3b0b145c8ad4d317abf96781b9bc7f7eea2bbf16db0aab",
+        "changed": false
+      }
+    ],
+    "bundle": {
+      "bytes": 19907,
+      "sha256": "b949d11d6a3a69247af567008c3e2081237fdc509d49d977b38cfe97d6e90487",
+      "method": "hash only; not imported or executed"
+    }
+  },
+  "immutable_text_census": {
+    "core_modules": 54,
+    "core_nonblank_lines": 12118,
+    "installed_modules": 72,
+    "installed_nonblank_lines": 15350
+  },
+  "census_limits": "Inert Ruby count of nonblank lines in exact Git blobs, no candidate checker/AST/parser/compiler execution; root export count not refreshed. Granted12250/15500 ceilings and Sovereign14 authority peerreported, not independently issuerread this cycle.",
+  "reviewed": "All8changed fulltextpostimages frozen/read plus unchangedallowance/events/CONTRIBUTING/SECURITY. Sameagent.sqlite/events/runtime/executor/CLI preserved. Closedpaper read/assess rejects evaluate/model attach/release. Source bytes are digest-bound explicitoperatoradmission; validation is not rights/scientificauthenticity. Finitefirstcampaign baseline acrossgrants and unknownusage accounting retained. Assessment/proposal transaction + retryfences authored. Privatepending/notpublished state retained. No independent scientific merit/visual/editorial approval.",
+  "qualification": "Owner explicitly unformatted/unparsed/untested localdraft, notpushed/notPR. Authoredsynthetic testsnotrun byreviewer; sourcebudgetdocdirtyfixes excluded from exactfreeze. Bundleread hashonly noimport. No Rootexportparse/nativejob/realpaper/model/provider/acquisition/website/toolrestrictionexception.",
+  "next": "Owner repair exactsnapshot boundary in existingpaper11claim, add regression, preserve dirty docs and run admitted normalnative product qualification once selected; return exactsuccessor and realreceipts. Existing Runtime81protected-entryqualification remains separate/untransferred.",
+  "continuation": "Existing owner repair/qualification Messenger event; no reviewerjob/timer."
+}
