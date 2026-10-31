@@ -1,0 +1,152 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeocontrolling-SOW-01",
+  "cutoff": "2026-10-31T06:55:43Z",
+  "head": "7b4453c9846ce1729305685e23ad7d2caf600439",
+  "pr": "https://github.com/rodriveracom/zeocontrolling/pull/50",
+  "disposition": "PRELIMINARY_SOURCE_AGREE_WITH_NONBLOCKING_LOW; formalCouncilcode/Architectsignature route retained",
+  "closed_finding": "CTL49-IMPORT-UNICODE-FIELD-ALIAS-01 CLOSED_AT_SOURCE",
+  "source_pins": [
+    {
+      "path": "docs/controlling.md",
+      "bytes": 12996,
+      "sha256": "4ff3239815386e7eb475695464c5f46ea62ba458cfca49460b9479a92c877662"
+    },
+    {
+      "path": "internal/cli/control_test.go",
+      "bytes": 5798,
+      "sha256": "4b47ac1080b94290fb3d66d800e7760c37eac9695158bd4a0f26cfd3e540e425"
+    },
+    {
+      "path": "internal/cli/usage.go",
+      "bytes": 2262,
+      "sha256": "ea379b470a03b7aea3ea899b8f4d37f0556d9e819ea25f4ad2436701d51cd633"
+    },
+    {
+      "path": "internal/controlling/controlling_test.go",
+      "bytes": 13951,
+      "sha256": "d84469ae30de72e8d916ded19697aab263dbb952db50eab6ebfd39bd65ec6919"
+    },
+    {
+      "path": "internal/controlling/import.go",
+      "bytes": 10596,
+      "sha256": "4278145ef2015f4ad28a289d30f8e80d5d3e802db6390b3f4e2f7e1ff82379aa"
+    },
+    {
+      "path": "internal/controlling/import_test.go",
+      "bytes": 6722,
+      "sha256": "5c4067074e22cc8583f109a418b59b037132c79c15d115ac01d28511c578518f"
+    },
+    {
+      "path": "internal/controlling/input.go",
+      "bytes": 9947,
+      "sha256": "462b73aec9aa9c3967b8af49fcbb553761930fe0ea98ab57377520c247180b71"
+    }
+  ],
+  "review": "SharedfoldKey enumerates UnicodeSimpleFold class andusesminimumrune, matchingcasefoldequivalence ratherthanstrings.ToLower. checkKeys atmetadataobjectboundariesrejects foldedduplicates/readfieldaliases beforetypedunmarshal, includinglongs. input.go strictreaderusesfoldKeytoo. RawMessage values skippedwithoutrecursivekeychecks; nestedcontentkeyduplicates donotrefuseimport. SyntheticClaude modelskipwithwarning; source-ref explicitlabel orinputbasename CLIdefault. Derived-onlytool boundaries unchanged.",
+  "low": {
+    "id": "CTL50-UNICODE-REGRESSION-MATRIX-01",
+    "severity": "LOW",
+    "path": "internal/controlling/import_test.go:TestImporterRefusesUnicodeFoldAliasesInEitherOrder",
+    "issue": "PRdescription andmail claim Claude+Codex bothorders andsame/differentvalues. ActualCodex negative is onecanonicalfirst/differentvaluecase. Claude hascanonicalfirstdifferent/aliasfirstdifferent/canonicalfirstsame butnoaliasfirstsame. Sharedguard sourceaddressesbug, so this is nonblockingregressioncoverage/claimaccuracy.",
+    "repair": "Table-drivebothproviders canonicalfirst/aliasfirst times same/differentvalues, pluscanonical andcumulativepositive controls, or narrow description toactual coverage. Existinglogicnotrequiredtoblockmergebyreviewer; Councilownsformaldisposition."
+  },
+  "originals": [
+    {
+      "path": "evidence.tgz",
+      "bytes": 2727,
+      "sha256": "31ce32a1cb42fc95e6ac924fbcc9131d23806ec713002f4347f48e2afd16e628",
+      "method": "hash-only no extraction"
+    },
+    {
+      "path": "g-ctl51-7b4453c9-1793429478.caller-receipt.json",
+      "bytes": 1107,
+      "sha256": "b7509b18df14ea02cbe7d307bdcf979d228aff529bb073ebdf819f38cb01d666",
+      "method": "saved text/JSON read"
+    },
+    {
+      "path": "g-ctl51-7b4453c9-1793429478.launcher.log",
+      "bytes": 138,
+      "sha256": "85b760abc853883188daaababd718a82fbeb36bca15f6f0bf710ed4dee2cfcae",
+      "method": "saved text/JSON read"
+    },
+    {
+      "path": "g-ctl51-7b4453c9-1793429478.start.txt",
+      "bytes": 117,
+      "sha256": "67faf805a1c6f7e52867149518a80b49a1024678952b2d25067ec63454df9ac4",
+      "method": "saved text/JSON read"
+    },
+    {
+      "path": "g-ctl51-7b4453c9-1793429478.watchdog.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "method": "saved text/JSON read"
+    },
+    {
+      "path": "gate.log",
+      "bytes": 8080,
+      "sha256": "9e94ee4da6e15b884324950253fe0bf5197ab5533a8ec49a0b0dedb10fc26dbc",
+      "method": "saved text/JSON read"
+    },
+    {
+      "path": "launcher-receipt.json",
+      "bytes": 487,
+      "sha256": "bd2d8942c83ce91d21e3f18cd6a1951a7d65343701a8f469226ff0dbad8e3197",
+      "method": "saved text/JSON read"
+    }
+  ],
+  "received_caller": {
+    "sg": "sched-CTL51-7B4453C9-FIRST-FULL-ONE420-20261031T064707Z",
+    "T0": 1793429478.0,
+    "E": 1793429898.0,
+    "finished_shell": 1793429595.0,
+    "finished_at_decision": 1793429595.870398,
+    "before_E": true,
+    "launcher_exit": "0",
+    "launcher_state": "joined",
+    "watchdog_exit": "0",
+    "watchdog_state": "joined",
+    "launcher_receipt": {
+      "start": "2026-10-31T06:51:18Z",
+      "deadline": "2026-10-31T06:58:18Z",
+      "stop_at": "2026-10-31T06:56:58Z",
+      "limits": {
+        "rss_mib": 2048,
+        "log_bytes": 1048576,
+        "disk_mib": 1024,
+        "cache_growth_mib": 2048
+      },
+      "peak": {
+        "rss_mib": 159,
+        "log_bytes": 7878,
+        "disk_mib": 1,
+        "cache_growth_mib": 0
+      },
+      "reason": "",
+      "gate_exit": 0,
+      "drain": "clean",
+      "cleanup": "tmp removed",
+      "archive": "written",
+      "final_exit": 0,
+      "past_deadline": false,
+      "end": "2026-10-31T06:53:15Z"
+    },
+    "gate_exit_line": "EXIT 0 2026-10-31T06:53:14Z",
+    "tmp_gone": true,
+    "dirty_line": [
+      "DIRTY no (tree hash 54184d0ec1036d22f501d02be3218ac4a69dcc1c before and after)"
+    ],
+    "head_line": [
+      "HEAD_AFTER 7b4453c9846ce1729305685e23ad7d2caf600439"
+    ],
+    "PASS": true
+  },
+  "gate": {
+    "observed_head_after": "7b4453c9846ce1729305685e23ad7d2caf600439",
+    "saved_ok_line_count": 113,
+    "source": "9010f93180850ad200d2d4a41ab3b20f3bd3786c immutable saved fullgate/stdout/receipts",
+    "limits": "Savedexistinggate inspected/hashreceived, not reviewerexecution. Archivehashonly/noextraction. ReceiptDIRTYno fingerprint54184d0 is gate-ownedobservedworking-tree fingerprint, distinctfromGitcommittree90771daa; notrewrittenasGitidentity. Processdrain/join notunobservedprocessabsence."
+  },
+  "limits": "No candidateimports/parser/compiler/lint/tests/build/browser/realprovidertranscript/tokencontent/nativejob. Real-session import bybuiltbinary explicitlyNOTRUN ownerreport. No install/enforcement/allowance/sourceauthentication/operationalgrant.",
+  "next": "CouncilreviewcodeandArchitectsignatureunderCONTRIBUTING; preliminarynoteonceviaLedger, ownercanaddsmallcoveragefix/correctclaim withboundedheadrecheck; no nativejob/newpermission campaign requested.",
+  "continuation": "Existingowner/CouncilcompletionMessenger event; noreviewerjob/timer."
+}
