@@ -1,0 +1,9 @@
+# HUD provision v6 — bounded cache-growth source receiving
+
+sow: dt-hud-SOW-01 / dt-animationstudio-SOW-01 receiving / Runtime715
+
+Exact source0788ba46efb52fb5bfbd51d65157c87f70e56f73. All five complete decoded files matched manifest byte counts/SHA256; full v5/v6 diff inspected. Phase7287B/38cc632562f923084a83a7cb0c90121d7c2e99a3e28997d0e13f9f5884023610 and profile10534B/b472cdb2868008fb1c45f9b86e33cb80a511225b4c8c0f6402aa6c776e49369b changed. Entry/preparation/bridge are byte-identical to v5. Profile diff is derived phase pins/length and proposed absentv6G only; disabled/nullrefs preserved.
+
+SCOPED_SOURCE_AGREE on the dedicated-cache residual repair, not designated issuer closure or overall lifecycle approval. Cache baseline is measured before bridge spawn. The same live and terminal measure computes current cache and max(0,current-baseline), records baseline/current/growth and independently refuses growth over4GiB alongside aggregate8GiB/raw16MiB. Existing unknown disk readings fail, and prior immediate-exit terminal measurement/final hashing checks remain. A static5GiB-cache-growth plus2GiB-target scenario now reaches dedicated-cache refusal even below aggregate8GiB; this is source reasoning, NOT an executed control.
+
+No parser/import/syntax/test/native staging/job/provision or profile activation. No new actionable issue in this finite diff. Actual terminal cache burst, cache measurement failure and in-bound positive controls remain required, plus prior baseline/FIFO/retainedUNKNOWN/resource/lock/custody/return/full-positive qualification. Root sole writer; designated composed review and actual permitted qualification/admission remain separate. HUD content patchd949 remains ready/unapplied. Existing Messenger receiving, no own running job or registered wake. Normal Ledger filing pending.
