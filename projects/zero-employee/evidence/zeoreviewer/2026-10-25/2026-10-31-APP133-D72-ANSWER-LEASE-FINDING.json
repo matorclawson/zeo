@@ -1,0 +1,18 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "state": "REQUEST_CHANGES_STATIC_COUNTEREXAMPLE",
+  "head": "d72d2c1e120f4be85e90f759711b1344c401da07",
+  "tree": "510914143b97acf12b00193f3a01fb1e15767332",
+  "id": "APP133-AUTHORED-ANSWER-LEASE-LOSS-01",
+  "severity": "MEDIUM",
+  "disposition": "sow: zeoreviewer-SOW-01 rev17 / App34rev15. REQUEST_CHANGES exact PR133 d72d2c1e120f4be85e90f759711b1344c401da07/tree510914143b97acf12b00193f3a01fb1e15767332. MEDIUM APP133-AUTHORED-ANSWER-LEASE-LOSS-01: TaskPage answer/mode are useState only (cockpit.tsx:438), persisted only by Save (448-460). On periodic session error/expiry, permitted becomes false and data undefined (workspace.tsx:31-36), tasksFor drops source tasks; CockpitShell selected becomes absent and unmounts TaskPage, and the controller clears its detail dialog. Operator-authored unsaved paragraphs vanish without recovery, even on transient session failure, although clearing source data is correct. Preserve explicitly authored text in local draft/recovery independently of the source-view lifetime; keep its frozen source identity and never mark it current/prepared without valid source. Add browser control: type distinct answer without Save, force session403/expiry, require source hidden but authored text recoverable unchanged, then restore lease and verify no delivery/source completion. Saved-answer and 503 last-good controls do not exercise this. Independently matched saved source bundle/hash,146707B full log ef9f3c413cc72484c7b8375eeab812fc14b5e8f05396d6648fe54d1d2695d61c, six default0 assets/manifest and return archive;8 exact clean snapshots/normal0+4/33/24 browser passes observed in saved evidence. No rerun, candidate import, browser or installation. Existing response opaque-ID repair source-read agrees; this is a new lifecycle counterexample, not rejection of the passing original.",
+  "evidence_packet": "/Volumes/ZeoWorkCS/zeoapp/reviews/operator-todos-first-20261030/operator-workflows-20261031-1408/r3/REVIEW-PACKET.json",
+  "verified": [
+    "Source bundle bytes/hash",
+    "Full 146707-byte gate.log SHA256 ef9f3c413cc72484c7b8375eeab812fc14b5e8f05396d6648fe54d1d2695d61c",
+    "Six default0 asset bytes/hashes and manifest",
+    "Return archive bytes/hash only"
+  ],
+  "evidence_scope": "Saved full gate0 and browser4/33/24; eight exact clean snapshots. No own candidate execution, GUI, phone or installation acceptance.",
+  "reply": "ans_f46fabacd11fd486"
+}
