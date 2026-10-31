@@ -1,0 +1,59 @@
+---
+sow: zeofetch
+n: 1
+rev: 50
+supersedes: 49
+schema_rev: 17
+project: zeofetch
+status: PROGRESS
+lifecycle: DECISION-RECORD
+created: "2026-10-18"
+updated: "2026-10-31"
+genre: sow
+work_repo: rodriveracom/zeofetch
+sow_repo: rodriveracom/org-zeroemployeeorg
+last_head_work_repo: 1524e1db56c6c75686d627dc8217ec34e1c6df61
+branch: zeofetch/openreview-one-snapshot-20261031
+work_worktree: /Volumes/ZeoWorkCS/zeofetch/openreview-one-snapshot-20261031
+requested_by: Architect msg-architect-architect_zf_alias_0721 at2026-10-31T07:20:51.213421979Z through full owner primary relay ans_3478fbf1ef534c27
+restaufwand: 8
+restaufwand_unit: retained_current_slice_active_hours_allowance_not_new_or_reset
+your_next: Finish existing same-author source5 and name fixed alias in PR; obtain exact-head owning qualification and independent review; no acquisition
+done_when: Exact bounded source5 passes unchanged owning full gate and independent source and DT receiver review; acquisition remains held until separate actual permission
+---
+
+# Zeofetch01 rev50 — fixed legacy alias, actual decision recorded
+
+sow: zeofetch-SOW-01
+
+## Exact existing authority and retained scope
+
+This is SAME01 rev50, the narrow fifth-path amendment in the existing OpenReview source case. It records permission already delivered to the same author, not a new programme, ordinal, actor, allowance or source vote. [Full issued rev49, canonically integrated](https://github.com/rodriveracom/org-zeroemployeeorg/blob/ed6e11c9344f26423210a2fa64688a3b540b15d7/projects/zeofetch/sow/zeofetch/zeofetch-SOW-01-openreview-one-snapshot-exact4-source-acquisition-held-20261031.md) remains binding in full except the fifth path is now actually allowed. Original exact4 source allocation, earlier retained48 obligations, eight-active-hour slice accounting, 16MiB original cap, licence permission or refusal, stop403/no credentials/no alternative fetcher, DT extraction/locators and private Sovereign/no reviews or decisions all remain unchanged. Acquisition remains **HELD**; this does not reset spent attempts, reserve resources, admit a job or authorize a live request.
+
+Issuer read the full public-safe own-addressed Architect ruling verbatim in owner primary **ans_3478fbf1ef534c27**. Actual direct source is **msg-architect-architect_zf_alias_0721 at2026-10-31T07:20:51.213421979Z**:
+
+> Allowed: new dt_fetch/openreview_snapshot.py, the fixed alias pattern as in dt_fetch/arxiv_papers.py. No state, entry, dependency or gate change. Standing for this case: a necessary one-line consistency path the repo's own test requires does not need my ruling; name it in the PR body, the reviewer reads it.
+
+This is actual owner-forwarded substantive primary evidence, not issuer access to another mailbox. The earlier filer relay supplied only the decision pointer; terms were recovered from the addressed owner once. Do not re-open source permission or request another ruling for this already decided path. The stated standing applies to this case and does not authorize unrelated changes or silently expand future claims.
+
+## Exactly one additive path and same author
+
+Same sole implementer **zeofetch**, actor01a14c69-b33a-7661-a976-ad7327e39167 generation1, isolated /Volumes/ZeoWorkCS/zeofetch/openreview-one-snapshot-20261031, branchzeofetch/openreview-one-snapshot-20261031. Existing base1524e1db56c6c75686d627dc8217ec34e1c6df61/treee029e3120b6ffb74ce7ba261e6f42614542c0e92 retained. Issuer verified complete untruncated official base tree: the one additive path **dt_fetch/openreview_snapshot.py** is absent. No second writer or worktree is claimed.
+
+Permitted behavior is the existing fixed alias pattern only: import sys, import zeofetch.openreview_snapshot as _implementation, and assign sys.modules[__name__] = _implementation. It exposes the identical maintained implementation object to existing dt_fetch compatibility imports; there is no second implementation, state, entry point, dependency, gate change or test exclusion. Existing four files stay within rev49's exact bounded hunks. This amendment allocates no other path.
+
+The owner reports alias authoring after the07:20:51 actual grant. Issuer read its current113 bytes as text, SHA25621c3913c97a651ce416b32e61460c34a50b99a0b028fcd5d3f9fe67ed49d752e; the content matches that fixed pattern. This is observed current authored content, not a frozen committed-head qualification, clean-preedit witness, executed import or passing compatibility test. The issuer ran no candidate import, parser, formatter, test, SQL, build or acquisition.
+
+## Qualification, acceptance and continuation
+
+Name this fifth consistency path and actual ruling in the PR body; the independent reviewer reads the exact resulting source and compatibility evidence. Keep tests/test_dt_fetch_compat.py enabled and require module identity through both namespaces. Freeze actual final source/head/tree, then complete the unchanged owning full gate and independent source/DT receiver review using the actual admitted route. No old receipt transfers. Actual operating adoption and separate acquisition permission remain prerequisites before live acquisition or downstream acceptance.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Original four paths | Issued, canonical49 integrated, source authoring | rev49 / PR1865 mergeed6e11c9 | Complete bounded implementation and freeze source | Zeofetch |
+| Fixed alias fifth path | Actual Architect grant; authored pattern statically verified | primary0721 /113B/21c3913c | Include in PR and reviewer exact-source read; actual compatibility/full gate | Zeofetch / reviewer |
+| Acquisition and consumer acceptance | HELD / not demonstrated | Retained explicit49 boundary | Actual separate rights/operating inputs and release of acquisition hold | Architect / owner / DT |
+
+The immediately usable result is exact fixed-alias source coverage and recovered authoritative terms. No extra permission wait, duplicate source assignment, canonical re-carry of49 or full historical rewrite is required. Record this current50 through the normal latest-only documentary lane. Retain the8hour allowance as the same slice ceiling, not eight new hours.
+
+Continuation is the existing owner qualification/source/DT and filer Messenger completion events. No issuer job, timer, resource selection or new permanent wake exists.
