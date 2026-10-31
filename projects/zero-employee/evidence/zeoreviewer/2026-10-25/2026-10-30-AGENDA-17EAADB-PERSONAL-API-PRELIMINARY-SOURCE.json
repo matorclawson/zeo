@@ -1,0 +1,62 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeoagenda-SOW-01 rev12",
+  "cutoff": "2026-10-30T23:53:41Z",
+  "head": "17eaadbb5c6b9bc67433e5d3cb0d14807e1fe807",
+  "tree": "094a0b4f4d07531dcfff8ea3692481be157ba027",
+  "parent": "35d56bfae4b1d35e2b3f69767fb9514f5cedba8a",
+  "remote": "matorclawson/zeoagenda",
+  "branch": "zeoagenda-maintainer/wip/personal-workspace-api-20261030",
+  "scope": "Six-path WIP personal-document increment read as text, full official GitHub bytes match frozen SOURCE-INPUT pins. No PR, formatting/compiler/tests/fullgate yet.",
+  "disposition": "PRELIMINARY_SCOPED_SOURCE_NOTES_WITH_LOW; Council whole security/auth/untrusted-data review required, no reviewer final APPROVE",
+  "pins": [
+    {
+      "path": "internal/agenda/personal_workspace.go",
+      "bytes": 9102,
+      "sha256": "59e3d04d044e66dae146f3a724361f48a177c56125e01d1ab3a1a39212eb6d8f"
+    },
+    {
+      "path": "internal/agenda/personal_workspace_http.go",
+      "bytes": 3228,
+      "sha256": "110e879907e5546c94cd05fc5ece2867203af2772eab43a16790c7ec1054fb7a"
+    },
+    {
+      "path": "internal/agenda/personal_workspace_http_test.go",
+      "bytes": 3701,
+      "sha256": "6347ef91f8a7c725e2f1b9adc5c7972af5cc656ce64080675c7170bf54af81d4"
+    },
+    {
+      "path": "internal/agenda/personal_workspace_test.go",
+      "bytes": 6905,
+      "sha256": "400f26319cb357a9240a14ba96c156c0eb9fee571ff98907889446cb7d5790f2"
+    },
+    {
+      "path": "internal/agenda/store.go",
+      "bytes": 12665,
+      "sha256": "1234b17305e1afaff9fee128e9d84133d895e285a394c26f765ae82ba83ffd50"
+    },
+    {
+      "path": "internal/app/server.go",
+      "bytes": 2849,
+      "sha256": "94ee5ecde2a4c7b6180edda8dcce814368a3cd5b763581b233ac5bdcf48b4167"
+    }
+  ],
+  "finding": {
+    "id": "AGENDA-PERSONAL-CANONICAL-DATE-01",
+    "severity": "LOW",
+    "location": "internal/agenda/personal_workspace.go PersonalFields.Scheduled / personalDocumentBytes / PutPersonalWorkspace",
+    "evidence": "Scheduled is json.RawMessage. personalDocumentBytes unmarshals it into civil and validates the date, but does not replace the raw encoding before json.Marshal(d). Equivalent JSON date spellings (literal 2026-11-01 versus a Unicode-escaped digit) therefore retain distinct bytes inside the allegedly canonical document. Replay digest hash(expected+newline+canonical) can conflict for semantically unchanged documents reserialized by another client.",
+    "static_reproduction": "Same operation_id and expected_revision0, identical valid document except scheduled JSON string literal \"2026-11-01\" versus \"\\u0032026-11-01\". Both decode to the same civil date and pass parsing; RawMessage retains the escape for marshaling so canonical bytes/digest differ. This is source reasoning, not executed code.",
+    "requested_change": "Normalize a present scheduled date to json.Marshal(validated civil), without mutating caller maps, or explicitly specify that replay binds its original representation and must reuse frozen bytes rather than promising semantic canonicalization. Regression should exercise lost-response retry after restart/later edit across equivalent date spellings and verify no second write.",
+    "acceptance": "Equivalent accepted date encodings share canonical identity and return the original receipt, or exact-byte replay semantics are explicitly contracted to consumer and tested; changed actual civil date still conflicts."
+  },
+  "positive_observations": [
+    "Default Serve passes nil PersonalAuthorization, so new GET/PUT data route remains503 until real private adapter binding. Exact path/no rawpath/query; no caller owner selector, sign-in/send/provider/source-approval route is added. Authorizer precedes store access; bounded JSON PUT and no-store response.",
+    "Document validation enforces explicit timezone, nonnil collections, finite row/text/operation bounds, calendar-valid civil dates and preserves missing source IDs as opaque personal refs. UI-only selectedNote excluded; actual App transport still unbound and no sync workflow inferred.",
+    "Store mutex/clone serialization separates reads and writes; replay lookup precedes revision CAS; changed original operation digest conflicts; 4096 receipt capacity refuses without evicting originals. Durable state validates latest receipt/digest and persists with file+directory sync before publishing memory; uncertain postrename blocks access until reopen.",
+    "Authored tests cover concurrent CAS, original replay after restart/later edit, read isolation, uncertain durability/reopen, source journal unchanged, capacity refusal and HTTP denial/bounds. No reviewer execution or race/mutant outcome claimed."
+  ],
+  "routing": "RULE0/C4 security/authorization and untrusted JSON personal data apply to whole increment. Existing ordinary source notes remain preliminary; same normal Council review via Ledger once, not a new architecture round or exemption. Architect-approved implementation scope is owner-attributed ans_8b08805fda8c00bc/ans_02c551bb1ff8fe96, no deployment authority inferred.",
+  "execution": "Formatter/parser/compiler/tests all UNRUN per source manifest. Reviewer ran none; no old failed selection/probe retry. Exact22 formatter/resulting frozen head and unchanged fullgate remain separate owner/Scheduler intake.",
+  "remaining": "Owning canonical replay clarification/fix and actual App client binding, default-private transport ownership, exact formatted head/full qualification/Council disposition before PR/integration; no controller/capability certification.",
+  "continuation": "Existing Messenger source-repair/qualification events; no reviewer native job/timer or duplicate source claim."
+}

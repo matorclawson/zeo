@@ -1,0 +1,51 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeoagenda-SOW-01 rev13",
+  "cutoff": "2026-10-31T00:00:42Z",
+  "head": "b84ac96b83290f1316aed4be9224e6a62c28826f",
+  "tree": "b1bebf17a8f83350f99e9206bfe4b8bc9706bda6",
+  "prior_reviewed": "17eaadbb5c6b9bc67433e5d3cb0d14807e1fe807",
+  "disposition": "AGENDA-PERSONAL-CANONICAL-DATE-01 ADDRESSED_AT_SOURCE; no additional finite repair-delta blocker identified",
+  "scope": "Same exact6 personal API WIP increment. Official six full postimages verified against current frozen manifest; only three differ from initial17eaadb source (personal implementation and two tests). No final whole-increment Council auth/security approval.",
+  "pins": [
+    {
+      "path": "internal/agenda/personal_workspace.go",
+      "bytes": 9957,
+      "sha256": "e39b332c3188e6d5315b5db6a7ad7dd6340ff603f9750eb5ecd2d5adeec404c7"
+    },
+    {
+      "path": "internal/agenda/personal_workspace_http.go",
+      "bytes": 3228,
+      "sha256": "110e879907e5546c94cd05fc5ece2867203af2772eab43a16790c7ec1054fb7a"
+    },
+    {
+      "path": "internal/agenda/personal_workspace_http_test.go",
+      "bytes": 4031,
+      "sha256": "64f7b3cd1b11f0443e1b7f70c440f45834e27c2a9861e539d70c60870a4d3d45"
+    },
+    {
+      "path": "internal/agenda/personal_workspace_test.go",
+      "bytes": 7779,
+      "sha256": "2ed4c7b2b2b4e99801af73db5337f2d527dad1e167c56ecf17dc18fc557aaa5b"
+    },
+    {
+      "path": "internal/agenda/store.go",
+      "bytes": 12665,
+      "sha256": "1234b17305e1afaff9fee128e9d84133d895e285a394c26f765ae82ba83ffd50"
+    },
+    {
+      "path": "internal/app/server.go",
+      "bytes": 2849,
+      "sha256": "94ee5ecde2a4c7b6180edda8dcce814368a3cd5b763581b233ac5bdcf48b4167"
+    }
+  ],
+  "evidence": [
+    "personalDocumentBytes makes normalized:=d then allocates a new override map. Each override is copied by value; validated civil date is json.Marshal-ed and assigned only to copied field; canonical marshal uses normalized. Caller override map and raw date bytes are not assigned or edited.",
+    "Put replay digest and durable latest-state validation both call this function, retaining consistent canonical identity through restart. Changed decoded dates still produce changed digest and ErrConflict.",
+    "TestPersonalReplayAfterRestartAndLaterDeviceWrite now retries the original operation with Unicode-equivalent date after reopen and phone edit, asserts original receipt equality, verifies caller raw encoding unchanged and changed civil date conflicts. Authored only, UNRUN.",
+    "PersonalFields.UnmarshalJSON separately refuses explicit null nonnullable overrides (checkmark/minutes/note/checklist), while scheduled remains nullable. Alias type prevents recursive invocation of the same decoder. Added HTTP authored cases cover those refusals."
+  ],
+  "limits": "No formatter/parser/compiler/tests/race/mutants/fullgate run or result independently observed. Initial and successor WIP remain unqualified. No PR source acceptance, actual App transport binding, live private authorization, installation or consumer sync certified.",
+  "routing": "Same normal whole-increment RULE0/C4 route remains via Ledger; source closure only, no new scope vote or Council round. Owning implementation authority rev13 is reported by owner, not expanded by this review.",
+  "next": "Exact22 native formatting, normal changed-path commit if needed, resulting-head freeze, unchanged full make verify; Council formal review of qualified head and actual App/private transport join. Owner deadline31Oct12Z is peer-reported, not an execution result.",
+  "continuation": "Existing Messenger qualification/repair/disposition events, no reviewer candidate job/timer or retry of old spent original/probe."
+}
