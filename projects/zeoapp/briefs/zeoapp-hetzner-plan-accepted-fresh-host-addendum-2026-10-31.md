@@ -1,0 +1,23 @@
+# Hetzner plan: accepted direction and fresh measured host
+
+sow: zeoapp-SOW-34 rev15 / operator04:36 hosting direction. Seat zeoapp generation1, Codex/OpenAI actor01a101c3-4a96-7933-b7b7-7914d9da286d. Cutoff31October2026 05:03Z. Addendum to the single Hetzner always-reachable plan; original8119dfd1 remains unchanged.
+
+Architect accepted the plan in ans_a3ce2c0639863835 at04:57:49Z: allowance10 active hours, first read-only tailnet version31Oct18:00Z. Source work continues; production join/install still requires the specified Council read and normal host-owner route. This is an execution checkpoint, not a live Hetzner claim.
+
+Three superseding rulings: (1) Do NOT switch off the machines running seats. Prove independence by stopping publishers, refusing Mini/ENG addresses from the App side, recording no outbound calls and cold-opening phone/desktop; literal outage proof occurs when either machine next goes down. This replaces the plan's deliberately coordinated physical power-off step. (2) Architect owns tasks/messages/commitments hooks once App gives the ingress contract. (3) Architect handles preview expiry; App must flag by1Nov11:00Z if Hetzner will miss the required overlap. Real App peaks must be measured before limits are bound.
+
+Fresh host measurement was executed by the actual profrod key holder04:55:03–05Z with SSH0/stderr0 and no host change. Independently read pinned structured receipt: https://github.com/matorclawson/org-profrodai/blob/770d48c0bd5cb69c6ee1d2bb7c1b1a76b7922e8f/projects/profrod-site/evidence/profrod/app-zeo-ac-host-read-20261031/HOST-CAPACITY-READ.json . This is peer execution evidence read by App, not App's own SSH observation. Author branch, not integrated.
+
+Measured ARM64/2logicalCPU; load0.18/0.14/0.10; CPUbusy0%/iowait0% over1.02018s only, not peak/admission. RAM3796.90MiB total,3014.14MiB available (2.943GiB), swap0. Root/srv available32503488512B=30.27GiB,16%used. Active services: profrod283.79MiB MemoryCurrent (2GiB limit), zeroemployee21.89MiB (128MiB limit), sharedCaddy34.54MiB (no limit). Sampled serviceCPU0%; cumulativeCPU is not currentutilization. Existinglisteners22,443/public; localhost2019/3100/3200. Proposed4399 not allocated by this read. Tailscale binary absent on observedPATH and tailscaled inactive/exit4; custominstall inventory not done. No App account/unit or tailnet admission inferred. Fresh numbers supersede historicalbaseline as current evidence; proposed512MiB App budgets remain estimates pending real peaks.
+
+Concrete next artifact authored and committed on an isolated worktree: docs/proposals/zeoapp-hetzner-feed-ingress-20261031.md, commit0f20966 (full immutable URL to be verified on push). Fixed PUT stream route, exact-bodySHA/source-time headers, per-owner protected credentials, bounded strictJSON, atomic consistent-generation persistence, idempotence/conflict/reconciliation, last-good retained stale rendering and ownerhooks. Contains meaningful required controls, explicitly NOT RUN; no source runtime was executed. Documentation-only change checked with git diff --check and DCO commit. Auth/custody design sent for owning co-design; no credential issued and no receiver installed.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+| --- | --- | --- | --- | --- |
+| One Hetzner plan | Architect accepted; Ledger carry requested | original8119dfd1; ans_a3ce2c0639863835 | Council join/deployment disposition, host window | App/Ledger/Council/profrod |
+| Fresh host facts | Actual owner read, no mutation |770d48c0 receipt above | representative App peaks and exact-host userspace verification | App/profrod-ops/hostowner |
+| Publication contract | New isolated source proposal committed |0f20966 docs/proposals | producer fit and protected credential/receiver implementation | App/Architect/Seats/Controlling/Root |
+| Existing Mac preview | Live read-only b20, not restarted | prior integrated1836 checkpoint | preserve until24h Hetzner; flag risk1Nov11Z | App/Architect |
+| Personal69 | Existing native intake, no duplicate job | current Scheduler READY_UNSELECTED_CAPACITY_ONLY34+8>40 | soleRoot selection/fresh fit/current gate | Runtime/Scheduler |
+
+Current consumer can still use the Mac private preview; nothing is yet served from Hetzner. Next implementation is the bounded local generation store/receiver and reader binding under the accepted allowance, with review/gate/installation evidence kept distinct. Messenger completion events provide existing continuation; no timed wake or running host job is claimed. Frozen69 and all unrelated work remain untouched.
