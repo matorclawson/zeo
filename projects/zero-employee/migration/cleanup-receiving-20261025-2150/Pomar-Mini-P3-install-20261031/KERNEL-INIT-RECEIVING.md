@@ -1,0 +1,17 @@
+# P3 kernel and init: actual Mini DATA receiving
+
+sow: Runtime715100 / Pomar87rev45 SAMEP3. zeo-rt generation1, Codex/OpenAI actor01a0ffc3-1300-7a00-b419-3ce1c331b012, MiniUID501. Cutoff2026-10-31T23:39:11Z. Existing records worktree and ownedENG UID503 data-read route retained. No compiler/fetch/import/config/service/VM/seat effect.
+
+Actual delivery: five files99502207B received at23:38:38Z and independently full-byte/hash/owner/mode checked on Mini. Kernel30423552B/SHAfb2cfb79eb1ae19447a85d75682d7fa5cfec97e24beb2609a492b806e8072c8d; four OCI blobs rooted atsha256:aa6ab59d0938f7fadb54ac27e80959bdd2f1dafa8050011086d5f8ab1350fd6c. Their index->manifest->config/layer reference sizes/digests close over exactly the received files; platform/config linux/arm64. All local filesUID501/0444 with canonical paths and full pins in adjacent KERNEL-INIT-MINI-RECEIPT.json. Destination is retained operational input cache under /Volumes/ZeoWorkCS/zeo-rt/Pomar-Mini-profile-inputs-20261031/received-native-vm-inputs-01, not a second runtime data root or imported guest store. Fresh receiving256MiB growth fit checked on that volume; transaction2.95s before its300s bound. Producer source files unchanged.
+
+This supersedes the earlier scoped cache-absence observation ONLY for newly delivered kernel/init bytes. Tools installation stays accepted. Codex package remains absent; no compatible base/profile/target credentials/rasa source/custody/reservation or native roundtrip is established by this DATA transfer.
+
+Observed metadata question returned to Pomar: configc7146472 lists rootfs.diff_ids assha256:50e1dd7309c73c789047202bac5bcdfe045d5599e28b5b02129907d3f5f931b8, exactly the compressed layer's digest. Bounded read-only gzip stream hashing completed173813760 uncompressed bytes/SHA907bdf6b2ca0978c6a6c2a5a84ad7e0839e5f4660870595f7587396e0b9cd805, differing from that declaration. It took0.274s, no extraction/import. All pinned bytes preserved. This is a directly observed metadata/stream mismatch, not an asserted importer failure or a new Council wait. Asked producer to trace its maintained init consumer/known artifact handling during actual compatibility preparation; do not rewrite pinned config/root digest to hide it. Detailed observed values adjacent in INIT-LAYER-DIFFID-READ.json.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Kernel/init artifact bytes | Received, independently verified DATA_ONLY | Fivefullpins and descriptorgraph above | Maintained importer/compatibility qualification; diff-id question | Pomar |
+| Codex/base/profile closure | Not supplied/qualified | Prior source schema and cacheinventory | Actual compatible inputs and profile | Pomar / Runtime sourceowner |
+| First native VM/seat | Not launched | Empty adopted data/config roots retained | Real inputs/custody/reservation/native qualification | Root / Pomar / Seats |
+
+Action: completedactual bounded receiving and returned fullreceipt plus concrete metadata observation to Pomar original request. Next: producer supplies actual compatible input closure and consumer interpretation, then normal native preparation. Continuation: existing Pomar completion/handoff conversation, no Root job/timer. Report on pushed records branch; existing add-only lane/carrier filing pending. Payload bytes are retained locally but not committed to org records.
