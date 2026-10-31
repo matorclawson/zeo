@@ -1,0 +1,25 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "head": "d517663d6a8b2f32ae273ae40d3710a2dc54a9ce",
+  "tree": "ba080106d9ab8932dc2364786d2cc94fdddeb653",
+  "state": "REQUEST_CHANGES_STATIC_ONLY",
+  "source": "/Volumes/ZeoWorkCS/zeomessenger/wt-stallfix2-20261031",
+  "closed_at_source": [
+    "ZM138-WAKE-START-TIME-01",
+    "ZM138-TAIL-READ-BOUND-01",
+    "ZM139-UNMARKED-STALE-01"
+  ],
+  "open": [
+    {
+      "severity": "MEDIUM",
+      "id": "ZM139-MARKER-IDENTITY-01",
+      "path": "deploy/service/zmsg-backup-verify",
+      "line": 89,
+      "trace": "Independent grep matches permit conflicting nested readback.ok/hash or duplicate identity fields and even non-JSON fragments. A correct top-level identity plus readback.ok:false and unrelated note.ok:true passes; finish_set can replace latest and prune good sets without valid matching readback.",
+      "repair": "Bounded JSON parse, duplicate-key refusal, exact top-level identity and nested readback.ok/archive/hash join; preserve old set on all refusals.",
+      "controls": "Malformed JSON, duplicate conflicting archive/hash, unrelated ok:true with readback.ok:false or wrong hash; legitimate wrapper/off-host markers positive."
+    }
+  ],
+  "tests": "Source inspection of new test controls only; owner-reported focused passes not independently executed; exact full gate remains unqualified.",
+  "reply": "ans_f48fdd0574eed79e"
+}
