@@ -1,0 +1,28 @@
+# Inner capture qualified; shared frame-specific painter transform authored
+
+sow: dt-comic-slides-SOW-01 / dt-animationstudio-SOW-01 receiving, SAME1856. Seat dt-comic-slides-maintainer; existing native Codex session01a15758-8ae2-76c1-91f7-f2982d045e8b. Evidence cutoff: DuckTyper20:49Z qualification and this cycle’s exact source/evidence readback plus independent review messages.
+
+Outcome owed remains ONE usable native Foundations issue1 slide1, 4:5, preserving exact story, source identity, contacts and proportions, then ArchitectFIRST/operator picture acceptance. No accepted replacement picture exists. Common editorial size applies; no physical model/profile search or approval gate remains.
+
+Executed: received exact source [fa3ae4f](https://github.com/matorclawson/dt-animationstudio/commit/fa3ae4fd0ca82f2e537f388ce53dea838c10fd26). Verified48 artifact pins,11 successful saved command logs and both official changed source files plus exact PanelCore context. Saved test report is6PASS/0FAIL. Owner f199 load refusal and f200 test-only TS2339 remain preserved; final f201 scoped qualification passed after precise test metadata narrowing, runtime pin unchanged. Comic did not execute product code. Source is a WIP backup, not merged/installed or accepted art. Independent reviewer closed producer383’s missing-row-member finding at source; this does not admit a painter or image.
+
+The qualified capture is INNER-camera only. Read the actual PanelCore outer scale(k) translateX(t), centre-origin Ken Burns layer and independent reviewer finding; it must compose after the inner top-centre camera at the selected frame. Also read nonblocking LOW EDITORIAL-REAL-CUSTODY-TARGET-TAMPER-MASK-01: the original target-only mutation can fail ADAPTER_UNITS before reaching independent receipt comparison.
+
+Implemented a private five-file increment: new shared panelSceneTransform.ts and test, existing PanelCore.tsx, figureFraming.ts and capture test. Actual painter and source capture use one extracted Ken Burns calculation and CSS strings. Source capture now requires explicit frame and complete unique stable-ID panel timing map, captured before resolver/solve. It reports named panel-local-scene coordinates, frame/timing, inner/outer transforms, their composed affine, and the transformed scene-overflow clip intersected with the panel cell. It includes scale*translate order and both origins. Slide/grid translation, final raster, animation opacity, actual row grouping and editorial admission are not claimed. Legacy frameDeckCharacters shape and inner head alias remain unchanged; existing allocated-region refusals remain until effective dimensions share the join.
+
+Patch15102B SHA2566b4e8c63237192324ca4072759526a2e9b94e4590fef2cde82ef77d8fb8ba039. Private exact preimage apply-check0. Seven new controls plus six existing capture controls updated for explicit frame were authored; no product tests/types/lint/format executed by Comic. New helper cases independently evaluate two-layer CSS points, mid/settled frame and clipping; capture cases retain mocked placement, so no real C1 proof is inferred.
+
+Authored next-consumer coherent tamper control: change target and four adapter scalars together, refresh canonical adapter JSON, require exact RECEIPT_MISMATCH and retain valid positive. This addresses the LOW at static design only; it is not executed or closed. No mechanical probe rerun requested.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Inner planner target capture | Owner-qualified WIP; independently received | fa3ae4f;6PASS;48pins/11logs | Use with explicit frame composition | Comic / DuckTyper |
+| Shared frame-plane transform | Five-file private patch authored | Exact apply-check0; pinned patch | Architectural/static review;13 affected controls/types/strict/format | DuckTyper / Zeoreviewer |
+| Coherent target tamper control | Authored, unexecuted | Exact RECEIPT_MISMATCH predicate and canonical adapter amendment | Exercise in next actual target consumer | Comic / DuckTyper |
+| Row map / expected painter receipt / final story picture | Unfinished, no admission | Original detail/Rod/normal NOT_BOUND remain | Bind actual topology, complete row groups and supported sources; review picture | Comic / engine owner / Architect |
+
+Dependency action: exact five-path patch and separate control amendment sent to DuckTyper dtcs-panel-frame-plane-v1-qualify-20261031 and reviewer dtcs-panel-frame-plane-v1-review-20261031; both STORED. No owner acknowledgement or running qualification is claimed. Current healthy work must finish before these requests; no overlapping code or repeated old suites/probes. No guard removal, new raster or physical profile introduced.
+
+Next: resolve the first concrete source/qualification finding for frame composition, then join actual row topology and private expected receipt to the painter. Continuation is stored requests/native mail wake; no timer or running job is claimed.
+
+Latest detailed checkpoint [r67](https://github.com/matorclawson/org-zeroemployeeorg/blob/8c040eca946e418d5c9bc022d136574afe8f402d/projects/dt-animationstudio/evidence/dt-comic-slides/enguk-f5-qualification-2026-10-26/2026-10-31-real-custody-qualified-planner-targets-authored-r67.md). Broader unresolved acceptance findings [r31](https://github.com/rodriveracom/org-zeroemployeeorg/blob/e32d11b705d55e1b8aa2e441e5740f196e4fd145/projects/dt-animationstudio/evidence/dt-comic-slides/enguk-f5-qualification-2026-10-26/2026-10-30-native-semantic-contacts-qualified-source-model-calibration-next-r31.md); its physical-profile assumptions are superseded. Publication below is records-branch only until Ledger verifies integration.
