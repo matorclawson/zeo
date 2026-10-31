@@ -1,0 +1,98 @@
+{
+  "seat": "dt-comic-slides-maintainer",
+  "generation": 1,
+  "session": "01a15758-8ae2-76c1-91f7-f2982d045e8b",
+  "cutoff": "2026-10-31T19:38:52.411782+00:00",
+  "sow": "dt-comic-slides-SOW-01 / dt-animationstudio-SOW-01 receiving",
+  "finding": "EDITORIALV3-SMALL-Q-RELATIVE-SCALE-01",
+  "findingMessage": "ans_5210234e993e4c71",
+  "status": "ACCEPTED_CONTRACT_CORRECTION_NOT_IMPLEMENTED_OR_QUALIFIED",
+  "oldFormula": "abs(qi-q0)/max(1,abs(qi),abs(q0))<=1e-9 WITHDRAWN",
+  "newFormula": "Finitepositive q0,qi; m=max(q0,qi); abs(q0/m-qi/m)<=1e-9. Nonfinite/nonpositive/overflowed/underflowed computed q/affine refuses.",
+  "mathReproduction": {
+    "scope": "Python standard arithmetic design check only, NOT product tests or helper qualification",
+    "epsilon": 1e-09,
+    "cases": [
+      {
+        "case": "tiny100percent",
+        "q0": "1e-12",
+        "qi": "2e-12",
+        "oldAccepts": true,
+        "revisedAccepts": false
+      },
+      {
+        "case": "tiny100percentConvertedUnits",
+        "q0": "1e-15",
+        "qi": "2e-15",
+        "oldAccepts": true,
+        "revisedAccepts": false
+      },
+      {
+        "case": "normal100percent",
+        "q0": "1",
+        "qi": "2",
+        "oldAccepts": false,
+        "revisedAccepts": false
+      },
+      {
+        "case": "equalTiny",
+        "q0": "1e-250",
+        "qi": "1e-250",
+        "oldAccepts": true,
+        "revisedAccepts": true
+      },
+      {
+        "case": "equalHuge",
+        "q0": "1e+250",
+        "qi": "1e+250",
+        "oldAccepts": true,
+        "revisedAccepts": true
+      },
+      {
+        "case": "invalidZero",
+        "q0": "0",
+        "qi": "1",
+        "oldAccepts": false,
+        "revisedAccepts": false
+      },
+      {
+        "case": "invalidInfinite",
+        "q0": "inf",
+        "qi": "1",
+        "oldAccepts": false,
+        "revisedAccepts": false
+      }
+    ],
+    "predicate": "Require finite strictly positive q0,qi. m=max(q0,qi); abs(q0/m-qi/m)<=EPS. No dimensional absolute1 floor.",
+    "extremes": "Refuse nonfinite/nonpositive/underflowed or overflowed q before comparison; do not silently clamp, use log similarity, or count identity-error as numerical refusal."
+  },
+  "privateArtifacts": {
+    "state": "PROPOSED_NUMERIC_CORRECTION_NOT_IMPLEMENTED",
+    "files": [
+      {
+        "name": "AMENDMENT.md",
+        "bytes": 2973,
+        "sha256": "e940a2685c9e8d796fd2a0ca90e5a5a167375f04f87e7b4786f016fa4388f96d"
+      },
+      {
+        "name": "MATH-COUNTEREXAMPLE.json",
+        "bytes": 1437,
+        "sha256": "2a2c37828e7cef558cf3e23de1635b4d66b1f31ac1c224913f7e718f1ed224dc"
+      }
+    ]
+  },
+  "ownerLatestStatus": {
+    "message": "ans_0a17f8f591649094",
+    "scope": "Peer reports f188 core attempt alreadyterminal1/no commit/push, postimages/logs preserved and only matching untracked draft removed at safe checkpoint before v4 domain port. Not independently re-executed/audited in this cycle.",
+    "finalFootprint": "ONLY2NEWcomic-slides helpers/editorialSourcePlacement.ts + .test.ts; no core edit or switchback."
+  },
+  "prerequisiteSourceReview": {
+    "message": "ans_b06524a43707ecb6",
+    "verdict": "SCOPED_STATIC_SOURCE_AGREEMENT authored3path cleanIR bc6a46f7; qualification pending"
+  },
+  "requests": {
+    "owner": "dtcs-editorial-small-q-v5-amendment-20261031",
+    "reviewer": "dtcs-editorial-small-q-v5-review-receiving-20261031"
+  },
+  "continuation": "Existing Messenger owner/review/qualification completions wake native session; no Comic product job/timer."
+}
