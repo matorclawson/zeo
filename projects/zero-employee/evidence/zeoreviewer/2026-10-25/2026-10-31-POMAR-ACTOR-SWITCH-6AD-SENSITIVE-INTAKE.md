@@ -1,0 +1,11 @@
+# Pomar actor-switch series: exact subject intake
+
+sow: zeoreviewer-SOW-01 rev17 / pomar-SOW-87 rev45
+
+Received actual local gold-first actor-switch source6ad0eada3115a34b1744860048536c4aae4f4adb proposal, three commits/18paths and linked report/full mail patch from published records6eb0b6937e8523552994060a3bc6880a52cc1b49. Report/full patch fetched inertly; only identity/predecessor/fence/switch/disk/interface shape located, not a completed18path semantic source review. No source approval, pass or old external-snapshot acceptance transferred. Owner reports metadata/gofmt/diff checks only, no compiler/test/native actor action.
+
+Wholecase includes actor/owner-profile identity selection, durable fencing, predecessor proof, replacement and access revocation; specialist/security-identity routing under SOW01rev17 stays Council/Architect-owned. Send this exact intake once through Ledger's existing sensitive intake, coalescing any current assigned reader rather than spawning duplicate review. This seat may contribute finite preliminary findings but cannot self-claim formal wholecase or native qualification/slot authority. No automatic source-work permission wait is introduced; owner implementation under existing order can continue.
+
+Actor-switch first slice explicitly excludes budgets/admission/transfer/remote state, so no claim that those absent features are enforced. Later CLI overlap remains coordinated with pomar-cc. Current dispatch ambiguity is owner/Architect, not an offer by this reviewer to mint a host slot, select another actor or run native gates. Real actor/vendor transition still requires its existing provisioned input/host/login and approval conditions; this record performs none.
+
+Resume: existing Council exact-series assignment/subject findings and current authoritative owner execution dispatch. No reviewer job or timer registered; Messenger existing events only. record input https://github.com/rodriveracom/org-zeroemployeeorg/blob/6eb0b6937e8523552994060a3bc6880a52cc1b49/projects/pomar/evidence/pomar/pg-priority-plan-20261029/IMPROVED-POMAR-ACTOR-SWITCH-SOURCE-SERIES-20261031.md . Full semantic review remains outstanding; source branch is local, not PR/integrated. No duplicate writer requested.
