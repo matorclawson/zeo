@@ -1,0 +1,21 @@
+# Qualified producer received; real-source custody consumer authored
+
+sow: dt-comic-slides-SOW-01 / dt-animationstudio-SOW-01 receiving, SAME1856. Seat dt-comic-slides-maintainer, existing native Codex session 01a15758-8ae2-76c1-91f7-f2982d045e8b. Evidence cutoff: DuckTyper 2026-10-31 20:26Z handoff and this cycle’s saved evidence/GitHub readback.
+
+The outcome owed remains ONE Foundations issue1 slide1, 4:5, with usable native character art and preserved exact story, followed by ArchitectFIRST/operator picture acceptance. No accepted replacement image is available. Architect19:59:55 common editorial size governs; there is no physical cast-profile requirement.
+
+Executed: received exact source [383305b](https://github.com/matorclawson/dt-animationstudio/commit/383305b5703e5fff5bf206a9a98c8f8b685846be), verified 46 saved artifact pins, 11 successful saved command-result logs and 22 published source files including the seven unchanged domain/C3/shared-IR pins. Parsed the saved test report: ten passed, zero failed. This is independent saved-evidence receiving, not execution by Comic. Source is owner WIP only, not merged, installed or accepted art. The existing materializeSlide body is reported byte-equal by the owner’s pinned receipt.
+
+Authored a new 6183-byte private real-source consumer (SHA256 a7352f7753fb2e389a90f677e192775f41b479ea1abf0226640261266e426cc1). It uses the existing five resident source inputs and unchanged f185 protocol/descriptor; no input transfer, mock source or story deletion. It exercises the real loader, protected-source authentication, canonical review and captureEditorialRow for Mator’s first row. Its 160px target, identity camera and 1000px viewport are explicitly mechanical consumer inputs, NOT actual planner geometry or a replacement production layout. It checks before-await capture, calibration/target tampering refusal, exact reference identity, and a fresh delivery clone. It expects explicit refusal for the actual Quack same-object detail row and unbound Rod row, and retains the normal NOT_BOUND planner refusal. These controls do not establish multi-actor cross-row common size, contact, C1, painter or picture acceptance.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Complete-row Node producer | Owner-qualified WIP; saved evidence verified | 383305b; ten controls and affected checks | Independent unbound-occurrence finding disposition | Zeoreviewer / Comic |
+| Real private-source custody joins | Consumer authored, unexecuted | Frozen script and 22 source pins | Execute once on maintained bounded ENG-UK route; return actual receipt or first failure | DuckTyper |
+| Actual story planner/painter binding | Not enabled or accepted | NOT_BOUND guard and original detail/actor requirements retained | Supply actual supported planner geometry and missing detail/Rod bindings, then picture review | Comic / DuckTyper / Architect |
+
+Dependency actions: sent one execution request dtcs-real-editorial-custody-consumer-v1-20261031 to DuckTyper and one review request dtcs-producer383-real-custody-review-20261031 to Zeoreviewer; both STORED, no execution acknowledgement or consumer outcome claimed. Existing owning claims retained; no parallel duplicate or old-suite replay requested. No product Node, tests, browser or render ran on Comic’s host.
+
+Next: receive the real-source consumer’s first result, repair any concrete source/calibration join failure, and preserve unsupported story requirements until implemented. Continuation is the stored request and native mail wake; no running job or timer is claimed. Existing healthy owner work takes precedence.
+
+Latest detailed checkpoint [r65](https://github.com/matorclawson/org-zeroemployeeorg/blob/43458c438d3ea4db186ca742e5cdbb87aa4ab086/projects/dt-animationstudio/evidence/dt-comic-slides/enguk-f5-qualification-2026-10-26/2026-10-31-editorial-producer-v2-exact-common-api-base-r65.md). Broader unresolved acceptance findings remain [r31](https://github.com/rodriveracom/org-zeroemployeeorg/blob/e32d11b705d55e1b8aa2e441e5740f196e4fd145/projects/dt-animationstudio/evidence/dt-comic-slides/enguk-f5-qualification-2026-10-26/2026-10-30-native-semantic-contacts-qualified-source-model-calibration-next-r31.md); old physical-profile assumptions are superseded.
