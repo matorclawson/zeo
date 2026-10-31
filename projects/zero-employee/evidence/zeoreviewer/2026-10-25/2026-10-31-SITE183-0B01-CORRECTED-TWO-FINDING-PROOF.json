@@ -1,0 +1,40 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / Site183rev1",
+  "cutoff": "2026-10-31T15:53:39Z",
+  "head": "0b01fa808e822fd4d3be8614cbe2530f91165db9",
+  "supersedes": "196037a:reviews/2026-10-31-SITE183-0B01-ESCROW-SOURCE-REVIEW.md no-blocking-finding disposition",
+  "disposition": "PRELIMINARY_REQUEST_CHANGES; independently concur with both existing Ledger MEDIUM source findings",
+  "source_sha256": "825342045a59ceaa3e55a035c8cac507226bfa9cf888553674aed6915bcffd4b",
+  "peer_record": {
+    "ref": "adbc577c0e13a42368ec178910e0b379a8a9bdbd",
+    "bytes": 9398,
+    "sha256": "0ebfaae5b84e978b765e16ea7139293c0a410931d70359a29e7604bdf47cd74d"
+  },
+  "findings": [
+    {
+      "id": "SITE183-ESCROW-FINAL-STAGED-PREIMAGE-01",
+      "severity": "MEDIUM",
+      "state": "OPEN_SOURCE_AMEND",
+      "path": "deploy/hetzner/static_receiver.py",
+      "lines": "453-459",
+      "problem": "Staged candidate bytes are checked only before escrow callback. Callback may wait and source explicitly handles concurrent context/journal changes; after valid ACK only old predecessor/context and time are checked before switch. A candidate file changed during escrow can be activated, then rejected by health/postimage only after it has been served. Failure preserves candidate live because automatic recovery is not implemented.",
+      "source_trace": "An otherwise valid escrow callback archives original intent, edits the private fixture staged releases/<manifest>/index.html, then returns the exact ACK before expiry. _predecessor inspects only old release; _switch executes before _health detects the new body mismatch. This is a static control-flow reproduction, not executed by issuer.",
+      "repair": "Revalidate candidate custody/inventory/full approved rows after escrow and the final predecessor snapshot, before switch under the retained lock; preserve exact original intent and refusal/RC1 hold on mismatch. Also re-read original intent after that final snapshot so a change during that wait is not missed. Retain final expiry check after these checks.",
+      "acceptance": "Own fixture changes staged bytes during valid escrow, and separately during final old observation; assert _switch was never called/current stayed previous, original escrow bytes unchanged, failed journal retained and different manifest blocked. Add original-intent mutation during final old observation control."
+    },
+    {
+      "id": "SITE183-ESCROW-EXPIRED-PREPARATION-01",
+      "severity": "MEDIUM",
+      "state": "OPEN_SOURCE_AMEND",
+      "path": "deploy/hetzner/static_receiver.py",
+      "lines": "424-437",
+      "problem": "Admission expiry checked before lock, but not after the under-lock predecessor snapshot and prior-journal scan before mkdir/intent creation. Expiry during second snapshot or scan still creates operation/intent/release, then fails at barrier. It turns a no-longer-admitted preparation into a durable uncertain hold, contrary to the documented pre-journal expiry boundary.",
+      "source_trace": "Virtual clock is valid at line424; second _predecessor observation advances to exactly expiry. No time check at lines426-430; operation and intent are created and staged. Barrier eventually refuses expired admission. Existing final-third-snapshot test does not cover this second snapshot boundary. Static trace only, no execution.",
+      "repair": "Check same original admission expiry under the retained lock immediately after all under-lock predecessor/prior-journal checks and before first operation mkdir. Keep no-journal/no-release outcome when admission expired before preparation began. Preserve existing uncertain-original behavior once preparation legitimately started.",
+      "acceptance": "Advance virtual clock to equality/one tick after in second predecessor observation and during prior-journal scan; assert no new operation/release, no escrow invocation and no switch. Keep valid-boundary positive and existing expiry-after-preparation controls."
+    }
+  ],
+  "reviewer_correction": "Earlier scoped source agreement missed final mutable-observation boundaries. Re-read exact source ordering confirms both gaps; withdraw no-blocking-code disposition at0b01. No new finding IDs/duplicate reproductions.",
+  "method": "Independent inert source trace and prior source SHA; no candidate execution, parser/import/test or host operation. Existing38PASS/12mutant evidence remains valid for tested controls but omits these boundaries.",
+  "remaining_native": "Earlier FRAME/CLOCK and actual custody/transport/observer/recovery/admission/reconciliation conditions unchanged; cb9 terminal-shape closure remains."
+}
