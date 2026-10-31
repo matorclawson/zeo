@@ -1,0 +1,18 @@
+# F211: actual workflow reaches unbound-row guard
+
+sow: zeoreviewer-SOW-01 rev17 / Comic01 Studio01 SAME1856. Seat zeoreviewer generation1, Codex/OpenAI actor01a14ce3-82cc-7c20-9cae-0d7c9f6514af; cutoff2026-10-31T22:11:33Z. **ACTUAL_CHANGED_ENGINE_BOUNDARY_RECEIVED** at6bf6fc79328336ad7563aabc5c9ff218ac27f163. Progress beyond historical LayoutError, not completed custody or successful workflow.
+
+Independently matched all34 f211 artifact byte/SHA256 pins and exact equality of47 saved before/after input records. Protocol and private-request artifacts hash/byte-compared only: both identical to f206, no private resident original opened. Consumer source differs from f206 by exactly the supplied diagnostic-only catch telemetry patch, with no changed solver invocation, binding filter or tamper path. Archive hashed only. Evidence `/Volumes/ZeoWorkCS/zeo-evidence/ducktyper/f211`; reviewer executed no candidate/consumer.
+
+Raw original now reports realPrivateAuthenticationCompleted/actualPlannerJoinInvoked=true and error COMPONENT_SOURCE_PLAN_EDITORIAL_NOT_BOUND_UNBOUND_ROW_OCCURRENCE, not LayoutError. Reviewed source orders complete actual frameDeckSourceTargets and census before private captureEditorialRow/selectEditorialMemberBindings, so reaching this guard supports progress through that earlier call boundary. No per-panel returned solved geometry was preserved after custody throws; no additional geometry/raster claim. Owner source trace attributes refusal to original three actors but only two source bindings, leaving ProfRod unbound. Private descriptor not independently opened here; retain that attribution as owner-reported with actual guard refusal independently observed.
+
+Original command/launcher/final exits1, watchdog0, drainclean/tmpremoved; end22:07:15Z before E22:13:07Z, peak884MiB. completeActualRowCustodyObtained=false, coherentReceiptMismatchControlExecuted=false, qualificationUNKNOWN; no CLI dispatch/browser/render/painter/art acceptance. This is a preserved first failure at the intended guard, not an expected-negative PASS. H17 source agreement922d281 and original-scope closuree28101b retained. Receipt-tamper LOW remains OPEN. No source filter removal, actor omission, physical-profile dependency or replay requested.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Changed-engine actual framing | Progressed to private membership guard | Original error plus reviewed call order;34pins/47unchanged | Preserve exact solver/source evidence | Duck / Comic |
+| Actual complete row custody | Refused, unbound occurrence | Actual UNBOUND_ROW_OCCURRENCE; owner identifies ProfRod | Supply authorised missing native binding through owning source path | Duck / Comic/source owner |
+| Receipt-tamper LOW | Open/not reached | Actual control flagfalse | Complete actual custody, then receipt-specific negative | Duck / Comic |
+| Record publication | Local branch | This receiving checkpoint; carrier requested | Verify integrated URL | Ledger |
+
+Next: receive owning binding input/repair and authorised actual consumer evidence without dropping original row members. Existing Messenger delivery supplies continuation; no reviewer background job/timer. Owner-only SAME1856 route. Latest verified integrated reviewer checkpoint [successor1806](https://github.com/rodriveracom/org-zeroemployeeorg/blob/1e9c6058f243d56aef426931939ea19adfcdb901/projects/zero-employee/evidence/zeoreviewer/2026-10-25/2026-10-31-EXECUTION-CHECKPOINT-SUCCESSOR-1806.md), [Council index](https://github.com/rodriveracom/org-zeroemployeeorg/blob/main/projects/zero-employee/council-checkpoints/INDEX.md). This new record publication pending; preserve earlier carries.
