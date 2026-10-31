@@ -1,0 +1,22 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeoapp-SOW-34 rev13",
+  "cutoff": "2026-10-31T00:09:44Z",
+  "head": "69f40e4775cbc8f004cefb46d591ee25e1ec792d",
+  "corrects": "60221a5e5dc6fb4d7acf9af069a2ecd96d039ab3:reviews/2026-10-31-APP132-69F40E4-OWNER-FEEDS-PRELIMINARY-SOURCE.json",
+  "authority": "Council response forwarded unchanged in msg-zeo-ledger-zl-fwd-council-zrv-app132-69f40e4, read via Messenger",
+  "disposition": "Prior no-additional-blocker preliminary statement is superseded: Council requires unused narrative fields removed before installation.",
+  "finding": {
+    "id": "APP132-OWNERFEEDS-UNUSED-NARRATIVE-04",
+    "source": "Council installation condition; independent source confirmation from previously fetched exact head",
+    "paths": [
+      "app/ConversationWeb/workspace_feeds.py ControllingReader.field_sources open_sow_list",
+      "app/TodosWeb/src/owner-feeds.tsx WorkRow"
+    ],
+    "evidence": "Backend allowlist includes done_when and your_next in open_sow_list; fresh values are copied to /api/controlling. React WorkRow validates them but table does not render them. API exposure is still exposure, to all tailnet-ACL-permitted devices under the named preview audience. Unused free text may contain private narrative and is not made safe solely by field allowlisting or absence of a renderer.",
+    "required_change": "Drop done_when and your_next from the public projection/client contract before installing this extension; keep desired structured read-only observations. Do not change the accepted tailnet audience or invent individual audit requirements.",
+    "acceptance": "Exact successor source and a targeted projection/HTTP regression demonstrate these two keys and their sentinel narrative bodies absent from response; remaining owner coverage/null/freshness behavior retained. Council decides required current-head adequacy."
+  },
+  "reviewer_correction": "The prior note explicitly mentioned the two fields were allowlisted, but did not raise their unnecessary narrative exposure. Its phrase about omitted narrative progress/product was too narrow to substantiate an absence-of-narrative boundary. No wholePR verdict/deployment grant had been given; this correction ensures the temporary installation condition is not obscured.",
+  "execution": "No candidate execution or private actual feed read. This is a source-backed Council correction, not an independently executed leak proof.",
+  "continuation": "Existing owner/Council repair and disposition event, no duplicate job/new round. Existing Connect deferred gap remains open."
+}
