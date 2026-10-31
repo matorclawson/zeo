@@ -1,0 +1,36 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / Site183rev1 SAMEPR7",
+  "cutoff": "2026-10-31T15:45:00Z",
+  "head": "f8e42b81cc5e1225e367814412afbf6b232edfbb",
+  "source_url": "https://github.com/rodriveracom/zeo-site/blob/f8e42b81cc5e1225e367814412afbf6b232edfbb/docs/NATIVE-STATIC-RECEIVER-PROPOSAL.md",
+  "source": {
+    "bytes": 14233,
+    "sha256": "25a0d6fa455e3ba8f84a634852f21eb4b999e2b151963fbc45002a69d6c0124f"
+  },
+  "changed_paths": [
+    "docs/NATIVE-STATIC-RECEIVER-PROPOSAL.md",
+    "docs/STATIC-RECEIVER-PROPOSAL.md"
+  ],
+  "disposition": "PRELIMINARY_DESIGN_AMEND; protocol clarifications before seam implementation, not wholecase Council/native approval",
+  "findings": [
+    {
+      "id": "SITE183-NATIVE-FRAME-01",
+      "severity": "MEDIUM_DESIGN",
+      "location": "Admission exchange steps1,3,4,6",
+      "detail": "Length framing is explicit only for initial packet. PREPARED/ESCROW_ACK/results are bounded JSON but frame completion, trailing/duplicate handling, terminal close and sender-role/type sequencing are not explicitly specified. EOF is also a recovery trigger, so it cannot ambiguously serve as ordinary ACK message delimiter.",
+      "acceptance": "Define exact bounded length framing for every message, UTF8/strict JSON/type/schema checks and permitted one-original state sequence. State half-close versus disconnect semantics, incomplete/extra/duplicate/wrong-role refusal with no switch, absolute frame deadlines, and terminal closure/result-escrow behaviour."
+    },
+    {
+      "id": "SITE183-NATIVE-CLOCK-01",
+      "severity": "MEDIUM_DESIGN",
+      "location": "Deadline/disconnect section and admission exchange5",
+      "detail": "Controller and adapter agree a monotonic operation deadline but cross-host monotonic epochs are not interchangeable; no exact duration/deadline derivation or clock ownership is specified.",
+      "acceptance": "Adapter records local monotonic T0 and immutable bounded phase/whole deadlines from trusted admission, with budget for observation/recovery/terminal return. Controller uses its own local clock/relative negotiated budget; no numeric cross-host monotonic comparison or budget reset afterACK/reconnect. Define trusted wall-expiry handling and delayed/mismatched-clock/fault tests."
+    }
+  ],
+  "fresh_native_facts_held_by_reviewer": [
+
+  ],
+  "historical_inputs": "Proposal reports past custodianPython3.14.4 and Site182paths; these remain attributed historical discovery anchors, not fresh metadata/profile approval. Exact mergedpacket/parser and sourcecb9/204 are established source facts, not native host facts.",
+  "constraints": "No candidate/native/profile/host/key/parser/test execution; full source proposal and link delta read as inert text. Prepare/escrow barrier and synchronous guarded original recovery are design only; first no-host-entry seam can advance incorporating corrections, no new general permission/Council campaign."
+}
