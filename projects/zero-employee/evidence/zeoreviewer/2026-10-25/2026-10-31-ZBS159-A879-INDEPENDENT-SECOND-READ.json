@@ -1,0 +1,69 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "request": "msg-zeocouncil-zc-second-read-zbs159-a8797268",
+  "request_scope": "zbs-SOW-142 independentsecondvendorread; Codex/OpenAI, author+firstreaderClaude perCouncil",
+  "head": "a879726884212034e51a19a2712855c8c5053db9",
+  "source_url": "https://github.com/rodriveracom/dt-broadcastingstudio/commit/a879726884212034e51a19a2712855c8c5053db9",
+  "disposition": "REQUEST_CHANGES",
+  "source": [
+    {
+      "path": "server/live.ts",
+      "git_blob": "62bbc6a3716f1f11757cb569f283c0a0a057fc2a",
+      "bytes": 30237,
+      "sha256": "b311411b911f721fed04eb717cb7915ee42a355247f261e6012f7a528d8bc7c5"
+    },
+    {
+      "path": "src/components/director/Director.tsx",
+      "git_blob": "8de9c39be40df000135f66f5dcbcb9a61feb9cdc",
+      "bytes": 29560,
+      "sha256": "a494d270c2b2a762cfa86662764447f9cec8afed3175dd9caad63b9d9e64a2de"
+    },
+    {
+      "path": "src/lib/live-model.test.ts",
+      "git_blob": "898045eba330aec77492a1fca4194a5a2299e353",
+      "bytes": 35953,
+      "sha256": "c07b38a6c8334312dd16dea7459d94f1e28278005aa7169120f33ecf40b859b3"
+    },
+    {
+      "path": "src/lib/live-model.ts",
+      "git_blob": "923394a45eb4494d03742ac3795b0ae0d3549434",
+      "bytes": 38383,
+      "sha256": "edfa35daeb4edef3e82062cdad3d30a4dd5a5d0255fbea38825c79f694f86438"
+    }
+  ],
+  "context": [
+    {
+      "path": "server/ecamm.ts",
+      "bytes": 29823,
+      "sha256": "bacfb89b0ffe08c885386b8223098c16f1c6231d694c332f07cd41f2397c4e14"
+    },
+    {
+      "path": "server/rec-gate.ts",
+      "bytes": 4013,
+      "sha256": "2b9c79de5f7f4d155666399d1466347fa7a2761f9e26c6a6cc833e60a8e66e63"
+    }
+  ],
+  "findings": [
+    {
+      "id": "ZBS159-DELAYED-END-FINISH-01",
+      "severity": "MEDIUM",
+      "path": "server/live.ts:233; server/ecamm.ts:record/tick",
+      "problem": "Finish occurs only immediately after ecamm.record returns. record polls12x250ms then returns lateststatus even iflabel unchanged. endsTake deliberatelyfalse while recording/streaming. Later5s Ecamm tick publishes status throughlive callback that onlysendsSSE, neverappliesfinish. A successfuldelayedEnd/Stop can thereforekeependedAtnull indefinitely and idleloadpromptstillasksLIVE, reproducingthetargetproblem.",
+      "trace": "Live streamA withliveAt set/endedAtnull. End click succeeds butEcammreportsstreaming for3s, recordreturnsstreaming, endsTakefalse. Nexttickreportsstream-ready/off, callbackbroadcastsonly; endedAtnull. asksYouAreLive trueonceidle. No actualhostincident orcandidateexecutionclaimed.",
+      "repair": "Retain pendingend/stop intent scopedtocurrentepisode/take and reconcilewhenEcamm subsequentlyconfirmsinactive, or implementboundedcompletion acknowledgment with explicit retry-safe pendingstate. Do not prematurelyfinishwhileactive orapplylatecompletiontonewepisode/take. PreserveunchangedliveAt/arrows.",
+      "acceptance": "Integration/control test stubcommandreturnsactive aftersuccessfulclick thenlaterpublishesinactive; finishexactlyoncefororiginaltake, loadpromptquiet, arrows/card/clock unchanged. Retainstillactive/no-opStop-onstream negatives; latecompletionafternewtake/loadmustnotfinishthenewtake."
+    },
+    {
+      "id": "ZBS159-EXTERNAL-ACTIVE-WITHOUT-LIVEAT-01",
+      "severity": "MEDIUM",
+      "path": "src/lib/live-model.ts:asksYouAreLive; live-model.test.ts newprompttest",
+      "problem": "Return !!liveAt && (...activeEcamm...) preventsEcammactive statefromraisingconfirmationwheneverliveAtnull. A first/unstartedstudio sessionwhileEcammrecording/streaming externally canloadanother_episodeandcleargraphicswithoutwarning. The new test explicitlyexpectsfalsefornull_liveAt+recording, contrarytoPRclaimed Ecammactiveoverride/externalstartprotection.",
+      "trace": "s={liveAt:null,endedAt:null}, Ecammrec=recording orstreaming; asksYouAreLivefalse, DirectorloadEpisode(id,true) bypassesconfirmation andposts episode load. Stream/record canbeindependentofstudioadvance/restart.",
+      "repair": "IfactualEcammrecording/streaming mustwarn asstated, makeitindependentofliveAt; retainliveAt&&!endedAt forstudiofallback. IfArchitect intends narrowerpolicy, obtainexplicitscoperuling ratherthanclaimall externalstartsprotected.",
+      "acceptance": "Bothrecording+streaming withnull_liveAt ask; idle/no_liveAt quiet; endedidle quiet; ended+active asks; existingclock/arrows/gatecontrols retained."
+    }
+  ],
+  "independence": "NoCouncil priorreviewrecordsread. Full4pathdiff/newtests plusaffectedDirector/server/Ecammqueuepoll/recgatecontextread. All4officialposts+2contextposts pinned. No candidate import/parser/compiler/test/lint/browser/Ecammcontrol/networklisten/hostaction.",
+  "qualification": "PRbody reports56targetedpasses andolderb738fullgate504passes; exacta879fullgate notprovidedinthe request/body. These are ownerreported, no ownexecution/newtestrepro/gateadoption inferred. Do not transfer oldgate tohead. Staticfindings standalone.",
+  "routing": "Council owns sourcecase/verdict/authorcoordination/priority before Mondayfreeze. Deliver substantivefindings tooriginalCouncilrequest; normalLedgerrecordcarry, no newpermission/campaign/implementation/slot."
+}
