@@ -1,0 +1,287 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "cutoff": "2026-10-31T06:25:51Z",
+  "actor": "01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "repository": "rodriveracom/dt-proofreader",
+  "pr": 10,
+  "head": "1628a23e24ec25bf2e9324704a54d99b8aa748a1",
+  "disposition": "SOURCE_APPROVE_NO_FINDINGS",
+  "closed_finding": "DTPROOF10-PNG-ENCODED-WINDOW-RESOURCE-BOUND-01",
+  "source_pins": [
+    {
+      "path": "docs/background-samples.md",
+      "bytes": 3169,
+      "sha256": "45fbf3880c997883bb8c90c134a996256c69d5e364d057d8768800da2e68a221"
+    },
+    {
+      "path": "src/dt_proofreader/background_checks.py",
+      "bytes": 8392,
+      "sha256": "ca15667e84ca660b864d7703530410f0df42b619a0b9f7a200cb692c9f491bdf"
+    },
+    {
+      "path": "tests/test_background_checks.py",
+      "bytes": 9332,
+      "sha256": "ae13733595ddbb48dfbf7550d4aea9e8412097018e1294679fc945f80ba598c9"
+    }
+  ],
+  "review": "Fixed implementation ceilings: encoded PNG64MiB before parsing; chunk16MiB, aggregate IDAT48MiB and count1024 before payload slicing/CRC/accumulation; incremental CRC avoids concatenation. Windows256 maximum before either decode or pairwise overlap; exact dict cardinality before set copying; coordinates individually bounded before addition. Existing16M decoded-pixel/decompression bounds remain. Six small-cap regressions cover early refusal before CRC/decode/key-set work and at-boundary positives. No additional source finding identified in bounded three-file successor.",
+  "evidence": "Immutable owner report/log/history at e325986fb1fdd1831d0e989b5335970f0ab0ea57 independently downloaded/read/hashed. Saved full log reports99 tests OK, Ruff19files and mypy10sourcefiles pass. Saved history binds exact implementation SHA and head: one historical rejection caught, two retained repairs mechanically match1536pixels; zero whole-work human-approved positives. Network-denied execution is owner reported; reviewer did not run it. Source/applicability authenticated=false and complete_brand_gate=false preserved.",
+  "limits": "Static source/records review only; no candidate code import/execution, decoder/parser/test/build/browser/native job, font/image/SVG inspection or publication/install/merge grant. Formal Architect signature/authorized owning merge still required.",
+  "continuation": "Existing owner/Architect Messenger completion event; no reviewer job or registered wake.",
+  "owner_pins": [
+    {
+      "path": "projects/dt-proofreader/evidence/delivery-20261031/background-checker-first-increment.md",
+      "bytes": 8481,
+      "sha256": "c8e457c53f42dcd2c68c70cf5988c2176edbc438e97f1511327463e4706befcd"
+    },
+    {
+      "path": "projects/dt-proofreader/evidence/delivery-20261031/background-resource-verify.log",
+      "bytes": 15467,
+      "sha256": "8c6b0531a7592a6e3d72ef023369bc961c6e32277e5e7e77988255e7b8e76659"
+    },
+    {
+      "path": "projects/dt-proofreader/evidence/delivery-20261031/background-resource-history-run.json",
+      "bytes": 7410,
+      "sha256": "b527a04fa1c997b9ef992aed6348cf40a98f1bc44bc37b19e874db84738b305b"
+    }
+  ],
+  "history_result": {
+    "sow": "dt-proofreader-SOW-01",
+    "cutoff": "2026-10-31T06:21:22Z",
+    "historical_rejections_caught": 1,
+    "historical_rejections_exercised": 1,
+    "repaired_examples_matching_samples": 2,
+    "human_approved_positive_examples": 0,
+    "results": [
+      {
+        "case": "operator-rejected-first-background",
+        "path": "/Volumes/ZeoWorkCS/dt-brandedimage-maintainer/evidence/matrix-shapes-first-proof/matrix-shapes-candidate-unapproved.png",
+        "expected_subset": "BACKGROUND_SAMPLE_MISMATCH",
+        "actual": {
+          "status": "BACKGROUND_SAMPLE_MISMATCH",
+          "complete_brand_gate": false,
+          "candidate_sha256": "469768ba7ceb9d483f224239949652168ee32f9a62fb5b05e45445ed43c8f7d7",
+          "reference_sha256": "0d5782467bfb1a48a38e71ed3f5d5c5c174cb0ed08c044d72807d16ba6aebb3a",
+          "dimensions": [
+            1600,
+            1000
+          ],
+          "sampled_pixels": 1536,
+          "observations": [
+            {
+              "x": 20,
+              "y": 270,
+              "width": 16,
+              "height": 16,
+              "max_channel_difference": 7,
+              "absolute_difference": 1492,
+              "changed_pixels": 256
+            },
+            {
+              "x": 770,
+              "y": 270,
+              "width": 16,
+              "height": 16,
+              "max_channel_difference": 12,
+              "absolute_difference": 4871,
+              "changed_pixels": 256
+            },
+            {
+              "x": 20,
+              "y": 680,
+              "width": 16,
+              "height": 16,
+              "max_channel_difference": 9,
+              "absolute_difference": 3116,
+              "changed_pixels": 256
+            },
+            {
+              "x": 1520,
+              "y": 480,
+              "width": 16,
+              "height": 16,
+              "max_channel_difference": 9,
+              "absolute_difference": 1966,
+              "changed_pixels": 256
+            },
+            {
+              "x": 780,
+              "y": 800,
+              "width": 16,
+              "height": 16,
+              "max_channel_difference": 8,
+              "absolute_difference": 2416,
+              "changed_pixels": 253
+            },
+            {
+              "x": 1490,
+              "y": 930,
+              "width": 16,
+              "height": 16,
+              "max_channel_difference": 16,
+              "absolute_difference": 6392,
+              "changed_pixels": 256
+            }
+          ],
+          "reference_and_unpainted_scope_authenticated": false,
+          "scope": "Exact opaque decoded RGB equality in caller-selected windows only"
+        }
+      },
+      {
+        "case": "revision2",
+        "path": "/Volumes/ZeoWorkCS/dt-brandedimage-maintainer/evidence/matrix-shapes-first-proof/revision-2-site-chalk/matrix-shapes-candidate-unapproved.png",
+        "expected_subset": "BACKGROUND_SAMPLES_MATCH",
+        "actual": {
+          "status": "BACKGROUND_SAMPLES_MATCH",
+          "complete_brand_gate": false,
+          "candidate_sha256": "74936375feb79052fc02966f32f97aa332ed40edeede76693c79823b16537b32",
+          "reference_sha256": "0d5782467bfb1a48a38e71ed3f5d5c5c174cb0ed08c044d72807d16ba6aebb3a",
+          "dimensions": [
+            1600,
+            1000
+          ],
+          "sampled_pixels": 1536,
+          "observations": [
+            {
+              "x": 20,
+              "y": 270,
+              "width": 16,
+              "height": 16,
+              "max_channel_difference": 0,
+              "absolute_difference": 0,
+              "changed_pixels": 0
+            },
+            {
+              "x": 770,
+              "y": 270,
+              "width": 16,
+              "height": 16,
+              "max_channel_difference": 0,
+              "absolute_difference": 0,
+              "changed_pixels": 0
+            },
+            {
+              "x": 20,
+              "y": 680,
+              "width": 16,
+              "height": 16,
+              "max_channel_difference": 0,
+              "absolute_difference": 0,
+              "changed_pixels": 0
+            },
+            {
+              "x": 1520,
+              "y": 480,
+              "width": 16,
+              "height": 16,
+              "max_channel_difference": 0,
+              "absolute_difference": 0,
+              "changed_pixels": 0
+            },
+            {
+              "x": 780,
+              "y": 800,
+              "width": 16,
+              "height": 16,
+              "max_channel_difference": 0,
+              "absolute_difference": 0,
+              "changed_pixels": 0
+            },
+            {
+              "x": 1490,
+              "y": 930,
+              "width": 16,
+              "height": 16,
+              "max_channel_difference": 0,
+              "absolute_difference": 0,
+              "changed_pixels": 0
+            }
+          ],
+          "reference_and_unpainted_scope_authenticated": false,
+          "scope": "Exact opaque decoded RGB equality in caller-selected windows only"
+        }
+      },
+      {
+        "case": "revision3",
+        "path": "/Volumes/ZeoWorkCS/dt-brandedimage-maintainer/evidence/matrix-shapes-first-proof/revision-3-site-strokes-mark/matrix-shapes-candidate-unapproved.png",
+        "expected_subset": "BACKGROUND_SAMPLES_MATCH",
+        "actual": {
+          "status": "BACKGROUND_SAMPLES_MATCH",
+          "complete_brand_gate": false,
+          "candidate_sha256": "0c915d7f0dafb68757b090352fcd9de99f11c6a69eab1f60faee64baaf897c7a",
+          "reference_sha256": "0d5782467bfb1a48a38e71ed3f5d5c5c174cb0ed08c044d72807d16ba6aebb3a",
+          "dimensions": [
+            1600,
+            1000
+          ],
+          "sampled_pixels": 1536,
+          "observations": [
+            {
+              "x": 20,
+              "y": 270,
+              "width": 16,
+              "height": 16,
+              "max_channel_difference": 0,
+              "absolute_difference": 0,
+              "changed_pixels": 0
+            },
+            {
+              "x": 770,
+              "y": 270,
+              "width": 16,
+              "height": 16,
+              "max_channel_difference": 0,
+              "absolute_difference": 0,
+              "changed_pixels": 0
+            },
+            {
+              "x": 20,
+              "y": 680,
+              "width": 16,
+              "height": 16,
+              "max_channel_difference": 0,
+              "absolute_difference": 0,
+              "changed_pixels": 0
+            },
+            {
+              "x": 1520,
+              "y": 480,
+              "width": 16,
+              "height": 16,
+              "max_channel_difference": 0,
+              "absolute_difference": 0,
+              "changed_pixels": 0
+            },
+            {
+              "x": 780,
+              "y": 800,
+              "width": 16,
+              "height": 16,
+              "max_channel_difference": 0,
+              "absolute_difference": 0,
+              "changed_pixels": 0
+            },
+            {
+              "x": 1490,
+              "y": 930,
+              "width": 16,
+              "height": 16,
+              "max_channel_difference": 0,
+              "absolute_difference": 0,
+              "changed_pixels": 0
+            }
+          ],
+          "reference_and_unpainted_scope_authenticated": false,
+          "scope": "Exact opaque decoded RGB equality in caller-selected windows only"
+        }
+      }
+    ],
+    "limits": [
+      "Six known unpainted windows cover1536pixels only; source/recipe/provenance/approval admission not authenticated by API",
+      "Repaired matches are bounded mechanical positives, not human-approved whole works",
+      "No font payload, renderer or full verdict"
+    ],
+    "implementation_commit": "1628a23e24ec25bf2e9324704a54d99b8aa748a1",
+    "implementation_sha256": "ca15667e84ca660b864d7703530410f0df42b619a0b9f7a200cb692c9f491bdf"
+  }
+}
