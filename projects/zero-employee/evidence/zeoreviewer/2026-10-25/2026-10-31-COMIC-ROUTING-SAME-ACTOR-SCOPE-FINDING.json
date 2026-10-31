@@ -1,0 +1,71 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "disposition": "REQUEST_CHANGES",
+  "finding": {
+    "id": "COMIC-SOURCE-PLAN-SAME-ACTOR-SCOPE-SWAP-01",
+    "severity": "MEDIUM",
+    "path": "packages/comic-slides/src/node/foundationsComponentPlan.ts",
+    "boundary": "validateDeliveredProtocol / referenceAt / materializeSlide",
+    "trace": "Captured slide1 contains bound panel0 Mator/default occurrence A and distinct unbound panel2 Mator/default occurrence B (different narrative/dialogue/panel context). Swap those two whole delivered panels, keeping slideid/count and characterindex0. validateBindings still sees the same Mator/default at bound0, before/after panelcounts match; validateDeliveredProtocol passes. MaterializeSlide again tests actor/legacyfields only, accepts unchanged authenticated planned map, emits the bound frame at deliveredpanel0 nowB; originalA nowpanel2 stayslegacy. Previously unbound occurrence silently receives bound native source. Static trace only, not executed.",
+    "why": "Existing proposed moved-scope control swaps Mator withQuack, so character mismatch catches it; it cannot demonstrate refusal of same-actor occurrence drift. Per-panel indices plus actor alone are insufficient occurrence identity under the stated structural-rebinding refusal contract.",
+    "repair": "Bind source occurrence to stable original panel/character identity or a captured semantic/structural fingerprint, allowing only explicitly permitted framing transforms. If transforms cannot preserve identity, refuse or require separately verified explicit mapping; do not infer from matching actor/index. Apply validation to whole bound scope before planning/materialization, including same-actor bound/unbound swaps, without turning cover insertion into global source override.",
+    "acceptance": "New same-actor bound/unbound distinct-panel swap and same-actor moved-character controls must refuse before emitting request, while prepended unboundcover stableid routing and genuine framing updates remain accepted; preserve other-panel legacy isolation and existing missing/duplicate/split controls."
+  },
+  "packet": {
+    "source.patch": [
+      7749,
+      "1d9488130066b1952466483c326124ed9c5aedfc0f023863e6a8ef49a64ac46b"
+    ],
+    "MANIFEST.json": [
+      1291,
+      "69d521c24b6836526b348874b505a8f9d8f9235d261478cfd67193ae5f200c19"
+    ],
+    "scope-probe.mts": [
+      5666,
+      "0d8ddcd16ef85a9befc86b369b09755d2e053d2a5aa220f45783068663757c3a"
+    ],
+    "INPUT-PINS.json": [
+      3608,
+      "59102e14af99ccf3e0cdb78ce392a7ed939a47338ea92ae0a2172fa37d28bb4d"
+    ]
+  },
+  "manifest": {
+    "base": "4453f3eab8af28ba28853c9792136dd1f0926985",
+    "files": [
+      {
+        "path": "packages/comic-slides/src/compositions/helpers/figureFraming.ts",
+        "preimage": {
+          "bytes": 3497,
+          "sha256": "03b62fc450e208a71b98191f306575e862775bb1559aa36c898cd8e36e431b7c"
+        },
+        "postimage": {
+          "bytes": 4370,
+          "sha256": "db772d01b465c6883a65edf248b9577d61fbe13bb2c8c82c7a6a16b31f18df65"
+        }
+      },
+      {
+        "path": "packages/comic-slides/src/node/foundationsComponentPlan.ts",
+        "preimage": {
+          "bytes": 10956,
+          "sha256": "25fe9bc30505c3d2ca3ffa08f6e41c1275a597113c397109c8376863848c8a73"
+        },
+        "postimage": {
+          "bytes": 12205,
+          "sha256": "9852803065a161914058319edaf1cefc20972a6beb3dc7646a28fb9a0f39d7ad"
+        }
+      },
+      {
+        "path": "packages/comic-slides/src/compositions/helpers/figureFraming.sourcePlan.test.ts",
+        "preimage": null,
+        "postimage": {
+          "bytes": 2322,
+          "sha256": "acaad97b6522382660ab615920c4199828ce953773d988d09806f240eaf9f5c9"
+        }
+      }
+    ],
+    "scope": "Actual frameDeck consumer per-panel resolver, Node stable slide-id/cover-offset handling, focused source-scope tests; no C3/covers/CLI wiring or render-gate change",
+    "status": "AUTHORED_UNEXECUTED"
+  },
+  "verification": "Full3pathpatch, wholefigureFramingpost andscopeprobe read;4packetpins/5localprepostpins matched;both official4453preimages fullbytes match. No product execution or privatepayloadread.",
+  "other_scope": "Stable slide-id coveroffset routing and undefined resolver legacy path read coherent; invalidnull/arraymap refuses. Actual frameDeck calls resolver before computePlacements. Newtests/probe authoredUNEXECUTED; no prior445qualification transfer. Browserplanning/C3/covers/CLI stillunwired; no render/MODEL/art/fullgate acceptance."
+}
