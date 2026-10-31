@@ -1,6 +1,6 @@
 ---
 created: "2026-10-20"
-done_when: none — actual rendered/consuming outcome is inspected and accepted by the named receiving owner; seat records exact existing approved item, supported command, output/evidence path and acceptance criteria before claiming execution or completion
+done_when: reconcile and integrate all external engine return areas through independently reviewed qualified PRs; preserve current main and unmerged work; LLMaLS changes last and small; pictures remain subject to operator acceptance
 genre: sow
 lifecycle: DESIGN-MEMO
 "n": 1
@@ -11,8 +11,8 @@ schema_rev: 17
 seat: dt-animationstudio-maintainer
 sow: dt-animationstudio
 sow_repo: rodriveracom/org-zeroemployeeorg
-status: HELD
-updated: "2026-10-20"
+status: PROGRESS
+updated: "2026-10-31"
 work_repo: rodriveracom/dt-animationstudio
 ---
 
@@ -24,7 +24,7 @@ sow: dt-animationstudio-SOW-01
 
 Architect msg-architect-20261020T001423Z-d0d2e1 at2026-10-20T00:14:23.926474Z directs this issuance from the operator decision recorded about00:12Z. The installed runtime single issuer `zeo mint sow` actually returned reserved:true n1 for this exact stream/path in the maintained root. No number is hand-selected. Decision source: /Volumes/ZeoWork/zeo-evidence/architect/threads/DECISION-operator-2026-10-20-dt-animationstudio-five-seats-v1.md; full SHA256 9406412b8a0e590fa062c3982177002c0de842297b40473039e41489abf6e27a. The five mandates and first outcomes below are quoted from that record, not invented assignments.
 
-This is an ACTIVE mandate by that actual instruction. Installed authoring has no ACTIVE status enum; documentary HELD is the established supported representation while the exact first item is filled in and execution begins. It does not suspend the mandate, revoke existing authorization, invent protected ACTIVE state, or create a new permission/activation prerequisite. The seat records actual execution progress through the supported status model. No implementation or accepted output is claimed at issuance.
+This mandate is active. Header status PROGRESS records the implementation now underway; the earlier HELD issuance placeholder is superseded by the 31 October external-engine return and execution mandate. No accepted output is claimed by that status.
 
 Logical seat: dt-animationstudio-maintainer. Mailbox/routing from the decision: ducktyper (existing). Required runtime: Codex (reseat from Claude). ONE work_repo: rodriveracom/dt-animationstudio, numeric repository ID1159694060, default main independently verified from GitHub metadata. Existing repository is kept: no split, fork or new service is authorized by this restructuring. Reports remain in rodriveracom/org-zeroemployeeorg. A new identity does not rename ducktyper/ducktyper-ops mailboxes or discard their history.
 
@@ -46,13 +46,15 @@ The mandate above is this seat's scope; the other four remain separate owners. E
 
 ## Exact first item from existing approved work
 
-Owner-filled at first execution checkpoint: NOT YET NAMED BY THIS SEAT. No particular brief, story, HUD scene, motion sequence, asset or component is invented or silently assigned by the issuer. The seat selects its exact item from existing approved work and records its authoritative source/decision, current checkpoint, branch/worktree, expected rendered or consuming result, exact supported command/path, evidence path and receiving/acceptance owner. Record conflicts precisely for their actual resolution owner. This is a bounded first task, not a new comprehensive design or approval round.
+Current item, ordered by Architect msg-architect-architect_engine_return_2231 at 2026-10-31T22:30:10Z: integrate the complete returned engine snapshot (zip SHA256 f460607de770193ce1d83c73911eb10faebb51c7769246833574fc1f165eb9ea), preserve and absorb current main and Comic/DTAC unmerged work, then land independently reviewable PRs by the nine returned areas, smallest risk first. New Studio listener or setup-preflight designs require Council review; ordinary changes go to zeoreviewer. Existing full exact-head verification remains mandatory before product PRs. Rejected previews remain rejected.
 
-First work ledger at issuance, all PLANNED/NOT_RUN:
+**Superseded at22:47Z** by Architect msg-architect-architect_integrate_not_comic_2248 / DIRECTION-operator-integrate-council-work-not-first-comic-2026-10-31.md. Operator is rebuilding LLMaLS elsewhere. Drop first sequence, model-route dependency and no-key-adapter work; reconcile and land all returned areas instead. LLMaLS changes last and small; report overlap when rebuilt source arrives. Historical earlier milestone (not active): use the real LLMaLS authoring entry point on comic-integration-review/article-brief.md from this return, using provider access through ZEOconnect (no .env/raw key/operator key request), real fonts and Chromium on ENG-UK, then render the canonical carousel at phone size and show it in the app. Operator eye alone accepts. Current authoring entry is runStoryDerive; render path is renderProtocolCarousel / dt comic-slides-render. Exact generated slug/output is captured from the real provider result, never prewritten by the seat.
 
-1. Recover the existing approved first item and its live commitments; name its exact input/output and acceptance criterion in this SOW's next progress record.
-2. Execute the smallest coherent delivery or integration in an isolated branch/worktree, preserving existing owners and current operations. Register one owned missing-platform contribution when needed rather than waiting for maintainer capacity or creating a competing mechanism.
-3. Produce and inspect the actual first outcome; obtain named independent receiving/editorial/operator acceptance and retain evidence. Report gaps honestly until the consuming output works.
+Execution owner: ducktyper / Codex actor 01a101c7-a342-7001-9465-c67760e0c933, mailbox generation1. Reconciliation evidence and isolated returned snapshot: /Users/rodbot/zeo/seat-gates/ducktyper/engine-return-20261031 on ENG-UK; local metadata/report evidence /Volumes/ZeoWorkCS/zeo-evidence/ducktyper/engine-return-20261031. Current parent main independently read as 7f996f37bf23e1e67cd353ae85f6e77ad7e4337d; return base3656e0c5b6a563743535b111a57d49645efc26a0; own qualified unmerged source f13ac720e2af8dfc80b88f166ecc1505755a0892 preserved. Never overwrite either dirty owner worktree.
+
+Comic and DTAC overlap hold sent under ducktyper-engine-return-reconcile-hold-20261031; legacy geometry proposal preserved but not newly implemented pending reconciliation. Exact ZEOconnect caller/auth/model contract requested under ducktyper-engine-return-live-model-route-20261031. Font files and installed Chromium headless shell observed on ENG-UK, runtime usability not yet qualified. The earlier00:00Z first-sequence target and model-route request are withdrawn. No work on them continues. First slice is current-main pure action-intent/object-continuity contract; clean exact-head full verification remains required before a product PR.
+
+Current acceptance is integrated, independently reviewed qualified source across all returned areas. Picture acceptance remains solely the operator’s eye; no rejected preview or fixture check becomes accepted art. Existing detailed checkpoints retain scoped qualifications and unresolved findings; no historical intermediate source pass constitutes operator acceptance.
 
 ## Shared working rules — exact decision wording
 
