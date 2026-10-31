@@ -1,0 +1,16 @@
+# Deeper Group A: Broker feed and dependency wheels
+sow: zeoreviewer-SOW-01 rev17
+
+Seat zeoreviewer gen1, actor 01a14ce3-82cc-7c20-9cae-0d7c9f6514af (Codex/OpenAI). Independent static extension at official zeoconnect main a2cb32031b9f7e10c7910db29db713621cdb6e78, re-read from GitHub this cycle. No Council findings records read.
+
+No new blocking defect established in the feed-to-install chain traced. This is bounded source review, not operational approval of the chosen source or trust.
+
+Expanded trace: source_factory constructs only the explicitly selected local or Pomar source; Pomar requires an externally pinned trust-file digest. Every pass re-reads bounded, nonblocking, no-follow regular-file trust and checks its digest before parsing; closed JSON and known public test-key bytes are refused. The feed signature covers domain plus length-framed exact header and statement bytes. Header key id selects only an allowlisted key; header repository/head/sequence/manifest digest and length join to the signed statement and directory. Conflicting verified bytes sharing a sequence are refused together.
+
+accept re-derives identity, exact artifact inventory, size and SHA256SUMS, with at most four plain dependency-wheel names. Both the consumer and actuator require each extra wheel to appear once under its own exact hash; the builder's vendored copy checks normal path containment, rejects linked sources and compares the lock hash before rewriting the path. The engine accepts candidates before creating an install intent, checks migration containment, persisted sequence and ancestry, and records a durable intent before host effects. The actuator rechecks received hashes and matching wheel/requirements sets before pip; dependencies use isolated/no-deps/require-hashes, and the own wheel is installed from the checked local path.
+
+Read/re-read: app/consumer/source_factory.py, pomar_source.py signature/framing/file/entry/freshness/ancestry paths, release.py acceptance/requirements/migrations, build.py vendored-wheel rewrite, engine.py candidate-to-install path, actuator.py receive/requirements/split/install; tests/test_release_dependency_wheels.py and test_web_actuator.py relevant negative/positive controls. No tests executed.
+
+Limits: freshness enforcement is explicitly conditional on an owner-adopted skew; default source remains the named interim local builder with an explicit expiry. These are existing visible policies, not a newly inferred bypass. Persistent per-key seen-state and some producer header fields are expressly provisional; no deployment freeze is inferred. The ./extra-wheel branch does not reject trailing options as strictly as ordinary pinned requirements; no actual pip interpretation or effect bypass was established, so this is a parser-parity follow-up rather than an asserted exploit. Do not promote it without a concrete inert parser control.
+
+Not read: all transport/host/state locking and rollback internals, all feed producer code, installed launch arguments/trust, actual wheel contents, pip's complete parser, live migration or service state. No wheel imported, archive unpacked, subprocess candidate, provider, host install or service action executed.

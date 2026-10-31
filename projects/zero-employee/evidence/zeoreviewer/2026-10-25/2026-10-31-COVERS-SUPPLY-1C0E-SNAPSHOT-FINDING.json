@@ -1,0 +1,32 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / Comic01 Studio01 SAME1856",
+  "seat": "zeoreviewer",
+  "actor": "01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "state": "REQUEST_CHANGES",
+  "severity": "MEDIUM",
+  "finding": "COVERS-COMPONENT-SNAPSHOT-LOOP-01",
+  "base": "9d2701e992f49715be7dd0f0dbd61eb9bc1f5cf8",
+  "packet": "/Volumes/ZeoWorkCS/dt-comic-slides-maintainer/word-mixer-20261028/covers-component-supply-v1-20261031",
+  "pins": {
+    "patch": {
+      "bytes": 12866,
+      "sha256": "1c0ec4151b6b875addd569954b52b0fc3d4650bb357470fa508f458d6b055ad5"
+    },
+    "manifest": {
+      "bytes": 1607,
+      "sha256": "21d40ffe523289684400f1830f9e04fe7ba4197a44e366b453bad8a8a5749163"
+    },
+    "apply_check": {
+      "bytes": 75,
+      "sha256": "06569bea069d50673e3e8bdb6855e23f25805c2a20017240d405db730b68240f"
+    }
+  },
+  "verification": "All5 supplied postimage byte/fullSHA pins and two supplied preimages match manifest. Both preimages additionally match official full9d270 GitHub blobs. Apply-check0 is saved owner report, not reviewer execution.",
+  "trace": "planProtocolCarousel returns original slides array (render.ts947/1163), passed to repairSlides/frameCharacters1091/1112. componentSourceSupply clones protocol/framing/maps beforeawait. render.ts1208 awaits this helper but1305-1306 still enumerate original mutable slides;1327filename/1332result IDs/1352-1353outro use original. Serialized payload protocol and prepared frames come from captured snapshot, so array count/IDs can diverge without binder detecting an internally consistent captured request.",
+  "counterexample": "Plan slides[cover0,authored1]. A planning callback retains its received slides and queues a microtask that shifts that original array during source materialization await. Captured protocol/frames retain2slides. Loop now runs only original length1, serializes captured request index0/cover0, writes it under current original id1 filename/result and omits captured authored1. No live reproduction performed.",
+  "repair": "Use one captured delivered protocol/slide list after preparation for request enumeration/count/index, payload, filename/result identities, outro numbering and relevant manifest mapping. Preserve legacy omitted-source behavior.",
+  "control": "Pause materialization, mutate the retained ORIGINAL planning slides after capture, then assert actual serialized request list, indices/count/IDs and output associations remain the captured sequence. Extend beyond helper-only snapshot test; synthetic request/media stubs suffice, no actual art/browser needed for the seam.",
+  "other_read": "Type-only transport move/reexport carries no new runtime imports or reconstructed calibration; framing required for component source; guards before/after planning and before materialization propagate. Stopped at concrete failure per request.",
+  "limits": "AUTHORED_UNEXECUTED. No candidate/tests/probe/private inputs/browser/renderer/fullgate executed. Existing9d270 scoped qualification not transferred. CLI source descriptor/normal loader absent; no art/world/adoption grant. No reviewer implementation or slot claim.",
+  "reply": "ans_0afb863a99bfe50f"
+}
