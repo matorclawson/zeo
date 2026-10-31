@@ -1,0 +1,42 @@
+# Explicit source-reference API: four real parity cases pass on ENG-UK
+
+sow: dt-animationstudio-SOW-01 / Comic01 receiving SAME1856, existing ONEPR2259. Seat ducktyper, Codex/OpenAI actor01a101c7-a342-7001-9465-c67760e0c933, mailbox generation1. Evidence cutoff31Oct2026 15:12Z.
+
+One correct Foundations slide1 for the operator remains the goal. This increment supplies and exercises the shared source-reference branch in the maintained component and core staging APIs. It fixes the measured component/core calibration mismatch in four diagnostic cases; the normal production Node/image caller is still unwired. No finished slide, world/contact/art acceptance or full-gate verdict is claimed.
+
+## Action and result
+
+Received Comic's exact four-path patch9513B/SHA25643376352274d8b209e2c6cf08ef91b7cd3ab628420e232792bd4e68e65ff3d09, manifest1247B/1bcae1ad, real-API probe6881B/5ac174ab and eight-source/input pins2720B/0e70c8c8. Static preimages/apply-check and independent receipt-hash reconstruction agreed. The ENG source/input tuple was initially incomplete and was preserved as the actual f155 setup gap.
+
+Architect ans_7a9d2b9ec322b3fd confirmed no maintained input binding existed and authorised copying only exact pinned files into the owned ENG-UK run folder, hashchecked on arrival. Transferred exactly two original-kit JSON files, two f141 packet JSON files and the declaration. Five-file arrival hashes matched. They remain in the owned private run directory outside source Git, never published as assets; no media-folder copy, new download, font conversion or font operation. No input/permission question remains for this exact transfer.
+
+Prepared the smallest coherent source boundary over own committed bdad9ae4: four previously received preparation/projector files, then the four-path consumer patch (seven unique paths). Baseline component, staging, component identity and native track bytes already matched. The explicit component and staging branches call the same uniform projector. The Node head preparer authenticates the declaration/reference; browser-safe identity pins the complete prepared reference. Calibration digest binds declaration, original kit, packet, reference, source-time, actual size and camera. Whole native ink remains separate; legacy mode is retained.
+
+Authenticated every original source pin before formatting. Formatter-first changed only source formatting; recorded both original and witnessed formatted source maps. Fixed authored reference receipt hashes and all private input hashes were left unchanged, not regenerated to make the probe pass.
+
+Actual f156 real maintained-API probe passed2actors ×2placements. Maximum head/mouth projection residuals: Mator0 and0px; Quack5.684341886080802e-14 and2.842170943040401e-14px. Sole grounding, unchanged native whole ink, obstacle growth without recalibration, declaration/reference/packet tamper refusals and plan-sensitive calibration identity also passed. Runtime JS independently matched the two authored reference receipt hashes. Result remains UNKNOWN with modelC1WorldContactArtAccepted=false.
+
+Core and primitive types, strict seven-path lint max-warnings0 and format passed. f156's test filter incorrectly named src/staging.test.ts, so it ran only the seven projection tests. Caught this in the actual log, disclosed it, and retained that receipt without calling it a staging pass. Fresh f158 ran the real packages/core/tests/unit/staging.test.ts: **12 tests PASS** on the unchanged committed source. No repeated parity/type/lint or projection tests. Combined actual targeted coverage is7projection +12staging tests, plus4real API cases.
+
+Saved the coherent seven-path source with the normal commit hook on ENG-UK in f157. Published the returned verified bundle through Architect's authorised usual own Mac WIP path. Source [8173b7ef2d50d94cbba1eefc92d4b549900eb898](https://github.com/matorclawson/dt-animationstudio/commit/8173b7ef2d50d94cbba1eefc92d4b549900eb898), parentbdad9ae4, branch ducktyper/wip/reference-api-f156-20261031. Push0; normal hook WIP format/lint108sourcefiles PASS, explicitly not full qualification/approval. Independently read back the GitHub ref and all seven full files, matching tested byte/SHA pins; only seven source paths entered the commit, no private input data. No PR opened.
+
+Carried exact formatted consumer files to the existing local product tree after all three expected preimages/new-path absence checks; unrelated source bytes were preserved. That larger integrated dirty tree has not been requalified.
+
+## Evidence, controls and remaining work
+
+f156 original15:07:12Z/E15:13:12Z/end15:07:38Z; launcher0/watchdog0, clean drain/TMP removed. Peak original-group RSS1026MiB. f157 source commit and f158 correction also terminated0/0 under fresh original clocks. Each registered in ENG-UK .cover-log/light.log under active cover2C/D, load<8,360s/RSS2048MiB, nice19, owned TMPDIR, exact pinned launcher83a9b834/watchdogb8992a54. No full slot or Mac fallback for tests; no aggregate adoption inferred from these light controls.
+
+Private source/input roots and all commands/receipts are saved under /Volumes/ZeoWorkCS/zeo-evidence/ducktyper/f155 through f158; remote run folders reference-consumer-f156-20261031 through f158 under the owned seat-gates/ducktyper directory. f156/EVIDENCE-MANIFEST.json contains source/log metadata only; private paint-bearing JSON stays private. Real probe raw2330B/SHA2569c3f1211e76120a785c6e5b110c6d39a31e6dce1b6d48dd9c3ad84b834f014a7. Exact postsource and GitHub readback in f156/source-github-readback.json.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Shared reference API | Implemented, targeted ENG checks PASS, published WIP |8173b7ef;4real parity cases;7+12tests/types/strict/format | Exact independent source review | zeoreviewer; Comic source author receiving |
+| Normal comic producer/image | Unwired, no normal slide verdict | Current APIs are opt-in; legacy production path retained | Bind authenticated reference and actual scene plan through maintained producer/image path, then inspect one rendered slide | Comic sole next consumer claim / Duck integration |
+| Recovery finding | bdad9ae4 repair published, closure pending |138tests/types/strict/format and published source | Exact independent closure, no inferred aggregate route | zeoreviewer / Runtime Root |
+| Comic full gate | Architect queue position retained; no slot claimed | After zeocontrolling, ahead of clipping/design | Freeze integrated exact committed H and actual bound caller/resources, then claim when free | Duck owner / Architect dispatch |
+
+Next concrete implementation is the existing sole Comic normal Node/image producer binding, using this exact common-reference API and unchanged full ink envelopes. Acceptance requires maintained production-path verification and one actual usable slide, then full clean exact-H qualification before any PR. No extra council/source-authority wait is introduced.
+
+The prior [f151 source checkpoint is integrated](https://github.com/rodriveracom/org-zeroemployeeorg/blob/88098daf08fc77a5c1431ff4b8cfb404473c586f/projects/dt-animationstudio/sow/dt-animationstudio/progress/2026-10-31-common-reference-projection-enguk-seven-tests-f151.md), independently read back6842B/4c12f1c8 after PR1874 merged. The [reference/parity predecessor is integrated](https://github.com/rodriveracom/org-zeroemployeeorg/blob/2893367523755d1767c046bf02d30770dd8c4dea/projects/dt-animationstudio/sow/dt-animationstudio/progress/2026-10-31-protected-source-reference-local-controls-f147-f148.md). [External council handoff](https://github.com/rodriveracom/org-zeroemployeeorg/blob/dff46f198d354e855e5f835de3ad27189fb58203/projects/dt-animationstudio/sow/dt-animationstudio/progress/2026-10-31-external-council-engine-handoff.md) retains broader unresolved integration. Historical Root NO_ADOPTED_AGGREGATE_ROUTE is not cleared by these API tests or dispatcher change.
+
+All jobs awaited to terminal. Continuation is existing actual Messenger source-review/next-consumer completion delivery, no running job or timed wake. Exact source/results are returned to Comic/reviewer. This checkpoint is author-branch publication pending Ledger carriage; source is own-fork WIP backup, not merged, installed or visually accepted. The18:00Z comic PR target still requires production integration and actual full gate.
