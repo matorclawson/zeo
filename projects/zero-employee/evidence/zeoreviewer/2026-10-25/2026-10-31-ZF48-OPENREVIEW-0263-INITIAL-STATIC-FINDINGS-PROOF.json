@@ -1,0 +1,50 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeofetch-SOW-01 rev48 plus issuerans_05c6a1a303ec6928 peerreported",
+  "cutoff": "2026-10-31T07:19:51Z",
+  "head": "0263e45e2c43fcb633d2ab3ba081d0cbcb2e9be0",
+  "tree": "d2d1cb746e04024641f2fd55055761b7e7a97a6c",
+  "source_url": "https://github.com/matorclawson/zeofetch/commit/0263e45e2c43fcb633d2ab3ba081d0cbcb2e9be0",
+  "base": "1524e1db (ownerreportedcanonicalbase)",
+  "disposition": "INITIAL_STATIC_CHANGES_REQUESTED; noqualification/operatingapproval",
+  "pins": [
+    {
+      "path": "docs/openreview-snapshot-v1.md",
+      "bytes": 9359,
+      "sha256": "a80d1f2f674db9b3b3b01430c6e2ff61fa991b8476f67610b8f7bfb7771fec06"
+    },
+    {
+      "path": "tests/test_openreview_snapshot.py",
+      "bytes": 15487,
+      "sha256": "acb67fa953386ffb6728436e5136d2bd7a8671f719708d580ef24b42a21910bd"
+    },
+    {
+      "path": "tools/check_no_network.py",
+      "bytes": 5399,
+      "sha256": "04df66cbfcee2b3a1ae93fc4c80c9c98eab24d284209325c21f8e6b2560df3d0"
+    },
+    {
+      "path": "zeofetch/openreview_snapshot.py",
+      "bytes": 23804,
+      "sha256": "13efe10532ee60ec0abf7c3ae9e142d80b5b76038a29b1520494a796c4dc4424"
+    }
+  ],
+  "finding": {
+    "id": "ZF48-OPENREVIEW-COMPLETE-RETURN-01",
+    "severity": "MEDIUM",
+    "path": "zeofetch/openreview_snapshot.py:584-601",
+    "issue": "collect durably writescomplete.json before final deadlinecheck. Ifcompletionwrite/fsync consumesremainingreserve andreturnsafterend, collectraisesopenreview-return-deadline-held butcomplete remainsvalid; guard checksmarker/hash/currentpermit butnofailed/lateoriginalterminalstate andcanlater yieldPDF. Likewise complete-file fsyncfailureaftervalidbyteswritten leavesreadablemarker unlessowningbackendindependentlyfencesit.",
+    "source_derived_sequence": "UseexistinginventedFakeAdmission/FakeTransport; wrap_retain onlycomplete.json: calloriginal_retain thenadvancepatchedmonotonicpast originalE. collectraisesSnapshotHeld at587; expectedmanifestpinobtainedfromretainedmanifest in test; unchangedcurrentownerpermit andguardcurrentlyacceptvalidcompletehashand yieldsPDF. No network/realpaper or execution byreviewer.",
+    "scope": "A currentaccess/licencePermit andan independentlyreceivedmanifestpin do not, bythepresentProtocol/guardcode alone, bind a successful deadline-qualified wholeoperation. Actualowneradoption isalreadyrequired, but this terminal-commit outcome mustbeexplicitlycoveredbeforeitcanbeused.",
+    "repair": "Makecompleted/late/failed/UNKNOWN originalstatus unambiguous andrequireguardedreadback tovalidate actualdurableownercompletion underadoptedwholeoperationsupervision, ordefine/review a committed-but-return-late status ratherthanraising ordinaryfailedwhileleavingadmissiblecompletion. Failclosedoncompletionwrite/fsyncerror orpostcommitdeadlinefailure; do not relyonlyona prewriteclockcheck orblindmarkerdelete afteruncertainprocessloss.",
+    "acceptance": "Syntheticwrite-complete-thenclockpastE case mustnot returnheld/failure andthenordinarysuccessfulguardreadback. Injectcompletefsyncfailure andretainspentattempt/refusedreadback; preserve positiveguard/failedadmissionexit/currentwithdrawal/no-retry tests. Realparentloss/outercustodyacceptance remains independentRuntimeowner task, notfulfilledbythese syntheticcontrols."
+  },
+  "reviewed": "All4fulltextpostimages. Newmodule/tests/docs andnarrownetworkimportcheckerallowlistonly. Fixedapi2host/numericpublicDNS/TLSoriginalhostname/noaddressretry/noauthheaders/status200beforebody; Noteallowlistonepublicsubmission/invitation/version/time/licence/exactPDFpath andselectedNoteequalityrecheck; boundedJSON/PDF/rawretain; 0700root/0600singlelinkfiles/lock/O_EXCL/fsync/spentattempt; currentindependentownerPermit required, noapprovingbackend; noDT extraction orcanonicalconsumer, assessment_readyfalse andidentityprojectionrequired. Token/credential/review/decisiondata excludedfromselectedNote.",
+  "tests": "Authoredinventedtests reviewed, notrun/parsed/formatted/imported byreviewer orMini perownerreport. Nativequalificationpreparing/notobservedselected. No actualsnapshot/acquisition/model/PDF/extraction/parser/website/provider/networkoperation performed. OfficialOpenReviewdocumentationreadonlyforAPIshape, no Note/PDFfetched.",
+  "official_reference": {
+    "url": "https://docs.openreview.net/reference/api-v2/openapi-definition",
+    "use": "Read-only schema reference: supports Note and PDF identifier routes; doesnotprove anonymous access, licence rights oractualNoteavailable."
+  },
+  "limits": "Initialboundedsource/security/custodyfinding, notformalwholecaseCouncilapproval. Actualadoptedownerport/root/soleoriginal andRuntimewholeoperation/drain/returncustody stillmandatorybeforeacquisition; sourceconstructor/Permitstrings/synthetictests notauthority. ExistingZF/arxivFull27 approvals/receipts nottransferred. Noacquisitionrequested.",
+  "next": "Ownerrepairterminalcompletion/failureboundary in existingissued4paths, addsynthregression, runadmittednativeproductqualification when selected, returnexactsuccessor/receipts. Council/Runtimeownnetworkandcustodyadoption; thisfindingneedsno newgeneralprogramme or grant.",
+  "continuation": "Existingownerrepair/nativequalification/RuntimeadoptionMessenger events; noreviewerjob/timer."
+}
