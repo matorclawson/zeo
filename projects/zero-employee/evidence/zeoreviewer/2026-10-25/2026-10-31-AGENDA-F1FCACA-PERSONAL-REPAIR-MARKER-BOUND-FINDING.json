@@ -1,0 +1,60 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeoagenda-SOW-01 rev13",
+  "cutoff": "2026-10-31T00:18:49Z",
+  "head": "f1fcaca4c5614ce538f66d047528ec611485583d",
+  "tree": "6c35ee33357f8f18c65832ba1c318ab3fbd155c8",
+  "prior_reviewed": "b84ac96b83290f1316aed4be9224e6a62c28826f",
+  "disposition": "PRELIMINARY_REQUEST_CHANGES; Council formal F1-F4/whole-increment decision retained",
+  "pins": [
+    {
+      "path": "internal/agenda/personal_workspace.go",
+      "bytes": 16682,
+      "sha256": "fe323cf6272a01d6f089e7ff9024ea450710bfb5b7410bd3ced230c66b6d911c"
+    },
+    {
+      "path": "internal/agenda/personal_workspace_http.go",
+      "bytes": 3274,
+      "sha256": "b50a455d871e419abb4775ca866758c287a8addde8c74cf35771d102148df234"
+    },
+    {
+      "path": "internal/agenda/personal_workspace_http_test.go",
+      "bytes": 4526,
+      "sha256": "3e9665bcc746b6e49775364f48aa6784ef31d1fa3b2396ffb27852c982ca0ca4"
+    },
+    {
+      "path": "internal/agenda/personal_workspace_test.go",
+      "bytes": 12092,
+      "sha256": "00eb4c8810b852dfd0b6bc5348dc54f30734651eb22a3212b5d71c9efa9ac2d9"
+    },
+    {
+      "path": "internal/agenda/store.go",
+      "bytes": 12999,
+      "sha256": "efd0e114dc95341a5db5e3af3809e67d9f495d43988029db12aea297d0de69e1"
+    },
+    {
+      "path": "internal/app/server.go",
+      "bytes": 2849,
+      "sha256": "94ee5ecde2a4c7b6180edda8dcce814368a3cd5b763581b233ac5bdcf48b4167"
+    }
+  ],
+  "finding": {
+    "id": "AGENDA-PERSONAL-MARKER-BOUND-02",
+    "severity": "MEDIUM",
+    "location": "internal/agenda/personal_workspace.go openPersonal marker read",
+    "evidence": "The personal data file is read with LimitReader(personalFileLimit+1), but its sibling marker is read via os.ReadFile(markerPath), allocating the entire file before checking equality with fixed personalMarker. regular(markerPath) checks only regular-file type. A corrupt or restored oversized marker can therefore exhaust memory during Store.Open rather than returning personal unavailable while temporal work stays available.",
+    "static_reproduction": "With a valid temporal root/state and personal file, replace the regular personal-workspace.marker contents with a very large/sparse file. openPersonal passes regular() then os.ReadFile reads it all before comparing to the short constant. No reviewer code execution or large file allocation was performed.",
+    "requested_change": "Read the marker with a strict len(personalMarker)+1 bound (or a similarly tiny documented cap), refuse short/oversized/mismatched markers as personal unavailable, and preserve temporal Open/read/write. Do not truncate/reset corrupt originals.",
+    "acceptance": "Authored admitted-venue regression uses an oversized/sparse marker, shows bounded refusal/no personal reset and temporal todo operations still work; exact marker and normal reopen/migration still pass."
+  },
+  "source_observations": [
+    "New revision-bound pw-expected-nonce keys plus replay-before-CAS fence retained or evicted originals; last4096 records evict oldest rather than stopping all future saves. New keys cannot silently rebase, old retained migration receipts checked before new-key grammar. No executed rolling-replay claim.",
+    "Personal data/marker now separate from temporal8MiB snapshot, sharing existing private root/kernel writer fence/mutex. Personal file6MiB bounded; personal write uses file fsync/rename/root fsync before memory; personal uncertainty blocks its route. Missing/corrupt/mismatched files do not reset to empty. Normal data errors routed to personalUncertain while temporal Open proceeds; the unbounded marker read is the exception to intended memory isolation.",
+    "Migration copies legacy inline personal data durably before clearing temporal pointer; mismatch refuses rather than choosing a copy. Current canonical-date normalized copy retained.",
+    "Timezone lookup moved out of persisted canonical validation and retained replay to only a new mutation, with Local refused. Read/replay can survive unavailable historical tzdata.",
+    "Personal-only strict decoder recursively checks exact tagged fields/required members; shared temporal decoder unchanged. Authored tests add rolling receipts, independent write budget/migration, unavailable personal file with temporal writes, and historical timezone. No compiled result claimed."
+  ],
+  "backup_gap": "Owner explicitly reports existing ExportEncryptedBackup covers only temporal snapshot, not new file+marker. Source-gate review is not acceptance of backup/restore or live activation; actual app-consistent whole-root encrypted backup/restore contribution remains an owning intake/dependency. No installer or backup changes requested by reviewer outside exact6.",
+  "execution": "All formatter/parser/compiler/tests remain UNRUN per owner; no reviewer execution/import/probe or old selection retry. Formatting22/resulting-head freeze/full unchanged make verify remain pending.",
+  "next": "Owner bounded-marker repair and targeted original regression evidence; Council existing F1-F4 formal read at qualified formatted head; actual App/private transport/install/backup workflow remains unbound.",
+  "continuation": "Existing Messenger repair/qualification/disposition event; no reviewer native job/timer."
+}
