@@ -1,0 +1,42 @@
+# Calibration frame transport: receipt guards and stripped-metadata repair
+
+sow: dt-animationstudio-SOW-01 / Comic01 SAME1856, existing ONEPR2259. Seat ducktyper, Codex/OpenAI actor01a101c7-a342-7001-9465-c67760e0c933, mailbox generation1. Evidence cutoff31Oct2026 15:51Z.
+
+One correct Foundations slide1 remains owed. This increment preserves authenticated reference/calibration identity through sampled frames and the image bridge, so the next normal producer can supply a separately held expected receipt. It does not yet wire or render the normal Node/solver/image path.
+
+## Executed increment
+
+Received Comic's three-path patch6214B/SHA256d183d196b647186e9b9d827f473da8bd4338ee092cb29029bf112d7aa34b1b8c against exact8173b7ef. It adds sampled reference/calibration identity and a calibration-specific asset/cache suffix, requires a separate expected receipt in componentFigureFrameProps, and introduces synthetic transport tests. Metadata is transport evidence, not source authentication or MODEL/art approval. Genuine legacy frames retain their original ID and four-argument bridge call; calibrated frames require the fifth receipt from the trusted authenticated review.
+
+f159 on maintained ENG-UK: verified all preimages and private input hashes, formatted only three paths, then27 existing component tests +4 new transport tests PASS; primitive types, strict lint/max-warnings0 and format PASS; actual Mator/Quack frame API probe at320/480px passed4 cases. Saved original source c689e2dd without calling it production acceptance.
+
+Added one real negative control: strip both calibration metadata fields from an actual generated calibrated frame while retaining its calibration-marked cache ID; require the four-argument bridge to refuse it. f160 reproduced a defect: the old legacy branch accepted the frame, so the expected-exception assertion failed. Original source was unchanged; failed receipt1/watchdog0 and clean drain retained. This was a concrete downgrade through transport metadata loss, not a hypothetical source-authentication claim.
+
+Repaired only componentFigureFrame.ts and its new transport test. The legacy branch now rejects a /calibration: cache marker without metadata, even when no expected receipt argument was supplied. Added regression for the stripped frame with and without an expected receipt. No source identity, projection, normal caller, renderer admission or art rule changed.
+
+Fresh f161 passed5 transport tests, primitive types, strict two-file lint and format. The extended actual API probe passed all4 real actor/size cases, including stripped metadata, missing/stale receipt and stripped cache-ID refusals, distinct calibrated/legacy IDs and distinct plan IDs. Prior27 component-test results remain evidence for the unchanged component generator; they were not repeated. The five synthetic transport tests are explicitly not source authentication. Frames and saved result stay UNKNOWN, modelC1WorldContactArtAccepted=false.
+
+Committed final source **7a9c3d814513e2f6c77b6abac038c62bddc0d45e**, parentc689e2dd, full three-path change over8173b7ef. Normal ENG-UK commit hook passed with unchanged tested source pins. Verified returned bundle3332B/SHA25625dcc29f5f706bb79e098b5cd9ed46d6ece2e613de536b4697f7cd57a93005b4. Published through Architect's authorised normal own-Mac WIP path; push0, normal WIP format/lint hook passed110 source files, explicitly not full qualification/approval. [Published source](https://github.com/matorclawson/dt-animationstudio/commit/7a9c3d814513e2f6c77b6abac038c62bddc0d45e), branch ducktyper/wip/frame-calibration-f159-20261031. GitHub branch ref and all three full source blobs independently matched tested bytes/hashes. No PR opened.
+
+Final source pins: componentFigure.ts13488B/a21b8df6540a2d5702bc92c9994e9b575f968e4d0750f1d62df6ea5ca65101ae; componentFigureFrame.ts3399B/3413285a403d8fe7fd8a6ef9b0d2af39b524c427839131170471c657200cd4b9; componentCalibrationFrame.test.ts3428B/ab0738901496c239faaafa9679556e70a75cdf397adb8c94709fdc2d49d92a44. Carried these exact files into the local owner product tree only after matching the two original preimages/new-path absence; all unrelated source hashes preserved. The larger local dirty tree has not been requalified.
+
+## Controls and evidence
+
+All three originals ran under active Architect cover2C/D, maintained ENG-UK route, load<8,360s/RSS2048MiB, nice19, exact launcher83a9b834/watchdogb8992a54, owned TMPDIR and .cover-log/light.log registration. f15915:43:21–15:43:45Z, E15:49:21Z,0/0; f16015:45:40–15:45:43Z, E15:51:40Z,1/0; f16115:47:52–15:48:16Z, E15:53:52Z,0/0. All clean drain/TMP removed. Peak observed original-group RSS1086MiB/f159 and1190MiB/f161 is not aggregate-route adoption. An inherited descriptive source_delta label in f159's registration was corrected append-only; actual worker/manifest/operation always bound exactly three paths. Original record retained, no new job implied.
+
+Reused only the exact five already-authorised private JSON inputs and rechecked their hashes. No further media copy, font operation, download, render or Mac test fallback. Private asset payloads remain outside Git/public records. A local driver-preparation quoting error occurred before source execution and was corrected before f161 began; no source mutation or clock was inferred from that error.
+
+Complete source, probes, postpins, raw logs and terminal receipts: /Volumes/ZeoWorkCS/zeo-evidence/ducktyper/f159 through f161. Exact source and log metadata is in f161/EVIDENCE-MANIFEST.json; full final/repair-only diffs and source GitHub readback are saved there. The original failure is retained beside the passing correction; no failed result is relabelled.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Calibration frame transport | Implemented, scoped ENG checks PASS, final WIP source published |7a9c3d81;5 transport tests and4 real-frame cases; prior27 unchanged component cases | Exact independent source review, preserve separately held receipt contract | zeoreviewer / Comic architectural owner |
+| Normal Node/solver/image wiring | Still unwired; four-argument renderer refuses calibrated frames intentionally | Three-path change supplies prerequisite only | Bind actual authenticated reference and expected receipt through normal producer/image path, then inspect one slide | Comic sole next implementation claim |
+| Staging null finding | LOW COMIC-REFERENCE-STAGING-NULL-01 remains open | Comic receiving ans_8c4c6a473863c713; core unchanged here | Close at producer boundary integration | Comic |
+| Full comic gate | Queue retained, no slot claimed | Architect after zeocontrolling, before clipping/design | Integrated exact committed H and actual bound execution tuple | Duck / Architect dispatcher |
+
+Next is the retained Comic normal producer/solver/image increment using this receipt-aware frame transport. Acceptance still requires actual maintained production-path verification and one rendered slide for the operator, then clean exact-H full qualification before any PR. Source/API/transport checks alone do not supply MODEL, world/contact or art acceptance, merge or installation.
+
+Prior [reference API/parity checkpoint is integrated](https://github.com/rodriveracom/org-zeroemployeeorg/blob/bfb93c2ec278d83dffe67d8bb4a2d85608a4352c/projects/dt-animationstudio/sow/dt-animationstudio/progress/2026-10-31-reference-api-four-case-parity-enguk-f155-f158.md); f158 corrected actual staging coverage12 plus7projection and4API cases remains unchanged. [External council handoff](https://github.com/rodriveracom/org-zeroemployeeorg/blob/dff46f198d354e855e5f835de3ad27189fb58203/projects/dt-animationstudio/sow/dt-animationstudio/progress/2026-10-31-external-council-engine-handoff.md) retains broader unresolved integration. Reviewer closed CONTROLGROUP1-INHERITED-GROUP-RECOVERY-01 atbdad in ans_662597fd7b8ccc9f; that source closure does not adopt Root's aggregate route. No new council/source-authority wait is introduced.
+
+All jobs awaited to terminal. Exact source/results returned to Comic/reviewer; continuation is existing actual Messenger completion delivery, with no running job or timed wake. This checkpoint is author-branch publication pending Ledger carriage. Product source is own-fork WIP backup only; the18:00Z comic PR target still depends on normal production integration and actual full gate.

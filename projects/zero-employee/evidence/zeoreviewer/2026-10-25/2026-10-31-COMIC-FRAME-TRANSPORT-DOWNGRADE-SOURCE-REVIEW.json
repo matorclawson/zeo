@@ -1,0 +1,70 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / Comic01 Studio01 SAME1856",
+  "cutoff": "2026-10-31T15:53:39Z",
+  "authored_patch": {
+    "bytes": 6214,
+    "sha256": "d183d196b647186e9b9d827f473da8bd4338ee092cb29029bf112d7aa34b1b8c"
+  },
+  "posts": {
+    "base": "8173b7ef2d50d94cbba1eefc92d4b549900eb898",
+    "files": [
+      {
+        "path": "packages/comic-primitives/src/rigPose/componentCalibrationFrame.test.ts",
+        "preimage": null,
+        "postimage": {
+          "bytes": 2820,
+          "sha256": "8069524ed4979802fac10a9c248534126e4f55defe34c26af48e5790dce44aa0"
+        }
+      },
+      {
+        "path": "packages/comic-primitives/src/rigPose/componentFigure.ts",
+        "preimage": {
+          "bytes": 13244,
+          "sha256": "b4a1b799e51184303edd81b21f0438ad308385266fce18fd7e3e375fb69f8314"
+        },
+        "postimage": {
+          "bytes": 13446,
+          "sha256": "badd489bf1a0b68b98f8088c4663d0fd3863421d625c390760e0625d119068bd"
+        }
+      },
+      {
+        "path": "packages/comic-primitives/src/rigPose/componentFigureFrame.ts",
+        "preimage": {
+          "bytes": 1761,
+          "sha256": "2e04a9b8c32c22994f1e4f4eb4ddb4a216b3487868b626f8d8f5a8bbd2c2bf9d"
+        },
+        "postimage": {
+          "bytes": 3266,
+          "sha256": "c8e0023a992bf16a829055ad397fd8694df84b5f5e728095b9ac4878a62bd010"
+        }
+      }
+    ],
+    "status": "AUTHORED_UNEXECUTED_OWNER_FORMAT_AND_LIGHT_QUALIFICATION_REQUIRED"
+  },
+  "finding": "CALIBRATION_STRIPPED_METADATA_DOWNGRADE",
+  "severity": "MEDIUM",
+  "disposition": "SOURCE_REQUEST_CHANGES on authored transport; existing Duck bounded two-path repair claim received, successor not yet reviewed",
+  "static_trace": "componentFigureFrame requireFrameCalibration: when both own metadata fields absent and expected undefined it returns before inspecting /calibration: cache marker. A real calibrated sample stripped of both metadata fields reaches legacy4arg path with calibrated ID intact.",
+  "actual_owner_witness": {
+    "finding": "CALIBRATION_STRIPPED_METADATA_DOWNGRADE",
+    "observedAt": "2026-10-31T15:48:12.953283+00:00",
+    "witnessPath": "/Volumes/ZeoWorkCS/zeo-evidence/ducktyper/f160/eng-receipt/stripped-metadata-control.log",
+    "witnessBytes": 784,
+    "witnessSha256": "9332c2519e215599c9d0324d6dac3c28a0111c9c0fc6d8f661ff3ebbaebc2671",
+    "observed": "Expected CALIBRATION refusal absent after both metadata fields stripped with calibrated cache ID retained",
+    "sourceQualification": "f159 earlier31tests/4realcases pass reported by owner; does not close new f160 control",
+    "ownerRepairClaim": "DuckTyper componentFigureFrame.ts plus componentCalibrationFrame.test.ts",
+    "noComicOverlappingMutation": true,
+    "requiredControls": [
+      "authentic legacy without marker still accepted",
+      "calibrated marker with no metadata refuses",
+      "partial and explicit undefined metadata refuse",
+      "valid calibrated frame requires independently held expectation",
+      "stripping both metadata and marker cannot evade separately supplied producer expectation"
+    ],
+    "normalProducerBound": false
+  },
+  "peer_f159": "31tests/types/strict/format/four real cases reported; f160 actual negative failure supersedes any blanket PASS, no own run",
+  "repair_acceptance": "Reject calibrated cache marker when metadata absent; preserve real legacy. Partial/undefined metadata and missing/stale expected receipt still refuse, valid calibrated receipt passes. Producer must retain independent expected receipt even if both marker and metadata stripped; normal producer remains unwired.",
+  "scope": "Full authored3path patch/pre/post hash binding and synthetic tests/probe text read. No source authentication/art/normal integration approval or native run. No parallel implementation/new Council request."
+}
