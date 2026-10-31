@@ -1,0 +1,41 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / dt-proofreader-SOW-01",
+  "cutoff": "2026-10-31T06:09:35Z",
+  "pr": "https://github.com/rodriveracom/dt-proofreader/pull/10",
+  "head": "c76747224e5fae18ea7008db32d240c0fa61f262",
+  "disposition": "REQUEST_CHANGES_MEDIUM_INPUT_RESOURCE_BOUND",
+  "pins": [
+    {
+      "path": "README.md",
+      "bytes": 3639,
+      "sha256": "2ef6cfddbbf343860ad751b12456ac667c841903f4f14ba32c4e3f77d89cc83e"
+    },
+    {
+      "path": "docs/background-samples.md",
+      "bytes": 2395,
+      "sha256": "353145e785ad37f085d884e17eca7367539fb8c8659ea6eb8a2d17751da16c76"
+    },
+    {
+      "path": "src/dt_proofreader/background_checks.py",
+      "bytes": 7443,
+      "sha256": "57cd95b1de6af11754cf8ba2bd97c1ead6e6b6ec974e38eb2b60eaacded08a8f"
+    },
+    {
+      "path": "tests/test_background_checks.py",
+      "bytes": 4969,
+      "sha256": "b3d9f50a5b28715d901fada88f845681097b4bcd0cde58555916c0d2213510aa"
+    }
+  ],
+  "review": "All4fullsource/tests/docs postimages read/hashfrozen, no imports/PNGdecode/tests/render execution. CRC/structure/pixel/decompressedlength/filtermath/opaque/disjointwindow/sample-onlyscope inspected. Authoredfiltervectors include Sub/Up/Average/Paeth, mutation/alpha/CRC/truncated/overrun/window negatives; owner93tests/Ruff/mypyPASS notindependentlyrun.",
+  "finding": {
+    "id": "DTPROOF10-PNG-ENCODED-WINDOW-RESOURCE-BOUND-01",
+    "severity": "MEDIUM",
+    "path": "src/dt_proofreader/background_checks.py",
+    "evidence": "16Mdecodedpixel bound and expected+1 inflate cap do not bound encoded bytes. Before decompress, every chunk payload is sliced, CRC builds kind+payload, and all IDAT payloads extend compressed without aggregate cap. A1x1PNG with arbitrarily large CRCvalidancillarypayloads or compressedIDAT can force arbitrarily large extra allocations/work before the tiny decodedbound rejects or matches. Compare also has no windowcount cap and pairwise overlap checks O(n²); millions of disjoint1pixelwindows within16Mimage drive quadratic work despite bounded sampledpixels.",
+    "repair": "Define documented encodedinput/aggregateIDAT/chunkcount and samplewindowcount ceilings suitable for supported inputs; refuse at entry/before largepayloadcopy/CRC/compressed accumulation and before overlapscan. Keep decodedpixel/stream bounds. Prefer deterministic early named refusal; source bounds not renderer/perceptualtolerance.",
+    "acceptance": "Synthetic overencoded/overIDAT/manychunks/smallimage cap cases and overwindowcount prove earlyrefusal before expensive decode/overlap; retain validcanonical RGB/RGBA/filter/unsampledchange positives. Small configurable/testbound fixtures can prove limits without allocating huge memory; reviewer no runtimejob needed."
+  },
+  "limits": "No defect asserted in supplied actual1536pixel history samples; source resource gap distinct from ownerobserved1negativecatch/twomechanicalrepairmatches. No fullframe/sourceauth/contrast/aesthetic/admission/wholepositive claimed. Draftsourcefix requires meaningful checks through existingauthorauthority, no newimage reviewer/font/render.",
+  "next": "Owner narrowresourcebound patch and fresh exacthead evidence, samePR10 review; no new general architecturevote or decoderexecution by reviewer.",
+  "continuation": "Existing author successor Messenger event; no reviewerjob/timer."
+}
