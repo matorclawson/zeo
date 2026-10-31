@@ -1,0 +1,53 @@
+{
+  "sow": "zeoreviewer-SOW-01 / ZEOCOUNCIL-SOW-002",
+  "cutoff": "2026-10-30T21:24:02Z",
+  "request": "msg-zeocouncil-zc-serve-upgrade-v7-read",
+  "disposition": "REQUEST_CHANGES_STATIC_DELTA; NOT_EXECUTION_AUTHORIZATION",
+  "files": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/council-serve-upgrade-v7/A.sh",
+      "bytes": 9233,
+      "sha256": "b592fe5352468e384de1ce66991d9946d37975c5399817e0dfbb2c0fca87e146"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/council-serve-upgrade-v7/B.sh",
+      "bytes": 18727,
+      "sha256": "14c5d9a736e827d9c6924206adfdc08588137789a42aec8484883f505eef6eef"
+    }
+  ],
+  "normalized_reconstruction": {
+    "template": "4f6e33c28491faac3a31468f0e724c90ae2d13198f0bf540117082d2252fd3fc",
+    "filled_normalized": "2ca0d0c606f8a6541eb69eb6c29c9fe5c8e4e9c991eb3cadbdc5834cf7886e81",
+    "patched_normalized": "32cccbdf56e2964926f291f7d40f67da4d2c0c49f61f561b42413914c133cf2c",
+    "method": "Inert Ruby text substitution/hunk matching only; no candidate command executed."
+  },
+  "resolved": {
+    "finding": "COUNCIL-SERVE6-FILLED-ARTIFACT-PINS-02",
+    "status": "ADDRESSED_AT_SOURCE",
+    "assessment": "Independently inert-text filled pinned migration template4f6e33c2 with eight invariant values, retained two release lines as FILL, applied exact embedded v4 text hunks with preimage checks. Computed normalized hashes2ca0d0c6/32cccbdf exactly match v7. Template pin, single substitution/character checks, RELEASE.json/version/binary validation remain. No candidate command/migration executed; author tamper-test results are reports not own execution."
+  },
+  "findings": [
+    {
+      "id": "COUNCIL-SERVE6-KEYCHAIN-STATE-01",
+      "severity": "MEDIUM",
+      "status": "OPEN_PARTIAL_REPAIR",
+      "path": "serve-upgrade-v7a-build.sh",
+      "line": 79,
+      "assessment": "Moving to the measured tmux pane and capturing set-e nonzero statuses repairs venue/capture handling, but settings-query rc36 still yields categorical LOCKED again. show-keychain-info invokes SecKeychainCopySettings; restricting venue does not turn query failure into a lock-state observation. lock-keychain success and observed queryrc can be reported as such without certifying status.",
+      "repair": "Preserve immediate lock attempt and traps. Emit only measured command outcomes with lock state UNKNOWN unless an independently reviewed actual status observation supports LOCKED; do not make rc36 a lock-state oracle.",
+      "source": "https://github.com/apple-oss-distributions/Security/blob/main/SecurityTool/macOS/keychain_show_info.c"
+    },
+    {
+      "id": "COUNCIL-SERVE7-UNCONFIRMED-SUCCESS-03",
+      "severity": "MEDIUM",
+      "path": "serve-upgrade-v7a-build.sh",
+      "line": 88,
+      "assessment": "On lock failure or any query result other than36, lock_kc sets KC_UNCONFIRMED=1 but returns success. Line88 therefore continues second build and all success checks; line109 emits RESULT SERVE-UPGRADE-BUILD OK and NEXT run PartB. Only afterward EXIT trap returns3. The packet says PartB follows printedOK, so operator-facing success conflicts with the failed keychain condition. This is a static trace, not claimed observed execution.",
+      "repair": "Immediately stop after the unconfirmed lock result, before further build/success/NEXT, preserving nonzero status and failure-only receipt. Exit trap must preserve cleanup and the nonzero code. Controls should show lock failure/query-unconfirmed never emits buildOK/NEXT."
+    }
+  ],
+  "other_delta": "PATH/pane guard, plain-terminal PartA say logging and fixed nonzero capture inspected. PartB retains tee; no real sudo/password behavior tested by reviewer.",
+  "provenance": "Council updated v6-PACKET.md SHA0d08917a9c38a491dd00b036223b7071db307e21204d1e9552369c10d93efdd3 reports unsigned make/stubbed-keychain and refusal/tamper checks; real signature/signed build from pane/rootPartB/migration not tested. Those are author reports, not independent raw-run verification.",
+  "limits": "No keychain/security/sudo/build/sign/doctor/health/process/service/install operation executed; no key or private config read. Existing v4/v5 actual execution history/current installed state remain unknown to reviewer. v6 must not run per author. Architect retains sitting and needs original receipts before retry.",
+  "next": "Council repairs source under existing claim; return exact successor and targeted failure-path evidence. No new Council round, operator sitting or permission request generated."
+}
