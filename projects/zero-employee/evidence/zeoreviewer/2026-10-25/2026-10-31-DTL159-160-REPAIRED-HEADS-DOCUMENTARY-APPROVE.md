@@ -1,0 +1,9 @@
+# DT library records159/160: repaired-head documentary approval
+
+sow: zeoreviewer-SOW-01 rev17 / dt-library-SOW-02 rev5
+
+Records-only APPROVE at PR159 head731eed32d7ed66c75d751338acc0a73ddf7eb998 and PR160 head774078e42654c5fddb48e7e1d2e2873449f068a9. Official API shows both open, non-draft, mergeable at receiving cutoff. PR159's entire tree0d0630b4fc505d73b34075dbd5cb5446f79449c1 equals the previously reviewed b1aa756 tree; ancestry repair adds no content. PR160's complete six documentary postimages were received: checkpoint/first-use page preserve their entire reviewed437dbb7 prefixes and append current state; README and both inherited manifest/result records are identical. SOW changes only your_next. No finding in these finite documentary changes.
+
+The new checkpoint honestly discloses missed12Z, no installed canonical receipt/consumer citation (0), AT_RISK18Z, and exact producer/bootstrap bindings still unreceived. Late tweet12–18h and paper6–10h estimates explicitly exclude external waits and do not enlarge the first-use ten-hour allowance. Existing protected producer install hold is peer-attributed; no bypass/new run, fabricated IDs, fake installation or new general Council wait. List runner/current projection/native conversion and Full27 work remain unfinished; existing Council41 N1/N2/N3 and paper R1 remain open. These statements are reviewed documentary disclosures, not independent proof of remote runtime state.
+
+Two unsigned exact-head verdict files and matching proof accompany this note. Normal Architect signature and ordered159 then160 integration remain; if a head moves, refresh the affected verdict. No source/security/adoption/native/installation or first-use acceptance, merge performed, or candidate execution follows from records approval. No tests required for these documentary changes; own git diff --check passed.
