@@ -1,0 +1,53 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeocontrolling-SOW-01",
+  "cutoff": "2026-10-31T05:58:59Z",
+  "pr": "https://github.com/rodriveracom/zeocontrolling/pull/49",
+  "head": "941ba8747dc38b0c52a2a42627bcf202c6b21495",
+  "base": "3c07414e067e990e1243abd64ed5bc50f47f9682",
+  "disposition": "PRELIMINARY_REQUEST_CHANGES_SOURCE_FINDING; Council formal code review retained",
+  "pins": [
+    {
+      "path": "CONTRIBUTING.md",
+      "bytes": 3053,
+      "sha256": "21363cc1d88012966ac8bd428567b2e8413695cbb02939819634fe3276c732ef"
+    },
+    {
+      "path": "internal/cli/usage.go",
+      "bytes": 2034,
+      "sha256": "66d7624207dbef7f4fc6d8889a9719180a5186f072e5c242dcb368d3e12becea"
+    },
+    {
+      "path": "internal/controlling/import.go",
+      "bytes": 7147,
+      "sha256": "eac3468a5f1f9e0134034c760618a5c4f566698b62860597fa2bae6441ccdc9c"
+    },
+    {
+      "path": "internal/controlling/input.go",
+      "bytes": 9955,
+      "sha256": "59cccf5d3c098b84b9a903dc624b530e8d68790c19b882f0c4c510ddeb84b54c"
+    },
+    {
+      "path": "internal/controlling/types.go",
+      "bytes": 9547,
+      "sha256": "bb7180997fe7f451f105974b6602868aab69426ae5df6ff1e4599a1d640cd4f4"
+    }
+  ],
+  "reviewed_scope": "Five source/instruction blobs only: CONTRIBUTING, usage CLI, import.go, input.go, types.go. Not whole28files/estimation/economics/policy/ledger semantic review. OfficialPROPEN/ready exacthead metadata read; no actualprovider session/transcript/tokenexport/credential or candidatecode read/run.",
+  "finding": {
+    "id": "CTL49-IMPORT-UNICODE-FIELD-ALIAS-01",
+    "severity": "MEDIUM",
+    "paths": [
+      "internal/controlling/input.go:readValue",
+      "internal/controlling/import.go:ImportUsage"
+    ],
+    "evidence": "readValue records seen[strings.ToLower(key)] then typed JSON decoding in ImportUsage uses json.Unmarshal without checkFields. Lowercase equality is narrower than encoding/json Unicode simple case-fold field binding. For example distinct keys input_tokens and input_tokenſ (U+017F long s) pass lowercase duplicate scan but bind the same tagged Input field. In Claude message.usage a canonical100 followed by aliased1 can replace the admitted counter instead of rejecting ambiguous input. Equivalent attack on stop_reaſon can alter Final. This violates explicit duplicate/case-alias refusal and contaminates accounting under untrusted source records.",
+    "reproduction": "Source-derived synthetic example only, not executed: assistant envelope with usage {\"input_tokens\":100,\"input_tokenſ\":1,\"output_tokens\":2,\"cache_read_input_tokens\":0,\"cache_creation_input_tokens\":0}, valid metadata/id/time. Expect ambiguousJSON rejection before any metadataexport. Current scan stores two lowercased keys and typeddecode folds both to Input.",
+    "repair": "Use the same Unicode simple-fold equivalence as encoding/json for duplicate binding detection, or explicit schema-aware exact-key validation for admitted metadata before typed decode. Preserve intentional case-sensitive arbitrary-map semantics where applicable; do not indiscriminately weaken unknown/null/integer/count checks.",
+    "acceptance": "Meaningful synthetic Claude and Codex tests with canonical+long-s aliases, both orders and same-value duplicates, demonstrate rejection; legitimate canonical records/cumulative dedup remain accepted. No realsession content needed. Fresh exacthead normal qualification after source fix; no currentPASS transfer."
+  },
+  "route": "CONTRIBUTING explicitly says Council reviews code; Architect signs. Forward preliminary exactsource finding through Ledger once for Council fullPR/formal disposition, no new architecturevote. Session content privacy/fullpolicy boundary remains Council.",
+  "gate": "Owner reports exact941 full nativePASS113ok/receipt73d5a77a at c4a178...; original raw/controller/receipt NOT independently received here. Earlier872fail remains ownerhistory, no new job or rerun requested.",
+  "limits": "Not liveenforcement/authority/spend/admissiongrant or fullfinancialaccounting approval. Candidate parser/compiler/tests/provider/localtranscript reads not executed.",
+  "next": "Owner bounded Unicode binding fix/meaningful negatives; existing Council fullPR review, then exact successor gate receiving/Architectintegration.",
+  "continuation": "Existing owner/Council Messenger completion event; no reviewerjob/timer."
+}
