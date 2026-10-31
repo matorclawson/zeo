@@ -1,0 +1,80 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeoapp-SOW-34 / zeoagenda-SOW-01 rev13",
+  "cutoff": "2026-10-31T00:35:38Z",
+  "head": "5a40aec9dd30b49b6eb2394d161e433692eb4a14",
+  "parent": "dd96276dd9fe0a3135346b39aa748fce8ac77720",
+  "repository": "matorclawson/zeoapp",
+  "disposition": "PRELIMINARY_REQUEST_CHANGES; formal Council wholePR C4/C5 owner unchanged",
+  "pins": [
+    {
+      "path": "app/TodosWeb/README.md",
+      "bytes": 6631,
+      "sha256": "d875aca0af7a405b55a50a9a76148166fa67214c2198c148ef35d792a1d21c90"
+    },
+    {
+      "path": "app/TodosWeb/package.json",
+      "bytes": 891,
+      "sha256": "10dfbc12eea30b3a3898565bab118ad12cc3103069a13b50e4ca4777332f0f5e"
+    },
+    {
+      "path": "app/TodosWeb/playwright.config.ts",
+      "bytes": 812,
+      "sha256": "443a8edc02fec76b3755209b836f2b1761f34d06a97579b369531ea1bb0074c8"
+    },
+    {
+      "path": "app/TodosWeb/src/personal-client.ts",
+      "bytes": 14880,
+      "sha256": "be80cf7dba3a890f4f61f036192363ac1e27c5b9757dbf272de8f9a3921e2461"
+    },
+    {
+      "path": "app/TodosWeb/src/personal-sync.tsx",
+      "bytes": 6590,
+      "sha256": "281c4bdf562ddaf9df7ac1589002c2ac538e0f9e461b29e86bc5d3041ffa67bb"
+    },
+    {
+      "path": "app/TodosWeb/src/personal.ts",
+      "bytes": 5953,
+      "sha256": "aea9245ded437f2743f74e9386826e9496fa798951813bcceed12b8b5fe6bdb3"
+    },
+    {
+      "path": "app/TodosWeb/src/workspace.tsx",
+      "bytes": 15627,
+      "sha256": "c849d533a1afb3419457d1d415ea440b364f0098142dde893942e9761e195cc5"
+    },
+    {
+      "path": "app/TodosWeb/tests/personal-client.test.ts",
+      "bytes": 9904,
+      "sha256": "3af246788e4ee022f50ac8ee2876c6f2576675f7321907d78231e4ce2a1e8d95"
+    },
+    {
+      "path": "app/TodosWeb/tests/personal-sync.spec.ts",
+      "bytes": 9066,
+      "sha256": "a72ae229172f67fe90701be77f0d568bb44c6be19bc694bbf6d490df86cfd060"
+    },
+    {
+      "path": "app/ZEOPlayground/CHANGELOG.md",
+      "bytes": 22260,
+      "sha256": "d8608927763040f7d6e5aa3cd3c65aaad31ba8f548a05955d467bc677aaf0cda"
+    }
+  ],
+  "finding": {
+    "id": "APP132-PERSONAL-RECEIPT-REVISION-05",
+    "severity": "MEDIUM",
+    "location": "app/TodosWeb/src/personal-client.ts receipt(), snapshot(), retryOriginal()",
+    "evidence": "receipt validates matching operation_id and any uint64 revision string, but not revision===BigInt(p.expected_revision)+1. retryOriginal stores that receipt then removes the pending original. Agenda current wire increments accepted expected revision exactly once and returns that original receipt on replay, even after later edits. A malformed successful response with the correct operation ID but revision0 or99 is accepted for expected0 and clears the original despite violating the operation contract.",
+    "static_reproduction": "save(validDocument, expected0), return HTTP200 {schema:agenda-personal-workspace/v1,state:RECORDED,operation_id:the pw-0-UUID key,revision:0,saved_at_utc:validUTC}. receipt() returns true and PENDING_KEY is removed. Same for unrelated valid revision99. These are source traces, NOT reviewer test execution.",
+    "related_snapshot": "snapshot accepts a non-null document with revision0 (only null-document branch constrains revision0), though Agenda represents unused revision0 with null document/saved_at and stored non-null documents start at1.",
+    "requested_change": "Bind receipt revision to the saved original expected_revision with BigInt and reject impossible successful revisions as UNKNOWN/INVALID_RESPONSE without clearing or replacing exact original body/key. Enforce non-null snapshots require positive revision. Add original retry regressions for zero/too-low/too-high/matching expected+1 and replay after a later remote edit; keep valid uint64 values above JS safe integer exact.",
+    "acceptance": "Wrong-revision matching-ID ack leaves unchanged pending body/key and UNKNOWN outcome, no successful receipt checkpoint; original expected+1 ack succeeds including old original replay after later edit. Non-null revision0 snapshot refused; genuine null revision0 accepted."
+  },
+  "positive_observations": [
+    "Fixed same-origin route, redirect:error/credentials same-origin and15s default fetch deadline; response streamed with UTF8/fatal decoder/byte bound. No listener/backend/principal/source API changes in this client delta.",
+    "Validated personal documents omit selectedNote, enforce exact document keys/IDs/calendar/size and preserve unknown source references; unsupported persisted timezone can be read but new mutation requires supported zone.",
+    "Durable pending original is written and read back before PUT; UNKNOWN retry retains exact body/key, new save blocked while pending. Web Lock protects per-origin outbox across browser tabs, inFlight fences same instance.",
+    "Conflict/refusal requires valid checked remote and explicit replacement/reconcile path, stores original+remote+merged recovery before a new key. UI retains recovery before replacing local or remote, no automatic background sync/send/approval.",
+    "Authored14Node recovery/wire and6browser sync cases include mismatched operation ID but omit matching-ID wrong revision. Test discovery/package scripts changed; no dependency version/lock changes in this delta."
+  ],
+  "execution": "Owner reports build/typecheck,14Node,24browser andci-staticPASS on fixturewire only; raw originals not independently verified or reviewer executed. Agenda full native gate, installed transport/two-device sync/native makeverifyNOT_RUN. No installation authority inferred.",
+  "remaining": "Owner finite response invariant repair and targeted original results; Council current-head security/wholePR review and actual Root transport/backend qualification remain separate. Existing Connect activation finding staysdeferredOPEN.",
+  "continuation": "Existing Messenger repair/qualified-head event, no reviewer job/timer or duplicate backend implementation."
+}
