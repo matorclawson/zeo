@@ -1,0 +1,713 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeocore-SOW-54 message-approval slice",
+  "cutoff": "2026-10-31T03:14:33Z",
+  "repo": "zeroemployeeorg/zeocore",
+  "pr": 202,
+  "head": "ee61f7e5111375137cc8c44bc94d257153e4764d",
+  "tree": "ec54762539b0edfe6f55d3a84531e798ca4b5977",
+  "base": "a7b3e296eb4132c38af6f74a163b80a30ae7e972",
+  "record_ref": "https://github.com/zeroemployeeorg/zeocore/pull/202",
+  "disposition": "REQUEST_CHANGES in assigned source lane; Council M2 published-contract decision separate",
+  "findings": [
+    {
+      "id": "CORE202-APPROVAL-UUID-SHAPE-01",
+      "severity": "MEDIUM",
+      "path": "src/zeo_core/contracts/ui/intervention_cards.py",
+      "symbol": "ApprovalId",
+      "detail": "New source comment, Approval documentation and PR body promise apr_ plus a lowercase UUID. Pattern ^apr_[0-9a-f-]{36}$ checks only character class and total length, not UUID groups: apr_ followed by36 hyphens, or36 hex digits without separators, satisfies it. No further ApprovalId validator occurs. Published Approval schema repeats same pattern, so source and exported contract accept non-UUID approval identities.",
+      "reproduction": "Static/source-derived, not executed: substitute approval_id = apr_ + 36 hyphens in otherwise valid approval fixture. Each suffix character belongs to[0-9a-f-] and suffix length36; no UUID hyphen-position check is present.",
+      "impact": "Malformed display/join identity passes the new closed approval contract. This is read-only schema correctness, not evidence of approval authority bypass.",
+      "request": "Enforce canonical lowercase UUID groups8-4-4-4-12 after apr_ using owner-compatible lexical validation. Do not invent UUID version restrictions unless the owner contract requires them. Add malformed separator/all-hyphen/wrong-group negatives and a valid canonical control; regenerate schema/types/pins and notify pinned consumer as needed. Council M2 should confirm the approval identifier contract."
+    }
+  ],
+  "evidence": [
+    "Fetched all113 complete official changed blobs and froze byte/SHA pins. Read full new model classes and source/test/doc delta; runtime changes add PlainLong, Link, reply variants, Message/Approval and union members. Existing eight situations retain source rules.",
+    "Message requires own sender id (wi_/todo_ refused by new rule), strict from alias, bounded plain body, reply digest equality and non-self reply. Text/choice modes closed, unique2-4 options, bounded lengths. Approval has separate status/digest/operation/preview/times, no action/audit/person identity and decided_at exactly iff nonpending. These are source observations, not runtime test results.",
+    "All106 newly changed fixture JSON blobs (16valid dataref/upsert +90negative) inertly parsed; checked named internal-text patterns zero hits. Authored message/approval boundary cases inspected by fixture names/content; no malformed canonical UUID grouping case among added approval negatives. Published schema226e5fc7fd362c693385de7bc7c6a72e63fc487602dccfcea025328262e92d9f and typesfdd6153eb9770112340c047df1c046a3653a59ebcf2ac85e92cf7ac760ebba96 fullhash match owner pins.",
+    "Schema remains absent-only; existing committed-schema tests automatically extend valid fixture set and null/unknown checks, roundtrip now by_alias=True to preserve from key. Public-text test adds new changelog to prose checks. These test sources read, not executed."
+  ],
+  "pins": [
+    {
+      "path": "changelog.d/message-approval-cards.md",
+      "bytes": 704,
+      "sha256": "7d17a7ec40476bb03cc2f034b6cb5081626db2adc4c4efaad8f6a0afe535f7ce",
+      "blob": "29f61084726d0009a95370ab8c68895d6ea01234"
+    },
+    {
+      "path": "contracts/zeocore-v1/ui.intervention-card.d.ts",
+      "bytes": 9097,
+      "sha256": "fdd6153eb9770112340c047df1c046a3653a59ebcf2ac85e92cf7ac760ebba96",
+      "blob": "8b6c951aff45af969c22e02da487b0082297f805"
+    },
+    {
+      "path": "contracts/zeocore-v1/ui.intervention-card.schema.json",
+      "bytes": 51912,
+      "sha256": "226e5fc7fd362c693385de7bc7c6a72e63fc487602dccfcea025328262e92d9f",
+      "blob": "a52587630efe1e0775a96c4e1d8e72ad5c644807"
+    },
+    {
+      "path": "docs/reference/intervention-cards.md",
+      "bytes": 6057,
+      "sha256": "57dd0b3d211e2fd1862bffffecf71c0290ad4fe91f28f1eefb00c043ac0a259f",
+      "blob": "b514fd0a10588ee5b3042a5d164985188f99e539"
+    },
+    {
+      "path": "src/zeo_core/contracts/ui/intervention_cards.py",
+      "bytes": 34817,
+      "sha256": "81f08139333b5b8e139e393b5d0070e45c68222bb19eadf50ae8ccce22ab5146",
+      "blob": "103cb1474e4687cddd78d179614bb3772fe028e3"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/ACCEPT-approval-consumed.json",
+      "bytes": 527,
+      "sha256": "12b8760d97b7329e99ee5780edc86dcfb3a61e90d1347d3834f399a2b94c09ac",
+      "blob": "901cd4c3a1932f3c938f7fabd25901e6f099f8a2"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/ACCEPT-msg-body-4096-bytes.json",
+      "bytes": 4443,
+      "sha256": "080a6c85de1e1906a6b22b2353e7e34d9f741b8cde4bf55053108b2596565234",
+      "blob": "7ed460f709183359e4e3545166d242f329948a1d"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/ACCEPT-msg-line-feed-in-body.json",
+      "bytes": 359,
+      "sha256": "5fcaf0bc35629093a6951120f33d49eaa5886a943807ab626fa6530702de805a",
+      "blob": "76d0f96b273af5c3f40729482f0d3dbcf268d827"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/approval-account-key.json",
+      "bytes": 505,
+      "sha256": "298c95a6e9f0ee809328b9584208753f98d3722a01f959799593d5f5d31ab81b",
+      "blob": "a1eddedd68a9718faa382789f4d6fd8e9cc25d46"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/approval-action-key.json",
+      "bytes": 631,
+      "sha256": "a12407d8f1e6bfeef4be4711c32d6df2693ecf302768c10063a05ff58e93c599",
+      "blob": "a05351b84e6c80e60685d5d1510a5c25b24c3152"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/approval-approved-without-decided-at.json",
+      "bytes": 480,
+      "sha256": "3c3cc94b1b362fd79de283bb40178b249fb36a7eb4976a85e611b770d532c872",
+      "blob": "6702760c6df18fb1bbc95e3d2ca85c653379ac32"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/approval-bad-issued-at.json",
+      "bytes": 436,
+      "sha256": "c312f0c6342194bf53476505169a1c9c9511870acc91cf39f3edb4443261bf3d",
+      "blob": "1e48165c380bc8e3dde97dce59f02c94cdde1d02"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/approval-digest-bad.json",
+      "bytes": 410,
+      "sha256": "8b307c7d00fa7ba28746ad770eb43e52552424dcfb827354a0ac5655cc6da1b1",
+      "blob": "2f4ce42b812488497de9291c2f94ea02c79e1995"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/approval-id-is-a-work-id.json",
+      "bytes": 462,
+      "sha256": "464838fe648373a04d1b12f520dab12118c1872272351c57bf75e6eff2817fc0",
+      "blob": "18a1bdc857ebc04cce5a05df15321c6b8b53c397"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/approval-id-not-apr.json",
+      "bytes": 471,
+      "sha256": "3d03e98965bc2c6c367c85f1afd62d92d5175cbfd09f77a45bb78f18c02058a8",
+      "blob": "4c8fd7bdbc8e9b678b3d6161fa9b7211bc5836e1"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/approval-id-uppercase.json",
+      "bytes": 467,
+      "sha256": "03c96ee680ed5943b51df14fe921e38d59548c1c4b673b136e4c9c8a91b11a3c",
+      "blob": "8f846b73d3fbda2f0724036020990468117e12af"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/approval-id-wrong-length.json",
+      "bytes": 434,
+      "sha256": "60dabab7c6be588900c104089c73a2b67e8246ab1bd6a139445eb94107f03149",
+      "blob": "e480d01fb50e2c5acd7abe56e9f865317896092a"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/approval-no-expires-at.json",
+      "bytes": 421,
+      "sha256": "c25a968f9b02adae573550c932c979e6858ca4b4205dca8f7cfba4c20628a392",
+      "blob": "36a6bb4c11191dcc090ab88afbfb7744c4ca9da1"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/approval-no-operation.json",
+      "bytes": 431,
+      "sha256": "78e0eb51a041a39d583aeb6b9dae8a67e327c4ad7cb2e315b75a5a5a3bfcb3c9",
+      "blob": "cd89bf5b0d0ad109969aea479fe5b08453d86a5d"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/approval-no-request-digest.json",
+      "bytes": 387,
+      "sha256": "0a4a5c9c6c1b69599a8f41a2e6bfb83a335a32093bf443a780d42d93f5e4a977",
+      "blob": "635914d3c93188b72d99974d54bdea4a4dc59c64"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/approval-no-status.json",
+      "bytes": 435,
+      "sha256": "aeb7c9406169a6ccd95c97fcb732fb4e9c65eca5a39717f384bab84e8cf3148e",
+      "blob": "d03cc53e2a7b85d20697ff3f46e4a1ea90950b58"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/approval-null-decided-at.json",
+      "bytes": 480,
+      "sha256": "ba8eba9da3c6fd1847e45503bab3ac492aff1578d31dc970458592d2b6b06ca4",
+      "blob": "10298cb92fed22a9b8818f2fd70c219794873b6b"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/approval-operation-empty.json",
+      "bytes": 449,
+      "sha256": "f28468a90812bb05c198fa8e387b063ad9f774623b17a766b83ddeed102151a3",
+      "blob": "8d86dfd64e078d4c9ff9c26d0fff26f928b2d470"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/approval-pending-with-decided-at.json",
+      "bytes": 518,
+      "sha256": "66ce31c54025f2187dcb14066b701f6045f6631319a5f95192d4d0a5d18c01b2",
+      "blob": "255de1fe345721d9a2de815372d44dbbf7ad8e68"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/approval-preview-2001.json",
+      "bytes": 2427,
+      "sha256": "d23eebc1cee19e9a73987e93fddefb88682d1207e1412e647bcc02d9c959e22f",
+      "blob": "f16da3538dae139b2bdf767ffe8551441319df7d"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/approval-preview-bidi.json",
+      "bytes": 424,
+      "sha256": "6c14155d2bef554a87e0db6f20064b9b53ee3d473d32bbf687345869fe4be0e1",
+      "blob": "631538c09a85c9289f353f73b3c673d04b7bb8d3"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/approval-preview-empty.json",
+      "bytes": 408,
+      "sha256": "5a46a355cd49f3f576ad460bc9b5135f2f449143755672c581674b48ccbd4126",
+      "blob": "00f5cff5ff66a8082f84c23ab1c5d9d333d3b482"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/approval-preview-markup.json",
+      "bytes": 423,
+      "sha256": "4a5a2f942ef13accb08ca119fc8658aab06081c5c20e10fa32707e5b74b97339",
+      "blob": "5c408f9c73120a2a10ba1f361124b1dabe9c4300"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/approval-refused-without-decided-at.json",
+      "bytes": 479,
+      "sha256": "b41ebaca0a32c3e938a715a558fca0b9321c133b83e84bb8c02abf555f2971ae",
+      "blob": "ce82265e52e2ab3c87015aab33071f9b8754ec1f"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/approval-status-other.json",
+      "bytes": 469,
+      "sha256": "7a08a85fa33923a261b70d9c4cf3d2fd77c52666ae553c3583833ee6cbdeda7f",
+      "blob": "00a6e46a1e2d8037e53c6c4ec01c5d2305f9bfbf"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/approval-subject-ref.json",
+      "bytes": 567,
+      "sha256": "bef467b6b9fc529c9abee8c1ecd005c5cb74832c6d129e0740ca8203ddc3f9fb",
+      "blob": "d94bbb5dbf8ca5d061ea488e4ac3a72afcd03de0"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/approval-unknown-key.json",
+      "bytes": 477,
+      "sha256": "22aa19915be4f5e95b2278d9891e295e565a4ec38529c98edcade9320abca13a",
+      "blob": "c48500db0dfc788e67615f22139d8f9d1baa6a67"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-action-key.json",
+      "bytes": 533,
+      "sha256": "54d01f2fdabed29f7701392c1fc4f174fd90c815ae53b1c7b7ae4b827768c472",
+      "blob": "174304aaca05a894b5e4605719530dd5d42e1d01"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-body-4097-bytes.json",
+      "bytes": 4442,
+      "sha256": "2b5e0011b65faddc800f629afd657b3049bdff36de7667ff7635fcd7e54b9d39",
+      "blob": "112f07fcc6810b078e65ca9aa1a5e0ae77a9773e"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-body-angle-bracket.json",
+      "bytes": 351,
+      "sha256": "efa9ee5486e2e58c2c58e3db0740813ff6b2e971841fdce4deab55145d4d1aec",
+      "blob": "e13a79b6974d71ad8478e7adab3a17803ccfd7e7"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-body-bidi-override.json",
+      "bytes": 346,
+      "sha256": "7103309c80aab80744bcf165b3a6a6eca3b415c124d91cdef8cd5b287656367f",
+      "blob": "61ad9db4b5b0c331d432697765429c597b97b7d3"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-body-carriage-return.json",
+      "bytes": 357,
+      "sha256": "eb0e8b7b8d56a631b28a532f872e9b3aad0b914251b6ef3cc945e57b8acddbe3",
+      "blob": "4eece5f32bc1d7d4b81460173d1608e3b7a26684"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-body-control.json",
+      "bytes": 362,
+      "sha256": "64678ae48be995d4f078c257a472826e471b43163e5a227ad10cc62bf0d68e73",
+      "blob": "6b00238cc75e4fb95033d10bcb6c7cf13e6ccaf4"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-body-emoji-over-bytes.json",
+      "bytes": 4477,
+      "sha256": "8e05871f7989b5452a8a04b5f6f12b3b4320248bb9bbce91f08230383e8f7422",
+      "blob": "394d6676a41a45bfda813b7f90dc7678b667fc7a"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-body-empty.json",
+      "bytes": 326,
+      "sha256": "f3e59349b8843b9548fb754bcbf04ed0a0d91c27dc416c9f7127ce5cbfa8beed",
+      "blob": "1ff1b76d8f1895cb1e10d8dbe9c73d30af8d8fac"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-body-line-separator.json",
+      "bytes": 343,
+      "sha256": "7ac8d2daab5710700366f615ad07981358898a18bbe565334a0bf82a2185136e",
+      "blob": "6a357b1887a637dfc7566ab89c8bc460d7b1532b"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-body-markup.json",
+      "bytes": 352,
+      "sha256": "a7160e4ca1191258f2cc658980f84a201d291b50fa1ce6f1d142b558f8582c56",
+      "blob": "2dabd748b98fd62375f3b428c5b18109fb53c93c"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-body-tab.json",
+      "bytes": 343,
+      "sha256": "2227f4b7ddc7a99eb25b4dff525c168c4078e1ba60063463a98a7551cd23b769",
+      "blob": "5d1f2e432c96d9eca3b2cd21d1c77412ce3e07c1"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-body-zero-width.json",
+      "bytes": 349,
+      "sha256": "a22160bacb28d4ff9e9a8f9bb89b54cacd6b14d5c3e6a18e07301e0ff6732d27",
+      "blob": "c7fda2b75922563bc8382b4538f5a55e2a1d9509"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-digest-uppercase.json",
+      "bytes": 379,
+      "sha256": "266ae81e0b11384682baec65d82738d3b1ba1eacf5c8440bcc18cb53ecc1c519",
+      "blob": "19cded629a2b58ac28b961411817c2ae64cef717"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-from-bad-charset.json",
+      "bytes": 385,
+      "sha256": "dd065909753651121d297bac3579f5bbe5546558390e4d9ff1175fd2317f3b7d",
+      "blob": "130b3b026cce5de92c79d58a1471c310c556e157"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-from-key-python-name.json",
+      "bytes": 385,
+      "sha256": "64383686220363cdce3426fa8d1e981ba41810990fc4572fbdfe9dd2ae731986",
+      "blob": "e44488f1e510f7aeebd8bbfbd45e00bf3d4e254d"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-id-bad-charset.json",
+      "bytes": 383,
+      "sha256": "d719c8ca21432a37bee05b97e8e6ea3a7724ed292a53b9701a06250fb77b6617",
+      "blob": "fb22a0e8d5cc14a19f92897fcb4527e69153a66e"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-id-is-a-todo-id.json",
+      "bytes": 381,
+      "sha256": "e23294974697bd9a101059aef611f71a70acd82f0a8d6121bab079f2e027fddd",
+      "blob": "bfb98ae5b63f8b8ac5f2662a72ee552460526052"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-id-is-a-work-id.json",
+      "bytes": 401,
+      "sha256": "399d651e8eb2783f8fb6444aaff32417f5d094eaa3923ae234c40a0088f38ae0",
+      "blob": "482a73339e4cb321ed1c593ac75f4b844e1e9383"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-in-reply-to-itself.json",
+      "bytes": 420,
+      "sha256": "9b0c440b2bec90e89bc56f2ec2488e98bb146cf3bf9d5a960b001d41b800a8d6",
+      "blob": "a20baca8d75e156f3f55dd54295195a5f7dd1835"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-in-reply-to-work-id.json",
+      "bytes": 445,
+      "sha256": "3ca15a4af6463ce3f74596b739cb8968a2bb9557ec5fcfd3896dc02c65669f53",
+      "blob": "c6802f46b8d79ed4cf6ca5b5a616c8991cc22c53"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-link-empty-label.json",
+      "bytes": 458,
+      "sha256": "0e1243169d022adc0c85c65d2c0c7673f820116e76f3c656eb6f4ff46f9241fc",
+      "blob": "0a9bd439348472d586ff5e696a7acea6120f0275"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-link-http.json",
+      "bytes": 453,
+      "sha256": "5501721e06d1c34c7a27d314910cb31b47986911b8cdbeac0fe71013a11218bc",
+      "blob": "082099c660859115b8890b3ddcd0f81a2887a4ff"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-link-javascript.json",
+      "bytes": 447,
+      "sha256": "904266ba4fee964bd819bcdc2c9fbfd7ff4acfb03fa45c3530a27c9c90aec67f",
+      "blob": "192e135ec603ed93cf2e35929f8f871cc970863b"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-link-no-label.json",
+      "bytes": 438,
+      "sha256": "7c89a243a38923d7c178a5af386a8435a307e6988b889335eead74ff82bdd430",
+      "blob": "d3918ec96ce77d0f8e4cea4628041b54721a0331"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-link-quote.json",
+      "bytes": 460,
+      "sha256": "7751bbd069d5971dba12f50cadbb6ef706236f6efdc3ee7e24d96a82ab7c11b9",
+      "blob": "5aee7d5f998d69914e38d2dd22bb068edd69df90"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-link-unknown-key.json",
+      "bytes": 470,
+      "sha256": "54f19ee42a5dba8db12262e7f883fdf60a9ac8fe3205b03b27080e00766c5293",
+      "blob": "233e4a0c16b7b3d171331fc8156b1b2447f8db22"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-links-six.json",
+      "bytes": 799,
+      "sha256": "52dbbc59b850a143bb462d79953791fa7d0874dff97888e96997638d29782cac",
+      "blob": "716ad405093732c8318bf338056d56a050c875ee"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-no-from.json",
+      "bytes": 352,
+      "sha256": "ce0359c41898fcc9ae68101c040e0fe5b645673bb9b6de62dcc33035737a965a",
+      "blob": "4f36e4ca3e9947b7f973334f3c4655cb12c2faf1"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-no-message-id.json",
+      "bytes": 348,
+      "sha256": "1b1778af2e6a3ef668f65211dcf741faf86ac1340d91c481e2ddea4e86624321",
+      "blob": "a6bf76414fa7bb505d224fab93d8c0dc6ecc0af5"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-no-sent-at.json",
+      "bytes": 341,
+      "sha256": "aa4aa6f3abe984450d088a93408100f675b9186d1456b6e14ddc106509594d24",
+      "blob": "47073feadfc0a7ce125d3caea9ecef11127eb260"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-no-source-digest.json",
+      "bytes": 302,
+      "sha256": "e74324afd5f2c640a6a1fe01a5e93eb84801063d3d953a3c0c7374e6620bfce1",
+      "blob": "3676315284723a7b2c1863c232280ca01459a67c"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-null-expires-at.json",
+      "bytes": 393,
+      "sha256": "ce9160c3ff86c34ac43e6fb49ce9ac4d424b8bda85f34af44646f7d7ec364625",
+      "blob": "e1f069d751c02dd3fff938e772c3852faa30111b"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-null-in-reply-to.json",
+      "bytes": 394,
+      "sha256": "18c17ed73c588f43449a9f79933078400b3e8d8291970e66c3613e5860ccca37",
+      "blob": "96201d8e2dad114cc1900a8d3e54325c2dac9cd3"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-null-project.json",
+      "bytes": 390,
+      "sha256": "2042f90282fbf9c4d215bb95cd0de465e848fbf50b9e09f98885f2b26b0f0887",
+      "blob": "08c9f9ad722bd14fa99c2d96c1d642e9cb5dc4e7"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-null-reply.json",
+      "bytes": 388,
+      "sha256": "ad2df36fb7ef4fd557b615696fc81013d685c1ec03ac1f7ab623c2e2f2bf8677",
+      "blob": "0959aac4f204e253902274d44b27a05efe8a48cc"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-priority-null.json",
+      "bytes": 391,
+      "sha256": "357120f46b8f913b00705d3e3fb1d6afbe49f578685c022a3ff80082f7b5db27",
+      "blob": "4d43820501378bad0b0d95e534d311f27635d205"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-priority-p3.json",
+      "bytes": 397,
+      "sha256": "ff13ec332f179e1aa45717569c164b077f7a09439b32546e21fa84970fbbd7d4",
+      "blob": "7455056b8a567b75544df44ab36a572c0b0ddc9e"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-reply-answers-other-digest.json",
+      "bytes": 578,
+      "sha256": "29efa7a4233680be97a1eb578a21f42a27d109b28b2abed2f5ff8a445f4e5a7a",
+      "blob": "d048833c8e3fb804ddceb85a2e40a58d3eefda17"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-reply-bad-closes-at.json",
+      "bytes": 577,
+      "sha256": "199bec2883498ffaf808ad0a27cd88955e3b5310b6f1d67524bfca9d311c5970",
+      "blob": "d11f1e59da87617c3336f9d041472f380d8549d6"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-reply-choice-bad-option-id.json",
+      "bytes": 671,
+      "sha256": "e3cb0a7c50e13a64bd0eb410efe7eb1a4ff53338d24dd738242bf54a265cb344",
+      "blob": "9d1d20c2e22eb5bd86b4a25422c93549b2612b11"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-reply-choice-duplicate-ids.json",
+      "bytes": 663,
+      "sha256": "67c8e7bbb102090f96c4aee004dd2eade4a638addbfd0bafc635c3ec65371ea4",
+      "blob": "03c2ec10ed170ec7da70eb31d9360bc65e664810"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-reply-choice-five-options.json",
+      "bytes": 817,
+      "sha256": "6395060b63fa142807defdfaf782d71a0bf4525a496225e256dca9a6e5caf934",
+      "blob": "cbea5b05d3ac14edd2741d9663de44ca75f49e88"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-reply-choice-no-options.json",
+      "bytes": 547,
+      "sha256": "eb1acd99983b91cdc158fdf12a4b5fd28740017fd4468f9debc47187835f9080",
+      "blob": "47ced2344a28b455f8eda0b02efc60f263771e86"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-reply-choice-one-option.json",
+      "bytes": 624,
+      "sha256": "1a339fc539aa6e36efc82a66747317726ea7d20fd616e2ec6af8f190c5610ac1",
+      "blob": "1d07bb3876486cacb1789baccde577b24bd0b330"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-reply-choice-with-max-length.json",
+      "bytes": 758,
+      "sha256": "d95901f1b62c369cf2ad75fa266a6e4a89a2788b0602da481bb91591202febed",
+      "blob": "d15976e99d24830fa30e3ebea7aafa860f63a20c"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-reply-no-answers-digest.json",
+      "bytes": 472,
+      "sha256": "df21d34e5aabd0ff36dd7ba53b2215d1c535cc16f2a53f59efab4035d9e674fa",
+      "blob": "060a427b0e0c90718b3381d4331aedf836657c0b"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-reply-no-reply-ref.json",
+      "bytes": 529,
+      "sha256": "ee88a39ac438c134800a5a7c1a8bcbfc32336098a3c585f2c9137938fcda2a85",
+      "blob": "fee1f7bef635090263b6c55c3ab500732138fb11"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-reply-null-closes-at.json",
+      "bytes": 582,
+      "sha256": "670ed8caa420de8fad753012dc8997c93a1c5d1b6a07ba149b217c2029598a44",
+      "blob": "386bf4591b52feac4c364236526adcc4e7f30211"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-reply-text-max-0.json",
+      "bytes": 563,
+      "sha256": "f0a5173b242f0bc49037eba9348fcdfa3411c71e98507f4656ba03fe8a101e93",
+      "blob": "0ccb9280dce5bb623f0adb3c12c77a45b93227db"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-reply-text-max-4097.json",
+      "bytes": 568,
+      "sha256": "e7b91e2ba310cb284f3460a4671d38eb006edc429a75435fb3fb0300aef744da",
+      "blob": "2d82aa6436713bc58fde10f1744b6d0626b575ad"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-reply-text-max-string.json",
+      "bytes": 567,
+      "sha256": "fb61bfd7bb42e44f4d152d49ff33e0fcb729f7a8603b2595574f77ccb39d3d38",
+      "blob": "afb5a8c2c80b287fab61e27f65bd29c1962a7a67"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-reply-text-no-max-length.json",
+      "bytes": 552,
+      "sha256": "1d5766b7bca844f1a344eabd4a13121d5070c765981d6823cfcec11eb5a276d6",
+      "blob": "8f84bc7b854e9642f5610db2e66b03224b227716"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-reply-text-with-options.json",
+      "bytes": 752,
+      "sha256": "ba7f956be05a0f38d460b9b6d80d222dc68c3a6c3e73b62990192ebf83bbd254",
+      "blob": "f83956c98a57ec570be612d50cf5968baf4aa1c2"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-reply-unknown-key.json",
+      "bytes": 578,
+      "sha256": "639b2776b46e2f082785d6a6afe8a34c446bce3f25cbb2ca2b53eba029de0f04",
+      "blob": "451bf1291b2557d414de4368b802c467c690d022"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-reply-unknown-mode.json",
+      "bytes": 565,
+      "sha256": "42004f83446c143bc15add5e2b7a5af3720eed74bc7430c6621080dd1a2c0c91",
+      "blob": "41ec5934f7a5ad1bab47d768c20dc51780625136"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-sent-at-no-offset.json",
+      "bytes": 381,
+      "sha256": "5f08a3feaf1a0082261c09d68ad930f243910dfd102e90c4cc5752ba73931dcb",
+      "blob": "0f8907160250094248d9b752fc3d7350c607589f"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-subject-201.json",
+      "bytes": 576,
+      "sha256": "56f7104c3919b8e91a88f69fe9f580e4cc83d1206d2468f1432ebb4febfdea47",
+      "blob": "e012b61697ef630ca58c21d79d94df125e4e6075"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-subject-empty.json",
+      "bytes": 357,
+      "sha256": "199133224dfba12cf00f1e07f9478e5d20656899fc85fae5f65749f44974de95",
+      "blob": "954368fed1efc45bdbecd6ab08d7b0d91814b471"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-subject-markup.json",
+      "bytes": 369,
+      "sha256": "5f79ea755f6864a4cb469e38c0c2891034f2b4b05be0d5120f302a00dc13b7a6",
+      "blob": "ec90d5a956eaade9d4507d65d8edf7aa92c6e8a2"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-subject-newline.json",
+      "bytes": 364,
+      "sha256": "39b65f678a3fa75ff6f06658b1f56c30e6da13deab493d8b729dc19f6549aa48",
+      "blob": "310c2c6a5809785df5613d84262003f82f53d16a"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-too-many-freshness.json",
+      "bytes": 1667,
+      "sha256": "e9fc35900421de2466dc44b6732b63b9cc8c016aca5afc09cc6a7f51a7fd4c1d",
+      "blob": "1bbc36360a105894f35bc0567bc236e11fbad079"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-unknown-key.json",
+      "bytes": 390,
+      "sha256": "df2076c42f225e135c5b1b1c0f97d869c305364f8098ce635435211a68ba4710",
+      "blob": "d88795913bd1e232524b2ecb1a500b73357276e5"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/msg-work-ref.json",
+      "bytes": 544,
+      "sha256": "afaea8eeff62cbcdc8c7b87b9cd3ab21053c164db12d4cf4fa8280515c9016ae",
+      "blob": "ff1434db7f12b3c8e2cef6fe6d89bdd66ead9e8a"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/approval-pending.dataref.json",
+      "bytes": 552,
+      "sha256": "4734369c8450cf6b7c0efb802c6a1447ad995230cb9682f43957e86ae2cd6091",
+      "blob": "692039fbc488bf9f94400d91911eb234a2251533"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/approval-pending.upsert.json",
+      "bytes": 196,
+      "sha256": "a2895764606ee380cda18117b4b21da4a43f13575691afaca798950866bc2090",
+      "blob": "7200fef87d0df8d24b9952b00c7a128a27adebdf"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/approval-refused.dataref.json",
+      "bytes": 761,
+      "sha256": "1312b00bdd6a5be6a4c72f3ef22140426eb2991168b5975b5de553ea3b09a0dd",
+      "blob": "26f3f6f7a77b352b501e372e2aeb5d70f71e4838"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/approval-refused.upsert.json",
+      "bytes": 196,
+      "sha256": "26f0d3d152ee410c9d761de8b697db17e23714e8ee54f06a86991ed95d589b29",
+      "blob": "20e474a328c9373b668eef04c4f0913912fd35ad"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/message-astral-limits.dataref.json",
+      "bytes": 5310,
+      "sha256": "60b106da9fabca25bf739d4ce2c933dc17d6c5dd03fba9bd954ccd1ae24684a3",
+      "blob": "cb2e769610927d9d5a3eb2ff9f3b80b67e26215b"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/message-astral-limits.upsert.json",
+      "bytes": 211,
+      "sha256": "56f1eefb7f6d00de20880c6ccb01155ddf02dcb42d687df1da3778372b704175",
+      "blob": "daa2f1e486f2b5d9b31c1a5e41bcc44f630eede5"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/message-choice-reply.dataref.json",
+      "bytes": 820,
+      "sha256": "6cccd1aa0cdf077373cc5214f9f50601a6a910beb23c4b0bddfafce9619ad609",
+      "blob": "5593001d14cb60bc053bd36ddd10bd7f561958b8"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/message-choice-reply.upsert.json",
+      "bytes": 208,
+      "sha256": "2f1fd3d6da0f699a84e7830431cf2c4f3c42befe7a8a0edb1d10dd86877f530e",
+      "blob": "9c4a677d57da0706ee8c2376d2987956595d8788"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/message-expired-reply.dataref.json",
+      "bytes": 699,
+      "sha256": "2d79a8584c2bdf948534d99d19a39412842e012393a89c899f93559507f67677",
+      "blob": "864d5d8098ac32697ab0cd4f8f509440a0f2febd"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/message-expired-reply.upsert.json",
+      "bytes": 211,
+      "sha256": "cbb57ac36b363e4b340900ee9853add5f47cf504add37cf674ce66d2e28fce26",
+      "blob": "164a3b496928e70ec63ce62eb5a661deeba83971"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/message-minimal.dataref.json",
+      "bytes": 464,
+      "sha256": "2c19827e6e95e1403f93ac452d43318f7a6c0b7ff41aa3affb28ed1eafcde167",
+      "blob": "0b6f5b663aee12d6a4d7be5e2622621ef446a0e0"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/message-minimal.upsert.json",
+      "bytes": 193,
+      "sha256": "41ca5dd973b0ce353f4e2be8bd3b30f12aef64ec5159247485b1726b8ba87458",
+      "blob": "c8197a36d6fde5910b5d1bdf8cee512b5002a110"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/message-text-reply.dataref.json",
+      "bytes": 656,
+      "sha256": "e3e0f805658e59826b438a6c817721e63dd5ea9266b4aa465803466945a6c679",
+      "blob": "117ef617c9bc4756efdf9ca44d22e1e18ad6ca86"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/message-text-reply.upsert.json",
+      "bytes": 202,
+      "sha256": "c1f25f85253efa7b209f8f228a06850e0d351d2e49cf538bf3a2157d0d1bb1ee",
+      "blob": "0ed82a8edc15f922b2b648fc8d196851be9ca6f5"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/message.dataref.json",
+      "bytes": 1132,
+      "sha256": "b1eea43730e413bfc9186c53159dd912e5c17779b58e71d9033ffc32e971a3f2",
+      "blob": "1a6648ae15886b417e5ce791c623aadee5613818"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/message.upsert.json",
+      "bytes": 169,
+      "sha256": "903d3d6a747e4e1e0d2843d7bfbff599216cfcddb78600e804ed53beff6b4048",
+      "blob": "b0571e5bd649f0b97db68d60897a6c767f5badda"
+    },
+    {
+      "path": "tests/test_contracts/test_public_text.py",
+      "bytes": 2898,
+      "sha256": "6eaaaae9e5863e2d2bf9097abe798f2eedfd2610c158d540b4586ac7a81802e7",
+      "blob": "0411df688b16197db70e799b186abd5ca585121c"
+    },
+    {
+      "path": "tests/test_contracts/test_ui_intervention_cards.py",
+      "bytes": 8941,
+      "sha256": "43a5f4dcc3873c4ec518c7086046219f5dfca346ba0a33e6f8343b5b24b45e3b",
+      "blob": "aac30acc975569b2c72196f10a3749be3730e3b8"
+    }
+  ],
+  "gate": "Owner claims existing exactee61 full8580passed/9skipped/21subtests/exit0 clean. Originals not yet independently received here; offered shared transfer requested once as msg-zeoreviewer-zrv-core202-ee61-existing-originals-readable-once-20261031. No oldPR201 receipt transfer or reviewer rerun. Existing original remains attributable toee61 if successor repair occurs.",
+  "limits": "No candidate model/parser/lint/test imports or native execution/SSH/browser/probes. No source implementation by review seat. Council M2 formal contract/publication rule retained; no final approval/merge/release/install inferred.",
+  "next": "Owner exact repair/new source pins and meaningful canonical-id regressions; then bounded closure and corresponding resulting-head qualification receiving. Existing Council M2 round only, no competing implementation.",
+  "continuation": "Existing Messenger repair/original-evidence completion events; no reviewer candidate job/timer."
+}
