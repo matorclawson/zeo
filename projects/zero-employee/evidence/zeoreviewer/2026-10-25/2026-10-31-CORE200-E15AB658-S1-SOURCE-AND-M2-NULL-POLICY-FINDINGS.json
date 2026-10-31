@@ -1,0 +1,1627 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeocore-SOW-54 S1",
+  "cutoff": "2026-10-31T01:53:35Z",
+  "pr": "https://github.com/zeroemployeeorg/zeocore/pull/200",
+  "head": "e15ab658177da9e5b2d86fdf3d5d814c803c7ab8",
+  "base": "4358890389bb5c173a216e69ed2134ca374733f8",
+  "disposition": "SOURCE_REVIEW_WITH_FINDINGS; no final wholePR approval; contract M2 remains Council",
+  "routing": "Request states Architect route: zeoreviewer source, Council only M2 published contract. These notes preserve that existing split; no new scope/architecture vote or wholePR Council reassignment.",
+  "source_pins": [
+    {
+      "path": "changelog.d/intervention-cards-s1.md",
+      "bytes": 1139,
+      "sha256": "3a8b6c5e1146a9f0a17e14ad234c80892c660f2e25708996341ec469c9aeb066",
+      "blob": "7e3bd9df8d00993338f9d55bd054416b6b5d5588"
+    },
+    {
+      "path": "contracts/zeocore-v1/ui.intervention-card.d.ts",
+      "bytes": 8085,
+      "sha256": "304154f87adc224b8b498994d3853f5538ecfb005266836ba2b8ed2b9437cfe3",
+      "blob": "44a2acf67da77b4ffc2c10126b78e0a6f7757bf8"
+    },
+    {
+      "path": "contracts/zeocore-v1/ui.intervention-card.schema.json",
+      "bytes": 55703,
+      "sha256": "655d9557f85792cb6f457eaa4e7e77064813eda61ba2bb458dfff524a544727e",
+      "blob": "ff7d8df695be22f9061affd2098703695d63b15a"
+    },
+    {
+      "path": "contracts/zeocore-v1/ui.widget-upsert.schema.json",
+      "bytes": 1271,
+      "sha256": "35de8b718630f4e36c6a963046afe3725c91cfc0ba9c4ce50aeeade9ae895318",
+      "blob": "c415bff3a4fe08dcb2bacaa6da6fe7597ec5268a"
+    },
+    {
+      "path": "docs/reference/intervention-cards.md",
+      "bytes": 3879,
+      "sha256": "164694e15da5af3bcd5b2e6b5075426b9f16d62775529b5ad61c936794fba7a6",
+      "blob": "781a26174f9decd55afc151e6de7c58d61de814a"
+    },
+    {
+      "path": "src/zeo_core/cli/intervention_card_types.py",
+      "bytes": 2610,
+      "sha256": "5bfe3794b3864e4b93f500946e0307aa6bcc5e7ba2610d2479433371945fe373",
+      "blob": "44399671ae47aeeeba2b027ec78179f1f75a6449"
+    },
+    {
+      "path": "src/zeo_core/cli/schemas.py",
+      "bytes": 3903,
+      "sha256": "e56847fbbb3f51d18e2ee7a56d2938c90ac176c6efb3d94eb72d5234c7c920de",
+      "blob": "ee03e94ab2e01c78a991e507af7b92847ba9d7c4"
+    },
+    {
+      "path": "src/zeo_core/contracts/ui/intervention_cards.py",
+      "bytes": 30022,
+      "sha256": "5c5cf5f49b60b648b67ba05adb3d795ffd7bbe066cba74112cfa93a1e585122a",
+      "blob": "35d99e47766533e7333b15d40500c39f700f567b"
+    },
+    {
+      "path": "src/zeo_core/contracts/ui/widgets.py",
+      "bytes": 17160,
+      "sha256": "bc1b4137a9e4523b0779066cc00af69644c00df17734c0cce6132171219ee345",
+      "blob": "a9ee01df95585d1d970adc6516890f529291345b"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/ACCEPT-checkpoint-without-due.json",
+      "bytes": 1042,
+      "sha256": "b1430929787fb2ce0b9397a3cd8eef3f5cc5072f9020103259b8f91e6fde7448",
+      "blob": "cde7fa1543eaa50fea541c162a1dab3c3f6ae010"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/ACCEPT-day-add-today.json",
+      "bytes": 1231,
+      "sha256": "a0a42bfa8ac25b159c291c8f6a4168266b090bcc139bd34347f9bcfa270b1d31",
+      "blob": "75b0fe84234a16726086e65e6262f1e8d02a28de"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/ACCEPT-failed-with-reason.json",
+      "bytes": 887,
+      "sha256": "2dbec31c3784d02ef701c8ea39a12ad55c747e626f77487d394ce1f81b49be69",
+      "blob": "77592a4bd4dc9a2771262651ed0f508a4ec4412e"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/ACCEPT-int-without-recommended.json",
+      "bytes": 1291,
+      "sha256": "ed054ce030cb80a9b6fa17bb7ae71e58c8fc2dacf53f84c233c62742a117dbbb",
+      "blob": "b43192fdec883b4b3df2c558716ab35211f8af29"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/ACCEPT-one-id.json",
+      "bytes": 1289,
+      "sha256": "e428853951b17ab06c97034537264df21e3b08439f9b8a32d76c68c41c0b3251",
+      "blob": "a26b220033b269dd72d184990ef46ff7c18a8e3c"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/ACCEPT-pair-at-16mib.json",
+      "bytes": 1975,
+      "sha256": "ab20352d007b4474ccc43b7d5b02f87d456b422f1d6fda61d216e693aa56f959",
+      "blob": "f91f25f57641c04240a8781cb563b090f1c36f39"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/ACCEPT-pair-webp-jpeg.json",
+      "bytes": 1948,
+      "sha256": "3e53634e28cbef741aafa2add46e30c48aa43b7bdea5cacdaa142ac801d53cda",
+      "blob": "223f170c439fbdbed5f046582cc5db31a5c0c203"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/ACCEPT-proj-all-known-oldest-age.json",
+      "bytes": 2537,
+      "sha256": "27511a398452ebf056032c88314653a7416bfa144179c740ba411e28a2c98dda",
+      "blob": "ffc66058c4bd9f4d80120ffe3132490c81c50240"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/ACCEPT-proj-known-stage-complete.json",
+      "bytes": 2526,
+      "sha256": "3b816027cc814f4ea52c8499784fad2a6c1381aa13d4d2666715a8147988cb03",
+      "blob": "e7a65b269b22901b4e44edf9eed892d92cad4bd9"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/ACCEPT-proj-missed-slot-keeps-last-checkpoint.json",
+      "bytes": 2565,
+      "sha256": "5537e650b462bfef86c1f4b9a50faeac256fe3c1d5c0d03c7f6076ce3cae5d33",
+      "blob": "1ab39bb9beb70f61f97912d0d30fdc32d88e9d7a"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/ACCEPT-proj-never-checkpointed-seat.json",
+      "bytes": 2392,
+      "sha256": "bff2a0f58987b2edb948bb9a5c6cc8ada3e6912e66d14899ea2739c615d99f39",
+      "blob": "80999bbc58e85827d6e0e434338ac18d8d000d59"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/ACCEPT-proj-no-product-no-admin.json",
+      "bytes": 2031,
+      "sha256": "18dd39542d16c3e9919c2dbd246c84790899ba63f84bddcccdb2fc515badf382",
+      "blob": "428ec9af1385f7c393ad4a289e23ffc26cbea41a"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/ACCEPT-proj-stage-unknown-only.json",
+      "bytes": 2406,
+      "sha256": "ae3a4d8e9cf32dc6e944af120de2a53eee499d775d30119cfe2cb058078f50da",
+      "blob": "03f19fcbdf89ea24cda293c96cf687a250a2dcba"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/ACCEPT-proj-stage-unknown-with-description.json",
+      "bytes": 2463,
+      "sha256": "cff263f5096a32a9708d7f956507913e1d239d5230774c30d94b5f89762fb2d5",
+      "blob": "289ed77ed0552e6a3d54b8bde8a78ea65469984d"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/ACCEPT-proj-three-seats-three-states.json",
+      "bytes": 2610,
+      "sha256": "83d7b41ab97ce311cbdbab4a8f70b05475d08426e79b63954905e5551f4170cb",
+      "blob": "5b56f6a838615f57e0a60fefa536542b677a6fd4"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/ACCEPT-proj-two-seats-one-answered.json",
+      "bytes": 2379,
+      "sha256": "9e594fb19f27516362879e110924239409305853d9be262ebca3579a9a1450a0",
+      "blob": "8b9037013711f4c80a518a38b6ff6f32a407b493"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/ACCEPT-proj-unassigned.json",
+      "bytes": 2350,
+      "sha256": "3d87e38efc9227376607a291f3a22c15d1e446c85f2db0ca5aea14a25aef1c06",
+      "blob": "c441d90dd4f9d7859fe754ed9fef5a656b4ad4ae"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/ACCEPT-request-status-without-deadline.json",
+      "bytes": 1087,
+      "sha256": "9d113a197e8d250a2ccc568231633aecbcb619f92e76fac606bae9eca9922fcb",
+      "blob": "0f36a3dfdbe30f50edda04b71de0a9ebe1998db2"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/ACCEPT-reserved-review-own-content.json",
+      "bytes": 1260,
+      "sha256": "72d72b2cfa035c0d7504177d5c9dc114829c0d3ede1c49f87523f25d94c901db",
+      "blob": "4dd508bb7e6fbb2384eb6aa913fc32ecfbfc4ba0"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/ACCEPT-reserved-spend.json",
+      "bytes": 1291,
+      "sha256": "46162ad657ab012b374ada11ebd8b6ce378295c3bc638fc355e7bb1c2ec45898",
+      "blob": "4b87f661d36feceaf53af12e4b2e4eb282cfecda"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/ACCEPT-source-item-full.json",
+      "bytes": 854,
+      "sha256": "808da5a4ae4ec1c8545dfed41a20a9dd0072b36d6463705047db7828f113cb02",
+      "blob": "fb60e5984aa1406fb3a7ef17ac038e567bca1680"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/ACCEPT-source-item-minimal.json",
+      "bytes": 422,
+      "sha256": "a44a523e5efa8c7b596caa195c12f6188fd6725f597b0528cd090bd4500265ed",
+      "blob": "66651ed1a6d81e3d98a92442c500c44bad4ee6a3"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/ACCEPT-task-route.json",
+      "bytes": 1263,
+      "sha256": "ab4b29bae6ab88a2c2960fb6335844a94c4f9ca27aa3e447a3f81c26815563b5",
+      "blob": "043e6b94354f029b24ddcfb52f7dfcae65713738"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/ACCEPT-todo-id.json",
+      "bytes": 1363,
+      "sha256": "75727c36363b06e9c101e3f67b04a994a53e436560044f68944b25f1e5dbf3cd",
+      "blob": "427ffa88525330180bdc284c7b56ad72aeff5410"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/ACCEPT-work-id-source-form.json",
+      "bytes": 1251,
+      "sha256": "1ab6e2a63deb05ac3a733aaf0f6a74e14520d15ddf2110b7f7c9a25699be8eda",
+      "blob": "b04d9babe2856bfb6bb5e5c5f427af89702205ff"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/aggregate-above-sum.json",
+      "bytes": 3355,
+      "sha256": "f03b31adbf9e419760a2e452f916f415984b0e775d62455720a2ff4ddab6be63",
+      "blob": "31b0f390edcda66839120e93162577e92d777bc5"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/aggregate-on-review.json",
+      "bytes": 1250,
+      "sha256": "066dfa5a8847ad26b5ae951c73c6cdcd9f5aed94df085976a2808d9e53682ee5",
+      "blob": "8beb9a86ad8a5ee5a399643ec0a8a0e5fc1087eb"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/aggregate-without-slots.json",
+      "bytes": 2550,
+      "sha256": "625e67d79cb3a2e8c34708591027bf6b56e735af55d1bddd12aec61719ebbf06",
+      "blob": "86ecc65037c4da123b77fae951ac60593e9402bb"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/answer-kind-unknown.json",
+      "bytes": 1260,
+      "sha256": "243f349083283bd48f0d276030563083bc743d963478b30fdf009d946b116477",
+      "blob": "46aa0d89f75203a1ddf5bd05d349c2ff2a05edda"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/ask-type-decide-with-checklist.json",
+      "bytes": 1326,
+      "sha256": "7c495c83ea6020f8dbbafd01107d9537ba2217b454126082ad87ec5095aa1217",
+      "blob": "6ab52c6575db10b8a0a43f77e1daaf5acf04989e"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/ask-type-review-with-options.json",
+      "bytes": 1252,
+      "sha256": "9ff67f6b51d05970df6384dff5579758dd36faf726919e159188e0f7487c6e0e",
+      "blob": "e5275029fdc4981101b5a06a49534e8866ae4f86"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/bad-facet.json",
+      "bytes": 847,
+      "sha256": "ba8cb6b4311eee15a3e8a65f6ce30966c384d66b43f2ab37c45144a306b39331",
+      "blob": "e1e66b7bab34280c0e2c2be3fad008147d92308a"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/cancelled-with-verification-ref.json",
+      "bytes": 709,
+      "sha256": "196c61ed033df79ba507fbe2b2a40d56b15b07787dac8d28339eee8a4c003643",
+      "blob": "1fa801b643b57d55494411262a6b5c33fcd37a7f"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/checklist-done-as-string.json",
+      "bytes": 1129,
+      "sha256": "90e947c0bdda6bbec5b53b4fbbe46fa6e15028a95976b8bd014982d71c2992e6",
+      "blob": "49ca57495841f9fde158ac97d72a39d4d988f5a1"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/checklist-nine-steps.json",
+      "bytes": 1496,
+      "sha256": "e3bea644d4c98a33c8583961e12c0d96a99a381a09ee7911c6803a4d3fcd9e23",
+      "blob": "e08abb4494644be453f5ef7ff9ed12d662b5b40c"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/choice-with-bounds.json",
+      "bytes": 1240,
+      "sha256": "c802224187d4251f1f866c64fdd37601daf921fa9a37fa5ca1b637f85e374eef",
+      "blob": "85657af5f1c18ef2e64ffe05fd3dd122bb9d6a27"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/client-bound-override.json",
+      "bytes": 3418,
+      "sha256": "b6d036d64630d1f908f4d6cba689433d65d9c904839b914b2d52e9fa903c422f",
+      "blob": "f97673473b112eae944c6d35c9770a2d165b47d4"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/component-change.json",
+      "bytes": 209,
+      "sha256": "7df5cc77a54d7c1438ff10da93f4b8c25d12af39d05d600f224d8abb9cee4a8a",
+      "blob": "20ef808caca20e426ee1cbf31033d826b3a1720c"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/decide-action-type.json",
+      "bytes": 976,
+      "sha256": "dae9468171c253f3f7d4ec1b25cd35444b4806e1ce4e391e78ce5d9dc419e866",
+      "blob": "148f8656b6adf3b9cfd473cc8d384c5104c7b4fe"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/digest-short.json",
+      "bytes": 1182,
+      "sha256": "831bc864f91baa9b630806dc7f44128df56ca86eb1990f0fa493614e5eacc245",
+      "blob": "2a37601268a6dd0f93a9466200f4a9a12d045e46"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/digest-uppercase.json",
+      "bytes": 1249,
+      "sha256": "2163a2a4d769eea6a571504121805a53ff550eb9ccfe077221d720f85e6a7909",
+      "blob": "afcb4d91efa42714859ebfdacf968d4158805a06"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/disabled-without-reason.json",
+      "bytes": 1051,
+      "sha256": "31d1335491c24510e93c7d531b33c442ac2267e7dd74892d75c93b2ce41fdb8a",
+      "blob": "8017f60618076950b86cc25efb36c075b1ecaff2"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/enabled-as-one.json",
+      "bytes": 1096,
+      "sha256": "9d20354b4aa32841e85f2a545ac706e6eb48cb4b9f02d04deeb312f4236fb16b",
+      "blob": "029bda231f914f4466bccef5acd6df4170eedb25"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/enabled-as-string.json",
+      "bytes": 1101,
+      "sha256": "c36cf8f52f4df1db9c6e1dfb83d216aae79650e5312f5a06c2ae6d0f4f5f537a",
+      "blob": "f58fcb632657435be3348fbe969ee58098d0562c"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/execute-action.json",
+      "bytes": 3342,
+      "sha256": "e46c4a8ba64fdcc54810cfb369abfcf80fb459c990dd9d746f56677355062893",
+      "blob": "3402bcbe73b93d3becd6d68e1fa338ac8021aa61"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/failed-with-completion-evidence.json",
+      "bytes": 811,
+      "sha256": "da2d8c954528334a43862acf630b922126fe1b5fbf75ce85e7567cfe7d3221fb",
+      "blob": "d9d45a1d19a01436acf162d8dbf9a75cdf15c214"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/hash-in-ref.json",
+      "bytes": 1079,
+      "sha256": "06a0f927d3cb3d84c393bb3de13667e1b4a197fe5f7c5fd5756792886042f52c",
+      "blob": "259ca5bf151acb1423d5618481f200916b6c96d5"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/int-allow-other-string.json",
+      "bytes": 1279,
+      "sha256": "65ae74e3f5bd4e9f9187222c9e08990f8d86f5842e29cf3fe96050d944ab5fd6",
+      "blob": "cf2229d2fe44d86e817b505f4084fd4eb94d0a97"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/int-duplicate-preset.json",
+      "bytes": 1247,
+      "sha256": "76bdf3de0a89ffa3ec60811dfa081c94e3f929af1bb8e6bdf08045bec761aa46",
+      "blob": "b13043ee8d6e5fdc8001dfcf2149ca4d0d748a9f"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/int-float-bound.json",
+      "bytes": 1268,
+      "sha256": "8b264d0e63bf3f62ae0a13f188ee29d6c180886d321d30e9172e8284deb80521",
+      "blob": "200f63924c47617a117ae8c2cbf49af14946a08e"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/int-min-above-max.json",
+      "bytes": 1270,
+      "sha256": "80fba339a721994c06c801feb28bb865f0795980b89763b2905290db5cb7b558",
+      "blob": "8e3aff7e2e8e7db332219a753800a233147f062e"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/int-no-way-to-answer.json",
+      "bytes": 1245,
+      "sha256": "572b57c9abaf51319d751ffa3bbe177dd88fbe4eba2fe4d765af004357ad432f",
+      "blob": "45f792aa276ae4f7d1cf6ba29d221f4d7eae1706"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/int-preset-outside.json",
+      "bytes": 1267,
+      "sha256": "6d23c3703ad3678b0714a77cf95f88690cddce622460de8ec3eae3f6df5a7cfa",
+      "blob": "78d6dc2dd54e37484770b658f729f99ad8959da2"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/int-recommended-outside.json",
+      "bytes": 1277,
+      "sha256": "31a9ca5a971d2f6be5ad2d747b370d80465248fec72f9a32c41c503d0f34ab11",
+      "blob": "7c2d56458381e34c63a056acf68ef0032fb071d4"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/int-seven-presets.json",
+      "bytes": 1280,
+      "sha256": "bca20a5ac9c202e3340c8b4aaf02fb7b9c2c4633b2b9198211751839ba242097",
+      "blob": "54b191a7c5a11772cd87ebec848603a23c7084c6"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/int-unknown-unit.json",
+      "bytes": 1262,
+      "sha256": "245de133f66fb24fcd05879f1bf96fe77b7ad425619dcb0b53da1e017e4eaed6",
+      "blob": "bd783fd63a742115fe1d9ab1967f91a18efd52ee"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/int-with-options.json",
+      "bytes": 1396,
+      "sha256": "63756f5754e490fcde349f085b226fccad894fb73e6abf20e87afbf7416eab6d",
+      "blob": "feab262b96c58cada27bd10e16909ae5ad9ae7e2"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/integer-answer-null-recommended.json",
+      "bytes": 1283,
+      "sha256": "12f2ebcd5f5bc77b39616c78f7b4ea2173a9e4b4d32208013e96896ed58ee2b6",
+      "blob": "5fa032dbbb7647b2c1f3695eee6a79ff4406fe1a"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/intervention-ref-without-work-ref.json",
+      "bytes": 1059,
+      "sha256": "f5c58d63024bb427303e7b96a58d7ddfa7a28e6df0048952cfd56a207359a56a",
+      "blob": "a5532c0c59c572bbbd70ce9b47ba124818463df6"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/intervention-with-reserved-op.json",
+      "bytes": 1316,
+      "sha256": "49a4dcc21da923ecb22f6185006eed92781d8c7914fe929835026ec154c35fde",
+      "blob": "4a89d04a62b91a3d4bf50a5cf4f2373bd3a3d801"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/lowercase-ulid.json",
+      "bytes": 1301,
+      "sha256": "de6a10bbaeeaf6396e9c67fd2c6dc01c65453652b66c623b8b28026aeb634755",
+      "blob": "70075c2b326afcf81559e66ce0c22ccbafd67a36"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/markup-in-text.json",
+      "bytes": 1065,
+      "sha256": "e2945b60c0ed308d9ec26e757e3268b30e03abc5f73c025c67b287e96bde8a70",
+      "blob": "ae4fe70dfbeda3243f7ef2dcc29294db25ccab09"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/negative-subject-revision.json",
+      "bytes": 1084,
+      "sha256": "7f0c38542330fe2501218b0a137de26868851d5a7abc52774fbe7d4197e1993a",
+      "blob": "1b25baf2961ce637bec3f021151e936105406a5e"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/nine-evidence.json",
+      "bytes": 1495,
+      "sha256": "3d6462446e82686cacb1b4c455847013b6680d676c9153839f6d3687f5498399",
+      "blob": "0295150c01f6d0a08fef61aa4736932352d64767"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/null-actor.json",
+      "bytes": 1114,
+      "sha256": "b6ed45c9e90f60bcd81a72aaa632a82acbd2ac75e4d57ba5f73352ec439fb315",
+      "blob": "dc3680b9481e47f0601e1bb5bba08dc3689c6e18"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/overdue-as-one.json",
+      "bytes": 933,
+      "sha256": "024dbee3064d54d2bc8d008a3e508039ff372c3b7d2ecaec3e523e13b5b555d6",
+      "blob": "6c3c56483716ac7e185d12612c1192d3ee2f6d70"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/overdue-as-string.json",
+      "bytes": 939,
+      "sha256": "da5a53d2d80e677d17168f40b5052357ffad4129920bb9e903323ee50dec033f",
+      "blob": "cb3be6965269a40df4920e7010fad227c9224dbd"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/overdue-without-deadline.json",
+      "bytes": 902,
+      "sha256": "9d94ce83f2166c24c680632c6975861e75aa15c709fc20cc329086f19e093d93",
+      "blob": "f0504c56635cbce93d99fbe16aa0c21a5e10212e"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/pair-alt-markup.json",
+      "bytes": 1884,
+      "sha256": "9cb3597564be6c6b05eef7dbde073b357cca4d11107845dac37acd35b8939ce3",
+      "blob": "26b29e46abae59ecd2e7a34f5fc83b13454aa085"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/pair-digest-short.json",
+      "bytes": 1858,
+      "sha256": "25a45cc26227ec89953cbc82239dad5e04b6d130de09b2fd40ff76f558a46d92",
+      "blob": "9dc3fe336825ebc84f3556b0bc543f4e4860063e"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/pair-empty.json",
+      "bytes": 1232,
+      "sha256": "56d0d8a0b48238f7d16f925c92e7eb7f770067486b45af42ebd26bf7d6223f28",
+      "blob": "52cf39aca8a11e745960bd320e67ec9207945a65"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/pair-gif.json",
+      "bytes": 1944,
+      "sha256": "4c0277114919022dab756ff118395404286a74fb22da2416e64cbb66fc58a1be",
+      "blob": "9ee2e58009b4ad769e61c86ec008229a9d9b9772"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/pair-height-zero.json",
+      "bytes": 1914,
+      "sha256": "a91bd9ac3ba3220b3d1dde640bf043a5fe926a89f95bf886e8c35e37c00fb6c2",
+      "blob": "743e85e29285c32e48c5773cfc566f25e91c6b13"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/pair-image-over-8mib.json",
+      "bytes": 1925,
+      "sha256": "3840758f089a493cc80374c4762686a2e8c41a042ca750ed06dd10ca885cab7a",
+      "blob": "415d325c3893eb406690934152bedb93a0f9c7d3"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/pair-null-label.json",
+      "bytes": 1896,
+      "sha256": "ce9396696b5c7f70133927a26068a8ccb54130b4d5e18b3c2ea3b52721164c00",
+      "blob": "70c441ffa9ae6c730f4558647b2ceefc2397b53e"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/pair-on-decide.json",
+      "bytes": 1979,
+      "sha256": "dba0b5d25629f59e3e49ab7607f43ccf533f99bbcdb03bb5573e74000a8ce6a8",
+      "blob": "e433126933a13e63a5850e9262d127c2c8f91411"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/pair-on-do.json",
+      "bytes": 4064,
+      "sha256": "6d8167ef5980b1e82e6798d894eae81be7e62ee6651dc0b6a31dcd1fa15620e2",
+      "blob": "1adce55e67c98f5b50a51c550a1140250c5bafae"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/pair-one-image.json",
+      "bytes": 1569,
+      "sha256": "af9ae1d5d4ce534220006174a9df769e17613f21915d74c95d27c859ed03a357",
+      "blob": "ff62c66c11d5e0a5009c3dc97d2ac5bffd89af7f"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/pair-path-as-ref.json",
+      "bytes": 1918,
+      "sha256": "dad06690349da18fa3d08d7f9ccb1bbce8b93504ac1e898db7b16900e366c3fc",
+      "blob": "7b3fb00720d72dfab7210a37ff5d6d243f0678c1"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/pair-pdf.json",
+      "bytes": 1938,
+      "sha256": "eec168a5ad6d3f9c6a174372220dda523bd4e7dd1069b4c5a26d7a5cde4ac9cd",
+      "blob": "52332a6087a0dfea055b87a1acf7b08479020fd9"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/pair-svg.json",
+      "bytes": 1936,
+      "sha256": "0a18e4cefb7a2e8c31829dcf61ced8a67449afd5aa0afa21e9b0c8ee66844ca2",
+      "blob": "5879777705691b758aa1dcd5974b5d21050961d0"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/pair-three-images.json",
+      "bytes": 2261,
+      "sha256": "35f5e01163e85a52161003b551b9df5fe191c96870a57b0952adceadf53e5f26",
+      "blob": "481b5ceceff2c71deba6c6bcbdd5d3cfe3c5aeb1"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/pair-too-many-pixels.json",
+      "bytes": 2029,
+      "sha256": "ff2279ffc6cc34b2df9cfaec05c84265d12ae25e15143926cabe11551a0c442d",
+      "blob": "2c6a57270afec8fb2eccc372e458e40cc7cc58a2"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/pair-url-as-ref.json",
+      "bytes": 1964,
+      "sha256": "c35cf4bc08230ef7806c6b706ca2af11d0844b1219baabc1b1a95c23679a53d5",
+      "blob": "67ebbce15ad6a313c98bb090da952ec217b3f9ad"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/pair-url-key.json",
+      "bytes": 1968,
+      "sha256": "519dd933f3deb0a37c2d817e2adb0097ba1efc653797235489912f98e6467247",
+      "blob": "ceec5e79a0dc5cfe1fe4a03cb1a477cea03b07b0"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/pair-width-as-string.json",
+      "bytes": 1930,
+      "sha256": "8f9e4c998cc85d8d8beee679deeca78d855e89f2350e076e3e2cb47a70b42244",
+      "blob": "3116be77814e95eef6aaae4baf68f27f1aba3ac0"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/pair-width-over-4096.json",
+      "bytes": 1918,
+      "sha256": "08f7a038769c2e6a1c1bd14128374b4ecd5540c425d28d319a89f18b6d3ae6a0",
+      "blob": "913a0dff15f99c6e1c2095c669b0e961403e6661"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/pinned-digest-wrong.json",
+      "bytes": 3365,
+      "sha256": "0b436baad50786ca8c2677c2f8ce80e351fcf21b7d7c79ba58c7ad1e96f7c972",
+      "blob": "a54853e07db264a27178be857d4fbc43c2750878"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/pinned-four.json",
+      "bytes": 6388,
+      "sha256": "4713d720185774bf38c45ff01ebe7d07415927dec9a56cf1923810b1a108b5fe",
+      "blob": "9632704977bd44a52b389c9f6f9c6c7ebe163133"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/pinned-language-shell.json",
+      "bytes": 3339,
+      "sha256": "c3dbb0f066005711477cb172aab4e9789d839126018045a67381fbd34e9cd4a8",
+      "blob": "918528fbb10f039e243a7a44091847b320c7ffdb"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/pinned-on-decide.json",
+      "bytes": 2301,
+      "sha256": "41f593916ef994fcb7f005482f72147e619dafd6b85f351348150a31cd4282b2",
+      "blob": "bbe108c0ae29b1d5d2207251c30fc75030566474"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/pinned-real-digest-other-text.json",
+      "bytes": 2543,
+      "sha256": "a3befd36e689585d17d0988af6d2dedf9331130ce84657e800257d204de06aaa",
+      "blob": "07a3f0e9d64678f621e99750a5dfa6a989bf5eb8"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/pinned-text-lone-surrogate-or-control.json",
+      "bytes": 2547,
+      "sha256": "fb73095f042a3b5a1fd2356791fdf19066d92c52ee92489d2f2c1c5cbe602b21",
+      "blob": "5a9a8861f5a9e94199dc51d797cec88c56468b1a"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/pinned-text-over-4096-bytes.json",
+      "bytes": 14835,
+      "sha256": "25fb0afded26c70e41c6e7e5dd761c9d02bbf295132389e07853f2daf1f6d1eb",
+      "blob": "0b6d00628e9286c1e3c5c0d853cba03ca402cd6b"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-33-seats.json",
+      "bytes": 4194,
+      "sha256": "ea05c67a8fb44b5a71408e7ac5ec2d288b5901731cb36be145f922ece092939c",
+      "blob": "f5915e37ddeb9ba793228c83e67fc57fabe0bf34"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-action-escalate.json",
+      "bytes": 2305,
+      "sha256": "ae4039871d2955acf42430915f13f91973d32b887dfa60823cabdd879786864e",
+      "blob": "629e1d89dc1f4b7a4d74180a03097e5e61922ae6"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-action-task-route.json",
+      "bytes": 2301,
+      "sha256": "c88d7b7957caa6fe6351894b04ec8b7abf981d12ed99925c93a1c1591ab3d5cd",
+      "blob": "446787d917adb38fec2e2f8d7cced081bc146249"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-activity-score.json",
+      "bytes": 2351,
+      "sha256": "1b109f88a6a2c813ff88d511f0ec37978879304d056f63590bb7fad9c8b417a3",
+      "blob": "b716dc34c15ab72323b062c89e2ab9f663c4812f"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-admin-key-in-product.json",
+      "bytes": 2354,
+      "sha256": "d60648a267001c528fce49b45c65fb6685f7f97ee297b7811598f9847b62516f",
+      "blob": "3e6458f5be67b0a6f92f4624fcaf5eaf746ea072"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-admin-known-stage-without-evidence.json",
+      "bytes": 2492,
+      "sha256": "c42376c56b3a3b8fe854450da20f14fae93866e26d3ac896ff02be691af77f90",
+      "blob": "53bcf06aaed3e432770d98e2c6586c7d2828813d"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-age-nan-string.json",
+      "bytes": 2240,
+      "sha256": "c62885a91250687f319850a3c7e8742bf91647f094178088c8249d170a0cb6a9",
+      "blob": "1173c0702c901a0b0b3da0b08597cbdc9440dffe"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-answer-state-invented.json",
+      "bytes": 2136,
+      "sha256": "0412bcfb2db260b4999f8c40b5f27400d69a2bd4fe264bb3f059aabf0710784f",
+      "blob": "da139c57ca105892182f46ab97aac1b85baf37be"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-answered-without-msg.json",
+      "bytes": 2210,
+      "sha256": "0018f4afe994a8d89dde39ad6f36a6124750d1c098b58e5d32c5b233c0c14f5f",
+      "blob": "1b5d76745880f565707b4c45e93cf5b75eaa42a8"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-answered-without-slot-ref.json",
+      "bytes": 2260,
+      "sha256": "77bfa200126d7611a0aeae08b9642a122a0eb384da51c6fe63db5c8bf9f0c8b8",
+      "blob": "9e33dd165ad25c43c1f7584dd5b26c505bdd1591"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-answered-without-time.json",
+      "bytes": 2205,
+      "sha256": "588f67ef69c33551b288d695ab73c2adf9287bdd7557fdda9da06976a04ca612",
+      "blob": "a8218591c0d05ce1fb7cd3a545e4fc970bc86d9b"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-composite-health.json",
+      "bytes": 2341,
+      "sha256": "805011b918579e5c99d3e3462777229b32b7dc997b1431be8caff41c94270d4b",
+      "blob": "022bb3eadc94e22720c523f75be32f13f440da84"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-evidence-http.json",
+      "bytes": 2296,
+      "sha256": "fecca31bcc5e57af07bdd9c54d238a7017ccf7b40aeab6fae0268e41f20c7863",
+      "blob": "ca2d5a1b95104bf2e5364d4e7848bb9b90e64d4c"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-evidence-javascript.json",
+      "bytes": 2302,
+      "sha256": "f8445ce50942816426d261d1791b4f3116cad3c7f739951c497540727e15d95d",
+      "blob": "e92cdf7819fb72cc30a3cfa7da74cbdd7a3c7dbb"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-evidence-over-300.json",
+      "bytes": 2605,
+      "sha256": "dc66e6080871bb0a3740a5c32fda1c38538fe52f8e59e3e63f98f97c76b79838",
+      "blob": "3e23253fdd77a1ec85489eb7f6d87bbb1940059b"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-flags-invented.json",
+      "bytes": 2250,
+      "sha256": "ce21462f6086528cd7bce3b7fdbe14b165499105436b280b5fe264f0ee0fe302",
+      "blob": "1cfe90b52b733c6f9ac10f71a136f02b5cec1639"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-flags-reason-over-120.json",
+      "bytes": 2386,
+      "sha256": "8c41f00151c451aa31d18bdbd3a06f350dce03360b5476f03f306432ceec1f62",
+      "blob": "34fd9f6a248440349d4d40e497a028358e9b4a8f"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-index-digest-short.json",
+      "bytes": 2269,
+      "sha256": "3f4a863a93be90f2f421052a3756b0ae047e4355a5a5f431101426b09de8d9d1",
+      "blob": "438e7b78c90c4931b6b94c086d604827cffb7654"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-installed-from-merge-evidence-missing.json",
+      "bytes": 2468,
+      "sha256": "2bb5cc863f22390a1e01731cf8195a2815081f4a77608955b14fcb8498e1cee1",
+      "blob": "62e5d0f60067435c6d269bd2f62dda1061ce621d"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-latest-negative-age.json",
+      "bytes": 2300,
+      "sha256": "becd9ca3959c4142d8ec9d7fc49caa54e146ab6c59806c672f5b244ef48e455c",
+      "blob": "a67a06dd20e58a59b11628072424f7ab3bfe6f14"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-latest-null-time.json",
+      "bytes": 2294,
+      "sha256": "2097682e9f3825e96d1b3f2a7182dcd93b04c465aa417d4190b4070156dfb0e6",
+      "blob": "4d2e44b9a4f76bd6d8e5c9313da19688e2d72187"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-latest-run-ref-shape.json",
+      "bytes": 2341,
+      "sha256": "f0471eb8f9eb83d1440311986b60a43df53f7cc4e18f966eebcb641523857a19",
+      "blob": "bb82ff3fedcb1c4ea69d1a0a8af65ca1ac80219f"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-latest-unknown-key.json",
+      "bytes": 2325,
+      "sha256": "907a9e22cdf9bd1a50e62792ac6191c471974fd504279b1a5a62b9e33e2139fc",
+      "blob": "c00e209a49ca76ddf7b3b1dc259b16ff7c4ef81b"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-latest-without-ref.json",
+      "bytes": 2271,
+      "sha256": "e1719f41de43607a6d6d8e633c33875d3ed37228c0b250c65d0f981448f6a649",
+      "blob": "583351dc0bbe2cc1fac37ee411413e31a56ee64c"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-latest-without-time.json",
+      "bytes": 2243,
+      "sha256": "d32f7e22ba70475f6e9c15195ac7fd2373775e91f1d18c2b27a824377a350ba1",
+      "blob": "566a5cf21938e7dd6f4b169f120bd5686715159f"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-local-flag-invented.json",
+      "bytes": 2240,
+      "sha256": "f8d1624bf45f1dfd76585e36c0b7c0388ef79bef6899fd1ea303b1ffb8cea709",
+      "blob": "f8792f523e6e55e17eff99b82f147a21bd8f425a"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-merged-without-description.json",
+      "bytes": 2459,
+      "sha256": "d8ba31017a61628ba552320bcd5137880c11806de40cca406a1a5beefff676ee",
+      "blob": "f04a6985fe620ff0869804b4833aa161b79f4692"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-merged-without-time.json",
+      "bytes": 2464,
+      "sha256": "d15908cd6d307330a8424ace079f9ae48a14a0ff645a7c0222ef2c078fea519a",
+      "blob": "ee4858319b3f03b9692e4da7b99bb2fa91c828c0"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-negative-age.json",
+      "bytes": 2232,
+      "sha256": "e697b85d94b3f62694b99ed22b10a7736fb8c94c50f3f6aeb2bae15fb86121c8",
+      "blob": "e8d1cc3be30318a8e51ecf1dbe1c4e3c7d6985a2"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-next-act-target-without-time.json",
+      "bytes": 2257,
+      "sha256": "b60cb64b65768416fe5b7e28f16d1704ffed811ce9b0773fd508fd5576318082",
+      "blob": "458afccd6592cba59a35dd02a6d0186cf4c6f906"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-no-seats.json",
+      "bytes": 2063,
+      "sha256": "239900014d5f2969bdd8cdf118d5e97029859d3f2bcc925a2362273a2ffb71e8",
+      "blob": "d0f161a216a11addd7bb33353e5967b7e6ac351c"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-no-sources.json",
+      "bytes": 1988,
+      "sha256": "38baf06d346314c9abf2daf0163836b09c6f9f57ecd56db608353afbb4ca35e3",
+      "blob": "68f48b2a1659ec9edfbf78e565052916769464ed"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-not-answered-slot-fields-still-refused.json",
+      "bytes": 2253,
+      "sha256": "e8ad06830c8dffc5c10cb4722f754f5f5d41f432a1840ba4a2aae8d501ee7970",
+      "blob": "f42c1e585c7737ffc11d823da1b418e3dc20e92d"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-not-answered-with-age.json",
+      "bytes": 2183,
+      "sha256": "506fae22bf1487dc4ab2d2e21454fd271df41d5fff70adf56d76c3a25de27a82",
+      "blob": "433d821f9c1aeaa2e1319e259a64dc910d7c080a"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-not-answered-with-time.json",
+      "bytes": 2216,
+      "sha256": "2b91a9447bf9c606140638acfa876027caf425409ee4af6938080ce97e32feed",
+      "blob": "4588258f1f8d0bb7a601c5e404a8112a4c1f5dca"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-null-time.json",
+      "bytes": 2259,
+      "sha256": "c0fefbd3955da2ecb90e1f4048c7bfdcff25113719968c256c7fa2a4a1e23ab8",
+      "blob": "f06dfe7b27d997a0315609fdbc3c488b32e94846"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-prior-checkpoint-upgrades-slot.json",
+      "bytes": 2394,
+      "sha256": "1335e31d13a1ddcd948b846d0d6107e20a915f89fe0454dd7c9e84d9398405f3",
+      "blob": "9962b36d16e026f45e049256471858d8d0e2c46b"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-project-age-with-silent-seat.json",
+      "bytes": 2401,
+      "sha256": "0a77bd61f39a805ac4f18ff61a497e625ec6dd920e1c356bc17c98f619f9d4f9",
+      "blob": "f91db042c5ab28089c1dc9224c30b3e3b31d12e8"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-project-ref-upper.json",
+      "bytes": 2312,
+      "sha256": "26e6fba21794f5ee59fc8e07737b902026d88cde8cdf59cc69e59d28463c79e5",
+      "blob": "30c05ba1191e7fa66a50517d74f0d2f9650b5ce1"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-run-ref-shape.json",
+      "bytes": 2307,
+      "sha256": "55267d13b69dbad76170325fcbf0b69cc9e48d573bba65f7b068bf7504e8e77e",
+      "blob": "c1abcb19a56f78cc9dadea3f12d3fa28d133e813"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-same-row-twice.json",
+      "bytes": 2406,
+      "sha256": "e9ff8533c93611e98d8a28689d7d0426fabe0977a14c29ab646bd30e56fc1fcf",
+      "blob": "2b65bc3bdcb1ebd7f80cd713e3d92d093b5af0ad"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-sort-key.json",
+      "bytes": 2384,
+      "sha256": "64ec6210bb8a0450892a586ec3ed84c3d17d147af8c28b6cba57c859f00150e4",
+      "blob": "9fdc5fe8db6af9cf18e253a61a920aaebac1b8d1"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-source-invented.json",
+      "bytes": 2023,
+      "sha256": "3f0114656ac3c5109ddbfcef90e61cb3071021ee04a549c1e599880e262393b7",
+      "blob": "d59e467f015b641e23e25666c8a9cf7ca65dd526"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-source-state-invented.json",
+      "bytes": 2080,
+      "sha256": "f6e8f5f62be81bac2b6032b13d00760992250272ad65ceee0298274ad8fa6c89",
+      "blob": "9ab4e8d99faa66111c4dbc7fa1addcb98dcbb5f2"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-stage-invented.json",
+      "bytes": 2311,
+      "sha256": "e887e786a31358f3fd5b9bfa907719d2a14158e4d71b6946ff017795e0bf4e6b",
+      "blob": "633111f82682dc3071d64317e6b81b58f9a81fd9"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-stage-only-consumer-accepted.json",
+      "bytes": 2421,
+      "sha256": "71011ca9a37b1b6b22d2865b18dfe0871dd29d3c44039d75618e0f277966565f",
+      "blob": "5f50b4fceaeab6dfb999913c845bf61be20ce5aa"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-stage-only-merged.json",
+      "bytes": 2418,
+      "sha256": "0bf1dd897d615ff62e1c1376839d9d9ac5c89266beeff372f1dffe087323438d",
+      "blob": "5b04d1f7180973e3cef41fdfb28b9e71bf31db31"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-thirteen-sources.json",
+      "bytes": 4493,
+      "sha256": "66cfc4c0809a65c2104b24658184acf5695dbacc1c49c6b86c28530d2f3c0aad",
+      "blob": "2988aa8f1f5e788e565e1633ef2772d6f5e31b2b"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-unpushed-negative.json",
+      "bytes": 2309,
+      "sha256": "a970fa54a4fd22158b0f7c48124f73b227c939faca9da38db7b4aa6202f8de29",
+      "blob": "e25c468cb25826abdd366359b4aa08b75cc60436"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-wait-source-invented.json",
+      "bytes": 2311,
+      "sha256": "0f3aa3d59c9ccb8671288c240675aef002f2979cedd7eb3810c8cedc6621ca01",
+      "blob": "d7f238f2f261df5619ee2f2b0adfbf0507cda7b3"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-wait-text-over-300.json",
+      "bytes": 2586,
+      "sha256": "3dfa95b187ba321630342953d9b52cca89d1edb7a3876438438284c3883befa9",
+      "blob": "e158514bdf3863768549a254a24706fa776aaf51"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-what-markup.json",
+      "bytes": 2292,
+      "sha256": "ee0eab8e5ecd6f4cfb7d8f412329a2abf3d9abbc67199465bc65b986250881c1",
+      "blob": "e797bf03437ad166a1908c228df82d92a683880e"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/proj-work-ref.json",
+      "bytes": 2527,
+      "sha256": "cdcbca4693f170a18bf21e609bd2513e752d3f8915acbe3b919d5ea9027da66a",
+      "blob": "4bf0d5534c08dfabf571effa20aac9a91e17c8d1"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/reserved-route-without-name.json",
+      "bytes": 1223,
+      "sha256": "ab2ba1de2a57b46139dcc10046d755c41186e52aabdef4a57f4d0f3f27954c75",
+      "blob": "b4fe343bae5e47240c1f1c2c8accf135f3f12a83"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/reserved-unknown.json",
+      "bytes": 1260,
+      "sha256": "2f11b194098a56e721e234ecdb899f32faff5f3881767fcd455138b657496fa4",
+      "blob": "afcc40bc102357b3a92827b4651698d828d2a0ab"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/reserved-with-task-op.json",
+      "bytes": 1321,
+      "sha256": "b040b37949869a92ed038f49b6e18d9041a1459650288d43685712fce7fc7a38",
+      "blob": "bbc6fbd6a141a8a2a3e073901d6b21925d417be1"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/reserved-with-type.json",
+      "bytes": 1306,
+      "sha256": "7eaa52dcca18f6332fc42d8667f5bc66b004e38db3775474a0335e5b6a682e11",
+      "blob": "ff9c7c12683e2da0066716124d65e0d4673d0c42"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/revision-not-a-digest.json",
+      "bytes": 1184,
+      "sha256": "75da42d90adbbd3373874d11416ebaadca37952ea223b75b61863dcf0f0044c2",
+      "blob": "306f510379804c4265f4ac706a97543aca8ce7fb"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/route-intervention-with-task-operation.json",
+      "bytes": 1253,
+      "sha256": "c83879163e3513cc3f968e595b279e6d91783b194e6f736c487fc5449b1f076f",
+      "blob": "1f8005a5a5ed22008bae785157077756b1ae2409"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/route-says-task-but-name-is-reserved.json",
+      "bytes": 1323,
+      "sha256": "bd6638e9ee3ce32ba46ee638c363876fc8e91324ac3d8938ec131d4fbaf727ab",
+      "blob": "a907c7e728a0487f574b3cfa7e5cfb5913d9f96c"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/route-task-with-intervention-type.json",
+      "bytes": 1239,
+      "sha256": "0e9b660c59fbd16d0cd39f895b542d7a654d0de5e66668a712a4a384cd0d82bc",
+      "blob": "f1e8329c90ec413d43f1d8e03baaf9baa312f31d"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/route-unknown.json",
+      "bytes": 1190,
+      "sha256": "1a8f9f632db6cb14c7ef6ef3f88cc7c0cd8bf05dc969ae27cbae05a276305203",
+      "blob": "fcb1bddacd9c1844ba65441865e9ebac34a50385"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/seven-slots.json",
+      "bytes": 3103,
+      "sha256": "bc25062815cf87b97be082e3b25cec7c4be32cb51423adbc4f6f0cb79d381df0",
+      "blob": "2f00254fb075fe9ca61b39c4f70ff95e37dae91a"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/slot-bytes-over-262144.json",
+      "bytes": 2675,
+      "sha256": "9fdc3a16c6e25bf856dafe52a43743e7541f3203242cf851b42af47199cb3c80",
+      "blob": "2d12924b0540845c8849ef8cec0f159ca9226e94"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/slot-carries-value.json",
+      "bytes": 2780,
+      "sha256": "0fa56eb850504d6dfb94ffd9eaca4e249a6dfd3fb191dca401682d51c22e576b",
+      "blob": "4b7fbe283a34ba7ef84e578d4c2b71275373be0c"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/slot-confirm-with-bound.json",
+      "bytes": 2676,
+      "sha256": "562d311cee5b4d5dc6e3e3bdce10b555318f7147d6836f106d71dff18b8b4a1b",
+      "blob": "da8621419f7647aa995037ab2976fcfc61537322"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/slot-integer-type-gone.json",
+      "bytes": 2691,
+      "sha256": "ef76a8a290c14b6f51cc3aec4833eb2291728f4a981a1788a7da58dfdda10ef4",
+      "blob": "6d4da96587024a1877a69edb84bb6596694440aa"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/slot-null-bound.json",
+      "bytes": 2740,
+      "sha256": "086df658a69611f2e0259f0e24af7ce73f5870b4ac13202e7ed1af2148ae1016",
+      "blob": "074b3cf4e4042189cc5b9f4bb789c366b7f67665"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/slot-required-as-string.json",
+      "bytes": 2750,
+      "sha256": "197e73e677fb4ac809d1d7f343ec35b1f571a1483873753209213db3c434b5dc",
+      "blob": "7cc436f3285fd8ba2c0b6c4d1ab443bc74dbd091"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/slot-rows-on-timestamp.json",
+      "bytes": 2686,
+      "sha256": "30c0a8d5f62f5f5082ee2233bab54e3bd933730a371ec06664a0ec1a26ee3257",
+      "blob": "faa85b381d662247385a99d89990c007005df0a4"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/slot-rows-over-4096.json",
+      "bytes": 2695,
+      "sha256": "e2728cd60996406f533ad7c190e0295e981b71a13cd71675711e20f66fcdde97",
+      "blob": "980f7757826aa9620eb79762f74793972b0f3243"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/slot-text-no-bound.json",
+      "bytes": 2651,
+      "sha256": "ffecaa06e8279911a3499c3355ed078ffdeb94d82610c0fba360a683fe9b894d",
+      "blob": "9cb23250187e4aa2b3d85d478d88d12525c00e20"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/slot-unknown-type-file.json",
+      "bytes": 2638,
+      "sha256": "f06fa4c64fd81ad888e81d8c525551eac6b85d0af0f657ef7be627a2cfe77ceb",
+      "blob": "f485087d12436417c98741aa7c401d614e2f1600"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/slots-on-review.json",
+      "bytes": 2007,
+      "sha256": "444d210c9a2199bcea2ed58d7e099f917b03e3c76966cd2b83b589e6d5664d81",
+      "blob": "926be557e734f2193e350d258a12b03cf81d2fdc"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/source-item-bad-deadline.json",
+      "bytes": 424,
+      "sha256": "9ee7e9fa7f5811129388785f1beddbace5e30d0f39a9a19976883c0a9bb596e8",
+      "blob": "2a9f6e8402e64ab61a50312118c81dcdaf9cdd9c"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/source-item-bad-freshness-state.json",
+      "bytes": 565,
+      "sha256": "f20a0aa08aa8b080ea214c694de0e1408bb265ea25a9bd317f0ed02240954c00",
+      "blob": "78b100acafb16bd41778aaef09ce746c97ac5db8"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/source-item-bad-observed-at.json",
+      "bytes": 389,
+      "sha256": "d2c9e6607d039182355a91afddad1f01465a7d11b4f00cd02d743db6a87cc220",
+      "blob": "7d242ac410c6c634286470b35db83cbc9141f352"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/source-item-bad-source-id.json",
+      "bytes": 404,
+      "sha256": "1444f4e1d4bf469a2fa0eaae54f455b007ea2a2d86ae21a30fafbcd106fcea0c",
+      "blob": "a46b4cadb65683c27599929238c73c2e3b6614e0"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/source-item-copy-line-control.json",
+      "bytes": 434,
+      "sha256": "f9fd9319d9585b597ee8f969baea7d88bb726ea4cd15244b55a1995e7db0d3d8",
+      "blob": "17ff6a930312faff6fe9f6d447984a6aecd4d453"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/source-item-copy-line-too-long.json",
+      "bytes": 4514,
+      "sha256": "44433bdf6a9510a80831a8d35390a61814989a3cf391da36a5b2caaf14ca74ce",
+      "blob": "cd3d6762b1d7a59363b278fca1c5b1d97f938f9e"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/source-item-digest-not-sha256.json",
+      "bytes": 343,
+      "sha256": "520428f22beb4fa17e15321cce4d3dc9f01fd0973bc422b7c78030e909dfdcd9",
+      "blob": "2e26f10035e844232522e4752f4cf977e0ee4b32"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/source-item-digest-upper.json",
+      "bytes": 398,
+      "sha256": "f767be02fa3b47798a7323718e1868f4d5802f79fc227e53dffc3faf99577eb1",
+      "blob": "eccaeb4d0343aa3fbecda467d55697455ed18a9f"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/source-item-empty-title.json",
+      "bytes": 351,
+      "sha256": "e05667c7c716e826cd0dbc8f16a4476ced2e5402c1ffe92effdb82f4181a5d69",
+      "blob": "585b438b39786385097d1c0934e25c853ab23edc"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/source-item-http-url.json",
+      "bytes": 433,
+      "sha256": "4cf196ee0779ace37a589fd77d842d59d66d6ffc18dc41d459b7d5ad50fd42cc",
+      "blob": "2ab7579d0dfa4bc55beef7bdd93e9754bf3888bb"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/source-item-intervention-ref.json",
+      "bytes": 444,
+      "sha256": "1d5f27398b9b531a3395327cf46903ce9ac5420413e0a85e8ee0c390a65a0ed8",
+      "blob": "7da5573bcbd5b60f17bcc08edea170a8dafe0d25"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/source-item-no-digest.json",
+      "bytes": 323,
+      "sha256": "118d78226fe0e73dcf31d3565f2af7b2ae48c66b9abb61aab3d5e4d332e5c447",
+      "blob": "ddaf1d73ea5b4fdd22d8b062abe75e852966ddb7"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/source-item-no-observed-at.json",
+      "bytes": 360,
+      "sha256": "c17a2b6367e08c8b7203a5ed901b70083361e78a916cfc443a45c698f6f2f7ae",
+      "blob": "838b801f80d80571ec3654b56dc1d4dfe22a650b"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/source-item-no-source-id.json",
+      "bytes": 371,
+      "sha256": "366d02cdf09254b049722c3c0af7c1b9bb863b2f02c17072f5d7239e5bac6469",
+      "blob": "a09cc3666fe38b516d9a6e9af57943a706ac6a66"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/source-item-no-state.json",
+      "bytes": 375,
+      "sha256": "a75c11e2fab301a70bd311e63cfa7e0b4a8818a119d46af6785ea0ca259d3f30",
+      "blob": "d0d2a87db4d24b4221c0aa1bf558eb18cf151576"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/source-item-null-copy-line.json",
+      "bytes": 412,
+      "sha256": "35bc913532c9a8b74ef847306dc5c561dcd2d53ae0377777608116f6a07f0f69",
+      "blob": "d9060152910b46b1114b1ac60b42f9169f5b5619"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/source-item-null-next-action.json",
+      "bytes": 414,
+      "sha256": "331d3eb1dd8fc6c683cffde5c46e83c350ef2ee299e4d9ed11fc4639c8ac32e6",
+      "blob": "f9bf93831db207265fed360cc769c474ce4fc356"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/source-item-primary-action.json",
+      "bytes": 562,
+      "sha256": "c37b48ee8ed72336315e509bd4d9c586f221394d7f28ac269d3df1beaa44a6f0",
+      "blob": "c4999dff3913a30e34873e915e9a40c18fba8c6e"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/source-item-secondary-actions.json",
+      "bytes": 442,
+      "sha256": "bad7e6af1ea2afc60b72da08643493bc565bc9f0312ea4888db1d9d757402e20",
+      "blob": "78e57b21a963617f188a9576e3fe628e0bd43357"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/source-item-state-not-text.json",
+      "bytes": 383,
+      "sha256": "4179ab80d368cc8adfed9d91bdf7fe61c8b5f5d214dc43c5f32a9f641fcd954f",
+      "blob": "501156c49748a15230bb3878072f67b631d75515"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/source-item-subject-revision.json",
+      "bytes": 426,
+      "sha256": "85703844c27139f5b5609d1e93ff653593c1e87fda18d2ebaa2d51bf6283ab50",
+      "blob": "46fbcd6f79f6b2f81adef6575315cfbd3228963b"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/source-item-title-markup.json",
+      "bytes": 363,
+      "sha256": "905bb9c81b6c0912bf2fcd058e9478e16d53af952376e7091c04b3fa39600de6",
+      "blob": "45d4a9877e965272994f8a64540dc03c5be6bb08"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/source-item-title-newline.json",
+      "bytes": 358,
+      "sha256": "ea5fe2c5e35157811799f4fbcb1eb45ecb75b0b9abf3d85a2522cadbe698f4d6",
+      "blob": "59ad02e73f624e246371b65ced1c3dafd80d7b43"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/source-item-title-too-long.json",
+      "bytes": 569,
+      "sha256": "cb3555afa7ee5f1d6af4c4a24ce0d7df64651719ae84d2a5cd326f525574871e",
+      "blob": "d24c6078077c940b011da426ef2587852b3e053a"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/source-item-too-many-freshness.json",
+      "bytes": 1687,
+      "sha256": "29a2d8347d012e040bbbb6d4802d88903c77cff633ddd143144c4ba18b8a9c2f",
+      "blob": "22d331a129b33c4f2c0fb8555cce32fda3fd0938"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/source-item-unknown-key.json",
+      "bytes": 410,
+      "sha256": "7f11f17e59a76c84954df8258971e07e787d14243437f06cbde7f275d6737d00",
+      "blob": "3434814145dc2751a5ab00ede4ff087dc67bf675"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/source-item-url-double-quote.json",
+      "bytes": 447,
+      "sha256": "06a06d7e153a68ade4a207a6f4c461a49517b48e4aae30d2fa9220510752bced",
+      "blob": "5660113976ea346ddc35a90e217ea6de91194969"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/source-item-url-javascript.json",
+      "bytes": 427,
+      "sha256": "3bd5ef4085db69e2aea845361ffd7cfab2d22960c2324902ee50f8fdbe1325a5",
+      "blob": "13decf90c441cadc039d1d74043e02a88ce8dc74"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/source-item-url-single-quote.json",
+      "bytes": 446,
+      "sha256": "a7ee769f5923fb53735acd0b27039d29a64bc26f2bce5344852408cceec71dcf",
+      "blob": "c5d5a170a8997691aa04266ddb0847942343817f"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/source-item-url-space.json",
+      "bytes": 440,
+      "sha256": "166625181110ddf48a5609207460ffa5b7d683840759db1f39361731354a2e29",
+      "blob": "d84d381eb1efc64379508cb94f5426ba01e2397f"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/source-item-work-ref.json",
+      "bytes": 568,
+      "sha256": "93976a8124a3eca173621e0d4539a488f00db131f76e8261c4ae07444dfd1b9f",
+      "blob": "de3e16b13e2a73fce46ec05814bb943a2019765d"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/source-ref-with-at.json",
+      "bytes": 1330,
+      "sha256": "f09e9918b81527c158cf1f0e8dc0823c55d3a8c0874070ddc6a6120776978bc0",
+      "blob": "793837864d1d69a88a4458561bc02dc76ea07882"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/target-label-null.json",
+      "bytes": 3272,
+      "sha256": "b20f4d41aed3b3b6e26aa4fee6fe8b8425fcd7b078cde64d371c80049efa5f51",
+      "blob": "2f5763aa4e7a99e0fc379c5e3718c20749d40562"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/target-label-on-decide.json",
+      "bytes": 1281,
+      "sha256": "1de1f01545e443eaf7d02234903fd98cf266734f82b6045d5ed7592b90d61200",
+      "blob": "479cfcca68b4f7d3756b32f53e5f2efeb32baf96"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/task-operation-acknowledge.json",
+      "bytes": 1217,
+      "sha256": "7c132bc981c08949871de919bd387d62ba294d91c5011a251c14c5d56256ee63",
+      "blob": "5e147ed8c0f85590e29c1cdd31cc99d3fd4c19e3"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/task-operation-day-complete.json",
+      "bytes": 1218,
+      "sha256": "040beb0bd27caea708314e15d0b0aad20dc4c0e99c42ae20da8d26bf23025f59",
+      "blob": "8b20e6496e81bb772519ccbb256843c6444cb28b"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/task-operation-task-delete.json",
+      "bytes": 1217,
+      "sha256": "f7edaadc5ddb3f67fb927a16b860e4147d3fed70adc13709c5cbf1338cd5e684",
+      "blob": "c020e8c9c4ce469edd2dd11053b0eddba642e3a7"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/two-ids.json",
+      "bytes": 1270,
+      "sha256": "2adc64c3bb1b4978280458ce57569354d2f5dab36d90a31db5ed80edafbf0245",
+      "blob": "ab9f519960851f94afbf84d88254e13614a64ba2"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/ulid-with-U.json",
+      "bytes": 1252,
+      "sha256": "7c7f24cf103d48ff0c5ca1bfa4f2723cfac7d8413d1dd3a1dc31dc9353b55792",
+      "blob": "dfbcc704ce6e91a77654b4681c61fbe382dbff50"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/unknown-key.json",
+      "bytes": 1121,
+      "sha256": "42c77ae7b688a62e04216c747e0b67a90cf98f7c6632f89f30b80f758fd427da",
+      "blob": "c8723162af5f908b3cdd218670b46e2c579e0ab1"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/unknown-situation.json",
+      "bytes": 1083,
+      "sha256": "23a2e00044d18910c979e231e5e755f555efa3b68ae8e7a65200f49dde10a1ac",
+      "blob": "71f2af1306bc6655c226648808f0fbcd81324da0"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/verified-without-evidence.json",
+      "bytes": 730,
+      "sha256": "a40e6cdd7730053744c836d0378f6491a02afaf9030c57bebcc5cfd8be4f8510",
+      "blob": "d919cf8b4322a571af0cbcef0b3ad933b5519370"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/verified-without-verification-ref.json",
+      "bytes": 754,
+      "sha256": "d8ca4ad39f6ba207e8a0d5e2d5c5c273f130f83a519c34901901fcf7d4fb2218",
+      "blob": "e7bab3c539b226ef70fb64e529dda1c4511a7335"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/why-operator-unknown.json",
+      "bytes": 1244,
+      "sha256": "879160e06ddfb022a348942a1bfce8c7a56ef9af37c3f52f96f12eac3c7a06b3",
+      "blob": "02a93b4398744cd62a9be53980658fddd72d32ab"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/wi-first-char-8.json",
+      "bytes": 1276,
+      "sha256": "314f87fec9c9321e3143604e86e6bbe8287b2001e0e3226c37f126a578a3cb7c",
+      "blob": "75d0bf19f9dee54dca923b54e905cf612d43c34d"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/wi-prefix-not-a-ulid.json",
+      "bytes": 1247,
+      "sha256": "df50c17537543c9e6dc6d14b5723b0da1a9950f34f82386c60b77c3c31d8b75f",
+      "blob": "81d63da670e7f6140d0b35a3a3056731e539f377"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/work-id-over-128.json",
+      "bytes": 1381,
+      "sha256": "5853adf507c7d3c9c4c0506defe17d5967d35d9092c976d6719bffed99326545",
+      "blob": "f90ee43bfc52b0e085853e4d0ba7622e5f1f5254"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/work-id-whitespace.json",
+      "bytes": 1240,
+      "sha256": "06f03dcef04195e6cb8d3dc9ecc5cb9534de02cb7d57ece40ecfe3047e988242",
+      "blob": "cecc118c78e0aea2e24f3c98205b5d317d92c927"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/wrong-variant-field.json",
+      "bytes": 1129,
+      "sha256": "bee733c5333e388a9bb9cf28a517109c7e6b3c3008f6bde89d0f375b6f807d49",
+      "blob": "b3ed46a5d9210b340ff50b809aa933c41ba8b394"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/blocker.dataref.json",
+      "bytes": 1127,
+      "sha256": "56e22fa5fa7179535f83c3f422e06f05104acc70175a4cd487bb9431bb02b71d",
+      "blob": "e7abcfcd198dbd71371ee75995a7230af287c0dc"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/blocker.upsert.json",
+      "bytes": 169,
+      "sha256": "b8c4a96168a9ce9c20e6485eeb450bec9aa61b5051b27971989d14427b75fc8f",
+      "blob": "4607d27441990ff88cedc553c7112cd51c088a10"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/checkpoint.dataref.json",
+      "bytes": 1163,
+      "sha256": "c8da63a567bbc1e7908702c1c8cda39f119a007be39d1e87d2faea60c21d3acc",
+      "blob": "10c0f2763bca8f8c559faa5c0051ea8259680272"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/checkpoint.upsert.json",
+      "bytes": 172,
+      "sha256": "0cc5170c6bb731a0f6a226b0d04e7f10e805c1264a410b7c4b61e1a3007fb36e",
+      "blob": "5a9545b232746e7bdf23a5453b4a35b95d188eda"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/decision-channel.dataref.json",
+      "bytes": 1346,
+      "sha256": "08426b8b39c9b8086d3570ffbb2d07a1d6454c4f5073db987d5fab6940621083",
+      "blob": "09409b3759d0a12c3addd4841a78d9047fad04a7"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/decision-channel.upsert.json",
+      "bytes": 178,
+      "sha256": "4ac04258677d849ae874f039fea8aaee76cff85a4357a3be24148fdaef736175",
+      "blob": "e4aa650421447e60b623c5a6a9c8ddd6284ea169"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/decision-do-database.dataref.json",
+      "bytes": 3421,
+      "sha256": "5ac40a5cfc834bfc381742d446b16f083cfaa27952a62a96f7e692f2b11d437b",
+      "blob": "4eccc04c82b39ebbeb2177f1d18be0ef2949218b"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/decision-do-database.upsert.json",
+      "bytes": 176,
+      "sha256": "b384a4843db7c7dc9e2f5b1f7540469d9590d0ce1a082782edaf17cf15c16271",
+      "blob": "9b01d5208bf3ebead05b336455d1c556b5d1fd48"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/decision-do.dataref.json",
+      "bytes": 1296,
+      "sha256": "3025bb2c6a812c0294ed747729a0e9e28ce556af449051e7c0883adba8bdde1f",
+      "blob": "3ab85641039c68f622c8d26cd3dfdc64b70b8327"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/decision-do.upsert.json",
+      "bytes": 173,
+      "sha256": "29ffdef4b200d4ec4f060349dbe43fb225981b4bd1f1e849f0a1b1c32dabc5e2",
+      "blob": "97267e07949cd854782b8072cde8920c7cc5bdcb"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/decision-hold-minutes.dataref.json",
+      "bytes": 1357,
+      "sha256": "6876216d42489a589e463a390e501b151bdb4c332e2b30114c570af3f58f8e92",
+      "blob": "304c7f0693041f46a0a32e2894b163cca959dafd"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/decision-hold-minutes.upsert.json",
+      "bytes": 175,
+      "sha256": "b290b61a9e3773ccd30b60039bacc7313a3bf6057118743e6bc5fde93ccc8360",
+      "blob": "4496358ade8a37610ffc99e319d1e624aed1b7f5"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/decision-review-image-pair.dataref.json",
+      "bytes": 2021,
+      "sha256": "d3081b7ec6c3d306f69f5be8f7c53a9b5e27b8f533ff38289abedb509d46fd25",
+      "blob": "d92d13befd19ebf8ff772adef6634c842dfd55f9"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/decision-review-image-pair.upsert.json",
+      "bytes": 182,
+      "sha256": "2645d47837aabfab6ee0c2d1fd2e18b45de6f805c39a4f8fab3a8670db4e794e",
+      "blob": "e1ec70ef3727cc40b94e7b6fa1c14e9fb61c5e76"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/decision-review.dataref.json",
+      "bytes": 1299,
+      "sha256": "3880d27549e0052dc58b1cc096061754408773d78d21a7ee560b6c166e41c2ac",
+      "blob": "cd2711746af6f675202f192595b0b6fe577ff5ed"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/decision-review.upsert.json",
+      "bytes": 177,
+      "sha256": "024a45d9260ce0df8bac0dad0d1f6f7a6df08033c55f04b7730aba1f4b0dedce",
+      "blob": "ad01a5cbd917e40bb596106656d81b2b1f0b880e"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/decision-session.dataref.json",
+      "bytes": 1247,
+      "sha256": "b0544edd02c96d2564dc1cd5939ae218e9a4b17f25875288c9d57c12a347041f",
+      "blob": "5dfcbaccecfcec0a68a48789f854221ba026d001"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/decision-session.upsert.json",
+      "bytes": 178,
+      "sha256": "481165be2662d12262a1a6a228560f856dcd64d28e2a8374ee392a368f2894e8",
+      "blob": "e401f74f708c5566e77aad742d5dc090a803004c"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/decision.dataref.json",
+      "bytes": 1330,
+      "sha256": "40d25f2859e67b59db96b3430210b4a2430a8f38e9edcae1d10939e5be2d4163",
+      "blob": "c88d1e7d43b681b29c5d4084fb7804ae7132b679"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/decision.upsert.json",
+      "bytes": 170,
+      "sha256": "25103a35182336e0766d7a871a5230c544e5201f2b84947341231173c8b929ba",
+      "blob": "c936ae8f34c5b8df7e4b950ff377566608b05ee1"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/outcome.dataref.json",
+      "bytes": 827,
+      "sha256": "e607035dd3865f5e36b0c75df2a8a4dc8696c95a38d57a7dd2c2aa5e51b476af",
+      "blob": "b39986bc57f257d6a94c86207d2eabb5585c69b3"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/outcome.upsert.json",
+      "bytes": 169,
+      "sha256": "034122f3f6f689cd020980de73681e86476af6d97bbdae14d53dd6bd7711a188",
+      "blob": "1ae0bc0dbe44e1d2b3a1cf54f76a98bd052e98ea"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/project-checkpoint-minimal.dataref.json",
+      "bytes": 563,
+      "sha256": "faa19a071276532aaf1020e9e4ae790e9c5f01efce26358ddb69d552619b9017",
+      "blob": "8e055fe031b395f226a6aef113b1a74dd4054eb7"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/project-checkpoint-minimal.upsert.json",
+      "bytes": 179,
+      "sha256": "94a143bca34b58c3e273c2916d6c9baad8c52a51425e5e91111220a545bc68ef",
+      "blob": "ab98588e5f5be9516c47a151243acfd0d1520030"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/project-checkpoint.dataref.json",
+      "bytes": 2585,
+      "sha256": "9d69bbd79170913efaf1443565d279398ebf79c34b0d9bc439e94e86a950c7d6",
+      "blob": "fdf76d3b63d6ae7c2c55580a9e999ec7fce03780"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/project-checkpoint.upsert.json",
+      "bytes": 179,
+      "sha256": "a0c632a9301b9a96eef572e29e0f1a2b5b24815ee1f5971a8451f93a715c82b8",
+      "blob": "5f9f333acdf45b362d3bc7bd86ac8d3f5bcf61e6"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/request_status.dataref.json",
+      "bytes": 1232,
+      "sha256": "17d8e192d125faf25675bb893a4c84200deea5f9b48958a0f275b844615befeb",
+      "blob": "af33d93f9e440657ed1d118eb7e65d0ebd5a4564"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/request_status.upsert.json",
+      "bytes": 176,
+      "sha256": "861107437489894291c5466537df3212c68207d05111c5aa92e64e6dc5cf50b4",
+      "blob": "eeae355ec201f6ae8eeb4354dd68abbe2b20c2da"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/source-item-minimal.dataref.json",
+      "bytes": 488,
+      "sha256": "005919ef9981c5b05d8e4daaef92d053e5bfdfc9152c1449923cb1f531c424d3",
+      "blob": "b7d8d0dc18ad59698da4332b39baf5b9946476b3"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/source-item-minimal.upsert.json",
+      "bytes": 193,
+      "sha256": "2be46a518fad2b99330c4586f6dff90c6a63a7eb2a85d2afa549b01973ba78f4",
+      "blob": "a52856c85b2586547f49a4e0ab7651709876cd0c"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/source-item.dataref.json",
+      "bytes": 934,
+      "sha256": "ac065a636396d0ddd1e25f910679bac54e89aabf7f23ab7c20ac8e96ed3d999c",
+      "blob": "31168dc84fd512d301c65b758d6a5b1fbb27ee72"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/source-item.upsert.json",
+      "bytes": 177,
+      "sha256": "09f047b542723831b1d5f3af9ced46cf27358569482a91af3128f0fce895a7a7",
+      "blob": "ca1598736c2c06223ba26b4cd00a0631ac80f995"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/work_location.dataref.json",
+      "bytes": 1254,
+      "sha256": "d957bbe1b559d06aefab8b722dd2befdf77a8cecb9591b3fb24f96b513a59cd9",
+      "blob": "cd3467ce70d5f2d546abf9847e3d74e9c4fa70b5"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/valid/work_location.upsert.json",
+      "bytes": 175,
+      "sha256": "9be8782d19681948e37b56ba74104b235d532842244f9e9a509409e3e9286a8f",
+      "blob": "3316d40ea5f10df99c49debe7dc31de4dda426f2"
+    },
+    {
+      "path": "tests/test_contracts/test_ui_intervention_cards.py",
+      "bytes": 6606,
+      "sha256": "e48628d186f76a1cab59a03d6cf15e67cc1e690ff3bf6fa03216343844980870",
+      "blob": "5cd7431b5822e1e608dcb89d78e1b7a06e70095d"
+    },
+    {
+      "path": "tests/test_contracts/test_ui_widgets.py",
+      "bytes": 29483,
+      "sha256": "a6568d7d3b3f99bef778b50f0beec889bb83f86c464b433f60e45d92ba167000",
+      "blob": "0bb4297962c7cf3c77d5d3f9c0af3fe09f5be500"
+    }
+  ],
+  "fixture_inventory": {
+    "valid_payloads": 17,
+    "valid_upserts": 17,
+    "negative_directory_total": 217,
+    "expected_verdicts": {
+      "refused": 192,
+      "accepted": 25
+    },
+    "scope": "Fixtures parsed as inert JSON data, not run through candidate validators. 25 accepted boundary controls in negative folder are not217 refusals."
+  },
+  "findings": [
+    {
+      "id": "CORE200-OPTIONAL-NULL-SCHEMA-01",
+      "severity": "MEDIUM",
+      "owner": "Council M2 published contract with Core maintainer implementing source/export repair",
+      "locations": [
+        "src/zeo_core/contracts/ui/intervention_cards.py _Opt._no_null",
+        "contracts/zeocore-v1/ui.intervention-card.schema.json $defs.SourceItem.properties.copy_line",
+        "src/zeo_core/cli/intervention_card_types.py _type"
+      ],
+      "evidence": "Runtime _Opt rejects any explicitly null member; documented wire policy absent, nevernull. Existing source-item-null-copy-line.json expects refused. Published schema instead gives copy_line anyOf string/null and defaultnull. TypeScript generator drops null branches, yielding copy_line?:string. The actual current fixture therefore fits the exported JSON shape while the runtime refuses it and TS type excludes it; downstream AOT JSON-schema consumers cannot enforce the stated null policy.",
+      "requested_change": "Core/Council resolve non-null optional wire shape before accepting published M2 artifacts. Prefer generated JSON schema omitting explicitnull for optional wire keys consistently with runtime/type policy, with absence still valid; regenerate exact schema/types and record new pins/consumer handoff impact. Include the existing null-copy-line and other optionalnull negatives in published-schema behavioral tests.",
+      "acceptance": "Published schema rejects explicitnull optional keys that runtime rejects and still accepts absent optionals; TS/schema/runtime agree on that wire policy. Council decides M2 compatibility/published hash implications. No demand to encode arbitrary runtime authority checks in types."
+    },
+    {
+      "id": "CORE200-PUBLISHED-SCHEMA-TEST-02",
+      "severity": "LOW",
+      "owner": "Core source/tests",
+      "location": "tests/test_contracts/test_ui_intervention_cards.py test_the_published_schema_accepts_every_valid_fixture",
+      "evidence": "The test named published schema accepts fixtures calls InterventionCardPayload.model_validate, not a JSON Schema validator against the committed published schema. Drift/TS-generation tests only prove regeneration equality and cannot catch optionalnull behavioral divergence. Existing test_ui_widgets.py already uses jsonschema validation for the locked profile.",
+      "requested_change": "Add a genuine committed-schema fixture validation using the existing JSON Schema test tooling, including expressible refusal controls such as optionalnull/unknown keys and all validpayloads. Rename/model-check scope if retained; avoid implying published-schema behavior is exercised by the Python model call.",
+      "acceptance": "A regression fails with the current published schema for the known null fixture and passes once the representation is repaired; documented runtime-only cross-field checks remain separately covered."
+    }
+  ],
+  "positive_source_observations": [
+    "WorkId reserves exactwi_ prefix for fullcanonical26-character uppercase CrockfordULID with leading0-7; preexisting source IDs retain case and allowed#; no normalization. _Card enforces shared intervention/work ID.",
+    "Decision uses ask_type to require exactly its answer/artifact/checklist/session shape; do-only extras and review-only pair enforced, integer bounds/presets checked, route names closed and disabled action reason checked. Pinned display text digest binds UTF8 bytes; result slots carry bounds not values or an execute action.",
+    "SourceItem is a separate closed read-only shape with source id/digest/time/project/label/title/state and optional display fields; work_ref/revision/actions are unknown and refused at runtime. Project checkpoint facts remain supplied, not computed; unknown seat ages do not become known project age.",
+    "Registry adds Core fifthcomponent and preserves separate lockedRASAfour; DataRef.check resolves registry model, widgetboard copies checked payload; lockedschema refusal/conformance and no-briefing-source emission tests authored. TypeScript generation stays in CLIring; schema registration/export makes no dependency/exit-code change."
+  ],
+  "verification": "All262 changed fullblobs fetched/hash-frozen; key schema/types match supplied655d9557/304154f8. Source/docs/tests/fixtures read as data, no candidate Python import/parser/compiler/validator/test/CLI executed. Native fullgate8030PASS/exacthead/clean is author-reported inPR, no original log/caller/selection supplied or found in bounded knownlocal-log search. GitHub exacthead checks: smokeSUCCESS, kit andverify jobsSKIPPED, not independent fullnative evidence. Ask owner for existing originals, not a rerun solely for this request.",
+  "instructions": "Read official exact-head AGENTS.md andCONTRIBUTING.md. Internal org seats follow charter; request discloses --no-verify authoring commits and separate-machine exacthead gate. No exception/waiver is inferred, no branch push/release/merge by reviewer. Issuesdisabled/issue-first statement is inPRbody per owner.",
+  "remaining": "Core source-test correction and Council M2 representation decision; owner supplies original exacthead fullgate evidence and pushes only requested fixes to newhead. Existing App byte handoff uses old655d/3041 pins and does not silently follow changed export. No source release, consumer installation or fullPR final verdict.",
+  "continuation": "Existing Core/Council repair and original-gate events via Messenger; no reviewer job/timer or branch mutation."
+}
