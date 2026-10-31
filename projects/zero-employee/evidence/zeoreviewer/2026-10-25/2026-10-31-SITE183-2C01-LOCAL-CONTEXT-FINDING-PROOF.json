@@ -1,0 +1,101 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / Site183 SAMEPR7",
+  "cutoff": "2026-10-31T16:10:59Z",
+  "head": "2c01e173dd95bb36e5def1cdb27bcad6d49726c9",
+  "posts": [
+    {
+      "path": "deploy/hetzner/static_receiver.py",
+      "bytes": 33398,
+      "sha256": "7defecb2b4dda17996e8d52270f4c429113bee57f51ba4d1b35ff5c29c5b4981"
+    },
+    {
+      "path": "deploy/hetzner/test_static_receiver.py",
+      "bytes": 47083,
+      "sha256": "62669b84ee6e3c7e3a73a60ad700a6a612bba951b1670def0ace7c0b2bcbc0b2"
+    },
+    {
+      "path": "docs/NATIVE-STATIC-RECEIVER-PROPOSAL.md",
+      "bytes": 39426,
+      "sha256": "65304fd01c25d46d0a16c990950e670eff3fca5d4329bd9a9a0479255a760838"
+    },
+    {
+      "path": "docs/STATIC-RECEIVER-PROPOSAL.md",
+      "bytes": 23446,
+      "sha256": "c9ff7bd9cc6404337bfe1f8a8cb12c54d8ff35e81f29a2dad247b49bb1c56035"
+    }
+  ],
+  "disposition": "PRELIMINARY_REQUEST_CHANGES: both prior boundaries source-addressed, new final-local-context finding",
+  "finding_states": {
+    "SITE183-ESCROW-FINAL-STAGED-PREIMAGE-01": "Independently CLOSED_AT_SOURCE for final candidate/intent checks after third snapshot, before finalexpiry/switch",
+    "SITE183-ESCROW-EXPIRED-PREPARATION-01": "Independently CLOSED_AT_SOURCE; a43 guard preserved, requested second-snapshot/prior-scan equality/late/positive controls now authored and saved43suite received"
+  },
+  "new_finding": {
+    "id": "SITE183-FINAL-CONTEXT-POSTHEALTH-01",
+    "severity": "MEDIUM",
+    "state": "OPEN",
+    "path": "deploy/hetzner/static_receiver.py",
+    "locations": "_predecessor approx367-373 and apply approx495-505",
+    "problem": "Final _predecessor checks old local rows/protected pins BEFORE potentially waiting neighbor/origin observations; after _health it rechecks only active symlink. New final checks cover candidate/intent, not retained old rows or protected pins. Changes during that last observation can still reach switch.",
+    "static_trace": "Third observe obtains a valid old response, then changes a protected fixture file before returning that response. _health succeeds, active unchanged, candidate/intent/expiry succeed, _switch called. Post-switch protected check fails only after exposure, candidate stays live. Separately old retained file mutation after response capture can permit verified activation while losing approved rollback preimage.",
+    "repair": "Separate potentially blocking observations from final local custody revalidation. After all final neighbor/origin waits, under same lock re-read current/retained predecessor rows and all protected pins along with candidate/original joins before final expiry/switch; do not introduce another blocking observation after final local checks.",
+    "acceptance": "Third-observer callback captures valid response then changes each protected preimage or retained predecessor bytes/custody; assert _switch not called/current previous, original archive preserved and cross-ID hold. Retain current candidate/intent and expiry positives/negatives. Static trace only, not reviewer executed or actual host incident.",
+    "scope": "Same mutable-observation model as existing fixtures and shared-config preimage guards, not resistance to arbitrary hostile root concurrency after completed checks."
+  },
+  "saved_evidence": [
+    {
+      "kind": "committed",
+      "receipt": {
+        "command": [
+          "make",
+          "receiver-check",
+          "PYTHON=/usr/bin/python3",
+          "RECEIVER_SCRATCH=/Volumes/ZeoWorkCS/zeroemployee/receiver-proposal-fixtures"
+        ],
+        "start": "2026-10-31T16:03:28.035934+00:00",
+        "end": "2026-10-31T16:03:29.164673+00:00",
+        "exit": 0,
+        "pid": 51673,
+        "pgid": 51673,
+        "sid": 51673,
+        "groupAbsentAfter": true,
+        "timedOut": false,
+        "head": "2c01e173dd95bb36e5def1cdb27bcad6d49726c9",
+        "dirty": "",
+        "stderrSHA": "eb94ec98edf9317d3c9c0055ad28470524706dd9c76afdd8c6e6c3f36f0df8e0"
+      },
+      "stderr_bytes": 3732,
+      "stderr_sha256": "eb94ec98edf9317d3c9c0055ad28470524706dd9c76afdd8c6e6c3f36f0df8e0"
+    },
+    {
+      "kind": "regression",
+      "receipt": {
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-f",
+          "homepage/profiles/offline-candidate.sb",
+          "/usr/bin/python3",
+          "-I",
+          "-B",
+          "-S",
+          "deploy/hetzner/test_static_receiver.py",
+          "SwitchTests.test_final_candidate_and_intent_changes_refuse_before_switch",
+          "SwitchTests.test_preparation_expiry_during_second_snapshot_or_scan_has_no_effects"
+        ],
+        "start": "2026-10-31T16:02:20.500281+00:00",
+        "end": "2026-10-31T16:02:20.826280+00:00",
+        "head": "0b00eb5435466d20d58d3dc81efe1e2a57cf061c",
+        "sourceSHA": "defcc0625968cd5dd0c64f1100f3e8c453a6b7268f9cedfd4da0ca5fcd6e23bb",
+        "dirty": " M deploy/hetzner/test_static_receiver.py\n",
+        "exit": 1,
+        "pid": 47719,
+        "pgid": 47719,
+        "groupAbsentAfter": true,
+        "stderrSHA": "3f5f5ad046011734c3fe0ffa04eaf2a782b02ff9c0b7eec3c79034c6ef26baa8"
+      },
+      "stderr_bytes": 8415,
+      "stderr_sha256": "3f5f5ad046011734c3fe0ffa04eaf2a782b02ff9c0b7eec3c79034c6ef26baa8"
+    }
+  ],
+  "qualification": "Raw43OK and old9assertion failures hashjoined saved exacthead receipts. Normal103/sevenstep reports remain attributed; no new reviewer candidate/test/parser/import/build/native/host operation. Process absence producer observation.",
+  "native_remaining": "Clock/domain/reserve, nonblocking framedchannel/liveness/terminaldelivery, observer/controller/custody/profile/reconciliation/go implementation remain open; prior design amendments not qualification."
+}
