@@ -1,0 +1,136 @@
+Running 33 tests using 1 worker
+
+  ✓   1 tests/build-profile.spec.ts:4:1 › settings exposes sync only for the explicitly enabled build profile (877ms)
+  ✓   2 tests/calendar-messages.spec.ts:28:1 › recorded commitments never fabricate owner promises from a personal plan or task deadline (877ms)
+  ✓   3 tests/calendar-messages.spec.ts:36:1 › missing task deadline does not invent a recorded commitment (456ms)
+  ✓   4 tests/calendar-messages.spec.ts:41:1 › recorded original and forecast remain distinct with stale observation and incomplete history (534ms)
+  ✓   5 tests/calendar-messages.spec.ts:49:1 › messages render literal text and choice answers create only local correlated drafts (367ms)
+  ✓   6 tests/calendar-messages.spec.ts:57:1 › authored message reply survives source loss while imported message bodies disappear (495ms)
+  ✓   7 tests/calendar-messages.spec.ts:63:1 › changed message digest keeps the authored draft on its original reference (344ms)
+  ✓   8 tests/calendar-messages.spec.ts:69:1 › malformed, stale-bound reply or markup message refuses without an old or unsafe body fallback (272ms)
+  ✓   9 tests/calendar-messages.spec.ts:74:1 › expired reply slots stay read-only and never offer an approval or send action (283ms)
+  ✓  10 tests/calendar-messages.spec.ts:78:1 › phone navigation, message cards and recorded date history fit the chosen layout (390ms)
+  ✓  11 tests/calendar-messages.spec.ts:84:1 › phone reply draft retains its full source digest after reload without widening the page (386ms)
+  ✓  12 tests/calendar-messages.spec.ts:95:1 › withheld messages show missing coverage without inventing an empty inbox or a reply (259ms)
+  ✓  13 tests/calendar-messages.spec.ts:102:1 › changed message choice options cannot overwrite an already authored reply bound to the older digest (349ms)
+  ✓  14 tests/personal-sync.spec.ts:25:1 › unavailable sync stays local and settings never auto-import or auto-save (260ms)
+  ✓  15 tests/personal-sync.spec.ts:33:1 › initial import requires explicit replacement choice, excludes UI fields and records receipt (523ms)
+  ✓  16 tests/personal-sync.spec.ts:47:1 › conflict keeps both versions and requires checked explicit reconciliation with a new revision-bound key (526ms)
+  ✓  17 tests/personal-sync.spec.ts:63:1 › loading a checked remote version retains device recovery without writing to Agenda (335ms)
+  ✓  18 tests/personal-sync.spec.ts:71:1 › another tab cannot overwrite an original while its save response is delayed (896ms)
+  ✓  19 tests/personal-sync.spec.ts:86:1 › reload retains an unknown original and retry sends identical bytes without replacing current local edits (542ms)
+  ✓  20 tests/personal-sync.spec.ts:100:2 › valid unicode Agenda document loads and survives a browser reload intact (395ms)
+  ✓  21 tests/personal-sync.spec.ts:100:2 › valid wire-limit Agenda document loads and survives a browser reload intact (464ms)
+  ✓  22 tests/personal-sync.spec.ts:116:1 › corrupt pending original can be exported byte-for-byte without decoding or sending it (383ms)
+  ✘  23 tests/todos.spec.ts:33:1 › exact task-code search opens complete instructions without a forced source detour (5.2s)
+  ✓  24 tests/todos.spec.ts:43:31 › complete copy text fits at 390px (309ms)
+  ✓  25 tests/todos.spec.ts:43:31 › complete copy text fits at 1440px (288ms)
+  ✓  26 tests/todos.spec.ts:53:1 › missing copy text invents no copy action or daily estimate (227ms)
+  ✘  27 tests/todos.spec.ts:59:1 › project filtering uses cached validated tasks without another read (239ms)
+  ✓  28 tests/todos.spec.ts:68:1 › failed task refresh retains labelled last-good data only while the lease is valid (354ms)
+  ✘  29 tests/todos.spec.ts:76:1 › saved response survives reload, remains a draft and cannot attach to a changed source (30.0s)
+  ✘  30 tests/todos.spec.ts:89:1 › delegation and personal completion persist in distinct queues without source writes (30.0s)
+  ✓  31 tests/todos.spec.ts:105:1 › notes autosave without dispatching generic message drafts (705ms)
+  ✓  32 tests/todos.spec.ts:114:1 › Organisation is primary navigation and expires owner evidence instead of presenting old facts as live (1.7s)
+  ✓  33 tests/todos.spec.ts:125:1 › stale row host/state and stale SOW stay unknown at phone width (1.6s)
+
+
+  1) tests/todos.spec.ts:33:1 › exact task-code search opens complete instructions without a forced source detour 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('.cp-full-text')
+    Timeout: 5000ms
+    - Expected substring  - 2
+    + Received string     + 1
+
+    - Check the fake newsletter.
+    - Send the fake images to fake design.
+    + Check the fake newsletter.Send the fake images to fake design.
+
+    Call log:
+      - Expect "toContainText" locator('.cp-full-text') with timeout 5000ms
+      - waiting for locator('.cp-full-text')
+        14 × locator resolved to <div class="cp-full-text">…</div>
+           - unexpected value "Check the fake newsletter.Send the fake images to fake design."
+
+
+      35 |  await page.getByRole('textbox',{name:'Find a task'}).fill(sourceItem.payload.label.toLowerCase().replace(/ /g,''));
+      36 |  await expect(page.locator('.cp-task-card')).toHaveCount(1);await expect(card(page)).toContainText(sourceItem.payload.label);
+    > 37 |  await openTask(page);await expect(page.locator('.cp-full-text')).toContainText(sourceItem.payload.next_action);
+         |                                                                   ^
+      38 |  await expect(page.getByLabel('Exact copy text')).toHaveText(sourceItem.payload.copy_line);
+      39 |  await expect(page.getByText('Imported instructions may be abbreviated.')).toHaveCount(0);
+      40 |  await page.keyboard.press('Meta+k');await expect(page.getByRole('textbox',{name:'Search workspace'})).toBeFocused();
+        at /Users/zeobuild/zeoapp/web-ownership-20261026-receiving/wf-17-r2/tmp/source/app/TodosWeb/tests/todos.spec.ts:37:67
+
+    Error Context: test-results/todos-exact-task-code-sear-a7044-hout-a-forced-source-detour/error-context.md
+
+  2) tests/todos.spec.ts:59:1 › project filtering uses cached validated tasks without another read ─
+
+    Error: expect(received).not.toContain(expected) // indexOf
+
+    Matcher error: received value must not be null nor undefined
+
+    Received has value: null
+
+      63 |  await expect(page.locator('.cp-task-card')).toHaveCount(1);expect(reads).toBe(1);
+      64 |  const saved=await page.evaluate(()=>localStorage.getItem('zeo.workspace.v2'));
+    > 65 |  expect(saved).not.toContain(sourceItem.payload.title);
+         |                    ^
+      66 | });
+      67 |
+      68 | test('failed task refresh retains labelled last-good data only while the lease is valid',async({page})=>{
+        at /Users/zeobuild/zeoapp/web-ownership-20261026-receiving/wf-17-r2/tmp/source/app/TodosWeb/tests/todos.spec.ts:65:20
+
+    Error Context: test-results/todos-project-filtering-us-5adfa--tasks-without-another-read/error-context.md
+
+  3) tests/todos.spec.ts:76:1 › saved response survives reload, remains a draft and cannot attach to a changed source 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for locator('.cp-task-card').first()
+
+
+      28 | const nav = (page:Page, name:string) => page.getByRole('navigation', {name:'Workspace', exact:true}).getByRole('button',{name,exact:true});
+      29 | const card = (page:Page) => page.locator('.cp-task-card').first();
+    > 30 | async function openTask(page:Page){await card(page).click();await expect(page.getByRole('heading',{name:'What you need to do'})).toBeVisible();}
+         |                                                     ^
+      31 | async function refresh(page:Page){await page.locator('.cp-freshness summary').click();await page.getByRole('button',{name:'Refresh source',exact:true}).click();}
+      32 |
+      33 | test('exact task-code search opens complete instructions without a forced source detour',async({page})=>{
+        at openTask (/Users/zeobuild/zeoapp/web-ownership-20261026-receiving/wf-17-r2/tmp/source/app/TodosWeb/tests/todos.spec.ts:30:53)
+        at /Users/zeobuild/zeoapp/web-ownership-20261026-receiving/wf-17-r2/tmp/source/app/TodosWeb/tests/todos.spec.ts:84:28
+
+    Error Context: test-results/todos-saved-response-survi-c4f45--attach-to-a-changed-source/error-context.md
+
+  4) tests/todos.spec.ts:89:1 › delegation and personal completion persist in distinct queues without source writes 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('navigation', { name: 'Workspace', exact: true }).getByRole('button', { name: 'Delegated', exact: true })
+
+
+      93 |  await page.locator('#work-title').fill('Return a verified result');await page.locator('#work-context').fill('Test context');
+      94 |  await page.locator('#work-outcome').fill('Evidence of the result');await page.getByRole('button',{name:'Save delegation draft',exact:true}).click();
+    > 95 |  await page.reload();await nav(page,'Delegated').click();await expect(page.getByText('Return a verified result',{exact:true})).toBeVisible();
+         |                                                  ^
+      96 |  await nav(page,'Your work').click();await page.getByRole('button',{name:'New task',exact:true}).click();
+      97 |  await expect(page.locator('.cp-owner-options button.selected')).toContainText('Me');
+      98 |  await page.locator('#work-title').fill('<img src=x onerror=alert(1)>');await page.getByRole('button',{name:'Create personal task',exact:true}).click();
+        at /Users/zeobuild/zeoapp/web-ownership-20261026-receiving/wf-17-r2/tmp/source/app/TodosWeb/tests/todos.spec.ts:95:50
+
+    Error Context: test-results/todos-delegation-and-perso-fb6c3-ueues-without-source-writes/error-context.md
+
+  4 failed
+    tests/todos.spec.ts:33:1 › exact task-code search opens complete instructions without a forced source detour 
+    tests/todos.spec.ts:59:1 › project filtering uses cached validated tasks without another read ──
+    tests/todos.spec.ts:76:1 › saved response survives reload, remains a draft and cannot attach to a changed source 
+    tests/todos.spec.ts:89:1 › delegation and personal completion persist in distinct queues without source writes 
+  29 passed (1.5m)
+make: *** [Makefile:496: todos-web-test] Error 1
+DRIVER_RESULT FAILED_OR_NOT_STARTED
