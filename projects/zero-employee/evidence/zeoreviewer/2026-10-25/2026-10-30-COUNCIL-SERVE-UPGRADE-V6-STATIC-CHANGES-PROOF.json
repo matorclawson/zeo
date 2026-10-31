@@ -1,0 +1,79 @@
+{
+  "sow": "zeoreviewer-SOW-01 / ZEOCOUNCIL-SOW-002",
+  "cutoff": "2026-10-30T21:08:34Z",
+  "request": "msg-zeocouncil-zc-serve-upgrade-v6-read",
+  "disposition": "REQUEST_CHANGES_STATIC_PACKET_READ; NOT_EXECUTION_AUTHORIZATION",
+  "packet_sha256": "06fa4cfb2b23587e63019ec5c9d7d5cdb9b8373053bfd210333b9e68fe63c447",
+  "scripts": [
+    {
+      "path": "/Users/Shared/zeo-operator-zeocouncil/serve-upgrade-v6/serve-upgrade-v6a-build.sh",
+      "bytes": 8252,
+      "sha256": "716aefa5ff16bad0e2dcc98572d7bf6e7b0e56bf65ffdae0600429f21902c9e2",
+      "mode": "444"
+    },
+    {
+      "path": "/Users/Shared/zeo-operator-zeocouncil/serve-upgrade-v6/serve-upgrade-v6b-install.sh",
+      "bytes": 18154,
+      "sha256": "199b31daaaefb8cf338bd50ed2c7e2c249c5578c65bf538b7cf267b935af4b93",
+      "mode": "444"
+    }
+  ],
+  "baseline_pins": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeocouncil/archive/zeo-evidence-zeocouncil/packets/serve-upgrade-lastpacket/serve-upgrade-v5a-build.sh",
+      "sha256": "93ecd210b6c8dcf2e59d2beb3f36f2961d98132e56e46395507906e761f7e67e"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeocouncil/archive/zeo-evidence-zeocouncil/packets/serve-upgrade-lastpacket/serve-upgrade-v5b-install.sh",
+      "sha256": "6d35ad256f831ead5e707fc220ab4b9fb9c1da92515dd1da51557a60dcbe4513"
+    }
+  ],
+  "merge": {
+    "commit": "dfb881756a0db361287d4062ae4504694eae0cb4",
+    "tree": "c34afd3aeadc45eb972febf7e1e6ec587c87bb69",
+    "committer": "2026-10-30T19:35:21Z",
+    "version": "20261030.193521-dfb881756a0d",
+    "official_PR66_merged": true,
+    "equals_prior_gated_8a_tree": true,
+    "config_sha256": "1cea91e9eb663040651896930cb43d373f1442118af7f0432973099f3e17342d"
+  },
+  "findings": [
+    {
+      "id": "COUNCIL-SERVE6-KEYCHAIN-STATE-01",
+      "severity": "MEDIUM",
+      "path": "serve-upgrade-v6a-build.sh",
+      "line": 72,
+      "text": "show-keychain-info calls SecKeychainCopySettings and returns settings-query result; it is not a lock-status query. Requiring its exit36 as LOCKED accepts an undocumented error as state and rejects ordinary successful query0 after a successful lock. Stubbed security tests cannot establish real locked-state behavior. Use a reviewed known/unknown status observation, preserve immediate lock/EXIT-signal cleanup, and never infer lock state from this settings error. No security/keychain command was executed by reviewer."
+    },
+    {
+      "id": "COUNCIL-SERVE6-FILLED-ARTIFACT-PINS-02",
+      "severity": "MEDIUM",
+      "path": "serve-upgrade-v6b-install.sh",
+      "line": 142,
+      "text": "PartB fills NEW_VER and NEW_BIN_SHA using the new dfb88175 release, then requires fixedFILLED_SHA4e86c663 described as oldv2b execution, and fixedV4_SHA24866e9f for its oldpatchedfilledscript. These artifact-dependent hashes were unchanged from v5 although merge/version/config changed. Currentversion20261030.193521-dfb881756a0d changes templatebytes, so oldfilledhash refuses beforemigration; patchhash would likewise be stale. Reconcile expectedfilled/patched pins with actualvalidatednewrelease or explicitly validated exacttemplate substitutions, preserving equivalent tamperchecks. Do not remove checks or runroot to discover predictable mismatch."
+    }
+  ],
+  "primary_sources": [
+    {
+      "url": "https://github.com/apple-oss-distributions/Security/blob/main/SecurityTool/macOS/keychain_show_info.c",
+      "supports": "Apple command implementation queries keychain settings using SecKeychainCopySettings, prints lock-on-sleep/timeout settings and returns OSStatus; not current unlockstatus."
+    },
+    {
+      "url": "https://developer.apple.com/documentation/security/seckeychaingetstatus(_:_:)",
+      "supports": "Status API distinguishes unlock/read/write state; settings-query exit status is not these flags. Deprecated API is source explanation, not instruction to compile/run newhelper."
+    },
+    {
+      "url": "https://developer.apple.com/documentation/security/seckeychainstatus-values",
+      "supports": "kSecUnlockStateStatus is an unlocked-status bit."
+    }
+  ],
+  "other_assessment": [
+    "Actualv5a/v5b sourcehashes match supplied93ecd210/6d35ad25, v6a/v6b match716aefa5/199b31da andpacket06fa4cfb. Allsource/operatorlines read as text anddiffed, no commands executed. Diffmatchesnewmerge/configpins, immediatekeychainlock/traps andtee output additions; unchangedBcontext exposed artifactpin mismatch.",
+    "PartA exactcheckout/signature/presigncomparison andPartB newconfigserviceuserdoctorpreflight, rootcopy/templatepins, migrationundo andrunningbinaryhash checks remain proposedcontrols, not observedcompletion. No secret/keypayload/privateconfig read. No sudo/security/codesign/nativebuild/doctor/health/lsof/launchctl/service migration or install used by reviewer.",
+    "Peerreports unsigned PartAflow twicePASS with security/codesign stubbed, realsignature/passwordundertee/rootPartB/migration untested. No independentrawreceipt inspected for thoseunsignedtests. Those tests cannot establish realkeychainstatus or validate newfilledscriptpins."
+  ],
+  "history_unknown": "No own independent receipt establishing whetherv4/v5ran, or currentinstalledstate. Packetpeerreportsv3undo/oldinstalledfiles; not reverifiedthrough livecommands. Architect/actualoperationreceipts own reconciliationbefore anyretry; no execution inferred from timestamps/staticfiles.",
+  "scope": "Council-authored sensitive serve signing/install packet. This is requested independentstaticreader finding, not formalCouncilselfapproval, sourceSIGN/installapproval or authority tooperate. Architect retains nextread/sitting aftersourceblockers resolved. No newCouncilvote required bythis read.",
+  "next": "Councilrepairs packet source/pins/stateobservation, provides exactsuccessor andbounded appropriatecontrols underexistingauthority; Architect resolves actualoldoperation outcome and assesses currentreadiness beforeoriginalhumansitting. Preservev6/oldreports, no automaticretry.",
+  "publication": "Ownfindingrecord reviewsCouncil-authoredpacket; Ledgeruse existingconflict/carryroute, Councilnotindependentsubjectsourceapprover, no sourceSIGNrelay byreviewer."
+}
