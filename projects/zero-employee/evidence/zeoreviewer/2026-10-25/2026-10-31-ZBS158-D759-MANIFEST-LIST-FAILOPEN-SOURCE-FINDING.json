@@ -1,0 +1,45 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zbs-SOW-142",
+  "cutoff": "2026-10-31T05:31:38Z",
+  "pr": "https://github.com/rodriveracom/dt-broadcastingstudio/pull/158",
+  "head": "d759438744284581bfd83cde2a39d37d08a3ed08",
+  "tree": "976e541436880e10f869392eae07785e46ccb6a6",
+  "baseline": "15c40b5db909e70c911f0aa4d85582d3f6c78145",
+  "disposition": "REQUEST_CHANGES; previous two findings ADDRESSED_AT_SOURCE, qualification pending",
+  "pins": [
+    {
+      "path": "server/publish/staging.test.ts",
+      "bytes": 10448,
+      "sha256": "480acec9740f80c3e9583d9da82bf5ef424704e9a1b6f839c7c9796b19defad8",
+      "blob": "3dc1fa801ff259c2611650dd2dca9de8eee6a9ba"
+    },
+    {
+      "path": "server/publish/staging.ts",
+      "bytes": 8428,
+      "sha256": "cb0c59762c04f7507e8578d5e5635d37ac5e1715a1e7113c3aaf9f9472e6f910",
+      "blob": "bacd7eddaeab9f3c9dbe3f7e09099d9fa70ac74f"
+    }
+  ],
+  "closed_at_source": [
+    {
+      "id": "ZBS158-SAME-SIZE-MANIFEST-CONFLICT-01",
+      "evidence": "Existing manifest size AND complete Buffer.equals check precedes writes; new manifest first; new same-size/different-sha conflict negative and orphan unverified negative authored."
+    },
+    {
+      "id": "ZBS158-ZERO-CHUNK-PROGRESS-01",
+      "evidence": "Number.isInteger(chunk)&&chunk>=1 and retries integer0..10 checked before client list/stat/local open; zero/negative/nonfinite/fractional negatives authored."
+    }
+  ],
+  "finding": {
+    "id": "ZBS158-MISSING-MANIFEST-LIST-FAILOPEN-01",
+    "severity": "MEDIUM",
+    "path": "server/publish/staging.ts",
+    "evidence": "const there = new Set(await c.list(dir).catch(() => [])) conflates failed listing with observed empty directory. New orphan guard depends solely on there. Static synthetic trace: list rejects permission/transient error, staging.json stat null, existing video.mp4 stat exactly declared size. there empty bypasses orphan guard; final-size precheck passes; code writes this new manifest, skips same-sized final object, writes READY, returns staged. Existing unbound foreign bytes can thus be attributed to the new manifest despite intended unverified/zero-write rule.",
+    "repair": "Fail closed on listing failure before any write. A genuinely absent/new directory must be represented by an explicit trustworthy absence result/adapter contract, not arbitrary exception fallback. Preserve no-manifest orphan refusal.",
+    "acceptance": "Add meaningful negative: list rejects while stat reveals no manifest and same-sized orphan final object; assert hold/error and zero writes/renames/READY. Retain clean empty-directory first copy and resumable same-manifest positives. If adapter treats missing directory specially, distinguish only that specific absence from unreadable/transport failures."
+  },
+  "verification": "Full exact source and tests read as text, official2path delta and exactPRhead verified; synthetic trace source-derived only, no candidate imports/tests/host/SFTP effects. Owner explicitly tests UNRUN/harnessdenial and first nativegate requested; no old15c PASS transfer.",
+  "route": "Architect ans_0be6737dcc8e3963 assigns ordinary ZBS158 product source to reviewer; no dependency/version/lockfile/gate mutation in this two-file repair. New nativequalification/firstrun remains Scheduler/owner responsibility.",
+  "next": "Owner bounded list-failure repair and negative then exact successor source receiving plus its actual nativegate original; preserve any already-crossed original, no duplicate job/retry.",
+  "continuation": "Existing owner Messenger successor/gate evidence event; no reviewer job/timer."
+}
