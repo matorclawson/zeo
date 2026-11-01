@@ -1,0 +1,9 @@
+# Priority PR140 and PR293: unchanged approvals returned
+
+sow: zeoreviewer-SOW-01 rev17 / Messenger28 / Connect19. Architect msg-architect-arch_zr_140_0506 prioritizes140 then293 for account move. Official current heads reconfirmed OPEN and unchanged: rodriveracom/zeomessenger14017ebdf051fa63619e6189ff144264bca0e196129; rodriveracom/zeoconnect293b9038defcbbe8ac56d36ec9c4d3dedd22cadcd0a.
+
+PR140 APPROVE source at exact17eb, signer-compatible2026-11-01-messenger140-17eb-final-verdict.json. Refetched all3 complete official posts; each Git blob and previous saved full bytes match. Prior complete source read and all69suite exact-head gate original are retained in2026-10-31-MESSENGER140-17EB-SOURCE-APPROVE-HELD.md; no rerun/new source audit manufactured. Only Agenda cwd/runtime registry/rendered map/test change; no added node or API grant. Source approval returned promptly ans_4dbb4111d8a3def0. Runtime owns actor-stop/reseat/hooks/map/waker coordinated cutover; no installed/accepted/live ownership change inferred. Existing operational control belongs to Runtime/Architect, not a new reviewer source blocker. No merge/install performed or newly authorized by this source verdict.
+
+PR293 whole-PR APPROVE exactb903 reused, no reviewer blocker:2026-10-31-connect293-b9038def-final-verdict.json and detailed2026-10-31-CONNECT293-B9038DEF-FINAL-APPROVE.md. Prior full6192PASS and843PG originals/accepted concurrency boundary remain unchanged, standing flagoff. No repeated tests or source rerun requested.
+
+The current PR140 body still cites olda709 gate and old hold/base prose, as already disclosed; exact17eb69suiteoriginal supersedes that stale gate text. Normal changed candidate after rebase still needs normal qualification; this record does not pretend17ebis currentmain or release-ready installed state. Architect receives exact final verdict file and both source decisions, not another timing/permission request.
