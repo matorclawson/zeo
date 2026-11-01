@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 300,
+  "head": "c1f27e4e3374836a8a29684d19bb7f98ea723504",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "app/connectors/github_read_enrollment.py",
+      "line": 348,
+      "text": "CONNECT300-ACTIVATION-ACK-CUSTODY-DELETE-01 remains for the absent-readback branch. A generic create exception can occur while the original server transaction is still resolving; a new ordinary SELECT can observe no committed row before that original COMMIT completes. held is None is not proof of rollback, yet this branch deletes custody. Keep UNKNOWN/custody on uncertain absence, or reconcile behind a transaction-completion fence shared with create / explicit definite-rollback result. Add a delayed-commit control: create raises while its outcome is pending, first get returns None, original subsequently commits; credential must remain and previous connections must not be retired."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-01T13:15:21.254644+00:00"
+}
