@@ -1,0 +1,439 @@
+--- a/packages/llm/src/harness-evidence.ts
++++ b/packages/llm/src/harness-evidence.ts
+@@ -4,8 +4,9 @@
+ export interface HarnessUsageEvent {
+   eventId: string;
+   source: "runtime" | "worker";
+-  provider: string;
+-  model: string;
++  provider: string | null;
++  model: string | null;
++  identityUnavailable?: { provider?: string; model?: string };
+   inputTokens: number | null;
+   outputTokens: number | null;
+   cachedInputTokens?: number;
+@@ -58,26 +59,28 @@
+ function count(value: unknown): boolean {
+   return Number.isSafeInteger(value) && (value as number) >= 0;
+ }
+-export function validateUsage(
+-  events: unknown,
+-): asserts events is HarnessUsageEvent[] {
+-  if (!Array.isArray(events) || events.length > 10000)
+-    throw Error("HARNESS_INVALID_USAGE");
+-  const ids = new Set<string>();
+-  for (const raw of events) {
+-    const e = raw as HarnessUsageEvent;
++function validateUsageIdentity(e: HarnessUsageEvent) {
++    const reasons = e.identityUnavailable;
+     if (
+-      !e ||
+-      !nonempty(e.eventId) ||
+-      ids.has(e.eventId) ||
+-      !["runtime", "worker"].includes(e.source) ||
+-      !nonempty(e.provider) ||
+-      !nonempty(e.model) ||
+-      !(e.inputTokens === null || count(e.inputTokens)) ||
+-      !(e.outputTokens === null || count(e.outputTokens))
++      reasons !== undefined &&
++      (!reasons ||
++        typeof reasons !== "object" ||
++        Array.isArray(reasons) ||
++        Object.keys(reasons).some(
++          (key) => key !== "provider" && key !== "model",
++        ))
+     )
+-      throw Error("HARNESS_INVALID_USAGE");
+-    ids.add(e.eventId);
++      throw Error("HARNESS_INVALID_USAGE_IDENTITY");
++    for (const key of ["provider", "model"] as const) {
++      if (
++        e[key] === null
++          ? !nonempty(reasons?.[key])
++          : reasons?.[key] !== undefined
++      )
++        throw Error("HARNESS_INVALID_USAGE_IDENTITY");
++    }
++}
++function validateUsageNumbers(e: HarnessUsageEvent) {
+     for (const key of [
+       "cachedInputTokens",
+       "reasoningOutputTokens",
+@@ -98,6 +101,29 @@
+         !["actual", "estimated"].includes(e.cost.kind))
+     )
+       throw Error("HARNESS_INVALID_COST");
++}
++export function validateUsage(
++  events: unknown,
++): asserts events is HarnessUsageEvent[] {
++  if (!Array.isArray(events) || events.length > 10000)
++    throw Error("HARNESS_INVALID_USAGE");
++  const ids = new Set<string>();
++  for (const raw of events) {
++    const e = raw as HarnessUsageEvent;
++    if (
++      !e ||
++      !nonempty(e.eventId) ||
++      ids.has(e.eventId) ||
++      !["runtime", "worker"].includes(e.source) ||
++      !(e.provider === null || nonempty(e.provider)) ||
++      !(e.model === null || nonempty(e.model)) ||
++      !(e.inputTokens === null || count(e.inputTokens)) ||
++      !(e.outputTokens === null || count(e.outputTokens))
++    )
++      throw Error("HARNESS_INVALID_USAGE");
++    validateUsageIdentity(e);
++    ids.add(e.eventId);
++    validateUsageNumbers(e);
+   }
+ }
+ export function loadHarnessTrust(): HarnessTrustPolicy | undefined {
+--- a/packages/llm/src/harness-accounting.ts
++++ b/packages/llm/src/harness-accounting.ts
+@@ -5,11 +5,31 @@
+   verifyHarnessEvidence,
+   type HarnessUsageEvent,
+ } from "./harness-evidence";
+-import type { HarnessReceipt } from "./harness";
++import type { HarnessReceipt, HarnessJob } from "./harness";
+ import { listHarnessJobs, readHarnessJob, jobPath } from "./queue";
++type UsageEntry = { usage: HarnessUsageEvent; integrity: string };
++type JobSummary = { requestId: string; error?: string; integrity?: string; role: HarnessJob["role"]; sessionPolicy: HarnessJob["sessionPolicy"]; status: string; requestPath: string };
++const ATTESTED = "runtime-attested";
++const typedJobs = (directory: string) => listHarnessJobs(directory) as JobSummary[];
++function ingestReceipt(directory: string, job: JobSummary, file: string, current: string, events: Map<string, UsageEntry>, missingUsage: string[]) {
++  if (file === current && job.integrity === "invalid") throw Error(job.error);
++  const receipt = JSON.parse(readFileSync(file, "utf8")) as HarnessReceipt;
++  const integrity = verifyHarnessEvidence(readHarnessJob(directory, job.requestId), receipt);
++  if (!receipt.usage?.length) missingUsage.push(file);
++  for (const usage of receipt.usage ?? []) {
++    const old = events.get(usage.eventId);
++    if (old && evidenceHash(old.usage) !== evidenceHash(usage)) throw Error("HARNESS_USAGE_EVENT_CONFLICT:" + usage.eventId);
++    if (!old || integrity === ATTESTED) events.set(usage.eventId, { usage, integrity });
++  }
++}
++function completeness(invalid: boolean, partial: boolean, events: number) {
++ if (invalid) return "invalid";
++ if (partial) return "partial";
++ return events ? "reported" : "unknown";
++}
+ /** Includes rejected attempts. Event identity prevents replay from being counted as new inference. */
+-export function harnessUsageReport(directory: string) {
+-  const jobs = listHarnessJobs(directory);
++function collectUsage(directory: string) {
++  const jobs = typedJobs(directory);
+   const events = new Map<
+     string,
+     { usage: HarnessUsageEvent; integrity: string }
+@@ -29,23 +49,7 @@
+     ];
+     for (const file of files) {
+       try {
+-        if (file === current && job.integrity === "invalid")
+-          throw Error(job.error);
+-        const receipt = JSON.parse(
+-          readFileSync(file, "utf8"),
+-        ) as HarnessReceipt;
+-        const integrity = verifyHarnessEvidence(
+-          readHarnessJob(directory, job.requestId),
+-          receipt,
+-        );
+-        if (!receipt.usage?.length) missingUsage.push(file);
+-        for (const usage of receipt.usage ?? []) {
+-          const old = events.get(usage.eventId);
+-          if (old && evidenceHash(old.usage) !== evidenceHash(usage))
+-            throw Error("HARNESS_USAGE_EVENT_CONFLICT:" + usage.eventId);
+-          if (!old || integrity === "runtime-attested")
+-            events.set(usage.eventId, { usage, integrity });
+-        }
++        ingestReceipt(directory, job, file, current, events, missingUsage);
+       } catch (error) {
+         invalidReceipts.push({
+           requestId: job.requestId,
+@@ -54,6 +58,10 @@
+       }
+     }
+   }
++  return { events, missingUsage, invalidReceipts };
++}
++export function harnessUsageReport(directory: string) {
++  const {events, missingUsage, invalidReceipts} = collectUsage(directory);
+   const all = [...events.values()];
+   const costs: Record<string, { actual: number; estimated: number }> = {};
+   for (const { usage } of all)
+@@ -63,29 +71,27 @@
+     }
+   const unknownInput = all.filter((e) => e.usage.inputTokens === null).length;
+   const unknownOutput = all.filter((e) => e.usage.outputTokens === null).length;
++  const unknownProvider = all.filter((e) => e.usage.provider === null).length;
++  const unknownModel = all.filter((e) => e.usage.model === null).length;
+   return {
+     schema: "llmals.usage/1",
+-    completeness: invalidReceipts.length
+-      ? "invalid"
+-      : missingUsage.length || unknownInput || unknownOutput
+-        ? "partial"
+-        : all.length
+-          ? "reported"
+-          : "unknown",
++    completeness: completeness(!!invalidReceipts.length, !!(missingUsage.length || unknownInput || unknownOutput || unknownProvider || unknownModel), all.length),
+     inputTokens: all.some((e) => e.usage.inputTokens !== null)
+       ? all.reduce((sum, e) => sum + (e.usage.inputTokens ?? 0), 0)
+       : null,
+     outputTokens: all.some((e) => e.usage.outputTokens !== null)
+       ? all.reduce((sum, e) => sum + (e.usage.outputTokens ?? 0), 0)
+       : null,
++    unknownProviderEvents: unknownProvider,
++    unknownModelEvents: unknownModel,
+     unknownInputEvents: unknownInput,
+     unknownOutputEvents: unknownOutput,
+     missingUsageReceipts: missingUsage,
+     invalidReceipts,
+     events: all.length,
+-    runtimeAttestedEvents: all.filter((e) => e.integrity === "runtime-attested")
++    runtimeAttestedEvents: all.filter((e) => e.integrity === ATTESTED)
+       .length,
+-    unverifiedEvents: all.filter((e) => e.integrity !== "runtime-attested")
++    unverifiedEvents: all.filter((e) => e.integrity !== ATTESTED)
+       .length,
+     costsByCurrency: costs,
+     eventsWithoutCost: all.filter((e) => !e.usage.cost).length,
+@@ -110,7 +116,7 @@
+     receiptProtocol: "harness-attestation/1",
+     originatingInvocation:
+       "Retained by the host that launched authoring; never guessed from a job prompt",
+-    work: listHarnessJobs(directory).map((job) => ({
++    work: typedJobs(directory).map((job) => ({
+       requestId: job.requestId,
+       role: job.role,
+       sessionPolicy: job.sessionPolicy,
+--- a/packages/llm/test/harness-evidence.test.ts
++++ b/packages/llm/test/harness-evidence.test.ts
+@@ -26,6 +26,9 @@
+   harnessRuntimeHandoff,
+ } from "../src/harness-accounting";
+ afterEach(() => vi.unstubAllEnvs());
++const RESPONSE_SUFFIX = ".response.json";
++const PROVIDER_REASON = "host omitted provider";
++const MODEL_REASON = "host omitted model";
+ const usage: HarnessUsageEvent = {
+   eventId: "provider-call-1",
+   source: "runtime",
+@@ -150,8 +153,8 @@
+   const f = await fixture();
+   submitHarnessOutput(f.dir, f.id, "writer", "turn", { ok: true });
+   await f.client.completeStructured(req);
+-  const file = path.join(f.dir, "jobs", f.id + ".response.json");
+-  const receipt = JSON.parse(readFileSync(file, "utf8"));
++  const file = path.join(f.dir, "jobs", f.id + RESPONSE_SUFFIX);
++  const receipt = JSON.parse(readFileSync(file, "utf8")) as {output: Record<string, unknown>};
+   receipt.output.extra = "tamper";
+   writeFileSync(file, JSON.stringify(receipt));
+   await expect(f.client.completeStructured(req)).rejects.toThrow(
+@@ -245,8 +248,8 @@
+     { usage: [{ ...usage, inputTokens: null, outputTokens: null }] },
+   );
+   expect(harnessUsageReport(f.dir).events).toBe(1);
+-  const file = path.join(f.dir, "jobs", other.requestId + ".response.json");
+-  const changed = JSON.parse(readFileSync(file, "utf8"));
++  const file = path.join(f.dir, "jobs", other.requestId + RESPONSE_SUFFIX);
++  const changed = JSON.parse(readFileSync(file, "utf8")) as {usage: HarnessUsageEvent[]};
+   changed.usage[0].outputTokens = 40;
+   writeFileSync(file, JSON.stringify(changed));
+   expect(harnessUsageReport(f.dir).completeness).toBe("invalid");
+@@ -264,3 +267,179 @@
+     .sort();
+   expect(limits).toEqual([100, 200]);
+ });
++
++it.each([
++  {
++    provider: null,
++    model: "test",
++    identityUnavailable: { provider: PROVIDER_REASON },
++  },
++  {
++    provider: "fixture",
++    model: null,
++    identityUnavailable: { model: MODEL_REASON },
++  },
++  {
++    provider: null,
++    model: null,
++    identityUnavailable: {
++      provider: PROVIDER_REASON,
++      model: MODEL_REASON,
++    },
++  },
++])(
++  "retains unknown identity with reasons and partial accounting: %j",
++  async (identity) => {
++    const f = await fixture();
++    const event: HarnessUsageEvent = { ...usage, ...identity };
++    expect(() => validateUsage([event])).not.toThrow();
++    submitHarnessOutput(
++      f.dir,
++      f.id,
++      "w",
++      "t",
++      { ok: true },
++      { usage: [event] },
++    );
++    expect(harnessUsageReport(f.dir)).toMatchObject({
++      completeness: "partial",
++      events: 1,
++      inputTokens: 120,
++      outputTokens: 30,
++      unknownProviderEvents: identity.provider === null ? 1 : 0,
++      unknownModelEvents: identity.model === null ? 1 : 0,
++    });
++  },
++);
++
++it("refuses missing or fabricated identities and unmatched unavailability reasons", () => {
++  for (const patch of [
++    { provider: undefined },
++    { model: undefined },
++    { provider: " " },
++    { model: "" },
++    { provider: 42 },
++    { provider: null },
++    { model: null },
++    { provider: null, identityUnavailable: { provider: " " } },
++    { model: null, identityUnavailable: { provider: "wrong field" } },
++    { identityUnavailable: { provider: "reason despite known provider" } },
++    { provider: null, identityUnavailable: [] },
++    {
++      provider: null,
++      identityUnavailable: { provider: "unknown", extra: "unsupported" },
++    },
++  ])
++    expect(() => validateUsage([{ ...usage, ...patch }])).toThrow();
++});
++
++it("signs exact null identity and reason bytes without turning attestation into completeness", async () => {
++  const f = await fixture();
++  const event: HarnessUsageEvent = {
++    ...usage,
++    provider: null,
++    model: null,
++    identityUnavailable: {
++      provider: PROVIDER_REASON,
++      model: MODEL_REASON,
++    },
++  };
++  const receipt: HarnessReceipt = {
++    requestId: f.id,
++    role: "writer",
++    sessionId: "w",
++    turnId: "t",
++    output: { ok: true },
++    usage: [event],
++  };
++  const { policy, attestation } = signature(f.job, receipt);
++  const signed = { ...receipt, attestation };
++  expect(verifyHarnessEvidence(f.job, signed, policy)).toBe("runtime-attested");
++  expect(verifyHarnessEvidence(f.job, receipt)).toBe("unattested");
++  const policyFile = path.join(f.dir, "nullable-trust.json");
++  writeFileSync(policyFile, JSON.stringify(policy));
++  vi.stubEnv("DT_HARNESS_TRUST_FILE", policyFile);
++  submitHarnessOutput(f.dir, f.id, "w", "t", receipt.output, {
++    usage: [event],
++    attestation,
++  });
++  expect(harnessUsageReport(f.dir)).toMatchObject({
++    completeness: "partial",
++    runtimeAttestedEvents: 1,
++  });
++  for (const tampered of [
++    {
++      ...event,
++      identityUnavailable: {
++        ...event.identityUnavailable,
++        provider: "changed reason",
++      },
++    },
++    {
++      ...event,
++      provider: "known",
++      identityUnavailable: { model: MODEL_REASON },
++    },
++  ])
++    expect(() =>
++      verifyHarnessEvidence(f.job, { ...signed, usage: [tampered] }, policy),
++    ).toThrow("SIGNATURE_INVALID");
++});
++
++it("deduplicates unknown identities and invalidates conflicting reasons under the same call id", async () => {
++  const f = await fixture();
++  const event: HarnessUsageEvent = {
++    ...usage,
++    provider: null,
++    identityUnavailable: { provider: PROVIDER_REASON },
++  };
++  submitHarnessOutput(f.dir, f.id, "w", "t1", { ok: true }, { usage: [event] });
++  await expect(
++    f.client.completeStructured({ ...req, user: "second-unknown-job" }),
++  ).rejects.toBeInstanceOf(HarnessPending);
++  const other = listHarnessJobs(f.dir).find((j) => j.requestId !== f.id)!;
++  submitHarnessOutput(
++    f.dir,
++    other.requestId,
++    "w",
++    "t2",
++    { ok: true },
++    { usage: [event] },
++  );
++  expect(harnessUsageReport(f.dir)).toMatchObject({
++    events: 1,
++    unknownProviderEvents: 1,
++    inputTokens: 120,
++    completeness: "partial",
++  });
++  const file = path.join(f.dir, "jobs", other.requestId + RESPONSE_SUFFIX);
++  const changed = JSON.parse(readFileSync(file, "utf8")) as HarnessReceipt;
++  changed.usage = [
++    { ...event, identityUnavailable: { provider: "different reason" } },
++  ];
++  writeFileSync(file, JSON.stringify(changed));
++  const report = harnessUsageReport(f.dir);
++  expect(report.completeness).toBe("invalid");
++  expect(
++    report.invalidReceipts.some((r) =>
++      r.error.includes("HARNESS_USAGE_EVENT_CONFLICT"),
++    ),
++  ).toBe(true);
++});
++
++it("keeps known subtotals partial when another receipt omits its entire usage", async () => {
++  const f = await fixture();
++  submitHarnessOutput(f.dir, f.id, "w", "t1", { ok: true }, { usage: [usage] });
++  await expect(
++    f.client.completeStructured({ ...req, user: "omitted-identity-usage" }),
++  ).rejects.toBeInstanceOf(HarnessPending);
++  const other = listHarnessJobs(f.dir).find((j) => j.requestId !== f.id)!;
++  submitHarnessOutput(f.dir, other.requestId, "w", "t2", { ok: true });
++  const report = harnessUsageReport(f.dir);
++  expect(report).toMatchObject({
++    completeness: "partial",
++    events: 1,
++    inputTokens: 120,
++  });
++  expect(report.missingUsageReceipts).toHaveLength(1);
++});
+--- a/docs/LLMALS_RUNTIME_HANDOFF.md
++++ b/docs/LLMALS_RUNTIME_HANDOFF.md
+@@ -22,6 +22,12 @@
+ ```
+ 
+ This is synthetic shape documentation, not a price assertion. Runtime normalizes provider counters: cached input is a subset of total input, and reasoning output a subset of total output. Never add them again. Unknown input/output is `null`; omit unavailable subdivisions, latency or cost. Use `source: worker` for worker-reported figures. `source: runtime` alone confers no trust.
++
++Provider and model are required fields accepting a nonempty string or explicit `null`. For each null, `identityUnavailable` must contain its matching nonempty reason, for example `{ "provider": "host did not expose provider identity" }`. Do not attach a reason for a known identity or fabricate placeholder names. Missing keys and empty strings remain invalid. Known events need no new field; their signed bytes do not change. Reasons are evidence descriptions, never secrets.
++
++Reports include `unknownProviderEvents` and `unknownModelEvents` after event deduplication. Either unknown identity makes completeness `partial` even with known counters and a valid signature. Known token totals remain subtotals; no provider-specific price or identity is inferred. Preserve exact nulls/reasons in the signed payload. Never rewrite an accepted receipt to add later identity knowledge. Host calls that produced no receipt remain outside consumer totals and require explicit incomplete host-ledger reconciliation.
++
++For older consumers that require string identities, omit an entire receipt's usage when any associated call has unknown identity. Keep all calls and null/reasons in the protected host ledger and mark overall accounting incomplete. Never submit just the known subset as if it were complete. This compatibility fallback sacrifices known subtotals for that receipt rather than certifying a partial call list.
+ 
+ An event ID identifies one actual provider call, globally within the reporting directory. Replays reuse it. Distinct failed/retried calls have distinct IDs. A turn that performs several model calls supplies several events. Conflicting reuse is reported as invalid. Rejected attempt receipts are retained and included in accounting. Missing receipts for calls that crashed before reporting are outside these totals; Runtime must retain its own call ledger and reconcile it.
+ 

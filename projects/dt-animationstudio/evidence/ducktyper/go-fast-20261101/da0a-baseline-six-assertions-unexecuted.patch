@@ -1,0 +1,28 @@
+--- a/packages/cast-art-pipeline/src/adapters/recraftVectorizeAdapter.ts
++++ b/packages/cast-art-pipeline/src/adapters/recraftVectorizeAdapter.ts
+@@ -134,8 +134,8 @@
+       const apiKey = assertRecraftCredential(env);
+ 
+       const metadata = await sharp(sourceBytes).metadata();
+-      const width = metadata.width!;
+-      const height = metadata.height!;
++      const width = metadata.width;
++      const height = metadata.height;
+       const paddedWidth = Math.max(256, width);
+       const paddedHeight = Math.max(256, height);
+       const left = Math.floor((paddedWidth - width) / 2);
+--- a/packages/rigging/src/node/prepared.ts
++++ b/packages/rigging/src/node/prepared.ts
+@@ -214,9 +214,9 @@
+   for (const id of sourceIds) {
+     const bytes = artifacts.get("sources/" + id + ".png")!;
+     const meta = await decodedPng(bytes);
+-    sourcePixels += meta.width! * meta.height!;
+-    requireCondition(
+-      meta.width! * meta.height! <= 16777216 && sourcePixels <= 67108864,
++    sourcePixels += meta.width * meta.height;
++    requireCondition(
++      meta.width * meta.height <= 16777216 && sourcePixels <= 67108864,
+       "DECODE_BUDGET_EXCEEDED",
+       "Prepared source canvases exceed decoding budget",
+     );
