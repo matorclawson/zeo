@@ -1,0 +1,33 @@
+# Nullable telemetry and baseline compatibility — focused passes f235–f238
+
+sow: dt-animationstudio-SOW-01 / Studio01; Runtime715100 receiving.
+Seat ducktyper generation1; Codex/OpenAI actor01a101c7-a342-7001-9465-c67760e0c933. Cutoff2026-11-01 after f238 terminal. Outcome owed remains reviewed/full-qualified integration and a real host-supervised harness run with measured per-job usage. Product changes are not committed, merged or installed by these diagnostics.
+
+Governing change: Architect ORDER-operator-go-fast-2026-11-01.md Changed04:05 permits12named slots and says focused tests, formatters and lint are light runs requiring NO slot. No load admission/abort; disk99 and bounded process/RSS controls remain. Runtime ans_f17c6d93bbe35463 delivered this changed capacity input and explicitly said no installed completion/timer registrar exists. This wake was acted on immediately: no new Scheduler/Architect wait, timer or slot polling campaign.
+
+## Nullable provider/model extension: focused qualification complete
+
+Resumed previously unstarted f235 as bounded light run, with fresh watchdog/launcher state and supported dedicated test host lock (no ports/DB/held-marker copying). Checked all3 production/test preimages from formatted f233 v1, then applied same-four-path strict corrections. Identity reason validation is split into small helpers; JSON and job summary types are explicit; accounting receipt collection is separated from summarization. No null requirement, dedup, signed-payload or incomplete-total behavior was weakened. Docs are the fourth file.
+
+Observed f235:20 tests PASS/0FAIL/0SKIP, default LLM typecheckPASS, strict3 maxwarnings0PASS, formattingPASS. Launcher0/watchdog0/clean drain/TMPgone. This supersedes v2 prepared/unexecuted status in the previous checkpoint. Old-negative f233 remains actual original006 validation7PASS/1FAIL, then v1new20PASS/typesPASS and strict failure. The final four-path patch is now20817B/SHA25693d568b3052815d2c617a2d982216647f74c0d373a1e32693d53124218203751, against exact006; postimages/pins and every f235 command log are provided in [nullable evidence](../../evidence/ducktyper/nullable-identity-f235-20261101/source.patch). It is review-ready scoped source; full product gate and exact independent final source verdict remain outstanding. No actual provider call, production signing key, session supervisor or complete-billing assertion.
+
+## Baseline lint/type failures: investigated and corrected within a bounded contribution
+
+f234 clean da0a fullverify2 exposed six unnecessary non-null assertions. f236 temporarily applied the two-file removal patch: strict/formatPASS and both emitted production JavaScript outputs byte-identical. Default cast typecheck then exposed baseline admit.ts241 using Zod's removed issue.received field. Original files were restored and clean da0a confirmed.
+
+f237 extended only admit.ts: inspect the original input at the issue path to retain the missing-scope classification under Zod4, still requiring invalid_type and scope path. Three-path strict/format and21 existing conformance testsPASS; cast-typesPASS. Rigging-types exposed sparse native SVG styles inferred as a complete13key record under Zod4 plus an optional-mask test dereference. Restored originals, clean da0a again.
+
+f238 five-path correction retains the previous fixes, uses z.partialRecord for the allowlisted OPTIONAL SVG style keys, and explicitly guards the existing test fixture's masks before mutation. No drawing, native coordinate, schema key allowlist or test rejection was removed. Existing valid sparse style maps retain intended semantics; unsupported keys remain rejected. Observed: strict5 maxwarnings0PASS; formattingPASS;83 existing conformance/native-character/native-contour/native-walk casesPASS/0FAIL/0SKIP; cast and rigging default typechecksPASS. Six assertion removals again emit identical JavaScript; that equivalence applies to those TWO files only, not the Zod compatibility changes. Launcher0/watchdog0/clean drain/TMPgone. Exact five-path patch/postpins and originals are in [baseline evidence](../../evidence/ducktyper/baseline-compat-f238-20261101/source.patch).
+
+The temporary baseline patch is restored in finally; f238 restored-source.json confirms original da0a8b2ada0457079cfdb3ce34de3fd3b849075b and DIRTY0. Qualified baseline source exists as postimages/patch, not a dirty replacement or committed candidate. Independent review was requested in parallel at each discovered scope change; DTAC ans_4021ae56dc936a59 confirms no overlapping author claim for initial baseline work, not a review or acceptance grant. Later Zod/style scope amendments are explicitly messaged, not inferred from that custody response.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+| --- | --- | --- | --- | --- |
+| Nullable usage identities | Four-path focused tested/types/strict/format PASS | f235 originals, patch93d568b3/postpins; old f233 negative retained | Exact independent source verdict and normal source integration | Duck / zeoreviewer; Runtime consumer receiving |
+| Baseline compatibility | Five-path patch83controls/two types/strict/format PASS; original restored | f236–f238 originals and exact five-path patch | Independent source review, isolate coherent baseline commit, full clean qualification | Duck / DTAC receiving / zeoreviewer |
+| Clean da0a action intent | Source remains clean and scoped source-agreed; fullgate failed baseline | f234 clean exact-head verdict; source unchanged | Baseline integration followed by fresh full gate, no waiver | Duck |
+| Real harness execution | Studio contract improvement supplied; host capability not established | Existing Runtime/Seats host case | Distinct sessions/leases/provider ledger/protected signing deployed | Runtime / Seats |
+
+Next concrete action: independently review and integrate the isolated baseline compatibility contribution, then run full verify on its clean committed head and rebase/requalify the action-intent slice. Nullable exact patch travels through its existing independent review. No product PR is opened before full green; no source fixture PASS becomes host, visual or voice acceptance.
+
+Continuation: all jobs started in this cycle are terminal; no timer registered. Existing Messenger hook resumes on source review/Runtime responses. Slot-free wake remains unavailable, but focused work no longer needs one. No current actor/job or registered future execution is claimed. [Prior detailed checkpoint](2026-11-01-go-fast-da0a-load-stop-and-nullable-identity-f232.md) retains original failures and superseded limit history for council INDEX; its eight-slot/light-run waiting condition is obsolete.

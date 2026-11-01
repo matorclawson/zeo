@@ -1,0 +1,79 @@
+--- a/packages/cast-art-pipeline/src/adapters/recraftVectorizeAdapter.ts
++++ b/packages/cast-art-pipeline/src/adapters/recraftVectorizeAdapter.ts
+@@ -134,8 +134,8 @@
+       const apiKey = assertRecraftCredential(env);
+ 
+       const metadata = await sharp(sourceBytes).metadata();
+-      const width = metadata.width!;
+-      const height = metadata.height!;
++      const width = metadata.width;
++      const height = metadata.height;
+       const paddedWidth = Math.max(256, width);
+       const paddedHeight = Math.max(256, height);
+       const left = Math.floor((paddedWidth - width) / 2);
+--- a/packages/rigging/src/node/prepared.ts
++++ b/packages/rigging/src/node/prepared.ts
+@@ -214,9 +214,9 @@
+   for (const id of sourceIds) {
+     const bytes = artifacts.get("sources/" + id + ".png")!;
+     const meta = await decodedPng(bytes);
+-    sourcePixels += meta.width! * meta.height!;
+-    requireCondition(
+-      meta.width! * meta.height! <= 16777216 && sourcePixels <= 67108864,
++    sourcePixels += meta.width * meta.height;
++    requireCondition(
++      meta.width * meta.height <= 16777216 && sourcePixels <= 67108864,
+       "DECODE_BUDGET_EXCEEDED",
+       "Prepared source canvases exceed decoding budget",
+     );
+--- a/packages/rigging/src/admit.ts
++++ b/packages/rigging/src/admit.ts
+@@ -231,6 +231,15 @@
+     );
+ }
+ 
++function valueAtIssuePath(input: unknown, path: PropertyKey[]): unknown {
++  let value = input;
++  for (const key of path) {
++    if (value === null || typeof value !== "object") return undefined;
++    value = (value as Record<PropertyKey, unknown>)[key];
++  }
++  return value;
++}
++
+ export function admitProduction(input: unknown): AuthoredProduction {
+   const parsed = AuthoredProductionSchema.safeParse(input);
+   if (!parsed.success) {
+@@ -238,7 +247,7 @@
+       (issue) =>
+         issue.path.includes("scope") &&
+         issue.code === "invalid_type" &&
+-        issue.received === "undefined",
++        valueAtIssuePath(input, issue.path) === undefined,
+     );
+     throw new RiggingError(
+       missingScope ? "ASSERTION_SCOPE_MISSING" : "IR_INVALID",
+--- a/packages/rigging/src/native-character-schema.ts
++++ b/packages/rigging/src/native-character-schema.ts
+@@ -82,7 +82,7 @@
+   z.tuple([z.literal("C"), id, id, id]),
+   z.tuple([z.literal("Z")]),
+ ]);
+-const meshStyle = z.record(
++const meshStyle = z.partialRecord(
+   z.enum([
+     "fill",
+     "stroke",
+--- a/packages/rigging/tests/native-contour-geometry.test.ts
++++ b/packages/rigging/tests/native-contour-geometry.test.ts
+@@ -504,7 +504,9 @@
+     },
+   ];
+   await expect(createNativeCharacterPlayer(kit)).resolves.toBeDefined();
+-  kit.views[0].meshes[0].masks[0].layers[0].part = "leg";
++  const masks = kit.views[0].meshes[0].masks;
++  if (!masks) throw Error("Expected mesh masks in the joined fixture");
++  masks[0].layers[0].part = "leg";
+   await expect(createNativeCharacterPlayer(kit)).rejects.toThrow(
+     /^NATIVE_CHARACTER_JOIN_MESH_MASK$/,
+   );

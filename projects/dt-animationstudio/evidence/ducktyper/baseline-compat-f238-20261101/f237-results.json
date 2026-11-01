@@ -1,0 +1,133 @@
+[
+  {
+    "name": "runtime-js-equality",
+    "command": [
+      "node",
+      "/Users/rodbot/zeo/seat-gates/ducktyper/studio-work-review-20261026/packages/cli/bin/dt.mjs",
+      "host-lock",
+      "--job=BaselineStrict-f237-runtime-js-equality",
+      "--",
+      "node",
+      "--input-type=module",
+      "-e",
+      "import fs from 'node:fs';import ts from 'typescript';const o={target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext};for(let i=1;i<process.argv.length;i+=2){const a=ts.transpileModule(fs.readFileSync(process.argv[i],'utf8'),{compilerOptions:o}).outputText;const b=ts.transpileModule(fs.readFileSync(process.argv[i+1],'utf8'),{compilerOptions:o}).outputText;if(a!==b)throw Error('RUNTIME_CHANGED');}console.log('Both production modules emit identical JavaScript after six assertion removals');",
+      "/Users/rodbot/zeo/seat-gates/ducktyper/f237/preimages/packages/cast-art-pipeline/src/adapters/recraftVectorizeAdapter.ts",
+      "/Users/rodbot/zeo/seat-gates/ducktyper/external-action-intent-20261031/packages/cast-art-pipeline/src/adapters/recraftVectorizeAdapter.ts",
+      "/Users/rodbot/zeo/seat-gates/ducktyper/f237/preimages/packages/rigging/src/node/prepared.ts",
+      "/Users/rodbot/zeo/seat-gates/ducktyper/external-action-intent-20261031/packages/rigging/src/node/prepared.ts"
+    ],
+    "exit": 0,
+    "start": 1793506653.6561458,
+    "end": 1793506656.103094,
+    "bytes": 363,
+    "sha256": "1af65e3efadc99600ecf99dcdb933bd92bb8792715121f7b38599acc6a2d5b7d"
+  },
+  {
+    "name": "strict-two",
+    "command": [
+      "node",
+      "/Users/rodbot/zeo/seat-gates/ducktyper/studio-work-review-20261026/packages/cli/bin/dt.mjs",
+      "host-lock",
+      "--job=BaselineStrict-f237-strict-two",
+      "--",
+      "env",
+      "ESLINT_STRICT=1",
+      "node",
+      "node_modules/eslint/bin/eslint.js",
+      "--max-warnings=0",
+      "packages/cast-art-pipeline/src/adapters/recraftVectorizeAdapter.ts",
+      "packages/rigging/src/node/prepared.ts",
+      "packages/rigging/src/admit.ts"
+    ],
+    "exit": 0,
+    "start": 1793506656.1035898,
+    "end": 1793506660.7467918,
+    "bytes": 266,
+    "sha256": "216e3a0477b6ebc4c5150d234e7ac4987e123122393119016ae32841f9729f30"
+  },
+  {
+    "name": "format-three",
+    "command": [
+      "node",
+      "/Users/rodbot/zeo/seat-gates/ducktyper/studio-work-review-20261026/packages/cli/bin/dt.mjs",
+      "host-lock",
+      "--job=BaselineStrict-f237-format-three",
+      "--",
+      "node",
+      "node_modules/prettier/bin/prettier.cjs",
+      "--write",
+      "packages/cast-art-pipeline/src/adapters/recraftVectorizeAdapter.ts",
+      "packages/rigging/src/node/prepared.ts",
+      "packages/rigging/src/admit.ts"
+    ],
+    "exit": 0,
+    "start": 1793506660.747103,
+    "end": 1793506661.7713668,
+    "bytes": 458,
+    "sha256": "1fc29abc174ca5652c0d4abf7524dde89f49f16e2f89cbfc78fb0ab89a6a4e48"
+  },
+  {
+    "name": "rigging-conformance",
+    "command": [
+      "node",
+      "/Users/rodbot/zeo/seat-gates/ducktyper/studio-work-review-20261026/packages/cli/bin/dt.mjs",
+      "host-lock",
+      "--job=BaselineStrict-f237-rigging-conformance",
+      "--",
+      "node",
+      "node_modules/vitest/vitest.mjs",
+      "run",
+      "--maxWorkers=1",
+      "--no-file-parallelism",
+      "--bail=1",
+      "packages/rigging/tests/conformance.test.ts",
+      "--reporter=json",
+      "--outputFile=/Users/rodbot/zeo/seat-gates/ducktyper/f237/conformance.json"
+    ],
+    "exit": 0,
+    "start": 1793506661.771652,
+    "end": 1793506664.634835,
+    "bytes": 370,
+    "sha256": "f47bfb720460652e4f9d6977ea91da7a4879381ee3ac609abe225a5d03fff820"
+  },
+  {
+    "name": "cast-types",
+    "command": [
+      "node",
+      "/Users/rodbot/zeo/seat-gates/ducktyper/studio-work-review-20261026/packages/cli/bin/dt.mjs",
+      "host-lock",
+      "--job=BaselineStrict-f237-cast-types",
+      "--",
+      "node",
+      "node_modules/typescript/bin/tsc",
+      "-p",
+      "packages/cast-art-pipeline/tsconfig.json",
+      "--noEmit"
+    ],
+    "exit": 0,
+    "start": 1793506664.635127,
+    "end": 1793506668.822921,
+    "bytes": 266,
+    "sha256": "05a5fda9426941c9ed64c753fb917344072999ddb28ab2b770326fa2aed32487"
+  },
+  {
+    "name": "rigging-types",
+    "command": [
+      "node",
+      "/Users/rodbot/zeo/seat-gates/ducktyper/studio-work-review-20261026/packages/cli/bin/dt.mjs",
+      "host-lock",
+      "--job=BaselineStrict-f237-rigging-types",
+      "--",
+      "node",
+      "node_modules/typescript/bin/tsc",
+      "-p",
+      "packages/rigging/tsconfig.json",
+      "--noEmit"
+    ],
+    "exit": 2,
+    "start": 1793506668.838309,
+    "end": 1793506672.8726451,
+    "bytes": 3007,
+    "sha256": "e1a222688868ae90613ae9c6bbdd90e8b36cc4ee45ee76f5e1bfded7c4590321"
+  }
+]

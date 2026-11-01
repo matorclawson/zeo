@@ -1,0 +1,87 @@
+[
+  {
+    "name": "runtime-js-equality",
+    "command": [
+      "node",
+      "/Users/rodbot/zeo/seat-gates/ducktyper/studio-work-review-20261026/packages/cli/bin/dt.mjs",
+      "host-lock",
+      "--job=BaselineStrict-f236-runtime-js-equality",
+      "--",
+      "node",
+      "--input-type=module",
+      "-e",
+      "import fs from 'node:fs';import ts from 'typescript';const o={target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext};for(let i=1;i<process.argv.length;i+=2){const a=ts.transpileModule(fs.readFileSync(process.argv[i],'utf8'),{compilerOptions:o}).outputText;const b=ts.transpileModule(fs.readFileSync(process.argv[i+1],'utf8'),{compilerOptions:o}).outputText;if(a!==b)throw Error('RUNTIME_CHANGED');}console.log('Both production modules emit identical JavaScript after six assertion removals');",
+      "/Users/rodbot/zeo/seat-gates/ducktyper/f236/preimages/packages/cast-art-pipeline/src/adapters/recraftVectorizeAdapter.ts",
+      "/Users/rodbot/zeo/seat-gates/ducktyper/external-action-intent-20261031/packages/cast-art-pipeline/src/adapters/recraftVectorizeAdapter.ts",
+      "/Users/rodbot/zeo/seat-gates/ducktyper/f236/preimages/packages/rigging/src/node/prepared.ts",
+      "/Users/rodbot/zeo/seat-gates/ducktyper/external-action-intent-20261031/packages/rigging/src/node/prepared.ts"
+    ],
+    "exit": 0,
+    "start": 1793506567.780413,
+    "end": 1793506570.23843,
+    "bytes": 365,
+    "sha256": "898a7ade4b91a610c733ea3a2764e976c45c028a37c1628ee351ee0faf4ef969"
+  },
+  {
+    "name": "strict-two",
+    "command": [
+      "node",
+      "/Users/rodbot/zeo/seat-gates/ducktyper/studio-work-review-20261026/packages/cli/bin/dt.mjs",
+      "host-lock",
+      "--job=BaselineStrict-f236-strict-two",
+      "--",
+      "env",
+      "ESLINT_STRICT=1",
+      "node",
+      "node_modules/eslint/bin/eslint.js",
+      "--max-warnings=0",
+      "packages/cast-art-pipeline/src/adapters/recraftVectorizeAdapter.ts",
+      "packages/rigging/src/node/prepared.ts"
+    ],
+    "exit": 0,
+    "start": 1793506570.238705,
+    "end": 1793506575.6811361,
+    "bytes": 268,
+    "sha256": "653ef96b6e8e9dd8119c808c64ff6c69474e7202417836961666e00a91add4c8"
+  },
+  {
+    "name": "format-two",
+    "command": [
+      "node",
+      "/Users/rodbot/zeo/seat-gates/ducktyper/studio-work-review-20261026/packages/cli/bin/dt.mjs",
+      "host-lock",
+      "--job=BaselineStrict-f236-format-two",
+      "--",
+      "node",
+      "node_modules/prettier/bin/prettier.cjs",
+      "--check",
+      "packages/cast-art-pipeline/src/adapters/recraftVectorizeAdapter.ts",
+      "packages/rigging/src/node/prepared.ts"
+    ],
+    "exit": 0,
+    "start": 1793506575.681463,
+    "end": 1793506576.8207371,
+    "bytes": 333,
+    "sha256": "718a722b489d5171d9905aff5586b80df40965bbd9fd91e396bcf546af067314"
+  },
+  {
+    "name": "cast-types",
+    "command": [
+      "node",
+      "/Users/rodbot/zeo/seat-gates/ducktyper/studio-work-review-20261026/packages/cli/bin/dt.mjs",
+      "host-lock",
+      "--job=BaselineStrict-f236-cast-types",
+      "--",
+      "node",
+      "node_modules/typescript/bin/tsc",
+      "-p",
+      "packages/cast-art-pipeline/tsconfig.json",
+      "--noEmit"
+    ],
+    "exit": 2,
+    "start": 1793506576.8210912,
+    "end": 1793506579.550019,
+    "bytes": 448,
+    "sha256": "e33009fdf98643dbba478193afe7978bc32cd144b5dd319dc53df77fe25c02e5"
+  }
+]
