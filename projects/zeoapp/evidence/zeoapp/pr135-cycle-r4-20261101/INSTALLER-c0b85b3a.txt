@@ -1,0 +1,124 @@
+"""Run only after exact-head gate, two reads and Architect signature.
+Fixed existing deployment, exact PID/source guard, no new audience or route.
+"""
+if not __debug__: raise RuntimeError('Optimized interpreter forbidden: validation required')
+from pathlib import Path
+import hashlib,json,os,signal,subprocess,time,urllib.request
+D=Path(__file__).resolve().parent
+CWD=Path('/Volumes/ZeoWorkCS/zeoapp/hand-filed-freshness-20261031/app/ConversationWeb')
+TARGET=CWD/'todos_preview.py'
+SOURCE=Path('/Volumes/ZeoWorkCS/zeoapp/preview-expiry-20261101/app/ConversationWeb/todos_preview.py')
+PY='/Users/rodbot/.pyenv/versions/3.14.3/bin/python3'
+CLI='/Applications/Tailscale.app/Contents/MacOS/Tailscale'
+HOST='mac-mini.tail29b7b0.ts.net:4410'
+URL='https://'+HOST
+PID=5430
+OLD='4f492df9d5f8a875e8756064fb62b90e149073ad902034f73f054a12e152b10a'
+EXPECTED='2026-11-09T12:00:00+00:00'
+NEW='ef6a97f0e07dc9308daf39d25e15a8e9759ec457f438181afb243313a9d9054a'
+R={'state':'PRECHECK','old_pid':PID,'expires_at':EXPECTED,'started_at':time.time()}
+def run(a):return subprocess.check_output(a,text=True,stderr=subprocess.STDOUT,timeout=15)
+def status():return json.loads(run([CLI,'serve','status','--json']))
+def binding(s):return s.get('Web',{}).get(HOST,{}).get('Handlers',{}).get('/',{})
+def receipt(): (D/'INSTALL-RECEIPT.json').write_text(json.dumps(R,indent=2)+'\n')
+old_stopped=False; process=None
+try:
+    assert os.getuid()==501, 'existing installed owner required'
+    assert not (D/'INSTALL-RECEIPT.json').exists(), 'do not replay uncertain install'
+    assert not TARGET.is_symlink() and hashlib.sha256(TARGET.read_bytes()).hexdigest()==OLD
+    assert hashlib.sha256(SOURCE.read_bytes()).hexdigest()==NEW
+    args=run(['/bin/ps','-p',str(PID),'-o','command=']).strip()
+    assert args==PY+' -u todos_preview.py /Volumes/ZeoWorkCS/zeo-evidence/architect/threads/OPERATOR-TASKS.json 4399 '+HOST
+    assert '\nn'+str(CWD)+'\n' in run(['/usr/sbin/lsof','-a','-p',str(PID),'-d','cwd','-Fn'])
+    before=status(); assert binding(before).get('Proxy')=='http://127.0.0.1:4399'
+    other={k:v for k,v in before.get('Web',{}).items() if k!=HOST}
+    with urllib.request.urlopen(URL+'/api/session',timeout=15) as response:
+        if response.status != 200 or json.load(response).get('read_only') is not True: raise RuntimeError('existing HTTPS preflight failed')
+    R.update(state='EXACT_PRECHECK_OK',source_sha256=NEW,old_source_sha256=OLD,other_bindings=other);receipt()
+    backup=D/'prior-todos_preview.py';backup.write_bytes(TARGET.read_bytes())
+    # Stop before replacement: old process finally removes its exact Serve route.
+    os.kill(PID,signal.SIGTERM)
+    until=time.monotonic()+60
+    while time.monotonic()<until:
+        try:os.kill(PID,0)
+        except ProcessLookupError:break
+        time.sleep(.1)
+    else:raise RuntimeError('old PID did not stop; no replacement attempted')
+    old_stopped=True; R['state']='OLD_STOPPED';receipt()
+    assert not binding(status()), 'old route removal must be confirmed'
+    staged=TARGET.with_name('.todos_preview.extension-stage.py');staged.write_bytes(SOURCE.read_bytes());os.chmod(staged,0o644);os.replace(staged,TARGET)
+    out=(D/'new-preview.stdout').open('xb');err=(D/'new-preview.stderr').open('xb')
+    process=subprocess.Popen([PY,'-u','todos_preview.py','/Volumes/ZeoWorkCS/zeo-evidence/architect/threads/OPERATOR-TASKS.json','4399',HOST],cwd=CWD,stdin=subprocess.DEVNULL,stdout=out,stderr=err,start_new_session=True)
+    R.update(state='NEW_STARTED',new_pid=process.pid);receipt()
+    # One bounded readiness window, no restart/replay on failure.
+    startup_t0=time.monotonic(); deadline=startup_t0+120
+    while time.monotonic()<deadline:
+        if process.poll() is not None:raise RuntimeError('new process exited')
+        if 'LOOPBACK_PREVIEW_RUNNING' in (D/'new-preview.stdout').read_text():break
+        time.sleep(.1)
+    else:raise RuntimeError('startup receipt absent')
+    R['startup_seconds']=time.monotonic()-startup_t0
+    R['startup']=json.loads((D/'new-preview.stdout').read_text().splitlines()[0]);assert R['startup']['expires_at']==EXPECTED
+    # Re-read immediately before any Serve write: old process shutdown and
+    # new startup leave time for another owner to reassign this route.
+    current=status(); route=binding(current)
+    assert not route or route==binding(before), '4410 reassigned; no Serve write attempted'
+    assert set(current.get('Web',{}).get(HOST,{}).get('Handlers',{})) <= {'/'}, 'new handler on owned hostname; refuse'
+    assert process.poll() is None, 'replacement process exited before Serve write'
+    R['prewrite_route']=route;receipt()
+    run([CLI,'serve','--bg','--https=4410','http://127.0.0.1:4399'])
+    after=status();assert binding(after).get('Proxy')=='http://127.0.0.1:4399'
+    assert {k:v for k,v in after.get('Web',{}).items() if k!=HOST}==other
+    with urllib.request.urlopen(URL+'/api/session',timeout=10) as response:
+        session=json.load(response);headers=dict(response.headers)
+    assert session['read_only'] is True and session['preview_expires_at']==EXPECTED
+    assert session['expires_at']<=session['server_time']+60
+    assert headers.get('X-Zeo-Preview-Expires-At')==EXPECTED
+    with urllib.request.urlopen(URL+'/',timeout=10) as response:html=response.read(4*1024*1024)
+    assert b'aria-label="Temporary preview expiry"' in html and b'09 November 2026 at 12:00 UTC' in html
+    R.update(state='INSTALLED_READBACK_VERIFIED',session=session,headers=headers,owned_route=binding(after),html_notice=True,ended_at=time.time());receipt()
+except BaseException as error:
+    denied = any(word in (str(error)+' '+str(getattr(error,'output',''))).lower() for word in ('permission denied','operation not permitted'))
+    route_denied = denied and (isinstance(error,subprocess.CalledProcessError) or getattr(error,'filename',None)==CLI)
+    R.update(state='FAILED_NO_RETRY',error=repr(error),permission_refusal=denied,ended_at=time.time());receipt()
+    if isinstance(error, PermissionError) and not old_stopped:
+        R['rollback']='PERMISSION_REFUSAL_NO_RETRY_REQUIRE_OWNER';receipt()
+    elif old_stopped:
+        # Recovery is restoration of the prior service, never a second attempt
+        # to install the rejected candidate or overwrite another owner's route.
+        try:
+            if process is not None and process.poll() is None:
+                process.terminate()
+                process.wait(timeout=30)
+            if hashlib.sha256(TARGET.read_bytes()).hexdigest() not in {NEW,OLD}:
+                raise RuntimeError('target changed by another writer; recovery refuses overwrite')
+            if hashlib.sha256(TARGET.read_bytes()).hexdigest()!=OLD:
+                staged=TARGET.with_name('.todos_preview.rollback-stage.py')
+                staged.write_bytes(backup.read_bytes());os.chmod(staged,0o644);os.replace(staged,TARGET)
+            if isinstance(error,PermissionError) and getattr(error,'filename',None)==PY:
+                raise RuntimeError('prior source restored; executable permission refused; no launch retry; owner required')
+            out=(D/'rollback-preview.stdout').open('xb');err=(D/'rollback-preview.stderr').open('xb')
+            restored=subprocess.Popen([PY,'-u','todos_preview.py','/Volumes/ZeoWorkCS/zeo-evidence/architect/threads/OPERATOR-TASKS.json','4399',HOST],cwd=CWD,stdin=subprocess.DEVNULL,stdout=out,stderr=err,start_new_session=True)
+            limit=time.monotonic()+120
+            while time.monotonic()<limit:
+                if restored.poll() is not None:raise RuntimeError('rollback service exited')
+                if 'LOOPBACK_PREVIEW_RUNNING' in (D/'rollback-preview.stdout').read_text():break
+                time.sleep(.1)
+            else:raise RuntimeError('rollback readiness timeout')
+            R.update(rollback_pid=restored.pid,rollback_source_sha256=hashlib.sha256(TARGET.read_bytes()).hexdigest())
+            current=status();route=binding(current);R['rollback_observed_route']=route
+            handlers=current.get('Web',{}).get(HOST,{}).get('Handlers',{})
+            if not isinstance(handlers,dict) or set(handlers)-{'/'} or (route and route != binding(before)):
+                R['rollback']='LOCAL_SERVICE_RESTORED_FOREIGN_ROUTE_PRESERVED'
+            elif route_denied:
+                R['rollback']='LOCAL_SERVICE_RESTORED_PERMISSION_REFUSAL_NO_ROUTE_RETRY'
+            else:
+                if not route:run([CLI,'serve','--bg','--https=4410','http://127.0.0.1:4399'])
+                if binding(status())!=binding(before):raise RuntimeError('rollback route mismatch')
+                with urllib.request.urlopen(URL+'/api/session',timeout=15) as response:
+                    if response.status!=200 or json.load(response).get('read_only') is not True:raise RuntimeError('rollback HTTPS readback failed')
+                R['rollback']='PRIOR_SERVICE_HTTPS_RESTORED'
+            receipt()
+        except BaseException as recovery_error:
+            R['rollback']='RECOVERY_FAILED_NO_RETRY';R['rollback_error']=repr(recovery_error);receipt()
+    raise
