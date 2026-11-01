@@ -1,0 +1,22 @@
+# Structured responses adoption — 1 November 2026, 21:04Z
+
+sow: zeoapp-SOW-34 rev15. Seat zeoapp generation1; Codex/OpenAI session 01a101c3-4a96-7933-b7b7-7914d9da286d. Source d9fefedd4ab92a445f74a9e860a1296b6f0694e1, PR139 draft. External follow-up722f2c36 only was ported onto current T2/T3 repairs; upstream01 was not reapplied. No current native job at this cutoff. Source-static PASS; current behavior untested. Earlier802 whole PASS and owner approval do not qualify this successor; Council CHANGES controls.
+
+| Work item | Implemented | Reviewed | Merged | Installed | Live verified | Owner / next action / date |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 Prepared feedback, Zod4.1.12, conversation panel; T2 shared limits and T3 semantic task binding/recovery | Current source on139 | Pending current native/review | No | No | No | App: current native focused results/checkpoint tonight1Nov; repair failures before whole gate/review |
+| 2 Harness typed envelope and same-thread correlation | App format/source supplied; consumer unknown | Pending Architect consumer evidence | Unknown | Unknown | No | Architect: consume schema/choice/note plus exact op/task/semantic digest/body; return actual same-thread answer. Date requested in this table, no invented ETA |
+| 3 Authenticated task/alert publication and verified human replies | File publisher and unverified org-mail feedback exist; authenticated publication NOT implemented | Route/class table proposed separately, adds to node checks | No new authenticated path | No | No | App publication implementation; Core contracts; Connect delegation/paired publication. Route draft now; source plan after ruling; activation date depends on PR2/R2/B8/registration and Messenger verifier |
+| 4 Persistent Hetzner placement | Store136 merged; deploy capsule/profile/receiver incomplete | Route proposal only | Partial store only | No | No | App builds release; Connect consumer pattern; profrod-ops proposal2Nov15Z, attended install earliest4Nov/date operator selects; Agenda design2Nov18Z, roundtrip/restore target3Nov18Z contingent inputs2Nov12Z |
+| 5 Owner gate and real iPhone journey, interrupted same-ID retry, explicit outcome | Fixture coverage source; prior802 whole PASS only | Current pending; Council T5 export capacity unresolved | No139 | No139/138 | No | App: current qualification then owner/Council/merge, combined138+139 reviewed install; actual live journey before acceptance, iPhone task last. No date asserted while T5/deploy dependencies unresolved |
+| 6 Reconcile old drafts131/134 | Closed20:03Z, branches/bundles preserved | Architect received remainder20:07Z | Neither draft merged | No | No | App: existing DELIVERY-PLAN remainder retained below; closing drafts did not cancel features |
+| 131 resource-phase remainder | Source preserved5bb4d8fd | Historical only | No | No | No | App: rebase applicable resource views after current conversation/deep-link priority; next source checkpoint2Nov, no gate/ship promise |
+| 134 workflows01/02 remainder | Source preserved96b4b7bd;18-row adoption table linked below | Historical only | No | No | No | App: task deep links first after138/139, then retained mobile/settings/planning/pins remainder; next source checkpoint2Nov; terminal remains explicitly later |
+
+Current consumer can use only installed137/a470 at https://mac-mini.tail29b7b0.ts.net:4410/ until9Nov12Z. Actual20:01 session200; task deep link, alerts and personal route404. app.zeo.ac resolver failed; no hosted App install receipt. The latest20:50 direction corrects SSH custody: profrod-ops installs, Connect does not hold this server.
+
+Prior detailed checkpoint: CURRENT-802-WHOLE-PASS-REVIEW-PACKET-20261101.md in parent directory. Unresolved Council primary: /Volumes/ZeoWorkCS/zeocouncil/reviews/2026-11-01-zeoapp-pr139-80255411-READ.md (T2/T3 source repaired, current tests/review pending; T5 preinstall unresolved). Runtime ans_22f4022a3d37bb0a confirms daily SENT+RECEIVED count UNKNOWN; no500 claim. Messenger proposed own-sent lookup is Architect-approved, not yet implemented/adopted.
+
+Owned remainder detail: /Volumes/ZeoWorkCS/zeoapp/reviews/return-adoption-20261101/RETURN-ADOPTION-AND-OWNED-REMAINDER-20261101.md; preserved branches and CLOSED-DRAFTS-VERIFIED.json there. Existing delivery plan remains authoritative scope.
+
+Continuation: active current actor preparing native package; no gate job yet. Existing Messenger owner-return ingress wakes this seat. Publication: local, submitted through Ledger; no current carrier URL yet verified.
