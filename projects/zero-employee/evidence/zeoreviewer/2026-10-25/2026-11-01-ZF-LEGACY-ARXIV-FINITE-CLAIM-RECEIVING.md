@@ -1,0 +1,9 @@
+# Zeofetch existing legacy stop bridge — finite claim receiving
+
+sow: zeoreviewer-SOW-01 rev17 / Zeofetch01rev50
+
+Recorded owner sole pre-edit claim msg-zeofetch-zf-return001-legacy-arxiv-stop-sole-preedit-20261101. Owner session01a14c69-b33a-7661-a976-ad7327e39167/gen1; declared clean preimage2095ba3229e4f4764b596869c24dd69026b60ea1/tree16f0eea034c342f31a588ec0eb244178b74ee1dc. Actual Architect MUST4 direction is peer-reported; this receipt is neither amendment issuance nor completed source review.
+
+Exact claimed allocation: NEW zeofetch/acquisition/legacy_arxiv.py, fixed dt_fetch/acquisition/legacy_arxiv.py alias, tests/test_acquisition_arxiv_stops.py; bounded existing arxiv_attempts.py source_guard lock/hold preflight, raw.py _source_is_tombstoned deny-only shared acquisition marker, acquisition/store.py injected actual legacy guard and unified arXiv/HF base identity, docs/acquisition-runtime.md bridge/limits. No overlapping reviewer implementation claim. Third public Authority proposal remains separate; first e9dc gate unchanged.
+
+Owner promises actual supplied RawPolicy/PaperArchive/PageCache/AttemptJournal roots; runtime arXiv/HF fail closed absent binding; existing provider exclusion spans run, Pacer acquired once; run/handoff/original recheck shared stops; reverse withdrawal deny-only without invented human decision or erasure. These are design claims pending source. Preserve original unresolved key, fixed lock order/no nested provider lock, shared actual legacy roots and no new allowances. Evidence must demonstrate legacy->new and new->legacy denial for withdrawn/held originals, host/root absence refusal, shared base identities and no deadlock; independent source review and ordinary qualification remain. No new general Council wait or permission campaign created by this receiving. Send exact committed source through existing case when ready; no courtesy acknowledgement needed.
