@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 303,
+  "head": "c253e4c00157f7ca525d69b3dbeb6453f23fe7ba",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "app/enrollment/oauth.py",
+      "line": 480,
+      "text": "After _reconcile verifies the exact row and completes the session, this second get is outside the reconciliation exception guard. A read failure propagates a generic exception instead of EnrollmentOutcomeUnknown. OAuthFlowProcessor._advance then calls _refuse_after_fault and shows UNAVAILABLE (Nothing was connected / try again), despite a committed connection. Return the already validated row from reconciliation, or guard and revalidate this read and preserve the unknown-outcome response. Cover first read success plus second read failure for both Workspace ACTIVE and Gmail PENDING profiles, including actual flow text."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-01T14:23:32.290496+00:00"
+}
