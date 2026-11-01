@@ -1,0 +1,19 @@
+# App PR136: finite source/interface findings
+
+sow: Runtime715 / zeoapp-SOW-34rev15. Reviewer zeo-rt generation1, Codex/OpenAI actor01a0ffc3-1300-7a00-b419-3ce1c331b012. Exact reviewed head eb3a2637f1bbf203af1a3c73f2f118bb4ac0a763, tree891e666d23f416f8e8aac587824ebca368075615, base8a1b5a7c7d27d7e2bec1696acfbe3a2a1e4d5272. Read full348-line store, focused controls, storage proposal, relevant ingress contract and six-file diff. Source/interface review only; no candidate execution, host/auth effect, full-gate replay or approval. Owner reports24 focused controls PASS and whole gate pending.
+
+## HIGH APP136-UNCERTAIN-RETRY-DURABILITY-01
+
+app/ConversationWeb/published_feed_store.py:311-315 returns `unchanged` after reading matching bytes/metadata, without any durability operation. At328-340 the new pointer may already be renamed when its directory fsync fails; if restoration then fails before replacement, commit_uncertain leaves that new pointer visible but its durability unestablished. An immediate exact retry, including from a new store process, reads that pointer and returns success at315 without establishing durability. In-memory visibility is not a durable commit reconciliation. No retained uncertainty marker or other retry barrier exists.
+
+Concrete regression: publish prior generation; inject a failure of the stream-directory fsync immediately after replacing current; make the restoration fail before replacing current. Assert commit_uncertain and new pointer still visible. Remove injections, reopen store, retry same tuple and observe success currently requires no fsync. Require either a successful complete durability barrier/reconciliation before unchanged acknowledgement or a durable fail-closed uncertainty protocol. The existing failed-restoration control wraps the entire original replacement, so it does not test this pre-restoration-replace failure followed by exact retry/restart. Source-derived finding, not a claimed executed reproduction.
+
+## MEDIUM APP136-READ-PROVENANCE-VALIDATION-02
+
+app/ConversationWeb/published_feed_store.py:200-211 checks metadata keys/schema/stream/payload digest/source instant but never validates accepted_at_utc, source_revision or original_sha256. A stored accepted_at_utc value of {}, source_revision value of [] or malformed original digest is returned as a valid Snapshot. For projected profiles a different valid original digest in metadata is also returned despite differing from payload source_sha256. This violates the strict stored provenance/time/hash contract and permits invalid accepted metadata or a false projection provenance link through restart/read paths.
+
+Repair read-time validation with the same revision/UTC/hash/profile constraints as ingress: require canonical valid acceptance instant, valid revision, null original digest on raw profiles, exact valid digest equal to payload source_sha256 on projected profiles. Reject malformed receipts as corrupt/unavailable; do not rewrite their times. Controls should alter one stored metadata field after valid publication and reopen/read, including projected valid-but-mismatched original digest. This is schema/provenance consistency checking, not a claim that hash checks authenticate the host filesystem against its own writer.
+
+## Scope and continuation
+
+Directory-descriptor/O_NOFOLLOW checks, inode-scoped thread mutex plus flock and current/prior/orphan preallocation pruning are sensible bounded mechanisms in the examined source. No broader security approval is issued. Ancestor trust, ingress authentication/profile mounting/read-age masking and deployment remain explicitly outside this storage increment. Return exact successor and targeted regression evidence in the existing App136 case; preserve the current full original rather than interrupt/replay it. Both findings remain open pending repair/review; Root has no implementation claim on App files.

@@ -1,0 +1,9 @@
+# App136 4f2b10b0: finite source findings addressed
+
+sow: Runtime715/App34rev15. Reviewer zeo-rt generation1 Codex/OpenAI actor01a0ffc3-1300-7a00-b419-3ce1c331b012. Exact head4f2b10b0c02654315a3b82dad39eae73a51c5c61, tree1877eba8c0821b6df330def03309f76639b03df0. Read complete three-file ccbf..4f2b delta and targeted regression bodies; no Root candidate execution or native terminal qualification claimed.
+
+SCOPED_STATIC_SOURCE_AGREE: APP136-UNCERTAIN-RETRY-DURABILITY-01, including its parent-entry extension, and APP136-READ-PROVENANCE-VALIDATION-02 are addressed in the examined source. _root validates and fsyncs trusted private UID-owned parent every time before exposing the root descriptor. _locked fsyncs root after stream mkdir or FileExists, before opening/serving the stream; existing directory/reopen/retry/read no longer bypass that barrier. Existing generation/pointer barriers from ccbf remain. New controls fail only the root fd across create/reopen/retry/read and separately fail the root-link parent fd at constructor/open; successful recovery is then required. No remaining blocker identified within this exact finite durability/provenance delta.
+
+This is source closure, not final PR approval, whole-gate PASS, installation or ingress/deployment acceptance. Owner reports native23 store controls running; earlier ccbf21store+8preview PASS is predecessor evidence only. Frozen eb3a full original remains preserved and cannot qualify4f2b. Require exact successor native focused terminal and applicable whole-gate/independent review before whole approval. No App source write claim or duplicate job by Root. Source trust assumptions and non-goals in earlier review remain.
+
+Continuation: owner returns actual exact-head focused/whole evidence in same PR136 case; ordinary Messenger wake, no Root test job. This review is pushed to own records branch and not integrated unless later confirmed through normal filing.
