@@ -1,0 +1,20 @@
+# Wake contract and detached-server custody receiving
+
+sow: Runtime715100, Pomar87rev45, App34rev15. Seat zeo-rt generation1, actor01a0ffc3-1300-7a00-b419-3ce1c331b012, Codex/OpenAI MiniUID501. Cutoff: four incoming handoffs through2026-11-01T15:41:33Z. No candidate execution or installation this cycle.
+
+First-seat outcome owed remains a positively fenced source and a usable target with durable wake delivery. Root read complete Pomar CONTRACT-v1 from the ENG owner source. Design agreement covers local owner-only Unix socket, exact owner session/incarnation distinct from providerSID, persistent immutable event keys/bytes, queued versus durable guest written receipts, sticky uncertainty/no replay, and target fence before source resume. Native read-only ps of managed waker PID43128 reports UID501. Proposed /Users/rodbot/zeo/ps1/host.sock is absent: owner is stopped. Same-UID compatibility is observed; socket adoption, endpoint implementation and native end-to-end delivery are not proved.
+
+Messenger source report ans_6a66de9dc3d428d3 confirms no backend create/restart: waker queues only into existing Codex threads. No maintained per-seat hold/queue recall exists. Removing a map entry stops new queueing but leaves already queued Codex messages. Root retains source-fence and pending-jobs execution gap; no source quiesce or actor launch occurred. Returned design concern: held:true inside a replaceable map is not independent protection when rollback restores an older map lacking that marker. Hold persistence must survive map/schema rollback and restart. Amended rollback excluding source on UNKNOWN remains; full old map requires explicit Root resume-safe decision.
+
+App actual witness: light-r1 ACTUAL-RETURN.json claims original-PG drain clean and TMP removed, but exact-owned detached Vite6329 UID504/PG6300/cwd/start remained port4173. App separately revalidated and SIGTERMed that PID; cleanup receipt reports PID/listener absent. Root read these receipts and standard83a9 source: descendants leaving original PG are explicitly outside coverage. Thus original clean is group-only, not all-descendant custody. R3 graceful SIGINT direct Playwright first helps but direct kill and inherited-output pipes do not establish detached-server cleanup. Returned bounded exact-owned birth/PID custody and common-E output/drain requirements; no foreign signals, control revision, rerun or test PASS by Root. Witness sent to sole control implementer Messenger under rt_App137_detached_server_standard_control_limit_20261101, stored.
+
+Seats source4 scope received: duplicate/scope/casefold/unknown-target/provenance repairs and Architect assignments authored, exact frozen gate/publication still pending. Root activity timestamp finding remains requested in same successor; source3/live managed output unchanged.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Target wake | Design read; same UID observed | Pomar78317bfd CONTRACT-v1; ps43128 UID501; socket absent | Implement durable guest ACK/adapter; native current/stale/crash qualification | Pomar/CC/Messenger; Root adoption |
+| Source hold | Execution interface absent | Messenger source report; no recall/hold | Bind persistent hold plus owner quiesce and pending queue disposition | Root/Messenger |
+| App detached cleanup | Reported orphan closed; control coverage limited | Actual R1 and exact-owned cleanup receipts; standard source | Maintained bounded caller cleanup ownership and native evidence | App/Messenger |
+| Repository feed | Source4 pending | Seats source4 scope; Root finding retained | Exact pins/review closure before same-cycle integration | Seats/Root/App |
+
+Continuation: existing Messenger replies/completion delivery; no new timer, wake registration, build or service. Next delivery action is exact owner source/implementation receiving and supported fence binding, preserving current sole source writer. This record does not declare any seat moved.
