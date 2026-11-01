@@ -1,6 +1,6 @@
 # Comic-first engine recovery checkpoint
 
-sow: dt-animationstudio-SOW-01 / Studio01 / Comic01. Seat **ducktyper generation1**, Codex/OpenAI actor **01a101c7-a342-7001-9465-c67760e0c933**; Messenger identity and current environment matched. Evidence cutoff **2026-11-01T23:23:00Z**. Source: rodriveracom/dt-animationstudio, composition-publish-clean-20261101; records: org-composition-checkpoint-20261101. Existing jobs and unrelated recovery folders were preserved; no replacement actor or concurrent seat execution was observed.
+sow: dt-animationstudio-SOW-01 / Studio01 / Comic01. Seat **ducktyper generation1**, Codex/OpenAI actor **01a101c7-a342-7001-9465-c67760e0c933**; Messenger identity and current environment matched. Evidence cutoff **2026-11-01T23:19:24Z**. Source: rodriveracom/dt-animationstudio, composition-publish-clean-20261101; records: org-composition-checkpoint-20261101. Existing jobs and unrelated recovery folders were preserved; no replacement actor or concurrent seat execution was observed.
 
 The owed outcome is the exact four-slide ProfRod comic, native slide1 first. **This cycle delivered a repaired, full-qualified source prerequisite as [PR352](https://github.com/rodriveracom/dt-animationstudio/pull/352), MERGED23:15:44Z as9a305e27 with the exact qualified tree. No native comic render or visual acceptance exists in bounded Duck receiving.** Maintained main already supplies the integrated Frame/IR/rigging prerequisites; the new public planner is now available from verified maintained9a305e27.
 
