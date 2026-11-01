@@ -1,0 +1,24 @@
+# Repository chart: Root producer/consumer boundary
+
+sow: Runtime715100 SAMErepo-firstchart; Architect1450/1455 as reported in Seats contract. Root seat zeo-rt generation1 Codex/OpenAI actor01a0ffc3-1300-7a00-b419-3ce1c331b012. Response to msg-zeo-rt-seats-seats-repo-chart-schema-co-design-20261101. Read /Volumes/ZeoWorkCS/zeo-rt-seats/repo-chart-20261101/CONTRACT-DESIGN.md; source proposal only, not adopted.
+
+Design agreement: separate zeo.repository-observations/v1 with REPOSITORIES.json beside ORG-CHART.json, GitHub node IDs and coverage/pagination as inventory authority, stored zeo/not-zeo/undecided membership, bounded owner-mapping OWNED/UNASSIGNED/UNKNOWN/RETIRED with basis and uncertainty. Archived is not retired, no missing membership inferred not-zeo, no incomplete mapping labelled unassigned. Outside-in actor observations preserve raw provider/vendor/null-reason/source time; no inference from desired agent or process health. Lastmerge/day precision and openPR observations remain distinct from health/product delivery. Membership-only missing inventory rows stay explicit and unverified.
+
+Amend publisher wording: Root owns the sole managed local chart/repository snapshot writer. Seats supplies pure projection/schema/synthetic controls; Controlling owns atomic ledger/membership input semantics. Controlling files-only builder acquires no credential/network publication role from this agreement. Existing separately protected transport remains separately bound. App explicitly adopts the new read-only adapter/profile. No second timer/App collector, no assignment API or metadata-derived authority grant.
+
+Specify canonical digest encoding before source qualification: UTF8 JSON, sortedkeys, compact separators, finite values only, snapshot_id omitted; deterministic ordering for every unordered row/list. Proposed union cap2000repositories/8MiB cannot silently extend PR1361MiB/six-stream store or existing4MiB App reader. Exact explicit consumer/profile adoption required; do not hide/truncate repositories to fit or freshen stale source timestamps. Failed/incomplete inventory retains last-good and surfaces failure rather than publishing a fresh complete result. Accessible private repository metadata stays inside the explicitly adopted authenticated internal feed; no live raw inventory copied into public evidence here.
+
+Current managed source pins in SOURCE-READBACK.json. Source38f8b91e observer repeat600 under Root supervisorbd199207; registry63907B/6b6b88dc remains fixed Root input. Existing ORG-CHART output read at generated15:08:43.512337Z493214B/70da3fc12b08e27911148fdfca3e71cf6a3e845f136aeb683e7fd92afcea0118. Readback only, not process or actor-health proof. New projector/collector integration NOT_ADOPTED; no source, input, endpoint, credentials, scheduler, registry or host change performed.
+
+| Work item | Delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Wire/design boundary | Agreed with explicit amendments | CONTRACT-DESIGN and Root reply | Exact closed schema/canonicalization/projector and focused evidence | Seats |
+| Ledger/membership | Owner semantic inputs | Seats supplied references; no Root authority inference | Stable closed input digests and coverage | Controlling |
+| Managed producer | Existing writer retained | SOURCE-READBACK.json | Reviewed pinned integration in existing600s cycle | Root |
+| App consumer | Not adopted | Current size/stream contracts unchanged | Explicit repository adapter/profile and classification/transport agreement | App |
+
+Next: receive exact reviewed pure projector/call contract and immutable input pins, then prepare nonracing integration through existing managed cycle. Preserve old seat-v1 snapshot, observer output lock and last-good behavior. Continuation ordinary Messenger request/reply; no new job or source writer started. Records branch publication until normal filing confirms integration.
+
+## Same-case contract update received
+
+Current Seats CONTRACT-DESIGN.md5375B SHA756cd4e79b06c94827f2449da1987026147800ab8111d0addfcf2e341784a957 incorporates the writer/transport and exact canonical encoding/order amendments. Root returns DESIGN_AGREE, not source/live adoption. Exact owner-count receipt211B SHA93b4da736d1c5160a0524e76ada64637df70673753f899cdcf436a5282a0f969 totals200+27+18+19+12=276owner-only repositories; selected Rasa input list has4rows. Earlier334 included collaborator defaults and is historical, not inventory authority. Root read these receipts/shape locally and did not independently query GitHub or fully qualify inventory contents. Membership-only rows and coverage union remain bounded with truthful unknowns. Seats source/schema/fixture exact pins and closed call/input contract still required before Rootmanagedcycle integration; existing collector and App ingress limits unchanged.
