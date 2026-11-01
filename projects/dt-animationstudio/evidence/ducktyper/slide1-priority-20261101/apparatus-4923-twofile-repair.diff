@@ -1,0 +1,227 @@
+diff --git a/packages/comic-primitives/src/scene/teachingApparatus.test.ts b/packages/comic-primitives/src/scene/teachingApparatus.test.ts
+index 020482cb..588ddcfb 100644
+--- a/packages/comic-primitives/src/scene/teachingApparatus.test.ts
++++ b/packages/comic-primitives/src/scene/teachingApparatus.test.ts
+@@ -289,3 +289,100 @@ describe("shared retained-evidence apparatus planning", () => {
+     ).toThrow("APPARATUS_TABLE_REFLOW");
+   });
+ });
++
++describe("finite derived apparatus geometry", () => {
++  it.each([
++    {
++      kind: "gauge",
++      id: "data",
++      label: "Data",
++      domain: [-1e308, 1e308],
++      value: 1e308,
++    },
++    {
++      kind: "bars",
++      id: "data",
++      label: "Data",
++      domain: [-1e308, 1e308],
++      items: [{ label: "A", value: 1e308 }],
++    },
++    {
++      kind: "intervals",
++      id: "data",
++      label: "Data",
++      domain: [-1e308, 1e308],
++      target: 1e308,
++      items: [{ label: "A", low: -1e308, high: 1e308 }],
++    },
++    {
++      kind: "plot",
++      id: "data",
++      label: "Data",
++      domainX: [-1e308, 1e308],
++      domainY: [0, 1],
++      series: [{ label: "A", points: [[1e308, 1]] }],
++    },
++  ] satisfies TeachingWidget[])(
++    "refuses unsafe finite $kind domain arithmetic",
++    (widget) => {
++      const input = source(widget);
++      expect(() => planTeachingApparatus(input, bounds, 440, 1648)).toThrow(
++        "APPARATUS_UNSAFE_GEOMETRY",
++      );
++    },
++  );
++
++  it("refuses overflow in the plot vertical domain", () => {
++    const input = source({
++      kind: "plot",
++      id: "data",
++      label: "Data",
++      domainX: [0, 1],
++      domainY: [-1e308, 1e308],
++      series: [{ label: "A", points: [[1, 1e308]] }],
++    });
++    expect(() => planTeachingApparatus(input, bounds, 440, 1648)).toThrow(
++      "APPARATUS_UNSAFE_GEOMETRY",
++    );
++  });
++
++  it("refuses overflowed edges and phone scale from individually finite inputs", () => {
++    const input = source(widgets[0]);
++    expect(() =>
++      planTeachingApparatus(input, bounds, Number.MAX_VALUE, Number.MIN_VALUE),
++    ).toThrow("APPARATUS_UNSAFE_GEOMETRY");
++    expect(() =>
++      planTeachingApparatus(
++        input,
++        { x: 1e308, y: 0, w: 1e308, h: 1800 },
++        440,
++        1648,
++      ),
++    ).toThrow("APPARATUS_UNSAFE_GEOMETRY");
++    expect(() =>
++      planTeachingApparatus(input, bounds, Number.MIN_VALUE, 1648),
++    ).toThrow("APPARATUS_UNSAFE_GEOMETRY");
++  });
++
++  it("preserves finite endpoint positions for a large representable domain", () => {
++    const input = source({
++      kind: "gauge",
++      id: "data",
++      label: "Data",
++      domain: [0, 1e308],
++      value: 1e308,
++    });
++    const plan = planTeachingApparatus(input, bounds, 440, 1648);
++    const circles = plan.ink.filter((item) => item.tag === "circle");
++    expect(circles).toHaveLength(3);
++    for (const circle of circles)
++      expect(Number.isFinite(circle.attrs.cx)).toBe(true);
++    const baselines = plan.ink.filter(
++      (item) => item.tag === "line" && !item.accent,
++    );
++    expect(circles.map((item) => item.attrs.cx)).toEqual(
++      baselines.map((item) => item.attrs.x2),
++    );
++    expect(plan.source).toEqual(input);
++  });
++});
+diff --git a/packages/comic-primitives/src/scene/teachingApparatus.ts b/packages/comic-primitives/src/scene/teachingApparatus.ts
+index 77791314..4433a076 100644
+--- a/packages/comic-primitives/src/scene/teachingApparatus.ts
++++ b/packages/comic-primitives/src/scene/teachingApparatus.ts
+@@ -57,6 +57,44 @@ export function measureTeachingLabel(value: string, fontSize: number) {
+     metrics,
+   );
+ }
++function assertFiniteGeometry(...values: number[]): void {
++  if (!values.every(Number.isFinite)) throw Error("APPARATUS_UNSAFE_GEOMETRY");
++}
++
++function assertPhoneFontSize(fontSize: number): void {
++  assertFiniteGeometry(fontSize);
++  if (fontSize <= 0) throw Error("APPARATUS_UNSAFE_GEOMETRY");
++}
++
++function assertInk(attrs: TeachingInk["attrs"]): void {
++  for (const [key, value] of Object.entries(attrs)) {
++    if (typeof value === "number") assertFiniteGeometry(value);
++    if (typeof value === "string" && /NaN|Infinity/.test(value))
++      throw Error("APPARATUS_UNSAFE_GEOMETRY");
++    if (
++      ["width", "height", "r"].includes(key) &&
++      typeof value === "number" &&
++      value <= 0
++    )
++      throw Error("APPARATUS_UNSAFE_GEOMETRY");
++  }
++}
++
++function mapPosition(
++  value: number,
++  domain: readonly number[],
++  origin: number,
++  extent: number,
++): number {
++  const span = domain[1] - domain[0];
++  const offset = value - domain[0];
++  assertFiniteGeometry(span, offset);
++  if (span <= 0) throw Error("APPARATUS_UNSAFE_GEOMETRY");
++  const position = origin + (offset / span) * extent;
++  assertFiniteGeometry(position);
++  return position;
++}
++
+ function assertViewport(
+   bounds: TeachingRect,
+   viewingWidth: number,
+@@ -69,6 +107,7 @@ function assertViewport(
+     Math.min(bounds.w, bounds.h, viewingWidth, canvasWidth) <= 0
+   )
+     throw Error("APPARATUS_INVALID_VIEWPORT");
++  assertFiniteGeometry(bounds.x + bounds.w, bounds.y + bounds.h);
+ }
+ 
+ /** Deterministic geometry/data layer. Never evaluates code, TeX or expressions. */
+@@ -84,6 +123,7 @@ export function planTeachingApparatus(
+     fontSize = Math.ceil((minimumPhonePx * canvasWidth) / viewingWidth),
+     pad = Math.max(16, fontSize * 0.5),
+     gap = pad;
++  assertPhoneFontSize(fontSize);
+   const metrics = stackMetrics(
+     { family: APPARATUS_FONT, cssStack: APPARATUS_FONT },
+     { weight: 400, sizePx: fontSize },
+@@ -94,7 +134,10 @@ export function planTeachingApparatus(
+     tag: TeachingInk["tag"],
+     attrs: TeachingInk["attrs"],
+     accent = false,
+-  ) => ink.push({ tag, attrs, accent });
++  ) => {
++    assertInk(attrs);
++    ink.push({ tag, attrs, accent });
++  };
+   const text = (
+     value: string,
+     x: number,
+@@ -102,6 +145,8 @@ export function planTeachingApparatus(
+     width: number,
+     role: string,
+   ) => {
++    assertFiniteGeometry(x, y, width, fontSize, x + width, y - fontSize);
++    if (width <= 0) throw Error("APPARATUS_UNSAFE_GEOMETRY");
+     // Existing measured glyph advances; no system-font or space-glyph substitution.
+     for (const ch of value)
+       if (!(ch in metrics.advances) || metrics.missing?.includes(ch))
+@@ -273,8 +318,7 @@ export function planTeachingApparatus(
+           w.kind === "gauge" ? [{ label: w.label, value: w.value }] : w.items,
+         rh = H / items.length;
+       if (rh < fontSize * 2) throw Error("APPARATUS_GAUGE_REFLOW:" + w.id);
+-      const pos = (v: number) =>
+-        b.x + ((v - w.domain[0]) / (w.domain[1] - w.domain[0])) * b.w;
++      const pos = (v: number) => mapPosition(v, w.domain, b.x, b.w);
+       items.forEach((item, i) => {
+         const y = top + i * rh;
+         text(
+@@ -311,9 +355,7 @@ export function planTeachingApparatus(
+     const rh = H / (w.items.length + 1),
+       left = b.x + b.w * 0.15,
+       right = b.x + b.w,
+-      xx = (v: number) =>
+-        left +
+-        ((v - w.domain[0]) / (w.domain[1] - w.domain[0])) * (right - left);
++      xx = (v: number) => mapPosition(v, w.domain, left, right - left);
+     if (rh < fontSize * 2.2) throw Error("APPARATUS_INTERVAL_REFLOW:" + w.id);
+     segment(xx(w.target), top, xx(w.target), top + H);
+     text(String(w.target), b.x, top + fontSize, b.w, w.id + ".target");
+@@ -355,12 +397,8 @@ export function planTeachingApparatus(
+       w.id + ".domainY",
+     );
+     const plotTop = top + legendH;
+-    const xx = (v: number) =>
+-        b.x + ((v - w.domainX[0]) / (w.domainX[1] - w.domainX[0])) * b.w,
+-      yy = (v: number) =>
+-        plotTop +
+-        plotH -
+-        ((v - w.domainY[0]) / (w.domainY[1] - w.domainY[0])) * plotH;
++    const xx = (v: number) => mapPosition(v, w.domainX, b.x, b.w),
++      yy = (v: number) => mapPosition(v, w.domainY, plotTop + plotH, -plotH);
+     segment(b.x, top + H, b.x + b.w, top + H);
+     segment(b.x, plotTop, b.x, top + H);
+     w.series.forEach((s, i) => {
