@@ -1,0 +1,17 @@
+{
+  "status": "ahead",
+  "base_commit": "1daa92dc8aa49b9122e014185bd364b302ef2be6",
+  "head": "69d648de742f5373bdd8efcf18cc7eaab41b5c1c",
+  "files": [
+    {
+      "path": "src/zeo_core/contracts/ui/calendar_views.py",
+      "sha": "c60f20dfb2be1efab30aca7ca6ddac2c2661bf3c",
+      "patch": "@@ -21,7 +21,7 @@\n \n from __future__ import annotations\n \n-from datetime import date\n+from datetime import date, datetime\n from typing import Annotated, Literal, Self\n \n from pydantic import AfterValidator, Field, StrictBool, model_validator\n@@ -174,7 +174,8 @@ def _facts(self) -> Self:\n         if (self.canonical_identity == \"resolved\") != (self.work_ref is not None):\n             msg = \"canonical identity is resolved exactly when a work_ref is supplied\"\n             raise ValueError(msg)\n-        times = [r.at_utc for r in self.revisions]\n+        # compare the instants, not the published strings: offsets and fractions differ\n+        times = [datetime.fromisoformat(r.at_utc) for r in self.revisions]\n         if times != sorted(times):\n             msg = \"revisions are in time order\"\n             raise ValueError(msg)"
+    },
+    {
+      "path": "tests/test_contracts/test_calendar_view.py",
+      "sha": "80cea4de0aee116a78526f2144f088e8a5c3af0e",
+      "patch": "@@ -143,3 +143,27 @@ def test_a_cut_is_never_silent() -> None:\n     page[\"paging\"].pop(\"next_cursor\")\n     with pytest.raises(ValidationError):\n         CalendarView.model_validate(page)\n+\n+\n+@pytest.mark.parametrize(\n+    (\"times\", \"accepted\"),\n+    [\n+        ([\"2026-10-29T23:55:00Z\", \"2026-10-29T23:55:00.1Z\"], True),\n+        ([\"2026-10-29T23:55:00.1Z\", \"2026-10-29T23:55:00Z\"], False),\n+        ([\"2026-10-30T00:30:00+01:00\", \"2026-10-29T23:55:00Z\"], True),\n+        ([\"2026-10-29T23:55:00Z\", \"2026-10-30T00:30:00+01:00\"], False),\n+        ([\"2026-10-30T00:55:00+01:00\", \"2026-10-29T23:55:00Z\"], True),\n+        ([\"2026-10-29T23:55:00Z\", \"2026-10-30T00:55:00+01:00\"], True),\n+    ],\n+)\n+def test_revisions_are_ordered_by_instant_not_by_string(\n+    times: list[str], accepted: bool\n+) -> None:\n+    payload = _load(FIXTURES / \"valid\" / \"calendar-today.dataref.json\")[\"payload\"]\n+    item = payload[\"days\"][0][\"items\"][0]\n+    item[\"revisions\"] = [dict(item[\"revisions\"][0], at_utc=t) for t in times]\n+    if accepted:\n+        CalendarView.model_validate(payload)\n+    else:\n+        with pytest.raises(ValidationError):\n+            CalendarView.model_validate(payload)"
+    }
+  ]
+}
