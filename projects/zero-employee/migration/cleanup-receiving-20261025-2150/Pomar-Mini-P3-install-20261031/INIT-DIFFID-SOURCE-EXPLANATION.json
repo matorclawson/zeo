@@ -1,0 +1,51 @@
+{
+  "sow": "pomar-SOW-87 rev45",
+  "at": "2026-10-31T23:45:56.427308+00:00",
+  "request": "Runtime ans_8bf54e8535230e11",
+  "config_diff_ids": [
+    "sha256:50e1dd7309c73c789047202bac5bcdfe045d5599e28b5b02129907d3f5f931b8"
+  ],
+  "actual_uncompressed_bytes": 173813760,
+  "actual_uncompressed_sha256": "907bdf6b2ca0978c6a6c2a5a84ad7e0839e5f4660870595f7587396e0b9cd805",
+  "matches_declared_diff_id": false,
+  "compressed_layer_sha256": "50e1dd7309c73c789047202bac5bcdfe045d5599e28b5b02129907d3f5f931b8",
+  "source_revision": "9eacc197d7c3663eb29cbab6d51244ede6d1cd7d",
+  "source_trace": "accepted helper AgentEnvironment -> ContainerManager initfsReference -> getInitImage -> InitImage.initBlock -> EXT4Unpacker.unpack image.manifest layers -> getContent(layer.digest) -> compressionFilter(.gzip) -> filesystem.unpack; does not consult config.rootfs.diffIDs in this unpack path",
+  "upstream_creation_note": "InitImage.swift:56-59 explicitly TODO correct diffID; currently stores compressed SHA instead of uncompressed; source explanation, no rewrite or standards-compliance claim",
+  "conclusion": "KNOWN_PINNED_UPSTREAM_METADATA_DEFECT_SOURCE_TRACED_NOT_NATIVE_COMPATIBILITY_PASS",
+  "all_pinned_bytes_unchanged": true,
+  "native_VM_test": "NOT_RUN; real roundtrip still required; do not claim import would fail or would pass from metadata alone",
+  "supplied_source_file_pins_independently_matched": {
+    "Sources/Containerization/ContainerManager.swift": {
+      "sha256": "515f7ae97d7b2c5eea48b99976b78c4809d37741b165d0a2756fa4d06f0925b9",
+      "git_blob_sha1": "3bb2cd30ca85f6ffff72cf7707a7ea60a03d99b4",
+      "bytes": 15250
+    },
+    "Sources/Containerization/Image/InitImage.swift": {
+      "sha256": "54d173a89d48370d75b6a4cbde8fa255eb26be231d65e1fbe32e545bea125fde",
+      "git_blob_sha1": "5a4ef58baa37da1b136d8453a6e35afae18f171f",
+      "bytes": 4337
+    },
+    "Sources/Containerization/Image/Unpacker/EXT4Unpacker.swift": {
+      "sha256": "ac700c68dcdb750174ee0f2ce2c6fbfa2a97a3c9dabe33b3466530bd2a024bf2",
+      "git_blob_sha1": "f6944962533670ed1c9b3ba8bc62c7483c238bf8",
+      "bytes": 6555
+    },
+    "Sources/Containerization/Image/Unpacker/Unpacker.swift": {
+      "sha256": "a5983f77c1b46b2595d817b2461c43f174bad2b6afbe3b2c41c08feba7d72f6b",
+      "git_blob_sha1": "d188b2c51a31453206320c8a9091725d7ffe7161",
+      "bytes": 1879
+    },
+    "Sources/Containerization/Image/ImageStore/ImageStore+Import.swift": {
+      "sha256": "9248c4f19fcfa324a98222789dae42e8c92b54032281c5d0bbe5eae912639246",
+      "git_blob_sha1": "2cbf4e97672611364b2600aee5eba5d16801da69",
+      "bytes": 11837
+    },
+    "Sources/Containerization/Image/Image.swift": {
+      "sha256": "8fdb9ffc7443911716058754172e83a361d2a9be917a1e7f7068360e183dfecb",
+      "git_blob_sha1": "0188b044b80140050a3b7116632209876e89fb7b",
+      "bytes": 7015
+    }
+  },
+  "Root_scoped_source_disposition": "SOURCE_EXPLAINED_NOT_A_SEPARATE_WAIT; no blob rewrite; native qualification remains NOT_RUN"
+}
