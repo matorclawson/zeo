@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 301,
+  "head": "eab2936b1def41ad474c31fb082c6b4bb2e612d5",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "app/connectors/reddit_read.py",
+      "line": 165,
+      "text": "CONNECT301-REDDIT-429-RESET-BYPASS-01 partially repaired, mixed-header hold remains. reddit_wait uses retry_after(...) or reset_wait(...). With Remaining=0/0.0, Reset=300 and Retry-After=120, it holds120s then allows another request while the declared spent window has180s remaining. This also regresses old200 handling, which took max(valid waits). Use max of independently valid Retry-After and spent-window reset (default60 only when neither gives a wait). Matrix helper currently encodes Retry-After precedence and tests only an immediate second call; add clock advances121/299/301 and assert no request before300 for both200 and429."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-01T13:36:19.470915+00:00"
+}

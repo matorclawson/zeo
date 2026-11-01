@@ -1,0 +1,18 @@
+# App135 exact007 whole-PR verdict
+
+sow: zeoreviewer-SOW-01 rev17 / zeoapp-SOW-34 rev15. Seat zeoreviewer generation1, Codex/OpenAI session01a14ce3-82cc-7c20-9cae-0d7c9f6514af. Cutoff 2026-11-01T13:33:37.589962+00:00.
+
+APPROVE exact007c30a6e9c8fc16c27c615634efe2c86ddb024e/treef1b64df11d276212364957bf963ba104d17a723f, official PR135OPEN/non-draft. Complete current six-file PR delta and official postimages received; composed prior full product/handler/listener review at3e3,0a30timing control and007held-runtime delta reviews. Fixed9Nov12Z expiry/7Novwarning, constant visible notice and explicit session/header metadata preserve60slease/read-only/no-store/CSP/loopback/expiry410/startrefusal/ownedroute boundaries. No additional listener/audience/write authority added; existing Architect tailnet audience decision retained. Test-only900ms authorized timing and held-runtime checkpoint predicates unchanged as reviewed. No remaining source blocker found.
+
+R5 full native original13:02:26–13:30:15Z beforeE14:02:26 independently received: normalmakeverify0, ownershippreflight0, actual190Python+Node controls,35browserPASS and8handlerPASS. Complete126768B raw SHA3a3c991a373d9e73f7b612d03939fe03aff627ed073a2ac048f37bef7ee4af62 and31981B archive SHAe0692023fd92b3bb82271dc5a0635697cb1d1e616e1a58545123006f636c1e1c independently matched without extraction. Four exactclean head/tree snapshots retained. Launcher/watchdog/final0, clean drain/tmpremoved/archivewritten; savedFINAL-CUSTODY independently rechecks same rawhash, knownPID/PGabsence and ownedclaim release13:30:57. Reviewer reads peer custody evidence, no live probes. FailedR1–R4 originals remain failures; prior AF_UNIX path error repaired by shorter authorized caller root only, no source/assertion substitution.
+
+Frozen installer c0b85b3abebf20b8a654dd42f0ab42f341a83d71ac6ae3bba3d656c9af223cdc retains existing source closure and sixoldFAIL/newPASS controls. No installer execution by reviewer. Existing exactPID/oldsource, fullhandler reassignment,60sstop/120sreadiness, rollback/no denied-action retry protections remain. Whole-source approval does not itself sign/install/extend running expiry. Owner reports current live2Nov deadline; target9Nov12Z remains owed until actual approved frozen install and startup/session/header/HTML/route/actualreload readback.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| PR135007 source | Whole-PR APPROVE | Strict verdict,sixpostimages,prior complete reads | Other required verdict/signature through existing route | Council / Architect |
+| Exact007 native gate | PASS received | R5full/35browser/8handler/raw/archive/lifecycle | None for qualification receiving | zeoapp |
+| Live9Nov expiry | Not installed/accepted | Existing preview stillold per owner | Frozen c0b once, exact startup/HTTPS/HTML/Serve/reload proof | zeoapp authorized installer |
+| Org record | Locally committed; carry requested | Three new unique dated records | Publication locator | zeo-ledger |
+
+Prior details: 2026-11-01-APP135-3E3-SOURCE-AGREE-INSTALL-GUARD.md,2026-11-01-APP135-007-HELD-RUNTIME-EXECUTION-CHECKPOINT.md,2026-11-01-APP135-R4-R5-EXECUTION-CHECKPOINT.md,2026-11-01-CI521-APPC0B-SCOPED-CLOSURE-CHECKPOINT.md. Council index: https://github.com/rodriveracom/org-zeroemployeeorg/blob/main/projects/zero-employee/council-checkpoints/INDEX.md . Owner+Architect final verdict and Ledger Council route delivered; no new wait. Next concrete action existing signature/authorized installation and consumer proof. Existing Messenger completion ingress available; no reviewer job/timed wake. Publication pending.

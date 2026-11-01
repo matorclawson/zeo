@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 300,
+  "head": "4fc7ce55b2e0b96b21484649c52d08d7f4db7cd8",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "app/connectors/github_read_enrollment.py",
+      "line": 332,
+      "text": "CONNECT300-ACTIVATION-ACK-CUSTODY-DELETE-01: SqlConnectionRepository.create commits through tenant/scoped engine.begin. A lost COMMIT acknowledgement can raise after the new ACTIVE connection and its also callback/pin are durable. This catch-all then unconditionally deletes secret_ref and reports activation failed safely, leaving a live row bound to a deleted credential (and possible completed intake). Treat ambiguous activation as UNKNOWN; preserve encrypted custody until tenant-scoped read-only reconciliation of the exact new connection/ref proves commit or rollback. Do not retry replacement or retire previous credentials while unresolved. Add create-commits-then-raises control proving an active row never loses its credential, plus a definite-rollback cleanup control."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-01T12:56:54.816703+00:00"
+}
