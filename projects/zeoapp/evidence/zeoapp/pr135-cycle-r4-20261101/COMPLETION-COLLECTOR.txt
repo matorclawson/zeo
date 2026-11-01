@@ -1,0 +1,30 @@
+"""DATA-only terminal collection and one-shot existing Messenger completion event."""
+from pathlib import Path
+import sys,json,hashlib,base64,tarfile,os,subprocess,datetime
+D=Path(__file__).resolve().parent
+rc=int(sys.argv[1]);summary={'ssh_exit':rc,'collected_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'installed':False}
+try:
+    raw=(D/'ACTUAL.stdout').read_bytes()
+    if len(raw)>128*1024**2:raise ValueError('return bound')
+    line=next(s for s in reversed(raw.decode().splitlines()) if s.startswith('ORIGINAL_RETURN '))
+    result=json.loads(line.removeprefix('ORIGINAL_RETURN '));archive=base64.b64decode(result.pop('archive_base64'),validate=True)
+    if len(archive)!=result['archive_bytes'] or hashlib.sha256(archive).hexdigest()!=result['archive_sha256']:raise ValueError('return archive mismatch')
+    (D/'ACTUAL-RETURN.tar.gz').write_bytes(archive);(D/'ACTUAL-RETURN.json').write_text(json.dumps(result,indent=2)+'\n')
+    out=D/'returned';out.mkdir()
+    with tarfile.open(D/'ACTUAL-RETURN.tar.gz') as source:
+        members=source.getmembers()
+        if len(members)>32 or sum(m.size for m in members)>96*1024**2:raise ValueError('members bound')
+        for m in members:
+            if not m.isfile() or Path(m.name).is_absolute() or '..' in Path(m.name).parts:raise ValueError('member refusal')
+        source.extractall(out,filter='data')
+    driver=result.get('driver',{});summary.update(head=driver.get('head'),native_success=result.get('normal_source_gate_success'),normal_exit=driver.get('normal_gate_exit'),document_preflight=driver.get('document_preflight_exit'),receipt=result.get('receipt'),archive_sha256=result['archive_sha256'])
+except Exception as error:
+    summary.update(collection_error=repr(error),native_success=False)
+(D/'COLLECTOR-SUMMARY.json').write_text(json.dumps(summary,indent=2)+'\n')
+body=('sow: zeoapp-SOW-34 rev15. Existing PR135 full-r4 terminal event, not a new assignment. '
+      'Read '+str(D/'COLLECTOR-SUMMARY.json')+' and ACTUAL-RETURN.json before any retry. '
+      'SSH exit='+str(rc)+'; native_success='+str(summary.get('native_success'))+'. '
+      'Head007c30a6e9c8fc16c27c615634efe2c86ddb024e. Resume full receipt/source/lifecycle verification, then required two reads/signature and frozen c0b installer. Nothing installed by this event.')
+message=subprocess.run(['zmsg','send','zeoapp','--id','app135-r4-native-terminal-007c30a-20261101','--subject','PR135 existing R4 native terminal: resume saved work','--body',body],env=dict(os.environ,ZMAIL_INSTANCE='zeoapp'),stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=45)
+(D/'COMPLETION-NOTIFICATION.json').write_text(json.dumps({'exit':message.returncode,'output':message.stdout,'id':'app135-r4-native-terminal-007c30a-20261101'},indent=2)+'\n')
+print(json.dumps({'ssh_exit':rc,'native_success':summary.get('native_success'),'notification_exit':message.returncode,'summary':str(D/'COLLECTOR-SUMMARY.json')}),flush=True)
