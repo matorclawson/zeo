@@ -1,0 +1,91 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "evidence_cutoff": "2026-11-01T11:16:04.447060+00:00",
+  "repo": "matorclawson/zeoarchitect",
+  "head": "127eba10abaa146cc55382c4029a9ef45c77b22f",
+  "tree": "72e921dab719f51636d29b5e8712134d2478c42a",
+  "source_artifacts": [
+    {
+      "path": "AGENTS.md",
+      "blob": "c1aabc06fc04fc301c70eb6820f70403cfa9b7cd",
+      "bytes": 10469,
+      "sha256": "9e371cd95977afe6d9877eb09eb0f2686b5275edfd68790b05180088a090c2c9"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "blob": "f1c3a47fae277abcc1704c2b5997a14dadfe6a36",
+      "bytes": 5236,
+      "sha256": "68d4d2f72db781e300b7949f176f5eeac80fa936458145141d36a26f8187e6c9"
+    },
+    {
+      "path": "cmd/zeoci/README.md",
+      "blob": "5b227180f9afa496eacec734a592eafb7a3b1525",
+      "bytes": 1111,
+      "sha256": "f179750bf5968be384704ff890fa0ae078774d665989d47d1491b9b806ab5c28"
+    },
+    {
+      "path": "cmd/zeoci/ac.zeo.ci.plist",
+      "blob": "46c6eea2434876eafae3995cbe699836eeb8afc3",
+      "bytes": 741,
+      "sha256": "ab84b6a0e98dc98a822be39d6223b43580f6241a07b40c4c9736a1df9d70146f"
+    },
+    {
+      "path": "cmd/zeoci/allow_test.go",
+      "blob": "c6b80fdcac0d1edcd1d4d66d30f850a5e114af1b",
+      "bytes": 631,
+      "sha256": "6086864a0a5faf1850a324240dcae5773731ee7ada177613d6eae2a53615c1b8"
+    },
+    {
+      "path": "cmd/zeoci/go.mod",
+      "blob": "41a554ebf96d96c58e551a5df866369692571c17",
+      "bytes": 63,
+      "sha256": "2f457108afaed8f8a9d48a8ad5a3b0d060226efbd8cc674236096432a10b2ea8"
+    },
+    {
+      "path": "cmd/zeoci/install-enguk.sh",
+      "blob": "841d2761165aa3b4bfe96f2b1952bbfaf7f2b8a3",
+      "bytes": 404,
+      "sha256": "f9f7ce997ba6d8d9567a931ea2909a30f2308839829c5d20f851cf9ed0a00648"
+    },
+    {
+      "path": "cmd/zeoci/main.go",
+      "blob": "fcae33b0ca8a7e73ba3110a5c9ec084a1f1dc389",
+      "bytes": 32172,
+      "sha256": "f4dfae8c0d5d1da575fff633151cd2f93b9317fb61f415734779c5de32f925ea"
+    },
+    {
+      "path": "cmd/zeoci/repos.tsv",
+      "blob": "1524e8ddc5c16baa972f0e473c6c9dda76aa96b9",
+      "bytes": 2442,
+      "sha256": "2e1e3be4b7f7efb4035b161f1cfd6bd9aa60dd6ed618365fbb460e1ad9444b48"
+    },
+    {
+      "path": "cmd/zeoci/tm_test.go",
+      "blob": "20028eaab67533e293a2d63400915a1cf93f6eff",
+      "bytes": 574,
+      "sha256": "0499654d5b6c1c7636bd1d5bdab61bc4c7f890abc5c79d07252a7906268a66fc"
+    },
+    {
+      "path": "go.mod",
+      "blob": "4e107ff5e4ca292596ebf7f345ff6f8338696dd5",
+      "bytes": 532,
+      "sha256": "9239b923f1e89609081cb7efabc6830cf679888f6576b946a7c8587c0bf0d64e"
+    }
+  ],
+  "read_scope": "Whole cmd/zeoci program, tests, register, README, install script and LaunchAgent; current commit delta and parent discovery behavior; repository instructions.",
+  "verdict": "request_changes_for_recovery_boundary",
+  "findings": [
+    {
+      "id": "ZEOCI127-ORPHAN-ALLOWLIST-01",
+      "severity": "medium",
+      "path": "cmd/zeoci/main.go",
+      "line": 466,
+      "summary": "Startup adopts live saved PR runs without current allow-list authorization.",
+      "trigger": "A PR by a non-allowlisted author was admitted by the immediately preceding program (which had no allow-list); its launcher is alive when this program starts. settleOrphans reads head.json, sees a live launcher pid and calls adopt without prAllowed or a live PR authorization read. adopt waits while the existing code continues and can later issue a normal receipt.",
+      "limit": "This is continued pre-existing execution across policy tightening, not a demonstrated fresh outsider PR launch or evidence that such an orphan exists on the live host."
+    }
+  ],
+  "positive_assessment": "Fresh discovered PRs require exact allowlisted author and head owner; empty owner rejects; SHA is full hexadecimal and fetched head must match before the script checks out that exact SHA. No fresh nonallowlisted-PR launch bypass found in the source read.",
+  "trust_boundaries": "Registered main refs deliberately run without GitHub login checks and their merge/push controls are trusted. The PR allow-list does not prove commit-author or dependency provenance, nor OS sandbox isolation. A clean HOME does not isolate same-UID filesystem access.",
+  "execution": "Static source/text/JSON/digest reads only. No zeoci execution, tests, launcher, GH candidate checkout, process signals, live service/state inspection, install or restart by reviewer. No current native gate original supplied."
+}

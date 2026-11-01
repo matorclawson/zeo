@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 296,
+  "head": "5f138d334926e3deff9bdd006808d8a56a88f7f7",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "app/connectors/github_read.py",
+      "line": 232,
+      "text": "CONNECT296-DAILY-BUDGET-CHECK-SPEND-RACE-01 remains: before_request calls refusal and spend under separate ReadBudget lock acquisitions. Two different-key calls can both observe one available slot before either spends, then both fetch. Atomically check-and-reserve immediately before each request/hop; add a concurrent last-slot control. Current full gate passes but its sequential budget controls do not close this source defect."
+    },
+    {
+      "severity": "low",
+      "path": "app/connectors/github_read.py",
+      "line": 147,
+      "text": "CONNECT296-TRAILING-CONTROL-01 remains: _NO_CONTROL uses dollar plus match for query/token, allowing a final LF. Use fullmatch or absolute end and cover trailing LF with a positive normal case."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-01T11:33:19.016459+00:00"
+}
