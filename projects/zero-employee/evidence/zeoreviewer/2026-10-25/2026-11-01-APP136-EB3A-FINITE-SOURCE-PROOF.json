@@ -1,0 +1,150 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeoapp-SOW-34 rev15",
+  "seat": "zeoreviewer generation 1",
+  "actor": "Codex/OpenAI",
+  "session": "01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "cutoff": "2026-11-01T14:13:34.761586+00:00",
+  "head": "eb3a2637f1bbf203af1a3c73f2f118bb4ac0a763",
+  "tree": "891e666d23f416f8e8aac587824ebca368075615",
+  "base": "8a1b5a7c7d27d7e2bec1696acfbe3a2a1e4d5272",
+  "pr": "https://github.com/rodriveracom/zeoapp/pull/136",
+  "scope": "Finite static source/interface findings; draft, no whole-PR approval or signer",
+  "candidate_executed": false,
+  "finding": {
+    "id": "APP136-RECOVERED-PROVENANCE-VALIDATION-01",
+    "severity": "medium",
+    "path": "app/ConversationWeb/published_feed_store.py",
+    "line": 201,
+    "status": "OPEN",
+    "observation": "_snapshot checks key set, receipt schema/stream, payload hash and payload source timestamp; it returns source_revision, original_sha256 and accepted_at_utc without validating their domains or projected hash binding.",
+    "counterexamples": [
+      "Keep valid payload, current pointer and payload hash; replace accepted_at_utc with null. read returns Snapshot successfully, and an exact publish retry returns result unchanged with null acceptance.",
+      "Keep valid projected payload source_sha256 equal to 64 a characters; change metadata original_sha256 to 64 b characters. read returns a provenance tuple impossible to publish through the current admission checks.",
+      "Set source_revision to an object or ../escape; read returns successful Snapshot despite publish rejecting that revision."
+    ],
+    "counterexample_evidence": "Static branch tracing only; not an executed reproduction and not a same-UID security-boundary claim.",
+    "repair": "Validate recovered receipt field types/formats and projected/nonprojected digest rules before returning a snapshot or using it for idempotence. Preserve accepted time; refuse malformed metadata rather than repairing it to now. Add reopen and exact-retry corruption controls."
+  },
+  "input_hashes": [
+    {
+      "path": "app/ConversationWeb/published_feed_store.py",
+      "bytes": 15257,
+      "sha256": "ba348c7f8b8fa28e9aea89aeef62b2c3d1f991cee31aa3c1bed673978003c97b"
+    },
+    {
+      "path": "app/ConversationWeb/test_published_feed_store.py",
+      "bytes": 9831,
+      "sha256": "ba260b57a1762dbdf6a7a8ff71bfc203aab5773f0f82efec03d1d6ffc07f5d78"
+    },
+    {
+      "path": "docs/proposals/zeoapp-hetzner-feed-store-20261101.md",
+      "bytes": 2834,
+      "sha256": "96751edc84d9b8ef427d34b1f328ec93770a4231d109cfd929e450869c63d3d6"
+    }
+  ],
+  "focused": {
+    "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/hetzner-feed-store-20261101/light-r2/ACTUAL-RETURN.json",
+    "bytes": 1247,
+    "sha256": "a155e5ce4e4bf2dc066ee569970f438c6baabb9bc59759045bce583eef8b1399",
+    "record": {
+      "selection": "zeoapp-feed-store-r2-07c6f08-20261101",
+      "T0": 1793541819.366085,
+      "E": 1793542179.366085,
+      "clock_domain": "ENG-UK-0006-native-original",
+      "focused_store_success": true,
+      "launcher_exit": 0,
+      "watchdog_exit": 0,
+      "receipt": {
+        "start": "2026-11-01T14:03:39Z",
+        "deadline": "2026-11-01T14:09:39Z",
+        "stop_at": "2026-11-01T14:06:09Z",
+        "limits": {
+          "rss_mib": 2048,
+          "log_bytes": 67108864,
+          "disk_mib": 12288,
+          "cache_growth_mib": 4096
+        },
+        "peak": {
+          "rss_mib": 57,
+          "log_bytes": 0,
+          "disk_mib": 1,
+          "cache_growth_mib": 0
+        },
+        "reason": "",
+        "gate_exit": 0,
+        "drain": "clean",
+        "cleanup": "tmp removed",
+        "archive": "written",
+        "final_exit": 0,
+        "past_deadline": false,
+        "end": "2026-11-01T14:04:19Z"
+      },
+      "driver": {
+        "head": "07c6f0874768d88a8ea2deea0c1ce50cd6acb648",
+        "tree": "362bc01f4edb053499bd52a36290a49b77ccda10",
+        "tests_exit": 0,
+        "before_E": true,
+        "scope": "focused durable-store16 plus existing preview8; whole gate NOT_RUN"
+      },
+      "archive_bytes": 2302,
+      "archive_sha256": "a52fcb7cae6c901461cdc4988a85aec815912d585d27c0ac6deff50e87a14604",
+      "returned_epoch": 1793541859.918866,
+      "installed": false
+    }
+  },
+  "full": {
+    "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/hetzner-feed-store-20261101/full-r1/ACTUAL-RETURN.json",
+    "bytes": 1490,
+    "sha256": "5240cddc65c62afd2f3eaa03e65f00ba0a074cd3a9edaf760bad1ef001e6d803",
+    "record": {
+      "selection": "App136-eb3a-full-r1-C3600",
+      "T0": 1793541959.12581,
+      "E": 1793545559.12581,
+      "clock_domain": "ENG-UK-0006-native-original",
+      "normal_source_gate_success": false,
+      "launcher_exit": 3,
+      "watchdog_exit": 0,
+      "receipt": {
+        "start": "2026-11-01T14:05:59Z",
+        "deadline": "2026-11-01T15:05:59Z",
+        "stop_at": "2026-11-01T15:02:29Z",
+        "limits": {
+          "rss_mib": 2048,
+          "log_bytes": 67108864,
+          "disk_mib": 12288,
+          "cache_growth_mib": 4096
+        },
+        "peak": {
+          "rss_mib": 5,
+          "log_bytes": 0,
+          "disk_mib": 433,
+          "cache_growth_mib": 0
+        },
+        "reason": "",
+        "gate_exit": 3,
+        "drain": "clean",
+        "cleanup": "tmp removed",
+        "archive": "written",
+        "final_exit": 3,
+        "past_deadline": false,
+        "end": "2026-11-01T14:06:03Z"
+      },
+      "driver": {
+        "head": "eb3a2637f1bbf203af1a3c73f2f118bb4ac0a763",
+        "tree": "891e666d23f416f8e8aac587824ebca368075615",
+        "started_at": "2026-11-01T14:05:59.727105+00:00",
+        "deadline_epoch": 1793545559.12581,
+        "normal_gate_exit": null,
+        "state": "FAILED_OR_NOT_STARTED",
+        "cleanup_owner": "unchanged standard launcher after positive group drain",
+        "reason": "RuntimeError('bundle pin mismatch')",
+        "ended_at": "2026-11-01T14:05:59.791911+00:00",
+        "before_common_E": true
+      },
+      "archive_bytes": 1303,
+      "archive_sha256": "3370cb5677750896562f98fa5c7f8e3ef1e412bec29b2027af5d4a0c9951e940",
+      "returned_epoch": 1793541963.3945441,
+      "installed": false
+    }
+  }
+}

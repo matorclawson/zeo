@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "zeroemployeeorg/pomar",
+  "repo_id": 1382567082,
+  "pr": 172,
+  "head": "87f28a8308b79cbdaaada42f5a88e071e5b45363",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "internal/hostpolicy/disk.go",
+      "line": 60,
+      "text": "Root UID plus Unix mode bits do not establish that another account cannot modify this policy on macOS: an extended ACL can grant a named non-root principal write_data on a UID0 mode0644 file, while this predicate still returns true. The opened-file identity checks preserve the same writable inode. The parent can likewise carry mutation ACLs. Read ACL metadata from the held parent and opened file, reject unsafe or unreadable ACL state with fallback85 (or conservatively reject extended ACLs), and add native/injected ACL refusal controls. Do not change live host ACLs for source qualification."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-01T14:57:40.466119+00:00"
+}

@@ -1,0 +1,88 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeoapp-SOW-34 rev15",
+  "seat": "zeoreviewer generation 1",
+  "actor": "Codex/OpenAI",
+  "session": "01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "cutoff": "2026-11-01T14:17:46.676423+00:00",
+  "head": "ccbfdf3f97b132c2a3635bb3bbffbe4b447bbdc2",
+  "tree": "c6e44f18f0f8da5e016237f9643b0e5db839f61d",
+  "prior": "eb3a2637f1bbf203af1a3c73f2f118bb4ac0a763",
+  "scope": "Finite same-case source repair delta, no whole-PR approval",
+  "finding": {
+    "id": "APP136-RECOVERED-PROVENANCE-VALIDATION-01",
+    "severity": "medium",
+    "status": "CLOSED_SOURCE",
+    "path": "app/ConversationWeb/published_feed_store.py",
+    "lines": "243-253",
+    "basis": "Snapshot validates revision string/grammar, canonical parseable acceptance timestamp, projected lowercase64hex original hash matching payload, nonprojected original null. Read and publish retry both pass through this validation."
+  },
+  "other_delta": "Read and unchanged retry use five-fsync durability barrier; validator exceptions become content-free; nonblocking file opens precede type checks; explicit owner-only corrupt-current recovery documented. No new finite source finding.",
+  "controls": "Malformed stored acceptance/revision/nonprojected original and projected mismatch reopen controls; failed restore before old-pointer replacement plus continuing fsync failure/restart and subsequent success; FIFO and validator exception controls. No candidate execution by reviewer.",
+  "focused_original": {
+    "selection": "zeoapp-feed-store-r3-ccbfdf3-20261101",
+    "T0": 1793542387.314228,
+    "E": 1793542747.314228,
+    "clock_domain": "ENG-UK-0006-native-original",
+    "focused_store_success": true,
+    "launcher_exit": 0,
+    "watchdog_exit": 0,
+    "receipt": {
+      "start": "2026-11-01T14:13:07Z",
+      "deadline": "2026-11-01T14:19:07Z",
+      "stop_at": "2026-11-01T14:15:37Z",
+      "limits": {
+        "rss_mib": 2048,
+        "log_bytes": 67108864,
+        "disk_mib": 12288,
+        "cache_growth_mib": 4096
+      },
+      "peak": {
+        "rss_mib": 57,
+        "log_bytes": 0,
+        "disk_mib": 1,
+        "cache_growth_mib": 0
+      },
+      "reason": "",
+      "gate_exit": 0,
+      "drain": "clean",
+      "cleanup": "tmp removed",
+      "archive": "written",
+      "final_exit": 0,
+      "past_deadline": false,
+      "end": "2026-11-01T14:13:46Z"
+    },
+    "driver": {
+      "head": "ccbfdf3f97b132c2a3635bb3bbffbe4b447bbdc2",
+      "tree": "c6e44f18f0f8da5e016237f9643b0e5db839f61d",
+      "tests_exit": 0,
+      "before_E": true,
+      "scope": "focused durable-store21 plus existing preview8; whole gate NOT_RUN"
+    },
+    "archive_bytes": 2418,
+    "archive_sha256": "545f41db05ca707aaf041af1692f4be19db65b20e876556bdee9793242fc2c14",
+    "returned_epoch": 1793542426.43537,
+    "installed": false
+  },
+  "archive_independently_hashed": true,
+  "whole_current": "NOT_RUN; eb3a full-R2 is separate owner-reported baseline, cannot qualify ccbf",
+  "source_files": [
+    {
+      "path": "app/ConversationWeb/published_feed_store.py",
+      "git_blob": "e923ea1ff6f20e6c7c5ec436dd36df6dc3c53748",
+      "bytes": 17523,
+      "sha256": "ff25746bd3eeb27f32d171d6ad7f2bfa9d4410bc966603c4e41b52d73f03b451"
+    },
+    {
+      "path": "app/ConversationWeb/test_published_feed_store.py",
+      "git_blob": "995437fa3aeee566089730040193ce244f46946c",
+      "bytes": 14059,
+      "sha256": "7413ffc9c1d9d5068c0861347063e71631fa3d4dc8bfbf8f0ff06cfe08d2bc7b"
+    },
+    {
+      "path": "docs/proposals/zeoapp-hetzner-feed-store-20261101.md",
+      "git_blob": "42f41dc27d93e798d6ad6673ba7e23b9b6ff28d1",
+      "bytes": 4015,
+      "sha256": "0f3f7734733e729fba4fe1a8dd688a66e11173635760157c050aa43255591ba3"
+    }
+  ]
+}
