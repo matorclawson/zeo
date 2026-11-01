@@ -1,0 +1,35 @@
+diff --git a/apps/studio-web/scripts/compose-fixture-smoke.mjs b/apps/studio-web/scripts/compose-fixture-smoke.mjs
+index dec95cc1..ff8dd717 100644
+--- a/apps/studio-web/scripts/compose-fixture-smoke.mjs
++++ b/apps/studio-web/scripts/compose-fixture-smoke.mjs
+@@ -250,6 +250,9 @@ async function reloadCompose(page, label, host = "render") {
+ }
+ 
+ async function selectHost(page, host, label) {
++  if ((await page.getByLabel("Stage host").inputValue()) === host) {
++    throw new Error(`Host switch requires a transition @ ${host} ${label}`);
++  }
+   await page.getByLabel("Stage host").selectOption(host);
+   await waitForComposeReady(page, `${host} host @ ${label}`, host);
+   const before = await page.getByTestId("compose-stage").boundingBox();
+@@ -866,7 +869,6 @@ async function checkPersistenceFlow({ browser, url }) {
+           `host gesture parity failed: render=${renderPosition}, schematic=${schematicPosition}`,
+         );
+       }
+-
+       await page.getByRole("tab", { name: "Story", exact: true }).click();
+       const duration = page.getByRole("textbox", {
+         name: "Duration",
+@@ -900,9 +902,9 @@ async function checkPersistenceFlow({ browser, url }) {
+       await page.getByText(/prop-out-of-bounds/).waitFor();
+ 
+       // Directly dispatched out-of-viewport pointer events do not exercise
+-      // Chromium's native pointer-capture cleanup. Remount the transient host,
+-      // proving there is no canvas state to recover, then make a legal prop move.
+-      await selectHost(page, "schematic", `host remount @ ${label}`);
++      // Chromium's native pointer-capture cleanup. The parity check left us in
++      // schematic: switch to render to remount the transient host, proving
++      // there is no canvas state to recover, then make a legal prop move.
+       await selectHost(page, "render", `host remount @ ${label}`);
+       const recoveredPropHandle = await firstVisiblePropHandle(page);
+       await recoveredPropHandle.waitFor({ state: "visible" });

@@ -1,0 +1,1435 @@
+diff --git a/packages/episode-ir/package.json b/packages/episode-ir/package.json
+index 1898ca89..7a381612 100644
+--- a/packages/episode-ir/package.json
++++ b/packages/episode-ir/package.json
+@@ -26,7 +26,10 @@
+     "./world-props": {
+       "types": "./src/world-props.ts",
+       "default": "./src/world-props.ts"
+-    }
++    },
++    "./acting": "./src/acting.ts",
++    "./scene-cues": "./src/scene-cues.ts",
++    "./teaching-apparatus": "./src/teaching-apparatus.ts"
+   },
+   "scripts": {
+     "typecheck": "tsc -p tsconfig.json --noEmit",
+diff --git a/packages/episode-ir/src/acting.ts b/packages/episode-ir/src/acting.ts
+new file mode 100644
+index 00000000..f1f5a9b2
+--- /dev/null
++++ b/packages/episode-ir/src/acting.ts
+@@ -0,0 +1,403 @@
++import {
++  TeachingApparatusSchema,
++  teachingApparatusJsonSchema,
++} from "./teaching-apparatus";
++import {
++  ComicanaPresentationSchema,
++  comicanaPresentationJsonSchema,
++  COMICANA_CONTRACT,
++} from "./scene-cues";
++import {
++  stagingJsonSchema,
++  ActionStagingSchema,
++  resolveActionStage,
++  reachIssue,
++  type ActionStaging,
++} from "@sa/rigging/action-staging";
++import { sampleActionSequence } from "@sa/rigging/action-trajectories";
++import {
++  ActionStepSchema,
++  ActionPointSchema,
++  validateActionSequence,
++  ACTION_GUIDE,
++  type ActionProp,
++} from "@sa/rigging/action-trajectories";
++import {
++  RigPoseSchema,
++  RigMotionSchema,
++  rigPoseIssues,
++  RIG_MOTION_CATALOG,
++} from "@sa/rigging/motion-policy";
++import { z } from "zod";
++export const ACTING_CAPABILITIES = {
++  profrod: {
++    postures: ["stand", "lean"],
++    gestures: ["rest", "point", "reach"],
++    gazes: ["forward"],
++  },
++  mator: {
++    postures: ["stand", "sit", "lean"],
++    gestures: ["rest", "reach"],
++    gazes: ["forward", "down"],
++  },
++  quackster: {
++    postures: ["stand", "lean"],
++    gestures: ["rest", "carry", "cup"],
++    gazes: ["forward"],
++  },
++} as const;
++const id = z
++  .string()
++  .regex(/^[a-z][a-z0-9-]*$/)
++  .max(80);
++export const ActingActorSchema = z
++  .object({
++    id: z.enum(["profrod", "mator", "quackster"]),
++    posture: z.enum(["stand", "sit", "lean"]).default("stand"),
++    gesture: z.enum(["rest", "point", "reach", "carry", "cup"]).default("rest"),
++    gaze: z.enum(["forward", "down"]).default("forward"),
++    rig: RigPoseSchema.optional(),
++    motion: RigMotionSchema.optional(),
++    target: id.optional(),
++    prop: id.optional(),
++  })
++  .strict();
++export const ActingSceneSchema = z
++  .object({
++    version: z.literal("acting/1"),
++    composition: z.literal("target-v1").optional(),
++    apparatus: TeachingApparatusSchema.optional(),
++    comicana: ComicanaPresentationSchema.optional(),
++    actors: z.array(ActingActorSchema).min(1).max(3),
++    staging: ActionStagingSchema.optional(),
++    actions: z.array(ActionStepSchema).min(1).max(20).optional(),
++    props: z
++      .array(
++        z
++          .object({
++            id,
++            kind: z.enum(["box", "document"]),
++            at: ActionPointSchema.optional(),
++          })
++          .strict(),
++      )
++      .max(6)
++      .default([]),
++  })
++  .strict()
++  .superRefine((scene, ctx) => {
++    const actors = new Set(scene.actors.map((a) => a.id)),
++      props = new Map(scene.props.map((p) => [p.id, p.kind]));
++    const issue = (message: string) =>
++      ctx.addIssue({ code: z.ZodIssueCode.custom, message });
++    if (
++      actors.size !== scene.actors.length ||
++      props.size !== scene.props.length ||
++      [...actors].some((a) => props.has(a))
++    )
++      issue("ACTING_DUPLICATE_ID");
++    const voiceOwners = scene.comicana?.voices?.map((v) => v.character) ?? [];
++    if (
++      new Set(voiceOwners).size !== voiceOwners.length ||
++      voiceOwners.some((id) => !actors.has(id))
++    )
++      issue("COMICANA_VOICE_OWNER_INVALID");
++    if (scene.apparatus?.layout === "workbench") {
++      if (
++        scene.actors.length !== 3 ||
++        scene.apparatus.controls.some((c) => !actors.has(c.actor)) ||
++        scene.actors.some(
++          (a, i) =>
++            scene.apparatus!.controls.find((c) => c.actor === a.id)?.role !==
++            ["before", "change", "after"][i],
++        )
++      )
++        issue("WORKBENCH_CAST_REQUIRED");
++      if (
++        scene.actions ||
++        scene.staging ||
++        scene.props.length ||
++        scene.comicana?.echo ||
++        scene.actors.some(
++          (a) =>
++            a.posture !== "stand" ||
++            a.gesture !== "rest" ||
++            a.gaze !== "forward" ||
++            a.rig ||
++            a.motion ||
++            a.target ||
++            a.prop,
++        )
++      )
++        issue("WORKBENCH_CONTACT_CONFIGURATION");
++    }
++    if (scene.actions) {
++      validateTrajectoryScene(scene, issue);
++      return;
++    }
++    if (scene.props.some((p) => p.at || p.kind !== "box"))
++      issue("ACTING_PROP_REQUIRES_ACTIONS");
++    if (scene.staging) issue("ACTION_STAGING_REQUIRES_ACTIONS");
++    const held = new Set<string>();
++    for (const actor of scene.actors) {
++      validateActorCapability(actor, issue);
++      validateTarget(actor, scene.actors, issue);
++      validateHeldProp(actor, props, held, issue);
++    }
++    for (const prop of scene.props)
++      if (!held.has(prop.id)) issue("ACTING_UNOWNED_PROP:" + prop.id);
++  });
++export type ActingScene = z.infer<typeof ActingSceneSchema>;
++export type ActingActor = z.infer<typeof ActingActorSchema>;
++/** Same catalog is supplied to language authoring and validated at every lowering. */
++export const ACTING_AUTHORING_GUIDE = [
++  JSON.stringify(COMICANA_CONTRACT),
++  "Set composition: target-v1 for deterministic target staging and readability admission. A TARGET_COMPOSITION_REFUSED result requires an authored revision; never silently change thresholds or split the panel.",
++  "Preserve visible acting as an acting object (version acting/1), not only visualIntent prose.",
++  "Each actor: id, posture, gesture, gaze; point/reach require an adjacent target actor id; carry requires prop id of a declared box.",
++  "Actors are ordered left-to-right. Declare every target in actors. Sitting includes a stool; gaze down is independent of emotion.",
++  "Unsupported combinations must be reported, never changed to rest. New drawings are visual-review candidates.",
++  "rig gives optional headTilt, leftArm, rightArm in degrees. Positive headTilt is clockwise; positive arm lifts outward. motion supplies durationMs, mode once or ping-pong, from and to rig poses. Do not animate arms while carrying or targeting; use quackster cup for relaxed outward open palms and loose bell sleeves, with both arms movable from -8 to +8 degrees. These ranges are candidates, not approved animation.",
++  "For new transitions between existing SVG drawings, discover /api/visual-vocabulary/stroke-contract or dt rig-stroke-correspondence. Match source/target paths, inspect and correct seeds, then compile a candidate transition. This is an asset-authoring operation; do not invent a strokeTransition field in acting/1. Registered rig motion and action trajectories remain the episode controls.",
++  "For depth authoring use /api/visual-vocabulary/depth-contract or dt rig-depth-plan. sparse-depth/1 names native regions, equal pairs and behind pairs [rear,front]. It rejects contradictions. Rig assets consume solved order; do not invent a depth field in acting/1. Split a region when different parts require conflicting local order. Depth cannot repair a region containing duplicate artwork from another layer.",
++  "All three actors share action hand selection, closure validation, staging and depth composition. Discover castPipeline in /api/visual-vocabulary/acting-contract. Action depth is support < bodies < palms < props < fingers. Mator links remain rigid; its fingers and Quackster fingers use bounded ARAP. Prof Rod retains its articulated five-digit family. FTP-SC is an authoring tool for distinct drawings, not a runtime requirement for every motion. Native painter order is preserved; arbitrary interleaved actor occlusion is not inferred.",
++  "Paper texture is attached in asset-local coordinates before motion. Discover /api/visual-vocabulary/texture-contract or dt rig-texture-map for TexToons UV transport and exposed-region extrapolation. Supply one semantic region per request, using reference-frame UVs; do not randomize texture per frame, invent texture fields in acting/1, or inflate cardboard into rounded surfaces.",
++  ACTION_GUIDE,
++  JSON.stringify(RIG_MOTION_CATALOG),
++  JSON.stringify(ACTING_CAPABILITIES),
++].join("\n");
++export function actingJsonSchema(): Record<string, unknown> {
++  const string = { type: "string" };
++  return {
++    type: "object",
++    additionalProperties: false,
++    required: ["version", "actors", "props"],
++    properties: {
++      version: { const: "acting/1", type: "string" },
++      composition: { const: "target-v1", type: "string" },
++      comicana: comicanaPresentationJsonSchema(),
++      apparatus: teachingApparatusJsonSchema(),
++      actors: {
++        type: "array",
++        minItems: 1,
++        maxItems: 3,
++        items: {
++          type: "object",
++          additionalProperties: false,
++          required: ["id", "posture", "gesture", "gaze"],
++          properties: {
++            id: { type: "string", enum: Object.keys(ACTING_CAPABILITIES) },
++            posture: { type: "string", enum: ["stand", "sit", "lean"] },
++            gesture: {
++              type: "string",
++              enum: ["rest", "point", "reach", "carry", "cup"],
++            },
++            gaze: { type: "string", enum: ["forward", "down"] },
++            rig: rigJsonSchema(),
++            motion: {
++              type: "object",
++              additionalProperties: false,
++              required: ["durationMs", "mode", "from", "to"],
++              properties: {
++                durationMs: { type: "integer", minimum: 100, maximum: 30000 },
++                mode: { type: "string", enum: ["once", "ping-pong"] },
++                from: rigJsonSchema(),
++                to: rigJsonSchema(),
++              },
++            },
++            target: string,
++            prop: string,
++          },
++        },
++      },
++      staging: stagingJsonSchema(),
++      actions: {
++        type: "array",
++        minItems: 1,
++        maxItems: 20,
++        items: {
++          type: "object",
++          additionalProperties: false,
++          required: ["kind", "actor", "prop", "durationMs"],
++          properties: {
++            kind: {
++              type: "string",
++              enum: ["pick-up", "grip", "hand-over", "open", "push", "release"],
++            },
++            actor: { type: "string", enum: ["quackster", "profrod", "mator"] },
++            prop: string,
++            durationMs: { type: "integer", minimum: 600, maximum: 10000 },
++            to: actionPointJsonSchema(),
++            receiver: {
++              type: "string",
++              enum: ["quackster", "profrod", "mator"],
++            },
++          },
++        },
++      },
++      props: {
++        type: "array",
++        maxItems: 6,
++        items: {
++          type: "object",
++          additionalProperties: false,
++          required: ["id", "kind"],
++          properties: {
++            id: string,
++            kind: { type: "string", enum: ["box", "document"] },
++            at: actionPointJsonSchema(),
++          },
++        },
++      },
++    },
++  };
++}
++export function actingForCast(
++  raw: unknown,
++  cast: readonly string[],
++): ActingScene | undefined {
++  if (raw === undefined) return undefined;
++  const scene = ActingSceneSchema.parse(raw);
++  if (scene.actors.some((a) => !cast.includes(a.id)))
++    throw Error("ACTING_ACTOR_OUTSIDE_CAST");
++  return scene;
++}
++
++type Issue = (message: string) => void;
++function validateActorCapability(a: ActingActor, issue: Issue) {
++  const cap = ACTING_CAPABILITIES[a.id];
++  for (const pose of [
++    a.rig ?? {},
++    { ...a.rig, ...a.motion?.from },
++    { ...a.rig, ...a.motion?.to },
++  ])
++    for (const message of rigPoseIssues(a.id, a.gesture, pose)) issue(message);
++  if (
++    !(cap.postures as readonly string[]).includes(a.posture) ||
++    !(cap.gestures as readonly string[]).includes(a.gesture) ||
++    !(cap.gazes as readonly string[]).includes(a.gaze)
++  )
++    issue("ACTING_CAPABILITY_UNAVAILABLE:" + a.id);
++  if (a.posture === "sit" && a.gesture !== "rest")
++    issue("ACTING_SEATED_GESTURE_UNAVAILABLE");
++}
++function validateTarget(a: ActingActor, actors: ActingActor[], issue: Issue) {
++  const index = actors.findIndex((other) => other.id === a.target);
++  if (a.gesture === "point" || a.gesture === "reach") {
++    if (!a.target || a.target === a.id || index < 0)
++      issue("ACTING_TARGET_MISSING:" + a.id);
++    if (index >= 0 && Math.abs(index - actors.indexOf(a)) > 1)
++      issue("ACTING_TARGET_OCCLUDED");
++  } else if (a.target) issue("ACTING_UNUSED_TARGET:" + a.id);
++}
++function validateHeldProp(
++  a: ActingActor,
++  props: Map<string, string>,
++  held: Set<string>,
++  issue: Issue,
++) {
++  if (a.gesture === "carry") {
++    if (!a.prop || props.get(a.prop) !== "box")
++      issue("ACTING_CARRY_REQUIRES_BOX");
++    if (a.prop && held.has(a.prop)) issue("ACTING_PROP_HAS_TWO_OWNERS");
++    if (a.prop) held.add(a.prop);
++  } else if (a.prop) issue("ACTING_UNUSED_PROP:" + a.id);
++}
++
++function rigJsonSchema() {
++  return {
++    type: "object",
++    additionalProperties: false,
++    properties: {
++      headTilt: { type: "number", minimum: -8, maximum: 8 },
++      leftArm: { type: "number", minimum: -25, maximum: 25 },
++      rightArm: { type: "number", minimum: -25, maximum: 25 },
++    },
++  };
++}
++
++export { RIG_MOTION_CATALOG };
++
++function actionPointJsonSchema() {
++  return {
++    type: "object",
++    additionalProperties: false,
++    required: ["x", "y"],
++    properties: {
++      x: { type: "number", minimum: -4000, maximum: 4000 },
++      y: { type: "number", minimum: -1000, maximum: 4000 },
++    },
++  };
++}
++
++function validateTrajectoryScene(
++  scene: {
++    staging?: ActionStaging;
++    actors: ActingActor[];
++    props: {
++      id: string;
++      kind: "box" | "document";
++      at?: { x: number; y: number };
++    }[];
++    actions?: z.infer<typeof ActionStepSchema>[];
++  },
++  issue: Issue,
++) {
++  if (!scene.actions) return;
++  if (scene.props.length !== 1) issue("ACTION_STAGE_REQUIRES_ONE_PROP");
++  if (scene.actions.reduce((sum, s) => sum + s.durationMs, 0) > 60000)
++    issue("ACTION_SEQUENCE_TOO_LONG");
++  if (
++    scene.actors.some(
++      (a) =>
++        !["quackster", "profrod", "mator"].includes(a.id) ||
++        a.posture !== "stand" ||
++        a.gesture !== "rest" ||
++        a.gaze !== "forward" ||
++        a.rig ||
++        a.motion ||
++        a.target ||
++        a.prop,
++    )
++  )
++    issue("ACTION_ACTOR_CONFIGURATION_UNAVAILABLE");
++  if (scene.staging && scene.actors.some((a) => !scene.staging!.actors[a.id]))
++    issue("ACTION_PLACEMENT_MISSING");
++  if (scene.props.some((p) => !p.at)) issue("ACTION_PROP_POSITION_REQUIRED");
++  else {
++    const errors = validateActionSequence(
++      scene.props as ActionProp[],
++      scene.actions,
++      scene.actors.map((a) => a.id),
++      resolveActionStage(scene.staging),
++    );
++    errors.forEach(issue);
++    if (errors.length) return;
++  }
++  validateStagedReach(scene, issue);
++}
++function validateStagedReach(
++  scene: Parameters<typeof validateTrajectoryScene>[0],
++  issue: Issue,
++) {
++  if (!scene.actions) return;
++  if (scene.props.every((p) => p.at)) {
++    const stage = resolveActionStage(scene.staging),
++      total = scene.actions.reduce((n, s) => n + s.durationMs, 0);
++    for (let t = 0; t <= total; t += 100) {
++      const frame = sampleActionSequence(
++        scene.props as ActionProp[],
++        scene.actions,
++        t,
++        stage,
++      );
++      for (const a of scene.actors) {
++        const error = reachIssue(a.id, frame.hands[a.id].point, stage);
++        if (error) {
++          issue(error);
++          return;
++        }
++      }
++    }
++  }
++}
+diff --git a/packages/episode-ir/src/scene-cues.ts b/packages/episode-ir/src/scene-cues.ts
+new file mode 100644
+index 00000000..26ac6dfa
+--- /dev/null
++++ b/packages/episode-ir/src/scene-cues.ts
+@@ -0,0 +1,230 @@
++import { z } from "zod";
++export const COMICANA_MARKS = [
++  "emanata",
++  "plewds",
++  "squeans",
++  "spurl",
++  "agitrons",
++  "hites",
++  "briffits",
++  "direct-a-tron",
++  "swalloop",
++  "whitope",
++  "waftarom",
++  "indotherm",
++  "solrads",
++  "lapsebeams",
++  "neoflect",
++  "lucaflect",
++  "vites",
++  "dites",
++  "idea",
++  "sleep",
++  "hearts",
++  "nittles",
++  "jarns",
++  "quimps",
++  "grawlix",
++] as const;
++
++export const COMICANA_BORDERS = [
++  "ordinary",
++  "memory",
++  "dream",
++  "meanwhile",
++  "impact",
++  "open",
++] as const;
++export const COMICANA_FRAMES = [
++  "none",
++  "thought",
++  "electronic",
++  "cold",
++] as const;
++export const COMICANA_VOICES = ["electronic", "cold", "boom"] as const;
++const character = z.enum(["profrod", "mator", "quackster"]);
++export const ComicanaPresentationSchema = z
++  .object({
++    border: z.enum(COMICANA_BORDERS).optional(),
++    echo: z
++      .object({
++        direction: z.enum(["left", "right"]),
++        distance: z.number().finite().min(0.005).max(0.04),
++        count: z.number().int().min(1).max(3),
++      })
++      .strict()
++      .optional(),
++    voices: z
++      .array(
++        z
++          .object({
++            character,
++            treatment: z.enum(COMICANA_VOICES),
++            intensity: z.number().min(0).max(1).optional(),
++          })
++          .strict(),
++      )
++      .max(3)
++      .optional(),
++  })
++  .strict();
++export type ComicanaPresentation = z.infer<typeof ComicanaPresentationSchema>;
++export const SceneCueSchema = z
++  .object({
++    character,
++    mark: z.enum(COMICANA_MARKS),
++    anchor: z.enum(["head", "left-hand", "right-hand", "prop"]),
++    prop: z
++      .string()
++      .regex(/^[a-z][a-z0-9-]{0,79}$/)
++      .optional(),
++    side: z.enum(["left", "right", "above", "auto", "on"]),
++    frame: z.enum(COMICANA_FRAMES).optional(),
++    emphasis: z.enum(["subtle", "normal", "strong"]).optional(),
++    timing: z
++      .object({
++        startMs: z.number().finite().nonnegative(),
++        durationMs: z.number().finite().positive(),
++        cycles: z.number().int().min(1).max(8).optional(),
++      })
++      .strict()
++      .optional(),
++    motion: z.enum(["still", "pulse", "shake", "rise", "orbit"]).optional(),
++  })
++  .strict()
++  .superRefine((cue, ctx) => {
++    if ((cue.anchor === "prop") !== Boolean(cue.prop))
++      ctx.addIssue({
++        code: "custom",
++        message: "COMICANA_PROP_ANCHOR_REQUIRES_PROP",
++      });
++    if (
++      cue.side === "on" &&
++      (cue.anchor !== "prop" ||
++        (cue.frame !== undefined && cue.frame !== "none") ||
++        !["neoflect", "lucaflect", "vites", "dites"].includes(cue.mark))
++    )
++      ctx.addIssue({
++        code: "custom",
++        message: "COMICANA_SURFACE_MARK_REQUIRES_PROP",
++      });
++    if (cue.motion && cue.motion !== "still" && !cue.timing)
++      ctx.addIssue({
++        code: "custom",
++        message: "COMICANA_MOTION_REQUIRES_TIMING",
++      });
++  });
++export const ActingCuesSchema = z.array(SceneCueSchema).max(4);
++export type SceneCue = z.infer<typeof SceneCueSchema>;
++const enumSchema = (values: readonly string[]) => ({
++  type: "string",
++  enum: [...values],
++});
++const objectSchema = (
++  properties: Record<string, unknown>,
++  required: string[],
++) => ({ type: "object", additionalProperties: false, properties, required });
++export const actingCuesJsonSchema = () => ({
++  type: "array",
++  maxItems: 4,
++  items: objectSchema(
++    {
++      character: enumSchema(["profrod", "mator", "quackster"]),
++      mark: enumSchema(COMICANA_MARKS),
++      anchor: enumSchema(["head", "left-hand", "right-hand", "prop"]),
++      prop: { type: "string", pattern: "^[a-z][a-z0-9-]{0,79}$" },
++      side: enumSchema(["left", "right", "above", "auto", "on"]),
++      frame: enumSchema(COMICANA_FRAMES),
++      emphasis: enumSchema(["subtle", "normal", "strong"]),
++      motion: enumSchema(["still", "pulse", "shake", "rise", "orbit"]),
++      timing: objectSchema(
++        {
++          startMs: { type: "number", minimum: 0 },
++          durationMs: { type: "number", exclusiveMinimum: 0 },
++          cycles: { type: "integer", minimum: 1, maximum: 8 },
++        },
++        ["startMs", "durationMs"],
++      ),
++    },
++    ["character", "mark", "anchor", "side"],
++  ),
++});
++export const comicanaPresentationJsonSchema = () =>
++  objectSchema(
++    {
++      border: enumSchema(COMICANA_BORDERS),
++      echo: objectSchema(
++        {
++          direction: enumSchema(["left", "right"]),
++          distance: { type: "number", minimum: 0.005, maximum: 0.04 },
++          count: { type: "integer", minimum: 1, maximum: 3 },
++        },
++        ["direction", "distance", "count"],
++      ),
++      voices: {
++        type: "array",
++        maxItems: 3,
++        items: objectSchema(
++          {
++            character: enumSchema(["profrod", "mator", "quackster"]),
++            treatment: enumSchema(COMICANA_VOICES),
++            intensity: { type: "number", minimum: 0, maximum: 1 },
++          },
++          ["character", "treatment"],
++        ),
++      },
++    },
++    [],
++  );
++export type ComicanaVoice = NonNullable<ComicanaPresentation["voices"]>[number];
++export const COMICANA_CATALOG = {
++  emanata: "Reaction or emphasis",
++  plewds: "Distress droplets; never infer organic sweat for Mator",
++  squeans: "Dizziness after a surprise or bump",
++  spurl: "Confusion",
++  agitrons: "Shaking or agitation",
++  hites: "Horizontal speed",
++  briffits: "Dust after departure",
++  "direct-a-tron": "Travel or intended direction",
++  swalloop: "Swing arc",
++  whitope: "Turn or reversed swing",
++  waftarom: "Aroma",
++  indotherm: "Heat",
++  solrads: "Sunlight",
++  lapsebeams: "Time passing",
++  neoflect: "Newness or sparkle",
++  lucaflect: "Surface glint",
++  vites: "Vertical shine",
++  dites: "Diagonal glass reflection",
++  idea: "A realization",
++  sleep: "Sleep",
++  hearts: "Affection",
++  nittles: "Star-shaped frustration",
++  jarns: "Spiral frustration",
++  quimps: "Planet-like frustration",
++  grawlix: "Family-friendly symbolic frustration",
++} satisfies Record<(typeof COMICANA_MARKS)[number], string>;
++export const COMICANA_CONTRACT = {
++  version: "comicana/1",
++  marks: COMICANA_CATALOG,
++  borders: COMICANA_BORDERS,
++  pictorialFrames: COMICANA_FRAMES,
++  voices: COMICANA_VOICES,
++  authoring:
++    "actingCues owns source-attached marks; acting.comicana owns border and voice treatments. Prop cues require a rendered prop. Timing uses the shared scene clock in milliseconds. Static output must select an active actingTimeMs. Use auto placement unless a side carries meaning; refusal requires revision.",
++  existingMechanisms: {
++    faces: "Native rig expressions and character signs",
++    sound: "sfxText and ambient dialogue",
++    blurgit:
++      "acting.comicana.echo repeats the whole contacted cast group; visualBeat.props.echo repeats an isolated prop; both use actual subject ink",
++    surfaces: "visualBeat.props.texture and silhouette",
++    body: "Canonical rigging and approved pose vocabulary",
++  },
++  rules: [
++    "No random frame state",
++    "No invented effects without a visible source",
++    "No automatic organic effects on Mator",
++    "No silent disappearance of a device that cannot fit",
++    "Production font metrics remain required for typography approval",
++  ],
++};
+diff --git a/packages/episode-ir/src/teaching-apparatus.ts b/packages/episode-ir/src/teaching-apparatus.ts
+new file mode 100644
+index 00000000..df4df5ca
+--- /dev/null
++++ b/packages/episode-ir/src/teaching-apparatus.ts
+@@ -0,0 +1,462 @@
++import { z } from "zod";
++const APPARATUS_VERSION = "teaching-apparatus/1";
++const label = z.string().trim().min(1).max(64);
++const finite = z.number().finite();
++const point = z.tuple([finite, finite]);
++const series = z
++  .object({ label, points: z.array(point).min(1).max(32) })
++  .strict();
++const widgetBase = { id: z.string().regex(/^[a-z][a-z0-9-]*$/), label };
++export const TeachingWidgetSchema = z.discriminatedUnion("kind", [
++  z
++    .object({
++      ...widgetBase,
++      kind: z.literal("table"),
++      columns: z.array(label).min(1).max(6),
++      rows: z.array(z.array(label).min(1).max(6)).min(1).max(8),
++    })
++    .strict(),
++  z
++    .object({
++      ...widgetBase,
++      kind: z.literal("cards"),
++      items: z.array(label).min(1).max(8),
++    })
++    .strict(),
++  z
++    .object({
++      ...widgetBase,
++      kind: z.literal("bars"),
++      items: z
++        .array(z.object({ label, value: finite }).strict())
++        .min(1)
++        .max(8),
++      domain: z.tuple([finite, finite]),
++    })
++    .strict(),
++  z
++    .object({
++      ...widgetBase,
++      kind: z.literal("gauge"),
++      value: finite,
++      domain: z.tuple([finite, finite]),
++    })
++    .strict(),
++  z
++    .object({
++      ...widgetBase,
++      kind: z.literal("intervals"),
++      domain: z.tuple([finite, finite]),
++      target: finite,
++      items: z
++        .array(z.object({ label, low: finite, high: finite }).strict())
++        .min(1)
++        .max(8),
++    })
++    .strict(),
++  z
++    .object({
++      ...widgetBase,
++      kind: z.literal("plot"),
++      domainX: z.tuple([finite, finite]),
++      domainY: z.tuple([finite, finite]),
++      series: z.array(series).min(1).max(4),
++    })
++    .strict(),
++  z
++    .object({
++      ...widgetBase,
++      kind: z.literal("graph"),
++      nodes: z
++        .array(
++          z
++            .object({
++              id: label,
++              label,
++              x: z.number().min(0).max(1),
++              y: z.number().min(0).max(1),
++            })
++            .strict(),
++        )
++        .min(2)
++        .max(12),
++      edges: z
++        .array(
++          z
++            .object({ from: label, to: label, label: label.optional() })
++            .strict(),
++        )
++        .min(1)
++        .max(18),
++    })
++    .strict(),
++]);
++const TeachingApparatusBaseSchema = z
++  .object({
++    version: z.literal(APPARATUS_VERSION),
++    id: z.string().regex(/^[a-z][a-z0-9-]*$/),
++    // All states stay visible in static and moving outputs. Timelines never erase evidence.
++    states: z.tuple([
++      z
++        .object({
++          role: z.literal("before"),
++          label,
++          widgets: z.array(TeachingWidgetSchema).min(1).max(2),
++        })
++        .strict(),
++      z
++        .object({
++          role: z.literal("change"),
++          label,
++          widgets: z.array(TeachingWidgetSchema).min(1).max(2),
++        })
++        .strict(),
++      z
++        .object({
++          role: z.literal("after"),
++          label,
++          widgets: z.array(TeachingWidgetSchema).min(1).max(2),
++        })
++        .strict(),
++    ]),
++    selector: z
++      .object({
++        beforeColumn: z.number().int().min(1).max(5),
++        afterColumn: z.number().int().min(1).max(5),
++      })
++      .strict()
++      .optional(),
++    layout: z.enum(["band", "workbench"]).default("band"),
++    controls: z
++      .array(
++        z
++          .object({
++            actor: z.enum(["mator", "quackster", "profrod"]),
++            role: z.enum(["before", "change", "after"]),
++            label: z.string().min(1).max(16),
++            position: z.enum(["before", "after"]),
++          })
++          .strict(),
++      )
++      .max(3)
++      .default([]),
++    heightFraction: z.number().min(0.3).max(0.6).default(0.45),
++  })
++  .strict();
++type ApparatusFields = z.infer<typeof TeachingApparatusBaseSchema>;
++type Issue = (message: string) => void;
++
++export const TeachingApparatusSchema =
++  TeachingApparatusBaseSchema.superRefine(validateApparatus);
++
++function addIssue(
++  ctx: z.RefinementCtx,
++  message: string,
++  path?: (string | number)[],
++) {
++  ctx.addIssue({
++    code: z.ZodIssueCode.custom,
++    ...(path ? { path } : {}),
++    message,
++  });
++}
++function validateApparatus(a: ApparatusFields, ctx: z.RefinementCtx): void {
++  validateWorkbench(a, ctx);
++  validateDomains(a, ctx);
++  for (const [si, state] of a.states.entries())
++    for (const [wi, widget] of state.widgets.entries())
++      validateWidget(widget, (message) =>
++        addIssue(ctx, message, ["states", si, "widgets", wi]),
++      );
++}
++function validateWorkbench(a: ApparatusFields, ctx: z.RefinementCtx): void {
++  if (a.layout !== "workbench") {
++    if (a.controls.length || a.selector)
++      addIssue(ctx, "APPARATUS_CONTROLS_REQUIRE_WORKBENCH");
++    return;
++  }
++  if (
++    a.controls.length !== 3 ||
++    new Set(a.controls.map((c) => c.actor)).size !== 3 ||
++    new Set(a.controls.map((c) => c.role)).size !== 3
++  )
++    addIssue(ctx, "APPARATUS_CONTROL_OWNERSHIP");
++  validateWorkbenchWidgets(a, ctx);
++  validateSelector(a, ctx);
++  validateControlLabels(a, ctx);
++}
++function validateWorkbenchWidgets(
++  a: ApparatusFields,
++  ctx: z.RefinementCtx,
++): void {
++  if (
++    a.states.some((s) => s.widgets.length !== 1) ||
++    a.states[0].widgets[0].kind !== "table" ||
++    a.states[2].widgets[0].kind !== "table" ||
++    a.states[1].widgets[0].kind !== "cards" ||
++    a.states[1].widgets[0].items.length !== 1
++  )
++    addIssue(ctx, "WORKBENCH_REQUIRES_TABLE_CARD_TABLE");
++}
++function validateSelector(a: ApparatusFields, ctx: z.RefinementCtx): void {
++  const input = a.states[0].widgets[0],
++    output = a.states[2].widgets[0];
++  if (
++    !a.selector ||
++    !input ||
++    !output ||
++    input.kind !== "table" ||
++    output.kind !== "table" ||
++    a.selector.beforeColumn >= input.columns.length ||
++    a.selector.afterColumn >= output.columns.length ||
++    new Set(input.rows.map((r) => r[0])).size !== input.rows.length ||
++    JSON.stringify(input.rows.map((r) => r[0])) !==
++      JSON.stringify(output.rows.map((r) => r[0]))
++  )
++    addIssue(ctx, "WORKBENCH_SELECTOR_BINDING");
++}
++function validateControlLabels(a: ApparatusFields, ctx: z.RefinementCtx): void {
++  for (const control of a.controls) {
++    if (control.role !== "change" && control.position !== "after")
++      addIssue(ctx, "WORKBENCH_RETAINED_EVIDENCE_MUST_BE_LOADED");
++    const state = a.states.find((s) => s.role === control.role);
++    const widget = state?.widgets[0];
++    if (
++      !state ||
++      !widget ||
++      control.label !== widget.label ||
++      state.label !== control.label
++    )
++      addIssue(ctx, "WORKBENCH_CONTROL_LABEL_BINDING");
++  }
++}
++function domainIdentity(widget: TeachingWidget): string | undefined {
++  if (widget.kind === "plot")
++    return JSON.stringify([widget.domainX, widget.domainY]);
++  if ("domain" in widget) return JSON.stringify(widget.domain);
++}
++function validateDomains(a: ApparatusFields, ctx: z.RefinementCtx): void {
++  const domainsByWidget = new Map<string, string>();
++  for (const [si, state] of a.states.entries()) {
++    if (new Set(state.widgets.map((w) => w.id)).size !== state.widgets.length)
++      addIssue(ctx, "APPARATUS_DUPLICATE_WIDGET", ["states", si]);
++    for (const widget of state.widgets) {
++      const value = domainIdentity(widget);
++      if (value === undefined) continue;
++      const key = widget.kind + ":" + widget.id;
++      if (domainsByWidget.has(key) && domainsByWidget.get(key) !== value)
++        addIssue(ctx, "APPARATUS_INCONSISTENT_SCALE", ["states", si]);
++      domainsByWidget.set(key, value);
++    }
++  }
++}
++function widgetDomains(widget: TeachingWidget): (readonly [number, number])[] {
++  if (widget.kind === "plot") return [widget.domainX, widget.domainY];
++  return "domain" in widget ? [widget.domain] : [];
++}
++function validateWidget(widget: TeachingWidget, fail: Issue): void {
++  if (
++    widget.kind === "table" &&
++    widget.rows.some((r) => r.length !== widget.columns.length)
++  )
++    fail("APPARATUS_RAGGED_TABLE");
++  if (widgetDomains(widget).some(([a, b]) => a >= b))
++    fail("APPARATUS_DOMAIN_ORDER");
++  const issue = widgetValueIssue(widget);
++  if (issue) fail(issue);
++}
++function widgetValueIssue(widget: TeachingWidget): string | undefined {
++  switch (widget.kind) {
++    case "gauge":
++      return gaugeIssue(widget);
++    case "bars":
++      return barsIssue(widget);
++    case "intervals":
++      return intervalsIssue(widget);
++    case "plot":
++      return plotIssue(widget);
++    case "graph":
++      return graphIssue(widget);
++    default:
++      return undefined;
++  }
++}
++function gaugeIssue(
++  w: Extract<TeachingWidget, { kind: "gauge" }>,
++): string | undefined {
++  if (w.value < w.domain[0] || w.value > w.domain[1])
++    return "APPARATUS_VALUE_OUTSIDE";
++}
++function barsIssue(
++  w: Extract<TeachingWidget, { kind: "bars" }>,
++): string | undefined {
++  if (
++    w.domain[0] > 0 ||
++    w.domain[1] < 0 ||
++    w.items.some((i) => i.value < w.domain[0] || i.value > w.domain[1])
++  )
++    return "APPARATUS_VALUE_OUTSIDE";
++}
++function intervalsIssue(
++  w: Extract<TeachingWidget, { kind: "intervals" }>,
++): string | undefined {
++  if (
++    w.target < w.domain[0] ||
++    w.target > w.domain[1] ||
++    w.items.some(
++      (i) => i.low > i.high || i.low < w.domain[0] || i.high > w.domain[1],
++    )
++  )
++    return "APPARATUS_INTERVAL_OUTSIDE";
++}
++function plotIssue(
++  w: Extract<TeachingWidget, { kind: "plot" }>,
++): string | undefined {
++  if (
++    w.series.some((series) =>
++      series.points.some(
++        ([x, y]) =>
++          x < w.domainX[0] ||
++          x > w.domainX[1] ||
++          y < w.domainY[0] ||
++          y > w.domainY[1],
++      ),
++    )
++  )
++    return "APPARATUS_POINT_OUTSIDE";
++}
++function graphIssue(
++  w: Extract<TeachingWidget, { kind: "graph" }>,
++): string | undefined {
++  const ids = new Set(w.nodes.map((n) => n.id));
++  if (
++    ids.size !== w.nodes.length ||
++    w.edges.some((edge) => !ids.has(edge.from) || !ids.has(edge.to))
++  )
++    return "APPARATUS_GRAPH_REFERENCE";
++}
++export type TeachingWidget = z.infer<typeof TeachingWidgetSchema>;
++export type TeachingApparatus = z.infer<typeof TeachingApparatusSchema>;
++export const TEACHING_APPARATUS_CONTRACT = {
++  version: APPARATUS_VERSION,
++  sourceField: "acting.apparatus",
++  kinds: ["cards", "table", "bars", "gauge", "intervals", "plot", "graph"],
++  states: ["before", "change", "after"],
++  rendering:
++    "All three states remain visible. Values are authored, never invented or computed from prose.",
++  space:
++    "Band reserves space above cast. Workbench places cast behind the retained table/card/table board, hands on controls; labels keep 12px phone floor. Same planner in comics and episodes.",
++  contacts:
++    "Band is a protected surface. Workbench supports three native cast-operated two-position controls bound to retained before/change/after widgets; controls are not box/document props.",
++  math: "Short data labels only. Long equations remain on existing typed equation surfaces; do not put TeX source into labels.",
++  guide: "docs/PROFROD_PRIMITIVES.md",
++} as const;
++/** Complete structural JSON schema for harnesses. Cross-field math/reference checks
++ * remain authoritative in TeachingApparatusSchema. */
++export function teachingApparatusJsonSchema() {
++  const str = { type: "string", minLength: 1, maxLength: 64 },
++    num = { type: "number" },
++    id = { type: "string", pattern: "^[a-z][a-z0-9-]*$" };
++  const obj = (
++    properties: Record<string, unknown>,
++    required = Object.keys(properties),
++  ) => ({ type: "object", additionalProperties: false, properties, required });
++  const arr = (items: unknown, minItems: number, maxItems: number) => ({
++    type: "array",
++    items,
++    minItems,
++    maxItems,
++  });
++  const pair = arr(num, 2, 2),
++    base = { id, label: str };
++  const widgets = [
++    obj({
++      ...base,
++      kind: { const: "table" },
++      columns: arr(str, 1, 6),
++      rows: arr(arr(str, 1, 6), 1, 8),
++    }),
++    obj({ ...base, kind: { const: "cards" }, items: arr(str, 1, 8) }),
++    obj({
++      ...base,
++      kind: { const: "bars" },
++      items: arr(obj({ label: str, value: num }), 1, 8),
++      domain: pair,
++    }),
++    obj({ ...base, kind: { const: "gauge" }, value: num, domain: pair }),
++    obj({
++      ...base,
++      kind: { const: "intervals" },
++      domain: pair,
++      target: num,
++      items: arr(obj({ label: str, low: num, high: num }), 1, 8),
++    }),
++    obj({
++      ...base,
++      kind: { const: "plot" },
++      domainX: pair,
++      domainY: pair,
++      series: arr(obj({ label: str, points: arr(pair, 1, 32) }), 1, 4),
++    }),
++    obj({
++      ...base,
++      kind: { const: "graph" },
++      nodes: arr(
++        obj({
++          id: str,
++          label: str,
++          x: { type: "number", minimum: 0, maximum: 1 },
++          y: { type: "number", minimum: 0, maximum: 1 },
++        }),
++        2,
++        12,
++      ),
++      edges: arr(
++        obj({ from: str, to: str, label: str }, ["from", "to"]),
++        1,
++        18,
++      ),
++    }),
++  ];
++  return obj(
++    {
++      version: { const: APPARATUS_VERSION },
++      id,
++      selector: obj({
++        beforeColumn: { type: "integer", minimum: 1, maximum: 5 },
++        afterColumn: { type: "integer", minimum: 1, maximum: 5 },
++      }),
++      layout: { type: "string", enum: ["band", "workbench"] },
++      controls: arr(
++        obj({
++          actor: { enum: ["mator", "quackster", "profrod"] },
++          role: { enum: ["before", "change", "after"] },
++          label: { type: "string", minLength: 1, maxLength: 16 },
++          position: { enum: ["before", "after"] },
++        }),
++        0,
++        3,
++      ),
++      heightFraction: {
++        type: "number",
++        minimum: 0.3,
++        maximum: 0.6,
++        default: 0.45,
++      },
++      states: {
++        type: "array",
++        minItems: 3,
++        maxItems: 3,
++        items: ["before", "change", "after"].map((role) =>
++          obj({
++            role: { const: role },
++            label: str,
++            widgets: arr({ oneOf: widgets }, 1, 2),
++          }),
++        ),
++        additionalItems: false,
++      },
++    },
++    ["version", "id", "states"],
++  );
++}
+diff --git a/packages/episode-ir/tests/acting-source-contract.test.ts b/packages/episode-ir/tests/acting-source-contract.test.ts
+new file mode 100644
+index 00000000..3d901416
+--- /dev/null
++++ b/packages/episode-ir/tests/acting-source-contract.test.ts
+@@ -0,0 +1,300 @@
++import { describe, expect, it } from "vitest";
++import { ActingSceneSchema, actingForCast } from "../src/acting";
++import { TeachingApparatusSchema } from "../src/teaching-apparatus";
++
++const base = {
++  version: "acting/1",
++  actors: [{ id: "mator" }],
++};
++const trajectory = {
++  ...base,
++  props: [{ id: "card", kind: "document", at: { x: 1050, y: 500 } }],
++  actions: [{ kind: "grip", actor: "mator", prop: "card", durationMs: 1000 }],
++};
++function issues(input: unknown): string[] {
++  const result = ActingSceneSchema.safeParse(input);
++  return result.success
++    ? []
++    : result.error.issues.map((issue) => issue.message);
++}
++
++describe("restored acting IR source admission", () => {
++  it("normalizes supported source while refusing silent unknown-field stripping", () => {
++    const parsed = ActingSceneSchema.parse(base);
++    expect(parsed.actors[0]).toEqual({
++      id: "mator",
++      posture: "stand",
++      gesture: "rest",
++      gaze: "forward",
++    });
++    expect(parsed.props).toEqual([]);
++    expect(
++      ActingSceneSchema.safeParse({ ...base, inventedActor: "lucy" }).success,
++    ).toBe(false);
++  });
++
++  it("rejects duplicate or overlapping actor/prop identities", () => {
++    expect(
++      issues({ ...base, actors: [{ id: "mator" }, { id: "mator" }] }),
++    ).toContain("ACTING_DUPLICATE_ID");
++    expect(
++      issues({ ...base, props: [{ id: "mator", kind: "box" }] }),
++    ).toContain("ACTING_DUPLICATE_ID");
++  });
++
++  it("requires every admitted actor to be in the actual cast, without inventing Lucy support", () => {
++    expect(() => actingForCast(base, ["profrod"])).toThrow(
++      "ACTING_ACTOR_OUTSIDE_CAST",
++    );
++    expect(
++      ActingSceneSchema.safeParse({ ...base, actors: [{ id: "lucy" }] })
++        .success,
++    ).toBe(false);
++    expect(
++      ActingSceneSchema.safeParse({
++        ...base,
++        actors: [
++          { id: "mator" },
++          { id: "profrod" },
++          { id: "quackster" },
++          { id: "lucy" },
++        ],
++      }).success,
++    ).toBe(false);
++  });
++
++  it("refuses absent or occluded gesture targets instead of replacing the gesture", () => {
++    expect(
++      issues({ ...base, actors: [{ id: "profrod", gesture: "point" }] }),
++    ).toContain("ACTING_TARGET_MISSING:profrod");
++    expect(
++      issues({
++        ...base,
++        actors: [
++          { id: "profrod", gesture: "point", target: "quackster" },
++          { id: "mator" },
++          { id: "quackster" },
++        ],
++      }),
++    ).toContain("ACTING_TARGET_OCCLUDED");
++  });
++
++  it("refuses unowned props and incompatible carrying sources", () => {
++    expect(issues({ ...base, props: [{ id: "box", kind: "box" }] })).toContain(
++      "ACTING_UNOWNED_PROP:box",
++    );
++    expect(
++      issues({
++        ...base,
++        actors: [{ id: "quackster", gesture: "carry", prop: "card" }],
++        props: [{ id: "card", kind: "document" }],
++      }),
++    ).toContain("ACTING_CARRY_REQUIRES_BOX");
++  });
++
++  it("admits a reachable trajectory and rejects incomplete placement or unreachable contact", () => {
++    expect(ActingSceneSchema.safeParse(trajectory).success).toBe(true);
++    expect(
++      issues({
++        ...trajectory,
++        staging: { width: 2254, height: 1350, actors: {} },
++      }),
++    ).toContain("ACTION_PLACEMENT_MISSING");
++    expect(
++      issues({
++        ...trajectory,
++        props: [{ id: "card", kind: "document", at: { x: 3000, y: 2000 } }],
++      }),
++    ).toContain("ACTION_TARGET_UNREACHABLE:mator");
++  });
++
++  it("keeps voice ownership and motion-range validation at the IR boundary", () => {
++    expect(
++      issues({
++        ...base,
++        comicana: { voices: [{ character: "quackster", treatment: "cold" }] },
++      }),
++    ).toContain("COMICANA_VOICE_OWNER_INVALID");
++    expect(
++      issues({ ...base, actors: [{ id: "mator", rig: { headTilt: 9 } }] }),
++    ).toContain("RIG_MOTION_RANGE:mator:headTilt");
++  });
++});
++
++describe("teaching apparatus evidence admission", () => {
++  const band = (widget: unknown) => ({
++    version: "teaching-apparatus/1",
++    id: "comparison",
++    states: ["before", "change", "after"].map((role) => ({
++      role,
++      label: role,
++      widgets: [widget],
++    })),
++  });
++  const widget = { id: "values", label: "Values" };
++  it.each([
++    [
++      { ...widget, kind: "table", columns: ["A", "B"], rows: [["1"]] },
++      "APPARATUS_RAGGED_TABLE",
++    ],
++    [
++      { ...widget, kind: "gauge", domain: [2, 1], value: 1.5 },
++      "APPARATUS_DOMAIN_ORDER",
++    ],
++    [
++      { ...widget, kind: "gauge", domain: [0, 2], value: 3 },
++      "APPARATUS_VALUE_OUTSIDE",
++    ],
++    [
++      {
++        ...widget,
++        kind: "bars",
++        domain: [1, 2],
++        items: [{ label: "A", value: 1.5 }],
++      },
++      "APPARATUS_VALUE_OUTSIDE",
++    ],
++    [
++      {
++        ...widget,
++        kind: "intervals",
++        domain: [0, 2],
++        target: 1,
++        items: [{ label: "A", low: 1, high: 3 }],
++      },
++      "APPARATUS_INTERVAL_OUTSIDE",
++    ],
++    [
++      {
++        ...widget,
++        kind: "plot",
++        domainX: [0, 2],
++        domainY: [0, 2],
++        series: [{ label: "A", points: [[3, 1]] }],
++      },
++      "APPARATUS_POINT_OUTSIDE",
++    ],
++    [
++      {
++        ...widget,
++        kind: "graph",
++        nodes: [
++          { id: "a", label: "A", x: 0, y: 0 },
++          { id: "b", label: "B", x: 1, y: 1 },
++        ],
++        edges: [{ from: "a", to: "missing" }],
++      },
++      "APPARATUS_GRAPH_REFERENCE",
++    ],
++  ])("retains the specific refusal for %s", (input, expected) => {
++    const result = TeachingApparatusSchema.safeParse(band(input));
++    expect(result.success).toBe(false);
++    if (!result.success)
++      expect(result.error.issues.map((issue) => issue.message)).toContain(
++        expected,
++      );
++  });
++
++  it("refuses changed comparison scales without discarding the retained evidence", () => {
++    const data = band({ ...widget, kind: "gauge", value: 1, domain: [0, 2] });
++    data.states[1].widgets[0] = {
++      ...widget,
++      kind: "gauge",
++      value: 1,
++      domain: [0, 3],
++    };
++    const result = TeachingApparatusSchema.safeParse(data);
++    expect(result.success).toBe(false);
++    if (!result.success)
++      expect(result.error.issues.map((issue) => issue.message)).toContain(
++        "APPARATUS_INCONSISTENT_SCALE",
++      );
++  });
++});
++
++describe("malformed workbench remains a structured source refusal", () => {
++  const workbench = () => ({
++    version: "teaching-apparatus/1",
++    id: "workbench",
++    layout: "workbench",
++    selector: { beforeColumn: 1, afterColumn: 1 },
++    states: [
++      {
++        role: "before",
++        label: "Input",
++        widgets: [
++          {
++            kind: "table",
++            id: "input",
++            label: "Input",
++            columns: ["id", "value"],
++            rows: [["A", "1"]],
++          },
++        ],
++      },
++      {
++        role: "change",
++        label: "Change",
++        widgets: [
++          { kind: "cards", id: "change", label: "Change", items: ["A"] },
++        ],
++      },
++      {
++        role: "after",
++        label: "Output",
++        widgets: [
++          {
++            kind: "table",
++            id: "output",
++            label: "Output",
++            columns: ["id", "value"],
++            rows: [["A", "1"]],
++          },
++        ],
++      },
++    ],
++    controls: [
++      { actor: "mator", role: "before", label: "Input", position: "after" },
++      {
++        actor: "quackster",
++        role: "change",
++        label: "Change",
++        position: "before",
++      },
++      { actor: "profrod", role: "after", label: "Output", position: "after" },
++    ],
++  });
++  it.each([0, 1, 2])(
++    "reports an empty state %i instead of throwing",
++    (index) => {
++      const source = workbench();
++      source.states[index].widgets = [];
++      const result = TeachingApparatusSchema.safeParse(source);
++      expect(result.success).toBe(false);
++      if (!result.success) {
++        expect(result.error.issues.map((issue) => issue.message)).toContain(
++          "WORKBENCH_REQUIRES_TABLE_CARD_TABLE",
++        );
++        expect(
++          result.error.issues.some((issue) => issue.code === "too_small"),
++        ).toBe(true);
++      }
++    },
++  );
++  it("retains the nested apparatus path at the acting source boundary", () => {
++    const apparatus = workbench();
++    apparatus.states[0].widgets = [];
++    const result = ActingSceneSchema.safeParse({
++      version: "acting/1",
++      actors: [{ id: "mator" }, { id: "quackster" }, { id: "profrod" }],
++      apparatus,
++    });
++    expect(result.success).toBe(false);
++    if (!result.success)
++      expect(
++        result.error.issues.some(
++          (issue) => issue.path.join(".") === "apparatus.states.0.widgets",
++        ),
++      ).toBe(true);
++  });
++});

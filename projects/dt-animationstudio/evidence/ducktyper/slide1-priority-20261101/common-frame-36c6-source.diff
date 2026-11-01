@@ -1,0 +1,536 @@
+diff --git a/packages/image/src/renderer/EquationCard.test.tsx b/packages/image/src/renderer/EquationCard.test.tsx
+index 12434ee0..e460bcff 100644
+--- a/packages/image/src/renderer/EquationCard.test.tsx
++++ b/packages/image/src/renderer/EquationCard.test.tsx
+@@ -4,6 +4,8 @@ import {
+   equationSegments,
+   type EquationCardProps,
+ } from "./equationCardRequest";
++const alignedDerivations = "aligned-derivations" as const;
++const alignedClauses = "aligned-clauses" as const;
+ const raw = "X(W+AB)=XW+(XA)B.";
+ const mismatch = "EQUATION_SEGMENT_SOURCE_MISMATCH:ISSUE1-EQ-06";
+ const valid: EquationCardProps = {
+@@ -68,8 +70,8 @@ describe("equation-card source binding", () => {
+       validateEquationCard({
+         ...valid,
+         texRaw,
+-        layout: "aligned-derivations",
+-        segments: equationSegments(texRaw, "aligned-derivations"),
++        layout: alignedDerivations,
++        segments: equationSegments(texRaw, alignedDerivations),
+       }),
+     ).toEqual(["x=1,", "y=2."]);
+   });
+@@ -94,3 +96,124 @@ describe("equation-card source binding", () => {
+     ).toThrow("EQUATION_SOURCE_ID_INVALID");
+   });
+ });
++
++describe("newsletter560 source layout", () => {
++  it("preserves aligned clauses with only alignment and separators removed", () => {
++    const texRaw =
++      "\n\\begin{aligned}\n\\Delta W&=AB,\\qquad A\\in\\mathbb R^{d\\times q},\\quad B\\in\\mathbb R^{q\\times r},\\\\\nX(W+\\Delta W)&=XW+(XA)B,\\\\\nN&=q(d+r),\\qquad \\operatorname{rank}(\\Delta W)\\le q.\n\\end{aligned}\n";
++    const segments = equationSegments(texRaw, alignedClauses);
++    expect(
++      validateEquationCard({
++        ...valid,
++        texRaw,
++        layout: alignedClauses,
++        segments,
++        frameProfile: "newsletter560",
++        height: 882,
++      }),
++    ).toHaveLength(6);
++    expect(() =>
++      validateEquationCard({
++        ...valid,
++        texRaw,
++        layout: alignedClauses,
++        segments: [...segments].reverse(),
++      }),
++    ).toThrow("EQUATION_SEGMENT_SOURCE_MISMATCH");
++  });
++  it("refuses a scaled raster size and content entering the shared footer", () => {
++    expect(() =>
++      validateEquationCard({
++        ...valid,
++        frameProfile: "newsletter560",
++        width: 358,
++        height: 257,
++      }),
++    ).toThrow("EQUATION_FRAME_PROFILE_INVALID");
++    expect(() =>
++      validateEquationCard({
++        ...valid,
++        frameProfile: "newsletter560",
++        height: 256,
++      }),
++    ).toThrow("EQUATION_FRAME_PROFILE_INVALID");
++  });
++});
++
++it("preserves literal escaped ampersands while removing outer alignment only", () => {
++  const texRaw = "\n\\begin{aligned}\n\\text{A\\& B}&=1\n\\end{aligned}\n";
++  const segments = equationSegments(texRaw, alignedClauses);
++  expect(
++    validateEquationCard({
++      ...valid,
++      texRaw,
++      layout: alignedClauses,
++      segments,
++    }),
++  ).toEqual(["\\text{A\\& B}=1"]);
++});
++
++describe("newsletter diagram source and geometry refusals", () => {
++  const diagram = {
++    geometryDataUrl:
++      "data:image/svg+xml;base64," +
++      Buffer.from(
++        '<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="200"><rect x="1" y="1" width="10" height="10"/></svg>',
++      ).toString("base64"),
++    placements: [{ x: 0, y: 0, width: 1024, height: 80 }],
++  };
++  const profile = {
++    ...valid,
++    frameProfile: "newsletter560" as const,
++    height: 332,
++    diagram,
++  };
++  it("keeps positioned math bound to canonical source segments", () => {
++    expect(validateEquationCard(profile)).toEqual([raw]);
++    expect(() => validateEquationCard({ ...profile, segments: [] })).toThrow(
++      "EQUATION_SEGMENT_SOURCE_MISMATCH",
++    );
++  });
++  it("refuses diagram placement past the shared content/brand boundary", () => {
++    for (const placement of [
++      { x: -1, y: 0, width: 100, height: 80 },
++      { x: 0, y: 150, width: 100, height: 80 },
++      { x: 0, y: 0, width: 1025, height: 80 },
++      { x: NaN, y: 0, width: 100, height: 80 },
++    ])
++      expect(() =>
++        validateEquationCard({
++          ...profile,
++          diagram: { ...diagram, placements: [placement] },
++        }),
++      ).toThrow("EQUATION_DIAGRAM_BOUNDS_INVALID");
++  });
++  it("refuses embedded text, external images and active SVG elements", () => {
++    for (const tag of [
++      "<text>1</text>",
++      '<image href="https://example.invalid/a.png"/>',
++      "<script/>",
++      "<animate/>",
++      "<foreignObject/>",
++    ]) {
++      const geometryDataUrl =
++        "data:image/svg+xml;base64," +
++        Buffer.from(
++          '<svg xmlns="http://www.w3.org/2000/svg">' + tag + "</svg>",
++        ).toString("base64");
++      expect(() =>
++        validateEquationCard({
++          ...profile,
++          diagram: { ...diagram, geometryDataUrl },
++        }),
++      ).toThrow("EQUATION_DIAGRAM_INVALID");
++    }
++  });
++});
++
++it("refuses a literal-only ampersand in the legacy aligned-derivation slot", () => {
++  const texRaw = "\n\\begin{aligned}\n\\text{A\\& B},&y&=2.\n\\end{aligned}\n";
++  expect(() => equationSegments(texRaw, alignedDerivations)).toThrow(
++    "EQUATION_LAYOUT_UNSUPPORTED",
++  );
++});
+diff --git a/packages/image/src/renderer/EquationCard.tsx b/packages/image/src/renderer/EquationCard.tsx
+index 85aa1422..0ae4e73c 100644
+--- a/packages/image/src/renderer/EquationCard.tsx
++++ b/packages/image/src/renderer/EquationCard.tsx
+@@ -1,6 +1,8 @@
+ import React from "react";
+ import { Equation } from "@sa/episode-visuals/notation";
+ 
++import { TeachingFigureFrame } from "./TeachingFigureFrame";
++
+ declare const __EQUATION_CSS__: string;
+ 
+ import {
+@@ -10,6 +12,61 @@ import {
+ export function EquationCard(props: EquationCardProps): React.ReactElement {
+   const { brand } = props;
+   const segments = validateEquationCard(props);
++  if (props.frameProfile === "newsletter560")
++    return (
++      <div
++        data-equation-card={props.sourceId}
++        style={{ width: props.width, height: props.height }}
++      >
++        <TeachingFigureFrame height={props.height} brand={brand}>
++          <style>{__EQUATION_CSS__}</style>
++          <style>{`.katex, .katex * {color: inherit !important;} .katex-display {margin: 0;}`}</style>
++          {props.diagram && (
++            <img
++              data-diagram-geometry
++              src={props.diagram.geometryDataUrl}
++              alt=""
++              style={{
++                position: "absolute",
++                left: 0,
++                top: 0,
++                width: 1024,
++                height: props.height - 132,
++              }}
++            />
++          )}
++          {segments.map((latex, index) => (
++            <div
++              key={index}
++              data-equation-row={index}
++              style={{
++                ...(props.diagram
++                  ? {
++                      position: "absolute" as const,
++                      left: props.diagram.placements[index].x,
++                      top: props.diagram.placements[index].y,
++                      width: props.diagram.placements[index].width,
++                      height: props.diagram.placements[index].height,
++                    }
++                  : { height: props.rowHeight }),
++                display: "flex",
++                alignItems: "center",
++                justifyContent: "center",
++              }}
++            >
++              <Equation
++                latex={latex}
++                displayMode
++                fontSize={props.fontSize}
++                style={{
++                  color: props.diagram?.placements[index].colour ?? brand.chalk,
++                }}
++              />
++            </div>
++          ))}
++        </TeachingFigureFrame>
++      </div>
++    );
+   return (
+     <div
+       className="equation-card"
+@@ -32,7 +89,17 @@ export function EquationCard(props: EquationCardProps): React.ReactElement {
+             key={index}
+             data-equation-row={index}
+             style={{
+-              height: props.rowHeight,
++              ...(props.diagram
++                ? {
++                    position: "absolute" as const,
++                    left: props.diagram.placements[index].x,
++                    top: props.diagram.placements[index].y,
++                    width: props.diagram.placements[index].width,
++                    height: props.diagram.placements[index].height,
++                    color:
++                      props.diagram.placements[index].colour ?? brand.chalk,
++                  }
++                : { height: props.rowHeight }),
+               display: "flex",
+               alignItems: "center",
+               justifyContent: "center",
+diff --git a/packages/image/src/renderer/TeachingFigureFrame.tsx b/packages/image/src/renderer/TeachingFigureFrame.tsx
+new file mode 100644
+index 00000000..cf444eac
+--- /dev/null
++++ b/packages/image/src/renderer/TeachingFigureFrame.tsx
+@@ -0,0 +1,91 @@
++import React from "react";
++
++/** One supplied-brand frame for newsletter math, diagrams and comic content.
++ * Coordinates are native 2x: 1120 pixels represents a 560 CSS pixel figure.
++ * The host owns all content; captions and references stay live outside it.
++ * No clipping: the existing renderer must reject overflowing content.
++ */
++export interface TeachingFigureBrand {
++  readonly board: string;
++  readonly chalk: string;
++  readonly backgroundDataUrl: string;
++  readonly markPath: string;
++  readonly markViewBox: string;
++  readonly labelFamily: string;
++  readonly address: string;
++}
++
++export const TEACHING_FIGURE = {
++  logicalWidth: 560,
++  nativeWidth: 1120,
++  padding: 48,
++  footerHeight: 84,
++  cornerRadius: 20,
++  mathFontSize: 46,
++  labelFontSize: 42,
++  brandFontSize: 42,
++} as const;
++
++export function TeachingFigureFrame(props: {
++  readonly height: number;
++  readonly brand: TeachingFigureBrand;
++  readonly children: React.ReactNode;
++}): React.ReactElement {
++  const { height, brand, children } = props;
++  if (!Number.isFinite(height) || height <= 160)
++    throw new Error("TEACHING_FIGURE_HEIGHT_INVALID");
++  return (
++    <div
++      data-teaching-figure
++      style={{
++        width: TEACHING_FIGURE.nativeWidth,
++        height,
++        position: "relative",
++        backgroundColor: brand.board,
++        color: brand.chalk,
++        fontFamily: brand.labelFamily,
++        fontSize: TEACHING_FIGURE.labelFontSize,
++        backgroundImage: `url("${brand.backgroundDataUrl}")`,
++        backgroundSize: "100% 100%",
++        borderRadius: TEACHING_FIGURE.cornerRadius,
++      }}
++    >
++      <div
++        data-teaching-content
++        style={{
++          position: "absolute",
++          left: TEACHING_FIGURE.padding,
++          right: TEACHING_FIGURE.padding,
++          top: TEACHING_FIGURE.padding,
++          bottom: TEACHING_FIGURE.footerHeight,
++        }}
++      >
++        {children}
++      </div>
++      <div
++        data-equation-label
++        data-teaching-brand
++        style={{
++          position: "absolute",
++          bottom: 22,
++          right: TEACHING_FIGURE.padding,
++          display: "flex",
++          alignItems: "center",
++          gap: 14,
++          fontFamily: brand.labelFamily,
++          fontSize: TEACHING_FIGURE.brandFontSize,
++        }}
++      >
++        <svg
++          width="40"
++          height="42"
++          viewBox={brand.markViewBox}
++          aria-hidden="true"
++        >
++          <path d={brand.markPath} fill={brand.chalk} fillRule="evenodd" />
++        </svg>
++        <span>{brand.address}</span>
++      </div>
++    </div>
++  );
++}
+diff --git a/packages/image/src/renderer/equationCardGeometry.ts b/packages/image/src/renderer/equationCardGeometry.ts
+index 98a2d801..d477e568 100644
+--- a/packages/image/src/renderer/equationCardGeometry.ts
++++ b/packages/image/src/renderer/equationCardGeometry.ts
+@@ -77,10 +77,22 @@ export function inspectEquationPaint(viewport: {
+         check(clippedBox(element, math), band, label + ":nontext");
+     }
+   }
++  const content = card
++    .querySelector("[data-teaching-content]")
++    ?.getBoundingClientRect();
++  for (const geometry of Array.from(
++    card.querySelectorAll("[data-diagram-geometry]"),
++  )) {
++    const box = geometry.getBoundingClientRect();
++    check(box, content ?? outer, "diagram-geometry");
++    if (geometry instanceof HTMLImageElement && !geometry.naturalWidth)
++      failures.push("diagram-decode");
++  }
+   for (const row of Array.from(
+     card.querySelectorAll<HTMLElement>("[data-equation-row]"),
+   )) {
+     const band = row.getBoundingClientRect();
++    if (content) check(band, content, "content-band");
+     for (const math of Array.from(row.querySelectorAll(".katex-html")))
+       checkMath(math, band, "row:" + row.dataset.equationRow);
+   }
+diff --git a/packages/image/src/renderer/equationCardRequest.ts b/packages/image/src/renderer/equationCardRequest.ts
+index 7bd33f15..89a7851e 100644
+--- a/packages/image/src/renderer/equationCardRequest.ts
++++ b/packages/image/src/renderer/equationCardRequest.ts
+@@ -4,9 +4,21 @@ export interface EquationSegment {
+   readonly to: number;
+   readonly removed: readonly number[];
+ }
+-export type EquationLayout = "whole" | "clauses" | "aligned-derivations";
++export type EquationLayout =
++  "whole" | "clauses" | "aligned-derivations" | "aligned-clauses";
+ export interface EquationCardProps {
+   readonly sourceId: string;
++  readonly frameProfile?: "newsletter560";
++  readonly diagram?: {
++    readonly geometryDataUrl: string;
++    readonly placements: readonly {
++      readonly x: number;
++      readonly y: number;
++      readonly width: number;
++      readonly height: number;
++      readonly colour?: string;
++    }[];
++  };
+   readonly texRaw: string;
+   readonly layout: EquationLayout;
+   readonly segments: readonly EquationSegment[];
+@@ -49,9 +61,26 @@ function clauseSegments(raw: string): EquationSegment[] {
+   spans.push({ from: last, to: raw.length, removed: [] });
+   return spans;
+ }
++function escaped(text: string, index: number): boolean {
++  let slashes = 0;
++  for (let j = index - 1; j >= 0 && text[j] === "\\"; j--) slashes++;
++  return slashes % 2 === 1;
++}
++function alignmentOffsets(text: string, at: number): number[] {
++  const removed: number[] = [];
++  let depth = 0;
++  for (let i = 0; i < text.length; i++) {
++    if (escaped(text, i)) continue;
++    if (text[i] === "{") depth++;
++    else if (text[i] === "}") depth--;
++    else if (text[i] === "&" && depth === 0) removed.push(at + i);
++  }
++  return removed;
++}
+ function alignedPart(part: string, at: number): EquationSegment {
+-  if ((part.match(/&/g) || []).length !== 1) unsupported();
+-  return { from: at, to: at + part.length, removed: [at + part.indexOf("&")] };
++  const removed = alignmentOffsets(part, at);
++  if (removed.length !== 1) unsupported();
++  return { from: at, to: at + part.length, removed };
+ }
+ function alignedSegments(raw: string): EquationSegment[] {
+   const prefix = "\n\\begin{aligned}\n",
+@@ -73,12 +102,35 @@ function alignedSegments(raw: string): EquationSegment[] {
+   }
+   return spans;
+ }
++function alignedClauseSegments(raw: string): EquationSegment[] {
++  const prefix = "\n\\begin{aligned}\n",
++    suffix = "\n\\end{aligned}\n";
++  if (!raw.startsWith(prefix) || !raw.endsWith(suffix)) unsupported();
++  const body = raw.slice(prefix.length, -suffix.length);
++  if (/\\(?:begin|end)\{/.test(body)) unsupported();
++  const spans: EquationSegment[] = [];
++  let at = prefix.length;
++  for (const row of body.split("\\\\\n")) {
++    for (const span of clauseSegments(row)) {
++      const from = at + span.from,
++        to = at + span.to;
++      spans.push({
++        from,
++        to,
++        removed: alignmentOffsets(raw.slice(from, to), from),
++      });
++    }
++    at += row.length + 3;
++  }
++  return spans;
++}
+ export function equationSegments(
+   raw: string,
+   layout: EquationLayout,
+ ): EquationSegment[] {
+   if (layout === "whole") return [{ from: 0, to: raw.length, removed: [] }];
+   if (layout === "clauses") return clauseSegments(raw);
++  if (layout === "aligned-clauses") return alignedClauseSegments(raw);
+   if (layout === "aligned-derivations") return alignedSegments(raw);
+   return unsupported();
+ }
+@@ -98,6 +150,52 @@ function sameSpan(a: EquationSegment, b: EquationSegment): boolean {
+     a.removed.every((v, i) => v === b.removed[i])
+   );
+ }
++function validateDiagram(props: EquationCardProps, segmentCount: number): void {
++  if (!props.diagram) return;
++  if (
++    props.frameProfile !== "newsletter560" ||
++    props.diagram.placements.length !== segmentCount
++  )
++    throw new Error("EQUATION_DIAGRAM_INVALID");
++  const prefix = "data:image/svg+xml;base64,";
++  if (!props.diagram.geometryDataUrl.startsWith(prefix))
++    throw new Error("EQUATION_DIAGRAM_INVALID");
++  let svg: string;
++  try {
++    svg = atob(props.diagram.geometryDataUrl.slice(prefix.length));
++  } catch {
++    throw new Error("EQUATION_DIAGRAM_INVALID");
++  }
++  if (
++    !svg.startsWith("<svg ") ||
++    /<(?:script|text|foreignObject|image|use|style)\b|href\s*=|on\w+\s*=|url\(/i.test(
++      svg,
++    )
++  )
++    throw new Error("EQUATION_DIAGRAM_INVALID");
++  if (
++    svg.length > 1024 * 1024 ||
++    Array.from(svg.matchAll(/<\/?([A-Za-z][\w:-]*)\b/g)).some(
++      (match) => !["svg", "g", "rect", "path"].includes(match[1]),
++    )
++  )
++    throw new Error("EQUATION_DIAGRAM_INVALID");
++  for (const p of props.diagram.placements) {
++    if (
++      ![p.x, p.y, p.width, p.height].every(Number.isFinite) ||
++      p.x < 0 ||
++      p.y < 0 ||
++      p.width <= 0 ||
++      p.height <= 0 ||
++      p.x + p.width > 1024 ||
++      p.y + p.height > props.height - 132 ||
++      (p.colour !== undefined &&
++        p.colour !== props.brand.board &&
++        p.colour !== props.brand.chalk)
++    )
++      throw new Error("EQUATION_DIAGRAM_BOUNDS_INVALID");
++  }
++}
+ export function validateEquationCard(props: EquationCardProps): string[] {
+   if (!/^[A-Z0-9-]+$/.test(props.sourceId))
+     throw new Error("EQUATION_SOURCE_ID_INVALID");
+@@ -114,6 +212,15 @@ export function validateEquationCard(props: EquationCardProps): string[] {
+   } catch {
+     throw new Error(`EQUATION_TEX_INVALID:${props.sourceId}`);
+   }
++  if (
++    props.frameProfile !== undefined &&
++    (props.frameProfile !== "newsletter560" ||
++      props.width !== 1120 ||
++      props.fontSize !== 46 ||
++      (!props.diagram &&
++        props.height < props.segments.length * props.rowHeight + 132))
++  )
++    throw new Error("EQUATION_FRAME_PROFILE_INVALID");
+   const expected = equationSegments(props.texRaw, props.layout);
+   if (
+     !Array.isArray(props.segments) ||
+@@ -121,6 +228,7 @@ export function validateEquationCard(props: EquationCardProps): string[] {
+     !expected.every((span, i) => sameSpan(props.segments[i], span))
+   )
+     throw new Error(`EQUATION_SEGMENT_SOURCE_MISMATCH:${props.sourceId}`);
++  validateDiagram(props, expected.length);
+   const texts = expected.map((span) => segmentText(props.texRaw, span));
+   try {
+     for (const text of texts) {
