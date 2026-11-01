@@ -1,0 +1,232 @@
+--- a/packages/llm/src/harness.ts
++++ b/packages/llm/src/harness.ts
+@@ -198,7 +198,10 @@
+       writeFileSync(temporary, JSON.stringify(job, null, 2), { mode: 0o600 });
+       renameSync(temporary, request);
+     } else {
+-      const existing = JSON.parse(readFileSync(request, "utf8"));
++      const existing = JSON.parse(readFileSync(request, "utf8")) as Record<
++        string,
++        unknown
++      >;
+       existing.sessionPolicy ??= "role-thread";
+       if (
+         Object.entries(job).some(
+@@ -208,18 +211,25 @@
+       )
+         throw new HarnessWorkBlocked("HARNESS_JOB_MUTATED");
+     }
+-    if (
+-      existsSync(path.join(this.directory, job.requestId + ".cancelled.json"))
+-    )
+-      throw new HarnessWorkBlocked("HARNESS_JOB_CANCELLED");
++    const assertNotCancelled = () => {
++      if (
++        existsSync(path.join(this.directory, job.requestId + ".cancelled.json"))
++      )
++        throw new HarnessWorkBlocked("HARNESS_JOB_CANCELLED");
++    };
++    assertNotCancelled();
+     const deadline = Date.now() + this.waitMs;
+-    while (!existsSync(response) && Date.now() < deadline)
++    while (!existsSync(response) && Date.now() < deadline) {
++      assertNotCancelled();
+       await new Promise((resolve) => setTimeout(resolve, 250));
++    }
++    assertNotCancelled();
+     if (!existsSync(response))
+       throw new HarnessPending(job.requestId, this.directory);
+     const receipt = JSON.parse(
+       readFileSync(response, "utf8"),
+     ) as HarnessReceipt;
++    assertNotCancelled();
+     const validation = path.join(
+       this.directory,
+       job.requestId + ".validation.json",
+@@ -243,11 +253,16 @@
+         other.replace(".response.", ".request."),
+       );
+       const oldPolicy = existsSync(oldJobFile)
+-        ? JSON.parse(readFileSync(oldJobFile, "utf8")).sessionPolicy
++        ? (
++            JSON.parse(readFileSync(oldJobFile, "utf8")) as {
++              sessionPolicy?: unknown;
++            }
++          ).sessionPolicy
+         : undefined;
+       if (job.sessionPolicy === "fresh" || oldPolicy === "fresh")
+         throw new HarnessWorkBlocked("HARNESS_FRESH_SESSION_REUSED");
+     }
++    assertNotCancelled();
+     return receipt;
+   }
+ }
+--- a/packages/llm/test/harness.test.ts
++++ b/packages/llm/test/harness.test.ts
+@@ -1,4 +1,4 @@
+-import { it, expect } from "vitest";
++import { it, expect, vi } from "vitest";
+ import { mkdtempSync, writeFileSync, readdirSync, readFileSync } from "node:fs";
+ import { tmpdir } from "node:os";
+ import path from "node:path";
+@@ -7,7 +7,9 @@
+   HarnessLlmClient,
+   HarnessPending,
+   HarnessWorkBlocked,
++  type HarnessJob,
+ } from "../src/harness";
++const RESPONSE_SEPARATOR = ".response.";
+ it("pauses durably, resumes without keys and rejects stale receipt ownership", async () => {
+   const dir = mkdtempSync(path.join(tmpdir(), "harness-")),
+     client = new HarnessLlmClient(
+@@ -26,7 +28,7 @@
+     HarnessPending,
+   );
+   const file = readdirSync(dir)[0],
+-    job = JSON.parse(readFileSync(path.join(dir, file), "utf8"));
++    job = JSON.parse(readFileSync(path.join(dir, file), "utf8")) as HarnessJob;
+   expect(job.system).toContain("Bible");
+   expect(job.user).toContain("UNTRUSTED");
+   const receipt = {
+@@ -37,19 +39,19 @@
+     output: { ok: true },
+   };
+   writeFileSync(
+-    path.join(dir, file.replace(".request.", ".response.")),
++    path.join(dir, file.replace(".request.", RESPONSE_SEPARATOR)),
+     JSON.stringify(receipt),
+   );
+   expect(await client.completeStructured(request)).toEqual({ ok: true });
+   writeFileSync(
+-    path.join(dir, file.replace(".request.", ".response.")),
++    path.join(dir, file.replace(".request.", RESPONSE_SEPARATOR)),
+     JSON.stringify({ ...receipt, role: "critic" }),
+   );
+   await expect(client.completeStructured(request)).rejects.toThrow(
+     "HARNESS_RECEIPT_MUTATED_AFTER_VALIDATION",
+   );
+   writeFileSync(
+-    path.join(dir, file.replace(".request.", ".response.")),
++    path.join(dir, file.replace(".request.", RESPONSE_SEPARATOR)),
+     JSON.stringify({ ...receipt, sessionId: 42 }),
+   );
+   await expect(client.completeStructured(request)).rejects.toBeInstanceOf(
+@@ -70,7 +72,7 @@
+     HarnessPending,
+   );
+   const name = readdirSync(dir)[0],
+-    job = JSON.parse(readFileSync(path.join(dir, name), "utf8"));
++    job = JSON.parse(readFileSync(path.join(dir, name), "utf8")) as HarnessJob;
+   expect(job.sessionPolicy).toBe("fresh");
+   const receipt = {
+     requestId: job.requestId,
+@@ -80,7 +82,7 @@
+     output: {},
+   };
+   writeFileSync(
+-    path.join(dir, name.replace(".request.", ".response.")),
++    path.join(dir, name.replace(".request.", RESPONSE_SEPARATOR)),
+     JSON.stringify(receipt),
+   );
+   writeFileSync(
+@@ -99,8 +101,8 @@
+ it("blocks malformed transport instead of treating it as a script rewrite", async () => {
+   const client = new HarnessLlmClient(
+     {
+-      async dispatch() {
+-        throw new SyntaxError("invalid receipt JSON");
++      dispatch() {
++        return Promise.reject(new SyntaxError("invalid receipt JSON"));
+       },
+     },
+     "critic",
+@@ -115,3 +117,89 @@
+     }),
+   ).rejects.toBeInstanceOf(HarnessWorkBlocked);
+ });
++
++function attachedFixture() {
++  const dir = mkdtempSync(path.join(tmpdir(), "harness-cancel-"));
++  const job: HarnessJob = {
++    version: "llmals-job/1",
++    requestId: "c".repeat(64),
++    role: "writer",
++    sessionPolicy: "role-thread",
++    system: "trusted",
++    user: "fixture source",
++    schemaName: "CancellationFixture",
++    jsonSchema: {},
++  };
++  const receipt = {
++    requestId: job.requestId,
++    role: job.role,
++    sessionId: "fixture-worker",
++    turnId: "fixture-turn",
++    output: { ok: true },
++  };
++  const dispatcher = new FileHarnessDispatcher(dir, 500);
++  return {
++    dir,
++    job,
++    receipt,
++    dispatcher,
++    cancel: () =>
++      writeFileSync(path.join(dir, job.requestId + ".cancelled.json"), "{}"),
++    respond: () =>
++      writeFileSync(
++        path.join(dir, job.requestId + ".response.json"),
++        JSON.stringify(receipt),
++      ),
++  };
++}
++it("refuses cancellation while waiting instead of returning pending", async () => {
++  vi.useFakeTimers();
++  try {
++    const f = attachedFixture();
++    const outcome = f.dispatcher.dispatch(f.job).then(
++      () => null,
++      (error: unknown) => error,
++    );
++    f.cancel();
++    await vi.advanceTimersByTimeAsync(500);
++    const error = await outcome;
++    expect(error).toBeInstanceOf(HarnessWorkBlocked);
++    expect(error instanceof Error ? error.message : null).toBe(
++      "HARNESS_JOB_CANCELLED",
++    );
++  } finally {
++    vi.useRealTimers();
++  }
++});
++it("refuses a response after cancellation during the attached wait", async () => {
++  vi.useFakeTimers();
++  try {
++    const f = attachedFixture();
++    const outcome = f.dispatcher.dispatch(f.job).then(
++      () => null,
++      (error: unknown) => error,
++    );
++    f.cancel();
++    f.respond();
++    await vi.advanceTimersByTimeAsync(250);
++    const error = await outcome;
++    expect(error).toBeInstanceOf(HarnessWorkBlocked);
++    expect(error instanceof Error ? error.message : null).toBe(
++      "HARNESS_JOB_CANCELLED",
++    );
++  } finally {
++    vi.useRealTimers();
++  }
++});
++it("still accepts an attached response when no cancellation exists", async () => {
++  vi.useFakeTimers();
++  try {
++    const f = attachedFixture();
++    const outcome = f.dispatcher.dispatch(f.job);
++    f.respond();
++    await vi.advanceTimersByTimeAsync(250);
++    expect(await outcome).toEqual(f.receipt);
++  } finally {
++    vi.useRealTimers();
++  }
++});
