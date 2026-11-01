@@ -1,6 +1,6 @@
 ---
 created: "2026-10-20"
-done_when: reconcile and integrate all external engine return areas through independently reviewed qualified PRs; preserve current main and unmerged work; LLMaLS changes last and small; pictures remain subject to operator acceptance
+done_when: all returned engine content is integrated through reviewed qualified PRs or explicitly named as not landing with its reason; full verify is green and one genuine ENG-UK harness run has measured per-job tokens; visual and listening acceptance remain separate
 genre: sow
 lifecycle: DESIGN-MEMO
 "n": 1
@@ -12,13 +12,83 @@ seat: dt-animationstudio-maintainer
 sow: dt-animationstudio
 sow_repo: rodriveracom/org-zeroemployeeorg
 status: PROGRESS
-updated: "2026-10-31"
+updated: "2026-11-01"
 work_repo: rodriveracom/dt-animationstudio
 ---
 
 # dt-animationstudio-SOW-01 — platform integration and bounded ownership transfer
 
 sow: dt-animationstudio-SOW-01
+
+
+## Current mandate, order and loss accounting — 1 November (00:45Z checkpoint target)
+
+This section supersedes the older 31 October sequencing below. Primary orders: Architect msg-architect-architect_engine_return02_0015, then msg-architect-architect_engine_return005_0020; DIRECTION-operator-engine-return-02-absorb-do-not-lose-2026-11-01.md, final section. Final003/004/005 are byte-identical archive9da75ebbc68b4a31c90d3b1ead0e3f587d546647249b8b0b4e0f1c8b5d1eae4c; actual source branch commit47cd0c3806a11e4314b8b94527effe90190e3f51 and its transport record match. All6699 packaged files verified, unpacked/executed only on ENG-UK. Earlier returns54d93484 and a200918 remain preserved; nothing is restarted or discarded.
+
+LLMaLS is now the integration spine: pure common contracts/current da0a first; shared reasoning client/queue/durable jobs and onboarding next; writer/cast/critic/director convergence plus Runtime bridge/token accounting; then native rig/registration/motion/stroke/depth/texture and cast/props/Comicana; reconcile panel geometry/source calibration/receipt guards; canonical rendering/observations; Studio/preflight and TypeScript compatibility tooling. Existing shared queue was delivered: do not implement a competing queue. New listener/setup-preflight designs still go to Council; ordinary source to zeoreviewer. Native voice source/contracts can integrate separately, but inference/listening remains unqualified and awaits real target-host proof/operator ears. Production data and media credentials remain explicit; no key/.env adapter is added.
+
+All content has a current disposition here. [Per-file return/delta ledger](../../evidence/ducktyper/engine-return-final-20261101/return-content-disposition.json) names every changed/removed path, inherited unmerged baseline, newer own source and the reason for archive-only/superseded/nonlanding material. Historical versions stay in immutable snapshots; superseding a version is not losing it. No product slice is claimed main-integrated by this table.
+
+| Return/content | Actual delivery stage | Lands / not landing and reason | Next action / owner |
+|---|---|---|---|
+| Inherited3656 export on main7f; newer f13 consumer work | Preserved, unmerged source; first da0a source slice focused qualified | Reconcile as existing own series; do not overwrite newer private reference/calibration/original-scope guards.33newer paths absent from return01 retained | Duck, with Comic semantic review |
+| Return01 pure action/contact/reference contracts | First2file action/continuity slice da0a on current main;3tests/types/strict/format; scoped source agreement | Pending actual full qualification before ordinary product PR; detached snapshots, not frozen authority objects | Duck; maintained gate profile via Runtime |
+| Return01 registration/motion, stroke/depth/texture | Exact source/archives retained | Pending coherent source PRs and independent review; paper adaptations/limits retained | Duck / DTAC |
+| Return01 cast/actions/props/Comicana | Candidate source/art preserved; DTAC10+companions4 exact in return | Candidate-source integration only; no rejected picture is accepted and no new art is silently substituted | Duck / product owners / operator eye |
+| Return01 panel geometry, component calibration, carousel/observations |17overlap paths/13textual conflicts known; semantic review retained | Reconcile, do not blindly union the box-centre/max-dimension and authenticated sole/reference-height projections, or allocate twice | Duck / Comic / reviewer |
+| Return01 CLI setup/preflight and Studio reviews/API | Source retained, no new installed listener | Source review/integration; Council for new listener/setup-preflight design; no extra runtime service invented | Duck / Council as required |
+| Rejected deck, historical session adapter and review galleries | Immutable archive evidence only | NOT landing as maintained production or accepted story/picture; operator rejected preview and superseded assistant-written adapter. Specific helper paths named in manifest | Archive retained; no duplicate execution |
+| Return02 harness jobs/room,4new arcs, CLI/web harness path |29project paths absorbed sequentially;14fixture controls PASS; typed fixture errors found | Integrate final005 superseding source, not a second runtime. Historical39requests/37responses/2cancelled and8claimed sessions have NO token-usage fields; retain as historical provenance, do not transplant receipts | Duck / source reviewer |
+| Final005 shared runtime/queue, operational discovery and writers' room |133project changes applied over same ENG reference tree;17runtime/room/migration fixtures PASS | Source exists and is exercised; host role lifecycle and native usage still require Runtime adapter, not fabricated sessions | Duck; zeo-rt-seats under Runtime |
+| Final005 TypeScript tooling / Python retirement | All30removals individually mapped below; remaining source retained, Python boundary fixture PASS | Delivered replacements/explicit retired one-shot tools integrate after qualification; no live service was deleted/stopped by this review-tree application | Duck / respective tool/voice owners |
+| Final005 voice worker/Whisper/NeuTTS | Source contracts received; no native service/inference/listening run | Source integration is distinct from live Metal/Whisper quality and operator listening; existing production provider/casting guards remain | Duck / voice owner / Runtime / operator ears |
+| Final005 four added package-list dependencies | Existing external lock entries identical; no new lock entries | Accepted dependency edges; real installation still must match lock. Diagnostic clone is not fresh npm-ci/full release proof | Duck |
+| Local returned-source repairs | One fixture TS2554 repair; cancellation old2FAIL/new6PASS/default LLM types/strict2/format | Two-path patch against exact final source is review-ready evidence, not product commit/approval | Duck / zeoreviewer |
+
+### Every removed file and its delivered replacement/retirement
+
+These removals were applied only from the delivered final manifest to the isolated ENG reference tree, after preimage and replacement checks. Earlier contents remain in a200918/archive/Git. This does not delete live Runtime services or historical room data. Each row is pending independently qualified product integration.
+
+| Removed path | Delivered replacement / retained result | Reason |
+|---|---|---|
+| guide-sweep-edit-v1.py | docs/TYPESCRIPT_MIGRATION.md | Retired one-time document migration; resulting documentation retained; no production replacement command required. |
+| guide-sweep-edit-v2.py | docs/TYPESCRIPT_MIGRATION.md | Retired one-time document migration; resulting documentation retained; no production replacement command required. |
+| packages/cli/archive/annotate_headers_web.py | packages/cli/archive/annotate_headers_web.ts | Delivered TypeScript tool replaces Python tool under documented migration/parity limits. |
+| packages/cli/archive/remove_sticker_background.py | packages/cli/archive/remove_sticker_background.ts | Delivered TypeScript tool replaces Python tool under documented migration/parity limits. |
+| packages/voice/scripts/prepare-neutts-development.py | packages/voice/src/local/prepare-neutts.ts; packages/voice/scripts/prepare-neutts-development.ts | Typed native-pack preparation; no pickle execution or new model download. |
+| scripts/extract-mator-hand.py | scripts/extract-mator-hand.ts | Delivered TypeScript tool replaces Python tool under documented migration/parity limits. |
+| scripts/history/audit.py | scripts/history/audit.ts | Delivered TypeScript tool replaces Python tool under documented migration/parity limits. |
+| services/audio-ml/app.py | packages/voice/src/local/worker.ts; packages/voice/src/local/whisper.ts; packages/voice/src/local/whisper.test.ts | TypeScript multipart worker/native whisper backend replaces Python runtime and dependency manifests; host inference/listening still unqualified. |
+| services/audio-ml/pyproject.toml | packages/voice/src/local/worker.ts; packages/voice/src/local/whisper.ts; packages/voice/src/local/whisper.test.ts | TypeScript multipart worker/native whisper backend replaces Python runtime and dependency manifests; host inference/listening still unqualified. |
+| services/audio-ml/uv.lock | packages/voice/src/local/worker.ts; packages/voice/src/local/whisper.ts; packages/voice/src/local/whisper.test.ts | TypeScript multipart worker/native whisper backend replaces Python runtime and dependency manifests; host inference/listening still unqualified. |
+| services/character-agents/orchestrator/src/__init__.py | packages/llm/src/runtime.ts; packages/llm/src/queue.ts; packages/screenwriter/src/harness-room.ts; packages/screenwriter/tests/harness-room.test.ts | Retired Python orchestration/test/packaging; TypeScript shared harness room and its tests replace it; historical data retained. |
+| services/character-agents/orchestrator/src/convergence.py | packages/llm/src/runtime.ts; packages/llm/src/queue.ts; packages/screenwriter/src/harness-room.ts; packages/screenwriter/tests/harness-room.test.ts | Retired Python orchestration/test/packaging; TypeScript shared harness room and its tests replace it; historical data retained. |
+| services/character-agents/orchestrator/src/escalation_report.py | packages/llm/src/runtime.ts; packages/llm/src/queue.ts; packages/screenwriter/src/harness-room.ts; packages/screenwriter/tests/harness-room.test.ts | Retired Python orchestration/test/packaging; TypeScript shared harness room and its tests replace it; historical data retained. |
+| services/character-agents/orchestrator/src/format_selector.py | packages/llm/src/runtime.ts; packages/llm/src/queue.ts; packages/screenwriter/src/harness-room.ts; packages/screenwriter/tests/harness-room.test.ts | Retired Python orchestration/test/packaging; TypeScript shared harness room and its tests replace it; historical data retained. |
+| services/character-agents/orchestrator/src/orchestrate_episode.py | packages/llm/src/runtime.ts; packages/llm/src/queue.ts; packages/screenwriter/src/harness-room.ts; packages/screenwriter/tests/harness-room.test.ts | Retired Python orchestration/test/packaging; TypeScript shared harness room and its tests replace it; historical data retained. |
+| services/character-agents/orchestrator/src/revision_engine.py | packages/llm/src/runtime.ts; packages/llm/src/queue.ts; packages/screenwriter/src/harness-room.ts; packages/screenwriter/tests/harness-room.test.ts | Retired Python orchestration/test/packaging; TypeScript shared harness room and its tests replace it; historical data retained. |
+| services/character-agents/orchestrator/src/source_artifact_reader.py | packages/llm/src/runtime.ts; packages/llm/src/queue.ts; packages/screenwriter/src/harness-room.ts; packages/screenwriter/tests/harness-room.test.ts | Retired Python orchestration/test/packaging; TypeScript shared harness room and its tests replace it; historical data retained. |
+| services/character-agents/shared/pyproject.toml | packages/llm/src/runtime.ts; packages/llm/src/queue.ts; packages/screenwriter/src/harness-room.ts; packages/screenwriter/tests/harness-room.test.ts | Retired Python orchestration/test/packaging; TypeScript shared harness room and its tests replace it; historical data retained. |
+| services/character-agents/shared/src/__init__.py | packages/llm/src/runtime.ts; packages/llm/src/queue.ts; packages/screenwriter/src/harness-room.ts; packages/screenwriter/tests/harness-room.test.ts | Retired Python orchestration/test/packaging; TypeScript shared harness room and its tests replace it; historical data retained. |
+| services/character-agents/shared/src/bible_loader.py | packages/llm/src/runtime.ts; packages/llm/src/queue.ts; packages/screenwriter/src/harness-room.ts; packages/screenwriter/tests/harness-room.test.ts | Retired Python orchestration/test/packaging; TypeScript shared harness room and its tests replace it; historical data retained. |
+| services/character-agents/shared/src/bridge_protocol.py | packages/llm/src/runtime.ts; packages/llm/src/queue.ts; packages/screenwriter/src/harness-room.ts; packages/screenwriter/tests/harness-room.test.ts | Retired Python orchestration/test/packaging; TypeScript shared harness room and its tests replace it; historical data retained. |
+| services/character-agents/shared/src/objection_engine.py | packages/llm/src/runtime.ts; packages/llm/src/queue.ts; packages/screenwriter/src/harness-room.ts; packages/screenwriter/tests/harness-room.test.ts | Retired Python orchestration/test/packaging; TypeScript shared harness room and its tests replace it; historical data retained. |
+| services/character-agents/shared/src/sovereign_agent_runtime/__init__.py | packages/llm/src/runtime.ts; packages/llm/src/queue.ts; packages/screenwriter/src/harness-room.ts; packages/screenwriter/tests/harness-room.test.ts | Retired Python orchestration/test/packaging; TypeScript shared harness room and its tests replace it; historical data retained. |
+| services/character-agents/shared/src/sovereign_agent_runtime/character_agent_main.py | packages/llm/src/runtime.ts; packages/llm/src/queue.ts; packages/screenwriter/src/harness-room.ts; packages/screenwriter/tests/harness-room.test.ts | Retired Python orchestration/test/packaging; TypeScript shared harness room and its tests replace it; historical data retained. |
+| services/character-agents/shared/src/sovereign_agent_runtime/orchestrator_main.py | packages/llm/src/runtime.ts; packages/llm/src/queue.ts; packages/screenwriter/src/harness-room.ts; packages/screenwriter/tests/harness-room.test.ts | Retired Python orchestration/test/packaging; TypeScript shared harness room and its tests replace it; historical data retained. |
+| services/character-agents/shared/src/ts_bridge_channel.py | packages/llm/src/runtime.ts; packages/llm/src/queue.ts; packages/screenwriter/src/harness-room.ts; packages/screenwriter/tests/harness-room.test.ts | Retired Python orchestration/test/packaging; TypeScript shared harness room and its tests replace it; historical data retained. |
+| services/character-agents/shared/tests/test_bible_loader.py | packages/llm/src/runtime.ts; packages/llm/src/queue.ts; packages/screenwriter/src/harness-room.ts; packages/screenwriter/tests/harness-room.test.ts | Retired Python orchestration/test/packaging; TypeScript shared harness room and its tests replace it; historical data retained. |
+| services/character-agents/shared/tests/test_bridge_protocol.py | packages/llm/src/runtime.ts; packages/llm/src/queue.ts; packages/screenwriter/src/harness-room.ts; packages/screenwriter/tests/harness-room.test.ts | Retired Python orchestration/test/packaging; TypeScript shared harness room and its tests replace it; historical data retained. |
+| services/character-agents/shared/tests/test_convergence.py | packages/llm/src/runtime.ts; packages/llm/src/queue.ts; packages/screenwriter/src/harness-room.ts; packages/screenwriter/tests/harness-room.test.ts | Retired Python orchestration/test/packaging; TypeScript shared harness room and its tests replace it; historical data retained. |
+| services/character-agents/shared/tests/test_revision_engine.py | packages/llm/src/runtime.ts; packages/llm/src/queue.ts; packages/screenwriter/src/harness-room.ts; packages/screenwriter/tests/harness-room.test.ts | Retired Python orchestration/test/packaging; TypeScript shared harness room and its tests replace it; historical data retained. |
+
+### Acceptance, host supervision and times
+
+“All runs well” now means full exact-head verify green PLUS one genuine ENG-UK harness production with measured per-job tokens. Session receipts are local provenance, not cryptographic independence. Real writer/cast/critic/director sessions must be distinct; role threads persist and blind readers get fresh sessions. Runtime must bind actual job claiming, submit/resume/cancel/stop controls and nullable provider/model/input/output/cache/reasoning usage, correlated to request/role/session/turn; missing counters must not be zero-filled or inferred from text length. No historical37-job run substitutes for the new supervised run. Runtime remains integration/admission owner; Architect msg-architect-architect_harness_owner_ruling_0032 assigns host capability to zeo-rt-seats in Runtime's harness interface, shared with Council worker, after pomar's first seat. Real run waits for that installed seam; Engine continues landing source/fixtures.
+
+Checkpoint/review packet target00:45Z. Full-green and live-run completion times remain uncommitted until measured full-gate profile/admission and installed role/usage capability exist; no fabricated ETA or approval. Source-only cancel finding FINAL-HARNESS-CANCEL-DURING-WAIT-01 was reproduced, repaired and scoped-qualified in f229/f230; host/run/full approval remains open. Prior da0a full gate f223 actually reached lint then RSS2062 exceeded unchanged2048MiB cap; clean drain/source preserved, no same failing retry or cap bypass. Source first candidate and both dirty owner trees remain intact.
+
+The earlier historical section below retains issuance and prior progress; its first-comic/LLMaLS-last sequencing is superseded by this section. Existing detailed council checkpoint and unresolved visual/full-gate findings remain linked in progress records.
 
 ## Actual issuance and active mandate
 
