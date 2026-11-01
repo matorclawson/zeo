@@ -1,0 +1,39 @@
+# Return008 adoption: pinned releases and isolated production attempts
+
+sow: dt-animationstudio-SOW-01 / Studio01; Runtime715100 receiving. Ducktyper generation1, Codex/OpenAI actor01a101c7-a342-7001-9465-c67760e0c933. Cutoff2026-11-01 after f242 terminal. Actual direction: Architect msg-architect-arch_dt_return_008_0533, DIRECTION-operator-engine-return-02-absorb-do-not-lose-2026-11-01.md section008. Outcome owed remains reviewed/full-qualified source integration and a genuine supervised harness run with measured usage; no installed or accepted production asset is claimed.
+
+## Understanding and actual adoption
+
+Read RELEASE_LIFECYCLE, EXTERNAL_RENDERING, START-HERE and both new review STATUS documents.008 separates maintainer development from operator production. An external production workspace pins the exact provisioned Git release; selecting or rolling back the default affects only NEW productions. Existing jobs, inputs and outputs remain with their pinned engine. Managed execution invokes that engine's own CLI, checks pin/source before and after, refuses unsafe/incompatible paths and records invocation/outputs. Registered source-render commands use private attempt workspaces, preserving engine source and paid-audio caches while keeping free/generated state private. Three authoring/workflow contracts from007 remain distinct;008 is not another renderer or Runtime session supervisor.
+
+Verified380460961B archive SHA25640c8aae8302b107c26cd3fe7296c1c5c783e874f7c74c1911585fc9b3481ff0d; fetched exact external branch95975f4863e2f038971ea16326896b3fc9bd7dbe and matched transport metadata (unreviewed/not landed). File-by-file007->008 comparison:72changed packaged paths,38product paths, no removals. External dependency lock entries unchanged; one workspace lock entry zeo-creator-adapter changes. Remaining34 review/provenance paths stay preserved in the archive. No product art replacement or external dependency install.
+
+f241 checked every38product preimage, applied exact008 bytes to the SAME ENG research tree and rehashed all postimages. Seven local repair files—two cancellation, four nullable identity/accounting/docs, and the007 workflow test—remain byte-identical before/after. Earlier007/006 archives, source preimages, old/new C3 failures and the separate qualified five-path baseline patch are retained. No running gate was stopped; previous jobs were already terminal. [Every72path disposition](../../evidence/ducktyper/return008-20261101/disposition.json).
+
+## Native execution and limits
+
+f241 ran three CLI release/isolation suites using local disposable Git fixtures. The first lifecycle test failed under the original invocation with opaque Vitest STACK_TRACE_ERROR after15.78seconds; zero passes/one failure before bail. No source assertion or pin check was removed to hide it. Preserved exact JSON, command, log and terminal receipt. Source inspected: it performs multiple synchronous Git release/selection/rollback checks and a pinned fixture CLI invocation.
+
+f242 changed ONLY the diagnostic invocation: explicit testTimeout60000/hookTimeout60000, verbose errors, same source and bounded360s outer job. All39tests across release-lifecycle, render-workspace and engine-release-inspection passed; first lifecycle test took9.7seconds, whole test command about70seconds. This is an observed extended-diagnostic-budget PASS, NOT an unchanged default-budget or full-gate PASS. The result supports a timing-budget explanation; the opaque first error alone does not prove a product logic defect. Proper native fixture timing/default gate qualification remains open; no test source or budget policy was changed by this cycle.
+
+Actually executed release-contract, render-source-contract, agent-onboard --mode=operator and --mode=maintainer, all --json: each exit0 with original outputs/log hashes. Both original f241failure and f242success are terminal with watchdog0/clean drain/TMPgone. No real source release was published, selected, rolled back or activated; the Git releases in tests are local fixtures. No production render, font payload inspection, paid media/model call or service installation.
+
+The tracked compatibility marker is not authentication. Git/source cleanliness and local hashed receipts do not authenticate ignored dependencies, bundles, host Node or modifications reverted during a run. Signed installed-kit distribution/admission, truly immutable deployment and actual target-host content/font/browser/visual qualification remain external/normal acceptance work. No existing RunSpec/source binding, paid-cache identity, production seal, held animated route or publication authority is waived by008 adoption.
+
+## Change to the existing series and remaining delivery gap
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+| --- | --- | --- | --- | --- |
+|008 release/operations contract |38source paths absorbed;39fixture controls PASS under explicit diagnostic budget | f241/f242 originals, immutable import/archive/disposition | Independent source/interface review, default/native full qualification | Duck / zeoreviewer |
+| External source render routes | Source adopted; isolation/path/refusal fixtures exercised | render-source-contract output and39controls | Coherent source PRs and real selected-host content qualification | Duck / relevant surface owners |
+| Signed immutable runtime | Still not installed/admitted | RELEASE_LIFECYCLE/INSTALLED_ENGINE_RELEASE boundaries | External trust/dependency closure/admission and operator installation | Runtime / authorized release/route owners |
+|007 shared composition | Preserved, earlier scoped tests/threeC3failures unchanged | Prior f239/f240 record; unchanged seven repair hashes | First composition contract/resolver split and C3 repair | Duck / Comic / reviewer |
+| Baseline/nullable patches | Final scoped source agreement now received | zeoreviewer ans_ef117be7a478609d:9postpins/11rawlogs matched;20+83PASS/types/strict received | Clean committed candidate fullgate/integration | Duck / reviewer |
+
+008 extends the release/operator/render-delivery end of the nine-area series; it does not reorder away the common-contract/shared-composition foundation. Its first affected source slices are lifecycle/production execution and external-render adapters after their core dependency contracts. No bulk snapshot promotion, new production release or signed-runtime claim.
+
+The previously stated05:15Z review-ready composition split target was NOT met. No product PR or isolated composition source split exists at this cutoff. Actual delivery was007/008 research-source adoption and native qualification increments; these do not satisfy that separate target. I retain that unfinished deliverable. Next concrete source artifact is the isolated shared composition contract/resolver patch, alongside integration of the already reviewed baseline/nullable contributions. No new completion time or automatic continuation is invented while no job is running.
+
+Dependency action: returned the requested one-line understanding/series change to Architect; exact008 adoption/fixture/discovery originals supplied for normal source/records receiving. Existing Runtime Harness Session ownership remains Seats;008 production execution does not satisfy session leases, protected provider usage/signing or host resume integration. No new Runtime service or Council wait introduced.
+
+Continuation: all jobs this cycle terminal, existing Messenger review/source hook only; no timer or registered execution. [Previous007 adoption/nine-area map](2026-11-01-return007-adoption-native-c3-and-contracts-f239-f240.md), [baseline/nullable qualification](2026-11-01-nullable-identity-and-baseline-compat-focused-pass-f235-f238.md). These original failures/acceptance gaps remain visible for council INDEX.
