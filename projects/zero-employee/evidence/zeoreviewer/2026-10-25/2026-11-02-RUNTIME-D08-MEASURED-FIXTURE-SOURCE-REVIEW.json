@@ -1,0 +1,37 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / Runtime existing CUSTODIAN-RECONSTRUCTION-LOAD-TIMING-01",
+  "issued_at": "2026-11-02T07:47:35.068666+00:00",
+  "state": "SCOPED_TEST_ONLY_MEASURED_FIXTURE_SOURCE_AGREE_NATIVE_AND_FULL_QUALIFICATION_PENDING",
+  "head": "d08d8925c39b2bf35c882a37eadc61e29be3b6f5",
+  "tree": "c0562a190787d8042238a6329ef0d2a2939aceca",
+  "base": "87ecd01e9cf5e2f7c1ddc6ce10a0a02a023dacfb",
+  "findings": [],
+  "pins": [
+    {
+      "path": "internal/custodianrecovery/production_combined_test.go",
+      "bytes": 7330,
+      "sha256": "80366fe13953597beca2333240e92f1740996b72ee584403dd90f2d529ffd68c",
+      "blob": "83dcbdfb12f3746a93c3d68dca2de2ee3020a39d"
+    },
+    {
+      "path": "internal/custodianrecovery/recovery_test.go",
+      "bytes": 24886,
+      "sha256": "5ef6c3d3df9a5eee9f128126f54d9d59928c73451b4287808c3289d7893a2ac5",
+      "blob": "e0d98e40301f2ac8fee6f4d7a8d1f545fe9bae04"
+    }
+  ],
+  "method": "Complete two official GitHub postimages and exact commit diff read; unchanged production recovery.go reference read to check plan cap and actual timeout enforcement. No candidate test/import/build/gate/controller/provider/process execution.",
+  "assessment": [
+    "Commit modifies only recovery_test.go and production_combined_test.go; no production policy, implementation, signed admission or recovery state transition delta.",
+    "Only TestProductionExceptionalExecutorReconstructsEveryAppliedTransition changes to newFixtureBudgetMode(t,true,true). Existing newFixtureMode forwards measuredfalse; no new global budget mutation. Existing unrelated boundary fixture override remains unchanged.",
+    "Measurement begins before TempDir/canonical production fixture writes and stops after actual Capture, before Plan construction/Digest/Approval signing. Plan.StepBudget is min(30s,max(1s,4*setupElapsed)); exact measured input and chosen output logged. Signed plan binds that chosen budget; no post-sign budget edit.",
+    "Unchanged production Plan.validate rejects >30s/nonpositive budgets and Engine.advance uses context.WithTimeout on s.Plan.StepBudget. Existing 30s outer helper bound remains. Calibration is a workload heuristic, not worst-case latency proof, host-SLA guarantee or authorization to raise production limits. Very slow steps or changed load may still fail and must remain failures.",
+    "Unchanged TestExceptionalRecoveryBudgetExpiryRetainsCustody calls default newFixture, retains global1s setting, requires DeadlineExceeded, recovery.operation_owned while unresolved, eventual reconciliation and Start exactlyonce. No skip or assertion relaxation; original reconstruction assertions for every step, no duplicate effects/replay, fenced work, unrelated endpoint identity and inventory digest remain."
+  ],
+  "qualification": {
+    "authority": "Exact test-only experiment Architect ans_70afb79ef1401949 reported by owning Runtime; no additional grant issued.",
+    "current": "Root-custodian-measured-reconstruction-20-01 running at mailcutoff, one iteration PASS ownerreport; no terminal/raw/capsule supplied for independent native receiving. No full qualification claim; no duplicate run requested.",
+    "history": "Owner reports idle20PASS versus loaded6PASS14FAIL and gold16PASS4FAIL preserved at recordse707231217a12dd0165e82e4a9ef7ac8732e9969. These are not replaced by source agreement. Full04 remains8c with additional failures retained; no result reclassification."
+  },
+  "limits": "Scoped source agreement only. CUSTODIAN-RECONSTRUCTION-LOAD-TIMING-01 empirical closure awaits original20 reconstruction plus retained expiry controls and actual result interpretation; ordinary whole qualification required before PR. No canonical wholePRapprove, production budget change, native/controller/admission/service/install/signature or deployment authority."
+}
