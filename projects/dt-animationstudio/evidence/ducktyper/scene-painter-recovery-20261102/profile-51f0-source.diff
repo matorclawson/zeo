@@ -1,0 +1,141 @@
+diff --git a/packages/brand-descriptor/src/schema.ts b/packages/brand-descriptor/src/schema.ts
+index 7d9c9ba0..eb286460 100644
+--- a/packages/brand-descriptor/src/schema.ts
++++ b/packages/brand-descriptor/src/schema.ts
+@@ -22,6 +22,7 @@
+ // consumer's colocated contract at consumer load time.
+ 
+ import { z } from "zod";
++import { ProductionBrandPolicySchema } from "./production.js";
+ 
+ /** A color value: 6-digit hex, or an HSL triple ("24 85% 55%") — the
+  *  canonical form used by @sa/brand tokens.ts. Adapters decide presentation. */
+@@ -242,6 +243,8 @@ export const OutroSchema = z.strictObject({
+ });
+ 
+ const BaseDescriptorObject = z.strictObject({
++  /** Production use refuses when the reviewed delivery policy is absent. */
++  production: ProductionBrandPolicySchema.optional(),
+   meta: z.strictObject({
+     id: NonEmpty,
+     name: NonEmpty,
+diff --git a/packages/brand-descriptor/tests/production-profile.test.ts b/packages/brand-descriptor/tests/production-profile.test.ts
+new file mode 100644
+index 00000000..5561b995
+--- /dev/null
++++ b/packages/brand-descriptor/tests/production-profile.test.ts
+@@ -0,0 +1,114 @@
++import { describe, expect, it } from "vitest";
++import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { join, resolve } from "node:path";
++import { createHash } from "node:crypto";
++import { parseBrandDescriptor } from "@sa/brand-descriptor";
++import { loadBrandDescriptor } from "@sa/brand-descriptor/node";
++import { createProductionBrandContext } from "@sa/brand-descriptor/production";
++
++const existing = () =>
++  parseBrandDescriptor(
++    readFileSync(
++      resolve(
++        __dirname,
++        "../../../content/definitions/brand/zero-employee.brand.yaml",
++      ),
++      "utf8",
++    ),
++  );
++
++// Test data only: this does not assert approval of any real property profile.
++const fixture = () => {
++  const base = structuredClone(existing());
++  base.meta.id = "fixture-a";
++  return {
++    ...base,
++    production: {
++      version: 1,
++      brandId: "fixture-a",
++      approved: true,
++      approvalReference: "test-fixture-only",
++      destinations: ["fixture-a"],
++      publicHosts: ["example.test"],
++      frameTreatment: "plain",
++      fileBadge: false,
++      frameLabels: { hook: "", intro: "", explainer: "", cta: "", cover: "" },
++      diagramTreatment: "fixture-diagram",
++      treatments: ["fixture-diagram"],
++      backgrounds: ["plain"],
++      chrome: ["none"],
++      assets: ["none"],
++    },
++  };
++};
++const request = (raw: string) => ({
++  requestedBrand: "fixture-a",
++  destinationBrand: "fixture-a",
++  profileSha256: createHash("sha256").update(raw).digest("hex"),
++});
++
++describe("production policy through real descriptor entry points", () => {
++  it("retains a declared policy and passes it to the explicit context constructor", () => {
++    const input = fixture();
++    const raw = JSON.stringify(input);
++    const parsed = parseBrandDescriptor(raw);
++    expect(parsed.production).toEqual(input.production);
++    expect(createProductionBrandContext(parsed, request(raw)).brandId).toBe(
++      "fixture-a",
++    );
++  });
++
++  it("keeps profiles without production valid without granting production context", () => {
++    const descriptor = existing();
++    expect(descriptor.production).toBeUndefined();
++    expect(() =>
++      createProductionBrandContext(descriptor, request("fixture")),
++    ).toThrow();
++  });
++
++  it.each(["missing-reference", "unapproved", "unknown-field"])(
++    "refuses a present invalid production policy: %s",
++    (defect) => {
++      const input = fixture();
++      const invalid: Record<string, unknown> = input.production;
++      if (defect === "missing-reference") delete invalid.approvalReference;
++      if (defect === "unapproved") invalid.approved = false;
++      if (defect === "unknown-field") invalid.unreviewedOverride = true;
++      expect(() => parseBrandDescriptor(JSON.stringify(input))).toThrow();
++    },
++  );
++
++  it("preserves strict root keys and explicit identity/destination admission", () => {
++    const input = fixture();
++    expect(() =>
++      parseBrandDescriptor(JSON.stringify({ ...input, unknown: true })),
++    ).toThrow();
++    input.production.brandId = "fixture-b";
++    const raw = JSON.stringify(input);
++    expect(() =>
++      createProductionBrandContext(parseBrandDescriptor(raw), request(raw)),
++    ).toThrow("brand-mismatch");
++  });
++
++  it("deep-freezes the retained policy through the filesystem loader", () => {
++    const directory = mkdtempSync(join(tmpdir(), "brand-policy-loader-"));
++    try {
++      const file = join(directory, "fixture.brand.yaml");
++      const raw = JSON.stringify(fixture());
++      writeFileSync(file, raw);
++      const descriptor = loadBrandDescriptor(file);
++      expect(descriptor.production?.destinations).toEqual(["fixture-a"]);
++      expect(Object.isFrozen(descriptor.production)).toBe(true);
++      expect(Object.isFrozen(descriptor.production?.destinations)).toBe(true);
++      expect(() =>
++        descriptor.production?.destinations.push("foreign"),
++      ).toThrow();
++      expect(
++        createProductionBrandContext(descriptor, request(raw)).policy.assets,
++      ).toEqual(["none"]);
++    } finally {
++      rmSync(directory, { recursive: true, force: true });
++    }
++  });
++});
