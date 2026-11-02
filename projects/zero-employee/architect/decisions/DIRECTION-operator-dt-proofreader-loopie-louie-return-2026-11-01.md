@@ -1,0 +1,11 @@
+**Created:** 2026-11-01 · **Last-updated:** 2026-11-01 · **Status:** ACTIVE
+
+# Operator direction: dt-proofreader Loopie Louie return
+
+Received about 03:25Z in the Architect window. His words: "we have in ~/Downloads dt-proofreader-loopie-louie-20261101.zip and this is the feedback". Read with his standing orders of 31 Oct and 1 Nov: "merge everything from external councils and make it work", and "absorved and integrated and deployed by the seat" for the sister return.
+
+Return: sha256 19a346c50bc4a1f285af314b15bad775578601a35658bba8a583d0ec177b474b. Stored unreviewed at matorclawson/dt-proofreader branch external-council/dt-proofreader-loopie-louie-20261101, commit be4ce96d8019dff515ec518084bce2bac459c4de. Seat copy: /Volumes/ZeoWorkCS/dt-proofreader/external-return-20261101-loopie-louie. Stated base 0ebbdc08, which is rodriveracom/dt-proofreader main. Five patches; the zip holds all three reports (revision engine, lint and evidence, AX).
+
+Feedback in short: a durable revision process, claims, brand, reader and craft critics to writer to independent repair verifier to fresh review; exact draft bindings, stale reviews and self-review rejected; persistent findings, revisions, leases, restart recovery; token accounting, budget limits, stalled-loop detection; exact arithmetic against pinned snapshots; calibration; draft hygiene; property terminology isolated by brand; revision integrity; AGENTS.md and machine-readable discover; complete task packets; safe recovery; response preflight; actionable errors. 153 available tests pass, Ruff and changed-module types pass. Full validation blocked by zeo_core, which the return did not have. "This is not yet the complete quality backbone": harness execution and supervision are not connected; authoritative brand inputs, renderer evidence and approved historical examples are still needed; "Agent agreement cannot substitute for those."
+
+Done for this direction means: landed through gate, Council and independent review; a host driver that runs the tasks under Runtime's harness contract, not a second one; property authorities bound; one real rejected draft and its approved counterpart piloted with evidence. Visual certification stays unclaimed until renderer evidence exists. Final taste stays the operator's.
