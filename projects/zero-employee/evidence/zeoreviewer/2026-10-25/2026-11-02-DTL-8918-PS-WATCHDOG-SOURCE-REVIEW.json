@@ -1,0 +1,47 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / dt-library-SOW-02 rev5 same Full27",
+  "issued_at": "2026-11-02T04:55:31.696727+00:00",
+  "state": "CHANGES_REQUIRED_PROCESS_INSPECTION_FAILURE_TEARDOWN",
+  "head": "8918f7255e9079e9d5a4080b4267efbc2cc5f7f5",
+  "tree": "488931c85ca52390448350e49a617ab44ed23e9f",
+  "base": "43cd42ef699f4b02352cc9e5cabfaafc5edb02a8",
+  "method": "Sole exact one-file delta and full _tree/_bounded cleanup with existing watchdog tests statically read; complete official Git blob equal local postimage. Returned focused logs size/hash verified. No candidate execution.",
+  "pins": [
+    {
+      "path": "dt_library/conversion_runner.py",
+      "bytes": 14926,
+      "sha256": "bae230d02e9fa1ee74d37765b4ef55dfd6472189a53a75930789e5b187e65ac6",
+      "official_equal": true
+    }
+  ],
+  "findings": [
+    {
+      "id": "DTL-PS-INSPECTION-FAILURE-SKIPS-TEARDOWN-01",
+      "severity": "MEDIUM",
+      "path": "dt_library/conversion_runner.py",
+      "line": 183,
+      "title": "Cleanup still requires the process inspection that just failed",
+      "evidence": "The finally block calls _tree before descendants/group kill, process.wait, selector.close and stream.close. TimeoutExpired/CalledProcessError or parse error there aborts all of those. This is the same concrete inspection-failure mode in predecessor receipts, including cleanup traces; raising timeout2->6 does not remove it.",
+      "trigger": "Live child plus /bin/ps timeout/error during final cleanup, including a second inspection failure after initial polling exception.",
+      "impact": "Worker/group can remain alive and resources stay open after _bounded raises; qualify may turn the exception into worker_failed without establishing teardown. Numeric worker settings unchanged, but synchronous inspection also delays each wall/memory/output check by up to the new6s inspection wait.",
+      "requested_repair": "Make known owned process/group termination and reaping/resource closure independent of successful descendant inspection, retain explicit inspection/refusal failure, and add deterministic inspection-timeout/failure controls for polling and cleanup including cleanup after an existing worker refusal. Prove child/group cleanup and resource closure even when process-table inspection fails.",
+      "introduced_by": "Pre-existing path, exposed by actual predecessor watchdog infrastructure errors and still unresolved in proposed timeout repair; not claimed as newly introduced at8918."
+    }
+  ],
+  "native_evidence": {
+    "logs": [
+      {
+        "path": "/Volumes/ZeoWorkCS/dt-library/operations/RSS-ADOPTION-BINDING-20261102/watchdog-single.log",
+        "bytes": 98,
+        "sha256": "37e6d3c2d52020536c49f811e71d70599eec05de2c809e11bbd2383ab2fcd631"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/dt-library/operations/RSS-ADOPTION-BINDING-20261102/watchdog-module.log",
+        "bytes": 110,
+        "sha256": "aeb24da9d5210b5b80a2b63be762f2d1ce8f0e745c1ed85024eb6a97a47ac896"
+      }
+    ],
+    "result": "Exact returned native singlewatchdogPASS3.999s/module11PASS2.520s; expected SHA values match. Existing test exercises time/memory/output limits with working ps, no injected _tree failure. Ruff/types75 owner report; fresh8918fulljob63535/slot5 reported running, no terminalPASS."
+  },
+  "preserved": "CorrectedD1 source closure at43cd retained. Prior failed2be/cfd/9d/52bd gates not relabeled; healthy43cd/ee3 not cancelled or retried. No install/admission/currentevidence/realqualification grant. PR165 remains frozen12b documentary approval, separate from this source finding. Reviewer does not impose or authorize a new PR166 publication wait; actualsignature is Architect lane."
+}

@@ -1,0 +1,45 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeomessenger",
+  "repo_id": 1411750493,
+  "pr": 145,
+  "head": "3f2722edc8586e1002993e9dabfce254d68335c7",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "id": "ZM145-MUTATION-INFRASTRUCTURE-FALSE-KILL-01",
+      "severity": "MEDIUM",
+      "path": "tests/mutation_classify.py",
+      "line": 9,
+      "state": "SIGNAL_FIXED_NAMED_TEST_AND_BASELINE_EXECUTION_OPEN",
+      "problem": "The shared classifier still accepts a different test whose name starts with the selected name, and accepts a Go baseline where no selected test executed.",
+      "counterexamples": [
+        {
+          "kind": "wrong-test-prefix",
+          "exit": 1,
+          "output": "--- FAIL: TestXY (0.01s)\nFAIL\nFAIL\tpkg\t0.2s",
+          "selected": "TestX",
+          "current_accepts": true
+        },
+        {
+          "kind": "baseline-no-tests",
+          "exit": 0,
+          "output": "testing: warning: no tests to run\nPASS\nok  \tpkg\t0.001s [no tests to run]",
+          "current_accepts": true
+        }
+      ],
+      "evidence": "killed uses substring (--- FAIL: + test), not line/name boundary. baseline_ok checks only exit0 and newline-ok. The wrapper case describing TestXY versus TestX includes BOTH TestX and TestXY, so it is not a wrong-name-only negative. Baseline no-tests control supplies plain no tests to run without the ordinary Go ok package line, so it misses real no-test output.",
+      "impact": "The declared qualification contract requires failure of the named test and successful execution of its baseline. These predicates do not establish those guarantees. This is classifier/control-source insufficiency; no claim the current72-suite run actually used a wrong test or that delivered mutations survived.",
+      "repair": "Match a line-delimited exact selected test name with a proper name boundary, reject real no-tests/no-test-files baseline output and establish actual named baseline execution (e.g. selected -v RUN/PASS evidence). Add wrong-name-only TestXY and real Go no-tests transcript negatives, alongside exact-name positive and existing signal/build/timeout controls. Return exact successor plus actual focused classifier/mutant evidence through normal qualification; no reviewer rerun."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-02T04:11:49.652538Z"
+}

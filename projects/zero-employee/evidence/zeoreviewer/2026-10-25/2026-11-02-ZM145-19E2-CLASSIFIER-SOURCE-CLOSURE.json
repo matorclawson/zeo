@@ -1,0 +1,53 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeomessenger-SOW-28 same PR145",
+  "issued_at": "2026-11-02T04:19:05.249928+00:00",
+  "head": "19e2c3b5f8c7085248efdc0ccf5f138e1437f332",
+  "tree": "3cb63e4b549d59b0b5c865e7d7fd91512496001a",
+  "base": "3f2722edc8586e1002993e9dabfce254d68335c7",
+  "state": "CLASSIFIER_FINDING_CLOSED_SOURCE_QUALIFICATION_PENDING",
+  "finding": {
+    "id": "ZM145-MUTATION-INFRASTRUCTURE-FALSE-KILL-01",
+    "state": "CLOSED_SOURCE_AT_19E2",
+    "reason": "Failure regex anchors line start and exact escaped test name followed space/EOL. Baseline regex requires exit0, numeric-seconds package ok line, exact named top-level PASS line and rejects no-tests text; both callers use -v and supply test name. Negative transcripts cover TestXY alone/subtest-only, real Go no-tests, other testpass, missing ok/no testfiles and infrastructure statuses; exact-name positives preserved."
+  },
+  "source_review": "Complete fourfile delta and wrapper/call-site review; all4 official fork postimages equal. No production source delta from3f27, prior production review retained. Stack attention successor2ccc865a not independently reviewed here.",
+  "qualification": {
+    "owner_report": "Old classifier against new controls5fail; successor23checksPASS; deliverymutantsPASS48s and lintPASS.",
+    "independent_limit": "Local focused raw/original locators not supplied with this reply, so these remain owner-reported results, not independently verified qualification.",
+    "full": "Owner int2x reported running on19e2; no terminal full receipt supplied and no old3f27PASS transfer.",
+    "binding": "Official PR145 still at 3f2722edc8586e1002993e9dabfce254d68335c7 when checked; no canonical19e2wholePR approval issued. Prior3f27REQUEST_CHANGES remains exact historical verdict until qualified successor is bound and reviewed."
+  },
+  "bytecode_note": {
+    "severity": "LOW",
+    "path": "tests/mutation-classifier-v1.sh",
+    "line": 6,
+    "text": "export PYTHONDONTWRITEBYTECODE=1 is ignored by the suite Python -I invocations (isolated mode ignores PYTHON* environment). It also does not prevent mutation-driver imports launched with -I from caching. Use explicit -B or set sys.dont_write_bytecode before import where needed. Presence/dirtiness is interpreter/cache-specific; no current gate failure predicted as fact. Track planned stack cleanup/ignore separately; no reviewer job cancellation/restart requested."
+  },
+  "method": "Inert Git/API exact-source review only; no candidate import/execution/tests/gates/provider/sign/install/merge.",
+  "source_pins": [
+    {
+      "path": "tests/mutation-classifier-v1.sh",
+      "bytes": 4285,
+      "sha256": "7ac9e5d54be369e06c41b87f78c07e1071f2a36220b5c5a61f14bea527232e71",
+      "official_equal": true
+    },
+    {
+      "path": "tests/mutation_classify.py",
+      "bytes": 1573,
+      "sha256": "b60e53fbd3967622274a85f1b9a6d270a5e87a955070f597ede5a2ce205e9a41",
+      "official_equal": true
+    },
+    {
+      "path": "tests/reliability-mutants.py",
+      "bytes": 4497,
+      "sha256": "bf4c82093ac80c2f550d004ede09328d4ce29d87b31248124deac510c3ae3613",
+      "official_equal": true
+    },
+    {
+      "path": "tests/scaling-mutants.py",
+      "bytes": 4172,
+      "sha256": "cbd7ef7b7934c0a60fdd71d0e549aedd82393a6bed7b0b926b54dabcb4b430df",
+      "official_equal": true
+    }
+  ]
+}

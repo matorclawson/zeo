@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeoarchitect",
+  "repo_id": 1412554656,
+  "pr": 29,
+  "head": "ffd8f34e40562e73161a82513901fa2bd3959f0e",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "high",
+      "path": "cmd/zeoaudit/main.go",
+      "line": 1673,
+      "text": "ZA29-GIT-CONTENT-NESTED-COVERAGE-01: gitContent accepts the objects/info directory by name but never lists it (only objects, objects/pack and top-level info are listed). A non-Git sole-copy file such as .git/objects/info/private-notes.txt is outside this scan. The pack allowlist also accepts any *.keep/*.pack/etc entry without requiring a regular file: .git/objects/pack/saved.keep/ can contain unrelated files or an entire nested repository and is accepted by suffix without traversal. The generic files pass skips the enclosing repository; size only counts bytes; nestedRepos is called for ignored rebuildable worktree paths; refs/fsck do not establish preservation of arbitrary non-object metadata. Thus a fully pushed clean outer repository can lose unexamined unique payload despite Z17. This is a static source counterexample, not an executed audit/delete. Inspect the supported Git-directory hierarchy including objects/info, validate entry types before name/suffix allowances and fail closed for unexamined unexpected subtrees/links; preserve explicit existing hooks/config coverage policy and genuine maintenance positives. Add owned regression cases for stray objects/info content and a nested folder/repository under an allowed-looking pack suffix, requiring NOT_DELETABLE/delete refusal, plus normal gc/commit-graph/pack/lock positives."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-02T02:59:46.927738+00:00"
+}
