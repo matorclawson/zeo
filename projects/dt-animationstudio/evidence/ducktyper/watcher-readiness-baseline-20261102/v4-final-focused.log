@@ -1,0 +1,49 @@
+
+ RUN  v3.2.4 /Volumes/ZeoWorkCS/zeo-evidence/ducktyper/composition-publish-clean-20261101/packages/studio
+
+ ❯ tests/unit/postiz-watcher.test.ts (7 tests | 3 failed) 10446ms
+   ✓ PostizWatcher — happy path > emits 'ready' with the folder + validated manifest once a complete drop settles  301ms
+   ✓ PostizWatcher — initial scan > still validates manifests present before watching starts 166ms
+   × PostizWatcher — broken drop (Master 4.d) > emits 'error' naming the missing file when the manifest enumerates an absent video 3047ms
+     → postiz watcher: no 'error' event within 3000ms
+   × PostizWatcher — malformed manifest (fail-closed) > emits 'error' for an unknown manifestVersion, never 'ready' 3034ms
+     → postiz watcher: no 'error' event within 3000ms
+   ✓ PostizWatcher — ASK1 rider: manifest write-stability > waits for the manifest to stop changing before treating it as ready (does not read a half-written manifest)  430ms
+   ✓ PostizWatcher — independent folders > a broken drop in one folder does not block or affect a good drop in another  427ms
+   × PostizWatcher — same-path replacement and re-drop > revalidates atomic replacements, invalidates removal, and accepts a complete re-drop 3040ms
+     → postiz watcher: no 'ready' event within 3000ms
+ ✓ tests/unit/watcher.test.ts (5 tests) 735ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/postiz-watcher.test.ts > PostizWatcher — broken drop (Master 4.d) > emits 'error' naming the missing file when the manifest enumerates an absent video
+ FAIL  tests/unit/postiz-watcher.test.ts > PostizWatcher — malformed manifest (fail-closed) > emits 'error' for an unknown manifestVersion, never 'ready'
+Error: postiz watcher: no 'error' event within 3000ms
+ ❯ Timeout._onTimeout tests/unit/postiz-watcher.test.ts:68:9
+     66|     const timer = setTimeout(() => {
+     67|       reject(
+     68|         new Error(`postiz watcher: no '${event}' event within ${timeou…
+       |         ^
+     69|       );
+     70|     }, timeoutMs);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/unit/postiz-watcher.test.ts > PostizWatcher — same-path replacement and re-drop > revalidates atomic replacements, invalidates removal, and accepts a complete re-drop
+Error: postiz watcher: no 'ready' event within 3000ms
+ ❯ Timeout._onTimeout tests/unit/postiz-watcher.test.ts:68:9
+     66|     const timer = setTimeout(() => {
+     67|       reject(
+     68|         new Error(`postiz watcher: no '${event}' event within ${timeou…
+       |         ^
+     69|       );
+     70|     }, timeoutMs);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  3 failed | 9 passed (12)
+   Start at  21:39:03
+   Duration  11.45s (transform 76ms, setup 0ms, collect 170ms, tests 11.18s, environment 0ms, prepare 27ms)
+
