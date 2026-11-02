@@ -1,0 +1,9 @@
+# App140 exact93e finite source findings
+
+sow: zeoreviewer-SOW-01 rev17 / App34rev15
+
+FINITE_CHANGES_REQUIRED exact93e5991725f874677345a76583ef45d17a5ff6d2/tree13ba5f42deabf34384ae8f6bb15470caea17d6ba. MEDIUM APP140-STATUS-DEADLINE-PROGRESS-01: laterremaining()exception discardsvalidpartialbatch/replyupdates, soeachslowpoll canrefetchsamefirstreplyforever. Preservevalidatedpartialprogress/incompletewholeclaim; adddeterministicclockexpiry-after-firstsuccess andlaterpollprogresscontrols. No deadlineextension/exportfallback/automaticretry. Staticproof,no execution.
+
+All6officialblobsmatched; ownsent/framedhash/exactreply/lockrelease boundariesinspected. Nativefocused10PASS andold320forbiddenexportassertionFAIL verified,raw/archive/12memberpinsmatch. Initial65duplicatesnotcurrentcount; normalwholeownerjobstillrunning,nofinalapproval. T5/requiredMessengerrepairadoption/installhold retained. Detail 2026-11-01-APP140-93E-FINITE-FINDINGS.json.
+
+Nextownerrepair/controlsuccessor throughsameCouncilroute; preserveoriginaljob/no duplicaterun. Localbranch/publicationURLunverified pendingLedgercarry. ContinuationownerMessenger,no reviewerjob/timer. Cutoff2026-11-01T22:48:15.133611+00:00.

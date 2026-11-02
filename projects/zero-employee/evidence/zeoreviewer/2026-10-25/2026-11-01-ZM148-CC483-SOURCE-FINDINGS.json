@@ -1,0 +1,155 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeomessenger-SOW-28",
+  "cutoff": "2026-11-01T22:21:58.745153+00:00",
+  "repo": "rodriveracom/zeomessenger",
+  "repo_id": 1411750493,
+  "pr": 148,
+  "head": "cc483ecc397503dbcec8a5da6015c9946c40837c",
+  "tree": "dcbffa37f3829a964a5616fd30ce93b0acff4df5",
+  "base": "4d4a45c5a6e2bbba6674b8d0ffaca6ace084bda2",
+  "disposition": "WHOLE_REQUEST_CHANGES",
+  "findings": [
+    {
+      "id": "ZM148-SENT-MALFORMED-QUERY-DISCARD-01",
+      "severity": "medium",
+      "path": "cmd/zmsgd/main.go",
+      "line": 1442,
+      "related_lines": [
+        1387,
+        1445
+      ],
+      "text": "New strict /v1/sent handler validates only r.URL.Query() values. Go URL.Query discards malformed pairs and ignores ParseQuery errors. GET /v1/sent?ids=a&format=%zz therefore keeps onlyids=a and proceeds as a valid text-mode lookup, rather than rejecting malformedformat. ids=a&ids=%zz similarly discards malformedsecondids and bypasses duplicate-key rejection; ids=a&seat=beta;ignored=1 discards forbiddenparameter. No cross-seat read/identity bypass alleged; issue is documented strict query/refusal contract accepting a partial request.",
+      "acceptance": "Use url.ParseQuery(r.URL.RawQuery) and reject any parse error as400 bad_query before sent parameter/action processing (may be scoped to sent). Add route controls for malformed value, malformed key, duplicateids whereonevalue malformed, and semicolon-containingparameter; assert400 and no CLIlookup. Preserve ordinaryvalid1..50ids and explicitformat=json.",
+      "evidence": "Static exactcandidate flow plus installed Go1.27 standardlibrary net/url/url.go Query1164 and parseQuery979..1012 read. No candidate execution or empirical HTTP reproduction claimed."
+    }
+  ],
+  "source_blobs": [
+    {
+      "path": "AGENTS.md",
+      "blob": "60f300f09607c7eb7d6a7a0db7cda57ba2710687"
+    },
+    {
+      "path": "Makefile",
+      "blob": "c08af0a0e69b507b2d30ef9cf3fa53eb2bea0da4"
+    },
+    {
+      "path": "bin/zmsg",
+      "blob": "53b2ee5c18ed6fc1f44570c63ec393da8e3e7895"
+    },
+    {
+      "path": "bin/zmsg-remote",
+      "blob": "d33e2cb05a8e7347456c5909244cde684e1808fc"
+    },
+    {
+      "path": "cmd/zmsgd/main.go",
+      "blob": "b5f7037b029bc7076afdb14b21db339e903578ae"
+    },
+    {
+      "path": "cmd/zmsgd/sent_test.go",
+      "blob": "deb2d62376de4e60839e12c60aff948152b3dcae"
+    },
+    {
+      "path": "tests/sent-v1.sh",
+      "blob": "ee320ea58d4aaaa66c48832ceadbdb7e08baf50f"
+    }
+  ],
+  "positive_scope": [
+    "Full7changed source/test/doc patches read. Localofficialblobs equal. CLI sendercheck precedesrecipientlookup; exactposts/ID.json andmessages/ID.RECIPIENT.json names handlehyphenatedseats withoutsplitting. Outputprojection bodyfree; no ack/change branch called.",
+    "IDgrammar/pathshape validation and50batchlimit inspected; REST seatcomesfromexistingauthorizedheader, noqueryauthority. Remote client validIDs buildsGET. NoMCPadded.",
+    "Foreign/onlyreceived/unknown normallyreturnnot_found_or_not_yours. IO/unreadable exits5 intentionallydifferent perstatedcontract; no universalfilesystemerror/timing indistinguishability proof.",
+    "Mergedhead differsgated6fc in exactly4PR147paths. ExistingPR14784d28b8 sourceapproval retained. Ownerreportsmergedrace108s/lint/sent17PASS; those isolatedlogs not independentlylocated, not a newfullheadgateclaim."
+  ],
+  "qualification": {
+    "receipt": {
+      "schema": "zeomessenger.gate-receipt/v1",
+      "head": "6fc05f2548849538cb9c6890dce2cc3db505592d",
+      "tree": "a6547dbd1e9cc3cc8f0d346df28edccf4fb7d029",
+      "branch": "zeomessenger/sent-verb-20261101",
+      "bundle_sha256": "4dd32e0542287cbea417b974cbd012ffef84bef697c1209f0965ed62f7b8f880",
+      "worker_eng_gate_sha256": "48838ab3e0e81e9fa04938336fe8adf014d15fa0d20ec8a7a7b32e8ef1448f2d",
+      "controller": {
+        "gate-bounded.py": "83a9b834...",
+        "gate-watchdog.py": "b8992a54..."
+      },
+      "launcher": {
+        "start": "2026-11-01T21:12:59Z",
+        "end": "2026-11-01T22:16:50Z",
+        "deadline": "2026-11-01T23:12:45Z",
+        "stop_at": "2026-11-01T23:07:15Z",
+        "limits": {
+          "rss_mib": 12288,
+          "log_bytes": 1048576,
+          "disk_mib": 1024,
+          "cache_growth_mib": 2048
+        },
+        "peak": {
+          "rss_mib": 7454,
+          "log_bytes": 2984,
+          "disk_mib": 54,
+          "cache_growth_mib": 77
+        },
+        "reason": "",
+        "gate_exit": 0,
+        "drain": "clean",
+        "cleanup": "tmp removed",
+        "archive": "written",
+        "final_exit": 0,
+        "past_deadline": false
+      },
+      "mode": "FULL",
+      "checks": {
+        "launcher_final_exit_0": true,
+        "gate_exit_0": true,
+        "drain_clean": true,
+        "cleanup_tmp_removed": true,
+        "launcher_done_present": true,
+        "watchdog_not_fired": true,
+        "not_past_deadline": true,
+        "archive_written": true,
+        "log_head_after_equals_sha": true,
+        "log_dirty_no": true,
+        "log_exit_0": true,
+        "gate_log_within_cap": true,
+        "evidence_present": true,
+        "log_all_gates_passed": true
+      },
+      "files": {
+        "launcher-receipt.json": {
+          "bytes": 491,
+          "sha256": "07e24d8ae521db8e788e68e9c93eab00dc058699b22a452b09a218c5445556be"
+        },
+        "evidence.tgz": {
+          "bytes": 1854,
+          "sha256": "07da952e5854263e5d12fc6fd2d00cd0dbd077dbb71874b49aa79d3ec2915d75"
+        },
+        "gate.log": {
+          "bytes": 3441,
+          "sha256": "9bd72c8529d9b6bdca0ac09d22e029594f4fc425225f0fdbe6348c46c542dfef"
+        }
+      },
+      "result": "PASS"
+    },
+    "pins": [
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/gate-finite-20261028/6fc05f2548849538cb9c6890dce2cc3db505592d/launcher-receipt.json",
+        "bytes": 491,
+        "sha256": "07e24d8ae521db8e788e68e9c93eab00dc058699b22a452b09a218c5445556be"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/gate-finite-20261028/6fc05f2548849538cb9c6890dce2cc3db505592d/evidence.tgz",
+        "bytes": 1854,
+        "sha256": "07da952e5854263e5d12fc6fd2d00cd0dbd077dbb71874b49aa79d3ec2915d75"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/gate-finite-20261028/6fc05f2548849538cb9c6890dce2cc3db505592d/gate.log",
+        "bytes": 3441,
+        "sha256": "9bd72c8529d9b6bdca0ac09d22e029594f4fc425225f0fdbe6348c46c542dfef"
+      }
+    ],
+    "observation": "Suppliedgated6fc raw3441B verified:all70suitesPASS,exactHEAD_AFTER,cleansource,final0;14checks true. Fullgateon6fc, notcc483. Hermeticguard skipped nolivemailbox. Namedmutantkills/selfmessage fixture remainownerreported, not independentlyverified.",
+    "limits": "Merge-only-delta exception claimed byowner; sourcefindingblocksapproval independently, no newgate or exceptionapprovalrequested."
+  },
+  "boundary": "No candidateexecution/tests/import/build/gate,live-messageprobe,install/signature/merge. T5 deployment stillneeds signedstage/serverCLI+remoteclient install andconsumerconformance; no availability acceptance.",
+  "publication": "Localbranch,Ledger add-onlycarry/existingCouncilrelay requested; reportURLunverified",
+  "next": "Owner repairs strictqueryparse and returns exactsuccessor with scopedcontrols throughexistingroute; no newround/no duplicateexecution."
+}
