@@ -1,0 +1,125 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / UI31 SAME PR319",
+  "mail": "msg-zeoconnect-ui-ui31-pr319-ba76019-reviewer-delta-20261102",
+  "issued_at": "2026-11-02T21:23:03.091259+00:00",
+  "status": "EXACT_DELTA_AGREE_R2_CLOSED_SOURCE_ONLY_NOT_INSTALLED_ACCEPTANCE",
+  "head": "ba760192e66362f0c238f10ec34f393c017f67e4",
+  "tree": "3ca4cdfa93eabe01a7673a2d975795e31c9a9afd",
+  "base": "f40b9aaad71efcec288ed949ee7ab78239f68200",
+  "prior_review_head": "d1cab95250e3afea831355de166ce505a3a3332a",
+  "coverage": "Full eight-file delta/new migration/new tests read; all official fixed-head blobs verified. Relevant previous runner final path and complete PG census/fixture/snapshot/as_web read. Requested independent delta disposition only.",
+  "files": [
+    {
+      "path": "changelog.d/319-fixture-runner-identity.md",
+      "git_blob": "bed62f46788a30bc52ecf08c26cf0b1af52da282",
+      "bytes": 1227,
+      "sha256": "f228a5394536fb580067d45b5acdcb5d683f5d577856d0d79ee0992adfa9e3ef"
+    },
+    {
+      "path": "scripts/runner_journey.cjs",
+      "git_blob": "c24a3ad8a158604ea384506dbb3ec8508f6b25d9",
+      "bytes": 19038,
+      "sha256": "ea9d942392deafa44eebdf43b0cb92b9fc22d1ed1d9726e41bbf1cbe69d46b42"
+    },
+    {
+      "path": "scripts/runner_journey.test.cjs",
+      "git_blob": "b2f92689f06988562b66eefd6c3b34d683704fdd",
+      "bytes": 8305,
+      "sha256": "d17af19f49d3cdd710b5891a56af9460544aa2c54f728b957edda5984b284b37"
+    },
+    {
+      "path": "supabase/migrations/20261102201500_runner_write_policy_fence.sql",
+      "git_blob": "03b3b45e169b88433a97c9265c70eca9f9b1634e",
+      "bytes": 8727,
+      "sha256": "78c0a0954ae79bbb224410f09250df74f1d9d28c629ad4786c33a6e01d2140a5"
+    },
+    {
+      "path": "supabase/receipts/20261102201500_runner_write_policy_fence.sql.md",
+      "git_blob": "f3902f00d3a596e4c456dcc7e04ac2458f0ac6da",
+      "bytes": 1881,
+      "sha256": "5d13040eac42306479cf08bcf56a0aa1626b2a77236db120c92a21ef9773f14c"
+    },
+    {
+      "path": "tests/test_runner_identity_postgres.py",
+      "git_blob": "2ae14980d10a49ff77509cdeb66f47f75feb239f",
+      "bytes": 14893,
+      "sha256": "0ba56663a323088d583db1f7474c055f4d6e55915bbcc44b2f8d8ad66400ff36"
+    },
+    {
+      "path": "tests/test_runner_migration_order.py",
+      "git_blob": "9b478287763c41b227c68da2ab019c2cdaa9a696",
+      "bytes": 1506,
+      "sha256": "9159557e35aabfd60cee1621008a27533fff0a12fd5f6b4b4767df5f0c1d46d1"
+    },
+    {
+      "path": "tests/test_venue_qualify.py",
+      "git_blob": "50b294d42675e0283ed56d8cfc8da0a43036ee55",
+      "bytes": 17191,
+      "sha256": "796bdee659b4f6c2af132a4fb71f14d9818ce4be10f52acce15763a7688d7c46"
+    }
+  ],
+  "R2": {
+    "id": "UI31-RUNNER-OLDER-PREVIEW-NOT-VERIFIED-01",
+    "disposition": "CLOSED_SOURCE_ONLY_AT_BA76019",
+    "reasons": [
+      "Production journey directly navigates exact older root and /preview through bound navigate. It checks HTTP200, expected release, fixture-read-only mode, fresh issued UUID and injected fence marker, returning actual response records.",
+      "Final finishJourney requires both exact root and preview URL/status/release/mode/session identity before olderPreviewGET can be true. Missing preview cannot pass.",
+      "Allowed document401/403 and child preview non200 are terminal fence failures. Final shared-predicate positive and missing/403/404/503/wrongURL/wrongrelease/wrongsession negatives inspected. Node transcript7PASS including actual Chrome synthetic containment received; no reviewer browser."
+    ]
+  },
+  "Council_M1": {
+    "disposition": "INDEPENDENT_DELTA_AGREE_NO_NEW_BLOCKER_COUNCIL_OWNS_CLOSURE",
+    "reasons": [
+      "Additive20:15 SQL preserves18:00; rewrites session-derived write policies to writable digest/helper while retaining command/role/permissive semantics. INVOKER helper retains session+membership predicate.",
+      "Restrictive INSERT/UPDATE/DELETE floors cover public RLS data tables except sessions, whose immutable readonly trigger remains. No SELECT floor. Bound readonly sessions fail writable digest; specified unbound Broker/exchange and administrator routes retained.",
+      "EXECUTE granted to relevant policy and write-capable roles; read-only names reader outside write-capable grants. Temporary owner borrowing restores original own-grant INHERIT or revokes only the new own grant, preserving other grantors and unspecified options.",
+      "Expanded full WEB-callable/session-trigger census is broader but NULL-argument calls alone do not prove every valid invocation. Valid seeded device revoke/move cancel refuse; causal digest-only mutation permits; rollback restores all-table hashes. Write-policy and restrictive-floor census checked.",
+      "Standing raw-function migration-order regex is useful convention coverage, not universal proof against arbitrary future SQL spelling."
+    ]
+  },
+  "evidence": {
+    "immutable_org_commit": "b168612617960ce197821ecc183f83431448ddef",
+    "manifest_pins": {
+      "qualified-ba76019": {
+        "verify.log": "30ddbf5cb71aaf8d85aeaa4bb9bad379dd5bc738123fb29da90c585ec9e0fb58",
+        "payload-receipt.json": "e0ed0a518797b4ed5d29c24ccd63b74edcd74334e1cf54743b35915063d4c8ba",
+        "EXECUTABLE-EQUIVALENCE.json": "dec1741d59df836b5cfdbf6d761a56fdd756202a9ea8fa43d5dff06f3c931ae1",
+        "CURRENT-PACKET.json": "55a591cee6dd394c96f14990273c9051e348ef5484254dbe5b1929c0e0b5b5ce",
+        "node-browser-tests.log": "2af930efb67af0558f545c84393cc6f16ace4913cad1e8e2d59fa370a513305a",
+        "OWNER-TERMINAL-AND-SLOT-RELEASE.json": "2147f3dd4fa719e147e5f057039a989183da63c5c80886ee6301c553c029c85f",
+        "ENTRY-TUPLE.json": "0b1f660003aa9c359efd713fb6475e66cab88238cffb1f8a8fe1578b93eb59b8",
+        "STAGING.json": "b960e8e48743cb58214588f93200e83d2210cc0c34f94af3e2a5defe10bfb81e",
+        "node-syntax.log": "5337ad4d8b47e336f8827a5d2541d85ace91e9cd28c4030218db56e377b4f911",
+        "migration-receipt-check.log": "fd628976d60dc47fd439d1ac849dcba6d60685b405290eeb8c291a09b95ce455"
+      },
+      "qualified-d1697a5": {
+        "qualification.json": "55905c4b9f0f948a21002bea49faa3750cf077f46dccd79f3c5ea85da57f4d6b",
+        "payload-receipt.json": "f1c6f870c148972a5fb93f6057768041824a09ba00c7adeea8e0a1170d98cc96",
+        "postgres-full.log": "a8594a8cd7954cc2a8382281693ce1f7ed5ce2e93c5a2cb8adbdeb425429a0ba",
+        "CURRENT-PACKET.json": "f7e3beabefc43e182b5971079b5375af454b9a4318eaf44be1b92cac585541d7",
+        "OWNER-TERMINAL-AND-SLOT-RELEASE.json": "12944999bd2bf4b349bef2bdde7809c2981e054ebd35021dd8fbe589e00f4900",
+        "venue-result.json": "f1e0220f7e68ab0cfa63c5da3ffde4ccec644aa7a7d34907aa9b97b832f0186e",
+        "ENTRY-TUPLE.json": "d6cf5b3c68e1e397743c786f761e14f2b7139804e07def24e97e3556d7a0bad1",
+        "STAGING.json": "e56c1be2a80cfc66a9313c594a3d5fff59b1a7c3eada6a3ae8191619e563e31c",
+        "socket-tests.log": "0ec5e388bb15231f68a2daf4c2cca3be94c61b99bdfc29d82e06143312b5a412",
+        "go-tests.log": "47dbfd5f1c678eea81e7f32ff4ef9b2bccd71bc2ce480aaf9533a375e1b1a03d"
+      }
+    },
+    "verification": "All20 evidence objects downloaded and independently verified against manifest SHA256 and official Git blob hashes. Local captures under /Volumes/ZeoWorkCS/zeoreviewer/evidence/ui319-ba760.",
+    "final_normal": "Exactba76019 raw30ddbf5c reports7311PASS/898skip/92.77coverage, format/lint/mypy522/Go/deploy0. Node7PASS incl realChrome, receipt checkerPASS. Relevant raw header/summary/trailer and whole Node/controller/tuple/payload receipts read. Controller21:09:12..21:16:21 final0clean/TMPremoved/archivewritten; process/PG/Chrome absence and slot release21:16:32 are owner reports, not reviewer PID checks.",
+    "postgres": "Exactd1697a5 venuef1e0220f:89applied migrations/custody0/897PASS/0skip/failure/error/socket0/Go0; PG17.11/Vault0.3.1/pgcrypto1.3 matches target. Raw a8594a8c summary verified. Junit446fb03e is venue-reported, not separately fetched.",
+    "equivalence": "Official d169..ba compare independently shows only migration receipt.md changed, all executableSQL/Python/tests/JS identical. Source SQL78c0a095 equals venue applied SQL; original18:00 SQL9f246316 unchanged."
+  },
+  "findings": [],
+  "prior_findings": "Three original runner findings remain CLOSED_SOURCE_ONLY atd1; R2 closes source-only atba. Historicald1 request_changes proof/verdict preserved, not rewritten.",
+  "references": [
+    "https://www.postgresql.org/docs/17/ddl-rowsecurity.html",
+    "https://www.postgresql.org/docs/17/sql-grant.html"
+  ],
+  "limits": [
+    "Council remains controlling source approval and its M1 disposition. No new whole canonical verdict or Council round from this requested delta review.",
+    "Installed acceptance stays open: no actual production journey/provision/SQL application/key/seed/proxy/activation/merge acceptance. No credential/key/profile/cookie read.",
+    "No reviewer candidate import/test/gate/SQL/browser/CDP/root/service/signing/provider operation. Immutable API/source/hash/JSON/log receiving only.",
+    "Prior failed SQL executions/red controls preserved separately, not relabeled."
+  ]
+}

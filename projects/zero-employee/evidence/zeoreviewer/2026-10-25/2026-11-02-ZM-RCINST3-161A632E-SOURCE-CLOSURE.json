@@ -1,0 +1,36 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / Messenger28 SAME installer",
+  "issued_at": "2026-11-02T22:00:26.925295+00:00",
+  "mail": "msg-zeomessenger-zm-rcinst3-head-zeoreviewer-20261102T2201Z",
+  "status": "RCINST_STALE_PREFLIGHT_CLOSED_SOURCE_ONLY_AT_161A632E",
+  "head": "161a632e8c097966b34cf5ef38f4e4f53059736d",
+  "tree": "2c7de89ae16792bfe5bc57a8bcdf3025a341995e",
+  "base": "6aa6a36985cda4a696edc35a9965eaadfdeb7056",
+  "files": [
+    {
+      "path": "bin/zmsg",
+      "bytes": 308840,
+      "sha256": "d75a0cce29b8ca73bf65e376e29bd0fce54e051d7ea3d7cde3a24d9907e1c72b",
+      "git_blob": "05656dd16a2561ce72dee852bbc791466ab72840"
+    },
+    {
+      "path": "tests/upgrade-install-v1.sh",
+      "bytes": 78759,
+      "sha256": "6243e58c85121a7bdfec425f217820c47c278ddf0d01ff8bda98486431d4c741",
+      "git_blob": "bb0bd249b0138d2c9233c7d9d77b81c0c3b31c48"
+    }
+  ],
+  "coverage": "Complete two-file repair diff and enclosing remote installer flow read; official fixed blobs verified against local Git.",
+  "finding_disposition": {
+    "id": "RCINST-STALE-PREFLIGHT-SNAPSHOT-01",
+    "status": "CLOSED_SOURCE_ONLY",
+    "reason": "Real run obtains install lock before no-op/snapshot/rollback decisions, rechecks safe layout and re-reads ACTIVE under lock; snapshot and put-back now use locked-current plan. Controlled B-preflight/A-completes/B-resumes fixture verifies snapshot and explicit rollback preserve A; late undo symlink fixture refuses. Fresh snapshot names add PID to UTC and reject existing paths."
+  },
+  "review_notes": [
+    "Prior four installer source closures remain at their earlier exact head; this is the stale-preflight repair review, not whole approval.",
+    "New rollback parser accepts UTC-PID names only. Previous unmerged candidate UTC-only snapshot names will be refused; no evidence of this remote-client installer being deployed was supplied. If any such retained snapshot is intended for rollout, accept both bounded basename forms or provide a reviewed migration; not raised as a blocker for an uninstalled draft.",
+    "Council V1/L1/L2 on separate2e094a6 are not closed by this delta."
+  ],
+  "qualification": "Owner192/0/lint/mutant reports source fixtures inspected, no reviewer rerun. rcinst3 gate STARTED21:56:33 only; no PASS/current PR supplied. Preserve rcinst2 actual eventual result; no stop/rerun request.",
+  "execution": "No live installer/whoami/ACTIVE change, candidate imports/tests/gates or root actions."
+}

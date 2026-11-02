@@ -1,0 +1,37 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeomessenger",
+  "repo_id": 1411750493,
+  "pr": 150,
+  "head": "4e6ba6e81fc72955a8644e26c0a9537a0ca2e626",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "id": "ZM150-BACKUP-SYMLINK-CLOBBER-01",
+      "severity": "high",
+      "path": "deploy/nodes-add-seat.sh",
+      "line": 46,
+      "problem": "A dangling symlink at predictable FILE.bak-<oldhash12> makes -e false; the else branch cp -p follows that destination on macOS and creates its target outside the intended backup path, with source bytes and metadata. It can subsequently hash through the link and accept it as the backup. A non-dangling link to matching bytes is also accepted as a retained backup. The input FILE symlink refusal does not protect this separate destination.",
+      "evidence": "Static branch analysis, local macOS cp(1) documentation explicitly says symbolic links are always followed unless -R. No root/candidate execution or malicious link fixture created by reviewer.",
+      "repair": "Refuse linked/nonregular backup paths, including dangling links. Create a new backup exclusively without following an existing destination, preserve required metadata, verify regular non-symlink backup bytes; do not overwrite an existing object. Add dangling/live backup symlink controls with outside sentinel/target unchanged."
+    },
+    {
+      "id": "ZM150-MACOS-GROUP-PRESERVATION-01",
+      "severity": "medium",
+      "path": "deploy/nodes-add-seat.sh",
+      "line": 49,
+      "problem": "macOS chown lacks --reference, and its fallback only compares numeric UID. A root-owned input with a group different from the directory-inherited mktemp group passes; atomic replacement silently adopts the temp group. With group-readable mode this can remove intended daemon access or grant a different group access. Mode copying alone does not preserve group permissions.",
+      "evidence": "Static macOS fallback analysis; existing fixture checks mode640 but not differing GID. No live metadata mutation.",
+      "repair": "Capture and restore numeric UID:GID portably, then verify UID/GID/mode before rename; fail before replacement when metadata cannot be preserved. Add a permitted differing-group fixture or deterministic platform-command control that would detect the current UID-only fallback."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-02T22:00:26.925295+00:00"
+}

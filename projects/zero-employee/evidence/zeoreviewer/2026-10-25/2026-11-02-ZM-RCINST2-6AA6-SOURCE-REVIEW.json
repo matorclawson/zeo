@@ -1,0 +1,65 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeomessenger-SOW-28 SAME remote-client installer",
+  "mails": [
+    "msg-zeomessenger-zm-rcinst2-head-zeoreviewer-20261102T2134Z",
+    "msg-architect-arch-zrv-rcinst2-6aa6-read-20261102"
+  ],
+  "issued_at": "2026-11-02T21:42:33.451329+00:00",
+  "status": "FOUR_PRIOR_FINDINGS_CLOSED_SOURCE_ONLY_NEW_TRANSACTION_FINDING_CHANGES_REQUIRED",
+  "head": "6aa6a36985cda4a696edc35a9965eaadfdeb7056",
+  "tree": "37f229021754f7c76c2ab70c4f32d5874d7f8fa4",
+  "base_review": "4a64fdc507fd918ae6c2704c077f3e4ecf1bc3ac",
+  "maintained_base": "2b4d20bb2ed8513a71f17853e631325549596269",
+  "files": [
+    {
+      "path": "bin/zmsg",
+      "git_blob": "b74c2af23d56e135cbe2089ac7b7acab860b87cd",
+      "bytes": 308153,
+      "sha256": "c4bb5e65e5185a108d0d40cb111d5dd9128398b79c3a84cd598581d2ffc63f9e"
+    },
+    {
+      "path": "tests/upgrade-install-v1.sh",
+      "git_blob": "e7f6f6bd760adc54a93fae569d97d8e4ac2b7399",
+      "bytes": 75599,
+      "sha256": "bc38f9d4926fbcc402555aa30af1ec48a36dd8bc88b164a7602b58f30e21a201"
+    }
+  ],
+  "coverage": "Complete two-file repair delta and helper/tests read; official fork fixed-head blobs equal local committed Git source. Earlier full5file source read retained, no whole qualification inferred.",
+  "closed_source_only": [
+    {
+      "id": "RCINST-TEMP-SYMLINK-CLOBBER-01",
+      "reason": "rc_put uses exclusive mktemp under hooks root, refuses symlink/directory targets, renames and compares readback; no fixed ACTIVE.new/undo.new/restore write. Fixtures plant fixed-name symlinks and unsafe undo target with unchanged sentinels."
+    },
+    {
+      "id": "RCINST-PLAN-SUCCESS-VERIFY-01",
+      "reason": "rc_verify checks selected regular non-symlink executable objects/hashes, runtime exit0+rows, client help and exact live whoami seat. Fresh install/no-op and rollback target all call it. Damaged/missing/linked-object and rollback-target negatives inspected. Transaction freshness is separate new finding below."
+    },
+    {
+      "id": "RCINST-ROLLBACK-RESULT-UNVERIFIED-01",
+      "reason": "Checked rc_put+readback now gates rollback result; failed put-back returns rollback-failed with active plan/previous snapshot location. Restore rename/readback fault fixtures inspected."
+    },
+    {
+      "id": "RCINST-VALIDATOR-EXIT-IGNORED-01",
+      "reason": "Standalone captured validator command must exit0 before nonempty rows accepted. Partial-row+exit1 fixture now refuses/rolls back."
+    }
+  ],
+  "Council_S1_S2": "Independently source-agree: validator root literal stays under DEPLOY rather than old removable store; exact live whoami seat is parsed/compared and missing seat/outage/wrong answer refuse. Council retains its own finding closure.",
+  "findings": [
+    {
+      "id": "RCINST-STALE-PREFLIGHT-SNAPSHOT-01",
+      "severity": "medium",
+      "path": "bin/zmsg",
+      "line": 2990,
+      "problem": "curplan is read during unlocked preflight; install lock is acquired only at2984. Snapshot and automatic rollback now use the saved curplan, not ACTIVE read while holding the lock. Concurrent valid installer A can complete after B preflight read but before B acquires the lock. B then snapshots/restores the pre-A plan, silently undoing A rather than restoring what B actually replaced. Already-active and already-restored success shortcuts also use stale curplan without rereading actual ACTIVE.",
+      "counterexample": "Initial ACTIVE=P0. B readsP0 then pauses in preflight. A installsPA and releases lock. B resumes, acquires free lock, recordsP0 and flipsPB; B verification fails and restoresP0, losing PA. No mutation overlaps while locked, so existing held-lock fixture does not catch this. Static schedule, no reviewer execution.",
+      "repair": "After obtaining install lock, reread/validate current ACTIVE and relevant undo metadata. Use that locked current plan for idempotence, snapshot and rollback, or compare-and-swap refuse if preflight state changed. Keep success verification/actual plan identity consistent with locked state. Add a controlled two-installer fixture pausing B after preflight, letting A complete, then resuming B; require snapshot/rollback PA or refusal leavingPA, neverP0. Cover same-plan/restored shortcut freshness as appropriate."
+    }
+  ],
+  "qualification": {
+    "owner_report": "upgrade-install187PASS/38remote checks and30 killed mutants; focused suites/lint green. Source fixture changes inspected, transcript/count not independently rerun or full-result qualified.",
+    "rcinst1": "Owner reports Root stopped original4a64 at21:20:38 at owner request, FAIL by termination retained; not reviewer order or PASS.",
+    "rcinst2": "Exact6aa6 fullgate started21:32:47, running at request. Preserve actual original outcome; no duplicate gate/stop/restart request from reviewer. A later PASS does not resolve this source finding or transfer to a changed successor."
+  },
+  "authority": "Council-class existing source route. No canonical PR approval/normal PR existence/operator lift/install/rollback or live ACTIVE change authorized. Original4a64 findings/history retained; closures source-only at6aa6.",
+  "execution": "No candidate/tests/mutants/gate/installer/dry-run/live whoami/launchctl/signing/TCC/ACTIVE operation by reviewer."
+}
