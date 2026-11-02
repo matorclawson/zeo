@@ -1,0 +1,154 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / Runtime715 SAME PR282 repair",
+  "issued_at": "2026-11-02T12:00:20.109458+00:00",
+  "candidate": "e2174d295463a84ae35b2bc7da037aa3ef205197",
+  "tree": "bcad5570e916ea0ab14d1e3191ca583d03fb5e1b",
+  "base": "807a726898bfd75b49a52360a025011588702c5a",
+  "current_PR_head": "807a726898bfd75b49a52360a025011588702c5a",
+  "state": "RT282_PREFLIGHT_REFUSAL_MASKED_01_CLOSED_SOURCE_FOCUSED_PEER_RECEIPT_FULL07_PENDING",
+  "pin": {
+    "path": "internal/publicrssworker/worker_test.go",
+    "blob": "d0ef8548305e84495f9b4d73135df20df1fb5830",
+    "bytes": 14812,
+    "sha256": "ab97dea50d30d41b47ff4ea6c4c5cfdc4edc845c5df7fac63fee10f4e98cef6d"
+  },
+  "review": [
+    "Official single-commit/single-test-file delta reviewed; no production change. Complete test postimage matches focused source capsule and all8 input file hashes match the embedded manifest.",
+    "Each of8 mutated fixture cases first asserts a valid Prepare positive then directly rejects altered binding with fixed fixtureNow. Existing Run no-publication checks retained; the direct assertion is independent of protectedInstall, so it closes the masking issue.",
+    "Fixed2026-11-02T08Z preflight clock prevents adoption/inventory/policy tests expiring with real calendar. Actual request T0/E, bounded child contexts, hang/no-reader/output tests retain real clock. No production clock or bound changes.",
+    "Additional cutoff test keeps inventory valid48h beyond13Nov and checks1ns before positive, at/after/nextday negative; removes expiry as an alternative reason for cutoff refusal. This is source assessment of the added test, not another reviewer/Council verdict.",
+    "Official PR body first line now exact sow: zeo-rt-SOW-715. Candidate remains separate backup, current PR807 unchanged; prior807 request_changes verdict remains historical until qualified replacement reviewed."
+  ],
+  "finding": {
+    "id": "RT282-PREFLIGHT-REFUSAL-MASKED-01",
+    "status": "CLOSED_SOURCE",
+    "native": "Owner returned focused receipt reports baseline package racePASS and3 independent guard bypass assertion failures; raw log/archive not independently received yet."
+  },
+  "focused_receipt": {
+    "original": {
+      "source": "e2174d295463a84ae35b2bc7da037aa3ef205197",
+      "gate": "/Users/rodbot/zeo/g/rt-rss282f",
+      "E": 1793620692.829806,
+      "launcher": 67052,
+      "watchdog": 67051,
+      "operation": "Root-PR282-Prepare-guard-falsification-01",
+      "source_role": "verified package copy; explicit mutant copies never qualify canonical source"
+    },
+    "receipt": {
+      "start": "2026-11-02T11:43:12Z",
+      "deadline": "2026-11-02T11:58:12Z",
+      "stop_at": "2026-11-02T11:57:27Z",
+      "limits": {
+        "rss_mib": 2048,
+        "log_bytes": 2097152,
+        "disk_mib": 1024,
+        "cache_growth_mib": 2048
+      },
+      "peak": {
+        "rss_mib": 229,
+        "log_bytes": 4515,
+        "disk_mib": 0,
+        "cache_growth_mib": 0
+      },
+      "reason": "",
+      "gate_exit": 0,
+      "drain": "clean",
+      "cleanup": "tmp removed",
+      "archive": "written",
+      "final_exit": 0,
+      "past_deadline": false,
+      "end": "2026-11-02T11:43:25Z"
+    },
+    "closure": {
+      "launcher": {
+        "id": 67052,
+        "state": "ESRCH"
+      },
+      "watchdog": {
+        "id": 67051,
+        "state": "ESRCH"
+      },
+      "process_group": {
+        "id": 67054,
+        "state": "ESRCH"
+      }
+    },
+    "artifacts": {
+      "gate.log": {
+        "path": "/Users/rodbot/zeo/g/rt-rss282f/gate.log",
+        "bytes": 5641,
+        "sha256": "e12f014ba1db721d1d4225352c5cce3e095b409b10df5afeb12de094f43c3a60"
+      },
+      "evidence.tgz": {
+        "path": "/Users/rodbot/zeo/g/rt-rss282f/evidence.tgz",
+        "bytes": 1551,
+        "sha256": "a7d9899bb086d9b9ae9bbda63a5634df3061059bdf3d78fd95292e735d075f01"
+      },
+      "launcher-receipt.json": {
+        "path": "/Users/rodbot/zeo/g/rt-rss282f/launcher-receipt.json",
+        "bytes": 487,
+        "sha256": "1ec4bc29a41db662df27c3af011071fe2ee989e6643ee3b468652e71700d1d3a"
+      },
+      "run.sh": {
+        "path": "/Users/rodbot/zeo/g/rt-rss282f/run.sh",
+        "bytes": 390,
+        "sha256": "d8c11501be2dfbd1da11f14e71ab363c91edec002f14bc27b630c94e08c84c22"
+      }
+    },
+    "archive_gate_log_byte_equal": true,
+    "received_at": "2026-11-02T11:47:35.561013+00:00",
+    "scope": "focused controls only; no whole qualification or installed acceptance",
+    "falsifiers": {
+      "input": {
+        "head": "e2174d295463a84ae35b2bc7da037aa3ef205197",
+        "tree": "bcad5570e916ea0ab14d1e3191ca583d03fb5e1b",
+        "files": {
+          "go.mod": "2451cfea0a3bd80aedc0ae02efdcfe2a9f10f005ab37d54ad06e33761d34ea0b",
+          "go.sum": "653ae36411ddfdff5df84c006f05d8d26ee0beb8fe81dd1ae39cafe76a4f7c71",
+          "internal/authorityjson/decode.go": "d5a3014fdcd01aee6616b3877afa1eb575ac7d8b3994e32c10e971c8b882e615",
+          "internal/authorityjson/bounded_test.go": "fa5e7b78110a6f96d7e77d65e4f87179820aa21a9ed5d9ab02513a330fd285f7",
+          "internal/authorityjson/decode_test.go": "eb4ef85e9b91f9fb796b7613c19dbb85603a7c417a3dee8adf20a6149927c97e",
+          "internal/publicrssworker/worker_test.go": "ab97dea50d30d41b47ff4ea6c4c5cfdc4edc845c5df7fac63fee10f4e98cef6d",
+          "internal/publicrssworker/run.go": "01a8a4d8a212657b7cfd4aa914a7a8b4c0e47265edebf35a482fc7548bcdae01",
+          "internal/publicrssworker/config.go": "51f7c432d3bfc954e34526a6f1bcf0aee664a4638477c0f2d86441ff767d49c8"
+        },
+        "role": "candidate package and test dependencies; owner-lane focused/falsification only, not whole-source qualification"
+      },
+      "baseline_exit": 0,
+      "mutations": [
+        {
+          "name": "inventory-expiry",
+          "exit": 1,
+          "expected_assertion": "Prepare accepted drifted binding",
+          "config_before_sha256": "51f7c432d3bfc954e34526a6f1bcf0aee664a4638477c0f2d86441ff767d49c8",
+          "config_after_sha256": "3e1394aa7414d7b211df18da5e741edde5b1c29e15d0ab412957b655c98f1f2b",
+          "outcome": "GUARD_BYPASS_FALSIFIED"
+        },
+        {
+          "name": "exact-writer",
+          "exit": 1,
+          "expected_assertion": "Prepare accepted drifted binding",
+          "config_before_sha256": "51f7c432d3bfc954e34526a6f1bcf0aee664a4638477c0f2d86441ff767d49c8",
+          "config_after_sha256": "8ba41b4089eb9a0b9f1b34e7502997e937fab73da710e764bdf84235b75b9728",
+          "outcome": "GUARD_BYPASS_FALSIFIED"
+        },
+        {
+          "name": "policy-stop",
+          "exit": 1,
+          "expected_assertion": "policy cutoff mismatch",
+          "config_before_sha256": "51f7c432d3bfc954e34526a6f1bcf0aee664a4638477c0f2d86441ff767d49c8",
+          "config_after_sha256": "2a0dda5a10930191e0e210a165389f9aeb0291b0c49edcb54996e2213bf1a9ed",
+          "outcome": "GUARD_BYPASS_FALSIFIED"
+        }
+      ],
+      "qualification": "owner package controls only; not whole source or installed boundary"
+    }
+  },
+  "native_evidence_limit": "Shared receiving JSON available and read; its /Users/rodbot/zeo/g/rt-rss282f/gate.log and evidence.tgz paths do not exist on reviewer host. Therefore5641B/e12f014b raw and1551B/a7d9899b archive hashes, literal assertion failures, and ESRCH reports remain owner receiving claims, not independently verified originals. Ask for copies of existing artifacts, no replay.",
+  "whole_qualification": "Owner reports actual full07 started11:47:45Z, still running. No terminal or whole-head PASS inferred. Full06 belongs807 and does not qualify e217.",
+  "limits": [
+    "Source-only closure, no new canonical whole-PR approve verdict.",
+    "No test/gate/mutant/candidate execution or process intervention by reviewer.",
+    "No installation, provider call, admission, source manifest hashing change, signing or merge grant."
+  ]
+}
