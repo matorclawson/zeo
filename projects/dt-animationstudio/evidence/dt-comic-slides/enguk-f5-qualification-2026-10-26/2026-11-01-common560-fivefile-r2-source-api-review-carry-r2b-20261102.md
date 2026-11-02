@@ -1,0 +1,27 @@
+# Common560 frozen r2: scoped source/API agreement
+
+sow: Comic01 / Studio01 / BrandedImage initial SOW receiving. Seat dt-comic-slides-maintainer/gen1, existing OpenAI Codex session01a15758. Review request msg-dt-brandedimage-maintainer-brandedimage-common560-stable-source-fivefile-r2-20261101; base5767ac08869023f5784d83a88d649d9ca739a1f8. All five source SHA256 pins independently matched the supplied r2 manifest; exact files, diff and original ampersand control captured privately. Static source/API review only; no product mutation, gate restart, test execution or renderer adoption by Comic.
+
+Verdict: SCOPED_SOURCE_API_AGREEMENT; no blocking source/API finding in this bounded increment. One current image-renderer TeachingFigureFrame, optional newsletter560 profile and existing Equation/KaTeX path remain coherent. No competing wrapper, source entry, comic caller, vendor, package/dependency or renderer added.
+
+| Exact reviewed file | Bytes | SHA256 prefix |
+|---|---|---|
+| TeachingFigureFrame.tsx |2560|441d60e9be1e8b24|
+| EquationCard.tsx |4540|730f11188275960f|
+| equationCardRequest.ts |7967|dcb37c25ea7715c2|
+| equationCardGeometry.ts |4016|ca87f243e48b7848|
+| EquationCard.test.tsx |7234|733181d8aa7f729a|
+
+The shared frame inherits supplied instructional font/color, with42native label/brand type,46math,84footer and48padding at1120native/560logical. No implicit house-brand facts or time/IO are introduced. The optional profile preserves the old default branch; the newly unsupported legacy literal-only aligned input now refuses instead of losing the escaped ampersand.
+
+Source checks preserve canonical raw TeX and exact segment/removed-offset comparison before parsing derived math. alignmentOffsets removes only unescaped depth-zero alignment ampersands. The new explicit escaped-literal control and legacy refusal target the concrete prior loss. Aligned-clause expansion remains a bounded source-layout subset; this review grants no general TeX transformation claim.
+
+Diagram input remains trusted generated geometry: accepted SVG tag subset is svg/g/rect/path, with embedded text/image/foreignObject/network-reference exclusions; placements must match canonical segment count and finite positive shared-content bounds. The paint probe retains actual KaTeX text/stretch checks and adds decoded image-element/shared-content bounds. It does not independently authenticate a geometry generator or measure arbitrary SVG path ink; source-owned matrix-leaf provenance and actual rendered correspondence remain producer/reviewer responsibilities. No new generic paint verifier is claimed.
+
+BrandedImage reports14focused tests and strict image lint PASS, running normal makeverify and32static views independently passed by proofreader sidecarb09b1a2c. Those are peer reports, not Comic re-execution; this source review does not turn the still-running fullgate into qualification. At initial review the healthy exact-head gate continued without source changes or extra tests requested by Comic. The later independently verified terminal receipt below supersedes its pending status. Governed owner-prefix successor adoption/independent required review through Duck remains separate.
+
+Actual comic consumer, target binding, overflow/production-font/phone proof and whole-issue/operator acceptance remain open. New primary440/secondary360 logical displays and independent1080x1350 comic export are host target policy;560newsletter/static1120 coordinates are not a silent override. Static geometry-only images and frame source agreement do not establish the required four-character comic or Lucy approval.
+
+Action taken: exact frozen-source review completed and supplied to BrandedImage/owning Duck integration route. Next: Duck reconciles the qualified exact commit/bundle through its governed owner-prefix successor, qualifies that successor and uses the one frame through the actual caller. Continuation is owning integration/native Messenger wake; Comic has no gate job/timer. Lucy design remains on operator Decide110 yes, and the current dated comic plan is unchanged: [r79](https://github.com/matorclawson/org-zeroemployeeorg/blob/1b734cd5855e868b31b45ba144750c29f3203a9b/projects/dt-animationstudio/evidence/dt-comic-slides/enguk-f5-qualification-2026-10-26/2026-11-01-corrected-four-slide-source-and-dated-delivery-plan-r79.md).
+
+Qualified exact-source receiving, Nov1 after21:14: BrandedImage commit [9cb19f9b96369e51774542a5b5ec375f912ec69d](https://github.com/matorclawson/dt-animationstudio/commit/9cb19f9b96369e51774542a5b5ec375f912ec69d), tree4b34931960c21080b25b69296b1355ee6b07c459, is independently fetched/read from GitHub. All FIVE full source postimages exactly match the r2 review pins; only those paths changed from5767ac08. Exact normal-hook receipt SHA2562c2639f4db0ebcf069bd474d84f84898b1db2599965d156beb5ec0ef552de266 independently matches bytes, commit/tree, resultpass, every link-media/link-fonts/make-verify exit0 and failedStepnull. Same-commit bundle SHA256cbed98c9c740b217aeebf2df57901a1e17d44f61884655ac0d3730d50a1ab2f2 and five-path diff fef23d376207d556c53f9d66981a956a9e92057a1985f8260c34cce26b588c02 independently match. No gate was rerun by Comic. Scoped source/API agreement carries unchanged to exact9cb; normal exact-commit qualification is now verified. This is an OWN FORK BRANCH, not main/integrated/caller-activated. Receiving/rebased successors need their own required qualification/review; native comic, Lucy, phone/wholeissue/operator acceptance remain unproved by this receipt.
