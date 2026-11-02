@@ -1,0 +1,385 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / App34rev15",
+  "cutoff": "2026-11-01T18:41:32.341806+00:00",
+  "url": "https://github.com/rodriveracom/zeoapp/pull/138",
+  "head": "d8232860a80ce89e98f384cff264e63722ef62fc",
+  "tree": "6b4647defdcc3d0846403ab35df03a451645f483",
+  "base": "a470f00e5b12be04bae0a76ee2fe09723d623e7b",
+  "state": "open",
+  "draft": false,
+  "decision": "Whole ordinary-reviewer APPROVE, no remaining findings",
+  "source": [
+    {
+      "path": "app/TodosWeb/package.json",
+      "blob": "e8518e0a9e677c38b39bbdbbeb07dbf4a3dc0916",
+      "bytes": 972,
+      "sha256": "09600df388e6fa84411fec06670d124fc209f455d11960ee2208f76390e32271"
+    },
+    {
+      "path": "app/TodosWeb/src/cockpit.tsx",
+      "blob": "462f0ba9f4e032766962c375e23838dfb5d0e385",
+      "bytes": 38010,
+      "sha256": "804e3003af0238119c06bf3107f7d6742db3ef64d028fa3c45e11a3294afda30"
+    },
+    {
+      "path": "app/TodosWeb/tests/hand-filed-task-age.spec.ts",
+      "blob": "a4f8ef15e890b34c2a382ed56d03eecfe7e93025",
+      "bytes": 2016,
+      "sha256": "f8cb27111468295e59e69784a8890053fe2cb4022a3e61de869e66fed0d99bec"
+    }
+  ],
+  "context": [
+    {
+      "path": "AGENTS.md",
+      "blob": "fad422a6989f7a3c3dcfb99625cd0b800261e6f9",
+      "bytes": 4007,
+      "sha256": "996033a52157bdaf90cbc197f4c13f3078f7a525fc4ddf681a40dad28be70e5f"
+    },
+    {
+      "path": "app/TodosWeb/src/hand-filed-freshness.ts",
+      "blob": "0a6fe6d010b6731339e2959d5a74a40c561a1a70",
+      "bytes": 602,
+      "sha256": "3331cff58267e7910f86a00c41139671d11b06c6c147afac3ffe5944a88e3a1e"
+    },
+    {
+      "path": "app/TodosWeb/tests/hand-filed-freshness.test.ts",
+      "blob": "ccaa89b2c9a081d1fe5f515790ad48718843e21f",
+      "bytes": 1093,
+      "sha256": "d5752c903edccdb4c474836b6a5b6139b8bb6b12ca16a1633172fb53339dba9b"
+    },
+    {
+      "path": "app/TodosWeb/src/workspace.tsx",
+      "blob": "05d6d135feee36b2aa8f6ad9a4ecd76eb86169f1",
+      "bytes": 12260,
+      "sha256": "c9365a4b924a71d2e791a32c8c5206288b257856177eb41e0d02880a81019a86"
+    }
+  ],
+  "source_assessment": [
+    "Task Freshness uses existing shared handFiledFreshness(data.observed_at,clock,6). SourceFailed and stale/unknown available data warn; summary always shows age plus recorded/stale/unknown state. Detail explicitly says6h and never verified by fetch. Fetch timestamp remains a separate detail; refresh does not substitute fetched_at for observed_at.",
+    "Existing workspace updates clock every second and on visibility change; helper returns unknown for invalid/missing/future dates, exact6h current/6h+1s stale. Same existing24h helper remains untouched for commitments, other views/policies unchanged.",
+    "Normal Node test script adds existing helper tests alongside model tests. Browser three scenarios14min/exact6h/6h+1s assert visible age/state/warning/caveat and same age after refresh, overriding observed time while fresh fetched_at cannot hide staleness."
+  ],
+  "source_identity": "All three current PR postimage Git blob IDs exactly equal independently decoded/hash-verified finite review. No source delta after prior review; same helper/workspace clock context.",
+  "focused_negative_control": "Previously independently received actual9helper/model+3browserPASS, same valid olda470cockpit3FAIL for missing age; current whole re-exercises3age cases among46. No replay.",
+  "gate": {
+    "original_directory": "/Volumes/ZeoWorkCS/zeoapp/reviews/hand-filed-task-age-20261101/full-r1",
+    "result": "Unchanged normal make verify EXIT0; ownership232PASS atpreflight andnormalgate; helper/model9PASS, browser46PASS, native suites pass; preview handler8PASS. Four exact H/T clean source snapshots, no truncation.",
+    "driver": {
+      "head": "d8232860a80ce89e98f384cff264e63722ef62fc",
+      "tree": "6b4647defdcc3d0846403ab35df03a451645f483",
+      "started_at": "2026-11-01T18:09:28.151248+00:00",
+      "deadline_epoch": 1793560167.758246,
+      "normal_gate_exit": 0,
+      "state": "NORMAL_EXIT0_PENDING_STANDARD_DRAIN",
+      "cleanup_owner": "unchanged standard launcher after positive group drain",
+      "root_start_bytes": 449073152,
+      "source_snapshots": [
+        {
+          "phase": "before_prechecks",
+          "head": "d8232860a80ce89e98f384cff264e63722ef62fc",
+          "tree": "6b4647defdcc3d0846403ab35df03a451645f483",
+          "dirty": false,
+          "porcelain": "",
+          "porcelain_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "porcelain_truncated": false,
+          "all_paths": "",
+          "all_paths_truncated": false
+        },
+        {
+          "phase": "after_ownership_preflight",
+          "head": "d8232860a80ce89e98f384cff264e63722ef62fc",
+          "tree": "6b4647defdcc3d0846403ab35df03a451645f483",
+          "dirty": false,
+          "porcelain": "",
+          "porcelain_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "porcelain_truncated": false,
+          "all_paths": "",
+          "all_paths_truncated": false
+        },
+        {
+          "phase": "after_normal_make_verify_attempt",
+          "head": "d8232860a80ce89e98f384cff264e63722ef62fc",
+          "tree": "6b4647defdcc3d0846403ab35df03a451645f483",
+          "dirty": false,
+          "porcelain": "",
+          "porcelain_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "porcelain_truncated": false,
+          "all_paths": "",
+          "all_paths_truncated": false
+        },
+        {
+          "phase": "after_handler_tests",
+          "head": "d8232860a80ce89e98f384cff264e63722ef62fc",
+          "tree": "6b4647defdcc3d0846403ab35df03a451645f483",
+          "dirty": false,
+          "porcelain": "",
+          "porcelain_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "porcelain_truncated": false,
+          "all_paths": "",
+          "all_paths_truncated": false
+        }
+      ],
+      "ownership_preflight_exit": 0,
+      "verified_offline_npm_packages": 85,
+      "sdk_probe_precheck": "not separately run; normal make verify toolchain is authoritative",
+      "preview_handler_exit": 0,
+      "dirty_after": false,
+      "raw_sha256": "ead2d1acab44f8fda657b8a847330c2476aa073eb1db0368b24a43ae7efc75f1",
+      "ended_at": "2026-11-01T18:29:16.769016+00:00",
+      "before_common_E": true
+    },
+    "launcher": {
+      "start": "2026-11-01T18:09:28Z",
+      "deadline": "2026-11-01T19:09:27Z",
+      "stop_at": "2026-11-01T19:05:57Z",
+      "limits": {
+        "rss_mib": 2048,
+        "log_bytes": 67108864,
+        "disk_mib": 12288,
+        "cache_growth_mib": 4096
+      },
+      "peak": {
+        "rss_mib": 669,
+        "log_bytes": 139922,
+        "disk_mib": 2489,
+        "cache_growth_mib": 872
+      },
+      "reason": "",
+      "gate_exit": 0,
+      "drain": "clean",
+      "cleanup": "tmp removed",
+      "archive": "written",
+      "final_exit": 0,
+      "past_deadline": false,
+      "end": "2026-11-01T18:29:19Z"
+    },
+    "return": {
+      "selection": "App138-d823-full-r1-C3600",
+      "T0": 1793556567.758246,
+      "E": 1793560167.758246,
+      "clock_domain": "ENG-UK-0006-native-original",
+      "normal_source_gate_success": true,
+      "launcher_exit": 0,
+      "watchdog_exit": 0,
+      "receipt": {
+        "start": "2026-11-01T18:09:28Z",
+        "deadline": "2026-11-01T19:09:27Z",
+        "stop_at": "2026-11-01T19:05:57Z",
+        "limits": {
+          "rss_mib": 2048,
+          "log_bytes": 67108864,
+          "disk_mib": 12288,
+          "cache_growth_mib": 4096
+        },
+        "peak": {
+          "rss_mib": 669,
+          "log_bytes": 139922,
+          "disk_mib": 2489,
+          "cache_growth_mib": 872
+        },
+        "reason": "",
+        "gate_exit": 0,
+        "drain": "clean",
+        "cleanup": "tmp removed",
+        "archive": "written",
+        "final_exit": 0,
+        "past_deadline": false,
+        "end": "2026-11-01T18:29:19Z"
+      },
+      "driver": {
+        "head": "d8232860a80ce89e98f384cff264e63722ef62fc",
+        "tree": "6b4647defdcc3d0846403ab35df03a451645f483",
+        "started_at": "2026-11-01T18:09:28.151248+00:00",
+        "deadline_epoch": 1793560167.758246,
+        "normal_gate_exit": 0,
+        "state": "NORMAL_EXIT0_PENDING_STANDARD_DRAIN",
+        "cleanup_owner": "unchanged standard launcher after positive group drain",
+        "root_start_bytes": 449073152,
+        "source_snapshots": [
+          {
+            "phase": "before_prechecks",
+            "head": "d8232860a80ce89e98f384cff264e63722ef62fc",
+            "tree": "6b4647defdcc3d0846403ab35df03a451645f483",
+            "dirty": false,
+            "porcelain": "",
+            "porcelain_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "porcelain_truncated": false,
+            "all_paths": "",
+            "all_paths_truncated": false
+          },
+          {
+            "phase": "after_ownership_preflight",
+            "head": "d8232860a80ce89e98f384cff264e63722ef62fc",
+            "tree": "6b4647defdcc3d0846403ab35df03a451645f483",
+            "dirty": false,
+            "porcelain": "",
+            "porcelain_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "porcelain_truncated": false,
+            "all_paths": "",
+            "all_paths_truncated": false
+          },
+          {
+            "phase": "after_normal_make_verify_attempt",
+            "head": "d8232860a80ce89e98f384cff264e63722ef62fc",
+            "tree": "6b4647defdcc3d0846403ab35df03a451645f483",
+            "dirty": false,
+            "porcelain": "",
+            "porcelain_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "porcelain_truncated": false,
+            "all_paths": "",
+            "all_paths_truncated": false
+          },
+          {
+            "phase": "after_handler_tests",
+            "head": "d8232860a80ce89e98f384cff264e63722ef62fc",
+            "tree": "6b4647defdcc3d0846403ab35df03a451645f483",
+            "dirty": false,
+            "porcelain": "",
+            "porcelain_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "porcelain_truncated": false,
+            "all_paths": "",
+            "all_paths_truncated": false
+          }
+        ],
+        "ownership_preflight_exit": 0,
+        "verified_offline_npm_packages": 85,
+        "sdk_probe_precheck": "not separately run; normal make verify toolchain is authoritative",
+        "preview_handler_exit": 0,
+        "dirty_after": false,
+        "raw_sha256": "ead2d1acab44f8fda657b8a847330c2476aa073eb1db0368b24a43ae7efc75f1",
+        "ended_at": "2026-11-01T18:29:16.769016+00:00",
+        "before_common_E": true
+      },
+      "archive_bytes": 34923,
+      "archive_sha256": "54dfd86ba341941362440d8dcca8ba4ea7f571c35d29aaae5071299ce3f1b003",
+      "returned_epoch": 1793557759.606698,
+      "installed": false
+    },
+    "archive_members": [
+      {
+        "path": "original.json",
+        "bytes": 329,
+        "sha256": "9ccf926db88df4a631550aaf5241b44f30e5acfecaf7a3ed0f32fca88f5f7cb9"
+      },
+      {
+        "path": "controller-pids.json",
+        "bytes": 57,
+        "sha256": "fa469da739b9d1f2d1e6bdc4cc03abdf9b801c1095eff3602d26630d31a82924"
+      },
+      {
+        "path": "launcher.pid",
+        "bytes": 6,
+        "sha256": "9f20e0eefa82c039101e066bad69f9d16e39640b9ee4327d9251810a72184cac"
+      },
+      {
+        "path": "launcher.pgid",
+        "bytes": 6,
+        "sha256": "4f5371af12681171f737e7a6694d0bfa73a47dbe1927e895e56a32743a95cb1a"
+      },
+      {
+        "path": "launcher.done",
+        "bytes": 2,
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      {
+        "path": "watchdog.ready",
+        "bytes": 24,
+        "sha256": "14761f2ceb514319dd1cec5a539ed9d6f17db55e5fef9aaa375c0c5d3c5c2cf4"
+      },
+      {
+        "path": "launcher-receipt.json",
+        "bytes": 496,
+        "sha256": "e6256d0458426b033257fb22a30023ce74f515d6d009f9b16894f07b6e8d77fd"
+      },
+      {
+        "path": "driver-receipt.json",
+        "bytes": 2410,
+        "sha256": "aed0fda4fb4db8fd78b2623e593982ec77e86918bc214c10038cebc2fcc32d9f"
+      },
+      {
+        "path": "watchdog.out",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "controller.out",
+        "bytes": 138,
+        "sha256": "85b760abc853883188daaababd718a82fbeb36bca15f6f0bf710ed4dee2cfcae"
+      },
+      {
+        "path": "gate.log",
+        "bytes": 141598,
+        "sha256": "ead2d1acab44f8fda657b8a847330c2476aa073eb1db0368b24a43ae7efc75f1"
+      }
+    ],
+    "archive_comparison": "All11archivedregularmembers byte-equal saved originals; raw and driver/launcher match declared hashes.",
+    "intermediate_state": "Driver NORMAL_EXIT0_PENDING_STANDARD_DRAIN is intermediate. Final launcher/return0 clean/tmpremoved/archivewritten plus knownPID/group/listener absence are supplied later terminal evidence.",
+    "custody": {
+      "observed_at": "2026-11-01T18:31:00.506086+00:00",
+      "known_pids_absent": true,
+      "group_absent": true,
+      "port4173_listener_absent": true,
+      "group": 64507,
+      "claim": {
+        "id": "App138-d823-full-r1-C3600",
+        "owner": "zeoapp",
+        "G": "/Users/zeobuild/zeoapp/age-f1",
+        "H": "d8232860a80ce89e98f384cff264e63722ef62fc",
+        "whole_seconds": 3600,
+        "RSS_GiB": 2,
+        "clock_domain": "ENG-UK-0006-native-original",
+        "earliest_start": "2026-11-01T18:09:27.241833+00:00",
+        "start_before": "2026-11-01T18:14:27.241833+00:00",
+        "max_end": "2026-11-01T19:14:27.241833+00:00",
+        "claimed_at": "2026-11-01T18:09:27.241833+00:00",
+        "memory_free_percent": 78,
+        "disk_percent": 87,
+        "port4173": "observed free",
+        "authority": "Existing Architect memory25/disk99 own-folder claims; no load/count/RSSsum gate",
+        "profile_sha256": "eeba0e0d76165b83ca2fa66dbe113957de354115921c53516e1c0990134dd922"
+      },
+      "limit": "Known PID/group/listener absence only, not arbitrary escaped-process guarantee"
+    },
+    "limits": "No independent reviewer live process audit; custody limits itself to knownPIDs/group64507/4173, no arbitrary escaped-process guarantee. Own claim release is owner report; FINAL-CUSTODY includes claim identity/known absence but no separate release field. No standalone SDK probe invented. Log peak139922B earlier than final raw141598B retained."
+  },
+  "evidence": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/hand-filed-task-age-20261101/full-r1/ACTUAL-RETURN.json",
+      "bytes": 3545,
+      "sha256": "2415dea0882f1987587647c51a5b41743f61197c156837159d48877fd0ad3a84"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/hand-filed-task-age-20261101/full-r1/ACTUAL-RETURN.tar.gz",
+      "bytes": 34923,
+      "sha256": "54dfd86ba341941362440d8dcca8ba4ea7f571c35d29aaae5071299ce3f1b003"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/hand-filed-task-age-20261101/full-r1/returned/gate.log",
+      "bytes": 141598,
+      "sha256": "ead2d1acab44f8fda657b8a847330c2476aa073eb1db0368b24a43ae7efc75f1"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/hand-filed-task-age-20261101/full-r1/returned/driver-receipt.json",
+      "bytes": 2410,
+      "sha256": "aed0fda4fb4db8fd78b2623e593982ec77e86918bc214c10038cebc2fcc32d9f"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/hand-filed-task-age-20261101/full-r1/returned/launcher-receipt.json",
+      "bytes": 496,
+      "sha256": "e6256d0458426b033257fb22a30023ce74f515d6d009f9b16894f07b6e8d77fd"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/hand-filed-task-age-20261101/full-r1/FINAL-CUSTODY.json",
+      "bytes": 1022,
+      "sha256": "05b217a87cff287ce47bd82815dd4f1c7dd614d4d539b753c66f4e95148ef73d"
+    }
+  ],
+  "governing": "Actual Architect0319 tasks/messages6h commitments24h plus1735 stale-mark-next as owner packet; existing shared helper supplies exact boundary and missing/futureunknown. No changes to other policies/backend source/auth/private cache.",
+  "limitations": [
+    "No candidate imports/tests/browser/gate/installed operation executed by reviewer; inert source/metadata/log/archive only.",
+    "Source/gate approval does not establish138merged, installed or real consumer age readback/eye acceptance. Existing137 installed availability remains separate peer report.",
+    "Normal Council/Architect/merger/release path retained; no extra design vote or source rerun requested."
+  ],
+  "next": "Owner uses current canonical whole verdict through existing merge route, prepares qualified artifact and approved installation separately, then actual age behavior readback.",
+  "continuation": "Current full job complete; existing owner review/integration Messenger completion handoff, no reviewer job/timer."
+}

@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeomessenger",
+  "repo_id": 1411750493,
+  "pr": 146,
+  "head": "df85af03905675517c4867e2bfb1438028568982",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "tests/wake-v1.sh",
+      "line": 169,
+      "text": "The busy run lasts 8 seconds while idle lasts 14. If busy-load deferral is disabled, scans taking 4 seconds with a 1-second interval start at 0,5 versus 0,5,10. Counts 2 and 3 satisfy every assertion despite identical scheduling. Restore comparable opportunity or deterministic causal evidence and demonstrate that disabling only busy-load deferral fails the named assertion under a slow-scan schedule. Merely setting both to 14 while retaining busy <=2 is insufficient: correct 6-second busy refresh can produce three scans."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-01T19:40:14.505941+00:00"
+}

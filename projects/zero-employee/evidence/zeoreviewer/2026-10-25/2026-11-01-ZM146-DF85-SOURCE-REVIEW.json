@@ -1,0 +1,54 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-01T19:40:14.505941+00:00",
+  "repo": "rodriveracom/zeomessenger",
+  "pr": 146,
+  "head": "df85af03905675517c4867e2bfb1438028568982",
+  "verdict": "request_changes",
+  "scope": "All three changed test files and relevant unchanged wake scheduling source read; no candidate execution.",
+  "findings": [
+    {
+      "id": "ZM146-BUSY-IDLE-EXPOSURE-01",
+      "severity": "medium",
+      "path": "tests/wake-v1.sh",
+      "line": 169,
+      "text": "The busy run lasts 8 seconds while idle lasts 14. If busy-load deferral is disabled, scans taking 4 seconds with a 1-second interval start at 0,5 versus 0,5,10. Counts 2 and 3 satisfy every assertion despite identical scheduling. Restore comparable opportunity or deterministic causal evidence and demonstrate that disabling only busy-load deferral fails the named assertion under a slow-scan schedule. Merely setting both to 14 while retaining busy <=2 is insufficient: correct 6-second busy refresh can produce three scans."
+    }
+  ],
+  "counterexample_status": "Static scheduling counterexample, not an executed mutant or reproduced loaded-host failure.",
+  "source_reason": "bin/zmsg records lastscan at scan start, checks timeout after scan, then sleeps interval. Refresh=2 has zero random spread. With busy policy removed, both configurations have the identical slow scan cadence.",
+  "other_tests": {
+    "adoption": "Exact-one adoption, same PID, surviving watcher and later mail exit remain asserted. Poll ceiling 60 exceeds watcher lifetime 40; late adoption remains bounded by the watcher lifetime.",
+    "notify": "Early fixed-window positioning reduces crossing risk, exact-one refresh remains checked. Arbitrarily long scheduler pauses are not proven repaired.",
+    "attention": "First two focus holds and final expiry/courtesy behavior remain asserted. No additional blocker identified."
+  },
+  "gate": {
+    "head": "7358d621cfde6ee699fd1a7f1364feca1c30905d",
+    "tree": "fb586c9dd9a8d172baff63534229be551f2f35fe",
+    "receipt_directory": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/gate-finite-20261028/7358d621cfde6ee699fd1a7f1364feca1c30905d/",
+    "receipt_files_verified": [
+      {
+        "path": "launcher-receipt.json",
+        "bytes": 492,
+        "sha256": "435572f593a69d90a90d13791af10fad840c842351f81a82acd0aa7e8f58f42a"
+      },
+      {
+        "path": "evidence.tgz",
+        "bytes": 1857,
+        "sha256": "50f9e2da07f44a65214363438518cd851f0dfdcc489258afbf78f13e4a6b6309"
+      },
+      {
+        "path": "gate.log",
+        "bytes": 3433,
+        "sha256": "92a2cf81cbcc8c85ecce7adb0526dc64d185fbf833d5d5a284fcf9ce25363c8a"
+      }
+    ],
+    "observed": "Full PASS 69 suites, 14 checks, final exit0, clean drain/TMP removed. Hermetic live-mailbox test skipped on ENG; not a live mailbox acceptance.",
+    "start": "2026-11-01T18:06:47Z",
+    "end": "2026-11-01T19:29:55Z",
+    "merge_only_delta": "Official compare confirms only cmd/zmsg-codex-wake/coalesce_test.go changed between gated predecessor and reviewed head. No second full gate requested under existing merge-only rule.",
+    "merge_focused_go_result": "Peer report only; not independently executed or original-receipt verified."
+  },
+  "acceptance": "Preserve valid-policy positive behavior and provide a meaningful slow-scan negative where disabling busy deferral fails this named assertion rather than timing out or failing infrastructure.",
+  "publication": "Local review branch, Ledger add-only carry requested; no publication claimed."
+}
