@@ -1,0 +1,69 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "cutoff": "2026-11-01T19:45:38.407536+00:00",
+  "repo": "rodriveracom/zeoconnect",
+  "pr": 310,
+  "head": "17ea168582c38a00ade7f91571c4c86d97c3c626",
+  "verdict": "REQUEST_CHANGES",
+  "finding": {
+    "id": "CONNECT310-PUBLISH-TIME-PRECISION-01",
+    "severity": "medium",
+    "path": "app/connectors/youtube.py",
+    "line": 1064,
+    "text": "The new complete preview delegates publish_at to _utc, which formats only YYYY-MM-DD HH:MM UTC. Status and StatusUpdateArgs accept arbitrary aware datetimes and _models passes the datetime unchanged into VideoStatus. Schedules12:00:01Z and12:00:59Z therefore have identical approval text despite distinct requested publish instants. Preserve the supported seconds/fraction precision in a canonical UTC representation, or explicitly validate/normalize to an authorised lower precision before both approval and dispatch.",
+    "acceptance": "Upload and status-update previews must distinguish two valid publish_at values differing only in seconds (and supported fractional precision), with equivalent offset representations showing the same instant. Retain complete/non-truncated text and size refusal."
+  },
+  "execution": "Source and saved evidence inspection only; no candidate imports, tests, mutations, mail adapter invocation or provider call by reviewer.",
+  "scope": "All4 changed patches read and full YouTube source fetched; request validators, _models, gateway status/upload paths and _utc inspected. Existing approved-head AGENTS instructions retained.",
+  "positive": "Missing metadata/fullhash/size/mime/kids/notify fields added; free text quoted, hidden categories refused, total2000-char overflow refused rather than sliced. No approval-record limit widening.",
+  "pending_approvals": "Author explicitly retains old stored previews and digest-bound requests, cannot verify production emptiness. No deployment or absence of pending approvals independently asserted.",
+  "gate_receipt": {
+    "start": "2026-11-01T19:30:29Z",
+    "deadline": "2026-11-01T20:00:28Z",
+    "stop_at": "2026-11-01T19:56:58Z",
+    "limits": {
+      "rss_mib": 12288,
+      "log_bytes": 16777216,
+      "disk_mib": 8192,
+      "cache_growth_mib": 4096
+    },
+    "peak": {
+      "rss_mib": 1868,
+      "log_bytes": 0,
+      "disk_mib": 1227,
+      "cache_growth_mib": 279
+    },
+    "reason": "",
+    "gate_exit": 0,
+    "drain": "clean",
+    "cleanup": "tmp removed",
+    "archive": "written",
+    "final_exit": 0,
+    "past_deadline": false,
+    "end": "2026-11-01T19:39:33Z"
+  },
+  "gate_observed": "Exact head/treee29f205c8b420977fc8815dcbefcdc9d8a71f70f clean before/after, full6904PASS/863PGskips/555warnings, deploy selftestPASS, final0clean. Archive raw/launcherreceipt byteequal.",
+  "test_limitation": "Author reports pre-existing standalone upload test failure on main, full suite passes. No reviewer rerun or empirical reproduction claimed.",
+  "gate_pins": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-ytp1-17ea1685/launcher.out",
+      "bytes": 455183,
+      "sha256": "95e6b881bb1b49b9ff334adf04d4b0853330af786c3ece2011f215f40779f32d"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-ytp1-17ea1685/launcher-receipt.json",
+      "bytes": 492,
+      "sha256": "ecd5c2d85a3cebe7e5c1b6dcceca865acc64d92656ecb30c658cb474bbb9045a"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-ytp1-17ea1685/driver-receipt.json",
+      "bytes": 1651,
+      "sha256": "6c37d8dd5e60b181fde52ef2e9e8bf6003a4a9e384204868e40dc1982dcdeaa8"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-ytp1-17ea1685/return.tar.gz",
+      "bytes": 30589,
+      "sha256": "54c22a9ebad3ef47034e0a1fcf1082b3c8313df034b54082e0d148be62e2bf95"
+    }
+  ]
+}

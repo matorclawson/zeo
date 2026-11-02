@@ -1,0 +1,102 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / Runtime715101 / Design11",
+  "cutoff": "2026-11-01T19:53:08.580353+00:00",
+  "verdict": "VERIFIED_DIAGNOSTIC_TERMINAL_AND_SCOPED_MEASUREMENT_DIRECTION_AGREE",
+  "source_head": "5860fc8ab1a9af07e950928ed1e62eef046a3c21",
+  "source_tree": "2a72ae9b7418db33053fd1ea6e27cf578c7cec19",
+  "inventory_verified": "All36 declared artifact sizes and SHA256 independently match. Raw profiles/binary/path-bearing symbol text retained privately; only safe function aggregates, artifact hashes and receipt metadata recorded here. No analysis commands or tests rerun.",
+  "diagnostic": {
+    "original": "profdesign1949",
+    "observed": "Exact5860/tree2a72 clean before/after; requested race/count1/p1/GOMAXPROCS2/package4m profile command inspected. Service test PASS53.41s, package55.438s, TERMINAL_EXIT0.",
+    "receipt": {
+      "start": "2026-11-01T19:48:04Z",
+      "deadline": "2026-11-01T19:54:04Z",
+      "stop_at": "2026-11-01T19:53:19Z",
+      "limits": {
+        "rss_mib": 2048,
+        "log_bytes": 4194304,
+        "disk_mib": 900000,
+        "cache_growth_mib": 2048
+      },
+      "peak": {
+        "rss_mib": 385,
+        "log_bytes": 24780,
+        "disk_mib": 67,
+        "cache_growth_mib": 0
+      },
+      "reason": "",
+      "gate_exit": 0,
+      "drain": "clean",
+      "cleanup": "tmp removed",
+      "archive": "written",
+      "final_exit": 0,
+      "past_deadline": false,
+      "end": "2026-11-01T19:49:04Z"
+    },
+    "raw_bytes": 24922,
+    "raw_sha256": "9b2cb0391c3af2eeb0d7db07727b503adc32da5e0f9caef5ab1c548c28837d84",
+    "raw_archive_equal": true,
+    "receipt_archive_difference": "archive empty to written only",
+    "profile_output_cap_bytes": 536870912,
+    "sample_seconds": 0.5,
+    "observed_profile_peak_bytes": 81257245,
+    "cap_stop": false
+  },
+  "saved_native_analysis": {
+    "original": "anprofdesign1949",
+    "observed": "Exact5860/tree2a72 clean before/after, saved trace/CPU/binary input only, native trace-pprof syscall and pprof top/cumulative, SAVED_PROFILE_ANALYSIS_PASS and TERMINAL_EXIT0.",
+    "receipt": {
+      "start": "2026-11-01T19:49:29Z",
+      "deadline": "2026-11-01T19:50:29Z",
+      "stop_at": "2026-11-01T19:50:14Z",
+      "limits": {
+        "rss_mib": 2048,
+        "log_bytes": 4194304,
+        "disk_mib": 900000,
+        "cache_growth_mib": 2048
+      },
+      "peak": {
+        "rss_mib": 149,
+        "log_bytes": 112,
+        "disk_mib": 0,
+        "cache_growth_mib": 0
+      },
+      "reason": "",
+      "gate_exit": 0,
+      "drain": "clean",
+      "cleanup": "tmp removed",
+      "archive": "written",
+      "final_exit": 0,
+      "past_deadline": false,
+      "end": "2026-11-01T19:49:33Z"
+    },
+    "raw_archive_equal": true,
+    "receipt_archive_difference": "archive empty to written only",
+    "final_combined_output_bytes": 82126824,
+    "sample_seconds": 0.5,
+    "cap_stop": false
+  },
+  "safe_aggregates": {
+    "profile_duration_seconds": 53.56,
+    "parent_cpu_samples_seconds": 14.35,
+    "lane_index_cumulative_cpu_seconds": 2.69,
+    "parse_frontmatter_cumulative_cpu_seconds": 1.22,
+    "gitstore_run_cumulative_cpu_seconds": 0.52,
+    "completion_origins_cumulative_cpu_seconds": 1.42,
+    "syscall_aggregate_seconds": 113.6,
+    "cmd_wait_cumulative_syscall_seconds": 101.81,
+    "claude_driver_wait_cumulative_syscall_seconds": 77.49,
+    "gitstore_run_cumulative_syscall_seconds": 26.63,
+    "completion_origins_cumulative_syscall_seconds": 7.3
+  },
+  "interpretation": "GitStore.run accumulates substantially more syscall wait than sampled parent CPU; supports investigating command count/latency, not a proven unique Git verb or redundant per-record command. Much Cmd.Wait belongs to ClaudeDriver child lifecycle, not ledger. Cumulative/nested/concurrent delay overlaps and exceeds elapsed profile duration; do not sum or convert to walltime percentages. Parent CPU omits Git and other child CPU. No YAML-only bottleneck or host cause established.",
+  "qualification": "Profiled PASS is diagnostic only, no matched performance comparison or whole qualification. Earlier unprofiled357 serviceFAIL138.26/final1 and accidental final-13 retained; test-only5860 does not constitute a production performance repair.",
+  "next_proposal_review": {
+    "status": "AGREE finite measurement direction; implementation interface/files and next original require existing Root owner scope, not new general Council round. No authorisation inferred here.",
+    "proposal": "Context-local bounded fixed-verb command count and elapsed aggregates at existing GitStore.run. Reuse fixed safe verb classification plus other, collect count/total/max elapsed after real command ends, both success/failure, no new command. Test attaches collector only to existing corrupt-observation invocation and emits safe snapshot after timed passes. No global state, paths/args/input/output/error strings, per-command logging, proof caches or deadline/guard changes.",
+    "source_grounding": "Previously reviewed production-identical git_store.go has run(ctx,...), already takes started timestamp immediately before cmd.Run and snapshots failure before deferred cancellation. Preserve this classification timing and exact command/env/output/error behavior. Existing lane index batching already present; no invented per-record show premise.",
+    "acceptance": "Disabled collector preserves behavior and produces no records; enabled collector reports actual fixed-verb counts/elapsed for success+failure without extra Git calls, bounded cardinality and request isolation under race; no argv/path/payload leakage. Snapshot reporting happens after timed calls. Next diagnostic retains existing native controls and must not masquerade as a service repair or profiling replay.",
+    "exact_owner_ask": "Root bind the context collector interface, existing GitStore.run observer integration, one bounded metadata/collector test file and existing corrupt-observation test attachment, or choose qualification disposition using current evidence. No edits or new diagnostic before this existing owner scope is resolved."
+  },
+  "continuation": "Owner reports no active job/timer. Saved result conversation awaits Root exact scope/disposition; reviewer has no job or registered wake."
+}

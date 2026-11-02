@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 310,
+  "head": "17ea168582c38a00ade7f91571c4c86d97c3c626",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "app/connectors/youtube.py",
+      "line": 1064,
+      "text": "The new complete preview delegates publish_at to _utc, which formats only YYYY-MM-DD HH:MM UTC. Status and StatusUpdateArgs accept arbitrary aware datetimes and _models passes the datetime unchanged into VideoStatus. Schedules12:00:01Z and12:00:59Z therefore have identical approval text despite distinct requested publish instants. Preserve the supported seconds/fraction precision in a canonical UTC representation, or explicitly validate/normalize to an authorised lower precision before both approval and dispatch."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-01T19:45:38.407536+00:00"
+}
