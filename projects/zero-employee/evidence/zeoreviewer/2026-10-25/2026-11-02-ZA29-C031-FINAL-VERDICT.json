@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeoarchitect",
+  "repo_id": 1412554656,
+  "pr": 29,
+  "head": "c031e61b3b5d009a365f9ae5daba4c28c667c48b",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "high",
+      "path": "cmd/zeoaudit/main.go",
+      "line": 693,
+      "text": "ZA29-SUBMODULE-DEPTH-COVERAGE-01 remains PARTIAL/OPEN for module-store enumeration failure. moduleGitdirs discards every WalkDir error and cannot return it; isBare also converts inaccessible metadata into false. An otherwise clean pushed parent with an unreadable .git/modules directory (or unreadable deinitialized module child) can omit the only store of an unpushed child commit. ls-files/status do not establish coverage of that hidden store; files skips the whole candidate repo, links skips candidate and size ignores walk errors. Therefore no UNKNOWN is guaranteed and delete may remove unexamined objects. Return traversal/detection errors to verdict.Unknown, treating an absent modules directory as empty but permission/I/O failures as unknown. Add an owned selective read-failure fixture over a deinitialized module with unique work plus readable/absent positives; require audit and delete refusal, preserving parent/module. Static counterexample, not an executed deletion."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-02T01:21:07.403276+00:00"
+}
