@@ -1,0 +1,279 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / App34rev15",
+  "seat": "zeoreviewer generation1",
+  "actor": "Codex/OpenAI",
+  "session": "01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "cutoff": "2026-11-01T21:08:51.480773+00:00",
+  "repo": "rodriveracom/zeoapp",
+  "pr": 139,
+  "head": "16785d66e33105794bc931a7f531fb2adf2014b6",
+  "tree": "4f9e2a6cb066686be5970ed0a499aac4dbc7be90",
+  "disposition": "FINITE_CHANGES_REQUIRED",
+  "findings": [
+    {
+      "id": "APP139-RECOVERY-SERIALIZED-BOUND-01",
+      "severity": "medium",
+      "path": "app/TodosWeb/src/task-threads.tsx",
+      "line": 38,
+      "related_lines": [
+        45,
+        97,
+        98
+      ],
+      "text": "persist writes without the serialized-size limit that reload enforces. Eleven schema-valid originals each containing16384 U+0001 characters fit body UTF8 limits and the20-aside limit, but compact persisted JSON is1083054 characters, exceeding saved.length1048576. Ten asides plus the next frozen pending original already cross the same boundary. Successful persistence can therefore create state the next reload refuses, disabling sending and hiding kept text despite a valid supported history. Existing tests explicitly accept U+0001 wire bodies but cover only one setaside/reload.",
+      "acceptance": "Use a single consistent serialized recovery bound across every draft/pending/aside write and reload, preserving text and IDs on capacity refusal; never silently evict originals. Add meaningful cold-reload control for ten large escaped asides plus a new pending original/eleventh aside: either accepted storage reloads with identical bytes/IDs, or write refusal preserves the previous recoverable state and current draft/original.",
+      "evidence_kind": "Static counterexample with inert stdlib JSON length arithmetic; no candidate or browser execution."
+    }
+  ],
+  "positive_scope": [
+    "T2 durable shared original/attempt rolling3/min12/hour48/day budgets checked before original insertion/effect; sent/refused idempotency and failed attempt accounting inspected. Single service lock retained; no multi-worker safety inference. Stateless expiring HMAC nonces remove256-entry GET exhaustion pool; not identity.",
+    "T3 task semantic digest with shared Python/browser UTF8/null vectors excludes file/observation freshness; prepared/refused never-sent fence, durable tombstone, and exact unknown snapshot/body/key retry inspected.",
+    "Structured choices remain unverified ordinary feedback, never effect authority. Zod4.1.12 pending/message/session/alert contracts, strict matching task/id/digest/body receipts, typed envelope size and retained original observed."
+  ],
+  "source_pins": [
+    {
+      "path": "app/ConversationWeb/task_threads.py",
+      "blob": "66e09ce3acaf147da37cf9992d9099e86b22153c",
+      "bytes": 22399,
+      "sha256": "dff0c2f5c4dd675418346d573c985ae197ba1d77d7b34e27ac0dfe149e546383"
+    },
+    {
+      "path": "app/ConversationWeb/test_task_threads.py",
+      "blob": "d5eb1a91793fc35cd672492ea895c44c8292743f",
+      "bytes": 17646,
+      "sha256": "e19deef40152dc6f6a9ed0f630568149e17f64dbf04b8c77c3bd602a2dd77eab"
+    },
+    {
+      "path": "app/ConversationWeb/tests/fixtures/task-thread-bindings.json",
+      "blob": "4465307d22fa097bf8ebb26c28ae776592202169",
+      "bytes": 1174,
+      "sha256": "5352e8679583ecf3d029caa623c8c8714b71d3a954062e230ee89c57535c2f63"
+    },
+    {
+      "path": "app/TodosWeb/package-lock.json",
+      "blob": "98207a674a860eb8effc0fff0bca22af0c5c264c",
+      "bytes": 48245,
+      "sha256": "3d4de49ff45d343d16c72051ae98766e38dc5a45814dd9aa486795e60e0be138"
+    },
+    {
+      "path": "app/TodosWeb/package.json",
+      "blob": "d6f29f77b041993ada5afe4b5b8d9be1d70b11f8",
+      "bytes": 1088,
+      "sha256": "6c6f62c688f030f64465ca512210c9cd797c544a35f2c1a3b0ec09d471e2f9c0"
+    },
+    {
+      "path": "app/TodosWeb/src/api.ts",
+      "blob": "af01d9888098d8defe9a6a5e86a443512f0116b8",
+      "bytes": 3684,
+      "sha256": "26b1253770c759a1d65091825cf715a7fcc885b5906a3bb1ad073e7fe257782a"
+    },
+    {
+      "path": "app/TodosWeb/src/cockpit.tsx",
+      "blob": "545ddf1fad1c8b6b3c54f257023025de2509c9fb",
+      "bytes": 38475,
+      "sha256": "8b51d90760944faf157f38e448f4de42fd585974a9dd3a9b2a9348869417fb89"
+    },
+    {
+      "path": "app/TodosWeb/src/instruction-blocks.ts",
+      "blob": "32caf21b853720857a5071b9d87f1f486bbb4628",
+      "bytes": 779,
+      "sha256": "6f1cd8601e37fa7f8f02e4986385e6c9babdd0ff6f1feeb744f38a7011437b5a"
+    },
+    {
+      "path": "app/TodosWeb/src/task-binding.ts",
+      "blob": "4c09337f529b4f69a29d643c5244b237c60bc813",
+      "bytes": 962,
+      "sha256": "795604d72761745f51dfc43b19eb4b922ae6dae2998b00c654970016f6b0f55a"
+    },
+    {
+      "path": "app/TodosWeb/src/task-thread-contract.ts",
+      "blob": "3fa39f7d416ae25d06f3da81761ca4c1a0f84dac",
+      "bytes": 2958,
+      "sha256": "49e6cdfbfe6c04694763a6f8ee9e84983c203e2c113d0ad21f6d08db98257155"
+    },
+    {
+      "path": "app/TodosWeb/src/task-thread-polish.css",
+      "blob": "fc5613250fc8ba2130eb560ee48c1226f86d54a9",
+      "bytes": 2809,
+      "sha256": "c790d06929e2397148733df7ac08fa570c360d21e912a61c84c7a0f49c4abcf7"
+    },
+    {
+      "path": "app/TodosWeb/src/task-threads.tsx",
+      "blob": "58ba6a163bfb260778d89463607e3a378b4b502f",
+      "bytes": 12173,
+      "sha256": "f6a30618f815df7fdbdbed7b8a33c9a06579984f6d962900269761664479417f"
+    },
+    {
+      "path": "app/TodosWeb/tests/answer-lease-loss.spec.ts",
+      "blob": "32656a94ef205ad4f05933446a394a33f88cbaab",
+      "bytes": 2957,
+      "sha256": "51743ef54d3372c3a7aed46536be1b9b5111be33550e966337e9d29e536e3ad5"
+    },
+    {
+      "path": "app/TodosWeb/tests/instruction-blocks.test.ts",
+      "blob": "0a1267f7b84d3c750a1f82c5381a441fd50d8b51",
+      "bytes": 840,
+      "sha256": "2f4b51f1083183419295c4054ca52fa4e21f9861c300d23f69f2b1f4c7e6e821"
+    },
+    {
+      "path": "app/TodosWeb/tests/task-binding.test.ts",
+      "blob": "4bb732777ae813fbe87f9e67576d7ab6ffb68f54",
+      "bytes": 1101,
+      "sha256": "96115ad9d27998053ff0750a1f5edd528eb064bd4bebc5bc1605baa1d38b702f"
+    },
+    {
+      "path": "app/TodosWeb/tests/task-thread-contract.test.ts",
+      "blob": "31398ddc7d734bc2e5b576e9ea613f3cd14a0c50",
+      "bytes": 2307,
+      "sha256": "1ff0291208aa1adc40fca8885a59644d823295c36beb5e52e970de1589e407ac"
+    },
+    {
+      "path": "app/TodosWeb/tests/task-threads.spec.ts",
+      "blob": "6ebf6a07624df1071bb9f0b25fc77274fa274e3a",
+      "bytes": 10383,
+      "sha256": "c98f1fc9d765fd1a8aeddda9f59ae7b1685f1888732db4ccfbd9772b768f53c9"
+    },
+    {
+      "path": "app/TodosWeb/tests/todos.spec.ts",
+      "blob": "85246a55cda713f7e3b33369c268b2755362dfe7",
+      "bytes": 12887,
+      "sha256": "e27ef3be13680be1cfb8a6d8b53ce7c37aa515c5f4593ffa7f0eb7b09f144dba"
+    },
+    {
+      "path": "app/ZEOPlayground/CHANGELOG.md",
+      "blob": "5f3acdc096c283bc2b30b956c47c9b6b6909074d",
+      "bytes": 24717,
+      "sha256": "c5ee5290a97e220b60681d95573aceced0b58b27a2ddbce96624190c0c27a905"
+    },
+    {
+      "path": "docs/app-task-threads.md",
+      "blob": "6a53b87efd565c9d90699bf16639ca18a30e1523",
+      "bytes": 7994,
+      "sha256": "5a51c8e0caaece8e36b5398d74704d69a7b5b2f443b088c8e2cfdd840a6a8871"
+    },
+    {
+      "path": "docs/council-task-responses.md",
+      "blob": "76b0df0a0afe294a5a60a517ad0b5919390ad7de",
+      "bytes": 2860,
+      "sha256": "98f97d85c756f2cb9b541784ef5ae94829f94da502d8ccd634616fe1680378c1"
+    }
+  ],
+  "source_scope": "21 exact delta postimages matched official compare; backend and directly coupled frontend recovery/contracts/tests inspected. Finite review, not exhaustive whole ready-PR approval.",
+  "native": {
+    "record": {
+      "selection": "App139-council-backend-r2-20261101",
+      "T0": 1793567045.794454,
+      "E": 1793567405.794454,
+      "clock_domain": "ENG-UK-0006-native-original",
+      "focused_repository_success": true,
+      "launcher_exit": 0,
+      "watchdog_exit": 0,
+      "receipt": {
+        "start": "2026-11-01T21:04:06Z",
+        "deadline": "2026-11-01T21:10:05Z",
+        "stop_at": "2026-11-01T21:06:35Z",
+        "limits": {
+          "rss_mib": 2048,
+          "log_bytes": 67108864,
+          "disk_mib": 12288,
+          "cache_growth_mib": 4096
+        },
+        "peak": {
+          "rss_mib": 66,
+          "log_bytes": 4258,
+          "disk_mib": 2,
+          "cache_growth_mib": 0
+        },
+        "reason": "",
+        "gate_exit": 0,
+        "drain": "clean",
+        "cleanup": "tmp removed",
+        "archive": "written",
+        "final_exit": 0,
+        "past_deadline": false,
+        "end": "2026-11-01T21:04:49Z"
+      },
+      "driver": {
+        "head": "16785d66e33105794bc931a7f531fb2adf2014b6",
+        "tree": "4f9e2a6cb066686be5970ed0a499aac4dbc7be90",
+        "tests_exit": 0,
+        "scope": "Backend repair only; no real mail/browser/installation; prior802 whole is a different head",
+        "backend_exit": 0,
+        "old_source_negative_exit": 1,
+        "before_E": true,
+        "raw_sha256": "2f22a52d057a64c6d75f9330f42d4d6dc6bef7e4f9d56925c3250e9aaaaf5b02"
+      },
+      "archive_bytes": 2724,
+      "archive_sha256": "1ec1f4663a3a4fc8001fb19e06b605a334e1156b80d8ad21178ab3b1f7191a6d",
+      "returned_epoch": 1793567089.482455,
+      "installed": false
+    },
+    "pins": [
+      {
+        "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/task-threads-20261101/council-backend-r2/ACTUAL-RETURN.json",
+        "bytes": 1420,
+        "sha256": "765a9a45be004facedc15bad9f8b397164a25d05aebcf32639526fc5a91f9995"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/task-threads-20261101/council-backend-r2/ACTUAL-RETURN.tar.gz",
+        "bytes": 2724,
+        "sha256": "1ec1f4663a3a4fc8001fb19e06b605a334e1156b80d8ad21178ab3b1f7191a6d"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/task-threads-20261101/council-backend-r2/original-return.raw",
+        "bytes": 4910,
+        "sha256": "a95a1333604832d8065e44c4a679f330e597c589a43b4b1b58d6b73695c44a1a"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/task-threads-20261101/council-backend-r2/returned/gate.log",
+        "bytes": 8164,
+        "sha256": "2f22a52d057a64c6d75f9330f42d4d6dc6bef7e4f9d56925c3250e9aaaaf5b02"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/task-threads-20261101/council-backend-r2/returned/driver-receipt.json",
+        "bytes": 393,
+        "sha256": "393399479e37e6a045786c870d3693e108fa5ad127157e3e5591c53e4ab5a167"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/task-threads-20261101/council-backend-r2/returned/launcher-receipt.json",
+        "bytes": 488,
+        "sha256": "9675ac7da7310d04ca3ef8448acb3f8a11acfca074cf4a24b3645d277d7adda3"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/task-threads-20261101/council-backend-r2/phase.py",
+        "bytes": 1896,
+        "sha256": "0070275b0d24ac4822f8154c7993afeab7f8118a57fd85fe554a96bf686a33c6"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/task-threads-20261101/council-backend-r2/source.tar",
+        "bytes": 1034240,
+        "sha256": "f1397d6d0d61bc0cd42b9a4e675d2d32a990692d264c7999699a8985098e40af"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/task-threads-20261101/council-backend-r2/old-task-threads.py",
+        "bytes": 18463,
+        "sha256": "551858bc268eb7c33d1a6216d55e6fcfe846916d0b9560733d7833898b6310e8"
+      }
+    ],
+    "archive_equality": "All12 regular returned capsule members equal saved originals. All131 regular source.tar postimages equal exact16785 tracked Git blobs. Negative old-task-threads.py equals exact802 backend.",
+    "result": "40 test methods PASS41.387s; inheritance repeats base method coverage, not40 distinct behaviors. Old802 targeted ratecap test assertionFAIL and unknown-retry task_changed refusalERROR are both expected behavioral differences; not infrastructure/timeouts. Negative runner accepts any nonzero, but actual traceback inspected for these exact causes.",
+    "raw_distinction": "Declared raw2f22a52d is returned/gate.log8164B, not4910B transport original-return.raw a95a1333. Metadata and capsule distinguished.",
+    "chronology": "21:04:06\u201349 beforeE21:10:05, final0/drainclean/TMPremoved/archivewritten, sampled peak log4258B versus later final8164B growth retained."
+  },
+  "limits": [
+    "No whole approval transfer from802 to16785; current PR draft.",
+    "Prepared build/unit/browser th-sf2 running perowner, results unknown; no duplicate run.",
+    "T5 actual bounded own-seat status/reply capability remains preinstall blocker; owner-reported timeout preserved, no invented connected acceptance.",
+    "Prior original JSON-wire and retained-alert closures preserved; this finding is a new serialized local recovery boundary.",
+    "No reviewer imports/candidate execution, real mail, provider, installation, signature or merge."
+  ],
+  "counterexample": {
+    "method": "Inert stdlib JSON serialization of schema-valid control-character strings, same compact escaping as JSON.stringify; candidate code not imported/executed",
+    "body_utf8_bytes": 16384,
+    "body_character": "U+0001 (allowed by validReply/PendingSchema; server regression includes it)",
+    "history_count": 11,
+    "serialized_characters": 1083054,
+    "reload_limit_characters": 1048576,
+    "observed_execution": "None; static counterexample"
+  }
+}
