@@ -1,0 +1,34 @@
+1/6 the code first (before its migrations, #89's deploy order): switch to 0.1.0a1-9efb9eebc1b7
+predecessor: 0.1.0a1-9464aa579fbb
+/srv/zeoconnect/releases/0.1.0a1-9efb9eebc1b7
+active
+active
+2/6 the Broker's settings: HubSpot pinned to 6711345, owner-approved devices served
+400 zeoconnect-broker
+ZEOCONNECT_BROKER_ALLOWED_DEVICES=
+ZEOCONNECT_BROKER_ALLOWED_OPERATIONS=hubspot.newsletter.create_draft
+ZEOCONNECT_EXPECTED_HUBSPOT_PORTAL=6711345
+ZEOCONNECT_BROKER_ALLOW_OWNER_APPROVED_DEVICES=true
+3/6 the migrations: 20261012120000_sealed_intake and 20261012140000_devices_in_web
+ • 20261012120000_sealed_intake.sql
+ • 20261012140000_devices_in_web.sql
+ [Y/n] y
+Applying migration 20261012120000_sealed_intake.sql...
+Applying migration 20261012140000_devices_in_web.sql...
+Finished supabase db push.
+4/6 the intake units (the hardened service and its 5 s timer)
+zeoconnect-intake.service: Deactivated successfully.
+Finished zeoconnect-intake.service - ZEOconnect BROKER: settle sealed provider keys from WEB.
+zeoconnect-intake.service: Consumed 1.433s CPU time over 1.669s wall clock time, 83.5M memory peak.
+Created symlink '/etc/systemd/system/timers.target.wants/zeoconnect-intake.timer' → '/etc/systemd/system/zeoconnect-intake.timer'.
+LimitCORE=0
+SystemCallFilter=_llseek _newselect accept accept4 access add_key alarm arch_prc
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+active
+active
+5/6 readbacks
+broker healthz 200
+HTTP/2 200 
+zeoconnect-release: 0.1.0a1+9efb9eebc1b78abba98f0198f0b018119a54f55c
+connect page (signed out) 303
+6/6 done. Admission is still OFF; the Architect turns it on for your key.
