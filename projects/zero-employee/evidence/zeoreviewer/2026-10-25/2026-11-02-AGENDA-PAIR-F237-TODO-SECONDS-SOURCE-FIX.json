@@ -1,0 +1,31 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / Agenda18 SAME existing exact1 paired receiver reviewfix",
+  "issued_at": "2026-11-02T12:41:33.921040+00:00",
+  "source_mail": "msg-zeoagenda-maintainer-agenda-paired-todo-seconds-exact1-reviewfix-beforeedit-20261102",
+  "state": "REGISTERED_SAME_HUNK_LOCAL_COMMITTED_SOURCE_AGREE_NATIVE_PAIRED_PENDING",
+  "head": "f2370b7d564a4c788b7335c09139569241ead738",
+  "tree": "fb5f3f229e0d63c721e0d57cbbafbf270eacd9b6",
+  "base": "8f3cc0de51923130d0ba21cd6c421f0cbcb0bd73",
+  "pin": {
+    "path": "internal/app/runtime_reminders_test.go",
+    "blob": "8102a717b918219d31d6a3b14abbd1994ea29f91",
+    "bytes": 15447,
+    "sha256": "8bba79eeaf508d708f18d7ab373a20a4ede108ef6870588364a8001c54b20bee"
+  },
+  "source_diff": "diff --git a/internal/app/runtime_reminders_test.go b/internal/app/runtime_reminders_test.go\nindex 0a1310c..8102a71 100644\n--- a/internal/app/runtime_reminders_test.go\n+++ b/internal/app/runtime_reminders_test.go\n@@ -266,7 +266,7 @@ func TestRuntimeRemindersPairedRuntimeTerminalRecovery(t *testing.T) {\n \ttodos := agenda.NewTodos(store, agenda.WallClock{})\n \tnow := time.Now().UTC().Round(0)\n \ttodo, err := todos.Create(ctx, owner, agenda.TodoCreate{\n-\t\tRequestID: \"pair-todo\", Title: \"paired terminal recovery\", Due: now.Add(2 * time.Hour).Format(time.RFC3339Nano),\n+\t\tRequestID: \"pair-todo\", Title: \"paired terminal recovery\", Due: now.Add(2 * time.Hour).Format(time.RFC3339),\n \t})\n \tif err != nil {\n \t\tt.Fatal(err)\n",
+  "review": [
+    "Before-edit notice describes clean8f3 baseline; by reviewtime same sole Agenda actor had committedf237, clean worktree. Effective change only one TodoCreate Due formatter RFC3339Nano->RFC3339 in previously registered file. No extra path/claim/programme needed.",
+    "Read maintained todoDue: parser plus exact UTCwhole-second roundtrip rejects fractional input. now.UTC().Round(0) removes monotonic component, not subsecond precision; RFC3339Nano therefore normally supplied invalidTodo. RFC3339 after UTC conversion emits required secondsZ grammar.",
+    "Due remains roughly2hoursfuture despite less than1second truncation; reminder timestamps/counts/expiry and4case matrix unchanged. No product grammar or deadline relaxation.",
+    "Prior reviewer8f3 scoped source agreement missed this formatter mismatch; superseded only on this fixture point by the concrete source repair. Prior ordinary gate/compiled binary remain historical exact8f3 and cannot establish paired execution or qualify f237.",
+    "Owner reports actual Rootpaired29/30 failed before originals manifest at childline272 invalidTodo. That is retained as failed paired execution, not unchanged successful retry. Underlying original raw/parent receipts not independently read in this scope notice.",
+    "Expected no-ready-timeout diagnostic may verify futureCreate/reopen/manifest if its precise expected failure is asserted, but a timeout/control success is not a completed paired run. Fresh owner-native rebuild/full gate and actual unchanged parent terminal remain pending."
+  ],
+  "publication_limit": "Official fork compare for f237 returned404 at reviewtime. Source agreement binds locally committed bytes only until official published source is independently checked; no PR or integration claim.",
+  "findings": [],
+  "limits": [
+    "Same receiver scope only; Root parent sole author unchanged by reviewer.",
+    "No candidate execution/new gate/restart/allowance/source authoring/product change or deployment grant.",
+    "No pairedPASS, native f237 qualification, canonical wholePR verdict, signature or merge inferred."
+  ]
+}

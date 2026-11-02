@@ -1,0 +1,29 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeocouncil",
+  "repo_id": 1414798797,
+  "pr": 75,
+  "head": "2fe3d03ebcdedf62a62390451dcb67fc21725ab1",
+  "base_ref": "main",
+  "verdict": "approve",
+  "findings": [
+    {
+      "id": "ZC75-STALE-WITNESS-MASKS-INVALID-01",
+      "severity": "low",
+      "basis": "read",
+      "path": "internal/evaluation/score.go",
+      "line": 162,
+      "text": "A stale clean receipt short-circuits fault-receipt verification: VerifyExecution(Clean) returns ErrExecutionAge, the fault call is skipped, and Summarize accepts the observation as unassessable even if FaultCheck.RunnerSig is forged. The new fresh forged-witness test does not cover this mixed case. Nonblocking advisory-report integrity issue; it cannot authorize a merge. Validate both receipts for structural/signature/artifact errors before softening only genuine age failures. VerifyExecution also returns ErrExecutionAge for an unparseable timestamp before signature verification.",
+      "evidence": "Static trace of score.go:160-173 and challenge/contract.go:258-274 at2fe3d03ebcdedf62a62390451dcb67fc21725ab1; Pair does not authenticate executor signatures.",
+      "regression": "Combine an otherwise valid stale clean receipt with a fresh forged fault receipt and require report error; retain unassessable for an authentic stale pair and catch for an authentic fresh pair."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-02T15:22:40.372776+00:00"
+}

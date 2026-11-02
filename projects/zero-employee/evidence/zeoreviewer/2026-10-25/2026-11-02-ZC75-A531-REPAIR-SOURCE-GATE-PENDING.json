@@ -1,0 +1,82 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-02T15:36:34.121556+00:00",
+  "kind": "same_case_repair_source_review",
+  "repo": "rodriveracom/zeocouncil",
+  "pr": 75,
+  "head": "a531be4a35246162ea1b059e14acb31802e808ea",
+  "tree": "0f25fa554ad6bd673c7b321309adf573fc656fb6",
+  "delta_base": "2fe3d03ebcdedf62a62390451dcb67fc21725ab1",
+  "source_pins": [
+    {
+      "path": "docs/design/flag-preconditions-20261101.md",
+      "bytes": 7925,
+      "sha256": "09e4e339fc3f1170811ac8cc48519439f805c4284da4ca6e9cc48ba211edf06e",
+      "git_blob": "ec536986aa5c6b0ae79fd03e8dc571750c423ccf"
+    },
+    {
+      "path": "internal/challenge/contract.go",
+      "bytes": 9808,
+      "sha256": "bb7b799cff92c66d2f46990e3341acb55ac2b88617d804a36d8daf047161487e",
+      "git_blob": "3e096078c1f41678927331c5e1775df16ebc47e2"
+    },
+    {
+      "path": "internal/evaluation/flagrows_test.go",
+      "bytes": 9151,
+      "sha256": "21b04208fe9ecbb5d02a664e342e6d2b77fbdd6373a77280a0983662cc610492",
+      "git_blob": "ff7ef1c757cccb35961a658268bded3bc253c4df"
+    },
+    {
+      "path": "internal/evaluation/score.go",
+      "bytes": 7755,
+      "sha256": "f60bb342e26277cdc85fcf951d196cf8e5b8b360da633c5346ee55d0f20f99ef",
+      "git_blob": "1c33e914c3d3c867b4fd5f24fbb74eb00702c5cb"
+    },
+    {
+      "path": "internal/lane/flagrows_test.go",
+      "bytes": 17020,
+      "sha256": "2bd505ad1b8e0a8b14f95737e7d2c730743bb55c7bcb81b3297554b723f851b1",
+      "git_blob": "07be288584787598a66663781ddea44239e22eae"
+    },
+    {
+      "path": "internal/lane/lane.go",
+      "bytes": 77664,
+      "sha256": "196bd157c625cdf839a92a9fea20044f2ef762300a63fdf58f4bf3bd38a67665",
+      "git_blob": "b4dcce74b57b5537b2be96eac137d41370f713bf"
+    },
+    {
+      "path": "scripts/mutations.txt",
+      "bytes": 93844,
+      "sha256": "7b4393962810108b83f2012d4564e5a4f0ff46ddb6f68dae11fc2608884e8713",
+      "git_blob": "066b9e0509690f41f5becc81dbf5a867543abb0b"
+    }
+  ],
+  "disposition": "SCOPED_REPAIR_SOURCE_AGREE_CURRENT_GATE_PENDING",
+  "findings": [
+    {
+      "id": "ZC75-STALE-WITNESS-MASKS-INVALID-01",
+      "severity": "LOW",
+      "status": "CLOSED_SOURCE_PENDING_CURRENT_QUALIFICATION",
+      "reason": "Binding/probe/executor/signature validation now precedes age classification, and scoring examines both receipts after an age failure. Tests cover authentic stale versus forged stale and all supplied mixed cases.",
+      "artifact_boundary": "Artifact read remains after age by explicit owner design because old run artifacts may be cleaned. This still verifies bound signature before age, does not credit a catch and does not authorize a lane approval; no closure of arbitrary artifact-age precedence claimed."
+    },
+    {
+      "id": "ZC75-SATISFACTION-REVOKED-KEY-ROTATION-01",
+      "severity": "MEDIUM",
+      "status": "PEER_FINDING_SOURCE_REPAIR_INDEPENDENTLY_AGREED_PENDING_CURRENT_QUALIFICATION",
+      "reason": "Satisfaction records key id and exact public key; decision-time matching binds identity/key id/public/repository, not another current key of the same identity. Source key includes exact key, so new-key evidence is journaled separately. Keyless legacy records fail closed until re-signed.",
+      "accountability": "Reviewer missed same-identity key rotation in the earlier2fe3 item5 read. Its historical approval is not transferred to this repaired head."
+    }
+  ],
+  "tests_read": [
+    "Authentic stale receipt returns age; stale forged receipt returns non-age refusal.",
+    "Stale clean/forged fresh fault, forged stale clean/fresh fault and both stale/forged fault all require scoring error.",
+    "Rotated-out key reopens C1 even when another key for same identity is trusted; new key evidence completes it.",
+    "Keyless legacy satisfaction remains open; re-signing creates current keyed event and completes condition."
+  ],
+  "mutation_evidence": "Five new and five repointed assertion kills reported by owner; no original focused sandbox log supplied or audited here. Full gate at a531 reported started; no terminal received.",
+  "migration_behavior": "Keyless existing satisfactions stop counting at next condition decision until original setter re-signs; existing reconciliation intentionally does not retract posted approvals. Owner/Architect deployment communication is separate.",
+  "current_verdict": "No canonical current-head approval. Existing4a4b2fe verdict remains historical exact2fe3 only. After current gate terminal, finish current aggregate disposition through same two independent reads and Architect signature.",
+  "sequence_update": "Owner folded previously planned separate LOW follow-up into this same PR because MEDIUM already required a new head. Prior382142c follow-up plan superseded in implementation sequence only; original findings/results preserved.",
+  "execution": "Official Git delta/postimage reads and own hash verification only; no tests, signer operations, process controls or candidate execution."
+}

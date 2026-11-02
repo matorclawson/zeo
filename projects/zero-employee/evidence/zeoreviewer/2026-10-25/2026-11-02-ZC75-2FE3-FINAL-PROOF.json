@@ -1,0 +1,201 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-02T15:22:40.372776+00:00",
+  "repo": "rodriveracom/zeocouncil",
+  "repo_id": 1414798797,
+  "pr": 75,
+  "head": "2fe3d03ebcdedf62a62390451dcb67fc21725ab1",
+  "tree": "5d0f43288add03283f3432d18e986740249bbf4f",
+  "base": "38ddd0e132bfbe08fc219ece08b6b077343bdf19",
+  "disposition": "APPROVE_WITH_NONBLOCKING_LOW",
+  "findings": [
+    {
+      "id": "ZC75-STALE-WITNESS-MASKS-INVALID-01",
+      "severity": "low",
+      "basis": "read",
+      "path": "internal/evaluation/score.go",
+      "line": 162,
+      "text": "A stale clean receipt short-circuits fault-receipt verification: VerifyExecution(Clean) returns ErrExecutionAge, the fault call is skipped, and Summarize accepts the observation as unassessable even if FaultCheck.RunnerSig is forged. The new fresh forged-witness test does not cover this mixed case. Nonblocking advisory-report integrity issue; it cannot authorize a merge. Validate both receipts for structural/signature/artifact errors before softening only genuine age failures. VerifyExecution also returns ErrExecutionAge for an unparseable timestamp before signature verification.",
+      "evidence": "Static trace of score.go:160-173 and challenge/contract.go:258-274 at2fe3d03ebcdedf62a62390451dcb67fc21725ab1; Pair does not authenticate executor signatures.",
+      "regression": "Combine an otherwise valid stale clean receipt with a fresh forged fault receipt and require report error; retain unassessable for an authentic stale pair and catch for an authentic fresh pair."
+    }
+  ],
+  "scope": "Whole18-file PR delta, complete production postimages and relevant surrounding callers, all added tests and mutation changes; source review only, saved author gate received.",
+  "verification": {
+    "head": "2fe3d03ebcdedf62a62390451dcb67fc21725ab1",
+    "base": "38ddd0e132bfbe08fc219ece08b6b077343bdf19",
+    "commits": {
+      "2fe3d03ebcdedf62a62390451dcb67fc21725ab1": {
+        "tree": "5d0f43288add03283f3432d18e986740249bbf4f",
+        "parents": [
+          "a04b9295a52e701f179712fffa0c58c24c3e210c",
+          "38ddd0e132bfbe08fc219ece08b6b077343bdf19"
+        ]
+      },
+      "38ddd0e132bfbe08fc219ece08b6b077343bdf19": {
+        "tree": "7f18da51cfff9d6f3f81c5e56dce48fc92f74212",
+        "parents": [
+          "9072a438e8b2e64b2506251931e6068550f5eb35",
+          "4376a7d6aa715e8969c2be3fa49040c7ef377ce5"
+        ]
+      },
+      "a04b9295a52e701f179712fffa0c58c24c3e210c": {
+        "tree": "5d0f43288add03283f3432d18e986740249bbf4f",
+        "parents": [
+          "d5dbe115c0e5516cffec9a4217f3e4d997323dc5"
+        ]
+      }
+    },
+    "source_pins": [
+      {
+        "path": "AGENTS.md",
+        "blob": "774b9aba3a8251ad5efa4bd8793f6d9066c566a4",
+        "bytes": 14104,
+        "sha256": "f837492ab92fa57f6fd8f807221812ed92bc638343cd6ebac476fe3bc6826306"
+      },
+      {
+        "path": "cmd/zeocouncil/challenge.go",
+        "blob": "4cafed4cc8e449e91aa027da7f7983a41b8a92a1",
+        "bytes": 10426,
+        "sha256": "fa0a8edb80c800cb4851bd3f9ee949c01f5d3e8223aa44f09199c2d7ec26dc4d"
+      },
+      {
+        "path": "cmd/zeocouncil/challenge_test.go",
+        "blob": "0a7445e80eed9602fe1ad197592701b85e084781",
+        "bytes": 6970,
+        "sha256": "6a1e233874d1f8c6a65f1105bfd55748919102a10890bde26166ae99c08beee3"
+      },
+      {
+        "path": "cmd/zeocouncil/update.go",
+        "blob": "b316545ee83f30a852a711c5622cf5a1bea1b7cd",
+        "bytes": 41036,
+        "sha256": "a7c172adbbba4c46a47f1836ffa09bdc0eea53e05f76072a73c274d599d66c63"
+      },
+      {
+        "path": "cmd/zeocouncil/update_test.go",
+        "blob": "db4c7ff547369624f826ddd34efcbbb8343507d2",
+        "bytes": 57007,
+        "sha256": "6c0475058132fdfdb4b25913b5141e39aea162d999535daa9e71111f9ac17640"
+      },
+      {
+        "path": "deploy/README.md",
+        "blob": "cbd3a33657a2d1b4d331c4e87ec13efc79e8d4b0",
+        "bytes": 12842,
+        "sha256": "2c7cc81beb621b2e3613067433c778c19aa440cf4c53b2a808024bb8fd339c3c"
+      },
+      {
+        "path": "docs/design/flag-preconditions-20261101.md",
+        "blob": "ec697c312cfe4e0a9524dd5e1d99251008bbfc37",
+        "bytes": 7477,
+        "sha256": "04826fb312c14625f9df1917190efc1ff81b5d634779e40e8ba923b12bfad081"
+      },
+      {
+        "path": "internal/challenge/contract.go",
+        "blob": "92c43b5e0520721304c7ad2531fa4f2f50a0d055",
+        "bytes": 9528,
+        "sha256": "0d019cc339273f78e50075af812c5e24da8f720de1ad29a6b1224845a6da3d0a"
+      },
+      {
+        "path": "internal/evaluation/flagrows_test.go",
+        "blob": "c73cacff6522762987a45e9e019d531631a9d1df",
+        "bytes": 6876,
+        "sha256": "5e61e28c3d12836eacd6df8e3aff54aceb6095e2cbd6ed4b8c88231aad5a874f"
+      },
+      {
+        "path": "internal/evaluation/registry.go",
+        "blob": "066cd469b074223dfd121190641403842c25d756",
+        "bytes": 2632,
+        "sha256": "a0f55a7432e6fc0a84098e4ee5dddd166b2ae0af4c1f2cbad3fbfbe69b224161"
+      },
+      {
+        "path": "internal/evaluation/score.go",
+        "blob": "7c56cd4066f762170dc79d41686b1a6c08f7af1b",
+        "bytes": 7506,
+        "sha256": "86d47e390082ccefcd29b6974f0ab48f3f0e38fabb438f0e7645c393d8a6cc5d"
+      },
+      {
+        "path": "internal/lane/challenge.go",
+        "blob": "1c6b7cf125c7da6f866e98ab956657ac456ae574",
+        "bytes": 8548,
+        "sha256": "df22796111ff86532cd35d17218bdf3e012d8fd6e58408a4f12a057a26faab59"
+      },
+      {
+        "path": "internal/lane/challenge_signing_test.go",
+        "blob": "d2db021d452f9b536b278767a16f599526042928",
+        "bytes": 7121,
+        "sha256": "5c919ecd4c071a7b79e0bea00509de626d00ed8164292443aaa659b0bd5130a3"
+      },
+      {
+        "path": "internal/lane/flagrows_test.go",
+        "blob": "47dee7664493898fea87cc23844cafe329b38d2b",
+        "bytes": 14037,
+        "sha256": "984d561fc4c664284929ee2388430673e7e57e8f3da3a97b6a67bbc19d0bed10"
+      },
+      {
+        "path": "internal/lane/lane.go",
+        "blob": "bd211ebea159d9c446d9b2a1dbc4f0d755d0626b",
+        "bytes": 76646,
+        "sha256": "2dc295ec70cc251bb90eb0b195095245ca789d14cfcd9a03b446ee1ba9bbe600"
+      },
+      {
+        "path": "internal/lane/review.go",
+        "blob": "ab29e216da79140c46c70e520a3f10484f543202",
+        "bytes": 7213,
+        "sha256": "6f74e5eedf0685e4e7604953657ac4b0a0fbb2efd3cf4e07bd26414799935343"
+      },
+      {
+        "path": "internal/lane/review_test.go",
+        "blob": "036c65bbf2f57cd941b0cc2c1670111c835de361",
+        "bytes": 13378,
+        "sha256": "4d74bba28c2ce22785e6bd4ef9da089f5ce07b7a63444b29dea7cd88c61b88f4"
+      },
+      {
+        "path": "scripts/mutations.txt",
+        "blob": "52211a2f62dc4767495742af102eda4fd4a4ab9c",
+        "bytes": 93117,
+        "sha256": "13b3c8d326173d11b42ee2ccec0762e0f622c46ff92d6561acbbc4f0299fc1e8"
+      }
+    ],
+    "gate_log_bytes": 2408,
+    "gate_log_sha256": "60719884f8315f478074a83ceec9bae9e19a826d53bc2d6a4115474f46ad4264",
+    "gate_head": "a04b9295a52e701f179712fffa0c58c24c3e210c",
+    "gate_result": "verify PASS,681/681 assertion kills,0 invalid/survived/did-not-apply,rc0 dirty0",
+    "gate_binding": "Official merge parents and equal complete trees verified; gate code and documentation identical to review head."
+  },
+  "review_conclusions": [
+    "Base movement at final read holds the head rather than making withdrawal terminal; fresh independent review binds the new base.",
+    "Posted approver adding conditions uses the same reconditionable predicate as decision dispatch; it can hold, not approve, and outsiders remain refused.",
+    "Only an old commitment that fails current verification can be replaced before reveal. A revealed round or still-valid commitment remains bound. Approval sealing now checks ValidateReview before output.",
+    "All commits carried by the PR plus its exact head are checked against the nonmerge registry; incomplete commit lists refuse, and independent review requires a registry.",
+    "Satisfaction evidence is filtered by currently repository-trusted identity at decision time; signer-specific source keys permit another original setter to satisfy. Existing posted approvals are not revoked by reconcile.",
+    "Recovery ready proof checks floor for versions older than newest installed. Manual rollback remains explicitly outside this enforcement.",
+    "Envelope byte stability is checked before proof/commit storage in the paths that store signed envelopes; ordinary flags-off intake remains unchanged.",
+    "Seeded-fault approval scores missed; authentic age-only witness failure is softened to unassessable, subject to LOW mixed-invalid-witness follow-up.",
+    "Neither strict flag is enabled; no deploy/config/trust/custody artifact changed."
+  ],
+  "decision_evidence": {
+    "org_path": "projects/zero-employee/architect/decisions/DECISION-council-flag-rows-7-9-13-14-2026-11-02.md",
+    "git_blob": "540cfc9b2404537e89c02c6c5c4d4d472981d3fb",
+    "bytes": 828,
+    "sha256": "79957d535c7e148d056a9c7d96e3e46cb55ce6ce2e29c6f63a058ccfb2395089",
+    "read": "Complete immutable blob. Rows7/9 advisory skews accepted for flags;13 wording and14 fail-closed accepted, small row7/14 fixes same PR. No lane decision rests on scores."
+  },
+  "gate_receiving": {
+    "path": "/Volumes/ZeoWorkCS/zeocouncil/work/gate-rows-a04b9295.log",
+    "bytes": 2408,
+    "sha256": "60719884f8315f478074a83ceec9bae9e19a826d53bc2d6a4115474f46ad4264",
+    "start": "2026-11-02T11:30:54Z",
+    "end": "2026-11-02T13:59:19Z",
+    "result": "verify PASS,rc0 dirty0,681/681 killed by assertion;0 invalid/survived/did-not-apply",
+    "sandbox": "Saved original log records key denied,serve unreachable,binary denied; no reviewer probe or signer execution.",
+    "applicability": "Gate at a04b9295; official current merge parents and equal complete tree verified. No untested content introduced by main merge."
+  },
+  "limits": [
+    "No candidate execution, tests, builds, signer probes, signing, submit, deployment or flag activation by reviewer.",
+    "CONTRIBUTING general own-gate language is not fulfilled by a reviewer rerun; this receiving uses the saved sandboxed owner gate under the seat static-review boundary.",
+    "This is one independent review only. zeo-rt-review read and Architect signature remain separate; zeoreviewer holds no signing authority.",
+    "Row7 exit-code/path-binding skew, row9 empty clean controls and row13 supervisor blindness boundaries remain as documented/decided; no stronger evaluation or blindness claim.",
+    "Missing changelog entry for caller-visible improvements is a documentation follow-up under CONTRIBUTING; behavior and limitations are described in same-PR AGENTS/design/deploy documentation."
+  ],
+  "canonical_verdict_file": "reviews/2026-11-02-ZC75-2FE3-FINAL-VERDICT.json"
+}
