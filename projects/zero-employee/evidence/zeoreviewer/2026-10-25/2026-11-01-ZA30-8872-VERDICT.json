@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeoarchitect",
+  "repo_id": 1412554656,
+  "pr": 30,
+  "head": "8872f315eae20f12d2d0a4d862d5eacd8686de8c",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "cmd/zeoarchitect/mailpull.go",
+      "line": 87,
+      "text": "Every pull lists the same capped unread window. Already-stored entries are skipped, but show and local ax ack never mark Messenger mail read; there is no cursor, exclusion or older-page traversal. With a stable unread set larger than mail-limit, subsequent calls store zero and repeatedly report the same more_unread; mail outside the window never reaches the conversation. Raising the limit only postpones the problem to the hard cap of200. Add bounded progress through unseen mail via a supported read-only listing contract, or expose a precise supported recovery path and report the non-progress condition explicitly; do not solve by marking mail read."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-01T19:45:38.407536+00:00"
+}

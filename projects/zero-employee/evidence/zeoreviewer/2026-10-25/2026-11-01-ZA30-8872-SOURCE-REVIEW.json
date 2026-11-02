@@ -1,0 +1,122 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "cutoff": "2026-11-01T19:45:38.407536+00:00",
+  "repo": "rodriveracom/zeoarchitect",
+  "pr": 30,
+  "head": "8872f315eae20f12d2d0a4d862d5eacd8686de8c",
+  "verdict": "REQUEST_CHANGES",
+  "finding": {
+    "id": "AX30-MAIL-CAPPED-WINDOW-STARVATION-01",
+    "severity": "medium",
+    "path": "cmd/zeoarchitect/mailpull.go",
+    "line": 87,
+    "text": "Every pull lists the same capped unread window. Already-stored entries are skipped, but show and local ax ack never mark Messenger mail read; there is no cursor, exclusion or older-page traversal. With a stable unread set larger than mail-limit, subsequent calls store zero and repeatedly report the same more_unread; mail outside the window never reaches the conversation. Raising the limit only postpones the problem to the hard cap of200. Add bounded progress through unseen mail via a supported read-only listing contract, or expose a precise supported recovery path and report the non-progress condition explicitly; do not solve by marking mail read.",
+    "acceptance": "Use a realistic capped-list fake with >limit unread messages unchanged by show/local ack. Repeated bounded pulls must expose/process the remaining unseen messages or return the explicit actionable contract limitation; already-stored messages stay idempotent, no read/reply/send operations."
+  },
+  "execution": "Source and saved evidence inspection only; no candidate imports, tests, mutations, mail adapter invocation or provider call by reviewer.",
+  "scope": "All12 changed patches read, including handover selection/omission logic, mail adapter, new tests and mutation lists. Exact official metadata OPEN ready. Targeted mail-blocker verdict, not exhaustive approval of unchanged code.",
+  "positive": "Latest handover independent of40-turn window, omission counts and top-level incompleteness, refusal when latest cannot fit retained. Read-only inbox/show, fixedsource, untrusted Receive and test seam inspected.",
+  "source_contract": "Previously frozen official zmsg source at df85: inbox --limit takes capped newest unread window; p2 counted not ordinarily listed. No ack performed by show. New fake lists a single message with total120 but tests only more_unread count, never progress. Observation is static; no live mailbox accessed.",
+  "gate_kind": "Author side-by-side gate, not zeoci receipt. Independent make verify and all17 mutation-list logs inspected (mail said16 but enumerates17); all reported rc0/zero not killed. ax-handovers10killed+1accepted, ax-mail13killed. First5cb gate failed NOT-APPLIED per author, not disguised as pass.",
+  "gate_start": "2026-11-01T19:04:43Z",
+  "gate_end": "2026-11-01T19:38:08Z",
+  "gate_limits": "Returned logs establish exact head and PASS; no clean-after tree/drain/resource-controller receipt supplied, so those properties are unknown. No second gate demanded to identify source defect.",
+  "disclosure": "Author reports earlier tests listing/showing Architect mailbox; no read/send/ack. Current TestMain replaces real zmsgRun globally. Reviewer did not access that mailbox.",
+  "gate_pins": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr30-8872f315/log-_verify.txt",
+      "bytes": 1440,
+      "sha256": "eb58084ef934685cb781ac93fca8bef61ffabb054981fdd3e7e542d546eec65e"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr30-8872f315/log-ax-handovers.txt",
+      "bytes": 1152,
+      "sha256": "e3cb7062051a010492ef735a3179c4d8c08359e5bf5e4d40500b3b6ad57731dd"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr30-8872f315/log-ax-mail.txt",
+      "bytes": 1619,
+      "sha256": "0fa4c9e5ce1424eb3c56dafc366f98befdb866883eb26b8506e7d5de286e908c"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr30-8872f315/log-ax1-followups.txt",
+      "bytes": 2210,
+      "sha256": "89375a0644ab4c7813b08207c6808c5da3d27815b43aac6e2619a7b9bfda6f0b"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr30-8872f315/log-ax1.txt",
+      "bytes": 2141,
+      "sha256": "ec28765e03aee85bafbb3109dd312f6cd08060b2d8a8b3f41e814b305dcacec1"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr30-8872f315/log-ax2.txt",
+      "bytes": 5669,
+      "sha256": "0ace91f569f8026d9d85591b72046320f6276f93be866b80cd3c4b6fac6ec681"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr30-8872f315/log-ax3.txt",
+      "bytes": 2304,
+      "sha256": "fe2f6acd022902c5b5600f4c9f163edf1227d4df6abe3fada3f3b2ff4f8b5ab9"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr30-8872f315/log-ax6.txt",
+      "bytes": 1463,
+      "sha256": "e2a7f133d8042af125022e9bf0db745b8396e2d15eb03f10f05698eee95e515f"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr30-8872f315/log-conversation.txt",
+      "bytes": 544,
+      "sha256": "f9e44060aa3c5a88f8b93cb3c0f2cec3a9320cad0f88f1e4c1585ac88626eacc"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr30-8872f315/log-digest-and-gate.txt",
+      "bytes": 456,
+      "sha256": "0ff963a7d574393890f2053b721cd8fd36650461409a613b854d1f86ebb4a2fc"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr30-8872f315/log-headline.txt",
+      "bytes": 441,
+      "sha256": "92ea49b2469112f64aac547c9a8a58b28ad9aaaadfa58c37538ec68f772134bb"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr30-8872f315/log-native-ax.txt",
+      "bytes": 647,
+      "sha256": "b8051b0365e26417c280cf61609e2641b82d42a34513a4e6329bb74c64f4346d"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr30-8872f315/log-pr27-review.txt",
+      "bytes": 2260,
+      "sha256": "fef7e1cc68aca86ddbf3f6c91c5240819ea110bc180e61d7fb256b034d72307f"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr30-8872f315/log-pr8-recovery.txt",
+      "bytes": 7975,
+      "sha256": "a4c5d2e925c2e8f9845ab17b315348198f88439195c3a2cdde1d11c5feccb491"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr30-8872f315/log-pr8.txt",
+      "bytes": 4998,
+      "sha256": "e0d54be4269fbae4698d602f37e3632ff4ad595b3ba419376a7e1879b4504dce"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr30-8872f315/log-prepush-env.txt",
+      "bytes": 109,
+      "sha256": "b7fe6336e837878e3cb1a8ca5d38a74ee7702180ef86627155461fa86fa259ba"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr30-8872f315/log-recall.txt",
+      "bytes": 12914,
+      "sha256": "839935ffb8267e72b985132d183adea8a8803286b1290dba633b77c212bcd756"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr30-8872f315/log-releasetest.txt",
+      "bytes": 1517,
+      "sha256": "a717977cbc5215ffd6de442824367e4628bca767558e98f8855aac4eb3a9f21b"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr30-8872f315/par-gate.out",
+      "bytes": 1716,
+      "sha256": "d55d7b7f2c5be150882ba0afd67ec55515b078e1c4f052df4c839b2c3fdd1146"
+    }
+  ]
+}
