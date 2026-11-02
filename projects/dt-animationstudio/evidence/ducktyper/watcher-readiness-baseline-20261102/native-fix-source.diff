@@ -1,0 +1,91 @@
+diff --git a/packages/studio/src/postiz/watcher.ts b/packages/studio/src/postiz/watcher.ts
+index e894b6d8..dfd8f3fc 100644
+--- a/packages/studio/src/postiz/watcher.ts
++++ b/packages/studio/src/postiz/watcher.ts
+@@ -104,6 +104,11 @@ export class PostizWatcher extends EventEmitter {
+     // seen. Created synchronously so start() stays sync.
+     mkdirSync(this.inboundRoot, { recursive: true });
+     this.watcher = chokidar.watch(this.inboundRoot, {
++      // Use native per-path notifications: macOS FSEvents batches can outlast
++      // the consumer's observation bound even after chokidar reports ready.
++      // Explicitly disable polling as well; keep the existing settle checks.
++      useFsEvents: false,
++      usePolling: false,
+       depth: WATCH_DEPTH,
+       ignoreInitial: false,
+       awaitWriteFinish: false, // we run our OWN settle check (the ASK1 rider), not chokidar's
+diff --git a/packages/studio/src/preview/watcher.ts b/packages/studio/src/preview/watcher.ts
+index 27cd9696..76b08ebf 100644
+--- a/packages/studio/src/preview/watcher.ts
++++ b/packages/studio/src/preview/watcher.ts
+@@ -45,6 +45,11 @@ export class MomentWatcher extends EventEmitter {
+     // listeners have time to attach between `start()` and the first event.
+     const initialRead = this.refreshInitial();
+     this.watcher = chokidar.watch(this.filePath, {
++      // Use native per-path notifications: macOS FSEvents batches can outlast
++      // the consumer's observation bound even after chokidar reports ready.
++      // Explicitly disable polling as well; keep the existing settle checks.
++      useFsEvents: false,
++      usePolling: false,
+       ignoreInitial: true,
+       awaitWriteFinish: { stabilityThreshold: 50, pollInterval: 20 },
+     });
+diff --git a/packages/studio/tests/unit/postiz-watcher.test.ts b/packages/studio/tests/unit/postiz-watcher.test.ts
+index 8585c893..0de0e847 100644
+--- a/packages/studio/tests/unit/postiz-watcher.test.ts
++++ b/packages/studio/tests/unit/postiz-watcher.test.ts
+@@ -60,9 +60,8 @@ function manifestJson(overrides: Record<string, unknown> = {}): string {
+ function waitForEvent<T>(
+   emitter: PostizWatcher,
+   event: "ready" | "error" | "watching",
+-  timeoutMs = 8000,
++  timeoutMs = 3000,
+ ): Promise<T> {
+-  // OS event delivery is observed within the suite10s budget; product settleMs is unchanged.
+   return new Promise((resolve, reject) => {
+     const timer = setTimeout(() => {
+       reject(
+diff --git a/packages/studio/tests/unit/watcher.test.ts b/packages/studio/tests/unit/watcher.test.ts
+index c8208915..8a273851 100644
+--- a/packages/studio/tests/unit/watcher.test.ts
++++ b/packages/studio/tests/unit/watcher.test.ts
+@@ -95,13 +95,13 @@ slides:
+ body
+ `;
+ 
+-// Native delivery has no sub-second SLA. Keep observations inside the existing10s test budget.
++// Preserve the existing observation bound; readiness is a separate explicit barrier.
+ async function startWatching(watcher: MomentWatcher): Promise<void> {
+   activeWatchers.push(watcher);
+   const ready = new Promise<void>((resolve, reject) => {
+     const timer = setTimeout(
+       () => reject(new Error("watcher startup timed out")),
+-      8000,
++      2500,
+     );
+     timer.unref?.();
+     watcher.once("watching", () => {
+@@ -117,7 +117,7 @@ async function startWatching(watcher: MomentWatcher): Promise<void> {
+ 
+ function waitForChange(
+   watcher: MomentWatcher,
+-  timeoutMs = 8000,
++  timeoutMs = 2500,
+ ): Promise<{ changedMomentIds: string[] }> {
+   return new Promise((resolve, reject) => {
+     const timer = setTimeout(() => {
+@@ -180,9 +180,12 @@ describe("MomentWatcher — error path", () => {
+     });
+     await fs.writeFile(filePath, "---\n: not yaml :\n---\nbody\n");
+     const evt = await errorPromise;
+-    await watcher.stop();
+-
+     expect(evt.err).toBeInstanceOf(Error);
+     expect(evt.err.message).toBeTruthy();
++
++    const recovered = waitForChange(watcher);
++    await fs.writeFile(filePath, MOMENT_FORMAT_CHANGED_HOOK);
++    expect((await recovered).changedMomentIds).toEqual(["hook-01"]);
++    await watcher.stop();
+   });
+ });
