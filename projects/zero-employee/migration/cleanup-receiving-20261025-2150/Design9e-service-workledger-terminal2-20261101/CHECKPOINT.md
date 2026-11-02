@@ -1,0 +1,29 @@
+# Design9e full terminal2 and service/workledger ownership
+
+sow Runtime715rev101 retained102/Design11. Root zeo-rt generation1 actor01a0ffc3-1300-7a00-b419-3ce1c331b012 Codex/OpenAI. Evidence cutoff: incoming Design17:20 request; existing full original ended05:24:15Z. No competing source edit or test started by Root.
+
+Root independently matched rawlog22814B SHA0b807d3503daf5edad802c2f3f65751b5b7d75065b9c09a4965917aed551d4bb and retained private tgz4780B SHA0bd35269dc5db95fb86867c4a7ebc454b248e89851ac8760b8f77b0e86de1255, read failure excerpts and enclosed original launcher receipt. Normal makeverify failed2 before originalE05:42:22. No publish gate/PR/installation/wholegreen inferred. Launcher receipt: clean group drain/TMPremoved/final2/pastdeadlinefalse/peak1838MiB. Its archive field is empty, despite owner report archivewritten: exported tgz bytes are present and matched, but do not prove that launcher field. Preserve both; exact distinction sent Design without rerun request.
+
+Observed failures: corrupt-observation service socket completion148.94s, ledger.ruling_answer_unproven/git_show/contextdeadline, shared convergence helper1m; concurrent learning58.57s git_commit-tree refusal; workledger package1200s alarm while messageprocessdeath/replay2m34 and receipt19s running. Cumulative package alarm is not a20minute single-case deadlock. Functional/performance/fixture/host-interference cause remains unproven. No production5s/auth/provenance/assertion relaxation or broad timeout enlargement.
+
+Known exact historical allocation exists: Clipping04 one test-only hunk internal/service/ruling_delivery_test.go completionConvergence60to180 under actual04:35 timeout rule, Root bound amendment04:40. Sole named contributor dt-clipping-maintainer; production ruling_completion.go and all workledger unchanged. That is not a current broad source ownership claim or proof implementation remains active. Current inspected RuntimePR external worktree shows no dirty service/workledger paths and helper still60s; no production/workledger implementer held by Root, not exhaustive absence. Specific current owner/preimage/hunk/commit or noactiveclaim query STORED to Clipping/RuntimePR/Ledger under rt_Design9e_service_workledger_current_claim_reconcile_20261101; no generic ETA request.
+
+Design already reports targeted light originaldr171924 started17:19:24, frozen9e source, serial race tests and existing360s bound; Root has not independently observed its outcome and will not duplicate it. Existing Design issued14 does not cover service/workledger writes. Continue its read-only causal repro, then supply exact candidate paths/preimages/hunks; Root/issuer settle one nonoverlapping contribution. Historical Clipping timeout scope is not transferred to Design by this receiving.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Existing full original | FAILED terminal received | Hashmatched log/tgz/original receipt | Preserve original, no full replay as receiving | Design |
+| Cause isolation | Owner-reported targeted run | Existingdr171924 command/bounds | Actual terminal/provenance and smallest demonstrated repair | Design |
+| Repair ownership | Historical onehunk Clipping scope held | Existing04:40 bounded amendment; fresh currentclaim query | Current owner/hunk return before overlapping source edit | Clipping/RuntimePR/Ledger/Root |
+
+Next concrete action: reconcile current claim reply and targeted reproduction, issue exact compatible contribution scope if required, independent review/native validation. Continuation: existing Messenger samecase receiving; no Root service/workledger test job or new timer. Running repository collector remains separate, not evidence of progress on this failure.
+
+## Targeted reproduction and current ownership resolved17:25Z
+
+Root independently matched targeted private archive560e696119dcbe1a50dae48d45b9e1cfed5b0ec70966efdbfac5fa40bfb19d19 and read raw/enclosed receipt: originaldr17192417:19:24..17:22:44, gate/final1, clean groupdrain/TMPremoved/beforeE17:25:24, peak357MiB. Both selected tests fail under serial race isolation: Learning54.39s; service corrupt-observation137.43s. Thus fullpackage1200s cumulative budget is not the sole cause of these2 failures; functional/performance/fixture/host cause remains unproven. Targeted enclosed archive field also empty; exported bytes matched, no archivefield rewrite. No new Root test.
+
+Current direct owner replies received: RuntimePR ans_09aa4ec2de07573b has NO current implementation/claim across these service/workledger paths; Clipping ans_489dae731a2a0fbd has NONE and explicitly RELEASES historical UNSTARTED60to180 reservation. Ledger ans_723921a2a49f1b60 sees no confirmed broad register claim. Root independently checked local learning/socket blobs equal named owner preimages; this is not proof all main dependencies behave identically.
+
+Root issued precise additive TWO-TEST-DIAGNOSTIC-ALLOCATION.json to existing Design contributor: only learning_process_test.go and work_ledger_socket_test.go bounded test phase/context diagnostics, exact expected blob/SHA and named functions. No production edits, timeout/45s/60s/5s change, skips, retries or assertion weakening. Design remains sole diagnostic writer; no existing Root/Clipping/PR duplicate. Issuer registers same envelope, not a new generic Council approval. After stage evidence, return exact minimal fixture/production correction for explicit hunk coverage before behavior-changing edit. Acceptance and independent review are in allocation. Existing14 remains intact; no general repository ownership transfer.
+
+Continuation: same Design/issuer Messenger completion delivery; all reported native jobs finished, no Root diagnostic job/timer. Next is Design's bounded stage/context evidence under exact allocation and one source-reviewed repair, not another blind whole gate.
