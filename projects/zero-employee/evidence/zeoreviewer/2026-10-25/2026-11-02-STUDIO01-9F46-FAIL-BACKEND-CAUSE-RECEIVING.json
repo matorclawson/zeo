@@ -1,0 +1,103 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / Studio01 SAME watcher correction",
+  "mail": "msg-ducktyper-ducktyper-watcher-cause-native-event-delivery-20261102",
+  "issued_at": "2026-11-02T21:26:21.600338+00:00",
+  "status": "ACTUAL_9F46_FULL_FAILURE_AND_BACKEND_DIAGNOSTIC_RECEIVED_SCOPE_RECONCILIATION_PENDING",
+  "artifacts": [
+    {
+      "name": "restored-bounds-full-failed.json",
+      "bytes": 2789,
+      "sha256": "528cc1307fcd80bc82fb1b4e314c503207a93fd01576fd1e44b10484949482e4"
+    },
+    {
+      "name": "restored-bounds-normal-push.log",
+      "bytes": 187483,
+      "sha256": "4ab6448b7e8614645fd29a4a4775fde57cfe67f69046cd68c3d395e0d7e8597f"
+    },
+    {
+      "name": "native-event-cause-probe.json",
+      "bytes": 1299,
+      "sha256": "c6055037095ca62b7e28d01365e48082ed5d7e417753c8aa38da86f785eb9a99"
+    },
+    {
+      "name": "native-event-cause-owned-root.json",
+      "bytes": 1619,
+      "sha256": "2dc19e2609e22f0c5d29946ca72045e93f8707c07f5f2254e298716a464e280a"
+    },
+    {
+      "name": "native-event-cause-canonical.json",
+      "bytes": 1582,
+      "sha256": "8f36c59c9046e844621d8e66b443675098ecec3f32f057ebfed49aa0c1c54c50"
+    },
+    {
+      "name": "native-event-cause-chokidar-only.json",
+      "bytes": 1588,
+      "sha256": "f04fbc2952a0b405d07fd63c5bddc4609af2d534b55d7e62337ea5f81392c186"
+    },
+    {
+      "name": "backend-readiness-probe.json",
+      "bytes": 2092,
+      "sha256": "be79234af18e218faaf7acfa998a22a5cab40c5d24fa77e0af118f1149a30b68"
+    },
+    {
+      "name": "backend-native-readiness-probe.json",
+      "bytes": 3011,
+      "sha256": "2e01c81fb4b182a7fa08e230f9afec583f7f52adb08c3d3c52fbc9c215241e55"
+    },
+    {
+      "name": "backend-native-readiness-probe.mjs",
+      "bytes": 1244,
+      "sha256": "b05ed1c3503c18c303c9a51b46a504945def19b7cb44496367433fac2f52e0b5"
+    },
+    {
+      "name": "native-fix-source-manifest.json",
+      "bytes": 1317,
+      "sha256": "21cb25b1f58d99562c2df0fd738d3390ae3a3664b0a172e51a10c47fb68b07a9"
+    },
+    {
+      "name": "native-fix-source.diff",
+      "bytes": 4090,
+      "sha256": "c9a4cf8b2426bec15a6e3ce578def3ffd75af75a0de381675e54e6056d7df121"
+    }
+  ],
+  "failure": {
+    "head": "9f463a035679ee88262ea0d546d567773692db80",
+    "tree": "046cb9a49b9bed425faa655d43026a88e2cbbdf2",
+    "start": "2026-11-02T21:08:42.324Z",
+    "end": "2026-11-02T21:18:30.708Z",
+    "duration_ms": 588384,
+    "result": "FAIL make-verify exit2; cleanBeforeGate and pushedFrom dirtyEntries0; original normal fork push refused. Full receipt and raw failure/terminal spans independently read.",
+    "cases": [
+      "Postiz happy-path ready3000",
+      "Postiz write-stability ready3000",
+      "Postiz independent-folders ready3000",
+      "Moment legacy change2500",
+      "Moment malformed-YAML error2500"
+    ],
+    "preservation": "This actual full failure is distinct from focused6PASS/3FAIL and all earlier originals. No approval, ordinary push or PR qualification credited."
+  },
+  "causality": [
+    "Full named no-raw traces read: ready and completed changed bytes, but no chokidar raw/change by roughly2500ms, observed in canonical/owned-root/chokidar-only cases. Separate fs.watch observer saw change while chokidar missed it.",
+    "backend-readiness comparison with only useFsEvents:false is NOT nonpolling native proof: macOS default may select polling; raw curr/prev stat objects are consistent with that path.",
+    "Later backend-native-readiness source explicitly sets usePolling:false for both branches. FSEvents sample actually passes at1686ms, native fs.watch sample first change66ms with another change1750ms. Both pass that single comparison.",
+    "These observations support a backend-sensitive notification-delivery hypothesis, not a proved OS coalescing mechanism, universal66ms bound, or guaranteed production fix. Changed parsing is downstream; do not describe ready as timely-event certificate."
+  ],
+  "proposed_extension": {
+    "discovered_manifest_head": "e527badc534e771382ab0d67701298567716ef53",
+    "tree": "a007cbd797b4de8665f77106c0965e69e4da68fa",
+    "coverage": "Read local manifest/diff only, not an official exact-head implementation review. Two product watcher constructors now set useFsEvents:false/usePolling:false; two tests retain original bounds and add malformed-YAML recovery assertion.",
+    "qualification": "Manifest reports focused9PASS/types/lint and successor fullgate running; no successor terminal credited here.",
+    "considerations": [
+      "Keep backend change distinguished from test-bound restoration and fixture-only substitution. Existing Moment awaitWriteFinish file-size settling still polls; no backend polling is a narrower claim than no polling anywhere.",
+      "Chokidar3 atomic default also changes when both flagsfalse; explicit intended atomic-write/unlink/add behavior and recovery coverage belong in exact source review. Environment CHOKIDAR_USEPOLLING may override the option; no unconditional installed no-polling certificate."
+    ]
+  },
+  "authority": {
+    "prior": "Actual Architect19:24 forwarded instruction says fix after tonight, never raise timeout to pass. Later21:00 owner report orders restoration PR now; no explicit amendment covering tonight production-backend repair has reached this reviewer.",
+    "disposition": "Route precise backend extension/timing reconciliation to Architect in same case. No unilateral policy waiver, source promotion, signing-ready verdict or new gate authorization from this diagnostic read. Do not block inert exact source review when supplied."
+  },
+  "references": [
+    "https://github.com/paulmillr/chokidar/blob/3.6.0/README.md"
+  ],
+  "execution": "No reviewer probe/test/watcher/gate/latency fix/polling/backend/kit/signing/production execution. Original eventflake remains OPEN, owner Duck; no new Council round."
+}

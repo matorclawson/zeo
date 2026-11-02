@@ -1,0 +1,88 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeomessenger-SOW-28 existing remote-client installer case",
+  "mail": "msg-zeomessenger-zm-rcinst-packet-zeoreviewer-20261102T2108Z",
+  "issued_at": "2026-11-02T21:08:18.968909+00:00",
+  "status": "FINITE_SOURCE_CHANGES_REQUIRED_NOT_PR_APPROVAL",
+  "head": "4a64fdc507fd918ae6c2704c077f3e4ecf1bc3ac",
+  "base": "2b4d20bb2ed8513a71f17853e631325549596269",
+  "branch": "zeomessenger/hook-launcher-live-line-20261102",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 60625,
+      "sha256": "7f2eb3ee2c71735bd5d566a0c44ff53d7d50fa3e20ef24292ead30f47831301f",
+      "git_blob": "10f231c7a4ab13ea07eeca0616403bd858c8a44e"
+    },
+    {
+      "path": "bin/zmsg",
+      "bytes": 304901,
+      "sha256": "ac64c3583ecd330b0c50751ae3340cd09700547d959b142799ef5ddd2972081e",
+      "git_blob": "be124a45979ef2d6693440de4b48769ed5e7c35e"
+    },
+    {
+      "path": "deploy/hook-launcher",
+      "bytes": 2018,
+      "sha256": "59de62b6dbb53b8245c00dd7e633d42b826526c3c973d0f61daf0bc6711e500b",
+      "git_blob": "d86b31a7f817784b6293ce1d73cdb55c401b0ebf"
+    },
+    {
+      "path": "tests/hook-launcher-v1.sh",
+      "bytes": 4192,
+      "sha256": "e7374e0429a4c5b99d59486fba3172bea95da50e28f3bb6d56341f4219ae8660",
+      "git_blob": "26bf1dd63f82c537ca79f4a773f0eb95adc53d17"
+    },
+    {
+      "path": "tests/upgrade-install-v1.sh",
+      "bytes": 68300,
+      "sha256": "835dbd20e959170b6977e904e222bfa9a117d39673a38dec3d037c3084949ab7",
+      "git_blob": "a3a04b85ddeab579f50cb71a3aef2cca38b8db03"
+    }
+  ],
+  "read": [
+    "Full five-file diff and new remote-client block/tests/README/launcher changes; relevant prior hook_object/staging/signature/check/install/health/result helpers and root AGENTS. Official fork fixed-head blobs independently match local Git postimages and hashes.",
+    "Hook launcher2018B hash59de62b6 matches declared source/live pin; actual live launcher equivalence remains author report, not a reviewer live-file read or migration. Literal production URL export propagates to client/supervised runtime as tested by source fixtures.",
+    "Remote explicit branch bypasses roles launchctl/plist mutation and retains existing layout; signature/merged-source/checksum provenance guards reviewed. Actual one live effect is changing ACTIVE for Claude hooks; PATH wrapper/live service waker/map remain separate.",
+    "hookSupervisorMain returns before daemon configuration path in main; configured client/control/state paths used by supervisor are boot-disk arguments from launcher and inherited environment. This is source reasoning, no first-use TCC prompt or installed behavior acceptance."
+  ],
+  "findings": [
+    {
+      "id": "RCINST-TEMP-SYMLINK-CLOBBER-01",
+      "severity": "high",
+      "path": "bin/zmsg",
+      "line": 2949,
+      "problem": "Writes through predictable ACTIVE.undo.new, ACTIVE.new and ACTIVE.restore paths without refusing symlinks or exclusive creation. Only hooks root/launcher/ACTIVE symlinks are checked. A pre-existing ACTIVE.new symlink to hooks/launcher causes printf to truncate the stable launcher, then mv installs that symlink as ACTIVE. Rollback of ACTIVE cannot restore the overwritten launcher, violating the only-hook-plan/immutable-launcher boundary.",
+      "evidence": "Static control-flow counterexample; no candidate executed. Applies to successful install2949-2950, rollback2898, automatic restore2961.",
+      "repair": "Use exclusively created unpredictable regular temporary files within the verified hook root, checked descriptor writes and atomic rename. Refuse symlink/nonregular transaction metadata and do not write through fixed temporary names. Add real-fixture controls planting temporary symlinks to launcher/settings and require untouched sentinel bytes/refusal."
+    },
+    {
+      "id": "RCINST-PLAN-SUCCESS-VERIFY-01",
+      "severity": "medium",
+      "path": "bin/zmsg",
+      "line": 2942,
+      "problem": "When ACTIVE already equals newplan the branch returns installed before retained-object existence/type/hash/executable and runtime/client validation. A successful prior install followed by removal/corruption of the selected object is reported installed on rerun while launcher returns unavailable. Explicit rollback also reports restored based only on plan text, without authenticating referenced retained objects; its already-restored shortcut has the same gap.",
+      "repair": "Centralize validation of the selected plan and its retained objects for install/no-op/rollback. Refuse or safely repair missing/corrupt/nonexecutable objects, validate runtime/client successfully before reporting installed/restored, and add same-plan damaged/missing-object and damaged rollback-object fixtures."
+    },
+    {
+      "id": "RCINST-ROLLBACK-RESULT-UNVERIFIED-01",
+      "severity": "medium",
+      "path": "bin/zmsg",
+      "line": 2961,
+      "problem": "On failed verification, cp snapshot to ACTIVE.restore && mv may fail, but their status is ignored and the code unconditionally says ACTIVE is back and reports rolled-back. The initial write-failure branch2951 similarly ignores restoration cp status. A permission/I/O/rename failure can leave the failing new plan active while reporting rollback success.",
+      "repair": "Check each restore write/rename and independently read back the exact previous plan (and selected objects); return rollback-failed with truthful live-state/repair information if restoration is not confirmed. Inject failure in restore copy and rename in hermetic fixtures, retaining both plans/evidence."
+    },
+    {
+      "id": "RCINST-VALIDATOR-EXIT-IGNORED-01",
+      "severity": "medium",
+      "path": "bin/zmsg",
+      "line": 2956,
+      "problem": "The runtime -validate pipeline exit status is discarded. Even with global pipefail, no errexit or explicit status check uses the assignment status; nonempty tab-separated output alone passes. A runtime that emits a seat row then exits nonzero or is terminated is accepted as verified.",
+      "repair": "Require the validator command/pipeline exit0 as well as valid nonempty rows, preserving failure diagnostics and confirmed rollback. Add a stub that emits a valid row then exits1 and assert no installed outcome."
+    }
+  ],
+  "qualification": {
+    "owner_report": "upgrade-install174/0,16 named mutants and focused suites/lint pass; rcinst1 exact-head fullgate RUNNING at incoming capture.",
+    "reviewer": "No candidate execution/import/tests/gate/installer/dry-run/live launcher/browser/TCC/signing/launchctl/ACTIVE operation. No full PASS or PR existence credited."
+  },
+  "next": "Repair these concrete same-case findings, preserve original full gate outcome, return exact successor source/fixtures and normal qualification when available. No duplicate gate/Council round requested.",
+  "authority": "No operator forwarding/lift/install/rollback/live plan change authorized by this finite source review."
+}

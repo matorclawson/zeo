@@ -1,0 +1,220 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / Connect19 SAME PR320",
+  "issued_at": "2026-11-02T22:14:00.998816+00:00",
+  "mail": "msg-zeoconnect-zc-pr320-verify-receipt-20261102",
+  "status": "WHOLE_PR_APPROVE_EXACT_E98FB515_WITH_ONE_NONBLOCKING_LOW",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 320,
+  "head": "e98fb5157aee7998288b937437c73fc16131227d",
+  "tree": "e7697db1af68f5063b6e088a4db9ef32286109bc",
+  "base": "8c28948a8733ec30d860003b8251967194949637",
+  "source_review": "1055afc reviews/2026-11-02-CONNECT320-E98FB5-SOURCE-AND-VENUE-REVIEW.json; full10file source review carried exact samehead; source hashes unchanged.",
+  "files": [
+    {
+      "path": "app/connections/models.py",
+      "bytes": 5169,
+      "sha256": "100d4a8f6376ac133ec7291c819cd281f6e6273ab960cf40ce34c4cd10f1da49",
+      "git_blob": "79875b46233a3e87338750602e9dd4fb3ce12bbb"
+    },
+    {
+      "path": "app/connections/repository.py",
+      "bytes": 16783,
+      "sha256": "627998ac3f8a57085bf751ff391b5b44eb8bb8e294bb2d10c106db49444a90a5",
+      "git_blob": "58ebf4ec40f087871349de2d0f7b69d1b1552d16"
+    },
+    {
+      "path": "changelog.d/320-x-provider-lists.md",
+      "bytes": 1165,
+      "sha256": "11d2e54b9efec2aa71529190a2344c955a6ffe89890fd2a0ac36b5971d1176dc",
+      "git_blob": "f0188edb7c069dd157e7cf3ead726d2bedafdc2e"
+    },
+    {
+      "path": "scripts/venue_qualify.py",
+      "bytes": 20922,
+      "sha256": "49c64804094a38ff0cd94d5a3269c83f713412a2d9078240f003db3401075a56",
+      "git_blob": "51982ac35811be76521eccd46b8d2df6d398beea"
+    },
+    {
+      "path": "supabase/migrations/20261102210000_x_provider.sql",
+      "bytes": 21202,
+      "sha256": "cb1fe6d047ffe2eaab04fe2081040c63d1a647a576dfc405d4da0808ca74968f",
+      "git_blob": "57bb03e198eedd18628854ed543806cab63aa279"
+    },
+    {
+      "path": "supabase/receipts/20261102210000_x_provider.sql.md",
+      "bytes": 1723,
+      "sha256": "b7ca647e31da15674f650c9dd37c5e80a73b9ac32ae4e3d0bebf7aab739c458e",
+      "git_blob": "4180f72f371c36b4bfd95196ec1f187311123178"
+    },
+    {
+      "path": "tests/test_runner_policy_migration_order.py",
+      "bytes": 4419,
+      "sha256": "06d6532d3c7635706bb9320d66391b638aa49ec4599e6bdc80df388d24d2650a",
+      "git_blob": "268c8505e2ce5343472bb7905777ae73056d90d4"
+    },
+    {
+      "path": "tests/test_venue_qualify.py",
+      "bytes": 17240,
+      "sha256": "a23e9eb77d713ea896cf7f76c0deac8ea8a8df671fd11294f2999ae75d09fa99",
+      "git_blob": "02dea41b9a58dacf731350ced0dc4abf052c4f41"
+    },
+    {
+      "path": "tests/test_x_provider.py",
+      "bytes": 4911,
+      "sha256": "302e7dcd991cb854e8d364111932028e0c2b58d932e35ad110ae414bba458916",
+      "git_blob": "644837cbc4e75c8eec871274c8a2fa6e2d9145f9"
+    },
+    {
+      "path": "tests/test_x_provider_postgres.py",
+      "bytes": 27267,
+      "sha256": "e735aff07a008d0007c90089e45bfc800658cc23b0d98913626fbb74d407084b",
+      "git_blob": "2f1fa0304cf2c3d3219a0ff3c30872fdf7e5df69"
+    }
+  ],
+  "findings": [
+    {
+      "id": "CONNECT320-THREAD-NEXT-INDEX-CAP-01",
+      "severity": "low",
+      "path": "supabase/migrations/20261102210000_x_provider.sql",
+      "line": 430,
+      "problem": "After legal step99 has outcome created, broker_thread_state returns next_index100 and its reply target although table step_index is limited0..99. Thus returned next attempt guidance cannot be recorded. No dispatcher exists in this increment, so nonblocking for source stage.",
+      "repair": "Return no next index (and appropriate terminal/capped state) at the stored bound, or otherwise align function and table bounds. Add boundary state control after maximum step; no live provider needed.",
+      "evidence": "Static SQL counterexample, not reviewer-executed database test.",
+      "disposition": "NONBLOCKING_RETAINED_OWNER_DEFERRED_TO_PR3_DISPATCHER_BOUNDARY",
+      "owner_response": "Owner proposes library25post cap, next-index>99 terminal handling and boundary test in PR3; future work not claimed complete. No SQL requalification requested for this LOW."
+    }
+  ],
+  "whole_gate": {
+    "raw_bytes": 458493,
+    "raw_sha256": "2276e4fad1b356244441ccf6cf69e4ae5098d8c88f9eb2010d6b3da1d544f3f6",
+    "archive_bytes": 30062,
+    "archive_sha256": "7c1d5d1eb821d8f4c5d8fd77942d78d9dae53cfd110afd30cdedb5476a273d52",
+    "archive_raw_equal": true,
+    "launcher": {
+      "start": "2026-11-02T22:07:07Z",
+      "deadline": "2026-11-02T22:37:07Z",
+      "stop_at": "2026-11-02T22:33:37Z",
+      "limits": {
+        "rss_mib": 12288,
+        "log_bytes": 16777216,
+        "disk_mib": 8192,
+        "cache_growth_mib": 4096
+      },
+      "peak": {
+        "rss_mib": 2029,
+        "log_bytes": 0,
+        "disk_mib": 1268,
+        "cache_growth_mib": 279
+      },
+      "reason": "",
+      "gate_exit": 0,
+      "drain": "clean",
+      "cleanup": "tmp removed",
+      "archive": "written",
+      "final_exit": 0,
+      "past_deadline": false,
+      "end": "2026-11-02T22:11:12Z"
+    },
+    "driver": {
+      "mode": "full",
+      "all_controls_passed": true,
+      "source_head": "e98fb5157aee7998288b937437c73fc16131227d",
+      "source_tree": "e7697db1af68f5063b6e088a4db9ef32286109bc",
+      "steps": [
+        {
+          "name": "clone-full-offline",
+          "exit": 0,
+          "ended_epoch": 1793657227.811465
+        },
+        {
+          "name": "checkout-exact",
+          "exit": 0,
+          "ended_epoch": 1793657228.055598
+        },
+        {
+          "name": "git-metadata",
+          "exit": 0,
+          "ended_epoch": 1793657228.077976
+        },
+        {
+          "name": "git-metadata",
+          "exit": 0,
+          "ended_epoch": 1793657228.09866
+        },
+        {
+          "name": "git-metadata",
+          "exit": 0,
+          "ended_epoch": 1793657228.19287
+        },
+        {
+          "name": "locked-offline-materialisation",
+          "exit": 0,
+          "ended_epoch": 1793657230.085813
+        },
+        {
+          "name": "git-metadata",
+          "exit": 0,
+          "ended_epoch": 1793657230.1074822
+        },
+        {
+          "name": "git-metadata",
+          "exit": 0,
+          "ended_epoch": 1793657230.135496
+        },
+        {
+          "name": "unchanged-full-make-verify",
+          "exit": 0,
+          "ended_epoch": 1793657466.095947
+        },
+        {
+          "name": "git-metadata",
+          "exit": 0,
+          "ended_epoch": 1793657466.1121101
+        },
+        {
+          "name": "git-metadata",
+          "exit": 0,
+          "ended_epoch": 1793657466.129962
+        },
+        {
+          "name": "git-metadata",
+          "exit": 0,
+          "ended_epoch": 1793657466.160772
+        }
+      ],
+      "installed": false,
+      "production_effect": false,
+      "head_after": "e98fb5157aee7998288b937437c73fc16131227d",
+      "tree_after": "e7697db1af68f5063b6e088a4db9ef32286109bc",
+      "dirty_after": "",
+      "ended_epoch": 1793657466.160813
+    },
+    "observed": "534formatted/ruffclean/mypy525clean/7332PASS914skip/92.77%coverage/GohealthkeysyncPASS/deployreleasev2selftestPASS/EXIT0. Raw stage/final/head/tree/clean markers inspected; archive receipts parsed; no reviewer rerun."
+  },
+  "venue": {
+    "venue_head": "11b5fa402bbb0ced31fb640e4c5b86129a965edd",
+    "head_difference": "Official compare shows only receipt added between qualified11b and e98; executable/migration/test files equal.",
+    "artifacts": [
+      {
+        "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-xp1-11b5fa40/x/q/venue-result.json",
+        "bytes": 26242,
+        "sha256": "23bbb0ddba6904b3e81d43fe3458e468221920028262e06d83a60e5a845338c6"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-xp1-11b5fa40/x/q/qualification.json",
+        "bytes": 565,
+        "sha256": "36cda9ba6b4520605cb840c359b58d291b4b4ae0a89d1f2bf29a5346159e2506"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-xp1-11b5fa40/return.tar.gz",
+        "bytes": 69316,
+        "sha256": "d920c2695902a5633f67fa2c2f988121967c1f22e85c68c891f0547678be21be"
+      }
+    ],
+    "received": "Artifact hashes equal committed receipt;90migrations applied, exactcb1fe6 migration last; custody0,913PGtests0skip/0fail/0error, socket0,Go0,PG17.11/Vault0.3.1/pgcrypto1.3 production-target comparison no differences. Source unchanged recorded. Junit digest is venue-reported, not independently replayed."
+  },
+  "gate_requirement": "Exacthead wholemakeverify receipt now received; prior approval evidence wait satisfied. Venue qualified11b->e98receipt-only equality remains supported; no new gate needed.",
+  "low_correction": "Owner says attempt100 answersblocked citing fixture. That fixture lacks predecessor99created. For actual99created, the SQL proceeds to insert100 and violates table bound; LOW remains accurate. Cap is failclosed in write path and no dispatcher yet, so nonblocking for current PR. Future PR3 handling/test promised, not completed.",
+  "limits": "Whole source/qualification approval only, Council independent credentials review and Architect signature separate. No migration apply/operator permission/enrolment/custody/provider/allowlist/network/activation/merge performed or implied. No new gate or rerun requested."
+}
