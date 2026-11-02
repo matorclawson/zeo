@@ -1,0 +1,53 @@
+{
+  "sow": "Runtime715/App34rev15 finite lifecycle review only",
+  "source": "/Volumes/ZeoWorkCS/zeoapp/reviews/task-threads-20261101/install-320/install-preview-combined.py",
+  "bytes": 15240,
+  "sha256": "0822fccc2c663ef8d5004ea7e6d745bdf24315bea4c103c04649fa8f97a3202a",
+  "head": "320e9c31017e3715eec07cfc1c6d9661d4c1c503",
+  "verdict": "CHANGES_REQUESTED_FINITE_LIFECYCLE",
+  "finding": {
+    "id": "APP139-INSTALL-OLDPID-IDENTITY-GAP-01",
+    "severity": "MEDIUM",
+    "lines": "main initial PID uid/command/cwd guards174-177; stage183; finalstop217-219",
+    "trigger": "Old process exits during stage/Serve/audit operations; numeric PID reused before SIGKILL.",
+    "observed": "Final pre-stop guards recheck route and source/DIST only. Initial PID check has no process-creation identity and is not repeated at stop. os.kill(pre[pid],SIGKILL) uses saved numeric PID.",
+    "impact": "Can signal unrelated reused PID rather than the exact prior preview process. Current exact Popen-child cleanup checks do not cover external old PID.",
+    "requested": "Pin supported process-creation identity alongside existing UID/command/cwd at capture; revalidate identity at final stop boundary, refuse vanished/changed/uncertain identity without signalling a replacement. Add deterministic isolated control changing identity during staging, assert no signal/no candidate launch. Do not claim portable atomically race-free identity from a numeric PID or widen process/port cleanup.",
+    "evidence_type": "Static source and control-coverage review; no live PID failure or reproduction executed."
+  },
+  "controls_received": {
+    "tests": 14,
+    "seconds": 0.688,
+    "native_driver": "production PID/process/Serve/HTTP mocked; two owned fixture-child crash controls",
+    "raw_sha256": "9e5330caab5d720f3d1ba8fcab94654b1f06c54219cececb967bd03a9e0f8634",
+    "archive_sha256": "7d4336c65e804125d2a1c80f6d59a426566c994b8e8d77588e0393cc657c99bb",
+    "terminal": {
+      "start": "2026-11-01T22:14:21Z",
+      "deadline": "2026-11-01T22:20:21Z",
+      "stop_at": "2026-11-01T22:16:51Z",
+      "limits": {
+        "rss_mib": 2048,
+        "log_bytes": 67108864,
+        "disk_mib": 12288,
+        "cache_growth_mib": 4096
+      },
+      "peak": {
+        "rss_mib": 0,
+        "log_bytes": 0,
+        "disk_mib": 2,
+        "cache_growth_mib": 0
+      },
+      "reason": "",
+      "gate_exit": 0,
+      "drain": "clean",
+      "cleanup": "tmp removed",
+      "archive": "written",
+      "final_exit": 0,
+      "past_deadline": false,
+      "end": "2026-11-01T22:14:24Z"
+    }
+  },
+  "other_review": "Separate release staging/pinned old assets, exact candidate child cleanup, durable journal preservation, foreign-route and denial handling, rollback prelaunch guard and audit recovery read. No additional blocking finding in this finite inspection.",
+  "holds": "T5 OPEN/current320 broad export NOT ELIGIBLE; no authorization/install-start/receipt exists at inspected paths. Source review is not activation grant. Future filtered source needs exact repin/qualification.",
+  "root_execution": "Read-only review only; no installer/tests/signals/Serve/config/host mutation."
+}
