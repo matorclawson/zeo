@@ -1,0 +1,47 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeoarchitect-SOW-16 PR29 existing read",
+  "issued_at": "2026-11-02T02:59:46.927738+00:00",
+  "head": "ffd8f34e40562e73161a82513901fa2bd3959f0e",
+  "tree": "bd39e5d905eeec0ceaeb8bba2e5db0f32eff05b5",
+  "previous": "c031e61b3b5d009a365f9ae5daba4c28c667c48b",
+  "disposition": "REQUEST_CHANGES_NEW_Z17_NESTED_COVERAGE_GAP_OLD_SUBMODULE_FINDING_CLOSED_SOURCE",
+  "method": "Complete named c031..ffd cmd/source/tests/mutationdelta read via inert exactGit;4official changedblob postimages equal localGit. No candidate Go/import/test/gate/audit/delete run.",
+  "closure": {
+    "id": "ZA29-SUBMODULE-DEPTH-COVERAGE-01",
+    "status": "CLOSED_SOURCE_QUALIFICATION_PENDING",
+    "reason": "moduleGitdirs returns traversal and isBare problems, caller appends Unknown. Absentmodules remains empty; unreadable root/child propagates and blocks. isBare returns(bool,error) exceptgenuinemissing/ENOTDIR; findRepos/nestedRepos/sizeWalkDir errors reported. Read actual deinitializedmodule uniquework test: unreadablechild andmoduleparent NOT_DELETABLE, delete refuses/folderstays; absentmodulepositive andsizewalknegative present. Tests skiponlyrootwhichcanreadpermissions. No passing newheadexecution inferred."
+  },
+  "review": "Z18 adds bounded fsck unreachable/connectivity check; unreadable/failed fsck Unknown, unreachablecommits blocked unless explicit acceptUnreachable separatefromacceptReflog; blobs/trees onlycounted asdeclaredpolicy. Tests read forcommit-tree/deletedlinkedworktree/ref/reflog acceptance/failure. Z17 topstray/LFS/newclosednamechecks addcoverage buttypeblind pack allowances/objects-info omitted remainblocking. Previous tag/ref/use/canon/source findings unchanged closedsource.",
+  "qualification": "Current ffd fullgate reportedrunning/about65min; no current terminal supplied and no rerun requested. c031 PASS ishistorical. e0c894b1 originalFAILED forstale module mutant NOT-APPLIED andgit-lock mutant SURVIVED retained. ffd addsdeterministic explicitlockfiletest pluscorrectedmoduleloop mutation andtoplockline, productionmainbyteunchangede0..ffd; inspected sourcechanges, no assertionweakened. Do notborrow previousgate/PASS or turnlivejob intoapproval.",
+  "findings": [
+    {
+      "severity": "high",
+      "path": "cmd/zeoaudit/main.go",
+      "line": 1673,
+      "text": "ZA29-GIT-CONTENT-NESTED-COVERAGE-01: gitContent accepts the objects/info directory by name but never lists it (only objects, objects/pack and top-level info are listed). A non-Git sole-copy file such as .git/objects/info/private-notes.txt is outside this scan. The pack allowlist also accepts any *.keep/*.pack/etc entry without requiring a regular file: .git/objects/pack/saved.keep/ can contain unrelated files or an entire nested repository and is accepted by suffix without traversal. The generic files pass skips the enclosing repository; size only counts bytes; nestedRepos is called for ignored rebuildable worktree paths; refs/fsck do not establish preservation of arbitrary non-object metadata. Thus a fully pushed clean outer repository can lose unexamined unique payload despite Z17. This is a static source counterexample, not an executed audit/delete. Inspect the supported Git-directory hierarchy including objects/info, validate entry types before name/suffix allowances and fail closed for unexamined unexpected subtrees/links; preserve explicit existing hooks/config coverage policy and genuine maintenance positives. Add owned regression cases for stray objects/info content and a nested folder/repository under an allowed-looking pack suffix, requiring NOT_DELETABLE/delete refusal, plus normal gc/commit-graph/pack/lock positives."
+    }
+  ],
+  "limits": "Exactsource-level requestchanges now; currentoriginal retained. No delete/grant or settledgateclaim. Currenthead sourcefinding toowner/existingCouncilrelay; Architect receives canonical verdictfile only.",
+  "source_pins": [
+    {
+      "path": "cmd/zeoaudit/council3_test.go",
+      "bytes": 18846,
+      "sha256": "01ecfa53f48f590fa0c8a5f480618c65912e31a8a9a19777d8f6c914eacb9f0e"
+    },
+    {
+      "path": "cmd/zeoaudit/main.go",
+      "bytes": 58595,
+      "sha256": "733b6e407366a1dba374cc78cb222a3c190952d7df3cc997c311992038440217"
+    },
+    {
+      "path": "scripts/mutations/zeoaudit-5.tsv",
+      "bytes": 2537,
+      "sha256": "3eb6d09c9c6229d1d4c137b6d5ac84ee4ff081f238c9c39baa12544389eea121"
+    },
+    {
+      "path": "scripts/mutations/zeoaudit-7.tsv",
+      "bytes": 4214,
+      "sha256": "7081ba7a405311b63cd2fe2e391a183f29839ad24498a2cecfc2a2cd816e5cb3"
+    }
+  ]
+}

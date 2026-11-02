@@ -1,0 +1,158 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / Comic01 existing visuals revision case",
+  "issued_at": "2026-11-02T01:25:29.533900+00:00",
+  "repo": "matorclawson/dt-animationstudio-visuals",
+  "head": "1e478d8096ea183375e244420fe5c97c64d3bbe7",
+  "tree": "2af0e831b4eca3c5e928b43656cf2367b384d5cd",
+  "parent": "65db4b5dddbd4cb2e6ec1ee73e1d6e6276d19858",
+  "disposition": "SCOPED_CUMULATIVE_SOURCE_CHANGES_REQUIRED",
+  "findings": [
+    {
+      "id": "VISUALS-RESPONSIVE-DERIVED-NONFINITE-01",
+      "severity": "medium",
+      "path": "src/responsive/layout.ts",
+      "line": 80,
+      "text": "Admission relies on comparisons without finite checks on derived mark/label/anchor geometry. A schema-valid chart with x range[-1e308,1e308], y range[0,1], a curve between those finite endpoints and ordinary416x400/font14 target overflows range subtraction toInfinity; tick generation and endpoint normalization yieldNaN. All < or > comparisons withNaN are false, and collision comparisons likewise fail open, so admitted:true can carryNaN positions/invalid SVG. Validate finite measured intermediates, ranges/spans and every final coordinate/box/anchor before admission (and projected surface results), rejecting overflow/underflow rather than clamping/hiding. Add finite-extreme range/target/measurement tests plus ordinary admitted controls. Static IEEE754 scalar counterexample; no candidate execution."
+    },
+    {
+      "id": "VISUALS-RESPONSIVE-DASHED-EDGE-LOSS-01",
+      "severity": "medium",
+      "path": "src/responsive/layout.ts",
+      "line": 76,
+      "text": "A supported plain diagram edge with dashed:true is accepted and lowered through line(...,muted,true) without passing e.dashed. Every ResponsiveMark therefore records dashed:false; ResponsiveVisual then paints solid connectors. Native Diagram preserves dashed style, which distinguishes semantic connection types. Preserve the dashed flag in responsive lowering or explicitly refuse unsupported semantics; add a valid dashed-edge regression checking plan and SSR dash output while solid control stays solid. Do not report semantic preservation merely because fixture shapes fit. Host-owned equation/title/caption chrome is not this finding."
+    }
+  ],
+  "review": "All21paths reviewed (18new/3changed); official commit/tree/parent and changedblobIDs match local Git. All74 candidate fileblobs equal supplied CUMULATIVE manifest; returned archive/branch ancestry authentication remains owner-attributed. Three65compatibility postimages unchanged. New data kernels/8recipefamilies/typed DAG/tensor/point-surface/responsive subset and tests reviewed. No catalog/theme/font payload changes or protected font content read.",
+  "source_pins": [
+    {
+      "path": ".gitignore",
+      "blob": "432db9f6d5f162b9babdcf5926087b1e868df02e",
+      "bytes": 74,
+      "sha256": "6e72d0688caf12122cc11df34c3adbd18c8dd203ea12dc2973ff20b23a9a176a"
+    },
+    {
+      "path": "docs/INGREDIENTS.md",
+      "blob": "60164a24477433222529bee97f7a75555a61d013",
+      "bytes": 3472,
+      "sha256": "9af6a0835f34c55d16c18f738b2693549b21577c97c43b75470b3f2e07779f3c"
+    },
+    {
+      "path": "docs/RESPONSIVE.md",
+      "blob": "3492f96d6141748a58d1a859c3dd3e743b9f5087",
+      "bytes": 853,
+      "sha256": "7319e9aada32eb5de0b84c348576659ace0fea6096240d4c31f852488eac6db9"
+    },
+    {
+      "path": "gallery/ingredients-fixtures.ts",
+      "blob": "90580bf498968b345fd314ff3b7073211587fafc",
+      "bytes": 972,
+      "sha256": "cd62b7e198b94b9789df82ba3109b85a731a96c692d4437547fd7063586d3586"
+    },
+    {
+      "path": "scripts/ingredients-review.tsx",
+      "blob": "7e7c3a833ed4bb7e79655abcc349b9f7e229b939",
+      "bytes": 1990,
+      "sha256": "3f13ffd9879cd4c69b344b21f508e4d4d74b535e6b7aa784800e14bb744c0fad"
+    },
+    {
+      "path": "src/index.ts",
+      "blob": "4362ef794fe50f2357066a8bf7460d243e4b02e2",
+      "bytes": 1500,
+      "sha256": "557f9b53cff96e01282c8daa248301fed955f072a0e24c8ef59aff4b26be5b65"
+    },
+    {
+      "path": "src/ingredients/autodiff.ts",
+      "blob": "5a9f5f8e4f1af5c7d5ee195a0f0821055308c2b4",
+      "bytes": 2922,
+      "sha256": "d9576e8235ba384a8ab7c3c69c509afd363cc318c34273768867563cf40978f8"
+    },
+    {
+      "path": "src/ingredients/capabilities.ts",
+      "blob": "c59b9093f5f7143777c94fd67988504df6da8a53",
+      "bytes": 2298,
+      "sha256": "cf101d09ac4b2aa4ebb90ce23df994e6ea298d8eeab2948a9862b9c8ae22df35"
+    },
+    {
+      "path": "src/ingredients/index.ts",
+      "blob": "a0886de5b8330fad55d272131c97e86deeefb9c3",
+      "bytes": 191,
+      "sha256": "6ff0727adc911c671faf72227aff83d523ec4894b32a7f6781690bf8afef6439"
+    },
+    {
+      "path": "src/ingredients/math.ts",
+      "blob": "f2852a23499de9056da957f2e64f8ec72c6a05e2",
+      "bytes": 3572,
+      "sha256": "9f5690c6ea21d3fbe5a9139cd5365e51605cbf21bbd79c9282310118b5c58f39"
+    },
+    {
+      "path": "src/ingredients/network.ts",
+      "blob": "b94e7d9103f114d6e72242ebb487625c21112b10",
+      "bytes": 3007,
+      "sha256": "2a34452f0b67ebb5fef61dfc1bf21b3c3936d76fb23bcc8a5ec4ad8b01553fd8"
+    },
+    {
+      "path": "src/ingredients/recipes.ts",
+      "blob": "dd1d372974eae8f9061380f270e6f6b41a15f34c",
+      "bytes": 5747,
+      "sha256": "6efb538e735dcf1984fe381d3f7c86b5e617f872c803c32985bd69a6785849bb"
+    },
+    {
+      "path": "src/ingredients/surface.ts",
+      "blob": "c72828fc3894b1c225677db01bc2cd05693cddf4",
+      "bytes": 4276,
+      "sha256": "0e60bc3590cb9d0f8ba2347301edd34f7491de163af5f12b20f3661b0edbad8f"
+    },
+    {
+      "path": "src/ingredients/tensor.ts",
+      "blob": "f88cd5ad0b1cde08fb357029675cddcf05d7a8d4",
+      "bytes": 4258,
+      "sha256": "73adba6cf742b94becfd89d8e4505deb709922bfbc9b468c9bbd5a5de212daf7"
+    },
+    {
+      "path": "src/responsive/ResponsiveVisual.tsx",
+      "blob": "6d9338968bc403a16a92e4a5758c0f46cba5a3ef",
+      "bytes": 1478,
+      "sha256": "1972e1dd4b803d4c567fddb0e254a9aea330b24838515713c83e61087e6bf18a"
+    },
+    {
+      "path": "src/responsive/index.ts",
+      "blob": "106929ba82ed0bbfb105fa9131cfac01eb0ea027",
+      "bytes": 62,
+      "sha256": "d45f1a5644cbb19a26af92ea3af3e91d5aa317baadfb5330f39b89f2db49e89a"
+    },
+    {
+      "path": "src/responsive/layout.ts",
+      "blob": "1535dbf4d3a8964672602c99eebbaac9abd0e439",
+      "bytes": 9943,
+      "sha256": "7a6600844f03eb0ae52d4199236251e28219a5d972d5a05417e60972caf400a5"
+    },
+    {
+      "path": "test/ingredients-render.test.tsx",
+      "blob": "5f9c729f6e4fd89171341384d8c4760a7c51491a",
+      "bytes": 806,
+      "sha256": "b5f933f2fd448eb69667e2b6531dad39175c553f830a6bf147d731b731034391"
+    },
+    {
+      "path": "test/ingredients.test.ts",
+      "blob": "165f7ae0101df6fe998c83514e42f4a801e7237b",
+      "bytes": 5864,
+      "sha256": "82aef3812d7ae7320b01c5e8f3ba484035ce9369f01dbac46024d81c296f288c"
+    },
+    {
+      "path": "test/responsive.test.tsx",
+      "blob": "145a0f73962d968c8b293196aed9c825a695484c",
+      "bytes": 1769,
+      "sha256": "6241a2e1a355610a37a5aad777aabe459ecf3ee304253630586ff9c62c6be8a6"
+    },
+    {
+      "path": "tsconfig.json",
+      "blob": "8bc7e19890a0e3cc44dfe33b25394c2f07d81d82",
+      "bytes": 592,
+      "sha256": "00ad315d57472c7fb966221c004a470c6b0258951a496d63e15fb6940e06939e"
+    }
+  ],
+  "scope_limits": "Deterministic kernels/shape checks and explicit development/missing-capability declarations are finite contributions, not actual cast contacts/scene consumer admission or visual approval. Point anchors are final-frame selected points, whole-drawing protection; no grips/OCR/glyph-envelope proof. Responsivehost mustbind source/target/font; synthetic widthmeasurement test not production-font qualification. Corrected reviewer initial equation concern: equation chrome is host-owned and no equation-loss finding issued.",
+  "qualification": "Owner reports baseline65makeverify43/browserPASS and exact1e478candidate normalgate/fixturegeneration running. No current wholequalification inferred or reviewer duplicate execution. New tests fit8syntheticrecipefixtures but lack above counterexamples.",
+  "next": "Owner repairs both findings in samecase; preserve running original/failurehistory and return exact successor plus meaningful controls/currentqualification. No new algorithms/flashcards/Lucy artwork requested by reviewer.",
+  "publication": "Localbranch R04add-only Ledgerrecords-only, no Councilcopy/newround."
+}
