@@ -1,0 +1,76 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / App34rev15 / Runtime100 existing preview",
+  "kind": "finite_installer_review",
+  "installer_sha256": "71cfe754bf79d28fb3a19a7db301bdfa4b43fb20438d5abcb14f385e5162644f",
+  "product_head": "5c3a907595373bdec3c8df870f2dc72c4567c1b5",
+  "cutoff": "2026-11-01T17:37:25.405014+00:00",
+  "verdict": "FINITE_SOURCE_CHANGES",
+  "findings": [
+    {
+      "id": "APP137-INSTALL-SAME-SITE-FOREIGN-HANDLER-01",
+      "severity": "high",
+      "path": "install-preview.py",
+      "line": 137,
+      "text": "Initial ownership checks only HOST Handlers[/].Proxy. HOST Handlers may also contain a foreign /other handler, while other_routes discards HOST entirely. After passing this precheck the installer SIGTERMs the old preview. Its remove_own_https_route checks only the same root Proxy then calls serve --https=4410 off, removing the entire site, including /other. The rollback-only extra-handler guard runs too late. Require exact whole owned-site handler shape before stopping and ensure process shutdown cannot remove site-wide foreign handlers; preserve unexpected same-site and other routes.",
+      "control": "Initial same-HOST root proxy plus /foreign handler must refuse before SIGTERM/file/Serve mutation; inject same-site foreign handler before candidate/rollback termination and assert no site-wide off erases it. Retain separate-host and foreign-root controls."
+    },
+    {
+      "id": "APP137-INSTALL-RECEIPT-FAILURE-SKIPS-RECOVERY-01",
+      "severity": "medium",
+      "path": "install-preview.py",
+      "line": 233,
+      "text": "After transaction mutation, the outer except calls save() before entering stopped/child cleanup/rollback. If writing the receipt fails (disk-full/EACCES/IO), save throws and bypasses every recovery action. Example: candidate spawned, start() save or LOCAL_READY save fails, then failure save also fails: known candidate is not drained and files remain replaced despite no verified acceptance.",
+      "control": "Make receipt failure independently handled and ensure bounded known-child cleanup and hash-guarded recovery are not bypassed by diagnostic persistence failure; retain a truthful uncertainty/known-PID fallback without claiming durable receipt or retrying installation. Inject failures after stop, after partial replacement, and after child launch, including repeated receipt-write failure, and verify intended bounded recovery/foreign preservation."
+    }
+  ],
+  "pins": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/repository-organisation-20261101/install-5c3a/install-preview.py",
+      "bytes": 13919,
+      "sha256": "71cfe754bf79d28fb3a19a7db301bdfa4b43fb20438d5abcb14f385e5162644f"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/repository-organisation-20261101/install-5c3a/test_install_preview.py",
+      "bytes": 11607,
+      "sha256": "39e29eefd1d7a1ed5e1e303887f1fad56a209999871914533924969059c96661"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/repository-organisation-20261101/install-5c3a/PREIMAGES.json",
+      "bytes": 1649,
+      "sha256": "1ee39255eec990b94dae7bb95602f6524162fd20d3ea76fd0185d8742543de14"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/repository-organisation-20261101/OWNER-WHOLE-APPROVE-INSTALLER-REVIEW-20261101.md",
+      "bytes": 5493,
+      "sha256": "84ba305f47e34709f229fb1b80a92b4203f82c69cf8a147d9dab2c1504f01fe6"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/repository-organisation-20261101/PREVIEW-INSTALL-PLAN-5C3A-20261101.md",
+      "bytes": 4075,
+      "sha256": "ee6e1926af881d602b33e2049953aac8dfabf918000c5a8549f55da766cbbb0e"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/repository-organisation-20261101/preview-artifact-r1/returned/ARTIFACT-MANIFEST.json",
+      "bytes": 1439,
+      "sha256": "9977909c17ad1466e22830359fa44688e99afcfb7e262c3c52bec12656b5fcc6"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/repository-organisation-20261101/installer-guards-r1/ACTUAL-RETURN.json",
+      "bytes": 1313,
+      "sha256": "f2f64afbd4ab047fd9ae91b9bd4b3bbd0f1ad81c61aa79a5183dda8f2e58b565"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/repository-organisation-20261101/installer-guards-r1/returned/gate.log",
+      "bytes": 682,
+      "sha256": "104cc60360b6ced230a55dfc87d6e84e072c9ef242eeb32fcec3d4a5e6c353e8"
+    }
+  ],
+  "artifact": {
+    "bytes": 880640,
+    "sha256": "a7ff019bb66a9d09d0923d63460d94950c8259e421e7a73c18e4a06940f11fea",
+    "manifest_sha256": "9977909c17ad1466e22830359fa44688e99afcfb7e262c3c52bec12656b5fcc6",
+    "all_8_regular_members_match_manifest": true
+  },
+  "fault_evidence": "4native isolated mocks PASS; archive all regular members match returned files, no actual installation.",
+  "method": "Static source/control-flow counterexamples and inert hashes/log/archive receiving. No installer import/execution, no signals/process/Serve/web/private producer/App filesystem mutations."
+}
