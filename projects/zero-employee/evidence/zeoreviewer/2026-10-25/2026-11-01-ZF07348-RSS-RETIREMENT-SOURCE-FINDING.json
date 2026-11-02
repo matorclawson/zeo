@@ -1,0 +1,54 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / Zeofetch01rev50",
+  "kind": "finite_source_review",
+  "head": "07348e47d67641d98df5b2cc54bc682e68ffa57a",
+  "base": "39ca223478ac59d0e0b2648abb3b70a211ec63a7",
+  "source_url": "https://github.com/matorclawson/zeofetch/commit/07348e47d67641d98df5b2cc54bc682e68ffa57a",
+  "cutoff": "2026-11-01T17:07:33.496879+00:00",
+  "verdict": "FINITE_SOURCE_CHANGES",
+  "findings": [
+    {
+      "id": "ZF-RSS-RETIREMENT-CROSSING-01",
+      "severity": "medium",
+      "path": "zeofetch/acquisition/http_executor.py",
+      "line": 149,
+      "text": "The retirement check runs only before Authority.reserve. A successful reservation entered at 2026-11-12T23:59:59Z can return after midnight; execute then calls _pinned_connection and connection.request without another clock check. Even a quick reservation can be followed by DNS/TLS crossing the boundary. Consequently an RSS GET can begin after the declared stop. Existing boundary test always denies reserve and cannot observe this admitted path.",
+      "repair": "Retain initial pre-reserve refusal; revalidate after successful reservation before opening a connection, and immediately before sending HTTP after connection setup. Clamp remaining network budget to retirement and safely settle/release an admitted reservation when retirement intervenes. Do not leave a reserved lease unaccounted for.",
+      "acceptance": "Synthetic successful-reserve case advances clock across cutoff: zero connection/request calls and one appropriate settlement. Separate connection-setup crossing case: zero HTTP requests, connection closed and lease settled. Retain before-boundary successful request and already-retired zero-reserve controls."
+    }
+  ],
+  "files": [
+    {
+      "path": "docs/acquisition-runtime.md",
+      "bytes": 10797,
+      "sha256": "1843a1368d04d47f19d7f3a5236e7f5ade4e7df8068632cc8a7ab6a30bd0453d"
+    },
+    {
+      "path": "tests/test_acquisition.py",
+      "bytes": 44595,
+      "sha256": "caa402304af2c1d33dd19a06b461c0f99902247a58b3b5e801fe4bcce3f12b3e"
+    },
+    {
+      "path": "zeofetch/acquisition/adapters.py",
+      "bytes": 19394,
+      "sha256": "f2613f51780b12f9c48ffc6c3e47d65f4576e0c674fd2af0cb3782f4984b1258"
+    },
+    {
+      "path": "zeofetch/acquisition/http_executor.py",
+      "bytes": 10110,
+      "sha256": "0fbeb6f4462beb8bcecc75a74aff0cbd4aff98cf51251b44d97589fd121698d4"
+    },
+    {
+      "path": "zeofetch/acquisition/model.py",
+      "bytes": 7145,
+      "sha256": "1952b71cdf7308ffc2e169176e835121eab0533a5d4814ec361a9b2b6bdeb515"
+    },
+    {
+      "path": "zeofetch/public_pages.py",
+      "bytes": 53972,
+      "sha256": "cb60612228111a82b0d7165e405fbe535a12776a44f33721bcbf36018c7694d2"
+    }
+  ],
+  "verification": "Static source trace only; no candidate import, test, provider call or Authority implementation executed. Current native checks owner-reported running, not independently received.",
+  "policy_source": "https://support.reddithelp.com/hc/en-us/articles/54353370049684-Changelog-October-8-2026"
+}

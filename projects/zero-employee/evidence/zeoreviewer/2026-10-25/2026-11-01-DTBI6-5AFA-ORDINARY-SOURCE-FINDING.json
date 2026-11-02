@@ -1,0 +1,160 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / dt-brandedimage charter-backed initial SOW",
+  "cutoff": "2026-11-01T17:02:18.924316+00:00",
+  "head": "5afa637db286cbae33cf7a0fa35042725ee57219",
+  "tree": "a9e84041b64e7052e82c029da5179ae9f9ee0815",
+  "base": "07d2b97c32f4020448059a12b7e69d3de36db3d8",
+  "decision": "FINITE_SOURCE_CHANGES, draft; no whole signer",
+  "findings": [
+    {
+      "id": "DTBI6-CLI-NATIVE-ERROR-REDACTION-01",
+      "severity": "medium",
+      "path": "bin/dt-brandedimage.mjs",
+      "line": 27,
+      "text": "The ordinary CLI prints arbitrary native error.message. loadJob runs before prepareRasa and calls readFileSync/JSON.parse without the closed stage wrapper; replay likewise reads/parses first sidecar before compareRasaCandidates. A missing private request file exposes the native path error and hash-correct malformed private JSON can expose parser context. The old renderer boundary and current docs promise closed failure-stage codes with no raw native path/message. Wrap shared job/replay input stages and the outer CLI error boundary with approved explicit codes; preserve known intentional refusals by class, never by arbitrary message. Add actual CLI tests using synthetic missing-path/malformed-JSON canaries and no font/engine reads. Static trace, no candidate execution or real private-data disclosure claimed."
+    }
+  ],
+  "font_payload_access": false,
+  "candidate_executed": false,
+  "reviewed_nonfont_source_pins": [
+    {
+      "path": ".gitignore",
+      "bytes": 204,
+      "sha256": "39ae994a93b44727e2b12f1fbdfe8b753a4a1a014e1fcb66d1e1f8fa0c26db36"
+    },
+    {
+      "path": "README.md",
+      "bytes": 4370,
+      "sha256": "25977993fd0bb39f5df8c8812a80fdf32f331436dc8a475f2b2cde0b8edbeff6"
+    },
+    {
+      "path": ".gitattributes",
+      "bytes": 34,
+      "sha256": "a7b854133167e374280c188f5f5144decc6d9392622dbe052bcfbf77b3e94ce5"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 2054,
+      "sha256": "74de8bf0259a531f7daf9218ce240c5137c391c95df9b193cd1478a5d50e06aa"
+    },
+    {
+      "path": "renderer/request.mjs",
+      "bytes": 8653,
+      "sha256": "630a1856651138af1716effcbd19a7b5e7c29ff0594924cc395dca7a431eafe4"
+    },
+    {
+      "path": "renderer/FontIdentity.swift",
+      "bytes": 2560,
+      "sha256": "93e4b096c6b7b93a8da85adf4fb36d0c67a74fa8b14eed8e6b8053f5037aeddd"
+    },
+    {
+      "path": "bin/dt-brandedimage.mjs",
+      "bytes": 2381,
+      "sha256": "9c4711ae73fc7e8ae225a7827f8ef1925d69d232ac719c22ab98d91b51e6d5e7"
+    },
+    {
+      "path": "brands/rasa.json",
+      "bytes": 1670,
+      "sha256": "e6eec9f51a2249bed9c93f98be5ea34f23baadf5e0d58a47e3854266c0514184"
+    },
+    {
+      "path": "tests/static-build.test.mjs",
+      "bytes": 8685,
+      "sha256": "84fb8dae6b25fabdbfad72cb6071425efa733f5eb31aa2619ac7fe469f221529"
+    },
+    {
+      "path": "tests/rasa-program.test.mjs",
+      "bytes": 5552,
+      "sha256": "adf01435a234b0d2d35076e65e122acad784ebf3b1399f9ed2c9ed8b10839551"
+    },
+    {
+      "path": "tests/rasa-render.test.mjs",
+      "bytes": 8914,
+      "sha256": "2e6c618e0533ed142319a4a8544b44f05b4826aec900caa726422456371f0867"
+    },
+    {
+      "path": "docs/rasa-role-runtime.md",
+      "bytes": 3262,
+      "sha256": "c0608e1f82520f96cd4c8276e6b14eef9ab993ae61305e410602ef6a38993e3e"
+    },
+    {
+      "path": "src/engine-input.mjs",
+      "bytes": 1638,
+      "sha256": "fdcd50e0f6a7192378834382c85c06a2058457e5525242be306b7aff6f3dbddd"
+    },
+    {
+      "path": "src/build.mjs",
+      "bytes": 13721,
+      "sha256": "943fdfed2bde91b655414e0227779b10388b7e561a636b8660ad951a5569d7bd"
+    },
+    {
+      "path": "src/rasa-build.mjs",
+      "bytes": 10386,
+      "sha256": "5e40c4266461d703af667e84c7a295e515c737fa2f8e92e4f4b1375b458e6121"
+    },
+    {
+      "path": "brands/rasa/README.md",
+      "bytes": 1443,
+      "sha256": "da79e13fe63f05dfba161e0cfb02b5452efdf92192139add2fbe75cc06874979"
+    },
+    {
+      "path": "brands/rasa/font-map.json",
+      "bytes": 300,
+      "sha256": "500958c39076c2bd22de7d35725f4ad9a0aad839a64acf64e502374f75709b1a"
+    },
+    {
+      "path": "brands/rasa/source/README.md",
+      "bytes": 6159,
+      "sha256": "568ff1542451b9f54a1da04fb751347ef186653334c23afbaff674ae73ffe9ec"
+    },
+    {
+      "path": "brands/rasa/source/docs/fonts.md",
+      "bytes": 1862,
+      "sha256": "db9635ffbf3c4e9410727b7bf0b1550d083420a261b924c5614c2ca5bf001012"
+    },
+    {
+      "path": "brands/rasa/source/docs/asset-logos.md",
+      "bytes": 1855,
+      "sha256": "7097d9d4b517775b2a74d9effa62fb745644a0f5146243fecb97dc981425d13a"
+    },
+    {
+      "path": "brands/rasa/source/design-system/src/tokens.json",
+      "bytes": 9214,
+      "sha256": "3d68d25afbebe9b0c071e4a17c969803e2da6cf51793d8949de8bef50a969602"
+    },
+    {
+      "path": "brands/rasa/source/assets/logos/digital/rasa-logo-square-ink.svg",
+      "bytes": 1462,
+      "sha256": "32018672e348f5c51238cbc45cc93712a85ae743f0b4fbe0ad3fe847110e2322"
+    }
+  ],
+  "nonfont_facts": [
+    {
+      "fact": "guidance",
+      "sha256": "568ff1542451b9f54a1da04fb751347ef186653334c23afbaff674ae73ffe9ec",
+      "matches_pack": true
+    },
+    {
+      "fact": "palette",
+      "sha256": "3d68d25afbebe9b0c071e4a17c969803e2da6cf51793d8949de8bef50a969602",
+      "matches_pack": true
+    },
+    {
+      "fact": "logoRules",
+      "sha256": "7097d9d4b517775b2a74d9effa62fb745644a0f5146243fecb97dc981425d13a",
+      "matches_pack": true
+    },
+    {
+      "fact": "fontPolicy",
+      "sha256": "db9635ffbf3c4e9410727b7bf0b1550d083420a261b924c5614c2ca5bf001012",
+      "matches_pack": true
+    },
+    {
+      "fact": "logo",
+      "sha256": "32018672e348f5c51238cbc45cc93712a85ae743f0b4fbe0ad3fe847110e2322",
+      "matches_pack": true
+    }
+  ],
+  "peer_qualification": "Owner reports local/ENG rewrite24PASS at3504/local8746; current5afa CI copies pending, not independently received",
+  "opaque_inputs": "Only GitHub change metadata observed; no payload bytes opened/hashed/rendered by reviewer; retirement/publication counts remain owner reports."
+}
