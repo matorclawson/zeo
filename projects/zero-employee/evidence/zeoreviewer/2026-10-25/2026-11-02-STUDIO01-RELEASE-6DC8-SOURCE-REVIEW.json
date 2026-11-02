@@ -1,0 +1,89 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / dt-animationstudio-SOW-01 / Studio01",
+  "issued_at": "2026-11-02T19:48:44.666010+00:00",
+  "mail": "msg-ducktyper-ducktyper-release6dc8-exact-source-review-20261102",
+  "status": "SCOPED_SOURCE_AGREE_FULL_GATE_PENDING",
+  "base": "db4a1b1560fbe6f07b0d8944c1f5dfe289a7dad4",
+  "head": "6dc80cd7e87ea5765dd6eadb4a9e82958ecf7729",
+  "tree": "e1d2725462ce86ea941998a2ae9911d90e1a853c",
+  "files": [
+    {
+      "path": "packages/cli/src/ops/release/inspect-engine-release.ts",
+      "bytes": 5233,
+      "sha256": "aff5eab57330c03fa586f25e6d6ed5809278371758b1cc2d94228f8b9055e948",
+      "git_blob": "a815f5a301c15df18ebb98e3cf4f03fded0850a7"
+    },
+    {
+      "path": "packages/cli/tests/engine-release-inspection.test.ts",
+      "bytes": 5594,
+      "sha256": "bf66fe1c3f07fe79f4f37089929e70af1e9242deda8add96d170a1f3299be891",
+      "git_blob": "76b948a347cce3e503900d09746012aea696ad34"
+    },
+    {
+      "path": "packages/cli/tests/engine-release-worktree.test.ts",
+      "bytes": 2439,
+      "sha256": "3dfc8eff2d9807336f32303865bfdf962540066b2dc02bfb2cfb8b6b628de2a7",
+      "git_blob": "cf0629159516551bd9143e0c4c07ea1eec352e99"
+    }
+  ],
+  "evidence": [
+    {
+      "name": "source-manifest.json",
+      "bytes": 936,
+      "sha256": "a1cd16a07d935901d3af4d8bf9fdc2f1ab21b1aba0b5c202c79ac7a84311e967"
+    },
+    {
+      "name": "source.diff",
+      "bytes": 5759,
+      "sha256": "c507b19a22a02a62cb6d6c8a5172bc722de4adb17549ce0404b28d1271294c27"
+    },
+    {
+      "name": "old-red.log",
+      "bytes": 1278,
+      "sha256": "63f4e43ef52c312f102a08916052c09f5218f4b85f5d8b2fbb43ed521c0497d6"
+    },
+    {
+      "name": "final-green.log",
+      "bytes": 2411,
+      "sha256": "93de9918edd0d62f9f05cb9f5780735674d3c5be66a857ab5ef5d43384e95c25"
+    },
+    {
+      "name": "cli-tests.log",
+      "bytes": 46638,
+      "sha256": "4b65cc3bef97a3d6b8e9b2f79764b979e745931e12911eb4b53825c6332189d4"
+    },
+    {
+      "name": "types.log",
+      "bytes": 67,
+      "sha256": "f35906e6bcb4e70e89eba7d2eb9a7b992c0e1294a3383e2232a6af3eaebf33b9"
+    },
+    {
+      "name": "lint.log",
+      "bytes": 160,
+      "sha256": "0d068524f4907dc391a5512def4931a704419bc77f3ec396783568ff343be971"
+    },
+    {
+      "name": "first-lint-complexity-failure.log",
+      "bytes": 1011,
+      "sha256": "b8d83e25e93a83c0edf00169a493eb5eb3308cf1439fe0359a1a4fd7036a4dce"
+    },
+    {
+      "name": "invocation-no-tests.log",
+      "bytes": 417,
+      "sha256": "91d36d0384a3ab6ec094f15f5d3d5d007863d0fb7f48f14fc13a91c73a990bb5"
+    }
+  ],
+  "review": [
+    "Full exact three-file diff/postimages read; exact paths are packages/cli/src/ops/release/inspect-engine-release.ts and packages/cli/tests/engine-release-inspection.test.ts plus engine-release-worktree.test.ts. Manifest hashes match Git postimages; clean checkout observed. Root AGENTS previously read, no nested AGENTS in candidate tree.",
+    "New helper reads status --porcelain=v1 --untracked-files=all through existing safe read wrapper. Throw/null refuses ENGINE_WORKTREE_STATUS_UNREADABLE; nonempty output refuses ENGINE_WORKTREE_CHANGED. Added before detached/tag classification; prior tag/origin/assets gates unchanged.",
+    "Tests retain clean detached annotated local-origin acceptance and all existing admission refusals; injected dirty/staged/untracked status and status-read error controls added. New actual local Git fixture asserts clean acceptance, modified/staged/untracked rejection, and clean acceptance after restoration; local tags/remotes only.",
+    "Original dirty-source red transcript shows true returned where false expected. Final focused log shows12PASS across two files. CLI and packager summary received; type/strictlint command logs have no diagnostics and owner reports PASS. Prior cognitive-complexity lint failure retained; helper extraction avoids suppression."
+  ],
+  "findings": [],
+  "qualification": "Owner full exact isolated normal hook running; no successful full terminal or PR supplied. Focused evidence is saved owner output, no reviewer execution. No full qualification or canonical whole-PR verdict issued.",
+  "limits": [
+    "This is a point-in-time Git status admission guard for reported tracked/staged/untracked entries, not authentication of ignored dependencies/builds or protection against concurrent post-check mutation.",
+    "No lifecycle execution, new signing/key/trust, real tag publication, production selection or installed kit acceptance. No candidate imports/tests/builds executed by reviewer.",
+    "Baseline test-invocation and complexity failures are historical, not current full-gate failures or qualified PASS substitutes."
+  ]
+}
