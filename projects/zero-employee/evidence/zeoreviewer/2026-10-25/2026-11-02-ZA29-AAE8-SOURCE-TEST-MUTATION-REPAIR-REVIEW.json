@@ -1,0 +1,120 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeoarchitect-SOW-17 SAME PR29",
+  "issued_at": "2026-11-02T07:14:43.445562+00:00",
+  "state": "SCOPED_SOURCE_TEST_LIST_REPAIR_AGREE_NATIVE_QUALIFICATION_PENDING",
+  "head": "aae8f37509ba8159f8a526c2ac0d3554d8241be8",
+  "tree": "58dba659e5a6dc3bb4f813607306f8cd134efb5f",
+  "base": "8675d314dcd68d8e2fba0cd40792376fc1fd9796",
+  "findings": [],
+  "method": "Inert exact Git diff and complete official GitHub blob comparison; own standard-library static test/TSV audit. No candidate execution, test, build, mutation, gate, audit or delete.",
+  "pins": [
+    {
+      "path": "cmd/zeoaudit/council3_test.go",
+      "bytes": 39223,
+      "sha256": "36630c6db8532256d3e4c2666bbe997f70ba222401308ca30f5632f3709d988b",
+      "blob": "95e2e938b45fbc79a4cc5fd1c3b6c094e1d19340",
+      "official_equal": true
+    },
+    {
+      "path": "cmd/zeoaudit/main.go",
+      "bytes": 66241,
+      "sha256": "d7faed24175482cf47480c605a307c6a7eadf983908eeba11e0783bb31420e54",
+      "blob": "5bc719634d9c7c1f9694e82f2d5070386f3e3d2a",
+      "official_equal": true
+    },
+    {
+      "path": "cmd/zeoaudit/main_test.go",
+      "bytes": 39900,
+      "sha256": "03c45cda15c269c6bb02c08cefa25a31bcf836a292399c83e2d5522903948536",
+      "blob": "b3c8466d9e19cf85fc0a27e4991a87541f24e108",
+      "official_equal": true
+    },
+    {
+      "path": "scripts/mutations/zeoaudit-10.tsv",
+      "bytes": 2763,
+      "sha256": "f87c335651fed590bc63c112569a6839bc34529cc52c83e5c907b19f3060c83f",
+      "blob": "d8407b4fabe15f7966f868f6d6e758dcbbba73f6",
+      "official_equal": true
+    },
+    {
+      "path": "scripts/mutations/zeoaudit-3.tsv",
+      "bytes": 4475,
+      "sha256": "3d87fefa73dc7426236b21b68ee2d76a4a60a7e7475ce6fc8b936a8360e96986",
+      "blob": "435ff5540eb8018052ec701d45b168f819eb9edb",
+      "official_equal": true
+    },
+    {
+      "path": "scripts/mutations/zeoaudit-4.tsv",
+      "bytes": 6197,
+      "sha256": "f4a1749dfd4e2559c8ae79d035bbab32e9d131e81b79397257e74850fa326afd",
+      "blob": "e0ee6faf4682579db3902b617eed92d4b27a1d46",
+      "official_equal": true
+    },
+    {
+      "path": "scripts/mutations/zeoaudit-5.tsv",
+      "bytes": 3742,
+      "sha256": "f7a95ae02655f6716f20f34909175048391b04382aa079be44c40e48fef51c02",
+      "blob": "138669e7785815c18369f1f6513fa362229edcac",
+      "official_equal": true
+    },
+    {
+      "path": "scripts/mutations/zeoaudit-6.tsv",
+      "bytes": 4647,
+      "sha256": "3ae8ad19adf705e64e8975d2703988c639e42e28d050b8ac8ae5b65048cbfb87",
+      "blob": "e877488b533c8f0d8e6f9bfadae0ae10512ef78f",
+      "official_equal": true
+    },
+    {
+      "path": "scripts/mutations/zeoaudit-7.tsv",
+      "bytes": 8983,
+      "sha256": "d899bf84dcb5008991166394164975ca7c97c1d2974378f7a603c1d3ac999fc8",
+      "blob": "4fd263d004ef8051083082dfee6490099e5bd247",
+      "official_equal": true
+    },
+    {
+      "path": "scripts/mutations/zeoaudit-8.tsv",
+      "bytes": 4097,
+      "sha256": "a1e3ae4363e4595813a63b2f269d8939e0e0986c10a8bf8cc2dd9dea962c9ca1",
+      "blob": "37b2a929cbfb30109d3fe45d8457ec13f160fca5",
+      "official_equal": true
+    },
+    {
+      "path": "scripts/mutations/zeoaudit-9.tsv",
+      "bytes": 3558,
+      "sha256": "cda418ea892020e7328b646348855bfb01f897f011632623f9f2e5846b3520ef",
+      "blob": "d3a64ff079787819aa924dffe1be44ce7f5138bb",
+      "official_equal": true
+    }
+  ],
+  "selection_audit": {
+    "rows": 166,
+    "accepted": 16,
+    "test_declarations": 98,
+    "parallel": 93,
+    "serial": [
+      "TestRAFailedWorktreeListingIsUnknown",
+      "TestRAFailedSubmoduleListingIsUnknown",
+      "TestZ18FsckThatCannotRunIsUnknown",
+      "TestRelativeFolderIsRefusedEvenWhenItExists",
+      "TestZ9GitEnvironmentCannotRedirectTheAudit"
+    ],
+    "removed": [
+      "fsmonitor-cookie-place-unchecked"
+    ],
+    "acceptance_reasons_unchanged": true,
+    "all_selectors_nonempty": true
+  },
+  "selection_audit_sha256": "4fc5d73d251cc3c0824b9eff390f82fd6637b5d4534284893cd79c88e72eee5f",
+  "assessment": [
+    "The only production delta removes p[1]==cookies from the depth-three empty regular cookie-file branch. The sole walker checks depth-two cookies directory identity and continues without descent on refusal (main.go 1867-1873); linked worktree administrative paths recurse through the same shape logic. Wrong containers remain stray and block deletion.",
+    "Added empty file under fsmonitor--daemon/other and valid revision content under a nonrevision subtree-cache filename isolate the two surviving guards. Existing assertion loops require unique content and deletion refusal.",
+    "93 independent tests now parallel with per-test temporary worlds and configuration. The three global gitFault users, Setenv user and Chdir user remain serial; serial tests finish and restore state before parallel top-level tests resume. Read-only package maps have no test writes found. No candidate race or timing result independently verified.",
+    "Mutation patterns repaired for hook spacing and added socket arguments; socket killer now includes the actual real-socket test. Cookie content substitution tracks new source. The removed cookie-place mutant corresponds exactly to the removed redundant predicate; remaining directory-name mutant and new empty-file case cover that boundary.",
+    "All 166 rows have nonempty matching test selections against 98 declarations. There are 150 nonaccepted and 16 accepted rows; all acceptance annotations unchanged, no added exceptions. Accepted rows now also use selected relevant tests, reducing coverage from the whole package. Full unmutated verify remains separate. Mutant selection agreement is not a full-suite-per-mutant claim or measured kill evidence."
+  ],
+  "qualification": {
+    "prior_8675": "FAILED owner report: 05:53:08Z\u201306:56:26Z, make verify rc2 default package timeout; 11 mutation lines not killed including NOT-APPLIED, BUILD-FAIL and SURVIVED. No raw locator supplied in this message; no independent native verification claimed. Prior scoped list agreement is not qualification.",
+    "current_aae8": "Owner reports local make verify PASS, three test runs 17s/21s race and 22 changed rows 6 killed/16 accepted. ENG-UK gate running; terminal and complete raw/capsule pins not yet supplied. These figures are owner reports only."
+  },
+  "limits": "Whole PR29 approval and canonical approve verdict withheld until required actual exact-head qualification. No signature, install, audit/delete authority or deferred Council branches-shape/free-text coverage closure inferred. Existing case only; no duplicate run requested."
+}

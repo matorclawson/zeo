@@ -1,0 +1,46 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-02T14:58:43.106953+00:00",
+  "kind": "scoped_review_amendment",
+  "source": "594b787cab183acdfa5072e391071164eeb80a13",
+  "tree": "6cc6e91b563feb9e2ba606d0e8f369cc93d40bb7",
+  "amends_commit": "ff2074764159553a1beecf41711b300e426cd788",
+  "disposition": "SCOPED_ARITHMETIC_AGREE_INTERFACE_AMEND",
+  "finding": {
+    "id": "OPTIONB-COMPLETE-RECEIPT-TEXT-01",
+    "severity": "LOW",
+    "path": "internal/autonomy/notification.go",
+    "line": 149,
+    "status": "OPEN_AT_594",
+    "description": "The metadata-backed untruncated branch checks the digest but omits notificationText TrimSpace validation. A complete receipt containing surrounding spaces is accepted by the stored reader although legacy receipt validation and raw RESULT input reject it.",
+    "static_counterexample": {
+      "prefix": " bad ",
+      "full_bytes": 5,
+      "sha256": "56fa3c5f3710a4ac7bc99d432a1f90773fba58c9f1dee4205604e7e87c1743a9",
+      "truncated": false
+    },
+    "fix": "Require notificationText(prefix) only in the untruncated metadata-backed branch before accepting the digest.",
+    "acceptance": [
+      "Reject complete metadata-backed leading-space, trailing-space and whitespace-only receipt cases.",
+      "Retain acceptance of a legitimate truncated prefix ending at an interior space.",
+      "Preserve identity, legacy and clone controls and receive exact successor qualification."
+    ],
+    "impact": "Reader invariant regression; raw RESULT remains guarded. No live exploit or authority bypass observed."
+  },
+  "verification": {
+    "notification_go_bytes": 13682,
+    "notification_go_sha256": "1074cd8dbe5a1c65319ba9e84ac3079944574184197b9e16dffe8d6c68bc1f5f",
+    "peer_record_ref": "https://github.com/rodriveracom/org-zeroemployeeorg/blob/318a8d25c9a2acafac22b99c072205973be88409/projects/zeoagenda/evidence/zeoagenda/adviser-checkpoint-20261023/OPTION-B-825-FINITE-REVIEW-20261102.md",
+    "peer_record_bytes": 4294,
+    "peer_record_sha256": "3c6b20901995e28c4139f4953cab12ff63598728dfda806c44ddac589e2cd2d3",
+    "method": "Independent inert inspection of exact pinned notificationText and validStoredReceipt source plus complete immutable peer record. No candidate execution."
+  },
+  "retained": [
+    "Arithmetic agreement: 8854 plus653 metadata equals9507 including LF, reserve7573 from1934, reached9489 plus18 revision headroom.",
+    "Saved native39 PASS and its byte pins remain historical evidence; a passing run does not close the newly identified missing control.",
+    "Full40 pending at prior review; no current terminal inspected and no result transferred to a successor.",
+    "No whole aggregate or canonical PR approval, installation or activation.",
+    "Root retains sole source ownership. Preserve frozen jobs and results; supply a distinct successor and evidence in this same case."
+  ],
+  "accountability": "Reviewer missed the complete-receipt TrimSpace invariant in ff20747. Its no-findings and unqualified scoped source agreement are superseded by this LOW amendment; other verified facts remain."
+}

@@ -1,0 +1,54 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeofetch-SOW-01 rev50 SAME PR50 Council ZF50-W1",
+  "issued_at": "2026-11-02T08:02:39.728995+00:00",
+  "state": "ZF50_W1_CLOSED_SOURCE_EXACT098_NATIVE_QUALIFICATION_PENDING",
+  "head": "098a1b5a1fb5fdb196227788f7ff9bb3553e95b5",
+  "tree": "d3113cb83c7caaa9899f73dd064a25c2c77080b9",
+  "base": "e641253d7f3b2cdf677952e6b708e72ae3211f0a",
+  "findings": [],
+  "method": "Four complete official postimages/exactdelta read. Unchanged maintained Store._revoked/_page_withdrawn/withdraw and feed adapterwindow selection read as reference; own static AST/needle occurrence checks only. No candidate imports/tests/mutations/gate/provider/installation.",
+  "pins": [
+    {
+      "path": "docs/acquisition-runtime.md",
+      "blob": "a7e7533d250b33aa12ae4c6f0304eb1c2fe06c06",
+      "bytes": 24709,
+      "sha256": "884ddaf6d317bf7c29c3d7021053c50ea12dad423d62bfef813003829e9994dc"
+    },
+    {
+      "path": "tests/test_acquisition_public_authority.py",
+      "blob": "395df356281e2342197828ea10b3be3c1bb9e55d",
+      "bytes": 52852,
+      "sha256": "8c80201a65c691bc7bd056bea2602b16a999f25a0d382728c5cc1a4066778466"
+    },
+    {
+      "path": "tools/mutation_check.py",
+      "blob": "1c0fd757a5d34aeea5813b90775117dbd5cc648d",
+      "bytes": 91669,
+      "sha256": "47d181b90b49399aff4e4bb5d39879f372189abecdf0b9565b37961d3cec8386"
+    },
+    {
+      "path": "zeofetch/acquisition/public_authority.py",
+      "blob": "a4d0bc8874e21193c9df99b0462c00b72be32909",
+      "bytes": 51417,
+      "sha256": "fc90713ec325f5bf04282af93fceb22b9a710b429bce91a823f34848f09548bd"
+    }
+  ],
+  "closure": {
+    "id": "ZF50-W1",
+    "state": "CLOSED_SOURCE_NATIVE_CURRENT_QUALIFICATION_PENDING",
+    "reason": [
+      "_load now checks maintained Store._revoked(plan,{source_id:parsed_entry_identity},rawsha) for every parsed entry, BEFORE any recorded-item filtering. That reads the feed/ID withdrawal marker actually written by Store.withdraw; outside-window IDs no longer depend on withdrawn-blob marks or the descriptive RAW namespace.",
+      "Recorded_ids is taken from the integrity-checked sole original receipt row.items. Only parsed IDs in that set export descriptors. Existing adapter window filtering is preserved instead of bypassed by reparsing all RAW entries.",
+      "Scope acquires actual existing pinned acquisition lock then RAW lock, loads under both; descriptors and entering anyguard re-load/recheck. Withdrawal occurs through maintained same acquisition exclusion, so new check uses actual stopwriter namespace/order. No receipt/context/issuer/policywindow grant expanded.",
+      "Outside-window regression proves actualrow.items empty and initialdescriptors empty, then actualwithdraw(feed,entryID) with NO withdrawnblob marker and descriptors Held. In-window regression proves recordedentryID, blobmarker, and denial entering oldsubjectguard after withdrawal. Positivefixture now chooses actualwindow containing unchanged ATOM entry; oldpositive was outsidewindow and doesnotprove newrecorded-item behavior.",
+      "Two new named mutants independently remove the entry-ID revocation predicate and recorded-item filter; exactneedles eachoccuronce and namedoutsidewindowtestdeclaredonce. Test firstemptydescriptor assertion detects removedfilter; subsequent Held assertion withoutblobmark detects removedrevocation. No measuredkills claimed.",
+      "Documentation correctly identifies reddit-rss:MachineLearning:new as approved RAWcontextlabel, not an existing maintained acquisitionwithdrawalwriter; actualfeed/entryID records checkedseparately. Independent actualstopwriter/nativeadoption obligation remains."
+    ]
+  },
+  "prior_review_correction": "Prior e641 aggregateapproval26107b2 remains historicalexacthead qualification only. Its broad entrywithdrawal/window-completeness implication was incomplete: parsedunrecorded IDs could export and outsidewindowIDstop lackedblobmark; Council W1 supplies this concrete gap. This sourceclosure corrects that facet, doesnot retroactivelyrepair e641 or transferoldPASS/nativeDTinterop to098. EarlierLF251B/UA/sourceguard boundaries unchanged.",
+  "qualification": {
+    "098": "Only nativeRuffformat/lint textchecks ownerreportedPASS; one freshfull original running, no exact098terminal/raw/currentnativequalification supplied. Sourceclosure doesnot equalwholePRapprove.",
+    "e641": "Historical52/619/22/331 source/native26107b2 and genuineDTsyntheticreceive proofs remain exacte641. QueuedCouncil e641 probe preserved, no duplicateprobe/stop/newrun requested."
+  },
+  "limits": "Scoped four-path source closure only; no canonicalcurrentPRverdict, full/nativequalification, installed stopwritercomposition, realprovider/acquisition/admission/citation/Runtime/install/signature/deployment authority. ExistingCouncilroute only."
+}
