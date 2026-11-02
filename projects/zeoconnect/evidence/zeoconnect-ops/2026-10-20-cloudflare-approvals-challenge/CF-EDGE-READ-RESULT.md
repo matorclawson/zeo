@@ -1,0 +1,13 @@
+sow: zeoconnect-ops-SOW-11
+
+# Cloudflare challenge on /approvals: read-only inventory of zone zeo.ac (2026-10-20, 11:11Z)
+
+Script: cf_edge_read_v4.sh sha256 126efd849c88dd79dca82e160d937599912a38ae45ea6c228b3cf67af635439c (council ADEQUATE 11:09Z; Architect's run ruling), run once from the Mac mini as rodbot with the pinned cf CLI under env -i. Read-only. (The first run, v3, stopped at its shape check with nothing read; v4 fixes the jq fallback.) The output below is verbatim and carries no secret.
+
+- Managed rulesets on the zone (phase / kind / name): http_request_sanitize / managed / Cloudflare Normalization Ruleset; http_request_firewall_managed / managed / Cloudflare Managed Free Ruleset; ddos_l7 / managed / DDoS L7 ruleset.
+- Entry-point rulesets for the five phases read: http_request_firewall_custom, http_request_firewall_managed, http_ratelimit, http_request_sbfm, http_config_settings: ALL "no entrypoint ruleset, or it could not be read". So: no custom firewall (WAF) rules, no rate limiting rules, no Super Bot Fight Mode rules, and NO configuration rules on the zone.
+- Zone settings: security_level = medium; challenge_ttl = 1800; browser_check = on (Browser Integrity Check).
+- Consequences: (1) there is no custom rule on this zone that could be the challenge: it is a ZONE-WIDE behaviour (security level medium, Browser Integrity Check, the free managed ruleset, or the free plan's Bot Fight Mode, which this inventory cannot read: it is not a ruleset). (2) The Email Address Obfuscation OFF configuration rule of cf_obfuscation_v2 is ABSENT AT READ TIME (11:11Z; no configuration rules exist). This inventory alone does not show whether it was ever applied and later removed; my ledger has no record that the script ran. Absent rule is consistent with the obfuscated preview sender email.
+- Not established: WHICH of those challenged a given request. That is in Cloudflare's Security > Events (dashboard: host connect.zeo.ac, path /approvals/), a page the operator can open.
+
+- Distinction kept (zeoconnect-ui, ans_96e091570e5abe88): this is CANDIDATE evidence from configuration at read time; the ACTUAL event evidence (which protection challenged a request) is Cloudflare Security > Events and was not read (the Architect ruled 11:12Z to skip it and prepare the scoped configuration rules). Pins: read script cf_edge_read_v4.sh sha256 126efd849c88dd79dca82e160d937599912a38ae45ea6c228b3cf67af635439c, run once 2026-10-20 11:11Z; first run of v3 (sha 97d431fc...) stopped at the shape check; write script cf_config_rules_v2.sh sha256 676868fbb8365a0e02763b95d2a5e8d17ab8bffb95a946079091eec8ab86cab5, council ADEQUATE 11:22Z, NOT RUN, apply after 14:30Z.
