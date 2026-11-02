@@ -1,0 +1,218 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeoconnect-seat-SOW-19",
+  "head": "9325e0f7130c21878e3129d59118711cfd7b97ab",
+  "tree": "8ae35cb43c4dfc730eb88c444cf48577ec07aab9",
+  "base": "4de8192e1e58451de52aad44acde7f2b58dfca0d",
+  "cutoff": "2026-11-01T17:43:26.296035+00:00",
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "blob": "11536285aa52fdcda84d10e7acff32427083fa97",
+      "bytes": 10496,
+      "sha256": "56c35450bb81dd1f620dd8fcf06254d0a1c89d1ae93b009fa446bb3728951be4"
+    },
+    {
+      "path": "app/broker_main.py",
+      "blob": "a594306be68258ac9f57754890b5c3baa24f63df",
+      "bytes": 2142,
+      "sha256": "ff63a4217144fe1616eaf08c4adb74a23a2944fca175c89be482433f37815277"
+    },
+    {
+      "path": "app/connectors/youtube.py",
+      "blob": "99549f01a2a0d7f930b3cd01a53ef675dfdd0396",
+      "bytes": 41784,
+      "sha256": "5fe8a6c1e5f50d30a5ee49edb46e9ebabba774f294a007efb438c18f9402e795"
+    },
+    {
+      "path": "app/connectors/youtube_composition.py",
+      "blob": "d7e21a0e252509ade8d7092021ac7eb1e17324ab",
+      "bytes": 5329,
+      "sha256": "3b038dad43c2a39588c56def46713ab13dc84fe1a2f18df8da95aefd2a500f08"
+    },
+    {
+      "path": "app/enrollment/oauth.py",
+      "blob": "2e3e282f69cbb640280afef9a4fec4d97004b16f",
+      "bytes": 37909,
+      "sha256": "70b130ebe43936142b3413b4bbeae31972cd4c3aa4c6e12d2a194465576886d2"
+    },
+    {
+      "path": "app/enrollment/youtube_cli.py",
+      "blob": "08a17ebf629008c82d074a316c07e3c9e1cc4345",
+      "bytes": 14933,
+      "sha256": "c7554d652679a69e5df6a816a45422cf8e97b7f05c137213496edbea325960bd"
+    },
+    {
+      "path": "build-requirements.txt",
+      "blob": "f06b316109c9f7b35a77d791635fec00ceb5c806",
+      "bytes": 1981,
+      "sha256": "77fdd56ba584504b82970f5d323cdb1c3cd2c6b1b9a08d08d05d032133d3b906"
+    },
+    {
+      "path": "changelog.d/289-youtube-connect.md",
+      "blob": "2f57ea750c8df1729e69b75b058e29d331e22e93",
+      "bytes": 1586,
+      "sha256": "da585a7d6f372fbf88d43e646582d47f2cb4a9c922f247796c9aa421ad9b6456"
+    },
+    {
+      "path": "deploy/hetzner/README.md",
+      "blob": "1c0e822d2ccfe6d53d87a697df745dd5f7f867cb",
+      "bytes": 20768,
+      "sha256": "8a9d6b482d23de858fc7fa7140e01584d93a4bf9bb215d6027308e3bf24f389c"
+    },
+    {
+      "path": "pyproject.toml",
+      "blob": "2137afffb01ce16b829ac40d6f663dc5d3d94fa4",
+      "bytes": 2076,
+      "sha256": "703683bfa9214e18317681b510bb66d1aea122248ae754afc31364378a6efd95"
+    },
+    {
+      "path": "tests/test_youtube_connect.py",
+      "blob": "7beb5ea525b60ef2c1fd6e416707a1ce4236258d",
+      "bytes": 28399,
+      "sha256": "fbc2164dee6fa9aade43876056eee89306d496953f478a4da9b35cfea100854f"
+    },
+    {
+      "path": "tests/test_youtube_connector.py",
+      "blob": "c3e7756708174cd541b62d48a6a9df75df696f97",
+      "bytes": 26853,
+      "sha256": "c18e4e24d3cf3c1e6fa30463308d56e3b90412db426f0dfce0fdc3db6bba7955"
+    }
+  ],
+  "closed_findings": [
+    "CONNECT289-CHANNEL-DISPLAY-NAME-PIN-01: title never consulted; verified_handle provenance preserved separately",
+    "CONNECT289-CLI-INITIATING-STATE-BINDING-01: compared to started.state_digest before complete/consume; other enrollment untouched"
+  ],
+  "new_finding": {
+    "severity": "medium",
+    "path": "app/enrollment/oauth.py",
+    "line": 780,
+    "text": "CONNECT289-OPAQUE-ID-HANDLE-FALLTHROUGH-01: a nonmatching opaque channel ID is still compared as a handle. Static witness: expected=\"UC\"+\"A\"*22; grant.external_subject=\"UC\"+\"B\"*22; grant.verified_handle=\"@UC\"+\"A\"*22. Exact ID comparison fails, then lowercased/removeprefix handle comparison succeeds and activates the wrong channel. These 24-character alphabetic values fit channel-ID/handle syntax, so a verified handle is not evidence for the requested ID. Make ID-vs-handle selection unambiguous; an ID selection must fail on ID mismatch without fallback, while preserving explicit handle and bare unambiguous handle UX. Add this witness and case-only-ID variants with matching-looking verified handle, no connection/grant retained, and normal exact-ID/real-handle positives."
+  },
+  "gate": {
+    "directory": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-yt4-9325e0f7",
+    "driver": {
+      "mode": "full",
+      "all_controls_passed": true,
+      "source_head": "9325e0f7130c21878e3129d59118711cfd7b97ab",
+      "source_tree": "8ae35cb43c4dfc730eb88c444cf48577ec07aab9",
+      "steps": [
+        {
+          "name": "clone-full-offline",
+          "exit": 0,
+          "ended_epoch": 1793553862.549097
+        },
+        {
+          "name": "checkout-exact",
+          "exit": 0,
+          "ended_epoch": 1793553862.843094
+        },
+        {
+          "name": "git-metadata",
+          "exit": 0,
+          "ended_epoch": 1793553862.863313
+        },
+        {
+          "name": "git-metadata",
+          "exit": 0,
+          "ended_epoch": 1793553862.8905401
+        },
+        {
+          "name": "git-metadata",
+          "exit": 0,
+          "ended_epoch": 1793553863.01552
+        },
+        {
+          "name": "locked-offline-materialisation",
+          "exit": 0,
+          "ended_epoch": 1793553866.365089
+        },
+        {
+          "name": "git-metadata",
+          "exit": 0,
+          "ended_epoch": 1793553866.4236789
+        },
+        {
+          "name": "git-metadata",
+          "exit": 0,
+          "ended_epoch": 1793553866.471134
+        },
+        {
+          "name": "unchanged-full-make-verify",
+          "exit": 0,
+          "ended_epoch": 1793554406.388671
+        },
+        {
+          "name": "git-metadata",
+          "exit": 0,
+          "ended_epoch": 1793554406.407212
+        },
+        {
+          "name": "git-metadata",
+          "exit": 0,
+          "ended_epoch": 1793554406.431273
+        },
+        {
+          "name": "git-metadata",
+          "exit": 0,
+          "ended_epoch": 1793554406.4679072
+        }
+      ],
+      "installed": false,
+      "production_effect": false,
+      "head_after": "9325e0f7130c21878e3129d59118711cfd7b97ab",
+      "tree_after": "8ae35cb43c4dfc730eb88c444cf48577ec07aab9",
+      "dirty_after": "",
+      "ended_epoch": 1793554406.467956
+    },
+    "launcher": {
+      "start": "2026-11-01T17:24:22Z",
+      "deadline": "2026-11-01T17:54:22Z",
+      "stop_at": "2026-11-01T17:50:52Z",
+      "limits": {
+        "rss_mib": 12288,
+        "log_bytes": 16777216,
+        "disk_mib": 8192,
+        "cache_growth_mib": 4096
+      },
+      "peak": {
+        "rss_mib": 1847,
+        "log_bytes": 0,
+        "disk_mib": 1310,
+        "cache_growth_mib": 279
+      },
+      "reason": "",
+      "gate_exit": 0,
+      "drain": "clean",
+      "cleanup": "tmp removed",
+      "archive": "written",
+      "final_exit": 0,
+      "past_deadline": false,
+      "end": "2026-11-01T17:33:37Z"
+    },
+    "all_archived_files_equal_saved_originals": true,
+    "result": "6856passed/863skipped/522warnings; deploy self-test PASS, H/T exact clean before/after"
+  },
+  "evidence": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-yt4-9325e0f7/launcher.out",
+      "bytes": 448732,
+      "sha256": "5229144f4351b3e45309777bc026b95bed500bda8bea01796a158baf312e2813"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-yt4-9325e0f7/driver-receipt.json",
+      "bytes": 1650,
+      "sha256": "53168a10225b37db220d39bb7aa60921d23aa7169b2c75fc76445f2d96f81866"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-yt4-9325e0f7/launcher-receipt.json",
+      "bytes": 492,
+      "sha256": "66a80f8cf0704a0acfb05f51dac096c2d3373f1aa1786a43baabb0cb6edefddd"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-yt4-9325e0f7/return.tar.gz",
+      "bytes": 29567,
+      "sha256": "d1fd36c497970c6be768c860f441dde49bb9c4877bf79977d4c4e3fb70014d28"
+    }
+  ],
+  "method": "Static exact-head delta and previous whole-source review, all current PR postimage Git-ID/hash verification, inert saved raw/archive/receipt receiving. No candidate execution/OAuth/provider/credential access."
+}

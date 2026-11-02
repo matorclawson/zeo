@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 289,
+  "head": "9325e0f7130c21878e3129d59118711cfd7b97ab",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "app/enrollment/oauth.py",
+      "line": 780,
+      "text": "CONNECT289-OPAQUE-ID-HANDLE-FALLTHROUGH-01: a nonmatching opaque channel ID is still compared as a handle. Static witness: expected=\"UC\"+\"A\"*22; grant.external_subject=\"UC\"+\"B\"*22; grant.verified_handle=\"@UC\"+\"A\"*22. Exact ID comparison fails, then lowercased/removeprefix handle comparison succeeds and activates the wrong channel. These 24-character alphabetic values fit channel-ID/handle syntax, so a verified handle is not evidence for the requested ID. Make ID-vs-handle selection unambiguous; an ID selection must fail on ID mismatch without fallback, while preserving explicit handle and bare unambiguous handle UX. Add this witness and case-only-ID variants with matching-looking verified handle, no connection/grant retained, and normal exact-ID/real-handle positives."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-01T17:43:26.296035+00:00"
+}

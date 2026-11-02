@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 307,
+  "head": "3a99a6bcb74c8d4c72584e0a0b967f025ad545e7",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "app/connectors/bluesky_enrollment.py",
+      "line": 354,
+      "text": "CONNECT307-DID-LIVE-ORG-GUARD-BYPASS-01: new enrollment calls create with a pin lock, but repository._MOVABLE omits bluesky, so create skips pin-lock validation and _refuse_if_live_elsewhere. Same DID can activate in two organizations, contrary to declared one-DID/one-org enrollment rule; widening SQL lists does not invoke that guard. Add Bluesky to the actual guarded writer path and update direct-create fixtures to carry held locks, rather than omitting enforcement to avoid fixture failures. Add sequential and concurrent two-org same-DID refusal plus distinct-DID positive; refused contender must not retain credential or disturb first connection."
+    },
+    {
+      "severity": "medium",
+      "path": "app/connectors/bluesky.py",
+      "line": 138,
+      "text": "CONNECT307-POST-DID-PIN-NOT-ENFORCED-01: newly composed posting path reauthenticates using stored mutable handle, accepts any string returned as createSession.did, and sends create_post_record to that DID. Neither dispatcher nor gateway receives/compares the approved connection subject. Thus a response naming DID B for a connection approved as DID A can post to B and return CONFIRMED. Carry the approved expected DID into the gateway, authenticate using stable DID where supported, compare returned DID exactly before write, and validate confirmation URI binds the intended DID/collection. Offline drift test must observe zero createRecord calls on mismatch and normal exact-pin success."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-01T17:56:49.215915+00:00"
+}
