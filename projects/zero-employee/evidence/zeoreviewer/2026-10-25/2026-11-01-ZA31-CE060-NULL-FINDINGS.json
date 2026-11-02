@@ -1,0 +1,62 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeoarchitect-SOW-17",
+  "issued_at": "2026-11-01T23:43:58.060054+00:00",
+  "repo": "rodriveracom/zeoarchitect",
+  "repo_id": 1412554656,
+  "pr": 31,
+  "head": "ce06014492fb7a39806901f0ef260997940a97ad",
+  "disposition": "WHOLE_PR_REQUEST_CHANGES",
+  "findings": [
+    {
+      "id": "ZA31-APPTASK-NULL-STRING-01",
+      "severity": "medium",
+      "path": "cmd/zeoarchitect/apptask.go",
+      "line": 152,
+      "text": "JSON null is accepted for a required string. axFields validates only member names/presence, and json.Unmarshal into Go string fields ignores null without error. Thus {\"schema\":\"zeoapp.task-response/v1\",\"choice\":\"done\",\"note\":null} (also approve) passes validateEnvelope and becomes kind=choice with empty note, although it is not the exact typed envelope. Likewise outer payload body:null becomes kind=comment/text empty rather than unparsed. Authority remains feedback-only, but malformed data is misclassified as a valid structured choice.",
+      "requested_change": "Require every payload/envelope field to be a JSON string, explicitly rejecting null before assigning zero-value strings. Preserve invalid claimed envelope as comment with explanation; invalid outer payload as unparsed. Add done/approve note:null and outer body:null regressions, plus positive empty-string done/approve controls. Add missing-body control: accepted payload-keys-unrequired mutation rationale is not true for body, whose zero-value string has no identifier guard.",
+      "basis": "Static source trace plus installed Go encoding/json decoder documentation and literalStore null branch; no candidate execution or reproduced test result claimed."
+    }
+  ],
+  "source_scope": "Official17 PR blob IDs verified against exact localce. PR API base.sha72560633 is stale relative to independently read current mainb2b6d784900b336e5c633ac2c62654eaa9695c4f (merged PR30); effective diff versus current main is6 paths. Entire effective delta read:184line app reader,182line tests, inboxRows integration, docs, mutationlist and test-only handover-budget repair. Existing mail pull stores Messenger envelope and source marker; readAppTask parser and shared axFields source traced. Contract docs fetched at owner-specified722f2c36 through official GitHub API.",
+  "review": [
+    "Only incoming/mailSource entries parsed; sender exactlyzeoapp, subject prefixchecked; task/digest/op correlation and reply argv preserved. Read produces data only; closes_taskfalse and authority line retained. No automatic reply/send/ACK/closure/effect executed.",
+    "Closed-key duplicate/fold rejection uses axFields and valid choices/note bounds/required feedback checks. Null bypass is missing despite passing number/extra/folded-key tests. Other schema plain text, malformed claimed envelope comment+reason, invalid payload unparsed are intended semantics.",
+    "Handover test dynamically finds budget fitting records but not handover; no production context guard weakened. Source subjectprefix does not assert equality with payloadtask; no additional blocker claimed."
+  ],
+  "gate": {
+    "kind": "Owner side-by-side makeverify plus mutation lists, not zeoci/controller qualification receipt",
+    "head": "ce06014492fb7a39806901f0ef260997940a97ad",
+    "start": "2026-11-01T20:59:57Z",
+    "end": "2026-11-01T21:32:49Z",
+    "elapsed_seconds_reported": 1971,
+    "result": "PASS",
+    "observed": "makeverify fmt/vet and go test-race pass.18 mutation-list logs (not17 as mail says),409 killed total/0notkilled; accepted mutants separately listed. All19 component logs endrc0. Only verify log starts with explicithead; other mutation logs bound by aggregate par-gate head/directory, not separately head-stamped. No exact null regression in supplied tests/lists.",
+    "limits": "No standard launcher/drain/resource capsule supplied; no such guarantees inferred. PASS does not cover identified null shape bypass."
+  },
+  "evidence_pins": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr31-ce060144/par-gate.out",
+      "bytes": 1769,
+      "sha256": "3cd758a5c52817c2d9c04e1904b8d9d2cd9bb05fe80c908815679dee72d1f372"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr31-ce060144/log-_verify.txt",
+      "bytes": 1439,
+      "sha256": "78443ba8ee135e89d91b3aaa314fb3c49c75ca69d701e6875edea30b698c1c3d"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr31-ce060144/log-ax-apptask.txt",
+      "bytes": 2145,
+      "sha256": "722a917f353231d7e8ca71ad81f74c7f84cd66835d70ab138922d93e75901719"
+    }
+  ],
+  "stdlib_reference": {
+    "path": "/opt/homebrew/opt/go/libexec/src/encoding/json/decode.go",
+    "fact": "Unmarshal JSON null into non-interface/pointer/map/slice has no effect/no error; literalStore explicitly ignores null for primitives/string.",
+    "sha256": "1632161a34c8286722716a48ba0b5e0c3d117a2e017e79ace676403808a16e6e"
+  },
+  "next": "Owner finite repair and meaningful null/missing-body controls; return exact qualified successor through existing review case. No duplicate gate or new Council round requested.",
+  "limits": "Inert source/API/hash/stdlib inspection only; no candidate execution/import/test/build/gate/mailbox/provider/install/signature/merge.",
+  "publication": "Local branch; R04 add-only Ledger carry/existing Council relay requested, report URL unverified.",
+  "continuation": "Owner repair/qualification Messenger receipt; no reviewer job or timer."
+}

@@ -1,0 +1,132 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / Messenger28",
+  "issued_at": "2026-11-01T23:28:27.296015+00:00",
+  "repo": "rodriveracom/zeomessenger",
+  "repo_id": 1411750493,
+  "pr": 146,
+  "head": "616d8498398ed3b48674783eb159c3d7ee785212",
+  "tree": "458311d5c5b1df1e057441f1be48081550c75748",
+  "base": "20738fe2d46ab71eb324d8b6877a80c47c646ed1",
+  "disposition": "WHOLE_PR_APPROVE",
+  "findings": [],
+  "closure": {
+    "id": "ZM146-BUSY-IDLE-EXPOSURE-01",
+    "state": "CLOSED",
+    "source": "Both opportunities now14 seconds; idle must scan >=4, idle-busy>=2. No absolute busy<=2 ceiling. Slow host unable to establish separation fails. This removes unequal opportunity as sufficient explanation for a pass. Existing policy-positive whole gate passes.",
+    "negative_evidence": "Owner PR body and ans_ef322f783331fdb2 report deferral-only mutant fails named relative assertion with busy4/idle4 under5s and6s widened cadence. Existing originals locator requested, no new execution; scripts/raw not independently located at this cutoff. Empirical counts remain attributed to owner, not a reviewer reproduction. Old 2-versus-3 counterexample remains static and was not reproduced by owner.",
+    "council_M1": "Window alignment occurs before creating the previous-window stale marker, preserving intended one-window age control; owner reports age-check mutant fails named stale twin. LOW adoption name updated to60s polling."
+  },
+  "source_review": [
+    "Official six-file blob identities match exact616d. Entire cumulative test diff reread: wake-v1, notify-swr-v1, attention-v1, told-set-v1, service-entry-v1 and doorbell_test.go. No product code in PR delta.",
+    "Adoption still asserts exact-one start, same PID/single watcher, later mail and watcher lifetime; polling ceiling does not extend40s watcher lifetime.",
+    "Notify12s slow server versus under6s hook bound still separates a synchronous wait; bounded refresh completion wait and next cached digest assertion retained. Single-flight exact-one assertions retained with early30s window alignment. Arbitrary scheduler pauses can still fail, not proven eliminated.",
+    "Focus blocks15/15/40 seconds and scaled timeline retain first/second hold, final bounded-deferral delivery and still-in-focus assertions. Told-set30s on300000 entries retains unseen-ID correctness and non-reappend checks; no independent complexity benchmark or proof that every quadratic implementation exceeds30s.",
+    "Service-entry captures/prints actual answer without changing expected result; unknown historic cause remains unknown. Doorbell scales alert thresholds and three timing observations4x, still separates initial-deafness clock from first-pass and threshold-restart alternatives. Retry20ms and ring cadence preserved."
+  ],
+  "qualification": {
+    "receipt": {
+      "schema": "zeomessenger.gate-receipt/v1",
+      "head": "7db2af794176ac64228722307925de2eff4497f1",
+      "tree": "f2680c18d801ea933dcbeeb26d3d7795085ea153",
+      "branch": "zeomessenger/timing-margins-wake-notify-20261101",
+      "bundle_sha256": "c3805730a9de134cd07cf5faf4de1a16ccc93244582243cbe3923dfba0a0e97b",
+      "worker_eng_gate_sha256": "48838ab3e0e81e9fa04938336fe8adf014d15fa0d20ec8a7a7b32e8ef1448f2d",
+      "controller": {
+        "gate-bounded.py": "83a9b834...",
+        "gate-watchdog.py": "b8992a54..."
+      },
+      "launcher": {
+        "start": "2026-11-01T22:20:32Z",
+        "end": "2026-11-01T23:13:46Z",
+        "deadline": "2026-11-02T00:20:26Z",
+        "stop_at": "2026-11-02T00:14:56Z",
+        "limits": {
+          "rss_mib": 12288,
+          "log_bytes": 1048576,
+          "disk_mib": 1024,
+          "cache_growth_mib": 2048
+        },
+        "peak": {
+          "rss_mib": 7619,
+          "log_bytes": 2971,
+          "disk_mib": 54,
+          "cache_growth_mib": 113
+        },
+        "reason": "",
+        "gate_exit": 0,
+        "drain": "clean",
+        "cleanup": "tmp removed",
+        "archive": "written",
+        "final_exit": 0,
+        "past_deadline": false
+      },
+      "mode": "FULL",
+      "checks": {
+        "launcher_final_exit_0": true,
+        "gate_exit_0": true,
+        "drain_clean": true,
+        "cleanup_tmp_removed": true,
+        "launcher_done_present": true,
+        "watchdog_not_fired": true,
+        "not_past_deadline": true,
+        "archive_written": true,
+        "log_head_after_equals_sha": true,
+        "log_dirty_no": true,
+        "log_exit_0": true,
+        "gate_log_within_cap": true,
+        "evidence_present": true,
+        "log_all_gates_passed": true
+      },
+      "files": {
+        "launcher-receipt.json": {
+          "bytes": 492,
+          "sha256": "1a69a2d36cb10320f304ac91617b543bda43464ef82313a50cc272374393abcd"
+        },
+        "evidence.tgz": {
+          "bytes": 1860,
+          "sha256": "e0684c9d4c324db1284749461744256efcfbbac3b14bcd7e804fe9773f867a3a"
+        },
+        "gate.log": {
+          "bytes": 3428,
+          "sha256": "7a55ccced0f5605208aacf7a1fb026d7cd825a867688083ad3159dfa2a7aaf2d"
+        }
+      },
+      "result": "PASS"
+    },
+    "verification": "Raw and archive file sizes/SHA256 and final launcher equality verified; archived gate.log equals returned raw; archived launcher differs only archive empty -> written. Worker eng-gate.sh exact source hash verified; abbreviated controller hash fields not independently full-hash checked. Full69 suites, Go packages/lint/vet and all14 receipt checks PASS; raw HEAD_AFTER7db2/DIRTY no/EXIT0. Clean drain/tmp removed, final0 before deadline. Live mailbox hermeticity check skipped because mailbox absent on gate host.",
+    "merge_applicability": "Gated7db2 to616d adds only PR148 seven-file merge. Six edited test files are byte-unchanged; product changes add sent dispatch/route/help and Makefile adds sent-v1. Shared bin/zmsg and remote client ARE inputs read by these suites, contrary to literal owner wording; inspected delta does not alter their exercised wake/notify/attention behavior. Merge-only applicability accepted on this specific additive delta, not byte-identical whole-tree claim. PR148 sent content reviewed separately and its repair approved in PR149.",
+    "merged_focused_evidence": "Owner reports zmsgd -race, lint and five shell suites PASS on616d; originals locator requested, no independent raw qualification claim for those targeted runs. No full616d run claimed.",
+    "historical_failures": "Earlier e25710-minute and86fb long-turn failures preserved; no universal flake elimination/reproduced original incident claim."
+  },
+  "pins": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/gate-finite-20261028/7db2af794176ac64228722307925de2eff4497f1/RECEIPT.json",
+      "bytes": 1862,
+      "sha256": "a1b920a525e869c3eed97d37aded3c676271cf6c98e0b4c3a72d5bbf59bd6121"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/gate-finite-20261028/7db2af794176ac64228722307925de2eff4497f1/gate.log",
+      "bytes": 3428,
+      "sha256": "7a55ccced0f5605208aacf7a1fb026d7cd825a867688083ad3159dfa2a7aaf2d"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/gate-finite-20261028/7db2af794176ac64228722307925de2eff4497f1/launcher-receipt.json",
+      "bytes": 492,
+      "sha256": "1a69a2d36cb10320f304ac91617b543bda43464ef82313a50cc272374393abcd"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/gate-finite-20261028/7db2af794176ac64228722307925de2eff4497f1/evidence.tgz",
+      "bytes": 1860,
+      "sha256": "e0684c9d4c324db1284749461744256efcfbbac3b14bcd7e804fe9773f867a3a"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/gate-finite-20261028/7db2af794176ac64228722307925de2eff4497f1/build.log",
+      "bytes": 1721,
+      "sha256": "d3ebf9b1b25bc2cf0a3b1b722fc216f0e1a179972ef1b7bc045c8d135c65ff42"
+    }
+  ],
+  "limits": "Inert source/API/hash/archive review only; no reviewer test/build/gate/import/installation/live mailbox execution. Approval integrates tests; it neither lifts existing named stage/install hold nor substitutes for PR149 repair adoption.",
+  "next": "Normal owner/Council and Architect signer/merge route. Append already-existing mutant/merge-focused originals if supplied, no rerun required by this review.",
+  "publication": "Local branch; R04 add-only Ledger carry and existing Council relay requested, no new round; report URL unverified.",
+  "continuation": "Review complete; normal integration route and any existing-originals reply, no reviewer job or timer."
+}

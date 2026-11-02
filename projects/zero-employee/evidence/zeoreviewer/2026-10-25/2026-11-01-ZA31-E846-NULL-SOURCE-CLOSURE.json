@@ -1,0 +1,45 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeoarchitect-SOW-17",
+  "issued_at": "2026-11-01T23:48:21.135390+00:00",
+  "repo": "rodriveracom/zeoarchitect",
+  "pr": 31,
+  "head": "e846981103afce589662b87b14ee6680ad810cad",
+  "tree": "f95e2b17770c7bad42a78bc148a2d0dbffd95e4a",
+  "previous_head": "ce06014492fb7a39806901f0ef260997940a97ad",
+  "disposition": "ZA31-APPTASK-NULL-STRING-01 CLOSED_SOURCE_ONLY",
+  "findings": [],
+  "source_pins": [
+    {
+      "path": "cmd/zeoarchitect/apptask.go",
+      "blob": "89c589ea45b224bceedbcd559e0e734c4e7b93b5",
+      "bytes": 7137,
+      "sha256": "9353ca1fbf16a48aa5d77bb9dc70c221c6c3fe98c3450ce667739dc1e8cc8930"
+    },
+    {
+      "path": "cmd/zeoarchitect/apptask_test.go",
+      "blob": "d50ed43f4c6206cc07e39cd61f15742bfbae820f",
+      "bytes": 11038,
+      "sha256": "a479370d228acd0b6a1633d114ddda5715abf3c9a6ec260339b29a1224326332"
+    },
+    {
+      "path": "scripts/mutations/ax-apptask.tsv",
+      "blob": "de6340133a26d759b320f0fb3c6b8a7a9399ac25",
+      "bytes": 4378,
+      "sha256": "a88a1378b5f34dcfe5dc3875f4045be46ba398c15f3ee81f7f7af9d637714a7d"
+    }
+  ],
+  "review": [
+    "Exact3-path ce060->e846 official delta and local blob identities verified. Only production change is bytes import/isJSONString and per-field checks after key-presence in both payload and envelope validators. RawMessage values come from prior successful JSON decoder parsing, so leading double quote after whitespace is a valid JSON-string type check; null/bool/number/array/object cannot pass. Whole document unmarshal remains afterward.",
+    "done/approve note:null is now comment with note-is-not-a-string explanation; outer body:null unparsed. All required task/digest/op/body values checked; valid empty string remains legal for note on done/approve. Duplicate/folded/unknown member checks, schema/choice/note limits, correlation/reply argv and feedback-only authority unchanged.",
+    "New TestAppNullIsNotAnEmptyString checks done/approve null notes, schema/choice null neverchoice, all4 outer null fields unparsed, valid done empty-note positive. Existing original test continues valid done and approve empty-note positives.",
+    "Requested explicit missing-body regression not added in this patch; no remaining source gap: required-key presence AND the new isJSONString(nil)==false reject it. Accepted payload-keys-unrequired comment is stale about exact-shape/identifier guarantees for body; current type guard provides additional missing-key refusal. Nonblocking mutation-comment/test coverage improvement."
+  ],
+  "qualification": {
+    "state": "Owner reports makeverifyPASS and3new null mutants killed; full exacte846 side-by-side gate currently running. No new pinned raw originals supplied with this source notice; current passing empirical results attributed to owner only.",
+    "applicability": "ce060 gate historicalPASS409killed cannot be promoted to modifiede846. No canonical whole approve emitted pending current exact gate terminal.",
+    "execution": "No reviewer candidate import/execution/test/build/mutation/gate/provider/mailbox/installation/signature/merge."
+  },
+  "next": "Owner preserve running gate and return exacte846 full terminal with saved originals. Whole verdict follows if source unchanged and evidence passes; no duplicate run/new Council round.",
+  "publication": "Local branch; R04 add-only Ledger carry/existing Council relay requested, report URL unverified.",
+  "continuation": "Owner actual running gate plus Messenger terminal receipt; no reviewer job or timer."
+}
