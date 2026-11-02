@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeoarchitect",
+  "repo_id": 1412554656,
+  "pr": 27,
+  "head": "2d5ed374204cbe37f56cd019aa2c2f8c58725a4f",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "cmd/zeoarchitect/ax.go",
+      "line": 245,
+      "text": "ZAX27-AX-AMBIGUOUS-INPUT-FIELDS-01 remains OPEN for Unicode fold aliases. strings.ToLower does not map U+017F long s to ASCII s, but encoding/json struct field lookup uses Unicode simple folding. {\"incoming_seq\":a,\"incoming_\\u017feq\":b,\"evidence\":\"handled a\"} passes axFields as two distinct allowed-through names and typed decode consumes b. Exact allowed-tag membership must reject every noncanonical name before typed decode; add long-s escaped/literal both-order CLI no-ack controls and state/request_id aliases. ASCII aliases and exact duplicates are now rejected, but these tests do not cover the residual path. Static source trace supported by official Go decoder/fold/table sources; candidate not executed."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-01T16:09:56.476916+00:00"
+}

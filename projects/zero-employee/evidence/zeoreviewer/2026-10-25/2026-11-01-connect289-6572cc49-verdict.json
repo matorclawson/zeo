@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 289,
+  "head": "6572cc49f420f9b2d7898d1f0378fcfaec74070e",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "high",
+      "path": "app/enrollment/oauth.py",
+      "line": 741,
+      "text": "CONNECT289-CHANNEL-DISPLAY-NAME-PIN-01: _is_channel accepts grant.display_name as the requested handle, but YouTubeIdentityProbe explicitly falls back from missing handle to channel title (youtube.py909). A wrong channel with no handle and title ProfRodAI therefore satisfies --channel @profrodai and can become ACTIVE. Display titles are not a proved unique handle. Preserve handle provenance separately or resolve the requested handle to an exact channel ID; never admit title fallback as handle evidence. Compare opaque channel IDs exactly, not lowercased. Add wrong-ID/missing-handle/same-title refusal with no retained grant or connection and real handle/ID positives."
+    },
+    {
+      "severity": "medium",
+      "path": "app/enrollment/youtube_cli.py",
+      "line": 173,
+      "text": "CONNECT289-CLI-INITIATING-STATE-BINDING-01: The CLI starts one enrollment, but passes any parsed state/code to complete without comparing against started.state_digest. complete consumes whichever session the submitted state names, including another valid pending enrollment or an already completed one. A callback from another invocation can therefore finish another account/organization/channel and be reported as this command success. Compare the pasted state digest to the just-created enrollment before complete; refuse missing/malformed/nonmatching binding without consuming another session or exchanging/storing credentials. Test two valid simultaneous sessions with distinct org/account/channel and an already-completed foreign session; the existing random unknown-state test does not cover either."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-01T17:17:04.633748+00:00"
+}
