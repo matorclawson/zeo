@@ -1,0 +1,347 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeomessenger-SOW-28 PR145",
+  "issued_at": "2026-11-02T04:11:49.652538Z",
+  "state": "REQUEST_CHANGES_EXACT_HEAD",
+  "head": "3f2722edc8586e1002993e9dabfce254d68335c7",
+  "tree": "63d6b43cfbc97e0e9149132560cba11917c0da48",
+  "base": "c25bd7ab40db59e302e4d3158cb18018f64284be",
+  "coverage": "Whole-PR decision from cumulative priorf48/2355 production/receiver/store/service/mirror/shadow review plus current classifier and merged-main delta, benchmark/docs/new scaling/cancellation/index controls; all39 official Git blob identities independently match exact local bytes. New attention/false-stall stack remains outside PR145 verdict.",
+  "findings": [
+    {
+      "id": "ZM145-MUTATION-INFRASTRUCTURE-FALSE-KILL-01",
+      "severity": "MEDIUM",
+      "path": "tests/mutation_classify.py",
+      "line": 9,
+      "state": "SIGNAL_FIXED_NAMED_TEST_AND_BASELINE_EXECUTION_OPEN",
+      "problem": "The shared classifier still accepts a different test whose name starts with the selected name, and accepts a Go baseline where no selected test executed.",
+      "counterexamples": [
+        {
+          "kind": "wrong-test-prefix",
+          "exit": 1,
+          "output": "--- FAIL: TestXY (0.01s)\nFAIL\nFAIL\tpkg\t0.2s",
+          "selected": "TestX",
+          "current_accepts": true
+        },
+        {
+          "kind": "baseline-no-tests",
+          "exit": 0,
+          "output": "testing: warning: no tests to run\nPASS\nok  \tpkg\t0.001s [no tests to run]",
+          "current_accepts": true
+        }
+      ],
+      "evidence": "killed uses substring (--- FAIL: + test), not line/name boundary. baseline_ok checks only exit0 and newline-ok. The wrapper case describing TestXY versus TestX includes BOTH TestX and TestXY, so it is not a wrong-name-only negative. Baseline no-tests control supplies plain no tests to run without the ordinary Go ok package line, so it misses real no-test output.",
+      "impact": "The declared qualification contract requires failure of the named test and successful execution of its baseline. These predicates do not establish those guarantees. This is classifier/control-source insufficiency; no claim the current72-suite run actually used a wrong test or that delivered mutations survived.",
+      "repair": "Match a line-delimited exact selected test name with a proper name boundary, reject real no-tests/no-test-files baseline output and establish actual named baseline execution (e.g. selected -v RUN/PASS evidence). Add wrong-name-only TestXY and real Go no-tests transcript negatives, alongside exact-name positive and existing signal/build/timeout controls. Return exact successor plus actual focused classifier/mutant evidence through normal qualification; no reviewer rerun."
+    }
+  ],
+  "source_pins": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 6622,
+      "sha256": "b2397788ca67b60c35a3c96d0df7195a27cbff36b2e4fa8ff2de4ca8ca559cdf",
+      "git_blob": "b9691ce1f0fcf7edc1e83c2962cdc34bf6393790",
+      "official_equal": true
+    },
+    {
+      "path": "Makefile",
+      "bytes": 19825,
+      "sha256": "95fb8210903afcaa5d74f6702f2239b8777a53cace1411a21511d9f78f24f0ed",
+      "git_blob": "b7facd2954818936c15af5e556f79093bc9134c0",
+      "official_equal": true
+    },
+    {
+      "path": "README.md",
+      "bytes": 59533,
+      "sha256": "c063e70639b6b5862ac0432856d82c6a18de81acea003537cfacfc73db2313bc",
+      "git_blob": "b009cce4ea0ddf5111ae1a5ea2bc89c0bc135a07",
+      "official_equal": true
+    },
+    {
+      "path": "cmd/deliverybench/main.go",
+      "bytes": 8763,
+      "sha256": "ec34a4a42059efc0c0372695e3d16b1c4509b0850ffcbfdac228b8497f082fc4",
+      "git_blob": "03131e926bf2e559c018950df2a53fe435517d00",
+      "official_equal": true
+    },
+    {
+      "path": "cmd/zmsgd/main.go",
+      "bytes": 77591,
+      "sha256": "233fb1aaad0359830b9321cececf6f4d47a56a479117f96b9d397b74956aebf4",
+      "git_blob": "afc1502824b766603be4a006ca5dc9c406bf95c3",
+      "official_equal": true
+    },
+    {
+      "path": "cmd/zmsgd/mirror.go",
+      "bytes": 21947,
+      "sha256": "b4d29aef0149da42e5009722eae3780835e2299aac203ec6b0e017f139e5d760",
+      "git_blob": "77c87b13e38f575b0ee5c413c39db28e7f8310ea",
+      "official_equal": true
+    },
+    {
+      "path": "cmd/zmsgd/mirror_review_test.go",
+      "bytes": 10849,
+      "sha256": "e3c25efb2de663ae121013a74e5ecc8e6e936016f7a7e1d4b7059d19d21c44bc",
+      "git_blob": "0caefab852e876b7aeb56ff484cd74e9d48b9f6e",
+      "official_equal": true
+    },
+    {
+      "path": "cmd/zmsgd/native_json_test.go",
+      "bytes": 2525,
+      "sha256": "526d30ff67f6f03dd0f97a73538e317d85c004f10e6c07801625c061cffd12d8",
+      "git_blob": "f995c7271dd1cced48cbc08f16befe0475d704f3",
+      "official_equal": true
+    },
+    {
+      "path": "cmd/zmsgd/shadow.go",
+      "bytes": 21724,
+      "sha256": "841041b1d1a0756b598df2559c91fa85e8681e688eee8da07402fe1b7ea68dd1",
+      "git_blob": "cc449b77a846688568e96984d1bd79f22fefe4f2",
+      "official_equal": true
+    },
+    {
+      "path": "delivery/contract.go",
+      "bytes": 1023,
+      "sha256": "0105e6d0a5545938f6a8fffdf1891178a61610d57c58ebc8e4a64c5be18d75f7",
+      "git_blob": "bab489ed3dc518a5756498cda5c4c4a6f94c4579",
+      "official_equal": true
+    },
+    {
+      "path": "delivery/http.go",
+      "bytes": 2395,
+      "sha256": "22b02301ec31bf55c42e7f09154bbafe6b4f2651e6f9e2fd680b8a9fd5ec7394",
+      "git_blob": "8065014ee0fe662f9e3d885d252021522bca099e",
+      "official_equal": true
+    },
+    {
+      "path": "delivery/http_test.go",
+      "bytes": 1411,
+      "sha256": "4e794b3f806492f85273dd6851cd0de805e281b63dffb2c43143a94a6f82510a",
+      "git_blob": "dd01733014b86eae6d1e7114cebdbff64729bb46",
+      "official_equal": true
+    },
+    {
+      "path": "delivery/receiver.go",
+      "bytes": 5216,
+      "sha256": "e406a21a473b292f1ab66fddacd6586edee632b259157b127a18034cacf56517",
+      "git_blob": "9061502eeaec0bb5f77e80a91b05108907e19f15",
+      "official_equal": true
+    },
+    {
+      "path": "delivery/receiver_test.go",
+      "bytes": 2796,
+      "sha256": "d5d7860482702a2cdf306e513670c1f629207aa2ddb09ce407a3926575109300",
+      "git_blob": "fee3113f99f3457c9f400a71ef379b309d442037",
+      "official_equal": true
+    },
+    {
+      "path": "docs/reliable-delivery-20261031.md",
+      "bytes": 12008,
+      "sha256": "c3f1867a39b06f701ae21bc898b7d6f2d9ccaa04875c1cfd12820b4c8f121aeb",
+      "git_blob": "49dce5752779398ce0813366ddfede02c74d2ab6",
+      "official_equal": true
+    },
+    {
+      "path": "docs/scaling-review-20261031.md",
+      "bytes": 13682,
+      "sha256": "c3f79891e04024c10d9b8f01f2690a7a1704540dccf5726fd77e4e19a87e4c02",
+      "git_blob": "0374fa30959403c4a93a54dd1ce54fc91c7d9dea",
+      "official_equal": true
+    },
+    {
+      "path": "internal/deliverystore/digest.go",
+      "bytes": 4587,
+      "sha256": "13ec509ad8a1b293dc58a6bbc4a2fadd432a64f22389831861a495ae943cdf29",
+      "git_blob": "f0610c0f656cb0353fdf07c03354133035af2025",
+      "official_equal": true
+    },
+    {
+      "path": "internal/deliverystore/importrows.go",
+      "bytes": 7016,
+      "sha256": "a5e9fb229dce34ec5e59af03f35b395ecc63f08dec1ac259832110906c5f8752",
+      "git_blob": "a10924f65b21e119baab9cc2ef0f7ec9a8706233",
+      "official_equal": true
+    },
+    {
+      "path": "internal/deliverystore/performance_test.go",
+      "bytes": 1124,
+      "sha256": "f662b6c4aa58dbfab623d077589b294e986624362223869c3ffdbb0703e98445",
+      "git_blob": "4f28bd613d0930561c3c4bb8775a23d2f0394238",
+      "official_equal": true
+    },
+    {
+      "path": "internal/deliverystore/readindexes.go",
+      "bytes": 4117,
+      "sha256": "4e280adc3379730e6aee47ad933bad3fdc33e3d8e08da67e16a19999371b8f54",
+      "git_blob": "a58056ed0ef5a92198b900d63645b556b42ce263",
+      "official_equal": true
+    },
+    {
+      "path": "internal/deliverystore/reliable.go",
+      "bytes": 11182,
+      "sha256": "346736052a1bb3d242efdd2e8db5e54b3f55327953654f6bcf72938e2f473c63",
+      "git_blob": "3fafcb89df4b335943b7da402c02e0caf432e22e",
+      "official_equal": true
+    },
+    {
+      "path": "internal/deliverystore/reliable_test.go",
+      "bytes": 10325,
+      "sha256": "08d24cb3f65808aa97b229bb8e59bc1612168a241bfabbea6a33ae10b3b97fda",
+      "git_blob": "e08d262d035c5afc133a7c3eafa8ce027f344a0f",
+      "official_equal": true
+    },
+    {
+      "path": "internal/deliverystore/scaling_test.go",
+      "bytes": 6170,
+      "sha256": "35d6388b9f3050f9eafd571c29e1457a156a251634ffae1bd2b697035d9fed90",
+      "git_blob": "9fa77df9cbe85f5c6302e1c22deaccd21ee75e0b",
+      "official_equal": true
+    },
+    {
+      "path": "internal/deliverystore/store.go",
+      "bytes": 24317,
+      "sha256": "8732ce8773671659e384af31f94d446e192637a1436fce2ee4ab97e63b110fce",
+      "git_blob": "51186f91a736035ec08ae0e4853d0386eae898ee",
+      "official_equal": true
+    },
+    {
+      "path": "internal/deliverystore/view.go",
+      "bytes": 6247,
+      "sha256": "43d669a0e24b3ecab563c4d8a9c7009937f15988c6a7a96e3eba0adbd2cf76f9",
+      "git_blob": "879f61ee346dddddffb94402aacde866a3fbd097",
+      "official_equal": true
+    },
+    {
+      "path": "internal/deliverysvc/reliable.go",
+      "bytes": 3604,
+      "sha256": "82b83d615160b916adf3e08a526725fe0c1435f25dec4076fa08b058d91b1436",
+      "git_blob": "18e3aa4e38d4ff392d67a300b919a59ac1f1e8a6",
+      "official_equal": true
+    },
+    {
+      "path": "internal/deliverysvc/reliable_test.go",
+      "bytes": 3748,
+      "sha256": "0eb5161fb73fbb988465acf5d490c7e1c211542bbd1ec682862a70a3f553c9af",
+      "git_blob": "98eb8b4e77c7807d94b2ba6bc2dbfd95096a14ca",
+      "official_equal": true
+    },
+    {
+      "path": "internal/deliverysvc/scaling_test.go",
+      "bytes": 3602,
+      "sha256": "a1e7e8bc89c41cc058ef68aca2fa82c31e9bf7ababd08169f950e953ab764b74",
+      "git_blob": "9d932bca1ec31b043bc71dcc0bcc8ff846ace16b",
+      "official_equal": true
+    },
+    {
+      "path": "internal/deliverysvc/service.go",
+      "bytes": 16926,
+      "sha256": "7d8fc1d2e56a4fa119afbf992e4147f4285ef5db65efef0d6003e5c905f76ddd",
+      "git_blob": "803bf3904c6761d7403f475bede79f52ce2371f5",
+      "official_equal": true
+    },
+    {
+      "path": "internal/storeview/json.go",
+      "bytes": 1279,
+      "sha256": "4860138512ebbeefd2417b06afba8d86e00c5c68ec7d7ad8e00ba789e04f168b",
+      "git_blob": "3816bc6c18787ce2b811b7ef65dd046b70579d1b",
+      "official_equal": true
+    },
+    {
+      "path": "internal/storeview/performance_test.go",
+      "bytes": 386,
+      "sha256": "64b95ea3a5f3a111a3c99071e701920957ab1c7cb9c58c9fb552c491cc89415f",
+      "git_blob": "57ed9fc061ad5fe12ad4549ba6d6ee64c0c901af",
+      "official_equal": true
+    },
+    {
+      "path": "internal/storeview/render.go",
+      "bytes": 4517,
+      "sha256": "bdf93ad8312b789e16bd540424f27526d814204cb567319cc9f55f77320465ef",
+      "git_blob": "b116a786ffc0b6932137dac58cbfc07125ba494f",
+      "official_equal": true
+    },
+    {
+      "path": "internal/storeview/scaling_test.go",
+      "bytes": 1283,
+      "sha256": "3b58fc9c2f36ed14f730fdd40c4e054bf8237c5c62c3c5ad5c7d99aa191bd0ff",
+      "git_blob": "d01f7787fe81b67befbe0c6dcc3fd2c93bfa2edd",
+      "official_equal": true
+    },
+    {
+      "path": "tests/__pycache__/mutation_classify.cpython-314.pyc",
+      "bytes": 1413,
+      "sha256": "df0b08241eb949013c851967ab77bffbd44ca70e6cb9a94976c896a3a24a464a",
+      "git_blob": "b4a7014377c77844bf6f33327171f03ca7292084",
+      "official_equal": true
+    },
+    {
+      "path": "tests/delivery-mutants-v1.sh",
+      "bytes": 949,
+      "sha256": "bfa551c52246811bdde37950ba80defee366710b36c63cf96ed661a29dd99bdd",
+      "git_blob": "353323e01139ee5cc9571ac9399a1fc40c0136e1",
+      "official_equal": true
+    },
+    {
+      "path": "tests/mutation-classifier-v1.sh",
+      "bytes": 2921,
+      "sha256": "20eccb0fc4c0b0c73338673cdc3270f30e9b7bc114bc33102a87107939efe9b1",
+      "git_blob": "62f4c627e4bac07dd8938b5113ff0780d0c6bd6e",
+      "official_equal": true
+    },
+    {
+      "path": "tests/mutation_classify.py",
+      "bytes": 902,
+      "sha256": "1b35f4d984d0ababf152b8ca9a723e7fd042c79c679dd06d875d4ae1ed907d86",
+      "git_blob": "04d2825823ccf75becaaa9848b98834c04877249",
+      "official_equal": true
+    },
+    {
+      "path": "tests/reliability-mutants.py",
+      "bytes": 4487,
+      "sha256": "65cd14b0009458289888ab860e08092a91cbeef34932bf243c8c306122065ad5",
+      "git_blob": "289e19ce46442a66e12f10e625863086b03e6692",
+      "official_equal": true
+    },
+    {
+      "path": "tests/scaling-mutants.py",
+      "bytes": 4162,
+      "sha256": "6fb9d0cbd72b767a90b38d3b635601ffe12be9a32216a76a551a019ee4c3e5ed",
+      "git_blob": "a275e348c669bd0c6ffe0bf476f479c6c0869b5c",
+      "official_equal": true
+    }
+  ],
+  "retained_source_assessment": [
+    "OpenMirror prevents reliable outbox/event projection on shadow mirror; independently default-off JSON rendering and JSON-not-served divergence behavior retained.",
+    "ErrActivityRefused distinguishes caller refusal from internal storage failures; existing auth/caller-seat isolation and fixed error output retained.",
+    "Transactional read indexes/counters, change retention/resync/outbox and Runtime durable-custody boundaries retained; no new provider injection/wake activation approved.",
+    "Current changes from2355 include shared classifier exact-exit repair and main sent-route strict query/ID changes already independently reviewed in their own lane.",
+    "Synthetic benchmark scope/auth/coldcache/daily-capacity limitations disclosed; measurements not independently rerun. Source docs retain historical initial full-gate failures, current exactgate receipt distinguished here."
+  ],
+  "qualification": {
+    "state": "ACTUAL_EXACT_HEAD_FULL_PASS_RECORDED_CLASSIFIER_FINDING_REMAINS",
+    "receipt_path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/gate-finite-20261028/3f2722edc8586e1002993e9dabfce254d68335c7/RECEIPT.json",
+    "receipt_bytes": 1857,
+    "receipt_sha256": "2120e1e20d5433c28d3ce6176b31ce0f224d905ff8f2c44f84b6d4dbcf0c7e58",
+    "all3loosefilepins_match": true,
+    "receipt_checks_true": true,
+    "raw": {
+      "bytes": 3633,
+      "sha256": "11da54a2c80d7674711ef376391e43650f043d9a24d964473dde3b3d1a7767e1"
+    },
+    "capsule": {
+      "bytes": 1887,
+      "sha256": "f5c610429c79edb986e3141976ff1960c9a6ffa043fa963d35bd0cb4d9e73543"
+    },
+    "observed": "FULL exact3f27 start02:29:51\u201303:50:02Zexit0,HEAD_AFTERsame/dirtyno;72suitesPASS including delivery-mutants and mutation-classifier; racepackagesPASS. Hermeticity explicitly SKIPPED because no live mailbox on ENG, not live-host protection proof. Launcherfinal0clean/TMPremoved/archivewritten beforeE04:29:42.",
+    "capsule_distinction": "Capsule raw gate.log equal loose raw, .head exact3f27. Archived launcher receipt486B has archive empty, loosefinal493B has archive written; every other field equal. Recorded stages explicitly distinct, not all-member byte equality.",
+    "history": "Earlier2355 deadline/service-install failure retained in priorrecord, not relabeled by currentPASS. This review does not rerun/cancel jobs."
+  },
+  "nonblocking_cleanup": {
+    "path": "tests/__pycache__/mutation_classify.cpython-314.pyc",
+    "bytes": 1413,
+    "assessment": "Tracked generated timestamp-cache is avoidable hygiene; removal and ignore planned in stack. Does not repair current Python source predicate and is not the blocking reason. No cache code executed/imported by reviewer; do not claim suites never consult import caches."
+  },
+  "limits": [
+    "No gate/candidate import/test/provider/install/keychain/sign/merge by reviewer.",
+    "Source/gate decision is not deployment/live Runtime delivery/attention activation, actor read/acceptance or production capacity proof."
+  ]
+}

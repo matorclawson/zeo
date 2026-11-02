@@ -1,0 +1,36 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeoarchitect-SOW-17 same PR29",
+  "issued_at": "2026-11-02T04:55:31.696727+00:00",
+  "state": "SCOPED_SOCKET_FINDING_CLOSED_SOURCE_QUALIFICATION_PENDING",
+  "head": "67e38b6023aa7ac616ea400c6dd6c3eabb418cd2",
+  "base": "8eebe4556ac4ee97712592b65e3d1937894d5663",
+  "findings": [],
+  "closed_finding": "ZA29-FSMONITOR-SOCKET-TYPE-COVERAGE-01",
+  "method": "Complete exact three-path delta with gitAllowed/gitContent/type and test context statically reviewed; three full official Git blobs independently equal exact local postimages. No candidate audit/test/build/delete/gate executed.",
+  "pins": [
+    {
+      "path": "cmd/zeoaudit/council3_test.go",
+      "bytes": 33643,
+      "sha256": "4d706cd9f5b277d2ed9e3e6d1c353b90ae3ba05a10371ca0ec5f06d3816481f3",
+      "official_equal": true
+    },
+    {
+      "path": "cmd/zeoaudit/main.go",
+      "bytes": 64013,
+      "sha256": "107ed9f187acdbf9af344468e802f32e2f308dfa2ac9db1deb4c7e3eb76d003b",
+      "official_equal": true
+    },
+    {
+      "path": "scripts/mutations/zeoaudit-8.tsv",
+      "bytes": 4962,
+      "sha256": "00052e79efc1b955ef3d9565afdddc3074debd9fc891c6fbd9ceb512a75bc909",
+      "official_equal": true
+    }
+  ],
+  "assessment": [
+    "gitContent passes e.Type()&os.ModeSocket!=0 through gitAllowed and linked-worktree recursion; exact fsmonitor name returns sock,false. Regular files/empty files/directories are refused; symlinks already rejected before classifier. A .lock never inherits socket allowance because the lock classifier passes sock=false.",
+    "Old fake regular-file positive removed. NewZ22 creates actualAF_UNIX socket in short temp path, retains it after listener close, renames it to exactGitpath and assertsModeSocket before audit. Four negative variants assert named unique finding plus delete refusal/folder retained.",
+    "Mutation substitutions match new code: remove socket allowance and bypass typecheck. Both tests/mutations statically meaningful; owner reports makeverifyPASS and bothkilled but no independent returned native logs for currenthead yet."
+  ],
+  "qualification": "Exact67e3 fullgate owner-reported running; old8eebe superseded stillrunning notcancelled. No finalwholePRapprove or gatePASS transfer. Prior nested Git-content and auto-maintenance source closures retained, nativequalificationpending."
+}

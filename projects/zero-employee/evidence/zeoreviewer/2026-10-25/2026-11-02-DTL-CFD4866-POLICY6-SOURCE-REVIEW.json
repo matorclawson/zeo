@@ -1,0 +1,78 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / DT02rev5 Full27 exact15 existing RSS case",
+  "issued_at": "2026-11-02T03:52:30.106008+00:00",
+  "state": "CHANGES_REQUIRED_SCOPED_SOURCE",
+  "head": "cfd4866d4e9f41ee7a5753628504ab3c8190e4d8",
+  "tree": "37ab12e12ebebe8d551aa933ac5d3a633d47f45c",
+  "base": "2be67b10db069483e23ee6d0bba1ccdd2887a1de",
+  "method": "Independent inert six-file delta/context/tests/owner handback review and official six complete postimage equality. No candidate import/execution/gate/network-provider/conversion/install/sign/merge.",
+  "findings": [
+    {
+      "id": "DTL-RSS-LEGACY-POLICY-HOST-ALIAS-01",
+      "severity": "MEDIUM",
+      "path": "dt_library/feed_entry_receiving.py",
+      "line": 553,
+      "related_path": "dt_library/admission_evidence.py",
+      "related_line": 694,
+      "problem": "Legacy policy branch rejects Reddit only when parsed hostname equals reddit.com or www.reddit.com. Accepted URL validation permits Reddit subdomains and trailing-dot DNS spelling, so both loader and evidence matcher retain old-grant eligibility for the same provider through aliases.",
+      "static_counterexamples": [
+        "https://www.reddit.com./r/MachineLearning/new/.rss?limit=25",
+        "https://old.reddit.com/r/MachineLearning/new/.rss?limit=25"
+      ],
+      "trace": "With legacy owner configuration/policy and correctly correlated metadata/context for either URL, _url accepts https/hostname/no credentials/default port; both hostname set-membership guards are false, so neither new RSS binding nor its roster/acquisition cutoff is required. Remaining RAW/source/native/evidence checks still apply; this is a policy-selection gap, not a claim that untrusted metadata alone grants authority.",
+      "impact": "Contradicts intended no-Reddit-under-old-grant boundary and permits alias-spelled Reddit inputs to avoid new issuer policy and cutoff at the Library receiver/evidence boundary. No live request or bypass executed.",
+      "repair": "Use one shared provider-host predicate normalizing hostname case and trailing dot, matching reddit.com or dot-delimited subdomains; refuse the entire provider family in the legacy branch at loader and evidence validator. Keep new-policy exact14 URL allowlist exact; do not normalize aliases into the approved roster.",
+      "regression_expectation": "Actual receive_research_entry/FeedSourceBootstrap and valid_evidence legacy-path negatives for trailing-dot www, old.reddit.com and a generic subdomain (properly resealed old-policy fixtures); non-Reddit legacy positives and exact14 new-policy positives retained. Include cutoff case so aliases cannot regain old-policy eligibility."
+    }
+  ],
+  "accepted_portions": [
+    "Nominal owner-only binding selects exact1007B issuerSHA8d03/refans836 at loader; construction not authority.",
+    "New binding restricts configured source roster and metadata/context URLs, label, feed kind and fetched_at strictly before13NovUTC. Evidence matcher repeats exact new-policy context and current native source/rights still required.",
+    "Retained pre-cutoff items may be read after cutoff only with current actual authority; source cutoff is acquisition time, not automatic expiry.",
+    "Six-path change keeps final22 namespaces/fields, prior native conversion/currentguard seams and legacy non-Reddit branch signatures compatible."
+  ],
+  "qualification": "Owner reports focused179/lint/types75 pass; fresh cfd full original running at request. No current full terminal qualification received; old2be qualification not transferred and original not disturbed.",
+  "scope_limits": [
+    "Prior2be source agreement retained for that historical head; this is successor-specific finding.",
+    "No rights grant, real native authority, deployment or DT/producer admission inferred from synthetic tests.",
+    "Counterexamples are static code-path reasoning plus independent stdlib URL hostname decomposition only."
+  ],
+  "source_pins": [
+    {
+      "path": "dt_library/admission_evidence.py",
+      "bytes": 37792,
+      "sha256": "417a8ca226e0594a724700f6b001db7d09ad09e226aaad48acd9c90fa6774155",
+      "official_equal": true
+    },
+    {
+      "path": "dt_library/feed_entry_receiving.py",
+      "bytes": 25313,
+      "sha256": "eb3b2329fe6570ad9aa684e533b71793395dce60783f512e502fc005c3412437",
+      "official_equal": true
+    },
+    {
+      "path": "dt_library/feed_source_bootstrap.py",
+      "bytes": 7071,
+      "sha256": "df0596e3c7ef0c0215ff129b8222a010429287a6b76d62d8b7f0b23e168f4df6",
+      "official_equal": true
+    },
+    {
+      "path": "tests/test_admission_evidence.py",
+      "bytes": 32005,
+      "sha256": "1057116038a2c5ecf7a5ba91801d0024c3a430db4d3efec54bc99d0c455e8c93",
+      "official_equal": true
+    },
+    {
+      "path": "tests/test_feed_entry_receiving.py",
+      "bytes": 17333,
+      "sha256": "24ae051e71f4c8f2d9eda0566d0859e3a1290850fb7bc706e10b0a02c4da7596",
+      "official_equal": true
+    },
+    {
+      "path": "tests/test_feed_source_bootstrap.py",
+      "bytes": 11884,
+      "sha256": "65202d983054df9a75e197a89b45b25ea7a6f79f0b498156a0acbbb41fa52a7f",
+      "official_equal": true
+    }
+  ]
+}
