@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {createRequire} from 'node:module';
+import path from 'node:path';
+import {execFileSync} from 'node:child_process';
+const require=createRequire(path.join(process.cwd(),'package.json'));
+const {solveContactChain,validateSurfaceContacts}=await import(require.resolve('@sa/rigging/surface-contact'));
+const inputs=[{x:2,y:2},{x:0,y:3},{x:-2,y:2}];
+const solved=inputs.map(target=>solveContactChain({x:0,y:0},{x:2,y:0},{x:4,y:0},target));
+assert(solved.every(s=>s.lengthError<1e-10));
+const contacts=['left','right'].map((side,i)=>({side,wrist:{x:2+i*5,y:4},handRoot:{x:2+i*5,y:4},support:{x:2+i*5,y:5},handBottom:5,armBottom:4}));
+const checked=validateSurfaceContacts({left:0,right:10,y:5},contacts);
+assert.equal(checked.visualApproval,false);
+assert.throws(()=>solveContactChain({x:0,y:0},{x:2,y:0},{x:4,y:0},{x:9,y:0}),/UNREACHABLE/);
+assert.throws(()=>validateSurfaceContacts({left:0,right:10,y:5},contacts.slice(0,1)),/BOTH_HANDS/);
+const report={result:'PUBLIC_CONSUMER_PASS',source:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),publicImport:'@sa/rigging/surface-contact',maxLengthError:Math.max(...solved.map(s=>s.lengthError)),bilateralGeometry:checked.status,visualApproval:checked.visualApproval,unreachableRefused:true,oneHandRefused:true,limits:'Developer planar geometry consumer only; synthetic lengths/support, not anatomical rig binding, native six-hand render, contact occlusion, production approval, install or release.'};
+fs.writeFileSync('/Volumes/ZeoWorkCS/zeo-evidence/ducktyper/contact-contract-20261102/public-consumer.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report));

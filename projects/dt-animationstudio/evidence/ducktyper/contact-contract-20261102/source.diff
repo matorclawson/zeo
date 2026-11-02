@@ -1,0 +1,272 @@
+diff --git a/packages/rigging/package.json b/packages/rigging/package.json
+index 4fb99a12..d646be84 100644
+--- a/packages/rigging/package.json
++++ b/packages/rigging/package.json
+@@ -11,7 +11,8 @@
+     "./node": "./src/node/index.ts",
+     "./action-trajectories": "./src/action-trajectories.ts",
+     "./action-staging": "./src/action-staging.ts",
+-    "./motion-policy": "./src/motion-policy.ts"
++    "./motion-policy": "./src/motion-policy.ts",
++    "./surface-contact": "./src/surface-contact.ts"
+   },
+   "scripts": {
+     "typecheck": "tsc -p tsconfig.json --noEmit",
+diff --git a/packages/rigging/src/surface-contact.test.ts b/packages/rigging/src/surface-contact.test.ts
+new file mode 100644
+index 00000000..8a2933bb
+--- /dev/null
++++ b/packages/rigging/src/surface-contact.test.ts
+@@ -0,0 +1,120 @@
++import { it, expect } from "vitest";
++import {
++  solveContactChain,
++  validateSurfaceContacts,
++} from "@sa/rigging/surface-contact";
++it("preserves lengths for reachable two-link contact targets and refuses impossible reaches", () => {
++  for (const target of [
++    { x: 2, y: 2 },
++    { x: 0, y: 3 },
++    { x: -2, y: 2 },
++  ]) {
++    const s = solveContactChain(
++      { x: 0, y: 0 },
++      { x: 2, y: 0 },
++      { x: 4, y: 0 },
++      target,
++    );
++    expect(s.lengthError).toBeLessThan(1e-10);
++    expect(s.wrist).toEqual(target);
++    expect(
++      solveContactChain({ x: 0, y: 0 }, { x: 2, y: 0 }, { x: 4, y: 0 }, target),
++    ).toEqual(s);
++  }
++  expect(() =>
++    solveContactChain(
++      { x: 0, y: 0 },
++      { x: 2, y: 0 },
++      { x: 4, y: 0 },
++      { x: 8, y: 1 },
++    ),
++  ).toThrow("UNREACHABLE");
++});
++const fixture = () => ({
++  surface: { left: 0, right: 10, y: 5 },
++  contacts: (["left", "right"] as const).map((side, i) => ({
++    side,
++    wrist: { x: 2 + i * 5, y: 4 },
++    handRoot: { x: 2 + i * 5, y: 4 },
++    support: { x: 2 + i * 5, y: 5 },
++    handBottom: 5,
++    armBottom: 4,
++  })),
++});
++it("rejects a detached hand, hidden arm, unsupported hand and incomplete bilateral test", () => {
++  const good = fixture();
++  expect(validateSurfaceContacts(good.surface, good.contacts).status).toBe(
++    "geometry-checked",
++  );
++  const detached = fixture();
++  detached.contacts[0].handRoot.y = 3;
++  expect(() =>
++    validateSurfaceContacts(detached.surface, detached.contacts),
++  ).toThrow("WRIST_DETACHED");
++  const below = fixture();
++  below.contacts[1].armBottom = 6;
++  expect(() => validateSurfaceContacts(below.surface, below.contacts)).toThrow(
++    "ARM_BELOW",
++  );
++  const floating = fixture();
++  floating.contacts[0].handBottom = 4;
++  expect(() =>
++    validateSurfaceContacts(floating.surface, floating.contacts),
++  ).toThrow("SUPPORT");
++  expect(() =>
++    validateSurfaceContacts(good.surface, good.contacts.slice(0, 1)),
++  ).toThrow("BOTH_HANDS");
++});
++
++it("refuses finite inputs whose derived solver arithmetic overflows", () => {
++  expect(() =>
++    solveContactChain(
++      { x: 0, y: 0 },
++      { x: 1e200, y: 0 },
++      { x: 2e200, y: 0 },
++      { x: 1e200, y: 1e200 },
++    ),
++  ).toThrow("CONTACT_NONFINITE");
++  expect(() =>
++    solveContactChain(
++      { x: -1e308, y: 0 },
++      { x: 1e308, y: 0 },
++      { x: 1e308, y: 1 },
++      { x: 1, y: 1 },
++    ),
++  ).toThrow("CONTACT_NONFINITE");
++});
++it("keeps both bend branches finite, deterministic and length-preserving across a target sweep", () => {
++  for (const bend of [-1, 1] as const)
++    for (let i = 0; i <= 32; i++) {
++      const angle = (i * Math.PI) / 16;
++      const target = { x: 3 * Math.cos(angle), y: 3 * Math.sin(angle) };
++      const resolved = solveContactChain(
++        { x: 0, y: 0 },
++        { x: 2, y: 0 },
++        { x: 4, y: 0 },
++        target,
++        bend,
++      );
++      expect(resolved.lengthError).toBeLessThan(1e-10);
++      expect(Object.values(resolved.elbow).every(Number.isFinite)).toBe(true);
++    }
++});
++it("refuses invalid surfaces, nonfinite evidence and duplicate anatomical sides", () => {
++  const good = fixture();
++  expect(() =>
++    validateSurfaceContacts({ ...good.surface, left: 10 }, good.contacts),
++  ).toThrow("SURFACE_INVALID");
++  expect(() =>
++    validateSurfaceContacts(good.surface, good.contacts, NaN),
++  ).toThrow("SURFACE_INVALID");
++  good.contacts[0].wrist.x = NaN;
++  expect(() => validateSurfaceContacts(good.surface, good.contacts)).toThrow(
++    "NONFINITE",
++  );
++  const duplicate = fixture();
++  duplicate.contacts[1].side = "left";
++  expect(() =>
++    validateSurfaceContacts(duplicate.surface, duplicate.contacts),
++  ).toThrow("BOTH_HANDS");
++});
+diff --git a/packages/rigging/src/surface-contact.ts b/packages/rigging/src/surface-contact.ts
+new file mode 100644
+index 00000000..6bbf2cfd
+--- /dev/null
++++ b/packages/rigging/src/surface-contact.ts
+@@ -0,0 +1,126 @@
++/** Deterministic planar contact contract. Geometry is in native figure units.
++ * A two-link analytic IK solve is used, not a claim of implementing FABRIK.
++ */
++export type ContactPoint = { x: number; y: number };
++export function solveContactChain(
++  shoulder: ContactPoint,
++  restElbow: ContactPoint,
++  restWrist: ContactPoint,
++  target: ContactPoint,
++  bend: 1 | -1 = -1,
++) {
++  if (bend !== 1 && bend !== -1) throw Error("CONTACT_BEND_INVALID");
++  const points = [shoulder, restElbow, restWrist, target];
++  if (!points.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y)))
++    throw Error("CONTACT_NONFINITE");
++  const distance = (a: ContactPoint, b: ContactPoint) =>
++    Math.hypot(a.x - b.x, a.y - b.y);
++  const upper = distance(shoulder, restElbow),
++    fore = distance(restElbow, restWrist),
++    reach = distance(shoulder, target);
++  if (
++    ![
++      upper,
++      fore,
++      reach,
++      upper * upper,
++      fore * fore,
++      reach * reach,
++      2 * upper * reach,
++    ].every(Number.isFinite)
++  )
++    throw Error("CONTACT_NONFINITE");
++  if (
++    upper <= 0 ||
++    fore <= 0 ||
++    reach < 1e-8 ||
++    reach > upper + fore ||
++    reach < Math.abs(upper - fore)
++  )
++    throw Error("CONTACT_UNREACHABLE");
++  const denominator = 2 * upper * reach;
++  const cosine = (upper * upper + reach * reach - fore * fore) / denominator;
++  if (!Number.isFinite(cosine) || denominator <= 0)
++    throw Error("CONTACT_NONFINITE");
++  const angle =
++    Math.atan2(target.y - shoulder.y, target.x - shoulder.x) +
++    bend * Math.acos(Math.max(-1, Math.min(1, cosine)));
++  const elbow = {
++    x: shoulder.x + upper * Math.cos(angle),
++    y: shoulder.y + upper * Math.sin(angle),
++  };
++  if (![elbow.x, elbow.y].every(Number.isFinite))
++    throw Error("CONTACT_NONFINITE");
++  return {
++    shoulder,
++    elbow,
++    wrist: target,
++    lengths: [upper, fore],
++    lengthError: Math.max(
++      Math.abs(distance(shoulder, elbow) - upper),
++      Math.abs(distance(elbow, target) - fore),
++    ),
++  };
++}
++export type SurfaceContactEvidence = {
++  side: "left" | "right";
++  wrist: ContactPoint;
++  handRoot: ContactPoint;
++  support: ContactPoint;
++  armBottom: number;
++  handBottom: number;
++};
++export function validateSurfaceContacts(
++  surface: { left: number; right: number; y: number },
++  contacts: SurfaceContactEvidence[],
++  tolerance = 1e-5,
++) {
++  if (
++    !Number.isFinite(tolerance) ||
++    tolerance < 0 ||
++    ![surface.left, surface.right, surface.y].every(Number.isFinite) ||
++    surface.left >= surface.right
++  )
++    throw Error("CONTACT_SURFACE_INVALID");
++  if (
++    contacts.length !== 2 ||
++    !contacts.some((c) => c.side === "left") ||
++    !contacts.some((c) => c.side === "right")
++  )
++    throw Error("CONTACT_BOTH_HANDS_REQUIRED");
++  for (const c of contacts) {
++    if (
++      ![
++        c.wrist.x,
++        c.wrist.y,
++        c.handRoot.x,
++        c.handRoot.y,
++        c.support.x,
++        c.support.y,
++        c.armBottom,
++        c.handBottom,
++      ].every(Number.isFinite)
++    )
++      throw Error("CONTACT_NONFINITE");
++    if (
++      Math.hypot(c.wrist.x - c.handRoot.x, c.wrist.y - c.handRoot.y) > tolerance
++    )
++      throw Error("CONTACT_WRIST_DETACHED:" + c.side);
++    if (
++      c.support.x < surface.left ||
++      c.support.x > surface.right ||
++      Math.abs(c.support.y - surface.y) > tolerance ||
++      Math.abs(c.handBottom - surface.y) > tolerance
++    )
++      throw Error("CONTACT_SUPPORT_MISALIGNED:" + c.side);
++    if (c.armBottom > surface.y + tolerance)
++      throw Error("CONTACT_ARM_BELOW_SURFACE:" + c.side);
++  }
++  return {
++    status: "geometry-checked" as const,
++    contacts,
++    surface,
++    tolerance,
++    visualApproval: false,
++  };
++}
