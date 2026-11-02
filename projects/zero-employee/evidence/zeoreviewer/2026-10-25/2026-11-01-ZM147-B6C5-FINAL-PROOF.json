@@ -1,0 +1,180 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeomessenger-SOW-28",
+  "issued_at": "2026-11-01T22:09:41.538946+00:00",
+  "scope": "Whole ordinary PR147 exact source and supplied qualification review; no candidate execution",
+  "repo": "rodriveracom/zeomessenger",
+  "repo_id": 1411750493,
+  "pr": 147,
+  "head": "b6c51e9b7a549880ca755887bfcfcbe1bdbbe760",
+  "tree": "11c50e5a1693537cbd624425524967b8490e29d3",
+  "base": "d1a524d8be90b609fc1a921193c06e0a86a25590",
+  "official_api_state": "open ready exact head",
+  "official_changed_blobs": [
+    {
+      "path": "Makefile",
+      "blob": "d3ed7abdb3b12c740ada4f9df1ac4cc4696117b3"
+    },
+    {
+      "path": "cmd/zmsg-codex-wake/stall_test.go",
+      "blob": "cdcaccdaa16e65258e2ed7692c7e2637f2d64257"
+    },
+    {
+      "path": "cmd/zmsgd/record.go",
+      "blob": "f71474c2a19e0300f93b36ee44c6d2b51ef282f4"
+    },
+    {
+      "path": "cmd/zmsgd/record_test.go",
+      "blob": "e29f486d83c8a0e46d688859d984be612753ac25"
+    }
+  ],
+  "disposition": "APPROVE",
+  "blocking_findings": [],
+  "source_analysis": [
+    "Makefile retains -race, pipefail and all package tests; changes per-package timeout from Go default10m to explicit30m. Outer finite gate unchanged.",
+    "recordFetch captures recorderSock once before constructing transport and passes immutable string to recordDial. Default net.Dial unix socket and unreachable error wrapping remain equal. Production flag is immutable after startup; transport compression, deadlines, redirects and cleanup unchanged.",
+    "New record test coordinates entered/gate/got/done to check captured socket argument. It replaces recordDial, so cannot detect returning flag read to the default dial implementation; no such regression-kill claim.",
+    "Stall-clock test increases stallAfter1s to6s while runUntil remains30s; continuous restored urgent news, STALLED and at least2accepted wakes remain required. First-clock preservation in main.go independently read. Scheduling-dependent test is not a deterministic clock proof or empirical mutant kill.",
+    "Unreadable-rollout test removes once after actual outage/p0send, awaits actual unreadable-rollout log, then retains600ms wrong-close observation and no-recovery assertions."
+  ],
+  "nonblocking_note": "stall_test.go assertion comment still says within5s; runUntil is30s. Correct in routine follow-up.",
+  "qualification": {
+    "receipt": {
+      "schema": "zeomessenger.gate-receipt/v1",
+      "head": "b6c51e9b7a549880ca755887bfcfcbe1bdbbe760",
+      "tree": "11c50e5a1693537cbd624425524967b8490e29d3",
+      "branch": "zeomessenger/go-test-timeout-20261101",
+      "bundle_sha256": "35d2777e54ccf083195ac130e2429c15852fb7b85e77ce5c42f5f936e4c78502",
+      "worker_eng_gate_sha256": "48838ab3e0e81e9fa04938336fe8adf014d15fa0d20ec8a7a7b32e8ef1448f2d",
+      "controller": {
+        "gate-bounded.py": "83a9b834...",
+        "gate-watchdog.py": "b8992a54..."
+      },
+      "launcher": {
+        "start": "2026-11-01T20:46:21Z",
+        "end": "2026-11-01T22:03:16Z",
+        "deadline": "2026-11-01T22:46:17Z",
+        "stop_at": "2026-11-01T22:40:47Z",
+        "limits": {
+          "rss_mib": 12288,
+          "log_bytes": 1048576,
+          "disk_mib": 1024,
+          "cache_growth_mib": 2048
+        },
+        "peak": {
+          "rss_mib": 8128,
+          "log_bytes": 2975,
+          "disk_mib": 54,
+          "cache_growth_mib": 80
+        },
+        "reason": "",
+        "gate_exit": 0,
+        "drain": "clean",
+        "cleanup": "tmp removed",
+        "archive": "written",
+        "final_exit": 0,
+        "past_deadline": false
+      },
+      "mode": "FULL",
+      "checks": {
+        "launcher_final_exit_0": true,
+        "gate_exit_0": true,
+        "drain_clean": true,
+        "cleanup_tmp_removed": true,
+        "launcher_done_present": true,
+        "watchdog_not_fired": true,
+        "not_past_deadline": true,
+        "archive_written": true,
+        "log_head_after_equals_sha": true,
+        "log_dirty_no": true,
+        "log_exit_0": true,
+        "gate_log_within_cap": true,
+        "evidence_present": true,
+        "log_all_gates_passed": true
+      },
+      "files": {
+        "launcher-receipt.json": {
+          "bytes": 491,
+          "sha256": "5913cea3a306319d8c5348f2f60b5c11113ff676d42510d230628aabfa719f84"
+        },
+        "evidence.tgz": {
+          "bytes": 1848,
+          "sha256": "c1b33fdbb6c78c55e08f0b426fc1a488cc6a0c32512b65922b9a015b80be9199"
+        },
+        "gate.log": {
+          "bytes": 3432,
+          "sha256": "dfad9b7c340520c97471f017da45a286dfc8fc3edbfd93880162d0ba66f52d5a"
+        }
+      },
+      "result": "PASS"
+    },
+    "pins": [
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/gate-finite-20261028/b6c51e9b7a549880ca755887bfcfcbe1bdbbe760/RECEIPT.json",
+        "bytes": 1850,
+        "sha256": "3a3ad84785830a8fb30ea457cd62dc5b6097964843646e2f184f88c419433383"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/gate-finite-20261028/b6c51e9b7a549880ca755887bfcfcbe1bdbbe760/OUTER-RECEIPT.json",
+        "bytes": 613,
+        "sha256": "df8e478c8a73f72551a7b128e9ec9d3f4ac486585a82147cfecd0ea0a513bbc8"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/gate-finite-20261028/b6c51e9b7a549880ca755887bfcfcbe1bdbbe760/TIMING.json",
+        "bytes": 141,
+        "sha256": "6c6ddc3758c756e9ca4d6ddeffffea8a00d9cd484b136fe6a5801b647d5a5f05"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/gate-finite-20261028/b6c51e9b7a549880ca755887bfcfcbe1bdbbe760/launcher-receipt.json",
+        "bytes": 491,
+        "sha256": "5913cea3a306319d8c5348f2f60b5c11113ff676d42510d230628aabfa719f84"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/gate-finite-20261028/b6c51e9b7a549880ca755887bfcfcbe1bdbbe760/gate.log",
+        "bytes": 3432,
+        "sha256": "dfad9b7c340520c97471f017da45a286dfc8fc3edbfd93880162d0ba66f52d5a"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/gate-finite-20261028/b6c51e9b7a549880ca755887bfcfcbe1bdbbe760/evidence.tgz",
+        "bytes": 1848,
+        "sha256": "c1b33fdbb6c78c55e08f0b426fc1a488cc6a0c32512b65922b9a015b80be9199"
+      }
+    ],
+    "archive_gate_log_equal": true,
+    "archive_head_equal": true,
+    "archive_launcher_receipt": {
+      "start": "2026-11-01T20:46:21Z",
+      "deadline": "2026-11-01T22:46:17Z",
+      "stop_at": "2026-11-01T22:40:47Z",
+      "limits": {
+        "rss_mib": 12288,
+        "log_bytes": 1048576,
+        "disk_mib": 1024,
+        "cache_growth_mib": 2048
+      },
+      "peak": {
+        "rss_mib": 8128,
+        "log_bytes": 2975,
+        "disk_mib": 54,
+        "cache_growth_mib": 80
+      },
+      "reason": "",
+      "gate_exit": 0,
+      "drain": "clean",
+      "cleanup": "tmp removed",
+      "archive": "",
+      "final_exit": 0,
+      "past_deadline": false,
+      "end": "2026-11-01T22:03:16Z"
+    },
+    "archive_launcher_note": "Archive includes earlier launcher receipt snapshot (484B); standalone terminal launcher receipt491B is pinned separately. No equality assertion for these different snapshots.",
+    "observed": "Full raw gate read: Go race packages PASS,69 shell suites PASS, exact HEAD_AFTER, clean source before/after, all14receiptchecks true, final0/drainclean/TMPremoved/archivewritten22:03:16 beforedeadline22:46:17.",
+    "limits": [
+      "Hermetic guard explicitly skipped because host has no live mailbox; no live-mailbox protection execution proof.",
+      "Owner reports10-copy final stress/families/whole package passes; not independently located/pinned final stress logs. t-un-old and t-un-new logs inspected are earlier failing series and are not the final6s success evidence.",
+      "Owner reports prior gate race at1bbc6f05; parallel old/new probes did not reproduce it. No reproduced-race or new-test-mutant claim.",
+      "No candidate tests, builds, imports, gates or live service operations executed by reviewer."
+    ]
+  },
+  "publication": "Local review branch only; Ledger add-only carry requested, GitHub report publication unverified",
+  "next": "Owner and existing Council/Architect route consumes exact-head verdict; no signature or merge performed"
+}

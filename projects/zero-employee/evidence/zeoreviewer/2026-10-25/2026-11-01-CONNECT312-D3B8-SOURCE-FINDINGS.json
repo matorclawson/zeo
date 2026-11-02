@@ -1,0 +1,225 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeoconnect-seat-SOW-19",
+  "cutoff": "2026-11-01T22:42:21.103586+00:00",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 312,
+  "head": "d3b8007faf22845c00bc9f8f839c2b5171fb9bbd",
+  "tree": "504f8be32d65cbd3fa88f1459acf01c6cb68ee64",
+  "base": "2662b527952f75985ad8289dc74b3e0eb6254f49",
+  "disposition": "REQUEST_CHANGES",
+  "findings": [
+    {
+      "id": "CONNECT312-PUBLISH-API-VERSION-DRIFT-01",
+      "severity": "medium",
+      "path": "app/connectors/meta_threads.py",
+      "line": 700,
+      "related_lines": [
+        289,
+        507,
+        715,
+        735
+      ],
+      "text": "Publish preview names ContainerRecord.api_version from the stored create row, but _publish compares only account/revision and then ThreadsGateway.publish constructs the client with current gateway._api_version. Create a container under v1.0, restart/reconfigure gateway to v2.0, then preview/approve publishing that creation_execution_id: preview says APIv1.0 while network dispatch usesv2.0. Neither revisionthreads.post@1 nor the request body changes when this config changes. The approved version and dispatched version can disagree; the create-row API pin is currently descriptive only.",
+      "acceptance": "Before recording a publish attempt or entering custody, refuse if the gateway API version differs from the create record (or dispatch through a deliberately pinned version that exactlymatches the preview). Add a meaningful createv1\u2192gatewayv2\u2192publish control asserting no publish request/no consumed publish generation on refusal, plus a matching-version positive. Cover approval before configdrift as well; no liveprovider call required.",
+      "evidence": "Static exactd3b8007 source trace: publish_preview289 usesrecord.api_version; _publish700checksaccount thenattempts; gateway_run507 usesconfiguredversion. No candidateexecution or empiricalproviderreproduction claimed."
+    }
+  ],
+  "source": {
+    "official_files": 44,
+    "identity": "All44officialchangedblobids equal inertbareclone ofowner suppliedfullgate source.bundle. FourCouncilcachedcopies actuallyread byteequal exactGit(meta_threads,publishing_steps,threads_enrollment,migration). No codeexecution/import.",
+    "coverage": "Newtransport/gateway/create/publish/status/reconciler, full durableSQL/SQLitetwin, enrollmentandintakewiring, memberapprovalhook, composition, schema/config/provider/UI, vendoring/buildconfiguration andselectedbehavior/PGconcurrencycontrols inspected. This findingisconcrete; no claimofexhaustivetestlinecoverage.",
+    "positive": [
+      "D1 uniquecontainer/generationattempt andperexecution/outcome indexes, appendedattemptbeforeprovider, tenantbounddefinerfunctions/RLS/insertselectonly andkepttriggers inspected. Refusedoutcome advancesgeneration; unknown/published retainsit. PGtwo-real-sessions test explicitlyholdsAinsert andassertsBblocked thenrecorded/taken.",
+      "D2 callbackoutcome handledoutsidecustody, posthandoffunstructured/writeunknown leavesattempted/no resend; definiteproviderstructuredrefusalonly safe; outcome-writefailure retried/logged butprovideranswerstands.",
+      "D3 createattemptstorescaption/hash/account/API beforecall, publishpreviewstoredrow ratherthanrequest; account/revision checks present. APIversiondrift isremainingfinding.",
+      "D4 Threads500charrequest andwholepreviewrefusal nottruncation; Membershared6000cap mergedfromreviewed311 retainsstricterThreads2000localcap.",
+      "D5 hosthttpsgraph.threads.net/443onlyBearer headerinjection beforehanded_off, noredirect/retry/envproxy, noURLtokenfallback. Credential/identity/enrollmentvalidatedsealedthreefields; pin-lock/reconcile/newlivebeforerevoke patterns retained.",
+      "Reviewedvendored7closurehashes+license matchpins. Namespace-importidentitytests andhatchforceinclude inspected; no vendoredbehaviorchange assumed. Ownerallowableoperations/batchELIGIBLE notwidened; APIversionunset preventscalls."
+    ]
+  },
+  "qualification": {
+    "full_driver": {
+      "mode": "full",
+      "all_controls_passed": true,
+      "source_head": "d3b8007faf22845c00bc9f8f839c2b5171fb9bbd",
+      "source_tree": "504f8be32d65cbd3fa88f1459acf01c6cb68ee64",
+      "steps": [
+        {
+          "name": "clone-full-offline",
+          "exit": 0,
+          "ended_epoch": 1793572233.3094962
+        },
+        {
+          "name": "checkout-exact",
+          "exit": 0,
+          "ended_epoch": 1793572233.6704059
+        },
+        {
+          "name": "git-metadata",
+          "exit": 0,
+          "ended_epoch": 1793572233.782272
+        },
+        {
+          "name": "git-metadata",
+          "exit": 0,
+          "ended_epoch": 1793572233.819854
+        },
+        {
+          "name": "git-metadata",
+          "exit": 0,
+          "ended_epoch": 1793572233.987821
+        },
+        {
+          "name": "locked-offline-materialisation",
+          "exit": 0,
+          "ended_epoch": 1793572237.626828
+        },
+        {
+          "name": "git-metadata",
+          "exit": 0,
+          "ended_epoch": 1793572237.648257
+        },
+        {
+          "name": "git-metadata",
+          "exit": 0,
+          "ended_epoch": 1793572237.6866062
+        },
+        {
+          "name": "unchanged-full-make-verify",
+          "exit": 0,
+          "ended_epoch": 1793572603.867736
+        },
+        {
+          "name": "git-metadata",
+          "exit": 0,
+          "ended_epoch": 1793572603.886066
+        },
+        {
+          "name": "git-metadata",
+          "exit": 0,
+          "ended_epoch": 1793572603.9098802
+        },
+        {
+          "name": "git-metadata",
+          "exit": 0,
+          "ended_epoch": 1793572603.9435341
+        }
+      ],
+      "installed": false,
+      "production_effect": false,
+      "head_after": "d3b8007faf22845c00bc9f8f839c2b5171fb9bbd",
+      "tree_after": "504f8be32d65cbd3fa88f1459acf01c6cb68ee64",
+      "dirty_after": "",
+      "ended_epoch": 1793572603.943583
+    },
+    "full_launcher": {
+      "start": "2026-11-01T22:30:32Z",
+      "deadline": "2026-11-01T23:00:32Z",
+      "stop_at": "2026-11-01T22:57:02Z",
+      "limits": {
+        "rss_mib": 12288,
+        "log_bytes": 16777216,
+        "disk_mib": 8192,
+        "cache_growth_mib": 4096
+      },
+      "peak": {
+        "rss_mib": 2022,
+        "log_bytes": 0,
+        "disk_mib": 1170,
+        "cache_growth_mib": 483
+      },
+      "reason": "",
+      "gate_exit": 0,
+      "drain": "clean",
+      "cleanup": "tmp removed",
+      "archive": "written",
+      "final_exit": 0,
+      "past_deadline": false,
+      "end": "2026-11-01T22:36:48Z"
+    },
+    "qual_launcher": {
+      "start": "2026-11-01T22:19:35Z",
+      "deadline": "2026-11-01T22:49:35Z",
+      "stop_at": "2026-11-01T22:46:05Z",
+      "limits": {
+        "rss_mib": 12288,
+        "log_bytes": 16777216,
+        "disk_mib": 8192,
+        "cache_growth_mib": 4096
+      },
+      "peak": {
+        "rss_mib": 407,
+        "log_bytes": 0,
+        "disk_mib": 873,
+        "cache_growth_mib": 279
+      },
+      "reason": "",
+      "gate_exit": 0,
+      "drain": "clean",
+      "cleanup": "tmp removed",
+      "archive": "written",
+      "final_exit": 0,
+      "past_deadline": false,
+      "end": "2026-11-01T22:22:17Z"
+    },
+    "observed": "Exactd3fullraw441894B:7233PASS/881PGskips/506warnings,deployselftestPASS,driverexactHEAD/tree/clean_after,allsteps0,final0/drainclean/TMPremoved/archivewritten.12availablefullcapsulemembers equal originals. Qualify2a9662eeraw9179B+venue/qualificationJSONread:PG17880testsPASS,socketGoexit0,sourceunchanged;13availablecapsulemembers equal. No wholecurrentPGtest executionclaim.",
+    "migration": "Exactf5f7ed7aSQL hashmatchescommittedreceipt; 2a..d3migration/appdurablesteps unchanged. PostgreSQLtestfile differsonlydocstring; main310/311previewchanges separatelyreviewed. Currentfullreceipt includesreceipt/docupdates, notPGtests execution.",
+    "limits": "No productionmigrationapply/activation/Meta/provider/browser call. Actualtokenpermission/APIversion/providerBearercompatibility andcontainerlifetimeremainownerquestions; they do notestablishthisstageaslive."
+  },
+  "pins": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-ms1i-d3b8007f/driver-receipt.json",
+      "bytes": 1653,
+      "sha256": "995b1ee25d327483ab77b3620e154e9ce3badaf0aba263d7091f2c1578a1da50"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-ms1i-d3b8007f/launcher-receipt.json",
+      "bytes": 492,
+      "sha256": "34fc31ef1a669b0c38e0d26fedab87e1d3e7229e38151eedebe7f6871007ce4b"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-ms1i-d3b8007f/launcher.out",
+      "bytes": 441894,
+      "sha256": "2279158d18d63a6fb6a90593892ff54f4235ae1e279cee3d3a5b77d3c348e580"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-ms1i-d3b8007f/return.tar.gz",
+      "bytes": 30797,
+      "sha256": "bf9ed3f42f7b545bee9e95d57b88b4a787bbc39bc4d09d22795618a49f52e7a1"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-ms1s-2a9662ee/driver-receipt.json",
+      "bytes": 29231,
+      "sha256": "e6fae05fb43961b1b34e9174036f605a455c55bd967ae9989cecd9d5782ae329"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-ms1s-2a9662ee/launcher-receipt.json",
+      "bytes": 490,
+      "sha256": "ad72d774142bd22c32e69b2ed148ad529c120529c386b575a6e2d8f063b31967"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-ms1s-2a9662ee/launcher.out",
+      "bytes": 9179,
+      "sha256": "6b2e872f5d588600df4f48dcae18d27e69c637b5adbe02740eda14766037171b"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-ms1s-2a9662ee/return.tar.gz",
+      "bytes": 66732,
+      "sha256": "7186c23b32c7a6a44d5d7c4d50cc94a7aa81262476366dfc16ad35207cb12e79"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-ms1s-2a9662ee/q/venue-result.json",
+      "bytes": 25316,
+      "sha256": "7b075bf46c8e32166cf0cea8b298b50f2e977f3d684304ec61b8ad9df9d891cd"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-ms1s-2a9662ee/q/qualification.json",
+      "bytes": 565,
+      "sha256": "bf9747ae6202f4b2e24fdcafaf61b11f3290558502689d910e8805e682910606"
+    }
+  ],
+  "publication": "Localbranch;Ledgeradd-onlycarry/existingCouncilrelayrequested,reportURLunverified",
+  "next": "OwnerrepairsAPIpinandreturnsexactsuccessor/scopedbehaviorcontrolswithnormalqualification throughsamecase. No newCouncilround/duplicategate.",
+  "continuation": "OwnerMessengerreturn;no reviewerjob/timer"
+}
