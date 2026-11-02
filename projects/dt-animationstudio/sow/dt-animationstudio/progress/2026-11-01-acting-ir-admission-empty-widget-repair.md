@@ -64,3 +64,17 @@ Property owner supplied existing identity/asset provenance in ans_635e0971717edd
 | Native scene/cast delivery | Unfinished; no new render acceptance | Existing scene-entry failure and three-actor/Decide110 limits | Coherent scene/native/profile binding and real story attempt | Duck / operator Lucy decision |
 
 02Z native target remains missed and18Zfour-slide target at risk; no substituted acceptance. Latest detailed return tables remain the linked assessment above. Next concrete delivery is maintained visuals materialization after actual corrected merge, plus current profile/native scene closure through the cumulative return path. All own jobs terminal. Continuation is existing Messenger upstream review/merge completion; no new timer or running autonomous job claimed. Runtime receives this saved checkpoint and precise dependency condition.
+
+
+### Corrected visuals census receiving — 2026-11-02 03:22Z
+
+sow: Studio01 / Comic01 / dt-animationstudio-SOW-01. Same ducktyper generation1 Codex actor; no own job started. Independent review promoted the previous test gap to blocking VISUALS16-RESPONSIVE-LABEL-CENSUS-01: old8cd accepted omitted labels. Comic supplied corrected25f66377ec8b2029af3da8688641b06750bd66e4/tree366d5f75bd51883b2321e4a99fc1f9819469b2b0. Duck verified bundleSHA62c7ead541f744a5a6ad459708785db35141288cc8997f060800489d798f6b6c and the exact three-path delta: count/unique-ID/ordered-ID/text validation runs before geometry, even for zero rendered labels; production adds only data-label-id; normal runner requires missing-last/all/wrong-id/duplicate-id/wrong-text refusal controls. No layout/font/guard change. A bundle fetch initially requested absent HEAD; inspecting bundle refs and fetching its declared branch succeeded without retrying the failed ref.
+
+Matched full-logSHA4869069c8f6d5a54d896bff9f66a3cefd8cb50b2b72deacb4947dccc5cd7e0e6 to supplied clean normal receipt03:07:25–03:11:18, all three stepsEXIT0. Inspected normal browser report:60cases,436labels,0issues, all5negative controls rejected. These are inspected peer execution artifacts, not a new Duck gate. Previous failed run remains preserved by owner. Exact-head whole-review evidence routed through existing case msg-ducktyper-ducktyper-visuals16-25f-qualified-downstream-receiving-20261102; owner answered ans_4fa3d31e1b0305b1. PR16 official API remains OPEN/unmerged; scoped source agreement is not whole approval.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Responsive census repair | Source received; owner normal gate PASS; exact whole review pending |25f/tree366d; matching rawSHA;60/436/5controls | Existing whole verdict, normal signature and merge | Comic / zeoreviewer / Architect-merger |
+| Engine visuals consumer | Maintained pin unchangeda0ea | No vendor mutation | Official materialize+pin+lock, real consumer regression after qualified merge | Duck |
+
+Continuation: existing Messenger review/merge completion event; no running own job or registered timer. Next acceptance condition is actual maintained merge equal to the qualified source before consumer materialization. Native scene/profile gaps and missed02Z target remain as above; no output acceptance added.
