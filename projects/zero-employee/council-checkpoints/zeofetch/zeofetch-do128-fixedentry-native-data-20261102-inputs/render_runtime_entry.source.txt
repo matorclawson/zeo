@@ -1,0 +1,50 @@
+def render_runtime_entry(interpreter: Path, package_root: Path) -> bytes:
+    """Render an installation artifact; this performs no installation or adoption.
+
+    Root must separately qualify and pin the actual interpreter/native closure,
+    this exact resulting executable, package and private operational adoption.
+    No guessed interpreter or generated production executable is held here.
+    """
+    p, root = str(interpreter), str(package_root)
+    if (
+        not interpreter.is_absolute()
+        or not package_root.is_absolute()
+        or (
+            str(Path(p)) != p
+            or str(Path(root)) != root
+            or any(c.isspace() or ord(c) < 33 for c in p)
+            or ".." in interpreter.parts
+            or ".." in package_root.parts
+            or "\x00" in root
+            or "\n" in root
+            or "\r" in root
+            or len(p.encode()) > 1024
+            or len(root.encode()) > 4096
+        )
+    ):
+        raise Held("public-entry-owner-path")
+    # -IS is one kernel shebang argument: isolated interpreter, no site hooks.
+    # Arm originalE before any application import or blocking permit read.
+    script = f"""#!{p} -IS
+import math, os, signal, sys, time
+if (len(sys.argv) != 4 or sys.argv[1:3] !=
+        ["--runtime-public-job-v1", "--deadline-epoch"]):
+    raise SystemExit(2)
+try:
+    deadline = float(sys.argv[3])
+    remaining = deadline - time.time()
+    if not math.isfinite(deadline) or remaining <= 0:
+        raise SystemExit(124)
+    signal.signal(signal.SIGALRM, lambda *_: os._exit(124))
+    armed = signal.getitimer(signal.ITIMER_REAL)[0]
+    if armed > 0:
+        remaining = min(remaining, armed)
+    signal.setitimer(signal.ITIMER_REAL, remaining)
+    sys.path.append({root!r})
+    from zeofetch.acquisition.public_authority import runtime_public_job_main
+    runtime_public_job_main(sys.argv[1:])
+except Exception:
+    sys.stderr.write("dt-fetch-public: refused-or-unknown\\n")
+    raise SystemExit(2)
+"""
+    return script.encode()
