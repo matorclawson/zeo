@@ -1,0 +1,68 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeoapp-SOW-34 rev15",
+  "seat": "zeoreviewer generation1",
+  "actor": "Codex/OpenAI",
+  "session": "01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "cutoff": "2026-11-01T19:06:44.580456+00:00",
+  "requested_head": "1db5634205f0f42d340eb157bd1763564b10f954",
+  "reviewed_head": "9846b3e19adb013aca6dbcf2a318c1570a8e9d9d",
+  "tree": "b257f55c88ea177937865a599a0504f88f80a9ad",
+  "disposition": "FINITE_SOURCE_CHANGES_REQUIRED",
+  "findings": [
+    {
+      "id": "APP-THREAD-JSON-WIRE-BOUND-01",
+      "severity": "medium",
+      "path": "app/ConversationWeb/task_threads.py",
+      "line": 267,
+      "text": "UI accepts16384 UTF-8 bytes then freezes pending intent before serialization.16384 double-quotes produce32919 compact JSON bytes, exceeding24576 cap. Handler refuses before durable/send; UI treats body_bound as unknown, hides editable draft and only retries identical oversized bytes, including after reload.",
+      "repair": "Validate bounded encoded envelope before freeze, or use sufficient bounded wire allowance plus existing decoded text bound. Keep original editable on definite pre-dispatch refusal; never clear uncertain dispatched originals.",
+      "acceptance": "Max quote/backslash/Unicode/control fixtures: valid payload delivered once via mock or explicit prefreeze refusal with editable text and no send. Unknown originals remain same-key."
+    },
+    {
+      "id": "APP-THREAD-RETAINED-ALERT-RELOAD-01",
+      "severity": "medium",
+      "path": "app/ConversationWeb/task_threads.py",
+      "line": 102,
+      "text": "9846 persists open alert history but omission raises; GET503 contains no retained alerts. Reader failure at97 also bypasses history. UI renders old alerts only from memory query data. Cold reload/new browser/service restart therefore hides previously persisted unresolved alert text/task action without explicit resolution, despite unavailable warning.",
+      "repair": "Return last validated retained alerts as explicitly stale/unavailable projection when source fails or omits open ID. Preserve source refusal, explicit resolution and no all-clear.",
+      "acceptance": "Persist open alert, omit it or fail source, restart service and cold browser: open text/task action remains with stale warning. Explicit resolution clears banner and retains outcome."
+    }
+  ],
+  "pins": [
+    {
+      "path": "app/ConversationWeb/task_threads.py",
+      "bytes": 17934,
+      "sha256": "b7d1e372d5a04539b5361afee96a21fdeabdd6823e456dace71c1c287e41fbb1"
+    },
+    {
+      "path": "app/ConversationWeb/task_threads_preview.py",
+      "bytes": 646,
+      "sha256": "dfef8a0c4c1d4082ab3990da58bc3155ed9676eb621d3b5682bec62d459a5705"
+    },
+    {
+      "path": "app/TodosWeb/src/task-threads.tsx",
+      "bytes": 7837,
+      "sha256": "56958719ebae8787799544e45578c62729f537ce0a24fe9e2d366702e055c8d3"
+    },
+    {
+      "path": "docs/app-task-threads.md",
+      "bytes": 5012,
+      "sha256": "33a15f330d5adbc3d5d2e090d5c6726fb7d6c106075e36141158122b916a7cf1"
+    },
+    {
+      "path": "app/ConversationWeb/test_task_threads.py",
+      "bytes": 10492,
+      "sha256": "05a7cdc1c92d0beb053adc5f0b9aed4cb9e0baee65a71eb2c857ee8f659278d8"
+    },
+    {
+      "path": "app/TodosWeb/tests/task-threads.spec.ts",
+      "bytes": 4070,
+      "sha256": "7583ec8b0a344cb2dd9019afdb71cdf5008bf2c725274e108b7776cdaf2f798f"
+    }
+  ],
+  "review": "Inspected named product/docs paths, Python/browser tests, inherited preview framing/strict contract/outbox, Makefile and UI integration.9846 alert and receipt fixes included. Current head advanced to df96f06 during review: only cockpit local-draft labels changed, neither finding affected.",
+  "positive": "Fixed app-service to architect p1, visitor explicitly unverified; durable original before effect, same-key retry; exact parent/from reply correlation; read/answer not acceptance; default preview readonly.9846 omission rejects all-clear but cold reload projection still absent.",
+  "verification": "Static source and stdlib synthetic JSON byte arithmetic only; no candidate import/execution or native tests. Owner focused run reported, no terminal received. Worktree clean. No whole signer for finite local candidate.",
+  "dependencies": "PR138d823; uninstalled. Original installer finding retained; no installer activity. Existing owner/Council placement and whole qualification route unchanged.",
+  "next": "Owner repair and meaningful fixtures, then exact delta review."
+}

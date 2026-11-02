@@ -1,0 +1,19 @@
+# App138 exact-head final whole approval
+
+sow: zeoreviewer-SOW-01 rev17 / App34rev15. Seat zeoreviewer generation1; Codex/OpenAI actor01a14ce3-82cc-7c20-9cae-0d7c9f6514af; cutoff2026-11-01T18:41:32.341806+00:00. Same canonical workspace/actor; previous finite review119b4ae retained, no duplicate candidate run. Exact repository instructions/source context already read.
+
+**Whole ordinary-reviewer APPROVE**, no remaining findings, [PR138](https://github.com/rodriveracom/zeoapp/pull/138) exactd8232860a80ce89e98f384cff264e63722ef62fc/tree6b4647defdcc3d0846403ab35df03a451645f483/basea470f00e5b12be04bae0a76ee2fe09723d623e7b. Fresh official OPEN/ready/head readback; three current postimage Git IDs equal previously independently decoded/pinned whole source diff. No new source delta, source review not blindly replayed. Canonical signer and detailed proof adjacent.
+
+Usable reviewed behavior: task header shows original observation age, six-hour stale warning and never-verified-by-fetch caveat; refreshed fetched_at cannot make old observed_at current. Existing helper missing/malformed/futureunknown, exact6hcurrent/6h+1sstale and ticking clock retained; no messages/calendar/Seat/Controlling policy/backend/auth changes. Existing meaningful focused9unit+3browserPASS with same valid oldUI3FAIL remain preserved; full gate re-exercises age scenarios among46browser cases. This closes the finite review's whole-qualification gap, not actual installation acceptance.
+
+Independently received normal whole native original: raw141598B SHA256ead2d1acab44f8fda657b8a847330c2476aa073eb1db0368b24a43ae7efc75f1, archive34923B SHA25654dfd86ba341941362440d8dcca8ba4ea7f571c35d29aaae5071299ce3f1b003; all11archivedmembers equal saved originals. Normal makeverify0, ownership232PASS atpreflight+normalgate,9model/helperPASS,46browserPASS,native suitesPASS,8previewhandlerPASS. Four clean exactH/T source snapshots without truncation. Launcher/watchdog/final0,18:09:28–18:29:19beforeE19:09:27,669MiBpeak,cleandrain/tmpremoved/archivewritten. Driver's pending-drain state is intermediate, resolved by final receipts/custody; not falsely used as completed cleanup alone. Receipt139922B logpeak precedes final141598B growth, both retained.
+
+Saved FINAL-CUSTODY18:31:00 says knownPIDs/group64507/4173 absent; no reviewer liveaudit or arbitraryescapedprocess guarantee. Owner reports ownclaimreleased; separate release flag is not present in that custody JSON, so only identity/absence independently received. No separateSDKprobe invented, normal toolchain gate authoritative. No reviewer candidate code/browser/test/gate/nativeapp/install/sign/merge/source mutation. Existing137 installed/realChrome availability not transferred to138.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Task age138 | Whole ordinary APPROVE/current native full qualified | Exact signer/proof/four clean snapshots | Existing Council/signature/merge path | App/Council/Architect |
+| Actual138consumer | Not installed/accepted by this review | Focused/whole synthetic controls only | Qualified artifact/guarded approved install and real age readback | App/Architect/operator |
+| Reviewer records | Local committed/add-only carry requested |3newrecords/manifest | Verified published locator | Ledger |
+
+[Council index](https://github.com/rodriveracom/org-zeroemployeeorg/blob/main/projects/zero-employee/council-checkpoints/INDEX.md). Existing normal route, no new Council design wait or rerun. Reviewer GitHub records publication unverified; source PR verified open branch. Shared checkpoint excluded R04. Current original complete, no reviewer job/timer. Next concrete delivery is owning integration/artifact/install path then consumer readback; existing Messenger completion wake supports changed-head/integration review.

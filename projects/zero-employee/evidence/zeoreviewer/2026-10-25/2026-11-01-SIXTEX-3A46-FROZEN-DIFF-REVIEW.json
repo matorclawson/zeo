@@ -1,0 +1,41 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / Studio01 / charter-backed initial Brandedimage SOW",
+  "cutoff": "2026-11-01T18:08:32.697297+00:00",
+  "case": "existing shared equation contribution; reuse owning finding IDs, no Council copy/round",
+  "diff": {
+    "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/sixtex3a46/candidate.diff",
+    "bytes": 12646,
+    "sha256": "3a46b37f3dc54b9b7151b7fed0b758249c9e465a916c4050181c78b8f0b03339",
+    "base": "2e18dd63664442737a83b3106d378ca0ad683360"
+  },
+  "decision": "SCOPED_SOURCE_CHANGES_REQUIRED at frozen diff3a46, coalesced with existing owning review",
+  "findings": [
+    {
+      "id": "SIXTEX-SEGMENT-SOURCE-BINDING-01",
+      "severity": "medium",
+      "path": "packages/image/src/renderer/EquationCard.tsx",
+      "line": 28,
+      "text": "validateEquationCard parses texRaw and each segments entry independently; EquationCard paints only segments. Both x=1 raw and x=2 segment can parse, so sourceId/raw validation is not a binding to rendered expression. Require source-derived ordered segments/offsets and closed allowed alignment removals; reject substitutions/reorder/omissions with exact raw positives. This is a static control-flow witness, owner actual parser reproduction reported separately."
+    },
+    {
+      "id": "SIXTEX-REQUIRED-LABEL-FONT-01",
+      "severity": "medium",
+      "path": "packages/image/src/renderer/entry.tsx",
+      "line": 247,
+      "text": "faces filter matches KaTeX or fixed Routed Gothic, but only existence of any KaTeX face is required. brand.labelFamily is used for address text without requiring that exact face declared and successfully loaded. Thus no matching label face can fall back while math readiness succeeds. Resolve required label family from props, require its declaration/load, with missing/failed-label negatives and actual configured positive. Source-only; no font payload or metrics inspected."
+    },
+    {
+      "id": "SIXTEX-PAINT-CONTAINMENT-01",
+      "severity": "medium",
+      "path": "packages/image/src/renderer/playwrightRenderer.ts",
+      "line": 298,
+      "text": "Walker examines SHOW_TEXT only inside .katex-html and compares Range rects only to row/card. Nontext fraction/radical paint and brand chrome are outside this check, and card dimensions are not bound to request screenshot viewport. An oversized card can satisfy internal comparisons while final viewport clips it. Require finite positive dimensions, card/request viewport agreement and relevant nontext/chrome containment, with targeted browser negatives. No actual six-picture defect claimed."
+    }
+  ],
+  "snapshot_limit": {
+    "current_postimages": "Only build-bundle.ts and tex.ts still match six-path original manifest; EquationCard.tsx/test, entry.tsx, playwrightRenderer.ts have changed. Do not substitute current WIP bytes for frozen candidate. Findings address exact full diff; no whole current-worktree approval or qualification claimed.",
+    "owner_report": "Owning Studio independently matched original six pins and reproduced source-binding failure; four parser tests/typecheck/actual six images are author reports. Full gate was running at request, no terminal received/read here.",
+    "private_assets": "No font payload, font metrics, raster/screenshot or private artwork accessed; only source diff, manifest and two unchanged source postimages read.",
+    "next": "Author returns coherent repair snapshot with immutable diff/full postimage manifest and existing qualification terminal; review same three IDs, no duplicate authoring or gate launch."
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeoarchitect",
+  "repo_id": 1412554656,
+  "pr": 29,
+  "head": "a5d922138b4446e9daf25084f09161c0e1b80fb8",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "high",
+      "path": "cmd/zeoaudit/main.go",
+      "line": 516,
+      "text": "ZA29-LOCAL-TAG-LOSS-01 remains OPEN for annotated tag objects: rev-list without --objects checks commits only. A clean clone whose HEAD/main equals pushed A can have a local annotated tag on A with its only annotation/signature in this object store. Subtracting trusted remote branches removes A, yielding no unique commits, while auditFiles skips the repo and delete removes the unique tag object/message. Current annotated-tag control puts the tag on unpushed B, so it exercises commit reachability rather than this case. Require independent preservation of the exact tag object/ref (or refuse unknown/local-only annotations), with a local annotated tag on already-pushed A negative and an exactly independently preserved tag positive."
+    },
+    {
+      "severity": "high",
+      "path": "cmd/zeoaudit/main.go",
+      "line": 565,
+      "text": "ZA29-INCOMPLETE-USE-COVERAGE-01 remains OPEN for the candidate repository itself: git worktree list --porcelain is parsed only on success and failure adds no UNKNOWN. With an external linked worktree outside the supplied scan roots, a failed/partial listing can leave the main repo DELETABLE even though that worktree depends on its common Git directory. links() skips everything inside the candidate, so the new tests for unreadable OTHER repositories do not cover this. Record failed/incomplete own-worktree enumeration as UNKNOWN while preserving returned positive hits. Add a selective listing-failure fixture with a real external linked worktree and otherwise clean/pushed candidate; require refused delete with candidate and borrower intact."
+    },
+    {
+      "severity": "high",
+      "path": "cmd/zeoaudit/main.go",
+      "line": 581,
+      "text": "ZA29-SUBMODULE-DEPTH-COVERAGE-01: recursion stops silently at depth4 without UNKNOWN or an omitted-submodule record. findRepos and files both skip the outer repo, so a checked-out child beyond the cap is never audited. A recursively clean chain with every audited parent/gitlink commit pushed can still contain an unpushed deepest child commit: a pushed gitlink OID is not a backup of the child Git object. Audit can say DELETABLE and remove that object store. Keep bounded traversal, but refuse as UNKNOWN when a checked-out descendant remains unaudited at the cap; propagate enumeration errors. Add a boundary nested-chain negative with all parent gitlinks clean/pushed, plus fully covered positive."
+    },
+    {
+      "severity": "medium",
+      "path": "cmd/zeoaudit/main.go",
+      "line": 801,
+      "text": "ZA29-CANON-FETCH-FAILURE-UNKNOWN-01: reachableBlobs discards errors from both bare and worktree canonical-repo fetch calls, then admits objects from stale refs as current trusted-remote evidence. A plain folder whose bytes match an old canonical tracking ref can remain DELETABLE after the only trusted fetch fails, contrary to the promised unknown-on-failed-fetch rule. Return/record the fetch failure through sources/Unknown, keep that evidence unqualified, and test stale matching refs with selectively failed fetch for bare and worktree canons plus successful positive controls. No claim that the surviving local canonical copy is itself physically lost."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-01T18:38:47.366105+00:00"
+}

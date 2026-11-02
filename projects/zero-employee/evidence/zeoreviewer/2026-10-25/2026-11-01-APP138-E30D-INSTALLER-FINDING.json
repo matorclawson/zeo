@@ -1,0 +1,71 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / App34rev15",
+  "cutoff": "2026-11-01T18:45:26.270591+00:00",
+  "scope": "Finite installer source only; no deployment/grant or change to product138 approval",
+  "installer": "/Volumes/ZeoWorkCS/zeoapp/reviews/hand-filed-task-age-20261101/install-d823/install-preview-assets-e30d8373.py",
+  "bytes": 15699,
+  "sha256": "e30d83730a9aa8acdc590e8084153b86efdb5eef84cc58bc31cdf7866599dac7",
+  "decision": "SCOPED_SOURCE_CHANGES_REQUIRED",
+  "findings": [
+    {
+      "id": "APP138-INSTALL-UNVERIFIED-ASSETS-01",
+      "severity": "medium",
+      "line": 287,
+      "text": "Prelaunch backend hashes are fenced, but frontend DIST is not verified before candidate/rollback launch. Concrete early-failure trace: after exact old stop, a concurrent writer alters DIST; line222 detects assets changed during stop while dist_saved/dist_installed are bothFalse; recovery skips both asset branches, validates only backend source, then start(rollback) serves the foreign frontend. A post-swap frontend edit likewise reaches start(candidate) without a manifest postimage check. This can expose unqualified UI under the existing preview despite a refusal/rollback label.",
+      "repair": "Before candidate launch require exact manifest-derived dist tree; before every rollback launch require exact recorded prior dist tree, even when no dist flags were set. On mismatch preserve foreign bytes and record recovery refused, with no child/Serve attempt; do not overwrite unknown edits.",
+      "controls": "Extend existing native mocked transaction controls with assets changed during wait_exit/after stop and frontend edit immediately after payload-to-DIST rename; require no candidate/rollback launch of unknown assets and no overwrite/Serve write. Keep successful assets-only byte/inode preservation and original site/audit/backend controls."
+    }
+  ],
+  "evidence": "Frozen script SHA verified; native ten-case1633B raw d66ab9f50af07b05a7cf3435fadf2a35882730318cd84add0924ba1ed3b71b1b received; tests exercise backend edit during swap and success but not these frontend changes. Static counterexamples, no installer/test execution by reviewer.",
+  "next": "Owner supplies same-case frozen repair and meaningful fault-control result; no repeated permission request or actual install.",
+  "additional_evidence": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/hand-filed-task-age-20261101/installer-guards-r2/ACTUAL-RETURN.tar.gz",
+      "bytes": 1722,
+      "sha256": "d2820499798b1571732757d4aac6acf4793f388f3f52beb246c030d42b180c5e"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/hand-filed-task-age-20261101/installer-guards-r2/returned/driver-receipt.json",
+      "bytes": 291,
+      "sha256": "c16b2282ecff131bb789626b8ac4e747100bde02149d6924d485bd2179fbc3b5"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/hand-filed-task-age-20261101/installer-guards-r2/returned/launcher-receipt.json",
+      "bytes": 488,
+      "sha256": "d6bd41992747ae56cf8089e02ff49c3b6905e66f9c166238a24c5b46098aceec"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/hand-filed-task-age-20261101/preview-artifact-r1/returned/frontend-output.tar",
+      "bytes": 880640,
+      "sha256": "6177cf8608f24820ed1d675fb4bf77b6f4f73a5a06c69fb62ce7005686245c41"
+    }
+  ],
+  "native_control_receipt": {
+    "start": "2026-11-01T18:38:00Z",
+    "deadline": "2026-11-01T18:43:59Z",
+    "stop_at": "2026-11-01T18:40:29Z",
+    "limits": {
+      "rss_mib": 2048,
+      "log_bytes": 67108864,
+      "disk_mib": 12288,
+      "cache_growth_mib": 4096
+    },
+    "peak": {
+      "rss_mib": 61,
+      "log_bytes": 1376,
+      "disk_mib": 0,
+      "cache_growth_mib": 0
+    },
+    "reason": "",
+    "gate_exit": 0,
+    "drain": "clean",
+    "cleanup": "tmp removed",
+    "archive": "written",
+    "final_exit": 0,
+    "past_deadline": false,
+    "end": "2026-11-01T18:38:06Z"
+  },
+  "artifact": "Actual880640B/SHA6177cf8608f24820ed1d675fb4bf77b6f4f73a5a06c69fb62ce7005686245c41/manifest1439B89078650; all8regular members match actual manifest, preimage1743B1c5769a7 equals codepin. No installation/execution.",
+  "existing_guards": "Prior52fa exactreadonly SIGKILL, exclusive samehost/allforeignroute retention, audit-independent recovery/denied-route no retry and backend nooverwrite/prelaunch byte checks retained. Successful test observes untouched backend bytes/inodes; code hashes backend bytes, no independent concurrent inode-identity guarantee claimed.",
+  "control_archive": "Native mocked tenPASS raw1633B/d66ab9f5, archive1722B/d2820499, allarchivedregularmembers equal saved originals;18:38:00\u201306beforeE18:43:59/final0/clean/tmpremoved. Mocks do not prove real installation."
+}

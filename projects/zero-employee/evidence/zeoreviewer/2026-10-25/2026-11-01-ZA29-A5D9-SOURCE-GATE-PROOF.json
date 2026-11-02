@@ -1,0 +1,298 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / existing Architect operator PR29 assignment",
+  "cutoff": "2026-11-01T18:38:47.366105+00:00",
+  "url": "https://github.com/rodriveracom/zeoarchitect/pull/29",
+  "head": "a5d922138b4446e9daf25084f09161c0e1b80fb8",
+  "tree": "be68108fdc5c96be6cf5a57b17eca94904b1b6ac",
+  "base": "776236ed431927013c31d1d4f56ac1e331ca894f",
+  "state": "open",
+  "draft": false,
+  "source": [
+    {
+      "path": "AGENTS.md",
+      "blob": "c1aabc06fc04fc301c70eb6820f70403cfa9b7cd",
+      "bytes": 10469,
+      "sha256": "9e371cd95977afe6d9877eb09eb0f2686b5275edfd68790b05180088a090c2c9"
+    },
+    {
+      "path": "cmd/zeoaudit/main.go",
+      "blob": "9aaf8eff81c499ca7b9d4adaee76de06f8ce43ac",
+      "bytes": 44431,
+      "sha256": "88bdf71c82a9f9c0b25d4ea25f62113d3db7442565050497913c398878c4d885"
+    },
+    {
+      "path": "cmd/zeoaudit/main_test.go",
+      "blob": "cc437a15a2ce5f2808c700f4a71b5e9b84ecbc56",
+      "bytes": 38737,
+      "sha256": "7e188c2b92b7ba110dcc55c1871cb7c05783da4c7d9d5821a46c5c9800410728"
+    },
+    {
+      "path": "scripts/mutations/zeoaudit.tsv",
+      "blob": "3c9b308654b89f9541f8a3637dac73d6629517c4",
+      "bytes": 11504,
+      "sha256": "816e5d0333b7be238428cc654e59bf18b9042cd35761cdd971302e7b68893714"
+    }
+  ],
+  "method": "Read full current program, all new/modified test delta and mutation guards, inherited unchanged original tests from4608 whole review; official current Git postimage blobs verified. Static synthetic counterexamples only. No candidate audit/fetch/lsof/vault/file-content scan/delete/gate executed.",
+  "closures": [
+    {
+      "id": "ZA29-SELF-PRESERVATION-01",
+      "state": "CLOSED_SOURCE",
+      "reason": "Sources canonicalized and excluded when either overlaps candidate; self/ancestor/descendant and symlink alias controls. Local path trust restricted to declared surviving canon; no remote-path circular backup accepted."
+    },
+    {
+      "id": "ZA29-OVERLAPPING-ROOT-DELETE-01",
+      "state": "CLOSED_SOURCE",
+      "reason": "Equality with every resolved root precedes any containment acceptance; both-order nested-root/delete-preserves-roots control."
+    },
+    {
+      "id": "ZA29-UNAUDITED-REPLACEMENT-01",
+      "state": "CLOSED_SOURCE",
+      "reason": "Audit captures os.FileInfo identity, end-of-audit and pre-rename SameFile, tombstone rename then SameFile before RemoveAll, restore on mismatch. Existing barrier preserves replacement and original. Point-in-time observation remains, no arbitrary concurrent-content freeze claimed."
+    },
+    {
+      "id": "ZA29-IGNORED-UNIQUE-DATA-01",
+      "state": "CLOSED_SOURCE within declared generated-directory policy",
+      "reason": "Ignored non-rebuildable files hashed against independent sources, .env/DB negatives and known-byte positive; finite named generated directories exempt. This is declared replaceable-output policy, not universal proof every arbitrary file placed under those names is reconstructible."
+    },
+    {
+      "id": "ZA29-SELF-DELETING-LOG-01",
+      "state": "CLOSED_SOURCE",
+      "reason": "Path/real-parent containment and regular nonsymlink log check precede mutation, open/sync before removal; contained/log-link controls. Does not certify arbitrary malicious concurrent log replacement."
+    },
+    {
+      "id": "ZA29-LOCAL-TAG-LOSS-01",
+      "state": "PARTIAL/OPEN",
+      "reason": "Previously omitted local-only tag commits now covered by all-ref commit traversal; unique annotation on pushed target still missed."
+    },
+    {
+      "id": "ZA29-INCOMPLETE-USE-COVERAGE-01",
+      "state": "PARTIAL/OPEN",
+      "reason": "Partial lsof keeps hits+unknown; launchd denial vsENOENT, external metadata/deep link coverage repaired. Own candidate worktree-list failure still ignored."
+    }
+  ],
+  "findings": [
+    {
+      "severity": "high",
+      "path": "cmd/zeoaudit/main.go",
+      "line": 516,
+      "text": "ZA29-LOCAL-TAG-LOSS-01 remains OPEN for annotated tag objects: rev-list without --objects checks commits only. A clean clone whose HEAD/main equals pushed A can have a local annotated tag on A with its only annotation/signature in this object store. Subtracting trusted remote branches removes A, yielding no unique commits, while auditFiles skips the repo and delete removes the unique tag object/message. Current annotated-tag control puts the tag on unpushed B, so it exercises commit reachability rather than this case. Require independent preservation of the exact tag object/ref (or refuse unknown/local-only annotations), with a local annotated tag on already-pushed A negative and an exactly independently preserved tag positive."
+    },
+    {
+      "severity": "high",
+      "path": "cmd/zeoaudit/main.go",
+      "line": 565,
+      "text": "ZA29-INCOMPLETE-USE-COVERAGE-01 remains OPEN for the candidate repository itself: git worktree list --porcelain is parsed only on success and failure adds no UNKNOWN. With an external linked worktree outside the supplied scan roots, a failed/partial listing can leave the main repo DELETABLE even though that worktree depends on its common Git directory. links() skips everything inside the candidate, so the new tests for unreadable OTHER repositories do not cover this. Record failed/incomplete own-worktree enumeration as UNKNOWN while preserving returned positive hits. Add a selective listing-failure fixture with a real external linked worktree and otherwise clean/pushed candidate; require refused delete with candidate and borrower intact."
+    },
+    {
+      "severity": "high",
+      "path": "cmd/zeoaudit/main.go",
+      "line": 581,
+      "text": "ZA29-SUBMODULE-DEPTH-COVERAGE-01: recursion stops silently at depth4 without UNKNOWN or an omitted-submodule record. findRepos and files both skip the outer repo, so a checked-out child beyond the cap is never audited. A recursively clean chain with every audited parent/gitlink commit pushed can still contain an unpushed deepest child commit: a pushed gitlink OID is not a backup of the child Git object. Audit can say DELETABLE and remove that object store. Keep bounded traversal, but refuse as UNKNOWN when a checked-out descendant remains unaudited at the cap; propagate enumeration errors. Add a boundary nested-chain negative with all parent gitlinks clean/pushed, plus fully covered positive."
+    },
+    {
+      "severity": "medium",
+      "path": "cmd/zeoaudit/main.go",
+      "line": 801,
+      "text": "ZA29-CANON-FETCH-FAILURE-UNKNOWN-01: reachableBlobs discards errors from both bare and worktree canonical-repo fetch calls, then admits objects from stale refs as current trusted-remote evidence. A plain folder whose bytes match an old canonical tracking ref can remain DELETABLE after the only trusted fetch fails, contrary to the promised unknown-on-failed-fetch rule. Return/record the fetch failure through sources/Unknown, keep that evidence unqualified, and test stale matching refs with selectively failed fetch for bare and worktree canons plus successful positive controls. No claim that the surviving local canonical copy is itself physically lost."
+    }
+  ],
+  "gate": {
+    "directory": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-a5d92213",
+    "files": [
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-a5d92213/log-_verify.txt",
+        "bytes": 1295,
+        "sha256": "c97d044a101e89a6fa860dcd1dfb3892f3d32b48b64d6888050137c4ec6b250f"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-a5d92213/log-ax1-followups.txt",
+        "bytes": 1930,
+        "sha256": "602eb9c6973baca582a8211f3da325d90684f38877dd224856cf0d49fdd50e1a"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-a5d92213/log-ax1.txt",
+        "bytes": 2102,
+        "sha256": "617778229e9f5457fd98e02d0139a7ab1b15c14ea91e45713c5b6e451aee2cca"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-a5d92213/log-ax2.txt",
+        "bytes": 4855,
+        "sha256": "f301b301a087587b86be4d3d844d2ddd66689000edaaad1f8a1a4e3d22e47e7b"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-a5d92213/log-ax3.txt",
+        "bytes": 2304,
+        "sha256": "fe2f6acd022902c5b5600f4c9f163edf1227d4df6abe3fada3f3b2ff4f8b5ab9"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-a5d92213/log-ax6.txt",
+        "bytes": 1463,
+        "sha256": "e2a7f133d8042af125022e9bf0db745b8396e2d15eb03f10f05698eee95e515f"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-a5d92213/log-digest-and-gate.txt",
+        "bytes": 456,
+        "sha256": "0ff963a7d574393890f2053b721cd8fd36650461409a613b854d1f86ebb4a2fc"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-a5d92213/log-headline.txt",
+        "bytes": 441,
+        "sha256": "92ea49b2469112f64aac547c9a8a58b28ad9aaaadfa58c37538ec68f772134bb"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-a5d92213/log-pr8-recovery.txt",
+        "bytes": 7940,
+        "sha256": "0c8fdf224dc7cd513089984a57a232480bb40c74ced424ac1783379a30d80acc"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-a5d92213/log-pr8.txt",
+        "bytes": 4967,
+        "sha256": "6d9d22a8ca428eff8820cee24ca314b14365d1fc4870b60edc55b893422ec93c"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-a5d92213/log-recall.txt",
+        "bytes": 12914,
+        "sha256": "839935ffb8267e72b985132d183adea8a8803286b1290dba633b77c212bcd756"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-a5d92213/log-releasetest.txt",
+        "bytes": 1517,
+        "sha256": "a717977cbc5215ffd6de442824367e4628bca767558e98f8855aac4eb3a9f21b"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-a5d92213/log-zeoaudit.txt",
+        "bytes": 9660,
+        "sha256": "2b1a596473cc48e1901a6f782622ccd540d8fc64706627b9259a066fc97d4473"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-a5d92213/par-gate.out",
+        "bytes": 1496,
+        "sha256": "e7de9ba94261930aa545bc150ec3a759cbb8ceeeb9061f840f79ae7c4b86512e"
+      }
+    ],
+    "results": [
+      {
+        "list": "ax1-followups",
+        "reported_killed": 18,
+        "not_killed": 0,
+        "killed_lines": 18,
+        "accepted_lines": 0,
+        "rc0": true
+      },
+      {
+        "list": "ax1",
+        "reported_killed": 15,
+        "not_killed": 0,
+        "killed_lines": 15,
+        "accepted_lines": 0,
+        "rc0": true
+      },
+      {
+        "list": "ax2",
+        "reported_killed": 43,
+        "not_killed": 0,
+        "killed_lines": 43,
+        "accepted_lines": 0,
+        "rc0": true
+      },
+      {
+        "list": "ax3",
+        "reported_killed": 20,
+        "not_killed": 0,
+        "killed_lines": 20,
+        "accepted_lines": 0,
+        "rc0": true
+      },
+      {
+        "list": "ax6",
+        "reported_killed": 14,
+        "not_killed": 0,
+        "killed_lines": 14,
+        "accepted_lines": 0,
+        "rc0": true
+      },
+      {
+        "list": "digest-and-gate",
+        "reported_killed": 5,
+        "not_killed": 0,
+        "killed_lines": 5,
+        "accepted_lines": 0,
+        "rc0": true
+      },
+      {
+        "list": "headline",
+        "reported_killed": 5,
+        "not_killed": 0,
+        "killed_lines": 5,
+        "accepted_lines": 0,
+        "rc0": true
+      },
+      {
+        "list": "pr8-recovery",
+        "reported_killed": 58,
+        "not_killed": 0,
+        "killed_lines": 58,
+        "accepted_lines": 0,
+        "rc0": true
+      },
+      {
+        "list": "pr8",
+        "reported_killed": 46,
+        "not_killed": 0,
+        "killed_lines": 46,
+        "accepted_lines": 0,
+        "rc0": true
+      },
+      {
+        "list": "recall",
+        "reported_killed": 82,
+        "not_killed": 0,
+        "killed_lines": 82,
+        "accepted_lines": 1,
+        "rc0": true
+      },
+      {
+        "list": "releasetest",
+        "reported_killed": 12,
+        "not_killed": 0,
+        "killed_lines": 12,
+        "accepted_lines": 2,
+        "rc0": true
+      },
+      {
+        "list": "zeoaudit",
+        "reported_killed": 71,
+        "not_killed": 0,
+        "killed_lines": 71,
+        "accepted_lines": 5,
+        "rc0": true
+      }
+    ],
+    "verify": "Saved log first head exacta5d9; fmtclean/vetclean/leakcheck go test -race -count1 allpackagesPASS/verifyPASS/rc0.",
+    "parent": "PAR-GATE START16:54:56 head exact/jobs14; END18:26:39 elapsed5503s/fail0/PASS. 12 list logs eachrc0/389KILLED actual lines/0NOT_KILLED,8ACCEPTED total(5zeoaudit/2releasetest/1recall).",
+    "limits": [
+      "Side-by-side component run is author evidence received, not reviewer execution or zeoci receipt/Council repeated gate.",
+      "Parent explicitly contains gs:command not found; individual verify/list statuses and logs pass. No missing directory/dirty/launcher/drain/archive/cleanup certification invented.",
+      "Only verify log and parent frame the head; list logs do not each carry independent head/tree/dirty frames. Owner association preserved with that limit.",
+      "No conversation/native-ax/pr27-review lists at this base per owner; not silently claimed executed.",
+      "Accepted post-rename race survivor is disclosed, not killed or an independently executed deletion-window test."
+    ]
+  },
+  "semantic_sources": [
+    {
+      "url": "https://git-scm.com/docs/git-rev-list",
+      "support": "Default command traverses commits; object traversal is a separate option. Source command omits it."
+    },
+    {
+      "url": "https://git-scm.com/docs/git-tag",
+      "support": "Annotated tags hold their own tag object and message/optional signature, beyond the peeled commit. This establishes the static tag-on-pushed-commit counterexample, not a live reproduced deletion."
+    }
+  ],
+  "other_source_assessment": [
+    "Network-URL/local declared canon trust and GIT env isolation/exact repo root now explicit; hidden assume-unchanged/skip-worktree data checks and checked-out one-level submodule tests added.",
+    "Delete refuses remote-unmerged local branch/HEAD commits without explicit allow-unmerged, preserving default merge-before-delete policy; source audit uniqueness remains separate.",
+    "Coverage discloses node_modules link traversal and lsof own-user visibility; not broadened into universal absence claims.",
+    "No deletion authority follows from this source review. Fixes should use private synthetic fixtures, existing seam or owned selective Git-failure shim; no actual target audit/delete requested."
+  ]
+}

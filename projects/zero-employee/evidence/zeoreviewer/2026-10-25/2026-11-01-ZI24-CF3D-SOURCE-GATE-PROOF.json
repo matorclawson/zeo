@@ -1,0 +1,242 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / public (owner issued PR reference)",
+  "cutoff": "2026-11-01T18:08:32.697297+00:00",
+  "url": "https://github.com/zeroemployeeorg/zeointegrations/pull/24",
+  "head": "cf3d0952682c305dbbe8e5678b5c1b9356dccfc5",
+  "tree": "ebfdd157d9ddce420d36d26ffbbc72eaff9a4104",
+  "base": "a4f79880d1420ea322a841956d76bc4dee56f31c",
+  "official_state": {
+    "state": "open",
+    "draft": false,
+    "merged": false
+  },
+  "prior_review": {
+    "commit": "f9dd2cb",
+    "head": "e7536b67eefa218360d4d5cddd5291879c2cdf2a",
+    "tree": "00d2931437cda5c2db84ed893507f7c42a6cb5bd",
+    "base_tree_equals_previous_review": true
+  },
+  "source": [
+    {
+      "path": "AGENTS.md",
+      "blob": "a3c481068601ca22f050564e3a90eff4840da72a",
+      "bytes": 3621,
+      "sha256": "47714a42442023d0bd0dbdc7d944bffe44664c7d7341478bfe3ad4f5ddd569e0"
+    },
+    {
+      "path": "src/zeo_integrations/publishing/workflow.py",
+      "blob": "68f82a6dd47949e69f4743e614c08a3e7883edee",
+      "bytes": 25615,
+      "sha256": "0d568be93b4dbd6ddcaba5f850af7f8366798155ec6ed25b6a0d7c656ed1a5d8"
+    },
+    {
+      "path": "tests/test_integrations/publishing/test_workflow.py",
+      "blob": "11f4705040053f80fb0e5edea394f6aa983b75e2",
+      "bytes": 12931,
+      "sha256": "7d289ea457d588bdfdddff425a90eee1a2623557c71bdc7436e60027b9a60c5d"
+    },
+    {
+      "path": "docs/publishing-workflow-provenance.json",
+      "blob": "3d797260c4d83c2a6d2e28c1215cbe52236bdc08",
+      "bytes": 3302,
+      "sha256": "d5b017b513d0eb43616208e75e30ff925efd6700f6d14bc3022462521258e4d3"
+    },
+    {
+      "path": "docs/publishing-workflow.md",
+      "blob": "98362f545b8fd8491bc60f41c9ef96142208cfba",
+      "bytes": 2479,
+      "sha256": "7f7be9aa86535082aef0bab8f767ec0f203f97091bdbffa8bde2ab54a4539948"
+    }
+  ],
+  "decision": "Whole ordinary-reviewer APPROVE, no remaining findings",
+  "reasoning": [
+    "N1 default outcome is unknown when invocation began OR row already held a stored request at claim time. It uses row.request, not newly constructed local request: fresh pre-invoke failures remain failed. Stored request is not cleared by the local failure, resume remains explicit, and identical durable key is reused. Fence/claim protection retained.",
+    "Regression first causes real Broker timeout, resumes, fails only the second local database context (the pre-invoke fence), observes unknown and no second invoke, resumes again, confirms publication and equal idempotency keys. Existing fresh media-resolution failure proves failed with no requests.",
+    "Credential-key guard strips nonalphanumeric separators, lowercases and rejects sensitive suffixes including singular credential, bearer and prefixed token/api-key. New negative aliases and max_output_tokens positive retain legitimate token-count arguments. It is a bounded key guard, not proof arbitrary draft text cannot contain a secret.",
+    "Only four follow-up files; provenance updated destination hashes/blob identities for workflow and tests equal received postimages; media/compose scope unchanged. No provider route or custody added."
+  ],
+  "gate": {
+    "directory": "/Volumes/ZeoWorkCS/zeointegrations/control/publishing-workflow-media-r7-20261101/original",
+    "result": "setup/full make verify EXIT0; Python3.14 and3.12 each1584PASS+85subtests/1 optional ffmpeg skip; exact H/T clean0 before/after",
+    "launcher": {
+      "start": "2026-11-01T17:42:38Z",
+      "deadline": "2026-11-01T18:07:34Z",
+      "stop_at": "2026-11-01T18:04:04Z",
+      "limits": {
+        "rss_mib": 2048,
+        "log_bytes": 8388608,
+        "disk_used_percent": 99,
+        "cache_growth_mib": null
+      },
+      "peak": {
+        "rss_mib": 296,
+        "log_bytes": 40477,
+        "disk_mib": 985,
+        "cache_growth_mib": 347
+      },
+      "reason": "",
+      "gate_exit": 0,
+      "drain": "clean",
+      "cleanup": "tmp removed",
+      "archive": "written",
+      "final_exit": 0,
+      "past_deadline": false,
+      "disk_used_percent": 87.02812409011959,
+      "disk_final_percent": 87.03176850185996,
+      "end": "2026-11-01T17:44:17Z"
+    },
+    "outer": "foreground.exit0; keeper_final rc0 emptyTrue killedTrue already_absentFalse expiredFalse. Raw flags retained without inferring an unrecorded process event.",
+    "release": {
+      "epoch": 1793555090.6230001,
+      "pid": 32874,
+      "pgid": 33014,
+      "matching_processes": [],
+      "tmp_absent": true,
+      "dirty": 0,
+      "receipt": {
+        "start": "2026-11-01T17:42:38Z",
+        "deadline": "2026-11-01T18:07:34Z",
+        "stop_at": "2026-11-01T18:04:04Z",
+        "limits": {
+          "rss_mib": 2048,
+          "log_bytes": 8388608,
+          "disk_used_percent": 99,
+          "cache_growth_mib": null
+        },
+        "peak": {
+          "rss_mib": 296,
+          "log_bytes": 40477,
+          "disk_mib": 985,
+          "cache_growth_mib": 347
+        },
+        "reason": "",
+        "gate_exit": 0,
+        "drain": "clean",
+        "cleanup": "tmp removed",
+        "archive": "written",
+        "final_exit": 0,
+        "past_deadline": false,
+        "disk_used_percent": 87.02812409011959,
+        "disk_final_percent": 87.03176850185996,
+        "end": "2026-11-01T17:44:17Z"
+      },
+      "owned_slot": {
+        "slot": "/Users/rodbot/zeo/seat-gates/.cover-slot-0",
+        "claim": {
+          "owner": "zeointegrations",
+          "actor": "matorclawson/Codex",
+          "head": "cf3d0952682c305dbbe8e5678b5c1b9356dccfc5",
+          "rss_gib": 2,
+          "max_end_epoch": 1793556454,
+          "pgid": 33014,
+          "G": "/Users/rodbot/zeo/seat-gates/zeointegrations/publishing-workflow-media-r7-20261101",
+          "T0": 1793554954,
+          "claimed": 1793554958.966771,
+          "authority": "operator-go-fast-current-memory25",
+          "memory_free_percent": 79
+        }
+      },
+      "release": "/Users/rodbot/zeo/seat-gates/.cover-log/zeointegrations-publishing-r7-1793554954",
+      "earlier_release_helper": "not applicable to this original"
+    },
+    "archive": "raw byte-equal; archived receipt archive empty versus final written, all other decoded fields equal",
+    "focused": "37PASS plus formatter/lint repair text; no own head frame, exact-head authority is current full raw",
+    "earlier_attempt": "R6 suite/controller0 but outer96 is preserved as unqualified; exact cause unproved. R7 owned caller removes optional prefix-wide du; baseline true0/fixed true0/failure7/deadline94 probes supplied; not a shared-tool waiver",
+    "keeper_probes": [
+      {
+        "version": "baseline",
+        "command": [
+          "/usr/bin/true"
+        ],
+        "lifetime": 15,
+        "exit": 0,
+        "elapsed": 0.12722110748291016,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "version": "fixed",
+        "command": [
+          "/usr/bin/true"
+        ],
+        "lifetime": 15,
+        "exit": 0,
+        "elapsed": 0.11261487007141113,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "version": "fixed",
+        "command": [
+          "/bin/sh",
+          "-c",
+          "exit 7"
+        ],
+        "lifetime": 15,
+        "exit": 7,
+        "elapsed": 0.13373208045959473,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "version": "fixed",
+        "command": [
+          "/bin/sleep",
+          "20"
+        ],
+        "lifetime": 10,
+        "exit": 94,
+        "elapsed": 6.056318283081055,
+        "stdout": "",
+        "stderr": ""
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeointegrations/control/publishing-workflow-media-r7-20261101/original/launcher.out",
+      "bytes": 40571,
+      "sha256": "be6cc5431b97bfdeba8939cf9817775d780bd96d96b7f71448b4ca1f3640b744"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeointegrations/control/publishing-workflow-media-r7-20261101/original/launcher-receipt.json",
+      "bytes": 582,
+      "sha256": "e3eb484cb30d80c7ea3848efb39259b221857c8fa0e87bcf6e964b395bd0a60d"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeointegrations/control/publishing-workflow-media-r7-20261101/original/foreground.log",
+      "bytes": 2375,
+      "sha256": "17e9c96a3d0ae1217f26097a56133575522d6a5e270b51f0219729fce68c27b3"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeointegrations/control/publishing-workflow-media-r7-20261101/original/foreground.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeointegrations/control/publishing-workflow-media-r7-20261101/original/evidence.tgz",
+      "bytes": 7489,
+      "sha256": "1fb9720588d87206c7ea60023ef64d27f5dfe8103ecf21d2cfee56eb6004efe7"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeointegrations/control/publishing-workflow-media-r7-20261101/keeper-probes.json",
+      "bytes": 776,
+      "sha256": "b26f0bdb72298bf83879d611a45440e42f9190a45028bacb0b11e348a6d13874"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeointegrations/control/publishing-workflow-media-r7-20261101/release.json",
+      "bytes": 1525,
+      "sha256": "d41b76b50dedc11f309553ebd7caf0fd11f56900812e60952e16300677d2a820"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeointegrations/control/pr23-recovery-focused.log",
+      "bytes": 207,
+      "sha256": "68b5604adb9173ce914afb874812663b42177cd2dfa55e8f7cc7c778e1364ac1"
+    }
+  ],
+  "limits": [
+    "No reviewer candidate execution/import/gate/provider/install/sign/merge.",
+    "Council repeated exact-head gate is an existing repository obligation owned by Council, not performed or claimed by this ordinary reviewer. No Council exit/hash available in this packet.",
+    "Ordinary source approval does not certify deployed host/Broker/media sandbox or live publishing acceptance."
+  ]
+}
