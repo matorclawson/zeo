@@ -1,0 +1,209 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeoconnect-ops-SOW-11",
+  "issued_at": "2026-11-02T17:53:09.048138+00:00",
+  "kind": "archival_relocation_pr_review",
+  "repo": "rodriveracom/tools-zeroemployeeorg",
+  "repo_id": 1442000132,
+  "pr": 1,
+  "head": "5cf04cfbf0d2f806834ed9807fefd2a0793c31d0",
+  "base": "cd36110c658b44e99ab1b5968128107ff03c861d",
+  "tree": "822bfd9722b5fc29f586b870e6856282d1f4a909",
+  "disposition": "REQUEST_CHANGES",
+  "findings": [
+    {
+      "id": "OPS1-DROPPED-FIXTURE-PATHS-01",
+      "severity": "medium",
+      "basis": "read",
+      "path": "zeoconnect-ops/media-sink/test-rig-appjournal-v2/run_rig.sh",
+      "line": 8,
+      "text": "Deduplication removes paths still required by retained harnesses. This runner copies $RIG/bin/* and $RIG/mkstate.py, but its hcloud/sftp shims and mkstate.py were removed as duplicates; only bin/sftp.py remains. With set -u rather than fail-fast, missing copies do not stop the runner, and PATH=$D/bin:$PATH can resolve real hcloud/sftp instead of the promised fake commands. Restore required duplicate paths byte-for-byte (preserving their modes), or supply a reviewed fail-closed dependency materialization before any harness invocation. Listing an equivalent blob elsewhere does not preserve path-based behavior.",
+      "evidence": "Exact target tree at5cf04cf plus DUPLICATES-DROPPED.txt entries for appjournal-v2/bin/hcloud, bin/sftp and mkstate.py; runner lines8-9,21,25. All dropped blobs equal their retained counterpart, so restoring their original locations needs no script-content change.",
+      "regression": "Every retained harness local dependency exists at its expected path before invocation; missing fake commands cannot fall through to ambient production tools. Keep excluded tailnet files excluded and label any intentionally incomplete historical fixture accordingly."
+    }
+  ],
+  "review_scope": "Requested README, exclusion/duplicate lists and representative retained harness samples; comprehensive source/destination Git blob/mode mapping and inert literal-pattern scan. Not fresh operational review or execution authorization for1728 historical scripts.",
+  "mapping": {
+    "source_files": 1782,
+    "copied_files": 1728,
+    "copied_all_blob_and_mode_equal": true,
+    "excluded": [
+      "app01-observe/test-rig-supplement-v1/bin/getent",
+      "app01-observe/test-rig-supplement-v1/v2/bin/getent",
+      "broker-callers-read/broker_callers_sample_v1.sh",
+      "broker-callers-read/broker_callers_sample_v2.sh",
+      "consumer-alert-wrapper/consumer_alert_wrapper_install_v1.sh",
+      "consumer-alert-wrapper/consumer_alert_wrapper_install_v2.sh",
+      "consumer-alert-wrapper/consumer_alert_wrapper_install_v3.sh",
+      "consumer-alert-wrapper/consumer_alert_wrapper_install_v4.sh",
+      "consumer-alert-wrapper/consumer_alert_wrapper_install_v5.sh",
+      "consumer-alert-wrapper/evidence/harness-run-enguk-20261027.txt",
+      "consumer-alert-wrapper/tests/test_alert_send_v1.py",
+      "consumer-alert-wrapper/tests/test_alert_send_v2.py",
+      "consumer-alert-wrapper/tests/test_alert_send_v3.py",
+      "consumer-alert-wrapper/zeoconnect_alert_send_v1.py",
+      "eng-uk-launcher/eng_uk_fixture_launcher_v1.sh",
+      "eng-uk-launcher/eng_uk_fixture_launcher_v2.sh",
+      "eng-uk-launcher/eng_uk_fixture_launcher_v3.sh",
+      "host-facts/tests/harness_hostfacts_v1.sh",
+      "host-facts/tests/harness_hostfacts_v2.sh",
+      "messenger-ttl/messenger_ttl_cf_v1.sh",
+      "messenger-ttl/messenger_ttl_cf_v2.sh",
+      "messenger-ttl/messenger_ttl_cf_v2_to_v3.diff",
+      "messenger-ttl/messenger_ttl_cf_v3.sh",
+      "pr287-gate/pr287_gate_run_v1.sh",
+      "tailnet-7743/STEP-2-tailnet-7743-change.md",
+      "tailnet-7743/policy-change.diff",
+      "tailnet-7743/policy-current-20261024.txt",
+      "tailnet-7743/policy-new-20261024.txt"
+    ],
+    "duplicates": [
+      [
+        "app01-observe/test-rig-supplement-v1/v2/bin/ss",
+        "app01-observe/test-rig-supplement-v1/bin/ss"
+      ],
+      [
+        "app01-observe/test-rig-supplement-v1/v2/bin/timeout",
+        "app01-observe/test-rig-supplement-v1/bin/timeout"
+      ],
+      [
+        "app01-observe/test-rig-supplement-v1/v3/bin/timeout",
+        "app01-observe/test-rig-supplement-v1/bin/timeout"
+      ],
+      [
+        "media-sink/test-rig-appjournal-v2/bin/hcloud",
+        "media-sink/test-rig-appjournal-v1/bin/hcloud"
+      ],
+      [
+        "media-sink/test-rig-appjournal-v2/bin/sftp",
+        "media-sink/test-rig-appjournal-v1/bin/sftp"
+      ],
+      [
+        "media-sink/test-rig-appjournal-v2/mkstate.py",
+        "media-sink/test-rig-appjournal-v1/mkstate.py"
+      ],
+      [
+        "media-sink/test-rig-snapshot-v2/bin/hcloud",
+        "media-sink/test-rig-snapshot-v1/bin/hcloud"
+      ],
+      [
+        "media-sink/test-rig-snapshot-v2/mkstate.py",
+        "media-sink/test-rig-snapshot-v1/mkstate.py"
+      ],
+      [
+        "media-sink/test-rig-snapshot-v3/bin/hcloud",
+        "media-sink/test-rig-snapshot-v1/bin/hcloud"
+      ],
+      [
+        "media-sink/test-rig-snapshot-v3/mkstate.py",
+        "media-sink/test-rig-snapshot-v1/mkstate.py"
+      ],
+      [
+        "media-sink/test-rig-v1/bin/hcloud",
+        "media-sink/test-rig-appjournal-v1/bin/hcloud"
+      ],
+      [
+        "media-sink/test-rig-v1/mkstate.py",
+        "media-sink/test-rig-appjournal-v1/mkstate.py"
+      ],
+      [
+        "migration-apply11/pending3/tests/test_wrapper_pending3_v1.out",
+        "migration-apply11/bluesky/tests/test_wrapper_bluesky_v1.out"
+      ],
+      [
+        "migration-apply11/reddit/tests/test_apply_reddit_v1_pinned.out",
+        "migration-apply11/reddit/tests/test_apply_reddit_v1.out"
+      ],
+      [
+        "migration-apply11/reddit/tests/test_clear_reddit_v1.out",
+        "migration-apply11/bluesky/tests/test_clear_bluesky_v1.out"
+      ],
+      [
+        "migration-apply11/reddit/tests/test_clear_reddit_v1_pinned.out",
+        "migration-apply11/bluesky/tests/test_clear_bluesky_v1.out"
+      ],
+      [
+        "migration-apply11/reddit/tests/test_wrapper_reddit_v1.out",
+        "migration-apply11/bluesky/tests/test_wrapper_bluesky_v1.out"
+      ],
+      [
+        "migration-apply11/reddit/tests/test_wrapper_reddit_v1_pinned.out",
+        "migration-apply11/bluesky/tests/test_wrapper_bluesky_v1.out"
+      ],
+      [
+        "migration-apply11/scratch-enguk/supabase_shim_v1.py",
+        "migration-apply11/pending3/scratch-enguk/supabase_shim_v1.py"
+      ],
+      [
+        "migration-apply11/scratch-enguk/v3_run2_alreadyapplied.out",
+        "migration-apply11/scratch-enguk/run2_alreadyapplied_v2.out"
+      ],
+      [
+        "migration-apply11/tests/test_apply_set_0111_v2.out",
+        "migration-apply11/tests/test_apply_set_0111_v1.out"
+      ],
+      [
+        "migration-apply11/tests/test_clear_set_0111_v2.out",
+        "migration-apply11/tests/test_clear_set_0111_v1.out"
+      ],
+      [
+        "migration-apply11/tests/test_clear_set_0111_v2b.out",
+        "migration-apply11/pending3/tests/test_clear_pending3_v1.out"
+      ],
+      [
+        "migration-apply11/tests/test_wrapper_set_0111_v2.out",
+        "migration-apply11/tests/test_wrapper_set_0111_v1.out"
+      ],
+      [
+        "migration-apply11/tests/test_wrapper_set_0111_v3.out",
+        "migration-apply11/bluesky/tests/test_wrapper_bluesky_v1.out"
+      ],
+      [
+        "migration-apply9/evidence/runs/post-seeded.out",
+        "migration-apply9/evidence/runs/neg-m5.out"
+      ]
+    ],
+    "unexplained_missing": [],
+    "tree": "822bfd9722b5fc29f586b870e6856282d1f4a909"
+  },
+  "scan": {
+    "archive_sha256": "a46724c35b382629aa43533060688540c87c9675f0a01b162567b32afd4ccbe2",
+    "all_tree_blobs_match": true,
+    "counts": {
+      ".txt": 404,
+      ".md": 105,
+      ".sh": 548,
+      ".diff": 165,
+      ".src": 5,
+      ".py": 271,
+      "": 49,
+      ".out": 38,
+      ".sql": 12,
+      ".service": 36,
+      ".timer": 24,
+      ".json": 25,
+      ".in": 41,
+      ".meta": 8
+    },
+    "pattern_hits": [],
+    "limits": "Heuristic private-key-block/token-shape and valid100.64/10 literal scan only; not exhaustive secret absence proof. No match values printed. No candidate execution."
+  },
+  "checks": [
+    "Base contains onlyREADME and its blob is unchanged; all1731 additions contained in zeoconnect-ops/.1728 are copied payloads plus3 index documents.",
+    "All1728 copied files match exact original paths relative to projects/zeoconnect/scripts/zeoconnect-ops/ at source33965d012ee90e749b8c2521c8cb10a01db3f879, including executable modes.",
+    "Original1782 payloads accounted for by1728 copied,28 excluded and26 duplicate omissions, with no unexplained missing files. Every duplicate matches retained counterpart blob.",
+    "All tarball regular-file bytes match official target Git blobs. No valid100.64/10 literal, selected token-shape or complete private-key-block pattern found. This is a bounded heuristic, not an exhaustive no-secret proof.",
+    "Complete README/two lists and sample app01 and media-sink fixture runners read. Sample revealed duplicate-path breakage despite blob identity."
+  ],
+  "sample_paths": [
+    "zeoconnect-ops/app01-observe/test-rig-supplement-v1/run_fn.sh",
+    "zeoconnect-ops/app01-observe/test-rig-supplement-v1/v2/run_fn_v2.sh",
+    "zeoconnect-ops/app01-observe/test-rig-supplement-v1/v3/run_block.sh",
+    "zeoconnect-ops/media-sink/test-rig-appjournal-v2/run_rig.sh"
+  ],
+  "qualification": [
+    "No CI/gate exists in this repo per author; none run or claimed. No shell/Python/SQL/service/timer/test/harness from candidate executed.",
+    "Historical production Council approvals are owner reports; their full prior review corpus not audited or transferred by this migration review. Council routing limited to scripts still run against production as cited Architect ruling; no new blanket Council programme requested.",
+    "No merge/signature/deploy/provider/credential/host operation performed. Restore path identities within this same add-only case; do not alter approved historical script contents in place."
+  ],
+  "canonical_verdict": "reviews/2026-11-02-OPS-TOOLS1-5CF0-VERDICT.json"
+}
