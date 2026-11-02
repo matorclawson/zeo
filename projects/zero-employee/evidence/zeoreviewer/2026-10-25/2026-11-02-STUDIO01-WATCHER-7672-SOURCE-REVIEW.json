@@ -1,0 +1,71 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / dt-animationstudio-SOW-01 / Studio01",
+  "issued_at": "2026-11-02T20:02:16.418230+00:00",
+  "mail": "msg-ducktyper-ducktyper-watcher7672-exact-baseline-source-review-20261102",
+  "status": "SCOPED_SOURCE_AGREE_FULL_GATE_PENDING",
+  "head": "7672a3ab8a2407da5a6c60db68d7c1929538a966",
+  "tree": "6d9cc3736ce62589110a486418359400e9ace63d",
+  "base": "db4a1b1560fbe6f07b0d8944c1f5dfe289a7dad4",
+  "files": [
+    {
+      "path": "packages/studio/src/preview/watcher.ts",
+      "bytes": 6780,
+      "sha256": "5233c9ca5dc27ff752bc53229b85dd12543ed541580c1be42074038ea4d5fdec"
+    },
+    {
+      "path": "packages/studio/tests/unit/watcher.test.ts",
+      "bytes": 5394,
+      "sha256": "f0ceef2d19269364d4d83fb8680d1261bc2d0460ffb9b81dde21604a80602393"
+    },
+    {
+      "path": "packages/studio/tests/unit/postiz-watcher.test.ts",
+      "bytes": 8335,
+      "sha256": "b05e5de29b1d28a5e67da22dc9dd2fa3824170182e3a4a8c98d26f8429464bae"
+    }
+  ],
+  "evidence": [
+    {
+      "name": "source-manifest.json",
+      "bytes": 1168,
+      "sha256": "8c2f77d7e8cd659cda7e2f8c66f9f5272b8e0d111aa2959c50c1c29d4accfee4"
+    },
+    {
+      "name": "source.diff",
+      "bytes": 5416,
+      "sha256": "15c249df5cc8e5bf4ef25f4f52f4601a080a6272969558a12ad0226d7494b0bc"
+    },
+    {
+      "name": "focused.log",
+      "bytes": 1281,
+      "sha256": "b43bc747f549ff31ce0567cdfc19f9db44bf44cd4d3a1c9eff5a0361fc4f2203"
+    },
+    {
+      "name": "types.log",
+      "bytes": 63,
+      "sha256": "d9e87e79cc1e900dab8dca9ea9cfc9ac894b1ea7de4533c8d98504a7646dbb7d"
+    },
+    {
+      "name": "lint.log",
+      "bytes": 131,
+      "sha256": "5bb2b9825e07289e2a7f54c81dda222b5fa348f15e2d1f6d56b54f26722a8282"
+    }
+  ],
+  "review": [
+    "Complete three-file diff and all postimages read; manifest files hash/size match exact Git head, checkout clean observed. No source changes outside registered watcher/test scope.",
+    "MomentWatcher retains initial read Promise, subscribes to native watcher ready, then emits watching only after initial read completes and the same watcher instance remains active. Existing parse/hash/change/error and backend/settle settings unchanged. Watching is readiness to observe after the initial-read attempt, not a guarantee that malformed initial data parsed successfully.",
+    "Moment tests register readiness listener before start and wait for it instead of200ms sleep. Registered active watchers are stopped in afterEach even when assertions or waits fail; old explicit successful-test stop remains harmlessly idempotent.",
+    "Changed generic native-event observation waits are8000ms. Existing10000ms per-test budget unchanged; it caps each complete test, not the sum of serial8s waits. Malformed-YAML error observation remains2500ms, so not every native-event wait is8s. No new product latency SLA, backend polling or production settle change.",
+    "All preexisting semantic/negative assertions remain. Three Moment and six Postiz tests cover relevant change IDs/unchanged IDs, error shape, manifest validation/missing file/stability and independent folders. No direct deterministic startup-order/stop-generation test added; guard reviewed statically."
+  ],
+  "findings": [],
+  "qualification": "Saved focused log read in full:9PASS, per-case Moment example3340ms, aggregate11.70s across tests. Types/strictlint command logs have no diagnostics and owner reportsPASS, not independently rerun. Exact full normal hook running, no full terminal/PR yet.",
+  "limits": [
+    "No canonical whole-PR verdict, successful full gate or merge inferred. Retained release6dc8 remains historically failed qualification and source-only agreement; later rebase requires new exact qualification.",
+    "No claim of eliminating every native event delay, initial-read parse failure or arbitrary stop/restart race. Source agreement scoped to readiness signaling and test cleanup/observation changes.",
+    "No candidate imports/tests/watcher/build/render or provider/root actions executed by reviewer."
+  ],
+  "primary_reference": {
+    "url": "https://github.com/paulmillr/chokidar",
+    "used": "Official README identifies ready as initial scan complete; no assertions based on current backend defaults for the pinned installed version."
+  }
+}
