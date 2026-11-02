@@ -244,3 +244,17 @@ Normal own-fork WIP quick hook format/lintPASS and backup pushed; no PR from WIP
 | Final signed installed kit | Held; no approval transferred | Historicalcc48 hold and current admission/profile gaps above | Corrected main, current admission/profile/intended render/sign/install | Duck / existing custodians |
 
 Next concrete acceptance is exact clean normal fullPASS for57cb, then ordinary source PR with current independent verdict. No source mutation or other own gate running concurrently. Continuation is this actual full-gate job plus existing review/completion mail; no timer registered. Runtime diagnosis has arrived, so work is executing rather than waiting on its earlier request. Assignment and installed/native/story acceptance remain unfinished; accepted3Nov18Z scene/kit and4Nov18Z native targets retained.
+
+
+### Exact full PASS and ordinary PR358 — 2026-11-02T22:18:30.875015+00:00
+
+sow: dt-animationstudio-SOW-01 / Studio01. Same seat/actor. **Normal exact57cb fullPASS658254ms**,22:05:48.966–22:16:47.220; allstepsEXIT0, clean isolated checkout, authorDIRTY0before/after, normal fork push0. [Receipt](../../../evidence/ducktyper/watcher-readiness-baseline-20261102/reconcile-full-gate-pass.json) SHA36d5d360fd99f75ed3c13efe40975013b3923bc52db0432d1ef9a0a4b6d5c3cb; original rawSHA1c77eb301a531b8e9485ab6e34270046ea08266c4db29f6bd76d468dab247ec7,206399B retained at own evidence locator. [Full proof](../../../evidence/ducktyper/watcher-readiness-baseline-20261102/reconcile-full-proof.json). No copied gate receipt, source mutation or result transfer.
+
+**[PR358](https://github.com/rodriveracom/dt-animationstudio/pull/358) OPEN/non-draft**, official head57cb7b6df94bd760494502f803d6995495011db6/tree2394e95c08e6aaa308cfc8b62ee3657011a6d7dc/base3b898. Six source paths; ordinary own branch, no WIP PR. Main still3b898; no merge inferred. Exact source verdictb99fadb read independently, canonical JSON5951B/SHA cf17df82d2f622499ef53952a434011e73fd1e41ff716f49477d7a88734fb1d0: finite SOURCE_AGREE/no blockers, not whole approval. Reviewer read both saved19PASS originals; their code binding is owner manifest, not independent execution. Whole current PR review requested in msg-ducktyper-ducktyper-pr358-57cb-fullpass-whole-review-20261102, Architect notified as requested; no new Council round. Full source/trace history and source-only redrop closure retained.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Watcher correction | Exact full-qualified, finite source agreement, ordinary PR358 OPEN |57cb/tree2394;658254msPASS;19focused;sourceb99 | Whole review, normal signature/merge; verify maintained tree | zeoreviewer / Architect-merger / Duck |
+| Final installed kit | Historical cc48 proof held | Existing hold and admission/profile gaps | Corrected qualified maintained source, rebuild/intended render/sign/install readback | Duck / existing custodians |
+
+Actual useful result is a fully qualified correction for original bounds and startup/re-drop semantics, ready for ordinary whole review. It is not yet integrated, installed or production-accepted. All own jobs terminal. Continuation is existing Messenger whole-review/signature/merge completion; no timer registered. Next concrete action: consume canonical whole verdict and actual maintained merge, then rebuild final kit from corrected qualified main within existing release ownership. Ops use and signed/profile/native story gaps stay separate; targets retained.
