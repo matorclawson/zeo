@@ -1,0 +1,5245 @@
+{
+  "schema": "ducktyper.outcome/v1",
+  "ok": true,
+  "kind": "ok",
+  "message": null,
+  "data": {
+    "schema": "ducktyper.commands/v1",
+    "version": "0.1.0",
+    "bin": "dt",
+    "globalFlags": [
+      {
+        "name": "json",
+        "forms": [
+          "--json"
+        ],
+        "default": false,
+        "description": "Structured stdout; progress and tips use stderr"
+      },
+      {
+        "name": "tips",
+        "forms": [
+          "--tips",
+          "--no-tips"
+        ],
+        "default": true,
+        "description": "Enable or disable next-step tips on stderr"
+      },
+      {
+        "name": "dry-run",
+        "forms": [
+          "--dry-run"
+        ],
+        "default": false,
+        "description": "Request a dry run; command-specific support is documented in its help"
+      },
+      {
+        "name": "no-color",
+        "forms": [
+          "--no-color"
+        ],
+        "default": false,
+        "description": "Disable color; the default also reflects NO_COLOR"
+      },
+      {
+        "name": "help",
+        "forms": [
+          "--help",
+          "-h"
+        ],
+        "default": false,
+        "description": "Show root or command help without executing the command"
+      },
+      {
+        "name": "version",
+        "forms": [
+          "--version",
+          "-v"
+        ],
+        "default": false,
+        "description": "Show the CLI version when no command is supplied"
+      }
+    ],
+    "exitCodes": {
+      "ok": 0,
+      "check-failure": 1,
+      "usage-error": 2,
+      "environment-error": 3
+    },
+    "outputSchemas": {
+      "outcome": "ducktyper.outcome/v1",
+      "catalog": "ducktyper.commands/v1",
+      "commandHelp": "ducktyper.command-help/v1"
+    },
+    "environment": [
+      {
+        "name": "SA_MEDIA_ROOT",
+        "role": "input",
+        "description": "Read-only fonts, music and frozen media inputs; source library locations do not move"
+      },
+      {
+        "name": "SA_OUTPUT_ROOT",
+        "role": "output",
+        "legacyFallback": "SA_MEDIA_ROOT",
+        "description": "Generated renders, compiled/cache/store run data, receipts and usage; AIPEMedia1 is repositories-only and is refused for output"
+      }
+    ],
+    "commands": [
+      {
+        "name": "help",
+        "summary": "Show CLI help or help for one command",
+        "group": "meta",
+        "flags": [
+          {
+            "name": "command",
+            "type": "string",
+            "description": "Command to document",
+            "example": "episode-render"
+          }
+        ],
+        "examples": [
+          "dt help",
+          "dt help episode-render",
+          "dt help --json"
+        ],
+        "related": [
+          "commands",
+          "tips"
+        ],
+        "tips": [
+          "Use dt commands --json for machine discovery."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "commands",
+        "summary": "List all commands (agent discovery catalog)",
+        "group": "meta",
+        "flags": [
+          {
+            "name": "hidden",
+            "type": "boolean",
+            "default": false,
+            "description": "Include hidden maintainer commands"
+          },
+          {
+            "name": "check",
+            "type": "boolean",
+            "default": false,
+            "description": "Fail if registry entries are incomplete"
+          },
+          {
+            "name": "format",
+            "type": "enum",
+            "enum": [
+              "text",
+              "json"
+            ],
+            "default": "text",
+            "description": "Output format (prefer global --json)"
+          }
+        ],
+        "examples": [
+          "dt commands --json",
+          "dt commands --check"
+        ],
+        "related": [
+          "help",
+          "tips"
+        ],
+        "tips": [
+          "Pipe to jq: dt commands --json | jq '.commands[].name'"
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.commands/v1",
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "tips",
+        "summary": "Show workflow tips (global or per-command)",
+        "group": "meta",
+        "flags": [
+          {
+            "name": "topic",
+            "type": "string",
+            "description": "Command name for specific tips",
+            "example": "episode-render"
+          }
+        ],
+        "examples": [
+          "dt tips",
+          "dt tips --topic=episode-render"
+        ],
+        "related": [
+          "help",
+          "commands"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "version",
+        "summary": "Print dt version",
+        "group": "meta",
+        "flags": [],
+        "examples": [
+          "dt version",
+          "dt --version"
+        ],
+        "related": [
+          "help"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "doctor",
+        "summary": "Check toolchain, vault, and workspace prerequisites",
+        "group": "meta",
+        "flags": [
+          {
+            "name": "cast-art",
+            "type": "boolean",
+            "default": false,
+            "description": "Also check cast-art credential presence (no authentication or provider call)"
+          }
+        ],
+        "examples": [
+          "dt doctor",
+          "dt doctor --json",
+          "dt doctor --cast-art --json"
+        ],
+        "related": [
+          "status",
+          "preflight"
+        ],
+        "tips": [
+          "Set SA_MEDIA_ROOT in .env then: dt link-media && dt link-fonts",
+          "Vault publicDir symlinks are machine-local and gitignored — never commit them."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "status",
+        "summary": "At-a-glance media root, IR cache, and agent pidfiles",
+        "group": "meta",
+        "flags": [],
+        "examples": [
+          "dt status",
+          "dt status --json"
+        ],
+        "related": [
+          "doctor"
+        ],
+        "tips": [
+          "After authoring: dt episode-inspect --episode=<slug>"
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "content-gen",
+        "summary": "Generate Content Collections artifacts",
+        "group": "content",
+        "flags": [],
+        "examples": [
+          "dt content-gen"
+        ],
+        "related": [
+          "content-lint",
+          "agent-smoke"
+        ],
+        "tips": [
+          "After content-gen: dt content-lint --path=<file>"
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "content-lint",
+        "summary": "Lint YAML-md, moments markdown, or IR.json (agent gate)",
+        "group": "content",
+        "flags": [
+          {
+            "name": "path",
+            "type": "path",
+            "required": false,
+            "description": "File or directory to lint (or pass paths as positionals)",
+            "example": "content/episodes/foo.md"
+          },
+          {
+            "name": "kind",
+            "type": "string",
+            "description": "Force kind (moments|ir|daily|…)"
+          },
+          {
+            "name": "strict",
+            "type": "boolean",
+            "default": false,
+            "description": "Treat warnings as failures"
+          },
+          {
+            "name": "format",
+            "type": "enum",
+            "enum": [
+              "text",
+              "json"
+            ],
+            "description": "Passed through to content-lint"
+          }
+        ],
+        "examples": [
+          "dt content-lint --path=content/episodes/foo.md",
+          "dt content-lint content/episodes/foo.md --json"
+        ],
+        "related": [
+          "content-lint-all",
+          "content-gen"
+        ],
+        "tips": [
+          "Use --json for agent parsers.",
+          "Docs: docs/CONTENT_LINT.md"
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": true,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "content-lint-all",
+        "summary": "Lint daily-posts, protocols, episodes, briefs (+ IR cache)",
+        "group": "content",
+        "flags": [],
+        "examples": [
+          "dt content-lint-all"
+        ],
+        "related": [
+          "content-lint"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "content-lint-changed",
+        "summary": "Lint content files changed in a git range (hooks)",
+        "group": "content",
+        "flags": [],
+        "examples": [
+          "dt content-lint-changed"
+        ],
+        "related": [
+          "content-lint"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": true,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "brief-derive",
+        "summary": "Author a shared story and complete episode, comic slides and HUD sources",
+        "group": "content",
+        "flags": [
+          {
+            "name": "brand",
+            "type": "string",
+            "description": "Existing authoring brand (otherwise use SA_ACTIVE_BRAND)",
+            "example": "profrod"
+          },
+          {
+            "name": "comic-format",
+            "type": "enum",
+            "enum": [
+              "linkedin-carousel",
+              "instagram-post"
+            ],
+            "description": "Comic authoring/fit/output format; default linkedin-carousel"
+          },
+          {
+            "name": "brief",
+            "type": "string",
+            "required": true,
+            "example": "924-mas-gpt-one-inference",
+            "description": "Brief slug under content/briefs/"
+          },
+          {
+            "name": "target",
+            "type": "enum",
+            "enum": [
+              "episode",
+              "hud",
+              "comic-slides",
+              "daily-post"
+            ],
+            "description": "Only derive this target (must be listed on the brief)"
+          },
+          {
+            "name": "dry-run",
+            "type": "boolean",
+            "default": false,
+            "description": "Print planned outputs without writing files"
+          },
+          {
+            "name": "skeleton",
+            "type": "boolean",
+            "default": false,
+            "description": "Legacy template diagnostic; does not run shared story authoring"
+          },
+          {
+            "name": "story-package",
+            "type": "path",
+            "description": "Consume a frozen shared package without calling a model"
+          }
+        ],
+        "examples": [
+          "dt brief-derive --brief=924-mas-gpt-one-inference",
+          "dt brief-derive --brief=924-mas-gpt-one-inference --target=hud"
+        ],
+        "related": [
+          "hud-render",
+          "comic-slides-render",
+          "episode-render",
+          "ship"
+        ],
+        "tips": [
+          "Brief frontmatter must declare targets: [episode | hud | comic-slides].",
+          "Human input is the briefing. LLMaLS authors all surface plans automatically; publication approval stays separate.",
+          "Dry-run calls no model. Existing generated or authored sources are never overwritten."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "note-carousel-catalog",
+        "summary": "Inventory real Prof Rod notes for Instagram comic companions",
+        "group": "content",
+        "flags": [
+          {
+            "name": "notes",
+            "type": "path",
+            "required": true,
+            "description": "Read-only source collection directory"
+          }
+        ],
+        "examples": [
+          "dt note-carousel-catalog --notes=/path/to/profrod-site/content/notes --json"
+        ],
+        "related": [
+          "note-carousel"
+        ],
+        "tips": [
+          "No model calls or writes. Draft, scheduled and invalid notes remain visible."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "note-carousel",
+        "summary": "Adapt one published teaching note through the shared narrative author",
+        "group": "content",
+        "flags": [
+          {
+            "name": "note",
+            "type": "path",
+            "required": true,
+            "description": "Read-only Markdown source note"
+          },
+          {
+            "name": "output",
+            "type": "path",
+            "required": true,
+            "description": "Independent destination; use a fresh directory for each revision"
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "description": "Optional numeric identity; otherwise stable from source slug"
+          },
+          {
+            "name": "story-package",
+            "type": "path",
+            "description": "Replay the bound frozen package with zero authoring calls"
+          },
+          {
+            "name": "revise-package",
+            "type": "path",
+            "description": "Revise comic words in a prior package; preserve its core, evidence and staging"
+          },
+          {
+            "name": "revision-scope",
+            "type": "string",
+            "description": "With revise-package: words (default) or world (contextual scenery only)"
+          },
+          {
+            "name": "editorial-feedback",
+            "type": "path",
+            "description": "UTF-8 editorial direction for a new package; never consumed during frozen replay"
+          },
+          {
+            "name": "dry-run",
+            "type": "boolean",
+            "default": false,
+            "description": "Plan sources with no writes or model calls"
+          }
+        ],
+        "examples": [
+          "dt note-carousel --note=/path/to/note.md --output=/path/to/new-run --dry-run --json"
+        ],
+        "related": [
+          "note-carousel-catalog",
+          "comic-slides-render",
+          "brief-derive"
+        ],
+        "tips": [
+          "Prof Rod brand, Instagram portrait (1080×1350), exact source snapshot and lineage.",
+          "Uses the shared core, comic adapter and independent source/coherence reviews. Unrequested episode/HUD plans are not authored.",
+          "Render the frozen comic separately with --brand=profrod --format=instagram-post. Publication approval stays with Rod."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "creative-capabilities",
+        "summary": "Inspect admitted creative controls and shared authoring reachability",
+        "group": "content",
+        "flags": [],
+        "examples": [
+          "dt creative-capabilities --json"
+        ],
+        "related": [
+          "note-carousel",
+          "emoji-coverage"
+        ],
+        "tips": [
+          "Read-only. Candidate art and unsupported surface adapters are explicit; inventory is not publication approval."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "target-contract",
+        "summary": "Inspect shared composition targets and fixed policy",
+        "group": "content",
+        "flags": [],
+        "examples": [
+          "dt target-contract --json"
+        ],
+        "related": [
+          "creative-capabilities"
+        ],
+        "tips": [
+          "Read-only policy discovery. Planning and source-adapter integration are pending; this command does not qualify a scene or render."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "episode-observe",
+        "summary": "Inspect an exact rendered episode receipt, decoded frames, audio and render-emitted trace",
+        "group": "episode",
+        "flags": [
+          {
+            "name": "episode",
+            "type": "string",
+            "required": true,
+            "description": "Episode slug bound to the receipt"
+          },
+          {
+            "name": "receipt",
+            "type": "path",
+            "required": true,
+            "description": "Exact run receipt.json or failure.json; no latest-file discovery"
+          },
+          {
+            "name": "moment",
+            "type": "string",
+            "description": "Moment to select for frame inspection"
+          },
+          {
+            "name": "reference",
+            "type": "path",
+            "description": "Reference receipt for full decoded-frame comparison"
+          }
+        ],
+        "examples": [
+          "dt episode-observe --episode=foo --receipt=/media/run/receipt.json --json"
+        ],
+        "related": [
+          "episode-render",
+          "episode-midpoints"
+        ],
+        "tips": [
+          "Receipts bind exact output bytes; unknown checks are not passes."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "episode-compile",
+        "summary": "Compile episode markdown → IR (estimated timings)",
+        "group": "episode",
+        "flags": [
+          {
+            "name": "episode",
+            "type": "string",
+            "required": true,
+            "example": "001-memory-architecture",
+            "description": "Episode slug under content/shows/<brand>/episodes/ or content/episodes/"
+          },
+          {
+            "name": "brand",
+            "type": "string",
+            "required": false,
+            "example": "profrod",
+            "description": "Preferred show brand when resolving episode path"
+          }
+        ],
+        "examples": [
+          "dt episode-compile --episode=001-memory-architecture"
+        ],
+        "related": [
+          "episode-materialize",
+          "episode-render"
+        ],
+        "tips": [
+          "Next: dt episode-materialize --episode=<slug>"
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "episode-materialize",
+        "summary": "Materialize IR (real audio durations + ASR word timings)",
+        "group": "episode",
+        "flags": [
+          {
+            "name": "episode",
+            "type": "string",
+            "required": true,
+            "example": "001-memory-architecture",
+            "description": "Episode slug"
+          },
+          {
+            "name": "broad-table-fallback",
+            "type": "boolean",
+            "default": false,
+            "description": "notation-reconcile: opt the 05.45-verbalize stage into the broader (dormant) notation-speech.ts table as its fallback port instead of the default throwing port. Deterministic, zero-API. Default false — every other episode's materialize is unaffected."
+          }
+        ],
+        "examples": [
+          "dt episode-materialize --episode=001-memory-architecture"
+        ],
+        "related": [
+          "episode-compile",
+          "episode-render"
+        ],
+        "tips": [
+          "First run pays Speechmatics/Rime; reruns cache-hit."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "episode-render",
+        "summary": "Compile + materialize + render episode to mp4",
+        "group": "episode",
+        "flags": [
+          {
+            "name": "episode",
+            "type": "string",
+            "required": true,
+            "example": "001-memory-architecture",
+            "description": "Episode slug"
+          },
+          {
+            "name": "brand",
+            "type": "string",
+            "required": false,
+            "example": "profrod",
+            "description": "Active brand id (zero-employee | profrod). Sets SA_ACTIVE_BRAND for Remotion."
+          },
+          {
+            "name": "ratio",
+            "type": "enum",
+            "enum": [
+              "9x16",
+              "1x1",
+              "4x5"
+            ],
+            "default": "9x16",
+            "description": "Aspect ratio"
+          },
+          {
+            "name": "quality",
+            "type": "enum",
+            "enum": [
+              "social",
+              "high"
+            ],
+            "default": "social",
+            "description": "Encode quality preset"
+          },
+          {
+            "name": "broad-table-fallback",
+            "type": "boolean",
+            "default": false,
+            "description": "notation-reconcile: forwarded to episode-materialize — see that command's flag. Default false, no effect on any other episode."
+          },
+          {
+            "name": "no-motion-residual",
+            "type": "boolean",
+            "default": false,
+            "description": "motion-residual charter n:5, item a: render with the Matern idle-motion residual disabled (motionResidualEnabled: false) — the OFF half of the tuning-pass on/off comparison protocol (RULING-289). Output filename gets a _residual-off suffix so it never collides with the default ON render. Default false (residual on), no effect on any other episode's render."
+          },
+          {
+            "name": "experimental-articulated",
+            "type": "boolean",
+            "default": false,
+            "description": "Opt into articulated episode preview with UNKNOWN paint qualification."
+          },
+          {
+            "name": "authored-character-effects-only",
+            "type": "boolean",
+            "default": false,
+            "description": "Render timeline-authored character variants and named actions without generic lip-sync, blink, idle, residual, or coiling effects."
+          }
+        ],
+        "examples": [
+          "dt episode-render --episode=001-memory-architecture",
+          "dt episode-render --episode=foo --brand=profrod --ratio=9x16 --quality=social --json"
+        ],
+        "related": [
+          "episode-render-fast",
+          "episode-midpoints"
+        ],
+        "tips": [
+          "Default ship path. Use episode-render-fast only for visual iteration."
+        ],
+        "hidden": false,
+        "hostLock": true,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "episode-render-fast",
+        "summary": "Render from estimated timings (iteration only — do not ship)",
+        "group": "episode",
+        "flags": [
+          {
+            "name": "episode",
+            "type": "string",
+            "required": true,
+            "description": "Episode slug"
+          },
+          {
+            "name": "ratio",
+            "type": "enum",
+            "enum": [
+              "9x16",
+              "1x1",
+              "4x5"
+            ],
+            "default": "9x16",
+            "description": "Aspect ratio"
+          },
+          {
+            "name": "quality",
+            "type": "enum",
+            "enum": [
+              "social",
+              "high"
+            ],
+            "default": "social",
+            "description": "Encode quality"
+          }
+        ],
+        "examples": [
+          "dt episode-render-fast --episode=foo"
+        ],
+        "related": [
+          "episode-render"
+        ],
+        "tips": [
+          "Ship with dt episode-render — estimated timings are shorter than real speech."
+        ],
+        "hidden": false,
+        "hostLock": true,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "episode-midpoints",
+        "summary": "Render one midpoint still per moment (acceptance)",
+        "group": "episode",
+        "flags": [
+          {
+            "name": "episode",
+            "type": "string",
+            "required": true,
+            "description": "Episode slug"
+          },
+          {
+            "name": "ratio",
+            "type": "enum",
+            "enum": [
+              "9x16",
+              "1x1",
+              "4x5"
+            ],
+            "default": "9x16",
+            "description": "Aspect ratio"
+          },
+          {
+            "name": "experimental-articulated",
+            "type": "boolean",
+            "default": false,
+            "description": "Opt into articulated stills with UNKNOWN paint qualification."
+          }
+        ],
+        "examples": [
+          "dt episode-midpoints --episode=foo"
+        ],
+        "related": [
+          "episode-render"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": true,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "episode-transcript-gate",
+        "summary": "RULING-342 §A — hold-frame text must equal script text, verbatim (no render/OCR needed)",
+        "group": "episode",
+        "flags": [
+          {
+            "name": "episode",
+            "type": "string",
+            "required": true,
+            "description": "Episode slug (must already be materialized)"
+          },
+          {
+            "name": "json",
+            "type": "boolean",
+            "default": false,
+            "description": "Machine-readable output"
+          }
+        ],
+        "examples": [
+          "dt episode-transcript-gate --episode=004-skill-tool-boundaries"
+        ],
+        "related": [
+          "episode-midpoints",
+          "episode-materialize"
+        ],
+        "tips": [
+          "Real, mechanical check — no rendering, no OCR: computes the SAME hold-frame timestamp and resolved display text the live BubbleDispatcher computes (via @sa/core/bubbleReveal), then asserts it equals the script text verbatim and the reveal is complete (>=0.999, which doubles as the caret-absence check)."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "episode-preview",
+        "summary": "Live compile+preview server for one episode",
+        "group": "episode",
+        "flags": [
+          {
+            "name": "episode",
+            "type": "string",
+            "required": true,
+            "description": "Episode slug"
+          },
+          {
+            "name": "port",
+            "type": "int",
+            "description": "Preview port",
+            "example": "4180"
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "default": false,
+            "description": "Open browser"
+          }
+        ],
+        "examples": [
+          "dt episode-preview --episode=foo",
+          "dt episode-preview --episode=foo --port=4180"
+        ],
+        "related": [
+          "episode-compile",
+          "status"
+        ],
+        "tips": [
+          "See docs/STUDIO_PREVIEW.md"
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "episode-voice-generate",
+        "summary": "Regenerate voice clips from episode IR",
+        "group": "episode",
+        "flags": [
+          {
+            "name": "episode",
+            "type": "string",
+            "required": true,
+            "description": "Episode slug"
+          }
+        ],
+        "examples": [
+          "dt episode-voice-generate --episode=foo"
+        ],
+        "related": [
+          "episode-materialize"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "episode-inspect",
+        "summary": "Dump compiled IR for an episode (paste-ready)",
+        "group": "episode",
+        "flags": [
+          {
+            "name": "episode",
+            "type": "string",
+            "required": true,
+            "description": "Episode slug (also accepts legacy --slug)"
+          },
+          {
+            "name": "slug",
+            "type": "string",
+            "description": "Legacy alias for --episode"
+          }
+        ],
+        "examples": [
+          "dt episode-inspect --episode=foo"
+        ],
+        "related": [
+          "episode-compile"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "episode-lint",
+        "summary": "Warn-only pacing lint for compiled episode IR",
+        "group": "episode",
+        "flags": [
+          {
+            "name": "episode",
+            "type": "string",
+            "required": true,
+            "description": "Episode slug"
+          }
+        ],
+        "examples": [
+          "dt episode-lint --episode=foo"
+        ],
+        "related": [
+          "content-lint",
+          "episode-materialize"
+        ],
+        "tips": [
+          "Warn-only — does not fail the build."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "rig-sign-visibility",
+        "summary": "Measure every rig sign and held prop as a 360 css px carousel view shows it, at the smallest framing a committed deck uses (the mobile-visibility rule, org#730)",
+        "group": "comic",
+        "flags": [
+          {
+            "name": "check",
+            "type": "boolean",
+            "description": "Fail when the pinned reference framing is stale, a sign fails that is not a known offender, or a known offender now passes"
+          }
+        ],
+        "examples": [
+          "dt rig-sign-visibility",
+          "dt rig-sign-visibility --check"
+        ],
+        "related": [
+          "emoji-coverage",
+          "comic-slides-render"
+        ],
+        "tips": [
+          "The rule, its PROVISIONAL thresholds and their examples: content/rigging/mobile-visibility.json; the backlog that may only shrink: content/rigging/mobile-visibility.known.json.",
+          "The reference framing is found by planning every committed deck as its render does (content-gen runs first), under both production brands and both carousel formats."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "emoji-coverage",
+        "summary": "Regenerate the emoji coverage table (character × Unicode face emoji) and the guide's generated expression vocabulary from the registries",
+        "group": "comic",
+        "flags": [
+          {
+            "name": "check",
+            "type": "boolean",
+            "description": "Write nothing; fail when content/emoji/coverage.json, docs/rigging/emoji-coverage.md or the guide's §9.1c block is stale"
+          }
+        ],
+        "examples": [
+          "dt emoji-coverage",
+          "dt emoji-coverage --check"
+        ],
+        "related": [
+          "emoji-demand",
+          "comic-slides-render"
+        ],
+        "tips": [
+          "Run after any change to content/definitions/characters/*/emoji-heads.yaml, content/emoji/faces-v2.json or the head assets.",
+          "The status is measured by planning each emoji on every pose, so the table never claims what the planner refuses."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "emoji-demand",
+        "summary": "Count the emoji demand log: authored emoji a character had no head for, most asked first",
+        "group": "comic",
+        "flags": [
+          {
+            "name": "log",
+            "type": "path",
+            "description": "Demand log to read (default: $SA_MEDIA_ROOT/logs/emoji-demand.jsonl)"
+          }
+        ],
+        "examples": [
+          "dt emoji-demand",
+          "dt emoji-demand --json"
+        ],
+        "related": [
+          "emoji-coverage",
+          "comic-slides-render"
+        ],
+        "tips": [
+          "A render appends one line per missing emoji before its planning error stops it (time, character, emoji, deck, slide, panel).",
+          "Build the most-asked heads first (H5.3: demand orders the build)."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "emoji-usage",
+        "summary": "Read the emoji usage log: every beat that drew 😤 (pinned meaning) or a rare emoji, counted by character and emoji, with each 😤 line printed",
+        "group": "comic",
+        "flags": [
+          {
+            "name": "log",
+            "type": "path",
+            "description": "Usage log to read (default: $SA_MEDIA_ROOT/logs/emoji-usage.jsonl)"
+          }
+        ],
+        "examples": [
+          "dt emoji-usage",
+          "dt emoji-usage --json"
+        ],
+        "related": [
+          "emoji-demand",
+          "emoji-coverage",
+          "comic-slides-render"
+        ],
+        "tips": [
+          "A render appends one line per planned face whose emoji has a pinned meaning (content/emoji/meanings.json) or a usage note (content/emoji/usage-notes.json): time, character, emoji, note, deck, slide, panel and the line text.",
+          "Read each 😤 line: it means determined, resolute, a firm no, never fuming (org#730 Advice 40 §2)."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "episode-autonomy-contract",
+        "summary": "Read the versioned autonomous episode policy and qualification gaps",
+        "group": "episode",
+        "flags": [],
+        "examples": [
+          "dt episode-autonomy-contract --json"
+        ],
+        "related": [
+          "episode-autonomy-decide",
+          "episode-observe"
+        ],
+        "tips": [
+          "Pending qualification always holds production."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "episode-autonomy-decide",
+        "summary": "Evaluate an exact observation and receipt; write a publish/hold policy receipt without publishing",
+        "group": "episode",
+        "flags": [
+          {
+            "name": "packet",
+            "type": "path",
+            "required": true,
+            "description": "Existing episode-observe packet.json (not a CLI outcome wrapper)"
+          },
+          {
+            "name": "receipt",
+            "type": "path",
+            "required": true,
+            "description": "Exact completed render receipt.json; output bytes are rechecked"
+          },
+          {
+            "name": "attempts",
+            "type": "int",
+            "default": 0,
+            "description": "Repairs already spent"
+          },
+          {
+            "name": "output",
+            "type": "path",
+            "description": "New decision JSON file; refuses overwrite"
+          }
+        ],
+        "examples": [
+          "dt episode-autonomy-decide --packet=packet.json --receipt=receipt.json --json"
+        ],
+        "related": [
+          "episode-autonomy-contract",
+          "episode-observe"
+        ],
+        "tips": [
+          "This policy command never publishes media."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "comic-slides-observe",
+        "summary": "Verify a completed carousel receipt and decode every ordered PNG; no visual qualification",
+        "group": "comic",
+        "flags": [
+          {
+            "name": "receipt",
+            "type": "path",
+            "required": true,
+            "description": "Exact carousel.receipt.json; every artifact is rechecked"
+          },
+          {
+            "name": "output",
+            "type": "path",
+            "description": "New JSON file; refuses overwrite"
+          }
+        ],
+        "examples": [
+          "dt comic-slides-observe --receipt=carousel.receipt.json --output=packet.json --json"
+        ],
+        "related": [
+          "comic-slides-render",
+          "episode-autonomy-contract"
+        ],
+        "tips": [
+          "Receipt integrity is not checker qualification. A static deck has no timed playback or audio."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "comic-slides-autonomy-decide",
+        "summary": "Evaluate a verified static deck against applicable autonomous checks; never publish",
+        "group": "comic",
+        "flags": [
+          {
+            "name": "receipt",
+            "type": "path",
+            "required": true,
+            "description": "Exact carousel.receipt.json; every artifact is rechecked"
+          },
+          {
+            "name": "packet",
+            "type": "path",
+            "required": true,
+            "description": "Comic-slide observation packet, not a CLI wrapper"
+          },
+          {
+            "name": "attempts",
+            "type": "int",
+            "default": 0,
+            "description": "Repairs already spent"
+          },
+          {
+            "name": "output",
+            "type": "path",
+            "description": "New JSON file; refuses overwrite"
+          }
+        ],
+        "examples": [
+          "dt comic-slides-autonomy-decide --receipt=carousel.receipt.json --packet=packet.json --json"
+        ],
+        "related": [
+          "comic-slides-render",
+          "episode-autonomy-contract"
+        ],
+        "tips": [
+          "Receipt integrity is not checker qualification. A static deck has no timed playback or audio."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "comic-slides-raster-observe",
+        "summary": "Measure a completed carousel from its pixels (containment, collisions, text, visibility); uncalibrated, never publishes",
+        "group": "comic",
+        "flags": [
+          {
+            "name": "receipt",
+            "type": "path",
+            "required": true,
+            "description": "Exact carousel.receipt.json; every artifact is rechecked"
+          },
+          {
+            "name": "out-dir",
+            "type": "path",
+            "required": true,
+            "description": "New directory for raster.report.json, sheet.png and annotated S<n>.png; refuses an existing one"
+          },
+          {
+            "name": "frames",
+            "type": "string",
+            "description": "Comma-separated zero-based frames; other frames remain unknown"
+          },
+          {
+            "name": "replay-only",
+            "type": "boolean",
+            "description": "Compare delivery bytes without claiming measurements"
+          }
+        ],
+        "examples": [
+          "dt comic-slides-raster-observe --receipt=<run>/carousel.receipt.json --out-dir=<run>-raster --json"
+        ],
+        "related": [
+          "comic-slides-render",
+          "comic-slides-observe",
+          "comic-slides-autonomy-decide"
+        ],
+        "tips": [
+          "Look at sheet.png: every number in raster.report.json is drawn on the slide it came from.",
+          "A replay must reproduce the delivered PNG byte-for-byte; after changing renderer code, render a fresh run.",
+          "Measurements are uncalibrated evidence; the autonomy policy still holds every check as checker-unqualified."
+        ],
+        "hidden": false,
+        "hostLock": true,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "comic-slides-aa",
+        "summary": "A/A determinism check: render one comic-slides deck N times and fail on any byte or decoded-pixel difference",
+        "group": "comic",
+        "flags": [
+          {
+            "name": "protocol",
+            "type": "string",
+            "required": true,
+            "example": "976-circuit-breaker",
+            "description": "Protocol slug under content/protocols/"
+          },
+          {
+            "name": "runs",
+            "type": "int",
+            "default": 2,
+            "description": "Full renders to compare (2-50); every run is compared with the first"
+          },
+          {
+            "name": "format",
+            "type": "string",
+            "default": "linkedin-carousel",
+            "description": "Image format, as for comic-slides-render"
+          },
+          {
+            "name": "brand",
+            "type": "string",
+            "required": false,
+            "example": "profrod",
+            "description": "Active brand id, as for comic-slides-render"
+          }
+        ],
+        "examples": [
+          "dt comic-slides-aa --protocol=976-circuit-breaker --brand=profrod",
+          "dt comic-slides-aa --protocol=977-fixture-emoji-heads-slides --brand=profrod --runs=10 --json"
+        ],
+        "related": [
+          "comic-slides-render",
+          "comic-slides-raster-observe"
+        ],
+        "tips": [
+          "OUT: $SA_MEDIA_ROOT/renders/comic-slides-aa/<slug>/<stamp>/ (run-NN/ decks, compare/aa.report.json, aa.summary.json)",
+          "No tolerance: any differing pixel fails, named by slide and bbox; differing frames and diff masks stay in compare/.",
+          "Each run rebuilds the bundle and renders in a fresh process, so the check covers the whole render path.",
+          "Passing N runs is evidence, not proof, of determinism."
+        ],
+        "hidden": false,
+        "hostLock": true,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "comic-slides-balloon-budget",
+        "summary": "Speaking lines over the per-balloon budget at the R1 type floor, with C3's ellipsis split to author from (org#730 F1)",
+        "group": "comic",
+        "flags": [
+          {
+            "name": "protocol",
+            "type": "string",
+            "required": true,
+            "example": "001-memory-architecture",
+            "description": "Protocol slug under content/protocols/"
+          },
+          {
+            "name": "font",
+            "type": "string",
+            "required": false,
+            "description": "Type size in px at 1080 (default: the R1 floor, 57)"
+          },
+          {
+            "name": "lines",
+            "type": "string",
+            "required": false,
+            "description": "Lines one balloon may hold (default 2)"
+          }
+        ],
+        "examples": [
+          "dt comic-slides-balloon-budget --protocol=001-memory-architecture --json"
+        ],
+        "related": [
+          "comic-slides-render",
+          "content-lint"
+        ],
+        "tips": [
+          "Each entry over budget carries `pieces`: the line split into ellipsis-joined balloons that fit. Author from it; nothing is rewritten.",
+          "`tooWide` means one word is wider than the balloon: re-script. Type is never shrunk (R1, R3)."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "hygiene-check",
+        "summary": "Fail if any package has a stray .render-cache / .episode-cache / test-corpus dir",
+        "group": "gates",
+        "flags": [],
+        "examples": [
+          "dt hygiene-check"
+        ],
+        "related": [
+          "verify",
+          "lint-ci"
+        ],
+        "tips": [
+          "Part of dt verify. Lighter merge loop: dt hygiene-check && npm run typecheck && dt lint-ci && npm test"
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "lint-ci",
+        "summary": "Strict ESLint, mirrors pre-push / verify",
+        "group": "gates",
+        "flags": [],
+        "examples": [
+          "dt lint-ci"
+        ],
+        "related": [
+          "hygiene-check",
+          "verify",
+          "format-check"
+        ],
+        "tips": [
+          "Full gate: dt verify"
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "dep-lint-gate",
+        "summary": "Engine→brand dependency-direction ratchet (RULING-053 / RULING-091)",
+        "group": "gates",
+        "flags": [],
+        "examples": [
+          "dt dep-lint-gate"
+        ],
+        "related": [
+          "verify",
+          "agent-smoke"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "media-root-lint",
+        "summary": "SA_MEDIA_ROOT conformance gate: zero env-reads/joins outside @sa/render-cli (RULING-354 Phase 1 Gate 2)",
+        "group": "gates",
+        "flags": [],
+        "examples": [
+          "dt media-root-lint"
+        ],
+        "related": [
+          "verify",
+          "dep-lint-gate",
+          "agent-smoke"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "format",
+        "summary": "Prettier --write over apps/ and packages/",
+        "group": "gates",
+        "flags": [],
+        "examples": [
+          "dt format"
+        ],
+        "related": [
+          "format-check"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "format-check",
+        "summary": "Prettier --check over apps/ and packages/ (no writes)",
+        "group": "gates",
+        "flags": [],
+        "examples": [
+          "dt format-check"
+        ],
+        "related": [
+          "format",
+          "lint-ci"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "composition-roundtrip",
+        "summary": "Run Compose projection, command, A/A, and host-parity tests",
+        "group": "gates",
+        "flags": [],
+        "examples": [
+          "dt composition-roundtrip"
+        ],
+        "related": [
+          "composition-compose-smoke",
+          "composition-verify"
+        ],
+        "tips": [
+          "Full Compose gate: dt composition-verify"
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "composition-compose-smoke",
+        "summary": "Run the Compose Playwright fixture and screenshot matrix",
+        "group": "gates",
+        "flags": [],
+        "examples": [
+          "dt composition-compose-smoke",
+          "UPDATE_COMPOSE_SCREENSHOTS=1 dt composition-compose-smoke"
+        ],
+        "related": [
+          "composition-roundtrip",
+          "composition-verify"
+        ],
+        "tips": [
+          "Requires Playwright Chromium headless shell: dt install"
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "composition-verify",
+        "summary": "Run all Compose unit, integration, lint, type, and browser gates",
+        "group": "gates",
+        "flags": [],
+        "examples": [
+          "dt composition-verify"
+        ],
+        "related": [
+          "composition-roundtrip",
+          "composition-compose-smoke",
+          "verify"
+        ],
+        "tips": [
+          "Regenerate reviewed baselines with UPDATE_COMPOSE_SCREENSHOTS=1."
+        ],
+        "hidden": false,
+        "hostLock": true,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "agent-smoke",
+        "summary": "Fast agent gate: content-gen + checks + render typechecks + brand grep",
+        "group": "gates",
+        "flags": [],
+        "examples": [
+          "dt agent-smoke",
+          "dt agent-smoke --json"
+        ],
+        "related": [
+          "verify",
+          "content-gen",
+          "hygiene-check"
+        ],
+        "tips": [
+          "Full pre-push: dt verify"
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "verify",
+        "summary": "Full pre-push gate (doctor + lint + typecheck + test + …)",
+        "group": "gates",
+        "flags": [],
+        "examples": [
+          "dt verify"
+        ],
+        "related": [
+          "agent-smoke",
+          "hygiene-check",
+          "lint-ci",
+          "host-lock"
+        ],
+        "tips": [
+          "Agents: prefer dt agent-smoke for the fast loop.",
+          "Lighter compose: dt hygiene-check && npm run typecheck && dt lint-ci && npm test",
+          "Holds the host lock: waits for any render or verify already running on this host (dt host-lock --status)."
+        ],
+        "hidden": false,
+        "hostLock": true,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "pre-push-verify",
+        "summary": "The pre-push gate: verify each pushed commit in an isolated clean checkout of exactly that commit",
+        "group": "gates",
+        "flags": [
+          {
+            "name": "remote",
+            "type": "string",
+            "description": "The remote being pushed to (the hook's $1); its main is the content-lint base",
+            "example": "origin"
+          },
+          {
+            "name": "commit",
+            "type": "string",
+            "description": "Verify this commit by hand instead of reading git's ref lines on stdin",
+            "example": "HEAD"
+          },
+          {
+            "name": "gate",
+            "type": "enum",
+            "enum": [
+              "pre-push",
+              "verify"
+            ],
+            "default": "pre-push",
+            "description": "pre-push: content lint, hygiene, sfx enum, lint:ci, typecheck, image bundle, test. verify: make verify"
+          },
+          {
+            "name": "gate-dir",
+            "type": "path",
+            "description": "Isolated trees, node_modules templates and evidence (default <primary checkout>-gate; env DT_PUSH_GATE_DIR; never inside the repo)"
+          }
+        ],
+        "examples": [
+          "git push   # .husky/pre-push pipes the ref lines to: dt pre-push-verify --remote=<name>",
+          "dt pre-push-verify --commit=HEAD",
+          "dt pre-push-verify --commit=HEAD --gate=verify"
+        ],
+        "related": [
+          "verify",
+          "host-lock"
+        ],
+        "tips": [
+          "Never tests the caller's checkout: a dirty worktree or another branch checked out cannot change the verdict.",
+          "Takes the host lock only when something must run; a PASS is reused only on an exact match of commit, tree, lint base, gate version and environment.",
+          "Emergency only, never by a seat: DT_PRE_PUSH_BYPASS=\"<reason>\" git push (logged in <gate dir>/gate.log). Never --no-verify."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "host-lock",
+        "summary": "Run a command under the host lock (one render/verify per host), or show who holds it",
+        "group": "gates",
+        "flags": [
+          {
+            "name": "job",
+            "type": "string",
+            "default": "command",
+            "description": "Free-text label recorded in owner.json and the waiting/record lines (1-128 printable characters)",
+            "example": "zeo-verify"
+          },
+          {
+            "name": "status",
+            "type": "boolean",
+            "default": false,
+            "description": "Print the current holder (or free) with load and cores"
+          },
+          {
+            "name": "recover",
+            "type": "boolean",
+            "default": false,
+            "description": "Remove a lock whose holder is gone, only when safe: its recorded process group has ended, or (no group recorded) --evidence says what you checked. Refuses otherwise (HOST_LOCK_RECOVERY_REFUSED)"
+          },
+          {
+            "name": "token",
+            "type": "string",
+            "description": "With --recover: the token of the exact lock to remove (dt host-lock --status --json → data.owner.token)"
+          },
+          {
+            "name": "evidence",
+            "type": "string",
+            "description": "With --recover, for a lock with no recorded process group: what you independently checked to know its work ended (logged with your user)"
+          },
+          {
+            "name": "admit-load",
+            "type": "string",
+            "description": "Provisional scheduling policy, OFF by default: once holding the lock, wait for the 5-minute load per core to fall to this (env DT_HOST_LOCK_ADMIT_LOAD)",
+            "example": "0.67"
+          },
+          {
+            "name": "admit-wait-min",
+            "type": "string",
+            "description": "Bound on the --admit-load wait in minutes, then proceed anyway (default 10, max 120; env DT_HOST_LOCK_ADMIT_WAIT_MIN)",
+            "example": "10"
+          }
+        ],
+        "examples": [
+          "dt host-lock --status",
+          "dt host-lock --status --json",
+          "dt host-lock --recover --token=<token>",
+          "dt host-lock --job=verify -- make --no-print-directory verify",
+          "node <ducktyper>/packages/cli/bin/dt.mjs host-lock --job=zeo-verify -- gmake verify"
+        ],
+        "related": [
+          "verify",
+          "host-lock-pin",
+          "comic-slides-render",
+          "episode-render"
+        ],
+        "tips": [
+          "Heavy dt commands (renders, verify) take this lock automatically; `dt commands --json` marks them hostLock: true.",
+          "DT_HOST_LOCK_TIMEOUT_MIN=<minutes> changes the 60-minute wait; DT_HOST_LOCK_SKIP=1 bypasses it (warns).",
+          "The command runs in YOUR cwd and its exit status passes through exactly; other seats: docs/CLI.md § Host lock › Cross-seat use."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "child",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "host-lock-pin",
+        "summary": "Pin the host lock at a commit as one dependency-free file outside the repo, for other seats",
+        "group": "gates",
+        "flags": [
+          {
+            "name": "ref",
+            "type": "string",
+            "required": true,
+            "description": "Commit or tag to pin (must contain packages/cli/src/host-lock-standalone.ts)",
+            "example": "origin/main"
+          },
+          {
+            "name": "into",
+            "type": "path",
+            "description": "Directory that receives dt-host-lock@<sha>/ (default: tools/ beside the primary checkout; never inside the repo)",
+            "example": "/Volumes/AIPEMedia1/code/zeroemployeeorg/tools"
+          }
+        ],
+        "examples": [
+          "dt host-lock-pin --ref=origin/main",
+          "dt host-lock-pin --ref=<sha> --into=/Volumes/AIPEMedia1/code/zeroemployeeorg/tools"
+        ],
+        "related": [
+          "host-lock"
+        ],
+        "tips": [
+          "Then other seats run: node <into>/dt-host-lock@<sha>/dt-host-lock.mjs --job=<seat>-verify -- <command>",
+          "A pin is never overwritten; re-running for the same sha is a no-op."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "preflight",
+        "summary": "Run pre-flight diagnostics",
+        "group": "gates",
+        "flags": [],
+        "examples": [
+          "dt preflight"
+        ],
+        "related": [
+          "doctor"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": true,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "capabilities",
+        "summary": "Regenerate capabilities.generated.json + CAPABILITIES.md",
+        "group": "gates",
+        "flags": [],
+        "examples": [
+          "dt capabilities"
+        ],
+        "related": [
+          "capabilities-check",
+          "commands"
+        ],
+        "tips": [
+          "Drift gate: dt capabilities-check"
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "capabilities-check",
+        "summary": "Fail if capability census drifts",
+        "group": "gates",
+        "flags": [],
+        "examples": [
+          "dt capabilities-check"
+        ],
+        "related": [
+          "capabilities"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "hud-schema",
+        "summary": "Discover the JSON request schema for agent-authored HUDs",
+        "group": "hud",
+        "flags": [],
+        "examples": [
+          "dt hud-schema --json"
+        ],
+        "related": [
+          "hud-create",
+          "hud-render"
+        ],
+        "tips": [
+          "Use data.requestSchema for input validation and data.brands for installed brand ids."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "hud-social-check",
+        "summary": "Review a HUD request for Instagram, X and LinkedIn social quality",
+        "group": "hud",
+        "flags": [
+          {
+            "name": "input",
+            "type": "path",
+            "required": true,
+            "description": "HUD request JSON file; - reads stdin"
+          },
+          {
+            "name": "platform",
+            "type": "string",
+            "required": false,
+            "description": "instagram | x | linkedin; omitted reviews all three"
+          },
+          {
+            "name": "strict",
+            "type": "boolean",
+            "default": false,
+            "description": "Exit 1 when editorial warnings require resolution or review"
+          }
+        ],
+        "examples": [
+          "dt hud-social-check --input=request.json --platform=instagram --json",
+          "dt hud-social-check --input=- --strict --json"
+        ],
+        "related": [
+          "hud-schema",
+          "hud-create"
+        ],
+        "tips": [
+          "Thresholds are studio test budgets, not platform limits or a virality predictor. Real placement/phone review remains necessary."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "hud-create",
+        "summary": "Create HUD source from JSON; optionally render through hud-render",
+        "group": "hud",
+        "flags": [
+          {
+            "name": "input",
+            "type": "path",
+            "required": true,
+            "description": "HUD request JSON file; - reads stdin"
+          },
+          {
+            "name": "render",
+            "type": "boolean",
+            "default": false,
+            "description": "Invoke the existing HUD render pipeline after source creation"
+          }
+        ],
+        "examples": [
+          "dt hud-create --input=request.json --dry-run --json",
+          "dt hud-create --input=- --render --json"
+        ],
+        "related": [
+          "hud-schema",
+          "hud-social-check",
+          "hud-render",
+          "hud-suggest"
+        ],
+        "tips": [
+          "Dry-run validates and returns the source and exact render argv without writing or rendering.",
+          "Source retries are idempotent; --render requests a new render on each invocation. Publication is separate."
+        ],
+        "hidden": false,
+        "hostLock": true,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "hud-pair-plan",
+        "summary": "Plan one collision-free ProfRod + ZeroEmployeeOrg HUD pair",
+        "group": "content",
+        "flags": [
+          {
+            "name": "input",
+            "type": "path",
+            "required": true,
+            "description": "JSON pair input: identities, choices, accepted history, and 14-check preflight",
+            "example": "content/hud-pilot/2026-08-25-pair.json"
+          },
+          {
+            "name": "out-dir",
+            "type": "path",
+            "required": false,
+            "description": "Optional immutable plan/RunSpec receipt directory",
+            "example": "SA_Media/tmp/hud-pilot/2026-08-25"
+          }
+        ],
+        "examples": [
+          "dt hud-pair-plan --input=content/hud-pilot/2026-08-25-pair.json --json",
+          "dt hud-pair-plan --input=content/hud-pilot/2026-08-25-pair.json --out-dir=$SA_MEDIA_ROOT/tmp/hud-pilot/2026-08-25"
+        ],
+        "related": [
+          "hud-render",
+          "render-preflight",
+          "dt boot"
+        ],
+        "tips": [
+          "A date-only HUD lookup is forbidden for paired production: include unique brand/content identities and the full 14-check preflight."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "hud-suggest",
+        "summary": "Suggest a HUD video: frontmatter from a prose draft (LLMaLS-HUD instance)",
+        "group": "content",
+        "flags": [
+          {
+            "name": "draft",
+            "type": "path",
+            "required": false,
+            "description": "Path to a prose draft file (or pass --text inline)",
+            "example": "content/briefs/draft.txt"
+          },
+          {
+            "name": "text",
+            "type": "string",
+            "required": false,
+            "description": "Inline prose draft text (alternative to --draft)"
+          },
+          {
+            "name": "fields",
+            "type": "string",
+            "required": false,
+            "description": "JSON map of format -> extra field object, for the fake classifier"
+          },
+          {
+            "name": "live",
+            "type": "boolean",
+            "default": false,
+            "description": "Use a real model (NebiusLlmClient) instead of the deterministic fake — operator checkpoint"
+          },
+          {
+            "name": "formats",
+            "type": "boolean",
+            "default": false,
+            "description": "Print the real format vocabulary (derived from VideoPropsSchema) and exit"
+          }
+        ],
+        "examples": [
+          "dt hud-suggest --formats",
+          "dt hud-suggest --text='We just shipped dark mode.' --fields='{\"feature-update\":{\"headline\":\"Dark mode is here\",\"summary\":\"Toggle in settings.\"}}'",
+          "dt hud-suggest --draft=content/briefs/tip.txt --live"
+        ],
+        "related": [
+          "hud-schema",
+          "hud-create",
+          "content-gen",
+          "content-lint"
+        ],
+        "tips": [
+          "Output is frozen `video:` YAML — review before pasting into a daily-post frontmatter."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "hud-render",
+        "summary": "Ship HUD short: content/daily-posts → $SA_MEDIA_ROOT/renders/<brand>/hud/<date>/",
+        "group": "hud",
+        "flags": [
+          {
+            "name": "post",
+            "type": "string",
+            "required": true,
+            "example": "2026-05-09",
+            "description": "Exact daily-post filename stem, or a date with one matching source"
+          },
+          {
+            "name": "format",
+            "type": "string",
+            "default": "9x16",
+            "description": "Aspect ratio filter: 9x16 | 1x1 | 16x9 | all"
+          },
+          {
+            "name": "quality",
+            "type": "enum",
+            "enum": [
+              "social",
+              "high"
+            ],
+            "default": "social",
+            "description": "Encode quality"
+          },
+          {
+            "name": "brand",
+            "type": "string",
+            "required": false,
+            "example": "profrod",
+            "description": "Active brand id (RULING-343 §Priority-1, same contract as comic-slides' --brand per RULING-341 §3). Sets SA_ACTIVE_BRAND for the render process — resolves the publication name, CTA url/handles, and chrome colors from that brand's descriptor. Omit to use an already-set SA_ACTIVE_BRAND env var, or the resolver's own default (zero-employee)."
+          }
+        ],
+        "examples": [
+          "dt hud-render --post=2026-05-09",
+          "dt hud-render --post=2026-05-09 --brand=profrod"
+        ],
+        "related": [
+          "hud-still",
+          "hud-dev",
+          "ship"
+        ],
+        "tips": [
+          "IN: content/daily-posts/*.md (match date: frontmatter)",
+          "OUT: $SA_MEDIA_ROOT/renders/<brand>/hud/<date>/ plus mandatory platform cover PNGs"
+        ],
+        "hidden": false,
+        "hostLock": true,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "hud-still",
+        "summary": "Render one HUD still frame PNG",
+        "group": "hud",
+        "flags": [
+          {
+            "name": "post",
+            "type": "string",
+            "required": true,
+            "description": "Exact daily-post filename stem, or an unambiguous date"
+          },
+          {
+            "name": "format",
+            "type": "string",
+            "default": "9x16",
+            "description": "Aspect ratio: 9x16 | 1x1 | 16x9"
+          },
+          {
+            "name": "frame",
+            "type": "int",
+            "default": 0,
+            "description": "Frame number"
+          },
+          {
+            "name": "brand",
+            "type": "string",
+            "required": false,
+            "example": "profrod",
+            "description": "Active brand id (same contract as hud-render's --brand). still.mjs already parses --brand and writes SA_ACTIVE_BRAND itself — this flag just threads it through from dt, same as hud-render."
+          }
+        ],
+        "examples": [
+          "dt hud-still --post=2026-05-09",
+          "dt hud-still --post=2026-05-09 --brand=profrod"
+        ],
+        "related": [
+          "hud-render"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "hud-card",
+        "summary": "Render tweet-spotlight card PNG",
+        "group": "hud",
+        "flags": [
+          {
+            "name": "post",
+            "type": "string",
+            "required": true,
+            "description": "Daily post date"
+          },
+          {
+            "name": "brand",
+            "type": "string",
+            "required": false,
+            "example": "profrod",
+            "description": "Active brand id and render-vault partition"
+          }
+        ],
+        "examples": [
+          "dt hud-card --post=2026-05-09"
+        ],
+        "related": [
+          "hud-render"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "hud-dev",
+        "summary": "Open Remotion studio for HUD daily posts",
+        "group": "hud",
+        "flags": [],
+        "examples": [
+          "dt hud-dev"
+        ],
+        "related": [
+          "hud-render"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "hud-sm-shorts-render",
+        "summary": "Deprecated alias for hud-render",
+        "group": "hud",
+        "flags": [
+          {
+            "name": "post",
+            "type": "string",
+            "required": true,
+            "example": "2026-05-09",
+            "description": "Exact daily-post filename stem, or a date with one matching source"
+          },
+          {
+            "name": "format",
+            "type": "string",
+            "default": "9x16",
+            "description": "Aspect ratio filter: 9x16 | 1x1 | 16x9 | all"
+          },
+          {
+            "name": "quality",
+            "type": "enum",
+            "enum": [
+              "social",
+              "high"
+            ],
+            "default": "social",
+            "description": "Encode quality"
+          },
+          {
+            "name": "brand",
+            "type": "string",
+            "required": false,
+            "example": "profrod",
+            "description": "Active brand id (RULING-343 §Priority-1, same contract as comic-slides' --brand per RULING-341 §3). Sets SA_ACTIVE_BRAND for the render process — resolves the publication name, CTA url/handles, and chrome colors from that brand's descriptor. Omit to use an already-set SA_ACTIVE_BRAND env var, or the resolver's own default (zero-employee)."
+          }
+        ],
+        "examples": [
+          "dt hud-sm-shorts-render --post=2026-05-09"
+        ],
+        "related": [
+          "hud-render"
+        ],
+        "tips": [
+          "Prefer: dt hud-render --post=<date>"
+        ],
+        "hidden": true,
+        "hostLock": true,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "hud-sm-shorts-still",
+        "summary": "Deprecated alias for hud-still",
+        "group": "hud",
+        "flags": [
+          {
+            "name": "post",
+            "type": "string",
+            "required": true,
+            "description": "Date"
+          },
+          {
+            "name": "format",
+            "type": "string",
+            "default": "9x16",
+            "description": "Ratio"
+          },
+          {
+            "name": "frame",
+            "type": "int",
+            "default": 0,
+            "description": "Frame"
+          }
+        ],
+        "examples": [],
+        "related": [
+          "hud-still"
+        ],
+        "tips": [],
+        "hidden": true,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "hud-sm-shorts-card",
+        "summary": "Deprecated alias for hud-card",
+        "group": "hud",
+        "flags": [
+          {
+            "name": "post",
+            "type": "string",
+            "required": true,
+            "description": "Date"
+          }
+        ],
+        "examples": [],
+        "related": [
+          "hud-card"
+        ],
+        "tips": [],
+        "hidden": true,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "hud-sm-shorts-dev",
+        "summary": "Deprecated alias for hud-dev",
+        "group": "hud",
+        "flags": [],
+        "examples": [],
+        "related": [
+          "hud-dev"
+        ],
+        "tips": [],
+        "hidden": true,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "comic-slides-render",
+        "summary": "Ship comic-slides carousel PNGs: content/protocols → $SA_MEDIA_ROOT/renders/comic-slides/<slug>/",
+        "group": "comic",
+        "flags": [
+          {
+            "name": "protocol",
+            "type": "string",
+            "required": true,
+            "example": "001-memory-architecture",
+            "description": "Protocol slug under content/protocols/"
+          },
+          {
+            "name": "format",
+            "type": "string",
+            "default": "linkedin-carousel",
+            "description": "Image format (linkedin-carousel | instagram-post | twitter-carousel | …)"
+          },
+          {
+            "name": "brand",
+            "type": "string",
+            "required": false,
+            "example": "profrod",
+            "description": "Active brand id (RULING-341 §3). Sets SA_ACTIVE_BRAND for the render process — resolves the masthead publication name, CTA url, and chrome colors from that brand's descriptor. Omit to use an already-set SA_ACTIVE_BRAND env var, or the resolver's own default (zero-employee)."
+          },
+          {
+            "name": "legacy-layout",
+            "type": "boolean",
+            "default": false,
+            "description": "Fixture decks only (org#730 Am. 13 T2): let the C1 solver draw panels the C3 ladder cannot repair, labelled legacy-layout; the autonomy decision holds such a deck. Without it a rung-4 panel is a LayoutError to the planner and nothing renders."
+          }
+        ],
+        "examples": [
+          "dt comic-slides-render --protocol=001-memory-architecture",
+          "dt comic-slides-render --protocol=001-memory-architecture --format=instagram-post",
+          "dt comic-slides-render --protocol=001-memory-architecture --brand=profrod"
+        ],
+        "related": [
+          "image-cover-one",
+          "ship"
+        ],
+        "tips": [
+          "IN: content/protocols/<slug>.md (slide YAML)",
+          "OUT: $SA_MEDIA_ROOT/renders/comic-slides/<slug>/ (PNG deck + carousel.manifest.json)",
+          "Pure image pipeline via Playwright — not Remotion."
+        ],
+        "hidden": false,
+        "hostLock": true,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "animated-comic-render",
+        "summary": "HELD: Remotion MP4 for slide comics (legacy — prefer comic-slides-render)",
+        "group": "comic",
+        "flags": [
+          {
+            "name": "protocol",
+            "type": "string",
+            "required": true,
+            "description": "Protocol slug"
+          },
+          {
+            "name": "ratio",
+            "type": "enum",
+            "enum": [
+              "9x16",
+              "1x1",
+              "4x5",
+              "16x9",
+              "all"
+            ],
+            "default": "9x16",
+            "description": "Aspect ratio"
+          },
+          {
+            "name": "quality",
+            "type": "enum",
+            "enum": [
+              "social",
+              "high"
+            ],
+            "default": "social",
+            "description": "Encode quality"
+          }
+        ],
+        "examples": [
+          "dt animated-comic-render --protocol=001-memory-architecture"
+        ],
+        "related": [
+          "comic-slides-render"
+        ],
+        "tips": [
+          "Canonical ship path is dt comic-slides-render (PNG carousel)."
+        ],
+        "hidden": true,
+        "hostLock": true,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "animated-comic-still",
+        "summary": "HELD: Remotion still for slide comics (legacy — prefer comic-slides-render)",
+        "group": "comic",
+        "flags": [
+          {
+            "name": "protocol",
+            "type": "string",
+            "required": true,
+            "description": "Protocol slug"
+          },
+          {
+            "name": "ratio",
+            "type": "enum",
+            "enum": [
+              "9x16",
+              "1x1",
+              "4x5",
+              "16x9",
+              "all"
+            ],
+            "default": "1x1",
+            "description": "Aspect ratio"
+          },
+          {
+            "name": "frame",
+            "type": "int",
+            "default": 45,
+            "description": "Frame number"
+          }
+        ],
+        "examples": [],
+        "related": [
+          "comic-slides-render"
+        ],
+        "tips": [],
+        "hidden": true,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "animated-comic-dev",
+        "summary": "HELD: Remotion studio for slide comics",
+        "group": "comic",
+        "flags": [],
+        "examples": [],
+        "related": [
+          "comic-slides-render"
+        ],
+        "tips": [],
+        "hidden": true,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "image-cover-one",
+        "summary": "Generate one protocol poster cover (not the slide carousel)",
+        "group": "image",
+        "flags": [
+          {
+            "name": "protocol",
+            "type": "string",
+            "required": true,
+            "description": "Protocol slug"
+          },
+          {
+            "name": "format",
+            "type": "string",
+            "required": true,
+            "description": "Image format name",
+            "example": "linkedin-carousel"
+          },
+          {
+            "name": "brand",
+            "type": "string",
+            "required": true,
+            "description": "Publishing brand ID; production covers never use an ambient default",
+            "example": "zero-employee"
+          },
+          {
+            "name": "mode",
+            "type": "enum",
+            "enum": [
+              "publish",
+              "scratch"
+            ],
+            "default": "publish",
+            "description": "publish uses the canonical branded path; scratch requires --out and cannot mint a publish receipt"
+          },
+          {
+            "name": "out",
+            "type": "path",
+            "description": "Scratch-only output path; forbidden in publish mode"
+          },
+          {
+            "name": "design",
+            "type": "string",
+            "description": "Explicit cover design"
+          },
+          {
+            "name": "scale",
+            "type": "enum",
+            "enum": [
+              "1",
+              "2",
+              "3",
+              "4"
+            ],
+            "description": "Supersample factor"
+          },
+          {
+            "name": "output-format",
+            "type": "enum",
+            "enum": [
+              "png",
+              "webp",
+              "jpeg"
+            ],
+            "default": "png",
+            "description": "Raster file format"
+          },
+          {
+            "name": "quality",
+            "type": "int",
+            "description": "WebP/JPEG quality"
+          }
+        ],
+        "examples": [
+          "dt image-cover-one --protocol=001-memory-architecture --format=linkedin-carousel --brand=zero-employee"
+        ],
+        "related": [
+          "comic-slides-render",
+          "image-background",
+          "image-covers-all-protocols"
+        ],
+        "tips": [
+          "Poster art ≠ carousel. For the swipe deck use dt comic-slides-render."
+        ],
+        "hidden": false,
+        "hostLock": true,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "image-covers-all-protocols",
+        "summary": "Render covers for every protocol × 3 formats",
+        "group": "image",
+        "flags": [
+          {
+            "name": "protocol",
+            "type": "string",
+            "description": "Comma-separated protocol slug(s) to render, instead of every protocol under content/protocols/",
+            "example": "001-memory-architecture,002-context-windows"
+          },
+          {
+            "name": "format",
+            "type": "string",
+            "description": "Comma-separated format(s) to render, instead of all 3 (linkedin-carousel, instagram-post, youtube-thumbnail)",
+            "example": "linkedin-carousel"
+          },
+          {
+            "name": "brand",
+            "type": "string",
+            "required": true,
+            "description": "Publishing brand ID; production batches never use an ambient default",
+            "example": "zero-employee"
+          }
+        ],
+        "examples": [
+          "dt image-covers-all-protocols --brand=zero-employee",
+          "dt image-covers-all-protocols --brand=zero-employee --protocol=001-memory-architecture",
+          "dt image-covers-all-protocols --brand=zero-employee --format=linkedin-carousel"
+        ],
+        "related": [
+          "image-cover-one"
+        ],
+        "tips": [
+          "Builds @sa/image bundle first. Needs SA_MEDIA_ROOT.",
+          "--protocol and/or --format narrow the batch — use dt image-cover-one for a single protocol×format pair."
+        ],
+        "hidden": false,
+        "hostLock": true,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "image-background",
+        "summary": "Generate a branded background image",
+        "group": "image",
+        "flags": [
+          {
+            "name": "seed",
+            "type": "string",
+            "description": "RNG seed",
+            "example": "42"
+          }
+        ],
+        "examples": [
+          "dt image-background --seed=42"
+        ],
+        "related": [
+          "image-cover-one"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": true,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "ship",
+        "summary": "Operator ship: lint + render one surface (episode | hud | comic-slides)",
+        "group": "ops",
+        "flags": [
+          {
+            "name": "surface",
+            "type": "enum",
+            "enum": [
+              "episode",
+              "hud",
+              "comic-slides"
+            ],
+            "required": true,
+            "description": "Which production surface to ship"
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "description": "Episode/protocol slug, or HUD post date (YYYY-MM-DD)",
+            "example": "001-memory-architecture"
+          },
+          {
+            "name": "format",
+            "type": "string",
+            "description": "Passed through (HUD ratio filter or comic-slides format)"
+          },
+          {
+            "name": "quality",
+            "type": "enum",
+            "enum": [
+              "social",
+              "high"
+            ],
+            "default": "social",
+            "description": "Encode quality (episode/hud)"
+          },
+          {
+            "name": "skip-lint",
+            "type": "boolean",
+            "default": false,
+            "description": "Skip content-lint before render"
+          }
+        ],
+        "examples": [
+          "dt ship --surface=episode --id=why-meetings",
+          "dt ship --surface=hud --id=2026-05-09",
+          "dt ship --surface=comic-slides --id=001-memory-architecture"
+        ],
+        "related": [
+          "episode-render",
+          "hud-render",
+          "comic-slides-render"
+        ],
+        "tips": [
+          "Prints IN/OUT paths, lints the content file, then runs the surface ship command."
+        ],
+        "hidden": false,
+        "hostLock": true,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "episode-run",
+        "summary": "Governed episode render: staged, validated, atomically promoted, append-only RunRecord",
+        "group": "episode",
+        "flags": [
+          {
+            "name": "episode",
+            "type": "string",
+            "required": true,
+            "example": "001-memory-architecture",
+            "description": "Episode slug"
+          },
+          {
+            "name": "brand",
+            "type": "string",
+            "required": true,
+            "example": "zero-employee",
+            "description": "Publishing brand id — REQUIRED; a production run never uses an ambient default"
+          },
+          {
+            "name": "ratio",
+            "type": "string",
+            "default": "9x16",
+            "description": "Aspect ratio"
+          },
+          {
+            "name": "quality",
+            "type": "string",
+            "default": "social",
+            "description": "Encode quality preset"
+          },
+          {
+            "name": "allow-dev-engine",
+            "type": "boolean",
+            "required": false,
+            "description": "Explicitly execute on an UNRELEASED engine (recorded and labeled on the run; production confirmation expects an engine/vX.Y.Z release checkout)"
+          }
+        ],
+        "examples": [
+          "dt episode-run --episode=001-memory-architecture --brand=zero-employee"
+        ],
+        "related": [
+          "episode-render",
+          "run-status",
+          "run-accept",
+          "run-reject"
+        ],
+        "tips": [
+          "Artifacts land in staging, are validated against the RunSpec, then atomically promoted to renders/<brand>/. The RunRecord under $SA_MEDIA_ROOT/runs/ is append-only and survives everything.",
+          "Promotion leaves the run at ATOMICALLY_PROMOTED_REVIEW_PENDING — dt run-accept / run-reject are the Operator's acts."
+        ],
+        "hidden": false,
+        "hostLock": true,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "hud-run",
+        "summary": "Execute a PLANNED HUD RunSpec through the kernel: staged, validated, promoted, review-pending",
+        "group": "episode",
+        "flags": [
+          {
+            "name": "spec",
+            "type": "path",
+            "required": true,
+            "example": "SA_Media/tmp/hud-pilot/2026-08-25/<hudId>.run-spec.json",
+            "description": "Path to an immutable run-spec.json written by dt hud-pair-plan --out-dir"
+          },
+          {
+            "name": "allow-dev-engine",
+            "type": "boolean",
+            "required": false,
+            "description": "Explicitly execute on an UNRELEASED engine (recorded and labeled on the run; production confirmation expects an engine/vX.Y.Z release checkout)"
+          }
+        ],
+        "examples": [
+          "dt hud-run --spec=$SA_MEDIA_ROOT/tmp/hud-pilot/2026-08-25/profrod-2026-08-25.run-spec.json"
+        ],
+        "related": [
+          "hud-pair-plan",
+          "hud-render",
+          "run-status",
+          "run-accept"
+        ],
+        "tips": [
+          "The spec is re-grounded at execution: selected inputs are re-hashed and the workspace head must match — a stale plan refuses, never silently renders drifted content.",
+          "Identity drives everything: brand and date come from the spec's hud identity, and the promoted artifact carries the hudId filename the spec requires."
+        ],
+        "hidden": false,
+        "hostLock": true,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "run-status",
+        "summary": "Validate and print a ProductionRun's append-only record and state",
+        "group": "episode",
+        "flags": [
+          {
+            "name": "run",
+            "type": "string",
+            "required": true,
+            "example": "20260902000000-ab12cd34",
+            "description": "Run id"
+          }
+        ],
+        "examples": [
+          "dt run-status --run=20260902000000-ab12cd34"
+        ],
+        "related": [
+          "episode-run",
+          "run-accept",
+          "run-reject"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "run-accept",
+        "summary": "OPERATOR act: accept a promoted run (ATOMICALLY_PROMOTED_REVIEW_PENDING -> ACCEPTED)",
+        "group": "episode",
+        "flags": [
+          {
+            "name": "run",
+            "type": "string",
+            "required": true,
+            "description": "Run id"
+          },
+          {
+            "name": "note",
+            "type": "string",
+            "required": false,
+            "description": "Optional acceptance note"
+          }
+        ],
+        "examples": [
+          "dt run-accept --run=20260902000000-ab12cd34"
+        ],
+        "related": [
+          "run-reject",
+          "run-status"
+        ],
+        "tips": [
+          "This command records actor=operator. It is the Operator's act; the state machine refuses the event from any other actor."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "run-reject",
+        "summary": "OPERATOR act: reject a promoted run (ATOMICALLY_PROMOTED_REVIEW_PENDING -> REJECTED)",
+        "group": "episode",
+        "flags": [
+          {
+            "name": "run",
+            "type": "string",
+            "required": true,
+            "description": "Run id"
+          },
+          {
+            "name": "note",
+            "type": "string",
+            "required": false,
+            "description": "Rejection reason (recorded verbatim)"
+          }
+        ],
+        "examples": [
+          "dt run-reject --run=20260902000000-ab12cd34 --note=\"title clipped on mobile\""
+        ],
+        "related": [
+          "run-accept",
+          "run-status"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "producer",
+        "summary": "Author a shared ZEO Creator story, or render a frozen package without new story authoring",
+        "group": "production",
+        "flags": [
+          {
+            "name": "intake",
+            "type": "path",
+            "description": "External evidence readiness sidecar and durable Rod selection; required for author"
+          },
+          {
+            "name": "intake-registry",
+            "type": "path",
+            "description": "One owned durable local production identity registry; required for author"
+          },
+          {
+            "name": "production-identity",
+            "type": "path",
+            "description": "Frozen external-production.json from author; required for externally mapped rendering"
+          },
+          {
+            "name": "story-package",
+            "type": "path",
+            "description": "Frozen LLMaLS story package for this exact canonical briefing; rendering starts no story authoring"
+          },
+          {
+            "name": "brief",
+            "type": "path",
+            "required": true,
+            "example": "./accepted-content-brief.json",
+            "description": "Accepted public ZEO Creator ContentBrief JSON"
+          },
+          {
+            "name": "output",
+            "type": "path",
+            "required": true,
+            "example": "/tmp/ducktyper-attempt",
+            "description": "New directory outside the checkout and media vault; reuse is refused rather than overwritten"
+          },
+          {
+            "name": "allow-dev-engine",
+            "type": "boolean",
+            "required": false,
+            "description": "Permit a development checkout for P0A testing; immutable P0B evidence must omit this flag"
+          }
+        ],
+        "examples": [
+          "dt producer author --brief=./accepted-content-brief.json --intake=./intake.json --intake-registry=/path/to/owned-registry --output=/path/to/authoring-attempt",
+          "dt producer run --brief=./accepted-content-brief.json --story-package=/path/to/story-package.json --production-identity=/path/to/external-production.json --output=/path/to/render-attempt"
+        ],
+        "related": [
+          "brief-derive",
+          "episode-render",
+          "release-current"
+        ],
+        "tips": [
+          "author calls LLMaLS above the render boundary; run requires a frozen story package and calls no story authoring provider. Neither publishes. Media materialization retains its own provider and budget requirements.",
+          "run requires SA_MEDIA_ROOT, DUCKTYPER_ASSETS_REPO, and ZEO_CREATOR_WHEEL."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "rigging",
+        "summary": "Inspect, resolve, render, evaluate and freeze articulated production IR",
+        "group": "production",
+        "flags": [
+          {
+            "name": "assets",
+            "type": "path",
+            "description": "Hash-pinned raster inventory JSON for render or freeze"
+          },
+          {
+            "name": "request",
+            "type": "path",
+            "description": "Strict selection request or candidate proposal array"
+          },
+          {
+            "name": "expected-digest",
+            "type": "string",
+            "description": "Pinned build manifest digest for verification"
+          },
+          {
+            "name": "input",
+            "type": "path",
+            "required": true,
+            "description": "Authored articulated JSON, or build directory for verify"
+          },
+          {
+            "name": "output",
+            "type": "path",
+            "description": "New SVG/JSON file or new build directory; existing outputs refuse"
+          },
+          {
+            "name": "tick",
+            "type": "string",
+            "description": "Exact decimal integer tick for resolve/render; default 0"
+          },
+          {
+            "name": "patch",
+            "type": "path",
+            "description": "Expected-parent/value bounded replacement JSON for patch"
+          }
+        ],
+        "examples": [
+          "dt rigging inspect --input=./character.json --json",
+          "dt rigging freeze --input=./character.json --output=/tmp/character-build --json",
+          "dt rigging verify --input=/tmp/character-build --json"
+        ],
+        "related": [
+          "producer",
+          "commands"
+        ],
+        "tips": [
+          "Geometric PASS does not qualify production paint or certify perceptual quality.",
+          "freeze preserves failed/unknown evaluations for inspection; it does not silently select them."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "rigging-demo",
+        "summary": "Materialize a synthetic articulated duck or robot with inspectable frames",
+        "group": "production",
+        "flags": [
+          {
+            "name": "morphology",
+            "type": "enum",
+            "enum": [
+              "duck",
+              "robot"
+            ],
+            "default": "duck",
+            "description": "Distinct synthetic rig and part topology"
+          },
+          {
+            "name": "delivery",
+            "type": "enum",
+            "enum": [
+              "square",
+              "portrait"
+            ],
+            "default": "square",
+            "description": "Delivery geometry"
+          },
+          {
+            "name": "output",
+            "type": "path",
+            "required": true,
+            "description": "New directory in the media vault for the immutable demonstration build"
+          }
+        ],
+        "examples": [
+          "dt rigging-demo --morphology=duck --output=/media/rigging/duck --json"
+        ],
+        "related": [
+          "rigging"
+        ],
+        "tips": [
+          "Synthetic demonstration art; this is not an admitted production cast revision."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "rigging-cel",
+        "summary": "Verify prepared cel artifacts or sample their pinned bytes on an exact playback clock",
+        "group": "production",
+        "flags": [
+          {
+            "name": "input",
+            "type": "path",
+            "required": true,
+            "description": "Prepared cel build directory"
+          },
+          {
+            "name": "expected-digest",
+            "type": "string",
+            "description": "Expected manifest digest for verification"
+          },
+          {
+            "name": "request",
+            "type": "path",
+            "description": "Strict experimental playback request; required for sample"
+          },
+          {
+            "name": "output",
+            "type": "path",
+            "description": "New PNG path for sample; no file written outside playback coverage"
+          }
+        ],
+        "examples": [
+          "dt rigging-cel verify --input=/media/rigging/prepared-001 --json",
+          "dt rigging-cel sample --input=/media/rigging/prepared-001 --request=playback.json --output=/media/rigging/pick.png --json"
+        ],
+        "related": [
+          "rigging-prepare",
+          "rigging"
+        ],
+        "tips": [
+          "Experimental byte-preserving playback does not qualify paint, cast identity or source-time retargeting."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "rigging-prepare",
+        "summary": "Key, register and freeze explicitly curated PNG frames into a hashed cel sheet",
+        "group": "production",
+        "flags": [
+          {
+            "name": "input",
+            "type": "path",
+            "required": true,
+            "description": "Strict cel preparation request JSON; source paths resolve beside it"
+          },
+          {
+            "name": "output",
+            "type": "path",
+            "required": true,
+            "description": "New immutable preparation directory in the media vault"
+          }
+        ],
+        "examples": [
+          "dt rigging-prepare --input=curation.json --output=/media/rigging/prepared-001 --json"
+        ],
+        "related": [
+          "rigging",
+          "rigging-demo"
+        ],
+        "tips": [
+          "Picks retain explicit order; registration uses one reference frame and preserves clip motion."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "rigging-surface",
+        "summary": "Render an explicit articulated scene as a HUD video or comic slide",
+        "group": "production",
+        "flags": [
+          {
+            "name": "lab",
+            "type": "string",
+            "description": "Lab slug for a managed timestamped render (instead of output)"
+          },
+          {
+            "name": "attempt",
+            "type": "string",
+            "description": "Attempt slug for a managed lab render"
+          },
+          {
+            "name": "brand",
+            "type": "string",
+            "description": "Optional brand partition for managed lab renders"
+          },
+          {
+            "name": "input",
+            "type": "path",
+            "required": true,
+            "description": "Strict articulated scene JSON with inline pinned media"
+          },
+          {
+            "name": "output",
+            "type": "path",
+            "description": "Explicit output for reproducibility; prefer lab/attempt for managed renders"
+          },
+          {
+            "name": "surface",
+            "type": "string",
+            "required": true,
+            "description": "hud or comic-slides"
+          },
+          {
+            "name": "frame",
+            "type": "string",
+            "description": "Exact presented frame for a comic slide; default 0"
+          }
+        ],
+        "examples": [
+          "dt rigging-surface --surface=hud --input=scene.json --output=/media/rigging/hud-001 --json",
+          "dt rigging-surface --surface=comic-slides --frame=12 --input=scene.json --output=/media/rigging/slide-001 --json"
+        ],
+        "related": [
+          "rigging",
+          "episode-render"
+        ],
+        "tips": [
+          "Use a new output directory for each attempt. Rendering does not award paint qualification."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "rigging-review",
+        "summary": "Package verified rigging renders for frame-specific visual feedback",
+        "group": "production",
+        "flags": [
+          {
+            "name": "lab",
+            "type": "string",
+            "description": "Repair: lab slug"
+          },
+          {
+            "name": "review",
+            "type": "string",
+            "description": "Repair: review identifier from Studio"
+          },
+          {
+            "name": "confirm",
+            "type": "string",
+            "description": "Repair: exact inspected plan digest"
+          },
+          {
+            "name": "operator",
+            "type": "boolean",
+            "description": "Repair: require terminal operator authority before applying the confirmed plan"
+          },
+          {
+            "name": "candidate-label",
+            "type": "string",
+            "description": "Name the new version in plain language (use with both other comparison fields)"
+          },
+          {
+            "name": "reference-label",
+            "type": "string",
+            "description": "Name the comparison version"
+          },
+          {
+            "name": "comparison-note",
+            "type": "string",
+            "description": "Explain exactly what differs and when to look"
+          },
+          {
+            "name": "candidate",
+            "type": "path",
+            "description": "Completed rigging-surface output directory"
+          },
+          {
+            "name": "reference",
+            "type": "path",
+            "description": "Optional previous rigging-surface output to compare"
+          },
+          {
+            "name": "output",
+            "type": "path",
+            "description": "New review directory under your media root"
+          }
+        ],
+        "examples": [
+          "dt rigging-review --candidate=/media/attempt-2 --reference=/media/attempt-1 --output=/media/review-2 --json"
+        ],
+        "related": [
+          "rigging-surface",
+          "rigging-feedback"
+        ],
+        "tips": [
+          "Open review.html locally; keep the whole packet together."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "rigging-feedback",
+        "summary": "Validate a review export and write a correction brief or operator verdict",
+        "group": "production",
+        "flags": [
+          {
+            "name": "review",
+            "type": "path",
+            "required": true,
+            "description": "Unchanged review packet directory"
+          },
+          {
+            "name": "input",
+            "type": "path",
+            "required": true,
+            "description": "Exported feedback.json"
+          },
+          {
+            "name": "output",
+            "type": "path",
+            "required": true,
+            "description": "New result JSON; never overwrites"
+          },
+          {
+            "name": "draft",
+            "type": "path",
+            "description": "Optional Studio draft revision, binding displayed frames to this feedback"
+          },
+          {
+            "name": "operator",
+            "type": "boolean",
+            "description": "Record scoped verdict using the existing interactive operator token challenge"
+          }
+        ],
+        "examples": [
+          "dt rigging-feedback --review=/media/review-2 --input=/media/feedback.json --output=/media/brief-2.json --json"
+        ],
+        "related": [
+          "rigging-review",
+          "run-accept"
+        ],
+        "tips": [
+          "Only --operator records a verdict; never give the operator token to an agent."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "rigging-lab-history",
+        "summary": "List pinned historical experiments and their recorded outcomes",
+        "group": "production",
+        "flags": [],
+        "examples": [
+          "dt rigging-lab-history --help"
+        ],
+        "related": [
+          "rigging-review",
+          "rigging-feedback",
+          "rigging-surface"
+        ],
+        "tips": [
+          "Lab evidence is exploratory. Promotion uses the existing production acceptance process."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "rigging-lab-create",
+        "summary": "Freeze a reference in an isolated rigging experiment lab",
+        "group": "production",
+        "flags": [
+          {
+            "name": "lab",
+            "type": "string",
+            "required": true,
+            "description": "Lab slug under $SA_MEDIA_ROOT/store/rigging-lab; never a production path"
+          },
+          {
+            "name": "question",
+            "type": "string",
+            "required": true,
+            "description": "The question this lab explores"
+          },
+          {
+            "name": "baseline",
+            "type": "string",
+            "required": false,
+            "description": "Existing rigging-surface render; use either baseline or source"
+          },
+          {
+            "name": "source",
+            "type": "string",
+            "required": false,
+            "description": "Historical experiment ID from rigging-lab-history; inert source-only reference"
+          }
+        ],
+        "examples": [
+          "dt rigging-lab-create --help"
+        ],
+        "related": [
+          "rigging-review",
+          "rigging-feedback",
+          "rigging-surface"
+        ],
+        "tips": [
+          "Lab evidence is exploratory. Promotion uses the existing production acceptance process."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "rigging-lab-attempt",
+        "summary": "Start a separate attempt from the baseline or a retained record",
+        "group": "production",
+        "flags": [
+          {
+            "name": "lab",
+            "type": "string",
+            "required": true,
+            "description": "Lab slug under $SA_MEDIA_ROOT/store/rigging-lab; never a production path"
+          },
+          {
+            "name": "attempt",
+            "type": "string",
+            "required": true,
+            "description": "New or existing attempt slug"
+          },
+          {
+            "name": "hypothesis",
+            "type": "string",
+            "required": true,
+            "description": "What this attempt tests"
+          },
+          {
+            "name": "from-record",
+            "type": "string",
+            "required": false,
+            "description": "Record UUID to fork; verifies preserved inputs before copying"
+          }
+        ],
+        "examples": [
+          "dt rigging-lab-attempt --help"
+        ],
+        "related": [
+          "rigging-review",
+          "rigging-feedback",
+          "rigging-surface"
+        ],
+        "tips": [
+          "Lab evidence is exploratory. Promotion uses the existing production acceptance process."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "rigging-lab-record",
+        "summary": "Preserve inputs, failures, findings and optional rendered comparison",
+        "group": "production",
+        "flags": [
+          {
+            "name": "lab",
+            "type": "string",
+            "required": true,
+            "description": "Lab slug under $SA_MEDIA_ROOT/store/rigging-lab; never a production path"
+          },
+          {
+            "name": "attempt",
+            "type": "string",
+            "required": true,
+            "description": "New or existing attempt slug"
+          },
+          {
+            "name": "disposition",
+            "type": "string",
+            "required": true,
+            "description": "One of: exploring, promising, unsuccessful, parked, grandfathered; none grants production acceptance"
+          },
+          {
+            "name": "note",
+            "type": "string",
+            "required": true,
+            "description": "Findings, failures, feedback and limitations to retain"
+          },
+          {
+            "name": "render",
+            "type": "string",
+            "required": false,
+            "description": "Optional completed rigging-surface output for review"
+          }
+        ],
+        "examples": [
+          "dt rigging-lab-record --help"
+        ],
+        "related": [
+          "rigging-review",
+          "rigging-feedback",
+          "rigging-surface"
+        ],
+        "tips": [
+          "Lab evidence is exploratory. Promotion uses the existing production acceptance process."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "rigging-lab-status",
+        "summary": "List rigging lab history, including unfinished records",
+        "group": "production",
+        "flags": [
+          {
+            "name": "lab",
+            "type": "string",
+            "required": true,
+            "description": "Lab slug under $SA_MEDIA_ROOT/store/rigging-lab; never a production path"
+          }
+        ],
+        "examples": [
+          "dt rigging-lab-status --help"
+        ],
+        "related": [
+          "rigging-review",
+          "rigging-feedback",
+          "rigging-surface"
+        ],
+        "tips": [
+          "Lab evidence is exploratory. Promotion uses the existing production acceptance process."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "asset-materialize",
+        "summary": "Materialize the immutable DuckTyper asset lock as shared links or portable files",
+        "group": "assets",
+        "flags": [
+          {
+            "name": "source",
+            "type": "path",
+            "required": false,
+            "description": "Path to the dedicated ducktyper-assets repository (or DUCKTYPER_ASSETS_REPO)"
+          },
+          {
+            "name": "mode",
+            "type": "enum",
+            "enum": [
+              "link",
+              "copy"
+            ],
+            "default": "link",
+            "description": "link for development; copy for a portable production checkout"
+          }
+        ],
+        "examples": [
+          "dt asset-materialize --source=../ducktyper-assets --mode=link",
+          "dt asset-materialize --source=../ducktyper-assets --mode=copy"
+        ],
+        "related": [
+          "asset-doctor",
+          "asset-resolve",
+          "release-provision"
+        ],
+        "tips": [
+          "Link mode stores no duplicate SVG bytes in a development worktree. Copy mode remains usable when the source repository is offline."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "asset-doctor",
+        "summary": "Verify the materialized asset view against the immutable lock",
+        "group": "assets",
+        "flags": [],
+        "examples": [
+          "dt asset-doctor"
+        ],
+        "related": [
+          "asset-materialize",
+          "asset-resolve"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "asset-resolve",
+        "summary": "Resolve one logical asset ID only after the full lock and byte check passes",
+        "group": "assets",
+        "flags": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "example": "zeroemployeeorg:prop:booster-jet-tv:state-0",
+            "description": "Manifest logical asset ID"
+          }
+        ],
+        "examples": [
+          "dt asset-resolve --id=zeroemployeeorg:prop:booster-jet-tv:state-0"
+        ],
+        "related": [
+          "asset-materialize",
+          "asset-doctor"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "release-cut",
+        "summary": "Freeze the current trunk commit as a released engine (annotated engine/vX.Y.Z tag + receipt)",
+        "group": "meta",
+        "flags": [
+          {
+            "name": "version",
+            "type": "string",
+            "required": true,
+            "example": "v0.1.0",
+            "description": "Release version (vMAJOR.MINOR.PATCH)"
+          },
+          {
+            "name": "gate-note",
+            "type": "string",
+            "required": false,
+            "description": "REQUIRED for v1+ while the RULING-383/384 release gate is open: the operator's own statement of why v1 may be cut"
+          }
+        ],
+        "examples": [
+          "dt release-cut --version=v0.1.0"
+        ],
+        "related": [
+          "release-current",
+          "release-provision"
+        ],
+        "tips": [
+          "Cut only from a clean checkout of trunk (origin/main). The tag is annotated and carries the release manifest; push it with: git push origin engine/<version>"
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "release-current",
+        "summary": "Report which released engine this checkout IS (or refuse the moving-SHA answer honestly)",
+        "group": "meta",
+        "flags": [],
+        "examples": [
+          "dt release-current"
+        ],
+        "related": [
+          "release-cut",
+          "release-provision"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "release-notes",
+        "summary": "Print a version's release notes from CHANGELOG.md (what release-cut will bake into the tag)",
+        "group": "meta",
+        "flags": [
+          {
+            "name": "version",
+            "type": "string",
+            "required": true,
+            "example": "v0.1.0",
+            "description": "Version whose CHANGELOG section to print"
+          }
+        ],
+        "examples": [
+          "dt release-notes --version=v0.1.0"
+        ],
+        "related": [
+          "release-cut",
+          "release-current"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "release-provision",
+        "summary": "Create/refresh the pinned production worktree for a released engine (detached at the tag)",
+        "group": "meta",
+        "flags": [
+          {
+            "name": "version",
+            "type": "string",
+            "required": true,
+            "example": "v0.1.0",
+            "description": "Released engine version to pin"
+          },
+          {
+            "name": "path",
+            "type": "path",
+            "required": false,
+            "description": "Worktree path (default: ../ducktyper-releases/engine-<version> relative to repo root)"
+          },
+          {
+            "name": "assets-source",
+            "type": "path",
+            "required": false,
+            "description": "Dedicated ducktyper-assets repository; required when the engine tag contains an asset lock"
+          }
+        ],
+        "examples": [
+          "dt release-provision --version=v0.1.0"
+        ],
+        "related": [
+          "release-cut",
+          "release-current",
+          "worktree-provision"
+        ],
+        "tips": [
+          "After provisioning, run production from that worktree: cd <path> && dt release-current && make episode-run ..."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "acceptance-slate",
+        "summary": "Render the standing acceptance slate (brands × surfaces + failure corpus) into one review packet",
+        "group": "episode",
+        "flags": [
+          {
+            "name": "slate",
+            "type": "path",
+            "required": false,
+            "description": "Slate spec path (default acceptance/slate.json)"
+          },
+          {
+            "name": "only",
+            "type": "string",
+            "required": false,
+            "description": "Comma-separated entry ids to run (iteration aid)"
+          },
+          {
+            "name": "allow-dev-engine",
+            "type": "boolean",
+            "required": false,
+            "description": "Rehearse on an unreleased engine: exhibits render, kernel runs are labeled DEV and can never be accepted"
+          }
+        ],
+        "examples": [
+          "dt acceptance-slate",
+          "dt acceptance-slate --only=cover-ze-linkedin,hud-pair-2026-08-24"
+        ],
+        "related": [
+          "episode-run",
+          "hud-run",
+          "run-accept",
+          "release-current"
+        ],
+        "tips": [
+          "Entries run strictly serially: staged kernel renders re-bridge shared vault links and must never overlap.",
+          "The packet's contact-sheet.html is what you open; each acceptable entry lists its exact run-accept command."
+        ],
+        "hidden": false,
+        "hostLock": true,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "link-media",
+        "summary": "Scaffold the media vault + recreate every packages/assets/public vault symlink",
+        "group": "media",
+        "flags": [],
+        "examples": [
+          "dt link-media"
+        ],
+        "related": [
+          "link-fonts",
+          "doctor"
+        ],
+        "tips": [
+          "One command for media/anchors/compiled/music/recordings/sfx. Then: dt link-fonts",
+          "These symlinks are machine-local and gitignored — never commit them."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "link-compiled",
+        "summary": "Symlink packages/assets/public/compiled → SA_MEDIA_ROOT/compiled",
+        "group": "media",
+        "flags": [],
+        "examples": [
+          "dt link-compiled"
+        ],
+        "related": [
+          "link-media"
+        ],
+        "tips": [
+          "Also created by dt link-media."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "link-anchors",
+        "summary": "Symlink packages/assets/public/anchors → SA_MEDIA_ROOT/anchors",
+        "group": "media",
+        "flags": [],
+        "examples": [
+          "dt link-anchors"
+        ],
+        "related": [
+          "link-media",
+          "normalize-stickers"
+        ],
+        "tips": [
+          "Also created by dt link-media."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "link-recordings",
+        "summary": "Symlink packages/assets/public/recordings → SA_MEDIA_ROOT/recordings",
+        "group": "media",
+        "flags": [],
+        "examples": [
+          "dt link-recordings"
+        ],
+        "related": [
+          "link-media",
+          "normalize-recordings"
+        ],
+        "tips": [
+          "Also created by dt link-media."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "link-fonts",
+        "summary": "Symlink fonts into assets / hud / image from vault",
+        "group": "media",
+        "flags": [],
+        "examples": [
+          "dt link-fonts"
+        ],
+        "related": [
+          "link-media",
+          "doctor"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "link-music",
+        "summary": "Symlink packages/assets/public/music → SA_MEDIA_ROOT/music",
+        "group": "media",
+        "flags": [],
+        "examples": [
+          "dt link-music"
+        ],
+        "related": [
+          "music-review",
+          "link-media"
+        ],
+        "tips": [
+          "Also created by dt link-media."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "link-sfx",
+        "summary": "Symlink packages/assets/public/sfx → SA_MEDIA_ROOT/sfx",
+        "group": "media",
+        "flags": [],
+        "examples": [
+          "dt link-sfx"
+        ],
+        "related": [
+          "sfx-enum",
+          "link-media"
+        ],
+        "tips": [
+          "Also created by dt link-media."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "sfx-enum",
+        "summary": "Regenerate SFX_NAMES from vault curated set",
+        "group": "media",
+        "flags": [],
+        "examples": [
+          "dt sfx-enum"
+        ],
+        "related": [
+          "sfx-enum-check",
+          "link-sfx"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "sfx-enum-check",
+        "summary": "Fail if committed sfx enum drifts",
+        "group": "media",
+        "flags": [],
+        "examples": [
+          "dt sfx-enum-check"
+        ],
+        "related": [
+          "sfx-enum"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "sfx-sidecar",
+        "summary": "Regenerate measured sfx selection sidecar",
+        "group": "media",
+        "flags": [],
+        "examples": [
+          "dt sfx-sidecar"
+        ],
+        "related": [
+          "sfx-sidecar-check"
+        ],
+        "tips": [
+          "~35s ffmpeg pass; needs the vault."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "sfx-sidecar-check",
+        "summary": "Fail if committed sfx sidecar drifts",
+        "group": "media",
+        "flags": [],
+        "examples": [
+          "dt sfx-sidecar-check"
+        ],
+        "related": [
+          "sfx-sidecar"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "sfx-inventory-identity",
+        "summary": "Regenerate the vault-derived SFX inventory identity",
+        "group": "media",
+        "flags": [],
+        "examples": [
+          "dt sfx-inventory-identity"
+        ],
+        "related": [
+          "sfx-inventory-identity-check",
+          "sfx-catalog-structure-check"
+        ],
+        "tips": [
+          "Needs the SFX vault; run after regenerating the measured sidecar."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "sfx-inventory-identity-check",
+        "summary": "Fail if the vault-derived SFX inventory identity drifts",
+        "group": "media",
+        "flags": [],
+        "examples": [
+          "dt sfx-inventory-identity-check"
+        ],
+        "related": [
+          "sfx-inventory-identity"
+        ],
+        "tips": [
+          "Needs the vault; intentionally outside normal verification."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "sfx-catalog-structure-check",
+        "summary": "Verify committed SFX inventory paths and quarantine without the vault",
+        "group": "media",
+        "flags": [],
+        "examples": [
+          "dt sfx-catalog-structure-check"
+        ],
+        "related": [
+          "sfx-inventory-identity",
+          "sfx-sidecar-check"
+        ],
+        "tips": [
+          "Runs in normal verification without accessing SA_Media."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "music-sidecar",
+        "summary": "Regenerate measured music selection sidecar (ducktyper/RULING-107)",
+        "group": "media",
+        "flags": [],
+        "examples": [
+          "dt music-sidecar"
+        ],
+        "related": [
+          "music-sidecar-check",
+          "link-music"
+        ],
+        "tips": [
+          "~20-30s ffmpeg+ffprobe pass over the vault's 95 tracks; needs the vault."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "music-sidecar-check",
+        "summary": "Fail if committed music sidecar drifts",
+        "group": "media",
+        "flags": [],
+        "examples": [
+          "dt music-sidecar-check"
+        ],
+        "related": [
+          "music-sidecar"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "normalize-avatars",
+        "summary": "Normalize source-card avatars to canonical PNG",
+        "group": "media",
+        "flags": [
+          {
+            "name": "dir",
+            "type": "path",
+            "description": "Override directory"
+          },
+          {
+            "name": "dry-run",
+            "type": "boolean",
+            "default": false,
+            "description": "Report only"
+          },
+          {
+            "name": "force",
+            "type": "boolean",
+            "default": false,
+            "description": "Force rewrite"
+          }
+        ],
+        "examples": [
+          "dt normalize-avatars"
+        ],
+        "related": [
+          "normalize-stickers"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "normalize-recordings",
+        "summary": "Normalize recordings to canonical MP4",
+        "group": "media",
+        "flags": [
+          {
+            "name": "dir",
+            "type": "path",
+            "description": "Override directory"
+          },
+          {
+            "name": "dry-run",
+            "type": "boolean",
+            "default": false,
+            "description": "Report only"
+          },
+          {
+            "name": "force",
+            "type": "boolean",
+            "default": false,
+            "description": "Force rewrite"
+          }
+        ],
+        "examples": [
+          "dt normalize-recordings"
+        ],
+        "related": [
+          "normalize-avatars"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "normalize-stickers",
+        "summary": "Normalize sticker sources to canonical PNG",
+        "group": "media",
+        "flags": [
+          {
+            "name": "dir",
+            "type": "path",
+            "description": "Override directory"
+          },
+          {
+            "name": "dry-run",
+            "type": "boolean",
+            "default": false,
+            "description": "Report only"
+          },
+          {
+            "name": "force",
+            "type": "boolean",
+            "default": false,
+            "description": "Force rewrite"
+          }
+        ],
+        "examples": [
+          "dt normalize-stickers"
+        ],
+        "related": [
+          "normalize-avatars"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "strip-c2pa",
+        "summary": "Strip C2PA provenance metadata from character SVGs",
+        "group": "media",
+        "flags": [],
+        "examples": [
+          "dt strip-c2pa"
+        ],
+        "related": [],
+        "tips": [
+          "Required after any AI-generated art drop."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "new-video-variant",
+        "summary": "Scaffold a new video-overlay variant",
+        "group": "media",
+        "flags": [
+          {
+            "name": "character",
+            "type": "string",
+            "required": true,
+            "description": "Character id"
+          },
+          {
+            "name": "variant",
+            "type": "string",
+            "required": true,
+            "description": "Variant id"
+          }
+        ],
+        "examples": [
+          "dt new-video-variant --character=mator --variant=wave"
+        ],
+        "related": [
+          "verify-variant-coverage"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "verify-variant-coverage",
+        "summary": "Assert authored video variants resolve on disk",
+        "group": "media",
+        "flags": [
+          {
+            "name": "allow-placeholders",
+            "type": "boolean",
+            "default": false,
+            "description": "Allow placeholder clips"
+          },
+          {
+            "name": "strict-registry",
+            "type": "boolean",
+            "default": false,
+            "description": "Strict registry mode"
+          },
+          {
+            "name": "source-only",
+            "type": "boolean",
+            "default": false,
+            "description": "CI mode: parse all IR and fail unresolvable variant references, but skip physical asset existence (the provisioned machine's proof)"
+          }
+        ],
+        "examples": [
+          "dt verify-variant-coverage",
+          "dt verify-variant-coverage --source-only"
+        ],
+        "related": [
+          "new-video-variant"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "df-art-intake",
+        "summary": "Intake a ProfRod directional sprite",
+        "group": "media",
+        "flags": [
+          {
+            "name": "pose",
+            "type": "string",
+            "required": true,
+            "example": "pointing",
+            "description": "Pose id"
+          },
+          {
+            "name": "dry-run",
+            "type": "boolean",
+            "default": false,
+            "description": "Report only"
+          }
+        ],
+        "examples": [
+          "dt df-art-intake --pose=pointing"
+        ],
+        "related": [
+          "strip-c2pa"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "boot",
+        "summary": "Provision and verify every machine-local bridge for a DuckTyper worktree",
+        "group": "studio",
+        "flags": [
+          {
+            "name": "path",
+            "type": "path",
+            "description": "Existing DuckTyper worktree; defaults to the current worktree"
+          }
+        ],
+        "examples": [
+          "dt boot",
+          "dt boot --path=../ducktyper-stream-x --json"
+        ],
+        "related": [
+          "doctor",
+          "worktree-provision"
+        ],
+        "tips": [
+          "Run once in every fresh worktree before gates or renders; safe to repeat."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "music-extract",
+        "summary": "Extract music library metadata",
+        "group": "music",
+        "flags": [],
+        "examples": [
+          "dt music-extract"
+        ],
+        "related": [
+          "music-prep",
+          "music-tag",
+          "music-review"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": true,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "music-prep",
+        "summary": "Prepare music vault assets",
+        "group": "music",
+        "flags": [],
+        "examples": [
+          "dt music-prep"
+        ],
+        "related": [
+          "music-extract",
+          "link-music"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": true,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "music-tag",
+        "summary": "Tag music tracks",
+        "group": "music",
+        "flags": [],
+        "examples": [
+          "dt music-tag"
+        ],
+        "related": [
+          "music-review"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": true,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "music-review",
+        "summary": "Human checkpoint: review music with explicit --interactive on a TTY",
+        "group": "music",
+        "flags": [
+          {
+            "name": "interactive",
+            "type": "boolean",
+            "default": false,
+            "description": "Opt into the existing human accept/reject checkpoint; requires a TTY"
+          }
+        ],
+        "examples": [
+          "dt music-review --interactive"
+        ],
+        "related": [
+          "music-tag",
+          "link-music"
+        ],
+        "tips": [
+          "Studio Vault uses the same ops module."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": true,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "character-agents-up",
+        "summary": "Start writers' room character-agent processes",
+        "group": "agents",
+        "flags": [],
+        "examples": [
+          "dt character-agents-up"
+        ],
+        "related": [
+          "character-agents-down",
+          "character-agents-status"
+        ],
+        "tips": [
+          "Docs: docs/agents/overview.md"
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "character-agents-down",
+        "summary": "Stop writers' room character-agent processes",
+        "group": "agents",
+        "flags": [],
+        "examples": [
+          "dt character-agents-down"
+        ],
+        "related": [
+          "character-agents-up"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "character-agents-status",
+        "summary": "Show character-agent process status",
+        "group": "agents",
+        "flags": [],
+        "examples": [
+          "dt character-agents-status"
+        ],
+        "related": [
+          "character-agents-up",
+          "status"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "snapshot",
+        "summary": "Capture a paste-ready failure snapshot for a command",
+        "group": "diag",
+        "flags": [
+          {
+            "name": "cmd",
+            "type": "string",
+            "required": true,
+            "example": "dt episode-render --episode=foo",
+            "description": "Command string to wrap"
+          }
+        ],
+        "examples": [
+          "dt snapshot --cmd=\"dt episode-render --episode=foo\""
+        ],
+        "related": [
+          "preflight",
+          "insurance"
+        ],
+        "tips": [
+          "Docs: docs/DIAGNOSTICS.md"
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "insurance",
+        "summary": "Run insurance / safety diagnostics",
+        "group": "diag",
+        "flags": [],
+        "examples": [
+          "dt insurance"
+        ],
+        "related": [
+          "snapshot"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": true,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "flatten",
+        "summary": "Build an LLM context flatten bundle",
+        "group": "diag",
+        "flags": [
+          {
+            "name": "mode",
+            "type": "enum",
+            "enum": [
+              "overview",
+              "config",
+              "content",
+              "src",
+              "app",
+              "skeleton"
+            ],
+            "default": "overview",
+            "description": "Flatten mode"
+          }
+        ],
+        "examples": [
+          "dt flatten --mode=overview",
+          "dt flatten --mode=src"
+        ],
+        "related": [],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": true,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "tool-tokens",
+        "summary": "Regenerate tool tokens",
+        "group": "diag",
+        "flags": [],
+        "examples": [
+          "dt tool-tokens"
+        ],
+        "related": [],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": true,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "dev",
+        "summary": "Start Ducktyper Studio web authoring app",
+        "group": "studio",
+        "flags": [
+          {
+            "name": "port",
+            "type": "int",
+            "description": "Server port"
+          },
+          {
+            "name": "host",
+            "type": "string",
+            "description": "Bind host"
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "default": false,
+            "description": "Open browser"
+          }
+        ],
+        "examples": [
+          "dt dev",
+          "dt dev --port=4180"
+        ],
+        "related": [
+          "episode-preview",
+          "status"
+        ],
+        "tips": [
+          "Prefer dt for ops; Studio UI for interactive authoring."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "studio-web",
+        "summary": "Alias for dt dev",
+        "group": "studio",
+        "flags": [
+          {
+            "name": "port",
+            "type": "int",
+            "description": "Server port"
+          },
+          {
+            "name": "host",
+            "type": "string",
+            "description": "Bind host"
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "default": false,
+            "description": "Open browser"
+          }
+        ],
+        "examples": [
+          "dt studio-web"
+        ],
+        "related": [
+          "dev"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "install",
+        "summary": "Install workspace dependencies (+ husky prepare + Playwright browser)",
+        "group": "studio",
+        "flags": [],
+        "examples": [
+          "dt install"
+        ],
+        "related": [
+          "doctor",
+          "hooks-install",
+          "worktree-provision"
+        ],
+        "tips": [
+          "Bootstraps the Playwright chromium-headless-shell binary @sa/image's renderer needs (packages/image/src/renderer/playwrightRenderer.ts) — a no-op in ~0.5s if already cached, since the cache is machine-global (~/Library/Caches/ms-playwright), not per-checkout."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "hooks-install",
+        "summary": "Install git hooks (husky) — also runs via dt install / npm prepare",
+        "group": "studio",
+        "flags": [],
+        "examples": [
+          "dt hooks-install"
+        ],
+        "related": [
+          "install"
+        ],
+        "tips": [],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "worktree-provision",
+        "summary": "Create (optional) + .env symlink + npm install + link-media/fonts for a worktree",
+        "group": "studio",
+        "flags": [
+          {
+            "name": "path",
+            "type": "path",
+            "required": true,
+            "description": "Worktree directory (absolute or relative)"
+          },
+          {
+            "name": "branch",
+            "type": "string",
+            "description": "New branch name (required unless --skip-create)",
+            "example": "stream/my-topic"
+          },
+          {
+            "name": "from",
+            "type": "string",
+            "default": "origin/main",
+            "description": "Ref to cut the worktree from"
+          },
+          {
+            "name": "skip-create",
+            "type": "boolean",
+            "default": false,
+            "description": "Only provision an already-added worktree"
+          }
+        ],
+        "examples": [
+          "dt worktree-provision --path=../ducktyper-stream-x --branch=stream/x",
+          "dt worktree-provision --skip-create --path=../ducktyper-stream-x"
+        ],
+        "related": [
+          "install",
+          "link-media",
+          "link-fonts"
+        ],
+        "tips": [
+          "git worktree add does not copy gitignored files — this fills .env + vault links atomically.",
+          "Requires a .env in the primary checkout to symlink from."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      },
+      {
+        "name": "archive-branch",
+        "summary": "Verify a branch is fully merged, tag archived/<name> at its tip, push the tag, delete the local branch",
+        "group": "git",
+        "flags": [
+          {
+            "name": "into",
+            "type": "string",
+            "default": "main",
+            "description": "Branch to verify merge-ancestry against"
+          },
+          {
+            "name": "remote",
+            "type": "string",
+            "default": "origin",
+            "description": "Remote to push the archived/<name> tag to"
+          }
+        ],
+        "examples": [
+          "dt archive-branch stream/my-topic",
+          "dt archive-branch stream/my-topic --into=main --remote=origin"
+        ],
+        "related": [
+          "worktree-provision"
+        ],
+        "tips": [
+          "The only safety check is git merge-base --is-ancestor <name> <into>, run independently — never delegated to git branch -d's own stale-tracking-ref heuristic, which produces false 'not fully merged' warnings on branches that really are merged (RULING-336).",
+          "Refuses and exits non-zero if the branch is not a genuine ancestor of --into. Never force-deletes an unmerged branch."
+        ],
+        "hidden": false,
+        "hostLock": false,
+        "passthrough": false,
+        "exitCodePolicy": "standard",
+        "jsonOutputSchemas": [
+          "ducktyper.outcome/v1",
+          "ducktyper.command-help/v1"
+        ]
+      }
+    ]
+  },
+  "command": "help"
+}

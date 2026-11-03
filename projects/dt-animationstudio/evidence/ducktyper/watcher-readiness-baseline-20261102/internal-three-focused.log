@@ -1,0 +1,35 @@
+
+ RUN  v3.2.4 /Volumes/ZeoWorkCS/zeo-evidence/ducktyper/composition-publish-clean-20261101/packages/studio
+
+ ❯ tests/unit/postiz-watcher.test.ts (7 tests | 2 failed | 4 skipped) 8250ms
+   ↓ PostizWatcher — happy path > emits 'ready' with the folder + validated manifest once a complete drop settles
+   ↓ PostizWatcher — initial scan > still validates manifests present before watching starts
+   × PostizWatcher — broken drop (Master 4.d) > emits 'error' naming the missing file when the manifest enumerates an absent video 3046ms
+     → postiz watcher: no 'error' event within 3000ms
+   × PostizWatcher — malformed manifest (fail-closed) > emits 'error' for an unknown manifestVersion, never 'ready' 3107ms
+     → postiz watcher: no 'error' event within 3000ms
+   ↓ PostizWatcher — ASK1 rider: manifest write-stability > waits for the manifest to stop changing before treating it as ready (does not read a half-written manifest)
+   ↓ PostizWatcher — independent folders > a broken drop in one folder does not block or affect a good drop in another
+   ✓ PostizWatcher — same-path replacement and re-drop > revalidates atomic replacements, invalidates removal, and accepts a complete re-drop  2096ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/postiz-watcher.test.ts > PostizWatcher — broken drop (Master 4.d) > emits 'error' naming the missing file when the manifest enumerates an absent video
+ FAIL  tests/unit/postiz-watcher.test.ts > PostizWatcher — malformed manifest (fail-closed) > emits 'error' for an unknown manifestVersion, never 'ready'
+Error: postiz watcher: no 'error' event within 3000ms
+ ❯ Timeout._onTimeout tests/unit/postiz-watcher.test.ts:68:9
+     66|     const timer = setTimeout(() => {
+     67|       reject(
+     68|         new Error(`postiz watcher: no '${event}' event within ${timeou…
+       |         ^
+     69|       );
+     70|     }, timeoutMs);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed | 4 skipped (7)
+   Start at  21:52:31
+   Duration  8.60s (transform 90ms, setup 0ms, collect 233ms, tests 8.25s, environment 0ms, prepare 40ms)
+

@@ -1,0 +1,161 @@
+diff --git a/packages/cli/src/ops/release/inspect-engine-release.ts b/packages/cli/src/ops/release/inspect-engine-release.ts
+index 1ba884f0..a815f5a3 100644
+--- a/packages/cli/src/ops/release/inspect-engine-release.ts
++++ b/packages/cli/src/ops/release/inspect-engine-release.ts
+@@ -102,6 +102,16 @@ export function inspectPublishedEngineTag(
+   return inspectTag(readGit, tag);
+ }
+ 
++function worktreeStatusReasons(readGit: GitRead): string[] {
++  const status = read(readGit, [
++    "status",
++    "--porcelain=v1",
++    "--untracked-files=all",
++  ]);
++  if (status === null) return ["ENGINE_WORKTREE_STATUS_UNREADABLE"];
++  return status.length ? ["ENGINE_WORKTREE_CHANGED"] : [];
++}
++
+ /**
+  * Prove that a checkout is the immutable daily-Production surface.
+  *
+@@ -119,6 +129,8 @@ export function inspectEngineRelease(
+   if (!FULL_SHA.test(commit) || !FULL_SHA.test(tree))
+     reasons.push("ENGINE_GIT_IDENTITY_UNREADABLE");
+ 
++  reasons.push(...worktreeStatusReasons(readGit));
++
+   const branch = read(readGit, ["rev-parse", "--abbrev-ref", "HEAD"]);
+   if (branch !== "HEAD") reasons.push("ENGINE_CHECKOUT_NOT_DETACHED");
+ 
+diff --git a/packages/cli/tests/engine-release-inspection.test.ts b/packages/cli/tests/engine-release-inspection.test.ts
+index 6da6c98d..76b948a3 100644
+--- a/packages/cli/tests/engine-release-inspection.test.ts
++++ b/packages/cli/tests/engine-release-inspection.test.ts
+@@ -17,6 +17,7 @@ const TAG = "engine/v0.1.0";
+ 
+ function git(overrides: Record<string, string> = {}): GitRead {
+   const values: Record<string, string> = {
++    "status --porcelain=v1 --untracked-files=all": "",
+     "rev-parse HEAD": HEAD,
+     "rev-parse HEAD^{tree}": TREE,
+     "rev-parse --abbrev-ref HEAD": "HEAD",
+@@ -109,6 +110,24 @@ describe("immutable engine release inspection", () => {
+   });
+ 
+   it.each([
++    [
++      "modified source",
++      "status --porcelain=v1 --untracked-files=all",
++      " M packages/a.ts",
++      "ENGINE_WORKTREE_CHANGED",
++    ],
++    [
++      "untracked source",
++      "status --porcelain=v1 --untracked-files=all",
++      "?? packages/a.ts",
++      "ENGINE_WORKTREE_CHANGED",
++    ],
++    [
++      "staged source",
++      "status --porcelain=v1 --untracked-files=all",
++      "M  packages/a.ts",
++      "ENGINE_WORKTREE_CHANGED",
++    ],
+     [
+       "moving branch",
+       "rev-parse --abbrev-ref HEAD",
+@@ -148,4 +167,14 @@ describe("immutable engine release inspection", () => {
+     if (!result.ok)
+       expect(result.reasons).toContain("ENGINE_RELEASE_TAG_AMBIGUOUS");
+   });
++  it("refuses an unreadable worktree status rather than treating it as clean", () => {
++    const otherwiseValid = git();
++    const result = inspectEngineRelease("/repo", (args) => {
++      if (args[0] === "status") throw Error("fixture status unavailable");
++      return otherwiseValid(args);
++    });
++    expect(result.ok).toBe(false);
++    if (!result.ok)
++      expect(result.reasons).toContain("ENGINE_WORKTREE_STATUS_UNREADABLE");
++  });
+ });
+diff --git a/packages/cli/tests/engine-release-worktree.test.ts b/packages/cli/tests/engine-release-worktree.test.ts
+new file mode 100644
+index 00000000..cf062915
+--- /dev/null
++++ b/packages/cli/tests/engine-release-worktree.test.ts
+@@ -0,0 +1,73 @@
++import { execFileSync } from "node:child_process";
++import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
++import { tmpdir } from "node:os";
++import path from "node:path";
++import { expect, it } from "vitest";
++import { inspectEngineRelease } from "../src/ops/release/inspect-engine-release.js";
++import { isolatedGitEnvironment } from "../src/ops/worktree/provision.js";
++
++it("refuses modified, staged and untracked bytes in an otherwise valid real release checkout", () => {
++  const sandbox = mkdtempSync(path.join(tmpdir(), "dt-release-dirty-"));
++  const repo = path.join(sandbox, "engine");
++  const remote = path.join(sandbox, "origin.git");
++  // Local fixture tags exercise admission; no product release or signature is created.
++  const git = (...args: string[]) =>
++    execFileSync("git", args, {
++      env: isolatedGitEnvironment(),
++      stdio: "pipe",
++      encoding: "utf8",
++    });
++  try {
++    git("init", "--bare", remote);
++    git("init", repo);
++    const source = path.join(repo, "source.ts");
++    writeFileSync(source, "export const value = 1;\n");
++    git("-C", repo, "add", "source.ts");
++    git(
++      "-C",
++      repo,
++      "-c",
++      "user.name=Fixture",
++      "-c",
++      "user.email=fixture@example.invalid",
++      "commit",
++      "-m",
++      "fixture",
++    );
++    git("-C", repo, "remote", "add", "origin", remote);
++    git(
++      "-C",
++      repo,
++      "-c",
++      "user.name=Fixture",
++      "-c",
++      "user.email=fixture@example.invalid",
++      "tag",
++      "-a",
++      "engine/v0.0.1",
++      "-m",
++      "fixture only",
++    );
++    git("-C", repo, "push", "origin", "refs/tags/engine/v0.0.1");
++    git("-C", repo, "checkout", "--detach", "engine/v0.0.1");
++    expect(inspectEngineRelease(repo).ok).toBe(true);
++    const refused = () => {
++      const result = inspectEngineRelease(repo);
++      expect(result.ok).toBe(false);
++      if (!result.ok)
++        expect(result.reasons).toContain("ENGINE_WORKTREE_CHANGED");
++    };
++    writeFileSync(source, "export const value = 2;\n");
++    refused();
++    git("-C", repo, "add", "source.ts");
++    refused();
++    git("-C", repo, "restore", "--staged", "source.ts");
++    git("-C", repo, "restore", "source.ts");
++    writeFileSync(path.join(repo, "injected.ts"), "export {};\n");
++    refused();
++    rmSync(path.join(repo, "injected.ts"));
++    expect(inspectEngineRelease(repo).ok).toBe(true);
++  } finally {
++    rmSync(sandbox, { recursive: true, force: true });
++  }
++});

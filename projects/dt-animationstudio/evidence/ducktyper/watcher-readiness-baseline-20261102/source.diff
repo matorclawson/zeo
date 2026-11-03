@@ -1,0 +1,131 @@
+diff --git a/packages/studio/src/preview/watcher.ts b/packages/studio/src/preview/watcher.ts
+index 8f8f5dc4..27cd9696 100644
+--- a/packages/studio/src/preview/watcher.ts
++++ b/packages/studio/src/preview/watcher.ts
+@@ -43,11 +43,18 @@ export class MomentWatcher extends EventEmitter {
+     if (this.watcher) return;
+     // Initial read is scheduled as a microtask so `on('change', ...)`
+     // listeners have time to attach between `start()` and the first event.
+-    void this.refreshInitial();
++    const initialRead = this.refreshInitial();
+     this.watcher = chokidar.watch(this.filePath, {
+       ignoreInitial: true,
+       awaitWriteFinish: { stabilityThreshold: 50, pollInterval: 20 },
+     });
++    // A producer may write only after both the baseline and native watch are ready.
++    const activeWatcher = this.watcher;
++    activeWatcher.on("ready", () => {
++      void initialRead.then(() => {
++        if (this.watcher === activeWatcher) this.emit("watching");
++      });
++    });
+     this.watcher.on("change", () => {
+       void this.refresh();
+     });
+diff --git a/packages/studio/tests/unit/postiz-watcher.test.ts b/packages/studio/tests/unit/postiz-watcher.test.ts
+index 0de0e847..8585c893 100644
+--- a/packages/studio/tests/unit/postiz-watcher.test.ts
++++ b/packages/studio/tests/unit/postiz-watcher.test.ts
+@@ -60,8 +60,9 @@ function manifestJson(overrides: Record<string, unknown> = {}): string {
+ function waitForEvent<T>(
+   emitter: PostizWatcher,
+   event: "ready" | "error" | "watching",
+-  timeoutMs = 3000,
++  timeoutMs = 8000,
+ ): Promise<T> {
++  // OS event delivery is observed within the suite10s budget; product settleMs is unchanged.
+   return new Promise((resolve, reject) => {
+     const timer = setTimeout(() => {
+       reject(
+diff --git a/packages/studio/tests/unit/watcher.test.ts b/packages/studio/tests/unit/watcher.test.ts
+index cc776e35..c8208915 100644
+--- a/packages/studio/tests/unit/watcher.test.ts
++++ b/packages/studio/tests/unit/watcher.test.ts
+@@ -9,7 +9,7 @@
+ //
+ // This test is the most flake-prone in the suite because it relies on
+ // real filesystem watching. We mitigate by using `awaitWriteFinish`
+-// (chokidar's settling logic) and waiting up to 2s for events.
++// (chokidar's settling logic) an explicit ready barrier and bounded native-event observation windows.
+ 
+ import { describe, it, expect, beforeEach, afterEach } from "vitest";
+ import { promises as fs } from "node:fs";
+@@ -20,13 +20,16 @@ import { MomentWatcher } from "@sa/studio";
+ 
+ let tmpDir: string;
+ let filePath: string;
++let activeWatchers: MomentWatcher[] = [];
+ 
+ beforeEach(() => {
+   tmpDir = mkdtempSync(path.join(os.tmpdir(), "watcher-test-"));
+   filePath = path.join(tmpDir, "test-protocol.md");
++  activeWatchers = [];
+ });
+ 
+ afterEach(async () => {
++  await Promise.all(activeWatchers.map((watcher) => watcher.stop()));
+   await fs.rm(tmpDir, { recursive: true, force: true });
+ });
+ 
+@@ -92,11 +95,29 @@ slides:
+ body
+ `;
+ 
++// Native delivery has no sub-second SLA. Keep observations inside the existing10s test budget.
++async function startWatching(watcher: MomentWatcher): Promise<void> {
++  activeWatchers.push(watcher);
++  const ready = new Promise<void>((resolve, reject) => {
++    const timer = setTimeout(
++      () => reject(new Error("watcher startup timed out")),
++      8000,
++    );
++    timer.unref?.();
++    watcher.once("watching", () => {
++      clearTimeout(timer);
++      resolve();
++    });
++  });
++  watcher.start();
++  await ready;
++}
++
+ // ── Helper: wait for an event with a timeout ────────────────────────────────
+ 
+ function waitForChange(
+   watcher: MomentWatcher,
+-  timeoutMs = 2500,
++  timeoutMs = 8000,
+ ): Promise<{ changedMomentIds: string[] }> {
+   return new Promise((resolve, reject) => {
+     const timer = setTimeout(() => {
+@@ -114,9 +135,7 @@ describe("MomentWatcher — moment format", () => {
+   it("emits change with the changed moment id", async () => {
+     await fs.writeFile(filePath, MOMENT_FORMAT_INITIAL);
+     const watcher = new MomentWatcher(filePath);
+-    watcher.start();
+-    // Give the initial read a moment to settle.
+-    await new Promise((r) => setTimeout(r, 200));
++    await startWatching(watcher);
+ 
+     const evtPromise = waitForChange(watcher);
+     await fs.writeFile(filePath, MOMENT_FORMAT_CHANGED_HOOK);
+@@ -132,8 +151,7 @@ describe("MomentWatcher — legacy format", () => {
+   it("identifies the changed dialogue by slide-panel-dialogue id", async () => {
+     await fs.writeFile(filePath, LEGACY_FORMAT_INITIAL);
+     const watcher = new MomentWatcher(filePath);
+-    watcher.start();
+-    await new Promise((r) => setTimeout(r, 200));
++    await startWatching(watcher);
+ 
+     const evtPromise = waitForChange(watcher);
+     await fs.writeFile(filePath, LEGACY_FORMAT_CHANGED_SECOND);
+@@ -150,8 +168,7 @@ describe("MomentWatcher — error path", () => {
+   it("emits 'error' when YAML is malformed; preserves last-good state", async () => {
+     await fs.writeFile(filePath, MOMENT_FORMAT_INITIAL);
+     const watcher = new MomentWatcher(filePath);
+-    watcher.start();
+-    await new Promise((r) => setTimeout(r, 200));
++    await startWatching(watcher);
+ 
+     const errorPromise = new Promise<{ err: Error }>((resolve, reject) => {
+       const timer = setTimeout(() => reject(new Error("no error event")), 2500);

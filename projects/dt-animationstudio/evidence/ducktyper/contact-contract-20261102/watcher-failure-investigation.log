@@ -1,0 +1,43 @@
+
+> @sa/studio@0.4.0 test
+> vitest run --run tests/unit/postiz-watcher.test.ts
+
+
+ RUN  v3.2.4 /Volumes/ZeoWorkCS/zeo-evidence/ducktyper/composition-publish-clean-20261101/packages/studio
+
+ ❯ tests/unit/postiz-watcher.test.ts (6 tests | 1 failed) 4907ms
+   ✓ PostizWatcher — happy path > emits 'ready' with the folder + validated manifest once a complete drop settles  317ms
+   ✓ PostizWatcher — initial scan > still validates manifests present before watching starts 127ms
+   ✓ PostizWatcher — broken drop (Master 4.d) > emits 'error' naming the missing file when the manifest enumerates an absent video  699ms
+   ✓ PostizWatcher — malformed manifest (fail-closed) > emits 'error' for an unknown manifestVersion, never 'ready' 276ms
+   ✓ PostizWatcher — ASK1 rider: manifest write-stability > waits for the manifest to stop changing before treating it as ready (does not read a half-written manifest)  451ms
+   × PostizWatcher — independent folders > a broken drop in one folder does not block or affect a good drop in another 3036ms
+     → postiz watcher: no 'ready' event within 3000ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/postiz-watcher.test.ts > PostizWatcher — independent folders > a broken drop in one folder does not block or affect a good drop in another
+Error: postiz watcher: no 'ready' event within 3000ms
+ ❯ Timeout._onTimeout tests/unit/postiz-watcher.test.ts:68:9
+     66|     const timer = setTimeout(() => {
+     67|       reject(
+     68|         new Error(`postiz watcher: no '${event}' event within ${timeou…
+       |         ^
+     69|       );
+     70|     }, timeoutMs);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  19:21:09
+   Duration  5.32s (transform 92ms, setup 0ms, collect 290ms, tests 4.91s, environment 0ms, prepare 43ms)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /Volumes/ZeoWorkCS/zeo-evidence/ducktyper/composition-publish-clean-20261101/packages/studio
+npm error workspace @sa/studio@0.4.0
+npm error location /Volumes/ZeoWorkCS/zeo-evidence/ducktyper/composition-publish-clean-20261101/packages/studio
+npm error command failed
+npm error command sh -c vitest run --run tests/unit/postiz-watcher.test.ts

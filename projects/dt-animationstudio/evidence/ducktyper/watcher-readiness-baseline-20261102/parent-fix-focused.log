@@ -1,0 +1,50 @@
+
+ RUN  v3.2.4 /Volumes/ZeoWorkCS/zeo-evidence/ducktyper/composition-publish-clean-20261101/packages/studio
+
+ ❯ tests/unit/postiz-watcher.test.ts (6 tests | 1 failed) 6869ms
+   ✓ PostizWatcher — happy path > emits 'ready' with the folder + validated manifest once a complete drop settles  346ms
+   ✓ PostizWatcher — initial scan > still validates manifests present before watching starts 168ms
+   ✓ PostizWatcher — broken drop (Master 4.d) > emits 'error' naming the missing file when the manifest enumerates an absent video 205ms
+   ✓ PostizWatcher — malformed manifest (fail-closed) > emits 'error' for an unknown manifestVersion, never 'ready'  2148ms
+   ✓ PostizWatcher — ASK1 rider: manifest write-stability > waits for the manifest to stop changing before treating it as ready (does not read a half-written manifest)  460ms
+   × PostizWatcher — independent folders > a broken drop in one folder does not block or affect a good drop in another 3540ms
+     → postiz watcher: no 'ready' event within 3000ms
+ ❯ tests/unit/watcher.test.ts (4 tests | 1 failed) 2943ms
+   ✓ MomentWatcher — moment format > emits change with the changed moment id 69ms
+   × MomentWatcher — atomic editor replacement > keeps watching the target after replacement, another edit, and logical deletion 2568ms
+     → watcher: no 'change' event within 2500ms
+   ✓ MomentWatcher — legacy format > identifies the changed dialogue by slide-panel-dialogue id 67ms
+   ✓ MomentWatcher — error path > emits 'error' when YAML is malformed; preserves last-good state 240ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/postiz-watcher.test.ts > PostizWatcher — independent folders > a broken drop in one folder does not block or affect a good drop in another
+Error: postiz watcher: no 'ready' event within 3000ms
+ ❯ Timeout._onTimeout tests/unit/postiz-watcher.test.ts:68:9
+     66|     const timer = setTimeout(() => {
+     67|       reject(
+     68|         new Error(`postiz watcher: no '${event}' event within ${timeou…
+       |         ^
+     69|       );
+     70|     }, timeoutMs);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/watcher.test.ts > MomentWatcher — atomic editor replacement > keeps watching the target after replacement, another edit, and logical deletion
+Error: watcher: no 'change' event within 2500ms
+ ❯ Timeout._onTimeout tests/unit/watcher.test.ts:124:14
+    122|   return new Promise((resolve, reject) => {
+    123|     const timer = setTimeout(() => {
+    124|       reject(new Error(`watcher: no 'change' event within ${timeoutMs}…
+       |              ^
+    125|     }, timeoutMs);
+    126|     timer.unref?.();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 8 passed (10)
+   Start at  21:31:16
+   Duration  10.22s (transform 94ms, setup 0ms, collect 286ms, tests 9.81s, environment 0ms, prepare 43ms)
+

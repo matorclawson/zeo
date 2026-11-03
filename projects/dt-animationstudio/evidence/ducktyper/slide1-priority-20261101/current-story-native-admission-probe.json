@@ -1,0 +1,129 @@
+{
+  "schema": "ducktyper.current-story-native-admission-probe/v1",
+  "sourceCommit": "92953639c24652bc621b0a334fb6bca8b3d1c170",
+  "semanticPacketSha256": "df7da97a78351bc0adf2c76c3114757c79f88d6dcb5843d2f11b9cce98b76c75",
+  "maintainedMerge": "888089edd15d7dd3579536e2c9b2084b71c4dc7f",
+  "roles": {
+    "Lucy": "runs the ice cream shop",
+    "Mator": "the robot",
+    "Quackster": "the ducktyper",
+    "Prof Rod": "guides the investigation"
+  },
+  "proposedAdmissionInput": {
+    "characters": [],
+    "acting": {
+      "version": "acting/1",
+      "actors": [
+        {
+          "id": "lucy"
+        },
+        {
+          "id": "mator"
+        },
+        {
+          "id": "quackster"
+        },
+        {
+          "id": "profrod"
+        }
+      ]
+    },
+    "dialogue": [
+      {
+        "character": "lucy",
+        "text": "Which words belong together in these comments?",
+        "type": "speech"
+      }
+    ]
+  },
+  "result": "REFUSED_BEFORE_RENDER",
+  "panelFindings": [
+    {
+      "code": "invalid_union",
+      "errors": [
+        [
+          {
+            "code": "invalid_value",
+            "values": [
+              "mator",
+              "profrod",
+              "quackster",
+              "humanrod",
+              "spike1placeholder",
+              "hudclip"
+            ],
+            "path": [],
+            "message": "Invalid option: expected one of \"mator\"|\"profrod\"|\"quackster\"|\"humanrod\"|\"spike1placeholder\"|\"hudclip\""
+          }
+        ],
+        [
+          {
+            "code": "invalid_value",
+            "values": [
+              "caption",
+              "narrator"
+            ],
+            "path": [],
+            "message": "Invalid option: expected one of \"caption\"|\"narrator\""
+          }
+        ]
+      ],
+      "path": [
+        "dialogue",
+        0,
+        "character"
+      ],
+      "message": "Invalid input"
+    },
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "acting"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"acting\""
+    }
+  ],
+  "threeActorControlFindings": [
+    {
+      "code": "unrecognized_keys",
+      "keys": [
+        "acting"
+      ],
+      "path": [],
+      "message": "Unrecognized key: \"acting\""
+    }
+  ],
+  "actorFindings": [
+    {
+      "code": "too_big",
+      "maximum": 3,
+      "type": "array",
+      "inclusive": true,
+      "exact": false,
+      "message": "Array must contain at most 3 element(s)",
+      "path": [
+        "actors"
+      ]
+    },
+    {
+      "received": "lucy",
+      "code": "invalid_enum_value",
+      "options": [
+        "profrod",
+        "mator",
+        "quackster"
+      ],
+      "path": [
+        "actors",
+        0,
+        "id"
+      ],
+      "message": "Invalid enum value. Expected 'profrod' | 'mator' | 'quackster', received 'lucy'"
+    }
+  ],
+  "legacySchemaControl": "PASS",
+  "decision": "Restore coherent schema plus shared scene/painter route together; do not admit acting that current painter cannot consume.",
+  "owner": "Duck engine; approved Lucy source/disposition remains Architect/operator and Comic",
+  "limits": "Minimal admission diagnostic from exact owner first panel; not a native-ready deck, complete staging, renderer invocation, picture, phone proof or approval."
+}
