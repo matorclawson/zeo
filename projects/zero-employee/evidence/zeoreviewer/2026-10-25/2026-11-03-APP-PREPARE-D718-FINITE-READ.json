@@ -1,0 +1,33 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-03T23:26:01.700Z",
+  "kind": "finite_installer_source_review",
+  "scope": "Prepare-only candidate, not execution or operator-ready approval",
+  "source": "/Volumes/ZeoWorkCS/zeoapp/reviews/operator-line-results-design-20261103/operator-install-plan-v2/prepare-helper/prepare_receiver.py",
+  "source_sha256": "d718739851d5a5753cb1b8fafcdea2cfce17c1332918b452e6f11de4807373ff",
+  "disposition": "FINITE_READ_WITH_RECONCILIATION_CUSTODY_LOW",
+  "coverage": "Complete335-line helper,203-line controls,README and closed three-file candidate manifest read. All3 byte/SHA pins verified. Exact tested artifact pins d3e088b8/af3f682d match previous artifact review. Official146 merge confirmed23:11:05Z e5be1551, sourcehead1ee/tree3b3556f4.",
+  "holds": "Prepare-only namespace, fixed artifact/head/tree manifest binding and bounded regular no-link archive parsing; closed authorization fields/purpose/expiry/self/artifact/exact wireSHA distinct from canonicalSHA. AUTH is input data, never proof of independent Architect word. Production root+fixedhost+rodadmin sudo environment check before input read. Caller must root-seal/check helper capsule before first Python; helper self-check is not bootstrap authority. Fresh account absence checks local DSCL and NSS; UID/GID allocation excludes used identities, disabled/no-login/no-home/sudo-denied properties read back. Root release, empty private state and disposable canary only. Partial namespace refuses replay; no account adoption, daemon load, journal opening/migration, listener, route, Messenger or collector effect implemented.",
+  "findings": [
+    {
+      "id": "APP-PREPARE-RECONCILE-CUSTODY-01",
+      "severity": "LOW",
+      "status": "OPEN",
+      "path": "prepare_receiver.py",
+      "line": 241,
+      "problem": "Completed-receipt branch checks root base ancestry, account identity and release bytes, then returns the old receipt without host.seal() or equivalent current release/state/socket/ACL readback. After first success, changing a release file mode to0666 while preserving bytes still passes this branch and main prints RESULT:ok with old release_custody mode0644. Changed release ancestors, service path modes/owners/ACLs and canary type are likewise not checked here. This is static call-path evidence, not a mutation executed by reviewer.",
+      "repair": "Before completed-transaction reconciliation reports success, revalidate current sealed custody (release ancestry/owner/mode/link/ACL, expected manifest/bytes, service path ownership/modes and canary socket type), without repairing or recreating anything. Refuse drift and preserve originals; do not return stale custody as current qualification. Add offline same-byte chmod/ACL or owner drift and changed state/socket/canary controls asserting refusal and no second account creation. Activation must independently revalidate actual custody as already planned."
+    }
+  ],
+  "evidence": {
+    "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/operator-line-results-design-20261103/prepare-helper-controls-r2",
+    "raw_bytes": 5441,
+    "raw_sha256": "175ba08d5a902990d505b75a8c6c1135987872e351f6b38d215adf4b8a9f1265",
+    "archive_bytes": 2531,
+    "archive_sha256": "042b2532bb9ee4c6116caa6312f27a8a8306fb6b2ea161d5d00b70eeedb372e0",
+    "raw_archive_equal": true,
+    "result": "19 PASS each native3.14/system3.9, helper/tests hashes exact; actualUID504 isolated temp filesystem/canary, root/DSCL/chown/account/policy mocked. Driver/launcher/watchdog0/final0/drainclean/TMPremoved23:20:56..23:20:58 before23:26:56. H/tree are artifact context, not a Git commit for separately pinned helper. No live Mini root/account/custody proof."
+  },
+  "remaining": "Operator payload/line, root-sealed caller, real independently read install word/AUTH, activation, journal migration, prior/new process+route preimages, rollback, actual501 denial/502 access and Messenger/App receiving remain unfinished. No AUTH or install word exists. This finite review is not an operator-ready installer or privilege grant; fix named LOW before forwarding final operator-ready composition.",
+  "limits": "No helper execution, Python import, root/UID/account/ACL/chown/socket/canary/probe/SSH/browser/provider action, process/service/route/journal mutation, installation, signing or paid resource. No new tests/jobs executed by reviewer."
+}
