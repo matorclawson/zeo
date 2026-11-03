@@ -1,0 +1,45 @@
+test_owner_published_readable_source_uses_same_core_projection (test_todos.TemporaryPreviewSourceTests.test_owner_published_readable_source_uses_same_core_projection) ... ok
+test_preview_refuses_other_writable_or_symlinked_source (test_todos.TemporaryPreviewSourceTests.test_preview_refuses_other_writable_or_symlinked_source) ... ok
+test_post_query_override_and_other_data_routes_refuse (test_todos.TodosServiceTests.test_post_query_override_and_other_data_routes_refuse) ... ok
+test_signin_shell_has_no_private_data_or_fixture_login (test_todos.TodosServiceTests.test_signin_shell_has_no_private_data_or_fixture_login) ... ok
+test_source_read_rechecks_expiry (test_todos.TodosServiceTests.test_source_read_rechecks_expiry) ... ok
+test_unauthenticated_other_person_and_action_grants_refuse_before_io (test_todos.TodosServiceTests.test_unauthenticated_other_person_and_action_grants_refuse_before_io) ... ok
+test_unavailable_not_false_empty_and_session_does_not_read (test_todos.TodosServiceTests.test_unavailable_not_false_empty_and_session_does_not_read) ... ok
+test_all_invalid_is_a_noticed_partial_source_not_a_clean_empty_list (test_todos.TodosSourceTests.test_all_invalid_is_a_noticed_partial_source_not_a_clean_empty_list) ... ok
+test_duplicate_identity_multiline_nonoperator_and_unknown_fields_refuse (test_todos.TodosSourceTests.test_duplicate_identity_multiline_nonoperator_and_unknown_fields_refuse) ... ok
+test_empty_source_distinct_from_failure (test_todos.TodosSourceTests.test_empty_source_distinct_from_failure) ... ok
+test_exact_copy_line_groups_and_original_hash_preserved (test_todos.TodosSourceTests.test_exact_copy_line_groups_and_original_hash_preserved) ... ok
+test_hand_filed_tasks_use_six_hours_not_collector_limit (test_todos.TodosSourceTests.test_hand_filed_tasks_use_six_hours_not_collector_limit) ... ok
+test_invalid_rows_are_omitted_and_all_duplicate_id_claims_stay_unverified (test_todos.TodosSourceTests.test_invalid_rows_are_omitted_and_all_duplicate_id_claims_stay_unverified) ... ok
+test_missing_bad_duplicate_or_unprotected_file_is_unavailable (test_todos.TodosSourceTests.test_missing_bad_duplicate_or_unprotected_file_is_unavailable) ... ok
+test_missing_project_label_or_copy_refuses_no_fallback (test_todos.TodosSourceTests.test_missing_project_label_or_copy_refuses_no_fallback) ... ok
+test_null_copy_line_is_omitted_from_core_source_item_not_invented (test_todos.TodosSourceTests.test_null_copy_line_is_omitted_from_core_source_item_not_invented) ... ok
+test_oversized_item_does_not_hide_valid_tasks_or_truncate_source (test_todos.TodosSourceTests.test_oversized_item_does_not_hide_valid_tasks_or_truncate_source) ... ok
+test_priority_uses_only_explicit_rank_and_original_card_ids (test_todos.TodosSourceTests.test_priority_uses_only_explicit_rank_and_original_card_ids) ... ok
+test_unicode_title_preserves_core_character_limit_not_a_copy_byte_limit (test_todos.TodosSourceTests.test_unicode_title_preserves_core_character_limit_not_a_copy_byte_limit) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.017s
+
+OK
+test_oversized_item_does_not_hide_valid_tasks_or_truncate_source (test_todos.TodosSourceTests.test_oversized_item_does_not_hide_valid_tasks_or_truncate_source) ... ERROR
+
+======================================================================
+ERROR: test_oversized_item_does_not_hide_valid_tasks_or_truncate_source (test_todos.TodosSourceTests.test_oversized_item_does_not_hide_valid_tasks_or_truncate_source)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zeobuild/zeoapp/st-ri3/tmp/source/app/ConversationWeb/test_todos.py", line 102, in test_oversized_item_does_not_hide_valid_tasks_or_truncate_source
+    out = TodosReader.project_bytes(raw, datetime(2026,10,30,21,5,tzinfo=timezone.utc))
+  File "/Users/zeobuild/zeoapp/st-ri3/tmp/source/app/ConversationWeb/todos.py", line 108, in project_bytes
+    groups = project(data)
+  File "/Users/zeobuild/zeoapp/st-ri3/tmp/source/app/ConversationWeb/todos.py", line 50, in project
+    string(value, nullable=key in {'deadline_utc', 'evidence_url', 'operation', 'revision', 'updated_at_utc', 'project', 'label', 'copy_line', 'right_now_rank'})
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/zeobuild/zeoapp/st-ri3/tmp/source/app/ConversationWeb/todos.py", line 27, in string
+    raise ValueError('bounded text required')
+ValueError: bounded text required
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (errors=1)
