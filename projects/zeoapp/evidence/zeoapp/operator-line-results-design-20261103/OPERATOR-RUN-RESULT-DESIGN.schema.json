@@ -1,0 +1,432 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:zeoapp:operator-run-result:v1:DESIGN-ONLY",
+  "title": "Operator run result, proposed and not an adopted API",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "zeoapp.operator-run-result/v1"
+    },
+    "run_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 192,
+      "pattern": "^[A-Za-z0-9_.:-]+$"
+    },
+    "line_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "user_host": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 256,
+      "pattern": "^[^\\r\\n\\u0000]+@[^\\r\\n\\u0000]+$"
+    },
+    "started_at_utc": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 40
+    },
+    "ended_at_utc": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "maxLength": 40
+    },
+    "exit_code": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 255
+    },
+    "outcome": {
+      "enum": [
+        "ok",
+        "refused",
+        "failed",
+        "wrong_place",
+        "hash_mismatch",
+        "interrupted"
+      ]
+    },
+    "tail_lines": {
+      "type": "array",
+      "maxItems": 60,
+      "items": {
+        "type": "string",
+        "maxLength": 1024
+      }
+    },
+    "result_line": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 1024
+    },
+    "output_truncated": {
+      "type": "boolean"
+    },
+    "redaction_policy": {
+      "const": "zeoapp.operator-output-redaction/v1"
+    },
+    "redaction_policy_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "reporter_build_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "observed_payload_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "line_hash_scope": {
+      "const": "published-executable-payload-bytes"
+    },
+    "termination_signal": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 127
+    },
+    "execution_state": {
+      "enum": [
+        "not_started",
+        "started",
+        "unknown"
+      ]
+    },
+    "redaction_status": {
+      "enum": [
+        "clean",
+        "redacted",
+        "error"
+      ]
+    },
+    "redaction_error": {
+      "enum": [
+        null,
+        "engine_failure",
+        "policy_unavailable",
+        "invalid_input"
+      ]
+    },
+    "output_notice": {
+      "enum": [
+        null,
+        "output_suppressed_redaction_error",
+        "output_truncated"
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "run_id",
+    "task_id",
+    "line_sha256",
+    "user_host",
+    "started_at_utc",
+    "ended_at_utc",
+    "exit_code",
+    "outcome",
+    "tail_lines",
+    "result_line",
+    "output_truncated",
+    "redaction_policy",
+    "redaction_policy_sha256",
+    "reporter_build_sha256",
+    "observed_payload_sha256",
+    "line_hash_scope",
+    "termination_signal",
+    "execution_state",
+    "redaction_status",
+    "redaction_error",
+    "output_notice"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "ok"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "execution_state": {
+            "const": "started"
+          },
+          "exit_code": {
+            "const": 0
+          },
+          "termination_signal": {
+            "const": null
+          },
+          "ended_at_utc": {
+            "type": "string",
+            "format": "date-time",
+            "maxLength": 40
+          },
+          "observed_payload_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "failed"
+          }
+        }
+      },
+      "then": {
+        "allOf": [
+          {
+            "properties": {
+              "execution_state": {
+                "const": "started"
+              },
+              "ended_at_utc": {
+                "type": "string",
+                "format": "date-time",
+                "maxLength": 40
+              },
+              "observed_payload_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          },
+          {
+            "oneOf": [
+              {
+                "properties": {
+                  "exit_code": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 255
+                  },
+                  "termination_signal": {
+                    "const": null
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "exit_code": {
+                    "const": null
+                  },
+                  "termination_signal": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 127
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "refused",
+              "wrong_place",
+              "hash_mismatch"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "execution_state": {
+            "const": "not_started"
+          },
+          "exit_code": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 255
+          },
+          "termination_signal": {
+            "const": null
+          },
+          "ended_at_utc": {
+            "type": "string",
+            "format": "date-time",
+            "maxLength": 40
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "wrong_place"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "exit_code": {
+            "const": 126
+          },
+          "observed_payload_sha256": {
+            "const": null
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "hash_mismatch"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "exit_code": {
+            "const": 65
+          },
+          "observed_payload_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "interrupted"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "execution_state": {
+            "const": "unknown"
+          },
+          "exit_code": {
+            "const": null
+          },
+          "termination_signal": {
+            "const": null
+          },
+          "ended_at_utc": {
+            "const": null
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "redaction_status": {
+            "const": "error"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "redaction_error": {
+            "enum": [
+              "engine_failure",
+              "policy_unavailable",
+              "invalid_input"
+            ]
+          },
+          "tail_lines": {
+            "type": "array",
+            "maxItems": 0
+          },
+          "result_line": {
+            "const": null
+          },
+          "output_truncated": {
+            "const": true
+          },
+          "output_notice": {
+            "const": "output_suppressed_redaction_error"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "redaction_error": {
+            "const": null
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "output_truncated": {
+            "const": false
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "output_notice": {
+            "const": null
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "output_notice": {
+            "const": "output_suppressed_redaction_error"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "redaction_status": {
+            "const": "error"
+          }
+        }
+      }
+    }
+  ],
+  "description": "DESIGN AMENDED under Architect19:07phase1Mini ruling. JSONSchema enforces terminal mapping where expressible; named runtime equality/time/byte invariants are mandatory in reporter AND service before append/outbox. Evidence only, no authority. No installedAPI claim.",
+  "x-runtime-invariants": [
+    "For ok and failed: observed_payload_sha256 must equal line_sha256 (cross-field equality).",
+    "For hash_mismatch: observed hash is non-null and differs from expected; child never starts.",
+    "For refused: observed hash may be null before fetch, otherwise it must equal expected.",
+    "All timestamps are finite canonical UTC Z; terminal end >= start. Interruption end is unknown/null, never fabricated.",
+    "Whole canonical UTF-8 serialized record <=16384bytes including escaping; tail <=60physical lines and each <=1024UTF8bytes; RESULT <=1024UTF8bytes.",
+    "Redactionerror is independent of actual script outcome; fixedsafe notice/no output/actual exit preserved.",
+    "Unknown keys/reasons/outcomes and conflicting execution/exit/signal/hash metadata are rejected before append/outbox."
+  ]
+}

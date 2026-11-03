@@ -1,0 +1,46 @@
+{
+  "schema": "zeoapp.operator-output-redaction-policy/v1",
+  "stage": "DESIGN_NOT_ADOPTED",
+  "capture_before_any_record_or_spool": true,
+  "raw_logs_on_disk": false,
+  "default_unclassified_line": "[redacted unclassified output]",
+  "reviewed_public_diagnostics": [
+    "canonical RESULT object with closed publicfields",
+    "exit/status markers",
+    "expected/observed publicSHA256 diagnostics",
+    "bounded nonsecret step identifiers"
+  ],
+  "redact_or_drop": [
+    "environment/cookie/authorization/credential assignments",
+    "Bearer and Basic auth",
+    "knownproviderkey formats",
+    "PEM/privatekey blocks, including split line chunks",
+    "URLuserinfo/query/fragment",
+    "terminal OSC/ANSI/control sequences",
+    "opaque highentropy or unclassified output"
+  ],
+  "max_record_utf8_wire_bytes": 16384,
+  "max_tail_physical_lines": 60,
+  "max_result_line_utf8_bytes": 1024,
+  "on_overlong_line": "drop entire content, retain explicitmarker",
+  "on_redaction_error": {
+    "redaction_status": "error",
+    "allowed_redaction_error": [
+      "engine_failure",
+      "policy_unavailable",
+      "invalid_input"
+    ],
+    "tail_lines": [],
+    "result_line": null,
+    "output_truncated": true,
+    "output_notice": "output_suppressed_redaction_error",
+    "actual_outcome_and_exit": "preserved; redaction failure does not rewrite script status",
+    "raw_exception_or_output_fallback": false
+  },
+  "after_durable_identity": "never rewrite a journal original, change bodyhash, or rekey unknown notifications",
+  "existing_feedback_status": "No reusable redactor found in currentPythonfeedbackpath; must implement reviewed sharedpolicy, not claimexistingreuse",
+  "pipe_drain_after_direct_child_exit": {
+    "deadline_seconds": 2,
+    "action": "stop boundeddrain/close ownreadends; mark output_truncated; neverwaitforever on descendantFD or signal unknown descendants"
+  }
+}

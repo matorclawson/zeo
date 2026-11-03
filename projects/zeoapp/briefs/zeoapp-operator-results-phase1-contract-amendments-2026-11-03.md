@@ -1,0 +1,10 @@
+sow: zeoapp-SOW-34 rev15
+# Phase1 Mini ruling and amended contract
+
+Architect ans_3beb3f323c25876319:07: phase1Mini only, localPOST overUDS verifiedpeerUID501/502 and explicitACL, per-user0700spool/forwarder, no502writesrodbothome;16KiB/60lines+RESULT; onejournal and idempotentp1notice/run; foldedoutput/evidenceonly. Phase2remote newConnectBrokeroperation afterPR282; Architect rules class ondesign. Sourcecheckpoint22:00Z/reviewreadyslice23:30Z accepted. No install before subsequentword; taskthreads stillwaitactual149serveradoption.
+
+Two merged design corrections before productimplementation: reviewer APP-RUNRESULT-OUTCOME-EXIT-PARITY-01 / Runtime APP-RUNRESULT-OUTCOME-COHERENCE-01; reviewer APP-RUNRESULT-REDACTION-ERROR-SHAPE-01 / Runtime APP-RUNRESULT-REDACTION-ERROR-REPRESENTATION-01. JSONSchema now constrains outcome/exit/signal/execution/end; runtime guards must additionally enforce observed==expected forok/failed, observed!=expectedforhashmismatch, orderedcanonicalUTC, exactUTF8wire/linebytes beforeappend/outbox. Guardedwrongplace126/hashmismatch65 happenbeforechild; failed nonzero/signal remainsdistinct. Interruption never inventsend/exit.
+
+Redactionstatus/reason/notice now explicitclosedfields independentofscriptoutcome. Error allows only engine_failure/policy_unavailable/invalid_input, requires emptytail/nullRESULT/truncatedtrue/fixedsafe notice, preservesactualoutcome/exit. No rawfallback/exception. Pipe drainafterdirectchildexit bounded2seconds; descendant-heldFD marks truncation anddoesnotsignalunknownchildren.25 authoredpositive/contradictory fixtures in CONTRACT-FIXTURES-v1.DESIGN.json, no executedtestpassclaimedyet. Exactpolicyfilehash will be pinned in reporter and receiver; schema isnot a bytevalidator substitute.
+
+Ops correction ans_40d9b01e521bbb04: Ops authors/holds Hetzner installscript; operator executesroot inattendedsession, Opsneverrunasroot. RemoteUIDnamesnotknown. Phase2not phasedout ofownership, but notphase1deploymentdependencyunderexplicitArchitectruling.
