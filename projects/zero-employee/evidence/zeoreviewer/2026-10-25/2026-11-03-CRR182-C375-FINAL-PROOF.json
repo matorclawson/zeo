@@ -1,0 +1,175 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-03T14:17:34.122Z",
+  "head": "c37576b2f13688c0f5e626ee0bbe3c466fda0c3c",
+  "tree": "758a2192786c87c88646b37fa0b1c82879e7b07e",
+  "base": "5b1b5cdaa3e34d8817bffef20158ec69bc17a9ac",
+  "disposition": "WHOLE_PR182_SOURCE_APPROVE_NATIVE_FINDING_CLOSED",
+  "prior_source_review": "49d10fb reviews/2026-11-03-CRR182-C375-SOURCE-REVIEW.json",
+  "supersedes": "1eb8994 request-changes retained historically; CRR182-NATIVE-TOOL-RETURN-EVIDENCE-01 now closed at same exact head.",
+  "evidence": {
+    "path": "/Volumes/ZeoWorkCS/rasa-bench/pr182-c375-native-20261103/RESULT.json",
+    "bytes": 4784,
+    "sha256": "3fed3e909d24c1b2ead924488dee315595650133208b4a04263f1e64ef2688f9",
+    "source": "c37576b2f13688c0f5e626ee0bbe3c466fda0c3c",
+    "source_archive_sha256_reported": "f4493270e00b1a241ee893d8524839dd932e2419b337945bebfd19a3174d521d",
+    "command": "~/.venv-mantle/bin/python tests/check_native_tools.py",
+    "mode": "actualinstalledSDK_native_offline_probe_no_model_calls",
+    "at": "2026-11-03T14:15:29.111325+00:00",
+    "transport_exit": 0,
+    "exit": 0,
+    "native": {
+      "mode": "OFFLINE_NATIVE_TOOL_PROBE_NO_PAID_CALLS",
+      "calls": 11,
+      "results": [
+        {
+          "project": "generated-starter",
+          "tool": "destination_weather",
+          "pass": true,
+          "result": {
+            "offline_native_probe": true,
+            "kind": "weather",
+            "arguments": [
+              "LHR",
+              ""
+            ]
+          }
+        },
+        {
+          "project": "generated-starter",
+          "tool": "convert_currency",
+          "pass": true,
+          "result": {
+            "offline_native_probe": true,
+            "kind": "fx",
+            "arguments": [
+              "USD",
+              "GBP",
+              200
+            ]
+          }
+        },
+        {
+          "project": "generated-full",
+          "tool": "destination_weather",
+          "pass": true,
+          "result": {
+            "offline_native_probe": true,
+            "kind": "weather",
+            "arguments": [
+              "",
+              "",
+              "ZZ201",
+              "2026-11-03"
+            ]
+          }
+        },
+        {
+          "project": "generated-full",
+          "tool": "convert_currency",
+          "pass": true,
+          "result": {
+            "offline_native_probe": true,
+            "kind": "fx",
+            "arguments": [
+              "USD",
+              "GBP",
+              200
+            ]
+          }
+        },
+        {
+          "project": "generated-full",
+          "tool": "tonight_departures",
+          "pass": true,
+          "result": {
+            "offline_native_probe": true,
+            "kind": "flights",
+            "arguments": [
+              "OSL",
+              "BGO"
+            ]
+          }
+        },
+        {
+          "project": "generated-full",
+          "tool": "flight_status",
+          "pass": true,
+          "result": {
+            "offline_native_probe": true,
+            "kind": "status",
+            "arguments": [
+              "ZZ201"
+            ]
+          }
+        },
+        {
+          "project": "shipped-reference",
+          "tool": "destination_weather",
+          "pass": true,
+          "result": {
+            "offline_native_probe": true,
+            "kind": "weather",
+            "arguments": [
+              "",
+              "",
+              "ZZ201",
+              "2026-11-03"
+            ]
+          }
+        },
+        {
+          "project": "shipped-reference",
+          "tool": "convert_currency",
+          "pass": true,
+          "result": {
+            "offline_native_probe": true,
+            "kind": "fx",
+            "arguments": [
+              "USD",
+              "GBP",
+              200
+            ]
+          }
+        },
+        {
+          "project": "shipped-reference",
+          "tool": "tonight_departures",
+          "pass": true,
+          "result": {
+            "offline_native_probe": true,
+            "kind": "flights",
+            "arguments": [
+              "OSL",
+              "BGO"
+            ]
+          }
+        },
+        {
+          "project": "shipped-reference",
+          "tool": "flight_status",
+          "pass": true,
+          "result": {
+            "offline_native_probe": true,
+            "kind": "status",
+            "arguments": [
+              "ZZ201"
+            ]
+          }
+        },
+        {
+          "project": "studio",
+          "tool": "propose_travel_agent",
+          "pass": true,
+          "result": {
+            "state": "candidate ready",
+            "spoken": "Offline probe, no hosted session.",
+            "record": "{\"OFFLINE_PROBE_NO_HOSTED_SESSION\":true}\nSpoken: Offline probe, no hosted session.\n"
+          }
+        }
+      ]
+    }
+  },
+  "assessment": "Nested saved original parsed and checked:11/11 installed SDK ToolInvoker calls pass, including actual context injection/argument/return serialization of Studio state/spoken/record with subprocess double. Generated starter/full and shipped reference preserved. Official PR API still open, head/base unchanged. The exact-head/archive binding is Bench-collected metadata; archive bytes not supplied locally or independently hashed by reviewer. Native probe uses reader/provider/subprocess doubles, not a hosted or live workflow result.",
+  "limits": "Owner50 offline unit tests/validate reported, not reviewer executed. No live spoken/audio acceptance or generated product cold qualification. Original overlong voice UX retained; source repair does not retroactively turn it into a pass. Immutable native publication pending. No candidate execution, provider call, reviewer native rerun, lifecycle action, signing, merge or new paid allowance."
+}
