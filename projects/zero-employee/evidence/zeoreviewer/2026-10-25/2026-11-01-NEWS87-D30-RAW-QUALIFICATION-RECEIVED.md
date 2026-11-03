@@ -1,0 +1,9 @@
+# Newsroom87 saved original received; merge verified
+
+sow: zeoreviewer-SOW-01 rev17 / ZEONEWSROOM-SOW-56. Existing source APPROVE exactd30ed5b5b4691aa8f4d2d3e0ac3112f919efcb5c/treee34bdd437f7ae75c97ed01bfca8970290509ba5c retained; no new source audit or rerun. Source decision reviews/2026-11-01-NEWS87-D30-SOURCE-APPROVE.md and signer2026-11-01-news87-d30-verdict.json remain.
+
+Read complete unchanged ENG-UK original copy /Volumes/ZeoWorkCS/zeonewsroom/gate-evidence-pr87-20261101/verify.log. Actual6799B/SHA256d09a72ec86b5b48e21c35caf96b4bb05a9070d14f8170a96847313be24214f4a matches original pre-copy peer pin. status.txt152B/cdc0481cb7433423eb8c46767178c75137bae8c0075e5f31199c2707e0e00a5a states slotclaimed04:06:02Z disk80, sync0/verify0/end04:09:36Z/slotreleased. head.txt82B/89f52ec577c9ab2be47a9349aed3e680cc1c2b1994aa467c5d296450fc32caf2 binds exacthead/tree.
+
+Saved log: ruffPASS, mypy57filesPASS, pytest2817passed/11skipped/2warnings160.61s; Alembic offline SQL chain through0007; sdist/wheel build and wheel distribution check; lockedrequirements export; doctor ok. Warnings are existing Alembic missingpath_separator deprecation. This closes the missing local raw makeverify-original receiving gap. It is the owner's same execution, not an independent rerun; head binding comes from companion saved metadata, not a fresh observer. No claim of unavailable finite deadline/descendant-custody receipts beyond supplied status. No verify-ci/disposablePG/installedconsumer proof inferred.
+
+Official API independently confirms https://github.com/rodriveracom/dt-newsroom/pull/87 MERGED2026-11-01T05:48:49Z, mergecommit1a6ed2e539c980e1bc5e45c44d62f33d15d0a61e. Source integrated, no reviewer merge/sign/install operation performed. No remaining reviewer source or requested raw-original receiving blocker on this unchanged case.

@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 317,
+  "head": "9b13048cedb0f5e9116e70600576dbd92437516c",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "scripts/zeoconnect_admin.py",
+      "line": 334,
+      "text": "CONNECT317-UNKNOWN-CALLER-CREDENTIAL-BINDING-01: unknown-outcome recovery says an active caller with the requested ID proves this file is its credential, but list-check-callers returns only ID/status/created_at. If that ID was already active (or concurrently registered with another digest) and this attempt loses its connection before receiving duplicate/refusal, OperationalError keeps a fresh unrelated credential; the active row is not evidence that its digest matches. Likewise an unresolved in-flight commit must not be treated as absent merely from one earlier list result. Keep the file on unknown outcome, but do not assert identity from ID/status or instruct deletion from a single unreconciled absence. Reconcile the generated digest/attempt with authoritative committed state, or give explicit conservative operator recovery (revoke/settle and provision a fresh ID) without claiming this file matches. Add lost-answer/preexisting-active-different-digest and in-flight-outcome controls. No real credential or provider use performed."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-02T01:21:07.403276+00:00"
+}

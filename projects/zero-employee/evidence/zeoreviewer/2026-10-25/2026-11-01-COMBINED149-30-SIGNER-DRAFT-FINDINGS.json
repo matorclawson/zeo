@@ -1,0 +1,60 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / Runtime149 / zeoarchitect-SOW-17 SAME preparation",
+  "issued_at": "2026-11-01T23:51:30.313293+00:00",
+  "scope": "Finite independent source review of combined149/Architect30 sign-only draft, SAME Root-coordinated case",
+  "disposition": "BOUNDED_DRAFT_CHANGES_REQUIRED_NOT_AUTHORIZED_TO_ARM",
+  "findings": [
+    {
+      "id": "COMBINED-SIGN-OWNED-GROUP-DRAIN-01",
+      "severity": "medium",
+      "path": "/Volumes/ZeoWorkCS/zeo-rt-pr/records/zeoarchitect-release-route-20261101/combined-sign-only.py",
+      "line": 56,
+      "text": "stop_owned_child only signals the owned process group while child.poll() is None, and child.wait() proves leader exit rather than group drain. A leader can exit leaving a descendant holding stdout/stderr: communicate then times out, cleanup observes exited leader and skips killpg, and command finally clears OWNED_CHILD. A live leader can also exit promptly after TERM while a descendant survives, so wait returns without KILL escalation. Thus timeout/interruption may leave signer-group descendants running despite the claimed owned-group cancellation; even normal return does not check group emptiness.",
+      "requested_change": "Retain explicit ownership/custody of the created session/group until bounded group drain is established independently of leader exit. On timeout/interruption, TERM then bounded escalation must cover surviving descendants even if leader has exited; do not clear ownership merely because communicate/wait returned. Keep targets limited to the exact created group, retain uncertain failure/partial receipt, and refuse advancing signatures/checksums/success until required drain is proved. Demonstrate with inert stub/owned-fixture controls for exited leader with inherited pipe and TERM-resistant descendant; no real signer, keychain/window or install execution."
+    }
+  ],
+  "pins": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-rt-pr/records/zeoarchitect-release-route-20261101/combined-sign-only.py",
+      "bytes": 9600,
+      "sha256": "71c8c60f30d7691062658c875314bc88e8a92329779c14d736d7768e8823a8dc"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-rt-pr/records/zeoarchitect-release-route-20261101/combined-sign-window.sh",
+      "bytes": 7609,
+      "sha256": "18a316058fe4297c242fa0a1766d3b77b8c72f453277a115af447cca101ee371"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-rt-pr/records/zeoarchitect-release-route-20261101/COMBINED-SIGN-PLAN.json",
+      "bytes": 3951,
+      "sha256": "84e3322d71ae64e2843d2f932433bfc4f7e96a4cc81afc666f82e60830599d38"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-rt-pr/records/zeoarchitect-release-route-20261101/COMBINED-149-30-SIGNER-DRAFT-READINESS.json",
+      "bytes": 3163,
+      "sha256": "5130ae547b440e83a303be5a161d8d142a10928634bd5b8437038b1539342ba4"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-rt-pr/records/zeoarchitect-release-route-20261101/PR30-UNSIGNED-PREPARE-RESULT.json",
+      "bytes": 1067,
+      "sha256": "38a34f9114b5ae5d4ade74d2961c6dfb6ca752ecf7f72e3bcd98d4f446fc2d77"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-rt-pr/records/zeoarchitect-release-route-20261101/stage-window.sh",
+      "bytes": 7447,
+      "sha256": "9d7c2356ab00dff04f9f7ff9763cde00f612c44216335933215277b16308af85"
+    }
+  ],
+  "source_review": [
+    "All3 requested draft hashes match. Independently hashed all sealed component staging files and checked inventory/source stamps against plan; all pins match, SIGNING-RESULT.json absent. Opaque binary hashing only, no execution or credential/keychain read. Architect source is actually mergedPR30b2b6; no hypothetical PR31 pin adopted.",
+    "Outer diff versus stage-window limited to preparation header/comment references, component script pathname and script SHA. Existing locked-at-arm refusal, statecode36/0/unknown handling, repin at observed unlock, separate cap process, relock confirmation and operator150s backstop remain source-identical. New prep comments precede shebang: if later directly execed by non-shell launcher this needs line1 shebang or explicit /bin/bash invocation; no normal window invoked here.",
+    "Plan digest fixed in component and runtime argument; inventory/symlink/size/SHA/BUILD-HEAD checks precede attempt. O_EXCL receipt reserves one attempt before signature; existing receipt/link refuses replay. Per-signature verified digest saved, failure state requires reconciliation. No builds/installs or explicit keychain unlock/lock in sign-only component.",
+    "Fixed3Messenger+1Architect signatures. Messenger explicit designated requirement identifier+leaf hash is both verified and exact displayed line compared; Architect external requirement identifier+leaf is verified, no claim its displayed designated expression is checked. All signatures required before checksum rewrites. Nonbinary pins rechecked; signed outputs/installedfalse recorded.",
+    "Each subprocess starts own session, communicates with min20s/remaining deadline; internal100s budget under outer120s and operator150s, actual real signer duration unmeasured. Output diagnostic bound is checked after capture, not a streaming memory cap. Group drain defect above prevents agreement with cancellation claim.",
+    "Receipt partial/final atomic replacement and once-only refusal support reconcile-before-retry, not a new authority to reset/replay. Post-signature checksums/signing success are distinct from outer confirmed relock, installer authorization and installed/live readback."
+  ],
+  "verification": "Inert source/diff/hash/inventory/JSON inspection only. Did not run component/window, even preflight; did not arm, start signer, unlock/lock/probe keychain, use signing identity, build/install, create attempt receipt or signal any process. Existing author metadata-only preflight results retained as reported, not rerun.",
+  "next": "Owning author repairs group-drain/custody and repins concrete script/window; return exact bounded successor to author/Root SAME case. Architect explicit arm instruction remains required later; no permission requested or inferred from this review. No new Council campaign.",
+  "publication": "Local branch; R04 add-only Ledger records-only carry requested; report URL unverified.",
+  "continuation": "Owner/Root addressed repair receipt, no reviewer job/window/timer."
+}

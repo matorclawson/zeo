@@ -1,0 +1,64 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / ZEOCOUNCIL-SOW-002 existing PR74",
+  "issued_at": "2026-11-02T09:08:20.677888+00:00",
+  "head": "4376a7d6aa715e8969c2be3fa49040c7ef377ce5",
+  "tree": "7f18da51cfff9d6f3f81c5e56dce48fc92f74212",
+  "parent": "d3412e3210982d1ef7f5c78baa571b05fec36638",
+  "state": "SCOPED_SOURCE_CLOSURE_CURRENT_FULL_GATE_PENDING",
+  "finding": "ZC74-MESSAGE-ENVELOPE-EXACT-JSON-01",
+  "finding_status": "CLOSED_SOURCE",
+  "source_pins": [
+    {
+      "path": "cmd/zeocouncil/challenge.go",
+      "blob": "fd2d97af5e9c8c112ed07a5509191b22c8dc8c0e",
+      "bytes": 10101,
+      "sha256": "fc15a72469855fab03639fd58293a4b6560145ac95c4e0720ab38c017790bcff"
+    },
+    {
+      "path": "cmd/zeocouncil/challenge_test.go",
+      "blob": "a6120c1b4493962be0fe968172c21e367bb6ff74",
+      "bytes": 5028,
+      "sha256": "3975e94fe4da4ced5cbb6756b4c4a1b08dc69b6c7f8edbc4ebaa13ef82fe5f6e"
+    },
+    {
+      "path": "docs/design/go-review-worker-20261031.md",
+      "blob": "27076b92c398104ad8be05ebf1a705e7dd48bc48",
+      "bytes": 11452,
+      "sha256": "a3b84ae08bcf601f9f90f6d7796c0d60fdabb6d5e8e6ab9a25eb6b0ae5d8f785"
+    },
+    {
+      "path": "internal/reviewwork/route.go",
+      "blob": "b57416c076350829e4acfd3b08a6e7c6a9ef13b9",
+      "bytes": 6539,
+      "sha256": "0859aaa10c5ccf81c67b8346cd9a6c7e97ccc2280e356d309b47731111f5f0c1"
+    },
+    {
+      "path": "internal/reviewwork/route_test.go",
+      "blob": "ffc9c503f49f353d249e6d86f02aee1a7d50e675",
+      "bytes": 7969,
+      "sha256": "6a83a4f96736cb66db1b8dfafa710d27425a37fe214fdb07490a221aae9b5972"
+    },
+    {
+      "path": "scripts/mutations.txt",
+      "blob": "54490f171452578e35f734dc452af06b958226a9",
+      "bytes": 89385,
+      "sha256": "fa5ee4d79821e8008a3bab3d888f282496845d5cd3697f20f5a4a774e74cf9e0"
+    }
+  ],
+  "review": [
+    "Official API confirms one commit and six changed files; read complete delta and inherited lane.CheckKeys implementation.",
+    "DecodeMessage rejects nested duplicate/case-aliased and non-ASCII object keys before decoding the envelope. A separate exact-name check rejects a lone case alias of schema/id/from/body; additional Messenger metadata keys remain compatible. The subsequent json.Unmarshal into a map rejects non-object and trailing malformed documents; null becomes an empty Message and is refused by Route schema/ID checks.",
+    "The real review-route command invokes DecodeMessage after the existing 2 MiB size guard and before capacity/config decoding or route publication. Policy loading actually remains first; the mail claim of refusal before policy is inaccurate, but policy loading does not publish spool/record/artifact output.",
+    "Read clean-envelope control plus eight negative decoder cases, real-command clean exception plus four rejection cases, and three exact mutation replacements targeting both decoder guards and the command call site. No test or mutant executed by this reviewer.",
+    "My prior d341 review accepted the permissive outer projection at the trusted Messenger caller boundary and missed this parser ambiguity. That historical approval does not certify this changed head; the explicit new guard resolves the source weakness."
+  ],
+  "qualification": {
+    "current_full_gate": "PENDING; owner reports started 09:06Z, no terminal receipt received",
+    "three_new_mutants": "Owner reports individually killed in sandbox; no raw results inspected and no independent execution claimed",
+    "prior_gate": "47535d32 log at old identical d341 tree remains historical, not current4376 qualification"
+  },
+  "decision": "Source finding closed at exact4376; no new canonical whole-PR approval until current qualification received. Second independent review and signing remain separate.",
+  "limits": [
+    "No candidate execution, signer/probe/key access, supervisor integration, provider call, installation, activation or merge."
+  ]
+}

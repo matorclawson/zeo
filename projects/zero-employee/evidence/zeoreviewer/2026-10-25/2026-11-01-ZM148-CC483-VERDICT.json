@@ -1,0 +1,32 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeomessenger",
+  "repo_id": 1411750493,
+  "pr": 148,
+  "head": "cc483ecc397503dbcec8a5da6015c9946c40837c",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "id": "ZM148-SENT-MALFORMED-QUERY-DISCARD-01",
+      "severity": "medium",
+      "path": "cmd/zmsgd/main.go",
+      "line": 1442,
+      "related_lines": [
+        1387,
+        1445
+      ],
+      "text": "New strict /v1/sent handler validates only r.URL.Query() values. Go URL.Query discards malformed pairs and ignores ParseQuery errors. GET /v1/sent?ids=a&format=%zz therefore keeps onlyids=a and proceeds as a valid text-mode lookup, rather than rejecting malformedformat. ids=a&ids=%zz similarly discards malformedsecondids and bypasses duplicate-key rejection; ids=a&seat=beta;ignored=1 discards forbiddenparameter. No cross-seat read/identity bypass alleged; issue is documented strict query/refusal contract accepting a partial request.",
+      "acceptance": "Use url.ParseQuery(r.URL.RawQuery) and reject any parse error as400 bad_query before sent parameter/action processing (may be scoped to sent). Add route controls for malformed value, malformed key, duplicateids whereonevalue malformed, and semicolon-containingparameter; assert400 and no CLIlookup. Preserve ordinaryvalid1..50ids and explicitformat=json.",
+      "evidence": "Static exactcandidate flow plus installed Go1.27 standardlibrary net/url/url.go Query1164 and parseQuery979..1012 read. No candidate execution or empirical HTTP reproduction claimed."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-01T22:21:58.745153+00:00"
+}

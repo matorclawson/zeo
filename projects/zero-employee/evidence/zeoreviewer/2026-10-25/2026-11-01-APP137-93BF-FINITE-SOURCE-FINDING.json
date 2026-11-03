@@ -1,0 +1,174 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeoapp-SOW-34 rev15",
+  "cutoff": "2026-11-01T15:44:53.822727+00:00",
+  "requested_head": "93bfca55ed91dbd1e6303ee09a0fdb1045604ff4",
+  "tree": "c1cd488ac17b256ab32ea90d083d6fd42244368c",
+  "observed_successor": "d5f752dbd1050e76d559a10ea1e7b7e7cd616254",
+  "successor_delta": "package test command includes model tests; browser session fixture adds access field; adapter/view unchanged",
+  "decision": "FINITE_SOURCE_CHANGES; draft, no whole signer",
+  "findings": [
+    {
+      "id": "APP137-UNVERIFIED-REPOSITORY-ACTIVITY-01",
+      "severity": "medium",
+      "path": "app/ConversationWeb/repository_feed.py",
+      "line": 184,
+      "text": "An unverified repository can carry a non-null last_merge/open_prs into the projection and UI. Starting from missing-inventory-member.json, set its missing row activity to last_merge=2026-11-01, last_merge_status=observed, open_prs=17 and a UTC observed_at, then recompute the documented snapshot digest. The unverified identity/UNKNOWN ownership checks still pass; lines184-205 validate each activity field independently and preserve these values. RepositoryRow then displays the merge date and 17 alongside GitHub observation unavailable. This violates the stated missing-identity contract that merge/PR facts remain unknown. Reject contradictory activity (or normalize it to unknown under the owner contract), and add adapter plus UI/model negative controls. Static counterexample only; no adapter execution and no actual producer corruption claimed."
+    }
+  ],
+  "source_file_count": 30,
+  "candidate_executed": false,
+  "qualification": "Owner focused build/model PASS reported, whole gate NOT_RUN; no qualification inferred from source read.",
+  "source_pins": [
+    {
+      "path": "Makefile",
+      "bytes": 51000,
+      "sha256": "59038f07c83c28542b2be52f9286056a35e909ca80c03be6409ec640b2655a74"
+    },
+    {
+      "path": "app/ConversationWeb/repository-contract/UPSTREAM.json",
+      "bytes": 388,
+      "sha256": "501cea091beb29419329de7a997cb50ea198f5c5c0fb4c8e4c8f39192059dd03"
+    },
+    {
+      "path": "app/ConversationWeb/repository-contract/fixtures/MANIFEST.json",
+      "bytes": 576,
+      "sha256": "bd509036f2e558a63c1c61ebd5a71a4e062db47de0988f5871bbd030bdb91b95"
+    },
+    {
+      "path": "app/ConversationWeb/repository-contract/fixtures/ambiguous-actor.json",
+      "bytes": 2784,
+      "sha256": "b36584538ceed5806bfb094272fba2b456d5ef753445e9b756d355e85899f475"
+    },
+    {
+      "path": "app/ConversationWeb/repository-contract/fixtures/archived-active-member.json",
+      "bytes": 2877,
+      "sha256": "47294e2131eae5c73b05b24731553e3126bd30e194a7596d7a0362b3ddd1e37b"
+    },
+    {
+      "path": "app/ConversationWeb/repository-contract/fixtures/excluded-not-zeo.json",
+      "bytes": 2882,
+      "sha256": "7922a6c308a5d1a80d94bdd3c0239b3a9df2e4d709be30bae6c2f49bde755125"
+    },
+    {
+      "path": "app/ConversationWeb/repository-contract/fixtures/missing-inventory-member.json",
+      "bytes": 4209,
+      "sha256": "eadca429535c8503175b5dc4ec2e96a436797708c9c87662b1234486f82bd5ac"
+    },
+    {
+      "path": "app/ConversationWeb/repository-contract/fixtures/negative-authenticated-actor.json",
+      "bytes": 2877,
+      "sha256": "5fa4c36850f738d5aae66e7970e56cc0944a665d555e4d6fc07202198441c6b1"
+    },
+    {
+      "path": "app/ConversationWeb/repository-contract/fixtures/negative-count-digest.json",
+      "bytes": 2878,
+      "sha256": "2736a641d08aa345d25838e3b290f7552c89726784425a4e45f945ee24c9b58f"
+    },
+    {
+      "path": "app/ConversationWeb/repository-contract/fixtures/negative-fabricated-missing-id.json",
+      "bytes": 4220,
+      "sha256": "a619dbe2b56fef08b764422795fcb4004f378ea2c6f285f601eb0316ffe5697d"
+    },
+    {
+      "path": "app/ConversationWeb/repository-contract/fixtures/negative-wrong-version.json",
+      "bytes": 2872,
+      "sha256": "d34ca67bb1e6b29d83e018cda46005b55d28ac0ca3cdd006b37d747f98f6fa55"
+    },
+    {
+      "path": "app/ConversationWeb/repository-contract/fixtures/new-undecided.json",
+      "bytes": 2899,
+      "sha256": "ceb41050be0fbc8f5fc91ce125c04a34e90a8c86708349c65604477eba307d26"
+    },
+    {
+      "path": "app/ConversationWeb/repository-contract/fixtures/owned.json",
+      "bytes": 2878,
+      "sha256": "dc4b0fac97f84c7ac5b8fb5c5cbb545c144961266191d8a50e87117cfd9e19e0"
+    },
+    {
+      "path": "app/ConversationWeb/repository-contract/fixtures/retired.json",
+      "bytes": 2982,
+      "sha256": "e109b3e7a9122c5e41e61c0f016c8848b72981f285d25bd0b9a8148636bd04b7"
+    },
+    {
+      "path": "app/ConversationWeb/repository-contract/fixtures/unassigned.json",
+      "bytes": 2126,
+      "sha256": "f41abad5a93cfde035de1c05afcbfc47f77fa40e85e01af270a7079b8d0bbd04"
+    },
+    {
+      "path": "app/ConversationWeb/repository-contract/repository-observations.schema.json",
+      "bytes": 18946,
+      "sha256": "25cb2747556757beec25b3e146499959ad6335991ded0be6fa1555e291ac8ddf"
+    },
+    {
+      "path": "app/ConversationWeb/repository_feed.py",
+      "bytes": 12518,
+      "sha256": "07b59bf55a475cc2e88080cf2694f0440bb97485c19b71a45a3a914ae0980979"
+    },
+    {
+      "path": "app/ConversationWeb/test_repository_feed.py",
+      "bytes": 6672,
+      "sha256": "fc4011b0da63121655ff63b7a374fa2bc7790aad768f2b81af9369b60bf5058e"
+    },
+    {
+      "path": "app/ConversationWeb/todos_preview.py",
+      "bytes": 11352,
+      "sha256": "e237a066b4586efb6175b50eecf4ecbfb2aaefcbb33ec0151737997590218221"
+    },
+    {
+      "path": "app/TodosWeb/src/cockpit.tsx",
+      "bytes": 37590,
+      "sha256": "e6c048d1b87ace4f96e0837179c227fef17be6673ad92b52c858a76a97b42afb"
+    },
+    {
+      "path": "app/TodosWeb/src/repository-model.ts",
+      "bytes": 6379,
+      "sha256": "1620b85d1a5d1b5177cf0750500b62a4d7c7d58cf9221cd439b55ca427367dd9"
+    },
+    {
+      "path": "app/TodosWeb/src/repository-view.css",
+      "bytes": 1427,
+      "sha256": "a001b05afe7a1c822c7c3d991c3276e19ad5834567e850401f28ff5916eea4ce"
+    },
+    {
+      "path": "app/TodosWeb/src/repository-view.tsx",
+      "bytes": 5997,
+      "sha256": "2baa3dcdba30e74287de9c1efecf65e1823b9a361e429dbaf5c807fa64891220"
+    },
+    {
+      "path": "app/TodosWeb/src/workspace.tsx",
+      "bytes": 12260,
+      "sha256": "c9365a4b924a71d2e791a32c8c5206288b257856177eb41e0d02880a81019a86"
+    },
+    {
+      "path": "app/TodosWeb/tests/fixtures/repositories.ts",
+      "bytes": 2040,
+      "sha256": "4e6c55c1818ee8c0abd77263f8226aee695959b29e516207e49d3759d20d05f3"
+    },
+    {
+      "path": "app/TodosWeb/tests/repository-model.test.ts",
+      "bytes": 1832,
+      "sha256": "a8c3d5a5fe0fce2c276ba0ff824f7928894da77e2cf8b407c5111a922059b98f"
+    },
+    {
+      "path": "app/TodosWeb/tests/repository-organisation.spec.ts",
+      "bytes": 5277,
+      "sha256": "7e44733b931b3c0a07783fed7afc62bb4f9c0d63fa1ea032f62383c306f24185"
+    },
+    {
+      "path": "app/TodosWeb/tests/todos.spec.ts",
+      "bytes": 12695,
+      "sha256": "8e67683169391952a8ac1515a1d46ed92ebbf01025f5618e668402aa3297a054"
+    },
+    {
+      "path": "app/ZEOPlayground/CHANGELOG.md",
+      "bytes": 23887,
+      "sha256": "ea0d0db90fa3156ffe6b3d3d9199bfb04fbe6911d1e4ca2753cf5d17d6015ccf"
+    },
+    {
+      "path": "docs/proposals/zeoapp-repository-organisation-20261101.md",
+      "bytes": 3485,
+      "sha256": "88b71650e803fefd11fc72d873672ff65fb020409e0cb9b8effc721ccf4c2af2"
+    }
+  ],
+  "static_witness": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/mail1535/app137-unverified-activity-static-counterexample.json"
+}

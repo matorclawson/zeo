@@ -1,0 +1,185 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeoarchitect-SOW-17 existing PR29",
+  "issued_at": "2026-11-02T01:21:07.403276+00:00",
+  "repo": "rodriveracom/zeoarchitect",
+  "repo_id": 1412554656,
+  "pr": 29,
+  "head": "c031e61b3b5d009a365f9ae5daba4c28c667c48b",
+  "tree": "b0e09c531420e0427db98078dc10fa69215e9fe7",
+  "base": "b2b6d784900b336e5c633ac2c62654eaa9695c4f",
+  "disposition": "WHOLE_SOURCE_REQUEST_CHANGES",
+  "findings": [
+    {
+      "severity": "high",
+      "path": "cmd/zeoaudit/main.go",
+      "line": 693,
+      "text": "ZA29-SUBMODULE-DEPTH-COVERAGE-01 remains PARTIAL/OPEN for module-store enumeration failure. moduleGitdirs discards every WalkDir error and cannot return it; isBare also converts inaccessible metadata into false. An otherwise clean pushed parent with an unreadable .git/modules directory (or unreadable deinitialized module child) can omit the only store of an unpushed child commit. ls-files/status do not establish coverage of that hidden store; files skips the whole candidate repo, links skips candidate and size ignores walk errors. Therefore no UNKNOWN is guaranteed and delete may remove unexamined objects. Return traversal/detection errors to verdict.Unknown, treating an absent modules directory as empty but permission/I/O failures as unknown. Add an owned selective read-failure fixture over a deinitialized module with unique work plus readable/absent positives; require audit and delete refusal, preserving parent/module. Static counterexample, not an executed deletion."
+    }
+  ],
+  "closures": [
+    "ZA29-LOCAL-TAG-LOSS-01 CLOSED_SOURCE: exact tag ref/object compared against explicitly fetched audit-tags; pushed-target annotation negative, changed annotation/lightweight negatives and pushed-tag positive. Other refs conservatively block.",
+    "ZA29-INCOMPLETE-USE-COVERAGE-01 CLOSED_SOURCE: own failed worktree list now UNKNOWN; selective gitFault control. Existing external borrower positives inherited; new fixture has no actual external borrower but executes refusal branch.",
+    "ZA29-CANON-FETCH-FAILURE-UNKNOWN-01 CLOSED_SOURCE: reachableBlobs returns first fetch failure through sources unknown, bare and worktree stale-canon negative controls.",
+    "ZA29-SUBMODULE-DEPTH-COVERAGE-01 PARTIAL: gitlink depth and ls-files failures now unknown; deinitialized store scanning added but traversal errors silently omitted (finding). Prior five source closures retained."
+  ],
+  "review": "Read complete main.go repair delta, all291line new council3 tests and main_test changes, relevant inherited audit/file/link/size/delete paths. Trusted remote explicit branch/tag audit refs removes stale refs/remotes proof. Reflog-only commits block unless named accept flag; hooks/filter limitations disclosed; git config overrides fsmonitor/ext/ssh/helper/hooks. No actualtarget audit/delete or candidate execution by reviewer. Official effective PR10postimages checked against local exact Git; main27/30 additions are merged base, not PR29 additions.",
+  "source_pins": [
+    {
+      "path": "cmd/zeoaudit/main.go",
+      "blob": "21023d3c55a55faae345f2cc1338f3074770ca59",
+      "bytes": 51486,
+      "sha256": "13a59f727cd16ee9a249ee75864df39c019a1b91d58aac40e4902ef7c61ffdac"
+    },
+    {
+      "path": "cmd/zeoaudit/council3_test.go",
+      "blob": "63c75175e8b2a92419f5455a0d13e965b0745121",
+      "bytes": 10232,
+      "sha256": "910203eb98b550b06f4d71c0699fbe9bc2aa881332d8f821624738f525f6718a"
+    },
+    {
+      "path": "cmd/zeoaudit/main_test.go",
+      "blob": "9e224838a04ddd2ef92c6135640671203c213bdb",
+      "bytes": 39060,
+      "sha256": "e4717bdaadccec2d4c7405d68c70eb01bd7fb4423da188ca6f52fd6c3d5927d6"
+    },
+    {
+      "path": "scripts/mutate.sh",
+      "blob": "f249ec281b7dc85b3dcabc3d7379f9c20e99d39d",
+      "bytes": 2724,
+      "sha256": "5dc3e15ca7c39749e813c299bc6801e28bb1aa5bd8a6498b43013f337d351475"
+    }
+  ],
+  "gate": {
+    "result": "Saved exacthead side-by-side verify PASS (fmt/vet/race allpackages) and23mutationlists479actual killed/0notkilled/14ACCEPTED; all24component logs rc0. Parent23:41:53->01:15:40/5626s/fail0. All98 zeoaudit mutation rows byte-identical multiset to8d1a65d3 unsplit list. MUTATE_TIMEOUT override with default180s retained; owner runner900s attributed.",
+    "limits": "Author side-by-side logs, not zeoci receipt or reviewer/Council rerun. No immutable clean source/drain/archive/resource-custody certificate inferred. Prior8d1a gate18timeout BUILD-FAIL history owner-attributed retained; green gate does not cover traversal error counterexample.",
+    "pins": [
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-c031e61b/log-_verify.txt",
+        "bytes": 1505,
+        "sha256": "c58ffcf3ca656fb23a1ce8a78f7052501196c5e1968f29cef364b21e8bbb6a9f"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-c031e61b/log-ax-handovers.txt",
+        "bytes": 1152,
+        "sha256": "e3cb7062051a010492ef735a3179c4d8c08359e5bf5e4d40500b3b6ad57731dd"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-c031e61b/log-ax-mail.txt",
+        "bytes": 4059,
+        "sha256": "87a569aa0da57d743b48efe3384953d25342293fc7f3a0dfa4d8fb355572ef17"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-c031e61b/log-ax1-followups.txt",
+        "bytes": 2210,
+        "sha256": "89375a0644ab4c7813b08207c6808c5da3d27815b43aac6e2619a7b9bfda6f0b"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-c031e61b/log-ax1.txt",
+        "bytes": 2102,
+        "sha256": "617778229e9f5457fd98e02d0139a7ab1b15c14ea91e45713c5b6e451aee2cca"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-c031e61b/log-ax2.txt",
+        "bytes": 6029,
+        "sha256": "37f34dd3c056bbd4a0879a5e6bf8225d868329fa356aecbfbe3348585116df62"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-c031e61b/log-ax3.txt",
+        "bytes": 2304,
+        "sha256": "fe2f6acd022902c5b5600f4c9f163edf1227d4df6abe3fada3f3b2ff4f8b5ab9"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-c031e61b/log-ax6.txt",
+        "bytes": 1463,
+        "sha256": "e2a7f133d8042af125022e9bf0db745b8396e2d15eb03f10f05698eee95e515f"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-c031e61b/log-conversation.txt",
+        "bytes": 544,
+        "sha256": "f9e44060aa3c5a88f8b93cb3c0f2cec3a9320cad0f88f1e4c1585ac88626eacc"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-c031e61b/log-digest-and-gate.txt",
+        "bytes": 456,
+        "sha256": "0ff963a7d574393890f2053b721cd8fd36650461409a613b854d1f86ebb4a2fc"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-c031e61b/log-headline.txt",
+        "bytes": 441,
+        "sha256": "92ea49b2469112f64aac547c9a8a58b28ad9aaaadfa58c37538ec68f772134bb"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-c031e61b/log-native-ax.txt",
+        "bytes": 647,
+        "sha256": "b8051b0365e26417c280cf61609e2641b82d42a34513a4e6329bb74c64f4346d"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-c031e61b/log-pr27-review.txt",
+        "bytes": 2320,
+        "sha256": "bb082162b15f4e182e13ad54ce7329ebea1e8c5a4b8b647551838cb4485742eb"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-c031e61b/log-pr8-recovery.txt",
+        "bytes": 7975,
+        "sha256": "a4c5d2e925c2e8f9845ab17b315348198f88439195c3a2cdde1d11c5feccb491"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-c031e61b/log-pr8.txt",
+        "bytes": 4998,
+        "sha256": "e0d54be4269fbae4698d602f37e3632ff4ad595b3ba419376a7e1879b4504dce"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-c031e61b/log-prepush-env.txt",
+        "bytes": 109,
+        "sha256": "b7fe6336e837878e3cb1a8ca5d38a74ee7702180ef86627155461fa86fa259ba"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-c031e61b/log-recall.txt",
+        "bytes": 12914,
+        "sha256": "839935ffb8267e72b985132d183adea8a8803286b1290dba633b77c212bcd756"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-c031e61b/log-releasetest.txt",
+        "bytes": 1517,
+        "sha256": "a717977cbc5215ffd6de442824367e4628bca767558e98f8855aac4eb3a9f21b"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-c031e61b/log-zeoaudit-1.txt",
+        "bytes": 2160,
+        "sha256": "6c20065e37c736d549843d00f55606c063b0f6d4d3ef79c8f389cdc612fce91e"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-c031e61b/log-zeoaudit-2.txt",
+        "bytes": 1732,
+        "sha256": "b8c636356dc4d4e160522387840fe63f7116fac307661f6f5eadb4cca2929fbd"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-c031e61b/log-zeoaudit-3.txt",
+        "bytes": 2176,
+        "sha256": "9e7ea273bf8dda8a08330733e4652be20477eea1d24f47b11e544a3f518cba79"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-c031e61b/log-zeoaudit-4.txt",
+        "bytes": 3579,
+        "sha256": "e3073972fa35f52cad195e0fe19b7f16f57bb28b55c799e09a87747768a74ed4"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-c031e61b/log-zeoaudit-5.txt",
+        "bytes": 1899,
+        "sha256": "9c6286c6cecf6b47f40c1a8ca20264ec15ab30c265f85b91b9093493aa2ea923"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-c031e61b/log-zeoaudit-6.txt",
+        "bytes": 2902,
+        "sha256": "739532ebd519e7bb7f23e32610873ea276f973716a90b98903e52ab7340a445b"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/ci-receipts/pr29-c031e61b/par-gate.out",
+        "bytes": 2034,
+        "sha256": "5d143362b949d41ea63c10e000e07628adac97706187e49da046a29d858cf3bb"
+      }
+    ]
+  },
+  "next": "Repair same module coverage finding with owned inert failure controls, then qualify exact successor. No actual deletion authority; operator target approval separate.",
+  "publication": "Local branch; R04 add-only Ledger existing Council relay; no new round."
+}

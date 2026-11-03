@@ -1,0 +1,28 @@
+sow: zeoconnect-ops SOW-10 section 15 (reply to ans_68bc52889efcb086). Council APPROVED the set at 9b8393b6 (zc-zcops-keyswap-9b83-v1: step 3 v3 b1425d67, step 4 v3 971ec70d; step 2 v2 920e1391 and C0 v1 bb3c53e8 earlier). K1 ruling taken: step 2 is NOT redone. Packet v3: projects/zeoconnect/evidence/zeoconnect-ops/2026-10-17-key-swap/keyswap-packet-v3.md. Each line: one line, no leading !, no double pipes, a sha-checked private copy, a RESULT line on every path. Put them in this order; each only after the previous ended RESULT ... OK. Type at the Claude Code prompt as a ! command, or in Terminal. Do not send me anything but the full output of each.
+
+STEP 2 CHECK (Mac mini, user rodbot, Terminal or the Claude Code prompt; logs in nowhere; run this first):
+d=$(mktemp -d); if cp /Volumes/ZeoWork/zeoconnect-ops/key-swap/zc_keyswap_step2_v2.sh "$d/s.sh"; then if [ "$(shasum -a 256 < "$d/s.sh")" = "920e1391d76a4610d9b9b6fe31d4ddb8167874182797fcc47f2ca3afd2295d7c  -" ]; then (cd "$d" && sh s.sh --check); else echo "RESULT: hash mismatch, not run"; fi; else echo "RESULT: copy failed, not run"; fi; rm -rf "$d"
+
+STEP 2 REAL (Mac mini; adds K1 to root on production ZEOconnect with the old key; removes nothing):
+d=$(mktemp -d); if cp /Volumes/ZeoWork/zeoconnect-ops/key-swap/zc_keyswap_step2_v2.sh "$d/s.sh"; then if [ "$(shasum -a 256 < "$d/s.sh")" = "920e1391d76a4610d9b9b6fe31d4ddb8167874182797fcc47f2ca3afd2295d7c  -" ]; then (cd "$d" && sh s.sh); else echo "RESULT: hash mismatch, not run"; fi; else echo "RESULT: copy failed, not run"; fi; rm -rf "$d"
+
+ON THE iMAC, FIRST set K1_KEY to the path of the K1 private key file (K1 has no passphrase; the path is never printed): export K1_KEY=<path of K1 on the iMac>. Each iMac line fetches the script from the Mac mini through the same jump host; they need the iMac to reach rodbot@mac-mini.tail29b7b0.ts.net.
+
+CENSUS BEFORE (iMac; read-only; report copied to the Mac mini work folder; reviewed by zeoconnect-ops and the council):
+d=$(mktemp -d); if scp -F /dev/null -o ForwardAgent=no -o ClearAllForwardings=yes -o BatchMode=yes rodbot@mac-mini.tail29b7b0.ts.net:/Volumes/ZeoWork/zeoconnect-ops/key-swap/zc_census_c0_v1.sh "$d/s.sh"; then if [ "$(shasum -a 256 < "$d/s.sh")" = "bb3c53e83a1ae551095b33fa3fd5712d64488c7d6e19b90e8199467712265808  -" ]; then (cd "$d" && LABEL=before K1_KEY="$K1_KEY" sh s.sh); else echo "RESULT: hash mismatch, not run"; fi; else echo "RESULT: copy failed, not run"; fi; rm -rf "$d"
+
+STEP 3 CHECK (iMac; signs in to nothing on the server):
+d=$(mktemp -d); if scp -F /dev/null -o ForwardAgent=no -o ClearAllForwardings=yes -o BatchMode=yes rodbot@mac-mini.tail29b7b0.ts.net:/Volumes/ZeoWork/zeoconnect-ops/key-swap/zc_keyswap_step3_v3.sh "$d/s.sh"; then if [ "$(shasum -a 256 < "$d/s.sh")" = "b1425d67a4db0c01708b6454302ee9ab4aa4fb4c489e1d489ed258c88a977175  -" ]; then (cd "$d" && K1_KEY="$K1_KEY" sh s.sh --check); else echo "RESULT: hash mismatch, not run"; fi; else echo "RESULT: copy failed, not run"; fi; rm -rf "$d"
+
+STEP 3 REAL (iMac; signs in with K1, removes the old key by fingerprint after checks, K1 stays):
+d=$(mktemp -d); if scp -F /dev/null -o ForwardAgent=no -o ClearAllForwardings=yes -o BatchMode=yes rodbot@mac-mini.tail29b7b0.ts.net:/Volumes/ZeoWork/zeoconnect-ops/key-swap/zc_keyswap_step3_v3.sh "$d/s.sh"; then if [ "$(shasum -a 256 < "$d/s.sh")" = "b1425d67a4db0c01708b6454302ee9ab4aa4fb4c489e1d489ed258c88a977175  -" ]; then (cd "$d" && K1_KEY="$K1_KEY" sh s.sh); else echo "RESULT: hash mismatch, not run"; fi; else echo "RESULT: copy failed, not run"; fi; rm -rf "$d"
+
+CENSUS AFTER (iMac; read-only):
+d=$(mktemp -d); if scp -F /dev/null -o ForwardAgent=no -o ClearAllForwardings=yes -o BatchMode=yes rodbot@mac-mini.tail29b7b0.ts.net:/Volumes/ZeoWork/zeoconnect-ops/key-swap/zc_census_c0_v1.sh "$d/s.sh"; then if [ "$(shasum -a 256 < "$d/s.sh")" = "bb3c53e83a1ae551095b33fa3fd5712d64488c7d6e19b90e8199467712265808  -" ]; then (cd "$d" && LABEL=after K1_KEY="$K1_KEY" sh s.sh); else echo "RESULT: hash mismatch, not run"; fi; else echo "RESULT: copy failed, not run"; fi; rm -rf "$d"
+
+STEP 4 (Mac mini; proves the old key is REFUSED; archives and removes nothing):
+d=$(mktemp -d); if cp /Volumes/ZeoWork/zeoconnect-ops/key-swap/zc_keyswap_step4_v3.sh "$d/s.sh"; then if [ "$(shasum -a 256 < "$d/s.sh")" = "971ec70d637e87523c1536917e88f3fa919231f7fd9b9981d15a18090321f0ee  -" ]; then (cd "$d" && sh s.sh); else echo "RESULT: hash mismatch, not run"; fi; else echo "RESULT: copy failed, not run"; fi; rm -rf "$d"
+
+AFTER STEP 4 (operator, Hetzner console): delete the SSH key object zeoconnect-admin-matormini-20261008 from the Hetzner project (public half fingerprint MD5 8d:0b:bc:44:8b:d3:52:93:d5:a1:be:73:f8:87:72:75), so a rebuild or rescue does not re-inject it. The old private key stays on the Mac mini until profrod's server is resolved, then I send a removal step.
+
+WHAT BREAKS AFTER STEP 3 (fail closed): my 17 filed ops scripts, scripts/hetzner_verify.py and the unloaded consumer plist use the old key; I will write the next ops scripts to run from the iMac via the jump host with K1 (council-reviewed) when you confirm that identity. Council P3s (percent tokens in AuthorizedKeysFile are skipped; set -u in remote.sh; grep -cF; copy known_hosts before the login in step 4) are not applied, to keep the approved shas; step 4 backstops the percent case.

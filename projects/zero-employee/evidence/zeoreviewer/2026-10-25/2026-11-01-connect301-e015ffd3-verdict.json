@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 301,
+  "head": "e015ffd3d791dff60761bc8b15342c152150b8ef",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "app/connectors/reddit_read.py",
+      "line": 210,
+      "text": "CONNECT301-REDDIT-429-RESET-BYPASS-01: fetch calls the shared _answer before this code. On 429 it returns Refusal immediately using GitHub-shaped retry_after; Reddit reset_wait only runs on Fetched. For 429 with remaining=0.0/reset=300 and no Retry-After, returned hold is60s instead of300; remaining=0 makes reset300 an old epoch and hold1s. The same premature conversion can misclassify403. Parse provider reset semantics before status-to-Refusal conversion (without changing GitHub semantics) and add end-to-end429 controls for0/0.0 and optional Retry-After, asserting no second request until max valid hold elapsed."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-01T13:15:21.254644+00:00"
+}

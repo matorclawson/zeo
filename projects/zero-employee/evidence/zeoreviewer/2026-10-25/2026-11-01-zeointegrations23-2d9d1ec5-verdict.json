@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "zeroemployeeorg/zeointegrations",
+  "repo_id": 1423297660,
+  "pr": 23,
+  "head": "2d9d1ec514647daa563aec1d3a412777255aa442",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "src/zeo_integrations/publishing/media.py",
+      "line": 402,
+      "text": "ZI23-UPLOAD-INCOMPLETE-STREAM-CONFIRMATION-01: uploaded=True only requires a bounded same-URL 2xx response; it never checks that chunks() was exhausted and its final size/hash check ran. A permitted BaseTransport can consume zero or one chunk and return 201. HTTPX Client.send does not consume an arbitrary transport request stream itself; the pinned httpcore HTTP/1 path also catches a write error and attempts to read a response. This can produce a confirmed full-digest upload receipt for an unconsumed/partially consumed body. Track successful EOF plus final digest/size validation outside the generator and require that flag before success. Incomplete sending remains unconfirmed/unknown without retry; explicitly close the body iterator/file on every exit. Add synthetic zero-consumption 201, partial-consumption 201 and fully consumed success controls using a custom BaseTransport rather than MockTransport, whose eager request.read masks the edge."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-01T17:11:57.211612+00:00"
+}

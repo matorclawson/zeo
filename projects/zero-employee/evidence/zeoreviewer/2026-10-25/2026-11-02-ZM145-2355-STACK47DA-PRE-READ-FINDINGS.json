@@ -1,0 +1,142 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeomessenger-SOW-28 existing PR145 plusstack pre-read",
+  "issued_at": "2026-11-02T02:25:10.800296+00:00",
+  "heads": [
+    {
+      "head": "2355f8bbe5de9f5cf9fa1c08d42040025959e398",
+      "tree": "a2bbb64b2ff1f6b14082a7b0cc1399ae0a7bbdb2"
+    },
+    {
+      "head": "47da4651e77541cc6d79e684b92dfc41a638d3a8",
+      "tree": "1eaf283023591451f50aa2a426b96d38b7d62c32"
+    }
+  ],
+  "disposition": "SOURCE_PRE_READ_CHANGES_REQUIRED_GATE_RECEIPTS_PENDING",
+  "findings": [
+    {
+      "id": "ZM145-MUTATION-INFRASTRUCTURE-FALSE-KILL-01",
+      "severity": "medium",
+      "state": "PARTIAL_OPEN_SIGNAL_RETURN_CODE",
+      "path": "tests/reliability-mutants.py",
+      "line": 40,
+      "text": "Baseline and namedFAIL requirements repair empty-output falsekills, but r.returncode!=0 stillaccepts signal termination afterpartialnamedFAIL output. Exactdata example rc=-9/stdout=\"--- FAIL: TestSelected (0.01s)\\n\" satisfies reliability/scaling andnewattention classifiers (ownstdlibpredicateevaluation, no candidateexecution). Thus externalSIGKILL ofgo afterassertionoutput can qualify interrupted run; contrarytoexplicitno-signal qualification. Require expectedordinarycompletedgo-testfailure exit1, rejectnegative/unexpectedexitcodes regardlessmarker; include combinedstderr for attention (capture_output separatesstderr andcurrentclassifierchecksstdoutonly). Preservebaseline namedactualexecution andrawcases. Add purewrappercases -9+marker, exit1empty, timeout/panic/setup/build/no-tests andnormalnamedassertionfailure; no need repeatunchangedgates before sourcefix. A namedfailure plus interruptedprocess is not a completed mutationcontrol."
+    }
+  ],
+  "source_review": [
+    "Priorf48targetedreliable/scaling/receiver/deliveryreview retained. Newint2source repairclassifiesPutActivitycallerrefusals vsstoreerrors withfixed500diagnostic; OpenMirror skipsreliablemigration/outbox, JSONdefault-off divergence recordswithoutdisablingtextmirror, recorder socketcapturedperrequest. Reviewedmergedsent/timingcomponents retain separatepriorreviews; no newactivationauthority.",
+    "Allthreeharnesses baseline+namedFAIL repairpartiallyaddresses priorfinding. Negativeprocessreturn stillnotexcluded; newattention capture_outputstderrnotchecked. Directsourcepredicatecounterexample recorded, no wrapper/candidateexecution.",
+    "Attentionstack: reliable-only projection migration preventsOpenMirror message_linkstriggerdependency; countsfromimmutablemessagespriority, atomictriggers/backfill, 5entry/boundedJSON preview, rollback/restart/hiddenP0/tasklinkcontrols. Guardauth precedes seat-boundETag/304; wildcarddoesnotsuppress unseenview, noquery/currentcalleronly, unavailable503, noproviderbodyorackeffect. Focusedsource+170/82linetestsread; no newproductionblockerfoundinreviewedsurface.",
+    "WakerappendprobecomparesprequeueFileInfoidentity/size andmtime; replacement/truncationUNKNOWN, fallbacklegacytimestampwhenstatunavailable; retainsoldestunansweredwaketime. This isappendprogress, notrecipientacceptance. Token-efficiency document isproposedsourceplan, no measuredmodeltokensavings ordeploymentasserted."
+  ],
+  "source_pins": [
+    {
+      "head": "2355f8bbe5de9f5cf9fa1c08d42040025959e398",
+      "path": "tests/reliability-mutants.py",
+      "blob": "d73435d6f315d04e6b8b702070eb1483ee568a30",
+      "bytes": 4464,
+      "sha256": "2a5c34a03343a10018e8a361616f49fe58c59795628cd024cbe3ee8cb57d162c"
+    },
+    {
+      "head": "2355f8bbe5de9f5cf9fa1c08d42040025959e398",
+      "path": "tests/scaling-mutants.py",
+      "blob": "fa7b8c14a894c771f301411f28d6cc301e04ccfe",
+      "bytes": 4090,
+      "sha256": "ea4be6093416dd4128e4e61aadf28a42101db85dd21a837bcd42ffcad01e9012"
+    },
+    {
+      "head": "2355f8bbe5de9f5cf9fa1c08d42040025959e398",
+      "path": "tests/delivery-mutants-v1.sh",
+      "blob": "353323e01139ee5cc9571ac9399a1fc40c0136e1",
+      "bytes": 949,
+      "sha256": "bfa551c52246811bdde37950ba80defee366710b36c63cf96ed661a29dd99bdd"
+    },
+    {
+      "head": "2355f8bbe5de9f5cf9fa1c08d42040025959e398",
+      "path": "internal/deliverystore/reliable.go",
+      "blob": "3fafcb89df4b335943b7da402c02e0caf432e22e",
+      "bytes": 11182,
+      "sha256": "346736052a1bb3d242efdd2e8db5e54b3f55327953654f6bcf72938e2f473c63"
+    },
+    {
+      "head": "2355f8bbe5de9f5cf9fa1c08d42040025959e398",
+      "path": "internal/deliverysvc/reliable.go",
+      "blob": "18e3aa4e38d4ff392d67a300b919a59ac1f1e8a6",
+      "bytes": 3604,
+      "sha256": "82b83d615160b916adf3e08a526725fe0c1435f25dec4076fa08b058d91b1436"
+    },
+    {
+      "head": "2355f8bbe5de9f5cf9fa1c08d42040025959e398",
+      "path": "internal/deliverystore/store.go",
+      "blob": "51186f91a736035ec08ae0e4853d0386eae898ee",
+      "bytes": 24317,
+      "sha256": "8732ce8773671659e384af31f94d446e192637a1436fce2ee4ab97e63b110fce"
+    },
+    {
+      "head": "2355f8bbe5de9f5cf9fa1c08d42040025959e398",
+      "path": "cmd/zmsgd/mirror.go",
+      "blob": "77c87b13e38f575b0ee5c413c39db28e7f8310ea",
+      "bytes": 21947,
+      "sha256": "b4d29aef0149da42e5009722eae3780835e2299aac203ec6b0e017f139e5d760"
+    },
+    {
+      "head": "2355f8bbe5de9f5cf9fa1c08d42040025959e398",
+      "path": "cmd/zmsgd/record.go",
+      "blob": "f71474c2a19e0300f93b36ee44c6d2b51ef282f4",
+      "bytes": 28939,
+      "sha256": "06f0c2674935e9f16d8d5bc7d49e4cced40e4cbf429010ea7efd6fa172f8524a"
+    },
+    {
+      "head": "47da4651e77541cc6d79e684b92dfc41a638d3a8",
+      "path": "tests/attention-mutants.py",
+      "blob": "f8cdd8fb19ee6edf55fb5b73f041bd1e2c8ab22f",
+      "bytes": 2672,
+      "sha256": "c1f0b17b5bbdc89eb45b1252ca3d145f79657fdbb50c53d13065c3715400168b"
+    },
+    {
+      "head": "47da4651e77541cc6d79e684b92dfc41a638d3a8",
+      "path": "internal/deliverystore/attention.go",
+      "blob": "4cda5b2c7256f54d4730188c2824020da6cd343b",
+      "bytes": 5215,
+      "sha256": "a6561e5169c19ef3c23fbf24d15999ed8fdcad023e122af49f92ec1b20b52e1e"
+    },
+    {
+      "head": "47da4651e77541cc6d79e684b92dfc41a638d3a8",
+      "path": "internal/deliverysvc/attention.go",
+      "blob": "81ef36d5ffdcdc05e962889e7ad5d2d651e8373c",
+      "bytes": 1401,
+      "sha256": "dabd97e8d9363d21feeed174655fc026c0bfe89c8719773c2ca55b59fec99b55"
+    },
+    {
+      "head": "47da4651e77541cc6d79e684b92dfc41a638d3a8",
+      "path": "internal/deliverystore/store.go",
+      "blob": "aa10990e9293364b47da43b66ac100d9595ff99e",
+      "bytes": 24572,
+      "sha256": "e201d71b137a0334a62343d68df73e59f09c55bc5b6b099dfb536146bb66bbba"
+    },
+    {
+      "head": "47da4651e77541cc6d79e684b92dfc41a638d3a8",
+      "path": "internal/deliverysvc/service.go",
+      "blob": "077df7b523b9113b9ebec43d290e0c213766261c",
+      "bytes": 16981,
+      "sha256": "28bbbb9760a955b4bf2597ac93291142b1af4d5b9332624df8db418d0dfa6878"
+    },
+    {
+      "head": "47da4651e77541cc6d79e684b92dfc41a638d3a8",
+      "path": "cmd/zmsg-codex-wake/stall.go",
+      "blob": "acd396d45900a6faacb5c6b5f24eb9d76cf0227d",
+      "bytes": 8276,
+      "sha256": "a874b2fabadb263b1f0ffeb2402af070adead5bee628009e61c5858a924396cb"
+    },
+    {
+      "head": "47da4651e77541cc6d79e684b92dfc41a638d3a8",
+      "path": "cmd/zmsg-codex-wake/main.go",
+      "blob": "19d99f1afbb6a58584c7af399aeed876207e1835",
+      "bytes": 34971,
+      "sha256": "7803ed9de52ee5db32ac2dfae7b70c324ef95a6506d2c9afac47e18d08f1f1fa"
+    }
+  ],
+  "binding_limits": "OfficialPR145stillOPEN/readyatf48a1536 atread;2355isownerstagedforkcandidate, notcurrentPRbinding. Stack47daofficialforkcommittree verified; no PRyet. No canonicalwholeverdict before requestedexactgate receipts+publishedheadbinding. Sourcepre-read scope targetedproduction/harness/attentionguard changes, not exhaustiveapprovalofallremainingbenchmark/documentation/testcontent.",
+  "qualification": "int2z andint3c reportedrunning; previoussame2355int2y hit7200sdeadline plusservice-install-v1failure uninvestigated, retained asfailure (not independentlycalledflaky). No terminalcurrentPASS supplied; no old670bpasspromotion. No duplicateexecution/no gatecancellation byreviewer.",
+  "next": "Ownerrepairresidualclassifier forall3 scripts inexistingcase, preserve runningoriginals/history; returnexactsuccessor andnativefocused/fulloriginals plusPRheadbinding. Owner/Council existingrelay, Architectfinalfileonlyaftercurrentwholedecision.",
+  "publication": "Localbranch R04add-only existingCouncilrelay/no newround."
+}

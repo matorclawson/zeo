@@ -1,0 +1,275 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / pomar-SOW-87 rev45",
+  "cutoff": "2026-11-01T14:57:40.466119+00:00",
+  "head": "87f28a8308b79cbdaaada42f5a88e071e5b45363",
+  "base": "afdae21fa990f2cc54db4de4e0e3a960eca5a123",
+  "tree": "61b952fcf5778cbc93614203c378ade7203eff58",
+  "finding_id": "POMAR172-HOST-POLICY-ACL-WRITE-01",
+  "finding": {
+    "severity": "medium",
+    "path": "internal/hostpolicy/disk.go",
+    "line": 60,
+    "text": "Root UID plus Unix mode bits do not establish that another account cannot modify this policy on macOS: an extended ACL can grant a named non-root principal write_data on a UID0 mode0644 file, while this predicate still returns true. The opened-file identity checks preserve the same writable inode. The parent can likewise carry mutation ACLs. Read ACL metadata from the held parent and opened file, reject unsafe or unreadable ACL state with fallback85 (or conservatively reject extended ACLs), and add native/injected ACL refusal controls. Do not change live host ACLs for source qualification."
+  },
+  "candidate_executed": false,
+  "counterexample": "Static valid-state analysis supported by Apple ACL and Go ModePerm primary documentation; no candidate probe or live ACL/root changes. No claim an installed policy actually has an unsafe ACL.",
+  "sources": [
+    "https://developer.apple.com/library/archive/documentation/Security/Conceptual/AuthenticationAndAuthorizationGuide/Permissions/Permissions.html",
+    "https://developer.apple.com/library/archive/documentation/OpenSource/Conceptual/ShellScripting/ShellScriptSecurity/ShellScriptSecurity.html",
+    "https://pkg.go.dev/os#FileMode"
+  ],
+  "files": [
+    {
+      "path": "CONTRIBUTING.md",
+      "git_blob": "d5883cfb162958e044795bd620922f922cbf707d",
+      "bytes": 7927,
+      "sha256": "04102766a39d40f42fa3f14142c94a9253539004603be6e9218e3974fd7e91c4"
+    },
+    {
+      "path": "cmd/pomar/image.go",
+      "git_blob": "ad2cbc583ba1e97697a42ddf73c064323db2b333",
+      "bytes": 6228,
+      "sha256": "bac90b8340cd30fd4383e3bb06e6226f02df485cb635cb35ddd6efa9afe07c49"
+    },
+    {
+      "path": "cmd/pomar/main.go",
+      "git_blob": "9e2218286ca8b13834121d4023e3cd254e0b12e9",
+      "bytes": 42973,
+      "sha256": "a85849cb159e48cbead426a29e7fd19e09ef4f53bd9a6c3baadedd92cb2b7d57"
+    },
+    {
+      "path": "config/host-policy/high-fill/max-fill-percent",
+      "git_blob": "3ad5abd03aea89f7de126c4861363e4f64355973",
+      "bytes": 3,
+      "sha256": "7e332bcee418f7d700927c946d36341f0651d6d90997b58d3d5441dec96b2e74"
+    },
+    {
+      "path": "docs/operations.md",
+      "git_blob": "49f01545e5f1d969e027e2f6db737d20b489b017",
+      "bytes": 7220,
+      "sha256": "174cbd42686c2918106e9891326b85d08c0ea0d524af07527e0f091fd548427c"
+    },
+    {
+      "path": "internal/base/base.go",
+      "git_blob": "933b277a5e01ee19a6ec80c57eb836ed06c1651d",
+      "bytes": 9300,
+      "sha256": "923e442358e1cb01cd9f91fa9e8e232771e0cb9f803b14969bd1bfd3a625bf6a"
+    },
+    {
+      "path": "internal/capacity/allocation.go",
+      "git_blob": "84433abc1f0f09daf5263b095a50d51a4d0b9253",
+      "bytes": 5565,
+      "sha256": "a9a92cafec849b5fa785050aedf7ebeb43b6a9b5700aad86eb8acfa5541f4432"
+    },
+    {
+      "path": "internal/capacity/capacity.go",
+      "git_blob": "38d398cc3551fa26ea9fd2b9d1158ec23894be1c",
+      "bytes": 9996,
+      "sha256": "80d9a98e44c342c3477cfa0a28327455a0e15dabd7b81c33ce292b24f3e0223d"
+    },
+    {
+      "path": "internal/capacity/capacity_test.go",
+      "git_blob": "0f9c0ad6ceaee6eab337aa1e143e6da4421378df",
+      "bytes": 7382,
+      "sha256": "67b8b91e3c5db12040929484af41dd5ee19d0399f96a33944a951d149688fba8"
+    },
+    {
+      "path": "internal/hostpolicy/disk.go",
+      "git_blob": "47173fedc082f550efa2650d6655846e7f3151a8",
+      "bytes": 4376,
+      "sha256": "1684cc4116ec6fb1fa339e3cf62e973c9389d8e91c1d73b8bbc9e035fa57c0f8"
+    },
+    {
+      "path": "internal/hostpolicy/disk_test.go",
+      "git_blob": "3b9b11f534957056a3f9c3950da4db3ce2b50afe",
+      "bytes": 5697,
+      "sha256": "6a44c3deb803924493fda92afa3aeacdb997de5766f84df47ffcb119a979bbe7"
+    },
+    {
+      "path": "internal/manager/fixture_space_test.go",
+      "git_blob": "aa146cc561808ca07f216e7fae8b290f8a8a6a15",
+      "bytes": 685,
+      "sha256": "b312a8a339bc9bbac8d0c5c2bd0c6ec75a50ca146d4eaaba81b7a8303accf248"
+    },
+    {
+      "path": "internal/manager/host_disk_policy_test.go",
+      "git_blob": "fd7c06cf57a0f359d80e4d05abf8766cf5f9d4fe",
+      "bytes": 2421,
+      "sha256": "7d197be31f1c3223cdc59d2d3504ce134d00a4d7294583184e61782348c1e912"
+    },
+    {
+      "path": "internal/manager/manager.go",
+      "git_blob": "1aea737b09077269ac2da0f032043454dc5fa587",
+      "bytes": 48309,
+      "sha256": "b4a832ddf8f93a0089ee83011742f35584788d250b8e7597e20ccde62c409330"
+    },
+    {
+      "path": "internal/mirror/mirror.go",
+      "git_blob": "d93a6f3f2582077dec9f7d9ad7bc9591a21f4e09",
+      "bytes": 14077,
+      "sha256": "17ef643e60c693d4f994eb3a0cbecdf035de5c1799767c5b9ae70d40ffa3b4e6"
+    },
+    {
+      "path": "internal/mirror/mirror_test.go",
+      "git_blob": "561f5ca536f2222e7026d818ef94cfeddbf953d0",
+      "bytes": 16581,
+      "sha256": "19b46e9664b8da5d114253cd2b718b2493e96f527fa9eda51021393b6f73fd53"
+    },
+    {
+      "path": "internal/smoke/smoke.go",
+      "git_blob": "00abade7c65bfd5045c543b7d51f7c9712ecff94",
+      "bytes": 6788,
+      "sha256": "7b67e1eae0dcae99577cc484b69fb557b6390da771e8a11e4e1b6e28f4f6f4b8"
+    },
+    {
+      "path": "internal/venue/venue.go",
+      "git_blob": "10c56326dfae914518ef91e571d60a81f192210a",
+      "bytes": 19760,
+      "sha256": "40c2c1ada8d311f6237073eab118edf7aa97ca0f43dbe93822cb2cbeb79ad0af"
+    }
+  ],
+  "gate_artifacts": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/pomar172-87/REVIEW.json",
+      "bytes": 804,
+      "sha256": "429735fdf23d5e4687e3893770d67ca5521d435ca4905a7745cf58af1ba2c428"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/pomar172-87/launcher.out",
+      "bytes": 89088,
+      "sha256": "b7837510bc20521b45a6a6595631c2db874a51c4f20616806a2fb2a7d2c28a3b"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/pomar172-87/QUEUE-TERMINAL.json",
+      "bytes": 3951,
+      "sha256": "24476bd56139ae34558612813375a599931a6d8c0dbc16021992626de08eb4e8"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/pomar172-87/RAW-RECEIVING.json",
+      "bytes": 1751,
+      "sha256": "ad503a6f2846f2d08d387bc1feb78eac8abaa9d6ce8e0a95c35ccb1c426875a3"
+    }
+  ],
+  "queue_terminal": {
+    "head": "87f28a8308b79cbdaaada42f5a88e071e5b45363",
+    "nonce": "pomar-perhost-policy-05-1793543807",
+    "queue_pid": 65694,
+    "slot_claimed": true,
+    "candidate_started": true,
+    "foreground_exit": 0,
+    "original_return": {
+      "original": {
+        "owner": "pomar",
+        "id": "cover-full-Pomar-PerHostFillPolicy-ONE1800-05",
+        "head": "87f28a8308b79cbdaaada42f5a88e071e5b45363",
+        "G": "/Users/rodbot/zeo/seat-gates/pomar/p4/h21",
+        "T0": 1793543808.181605,
+        "E": 1793545608.181605,
+        "rss_mib": 8192,
+        "load1": 13.99560546875,
+        "operation": "Full make verify of host fill policy refreshed against merged PR170; no policy install or runtime actor",
+        "authority": "Operator0347/Architect arch_go_0349_pom; four atomic slots,99percent ENG entry floor, no request"
+      },
+      "launcher_exit": 0,
+      "watchdog_exit": 0,
+      "receipt": {
+        "start": "2026-11-01T14:36:49Z",
+        "deadline": "2026-11-01T15:06:48Z",
+        "stop_at": "2026-11-01T15:01:18Z",
+        "limits": {
+          "rss_mib": 8064,
+          "log_bytes": 8388608,
+          "disk_mib": 8192,
+          "cache_growth_mib": 2048
+        },
+        "peak": {
+          "rss_mib": 1392,
+          "log_bytes": 85745,
+          "disk_mib": 3031,
+          "cache_growth_mib": 585
+        },
+        "reason": "",
+        "gate_exit": 0,
+        "drain": "clean",
+        "cleanup": "tmp removed",
+        "archive": "written",
+        "final_exit": 0,
+        "past_deadline": false,
+        "end": "2026-11-01T14:50:37Z"
+      },
+      "phase_pgid": 66052,
+      "phase_group_absent": true,
+      "tmp_absent": true,
+      "before_same_E": true,
+      "outer_foreground_exit_still_owed": true,
+      "no_strict_kernel_or_escaped_descendant_guarantee": true
+    },
+    "known_pids_absent": {
+      "original": true,
+      "watchdog": true,
+      "launcher": true
+    },
+    "source_clean": true,
+    "raw_receiving": {
+      "complete": true,
+      "before_same_E": true,
+      "observed_epoch": 1793544638.2359738,
+      "files": {
+        "launcher.out": {
+          "bytes": 89088,
+          "sha256": "b7837510bc20521b45a6a6595631c2db874a51c4f20616806a2fb2a7d2c28a3b"
+        },
+        "controller.out": {
+          "bytes": 138,
+          "sha256": "85b760abc853883188daaababd718a82fbeb36bca15f6f0bf710ed4dee2cfcae"
+        },
+        "watchdog.out": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "foreground.out": {
+          "bytes": 1216,
+          "sha256": "a94fbd0f701456c48ba8056e4c2d486f2d189839510b6b129a35426e6beda96d"
+        },
+        "launcher-receipt.json": {
+          "bytes": 494,
+          "sha256": "2bad0901c9e8eb18741e1426435a824e8c72ff38d966c76c6c716d5b1d1b6a41"
+        },
+        "ORIGINAL-RETURN.json": {
+          "bytes": 1398,
+          "sha256": "c5bf39d58107c963aef4b20c65d05f82f81f63e0637cd6c9e55f9fb24ad003c6"
+        },
+        "controller-pids.json": {
+          "bytes": 66,
+          "sha256": "749a476848424d1bb724cca19772890bdfc7d286d6265dc7431f234acec51d4b"
+        },
+        "original.json": {
+          "bytes": 522,
+          "sha256": "6c7c765f318e63a1e1e90f210b8616089229a4b94d0a108e35b4f66c2385bbc2"
+        },
+        "watchdog-child.json": {
+          "bytes": 19,
+          "sha256": "eed69b8f65c7e0b7663e92512d07cf32706ea3bd290e97d88550f2912b5166f2"
+        },
+        "launcher.done": {
+          "bytes": 2,
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "launcher.pgid": {
+          "bytes": 6,
+          "sha256": "82dfe50f8845ad07405e6449b3b09208f4deae9c4713f314f62bc77ced39fb0d"
+        },
+        "evidence.tgz": {
+          "bytes": 13396,
+          "sha256": "80dbc87ed592f2fdc07661a9032829ebadee0e6048b61da93fd86783688224a6"
+        }
+      },
+      "total_bytes": 106345
+    },
+    "state": "PASS",
+    "completed_epoch": 1793544638.236541,
+    "slot_released": true,
+    "slot_archive": "/Users/rodbot/zeo/seat-gates/.cover-log/pomar-perhost-policy-05-1793543807",
+    "recorded_utc": "2026-11-01T14:50:38.237039+00:00"
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / App34rev15",
+  "cutoff": "2026-11-01T18:16:42.088212+00:00",
+  "url": "https://github.com/rodriveracom/zeoapp/pull/138",
+  "head": "d8232860a80ce89e98f384cff264e63722ef62fc",
+  "base": "a470f00e5b12be04bae0a76ee2fe09723d623e7b",
+  "draft": true,
+  "decision": "SCOPED_SOURCE_AGREE on three-file task-age increment; no finite findings, no whole-PR signer",
+  "source": [
+    {
+      "path": "app/TodosWeb/package.json",
+      "blob": "e8518e0a9e677c38b39bbdbbeb07dbf4a3dc0916",
+      "bytes": 972,
+      "sha256": "09600df388e6fa84411fec06670d124fc209f455d11960ee2208f76390e32271"
+    },
+    {
+      "path": "app/TodosWeb/src/cockpit.tsx",
+      "blob": "462f0ba9f4e032766962c375e23838dfb5d0e385",
+      "bytes": 38010,
+      "sha256": "804e3003af0238119c06bf3107f7d6742db3ef64d028fa3c45e11a3294afda30"
+    },
+    {
+      "path": "app/TodosWeb/tests/hand-filed-task-age.spec.ts",
+      "blob": "a4f8ef15e890b34c2a382ed56d03eecfe7e93025",
+      "bytes": 2016,
+      "sha256": "f8cb27111468295e59e69784a8890053fe2cb4022a3e61de869e66fed0d99bec"
+    }
+  ],
+  "context": [
+    {
+      "path": "AGENTS.md",
+      "blob": "fad422a6989f7a3c3dcfb99625cd0b800261e6f9",
+      "bytes": 4007,
+      "sha256": "996033a52157bdaf90cbc197f4c13f3078f7a525fc4ddf681a40dad28be70e5f"
+    },
+    {
+      "path": "app/TodosWeb/src/hand-filed-freshness.ts",
+      "blob": "0a6fe6d010b6731339e2959d5a74a40c561a1a70",
+      "bytes": 602,
+      "sha256": "3331cff58267e7910f86a00c41139671d11b06c6c147afac3ffe5944a88e3a1e"
+    },
+    {
+      "path": "app/TodosWeb/tests/hand-filed-freshness.test.ts",
+      "blob": "ccaa89b2c9a081d1fe5f515790ad48718843e21f",
+      "bytes": 1093,
+      "sha256": "d5752c903edccdb4c474836b6a5b6139b8bb6b12ca16a1633172fb53339dba9b"
+    },
+    {
+      "path": "app/TodosWeb/src/workspace.tsx",
+      "blob": "05d6d135feee36b2aa8f6ad9a4ecd76eb86169f1",
+      "bytes": 12260,
+      "sha256": "c9365a4b924a71d2e791a32c8c5206288b257856177eb41e0d02880a81019a86"
+    }
+  ],
+  "assessment": [
+    "Task Freshness uses existing shared handFiledFreshness(data.observed_at,clock,6). SourceFailed and stale/unknown available data warn; summary always shows age plus recorded/stale/unknown state. Detail explicitly says6h and never verified by fetch. Fetch timestamp remains a separate detail; refresh does not substitute fetched_at for observed_at.",
+    "Existing workspace updates clock every second and on visibility change; helper returns unknown for invalid/missing/future dates, exact6h current/6h+1s stale. Same existing24h helper remains untouched for commitments, other views/policies unchanged.",
+    "Normal Node test script adds existing helper tests alongside model tests. Browser three scenarios14min/exact6h/6h+1s assert visible age/state/warning/caveat and same age after refresh, overriding observed time while fresh fetched_at cannot hide staleness."
+  ],
+  "evidence": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/hand-filed-task-age-20261101/focused-r1/ACTUAL-RETURN.json",
+      "bytes": 1465,
+      "sha256": "cb24e27572ebd663f0a8b97656622e18c28ca9e9482cb381ab1a582f477e9f7c"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/hand-filed-task-age-20261101/focused-r1/ACTUAL-RETURN.tar.gz",
+      "bytes": 5085,
+      "sha256": "cd0c6be015ed8564df8f27af37e27104a12c190c7579fde65f0b3a8317278d2d"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/hand-filed-task-age-20261101/focused-r1/returned/gate.log",
+      "bytes": 25591,
+      "sha256": "d161602914b9388ca8711693a990ecaf8464096f8c9bff9756965b01d2be7c01"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/hand-filed-task-age-20261101/focused-r1/returned/launcher-receipt.json",
+      "bytes": 493,
+      "sha256": "b75ef2856aaa56d8e6d5ff9445592df3e25aa5430454ba70efb96b179799c634"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/hand-filed-task-age-20261101/focused-r1/returned/driver-receipt.json",
+      "bytes": 427,
+      "sha256": "b08f716edfed54106eec5adeb42e156ba93c42602184f91984c649eb79ef288e"
+    }
+  ],
+  "qualification": {
+    "focused": "Current9helper/modelPASS,3browserPASS; replacing only cockpit with old valid UI yields same3FAIL for missing age, with build/typecheckPASS. Raw25591B/SHA d161602914b9388ca8711693a990ecaf8464096f8c9bff9756965b01d2be7c01/archive5085Bcd0c6be015ed8564df8f27af37e27104a12c190c7579fde65f0b3a8317278d2d; allmembers equal originals. Driver exact H/T; launcher/watchdog/final0,18:04:43\u201318:06:06before18:10:43,clean/tmpremoved.",
+    "whole": "Owner reported actually running; no terminal obtained. Draft finite request only, no current whole approval or install acceptance."
+  },
+  "limits": "No reviewer browser/tests/imports/install/real preview inspection; PR137 installed Chrome availability is separate peer report, not transferred task-age acceptance.",
+  "next": "Receive existing whole terminal/current head and normal ready-PR review when owner requests; no rerun."
+}

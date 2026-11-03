@@ -1,0 +1,258 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeoconnect-seat-SOW-19",
+  "cutoff": "2026-11-01T18:08:32.697297+00:00",
+  "url": "https://github.com/rodriveracom/zeoconnect/pull/289",
+  "reviewed_head": "e084cf75b75b0db331d3133d7a4d80e28c0e2feb",
+  "reviewed_tree": "91dafa95991ec35f1b6c03f3c80594629bd84586",
+  "source": [
+    {
+      "path": "AGENTS.md",
+      "blob": "11536285aa52fdcda84d10e7acff32427083fa97",
+      "bytes": 10496,
+      "sha256": "56c35450bb81dd1f620dd8fcf06254d0a1c89d1ae93b009fa446bb3728951be4"
+    },
+    {
+      "path": "app/enrollment/oauth.py",
+      "blob": "db48a4c6a0deed5e91edb9c193640588ccd8456c",
+      "bytes": 38769,
+      "sha256": "1e98f06ce64851e7081c9f43a7e97716d64d6d158485d6659fa855704ca080ee"
+    },
+    {
+      "path": "app/enrollment/youtube_cli.py",
+      "blob": "be888c625f00f5fb60bafd5331876f205d68397d",
+      "bytes": 15297,
+      "sha256": "3d6ddcef39947d7ee79b214b0e98a7399d95d723755154b39d0c119e24a010a4"
+    },
+    {
+      "path": "changelog.d/289-youtube-connect.md",
+      "blob": "136acb68245eca0bb2befb8e61ea32021c0d4a80",
+      "bytes": 1844,
+      "sha256": "2e98ead8d7fa8622b7b43d830e23c8f6f6eaf7f5c856585f0246ca32ced88b07"
+    },
+    {
+      "path": "tests/test_youtube_connect.py",
+      "blob": "6a29fda0911d69c5e05b18676dc99302c93d76a4",
+      "bytes": 31240,
+      "sha256": "26ba32657cd08cbe826d46ec4b10435625026d9d9d634409698a07761cfb2637"
+    }
+  ],
+  "finding": "CONNECT289-OPAQUE-ID-HANDLE-FALLTHROUGH-01",
+  "disposition": "CLOSED_SOURCE_ONLY; exact e084 qualified. Current ready head changed, no stale-head whole signer.",
+  "reasoning": [
+    "classify_channel selects UC plus22 allowed characters as opaque ID once; ID branch returns exact subject comparison immediately and never falls through. Leading @ selects handle, preserving ID-looking handle UX; ordinary bare handles remain case insensitive against independently verified_handle, never title. channel_problem shares classification and rejects empty handles.",
+    "Exact witness expected UC+22A / actual UC+22B / handle @UC+22A now refused with no connection or retained envelope. Lowercase/bare matching-looking handles also refused; exact-ID, explicit ID-shaped handle and ordinary UCshort positives retained. Author mutation red is a peer report, not reviewer execution.",
+    "Original title/state-binding closures from b24ea38 remain unchanged; Council nonblocking low expired-session verifier cleanup explicitly deferred in owner body."
+  ],
+  "gate": {
+    "directory": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-yt5-e084cf75",
+    "result": "6869PASS/863skip/524warnings, full verify0, deploy self-testPASS, exact head/tree clean before/after",
+    "driver": {
+      "mode": "full",
+      "all_controls_passed": true,
+      "source_head": "e084cf75b75b0db331d3133d7a4d80e28c0e2feb",
+      "source_tree": "91dafa95991ec35f1b6c03f3c80594629bd84586",
+      "steps": [
+        {
+          "name": "clone-full-offline",
+          "exit": 0,
+          "ended_epoch": 1793555248.8036962
+        },
+        {
+          "name": "checkout-exact",
+          "exit": 0,
+          "ended_epoch": 1793555249.0469298
+        },
+        {
+          "name": "git-metadata",
+          "exit": 0,
+          "ended_epoch": 1793555249.064306
+        },
+        {
+          "name": "git-metadata",
+          "exit": 0,
+          "ended_epoch": 1793555249.087667
+        },
+        {
+          "name": "git-metadata",
+          "exit": 0,
+          "ended_epoch": 1793555249.192683
+        },
+        {
+          "name": "locked-offline-materialisation",
+          "exit": 0,
+          "ended_epoch": 1793555252.2001479
+        },
+        {
+          "name": "git-metadata",
+          "exit": 0,
+          "ended_epoch": 1793555252.22194
+        },
+        {
+          "name": "git-metadata",
+          "exit": 0,
+          "ended_epoch": 1793555252.25248
+        },
+        {
+          "name": "unchanged-full-make-verify",
+          "exit": 0,
+          "ended_epoch": 1793555625.913614
+        },
+        {
+          "name": "git-metadata",
+          "exit": 0,
+          "ended_epoch": 1793555625.934979
+        },
+        {
+          "name": "git-metadata",
+          "exit": 0,
+          "ended_epoch": 1793555625.956098
+        },
+        {
+          "name": "git-metadata",
+          "exit": 0,
+          "ended_epoch": 1793555625.985575
+        }
+      ],
+      "installed": false,
+      "production_effect": false,
+      "head_after": "e084cf75b75b0db331d3133d7a4d80e28c0e2feb",
+      "tree_after": "91dafa95991ec35f1b6c03f3c80594629bd84586",
+      "dirty_after": "",
+      "ended_epoch": 1793555625.988864
+    },
+    "launcher": {
+      "start": "2026-11-01T17:47:28Z",
+      "deadline": "2026-11-01T18:17:28Z",
+      "stop_at": "2026-11-01T18:13:58Z",
+      "limits": {
+        "rss_mib": 12288,
+        "log_bytes": 16777216,
+        "disk_mib": 8192,
+        "cache_growth_mib": 4096
+      },
+      "peak": {
+        "rss_mib": 1834,
+        "log_bytes": 0,
+        "disk_mib": 1070,
+        "cache_growth_mib": 398
+      },
+      "reason": "",
+      "gate_exit": 0,
+      "drain": "clean",
+      "cleanup": "tmp removed",
+      "archive": "written",
+      "final_exit": 0,
+      "past_deadline": false,
+      "end": "2026-11-01T17:53:50Z"
+    },
+    "evidence": {
+      "files": [
+        {
+          "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-yt5-e084cf75/launcher.out",
+          "bytes": 450756,
+          "sha256": "f3d2f9b74ae990eaeaa34036293ff0eadddbd18773ec99c745d5a808224f0edf"
+        },
+        {
+          "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-yt5-e084cf75/driver-receipt.json",
+          "bytes": 1649,
+          "sha256": "b65327ff1ee1e2f2feb0bdb7c770a8e33c860c1612fbfa940e31be85e144c231"
+        },
+        {
+          "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-yt5-e084cf75/launcher-receipt.json",
+          "bytes": 492,
+          "sha256": "c87a9ac6494b9f583b27bd8e8185c2c5e9c04d61878968e48d7094d2d87227e4"
+        },
+        {
+          "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-yt5-e084cf75/return.tar.gz",
+          "bytes": 29471,
+          "sha256": "2691aa045803863597357f5d22e750971899674cc54b400329994b7ea345d408"
+        }
+      ],
+      "archive": [
+        {
+          "path": "original.json",
+          "bytes": 339,
+          "sha256": "00d284c6c9ec7ab3641985d8f19a56f68fd862d6372bc9b6bb2d27401af9dda9",
+          "equals_original": true
+        },
+        {
+          "path": "controller-pids.json",
+          "bytes": 57,
+          "sha256": "5a8fafad384975943846e9c63abc1722b6c146e31878bde3e9eacdca14c9cca4",
+          "equals_original": true
+        },
+        {
+          "path": "launcher.pid",
+          "bytes": 6,
+          "sha256": "7ebf289f1108cde589bd880e4d46a71c4e0e450f2715cae78f28ebe1be76afa5",
+          "equals_original": true
+        },
+        {
+          "path": "launcher.pgid",
+          "bytes": 6,
+          "sha256": "d00db6458dd707ec95595faee6950f69abd8f2b71ed7abe67301bfe4a220942a",
+          "equals_original": true
+        },
+        {
+          "path": "launcher.done",
+          "bytes": 2,
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "equals_original": true
+        },
+        {
+          "path": "watchdog.ready",
+          "bytes": 24,
+          "sha256": "d8477ecc8732add82d0b0b13a34ab9ad7351fb0eff4181126e819c44afa13b72",
+          "equals_original": true
+        },
+        {
+          "path": "launcher-receipt.json",
+          "bytes": 492,
+          "sha256": "c87a9ac6494b9f583b27bd8e8185c2c5e9c04d61878968e48d7094d2d87227e4",
+          "equals_original": true
+        },
+        {
+          "path": "driver-receipt.json",
+          "bytes": 1649,
+          "sha256": "b65327ff1ee1e2f2feb0bdb7c770a8e33c860c1612fbfa940e31be85e144c231",
+          "equals_original": true
+        },
+        {
+          "path": "watchdog.out",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "equals_original": true
+        },
+        {
+          "path": "controller.out",
+          "bytes": 138,
+          "sha256": "85b760abc853883188daaababd718a82fbeb36bca15f6f0bf710ed4dee2cfcae",
+          "equals_original": true
+        },
+        {
+          "path": "launcher.out",
+          "bytes": 450756,
+          "sha256": "f3d2f9b74ae990eaeaa34036293ff0eadddbd18773ec99c745d5a808224f0edf",
+          "equals_original": true
+        },
+        {
+          "path": "seed-environment-result.json",
+          "bytes": 3580,
+          "sha256": "3de39b9fbcc509f772461ef503462c0af4810bb8539576f0d7a4681645752512",
+          "equals_original": true
+        }
+      ]
+    }
+  },
+  "current": {
+    "head": "93bb8c92a19154bb827ea2a523409e141a660f34",
+    "base": "98feb382a072a538b4359d323258214cecd07c0d",
+    "tree": "361a5338f497b02009d57c0f9c8188af6f1488c2",
+    "state": "open",
+    "draft": false,
+    "delta": "Only tests/test_names_issuer.py and changelog.d/308-names-issuer-term-test-2.md from already reviewed PR308/677dd41; merge upstream/main. No unreviewed YouTube source delta.",
+    "qualification": "Current93bb full original not in supplied packet; no gate directory found at reported maintainer root. Requested existing current terminal, no duplicate run.",
+    "request": "msg-zeoreviewer-zrv-289-e084-closure-current93bb-gate-input-20261101"
+  },
+  "limits": "No candidate execution, OAuth/live channel, console/project/host configuration, installed acceptance or whole approval at superseded head."
+}

@@ -1,0 +1,135 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeomessenger-SOW-28",
+  "issued_at": "2026-11-01T23:24:58.369763+00:00",
+  "repo": "rodriveracom/zeomessenger",
+  "repo_id": 1411750493,
+  "pr": 149,
+  "head": "6408b8acd3836d0772fe9b310f2a93a028a6a148",
+  "tree": "b35c357cb5ca5b736724a253c746e513ab93a603",
+  "base": "20738fe2d46ab71eb324d8b6877a80c47c646ed1",
+  "disposition": "WHOLE_PR_APPROVE",
+  "findings": [],
+  "source_review": [
+    "All four PR file blob identities verified against official GitHub; cumulative diff reread: bin/zmsg, cmd/zmsgd/main.go, sent_test.go, sent-v1.sh. Prior source closure 7eb4ef9 retained.",
+    "ZM148-SENT-MALFORMED-QUERY-DISCARD-01 CLOSED: sent route uses url.ParseQuery(RawQuery), rejects every parse error as400 bad_query before action/CLI lookup, and validates the returned map. Query errors in otherwise unrelated/duplicate pairs cannot disappear. Dedicated sent ID grammar equals CLI initial-alphanumeric grammar; other verbs unchanged. Own seeded refusal fixture removes order dependence; malformed escapes/semicolon/leading-dot/hyphen controls retained.",
+    "Hash addition reviewed as actual PR scope: only own-sender ok rows expose stored post.sha256 and SHA256 of first Subject header text; subject null absent/empty. Headers generated in Subject/Priority/Final/Group order before blank-line/body. Full body/subject text not returned; no ACK/mutation/resend/scan added. Payload digest is the stored immutable relay hash, not a digest recomputed over recipient delivery state.",
+    "Meaningful framed-text hash expectations, different-message hash comparison and self-sent acknowledged-recipient case added. Route hash length control is weaker than CLI exact-value control; together cover serialization and contract. No new blocker. No independently pinned mutant run; owner-reported four named mutant failures remain reported evidence only."
+  ],
+  "qualification": {
+    "receipt": {
+      "schema": "zeomessenger.gate-receipt/v1",
+      "head": "86bcb89a4d8b2a6f3b29009b9f69d9b16a746a0b",
+      "tree": "b35c357cb5ca5b736724a253c746e513ab93a603",
+      "branch": "zeomessenger/sent-verb-20261101",
+      "bundle_sha256": "09fad58f7525d962f0eefbe37c6eb6363ed0e6c8a28519e4bfb701ee487b6f33",
+      "worker_eng_gate_sha256": "48838ab3e0e81e9fa04938336fe8adf014d15fa0d20ec8a7a7b32e8ef1448f2d",
+      "controller": {
+        "gate-bounded.py": "83a9b834...",
+        "gate-watchdog.py": "b8992a54..."
+      },
+      "launcher": {
+        "start": "2026-11-01T22:25:06Z",
+        "end": "2026-11-01T23:18:51Z",
+        "deadline": "2026-11-02T00:25:01Z",
+        "stop_at": "2026-11-02T00:19:31Z",
+        "limits": {
+          "rss_mib": 12288,
+          "log_bytes": 1048576,
+          "disk_mib": 1024,
+          "cache_growth_mib": 2048
+        },
+        "peak": {
+          "rss_mib": 7682,
+          "log_bytes": 2984,
+          "disk_mib": 54,
+          "cache_growth_mib": 50
+        },
+        "reason": "",
+        "gate_exit": 0,
+        "drain": "clean",
+        "cleanup": "tmp removed",
+        "archive": "written",
+        "final_exit": 0,
+        "past_deadline": false
+      },
+      "mode": "FULL",
+      "checks": {
+        "launcher_final_exit_0": true,
+        "gate_exit_0": true,
+        "drain_clean": true,
+        "cleanup_tmp_removed": true,
+        "launcher_done_present": true,
+        "watchdog_not_fired": true,
+        "not_past_deadline": true,
+        "archive_written": true,
+        "log_head_after_equals_sha": true,
+        "log_dirty_no": true,
+        "log_exit_0": true,
+        "gate_log_within_cap": true,
+        "evidence_present": true,
+        "log_all_gates_passed": true
+      },
+      "files": {
+        "launcher-receipt.json": {
+          "bytes": 491,
+          "sha256": "a4fb1a17e3c6686e17ddb03adf55ab7cd1f000553283b2155ac0707f161346e9"
+        },
+        "evidence.tgz": {
+          "bytes": 1864,
+          "sha256": "31da96b462897143d114756d65d117444d5dd652178a08a577601cc0eeffd5a0"
+        },
+        "gate.log": {
+          "bytes": 3441,
+          "sha256": "bd4c5b69ed991e280573802bd9941592609b7244a3884c3a72b83cbcb7edc91a"
+        }
+      },
+      "result": "PASS"
+    },
+    "same_tree_applicability": "PR6408 merge parents are gated86bc and main20738. Exact Git tree equality b35c357cb5ca5b736724a253c746e513ab93a603 and empty diff verified; no suite input changed. Full qualification belongs to86bc and applies by identical tree, not an independently executed6408 run.",
+    "verification": "Receipt file sizes/SHA256, final launcher equality, raw log, archive verified. Four capsule members: gate.log equals raw, .head equals86bc, launcher.out empty. Archived launcher receipt is earlier484B; differs from final491B only archive empty -> written. No false capsule/final equality claim. Pinned scripts/eng-gate.sh worker SHA equals actual head source. Controller hashes in aggregate are abbreviated, not independently full-hash verified.",
+    "result": "FULL mode70 shell suites passed; Go packages, lint, vet passed. All14 aggregate checks true; raw HEAD_AFTER86bc, DIRTY no, EXIT0. Start22:25:06/end23:18:51 before00:25:01 deadline, clean drain/tmp removed/archive written/final0. Outer collection exited0/group gone; no kill. Hermetic live-store protection explicitly skipped because host has no live mailbox; no live safety exercise claimed.",
+    "clock_and_resources": "Native bounded receipt peak RSS7682MiB below12288 limit. Outer midpoint mapping explicitly carries unmeasured skew; remote timing returned3955s before E. No independent live process/resource probe."
+  },
+  "pins": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/gate-finite-20261028/86bcb89a4d8b2a6f3b29009b9f69d9b16a746a0b/RECEIPT.json",
+      "bytes": 1844,
+      "sha256": "4ca740c83f89a8e512190bb5145fbb7e798ae69eb1c1f4b99e3edae89c4820bb"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/gate-finite-20261028/86bcb89a4d8b2a6f3b29009b9f69d9b16a746a0b/gate.log",
+      "bytes": 3441,
+      "sha256": "bd4c5b69ed991e280573802bd9941592609b7244a3884c3a72b83cbcb7edc91a"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/gate-finite-20261028/86bcb89a4d8b2a6f3b29009b9f69d9b16a746a0b/launcher-receipt.json",
+      "bytes": 491,
+      "sha256": "a4fb1a17e3c6686e17ddb03adf55ab7cd1f000553283b2155ac0707f161346e9"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/gate-finite-20261028/86bcb89a4d8b2a6f3b29009b9f69d9b16a746a0b/evidence.tgz",
+      "bytes": 1864,
+      "sha256": "31da96b462897143d114756d65d117444d5dd652178a08a577601cc0eeffd5a0"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/gate-finite-20261028/86bcb89a4d8b2a6f3b29009b9f69d9b16a746a0b/OUTER-RECEIPT.json",
+      "bytes": 615,
+      "sha256": "69cf278ce8ee90d695e633671d61f89ded71c504b16a07c4abe41cf1cf9b906f"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/gate-finite-20261028/86bcb89a4d8b2a6f3b29009b9f69d9b16a746a0b/TIMING.json",
+      "bytes": 141,
+      "sha256": "381608284604335a6d844bb869dae4d997a1048783caa315405df9c61ec5e36d"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/gate-finite-20261028/86bcb89a4d8b2a6f3b29009b9f69d9b16a746a0b/build.log",
+      "bytes": 1703,
+      "sha256": "671a5c379d8564309ddfc678111caf6cae35c0ee0debed60256985c92dc1f619"
+    }
+  ],
+  "historical_PR148": "Oldcc483 merged with REQUEST_CHANGES historical verdict; this approval is solely follow-up PR149 at6408 and does not rewrite that verdict.",
+  "boundary": "Source integration approval; stage/install remains held until Architect lifts it by name. No actual App T5 adoption, consumer/live readback, deployment, signature or merge claim. Reviewer performed inert source/API/hash/archive inspection only, no candidate execution/tests/import/build/gate/mailbox probe.",
+  "next": "Existing owner/Council review and Architect signer/merge route for exact head; separate named stage/install authorization still required.",
+  "publication": "Local branch; R04 add-only Ledger carry and existing Council relay requested. No new Council round. Report URL unverified.",
+  "continuation": "Review complete; owner normal integration route, no reviewer job or timer."
+}

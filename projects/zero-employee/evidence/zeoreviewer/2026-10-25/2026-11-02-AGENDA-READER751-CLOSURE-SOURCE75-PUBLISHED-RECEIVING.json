@@ -1,0 +1,231 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / Runtime715 / Agenda18",
+  "kind": "scoped_finding_closure_and_published_packet_receiving",
+  "issued_at": "2026-11-02T15:15:17.770633+00:00",
+  "source": "751ecf277fd90d58c906bb813d287945c8be4bb3",
+  "tree": "632e882a0eaddafe98bff06c07f1c207064a2849",
+  "prior_amendment_commit": "8957ef4b6ec759764cd0c4756386a4405428df46",
+  "finding": {
+    "id": "OPTIONB-COMPLETE-RECEIPT-TEXT-01",
+    "severity": "LOW",
+    "status": "CLOSED_SOURCE_AND_FOCUSED_NATIVE_AT_751",
+    "production_fix": "5703c2401275eccdcfd542ef47a5c14154c42b4e",
+    "reason": "Metadata-backed untruncated branch now requires notificationText before digest acceptance. Truncated branch retains interior-space suffix acceptance."
+  },
+  "delta_paths": [
+    "internal/autonomy/notification.go",
+    "internal/autonomy/notification_test.go"
+  ],
+  "source_pins": {
+    "internal/autonomy/notification.go": {
+      "bytes": 13735,
+      "sha256": "8bc806438e573f93041acc7c7e42b6c3124161cf19666ae03fe752311207d6e5"
+    },
+    "internal/autonomy/notification_test.go": {
+      "bytes": 41890,
+      "sha256": "0d1b11fc01dc31f3e751af3e6640bf39aec500dfaa6df5f2a0c68f10c53429ec"
+    }
+  },
+  "controls": [
+    "Canonical matching-metadata snapshot with leading whitespace rejected.",
+    "Canonical matching-metadata snapshot with trailing whitespace rejected.",
+    "Whitespace-only complete receipt explicitly included in leading-whitespace test at751.",
+    "Actual valid1024-byte original RESULT is truncated after an interior space; reopening canonical store succeeds with that prefix."
+  ],
+  "native_evidence": [
+    {
+      "number": 42,
+      "receipt": {
+        "original": {
+          "source": "9c80df2294717c0f90b74f20919a1466e097d808",
+          "gate": "/Users/rodbot/zeo/g/rt-agenda42",
+          "E": 1793632274.6070552,
+          "launcher": 45946,
+          "watchdog": 45945,
+          "operation": "Root-Agenda-optionB-readerfix-42"
+        },
+        "terminal": {
+          "start": "2026-11-02T14:56:14Z",
+          "deadline": "2026-11-02T15:11:14Z",
+          "stop_at": "2026-11-02T15:10:29Z",
+          "limits": {
+            "rss_mib": 2048,
+            "log_bytes": 1048576,
+            "disk_mib": 1024,
+            "cache_growth_mib": 2048
+          },
+          "peak": {
+            "rss_mib": 427,
+            "log_bytes": 59197,
+            "disk_mib": 136,
+            "cache_growth_mib": 0
+          },
+          "reason": "",
+          "gate_exit": 0,
+          "drain": "clean",
+          "cleanup": "tmp removed",
+          "archive": "written",
+          "final_exit": 0,
+          "past_deadline": false,
+          "end": "2026-11-02T14:58:41Z"
+        },
+        "source_after": [
+          "9c80df2294717c0f90b74f20919a1466e097d808",
+          "9d346880c8f6113c69cc785e887e848eb89e3e3e"
+        ],
+        "source_dirty": false,
+        "controllers_and_group": "ESRCH",
+        "own_slot_release": "no slot for focused original",
+        "archive_raw_byte_equal": true,
+        "artifacts": {
+          "gate.log": {
+            "bytes": 59267,
+            "sha256": "9a5665439a07259bbc14ab93a8b75048c53d4f7a21f3d1259c5e7d1fabd9549f"
+          },
+          "evidence.tgz": {
+            "bytes": 8858,
+            "sha256": "bf5204fd348ac7b8d39dfe8998411a89d4311664fd5f2b364e51651be66ea774"
+          },
+          "launcher-receipt.json": {
+            "bytes": 490,
+            "sha256": "686671c3569f79cd0a33093d5311a11e14f6d4149e02638c899940b1dd97b796"
+          },
+          "run.sh": {
+            "bytes": 1365,
+            "sha256": "3530996cb965daa74c92e89e9de5c41962659bd13413639aa5a653bbb6ded9f3"
+          }
+        },
+        "observed_markers": [
+          "    agenda_schedule_store_test.go:133: GROWTH_BOUND raw_receipt_bytes=1022 encoded_receipt_bytes=1024 attempts=4 current=1934 derived_reserve=7573 charged=9507 reached=9489 revision_headroom=18",
+          "    agenda_schedule_store_test.go:332: DAILY_FRESH_CAPACITY kind=typical message_utf8_bytes=22 largest_count=366 next_is_syntax_limit=true aggregate_limit=4194304",
+          "    agenda_schedule_store_test.go:332: DAILY_FRESH_CAPACITY kind=500-ASCII message_utf8_bytes=500 largest_count=366 next_is_syntax_limit=true aggregate_limit=4194304",
+          "    agenda_schedule_store_test.go:334: DAILY_FRESH_CAPACITY kind=maximum-ASCII message_utf8_bytes=4096 largest_count=299 next_refused=300 aggregate_limit=4194304",
+          "    agenda_schedule_store_test.go:334: DAILY_FRESH_CAPACITY kind=maximum-escaped message_utf8_bytes=4096 largest_count=100 next_refused=101 aggregate_limit=4194304",
+          "    agenda_schedule_store_test.go:406: TOTAL_FRESH_DAILY_ROWS message_utf8_bytes=22 rows=490 groups=2 next_refused=491",
+          "    agenda_schedule_store_test.go:406: TOTAL_FRESH_DAILY_ROWS message_utf8_bytes=500 rows=456 groups=2 next_refused=457",
+          "    agenda_schedule_store_test.go:406: TOTAL_FRESH_DAILY_ROWS message_utf8_bytes=4096 rows=299 groups=1 next_refused=300",
+          "    agenda_schedule_test.go:330: PAIRED_MAINTAINED_AGENDA cases=4 ensures=6 cancels=6 occurrences=8 attempts=0 charges=0 sends=0 child_pid=51499 executable_sha256=849f4ae07c188b47eec95dc740c8b56fd9c1b46db47d5dbe91443687d7e74bc7"
+        ],
+        "state": "FOCUSED_SOURCE_PASS_NO_WHOLE",
+        "installation": false
+      },
+      "archive_members": [
+        {
+          "name": "gate.log",
+          "bytes": 59267,
+          "sha256": "9a5665439a07259bbc14ab93a8b75048c53d4f7a21f3d1259c5e7d1fabd9549f"
+        },
+        {
+          "name": "launcher-receipt.json",
+          "bytes": 483,
+          "sha256": "cc8d2faedd70c174bf7ef324032f863ee552ede5232d603a56afb413f318af3e"
+        },
+        {
+          "name": "launcher.out",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "number": 43,
+      "receipt": {
+        "original": {
+          "source": "751ecf277fd90d58c906bb813d287945c8be4bb3",
+          "gate": "/Users/rodbot/zeo/g/rt-agenda43",
+          "E": 1793632880.742374,
+          "launcher": 79323,
+          "watchdog": 79322,
+          "operation": "Root-Agenda-complete-reader-negative-43"
+        },
+        "terminal": {
+          "start": "2026-11-02T15:06:20Z",
+          "deadline": "2026-11-02T15:21:20Z",
+          "stop_at": "2026-11-02T15:20:35Z",
+          "limits": {
+            "rss_mib": 2048,
+            "log_bytes": 1048576,
+            "disk_mib": 1024,
+            "cache_growth_mib": 2048
+          },
+          "peak": {
+            "rss_mib": 65,
+            "log_bytes": 555,
+            "disk_mib": 14,
+            "cache_growth_mib": 0
+          },
+          "reason": "",
+          "gate_exit": 0,
+          "drain": "clean",
+          "cleanup": "tmp removed",
+          "archive": "written",
+          "final_exit": 0,
+          "past_deadline": false,
+          "end": "2026-11-02T15:06:25Z"
+        },
+        "source_after": [
+          "751ecf277fd90d58c906bb813d287945c8be4bb3",
+          "632e882a0eaddafe98bff06c07f1c207064a2849"
+        ],
+        "source_dirty": false,
+        "controllers_and_group": "ESRCH",
+        "own_slot_release": "no slot for focused original",
+        "archive_raw_byte_equal": true,
+        "artifacts": {
+          "gate.log": {
+            "bytes": 626,
+            "sha256": "529304f65c8c07ab7682f31a7d4c73720181515c497cd313138625157b6196bc"
+          },
+          "evidence.tgz": {
+            "bytes": 761,
+            "sha256": "a4bf994730fe539527c625d35d9357cf27823af1cce57bcdf266de0451ae41e7"
+          },
+          "launcher-receipt.json": {
+            "bytes": 486,
+            "sha256": "3666b1abe48965d34afa241e8bcbb6ccfac34ce632eee41381d2865f5afa8d71"
+          },
+          "run.sh": {
+            "bytes": 644,
+            "sha256": "2ed9db29da2b6e2ad0fad7e207041fb419b88ce0570f1eac85ec702c824cd11c"
+          }
+        },
+        "observed_markers": [],
+        "state": "FOCUSED_SOURCE_PASS_NO_WHOLE",
+        "installation": false
+      },
+      "archive_members": [
+        {
+          "name": "gate.log",
+          "bytes": 626,
+          "sha256": "529304f65c8c07ab7682f31a7d4c73720181515c497cd313138625157b6196bc"
+        },
+        {
+          "name": "launcher-receipt.json",
+          "bytes": 479,
+          "sha256": "c6ec354ec7ba333149aaf0214bcb623a8923477c5ffdf78bd2c2fc6af19d7d0d"
+        },
+        {
+          "name": "launcher.out",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    }
+  ],
+  "interpretation": [
+    "Native43 exact751/tree632e,15:06:20..15:06:25 final0; three requested reader tests PASS, autonomy package1.748s. Supplied raw and archived gate.log byte-equal with exact receiving hashes.",
+    "Native42 exact9c80/tree9d346 preceding whitespace-only test addition passed autonomy race, selected service, measurement profiles and actual maintained paired child. Its own source identity is retained, not relabelled751.",
+    "Historical controller/group ESRCH, clean drain and temporary cleanup are owner receipt observations; no reviewer live process probe.",
+    "Owner reports full40 and superseded full42 were stopped and NOT_QUALIFIED; raw full-stop originals not audited in this closure.",
+    "Current full43 reported running; no full terminal received, whole fourteen-file aggregate approval remains pending. No canonical PR verdict, installation or activation."
+  ],
+  "source75_published_metadata": {
+    "record_commit": "2daa08fc746f0b6563c0d062ceff78a969af3a2b",
+    "path": "projects/zero-employee/migration/cleanup-receiving-20261025-2150/Runtime-adoption-20261102-0234/Mailbox-0433-0442-STOP-controls-20261102/SOURCE-INACTIVE-STAGE-DRAFT-RECEIVING.json",
+    "bytes": 3861,
+    "sha256": "1594bc2557111cb4ee9dc4d8617931a10024fb34fbd5fe7b96547f866d9e57b6",
+    "disposition": "All9 artifact pins exactly equal the completed966b844 review. No second composition review or source-shape wait needed for these unchanged bytes.",
+    "status": "Prepared and source-reviewed; actual Python/Source privileged staging and installed native qualification not credited."
+  },
+  "methods": "Official immutable Git compare and postimage hash verification, saved raw/receipt/archive reads, own stdlib data verification only. No candidate execution."
+}

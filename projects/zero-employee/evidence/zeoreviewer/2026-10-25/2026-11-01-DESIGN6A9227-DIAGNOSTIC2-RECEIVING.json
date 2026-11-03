@@ -1,0 +1,84 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / Runtime715rev101 retaining100+93 / Design01rev11",
+  "cutoff": "2026-11-01T18:12:36.686921+00:00",
+  "decision": "SCOPED_SOURCE_AGREE on two-file diagnostic-only patch and bounded conclusions; full outcome remains FAILED, not a product approval",
+  "source": {
+    "patch_sha256": "216fcf91d459c2bbde0eceae4be5be2f62f8d0726aa53dd57c4b6aa925336bed",
+    "patch_bytes": 10555,
+    "files": [
+      "internal/service/work_ledger_socket_test.go",
+      "internal/workledger/learning_process_test.go"
+    ],
+    "owner_claimed_head": "6a9227fe66e07557195c2dbe71f91f82567f9556",
+    "owner_claimed_tree": "c13017e8f45500920858b210ac4a105253ccf3a1",
+    "parent": "9e2952d07311b1f5627aea2822fcf0fddfe31a2c",
+    "limits": "Private unpublished source; independent supplied patch/hash verified, current full Git postimages/SSH venue not independently obtained. No false GitHub source/publication locator."
+  },
+  "patch_assessment": [
+    "Only +67 logging/timing/context observations, no removed lines, assertions/timeouts/production/helper changed in supplied patch.",
+    "Service diagnostics gated to existing answered-corrupt-observation mode, stage observations in the same test goroutine. Deferred exit observation is registered after existing cleanup defers and runs before them on fatal exit. Context Err is a point-in-time observation, not all inner operation context state.",
+    "Learning context remains45seconds, four existing children/crash/recovery/replay/final count checks retained. Deferred observation registered after defer cancel so records before that cancellation; no assertion bypass. Instrumentation may affect timing, so one passing run is not general reliability proof."
+  ],
+  "originals": [
+    {
+      "file": "diagnostic2.patch",
+      "bytes": 10555,
+      "sha256": "216fcf91d459c2bbde0eceae4be5be2f62f8d0726aa53dd57c4b6aa925336bed"
+    },
+    {
+      "file": "evidence.tgz",
+      "bytes": 2930,
+      "sha256": "47543d641e6eba276515df03e27976bee279951afdc3c10351b7b4834b62c064"
+    },
+    {
+      "file": "gate.log",
+      "bytes": 14088,
+      "sha256": "6470fd252542959ba8a16cf10e779150edbc7eba2bfe0b687ad5ea1ee8abcfe2"
+    },
+    {
+      "file": "launcher-receipt.json",
+      "bytes": 491,
+      "sha256": "80acec56f783c17516e8f607f4a2f3d5fad8bfbe9edc3119a7971b000e93d81a"
+    },
+    {
+      "file": "run.sh",
+      "bytes": 1589,
+      "sha256": "f1cf25f0ee1b6ef32f830ffabc32cbacfc27a375ccc856d41080d20c89a445cd"
+    }
+  ],
+  "receiving": "All supplied receiving.json hashes/bytes verified; archive gate.log and launcher.out both equal saved gate.log; archived/final receipts only archive field differs.",
+  "launcher": {
+    "start": "2026-11-01T17:48:07Z",
+    "deadline": "2026-11-01T17:54:07Z",
+    "stop_at": "2026-11-01T17:53:22Z",
+    "limits": {
+      "rss_mib": 2048,
+      "log_bytes": 4194304,
+      "disk_mib": 900000,
+      "cache_growth_mib": 2048
+    },
+    "peak": {
+      "rss_mib": 463,
+      "log_bytes": 13132,
+      "disk_mib": 56,
+      "cache_growth_mib": 0
+    },
+    "reason": "",
+    "gate_exit": 1,
+    "drain": "clean",
+    "cleanup": "tmp removed",
+    "archive": "written",
+    "final_exit": 1,
+    "past_deadline": false,
+    "end": "2026-11-01T17:52:35Z"
+  },
+  "observed": {
+    "head_tree_index_frames": "Raw COMMITTED_HEAD_TREE_INDEX identifies6a/c130, DIRTY_BEFORE/AFTER empty; owner claims source clean; saved raw is evidence, no live process audit.",
+    "learning": "PASS28.41s; four children complete by12.837972333s context elapsed; finalquery24.9733745s,20.026605833s remaining; contextErrnil beforecancel. Previous failing runs remain valid.",
+    "service": "FAIL197.30s; injection4.504635459s, outcome38.809382875s, inventory48.453793834s, automatic starts49.957972459s; deferred exit automatic2m27.21939425s, outer Errnil/no deadline.",
+    "overall": "ORIGINAL_TEST_EXIT1 and final_exit1/clean/tmpremoved before deadline; compile-only checks pass. Full gate remains FAILED/verify-publish not run."
+  },
+  "conclusion": "Failure is in automatic phase while outer caller context live at deferred observation. No per-inner-operation timing, so repeated proof/Git reads are plausible investigation targets, not demonstrated cause; no timeout increase or retry/waiver justified by this packet.",
+  "next": "Root selects exact existing source preimage/hunk for inner phase instrumentation or evidenced fix in SAME allocation; author remains sole source writer; reviewer supplies bounded assessment, grants no new writes.",
+  "continuation": "Existing Root receiving case/completion message; no reviewer/native job or registered timer."
+}

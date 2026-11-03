@@ -1,0 +1,27 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "RasaHQ/rasa-community-resources",
+  "repo_id": 1332781797,
+  "pr": 181,
+  "head": "11cdc01d0a5196f845fd16f1b05c50eea06b107d",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "id": "CRR181-ARRIVAL-GUARD-SCOPE-01",
+      "severity": "MEDIUM",
+      "path": "workshops/software-factories-masterclass/factory/build.py: RULES",
+      "summary": "Unqualified no-weather-until-one-flight rule is applied to every compiled agent, including the starter whose only tools are weather and fx. It requires an unavailable flight record before ordinary current-airport weather.",
+      "known_by": "RULES now says Do not look up weather until exactly one flight record is chosen. generate applies RULES to all specs. reference/starter.json declares only weather/fx and explicitly says flight schedules belong to the later full desk. A direct Heathrow-weather question should not require a flight or date selection.",
+      "requested_fix": "Limit date/record selection to flight-arrival weather requests. Explicitly preserve standalone airport/current weather, including the two-tool starter. Add source/native or scripted controls for both ambiguous-arrival deferral and direct starter weather; do not start a new paid call without existing authority."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-03T06:43:18.137Z"
+}

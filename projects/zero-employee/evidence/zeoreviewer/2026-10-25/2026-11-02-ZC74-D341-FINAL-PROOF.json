@@ -1,0 +1,78 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeocouncil PR74 existing review route",
+  "issued_at": "2026-11-02T09:04:12.711203Z",
+  "repo": "rodriveracom/zeocouncil",
+  "repo_id": 1414798797,
+  "pr": 74,
+  "head": "d3412e3210982d1ef7f5c78baa571b05fec36638",
+  "base": "9072a438e8b2e64b2506251931e6068550f5eb35",
+  "tree": "9dfcc7ffecf22778f9ceff3916ab453c466fd9c3",
+  "state": "APPROVE_WHOLE_SOURCE_EXACT_HEAD",
+  "source_pins": [
+    {
+      "path": "cmd/zeocouncil/catalogue.go",
+      "blob": "3f16805ef180192980726c74f97a50df2030c17c",
+      "bytes": 14433,
+      "sha256": "df3416aec1b86b931a6783df69884346d18c22d483db04baa50b9fe66b84644b"
+    },
+    {
+      "path": "cmd/zeocouncil/challenge.go",
+      "blob": "7c922facbdbdb5ee9680d65664b0ff5666a024b7",
+      "bytes": 10140,
+      "sha256": "8a52308339ee91e430b08d6ab4dd0f13a1a0a7f463cd78de2c9e1dd534f950b1"
+    },
+    {
+      "path": "cmd/zeocouncil/challenge_test.go",
+      "blob": "a36a9a14ba5f36b1ec4361bbe2f84f68197771de",
+      "bytes": 2417,
+      "sha256": "dfdb9ec903d76184542175895ba84f73bc15a17ce42532e17fceae611e53e282"
+    },
+    {
+      "path": "docs/design/go-review-worker-20261031.md",
+      "blob": "36b1f7e058a99ee29e2995e5c72228fca5d4e2ec",
+      "bytes": 11091,
+      "sha256": "a19f40c0de090a608e9918151192441dc5c04a9e52ca68020c24138560268b7c"
+    },
+    {
+      "path": "internal/reviewwork/route.go",
+      "blob": "6ce8155df320f4068b12459bdd67005a8a7e49ae",
+      "bytes": 5245,
+      "sha256": "c807c1df11ce4e44baf410b9521d423c27c9c96163f430eba0cb3b95e8866010"
+    },
+    {
+      "path": "internal/reviewwork/route_test.go",
+      "blob": "ba7048e9c454e1c9456b08fa22611827f67444a4",
+      "bytes": 6017,
+      "sha256": "fbf0907d2e25e75487500e937057c5eaa93d33b9e61d3e9ef4ca134c58687cb7"
+    },
+    {
+      "path": "scripts/mutations.txt",
+      "blob": "97cfa72110bc67f8917abd0ee6bfde5dbe50abf5",
+      "bytes": 88866,
+      "sha256": "3f53cd0ed1dbdb6568a216130f41ef5e5eb0e39b9fe1efc17f1a4f56145f4fe7"
+    }
+  ],
+  "review": [
+    "Read all seven effective PR postimages and full delta, plus inherited Prepare/Publish/WriteOnce, strict packet/control decoder, Carry/ReadArtifact and configuration/policy loading. Local postimages match official Git blobs and hashes. Official API confirms current open non-draft head/base and both source/merge commit tree identities.",
+    "CLI bounds outer Messenger document to 2 MiB, checks envelope schema and safe message ID. Its permissive outer projection intentionally reads trusted Messenger output, not an authentication credential. Read actual zmsg show --json envelope to confirm shape and header format. Body schemas use exact field/duplicate/case/trailing-data rejection through existing decoders.",
+    "Review routing binds repository numeric ID, configured sender seat and packet author before existing complete packet/policy planning. Missing vendor capacity emits a stable event and no jobs; normal path publishes two bounded advisory jobs with stable content identities. No worker execution/provider call/signing/send/acknowledgement is introduced.",
+    "Record routing requires an existing digest-verified bounded regular artifact in the supervisor-owned spool and matching fixed-schema identities. Safe request IDs prevent path escape. Sender is not separately restricted for this route: it can only copy an already trusted receipt, cannot supply new trusted artifact content or approval. Immutable exclusive publication refuses changed content.",
+    "Tests cover header handling, invalid/unknown documents, sender/author/repository mismatch, incomplete packet, capacity wait, exact trusted receipt, replay and no exception writes. Seven new mutation rows target sender, author, repository, header, schema, ID and carrier checks."
+  ],
+  "qualification": {
+    "path": "/Volumes/ZeoWorkCS/zeocouncil/work/gate-route-47535d32.log",
+    "bytes": 2408,
+    "sha256": "34ea56aa9d1cabb8035fa172127eb7c2d02fee29b026d051042d29acc7b9100a",
+    "gated_head": "47535d3227251acf7a7a1c61c352ec17d1e539d3",
+    "same_tree_as_reviewed_head": true,
+    "observed": "START 03:53:14Z exact gated head dirty=0; probes rc0, package tests rc0, fmt/vet clean, mutate-selftest PASS; 654 mutations killed, 0 invalid/survived/did-not-apply; verify PASS; END 05:50:10Z rc0 dirty0.",
+    "provenance_limit": "Read and hashed owner-saved gate log; aggregate mutation result, not individual 654 raw mutation logs or an independently replayed gate. Probe result is reported by the owner log; reviewer did not run probes."
+  },
+  "findings": [],
+  "limits": [
+    "One independent review only; does not substitute for zeo-rt-review second read/gate or Architect disposition.",
+    "Trusted Messenger caller, protected supervisor-owned configuration/artifact/spool paths and installed policy pins remain required. Route is not an authentication service.",
+    "No supervisor integration, live routing, provider admission, strict-flag activation, install, signing or merge performed or authorized by this source verdict.",
+    "Reviewer performed only inert source/API/Git/hash and existing evidence inspection; no candidate execution."
+  ]
+}

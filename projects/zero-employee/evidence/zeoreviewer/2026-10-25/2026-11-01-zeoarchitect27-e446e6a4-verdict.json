@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeoarchitect",
+  "repo_id": 1412554656,
+  "pr": 27,
+  "head": "e446e6a412cca33e1bb11dcadf03c8dfe1c094c2",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "cmd/zeoarchitect/ax.go",
+      "line": 242,
+      "text": "ZAX27-AX-AMBIGUOUS-INPUT-FIELDS-01 remains OPEN. Required-field map unmarshal followed by DisallowUnknownFields struct decode still accepts duplicate keys and case aliases. With pending a,b, canonical incoming_seq=a plus Incoming_Seq=b acknowledges b although canonical evidence names a; exact duplicates likewise last-win. Reject noncanonical/duplicate members before decode for record/checkpoint/ack and add real CLI both-order no-mutation negatives plus canonical/idempotent positives. e446 only adds redaction and oversized-message guidance since b06; this parser/test body is unchanged. Static counterexample, not reviewer execution."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-01T16:00:13.469727+00:00"
+}

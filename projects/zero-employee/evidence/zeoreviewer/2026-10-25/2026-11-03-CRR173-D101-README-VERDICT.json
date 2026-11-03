@@ -1,0 +1,30 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "RasaHQ/rasa-community-resources",
+  "repo_id": 1332781797,
+  "pr": 173,
+  "head": "d101df43968c21a33ada32b8f6556b62d4cea7a9",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "id": "CRR173-RESUME-WORKSHOP-PATH-UNSET-01",
+      "severity": "MEDIUM",
+      "path": "workshops/software-factories-masterclass/router-helper/README.md",
+      "line": 70,
+      "summary": "Existing-agent resume path skips the only WORKSHOP assignment",
+      "known_by": "Static walkthrough of newREADME commands against currentmain attendee pack and Codespaces setup; no candidate commands executed.",
+      "trigger": "Open a new Codespace terminal with an earlier helperfolder present and WORKSHOP unset. Follow lines70-71: cd into it, skipmkdir/init, resume at install_helper.py.",
+      "failure": "WORKSHOP is assigned only in the skipped fresh-create Step1 block atline81. Step2 then expands \"$WORKSHOP/router-helper/mantle/install_helper.py\" to /router-helper/mantle/install_helper.py, which doesnotexist. Executingassignmentaftercd alsofails gitrev-parse because helper lives outside repository. Empty-existingfolder branch has same setup ambiguity.",
+      "requested_fix": "Initialize WORKSHOP in a repository terminal before any existing/empty/fresh-folder branch changes directory, and state that sharedstep is mandatory for all paths. Separate reusablepathsetup from fresh-onlymkdir/init so resume/empty instructions lead to complete validcommands without relying on prior shellvariables. Preserve existing project/no-delete/stop-Inspector guidance."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-03T03:34:05.734Z"
+}

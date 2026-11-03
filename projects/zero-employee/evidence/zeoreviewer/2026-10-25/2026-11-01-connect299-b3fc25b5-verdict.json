@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 299,
+  "head": "b3fc25b5590f4e84995f06f38a12f15b29432bba",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "scripts/zeoconnect_admin.py",
+      "line": 335,
+      "text": "CONNECT299-COMMIT-ACK-UNKNOWN-01: the DBAPIError handler covers the database.begin context exit, including COMMIT acknowledgement loss, but always prints refused/nothing changed. The add/revoke and audit may already be durable when the connection drops after server COMMIT. Preserve known SQL refusals as no-effect, but classify connection/commit uncertainty as outcome unknown and instruct read-only reconciliation by caller id/status before any retry or rotation. Add a control whose transaction commits then raises on context exit; it must not claim nothing changed or automatically retry."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-01T12:35:55.439632+00:00"
+}

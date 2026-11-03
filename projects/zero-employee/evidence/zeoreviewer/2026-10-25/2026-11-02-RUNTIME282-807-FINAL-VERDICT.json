@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeoruntime",
+  "repo_id": 1328057021,
+  "pr": 282,
+  "head": "807a726898bfd75b49a52360a025011588702c5a",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "internal/publicrssworker/worker_test.go",
+      "line": 167,
+      "text": "RT282-PREFLIGHT-REFUSAL-MASKED-01: the missing/wrong binding tests call Run with newFixture, whose same-UID temporary package is always rejected by the later protectedInstall check (and root is rejected outright). Thus removing the inventory expiry guard or exact writer-binding comparison still leaves these cases green and the journal empty. They do not falsify the pre-import inventory/adoption/source guards they claim to cover. Assert Prepare rejects each altered binding before invoking Run, retain a paired valid Prepare positive and the no-dispatch checks, and demonstrate expiry/writer guard bypasses fail those assertions in the owner lane. No root fixture or production install is needed. Current production checks are present; this is a meaningful security-regression coverage gap, not a reproduced runtime bypass."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-02T10:12:08.317780Z"
+}

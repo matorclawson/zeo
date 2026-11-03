@@ -1,0 +1,37 @@
+{
+  "scope": "Reviewer own literals and stdlib datetime only; no candidate model execution",
+  "cases": [
+    {
+      "times": [
+        "2026-11-01T00:00:00Z",
+        "2026-11-01T00:00:00.1Z"
+      ],
+      "string_check_accepts": false,
+      "chronological": true
+    },
+    {
+      "times": [
+        "2026-11-01T00:00:00.1Z",
+        "2026-11-01T00:00:00Z"
+      ],
+      "string_check_accepts": true,
+      "chronological": false
+    },
+    {
+      "times": [
+        "2026-11-01T00:30:00+01:00",
+        "2026-11-01T00:00:00Z"
+      ],
+      "string_check_accepts": false,
+      "chronological": true
+    },
+    {
+      "times": [
+        "2026-11-01T00:00:00Z",
+        "2026-11-01T00:30:00+01:00"
+      ],
+      "string_check_accepts": true,
+      "chronological": false
+    }
+  ]
+}

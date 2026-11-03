@@ -1,0 +1,29 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "zeroemployeeorg/zeocore",
+  "repo_id": 1337139177,
+  "pr": 210,
+  "head": "3f284f26d4342a2e95d18f3c8d62fc476001e571",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "id": "CORE210-COMMANDS-ELEMENT-TEXT-PARITY-01",
+      "severity": "MEDIUM",
+      "path": "packages/react/src/generated/contract.ts",
+      "line": 2,
+      "summary": "commands item validators are applied to the array instead of each command",
+      "evidence": "Static source read: generated rules.SourceItem.commands=[_class_l], core.ts:162 passes v.commands directly to fieldRule, core.ts:135-145 assumes a scalar string. No candidate code executed.",
+      "failure": "Two entries of3000 ASCII bytes each satisfy Python per-item4096 bound and list1..12 but browser TextEncoder coerces the entire array to comma-joined6001-byte string and refuses. An entry a+U+0378 is refused by Python LongText as unassigned but browser loop iterates command strings and checks only codePointAt(0), missing the second character. The schema carries only length/control pattern, not unassigned/UTF8 semantic checks.",
+      "requested_fix": "Preserve array-item validator location in generated rules or apply existing LongText rule to every commands element explicitly, without imposing combined4096-byte bound. Add Python/browser parity fixtures proving two individually valid near-bound commands accepted, per-item UTF8 overflow refused, and noninitial unassigned characters refused."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-03T02:39:02.596Z"
+}

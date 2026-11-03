@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/dt-brandedimage",
+  "repo_id": 1440028233,
+  "pr": 5,
+  "head": "0ec8ebe5a6c2535e22e0ce7958cba696f3a911ba",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "renderer/FontIdentity.swift",
+      "line": 20,
+      "text": "DTBI5-FOUNDATION-PRIVATE-ALIAS-01 / Council B1 MUST: entry uses Node realpathSync and passes /private/var/db/... paths. Foundation resolvingSymlinksInPath can normalize existing /private paths to /var or /tmp; url.path == argument then rejects every supplied canonical font path. Council reproduced the exact comparison with a scratch empty file, without fonts. Use one consistent realpath(3) namespace for helper root and supplied arguments, add an inert Mac alias regression exercising helper path logic, and rebuild the non-font package. No privileged/font run is needed for this source control."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-01T14:00:14.591401+00:00"
+}

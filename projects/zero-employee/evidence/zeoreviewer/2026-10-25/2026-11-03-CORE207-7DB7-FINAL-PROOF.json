@@ -1,0 +1,256 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeocore-SOW-54",
+  "issued_at": "2026-11-03T04:21:48.213Z",
+  "repo": "zeroemployeeorg/zeocore",
+  "repo_id": 1337139177,
+  "pr": 207,
+  "head": "7db7b34a1fac8dcdab4ae25cefb0053d37a9a287",
+  "tree": "f5a8e48919b48584c0977c5bba5899d9dd60082e",
+  "base": "3bfc127e72b2ee96776be24695cb56abdf83a86e",
+  "verdict": "approve",
+  "findings": [
+    {
+      "id": "CORE207-NOTICE-LOCAL-HASH-DRIFT-01",
+      "severity": "LOW",
+      "path": "src/zeo_core/voice/NOTICE",
+      "summary": "Local-file hashes in the two NOTICE tables were not refreshed after the ASR/test delta",
+      "known_by": "Independently hashed exact-head GitHub source bytes. routed_asr.py is 664b8a2bbe8c2d4093ced2d2dd513313cd7d4187b03b7ee24d43120af1e65140 while source NOTICE lists 31491e54...; test_deviations.py is ef7d039d84b26bfc2825464e21848e8ba2837b0d1cf125041c08b262e4cb195c while tests NOTICE lists 5262f982....",
+      "failure": "The advertised per-file current-local provenance hashes no longer reproduce the committed files. Attribution/upstream identifiers are retained; no runtime behavior changes.",
+      "requested_fix": "Refresh the local SHA256 values for routed_asr.py and test_deviations.py in their respective NOTICE tables during the next metadata update. Preserve upstream hashes and attribution. Nonblocking; this review does not require a source-head move for this LOW."
+    }
+  ],
+  "prior_source_review": "reviews/2026-11-03-CORE207-C2D592-SOURCE-GATE-RECEIVED.json",
+  "source_delta": [
+    "Read all eight changed paths from prior c2 source baseline: changelog, voice reference, two removed scripts, two NOTICE tables, ASR router and deviation tests. Prior aggregate source agreement carries over unchanged paths.",
+    "M1: ValueError language refusal preserves connected tracking for context cleanup; other ordinary failures close with cooperative asyncio.wait_for 5s before discard. External cancellation retains prior cleanup-custody behavior. Two fake ASR tests distinguish retained connection/context close and ordinary failure close; both PASS in both saved full gates.",
+    "M3: bench_asr.py and make_fixtures.py removed with their source NOTICE rows; fixture NOTICE now identifies generator as upstream-only. This removes scripts depending on uncarried vendor tooling without claiming vendor routing or regenerated fixture audio.",
+    "D8 docs/changelog updated; explicit caller EngineFactory, no dynamic provider loading or credential acquisition unchanged. Cooperative timeout remains not a hard kill. ValueError distinction is a provider error-contract assumption, not proof of real provider socket behavior.",
+    "Owner says SHOULD background close and LOW debt remain; this receipt does not claim they were implemented. Existing sourcefinding CORE207-STREAMED-CONNECTION-CUSTODY-01 remains source-closed."
+  ],
+  "gates": {
+    "py312": {
+      "start": {
+        "sow": "Runtime715 / zeocore54",
+        "name": "voice312",
+        "job": {
+          "name": "voice312",
+          "head": "7db7b34a1fac8dcdab4ae25cefb0053d37a9a287",
+          "tree": "f5a8e48919b48584c0977c5bba5899d9dd60082e",
+          "branch": "zeocore/voice-router-core-20261031",
+          "python_version": "3.12",
+          "bundle": "/Volumes/ZeoWorkCS/zeocore/handoff/sched-20261102/voice-7db7b34a.bundle",
+          "bundle_sha256": "72a02be875c12aaf8eb587233da373c11a7cb42362a54f518cf64f92ab91bdcf",
+          "phase_sha256": "0e6ae97c7081e3fe77b849cdbc39b40206d3c9906235ed2d9725ade9a1917cf8",
+          "entry_sha256": "f29c2f568fc0a89080cd8a4b4dc29b1a3dc97eb1054c8c9958def43049a4e15a"
+        },
+        "start": "2026-11-03T03:08:35Z",
+        "start_epoch": 1793675315.352264,
+        "keeper_pid": 49888,
+        "root_controller_pid": 49863,
+        "slot": "/Users/rodbot/zeo/seat-gates/.cover-slot-4",
+        "slot_inode": 414389049,
+        "claim_sha256": "873f62a7c927667e58a4d15344150c4d12224284b64df5c59da3d35fb8d0b1d4",
+        "memory_free_percent": 71,
+        "lifetime_seconds": 2400,
+        "automatic_retry": false
+      },
+      "terminal": {
+        "name": "voice312",
+        "keeper_exit": 0,
+        "gate_receipt": {
+          "start": "2026-11-03T03:08:40Z",
+          "deadline": "2026-11-03T03:48:35Z",
+          "stop_at": "2026-11-03T03:45:05Z",
+          "limits": {
+            "rss_mib": 4096,
+            "log_bytes": 8388608,
+            "disk_mib": 8192,
+            "cache_growth_mib": 6144
+          },
+          "peak": {
+            "rss_mib": 953,
+            "log_bytes": 2001831,
+            "disk_mib": 5376,
+            "cache_growth_mib": 4062
+          },
+          "reason": "",
+          "gate_exit": 0,
+          "drain": "clean",
+          "cleanup": "tmp removed",
+          "archive": "written",
+          "final_exit": 0,
+          "past_deadline": false,
+          "end": "2026-11-03T03:19:01Z"
+        },
+        "owned_group_absent": true,
+        "slot_released": true,
+        "end": "2026-11-03T03:19:22Z"
+      },
+      "archive_log_equals_returned": true,
+      "python_passed": 9130,
+      "python_skipped": 9,
+      "subtests_passed": 36,
+      "react_passed": 525,
+      "react_failed": 0
+    },
+    "py314": {
+      "start": {
+        "sow": "Runtime715 / zeocore54",
+        "name": "voice314",
+        "job": {
+          "name": "voice314",
+          "head": "7db7b34a1fac8dcdab4ae25cefb0053d37a9a287",
+          "tree": "f5a8e48919b48584c0977c5bba5899d9dd60082e",
+          "branch": "zeocore/voice-router-core-20261031",
+          "python_version": "3.14",
+          "bundle": "/Volumes/ZeoWorkCS/zeocore/handoff/sched-20261102/voice-7db7b34a.bundle",
+          "bundle_sha256": "72a02be875c12aaf8eb587233da373c11a7cb42362a54f518cf64f92ab91bdcf",
+          "phase_sha256": "f81040db71500d0ffa4f9324e940641c00c6886f94f042f24228653c03d4fd16",
+          "entry_sha256": "c0bab333fc29c75b3f144ab5ec6d002196160ee16056e8a70939b5c3068e5793",
+          "authority": "EXCEPTION-207-py314-cachefill.md b2d5d06976f48e3274c5ff3650c1a48c930666a138d38b9eecfe791276142ff7 Step2 afteractual cachefillPASS"
+        },
+        "start": "2026-11-03T04:00:17Z",
+        "start_epoch": 1793678417.801177,
+        "keeper_pid": 52325,
+        "root_controller_pid": 52310,
+        "slot": "/Users/rodbot/zeo/seat-gates/.cover-slot-2",
+        "slot_inode": 417762472,
+        "claim_sha256": "c454c90cce6bcd0be93f55056b2ce6da5893c17fc7a4f7a74370adc0611f25c9",
+        "memory_free_percent": 68,
+        "lifetime_seconds": 2400,
+        "automatic_retry": false
+      },
+      "terminal": {
+        "name": "voice314",
+        "keeper_exit": 0,
+        "gate_receipt": {
+          "start": "2026-11-03T04:00:22Z",
+          "deadline": "2026-11-03T04:40:18Z",
+          "stop_at": "2026-11-03T04:36:48Z",
+          "limits": {
+            "rss_mib": 4096,
+            "log_bytes": 8388608,
+            "disk_mib": 8192,
+            "cache_growth_mib": 6144
+          },
+          "peak": {
+            "rss_mib": 1009,
+            "log_bytes": 2020547,
+            "disk_mib": 2080,
+            "cache_growth_mib": 495
+          },
+          "reason": "",
+          "gate_exit": 0,
+          "drain": "clean",
+          "cleanup": "tmp removed",
+          "archive": "written",
+          "final_exit": 0,
+          "past_deadline": false,
+          "end": "2026-11-03T04:07:16Z"
+        },
+        "owned_group_absent": true,
+        "slot_released": true,
+        "end": "2026-11-03T04:07:36Z"
+      },
+      "archive_log_equals_returned": true,
+      "python_passed": 9130,
+      "python_skipped": 9,
+      "subtests_passed": 36,
+      "react_passed": 525,
+      "react_failed": 0
+    }
+  },
+  "artifact_hashes": [
+    {
+      "path": "./py312/evidence.tgz",
+      "bytes": 151696,
+      "sha256": "bc1763734110adda7e30666f3e0a191c159ac1e5481219a24447e49c75a79b0f",
+      "match": true
+    },
+    {
+      "path": "./py312/launcher-receipt.json",
+      "bytes": 496,
+      "sha256": "d705409fdecc89a5ef4b608b1ae72b8f19194a0e9390120cd92a65de13a82eaf",
+      "match": true
+    },
+    {
+      "path": "./py312/launcher.out",
+      "bytes": 2035357,
+      "sha256": "5ad155f220c4c6458c1f4f4d9b555abf0014305e7a6be335199a2d03cf4e870d",
+      "match": true
+    },
+    {
+      "path": "./py312/launcher.pgid",
+      "bytes": 6,
+      "sha256": "7c25680539a931ef3d5f13914c3b2b162e1cf2f2a3b7452cb733a0b265905fdf",
+      "match": true
+    },
+    {
+      "path": "./py312/launcher.pid",
+      "bytes": 6,
+      "sha256": "49d4f9c390e64ff5f81b8ac79419d10b2833b42f547286585520686274972166",
+      "match": true
+    },
+    {
+      "path": "./py312/ROOT-START.json",
+      "bytes": 1027,
+      "sha256": "a5e646921e804a896263a71f34092b6ed3df77c920f20236453d884fa8876606",
+      "match": true
+    },
+    {
+      "path": "./py312/ROOT-TERMINAL.json",
+      "bytes": 728,
+      "sha256": "50a9e7a460254a1efdbdcc77611d0bac2d2070aa2cf4c7f645168c81f3bca211",
+      "match": true
+    },
+    {
+      "path": "./py314/evidence.tgz",
+      "bytes": 152199,
+      "sha256": "bfc0922666d63821bb8fc7a0c2647cf71bc0d2a83ff81ff6b49b8a1b83365e21",
+      "match": true
+    },
+    {
+      "path": "./py314/launcher-receipt.json",
+      "bytes": 496,
+      "sha256": "b16d01e97b6d391fdf729da2fecbfc841fc2f9e4629ef40828125324d21da7ea",
+      "match": true
+    },
+    {
+      "path": "./py314/launcher.out",
+      "bytes": 2047112,
+      "sha256": "97b6809e03a92661d707a2f33a473a0c59780cfc9427c441d0bf1330e23e149a",
+      "match": true
+    },
+    {
+      "path": "./py314/launcher.pgid",
+      "bytes": 6,
+      "sha256": "e118ddbd0c305ef253350cd12a2d4709ba8baefd0c5128e1182d347340defaa7",
+      "match": true
+    },
+    {
+      "path": "./py314/launcher.pid",
+      "bytes": 6,
+      "sha256": "09fc458bcbc72fa2acc2dbe676e634f66e31afcac99389a55bc6f57799116ce8",
+      "match": true
+    },
+    {
+      "path": "./py314/ROOT-START.json",
+      "bytes": 1177,
+      "sha256": "6d2913e618b6991ee525dd861a50b3bbb36b177ca4bc62e6e41088a629df962c",
+      "match": true
+    },
+    {
+      "path": "./py314/ROOT-TERMINAL.json",
+      "bytes": 728,
+      "sha256": "1f7046c6ab2a3e576c0c68f1f24fcacb83bea9f2b5155a70b9d50cb927d795db",
+      "match": true
+    }
+  ],
+  "qualification": [
+    "Independently checked all 14 SHA256SUMS entries, raw full-gate summaries and exact clean head/tree before/after; archived launcher.out equals returned launcher.out for both runs. No rerun.",
+    "Python3.12 gate 03:08:40–03:19:01, coverage92.37%, 2warnings; Python3.14 04:00:22–04:07:16, coverage92.34%,18warnings. Both keeper/gate/final exit0, clean drain/tmp removed/archive written; Root terminal reports group absence and released slot. This reviewer made no live kernel observation.",
+    "Earlier requirement for Python3.14 qualification is now supported by actual exact-head normal offline verify-full, via documented Architect ans_cc695f6ca5367fc3 one-time locked cache-fill exception. Read EXCEPTION-207-py314-cachefill.md; not claiming skipped GitHub verify job turned green.",
+    "PR body discloses --no-verify author commits, earlier failed runs and runner load/other-job/disk-measurement checks disabled by maintainers. These facts remain disclosed; this reviewer did not authorize those changes. Cache-fill file-hash verification is owner-reported; full-gate raw and receipts were independently received."
+  ],
+  "limits": "Whole-source approval at this exact head with one nonblocking LOW. No live voice provider, vendor adapter integration, package installation, signing, merge or downstream adoption accepted. No candidate execution/import/build/test performed by reviewer."
+}

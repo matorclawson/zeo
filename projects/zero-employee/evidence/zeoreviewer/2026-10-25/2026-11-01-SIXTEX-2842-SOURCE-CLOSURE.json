@@ -1,0 +1,135 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / Studio01 / charter-backed initial SOW",
+  "cutoff": "2026-11-01T18:12:36.686921+00:00",
+  "decision": "SCOPED_SOURCE_AGREE; all three named findings CLOSED_AT_SOURCE at frozen2842",
+  "diff_sha256": "2842f4e3faacea7c0d24a46a0259a5370ef4ad232bf30c6462bd632e1db2f8db",
+  "postimages": {
+    "base": "2e18dd63664442737a83b3106d378ca0ad683360",
+    "diffSha256": "2842f4e3faacea7c0d24a46a0259a5370ef4ad232bf30c6462bd632e1db2f8db",
+    "files": [
+      {
+        "path": "packages/image/src/renderer/build-bundle.ts",
+        "sha256": "c817c48376282534424ae9ea54c77a90c918d91bccd934528ebe6b74b16c4039",
+        "bytes": 9463
+      },
+      {
+        "path": "packages/image/src/renderer/entry.tsx",
+        "sha256": "00c0bb9535bfe5bb06b4a471f02d7e2f6f32f26e77f9d862111fb5bfcc4ac3c9",
+        "bytes": 20363
+      },
+      {
+        "path": "packages/image/src/renderer/playwrightRenderer.ts",
+        "sha256": "e52a97ea646a0932292f02d1d5549e972a2ca57149a8ca02b5390f1ff482970f",
+        "bytes": 15950
+      },
+      {
+        "path": "packages/episode-visuals/src/tex.ts",
+        "sha256": "17fa4d1c8ddcc17f8e7d23633e3c4f050593779d57fbaf394f6fb0a5cbab6638",
+        "bytes": 150
+      },
+      {
+        "path": "packages/image/src/renderer/EquationCard.test.tsx",
+        "sha256": "71b9347923d99d04eabde3e41b0da9b90fc1c5b439dd5481926a4393443f177d",
+        "bytes": 3186
+      },
+      {
+        "path": "packages/image/src/renderer/EquationCard.tsx",
+        "sha256": "3c75176239f6534e668f2d056ad7559c2134bd224cac9630705e03693400c91f",
+        "bytes": 2121
+      },
+      {
+        "path": "packages/image/src/renderer/equationCardGeometry.ts",
+        "sha256": "8d8682157f101fc4b47c101a59389c509ae2df5206972a42f8456702febf900f",
+        "bytes": 3544
+      },
+      {
+        "path": "packages/image/src/renderer/equationCardRequest.ts",
+        "sha256": "f409e42177087b180225a08932b5579478c5ffe380a6b675b08bc3e175a448ad",
+        "bytes": 4514
+      }
+    ],
+    "status": "uncommitted exact successor; full gate running; no PR"
+  },
+  "all_eight_full_postimage_pins_verified": true,
+  "closures": [
+    {
+      "id": "SIXTEX-SEGMENT-SOURCE-BINDING-01",
+      "reason": "Closed layout enum derives canonical source spans/removal offsets from raw; validates full raw and derived texts, compares every supplied span/removal/order to canonical, returns only source-derived texts for painting. Whole, clauses and strict outer aligned-derivation mapping preserve source provenance; unsupported nested/group split fails. Controls cover altered offsets/token removal/reordering/empty segments and valid whole/aligned forms. No arbitrary replacement string is painted."
+    },
+    {
+      "id": "SIXTEX-REQUIRED-LABEL-FONT-01",
+      "reason": "Requested brand.labelFamily passes bounded family shape, exact family matching now selects normal400 declaration and refuses if none; explicit load and loaded status required for all matching label and KaTeX faces. No hardcoded Routed Gothic fallback. No actual font payload or metrics accessed."
+    },
+    {
+      "id": "SIXTEX-PAINT-CONTAINMENT-01",
+      "reason": "Positive finite width/height/rowHeight/fontSize; request/props dimensions equal before render. Pre-ready inspectEquationPaint checks transformed card against actual viewport, row text Range rectangles, SVG/border nontext math, label/text/mark. Existing renderer scales root and viewport together; actual getBoundingClientRect coordinates compared consistently. Only intrinsic math wrapper clips apply to nontext, card/root clips never conceal overflow. These DOM checks are bounded geometry, not a universal raster-ink proof."
+    }
+  ],
+  "saved_browser_evidence": {
+    "files": [
+      {
+        "path": "/Volumes/ZeoWorkCS/dt-brandedimage-maintainer/evidence/equation-browser-controls.json",
+        "bytes": 887,
+        "sha256": "c695571101d59dc8af7035af3bbdc638a2ec1933207b41480e5039e815b76099"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/dt-brandedimage-maintainer/evidence/equation-browser-controls-v4.log",
+        "bytes": 608,
+        "sha256": "90ef5b9d394f452e09cc44e59546c8ded718b43da6111b9913bc63fd5909b582"
+      }
+    ],
+    "results": {
+      "results": [
+        {
+          "name": "invalid-exact-tex",
+          "status": "PASS",
+          "refused": true
+        },
+        {
+          "name": "overflow-refusal",
+          "status": "PASS",
+          "refused": true
+        },
+        {
+          "name": "missing-label-family",
+          "status": "PASS",
+          "refused": true
+        },
+        {
+          "name": "request-dimension-mismatch",
+          "status": "PASS",
+          "refused": true
+        },
+        {
+          "name": "nontext-rule-overflow",
+          "status": "PASS",
+          "refused": true
+        },
+        {
+          "name": "label-overflow",
+          "status": "PASS",
+          "refused": true
+        },
+        {
+          "name": "undeclared-network",
+          "status": "PASS",
+          "refused": true
+        },
+        {
+          "name": "declared-font-hash-mismatch",
+          "status": "PASS",
+          "refused": true
+        }
+      ],
+      "limits": "Adversarial refusal checks, not source qualification or independent review"
+    },
+    "scope": "Eight owner-run expected-error results received; no independent browser replay, no actual images inspected; short log does not independently prove source head or every assertion implementation."
+  },
+  "qualification": {
+    "status": "Uncommitted exact candidate/full gate reported running; no terminal received, no whole ready PR exists in supplied request. Source closure only.",
+    "first_gate": "Owner reports first gate failed three added lint warnings, retained; helper split/source now distinct request/geometry modules, no suppression or relaxed rule in received diff.",
+    "pictures": "Author reports all12new r10 PNGs byte-identical to r7 with distinct inodes. Peer report only; not reviewer payload access or image/brand approval."
+  },
+  "method": "Inert frozen diff and eight full text postimages/pins, readiness/capture context, saved nonasset diagnostic JSON/log; no imports/tests/renderer/gate/provider/installation/payload inspection.",
+  "continuation": "Existing owner full terminal and coherent committed PR when ready; no duplicate job or Council round; same finding IDs."
+}

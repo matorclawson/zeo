@@ -1,0 +1,71 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / Runtime715 / Zeofetch50 same diagnostic pair",
+  "issued_at": "2026-11-03T02:53:02.072Z",
+  "repo": "matorclawson/zeoruntime",
+  "head": "9170e2f0d8e6919832e17ed6519961430284d0f9",
+  "tree": "9045e57913de80b8e5dbf4acd32746ceb31f795e",
+  "base": "b08f80071dc545361106a560ac88ff9294941432",
+  "disposition": "FINITE_SOURCE_CHANGES_REQUIRED; NOT_FINAL_PR_VERDICT",
+  "findings": [
+    {
+      "id": "RT-REFUSAL-TLS-NULL-WIRE-PARITY-01",
+      "severity": "MEDIUM",
+      "path": "internal/publicrssworker/refusal.go",
+      "line": 319,
+      "summary": "Consumer rejects legitimate Source TLS frames whose numeric code was suppressed",
+      "known_by": "Static read, not execution.",
+      "trigger": {
+        "schema": "zeofetch-public-refusal/v1",
+        "code": "tls-verify",
+        "held_reason": null,
+        "errno": null,
+        "tls_code": null
+      },
+      "failure": "Source c07a8f2 runtime_public_refusal sets code tls-verify for exact SSLCertVerificationError but leaves tls_code null when absent/non-int/not allowlisted; exact TLS error classes likewise emit code tls with null code. Source tests explicitly cover999999/True and unknown TLS number. Runtime case tls-verify/tls requires oneOf(pointer,...), which rejects nil, so snapshot emits unattributed/redacted instead of retained valid closed error category. Current wire parity test covers only enumerated non-null codes and misses this emitter output.",
+      "requested_fix": "Accept explicit null tls_code for tls/tls-verify (with other unused fields null) while still refusing non-null unallowlisted/invalid numbers, or agree an emitter change preserving a consistent closed contract. Add direct pair parity controls for Source unknown/absent/non-integer TLS codes and consumer retained category/null; retain rejection for999999/bool/string on wire.",
+      "source_reference": "rodriveracom/zeofetch c07a8f281650660d5dd20ab7c9f8dc3ce3576d80 runtime_public_refusal and test_public_refusal_envelope.py; independently reviewed current c07 delta after prior c02 full classifier read."
+    }
+  ],
+  "files": [
+    {
+      "path": ".release/public-rss-private-refusal-diagnostics.md",
+      "git_blob": "403e627486e23c7d4c4b3b612af8b25e0dde8614",
+      "bytes": 391,
+      "sha256": "5173577897fdc059ae8d51c882e630a248c975941792356b324acf2a32d317e3"
+    },
+    {
+      "path": "internal/publicrssworker/refusal.go",
+      "git_blob": "8576c49c08dce559b0de6a9a76a66e5478080f8c",
+      "bytes": 19232,
+      "sha256": "953b306d8c74115887d3b83c0f2dab0016084b159f2777f0d54ebcfcaae5b1d8"
+    },
+    {
+      "path": "internal/publicrssworker/refusal_test.go",
+      "git_blob": "f3f7d4f8d7a415884536fd0010052f039498be65",
+      "bytes": 7158,
+      "sha256": "820ffe0b30dc01752dd2093ce08a844fcf81527c9aa3a46d8767a272e9f5316b"
+    },
+    {
+      "path": "internal/publicrssworker/run.go",
+      "git_blob": "e5d9206f1bfc7848fcdfc1c0ad4949a36ee763a3",
+      "bytes": 10193,
+      "sha256": "e7fba0ea172c9eb14952a07521f990f2a4c37bf40656dbc32817cd160125386c"
+    },
+    {
+      "path": "internal/publicrssworker/testdata/refusal-source-wire.json",
+      "git_blob": "76f516adba727c3d7634ac50b67d07a201ecdb91",
+      "bytes": 11170,
+      "sha256": "0351baa3660544a91df83e088b0877862a6ce4eefd997f4770687afa789b1b87"
+    },
+    {
+      "path": "internal/publicrssworker/worker_test.go",
+      "git_blob": "5bff43e7d1b572a2db5c67481c097dc866f510f9",
+      "bytes": 16186,
+      "sha256": "e9dded8d63b7db94ad5d38734c4b9aa1758859c6d1ff92801c74f9c4023fac42"
+    }
+  ],
+  "verified": "Read all6filedelta/fullrefusal capture/parser and tests, surroundingrunPrepared/immutable named-return/defer/custody flow, unchanged authorityjson exactobject+ambiguouskey reader. Ring retains at most8KiBlogicalrawtail, hashes/counts entirestream, snapshots under mutex. Arbitrarystderr fullyredacted; only allowlisted normalizedframe/legacyliteral survives. Existingimmutable exclusive0600+sync retained, only errorpath gains privateartifact, success/admission/producerreturn/settlement/retry unaffected by diff. Strict5keys/singleLF<=512UTF8 and decoded field checks reject ambiguity/extra fields. Tests include credentials flood/fullstreamdigest, failedchildunknown state and0600artifact/no producerreturn.",
+  "wire_comparison": "Independently decoded fixture and current shared Sourcewire:245Held,core9DNS,105OSerrnoentries,TLSerror7,TLSverify18 allsemanticallyequal. Equality of numeric allowlists does not cover valid null TLS outputs; finding addresses that gap.",
+  "qualification": "Owner reports native race PASS5.250s and exactfull verify+verify-publish running. No original race/fullterminal evidence independentlyreceived here, no new gate/retry requested, no PR/finalapproval yet.",
+  "operational_limits": "No inference about historical9b22 cause from copiedjournal fixture. No actualproviderfetch/Sourcejob/settlement/admission granted or performed. Reviewer made only static read/hash/JSON operations; no candidatecode/test/ASThelper/gate/nativeprocess/installer/key/sign/merge/lifecycleactions."
+}

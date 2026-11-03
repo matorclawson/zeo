@@ -1,0 +1,234 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / Agenda01rev18 same F1 bounded pump receipt increment",
+  "issued_at": "2026-11-02T04:44:24.521838+00:00",
+  "state": "SCOPED_SOURCE_AND_NATIVE_QUALIFICATION_AGREE_NOT_ACTIVATION",
+  "head": "d36fe9ad2371d8659d4d50276d204e36b805d541",
+  "tree": "22a7596595a360215b9d6ccda36e31cfdacc1093",
+  "base": "d73c3d923a936ff81c67ade25c27780cb8940da2",
+  "method": "Full exact4path production/test delta read with Store/receipt/cancellation context; all4 official complete Git blobs match. Native originals/artifacts verified read-only, no candidate import/execution/gate/provider/install/sign/merge.",
+  "findings": [],
+  "source_assessment": [
+    "FlushPending holds Reminders mutex, bounded1..256 attempts and typed outcomes, re-reads guarded current row/principal/intent before each current gateway call, never holds Store lock through gateway. Cursor denotes scan fairness, not receipt durability.",
+    "One existing Store update validates original intent/digest/receipt/schedule identity and atomically applies outcomes or refuses whole group; newer terminal wins, exact cancellation transition retained, other concurrent changes conflict. Failure outcomes durablyUNKNOWN and joined underlying errors/ErrDurabilityUnknown remain visible.",
+    "Unchanged REGISTERED polling is checked under Store lock and preserves legacy plan-replay compaction. PublicReconcile remains one-row transaction; no new schema/public API/deadline/gatewaygrant.",
+    "Collected outcomes are committed on deadline exit and ctx.Err checked after commit, preventing timely-success report after expired commit. Pre-rename/directory-sync errors retain existing durability fencing.",
+    "Complete688line tests read: atomicrevision/currentauthority, publicgranularity, partialfailures/reopen, per-callcustodyfence, cancellation/newterminal/conflict/schedule/missing/duplicate, commitfaults/quota/cursor/legacycompaction/deadline, nativecrashbuild/helper/reopen. No new mutation suite claimed beyond existing45."
+  ],
+  "pins": {
+    "source": [
+      {
+        "path": "internal/agenda/reminder_batch_test.go",
+        "bytes": 22189,
+        "sha256": "45115b141f9333d129e434d39dec620df47962dfab636200978b67bac8f15ce4",
+        "official_equal": true
+      },
+      {
+        "path": "internal/agenda/reminder_outbox.go",
+        "bytes": 2116,
+        "sha256": "3c6abbe1b72023e27651c7843d1b58a8c3493d80fe9ccb2016940407f662c8b5",
+        "official_equal": true
+      },
+      {
+        "path": "internal/agenda/reminders.go",
+        "bytes": 10970,
+        "sha256": "47ce19c0ebf51c3819546b2c1da6dbd79b1e2b7b086df9e521e9c9e75d426a05",
+        "official_equal": true
+      },
+      {
+        "path": "internal/agenda/store.go",
+        "bytes": 22894,
+        "sha256": "92f131f4b4541d5186198731fb655ec6fc17aafd264f0572ee251267bf898493",
+        "official_equal": true
+      }
+    ],
+    "published": [
+      {
+        "published": "BATCH-QUALIFICATION-D36.json",
+        "bytes": 8034,
+        "sha256": "c3fc154ef272fd227a6662ea02085206ffdb59a0ba7b0c03c9c5a0c7e0ba18c7",
+        "local_equal": true
+      },
+      {
+        "published": "BATCH-FULL-ORIGINAL-RETURN.json",
+        "bytes": 1052,
+        "sha256": "7c325ed98c0aaa550647f341d3927ca8c99e790bd18fba08fdd6af1c0d398540",
+        "local_equal": true
+      },
+      {
+        "published": "BATCH-FULL-SLOT-RELEASE.json",
+        "bytes": 1068,
+        "sha256": "b70dae73c21c4584d0f358bfeaf35edcfc91278b5218ee346a73fc0ea25db272",
+        "local_equal": true
+      },
+      {
+        "published": "BATCH-FULL-gate.log",
+        "bytes": 67026,
+        "sha256": "7c579d9eff294ee389d86572945dd9d497b157bf9de1b233befda9b134450099",
+        "local_equal": true
+      },
+      {
+        "published": "BATCH-PROBE-F1-EXPLORATION.json",
+        "bytes": 105140,
+        "sha256": "1b19fd8e36617518995703a4510e535fbe03d2b41553fd8fdfbcb71ad8cd3b83",
+        "local_equal": true
+      },
+      {
+        "published": "BATCH-PROBE-ORIGINAL-RETURN.json",
+        "bytes": 1076,
+        "sha256": "40114bbb9794194c82d94ee923b3a00f17d77d736dae0e24c5a72927c56d2264",
+        "local_equal": true
+      },
+      {
+        "published": "BATCH-PROBE-SLOT-RELEASE.json",
+        "bytes": 1064,
+        "sha256": "2eadf0518f06fcc5a6c719eef881df70e951190e9fecb3a0faab370da24ffa8a",
+        "local_equal": true
+      },
+      {
+        "published": "BATCH-PROBE-gate.log",
+        "bytes": 128688,
+        "sha256": "e7189844f18b8b2c491992de8815f56095e680fad9d225967538900ad9dea7a7",
+        "local_equal": true
+      }
+    ],
+    "capsule_members_equal": 20
+  },
+  "qualification": {
+    "state": "EXACT_D36_OWNING_FULL_PASS",
+    "published_commit": "648a77e0a8a89f374a3822e2911c1aca2f555c20",
+    "focused_seconds": 9.301,
+    "race_packages": [
+      "ok  \tgithub.com/rodriveracom/zeoagenda/acceptance\t131.069s",
+      "ok  \tgithub.com/rodriveracom/zeoagenda/internal/agenda\t82.283s",
+      "ok  \tgithub.com/rodriveracom/zeoagenda/internal/app\t1.678s"
+    ],
+    "raw_bytes": 67026,
+    "raw_sha256": "7c579d9eff294ee389d86572945dd9d497b157bf9de1b233befda9b134450099",
+    "capsule_bytes": 10766881,
+    "capsule_sha256": "fa768ef2b21a5dd42842257bdb32444133780ec55dbaa3b6d3e9322635c57023",
+    "capsule_members_equal": 20,
+    "mutants": "Raw45 distinct KILLED names equal qualification list; existing controls, not45 newly authored batch-specific mutants.",
+    "binaries": "Both returned CLI size/SHA independently match saved exactd36 clean build_info; not executed by reviewer.",
+    "bundle": {
+      "bytes": 278105,
+      "sha256": "13c93a45a4719e39eaa8f1a61aa5b85cc824456edb60a9080c1cf218b1ef7fc8",
+      "ref": "refs/heads/zeoagenda-maintainer/native-pump-batch-r3-20261102"
+    },
+    "receipt": {
+      "start": "2026-11-02T04:23:00Z",
+      "deadline": "2026-11-02T04:53:00Z",
+      "stop_at": "2026-11-02T04:52:20Z",
+      "limits": {
+        "rss_mib": 4096,
+        "log_bytes": 16777216,
+        "disk_mib": 1048576,
+        "cache_growth_mib": 1048576
+      },
+      "peak": {
+        "rss_mib": 3228,
+        "log_bytes": 66954,
+        "disk_mib": 472,
+        "cache_growth_mib": 427
+      },
+      "reason": "",
+      "gate_exit": 0,
+      "drain": "clean",
+      "cleanup": "tmp removed",
+      "archive": "written",
+      "final_exit": 0,
+      "past_deadline": false,
+      "end": "2026-11-02T04:30:18Z"
+    },
+    "release": "Saved once-release original/watchdog/launcher/PG absent beforeE; no liveprocessclaim.",
+    "crash": "Saved controls fixture0/actualnativechild41/reopen0 match returned CRASH-SEQUENCE-RESULT.json. Same3durable originals remainPENDING before replay and REGISTERED after; synthetic deduplicated gateway, no live effects. Crashhelperbinary hash is native recorded provenance only: helper itself not returned in capsule.",
+    "prior_attempts": "R1/R2 original launcher/gate1/watchdog0 independently read; preserved failures and preliminary probe not promoted to this exact qualification.",
+    "timeout_boundary": "Standing authorized3x package6m/mutant150s/outer180s. Actualacceptance131.069s is NOT strict2mPASS. Schedulerpolicy reconciliation remains prerequisite to requested newreadyPR."
+  },
+  "observations": {
+    "cases": [
+      {
+        "initial_state": "PENDING",
+        "state_bytes": 101557968,
+        "owners": 51,
+        "todos": 510,
+        "reminders": 64,
+        "read_count": 16,
+        "read_worst_seconds": 0.0035848617553710938,
+        "write_status": 201,
+        "write_seconds": 1.0159199237823486,
+        "unique_gateway_rows": 64,
+        "repeat_calls": 64,
+        "pump_timeouts": 0,
+        "registration_backlog_rows": 0,
+        "RSS_sample_gaps": [
+          {
+            "epoch": 1793593519.139261,
+            "error": "RSS unavailable"
+          }
+        ],
+        "kernel_daemon_runner_peak_bytes": 733102080,
+        "durable_exact_unchanged_flags_verified": true,
+        "L1_missing_key_helper_exit0_observed": true,
+        "L1_same201guard_rejects_durablefalse": true,
+        "L1_negative_state_hash_unchanged": true,
+        "service_fit": false
+      },
+      {
+        "initial_state": "REGISTERED",
+        "state_bytes": 101577936,
+        "owners": 51,
+        "todos": 510,
+        "reminders": 64,
+        "read_count": 16,
+        "read_worst_seconds": 0.001827239990234375,
+        "write_status": 201,
+        "write_seconds": 0.9258191585540771,
+        "unique_gateway_rows": 64,
+        "repeat_calls": 64,
+        "pump_timeouts": 0,
+        "registration_backlog_rows": 0,
+        "RSS_sample_gaps": [
+          {
+            "epoch": 1793593537.490856,
+            "error": "RSS unavailable"
+          }
+        ],
+        "kernel_daemon_runner_peak_bytes": 606306304,
+        "durable_exact_unchanged_flags_verified": true,
+        "L1_missing_key_helper_exit0_observed": true,
+        "L1_same201guard_rejects_durablefalse": true,
+        "L1_negative_state_hash_unchanged": true,
+        "service_fit": false
+      }
+    ],
+    "positive_guard": "Actual201 write calls require_recorded_201 with exact original request id and durable/exact/unchanged flags. Same guard rejects genuine missing-key/helperexit0 observation with counterfactual201 in bothcases; statehash unchanged. Helper alone still returns0/durablefalse by design; driverguard is the closed measurement gap.",
+    "scope": "Two separate highsize synthetic cases/16parallel fit-writer todo.list requests each, syntheticgateway. REGISTERED64repeat calls are continuing polling load, not terminal completion. Source helpers unchanged; no mixed51owner/endpoint/SLA generalization.",
+    "probe_receipt": {
+      "start": "2026-11-02T04:24:42Z",
+      "deadline": "2026-11-02T04:54:41Z",
+      "stop_at": "2026-11-02T04:54:01Z",
+      "limits": {
+        "rss_mib": 4096,
+        "log_bytes": 16777216,
+        "disk_mib": 1048576,
+        "cache_growth_mib": 1048576
+      },
+      "peak": {
+        "rss_mib": 810,
+        "log_bytes": 86645,
+        "disk_mib": 159,
+        "cache_growth_mib": 0
+      },
+      "reason": "",
+      "gate_exit": 0,
+      "drain": "clean",
+      "cleanup": "tmp removed",
+      "archive": "written",
+      "final_exit": 0,
+      "past_deadline": false,
+      "end": "2026-11-02T04:25:41Z"
+    },
+    "RSS": "One unavailable sampler interval percase retained; kernelhighwater reported for dedicated daemon+testframework, not a grant or wholehost/processmodel.",
+    "not_proved": "Real Runtime/Root host currentgateway cost, adoptedhostprofile/currentwire/current-main archive composition/fullN2/activation."
+  }
+}

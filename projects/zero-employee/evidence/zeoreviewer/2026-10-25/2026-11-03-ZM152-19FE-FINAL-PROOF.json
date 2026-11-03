@@ -1,0 +1,167 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeomessenger-SOW-28",
+  "issued_at": "2026-11-03T05:10:11.076Z",
+  "scope": "Whole ordinary PR152 review: all 15 changed files and relevant existing store, digest, authentication and waker context.",
+  "head": "19fe8d3de3d2e8189926dcf20d80304b760a6fbf",
+  "tree": "9061d3cece8c75be06fe1ff70655de8474c37c74",
+  "base": "ef2a1dc80a2cbae1e9900cbf0f93eaed783b881a",
+  "verdict": "approve",
+  "findings": [
+    {
+      "id": "ZM152-EARLIER-FAILURE-CAUSE-OVERCLAIM-01",
+      "severity": "LOW",
+      "path": "PR body: Run history",
+      "summary": "Earlier timing failures are called test faults caused by load without causal isolation in the supplied current gate evidence.",
+      "known_by": "The body says the failures were on timing tests under load and states they are test faults rather than product faults. The current exact-head passing run establishes current qualification; it does not establish the exclusive cause of older failures.",
+      "failure": "The run history overstates the demonstrated causal conclusion. This does not invalidate the current exact-head passing gate.",
+      "requested_fix": "In a PR-body clarification, retain each original failed/timed-out result and describe load as a suspected contributor unless separate causal evidence is supplied. No source push or new gate is requested for this LOW."
+    }
+  ],
+  "verified": [
+    "GitHub API exact head, base, merge parents and tree independently read. Main ef2a1dc8 is a direct parent. Nondraft PR. Repository AGENTS.md and CONTRIBUTING.md read.",
+    "Attention backfill and transactional insert/delete/update projections preserve separate unread and owed counts. Pending preview reads metadata only; bounded entries and serialized response. Authentication precedes ETag handling; foreign-seat validators differ; store failures return 503. No read or answer side effect.",
+    "Reliable Open alone installs attention projection, preserving OpenMirror split. Existing owns/Final contract excludes p2 and final replies from pending while priority 0/1 final replies still contribute unread.",
+    "Pre-queue rollout identity/size recognizes coarse-mtime append progress. Replacement/truncation remains UNKNOWN; oldest unresolved wake retains its snapshot and clock.",
+    "Regression tests cover hidden requests, p2/activity stability, read versus owed, replay, task-link changes, rollback/restart, backfill, recipient move, prune, HTTP authentication/conditional/error paths and equal-mtime append. Five attention mutants use shared named-test assertion classifier and verified unmutated baselines.",
+    "Full int3j gate log independently read: lint/vet/race Go tests, all 73 suites passed, check all gates passed, exact HEAD_AFTER, DIRTY no, EXIT 0. Hermetic live-mailbox protection explicitly skipped because host has no live mailbox; not credited as exercised."
+  ],
+  "gate": {
+    "receipt": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/gate-finite-20261028/19fe8d3de3d2e8189926dcf20d80304b760a6fbf/RECEIPT.json",
+    "start": "2026-11-03T03:52:52Z",
+    "end": "2026-11-03T04:44:38Z",
+    "deadline": "2026-11-03T05:52:48Z",
+    "stop_at": "2026-11-03T05:47:18Z",
+    "limits": {
+      "rss_mib": 12288,
+      "log_bytes": 1048576,
+      "disk_mib": 1024,
+      "cache_growth_mib": 2048
+    },
+    "peak": {
+      "rss_mib": 4115,
+      "log_bytes": 3196,
+      "disk_mib": 121,
+      "cache_growth_mib": 53
+    },
+    "reason": "",
+    "gate_exit": 0,
+    "drain": "clean",
+    "cleanup": "tmp removed",
+    "archive": "written",
+    "final_exit": 0,
+    "past_deadline": false,
+    "checks": {
+      "launcher_final_exit_0": true,
+      "gate_exit_0": true,
+      "drain_clean": true,
+      "cleanup_tmp_removed": true,
+      "launcher_done_present": true,
+      "watchdog_not_fired": true,
+      "not_past_deadline": true,
+      "archive_written": true,
+      "log_head_after_equals_sha": true,
+      "log_dirty_no": true,
+      "log_exit_0": true,
+      "gate_log_within_cap": true,
+      "evidence_present": true,
+      "log_all_gates_passed": true
+    },
+    "files": {
+      "launcher-receipt.json": {
+        "bytes": 492,
+        "sha256": "fb82372b57b7d577b4ec6c0e974c2e0215723c7443d01ec656e6af87d257de6a"
+      },
+      "evidence.tgz": {
+        "bytes": 1909,
+        "sha256": "32a71b379554518aa9ad1cab6168531ff48adfa311f8f58112df887dc525f215"
+      },
+      "gate.log": {
+        "bytes": 3653,
+        "sha256": "a4caeb026c8a974a29514b3246a97932da62141ec575b66b35ab6e6a1dbe1e16"
+      }
+    },
+    "archive_readback": "gate.log member exactly equals standalone gate.log. Archived launcher receipt differs only in archive field empty versus final written; archive creation precedes that final receipt update."
+  },
+  "limitations": [
+    "No candidate execution, new gate, live mailbox/daemon/probe, stage, install, signing or lifecycle action by reviewer.",
+    "Earlier failed/timed-out runs remain failures; current pass is not causal proof of why they failed.",
+    "No deployed savings or in-use v2/Runtime integration qualification. Mirror serve/v2 owner packet remains separate; Mini remote-client scope and waker/plists/PATH holds are retained."
+  ],
+  "source_artifacts": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "2e9970be6f4dd2426280415a93f1d4d33b2701fb2e9f4409a879f8726ac88daf",
+      "bytes": 6937
+    },
+    {
+      "path": "README.md",
+      "sha256": "1be6c33bbf6b907716e95e610c234ecb5207b9281a39b86358ab5c2471c9c66a",
+      "bytes": 61404
+    },
+    {
+      "path": "cmd/zmsg-codex-wake/coalesce.go",
+      "sha256": "d0c8a2dce0b37c2346f5373abaf40774cfb5be6a937e66b8552e852619da5b84",
+      "bytes": 5240
+    },
+    {
+      "path": "cmd/zmsg-codex-wake/main.go",
+      "sha256": "7803ed9de52ee5db32ac2dfae7b70c324ef95a6506d2c9afac47e18d08f1f1fa",
+      "bytes": 34971
+    },
+    {
+      "path": "cmd/zmsg-codex-wake/stall.go",
+      "sha256": "a874b2fabadb263b1f0ffeb2402af070adead5bee628009e61c5858a924396cb",
+      "bytes": 8276
+    },
+    {
+      "path": "cmd/zmsg-codex-wake/stall_test.go",
+      "sha256": "472921d9df47099d962d2cd45645511cfd97bbf81688af37514f0b3e9e0d3425",
+      "bytes": 20787
+    },
+    {
+      "path": "docs/token-efficiency-20261031.md",
+      "sha256": "8995606db148ac39b8e1efcea792e4b538c535c77d159e2a882ceb25bf8baea3",
+      "bytes": 16229
+    },
+    {
+      "path": "internal/deliverystore/attention.go",
+      "sha256": "a6561e5169c19ef3c23fbf24d15999ed8fdcad023e122af49f92ec1b20b52e1e",
+      "bytes": 5215
+    },
+    {
+      "path": "internal/deliverystore/attention_test.go",
+      "sha256": "79e78769e0affec49ad4f0a3b424c70330654d270b78ffc22bea96a6d92e26ff",
+      "bytes": 4433
+    },
+    {
+      "path": "internal/deliverystore/store.go",
+      "sha256": "e201d71b137a0334a62343d68df73e59f09c55bc5b6b099dfb536146bb66bbba",
+      "bytes": 24572
+    },
+    {
+      "path": "internal/deliverysvc/attention.go",
+      "sha256": "dabd97e8d9363d21feeed174655fc026c0bfe89c8719773c2ca55b59fec99b55",
+      "bytes": 1401
+    },
+    {
+      "path": "internal/deliverysvc/attention_test.go",
+      "sha256": "9fed91ff4fd4dee153df6893fcf0965b4adf8bcf2db516d52c9ade64f341f119",
+      "bytes": 2640
+    },
+    {
+      "path": "internal/deliverysvc/service.go",
+      "sha256": "28bbbb9760a955b4bf2597ac93291142b1af4d5b9332624df8db418d0dfa6878",
+      "bytes": 16981
+    },
+    {
+      "path": "tests/attention-mutants.py",
+      "sha256": "6055c13f92a9faf442f8377cdf5f8d86ddfb1bae3e59132381b59b0c742614ad",
+      "bytes": 2922
+    },
+    {
+      "path": "tests/delivery-mutants-v1.sh",
+      "sha256": "9dca87bb795776dde89e697034498c321daf1ccb4d67ff58f1861263b3a03267",
+      "bytes": 967
+    }
+  ]
+}

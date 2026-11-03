@@ -1,0 +1,75 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "subject_sow": "zeocore-SOW-54",
+  "issued_at": "2026-11-03T18:19:36.154Z",
+  "kind": "finite_reclaim_tool_review",
+  "verdict": "request_changes",
+  "scope": "Own previous gate folders only; static source/design review, not execution or cleanup authority.",
+  "reviewed_binding": "Current reclaim-block SHA256cf5c0ee1cbc97376aa550adbd05faa4316258e298cb090eb4f01de9fe4373c47 is embedded byte-equal in react7/entry-react.sh SHA256def0c1c0012ecb6a0b5b01c67fd24e6c18a51506d5cf56c207486a547df5ddcb. README oldreact6 comparison refers to priorb61d; review findings apply currentdef0.",
+  "findings": [
+    {
+      "id": "CORE-RECLAIM-LSOF-FAILOPEN-01",
+      "severity": "HIGH",
+      "path": "/Volumes/ZeoWorkCS/zeocore/gate-s1/reclaim/reclaim-block.sh",
+      "line": 69,
+      "text": "LSRC rejects only124/125 and otherwise relies on nonempty BOUND_OUT. A killed/failed lsof returning137 (or another unexpected status) before emitting bytes leaves RECLAIM=check and reaches chmod/rm. This is deletion without a successful open-file census.",
+      "requested_fix": "Explicitly distinguish the supported no-open outcome from all other failure/signal statuses; fail closed for unexpected status even with empty output. Preserve diagnostics/traversal-failure handling. Add a throwaway/stub negative case for nonstandard nonzero status with empty output, asserting neither chmod nor rm dispatch."
+    },
+    {
+      "id": "CORE-RECLAIM-CHMOD-FAILOPEN-01",
+      "severity": "MEDIUM",
+      "path": "/Volumes/ZeoWorkCS/zeocore/gate-s1/reclaim/reclaim-block.sh",
+      "line": 77,
+      "text": "Only chmod timeout124/125 stops. A completed chmod failure such as1/EPERM still dispatches rm -rf, which can partially remove other writable entries despite the claimed failed-check-removes-nothing contract.",
+      "requested_fix": "Require chmod rc0 before rm dispatch; log refusal/retain resumable marker on any ordinary failure. Add a chmod1 negative control that proves rm is not called."
+    },
+    {
+      "id": "CORE-RECLAIM-RESUME-PGID-BYPASS-01",
+      "severity": "MEDIUM",
+      "path": "/Volumes/ZeoWorkCS/zeocore/gate-s1/reclaim/reclaim-block.sh",
+      "line": 58,
+      "text": "The prior PGID parse and ps census are conditional on RESUME=0. Marker resume does not repeat this process-group check even though README says same process checks. Command-name and open-file scans are not equivalent to proving the recorded previous group absent; a member can have neutral argv and no open handle under PREV.",
+      "requested_fix": "Persist the previous PGID/custody identity in durable resume metadata before removal, and repeat the absence check on every resume. If partial deletion loses required identity, refuse pending owner reconciliation. Add marker-resume plus alive prior group with neutral argv/no PREV handles negative control."
+    }
+  ],
+  "positive": "Exact own slot parent/runid/current-folder exclusion, previous-symlink refusal, normal evidencehash comparison/drain/PGID absence, durable pre-delete marker and timeout no_start are useful controls. They do not resolve the identified paths.",
+  "evidence_limits": "README reports realrm throwaway and interrupted-resume tests plus26s clone timing. Harness sources read, but no raw terminal receipts or new test execution by reviewer. No actual gate folder used or deleted here. No launcher execution, chmod, rm, process census, lsof or native commands run by reviewer; process behavior inferred from static control flow and bounded wait-status propagation.",
+  "continuation": "Do not interpret acknowledged/read as acceptance: currentdef0 not reviewapproved. Return amended exactblock/entry hashes and targeted saved negativecontrols in same case; no broadnewgate/retest programme requested. Operator/Architect deletion scope not expanded.",
+  "evidence": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeocore/handoff/gate-folder-lifecycle-design-20261101/DESIGN.md",
+      "bytes": 2102,
+      "sha256": "939ace221c398d3730ee25b3bcfee4996995c333974a6187d1827d72b0219bd8"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeocore/handoff/gate-folder-lifecycle-design-20261101/DESIGN-v2.md",
+      "bytes": 3031,
+      "sha256": "9cbc8b93358982aa5ba1971e90d9b5d0373327c98f93a171a0aa1a56ecc048d9"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeocore/gate-s1/reclaim/README.md",
+      "bytes": 3979,
+      "sha256": "72a3a5af9cbbe76ae9fb18d109346accfdab0362415a638df6a86432e7273cb8"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeocore/gate-s1/reclaim/reclaim-block.sh",
+      "bytes": 4772,
+      "sha256": "cf5c0ee1cbc97376aa550adbd05faa4316258e298cb090eb4f01de9fe4373c47"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeocore/gate-s1/reclaim/add-reclaim.py",
+      "bytes": 754,
+      "sha256": "77dc09b4dc4d34b8c89fc214c903f5a1c051aa358bb3abe6bab848f8de472405"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeocore/gate-s1/reclaim/harness4.sh",
+      "bytes": 7316,
+      "sha256": "b91d8803dad88f28341cba79848a4c5f0f138ed6cc9dc919f2feb03a482e057a"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeocore/gate-s1/react7/entry-react.sh",
+      "bytes": 26493,
+      "sha256": "def0c1c0012ecb6a0b5b01c67fd24e6c18a51506d5cf56c207486a547df5ddcb"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/tools-zeroemployeeorg",
+  "repo_id": 1442000132,
+  "pr": 1,
+  "head": "5cf04cfbf0d2f806834ed9807fefd2a0793c31d0",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "id": "OPS1-DROPPED-FIXTURE-PATHS-01",
+      "severity": "medium",
+      "basis": "read",
+      "path": "zeoconnect-ops/media-sink/test-rig-appjournal-v2/run_rig.sh",
+      "line": 8,
+      "text": "Deduplication removes paths still required by retained harnesses. This runner copies $RIG/bin/* and $RIG/mkstate.py, but its hcloud/sftp shims and mkstate.py were removed as duplicates; only bin/sftp.py remains. With set -u rather than fail-fast, missing copies do not stop the runner, and PATH=$D/bin:$PATH can resolve real hcloud/sftp instead of the promised fake commands. Restore required duplicate paths byte-for-byte (preserving their modes), or supply a reviewed fail-closed dependency materialization before any harness invocation. Listing an equivalent blob elsewhere does not preserve path-based behavior.",
+      "evidence": "Exact target tree at5cf04cf plus DUPLICATES-DROPPED.txt entries for appjournal-v2/bin/hcloud, bin/sftp and mkstate.py; runner lines8-9,21,25. All dropped blobs equal their retained counterpart, so restoring their original locations needs no script-content change.",
+      "regression": "Every retained harness local dependency exists at its expected path before invocation; missing fake commands cannot fall through to ambient production tools. Keep excluded tailnet files excluded and label any intentionally incomplete historical fixture accordingly."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-02T17:53:09.048138+00:00"
+}

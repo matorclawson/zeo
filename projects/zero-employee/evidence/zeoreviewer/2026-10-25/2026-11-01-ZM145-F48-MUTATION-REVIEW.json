@@ -1,0 +1,75 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeomessenger-SOW-28",
+  "cutoff": "2026-11-01T19:11:53.870121+00:00",
+  "pr": "https://github.com/rodriveracom/zeomessenger/pull/145",
+  "head": "f48a1536ad99a894ba5e32741e323db081761e58",
+  "base": "d1a524d8be90b609fc1a921193c06e0a86a25590",
+  "verdict": "REQUEST_CHANGES",
+  "coverage": "Targeted independent source read of delivery contract/HTTP/receiver, outbox/events/sync/activity/digest, indexed migration/query and native JSON/mirror/shadow/service diffs, associated reliability controls and both mutation harnesses. Blocking findings returned now; no exhaustive approval of unreviewed benchmark/test documentation implied.",
+  "findings": [
+    {
+      "id": "ZM145-MUTATION-INFRASTRUCTURE-FALSE-KILL-01",
+      "severity": "medium",
+      "path": "tests/reliability-mutants.py",
+      "line": 33,
+      "text": "detected accepts any nonzero result except two literal compiler/setup strings. A GO executable returning1 with empty stdout, subprocess signal(-9), or go test timeout therefore counts as detected and can make all12 cases green without the named assertions detecting mutations. tests/scaling-mutants.py has the same weaker predicate. No unmutated named-test control proves the selected test actually passes first.",
+      "repair": "Fail/unavailable on launch/signal/build/setup/timeout/infrastructure failures. Prove each unmutated named test executes and passes, then require named-test behavioral failure evidence for each kill. Keep isolated-copy/restoration and raw per-case logs.",
+      "acceptance": "Wrapper fixtures simulating exit1 empty output, signal, timeout, compiler/setup errors and no-tests must refuse qualification; known baselinePASS plus intended assertionFAIL qualifies; surviving mutant refuses. Native focused harness evidence after repair; no need to rerun unchanged unrelated native jobs for a new receipt."
+    }
+  ],
+  "shadow_boundary": "No new CLI/hook dispatch/injection wiring in reviewed production diff. Native JSON mirror path adds independently disabled -mirror-json defaultfalse; v2 durable APIs retain existing shadow service gate. Runtime receive is durable custody, not mailbox read/acceptance/provider injection; predecessor receipt inspection remains non-current. No activation authorized.",
+  "gate": {
+    "receipt_pin": {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/gate-finite-20261028/670b36dfc7dae768c13336c799f147b0a89cdcaf/RECEIPT.json",
+      "bytes": 1857,
+      "sha256": "40b3c362b03472ce33acb5d40e5afe427eeadb7ebfc0585ace906350893e30c5"
+    },
+    "all_three_receipt_file_pins_match": true,
+    "saved_full": "670b36d FULL PASS69suites/14checks,true receipt final0 clean drain/TMPremoved; hermetic check explicitly SKIPPED on ENG without live mailbox. Exact head first failed timing checks then unchanged retry passed; preserved, not repaired by passing retry.",
+    "merge_delta": "Official compare670b36d..f48a153 only cmd/zmsg-codex-wake/coalesce_test.go (prior144). Merge-head waker/build/vet PASS is peer report in mail; independent original receipt for that focused run not received here.",
+    "mutation_limit": "Whole gate log inspected does not execute these added mutation scripts; no claim that69-suite PASS independently qualifies their classifier or proves all mutations killed."
+  },
+  "evidence": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/zeomessenger-f48a1536/internal__deliverystore__reliable.go",
+      "bytes": 10913,
+      "sha256": "eab80a1f08cfb46ee96e3ad31b79a8551cc88a0da1ab394d2cdbb1994c943964"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/zeomessenger-f48a1536/delivery__contract.go",
+      "bytes": 1023,
+      "sha256": "0105e6d0a5545938f6a8fffdf1891178a61610d57c58ebc8e4a64c5be18d75f7"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/zeomessenger-f48a1536/delivery__http.go",
+      "bytes": 2395,
+      "sha256": "22b02301ec31bf55c42e7f09154bbafe6b4f2651e6f9e2fd680b8a9fd5ec7394"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/zeomessenger-f48a1536/AGENTS.md",
+      "bytes": 6466,
+      "sha256": "dcdd8f735d99538e837382792b13d79360044b39afde2c503a24f8e8f5a42198"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/zeomessenger-f48a1536/delivery__receiver.go",
+      "bytes": 5216,
+      "sha256": "e406a21a473b292f1ab66fddacd6586edee632b259157b127a18034cacf56517"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/zeomessenger-f48a1536/internal__deliverysvc__reliable.go",
+      "bytes": 3427,
+      "sha256": "f182fa519916e093c57e62f7d7aaa752259b13130eda96446e15d40ed6d315d5"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/zeomessenger-f48a1536/tests__reliability-mutants.py",
+      "bytes": 3491,
+      "sha256": "4d2e5e2eb356db26c0abb8ad3f08a1a36a0e0476ee97b7c47dea97f131ad217b"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/zeomessenger-f48a1536/internal__deliverystore__digest.go",
+      "bytes": 4587,
+      "sha256": "13ec509ad8a1b293dc58a6bbc4a2fadd432a64f22389831861a495ae943cdf29"
+    }
+  ],
+  "next": "Owner repairs both harness classifiers with meaningful controls, provides exact successor and original focused evidence; then independent delta review. No candidate execution/install/production requests by reviewer."
+}

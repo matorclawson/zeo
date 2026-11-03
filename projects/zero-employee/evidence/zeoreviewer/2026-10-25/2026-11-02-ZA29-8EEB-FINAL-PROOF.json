@@ -1,0 +1,60 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeoarchitect-SOW-16 PR29",
+  "issued_at": "2026-11-02T04:40:06.549927Z",
+  "head": "8eebe4556ac4ee97712592b65e3d1937894d5663",
+  "tree": "d898dc2bebae4c60db44f6323ed66e83a19c6f35",
+  "base": "b2b6d784900b336e5c633ac2c62654eaa9695c4f",
+  "reviewed_delta_from": "ffd8f34e40562e73161a82513901fa2bd3959f0e",
+  "state": "REQUEST_CHANGES_NEW_SOCKET_TYPE_GAP",
+  "method": "Full named4path cmd/test/mutation delta and relevant scan/delete coverage context read; all4 official postimages match. No candidate import/build/test/gate/audit/delete/sign/merge.",
+  "old_finding": {
+    "id": "ZA29-GIT-CONTENT-NESTED-COVERAGE-01",
+    "state": "CLOSED_SOURCE_CURRENT_QUALIFICATION_PENDING",
+    "reason": "objects/info is recursively walked, pack/loose/ref/reflog/worktree/rrcache names mostly type/shape-checked, old objects/info-note and allowed-pack-looking directories now unique; source tests include delete refusal/nestedrepo and maintenance positives."
+  },
+  "maintenance": {
+    "state": "SOURCE_AGREE_QUALIFICATION_PENDING",
+    "review": "Every production Git subprocess funnels gitIn; per-command maintenance.auto=false/gc.auto=0 and detach overrides prevent the reported autoGC/maintenance path, fetch.writeCommitGraph=false avoids optional write. Source regression plants staleworktree+danglingcommit and requires survival across2audits; combinedremoval mutation targets both. These settings do not claim zero filesystem writes: audit fetch still updates dedicated audit refs/FETCH_HEAD by existing design. No nativepositive/negative run independently verified."
+  },
+  "findings": [
+    {
+      "id": "ZA29-FSMONITOR-SOCKET-TYPE-COVERAGE-01",
+      "severity": "HIGH",
+      "path": "cmd/zeoaudit/main.go",
+      "line": 1721,
+      "problem": "gitAllowedKind accepts fsmonitor--daemon.ipc unconditionally with descend=false, without checking regular/directory/socket type. A directory at this name is considered Git-owned and never traversed.",
+      "static_counterexample": ".git/fsmonitor--daemon.ipc/sole-copy.txt (or a nested repository) in an otherwise pushed clean outer repo. gitContent receives dir=true, returns ok=true/descend=false; generic files pass skips repository subtree, size counts but is not uniqueness coverage. No audit/delete executed.",
+      "impact": "Unique payload beneath allowed-looking socket name is omitted from uniqueness report; deletion can discard it despite the closed type-and-place promise. This is the same data-loss class as the earlier pack-directory issue.",
+      "test_gap": "TestZ20WhatGitWritesIsNotStray fsmonitor socket case calls write(..., \"\") and creates a regular file, not an AF_UNIX socket. Existing wrong-type table omits this name.",
+      "repair": "Accept this name only for an actual socket (pass entry mode or check it before generic name allowance); refuse regular files/directories/other types. Add owned real socket positive plus regularfile/directory/nestedrepo negatives requiring named unique finding, NOT_DELETABLE and delete refusal/folder retained."
+    }
+  ],
+  "mutation_review": "Part7/8 now55lines; accepted overlappingreadfail pairs and combinedauto-setting controls explained in source. Source read does not certify claimed nativekills. New socket false-negative missing, Z20positive wrongtype.",
+  "qualification": "Owner ffd fullPASS historical, current8eebe gate reportedrunning/~65min; no new terminal receipt supplied and no oldPASS transfer. Requestchanges returned now, no duplicate gate/audit/delete.",
+  "source_pins": [
+    {
+      "path": "cmd/zeoaudit/council3_test.go",
+      "bytes": 31731,
+      "sha256": "0b9e0e25acc2e0464c69917b7545b8405c8aaeb221ea59d5fc0e53b0dc123650",
+      "official_equal": true
+    },
+    {
+      "path": "cmd/zeoaudit/main.go",
+      "bytes": 63935,
+      "sha256": "16122d1f4293c83f64f40dd9e2bdd398e02fc781f462980a871752d5351e6501",
+      "official_equal": true
+    },
+    {
+      "path": "scripts/mutations/zeoaudit-7.tsv",
+      "bytes": 4977,
+      "sha256": "61211dd9fcbf5991d6595913c56b3695445b8fc2c8597f3f844a7a8de7f651cd",
+      "official_equal": true
+    },
+    {
+      "path": "scripts/mutations/zeoaudit-8.tsv",
+      "bytes": 4810,
+      "sha256": "dbab7d7b75691a03ef18310545a39065a626f392eaf527eb03cc63e1aa5a3422",
+      "official_equal": true
+    }
+  ]
+}

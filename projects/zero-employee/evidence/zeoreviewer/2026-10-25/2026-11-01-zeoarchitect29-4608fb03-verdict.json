@@ -1,0 +1,61 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeoarchitect",
+  "repo_id": 1412554656,
+  "pr": 29,
+  "head": "4608fb038b0c9d52c726c925d32c7ae5ddcc8f83",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "high",
+      "path": "cmd/zeoaudit/main.go",
+      "line": 444,
+      "text": "ZA29-SELF-PRESERVATION-01: The preservation index admits the folder being deleted as its own vault/canonical source. For a plain folder F containing its sole copy of keep.txt, --vault F indexes that file, auditFiles matches it, and delete can return DELETABLE then remove the only copy. A vault/canonical repo under F has the same independence problem. Resolve preservation sources, reject overlap/self-reference, and require matches in surviving independent storage. Add self-vault, descendant-vault/canonical and symlink-alias refusal controls."
+    },
+    {
+      "severity": "high",
+      "path": "cmd/zeoaudit/main.go",
+      "line": 144,
+      "text": "ZA29-OVERLAPPING-ROOT-DELETE-01: With --root /R followed by --root /R/keep, auditing/deleting /R/keep returns on the first prefix before checking equality with the second root. The promised never-delete-a-root guard depends on argument order. Reject equality with every canonical root before accepting containment, and test nested roots in both orders while preserving both roots."
+    },
+    {
+      "severity": "high",
+      "path": "cmd/zeoaudit/main.go",
+      "line": 329,
+      "text": "ZA29-LOCAL-TAG-LOSS-01: Local reachability includes only branches and HEAD. A unique commit retained solely by a local tag (create commit B, tag B, reset branch/HEAD to pushed A) is absent from this audit, while auditFiles skips the whole repository. Deletion loses B and its tag despite a clean fetched branch. Cover tag/custom preservation refs and annotation objects, compare against actual fetched remote refs, and add local-only lightweight/annotated-tag controls with unchanged pushed branch."
+    },
+    {
+      "severity": "high",
+      "path": "cmd/zeoaudit/main.go",
+      "line": 615,
+      "text": "ZA29-INCOMPLETE-USE-COVERAGE-01: Incomplete dependency observation can yield DELETABLE. lsof errors are ignored whenever stdout is nonempty; denied launchd directories are treated as missing, root WalkDir errors and alternate/worktree metadata read errors are swallowed, and depth>8/node_modules skips are not represented as unknown. A borrower outside that depth or behind a denied directory can still depend on the removed object store. Preserve positive hits and record failed/partial/truncated coverage as UNKNOWN; distinguish ENOENT from unreadable and add partial-lsof, denied metadata and beyond-depth borrower controls."
+    },
+    {
+      "severity": "high",
+      "path": "cmd/zeoaudit/main.go",
+      "line": 811,
+      "text": "ZA29-UNAUDITED-REPLACEMENT-01: The post-log check compares canonical path strings, not directory identity. If audited F is renamed aside and a different directory containing unique data is placed at F during the audit/log window, resolve again returns F and RemoveAll deletes the unaudited replacement. Retain audited filesystem identity and bind removal to that audited object through the existing concurrency protocol; refuse replacement. Add a deterministic pre-delete/log barrier test rather than marking this window untestable. This asks for object continuity, not merely a second path lookup."
+    },
+    {
+      "severity": "high",
+      "path": "cmd/zeoaudit/main.go",
+      "line": 304,
+      "text": "ZA29-IGNORED-UNIQUE-DATA-01: Ignored content is counted but never checked for uniqueness: normal status hides it and auditFiles skips every discovered repo. A clean pushed repo with its only .env, ignored archive or nested ignored project is declared DELETABLE and loses those bytes. Reviewer decision 2 is not safe as the default nothing-unique contract. Preserve/independently match ignored content or explicitly classify replaceable generated paths under authorised policy; add a synthetic ignored unique file control without reading actual credentials."
+    },
+    {
+      "severity": "medium",
+      "path": "cmd/zeoaudit/main.go",
+      "line": 797,
+      "text": "ZA29-SELF-DELETING-LOG-01: --log may name a new file inside the audited folder. An empty F can pass audit, create/fsync F/delete.log, then RemoveAll unlinks the log; writing DELETE-DONE to the open unlinked inode still succeeds. The command returns deleted=true without a surviving durable deletion record. Resolve and reject log paths/aliases inside the removal tree before mutation, validate its regular-file custody, and add a contained-log refusal control proving folder and external record remain intact."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-01T16:05:20.443454+00:00"
+}

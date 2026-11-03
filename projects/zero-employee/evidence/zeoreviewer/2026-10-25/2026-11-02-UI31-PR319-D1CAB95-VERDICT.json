@@ -1,0 +1,30 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 319,
+  "head": "d1cab95250e3afea831355de166ce505a3a3332a",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "id": "UI31-RUNNER-OLDER-PREVIEW-NOT-VERIFIED-01",
+      "severity": "MEDIUM",
+      "path": "scripts/runner_journey.cjs",
+      "line": 187,
+      "problem": "The runner reports olderPreviewGET:true and INSTALLED_FIXTURE_READ_ONLY_JOURNEY_PASS without establishing a successful older preview response.",
+      "evidence": "Final step navigates only /approvals/<older-id>. navigate records/verifies only rootFrame Document responses. The /preview iframe response is not checked; the approval page may omit the iframe when no preview exists, or iframe /preview may return403/404/503 while the parent page is200 with valid fixture headers. document.readyState complete also occurs with failed/absent child content. The final result unconditionally sets olderPreviewGET:true.",
+      "counterexample": "Valid root approval page200 with exact release/session/org and normal group metadata, but its older preview missing or returning403/404. Parent navigation still succeeds, fence.failed is unchanged because only root-frame Document statuses are tracked, and the runner returns the installed journey PASS. Static source counterexample; no browser/candidate executed by reviewer.",
+      "impact": "A broken required older-preview journey can be certified as accepted despite no successful preview read; existing six Node checks do not exercise this final acceptance step.",
+      "repair": "Require an observed200 for the exact selected older /preview endpoint with expected release and newly issued fixture session attestation before claiming olderPreviewGET or final PASS. Directly navigate the allowed /preview with the existing bound navigation helper, or explicitly track/assert its matching child response and presence. Add synthetic positive and missing/403/404-preview refusal controls that exercise the final journey predicate. No production run requested."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-02T20:21:29Z"
+}

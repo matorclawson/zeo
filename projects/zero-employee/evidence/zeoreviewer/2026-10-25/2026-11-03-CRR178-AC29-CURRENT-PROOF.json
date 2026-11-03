@@ -1,0 +1,32 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-03T07:30:18.307Z",
+  "head": "ac29aaddfe32cd737bda1a2dd2c079291a6b4995",
+  "tree": "e481d7f0ac30ca67788b9bfdf10c2528b5995533",
+  "base": "87ebac292251495d34f0fb87bd0f105ca04cb5e7",
+  "requested_heads": [
+    "0255a80aac45084e7b5a48641431f52c24d052b2",
+    "e4a22d77c57dc1227eec25e600c3ee3a83cd572f"
+  ],
+  "scope": "Complete 0255..e4a wording delta and complete e4a..ac29 six-file privacy repair read. Official API returned OPEN ac29 at read. Prior aggregate source review and clean-evidence finding retained.",
+  "wording": "Nine generated README blocks and generator/test change account-billing wording to use of OpenAI key for a small embedding call; consistent with team-supplied event credits and no allowance inferred.",
+  "closures": [
+    {
+      "id": "CRR178-ENV-PRIVATE-BEFORE-WRITE-01",
+      "disposition": "Closed at ac29 by source review.",
+      "evidence": "Create empty file, chmod600 with explicit refusal handling, verify actual mode600, only then enter the value loop. Stub controls observe zero size at chmod, failed chmod and silently ineffective chmod; refusal removes file and asserts no sentinel output."
+    },
+    {
+      "id": "CRR178-CHMOD-FAILURE-WARNING-01",
+      "disposition": "Closed at ac29 by source review.",
+      "evidence": "chmod now guarded by || fail, so set-e cannot bypass the explicit value-free diagnostic. Both refused and ineffective permission changes return nonzero before values."
+    }
+  ],
+  "caller_changes": "Common installer catches helper refusal and leaves secrets in environment with NOTE; both manual setup configs and generator likewise continue their setup. This is best-effort .env creation, not proof every Makefile can run without a .env. Existing evidence finding covers actual first commands.",
+  "minor_notes": [
+    "Manual generated shell chains use cd && helper || echo; setup. A failed cd is also caught and setup runs in the prior directory. Group only the helper fallback after successful directory changes to retain the original cwd prerequisite. Nonblocking source hardening note, no new qualification program.",
+    "fail() is reused after write errors but always says no secret was written. That wording is exact for permission refusal, not a possible partial write; removal is attempted. Prefer phase-appropriate diagnostic."
+  ],
+  "qualification": "No real Codespace validation of these successors received here. Existing six-kind sample is in progress per Architect; raw exact-source receipts/CI and first-command observations remain pending. No full approval.",
+  "limits": "Static source/API only; no script/test execution, Python, secret access, paid embedding/model invocation, installation, merge or new job. Owner reported checks at e4a remain reports, not reviewer runs."
+}

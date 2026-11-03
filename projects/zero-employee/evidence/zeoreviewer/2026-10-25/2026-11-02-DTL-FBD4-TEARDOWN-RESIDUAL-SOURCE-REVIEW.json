@@ -1,0 +1,90 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / dt-library-SOW-02 rev5 retained Full27 exact15",
+  "issued_at": "2026-11-02T05:16:05.387104+00:00",
+  "state": "CHANGES_REQUIRED_SAME_TEARDOWN_FINDING_PARTIAL_REPAIR",
+  "head": "fbd4c8d64d2ec59f71284c95dc147d2c654dd684",
+  "tree": "453124d8ec5dee168546b567644d3705572c38db",
+  "base": "8918f7255e9079e9d5a4080b4267efbc2cc5f7f5",
+  "findings": [
+    {
+      "id": "DTL-PS-INSPECTION-FAILURE-SKIPS-TEARDOWN-01",
+      "severity": "MEDIUM",
+      "status": "PARTIALLY_REPAIRED_REMAINS_OPEN_EXITED_PARENT_GROUP",
+      "path": "dt_library/conversion_runner.py",
+      "line": 201,
+      "title": "Inspection failure can still leave a grandchild after the direct child exits",
+      "trigger": "Owned child creates a long-lived same-process-group descendant retaining stdout/stderr, then exits. While those pipes remain open, polling _tree fails and cleanup _tree also fails (TimeoutExpired/CalledProcessError).",
+      "evidence": "Polling sets worker_failed; finally enters on refusal. Failed cleanup inspection produces descendants=set(). The owned killpg is guarded by process.poll() is None, so exited direct child skips group termination even though its group may still contain the descendant. process.wait only reaps direct child; closing pipe read ends does not terminate a sleeping descendant.",
+      "impact": "A worker descendant can continue after _bounded returns worker_failed, so whole-owned-tree teardown remains unestablished in the same inspection-failure mode. No new regression claim: residual branch of original finding.",
+      "requested_repair": "Ensure safely owned process-group/descendant termination is not conditional only on direct-child liveness; preserve process identity/ownership fencing against unrelated groups. Add deterministic real parent-exits/grandchild-survives control with polling+cleanup inspection failures and assert descendant termination plus existing wait/stream/selector closure. Cleanup test-owned descendants even on predecessor failure."
+    }
+  ],
+  "method": "Complete3path exactdelta/fullcleanup and newtest+mutationharness context statically read;3completeofficialGitblobs equal localpostimages. Sevenreturnedprooflogs/JSON size+SHA verified. Exited-parent case derived from exact control flow, not executed by reviewer. No candidate import/tests/gate/provider/processaction.",
+  "source_pins": [
+    {
+      "path": "dt_library/conversion_runner.py",
+      "bytes": 15515,
+      "sha256": "f074b4d94e610dbdb1ccb4525d5ca164ff339272893037359a83b17906262c11",
+      "official_equal": true
+    },
+    {
+      "path": "tests/test_conversion_runner.py",
+      "bytes": 24575,
+      "sha256": "e24493b2ec3571c04e7c1fab615e1df592727989f848794e2cd458914a110b67",
+      "official_equal": true
+    },
+    {
+      "path": "tools/mutation_check.py",
+      "bytes": 223629,
+      "sha256": "59b8d5dda0de59159a81a579465b9cea171270873ee89e48713ffa4cdb0df06b",
+      "official_equal": true
+    }
+  ],
+  "native_pins": [
+    {
+      "file": "/Volumes/ZeoWorkCS/dt-library/operations/RSS-ADOPTION-BINDING-20261102/TEARDOWN270-PROOF/types.log",
+      "bytes": 44,
+      "sha256": "abcb6647b13baa8244d90bb839deeab7f27878b24d4a96ce9a221f280e0e8a6c"
+    },
+    {
+      "file": "/Volumes/ZeoWorkCS/dt-library/operations/RSS-ADOPTION-BINDING-20261102/TEARDOWN270-PROOF/target-audit-after-anchor.json",
+      "bytes": 52,
+      "sha256": "321f8f5739d35c7c7057c841bea3d77c84a80eca723a04788146f322352e4db6"
+    },
+    {
+      "file": "/Volumes/ZeoWorkCS/dt-library/operations/RSS-ADOPTION-BINDING-20261102/TEARDOWN270-PROOF/social-target-positive.log",
+      "bytes": 98,
+      "sha256": "8fc491c33af10c373d8f98a2362fd7e66cdc6c96497aa5aa59d429264ca5ac92"
+    },
+    {
+      "file": "/Volumes/ZeoWorkCS/dt-library/operations/RSS-ADOPTION-BINDING-20261102/TEARDOWN270-PROOF/target-audit.json",
+      "bytes": 185,
+      "sha256": "2ddf45967d7818cd3ccc001cbed59dbfe8dc96e8fb2b85d76a89ef7453f1c8aa"
+    },
+    {
+      "file": "/Volumes/ZeoWorkCS/dt-library/operations/RSS-ADOPTION-BINDING-20261102/TEARDOWN270-PROOF/social-target-mutant.log",
+      "bytes": 836,
+      "sha256": "258cf20a33b350d56e4c841a5b5863ce54522c137361cd586c7c5ee7fc954969"
+    },
+    {
+      "file": "/Volumes/ZeoWorkCS/dt-library/operations/RSS-ADOPTION-BINDING-20261102/TEARDOWN270-PROOF/counterfactual.log",
+      "bytes": 6215,
+      "sha256": "037dd2d0cc8c3084f77a5564df80438912962db4f942cbc2499533a4975d1734"
+    },
+    {
+      "file": "/Volumes/ZeoWorkCS/dt-library/operations/RSS-ADOPTION-BINDING-20261102/TEARDOWN270-PROOF/focused.log",
+      "bytes": 114,
+      "sha256": "6ce28313a7fb0a236a45ce67843035621067b66cb7263867ca8070384f6fcecc"
+    }
+  ],
+  "partial_closure": [
+    "Pollinginspectionexceptions caught asworker_failed; nestedfinally ensures directlivechildkill/wait/selector+streamclose despite cleanupinspectionfailure. Explicitinspectionlatency/nohardrealtime comment corrects prioroverclaim.",
+    "Bothrealchildtests keep directchild sleeping30s. TimeoutExpired/CalledProcessError polling/cleanup cases assert refusal/returncode/closedstreams+selector, then testownedcleanupfinally. They meaningfully fail8918 but do notcoveralreadyexiteddirectchild/livegrandchild."
+  ],
+  "harness_assessment": [
+    "Explicit270allowlist added withdefault30/60/90 retained; baselineANDmutant shareselectedbound. Tests assert270bothphases, disposableHOME, intendedassertion accepted/error+wrongtarget refused,271pre-executionrefused. OwnerreportsArchitect explicitauthorityans_ac6af299e53200df; no newauthoritygranted by reviewer.",
+    "Copytools supplies importedmutationharness in identicaldisposablelayout; no testskip. SocialRevisionView fullanchor isolates intendedsocialguard fromresearchview. Returned targetaudit479mutants/495targets/bad[] and intendedsocialmutantFAIL1/zeroERROR; this is targetaudit/focusedcontrol, notall479nativekills."
+  ],
+  "native_results": "Returnedmodule15PASS2.104s; predecessor8918production+tools/current3controls7assertionfailures0ERROR verified; socialpositivePASS0.011s and intendedmutant1FAIL/0ERROR verified. Types75log verified. Ruffownerreport. FreshsinglefbdFULL270job82721 ownerreportedrunning; no terminal/PASS accepted.",
+  "preserved": "43cdcorrectedD1CLOSED_SOURCE retained; currentlibrary210ca020102e287ff21c83be71dee3fed69b3a61f5a7f543b84e15ecb193982e. Old8918make2/baseline90timeout distinct. No currentinstall/admission/readback/citation. PR166frozen2f92documentaryREQUEST_CHANGES at ef0172f remains unresolved; laterfbdsource cannotretroactively establish8918cleanupenforcement. No stop/retry/secondgate requested by reviewer."
+}

@@ -1,0 +1,55 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / Connect19 existing PR317",
+  "issued_at": "2026-11-02T01:21:07.403276+00:00",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 317,
+  "head": "9b13048cedb0f5e9116e70600576dbd92437516c",
+  "tree": "b86691ff14ab93074a3f903b2680f9cd37556b95",
+  "base": "2935fe6c751aec4d47f26f3432b2fc2a709e9378",
+  "disposition": "WHOLE_SOURCE_REQUEST_CHANGES_QUALIFICATION_PENDING",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "scripts/zeoconnect_admin.py",
+      "line": 334,
+      "text": "CONNECT317-UNKNOWN-CALLER-CREDENTIAL-BINDING-01: unknown-outcome recovery says an active caller with the requested ID proves this file is its credential, but list-check-callers returns only ID/status/created_at. If that ID was already active (or concurrently registered with another digest) and this attempt loses its connection before receiving duplicate/refusal, OperationalError keeps a fresh unrelated credential; the active row is not evidence that its digest matches. Likewise an unresolved in-flight commit must not be treated as absent merely from one earlier list result. Keep the file on unknown outcome, but do not assert identity from ID/status or instruct deletion from a single unreconciled absence. Reconcile the generated digest/attempt with authoritative committed state, or give explicit conservative operator recovery (revoke/settle and provision a fresh ID) without claiming this file matches. Add lost-answer/preexisting-active-different-digest and in-flight-outcome controls. No real credential or provider use performed."
+    }
+  ],
+  "review": "Official5path diff and full changed credential/admin functions read; local exacthead/tree/postimages checked. No migration. Exact credential text/no LF fixes digest consumption. Last-caller message queries after committed revoke; snapshot only, no concurrent-state guarantee. Unknown exceptions now retain credential file rather than deleting possible sole credential, but new operator instruction overstates ID/status binding (finding). Existing definitive AdminRefused/IntegrityError removal retained. Contract correctly distinguishes merged sent route from not-installed adoption.",
+  "source_pins": [
+    {
+      "path": "app/delegation/admin.py",
+      "blob": "41fab287411b2026d77da45ea0ded7c68bf0b930",
+      "bytes": 4698,
+      "sha256": "50daaf032a2c259429472cd11abc8737b1561fd138cbccfd0e94dbd292eb6db6"
+    },
+    {
+      "path": "scripts/zeoconnect_admin.py",
+      "blob": "c3cab9c5f7098a09ad34315796b37f02bd285456",
+      "bytes": 18480,
+      "sha256": "529554acfa96d647268bd95e4ec25f6c76fb667396eb9208d303f82375133c57"
+    },
+    {
+      "path": "tests/test_delegation_admin.py",
+      "blob": "be635331aa9078fc445ac35b9aea87a9eb080543",
+      "bytes": 13509,
+      "sha256": "8c9aedcc2e2b1f2a6b7ddf997785c35f6b26a71ab047bd7c8e1e243c506944d0"
+    },
+    {
+      "path": "contract/browser-delegation-v1.md",
+      "blob": "559c9da07d694b8832e28f1462d710c0cf35accd",
+      "bytes": 21002,
+      "sha256": "56fdcd0da3e1b6d3ed0f637a00b3fb2d0ad48f9d7ead42feae502e954089dfde"
+    },
+    {
+      "path": "changelog.d/317-delegation-admin-lows.md",
+      "blob": "ca9f3770b9dc0115ff9dd374b3e600ae17c616f6",
+      "bytes": 535,
+      "sha256": "a85ae50b69a46a4ffa0fdea46c8d04d0c6793eff62c8d959c4f9a47ec648f39e"
+    }
+  ],
+  "qualification": "Owner reports oldb41d88a9 gate7258/891/selftestPASS, current merge-head dll3 running. This review does not verify/promote oldhead gate. New unknown fixture only injects OperationalError and asserts retained file/message; no existing-active/digest/commit uncertainty reconciliation. No reviewer execution or duplicate job.",
+  "next": "Repair recovery guidance/binding in samecase and return exact successor/evidence; preserve current original. No activation/migration/real caller creation authority.",
+  "publication": "Local branch R04 add-only existing Council relay, no new round."
+}

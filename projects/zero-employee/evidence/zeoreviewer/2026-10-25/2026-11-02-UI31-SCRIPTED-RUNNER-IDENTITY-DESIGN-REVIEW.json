@@ -1,0 +1,117 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeoconnect-ui-SOW-31",
+  "issued_at": "2026-11-02T18:08:22.107998+00:00",
+  "kind": "finite_runner_safety_and_identity_design_review",
+  "disposition": "CHANGES_REQUIRED_BEFORE_LIVE_RUN_NO_INSTALLED_ACCEPTANCE",
+  "runner_commit": "94b5f19378e2c9f0028c42e374867596a04de1df",
+  "design_commit": "4b7f42ded2cb5b0d08dc7fadc7f2aa51b984eaaf",
+  "pins": [
+    {
+      "path": "README.md",
+      "bytes": 5041,
+      "sha256": "22831d9ccbf283dd782c06769e090fb8f68556c53b4e930974517b169b30ffbe"
+    },
+    {
+      "path": "journey.cjs",
+      "bytes": 11229,
+      "sha256": "baa77bed61f89fe00de94cf969236dcd6847f7137bf3b562bc889b3f595fd29b"
+    },
+    {
+      "path": "attempt1/journey.cjs",
+      "bytes": 11299,
+      "sha256": "eb44aae26a56b2bfcbc8123264b585d3e173b3ec9f0238ea814c44ca7708e065"
+    },
+    {
+      "path": "attempt1/launcher.out",
+      "bytes": 581,
+      "sha256": "bc6b47a3bc5336d37188e6a3a3fbe1a45a3ef4a3374c8fc0311d18e569cd9d1e"
+    },
+    {
+      "path": "attempt1/evidence/result.json",
+      "bytes": 549,
+      "sha256": "489d14779525a8426d9e7f54ca3d50c2e8d6639eef6fd10cf36ac5dbaa2fb0d6"
+    },
+    {
+      "path": "attempt1/TERMINAL-AND-RELEASE.json",
+      "bytes": 2042,
+      "sha256": "9f9e5f17baffbbcaf9fc8623315820cabc95dc79abf503c4846df445b52b1611"
+    },
+    {
+      "path": "attempt1/launcher-receipt.json",
+      "bytes": 484,
+      "sha256": "812bceaf0e2e34172a39c623cb22fd6b5e2cd3ae8972c839a4538627e4e7a342"
+    },
+    {
+      "path": "validation2/launcher.out",
+      "bytes": 73,
+      "sha256": "b225e0cd12979ef645b88117ee003da064e559055fc69e78ca3135d9d5680fcc"
+    },
+    {
+      "path": "validation2/TERMINAL-AND-RELEASE.json",
+      "bytes": 1485,
+      "sha256": "ecca73020d5a2dd29511e0c8d2c3796146bb6f13888d708585d1b3dc46358cbb"
+    },
+    {
+      "path": "DESIGN.md",
+      "bytes": 10181,
+      "sha256": "bc8a6ee89013687288bffd013c82ef5bf0c585fbeb335a87eb7f028d17001868"
+    }
+  ],
+  "findings": [
+    {
+      "id": "UI31-RUNNER-UNBOUND-BROWSER-CONTEXT-01",
+      "severity": "HIGH",
+      "path": "journey.cjs",
+      "line": 81,
+      "status": "OPEN_BEFORE_LIVE_RUN",
+      "text": "Target.createTarget is sent with onlyabout:blank; no isolated browserContextId is created or bound, and authority_ref/seat are merely nonempty local labels. A browser-level CDP endpoint does not establish that its implicit context belongs to the new fixture identity. The first GET precedes org verification; the org check is only a substring and no server-validated read_only fixture session is checked. This cannot establish no operator-session reuse.",
+      "requested": "Create an owned fresh isolated context, or accept a positively verified issuer-bound dedicated context, pass its exact browserContextId to target creation, authenticate only through issued supported adapter, and verify exact org/fixture identity/read_only server binding before journey reads. Dispose only the owned context. No existing human-cookie/profile import.",
+      "controls": "A browser with an existing human default context must leave it unused; absent/wrong context/identity/role/org must stop before app data access."
+    },
+    {
+      "id": "UI31-RUNNER-CHILD-TARGET-FENCE-01",
+      "severity": "MEDIUM",
+      "path": "journey.cjs",
+      "line": 62,
+      "status": "OPEN_BEFORE_LIVE_RUN",
+      "text": "All non-main-session events are discarded, while Fetch interception is enabled only in the page session. There is no related-target auto-attach/pause/fence, service-worker bypass or demonstrated equivalent browser-wide containment. Thus every target request is not established for workers, related frames or new targets; the method/URL helper self-test does not exercise this boundary.",
+      "requested": "Fence or refuse related targets before execution and handle their requests, or supply a tested equivalent isolation policy. Handle cached/service-worker responses explicitly; keep future server-side read_only guard as independent protection, not a substitute for external-origin/no-provider browser containment.",
+      "controls": "Use synthetic worker/frame/popup cases that try disallowed external GET and unsafe requests, and assert no dispatch/no PASS. Retain allowed page/static/preview positive controls."
+    },
+    {
+      "id": "UI31-RUNNER-NEWEST-REVISION-NOT-ASSERTED-01",
+      "severity": "MEDIUM",
+      "path": "journey.cjs",
+      "line": 98,
+      "status": "OPEN_BEFORE_INSTALLED_ACCEPTANCE",
+      "text": "The runner only checks that four IDs appear together and three links are older. It does not bind which ID is newest or assert its prominent placement; a reversed revision-selection regression could still reach INSTALLED_READ_ONLY_GROUPING_JOURNEY_PASS.",
+      "requested": "Add issuer/data-owner-bound expected newest ID and expected older set/order, verify prominent anchor outside the closed disclosure is that newest ID, and exact older membership. Replace substring org matching with exact selected organization identity as part of context binding.",
+      "controls": "Swapping newest and an older record must fail while the correctly ordered same four records pass."
+    }
+  ],
+  "evidence_receiving": [
+    "Complete runner/README/design and supplied original result/log/custody plus final validation read; fetched files match SHA256SUMS.",
+    "Actual attempt1 used oldereb44aae2 script,17:50:43..46 final2. Saved raw/result explicitly context unavailable,networkStartedfalse/credentialsReadfalse/emptyrows. No live success or screenshot claimed.",
+    "Finalbaa77bed changes only removal of privileged members-menu requirement; validation2 syntax/fence reported final0,17:52:40..42. It is not a second live run or installed behavior proof.",
+    "Controller/process absence/TMP removal/slot release are owner historical receipts, not reviewer live probes. No aggregate gate.log is invented."
+  ],
+  "design_feedback": {
+    "disposition": "TECHNICAL_DESIGN_AGREEMENT_WITH_TRANSPORT_AMENDMENT_AND_EXISTING_OWNER_DECISIONS_PENDING",
+    "agree": [
+      "Dedicated fixed synthetic identity/org, digest-only credential/session persistence, default-off flag and WEB-only profile,15-minute read_only session, no refresh/social token/human-session borrowing.",
+      "One global default-deny server route guard, exact safe GET/HEAD list including future-route negative test, fail-closed lookup errors, rechecked fixed membership and reserved issuer.",
+      "Restricted WEB/RLS PostgreSQL tests, additive migration, ordinary human regressions, no credential content in assistant tools/messages.",
+      "Four-revision data permission remains explicit owner decision; one-row or empty fixture cannot satisfy grouping acceptance."
+    ],
+    "transport_amendment": "Before implementing peer guard, specify how the exact runner tailnet address reaches request.client behind Caddy. A normal reverse-proxy connection presents proxy peer; raw caller XFF is explicitly untrusted. Bind the supported trusted-proxy mechanism and exact proxy/runner topology, public-listener denial and spoofed-forwarded negative/valid-proxy positive tests. Avoid either permanently refusing legitimate traffic or trusting arbitrary headers.",
+    "rate_limit": "5attempts/minute per-peer in bounded local state is per-process under current single-worker assumption, not durable/global across restart or replicas. Make that scope explicit and test it; pin/fail closed on unsupported worker configuration or obtain owner-approved shared throttle if global semantics required. No new durable policy imposed by this reviewer.",
+    "pending": "Council design-before-code requirement quoted by design remains its existing route; this technical feedback does not authorize identity/proxy/custody activation or substitute a Council decision."
+  },
+  "additional_acceptance_checks": [
+    "Demonstrate screenshot redaction with synthetic text/form/pseudo-element/frame/media canaries before saving protected-page screenshots; current main-document inline style loop alone is not an audited universal redactor.",
+    "Distinguish page-only count checks from exact four-fixture count; retain admitted N1/N2 limits, do not expand acceptance criteria silently."
+  ],
+  "context_dependency_update": "Prior4733c69 attended-owner-browser prerequisite is superseded by reported Architect scripted-test/issued fixture-login assignment. No human-click requirement retained. Ops owns provision/issue/revoke and supported login adapter contract; fixture data permission and actual readiness remain pending.",
+  "protocol_reference": "https://raw.githubusercontent.com/ChromeDevTools/devtools-protocol/master/pdl/domains/Target.pdl (official primary Target browserContextId/createBrowserContext/related-target auto-attach definitions consulted).",
+  "reviewer_actions": "Inert immutable source/log/hash/stdlib comparisons and official protocol read only; no browser attach, candidate execution, credential/profile/session access or provider request."
+}

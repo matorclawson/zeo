@@ -1,0 +1,30 @@
+{
+  "sow": "Runtime715100/App34rev15",
+  "installer_bytes": 13919,
+  "installer_sha256": "71cfe754bf79d28fb3a19a7db301bdfa4b43fb20438d5abcb14f385e5162644f",
+  "verdict": "SCOPED_STATIC_AMEND_BEFORE_INSTALL",
+  "findings": [
+    {
+      "id": "APP137-INSTALL-SAMEHOST-HANDLER-01",
+      "severity": "HIGH",
+      "path": "install-preview.py",
+      "line": 68,
+      "trigger": "Before Serve snapshot has HOST root ownedProxy plus additional handler /other. other_routes removes entire HOST; precheck137 accepts rootProxy.",
+      "effect": "SIGTERM old preview invokes current remove_own_https_route, which turns entire4410 off and can remove foreign samehost handlers. Candidate termination during rollback precedes later handler preservation check too.",
+      "repair": "Qualify exact owned handler-set and exclusive port custody before stop; preserve/recheck samehost extras on apply/recovery, including actual preview shutdown behavior.",
+      "control": "Initial extra-handler and handler-added-after-precheck cases; assert no destructive shutdown/Serve write for foreign handler. Existing foreign-route test changes rootProxy only and mocks process termination without real cleanup."
+    },
+    {
+      "id": "APP137-INSTALL-RECEIPT-ERROR-SKIPS-RECOVERY-02",
+      "severity": "MEDIUM",
+      "path": "install-preview.py",
+      "line": 231,
+      "trigger": "Receipt persistence fails after live source/dist replacement or candidate launch, then save in except also fails.",
+      "effect": "Unhandled save error exits before stopped recovery block; exact candidate can remain live and prior source/assets unrestored.",
+      "repair": "Separate cleanup/recovery from audit persistence failures; preserve original and logging failures, conservative unknown and no blind replay.",
+      "control": "Inject repeated receipt-write failure after candidate PID exists; exact-owned cleanup and prior-byte restoration or safe foreign-source refusal must still execute."
+    }
+  ],
+  "execution_by_Root": false,
+  "scope": "Full installer+preimages+existing preview shutdown and four fault sources/receipt read; no App mutation, candidate execution, authority or wholePR verdict."
+}

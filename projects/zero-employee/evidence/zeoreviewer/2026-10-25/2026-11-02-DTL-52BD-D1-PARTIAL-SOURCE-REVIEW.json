@@ -1,0 +1,64 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / DT02rev5 same Council D1",
+  "issued_at": "2026-11-02T04:27:09.546446Z",
+  "head": "52bd5fc16fbfa20147b03a5564c38f406ac23cb8",
+  "tree": "6c743d794c35b20b1b4087d5451cfb42d6a3c38d",
+  "state": "FEED_COMPONENT_CLOSED_SOURCE_LEGACY_LISTING_DENIAL_OPEN",
+  "finding": {
+    "id": "Council D1 / DTL-RSS-LEGACY-POLICY-HOST-ALIAS-01",
+    "severity": "MEDIUM",
+    "closed": "Legacy public_feed_entry equality at loader/evidence + normalized redd.it/provider aliases. Expanded actual-boundary feed negatives, exact14 positives and legitimate listing-reader rule preserved.",
+    "open": "Legacy listing_html path still inspects only configured_source_url for provider denial. requested/final metadata and context match each other but are not provider-checked. Listing HTML only needs text/html and a parsed qualifying link relative to configured source; it does not tie acquired page URL to configured source. Evidence matcher also checks provider only in configured_source_url.",
+    "static_counterexample": "Old-policy public_listing_entry: configured_source_url=https://www.anthropic.com/news; requested_url=final_url=hop.url=https://www.reddit.com/r/MachineLearning/; source_family=listing_html; actual retained text/html containing an anchor to an eligible www.anthropic.com/news/article entry. Resealed source/projection/configured query context/native current evidence still required. Existing guards do not reject the actual Reddit acquisition host. No candidate/live bypass executed.",
+    "repair": "Apply shared legacy Reddit/redd.it provider-denial predicate to configured, requested and final URL fields at both receiver/evidence boundaries for all legacy kinds. Keep feed equality; do not impose equality on r.jina.ai listing_reader. Add listing_html masked-Reddit-request regressions and retain actual nonReddit listing-reader positives. This finishes original Council D1 any-of-those-hosts scope, not a new scope."
+  },
+  "qualification": {
+    "focused_logs": [
+      {
+        "path": "/Volumes/ZeoWorkCS/dt-library/operations/RSS-ADOPTION-BINDING-20261102/d1-focused.log",
+        "bytes": 246,
+        "sha256": "f97075ec70aa4ec921127e0726be59481d04e7853ff4d9ad200e8da00da64a67"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/dt-library/operations/RSS-ADOPTION-BINDING-20261102/d1-counterfactual.log",
+        "bytes": 6849,
+        "sha256": "3e1e19ec21f0be3ee952da26f0f3354d5b231dc765d007359d90f66adea04c52"
+      }
+    ],
+    "observed": "145testsPASS27.490s; counterfactual3testsFAILED9assertionfailures/noERROR. Full52bdjob21223 only reportedrunning; no inheritedqualification or installation.",
+    "library_source_sha256": "d547fdbf3034bd850843c8bfce4d15ced8d44dc19c2bffd2ee3fa773b909fde3"
+  },
+  "method": "Inert exact5file delta/source/parser/evidence/context review; official5postimages match; savedfocused hashes checked. No import/execution/gate/provider/install/sign/merge.",
+  "source_pins": [
+    {
+      "path": "dt_library/admission_evidence.py",
+      "bytes": 38315,
+      "sha256": "4cf02fed9e5735b9a64a703818e3cb6fbb8197b20a342ef8317acaed1a80a943",
+      "official_equal": true
+    },
+    {
+      "path": "dt_library/feed_entry_receiving.py",
+      "bytes": 25596,
+      "sha256": "5636b2be7cc604e33de0bf611f7cd076353b0b911950373067c5c21ee63deda7",
+      "official_equal": true
+    },
+    {
+      "path": "tests/test_admission_evidence.py",
+      "bytes": 34139,
+      "sha256": "09dcc2d8eb8b9d5146bd650046fb2d498a058ccebb7656da2467d8e093f32055",
+      "official_equal": true
+    },
+    {
+      "path": "tests/test_feed_entry_receiving.py",
+      "bytes": 21535,
+      "sha256": "426909d727d527e070c4d6a6fa1e03811c368791444b75a5f940fb4b27b617f0",
+      "official_equal": true
+    },
+    {
+      "path": "tests/test_feed_source_bootstrap.py",
+      "bytes": 12815,
+      "sha256": "5b890202339d4a983f067b1028ce80404bfb2007efd89b1de9c3587d7fb4f365",
+      "official_equal": true
+    }
+  ]
+}

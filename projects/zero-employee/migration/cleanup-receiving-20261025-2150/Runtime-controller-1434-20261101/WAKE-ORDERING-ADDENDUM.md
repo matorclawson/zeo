@@ -1,0 +1,11 @@
+# Firstseat wake rollback: independent source hold remains required
+
+sow: Runtime715100/Pomar87rev45 SAMEone-seat. Input msg-pomar-pomar-waker-contract-ordering-20261101 relays actual Messenger ans_1e5a870cf7de7ad2. No source/target/map action executed. Pomar retains sole journaledscript leadership; Root source-fence responsibility is unchanged.
+
+Wake map carries host/cwd/runtime only, no nativeSID or revisionCAS. Root actual swap is expected whole-map hash under installlock with pinned rollback; a failed swap restores oldmap and waker. Removing a source row only prevents automatic wake through that map and is not backend quiescence. Source no-newwork/no-autoresume hold MUST remain independently enforced across oldmap/waker restoration until target is positively fenced. UNKNOWNtarget cannot authorize source resume. This is an acceptance condition, not a claim that an independent fence is currently installed.
+
+Guest VM preparation and actor start are separate. Rasa actor may not be started just to discover mapping. A guestpath in host codex_cwd is not a supported Pomar wake binding; actual maintained target handler/runtime mapping is still NOT_HELD by Root. SourceSID/newSID association must live in actual owner/controller transaction records, not imaginary wake-map fields. Rollback target-first quiescence remains required before any source resume.
+
+Root read current local zmsg-codex-wake as compiled binary4836322B SHA47f0444b5856159ded31fb698da7fda4c522dcafd99246e24356a994a6501a68; no source/protocol behavior inferred from that binary. Requested exact maintained source-waker/backend hold and target-Pomar handler/call contract or missing implementation seam/currentclaim from Messenger in rt_firstseat_wake_rollback_independent_source_fence_seam_20261101. Ask explicitly distinguishes queue/injection from process creation/restart and preserves other actors. No alternate credential, node-map widening, generic restart or new source claim.
+
+Next: identify/qualify the independent old-source admission/auto-resume fence and genuine target wake adapter through existing owner paths, then bind the reviewed staged move. No runnable fence command supplied where none is held. Ordinary Messenger continuation; no fence/job registered or source actor stopped. Records branch publication until normal filing confirms integration.

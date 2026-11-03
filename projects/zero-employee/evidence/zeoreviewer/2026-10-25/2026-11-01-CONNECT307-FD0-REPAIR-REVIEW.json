@@ -1,0 +1,163 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeoconnect-seat-SOW-19",
+  "cutoff": "2026-11-01T19:11:53.870121+00:00",
+  "pr": "https://github.com/rodriveracom/zeoconnect/pull/307",
+  "head": "fd0d5d67dbfae59ba53ce7d2cd8fece242f33c65",
+  "tree": "dce6477e4c51fc3d2cdf72e0ec812ffe41ffb6f0",
+  "verdict": "REQUEST_CHANGES",
+  "closed_at_source": [
+    "CONNECT307-DID-LIVE-ORG-GUARD-BYPASS-01",
+    "CONNECT307-POST-DID-PIN-NOT-ENFORCED-01"
+  ],
+  "closure": "bluesky joins_MOVABLE; repository requires held provider/org pin lock and invokes cross-org guard. Dispatcher supplies pinned DID, gateway compares session DID before createRecord, writes repo=pinnedDID and validates URI owner/collection. Tests cover drift zero-write, positive DID and mismatched receipts. Council redirect and invisible-character source repairs inspected.",
+  "findings": [
+    {
+      "id": "CONNECT307-POST-REDIRECT-UNKNOWN-01",
+      "severity": "high",
+      "path": "app/connectors/bluesky.py",
+      "line": 192,
+      "text": "One outer TooManyRedirects handler covers BOTH createSession and create_post_record. A successful pinned session followed by dispatched createRecord whose response redirects raises BlueskyRedirectRefused; _post converts this into_Refused and dispatch returns FAILED_SAFE. Preventing a follow-up request does not prove the original write did not commit. Current redirect tests redirect at createSession only, so they never exercise this distinction.",
+      "repair": "Track the pre-write vs write boundary. Only pre-createRecord redirects may be safe refusal; any redirect after dispatching createRecord must retain ordinary unknown/manual reconciliation, no safe-failure value or success, no retry. Keep zero redirects and proxy refusal.",
+      "acceptance": "Two-stage synthetic adapter: createSession returns valid pinned DID/JWT, createRecord records one attempted/committed write then301/302/307/308. Assert no redirected request and no FAILED_SAFE/CONFIRMED, durable uncertainty/manual reconciliation and no automatic write replay. Keep pre-write redirects safe and DID drift zero-write.",
+      "reference": "https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2"
+    }
+  ],
+  "qualification": [
+    {
+      "original": "gate-bsf6-fd0d5d67",
+      "pins": [
+        {
+          "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-bsf6-fd0d5d67/launcher.out",
+          "bytes": 447182,
+          "sha256": "a17b662e149b89e25ddfa744e56735de154fd45713c2c06164610c7969e02444"
+        },
+        {
+          "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-bsf6-fd0d5d67/launcher-receipt.json",
+          "bytes": 492,
+          "sha256": "da14b9a0e3d4df79ce91a512313b5a67e62bd7247dfe28959bf3a641591e1a56"
+        },
+        {
+          "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-bsf6-fd0d5d67/driver-receipt.json",
+          "bytes": 1655,
+          "sha256": "ee2a4ea4d961f7ca8cfa1c6b85d73f1ee0ed75d290270d98485f0857b4695ed1"
+        },
+        {
+          "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-bsf6-fd0d5d67/return.tar.gz",
+          "bytes": 30276,
+          "sha256": "de576f1bee246a93b518be07e1b5863b298c0cca68c4de3e9d43bd079b4d9abf"
+        }
+      ],
+      "receipt": {
+        "start": "2026-11-01T18:51:08Z",
+        "deadline": "2026-11-01T19:21:08Z",
+        "stop_at": "2026-11-01T19:17:38Z",
+        "limits": {
+          "rss_mib": 12288,
+          "log_bytes": 16777216,
+          "disk_mib": 8192,
+          "cache_growth_mib": 4096
+        },
+        "peak": {
+          "rss_mib": 1970,
+          "log_bytes": 0,
+          "disk_mib": 1410,
+          "cache_growth_mib": 281
+        },
+        "reason": "",
+        "gate_exit": 0,
+        "drain": "clean",
+        "cleanup": "tmp removed",
+        "archive": "written",
+        "final_exit": 0,
+        "past_deadline": false,
+        "end": "2026-11-01T19:00:36Z"
+      },
+      "raw_archive_match": true
+    },
+    {
+      "original": "gate-bsq3-f83242d0",
+      "pins": [
+        {
+          "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-bsq3-f83242d0/launcher.out",
+          "bytes": 9108,
+          "sha256": "73138810359270daea0a6c830b5f8d90273131d7d83ebfb0b07a91168191ff84"
+        },
+        {
+          "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-bsq3-f83242d0/launcher-receipt.json",
+          "bytes": 490,
+          "sha256": "9f8df497e3d01c368811d52589c7505363ffa8fee15d4db80b159f3005f46b02"
+        },
+        {
+          "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-bsq3-f83242d0/driver-receipt.json",
+          "bytes": 28955,
+          "sha256": "5949c2870a1d8ac42b350b4db5e16e3aecd15c05baa3594f6c91b07ad9454dbe"
+        },
+        {
+          "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-bsq3-f83242d0/return.tar.gz",
+          "bytes": 66054,
+          "sha256": "2fbcd98fc31b0fccd6e4b1d09aa122f82b6cdef8ddbe4d3fe6530fe5deeb8adb"
+        }
+      ],
+      "receipt": {
+        "start": "2026-11-01T18:35:11Z",
+        "deadline": "2026-11-01T19:05:11Z",
+        "stop_at": "2026-11-01T19:01:41Z",
+        "limits": {
+          "rss_mib": 12288,
+          "log_bytes": 16777216,
+          "disk_mib": 8192,
+          "cache_growth_mib": 4096
+        },
+        "peak": {
+          "rss_mib": 380,
+          "log_bytes": 0,
+          "disk_mib": 989,
+          "cache_growth_mib": 279
+        },
+        "reason": "",
+        "gate_exit": 0,
+        "drain": "clean",
+        "cleanup": "tmp removed",
+        "archive": "written",
+        "final_exit": 0,
+        "past_deadline": false,
+        "end": "2026-11-01T18:43:05Z"
+      },
+      "raw_archive_match": true
+    }
+  ],
+  "limits": "Saved owner native evidence only; no candidate run, provider call, migration, install or rollout. Credential/migration Council review still separate. New finding blocks overall approval despite prior two closures.",
+  "evidence": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/zeoconnect-fd0d5d67/app__connectors__bluesky.py",
+      "bytes": 11742,
+      "sha256": "d92d18785cbc434102045630611507209d57718706a854a87b741fa0b1887319"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/zeoconnect-fd0d5d67/app__connections__repository.py",
+      "bytes": 16767,
+      "sha256": "c29c2ad51721e1fce2cf7ed2ce0b9e278cadc71c849e2e642963eb9e84e4c736"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/zeoconnect-fd0d5d67/tests__test_bluesky_post_safety.py",
+      "bytes": 11879,
+      "sha256": "44d82692dd838d49f299bbcf95b30d790385ed8de62bac1b51d2b7bfb7c793ac"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/zeoconnect-fd0d5d67/app__connectors__bluesky_enrollment.py",
+      "bytes": 16528,
+      "sha256": "b505e9554f75521e92812338b87be0e51b3895437deb1efee5fd8c8eae9a5ba7"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/zeoconnect-fd0d5d67/AGENTS.md",
+      "bytes": 10496,
+      "sha256": "56c35450bb81dd1f620dd8fcf06254d0a1c89d1ae93b009fa446bb3728951be4"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/zeoconnect-fd0d5d67/tests__test_bluesky_provider_postgres.py",
+      "bytes": 8286,
+      "sha256": "547ae42f6a7c5ce969cf0ab9a44d8c3e90e86658e55830190e79ddbef6cc40f9"
+    }
+  ],
+  "qualification_observations": "Exact fd0 full7032PASS/870PGskips/519warnings/deployselftestPASS; final0 clean/sourceunchanged. Qualify f832869PGPASS,0skips,85migrations; unchanged migration bytes per receipt. New seventh PG test is a single-session sequential refusal plus lock-ownership assertion, not observed two-transaction concurrent race despite mail wording."
+}

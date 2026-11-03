@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 309,
+  "head": "b1b53aef80ab2a53735ba758df018e210c8cd276",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "app/web/approve_many.py",
+      "line": 345,
+      "text": "CONNECT309-PARTIAL-EXCEPTION-UNKNOWN-01: Only a boolean False preserves a partial Outcome. If decision1 commits/returnsTrue and decision2 raises (including a commit that succeeded but lost its acknowledgement), the exception escapes the loop and browser.decide_group returns generic503. The known decided prefix and untouched tail disappear from the answer; there is no representation for the current item whose result is unknown. Current partial test only returnsFalse before item3, so it misses this real SQL/commit failure path. This breaks the advertised exact partial-result workflow, without implying an unauthorized decision occurred. Catch per-item decision exceptions without erasing the known prefix; stop immediately. Represent the in-flight item explicitly as unknown pending supported authoritative readback, distinct from definitely not attempted/decided. Expose those categories in the response; no blanket replay, no false nothing/all/undecided claim for an ambiguous commit. Existing per-approval status reads can be used under the same owner authority; a new migration/batch executor is not required by this finding."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-01T19:28:53.029104+00:00"
+}

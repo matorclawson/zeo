@@ -1,0 +1,56 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / Runtime715 / Messenger28 SAME145/5fb",
+  "issued_at": "2026-11-02T19:20:59.893187+00:00",
+  "kind": "finite_installer_source_review",
+  "mail": "msg-zeo-rt-rt-messenger145-independent-acceptance-writer-review-20261102",
+  "status": "CHANGES_REQUIRED",
+  "artifacts": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-rt/Messenger149-independent-acceptance-writer-20261102/write-independent-acceptance.py",
+      "bytes": 10408,
+      "sha256": "9fb2f5aee43eaee3717a424a549c845412fb7fba169a60621d84be7d94afcbdf"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-rt/Messenger149-independent-acceptance-writer-20261102/OPERATOR-SERVER-ONE-LINE-DRAFT.txt",
+      "bytes": 758,
+      "sha256": "8b68466ecb8374b4c951d977336fe8f0f133b17af108830c633c24455bf8cbea"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-rt/Messenger149-independent-acceptance-writer-20261102/acceptance-input.json",
+      "bytes": 1004,
+      "sha256": "8b22c2e2027b60db7f49778402ab5564e34d43ecb680ec09b86d7493309820e6"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-rt/Messenger149-independent-acceptance-writer-20261102/policy-input.json",
+      "bytes": 635,
+      "sha256": "1529dafff3e3020506848bf10b4ec5413fc03522485214d694cf6f640e6f264e"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-rt/Messenger149-independent-acceptance-writer-20261102/NEUTRAL-CONTROLS.json",
+      "bytes": 557,
+      "sha256": "ba133376e4324923edf8c2a5653ca8e57616808f4562729c4d853bece137e183"
+    }
+  ],
+  "findings": [
+    {
+      "id": "MESSENGER145-ACCEPTANCE-PENDING-IDEMPOTENT-BYPASS-01",
+      "severity": "MEDIUM",
+      "location": "write-independent-acceptance.py: main(), already-exact return before backup/PENDING handling",
+      "trigger": "Original reaches both os.replace calls and their directory syncs, then crashes or raises during postpublication validation before PENDING becomes WRITTEN. The next invocation observes the exact reviewed policy and acceptance and stable bindings.",
+      "actual": "The already-exact branch prints ALREADY_EXACT_POLICY_AND_ACCEPTANCE; NO_SERVICE_ACTION and returns without inspecting retained backup/PENDING. Unresolved prior publication is silently treated as success.",
+      "expected": "Inspect the fixed transaction backup/state before any already-exact success. Retained PENDING or incomplete/ambiguous transaction state must refuse and require manual reconciliation; do not automatically remove evidence or call this rollback. Define already-exact behavior only for a reconciled/completed state.",
+      "validation_requested": "Add isolated neutral filesystem/state controls for crash after both replacements but before completion, then retry/check. Require explicit unresolved refusal with PENDING and original backups retained; include completed idempotent positive. No production root execution requested."
+    }
+  ],
+  "source_checks": [
+    "Whole writer and operator one-line read, all five provided files captured and hashed. Embedded policy and acceptance bytes statically extracted with AST literal_eval and compared exactly with input files; no candidate import or execution.",
+    "The supplied writer and one-line hashes match the request. Protected copy is hashed before clear-environment Python -I -S file execution; root/exact-host check precedes copy.",
+    "Writer uses the named kernel lock, bounded nofollow single-link reads, exact old preimages, fixed host bindings, immutable payload bytes, backup/fsync and individual file replace/directory sync. No service start/stop/install or credential/node mutations appear in the reviewed writer.",
+    "One-line assumes DATA transfer to its exact /tmp hash path beforehand; no server stage or transfer observed."
+  ],
+  "evidence_limits": [
+    "13 neutral controls are a supplied summary only; original raw/control harness was not supplied or audited. Root controls explicitly UNRUN.",
+    "Architect message ID cited by owner could not be read with zmsg (HTTP422); no independent claim that its full instruction was read. Existing mail authorizes this finite source review.",
+    "No candidate execution, root operation, service action, remote host probe or SSH trust bypass performed. No canonical whole-PR verdict issued."
+  ]
+}

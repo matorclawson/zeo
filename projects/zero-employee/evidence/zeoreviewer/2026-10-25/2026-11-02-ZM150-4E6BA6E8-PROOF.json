@@ -1,0 +1,143 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeomessenger-SOW-28",
+  "issued_at": "2026-11-02T22:00:26.925295+00:00",
+  "mail": "msg-zeomessenger-zm-pr150-read-zeoreviewer-20261102T2200Z",
+  "status": "WHOLE_PR_REQUEST_CHANGES_EXACT_4E6BA6E8",
+  "repo": "rodriveracom/zeomessenger",
+  "repo_id": 1411750493,
+  "pr": 150,
+  "head": "4e6ba6e81fc72955a8644e26c0a9537a0ca2e626",
+  "tree": "0b9c49a06b604f80ee0b7e6f30a10f0ee2fdb0d5",
+  "base": "2b4d20bb2ed8513a71f17853e631325549596269",
+  "files": [
+    {
+      "path": "Makefile",
+      "bytes": 19843,
+      "sha256": "ad26201a89b63173982309ada4b86c31e0db298a8ce1f44629cb4f3e0d7df4b5",
+      "git_blob": "dbd73af0c1534994fbf713d083bea4c3571d0b8d"
+    },
+    {
+      "path": "deploy/nodes-add-seat.sh",
+      "bytes": 5168,
+      "sha256": "bf7dba43aff3c40102b6307db2c946217474034db95520e3c8d516fd924f63aa",
+      "git_blob": "73b6fff99a58fc9efcb268632a7ada9dd42e867f"
+    },
+    {
+      "path": "deploy/seats.json",
+      "bytes": 7447,
+      "sha256": "eac68ffa8a5fc1e01a9c6d811b2d651547777761837bd1fb6893e3efa7df784c",
+      "git_blob": "79da593c34e4679136de02b7fdba8f4492193671"
+    },
+    {
+      "path": "deploy/zmsgd-nodes.proposed.json",
+      "bytes": 1314,
+      "sha256": "0dff13af47ead1f979051f686d0d2790dc2948dd12e3a85ba220eea0855b7519",
+      "git_blob": "3e89cbd57ffb33a8a677749c4ec3336f818f5473"
+    },
+    {
+      "path": "tests/nodes-add-seat-v1.sh",
+      "bytes": 5421,
+      "sha256": "98f68fa28064c33631d4513a2445aed0a17e9bb1ebcd9119578c265d948c3753",
+      "git_blob": "af996053c5e1b2a768e270d2b3a771189f14afea"
+    }
+  ],
+  "coverage": "Complete current five-file diff, full new script and tests read; official fixed-head blobs verified. Disposable D1 seat appears exactly on Mini in both registry and proposed node JSON; Makefile includes new hermetic suite. No live nodes file read or modified.",
+  "findings": [
+    {
+      "id": "ZM150-BACKUP-SYMLINK-CLOBBER-01",
+      "severity": "high",
+      "path": "deploy/nodes-add-seat.sh",
+      "line": 46,
+      "problem": "A dangling symlink at predictable FILE.bak-<oldhash12> makes -e false; the else branch cp -p follows that destination on macOS and creates its target outside the intended backup path, with source bytes and metadata. It can subsequently hash through the link and accept it as the backup. A non-dangling link to matching bytes is also accepted as a retained backup. The input FILE symlink refusal does not protect this separate destination.",
+      "evidence": "Static branch analysis, local macOS cp(1) documentation explicitly says symbolic links are always followed unless -R. No root/candidate execution or malicious link fixture created by reviewer.",
+      "repair": "Refuse linked/nonregular backup paths, including dangling links. Create a new backup exclusively without following an existing destination, preserve required metadata, verify regular non-symlink backup bytes; do not overwrite an existing object. Add dangling/live backup symlink controls with outside sentinel/target unchanged."
+    },
+    {
+      "id": "ZM150-MACOS-GROUP-PRESERVATION-01",
+      "severity": "medium",
+      "path": "deploy/nodes-add-seat.sh",
+      "line": 49,
+      "problem": "macOS chown lacks --reference, and its fallback only compares numeric UID. A root-owned input with a group different from the directory-inherited mktemp group passes; atomic replacement silently adopts the temp group. With group-readable mode this can remove intended daemon access or grant a different group access. Mode copying alone does not preserve group permissions.",
+      "evidence": "Static macOS fallback analysis; existing fixture checks mode640 but not differing GID. No live metadata mutation.",
+      "repair": "Capture and restore numeric UID:GID portably, then verify UID/GID/mode before rename; fail before replacement when metadata cannot be preserved. Add a permitted differing-group fixture or deterministic platform-command control that would detect the current UID-only fallback."
+    }
+  ],
+  "qualification": {
+    "receipt": {
+      "schema": "zeomessenger.gate-receipt/v1",
+      "head": "4e6ba6e81fc72955a8644e26c0a9537a0ca2e626",
+      "tree": "0b9c49a06b604f80ee0b7e6f30a10f0ee2fdb0d5",
+      "branch": "zeomessenger/d1-disposable-seat-row-20261102",
+      "bundle_sha256": "6f60f53ffadf50acf677acafaec8cd3f1b6f66859413a9afbcdb55478993c2ad",
+      "worker_eng_gate_sha256": "48838ab3e0e81e9fa04938336fe8adf014d15fa0d20ec8a7a7b32e8ef1448f2d",
+      "controller": {
+        "gate-bounded.py": "83a9b834...",
+        "gate-watchdog.py": "b8992a54..."
+      },
+      "launcher": {
+        "start": "2026-11-02T20:49:38Z",
+        "end": "2026-11-02T21:33:46Z",
+        "deadline": "2026-11-02T22:49:33Z",
+        "stop_at": "2026-11-02T22:44:03Z",
+        "limits": {
+          "rss_mib": 12288,
+          "log_bytes": 1048576,
+          "disk_mib": 1024,
+          "cache_growth_mib": 2048
+        },
+        "peak": {
+          "rss_mib": 7580,
+          "log_bytes": 3196,
+          "disk_mib": 81,
+          "cache_growth_mib": 80
+        },
+        "reason": "",
+        "gate_exit": 0,
+        "drain": "clean",
+        "cleanup": "tmp removed",
+        "archive": "written",
+        "final_exit": 0,
+        "past_deadline": false
+      },
+      "mode": "FULL",
+      "checks": {
+        "launcher_final_exit_0": true,
+        "gate_exit_0": true,
+        "drain_clean": true,
+        "cleanup_tmp_removed": true,
+        "launcher_done_present": true,
+        "watchdog_not_fired": true,
+        "not_past_deadline": true,
+        "archive_written": true,
+        "log_head_after_equals_sha": true,
+        "log_dirty_no": true,
+        "log_exit_0": true,
+        "gate_log_within_cap": true,
+        "evidence_present": true,
+        "log_all_gates_passed": true
+      },
+      "files": {
+        "launcher-receipt.json": {
+          "bytes": 491,
+          "sha256": "5aab3abca99d8e84e1f65c231f6a402fcdc87fad7e4fe73f8bd07703b070eeca"
+        },
+        "evidence.tgz": {
+          "bytes": 1890,
+          "sha256": "b8fb2c2a87e7f9bad290611e6e42eda80c4ce6a913f0ba4e121f8732de9baf5a"
+        },
+        "gate.log": {
+          "bytes": 3653,
+          "sha256": "1cacc6d67363c64a0b34d943bc00a670dbf904901757a572f0ea133f451a91b5"
+        }
+      },
+      "result": "PASS"
+    },
+    "independent_receiving": "Receipt three artifact lengths/SHA256 rehashed; full3653B raw read, archived gate.log byte-equal.73 suites/all14 checks PASS, exact head before/after and clean fingerprint. Actual launcher20:49:38..21:33:46 differs from rounded owner summary20:49:32..21:34:00. Prior loaded-host failures retained as disclosed, not erased by this PASS.",
+    "limits": "Author27checks/6mutants report retained; aggregate full-gate log names nodes suite but does not enumerate individual checks/mutants. Live mailbox hermetic check explicitly skipped because mailbox absent."
+  },
+  "limits": [
+    "Whole source verdict request_changes despite genuine current gate PASS.",
+    "No operator dry-run/script execution, root copy, live nodes write, guest run or route acceptance. Council live comparison/relay receiving is its separate requested scope.",
+    "No new Council programme; share findings through existing Ledger route."
+  ]
+}

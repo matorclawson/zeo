@@ -1,0 +1,34 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / Runtime715",
+  "issued_at": "2026-11-03T04:59:04.946Z",
+  "kind": "pre_edit_design_review",
+  "disposition": "SCOPED_PRE_EDIT_DESIGN_AGREE_WITH_PRESERVED_INVARIANTS",
+  "base": "b08f80071dc545361106a560ac88ff9294941432",
+  "tree": "44a93a62a67649673e5a12caffad0bed40b111b1",
+  "proposal_record": "https://github.com/matorclawson/org-zeroemployeeorg/blob/135122988469832e5e01271f7ce954338aea924a/projects/zero-employee/migration/cleanup-receiving-20261025-2150/Runtime-adoption-20261102-0234/SERVICE-MAIN-OLDHEAD-ONE-INDEX-PROPOSAL-20261103.json",
+  "proposal_local_equals_immutable": true,
+  "paths": [
+    "internal/workledger/ruling_intent.go",
+    "internal/workledger/ruling_intent_test.go",
+    ".release/ruling-intent-snapshot-validation.md"
+  ],
+  "preimages": {
+    "internal/workledger/ruling_intent.go": "fce4ab377ed1f2eb673bc606b5025e663027e538dee178dbe8d6144ba8db6070",
+    "internal/workledger/ruling_intent_test.go": "b931a1cdff6616eb40de7665f9b871fac5bc45e072adf4b22d97c1d550583cea"
+  },
+  "verified": [
+    "Official b08 source hashes of ruling_intent.go/test match exact proposal preimages. Read full deterministic preparation and existing intent tests, scanLane, withLaneIndex/Raw validation, latestSOW and prior completion proof context.",
+    "prepareRulingRecords builds the same immutable head/scope index through scanLane, request lookup and latestSOW. One existing fully validating withLaneIndex callback can supply the same typed tip, request and latest SOW without changing retained record construction. This is real duplicate work; aggregate profile supports its contribution but does not prove all failures or a guaranteed performance gain."
+  ],
+  "required_invariants": [
+    "Use withLaneIndex, not withLaneIndexRaw or an unvalidated metadata table; retain complete chain/lineage/transaction/reference/historical closure validation before callback.",
+    "Within one invocation only: same head/scope/context. Load generic tip and duplicate using the same ReadRecord semantics; use ReadSOWRecord for request and latest rev>0 SOW. Copy validated record values out before disposable DB closes.",
+    "Preserve missing-tip/duplicate-operation and transaction-ID reuse checks, overflow/time checks, SQL no-row/error categories and the outer latestSOW ErrRecord mapping. Mixed message tip must not replace latest rev>0 SOW.",
+    "Keep global nextCommittedRulingNumber and deterministic answer/closure/canonical intent bytes unchanged, outside the disposable index lifetime as currently sequenced. No changes to shared scanLane/latestSOW helpers or public APIs.",
+    "No cross-call/head/scope/deadline cache. Current request/answer origin reads and final completion guard still recompute all authority/freshness/source binding checks independently. Preserve lock ordering and private outputs."
+  ],
+  "test_review": "Agree proposed behavioral regression scope: exact deterministic answer/closure bytes in mixed lane with SOW older than tip; operation/transaction reuse, missing request, malformed hidden predecessor/closure and expired-context refusal without writes/head changes. Retain existing tamper/history/authority tests. Do not substitute brittle runtime assertions or implementation-call counts for these semantics.",
+  "next": "Owner may implement this exact bounded three-path proposal under the existing Architect main-cause-branch decision. Return actual diff and affected native/negative-control evidence for independent source review before any main/pair qualification decision. This is design agreement, not code approval, measured fix proof, job admission, full04 permission or source merge authorization.",
+  "pair_state": "RED. Historical original failures and mixed outcomes retained; no fetch/settlement/install or deadline change authorized.",
+  "execution": "Reviewer static official source/proposal and saved evidence reads only. No code edit, test/profile/trace execution, retry, build or lifecycle action."
+}

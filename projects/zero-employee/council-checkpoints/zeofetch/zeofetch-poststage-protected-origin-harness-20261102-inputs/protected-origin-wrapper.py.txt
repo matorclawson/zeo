@@ -1,0 +1,79 @@
+#!/Library/Zeoruntime/python313-01907548b816/Python.framework/Versions/3.13/bin/python3.13 -IS
+"""PROPOSED qualification-only wrapper DATA. Review/native checks required first."""
+import sys
+if not sys.flags.isolated or not sys.flags.no_site:
+    raise SystemExit("qualification wrapper requires isolated no-site interpreter")
+import hashlib
+import json
+import os
+from pathlib import Path
+import runpy
+ROOT = Path("/Library/Zeoruntime/public-rss-source098a1b5a")
+INTERPRETER = Path("/Library/Zeoruntime/python313-01907548b816/Python.framework/Versions/3.13/bin/python3.13")
+# Owner must stage this file and its pinned manifest beside the test-only tree.
+HERE = Path(__file__).resolve().parent
+TESTS = HERE / "test-only"
+MAP = HERE / "source-manifest.canonical.json"
+if Path(sys.executable).resolve() != INTERPRETER or not TESTS.is_dir():
+    raise SystemExit("actual interpreter/test-only staging mismatch")
+if hashlib.sha256(MAP.read_bytes()).hexdigest() != "39ca980424408a95143953fbe2606ced66018633596d01b9df6525666e402719":
+    raise SystemExit("Source map drift")
+manifest = json.loads(MAP.read_bytes())
+def verify_source():
+    for namespace in ("zeofetch", "dt_fetch"):
+        link = TESTS / namespace
+        if not link.is_symlink() or link.resolve(strict=True) != ROOT / namespace:
+            raise SystemExit("test view must alias protected namespace, never copy it")
+    actual = {str(p.relative_to(ROOT)) for n in ("zeofetch", "dt_fetch") for p in (ROOT/n).rglob("*.py")}
+    if actual != set(manifest):
+        raise SystemExit("installed Source map set drift")
+    for rel, expected in manifest.items():
+        if hashlib.sha256((ROOT/rel).read_bytes()).hexdigest() != expected:
+            raise SystemExit("installed Source bytes drift")
+verify_source()
+# -IS supplied only trusted stdlib entries. Remove no implicit path by guessing.
+sys.path[:] = [str(ROOT), str(TESTS)] + [p for p in sys.path if p not in ("", str(HERE), str(TESTS), str(ROOT))]
+# Existing child tests use sys.executable -c/-m, not -IS; the compatibility test
+# replaces this with TESTS, whose two links resolve to the protected Source.
+os.environ["PYTHONPATH"] = os.pathsep.join((str(ROOT), str(TESTS)))
+os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
+sys.dont_write_bytecode = True
+os.chdir(TESTS)
+args = sys.argv[1:]
+if args[:2] == ["-m", "unittest"]:
+    mode = "protected-source-unittest"
+    module = "unittest"
+    sys.argv = ["unittest", *args[2:]]
+elif args == ["tools/check_no_network.py"]:
+    mode = "protected-source-static-network-check"
+    module = None
+elif args == ["tools/mutation_check.py"]:
+    mode = "explicit-disposable-mutation-copies-not-installed-origin-proof"
+    module = None
+else:
+    raise SystemExit("closed qualification selector refused")
+rc = 0
+try:
+    if module:
+        runpy.run_module(module, run_name="__main__", alter_sys=True)
+    else:
+        runpy.run_path(str(TESTS/args[0]), run_name="__main__")
+except SystemExit as e:
+    rc = e.code if isinstance(e.code, int) else (0 if e.code is None else 1)
+finally:
+    origins = {}
+    for name, m in sorted(sys.modules.items()):
+        if name not in ("zeofetch", "dt_fetch") and not name.startswith(("zeofetch.", "dt_fetch.")):
+            continue
+        origin = getattr(m, "__file__", None)
+        if origin is None:
+            raise SystemExit("runtime module without origin")
+        p = Path(origin).resolve(strict=True)
+        rel = str(p.relative_to(ROOT))
+        if rel not in manifest or hashlib.sha256(p.read_bytes()).hexdigest() != manifest[rel]:
+            raise SystemExit("runtime module escaped exact protected Source map")
+        origins[name] = str(p)
+    verify_source()
+    print(json.dumps({"qualification_mode": mode, "exit": rc, "parent_runtime_origins": origins,
+          "child_runtime_origins": "NOT_OBSERVED_BY_THIS_WRAPPER; qualify separately; explicit mutants/fixtures are exceptions"},sort_keys=True))
+raise SystemExit(rc)

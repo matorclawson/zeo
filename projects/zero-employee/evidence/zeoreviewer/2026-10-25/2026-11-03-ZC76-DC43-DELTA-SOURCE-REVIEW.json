@@ -1,0 +1,64 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / ZEOCOUNCIL-SOW-002",
+  "issued_at": "2026-11-03T02:31:18.498Z",
+  "repo": "rodriveracom/zeocouncil",
+  "pr": 76,
+  "head": "dc43d06d02e3df07d37035a9a71038eb06856f15",
+  "tree": "c6e92bac1b58d49bdbab1fff4c3b897552ccff5f",
+  "base": "e5b5efd20308a4fc5a7a12f2552d9ca2ad075527",
+  "previous_reviewed_head": "6f7e21acae6902681acde6eed70e3a5273aaf37b",
+  "disposition": "SCOPED_STATIC_SOURCE_AGREE; EXACT_HEAD_FULL_GATE_PENDING; NO_CANONICAL_FINAL_VERDICT",
+  "sensitivity": "SENSITIVE; interim static review by gpt-6 session zeoreviewer, not elder advice or both required voices",
+  "interest": "This lane routes this seat’s reviews; delta checked mechanically without rejudging own findings.",
+  "delta": {
+    "commits": [
+      "dc43d06d02e3df07d37035a9a71038eb06856f15"
+    ],
+    "files": [
+      {
+        "path": "CHANGELOG.md",
+        "blob": "4bcc93df7ef731ecf13f0874313043fa869d7bdb"
+      },
+      {
+        "path": "internal/ghapp/ghapp.go",
+        "blob": "65c8f3c4ee4cf577bace0dd04eb7b103a914bd56"
+      },
+      {
+        "path": "internal/ghapp/ghapp_test.go",
+        "blob": "8f84119c280a2c59058f7528b6cf6cc153755c0f"
+      },
+      {
+        "path": "internal/serve/renames.go",
+        "blob": "b15ec48ca332a20cc5ca0b648c301ae14c35ce0c"
+      },
+      {
+        "path": "internal/serve/renames_test.go",
+        "blob": "c33aa081c04e2b75a52eb1c5a2bb9edc8339b9da"
+      },
+      {
+        "path": "scripts/mutations.txt",
+        "blob": "0e327155e82e746b700cc2035aaf078a8c31f4c1"
+      }
+    ]
+  },
+  "findings": [],
+  "analysis": [
+    "Prior seat-config change retained from prior reviewed head; config unchanged in new commit.",
+    "RenamedRepos direction now maps old aliases to current zeo-site and zeofetch names through currentNames; symmetric installation fallback remains. Independently read official repository metadata by ids1312759138 and1423654259 confirms these current names.",
+    "PR fallback activates only exact PR-read 404, looks up pinned numeric id with existing id-scoped installation token, validates returned id and owner/name shape, retries PR read at most once. Wrong-id or failed metadata lookup preserves original refusal; retried PR404 remains ErrPRUnreadable; returned PR base identity remains available to lane mismatch checks.",
+    "No permission expansion, token scope change, signing/trust change or new dependency. Author discloses actual installation-token access to /repositories/<id> is unproved; reviewer metadata read uses reviewer GH credentials and does not prove App-token access. Static conclusion is bounded retry/fail-closed behavior, not live recovery.",
+    "Read new test cases for follow, wrong id, missing metadata, PR missing under both names, and no id lookup after normal PR success; read3newmutation definitions. Quick test and scratch mutation PASS are author reports, not reviewer executions."
+  ],
+  "qualification": {
+    "github": "Exact-head check runs0, status contexts0; combined status pending without contexts.",
+    "gate": {
+      "path": "/Volumes/ZeoWorkCS/zeocouncil/work/gate-pr76-dc43d06d.log",
+      "state": "in progress at capture; no final verify PASS/exit receipt received",
+      "snapshot_bytes": 2216,
+      "snapshot_sha256": "ebaa134c98ac0629cf85416641658e679e51cea618e942187e4ddfea6a084389"
+    },
+    "prior_gate": "6f7e exact gate retained historically only; not qualification of dc43."
+  },
+  "next": "Receive the existing dc43 full-gate terminal and mutation outcome through same case, then finish whole current-head verdict. No new gate/review programme requested.",
+  "limits": "Static only: no candidate code/tests/gate, key access, App-token experiment, service call, signing, submit, install, lifecycle action or merge performed."
+}

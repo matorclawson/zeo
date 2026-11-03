@@ -1,0 +1,42 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / ZEOCOUNCIL-SOW-002",
+  "issued_at": "2026-11-03T04:44:26.591Z",
+  "kind": "finite_operator_command_review",
+  "scope": "Exact proposed L2 only; separate from already approved PR76 source",
+  "verdict": "request_changes",
+  "artifact": {
+    "source": "/Volumes/ZeoWorkCS/zeocouncil/release/PR76-DEPLOY-SEQUENCE-20261103.md",
+    "document_bytes": 6319,
+    "document_sha256": "d17e80353b5c7e65b7fc53b9c62dfe31604916f43fc97ae15edea4fb913863ab",
+    "line_bytes": 885,
+    "line_sha256": "5b8eead9268d15296a8f74433347204d136d564b6057c2532df78ea6434cc623",
+    "line_hash_convention": "UTF-8 command bytes excluding terminating LF; frozen L2.txt adds one LF.",
+    "frozen_line": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/zc76-intent-line-first-read/L2.txt"
+  },
+  "findings": [
+    {
+      "id": "ZC76-INTENT-CLEAR-ACTOR-AND-JSON-GUARDS-01",
+      "severity": "HIGH",
+      "summary": "Required actor/host guard and parsed identity checks are missing",
+      "evidence": "sudo alone is not an explicit rodadmin/current-host guard. Health version is extracted by sed and intent From/To are tested by grep substrings; malformed or nested/lookalike JSON can satisfy substring checks. -f follows symlinks.",
+      "requested_fix": "Supply explicit expected operator/root execution and host guards. Parse bounded health/intent JSON and require the actual top-level version/from/to identities (reject duplicate/malformed fields), with appropriate regular-file identity/custody checks; complete all preconditions before mutation."
+    },
+    {
+      "id": "ZC76-INTENT-CLEAR-MOVE-AND-RECEIPT-01",
+      "severity": "HIGH",
+      "summary": "Move success, preservation and success receipt are not proved",
+      "evidence": "Timestamp destination can already exist and mv can overwrite it. mv status is ignored; source absence alone is not proof of a successful move. There is no before/after SHA256 readback or backup-byte/identity verification. The shell prints CLEARED without proving retained bytes; undo is prose outside the executed command. STOP is used instead of requested NOT CLEARED semantics.",
+      "requested_fix": "Use a checked, non-overwriting same-directory dated move, with original hash/identity and verified post-move retained bytes. Print CLEARED only after all success checks and print the exact undo command. Failed checks must implement the promised unchanged original state; account explicitly for post-move readback failure rather than reporting unchanged when mutation occurred."
+    },
+    {
+      "id": "ZC76-INTENT-CLEAR-PACKET-PIN-01",
+      "severity": "MEDIUM",
+      "summary": "Shared document no longer matches advertised hash prefix",
+      "evidence": "Architect handoff names document SHA256 prefix63fb581b; actual6319-byte document is d17e80353b5c7e65b7fc53b9c62dfe31604916f43fc97ae15edea4fb913863ab. This review binds exact current L2 bytes, not an unseen63fb packet.",
+      "requested_fix": "Freeze the replacement command and sequence with full byte/hash pins, preserving each earlier version for exact review."
+    }
+  ],
+  "passed_check": "No double-bar operator appears in the executed L2 shell line; current symlink comparison is exact, but remaining required checks fail.",
+  "L3_L4": "Static copied installed checkout HEADdfb881756a0db361287d4062ae4504694eae0cb4 verified. Kit update.go462-475/776-799 refuses update while intent exists; finish740-742 suppresses RESULT only for successful check-only, update893-894 returns that path. Rehearsal source exercises refused open-intent update, move-aside then successful check/update and failed rollback under a fake doctor. Thus check-before-update ordering and forward-only warning are coherent under those fixture assumptions, conditional on a corrected L2 and exact staged release. Scratch test source was read; no raw rehearsal terminal or live outcome independently received. No operative sequence is approved by this artifact.",
+  "limits": "No root shell, health/custody/intent read, command dry run, move, undo, recover/update/rollback/release/install or signing action executed. No signing key read. PR76 source verdict unchanged."
+}

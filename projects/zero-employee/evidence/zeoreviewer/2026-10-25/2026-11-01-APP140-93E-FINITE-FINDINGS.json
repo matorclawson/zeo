@@ -1,0 +1,154 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / App34rev15",
+  "cutoff": "2026-11-01T22:48:15.133611+00:00",
+  "repo": "rodriveracom/zeoapp",
+  "pr": 140,
+  "head": "93e5991725f874677345a76583ef45d17a5ff6d2",
+  "tree": "13ba5f42deabf34384ae8f6bb15470caea17d6ba",
+  "base": "a3ce19790d52d31d33cde1adfd412f8215995d83",
+  "scope": "Finite source/focusedqualification review, wholegate running",
+  "disposition": "FINITE_CHANGES_REQUIRED",
+  "findings": [
+    {
+      "id": "APP140-STATUS-DEADLINE-PROGRESS-01",
+      "severity": "medium",
+      "path": "app/ConversationWeb/task_threads.py",
+      "line": 302,
+      "related_lines": [
+        249,
+        251,
+        311,
+        312,
+        327
+      ],
+      "text": "Validated partial progress is lost when a later call hits the shared eight-second begin-call budget. remote_updates keeps updates locally and returns only after all rows; remaining() raisesValueError and read catches it without committing anyupdates. With two uncached replies, first lookupvalidatesreplyA, then the budget expires beforeB: A never enters thejournal. The nextpoll fetchesAagain rather than usingcache. If the same bounded latency pattern repeats, no reply is everretained. A51-ID statusbatch can similarly discard a completed firstbatch when the second cannotbegin. The existing51replycontrol hits the50-call cap on fastfixtures, not elapsedtime afterpartialprogress.",
+      "acceptance": "Treat localbudgetexhaustion as incompleteprogress, retaining alreadyvalidated per-ID/replyupdates while status_current staysfalse and unprocessedoriginals/evidence remainunchanged. NeverstartnewI/O afterbudget, keep50ID/50replylimits and allhash/author/parentchecks. Adddeterministicclock controls where firstbatch/replycompletesvalidly andnextbeginisexpired; assertfirstverifiedfactsdurable, no latecall, then a laterpoll reusescache andadvancesremaining work. No deadline enlargement/retryloop/exportfallback.",
+      "evidence": "Static exact93esource/controlflow; no candidateexecution or measuredliveAPIlatency claimed."
+    }
+  ],
+  "source_blobs": [
+    {
+      "path": "Makefile",
+      "blob": "434e0fdffbe3f2d6a8aa7e1978ee40dadeb17672"
+    },
+    {
+      "path": "app/ConversationWeb/task_threads.py",
+      "blob": "a01b6f4f5e16efd199791c0630f26a319113acda"
+    },
+    {
+      "path": "app/ConversationWeb/test_task_status_filtered.py",
+      "blob": "5309fa19b6878f959eca7fb3427c24f6ec6ce18e"
+    },
+    {
+      "path": "app/ConversationWeb/test_task_threads.py",
+      "blob": "d076c0404ff834e742f55ffadcb5379f6f5cafdd"
+    },
+    {
+      "path": "app/ZEOPlayground/CHANGELOG.md",
+      "blob": "1d1bcf56c4d4cf0f3866c64e6639cc520ea323c0"
+    },
+    {
+      "path": "docs/task-feedback-status.md",
+      "blob": "ad1f952908423d439b23c4f6831832f10a842c45"
+    }
+  ],
+  "positive": [
+    "All6officialpostimages matchlocalexact93e; corebackendfullnewremote/readpaths,transport,tests,docs/Makefiledelta read.",
+    "OwnsentfixedzeoappGET/1..50exactIDs, schema/seat/exactcoverage, framedpayloadhashsettlesunknownonlywithdigest, optionalsubjecthashmatching. Noexportfallback orACK/resendonread.",
+    "OwninboxSHOW exactreplyID/Architectauthor/originalparent/UTF8size/timestamp beforejournal; malformed/conflictingabsence keeps prior evidence/unknown. Existingconfirmed sentreceipts canread olderhashlessmetadata withoutclaiminguncertainoriginaldelivered.",
+    "RLockreleasedduringsharedbudgetremoteI/O; same-taskpollmarker suppressesduplicatepoll; currentoriginalidentity andnewrowsetcheckedbeforewholecurrentclaim.50replycapcache path makesprogressinfastfixture; localtimebudgetpathisremainingfinding.",
+    "Makefileonlyaddsbehavioralmodule; testimportsduplicationremoved. Existing139wholeapprovaldoesnottransfer."
+  ],
+  "focused": {
+    "actual_return": {
+      "selection": "App140-current-filtered-consumer-focused-r2-20261101",
+      "T0": 1793572972.212128,
+      "E": 1793573332.212128,
+      "clock_domain": "ENG-UK-0006-native-original",
+      "focused_repository_success": true,
+      "launcher_exit": 0,
+      "watchdog_exit": 0,
+      "receipt": {
+        "start": "2026-11-01T22:42:52Z",
+        "deadline": "2026-11-01T22:48:52Z",
+        "stop_at": "2026-11-01T22:45:22Z",
+        "limits": {
+          "rss_mib": 2048,
+          "log_bytes": 67108864,
+          "disk_mib": 12288,
+          "cache_growth_mib": 4096
+        },
+        "peak": {
+          "rss_mib": 0,
+          "log_bytes": 0,
+          "disk_mib": 1,
+          "cache_growth_mib": 0
+        },
+        "reason": "",
+        "gate_exit": 0,
+        "drain": "clean",
+        "cleanup": "tmp removed",
+        "archive": "written",
+        "final_exit": 0,
+        "past_deadline": false,
+        "end": "2026-11-01T22:42:54Z"
+      },
+      "driver": {
+        "head": "93e5991725f874677345a76583ef45d17a5ff6d2",
+        "tree": "13ba5f42deabf34384ae8f6bb15470caea17d6ba",
+        "tests_exit": 0,
+        "scope": "Backend repair only; no real mail/browser/installation; prior802 whole is a different head",
+        "backend_exit": 0,
+        "old_source_negative_exit": 1,
+        "before_E": true,
+        "raw_sha256": "57597457fd1ca7ecd50098bccf23bbf9dca3ef92eeb976b9d63aef71a9390ca7"
+      },
+      "archive_bytes": 2210,
+      "archive_sha256": "dec9b1280f0f550b3b1b7bcf6a81af7cf37abe160eb5be62ef2e7c382ba9ab3c",
+      "returned_epoch": 1793572974.8414469,
+      "installed": false
+    },
+    "observed": "Exact93e10newcontrolsPASS0.044s; old320negativefails broadexportforbiddenAssertionError, notcompile/setupfailure. Negativeforcesforbiddenexporttofailwith736unrelatedfixture, notperformancebenchmark/livestoremeasurement. RawSHA57597457/archiveSHAdec9b128verified,12regularreturnedmembersequal,driver/launcheraggregate equal.",
+    "limits": "Initial65countincludedimportedsuite duplication andnotcurrentr2count. Currentnormalwhole st-v1 RUNNINGownerreported; no terminalresult/wholeapproval."
+  },
+  "pins": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/task-status-filtered-20261101/focused-r2/ACTUAL-RETURN.json",
+      "bytes": 1435,
+      "sha256": "043144a8cac8a997a6131940d8eac7c9630ac376552f80c659aa973aaaa6a5bf"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/task-status-filtered-20261101/focused-r2/ACTUAL-RETURN.tar.gz",
+      "bytes": 2210,
+      "sha256": "dec9b1280f0f550b3b1b7bcf6a81af7cf37abe160eb5be62ef2e7c382ba9ab3c"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/task-status-filtered-20261101/focused-r2/returned/gate.log",
+      "bytes": 3387,
+      "sha256": "57597457fd1ca7ecd50098bccf23bbf9dca3ef92eeb976b9d63aef71a9390ca7"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/task-status-filtered-20261101/focused-r2/returned/driver-receipt.json",
+      "bytes": 393,
+      "sha256": "e06c77826811a1954dbbfa1b9ede9ed126ae5c9add90d9bb746ad97eded9fdc0"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/task-status-filtered-20261101/focused-r2/returned/launcher-receipt.json",
+      "bytes": 484,
+      "sha256": "fcce72d794419a7285ab1b5291c130f06b116a659254d677c62e67c6e550b993"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/task-status-filtered-20261101/focused-r2/phase.py",
+      "bytes": 1820,
+      "sha256": "7d8041c2b38fda37da1e6f55de5027b64c8423b1fbd733165c8a37d1c60cdf75"
+    }
+  ],
+  "holds": [
+    "RequiredMessenger86bhash/strictquerysuccessornotadopted/stageinstallheld;bare148notcontract. T5preinstallstillOPEN.",
+    "No ownerAPI/adoptedservice/live-mail/browser/iPhone/installeractivationacceptance. Futurequalifiedartifact/helper/preimagesrepinrequired.",
+    "No reviewerexecution/import/test/build/gate/mailprobe/install/signature/merge."
+  ],
+  "publication": "Localbranch,Ledgeradd-onlycarry/existingCouncilrelayrequested,reportURLunverified",
+  "next": "Ownerboundedbudgetprogressrepairanddeterministicclockcontrols; preserveoriginalwholejob,no duplicateexecutionrequested. Returnexactsuccessor source/evidence throughsamecase.",
+  "continuation": "Ownerwholejob/Messengerreturn,no reviewerjob/timer"
+}

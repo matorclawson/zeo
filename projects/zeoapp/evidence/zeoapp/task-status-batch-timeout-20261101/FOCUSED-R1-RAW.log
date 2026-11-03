@@ -1,0 +1,38 @@
+test_batches_are_at_most_50_and_reordered_exact_results_join_by_id (test_task_status_filtered.FilteredTests.test_batches_are_at_most_50_and_reordered_exact_results_join_by_id) ... ok
+test_conflicting_row_does_not_block_valid_sibling_reply (test_task_status_filtered.FilteredTests.test_conflicting_row_does_not_block_valid_sibling_reply) ... ok
+test_expired_later_batch_preserves_validated_first_batch (test_task_status_filtered.FilteredTests.test_expired_later_batch_preserves_validated_first_batch) ... ok
+test_expired_reply_budget_preserves_progress_for_later_poll (test_task_status_filtered.FilteredTests.test_expired_reply_budget_preserves_progress_for_later_poll) ... ok
+test_invalid_later_batch_is_not_merged_or_allowed_to_erase_prior_progress (test_task_status_filtered.FilteredTests.test_invalid_later_batch_is_not_merged_or_allowed_to_erase_prior_progress) ... ok
+test_later_batch_timeout_keeps_prior_progress_and_rotates (test_task_status_filtered.FilteredTests.test_later_batch_timeout_keeps_prior_progress_and_rotates) ... ok
+test_missing_digest_keeps_unknown_but_known_sent_receipt_can_read_status (test_task_status_filtered.FilteredTests.test_missing_digest_keeps_unknown_but_known_sent_receipt_can_read_status) ... ok
+test_missing_foreign_duplicate_or_wrong_seat_response_never_means_not_sent (test_task_status_filtered.FilteredTests.test_missing_foreign_duplicate_or_wrong_seat_response_never_means_not_sent) ... ok
+test_more_than_500_unrelated_posts_cannot_hide_exact_original_or_reply (test_task_status_filtered.FilteredTests.test_more_than_500_unrelated_posts_cannot_hide_exact_original_or_reply) ... ok
+test_network_read_does_not_hold_journal_lock_or_start_duplicate_poll (test_task_status_filtered.FilteredTests.test_network_read_does_not_hold_journal_lock_or_start_duplicate_poll) ... ok
+test_reply_budget_makes_progress_without_dropping_retained_messages (test_task_status_filtered.FilteredTests.test_reply_budget_makes_progress_without_dropping_retained_messages) ... ok
+test_reply_parent_author_id_and_text_bound_are_checked_before_any_update (test_task_status_filtered.FilteredTests.test_reply_parent_author_id_and_text_bound_are_checked_before_any_update) ... ok
+test_same_id_other_payload_cannot_confirm_unknown_or_replace_last_evidence (test_task_status_filtered.FilteredTests.test_same_id_other_payload_cannot_confirm_unknown_or_replace_last_evidence) ... ok
+test_time_budget_prevents_beginning_a_late_remote_call (test_task_status_filtered.FilteredTests.test_time_budget_prevents_beginning_a_late_remote_call) ... ok
+test_status_wire_is_get_fixed_seat_body_free_and_no_ack (test_task_status_filtered.TransportTests.test_status_wire_is_get_fixed_seat_body_free_and_no_ack) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 3.399s
+
+OK
+test_later_batch_timeout_keeps_prior_progress_and_rotates (test_task_status_filtered.FilteredTests.test_later_batch_timeout_keeps_prior_progress_and_rotates) ... FAIL
+
+======================================================================
+FAIL: test_later_batch_timeout_keeps_prior_progress_and_rotates (test_task_status_filtered.FilteredTests.test_later_batch_timeout_keeps_prior_progress_and_rotates)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zeobuild/zeoapp/st-bt1/tmp/source/app/ConversationWeb/test_task_status_filtered.py", line 164, in test_later_batch_timeout_keeps_prior_progress_and_rotates
+    self.later_batch_failure(False)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/zeobuild/zeoapp/st-bt1/tmp/source/app/ConversationWeb/test_task_status_filtered.py", line 155, in later_batch_failure
+    self.assertFalse(first['status_current']);self.assertEqual(sum(r['send_state']=='sent' for r in first['messages']),50)
+                                              ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 50
+
+----------------------------------------------------------------------
+Ran 1 test in 0.081s
+
+FAILED (failures=1)

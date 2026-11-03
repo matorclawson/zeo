@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeoarchitect",
+  "repo_id": 1412554656,
+  "pr": 31,
+  "head": "ce06014492fb7a39806901f0ef260997940a97ad",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "id": "ZA31-APPTASK-NULL-STRING-01",
+      "severity": "medium",
+      "path": "cmd/zeoarchitect/apptask.go",
+      "line": 152,
+      "text": "JSON null is accepted for a required string. axFields validates only member names/presence, and json.Unmarshal into Go string fields ignores null without error. Thus {\"schema\":\"zeoapp.task-response/v1\",\"choice\":\"done\",\"note\":null} (also approve) passes validateEnvelope and becomes kind=choice with empty note, although it is not the exact typed envelope. Likewise outer payload body:null becomes kind=comment/text empty rather than unparsed. Authority remains feedback-only, but malformed data is misclassified as a valid structured choice.",
+      "requested_change": "Require every payload/envelope field to be a JSON string, explicitly rejecting null before assigning zero-value strings. Preserve invalid claimed envelope as comment with explanation; invalid outer payload as unparsed. Add done/approve note:null and outer body:null regressions, plus positive empty-string done/approve controls. Add missing-body control: accepted payload-keys-unrequired mutation rationale is not true for body, whose zero-value string has no identifier guard.",
+      "basis": "Static source trace plus installed Go encoding/json decoder documentation and literalStore null branch; no candidate execution or reproduced test result claimed."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-01T23:43:58.060054+00:00"
+}

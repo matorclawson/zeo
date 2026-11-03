@@ -1,0 +1,78 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeocore-SOW-54",
+  "issued_at": "2026-11-03T02:49:10.445Z",
+  "repo": "zeroemployeeorg/zeocore",
+  "pr": 210,
+  "head": "9978aba3b366123eb07a8df185c78a180e271330",
+  "tree": "362659ea14d220c819b687826a2f2b066af9fc3b",
+  "previous_reviewed_head": "3f284f26d4342a2e95d18f3c8d62fc476001e571",
+  "commits": [
+    "9978aba3b366123eb07a8df185c78a180e271330"
+  ],
+  "files": [
+    "packages/react/src/core.ts",
+    "tests/test_contracts/fixtures/intervention_cards/negative/ACCEPT-source-item-commands-large-combined.json",
+    "tests/test_contracts/fixtures/intervention_cards/negative/source-item-commands-entry-bytes.json",
+    "tests/test_contracts/fixtures/intervention_cards/negative/source-item-commands-later-unassigned.json",
+    "tests/test_contracts/test_ui_intervention_cards.py"
+  ],
+  "disposition": "CORE210-COMMANDS-ELEMENT-TEXT-PARITY-01 CLOSED_SOURCE_ONLY_AT_9978ABA3",
+  "findings": [],
+  "repair": "New fieldRules applies scalar fieldRule separately to every list entry and retains one-element wrapper for scalar fields; both referenced-model and root-model paths use it. Thus4096UTF8bound is percommand and Unicode loop visits everycharacter. Generated schema/semantic-firstcommand/order-preservation unchanged. Three new fixture payloads directly cover original defect and perentryUTF8overflow; count403. No new static regression found.",
+  "fixtures": [
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/ACCEPT-source-item-commands-large-combined.json",
+      "expect": "accepted",
+      "commands": [
+        {
+          "utf8_bytes": 3000,
+          "codepoints": 3000,
+          "contains_U0378": false
+        },
+        {
+          "utf8_bytes": 3000,
+          "codepoints": 3000,
+          "contains_U0378": false
+        }
+      ],
+      "sha256": "72ab3fb11f741a91c6c15a0335cbc5ea761184edff5974f342c87a8e8dba8109"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/source-item-commands-entry-bytes.json",
+      "expect": "refused",
+      "commands": [
+        {
+          "utf8_bytes": 4098,
+          "codepoints": 2049,
+          "contains_U0378": false
+        }
+      ],
+      "sha256": "7e4d0883013c138690be04f871333958e9993a7f3e80e8020084295cd89d9e92"
+    },
+    {
+      "path": "tests/test_contracts/fixtures/intervention_cards/negative/source-item-commands-later-unassigned.json",
+      "expect": "refused",
+      "commands": [
+        {
+          "utf8_bytes": 4,
+          "codepoints": 4,
+          "contains_U0378": false
+        },
+        {
+          "utf8_bytes": 3,
+          "codepoints": 2,
+          "contains_U0378": true
+        }
+      ],
+      "sha256": "da4702fffd80e6c7b4965f9414bf21e571602b66c5bc8058cfa5b31f6517a249"
+    }
+  ],
+  "provenance": {
+    "bundle": "/Volumes/ZeoWorkCS/zeocore/handoff/sched-20261102/commands-9978aba3.bundle",
+    "bundle_sha256": "6118c6a2989d5beeb3351a2c40676701fab34b00c3da5cf3e0680042f17685a6",
+    "read_method": "Copied bundle Git object data into own inert bare repository with no working tree, hooks disabled and empty template; git diff/show only. No candidate code/tests/build executed.",
+    "official": "Live PR210 head still3f284 at capture. Fork GitHubAPI cannot resolve9978 prefix or fullSHA (422); sourceclosure is against local exactbundle, not asserted pushedPRhead."
+  },
+  "qualification": "Architect reports React541/Pythoncontracts1885PASS; fullgate follows. No original current9978fullgate received and no wholecanonicalapproval issued. Previous3f284request_changes remains historical/currentcarrier until head actually updates.",
+  "limits": "No candidate imports/tests/gate/Reactexecution/provider/installer/signature/merge/lifecycle action."
+}

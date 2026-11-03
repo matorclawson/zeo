@@ -1,0 +1,84 @@
+{
+  "sow": "Runtime715100 / Messenger149",
+  "at": "2026-11-02T02:23:45.761785+00:00",
+  "authority": "msg-architect-arch_rt_rearm_0216",
+  "stage": "/Volumes/ZeoWorkCS/zeomessenger/stage/5fb90a43",
+  "source": "5fb90a43cebfcf2ef925b31de60709ede13482fd",
+  "window_exit": 0,
+  "lock_rc": 0,
+  "lock_state": "LOCKED",
+  "observed_unlock_seconds": 7,
+  "installed": false,
+  "verification": [
+    {
+      "argv": [
+        "shasum",
+        "-a",
+        "256",
+        "-c",
+        "SHA256SUMS"
+      ],
+      "exit": 0,
+      "stdout": "deploy/hook-launcher: OK\nbin/zmsgd: OK\nbin/zmsg: OK\nbin/zmsg-remote: OK\nbin/zmsg-backup: OK\nbin/zmsg-council: OK\nbin/zmsg-codex-wake: OK\ndeploy/codex-seats.json: OK\ndeploy/seats.json: OK\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "codesign",
+        "--verify",
+        "--strict",
+        "-R=identifier \"ac.zeo.messenger.zmsgd\" and certificate leaf = H\"093e02c58091461dddc1320ec7f163b9854590b9\"",
+        "/Volumes/ZeoWorkCS/zeomessenger/stage/5fb90a43/bin/zmsgd"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "codesign",
+        "--verify",
+        "--strict",
+        "-R=identifier \"ac.zeo.messenger.zmsg-backup\" and certificate leaf = H\"093e02c58091461dddc1320ec7f163b9854590b9\"",
+        "/Volumes/ZeoWorkCS/zeomessenger/stage/5fb90a43/bin/zmsg-backup"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "codesign",
+        "--verify",
+        "--strict",
+        "-R=identifier \"ac.zeo.messenger.zmsg-codex-wake\" and certificate leaf = H\"093e02c58091461dddc1320ec7f163b9854590b9\"",
+        "/Volumes/ZeoWorkCS/zeomessenger/stage/5fb90a43/bin/zmsg-codex-wake"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "lipo",
+        "-archs",
+        "/Volumes/ZeoWorkCS/zeomessenger/stage/5fb90a43/bin/zmsg-codex-wake"
+      ],
+      "exit": 0,
+      "stdout": "x86_64 arm64\n",
+      "stderr": ""
+    }
+  ],
+  "log": {
+    "path": "/Volumes/ZeoWorkCS/zeo-rt/Messenger149-one-unlock-preparation-20261101/rearm-0216-20261102/window.log",
+    "bytes": 2201,
+    "sha256": "ac85d44c1b075f4956b11c8e2cdb65a06858aa07e72df6bc70285b3ef101bb63"
+  },
+  "mini_install_dry_run": {
+    "result": "refused",
+    "snapshot": null,
+    "live_build": "none-answering",
+    "reason": "the stable hook launcher differs; it is never overwritten. Use a separately reviewed launcher migration",
+    "effects": "no install performed"
+  }
+}

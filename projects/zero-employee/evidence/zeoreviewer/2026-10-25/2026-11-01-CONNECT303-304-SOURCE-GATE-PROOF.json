@@ -1,0 +1,312 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeoconnect-seat-SOW-19",
+  "cutoff": "2026-11-01T14:23:32.290496+00:00",
+  "candidate_executed": false,
+  "counterexample": "Static branch trace only; no injected test execution by reviewer",
+  "prior_finding": "GOOGLE-OAUTH-CREATE-ACK-GRANT-RETIRE-01 CLOSED_SOURCE for generic create/finish acknowledgement uncertainty: no destructive compensation; distinct remaining second-read error surfaced below",
+  "finding_id": "CONNECT303-RECONCILE-SECOND-READ-UNKNOWN-01",
+  "finding": {
+    "severity": "medium",
+    "path": "app/enrollment/oauth.py",
+    "line": 480,
+    "text": "After _reconcile verifies the exact row and completes the session, this second get is outside the reconciliation exception guard. A read failure propagates a generic exception instead of EnrollmentOutcomeUnknown. OAuthFlowProcessor._advance then calls _refuse_after_fault and shows UNAVAILABLE (Nothing was connected / try again), despite a committed connection. Return the already validated row from reconciliation, or guard and revalidate this read and preserve the unknown-outcome response. Cover first read success plus second read failure for both Workspace ACTIVE and Gmail PENDING profiles, including actual flow text."
+  },
+  "reviews": [
+    {
+      "pr": 303,
+      "head": "c253e4c00157f7ca525d69b3dbeb6453f23fe7ba",
+      "driver": {
+        "mode": "full",
+        "all_controls_passed": true,
+        "source_head": "c253e4c00157f7ca525d69b3dbeb6453f23fe7ba",
+        "source_tree": "7297d4d936a2ea09331244e3d914b88fef672c91",
+        "steps": [
+          {
+            "name": "clone-full-offline",
+            "exit": 0,
+            "ended_epoch": 1793542297.432213
+          },
+          {
+            "name": "checkout-exact",
+            "exit": 0,
+            "ended_epoch": 1793542297.947377
+          },
+          {
+            "name": "git-metadata",
+            "exit": 0,
+            "ended_epoch": 1793542297.987791
+          },
+          {
+            "name": "git-metadata",
+            "exit": 0,
+            "ended_epoch": 1793542298.1774662
+          },
+          {
+            "name": "git-metadata",
+            "exit": 0,
+            "ended_epoch": 1793542298.312886
+          },
+          {
+            "name": "locked-offline-materialisation",
+            "exit": 0,
+            "ended_epoch": 1793542302.082504
+          },
+          {
+            "name": "git-metadata",
+            "exit": 0,
+            "ended_epoch": 1793542302.119437
+          },
+          {
+            "name": "git-metadata",
+            "exit": 0,
+            "ended_epoch": 1793542302.154526
+          },
+          {
+            "name": "unchanged-full-make-verify",
+            "exit": 0,
+            "ended_epoch": 1793542730.323633
+          },
+          {
+            "name": "git-metadata",
+            "exit": 0,
+            "ended_epoch": 1793542730.346745
+          },
+          {
+            "name": "git-metadata",
+            "exit": 0,
+            "ended_epoch": 1793542730.365574
+          },
+          {
+            "name": "git-metadata",
+            "exit": 0,
+            "ended_epoch": 1793542730.403044
+          }
+        ],
+        "installed": false,
+        "production_effect": false,
+        "head_after": "c253e4c00157f7ca525d69b3dbeb6453f23fe7ba",
+        "tree_after": "7297d4d936a2ea09331244e3d914b88fef672c91",
+        "dirty_after": "",
+        "ended_epoch": 1793542730.4077299
+      },
+      "launcher": {
+        "start": "2026-11-01T14:11:37Z",
+        "deadline": "2026-11-01T14:41:37Z",
+        "stop_at": "2026-11-01T14:38:07Z",
+        "limits": {
+          "rss_mib": 12288,
+          "log_bytes": 16777216,
+          "disk_mib": 8192,
+          "cache_growth_mib": 4096
+        },
+        "peak": {
+          "rss_mib": 1610,
+          "log_bytes": 0,
+          "disk_mib": 1402,
+          "cache_growth_mib": 279
+        },
+        "reason": "",
+        "gate_exit": 0,
+        "drain": "clean",
+        "cleanup": "tmp removed",
+        "archive": "written",
+        "final_exit": 0,
+        "past_deadline": false,
+        "end": "2026-11-01T14:18:57Z"
+      },
+      "artifacts": [
+        {
+          "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-oap4-c253e4c0/driver-receipt.json",
+          "bytes": 1650,
+          "sha256": "7ba6cabe226bb348f751077ec0ef08d6a4787605157a36df5ccccf9528757f51"
+        },
+        {
+          "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-oap4-c253e4c0/launcher-receipt.json",
+          "bytes": 492,
+          "sha256": "c8f6461843ffab34dec7fdb36bb152d8cf90b47ace2cf54927bf1d0c7467ba4c"
+        },
+        {
+          "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-oap4-c253e4c0/launcher.out",
+          "bytes": 323001,
+          "sha256": "5c965357be259fb00e316964c8c8077b89bae38bebd710bb295cc3772340758d"
+        },
+        {
+          "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-oap4-c253e4c0/return.tar.gz",
+          "bytes": 26160,
+          "sha256": "1384c0714b9d93894f359d820f14d07f5affc5cac9dc0846882fd3e731459a60"
+        }
+      ],
+      "sources": [
+        {
+          "path": "app/enrollment/google_connect.py",
+          "git_blob": "07abbf67dc20d850cee43cab7aa928b0b1d9a59b",
+          "bytes": 27966,
+          "sha256": "d0778605e5bba96ffecfd010df42f93fd05e151f88b641445e826b114ecc4d73"
+        },
+        {
+          "path": "app/enrollment/oauth.py",
+          "git_blob": "3391d3727a7fa3f0cce1ac2d74e73a2b47185e35",
+          "bytes": 32876,
+          "sha256": "2082b23e1f57512529c88aedaa4df483d3ce0941c0948d3b00e779f434a487e8"
+        },
+        {
+          "path": "changelog.d/303-oauth-pending-orphan-test.md",
+          "git_blob": "2983bbaf16cae19d9cd65586e6db5dd3429ccfe6",
+          "bytes": 300,
+          "sha256": "222bd010c699ee194ac6aaabf6d6cae396b6a638449f6b7eebf76d557e2c3d8c"
+        },
+        {
+          "path": "tests/test_google_connect.py",
+          "git_blob": "74d1f42dde97e5e236f1fde9de64035006a593e4",
+          "bytes": 53287,
+          "sha256": "9c353a313b650f7a99f4733ba956e82e288b888133cd8257ee096b4a604cac9d"
+        },
+        {
+          "path": "tests/test_oauth_create_ack.py",
+          "git_blob": "819ff8bbbbe44dac30ffc8c3de2e6a5191e78959",
+          "bytes": 7688,
+          "sha256": "cde749e254df4abd73859238ac09a6214154ef693136d5ab4c161299f3404185"
+        }
+      ]
+    },
+    {
+      "pr": 304,
+      "head": "a2b25dba4c0dcb64b9fae343933d7d81bd1f2605",
+      "driver": {
+        "mode": "full",
+        "all_controls_passed": true,
+        "source_head": "a2b25dba4c0dcb64b9fae343933d7d81bd1f2605",
+        "source_tree": "3d4006a8184482728ee2cb1310062c90daa46642",
+        "steps": [
+          {
+            "name": "clone-full-offline",
+            "exit": 0,
+            "ended_epoch": 1793542289.107389
+          },
+          {
+            "name": "checkout-exact",
+            "exit": 0,
+            "ended_epoch": 1793542289.4582138
+          },
+          {
+            "name": "git-metadata",
+            "exit": 0,
+            "ended_epoch": 1793542289.494028
+          },
+          {
+            "name": "git-metadata",
+            "exit": 0,
+            "ended_epoch": 1793542289.52349
+          },
+          {
+            "name": "git-metadata",
+            "exit": 0,
+            "ended_epoch": 1793542289.6429608
+          },
+          {
+            "name": "locked-offline-materialisation",
+            "exit": 0,
+            "ended_epoch": 1793542293.197016
+          },
+          {
+            "name": "git-metadata",
+            "exit": 0,
+            "ended_epoch": 1793542293.229662
+          },
+          {
+            "name": "git-metadata",
+            "exit": 0,
+            "ended_epoch": 1793542293.29467
+          },
+          {
+            "name": "unchanged-full-make-verify",
+            "exit": 0,
+            "ended_epoch": 1793542732.714279
+          },
+          {
+            "name": "git-metadata",
+            "exit": 0,
+            "ended_epoch": 1793542732.756702
+          },
+          {
+            "name": "git-metadata",
+            "exit": 0,
+            "ended_epoch": 1793542732.828351
+          },
+          {
+            "name": "git-metadata",
+            "exit": 0,
+            "ended_epoch": 1793542732.8765619
+          }
+        ],
+        "installed": false,
+        "production_effect": false,
+        "head_after": "a2b25dba4c0dcb64b9fae343933d7d81bd1f2605",
+        "tree_after": "3d4006a8184482728ee2cb1310062c90daa46642",
+        "dirty_after": "",
+        "ended_epoch": 1793542732.876619
+      },
+      "launcher": {
+        "start": "2026-11-01T14:11:28Z",
+        "deadline": "2026-11-01T14:41:28Z",
+        "stop_at": "2026-11-01T14:37:58Z",
+        "limits": {
+          "rss_mib": 12288,
+          "log_bytes": 16777216,
+          "disk_mib": 8192,
+          "cache_growth_mib": 4096
+        },
+        "peak": {
+          "rss_mib": 1602,
+          "log_bytes": 0,
+          "disk_mib": 1242,
+          "cache_growth_mib": 279
+        },
+        "reason": "",
+        "gate_exit": 0,
+        "drain": "clean",
+        "cleanup": "tmp removed",
+        "archive": "written",
+        "final_exit": 0,
+        "past_deadline": false,
+        "end": "2026-11-01T14:18:58Z"
+      },
+      "artifacts": [
+        {
+          "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-nfl1-a2b25dba/driver-receipt.json",
+          "bytes": 1649,
+          "sha256": "d71117b5896a1ddcc18f4fdf8731666c43465357d9c107c27741fc8c0fcfe5f9"
+        },
+        {
+          "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-nfl1-a2b25dba/launcher-receipt.json",
+          "bytes": 492,
+          "sha256": "787689627f240c35c61d9384ae323f210901686b1dd187ba2231f51109bb5f9b"
+        },
+        {
+          "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-nfl1-a2b25dba/launcher.out",
+          "bytes": 323671,
+          "sha256": "82d30e9a47c3b101bb6f288f098bd35d84367378a0a00c64a99466f7ba077608"
+        },
+        {
+          "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-nfl1-a2b25dba/return.tar.gz",
+          "bytes": 26235,
+          "sha256": "097c53ae730654879399f0e1a3d412327fe9b203b9946a08cc1fe69cca5ab0b9"
+        }
+      ],
+      "sources": [
+        {
+          "path": "changelog.d/304-names-issuer-term-test.md",
+          "git_blob": "bdcf7aace9634c81d49bf6e88f9204a34c72f187",
+          "bytes": 173,
+          "sha256": "af4df7ca9484242e4887f27fb20b6f07e90087041d64a5b28e3a4d1ae294136f"
+        },
+        {
+          "path": "tests/test_names_issuer.py",
+          "git_blob": "e66d31e9424b0a63f8d39df11bf50a0d1ab58465",
+          "bytes": 38808,
+          "sha256": "f885c17914febf07b9f027b2543443e0efe8708eac312f3022e1d403eae4eef5"
+        }
+      ]
+    }
+  ]
+}

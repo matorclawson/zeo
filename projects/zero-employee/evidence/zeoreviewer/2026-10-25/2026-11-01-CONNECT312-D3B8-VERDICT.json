@@ -1,0 +1,34 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 312,
+  "head": "d3b8007faf22845c00bc9f8f839c2b5171fb9bbd",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "id": "CONNECT312-PUBLISH-API-VERSION-DRIFT-01",
+      "severity": "medium",
+      "path": "app/connectors/meta_threads.py",
+      "line": 700,
+      "related_lines": [
+        289,
+        507,
+        715,
+        735
+      ],
+      "text": "Publish preview names ContainerRecord.api_version from the stored create row, but _publish compares only account/revision and then ThreadsGateway.publish constructs the client with current gateway._api_version. Create a container under v1.0, restart/reconfigure gateway to v2.0, then preview/approve publishing that creation_execution_id: preview says APIv1.0 while network dispatch usesv2.0. Neither revisionthreads.post@1 nor the request body changes when this config changes. The approved version and dispatched version can disagree; the create-row API pin is currently descriptive only.",
+      "acceptance": "Before recording a publish attempt or entering custody, refuse if the gateway API version differs from the create record (or dispatch through a deliberately pinned version that exactlymatches the preview). Add a meaningful createv1\u2192gatewayv2\u2192publish control asserting no publish request/no consumed publish generation on refusal, plus a matching-version positive. Cover approval before configdrift as well; no liveprovider call required.",
+      "evidence": "Static exactd3b8007 source trace: publish_preview289 usesrecord.api_version; _publish700checksaccount thenattempts; gateway_run507 usesconfiguredversion. No candidateexecution or empiricalproviderreproduction claimed."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-01T22:42:21.103586+00:00"
+}

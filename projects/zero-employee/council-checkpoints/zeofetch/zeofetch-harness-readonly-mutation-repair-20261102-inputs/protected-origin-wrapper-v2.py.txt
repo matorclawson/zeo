@@ -1,0 +1,148 @@
+#!/Library/Zeoruntime/python313-01907548b816/Python.framework/Versions/3.13/bin/python3.13 -IS
+"""PROPOSED qualification-only wrapper DATA. Review/native checks required first."""
+import sys
+if not sys.flags.isolated or not sys.flags.no_site:
+    raise SystemExit("qualification wrapper requires isolated no-site interpreter")
+import hashlib
+import json
+import os
+from pathlib import Path
+import runpy
+ROOT = Path("/Library/Zeoruntime/public-rss-source098a1b5a")
+INTERPRETER = Path("/Library/Zeoruntime/python313-01907548b816/Python.framework/Versions/3.13/bin/python3.13")
+# Owner must stage this file and its pinned manifest beside the test-only tree.
+HERE = Path(__file__).resolve().parent
+TESTS = HERE / "test-only"
+MAP = HERE / "source-manifest.canonical.json"
+if Path(sys.executable).resolve() != INTERPRETER or not TESTS.is_dir():
+    raise SystemExit("actual interpreter/test-only staging mismatch")
+if hashlib.sha256(MAP.read_bytes()).hexdigest() != "39ca980424408a95143953fbe2606ced66018633596d01b9df6525666e402719":
+    raise SystemExit("Source map drift")
+manifest = json.loads(MAP.read_bytes())
+def verify_source():
+    for namespace in ("zeofetch", "dt_fetch"):
+        link = TESTS / namespace
+        if not link.is_symlink() or link.resolve(strict=True) != ROOT / namespace:
+            raise SystemExit("test view must alias protected namespace, never copy it")
+    actual = {str(p.relative_to(ROOT)) for n in ("zeofetch", "dt_fetch") for p in (ROOT/n).rglob("*.py")}
+    if actual != set(manifest):
+        raise SystemExit("installed Source map set drift")
+    for rel, expected in manifest.items():
+        if hashlib.sha256((ROOT/rel).read_bytes()).hexdigest() != expected:
+            raise SystemExit("installed Source bytes drift")
+verify_source()
+# -IS supplied only trusted stdlib entries. Remove no implicit path by guessing.
+sys.path[:] = [str(ROOT), str(TESTS)] + [p for p in sys.path if p not in ("", str(HERE), str(TESTS), str(ROOT))]
+# Existing child tests use sys.executable -c/-m, not -IS; the compatibility test
+# replaces this with TESTS, whose two links resolve to the protected Source.
+os.environ["PYTHONPATH"] = os.pathsep.join((str(ROOT), str(TESTS)))
+os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
+sys.dont_write_bytecode = True
+os.chdir(TESTS)
+args = sys.argv[1:]
+if args[:2] == ["-m", "unittest"]:
+    mode = "protected-source-unittest"
+    module = "unittest"
+    sys.argv = ["unittest", *args[2:]]
+elif args == ["tools/check_no_network.py"]:
+    mode = "protected-source-static-network-check"
+    module = None
+elif args == ["tools/mutation_check.py"]:
+    mode = "explicit-disposable-mutation-copies-not-installed-origin-proof"
+    module = None
+else:
+    raise SystemExit("closed qualification selector refused")
+def owned_disposable_copytree(controller_tmp):
+    """Qualification-only copy adapter. Never changes Source or canonical views."""
+    import os
+    from pathlib import Path
+    import shutil
+    import stat
+    if not controller_tmp:
+        raise RuntimeError("explicit original-controller TMPDIR required")
+    base = Path(controller_tmp).resolve(strict=True)
+    info = base.lstat()
+    if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.geteuid() or info.st_mode & 0o077:
+        raise RuntimeError("controller TMPDIR must be owner-private")
+    original = shutil.copytree
+    def private_original(path):
+        # Lexical and resolved containment together reject symlink escape.
+        absolute = Path(os.path.abspath(path))
+        relative = absolute.relative_to(base)
+        resolved_relative = absolute.resolve(strict=False).relative_to(base)
+        if relative != resolved_relative or len(relative.parts) < 2:
+            raise RuntimeError("disposable copy escaped controller TMPDIR")
+        if not relative.parts[0].startswith(("zeofetch-mutant-", "browser-mutant-")):
+            raise RuntimeError("unrecognized disposable mutation original")
+        parent = base / relative.parts[0]
+        st = parent.lstat()
+        if not stat.S_ISDIR(st.st_mode) or stat.S_ISLNK(st.st_mode) or st.st_uid != os.geteuid() or st.st_mode & 0o077:
+            raise RuntimeError("mutation original must be owner-private directory")
+        current = base
+        for part in relative.parts:
+            current = current / part
+            if os.path.lexists(current):
+                st = current.lstat()
+                if stat.S_ISLNK(st.st_mode) or st.st_uid != os.geteuid():
+                    raise RuntimeError("unowned or linked disposable target")
+        return absolute
+    def copy(src, dst, *args, **kwargs):
+        target = private_original(dst)
+        if os.path.lexists(target) or kwargs.get("dirs_exist_ok", False):
+            raise RuntimeError("copy adapter refuses existing targets")
+        result = original(src, dst, *args, **kwargs)
+        private_original(target)
+        # Only the newly copied subtree is adjusted. Original temp root and
+        # protected source are outside this chmod set. Preserve executable bits.
+        for directory, dirs, files in os.walk(target, followlinks=False):
+            path = private_original(directory)
+            st = path.lstat()
+            if not stat.S_ISDIR(st.st_mode):
+                raise RuntimeError("non-directory disposable copy")
+            path.chmod(stat.S_IMODE(st.st_mode) | 0o700)
+            for name in dirs:
+                path = private_original(Path(directory) / name)
+                if not stat.S_ISDIR(path.lstat().st_mode):
+                    raise RuntimeError("linked disposable directory refused")
+            for name in files:
+                path = private_original(Path(directory) / name)
+                st = path.lstat()
+                if not stat.S_ISREG(st.st_mode):
+                    raise RuntimeError("nonregular disposable file refused")
+                path.chmod(stat.S_IMODE(st.st_mode) | 0o200)
+        return result
+    return copy
+
+original_copytree = None
+if mode == "explicit-disposable-mutation-copies-not-installed-origin-proof":
+    import shutil
+    adapter = owned_disposable_copytree(os.environ.get("TMPDIR"))
+    original_copytree = shutil.copytree
+    shutil.copytree = adapter
+rc = 0
+try:
+    if module:
+        runpy.run_module(module, run_name="__main__", alter_sys=True)
+    else:
+        runpy.run_path(str(TESTS/args[0]), run_name="__main__")
+except SystemExit as e:
+    rc = e.code if isinstance(e.code, int) else (0 if e.code is None else 1)
+finally:
+    if original_copytree is not None:
+        shutil.copytree = original_copytree
+    origins = {}
+    for name, m in sorted(sys.modules.items()):
+        if name not in ("zeofetch", "dt_fetch") and not name.startswith(("zeofetch.", "dt_fetch.")):
+            continue
+        origin = getattr(m, "__file__", None)
+        if origin is None:
+            raise SystemExit("runtime module without origin")
+        p = Path(origin).resolve(strict=True)
+        rel = str(p.relative_to(ROOT))
+        if rel not in manifest or hashlib.sha256(p.read_bytes()).hexdigest() != manifest[rel]:
+            raise SystemExit("runtime module escaped exact protected Source map")
+        origins[name] = str(p)
+    verify_source()
+    print(json.dumps({"qualification_mode": mode, "exit": rc, "parent_runtime_origins": origins,
+          "child_runtime_origins": "NOT_OBSERVED_BY_THIS_WRAPPER; qualify separately; explicit mutants/fixtures are exceptions"},sort_keys=True))
+raise SystemExit(rc)

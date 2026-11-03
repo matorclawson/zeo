@@ -1,0 +1,215 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / Runtime715101 / Design11",
+  "cutoff": "2026-11-01T20:28:58.392567+00:00",
+  "measurement_verdict": "VERIFIED_ONE_MEASUREMENT_QUEUE_FAIL_COMPLETION_UNREACHED",
+  "head": "b732da56b39c49d6c6ffd81786a0cc0fac20e1fd",
+  "tree": "c72d09f5a67583dbec34160e1a5755dc3b1ecdd7",
+  "measurement": "metricsmeasure1",
+  "inventory": "All14entries in current receiving manifest independently match sizes/SHA, including original controls, one measurement and saved correction controls. Binary remains private. All9parsed metric rows exactly match raw; queue totals recomputed using decimal Go-duration parser.",
+  "measurement_receipt": {
+    "start": "2026-11-01T20:17:56Z",
+    "deadline": "2026-11-01T20:23:55Z",
+    "stop_at": "2026-11-01T20:23:10Z",
+    "limits": {
+      "rss_mib": 2048,
+      "log_bytes": 4194304,
+      "disk_mib": 900000,
+      "cache_growth_mib": 2048
+    },
+    "peak": {
+      "rss_mib": 431,
+      "log_bytes": 7805,
+      "disk_mib": 93,
+      "cache_growth_mib": 0
+    },
+    "reason": "",
+    "gate_exit": 1,
+    "drain": "clean",
+    "cleanup": "tmp removed",
+    "archive": "written",
+    "final_exit": 1,
+    "past_deadline": false,
+    "end": "2026-11-01T20:20:40Z"
+  },
+  "measurement_observed": "Exactb732/tree clean before/after, testFAIL137.00/package137.880, automaticqueue store_refused/unknown_no_command_failure, parentlive. Queue setup failed before completion; no completion pass or convergence attribution. Actual20:17:56\u201320:20:40 final1clean beforeE20:23:55/workstop20:23:10. Capsule raw equal; receipt archive empty\u2192written only.",
+  "safe_queue_metrics": {
+    "completed": 116,
+    "run_seconds": 20.329570584,
+    "verify_seconds": 0.072814747
+  },
+  "safe_rows": [
+    {
+      "phase": "reopen",
+      "verb": "config",
+      "completed": 2,
+      "pin_refusals": 0,
+      "failures": 0,
+      "run_seconds": 0.393532833,
+      "verify_seconds": 0.001248999,
+      "max_run_seconds": 0.227363333
+    },
+    {
+      "phase": "reopen",
+      "verb": "rev-parse",
+      "completed": 5,
+      "pin_refusals": 0,
+      "failures": 0,
+      "run_seconds": 0.876650792,
+      "verify_seconds": 0.006566542,
+      "max_run_seconds": 0.338224416
+    },
+    {
+      "phase": "reopen",
+      "verb": "symbolic-ref",
+      "completed": 1,
+      "pin_refusals": 0,
+      "failures": 0,
+      "run_seconds": 0.293322042,
+      "verify_seconds": 0.000653333,
+      "max_run_seconds": 0.293322042
+    },
+    {
+      "phase": "reopen",
+      "verb": "OTHER",
+      "completed": 1,
+      "pin_refusals": 0,
+      "failures": 0,
+      "run_seconds": 0.230434833,
+      "verify_seconds": 0.000566834,
+      "max_run_seconds": 0.230434833
+    },
+    {
+      "phase": "queue",
+      "verb": "config",
+      "completed": 22,
+      "pin_refusals": 0,
+      "failures": 0,
+      "run_seconds": 3.89816379,
+      "verify_seconds": 0.01447683,
+      "max_run_seconds": 0.461454166
+    },
+    {
+      "phase": "queue",
+      "verb": "log",
+      "completed": 5,
+      "pin_refusals": 0,
+      "failures": 0,
+      "run_seconds": 1.182906958,
+      "verify_seconds": 0.002840667,
+      "max_run_seconds": 0.436809625
+    },
+    {
+      "phase": "queue",
+      "verb": "rev-parse",
+      "completed": 49,
+      "pin_refusals": 0,
+      "failures": 0,
+      "run_seconds": 8.092876337,
+      "verify_seconds": 0.032656751,
+      "max_run_seconds": 0.457779583
+    },
+    {
+      "phase": "queue",
+      "verb": "symbolic-ref",
+      "completed": 11,
+      "pin_refusals": 0,
+      "failures": 0,
+      "run_seconds": 2.940148625,
+      "verify_seconds": 0.007620916,
+      "max_run_seconds": 1.082285709
+    },
+    {
+      "phase": "queue",
+      "verb": "show",
+      "completed": 29,
+      "pin_refusals": 0,
+      "failures": 0,
+      "run_seconds": 4.215474874,
+      "verify_seconds": 0.015219583,
+      "max_run_seconds": 0.369016083
+    }
+  ],
+  "queue_elapsed_seconds": 45.288049708,
+  "causal_limit": "All116recorded queue Run invocations succeeded, pinrefusals0/failures0/nooverflow. Costs identify revision-command families but NOT failing branch or redundant call. Direct command/streaming paths and semantic validation outside run are not observed by this collector; UNKNOWN_NO_COMMAND_FAILURE is unknown, not proof no Git/verification error occurred. Concurrent/nested durations not additivewall orchildCPU. No cache/removal/batching optimisation justified yet.",
+  "snapshot_order": {
+    "finding": "DESIGN-GIT-METRICS-FAILURE-SNAPSHOT-ORDER-01",
+    "status": "Independently confirmed originalb732 issue and supplied correction addresses it atsource; finding-owner disposition remains their own.",
+    "prior_review": "Earlier4a09065 scopedsource agreement missed this sequencing defect. Its successful controls remain facts but source agreement is qualified by this accepted finding and corrected successor; not a claim oldsource was safe under lock contention.",
+    "defect": "b732 builds GitCommandFailure only after metrics.record can wait on mutex. Deadline/context/elapsed can thus reflect observer wait, altering the functional failure diagnostic despite unchanged classifier body.",
+    "correction_head": "ba357c586f4add34eb7457e1983ff4dc8193eec0",
+    "correction_tree": "4e9c4b43efc7000eae7936a6524012852b07a667",
+    "verdict": "SCOPED_STATIC_CORRECTION_SOURCE_AGREE",
+    "source": "Only sameowned run hunk plus new contention regression. Constructs saved GitCommandFailure immediately after Run, before metrics lock/context delay, then returns that savederror. Existing collector bounds/defaultabsence/helper paths unchanged. Exacttwo-file patch applied inertly to previously frozenb732postimages, hashes match patch indices.",
+    "controls": "Real harmless ownedGit show fails; test holds only privateobservermutex, runtime.Stack private barrier ensures record reached beforedeadline, waits contextexpiry then releases, confirms live prelock functional context/remaining/elapsed plus intactErrStore/nojoinedcontext. Source test would distinguish oldorder; no executed old-red/mutant claim. Saved7metrics+metadata racePASS10.445s, newcontentioncase5.01s; compile-only0.724s/vet/host-safetyPASS, oldadvisories retained.",
+    "receipt": {
+      "start": "2026-11-01T20:22:36Z",
+      "deadline": "2026-11-01T20:28:36Z",
+      "stop_at": "2026-11-01T20:27:51Z",
+      "limits": {
+        "rss_mib": 2048,
+        "log_bytes": 4194304,
+        "disk_mib": 900000,
+        "cache_growth_mib": 2048
+      },
+      "peak": {
+        "rss_mib": 476,
+        "log_bytes": 1609,
+        "disk_mib": 0,
+        "cache_growth_mib": 0
+      },
+      "reason": "",
+      "gate_exit": 0,
+      "drain": "clean",
+      "cleanup": "tmp removed",
+      "archive": "written",
+      "final_exit": 0,
+      "past_deadline": false,
+      "end": "2026-11-01T20:23:37Z"
+    },
+    "custody": "Original begins intendeddirtyb732, formats/commitsba357 beforecontrols, ends clean exactba357/tree. Raw capsule equal; receipt archive-stage-only difference. Receipt sampledlogpeak1609 vs final18488 is retained, not called truncation. No service run at correctedhead inferred."
+  },
+  "pins": [
+    {
+      "artifact": "measurement/gate.log",
+      "bytes": 7805,
+      "sha256": "0b6df251ab63efad1ec76c95ad3447bac6bb728c1bb5878aa6fb14ac0fc07881"
+    },
+    {
+      "artifact": "measurement/launcher-receipt.json",
+      "bytes": 490,
+      "sha256": "9239186c060092cc2cd6198adb95c65c31c6ec3e37960aebfcdf74bf225646ad"
+    },
+    {
+      "artifact": "measurement/evidence.tgz",
+      "bytes": 2368,
+      "sha256": "ba08f35937b2b182d93ffecc3739fb38f51c2c5aca3fd9035d3d6420cbc770a2"
+    },
+    {
+      "artifact": "measurement/run.sh",
+      "bytes": 746,
+      "sha256": "7bdc298a254a9c1c57b1e3e435317b4ad07dbf6f5091e83140290f3574859551"
+    },
+    {
+      "artifact": "fix-controls/gate.log",
+      "bytes": 18488,
+      "sha256": "fa1ce9184c1cf79c4a79458a6f334b25a6c70376d38fd149b604298337d83f20"
+    },
+    {
+      "artifact": "fix-controls/launcher-receipt.json",
+      "bytes": 489,
+      "sha256": "116938c04e2342e3850cf80c612cb1e72edbe76f34886222fe4a5ea73776552b"
+    },
+    {
+      "artifact": "fix-controls/evidence.tgz",
+      "bytes": 2548,
+      "sha256": "eaba53bcceadc3756bfdd74c8c44d837eab6eafce15ee987c1a96090d16e5c81"
+    },
+    {
+      "artifact": "fix-controls/run.sh",
+      "bytes": 1697,
+      "sha256": "1942d10d9a820bc637819ccbbbd2c6570f23d0dc0f089ecdd62379409d023cb9"
+    }
+  ],
+  "next_owner_action": "After correction receiving, Root bind exact fixed queue-failure stage attribution at existing queue/provenance or direct streaming boundary, with fixed labels/no rawargs/paths/output/error and unchanged functional return chains. Need identify actual refusing branch, not merely run familycost. No arbitrary observer/probe/newread/timing/guard/cache grant inferred. No second service/full/profile run requested.",
+  "continuation": "Existing Design/Runtime result conversation; owner reports no secondservice/full/profile and saved correction controls terminal. No reviewer execution/job/timer. Fullqualification remains stopped."
+}

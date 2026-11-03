@@ -1,0 +1,130 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeoconnect-seat-SOW-19",
+  "seat": "zeoreviewer generation1",
+  "actor": "Codex/OpenAI",
+  "session": "01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "cutoff": "2026-11-01T19:28:53.029104+00:00",
+  "pr": "https://github.com/rodriveracom/zeoconnect/pull/309",
+  "head": "b1b53aef80ab2a53735ba758df018e210c8cd276",
+  "tree": "d0cc6d917de81efcc16b0a229cd9bad8ab881cd3",
+  "base": "2ad79f306cd61f98b9c0f4f7cc666013f39dcdc4",
+  "verdict": "REQUEST_CHANGES",
+  "findings": [
+    {
+      "id": "CONNECT309-PARTIAL-EXCEPTION-UNKNOWN-01",
+      "severity": "medium",
+      "path": "app/web/approve_many.py",
+      "line": 345,
+      "text": "Only a boolean False preserves a partial Outcome. If decision1 commits/returnsTrue and decision2 raises (including a commit that succeeded but lost its acknowledgement), the exception escapes the loop and browser.decide_group returns generic503. The known decided prefix and untouched tail disappear from the answer; there is no representation for the current item whose result is unknown. Current partial test only returnsFalse before item3, so it misses this real SQL/commit failure path. This breaks the advertised exact partial-result workflow, without implying an unauthorized decision occurred.",
+      "repair": "Catch per-item decision exceptions without erasing the known prefix; stop immediately. Represent the in-flight item explicitly as unknown pending supported authoritative readback, distinct from definitely not attempted/decided. Expose those categories in the response; no blanket replay, no false nothing/all/undecided claim for an ambiguous commit. Existing per-approval status reads can be used under the same owner authority; a new migration/batch executor is not required by this finding.",
+      "acceptance": "Start with at least3 shown valid requests: first real decide commits/returnsTrue, second raises before commit and in separate fixture after real commit, third remains untouched. Page/Outcome retains first as decided, second unknown until readback or accurately settled, third not attempted; no automatic retry. Retain false-return partial and all existing stale/digest/owner/CSRF refusal cases."
+    }
+  ],
+  "coverage": "Read all8 changed paths, full grouping/POST/template/travelling tests, existing SqlWebApprovals.pending/decide and Loops result-scoping/dispatch. Static before/after/exception traces; no candidate import/test/live approval/provider/migration/install by reviewer.",
+  "positive": [
+    "Closed two-operation eligibility, strict broker preview regex and hidden-character exclusion; each immutable shown digest includes ID/operation/display/app/expiry/preview. Bound25, fresh owned pending preflight then same owner per-approval decision function, no new approval kind/migration/standing grant.",
+    "Browser origin/CSRF/content-type/body/field/sign-in checks retained; each shown request rendered fully, approval IDs and specific false-return partial outcomes present. Existing SQLite positive/refusal/partial tests read.",
+    "CompleteUpload now checks same org/connection created-upload durable results before Loops API request; unknown/rejected results do not qualify. Tests refuse foreign/uncreated slots and preserve positive same-slot behavior."
+  ],
+  "declared_limits": "Name-based operation/connection grouping can combine distinct connections with same display name and lacks app/device identity on these snapshots; explicitly disclosed in PR/page, not certified as stable-identity grouping. Broker cannot verify sha256 of bytes it never sees. No browser walkthrough or production acceptance. Existing Council read of expanded approval surface required by route, not a new reviewer wait.",
+  "evidence": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/connect309-b1b53aef/app__web__templates__home.html",
+      "bytes": 9316,
+      "sha256": "bb0b6aab27ff63991a8f7d0cfd153e734e3d763f23da7f4b2a0acb5608314aa1"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/connect309-b1b53aef/tests__test_loops_operations.py",
+      "bytes": 43785,
+      "sha256": "af7146f3b0fb1f364b54ebde97b8453dfa347a24eb17b7b78ad2dbd8116a574f"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/connect309-b1b53aef/app__web__browser.py",
+      "bytes": 155802,
+      "sha256": "b13a6bfb832f4ff227f1cfcf2b2a28c47788d9993f06c1f9f00f01ca922ec2ec"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/connect309-b1b53aef/app__web__templates__approve_many.html",
+      "bytes": 4514,
+      "sha256": "a29b78be42c94d3e2049f5133ad4fc484f2155c4c230334c63170a3b8c9359a6"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/connect309-b1b53aef/changelog.d__309-approve-many-uploads.md",
+      "bytes": 246,
+      "sha256": "a074f201df9834c0a02b2201f6c309216c5ff391484f2a90bc0da4078f67ceb5"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/connect309-b1b53aef/app__connectors__loops_effects.py",
+      "bytes": 24064,
+      "sha256": "64437df5cf1e563553a192ff7783875cd98126f2861bc0d118fafe65713e701d"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/connect309-b1b53aef/tests__test_approve_many.py",
+      "bytes": 25414,
+      "sha256": "7d5174955f829481713311d3b1a9fb9fe35c2a77088a3a2fb2424f8616d2cf88"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/connect309-b1b53aef/app__web__approve_many.py",
+      "bytes": 12533,
+      "sha256": "8cef13bc9a1eb8fd632529870f8e20e3574ac93d081627a51e14ed26670ebe4f"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/connect309-b1b53aef/app__broker__web_approvals.py",
+      "bytes": 17780,
+      "sha256": "b749312e0b25401f78f4d0ca73ffdddd3f1c6db07cb5d764b5338371662c1ec4"
+    }
+  ],
+  "native": {
+    "pins": [
+      {
+        "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-apm1-b1b53aef/launcher.out",
+        "bytes": 444904,
+        "sha256": "f15147a95066849957b756aaea07bacd14233d33824b70f6f2e8ee29fbcd681d"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-apm1-b1b53aef/driver-receipt.json",
+        "bytes": 1650,
+        "sha256": "82779da180b0ec543c0ef0e5b5af744147319fbcd3be38d16eb8fb5ceb8060a8"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-apm1-b1b53aef/launcher-receipt.json",
+        "bytes": 492,
+        "sha256": "33b18984b36671b44f1e0f8a02c3e258fed4b945c63f681b73a6fb7f9377f212"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-apm1-b1b53aef/return.tar.gz",
+        "bytes": 29253,
+        "sha256": "2a93553ce7dae823152ac7b80f2179d503ac1794896ca5c7635b1ba9e25bbfca"
+      }
+    ],
+    "raw": "444904B f15147a95066849957b756aaea07bacd14233d33824b70f6f2e8ee29fbcd681d, archive byte-equal; archived final receipt byte-equal.",
+    "result": "6892PASS/863PGskips/507warnings, deploy self-testPASS. Exact clean head/tree before/after, driver allcontrols true, final0 clean drain/TMP removed19:23:40 beforeE19:37:50. No new DB migration in this PR.",
+    "receipt": {
+      "start": "2026-11-01T19:07:50Z",
+      "deadline": "2026-11-01T19:37:50Z",
+      "stop_at": "2026-11-01T19:34:20Z",
+      "limits": {
+        "rss_mib": 12288,
+        "log_bytes": 16777216,
+        "disk_mib": 8192,
+        "cache_growth_mib": 4096
+      },
+      "peak": {
+        "rss_mib": 1822,
+        "log_bytes": 0,
+        "disk_mib": 1318,
+        "cache_growth_mib": 281
+      },
+      "reason": "",
+      "gate_exit": 0,
+      "drain": "clean",
+      "cleanup": "tmp removed",
+      "archive": "written",
+      "final_exit": 0,
+      "past_deadline": false,
+      "end": "2026-11-01T19:23:40Z"
+    },
+    "limitations": "Saved owner original only; no independent rerun or unsupported concurrent outcome test claimed. Passing gate does not cover raising/commit-unknown case."
+  },
+  "next": "Owner repairs partial exception/unknown projection, meaningful commit-fault fixtures, exact successor and appropriate existing qualification; Council sees same finding through Ledger."
+}
