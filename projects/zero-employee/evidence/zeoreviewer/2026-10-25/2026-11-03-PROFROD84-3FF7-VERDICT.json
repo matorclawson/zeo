@@ -1,0 +1,26 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "profrodai/profrodai-resources",
+  "repo_id": 1346726202,
+  "pr": 84,
+  "head": "3ff7949b7d893fa3cd6b51184db043e6fcd7c046",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "id": "PROFROD84-LOG-SENDER-TOKEN-DISCLOSURE-01",
+      "severity": "MEDIUM",
+      "path": "courses/zeo-itam-autumn-2026/labs/10-telegram-from-zero-2026-11-03/codespaces/bot.py",
+      "line": 48,
+      "text": "The log prints both raw incoming text and reply. /whoami returns str(sender), so a normal documented /whoami request logs the sender number, contradicting the no-number claim. Incoming text containing the configured bot token is also printed verbatim. Existing privacy test exercises only /restock. Keep /whoami delivery to its chat, but log a safe command/outcome summary or redact the configured token and identifying /whoami result; add full handler/serve-path regression coverage for /whoami and token-containing input, and align README privacy wording."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-03T18:35:53.434Z"
+}

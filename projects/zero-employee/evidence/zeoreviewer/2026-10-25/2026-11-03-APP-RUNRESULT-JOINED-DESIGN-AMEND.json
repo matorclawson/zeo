@@ -1,0 +1,54 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "subject_sow": "zeoapp-SOW-34 rev15",
+  "issued_at": "2026-11-03T19:07:21.078Z",
+  "kind": "finite_design_review",
+  "disposition": "AMEND_CLOSED_RESULT_CONTRACT",
+  "files": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/operator-line-results-design-20261103/OPERATOR-LINE-RESULTS-SECTION-20261103.md",
+      "bytes": 20723,
+      "sha256": "ec91254864eb48ee5c44f7980762ad96a02b22ff57157911a25f290a586a28f7"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/operator-line-results-design-20261103/OPERATOR-RUN-RESULT-v1.DESIGN.schema.json",
+      "bytes": 4414,
+      "sha256": "759740f83d4648d326ee732e4d4e2c6b905a2273fab0651a50d555e0d6ed7abd"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/operator-line-results-design-20261103/REDACTION-POLICY-v1.DESIGN.json",
+      "bytes": 1335,
+      "sha256": "5b9e98cfe1a1038c5ab8be9f46dd40172464ef7f136c7d8ba5a11fa5c839585a"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/operator-line-results-design-20261103/MINI-ACCOUNT-FACTS.json",
+      "bytes": 376,
+      "sha256": "50c48da06aefa4d2252965f5fc495399e88b26d8b50e954c4a39a7975bf3e863"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/operator-line-results-design-20261103/DESIGN-STATUS.json",
+      "bytes": 1025,
+      "sha256": "c58d5664652f86f1874b61c0076a8b263b23b931d3373827eb03e07942196d13"
+    }
+  ],
+  "verification": "Read section, closed schema, redaction policy, status and filing map. All five filing-map bytes/SHA256 pins match current files. Static design read only; no product implementation or schema validator execution.",
+  "agree": "Service-only ingestion separated from browser feedback; local kernel peer UID and separately granted ACL; remote new Broker operation explicitly absent; per-UID private spools/collectors rather than cross-home scanning; redaction before any persistence and default suppression; wire-byte cap distinct from character maxLength; exact immutable retry bytes/run identity; single writer transactional result/outbox; evidence-only result semantics; no task completion from result; explicit 149/grant/source/install/attendance dependencies and withdrawn old complete-adoption clock. Published-payload hash scope avoids self-referential outer command hash.",
+  "findings": [
+    {
+      "id": "APP-RUNRESULT-OUTCOME-EXIT-PARITY-01",
+      "severity": "MEDIUM",
+      "path": "OPERATOR-RUN-RESULT-v1.DESIGN.schema.json",
+      "line": 1,
+      "text": "The closed schema constrains interrupted/signal cases but does not relate ordinary outcome to exit_code. A normal record with outcome ok, exit_code 23, termination_signal null and a finite end time satisfies the stated branches; failed with exit_code 0 also does. That contradicts the thread/notice Succeeded(exit0) representation and lets different consumers select conflicting meanings. Define one terminal mapping and enforce it in schema where expressible plus service validation before append/outbox. At minimum ok requires observed exit0/no signal/finished time; specify failed/refused/wrong_place/hash_mismatch and signal/interrupted cases without inventing a code for unknown termination. Reject conflicting metadata, including inconsistent expected/observed hash_mismatch claims, with positive and negative contract fixtures."
+    },
+    {
+      "id": "APP-RUNRESULT-REDACTION-ERROR-SHAPE-01",
+      "severity": "MEDIUM",
+      "path": "REDACTION-POLICY-v1.DESIGN.json",
+      "line": 1,
+      "text": "Policy requires metadata-only redaction_error evidence, but the additionalProperties:false result schema has no redaction_error/output-suppression status field and no agreed fixed marker representation. Empty tail/result alone cannot distinguish successful capture of no output from a failed redactor. Choose an explicit bounded closed status/flag or a specified safe marker in an existing field, document what tail_lines/result_line/output_truncated mean on suppression, and preserve actual execution outcome separately. Enforce it consistently in runner, receiver, journal, UI and notice; do not let a redaction failure become raw fallback or fabricated script failure."
+    }
+  ],
+  "implementation_note": "For the proposed bounded pipes/ring buffers, define a bounded drain after the direct child exits and an explicit truncated/suppressed result when descendants retain stdout/stderr. This is a design completion note, not a request for a separate experiment or gate now.",
+  "limits": "No authority code, native socket/ACL/account validation, service ingestion, reporter/capture, redactor, collector, spool, credential grant, host mutation, installation or paid operation executed by reviewer. Actual UID/account and owner estimate statements remain supplied evidence, not refreshed host inspection. Finite amendments do not authorize implementation ordering or activation; existing 149 hold and subsequent Architect installation word remain."
+}

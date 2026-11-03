@@ -1,0 +1,63 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-03T18:48:18.780Z",
+  "head": "bcab4c4324d5d4a43385beb7897f8c496997a58e",
+  "tree": "31e4855a942d866589f36fc8a542fd822002f9e1",
+  "base": "d45ef1613e8c894978da52c509bd8cbbaf9d28a6",
+  "scope": "Whole 15-file PR source review and supplied existing qualification receiving.",
+  "files": [
+    "app/broker/execution_store.py",
+    "app/connections/repository.py",
+    "app/enrollment/google_connect.py",
+    "app/enrollment/oauth.py",
+    "app/intake/processor_cli.py",
+    "changelog.d/282-repair-in-place-20261027.md",
+    "scripts/repair_venue_gate.py",
+    "scripts/venue_qualify.py",
+    "tests/test_google_connect.py",
+    "tests/test_google_repair_in_place.py",
+    "tests/test_oauth_create_ack.py",
+    "tests/test_repair_in_place_postgres.py",
+    "tests/test_repair_kernel_binding.py",
+    "tests/test_repair_venue_gate.py",
+    "tests/test_venue_qualify.py"
+  ],
+  "positive": "Subject/org/connector/owner matching, ambiguous-live refusal, missing required scopes refusal, pending first-sign-in advisory lock, revision CAS and kernel credential/resources rebind in one transaction, no provider revocation while in use, constructor wiring guard, five PostgreSQL cases and kernel-surface positive/negative invoke tests reviewed. No migration in PR.",
+  "gate": {
+    "full_log_bytes": 450408,
+    "full_log_sha256": "441c67566d84afff268a0ff6d26782b475cf237cb83ddc7cec046db571029562",
+    "archived_log_byte_equal": true,
+    "full_passed": 7369,
+    "full_skipped": 924,
+    "deploy_self_test": "passed",
+    "head_after": "bcab4c4324d5d4a43385beb7897f8c496997a58e",
+    "tree_after": "31e4855a942d866589f36fc8a542fd822002f9e1",
+    "exit": 0,
+    "qualification_sha256": "b25a77db88ebd8d1b993ba2653b3900a664e30ca5231bd0bd51bf5d2258bd690",
+    "venue_result_sha256": "7375c2aadfa1724ca1187324499b3974da7abaa260bb7c566d81c9a7dc2502b8",
+    "postgres_version": "17.11",
+    "migrations_applied": 91,
+    "postgres_tests": 923,
+    "postgres_skipped": 0,
+    "postgres_failures": 0,
+    "repair_cases": 5,
+    "receipt": "both final_exit 0 / drain clean / tmp removed / archive written before deadline"
+  },
+  "findings": [
+    {
+      "id": "CONNECT282-STAGED-CREDENTIAL-FLOW-OWNERSHIP-01",
+      "severity": "HIGH",
+      "path": "app/enrollment/oauth.py",
+      "line": 725,
+      "text": "A staged credential has no durable binding to its enrollment/flow: _staged_credential selects the sole handle different from the live one, completed-session replay selects it again, activate takes only connection_id, and release_staged deletes every non-live handle. This cannot distinguish a replacement belonging to this flow from a retired credential or a later flow. Concrete failure: a committed repair C0 -> C1 whose post-commit delete fails leaves C0 retained (explicitly allowed by lines 841-865); the next repair sees C0 as a waiting repair and is refused, and replay/activation can select C0 as a replacement. A delayed flow cleanup can also delete a later staged credential; post-swap cleanup enumerates all other handles instead of deleting only the exact replaced handle. Bind staging durably to the enrollment/flow and expected connection revision/old handle; activation and cleanup must operate on that exact owned staged handle, while post-commit cleanup deletes only the captured replaced handle. Refuse stale/replayed flows without touching another flow or the live credential. Add behavioral coverage for retired-delete failure followed by a new repair, replay after a later repair stages, and stale cleanup/post-swap cleanup interleavings."
+    },
+    {
+      "id": "CONNECT282-PR-BODY-STALE-QUALIFICATION-01",
+      "severity": "LOW",
+      "path": "PR body",
+      "line": 1,
+      "text": "The body still names head 6633887e, four PostgreSQL cases, no PostgreSQL run yet, and untested Broker invocation. The supplied exact bcab4c4 full gate and 91-migration/923-test PostgreSQL receipt are now available, and the PR includes three kernel-surface bind/repair/invoke tests plus five PostgreSQL repair tests. Replace the historical ready-state sections with current head/tree, actual receipt digests/counts and precise doubles-versus-live-provider limits; retain historical failures with attribution."
+    }
+  ],
+  "limits": "Static analysis and original evidence reading only; reviewer ran no candidate imports, harness, gate, PostgreSQL job, provider operation, install or browser. Passing suites do not cover the identified stage ownership/retired cleanup cases. Saved owner cleanup is not reviewer live process inspection. Source fixtures do not establish actual Google consent or installed Broker adoption."
+}
