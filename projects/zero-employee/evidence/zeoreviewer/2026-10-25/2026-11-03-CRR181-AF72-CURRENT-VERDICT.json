@@ -1,0 +1,27 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "RasaHQ/rasa-community-resources",
+  "repo_id": 1332781797,
+  "pr": 181,
+  "head": "af724d590241f63c34ebe6a0c58902efd3f0adeb",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "id": "CRR181-FLIGHT-GUARD-BYPASS-01",
+      "severity": "MEDIUM",
+      "path": "workshops/software-factories-masterclass/travel_data.py: read weather dispatch; factory/build.py weather tool interface",
+      "summary": "The full agent still exposes the legacy airport/time weather call with optional flight_number. Omitting flight_number skips the new resolver, so the same first-record arrival lookup can happen before a date is selected.",
+      "known_by": "read enters flight_weather only when args[2] is truthy. The generated/full/reference destination_weather accepts flight_number default empty. Calling it with airport_code=BGO and arrival_time=2026-11-03T19:10:00Z, omitting flight_number/date, follows the ordinary forecast path even when ZZ201 has two records; that is the old premature-weather call shape. New tests exclusively use the cooperative flight_number branch.",
+      "requested_fix": "Bind protected arrival mode to trusted workflow/context or an enforced full-agent arrival-weather interface so omitting optional fields cannot bypass it. Preserve the starter airport-only path separately. Add a deterministic negative control for the old airport/time call after ambiguous flight selection, with no forecast-provider request; do not use a new paid call to prove this source condition. Keep claims limited until real regenerated no-date behavior is observed."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-03T06:51:07.345Z"
+}
