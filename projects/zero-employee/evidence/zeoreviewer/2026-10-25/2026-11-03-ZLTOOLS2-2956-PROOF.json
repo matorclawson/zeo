@@ -1,0 +1,31 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "subject_sow": "ZEO-LEDGER-SOW-209",
+  "issued_at": "2026-11-03T19:20:56.071Z",
+  "head": "29567f180559dc25c469bc14c9883369fbd273f6",
+  "base": "cc68d411a83a63a82fead96b5b3ca8470079ac0b",
+  "scope": "Whole two-script PR, operator-run ruleset create/update behavior; static source review only.",
+  "script": {
+    "bytes": 9146,
+    "sha256": "9e768deb0a7dbce3888c0afa623c27af577c905c7af5c80d2b6dcd68c9b54839"
+  },
+  "positive": "Fixed15-target map, gh login rodriveracom for real writes, dry no mutation branch, unreadable list/type/null bypass refusals, existing single-main/four-rule gate and PUT with only two intended parameter changes, whole old/after readback comparison for PUT. Existing/foreign multiple/different-name rulesets left unchanged, failed API/readbacks reported, no token plumbing. Stub21PASS is author-reported; script source contains the named controls.",
+  "findings": [
+    {
+      "id": "ZLTOOLS2-CREATE-READBACK-PROJECTION-01",
+      "severity": "HIGH",
+      "path": "ruleset/ruleset-create-v2.sh",
+      "line": 55,
+      "text": "After POST, success is checked only by joining rules[].type. A readback with those same four types but disabled enforcement, different branch conditions, altered bypass actors or missing/changed required-check and PR parameters still increments created and exits0. That is not verification of the promised exact template copy for repository protection. Compare the complete canonical writable projection (name,target,enforcement,conditions,bypass_actors,rules with all parameters) of the returned ruleset against the frozen POST body, validate JSON/IDs, and stop with a non-success/retained undo receipt on any mismatch before advancing. Add stub cases changing each non-type protection field and asserting nonzero/no further writes."
+    },
+    {
+      "id": "ZLTOOLS2-TEMPLATE-POLICY-GUARD-01",
+      "severity": "MEDIUM",
+      "path": "ruleset/ruleset-create-v2.sh",
+      "line": 23,
+      "text": "The live template is mutable and is admitted using only one name, four rule type names and non-null bypass_actors. It does not check target branch, active enforcement, default-branch conditions, required council check or the two mandated false parameters. Thus a drifted template with the same type names can be copied to all empty targets even though it no longer implements the stated protection policy; pinning the script alone does not pin this external input. Before the first mutation, validate the operator/Council-approved template projection or independently pinned policy and refuse drift, including wrong target/enforcement/branch condition/check context/parameter values or malformed bypass shape. Add refusal-before-any-write controls for those template cases."
+    }
+  ],
+  "qualification": "No candidate script or test executed, including --dry. Existing stub harness uses absolute /Volumes/ZeoWorkCS/zeo-ledger/migration candidate path; independently confirmed that local file currently byte-equals exact-head script. This confirms present copy equality, not a portable self-relative test or an executed result. Council clearance reported by Ledger/body at this head; no original Council artifact supplied/read here, so no independent Council gate receiving claim.",
+  "limits": "No GitHub ruleset/settings mutation, operator login/session, credential access, script execution, merge or installation by reviewer. Current head must remain frozen while this exact verdict is assessed. Any repair/new script bytes need a new reviewed head and operator digest/line; do not silently change refs/pull/2/head under the existing pin. Source verdict withholds operator forwarding approval; Architect/Council own resolution."
+}

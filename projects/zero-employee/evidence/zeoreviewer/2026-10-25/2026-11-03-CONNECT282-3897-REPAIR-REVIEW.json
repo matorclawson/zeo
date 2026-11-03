@@ -1,0 +1,89 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-03T19:34:24.877Z",
+  "kind": "finite_repair_review",
+  "head": "389701235ed3f628f7cf88cd3b0eb13d7dc8160f",
+  "tree": "aa54af558102fc57279cf0900eb308061ba952f5",
+  "base": "d45ef1613e8c894978da52c509bd8cbbaf9d28a6",
+  "compared_from": "b9eda29528307218c306c8ec17ffa063d9c8eed9",
+  "scope": "Entire one-commit three-file delta plus full _stage_repair/_release_exact call context.",
+  "fixed_subparts": "SqlConnectionRepository.hold reads the connection after SELECT FOR UPDATE and retains transaction until cleanup finishes. release_for_state uses it; activation revalidates own staged handle inside replace_if_status transaction before owner/kernel rebind. Correct ordinary release/activation orderings covered by paused SQLite fixtures. Old-sign-in activation test now uses valid resource. Committed-swap fixture now fails deletion rather than removed post-commit listing.",
+  "remaining": [
+    {
+      "id": "CONNECT282-STAGED-CREDENTIAL-FLOW-OWNERSHIP-01",
+      "severity": "HIGH",
+      "path": "app/enrollment/oauth.py",
+      "line": 809,
+      "text": "The new release_for_state row lock and activation-hook recheck fence that path, but _stage_repair has two unfenced cleanup bypasses. On put-committed/lost-answer it calls _release_exact(target, enrollment_id) with the pre-swap target snapshot (line809); on post-put enumeration/race-check error it directly vault.delete(staged) (lines821-824). The session is already COMPLETED before put, so a replay can obtain this staged handle and activate the same sign-in while the original staging call is delayed. After C0->C1 commits, the original put raises or its verification fails: these cleanup paths revoke C1 without taking the connection lock or rereading the live handle. The current _release_exact check still compares against stale C0, and direct delete has no guard. Route every staging-error cleanup/revocation through the same connection-locked, freshly read live-handle fence; keep a credential that became live, and fence activation if cancellation wins. Add regressions that put C1, activate via the completed-session replay before the original put raises (and before a post-put enumeration error), then assert the live handle/key remains usable. Existing two new interleaving tests enter release_for_state only and do not cover these bypasses."
+    }
+  ],
+  "gate": {
+    "raw_bytes": 448162,
+    "raw_sha256": "0254ecb5cd03bf6829c3da770317b99cf51b81814a5f17d481f5cbd360069d41",
+    "archive_log_byte_equal": true,
+    "frames": [
+      "STEP checkout-exact [\"/usr/bin/git\", \"checkout\", \"--detach\", \"389701235ed3f628f7cf88cd3b0eb13d7dc8160f\"]",
+      "389701235ed3f628f7cf88cd3b0eb13d7dc8160f",
+      "aa54af558102fc57279cf0900eb308061ba952f5",
+      "389701235ed3f628f7cf88cd3b0eb13d7dc8160f",
+      "========= 7378 passed, 924 skipped, 497 warnings in 303.24s (0:05:03) ==========",
+      "deploy release v2 instrument self-test passed",
+      "389701235ed3f628f7cf88cd3b0eb13d7dc8160f",
+      "aa54af558102fc57279cf0900eb308061ba952f5",
+      "EXIT=0"
+    ],
+    "final_receipt": {
+      "start": "2026-11-03T19:25:16Z",
+      "deadline": "2026-11-03T19:55:15Z",
+      "stop_at": "2026-11-03T19:51:45Z",
+      "limits": {
+        "rss_mib": 12288,
+        "log_bytes": 16777216,
+        "disk_mib": 8192,
+        "cache_growth_mib": 4096
+      },
+      "peak": {
+        "rss_mib": 1967,
+        "log_bytes": 0,
+        "disk_mib": 1393,
+        "cache_growth_mib": 279
+      },
+      "reason": "",
+      "gate_exit": 0,
+      "drain": "clean",
+      "cleanup": "tmp removed",
+      "archive": "written",
+      "final_exit": 0,
+      "past_deadline": false,
+      "end": "2026-11-03T19:31:06Z"
+    },
+    "qualification": {
+      "schema": "zeoconnect.local-qualification/v1",
+      "passed": true,
+      "venue": "Runtime715-Connect19-d031-ENG-UK-0006-UID503-private-loopback-PG17",
+      "source": {
+        "repository": "rodriveracom/zeoconnect",
+        "commit": "389701235ed3f628f7cf88cd3b0eb13d7dc8160f",
+        "uv_lock_sha256": "1b7b21472048b3c84b4bd22aeb21dd7ce4d992fcab13d8e3ab8287ceb7a60d5c",
+        "pyproject_sha256": "75eef76043bdbbcd089b9e6f77acd63e4abcb31d758ff50aedeb7a2326e81156"
+      },
+      "migration_qualification": true,
+      "socket_tests_exit": 0,
+      "go_tests_exit": 0,
+      "source_unchanged": true
+    },
+    "qualification_sha256": "0e04bb4f4d9f7a2528a9b75ec1175bc070cb1a57de16abd86be24ae6be38ef82",
+    "venue_result_sha256": "ca807952ccc151a286fe2d19cd3b5f0afcb0f2f6dffbffbc88e06083d997c704",
+    "migrations": 91,
+    "migrations_all_applied": true,
+    "postgres": {
+      "tests": 923,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0
+    }
+  },
+  "qualification_limits": "Current full gate7378 passed/924 skipped/self-test and 91 migrations/923 PostgreSQL/0 skipped or failures received from exact3897 raw/archive and pinned qualification files. Archived full log byte-equal; final0/clean/beforedeadline. SQLite interleavings do not prove PostgreSQL process concurrency; owner discloses it. No new reviewer job or duplicate gate requested; current failures concern untested cleanup paths, not a claim the passing gate failed.",
+  "historical": "b9ed failure remains historical; prior body LOW closed and no new body finding. HIGH remains same source obligation, with normal release path fixed but staging-error bypasses open.",
+  "limits": "No candidate imports/tests/SQL/provider/gate execution, key revocation, install or host changes by reviewer. Static source review and existing receipt reading only. No verdict transfer from historical heads or Council scope decision."
+}

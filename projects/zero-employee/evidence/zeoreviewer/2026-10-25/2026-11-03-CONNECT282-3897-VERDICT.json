@@ -1,0 +1,26 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 282,
+  "head": "389701235ed3f628f7cf88cd3b0eb13d7dc8160f",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "id": "CONNECT282-STAGED-CREDENTIAL-FLOW-OWNERSHIP-01",
+      "severity": "HIGH",
+      "path": "app/enrollment/oauth.py",
+      "line": 809,
+      "text": "The new release_for_state row lock and activation-hook recheck fence that path, but _stage_repair has two unfenced cleanup bypasses. On put-committed/lost-answer it calls _release_exact(target, enrollment_id) with the pre-swap target snapshot (line809); on post-put enumeration/race-check error it directly vault.delete(staged) (lines821-824). The session is already COMPLETED before put, so a replay can obtain this staged handle and activate the same sign-in while the original staging call is delayed. After C0->C1 commits, the original put raises or its verification fails: these cleanup paths revoke C1 without taking the connection lock or rereading the live handle. The current _release_exact check still compares against stale C0, and direct delete has no guard. Route every staging-error cleanup/revocation through the same connection-locked, freshly read live-handle fence; keep a credential that became live, and fence activation if cancellation wins. Add regressions that put C1, activate via the completed-session replay before the original put raises (and before a post-put enumeration error), then assert the live handle/key remains usable. Existing two new interleaving tests enter release_for_state only and do not cover these bypasses."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-03T19:34:24.877Z"
+}

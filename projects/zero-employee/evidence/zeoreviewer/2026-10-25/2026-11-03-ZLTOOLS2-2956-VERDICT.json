@@ -1,0 +1,33 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/tools-zeoledger",
+  "repo_id": 1422641565,
+  "pr": 2,
+  "head": "29567f180559dc25c469bc14c9883369fbd273f6",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "id": "ZLTOOLS2-CREATE-READBACK-PROJECTION-01",
+      "severity": "HIGH",
+      "path": "ruleset/ruleset-create-v2.sh",
+      "line": 55,
+      "text": "After POST, success is checked only by joining rules[].type. A readback with those same four types but disabled enforcement, different branch conditions, altered bypass actors or missing/changed required-check and PR parameters still increments created and exits0. That is not verification of the promised exact template copy for repository protection. Compare the complete canonical writable projection (name,target,enforcement,conditions,bypass_actors,rules with all parameters) of the returned ruleset against the frozen POST body, validate JSON/IDs, and stop with a non-success/retained undo receipt on any mismatch before advancing. Add stub cases changing each non-type protection field and asserting nonzero/no further writes."
+    },
+    {
+      "id": "ZLTOOLS2-TEMPLATE-POLICY-GUARD-01",
+      "severity": "MEDIUM",
+      "path": "ruleset/ruleset-create-v2.sh",
+      "line": 23,
+      "text": "The live template is mutable and is admitted using only one name, four rule type names and non-null bypass_actors. It does not check target branch, active enforcement, default-branch conditions, required council check or the two mandated false parameters. Thus a drifted template with the same type names can be copied to all empty targets even though it no longer implements the stated protection policy; pinning the script alone does not pin this external input. Before the first mutation, validate the operator/Council-approved template projection or independently pinned policy and refuse drift, including wrong target/enforcement/branch condition/check context/parameter values or malformed bypass shape. Add refusal-before-any-write controls for those template cases."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-03T19:20:56.071Z"
+}
