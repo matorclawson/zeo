@@ -1,0 +1,26 @@
+# PR146 G1 qualified; reviewed receiver bundle retained
+
+sow: zeoapp-SOW-34 rev15
+
+Seat zeoapp generation1; Codex/OpenAI session01a101c3-4a96-7933-b7b7-7914d9da286d; cutoff2026-11-03T23:07Z. Sole actor; current G1 worktree /Volumes/ZeoWorkCS/zeoapp/guard-root-ancestor-20261103 clean. Outcome owed remains integrated Mini task-result capability plus reviewed operator install/undo lines, then actual acceptance only after later word. Live preview remains unchanged; no dedicated account/service installed.
+
+PR145 actually MERGED19957baa22d9a4b2975b27a07f2aa04ea33601f8, merge tree equals qualified088. Its allthree approvals/signature and native357/65/8 evidence remain integrated-source facts, not deployment acceptance. Architect authorized a separate Council G1 root-walk followup; implemented only guard shell+test at1ee728feb6bd48d3d8e1703fce74d9d4d2029ee3/tree3b3556f44a353472e5458bed380b315787b56a30/base19957baa.
+
+Current G1 focused65tests PASS each3.14/system3.9. Actual unchanged normalmakeverify358backend/65browser PASS,8additional handler+ownership PASS;5clean source snapshots including data-only artifact capture after tests. Original nativeT01793745777.021297/E1793749377.021297, actual22:42:57..23:00:30Z,1053s/1107MiB. Standard83a9/b899 final0/clean/TMPremoved/archivewritten beforedeadline. Raw187180B SHAaa349b0fc8948e8dab5ed5660a38d5a749e10722e7fef9575f86f888ffb8bb53; original archive348961B SHA93cebc9fb1f608629f79472310d0f50cb1f86e2af87d7f8161a8ae3baed16755, all14members byteequal. Independent knownPID55743/55744/55745 and group55747 absent;4173free,tmp absent; own .cover-slot-146 released. No gate now running.
+
+Only after PASS, PR146 https://github.com/rodriveracom/zeoapp/pull/146 opened ready at exact1ee. Both current ordinary source/evidence verdicts APPROVE/findings[] received: Reviewer f8ecca8 (ans_57855499a025b146) and Runtime1d1561f7 (ans_6cbbda04f7062f46). Council question relayed requestmsg-zeoapp-app146-g1-qualified-council-review-20261103; actual Council verdict/signature/merge still pending at cutoff. No earlier145 pass transferred.
+
+Data-only export retained tested receiver/runtime closure/contracts/profiles plus built UI: receiver-artifact.tar.gz302497B SHAd3e088b8a16b2d70ba8cfe797e65bb07b4b9e85e23ea70a36cb4f09683565369; manifest6818B SHAaf3f682d5c57d4b344f73c72a03933fa52c8fb9f94d651fa8c740504fb3c17c8;37unique regular0600 members. All member bytes/hashes checked; both peers independently matched31source/profile/contract/doc files to Git and5dist files to native-build manifest (not a peer rebuild). This is retained artifact/lifecycle DATA agreement, not executable installer/rollback/placement or live acceptance. Exporter/profile inputs are preserved in g1-full-r1/.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+|145 results capability|Integrated source, not installed|https://github.com/rodriveracom/zeoapp/commit/19957baa22d9a4b2975b27a07f2aa04ea33601f8|Reviewed operator install/undo lines; later word; actual acceptance|App/Architect/operator/owners|
+|146 G1|Implemented/focused65x2/whole358/65/8 PASS; both readers APPROVE|https://github.com/rodriveracom/zeoapp/pull/146 ; g1-full-r1/|Council concurrence, Architect signature/merger|Council/Architect/merger|
+|Receiver bundle|Captured/byte-verified/finite source-data reads agree|g1-full-r1/returned/RECEIVER-ARTIFACT.json + manifest|Bind to approved merged tree and reviewed installer inputs|App/reviewers|
+|Install plan v2|Transaction draft exists, executable helpers/lines NOT ready|operator-install-plan-v2/INSTALL-PLAN.md|Build and isolate-test pinned preparation/activation/undo helpers; actual task/payload/result bindings|App, then Architect fullread before operator page|
+|Live prerequisites|Not held, not fabricated|Dedicated custody/501proof at installacceptance; existing149 App receiving case|Actual account/runtime/ACL/journal migration/502access/mail/publisher/browser-phone receipts|Existing owners/Architect/operator|
+|External council ZIP|Delivered/independently verified; unchanged|Do206;7141177B/SHA17b6faaf|Council consumption|Architect/operator|
+
+Next: receive Council146 verdict then exacthead signature/merge through existing path. Continue preparation/activation/undo helper construction with concrete artifact pins; qualified isolated transaction controls and independent finite review must precede operator-ready lines. Old15d UID501/e3 helper is not a dedicated-service migration substitute. Real501 canary proof is a later INSTALL ACCEPTANCE receipt per Architect; no separate operator step imposed. Actual149 server/App principal receipt and later installation word still precede taskthreads activation.
+
+Continuation: G1 native shell51183 completed and terminal selfmail delivered. No running nativejob/timer. Reviewer/Runtime final requests and Council relay are stored; incoming Messenger hook is available. Active authorised source work is installer helper/line construction; currenthandover names exact artifacts. Ledger normal carrier cadence applies, no missingCI light target blocks signature per Architect, no duplicate heavy suite/CD. Publication of this checkpoint pending actual carrier URL, not invented from staging.
