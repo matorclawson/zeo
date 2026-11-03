@@ -58,4 +58,33 @@ SHA256 and sizes. Continuation: this same actor is running the normal gate and p
 preparation; no scheduled wake is claimed.
 
 Detailed previous checkpoint: [Visuals materialization and frozen regression](2026-11-03-visuals16-materialization-and-frozen-fixture-regression.md).
-This cycle’s evidence: [per-file manifest and originals](../../../../../ducktyper/evidence/absorb-package-20261103-21z/FILES.json).
+This cycle’s evidence: [per-file manifest and originals](../../../../ducktyper/evidence/absorb-package-20261103-21z/FILES.json).
+
+## 20:59Z safe-checkpoint supersession: packages now, source held
+
+Newly read Architect20:21 mail msg-architect-msg-architect-arch-package-priority-now-ducktyper-20261103
+makes the external-council package the only priority; long adoption work must be listed
+as unabsorbed rather than holding packaging. Its20:40 response target was missed; the
+seat read it20:58 and replied ans_90f718ebc8b66a2e with a21:10 package target. The20:28
+correction says the old archives were deleted; this build uses repository blobs only.
+
+The existingc637 gate is terminalFAIL, make verify2, at repository lint: the new
+WordMixerMachine.tsx is not recognised by the isolated TypeScript project service.
+The same-base case-variant geometry/component filenames need a deliberate rename and
+updated authentication pins, followed by exact validation. No suppression is proposed.
+
+The189path candidate remains committed/clean and UNMERGED; no source PR was opened.
+Comic’s exact source review verifies pins but requests changes: MEDIUM
+RETURNED-SCENE-TYPE-SPEC-01 (pass actual typeSpec into shared resolver and test labelled
+source-to-panel); MEDIUM RETURNED-SCENE-LEGACY-SPEAKER-PREFLIGHT-02 (normal planners must
+use shared actor geometry/speaker ownership instead of legacy-only characters, with
+speech/paper-world regressions). Reviewer separately finds MEDIUM
+STUDIO-RIG-PROVIDER-START-DURABILITY-01: sync the provider-start unknown-state file and
+parent directory before dispatch; mock write/sync ordering and uncertainty failures,
+without a paid call. These are unresolved findings, not whole approvals.
+
+All four gaps are exact nonlanding reasons in ABSORPTION. Source repair waits under
+package-only priority. No running source gate remains. Both packages use actual merged
+main2cef/d85 and include the held candidate identity and proposals, not its source as main.
+Continuation: the same actor is writing/verifying the two scanned archives now. No
+scheduled wake or install is claimed.
