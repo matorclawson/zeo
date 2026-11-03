@@ -1,0 +1,32 @@
+{
+  "sow": "Comic01 / Studio01 / dt-animationstudio-SOW-01",
+  "head": "474ead405a6dcaa2ca2245fd1dd11ac448928220",
+  "tree": "5dc3e2cea47c781ffaef515ae28148660a209a3f",
+  "base": "2cef6d0948b62de833fc3c07fded16d5bc60bd94",
+  "verdict": "source_changes_requested",
+  "findings": [
+    {
+      "id": "RETURNED-SCENE-TYPE-SPEC-01",
+      "severity": "medium",
+      "path": "packages/comic-slides/src/compositions/SharedScenePanel.tsx",
+      "line": 41,
+      "summary": "Pass the existing brand typeSpec into the shared resolver",
+      "trigger": "Schema-valid ACTING_EXAMPLE with one caption/narrator dialogue or background.caption.",
+      "evidence": "resolveVisualScene input at41-50 omits typeSpec, though imported at15. resolveFixedActingComposition throws ACTING_LABEL_TYPE_SPEC_REQUIRED whenever labels exist and typeSpec is absent. Target-v1 also resolves through fixed acting candidates. Current positive PanelCore test uses dialogue:[] so misses it.",
+      "repair": "Supply typeSpec to resolveVisualScene; add source-to-PanelCore tests for a caption, narrator and background caption at the actual brand contract."
+    },
+    {
+      "id": "RETURNED-SCENE-LEGACY-SPEAKER-PREFLIGHT-02",
+      "severity": "medium",
+      "path": "packages/comic-slides/src/schemas/index.ts",
+      "line": 665,
+      "summary": "Wire acting panels through normal deck placement/preflight, not only PanelCore",
+      "trigger": "Schema-valid acting panel with dialogue:{character:profrod,text:Look,type:speech}, characters empty as required by new ownership refinement.",
+      "evidence": "frameDeckCharacters still invokes computePlacements unconditionally; computePlacements invokes assertEverySpeakingLineHasASpeaker, which checks only panel.characters. Thus the valid acting speaker throws SpeakerlessBubbleError before shared painter dispatch. story-layout.ts95 calls frameDeckCharacters on the normal planProtocolCarousel callback; paperWorldPreflight/C3 retain the same legacy placement dependency. No change in this candidate reconciles those consumers.",
+      "repair": "Use the shared acting resolver for normal planner/preflight geometry and dialogue admission. Preserve legacy speaker checks on legacy panels; do not fabricate CharacterRef or bypass world/lettering checks. Add a normal planner-to-PanelCore regression using an acting speaker, and an acting paper-world case with actual cast geometry."
+    }
+  ],
+  "manifest_verified_paths": 187,
+  "method": "Static exact-object boundary review; no runtime reproduction or full qualification claimed.",
+  "issued_at": "2026-11-03T20:52:19.309833+00:00"
+}
