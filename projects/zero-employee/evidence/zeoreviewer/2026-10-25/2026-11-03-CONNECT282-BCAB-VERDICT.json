@@ -1,0 +1,33 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 282,
+  "head": "bcab4c4324d5d4a43385beb7897f8c496997a58e",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "id": "CONNECT282-STAGED-CREDENTIAL-FLOW-OWNERSHIP-01",
+      "severity": "HIGH",
+      "path": "app/enrollment/oauth.py",
+      "line": 725,
+      "text": "A staged credential has no durable binding to its enrollment/flow: _staged_credential selects the sole handle different from the live one, completed-session replay selects it again, activate takes only connection_id, and release_staged deletes every non-live handle. This cannot distinguish a replacement belonging to this flow from a retired credential or a later flow. Concrete failure: a committed repair C0 -> C1 whose post-commit delete fails leaves C0 retained (explicitly allowed by lines 841-865); the next repair sees C0 as a waiting repair and is refused, and replay/activation can select C0 as a replacement. A delayed flow cleanup can also delete a later staged credential; post-swap cleanup enumerates all other handles instead of deleting only the exact replaced handle. Bind staging durably to the enrollment/flow and expected connection revision/old handle; activation and cleanup must operate on that exact owned staged handle, while post-commit cleanup deletes only the captured replaced handle. Refuse stale/replayed flows without touching another flow or the live credential. Add behavioral coverage for retired-delete failure followed by a new repair, replay after a later repair stages, and stale cleanup/post-swap cleanup interleavings."
+    },
+    {
+      "id": "CONNECT282-PR-BODY-STALE-QUALIFICATION-01",
+      "severity": "LOW",
+      "path": "PR body",
+      "line": 1,
+      "text": "The body still names head 6633887e, four PostgreSQL cases, no PostgreSQL run yet, and untested Broker invocation. The supplied exact bcab4c4 full gate and 91-migration/923-test PostgreSQL receipt are now available, and the PR includes three kernel-surface bind/repair/invoke tests plus five PostgreSQL repair tests. Replace the historical ready-state sections with current head/tree, actual receipt digests/counts and precise doubles-versus-live-provider limits; retain historical failures with attribution."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-03T18:48:18.780Z"
+}
