@@ -1,0 +1,36 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-03T23:40:47.166Z",
+  "kind": "finite_installer_repair_review",
+  "source": "/Volumes/ZeoWorkCS/zeoapp/reviews/operator-line-results-design-20261103/operator-install-plan-v2/prepare-helper/snapshot-069659c6/prepare_receiver.py",
+  "source_sha256": "069659c6948a5faae1a062c8c19f26ea9d8495a9f3d47ee61f36ae36d58b63c2",
+  "disposition": "ORIGINAL_CUSTODY_LOW_CLOSED_NEW_PRECHECK_READ_LOW",
+  "coverage": "Complete frozen helper, complete controls, README/manifest and full d718..069 diff read. All3 byte/SHA pins verified against frozen manifest and executed helper/tests hashes.",
+  "closure": {
+    "id": "APP-PREPARE-RECONCILE-CUSTODY-01",
+    "status": "CLOSED_AT_069659C6",
+    "reason": "Completed retry now validates receipt custody and invokes current read-only seal(), compares returned custody to original receipt, and refuses changed owner/mode/ACL/member sets, retained manifest, service path types/identity/inodes, nonempty state or ingestion presence. No mutation/repair/account recreation or receipt rewrite in retry. Original same-byte0666 stale-success counterexample is repaired. Controls cover mode/owner/ACL drift and preserve originals/receipt/creation count."
+  },
+  "findings": [
+    {
+      "id": "APP-PREPARE-RECONCILE-PRECHECK-READ-01",
+      "severity": "LOW",
+      "status": "OPEN_NONBLOCKING_DRAFT",
+      "path": "prepare_receiver.py",
+      "line": 286,
+      "problem": "Existing completed branch still calls target.read_bytes() for each expected release file before host.seal() validates release ancestry and regular-file types. If an expected regular file is replaced by a FIFO, is_symlink() is false and read_bytes() can block before type rejection; a large regular replacement is also read without checking expected size. The new type checks in seal() are not reached first. Static counterexample, not executed by reviewer.",
+      "repair": "Remove redundant preliminary byte-read loop and let seal() validate types/metadata before bounded expected-byte reads, or perform equivalent no-follow regular/type/size checks first. Preserve drift and refuse without replay/repair. An offline FIFO/type or oversized-file control should assert refusal without opening/consuming that object, no new account creation and no receipt mutation. No actual root/DSCL execution needed."
+    }
+  ],
+  "evidence": {
+    "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/operator-line-results-design-20261103/prepare-helper-controls-r3",
+    "raw_bytes": 8512,
+    "raw_sha256": "4d0f4762c2879e4ab5c51402f4ab3f390750bd173620548b023d088144c32072",
+    "archive_bytes": 2766,
+    "archive_sha256": "69dce6a7ca4b6f2ebd3e781202327f5f27527aa436f2446c466d53ee07a51afe",
+    "raw_archive_equal": true,
+    "result": "31 PASS each3.14/system3.9, exact frozen helper/tests digests. Driver/launcher/watchdog0/final0/drainclean/TMPremoved23:34:00..23:34:02 before23:40:00. NativeUID504 temp filesystem/canary; ownership/ACL/root/DSCL/account/chown/policy mocked. VERIFIED-CUSTODY received as owner postrun PID/group/tmp observation, no reviewer probe."
+  },
+  "remaining": "Finite source closure/finding only. Root-sealed first-Python caller, actual independent Architect preparation word, AUTH and operator line remain absent. Activation/migration/rollback, actual service custody/501denial/502access and Messenger/App acceptance remain separately unfinished. No operator-ready helper or installation approval.",
+  "limits": "No helper import/execution or rerun, Python/shell sourcing, root/account/ACL/UID/socket/canary/provider/process/route/journal/installation action. Fixed tested artifact pins unchanged. No new review programme or job."
+}
