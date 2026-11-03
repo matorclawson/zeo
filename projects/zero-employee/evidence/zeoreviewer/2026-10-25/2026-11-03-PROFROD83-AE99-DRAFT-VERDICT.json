@@ -1,0 +1,40 @@
+{
+  "repo": "profrodai/profrodai-resources",
+  "repo_id": 1346726202,
+  "pr": 83,
+  "head": "ae994093569cf82b827a8e4b7986799b3592ec0b",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "id": "PROFROD83-LOCKED-ENVIRONMENT-MISSING-01",
+      "severity": "HIGH",
+      "path": ".devcontainer/itam-lucy-mantle/install.sh:4",
+      "summary": "uv sync --locked targets mantle-alternative, but that project has no uv.lock at this exact head. The advertised fresh Codespace install cannot satisfy its locked dependency contract.",
+      "requested_fix": "Commit the resolved lock alongside pyproject, validate it with the intended Python/Rasa environment, and return exact-head clean install evidence. Re-read both environment pins/lock and installer after addition."
+    },
+    {
+      "id": "PROFROD83-OFFLINE-TEST-PIPELINE-STATUS-01",
+      "severity": "MEDIUM",
+      "path": "courses/zeo-itam-autumn-2026/labs/10-telegram-from-zero-2026-11-03/mantle-alternative/run.sh:8",
+      "summary": "set -eu does not propagate Python failure through python3 -m unittest test_shop 2>&1 | tail -3. A failing suite can be followed by training and Inspector launch because tail exits0.",
+      "requested_fix": "Preserve the test command exit with pipefail or remove the pipeline. Add an injected failing-test negative control that proves training/Inspector are not reached; no paid call is needed."
+    },
+    {
+      "id": "PROFROD83-NATIVE-MANTLE-EVIDENCE-01",
+      "severity": "MEDIUM",
+      "path": "PR83 Mantle/Codespace qualification",
+      "summary": "Nine pure shop tests do not exercise native tool discovery/import, ToolContext/ToolResult behavior, training/cold archive loading or the new Codespace/Inspector flow. Author explicitly reports nothing run on Mantle.",
+      "requested_fix": "Return the existing planned rasa-bench clean install/native binding/training/Inspector evidence with exact final source and lock binding, separating typed text and voice behavior. Preserve missing or failed steps explicitly; do not create a duplicate reviewer job."
+    }
+  ],
+  "v": 1,
+  "kind": "pr_review",
+  "base_ref": "main",
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-03T06:33:03.312Z"
+}

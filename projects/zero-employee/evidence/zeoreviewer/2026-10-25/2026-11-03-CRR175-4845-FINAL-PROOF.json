@@ -1,0 +1,30 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-03T05:28:46.729Z",
+  "head": "484547f711f4bdbcd17b65f0cf223ba32743d431",
+  "tree": "49ea20d04354ca0af069594246422ab19e53fc4c",
+  "prior_head": "d5bcb19b36aa58719c8ca78c9b6b8313e721c837",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "id": "CRR175-CLEAN-SSHD-CONNECTION-EVIDENCE-01",
+      "severity": "MEDIUM",
+      "path": ".devcontainer/travel-factory/devcontainer.json",
+      "summary": "New SSH feature has not been validated by a clean Codespace build and gh codespace ssh connection.",
+      "known_by": "Author explicitly states this exact behavior is untested and deferred until after merge; exact-head GitHub check-runs list is empty. MAINTAINERS.md review standard 1 requires verification on a clean environment; CONTRIBUTING.md requires the resource to run.",
+      "failure": "Static JSON/profile checks cannot establish that the feature integrates, starts correctly or repairs the reported missing-SSH-server failure. This is a qualification gap, not an observed new-head failure.",
+      "requested_fix": "Return the maintainer-owned clean build and SSH connection result bound to this exact source head, with versions, observed statuses and date, before whole approval. If an existing result exists, supply its locator; no duplicate execution requested and no reviewer job admitted."
+    }
+  ],
+  "closed_retained": "CRR175-SSHD-SCOPE-DISCLOSURE-01",
+  "verified": [
+    "Official exact head and one-commit delta read. Only root README and workshop README changed: three lines add the printed handout links. Both relative destinations normalize to the same tracked PDF target.",
+    "Official exact-head PDF file exists; Git blob hash equals independently hashed local PDF. SHA256 e51d85c6835d0e31419eaeb9b1aac0a515a3c20f12b7205116b788be1fcd5741 retained unchanged from d5bc. No container, HTML, image or PDF source change.",
+    "No new source findings in link delta. Prior whole source/artifact review and disclosure closure retained through explicit comparison."
+  ],
+  "qualification": "CRR175-CLEAN-SSHD-CONNECTION-EVIDENCE-01 remains open. Clean build and SSH must qualify current4845 head; no result on older head automatically transferred. Author has routed same existing bench assignment to current head.",
+  "limitations": [
+    "No GitHub rendered-page browser session, Codespace, SSH, credentials, build or tests by reviewer.",
+    "Author reports make validate and delta check passed; no actual clean connection receipt returned. No whole approval, signature or merge."
+  ]
+}

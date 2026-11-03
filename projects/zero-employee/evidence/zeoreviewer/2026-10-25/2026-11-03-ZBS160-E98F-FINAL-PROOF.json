@@ -1,0 +1,38 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zbs-SOW-142",
+  "issued_at": "2026-11-03T05:16:42.786Z",
+  "head": "e98fc02f8e2df5d8fd2c1bf24997caa33f50052b",
+  "base": "c2f4f6e5e30b57b85ffc93edf16afccf09d0fcde",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "id": "ZBS160-GATE-RAW-EVIDENCE-MISSING-01",
+      "severity": "MEDIUM",
+      "path": "evidence/council-a683-packet-20261103/gate-r4.log",
+      "summary": "The supplied actual-head gate output is empty, so the claimed qualification cannot be independently read.",
+      "known_by": "Shared gate-r4.log is zero bytes and supplied SHA256SUMS explicitly lists e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855. The launch script and PR prose are not the actual command output or terminal receipt.",
+      "failure": "Required source/build gate evidence is not reviewable from this packet. This is an evidence gap, not an observed test failure.",
+      "requested_fix": "Copy the existing original ENG-UK output and terminal/head/exit evidence to the shared packet and refresh its hashes. No duplicate gate requested. Retain skipped online pin-status and physical Studio-host qualification limits explicitly."
+    }
+  ],
+  "source_disposition": "No blocking source defect identified in the whole 51-file delta.",
+  "verified": [
+    "All 51 supplied source bytes independently match official PR Git blob hashes. Cumulative patch exactly matches official compare diff after stripping only two Python function-name hunk-header descriptors; patch text itself is not byte-identical (177918 versus 177830 bytes), source hunks and resulting file bytes are equal.",
+    "ssh2 exactly 1.17.0 from registry.npmjs.org; package-lock integrity sha512-wPldCk3asibAjQ/kziWQQt1Wh3PgDFpC0XpwclzKcdT1vql6KeYxf5LIt4nlFkUeR8WuphYMKqUA56X4rjbfgQ== matches current registry version metadata; repository mscdex/ssh2. No install or package execution by reviewer.",
+    "SFTP preflight validates queued authorization and source sizes/SHA256 before connecting, pins server host-key fingerprint, requires regular remote files and writes READY last. Remote payload verification remains receiver responsibility; transport completion is distinct from downstream publication. No credential logging found in new connector source.",
+    "Recording required is opt-in ZBS_REC_REQUIRED===1; go-live never starts recording. Shift+R guards modifiers, typing and key-repeat; stop remains double-press. Prompter clears cached Ecamm state on disconnect. Physical operation not proven.",
+    "Harness uses episode-scoped worktrees, private index snapshots, revision guards, episode-only source paths and isolated builds. Content link reconciliation refuses real entries and unowned stale links. Readiness, layout state handshake, selected-take handoff and public drafts reviewed.",
+    "Offline pin-status policy explicitly skips remote branch classification for CONTENT_INPUT; supplied runner uses bound input. Online content pin classification not established."
+  ],
+  "evidence": {
+    "packet": "/Volumes/ZeoWorkCS/zbs/evidence/council-a683-packet-20261103",
+    "gate_bytes": 0,
+    "gate_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "owner_claim": "508 tests,506 passed,0 failed,2 skipped; build and built tests pass. Not independently received from empty output.",
+    "request": "msg-zeoreviewer-zrv-zbs160-original-gate-locator-20261103"
+  },
+  "limitations": [
+    "No new job, tests, scripts, SFTP connection, credentials, install, browser, Ecamm or live controller action by reviewer.",
+    "Review verdict only; reviewer does not sign releases. Whole approval remains withheld pending evidence return."
+  ]
+}

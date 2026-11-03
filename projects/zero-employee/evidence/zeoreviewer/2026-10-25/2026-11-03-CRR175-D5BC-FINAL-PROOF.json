@@ -1,0 +1,61 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-03T05:22:30.641Z",
+  "head": "d5bcb19b36aa58719c8ca78c9b6b8313e721c837",
+  "tree": "1fceff9331e771fe7938de81d09034d1c2093013",
+  "base": "f83e95bd9b9ec2f7d23f0d5e19819fd918fc6c48",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "id": "CRR175-CLEAN-SSHD-CONNECTION-EVIDENCE-01",
+      "severity": "MEDIUM",
+      "path": ".devcontainer/travel-factory/devcontainer.json",
+      "summary": "New SSH feature has not been validated by a clean Codespace build and gh codespace ssh connection.",
+      "known_by": "Author explicitly states this exact behavior is untested and deferred until after merge; exact-head GitHub check-runs list is empty. MAINTAINERS.md review standard 1 requires verification on a clean environment; CONTRIBUTING.md requires the resource to run.",
+      "failure": "Static JSON/profile checks cannot establish that the feature integrates, starts correctly or repairs the reported missing-SSH-server failure. This is a qualification gap, not an observed new-head failure.",
+      "requested_fix": "Return the maintainer-owned clean build and SSH connection result bound to this exact source head, with versions, observed statuses and date, before whole approval. If an existing result exists, supply its locator; no duplicate execution requested and no reviewer job admitted."
+    },
+    {
+      "id": "CRR175-SSHD-SCOPE-DISCLOSURE-01",
+      "severity": "LOW",
+      "path": ".devcontainer/travel-factory/devcontainer.json",
+      "summary": "The actual published sshd feature has authentication, startup and editor customization effects beyond the reported feature metadata.",
+      "known_by": "Independently fetched ghcr.io/devcontainers/features/sshd:1 OCI manifest sha256:f5251b8e4325f68f7280973c6cd65daff414449c66f240621502d4e8e74eb7ee and verified layer sha256:3b9883ab0679697d051dbce69a35159f0d75587b655d08c27e0ef14e8c813cc2. Version1.1.0 metadata adds VSCode Copilot instructions; install.sh installs openssh-server/client/lsof, adds SSH group membership, changes PAM, sets PermitRootLogin yes, uses port2222, writes startup entrypoint. Default password setting is skip and gatewayPorts no.",
+      "failure": "A description that this adds nothing else to the learner container would be inaccurate. No claim that a public port or working root credential exists is made.",
+      "requested_fix": "Document these observed feature side effects and their intended workshop scope in the review handoff. Assess the root-login/password guidance against the intended Codespaces SSH route. Do not describe main-branch metadata as a substitute for the published artifact."
+    }
+  ],
+  "verified": [
+    "Whole four-file PR diff read. Container JSON adds only sshd feature with unused version option latest. Existing secret declarations and browser port5010 unchanged.",
+    "Actual published :1 artifact fetched as inert data using anonymous registry API. Layer digest verified and metadata/install script read; no feature, Docker/container or install code executed. Tag is mutable; observed digest records what was examined now.",
+    "Handout HTML is exactly base HTML after replacing its two QR width values 1.22in with1.45in. Supplied new preview image visually inspected: one readable page, larger QR and unchanged instructions.",
+    "Author reports make validate/delta/profile7 and QR decode passed; underlying execution receipts and QR decoding not independently rerun by reviewer. Separate proofreader PDF delta review remains separate."
+  ],
+  "limitations": [
+    "No Codespace creation/build, SSH connection, credential use, CI/job, installation, model call or PDF rebuild by reviewer.",
+    "No exact-head CI receipt returned; author explicitly defers actual Codespace/SSH validation. No result fabricated or transferred from older workshop heads.",
+    "No public security comments or repository mutations. Review findings returned privately through Messenger."
+  ],
+  "artifacts": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/crr175-sshd-manifest.json",
+      "bytes": 1919,
+      "sha256": "88afc6bbc5aef49e9e07babe8f11fd3ec9222e2e99699295b3b510337a3acb7c"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/crr175-sshd-sha256-3b9883ab0679697d051dbce69a35159f0d75587b655d08c27e0ef14e8c813cc2.tgz",
+      "bytes": 18944,
+      "sha256": "3b9883ab0679697d051dbce69a35159f0d75587b655d08c27e0ef14e8c813cc2"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/crr175-pr.json",
+      "bytes": 18962,
+      "sha256": "303de3b5393c6ea09fc309b132f408fbae19910bb81f61dff363d63e9cc01346"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/crr175-files.json",
+      "bytes": 4525,
+      "sha256": "b40e0a6a83739cfe09cc223da0fc705a9f05b5e71c8f4bb329f6c078a9d0d019"
+    }
+  ]
+}
