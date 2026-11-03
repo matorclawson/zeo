@@ -1,0 +1,54 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-03T20:46:49.776Z",
+  "kind": "draft_source_repair_review",
+  "disposition": "BATCH_PRESENTATION_GUARD_PARTIAL_SAME_MEDIUM_OPEN",
+  "source": {
+    "head": "9d3c9f16dbc26eea9b1d10b2cd52260dec5580c0",
+    "before": "f6c564a233a215f39fa2766667eede9ae95c66a7",
+    "draft": true,
+    "files": [
+      {
+        "path": "courses/zeo-itam-autumn-2026/labs/10-telegram-from-zero-2026-11-03/codespaces/README.md",
+        "blob": "585806a2a8105f25a7a9c6322b12403fe12ce213",
+        "bytes": 13758,
+        "sha256": "8b39343998bf9e644982b1a7d783d2a011870b3e87cbad25032b23aea5b82ed8"
+      },
+      {
+        "path": "courses/zeo-itam-autumn-2026/labs/10-telegram-from-zero-2026-11-03/codespaces/lucy.py",
+        "blob": "1b7ebfd65a235531479f5812422e8634daf955ed",
+        "bytes": 16876,
+        "sha256": "e95f60fd69618bf9f1fcd2f7e462b90b606568fb208cdc0fc12e22c1ce279a82"
+      },
+      {
+        "path": "courses/zeo-itam-autumn-2026/labs/10-telegram-from-zero-2026-11-03/codespaces/test_lucy.py",
+        "blob": "ea8bfec6ec6322fa0f012a051757eabfa5197a72",
+        "bytes": 14017,
+        "sha256": "50015353cbed10c4cd6de0d93f8916489b08474d548fd7bcf245d0ab15723a5b"
+      }
+    ]
+  },
+  "finding": {
+    "id": "PROFROD84-APPROVAL-PROPOSAL-MESSAGE-BINDING-01",
+    "severity": "MEDIUM",
+    "status": "PARTIAL_REMAINS_OPEN",
+    "closed_parts": "New presented flag gates approval; same-poll propose+yes is refused until delivery loop; send raising after a potentially delivered proposal does not mark presented. Missing-reference response does not mark. Original work/used-message guards retained. These close the three newly tested cases.",
+    "remaining": [
+      {
+        "path": "courses/zeo-itam-autumn-2026/labs/10-telegram-from-zero-2026-11-03/codespaces/lucy.py",
+        "line": 90,
+        "text": "PresentationBot marks note_sent immediately after underlying bot.call returns. Chapter09 deliver_one validates result afterwards (dict, exact int positive message_id). A send returning {} or null without raising marks presented=1, then chapter09 records delivery unknown. A later generic yes can approve despite an unknown receipt. Telegram.call validates HTTP/ok but returns result without message-id shape validation, so this is not excluded at the transport seam. Offline stub return {} is sufficient."
+      },
+      {
+        "path": "courses/zeo-itam-autumn-2026/labs/10-telegram-from-zero-2026-11-03/codespaces/lucy.py",
+        "line": 169,
+        "text": "Any outbound text to owner containing the first8chars of proposal id marks presented; no exact report/id/body/digest or quantity/price content is matched. A valid send of only Reference abcdef12, details later counts as presentation, even if the exact restock was never shown. A model can omit or misstate quantity/price while including the reference; stored-proposal digest checks still cannot prove what the owner saw."
+      }
+    ],
+    "repair": "Use an app-owned canonical presentation of the stored exact proposal fields (product,quantity,unit/total price,id/digest), bind it to its stable report/payload identity and owner chat, and mark eligible only on a validated successful receipt for that exact presentation. At minimum validate positive-int message_id before any presented update and replace arbitrary reference-substring detection with an exact canonical-presentation match. Keep unknown/failed receipt ineligible and existing turn/used-work guards. This is the same exact-presentation/known-success condition already requested, not new supplier or live-acceptance scope.",
+    "offline_cases": "Stub sendMessage returns {} or null: report unknown and presented must remain0. Stub a valid receipt for a body with only the reference, or mismatched quantity/price: not eligible. Valid canonical exact payload plus valid receipt allows a new owner yes; repeat/unknown/batched cases remain refused. No real Telegram/Agents/Jev call is needed."
+  },
+  "method": "Complete current three-file f6c-to-9d3 repair source/tests/docs delta read, all official Git blob identities independently verified. Re-read unchanged chapter09 Telegram.call and deliver_one receipt validation/order. No candidate execution or paid call by reviewer.",
+  "qualification": "Author34 offline tests PASS reported at9d3c; no raw/archive supplied and no independent rerun. Current tests cover thrown/unknown delivery but not returned-invalid receipt or reference-only/mismatched presentation. Real model omission remains acknowledged fails-closed case; reference-containing incomplete output is the unguarded case.",
+  "limits": "Owner HIGH remains closed. Draft REQUEST_CHANGES; no full approval, installation, provider allowance, new job or supplier order. Existing record history/priority Studio absorption retained."
+}

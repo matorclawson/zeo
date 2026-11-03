@@ -1,0 +1,60 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "kind": "finite_exact_source_review",
+  "issued_at": "2026-11-03T20:58:44.190Z",
+  "repo": "rodriveracom/dt-animationstudio",
+  "head": "474ead405a6dcaa2ca2245fd1dd11ac448928220",
+  "base": "2cef6d0948b62de833fc3c07fded16d5bc60bd94",
+  "tree": "5dc3e2cea47c781ffaef515ae28148660a209a3f",
+  "disposition": "EXISTING_MEDIUM_OPEN_FINITE_READ_ONLY",
+  "record_ref": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/studio-474e/VERIFIED.json",
+  "manifest_verification": {
+    "files": 187,
+    "bytes": 3788046,
+    "code_bytes": 836164,
+    "meaning": "Every changed manifest entry matched its exact Git blob; this is not line review of every file."
+  },
+  "reviewed_paths": [
+    "docs/RETURNED-SCENE-INTEGRATION.md",
+    "content-collections.ts",
+    "packages/comic-slides/src/schemas/index.ts",
+    "packages/comic-slides/src/compositions/PanelCore.tsx",
+    "packages/comic-slides/src/compositions/SharedScenePanel.tsx",
+    "packages/comic-slides/src/compositions/helpers/sceneAdapter.ts",
+    "packages/comic-slides/src/compositions/BubbleAdapter.tsx",
+    "packages/comic-primitives/src/SpeechBubble.tsx",
+    "packages/comic-primitives/src/BubbleRenderer.tsx",
+    "packages/comic-primitives/src/scene/resolve.ts",
+    "packages/comic-primitives/src/scene/SceneActingLayer.tsx",
+    "packages/comic-primitives/src/scene/capabilities.ts",
+    "packages/comic-primitives/src/scene/protectedGeometry.ts",
+    "packages/episode-ir/src/acting.ts",
+    "packages/episode-ir/src/shared-catalog.ts",
+    "packages/episode-ir/src/rig-capabilities.ts",
+    "packages/episode-visuals/src/shared/relationship.ts",
+    "packages/episode-visuals/src/shared/catalog.ts",
+    "packages/episode-visuals/src/shared/catalog-layout.ts",
+    "packages/cast-art-pipeline/src/core/rigJobs.ts"
+  ],
+  "scope": "Existing-file integration diffs plus the named new source leaves. Repository art bible and rig-authoring rules applied as static provenance/binding boundaries; no art produced or visually approved.",
+  "observations": [
+    "Frontmatter new fields pass canonical panel schema; acting/catalogue foreground conflicts are rejected. PanelCore delegates to SharedScenePanel, which parses the panel and invokes shared resolve/painters.",
+    "Shared catalogue resolver validates source reference, unique visual and step range. Historical a0ea compatibility is catalogue-only; recipes require current d85 source. The supplied eight-file compatibility proof was read, not independently re-proven against both upstream commits in this finite review.",
+    "Target layout rejects findings through requireCatalogTarget. Rig capability assertions refuse unknown requirements and non-rest generic bindings. Source availability remains separate from drawing/motion approval.",
+    "Rig workflow still marks provider-outcome-unknown before dispatch and blocks normal same-stage replay; asset digest and technical review gates remain. The pre-dispatch write is not crash durable."
+  ],
+  "findings": [
+    {
+      "id": "STUDIO-RIG-PROVIDER-START-DURABILITY-01",
+      "severity": "MEDIUM",
+      "path": "packages/cast-art-pipeline/src/core/rigJobs.ts",
+      "line": 52,
+      "status": "OPEN_AT_474ead405a6dcaa2ca2245fd1dd11ac448928220",
+      "text": "save() at lines52-55 writes job.next then renames it without file or parent-directory fsync. runRigProvider calls it at line320 before fetch at324 or vectorize at365. A crash after a billed request is accepted can lose the unknown-outcome transition and restore a ready state, allowing a later explicit attempt to repeat the charge. This is the same existing finding, now confirmed against the frozen head.",
+      "repair": "Durably publish the unknown-outcome provider-start state before fetch/adapter invocation: sync completed temporary file, rename, sync parent directory (or use an adopted durable journal). If any required write/sync cannot be confirmed, do not dispatch. Retain ambiguous state and originals. Add a mocked storage-failure/order counterexample showing no provider invocation before durable commit acknowledgement; no real provider call needed."
+    }
+  ],
+  "saved_evidence": "Read adoption-focused-final.log ending in cast-art 97 passed, including mock-provider workflow cases. Other focused totals are owner reports from the request, not independently executed here. No full terminal or ordinary ready PR was supplied by this request.",
+  "remaining": "Whole 187-path review, native constructors/authenticator and full provenance/brand/geometry coverage, actual current-head full qualification and official PR receiving remain pending. No whole approval or current successor-head approval is issued. Observed later checkout head8a82 does not transfer these findings to that head.",
+  "limits": "Static Git/source/log/data reads only. No candidate import, test, gate, generator, renderer, provider call, materialization, install, production action, new job or paid allowance."
+}

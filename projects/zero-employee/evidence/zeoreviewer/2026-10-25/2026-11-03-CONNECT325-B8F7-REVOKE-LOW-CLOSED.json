@@ -1,0 +1,45 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-03T22:30:32.108Z",
+  "kind": "finite_exact_delta_review",
+  "repo": "rodriveracom/zeoconnect",
+  "pr": 325,
+  "head": "b8f7af1aaa73f0e70b4dc0c9b741ca3fa2be0d40",
+  "tree": "c4d13ea2dc8ea71007f3e15c2da0a712714e9530",
+  "prior_head": "20c105d9f55316d0f5c5b5aa221081d20943f4b5",
+  "disposition": "REVOKE_LOW_CLOSED_SIGNATURE_HELD",
+  "files": [
+    {
+      "path": "app/connectors/x_oauth.py",
+      "bytes": 17423,
+      "sha256": "44a8326a2328e5af4d20f70167a38fc18386524ad1e93e95e090b70ca8f2d35d"
+    },
+    {
+      "path": "tests/test_x_connect.py",
+      "bytes": 23003,
+      "sha256": "0546746b1a4e3d1a5ef774a58e2d7381041d7aa1de51fc06f2ccd64e9d2fc9e2"
+    },
+    {
+      "path": "tests/test_x_oauth.py",
+      "bytes": 11432,
+      "sha256": "96de113bafb614fbb72dd19a8dea0e802e683a5b9ad0a471fc5d4d868817c998"
+    }
+  ],
+  "coverage": "Complete three-file delta read; official API confirms ready OPEN at exact head. No other source/migration/PostgreSQL-test changes.",
+  "closure": {
+    "id": "CONNECT325-X-REVOKE-UNBOUNDED-ANSWER-01",
+    "status": "CLOSED_AT_B8F7AF1",
+    "reason": "Revocation exits the streamed response context without consuming the unused body. Regression uses a custom streamed body with a 10 MB first chunk and asserts its iterator was never entered for either revoke POST. Response no longer accumulates an unbounded body."
+  },
+  "wiring": "New links() wiring control monkeypatches tenant and verifies the production ledger opener receives the Broker engine and organization, with separate enter/exit. It tests wiring, not actual database commit/crash. Prior production context-manager durability reasoning and expiry closure carry unchanged from 2011af0.",
+  "documentation": "PR body now accurately distinguishes in-process object abandonment with shared FakeLedger and PostgreSQL one-transaction/nullcontext tests from real subprocess kill or database rollback. No new such execution claim accepted.",
+  "evidence": {
+    "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-cover-sfb8f7af1-full-r1",
+    "raw_bytes": 473896,
+    "raw_sha256": "ed57970cfeab29a35ffc69610eb08e1f81740e0a61915c5192a66f2e01ba6cc8",
+    "archive_sha256": "01931b9c02c22a06744439737c3ff1c5a27ccc45725eaded4b9ecc7b6b9dd8fc",
+    "archive_raw_equal": true,
+    "result": "7460 passed, 943 skipped, 550 warnings in 178.99s; self-test passed. Driver exact head/tree, clean post-state, all steps 0; launcher final 0, drain clean, tmp removed, archive written; 22:24:30..22:28:10 before 22:54:30 deadline. Hashes independently recomputed. No reviewer execution."
+  },
+  "limits": "Finite source closure only. No new finding in this delta. Prior SQL/PG source unchanged; no fresh PG qualification required or performed by reviewer. Do 203 signature hold remains; no whole approval, signature, merge, migration application, provider call or installation authorization."
+}

@@ -1,0 +1,54 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-03T21:59:17.017Z",
+  "kind": "whole_exact_source_review",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 325,
+  "head": "6be7e5ade89e6c887dee3ef722fd0b4dbac5cd57",
+  "tree": "196eaa553bbcc1a0e3f09adf840d4384a6da9dd1",
+  "base": "5beb6146e8ff32d05faacbef591bdb494db54939",
+  "disposition": "CHANGES",
+  "record_ref": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/connect325-6be7/VERIFIED.json",
+  "coverage": "Read complete18path PR diff/postimages: full165line migration, X OAuth/enrolment/client loader, processor/configuration hooks, full new OAuth/enrolment/PG tests and migration guard changes. Read existing processor tenant transaction/settlement and related call paths. Exact18changedblob byte/SHA pins recorded; readyOPEN officialhead confirmed.",
+  "findings": [
+    {
+      "id": "CONNECT325-X-START-ATTEMPT-DURABILITY-01",
+      "severity": "MEDIUM",
+      "status": "OPEN_BLOCKING",
+      "path": "app/intake/processor_cli.py",
+      "line": 656,
+      "problem": "_XLink.begin marks x_oauth_starts used through the caller transaction. IntakeProcessor._next opens that tenant transaction atprocessor.py348, then calls begin/identify/tokenPOST before recording settlement and committing at395. A process death or transaction failure after POST rolls back both the used marker and intake settlement. The original sealed code stays pending; a fresh processor/gateway accepts the start again and POSTs the same single-use code. A single request per exchange() invocation and in-memory memo do not establish never-repeated across restart.",
+      "counterexample": "Committed pending sealed intake and matching started row -> _next begins -> uncommitted update used -> mocked token transport observes POST -> abort process/rollback outer transaction before settlement -> fresh processor sees started/pending and emits another POST. Static source trace, not executed by reviewer. The17PGcases prove same-transaction use/tenant constraints, not durable pre-network consumption or crash recovery.",
+      "repair": "Commit an intake-bound, tenant/owner/state-checked attempt fence before any token POST, distinct from the later transaction that may roll back. Resume an already attempted/unknown flow without sending its code again; record unknown/refused and require a fresh start as appropriate. Do not blindly commit the existing shared transaction early. Add offline two-instance/rollback or subprocess-crash replay control that preserves one total mockedPOST; no live X call required."
+    },
+    {
+      "id": "CONNECT325-X-CREDENTIAL-EXPIRY-ORIGIN-01",
+      "severity": "LOW",
+      "status": "OPEN",
+      "path": "app/connectors/x_enrollment.py",
+      "line": 263,
+      "problem": "Exchanged retains expires_in but no token acquisition timestamp/absolute expiry. _material computes expiry as new connection-time now+full expires_in after identity GET and possible memo delay. A token with short accepted lifetime can already be expired but be sealed with a newly extended local expiry; a later dispatcher/refresh reader would receive inaccurate credential metadata.",
+      "repair": "Capture conservative acquisition/response time at exchange once, store absolute expires_at with memoized token material, preserve it through identify/connect, and reject already-expired results. Offline fake-clock exchange/identity/memo delay control suffices."
+    }
+  ],
+  "memo_observation": "_take only purges expired entries when another check happens; a successful identify followed by wrong-account/refusal can leave tokens until another gateway call or process exit. Clarify that120seconds is reuse eligibility, not guaranteed secret erasure, or explicitly discard memo state at intake terminal/finally. No new timer is requested. The current oneshot process lifetime remains a separate bound.",
+  "sql_review": "Full additive migration read and SHA4c56d7ba3e8f9269b63ef7a771c50d6163345eb7aed067158aaaacedeb291ee4 independently matched. NewRLSforcedtable, closedstate/hash/expiry/used-intake constraints, scopedBrokerSELECT/limitedUPDATE, activeowner/writable-session definerINSERT, emptysearchpath/explicitowner/grants and repeated restrictive write floors are present. Raw floor guard allows only exact reviewed predicate, weakening/otherraw-policy tests retained. SQL tenant/use-once conditions are meaningful but do not solve the outer transaction durability finding.",
+  "holds": "Fixed HTTPS hosts, no environment proxy or redirects, bounded token/identity reads and fixed-word errors, one networkPOST per exchange invocation, invalid_grant definite versus lost/5xx/redirect/unusable200 unknown, PKCE verifier shape, hidden secret repr, configured account pin, custody document excludes client secret, unknown connection create reconciliation retains credential. Design operation names have no registry/dispatcher/allowlist; WEB x remains refused. No claim of proven live X facts, refresh behavior or operatorC6 approval.",
+  "evidence": {
+    "full": {
+      "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-cover-sf6be7e5a-full-r1",
+      "raw_bytes": 477832,
+      "raw_sha256": "1b013db3e388d843eb7dec10d7133cfc89d0b056a02b0feb8fe2fc4b4c1c8552",
+      "archive_raw_equal": true,
+      "result": "7450PASS/942skip/588warnings,selftestPASS,head/treeexact,dirtyempty/EXIT0;driver/launcher21:49:41..21:53:31final0/drainclean/TMPremoved before22:19:41deadline."
+    },
+    "pg": {
+      "head": "1c54e2fc2d924e2e4a3e840f2fcfd80beb907316",
+      "venue_sha256": "4888dcbd4c83985b1582731cf178b3614a7c8b7b547c332578d27e236438e352",
+      "qualification_sha256": "ae9ac7cf2d5f152b205f3ffcb1b045df1840fc7e8608e4208542210ff7b6b90d",
+      "result": "92migrations/941tests/0skip/failure/error,custody0/socket0/Go0/sourceunchanged;17newcases. BothJSONhashes independently recomputed, all92migrationbytes matched finalGit and Xproduction/SQL/test equivalence fromqualifiedhead verified. Earlier14of15 fixture qualification remains reported failed history, not counted as pass."
+    }
+  },
+  "limits": "Received passing execution evidence does not close static replay/expiry gaps. No reviewer tests/candidate imports/DB or X calls, credential/client file read, migration application, signing, merge or live enrolment. Ops advance notification and separate operatorC6/app/client/migration authorization remain owner obligations before merge/application. SamePR325repair/read cycle; no new review programme or test job initiated."
+}
