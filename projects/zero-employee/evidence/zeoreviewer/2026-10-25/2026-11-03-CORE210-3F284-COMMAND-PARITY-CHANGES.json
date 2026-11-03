@@ -1,0 +1,139 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeocore-SOW-54",
+  "issued_at": "2026-11-03T02:39:02.596Z",
+  "repo": "zeroemployeeorg/zeocore",
+  "pr": 210,
+  "head": "3f284f26d4342a2e95d18f3c8d62fc476001e571",
+  "tree": "9f3a92184495d056afe04b1b20934a3682937a2a",
+  "base": "3bfc127e72b2ee96776be24695cb56abdf83a86e",
+  "disposition": "REQUEST_CHANGES",
+  "finding": {
+    "id": "CORE210-COMMANDS-ELEMENT-TEXT-PARITY-01",
+    "severity": "MEDIUM",
+    "path": "packages/react/src/generated/contract.ts",
+    "line": 2,
+    "summary": "commands item validators are applied to the array instead of each command",
+    "evidence": "Static source read: generated rules.SourceItem.commands=[_class_l], core.ts:162 passes v.commands directly to fieldRule, core.ts:135-145 assumes a scalar string. No candidate code executed.",
+    "failure": "Two entries of3000 ASCII bytes each satisfy Python per-item4096 bound and list1..12 but browser TextEncoder coerces the entire array to comma-joined6001-byte string and refuses. An entry a+U+0378 is refused by Python LongText as unassigned but browser loop iterates command strings and checks only codePointAt(0), missing the second character. The schema carries only length/control pattern, not unassigned/UTF8 semantic checks.",
+    "requested_fix": "Preserve array-item validator location in generated rules or apply existing LongText rule to every commands element explicitly, without imposing combined4096-byte bound. Add Python/browser parity fixtures proving two individually valid near-bound commands accepted, per-item UTF8 overflow refused, and noninitial unassigned characters refused."
+  },
+  "review": "Read24-file official change manifest and source/UI/doc patches, full Python model/context, browser validator/core, generated JSON contract/schema, all13fixture data. Schema change confined to SourceItem; generated card and published d.ts share505fc93blob. Old shape optional omission retained; order/duplicates/literal rendering preserved; React uses text children, not execution. Proposal read from owner handoff; producer/App digest/install rollout stays owning boundary.",
+  "qualification": {
+    "files": [
+      {
+        "path": "ROOT-START.json",
+        "bytes": 1001,
+        "sha256": "61cf42e3f2c68a7fd441aa38df226c9726723ac57f34c087c63c9a2158d05513"
+      },
+      {
+        "path": "ROOT-TERMINAL.json",
+        "bytes": 729,
+        "sha256": "28bad9dfbdaed408587d6e04fa64cef46b49cf42a9d5d6a2ef9ac37d97ba07c8"
+      },
+      {
+        "path": "launcher-receipt.json",
+        "bytes": 496,
+        "sha256": "d980c8f1feb1e55ea0308ccc120a94bdd4fc56116b28a80050261b83fd9be49b"
+      },
+      {
+        "path": "evidence.tgz",
+        "bytes": 149204,
+        "sha256": "d0f18dc9a67a79185c3c3c3763b85485a3fa079062a115ad7329f457a5ac490c"
+      },
+      {
+        "path": "launcher.out",
+        "bytes": 2025823,
+        "sha256": "bf4fcbd16847dedac281b5a7ec1d5dd59e36a3419eb383fc97e4892daaba7e96"
+      },
+      {
+        "path": "ROOT-LIVE-READBACK.json",
+        "bytes": 276,
+        "sha256": "dfc899e26b12509f819ed1e3565c0564a25b01858162de3863515e7d130243db"
+      }
+    ],
+    "archive_log_equal": true,
+    "members": "lrwxr-xr-x  0 rodbot staff       0 Nov  3 01:40 gate.log -> launcher.out\n-rw-r--r--  0 rodbot staff     489 Nov  3 01:47 launcher-receipt.json\n-rw-r--r--  0 rodbot staff 2025823 Nov  3 01:47 launcher.out\n",
+    "lines": [
+      "BEFORE HEAD=3f284f26d4342a2e95d18f3c8d62fc476001e571 TREE=9f3a92184495d056afe04b1b20934a3682937a2a DIRTY=0",
+      "TOTAL                                                              36517   2613  92.84%",
+      "== 9061 passed, 9 skipped, 1 warning, 21 subtests passed in 334.40s (0:05:34) ==",
+      "ℹ tests 538",
+      "ℹ pass 538",
+      "ℹ fail 0",
+      "VERIFY_FULL_EXIT=0",
+      "EXIT=0",
+      "AFTER HEAD=3f284f26d4342a2e95d18f3c8d62fc476001e571 TREE=9f3a92184495d056afe04b1b20934a3682937a2a DIRTY=0"
+    ],
+    "start": {
+      "sow": "Runtime715 / zeocore54",
+      "name": "commands",
+      "job": {
+        "name": "commands",
+        "head": "3f284f26d4342a2e95d18f3c8d62fc476001e571",
+        "tree": "9f3a92184495d056afe04b1b20934a3682937a2a",
+        "branch": "zeocore/source-item-commands-20261101",
+        "bundle": "/Volumes/ZeoWorkCS/zeocore/handoff/sched-20261102/commands-3f284f26.bundle",
+        "bundle_sha256": "8d09f8835d178a518ca4905046d5b7c678d503f8b28cc2d0c164614b8581ce36",
+        "phase_sha256": "90f064d2c5cb77e38be400e01b8a96d2ca489da7ca9ae1a0bb5c72ebbc16d10a",
+        "entry_sha256": "88d7ab10c9ca4f79a3258abae81ffa4da13076283c4d32a6b754fcc2cd9370fe"
+      },
+      "start": "2026-11-03T01:40:10Z",
+      "start_epoch": 1793670010.728041,
+      "keeper_pid": 7177,
+      "root_controller_pid": 7149,
+      "slot": "/Users/rodbot/zeo/seat-gates/.cover-slot-1",
+      "slot_inode": 409087551,
+      "claim_sha256": "ad4dcf10828e129962a069acd4d1e703302319bfcc3d9c1b88d32981e36f892d",
+      "memory_free_percent": 74,
+      "lifetime_seconds": 2400,
+      "automatic_retry": false
+    },
+    "terminal": {
+      "name": "commands",
+      "keeper_exit": 96,
+      "gate_receipt": {
+        "start": "2026-11-03T01:40:15Z",
+        "deadline": "2026-11-03T02:20:10Z",
+        "stop_at": "2026-11-03T02:16:40Z",
+        "limits": {
+          "rss_mib": 4096,
+          "log_bytes": 8388608,
+          "disk_mib": 8192,
+          "cache_growth_mib": 6144
+        },
+        "peak": {
+          "rss_mib": 930,
+          "log_bytes": 2025717,
+          "disk_mib": 5140,
+          "cache_growth_mib": 4062
+        },
+        "reason": "",
+        "gate_exit": 0,
+        "drain": "clean",
+        "cleanup": "tmp removed",
+        "archive": "written",
+        "final_exit": 0,
+        "past_deadline": false,
+        "end": "2026-11-03T01:47:49Z"
+      },
+      "owned_group_absent": true,
+      "slot_released": true,
+      "end": "2026-11-03T01:48:09Z"
+    },
+    "live_readback": {
+      "head": "3f284f26d4342a2e95d18f3c8d62fc476001e571",
+      "tree": "9f3a92184495d056afe04b1b20934a3682937a2a",
+      "dirty": "",
+      "kernel": {
+        "7149": "ESRCH",
+        "7177": "ESRCH",
+        "7400": "ESRCH",
+        "7406": "ESRCH",
+        "group7410": "ESRCH"
+      },
+      "tmp_absent": true
+    }
+  },
+  "github": "Exacthead smoke success, verify/kit skipped, no status contexts. Python3.12 sourcegate9061PASS9skip21subtests1warning92.84%; React538PASS0FAIL. Keeper96 explicitly retained; gate/final0 not wrapper0. No retry requested.",
+  "limits": "Static source and saved evidence only; no candidate execution, test, gate, React build, provider, install, key, signing, merge or lifecycle action."
+}
