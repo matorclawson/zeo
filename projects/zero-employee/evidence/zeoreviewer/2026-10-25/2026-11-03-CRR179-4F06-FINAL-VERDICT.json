@@ -1,0 +1,27 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "RasaHQ/rasa-community-resources",
+  "repo_id": 1332781797,
+  "pr": 179,
+  "head": "4f060127e1876b7579988fb1f694a83e3891b041",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "id": "CRR179-LOCAL-DATE-PER-TIMESTAMP-01",
+      "severity": "MEDIUM",
+      "path": "workshops/software-factories-masterclass/travel_data.py: records local_date and times_note",
+      "summary": "Scheduled and estimated arrivals can cross local midnight, but both clock-only local fields share the estimate-selected local_date. The instructions then attach the wrong day to the scheduled time.",
+      "known_by": "For scheduled 2026-11-03T22:30:00Z and status E at 2026-11-03T23:10:00Z, Europe/Oslo yields scheduled 23:30 CET on 3 November and estimated 00:10 CET on 4 November. The code emits those two clocks but only local_date=2026-11-04 and tells the model to use it for the day.",
+      "requested_fix": "Bind a local date to each scheduled/estimated timestamp (or include its date in the corresponding local display value), and make times_note unambiguous about which day goes with which clock. Retain raw offset/UTC instants for machine lookup and add an overnight scheduled-versus-estimated fixture while keeping the existing November/July and ZZ201 cases."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-03T06:35:32.521Z"
+}

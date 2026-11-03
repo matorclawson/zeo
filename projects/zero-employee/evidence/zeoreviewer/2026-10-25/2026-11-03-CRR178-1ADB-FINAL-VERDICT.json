@@ -1,0 +1,43 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "RasaHQ/rasa-community-resources",
+  "repo_id": 1332781797,
+  "pr": 178,
+  "head": "1adb21f73e263f0aae81ea34af3830dcca70134a",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "id": "CRR178-RESOURCE-PORT-MAPPING-01",
+      "severity": "MEDIUM",
+      "path": "scripts/generate_codespaces.py: manifest ports and run description",
+      "summary": "All 67 catalog projects are forwarded on 5005 and make run is described as listening on 5005, although actual resource launchers differ.",
+      "known_by": "tutorials/frameworks-with-rasa/agno-mantle/Makefile runs .venv/bin/rasa run --enable-api --port 5020 --interface 127.0.0.1 --model models. Its new config only forwards 5005 and its generated README says 5005.",
+      "requested_fix": "Derive or explicitly declare each resource launch port and use it consistently in generated forwarding, helpers and README. Preserve actual launcher settings; add a representative non-5005 mapping control. Demonstrate the forwarded address in the existing assigned Codespace check."
+    },
+    {
+      "id": "CRR178-FIRST-COMMAND-PREREQUISITES-01",
+      "severity": "MEDIUM",
+      "path": "scripts/generate_codespaces.py: manifest first_target and readme_block",
+      "summary": "Selecting inspect/run by target name skips required setup steps, so the generated first command can immediately fail in a new Codespace.",
+      "known_by": "examples/mantle-voice-agent is generated with first command make inspect. Its inspect target depends on guard-env, which exits if .env does not exist. New onCreate only uv syncs, postCreate validates the project, and no new hook creates .env. Personal Codespaces environment secrets do not create that file. Existing Makefile setup also trains a model before inspect; the Agno README similarly prescribes make train before make run.",
+      "requested_fix": "Specify a per-resource first-use sequence that satisfies existing env/model prerequisites, or choose a genuinely standalone check as the first command. Do not overwrite secrets or run paid/model steps automatically. Add checks for fresh .env/model absence and align generated readiness wording with what is actually established."
+    },
+    {
+      "id": "CRR178-CLEAN-CODESPACE-EVIDENCE-01",
+      "severity": "MEDIUM",
+      "path": "PR178 qualification / .github/workflows/codespaces-build.yml",
+      "summary": "No added configuration has been built/created in a Codespace, and uv sync/READY, first command, port forwarding and the new CI matrix are explicitly untested.",
+      "known_by": "Author mail and official PR results table explicitly disclose all these as untested. JSON/generator tests and YAML parsing do not establish container creation or the lifecycle commands. MAINTAINERS.md review standard 1 requires stated-version clean-environment verification.",
+      "requested_fix": "Return the already assigned rasa-bench clean Codespace receipts for the six named representative kinds, with exact source binding, creation/install/READY status and first-command/forwarding observations, plus current matrix result or precise terminal blocker. Keep paid calls out. No duplicate reviewer execution or additional independent program requested."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-03T06:21:56.614Z"
+}

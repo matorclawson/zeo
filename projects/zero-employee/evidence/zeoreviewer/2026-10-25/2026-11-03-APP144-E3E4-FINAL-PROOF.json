@@ -1,0 +1,142 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeoapp-SOW-34 rev15",
+  "issued_at": "2026-11-03T05:40:53.084Z",
+  "head": "e3e4c649e63b301515dd78e39dde6fd0023e69a5",
+  "tree": "4c33025587999a057564036beba6f10afc1cc50f",
+  "base": "3b8bec3dbcc2550fa1097508414c97197e366218",
+  "verdict": "approve",
+  "findings": [
+    {
+      "id": "APP144-RAW-LOG-SIZE-METADATA-01",
+      "severity": "LOW",
+      "path": "E3E-WHOLE-PASS-FINAL-REVIEW-20261103.md",
+      "summary": "Final handoff reports raw log size162485B, but exact returned and archived raw log is164161B.",
+      "known_by": "Independently read/stat/hash returned/gate.log and matching gate.log archive member. Both are164161 bytes and SHA256f2a156060bb1a8cfa79cd3b02857f0dcdf04a496ada31dbfbab7e8cc5ed6aff2.",
+      "failure": "Size metadata is inaccurate; raw hash, archive/member equality and successful qualification remain intact.",
+      "requested_fix": "Correct the final handoff raw byte count to164161. Preserve original launcher peak observation162485 as historical measurement; no source push or new gate requested."
+    }
+  ],
+  "source_verification": [
+    "Current official PR144 OPEN/nondraft, exact e3e4 head and base. Nine changed paths agree with previously reviewed9275 source and explicit one-file fixture delta. No product source push after qualification.",
+    "Prior finite whole-source agreement f6412e0 and fixture-only agreement f6aa1d0 retained through explicit exact-head comparisons. Backend accepts8192 UTF-8 bytes only for copy_line; other long text4096, strict envelope, row isolation/omission, source hash/order/custody and single-line shape unchanged.",
+    "Core211 merged6069ef60 pinned browser schema/type bytes matched upstream in prior independent review; browser explicit TextEncoder byte count remains at both validation boundaries. Commands arrays remain outside adapter/UI/emission scope.",
+    "Fixture repair constructs exact8192 ASCII with two-space suffix and retains byte-length/rendered-text/textContent/overflow assertions. Native browser run now exercises390/1440 ASCII,8192 multibyte,8193 overflow refusal and prior malformed/invalid-row notices."
+  ],
+  "qualification": {
+    "directory": "/Volumes/ZeoWorkCS/zeoapp/reviews/copy-line-8k-20261103/full-r2/",
+    "receipt": {
+      "start": "2026-11-03T05:12:32Z",
+      "deadline": "2026-11-03T06:12:31Z",
+      "stop_at": "2026-11-03T06:09:01Z",
+      "limits": {
+        "rss_mib": 2048,
+        "log_bytes": 67108864,
+        "disk_mib": 12288,
+        "cache_growth_mib": 4096
+      },
+      "peak": {
+        "rss_mib": 671,
+        "log_bytes": 162485,
+        "disk_mib": 2484,
+        "cache_growth_mib": 871
+      },
+      "reason": "",
+      "gate_exit": 0,
+      "drain": "clean",
+      "cleanup": "tmp removed",
+      "archive": "written",
+      "final_exit": 0,
+      "past_deadline": false,
+      "end": "2026-11-03T05:34:14Z"
+    },
+    "driver": {
+      "head": "e3e4c649e63b301515dd78e39dde6fd0023e69a5",
+      "tree": "4c33025587999a057564036beba6f10afc1cc50f",
+      "started_at": "2026-11-03T05:12:32.143179+00:00",
+      "deadline_epoch": 1793686351.7518022,
+      "normal_gate_exit": 0,
+      "state": "NORMAL_EXIT0_PENDING_STANDARD_DRAIN",
+      "cleanup_owner": "unchanged standard launcher after positive group drain",
+      "root_start_bytes": 458457088,
+      "source_snapshots": [
+        {
+          "phase": "before_prechecks",
+          "head": "e3e4c649e63b301515dd78e39dde6fd0023e69a5",
+          "tree": "4c33025587999a057564036beba6f10afc1cc50f",
+          "dirty": false,
+          "porcelain": "",
+          "porcelain_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "porcelain_truncated": false,
+          "all_paths": "",
+          "all_paths_truncated": false
+        },
+        {
+          "phase": "after_ownership_preflight",
+          "head": "e3e4c649e63b301515dd78e39dde6fd0023e69a5",
+          "tree": "4c33025587999a057564036beba6f10afc1cc50f",
+          "dirty": false,
+          "porcelain": "",
+          "porcelain_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "porcelain_truncated": false,
+          "all_paths": "",
+          "all_paths_truncated": false
+        },
+        {
+          "phase": "after_normal_make_verify_attempt",
+          "head": "e3e4c649e63b301515dd78e39dde6fd0023e69a5",
+          "tree": "4c33025587999a057564036beba6f10afc1cc50f",
+          "dirty": false,
+          "porcelain": "",
+          "porcelain_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "porcelain_truncated": false,
+          "all_paths": "",
+          "all_paths_truncated": false
+        },
+        {
+          "phase": "after_handler_tests",
+          "head": "e3e4c649e63b301515dd78e39dde6fd0023e69a5",
+          "tree": "4c33025587999a057564036beba6f10afc1cc50f",
+          "dirty": false,
+          "porcelain": "",
+          "porcelain_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "porcelain_truncated": false,
+          "all_paths": "",
+          "all_paths_truncated": false
+        }
+      ],
+      "ownership_preflight_exit": 0,
+      "verified_offline_npm_packages": 84,
+      "sdk_probe_precheck": "not separately run; normal make verify toolchain is authoritative",
+      "preview_handler_exit": 0,
+      "dirty_after": false,
+      "raw_sha256": "f2a156060bb1a8cfa79cd3b02857f0dcdf04a496ada31dbfbab7e8cc5ed6aff2",
+      "ended_at": "2026-11-03T05:34:11.077228+00:00",
+      "before_common_E": true
+    },
+    "observed_counts": {
+      "backend": 293,
+      "browser": 61,
+      "handler": 8
+    },
+    "raw": {
+      "bytes": 164161,
+      "sha256": "f2a156060bb1a8cfa79cd3b02857f0dcdf04a496ada31dbfbab7e8cc5ed6aff2"
+    },
+    "archive": {
+      "bytes": 38597,
+      "sha256": "682a9103c9e401e3c2b190de928ff06ddd1f25d59000cf5413cd7dc61a900e7c"
+    },
+    "independent_receiving": [
+      "Raw/aggregate archive hashes and archive size independently matched; gate.log, driver-receipt.json, launcher-receipt.json and original.json archive members exactly equal returned bytes.",
+      "Actual raw gate read: native backend293 PASS, normal make verify0, browser61 PASS, preview handler8 PASS; four SOURCE_SNAPSHOT records exact e3e4/tree4c33 clean before/preflight/aftermake/afterhandler.",
+      "Launcher/watchdog/final0, clean drain, tmp removed, archive written and before deadline recorded. FINAL-CUSTODY reports known PID/group absence, port4173 free, tmp absence and only own claim released. Reviewer makes no live process observation.",
+      "Historical9275 original whole failure retained: two pre-UI8046-versus8192 fixture failures,59 browsers passed. Current proof is fresh at e3e4, not transferred from that failure."
+    ]
+  },
+  "limitations": [
+    "Whole source approval only. PR144 is not installed by this review; existing143 read-only preview remains separate.",
+    "Producer cap remains4096 until actual authorized App8KiB installation and readback; no cap lift, commands-array adoption or held mail/personal activation.",
+    "Artifact build/installer receiving, normal merge, release signature and installed browser acceptance are separate owner/Architect steps.",
+    "No candidate code/tests/build/browser, live source, credentials, install, signing, signals or lifecycle actions executed by reviewer."
+  ]
+}
