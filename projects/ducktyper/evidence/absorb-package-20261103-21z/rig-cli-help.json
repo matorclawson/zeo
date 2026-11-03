@@ -1,0 +1,149 @@
+{
+  "schema": "ducktyper.outcome/v1",
+  "ok": true,
+  "kind": "ok",
+  "message": null,
+  "data": {
+    "schema": "ducktyper.command-help/v1",
+    "name": "rig",
+    "summary": "Discover rig coverage and operate durable drawing jobs",
+    "group": "agents",
+    "flags": [
+      {
+        "name": "action",
+        "type": "string",
+        "description": "Rig workflow action; see dt rig --json"
+      },
+      {
+        "name": "directory",
+        "type": "string",
+        "description": "Rig workflow directory; see dt rig --json"
+      },
+      {
+        "name": "cell",
+        "type": "string",
+        "description": "Rig workflow cell; see dt rig --json"
+      },
+      {
+        "name": "actor",
+        "type": "string",
+        "description": "Rig workflow actor; see dt rig --json"
+      },
+      {
+        "name": "notes",
+        "type": "string",
+        "description": "Rig workflow notes; see dt rig --json"
+      },
+      {
+        "name": "digest",
+        "type": "string",
+        "description": "Rig workflow digest; see dt rig --json"
+      },
+      {
+        "name": "verdict",
+        "type": "string",
+        "description": "Rig workflow verdict; see dt rig --json"
+      },
+      {
+        "name": "file",
+        "type": "string",
+        "description": "Rig workflow file; see dt rig --json"
+      },
+      {
+        "name": "model",
+        "type": "string",
+        "description": "Rig workflow model; see dt rig --json"
+      },
+      {
+        "name": "out",
+        "type": "string",
+        "description": "Rig workflow out; see dt rig --json"
+      }
+    ],
+    "examples": [
+      "dt rig --action=inventory --json",
+      "dt rig --action=create --cell=mator/left/push --directory=/work/rig-jobs/push-left --json",
+      "dt rig --action=next --directory=/work/rig-jobs/push-left --json"
+    ],
+    "related": [
+      "agent-onboard",
+      "doctor"
+    ],
+    "tips": [
+      "Run without flags for the contract. Use action=next to resume. Accepted artwork still needs binding and qualification."
+    ],
+    "hidden": false,
+    "hostLock": false,
+    "passthrough": false,
+    "exitCodePolicy": "standard",
+    "jsonOutputSchemas": [
+      "ducktyper.outcome/v1",
+      "ducktyper.command-help/v1"
+    ],
+    "globalFlags": [
+      {
+        "name": "json",
+        "forms": [
+          "--json"
+        ],
+        "default": false,
+        "description": "Structured stdout; progress and tips use stderr"
+      },
+      {
+        "name": "tips",
+        "forms": [
+          "--tips",
+          "--no-tips"
+        ],
+        "default": true,
+        "description": "Enable or disable next-step tips on stderr"
+      },
+      {
+        "name": "dry-run",
+        "forms": [
+          "--dry-run"
+        ],
+        "default": false,
+        "description": "Request a dry run; command-specific support is documented in its help"
+      },
+      {
+        "name": "no-color",
+        "forms": [
+          "--no-color"
+        ],
+        "default": true,
+        "description": "Disable color; the default also reflects NO_COLOR"
+      },
+      {
+        "name": "help",
+        "forms": [
+          "--help",
+          "-h"
+        ],
+        "default": false,
+        "description": "Show root or command help without executing the command"
+      },
+      {
+        "name": "version",
+        "forms": [
+          "--version",
+          "-v"
+        ],
+        "default": false,
+        "description": "Show the CLI version when no command is supplied"
+      }
+    ],
+    "exitCodes": {
+      "ok": 0,
+      "check-failure": 1,
+      "usage-error": 2,
+      "environment-error": 3
+    },
+    "outputSchemas": {
+      "outcome": "ducktyper.outcome/v1",
+      "catalog": "ducktyper.commands/v1",
+      "commandHelp": "ducktyper.command-help/v1"
+    }
+  },
+  "command": "help"
+}
