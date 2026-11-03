@@ -1,0 +1,85 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-03T04:24:05.571Z",
+  "repo": "RasaHQ/rasa-community-resources",
+  "pr": 174,
+  "head": "ffe0000e2a5235b26d151f5192284d79e705277a",
+  "tree": "d34683d12a7a648586df7f5ca083c54db94b5a99",
+  "source_disposition": "SCOPED_SOURCE_AGREE; HIGH_SOURCE_CLOSED",
+  "whole_verdict": "request_changes",
+  "open_findings": [
+    {
+      "id": "CRR174-CLEAN-INSTALL-EVIDENCE-01",
+      "severity": "MEDIUM",
+      "path": ".devcontainer/travel-factory/install.sh",
+      "line": 4,
+      "summary": "Required clean committed-tree installation has not yet been verified",
+      "known_by": "Author explicitly states actual uv sync --locked in a clean Codespace is NOT PROVEN and belongs to the existing rasa-bench run. PR body lists Codespace creation/dependency installation and locked Mantle voice-config check as untested. This is a validation gap, not an observed new-head installer failure.",
+      "trigger": "Accept this changed runnable workshop as ready for participants.",
+      "failure": "Static file presence and mocked/profile tests do not establish that the now-committed dependency locks install in the target clean environment. CONTRIBUTING.md requires real install/validation for runnable changes; MAINTAINERS.md requires verification in a clean environment. The initial missing-file HIGH is source-closed and is not carried onto this head.",
+      "requested_fix": "Return the existing rasa-bench clean committed-tree installation result for both locked environments at this head, including exact head/tree, uv --locked results and documented readiness/voice-config checks where exercised. Preserve explicit untested live-service limits. No new or duplicate run requested; if the existing result is blocked, return its actual terminal and blocker."
+    }
+  ],
+  "closed_finding": "CRR174-LOCKED-ENVIRONMENTS-MISSING-01",
+  "prior_source_records": [
+    "reviews/2026-11-03-CRR174-A33-CHANGES-PROOF.json",
+    "reviews/2026-11-03-CRR174-FFE-ENV-FINDING-CLOSED.json"
+  ],
+  "verified": [
+    "Four environment files byte-identical to supplied v25, committed and admitted by scoped ignore exception; locked installer unchanged. Rewritten regression source covers files/profile/secret-presence output. Old six-file devcontainer removed; sole remaining travel profile and archive notice agree.",
+    "Read full handout HTML/build scripts/QR generator source and FONT-LICENSES text. Inspected exact-head supplied PNG preview: all eight steps, footer and recovery guidance visible and readable, no clipping observed at supplied resolution. No browser/render/QR decoder executed.",
+    "Font-file comparison uses official tree blob metadata only. All six handout fonts equal archived slide font blobs listed below. Prior closure record attempted current slides/fonts paths and returned false because those paths were moved into archive; this record supplies the correct archive comparison. No font outlines were read.",
+    "All previous static entry-document, source-overlay, unrelated-entry-preservation and secret-handling findings remain as recorded. No new source-code blocker found."
+  ],
+  "font_metadata": [
+    {
+      "path": "workshops/software-factories-masterclass/handout/fonts/Inter-Medium.woff2",
+      "blob": "98c1ecb664e34f028a6ce3e9a3e6f3308a6ea401",
+      "archived_slide_match": [
+        "workshops/software-factories-masterclass/archive/2026-11-03-router-edition/slides-router/fonts/Inter-Medium.woff2"
+      ]
+    },
+    {
+      "path": "workshops/software-factories-masterclass/handout/fonts/Inter-Regular.woff2",
+      "blob": "58969846e80153b565e7ce9e12a9f5e2a7506151",
+      "archived_slide_match": [
+        "workshops/software-factories-masterclass/archive/2026-11-03-router-edition/slides-router/fonts/Inter-Regular.woff2"
+      ]
+    },
+    {
+      "path": "workshops/software-factories-masterclass/handout/fonts/Inter-SemiBold.woff2",
+      "blob": "3356a7119223dea6b7af594937ce2acdc8d08af8",
+      "archived_slide_match": [
+        "workshops/software-factories-masterclass/archive/2026-11-03-router-edition/slides-router/fonts/Inter-SemiBold.woff2"
+      ]
+    },
+    {
+      "path": "workshops/software-factories-masterclass/handout/fonts/JetBrainsMono-Regular.woff2",
+      "blob": "80591a6574afb02dd2cca561abb365d9775f4956",
+      "archived_slide_match": [
+        "workshops/software-factories-masterclass/archive/2026-11-03-router-edition/slides-router/fonts/JetBrainsMono-Regular.woff2"
+      ]
+    },
+    {
+      "path": "workshops/software-factories-masterclass/handout/fonts/Newsreader-Italic.woff2",
+      "blob": "cf24e2276fb2c443402c3c792d00fce31c163556",
+      "archived_slide_match": [
+        "workshops/software-factories-masterclass/archive/2026-11-03-router-edition/slides-router/fonts/Newsreader-Italic.woff2"
+      ]
+    },
+    {
+      "path": "workshops/software-factories-masterclass/handout/fonts/Newsreader-Regular.woff2",
+      "blob": "f2dc10f9b5ef27ce2f6c32f677d65cd9c9f2c5a6",
+      "archived_slide_match": [
+        "workshops/software-factories-masterclass/archive/2026-11-03-router-edition/slides-router/fonts/Newsreader-Regular.woff2"
+      ]
+    }
+  ],
+  "qualification_requirement": {
+    "contributing": "If you changed a runnable resource, also install and validate it for real.",
+    "maintainers": "Verified against stated versions on a clean environment, with the verification date recorded in the resource README.",
+    "known_status": "Owner-reported offline checks passed; actual clean Codespace uv sync and Mantle/voice validation remain explicitly unproven. No existing bench terminal supplied in this handoff."
+  },
+  "scope": "Canonical requested current-head review verdict keeps the actual repository validation requirement open. It does not reopen the repaired HIGH, assert that the repaired installer fails, request a duplicate execution, or require paid/live provider calls to close the source finding. Existing bench result is the next evidence.",
+  "execution": "Reviewer static GitHub/source/hash reads and existing PNG inspection only; no candidate code, install, browser, network provider call, signing or merge."
+}

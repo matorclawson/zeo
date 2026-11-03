@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "zeroemployeeorg/zeocore",
+  "repo_id": 1337139177,
+  "pr": 207,
+  "head": "7db7b34a1fac8dcdab4ae25cefb0053d37a9a287",
+  "base_ref": "main",
+  "verdict": "approve",
+  "findings": [
+    {
+      "id": "CORE207-NOTICE-LOCAL-HASH-DRIFT-01",
+      "severity": "LOW",
+      "path": "src/zeo_core/voice/NOTICE",
+      "summary": "Local-file hashes in the two NOTICE tables were not refreshed after the ASR/test delta",
+      "known_by": "Independently hashed exact-head GitHub source bytes. routed_asr.py is 664b8a2bbe8c2d4093ced2d2dd513313cd7d4187b03b7ee24d43120af1e65140 while source NOTICE lists 31491e54...; test_deviations.py is ef7d039d84b26bfc2825464e21848e8ba2837b0d1cf125041c08b262e4cb195c while tests NOTICE lists 5262f982....",
+      "failure": "The advertised per-file current-local provenance hashes no longer reproduce the committed files. Attribution/upstream identifiers are retained; no runtime behavior changes.",
+      "requested_fix": "Refresh the local SHA256 values for routed_asr.py and test_deviations.py in their respective NOTICE tables during the next metadata update. Preserve upstream hashes and attribution. Nonblocking; this review does not require a source-head move for this LOW."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-03T04:21:48.213Z"
+}

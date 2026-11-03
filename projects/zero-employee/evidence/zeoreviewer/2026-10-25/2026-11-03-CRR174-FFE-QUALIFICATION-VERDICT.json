@@ -1,0 +1,30 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "RasaHQ/rasa-community-resources",
+  "repo_id": 1332781797,
+  "pr": 174,
+  "head": "ffe0000e2a5235b26d151f5192284d79e705277a",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "id": "CRR174-CLEAN-INSTALL-EVIDENCE-01",
+      "severity": "MEDIUM",
+      "path": ".devcontainer/travel-factory/install.sh",
+      "line": 4,
+      "summary": "Required clean committed-tree installation has not yet been verified",
+      "known_by": "Author explicitly states actual uv sync --locked in a clean Codespace is NOT PROVEN and belongs to the existing rasa-bench run. PR body lists Codespace creation/dependency installation and locked Mantle voice-config check as untested. This is a validation gap, not an observed new-head installer failure.",
+      "trigger": "Accept this changed runnable workshop as ready for participants.",
+      "failure": "Static file presence and mocked/profile tests do not establish that the now-committed dependency locks install in the target clean environment. CONTRIBUTING.md requires real install/validation for runnable changes; MAINTAINERS.md requires verification in a clean environment. The initial missing-file HIGH is source-closed and is not carried onto this head.",
+      "requested_fix": "Return the existing rasa-bench clean committed-tree installation result for both locked environments at this head, including exact head/tree, uv --locked results and documented readiness/voice-config checks where exercised. Preserve explicit untested live-service limits. No new or duplicate run requested; if the existing result is blocked, return its actual terminal and blocker."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-03T04:24:05.571Z"
+}

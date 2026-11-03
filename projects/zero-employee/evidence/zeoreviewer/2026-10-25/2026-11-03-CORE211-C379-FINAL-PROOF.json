@@ -1,0 +1,131 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeocore-SOW-54",
+  "issued_at": "2026-11-03T04:33:33.880Z",
+  "repo": "zeroemployeeorg/zeocore",
+  "repo_id": 1337139177,
+  "pr": 211,
+  "head": "c379d34d89448193463e73150178b8093e50456c",
+  "tree": "df86f1e73061abc06214135e9be62c2b1a59c62b",
+  "base": "60689c34c2c16d6c8848cdd3bfea0732c0aa8350",
+  "disposition": "WHOLE_SOURCE_APPROVE",
+  "findings": [],
+  "source_files": 15,
+  "verified": [
+    "Read complete non-generated source delta and summarized all eight fixture payloads without truncating their bytes. CopyText applies only to SourceItem.copy_line and each command; next_action/owner and all other LongText fields remain4096. _bounded reuses identical LF/control/unassigned/surrogate handling with only8192 limit changed. No trimming/splitting/normalization introduced.",
+    "Python SourceItem retains command count1..12, per-entry nonempty and exact copy_line==commands[0] model check. Browser fieldRules still applies per entry, with _copy_text using TextEncoder8192 while _class_l stays4096 and codepoint/control checks unchanged.",
+    "Semantic comparison of published JSON schema to base finds exactly two4096->8192 maxLength differences, SourceItem.copy_line and commands.items. Parsed generated TypeScript constant differs only at these two schema properties and their _class_l->_copy_text rules; generated TypeScript type staysstring. No other schema/rule changes.",
+    "Fixtures: copy4097 and8192 accepted; command8192 accepted; two8000-byte commands accepted individually without a combined cap;8193 ASCII and8194 UTF8 bytes (4097 two-byte characters) refused for copy/command. Existing equality/order/control/count fixture suite retained; reported negative-set count is407 against base403.",
+    "Docs and minor changelog identify byte semantics and consumer adoption requirement; no production emitter, App reader, App pinned schema, live copy action or workflow authority changed by this PR."
+  ],
+  "gate": {
+    "directory": "/Volumes/ZeoWorkCS/zeocore/gate-evidence/ev-zrt-copy8k-c379d34d",
+    "start": {
+      "sow": "Runtime715 / zeocore54",
+      "name": "commands",
+      "job": {
+        "name": "commands",
+        "head": "c379d34d89448193463e73150178b8093e50456c",
+        "tree": "df86f1e73061abc06214135e9be62c2b1a59c62b",
+        "branch": "zeocore/copy-text-8k-20261103",
+        "bundle": "/Volumes/ZeoWorkCS/zeocore/handoff/sched-20261102/copy8k-c379d34d.bundle",
+        "bundle_sha256": "9e82f4dc0197225946d28b6f77f793179a8b8ab3ffd7f11fd433cec9b883c6de",
+        "phase_sha256": "45a6f32ede6873d914ae2ebc8dbc5aa5d8e0a61b01c02d0ce81f9f66dac7e8cf",
+        "entry_sha256": "bf4be95bd850cf78d1ffd00f45890838f489f47726f0d5309fa48622932584b6"
+      },
+      "start": "2026-11-03T04:17:02Z",
+      "start_epoch": 1793679422.2263439,
+      "keeper_pid": 33655,
+      "root_controller_pid": 33641,
+      "slot": "/Users/rodbot/zeo/seat-gates/.cover-slot-2",
+      "slot_inode": 418687039,
+      "claim_sha256": "d0145fc4d3b9f1fbf130a5c54a40ca00b3bc71c1f487ec83d0481e05699b475b",
+      "memory_free_percent": 67,
+      "lifetime_seconds": 2400,
+      "automatic_retry": false
+    },
+    "terminal": {
+      "name": "commands",
+      "keeper_exit": 96,
+      "gate_receipt": {
+        "start": "2026-11-03T04:17:06Z",
+        "deadline": "2026-11-03T04:57:02Z",
+        "stop_at": "2026-11-03T04:53:32Z",
+        "limits": {
+          "rss_mib": 4096,
+          "log_bytes": 8388608,
+          "disk_mib": 8192,
+          "cache_growth_mib": 6144
+        },
+        "peak": {
+          "rss_mib": 944,
+          "log_bytes": 1993470,
+          "disk_mib": 5139,
+          "cache_growth_mib": 4062
+        },
+        "reason": "",
+        "gate_exit": 0,
+        "drain": "clean",
+        "cleanup": "tmp removed",
+        "archive": "written",
+        "final_exit": 0,
+        "past_deadline": false,
+        "end": "2026-11-03T04:26:05Z"
+      },
+      "owned_group_absent": true,
+      "slot_released": true,
+      "end": "2026-11-03T04:26:25Z"
+    },
+    "hashes": [
+      {
+        "path": "evidence.tgz",
+        "bytes": 149414,
+        "sha256": "49a036767992c1d8ab3d95ea25ed7a9fad3af6ebf3f28854a0502faaf41270eb",
+        "match": true
+      },
+      {
+        "path": "launcher-receipt.json",
+        "bytes": 496,
+        "sha256": "13ad070eda7a573b1f58662197c1481cc3b86a395b4fb30c759c4629e7108f23",
+        "match": true
+      },
+      {
+        "path": "launcher.out",
+        "bytes": 2028490,
+        "sha256": "aa558acfd8746fa52778c69ea2d9b43f55ac0172a76c787021719a9a789050cd",
+        "match": true
+      },
+      {
+        "path": "launcher.pgid",
+        "bytes": 6,
+        "sha256": "354e9e0beb1e47158b7741b1f1d91e11cdba8d4813b8689e9c17fb74d8708ce0",
+        "match": true
+      },
+      {
+        "path": "launcher.pid",
+        "bytes": 6,
+        "sha256": "8434f2032123deae75d6d0bf6544e2f823cc773f63716534658f735ed1ff0b8f",
+        "match": true
+      },
+      {
+        "path": "ROOT-START.json",
+        "bytes": 994,
+        "sha256": "8199641269d95ede57c7a1a3e65614619e5519ec4892732e2e7516b2ed9f06ca",
+        "match": true
+      },
+      {
+        "path": "ROOT-TERMINAL.json",
+        "bytes": 729,
+        "sha256": "012e563c22cdccd1e6cbd470150bdfefe0c649e3b027592482a6a49e0a44ab9d",
+        "match": true
+      }
+    ],
+    "archive_launcher_out_equals_returned": true,
+    "python": "3.12:9075 passed,9skipped,1warning,21subtests,92.85% coverage,380.89s",
+    "react": "545 passed,0 failed",
+    "verification": "All seven SHA256SUMS entries independently computed and matched. Read exact clean head/tree before/after, boundary fixtures PASS in Python and React raw, verify-full0 and EXIT0. Launcher receipt04:17:06–04:26:05, gate/final0clean/tmp removed/archive written. ROOT terminal keeper96 retained as outer process-group check issue, with group-absence/slot-release owner observation recorded; no live kernel probe by reviewer."
+  },
+  "qualification_limits": "Normal project gate success is credited separately from nonzero outer keeper96; no claim that wrapper passed. Author --no-verify disclosed. No Python3.14 result supplied or claimed for this separate text-bound change.",
+  "compatibility": "App143 exacte52 still uses4096-byte pinned contract. This Core source approval does not adopt8192 in App or permit producers to emit >4096 to old consumers. Required consumer agreement/adoption remains separately owned.",
+  "github": "Official OPEN/non-draft at exactc379 at final source read.",
+  "execution": "Reviewer static official GitHub source/API, JSON/fixture byte analysis and saved gate/archive member reads only. No candidate imports, tests, build, provider use, install, signing, merge or downstream adoption."
+}

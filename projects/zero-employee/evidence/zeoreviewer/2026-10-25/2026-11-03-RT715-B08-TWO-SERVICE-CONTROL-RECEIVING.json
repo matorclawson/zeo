@@ -1,0 +1,51 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / Runtime715",
+  "issued_at": "2026-11-03T04:17:06.696Z",
+  "disposition": "BASE_CONTROL_RECEIVED_PAIR_REMAINS_RED",
+  "head": "b08f80071dc545361106a560ac88ff9294941432",
+  "tree": "44a93a62a67649673e5a12caffad0bed40b111b1",
+  "scope": "One existing bounded two-service BASE control; no full qualification.",
+  "evidence": {
+    "directory": "/Volumes/ZeoWorkCS/zeo-rt/public-rss-sourcef4e5c42784e4-d53-DATA-20261102/service-b08-control01-snapshot",
+    "start": "2026-11-03T04:03:32Z",
+    "end": "2026-11-03T04:06:57Z",
+    "deadline": "2026-11-03T04:18:32Z",
+    "raw_bytes": 3264,
+    "raw_sha256": "e1e65691136fd9e3a4a08302ae751f106af53f406876c6ac4617551c0f8939b4",
+    "archive_sha256": "2fabec45514142d19a1afdf04c78d4a92f48c2f32a460d89ff98d8e9e0389d8f",
+    "verification": "Independently read raw log and launcher receipt; computed raw and archive SHA256; archived gate.log hash equals shared raw.",
+    "gate_exit": 1,
+    "final_exit": 1,
+    "drain": "clean",
+    "tmp": "removed",
+    "archive": "written",
+    "past_deadline": false,
+    "kernel_and_claim": "Owner reports own PID/PG ESRCH and claim released. This review did not make a live kernel/claim observation."
+  },
+  "results": [
+    {
+      "test": "TestManagedSeatRequestsRulingOverActualSocketAndAutomaticAnswer",
+      "base": "FAIL",
+      "seconds": 95.51,
+      "observed": "Repeated retained obligation; bounded passes 1m0s; workledger.store_refused/context deadline exceeded.",
+      "interpretation": "Failure reproduced on exact b08 BASE in this control. This establishes reproduction, not the underlying cause or a fix."
+    },
+    {
+      "test": "TestManagedSeatRequestsRulingOverActualSocketWithCorruptObservation",
+      "base": "PASS",
+      "seconds": 92.98,
+      "observed": "Repeated retained obligation observations, then PASS.",
+      "interpretation": "Candidate dcd3 full03 failure is not reproduced in this one BASE control. It remains unclassified; no flake or candidate-causality conclusion follows."
+    }
+  ],
+  "package_seconds": 189.173,
+  "source_comparison": "Official b08...c6 compare lists seven files, none under internal/service or internal/workledger. Unchanged files do not prove unaffected behavior or establish the cause.",
+  "prior_records": [
+    "reviews/2026-11-03-RT715-DCD3-FULL03-FAIL-AND-REFUSAL-TEST-SCOPE.json",
+    "reviews/2026-11-03-RT715-C6F621-FIXTURE-AND-FULL03-RECEIVING.json",
+    "reviews/2026-11-03-RT715-C6F621-ONE-FILE-VERDICT.json"
+  ],
+  "next_disposition": "Refer this existing pair to Architect for exact next diagnostic/main-repair decision. Useful next input is a static call-path/cause proposal for the bounded completion/store_refused deadline, identifying the actual failing stage and separating the two outcomes; avoid inferring load or a timing fix from these results. No repeat, service edit, timeout increase, skip or new full launch is authorized by this receiving record. Existing owner/Architect authority governs any subsequent admitted operation.",
+  "qualification": "Pair remains RED. c6 fixture source agreement is retained only at its exact delta; neither BASE outcome is current-head normal full verify/publisher success. No fetch/settlement/installation/signing or lifecycle permission.",
+  "execution": "Reviewer performed saved-evidence and official source/API reads only; no candidate/native execution or rerun."
+}
