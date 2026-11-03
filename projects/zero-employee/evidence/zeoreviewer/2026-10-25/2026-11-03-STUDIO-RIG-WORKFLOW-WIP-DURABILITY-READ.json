@@ -1,0 +1,87 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-03T20:39:16.964Z",
+  "kind": "finite_uncommitted_source_boundary_read",
+  "disposition": "CLAIM_RECEIVED_ONE_MEDIUM_SOURCE_FINDING_WHOLE_REVIEW_PENDING",
+  "subject_sow": "dt-animationstudio-SOW-01 / Studio01, existing23Z absorption",
+  "snapshot": {
+    "observed_at": "2026-11-03T20:38:42.533Z",
+    "base_head": "2cef6d0948b62de833fc3c07fded16d5bc60bd94",
+    "branch": "ducktyper/returned-scene-closure-20261103",
+    "status": "UNCOMMITTED_AUTHOR_WIP_NOT_AN_EXACT_REVIEWABLE_PR_HEAD",
+    "files": [
+      {
+        "path": "packages/cli/src/registry.ts",
+        "bytes": 2633,
+        "sha256": "3de2aadeabcc948c8c8613180d320c6ce37a281e019582b21f79a74d151d994e"
+      },
+      {
+        "path": "packages/cast-art-pipeline/src/cli.ts",
+        "bytes": 5926,
+        "sha256": "3ba504b5754caec4ca6d5a88b1638aa857f45f999bd9b1197061556b827e36ac"
+      },
+      {
+        "path": "packages/rigging-review/src/node.ts",
+        "bytes": 164,
+        "sha256": "7e3369f6e4963b6449506fe77b4b629b4ae2bd19cc09a3e3ed6a7f14e0792f5b"
+      },
+      {
+        "path": "packages/rigging-review/src/review/page.ts",
+        "bytes": 15593,
+        "sha256": "406273ba6b27ae6f5b30417ca83c3f408524ddf8aceca6411b76d2f62ab48bd0"
+      },
+      {
+        "path": "packages/cast-art-pipeline/package.json",
+        "bytes": 1745,
+        "sha256": "10cf3ed10631142c01cf978597c90388227d298a2e263da45f481322268ec45f"
+      },
+      {
+        "path": "packages/cli/src/commands/rigWorkflow.ts",
+        "bytes": 1305,
+        "sha256": "dec3f63127bd2dc351fe37253c58e2ca0f354b41e90704e762592e41098ecb52"
+      },
+      {
+        "path": "packages/rigging-review/src/review/drawing.ts",
+        "bytes": 1659,
+        "sha256": "96fc2a34f45c09f73ee49c4b7ddb2c49af9b61f57bf83ee14ee0be876c68e5e5"
+      },
+      {
+        "path": "packages/cast-art-pipeline/src/core/rigCommand.ts",
+        "bytes": 3048,
+        "sha256": "44e5515aa606225e60e4f60caf12958840b5fbdff91fda2a41fc996eca25aaba"
+      },
+      {
+        "path": "packages/cast-art-pipeline/src/core/rigJobs.ts",
+        "bytes": 14877,
+        "sha256": "46b4531ae1d9649ec2e6e5acbdc2c2353bfbda4d033dcff68224406bb3bacb07"
+      },
+      {
+        "path": "packages/cast-art-pipeline/src/core/rigGates.ts",
+        "bytes": 1673,
+        "sha256": "4f11b20a4326540bed1b949245a885a160d88b8241d2cf9a9600de900f17481b"
+      },
+      {
+        "path": "packages/cast-art-pipeline/test/rigJobs.test.ts",
+        "bytes": 5765,
+        "sha256": "bf0818d90b040f1dc8d05bb68db3397a9480df4ccecadf65f653fc586aa705be"
+      }
+    ]
+  },
+  "record_ref": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/studio-rig-workflow-wip-2035/SNAPSHOT.json",
+  "scope": "Read four existing-file hook diffs: CLI registry registration, cast-art CLI dispatch/status correction, rigging-review page drawing support and node export; package dependency/export metadata; coupled new command/job/gates/drawing helper and job tests. WIP snapshot only; no immutable authored head or whole source packet exists yet. Other scene/asset/teaching work in the dirty branch is not included in this finite read.",
+  "holds": "Normal generate status path now explicitly returns2 when no generation occurs. Main dt rig wrapper maps exceptions to checkFailure and honors dryRun. Rig provider requires exact opt-in1, expectedstage and credentials/model; stages move to provider-outcome-unknown before dispatch, errors retain that state and block same-stage replay. Review matches asset digest and shared feedback packet, gates reject technical failures, actor is explicitly attribution not authenticated approval. Drawing packet starts qualificationUNKNOWN, and completed artwork stops at binding-required with productionReadyfalse. No automatic source candidate promotion found in this inspected seam.",
+  "findings": [
+    {
+      "id": "STUDIO-RIG-PROVIDER-START-DURABILITY-01",
+      "severity": "MEDIUM",
+      "path": "packages/cast-art-pipeline/src/core/rigJobs.ts",
+      "line": 47,
+      "status": "OPEN_IN_WIP_SNAPSHOT",
+      "text": "save() writes job.next and renames it to job.json, with no file flush/fsync or containing-directory sync. runRigProvider uses this save at line284 as its pre-dispatch provider-start fence. Atomic rename does not establish crash durability. After a charged request is accepted, a host/storage crash can lose the unknown-outcome transition and expose the previous raster-ready/vector-ready state, permitting the next explicit attempt to repeat a potentially billed request despite the stated durable/no-retry boundary. Existing mock timeout test observes same-process persisted bytes only and does not establish this pre-dispatch durability.",
+      "repair": "Durably publish the unknown-outcome provider-start state before fetch/adapter invocation: sync completed temporary file, rename, sync parent directory (or use an adopted durable journal). If any required write/sync cannot be confirmed, do not dispatch. Retain ambiguous state and originals. Add a mocked storage-failure/order counterexample showing no provider invocation before durable commit acknowledgement; no real provider call needed."
+    }
+  ],
+  "saved_evidence": "workflow-first-tests.log was read and has7 failures (2inventory,5job) at INVENTORY_BROKEN_REFERENCE:profrod:surface-palm-down. These are original WIP failures, not whole qualification or source finding closure. Claimed scene387 focused cases are a separate owner report and not promoted by this workflow read.",
+  "remaining": "Return frozen effective path manifest/head/tree/base, full diff including package-lock/export/dependency hooks and new scene/rig/data source, provenance/candidate status, plus actual focused/full originals. Whole current-head review still required and receives Studio priority. Preserve current guard strength and disjoint author ownership.",
+  "limits": "No reviewer candidate import/test/fake/renderer/art generation/provider call/materialization/install/production change. No operator permission or new task/job/paid allowance inferred from this claim or source APIs. Existing PR359 add9b6d approval stays scoped to55ab and does not transfer to this WIP."
+}

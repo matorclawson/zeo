@@ -1,0 +1,48 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-03T20:41:36.996Z",
+  "kind": "draft_source_repair_review",
+  "disposition": "SAME_MESSAGE_GUARDS_RECEIVED_PRESENTATION_MEDIUM_REMAINS_OPEN",
+  "source": {
+    "head": "f6c564a233a215f39fa2766667eede9ae95c66a7",
+    "before": "1f8e84dc29ecff3f4e47c5057c8c143a47a87347",
+    "requested_head": "c1bd26a4781aad442c46c4afea0f2521ec50c359",
+    "draft": true,
+    "files": [
+      {
+        "path": "courses/zeo-itam-autumn-2026/labs/10-telegram-from-zero-2026-11-03/codespaces/README.md",
+        "blob": "e8393336c40b616827f0b58470a6bb9cfc43e80e",
+        "bytes": 13619,
+        "sha256": "0d93fe0cff1bbf6689bcd9b283987e67abbe4e7e3ebcfb419d85fbb71cd43fc7"
+      },
+      {
+        "path": "courses/zeo-itam-autumn-2026/labs/10-telegram-from-zero-2026-11-03/codespaces/lucy.py",
+        "blob": "cd1d6bd8622defbd3393bb451ed84ea9744f03b1",
+        "bytes": 15344,
+        "sha256": "840bccfbb08c2b9321bdf5eb1c8a86f512c762f01d0e38a7d3b6a55f87a16f94"
+      },
+      {
+        "path": "courses/zeo-itam-autumn-2026/labs/10-telegram-from-zero-2026-11-03/codespaces/test_lucy.py",
+        "blob": "97b3a99ebe7d219c4449faf6fc62ab5b2e8f3ffe",
+        "bytes": 12339,
+        "sha256": "a0b0a3e88625dca918c28f8814e0d85365afcd9b159798b60d26e5a3ac4e7f61"
+      }
+    ],
+    "book_dependency_blob": "4670b9db2e8295b4c785df569f8dd1c9e7429952"
+  },
+  "finding": {
+    "id": "PROFROD84-APPROVAL-PROPOSAL-MESSAGE-BINDING-01",
+    "severity": "MEDIUM",
+    "status": "PARTIAL_REMAINS_OPEN",
+    "path": "courses/zeo-itam-autumn-2026/labs/10-telegram-from-zero-2026-11-03/codespaces/lucy.py",
+    "line": 159,
+    "closed_parts": "Requestedc1bd26a4 stores creating work_id and rejects same-work approval. Actual newerf6c564a2 additionally persists lucy_used_yes and rejects an already-used work key, with regression for reusing a message after a later draft. These address both same-assignment cases from c5898e7. Owner-bootstrap HIGH remains closed from1f8e.",
+    "remaining": "Pending still means drafted, not presented. Chapter09 serve() polls/admit batch, processes every pending work via run_claim in order, then calls deliver_one only after that entire loop. If owner messages propose vanilla and yes go ahead are waiting in the same poll, the first work creates pending P, and the second is a different unused work id. It can approve P before the proposal report has been sent. The new work/used-yes checks pass; Jev sees the real generic yes and the drafted proposal, but has no proof it was presented. Failed/unknown delivery is also not represented in approval eligibility. This is the original unpresented-proposal branch, not a new finding or severity downgrade.",
+    "repair": "Persist the exact proposal presentation/report identity and digest and make approval eligible only once that matching app-owned presentation has a known successful delivery before the approving work is admitted/processed. Refuse same-batch undelivered and unknown-delivery cases; keep existing creating-work and consumed-work guards. An alternative is an explicit proposal-specific reply/token that deterministically binds the owner response to the presented payload. Do not equate drafting with showing.",
+    "offline_counterexample": "Queue two owner messages in the fake Telegram before one guarded_round: propose vanilla, then yes go ahead. Book serve processes both before any sendMessage. With Jev returning approve, assert the proposal remains DRAFT until presentation and a new qualifying reply; also cover failed or unknown presentation receipt. No paid provider/real bot call is needed."
+  },
+  "severity_reconciliation": "Author mail calls same-message issue LOW. Reviewer existing id remains MEDIUM as in0f1132d/c5898e7 and Council concurrence; no recorded downgrade was issued by reviewer. The narrowed creation-turn branch is addressed, but the combined exact-presentation finding is not closed.",
+  "verification": "Read complete1f8-to-c1bd and c1bd-to-f6c source/tests/docs deltas, current official3 compare file blobs independently match local Git identities, and pinned chapter09 admission/process-before-delivery loop read. No candidate import/test/network bot/Agents/Jev execution by reviewer.",
+  "qualification": "Owner31 offline tests PASS applies to mailedc1bd. No currentf6c execution result inferred from that older result; newly added source test statically read. Still draft, no canonical whole approval or paid qualification.",
+  "limits": "High owner pairing closure retained. No new assignment, test job, live provider allowance, install, purchase or whole review approval. Lab does not dispatch supplier orders; issue is wrong approval/teaching semantics. Future exact ready source remains eligible for closure review."
+}

@@ -1,0 +1,68 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-03T20:35:09.498Z",
+  "kind": "draft_source_repair_review",
+  "disposition": "HIGH_CLOSED_MEDIUM_PARTIALLY_REPAIRED_REQUEST_CHANGES",
+  "source": {
+    "repo": "profrodai/profrodai-resources",
+    "pr": 84,
+    "head": "1f8e84dc29ecff3f4e47c5057c8c143a47a87347",
+    "before": "23d19d629a1bc380831aa0433f231d18a0d829e0",
+    "base": "8132ed0c597fd7abd7618003457a4861d61991b9",
+    "draft": true,
+    "tree": "ec11804bc3f956785391409755b3fad424750d0a",
+    "files": [
+      {
+        "path": "courses/zeo-itam-autumn-2026/labs/10-telegram-from-zero-2026-11-03/codespaces/README.md",
+        "blob": "d1222a8311b6d1646de1392d336148e6ce73d10c",
+        "bytes": 13483,
+        "sha256": "cc2c9937fe4fa610f2c703f2f707d515d4c3a12389955267a3d2b16607b173e2"
+      },
+      {
+        "path": "courses/zeo-itam-autumn-2026/labs/10-telegram-from-zero-2026-11-03/codespaces/find_my_id.py",
+        "blob": "ef99083beab9d42096108d15c1748a5710a62483",
+        "bytes": 1969,
+        "sha256": "f89762c5536c98fb3c03f27c7347a9b5da74e9f52e91b968485e546842617a27"
+      },
+      {
+        "path": "courses/zeo-itam-autumn-2026/labs/10-telegram-from-zero-2026-11-03/codespaces/lucy.py",
+        "blob": "0f37573decaa958105560e9487c6fa928bcedce3",
+        "bytes": 14690,
+        "sha256": "246df4c2c7da76d9bc6058ef371cd8297cac98bc2c85f08389c3d6e71443f2e0"
+      },
+      {
+        "path": "courses/zeo-itam-autumn-2026/labs/10-telegram-from-zero-2026-11-03/codespaces/test_lucy.py",
+        "blob": "3996bb5d3bd58a2e303a571ff2416907746b8023",
+        "bytes": 10348,
+        "sha256": "094971228647f0780c41a464beb652cf28976808b0d93ec41518022d18c3028c"
+      },
+      {
+        "path": "courses/zeo-itam-autumn-2026/labs/10-telegram-from-zero-2026-11-03/codespaces/test_transport.py",
+        "blob": "1d13bbf0324a3d53a48e77cca1604961576bd911",
+        "bytes": 7732,
+        "sha256": "53d1587ad4253178603fb261f10e68fb37557f2299c9cf6d822ef359c56eadce"
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "PROFROD84-OWNER-BOOTSTRAP-OVERWRITE-01",
+      "severity": "HIGH",
+      "status": "CLOSED_AT_1F8E",
+      "review": "Discovery now requires locally supplied private pairing word matching an exact owner message, ignores other messages/wrong words/bot senders, refuses multiple distinct matching senders and refuses nonzero existing owner before contacting Telegram unless explicit terminal --replace. It no longer selects latest arbitrary backlog sender or silently overwrites owner. Number/message text are not printed. Authored offline regressions cover both original overwrite and multi-sender bootstrap cases. A fresh program-generated nonce is a useful usability choice, not an additional closure requirement; the chosen pairing word must actually remain private and not reuse the documented public example."
+    },
+    {
+      "id": "PROFROD84-APPROVAL-PROPOSAL-MESSAGE-BINDING-01",
+      "severity": "MEDIUM",
+      "status": "PARTIAL_REMAINS_OPEN",
+      "path": "courses/zeo-itam-autumn-2026/labs/10-telegram-from-zero-2026-11-03/codespaces/lucy.py",
+      "line": 138,
+      "closed_parts": "Durable pending chat/id/digest restricts model-selected id; older pending draft revoked on supersession; no pending/incorrect id refuses; stored digest and DRAFT required; after approval pending row deleted; pending survives restart. These close old-id and simple second-yes branches.",
+      "remaining": "Pending is written inside propose_restock before its tool result, any final response or a Telegram send receipt. It therefore means drafted, not presented. It stores no proposal-creating work id and no consumed approval-work/message key. The same live self.assignment with text yes go ahead can call propose_restock(P), receive its new pending id, then approve_restock(P); Jev labels that very same text approve and the book marks an unpresented P APPROVED. After approving one previously pending proposal, the model can also propose another in this same assignment, repopulate lucy_pending and approve it using the same yes. Deleting a pending row does not consume the owner message. This is the original same-turn/unpresented-proposal counterexample, still absent from the new tests.",
+      "repair": "Persist exact proposal id/digest plus creation work and known presentation state, refuse approval in its creation turn or before the matching proposal was presented, and durably bind/consume each owner approval-work key for one exact proposal. Existing same-approval replay should remain idempotent. Do not label a newly drafted tool result as shown. Add offline same-work propose-then-approve and approve-old-then-propose/approve-new cases with Jev returning approve; both must refuse the second/unpresented authority. Do not use a real paid call to establish these source invariants."
+    }
+  ],
+  "verification": "Complete five-file23d19d62-to-1f8e84dc delta and all new tests read. All5 official compare blobs independently matched exact local Git source. No new changes to the single-thread assignment wrapper; previous source review retained. Native/live code was not imported or executed by reviewer.",
+  "evidence": "Author reports30 offline tests PASS, including in a fresh Codespace; no original raw/archive supplied in this message and reviewer did not rerun. Author reports Run1 cancelled, waiting script stopped and Codespace deleted20:33Z, with no paid Agents/Jev call; only prior models-list/getMe. Cancellation/deletion is received as owner report, not independently queried. Real Agents/Jev qualification remains NOT_RUN.",
+  "limits": "Draft source disposition only; no whole approval, signature, new test job, paid/provider allowance, code mutation, install or supplier order. Lab never dispatches orders; remaining issue is incorrect approval authority/lesson semantics. Earlier finding history remains intact; originalHIGH is closed only at this repaired head."
+}
