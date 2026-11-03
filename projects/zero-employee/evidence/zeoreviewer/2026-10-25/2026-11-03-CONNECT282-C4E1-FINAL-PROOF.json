@@ -1,0 +1,80 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-03T20:05:09.326Z",
+  "head": "c4e18258fca023a72732c93ea882b3a13a5b9592",
+  "tree": "253c42a03f25cba2479fee54d8b79c764605d9c7",
+  "base": "d45ef1613e8c894978da52c509bd8cbbaf9d28a6",
+  "disposition": "WHOLE_CURRENT_SOURCE_APPROVE_HIGH_CLOSED",
+  "closed_finding": "CONNECT282-STAGED-CREDENTIAL-FLOW-OWNERSHIP-01",
+  "source_basis": "Prior whole source review atbcab and b9ed/3897 incremental reviews retained. Complete3897-to-c4e four-file delta independently downloaded from official API and Git blob identities checked; no other path changes in the two-commit increment. Current official PR OPEN/ready at exactc4e. Both _stage_repair put-exception and post-put-check exception cleanup paths call shared _release_fenced. release_for_state calls it too. The only _release_exact caller is inside connection hold; fresh stored live handle is read after row lock and retained through custody release. Existing activation recheck remains under same CAS row-lock transaction. Final pkce release remains separate from staged/live credential cleanup.",
+  "tests": "Three valid-resource SQLite interleavings cover put-committed/lost-answer plus replay activation, post-put-check failure plus replay activation, and cleanup-first then activation-refused; usable live credential and no shared-grant revoke assertions retained. First two are reported failing without repair. Added real PG two-connection holder/swap test now establishes actor in both threads; venue watch count advances5to6. The PG test is timing-based (one-second absence check), not explicit server wait-state observation, and no two competing processes traverse the whole flow. Preserve that evidence limit without requesting new jobs.",
+  "delta_files": [
+    {
+      "path": "app/enrollment/oauth.py",
+      "blob": "f2b7938fea8add43aa409e332d7531b2d24d3e3b"
+    },
+    {
+      "path": "tests/test_google_repair_in_place.py",
+      "blob": "072cb6c66814a72214372876b2c09ec0adf6a944"
+    },
+    {
+      "path": "tests/test_repair_in_place_postgres.py",
+      "blob": "4e932949cafed270a9fdbdd307dbec99312dab45"
+    },
+    {
+      "path": "tests/test_venue_qualify.py",
+      "blob": "eb15337b3831e683881adccd7b783eaf5de20eda"
+    }
+  ],
+  "full_qualification": {
+    "raw_bytes": 454655,
+    "raw_sha256": "5b24fa5c90046592f6ed7aef2cede0fca87f6371ae500b8ddd03b7f45f69887c",
+    "archive_bytes": 30846,
+    "archive_sha256": "42fd95c378756dab9ae2b1c71aeca8a11d3b91203aebc18762a41ece2c2958cd",
+    "archive_log_byte_equal": true,
+    "receipt": {
+      "start": "2026-11-03T19:48:11Z",
+      "deadline": "2026-11-03T20:18:11Z",
+      "stop_at": "2026-11-03T20:14:41Z",
+      "limits": {
+        "rss_mib": 12288,
+        "log_bytes": 16777216,
+        "disk_mib": 8192,
+        "cache_growth_mib": 4096
+      },
+      "peak": {
+        "rss_mib": 2022,
+        "log_bytes": 0,
+        "disk_mib": 1441,
+        "cache_growth_mib": 279
+      },
+      "reason": "",
+      "gate_exit": 0,
+      "drain": "clean",
+      "cleanup": "tmp removed",
+      "archive": "written",
+      "final_exit": 0,
+      "past_deadline": false,
+      "end": "2026-11-03T19:54:15Z"
+    },
+    "passed": 7381,
+    "skipped": 925,
+    "self_test": "PASS"
+  },
+  "pg_qualification": {
+    "qualification_sha256": "24b8b62f1b95f78fbc78f50b981c8c2ffcf9dfaa6902b909e8501222de1061c9",
+    "venue_sha256": "efddc9b080ab11f48307d5855e21450888bf98405faf8b9b089dd8b71eccb7b4",
+    "source_unchanged": true,
+    "head": "c4e18258fca023a72732c93ea882b3a13a5b9592",
+    "migrations": 91,
+    "postgres_passed": 924,
+    "postgres_skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "socket_exit": 0,
+    "go_exit": 0,
+    "passed": true
+  },
+  "history": "b0d07a6 PG qualify failed because swap thread lacked actor; kept as an actual failure. Current c4e fixture repair and current pass do not erase it. Earlier rejected heads retain historical REQUEST_CHANGES.",
+  "limits": "Static source and saved-original evidence only. No reviewer tests, SSH, PG process/query, provider OAuth/grant, live account repair, merge, deployment or installation. Whole source approval does not assert full real-process concurrency qualification; Council independent closure and Architect disposition remain separate."
+}
