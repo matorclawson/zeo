@@ -1,0 +1,14 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-03T07:03:15.241Z",
+  "head": "315b87413f2a4d7368dac7f366e9180a1470dc96",
+  "tree": "5bc00dda34c2f95aaefb39dd48b4fd2a43a90f69",
+  "base": "87ebac292251495d34f0fb87bd0f105ca04cb5e7",
+  "requested_head": "73fb1ebea8614f8578c842049db27cf882b2f055",
+  "review_scope": "Read complete af724d59..73fb1ebe repair, then complete aggregate af724d59..315b8741 deltas including eeb74ca0 empty-board fallback and 315b8741 unavailable-board fallback. Read full current travel_data.py and current official PR body/head. Prior whole review context in 6d44894 retained.",
+  "historical_closure": "At 73fb1ebe full/reference weather signature takes only required flight_number and flight_date, supplies empty airport/time internally, and empty number is refused. Starter keeps direct airport/time. Old keyword-call negative control and AST interface controls cover this source repair. Original bypass closed at this historical head.",
+  "current_finding": "Current full signature requires flight_number/date but restores optional airport/time. Matching records ignore optional airport/time and multiple/no-date records return needs_date. However read(status) maps invalid flight format and provider failures to the same unavailable state. flight_weather treats any non-ok state as outage, so malformed nonempty number can deliberately reach the independent forecast branch. The new tests cover genuine OSError and empty flight, not malformed nonempty flight with fallback args.",
+  "native_probe": "Updated probe supplies arrival arguments to full/reference and airport arguments to starter; owner explicitly did not run it in Mantle. No native PASS inferred. Owner body reports 39 offline tests, validate and delta PASS; reviewer did not execute them.",
+  "integration": "PR179 and PR180 remain prerequisites. Rebase on their merged main and final source-bound qualification are still required; no verdict transfer to a future head. Live ordering not proven and old generated agents remain unchanged until regeneration.",
+  "limits": "Static review only. The call described in the finding is a source-derived counterexample, not an executed test or paid provider call. No Python, candidate execution, native probe, model/voice call, new job, merge or install."
+}

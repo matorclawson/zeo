@@ -1,0 +1,41 @@
+{
+  "repo": "RasaHQ/rasa-community-resources",
+  "repo_id": 1332781797,
+  "pr": 178,
+  "head": "0255a80aac45084e7b5a48641431f52c24d052b2",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "id": "CRR178-CLEAN-CODESPACE-EVIDENCE-01",
+      "severity": "MEDIUM",
+      "path": "PR178 qualification / .github/workflows/codespaces-build.yml",
+      "summary": "Existing six-kind clean Codespace qualification is incomplete. This successor has no supplied real Codespace rerun of the permission, casebook or billed-training disclosure fixes; initial first-wave observations are author-reported, not an aggregate PASS.",
+      "known_by": "Author mail and official PR results table explicitly disclose all these as untested. JSON/generator tests and YAML parsing do not establish container creation or the lifecycle commands. MAINTAINERS.md review standard 1 requires stated-version clean-environment verification.",
+      "requested_fix": "Return existing assigned Bench receipts with exact source binding, creation/install/READY, first-command/forwarding and CI result or precise blockers. Keep paid embedding/model steps within Architect-issued allowance; reviewer adds none. No duplicate job requested."
+    },
+    {
+      "id": "CRR178-ENV-PRIVATE-BEFORE-WRITE-01",
+      "severity": "MEDIUM",
+      "path": ".devcontainer/resource-base/make-env.sh:10",
+      "summary": "The helper creates .env and appends present secret values before chmod 600. In the reported default-ACL/open-mode condition, the file is readable at inherited permissions throughout the write loop, and a write failure can exit before chmod, leaving populated broad-mode content. Final-mode tests do not establish privacy during population.",
+      "requested_fix": "Create the empty file, enforce and verify 0600 before appending any secret, and fail without writing values if privacy cannot be established. Add a deterministic control that observes mode at the first append or injects chmod refusal and proves no sentinel secret was written; do not print values."
+    },
+    {
+      "id": "CRR178-CHMOD-FAILURE-WARNING-01",
+      "severity": "LOW",
+      "path": ".devcontainer/resource-base/make-env.sh:27",
+      "summary": "set -e exits immediately when chmod fails, so the advertised custom warning for a refusing filesystem is not reached. The new test does not exercise failure handling.",
+      "requested_fix": "Handle chmod failure explicitly with a value-free diagnostic and nonzero exit, integrated with the before-write guard."
+    }
+  ],
+  "v": 1,
+  "kind": "pr_review",
+  "base_ref": "main",
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-03T07:25:54.213Z"
+}
