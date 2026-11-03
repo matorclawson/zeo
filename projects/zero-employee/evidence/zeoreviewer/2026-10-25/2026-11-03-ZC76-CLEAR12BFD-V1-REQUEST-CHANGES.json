@@ -1,0 +1,55 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / ZEOCOUNCIL-SOW-002",
+  "issued_at": "2026-11-03T04:47:53.826Z",
+  "kind": "finite_operator_command_review",
+  "verdict": "request_changes",
+  "scope": "Exact proposed one-time intent-clear script and pinned operator line; does not alter PR76 source verdict",
+  "artifacts": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/zc76-clear-v1-12bfd4/clear_do148_intent_v1.sh",
+      "bytes": 4318,
+      "sha256": "12bfd46ef89ab5a05fb6769605bd18a47436ac71529ce77d8ff99e17a071f21c"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/zc76-clear-v1-12bfd4/clear_do148_intent_v1_line.txt",
+      "bytes": 639,
+      "sha256": "cd6349654357e60339fe0e16a37b96bfa2d4c340bb87c3ac87ad6ba017e54575"
+    }
+  ],
+  "closed_source_findings": [
+    "ZC76-INTENT-CLEAR-ACTOR-AND-JSON-GUARDS-01: explicit line rodadmin@Mac-mini guard, root/SUDO_USER/host in script, plutil-extracted actual app/from/to and health version plus exact current link now present. Not asserting duplicate-key parser behavior or continuous file identity.",
+    "ZC76-INTENT-CLEAR-PACKET-PIN-01: new script/line have full hashes, both independently match delivered pins; older L2 remains superseded, not reapproved."
+  ],
+  "findings": [
+    {
+      "id": "ZC76-INTENT-CLEAR-MOVE-AND-RECEIPT-01",
+      "severity": "HIGH",
+      "path": "clear_do148_intent_v1.sh",
+      "line": 53,
+      "summary": "Failure paths still cannot support the promised cleared/restored receipts",
+      "known_by": "Static source read only; no shell/plutil/move or dry-run executed.",
+      "failure": [
+        "BEFORE and AFTER use unchecked shasum|cut pipelines under set-u only. If hash commands fail and both substitutions are empty, equality passes after the move and CLEARED is printed without any digest proof. A valid 64-hex digest and successful producer exit are never required.",
+        "On hash mismatch, line65 restore mv is unchecked and may fail or overwrite a newly appeared intent; line66 unconditionally says it was put back. The earlier post-move source-present branch explicitly leaves the moved copy and returns failure, contradicting blanket Nothing was changed promise.",
+        "Destination existence checks precede ordinary overwriting mv and do not enforce atomic no-replacement semantics. Existing backup collision created after the checks can be overwritten."
+      ],
+      "requested_fix": "Check hash-command success and exact digest shape before moving; handle failed post-readback without success. Enforce no replacement for the move and restore, check and verify any restore, preserve competing/new state. Only claim CLEARED or restored/unchanged after corresponding proof. If restoration cannot be proved, retain evidence and report unresolved state honestly for Architect disposition instead of asserting nothing changed. Refresh pinned artifacts and include these fault branches in the existing inert rehearsal."
+    },
+    {
+      "id": "ZC76-INTENT-CLEAR-LINE-EXIT-STATUS-01",
+      "severity": "MEDIUM",
+      "path": "clear_do148_intent_v1_line.txt",
+      "summary": "Pinned wrapper discards the script failure status",
+      "failure": "After sudo /bin/bash returns nonzero, successful rm -rf becomes the line final exit status. Rejected host/copy/hash/temp branches also only echo and can finish0. Thus caller status cannot reliably distinguish NOT CLEARED from successful execution.",
+      "requested_fix": "Preserve and return the sudo/script status through cleanup, and return nonzero for every precondition/copy/hash/temp refusal. Keep literal no-double-bar shape and explicit branches."
+    }
+  ],
+  "passed_checks": [
+    "Script4318B SHA12bfd46e and line639B SHAcd634965 match supplied full hashes. Line points at exact expected script hash.",
+    "Root/operator/host and current/version/intent checks precede planned move. Intent symlink is refused; destination link/existence checks and undo print added. Literal operator line has no double-bar or adjacent double spaces.",
+    "L3 successful check-only noRESULT and L4 update ordering/forward-only fixture limits remain as prior b5936f8 static source review; no new live/install outcome is claimed."
+  ],
+  "authority": "Author cites Architect ans_9ff85b90f1a0f7e6 optionA once and amendment; review does not expand that authority. The current script is not approved for forwarding/execution.",
+  "controls": "Author reports good/refusal fake-tree dry runs. No raw dry-run terminal provided with this handoff; no failed-hash/restore-failure/collision/status control outcome received.",
+  "limits": "No operator/root line, script, dry run, health request, real intent/key read, signer command, move/undo/service action executed."
+}

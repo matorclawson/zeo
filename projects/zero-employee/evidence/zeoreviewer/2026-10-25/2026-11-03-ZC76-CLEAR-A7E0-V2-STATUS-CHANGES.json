@@ -1,0 +1,42 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / ZEOCOUNCIL-SOW-002",
+  "issued_at": "2026-11-03T04:52:28.494Z",
+  "kind": "finite_operator_command_review",
+  "verdict": "request_changes",
+  "artifacts": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeocouncil/release/clear_do148_intent_v2.sh",
+      "bytes": 6226,
+      "sha256": "a7e0faca8bc142d018237ecde4d0af105d6a0cce8d60cc1f0e7f75b918050591"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeocouncil/release/clear_do148_intent_v2_line.txt",
+      "bytes": 639,
+      "sha256": "f480e1354e569f817fa1ee858f4d47863779fb85653f5c0f4f6b75c1580a7497"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeocouncil/release/PR76-DEPLOY-SEQUENCE-20261103.md",
+      "bytes": 7429,
+      "sha256": "1a267fd32fab54ffb1c0665780a82f2a552929d67433217c4d17b29bd4904c5f"
+    }
+  ],
+  "findings": [
+    {
+      "id": "ZC76-INTENT-CLEAR-LINE-EXIT-STATUS-01",
+      "severity": "MEDIUM",
+      "path": "clear_do148_intent_v2_line.txt",
+      "summary": "Wrapper still masks script and precondition failures as success exit status",
+      "failure": "The pinned line invokes sudo /bin/bash but does not capture/return its exit. Successful trailing rm -rf determines the enclosing branch status. Precondition/copy/hash/temp refusal branches only echo and can finish0. The v1 exit-status finding is unchanged in v2.",
+      "requested_fix": "Preserve script/sudo failure status through cleanup and return nonzero for every refusal, preserving no-double-bar syntax. Re-pin the script/line/doc as needed and show the existing inert success/refusal exit statuses; no root execution requested."
+    }
+  ],
+  "closed_or_answered": [
+    "ACTOR-AND-JSON-GUARDS: unchanged explicit operator/host/root/SUDO_USER/current gates; health bounded64KiB and intent bounded4KiB; guarded occurrence counts and parsed top-level version/app/from/to. Only fixed expected versions admitted.",
+    "MOVE-AND-RECEIPT: a64-character before digest requirement prevents the prior both-empty hash false-positive. mv-n plus source/destination readback, matching hash/device:inode, success-only CLEARED/undo, and truthful restore/STATE CHANGED branches answer the earlier v1 failure-path defects at static-source level. This is not proof of atomic custody against concurrent privileged mutation or exercised fault branches.",
+    "PACKET-PIN: all three delivered v2 full hashes independently match; old inline/v1 do not transfer."
+  ],
+  "limits": [
+    "Author explicitly has not exercised post-move failure branches. Fake-tree precondition controls are owner reports, not independently received execution transcripts. No new tests, shell command, plutil, hash helper script, move, live intent/health/key read or dry run executed by reviewer.",
+    "L3/L4 conditional check/update ordering and forward-only limits unchanged. Current one-time operator packet remains not approved while wrapper status finding is open; source PR76 approval unchanged."
+  ]
+}
