@@ -1,0 +1,98 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-03T22:19:47.010Z",
+  "kind": "finite_exact_delta_review",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 325,
+  "head": "20c105d9f55316d0f5c5b5aa221081d20943f4b5",
+  "tree": "aa90945254b6b8c386a3444c2a20294274a077d0",
+  "prior_head": "6be7e5ade89e6c887dee3ef722fd0b4dbac5cd57",
+  "disposition": "PRIMARY_FINDINGS_CLOSED_NEW_LOW_SIGNATURE_HELD",
+  "coverage": "Read all eight changed paths, complete unchanged 165-line migration, tenant transaction context and intake locking/settlement call path. Official PR API confirms ready OPEN at this head and base 5beb6146. No candidate code executed.",
+  "files": [
+    {
+      "path": "app/connectors/x_enrollment.py",
+      "bytes": 20853,
+      "sha256": "d81078ba91b06297b67ef3ec11f35da6001815e66e89a52bd67e4fd328a58609"
+    },
+    {
+      "path": "app/connectors/x_oauth.py",
+      "bytes": 17276,
+      "sha256": "7e1570264dd4daec85909116f7994bfbea901d4bf222f0c0e54944e20940554e"
+    },
+    {
+      "path": "app/intake/processor_cli.py",
+      "bytes": 39155,
+      "sha256": "bed78fcfcf56e711f54a902fa14c0e0e49f38ec31e23a967fb0a7f47a442c3a9"
+    },
+    {
+      "path": "supabase/receipts/20261103220000_x_oauth_starts.sql.md",
+      "bytes": 1741,
+      "sha256": "03cee479f94d73323491fb08d038902ddc710d40b06e80722cf1eb9dbcfa5a0f"
+    },
+    {
+      "path": "tests/test_venue_qualify.py",
+      "bytes": 17410,
+      "sha256": "3b5628aa1c928dd3280098ff0777110bd3abf83ad60105003c6ad3171d28d0bb"
+    },
+    {
+      "path": "tests/test_x_connect.py",
+      "bytes": 21840,
+      "sha256": "98454d9a57d09a52265deb66210537181f9c5086a1ab9ba98947d662242accaa"
+    },
+    {
+      "path": "tests/test_x_oauth.py",
+      "bytes": 10647,
+      "sha256": "1f6248dd5153737f914fe067089fc9910d1d3153f6b4c48772f4ef430aa82a68"
+    },
+    {
+      "path": "tests/test_x_oauth_starts_postgres.py",
+      "bytes": 10126,
+      "sha256": "decffbfca59a557f23a3ce40909cff9bf928b16e0a4578b4cc1faea76f46ab97"
+    }
+  ],
+  "closures": [
+    {
+      "id": "CONNECT325-X-START-ATTEMPT-DURABILITY-01",
+      "status": "CLOSED_AT_20C105D",
+      "reason": "SqlStartLedger uses a separately opened tenant(engine, org) engine.begin transaction. Its context manager commits before use() returns and before identify/exchange. Commit failure propagates before network. UPDATE is state/status/live/tenant/account/issuer/subject bound. A repeated intake observes used and refuses; outer intake settlement rollback cannot undo the fence. The current migration has no intake foreign key that would conflict with the outer locked intake row. Concurrent updates serialize and used rows are no longer eligible."
+    },
+    {
+      "id": "CONNECT325-X-CREDENTIAL-EXPIRY-ORIGIN-01",
+      "status": "CLOSED_AT_20C105D",
+      "reason": "Gateway captures issued_at before exchange (conservative), Exchanged preserves absolute expiry through memo, sealing uses that expiry and service rejects expired material. Docstring says when X answered but code captures before request; conservative behavior is correct."
+    }
+  ],
+  "findings": [
+    {
+      "id": "CONNECT325-X-REVOKE-UNBOUNDED-ANSWER-01",
+      "severity": "LOW",
+      "status": "OPEN_NONBLOCKING",
+      "path": "app/connectors/x_oauth.py",
+      "line": 429,
+      "problem": "New best-effort revoke calls response.read() with neither ANSWER_CAP_BYTES nor absolute deadline. Unlike token/identity reads, a large or continuously arriving response is accumulated unboundedly; per-read HTTPX timeout does not bound total elapsed time while chunks continue arriving. The body is never used.",
+      "repair": "Close the streamed response without reading its body, or reuse a capped absolute-deadline reader. Add an offline streaming-response control showing disposal does not consume an unbounded body; no live X call."
+    }
+  ],
+  "test_evidence_limit": "The named killed-after-exchange test creates two fresh in-process object sets sharing FakeLedger; it simulates death by abandoning the first objects. No OS process is killed and no actual database rollback/commit durability is exercised there. PostgreSQL tests run the real statements through nullcontext(connection), explicitly one rolled-back transaction, so they establish SQL constraints, not separate transaction commit. Closure rests on the reviewed production context-manager call path plus these narrower controls; do not describe this as actual killed-process proof.",
+  "other_delta": "Wrong-account and reduced-scope paths now best-effort revoke both issued tokens, with fixed endpoint, no redirect/environment proxy and no retry; endpoint remains unverified. Memo lazy erasure is now explicitly disclosed. Council S1 retention sweep is deferred with stated grant/tenant-enumeration reason; no new sweep or timer authorized.",
+  "sql": "Migration byte-identical: sha256 4c56d7ba3e8f9269b63ef7a771c50d6163345eb7aed067158aaaacedeb291ee4. Full original SQL review holds. Account binding added in application UPDATE; existing role/RLS/write-floor constraints unchanged.",
+  "evidence": {
+    "full": {
+      "path": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-cover-sf20c105d-full-r1",
+      "raw_bytes": 466075,
+      "raw_sha256": "91c315246e99bf38b4b3bd502169fbf936cb02fd47f354f617ab8593bae7650e",
+      "archive_sha256": "f976d990632f010b988052904e842d3641ff1913b1c8dff642afd4d8aa820fcf",
+      "archive_raw_equal": true,
+      "result": "7458 passed, 943 skipped, 587 warnings; self-test passed. Exact head/tree and clean post-state; driver and launcher final 0, drain clean, tmp removed, archive written; 22:12:58..22:16:38 before 22:42:58 deadline."
+    },
+    "pg": {
+      "head": "8ddbf078e0c14e98d7b0400381425c2ea06e2a58",
+      "venue_sha256": "6954530022da388d7d0bd6bd0ef36189a7d23ec7cde721dbe64a9fc8313fa4bb",
+      "qualification_sha256": "45a4af39162adff0892a50324beff3fd520350dce90aa968eea4459b4f0495b2",
+      "result": "Both JSON hashes recomputed; passed, 92 migrations, 942 tests, zero skips/failures/errors, custody/socket/Go 0 and source unchanged. Git diff of qualified head to final changes only SQL receipt; executable source/tests/migrations identical."
+    }
+  },
+  "holds": "Owner reports Architect hold: no signature before Do 203; respected. This is finite delta disposition, not whole approval, signing, merge, migration application, enrolment or live-X acceptance. Ops advance and separate operator C6/app/client/migration authorization remain required. No new job, timer, provider call or installation performed."
+}

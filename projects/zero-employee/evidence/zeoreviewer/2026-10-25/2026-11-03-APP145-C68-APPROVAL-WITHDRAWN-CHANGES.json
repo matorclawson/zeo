@@ -1,0 +1,58 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-03T21:43:02.113Z",
+  "kind": "pr_review_withdrawal_and_source_changes",
+  "repo": "rodriveracom/zeoapp",
+  "pr": 145,
+  "head": "c68f0153a22fe986ce9a716186e1f049209b6aca",
+  "tree": "20478af5f7b21ac4f814f3eff8f7e0a5c1aa14fd",
+  "disposition": "CHANGES_PRIOR_WHOLE_APPROVAL_WITHDRAWN",
+  "supersedes": {
+    "commit": "680b96c",
+    "record": "2026-11-03-APP145-C68-FINAL-VERDICT.json",
+    "instruction": "Do not sign/merge/install using the680b96c approval. Preserve it as a historical superseded record; current reviewer disposition atc68 isCHANGES."
+  },
+  "acknowledgement": "My prior review missed the script-stdin and run-path guard gaps. Council supplied concrete source counterexamples. I re-read exactc68 source and agree withM1/M2; prior passing tests do not cover or resolve them.",
+  "council": {
+    "record_ref": "/Volumes/ZeoWorkCS/zeocouncil/reviews/2026-11-03-zeoapp-pr145-c68f0153-READ.md",
+    "sha256": "88a232ce6a83b09c3c3c8da2588cad9f60b35c1fbe6587340cce7c03fbfa2c75",
+    "verification": "Full record read and SHA independently recomputed. Same existing App145 case, no duplicate review programme or new job."
+  },
+  "findings": [
+    {
+      "reference": "Council M1",
+      "severity": "MEDIUM",
+      "status": "AGREE_OPEN",
+      "path": "app/ConversationWeb/operator_run_reporter.py",
+      "line": 91,
+      "problem": "Childbash-s reads executable script from the same stdin pipe inherited by payload commands. A stdin-consuming command can consume subsequent script text, including a later failing check. Reporter records actual child exit0 asok even though intended later steps were never executed.",
+      "repair": "Separate script source from command stdin. Use a retained private/anonymous script FD (pass_fds and /dev/fd/N) or appropriately private0600script, and DEVNULL or explicitly selected stdin for commands. Preserve payload hash scope and cleanup. Add offline regression cat >/dev/null followed by exit3 that must recordfailed, plus intended stdin behavior. No reviewer execution performed."
+    },
+    {
+      "reference": "Council M2",
+      "severity": "MEDIUM",
+      "status": "AGREE_OPEN",
+      "path": "app/ConversationWeb/operator_run_line.py",
+      "line": 12,
+      "problem": "Rodadmin copy_line invokes/usr/bin/python3 directly forrun; only LaunchAgentforward is behind shell runtime checksum guard. Runtime change therefore permits the command execution path before forwarding later refuses.",
+      "repair": "Put every502Python entry includingrun behind the same adopted runtime verification before any Python/child starts, preserving bound task/hash/path and typed refusal. Add changed-runtime run-path no-Python/no-effect offline control."
+    },
+    {
+      "reference": "Council M3",
+      "severity": "MEDIUM",
+      "status": "ARCHITECT_DECISION_REQUIRED",
+      "problem": "getpeereid501 proves the shared rodbot account, not the operator or an exclusive App service. SameUID seat processes can submit fabricated evidence for public task/hash and replace the501-owned socket;502forwarder accepts any501peer and could delete originals on forgedACK.",
+      "decision": "Architect must explicitly choose truthful shared-account evidence labels/trust assumptions forphase1 or a distinct service identity/authentication boundary. Do not treat matched public digest as proof of operator execution. No reviewer permission decision or silent scope expansion."
+    }
+  ],
+  "additional_council_lows": {
+    "L1": "Confirmed source: ordinary capturedRESULT collector runtime changed sets notice reason even without guard_source. Scope guard-specific reason to typed guard provenance.",
+    "L2": "Confirmed source: acknowledge unlinks.json then.reserve before directorysync. Crash after firstunlink leaves marker eligible for recovery under sameUUID but different interrupted bytes, conflicting with already acknowledged journal original. Repair durable ack state/order and recovery coordination.",
+    "L3": "Source supports fail-closed custody on leftover nlink2/temp; CLI catch can say mayhave-run even when reserve refused beforechild. Retain as CouncilLOW; no crash fixture executed.",
+    "L4": "Receiver timeout2seconds is perblockingoperation, not whole request. Single-thread receiver can remain occupied by a client progressing below per-readtimeout. Retain CouncilLOW absolute request/shutdown bound concern; no socket probe.",
+    "L5": "Confirmed reporterbuild digest omits importedforwarder/receiver/journal chain. Bind the claimed build scope accurately or include all executed source members.",
+    "L6": "Confirmed rodadmin profile discards stdout/stderr to/dev/null, including warning when runtime-refusal delivery fails. Provide agreed visible failure channel without running changedPython or exposingrawoutput."
+  },
+  "gate_status": "Original343backend/64browser/8handler plus focused50x2 remain genuine received passes with original hashes and clean snapshots. These do not refute new counterexamples. No rerun asked or started by reviewer.",
+  "limits": "Static review/counterexamples only. No tests, script import, browser, socket, serviceUID/ACL changes, providercall, install, merge or root operation. Await owner repairs and ArchitectM3 disposition in same case; later actual current-head qualification/review required."
+}
