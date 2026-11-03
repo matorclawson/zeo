@@ -1,0 +1,30 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "RasaHQ/rasa-community-resources",
+  "repo_id": 1332781797,
+  "pr": 174,
+  "head": "a33fc4f8a2fd117342c9515b48df6bceed30a825",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "id": "CRR174-LOCKED-ENVIRONMENTS-MISSING-01",
+      "severity": "HIGH",
+      "path": ".devcontainer/travel-factory/install.sh",
+      "line": 4,
+      "summary": "Both locked environment projects are absent from the committed workshop",
+      "known_by": "Compared supplied v25 file Git blob hashes with complete official PR recursive trees at 1bfae179 and a33fc4f8; neither tree contains the env directory. No candidate execution.",
+      "trigger": "A participant creates the new travel-factory Codespace or follows installation recovery.",
+      "failure": "Installer lines 4-5 run uv sync --locked --project \"$here/env\" and \"$here/env/builder\", but neither project directory nor its pyproject.toml/uv.lock is committed. Clean setup cannot install the Mantle or hosted-builder environments, so the documented workshop fails before the first agent. The supplied overlay contains all four files.",
+      "requested_fix": "Commit the exact supplied env/pyproject.toml, env/uv.lock, env/builder/pyproject.toml and env/builder/uv.lock, including force-add or scoped ignore adjustment if necessary. Keep locked sync and verify installation/path coverage from the committed tree, rather than a working tree with ignored files."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-03T04:15:09.932Z"
+}
