@@ -1,0 +1,590 @@
+diff --git a/docs/CREATIVE_CAPABILITY_INTEGRATION.md b/docs/CREATIVE_CAPABILITY_INTEGRATION.md
+index f46cfecc..b5c9581f 100644
+--- a/docs/CREATIVE_CAPABILITY_INTEGRATION.md
++++ b/docs/CREATIVE_CAPABILITY_INTEGRATION.md
+@@ -62,8 +62,8 @@ fallible, and frozen rendering introduces no authoring calls.
+ ## Pinned explanatory subject in the common comic path
+ 
+ DuckTyper imports the approved `ducktyper-visuals` source at
+-`a0ea91ab2ee6237c40a578c6d5ec2f1e06869365` into the existing
+-`@sa/episode-visuals` package. `VENDOR.lock` binds all 25 immutable files; the
++`d85d895eb4f75c5efb8e0bc86910338f5cc90116` into the existing
++`@sa/episode-visuals` package. `VENDOR.lock` binds all 36 immutable files; the
+ creative inventory checks their hashes before exposing this capability. Change
+ the upstream library and rematerialize to update it; never edit the imported
+ copy. ProfRod's separate V001 lock is not evidence of this runtime binding.
+@@ -101,6 +101,7 @@ The reconciled JSON control corrects the old core's prevention/rate wording;
+ the original control and failed drafts remain evidence. Controlled relationship
+ renders qualify only the engineering path, not a complete automatically authored
+ real-note companion. Source, editorial and visual acceptance remain separate.
++
+ # Existing world recipes in the shared comic path
+ 
+ The authoring inventory reports the actual `@sa/core` world recipes: their prop
+diff --git a/packages/episode-visuals/src/shared/relationship.test.tsx b/packages/episode-visuals/src/shared/relationship.test.tsx
+index 0d10b1da..9bdb9448 100644
+--- a/packages/episode-visuals/src/shared/relationship.test.tsx
++++ b/packages/episode-visuals/src/shared/relationship.test.tsx
+@@ -57,7 +57,7 @@ describe("pinned shared explanatory relationship adapters", () => {
+     const lock = readFileSync(new URL("VENDOR.lock", root), "utf8");
+     expect(lock).toContain(`commit ${SHARED_VISUALS_COMMIT}`);
+     const entries = [...lock.matchAll(/^([a-f0-9]{64}) {2}(.+)$/gm)];
+-    expect(entries).toHaveLength(25);
++    expect(entries).toHaveLength(36);
+     for (const [, digest, file] of entries)
+       expect(
+         createHash("sha256")
+diff --git a/packages/episode-visuals/src/shared/relationship.ts b/packages/episode-visuals/src/shared/relationship.ts
+index a2ee31c2..d2889c9f 100644
+--- a/packages/episode-visuals/src/shared/relationship.ts
++++ b/packages/episode-visuals/src/shared/relationship.ts
+@@ -13,7 +13,7 @@ import { themes } from "../vendor/ducktyper-visuals/core/theme";
+ import { nodeKinds } from "../vendor/ducktyper-visuals/diagram/shapes";
+ 
+ /** Immutable approved upstream source, never an edited consumer fork. */
+-export const SHARED_VISUALS_COMMIT = "a0ea91ab2ee6237c40a578c6d5ec2f1e06869365";
++export const SHARED_VISUALS_COMMIT = "d85d895eb4f75c5efb8e0bc86910338f5cc90116";
+ export const SHARED_VISUALS_LABEL_STACK = themes["profrod-board"].font.label;
+ const id = z
+   .string()
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/VENDOR.lock b/packages/episode-visuals/src/vendor/ducktyper-visuals/VENDOR.lock
+index 839fc638..330e4ffc 100644
+--- a/packages/episode-visuals/src/vendor/ducktyper-visuals/VENDOR.lock
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/VENDOR.lock
+@@ -1,6 +1,6 @@
+ # ducktyper-visuals, vendored. Do not edit these files here; change the library and materialize again.
+ source rodriveracom/ducktyper-visuals
+-commit a0ea91ab2ee6237c40a578c6d5ec2f1e06869365
++commit d85d895eb4f75c5efb8e0bc86910338f5cc90116
+ peer react ^19, zod ^3.25 || ^4 (imports zod/v4), katex ^0.17
+ d34d4212994558d9ff3d6acaf9a2e9448c3739785608552f5232eca878cceadc  builders/index.ts
+ b1b76365746fc016a97ed6a374c2b38cc28181ec18c2d2408afd9a4f3ace9597  catalog/agents.ts
+@@ -16,14 +16,25 @@ defff9bd8a2515e065ae7881ee25ea7b11e8ffd4d06ef831d7fa45f58462f13a  components/Dia
+ 9f39b74a171382fbee46177bb2ec71e6ac4aa4a275c22f8f4fb6b2954c8dc171  components/Equation.tsx
+ b06458956c1edc17a91b9f978c883f699e702b6bcf6ebe369a30a1467ee6e866  components/Plane.tsx
+ c5e8b3ab63e442b1f3579017416bb27a7c44c23fa8a52442141452d5ffe89383  components/TensorGrid.tsx
+-6a955fbb0d496e3dcf8b39d06a94129bcd3da62f76eb1a6b0613bb13ea19abc8  components/Visual.tsx
++e1b2522774b029098ba402eb7a08d04855b683ca94eaf88437e03fcbd2d51187  components/Visual.tsx
+ 4f2a7d3a0afc7e737b22a4775fda40f5bf5897b0454d305e01a76be6bca258d8  components/svg.tsx
+ 17198600c7951010c74e067bbaac3e53c7942c9337c829ef297d7f0bb3249c42  core/clock.ts
+ 7e41c85395d27c5a25e6046d22c3c6dfe6dabcf8f345867d5cc821bbbb0896e5  core/numbers.ts
+ 12163df43d45c4dc92f5c2716bb2145b2b76c6c484a1b18fdadf2b441fcfdd49  core/theme.ts
+ 82a031bae92dc8388c69823c5faee38cc723f10ee7c01d1f82dd5553328be081  core/tween.ts
+ e0ad7af47cdb3fec1a5e5fa90a900c6d958e2c1472443a4e85f0eba3ca2d959a  diagram/geometry.ts
+-8fd16a06ec5a6750618779e4e4b76a3c6c7c568a3ad7dea8baa471ee821b28dd  diagram/layout.ts
++b33128472c257c1a25066214666a90dd3dea499b3093da25bb2015e6039847fc  diagram/layout.ts
+ 541d340a4e35499dba82fe609e9f3f00ad5b09b9f10a6ac51e319e6d09a67146  diagram/shapes.ts
+-29c9ddac9dbb32b8d311a8c0339bbc3a5e6d7dea9cf9e643c496dfdc73ca0202  index.ts
+-8414be99b12bcc8208c1e10a742b5158006b19110dfc5971fbca85afb2a657c8  schema/index.ts
++557f9b53cff96e01282c8daa248301fed955f072a0e24c8ef59aff4b26be5b65  index.ts
++d9576e8235ba384a8ab7c3c69c509afd363cc318c34273768867563cf40978f8  ingredients/autodiff.ts
++cf101d09ac4b2aa4ebb90ce23df994e6ea298d8eeab2948a9862b9c8ae22df35  ingredients/capabilities.ts
++6ff0727adc911c671faf72227aff83d523ec4894b32a7f6781690bf8afef6439  ingredients/index.ts
++9f5690c6ea21d3fbe5a9139cd5365e51605cbf21bbd79c9282310118b5c58f39  ingredients/math.ts
++2a34452f0b67ebb5fef61dfc1bf21b3c3936d76fb23bcc8a5ec4ad8b01553fd8  ingredients/network.ts
++6efb538e735dcf1984fe381d3f7c86b5e617f872c803c32985bd69a6785849bb  ingredients/recipes.ts
++9d1b9ef3ec5c9f838f5016ee28bd7022654554caa30ded4c1ce136ea7a804538  ingredients/surface.ts
++73adba6cf742b94becfd89d8e4505deb709922bfbc9b468c9bbd5a5de212daf7  ingredients/tensor.ts
++73b565c34471c4b147f6c6b579d39f9d5bb1012a18025e4b438d1efd8231bdfb  responsive/ResponsiveVisual.tsx
++d45f1a5644cbb19a26af92ea3af3e91d5aa317baadfb5330f39b89f2db49e89a  responsive/index.ts
++7340c69c09fb7f62fcddb7c15faf7aa991d23d30ea8ba50c711cd4b1c283a807  responsive/layout.ts
++882ac773f2ff65ffe08deb3feed5a720b5ffd26efbf22b41ef28aad30666450d  schema/index.ts
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/components/Visual.tsx b/packages/episode-visuals/src/vendor/ducktyper-visuals/components/Visual.tsx
+index e108d237..b2889d37 100644
+--- a/packages/episode-visuals/src/vendor/ducktyper-visuals/components/Visual.tsx
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/components/Visual.tsx
+@@ -5,8 +5,8 @@
+  */
+ import type { CSSProperties } from 'react';
+ import { clampStep, clamp01 } from '../core/clock';
+-import { color, textColor, type Theme } from '../core/theme';
+-import type { Visual as VisualData } from '../schema';
++import { textColor, type Theme } from '../core/theme';
++import type { Step, Visual as VisualData } from '../schema';
+ import { Blocks } from './Blocks';
+ import { Chart } from './Chart';
+ import { Diagram } from './Diagram';
+@@ -37,7 +37,10 @@ export function StepEquation({ visual, step, progress, theme, size }: VisualProp
+   const tex = cur.eq?.tex ?? visual.equation?.tex;
+   if (!tex) return null;
+   // Terms stay revealed once shown: `show` accumulates over the steps.
+-  const upTo = (n: number) => visual.steps.slice(0, n + 1).some(x => x.eq?.show) ? [...new Set(visual.steps.slice(0, n + 1).flatMap(x => x.eq?.show ?? []))] : undefined;
++  const upTo = (n: number) => {
++    const seen: readonly Step[] = visual.steps.slice(0, n + 1);
++    return seen.some((x: Step) => x.eq?.show) ? [...new Set(seen.flatMap((x: Step) => x.eq?.show ?? []))] : undefined;
++  };
+   return <Equation tex={tex} terms={visual.equation?.terms} show={upTo(s)} shown={s > 0 ? upTo(s - 1) ?? [] : []} focus={cur.eq?.focus} progress={progress} theme={theme} size={size} />;
+ }
+ 
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/diagram/layout.ts b/packages/episode-visuals/src/vendor/ducktyper-visuals/diagram/layout.ts
+index f453a414..0c236010 100644
+--- a/packages/episode-visuals/src/vendor/ducktyper-visuals/diagram/layout.ts
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/diagram/layout.ts
+@@ -46,8 +46,8 @@ export function layoutDiagram<N extends LayoutNode>(input: N[], width: number, h
+   const cols = cluster(input.map(n => n.x)), rows = cluster(input.map(n => n.y));
+   const col = (n: LayoutNode) => cols.findIndex(g => g.includes(n.x));
+   const row = (n: LayoutNode) => rows.findIndex(g => g.includes(n.y));
+-  const widths = cols.map((_, i) => Math.max(...nodes.filter((n, k) => col(input[k]) === i).map(n => n.w)));
+-  const heights = rows.map((_, i) => Math.max(...nodes.filter((n, k) => row(input[k]) === i).map(n => n.h)) + 70);
++  const widths = cols.map((_, i) => Math.max(...nodes.filter((_n, k) => col(input[k]) === i).map(n => n.w)));
++  const heights = rows.map((_, i) => Math.max(...nodes.filter((_n, k) => row(input[k]) === i).map(n => n.h)) + 70);
+   const pad = 70, gap = 150;
+   width = Math.max(width, widths.reduce((a, b) => a + b, 0) + gap * (cols.length - 1) + 2 * pad);
+   height = Math.max(height, heights.reduce((a, b) => a + b, 0) + 100 * (rows.length - 1) + 2 * pad);
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/index.ts b/packages/episode-visuals/src/vendor/ducktyper-visuals/index.ts
+index ca9369e4..4362ef79 100644
+--- a/packages/episode-visuals/src/vendor/ducktyper-visuals/index.ts
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/index.ts
+@@ -22,3 +22,7 @@ export { layoutDiagram, layoutGroups, placeDiagramLabel, diagramFrame, connector
+ export * from './clocks';
+ export * as build from './builders';
+ export { agents, calculus, catalog, linearAlgebra, probability, probability2 } from './catalog';
++
++export * as ingredients from "./ingredients";
++
++export * from "./responsive";
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/ingredients/autodiff.ts b/packages/episode-visuals/src/vendor/ducktyper-visuals/ingredients/autodiff.ts
+new file mode 100644
+index 00000000..5a9f5f8e
+--- /dev/null
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/ingredients/autodiff.ts
+@@ -0,0 +1,23 @@
++import {z} from 'zod/v4';import {visualSchema,type DiagramVisual} from '../schema';
++const id=z.string().regex(/^[a-z][a-z0-9-]*$/);
++const Pair=z.tuple([id,id]) as unknown as z.ZodType<[string,string]>;
++export const ComputationSchema=z.object({nodes:z.array(z.discriminatedUnion('op',[
++ z.object({id,op:z.literal('input'),value:z.number().refine(Number.isFinite)}).strict(),
++ z.object({id,op:z.enum(['add','multiply']),inputs:Pair}).strict(),
++ z.object({id,op:z.literal('tanh'),input:id}).strict(),
++])).min(2).max(16),output:id}).strict();
++export function computationIngredient(raw:z.infer<typeof ComputationSchema>){
++ const spec=ComputationSchema.parse(raw),values:Record<string,number>={},gradients:Record<string,number>={},depth:Record<string,number>={},edges:{from:string;to:string}[]=[];
++ const get=(id:string)=>{if(!Object.hasOwn(values,id))throw Error('MISSING_OR_FORWARD_INPUT');return values[id];};
++ for(const n of spec.nodes){if(Object.hasOwn(values,n.id))throw Error('DUPLICATE_NODE');
++ const inputs=n.op==='input'?[]:n.op==='tanh'?[n.input]:n.inputs;
++ const v=n.op==='input'?n.value:n.op==='tanh'?Math.tanh(get(n.input)):n.op==='add'?get(n.inputs[0])+get(n.inputs[1]):get(n.inputs[0])*get(n.inputs[1]);
++ if(!Number.isFinite(v))throw Error('COMPUTATION_OVERFLOW');values[n.id]=v;gradients[n.id]=0;depth[n.id]=inputs.length?Math.max(...inputs.map(i=>depth[i]))+1:0;inputs.forEach(i=>edges.push({from:i,to:n.id}));}
++ get(spec.output);gradients[spec.output]=1;
++ for(const n of [...spec.nodes].reverse()){const g=gradients[n.id];if(n.op==='tanh')gradients[n.input]+=g*(1-values[n.id]**2);else if(n.op==='add'||n.op==='multiply'){gradients[n.inputs[0]]+=g*(n.op==='add'?1:values[n.inputs[1]]);gradients[n.inputs[1]]+=g*(n.op==='add'?1:values[n.inputs[0]]);}}
++ if(Object.values(gradients).some(v=>!Number.isFinite(v)))throw Error('GRADIENT_OVERFLOW');
++ const lanes:Record<number,number>={};const nodes=spec.nodes.map(n=>{const d=depth[n.id],lane=lanes[d]??0;lanes[d]=lane+1;return {id:n.id,label:`${n.id}: ${n.op}`,x:d*300,y:lane*200};});
++ const stamp=(v:Record<string,number>)=>Object.fromEntries(Object.entries(v).map(([k,x])=>[k,Number(x.toPrecision(4)).toString().replace('-','−')]));
++ const visual=visualSchema.parse({id:'computation-ingredient',title:'Forward values and backward sensitivities',subject:'deep-learning',source:'Scalar forward evaluation and reverse-mode differentiation of the supplied DAG.',alt:'The same computation displays values first, then derivatives of the selected output.',kind:'diagram',spec:{nodes,edges,camera:false},steps:[{title:'Compute forward',caption:'Each operation computes its value from its inputs.',states:stamp(values),wide:true},{title:'Accumulate sensitivities backward',caption:`Each stamp is the derivative of ${spec.output} with respect to that node.`,states:stamp(gradients),wide:true}]}) as DiagramVisual;
++ return {visual,values,gradients,output:spec.output};
++}
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/ingredients/capabilities.ts b/packages/episode-visuals/src/vendor/ducktyper-visuals/ingredients/capabilities.ts
+new file mode 100644
+index 00000000..c59b9093
+--- /dev/null
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/ingredients/capabilities.ts
+@@ -0,0 +1,17 @@
++/** Status names describe implementation, never visual approval. Discovery shares real API names. */
++export const ingredientCapabilities = {
++ version:'teaching-ingredients/1',
++ lifecycle:'development-candidate',
++ families:[
++  {id:'linear-algebra',apis:['multiply','transpose','matrixProductIngredient'],existing:['plane','vector','linear-map','determinant','eigenvectors'],missing:['general-svd-construction','rank-null-space-experiments']},
++  {id:'tensors',apis:['validateTensor','broadcastAdd','contract','sliceTensor','tensorIngredient'],existing:['tensor-grid','cell-anchors','named-axis-broadcasting','explicit-axis-contraction','slice-views'],missing:['high-dimensional-display']},
++  {id:'probability',apis:['distribution','condition','conditionalIngredient'],existing:['joint-marginal','distributions','sampling'],missing:['responsive-posterior-comparison','mixture-decomposition']},
++  {id:'neural-architectures',apis:['NetworkSchema','networkIngredient'],existing:['input','linear','relu','residual-add','concat','shape-labelled-edges'],missing:['convolution-shapes','shared-weight-identities','attention-dataflow','vector-jacobian-network-propagation']},
++  {id:'learning-dynamics',apis:['ComputationSchema','computationIngredient'],existing:['scalar-forward-evaluation','scalar-reverse-mode','shared-path-gradient-accumulation'],missing:['tensor-autodiff','network-gradient-overlay']},
++  {id:'optimisation',apis:['quadraticDescent','descentIngredient'],existing:['computed-update-trajectory'],missing:['shared-contour-trajectory-layout','optimizer-comparisons']},
++  {id:'evaluation',apis:['binaryEvaluation','confusionIngredient'],existing:['confusion-counts','brier-score'],missing:['calibration-recipe','interval-ensemble-recipe']},
++  {id:'information-theory',apis:['information','stableSoftmax','informationIngredient'],existing:['entropy','cross-entropy','kl','log-sum-exp'],missing:['responsive-coding-length-layout','mass-transfer-visual']},
++ ],
++ interaction:{apis:['finalSurface','projectSurface','requireSurfaceAnchor'],status:'final-frame-point-targets',missing:['animated-anchor-trajectories','exact-glyph-protection','grip-affordances','cast-composition']},
++ collection:{status:'not-authored',missing:['approved-collectible-treatment','cross-card-variety-review']},
++} as const;
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/ingredients/index.ts b/packages/episode-visuals/src/vendor/ducktyper-visuals/ingredients/index.ts
+new file mode 100644
+index 00000000..a0886de5
+--- /dev/null
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/ingredients/index.ts
+@@ -0,0 +1,7 @@
++export * from './math';
++export * from './network';
++export * from "./surface";
++export * from "./recipes";
++export * from "./capabilities";
++export * from './tensor';
++export * from './autodiff';
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/ingredients/math.ts b/packages/episode-visuals/src/vendor/ducktyper-visuals/ingredients/math.ts
+new file mode 100644
+index 00000000..f2852a23
+--- /dev/null
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/ingredients/math.ts
+@@ -0,0 +1,45 @@
++/** Small, deterministic numerical ingredients. Full-precision results are retained;
++ * presentation rounding belongs at the drawing boundary. No model or random data. */
++export type Matrix = number[][];
++export function matrixShape(a: Matrix): [number, number] {
++  if (!a.length || !a[0].length || a.some(r => r.length !== a[0].length || r.some(v => !Number.isFinite(v)))) throw Error('INVALID_MATRIX');
++  return [a.length,a[0].length];
++}
++export function multiply(a: Matrix,b: Matrix): Matrix {
++  const [m,k]=matrixShape(a),[l,n]=matrixShape(b);if(k!==l)throw Error('CONTRACTION_DIMENSION_MISMATCH');
++  const out=Array.from({length:m},(_,i)=>Array.from({length:n},(_,j)=>a[i].reduce((s,v,t)=>s+v*b[t][j],0)));
++  matrixShape(out);return out;
++}
++export function transpose(a: Matrix): Matrix {const [m,n]=matrixShape(a);return Array.from({length:n},(_,j)=>Array.from({length:m},(_,i)=>a[i][j]));}
++export function distribution(p: number[]): number[] {
++  if(!p.length || p.some(v=>!Number.isFinite(v)||v<0) || Math.abs(p.reduce((a,b)=>a+b,0)-1)>1e-10)throw Error('INVALID_DISTRIBUTION');return [...p];
++}
++export function condition(joint: Matrix,column: number) {
++  const [rows,cols]=matrixShape(joint);distribution(joint.flat());
++  if(!Number.isInteger(column)||column<0||column>=cols)throw Error('INVALID_EVENT');
++  const marginal=Array.from({length:cols},(_,j)=>joint.reduce((s,row)=>s+row[j],0));
++  if(marginal[column]===0)throw Error('ZERO_PROBABILITY_EVENT');
++  return {marginal,eventProbability:marginal[column],posterior:Array.from({length:rows},(_,i)=>joint[i][column]/marginal[column])};
++}
++export function information(p: number[],q: number[]) {
++  distribution(p);distribution(q);if(p.length!==q.length)throw Error('SUPPORT_MISMATCH');
++  const entropy=-p.reduce((s,x)=>s+(x===0?0:x*Math.log(x)),0);
++  const crossEntropy=-p.reduce((s,x,i)=>s+(x===0?0:x*Math.log(q[i])),0);
++  return {units:'nats' as const,entropy,crossEntropy,kl:crossEntropy-entropy};
++}
++export function stableSoftmax(logits: number[]) {
++  if(!logits.length||logits.some(v=>!Number.isFinite(v)))throw Error('INVALID_LOGITS');
++  const maximum=Math.max(...logits),weights=logits.map(x=>Math.exp(x-maximum)),sum=weights.reduce((a,b)=>a+b,0);
++  return {probabilities:weights.map(x=>x/sum),logSumExp:maximum+Math.log(sum)};
++}
++export function binaryEvaluation(scores:number[],labels:number[],threshold:number) {
++  if(!scores.length||scores.length!==labels.length||!Number.isFinite(threshold)||scores.some(x=>!Number.isFinite(x)||x<0||x>1)||labels.some(x=>x!==0&&x!==1))throw Error('INVALID_BINARY_SAMPLE');
++  let tp=0,fp=0,tn=0,fn=0;
++  scores.forEach((s,i)=>{if(s>=threshold){if(labels[i])tp++;else fp++;}else if(labels[i])fn++;else tn++;});
++  return {tp,fp,tn,fn,accuracy:(tp+tn)/scores.length,precision:tp+fp?tp/(tp+fp):null,recall:tp+fn?tp/(tp+fn):null,brier:scores.reduce((s,x,i)=>s+(x-labels[i])**2,0)/scores.length};
++}
++export function quadraticDescent(curvature:[number,number],start:[number,number],rate:number,steps:number) {
++  if([...curvature,...start,rate].some(x=>!Number.isFinite(x))||curvature.some(x=>x<=0)||rate<=0||!Number.isInteger(steps)||steps<1||steps>100)throw Error('INVALID_DESCENT');
++  const path=[{point:[...start] as [number,number],loss:(curvature[0]*start[0]**2+curvature[1]*start[1]**2)/2}];
++  for(let i=0;i<steps;i++){const last=path.at(-1)!.point;const point=last.map((x,j)=>x-rate*curvature[j]*x) as [number,number];const loss=(curvature[0]*point[0]**2+curvature[1]*point[1]**2)/2;if(!Number.isFinite(loss))throw Error('DESCENT_OVERFLOW');path.push({point,loss});}return path;
++}
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/ingredients/network.ts b/packages/episode-visuals/src/vendor/ducktyper-visuals/ingredients/network.ts
+new file mode 100644
+index 00000000..b94e7d91
+--- /dev/null
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/ingredients/network.ts
+@@ -0,0 +1,34 @@
++import {z} from 'zod/v4';
++import {visualSchema,type DiagramVisual} from '../schema';
++const id=z.string().regex(/^[a-z][a-z0-9-]*$/);
++const shape=z.array(z.number().int().positive().max(1000000)).min(1).max(5);
++const common={id,label:z.string().min(1).max(40)};
++export const NetworkSchema=z.object({id,title:z.string().min(1).max(64),nodes:z.array(z.discriminatedUnion('op',[
++ z.object({...common,op:z.literal('input'),shape}).strict(),
++ z.object({...common,op:z.literal('linear'),input:id,features:z.number().int().positive().max(1000000)}).strict(),
++ z.object({...common,op:z.literal('relu'),input:id}).strict(),
++ z.object({...common,op:z.literal('add'),inputs:(z.tuple([id,id]) as unknown as z.ZodType<[string,string]>)}).strict(),
++ z.object({...common,op:z.literal('concat'),inputs:(z.tuple([id,id]) as unknown as z.ZodType<[string,string]>),axis:z.number().int().nonnegative()}).strict(),
++])).min(2).max(16)}).strict();
++export type Network = z.infer<typeof NetworkSchema>;
++/** Topologically ordered typed DAG. Residual branches are checked, never inferred from drawing positions. */
++export function networkIngredient(raw:Network) {
++ const spec=NetworkSchema.parse(raw),shapes=new Map<string,number[]>(),depth=new Map<string,number>(),edges:{from:string;to:string;label:string}[]=[];
++ for(const node of spec.nodes){
++  if(shapes.has(node.id))throw Error('DUPLICATE_NODE: '+node.id);
++  const inputs=node.op==='input'?[]:'inputs' in node?node.inputs:[node.input];
++  const operands=inputs.map(key=>{const value=shapes.get(key);if(!value)throw Error('MISSING_OR_FORWARD_INPUT: '+key);return value;});
++  let out:number[];
++  if(node.op==='input')out=[...node.shape];
++  else if(node.op==='linear')out=[...operands[0].slice(0,-1),node.features];
++  else if(node.op==='relu')out=[...operands[0]];
++  else if(node.op==='add'){if(JSON.stringify(operands[0])!==JSON.stringify(operands[1]))throw Error('RESIDUAL_SHAPE_MISMATCH');out=[...operands[0]];}
++  else {const [a,b]=operands;if(node.axis>=a.length||a.length!==b.length||a.some((v,i)=>i!==node.axis&&v!==b[i]))throw Error('CONCAT_SHAPE_MISMATCH');out=[...a];out[node.axis]+=b[node.axis];}
++  const d=inputs.length?Math.max(...inputs.map(key=>depth.get(key)!))+1:0;depth.set(node.id,d);shapes.set(node.id,out);
++  inputs.forEach((input,i)=>edges.push({from:input,to:node.id,label:operands[i].join('×')}));
++ }
++ const lanes=new Map<number,number>();
++ const nodes=spec.nodes.map(n=>{const d=depth.get(n.id)!,lane=lanes.get(d)??0;lanes.set(d,lane+1);return {id:n.id,label:n.label,x:d*300,y:lane*200};});
++ const visual=visualSchema.parse({id:spec.id,title:spec.title,subject:'deep-learning',source:'Computed by networkIngredient: topological shape propagation; no trained weights implied.',alt:spec.title,kind:'diagram',spec:{nodes,edges,camera:false},steps:[{title:spec.title,caption:'Connections carry tensor shapes; operations determine the output dimensions.',wide:true}]}) as DiagramVisual;
++ return {visual,shapes:Object.fromEntries(shapes),operations:spec.nodes};
++}
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/ingredients/recipes.ts b/packages/episode-visuals/src/vendor/ducktyper-visuals/ingredients/recipes.ts
+new file mode 100644
+index 00000000..dd1d3729
+--- /dev/null
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/ingredients/recipes.ts
+@@ -0,0 +1,39 @@
++import {visualSchema,type TensorVisual,type BlocksVisual,type ChartVisual} from '../schema';
++import {multiply,matrixShape,condition,quadraticDescent,type Matrix} from './math';
++const values=(a:Matrix)=>a.map(r=>r.map(v=>{const s=Number(v.toPrecision(4)).toString().replace('-', '−');if(s.length>7)throw Error('VALUE_NEEDS_SCIENTIFIC_LAYOUT');return s;}));
++/** Full precision computed values plus a schema-native drawing. No authored output values. */
++export function matrixProductIngredient(a:Matrix,b:Matrix){
++ const [m,k]=matrixShape(a),[,n]=matrixShape(b),result=multiply(a,b);
++ const visual=visualSchema.parse({id:'matrix-product-ingredient',title:'Matrix product',subject:'linear-algebra',source:'Computed by multiply from supplied input matrices; displayed values rounded to four significant figures.',alt:'Rows of A contract with columns of B to form C.',kind:'tensor',spec:{blocks:[{id:'a',label:'A',rows:m,cols:k},{id:'b',label:'B',rows:k,cols:n},{id:'c',label:'AB',rows:m,cols:n}]},steps:[{title:'Contract matching dimensions',caption:`${m}×${k} times ${k}×${n} produces ${m}×${n}.`,layout:['a','·','b','=','c'],cells:{a:values(a),b:values(b),c:values(result)}}]}) as TensorVisual;
++ return {visual,result,inputShapes:[[m,k],[k,n]],outputShape:[m,n]};
++}
++export function conditionalIngredient(joint:Matrix,column:number){
++ const result=condition(joint,column),[rows,cols]=matrixShape(joint);
++ if(rows>8||cols>8)throw Error('CONDITIONAL_GRID_TOO_DENSE');
++ // Columns have marginal width; rows inside each column have conditional height.
++ let x=100;const marks:{id:string;type:'rect';x:number;y:number;w:number;h:number;role:'s0'|'s1';label:string;opacity:number}[]=[];
++ for(let c=0;c<cols;c++){const w=1400*result.marginal[c];let y=100;if(w>0)for(let r=0;r<rows;r++){const h=700*joint[r][c]/result.marginal[c];if(h>0)marks.push({id:`cell-${r}-${c}`,type:'rect',x,y,w,h,role:r%2?'s1':'s0',label:`${r},${c}`,opacity:c===column?.65:.2});y+=h;}x+=w;}
++ const visual=visualSchema.parse({id:'conditional-ingredient',title:'Condition on an event',subject:'probability',source:'Computed from a normalized joint probability table; area is probability.',alt:'The highlighted column is the conditioning event.',kind:'blocks',spec:{},steps:[{title:'The selected column becomes the new whole',caption:`Event probability ${result.eventProbability.toPrecision(3)}; conditional probabilities sum to one.`,marks},{title:'Renormalize inside the selected event',caption:'The selected event fills the same frame; each area is now a conditional probability.',marks:result.posterior.reduce((acc,probability,r)=>{const y=100+700*result.posterior.slice(0,r).reduce((a,b)=>a+b,0);if(probability>0)acc.push({id:`cell-${r}-${column}`,type:'rect',x:100,y,w:1400,h:700*probability,role:r%2?'s1':'s0',label:`${r},${column}`,opacity:.65});return acc;},[] as typeof marks)}]}) as BlocksVisual;
++ return {visual,...result};
++}
++export function descentIngredient(curvature:[number,number],start:[number,number],rate:number,steps:number){
++ const trajectory=quadraticDescent(curvature,start,rate,steps),max=Math.max(...trajectory.map(p=>p.loss));
++ const visual=visualSchema.parse({id:'descent-ingredient',title:'Gradient descent',subject:'calculus',source:'Computed iterations on f(x,y)=(a x²+b y²)/2; no interpolated measurements.',alt:'Loss at every computed update.',kind:'chart',spec:{x:{range:[0,steps],label:'update'},y:{range:[0,Math.max(max*1.1,1)],label:'loss'}},steps:[{title:'Follow the computed updates',caption:`Learning rate ${rate}; ${steps} updates on the same quadratic.`,marks:[{id:'loss',type:'curve',points:trajectory.map((p,i)=>[i,p.loss]),role:'s0'}]}]}) as ChartVisual;
++ return {visual,trajectory};
++}
++
++import {binaryEvaluation,information,distribution} from './math';
++export function confusionIngredient(scores:number[],labels:number[],threshold:number){
++ const metrics=binaryEvaluation(scores,labels,threshold),grid=[[metrics.tn,metrics.fp],[metrics.fn,metrics.tp]];
++ const visual=visualSchema.parse({id:'confusion-ingredient',title:'Which predictions were wrong?',subject:'probability',source:'Computed binary predictions using score >= threshold. Rows are truth; columns are predictions.',alt:'A confusion matrix with explicit true and predicted labels.',kind:'tensor',spec:{blocks:[{id:'counts',label:'Counts',rows:2,cols:2,rowLabels:['true 0','true 1'],colLabels:['pred 0','pred 1']}]},steps:[{title:`Threshold ${threshold}`,caption:`${scores.length} examples; accuracy ${(metrics.accuracy*100).toFixed(1)}%.`,layout:['counts'],cells:{counts:grid.map(row=>row.map(String))}}]}) as TensorVisual;
++ return {visual,metrics};
++}
++export function informationIngredient(p:number[],q:number[]){
++ distribution(p);distribution(q);const metrics=information(p,q);
++ if(!Number.isFinite(metrics.crossEntropy))throw Error('INFINITE_CODE_LENGTH_NEEDS_EXPLICIT_LAYOUT');
++ if(p.length>8)throw Error('CODE_LENGTH_SUPPORT_TOO_DENSE');
++ const lengths=q.map((v,i)=>p[i]===0?0:-Math.log(v)),maximum=Math.max(1,...lengths);let x=100;
++ const marks=p.flatMap((mass,i)=>{const w=1400*mass,h=650*lengths[i]/maximum;const mark={id:`code-${i}`,type:'rect' as const,x,y:800-h,w,h,role:i%2?'s1' as const:'s0' as const,label:`${i}: ${lengths[i].toFixed(2)}`};x+=w;return w>0&&h>0?[mark]:[];});
++ const visual=visualSchema.parse({id:'information-ingredient',title:'Probability times surprise',subject:'probability',source:'Width p(i), height -ln q(i); rectangle areas share one scale. Nats, not bits.',alt:'The total rectangle area represents cross-entropy.',kind:'blocks',spec:{},steps:[{title:'Average the code lengths',caption:`Cross-entropy ${metrics.crossEntropy.toFixed(3)} nats. Width is p; height is −ln q.`,marks}]}) as BlocksVisual;
++ return {visual,metrics,lengths};
++}
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/ingredients/surface.ts b/packages/episode-visuals/src/vendor/ducktyper-visuals/ingredients/surface.ts
+new file mode 100644
+index 00000000..39bd9170
+--- /dev/null
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/ingredients/surface.ts
+@@ -0,0 +1,60 @@
++/** Semantic anchors at FINAL frames, derived from the same geometry as painters.
++ * These are pointing targets, not grip permission or hand-contact certificates.
++ * Label envelopes remain conservatively protected by the whole drawing until measured. */
++import {visualSchema,type Visual} from '../schema';
++import {tensorLayout} from '../components/TensorGrid';
++import {planeGeometry} from '../components/Plane';
++import {chartGeometry} from '../components/Chart';
++import {diagramGeometry,view,visibleIn} from '../diagram/geometry';
++export interface SurfaceAnchor {id:string;x:number;y:number;semantic:string; visible:boolean;}
++export interface SurfaceRect {x:number;y:number;w:number;h:number;}
++export function finalSurface(raw:Visual,step:number) {
++ const visual=visualSchema.parse(raw);
++ if(!Number.isInteger(step)||step<0||step>=visual.steps.length)throw Error('SURFACE_STEP_OUT_OF_RANGE');
++ const anchors:SurfaceAnchor[]=[];
++ const add=(id:string,x:number,y:number,semantic:string,visible=true)=>{
++  if(!Number.isFinite(x)||!Number.isFinite(y)||anchors.some(a=>a.id===id))throw Error('INVALID_SURFACE_ANCHOR');
++  anchors.push({id,x,y,semantic,visible:visible&&x>=0&&x<=1600&&y>=0&&y<=900});
++ };
++ if(visual.kind==='tensor'){
++  const current=visual.steps[step],layout=tensorLayout(visual.spec,current);
++  for(const [id,b] of layout.blocks){
++   add('block:'+id,b.x+b.block.cols*b.cell/2,b.y+b.block.rows*b.cell/2,'matrix');
++   current.cells[id].forEach((row,r)=>row.forEach((value,c)=>{if(value!=='')add(`cell:${id}:${r}:${c}`,b.x+(c+.5)*b.cell,b.y+(r+.5)*b.cell,'cell');}));
++  }
++ }else if(visual.kind==='diagram'){
++  const g=diagramGeometry(visual),box=g.frames[step]??g.whole,t=view(box);
++  for(const n of g.nodes)add('node:'+n.id,n.x*t.k+t.tx,n.y*t.k+t.ty,'node',visibleIn(g.frames[step],n.x-n.w/2,n.y-n.h/2,n.x+n.w/2,n.y+n.h/2)===1);
++ }else if(visual.kind==='plane'){
++  const g=planeGeometry(visual.spec),current=visual.steps[step],m=current.matrix??[[1,0],[0,1]];
++  for(const mark of current.marks){
++   if(!('to' in mark))continue;
++   const p=mark.to;const xy='transform' in mark&&mark.transform?[m[0][0]*p[0]+m[0][1]*p[1],m[1][0]*p[0]+m[1][1]*p[1]]:p;
++   const [x,y]=g.toPx(xy);add('mark:'+mark.id,x,y,mark.type,x>=g.box.left&&x<=g.box.right&&y>=g.box.top&&y<=g.box.bottom);
++  }
++ }else if(visual.kind==='chart'){
++  const g=chartGeometry(visual.spec);
++  for(const mark of visual.steps[step].marks){
++   if('to' in mark){const [x,y]=g.toPx(mark.to);add('mark:'+mark.id,x,y,mark.type,x>=g.left&&x<=g.right&&y>=g.top&&y<=g.bottom);}
++   if(mark.type==='bars')mark.xs.forEach((v,i)=>{const [x,y]=g.toPx([v,mark.ys[i]]);add(`bar:${mark.id}:${i}`,x,y,'bar-value',x>=g.left&&x<=g.right&&y>=g.top&&y<=g.bottom);});
++  }
++ }else{
++  for(const mark of visual.steps[step].marks){
++   if(mark.type==='rect')add('mark:'+mark.id,mark.x+mark.w/2,mark.y+mark.h/2,'area');
++   else if('to' in mark)add('mark:'+mark.id,mark.to[0],mark.to[1],mark.type);
++  }
++ }
++ return {version:'visual-surface/1' as const,visualId:visual.id,step,progress:1 as const,coordinateSpace:{width:1600,height:900},anchors,
++  protectedRegions:[{id:'drawing',bounds:{x:0,y:0,w:1600,h:900},reason:'unmeasured-labels-and-essential-marks'}],
++  capabilities:{pointing:true,gripping:false,animatedContacts:false},
++  coverage:'Final-frame selected semantic points only. Whole drawing protection; not exact glyph envelopes.'};
++}
++export function projectSurface(surface:ReturnType<typeof finalSurface>,bounds:SurfaceRect) {
++ if(![...Object.values(bounds),bounds.x+bounds.w,bounds.y+bounds.h].every(Number.isFinite)||bounds.w<=0||bounds.h<=0)throw Error('INVALID_SURFACE_VIEWPORT');
++ const scale=Math.min(bounds.w/1600,bounds.h/900),x=bounds.x+(bounds.w-1600*scale)/2,y=bounds.y+(bounds.h-900*scale)/2;
++ if(![scale,x,y].every(Number.isFinite)||scale<=0)throw Error('INVALID_SURFACE_PROJECTION');
++ const projected={...surface,coordinateSpace:{width:bounds.w,height:bounds.h},transform:{x,y,scale},anchors:surface.anchors.map(a=>({...a,x:x+a.x*scale,y:y+a.y*scale})),protectedRegions:surface.protectedRegions.map(r=>({...r,bounds:{x:x+r.bounds.x*scale,y:y+r.bounds.y*scale,w:r.bounds.w*scale,h:r.bounds.h*scale}}))};
++ if(projected.anchors.some(a=>![a.x,a.y].every(Number.isFinite))||projected.protectedRegions.some(r=>![r.bounds.x,r.bounds.y,r.bounds.w,r.bounds.h,r.bounds.x+r.bounds.w,r.bounds.y+r.bounds.h].every(Number.isFinite)||r.bounds.w<=0||r.bounds.h<=0))throw Error('INVALID_SURFACE_PROJECTION');
++ return projected;
++}
++export function requireSurfaceAnchor(surface:{anchors:SurfaceAnchor[]},id:string){const anchor=surface.anchors.find(a=>a.id===id);if(!anchor)throw Error('UNKNOWN_VISUAL_ANCHOR: '+id);if(!anchor.visible)throw Error('HIDDEN_VISUAL_ANCHOR: '+id);return anchor;}
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/ingredients/tensor.ts b/packages/episode-visuals/src/vendor/ducktyper-visuals/ingredients/tensor.ts
+new file mode 100644
+index 00000000..f88cd5ad
+--- /dev/null
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/ingredients/tensor.ts
+@@ -0,0 +1,34 @@
++import {visualSchema,type TensorVisual} from '../schema';
++export interface NamedTensor {axes:string[];shape:number[];values:number[];}
++export function validateTensor(t:NamedTensor){
++ if(t.axes.length!==t.shape.length||new Set(t.axes).size!==t.axes.length||t.axes.some(x=>!/^[a-z][a-z0-9-]*$/.test(x))||t.shape.some(x=>!Number.isSafeInteger(x)||x<1)||t.shape.reduce((a,b)=>a*b,1)>100000||t.values.length!==t.shape.reduce((a,b)=>a*b,1)||t.values.some(x=>!Number.isFinite(x)))throw Error('INVALID_NAMED_TENSOR');return t;
++}
++const positions=(shape:number[])=>Array.from({length:shape.reduce((a,b)=>a*b,1)},(_,i)=>{const ix=Array(shape.length).fill(0);for(let k=shape.length-1;k>=0;k--){ix[k]=i%shape[k];i=Math.floor(i/shape[k]);}return ix as number[];});
++const value=(t:NamedTensor,ix:number[])=>t.values[ix.reduce((n,v,i)=>n*t.shape[i]+v,0)];
++export function broadcastAdd(left:NamedTensor,right:NamedTensor):NamedTensor{
++ validateTensor(left);validateTensor(right);const axes=[...left.axes,...right.axes.filter(x=>!left.axes.includes(x))];
++ const shape=axes.map(axis=>{const a=left.shape[left.axes.indexOf(axis)]??1,b=right.shape[right.axes.indexOf(axis)]??1;if(a!==b&&a!==1&&b!==1)throw Error('BROADCAST_SHAPE_MISMATCH');return Math.max(a,b);});
++ if(shape.reduce((a,b)=>a*b,1)>100000)throw Error('TENSOR_BUDGET_EXCEEDED');
++ const at=(t:NamedTensor,ix:number[])=>value(t,t.axes.map((a,i)=>t.shape[i]===1?0:ix[axes.indexOf(a)]));
++ return validateTensor({axes,shape,values:positions(shape).map(ix=>at(left,ix)+at(right,ix))});
++}
++export function contract(left:NamedTensor,right:NamedTensor,axes:string[]):NamedTensor{
++ validateTensor(left);validateTensor(right);if(!axes.length||new Set(axes).size!==axes.length||axes.some(a=>!left.axes.includes(a)||!right.axes.includes(a)))throw Error('INVALID_CONTRACTION_AXES');
++ const summed=axes.map(a=>{const n=left.shape[left.axes.indexOf(a)];if(n!==right.shape[right.axes.indexOf(a)])throw Error('CONTRACTION_DIMENSION_MISMATCH');return n;});
++ const outAxes=[...left.axes.filter(a=>!axes.includes(a)),...right.axes.filter(a=>!axes.includes(a))];if(new Set(outAxes).size!==outAxes.length)throw Error('AMBIGUOUS_OUTPUT_AXES');
++ const shape=outAxes.map(a=>left.axes.includes(a)?left.shape[left.axes.indexOf(a)]:right.shape[right.axes.indexOf(a)]);
++ if(shape.reduce((a,b)=>a*b,1)*summed.reduce((a,b)=>a*b,1)>1000000)throw Error('CONTRACTION_BUDGET_EXCEEDED');
++ const sums=positions(summed),read=(t:NamedTensor,o:number[],s:number[])=>value(t,t.axes.map(a=>axes.includes(a)?s[axes.indexOf(a)]:o[outAxes.indexOf(a)]));
++ return validateTensor({axes:outAxes,shape,values:positions(shape).map(o=>sums.reduce((total,s)=>total+read(left,o,s)*read(right,o,s),0))});
++}
++export function sliceTensor(t:NamedTensor,axis:string,index:number):NamedTensor{
++ validateTensor(t);const a=t.axes.indexOf(axis);if(a<0||!Number.isInteger(index)||index<0||index>=t.shape[a])throw Error('INVALID_SLICE');const axes=t.axes.filter((_,i)=>i!==a),shape=t.shape.filter((_,i)=>i!==a);
++ return {axes,shape,values:positions(shape).map(ix=>{const full=[...ix];full.splice(a,0,index);return value(t,full);})};
++}
++export function tensorIngredient(t:NamedTensor):{visual:TensorVisual;tensor:NamedTensor}{
++ validateTensor(t);if(t.shape.length>2)throw Error('SLICE_REQUIRED_FOR_DISPLAY');
++ const rows=t.shape.length===2?t.shape[0]:1,cols=t.shape.at(-1)??1;
++ const cells=Array.from({length:rows},(_,r)=>Array.from({length:cols},(_,c)=>{const v=Number(t.values[r*cols+c].toPrecision(4)).toString().replace('-','−');if(v.length>7)throw Error('VALUE_NEEDS_SCIENTIFIC_LAYOUT');return v;}));
++ const visual=visualSchema.parse({id:'named-tensor-ingredient',title:'Named tensor axes',subject:'linear-algebra',source:'Computed tensor values; labels retain semantic axes after operations.',alt:t.axes.join(' by ')||'Scalar',kind:'tensor',spec:{blocks:[{id:'tensor',label:'T',rows,cols,rowLabels:Array.from({length:rows},(_,i)=>String(i)),colLabels:Array.from({length:cols},(_,i)=>String(i))}]},steps:[{title:'Keep the axes attached to the values',caption:(t.axes.map((a,i)=>`${a}: ${t.shape[i]}`).join('; ')||'Scalar value')+'.',layout:['tensor'],cells:{tensor:cells}}]}) as TensorVisual;
++ return {visual,tensor:{axes:[...t.axes],shape:[...t.shape],values:[...t.values]}};
++}
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/responsive/ResponsiveVisual.tsx b/packages/episode-visuals/src/vendor/ducktyper-visuals/responsive/ResponsiveVisual.tsx
+new file mode 100644
+index 00000000..7ae2f070
+--- /dev/null
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/responsive/ResponsiveVisual.tsx
+@@ -0,0 +1,10 @@
++import type {Theme} from '../core/theme';import {color,textColor} from '../core/theme';import {Arrow} from '../components/svg';import type {ResponsivePlan} from './layout';
++/** Paint only the plan. Target validation and content binding are the host's responsibility. */
++export function ResponsiveVisual({plan,theme}:{plan:ResponsivePlan;theme:Theme}){
++ if(!plan.admitted)throw Error('RESPONSIVE_PLAN_REFUSED');
++ return <svg xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${plan.width} ${plan.height}`} role="img" aria-label={plan.visualId} style={{width:'100%',height:'100%',display:'block',fontFamily:theme.font.label}}>
++ <rect width={plan.width} height={plan.height} fill={theme.paper}/>
++ {plan.marks.map(m=>m.kind==='rect'?<rect key={m.id} x={m.box.x} y={m.box.y} width={m.box.w} height={m.box.h} fill={color(theme,m.role)} fillOpacity={m.opacity??.3} stroke={color(theme,m.role)} strokeWidth={1.2}/>:<g key={m.id}><polyline points={m.points.map(p=>p.join(',')).join(' ')} fill="none" stroke={color(theme,m.role)} strokeWidth={1.4} strokeLinejoin="round" strokeDasharray={m.dashed?"5 4":undefined}/>{m.arrow&&m.points.length>1&&<Arrow x1={m.points.at(-2)![0]} y1={m.points.at(-2)![1]} x2={m.points.at(-1)![0]} y2={m.points.at(-1)![1]} color={color(theme,m.role)} width={1.4} head={5}/>}</g>)}
++ {plan.labels.map(l=><text key={l.id} data-label-id={l.id} x={l.box.x} y={l.box.y+l.box.h/2} dominantBaseline="central" fontSize={l.fontSize} fill={textColor(theme,l.role)}>{l.text}</text>)}
++ </svg>;
++}
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/responsive/index.ts b/packages/episode-visuals/src/vendor/ducktyper-visuals/responsive/index.ts
+new file mode 100644
+index 00000000..106929ba
+--- /dev/null
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/responsive/index.ts
+@@ -0,0 +1,2 @@
++export * from './layout';
++export * from './ResponsiveVisual';
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/responsive/layout.ts b/packages/episode-visuals/src/vendor/ducktyper-visuals/responsive/layout.ts
+new file mode 100644
+index 00000000..c8b1c071
+--- /dev/null
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/responsive/layout.ts
+@@ -0,0 +1,88 @@
++import {visualSchema,type Visual} from '../schema';
++import type {Role} from '../core/theme';
++export type Box={x:number;y:number;w:number;h:number};
++export type ResponsiveMark={kind:'rect';id:string;box:Box;role:Role;opacity?:number}|{kind:'line';id:string;points:[number,number][];role:Role;arrow?:boolean;dashed?:boolean};
++export interface ResponsiveLabel {id:string;text:string;box:Box;fontSize:number;role:Role;}
++export interface ResponsiveTarget {width:number;height:number;fontSize:number;measure:(text:string,size:number)=>number;}
++export function layoutResponsive(raw:Visual,step:number,target:ResponsiveTarget){
++ const visual=visualSchema.parse(raw),{width,height,fontSize,measure}=target;
++ if(![width,height,fontSize].every(x=>Number.isFinite(x)&&x>0)||!Number.isInteger(step)||step<0||step>=visual.steps.length)throw Error('RESPONSIVE_INVALID_TARGET');
++ const marks:ResponsiveMark[]=[],labels:ResponsiveLabel[]=[],anchors:{id:string;x:number;y:number;semantic:string;visible:boolean}[]=[],findings:{code:string;detail:string}[]=[];
++ const text=(id:string,value:string,x:number,y:number,role:Role='ink',align:'start'|'middle'|'end'='middle')=>{if(!value)return;const w=measure(value,fontSize);if(!Number.isFinite(w)||w<0)throw Error('INVALID_TEXT_METRICS');labels.push({id,text:value,box:{x:align==='middle'?x-w/2:align==='end'?x-w:x,y:y-fontSize*.9,w,h:fontSize*1.8},fontSize,role});};
++ const line=(id:string,points:[number,number][],role:Role='muted',arrow=false,dashed=false)=>marks.push({id,kind:'line',points,role,arrow,dashed});
++ const rect=(id:string,box:Box,role:Role,opacity?:number)=>marks.push({kind:'rect',id,box,role,opacity});
++ const anchor=(id:string,x:number,y:number,semantic:string)=>anchors.push({id,x,y,semantic,visible:true});
++ const unsupported=(detail:string)=>findings.push({code:'RESPONSIVE_UNSUPPORTED_CONTENT',detail});
++ const f=fontSize,pad=f,gap=f;
++ if(visual.steps[step].eq?.focus?.length)unsupported('Equation focus must remain bound to responsive marks.');
++ if(visual.kind==='tensor'){
++  const current=visual.steps[step],byId=new Map(visual.spec.blocks.map(b=>[b.id,b]));
++  const cell=Math.max(f*2.2,...Object.values(current.cells).flat(2).map(t=>measure(t,f)+f),...visual.spec.blocks.flatMap(b=>(b.colLabels??[]).map(t=>measure(t,f)+f)));
++  const items=current.layout.map((token,i)=>{const b=byId.get(token);if(!b)return {id:'op-'+i,token,w:measure(token,f)+f,h:cell};const rowW=b.rowLabels?.length?Math.max(...b.rowLabels.map(t=>measure(t,f)))+gap:0;
++   const colExtra=b.colLabels?.length?2*f:0;return {id:b.id,b,w:Math.max(rowW+b.cols*cell,measure(b.label,f))+gap,h:b.rows*cell+3*f+colExtra,rowW,colExtra};});
++  let x=pad,y=pad,rowH=0;
++  for(const item of items){if(x>pad&&x+item.w>width-pad){y+=rowH+gap;x=pad;rowH=0;}
++   if('b' in item&&item.b){const b=item.b,rowW=item.rowW??0,colExtra=item.colExtra??0,bx=x+rowW,by=y+3*f+colExtra;
++    text('block-label:'+b.id,b.label,x+item.w/2,y+f);b.colLabels?.forEach((v,c)=>text(`column:${b.id}:${c}`,v,bx+(c+.5)*cell,by-f));
++    b.rowLabels?.forEach((v,r)=>text(`row:${b.id}:${r}`,v,bx-gap/2,by+(r+.5)*cell,'ink','end'));
++    rect('matrix:'+b.id,{x:bx,y:by,w:b.cols*cell,h:b.rows*cell},'muted',.08);anchor('block:'+b.id,bx+b.cols*cell/2,by+b.rows*cell/2,'matrix');
++    current.cells[b.id].forEach((row,r)=>row.forEach((v,c)=>{const cx=bx+(c+.5)*cell,cy=by+(r+.5)*cell;if(v!==''){text(`value:${b.id}:${r}:${c}`,v,cx,cy);anchor(`cell:${b.id}:${r}:${c}`,cx,cy,'cell');}}));
++   }else text(item.id,item.token??'',x+item.w/2,y+item.h/2);
++   x+=item.w+gap;rowH=Math.max(rowH,item.h);
++  }
++  if(current.worked)text('worked',current.worked,width/2,y+rowH+2*f);
++  // Highlights and movement carry meaning; refuse until the responsive painter implements them.
++  if(current.focus?.length||current.tones?.length||current.moves?.length)unsupported('Tensor focus, tones or cell movement need responsive geometry.');
++ }else if(visual.kind==='blocks'){
++  const current=visual.steps[step];
++  for(const m of current.marks){if(m.type!=='rect'){unsupported('Block mark '+m.type);continue;}const box={x:pad+m.x/1600*(width-2*pad),y:pad+m.y/900*(height-2*pad),w:m.w/1600*(width-2*pad),h:m.h/900*(height-2*pad)};
++   rect(m.id,box,m.role,m.outline?0:m.opacity??.35);anchor('mark:'+m.id,box.x+box.w/2,box.y+box.h/2,'area');
++   if(m.label)text(m.id+':label',m.label,box.x+box.w/2,box.y+box.h/2-(m.sub?f:0));if(m.sub)text(m.id+':sub',m.sub,box.x+box.w/2,box.y+box.h/2+f);
++   if(m.label&&(measure(m.label,f)>box.w-f||box.h<2*f))findings.push({code:'RESPONSIVE_REGION_TOO_SMALL',detail:m.id});
++  }
++ }else if(visual.kind==='chart'){
++  const current=visual.steps[step],sx=visual.spec.x,sy=visual.spec.y;
++  const ticks=(a:number,b:number)=>Array.from({length:5},(_,i)=>a+(b-a)*i/4);
++  const fmt=(n:number)=>Number(n.toPrecision(3)).toString().replace('-','−');
++  const ys=sy.ticks??ticks(...sy.range),xs=sx.ticks??ticks(...sx.range);
++  const left=pad+Math.max(...ys.map(v=>measure(fmt(v),f)))+gap+(sy.label?2*f:0),right=width-pad,top=pad,bottom=height-pad-4*f;
++  const at=([x,y]:readonly number[]):[number,number]=>[left+(x-sx.range[0])/(sx.range[1]-sx.range[0])*(right-left),bottom-(y-sy.range[0])/(sy.range[1]-sy.range[0])*(bottom-top)];
++  if(right-left<4*f||bottom-top<4*f)findings.push({code:'RESPONSIVE_PLOT_TOO_SMALL',detail:'Axes leave insufficient plot area.'});
++  line('x-axis',[[left,bottom],[right,bottom]]);line('y-axis',[[left,top],[left,bottom]]);
++  ys.forEach((v,i)=>{const y=at([sx.range[0],v])[1];text('y-tick-'+i,fmt(v),left-gap/2,y,'muted','end');});
++  xs.forEach((v,i)=>text('x-tick-'+i,fmt(v),at([v,sy.range[0]])[0],bottom+1.5*f,'muted'));
++  if(sx.label)text('x-title',sx.label,(left+right)/2,height-pad,'muted');
++  if(sy.label)text('y-title',sy.label,left,top,'muted','start');
++  for(const m of current.marks){
++   if(m.type==='curve'){line(m.id,m.points.map(at),m.role,false,m.dashed);if(m.label)unsupported('Curve labels require an explicit responsive label binding.');}
++   else if(m.type==='bars'){const base=at([0,0])[1];m.xs.forEach((v,i)=>{const [x,y]=at([v,m.ys[i]]),bw=m.width/(sx.range[1]-sx.range[0])*(right-left);rect(`${m.id}:${i}`,{x:x-bw/2,y:Math.min(y,base),w:bw,h:Math.abs(base-y)},m.role,.45);anchor(`bar:${m.id}:${i}`,x,y,'bar-value');if(m.values!==undefined)text(`bar-label:${m.id}:${i}`,m.ys[i].toFixed(m.values),x,y-f);});if(m.highlight)unsupported('Bar highlight requires responsive support.');}
++   else unsupported('Chart mark '+m.type);
++  }
++ }else if(visual.kind==='diagram'){
++  const current=visual.steps[step];if(visual.spec.groups?.length||current.packets?.length||current.focus?.length||current.edges?.length)unsupported('Diagram groups, packets or focus require responsive support.');
++  if(visual.spec.nodes.some(n=>n.kind))unsupported('Typed node shapes require responsive support.');
++  const nodes=visual.spec.nodes,columns=[...new Set(nodes.map(n=>n.x))].sort((a,b)=>a-b),edgeW=Math.max(f,...visual.spec.edges.map(e=>measure(e.label??'',f))),laneGap=edgeW+2*f;
++  const wrapWidth=Math.max(3*f,(width-2*pad-(columns.length-1)*laneGap)/columns.length-2*f);
++  const wrapped=new Map(nodes.map(n=>{const lines:string[]=[];for(const paragraph of n.label.split('\n')){let line='';for(const word of paragraph.split(/\s+/)){if(line&&measure(line+' '+word,f)>wrapWidth){lines.push(line);line=word;}else line=line?line+' '+word:word;}lines.push(line);}return [n.id,lines] as const;}));
++  const widths=columns.map(x=>Math.max(...nodes.filter(n=>n.x===x).map(n=>Math.max(...wrapped.get(n.id)!.map(t=>measure(t,f)))+2*f)));
++  const total=widths.reduce((a,b)=>a+b,0)+(columns.length-1)*laneGap;let cursor=(width-total)/2;
++  const columnOf=(id:string)=>columns.indexOf(nodes.find(n=>n.id===id)!.x);
++  const routed=visual.spec.edges.map((e,i)=>({e,i})).filter(({e})=>columnOf(e.to)-columnOf(e.from)!==1);
++  const boxes=new Map<string,Box>(),top=pad+routed.length*f*2.4;
++  columns.forEach((column,c)=>{const list=nodes.filter(n=>n.x===column).sort((a,b)=>a.y-b.y);list.forEach((n,r)=>{const box={x:cursor,y:top+r*(Math.max(...list.map(n=>wrapped.get(n.id)!.length))*1.8*f+5*f),w:widths[c],h:wrapped.get(n.id)!.length*1.8*f+2*f};boxes.set(n.id,box);rect(n.id,box,'muted',.08);wrapped.get(n.id)!.forEach((t,i)=>text('node:'+n.id+':'+i,t,box.x+box.w/2,box.y+f+(i+.5)*1.8*f));anchor('node:'+n.id,box.x+box.w/2,box.y+box.h/2,'node');if(current.states?.[n.id])text('state:'+n.id,current.states[n.id],box.x+box.w/2,box.y+box.h+f);});cursor+=widths[c]+laneGap;});
++  visual.spec.edges.forEach((e,i)=>{const a=boxes.get(e.from)!,b=boxes.get(e.to)!,ax=a.x+a.w,ay=a.y+a.h/2,bx=b.x,by=b.y+b.h/2;
++   const adjacent=columns.indexOf(nodes.find(n=>n.id===e.to)!.x)-columns.indexOf(nodes.find(n=>n.id===e.from)!.x)===1;
++   const routeY=pad+(Math.max(0,routed.findIndex(r=>r.i===i))+.75)*f*2.4;
++   line('edge:'+i,adjacent?[[ax,ay],[bx,by]]:[[ax,ay],[ax+f/2,ay],[ax+f/2,routeY],[bx-f/2,routeY],[bx-f/2,by],[bx,by]],'muted',true,e.dashed);
++   if(e.label)text('edge-label:'+i,e.label,(ax+bx)/2,adjacent?(ay+by)/2-f:routeY-f);
++  });
++ }else unsupported('Plane layout is not yet responsive.');
++ const finiteBox=(b:Box)=>[b.x,b.y,b.w,b.h,b.x+b.w,b.y+b.h].every(Number.isFinite);
++ if(labels.some(l=>!finiteBox(l.box))||anchors.some(a=>![a.x,a.y].every(Number.isFinite))||marks.some(m=>m.kind==='rect'?!finiteBox(m.box):m.points.some(p=>!p.every(Number.isFinite))))throw Error('RESPONSIVE_NONFINITE_GEOMETRY');
++ const outside=(b:Box)=>b.x<-.01||b.y<-.01||b.x+b.w>width+.01||b.y+b.h>height+.01;
++ for(const l of labels)if(outside(l.box))findings.push({code:'RESPONSIVE_TEXT_OVERFLOW',detail:l.id});
++ for(let i=0;i<labels.length;i++)for(let j=i+1;j<labels.length;j++){const a=labels[i].box,b=labels[j].box;if(Math.min(a.x+a.w,b.x+b.w)>Math.max(a.x,b.x)+.1&&Math.min(a.y+a.h,b.y+b.h)>Math.max(a.y,b.y)+.1)findings.push({code:'RESPONSIVE_LABEL_COLLISION',detail:labels[i].id+' / '+labels[j].id});}
++ for(const m of marks){if(m.kind==='rect'&&outside(m.box)||m.kind==='line'&&m.points.some(([x,y])=>x<0||y<0||x>width||y>height))findings.push({code:'RESPONSIVE_MARK_OVERFLOW',detail:m.id});}
++ return {version:'responsive-visual/1' as const,visualId:visual.id,step,width,height,fontSize,marks,labels,anchors,findings,admitted:findings.length===0};
++}
++export type ResponsivePlan=ReturnType<typeof layoutResponsive>;
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/schema/index.ts b/packages/episode-visuals/src/vendor/ducktyper-visuals/schema/index.ts
+index e3ee69b5..3ce9fc9e 100644
+--- a/packages/episode-visuals/src/vendor/ducktyper-visuals/schema/index.ts
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/schema/index.ts
+@@ -191,11 +191,12 @@ const tensorVisual = z.object({ ...header, kind: z.literal('tensor'), spec: tens
+ const blocksVisual = z.object({ ...header, kind: z.literal('blocks'), spec: blocksSpec, steps: z.array(blocksStep.extend(stepText)).min(1).max(MAX_STEPS) });
+ const diagramVisual = z.object({ ...header, kind: z.literal('diagram'), spec: diagramSpec, steps: z.array(diagramStep.extend(stepText)).min(1).max(MAX_STEPS) });
+ 
+-export const visualSchema = z.discriminatedUnion('kind', [planeVisual, chartVisual, tensorVisual, blocksVisual, diagramVisual]).superRefine((v, ctx) => {
+-  const issue = (message: string, path: (string | number)[]) => ctx.addIssue({ code: 'custom', message, path });
++export const visualSchema = z.discriminatedUnion('kind', [planeVisual, chartVisual, tensorVisual, blocksVisual, diagramVisual]).check(ctx => {
++  const v = ctx.value;
++  const issue = (message: string, path: (string | number)[]) => { ctx.issues.push({ code: 'custom', message, path, input: v }); };
+   const termIds = new Set([...(v.equation?.tex.matchAll(/\\term\{([a-z][a-z0-9]*)\}/g) ?? [])].map(m => m[1]));
+   for (const t of Object.keys(v.equation?.terms ?? {})) if (!termIds.has(t)) issue(`equation term "${t}" is not used as \\term{${t}}{…} in the tex`, ['equation', 'terms', t]);
+-  v.steps.forEach((s, i) => {
++  (v.steps as readonly Step[]).forEach((s: Step, i: number) => {
+     for (const t of [...(s.eq?.show ?? []), ...(s.eq?.focus ?? [])]) if (!termIds.has(t) && !(s.eq?.tex ?? '').includes(`\\term{${t}}`)) issue(`step ${i + 1} names term "${t}", which the equation does not have`, ['steps', i, 'eq']);
+     const marks = 'marks' in s ? (s.marks as { id: string }[]) : [];
+     const seen = new Set<string>();
