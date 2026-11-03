@@ -1,0 +1,28 @@
+# Zeoapp external-council package execution checkpoint
+
+sow: zeoapp-SOW-34 rev15
+
+Seat zeoapp generation1, sole Codex/OpenAI actor session01a101c3-4a96-7933-b7b7-7914d9da286d; cutoff2026-11-03T20:54:06.916139+00:00. No replacement or overlapping App writer observed. Source worktree /Volumes/ZeoWorkCS/zeoapp/operator-run-results-mini-20261103.
+
+**Delivered:** /Users/rodbot/Downloads/zeoapp-for-external-council-20261103.zip at2026-11-03T20:49:05.576858+00:00. Size7141177bytes, SHA25617b6faaf1bbdacac22036ef0a83f348a07b17be842bbc21d05468a74a30b2627,2422entries. ZIP CRC and every manifest member's size/SHA256 were verified, then the final Downloads file's bytes/hash were independently reread. The consumer can hand this package to the external council now. Nothing was installed.
+
+The package contains exact merged-main5316b9335f559774430f346c4c0c9c7051db0e19 and a separate draftPR145headc68f0153a22fe986ce9a716186e1f049209b6aca; all canonical App SOW/brief/design/imported records plus96textual review/disposition records from orgmain9533ab8b58d2b8a2a2ba62852164b368acb27b1f;31App-related owning directions; operator words including alerts/no-pasting/structured results; original1Nov return patches/report from preserved722f2c36701f20495afbb361238c413f7c7a0135; ABSORPTION.md with separate implementation/review/merge/install/live columns; actual native evidence and readonly live observations. Historical evidence media omissions are listed. No Git history, personal DB or credential store was copied.
+
+**Scan before ZIP write:**2421staged content files, eight credential/PEM/URL detectors plus manual test-context triage. Six matches were synthetic loopback-verifier, ConnectFixture token and invalid-userinfo URL tests, repeated across the two source trees. Zero unresolved/actionable credential findings and zero content redactions. The completed metadata/manifest was checked too. This is a bounded heuristic scan and explicit fixture triage, not an assertion that pattern matching can prove every possible secret absent. No raw candidate credential values are in the scan report.
+
+Governing change: Architect msg-architect-msg-architect-arch-package-priority-now-zeoapp-20261103 relays operator20:18Z: package is the only priority, everything else waits, long absorption work must be listed rather than holding the ZIP. This supersedes earlier23:00source-ready/22:00checkpoint work ordering. The old1Nov outbound ZIP was intentionally deleted; its rebuilt source/records and preserved external-return branch were used. No archive restore was attempted.
+
+Action during this cycle also produced sourcePR145 and real focused qualification before package-only priority. Sourcec68passed50tests on native3.14 and root-owned system3.9; earlier1dfpassed build/typecheck and3browser cases390/1440. Reviewer finite agreements coverbe1and1df; currentc68whole/independent completion is still owed. The full-gate source bundle/profile was prepared, but no native original or gate process started: its claim was released at20:27Z as UNSTARTED_RELEASED under the new priority. Normal CI has SETUP_NEEDED/no registered repos.tsv gate target; that is not a product test failure.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| External-council package | Complete; delivered and verified | DELIVERY-RECEIPT.json; ZIP17b6faaf1bbdacac22036ef0a83f348a07b17be842bbc21d05468a74a30b2627 | Architect/operator handoff to external council | Architect/operator |
+| PR145Mini result source | Implemented draft; focused50x2PASS; unmerged/uninstalled | https://github.com/rodriveracom/zeoapp/pull/145 exactc68; source-proof-r4 | Current whole gate/review/Council; parked by operator package-only priority | App/Reviewer/Council after direction |
+| Actual alerts/task threads/results | Not activated |20:42live session/todos200,72items/0omitted; alerts/session404 | Actual149adoption/App receipt, final source/installer review, later word and real phone/message acceptance | Messenger/Runtime; App/Architect |
+|1Nov items1–6 and earlier workflows | Not fully absorbed; every item has owner/next step | ABSORPTION.md; preserved131/134 records | Authenticated publication/human replies, off-Mini continuity, connected acceptance and retained navigation/mobile/settings/planning/terminal pieces | Named owners in package; no invented dates |
+
+Latest detailed installed checkpoint remains integrated org470628340fb0ae9e20117f971484f786bca06878:projects/zeoapp/briefs/zeoapp-copy8k-installed-execution-2026-11-03.md. It proves readonly144/8KiB, not alerts/threads. Current unresolved qualification/installation gaps are explicit in ABSORPTION.md; no new whole-Council approval is claimed.
+
+Dependency actions: source finite reads requested under msg-zeoapp-app145-be1-source-finite-review-20261103 with actual native follow-ups; design findings closed at design and finite source slices received. Architect approved system3.9/private502code and required changed-runtime refusal; implemented/tested source, no runtime/job/ACL installed. Package delivery is independent of those unfinished adoption steps. This compact checkpoint/receipt/scan is submitted through the existing Ledger App lane and council-index conventions; a carrier/integration URL is not invented.
+
+Next: Architect/operator sends the delivered ZIP to the external council. Other App implementation is intentionally parked under operator20:18Z; a new direction is required before resuming it. Continuation: package complete; no native gate, installation job or timed wake is running/registered. Existing Messenger wakes can deliver new instructions; no autonomous timed continuation is claimed.
