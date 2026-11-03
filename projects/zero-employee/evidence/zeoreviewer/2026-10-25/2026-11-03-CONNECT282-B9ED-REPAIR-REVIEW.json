@@ -1,0 +1,92 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-03T19:16:09.897Z",
+  "kind": "finite_repair_review",
+  "head": "b9eda29528307218c306c8ec17ffa063d9c8eed9",
+  "tree": "63cca8492fb28155355575d6a6e5be8a74aae016",
+  "base": "d45ef1613e8c894978da52c509bd8cbbaf9d28a6",
+  "compared_from": "bcab4c4324d5d4a43385beb7897f8c496997a58e",
+  "scope": "Complete five-path/two-commit repair delta, custody delete context and supplied existing full/venue qualification.",
+  "fixed_subparts": "Staged kind includes enrollment ID; selection requires own kind and version newer than live; retired delete failure no longer blocks a new repair; completed session names connection before put; unlinked expiry releases by state; swap cleanup targets captured replaced handle only; stale old sign-in cannot select a later enrollment kind. SQL session peek adds no schema migration. Provider label alignment, made-here last-write exception cleanup and repair-specific messages read.",
+  "closed": [
+    "CONNECT282-PR-BODY-STALE-QUALIFICATION-01"
+  ],
+  "remaining": [
+    {
+      "id": "CONNECT282-STAGED-CREDENTIAL-FLOW-OWNERSHIP-01",
+      "severity": "HIGH",
+      "path": "app/enrollment/oauth.py",
+      "line": 840,
+      "text": "Ownership by enrollment kind fixes cross-flow selection, but release can still destroy the live credential through a stale connection snapshot. release_for_state reads current C0, then _release_exact compares each owned staged handle C1 only against that captured C0. Interleave activation of the SAME sign-in after that read: activation commits C0->C1; release resumes, sees kind oauth-repair:<same enrollment> and C1 != captured C0, and calls vault.delete(C1). CredentialVault.delete irreversibly revokes its wrapped key before deleting the envelope, with no current-connection guard, so the active connection now points to revoked material. Flow expiry/fault cleanup and activation are not mutually fenced; added late-release test is sequential and does not cover this same-sign-in activation race. Serialize/fence cancellation and activation using a durable claim/connection-enrollment transition so cancellation cannot revoke a handle that became live and activation cannot commit a canceled handle; a plain reread before delete is still a race. Add a deterministic interleaving regression pausing release after the old connection read, committing activation, then resuming cleanup; the live credential must remain usable and the opposite ordering must refuse activation safely."
+    }
+  ],
+  "test_note": "Read all added/changed tests. New old-sign-in activation refusal test uses resources=(), which independently refuses activation even without ownership enforcement; use a valid ResourceGrant when asserting the ownership guard. This is a coverage note within the same repair, not a separate reviewer execution request.",
+  "qualification": {
+    "raw_bytes": 454185,
+    "raw_sha256": "5914f70d8c756afa8df0ca18a0c105bb0003b760490191d870e00cc4123f68d8",
+    "archive_log_byte_equal": true,
+    "full_summary": [
+      "STEP checkout-exact [\"/usr/bin/git\", \"checkout\", \"--detach\", \"b9eda29528307218c306c8ec17ffa063d9c8eed9\"]",
+      "b9eda29528307218c306c8ec17ffa063d9c8eed9",
+      "63cca8492fb28155355575d6a6e5be8a74aae016",
+      "b9eda29528307218c306c8ec17ffa063d9c8eed9",
+      "========= 7376 passed, 924 skipped, 496 warnings in 246.34s (0:04:06) ==========",
+      "deploy release v2 instrument self-test passed",
+      "b9eda29528307218c306c8ec17ffa063d9c8eed9",
+      "63cca8492fb28155355575d6a6e5be8a74aae016",
+      "EXIT=0"
+    ],
+    "final_receipt": {
+      "start": "2026-11-03T19:02:37Z",
+      "deadline": "2026-11-03T19:32:37Z",
+      "stop_at": "2026-11-03T19:29:07Z",
+      "limits": {
+        "rss_mib": 12288,
+        "log_bytes": 16777216,
+        "disk_mib": 8192,
+        "cache_growth_mib": 4096
+      },
+      "peak": {
+        "rss_mib": 1343,
+        "log_bytes": 0,
+        "disk_mib": 1426,
+        "cache_growth_mib": 279
+      },
+      "reason": "",
+      "gate_exit": 0,
+      "drain": "clean",
+      "cleanup": "tmp removed",
+      "archive": "written",
+      "final_exit": 0,
+      "past_deadline": false,
+      "end": "2026-11-03T19:07:41Z"
+    },
+    "qualification_sha256": "1fcd6fdb72f8c179c5af6ffdf7429ed0e2e55028a2701756c231c46725e66feb",
+    "venue_result_sha256": "28073842ad66425f14248f3768e60c0828c70b99f79017817bbcfc17c3a61a33",
+    "qualification": {
+      "schema": "zeoconnect.local-qualification/v1",
+      "passed": true,
+      "venue": "Runtime715-Connect19-d031-ENG-UK-0006-UID503-private-loopback-PG17",
+      "source": {
+        "repository": "rodriveracom/zeoconnect",
+        "commit": "b9eda29528307218c306c8ec17ffa063d9c8eed9",
+        "uv_lock_sha256": "1b7b21472048b3c84b4bd22aeb21dd7ce4d992fcab13d8e3ab8287ceb7a60d5c",
+        "pyproject_sha256": "75eef76043bdbbcd089b9e6f77acd63e4abcb31d758ff50aedeb7a2326e81156"
+      },
+      "migration_qualification": true,
+      "socket_tests_exit": 0,
+      "go_tests_exit": 0,
+      "source_unchanged": true
+    },
+    "migrations": 91,
+    "all_migrations_applied": true,
+    "postgres": {
+      "tests": 923,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0
+    }
+  },
+  "historical": "First22d4 PostgreSQL failure retained as historical; current b9ed receipts credited only to b9ed. Prior bcab whole source review remains baseline for untouched files. Current gate passes do not exercise same-sign-in cancellation/activation interleaving.",
+  "limits": "Static review only; no candidate code/import/test/provider or database execution, gate rerun, installation or credential revocation by reviewer. Current request_changes retains HIGH for the residual race; fixed subparts are acknowledged, not a full closure. Council T2 and P3-1 remain their own dispositions; no new authority or migration rule invented."
+}

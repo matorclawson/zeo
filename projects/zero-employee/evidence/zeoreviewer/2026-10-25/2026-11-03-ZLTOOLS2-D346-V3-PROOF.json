@@ -1,0 +1,58 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-03T19:55:03.716Z",
+  "source": {
+    "repo": "rodriveracom/tools-zeoledger",
+    "pr": 2,
+    "repo_id": 1422641565,
+    "head": "d346689ab55027a45705c728dd3318bd9bf204df",
+    "base": "cc68d411a83a63a82fead96b5b3ca8470079ac0b",
+    "draft": false,
+    "state": "open",
+    "files": [
+      {
+        "path": "ruleset/ruleset-approved-projection-v1.json",
+        "blob": "621fbeede78322ba097d150288ed7e2e6d8accc8",
+        "sha256": "84dc8d18de4ddc76b66660e9ca0097fb5a14c17042fb62d7c37163965ec8b912",
+        "bytes": 732
+      },
+      {
+        "path": "ruleset/ruleset-create-test-v2.sh",
+        "blob": "154d9e2cde7d8ba8680bf8659a8f67d3336397f9",
+        "sha256": "898e16751178be90ae50c3c8a5396035e39b83c8bd2b379a614ebb24622e75cb",
+        "bytes": 6223
+      },
+      {
+        "path": "ruleset/ruleset-create-test-v3.sh",
+        "blob": "479704cdb3103cb3a058d2067f3676d45b7420ab",
+        "sha256": "b6c317befd56a73a884176dd898668b1d5cac49c2d35f5ede1049babb04e83bf",
+        "bytes": 8622
+      },
+      {
+        "path": "ruleset/ruleset-create-v2.sh",
+        "blob": "ce88cbfe54c0e579ad40d8c8d8576c052aa9b79b",
+        "sha256": "9e768deb0a7dbce3888c0afa623c27af577c905c7af5c80d2b6dcd68c9b54839",
+        "bytes": 9146
+      },
+      {
+        "path": "ruleset/ruleset-create-v3.sh",
+        "blob": "55163c4e6893115af7dc2a8bc276223b61c60926",
+        "sha256": "f561cd3b8251b5696f92ecfd026882d2be3d95b3df965284636f999feda1361e",
+        "bytes": 11769
+      }
+    ]
+  },
+  "disposition": "SOURCE_REPAIR_CLOSURE_V3_ONLY",
+  "closed": [
+    "ZLTOOLS2-CREATE-READBACK-PROJECTION-01",
+    "ZLTOOLS2-TEMPLATE-POLICY-GUARD-01"
+  ],
+  "review": "Read all v3 script and stub tests, approved projection, and unchanged v2 files. Template whole writable projection (excluding separately readable live bypass actors) is canonical jq -S -c and hash-checked before any GitHub write. Recomputed projection pin bb215551a8e95aab2c5746822ebccc47c38a58800faba546d3f1fd83421126b4 matches independent approved JSON. Template bypass must be null in dry only, or a well-formed list; real null refuses. POST read-back compares name,target,enforcement,conditions,bypass_actors and rules including all parameters with frozen POST body; mismatch stops nonzero before next repository. Existing two-parameter PUT retains every other field equality guard.",
+  "pins": {
+    "script_sha256": "f561cd3b8251b5696f92ecfd026882d2be3d95b3df965284636f999feda1361e",
+    "test_sha256": "b6c317befd56a73a884176dd898668b1d5cac49c2d35f5ede1049babb04e83bf",
+    "approved_json_sha256": "84dc8d18de4ddc76b66660e9ca0097fb5a14c17042fb62d7c37163965ec8b912"
+  },
+  "verification": "All5 official current PR file blobs independently verified; migration copies of v3/test/projection/v2 match official hashes. Author reports64PASS/0FAIL against stub and21PASS/43FAIL against v2; tests statically read, not executed by reviewer. Hardcoded migration test path remains disclosed.",
+  "limits": "Old v2 operator line is withdrawn and its source is historical, not cleared for use. No new operator line reviewed, generated or executed here. No dry run, GitHub ruleset write/read through candidate, settings access, root operation or bypass-authority acceptance. Current PR body still describes v2 and should be updated to v3 hashes, old-line withdrawal and these limits before operator forwarding. Council and Architect disposition remain separate."
+}

@@ -1,0 +1,26 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 282,
+  "head": "b9eda29528307218c306c8ec17ffa063d9c8eed9",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "id": "CONNECT282-STAGED-CREDENTIAL-FLOW-OWNERSHIP-01",
+      "severity": "HIGH",
+      "path": "app/enrollment/oauth.py",
+      "line": 840,
+      "text": "Ownership by enrollment kind fixes cross-flow selection, but release can still destroy the live credential through a stale connection snapshot. release_for_state reads current C0, then _release_exact compares each owned staged handle C1 only against that captured C0. Interleave activation of the SAME sign-in after that read: activation commits C0->C1; release resumes, sees kind oauth-repair:<same enrollment> and C1 != captured C0, and calls vault.delete(C1). CredentialVault.delete irreversibly revokes its wrapped key before deleting the envelope, with no current-connection guard, so the active connection now points to revoked material. Flow expiry/fault cleanup and activation are not mutually fenced; added late-release test is sequential and does not cover this same-sign-in activation race. Serialize/fence cancellation and activation using a durable claim/connection-enrollment transition so cancellation cannot revoke a handle that became live and activation cannot commit a canceled handle; a plain reread before delete is still a race. Add a deterministic interleaving regression pausing release after the old connection read, committing activation, then resuming cleanup; the live credential must remain usable and the opposite ordering must refuse activation safely."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-03T19:16:09.897Z"
+}
