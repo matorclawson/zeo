@@ -1,0 +1,665 @@
+diff --git a/packages/comic-primitives/src/SpeechBubble.tsx b/packages/comic-primitives/src/SpeechBubble.tsx
+index 9ae1226d..021bebc2 100644
+--- a/packages/comic-primitives/src/SpeechBubble.tsx
++++ b/packages/comic-primitives/src/SpeechBubble.tsx
+@@ -144,9 +144,8 @@ function renderFormattedText(
+ // only tails. The path earned its deletion twice over: the fixed-triangle side
+ // tail detached >=13px BY CONSTRUCTION (tailAttachmentProbe v2), and the
+ // ghost/absolute-overlay pattern wrapped one word early on knife-edges (921
+-// beat 11). UP directions are clamp-degenerate only (no below placement slot
+-// exists — placement recon, SB5 step-6): the anchor sits at/inside the bubble's
+-// top edge there, and the tailless organic body is the graceful form.
++// beat 11). Native layouts also place speakers above balloons; UP directions
++// use the same enclosed contour reflected onto the top edge.
+ // ── Speech bubble (primary) ───────────────────────────────────────────────────
+ 
+ const SpeechBubbleInner: React.FC<SpeechBubbleProps> = ({
+diff --git a/packages/comic-primitives/src/layout/bakeBubble.test.ts b/packages/comic-primitives/src/layout/bakeBubble.test.ts
+index e9b125d2..c6591607 100644
+--- a/packages/comic-primitives/src/layout/bakeBubble.test.ts
++++ b/packages/comic-primitives/src/layout/bakeBubble.test.ts
+@@ -756,16 +756,15 @@ describe("the legacy bake draws what the renderer draws (org#730 Amendment 10 P1
+     headHard: { x: -1e4, y: -1e4, w: 1, h: 1 },
+   };
+ 
+-  it("draws the direction it is given, not one re-classified from base→tip", () => {
+-    // The anchor lies above the balloon, so the topmost point is the tail's
+-    // tip, and it leaves from the edge it was given.
+-    const tipX = (tailDir: "left" | "right") => {
+-      const poly = bakeLegacyBubblePlacement({ ...rightTail, tailDir }).polygon;
+-      return poly.reduce((a, b) => (b.y < a.y ? b : a)).x;
+-    };
+-    const mid = rightTail.rect.x + rightTail.rect.w / 2;
+-    expect(tipX("right")).toBeGreaterThan(mid);
+-    expect(tipX("left")).toBeLessThan(mid);
++  it("resolves an above-body interior anchor identically for both legacy side hints", () => {
++    // r118 exposes the formerly zero-reach side case: the real top exit
++    // supersedes a side hint, in both the painter and baker.
++    const right = bakeLegacyBubblePlacement(rightTail);
++    const left = bakeLegacyBubblePlacement({ ...rightTail, tailDir: "left" });
++    expect(left.d).toBe(right.d);
++    const tip = right.polygon.reduce((a, b) => (b.y < a.y ? b : a));
++    expect(tip.y).toBeLessThan(rightTail.rect.y);
++    expect(tip.y).toBeGreaterThanOrEqual(rightTail.tailAnchorY);
+   });
+ 
+   it("matches the path the render page drew for that placement", () => {
+diff --git a/packages/comic-primitives/src/layout/bakeBubble.ts b/packages/comic-primitives/src/layout/bakeBubble.ts
+index 573da89e..04b299e7 100644
+--- a/packages/comic-primitives/src/layout/bakeBubble.ts
++++ b/packages/comic-primitives/src/layout/bakeBubble.ts
+@@ -32,6 +32,9 @@ import {
+   estimateContentWidth,
+   BOX_PAD_X,
+   resolveDownTail,
++  tailDirectionForAnchor,
++  upTailTipLimit,
++  upTailSeedKey,
+   resolveSideTail,
+   TAIL_H,
+   TAIL_REACH_MIN,
+@@ -132,7 +135,8 @@ function parseBezierPathToControlPoints(d: string): Point2D[] {
+ //    dependency direction) rather than hoisted to a shared module, since
+ //    the ONLY two call sites (this file, solverBridge.ts) already commit to
+ //    keeping it byte-identical via bakeBubble.test.ts's own cross-check.
+-export type TailDir = "down-left" | "down-right" | "left" | "right";
++export type TailDir =
++  "down-left" | "down-right" | "up-left" | "up-right" | "left" | "right";
+ 
+ // RULING-338 defect-1 — the tail-tip safety margin. The formula the retired
+ // balloon budget used (org#730 Amendment 10 P1 retired it for the body,
+@@ -216,6 +220,36 @@ function clamp(value: number, min: number, max: number): number {
+   return Math.max(min, Math.min(max, value));
+ }
+ 
++function verticalFallbackTipY(rect: Box, isUp: boolean): number {
++  return isUp ? rect.y - TAIL_H : rect.y + rect.h + TAIL_H;
++}
++
++function legacyAnchorDirection(
++  input: LegacyBubblePlacementGeometry,
++  rect: Box,
++): TailDir {
++  return tailDirectionForAnchor(
++    input.tailDir,
++    input.tailAnchorX === undefined ? undefined : input.tailAnchorX - rect.x,
++    input.tailAnchorY === undefined ? undefined : input.tailAnchorY - rect.y,
++    rect.w,
++  ) as TailDir;
++}
++
++function resolvedTailGap(
++  direction: string,
++  x: number,
++  y: number,
++  width: number,
++  height: number,
++): number | undefined {
++  if (direction.startsWith("up")) return -y;
++  if (direction.startsWith("down")) return y - height;
++  if (direction === "right") return x - width;
++  if (direction === "left") return -x;
++  return undefined;
++}
++
+ /** Bake the exact in-contour tail drawn for a legacy BubblePlacement.
+  *
+  * Episodes still receive @sa/core's placement shape rather than a solver
+@@ -239,45 +273,46 @@ export function bakeLegacyBubblePlacement(
+     w: estimateContentWidth(input.text, wrapW, input.fontSize) + BOX_PAD_X,
+     h: estimateBoxHeight(input.text, wrapW, input.fontSize),
+   };
+-  const { tailDir, headHard } = input;
++  const { headHard } = input;
++  const tailDir = legacyAnchorDirection(input, rect);
++  const isUp = tailDir.startsWith("up");
+   const isDown = tailDir.startsWith("down");
+   const isSide = tailDir === "left" || tailDir === "right";
+ 
+-  // Up directions are deliberately tailless in SpeechBubble (see that
+-  // component's clamp-degenerate contract). Give bakeBubble a degenerate
+-  // down vector so only the organic body is represented here.
+-  const base = isDown
+-    ? {
+-        x: clamp(
+-          input.tailAnchorX ?? rect.x + rect.w / 2,
+-          rect.x,
+-          rect.x + rect.w,
+-        ),
+-        y: rect.y + rect.h,
+-      }
+-    : isSide
++  const base =
++    isDown || isUp
+       ? {
+-          x: tailDir === "left" ? rect.x : rect.x + rect.w,
+-          y: clamp(
+-            input.tailAnchorY ?? rect.y + rect.h / 2,
+-            rect.y,
+-            rect.y + rect.h,
++          x: clamp(
++            input.tailAnchorX ?? rect.x + rect.w / 2,
++            rect.x,
++            rect.x + rect.w,
+           ),
++          y: isUp ? rect.y : rect.y + rect.h,
+         }
+-      : { x: rect.x + rect.w / 2, y: rect.y + rect.h };
+-  const tip = isDown
+-    ? {
+-        x: input.tailAnchorX ?? base.x,
+-        y: input.tailAnchorY ?? rect.y + rect.h + TAIL_H,
+-      }
+-    : isSide
++      : isSide
++        ? {
++            x: tailDir === "left" ? rect.x : rect.x + rect.w,
++            y: clamp(
++              input.tailAnchorY ?? rect.y + rect.h / 2,
++              rect.y,
++              rect.y + rect.h,
++            ),
++          }
++        : { x: rect.x + rect.w / 2, y: rect.y + rect.h };
++  const tip =
++    isDown || isUp
+       ? {
+-          x:
+-            input.tailAnchorX ??
+-            (tailDir === "left" ? rect.x - TAIL_H : rect.x + rect.w + TAIL_H),
+-          y: input.tailAnchorY ?? base.y,
++          x: input.tailAnchorX ?? base.x,
++          y: input.tailAnchorY ?? verticalFallbackTipY(rect, isUp),
+         }
+-      : base;
++      : isSide
++        ? {
++            x:
++              input.tailAnchorX ??
++              (tailDir === "left" ? rect.x - TAIL_H : rect.x + rect.w + TAIL_H),
++            y: input.tailAnchorY ?? base.y,
++          }
++        : base;
+   const dx = tip.x - base.x;
+   const dy = tip.y - base.y;
+   const tail: TailGeometry = {
+@@ -294,8 +329,7 @@ export function bakeLegacyBubblePlacement(
+     text: input.text,
+     fontSize: input.fontSize,
+     headHard,
+-    // The renderer draws the placement's own direction (up is tailless).
+-    tailDir: isDown || isSide ? (tailDir as TailDir) : undefined,
++    tailDir,
+     tailReachMax: input.tailReachMax,
+   });
+ }
+@@ -917,6 +951,8 @@ export function fitLegacySpeechBubblePlacement(
+  *  extraction for the identical reason. */
+ interface ResolvedTailParams {
+   tailResolved: ReturnType<typeof resolveDownTail> | null;
++  upResolved: ReturnType<typeof resolveDownTail> | null;
++  upTipLimit: number | undefined;
+   sideResolved: ReturnType<typeof resolveSideTail> | null;
+   sideTipFrac: number | undefined;
+   tailReach: number;
+@@ -933,7 +969,13 @@ function resolveTailParams(
+   const boxHpx = rect.h;
+   const dx = tail.tip.x - tail.base.x;
+   const dy = tail.tip.y - tail.base.y;
+-  const tailDirection = givenDir ?? tailDirFromVector(dx, dy);
++  const tailDirection = tailDirectionForAnchor(
++    givenDir ?? tailDirFromVector(dx, dy),
++    tail.tip.x - rect.x,
++    tail.tip.y - rect.y,
++    boxW,
++  );
++  const isUp = tailDirection.startsWith("up");
+   const isDown = tailDirection.startsWith("down");
+   const isSide = tailDirection === "left" || tailDirection === "right";
+   const lean: "left" | "right" = tailDirection.endsWith("right")
+@@ -952,6 +994,7 @@ function resolveTailParams(
+   const tailAnchorYLocal = tail.tip.y - rect.y;
+ 
+   const tailResolved = isDown ? resolveDownTail(tailAnchorXLocal, boxW) : null;
++  const upResolved = isUp ? resolveDownTail(tailAnchorXLocal, boxW) : null;
+   const sideResolved = isSide
+     ? resolveSideTail(tailAnchorYLocal, boxHpx, tailDirection)
+     : null;
+@@ -1021,13 +1064,13 @@ function resolveTailParams(
+   // letting the NOMINAL tip vertex itself get closer than that full budget
+   // to head_hard's boundary. TAIL_H/TAIL_REACH_MIN (the anchor-less
+   // fallback, no real clamp target to overshoot) unchanged.
+-  const rawGap = isDown
+-    ? tailAnchorYLocal - boxHpx
+-    : isSide
+-      ? tailDirection === "right"
+-        ? tailAnchorXLocal - boxW
+-        : -tailAnchorXLocal
+-      : undefined;
++  const rawGap = resolvedTailGap(
++    tailDirection,
++    tailAnchorXLocal,
++    tailAnchorYLocal,
++    boxW,
++    boxHpx,
++  );
+   const tailReach =
+     rawGap !== undefined
+       ? Math.min(
+@@ -1036,7 +1079,15 @@ function resolveTailParams(
+         )
+       : Math.max(TAIL_REACH_MIN, Math.min(TAIL_REACH_MAX, TAIL_H));
+ 
+-  return { tailResolved, sideResolved, sideTipFrac, tailReach, lean };
++  return {
++    tailResolved,
++    upResolved,
++    upTipLimit: upTailTipLimit(tailAnchorYLocal),
++    sideResolved,
++    sideTipFrac,
++    tailReach,
++    lean,
++  };
+ }
+ 
+ /** The seed key, byte-for-byte the same construction
+@@ -1048,13 +1099,22 @@ function seedKeyFor(
+   edgeStyle: EdgeStyle,
+   p: ResolvedTailParams,
+ ): string {
+-  const { tailResolved, sideResolved, sideTipFrac, tailReach } = p;
++  const {
++    tailResolved,
++    upResolved,
++    upTipLimit,
++    sideResolved,
++    sideTipFrac,
++    tailReach,
++    lean,
++  } = p;
+   return (
+     normalizeBubbleText(text) +
+     ":" +
+     String(boxW) +
+     ":" +
+     edgeStyle +
++    upTailSeedKey(upResolved, lean, tailReach, upTipLimit) +
+     (tailResolved && !tailResolved.suppressed
+       ? ":" + String(tailResolved.center) + ":r" + String(tailReach)
+       : "") +
+@@ -1112,6 +1172,8 @@ export function bakeBubble(input: BakeBubbleInput): BakedBubble {
+     boxH: boxHpx,
+     edgeStyle,
+     tail: params.tailResolved,
++    upTail: params.upResolved,
++    upTipLimit: params.upTipLimit,
+     sideTail: params.sideResolved,
+     lean: params.lean,
+     tipFrac: params.sideTipFrac,
+diff --git a/packages/comic-primitives/src/layout/tailFoldProduction.test.ts b/packages/comic-primitives/src/layout/tailFoldProduction.test.ts
+index ead0d4a0..83219633 100644
+--- a/packages/comic-primitives/src/layout/tailFoldProduction.test.ts
++++ b/packages/comic-primitives/src/layout/tailFoldProduction.test.ts
+@@ -3,6 +3,10 @@ import {
+   bakeLegacyBubblePlacement,
+   type LegacyBubblePlacementGeometry,
+ } from "./bakeBubble";
++import React from "react";
++import { renderToStaticMarkup } from "react-dom/server";
++import { OrganicBubbleBody } from "../organicBubbleBody";
++import { tailDirectionForAnchor } from "../organicBubbleGeometry";
+ import { FOLD_PX2, largestFoldPx2 } from "./tailFold";
+ 
+ // Exact normal producer r116 placements after C3/identity processing at
+@@ -64,3 +68,56 @@ describe("normal production steep side tails", () => {
+     },
+   );
+ });
++
++describe("r118 above-anchor connection", () => {
++  it.each(placements)("paints and bakes a real top wedge: $text", (input) => {
++    const baked = bakeLegacyBubblePlacement(input);
++    const anchorX = input.tailAnchorX! - input.rect.x;
++    const anchorY = input.tailAnchorY! - input.rect.y;
++    expect(
++      tailDirectionForAnchor(input.tailDir, anchorX, anchorY, baked.boxW),
++    ).toMatch(/^up-/);
++    const markup = renderToStaticMarkup(
++      React.createElement(OrganicBubbleBody, {
++        text: input.text,
++        maxWidthPx: input.maxW,
++        boxHpx: baked.boxH,
++        fontSize: input.fontSize,
++        fill: "white",
++        stroke: "black",
++        tailDirection: input.tailDir,
++        tailAnchorX: anchorX,
++        tailAnchorY: anchorY,
++      }),
++    );
++    expect(markup.match(/<path[^>]* d="([^"]+)"/)?.[1]).toBe(baked.d);
++    const tip = baked.polygon.reduce((a, b) => (b.y < a.y ? b : a));
++    expect(tip.y).toBeLessThan(input.rect.y - 25);
++    expect(tip.y).toBeGreaterThanOrEqual(input.tailAnchorY!);
++    expect(Math.abs(tip.x - input.tailAnchorX!)).toBeLessThan(24);
++    expect(largestFoldPx2(baked.polygon)).toBeLessThanOrEqual(FOLD_PX2);
++  });
++  it.each(["up-left", "up-right"] as const)(
++    "keeps explicit %s and mirrored anchors outside the speaker boundary",
++    (tailDir) => {
++      for (const input of placements)
++        for (const fraction of [0.3, 0.7]) {
++          const placement = {
++            ...input,
++            tailDir,
++            tailAnchorX: input.rect.x + input.rect.w * fraction,
++          };
++          const baked = bakeLegacyBubblePlacement(placement);
++          const tip = baked.polygon.reduce((a, b) => (b.y < a.y ? b : a));
++          expect(tip.y).toBeGreaterThanOrEqual(placement.tailAnchorY!);
++          expect(tip.y).toBeLessThan(placement.rect.y - 25);
++          expect(largestFoldPx2(baked.polygon)).toBeLessThanOrEqual(FOLD_PX2);
++        }
++    },
++  );
++  it("retains side directions for an outside or level anchor", () => {
++    expect(tailDirectionForAnchor("left", -43, -37, 200)).toBe("left");
++    expect(tailDirectionForAnchor("right", 240, -37, 200)).toBe("right");
++    expect(tailDirectionForAnchor("right", 100, 0, 200)).toBe("right");
++  });
++});
+diff --git a/packages/comic-primitives/src/organicBubbleBody.tsx b/packages/comic-primitives/src/organicBubbleBody.tsx
+index f4b010dd..e0699d5c 100644
+--- a/packages/comic-primitives/src/organicBubbleBody.tsx
++++ b/packages/comic-primitives/src/organicBubbleBody.tsx
+@@ -12,6 +12,9 @@ import {
+   WOBBLE_MAX_PX,
+   boxOrganicPath,
+   resolveDownTail,
++  tailDirectionForAnchor,
++  upTailTipLimit,
++  upTailSeedKey,
+   resolveSideTail,
+   DEFAULT_BUBBLE_STROKE_WIDTH_PX,
+   type EdgeStyle,
+@@ -151,6 +154,9 @@ function tailGapPx(
+   boxW: number,
+   boxHpx: number,
+ ): number | undefined {
++  if (tailDirection.startsWith("up")) {
++    return tailAnchorY !== undefined ? -tailAnchorY : undefined;
++  }
+   if (isDown) {
+     return tailAnchorY !== undefined ? tailAnchorY - boxHpx : undefined;
+   }
+@@ -196,6 +202,45 @@ function sideTipFracFor(
+   return (tailAnchorY - sideTail.yT) / (sideTail.yB - sideTail.yT || 1);
+ }
+ 
++function resolvedProbeRect(resolvedTailBase: ResolvedTailBase | undefined) {
++  let probeRect: {
++    x: number;
++    y: number;
++    width: number;
++    height: number;
++  } | null = null;
++  const PROBE_THICKNESS = 6;
++  if (resolvedTailBase?.up) {
++    const { xL, xR, y } = resolvedTailBase.up;
++    probeRect = {
++      x: xL,
++      y: y - PROBE_THICKNESS / 2,
++      width: xR - xL,
++      height: PROBE_THICKNESS,
++    };
++  } else if (resolvedTailBase?.down) {
++    // DOWN tail base: probe centered ON the resolved shoulder y (not boxHpx).
++    const { xL, xR, y } = resolvedTailBase.down;
++    probeRect = {
++      x: xL,
++      y: y - PROBE_THICKNESS / 2,
++      width: xR - xL,
++      height: PROBE_THICKNESS,
++    };
++  } else if (resolvedTailBase?.side) {
++    // SIDE tail base: probe centered ON the resolved shoulder x (not boxW).
++    const { yT, yB, x } = resolvedTailBase.side;
++    probeRect = {
++      x: x - PROBE_THICKNESS / 2,
++      y: yT,
++      width: PROBE_THICKNESS,
++      height: yB - yT,
++    };
++  }
++
++  return probeRect;
++}
++
+ /** The organic SVG body — deterministic, enclosure-proven, true-pixel sized. */
+ export function OrganicBubbleBody(props: OrganicBodyProps): React.ReactElement {
+   const {
+@@ -210,7 +255,7 @@ export function OrganicBubbleBody(props: OrganicBodyProps): React.ReactElement {
+     fontSize = 18,
+     tailAnchorX,
+     tailAnchorY,
+-    tailDirection = "down-left",
++    tailDirection: requestedDirection = "down-left",
+     tailReachMax = TAIL_REACH_MAX,
+   } = props;
+ 
+@@ -230,12 +275,20 @@ export function OrganicBubbleBody(props: OrganicBodyProps): React.ReactElement {
+   // (V-b): the DOWN tail joins the spline as one contour. resolveDownTail clamps
+   // the requested base center into boxW space (and shrinks/suppresses on narrow
+   // bubbles); the returned `center` is the geometry-consumed value we seed.
++  const tailDirection = tailDirectionForAnchor(
++    requestedDirection,
++    tailAnchorX,
++    tailAnchorY,
++    boxW,
++  );
++  const isUp = tailDirection.startsWith("up");
+   const isDown = tailDirection.startsWith("down");
+   const isSide = tailDirection === "left" || tailDirection === "right";
+   const lean: "left" | "right" = tailDirection.endsWith("right")
+     ? "right"
+     : "left";
+   const tail = isDown ? resolveDownTail(tailAnchorX ?? boxW / 2, boxW) : null;
++  const upTail = isUp ? resolveDownTail(tailAnchorX ?? boxW / 2, boxW) : null;
+   // (V-d) SIDE tail: the in-contour side detour. tailDirection "left"/"right" is the tail's
+   // exit edge; resolveSideTail clamps the head-y aim (tailAnchorY) into boxH space. The body
+   // is rendered with viewBox height boxHpx, so the aim is relative to that box.
+@@ -354,6 +407,7 @@ export function OrganicBubbleBody(props: OrganicBodyProps): React.ReactElement {
+     String(maxWidthPx) +
+     ":" +
+     edgeStyle +
++    upTailSeedKey(upTail, lean, tailReach, upTailTipLimit(tailAnchorY)) +
+     (tail && !tail.suppressed
+       ? ":" + String(tail.center) + ":r" + String(tailReach)
+       : "") +
+@@ -391,6 +445,8 @@ export function OrganicBubbleBody(props: OrganicBodyProps): React.ReactElement {
+     boxH: boxHpx,
+     edgeStyle,
+     tail,
++    upTail,
++    upTipLimit: upTailTipLimit(tailAnchorY),
+     sideTail,
+     lean,
+     // RULING-322 item-1: real per-side-tail vertical aim (see sideTipFrac's
+@@ -424,32 +480,7 @@ export function OrganicBubbleBody(props: OrganicBodyProps): React.ReactElement {
+   // re-deriving or approximating it — no live re-measurement of a RENDERED
+   // frame is introduced; this is a pure function of the same inputs `d`
+   // already consumed.
+-  let probeRect: {
+-    x: number;
+-    y: number;
+-    width: number;
+-    height: number;
+-  } | null = null;
+-  const PROBE_THICKNESS = 6;
+-  if (probeOn && resolvedTailBase?.down) {
+-    // DOWN tail base: probe centered ON the resolved shoulder y (not boxHpx).
+-    const { xL, xR, y } = resolvedTailBase.down;
+-    probeRect = {
+-      x: xL,
+-      y: y - PROBE_THICKNESS / 2,
+-      width: xR - xL,
+-      height: PROBE_THICKNESS,
+-    };
+-  } else if (probeOn && resolvedTailBase?.side) {
+-    // SIDE tail base: probe centered ON the resolved shoulder x (not boxW).
+-    const { yT, yB, x } = resolvedTailBase.side;
+-    probeRect = {
+-      x: x - PROBE_THICKNESS / 2,
+-      y: yT,
+-      width: PROBE_THICKNESS,
+-      height: yB - yT,
+-    };
+-  }
++  const probeRect = resolvedProbeRect(resolvedTailBase);
+ 
+   return (
+     <svg
+diff --git a/packages/comic-primitives/src/organicBubbleGeometry.ts b/packages/comic-primitives/src/organicBubbleGeometry.ts
+index 0057edc6..b3280f38 100644
+--- a/packages/comic-primitives/src/organicBubbleGeometry.ts
++++ b/packages/comic-primitives/src/organicBubbleGeometry.ts
+@@ -490,6 +490,53 @@ export function resolveSideTail(
+   };
+ }
+ 
++/** Native layouts can put a speaker above, horizontally inside the balloon.
++ * A legacy side direction then has zero horizontal reach. Resolve that case
++ * from the actual local anchor identically in the baker and painter. */
++export function tailDirectionForAnchor(
++  direction: string,
++  anchorX: number | undefined,
++  anchorY: number | undefined,
++  boxW: number,
++): string {
++  if (
++    (direction === "left" || direction === "right") &&
++    anchorX !== undefined &&
++    anchorY !== undefined &&
++    anchorY < 0 &&
++    anchorX >= 0 &&
++    anchorX <= boxW
++  )
++    return anchorX < boxW / 2 ? "up-left" : "up-right";
++  return direction;
++}
++
++/** Top-tail safety uses a bound on the actual cubic hull. */
++export function upTailTipLimit(
++  anchorY: number | undefined,
++): number | undefined {
++  return anchorY === undefined
++    ? undefined
++    : anchorY + DEFAULT_BUBBLE_STROKE_WIDTH_PX / 2;
++}
++
++export function upTailSeedKey(
++  tail: DownTail | null,
++  lean: string,
++  reach: number,
++  limit?: number,
++): string {
++  return tail && !tail.suppressed
++    ? ":u" +
++        lean +
++        String(tail.center) +
++        ":r" +
++        String(reach) +
++        ":y" +
++        String(limit)
++    : "";
++}
++
+ export interface BoxOrganicOptions {
+   seed: number;
+   boxW: number;
+@@ -505,6 +552,10 @@ export interface BoxOrganicOptions {
+    * no-tail path. Geometry-consumed (`tail.center` → xL/xR); seed it.
+    */
+   tail?: DownTail | null;
++  /** Top-edge tail, reflected from the same enclosed down-tail contour. */
++  upTail?: DownTail | null;
++  /** Absolute box-local top tip limit; includes the stroke clearance. */
++  upTipLimit?: number;
+   /**
+    * (V-d) resolved SIDE tail (from resolveSideTail). When present and not suppressed,
+    * the spline's SIDE edge detours through the tail as ONE contour (mirror of the down
+@@ -563,6 +614,7 @@ export interface BoxOrganicOptions {
+ export interface ResolvedTailBase {
+   /** DOWN tail: xL/xR span (boxW-space) at the resolved y. */
+   down?: { xL: number; xR: number; y: number };
++  up?: { xL: number; xR: number; y: number };
+   /** SIDE tail: yT/yB span (boxH-space) at the resolved x, plus which edge. */
+   side?: { yT: number; yB: number; x: number; edge: "left" | "right" };
+ }
+@@ -1716,6 +1768,26 @@ function reportResolvedSideTailBase(
+   };
+ }
+ 
++/** Limit the tail's entire cubic control hull, not just its tip vertex.
++ * Body re-enclosure can move the shoulder outside the nominal box. Preserve
++ * that body and scale only the outward tail projection to the real anchor.
++ * The convex-hull property then keeps both painted legs behind the target. */
++function reflectUpTail(
++  points: Point[],
++  boxH: number,
++  shoulderY: number,
++  tipLimit?: number,
++): Point[] {
++  const extent = Math.max(...points.map((p) => p.y)) - shoulderY;
++  const available =
++    tipLimit === undefined ? extent : Math.max(0, boxH - tipLimit - shoulderY);
++  const scale = extent > 0 ? Math.min(1, available / extent) : 1;
++  return points.map((p) => ({
++    x: p.x,
++    y: boxH - (p.y > shoulderY ? shoulderY + (p.y - shoulderY) * scale : p.y),
++  }));
++}
++
+ export function boxOrganicPath(opts: BoxOrganicOptions): string {
+   const {
+     seed,
+@@ -1725,6 +1797,8 @@ export function boxOrganicPath(opts: BoxOrganicOptions): string {
+     irregularity = 0.18,
+     edgeStyle = "smooth",
+     tail = null,
++    upTail = null,
++    upTipLimit,
+     sideTail = null,
+     tailReach = TAIL_H,
+     tipFrac = 0.3,
+@@ -1793,7 +1867,29 @@ export function boxOrganicPath(opts: BoxOrganicOptions): string {
+       { x: boxW, y: boxH },
+       { x: 0, y: boxH },
+     ];
+-    if (sideTail && !sideTail.suppressed) {
++    if (upTail && !upTail.suppressed) {
++      // Reflection preserves closure, enclosure and tail-leg width. Only this
++      // new top-edge branch changes; existing side/down seeds stay unchanged.
++      const r = tailedControlPoints(
++        anchors,
++        cx,
++        cy,
++        corners,
++        boxW,
++        boxH,
++        upTail,
++        tipFrac,
++        lean,
++        tailReach,
++      );
++      pts = reflectUpTail(r.pts, boxH, r.resolvedY, upTipLimit);
++      if (resolvedTailBase)
++        resolvedTailBase.up = {
++          xL: upTail.xL,
++          xR: upTail.xR,
++          y: boxH - r.resolvedY,
++        };
++    } else if (sideTail && !sideTail.suppressed) {
+       // (V-d) SIDE tail: extracted to sideTailedControlPoints to match down-tail pattern
+       const r = sideTailedControlPoints(
+         anchors,
