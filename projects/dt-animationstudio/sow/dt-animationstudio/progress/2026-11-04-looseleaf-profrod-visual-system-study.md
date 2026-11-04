@@ -4,6 +4,10 @@ updated: "2026-11-04"
 seat: ducktyper
 project: dt-animationstudio
 schema_rev: 17
+requested_by: Architect msg-architect-arch-ducktyper-looseleaf-visual-system-study-20261104
+done_when: source-pinned adoption memo with complete dispositions and first vertical slice is filed and sent to Architect before implementation
+restaufwand: 0
+issue_first: true
 sow: dt-animationstudio-SOW-01
 status: FINDING
 lifecycle: DESIGN-MEMO
