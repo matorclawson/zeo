@@ -58,3 +58,6 @@ Runtime found the installed one-call receipt invariant; Architect authorized one
 
 
 17:23Z observed full terminal: [current SOW16](../dt-animationstudio-SOW-16-eng-native-mobile-qualification.md). Primary-authorized ONE calibrated ENG makeverifyPASS/raw9da9276f, clean source/control terminal. Actual passing-worker native trace468events/0drops: good JS callback6.116s afterwrite, ready126ms later. Nonreproduction; both ordinary failures remain open and no ordinary publication/new render. Stipulated exact comparison requested; all own jobs ended, Messenger response continuation.
+
+
+17:41Z current delivery: [SOW16 prerequisite checkpoint](../dt-animationstudio-SOW-16-eng-native-mobile-qualification.md). Primary directs deterministic19s gate/native60s+15s standalone target as small prerequisite before8a68. Five-fileb337 WIP patch implemented, focused5/type/lintPASS; exact race repair sent both readers. Original f952 nativePASS retained with reviewer race OPEN; corrected native/full/ordinary PR pending. All own jobs ended, existing Messenger receiving is continuation; daily Runtime activation requested after canonical merge, NOT_REGISTERED.
