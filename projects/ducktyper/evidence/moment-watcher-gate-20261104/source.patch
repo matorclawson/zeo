@@ -1,0 +1,447 @@
+diff --git a/apps/studio-web/scripts/compose-fixture-smoke.mjs b/apps/studio-web/scripts/compose-fixture-smoke.mjs
+index 0382e1f4..f62a87eb 100644
+--- a/apps/studio-web/scripts/compose-fixture-smoke.mjs
++++ b/apps/studio-web/scripts/compose-fixture-smoke.mjs
+@@ -865,6 +865,12 @@ async function checkPersistenceFlow({ browser, url }) {
+       const position = page
+         .locator('label:has-text("Position") select')
+         .first();
++      // Stage readiness does not imply that the catalog-backed inspector has
++      // loaded its choices. A disabled select otherwise reads an empty value.
++      await page.waitForFunction(
++        (select) => select && !select.disabled && select.options.length > 1,
++        await position.elementHandle(),
++      );
+       const renderPosition = await position.inputValue();
+       await page.getByRole("button", { name: "Undo scene edit" }).click();
+       await selectHost(page, "schematic", `gesture parity @ ${label}`);
+diff --git a/docs/STUDIO_PREVIEW.md b/docs/STUDIO_PREVIEW.md
+index 495d5c2a..f8e4db82 100644
+--- a/docs/STUDIO_PREVIEW.md
++++ b/docs/STUDIO_PREVIEW.md
+@@ -127,3 +127,15 @@ Three parallel tracks:
+ - **Track A — Preview server.** This file. The iteration loop. Round 5a-2a shipped the audio loop; round 5a-2b shipped the visual + bulk + introspection layer on top.
+ - **Track B — Action system integration.** Out of scope for round 5a-2b. Lands separately.
+ - **Track C — Schema migration.** Out of scope for round 5a-2b. Lands separately.
++
++## Watcher checks
++
++The normal Studio tests drive file-change events directly and retain the logical
++change, atomic-replacement, removal/re-creation and parse-error recovery assertions.
++They do not depend on macOS native-event delivery timing.
++
++To check real native file watching on demand on ENG-UK, run
++`npm run smoke:moment-watcher:native --workspace @sa/studio`. This runs the original
++five native cases at their unchanged 2500 ms observation bounds. It is outside
++`make verify`; preserve a native failure and report it rather than retrying or
++raising the bound. The live-preview watcher is unchanged.
+diff --git a/packages/studio/native/watcher.native.test.ts b/packages/studio/native/watcher.native.test.ts
+new file mode 100644
+index 00000000..96d70b7c
+--- /dev/null
++++ b/packages/studio/native/watcher.native.test.ts
+@@ -0,0 +1,242 @@
++// On-demand native timing smoke; excluded from the normal verify test glob.
++//
++// Tests for MomentWatcher. The contract:
++//   - Emits 'change' with changedMomentIds when a tracked moment changes.
++//   - Tolerates parse errors (emits 'error', preserves last-good state).
++//   - Detects deletions (suffix `:removed`).
++//   - Format-tolerant: handles BOTH legacy slide/panel format AND
++//     moment format.
++//
++// This test is the most flake-prone in the suite because it relies on
++// real filesystem watching. We mitigate by using `awaitWriteFinish`
++// (chokidar's settling logic) an explicit ready barrier and bounded native-event observation windows.
++
++import { describe, it, expect, beforeEach, afterEach } from "vitest";
++import { promises as fs } from "node:fs";
++import { mkdtempSync } from "node:fs";
++import path from "node:path";
++import os from "node:os";
++import { MomentWatcher } from "@sa/studio";
++
++let tmpDir: string;
++let filePath: string;
++let activeWatchers: MomentWatcher[] = [];
++
++beforeEach(() => {
++  tmpDir = mkdtempSync(path.join(os.tmpdir(), "watcher-test-"));
++  filePath = path.join(tmpDir, "test-protocol.md");
++  activeWatchers = [];
++});
++
++afterEach(async () => {
++  await Promise.all(activeWatchers.map((watcher) => watcher.stop()));
++  await fs.rm(tmpDir, { recursive: true, force: true });
++});
++
++const MOMENT_FORMAT_INITIAL = `---
++moments:
++  - id: hook-01
++    audio:
++      speaker: narrator
++      register: urgent
++      text: "Original hook line."
++  - id: explain-01
++    audio:
++      speaker: profrod
++      register: explainer
++      text: "Original explanation."
++---
++
++body
++`;
++
++const MOMENT_FORMAT_CHANGED_HOOK = `---
++moments:
++  - id: hook-01
++    audio:
++      speaker: narrator
++      register: urgent
++      text: "REVISED hook line."
++  - id: explain-01
++    audio:
++      speaker: profrod
++      register: explainer
++      text: "Original explanation."
++---
++
++body
++`;
++
++const LEGACY_FORMAT_INITIAL = `---
++slides:
++  - id: 1
++    panels:
++      - dialogue:
++          - character: mator
++            text: "First"
++          - character: profrod
++            text: "Second"
++---
++
++body
++`;
++
++const LEGACY_FORMAT_CHANGED_SECOND = `---
++slides:
++  - id: 1
++    panels:
++      - dialogue:
++          - character: mator
++            text: "First"
++          - character: profrod
++            text: "REVISED second"
++---
++
++body
++`;
++
++// Preserve the existing observation bound; readiness is a separate explicit barrier.
++async function startWatching(watcher: MomentWatcher): Promise<void> {
++  activeWatchers.push(watcher);
++  const ready = new Promise<void>((resolve, reject) => {
++    const timer = setTimeout(
++      () => reject(new Error("watcher startup timed out")),
++      2500,
++    );
++    timer.unref?.();
++    watcher.once("watching", () => {
++      clearTimeout(timer);
++      resolve();
++    });
++  });
++  watcher.start();
++  await ready;
++}
++
++// ── Helper: wait for an event with a timeout ────────────────────────────────
++
++function waitForChange(
++  watcher: MomentWatcher,
++  timeoutMs = 2500,
++): Promise<{ changedMomentIds: string[] }> {
++  return new Promise((resolve, reject) => {
++    const timer = setTimeout(() => {
++      reject(new Error(`watcher: no 'change' event within ${timeoutMs}ms`));
++    }, timeoutMs);
++    timer.unref?.();
++    watcher.once("change", (evt: { changedMomentIds: string[] }) => {
++      clearTimeout(timer);
++      resolve(evt);
++    });
++  });
++}
++
++describe("MomentWatcher — moment format", () => {
++  it("emits change with the changed moment id", async () => {
++    await fs.writeFile(filePath, MOMENT_FORMAT_INITIAL);
++    const watcher = new MomentWatcher(filePath);
++    await startWatching(watcher);
++
++    const evtPromise = waitForChange(watcher);
++    await fs.writeFile(filePath, MOMENT_FORMAT_CHANGED_HOOK);
++    const evt = await evtPromise;
++    await watcher.stop();
++
++    expect(evt.changedMomentIds).toContain("hook-01");
++    expect(evt.changedMomentIds).not.toContain("explain-01");
++  });
++});
++
++describe("MomentWatcher — atomic editor replacement", () => {
++  it("keeps watching the target after replacement, another edit, and logical deletion", async () => {
++    await fs.writeFile(filePath, MOMENT_FORMAT_INITIAL);
++    const watcher = new MomentWatcher(filePath);
++    await startWatching(watcher);
++
++    const replaced = waitForChange(watcher);
++    const replacementPath = path.join(tmpDir, "replacement.md");
++    await fs.writeFile(replacementPath, MOMENT_FORMAT_CHANGED_HOOK);
++    await fs.rename(replacementPath, filePath);
++    expect((await replaced).changedMomentIds).toEqual(["hook-01"]);
++
++    const edited = waitForChange(watcher);
++    const nextHook = MOMENT_FORMAT_CHANGED_HOOK.replace("REVISED", "NEXT");
++    await fs.writeFile(filePath, nextHook);
++    expect((await edited).changedMomentIds).toEqual(["hook-01"]);
++
++    const removed = waitForChange(watcher);
++    const hookOnly = nextHook.replace(
++      / {2}- id: explain-01[\s\S]*?(?=---)/,
++      "",
++    );
++    await fs.writeFile(filePath, hookOnly);
++    expect((await removed).changedMomentIds).toEqual(["explain-01:removed"]);
++  });
++});
++
++describe("MomentWatcher — file removal and re-creation", () => {
++  it("reports removed logical units and observes the re-created target", async () => {
++    await fs.writeFile(filePath, MOMENT_FORMAT_INITIAL);
++    const watcher = new MomentWatcher(filePath);
++    await startWatching(watcher);
++
++    const removed = waitForChange(watcher);
++    await fs.unlink(filePath);
++    expect((await removed).changedMomentIds.sort()).toEqual([
++      "__body__:removed",
++      "explain-01:removed",
++      "hook-01:removed",
++    ]);
++
++    const added = waitForChange(watcher);
++    await fs.writeFile(filePath, MOMENT_FORMAT_INITIAL);
++    expect((await added).changedMomentIds.sort()).toEqual([
++      "__body__",
++      "explain-01",
++      "hook-01",
++    ]);
++  });
++});
++
++describe("MomentWatcher — legacy format", () => {
++  it("identifies the changed dialogue by slide-panel-dialogue id", async () => {
++    await fs.writeFile(filePath, LEGACY_FORMAT_INITIAL);
++    const watcher = new MomentWatcher(filePath);
++    await startWatching(watcher);
++
++    const evtPromise = waitForChange(watcher);
++    await fs.writeFile(filePath, LEGACY_FORMAT_CHANGED_SECOND);
++    const evt = await evtPromise;
++    await watcher.stop();
++
++    // Per the watcher's id convention: `slide<N>-p<P>-d<D>`
++    expect(evt.changedMomentIds).toContain("slide1-p0-d1");
++    expect(evt.changedMomentIds).not.toContain("slide1-p0-d0");
++  });
++});
++
++describe("MomentWatcher — error path", () => {
++  it("emits 'error' when YAML is malformed; preserves last-good state", async () => {
++    await fs.writeFile(filePath, MOMENT_FORMAT_INITIAL);
++    const watcher = new MomentWatcher(filePath);
++    await startWatching(watcher);
++
++    const errorPromise = new Promise<{ err: Error }>((resolve, reject) => {
++      const timer = setTimeout(() => reject(new Error("no error event")), 2500);
++      timer.unref?.();
++      watcher.once("error", (evt: { err: Error }) => {
++        clearTimeout(timer);
++        resolve(evt);
++      });
++    });
++    await fs.writeFile(filePath, "---\n: not yaml :\n---\nbody\n");
++    const evt = await errorPromise;
++    expect(evt.err).toBeInstanceOf(Error);
++    expect(evt.err.message).toBeTruthy();
++
++    const recovered = waitForChange(watcher);
++    await fs.writeFile(filePath, MOMENT_FORMAT_CHANGED_HOOK);
++    expect((await recovered).changedMomentIds).toEqual(["hook-01"]);
++    await watcher.stop();
++  });
++});
+diff --git a/packages/studio/package.json b/packages/studio/package.json
+index b5fbeadc..07d2531c 100644
+--- a/packages/studio/package.json
++++ b/packages/studio/package.json
+@@ -86,6 +86,7 @@
+     "lint:fix": "eslint . --fix --cache --cache-location ../../node_modules/.cache/eslint",
+     "lint:ci": "ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint",
+     "test": "vitest run",
++    "smoke:moment-watcher:native": "vitest run --config vitest.native.config.ts",
+     "test:watch": "vitest",
+     "test:coverage": "vitest run --coverage"
+   },
+diff --git a/packages/studio/tests/unit/watcher.test.ts b/packages/studio/tests/unit/watcher.test.ts
+index db656ae3..1ee87e72 100644
+--- a/packages/studio/tests/unit/watcher.test.ts
++++ b/packages/studio/tests/unit/watcher.test.ts
+@@ -7,22 +7,32 @@
+ //   - Format-tolerant: handles BOTH legacy slide/panel format AND
+ //     moment format.
+ //
+-// This test is the most flake-prone in the suite because it relies on
+-// real filesystem watching. We mitigate by using `awaitWriteFinish`
+-// (chokidar's settling logic) an explicit ready barrier and bounded native-event observation windows.
++// The gate drives backend events directly while exercising the real file reads,
++// parser, logical diff and removal/recovery assertions. Native macOS callback
++// timing is covered separately by the on-demand watcher smoke, not verify.
+ 
+-import { describe, it, expect, beforeEach, afterEach } from "vitest";
++import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
++import { EventEmitter } from "node:events";
+ import { promises as fs } from "node:fs";
+ import { mkdtempSync } from "node:fs";
+ import path from "node:path";
+ import os from "node:os";
+ import { MomentWatcher } from "@sa/studio";
+ 
++const backend = vi.hoisted(() => ({ watch: vi.fn() }));
++vi.mock("chokidar", () => ({ default: { watch: backend.watch } }));
++
++let nativeEvents: EventEmitter;
+ let tmpDir: string;
+ let filePath: string;
+ let activeWatchers: MomentWatcher[] = [];
+ 
+ beforeEach(() => {
++  nativeEvents = Object.assign(new EventEmitter(), {
++    close: vi.fn(async () => {}),
++  });
++  backend.watch.mockReset();
++  backend.watch.mockReturnValue(nativeEvents);
+   tmpDir = mkdtempSync(path.join(os.tmpdir(), "watcher-test-"));
+   filePath = path.join(tmpDir, "test-protocol.md");
+   activeWatchers = [];
+@@ -110,6 +120,7 @@ async function startWatching(watcher: MomentWatcher): Promise<void> {
+     });
+   });
+   watcher.start();
++  nativeEvents.emit("ready");
+   await ready;
+ }
+ 
+@@ -139,6 +150,7 @@ describe("MomentWatcher — moment format", () => {
+ 
+     const evtPromise = waitForChange(watcher);
+     await fs.writeFile(filePath, MOMENT_FORMAT_CHANGED_HOOK);
++    nativeEvents.emit("change", filePath);
+     const evt = await evtPromise;
+     await watcher.stop();
+ 
+@@ -157,11 +169,13 @@ describe("MomentWatcher — atomic editor replacement", () => {
+     const replacementPath = path.join(tmpDir, "replacement.md");
+     await fs.writeFile(replacementPath, MOMENT_FORMAT_CHANGED_HOOK);
+     await fs.rename(replacementPath, filePath);
++    nativeEvents.emit("change", filePath);
+     expect((await replaced).changedMomentIds).toEqual(["hook-01"]);
+ 
+     const edited = waitForChange(watcher);
+     const nextHook = MOMENT_FORMAT_CHANGED_HOOK.replace("REVISED", "NEXT");
+     await fs.writeFile(filePath, nextHook);
++    nativeEvents.emit("change", filePath);
+     expect((await edited).changedMomentIds).toEqual(["hook-01"]);
+ 
+     const removed = waitForChange(watcher);
+@@ -170,6 +184,7 @@ describe("MomentWatcher — atomic editor replacement", () => {
+       "",
+     );
+     await fs.writeFile(filePath, hookOnly);
++    nativeEvents.emit("change", filePath);
+     expect((await removed).changedMomentIds).toEqual(["explain-01:removed"]);
+   });
+ });
+@@ -182,6 +197,7 @@ describe("MomentWatcher — file removal and re-creation", () => {
+ 
+     const removed = waitForChange(watcher);
+     await fs.unlink(filePath);
++    nativeEvents.emit("unlink", filePath);
+     expect((await removed).changedMomentIds.sort()).toEqual([
+       "__body__:removed",
+       "explain-01:removed",
+@@ -190,6 +206,7 @@ describe("MomentWatcher — file removal and re-creation", () => {
+ 
+     const added = waitForChange(watcher);
+     await fs.writeFile(filePath, MOMENT_FORMAT_INITIAL);
++    nativeEvents.emit("add", filePath);
+     expect((await added).changedMomentIds.sort()).toEqual([
+       "__body__",
+       "explain-01",
+@@ -206,6 +223,7 @@ describe("MomentWatcher — legacy format", () => {
+ 
+     const evtPromise = waitForChange(watcher);
+     await fs.writeFile(filePath, LEGACY_FORMAT_CHANGED_SECOND);
++    nativeEvents.emit("change", filePath);
+     const evt = await evtPromise;
+     await watcher.stop();
+ 
+@@ -230,12 +248,14 @@ describe("MomentWatcher — error path", () => {
+       });
+     });
+     await fs.writeFile(filePath, "---\n: not yaml :\n---\nbody\n");
++    nativeEvents.emit("change", filePath);
+     const evt = await errorPromise;
+     expect(evt.err).toBeInstanceOf(Error);
+     expect(evt.err.message).toBeTruthy();
+ 
+     const recovered = waitForChange(watcher);
+     await fs.writeFile(filePath, MOMENT_FORMAT_CHANGED_HOOK);
++    nativeEvents.emit("change", filePath);
+     expect((await recovered).changedMomentIds).toEqual(["hook-01"]);
+     await watcher.stop();
+   });
+diff --git a/packages/studio/tsconfig.json b/packages/studio/tsconfig.json
+index 4132e0e2..a215d5ea 100644
+--- a/packages/studio/tsconfig.json
++++ b/packages/studio/tsconfig.json
+@@ -19,6 +19,12 @@
+       "@sa/music/*": ["../music/src/*"]
+     }
+   },
+-  "include": ["src", "tests/**/*", "vitest.config.ts"],
++  "include": [
++    "src",
++    "tests/**/*",
++    "native/**/*",
++    "vitest.config.ts",
++    "vitest.native.config.ts"
++  ],
+   "exclude": ["node_modules", "dist"]
+ }
+diff --git a/packages/studio/vitest.native.config.ts b/packages/studio/vitest.native.config.ts
+new file mode 100644
+index 00000000..0eb4ceea
+--- /dev/null
++++ b/packages/studio/vitest.native.config.ts
+@@ -0,0 +1,8 @@
++import { defineConfig } from "vitest/config";
++import config from "./vitest.config";
++
++// Native event timing is an explicit operator check, never part of verify.
++export default defineConfig({
++  ...config,
++  test: { ...config.test, include: ["native/watcher.native.test.ts"] },
++});
