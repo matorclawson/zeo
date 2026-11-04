@@ -17,7 +17,7 @@ sow_worktree: /Volumes/AIPEMedia1/code/ducktyper-ai/org-zeroemployeeorg/worktree
 work_repo: rodriveracom/dt-animationstudio
 work_worktree: /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-thought-wallpanel-fit
 branch: ducktyper/native-requalification-20261104
-last_head_sow_repo: 63effedcc34a0e980cf5683003f6fcac7b6b75a1
+last_head_sow_repo: b1a89236a0b12ac50b053c2b5db25b0fc9a982a8
 last_head_work_repo: 86b15ea4a8690cad627c6fb945018300a65f335d
 issue_first: true
 restaufwand: 6
