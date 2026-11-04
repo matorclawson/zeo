@@ -1,0 +1,45 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-04T00:16:53.274Z",
+  "kind": "finite_root_caller_runtime_interface_review",
+  "source": "/Volumes/ZeoWorkCS/zeoapp/reviews/operator-line-results-design-20261103/operator-install-plan-v2/root-caller/snapshot-49d57f97/capsule_prepare.sh",
+  "source_sha256": "49d57f97ba2cb9ae2d0a2eb7fdc88e488b426c4f2cd9100b5be58bbe975adda1",
+  "disposition": "FRAMEWORK_INTERFACE_READ_WITH_EOF_COVERAGE_MEDIUM",
+  "coverage": "Complete current shell, d6..49 test changes against previously complete controls, README and manifest read. All3 byte/SHA pins independently verified and executed caller/helper/test digests matched. Prior allocation/sealing subset unchanged; new whole-framework interface examined.",
+  "improvement": "SUMS pinned by later payload, constrained unique path parser and exactly one destination inventory binding; input/destination hash checks, full find-L membership equality, root/nonwritable framework traversal and required SUMS coverage for each observed regular file before system Python. This implements the intended inventory/add-remove direction but the EOF gap below prevents full runtime coverage agreement.",
+  "findings": [
+    {
+      "id": "APP-ROOT-CALLER-RUNTIME-EOF-COVERAGE-01",
+      "severity": "MEDIUM",
+      "status": "OPEN_RUNTIME_INTERFACE",
+      "path": "capsule_prepare.sh",
+      "line": 158,
+      "problem": "Both manifest/coverage loops use while read without processing or rejecting an unterminated final line. Membership comparison uses command substitution, which removes trailing newlines. A full inventory ending at /usr/bin/python3 without final newline therefore compares equal to observed, but the coverage loop skips that last regular file. Remove its SUMS entry and correctly bind the no-newline inventory digest in SUMS: all earlier paths are covered, shasum-c checks only present entries, and execution can reach Python without checking the shim hash. The current observed inventory sorts /usr/bin/python3 last. Static counterexample, not executed.",
+      "secondary": "SUMS parser at100 similarly skips a no-newline last checksum line while shasum-c accepts such a final line, bypassing its allowed-path/duplicate validation. Local system /usr/bin/shasum verify implementation read at261+ confirms Perl FH loop handles final non-newline record; no candidate executed.",
+      "repair": "Process final nonempty EOF records in BOTH loops (read -r value || [ -n \"$value\" ]) or reject noncanonical/non-newline-terminated input before later use. Ensure complete inventory membership comparison and checksum coverage operate on exactly the same validated bytes/records. Add offline no-newline inventory with omitted last-file checksum and no-newline forbidden/duplicate SUMS tail controls; refuse before Python or validate every record. No live runtime/root invocation needed."
+    }
+  ],
+  "evidence": {
+    "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/operator-line-results-design-20261103/root-caller-controls-r5",
+    "raw_bytes": 4378,
+    "raw_sha256": "c5a35a5d738dbd8c4833f297f7112ff6a73bdf55a77ac0e3bc8206fb1b21edb1",
+    "archive_bytes": 2368,
+    "archive_sha256": "dde5cfd9b1bc039fb824cc346b8da7bf4542961b385d4758d97e41f9480ca363",
+    "raw_archive_equal": true,
+    "result": "18 PASS each3.14/system3.9,Source artifact1ee/tree3b3556f4; actual run00:09:14..00:13:44 final0/driver-launcher-watchdog0/drainclean/TMPremoved before00:19:14, peak56MiB. ActualUID504 transformed shell/files/hash with root metadata/host/chown/find ownership/finalPython child mocked; not privileged or installed proof. Raw correction4378B accepted and independently verified;4374B disregarded."
+  },
+  "observed_registry": {
+    "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/operator-line-results-design-20261103/operator-install-plan-v2/mini-system-runtime-inventory-20261104",
+    "entries": 2166,
+    "unique_paths": 2166,
+    "directories": 189,
+    "files": 1977,
+    "hashed_bytes": 66593912,
+    "registry_sha256": "05e9e07efbecd84704cf88b7ca193491370b6059c469cb9ba085de5c66f8a14d",
+    "inventory_sha256": "c5d93e2ce021fbbed3b51c6c98477ca132f4833053c69d9e48c249bb99b259cd",
+    "acl_sha256": "e17a810bd621772d09a1548d704d506bb968053f2a3586f5125d6f28f5cf334a",
+    "review": "Inert JSON inventory structure inspected: all declared owner0 and nonwritable modes,1977 valid file digests, sorted registry paths exactly equal observed inventory, last path/usr/bin/python3. Author ACL report says2166 one-line entries/noextraACL. This is retained owner observation, not reviewer live filesystem/hash/ACL qualification, not final transaction-specific inputs or self-binding."
+  },
+  "remaining": "Fix named interface finding before runtime-interface closure. Final transaction-specific complete inputs/self-binding, actual502 fill/bootstrap reporting, independent word/AUTH/per-task line and complete activation/migration/rollback/collector set remain unfinished. No operator-ready, first-Python, live-runtime or installation clearance.",
+  "limits": "No shell/candidate execution, test/rerun, Python import, root/UID/account/chown/ACL/runtime/probe/socket/SSH/browser/provider/process/service/route/journal/install/signature effect. Source/log/tar/hash/inert JSON and system tool source reads only."
+}
