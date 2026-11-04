@@ -32,3 +32,17 @@ Next concrete action is the actual canonical tag readback and engine immutable l
 Architect ans_dd2104cd8488d57b rules gold tags operator-only (RULING-471) and authorizes engine canonical257b92e plus manifest4ad8f057 directly. Keep own-fork tag/bundle; no tag wait. Architect ans_abd6c7aadf5d0213 approves current production Mator/Quackster defaults for reuse as-is; no generation/new approval receipt. Previous NOT_HELD replies do not block reuse. Two internal external-return dependency edges approved, after Thought and engine pin. SOW6 carries these binding overrides; SOW5 temporary tag hold is superseded.
 
 Thought native prerequisite sent to Architect: current PanelData lacks action plus speech/inset/framing and format enum omits16:10; later trajectory overlay forbids acting+dialogue. Duck owns bounded faithful lowering/format repair. No new content approval or alternate renderer is requested. First10Z/six-today direction stands. A bounded07Z follow-up is requested, not yet registered. Current checkpoint remains on this branch until normal records integration.
+
+
+## 06:46Z current delivery state and exact resume
+
+Architect ans_d5e6b4fb6b72aa03 resolves the dependency ordering:4:5 (already supported), first Thought slide12Z/six today, minimum native evidence insets/object-only panels/speech authorized before broader return. No hand contact: use source-permitted evidence close-ups and reactions, never fake grips. Current native contract probe confirms4x5/dialogue accepted and inset unknown-field refused. Editor/Comic received this primary ruling; no new timer needed. SOW7 is the current exact source slice.
+
+|Work item|Current delivery stage|Evidence|Remaining action|Owner/dependency|
+|---|---|---|---|---|
+|Assets ownership|Reviewed/tested/merged|Canonical257b92e;22tests;87c whole approvals|Engine consumes commit+manifest; canonical tag operator-only|Duck engine; operator future tag|
+|Engine materializer|Local2file patch;9focused/strictlint/typecheck PASS|Saved patch and logs|Remote commit fetch, hydration, Family guard, removal, whole gate,3frame parity after Thought priority|Duck; no tag wait|
+|Thought6|18source rows received; native prerequisite approved|4:5/dialogue/inset probe; Architect06:43 ruling|Implement native evidence/reaction allocation and render first slide by12Z|Duck executor; editor content; ordinary independent review|
+|External return|All72hash conditions checked as data;2workspace edges approved|ZIP/manifest/lock preflight|Land after Thought+engine pin; editorial/planner/frames/live card|Duck/Runtime|
+
+Next action is the bounded native evidence/object-only reaction/speech implementation on the existing renderer, then ordinary exact whole qualification/PR and the actual first4:5 Thought render/reference comparison. No code job/timer runs at this checkpoint; normal Messenger review receiving is the existing wake mechanism. No generic wait or creative permission blocker remains. Earlier tag/16:10 holds in this same progress history are explicitly superseded. This report is branch-published until its records PR integrates.
