@@ -1,0 +1,294 @@
+diff --git a/packages/episode-visuals/src/shared/SharedExplanation.tsx b/packages/episode-visuals/src/shared/SharedExplanation.tsx
+index 1497baa5..138cb288 100644
+--- a/packages/episode-visuals/src/shared/SharedExplanation.tsx
++++ b/packages/episode-visuals/src/shared/SharedExplanation.tsx
+@@ -74,6 +74,19 @@ export function SharedExplanation({
+             </text>
+           </g>
+         ))}
++        {layout.contextPlate && (
++          <rect
++            data-dt-evidence-context-plate="true"
++            x={layout.contextPlate.x}
++            y={layout.contextPlate.y}
++            width={layout.contextPlate.w}
++            height={layout.contextPlate.h}
++            rx={12}
++            fill="#fff9e9"
++            stroke="#31342c"
++            strokeWidth={2}
++          />
++        )}
+         <text
+           xmlSpace="preserve"
+           style={{ whiteSpace: "pre" }}
+diff --git a/packages/episode-visuals/src/shared/relationship.test.tsx b/packages/episode-visuals/src/shared/relationship.test.tsx
+index 1d6d8541..9241bdf1 100644
+--- a/packages/episode-visuals/src/shared/relationship.test.tsx
++++ b/packages/episode-visuals/src/shared/relationship.test.tsx
+@@ -2,7 +2,10 @@ import React from "react";
+ import { describe, it, expect } from "vitest";
+ import { renderToStaticMarkup } from "react-dom/server";
+ import { readFileSync } from "node:fs";
+-import { evidenceCardLayout } from "./relationship";
++import {
++  evidenceCardLayout,
++  ExplanatoryRelationshipSchema,
++} from "./relationship";
+ import { createHash } from "node:crypto";
+ import {
+   SharedExplanation,
+@@ -147,6 +150,8 @@ describe("source-bound quoted evidence", () => {
+   const FILE_QUOTE = "File contents are supplied.";
+   const ILLUSTRATIVE_STATUS = "Illustrative example";
+   const SOURCE_STATUS = "Source quotation";
++  const OMIT_REDUNDANT = "omit-redundant" as const;
++  const SOURCE_ID_ATTRIBUTE = 'data-dt-source-id="source-01"';
+   const paired: ExplanatoryRelationship = {
+     ...explanation,
+     layout: "comparison",
+@@ -180,6 +185,96 @@ describe("source-bound quoted evidence", () => {
+       },
+     ],
+   };
++  it("keeps explicit plain context identical to the existing default", () => {
++    const plain = { ...paired, evidenceContextPresentation: "plain" as const };
++    const frame = { x: 0, y: 0, w: 1080, h: 960 };
++    expect(evidenceCardLayout(plain, frame, 48)).toEqual(
++      evidenceCardLayout(paired, frame, 48),
++    );
++    const paint = (value: ExplanatoryRelationship) =>
++      renderToStaticMarkup(
++        <SharedExplanation
++          explanation={value}
++          bounds={frame}
++          minimumLabelPx={48}
++        />,
++      );
++    expect(paint(plain)).toBe(paint(paired));
++  });
++  it("reserves and paints the full context plate at the unchanged lettering floor", () => {
++    const value = { ...paired, evidenceContextPresentation: "plate" as const };
++    const frame = { x: 0, y: 0, w: 1080, h: 960 };
++    const before = JSON.stringify(value);
++    const ordinary = evidenceCardLayout(paired, frame, 48);
++    const plated = evidenceCardLayout(value, frame, 48);
++    expect(plated.fontPx).toBe(48);
++    expect(plated.usedHeight).toBeGreaterThan(ordinary.usedHeight);
++    expect(plated.contextPlate!.y).toBeGreaterThanOrEqual(
++      Math.max(...plated.cards.map((card) => card.y + card.height)),
++    );
++    expect(plated.contextPlate!.y + plated.contextPlate!.h).toBe(
++      plated.usedHeight,
++    );
++    expect(() =>
++      evidenceCardLayout(value, { ...frame, h: ordinary.usedHeight }, 48),
++    ).toThrow(/split or reallocate/);
++    for (const seconds of [undefined, 0, 7]) {
++      const html = renderToStaticMarkup(
++        <SharedExplanation
++          explanation={value}
++          bounds={frame}
++          minimumLabelPx={48}
++          seconds={seconds}
++        />,
++      );
++      expect(html).toContain('data-dt-evidence-context-plate="true"');
++      expect(html).toContain(paired.steps[0].caption);
++      expect(html).toContain(ILLUSTRATIVE_STATUS);
++      expect(html).toContain(SOURCE_ID_ATTRIBUTE);
++    }
++    expect(JSON.stringify(value)).toBe(before);
++  });
++  it("omits explicitly redundant context without dropping evidence, status or link meaning", () => {
++    const value = {
++      ...paired,
++      evidenceContextPresentation: OMIT_REDUNDANT,
++    };
++    const frame = { x: 0, y: 0, w: 1080, h: 960 };
++    const before = JSON.stringify(value);
++    const layout = evidenceCardLayout(value, frame, 48);
++    const html = renderToStaticMarkup(
++      <SharedExplanation
++        explanation={value}
++        bounds={frame}
++        minimumLabelPx={48}
++      />,
++    );
++    expect(relationshipAudienceTexts(value)).not.toContain(
++      paired.steps[0].caption,
++    );
++    expect(layout.links).not.toContain(paired.steps[0].caption);
++    expect(html).not.toContain(paired.steps[0].caption);
++    expect(html.replace(/<[^>]+>/g, "")).toContain(FILE_QUOTE);
++    expect(html).toContain(ILLUSTRATIVE_STATUS);
++    expect(html).toContain("same check");
++    expect(layout.contextPlate).toBeDefined();
++    expect(value.steps[0].caption).toBe(paired.steps[0].caption);
++    expect(JSON.stringify(value)).toBe(before);
++  });
++  it("rejects context presentation on a diagram without evidence and unknown modes", () => {
++    expect(
++      ExplanatoryRelationshipSchema.safeParse({
++        ...explanation,
++        evidenceContextPresentation: "plate",
++      }).success,
++    ).toBe(false);
++    expect(
++      ExplanatoryRelationshipSchema.safeParse({
++        ...paired,
++        evidenceContextPresentation: "invented",
++      }).success,
++    ).toBe(false);
++  });
+   it("keeps evidence comparisons neutral and sequences directional across static and timed hosts", () => {
+     for (const seconds of [undefined, 0, 7]) {
+       for (const layout of ["comparison", "sequence"] as const) {
+@@ -216,7 +311,7 @@ describe("source-bound quoted evidence", () => {
+       );
+       for (const words of [SOURCE_STATUS, ILLUSTRATIVE_STATUS, FILE_QUOTE])
+         expect(html.replace(/<[^>]+>/g, "")).toContain(words);
+-      expect(html).toContain('data-dt-source-id="source-01"');
++      expect(html).toContain(SOURCE_ID_ATTRIBUTE);
+       expect(html.replace(/<[^>]+>/g, "")).not.toContain("source-01");
+     }
+     expect(relationshipAudienceTexts(paired)).not.toContain("source-01");
+@@ -244,7 +339,7 @@ describe("source-bound quoted evidence", () => {
+   });
+   it("omits only the redundant quotation label across audience, layout and paint without changing evidence", () => {
+     const value = structuredClone(paired);
+-    value.evidence![0].sourceQuotationLabel = "omit-redundant";
++    value.evidence![0].sourceQuotationLabel = OMIT_REDUNDANT;
+     const before = JSON.stringify(value);
+     const words = relationshipAudienceTexts(value);
+     const layout = evidenceCardLayout(value, bounds, 24);
+@@ -264,7 +359,7 @@ describe("source-bound quoted evidence", () => {
+       );
+       expect(html).not.toContain(SOURCE_STATUS);
+       expect(html).toContain(FILE_QUOTE);
+-      expect(html).toContain('data-dt-source-id="source-01"');
++      expect(html).toContain(SOURCE_ID_ATTRIBUTE);
+       expect(html).toContain(ILLUSTRATIVE_STATUS);
+     }
+     expect(JSON.stringify(value)).toBe(before);
+@@ -283,7 +378,7 @@ describe("source-bound quoted evidence", () => {
+     (status, label) => {
+       const value = structuredClone(paired);
+       value.evidence![0].status = status;
+-      value.evidence![0].sourceQuotationLabel = "omit-redundant";
++      value.evidence![0].sourceQuotationLabel = OMIT_REDUNDANT;
+       expect(relationshipAudienceTexts(value)).toContain(label);
+       expect(evidenceCardLayout(value, bounds, 24).cards[0].lines).toContain(
+         label,
+diff --git a/packages/episode-visuals/src/shared/relationship.ts b/packages/episode-visuals/src/shared/relationship.ts
+index 55ba20fc..eda894dc 100644
+--- a/packages/episode-visuals/src/shared/relationship.ts
++++ b/packages/episode-visuals/src/shared/relationship.ts
+@@ -15,6 +15,7 @@ import { nodeKinds } from "../vendor/ducktyper-visuals/diagram/shapes";
+ /** Immutable approved upstream source, never an edited consumer fork. */
+ export const SHARED_VISUALS_COMMIT = "d85d895eb4f75c5efb8e0bc86910338f5cc90116";
+ export const SHARED_VISUALS_LABEL_STACK = themes["profrod-board"].font.label;
++const OMIT_REDUNDANT = "omit-redundant";
+ const id = z
+   .string()
+   .regex(/^[a-z][a-z0-9-]*$/)
+@@ -57,6 +58,10 @@ export const ExplanatoryRelationshipSchema = z
+       .min(1)
+       .max(4),
+     staticStep: z.number().int().min(0).max(3),
++    /** Explicit evidence-only treatment of selected context, not source metadata. */
++    evidenceContextPresentation: z
++      .enum(["plain", "plate", OMIT_REDUNDANT])
++      .optional(),
+     evidence: z
+       .array(
+         z
+@@ -71,7 +76,7 @@ export const ExplanatoryRelationshipSchema = z
+               "illustrative-example",
+             ]),
+             /** Explicit source presentation only; provenance is unchanged. */
+-            sourceQuotationLabel: z.enum(["show", "omit-redundant"]).optional(),
++            sourceQuotationLabel: z.enum(["show", OMIT_REDUNDANT]).optional(),
+           })
+           .strict(),
+       )
+@@ -80,6 +85,12 @@ export const ExplanatoryRelationshipSchema = z
+       .optional(),
+   })
+   .strict()
++  .refine(
++    (value) =>
++      value.evidenceContextPresentation === undefined ||
++      Boolean(value.evidence),
++    { message: "Evidence context presentation requires source-bound evidence" },
++  )
+   .refine(
+     (value) =>
+       Boolean(value.evidence) ||
+@@ -209,7 +220,9 @@ export function relationshipAudienceTexts(
+ ): string[] {
+   const step = value.steps[value.staticStep];
+   return [
+-    step.caption,
++    ...(value.evidenceContextPresentation === OMIT_REDUNDANT
++      ? []
++      : [step.caption]),
+     ...value.nodes.map((node) => node.label),
+     ...value.edges.map((edge) => edge.label),
+     ...(value.evidence?.flatMap((entry) => [
+@@ -328,7 +341,7 @@ function visibleEvidenceStatusLabels(
+   entry: NonNullable<ExplanatoryRelationship["evidence"]>[number],
+ ): string[] {
+   return entry.status === "source-quotation" &&
+-    entry.sourceQuotationLabel === "omit-redundant"
++    entry.sourceQuotationLabel === OMIT_REDUNDANT
+     ? []
+     : [evidenceStatusLabel(entry.status)];
+ }
+@@ -445,7 +458,8 @@ function layoutEvidenceCards(
+   // Comparisons relate evidence cards without inventing a causal direction.
+   const separator = value.layout === "comparison" ? " — " : " → ";
+   const links = [
+-    ...(captionAlreadyVisible
++    ...(captionAlreadyVisible ||
++    value.evidenceContextPresentation === OMIT_REDUNDANT
+       ? []
+       : wrap(value.steps[value.staticStep].caption, bounds.w - padding * 2)),
+     ...value.edges.flatMap((edge) =>
+@@ -457,9 +471,16 @@ function layoutEvidenceCards(
+           ),
+     ),
+   ];
++  const platedContext =
++    links.length > 0 &&
++    value.evidenceContextPresentation !== undefined &&
++    value.evidenceContextPresentation !== "plain";
++  const contextPadding = platedContext ? padding : 0;
++  const usedHeight =
++    cardBottom + gap + links.length * lineHeight + contextPadding * 2;
+   // Cards, actual links and the complete selected caption all occupy this
+   // foreground; immutable provenance stays in the source and SVG metadata.
+-  if (cardBottom + gap + links.length * lineHeight > bounds.h)
++  if (usedHeight > bounds.h)
+     throw new Error(
+       "Quoted evidence exceeds allocated foreground at the existing lettering floor; split or reallocate without losing conditions",
+     );
+@@ -467,8 +488,16 @@ function layoutEvidenceCards(
+     cards: positioned,
+     columns,
+     links,
+-    usedHeight: cardBottom + gap + links.length * lineHeight,
+-    linksY: cardBottom + gap,
++    usedHeight,
++    linksY: cardBottom + gap + contextPadding,
++    contextPlate: platedContext
++      ? {
++          x: 0,
++          y: cardBottom + gap,
++          w: bounds.w,
++          h: links.length * lineHeight + contextPadding * 2,
++        }
++      : undefined,
+     fontPx,
+     lineHeight,
+     ascent,
