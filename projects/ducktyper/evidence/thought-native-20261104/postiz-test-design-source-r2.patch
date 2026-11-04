@@ -1,0 +1,429 @@
+diff --git a/Makefile b/Makefile
+index 669bb7b7..45818b39 100644
+--- a/Makefile
++++ b/Makefile
+@@ -404,6 +404,10 @@ composition-compose-smoke: ## Browser smoke: Studio /compose/fixture/outdoor-01
+ 	@echo "$(BLUE)composition-compose-smoke: outdoor-01 render-truth stage$(RESET)"
+ 	@$(DT) composition-compose-smoke
+ 
++.PHONY: postiz-native-smoke
++postiz-native-smoke: ## ENG daily/on-demand native notification measurement; outside verify
++	@node --import tsx packages/studio/scripts/postiz-native-smoke.ts
++
+ composition-verify: ## Full Compose tests, types, lint, and browser screenshot matrix
+ 	@$(DT) composition-verify
+ 
+diff --git a/packages/studio/scripts/native-smoke-evidence.ts b/packages/studio/scripts/native-smoke-evidence.ts
+new file mode 100644
+index 00000000..22def063
+--- /dev/null
++++ b/packages/studio/scripts/native-smoke-evidence.ts
+@@ -0,0 +1,32 @@
++import assert from "node:assert/strict";
++
++export function assertNativeSmokeEvidence(evidence: {
++  writeStartedAt: number;
++  writeSettledAt: number;
++  nativeAt: number;
++  readyAt: number;
++  competingReconciliations: number;
++}): void {
++  const { writeStartedAt, writeSettledAt, nativeAt, readyAt } = evidence;
++  assert.ok(
++    [writeStartedAt, writeSettledAt, nativeAt, readyAt].every(Number.isFinite),
++  );
++  assert.ok(
++    nativeAt >= writeStartedAt,
++    "native observation predates publication",
++  );
++  assert.ok(
++    readyAt >= writeSettledAt,
++    "readiness predates completed publication",
++  );
++  assert.ok(readyAt >= nativeAt, "readiness predates admitted native event");
++  assert.equal(
++    evidence.competingReconciliations,
++    0,
++    "competing reconciliation before native admission",
++  );
++  assert.ok(
++    readyAt - nativeAt <= 15_000,
++    "native callback-to-ready exceeds15000ms",
++  );
++}
+diff --git a/packages/studio/scripts/postiz-native-smoke.ts b/packages/studio/scripts/postiz-native-smoke.ts
+new file mode 100644
+index 00000000..693cfe2f
+--- /dev/null
++++ b/packages/studio/scripts/postiz-native-smoke.ts
+@@ -0,0 +1,234 @@
++// Architect 2026-11-04: on-demand/daily ENG smoke, outside the per-commit gate.
++// Measure native delivery separately; assert the processing bound after delivery.
++import assert from "node:assert/strict";
++import fs, { promises as files, type FSWatcher } from "node:fs";
++import { syncBuiltinESMExports } from "node:module";
++import os from "node:os";
++import path from "node:path";
++import { performance } from "node:perf_hooks";
++
++import type {
++  PostizWatcher,
++  DayFolderReadyEvent,
++  DayFolderErrorEvent,
++} from "../src/postiz/watcher.js";
++
++import { assertNativeSmokeEvidence } from "./native-smoke-evidence.js";
++
++const MANIFEST = "manifest.json";
++const CLIP = "clip-01.mp4";
++const EVENT_WAIT_MS = 60_000;
++const READY_MS = 15_000;
++const START_MS = 3_000;
++assert.ok(os.hostname().startsWith("ENG-UK"), "native smoke must run on ENG");
++const root = await files.mkdtemp(path.join(os.tmpdir(), "postiz-native-"));
++const good = path.join(root, "2026-08-18");
++const bad = path.join(root, "2026-08-17");
++const originalWatch = fs.watch;
++let armed = false;
++let writtenAt = 0;
++let writeSettledAt = 0;
++let competingReconciliations = 0;
++let arrivedAt: number | undefined;
++let readyAt: number | undefined;
++let registrationCount = 0;
++let callbackCount = 0;
++let eventEvidence: unknown;
++let readyTimer: NodeJS.Timeout | undefined;
++let eventTimer: NodeJS.Timeout | undefined;
++let watcher: PostizWatcher | undefined;
++let releaseEvent!: () => void;
++let rejectEvent!: (error: Error) => void;
++let releaseReady!: () => void;
++let rejectReady!: (error: Error) => void;
++const nativeEvent = new Promise<void>((resolve, reject) => {
++  releaseEvent = resolve;
++  rejectEvent = reject;
++});
++const ready = new Promise<void>((resolve, reject) => {
++  releaseReady = resolve;
++  rejectReady = reject;
++});
++// Keep failures handled while setup or filesystem writes are in progress.
++void nativeEvent.catch(() => undefined);
++void ready.catch(() => undefined);
++
++// Bind before importing Chokidar's ESM handler. This adds no watcher, polling,
++// delay or product notification; it forwards the original callback unchanged.
++fs.watch = function (this: unknown, ...args: unknown[]) {
++  const watched = String(args[0]);
++  const callbackIndex = args.length - 1;
++  const callback = args[callbackIndex];
++  if (watched.startsWith(root) && typeof callback === "function") {
++    registrationCount += 1;
++    args[callbackIndex] = function (this: unknown, ...event: unknown[]) {
++      callbackCount += 1;
++      const filename =
++        typeof event[1] === "string"
++          ? event[1]
++          : Buffer.isBuffer(event[1])
++            ? event[1].toString()
++            : "";
++      if (
++        armed &&
++        arrivedAt === undefined &&
++        (watched.startsWith(good) ||
++          (watched === root && filename === path.basename(good)))
++      ) {
++        arrivedAt = performance.now();
++        eventEvidence = { watched, event };
++        clearTimeout(eventTimer);
++        readyTimer = setTimeout(
++          () =>
++            rejectReady(
++              new Error(
++                "native callback delivered, but no ready within15000ms",
++              ),
++            ),
++          READY_MS,
++        );
++        releaseEvent();
++      }
++      return Reflect.apply(callback, this, event) as unknown;
++    };
++  }
++  return Reflect.apply(originalWatch, this, args) as FSWatcher;
++};
++syncBuiltinESMExports();
++
++try {
++  const namedFs = await import("node:fs");
++  assert.equal(
++    namedFs.watch,
++    fs.watch,
++    "named fs.watch binding must be observed",
++  );
++  const { PostizWatcher } = await import("../src/postiz/watcher.js");
++  await files.mkdir(good);
++  await files.mkdir(bad);
++  await files.writeFile(path.join(good, CLIP), "complete-video");
++  watcher = new PostizWatcher(root, { settleMs: 60 });
++  const errors: string[] = [];
++  watcher.on("error", (event: DayFolderErrorEvent) =>
++    errors.push(event.folder),
++  );
++  watcher.on("ready", (event: DayFolderReadyEvent) => {
++    if (event.folder !== good) return;
++    readyAt = performance.now();
++    clearTimeout(readyTimer);
++    releaseReady();
++  });
++  await new Promise<void>((resolve, reject) => {
++    const timer = setTimeout(
++      () => reject(new Error("initial scan not ready within3000ms")),
++      START_MS,
++    );
++    // Join only existing initial/root/addDir work. No extra read, sleep or
++    // filesystem polling is introduced, and original promises are returned.
++    const startup = watcher as unknown as {
++      reconcileDayFolders(): Promise<void>;
++      reconcileDayFolder(folder: string): Promise<void>;
++    };
++    const pending = new Set<Promise<void>>();
++    const track = (attempt: Promise<void>): Promise<void> => {
++      pending.add(attempt);
++      void attempt.then(
++        () => pending.delete(attempt),
++        () => pending.delete(attempt),
++      );
++      return attempt;
++    };
++    const reconcileFolder = startup.reconcileDayFolder.bind(watcher);
++    startup.reconcileDayFolder = (folder) => {
++      if (armed && arrivedAt === undefined && folder === good)
++        competingReconciliations += 1;
++      return track(reconcileFolder(folder));
++    };
++    const reconcileRoot = startup.reconcileDayFolders.bind(watcher);
++    let initialRootSeen = false;
++    startup.reconcileDayFolders = () => {
++      const attempt = track(reconcileRoot());
++      if (!initialRootSeen) {
++        initialRootSeen = true;
++        void attempt
++          .then(async () => {
++            // Promise joins drain work already issued by the initial scan.
++            while (pending.size) await Promise.all([...pending]);
++            clearTimeout(timer);
++            resolve();
++          })
++          .catch((error: unknown) => {
++            clearTimeout(timer);
++            reject(
++              error instanceof Error
++                ? error
++                : new Error("initial reconciliation failed", { cause: error }),
++            );
++          });
++      }
++      return attempt;
++    };
++    watcher!.start();
++  });
++  const manifest = (date: string) =>
++    JSON.stringify({
++      manifestVersion: 1,
++      date,
++      brand: "sa",
++      videos: [CLIP],
++      channels: { x: { text: "hello", videoRefs: [CLIP] } },
++    });
++  await files.writeFile(path.join(bad, MANIFEST), manifest(path.basename(bad)));
++  writtenAt = performance.now();
++  armed = true;
++  eventTimer = setTimeout(
++    () => rejectEvent(new Error("native event never arrived within60000ms")),
++    EVENT_WAIT_MS,
++  );
++  await files.writeFile(
++    path.join(good, MANIFEST),
++    manifest(path.basename(good)),
++  );
++  writeSettledAt = performance.now();
++  await nativeEvent;
++  await ready;
++  assert.ok(registrationCount > 0 && callbackCount > 0);
++  assert.ok(arrivedAt !== undefined && readyAt !== undefined);
++  assertNativeSmokeEvidence({
++    writeStartedAt: writtenAt,
++    writeSettledAt,
++    nativeAt: arrivedAt,
++    readyAt,
++    competingReconciliations,
++  });
++  console.log(
++    JSON.stringify({
++      result: "pass",
++      writeStartedAt: writtenAt,
++      writeSettledAt,
++      nativeAt: arrivedAt,
++      readyAt,
++      competingReconciliations,
++      osLatencyMs: arrivedAt - writtenAt,
++      callbackToReadyMs: readyAt - arrivedAt,
++      eventEvidence,
++      registrationCount,
++      callbackCount,
++      errors,
++      measurementScope:
++        "path-related JavaScript callback, not kernel arrival or precise manifest-origin proof",
++      eventWaitMs: EVENT_WAIT_MS,
++      callbackToReadyLimitMs: READY_MS,
++    }),
++  );
++} finally {
++  clearTimeout(eventTimer);
++  clearTimeout(readyTimer);
++  try {
++    await watcher?.stop();
++  } finally {
++    fs.watch = originalWatch;
++    syncBuiltinESMExports();
++    await files.rm(root, { recursive: true, force: true });
++  }
++}
+diff --git a/packages/studio/tests/unit/postiz-watcher.test.ts b/packages/studio/tests/unit/postiz-watcher.test.ts
+index c1c8db61..2b2c39a5 100644
+--- a/packages/studio/tests/unit/postiz-watcher.test.ts
++++ b/packages/studio/tests/unit/postiz-watcher.test.ts
+@@ -20,6 +20,7 @@ import chokidar from "chokidar";
+ import { promises as fs, mkdtempSync } from "node:fs";
+ import path from "node:path";
+ import os from "node:os";
++import { assertNativeSmokeEvidence } from "../../scripts/native-smoke-evidence.js";
+ import {
+   PostizWatcher,
+   MANIFEST_FILENAME,
+@@ -50,6 +51,34 @@ const CLIP_1 = "clip-01.mp4";
+ const MISSING_VIDEO = "missing-video";
+ const COMPLETE_VIDEO = "complete-video";
+ 
++describe("native smoke evidence rejects competing readiness", () => {
++  const valid = {
++    writeStartedAt: 10,
++    writeSettledAt: 12,
++    nativeAt: 50,
++    readyAt: 100,
++    competingReconciliations: 0,
++  };
++  it("accepts post-publication callback followed by ready", () => {
++    expect(() => assertNativeSmokeEvidence(valid)).not.toThrow();
++  });
++  it("refuses readiness discovered before the measured callback", () => {
++    expect(() => assertNativeSmokeEvidence({ ...valid, readyAt: 40 })).toThrow(
++      "readiness predates admitted native event",
++    );
++  });
++  it("refuses a competing addDir reconciliation even when timestamps look valid", () => {
++    expect(() =>
++      assertNativeSmokeEvidence({ ...valid, competingReconciliations: 1 }),
++    ).toThrow("competing reconciliation");
++  });
++  it("refuses a notification before publication", () => {
++    expect(() => assertNativeSmokeEvidence({ ...valid, nativeAt: 9 })).toThrow(
++      "native observation predates publication",
++    );
++  });
++});
++
+ describe("PostizWatcher — one-shot reconciliation without file notifications", () => {
+   it("coalesces duplicate revision outcomes but revalidates completeness and real re-drops", async () => {
+     const folder = path.join(inboundRoot, DAY_1);
+@@ -355,32 +384,44 @@ describe("PostizWatcher — independent folders", () => {
+       await fs.writeFile(path.join(goodFolder, CLIP_1), "bytes");
+       // bad folder's clip never arrives
+ 
+-      watcher = new PostizWatcher(inboundRoot, { settleMs: SETTLE_MS });
+-      const watching = waitForEvent<void>(watcher, "watching");
+-      watcher.start();
+-      await watching;
+-
+-      const readyPromise = waitForNativeEvent<DayFolderReadyEvent>(
+-        watcher,
+-        "ready",
+-      );
+-      const errorPromise = waitForNativeEvent<DayFolderErrorEvent>(
+-        watcher,
+-        "error",
+-      );
+-
+-      await fs.writeFile(
+-        path.join(badFolder, MANIFEST_FILENAME),
+-        manifestJson({ date: DAY_1 }),
+-      );
+-      await fs.writeFile(
+-        path.join(goodFolder, MANIFEST_FILENAME),
+-        manifestJson({ date: DAY_2 }),
+-      );
+-
+-      const [ready, error] = await Promise.all([readyPromise, errorPromise]);
+-      expect(ready.folder).toBe(goodFolder);
+-      expect(error.folder).toBe(badFolder);
++      // This property is about per-folder processing, not OS notification latency.
++      // Keep real validation/stability checks and supply the existing backend events.
++      const backend = Object.assign(new EventEmitter(), {
++        close: () => Promise.resolve(),
++      });
++      const watch = vi
++        .spyOn(chokidar, "watch")
++        .mockReturnValue(
++          backend as unknown as ReturnType<typeof chokidar.watch>,
++        );
++      try {
++        watcher = new PostizWatcher(inboundRoot, { settleMs: SETTLE_MS });
++        watcher.start();
++        const readyPromise = waitForEvent<DayFolderReadyEvent>(
++          watcher,
++          "ready",
++        );
++        const errorPromise = waitForEvent<DayFolderErrorEvent>(
++          watcher,
++          "error",
++        );
++        const badManifest = path.join(badFolder, MANIFEST_FILENAME);
++        const goodManifest = path.join(goodFolder, MANIFEST_FILENAME);
++        await fs.writeFile(badManifest, manifestJson({ date: DAY_1 }));
++        await fs.writeFile(goodManifest, manifestJson({ date: DAY_2 }));
++        backend.emit("add", badManifest);
++        backend.emit("add", goodManifest);
++
++        const [ready, error] = await Promise.all([readyPromise, errorPromise]);
++        expect(ready.folder).toBe(goodFolder);
++        expect(ready.manifest.date).toBe(DAY_2);
++        expect(error.folder).toBe(badFolder);
++        expect(error.err.message).toContain(CLIP_1);
++      } finally {
++        await watcher?.stop();
++        watcher = null;
++        watch.mockRestore();
++      }
+     },
+     NATIVE_CASE_BUDGET_MS,
+   );
+diff --git a/packages/studio/tsconfig.json b/packages/studio/tsconfig.json
+index 4132e0e2..3b7e1f75 100644
+--- a/packages/studio/tsconfig.json
++++ b/packages/studio/tsconfig.json
+@@ -19,6 +19,12 @@
+       "@sa/music/*": ["../music/src/*"]
+     }
+   },
+-  "include": ["src", "tests/**/*", "vitest.config.ts"],
++  "include": [
++    "src",
++    "tests/**/*",
++    "scripts/postiz-native-smoke.ts",
++    "scripts/native-smoke-evidence.ts",
++    "vitest.config.ts"
++  ],
+   "exclude": ["node_modules", "dist"]
+ }

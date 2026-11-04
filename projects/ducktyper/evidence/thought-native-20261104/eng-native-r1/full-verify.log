@@ -1,0 +1,339 @@
+[host-lock] acquired for verify pid=89625 waited=0s load=3.97/6.35/8.01 cores=16 lock=/tmp/ducktyper-host-lock
+[33mDoctor(B[m
+  Node:    v24.19.0
+  NPM:     11.17.0
+  Python:  3.14.6
+  uv:      0.9.16
+  FFmpeg:  9.0.2
+  Git:     ducktyper/eng-studio15-8a68-20261104@8a68e89d
+
+[33mFonts (vault manifest)(B[m
+  82 faces verified against /Users/rodbot/zeo/media-vault/source/fonts
+
+[33mWorkspace Info(B[m
+  preview          : @sa/preview (apps/preview)
+  brand            : @sa/brand (packages/brand)
+  hud-sm-shorts    : @sa/hud-sm-shorts (packages/hud-sm-shorts)
+  animated-comic   : @sa/comic-slides (packages/comic-slides)
+  comic-episodes   : @sa/comic-episodes (packages/comic-episodes)
+  assets           : @sa/assets (packages/assets)
+  voice            : @sa/voice (packages/voice)
+  core             : @sa/core (packages/core)
+  render-remotion  : @sa/render-remotion (packages/render-remotion)
+  studio           : @sa/studio (packages/studio)
+  sa-agents        : @sa/sa-agents (packages/sa-agents) — writers' room
+
+[33mWriters' room (character agents — @sa/sa-agents)(B[m
+  mator-agent: stale pidfile (process gone)
+  profrod-agent: stale pidfile (process gone)
+  quackster-agent: stale pidfile (process gone)
+  ✓ uv installed (uv 0.9.16 (Homebrew 2025-12-06))
+
+[33mCompatibility Check(B[m
+  ✓ Node version compatible (v24.19.0) — engines require >=22
+  ✓ uv package manager installed
+  ✓ ffmpeg installed
+[33mEnvironment(B[m
+  ✓ Env file detected: .env
+
+[32m✓ doctor complete(B[m
+
+[34m[local] sfx-enum-check (RULING-008 F3 drift gate — reads the vault sfx manifest)(B[m
+sfx-enum-check OK - 34 curated ids, committed == generated
+
+[34m[local] verify-variant-coverage (checks vault recording assets exist)(B[m
+▶ Variant coverage — 76 episode IR(s), 3 clip(s) verified.
+
+Warnings (3) — not blocking:
+  [warn] 902 · intro-humanrod-01: 'humanrod' variant 'intro' resolves by convention, not in HumanrodRegistry.ts. Seed it with: make new-video-variant CHARACTER=humanrod VARIANT=intro
+  [warn] 902 · observe-humanrod-02: 'humanrod' variant 'closing' resolves by convention, not in HumanrodRegistry.ts. Seed it with: make new-video-variant CHARACTER=humanrod VARIANT=closing
+  [warn] 943 · show-hudclip-01: 'hudclip' variant 'job-spotlight-916' resolves by convention, not in HudclipRegistry.ts. Seed it with: make new-video-variant CHARACTER=hudclip VARIANT=job-spotlight-916
+✓ Variant coverage complete
+
+[34mRunning pre-push gates (hygiene-check + lint:ci + typecheck + test + viz-discovery-audit + verify-variant-coverage)...(B[m
+
+[34m[1/6] hygiene-check(B[m
+✓ hygiene OK — no stray cache or test-corpus directories
+
+Tips:
+  - Part of dt verify. Lighter merge loop: dt hygiene-check && npm run typecheck && dt lint-ci && npm test
+
+[34m[1b1/6] sfx-catalog-structure-check (RULING-387 Phase 0 vault-independent gate)(B[m
+sfx-catalog-structure-check OK — 590 records, 2 quarantine rules, no approved production assets
+
+Tips:
+  - Runs in normal verification without accessing SA_Media.
+
+[34m[1c/6] capabilities-check(B[m
+capabilities-check OK - 442 entries, committed == generated
+
+[34m[1d/6] help-check (every target carries a ## description)(B[m
+  ✓ help-check: every target carries a ## description
+
+[34m[1e/6] dep-lint-gate (RULING-053 §3 dependency-direction ratchet)(B[m
+
+dep-lint-gate — dependency-direction gate (RULING-053 §3, RULING-091 §5.2 fold-in, RULING-283 scope split)
+
+  · packages/render-remotion/src             import 5/7  literal 0/0 (burndown: import 5/7, literal 0/0)
+  · packages/image/src                       import 1/12  literal 0/0 (burndown: import 1/12, literal 0/0)
+  · packages/office-hours-scenes/src         import 0/23  literal 0/0 (burndown: import 0/23, literal 0/0)
+  · packages/comic-slides/src                import 0/0  literal 0/0
+  · packages/comic-episodes/src              import 0/0  literal 0/0
+  · packages/comic-primitives/src            import 0/0  literal 0/0
+  · packages/episode-visuals/src             import n/a (out of scope)  literal 3/3
+
+  ✓ dep-lint-gate clean — no package exceeds its baseline
+
+
+[34m[1f/6] media-root-lint (RULING-354 Phase 1 Gate 2: SA_MEDIA_ROOT conformance)(B[m
+
+media-root-lint — SA_MEDIA_ROOT conformance gate (RULING-354 Phase 1 Gate 2)
+
+  ✓ media-root-lint clean — 2436 files scanned, 0 violations
+
+
+[34m[2/6] lint:ci(B[m
+
+> lint:ci
+> npm run content:gen && npm run lint:ci -ws --if-present
+
+
+> content:gen
+> content-collections build --config ./content-collections.ts
+
+build started ...
+... finished build of 6 collections and 48 documents in 25ms
+npm warn -ws is not a valid single-hyphen cli flag and will be removed in the future
+
+> @sa/preview@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/studio-web@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/assets@0.0.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/atmospherics@0.0.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/audience-panel@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0
+
+
+> @sa/brand@0.0.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/brand-descriptor@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0
+
+
+> @sa/cast-art-pipeline@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint src test vitest.config.ts --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/chiptune@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint src --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @ducktyper/cli@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint src tests vitest.config.ts --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/comic-episodes@0.0.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/comic-ids@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/comic-primitives@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/comic-slides@0.0.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/composition-canvas@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/content-lint@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0
+
+
+> @sa/core@0.0.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/covers@0.0.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/dynamics@0.0.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/episode-compiler@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0
+
+
+> @sa/episode-ir@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0
+
+
+> @sa/episode-materializer@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0
+
+
+> @sa/episode-visuals@0.0.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/fonts@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint src test vitest.config.ts --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/hud-sm-shorts@0.0.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/image@0.0.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/intent@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0
+
+
+> @sa/lint-moments@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/llm@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0
+
+
+> @sa/motion@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/music@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/narrative-author@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0
+
+
+> @sa/office-hours-scenes@0.0.0 prelint:ci
+> npm run gen-active-brand
+
+
+> @sa/office-hours-scenes@0.0.0 gen-active-brand
+> tsx -e "import('./src/brand/generate-active-brand.mjs').then(m => m.generateActiveBrandModule())"
+
+node:net:2145
+      const error = new UVExceptionWithHostPort(rval, 'listen', address, port);
+                    ^
+
+Error: listen EINVAL: invalid argument /Users/rodbot/zeo/seat-gates/ducktyper/ducktyper-studio15-native-8a68-20261104/gate-observed-eng-r1/tmp/tsx-503/93756.pipe
+    at Server.setupListenHandle [as _listen2] (node:net:2145:21)
+    at listenInCluster (node:net:2224:12)
+    at Server.listen (node:net:2361:5)
+    at file:///Users/rodbot/zeo/seat-gates/ducktyper/ducktyper-studio15-native-8a68-20261104/ducktyper-dt-animationstudio/node_modules/tsx/dist/cli.mjs:53:31537
+    at new Promise (<anonymous>)
+    at createIpcServer (file:///Users/rodbot/zeo/seat-gates/ducktyper/ducktyper-studio15-native-8a68-20261104/ducktyper-dt-animationstudio/node_modules/tsx/dist/cli.mjs:53:31515)
+    at async file:///Users/rodbot/zeo/seat-gates/ducktyper/ducktyper-studio15-native-8a68-20261104/ducktyper-dt-animationstudio/node_modules/tsx/dist/cli.mjs:55:459 {
+  code: 'EINVAL',
+  errno: -22,
+  syscall: 'listen',
+  address: '/Users/rodbot/zeo/seat-gates/ducktyper/ducktyper-studio15-native-8a68-20261104/gate-observed-eng-r1/tmp/tsx-503/93756.pipe',
+  port: -1
+}
+
+Node.js v24.19.0
+npm error Lifecycle script `gen-active-brand` failed with error:
+npm error code 1
+npm error path /Users/rodbot/zeo/seat-gates/ducktyper/ducktyper-studio15-native-8a68-20261104/ducktyper-dt-animationstudio/packages/office-hours-scenes
+npm error workspace @sa/office-hours-scenes@0.0.0
+npm error location /Users/rodbot/zeo/seat-gates/ducktyper/ducktyper-studio15-native-8a68-20261104/ducktyper-dt-animationstudio/packages/office-hours-scenes
+npm error command failed
+npm error command sh -c tsx -e "import('./src/brand/generate-active-brand.mjs').then(m => m.generateActiveBrandModule())"
+npm error Lifecycle script `lint:ci` failed with error:
+npm error code 1
+npm error path /Users/rodbot/zeo/seat-gates/ducktyper/ducktyper-studio15-native-8a68-20261104/ducktyper-dt-animationstudio/packages/office-hours-scenes
+npm error workspace @sa/office-hours-scenes@0.0.0
+npm error location /Users/rodbot/zeo/seat-gates/ducktyper/ducktyper-studio15-native-8a68-20261104/ducktyper-dt-animationstudio/packages/office-hours-scenes
+npm error command failed
+npm error command sh -c npm run gen-active-brand
+
+
+> @sa/prefs@0.0.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/quality-scorecard@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0
+
+
+> @sa/render-cli@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/render-diagnostics@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint src test vitest.config.ts --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/render-remotion@0.0.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/rigging@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0
+
+
+> @sa/rigging-review@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0
+
+
+> @sa/run-contract@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0
+
+
+> @sa/sa-agents@0.0.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/screenwriter@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0
+
+
+> @sa/sfx@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/studio@0.4.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/voice@0.0.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @ducktyper/zeo-creator-adapter@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0
+
+lint-ci failed (exit 1)
+make[2]: *** [Makefile:1543: verify-ci] Error 1
+make[1]: *** [Makefile:1514: verify] Error 2
+[host-lock] released by verify pid=89625 result=exit:2 held=2m load=17.03/10.17/9.25 cores=16
+verify: command exited 2
+make: *** [Makefile:1505: verify] Error 2

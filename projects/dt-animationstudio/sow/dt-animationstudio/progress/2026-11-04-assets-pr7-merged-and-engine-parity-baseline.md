@@ -32,3 +32,35 @@ Active [SOW11](../dt-animationstudio-SOW-11-native-pr361-qualified-publication-a
 
 
 Observed continuation, 10:56Z: both final whole reviews APPROVE PR361 exactcec313 with no findings. Comic r99 is independent source/content receiving; zeoreviewer verdict-v1 at3cced0b supplies the signable lane verdict. Normal Architect signature/zeomerger merge remains unobserved. Records PR2032 is officially MERGED457a88cc6a5e7b517aaec02c16692136bed82bfa; this successor integrates that main without altering its preserved evidence.
+
+
+## 11:35Z merger-receipt continuation
+
+Runtime found the installed one-call receipt invariant; Architect authorized one empty, identical-tree commit. The detailed dated [requalification checkpoint](2026-11-04-native-pr361-single-empty-requalification.md) and [SOW12](../dt-animationstudio-SOW-12-native-pr361-single-empty-requalification.md) carry the current state. Prior checkpoint text and evidence above are retained.
+
+
+2026-11-04T12:21Z actual consumer delta: [SOW13](../dt-animationstudio-SOW-13-actual-consumer-wallpanel-repair.md) and [bounded WallPanel repair checkpoint](2026-11-04-actual-consumer-wallpanel-repair.md). PR361 is merged; actual normal production refused at WallPanel; finite two-file repair whole gate running. Original snapshots above retained.
+
+
+2026-11-04T13:05Z current checkpoint: [SOW14 — WallPanel repair merged, canonicalv11 consumer and assets continuation](../dt-animationstudio-SOW-14-wallpanel-merged-v11-consumer-and-assets-continuation.md). Engine PR362 merged86b15ea4 with qualifiedtree698e7669; canonicalv11 all18 world/cast preflightPASS; sole Comic actual render handoff sent. Actual raster/phone/reference acceptance remains pending. Prior snapshots and held return findings retained.
+
+
+2026-11-04T14:38Z current execution: [SOW15](../dt-animationstudio-SOW-15-r103-mobile-full-figure-repair.md) carries actualR3 visual findings, clean mobile/ó candidate8a68, six/eight exact48px measurement and preserved171 baseline failure/native traces. Merged362 and actual8PNGconsumer are distinct from pending successor acceptance. No previous history regenerated.
+
+
+16:55Z execution checkpoint: [SOW16 — ENG ordinary qualification failure](../dt-animationstudio-SOW-16-eng-native-mobile-qualification.md). Exact8a68 source remains clean; normal enabled-hook fresh full ran and refused publication at Compose render/schematic gesture parity. Postiz passed; no full PASS/ordinary code PR/new raster claim. Original receipts, proper-root control, bounded controls and precise next persistence witness are preserved. All owned jobs settled; existing Messenger response is continuation. Prior history retained.
+
+
+16:58Z primary-directed comparison: [SOW16 terminal](../dt-animationstudio-SOW-16-eng-native-mobile-qualification.md) now records main86b15 and candidate8a68 Compose-only stages both PASS; same ENG setup/original bounds/source clean, jobs settled. Original ordinary whole failure remains open. Architect stipulated both-pass disposition requested; no whole retry, ordinary source PR or production render inferred.
+
+
+17:10Z terminal execution checkpoint: [compact SOW16](../dt-animationstudio-SOW-16-eng-native-mobile-qualification.md). Primary-authorized second ordinary ENG hook failed the original Postiz15s independent-folders case (Studio132/1); Compose not reached, source clean/ref absent, controls settled. Both Compose-only comparison stages passed. All originals and mandated robustness follow-up preserved; no further run/ordinary code PR/mobile render. Exact primary disposition requested, existing Messenger response is continuation.
+
+
+17:23Z observed full terminal: [current SOW16](../dt-animationstudio-SOW-16-eng-native-mobile-qualification.md). Primary-authorized ONE calibrated ENG makeverifyPASS/raw9da9276f, clean source/control terminal. Actual passing-worker native trace468events/0drops: good JS callback6.116s afterwrite, ready126ms later. Nonreproduction; both ordinary failures remain open and no ordinary publication/new render. Stipulated exact comparison requested; all own jobs ended, Messenger response continuation.
+
+
+17:41Z current delivery: [SOW16 prerequisite checkpoint](../dt-animationstudio-SOW-16-eng-native-mobile-qualification.md). Primary directs deterministic19s gate/native60s+15s standalone target as small prerequisite before8a68. Five-fileb337 WIP patch implemented, focused5/type/lintPASS; exact race repair sent both readers. Original f952 nativePASS retained with reviewer race OPEN; corrected native/full/ordinary PR pending. All own jobs ended, existing Messenger receiving is continuation; daily Runtime activation requested after canonical merge, NOT_REGISTERED.
+
+
+18:02Z delivery checkpoint: [current compact SOW16](../dt-animationstudio-SOW-16-eng-native-mobile-qualification.md). Ordinary enginePR363 OPENready exact537/tree29b5 after fresh ENG hookPASS884e/raw e844, Studio137/watcher30. Deterministic independence gate/native separate target; corrected nativeb337PASS147.138ms/competing0, all5blobs unchanged in generated-census successor. Both source reviews clear, both whole verdicts requested; no merge/install/mobile acceptance yet. Daily deferred by primary, on-demand afterwatcherchange/beforerelease. All own jobs ended, whole-review Messenger response is continuation; then mainverify/rebase8a68/normalhook.
