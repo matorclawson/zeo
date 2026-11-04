@@ -67,3 +67,6 @@ Runtime found the installed one-call receipt invariant; Architect authorized one
 
 
 18:27Z next material checkpoint: [SOW17 — mobile qualified](../dt-animationstudio-SOW-17-mobile-qualified-canonical-consumer.md). PR363 merged347/tree29b5 and records2051 integrated280cb; preserved17mobileblobs rebasedunchanged to0deb. Ordinary ENG hookPASS960e/rawdd64, readyPR364, reviewerwholeAPPROVE; Runtimewhole/signature/merge pending. Frozen71ae/privateeightinput retained, sole producer held forcanonicalmain. All ownjobsended; current whole-review Messenger request is continuation. OriginalSOW16/evidence remains immutable.
+
+
+18:36Z canonical integration: [current SOW17](../dt-animationstudio-SOW-17-mobile-qualified-canonical-consumer.md). Both independent whole APPROVE received and PR364 officiallyMERGED18:28:25 at a5195f997e3adad8ba2e3358a153d837e9df3bb8/tree749b, exactlyqualified0deb. Sole Comic production handoff sent for unchangedfrozen71ae eight-content input, build provenance and full360320/reference outputs; no acknowledgement/job/rasteraccepted byroot at thiscutoff. All ownjobsended; actualconsumer completion reply is current continuation. No duplicate rootproducer or daily schedule claim.

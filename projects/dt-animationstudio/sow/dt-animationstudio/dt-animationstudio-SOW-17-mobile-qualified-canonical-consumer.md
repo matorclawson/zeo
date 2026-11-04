@@ -24,7 +24,7 @@ restaufwand: 5
 done_when: "Exact mobile/full-figure/glyph successor qualifies through ENG-only normal gates, ordinary published PR is whole-reviewed/merged, then sole Comic producer returns the frozen eight-page actual render and full/360/320/reference comparisons to Architect"
 next_three_acts:
   - "Receive the sole canonical frozen71ae production receipt and actual comparisons"
-  - "Send verified main plus frozen71ae to the sole Comic producer; receive actual full/360/320/reference evidence"
+  - "Review the retained sole run’s actual full/360/320/reference evidence; do not restart production"
   - "Resolve observed consumer findings, then resume canonical asset pin/parity and held return reconciliation"
 ---
 
@@ -60,7 +60,7 @@ PR364 was opened ready/non-draft with17files, head0deb/base347; official API sub
 |---|---|---|---|---|
 | Postiz prerequisite | MERGED canonical, native/full PASS |PR363/347 tree29b5; SOW16 | On-demand native check after watcher change/before release | Duck / Runtime host |
 | Mobile source | Normal full PASS, both whole APPROVE, MERGED canonical |PR364 exact0deb;960e/dd64;17identicalblobs | Actual sole consumer and raster acceptance | Comic / Architect / Duck |
-| Frozen eight-content deck | Selected,18complete guardsPASS, private package retained |71ae38d1; independent custody/receiving | Qualified canonical mobile head then sole actual run | Comic / Editor / Duck |
+| Frozen eight-content deck | Selected,18complete guardsPASS, private package retained |71ae38d1; independent custody/receiving | Actual sole run receipt and comparisons | Comic / Editor / Duck |
 | Actual mobile acceptance | NOT_RENDERED; earlierR3 remains old artifact |Prior actual output and findings | Full/360/320/reference comparison; human boxes/mobile text/full figures; identity4 held | Comic / Architect/operator |
 | Assets/returns | Existing two dirty asset-lock files and held return input preserved |SOW14/SOW10;257b/4ad8;three held findings | Canonical pin/parity and return reconciliation after this consumer | Duck / input owners |
 
