@@ -1,0 +1,189 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-04T04:08:09.079Z",
+  "request": "msg-zeoapp-msg-zeoapp-pr147-context-startup-2244-finite-review-20261104",
+  "pr": 147,
+  "head": "224433ddd457b341a3cc2e5c226b6956a0f8ec18",
+  "tree": "a96c0f8d5a4c52ffd361673add25f29102454c65",
+  "base": "e5be1551da759006bc81c19250dbdd61af868636",
+  "disposition": "AGREE_FINITE_SOURCE_AND_CONTROLS",
+  "routing": "C3/C4 Council bootstrap/reporting integration. Draft/source-only finite review, no wholeCLI/product-gate/install clearance.",
+  "source_pins": [
+    {
+      "path": "app/ConversationWeb/operator_run_collector_guard.sh",
+      "blob": "e980b63c13eba292b7de40905eddfde6e382a640",
+      "bytes": 6338,
+      "sha256": "b4bcbf8d8b066d5e6ada7d425a5a815db277fe9aa46f3657542b47f8d596a967"
+    },
+    {
+      "path": "app/ConversationWeb/operator_run_reporter.py",
+      "blob": "fa0ed1e4477f02ba2f205eb5c46f2e6610dbe48f",
+      "bytes": 8284,
+      "sha256": "3217233fe6b855638f511bccbcb275a2e7c22a58802b4ff84586fe447033f983"
+    },
+    {
+      "path": "app/ConversationWeb/test_operator_bootstrap_startup.py",
+      "blob": "b52de7dd846490343da0d048b852fb01481dec2f",
+      "bytes": 1700,
+      "sha256": "8ae90491e60bb0bf64ade4e2b196557aa6b39f5577c26d47023ee13d89441f94"
+    },
+    {
+      "path": "app/ConversationWeb/test_operator_run_result.py",
+      "blob": "ca26f0e5af6f67cb3db48d28e9ce30cf2b2295d1",
+      "bytes": 48355,
+      "sha256": "ac9d44a80d7b5593f2ec8abd2906af0b1b5870d108b43310f5196f73a4632994"
+    },
+    {
+      "path": "scripts/release/operator-bootstrap/README.md",
+      "blob": "e846beb6e6eec4bb696e13fa9489ff75981d6934",
+      "bytes": 3584,
+      "sha256": "146503b35605359c326c0c024954223a0650ba4750dfb5caabb5c18c7783ff1c"
+    },
+    {
+      "path": "scripts/release/operator-bootstrap/bootstrap_context.py",
+      "blob": "0668522d0c172b0b7d7559ffd11a2e64b5225c3f",
+      "bytes": 4708,
+      "sha256": "f412b61d11f96f2c8fafe91b96f18141dbf47107632a9c3b584a5b6935bcbcf2"
+    },
+    {
+      "path": "scripts/release/operator-bootstrap/private_inputs.py",
+      "blob": "f0ee85129f8e37edcea4d2c19ca016d1a6f6e987",
+      "bytes": 2516,
+      "sha256": "dff9aef78731a7247adcd66c8b564cfd28c894b3649239a130ef78d39119fd6e"
+    },
+    {
+      "path": "scripts/release/operator-bootstrap/runtime_inputs.py",
+      "blob": "ee323caf224f52a61663c9e5d35b20b014369946",
+      "bytes": 5723,
+      "sha256": "becc006a09f0634dd00e03b7247f739a139912c2dff561e46dff69e76d518785"
+    },
+    {
+      "path": "scripts/release/operator-bootstrap/tests/run_context_controls.py",
+      "blob": "b181da31d87e429bf59524d43d03da2596ac25a4",
+      "bytes": 612,
+      "sha256": "60c3a3ffd761a89cc72f441bb7f8122ba5550741ac280f99893762ba59140bbc"
+    },
+    {
+      "path": "scripts/release/operator-bootstrap/tests/test_bootstrap_context.py",
+      "blob": "50f742f87b7bc5cbe97ea016f24973ccf5a7adfd",
+      "bytes": 5185,
+      "sha256": "fbbdc129417a6cd864065d1f578cfda10e2c755341721e1de814753ed07d6e22"
+    },
+    {
+      "path": "scripts/release/operator-bootstrap/tests/test_uid502_inputs.py",
+      "blob": "a72a7962571201c44b3208c4442f81e820073398",
+      "bytes": 11705,
+      "sha256": "52c56cbc9b40be0f800e467a0f598112de3cd05dd1fed52c2359957d45d0a497"
+    },
+    {
+      "path": "scripts/release/operator-bootstrap/uid502_inputs.py",
+      "blob": "b8cc22aa2b2db15cc5b4dc08f66ac40f52ec0863",
+      "bytes": 14317,
+      "sha256": "9f782f6bc0ddb56ce3d6d252939b2cdbf0b345c08928a2f85b2f042a315e6148"
+    }
+  ],
+  "finding": {
+    "id": "APP-BOOTSTRAP-REPORTER-PRE-BASH-ENVIRONMENT-01",
+    "state": "CLOSED_IMPLEMENTED_FINITE_SOURCE",
+    "reason": "Popen now receives fresh fixed PATH, OS-account HOME, C locale and CLT env before Bash. Parent os.environ not merged or mutated; exported functions/startup/credential settings absent. No arbitrary child context or stableID API introduced."
+  },
+  "assessment": [
+    "Collector fixed empty-env interpreter gains-S before CLI; current maintained source repair verified, old installer/receiver artifacts do not contain this change and require regeneration/admission before use.",
+    "Context validator sourcef412b61d enforces actual502/Mini default guard before application IO, canonical build/txn/hash, fixed private code namespace, outer-pinned exact SOURCE-SHA256SUMS catalogue, bound regular descriptor reads, private owner/mode/link constraints, per-file/total8MiB bounds, duplicate JSON refusal, exact four-field EXPECTED transaction/payload binding, ordered reporter fingerprint and recursive exact membership. It returns held DATA without writes/Root/forwarding/authorization issuance.",
+    "Copied uid5029f/private dff9/runtimebecc dependency bytes match prior finite-read sources. Source admission before importing these modules remains caller responsibility; this validator does not implement complete launcher/import catalogue or dispatch.",
+    "Revision2 design agreement ca9fa17 remains: validated exact optional context, fixed-derived private502 paths/runID, default UUID behavior, durable one-shot dispatch/UNKNOWN-no-replay, OTHER standard parent lease. APIs not implemented here; no closure of those pending integration requirements."
+  ],
+  "evidence": {
+    "bootstrap-context-controls-r25": {
+      "bytes": 3267,
+      "sha256": "e6d3ec97201016ffb981b7ff8a021d1fc2551ba39cb0d3ec095df600321ea236",
+      "summaries": [
+        "Ran 14 tests in 0.088s",
+        "OK",
+        "Ran 14 tests in 0.104s",
+        "OK"
+      ],
+      "source_matches": [
+        {
+          "path": "scripts/release/operator-bootstrap/bootstrap_context.py",
+          "equal": true,
+          "sha256": "f412b61d11f96f2c8fafe91b96f18141dbf47107632a9c3b584a5b6935bcbcf2"
+        },
+        {
+          "path": "scripts/release/operator-bootstrap/private_inputs.py",
+          "equal": true,
+          "sha256": "dff9aef78731a7247adcd66c8b564cfd28c894b3649239a130ef78d39119fd6e"
+        },
+        {
+          "path": "scripts/release/operator-bootstrap/runtime_inputs.py",
+          "equal": true,
+          "sha256": "becc006a09f0634dd00e03b7247f739a139912c2dff561e46dff69e76d518785"
+        },
+        {
+          "path": "scripts/release/operator-bootstrap/tests/run_context_controls.py",
+          "equal": true,
+          "sha256": "60c3a3ffd761a89cc72f441bb7f8122ba5550741ac280f99893762ba59140bbc"
+        },
+        {
+          "path": "scripts/release/operator-bootstrap/tests/test_bootstrap_context.py",
+          "equal": true,
+          "sha256": "fbbdc129417a6cd864065d1f578cfda10e2c755341721e1de814753ed07d6e22"
+        },
+        {
+          "path": "scripts/release/operator-bootstrap/tests/test_uid502_inputs.py",
+          "equal": true,
+          "sha256": "52c56cbc9b40be0f800e467a0f598112de3cd05dd1fed52c2359957d45d0a497"
+        },
+        {
+          "path": "scripts/release/operator-bootstrap/uid502_inputs.py",
+          "equal": true,
+          "sha256": "9f782f6bc0ddb56ce3d6d252939b2cdbf0b345c08928a2f85b2f042a315e6148"
+        }
+      ]
+    },
+    "reporter-startup-controls-r27": {
+      "bytes": 24955,
+      "sha256": "a2288bdf25b253e58cbfe00b6765b2e90f0458666ad061a10a5c809b48ce9fc7",
+      "summaries": [
+        "INTERPRETER native3.14 baseline",
+        "Ran 3 tests in 0.319s",
+        "FAILED (failures=3)",
+        "Ran 68 tests in 2.895s",
+        "OK",
+        "INTERPRETER system3.9 baseline",
+        "Ran 3 tests in 0.233s",
+        "FAILED (failures=3)",
+        "Ran 68 tests in 3.148s",
+        "OK"
+      ],
+      "source_matches": [
+        {
+          "path": "app/ConversationWeb/operator_run_collector_guard.sh",
+          "equal": true,
+          "sha256": "b4bcbf8d8b066d5e6ada7d425a5a815db277fe9aa46f3657542b47f8d596a967"
+        },
+        {
+          "path": "app/ConversationWeb/operator_run_reporter.py",
+          "equal": true,
+          "sha256": "3217233fe6b855638f511bccbcb275a2e7c22a58802b4ff84586fe447033f983"
+        },
+        {
+          "path": "app/ConversationWeb/test_operator_bootstrap_startup.py",
+          "equal": true,
+          "sha256": "8ae90491e60bb0bf64ade4e2b196557aa6b39f5577c26d47023ee13d89441f94"
+        },
+        {
+          "path": "app/ConversationWeb/test_operator_run_result.py",
+          "equal": true,
+          "sha256": "ac9d44a80d7b5593f2ec8abd2906af0b1b5870d108b43310f5196f73a4632994"
+        }
+      ]
+    }
+  },
+  "qualification": "Native peer runs on ENG UID504: context14x2; startup old source3 expected assertion failures per interpreter, repaired68x2. Canonical source-tar members independently byte-equal11 committed tested paths. Archive and gate.log hashes verified: r25 raw3267/e6d3ec97 archive2126/a2057e88; r27 raw24955/a2288bdf archive4784/d92bd326. Raw means archived gate.log, not ACTUAL.stdout transport wrapper. final0clean/TMPremoved retained receipts read; independent PID/group absence received as peer evidence, no own survey. Actual502/ACL/Root and collector interpreter execution seam modeled. Prior r26 missing-fixture failure retained, r27 adds unchanged fixtures only. No Mini candidate execution or reruns.",
+  "limitations": [
+    "make verify NOT_RUN; focused controls only. No wholePR ready verdict/signature.",
+    "Complete CLI/import/source seed placement, stable reporter-ID/context APIs, durable dispatch lease integration, authoritative task/profile/AUTH/word, actual sudo/group/full line, activation/migration/undo remain pending. WordNOT_HELD."
+  ],
+  "findings": []
+}

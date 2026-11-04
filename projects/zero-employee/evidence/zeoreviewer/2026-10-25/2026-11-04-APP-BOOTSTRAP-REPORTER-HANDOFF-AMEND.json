@@ -1,0 +1,38 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-04T03:39:06.858Z",
+  "request": "msg-zeoapp-msg-zeoapp-bootstrap-cli-standard-reporter-handoff-shape-20261104",
+  "design": "/Volumes/ZeoWorkCS/zeoapp/reviews/operator-line-results-design-20261103/operator-install-plan-v2/bootstrap-cli/CONTRACT-DESIGN.md",
+  "design_sha256": "433dddf834c8138027b3eed35ba8154d145d947795fad1d7552fefe0d012f8df",
+  "design_bytes": 3883,
+  "disposition": "AMEND_BEFORE_API_IMPLEMENTATION",
+  "routing": "Council C3/C4 operator/bootstrap/reporting integration. Finite design read, no API edit/install/word/line authorization.",
+  "finding": {
+    "id": "APP-BOOTSTRAP-REPORTER-PRE-BASH-ENVIRONMENT-01",
+    "severity": "MEDIUM",
+    "state": "OPEN_DESIGN_AMENDMENT",
+    "problem": "Proposal says only add optional run_id to standard execute while parent supplies fixed-context environment. Inspected current reporter _child Popen invokes /bin/bash /dev/fd/<script> with no env argument, inheriting process environment. BASH_ENV can execute before constant payload or private preflight; fixing environment inside that payload or extending -I-S-B only at Python is too late.",
+    "required": "Make pre-Bash child environment an explicit reviewed internal contract: construct a fresh allowlisted env for Popen, containing fixed PATH and only bounded validated context/source/run identifiers needed by the constant payload. Do not merge arbitrary process.env, preserve BASH_ENV/ENV/exported functions/startup controls, or globally mutate parent environment. Optional API plumbing must fail before child if env binding is invalid. Existing generic reporter default behavior remains separately scoped; bootstrap path must select safe startup explicitly.",
+    "validation": "Nonprivileged model controls: poisoned BASH_ENV/ENV/exported startup-function context never runs; child receives only approved bound variables; refusal/reservation failure gives zero child/Root calls. No candidate execution requested from reviewer."
+  },
+  "agree": [
+    "One existing standard spool/forwarder and real Bash output capture; no second publisher or fabricated exit. Optional canonical run_id/bootstrap_id with existing default behavior and exact matching context.",
+    "Durable exclusive dispatch fence before reporter reservation; only freshly claimed dispatch may call execute. Existing/partial dispatch is UNKNOWN/observe-only even if no standard reservation exists; no new UUID or retry.",
+    "Constant payload with env references can avoid embedding its own digest/source-manifest checksum. SOURCE-SUMS/EXPECTED/outer binding must remain acyclic and authoritative; DATA context is not word/authentication.",
+    "Read-only report/status may recover/forward frozen standard results while respecting leases and original context; it never calls perform/Root. Root job may outlive parent; no completion from pipe EOF or PREPARED_NOT_ACTIVATED."
+  ],
+  "implementation_constraints": [
+    "Child validates regular bounded protected standard reservation descriptor, full run/task/payload/reporter/redaction marker and matching dispatch/source/spec before effects; lease must be held by the OTHER parent, not inherited into child or confused with global spool lock. Hold parent lease across child execution/capture/frozen-result publication. Existing ID conflict never executes.",
+    "Use actual canonical spool run-ID validator before reserve and retain exact same ID through private coordinator. Keep Bootstrap journal parent-directory fsync and exclusive/one-shot intent semantics.",
+    "Actual504 CLI guard before application IO remains; standard reporter generic wrong-place evidence semantics are not silently changed. Default IDs/current users must retain regression coverage. Source/catalogue placement, complete CLI/imports, authoritative word, actual sudo/group/full line and activation/undo remain unqualified."
+  ],
+  "context": {
+    "reporter_blob": "e1748f69053d4c235857a5416abffaa802e9672b",
+    "reporter_sha256": "7b62b983a02f748d19a963a88bf1e3cfde94caa14cb5248653a47f8b6cc98671",
+    "spool_blob": "5156a92c8d11e9690a9759b4e971db9de63f914e",
+    "spool_sha256": "d11111ff1b0c535cbf820f7ef4f16bc8c9746fac93617ee8cf818e1c0809c606",
+    "note": "Fetched current official main blobs as API context, not proposed immutable future catalogue. Relevant execute/reserve/lease/recovery paths read plus previously reviewed Bootstrap/coordinator source. No candidate tests/imports/Bash/sudo performed."
+  },
+  "documentation": "https://www.gnu.org/software/bash/manual/html_node/Bash-Startup-Files",
+  "next": "Return AMEND now before standard reporter/bootstrap API changes; receive exact source and finite controls when implemented."
+}

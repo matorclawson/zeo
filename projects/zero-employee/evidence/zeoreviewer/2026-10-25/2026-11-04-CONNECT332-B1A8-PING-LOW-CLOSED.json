@@ -1,0 +1,56 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-04T04:23:29.478Z",
+  "request": "msg-zeoconnect-pr332-review-zrv-20261104",
+  "pr": 332,
+  "repository": "rodriveracom/zeoconnect",
+  "head": "b1a84ccd3f0449c61724be51f2486f30f44617a1",
+  "tree": "5732823d7244bac517265bb548b3b75d71bed776",
+  "base": "3aea765ef893f28ccff06ea0b08f9209107905d4",
+  "disposition": "ADVISORY_NO_NEW_FINDINGS_PRIOR_LOW_CLOSED",
+  "routing": "Whole Council C4 production database liveness/diagnostic behavior, same329 finding follow-up. No ordinary signer, deployment or runtime change performed.",
+  "source_pins": [
+    {
+      "path": "app/database.py",
+      "blob": "531ec0ad23845368ea272c1f8b5253b2a0391265",
+      "bytes": 5715,
+      "sha256": "fa8852d811be14718fb745c5117a61e2686cb8485afecdc7382f7e8efec85c1c"
+    },
+    {
+      "path": "changelog.d/332-idle-ping-keeps-diagnostics.md",
+      "blob": "5c7bc0cad4ffafb449e23ee4aea72b2a6a57f0bf",
+      "bytes": 246,
+      "sha256": "3be8412dc419d7dc4850925a6b25ad7e9b07351f9f04b9d6d6c3707f1f1511c1"
+    },
+    {
+      "path": "tests/test_intake_serve.py",
+      "blob": "a5d34e0c6bb843e4114effa48f87e801e613e350",
+      "bytes": 15823,
+      "sha256": "536939259234d32d9fa975a5cbac1bfba11c06eaddc0587670c73abc317be9ee"
+    }
+  ],
+  "finding": {
+    "id": "CONNECT329-PING-ERROR-CLASSIFICATION-01",
+    "state": "CLOSED_AT_B1A84CCD",
+    "reason": "Catch only loaded DBAPI.Error; dialect.is_disconnect true maps to DisconnectionError. Otherwise bare raise preserves original DBAPI exception and diagnostic. Non-DBAPI programming errors propagate. False ping still triggers replacement. No application statement retry added."
+  },
+  "assessment": [
+    "All3changed files/diffs read, full updated ping helper inspected. Idle threshold/checkin timestamp and WEB/Broker pool wiring unchanged. Fresh/recent/aged and false-ping replacement tests remain.",
+    "New SQLite control makes first ping raise sqlite3.OperationalError disk-is-full, asserts SQLAlchemy OperationalError retains diagnostic and one connect only. Exercises same error branch used after idle threshold. This is non-disconnect diagnostic proof plus existing false-ping reconnect proof; no live PostgreSQL outage/driver-disconnect exception simulation claimed.",
+    "Fix closes the329source finding in this candidate; unchanged older merged329 baseline remains historical until332 integration/deployment. No silent claim of deployed repair."
+  ],
+  "qualification": {
+    "directory": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-cover/cover-sb1a84cc-full-r1",
+    "pins": {
+      "return.tar.gz": "547c8127f3178b926d53ee8a423ed91ed9a3f4557e9c9440f46eaf3b76331591",
+      "launcher.out": "0726abe507cd14095d048a219942bb820b0d1361582d307754d744776a10583c",
+      "x/launcher-receipt.json": "94b218cb060fcde55be1a3c1e376686bacb0e5ec124af4ffa176716cfe64181d",
+      "x/driver-receipt.json": "09686461424bcf1b3f33941e19b69f0223fe0da0cf690686cd7b60b1e399aa98",
+      "x/original.json": "a7cf0bf41aba1b84f94f8e812f311a19e11b4ce50e1df2b24306cfe386a859b9"
+    },
+    "result": "All5supplied SHA256pins match, archive raw byte-equal.7438passed929skipped/selftestPASS/exactheadtreeunchanged dirtyempty/allcontrolsPASS/final0/drainclean/TMPremoved/archivewritten,04:15:32..04:19:25Z beforedeadline. No own tests/imports/database/service/native runs."
+  },
+  "new_findings": [],
+  "prior_record": "ca9fa17 reviews/2026-11-04-CONNECT329-EA44-ADVISORY.json",
+  "documentation": "https://raw.githubusercontent.com/sqlalchemy/sqlalchemy/rel_2_0/lib/sqlalchemy/engine/default.py"
+}

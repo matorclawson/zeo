@@ -1,0 +1,182 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-04T03:18:34.122Z",
+  "request": "msg-zeoconnect-pr326-fixed-zrv-20261104",
+  "repo": "rodriveracom/zeoconnect",
+  "pr": 326,
+  "head": "b2d27c61a3108c85f41c32fa0eafe0aa7933ca01",
+  "tree": "e3040e8cee7047ea813b2a64c57fb583b38f0a14",
+  "base": "5beb6146e8ff32d05faacbef591bdb494db54939",
+  "disposition": "ADVISORY_CHANGES_REQUIRED; WHOLE_PR_COUNCIL_OWNED_C4",
+  "findings": [
+    {
+      "id": "CONNECT326-SEEN-DIRECTORY-PARENT-DURABILITY-01",
+      "severity": "MEDIUM",
+      "state": "OPEN_RESIDUAL",
+      "file": "app/consumer/feed_seen.py",
+      "lines": [
+        95,
+        187
+      ],
+      "problem": "Parent fsync is only in _record, reached only when this exact key/sequence filename is absent. On a fresh SeenLedger instance with an existing matching record, conflicts loads it and returns False without ever syncing the parent. A ledger created by the old head (which never synced that parent), or recovered without established parent durability, can therefore qualify the same candidate again without repairing the namespace durability gap.",
+      "fix": "Establish validated root parent-link durability before any nonconflicting candidate can be accepted, including existing matching-record replay. Cache only a successfully established sync.",
+      "validation": "Use an already populated matching record plus a fresh SeenLedger; force parent fsync failure and assert Held/no candidate. Also assert successful parent sync before replay acceptance. Existing tests only sync on a new record."
+    },
+    {
+      "id": "CONNECT326-SEEN-PARTIAL-IO-01",
+      "severity": "MEDIUM",
+      "state": "OPEN_RESIDUAL",
+      "file": "app/consumer/feed_seen.py",
+      "line": 200,
+      "problem": "The short-write loop slices by os.write returned count without requiring positive progress. A zero write leaves view unchanged and loops forever rather than Held, blocking the consumer pass while holding its outer state lock. The new test returns positive 3-byte writes and does not cover zero progress.",
+      "fix": "Check 0 < count <= remaining length on every write; zero progress must take the bounded failure/Held path without qualifying a candidate.",
+      "validation": "Add a zero-write regression that terminates promptly with Held and no candidate, retaining the positive short-write and ENOSPC cases."
+    },
+    {
+      "id": "CONNECT326-SEEN-RECORD-VALIDITY-01",
+      "severity": "MEDIUM",
+      "state": "CLOSED_SOURCE_AND_RETAINED_FOCUSED_TESTS",
+      "basis": "Every listed record now passes bounded EOF reads and duplicate-free closed schema, exact integer sequence, key grammar, filename key digest/sequence and SHA validation before sequence filtering."
+    }
+  ],
+  "council_items": {
+    "S1": "Raw directory open/fsync and write OSError paths now become Held; incomplete write cleanup exists. Zero-progress behavior above remains uncovered.",
+    "S4": "Source now lstat-checks a real directory owned by effective uid with exact0700; link/permissive-root regression read. Council owns formal closure."
+  },
+  "gate": {
+    "launcher.out": {
+      "bytes": 452300,
+      "sha256": "01f1feddb6eb50e630c3f43a486f791ad037f866d5948cc27f4b611322f05000"
+    },
+    "return.tar.gz": {
+      "bytes": 30282,
+      "sha256": "57594f99e11ae8da0aa93b2572f7b05f67bcef20d5b29ed80cb4fb40a57cfecb"
+    },
+    "launcher-receipt.json": {
+      "sha256": "24cbe5bd38d5e70d800f0f5edd6168fdef6e073b21b7520d0325d972219f5e91",
+      "data": {
+        "start": "2026-11-04T03:00:17Z",
+        "deadline": "2026-11-04T03:30:17Z",
+        "stop_at": "2026-11-04T03:26:47Z",
+        "limits": {
+          "rss_mib": 12288,
+          "log_bytes": 16777216,
+          "disk_mib": 8192,
+          "cache_growth_mib": 4096
+        },
+        "peak": {
+          "rss_mib": 1546,
+          "log_bytes": 0,
+          "disk_mib": 1400,
+          "cache_growth_mib": 279
+        },
+        "reason": "",
+        "gate_exit": 0,
+        "drain": "clean",
+        "cleanup": "tmp removed",
+        "archive": "written",
+        "final_exit": 0,
+        "past_deadline": false,
+        "end": "2026-11-04T03:03:52Z"
+      }
+    },
+    "driver-receipt.json": {
+      "sha256": "5c5908b3b14fe8478088c103fd01f6bbaefa449ca48b0b77eeb8d1927b07ca11",
+      "data": {
+        "mode": "full",
+        "all_controls_passed": true,
+        "source_head": "b2d27c61a3108c85f41c32fa0eafe0aa7933ca01",
+        "source_tree": "e3040e8cee7047ea813b2a64c57fb583b38f0a14",
+        "steps": [
+          {
+            "name": "clone-full-offline",
+            "exit": 0,
+            "ended_epoch": 1793761218.22982
+          },
+          {
+            "name": "checkout-exact",
+            "exit": 0,
+            "ended_epoch": 1793761218.440355
+          },
+          {
+            "name": "git-metadata",
+            "exit": 0,
+            "ended_epoch": 1793761218.459612
+          },
+          {
+            "name": "git-metadata",
+            "exit": 0,
+            "ended_epoch": 1793761218.480366
+          },
+          {
+            "name": "git-metadata",
+            "exit": 0,
+            "ended_epoch": 1793761218.560098
+          },
+          {
+            "name": "locked-offline-materialisation",
+            "exit": 0,
+            "ended_epoch": 1793761220.952796
+          },
+          {
+            "name": "git-metadata",
+            "exit": 0,
+            "ended_epoch": 1793761220.975648
+          },
+          {
+            "name": "git-metadata",
+            "exit": 0,
+            "ended_epoch": 1793761221.002908
+          },
+          {
+            "name": "unchanged-full-make-verify",
+            "exit": 0,
+            "ended_epoch": 1793761429.09655
+          },
+          {
+            "name": "git-metadata",
+            "exit": 0,
+            "ended_epoch": 1793761429.11872
+          },
+          {
+            "name": "git-metadata",
+            "exit": 0,
+            "ended_epoch": 1793761429.1400142
+          },
+          {
+            "name": "git-metadata",
+            "exit": 0,
+            "ended_epoch": 1793761429.166833
+          }
+        ],
+        "installed": false,
+        "production_effect": false,
+        "head_after": "b2d27c61a3108c85f41c32fa0eafe0aa7933ca01",
+        "tree_after": "e3040e8cee7047ea813b2a64c57fb583b38f0a14",
+        "dirty_after": "",
+        "ended_epoch": 1793761429.1668868
+      }
+    },
+    "original.json": {
+      "sha256": "396dbf66bc19188815f58562e6c550c3d678f7045949dd6c76e6f08a469bf00d",
+      "data": {
+        "selection": "zeoconnect-full-b2d27c61-1793761217",
+        "slot": "zeoconnect-full-b2d27c61-1793761217",
+        "T0": 1793761217.85868,
+        "E": 1793763017.85868,
+        "original_pid": 21096,
+        "whole_seconds": 1800,
+        "source_head": "b2d27c61a3108c85f41c32fa0eafe0aa7933ca01",
+        "profile_sha256": "54b430146b1ea423e06cc338b5ed30b36c62c877396075210bf888e9d95b0724"
+      }
+    },
+    "raw_archive_equal": true,
+    "summary": [
+      "========= 7412 passed, 925 skipped, 542 warnings in 174.64s (0:02:54) ==========",
+      "deploy release v2 instrument self-test passed",
+      "EXIT=0"
+    ]
+  },
+  "scope": "Full feed_seen.py and new fault tests read, source_factory context and Pomar seen call path read. No candidate code/test/gate execution. Gate all supplied hashes match, exact clean head/tree, 7412 passed925skipped/self-testPASS/EXIT0/final0/drainclean/TMPremoved. Passing gate does not close uncovered residuals. No provider/trust activation or installation.",
+  "next": "Return residual findings; relay to existing Council review through Ledger. No healthy gate rerun at this old head requested."
+}

@@ -1,0 +1,114 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-04T02:52:30.568Z",
+  "request": "msg-zeoconnect-pr326-review-zeoreviewer-20261104",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 326,
+  "head": "9b4241caecefcdc45ce0797bed3b97fe3001663b",
+  "base": "5beb6146e8ff32d05faacbef591bdb494db54939",
+  "tree": "e403901c4cce626ffedaa9f1a70b86340dc035d8",
+  "disposition": "ADVISORY_CHANGES_REQUIRED; WHOLE_PR_COUNCIL_OWNED",
+  "routing": "C4 security/identity replay and rollback defence of signed production release feed; specialist whole-PR Council decision. No reviewer signer verdict.",
+  "findings": [
+    {
+      "id": "CONNECT326-SEEN-DIRECTORY-PARENT-DURABILITY-01",
+      "severity": "MEDIUM",
+      "state": "OPEN",
+      "file": "app/consumer/feed_seen.py",
+      "line": 51,
+      "problem": "New feed-seen directory is created but its entry in the state parent is never fsynced. Record file and feed-seen directory fsync at117-126 persist the file and its child entry, not the newly created directory link in its parent. A host/storage crash can therefore lose the new ledger namespace after conflicts returnedFalse, losing first-seen history across restart.",
+      "scope": "Source-derived durability gap, not a reproduced crash. Consumer outer State.lock serializes passes but does not provide parent-directory persistence; inspected State writes sync their own subdirectories, not feed-seen parent.",
+      "fix": "Durably establish the feed-seen parent link before treating any entry as recorded, including safe recovery when a prior attempt created the directory but did not sync its parent. Fail Held if that sync cannot be established. Keep existing exclusive records and no automatic repair of damaged entries.",
+      "validation": "Focused ordering/failure controls: parent fsync precedes successful recording/eligibility and its failure returns no candidate; existing-directory retry cannot silently skip unestablished parent persistence. No live crash/production job requested."
+    },
+    {
+      "id": "CONNECT326-SEEN-PARTIAL-IO-01",
+      "severity": "MEDIUM",
+      "state": "OPEN",
+      "file": "app/consumer/feed_seen.py",
+      "line": 117,
+      "related_line": 84,
+      "problem": "_write ignores os.write returned count. A zero/short write followed by successful fsync returnsFalse from conflicts and permits a candidate with an incomplete first-seen record; only a later pass may discover damage. _read similarly treats one read of at most4097 bytes as complete without establishing EOF/declared size; a short read ending at a valid JSON prefix can hide remaining bytes.",
+      "fix": "Complete writes with checked positive progress or hold on incomplete transfer; never report recorded until exact data is written and synced. Read bounded chunks through EOF or bound+1 and validate the entire record rather than accepting a single-read prefix. Preserve partial artifacts and fail closed.",
+      "validation": "Focused zero-write/short-write/short-read cases and bounded trailing-data case. No candidate can be returned on incomplete recording; clean multi-chunk reads/writes retain restart/equivocation behaviour."
+    },
+    {
+      "id": "CONNECT326-SEEN-RECORD-VALIDITY-01",
+      "severity": "MEDIUM",
+      "state": "OPEN",
+      "file": "app/consumer/feed_seen.py",
+      "line": 70,
+      "related_line": 90,
+      "problem": "Records for other sequences skip _read, so a damaged/unreadable ordinary record at sequence5 is ignored while processing sequence6, contrary to the stated damaged-record-holds contract. Even matching records accept unchecked key_id values, duplicate JSON keys, float/bool sequence equality, and key_id/filename-digest mismatch; these are not valid records this writer emits.",
+      "fix": "Validate each listed record against a closed, duplicate-free typed schema and its filename binding before using the ledger; require allowed key_id grammar, exact integer sequence/range and filename key hash. A malformed/unreadable record in the ledger must hold as documented, rather than being hidden by another sequence.",
+      "validation": "Focused foreign-sequence damaged/unreadable record, null/invalid key_id, filename key-hash mismatch, duplicate JSON keys and float/bool sequence cases plus valid cross-key history."
+    }
+  ],
+  "assessment": [
+    "All5 changed files read in full plus modified diffs and relevant State/engine/CLI context. Official current head/base/tree match request and readyOPEN. No migration/dependency change; local source default unchanged; factory construction does not perform ledger IO.",
+    "PomarFeedSource calls seen only after signature verification/header binding and listing-local equivocation checks. Across-key statement-digest conflict comparison is intended. Existing global highest_sequence/descendant checks are not changed.",
+    "Consumer.run_pass holds State.lock around source.releases. No concurrent-pass check-then-create race finding is raised for the wired path. New standalone callable does not by itself provide concurrency protection.",
+    "No key-ID path interpolation; filename uses fixed sequence and digest. Descriptor nofollow/nonblock regular-file reads, exclusive0600 creation and record/ledger directory fsync are useful safeguards. These do not close findings above."
+  ],
+  "qualification": {
+    "gate": "Author reports ENG7398 passed925skipped/self-testPASS. Exact-head retained raw/archive/HEAD/DIRTY/EXIT/launcher-watchdog-drain receipt requested with zrv-pr326-gate-receipt-input-20261104; not independently verified at this record cutoff.",
+    "tests": "17 test cases read, no candidate import/test/gate executed by reviewer. Existing tests do not cover parent-link persistence, short transfers or the listed record-validation cases.",
+    "scope": "No real Pomar entry, configured trust/registry policy, expiry/skew adoption or activation/switch qualification. Existing deferred registry fields remain deferred by author; no new runtime/provider/signing/key/account/production act."
+  },
+  "documentation": [
+    "https://docs.python.org/3/library/os.html#os.write",
+    "https://docs.python.org/3/library/os.html#os.read",
+    "https://man7.org/linux/man-pages/man2/fsync.2.html"
+  ],
+  "next": "Return actionable findings and Council routing to author; Architect notified and Ledger relays into existing Council PR326 intake. Source repairs/focused regressions and current exact-head full-gate evidence required; no duplicate healthy-gate rerun or production job requested.",
+  "evidence": {
+    "verified_at": "2026-11-04T02:51:45.586Z",
+    "method": "Official exact-head API/contents and inert source/context reads/hash only; no product import/tests/gate execution",
+    "pr": {
+      "repo": "rodriveracom/zeoconnect",
+      "repo_id": 1358284135,
+      "pr": 326,
+      "state": "open",
+      "draft": false,
+      "head": "9b4241caecefcdc45ce0797bed3b97fe3001663b",
+      "base": "5beb6146e8ff32d05faacbef591bdb494db54939",
+      "tree": "e403901c4cce626ffedaa9f1a70b86340dc035d8"
+    },
+    "files": [
+      {
+        "path": "app/consumer/feed_seen.py",
+        "bytes": 5481,
+        "sha256": "38749ff78b8e6f94d9ccf966b51da9bfd5affda86053dcaf123096489b826e07",
+        "status": "added"
+      },
+      {
+        "path": "app/consumer/pomar_source.py",
+        "bytes": 26741,
+        "sha256": "56a209cf0e933396df6c8555e3ceaa65b0e8f2e149c3cdc6d9e409a137f37071",
+        "status": "modified"
+      },
+      {
+        "path": "app/consumer/source_factory.py",
+        "bytes": 12909,
+        "sha256": "9fed1e6625e8bcca4f1bff76dcb8aa1aa56d54783e1e4c6d95f07644dbe686eb",
+        "status": "modified"
+      },
+      {
+        "path": "changelog.d/326-signed-feed-seen-state.md",
+        "bytes": 376,
+        "sha256": "89be7ee17304b60b89ff01ae170e4d58a86365b768e72d9d53d5420704fdd772",
+        "status": "added"
+      },
+      {
+        "path": "tests/test_pomar_seen.py",
+        "bytes": 8106,
+        "sha256": "b151fda47b027999bb133640155dc7e918010beec62310ec7f99b7ca655b233a",
+        "status": "added"
+      }
+    ],
+    "gate": "Author-reported7398 passed925skipped/self-testPASS only; retained exact-head receipt requested by Messenger, not independently verified",
+    "lock_context": "engine.Consumer.run_pass holds State.lock before source.releases; no concurrent-pass race finding raised",
+    "source_claims": "sow: zeoconnect-seat-SOW-19\n\n## What\nThe signed-feed release source (`--release-source pomar`) gets a persistent seen-state, as the Architect ordered on 4 Nov (`ans_0ec3a0eeffdc91b5`): the replay and rollback fence that must be in the release before the switch.\n\n- New `app/consumer/feed_seen.py` (`SeenLedger`): the first verified entry for a sequence records its statement digest, one new file per (key, sequence) under `<--state>/feed-seen`, created exclusively and fsynced, mode 0600, directory 0700. A later verified entry for that sequence with other bytes, from ANY key, is refused as `Malformed`, across passes and restarts. The file name is the sequence and a digest of the key id, so a `key_id` is never joined into a path.\n- A record that cannot be listed, read or written, a stray or non-regular file, or a record that is not exactly what was written, raises `Held`: the pass holds, nothing deploys.\n- `PomarFeedSource` takes it as an injected callable `seen`, so `pomar_source.py` still opens only feed files (its guard test is unchanged). `source_factory.make_source` passes `SeenLedger(state / \"feed-seen\").conflicts` only on the pomar path; building the source reads and writes nothing.\n- Default source (`local`) is untouched. No migration. Nothing is switched on.\n\n## Not covered (stated so nothing is claimed)\n- Only equal-sequence equivocation is fenced. An older sequence is still the job of the consumer's global `highest_sequence` and descendant checks, which are not weakened.\n- A crash between creating a record and writing it leaves a damaged record that holds the pass until a person looks (same as `State`'s exclusive writes).\n- Records are never pruned.\n- Registry checks (`tree`, `receipt_ref`, generations) are deferred by the Architect until Pomar publishes a registry format.\n- Not reviewed against a real Pomar entry: none exists yet.\n\n## Tests\n`tests/test_pomar_seen.py` (17): first record and same bytes again; other bytes from any key or a new process; key id not in the file name, mode 0600; seven kinds of damaged record; stray file, link and FIFO; unusable directory; replay on a later pass through the source; unreadable ledger holds; no ledger behaves as before; factory wires it under the state directory and reads nothing. Gate on ENG-UK: 7398 passed, 925 skipped, deploy-release self-test passed.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n"
+  }
+}

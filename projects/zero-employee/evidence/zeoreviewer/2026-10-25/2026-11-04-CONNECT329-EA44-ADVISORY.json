@@ -1,0 +1,57 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-04T03:59:59.109Z",
+  "request": "msg-zeoconnect-pr329-review-zrv-20261104",
+  "repo": "rodriveracom/zeoconnect",
+  "pr": 329,
+  "head": "ea44e2d56a20213919cefced7791d3abd041304f",
+  "tree": "dbfabbeb2c9e9ed2c5e6e63cc2a8b3f356003aa4",
+  "base": "fc71ec23f3c5b08dc482a899263335ebf8bdd98c",
+  "disposition": "ADVISORY_NO_BLOCKING_FINDINGS_ONE_LOW",
+  "routing": "Whole C4 Council review: production WEB/Broker/intake connection liveness behavior. No ordinary signer or deployment clearance.",
+  "sources": [
+    {
+      "path": "app/database.py",
+      "blob": "5dd9b1b4d832418cc41c9185c8ea02dacd02aa9e",
+      "bytes": 5427,
+      "sha256": "09338e7c0b2b4f0c3e293c471089e1b41be22df78c0bb00b8f1dfb297237a6bb"
+    },
+    {
+      "path": "changelog.d/329-fewer-round-trips-per-block.md",
+      "blob": "b0732ada9ef231b3901a999f8a6286da7e6431ee",
+      "bytes": 200,
+      "sha256": "9121cbcc75a13acf7adcca614f2b3ca1bc5a2e5e3a58c1b12e6b1b7b3feab2c0"
+    },
+    {
+      "path": "tests/test_intake_serve.py",
+      "blob": "df4bb5cfe2b9fbe2c62fe3184cb558fe9527f8c7",
+      "bytes": 14821,
+      "sha256": "56be1328b9d94d5f584fee6296304f783239f72c93827ef46acb2f9742d531f9"
+    }
+  ],
+  "assessment": [
+    "All three changed files/diffs reviewed. Per-record monotonic checkin age skips ping for <=30 seconds; first/new connection pings. Failed pre-transaction checkout is replaced without replaying application statements. In-window dead connection fails first statement as explicitly disclosed. Pool sizing/recycle/transaction-local identity policy unchanged.",
+    "Two retained new SQLite tests cover fresh/recent/aged checkout and false ping replacement. No new PostgreSQL-native failure simulation or host round-trip/egress measurement received; 15–20 percent is estimate only."
+  ],
+  "findings": [
+    {
+      "id": "CONNECT329-PING-ERROR-CLASSIFICATION-01",
+      "severity": "LOW",
+      "state": "OPEN_NONBLOCKING",
+      "path": "app/database.py:80",
+      "problem": "Catch-all Exception converts every ping fault into DisconnectionError and retries replacement, unlike normal SQLAlchemy pre-ping which distinguishes DBAPI disconnects and propagates non-disconnect errors. Persistent configuration/permission or programming faults lose their original cause, surfacing generic exhausted reconnect failure.",
+      "recommendation": "Preserve genuine non-disconnect exceptions while mapping disconnects to replacement, retaining safe logs. Add a meaningful non-disconnect ping-fault control alongside stale-connection replacement."
+    }
+  ],
+  "qualification": {
+    "directory": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-cover/cover-sea44e2d-full-r1",
+    "archive_sha256": "c600e762836cfa2bea7ae4e230af315e67ef422dc6456805fb529c0a78691385",
+    "raw_sha256": "9c45828518853a7233aa24e0e08ad380e7b4063cd46f51c1b4caf2496d6f8dc1",
+    "result": "All five supplied SHA256 pins independently match. Archived raw byte-equal. Retained unchanged full make verify exit0,7404passed929skipped,self-testPASS; exact head/tree unchanged clean; final0/drainclean/TMPremoved/archivewritten,03:42:32..03:46:19Z before deadline. No own execution."
+  },
+  "primary_documentation": [
+    "https://docs.sqlalchemy.org/en/20/core/pooling.html",
+    "https://raw.githubusercontent.com/sqlalchemy/sqlalchemy/rel_2_0/lib/sqlalchemy/engine/default.py",
+    "https://raw.githubusercontent.com/sqlalchemy/sqlalchemy/rel_2_0/lib/sqlalchemy/dialects/postgresql/_psycopg_common.py"
+  ]
+}

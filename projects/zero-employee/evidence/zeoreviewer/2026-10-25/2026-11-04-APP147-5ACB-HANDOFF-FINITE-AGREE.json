@@ -1,0 +1,87 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-04T04:17:50.720Z",
+  "request": "msg-zeoapp-app147-stable-handoff-5acb-finite-review-20261104",
+  "pr": 147,
+  "head": "5acb22ec07aef5f94d1c276715eb8525ef032abb",
+  "tree": "e749e48610cc630975adb58c00679161f28b40e8",
+  "delta_from": "224433ddd457b341a3cc2e5c226b6956a0f8ec18",
+  "base": "e5be1551da759006bc81c19250dbdd61af868636",
+  "disposition": "AGREE_FINITE_APIS_ONE_NONBLOCKING_LOW",
+  "routing": "C3/C4 bootstrap/reporting integration; finite advisory to current draft. No wholePR signature, fullgate/install/Root/word acceptance.",
+  "source_delta": [
+    {
+      "path": "app/ConversationWeb/operator_run_reporter.py",
+      "blob": "eb614e684efff7b347d674c501fc25de45332d25",
+      "bytes": 10381,
+      "sha256": "7edc64f03102568ae544ade8d21c54b90d2f4f042208e85a62007d4c7b30a895"
+    },
+    {
+      "path": "app/ConversationWeb/test_operator_bootstrap_handoff.py",
+      "blob": "a33e6259905a980085c75f405e3279b7ba92d6e1",
+      "bytes": 5381,
+      "sha256": "9676ec313ce577768d743753802906a9bf2199d0de6522c9c56929205ff7e720"
+    },
+    {
+      "path": "scripts/release/operator-bootstrap/README.md",
+      "blob": "94ae417513ae767af14e857b76d6ef59585f9604",
+      "bytes": 4385,
+      "sha256": "bf3959dbe744ee435080b3f4150ee9fbc56c29f93d738ef6d2b98ca8d37136d0"
+    },
+    {
+      "path": "scripts/release/operator-bootstrap/bootstrap_prepare.py",
+      "blob": "b5515998d2d8c104f678b0aa021ec7d48ceb2867",
+      "bytes": 5109,
+      "sha256": "98982684aa3e891acc7bb67de86eba211d2474de08a691a72545373e6aa1d31b"
+    },
+    {
+      "path": "scripts/release/operator-bootstrap/tests/test_bootstrap_prepare.py",
+      "blob": "47686e5da9f2d39a9be17ea2414291df3f267cfa",
+      "bytes": 7596,
+      "sha256": "185ae85645f816536da120ef273ea7d1468220649b048367523100b55ddd7e7a"
+    },
+    {
+      "path": "scripts/release/operator-bootstrap/uid502_inputs.py",
+      "blob": "c9a6d82d7dc9f2d22a880344a8d97d70a4d14835",
+      "bytes": 14551,
+      "sha256": "455e679ae06eecf11d907b80a4e1f2fad09d3b8807c6f8b47173d4b13b14e022"
+    }
+  ],
+  "assessment": [
+    "Six-path delta fully read. Canonical run UUID validator matches existing Spool canonical-ID domain. Omitted run_id still generates UUID; explicit invalid/noncanonical IDs rejected before reserve. Bootstrap context requires explicit retained run_id, actual/effective502+Mini and exactly build_id/transaction_id/source SHA; appends five bounded derived ZEOAPP values only, fixed source path, fresh child env unchanged. Parent environment untouched.",
+    "Existing Spool reserve/capture/persist used unchanged; duplicate pending/reserved ID refuses before child, reservation metadata includes sameID and source/output policy bindings, held per-run lease remains active through child/frozen persist; only payload descriptor passed. New control opens another Spool and observes RunStillActive before actual Bash. This is evidence of standard parent lease, not implementation of child perform matching-OTHER-lease validation.",
+    "Private Bootstrap.reserve optional bootstrap_id validates before journal flock/publication; existing exact spec and retained ID conflicts refuse. Absent optional ID preserves old generated ID/default observation. Coordinator run_once forwards explicit ID; comparison with frozen snapshot5338c356 shows only two-line optional-ID signature/call delta. Existing fresh intent/phase reserve-before-effects/no Root replay/UNKNOWN observation semantics retained.",
+    "Prior2244 environment/context closures retained. New context validator admission remains separate read-only requirement; new APIs validate shape/identity but do not independently admit source/AUTH or dispatch effects. No durable transaction dispatch caller, actual fullCLI, or source placement is implemented."
+  ],
+  "findings": [
+    {
+      "id": "APP147-UID502-DEPENDENCY-PIN-DISCLOSURE-01",
+      "severity": "LOW",
+      "state": "OPEN_NONBLOCKING_DOCUMENTATION",
+      "path": "scripts/release/operator-bootstrap/README.md",
+      "problem": "Earlier paragraph still calls uid502_inputs an unchanged9f dependency. This head intentionally amends reserve and its exact file SHA is now455e679ae06eecf11d907b80a4e1f2fad09d3b8807c6f8b47173d4b13b14e022. Later paragraph describes ID amendment correctly, so documentation is internally inconsistent.",
+      "required": "Describe9f as historical baseline and current455e source as optional-ID amendment; retain explicit full-integration gaps. Documentation correction alone needs no new native run."
+    }
+  ],
+  "qualification": {
+    "directory": "/Volumes/ZeoWorkCS/zeoapp/reviews/operator-line-results-design-20261103/reporter-handoff-api-controls-r28",
+    "raw_file": "gate.log inside return.tar.gz, not ACTUAL.stdout transport wrapper",
+    "raw_bytes": 35450,
+    "raw_sha256": "c6a85285b97b061c0ef1c9c228745e19e9e501fa9c2bb682dded51956864b6e9",
+    "archive_bytes": 5919,
+    "archive_sha256": "38907ed5b76c51d0a2d062944a07a6a26c8a485372843b9987a230382f5aabb7",
+    "source_tar_sha256": "0860d4bd99b0d8da11dc367c864bb348afefd8c615ed0e183686bdf47f87a399",
+    "source_verification": "86declared native source members independently matched returned source.tar bytes/length/SHA and official exact-head Git blob identities. All6delta Git blobs independently checked. Actual driver H2244/tree a96c are precommit context, not the claimed source identity; byte/Git matches bind tested source to5acb despite later docstring-add/revert history.",
+    "results": "Archived gate.log shows133PASS on3.14 and133PASS on3.9 under isolated no-site launch.68reporter/collector+9handoff+24fill+18coordinator+14context. final0/drainclean/TMPremoved/archivewritten,04:12:58..04:13:10Z. Retained PID/group absence peer evidence read; no own process survey. OwnedUID504 Bash/files real;502/host/ACL/Root/collector-final-interpreter seams modeled. No own tests/imports/native execution.",
+    "full_gate": "makeverifyNOT_RUN; reported old-head zeoci SETUP_NEEDED78 is registration setup failure, not qualification success."
+  },
+  "remaining": [
+    "Durable exclusive dispatch before reporter reservation with stable source/spec/ID, existing or partial dispatch UNKNOWN/no execute retry.",
+    "Perform source/context/full marker and matching OTHER reporter lease validation before Root; authoritative task/profile/AUTH semantics and actual installation word remain external.",
+    "Complete CLI/import catalogue and source/seed placement; regenerate old installer/receiver artifacts including startup fix. Full product gate and both independent full-set reads, actual sudo/group/complete-line/probes, service activation/migration/undo remain pending."
+  ],
+  "prior_records": [
+    "5bd1e7a reviews/2026-11-04-APP147-2244-FINITE-AGREE.json",
+    "ca9fa17 reviews/2026-11-04-APP-BOOTSTRAP-REV2-DESIGN-AGREE.json"
+  ]
+}
