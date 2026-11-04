@@ -1,0 +1,27 @@
+INTERPRETER system3.9
+test_lost_reply_reopen_reconciles_original_before_any_resend (test_task_threads.ThreadTests) ... FAIL
+test_read_is_evidence_not_outcome_and_only_exact_architect_reply (test_task_threads.ThreadTests) ... FAIL
+
+======================================================================
+FAIL: test_lost_reply_reopen_reconciles_original_before_any_resend (test_task_threads.ThreadTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zeobuild/zeoapp/st-op48/tmp/work/app/ConversationWeb/test_task_threads.py", line 66, in test_lost_reply_reopen_reconciles_original_before_any_resend
+    current=reopened.read(TASK);self.assertEqual(current['messages'][0]['send_state'],'sent');self.assertEqual(len(self.mail.calls),1)
+AssertionError: 'unknown' != 'sent'
+- unknown
++ sent
+
+
+======================================================================
+FAIL: test_read_is_evidence_not_outcome_and_only_exact_architect_reply (test_task_threads.ThreadTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zeobuild/zeoapp/st-op48/tmp/work/app/ConversationWeb/test_task_threads.py", line 110, in test_read_is_evidence_not_outcome_and_only_exact_architect_reply
+    self.assertIsNotNone(row['read_at']);self.assertIsNone(row['answered_at']);self.assertEqual([r['message_id'] for r in row['replies']],['ans_exact'])
+AssertionError: unexpectedly None
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.053s
+
+FAILED (failures=2)
