@@ -18,7 +18,7 @@ work_repo: rodriveracom/dt-animationstudio
 work_worktree: /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair
 branch: ducktyper/native-requalification-20261104
 last_head_sow_repo: b1a89236a0b12ac50b053c2b5db25b0fc9a982a8
-last_head_work_repo: 86b15ea4a8690cad627c6fb945018300a65f335d
+last_head_work_repo: 8a68e89df12719bbf355cff5d99976c999bb0cc6
 issue_first: true
 restaufwand: 6
 done_when: "Actual R103 spoken-role/mobile-evidence/full-reaction findings1-3 are repaired through typed source and shared planner/painter, normally qualified/reviewed/merged and rerendered for full/360/320 reference review; identity4 remains operator disposition via Architect"
@@ -94,3 +94,30 @@ Current work table delta: source allocation is now measured COMPLETEPASS; mobile
 14:41Z custody/ruling delta: Editor ans_2b06cc99aadce726 selected/froze typedproducerinput42982B/SHA71ae38d1623ca48df8b8d154854cc39705d919e2033d0b3277972415767abbf7, receiving3229B/63de42f5. Duck independently hashchecked and entireJSON deep-equal exact measured eightv2 plus18mobileflags/16sourcequotationoptouts, no other mutation. Actual schema/18placements/fullworld recheck frozeninputPASS. Reviewer finite AGREE_SOURCE exact8a68/treee987,17blobpins and alloldmetricvalues retained, dc0c295, no findings; not wholeapproval. Comic soleproducer receives selection, normalrender held untilqualifiedactualhead.
 
 Delayedprimary Architect msg-architect-msg-architect-ducktyper-native171-one-rerun-ruling-20261104 was read14:39 after changed8a68 fullgate already started: allows exactlyONE SAME171fullrerun with logging-only timing capture, noretryloop; onPASS preserve unexplainedsinglefailure/bothraws and anyrecurrence toArchitect. Existing8a68 gate is differenthead and uninstrumented originaltest. Exacthead/timingconflict sent via msg-ducktyper-ducktyper-native171-ruling-current8a68-reconcile-20261104; no secondgate/restart/waiver ororiginalclosure. Preserve runningjob/result, await primarydisposition whileunaffectedsource/recordscontinue. This is an actual ruling reconciliation, not newselfinvented waitingcondition.
+
+
+14:42Z primary qualification disposition: Architect ans_4c9a572d83ad8e4d explicitly lets alreadyrunning8a68 consume theONErerun allowance because watcher code/test equal171 and successoradds glyphmetrics only. On watcherPASS, preserve171 as unexplainedsinglefailure/bothraws underwatch; anyrecurrence toArchitect. OnFAIL, one logging-only timed diagnostic onexacthead decides callback versusready, no secondfull/restartotherwise. Conflict above RESOLVED byprimaryowner, no newpermissionwait. Reviewer a69cba31 independently verifies eightv2provenance/all18objectorder and receives completeproof, superseding provenancecaveat. Fullterminal stillpending.
+
+
+## Final qualification/diagnostic checkpoint, 2026-11-04T14:54:32.562306+00:00
+
+The ONE allowed changed8a68 clean fullgate FAILED again, started14:38:14.703308 ended14:45:24.191613,429s, EXIT2/DIRTY0beforeandafter. Raw204e0ad222864c452aa0175ae4ea3efa2a7b3e3d10f80c97ffee1ba912ac8336. Same original unchanged independent-folders no ready within15000ms; Studio132PASS/1FAIL. Source publication and soleconsumer render remainHELD. Original171 and successor8a68 raws retained; recurrent failure is NOT an unexplainedsinglefailure closure. No secondfullgate/restart/skip/timerchange occurred.
+
+Architect ans_a5ee3f93c06dc924 agrees one exacthead timing diagnostic inStudio context. It ran14:46:59–14:47:16 using unchanged8a68production plus logging-only Postiz fixture, same15s/19s/settle60/native settings and0extragrace. Original fixture restored exacte4fd9003. Actual14files/133PASS in15.83s; independentcase1.353s: write-end5.495ms, firstrecordedChokidarraw1224.827ms, handler1226.191ms, ready1351.883ms, no pendinghold. Raw038f2182. This is another nonreproduction, not a cause/wholePASS. Reviewer c396da2a and Runtime b67244fb independently receive exactproof. Chokidarraw is NOT kernel arrival. Sync observer I/O and promise-successor overhead are explicitly acknowledged.
+
+Architect ans_bc56e8f6132f2a92 corrects concurrency hypothesis: Studio already singleFork. Owner inspected installedVitest3.2.4 max/minworkers1 and awaitedfilebatch; installednpm11.17.0 run.js50–78 awaits eachworkspace. RootMakefile1553 calls npmtest; root package.json test clearsSA_OUTPUT_ROOT then npmrun test-ws. Thus orchestratedparallelworkspaces/Studiofiles are not established. Currentmatchingworktreeprocesssnapshotempty is NOT historical concurrency/descriptorleak proof; prior-child leakage and wholecontextcause remainUNKNOWN.
+
+Concrete ONE-factor follow-on prepared, NOT EXECUTED: POSTIZ-NEXT-SINGLE-FACTOR-PROPOSAL.md and observer22205B/SHA57f34d941c0c895056dd31729eed337432e4aba881d6fb5d4b6ee2e892fdd4d6. Samefailed8a68worktree/deps/Node24 and rootnpmtest test-stage sequence; sole experimental factor is passive buffered observer in affectedcase only. Originalpromisesreturned; actualfs.watch+Chokidar+write/scan+ELU+outcomedecisions; max5000rows/dropcount, flushafterAll followingcleanup. Noextra watcher/timer/read/poll/grace orworkspaceomission. SyntaxtransformPASS only, no test execution. Requestedprimarydisposition BEFORE run via msg-ducktyper-ducktyper-postiz-one-factor-teststage-proposal-20261104; Runtime readonly observer review requested msg-ducktyper-ducktyper-postiz-passive-observer-review-proposal-20261104. This obeys actualArchitect pre-run requirement; no silenceasapproval or invented councilwait.
+
+Code recovery artifact published normally on authorizedownfork WIP branch: [8a68source](https://github.com/matorclawson/dt-animationstudio/commit/8a68e89df12719bbf355cff5d99976c999bb0cc6). Normalhook confirms WIPONLY17fileformat/lintPASS, notfullqualification/approval; officialGitref independently equals8a68. No codePR (even draft), ordinarypush/mainmutation or hookbypass. Originalfullfailures and exact frozen71ae remainheld. Allowned shell/gate/diagnostic/pushjobs ended; no detached job/timer. Existing Messenger delivers primarydecision/review completion events; no scheduledwake registration claimed.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| PR362/actualR3 | Merged and actualconsumer executed |86b15ea4;all8PNGhashes/capturedv11 | Keeporiginals; future visualcomparison | Duck/Comic/Architect |
+| Mobile/fullfigure/ó | Implemented, finiteSOURCEAGREE, WIPbackedup; wholeFAILED |8a68/treee987;17pins;dc0c295;twofullFAILraws | Resolve recurrentbaseline beforeordinaryPR | Duck/Runtime/Architect |
+| Frozen eightpages | Exacttypedsource selected; completeNodeguardPASS |71ae38d1;18placements+worldPASS48/57;17d5f714 | Qualifiedmergedengine thensoleactualrender | Editor/Comic/Duck |
+| Native failure | RecurrentwholeFAIL; all boundedobservationsPASS |171d373/8a68204e;timed14file038f | ONE proposedtest-stage observation afterprimarydisposition | Architect decides; Duck executes; Runtime reviews |
+| Identity4 | Intentionallyheld |ActualR103Architectverdict | Full/360/320/reference after1–3fixes | Architect/operator |
+| Assetspin/returnadoption | Authorizedpartialbacklogpreserved andinspected |SOW14/SOW10;ownassetsdirtyfiles | Finishpin/parity andone returnreconciliation afterThought | Duck |
+
+Nextobservable result: bounded nativecallback-versus-outcome evidence from agreedONEtest-stage run; ifcallbackintimeandoutcomelate repairwithregression inownbaselinePR, otherwise measuredhostfindingtoArchitect. No additionalfullgate/render untilgovernedpathallows. Latest detailed progress and unresolvedreturnfindings retainexistinglinks. All new decisions/ruling requests filed.
