@@ -52,3 +52,9 @@ Runtime found the installed one-call receipt invariant; Architect authorized one
 
 
 16:58Z primary-directed comparison: [SOW16 terminal](../dt-animationstudio-SOW-16-eng-native-mobile-qualification.md) now records main86b15 and candidate8a68 Compose-only stages both PASS; same ENG setup/original bounds/source clean, jobs settled. Original ordinary whole failure remains open. Architect stipulated both-pass disposition requested; no whole retry, ordinary source PR or production render inferred.
+
+
+17:10Z terminal execution checkpoint: [compact SOW16](../dt-animationstudio-SOW-16-eng-native-mobile-qualification.md). Primary-authorized second ordinary ENG hook failed the original Postiz15s independent-folders case (Studio132/1); Compose not reached, source clean/ref absent, controls settled. Both Compose-only comparison stages passed. All originals and mandated robustness follow-up preserved; no further run/ordinary code PR/mobile render. Exact primary disposition requested, existing Messenger response is continuation.
+
+
+17:23Z observed full terminal: [current SOW16](../dt-animationstudio-SOW-16-eng-native-mobile-qualification.md). Primary-authorized ONE calibrated ENG makeverifyPASS/raw9da9276f, clean source/control terminal. Actual passing-worker native trace468events/0drops: good JS callback6.116s afterwrite, ready126ms later. Nonreproduction; both ordinary failures remain open and no ordinary publication/new render. Stipulated exact comparison requested; all own jobs ended, Messenger response continuation.
