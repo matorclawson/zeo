@@ -32,3 +32,8 @@ Active [SOW11](../dt-animationstudio-SOW-11-native-pr361-qualified-publication-a
 
 
 Observed continuation, 10:56Z: both final whole reviews APPROVE PR361 exactcec313 with no findings. Comic r99 is independent source/content receiving; zeoreviewer verdict-v1 at3cced0b supplies the signable lane verdict. Normal Architect signature/zeomerger merge remains unobserved. Records PR2032 is officially MERGED457a88cc6a5e7b517aaec02c16692136bed82bfa; this successor integrates that main without altering its preserved evidence.
+
+
+## 11:35Z merger-receipt continuation
+
+Runtime found the installed one-call receipt invariant; Architect authorized one empty, identical-tree commit. The detailed dated [requalification checkpoint](2026-11-04-native-pr361-single-empty-requalification.md) and [SOW12](../dt-animationstudio-SOW-12-native-pr361-single-empty-requalification.md) carry the current state. Prior checkpoint text and evidence above are retained.
