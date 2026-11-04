@@ -55,3 +55,6 @@ Final whole review asked of zeoreviewer and Comic via msg-ducktyper-ducktyper-wa
 
 
 14:38Z mobile/qualification delta: [SOW15 compact execution checkpoint](../dt-animationstudio-SOW-15-r103-mobile-full-figure-repair.md#1438z-execution-checkpoint--measured-source-fit-and-preserved-baseline-failure). CleanWIP8a68 adds measured ó and checked generated tables, no fontbytes change. Six48 first14/18; exacteight18/18 text/fullfigurePASS but complete world7.2 refuses requested labobjects. Editor within-eight reallocation ask preserved. Original171 wholeFAIL15s Postiz readiness remains open; owncase/full26 and Runtime bounded native traces pass without reproducing original, no claimedcause/fix or repeatedwhole. All owned jobs complete, finite source review and exact source/Runtime asks pending through existing Messenger. Prior deliveredR3 and all earlier snapshots retained.
+
+
+14:42Z meaningful delta: exact Editor eightv2ef09954a independently18objects/order unchanged and complete18placement+world/castPASS48/57 at8a68. Sourceallocationblocker resolved. Architect directs one normal render/comparisons; clean exact changedglyphsuccessor wholegate running after3newboundednative diagnostic results; original171FAIL/unknowncause retained. See SOW15 latestdelta; no ordinarysourcePR/rasterclaim.
