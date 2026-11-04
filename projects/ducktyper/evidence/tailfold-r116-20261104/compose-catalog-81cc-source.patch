@@ -1,0 +1,17 @@
+diff --git a/apps/studio-web/scripts/compose-fixture-smoke.mjs b/apps/studio-web/scripts/compose-fixture-smoke.mjs
+index ff8dd717..0382e1f4 100644
+--- a/apps/studio-web/scripts/compose-fixture-smoke.mjs
++++ b/apps/studio-web/scripts/compose-fixture-smoke.mjs
+@@ -699,6 +699,12 @@ async function checkCanonicalMatrix({ browser, base }) {
+           .getByRole("heading", { name: "Compose", exact: true })
+           .waitFor();
+         await page.getByRole("tab", { name: fixture.tab, exact: true }).click();
++        // Stage readiness covers the routed layout, not the asynchronous
++        // inspector vocabulary. Its disabled select has no options until
++        // this existing loading state clears; reading it earlier sees "".
++        await page
++          .getByRole("status", { name: "Loading scene catalog" })
++          .waitFor({ state: "hidden" });
+         await fixture.verify(page);
+         await expectStagePainted(page, label);
+         const screenshot = await page
