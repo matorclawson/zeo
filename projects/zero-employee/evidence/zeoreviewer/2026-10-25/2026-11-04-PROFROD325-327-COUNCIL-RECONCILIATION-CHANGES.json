@@ -1,0 +1,93 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / PROFROD-SOW-265",
+  "issued_at": "2026-11-04T08:51:59.247Z",
+  "request": "msg-zeo-ledger-zl-fwd-profrodsite325-327-council-20261104",
+  "supersedes": {
+    "record_commit": "a49bd5ce8e71b4c7a2589eaeb15a784db7508648",
+    "pr325_disposition": "SOURCE_ADEQUATE withdrawn; now CHANGES.",
+    "pr326_disposition": "CHANGES retained; beta MEDIUM open.",
+    "pr327_disposition": "SOURCE_ADEQUATE withdrawn; now CHANGES for note shape/example framing, not false arithmetic."
+  },
+  "heads": {
+    "325": "94dcbd59f41debb4c134ed40e5a524cfc8357742",
+    "326": "2b5fc03b4fade0c41e846803d7d2e1545b7ec809",
+    "327": "131aefeed9849b565f4ca5279596947ea8a379fe"
+  },
+  "dispositions": {
+    "325": "CHANGES_SOURCE",
+    "326": "CHANGES_SOURCE",
+    "327": "CHANGES_EDITORIAL_SOURCE"
+  },
+  "findings": [
+    {
+      "id": "PROFROD325-LIGHTMAN-WHOLE-PAPER-SCOPE-01",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "path": "content/notes/score-each-reasoning-step-not-just-the-answer.md",
+      "origin": "Council MUST, independently corroborated; missed in initial reviewer read.",
+      "description": "The note broadly limits the paper to one dataset/one base model. Primary section4 uses smaller synthetically supervised models; section5 evaluates224held-out AP/AMC STEM questions, beyond MATH. Thus the broad limitation is false even though cited Figure3 values are correct.",
+      "requested_change": "Bound the limitation specifically to the cited large-scale MATH comparison and acknowledge separate small-scale and OOD experiments. Retain the different ORM/PRM training-set caveat already requested."
+    },
+    {
+      "id": "PROFROD325-KL-SINGLE-PAPER-GROUNDING-01",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "origin": "Concur with Council requested single-paper/full-reading revision; correct Council factual premise below.",
+      "description": "Note cites two abstracts while teaching a general mode-coverage idea and its own toy. Council requires one paper read in full. Ground the account in one accepted paper and its actual relevant section/figure; mark and define author toy distribution, truncation and width.",
+      "requested_change": "A concrete supported route is Agarwal et al. ICLR2024 section2 plus AppendixA.7/FigureA.16, or Gu et al. ICLR2024 section2.1/Figure2. Read the chosen sections and restructure accordingly; no need to replace a supported idea as nonexistent."
+    },
+    {
+      "id": "PROFROD327-INSTRUCTGPT-ONE-IDEA-SHAPE-01",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "origin": "Council SHOULD, adopted as publication-shape change under operator one-idea requirement.",
+      "path": "content/notes/instruction-tuning-beat-a-model-100-times-larger.md",
+      "description": "The size/preference result expands into TruthfulQA,hallucination,toxicity,bias and alignment-tax mini-results. Numbers are supported, but the note should stay on one result with judge/prompt-distribution limits.",
+      "requested_change": "Keep the1.3Bvs175B preference result and its evaluation limits; trim the additional outcome survey or place it in separately scoped future content."
+    }
+  ],
+  "clarifications": [
+    {
+      "scope": "PR325 significance",
+      "assessment": "Adopt clearer denominator wording:6of42that named the test, with21of63unnamed. Prior6of63 wording is a true count within the larger group but obscures the paper actual ascertainment base; no new wrong-number claim."
+    },
+    {
+      "scope": "PR327 voting toy",
+      "assessment": "68.3/82.6 are correct strict-majority probabilities. The never-agree assumption is unnecessary for those probabilities, while the real method chooses plurality. Clarify the toy as a conservative strict-majority guarantee/lower bound, or compute plurality under the stated assumption. Preserve real-path dependence caveat. Existing percentage-point LOW remains."
+    },
+    {
+      "scope": "PR325 KL source factual correction",
+      "assessment": "Council assertion that the core idea is in neither paper is false. Agarwal primary author text AppendixA.7 explicitly compares a mixture with a unimodal Gaussian and describes reverse KL as mode-seeking and forward KL as mode-covering. Gu section2.1 likewise describes reverse mode-seeking and contrasts forward coverage. This correction does not override Council required single-paper revision or approve the current note.",
+      "sources": [
+        "https://arxiv.org/html/2306.13649#A7",
+        "https://arxiv.org/html/2306.08543#S2.SS1"
+      ]
+    },
+    {
+      "scope": "Rule provenance",
+      "assessment": "Direct Architect priority message available to reviewer says one idea,context first,and a peer-reviewed top-venue source; Council current record explicitly applies ONE paper. Request author follow Council concrete single-paper route; no claim that direct message literally prohibited a second paper."
+    }
+  ],
+  "independent_primary_recheck": [
+    {
+      "source": "https://arxiv.org/html/2305.20050v1",
+      "sections": "4 and5/Table1",
+      "result": "Smaller models plus224STEMquestions confirmed; initial reviewer broad limitation check was incomplete."
+    },
+    {
+      "source": "https://arxiv.org/html/2306.13649",
+      "sections": "2 and AppendixA.7/FigureA.16",
+      "result": "Core mode-covering/mode-seeking account present."
+    },
+    {
+      "source": "https://arxiv.org/html/2306.08543",
+      "sections": "2.1/Figure2",
+      "result": "Mode-seeking property explicitly discussed."
+    }
+  ],
+  "limits": [
+    "Current dispositions concern original exact heads above; no new source head reviewed or code/content edited by reviewer.",
+    "Council CHANGES governs its release route; prior source-adequate records must not be used as publication clearance.",
+    "No candidate execution,training,simulations,build,render or operational action."
+  ]
+}

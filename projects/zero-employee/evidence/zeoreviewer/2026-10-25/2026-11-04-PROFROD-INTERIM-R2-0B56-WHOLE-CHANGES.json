@@ -1,0 +1,52 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / PROFROD265 / Pomar87 / Runtime715",
+  "issued_at": "2026-11-04T09:17:42.526Z",
+  "request": "msg-pomar-pomar-profrod-interim-r2-whole-reviewer-read-20261104",
+  "repository": "rodriveracom/org-zeroemployeeorg",
+  "commit": "0b56739fe062236688f6db3057617eb34b89f1e4",
+  "disposition": "CHANGES_WHOLE_REVISED_SOURCE_PACKET",
+  "helper": {
+    "bytes": 15016,
+    "sha256": "6f9a5c31a24a5700091953455f8c8e17b718c15674d67a685f5a7831807d1fd8"
+  },
+  "actuator": {
+    "bytes": 13354,
+    "sha256": "e6d0a43fefde20a4a9a0f3781606dfe030a7b07a745e27e4f4b59b6bc6b3c4fa"
+  },
+  "closures": [
+    {
+      "id": "PROFROD-INTERIM-ADMISSION-EFFECT-EXPIRY-01",
+      "status": "CLOSED_SOURCE",
+      "basis": "Fresh expiry checks after bounded health before first durable provisioning intent, and after intent before READY. Clock-advance fixtures cover both boundaries; retained intent/noREADY on later expiry."
+    },
+    {
+      "id": "PROFROD-INTERIM-HEALTH-REDIRECT-PEER-01",
+      "status": "CLOSED_SOURCE",
+      "basis": "Both helper health paths now share health_once with explicit NoRedirect and no proxy; synthetic302 transport verifies no off-origin connection. Actuator identity health also rejects redirects. This does not newly qualify unchanged candidate page urlopen checks."
+    }
+  ],
+  "findings": [
+    {
+      "id": "PROFROD-INTERIM-ACTUATOR-PREDECESSOR-BINDING-01",
+      "severity": "MEDIUM",
+      "location": "activate-v1-interim.py:consume_interim_ready and main active/previous comparison",
+      "problem": "Marker.previous is checked against literal4576, but never joined to actual current or the CLI EXPECTED_PREVIOUS. main only checks active()==caller previous. Thus marker admits NEW with previous4576, while active()==OTHER and caller previous==OTHER: both independent checks pass, marker is consumed and archive is read. Activation/auto-restore can then proceed from/to OTHER, outside the admission fixed-predecessor basis.",
+      "change": "Under the same flock, require actual active and caller expected previous to equal the validated marker.previous before consumption intent/unlink or archive intake. Add main-path control with valid NEW marker, liveOTHER and matching callerOTHER: refuse without archive/service/switch, preserve marker and create no consume intent. Keep the positive fixed4576 case.",
+      "evidence": "Static deterministic call path; main fixture only exercises fixed4576 and does not test mismatched actual/marker predecessor. No candidate execution by reviewer."
+    }
+  ],
+  "assessment": [
+    "Whole revised packet read: complete packet, full new actuator plus original, complete helper via prior full source+entire diff, complete two test files/logs, admission template, original owner/target evidence and fixed predecessor manifest binding. All fifteen downloaded Git blobs verified; all fourteen MANIFEST file byte/SHA pins verified. Original actuator/owner/predecessor/target evidence unchanged froma209.",
+    "Source has strict helper file custody and exact root1777/noACL /run/lock exception, read-only absent-lock refusal, explicit effect verbs can initialize absent strict lock, full fixed inventory, one-use intent/atomic return/unknown retention. New ancestry fixtures use actual production functions against synthetic stat/xattr. No host1777 fact invented.",
+    "Actuator rechecks commit/expiry under same flock before stdin; exclusive consume intent and marker unlink/fsync prevent delayed second caller. Finally refuses unexpected READY reappearance and syncs directory under lock. Provision intent terminalPROVISIONED is recorded after READY; incomplete state still requires carrier readback/hold.",
+    "Council local port3100 listener-owner spoofing LOW is explicitly retained as protocol identity limitation, not silently claimed authenticated. Final source migration parity/admission and actual exact carrier remain necessary."
+  ],
+  "qualification": {
+    "owner": "34 helper +8 actuator fixtures PASS; raw logs pinned/received. UID/ancestry/syscalls/service/network substitutions disclosed; not Linux/root/SSH/native qualification.",
+    "reviewer": "Read-only source/DATA/hash review; no candidate execution, root, SSH, health request, service or installation."
+  },
+  "limits": [
+    "Olda209 remains held; this revision also remains CHANGES for new predecessor-binding finding.",
+    "Source closure of two prior MEDIUMs is not execution/provisioning/activation approval. Runtime owns exact carrier; final source admission, two readers and authorized operator/executor boundary remain pending."
+  ]
+}

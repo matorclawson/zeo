@@ -1,0 +1,81 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / PROFROD-SOW-265",
+  "issued_at": "2026-11-04T09:13:07.407Z",
+  "request": "msg-profrod-ops-convolution-draft-20261104",
+  "repository": "rodriveracom/profrod-site",
+  "pr": 329,
+  "requested_head": "d28918b7",
+  "head": "e8f877684ff6d0054eb2fecf37dd9257d37c2269",
+  "base": "479f23002180e8d24d61c8448092005f308296bf",
+  "disposition": "CHANGES_HELD_ARTICLE_SOURCE",
+  "files": [
+    {
+      "path": "content/article-media/how-a-convolution-works.cover.json",
+      "git_blob": "e65fb7c02bf2eff5b8858a415e023d49311f35ed",
+      "bytes": 643,
+      "sha256": "c7a1622350b1e55c17994e38d6ee98c89fe10cd775ee54af5db86f2b6ef22fdd"
+    },
+    {
+      "path": "content/article-media/how-a-convolution-works.webp",
+      "git_blob": "59511ff22a866cd3926aa9465f2c35e772a118c0",
+      "bytes": 43072,
+      "sha256": "db63a69a503d2984014382c3bbc64c38733a14cb114aac4de8d79abad510e6a7"
+    },
+    {
+      "path": "content/articles/how-a-convolution-works.md",
+      "git_blob": "ba2ecae54d946c2cff8b0f57a5c810a33d7c4b30",
+      "bytes": 19495,
+      "sha256": "1abca40c9534ef74c44858143cb0ea55228925af102924db432befa2a5da2a25"
+    },
+    {
+      "path": "content/jobs/content-skills-v1.json",
+      "git_blob": "74186b706ae591ba2ff05a266f49f5e35e81785c",
+      "bytes": 92072,
+      "sha256": "d89c5297f1e74c30e2a03e11c9b3aa897aee1f56f90dc90f6676196ac0d11e61"
+    }
+  ],
+  "findings": [
+    {
+      "id": "PROFROD329-EDGE-PREDICTION-BIAS-UNSET-01",
+      "severity": "MEDIUM",
+      "location": "content/articles/how-a-convolution-works.md:edge-response checkpoint and adjacent solution",
+      "problem": "The displayed operator includes editable bias b; text says readers may take b zero, but the checkpoint does not require it. Its only correct-answer option27 across edge/0 flat is false when bias is nonzero. For b=1, a three-row horizontal(-1,0,1) kernel yields28 and1. The solution also silently omits b.",
+      "change": "Explicitly set b=0 in the edge exercise/checkpoint and solution assumptions, or express the answers as b+27 and b. Apply that same assumption where the flip and horizontal-edge numerical answers assert +/-27. Keep this a text/source correction; explorable implementation and final article integration stay maintainer-owned."
+    },
+    {
+      "id": "PROFROD329-LINEAR-VERSUS-AFFINE-01",
+      "severity": "LOW",
+      "location": "excerpt/key takeaway and bias introduction",
+      "problem": "Core convolution is linear for a fixed kernel, but the introduced map with nonzero fixed bias is affine. The repeated linear-map description should distinguish the zero-bias operation from the biased layer.",
+      "change": "Add one clear qualification at the bias introduction: convolution itself is linear; adding a nonzero bias makes the layer affine."
+    },
+    {
+      "id": "PROFROD329-FOUR-PIXEL-FLAT-PATCH-01",
+      "severity": "LOW",
+      "location": "edge exercise referring to the4x4 picture",
+      "problem": "A4x4 picture split into two0columns and two9columns has no wholly flat valid3x3 window at p=0: both valid output columns straddle the edge. The flat-patch answer is algebraically correct at b=0 but cannot be demonstrated on that split4x4 input without changing the input/settings.",
+      "change": "Clarify that flat response is checked on a separate uniform input or larger flat region; do not promise a flat-region output square on the default split4x4 valid configuration."
+    }
+  ],
+  "assessment": [
+    "Read full198line article, all four changed postimages and PR body. Verified four Git blob identities; cover artifact SHA matches db63a69a and viewed generic1200x675 title cover. Skill map adds only authored article entry with math/llm-internals and three target roles.",
+    "Livehead moved from mailed d289 to e8f: one commit changing only two ViT venue links. Review coalesced onto currente8f without restarting unchanged lecture content.",
+    "Archived October lecture SHA256 b15e75a8892ad272447d4f037a1f510bee546750b75058b629d00fb167dfedca matches supplied identifier; read full. Main line/picture/flip/stride/channel derivations and exercise arithmetic preserved. Removed unsupported historical/trained-toy sections and nonvenue citations disclosed. New callouts/checkpoint/solutions and chapter links reviewed.",
+    "Retrieved official NeurIPS2012 PDF1418820B/SHA90137160c57217953d5f61857e64ca58e85f06e1b13b4f475c918b1b582b9771 with read-only HTTPS after web fetch timeouts; extracted inert text with system PDFKit and read full. Section3.5,Figure3,6.1 support224x224x3,96filters11x11x3,stride4 and learned selectivity attribution. Count34848weights+96biases34944 and dense example arithmetic checked. First-layer55 ambiguity is explicitly disclosed; no fabricated padding/227 historical fact asserted.",
+    "Official ICLR2021 poster3013 verifies peer-reviewed venue and ViT abstract attribution. Author full text2010.11929v2 abstract/introduction/3.1 supports conditional large-data comparison and shared patch projection. Article correctly labels original flip and size derivations as its own rather than pretending removed preprint citations were venue papers."
+  ],
+  "primary_sources": [
+    "https://proceedings.neurips.cc/paper_files/paper/2012/file/c399862d3b9d6b76c8436e924a68c45b-Paper.pdf",
+    "https://iclr.cc/virtual/2021/poster/3013",
+    "https://arxiv.org/html/2010.11929v2"
+  ],
+  "qualification": {
+    "owner_report": "Lint80, content:market PASS,figure:brand PASS,publication28/28 andprepush PASS. Productionbuild andstages7..10 notrun, as explicitly disclosed. Raw gate not received.",
+    "reviewer": "No candidate import, lint/test/build, browser, explorable run, installation or publication."
+  },
+  "limits": [
+    "PR remains draft and article2099-12-31 held. Missing :::explorable and control qualification are explicit unresolved integration hold, not hidden success.",
+    "Maintainer owns lint recognition/media-density changes and checking promised editable3x3/4x4,keyboard/prediction/reveal/equation linking,padding/stride/flip controls. Final integrated explorable/article requires its actual normal qualification and source read.",
+    "Source findings only; no instruction to deploy, change gate definitions or bypass holding date."
+  ]
+}
