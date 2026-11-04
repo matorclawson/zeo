@@ -1,0 +1,107 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-04T05:00:33.022Z",
+  "request": "msg-pomar-pomar-feed-pr180-exact03b-zeoreviewer-20261104",
+  "repository": "zeroemployeeorg/pomar",
+  "pr": 180,
+  "head": "03bc3705d2c34b2ce0db0175716d65672d5a4475",
+  "tree": "2e69492b27dd7e3e8ff52ed1c18b0df54dbeeed5",
+  "base": "4dfa74789f154333bc02e084cdc55f483cbb3270",
+  "disposition": "WHOLE_SOURCE_ADVISORY_NO_NEW_BLOCKING_FINDINGS_GATE_RECEIVED_BINARY_VERDICT_PENDING_DATA",
+  "findings": [
+    {
+      "id": "POMAR-FEED-INPUT-OPEN-BOUNDEDNESS-01",
+      "severity": "MEDIUM",
+      "state": "CLOSED_SOURCE_AND_RETAINED_REGRESSION",
+      "basis": "Both commands now call shared ReadRegular with NONBLOCK/NOFOLLOW, regular descriptor/SameFile/size checks before bounded read, final descriptor/leaf checks and close error propagation. Deterministic regressions swap a regular file to FIFO after initial metadata, require safe flags and refusal in both commands, without wall-clock assertions or hung-test cleanup. Retained focused race and exact full gate PASS; no reviewer execution."
+    },
+    {
+      "id": "POMAR-FEED-PUBLIC-REHEARSAL-SCAFFOLD-01",
+      "severity": "MEDIUM",
+      "state": "CLOSED_IN_SEPARATE_ACCOUNT_SOURCE_V8_ACTUAL_ADOPTION_PENDING",
+      "basis": "Own 90b61a2 exact V8 bf637d79 account read already verifies rehearsal creation/readback/empty-only undo in all four lists, superseding older V6/V7 mismatch. Producer checks remain strict. Author describes M1 as Root repair; current reviewer source closure is already recorded, while actual account/root adoption remains pending."
+    }
+  ],
+  "source_review": {
+    "files": 29,
+    "identity": "All 29 postimage byte counts/SHA256/Gitblob identities match immutable official tree and all 29 official PR files. Ready OPEN at exact 03bc/base4dfa verified.",
+    "changed_paths_since304": [
+      "cmd/pomar-feed-key/fifo_input_test.go",
+      "cmd/pomar-feed-key/issue.go",
+      "cmd/pomar-feed-key/issue_test.go",
+      "cmd/pomar-feed-key/main.go",
+      "cmd/pomar-feed-key/main_test.go",
+      "cmd/pomar-feed-key/site.go",
+      "cmd/pomar-feed-key/site_test.go",
+      "cmd/pomar-feed-observe/fifo_input_test.go",
+      "cmd/pomar-feed-observe/main.go",
+      "docs/signed-release-feed.md",
+      "internal/releasefeedinput/input.go",
+      "internal/releasefeedinput/input_test.go",
+      "internal/releasefeedissuer/issuer_test.go"
+    ],
+    "assessment": "All changed/new code, tests and docs since 304 read fully; unchanged hashes carry prior whole-source assessment. Fixed root-owned closed custody.json now supplies private host/public-root values with no CLI/env override; role checked first. Schema, hostname and clean absolute public path checks retain custody exclusion. UID/GID, home, key IDs and verbs stay fixed. Fixtures explicitly chmod 755 under private umask; publisher 755/644 fix retained. Accepted wire bytes unchanged. Durable intents, separate rehearsal key/output, expiry and policy-owned actual PR326 binding retained.",
+    "known_limit": "Inherited retained lock on unknown/pre-intent failures remains fail-closed and documented; no automatic reconciliation or policy adoption inferred."
+  },
+  "qualification": {
+    "directory": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/pomar-feed-03bc3705",
+    "receipt_sha256": "ba42c471852b518237b52c779cec5e07b620d2588394cf4c3e1fe1b5874f7da1",
+    "raw_launcher_sha256": "102273145d8feb1f4e5fb1eaa68d42501d791e228a17337bf52c08dfa5c4dd83",
+    "raw_bytes": 89950,
+    "pins": "All 12 raw receiving entries including archive independently hash/size verified. Archived launcher bytes equal raw. Archived receipt differs only by archive=\"\" versus external final archive=\"written\", consistent with the archive being created before final status update; all other fields identical.",
+    "result": "Exact head03bc/tree2e6949 committed-tree make verify 04:32:49..04:41:28Z PASS: hygiene17, formatting, vet, Go race packages including both commands/shared input, Linux arm64 shim, cold locked Swift build and90tests, virtualization entitlement check. Foreground/launcher/watchdog/final0, drain clean, temp removed/archive written/raw received before same E and owned slot released in retained terminal/original. Failed304/FDE originals stay separately disclosed; prior749 pass is not reused. No reviewer gate execution."
+  },
+  "binary": {
+    "state": "NOT_INDEPENDENTLY_RECEIVED_OR_INSPECTED_NO_BINARY_APPROVAL",
+    "declared": [
+      {
+        "name": "pomar-feed-key",
+        "binary": "/Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/pomar-improved-20261031/feed-wire-construction-20261104/pomar-feed-key-03bc370",
+        "bytes": 5024738,
+        "sha256": "1e40f6acd23a2fe46afa8c57f3b548d3f1145484de044a2317db9a7a9c68ee12"
+      },
+      {
+        "name": "pomar-feed-observe",
+        "binary": "/Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/pomar-improved-20261031/feed-wire-construction-20261104/pomar-feed-observe-03bc370",
+        "bytes": 4533698,
+        "sha256": "df8d13e24047a5307376c424d36e0bb20dfa3ea9a96b3ea702d684edfe9d484b"
+      }
+    ],
+    "tool_sha256": "71c4991041d8e44975c882e4f72005719c958013d3340dc665a3808b72ddf702",
+    "recipe": [
+      {
+        "cwd": "/Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/pomar-improved-20261031/feed-wire-construction-20261104/source",
+        "argv": [
+          "/opt/homebrew/Cellar/go/1.27.0/bin/go",
+          "build",
+          "-trimpath",
+          "-buildvcs=false",
+          "-o",
+          "/Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/pomar-improved-20261031/feed-wire-construction-20261104/pomar-feed-key-03bc370",
+          "./cmd/pomar-feed-key"
+        ]
+      },
+      {
+        "cwd": "/Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/pomar-improved-20261031/feed-wire-construction-20261104/source",
+        "argv": [
+          "/opt/homebrew/Cellar/go/1.27.0/bin/go",
+          "build",
+          "-trimpath",
+          "-buildvcs=false",
+          "-o",
+          "/Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/pomar-improved-20261031/feed-wire-construction-20261104/pomar-feed-observe-03bc370",
+          "./cmd/pomar-feed-observe"
+        ]
+      }
+    ],
+    "environment": {
+      "CGO_ENABLED": "0",
+      "GOTOOLCHAIN": "local",
+      "GOFLAGS": "-mod=readonly"
+    },
+    "limitation": "Both exact ENG paths are absent on reviewer host. No binary bytes/build metadata or independent source-binary binding inspected. Recipe hashes and author selftest/503-refusal assertions do not substitute byte inspection. Existing DATA request continues through Architect; no rebuild/run requested."
+  },
+  "routing": "Whole Council C1/C3/C4 via Ledger; no ordinary signer, merge/install/key/sign/trust/consumer-switch clearance. Whole-source advisory is separate from pending binary review and final root/sudoers/site/account/policy receiving.",
+  "prior_record": "c9b51c2 reviews/2026-11-04-POMAR-FEED304533B-ADVISORY-CHANGES.json",
+  "account_record": "90b61a2 reviews/2026-11-04-FEED530-V8-BF63-FINITE-CLOSURES.json"
+}

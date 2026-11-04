@@ -1,0 +1,95 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-04T05:37:18.729Z",
+  "request": "msg-zbs-zbs-pr162-packet-20261104",
+  "repository": "rodriveracom/dt-broadcastingstudio",
+  "pr": 162,
+  "head": "b987da1db1d2eea99bf6602145b71015750f15ad",
+  "base": "f34f93adf8156e7ecc8eecc9666d60cd8c5231ad",
+  "disposition": "ADVISORY_CHANGES_ONE_MEDIUM_COUNCIL_C5",
+  "source_pins": [
+    {
+      "path": "Makefile",
+      "blob": "6257d1d159a7c884f0c80b5dc0fccd8d4e2a0eed",
+      "bytes": 8420,
+      "sha256": "fe1defb6cd37b10186b2d2c34d889f041bf2bfde0134d0621c412e570e430b02"
+    },
+    {
+      "path": "docs/content/SPLIT.md",
+      "blob": "4cefc9958265f28de1b6ff499ba4a31ad1ad6351",
+      "bytes": 8513,
+      "sha256": "86707d7cfb53880c21e08b7074cc7878cfa1c85070c85322fc7c0a28f167a446"
+    },
+    {
+      "path": "scripts/content/pin-status.mjs",
+      "blob": "78c6300e4193e05bd2b711173ac6c8ac645fb0ba",
+      "bytes": 6371,
+      "sha256": "3f2c786eccc924cc000d07627114477845b79573a90e583ea5baa956e06e672c"
+    },
+    {
+      "path": "scripts/content/pin-status.test.mjs",
+      "blob": "013136737b8f42b34aa3a2337cf54f728fcc48f7",
+      "bytes": 3828,
+      "sha256": "095888b4a801d6a498c71736d31dc44a65e554cfec63cff5f4b4cd5a0663829a"
+    }
+  ],
+  "source_review": "All4 full postimages and diffs read; each Gitblob and source-tar postimage matches official exact head. Make check removes best-effort fetch and classifies local refs; new PHONY pin-fetch uses --must-fetch. Strict mode fetch failure exits3 before classification in ordinary environment; legacy --fetch still warns and classifies. Deployment script and lock do not change. Test covers local/reachable/unreachable paths but explicitly empties all three content-selector environment variables.",
+  "findings": [
+    {
+      "id": "ZBS162-MUST-FETCH-ENV-SUCCESS-BYPASS-01",
+      "severity": "MEDIUM",
+      "state": "OPEN",
+      "location": "scripts/content/pin-status.mjs:57,59 before strict branch63; Makefile pin-fetch",
+      "problem": "CONTENT_DIR set, CONTENT_INPUT set or CONTENT_OFFLINE=1 exits0 before --must-fetch processing, without fetching or classifying CONTENT.lock. Thus the newly designated mandatory freshness receipt can report command success with no pin check under inherited content environment. Existing test clears all three selectors and does not cover this path. Current supplied Mini receipt does contain a successful pin line; the finding does not relabel that observed success as failure.",
+      "required": "Make --must-fetch explicitly refuse incompatible candidate/offline selectors with nonzero status, or otherwise guarantee a real fetch and classification before success. Retain intended legacy/no-flag offline behavior. Add command regressions for each selector proving strict mode cannot exit0 without freshness/pin verification, then return exact successor.",
+      "basis": "Static control-flow inference from unconditional early process.exit(0), not reviewer candidate execution."
+    }
+  ],
+  "qualification": {
+    "directory": "/Volumes/ZeoWorkCS/zbs/evidence/pr162-gate-20261104",
+    "artifact_pins": [
+      {
+        "path": "head-b987da1.tar",
+        "bytes": 27228160,
+        "sha256": "85f406b4d8f885096ae806b1c9982adc14d5b6c3e58f6b2acd80e185648631e2"
+      },
+      {
+        "path": "content-main.bundle",
+        "bytes": 21903384,
+        "sha256": "a065c99edb7d350f841a9bd8b5ca427dff86f5033610f3d2d2fa3c730dc1f2aa"
+      },
+      {
+        "path": "run-on-eng.sh",
+        "bytes": 1782,
+        "sha256": "137acd43522213918a932515af85794c1bd7717822abe451d4ace148af866203"
+      },
+      {
+        "path": "gate-mini.log",
+        "bytes": 225955,
+        "sha256": "1393af936ac95c15bd405ea760d77952e39f3ca42e32976581bac94e81016f21"
+      },
+      {
+        "path": "gate-eng.log",
+        "bytes": 226133,
+        "sha256": "bfedc616fa87b336812e3c7be1de7b3142660d3d39dfb1722e4c5e1d323ff607"
+      },
+      {
+        "path": "raw/cover-log-receipt.txt",
+        "bytes": 66,
+        "sha256": "371c2bbed3bf866189a32612cfec9993c77267d5582173b7c48c813182c6562a"
+      },
+      {
+        "path": "raw/run-eng.out",
+        "bytes": 86,
+        "sha256": "34903aacf5bf7ea95be4b8c58e79d21f00bf0c21800e176b527d7a04634e46b4"
+      }
+    ],
+    "verification": "All7 supplied SHA256SUMS pins match. Bundle list-heads reads c83355e93d557c94e99db8bb0cf825ffce988553 refs/heads/main; no clone/fetch/import performed by reviewer. Four changed source files in tar byte-identical to official head.",
+    "mini": "Retained literal makeverify exit0;509tests508PASS1skip0FAIL plus2builtPASS. Separate makepin-fetch exit0 with def96d4c-on-main line. GitHub fetch success is author-run evidence; no reviewer network pin check.",
+    "eng": "Retained literal whole makeverify exit0;509tests507PASS2skip0FAIL plus2builtPASS. Provisioned content bundle checkout c833/originmain and local classification of def96d4c visible. Slot7 claimed05:31:17/released05:33:20; raw release record read. No ENG pin-fetch run claimed. Runner shell echoes command status rather than returning that status as shell result; raw explicit makeverify0 and complete test/build summaries establish the reported success.",
+    "skips": "Both skip extractor equivalence without NOTEBOOK_FIXTURE/NOTEBOOK_SIGNED_TEXT. Extra ENG skip is file-walk equivalence because source tar has no .git. Difference identified directly in raw logs.",
+    "limits": "No own npm/test/build/candidate/network-fetch/SSH/deployment or slot action. Retained makeverify positives are against the proposed gate; gate policy acceptance remains Council scope."
+  },
+  "routing": "Whole Council C5 required because mandatory freshness is separated from default verify. Architect-approved design is author-reported in PR body; previous PR161 docs-only split-evidence ruling is not a general code/gate waiver. No ordinary signer, merge or deployment clearance.",
+  "next": "Return bounded strict-mode environment finding to author; relay exact existing PR162 case via Ledger for Council/gate-owner disposition. No new reviewer execution or full-gate job requested."
+}

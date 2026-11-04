@@ -1,0 +1,58 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-04T04:43:08.768Z",
+  "request": "msg-zeoconnect-pr333-review-zrv-20261104",
+  "pr": 333,
+  "repository": "rodriveracom/zeoconnect",
+  "head": "830b33e5900fc4d201b3fe56f96b3425fb329560",
+  "tree": "4a28add0c987d516e35ec35bda7e68e9c77d46c2",
+  "base": "61d5834a6415a71e3fc825b4a5e395b323c693ca",
+  "disposition": "ADVISORY_NO_BLOCKING_SOURCE_FINDINGS_ONE_LOW",
+  "routing": "Whole Council C3/C4 production service restart/admission semantics; no ordinary signer or unit installation/activation clearance.",
+  "source_pins": [
+    {
+      "path": "changelog.d/333-intake-unit-restart-prevent.md",
+      "blob": "9739d071d68b52a9711d6e329009638b87096fd7",
+      "bytes": 251,
+      "sha256": "e12594eab2e97730a57fa5bca40146e607277717cd153179e7bc4f6d95189458"
+    },
+    {
+      "path": "deploy/hetzner/zeoconnect-intake.service",
+      "blob": "624eba9153bc9c9d7ae001c1c095546210dcd470",
+      "bytes": 3118,
+      "sha256": "d2127fbeb7ae904b32d67a547c65c6d3719ab57b538e482322d67107ed1f5fa1"
+    },
+    {
+      "path": "tests/test_intake_serve.py",
+      "blob": "d5d035922951ae31e08a20100a34e2caf73f81cd",
+      "bytes": 21358,
+      "sha256": "312cf41799c9412a63f714c1799ac0d361a96dbc9aaac2716ef2fd7deabc0f89"
+    }
+  ],
+  "unit_sha256": "d2127fbeb7ae904b32d67a547c65c6d3719ab57b538e482322d67107ed1f5fa1",
+  "assessment": [
+    "All3diffs/newchangelog/fullunit/relevanttests read, all3Gitblob identities verified. RestartPreventExitStatus=2 placed inService besideRestart=always. Exact ExecStart shell execs running release interpreter; mainprocess2 is excluded, while0release-switch and otheruncaughtfailures keep existingrestart policy. No SuccessExitStatus=2 added, so main2 remains failure. No credentials/privilege/sandbox/ExecStart paths weakened.",
+    "Refusaltest explicitlypatches sys.prefix to new bare.venv without siblingrelease.json, isolating it from testinterpreter deployment. Existing deployed-layout/stablelink/switch tests retained. Newunit textassertions checkintendedlines but are not actualLinuxsystemd restart proof. Author discloses nohostrun.",
+    "ChangedunitSHA independently matches author pin. Subsequent operator installerline must bindnewreviewedunit bytes and follow Architect deployment/migration sequence; thisreviewdoesnotrunorapproveactualinstallline."
+  ],
+  "findings": [
+    {
+      "id": "CONNECT333-MISSING-ENV-PRESTART-DISCLOSURE-01",
+      "severity": "LOW",
+      "state": "OPEN_NONBLOCKING_DOCUMENTATION",
+      "location": "PR333body/changelog/unitcomment missing-environment-file example",
+      "problem": "Unit uses mandatory EnvironmentFile=/etc/zeoconnect/broker.env. If that file ismissing/unreadable, systemd fails beforeExecStart; no mainexit2 occurs. RestartPreventExitStatus onlyappliesmainprocess statuses, so source doesnotestablishclaimedstop behavior for that manager-side startupfailure. Mainprocess refusal2 behavior itself iscorrect.",
+      "required": "Narrow claims to mainprocess exit2 and distinguish inherited mandatory-environment startupfailure. If stoppingthatfailure is required too, propose separatelyreviewedbehavior withoutsilentlyweakening environment/admission. No native failure reproduction claimed."
+    }
+  ],
+  "qualification": {
+    "directory": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-cover/cover-s830b33e-full-r1",
+    "archive_sha256": "82b03eb8cfd80e9b091be614a387bd335d3247f952bdc93baff39e8eb0f015c7",
+    "raw_sha256": "9a5fec20ae85a00c692ae8f245f51a5d2942ecd19fcf44e6c1cd969ddc925c94",
+    "result": "All5supplied SHA256pins match; archivedraw byte-equal. Unchanged fullmakeverify7442passed929skipped/selftestPASS/exactheadtreeunchanged dirtyempty/allcontrolsPASS/final0/drainclean/TMPremoved/archivewritten04:30:48..04:34:38Z beforedeadline. No reviewer tests/imports/systemd/host/service action."
+  },
+  "documentation": [
+    "https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html#RestartPreventExitStatus=",
+    "https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html#EnvironmentFile="
+  ]
+}

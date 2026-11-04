@@ -1,0 +1,81 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-04T05:16:42.435Z",
+  "request": "msg-zeo-rt-rt-pomar03bc-existing-binary-data-delivery-20261104",
+  "repository": "zeroemployeeorg/pomar",
+  "pr": 180,
+  "head": "03bc3705d2c34b2ce0db0175716d65672d5a4475",
+  "tree": "2e69492b27dd7e3e8ff52ed1c18b0df54dbeeed5",
+  "disposition": "ADVISORY_ADEQUATE_EXACT_SOURCE_AND_RECEIVED_BINARY_DATA_NO_OPERATIONAL_CLEARANCE",
+  "supersedes_binary_pending": "fcf892f reviews/2026-11-04-POMAR180-03BC-SOURCE-GATE-BINARY-PENDING.json",
+  "verified": {
+    "allDataPinsVerified": 11,
+    "archiveFilesExactGit": 482,
+    "binaries": [
+      {
+        "name": "pomar-feed-key-03bc370",
+        "bytes": 5024738,
+        "sha256": "1e40f6acd23a2fe46afa8c57f3b548d3f1145484de044a2317db9a7a9c68ee12",
+        "mode": "444",
+        "magic": "feedfacf",
+        "cpu": "100000c",
+        "buildinfo": "<received DATA binary>: go1.27.0\n\tpath\tgithub.com/zeroemployeeorg/pomar/cmd/pomar-feed-key\n\tmod\tgithub.com/zeroemployeeorg/pomar\t(devel)\t\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-trimpath=true\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=arm64\n\tbuild\tGOOS=darwin\n\tbuild\tGOARM64=v8.0\n"
+      },
+      {
+        "name": "pomar-feed-observe-03bc370",
+        "bytes": 4533698,
+        "sha256": "df8d13e24047a5307376c424d36e0bb20dfa3ea9a96b3ea702d684edfe9d484b",
+        "mode": "444",
+        "magic": "feedfacf",
+        "cpu": "100000c",
+        "buildinfo": "<received DATA binary>: go1.27.0\n\tpath\tgithub.com/zeroemployeeorg/pomar/cmd/pomar-feed-observe\n\tmod\tgithub.com/zeroemployeeorg/pomar\t(devel)\t\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-trimpath=true\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=arm64\n\tbuild\tGOOS=darwin\n\tbuild\tGOARM64=v8.0\n"
+      }
+    ],
+    "basenameSourcePaths": 10,
+    "argumentAndCommandSites": [
+      {
+        "path": "cmd/pomar-feed-key/main.go",
+        "line": 52,
+        "text": "if len(os.Args) != 2 {"
+      },
+      {
+        "path": "cmd/pomar-feed-key/main.go",
+        "line": 56,
+        "text": "if os.Args[1] == \"self-test-public\" {"
+      },
+      {
+        "path": "cmd/pomar-feed-key/main.go",
+        "line": 74,
+        "text": "if err := run(c, os.Args[1], os.Stdout); err != nil {"
+      },
+      {
+        "path": "cmd/pomar-feed-key/main.go",
+        "line": 178,
+        "text": "cmd := exec.Command(\"/bin/ls\", \"-lde\", path)"
+      },
+      {
+        "path": "cmd/pomar-feed-observe/main.go",
+        "line": 17,
+        "text": "if e := run(os.Args[1:], os.Stdout); e != nil {"
+      },
+      {
+        "path": "cmd/pomar-feed-observe/main.go",
+        "line": 33,
+        "text": "f := flag.NewFlagSet(\"pomar-feed-observe\", flag.ContinueOnError)"
+      },
+      {
+        "path": "internal/releasefeedissuer/publisher.go",
+        "line": 28,
+        "text": "cmd := exec.Command(\"/bin/ls\", \"-lde\", path)"
+      }
+    ]
+  },
+  "assessment": [
+    "All11 DATA pins independently match. Both binaries are0444 without execute permission in the0700 shared receiving directory. Mach-O64 arm64 headers and trusted Go version-m data parsing show go1.27.0, intended command import paths, trimpath, CGO0, darwin/arm64/v8.0, executable build mode. Neither binary executed; no changed permissions.",
+    "Source archive hash a7f9fb52 and size4055040 verified. Parsed archive paths/types safely; every one of482 tracked file/symlink contents matches official03bc Git tree, no extra/missing tracked members. Previously reviewed whole source/M2 closure and full exact gate receiving atfcf892f carry.",
+    "A4 exact-source basename independence: all10 non-test Go files in the two commands and their internal reachable packages examined. Issuer dispatch uses only len(os.Args) and Args[1]; observer uses Args[1:] with a fixed flag-set name. No Args[0], os.Executable or executable-basename predicate in these paths. External metadata invocation is fixed/bin/ls. Renaming the installed basename does not change this reviewed operation-selection logic; no renamed-candidate execution claimed.",
+    "Binary/source association comes from owner build receipt, exact delivered hashes, full source archive and compatible embedded build metadata/recipe. No independent reproducible rebuild, native execution, cryptographic proof that compiler output equals source, or operational selftest was performed. This is an exact-byte/data and source advisory, with that limit explicit."
+  ],
+  "routing": "Same existing Pomar180/Runtime715 C1/C3/C4 case. Pending DATA receiving is complete; no new gate/booking or separate binary program. Existing account V8 source closure remains distinct from actual adoption. Final root-owned installed-byte binding, site/policies/sudoers/submitter identity/readback/undo require the separately reviewed Root packet. No account/key/sign/trust/installer or consumer-switch authority.",
+  "scope": "A2 process-chain/503 membership observations remain Runtime-attributed; reviewer did not survey processes or authenticate a logical seat. Private site binding DATA is not installed or policy adoption."
+}

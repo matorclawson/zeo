@@ -1,0 +1,54 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-04T05:20:02.024Z",
+  "request": "ans_e78c8ed09870d07c",
+  "source_commit": "f93fdf7e2d93bf5dc20c4d0671f8c44b5ef61289",
+  "source_directory": "projects/zero-employee/migration/cleanup-receiving-20261025-2150/Runtime-adoption-20261102-0234/CHROME-C6-CONTENT-RECEIPT-V3-20261104",
+  "source_sha256": "46f7fb9a91a917fb1e3496fe80112196b2af970b8beb3e8d2ed842c4253a8581",
+  "disposition": "AGREE_FINITE_V3_CONTENT_RECEIPT_SOURCE_AND_RETAINED_CONTROLS_NO_ENFORCEMENT_CLEARANCE",
+  "finding_disposition": [
+    {
+      "id": "Council C6 metadata-only original false-refusal risk",
+      "state": "SOURCE_AND_RETAINED_CONTROLS_ADEQUATE",
+      "basis": "Persistent receipt excludes inode/timestamps/directory allocation size while retaining file SHA/size/linkcount/type/UID/GID/mode, directory membership/type/UID/GID/mode and symlink text/size/linkcount/type/ownership/mode. Full acquisition stamp comparisons remain transient within snapshots/member/membership scan, including separate link_stamps. Thus content/security metadata changes still refuse, while harmless metadata-only change between observations does not create a false original-content mismatch."
+    },
+    {
+      "id": "CHROME-ORIGINAL-NESTED-CODE-BINDING-01",
+      "state": "CLOSED_CARRIED_FROM_V2",
+      "basis": "Complete bounded nested-content/membership/link inventory and signature requirement remain; valid-modeled nested mutation with unchanged launcher/plist still refused. New schema v3 prevents equality with old v1/v2 receipts; no silent original upgrade."
+    }
+  ],
+  "review": "Actual V2/V3 helper and test differences independently read, along with REVIEW and retained original failure/success logs. Helper delta matches documented content-metadata separation; patch formatting places a blank line differently but no substantive hidden delta. Three added controls use a real owned-directory xattr/ctime mutation, file timestamp-only mutation and security-mode refusal. Native xattr invocation belongs test fixture only; no real Chrome modification or reviewer helper/test execution.",
+  "verified_pins": {
+    "CONTROLS-PREIMAGE-PYTHON-XATTR-UNAVAILABLE.log": "757738d06393d987b63df999a2030d45af1a43b31b41472cd69182f881af3fc3",
+    "CONTROLS.log": "fba25471b817603b4af826d0de3da64ed87fbf162c53ead49062f67f7c6d9315",
+    "NATIVE-FULL-RECEIPT.json": "11368e02fd32bb4bc9e2b0efc8beaa128053153f5e33ec8a67f19640e1f9d463",
+    "NATIVE-SUMMARY.json": "9a0842bffa806a16e2d63b3639715f7d134c0502f9b2d45a6af36eed3043dce7",
+    "REVIEW.md": "b970ccd4f48bb1fd79318c01c0e93b5de8ca75282f96a088d70244328604d84a",
+    "V2-V3-SOURCE.patch": "238d31d18c3f24a1ff5d0aeb2e72a7930691095d30aa1ce77e3892c734dac32a",
+    "chrome_guard.py": "46f7fb9a91a917fb1e3496fe80112196b2af970b8beb3e8d2ed842c4253a8581",
+    "test_chrome_guard.py": "395f5b4a2200a8a5dc9da556e2a4136b519e8371b23cdd78197a717eae2a4d6c"
+  },
+  "qualification": {
+    "controls": "Initial retained log24PASS/1ERROR: system Python lacks os.setxattr. Corrected fixture uses fixed /usr/bin/xattr on owned temporary directory; helper unchanged. Current retained log25testsPASS in0.051s. Neither preimage failure nor cold status relabeled.",
+    "native": {
+      "scope": "Author-attributed warm read-only observation, no browser/update/enforcement change",
+      "exit": 0,
+      "seconds": 1.460305458982475,
+      "receipt_bytes": 171187,
+      "receipt_sha256": "11368e02fd32bb4bc9e2b0efc8beaa128053153f5e33ec8a67f19640e1f9d463",
+      "members": 741,
+      "file_bytes": 772863707,
+      "symlinks": 6,
+      "validation": "All8 supplied manifest pins match. Full native receipt parsed asv3; inventories/counts and main/plist content hashes agree. No persistent transient stamp keys in members."
+    }
+  },
+  "remaining": [
+    "I1 nonadmin enforcement and explicit Applications trust policy; I2 monotonic/operator minimum supported-version policy.",
+    "I3 native invalid-certificate/unsigned/wrong-team and supported-update controls; final immutable-original receipt custody and per-phase caller integration.",
+    "I4 defined feasible cold-run timing remains pending;1.460s is warm. No global purge/reboot or cold measurement requested by reviewer.",
+    "No notarization/revocation freshness/offline policy conclusion inferred from unchanged codesign call. Current21pins/caller/enforcement remain unchanged."
+  ],
+  "routing": "Existing Runtime715 C4/C5 preenforcement case via Ledger to Council. Finite source agreement only; no installation, browser launch, whole enforcement or actual caller acceptance.",
+  "prior": "67c03c5 reviews/2026-11-04-RUNTIME-CHROME-V2-NESTED-CLOSURE.json"
+}
