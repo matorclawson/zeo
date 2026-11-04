@@ -70,3 +70,8 @@ Runtime found the installed one-call receipt invariant; Architect authorized one
 
 
 18:36Z canonical integration: [current SOW17](../dt-animationstudio-SOW-17-mobile-qualified-canonical-consumer.md). Both independent whole APPROVE received and PR364 officiallyMERGED18:28:25 at a5195f997e3adad8ba2e3358a153d837e9df3bb8/tree749b, exactlyqualified0deb. Sole Comic production handoff sent for unchangedfrozen71ae eight-content input, build provenance and full360320/reference outputs; no acknowledgement/job/rasteraccepted byroot at thiscutoff. All ownjobsended; actualconsumer completion reply is current continuation. No duplicate rootproducer or daily schedule claim.
+
+
+## 19:18Z canonical ingestion repair qualification
+
+Actual sole consumer r114 failed EXIT1 in ingestion before bundle/pixels, raw3b0df93d; all18 mobile fields rejected. Architect assigned shared finite schema repair. Exactac881/tree9338 real unchanged40af/71ae generation now PASS all18/every authored field. Fresh normal ENG hook PASS makeverify0/602469ms, controls settled, ordinary remote verified. PR365 OPEN ready; whole reviews requested from reviewer/Runtime. No new mobile raster/acceptance. Current full checkpoint: [SOW17](../dt-animationstudio-SOW-17-mobile-qualified-canonical-consumer.md). Next normal integration, then one retained sole Comic retry. Messenger reply delivery is continuation; no running owned job or scheduled wake.

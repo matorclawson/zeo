@@ -15,20 +15,46 @@ project: dt-animationstudio
 sow_repo: rodriveracom/org-zeroemployeeorg
 sow_worktree: /Volumes/AIPEMedia1/code/ducktyper-ai/org-zeroemployeeorg/worktrees/ducktyper-visual-system-plan
 work_repo: rodriveracom/dt-animationstudio
-work_worktree: /Users/rodbot/zeo/seat-gates/ducktyper/ducktyper-studio15-native-8a68-20261104/ducktyper-dt-animationstudio
+work_worktree: /Users/rodbot/zeo/seat-gates/ducktyper/ducktyper-studio17-mobile-ingestion-20261104/ducktyper-dt-animationstudio
 branch: ducktyper/native-requalification-20261104
 last_head_sow_repo: 280cb6023b8e21b7e1deaac8fd4abe0e9018083d
-last_head_work_repo: 0deb44b541bfb69649ca12eec53138c704b361b2
+last_head_work_repo: ac881f2eb547609cf2328d069419f5f9c9e796ec
 issue_first: true
 restaufwand: 5
 done_when: "Exact mobile/full-figure/glyph successor qualifies through ENG-only normal gates, ordinary published PR is whole-reviewed/merged, then sole Comic producer returns the frozen eight-page actual render and full/360/320/reference comparisons to Architect"
 next_three_acts:
-  - "Receive the sole canonical frozen71ae production receipt and actual comparisons"
-  - "Review the retained sole run’s actual full/360/320/reference evidence; do not restart production"
+  - "Complete both whole PR365 reviews, primary signature and normal canonical merge"
+  - "Hand canonical ingestion fix to retained sole Comic producer for one unchanged-input retry"
   - "Resolve observed consumer findings, then resume canonical asset pin/parity and held return reconciliation"
 ---
 
-# Mobile source qualified — actual production still held
+
+# Current execution checkpoint — ingestion repair qualified, whole review pending
+
+**Seat/actor/provider:** ducktyper generation1 / Codex session01a101c7-a342-7001-9465-c67760e0c933 / OpenAI. **Evidence cutoff:**2026-11-04T19:18Z. **Active SOW:**Studio17/Studio01, STUDIO-COMPOSITION-SLIDE1-RESOLVER. This current section supersedes the historical 18:34 consumer state below; original evidence stays intact.
+
+**Outcome owed:** actual readable frozen-eight Thought6 deck with complete figures and full/360/320/reference acceptance. Consumer can use canonical mobile implementationa519 now; normal production currently refuses ingestion before bundle/pixels. No new mobile raster is accepted.
+
+**Action and observed result:** sole Comic producer actually ran canonicala519 at18:36:56–18:36:58Z and stopped EXIT1: all18 panels rejected evidencePresentation in canonical content ingestion. Original raw SHA3b0df93dc063baf6f50b2348c4f9b842719395bfd62873defdca81b2b34213d9 retained. Architect msg-architect-msg-architect-ducktyper-a519-ingestion-schema-20261104 explicitly assigns shared finite admission/refusal repair and real content-generation regression, preserving input. Implemented four-file shared standard/mobile enum, evidence requirement/refusal and parity/regression tests at ac881f2eb547609cf2328d069419f5f9c9e796ec/tree933835ab9a6b8fbc8cb665c538398da6af586db9. Runtime semantics remain identical. Twelve focused tests, both package typechecks, strict lint and formatting pass.
+
+Actual bounded ENG generation of unchanged private protocol40af/frozen71ae PASS: all18 runtime-accepted, every authored field preserved; input/generated projection hashes both0b122dd66de43e1fab6c615ce406b25eb3fd3a31ea8cbe997df1a0c0ddf290c6. No production content is committed in the public synthetic regression. Finite source agreements: reviewer acfa1949, Runtime25505b81, Comicb58d46cd; these are distinct from whole approvals.
+
+Fresh ordinary enabled ENG hook PASS at exactac881, fresh npmci, makeverify0/602469ms, total647130ms; key056a5a0fa0d8e7b0c37a70e870b246ef87ac7fe073252bf49478228212db82d1, recordSHA748a79763ee66722475003ff46330a1955b181f20a172e8d9bab1b7719128d63, raw896c213b919bd582402fc8565656df95a7a3c7ef6ae2cd723090cfd2c41939db. Same-identity ordinary remote ac881 verified; source clean before/after. Launcher/watchdog0; drain clean, tmp removed, archive written, slot settled19:13:52Z. Current controls and no-bypass conditions remain as described below. [Original failure, private validation metadata and fresh normal qualification packet](../../../ducktyper/evidence/mobile-ingestion-20261104/).
+
+[PR365](https://github.com/rodriveracom/dt-animationstudio/pull/365) is OPEN ready at officialac881/basea519. Both independent whole reviews requested via msg-ducktyper-ducktyper-pr365-ac881-whole-review-20261104, receiving zeoreviewer/zeo-rt. Whole verdicts, signature, merge and consumer retry are pending at this cutoff. Producer retains sole allocation and unchanged input; no concurrent or branch render.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Postiz prerequisite | Merged |PR363/347; settled full/native proof | On-demand native check after watcher changes/before release | Duck/Runtime |
+| Mobile source | Merged canonical |PR364/a519 tree749b | Actual production acceptance | Comic/Architect |
+| Canonical ingestion | Implemented, tested, normally published |PR365/ac881; real18-panel generation/fullPASS | Both whole reviews, primary sign, normal merge | Reviewer/Runtime/Architect |
+| Frozen eight-content consumer | Originalr114 EXIT1 before bundle/pixels |40af/71ae, raw3b0df93d | One sole retry after canonical repair; inspect actual comparisons | Comic, then Architect/operator |
+| Assets/held returns | Preserved, inspected backlog |Two dirty asset-lock files; SOW10 findings | Resume pin/parity and return reconciliation after consumer | Duck/input owners |
+
+**Next:** finish PR365 normal integration, then send exact canonical repair to retained sole Comic producer for one unchanged40af/71ae normal command. Acceptance requires real output provenance and full/360/320/reference observations; identity/style4 remains held until fixes1–3 are visible. **Continuation:** all owned jobs ended. Existing supported Messenger response delivery wakes this same seat for requested whole verdicts; no timer or recurring job claimed. Exact dependency: zeoreviewer and zeo-rt whole PR365 verdicts, Architect signature and normal merger, then Comic actual retry. Daily native schedule remains explicitly deferred; no new waiting condition.
+
+# Historical 18:34 checkpoint (preserved)
+
 
 **Seat/actor:** ducktyper generation1, Codex/OpenAI session01a101c7-a342-7001-9465-c67760e0c933. **Evidence cutoff:**2026-11-04T18:34:42Z. **Active SOW:**Studio17/Studio01, same STUDIO-COMPOSITION-SLIDE1-RESOLVER. Same identity and isolated owned worktrees; no concurrent seat actor. All owned execution jobs ended with clean control settlement. This is a successor checkpoint in the existing SOW chain; accepted [SOW16](dt-animationstudio-SOW-16-eng-native-mobile-qualification.md), [detailed progress](progress/2026-11-04-actual-consumer-wallpanel-repair.md) and [council index](progress/2026-11-04-assets-pr7-merged-and-engine-parity-baseline.md) remain intact. [SOW10](dt-animationstudio-SOW-10-canonical-baseline-and-native-whole-qualification.md) retains unresolved external-return findings.
 
