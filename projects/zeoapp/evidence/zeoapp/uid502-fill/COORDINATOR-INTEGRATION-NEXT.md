@@ -1,0 +1,13 @@
+# Saved coordinator integration boundary
+
+sow: zeoapp-SOW-34 rev15. Implementation next; this note grants no installation word.
+
+1. Admit the complete sealed UID502 code/runtime and fixed task/payload/transaction/AUTH binding before its first candidate Python invocation. The current `Actual502Host` checks identity before IO but is not itself interpreter/source custody. Do not launch it from the shared author's files.
+2. Read and bound selected protected input bytes, compose runtime files using the reviewed BECC pure composer against the final transaction path, and validate all five hashes. No actual AUTH word is manufactured by composition. Keep authorization wire SHA distinct from semantic/canonical hashes.
+3. Reserve the bootstrap intent and hold its exclusive lease before the first allocation effect. The reservation must bind the final task/payload/input tuple. Root C071 allocation is an explicit one-attempt operation, not a retry-on-timeout shell call. An existing intent without a complete input target requires reconciliation/manual disposition; no fresh ID or automatic allocation replay.
+4. Fill an already Root-allocated private UID502 directory with the five held files. Input START/DONE are phase markers only. C071 selects those five filenames and does not execute input markers. Complete input retention means INPUTS_FILLED_NOT_ROOT_PREPARED, never App accepted or installed.
+5. Run Root prepare under the saved 180-second runtime custody bound. That operation, later account/service activation, original-preserving journal migration and undo each need distinct retained effects/outcome semantics. Do not reuse input-fill completion as a success claim for later phases.
+6. Standard App reporter/spool remains the report transport once its receiver exists. Reconcile the same stable bootstrap ID/actual phase, preserve originals and failures, and do not replay installation while repairing reporting. No alternate report publication service.
+7. Complete collector source/runtime placement, LaunchDaemon/UDS/journal ownership, activation, migration/undo, actual502 access and actual501 denial probe. Give both readers the final complete set; only their agreement permits presenting the full set to Architect. His later word controls activation. No early operator-ready line or placeholder AUTH.
+
+Acceptance for the next increment: a bounded coordinator using these frozen components, with injected process outcomes demonstrating allocation uncertainty never repeats effects and retained phase truth survives report-transport failure. Actual privileged installation remains a separate attended acceptance step.
