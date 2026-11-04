@@ -42,13 +42,15 @@ existing agent-tool passage as private fixture; BOTH warm-yellow/dark-ink and bo
 notes for operator screenshots; editorial-first; approved cast reuse first, no new
 drawing/paid batch. Foundation PR due07Z, editorial paired evidence due11Z. PR17 was
 opened at about03:13Z. StudyPR2023 is actually MERGED b3620cbac252eca3b242844f0f0f7a83a199697a.
-This records PR also adds n:1 to its SOW frontmatter as the nonblocking doctor follow-up
-requested by Council and Architect; no new SOW ordinal/assignment is created.
+Council then corrected its initial advice: adding n collides with the actual SOW-01.
+This records PR removes the study memo frontmatter entirely, preserving its body facts
+and using the sibling progress-note convention (doctor SKIP). No new SOW ordinal or
+assignment is created.
 
 | Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
 |---|---|---|---|---|
 | Pure ink/materialization foundation | Implemented, full-tested, review-ready branch | [PR17](https://github.com/rodriveracom/dt-animationstudio-visuals/pull/17), exact57cb3df | Independent whole review, signature/merge through existing route | Duck / zeoreviewer / Architect/merger |
-| Adoption memo | Adopted and record integrated | [PR2023](https://github.com/rodriveracom/org-zeroemployeeorg/pull/2023), b3620cba | Nonblocking n metadata repair included here | Duck |
+| Adoption memo | Adopted and record integrated | [PR2023](https://github.com/rodriveracom/org-zeroemployeeorg/pull/2023), b3620cba | Corrected frontmatter removal included here | Duck |
 | Paired editorial slice | Active next increment | New isolated ducktyper/editorial-slice worktree starts at qualified57cb | Shared section/notes/marks/Diagram and paired viewport/Remotion evidence by11Z | Duck / property custodian |
 | Existing cast cutout | Reuse evidence investigation | BI ans_c9be7738d64edefb and Comic ans_d6ddc5d79bc98713 hold no accepted cutout output; historical siteSOW11 operator verdict found | Bind usable approved current static asset or explicitly request missing asset; no candidate promotion | ProfRod/design / engine / independent asset reviewer |
 | Held returned scene work | Preserved, separate case | c637 and previous package checkpoint | Existing3findings remain open; not modified by this foundation | Duck / prior reviewers |
@@ -70,3 +72,11 @@ Next acceptance is the same pure section/spec rendered in both hosts at1120/560/
 both note variants, source-bound fonts, existing approved cast if usable, compared with the
 historical ProfRod reference and normal exact-head full gate/review. This checkpoint is not
 completion of the broader visual-system assignment.
+
+Review follow-up: reviewer ans_e93d54684ea58103 reports source advisory with no blocker,
+one LOW VISUALS17-WAVY-SMALL-WIDTH-DOMAIN-01 (sub3.6 wavy sampler yields one point).
+Owner reproduced the throw and is qualifying a two-endpoint fallback on the same PR;
+original57cb qualification remains historical and does not qualify its successor.
+Reviewer routes adopted external source/vendor distribution under C4, pending Architect
+route disposition requested in ducktyper-visuals17-c4-review-route-20261104. Editorial
+work continues independently; no new design authority wait is invented.
