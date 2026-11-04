@@ -1,0 +1,151 @@
+INTERPRETER native3.14
+test_changed_helper_refuses_before_capsule_creation (test_capsule_prepare.CallerTests.test_changed_helper_refuses_before_capsule_creation) ... FAIL
+test_existing_sealed_byte_drift_refuses_without_repair (test_capsule_prepare.CallerTests.test_existing_sealed_byte_drift_refuses_without_repair) ... FAIL
+test_fifo_input_refuses_promptly (test_capsule_prepare.CallerTests.test_fifo_input_refuses_promptly) ... FAIL
+test_fresh_seals_every_input_before_first_python (test_capsule_prepare.CallerTests.test_fresh_seals_every_input_before_first_python) ... FAIL
+test_input_acl_refused (test_capsule_prepare.CallerTests.test_input_acl_refused) ... FAIL
+test_partial_capsule_preserved_without_adoption_or_python (test_capsule_prepare.CallerTests.test_partial_capsule_preserved_without_adoption_or_python) ... FAIL
+test_runtime_changed_bytes_refuse_before_python_and_preserve_capsule (test_capsule_prepare.CallerTests.test_runtime_changed_bytes_refuse_before_python_and_preserve_capsule) ... FAIL
+test_runtime_underinventory_refuses (test_capsule_prepare.CallerTests.test_runtime_underinventory_refuses) ... FAIL
+test_same_capsule_retry_preserves_sealed_inode (test_capsule_prepare.CallerTests.test_same_capsule_retry_preserves_sealed_inode) ... FAIL
+test_shared501_input_ancestor_refused (test_capsule_prepare.CallerTests.test_shared501_input_ancestor_refused) ... ok
+test_symlink_input_refuses (test_capsule_prepare.CallerTests.test_symlink_input_refuses) ... FAIL
+test_unmodified_production_entry_refuses_real_uid504_before_inputs (test_capsule_prepare.CallerTests.test_unmodified_production_entry_refuses_real_uid504_before_inputs) ... ok
+test_writable_input_refused_without_chmod_repair (test_capsule_prepare.CallerTests.test_writable_input_refused_without_chmod_repair) ... FAIL
+
+======================================================================
+FAIL: test_changed_helper_refuses_before_capsule_creation (test_capsule_prepare.CallerTests.test_changed_helper_refuses_before_capsule_creation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zeobuild/zeoapp/st-op05/tmp/work/helper/test_capsule_prepare.py", line 93, in test_changed_helper_refuses_before_capsule_creation
+    self.assert_refused_without_python();self.assertFalse(self.capsule.exists())
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/zeobuild/zeoapp/st-op05/tmp/work/helper/test_capsule_prepare.py", line 72, in assert_refused_without_python
+    result=self.run_caller();self.assertEqual(result.returncode,78,result.stdout.decode());self.assertFalse(self.marker.exists())
+                             ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 78 : /Users/zeobuild/zeoapp/st-op05/tmp/tmpu_k6wrtg/fixture-caller.sh: line 42: 0700 6 192 & 0022: syntax error in expression (error token is "6 192 & 0022")
+
+
+======================================================================
+FAIL: test_existing_sealed_byte_drift_refuses_without_repair (test_capsule_prepare.CallerTests.test_existing_sealed_byte_drift_refuses_without_repair)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zeobuild/zeoapp/st-op05/tmp/work/helper/test_capsule_prepare.py", line 104, in test_existing_sealed_byte_drift_refuses_without_repair
+    self.assertEqual(self.run_caller().returncode,0);self.marker.unlink()
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_fifo_input_refuses_promptly (test_capsule_prepare.CallerTests.test_fifo_input_refuses_promptly)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zeobuild/zeoapp/st-op05/tmp/work/helper/test_capsule_prepare.py", line 96, in test_fifo_input_refuses_promptly
+    self.assert_refused_without_python()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/zeobuild/zeoapp/st-op05/tmp/work/helper/test_capsule_prepare.py", line 72, in assert_refused_without_python
+    result=self.run_caller();self.assertEqual(result.returncode,78,result.stdout.decode());self.assertFalse(self.marker.exists())
+                             ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 78 : /Users/zeobuild/zeoapp/st-op05/tmp/tmpk8who99_/fixture-caller.sh: line 42: 0700 6 192 & 0022: syntax error in expression (error token is "6 192 & 0022")
+
+
+======================================================================
+FAIL: test_fresh_seals_every_input_before_first_python (test_capsule_prepare.CallerTests.test_fresh_seals_every_input_before_first_python)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zeobuild/zeoapp/st-op05/tmp/work/helper/test_capsule_prepare.py", line 74, in test_fresh_seals_every_input_before_first_python
+    result=self.run_caller();self.assertEqual(result.returncode,0,result.stdout.decode())
+                             ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : /Users/zeobuild/zeoapp/st-op05/tmp/tmpp0v93le0/fixture-caller.sh: line 42: 0700 6 192 & 0022: syntax error in expression (error token is "6 192 & 0022")
+
+
+======================================================================
+FAIL: test_input_acl_refused (test_capsule_prepare.CallerTests.test_input_acl_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zeobuild/zeoapp/st-op05/tmp/work/helper/test_capsule_prepare.py", line 90, in test_input_acl_refused
+    self.fault.write_text('acl:'+str(self.source));self.assert_refused_without_python()
+                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/zeobuild/zeoapp/st-op05/tmp/work/helper/test_capsule_prepare.py", line 72, in assert_refused_without_python
+    result=self.run_caller();self.assertEqual(result.returncode,78,result.stdout.decode());self.assertFalse(self.marker.exists())
+                             ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 78 : /Users/zeobuild/zeoapp/st-op05/tmp/tmp489zf_q5/fixture-caller.sh: line 42: 0700 6 192 & 0022: syntax error in expression (error token is "6 192 & 0022")
+
+
+======================================================================
+FAIL: test_partial_capsule_preserved_without_adoption_or_python (test_capsule_prepare.CallerTests.test_partial_capsule_preserved_without_adoption_or_python)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zeobuild/zeoapp/st-op05/tmp/work/helper/test_capsule_prepare.py", line 102, in test_partial_capsule_preserved_without_adoption_or_python
+    self.assert_refused_without_python();self.assertEqual(keep.read_bytes(),b'partial')
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/zeobuild/zeoapp/st-op05/tmp/work/helper/test_capsule_prepare.py", line 72, in assert_refused_without_python
+    result=self.run_caller();self.assertEqual(result.returncode,78,result.stdout.decode());self.assertFalse(self.marker.exists())
+                             ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 78 : /Users/zeobuild/zeoapp/st-op05/tmp/tmpfl8vm6r1/fixture-caller.sh: line 42: 0700 6 192 & 0022: syntax error in expression (error token is "6 192 & 0022")
+
+
+======================================================================
+FAIL: test_runtime_changed_bytes_refuse_before_python_and_preserve_capsule (test_capsule_prepare.CallerTests.test_runtime_changed_bytes_refuse_before_python_and_preserve_capsule)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zeobuild/zeoapp/st-op05/tmp/work/helper/test_capsule_prepare.py", line 109, in test_runtime_changed_bytes_refuse_before_python_and_preserve_capsule
+    self.assert_refused_without_python();self.assertTrue((self.capsule/'SEALED').exists())
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/zeobuild/zeoapp/st-op05/tmp/work/helper/test_capsule_prepare.py", line 72, in assert_refused_without_python
+    result=self.run_caller();self.assertEqual(result.returncode,78,result.stdout.decode());self.assertFalse(self.marker.exists())
+                             ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 78 : /Users/zeobuild/zeoapp/st-op05/tmp/tmpbom51v3l/fixture-caller.sh: line 42: 0700 6 192 & 0022: syntax error in expression (error token is "6 192 & 0022")
+
+
+======================================================================
+FAIL: test_runtime_underinventory_refuses (test_capsule_prepare.CallerTests.test_runtime_underinventory_refuses)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zeobuild/zeoapp/st-op05/tmp/work/helper/test_capsule_prepare.py", line 111, in test_runtime_underinventory_refuses
+    self.set_runtime(self.runtime_files[:2]);self.assert_refused_without_python()
+                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/zeobuild/zeoapp/st-op05/tmp/work/helper/test_capsule_prepare.py", line 72, in assert_refused_without_python
+    result=self.run_caller();self.assertEqual(result.returncode,78,result.stdout.decode());self.assertFalse(self.marker.exists())
+                             ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 78 : /Users/zeobuild/zeoapp/st-op05/tmp/tmpsf7_x35f/fixture-caller.sh: line 42: 0700 6 192 & 0022: syntax error in expression (error token is "6 192 & 0022")
+
+
+======================================================================
+FAIL: test_same_capsule_retry_preserves_sealed_inode (test_capsule_prepare.CallerTests.test_same_capsule_retry_preserves_sealed_inode)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zeobuild/zeoapp/st-op05/tmp/work/helper/test_capsule_prepare.py", line 80, in test_same_capsule_retry_preserves_sealed_inode
+    self.assertEqual(self.run_caller().returncode,0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_symlink_input_refuses (test_capsule_prepare.CallerTests.test_symlink_input_refuses)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zeobuild/zeoapp/st-op05/tmp/work/helper/test_capsule_prepare.py", line 99, in test_symlink_input_refuses
+    self.assert_refused_without_python()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/zeobuild/zeoapp/st-op05/tmp/work/helper/test_capsule_prepare.py", line 72, in assert_refused_without_python
+    result=self.run_caller();self.assertEqual(result.returncode,78,result.stdout.decode());self.assertFalse(self.marker.exists())
+                             ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 78 : /Users/zeobuild/zeoapp/st-op05/tmp/tmpywt_ueyz/fixture-caller.sh: line 42: 0700 7 224 & 0022: syntax error in expression (error token is "7 224 & 0022")
+
+
+======================================================================
+FAIL: test_writable_input_refused_without_chmod_repair (test_capsule_prepare.CallerTests.test_writable_input_refused_without_chmod_repair)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zeobuild/zeoapp/st-op05/tmp/work/helper/test_capsule_prepare.py", line 88, in test_writable_input_refused_without_chmod_repair
+    self.assert_refused_without_python();self.assertEqual(p.stat().st_mode & 0o777,0o666)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/zeobuild/zeoapp/st-op05/tmp/work/helper/test_capsule_prepare.py", line 72, in assert_refused_without_python
+    result=self.run_caller();self.assertEqual(result.returncode,78,result.stdout.decode());self.assertFalse(self.marker.exists())
+                             ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 78 : /Users/zeobuild/zeoapp/st-op05/tmp/tmpdu8sd37u/fixture-caller.sh: line 42: 0700 6 192 & 0022: syntax error in expression (error token is "6 192 & 0022")
+
+
+----------------------------------------------------------------------
+Ran 13 tests in 4.195s
+
+FAILED (failures=11)

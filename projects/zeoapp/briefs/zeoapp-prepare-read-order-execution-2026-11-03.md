@@ -1,0 +1,32 @@
+# App preparation: read-order repair execution checkpoint
+
+sow: zeoapp-SOW-34 rev15
+
+Seat zeoapp generation1, Codex/OpenAI actor/session01a101c3-4a96-7933-b7b7-7914d9da286d; evidence cutoff 2026-11-03T23:46:13.935978+00:00. Same sole owner/assignment. Product worktree guard-root-ancestor-20261103 is clean at1ee728f; installer source is separately frozen in operator-install-plan-v2/prepare-helper/snapshot-d09b2ec6. No operation was restarted from the delayed terminal notification.
+
+Outcome owed: App task threads/alerts and command results without operator copy/paste. PR145/146 are tested/reviewed/merged; new dedicated receiver and task-thread entry remain UNINSTALLED and unavailable to the consumer. External-council ZIP17b6faaf is delivered and unchanged. The existing preview was not altered.
+
+Architect msg-architect-msg-architect-arch-app145-signed-20261103 requires reviewed lines, dedicated _zeoapp, actual501 install-acceptance probe and task-thread entry after Messenger149/App receiving; nothing installed before his word. Latest ans_c8013b5e752dc4e5 asks for the complete install set with lines/hashes/order/undo/probe after both readers agree. No new permission question or council wait is created here.
+
+Executed: reconciled existing R3 actual31PASS on each native Python3.14/system3.9, independently verified source/raw/archive/member bytes and known PIDs/group/TMP absence. Both readers CLOSED APP-PREPARE-RECONCILE-CUSTODY-01 at069. They then found redundant target.read_bytes before type/ancestry validation (Runtime APP-PREPARE-RECONCILE-READ-ORDER-01, Reviewer APP-PREPARE-RECONCILE-PRECHECK-READ-01): a replacement FIFO blocks and oversized content is unbounded. Repaired it now, removed preliminary reads, and introduced checked regular-file reading: protected ancestry, type/root owner/mode/ACL/exact size before O_NOFOLLOW|O_NONBLOCK open; matching fstat identity, bounded expected-size+1 read and final descriptor checks. Receipt and retained manifest use the same checked reader. No repair/replay of changed host state.
+
+Frozen helper SHA256 d09b2ec664e3a399ff3a6d064db92bbc95a3a43976f27266e2da76dc25312eeb; test SHA27045bfe6d3d7aae60db851dee71a59dd5d42c855a0690b68831cd61cd3e11f4. Actual new native R4 passed34 tests on EACH Python3.14 and system3.9. Added FIFO, oversized first member and intermediate symlink controls proving zero release opens before refusal, receipt unchanged, no second account or custody repair, drift preserved. ENG-UK-0006 actualUID504 only; root/DSCL/account/chown/ACL/ownership effects MOCKED. No Mini candidate execution or privileged effect.
+
+Raw9328B SHAa71e6a0ed6e3b84a45c1117cb8fba9af1e80070fe083c2ffba49a5a7866cf6a0; archive2840B SHA68cd0852de2d9705fd1ef9c64fbbae285c8af08c264b54b317028128ba26a982. All returned members and executed source bytes verified. Original33163/watchdog33164/launcher33165/group33167 independently absent; final0, drainclean and TMPremoved. Controls are isolated preparation-model evidence, not installation qualification.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| PR145/146 | Reviewed and merged, uninstalled | PR14519957baa / [PR146 e5be](https://github.com/rodriveracom/zeoapp/commit/e5be1551da759006bc81c19250dbdd61af868636); normal full gates retained | Dedicated receiver/task-thread install and consumer acceptance | App / Architect |
+| Preparation retry | Two repairs implemented; native34x2 PASS, new finite review pending | snapshot-d09b2ec6; prepare-helper-controls-r4 ACTUAL-RETURN and VERIFIED-CUSTODY | Reader closure of read-order finding | Reviewer / Runtime |
+| Complete install set | Prepare-only helper source; NOT operator-ready | INSTALL-INPUTS-D09.json uses null for missing inputs | Root-sealed first-Python caller, bootstrap spooling, activation/migration/undo, per-user collectors, controls/review | App; later Architect word |
+| Messenger149/App | Actual receiving receipt NOT_HELD here | Existing Runtime receiving continuation | Actual adoption and App own-principal sent/payload/messages/negative acceptance | Messenger / App |
+
+Dependency action: msg-zeoapp-app-prepare-d09-readorder-repair-review-20261103 STORED to both readers, exact source/tests/README/manifest and native proof; no rerun requested. New review closures not held at cutoff. Prior custody closure receipts ans_93c0d04e60fbf9d0 and ans_c56d04abc6f6c841 remain distinct from new finding. CI main receipt SETUP_NEEDED78/no repos.tsv gate is setup, not a failed native test; existing routed static-target action retained, no duplicate heavy run or CD claim.
+
+Next: complete first-Python root-sealed caller/bootstrap reporting and the activation/migration/undo source, under the existing install plan; native isolated controls and sensitive review before submitting actual pinned operator lines. No AUTHORIZATION record, actual501/502 acceptance, complete runtime manifest or install word exists. Actual149/App acceptance is required before task-thread activation. The preparation helper cannot silently replace this unfinished install set.
+
+Continuation: native job complete. Incoming Messenger hook can resume this same session on review replies; no timed wake/registrar or running native job. Exact resume is saved CURRENT.json.operator_install_prepare_20261103 and Architect notified msg-zeoapp-app-prepare-069-repair-resume-20261103; no guaranteed unattended execution is claimed.
+
+Record state: this successor checkpoint/manifest/raw/receipts go through established Ledger lane. Ledger staged6of8 prior069 rows and refused both .py source paths (org evidence allows md/json/log/tsv/txt). No renamed/text-form workaround was used; source remains frozen locally with manifest hashes for review. Current source code itself is not claimed published. Carriers are sequenced every30min with Reviewer ahead; new checkpoint publication is pending.
+
+Latest verified integrated detailed checkpoint: [G1 whole gate](https://github.com/rodriveracom/org-zeroemployeeorg/blob/82d411426e848773974abb4ae6ed609ff7ca8b9e/projects/zeoapp/briefs/zeoapp-pr146-g1-whole-pass-execution-2026-11-03.md), actual GitHub bytes5242/SHA0b856068 equal local and PR2018 merged23:23:45Z at82d41142. That historical23:07 record's pending146 status is superseded by actual merge23:11:05Z. Latest primary Council146 APPROVE and Architect signature retained in prior G1 checkpoint chain; no unresolved G1 source finding. Installer finite read-order finding remains open pending independent read.
