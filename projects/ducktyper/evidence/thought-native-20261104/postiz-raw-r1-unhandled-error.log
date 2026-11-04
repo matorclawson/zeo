@@ -1,0 +1,54 @@
+
+ RUN  v3.2.4 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-image-fit-fixture/packages/studio
+
+ ✓ tests/unit/postiz-watcher.test.ts (17 tests) 4849ms
+   ✓ PostizWatcher — one-shot reconciliation without file notifications > coalesces duplicate revision outcomes but revalidates completeness and real re-drops  754ms
+   ✓ PostizWatcher — happy path > emits 'ready' with the folder + validated manifest once a complete drop settles  307ms
+   ✓ PostizWatcher — initial scan > still validates manifests present before watching starts  358ms
+   ✓ PostizWatcher — ASK1 rider: manifest write-stability > waits for the manifest to stop changing before treating it as ready (does not read a half-written manifest)  408ms
+   ✓ PostizWatcher — independent folders > a broken drop in one folder does not block or affect a good drop in another  592ms
+   ✓ PostizWatcher — same-path replacement and re-drop > revalidates atomic replacements, invalidates removal, and accepts a complete re-drop  1311ms
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+Error: Unhandled error. ({
+  folder: '/tmp/postiz-watcher-2DRBhV/2026-08-17',
+  err: Error: ENOENT: no such file or directory, stat '/tmp/postiz-watcher-2DRBhV/2026-08-17/manifest.json'
+      at Object.stat (node:internal/fs/promises:1095:18)
+      at waitForFileStable (/Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-image-fit-fixture/packages/studio/src/postiz/watcher.ts:300:18)
+      at PostizWatcher.handleManifestAppeared (/Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-image-fit-fixture/packages/studio/src/postiz/watcher.ts:235:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'stat',
+    path: '/tmp/postiz-watcher-2DRBhV/2026-08-17/manifest.json'
+  }
+})
+ ❯ Object.stat node:internal/fs/promises:1095:18
+ ❯ waitForFileStable src/postiz/watcher.ts:300:18
+    298|   settleMs: number,
+    299| ): Promise<void> {
+    300|   const before = await fs.stat(filePath);
+       |                  ^
+    301|   await delay(settleMs);
+    302|   const after = await fs.stat(filePath);
+ ❯ PostizWatcher.emit node:events:498:17
+ ❯ PostizWatcher.handleManifestAppeared src/postiz/watcher.ts:265:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'ERR_UNHANDLED_ERROR', context: { folder: '/tmp/postiz-watcher-2DRBhV/2026-08-17', err: { stack: 'Error: ENOENT: no such file or directory, stat \'/tmp/postiz-watcher-2DRBhV/2026-08-17/manifest.json\'\n    at Object.stat (node:internal/fs/promises:1095:18)\n    at waitForFileStable (/Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-image-fit-fixture/packages/studio/src/postiz/watcher.ts:300:18)\n    at PostizWatcher.handleManifestAppeared (/Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-image-fit-fixture/packages/studio/src/postiz/watcher.ts:235:7)', message: 'ENOENT: no such file or directory, stat \'/tmp/postiz-watcher-2DRBhV/2026-08-17/manifest.json\'', errno: -2, code: 'ENOENT', syscall: 'stat', path: '/tmp/postiz-watcher-2DRBhV/2026-08-17/manifest.json', constructor: 'Function<Error>', name: 'Error', toString: 'Function<toString>' } } }
+This error originated in "tests/unit/postiz-watcher.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "revalidates atomic replacements, invalidates removal, and accepts a complete re-drop". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+     Errors  1 error
+   Start at  08:28:59
+   Duration  5.18s (transform 88ms, setup 0ms, collect 206ms, tests 4.85s, environment 0ms, prepare 41ms)
+
