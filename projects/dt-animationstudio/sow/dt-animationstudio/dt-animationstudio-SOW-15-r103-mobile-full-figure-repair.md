@@ -17,7 +17,7 @@ sow_worktree: /Volumes/AIPEMedia1/code/ducktyper-ai/org-zeroemployeeorg/worktree
 work_repo: rodriveracom/dt-animationstudio
 work_worktree: /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair
 branch: ducktyper/native-requalification-20261104
-last_head_sow_repo: b1a89236a0b12ac50b053c2b5db25b0fc9a982a8
+last_head_sow_repo: 714e19e7730df8a1b7b34d2b1a051b38a9c0959d
 last_head_work_repo: 8a68e89df12719bbf355cff5d99976c999bb0cc6
 issue_first: true
 restaufwand: 6
@@ -121,3 +121,24 @@ Code recovery artifact published normally on authorizedownfork WIP branch: [8a68
 | Assetspin/returnadoption | Authorizedpartialbacklogpreserved andinspected |SOW14/SOW10;ownassetsdirtyfiles | Finishpin/parity andone returnreconciliation afterThought | Duck |
 
 Nextobservable result: bounded nativecallback-versus-outcome evidence from agreedONEtest-stage run; ifcallbackintimeandoutcomelate repairwithregression inownbaselinePR, otherwise measuredhostfindingtoArchitect. No additionalfullgate/render untilgovernedpathallows. Latest detailed progress and unresolvedreturnfindings retainexistinglinks. All new decisions/ruling requests filed.
+
+
+## Execution closeout, 2026-11-04T15:02:13.262586+00:00
+
+PrimaryArchitect ans_342f071429435781 APPROVED exactproposal one same rootnpmtest teststage at8a68/samefailedworktree, passiveobserveronly, originalbounds/order andrestore. Executed14:56:07.863558–15:00:38.326754 undernormallyacquired dt host-lock;270s, EXIT0, wholeworkspace TESTSTAGEPASS, Studio14files/133PASS. This is NOT fullmakeverify qualification. Only originalPostiztest was temporarilyinstrumented; restoredpristineSHAe4fd9003, DIRTY0after, ownhostlockresultok/released. No additionalfullgate or render. Rawbebd85e956fd5fc1047a17d0ece0505ddecd8dc9e68720f2d309df4bcc2721e6.
+
+Actualtrace48rows/0drops: goodwrite-end7.320ms; both goodone-shot scans at6.033/6.794ms lackedmanifest; firstrecordedgoodChokidarraw2930.134ms, handler2930.594ms, ready3054.140ms. Write-to-raw2922.813ms includes idle2918.058ms/active4.749ms (ELUdelta~0.1625percent); raw-to-ready124.007ms. No pendinghold recorded. These values describe the PASS only, not either failingrun.
+
+Observercoveragecorrection: whilejobran, Owner inspected installedChokidarIMPORT branch esm/handler.js namedfs_watch, independentlyverifiedbyRuntime736ef164. Defaultfsobjectspy withoutbuiltinexportsynchronization hasUNVERIFIED nativecallbackcoverage;0nativecallbackrows therefore cannotestablish missingkernel/fs.watchdelivery orhostfault. Identity-onlyNode24probe creatednowatcher. No syncBuiltinESMExports, restart orinstrumentationmutation was added totherunningjob. RecordedChokidar/scan/ELU/outcomeboundaries remainusable; falseoutcome withpendingempty omitslastrevision/alivestate, andtracefilealone isnotcloseproof. NativeJSobservations wouldnotbekernelarrival evenifcovered. OwnerreportedcorrectedlimitationtoArchitect msg-ducktyper-ducktyper-postiz-passive-native-coverage-correction-20261104; Runtime sourceAGREEd5625954 isfinite andcorrected736ef164.
+
+TerminalresulttoArchitect/Runtime/reviewer: msg-ducktyper-ducktyper-postiz-one-factor-teststage-terminal-20261104, STORED. PerprimaryPASSbranch: discussnextfactor, NOautomaticrerun. Original171 and8a68 fullfailures remainOPEN; no host/productcause, repairedcase, wholePASS, ordinarysourcePR, mergedmobileengine ornewcarouselraster asserted. Nextconcreteask isArchitectdisposition ofonefurtherfalsifyingfactor withnativecoverageestablished beforehostattribution. No additionaljobstarted. Allownedgate/diagnostic/pushjobscompleted; currentcontinuation isexistingMessengerreceiving onthis exactrequest, no scheduledtimerregistration. If no continuationmechanism isavailable, Runtime has the savedworkitem STUDIO-COMPOSITION-SLIDE1-RESOLVER/Studio15 andexactrequest.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Usefulmobile engine | Implemented/sourceAGREE/WIPpublished; wholequalificationFAILED |8a68/treee987;17pins;dc0c295;normalWIPformat/lint | Resolve unchangedbaseline beforeordinaryPR | Duck/Runtime;Architectnextfactor |
+| Source/consumerinput | Selected/frozen; complete18placement+worldPASS48/57 |71ae38d1;Editorfrozen;reviewer17d5f714 | Usequalifiedmergedhead forsoleproducer | Editor/Comic/Duck |
+| Nativebaseline | Twofullfailures; approvedteststagePASSwithboundedobserver |d373,204e,bebd;48rows0drops;coveragecaveat | Architectnextfactor;nofurtherretryuntildecision | Architect/Runtime/Duck |
+| Actualconsumer/visual | ExistingR3executed;newmobile8contentNOTrendered |PR362/R3original;Architectfindings1–4 | Normalqualification/mergethenrender/comparisons | Duck/Comic/Architect |
+| Assets/teaching-rig | Preservedapprovedbacklog |SOW14/SOW10 andexistingdirtyassets-pinfiles | Canonicalpin/parity/oneadoptionreconciliation afterThought | Duck |
+
+Recordpublication remains ownbranch/reviewpath, notintegrated untilofficialmergeverified. Allnewdecisions/rulingrequestsfiled; priorcheckpointandunresolvedcouncilfindingslinksretained.
