@@ -1,0 +1,114 @@
+npx tsc --noEmit
+npm test
+
+> @ducktyper/visuals@0.1.0 test
+> node --import tsx --test test/*.test.ts test/*.test.tsx
+
+✔ the catalog holds at least 20 visuals with unique ids, all valid (27.221625ms)
+✔ every step renders at progress 0, 0.5 and 1 in every theme without bad numbers (1336.8255ms)
+✔ rendering is deterministic (252.026667ms)
+✔ the final frame of every step shows every label, value and caption it declares (103.37275ms)
+✔ out-of-range steps and progress land on a finished frame (4.084167ms)
+✔ every matrix layout stays inside the frame with readable cells (0.1995ms)
+✔ docs/CATALOG.md is up to date (11.190125ms)
+✔ every text color in every rendered frame meets 4.5:1 against the paper (399.04675ms)
+✔ src/ typechecks with strictNullChecks and noImplicitAny off, as profrod-site compiles it (874.109667ms)
+✖ src/ has no suggestion diagnostics under those settings (astro check fails on hints) (904.325958ms)
+✔ runStep reaches the final frame when frames keep coming (0.520666ms)
+✔ runStep lands on the final frame when animation frames stall (0.078791ms)
+✔ a cancelled step never calls back again (0.067666ms)
+✔ timeline maps seconds to steps that build, then hold (0.350125ms)
+✔ tween: entrances start invisible, exits vanish, the final frame is exactly the step (0.247916ms)
+✔ stagger windows stay inside the step and finish at its end (0.072125ms)
+✔ exact rationals and number formatting (0.74125ms)
+✔ probability helpers agree with known values (0.939209ms)
+✔ every theme meets WCAG contrast: text 4.5:1 on paper and on wells, marks 3:1 (8.762375ms)
+✔ every node kind draws a closed outline inside its box, with its own look (0.953042ms)
+✔ layout: dense columns keep gutters and stamp room; labels wrap without losing words; one column gets broad cards (0.459209ms)
+✔ connector labels find clear paper; room under a box only where a stamp will show (0.211375ms)
+✔ containers: a box around its members, nested boxes inside, the drawing shifted to fit (0.53775ms)
+✔ camera: frames the focus, stays wide when a zoom would not help, never slices a box (0.207958ms)
+✔ a diagram builds over step 0, ends finished, and draws nothing the camera leaves out (76.051791ms)
+✔ the schema refuses a connector, focus, state or packet that names nothing (0.697792ms)
+✔ a host may ask for a taller frame: same width, a tall diagram drawn larger (9.665375ms)
+✔ every theme colors each node kind, and no two of the main kinds share a color (0.121166ms)
+✔ every equation in the catalog typesets with KaTeX in strict mode (36.773041ms)
+✔ terms become classes and take their role color; hidden terms are transparent (5.324083ms)
+✔ an unknown macro fails loudly instead of rendering red text (0.585625ms)
+✔ trust allows \htmlClass only: every other trusted command renders as an error, never as live markup (1.540583ms)
+✔ no good or bad mark in the catalog rests on colour alone (12.82175ms)
+✔ self-test: colour-only marks are caught, and named ones pass (0.131458ms)
+✔ all ingredient recipes render with both destination themes at endpoints and intermediate frames (74.865292ms)
+✔ matrix operations compute results and reject ragged/nonfinite/incompatible inputs (0.833833ms)
+✔ conditional probabilities renormalize and reject null events (0.222583ms)
+✔ information and stable softmax preserve mathematical edge cases (0.146208ms)
+✔ evaluation handles undefined precision without inventing a score (0.095958ms)
+✔ descent can demonstrate convergence and divergence (0.113667ms)
+✔ typed networks propagate shapes and reject invalid residual connections (2.009917ms)
+✔ recipes lower computed data to existing native visuals (1.54775ms)
+✔ all catalog final surfaces are deterministic and have unique finite anchors (102.743791ms)
+✔ cell anchors match painter geometry and projection preserves aspect ratio (0.364875ms)
+✔ named axes broadcast, contract and slice without losing axis identity (0.563583ms)
+✔ reverse mode accumulates shared paths and agrees with analytic derivative (0.434166ms)
+✔ evaluation and information recipes expose computed evidence (0.323625ms)
+✔ surface projection refuses finite viewport overflow and scale underflow (0.271292ms)
+✔ semantic seeds replay across call order, interleaving and serialization (8.194916ms)
+✔ every recipe returns finite bounded paths for small, phone and maximum dimensions (15.616625ms)
+✔ nonfinite, unsafe, degenerate and excessive inputs fail instead of coercing to zero (0.939584ms)
+✔ materialization hashes code, explicit CSS/assets, MIT notices and checker; rerun is deterministic (528.442709ms)
+✔ edit, omission, extra asset and checker drift fail; failed rematerialization preserves evidence (1290.605959ms)
+✔ dirty tracked input, untracked source and symlink assets are refused even with ALLOW_DIRTY (422.588375ms)
+✔ unsafe lock paths and destination symlinks cannot delete or overwrite unrelated files (354.40875ms)
+✔ a clean legacy TS-only copy upgrades without losing the existing commit or source (282.6485ms)
+✔ ancillary entries cannot omit the MIT notice, escape the target or collide with source paths (505.145417ms)
+✔ all eight recipe fixtures retain readable label sizes in responsive plans (20.01475ms)
+✔ small targets fail without reducing font size or hiding labels (0.428834ms)
+✔ tensor layouts retain semantic cell values and anchors (0.1345ms)
+✔ finite chart inputs that overflow derived geometry are refused before admission (0.192208ms)
+✔ responsive diagram preserves dashed and solid edge semantics through painting (0.587541ms)
+✔ a duplicate mark id in one step is rejected (17.232334ms)
+✔ an equation term the tex never uses is rejected (0.818125ms)
+✔ bars with more heights than positions are rejected (0.207375ms)
+✔ a rect that leaves the 1600×900 frame is rejected (0.861708ms)
+✔ a tensor step that shows a block without its cells is rejected (0.733625ms)
+✔ a duplicate diagram node remains rejected (0.590792ms)
+✔ a diagram container cannot hold a missing member (0.246917ms)
+✔ a diagram state cannot name a missing node (0.142875ms)
+✔ a diagram highlight cannot name a missing edge (0.136459ms)
+ℹ tests 71
+ℹ suites 0
+ℹ pass 70
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3633.865375
+
+✖ failing tests:
+
+test at test/consumer-typecheck.test.ts:2:32
+✖ src/ has no suggestion diagnostics under those settings (astro check fails on hints) (904.325958ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   "src/ink/index.ts:7:31 TS6385 '(params?: unknown): ZodNumber' is deprecated.",
+  +   "src/ink/index.ts:8:25 TS6385 '(params?: unknown): ZodNumber' is deprecated."
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (/Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio-visuals/worktrees/ducktyper-ink-foundation/test/consumer-typecheck.test.ts:45:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ "src/ink/index.ts:7:31 TS6385 '(params?: unknown): ZodNumber' is deprecated.", "src/ink/index.ts:8:25 TS6385 '(params?: unknown): ZodNumber' is deprecated." ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+make: *** [test] Error 1

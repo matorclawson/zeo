@@ -1,20 +1,3 @@
----
-created: "2026-11-04"
-updated: "2026-11-04"
-seat: ducktyper
-project: dt-animationstudio
-schema_rev: 17
-requested_by: Architect msg-architect-arch-ducktyper-looseleaf-visual-system-study-20261104
-done_when: source-pinned adoption memo with complete dispositions and first vertical slice is filed and sent to Architect before implementation
-restaufwand: 0
-issue_first: true
-sow: dt-animationstudio-SOW-01
-status: FINDING
-lifecycle: DESIGN-MEMO
-work_repo: rodriveracom/dt-animationstudio-visuals
-sow_repo: rodriveracom/org-zeroemployeeorg
----
-
 # Looseleaf → one ProfRod chalk visual system: study and proposed first slice
 
 **Recommendation:** adopt selected looseleaf drawing recipes and editorial components into **dt-animationstudio-visuals**, with one sourced `profrod-board` treatment, one Chart system and thin consumer adapters. Keep looseleaf as a pinned reference, not a maintained fork. Do not import its whole React/Tailwind/Radix application or its independent chart engine.

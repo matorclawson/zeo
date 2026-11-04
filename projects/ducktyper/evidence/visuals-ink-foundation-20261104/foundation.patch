@@ -1,0 +1,927 @@
+diff --git a/THIRD_PARTY.md b/THIRD_PARTY.md
+new file mode 100644
+index 0000000..22a592f
+--- /dev/null
++++ b/THIRD_PARTY.md
+@@ -0,0 +1,15 @@
++# Third-party notices
++
++`src/ink/rng.ts` and `src/ink/kernels.ts` adapt selected pure geometry from
++[looseleaf](https://github.com/rodriveracom/looseleaf/tree/4bdb647940e2fefb3cebb394f3bad25c766a27d2),
++`src/lib/ink/rng.ts`, `geom.ts` (seg), and `shapes.ts`
++(chain, squiggleLines, underlineLines, boxLines, loopLines, arrowLines, bracketLines).
++Copyright (c) 2026 Looseleaf contributors. The complete MIT permission and warranty
++notice is retained in [licenses/looseleaf-MIT.txt](licenses/looseleaf-MIT.txt) and
++must travel with materialized copies. Our adaptation excludes the React builder,
++mutable registry, paint/token serializer, charts, DOM effects, art and fonts.
++
++No looseleaf font, texture, character or sticker payload is distributed here.
++This notice does not license ProfRod assets or third-party dependencies; their
++existing rights and notices remain separate. New asset imports require an explicit
++materialization entry and their own source/license review.
+diff --git a/docs/CONSUMING.md b/docs/CONSUMING.md
+index 9a12d08..99dd4e7 100644
+--- a/docs/CONSUMING.md
++++ b/docs/CONSUMING.md
+@@ -84,3 +84,53 @@ export const VisualScene = ({ visual }) => {
+ ## DuckTyper, comic slides
+ 
+ Render each step with `progress={FINAL}` and screenshot it, as the comic pipeline already does with Playwright. The captions are written to stand alone under a panel.
++
++## Source, styles, assets and third-party notices
++
++Materialization requires Node >=22.13 (the same runtime as this library) and Git
++in the source checkout. Consumers run the copied checker with Node available;
++React/Zod/KaTeX requirements are unchanged. Only committed inputs ship. There is
++no `ALLOW_DIRTY` override. Commit the reviewed source first.
++
++The distribution contains tracked non-test `.ts`/`.tsx` files below `src/`, the
++two drift-checker files, and the explicit ancillary entries in
++`materialize.files.json`. Each ancillary entry has a repository-relative `from`
++and vendor-relative `to`; CSS, SVG/PNG/WebP, JSON and Markdown/text notices are
++allowed. No glob, URL, symlink or parent traversal is followed. An extension
++being allowed does not approve an asset: add its exact entry only after source,
++rights, safety and consumer review. No font/art payload is added by this foundation.
++
++`THIRD_PARTY.md` and `licenses/looseleaf-MIT.txt` are mandatory and shipped byte
++for byte. Preserve them when copying or distributing the vendor tree. Their MIT
++notice covers the named borrowed geometry, not the ProfRod brand or cast.
++
++Format2 `VENDOR.lock` hashes **every shipped file**, including styles/assets,
++notices and the checker itself. The check rejects any extra file of any type,
++missing file, byte edit or symlink. A clean legacy TS-only lock can be upgraded
++by materializing again. A dirty vendor copy is refused before replacement;
++resolve the change in the source library rather than overwriting evidence.
++Previously owned files are removed only after validation of the old lock and
++all new inputs. Unrelated files in an unowned target are never overwritten.
++`MODE=link` remains a source-only local development convenience, not a qualified
++distribution and not a way to ship assets/notices.
++
++## Seeded editorial geometry
++
++```ts
++import { inkGeometry } from './vendor/ducktyper-visuals';
++const circle = inkGeometry({ kind: 'circle', seed: 'job-section/job-id',
++  x: 12, y: 16, width: 90, height: 32 });
++// circle.paths contain immutable finite points and SVG path data.
++// The host supplies semantic theme roles, stroke treatment, layout and progress.
++```
++
++Kinds are underline (single/double/wavy), box, circle, arrow and bracket
++(square/curly/round). Seed is required: a nonempty string up to256 characters or
++safe integer. Coordinates are finite within ±1,000,000; positive dimensions and
++arrow length are bounded by16,384. Invalid/extra fields and degenerate arrows
++throw before drawing; nonfinite values are never serialized as zero. These are
++layout coordinates, not new brand facts or measured data. The recipe version is
++explicit. Each call uses fresh named RNG forks, so interleaved renderers and
++seek order do not change the geometry. The kernel has no DOM, clock, global
++registry, font injection or colors. The foundation ports selected looseleaf
++geometry only; it does not introduce a second chart engine or its paint system.
+diff --git a/licenses/looseleaf-MIT.txt b/licenses/looseleaf-MIT.txt
+new file mode 100644
+index 0000000..bfbeb79
+--- /dev/null
++++ b/licenses/looseleaf-MIT.txt
+@@ -0,0 +1,21 @@
++MIT License
++
++Copyright (c) 2026 Looseleaf contributors
++
++Permission is hereby granted, free of charge, to any person obtaining a copy
++of this software and associated documentation files (the "Software"), to deal
++in the Software without restriction, including without limitation the rights
++to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++copies of the Software, and to permit persons to whom the Software is
++furnished to do so, subject to the following conditions:
++
++The above copyright notice and this permission notice shall be included in all
++copies or substantial portions of the Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++SOFTWARE.
+diff --git a/materialize.files.json b/materialize.files.json
+new file mode 100644
+index 0000000..8cd506a
+--- /dev/null
++++ b/materialize.files.json
+@@ -0,0 +1,13 @@
++{
++  "version": 1,
++  "files": [
++    {
++      "from": "THIRD_PARTY.md",
++      "to": "THIRD_PARTY.md"
++    },
++    {
++      "from": "licenses/looseleaf-MIT.txt",
++      "to": "licenses/looseleaf-MIT.txt"
++    }
++  ]
++}
+diff --git a/scripts/check-vendor.mjs b/scripts/check-vendor.mjs
+new file mode 100644
+index 0000000..5b43bb3
+--- /dev/null
++++ b/scripts/check-vendor.mjs
+@@ -0,0 +1,71 @@
++import { createHash } from 'node:crypto';
++import { lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
++import { dirname, join, resolve } from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++export const digest = bytes => createHash('sha256').update(bytes).digest('hex');
++export function safePath(value) {
++  if (typeof value !== 'string' || !/^[A-Za-z0-9_.@/-]+$/.test(value) || value.startsWith('/') || value.split('/').some(p => !p || p === '.' || p === '..')) {
++    throw new Error(`unsafe vendor path: ${JSON.stringify(value)}`);
++  }
++  return value;
++}
++export function regularFile(root, name) {
++  safePath(name);
++  let current = root;
++  for (const part of name.split('/')) {
++    current = join(current, part);
++    if (lstatSync(current).isSymbolicLink()) throw new Error(`symlink in vendor path: ${name}`);
++  }
++  if (!lstatSync(current).isFile()) throw new Error(`not a regular vendor file: ${name}`);
++  return readFileSync(current);
++}
++export function walk(root, prefix = '') {
++  const files = [];
++  for (const entry of readdirSync(join(root, prefix), { withFileTypes: true })) {
++    const name = prefix ? `${prefix}/${entry.name}` : entry.name;
++    safePath(name);
++    if (entry.isSymbolicLink()) throw new Error(`symlink in vendor: ${name}`);
++    if (entry.isDirectory()) files.push(...walk(root, name));
++    else if (entry.isFile()) files.push(name);
++    else throw new Error(`unsupported vendor entry: ${name}`);
++  }
++  return files.sort();
++}
++export function readLock(root, { allowLegacy = false } = {}) {
++  const text = regularFile(root, 'VENDOR.lock').toString('utf8');
++  const entries = new Map();
++  for (const line of text.split('\n')) {
++    if (!line || line.startsWith('#')) continue;
++    const match = /^([0-9a-f]{64})  (.+)$/.exec(line);
++    if (match) {
++      const name = safePath(match[2]);
++      if (name === 'VENDOR.lock' || entries.has(name)) throw new Error('invalid duplicate/self lock entry');
++      entries.set(name, match[1]);
++    } else if (!/^(source|commit|peer|format) [^\r\n]+$/.test(line)) throw new Error(`invalid vendor lock line: ${line}`);
++  }
++  if (!/^commit [0-9a-f]{40,64}$/m.test(text) || entries.size === 0) throw new Error('missing vendor commit/files');
++  const legacy = !/^format 2$/m.test(text);
++  if (legacy && !allowLegacy) throw new Error('legacy vendor lock: materialize from the library to upgrade');
++  if (!legacy && (!entries.has('check-vendor.sh') || !entries.has('check-vendor.mjs'))) throw new Error('checker must be hashed');
++  return { entries, text, legacy };
++}
++export function checkVendor(root, options) {
++  const lock = readLock(root, options);
++  for (const [name, hash] of lock.entries) {
++    if (digest(regularFile(root, name)) !== hash) throw new Error(`vendor file edited: ${name}`);
++  }
++  for (const name of walk(root)) {
++    if (name !== 'VENDOR.lock' && !lock.entries.has(name) && !(lock.legacy && name === 'check-vendor.sh')) throw new Error(`unlisted vendor file: ${name}`);
++  }
++  return lock;
++}
++if (process.argv[1] && realpathSync(resolve(process.argv[1])) === fileURLToPath(import.meta.url)) {
++  try {
++    const lock = checkVendor(dirname(fileURLToPath(import.meta.url)));
++    console.log(`check-vendor: ${lock.entries.size} files match ${lock.text.match(/^commit .+$/m)[0]}`);
++  } catch (error) {
++    console.error(`check-vendor: ${error.message}`);
++    process.exitCode = 1;
++  }
++}
+diff --git a/scripts/check-vendor.sh b/scripts/check-vendor.sh
+index 362015b..e71a7a3 100755
+--- a/scripts/check-vendor.sh
++++ b/scripts/check-vendor.sh
+@@ -1,22 +1,4 @@
+ #!/bin/sh
+-# Drift gate for a vendored copy of ducktyper-visuals. Run from anywhere:
+-#   sh path/to/vendored/check-vendor.sh
+-# Fails if any file listed in VENDOR.lock changed, went missing, or if a source file
+-# appears that the lock does not list.
++# All files, including assets/notices and this checker, are locked. No in-place edits.
+ set -eu
+-dir=$(cd "$(dirname "$0")" && pwd)
+-cd "$dir"
+-[ -f VENDOR.lock ] || { echo "check-vendor: no VENDOR.lock in $dir" >&2; exit 1; }
+-hash() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$@"; else shasum -a 256 "$@"; fi; }
+-status=0
+-listed=$(grep -E '^[0-9a-f]{64}  ' VENDOR.lock)
+-echo "$listed" | while IFS= read -r line; do
+-  want=$(echo "$line" | cut -c1-64); f=$(echo "$line" | cut -c67-)
+-  if [ ! -f "$f" ]; then echo "check-vendor: missing $f" >&2; exit 1; fi
+-  got=$(hash "$f" | cut -c1-64)
+-  [ "$got" = "$want" ] || { echo "check-vendor: $f was edited in place (sha256 $got, lock says $want)" >&2; exit 1; }
+-done || status=1
+-extra=$(find . -type f \( -name '*.ts' -o -name '*.tsx' \) | sed 's|^\./||' | LC_ALL=C sort | while IFS= read -r f; do echo "$listed" | cut -c67- | grep -qxF "$f" || echo "$f"; done)
+-[ -z "$extra" ] || { echo "check-vendor: files not in the lock: $extra" >&2; status=1; }
+-[ $status = 0 ] && echo "check-vendor: $(echo "$listed" | wc -l | tr -d ' ') files match $(grep '^commit ' VENDOR.lock)"
+-exit $status
++exec node "$(dirname "$0")/check-vendor.mjs"
+diff --git a/scripts/materialize.mjs b/scripts/materialize.mjs
+new file mode 100644
+index 0000000..05b0701
+--- /dev/null
++++ b/scripts/materialize.mjs
+@@ -0,0 +1,83 @@
++import { execFileSync } from 'node:child_process';
++import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
++import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { checkVendor, digest, regularFile, safePath, walk } from './check-vendor.mjs';
++
++const root = realpathSync(join(dirname(fileURLToPath(import.meta.url)), '..'));
++const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' });
++function inside(parent, child) {
++  const rel = relative(parent, child);
++  return rel === '' || (!rel.startsWith('../') && rel !== '..' && !isAbsolute(rel));
++}
++function materialize() {
++  const [targetInput, mode = 'copy', ...extra] = process.argv.slice(2);
++  if (!targetInput || extra.length || !['copy', 'link'].includes(mode)) throw new Error('usage: materialize.sh <target-dir> [copy|link]');
++  const target = resolve(targetInput);
++  if (inside(root, target)) throw new Error('target must be outside the library');
++  if (mode === 'link') {
++    if (existsSync(target)) throw new Error('link target already exists');
++    symlinkSync(join(root, 'src'), target, 'dir');
++    console.log('linked src only for local development; not a distributable/qualified vendor copy');
++    return;
++  }
++  const shippedInputs = ['src', 'materialize.files.json', 'THIRD_PARTY.md', 'licenses', 'scripts/materialize.sh', 'scripts/materialize.mjs', 'scripts/check-vendor.sh', 'scripts/check-vendor.mjs'];
++  if (git('status', '--porcelain', '--untracked-files=all', '--', ...shippedInputs).trim()) throw new Error('shipped inputs are dirty; commit them before materializing (no dirty override)');
++  const commit = git('rev-parse', 'HEAD').trim();
++  const tracked = new Set(git('ls-tree', '-r', '--name-only', commit).trim().split('\n'));
++  const entries = new Map();
++  function add(from, to) {
++    safePath(from); safePath(to);
++    if (!tracked.has(from) || entries.has(to) || to === 'VENDOR.lock') throw new Error(`untracked/duplicate/reserved materialization entry: ${from} -> ${to}`);
++    // Never follow source symlinks; exact commit bytes must match the working file.
++    const bytes = regularFile(root, from);
++    const committed = execFileSync('git', ['show', `${commit}:${from}`], { cwd: root });
++    if (!bytes.equals(committed)) throw new Error(`source differs from commit: ${from}`);
++    for (const name of entries.keys()) if (to.startsWith(name + '/') || name.startsWith(to + '/')) throw new Error('file/directory collision in manifest');
++    entries.set(to, bytes);
++  }
++  for (const name of [...tracked].sort()) {
++    if (name.startsWith('src/') && /\.tsx?$/.test(name) && !/\.test\./.test(name)) add(name, name.slice(4));
++  }
++  const manifest = JSON.parse(readFileSync(join(root, 'materialize.files.json'), 'utf8'));
++  if (manifest.version !== 1 || !Array.isArray(manifest.files) || Object.keys(manifest).some(k => !['version', 'files'].includes(k))) throw new Error('invalid materialization manifest');
++  for (const entry of manifest.files) {
++    if (!entry || Object.keys(entry).sort().join(',') !== 'from,to' || !/\.(css|svg|png|webp|json|md|txt)$/.test(entry.from)) throw new Error('invalid ancillary allowlist entry');
++    add(entry.from, entry.to);
++  }
++  for (const name of ['THIRD_PARTY.md', 'licenses/looseleaf-MIT.txt']) if (!entries.has(name)) throw new Error(`required third-party notice missing: ${name}`);
++  add('scripts/check-vendor.sh', 'check-vendor.sh');
++  add('scripts/check-vendor.mjs', 'check-vendor.mjs');
++  // All input and destination validation precedes deleting a previously owned file.
++  if (existsSync(target) && lstatSync(target).isSymbolicLink()) throw new Error('copy target cannot be a symlink');
++  mkdirSync(target, { recursive: true });
++  const actualTarget = realpathSync(target);
++  if (inside(root, actualTarget)) throw new Error('resolved target must be outside the library');
++  let previous;
++  if (existsSync(join(actualTarget, 'VENDOR.lock'))) previous = checkVendor(actualTarget, { allowLegacy: true });
++  else if (walk(actualTarget).length) throw new Error('nonempty target has no vendor lock; refusing to overwrite');
++  // Avoid writing through an existing directory symlink, even in an otherwise empty target.
++  walk(actualTarget);
++  for (const name of entries.keys()) {
++    const destination = join(actualTarget, name);
++    if (existsSync(destination) && lstatSync(destination).isDirectory()) throw new Error(`destination is a directory: ${name}`);
++  }
++  if (previous) for (const name of previous.entries.keys()) rmSync(join(actualTarget, name));
++  for (const [name, bytes] of entries) {
++    const destination = join(actualTarget, name);
++    mkdirSync(dirname(destination), { recursive: true });
++    writeFileSync(destination, bytes);
++  }
++  const lock = [
++    '# dt-animationstudio-visuals. Do not edit: change the library and materialize again.',
++    'format 2', 'source rodriveracom/dt-animationstudio-visuals', `commit ${commit}`,
++    'peer node >=22.13, react ^19, zod ^3.25 || ^4 (imports zod/v4), katex ^0.17',
++    ...[...entries].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([name, bytes]) => `${digest(bytes)}  ${name}`), '',
++  ].join('\n');
++  writeFileSync(join(actualTarget, 'VENDOR.lock.tmp'), lock);
++  renameSync(join(actualTarget, 'VENDOR.lock.tmp'), join(actualTarget, 'VENDOR.lock'));
++  checkVendor(actualTarget);
++  console.log(`materialized ${entries.size} files at ${commit} into ${actualTarget}`);
++}
++try { materialize(); }
++catch (error) { console.error(`materialize: ${error.message}`); process.exitCode = 1; }
+diff --git a/scripts/materialize.sh b/scripts/materialize.sh
+index 0921bba..30a3a38 100755
+--- a/scripts/materialize.sh
++++ b/scripts/materialize.sh
+@@ -1,59 +1,4 @@
+ #!/bin/sh
+-# Copy the library into a consumer repo, pinned by commit and file hashes.
+-#
+-#   scripts/materialize.sh <target-dir>          copy src/ (no tests) and write VENDOR.lock
+-#   scripts/materialize.sh <target-dir> link     symlink for local development only; never commit a link
+-#
+-# The consumer commits <target-dir> and runs <target-dir>/check-vendor.sh in its own gate:
+-# any edit, addition or deletion inside the copy fails the check. Change the library here,
+-# then materialize again. Same idea as DuckTyper's `make asset-materialize` (Makefile:441)
+-# and profrod-site's scripts/check-vendor.sh.
++# Commit first: both source and ancillary files are bound to the same Git revision.
+ set -eu
+-here=$(cd "$(dirname "$0")/.." && pwd)
+-target=${1:?usage: materialize.sh <target-dir> [copy|link]}
+-mode=${2:-copy}
+-
+-hash() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$@"; else shasum -a 256 "$@"; fi; }
+-
+-if [ "$mode" = link ]; then
+-  [ -e "$target" ] && { echo "materialize: $target exists; link mode needs a free path" >&2; exit 1; }
+-  ln -s "$here/src" "$target"
+-  echo "linked $target -> $here/src (development only)"
+-  exit 0
+-fi
+-[ "$mode" = copy ] || { echo "materialize: mode is copy or link" >&2; exit 1; }
+-
+-# Resolve the target before changing directory: a relative path means relative to the caller.
+-case "$target" in /*) ;; *) target="$(pwd)/$target" ;; esac
+-case "$target/" in "$here"/*) echo "materialize: $target is inside the library; choose a path in the consumer repo" >&2; exit 1 ;; esac
+-mkdir -p "$target"
+-target=$(cd "$target" && pwd)
+-
+-cd "$here"
+-if [ -n "$(git status --porcelain -- src)" ] && [ "${ALLOW_DIRTY:-}" != 1 ]; then
+-  echo "materialize: src/ has uncommitted changes; commit first so the lock names a real commit (or ALLOW_DIRTY=1)" >&2
+-  exit 1
+-fi
+-commit=$(git rev-parse HEAD)
+-
+-# Remove only what the previous lock says we put there.
+-if [ -f "$target/VENDOR.lock" ]; then
+-  grep -E '^[0-9a-f]{64}  ' "$target/VENDOR.lock" | cut -c67- | while IFS= read -r f; do rm -f "$target/$f"; done
+-fi
+-files=$(find src -type f \( -name '*.ts' -o -name '*.tsx' \) ! -name '*.test.*' | LC_ALL=C sort)
+-for f in $files; do
+-  rel=${f#src/}
+-  mkdir -p "$target/$(dirname "$rel")"
+-  cp "$f" "$target/$rel"
+-done
+-cp scripts/check-vendor.sh "$target/check-vendor.sh"
+-{
+-  echo "# ducktyper-visuals, vendored. Do not edit these files here; change the library and materialize again."
+-  echo "source rodriveracom/ducktyper-visuals"
+-  echo "commit $commit"
+-  echo "peer react ^19, zod ^3.25 || ^4 (imports zod/v4), katex ^0.17"
+-  cd "$target"
+-  for f in $files; do hash "${f#src/}"; done
+-} > "$target/VENDOR.lock.tmp"
+-mv "$target/VENDOR.lock.tmp" "$target/VENDOR.lock"
+-echo "materialized $(echo "$files" | wc -l | tr -d ' ') files at $commit into $target"
++exec node "$(dirname "$0")/materialize.mjs" "$@"
+diff --git a/src/index.ts b/src/index.ts
+index 4362ef7..959bc58 100644
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -26,3 +26,5 @@ export { agents, calculus, catalog, linearAlgebra, probability, probability2 } f
+ export * as ingredients from "./ingredients";
+ 
+ export * from "./responsive";
++
++export { inkGeometry, InkRecipeSchema, INK_RECIPE_VERSION, type InkRecipe, type InkGeometry, type InkPath } from './ink';
+diff --git a/src/ink/index.ts b/src/ink/index.ts
+new file mode 100644
+index 0000000..516248a
+--- /dev/null
++++ b/src/ink/index.ts
+@@ -0,0 +1,50 @@
++/** Pure, bounded geometry. Hosts provide seed/layout; colors, paint and clocks stay outside. */
++import { z } from 'zod/v4';
++import { makeRng } from './rng';
++import { underlineLines, boxLines, loopLines, arrowLines, bracketLines, type Pt } from './kernels';
++
++export const INK_RECIPE_VERSION = 'looseleaf-editorial-1' as const;
++const coordinate = z.number().min(-1_000_000).max(1_000_000);
++const size = z.number().min(0.01).max(16_384);
++const common = {
++  seed: z.union([z.string().min(1).max(256), z.number().int().min(Number.MIN_SAFE_INTEGER).max(Number.MAX_SAFE_INTEGER)]),
++  x: coordinate,
++  y: coordinate,
++};
++export const InkRecipeSchema = z.discriminatedUnion('kind', [
++  z.object({ ...common, kind: z.literal('underline'), width: size, style: z.enum(['single', 'double', 'wavy']).default('single') }).strict(),
++  z.object({ ...common, kind: z.literal('box'), width: size, height: size }).strict(),
++  z.object({ ...common, kind: z.literal('circle'), width: size, height: size }).strict(),
++  z.object({ ...common, kind: z.literal('arrow'), toX: coordinate, toY: coordinate }).strict(),
++  z.object({ ...common, kind: z.literal('bracket'), height: size, style: z.enum(['square', 'curly', 'round']).default('square'), direction: z.union([z.literal(-1), z.literal(1)]).default(1) }).strict(),
++]);
++export type InkRecipe = z.input<typeof InkRecipeSchema>;
++export interface InkPath { readonly points: readonly (readonly [number, number])[]; readonly d: string; }
++export interface InkGeometry { readonly version: typeof INK_RECIPE_VERSION; readonly kind: InkRecipe['kind']; readonly paths: readonly InkPath[]; }
++
++/** Each call starts fresh. Named forks never depend on another recipe's call order. */
++export function inkGeometry(input: InkRecipe): InkGeometry {
++  const spec = InkRecipeSchema.parse(input);
++  const rng = makeRng(spec.seed).fork(`${INK_RECIPE_VERSION}/${spec.kind}`);
++  let lines: { pts: Pt[] }[];
++  switch (spec.kind) {
++    case 'underline': lines = underlineLines(rng, spec.x, spec.y, spec.width, { kind: spec.style }); break;
++    case 'box': lines = boxLines(rng, spec.x, spec.y, spec.width, spec.height); break;
++    case 'circle': lines = loopLines(rng, spec.x + spec.width / 2, spec.y + spec.height / 2, spec.width / 2, spec.height / 2); break;
++    case 'bracket': lines = bracketLines(rng, spec.x, spec.y, spec.height, { kind: spec.style, dir: spec.direction }); break;
++    case 'arrow': {
++      const length = Math.hypot(spec.toX - spec.x, spec.toY - spec.y);
++      if (length < 0.01 || length > 16_384) throw new RangeError('ink arrow length must be between 0.01 and 16384');
++      lines = arrowLines(rng, spec.x, spec.y, spec.toX, spec.toY); break;
++    }
++  }
++  const paths = lines.map(line => {
++    const points = line.pts.map(([x, y]) => {
++      if (!Number.isFinite(x) || !Number.isFinite(y)) throw new RangeError('nonfinite derived ink geometry');
++      return Object.freeze([Number(x.toFixed(4)), Number(y.toFixed(4))] as const);
++    });
++    if (points.length < 2 || points.length > 20_000) throw new RangeError('ink path point budget exceeded');
++    return Object.freeze({ points: Object.freeze(points), d: points.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' ') });
++  });
++  return Object.freeze({ version: INK_RECIPE_VERSION, kind: spec.kind, paths: Object.freeze(paths) });
++}
+diff --git a/src/ink/kernels.ts b/src/ink/kernels.ts
+new file mode 100644
+index 0000000..7d4c7f2
+--- /dev/null
++++ b/src/ink/kernels.ts
+@@ -0,0 +1,209 @@
++// Adapted from looseleaf@4bdb647940e2fefb3cebb394f3bad25c766a27d2 (MIT).
++// Copyright (c) 2026 Looseleaf contributors. See licenses/looseleaf-MIT.txt.
++import { clamp, type Rng } from './rng';
++export type Pt = [number, number];
++interface StrokeOpts { poly?: boolean; raw?: boolean; start?: 'soft' | 'pool'; end?: 'soft' | 'flick' | 'pool'; speed?: number; dry?: number; wobble?: number; width?: number; }
++interface Line { pts: Pt[]; o?: StrokeOpts; }
++const TAU = Math.PI * 2;
++const dirv = (a: Pt, b: Pt): Pt => {
++  const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
++  return [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
++};
++const RULER: StrokeOpts = { poly: true, raw: true, start: 'soft', end: 'soft', speed: 1, dry: 0 };
++interface BoxOpts { corner?: number; loose?: number; wobble?: number; }
++export function seg(x1: number, y1: number, x2: number, y2: number, bow = 0, cnt = 8): Pt[] {
++  const dx = x2 - x1, dy = y2 - y1
++  const len = Math.hypot(dx, dy) || 1
++  const nx = -dy / len, ny = dx / len
++  const out: Pt[] = []
++  for (let i = 0; i <= cnt; i++) {
++    const t = i / cnt
++    const b = bow * Math.sin(Math.PI * t)
++    out.push([x1 + dx * t + nx * b, y1 + dy * t + ny * b])
++  }
++  return out
++}
++export function chain(vs: Pt[], bows: number[], rad: number, rng: Rng, cnt = 14): Pt[] {
++  const E = vs.length - 1
++  const d: Pt[] = [], len: number[] = []
++  for (let i = 0; i < E; i++) {
++    d.push(dirv(vs[i], vs[i + 1]))
++    len.push(Math.hypot(vs[i + 1][0] - vs[i][0], vs[i + 1][1] - vs[i][1]))
++  }
++  const rv: number[] = new Array(E + 1).fill(0)
++  for (let j = 1; j < E; j++) {
++    const r = Math.min(rad * (0.75 + rng() * 0.5), len[j - 1] * 0.45, len[j] * 0.45)
++    rv[j] = r < 0.6 ? 0 : r
++  }
++  const out: Pt[] = []
++  for (let i = 0; i < E; i++) {
++    const s: Pt = [vs[i][0] + d[i][0] * rv[i], vs[i][1] + d[i][1] * rv[i]]
++    const e: Pt = [vs[i + 1][0] - d[i][0] * rv[i + 1], vs[i + 1][1] - d[i][1] * rv[i + 1]]
++    const pts = seg(s[0], s[1], e[0], e[1], bows[i] || 0, Math.max(2, Math.ceil(Math.hypot(e[0] - s[0], e[1] - s[1]) / cnt)))
++    if (i > 0 && rv[i] === 0) pts.shift()
++    out.push(...pts)
++    if (i < E - 1 && rv[i + 1] > 0) {
++      const V = vs[i + 1], r = rv[i + 1]
++      const a = e
++      const b: Pt = [V[0] + d[i + 1][0] * r, V[1] + d[i + 1][1] * r]
++      const k = 0.9 + rng() * 0.1
++      const c: Pt = [V[0] * k + ((a[0] + b[0]) / 2) * (1 - k), V[1] * k + ((a[1] + b[1]) / 2) * (1 - k)]
++      for (let j = 1; j < 4; j++) {
++        const t = j / 4, u = 1 - t
++        out.push([u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]])
++      }
++    }
++  }
++  return out
++}
++
++export function squiggleLines(rng: Rng, x: number, y: number, w: number, o: { h?: number; amp?: number; wl?: number } = {}): Line[] {
++  const h = o.h ?? 12
++  const amp = clamp(h * 0.2, 1.4, 3.2) * (o.amp ?? 1), wl = clamp(h * 1.1, 10, 18) * (o.wl ?? 1)
++  const p1 = rng.range(0, TAU), p2 = rng.range(0, TAU), p3 = rng.range(0, TAU)
++  const drift = rng.gauss(0, 0.6)
++  const build = (xa: number, xb: number): Pt[] => {
++    const pts: Pt[] = []
++    let ph = rng.range(0, TAU)
++    for (let xx = xa; xx <= xb; xx += 1.8) {
++      ph += (1.8 / wl) * TAU * (1 + 0.22 * Math.sin(xx / 37 + p1) + 0.1 * Math.sin(xx / 11 + p2))
++      const a = amp * (0.72 + 0.28 * Math.sin(xx / 53 + p3) + 0.12 * Math.sin(xx / 17 + p1))
++      pts.push([xx, y + Math.sin(ph) * a + drift * Math.sin(((xx - x) / w) * Math.PI)])
++    }
++    return pts.filter((_, i) => i % 2 === 0)
++  }
++  if (w > 300) {
++    const m = x + w * rng.range(0.46, 0.6)
++    return [
++      { pts: build(x, m + 3), o: { start: 'soft', end: 'soft', wobble: 0.5, speed: 1.1 } },
++      { pts: build(m - 3, x + w), o: { start: 'soft', end: 'flick', wobble: 0.5, speed: 1.1 } },
++    ]
++  }
++  return [{ pts: build(x, x + w), o: { end: 'flick', wobble: 0.5, speed: 1.1 } }]
++}
++
++export function underlineLines(rng: Rng, x: number, y: number, w: number, o: { kind?: 'single' | 'double' | 'wavy' } = {}): Line[] {
++  if (o.kind === 'wavy') return squiggleLines(rng, x, y, w, { h: 7, amp: 0.85 })
++  const out: Line[] = [{ pts: [[x, y], [x + w, y]], o: RULER }]
++  if (o.kind === 'double') out.push({ pts: [[x, y + 3.6], [x + w, y + 3.6]], o: RULER })
++  return out
++}
++
++export function boxLines(rng: Rng, x: number, y: number, w: number, h: number, o: BoxOpts = {}): Line[] {
++  const k = o.loose ?? 1
++  const m = Math.min(w, h)
++  const jc = clamp(0.012 * m, 0.12, 0.4) * k
++  const tilt = rng.gauss(0, 0.0012) * k
++  const rad = o.corner ?? clamp(m * 0.09, 0.9, 3.4)
++  const C = (px: number, py: number, sy: number): Pt => [px + rng.gauss(0, jc), py + rng.gauss(0, jc) + sy * tilt * w]
++  const TL = C(x, y, 0), TR = C(x + w, y, 1), BR = C(x + w, y + h, 1), BL = C(x, y + h, 0)
++  const lift = (l: number): number => rng.range(0.05, 0.32) * clamp(l / 110, 0.3, 1.2) * k
++  const drift = (l: number): number => rng.gauss(0, 0.1) * clamp(l / 40, 0.4, 1) * k
++  const t0 = rng.range(0.35, 0.65)
++  const S: Pt = [TL[0] + (TR[0] - TL[0]) * t0, TL[1] + (TR[1] - TL[1]) * t0]
++  const run = Math.min(0.06 * w, rng.range(1.6, 2.6))
++  const vs: Pt[] = [S, TR, BR, BL, TL, [S[0] + run, S[1]]]
++  const bows = [-lift(w * (1 - t0)), drift(h), lift(w), drift(h), -lift(w * t0 + run)]
++  return [{ pts: chain(vs, bows, rad, rng), o: { speed: 1, wobble: 0.28 * (o.wobble ?? 1), dry: 0, end: 'soft', start: 'soft' } }]
++}
++
++export function loopLines(rng: Rng, cx: number, cy: number, rx: number, ry: number, o: { turns?: number; a0?: number; drift?: number; breathe?: number; loose?: number; clean?: boolean } = {}): Line[] {
++  if (o.clean) {
++    const a0 = o.a0 ?? rng.range(-2.9, -1.8)
++    const steps = Math.max(24, Math.ceil((rx + ry) * 0.6))
++    const turn = 1 + 2.2 / Math.max(6, Math.PI * (rx + ry))
++    const ph = rng.range(0, TAU)
++    const pts: Pt[] = []
++    for (let i = 0; i <= steps; i++) {
++      const a = a0 + (i / steps) * turn * TAU
++      const kk = 1 + 0.006 * Math.sin(2 * a + ph)
++      pts.push([cx + Math.cos(a) * rx * kk, cy + Math.sin(a) * ry * kk])
++    }
++    return [{ pts, o: { end: 'soft', start: 'soft', wobble: 0.25, speed: 1, dry: 0 } }]
++  }
++  const turns = o.turns ?? rng.range(1.05, 1.18)
++  const a0 = o.a0 ?? rng.range(-2.9, -1.8)
++  const tilt = rng.gauss(0, 0.05) * (o.loose ?? 1)
++  const drift = o.drift ?? rng.range(-0.07, 0.05)
++  const breathe = o.breathe ?? 0.035
++  const ph = rng.range(0, TAU)
++  const steps = Math.max(16, Math.ceil((rx + ry) * turns * 0.5))
++  const pts: Pt[] = []
++  for (let i = 0; i <= steps; i++) {
++    const t = i / steps, a = a0 + t * turns * TAU
++    const kk = 1 + breathe * Math.sin(2 * a + ph) + drift * t
++    const ex = Math.cos(a) * rx * kk, ey = Math.sin(a) * ry * kk
++    pts.push([cx + ex * Math.cos(tilt) - ey * Math.sin(tilt), cy + ex * Math.sin(tilt) + ey * Math.cos(tilt)])
++  }
++  return [{ pts, o: { end: 'flick', start: 'pool', wobble: 0.7, speed: 1 } }]
++}
++
++export function arrowLines(rng: Rng, x1: number, y1: number, x2: number, y2: number, o: { head?: 'v' | 'two' | 'open' | 'solid' | 'none'; curl?: boolean; curve?: number; headLen?: number } = {}): Line[] {
++  const len = Math.hypot(x2 - x1, y2 - y1)
++  const bow = (o.curve ?? rng.range(-0.1, 0.1)) * len
++  let shaft = seg(x1, y1, x2, y2, bow, Math.max(6, Math.ceil(len / 8)))
++  if (o.curl) {
++    const m = Math.floor(shaft.length * 0.5), pm = shaft[m], pn = shaft[m + 1] || pm
++    const d0 = dirv(pm, pn), r0 = Math.min(9, len * 0.09)
++    const loopPts: Pt[] = []
++    for (let i = 0; i <= 14; i++) {
++      const a = -Math.PI / 2 + (i / 14) * TAU
++      const lx = Math.cos(a) * r0, ly = Math.sin(a) * r0 * 1.15 + r0 * 1.15
++      loopPts.push([pm[0] + d0[0] * lx * 1.1 + d0[1] * (ly - r0 * 1.15), pm[1] + d0[1] * lx * 1.1 - d0[0] * (ly - r0 * 1.15)])
++    }
++    shaft = [...shaft.slice(0, m), ...loopPts, ...shaft.slice(m + 1)]
++  }
++  const out: Line[] = [{ pts: shaft, o: { end: 'flick', start: 'pool' } }]
++  const style = o.head ?? 'v'
++  if (style === 'none') return out
++  const p = shaft[shaft.length - 1], q = shaft[shaft.length - 3] || shaft[0]
++  const d = dirv(q, p)
++  const hl = o.headLen ?? clamp(len * 0.2, 6, 12)
++  const s1 = rng.range(0.42, 0.6), s2 = rng.range(0.42, 0.6)
++  const tip: Pt = [p[0] + rng.gauss(0, 0.3), p[1] + rng.gauss(0, 0.3)]
++  const rot = (a: number, l: number): Pt => [tip[0] - (d[0] * Math.cos(a) - d[1] * Math.sin(a)) * l, tip[1] - (d[0] * Math.sin(a) + d[1] * Math.cos(a)) * l]
++  const b1 = rot(s1, hl), b2 = rot(-s2, hl * rng.range(0.85, 1.1))
++  if (style === 'v') {
++    out.push({ pts: [b1, seg(b1[0], b1[1], tip[0], tip[1], rng.gauss(0, 0.3), 3)[1], tip, seg(tip[0], tip[1], b2[0], b2[1], rng.gauss(0, 0.3), 3)[1], b2], o: { end: 'flick', start: 'soft', wobble: 0.5 } })
++  } else if (style === 'two') {
++    out.push({ pts: seg(b1[0], b1[1], tip[0], tip[1], 0.3, 4), o: { end: 'pool', start: 'soft', wobble: 0.5 } })
++    out.push({ pts: seg(tip[0], tip[1], b2[0], b2[1], -0.3, 4), o: { end: 'flick', start: 'soft', wobble: 0.5 } })
++  } else if (style === 'open') {
++    out.push({ pts: [b1, tip, b2], o: { end: 'soft', start: 'soft', wobble: 0.4, poly: true } })
++  } else {
++    const toward = (a: Pt, b: Pt, t: number): Pt => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
++    out.push({ pts: [b1, tip, b2, toward(b1, tip, 0.12)], o: { end: 'pool', wobble: 0.3, width: 1.1 } })
++    const c: Pt = [(b1[0] + b2[0] + tip[0]) / 3, (b1[1] + b2[1] + tip[1]) / 3]
++    out.push({ pts: [toward(b1, c, 0.35), toward(b2, c, 0.3), toward(tip, c, 0.3), c], o: { end: 'pool', wobble: 0.2, width: 1.3 } })
++  }
++  return out
++}
++
++export function bracketLines(rng: Rng, x: number, y: number, h: number, o: { kind?: 'square' | 'curly' | 'round'; dir?: 1 | -1 } = {}): Line[] {
++  const d = o.dir ?? 1
++  const tip = clamp(h * 0.12, 3, 9)
++  const kind = o.kind ?? 'square'
++  const so: StrokeOpts = { end: 'flick', wobble: 0.5 }
++  if (kind === 'square') {
++    const rad = Math.min(0.35 * tip, 2.2)
++    const pts: Pt[] = [
++      [x + d * tip * rng.range(0.85, 1.1), y + rng.gauss(0, 0.5)],
++      [x + d * rad, y + rng.gauss(0, 0.2)],
++      [x + rng.gauss(0, 0.2), y + rad],
++      ...seg(x + rng.gauss(0, 0.2), y + rad, x + rng.gauss(0, 0.6), y + h - rad, rng.gauss(0, 0.004) * h, 6).slice(1),
++      [x + d * rad, y + h + rng.gauss(0, 0.2)],
++      [x + d * tip * rng.range(0.85, 1.15), y + h + rng.gauss(0, 0.6)],
++    ]
++    return [{ pts, o: so }]
++  }
++  if (kind === 'curly') {
++    const m = y + h * rng.range(0.47, 0.53)
++    return [{ pts: [[x + d * tip, y], [x + 0.35 * d * tip, y + 0.06 * h], [x + 0.3 * d * tip, m - 0.12 * h], [x - 0.15 * d * tip, m], [x + 0.3 * d * tip, m + 0.12 * h], [x + 0.35 * d * tip, y + h * 0.94], [x + d * tip, y + h]], o: so }]
++  }
++  const pts: Pt[] = []
++  for (let i = 0; i <= 12; i++) {
++    const t = i / 12
++    pts.push([x + d * tip * (1 - Math.sin(Math.PI * t)), y + h * t])
++  }
++  return [{ pts, o: so }]
++}
+diff --git a/src/ink/rng.ts b/src/ink/rng.ts
+new file mode 100644
+index 0000000..34bdbf9
+--- /dev/null
++++ b/src/ink/rng.ts
+@@ -0,0 +1,87 @@
++// Adapted from looseleaf@4bdb647940e2fefb3cebb394f3bad25c766a27d2 (MIT).
++// Copyright (c) 2026 Looseleaf contributors. See licenses/looseleaf-MIT.txt.
++export interface Rng {
++  (): number
++  readonly seed: number
++  range(a: number, b: number): number
++  int(a: number, b: number): number
++  chance(p: number): boolean
++  sign(): 1 | -1
++  pick<T>(arr: readonly T[]): T
++  gauss(mean?: number, sd?: number): number
++  fork(name: string | number): Rng
++}
++
++const AVALANCHE = 0x9e3779b9
++
++function avalanche(h: number): number {
++  h ^= h >>> 16
++  h = Math.imul(h, 0x85ebca6b)
++  h ^= h >>> 13
++  h = Math.imul(h, 0xc2b2ae35)
++  h ^= h >>> 16
++  return h >>> 0
++}
++
++function hashSeed(s: string | number): number {
++  if (typeof s === 'number') return avalanche(s >>> 0) || AVALANCHE
++  let h = 0x811c9dc5
++  for (let i = 0; i < s.length; i++) {
++    h ^= s.charCodeAt(i)
++    h = Math.imul(h, 0x01000193)
++  }
++  return avalanche(h) || AVALANCHE
++}
++
++function derive(base: number, name: string): number {
++  let h = (0x811c9dc5 ^ base) >>> 0
++  h = Math.imul(h, 0x01000193)
++  for (let i = 0; i < name.length; i++) {
++    h ^= name.charCodeAt(i)
++    h = Math.imul(h, 0x01000193)
++  }
++  return avalanche(h) || AVALANCHE
++}
++
++function build(base: number): Rng {
++  let s = base
++  let spare: number | null = null
++  const next = (): number => {
++    s = (s + 0x6d2b79f5) >>> 0
++    let t = s
++    t = Math.imul(t ^ (t >>> 15), t | 1)
++    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
++    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
++  }
++  const rng = next as Rng & { seed: number }
++  rng.seed = base
++  rng.range = (a, b) => a + (b - a) * next()
++  rng.int = (a, b) => a + Math.floor(next() * (b - a + 1))
++  rng.chance = (p) => next() < p
++  rng.sign = () => (next() < 0.5 ? -1 : 1)
++  rng.pick = (arr) => arr[Math.floor(next() * arr.length)]
++  rng.gauss = (mean = 0, sd = 1) => {
++    if (spare !== null) {
++      const v = spare
++      spare = null
++      return mean + sd * v
++    }
++    let u = 0
++    while (u === 0) u = next()
++    const r = Math.sqrt(-2 * Math.log(u))
++    const a = 2 * Math.PI * next()
++    spare = r * Math.sin(a)
++    return mean + sd * r * Math.cos(a)
++  }
++  rng.fork = (name) => build(derive(base, String(name)))
++  return rng
++}
++
++export function makeRng(seed: string | number): Rng {
++  if (typeof seed === 'number' ? !Number.isSafeInteger(seed) : typeof seed !== 'string' || seed.length < 1 || seed.length > 256) throw new RangeError('ink seed must be a nonempty string up to 256 characters or a safe integer')
++  return build(hashSeed(seed))
++}
++
++export const clamp = (v: number, a: number, b: number): number => (v < a ? a : v > b ? b : v)
++export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t
++export const smooth = (t: number): number => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t))
+diff --git a/test/ink.test.ts b/test/ink.test.ts
+new file mode 100644
+index 0000000..c87d181
+--- /dev/null
++++ b/test/ink.test.ts
+@@ -0,0 +1,45 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { inkGeometry, INK_RECIPE_VERSION, type InkRecipe } from '../src/ink';
++
++const fixtures: InkRecipe[] = [
++  { kind: 'underline', seed: 'article/job-id/underline', x: 10, y: 20, width: 160, style: 'wavy' },
++  { kind: 'box', seed: 'article/note/outline', x: 10, y: 20, width: 160, height: 80 },
++  { kind: 'circle', seed: 'article/job-id/circle', x: 10, y: 20, width: 100, height: 40 },
++  { kind: 'arrow', seed: 'article/aside/arrow', x: 10, y: 20, toX: 150, toY: 80 },
++  { kind: 'bracket', seed: 'article/rule/bracket', x: 10, y: 20, height: 90, style: 'curly' },
++];
++test('semantic seeds replay across call order, interleaving and serialization', () => {
++  const before = fixtures.map(spec => inkGeometry(spec));
++  for (const spec of [...fixtures].reverse()) inkGeometry({ ...spec, seed: 'unrelated-instance' });
++  assert.deepEqual(fixtures.map(spec => inkGeometry(JSON.parse(JSON.stringify(spec)))), before);
++  assert.equal(before[0].version, INK_RECIPE_VERSION);
++  assert.notDeepEqual(inkGeometry(fixtures[1]), inkGeometry({ ...fixtures[1], seed: 'another-note' }));
++  assert.throws(() => (before[0].paths as unknown[]).push('mutation'), TypeError);
++});
++test('every recipe returns finite bounded paths for small, phone and maximum dimensions', () => {
++  for (const dimension of [0.01, 320, 358, 560, 1120, 16384]) {
++    for (const kind of ['underline', 'box', 'circle', 'bracket'] as const) {
++      const input = { kind, seed: 0, x: -1_000_000, y: 1_000_000, ...(kind === 'bracket' ? { height: dimension } : { width: dimension, ...(kind === 'box' || kind === 'circle' ? { height: dimension } : {}) }) } as InkRecipe;
++      for (const path of inkGeometry(input).paths) {
++        assert(path.points.length >= 2 && path.points.length <= 20000);
++        assert(path.points.every(p => p.every(Number.isFinite)));
++        assert(!/NaN|Infinity/.test(path.d));
++      }
++    }
++  }
++});
++test('nonfinite, unsafe, degenerate and excessive inputs fail instead of coercing to zero', () => {
++  const base = fixtures[1];
++  for (const n of [NaN, Infinity, -Infinity, Number.MAX_VALUE, -1, 0]) {
++    assert.throws(() => inkGeometry({ ...base, width: n } as InkRecipe));
++  }
++  for (const seed of [NaN, Infinity, '', 1.5, Number.MAX_VALUE, {}, null]) {
++    assert.throws(() => inkGeometry({ ...base, seed } as InkRecipe));
++  }
++  for (const bad of [{ ...base, x: Infinity }, { ...base, x: '10' }, { ...base, style: 'invented' }, { ...base, width: 16385 }]) {
++    assert.throws(() => inkGeometry(bad as InkRecipe));
++  }
++  assert.throws(() => inkGeometry({ kind: 'arrow', seed: 'arrow', x: 0, y: 0, toX: 0, toY: 0 }));
++  assert.throws(() => inkGeometry({ kind: 'arrow', seed: 'arrow', x: -1_000_000, y: 0, toX: 1_000_000, toY: 0 }));
++});
+diff --git a/test/materialize.test.ts b/test/materialize.test.ts
+new file mode 100644
+index 0000000..b8ec3c2
+--- /dev/null
++++ b/test/materialize.test.ts
+@@ -0,0 +1,110 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { execFileSync, spawnSync } from 'node:child_process';
++import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
++import { join } from 'node:path';
++import { tmpdir } from 'node:os';
++import { fileURLToPath } from 'node:url';
++const library = fileURLToPath(new URL('..', import.meta.url));
++function fixture() {
++  const root = mkdtempSync(join(tmpdir(), 'visuals-materialize-'));
++  const repo = join(root, 'library'), target = join(root, 'consumer');
++  mkdirSync(join(repo, 'scripts'), { recursive: true });
++  for (const name of ['materialize.sh', 'materialize.mjs', 'check-vendor.sh', 'check-vendor.mjs']) cpSync(join(library, 'scripts', name), join(repo, 'scripts', name));
++  mkdirSync(join(repo, 'src'));
++  mkdirSync(join(repo, 'assets'));
++  mkdirSync(join(repo, 'licenses'));
++  writeFileSync(join(repo, 'src', 'index.ts'), 'export const value = 1;\n');
++  writeFileSync(join(repo, 'src', 'omit.test.ts'), 'not shipped');
++  writeFileSync(join(repo, 'assets', 'ink.css'), '.ink { stroke: var(--ink); }\n');
++  writeFileSync(join(repo, 'assets', 'source.json'), '{"recipe":"fixture"}\n');
++  cpSync(join(library, 'THIRD_PARTY.md'), join(repo, 'THIRD_PARTY.md'));
++  cpSync(join(library, 'licenses', 'looseleaf-MIT.txt'), join(repo, 'licenses', 'looseleaf-MIT.txt'));
++  const files = [
++    { from: 'THIRD_PARTY.md', to: 'THIRD_PARTY.md' },
++    { from: 'licenses/looseleaf-MIT.txt', to: 'licenses/looseleaf-MIT.txt' },
++    { from: 'assets/ink.css', to: 'styles/ink.css' },
++    { from: 'assets/source.json', to: 'assets/source.json' },
++  ];
++  writeFileSync(join(repo, 'materialize.files.json'), JSON.stringify({ version: 1, files }));
++  const git = (...args: string[]) => execFileSync('git', args, { cwd: repo, stdio: 'pipe' });
++  git('init', '-q'); git('config', 'user.name', 'Materialization test'); git('config', 'user.email', 'test@example.invalid');
++  const commit = () => { git('add', '.'); git('commit', '-qm', 'fixture'); };
++  commit();
++  const copy = () => spawnSync(process.execPath, [join(repo, 'scripts', 'materialize.mjs'), target], { cwd: root, encoding: 'utf8' });
++  const check = () => spawnSync('sh', [join(target, 'check-vendor.sh')], { cwd: root, encoding: 'utf8' });
++  const clean = () => rmSync(root, { recursive: true, force: true });
++  return { root, repo, target, files, copy, check, commit, clean };
++}
++test('materialization hashes code, explicit CSS/assets, MIT notices and checker; rerun is deterministic', () => {
++  const f = fixture(); try {
++    const copied = f.copy(); assert.equal(copied.status, 0, copied.stderr);
++    assert.equal(f.check().status, 0);
++    const lock = readFileSync(join(f.target, 'VENDOR.lock'), 'utf8');
++    for (const path of ['index.ts', 'styles/ink.css', 'assets/source.json', 'THIRD_PARTY.md', 'licenses/looseleaf-MIT.txt', 'check-vendor.sh', 'check-vendor.mjs']) assert(lock.includes('  ' + path + '\n'));
++    assert(!existsSync(join(f.target, 'omit.test.ts')));
++    assert.equal(f.copy().status, 0); assert.equal(readFileSync(join(f.target, 'VENDOR.lock'), 'utf8'), lock);
++  } finally { f.clean(); }
++});
++test('edit, omission, extra asset and checker drift fail; failed rematerialization preserves evidence', () => {
++  for (const mode of ['edit', 'missing', 'extra', 'checker']) {
++    const f = fixture(); try {
++      assert.equal(f.copy().status, 0);
++      if (mode === 'missing') rmSync(join(f.target, 'licenses/looseleaf-MIT.txt'));
++      else writeFileSync(join(f.target, mode === 'edit' ? 'styles/ink.css' : mode === 'extra' ? 'extra.png' : 'check-vendor.sh'), 'changed');
++      assert.notEqual(f.check().status, 0, mode);
++      const lock = readFileSync(join(f.target, 'VENDOR.lock'), 'utf8');
++      assert.notEqual(f.copy().status, 0); assert.equal(readFileSync(join(f.target, 'VENDOR.lock'), 'utf8'), lock);
++    } finally { f.clean(); }
++  }
++});
++test('dirty tracked input, untracked source and symlink assets are refused even with ALLOW_DIRTY', () => {
++  for (const mode of ['dirty', 'untracked', 'symlink']) {
++    const f = fixture(); try {
++      if (mode === 'dirty') writeFileSync(join(f.repo, 'assets/ink.css'), 'changed');
++      if (mode === 'untracked') writeFileSync(join(f.repo, 'src/hidden.ts'), 'changed');
++      if (mode === 'symlink') { rmSync(join(f.repo, 'assets/ink.css')); symlinkSync('/etc/hosts', join(f.repo, 'assets/ink.css')); f.commit(); }
++      const result = spawnSync(process.execPath, [join(f.repo, 'scripts/materialize.mjs'), f.target], { env: { ...process.env, ALLOW_DIRTY: '1' }, encoding: 'utf8' });
++      assert.notEqual(result.status, 0, mode);
++      assert(!existsSync(join(f.target, 'VENDOR.lock')));
++    } finally { f.clean(); }
++  }
++});
++test('unsafe lock paths and destination symlinks cannot delete or overwrite unrelated files', () => {
++  const f = fixture(); try {
++    assert.equal(f.copy().status, 0);
++    const outside = join(f.root, 'untouched.txt'); writeFileSync(outside, 'keep');
++    writeFileSync(join(f.target, 'VENDOR.lock'), 'commit ' + 'a'.repeat(40) + '\n' + 'a'.repeat(64) + '  ../untouched.txt\n');
++    assert.notEqual(f.copy().status, 0); assert.equal(readFileSync(outside, 'utf8'), 'keep');
++    rmSync(f.target, { recursive: true }); symlinkSync(f.repo, f.target, 'dir');
++    assert.notEqual(f.copy().status, 0); assert.equal(readFileSync(outside, 'utf8'), 'keep');
++  } finally { f.clean(); }
++});
++
++test('a clean legacy TS-only copy upgrades without losing the existing commit or source', () => {
++  const f = fixture(); try {
++    assert.equal(f.copy().status, 0);
++    const lock = readFileSync(join(f.target, 'VENDOR.lock'), 'utf8');
++    const sourceHash = lock.match(/^([0-9a-f]{64})  index.ts$/m)![1];
++    const commit = lock.match(/^commit .+$/m)![0];
++    rmSync(f.target, { recursive: true }); mkdirSync(f.target);
++    writeFileSync(join(f.target, 'index.ts'), 'export const value = 1;\n');
++    writeFileSync(join(f.target, 'check-vendor.sh'), '# legacy checker\n');
++    writeFileSync(join(f.target, 'VENDOR.lock'), '# legacy\nsource rodriveracom/ducktyper-visuals\n' + commit + '\n' + sourceHash + '  index.ts\n');
++    const result = f.copy(); assert.equal(result.status, 0, result.stderr);
++    assert.equal(f.check().status, 0);
++    assert(readFileSync(join(f.target, 'VENDOR.lock'), 'utf8').includes(commit));
++    assert(existsSync(join(f.target, 'licenses/looseleaf-MIT.txt')));
++  } finally { f.clean(); }
++});
++test('ancillary entries cannot omit the MIT notice, escape the target or collide with source paths', () => {
++  for (const mode of ['notice', 'escape', 'collision']) {
++    const f = fixture(); try {
++      const files = mode === 'notice' ? f.files.filter(x => !x.to.startsWith('licenses/')) : [...f.files, { from: 'assets/source.json', to: mode === 'escape' ? '../outside.json' : 'index.ts/data.json' }];
++      writeFileSync(join(f.repo, 'materialize.files.json'), JSON.stringify({ version: 1, files })); f.commit();
++      assert.notEqual(f.copy().status, 0, mode);
++      assert(!existsSync(join(f.target, 'VENDOR.lock')));
++      assert(!existsSync(join(f.root, 'outside.json')));
++    } finally { f.clean(); }
++  }
++});
