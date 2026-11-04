@@ -70,3 +70,6 @@ Final whole review asked of zeoreviewer and Comic via msg-ducktyper-ducktyper-wa
 
 
 2026-11-04T15:25:55.390223+00:00 currenthost/calibration checkpoint: [SOW15 compacttable](../dt-animationstudio-SOW-15-r103-mobile-full-figure-repair.md). BothoriginalfailuresverifiedMac-mini; ENG-onlyprimaryadopted. Prematureobservedfullstoppedcleanbeforetestsforamendedorder. CorrectedsmallcalibrationprovesactualESMregisterednativebinding,8callbackrows,close+restoration,79rows0drops. Exact8a68sourceportedcleanENGworktree/oldbasepreserved;currentRuntimeprovisioning/launcherentryrequestedbeforeONEobservedENGfull. NoENGgate/renderstarted; allownedjobsended; existingMessengeransweriscontinuation, noscheduledwakeclaimed. Frozen71ae and18/world48/57proofretained; sourceWIPbackedup, noordinarycodePR/fullPASS.
+
+
+16:55Z execution checkpoint: [SOW16 — ENG ordinary qualification failure](../dt-animationstudio-SOW-16-eng-native-mobile-qualification.md). Exact8a68 source remains clean; normal enabled-hook fresh full ran and refused publication at Compose render/schematic gesture parity. Postiz passed; no full PASS/ordinary code PR/new raster claim. Original receipts, proper-root control, bounded controls and precise next persistence witness are preserved. All owned jobs settled; existing Messenger response is continuation. Prior history retained.

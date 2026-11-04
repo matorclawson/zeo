@@ -46,3 +46,6 @@ Runtime found the installed one-call receipt invariant; Architect authorized one
 
 
 2026-11-04T14:38Z current execution: [SOW15](../dt-animationstudio-SOW-15-r103-mobile-full-figure-repair.md) carries actualR3 visual findings, clean mobile/ó candidate8a68, six/eight exact48px measurement and preserved171 baseline failure/native traces. Merged362 and actual8PNGconsumer are distinct from pending successor acceptance. No previous history regenerated.
+
+
+16:55Z execution checkpoint: [SOW16 — ENG ordinary qualification failure](../dt-animationstudio-SOW-16-eng-native-mobile-qualification.md). Exact8a68 source remains clean; normal enabled-hook fresh full ran and refused publication at Compose render/schematic gesture parity. Postiz passed; no full PASS/ordinary code PR/new raster claim. Original receipts, proper-root control, bounded controls and precise next persistence witness are preserved. All owned jobs settled; existing Messenger response is continuation. Prior history retained.
