@@ -1,0 +1,154 @@
+diff --git a/packages/comic-primitives/src/layout/tailFoldProduction.test.ts b/packages/comic-primitives/src/layout/tailFoldProduction.test.ts
+new file mode 100644
+index 00000000..ead0d4a0
+--- /dev/null
++++ b/packages/comic-primitives/src/layout/tailFoldProduction.test.ts
+@@ -0,0 +1,66 @@
++import { describe, expect, it } from "vitest";
++import {
++  bakeLegacyBubblePlacement,
++  type LegacyBubblePlacementGeometry,
++} from "./bakeBubble";
++import { FOLD_PX2, largestFoldPx2 } from "./tailFold";
++
++// Exact normal producer r116 placements after C3/identity processing at
++// canonical 4a5fa52e. Source text, lettering, anchors and 6.25px² guard retained.
++const placements: LegacyBubblePlacementGeometry[] = [
++  {
++    rect: {
++      x: 567.4980184294872,
++      y: 237.165140224359,
++      w: 376.05199999999996,
++      h: 101,
++    },
++    tailDir: "right",
++    maxW: 376.05199999999996,
++    fontSize: 57,
++    tailAnchorX: 752.8071714743588,
++    tailAnchorY: 188.52514022435898,
++    text: "Let’s read it.",
++    headHard: { x: 0, y: 0, w: 0, h: 0 },
++  },
++  {
++    rect: { x: 634.6638024839742, y: 241.73400440705132, w: 246.263, h: 101 },
++    tailDir: "right",
++    maxW: 246.263,
++    fontSize: 57,
++    tailAnchorX: 754.4807491987178,
++    tailAnchorY: 176.8340044070513,
++    text: "Legible.",
++    headHard: { x: 0, y: 0, w: 0, h: 0 },
++  },
++];
++
++describe("normal production steep side tails", () => {
++  it.each(placements)(
++    "does not fold at the exact r116 anchor: $text",
++    (input) => {
++      const before = structuredClone(input);
++      const baked = bakeLegacyBubblePlacement(input);
++      expect(FOLD_PX2).toBe(6.25);
++      expect(largestFoldPx2(baked.polygon)).toBeLessThanOrEqual(FOLD_PX2);
++      expect(input).toEqual(before);
++    },
++  );
++  it.each(["left", "right"] as const)(
++    "keeps zero-reach %s tails unfolded above and below the body",
++    (tailDir) => {
++      for (const placement of placements)
++        for (const offset of [-100, 200]) {
++          const input = {
++            ...placement,
++            tailDir,
++            tailAnchorX: placement.rect.x + placement.rect.w / 2,
++            tailAnchorY: placement.rect.y + offset,
++          };
++          expect(
++            largestFoldPx2(bakeLegacyBubblePlacement(input).polygon),
++          ).toBeLessThanOrEqual(FOLD_PX2);
++        }
++    },
++  );
++});
+diff --git a/packages/comic-primitives/src/organicBubbleGeometry.ts b/packages/comic-primitives/src/organicBubbleGeometry.ts
+index d5b852b9..0057edc6 100644
+--- a/packages/comic-primitives/src/organicBubbleGeometry.ts
++++ b/packages/comic-primitives/src/organicBubbleGeometry.ts
+@@ -696,7 +696,16 @@ function bowedTailEdge(
+   const axx = tipV.x - (sA.x + sB.x) / 2;
+   const axy = tipV.y - (sA.y + sB.y) / 2;
+   const axl = Math.hypot(axx, axy) || 1;
+-  const bow = Math.min(7, axl * 0.12);
++  // A zero-horizontal-reach side tip can sit above/below both shoulders. Its two
++  // curved legs then overlap when their common lateral bow exceeds the
++  // collapsed triangle's outward reach. Keep the
++  // exact tip and shoulders; those extrapolated detours use straight legs.
++  const sideShoulders = sA.kind === "shoulderT" || sA.kind === "shoulderB";
++  const extrapolatedSide =
++    sideShoulders &&
++    axx === 0 &&
++    (tipV.y < Math.min(sA.y, sB.y) || tipV.y > Math.max(sA.y, sB.y));
++  const bow = extrapolatedSide ? 0 : Math.min(7, axl * 0.12);
+   const bx = (axy / axl) * bow;
+   const by = (-axx / axl) * bow;
+   const ex = p2.x - p1.x;
+@@ -707,6 +716,33 @@ function bowedTailEdge(
+   ];
+ }
+ 
++/** Keep the body curve on its side of a zero-reach tail's attachment edge.
++ * A Catmull handle past that edge crosses the returning tail leg even when
++ * the two tail legs themselves are straight. Ordinary side tails are unchanged.
++ */
++function sideTailBodyHandle(
++  handle: Point,
++  body: Point,
++  shoulder: Point,
++  otherShoulder: Point,
++  tip: Point,
++): Point {
++  const extrapolated =
++    tip.x === shoulder.x &&
++    (tip.y < Math.min(shoulder.y, otherShoulder.y) ||
++      tip.y > Math.max(shoulder.y, otherShoulder.y));
++  return extrapolated
++    ? {
++        ...handle,
++        x: clamp(
++          Math.min(body.x, shoulder.x),
++          Math.max(body.x, shoulder.x),
++          handle.x,
++        ),
++      }
++    : handle;
++}
++
+ /**
+  * Emit the cubic control-point array from a tagged ring:
+  * - body→body            : Catmull handles (C1-smooth, the (V-a) body).
+@@ -781,7 +817,11 @@ function emitRingControlPoints(ring: RingVertex[]): Point[] {
+       // shoulder and loops back across the tail (org#730: the side-tail fold).
+       const s = Math.sign(at(i + 3).y - p2.y) || 1;
+       const len = clamp(4, 16, Math.abs(p1.y - p2.y) * 0.4);
+-      push3(catmullOut(i), { x: p2.x, y: p2.y - s * len }, p2);
++      push3(
++        sideTailBodyHandle(catmullOut(i), p1, p2, at(i + 3), at(i + 2)),
++        { x: p2.x, y: p2.y - s * len },
++        p2,
++      );
+       continue;
+     }
+     if (p1.kind === "shoulderT" || p1.kind === "shoulderB") {
+@@ -790,7 +830,11 @@ function emitRingControlPoints(ring: RingVertex[]): Point[] {
+       // into the body anchor.
+       const s = Math.sign(p1.y - at(i - 2).y) || 1;
+       const len = clamp(4, 16, Math.abs(p2.y - p1.y) * 0.4);
+-      push3({ x: p1.x, y: p1.y + s * len }, catmullIn(i), p2);
++      push3(
++        { x: p1.x, y: p1.y + s * len },
++        sideTailBodyHandle(catmullIn(i), p2, p1, at(i - 2), at(i - 1)),
++        p2,
++      );
+       continue;
+     }
+     // body → body

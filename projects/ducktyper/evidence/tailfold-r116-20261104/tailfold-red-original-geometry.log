@@ -1,0 +1,80 @@
+
+> @sa/comic-primitives@0.1.0 test
+> vitest run src/layout/tailFoldProduction.test.ts
+
+
+ RUN  v3.2.4 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-mobile-ingestion/packages/comic-primitives
+
+ ❯ src/layout/tailFoldProduction.test.ts (4 tests | 4 failed) 8ms
+   × normal production steep side tails > does not fold at the exact r116 anchor: 'Let’s read it.' 4ms
+     → expected 200.10409663028258 to be less than or equal to 6.25
+   × normal production steep side tails > does not fold at the exact r116 anchor: 'Legible.' 1ms
+     → expected 122.69363457793952 to be less than or equal to 6.25
+   × normal production steep side tails > keeps zero-reach left tails unfolded above and below the body 1ms
+     → expected 18.561781956661434 to be less than or equal to 6.25
+   × normal production steep side tails > keeps zero-reach right tails unfolded above and below the body 1ms
+     → expected 213.89313024526928 to be less than or equal to 6.25
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/layout/tailFoldProduction.test.ts > normal production steep side tails > does not fold at the exact r116 anchor: 'Let’s read it.'
+AssertionError: expected 200.10409663028258 to be less than or equal to 6.25
+ ❯ src/layout/tailFoldProduction.test.ts:45:45
+     43|       const baked = bakeLegacyBubblePlacement(input);
+     44|       expect(FOLD_PX2).toBe(6.25);
+     45|       expect(largestFoldPx2(baked.polygon)).toBeLessThanOrEqual(FOLD_P…
+       |                                             ^
+     46|       expect(input).toEqual(before);
+     47|     },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/layout/tailFoldProduction.test.ts > normal production steep side tails > does not fold at the exact r116 anchor: 'Legible.'
+AssertionError: expected 122.69363457793952 to be less than or equal to 6.25
+ ❯ src/layout/tailFoldProduction.test.ts:45:45
+     43|       const baked = bakeLegacyBubblePlacement(input);
+     44|       expect(FOLD_PX2).toBe(6.25);
+     45|       expect(largestFoldPx2(baked.polygon)).toBeLessThanOrEqual(FOLD_P…
+       |                                             ^
+     46|       expect(input).toEqual(before);
+     47|     },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/layout/tailFoldProduction.test.ts > normal production steep side tails > keeps zero-reach left tails unfolded above and below the body
+AssertionError: expected 18.561781956661434 to be less than or equal to 6.25
+ ❯ src/layout/tailFoldProduction.test.ts:62:13
+     60|           expect(
+     61|             largestFoldPx2(bakeLegacyBubblePlacement(input).polygon),
+     62|           ).toBeLessThanOrEqual(FOLD_PX2);
+       |             ^
+     63|         }
+     64|     },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/layout/tailFoldProduction.test.ts > normal production steep side tails > keeps zero-reach right tails unfolded above and below the body
+AssertionError: expected 213.89313024526928 to be less than or equal to 6.25
+ ❯ src/layout/tailFoldProduction.test.ts:62:13
+     60|           expect(
+     61|             largestFoldPx2(bakeLegacyBubblePlacement(input).polygon),
+     62|           ).toBeLessThanOrEqual(FOLD_PX2);
+       |             ^
+     63|         }
+     64|     },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Start at  19:35:18
+   Duration  520ms (transform 218ms, setup 0ms, collect 262ms, tests 8ms, environment 0ms, prepare 49ms)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-mobile-ingestion/packages/comic-primitives
+npm error workspace @sa/comic-primitives@0.1.0
+npm error location /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-mobile-ingestion/packages/comic-primitives
+npm error command failed
+npm error command sh -c vitest run src/layout/tailFoldProduction.test.ts
