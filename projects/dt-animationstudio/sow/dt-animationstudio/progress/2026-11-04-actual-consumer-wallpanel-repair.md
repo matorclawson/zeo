@@ -88,3 +88,14 @@ Final whole review asked of zeoreviewer and Comic via msg-ducktyper-ducktyper-wa
 
 
 18:02Z delivery checkpoint: [current compact SOW16](../dt-animationstudio-SOW-16-eng-native-mobile-qualification.md). Ordinary enginePR363 OPENready exact537/tree29b5 after fresh ENG hookPASS884e/raw e844, Studio137/watcher30. Deterministic independence gate/native separate target; corrected nativeb337PASS147.138ms/competing0, all5blobs unchanged in generated-census successor. Both source reviews clear, both whole verdicts requested; no merge/install/mobile acceptance yet. Daily deferred by primary, on-demand afterwatcherchange/beforerelease. All own jobs ended, whole-review Messenger response is continuation; then mainverify/rebase8a68/normalhook.
+
+
+18:27Z next material checkpoint: [SOW17 — mobile qualified](../dt-animationstudio-SOW-17-mobile-qualified-canonical-consumer.md). PR363 merged347/tree29b5 and records2051 integrated280cb; preserved17mobileblobs rebasedunchanged to0deb. Ordinary ENG hookPASS960e/rawdd64, readyPR364, reviewerwholeAPPROVE; Runtimewhole/signature/merge pending. Frozen71ae/privateeightinput retained, sole producer held forcanonicalmain. All ownjobsended; current whole-review Messenger request is continuation. OriginalSOW16/evidence remains immutable.
+
+
+18:36Z canonical integration: [current SOW17](../dt-animationstudio-SOW-17-mobile-qualified-canonical-consumer.md). Both independent whole APPROVE received and PR364 officiallyMERGED18:28:25 at a5195f997e3adad8ba2e3358a153d837e9df3bb8/tree749b, exactlyqualified0deb. Sole Comic production handoff sent for unchangedfrozen71ae eight-content input, build provenance and full360320/reference outputs; no acknowledgement/job/rasteraccepted byroot at thiscutoff. All ownjobsended; actualconsumer completion reply is current continuation. No duplicate rootproducer or daily schedule claim.
+
+
+## 19:18Z canonical ingestion repair qualification
+
+Actual sole consumer r114 failed EXIT1 in ingestion before bundle/pixels, raw3b0df93d; all18 mobile fields rejected. Architect assigned shared finite schema repair. Exactac881/tree9338 real unchanged40af/71ae generation now PASS all18/every authored field. Fresh normal ENG hook PASS makeverify0/602469ms, controls settled, ordinary remote verified. PR365 OPEN ready; whole reviews requested from reviewer/Runtime. No new mobile raster/acceptance. Current full checkpoint: [SOW17](../dt-animationstudio-SOW-17-mobile-qualified-canonical-consumer.md). Next normal integration, then one retained sole Comic retry. Messenger reply delivery is continuation; no running owned job or scheduled wake.

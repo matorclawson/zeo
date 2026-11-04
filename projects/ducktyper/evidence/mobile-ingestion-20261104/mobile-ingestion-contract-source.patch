@@ -1,0 +1,271 @@
+diff --git a/content-collections.ts b/content-collections.ts
+index 50ea0f38..fdab3c83 100644
+--- a/content-collections.ts
++++ b/content-collections.ts
+@@ -35,6 +35,11 @@ import {
+   admitsComicWorldControls,
+ } from "./packages/comic-slides/src/schemas/world-props";
+ import { ExplanatoryRelationshipSchema } from "./packages/episode-visuals/src/shared/relationship";
++import {
++  EvidencePresentationSchema,
++  admitsEvidencePresentation,
++  EVIDENCE_PRESENTATION_REQUIREMENT,
++} from "./packages/comic-slides/src/schemas/evidence-presentation";
+ import {
+   CHARACTER_IDS,
+   CODE_BLOCK_LANGS,
+@@ -797,13 +802,15 @@ const LegacyPanelDataSchema = z
+   .object({
+     // Preserve the same pinned relationship contract the author and painter validate.
+     explanation: ExplanatoryRelationshipSchema.optional(),
++    evidencePresentation: EvidencePresentationSchema.optional(),
+     characters: z.array(LegacyCharacterRefSchema).default([]),
+     dialogue: z.array(LegacyDialogueSchema).default([]),
+     background: LegacyPanelBackgroundSchema.optional(),
+     sfxText: z.string().max(20).optional(),
+     sfx: z.array(LegacySfxTrackEnum).default([]),
+   })
+-  .strict();
++  .strict()
++  .refine(admitsEvidencePresentation, EVIDENCE_PRESENTATION_REQUIREMENT);
+ 
+ const LegacySlideDataSchema = z
+   .object({
+@@ -1661,9 +1668,9 @@ const protocols = defineCollection({
+       parsedMoments &&
+       typeof parsedMoments === "object" &&
+       "moments" in parsedMoments &&
+-      Array.isArray((parsedMoments as { moments: unknown }).moments)
++      Array.isArray(parsedMoments.moments)
+     ) {
+-      momentsArray = (parsedMoments as { moments: unknown[] }).moments;
++      momentsArray = parsedMoments.moments;
+     } else {
+       throw new Error(
+         `protocol ${frontmatter.slug}: \`\`\`yaml moments block must be ` +
+diff --git a/packages/cli/tests/protocol-explanation-source.test.ts b/packages/cli/tests/protocol-explanation-source.test.ts
+index 9d11bd1e..85fbde3f 100644
+--- a/packages/cli/tests/protocol-explanation-source.test.ts
++++ b/packages/cli/tests/protocol-explanation-source.test.ts
+@@ -1,7 +1,19 @@
+ // Retained held-render cases test structural preservation only; schema acceptance
+ // is not semantic, editorial or visual approval of these diagrams.
+ import { describe, expect, it } from "vitest";
+-import { readFileSync } from "node:fs";
++import {
++  readFileSync,
++  mkdtempSync,
++  mkdirSync,
++  writeFileSync,
++  symlinkSync,
++  rmSync,
++} from "node:fs";
++import { spawnSync } from "node:child_process";
++import os from "node:os";
++import path from "node:path";
++import { fileURLToPath } from "node:url";
++import { stringify as stringifyYaml } from "yaml";
+ import { ProtocolFrontmatterSchema } from "../../../content-collections";
+ import type { ExplanatoryRelationship } from "../../episode-visuals/src/shared/relationship";
+ import { parseWithCurrentVisualsForTest } from "./helpers/current-visuals-fixture";
+@@ -92,3 +104,137 @@ describe("shared explanations at the generated protocol boundary", () => {
+     ).toBe(false);
+   });
+ });
++
++describe("mobile evidence at the actual content generation boundary", () => {
++  it.each(["standard", "mobile"])(
++    "preserves %s with evidence in both schemas",
++    (profile) => {
++      const input = source(examples[1].explanation, {
++        evidencePresentation: profile,
++      });
++      const parsed = ProtocolFrontmatterSchema.parse(input);
++      if (parsed.format !== "legacy")
++        throw new Error("Expected legacy protocol");
++      const panel = PanelDataSchema.parse(parsed.slides[0].panels[0]);
++      expect(panel.evidencePresentation).toBe(profile);
++      expect(panel.explanation).toEqual(examples[1].explanation);
++    },
++  );
++  it.each(["standard", "mobile", "unregistered"])(
++    "refuses %s without source-bound evidence in both schemas",
++    (profile) => {
++      const panel = {
++        characters: [],
++        dialogue: [],
++        evidencePresentation: profile,
++      };
++      expect(PanelDataSchema.safeParse(panel).success).toBe(false);
++      expect(
++        ProtocolFrontmatterSchema.safeParse(
++          source(undefined, { evidencePresentation: profile }),
++        ).success,
++      ).toBe(false);
++    },
++  );
++  it("keeps absence compatible and unknown panel fields strict", () => {
++    expect(ProtocolFrontmatterSchema.safeParse(source(undefined)).success).toBe(
++      true,
++    );
++    expect(PanelDataSchema.safeParse({}).success).toBe(true);
++    const extra = { evidencePresentation: "mobile", inventedPainter: true };
++    expect(
++      ProtocolFrontmatterSchema.safeParse(
++        source(examples[1].explanation, extra),
++      ).success,
++    ).toBe(false);
++    expect(
++      PanelDataSchema.safeParse({
++        explanation: examples[1].explanation,
++        ...extra,
++      }).success,
++    ).toBe(false);
++    expect(
++      ProtocolFrontmatterSchema.safeParse(
++        source(examples[1].explanation, {
++          evidencePresentation: "unregistered",
++        }),
++      ).success,
++    ).toBe(false);
++  });
++  it("the real content-gen CLI preserves all18 mobile panels through the production collection", () => {
++    const repo = fileURLToPath(new URL("../../../", import.meta.url));
++    const temp = mkdtempSync(
++      path.join(os.tmpdir(), "protocol-mobile-content-gen-"),
++    );
++    try {
++      mkdirSync(path.join(temp, "content/protocols"), { recursive: true });
++      symlinkSync(
++        path.join(repo, "node_modules"),
++        path.join(temp, "node_modules"),
++        "dir",
++      );
++      writeFileSync(
++        path.join(temp, "package.json"),
++        JSON.stringify({ type: "module" }),
++      );
++      // Reuse the actual production collection, including its schema/transform.
++      // No production source is copied into the code fixture or shared output.
++      const config = path.join(temp, "content-collections.ts");
++      writeFileSync(
++        config,
++        `import actual from ${JSON.stringify(path.join(repo, "content-collections.ts"))};\nexport default { content: actual.content.filter(c => c.name === "protocols") };\n`,
++      );
++      const input = source(examples[1].explanation, {
++        evidencePresentation: "mobile",
++      });
++      const template = input.slides[0].panels[0];
++      input.slides = Array.from({ length: 8 }, (_, index) => ({
++        ...input.slides[0],
++        id: index + 1,
++        layout: index < 6 ? "split-h" : "stack-3",
++        panels: Array.from({ length: index < 6 ? 2 : 3 }, () => ({
++          ...template,
++        })),
++      }));
++      const { content, ...frontmatter } = input;
++      writeFileSync(
++        path.join(temp, "content/protocols/mobile-fixture.md"),
++        `---\n${stringifyYaml(frontmatter)}---\n${content}`,
++      );
++      const run = spawnSync(
++        process.execPath,
++        [
++          path.join(
++            repo,
++            "node_modules/@content-collections/cli/dist/index.js",
++          ),
++          "build",
++          "--config",
++          config,
++        ],
++        { cwd: temp, encoding: "utf8", timeout: 15_000 },
++      );
++      if (run.error) throw run.error;
++      expect(run.status, run.stdout + run.stderr).toBe(0);
++      const generated = readFileSync(
++        path.join(temp, ".content-collections/generated/allProtocols.js"),
++        "utf8",
++      );
++      const documents = JSON.parse(
++        generated
++          .replace(/^\s*export default\s*/u, "")
++          .trim()
++          .replace(/;$/u, ""),
++      ) as { slides: { panels: unknown[] }[] }[];
++      const panels = documents[0].slides.flatMap((slide) => slide.panels);
++      expect(panels).toHaveLength(18);
++      for (const raw of panels) {
++        const panel = PanelDataSchema.parse(raw);
++        expect(panel.evidencePresentation).toBe("mobile");
++        expect(panel.explanation).toEqual(examples[1].explanation);
++      }
++    } finally {
++      rmSync(temp, { recursive: true, force: true });
++    }
++  }, 20_000);
++});
+diff --git a/packages/comic-slides/src/schemas/evidence-presentation.ts b/packages/comic-slides/src/schemas/evidence-presentation.ts
+new file mode 100644
+index 00000000..d71b7992
+--- /dev/null
++++ b/packages/comic-slides/src/schemas/evidence-presentation.ts
+@@ -0,0 +1,18 @@
++import { z } from "zod";
++
++/** One contract for protocol ingestion and the runtime panel schema. */
++export const EvidencePresentationSchema = z.enum(["standard", "mobile"]);
++
++export function admitsEvidencePresentation(panel: {
++  evidencePresentation?: z.infer<typeof EvidencePresentationSchema>;
++  explanation?: { evidence?: unknown };
++}): boolean {
++  return (
++    panel.evidencePresentation === undefined ||
++    Boolean(panel.explanation?.evidence)
++  );
++}
++
++export const EVIDENCE_PRESENTATION_REQUIREMENT = {
++  message: "Evidence presentation requires source-bound evidence",
++};
+diff --git a/packages/comic-slides/src/schemas/index.ts b/packages/comic-slides/src/schemas/index.ts
+index 12788dc3..1a08bdcb 100644
+--- a/packages/comic-slides/src/schemas/index.ts
++++ b/packages/comic-slides/src/schemas/index.ts
+@@ -17,6 +17,11 @@ import {
+   admitsComicWorldControls,
+ } from "./world-props";
+ import { CHARACTER_IDS } from "@sa/episode-ir/constants";
++import {
++  EvidencePresentationSchema,
++  admitsEvidencePresentation,
++  EVIDENCE_PRESENTATION_REQUIREMENT,
++} from "./evidence-presentation";
+ import type { BALLOON_KIND_OF_BUBBLE_TYPE } from "@sa/comic-primitives/expression/balloonKind";
+ 
+ // ── Vocabulary enums ──────────────────────────────────────────────────────────
+@@ -614,7 +619,7 @@ export const PanelDataSchema = z
+     explanation: ExplanatoryRelationshipSchema.optional(),
+     /** Mobile evidence uses the engine's larger lettering and complete reaction
+      *  framing. Absent/standard retains existing presentation; no authored pixels. */
+-    evidencePresentation: z.enum(["standard", "mobile"]).optional(),
++    evidencePresentation: EvidencePresentationSchema.optional(),
+     /** Background scene for this panel */
+     background: PanelBackgroundSchema.optional(),
+     /**
+@@ -625,12 +630,7 @@ export const PanelDataSchema = z
+     sfx: z.array(SfxTrackSchema).default([]),
+   })
+   .strict()
+-  .refine(
+-    (panel) =>
+-      panel.evidencePresentation === undefined ||
+-      Boolean(panel.explanation?.evidence),
+-    { message: "Evidence presentation requires source-bound evidence" },
+-  );
++  .refine(admitsEvidencePresentation, EVIDENCE_PRESENTATION_REQUIREMENT);
+ export type PanelData = z.infer<typeof PanelDataSchema>;
+ 
+ /** A full slide — one image in the carousel */
