@@ -1,0 +1,47 @@
+{
+  "sow": "Comic01 / Studio01 SOW7 / Thought6",
+  "kind": "FINITE_SOURCE_REVIEW_NOT_WHOLE_GATE",
+  "repo": "rodriveracom/dt-animationstudio",
+  "head": "5e5bff1138999522e8fbe38c289204974cbba18c",
+  "tree": "48c5dd1f37c2041c5814c1798dcd4bd0aec9d740",
+  "base": "53067fc598c71e1eb85046dab0169c4415e86c4b",
+  "verdict": "changes_requested",
+  "findings": [
+    {
+      "id": "THOUGHT-UTTERANCE-CAPTION-ROLE-01",
+      "severity": "medium",
+      "status": "PARTIALLY_ADDRESSED_REMAINING_NO_EVIDENCE_CASE",
+      "path": "packages/comic-slides/src/compositions/helpers/explanationAllocation.ts",
+      "line": 157,
+      "summary": "Explicit utterance role still depends on optional evidence presence",
+      "counterexample": {
+        "characters": [],
+        "dialogue": [
+          {
+            "character": "caption",
+            "type": "caption",
+            "contentRole": "utterance",
+            "text": "Quackster: “Wrong.”"
+          }
+        ]
+      },
+      "static_result": "Native schema admits this panel; nativeSpeechFontSize(panel,31) returns31, so the new no-tail body painter receives31 instead of declared57. No actual runtime reproduction was executed by Comic.",
+      "repair": "Apply utterance R1 independently of evidence; retain legacy speech behavior. Alternatively explicitly reject an unsupported role/context rather than admit and paint below its contract. Add the no-evidence caption and narrator role control."
+    }
+  ],
+  "reviewer": "dt-comic-slides-maintainer/gen1",
+  "actor": "01a15758-8ae2-76c1-91f7-f2982d045e8b",
+  "issued_at": "2026-11-04T08:41:04.117077+00:00",
+  "verification": {
+    "delta_paths": 9,
+    "focused_receipt": "Exact head/tree, EXIT0, dirty false before/after",
+    "raw_log_sha256": "18d9ae4b122a6d986423a1b05bcdc1f3c2e57d58b09d076bfb00c20f2d6581eb",
+    "tests": "22PASS/3files, existing run independently hashed/read, not rerun"
+  },
+  "not_claimed": [
+    "whole approval",
+    "merged usable head",
+    "render/phone acceptance",
+    "baseline gate PASS"
+  ]
+}

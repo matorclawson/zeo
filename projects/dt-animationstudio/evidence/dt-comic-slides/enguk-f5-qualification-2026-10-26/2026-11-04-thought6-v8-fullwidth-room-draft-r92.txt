@@ -1,0 +1,66 @@
+diff --git a/packages/cli/tests/native-evidence-reaction.test.ts b/packages/cli/tests/native-evidence-reaction.test.ts
+index 70bc0b87..fbc6d0ea 100644
+--- a/packages/cli/tests/native-evidence-reaction.test.ts
++++ b/packages/cli/tests/native-evidence-reaction.test.ts
+@@ -288,4 +288,36 @@ describe("native source evidence and reaction foreground", () => {
+     expect(html).not.toContain("font-size:47px");
+     expect(html).toContain("The question is damaged.");
+   });
++  it.each(["caption", "narrator"] as const)(
++    "honors a declared %s utterance without an explanatory subject",
++    (type) => {
++      const value = PanelDataSchema.parse({
++        characters: [],
++        dialogue: [
++          {
++            character: "caption",
++            type,
++            contentRole: "utterance",
++            text: "Quackster: “Wrong.”",
++          },
++        ],
++      });
++      expect(nativeSpeechFontSize(value, 31)).toBe(57);
++      const unmarked = PanelDataSchema.parse({
++        ...value,
++        dialogue: [{ ...value.dialogue[0], contentRole: undefined }],
++      });
++      expect(nativeSpeechFontSize(unmarked, 31)).toBe(31);
++      const result = computePlacements(
++        value,
++        1080,
++        540,
++        "4x5",
++        31,
++        {},
++        typeSpec,
++      );
++      expect(result.placements).toEqual([null]);
++    },
++  );
+ });
+diff --git a/packages/comic-slides/src/compositions/helpers/explanationAllocation.ts b/packages/comic-slides/src/compositions/helpers/explanationAllocation.ts
+index 879725d8..2f44a812 100644
+--- a/packages/comic-slides/src/compositions/helpers/explanationAllocation.ts
++++ b/packages/comic-slides/src/compositions/helpers/explanationAllocation.ts
+@@ -154,12 +154,15 @@ export function nativeSpeechFontSize(
+   panel: PanelData,
+   requested: number,
+ ): number {
+-  return panel.explanation?.evidence &&
++  const utterance = panel.dialogue.some(
++    (line) => line.contentRole === "utterance",
++  );
++  const evidenceSpeech =
++    panel.explanation?.evidence &&
+     panel.dialogue.some(
+-      (line) =>
+-        line.contentRole === "utterance" ||
+-        (line.type !== "caption" && line.type !== "narrator"),
+-    )
++      (line) => line.type !== "caption" && line.type !== "narrator",
++    );
++  return utterance || evidenceSpeech
+     ? Math.max(requested, R1_FLOOR_FONT_PX)
+     : requested;
+ }
