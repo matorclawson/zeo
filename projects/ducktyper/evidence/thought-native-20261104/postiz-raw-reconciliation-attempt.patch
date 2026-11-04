@@ -1,0 +1,113 @@
+diff --git a/packages/studio/src/postiz/watcher.ts b/packages/studio/src/postiz/watcher.ts
+index 6063c32c..d1e96c03 100644
+--- a/packages/studio/src/postiz/watcher.ts
++++ b/packages/studio/src/postiz/watcher.ts
+@@ -130,6 +130,30 @@ export class PostizWatcher extends EventEmitter {
+       if (path.basename(filePath) !== MANIFEST_FILENAME) return;
+       void this.handleManifestAppeared(filePath);
+     };
++    // Native directory notifications can outlive the watched manifest inode.
++    // Reconcile this event once, even when chokidar cannot classify it as add
++    // or change. This is event-driven, with no scan timer or polling backend.
++    this.watcher.on(
++      "raw",
++      (_event: string, _file: string, details: unknown) => {
++        if (
++          !details ||
++          typeof details !== "object" ||
++          !("watchedPath" in details) ||
++          typeof details.watchedPath !== "string"
++        )
++          return;
++        const observed = path.resolve(details.watchedPath);
++        const root = path.resolve(this.inboundRoot);
++        const folder =
++          path.dirname(observed) === root ? observed : path.dirname(observed);
++        if (path.dirname(folder) !== root) return;
++        // Raw rename events precede chokidar's atomic unlink/re-add coalescing.
++        // They may discover a present manifest, but must not invent a transient
++        // missing-file error; the normal unlink channel owns invalidation.
++        void this.reconcileDayFolder(folder, true);
++      },
++    );
+     this.watcher.on("add", revalidateManifest);
+     this.watcher.on("change", revalidateManifest);
+     // Removal invalidates the drop through the existing folder error channel.
+@@ -165,7 +189,10 @@ export class PostizWatcher extends EventEmitter {
+     }
+   }
+ 
+-  private async reconcileDayFolder(folder: string): Promise<void> {
++  private async reconcileDayFolder(
++    folder: string,
++    transientMissing = false,
++  ): Promise<void> {
+     if (
+       !this.watcher ||
+       path.dirname(path.resolve(folder)) !== path.resolve(this.inboundRoot)
+@@ -174,7 +201,10 @@ export class PostizWatcher extends EventEmitter {
+     try {
+       const files = await fs.readdir(folder);
+       if (this.watcher && files.includes(MANIFEST_FILENAME)) {
+-        await this.handleManifestAppeared(path.join(folder, MANIFEST_FILENAME));
++        await this.handleManifestAppeared(
++          path.join(folder, MANIFEST_FILENAME),
++          transientMissing,
++        );
+       }
+     } catch (err) {
+       this.reportReconciliationError(folder, err);
+@@ -198,7 +228,10 @@ export class PostizWatcher extends EventEmitter {
+       } satisfies DayFolderErrorEvent);
+   }
+ 
+-  private async handleManifestAppeared(manifestPath: string): Promise<void> {
++  private async handleManifestAppeared(
++    manifestPath: string,
++    transientMissing = false,
++  ): Promise<void> {
+     if (this.inFlight.has(manifestPath)) {
+       this.pending.add(manifestPath);
+       return;
+@@ -232,6 +265,14 @@ export class PostizWatcher extends EventEmitter {
+         this.emit("ready", { folder, manifest } satisfies DayFolderReadyEvent);
+       }
+     } catch (err) {
++      if (
++        transientMissing &&
++        err &&
++        typeof err === "object" &&
++        "code" in err &&
++        err.code === "ENOENT"
++      )
++        return;
+       const error = toErr(err);
+       if (
+         this.shouldEmitOutcome(
+diff --git a/packages/studio/tests/unit/postiz-watcher.test.ts b/packages/studio/tests/unit/postiz-watcher.test.ts
+index 28e4ff10..92108651 100644
+--- a/packages/studio/tests/unit/postiz-watcher.test.ts
++++ b/packages/studio/tests/unit/postiz-watcher.test.ts
+@@ -114,6 +114,9 @@ describe("PostizWatcher — one-shot reconciliation without file notifications",
+     { notification: "addDir", content: "valid", outcome: "ready" },
+     { notification: "addDir", content: MISSING_VIDEO, outcome: "error" },
+     { notification: "addDir", content: "malformed", outcome: "error" },
++    { notification: "raw", content: "valid", outcome: "ready" },
++    { notification: "raw", content: MISSING_VIDEO, outcome: "error" },
++    { notification: "raw", content: "malformed", outcome: "error" },
+   ] as const)(
+     "$notification reconciles $content through validation",
+     async ({ notification, content, outcome }) => {
+@@ -142,7 +145,11 @@ describe("PostizWatcher — one-shot reconciliation without file notifications",
+           outcome,
+         );
+         watcher.start();
+-        silent.emit(notification, folder);
++        if (notification === "raw") {
++          silent.emit("raw", "rename", MANIFEST_FILENAME, {
++            watchedPath: folder,
++          });
++        } else silent.emit(notification, folder);
+         const result = await event;
+         expect(result.folder).toBe(folder);
+         if ("manifest" in result) expect(result.manifest.date).toBe(DAY_1);
