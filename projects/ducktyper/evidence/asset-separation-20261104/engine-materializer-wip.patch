@@ -1,0 +1,415 @@
+diff --git a/packages/cli/src/ops/assets/asset-lock.ts b/packages/cli/src/ops/assets/asset-lock.ts
+index 07ee07f9..7c33d1e3 100644
+--- a/packages/cli/src/ops/assets/asset-lock.ts
++++ b/packages/cli/src/ops/assets/asset-lock.ts
+@@ -8,6 +8,7 @@ import {
+   readlinkSync,
+   symlinkSync,
+   writeFileSync,
++  type Stats,
+ } from "node:fs";
+ import path from "node:path";
+ 
+@@ -69,7 +70,14 @@ function assertRelativeFilePath(value: unknown, field: string): string {
+     throw new Error(`${field} must be a non-empty relative path`);
+   }
+   const normalized = path.posix.normalize(value);
+-  if (normalized === ".." || normalized.startsWith("../")) {
++  if (
++    value.includes("\\") ||
++    value.includes("\0") ||
++    value !== normalized ||
++    normalized === "." ||
++    normalized === ".." ||
++    normalized.startsWith("../")
++  ) {
+     throw new Error(`${field} escapes its repository`);
+   }
+   return normalized;
+@@ -104,6 +112,8 @@ export function readAssetLock(repoRoot: string): AssetLock {
+     throw new Error("asset lock must contain at least one asset");
+   }
+   const logicalIds = new Set<string>();
++  const payloadPaths = new Set<string>();
++  const runtimePaths = new Set<string>();
+   const assets = raw.assets.map((value, index): LockedAsset => {
+     if (!value || typeof value !== "object") {
+       throw new Error(`assets[${index}] must be an object`);
+@@ -119,15 +129,25 @@ export function readAssetLock(repoRoot: string): AssetLock {
+     if (!Number.isInteger(entry.bytes) || Number(entry.bytes) < 1) {
+       throw new Error(`assets[${index}].bytes must be a positive integer`);
+     }
++    const assetPath = assertRelativeFilePath(
++      entry.path,
++      `assets[${index}].path`,
++    );
++    const runtimePath = assertRelativeFilePath(
++      entry.legacyRuntimePath,
++      `assets[${index}].legacyRuntimePath`,
++    );
++    if (payloadPaths.has(assetPath) || runtimePaths.has(runtimePath)) {
++      throw new Error("duplicate asset payload or runtime path");
++    }
++    payloadPaths.add(assetPath);
++    runtimePaths.add(runtimePath);
+     return {
+       logicalId: entry.logicalId,
+-      path: assertRelativeFilePath(entry.path, `assets[${index}].path`),
++      path: assetPath,
+       sha256: assertSha(entry.sha256, `assets[${index}].sha256`, SHA256),
+       bytes: Number(entry.bytes),
+-      legacyRuntimePath: assertRelativeFilePath(
+-        entry.legacyRuntimePath,
+-        `assets[${index}].legacyRuntimePath`,
+-      ),
++      legacyRuntimePath: runtimePath,
+     };
+   });
+   return {
+@@ -239,21 +259,74 @@ function ensureAbsentOrIdentical(target: string, bytes: Buffer): boolean {
+   return true;
+ }
+ 
++/** No working-copy byte can become a runtime source: derive the shared link
++ * target from the verified tagged blob, and recheck it on every materialization.
++ * Refuse symlinked cache parents/files instead of following them outside root. */
++function statIfPresent(file: string): Stats | undefined {
++  try {
++    return lstatSync(file);
++  } catch (error) {
++    if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
++    throw error;
++  }
++}
++
++function ensureLocalDirectory(
++  root: string,
++  directory: string,
++  create = true,
++): void {
++  const relative = path.relative(root, directory);
++  if (relative.startsWith("..") || path.isAbsolute(relative)) {
++    throw new Error("asset cache directory escapes its root");
++  }
++  let current = root;
++  for (const component of ["", ...relative.split(path.sep)].filter(
++    (part, index) => index === 0 || part,
++  )) {
++    current = path.join(current, component);
++    const stat = statIfPresent(current);
++    if (stat) {
++      if (!stat.isDirectory() || stat.isSymbolicLink()) {
++        throw new Error(`asset directory is not a local directory: ${current}`);
++      }
++    } else if (create) {
++      mkdirSync(current);
++    } else {
++      throw new Error(`asset directory is absent: ${current}`);
++    }
++  }
++}
++
+ function materializeLink(
+-  sourceRepo: string,
++  repoRoot: string,
++  lock: AssetLock,
+   asset: LockedAsset,
+   target: string,
++  taggedBytes: Buffer,
+ ): void {
+-  const source = path.join(sourceRepo, ...asset.path.split("/"));
+-  if (!existsSync(source)) {
+-    throw new Error(`development source is absent: ${source}`);
++  const source = path.join(
++    repoRoot,
++    ".ducktyper-assets",
++    "cache",
++    lock.tagObject,
++    ...asset.path.split("/"),
++  );
++  ensureLocalDirectory(repoRoot, path.dirname(source));
++  const sourceStat = statIfPresent(source);
++  if (sourceStat) {
++    if (!sourceStat.isFile() || sourceStat.isSymbolicLink()) {
++      throw new Error(`asset cache is not a regular file: ${source}`);
++    }
++    verifyBytes(asset, readFileSync(source));
++  } else {
++    writeFileSync(source, taggedBytes, { flag: "wx", mode: 0o444 });
+   }
+-  verifyBytes(asset, readFileSync(source));
+-  if (!existsSync(target)) {
+-    symlinkSync(source, target);
++  const stat = statIfPresent(target);
++  if (!stat) {
++    symlinkSync(path.relative(path.dirname(target), source), target);
+     return;
+   }
+-  const stat = lstatSync(target);
+   if (!stat.isSymbolicLink()) {
+     throw new Error(`link mode refuses non-symlink target: ${target}`);
+   }
+@@ -261,6 +334,7 @@ function materializeLink(
+   if (existing !== source) {
+     throw new Error(`link mode refuses a link to another source: ${target}`);
+   }
++  verifyBytes(asset, readFileSync(target));
+ }
+ 
+ function materializeOneAsset(
+@@ -273,11 +347,17 @@ function materializeOneAsset(
+   const taggedBytes = gitBytes(sourceRepo, `${lock.tag}:${asset.path}`);
+   verifyBytes(asset, taggedBytes);
+   const target = viewPath(repoRoot, asset);
+-  mkdirSync(path.dirname(target), { recursive: true });
++  ensureLocalDirectory(repoRoot, path.dirname(target));
+   if (mode === "link") {
+-    materializeLink(sourceRepo, asset, target);
+-  } else if (!ensureAbsentOrIdentical(target, taggedBytes)) {
+-    writeFileSync(target, taggedBytes, { flag: "wx" });
++    materializeLink(repoRoot, lock, asset, target, taggedBytes);
++  } else {
++    const stat = statIfPresent(target);
++    if (stat && (!stat.isFile() || stat.isSymbolicLink())) {
++      throw new Error(`copy mode refuses non-regular target: ${target}`);
++    }
++    if (!ensureAbsentOrIdentical(target, taggedBytes)) {
++      writeFileSync(target, taggedBytes, { flag: "wx" });
++    }
+   }
+   return {
+     logicalId: asset.logicalId,
+@@ -292,6 +372,9 @@ export function materializeAssets(options: {
+   sourceRepo: string;
+   mode: AssetMaterializationMode;
+ }): MaterializationReceipt {
++  if (options.mode !== "link" && options.mode !== "copy") {
++    throw new Error("asset materialization mode must be link or copy");
++  }
+   const repoRoot = path.resolve(options.repoRoot);
+   const sourceRepo = path.resolve(options.sourceRepo);
+   const lock = readAssetLock(repoRoot);
+@@ -319,11 +402,50 @@ export function materializeAssets(options: {
+   return receipt;
+ }
+ 
++function inspectReceiptAssets(
++  lock: AssetLock,
++  receipt: MaterializationReceipt,
++): string[] {
++  const reasons: string[] = [];
++  if (
++    !Array.isArray(receipt.assets) ||
++    receipt.assets.length !== lock.assets.length
++  ) {
++    reasons.push("ASSET_RECEIPT_ASSETS_MISMATCH");
++  } else {
++    for (const asset of lock.assets) {
++      const matches = receipt.assets.filter(
++        (entry) => entry?.logicalId === asset.logicalId,
++      );
++      const expectedPath = path.posix.join(
++        ".ducktyper-assets",
++        "view",
++        asset.path,
++      );
++      if (
++        matches.length !== 1 ||
++        matches[0].path !== expectedPath ||
++        matches[0].sha256 !== asset.sha256 ||
++        matches[0].bytes !== asset.bytes
++      ) {
++        reasons.push(`ASSET_RECEIPT_ENTRY_MISMATCH:${asset.logicalId}`);
++      }
++    }
++  }
++  return reasons;
++}
++
+ function inspectReceiptIdentity(
+   lock: AssetLock,
+   receipt: MaterializationReceipt,
+ ): string[] {
+   const reasons: string[] = [];
++  reasons.push(...inspectReceiptAssets(lock, receipt));
++  if (receipt.schemaVersion !== 1) reasons.push("ASSET_RECEIPT_SCHEMA_INVALID");
++  if (receipt.repository !== lock.repository)
++    reasons.push("ASSET_RECEIPT_REPOSITORY_MISMATCH");
++  if (receipt.mode !== "link" && receipt.mode !== "copy")
++    reasons.push("ASSET_RECEIPT_MODE_INVALID");
+   if (receipt.state !== "materialized-verified")
+     reasons.push("ASSET_RECEIPT_STATE_INVALID");
+   if (receipt.tag !== lock.tag) reasons.push("ASSET_RECEIPT_TAG_MISMATCH");
+@@ -344,7 +466,27 @@ function inspectOneAsset(
+   const reasons: string[] = [];
+   const target = viewPath(repoRoot, asset);
+   try {
++    ensureLocalDirectory(repoRoot, path.dirname(target), false);
+     const stat = lstatSync(target);
++    if (receipt.mode === "link") {
++      const source = path.join(
++        repoRoot,
++        ".ducktyper-assets",
++        "cache",
++        receipt.tagObject,
++        ...asset.path.split("/"),
++      );
++      ensureLocalDirectory(repoRoot, path.dirname(source), false);
++      if (!lstatSync(source).isFile() || lstatSync(source).isSymbolicLink()) {
++        reasons.push(`ASSET_CACHE_NOT_REGULAR:${asset.logicalId}`);
++      }
++      if (
++        !stat.isSymbolicLink() ||
++        path.resolve(path.dirname(target), readlinkSync(target)) !== source
++      ) {
++        reasons.push(`ASSET_LINK_TARGET_MISMATCH:${asset.logicalId}`);
++      }
++    }
+     if (receipt.mode === "link" && !stat.isSymbolicLink()) {
+       reasons.push(`ASSET_NOT_LINKED:${asset.logicalId}`);
+     }
+@@ -387,9 +529,9 @@ export function resolveMaterializedAsset(
+   if (!inspection.ok) {
+     throw new Error(`asset doctor refuses: ${inspection.reasons.join(", ")}`);
+   }
+-  const asset = inspection.receipt.assets.find(
++  const asset = readAssetLock(repoRoot).assets.find(
+     (entry) => entry.logicalId === logicalId,
+   );
+   if (!asset) throw new Error(`asset is not locked: ${logicalId}`);
+-  return path.resolve(repoRoot, asset.path);
++  return viewPath(path.resolve(repoRoot), asset);
+ }
+diff --git a/packages/cli/tests/asset-lock.test.ts b/packages/cli/tests/asset-lock.test.ts
+index 7f33b763..446a8113 100644
+--- a/packages/cli/tests/asset-lock.test.ts
++++ b/packages/cli/tests/asset-lock.test.ts
+@@ -2,6 +2,10 @@ import { execFileSync } from "node:child_process";
+ import { createHash } from "node:crypto";
+ import {
+   lstatSync,
++  chmodSync,
++  readlinkSync,
++  rmSync,
++  symlinkSync,
+   mkdirSync,
+   mkdtempSync,
+   readFileSync,
+@@ -15,6 +19,7 @@ import { describe, expect, it } from "vitest";
+ import {
+   inspectMaterializedAssets,
+   materializeAssets,
++  readAssetLock,
+   resolveMaterializedAsset,
+ } from "../src/ops/assets/asset-lock.js";
+ import { isolatedGitEnvironment } from "../src/ops/worktree/provision.js";
+@@ -117,7 +122,7 @@ function fixture(): { consumer: string; source: string } {
+ }
+ 
+ describe("immutable asset materialization", () => {
+-  it("links development worktrees to one verified dedicated repository byte", () => {
++  it("links runtime views to immutable tagged bytes rather than working-copy art", () => {
+     const { consumer, source } = fixture();
+     const receipt = materializeAssets({
+       repoRoot: consumer,
+@@ -171,4 +176,100 @@ describe("immutable asset materialization", () => {
+       }),
+     ).toThrow(/tag object mismatch/);
+   });
++  it("ignores source checkout edits and remains usable when that checkout disappears", () => {
++    const { consumer, source } = fixture();
++    writeFileSync(path.join(source, ASSET_PATH), "uncommitted mutable art");
++    materializeAssets({ repoRoot: consumer, sourceRepo: source, mode: "link" });
++    rmSync(source, { recursive: true });
++    expect(
++      readFileSync(resolveMaterializedAsset(consumer, LOGICAL_ID)),
++    ).toEqual(ASSET_BYTES);
++    expect(inspectMaterializedAssets(consumer).ok).toBe(true);
++  });
++
++  it("refuses corrupted cached bytes rather than refreshing them silently", () => {
++    const { consumer, source } = fixture();
++    materializeAssets({ repoRoot: consumer, sourceRepo: source, mode: "link" });
++    const target = resolveMaterializedAsset(consumer, LOGICAL_ID);
++    const cached = path.resolve(path.dirname(target), readlinkSync(target));
++    chmodSync(cached, 0o644);
++    writeFileSync(cached, "corrupt cache");
++    expect(inspectMaterializedAssets(consumer).ok).toBe(false);
++    expect(() =>
++      materializeAssets({
++        repoRoot: consumer,
++        sourceRepo: source,
++        mode: "link",
++      }),
++    ).toThrow(/byte count mismatch|digest mismatch/);
++  });
++
++  it("refuses cache symlink escapes and replaced runtime links", () => {
++    const { consumer, source } = fixture();
++    mkdirSync(path.join(consumer, ".ducktyper-assets"));
++    symlinkSync(source, path.join(consumer, ".ducktyper-assets", "cache"));
++    expect(() =>
++      materializeAssets({
++        repoRoot: consumer,
++        sourceRepo: source,
++        mode: "link",
++      }),
++    ).toThrow(/not a local directory/);
++    rmSync(path.join(consumer, ".ducktyper-assets", "cache"));
++    materializeAssets({ repoRoot: consumer, sourceRepo: source, mode: "link" });
++    const target = resolveMaterializedAsset(consumer, LOGICAL_ID);
++    rmSync(target);
++    symlinkSync(path.join(source, ASSET_PATH), target);
++    expect(inspectMaterializedAssets(consumer).ok).toBe(false);
++    expect(() =>
++      materializeAssets({
++        repoRoot: consumer,
++        sourceRepo: source,
++        mode: "link",
++      }),
++    ).toThrow(/another source/);
++  });
++
++  it("rejects duplicate payload paths and path traversal in the lock", () => {
++    const { consumer, source } = fixture();
++    const file = path.join(consumer, "ducktyper-assets.lock.json");
++    const lock = readAssetLock(consumer);
++    lock.assets.push({ ...lock.assets[0], logicalId: "another" });
++    writeFileSync(file, JSON.stringify(lock));
++    expect(() =>
++      materializeAssets({
++        repoRoot: consumer,
++        sourceRepo: source,
++        mode: "copy",
++      }),
++    ).toThrow(/duplicate asset/);
++    lock.assets.pop();
++    lock.assets[0].legacyRuntimePath = "../escaped.svg";
++    writeFileSync(file, JSON.stringify(lock));
++    expect(() =>
++      materializeAssets({
++        repoRoot: consumer,
++        sourceRepo: source,
++        mode: "copy",
++      }),
++    ).toThrow(/escapes/);
++  });
++  it("refuses a forged receipt path instead of resolving unrelated local files", () => {
++    const { consumer, source } = fixture();
++    materializeAssets({ repoRoot: consumer, sourceRepo: source, mode: "copy" });
++    const receiptPath = path.join(
++      consumer,
++      ".ducktyper-assets",
++      "receipt.v1.json",
++    );
++    const receipt = JSON.parse(readFileSync(receiptPath, "utf8")) as ReturnType<
++      typeof materializeAssets
++    >;
++    receipt.assets[0].path = "../unrelated-local-file";
++    writeFileSync(receiptPath, JSON.stringify(receipt));
++    expect(inspectMaterializedAssets(consumer).ok).toBe(false);
++    expect(() => resolveMaterializedAsset(consumer, LOGICAL_ID)).toThrow(
++      /ENTRY_MISMATCH/,
++    );
++  });
+ });

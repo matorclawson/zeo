@@ -1,0 +1,41 @@
+
+ RUN  v3.2.4 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-image-fit-fixture/packages/studio
+
+ ❯ tests/unit/postiz-watcher.test.ts (15 tests | 1 failed) 8279ms
+   ✓ PostizWatcher — one-shot reconciliation without file notifications > coalesces duplicate revision outcomes but revalidates completeness and real re-drops  754ms
+   ✓ PostizWatcher — one-shot reconciliation without file notifications > 'ready' reconciles 'valid' through validation 129ms
+   ✓ PostizWatcher — one-shot reconciliation without file notifications > 'ready' reconciles 'missing-video' through validation 66ms
+   ✓ PostizWatcher — one-shot reconciliation without file notifications > 'ready' reconciles 'malformed' through validation 64ms
+   ✓ PostizWatcher — one-shot reconciliation without file notifications > 'addDir' reconciles 'valid' through validation 126ms
+   ✓ PostizWatcher — one-shot reconciliation without file notifications > 'addDir' reconciles 'missing-video' through validation 64ms
+   ✓ PostizWatcher — one-shot reconciliation without file notifications > 'addDir' reconciles 'malformed' through validation 65ms
+   ✓ PostizWatcher — happy path > emits 'ready' with the folder + validated manifest once a complete drop settles  364ms
+   ✓ PostizWatcher — initial scan > still validates manifests present before watching starts  452ms
+   ✓ PostizWatcher — broken drop (Master 4.d) > emits 'error' naming the missing file when the manifest enumerates an absent video  428ms
+   ✓ PostizWatcher — malformed manifest (fail-closed) > emits 'error' for an unknown manifestVersion, never 'ready' 295ms
+   ✓ PostizWatcher — ASK1 rider: manifest write-stability > waits for the manifest to stop changing before treating it as ready (does not read a half-written manifest)  593ms
+   × PostizWatcher — independent folders > a broken drop in one folder does not block or affect a good drop in another 3228ms
+     → postiz watcher: no 'ready' event within 3000ms (ready)
+   ✓ PostizWatcher — same-path replacement and re-drop > revalidates atomic replacements, invalidates removal, and accepts a complete re-drop  1648ms
+   ✓ PostizWatcher — same-path replacement and re-drop > does not accept readiness for a manifest recreated after the15s deadline 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/postiz-watcher.test.ts > PostizWatcher — independent folders > a broken drop in one folder does not block or affect a good drop in another
+Error: postiz watcher: no 'ready' event within 3000ms (ready)
+ ❯ Timeout._onTimeout tests/unit/postiz-watcher.test.ts:179:9
+    177|     const timer = setTimeout(() => {
+    178|       reject(
+    179|         new Error(
+       |         ^
+    180|           `postiz watcher: no '${event}' event within ${timeoutMs}ms (…
+    181|         ),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 passed (15)
+   Start at  08:50:57
+   Duration  8.61s (transform 85ms, setup 0ms, collect 213ms, tests 8.28s, environment 0ms, prepare 40ms)
+
