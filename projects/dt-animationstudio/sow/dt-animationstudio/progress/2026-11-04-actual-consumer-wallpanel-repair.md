@@ -73,3 +73,6 @@ Final whole review asked of zeoreviewer and Comic via msg-ducktyper-ducktyper-wa
 
 
 16:55Z execution checkpoint: [SOW16 — ENG ordinary qualification failure](../dt-animationstudio-SOW-16-eng-native-mobile-qualification.md). Exact8a68 source remains clean; normal enabled-hook fresh full ran and refused publication at Compose render/schematic gesture parity. Postiz passed; no full PASS/ordinary code PR/new raster claim. Original receipts, proper-root control, bounded controls and precise next persistence witness are preserved. All owned jobs settled; existing Messenger response is continuation. Prior history retained.
+
+
+16:58Z primary-directed comparison: [SOW16 terminal](../dt-animationstudio-SOW-16-eng-native-mobile-qualification.md) now records main86b15 and candidate8a68 Compose-only stages both PASS; same ENG setup/original bounds/source clean, jobs settled. Original ordinary whole failure remains open. Architect stipulated both-pass disposition requested; no whole retry, ordinary source PR or production render inferred.
