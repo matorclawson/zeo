@@ -1,0 +1,7 @@
+# r118 and above-anchor delta
+
+Canonical PR367 merged98a07529/tree0e5c. Actual sole Comic r118 EXIT0 at98a: run6268d831,10slides/PDF10pages, frozen71ae/protocol40af, raw6786332f. Local complete owner packet: /Volumes/ZeoWorkCS/dt-comic-slides-maintainer/thought6-eng-production-r118-20261104/ACTUAL-EIGHT-CONTENT-REVIEW-PACKET.md. FirstPNG86315302/second6a70268d independently match ENG output. Full360320/reference comparisons exist with owner. Execution completion is not visual acceptance.
+
+Primary actualr118 verdict1cf85804 holds output: visible speakers, no loose text, repeated facts once/page, actual chart/table, tailconnection. Direct7e4f assigns Duck item5 only; Comic/Editor1–4 and source successor; no root render. Identity held, no new art.
+
+Exact candidate75179217/treee96a over98a sixcompletefiles pinned; frozen-input C3/world diagnostic is scoped local evidence only. The new case resolves top-inside anchors, explicit up directions, actual hull target bound, shared bake/painter parity. First draft overshoot failure preserved; final99focused+4census/type/strictlintPASS. Sourceclean and bundled. Full normalENG fresh hook completedPASS in Gg.Zh4FxXCk, makeverify0/633447ms,total678856ms, raw7552b797; normalGit0/remote751/sourceclean/controlsettled. OrdinaryPR368OPENready751/base98a; required wholeverdicts/sign/merge pending. No visual acceptance. Both source readers requested msg-ducktyper-ducktyper-above-tail-751-sixfile-source-review-20261104. All originalproducer/gate failures preserved; no bypass/import/guard/font/figure waiver.
