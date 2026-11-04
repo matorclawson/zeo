@@ -1,0 +1,38 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-04T01:40:21.024Z",
+  "kind": "finite_input_fill_retention_review",
+  "source": "/Volumes/ZeoWorkCS/zeoapp/reviews/operator-line-results-design-20261103/operator-install-plan-v2/uid502-input-fill/snapshot-ad1eaa66/uid502_inputs.py",
+  "source_sha256": "ad1eaa66365525f144c100df309eb264de8419d1e9ad8dda6b2d9a2b310f2031",
+  "disposition": "SOURCE_INTERFACE_REVIEW_WITH_BOOTSTRAP_DIRECTORY_DURABILITY_MEDIUM",
+  "coverage": "Complete source/tests/README/manifest read; both frozen byte/SHA pins and source.tar corresponding executed files independently match. Directory fd operations, lease lifecycle, retained intent/completion reconciliation and future caller interfaces examined.",
+  "holds": [
+    "Production actual UID/EUID502/fixed Mini check precedes file IO; fixed private journal/input locations, ancestry/no-writer/noACL policy with only documented restrictive home-deny-delete exception.",
+    "Stable spec binds transaction/task/payload/five input SHA values, fixed helper/artifact pins. Private journal uses exclusive flock retained for live lease, no new execution from old incomplete intent. Directory identities checked; regular single-link0600 bounded nofollow/nonblock reads; no-overwrite file publication fsyncs content and containing directory.",
+    "Target START fences partial fill, completed retry validates metadata/ACL/bytes and reconciles only private completion without recopy; preserved bad/unknown target files, orphan completion and interrupted journal temporary refuse. Phase truth is INPUTS_FILLED_NOT_ROOT_PREPARED/app_accepted=false, not App delivery or root preparation."
+  ],
+  "findings": [
+    {
+      "id": "APP-UID502-BOOTSTRAP-PARENT-DURABILITY-01",
+      "severity": "MEDIUM",
+      "status": "OPEN_RETENTION",
+      "path": "uid502_inputs.py",
+      "line": 162,
+      "problem": "Bootstrap.__init__ creates a missing journal root with root.mkdir(0700), but never fsyncs root.parent. Directory.publish fsyncs intent contents and the journal-root directory itself, not the parent directory entry that names the newly created journal root. The first successful reserve can therefore expose a lease before durability of the entire private journal namespace is established. A crash/power-loss may lose that new name and its stable bootstrap ID/uncertain intent even after subsequent external effects, permitting a later store to treat the reservation as fresh.",
+      "qualification": "This is a durability-contract gap in this store, not a claim that the separate root allocation/capsule fences are bypassed or that a duplicate privileged effect was demonstrated. Current21 controls cover exceptions/retries in retained temp paths, not persistence of parent directory creation across crash.",
+      "repair": "Verify and fsync the journal root parent before any lease can succeed after creating the namespace; cover a preserved directory left by interrupted/failed initialization rather than silently assuming it was durably published. Refuse on sync failure without granting a lease or allowing target/root work. Add offline syscall/order/failure controls proving parent sync precedes reserve success, failures preserve originals and no target effects occur; no actual power-loss/root/UID502 execution required."
+    }
+  ],
+  "evidence": {
+    "path": "/Volumes/ZeoWorkCS/zeoapp/reviews/operator-line-results-design-20261103/uid502-fill-controls-r11",
+    "raw_bytes": 5353,
+    "raw_sha256": "f73f7e4eee953516c921679c858e9da8f046054ec7cc6669645b65333fb9d722",
+    "archive": "return.tar.gz",
+    "archive_bytes": 2433,
+    "archive_sha256": "cacef21d4cb1677f35c0112db7cb92ac3cd737e28e27667b0eb2d0ef1d6f4238",
+    "all_12_returned_members_byte_equal": true,
+    "result": "21 PASS each native3.14/system3.9, source/tests pins and executed source archive equal.01:36:53..01:36:56 driver/launcher/watchdog0/final0/drainclean/TMPremoved before01:42:53. NativeUID504 real private temporary filesystem, production502/root/outerACL modeled; actual504 constructor refusal beforeIO. Reported PID/group absence received, not reviewer live probes."
+  },
+  "remaining": "Complete coordinator/source/runtime custody and input acquisition, actual root allocation/prepare, journal lifecycle/activation/migration/rollback, reporter/spool transport and actual501/502/App/Messenger/browser acceptance remain unfinished. No actual authority word/AUTH/per-task operator line provided. No install or report-accepted claim.",
+  "limits": "Finite source/interface/retention finding only. Static file/JSON/hash/log/tar reads; no import/test/helper/shell/composer/generator/rerun, root/UID/account/ACL/chown/runtime/socket/canary/SSH/provider/process/service/route/journal/install/signature effect. No new test job or extra operator preparation requested."
+}

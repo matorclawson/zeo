@@ -1,0 +1,233 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-04T03:20:31.171Z",
+  "request": "msg-zeoconnect-ui-ui31-pr328-qualified-core-pre-final-read-20261104",
+  "repo": "rodriveracom/zeoconnect",
+  "pr": 328,
+  "head": "19fd1630efbe3c3de00110d22a908a5a6fb002ea",
+  "tree": "721c1627694ec55c7fb8e28b004f36aac1c23ce7",
+  "base": "5beb6146e8ff32d05faacbef591bdb494db54939",
+  "disposition": "SCOPED_CORE_TRANSACTION_READ_AGREE; NO_NEW_FINDINGS; NOT_FINAL_HEAD_APPROVAL",
+  "routing": "Council C4 authentication/session security; C5 qualification selector changed. Whole PR and final qualification remain Council-owned.",
+  "findings": [],
+  "assessment": [
+    "SqlBrowserStore.finish inserts proposed normal session then updates only matching flow_id/browser digest/verified issuer/consumed/unexpired flow inside one _transaction. Both use the same Connection and transaction-local context. _transaction uses engine.begin and does not swallow exceptions, so non-unit rowcount raises BrowserStateError through the transaction boundary, rolling back session insert. No intermediate session commit or exception-to-success path found.",
+    "The session table is intentionally excluded from runner restrictive floor, retaining its separate guards; flow write floor consults writable session. Moving the insert first resolves the circular fresh-session lookup without changing role, policy or floor source. No migration or grants added by this repair.",
+    "Existing durable claim before provider exchange remains; failure after claim abandons uncertain best-effort while durable consumed status prevents re-exchange. Browser advisory transaction lock still serializes finish against other serialized browser operations. Existing PKCE/verifier check stays at claim; finish matches consumed flow and verified issuer.",
+    "New actual-PG tests use zeoconnect_web role, observe missing writable session before finish, confirm active human identity and completed flow, and verify no proposed SECOND session survives missing/expired/replayed rejection. Read all4 cases and relevant transaction/tenancy/RLS context; no test execution by reviewer.",
+    "Fixed stage labels and exception class logging do not interpolate exception messages, flow/token/cookie values. Qualified head completion INFO uses app logger; successor daad27110c769a6b3128d6122102822782bcdf75 moves it to uvicorn.error with stock-config subprocess test and numbered fragment. Official compare shows only browser logger/changelog/test changes, no core transaction delta. This is source comparison, not successor gate approval."
+  ],
+  "qualification": {
+    "read": {
+      "postgres-full.log": {
+        "bytes": 117961,
+        "sha256": "d7836df69e3ab909ed06c86ce7b595ae38d7d9ed8c336fea497826dc095366b6",
+        "summary": [
+          "tests/test_browser_signin_bootstrap_postgres.py::test_normal_human_signin_completes_without_an_existing_session PASSED [  0%]",
+          "tests/test_browser_signin_bootstrap_postgres.py::test_failed_completion_rolls_back_any_proposed_new_session[missing] PASSED [  0%]",
+          "tests/test_browser_signin_bootstrap_postgres.py::test_failed_completion_rolls_back_any_proposed_new_session[expired] PASSED [  0%]",
+          "tests/test_browser_signin_bootstrap_postgres.py::test_failed_completion_rolls_back_any_proposed_new_session[replayed] PASSED [  0%]",
+          "============================= 928 passed in 58.57s ============================="
+        ]
+      },
+      "make-verify.log": {
+        "bytes": 446617,
+        "sha256": "493db65a5f6d72a38c550c9df5af356ab5b2c84722ed3aab2bfbe31ec08cb02e",
+        "summary": [
+          "tests/test_browser_signin_bootstrap_postgres.py ssss                     [ 10%]",
+          "SKIPPED [1] tests/test_browser_signin_bootstrap_postgres.py:97: DEFERRED UNTIL RUNTIME-READY AUTHORIZED VENUE (needs a local PostgreSQL)",
+          "SKIPPED [3] tests/test_browser_signin_bootstrap_postgres.py:145: DEFERRED UNTIL RUNTIME-READY AUTHORIZED VENUE (needs a local PostgreSQL)",
+          "========= 7388 passed, 929 skipped, 522 warnings in 182.86s (0:03:02) ==========",
+          "deploy release v2 instrument self-test passed"
+        ]
+      },
+      "payload-receipt.json": {
+        "bytes": 1577,
+        "sha256": "a0a21493959795811fcb580a0ca7242cb4dcda709e1d53c4d1814f2af578449e"
+      },
+      "pg-qualification/qualification.json": {
+        "bytes": 607,
+        "sha256": "3b11c29b91ede70818896f37ffe27cf626fc26ec2b346f8634747e63f4ae117f"
+      },
+      "pg-qualification/venue-result.json": {
+        "bytes": 26427,
+        "sha256": "b391f92eb608b895ed69dfd7610a2062139bb301955bbeeb5c72af4089d8116a",
+        "summary": {
+          "keys": [
+            "schema",
+            "venue",
+            "started_at",
+            "server_version",
+            "supabase_vault_available",
+            "extensions_installed",
+            "platform_roles_created",
+            "platform_extensions_created",
+            "migration_role",
+            "migrations",
+            "watched_constraint",
+            "custody",
+            "postgres_tests",
+            "production_target",
+            "passed"
+          ],
+          "migrations": 91,
+          "migrations_all_applied": true,
+          "rest": {
+            "schema": "zeoconnect.venue-result/v1",
+            "venue": "zeoconnect-ui-SOW-31 urgent human signin bootstrap reproduction; disposable ENG-UK PG17/Vault; no production",
+            "started_at": "2026-11-04T02:53:31.874505+00:00",
+            "server_version": "17.11 (Homebrew)",
+            "supabase_vault_available": "0.3.1",
+            "extensions_installed": {
+              "supabase_vault": "0.3.1",
+              "pgcrypto": "1.3"
+            },
+            "platform_roles_created": [
+              "anon",
+              "authenticated",
+              "service_role"
+            ],
+            "platform_extensions_created": [
+              "pgcrypto",
+              "supabase_vault"
+            ],
+            "migration_role": "postgres",
+            "watched_constraint": {
+              "table": "revolut_enrollments",
+              "name": "revolut_enrollments_status_check",
+              "definition": "CHECK (((status)::text = ANY ((ARRAY['awaiting_client_id'::character varying, 'awaiting_consent'::character varying, 'exchanging'::character varying, 'awaiting_accounts'::character varying, 'activating'::character varying, 'active'::character varying, 'cleanup_pending'::character varying, 'abandoned'::character varying])::text[])))"
+            },
+            "custody": {
+              "command": [
+                "/Users/rodbot/zeo/seat-gates/zeoconnect-ui/u62/work/source/.venv/bin/python3",
+                "scripts/verify_custody_roles.py"
+              ],
+              "exit_code": 0,
+              "output_tail": [
+                "custody role verification passed against disposable local Supabase"
+              ],
+              "passed": true
+            },
+            "postgres_tests": {
+              "command": [
+                "/Users/rodbot/zeo/seat-gates/zeoconnect-ui/u62/work/source/.venv/bin/python3",
+                "-m",
+                "pytest",
+                "-v",
+                "--no-cov",
+                "--junitxml=/Users/rodbot/zeo/seat-gates/zeoconnect-ui/u62/tmp/zc-venue-tests-gdfd9t3m/junit.xml",
+                "tests/test_browser_signin_bootstrap_postgres.py",
+                "tests/test_runner_identity_postgres.py",
+                "tests/test_standing_drafts_postgres.py",
+                "tests/test_revolut_credentials_postgres.py",
+                "tests/test_web_pairing_postgres.py",
+                "tests/test_web_approvals_postgres.py",
+                "tests/test_web_connections_postgres.py",
+                "tests/test_connection_revision_postgres.py",
+                "tests/test_sealed_intake_postgres.py",
+                "tests/test_web_devices_postgres.py",
+                "tests/test_names_registry_postgres.py",
+                "tests/test_name_certificates_postgres.py",
+                "tests/test_names_issuer_postgres.py",
+                "tests/test_connection_events_postgres.py",
+                "tests/test_oauth_flows_postgres.py",
+                "tests/test_oauth_follow_ups_postgres.py",
+                "tests/test_hubspot_cli_postgres.py",
+                "tests/test_applications_postgres.py",
+                "tests/test_membership_changes_postgres.py",
+                "tests/test_connection_scope_changes_postgres.py",
+                "tests/test_connection_moves_postgres.py",
+                "tests/test_artifact_sweep_postgres.py",
+                "tests/test_connection_moves_e2e_postgres.py",
+                "tests/test_move_requests_postgres.py",
+                "tests/test_model_ledger_postgres.py",
+                "tests/test_model_ledger_part2_postgres.py",
+                "tests/test_model_ledger_contract_postgres.py",
+                "tests/test_application_operations_postgres.py",
+                "tests/test_subject_live_elsewhere_postgres.py",
+                "tests/test_loops_provider_postgres.py",
+                "tests/test_github_read_provider_postgres.py",
+                "tests/test_reddit_read_provider_postgres.py",
+                "tests/test_bluesky_provider_postgres.py",
+                "tests/test_threads_publishing_postgres.py",
+                "tests/test_x_provider_postgres.py",
+                "tests/test_publishing_sequence_revoke_postgres.py",
+                "tests/test_create_organization_postgres.py",
+                "tests/test_members_postgres.py",
+                "tests/test_invocation_records_postgres.py",
+                "tests/test_owner_roles_postgres.py",
+                "tests/test_web_pairings_postgres.py",
+                "tests/test_delegation_postgres.py",
+                "tests/test_revise_postgres.py",
+                "tests/test_approval_snapshot_postgres.py",
+                "tests/test_delegation_registration_postgres.py",
+                "tests/test_delegation_identity_postgres.py",
+                "tests/test_delegation_admin_postgres.py",
+                "tests/test_loops_list_choice_postgres.py",
+                "tests/test_contacts_postgres.py",
+                "tests/test_application_first_use_postgres.py",
+                "tests/test_hubspot_inspect_draft_postgres.py",
+                "tests/test_repair_in_place_postgres.py"
+              ],
+              "exit_code": 0,
+              "output_tail": [
+                "tests/test_application_first_use_postgres.py::test_nobody_but_an_active_owner_of_the_organization_and_account_gets_a_row[unknown_application] PASSED [ 97%]",
+                "tests/test_application_first_use_postgres.py::test_the_reader_sees_only_applications_the_session_owns PASSED [ 97%]",
+                "tests/test_application_first_use_postgres.py::test_only_zeoconnect_web_may_call_it_and_the_reader_owns_it PASSED [ 97%]",
+                "tests/test_application_first_use_postgres.py::test_the_reader_gains_three_columns_of_applications_and_nothing_else PASSED [ 98%]",
+                "tests/test_application_first_use_postgres.py::test_the_reader_policy_alone_shows_an_active_owner_exactly_their_application PASSED [ 98%]",
+                "tests/test_application_first_use_postgres.py::test_the_reader_policy_alone_refuses_each_broken_clause[role_owner] PASSED [ 98%]",
+                "tests/test_application_first_use_postgres.py::test_the_reader_policy_alone_refuses_each_broken_clause[account_id] PASSED [ 98%]",
+                "tests/test_application_first_use_postgres.py::test_the_reader_policy_alone_refuses_each_broken_clause[membership_expiry] PASSED [ 98%]",
+                "tests/test_application_first_use_postgres.py::test_the_reader_policy_alone_refuses_each_broken_clause[session_status] PASSED [ 98%]",
+                "tests/test_application_first_use_postgres.py::test_a_replay_under_the_same_key_is_recorded_again_and_counts_again PASSED [ 98%]",
+                "tests/test_application_first_use_postgres.py::test_the_store_answers_end_to_end_through_its_own_engine_as_zeoconnect_web PASSED [ 98%]",
+                "tests/test_hubspot_inspect_draft_postgres.py::test_the_broker_inserts_and_reads_back_its_own_organisations_observation PASSED [ 98%]",
+                "tests/test_hubspot_inspect_draft_postgres.py::test_a_row_for_another_organisation_is_refused_by_the_tenant_check PASSED [ 99%]",
+                "tests/test_hubspot_inspect_draft_postgres.py::test_without_a_tenant_context_nothing_is_inserted PASSED [ 99%]",
+                "tests/test_hubspot_inspect_draft_postgres.py::test_another_organisation_cannot_see_the_row PASSED [ 99%]",
+                "tests/test_hubspot_inspect_draft_postgres.py::test_the_web_role_cannot_insert_an_observation PASSED [ 99%]",
+                "tests/test_repair_in_place_postgres.py::test_one_repair_end_to_end_with_the_real_vault_and_row_security PASSED [ 99%]",
+                "tests/test_repair_in_place_postgres.py::test_two_concurrent_first_sign_ins_for_one_account_make_one_connection PASSED [ 99%]",
+                "tests/test_repair_in_place_postgres.py::test_two_concurrent_repair_sign_ins_stage_at_most_one_and_it_alone_swaps PASSED [ 99%]",
+                "tests/test_repair_in_place_postgres.py::test_a_sign_in_for_the_wrong_address_leaves_the_live_connection_as_it_was PASSED [ 99%]",
+                "tests/test_repair_in_place_postgres.py::test_a_swap_waits_for_the_connection_lock_that_a_release_holds PASSED [ 99%]",
+                "tests/test_repair_in_place_postgres.py::test_a_kernel_record_that_holds_another_credential_rolls_the_whole_swap_back PASSED [100%]",
+                "",
+                "- generated xml file: /Users/rodbot/zeo/seat-gates/zeoconnect-ui/u62/tmp/zc-venue-tests-gdfd9t3m/junit.xml -",
+                "============================= 928 passed in 58.57s ============================="
+              ],
+              "pytest_exit_code": 0,
+              "tests": 928,
+              "skipped": 0,
+              "failures": 0,
+              "errors": 0,
+              "junit_sha256": "e8529be65827defdc8f1053388b547157bb5833e17eb2a5e8fa6103a09b8d6c8"
+            },
+            "production_target": {
+              "server_version": "17.11",
+              "extensions": {
+                "pgcrypto": "1.3",
+                "supabase_vault": "0.3.1"
+              },
+              "venue_server_version": "17.11 (Homebrew)",
+              "venue_extensions": {
+                "supabase_vault": "0.3.1",
+                "pgcrypto": "1.3"
+              },
+              "differences": [],
+              "permitted_drift": [],
+              "matches": true
+            },
+            "passed": true
+          }
+        }
+      }
+    },
+    "green": "Retained qualification binds19fd1630, passedtrue/source_unchangedtrue/socket0/Go0; PG17.11/Vault91migrations applied and928testsPASS. Read raw full-PG and normal make-verify summaries7388PASS/929skip/self-testPASS; payload exit0,source TMP/task state removed anddrain_finished. Not a complete independently checked final launcher/archive packet.",
+    "red": "Retained red1 PostgreSQL log123256B SHAb40592ff2760648402ac2eb3a456cd166aa1e179ee2f8718b30d164875ed71ce shows2FAIL/926PASS: normal fresh completion and replay test setup first successful finish. This reproduces the fixture defect; it does not identify the historical operator attempt branch.",
+    "pending": "Exact final head/gate and complete final launcher/archive receiving remain pending. Chrome157 prerequisite refresh reported; no bypass or new job requested. Do209/live journal and admitted same-project staging identity/attended real-provider acceptance absent; no operator retry/deployment authorized here."
+  },
+  "scope": "Qualified core source/atomicity advisory only. No candidate imports/subprocess/tests/browser/provider/production activity performed. Local retained evidence is not immutable org publication; no approval/signature/integration/install/deployment claim.",
+  "next": "Return scoped result now in existing PR328 case; receive exact final source/gate packet when ready without creating a duplicate programme."
+}

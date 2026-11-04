@@ -1,0 +1,223 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-04T02:08:16.108Z",
+  "request": "msg-zeoapp-msg-zeoapp-root-transport-18c-drain-current-review-20261104",
+  "scope": "Finite advisory repair/source/evidence read of privileged C3/C4 component; no whole-install signer verdict",
+  "candidate": "/Volumes/ZeoWorkCS/zeoapp/reviews/operator-line-results-design-20261103/operator-install-plan-v2/root-transport/snapshot-18c711c7",
+  "source_sha256": "18c711c7d6101fa53fa5e7751e8db04e554c3da5dc4774714992968dc095a633",
+  "wrapper_sha256": "5f300f94865e75da3b8f778f628c75b14d87f7b074d09cc626ead208f963a584",
+  "disposition": "ORIGINAL_HIGH_REPAIR_AGREE; NEW_MEDIUM_OBSERVATION_VALIDITY_FINDING",
+  "prior_review_correction": {
+    "record": "2414b5e:reviews/2026-11-04-APP-ROOT-TRANSPORT-60BA-FINITE-READ.json",
+    "status": "Prior60ba finite agreement is WITHDRAWN as a current transport agreement. That read missed the normal-exit background-descendant gap. Preserved source/evidence hashes and modeled limits remain factual; no installation/execution approval was issued."
+  },
+  "original_high": {
+    "id": "APP-ROOT-TRANSPORT-NORMAL-EXIT-DRAIN-01",
+    "origin": "Runtime",
+    "origin_record": {
+      "path": "/Volumes/ZeoWorkCS/zeo-rt/records-messenger-recovery-20261028/projects/zero-employee/migration/cleanup-receiving-20261025-2150/Runtime-adoption-20261102-0234/APP-ROOT-TRANSPORT-60BA-NORMAL-DRAIN-20261104/REVIEW.md",
+      "bytes": 3838,
+      "sha256": "3587da65d8a7cc4d3f3c324ce3aba730c51c6278ee71a0672498d6776abfba03"
+    },
+    "closure_record": {
+      "path": "/Volumes/ZeoWorkCS/zeo-rt/records-messenger-recovery-20261028/projects/zero-employee/migration/cleanup-receiving-20261025-2150/Runtime-adoption-20261102-0234/APP-ROOT-TRANSPORT-18C-DRAIN-CLOSURE-20261104/REVIEW.md",
+      "bytes": 2944,
+      "sha256": "6eb6a3c24bfb45e58632bdfdc12ace657fdd4bdd1ce66e1ef824a95308e3c6e6"
+    },
+    "status": "Origin CLOSED_SOURCE_AND_FOCUSED_CONTROLS directly read; independent agreement with the scoped normal-exit descendant repair. No authority to rewrite origin record.",
+    "reason": "Watcher stays active after direct work wait. Snapshot sees remaining same-group live members, excluding parent/watcher/probe/zombies; observed live members or failed ps/awk status request DRAIN, not DONE. Four retained negative cases cover exit0/7 with ordinary/TERM-ignoring background children. They require nonzero return and independently check no running member in the owned model group."
+  },
+  "findings": [
+    {
+      "id": "APP-ROOT-TRANSPORT-DRAIN-SNAPSHOT-VALIDITY-01",
+      "severity": "MEDIUM",
+      "state": "OPEN",
+      "file": "root_bound.sh",
+      "line": 64,
+      "problem": "A successful ps exit plus awk finding no matching live row is treated as proof of a clean group, without validating the snapshot. Empty input or malformed/nonmatching rows leave live unset and END exits0; neither known live parent nor watcher is required to appear. The wrapper then sends DONE and can return work0. This does not satisfy the stated fail-closed treatment of an unavailable/unusable observation.",
+      "counterexample": "Source-derived fault case only, not executed: after work exits0 leaving a background child, substitute a successful ps observation yielding empty bytes or malformed rows. The current awk END returns0 and cancels enforcement despite having no valid group evidence. No claim that retained native ps produced this fault.",
+      "fix": "Before permitting DONE, validate process row fields and require unambiguous live parent and retained watcher rows in the expected group. Reject empty/malformed/missing-required-row snapshots as observation failure and take DRAIN/unknown; do not treat absence of usable data as clean. Preserve watcher-held group identity and no UID502 signaling.",
+      "validation": "Add focused model cases for successful-empty observation, malformed rows, and missing parent/watcher rows alongside a valid clean snapshot; background descendant cases must never become normal success or lose enforcement. Existing18x2 is retained evidence, not proof of these missing cases. No reviewer-run or new broad/production job requested."
+    }
+  ],
+  "retained_assessment": [
+    "All five frozen source files and tests/README/manifest read or unchanged dependencies re-bound by exact bytes. Python delta only wrapper pin; C071 and9f unchanged.",
+    "Raw4729B/archive2316B hashes and all12 archive-returned member bytes match; allfive source archive members match frozen source. Retained18PASS each3.14/system3.9; no reviewer execution.",
+    "ActualUID504 modeled groups/FIFOs, root/502/host/metadata/sudo mocked, production180s reduced to1s only in model; no real Root/sudo/C071/Mini execution."
+  ],
+  "remaining": [
+    "New independent MEDIUM snapshot validity finding; owner source repair and focused controls required.",
+    "Installed sudo policy/PTY/monitor/session/group mapping and privileged drain unqualified.",
+    "Root preflight before watcher is outside180s; outer195s UNKNOWN is not proof of stop; real C0712166-entry duration unqualified.",
+    "Complete protected source/runtime/input admission, coordinator durable fence, reporter integration, actual word/AUTH, activation/migration/undo/probes remain unfinished."
+  ],
+  "next": "Send finding to owner and Architect; relay through Ledger to Council and original Runtime reviewer for reconciliation without rewriting their scoped HIGH closure. No installation or extra operator preparation step.",
+  "evidence": {
+    "verified_at": "2026-11-04T02:07:46.317Z",
+    "snapshot": "/Volumes/ZeoWorkCS/zeoapp/reviews/operator-line-results-design-20261103/operator-install-plan-v2/root-transport/snapshot-18c711c7",
+    "files": [
+      {
+        "name": "capsule_prepare.sh",
+        "bytes": 12834,
+        "sha256": "c0711b65d3bfd42c829fc3aeda4e68e326a143291b91a6f247bdc972d1716c81"
+      },
+      {
+        "name": "root_bound.sh",
+        "bytes": 3258,
+        "sha256": "5f300f94865e75da3b8f778f628c75b14d87f7b074d09cc626ead208f963a584"
+      },
+      {
+        "name": "root_transport.py",
+        "bytes": 2917,
+        "sha256": "18c711c7d6101fa53fa5e7751e8db04e554c3da5dc4774714992968dc095a633"
+      },
+      {
+        "name": "test_root_transport.py",
+        "bytes": 7182,
+        "sha256": "a8d35825cff2da2025277dbbb98c8d0a313353617ec7fa04a32ca7bbd82ad43a"
+      },
+      {
+        "name": "uid502_inputs.py",
+        "bytes": 14317,
+        "sha256": "9f782f6bc0ddb56ce3d6d252939b2cdbf0b345c08928a2f85b2f042a315e6148"
+      }
+    ],
+    "source_archive_all_five_match": true,
+    "archive": {
+      "bytes": 2316,
+      "sha256": "fff5ac4202c11dec35de8b103b1a8d88c807ae83e263fb5fe7fa1828ae913f18"
+    },
+    "raw": {
+      "bytes": 4729,
+      "sha256": "ea3cb1ec7ff5e3bb26e0f4bdeb209003208778c7995ab087d9cd64c6d8d3f21f"
+    },
+    "returned_members": [
+      {
+        "name": "original.json",
+        "bytes": 351,
+        "sha256": "7abe6cfc327ae71c8770594d5bdc49e9cc2fdc6fcc7b1098d531df80d7068a43"
+      },
+      {
+        "name": "controller-pids.json",
+        "bytes": 57,
+        "sha256": "7b76d413ff2a4256a1f1a1807984e442e355e12057941fba5082f1e738bf5746"
+      },
+      {
+        "name": "launcher.pid",
+        "bytes": 6,
+        "sha256": "4a63098a2848f2868ca0129d4c57c2f4eecb061780648cb85bcf4b70f14c9cdb"
+      },
+      {
+        "name": "launcher.pgid",
+        "bytes": 6,
+        "sha256": "c5b5ca5c5f5d3cecaed4a6875cfde8d3635a8cf659928de13772aca9c5082af1"
+      },
+      {
+        "name": "launcher.done",
+        "bytes": 2,
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      {
+        "name": "watchdog.ready",
+        "bytes": 25,
+        "sha256": "3fe73e4c7d2c02012a4c03047b3402fe1f729518171adbf240e33e7b6421d814"
+      },
+      {
+        "name": "launcher-receipt.json",
+        "bytes": 488,
+        "sha256": "a2c487bfe600543b80c3ce5d40ff9521f1be10643fa034722ba39e75b8fe67ff"
+      },
+      {
+        "name": "driver-receipt.json",
+        "bytes": 839,
+        "sha256": "1ed7db9f377d7d15a2b3d04a258225aecc16082a272f85f0da61081c41073bfb"
+      },
+      {
+        "name": "watchdog.out",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "controller.out",
+        "bytes": 138,
+        "sha256": "85b760abc853883188daaababd718a82fbeb36bca15f6f0bf710ed4dee2cfcae"
+      },
+      {
+        "name": "launcher.out",
+        "bytes": 805,
+        "sha256": "3cccb18659e34547cb252ad7e16f9be287e0566dd36c7371018a21714ea626f3"
+      },
+      {
+        "name": "gate.log",
+        "bytes": 4729,
+        "sha256": "ea3cb1ec7ff5e3bb26e0f4bdeb209003208778c7995ab087d9cd64c6d8d3f21f"
+      }
+    ],
+    "receipt": {
+      "selection": "App-root-transport-normal-exit-owned-drain-r18",
+      "T0": 1793757811.5209742,
+      "E": 1793758171.5209742,
+      "clock_domain": "ENG-UK-0006-native-original",
+      "focused_repository_success": true,
+      "launcher_exit": 0,
+      "watchdog_exit": 0,
+      "receipt": {
+        "start": "2026-11-04T02:03:31Z",
+        "deadline": "2026-11-04T02:09:31Z",
+        "stop_at": "2026-11-04T02:06:01Z",
+        "limits": {
+          "rss_mib": 2048,
+          "log_bytes": 67108864,
+          "disk_mib": 12288,
+          "cache_growth_mib": 4096
+        },
+        "peak": {
+          "rss_mib": 56,
+          "log_bytes": 3752,
+          "disk_mib": 0,
+          "cache_growth_mib": 0
+        },
+        "reason": "",
+        "gate_exit": 0,
+        "drain": "clean",
+        "cleanup": "tmp removed",
+        "archive": "written",
+        "final_exit": 0,
+        "past_deadline": false,
+        "end": "2026-11-04T02:03:56Z"
+      },
+      "driver": {
+        "head": "1ee728feb6bd48d3d8e1703fce74d9d4d2029ee3",
+        "tree": "3b3556f44a353472e5458bed380b315787b56a30",
+        "actual_uid": 504,
+        "tests_exit": 0,
+        "source_sha256": "18c711c7d6101fa53fa5e7751e8db04e554c3da5dc4774714992968dc095a633",
+        "tests_sha256": "a8d35825cff2da2025277dbbb98c8d0a313353617ec7fa04a32ca7bbd82ad43a",
+        "scope": "Actual UID504 owned test process groups/FIFO cancellation/deadline controls; Root identity/private root metadata modeled. Python sudo calls mocked; unmodified production guards refuse real504. C071 held only as literal DATA, never executed. No actual Root/sudo/receiver/activation/Mini execution. H/tree artifact context only.",
+        "interpreter_exits": {
+          "native3.14": 0,
+          "system3.9": 0
+        },
+        "before_E": true,
+        "raw_sha256": "ea3cb1ec7ff5e3bb26e0f4bdeb209003208778c7995ab087d9cd64c6d8d3f21f"
+      },
+      "archive_bytes": 2316,
+      "archive_sha256": "fff5ac4202c11dec35de8b103b1a8d88c807ae83e263fb5fe7fa1828ae913f18",
+      "returned_epoch": 1793757836.945577,
+      "installed": false
+    },
+    "peer_records_directly_read": [
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-rt/records-messenger-recovery-20261028/projects/zero-employee/migration/cleanup-receiving-20261025-2150/Runtime-adoption-20261102-0234/APP-ROOT-TRANSPORT-60BA-NORMAL-DRAIN-20261104/REVIEW.md",
+        "bytes": 3838,
+        "sha256": "3587da65d8a7cc4d3f3c324ce3aba730c51c6278ee71a0672498d6776abfba03"
+      },
+      {
+        "path": "/Volumes/ZeoWorkCS/zeo-rt/records-messenger-recovery-20261028/projects/zero-employee/migration/cleanup-receiving-20261025-2150/Runtime-adoption-20261102-0234/APP-ROOT-TRANSPORT-18C-DRAIN-CLOSURE-20261104/REVIEW.md",
+        "bytes": 2944,
+        "sha256": "6eb6a3c24bfb45e58632bdfdc12ace657fdd4bdd1ce66e1ef824a95308e3c6e6"
+      }
+    ],
+    "method": "Inert source/JSON/log reads and hashing/tar member comparisons only; no source import/test/process/privilege execution"
+  }
+}

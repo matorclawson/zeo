@@ -1,0 +1,97 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-04T02:47:25.357Z",
+  "request": "msg-zeo-rt-rt-feed530-account-independent-review-20261104",
+  "scope": "Finite advisory source/custody review of account-only operator DRAFT. C1/C3/C4 identity/key-custody/privileged operator packet is Council-owned; no signer or operator execution approval.",
+  "repo": "matorclawson/org-zeroemployeeorg",
+  "commit": "1f5b83dc684a34a3751b289b7c361d68c3bcd5c7",
+  "source_sha256": "30eb3c2fcd4b5a6fd1a0e3e188c91f01a192b80ace0ee7983783635032d413d4",
+  "disposition": "CHANGES_REQUIRED; COUNCIL_OPERATOR_PACKET_REVIEW_REQUIRED",
+  "findings": [
+    {
+      "id": "POMAR-FEED530-GROUP-REFERENCE-CUSTODY-01",
+      "severity": "MEDIUM",
+      "state": "OPEN",
+      "file": "account-step.sh.REVIEW",
+      "lines": [
+        36,
+        65,
+        119
+      ],
+      "problem": "Collision/readback gates do not establish exclusive use of GID530. absent_ids enumerates users UniqueID and groups PrimaryGroupID, but never users PrimaryGroupID. identity_readback checks only _pomarfeed own NSS groups, not other primary users, explicit group members or nested groups. The same GeneratedUIDs may therefore pass readback after a foreign group reference is added, and undo can delete a group still used by another principal.",
+      "counterexamples": [
+        "Source-derived, not executed: another user UID531 has PrimaryGroupID530 while no group530 record exists. Current create collision enumeration does not find this reference and creates designated group530 anyway.",
+        "After a successful create, another user is given primaryGID530 or added as explicit/nested member without changing group GeneratedUID. _pomarfeed id-G remains530 and UUID readback still passes; current undo can delete that shared group. Operator serialization during a bounded transaction does not detect state changes between the separate create and later undo invocations."
+      ],
+      "required_fix": "Before creation, refuse any existing user primaryGID530 reference in addition to name/UID/group collisions. Before readback/undo deletion, establish no foreign primary users or explicit/nested group references, using fail-closed native directory-service enumeration and the intended exact membership. Refuse drift/preserve receipt rather than repairing or deleting another principal. Keep UUID checks and transaction serialization; bind refreshed literal forms and hashes.",
+      "verification": "Provide source-level guards and focused inert/mock cases for orphaned foreign primaryGID530, foreign member/nested-group drift with unchanged group UUID, and exact clean identity. Native acceptance and actual account/authentication effects remain separately authorized Council/operator work; no new production job requested."
+    }
+  ],
+  "agreements": [
+    "All three one-physical-line create/readback/undo forms reconstruct exactly pinned source bytes; hashes and sizes match SHA256.json. Literal sudo system bash-noprofile-norc-p form avoids executing mutable staging source. ENG/root guards, fixed530:530, no login shell/hidden/disabled attributes, no key bytes/generator/network/trust/daemon/sudo rule operation in this packet.",
+    "Root protected nonwritable nonsymlink/noACL ancestry, fresh exclusive permanent receipt, UUIDs and STARTED plus sync precede directory-service writes. Existing receipt including partial attempt refuses replay. Completed-state UUID readback and empty-only rmdir undo preserve partial state and avoid key-content reads/deletion.",
+    "No source syntax parser/body/native directory-service/authentication test run by reviewer. VALIDATION.json reports author syntax/integrity only, not native behavioral acceptance."
+  ],
+  "remaining": [
+    "Council native macOS directory-service/security decision and actual login authentication refusal remain outstanding, explicitly admitted in draft. Hidden/DisabledUser attributes are not tested authentication refusal.",
+    "Pomar pinned generator/toolchain/vector qualification and protected generator invocation remain unbound; account-only source does not create keys or complete the one-operator-step producer outcome. No new key custody/impersonation channel granted.",
+    "Current literal forms remain review drafts; no operator page approval, account mutation, key access/generation, ENG connection or execution authority."
+  ],
+  "documentation": {
+    "primary_group": "https://developer.apple.com/documentation/opendirectory/kodattributetypeprimarygroupid",
+    "note": "Apple defines PrimaryGroupID on user records; source counterexamples are deductions from missing checks, not measured host state."
+  },
+  "next": "Return finding to Runtime; notify Architect and relay through Ledger to Council existing operator-packet intake. No new actor/gate/production job.",
+  "evidence": {
+    "verified_at": "2026-11-04T02:46:12.614Z",
+    "repo": "matorclawson/org-zeroemployeeorg",
+    "commit": "1f5b83dc684a34a3751b289b7c361d68c3bcd5c7",
+    "source_paths": "POMAR-FEED530-ACCOUNT-OPERATOR-DRAFT-20261104",
+    "files": [
+      {
+        "name": "account-step.sh.REVIEW",
+        "bytes": 6770,
+        "sha256": "30eb3c2fcd4b5a6fd1a0e3e188c91f01a192b80ace0ee7983783635032d413d4"
+      },
+      {
+        "name": "create.operator-line.REVIEW.txt",
+        "bytes": 7034,
+        "sha256": "634c058e0a0d0ec9d4f19d8bf878f791eec91af7f557b0dff8471a3a58685937"
+      },
+      {
+        "name": "readback.operator-line.REVIEW.txt",
+        "bytes": 7036,
+        "sha256": "156ba79e93300f5148027e679e495484ae3ee970a66f605a2d45d203f49ef046"
+      },
+      {
+        "name": "undo.operator-line.REVIEW.txt",
+        "bytes": 7032,
+        "sha256": "09c364f5a47d883b6d8d94dc5665e9db5f5b8972493f9b2496a67a9563be2a71"
+      }
+    ],
+    "commands": [
+      {
+        "mode": "create",
+        "one_physical_line": true,
+        "source_equal": true,
+        "prefix": "/usr/bin/sudo /bin/bash --noprofile --norc -p -c $'",
+        "suffix": "' -- create"
+      },
+      {
+        "mode": "readback",
+        "one_physical_line": true,
+        "source_equal": true,
+        "prefix": "/usr/bin/sudo /bin/bash --noprofile --norc -p -c $'",
+        "suffix": "' -- readback"
+      },
+      {
+        "mode": "undo",
+        "one_physical_line": true,
+        "source_equal": true,
+        "prefix": "/usr/bin/sudo /bin/bash --noprofile --norc -p -c $'",
+        "suffix": "' -- undo"
+      }
+    ],
+    "method": "Official immutable GitHub contents reads and inert byte/hash/literal reconstruction only. No shell parser/body/account/process/authentication/ENG/key action."
+  }
+}
