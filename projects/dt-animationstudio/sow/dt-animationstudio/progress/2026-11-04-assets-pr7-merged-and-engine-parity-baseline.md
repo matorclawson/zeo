@@ -25,3 +25,10 @@ External return preflight verified the ZIP and all72 overlay after-hashes: curre
 |Visual system and held engine source|Prior stages preserved|SOW2-5; c637 open findings retained|P1/P2 private consumer; P5 dependency condition;3held findings|Duck and named original reviewers|
 
 Next concrete action is the actual canonical tag readback and engine immutable lock/hydration; Thought6 lowering remains ready owned work ahead of the later return. Continuation is the current actor and supported incoming Messenger wake. No timer or unobserved background job is registered. The canonical publication request is specific; it does not impose a blanket wait on other authorized work. Latest detailed conditions and unresolved engine findings are in SOW3/SOW5; current assets finding is closed at87c. No new daily INDEX row is sent; the requested single row was already delivered.
+
+
+## 06:42Z governing correction: no canonical tag or neutral approval wait
+
+Architect ans_dd2104cd8488d57b rules gold tags operator-only (RULING-471) and authorizes engine canonical257b92e plus manifest4ad8f057 directly. Keep own-fork tag/bundle; no tag wait. Architect ans_abd6c7aadf5d0213 approves current production Mator/Quackster defaults for reuse as-is; no generation/new approval receipt. Previous NOT_HELD replies do not block reuse. Two internal external-return dependency edges approved, after Thought and engine pin. SOW6 carries these binding overrides; SOW5 temporary tag hold is superseded.
+
+Thought native prerequisite sent to Architect: current PanelData lacks action plus speech/inset/framing and format enum omits16:10; later trajectory overlay forbids acting+dialogue. Duck owns bounded faithful lowering/format repair. No new content approval or alternate renderer is requested. First10Z/six-today direction stands. A bounded07Z follow-up is requested, not yet registered. Current checkpoint remains on this branch until normal records integration.
