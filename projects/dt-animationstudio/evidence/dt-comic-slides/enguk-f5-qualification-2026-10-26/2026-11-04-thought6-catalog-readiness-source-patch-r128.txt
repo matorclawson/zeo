@@ -1,0 +1,17 @@
+diff --git a/apps/studio-web/scripts/compose-fixture-smoke.mjs b/apps/studio-web/scripts/compose-fixture-smoke.mjs
+index 0382e1f4..f62a87eb 100644
+--- a/apps/studio-web/scripts/compose-fixture-smoke.mjs
++++ b/apps/studio-web/scripts/compose-fixture-smoke.mjs
+@@ -865,6 +865,12 @@ async function checkPersistenceFlow({ browser, url }) {
+       const position = page
+         .locator('label:has-text("Position") select')
+         .first();
++      // Stage readiness does not imply that the catalog-backed inspector has
++      // loaded its choices. A disabled select otherwise reads an empty value.
++      await page.waitForFunction(
++        (select) => select && !select.disabled && select.options.length > 1,
++        await position.elementHandle(),
++      );
+       const renderPosition = await position.inputValue();
+       await page.getByRole("button", { name: "Undo scene edit" }).click();
+       await selectHost(page, "schematic", `gesture parity @ ${label}`);

@@ -1,0 +1,34 @@
+{
+  "base": "44561216f4e83315e7a1dc8f589e4aab03c4c806",
+  "prior_full_patch_sha256": "e36d774cba65937a370a79a924745bfa076056dbf04c1eb76f987ea50338b975",
+  "findings": [
+    "R124-CHART-AUDIENCE-DISPLAY-NUMBER-PARITY-01",
+    "R124-CHART-ALREADY-VISIBLE-CAPTION-01"
+  ],
+  "repair": "audience display uses canonical decimal(row.value) exactly like painter; captionAlreadyVisible true explicitly refuses duplicate foreground caption; original numeric/quote/source metadata unchanged",
+  "files": [
+    {
+      "path": "packages/episode-visuals/src/shared/relationship.ts",
+      "preimage_sha256": "afc12813721bdcfe25e588810a31d68aee4c09e2d915ac4b83a932aa89dbc26b",
+      "postimage_sha256": "58373b6d9a1825020ebc2f20f8aeda448e8ef97db35f8d67a12d320727313ad5",
+      "postimage_bytes": 21361
+    },
+    {
+      "path": "packages/episode-visuals/src/shared/relationship.test.tsx",
+      "preimage_sha256": "35ab28b4ffad79e359c09b900d79c358e8bddd6647343e5cc1c508e25c92ae92",
+      "postimage_sha256": "097fdfcd23fa47e6e885f8c54db6ec6b371c052d08c89e226ea0c766a076327c",
+      "postimage_bytes": 21057
+    }
+  ],
+  "repair_patch": {
+    "bytes": 2876,
+    "sha256": "c21055b51c5b7d58650151d5e6312607e0bb1206c2958f291ef0491846da3498"
+  },
+  "full_source_patch": {
+    "bytes": 97645,
+    "sha256": "8e050a5661e74212f952a2386ea53f37e26b403c89303427a24fcf329022641a",
+    "changed_paths": 24
+  },
+  "checks": "25focusedtests/episodevisualstypes/strictlintPASS; vendor51digests retained, fullnormalStudio gate/PR not yetrun",
+  "stage": "LOCAL_UNCOMMITTED_REPAIR_PENDING_FINITE_REVIEW_CLOSURE"
+}
