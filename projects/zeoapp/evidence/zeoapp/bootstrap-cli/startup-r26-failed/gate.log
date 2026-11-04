@@ -1,0 +1,142 @@
+INTERPRETER native3.14 baseline
+test_poisoned_bash_startup_cannot_run_before_payload (test_operator_run_result.ReporterTests.test_poisoned_bash_startup_cannot_run_before_payload) ... FAIL
+test_child_environment_drops_unapproved_parent_values (test_operator_run_result.ReporterTests.test_child_environment_drops_unapproved_parent_values) ... FAIL
+test_verified_collector_uses_no_site_and_fresh_environment (test_operator_bootstrap_startup.CollectorStartupTests.test_verified_collector_uses_no_site_and_fresh_environment) ... FAIL
+
+======================================================================
+FAIL: test_poisoned_bash_startup_cannot_run_before_payload (test_operator_run_result.ReporterTests.test_poisoned_bash_startup_cannot_run_before_payload)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zeobuild/zeoapp/st-op30/tmp/work/helper/test_operator_run_result.py", line 338, in test_poisoned_bash_startup_cannot_run_before_payload
+    self.assertFalse(canary.exists())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_child_environment_drops_unapproved_parent_values (test_operator_run_result.ReporterTests.test_child_environment_drops_unapproved_parent_values)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zeobuild/zeoapp/st-op30/tmp/work/helper/test_operator_run_result.py", line 353, in test_child_environment_drops_unapproved_parent_values
+    self.assertEqual(value['outcome'], 'ok')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'failed' != 'ok'
+- failed
++ ok
+
+
+======================================================================
+FAIL: test_verified_collector_uses_no_site_and_fresh_environment (test_operator_bootstrap_startup.CollectorStartupTests.test_verified_collector_uses_no_site_and_fresh_environment)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zeobuild/zeoapp/st-op30/tmp/work/helper/test_operator_bootstrap_startup.py", line 16, in test_verified_collector_uses_no_site_and_fresh_environment
+    self.assertEqual(result.returncode,0,result.stderr.decode());self.assertEqual(args.read_text().splitlines(),['-I','-S','-B',str(root/'release/operator_run_cli.py'),'forward'])
+                                                                 ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['-I', '-B', '/Users/zeobuild/zeoapp/st-op30/tmp/t[46 chars]ard'] != ['-I', '-S', '-B', '/Users/zeobuild/zeoapp/st-op30[52 chars]ard']
+
+First differing element 1:
+'-B'
+'-S'
+
+Second list contains 1 additional elements.
+First extra element 4:
+'forward'
+
+  ['-I',
++  '-S',
+   '-B',
+   '/Users/zeobuild/zeoapp/st-op30/tmp/tmp9ul96k7y/release/operator_run_cli.py',
+   'forward']
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.207s
+
+FAILED (failures=3)
+INTERPRETER native3.14 current
+test_actual_root_file_checksum_mismatch_fences_python_and_new_spool (test_operator_run_result.ActualGuardChecksumTests.test_actual_root_file_checksum_mismatch_fences_python_and_new_spool) ... ok
+test_cli_reports_unreadable_payload_as_refused_without_running_it (test_operator_run_result.CliTests.test_cli_reports_unreadable_payload_as_refused_without_running_it) ... ok
+test_reporter_build_is_derived_from_source_not_a_caller_flag (test_operator_run_result.CliTests.test_reporter_build_is_derived_from_source_not_a_caller_flag) ... ok
+test_502_run_and_forward_both_refuse_changed_runtime_before_python (test_operator_run_result.CouncilRegressionTests.test_502_run_and_forward_both_refuse_changed_runtime_before_python) ... ok
+test_ack_crash_after_marker_unlink_retries_without_unknown_recovery (test_operator_run_result.CouncilRegressionTests.test_ack_crash_after_marker_unlink_retries_without_unknown_recovery) ... ok
+test_bad_terminal_spool_file_does_not_block_valid_sibling (test_operator_run_result.CouncilRegressionTests.test_bad_terminal_spool_file_does_not_block_valid_sibling) ... ok
+test_dedicated_socket_rejects_shared_account_even_before_bind (test_operator_run_result.CouncilRegressionTests.test_dedicated_socket_rejects_shared_account_even_before_bind) ... ok
+test_forged_success_without_runner_result_is_refused (test_operator_run_result.CouncilRegressionTests.test_forged_success_without_runner_result_is_refused) ... ok
+test_install_acceptance_probe_refuses_wrong_real_account_before_touching_path (test_operator_run_result.CouncilRegressionTests.test_install_acceptance_probe_refuses_wrong_real_account_before_touching_path) ... ok
+test_leftover_hardlink_refuses_before_child_with_precise_cli_notice (test_operator_run_result.CouncilRegressionTests.test_leftover_hardlink_refuses_before_child_with_precise_cli_notice) ... ok
+test_runtime_change_text_is_not_runtime_guard_provenance (test_operator_run_result.CouncilRegressionTests.test_runtime_change_text_is_not_runtime_guard_provenance) ... ok
+test_service_account_must_exist_and_cannot_be_either_reporter_or_root (test_operator_run_result.CouncilRegressionTests.test_service_account_must_exist_and_cannot_be_either_reporter_or_root) ... ok
+test_trickled_request_is_closed_by_absolute_deadline (test_operator_run_result.CouncilRegressionTests.test_trickled_request_is_closed_by_absolute_deadline) ... ok
+test_failed_bounded_batch_does_not_starve_unattempted_sibling (test_operator_run_result.ForwarderFairnessTests.test_failed_bounded_batch_does_not_starve_unattempted_sibling) ... ok
+test_post_failure_and_ack_loss_keep_same_frozen_bytes (test_operator_run_result.ForwarderTests.test_post_failure_and_ack_loss_keep_same_frozen_bytes) ... ok
+test_live_lease_fences_recovery_then_dead_lease_creates_unknown_once (test_operator_run_result.InterruptionRecoveryTests.test_live_lease_fences_recovery_then_dead_lease_creates_unknown_once) ... ok
+test_one_damaged_marker_is_preserved_without_starving_valid_sibling (test_operator_run_result.InterruptionRecoveryTests.test_one_damaged_marker_is_preserved_without_starving_valid_sibling) ... ok
+test_local_post_rejects_ambiguous_headers_and_browser_credentials (test_operator_run_result.LocalSocketTests.test_local_post_rejects_ambiguous_headers_and_browser_credentials) ... ok
+test_real_fixture_service_uid_is_not_accepted_as_app_service (test_operator_run_result.LocalSocketTests.test_real_fixture_service_uid_is_not_accepted_as_app_service) ... ok
+test_real_native_peer_credentials_report_fixture_uid_not_a_claim (test_operator_run_result.LocalSocketTests.test_real_native_peer_credentials_report_fixture_uid_not_a_claim) ... ok
+test_rejected_peer_cannot_cause_header_or_body_read (test_operator_run_result.LocalSocketTests.test_rejected_peer_cannot_cause_header_or_body_read) ... ok
+test_chunked_secret_blocks_urls_and_unknown_text_never_survive (test_operator_run_result.OutputCaptureTests.test_chunked_secret_blocks_urls_and_unknown_text_never_survive) ... ok
+test_endless_line_and_tail_are_bounded_before_persistence (test_operator_run_result.OutputCaptureTests.test_endless_line_and_tail_are_bounded_before_persistence) ... ok
+test_redaction_failure_suppresses_already_captured_content (test_operator_run_result.OutputCaptureTests.test_redaction_failure_suppresses_already_captured_content) ... ok
+test_metacharacters_are_literal_single_payload_argument (test_operator_run_result.PublishedLineTests.test_metacharacters_are_literal_single_payload_argument) ... ok
+test_unbound_task_hash_and_relative_payload_paths_refused (test_operator_run_result.PublishedLineTests.test_unbound_task_hash_and_relative_payload_paths_refused) ... ok
+test_child_environment_drops_unapproved_parent_values (test_operator_run_result.ReporterTests.test_child_environment_drops_unapproved_parent_values) ... ok
+test_direct_child_exit_and_redacted_output_are_durable (test_operator_run_result.ReporterTests.test_direct_child_exit_and_redacted_output_are_durable) ... ok
+test_hash_and_place_guards_never_start_child (test_operator_run_result.ReporterTests.test_hash_and_place_guards_never_start_child) ... ok
+test_poisoned_bash_startup_cannot_run_before_payload (test_operator_run_result.ReporterTests.test_poisoned_bash_startup_cannot_run_before_payload) ... ok
+test_prechild_close_failure_cannot_erase_known_refusal (test_operator_run_result.ReporterTests.test_prechild_close_failure_cannot_erase_known_refusal) ... ok
+test_real_child_nonzero_cannot_be_overridden_by_result_text (test_operator_run_result.ReporterTests.test_real_child_nonzero_cannot_be_overridden_by_result_text) ... ok
+test_runner_result_comes_from_exit_even_without_payload_result (test_operator_run_result.ReporterTests.test_runner_result_comes_from_exit_even_without_payload_result) ... ok
+test_script_descriptor_errors_are_prechild_refusals (test_operator_run_result.ReporterTests.test_script_descriptor_errors_are_prechild_refusals) ... ok
+test_spool_failure_prevents_child_effect (test_operator_run_result.ReporterTests.test_spool_failure_prevents_child_effect) ... ok
+test_started_child_exception_is_unknown_not_preexecution_refusal (test_operator_run_result.ReporterTests.test_started_child_exception_is_unknown_not_preexecution_refusal) ... ok
+test_stdin_reader_cannot_consume_remaining_script (test_operator_run_result.ReporterTests.test_stdin_reader_cannot_consume_remaining_script) ... ok
+test_all_agreed_positive_and_negative_vectors (test_operator_run_result.ResultContractTests.test_all_agreed_positive_and_negative_vectors) ... ok
+test_boolean_exit_and_noncanonical_timestamp_refused (test_operator_run_result.ResultContractTests.test_boolean_exit_and_noncanonical_timestamp_refused) ... ok
+test_byte_limits_and_physical_line_controls (test_operator_run_result.ResultContractTests.test_byte_limits_and_physical_line_controls) ... ok
+test_duplicate_wire_keys_and_nonfinite_values_refused (test_operator_run_result.ResultContractTests.test_duplicate_wire_keys_and_nonfinite_values_refused) ... ok
+test_redaction_failure_preserves_script_status_without_any_output (test_operator_run_result.ResultContractTests.test_redaction_failure_preserves_script_status_without_any_output) ... ok
+test_guard_checks_root_and_refuses_unsafe_root_before_delivery (test_operator_run_result.RootAncestorRegressionTests.test_guard_checks_root_and_refuses_unsafe_root_before_delivery) ... ok
+test_conflict_preserves_original_and_notice (test_operator_run_result.RunJournalTests.test_conflict_preserves_original_and_notice) ... ok
+test_lost_notification_ack_reconciles_same_body_without_duplicate_send (test_operator_run_result.RunJournalTests.test_lost_notification_ack_reconciles_same_body_without_duplicate_send) ... ok
+test_one_journal_transaction_idempotent_notice_and_retired_task_read (test_operator_run_result.RunJournalTests.test_one_journal_transaction_idempotent_notice_and_retired_task_read) ... ok
+test_outage_does_not_rekey_or_mark_notice_sent (test_operator_run_result.RunJournalTests.test_outage_does_not_rekey_or_mark_notice_sent) ... ok
+test_outbox_insert_failure_rolls_back_result (test_operator_run_result.RunJournalTests.test_outbox_insert_failure_rolls_back_result) ... ok
+test_peer_and_user_host_claim_rejected_before_append (test_operator_run_result.RunJournalTests.test_peer_and_user_host_claim_rejected_before_append) ... ok
+test_unsafe_output_not_persisted_even_with_claimed_clean_policy (test_operator_run_result.RunJournalTests.test_unsafe_output_not_persisted_even_with_claimed_clean_policy) ... ok
+test_guard_configuration_is_closed_data_not_shell (test_operator_run_result.RuntimeRefusalTests.test_guard_configuration_is_closed_data_not_shell) ... ok
+test_guard_unknown_account_never_starts_python (test_operator_run_result.RuntimeRefusalTests.test_guard_unknown_account_never_starts_python) ... ok
+test_runtime_changed_decision_is_one_journalled_refusal_and_notice (test_operator_run_result.RuntimeRefusalTests.test_runtime_changed_decision_is_one_journalled_refusal_and_notice) ... ok
+test_runtime_guard_mismatch_reports_without_running_python_or_spooling (test_operator_run_result.RuntimeRefusalTests.test_runtime_guard_mismatch_reports_without_running_python_or_spooling) ... ok
+test_acl_readback_rejects_unparseable_or_additional_entries (test_operator_run_result.ServiceProfileTests.test_acl_readback_rejects_unparseable_or_additional_entries) ... ok
+test_isolated_collector_entry_imports_its_sealed_release_not_caller_cwd (test_operator_run_result.ServiceProfileTests.test_isolated_collector_entry_imports_its_sealed_release_not_caller_cwd) ... ok
+test_user_collectors_have_no_privilege_or_shared_writable_spool (test_operator_run_result.ServiceProfileTests.test_user_collectors_have_no_privilege_or_shared_writable_spool) ... ERROR
+test_wrong_profile_refuses_before_journal_or_host_creation (test_operator_run_result.ServiceProfileTests.test_wrong_profile_refuses_before_journal_or_host_creation) ... ok
+test_conflicting_task_binding_never_persists (test_operator_run_result.SpoolTests.test_conflicting_task_binding_never_persists) ... ok
+test_conflicting_terminal_bytes_do_not_replace_original (test_operator_run_result.SpoolTests.test_conflicting_terminal_bytes_do_not_replace_original) ... ok
+test_full_spool_refuses_before_new_reservation (test_operator_run_result.SpoolTests.test_full_spool_refuses_before_new_reservation) ... ok
+test_lost_ack_reopen_retries_identical_bytes_without_execution (test_operator_run_result.SpoolTests.test_lost_ack_reopen_retries_identical_bytes_without_execution) ... ok
+test_no_terminal_record_without_durable_reservation (test_operator_run_result.SpoolTests.test_no_terminal_record_without_durable_reservation) ... ok
+test_reservation_is_private_and_durable_before_return (test_operator_run_result.SpoolTests.test_reservation_is_private_and_durable_before_return) ... ok
+test_symlink_and_hardlink_records_refused_without_target_mutation (test_operator_run_result.SpoolTests.test_symlink_and_hardlink_records_refused_without_target_mutation) ... ok
+test_unfinished_reservation_survives_restart_and_fences_reexecution (test_operator_run_result.SpoolTests.test_unfinished_reservation_survives_restart_and_fences_reexecution) ... ok
+test_unsafe_root_and_unclassified_marker_fields_refused (test_operator_run_result.SpoolTests.test_unsafe_root_and_unclassified_marker_fields_refused) ... ok
+test_verified_collector_uses_no_site_and_fresh_environment (test_operator_bootstrap_startup.CollectorStartupTests.test_verified_collector_uses_no_site_and_fresh_environment) ... ok
+
+======================================================================
+ERROR: test_user_collectors_have_no_privilege_or_shared_writable_spool (test_operator_run_result.ServiceProfileTests.test_user_collectors_have_no_privilege_or_shared_writable_spool)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zeobuild/zeoapp/st-op30/tmp/work/helper/test_operator_run_result.py", line 574, in test_user_collectors_have_no_privilege_or_shared_writable_spool
+    value=plistlib.loads((root/('org.zeroemployee.zeoapp.run-results.'+user+'.plist')).read_bytes())
+                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py", line 777, in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/zeobuild/zeoapp/st-op30/tmp/work/helper/profiles/org.zeroemployee.zeoapp.run-results.rodbot.plist'
+
+----------------------------------------------------------------------
+Ran 68 tests in 3.148s
+
+FAILED (errors=1)
