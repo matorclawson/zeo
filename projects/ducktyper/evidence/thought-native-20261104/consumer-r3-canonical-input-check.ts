@@ -1,0 +1,12 @@
+import fs from "node:fs";
+import assert from "node:assert/strict";
+import { SlideDataSchema } from "/Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-thought-wallpanel-fit/packages/comic-slides/src/schemas/index.ts";
+const root="/Volumes/ZeoWorkCS/dt-comic-slides-maintainer/thought6-render-20261104/output/renders/comic-slides/1003-profrod-document-pipelines/20261104130348";
+const jobs=JSON.parse(fs.readFileSync(root+"/carousel.inputs.json","utf8"));
+const protocol=jobs.find(j=>j.kind==="comic-slide").props.protocol;
+const canonical=JSON.parse(fs.readFileSync("/Volumes/ZeoWorkCS/dt-comic-slides-editor/thought6-20261104/NATIVE-SLIDES-4X5-v11.json","utf8"));
+assert.equal(protocol.slides[0].isCover,true);
+const actual=protocol.slides.slice(1).map(s=>SlideDataSchema.parse(s));
+const expected=canonical.slides.map(s=>SlideDataSchema.parse(s));
+assert.deepEqual(actual,expected);
+console.log(JSON.stringify({stage:"ACTUAL_RENDER_CAPTURE_MATCHES_CANONICAL_V11",status:"PASS",contentSlides:actual.length,panels:actual.reduce((n,s)=>n+s.panels.length,0),capturedCoverOffset:1,productionRoot:root,qualityAcceptance:false}));
