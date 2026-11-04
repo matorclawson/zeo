@@ -40,3 +40,6 @@ Runtime found the installed one-call receipt invariant; Architect authorized one
 
 
 2026-11-04T12:21Z actual consumer delta: [SOW13](../dt-animationstudio-SOW-13-actual-consumer-wallpanel-repair.md) and [bounded WallPanel repair checkpoint](2026-11-04-actual-consumer-wallpanel-repair.md). PR361 is merged; actual normal production refused at WallPanel; finite two-file repair whole gate running. Original snapshots above retained.
+
+
+2026-11-04T13:05Z current checkpoint: [SOW14 — WallPanel repair merged, canonicalv11 consumer and assets continuation](../dt-animationstudio-SOW-14-wallpanel-merged-v11-consumer-and-assets-continuation.md). Engine PR362 merged86b15ea4 with qualifiedtree698e7669; canonicalv11 all18 world/cast preflightPASS; sole Comic actual render handoff sent. Actual raster/phone/reference acceptance remains pending. Prior snapshots and held return findings retained.
