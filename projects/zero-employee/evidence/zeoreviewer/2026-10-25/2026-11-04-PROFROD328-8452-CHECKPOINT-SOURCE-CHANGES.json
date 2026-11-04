@@ -1,0 +1,48 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-04T08:47:41.446Z",
+  "repository": "rodriveracom/profrod-site",
+  "execution": "Read-only source/metadata and inert hash/arithmetic only. No candidate tests/build/renderer execution.",
+  "request": "msg-profrod-ops-read-328-323d-20261104",
+  "pr": 328,
+  "head": "845210ff455a201225fab5f50b4d6a7b7ba4b36a",
+  "base": "479f23002180e8d24d61c8448092005f308296bf",
+  "disposition": "CHANGES_SCOPED_CHECKPOINT_SOURCE",
+  "findings": [
+    {
+      "id": "PROFROD328-PAIRED-INTERVAL-PREDICTION-UNDERDETERMINED-01",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "path": "content/articles/sft-then-dpo-on-a-colab-t4.md",
+      "line": 186,
+      "description": "The checkpoint fixes the correct choice to an interval including zero from only three positive sub-one-point gains and1000items. Those facts do not determine a paired difference interval; discordant item pattern is required, as the article correctly explains later. The recorded interval does include zero, but the prediction prompt cannot justify that fixed answer from its supplied facts.",
+      "counterexample": "All three seeds correct the same5/1000items and regress on none: each improves0.5points. The paired item bootstrap mean is Binomial(1000,.005)/1000; mass at zero=(.995)^1000≈0.006654<.025, so its95%percentile interval excludes zero despite every supplied premise holding.",
+      "requested_change": "Ask which conclusion is warranted BEFORE seeing the paired interval and offer insufficient information, or supply actual paired disagreement information for a computable prediction. Keep the solution numeric-result-free and distinguish unresolved from no effect; leave measured tables/limits unchanged."
+    }
+  ],
+  "source_files": [
+    {
+      "path": "content/articles/sft-then-dpo-on-a-colab-t4.md",
+      "bytes": 22873,
+      "git_blob": "50eaaec5acc391ab19464d10551c331e83feeda1",
+      "sha256": "4eca93309d0b93f9adae15b3e11533eb514f47e849b4d92127f3d6e48ab64cf9"
+    },
+    {
+      "path": "src/figures/owners-v1.json",
+      "bytes": 186578,
+      "git_blob": "3c84b94d6baaf787e7a2e7fc74a4d5a7b478a8b7",
+      "sha256": "f2a8e17997643a4c23a7d72277fe85fdc1ac7672141717cc8483afbb8b0559bb"
+    }
+  ],
+  "assessment": [
+    "Read complete current article and exact two-file delta. Existing measured results,tables,figure directives and substantive experiment limitations are unchanged. Only publish date,DPO venue citation,new checkpoint/solution and matching owner data change.",
+    "PublishedAt2099-12-31→2026-11-04 is a real availability change to article and all three figure owners. Owner source hash equals articleSHA4eca9330; exactly one source hash and three existing owner dates change, with no image or width pin change. No live availability or release executed.",
+    "NeurIPS2023 DPO venue independently verified in earlier note review against official proceedings; equation remains reference-relative beta-scaled log-ratio objective.",
+    "New solution contains no measured numeric result and correctly distinguishes failure to establish improvement from equivalence. However the checkpoint preceding it turns a guess about actual recorded uncertainty into a fixed answer without enough paired data. The existing frontmatter/introduction already disclose the measured conclusion; this does not supply a statistical justification for the new sample-size heuristic."
+  ],
+  "qualification": "Owner reports lint89,content:market,figure:brand and publication28/28 passes; helper prints saved article values. Helper pytest not run and no reviewer candidate execution. AggregateT4 intervals are reported, not independently recomputable without raw correctness rows/per-seed intervals, as unchanged article states.",
+  "limits": [
+    "Bounded article delta review, not a fresh validation of training/T4 evidence or full compiled release.",
+    "No publication or merge approval until source finding addressed and normal exact-head route completed."
+  ]
+}

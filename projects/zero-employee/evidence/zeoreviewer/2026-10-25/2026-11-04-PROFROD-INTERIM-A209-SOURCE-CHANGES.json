@@ -1,0 +1,46 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / PROFROD265 / Pomar87 / Runtime715",
+  "issued_at": "2026-11-04T09:06:24.148Z",
+  "request": "msg-pomar-pomar-profrod-interim-host-packet-reviewer-read-20261104",
+  "repository": "rodriveracom/org-zeroemployeeorg",
+  "commit": "a2099403f60248e19f9d28134249ec72914eaf34",
+  "packet": "projects/pomar/evidence/pomar/pg-priority-plan-20261029/PROFROD265-INTERIM-HOST-PACKET-20261104/",
+  "helper": {
+    "bytes": 12874,
+    "sha256": "45c23e3146002cf3f7620ef345afa330b135745e55da1750d69371e5397c1f0e"
+  },
+  "disposition": "CHANGES_SOURCE_BEFORE_EFFECTS",
+  "findings": [
+    {
+      "id": "PROFROD-INTERIM-ADMISSION-EFFECT-EXPIRY-01",
+      "severity": "MEDIUM",
+      "location": "undo-4576-v1.py:210-222",
+      "problem": "Admission expiry is checked before the blocking health request, with no fresh check before provisioning intent or READY. An admission expiring in one second can pass validation, spend four seconds receiving valid health, then create permanent readiness after expiry. Existing v1 only tests marker is_file, as the packet correctly discloses.",
+      "change": "Recheck the supplied admission expiry after health and immediately before the first durable provisioning mutation; recheck before READY too, preserving any intent on expiry/uncertainty. Add deterministic clock-advance controls for expiry during health and after intent, asserting no READY and retained original intent where created.",
+      "evidence": "Static call-path finding. Existing expired-admission fixture only covers admission expired at initial validation; no candidate execution by reviewer."
+    },
+    {
+      "id": "PROFROD-INTERIM-HEALTH-REDIRECT-PEER-01",
+      "severity": "MEDIUM",
+      "location": "undo-4576-v1.py:169-174,214-217",
+      "problem": "build_opener(ProxyHandler({})) disables proxies but retains default HTTPRedirectHandler. A loopback 302 to a different host or port returning 200 plus the expected sourceCommit is accepted by readiness and restored-health checks. This can issue root HTTP requests outside the stated fixed loopback peer and falsely accept that other peer as production health.",
+      "change": "Use an explicit redirect-refusing handler for both new-helper health paths. Add redirect controls that refuse before off-origin connection, including matching identity at the redirect target; readiness must not write READY and undo must retain intent without a healthy-result record.",
+      "primary_source": "https://docs.python.org/3/library/urllib.request.html#urllib.request.build_opener",
+      "evidence": "Python official documentation confirms build_opener installs HTTPRedirectHandler unless overridden. Fixture health for undo is replaced entirely and provisioning mocks build_opener; neither qualifies redirect refusal."
+    }
+  ],
+  "assessment": [
+    "Read complete packet/helper/tests/test log, both installed-v1 source copies, owner data and target receipt. Independently verified all ten MANIFEST file byte/SHA256 pins; both v1 copies match installed reported551863ac. Fixed predecessor manifest binds4576d9896be5938c6c596af7766743624510a9d6,8886 output entries totaling544704421B plus7951B runtime; manifest pin matches supplied target receipt. These checks authenticate supplied DATA consistency, not a fresh host observation.",
+    "Same installed-v1 flock, fixed predecessor full inventory, expected-current comparison, exclusive durable intent before atomic return, uncertainty retention and blocked retry are appropriate source controls. No blanket grant, v2 signer assumption or fabricated admission supplied.",
+    "Marker payload does not restrict or revoke installed v1; exact final-source migration parity, completed admission bytes and Runtime carrier remain pending. Source parity is not DB inspection. Placement and setup-undo implementation are future Runtime carrier scope, not qualified by this packet."
+  ],
+  "qualification": {
+    "owner_fixture_tests": "19 PASS; original supplied test.log pin verified. Fixture custody is substituted, undo health/restart replaced and provisioning opener mocked.",
+    "reviewer": "Read-only source/DATA/hash review only. No candidate Python/import/tests, root, SSH, host survey, HTTP health request, placement, service or activation performed."
+  },
+  "limits": [
+    "No installation, provisioning, activation, release, rollback or native qualification approval.",
+    "Actual Linux ancestry (including /run/lock), ownership/ACL/inode custody, fsync/interpreter/service behavior and unchanged final source require the disclosed native preflight and reviewed authorized carrier. Absence of those fresh facts is retained as a limitation, not an invented host finding.",
+    "Findings concern the proposed helper only; no instruction to modify installed v1 or expand account/service privileges."
+  ]
+}
