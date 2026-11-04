@@ -1,0 +1,3306 @@
+[host-lock] acquired for verify pid=61933 waited=0s load=4.33/3.65/3.94 cores=12 lock=/tmp/ducktyper-host-lock
+[33mDoctor(B[m
+  Node:    v24.19.0
+  NPM:     11.17.0
+  Python:  3.14.3
+  uv:      0.10.8
+  FFmpeg:  8.1.2
+  Git:     ducktyper/native-visual-repair-20261104@171bf357
+
+[33mFonts (vault manifest)(B[m
+  82 faces verified against /Volumes/AIPEMedia1/media/ducktyper-ai/SA_Media/source/fonts
+
+[33mWorkspace Info(B[m
+  preview          : @sa/preview (apps/preview)
+  brand            : @sa/brand (packages/brand)
+  hud-sm-shorts    : @sa/hud-sm-shorts (packages/hud-sm-shorts)
+  animated-comic   : @sa/comic-slides (packages/comic-slides)
+  comic-episodes   : @sa/comic-episodes (packages/comic-episodes)
+  assets           : @sa/assets (packages/assets)
+  voice            : @sa/voice (packages/voice)
+  core             : @sa/core (packages/core)
+  render-remotion  : @sa/render-remotion (packages/render-remotion)
+  studio           : @sa/studio (packages/studio)
+  sa-agents        : @sa/sa-agents (packages/sa-agents) — writers' room
+
+[33mWriters' room (character agents — @sa/sa-agents)(B[m
+  mator-agent: stale pidfile (process gone)
+  profrod-agent: stale pidfile (process gone)
+  quackster-agent: stale pidfile (process gone)
+  ✓ uv installed (uv 0.10.8 (c021be36a 2026-03-03))
+
+[33mCompatibility Check(B[m
+  ✓ Node version compatible (v24.19.0) — engines require >=22
+  ✓ uv package manager installed
+  ✓ ffmpeg installed
+[33mEnvironment(B[m
+  ✓ Env file detected: .env
+
+[32m✓ doctor complete(B[m
+
+[34m[local] sfx-enum-check (RULING-008 F3 drift gate — reads the vault sfx manifest)(B[m
+sfx-enum-check OK - 34 curated ids, committed == generated
+
+[34m[local] verify-variant-coverage (checks vault recording assets exist)(B[m
+▶ Variant coverage — 76 episode IR(s), 3 clip(s) verified.
+
+Warnings (3) — not blocking:
+  [warn] 902 · intro-humanrod-01: 'humanrod' variant 'intro' resolves by convention, not in HumanrodRegistry.ts. Seed it with: make new-video-variant CHARACTER=humanrod VARIANT=intro
+  [warn] 902 · observe-humanrod-02: 'humanrod' variant 'closing' resolves by convention, not in HumanrodRegistry.ts. Seed it with: make new-video-variant CHARACTER=humanrod VARIANT=closing
+  [warn] 943 · show-hudclip-01: 'hudclip' variant 'job-spotlight-916' resolves by convention, not in HudclipRegistry.ts. Seed it with: make new-video-variant CHARACTER=hudclip VARIANT=job-spotlight-916
+✓ Variant coverage complete
+
+[34mRunning pre-push gates (hygiene-check + lint:ci + typecheck + test + viz-discovery-audit + verify-variant-coverage)...(B[m
+
+[34m[1/6] hygiene-check(B[m
+✓ hygiene OK — no stray cache or test-corpus directories
+
+Tips:
+  - Part of dt verify. Lighter merge loop: dt hygiene-check && npm run typecheck && dt lint-ci && npm test
+
+[34m[1b1/6] sfx-catalog-structure-check (RULING-387 Phase 0 vault-independent gate)(B[m
+sfx-catalog-structure-check OK — 590 records, 2 quarantine rules, no approved production assets
+
+Tips:
+  - Runs in normal verification without accessing SA_Media.
+
+[34m[1c/6] capabilities-check(B[m
+capabilities-check OK - 442 entries, committed == generated
+
+[34m[1d/6] help-check (every target carries a ## description)(B[m
+  ✓ help-check: every target carries a ## description
+
+[34m[1e/6] dep-lint-gate (RULING-053 §3 dependency-direction ratchet)(B[m
+
+dep-lint-gate — dependency-direction gate (RULING-053 §3, RULING-091 §5.2 fold-in, RULING-283 scope split)
+
+  · packages/render-remotion/src             import 5/7  literal 0/0 (burndown: import 5/7, literal 0/0)
+  · packages/image/src                       import 1/12  literal 0/0 (burndown: import 1/12, literal 0/0)
+  · packages/office-hours-scenes/src         import 0/23  literal 0/0 (burndown: import 0/23, literal 0/0)
+  · packages/comic-slides/src                import 0/0  literal 0/0
+  · packages/comic-episodes/src              import 0/0  literal 0/0
+  · packages/comic-primitives/src            import 0/0  literal 0/0
+  · packages/episode-visuals/src             import n/a (out of scope)  literal 3/3
+
+  ✓ dep-lint-gate clean — no package exceeds its baseline
+
+
+[34m[1f/6] media-root-lint (RULING-354 Phase 1 Gate 2: SA_MEDIA_ROOT conformance)(B[m
+
+media-root-lint — SA_MEDIA_ROOT conformance gate (RULING-354 Phase 1 Gate 2)
+
+  ✓ media-root-lint clean — 2436 files scanned, 0 violations
+
+
+[34m[2/6] lint:ci(B[m
+
+> lint:ci
+> npm run content:gen && npm run lint:ci -ws --if-present
+
+
+> content:gen
+> content-collections build --config ./content-collections.ts
+
+build started ...
+... finished build of 6 collections and 48 documents in 28ms
+npm warn -ws is not a valid single-hyphen cli flag and will be removed in the future
+
+> @sa/preview@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/studio-web@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/assets@0.0.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/atmospherics@0.0.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/audience-panel@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0
+
+
+> @sa/brand@0.0.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/brand-descriptor@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0
+
+
+> @sa/cast-art-pipeline@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint src test vitest.config.ts --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/chiptune@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint src --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @ducktyper/cli@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint src tests vitest.config.ts --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/comic-episodes@0.0.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/comic-ids@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/comic-primitives@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/comic-slides@0.0.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/composition-canvas@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/content-lint@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0
+
+
+> @sa/core@0.0.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/covers@0.0.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/dynamics@0.0.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/episode-compiler@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0
+
+
+> @sa/episode-ir@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0
+
+
+> @sa/episode-materializer@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0
+
+
+> @sa/episode-visuals@0.0.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/fonts@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint src test vitest.config.ts --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/hud-sm-shorts@0.0.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/image@0.0.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/intent@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0
+
+
+> @sa/lint-moments@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/llm@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0
+
+
+> @sa/motion@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/music@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/narrative-author@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0
+
+
+> @sa/office-hours-scenes@0.0.0 prelint:ci
+> npm run gen-active-brand
+
+
+> @sa/office-hours-scenes@0.0.0 gen-active-brand
+> tsx -e "import('./src/brand/generate-active-brand.mjs').then(m => m.generateActiveBrandModule())"
+
+🎨 brand            → zero-employee [default] (../../brands/zero-employee/zero-employee.brand.yaml)
+
+> @sa/office-hours-scenes@0.0.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/prefs@0.0.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/quality-scorecard@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0
+
+
+> @sa/render-cli@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/render-diagnostics@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint src test vitest.config.ts --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/render-remotion@0.0.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/rigging@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0
+
+
+> @sa/rigging-review@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0
+
+
+> @sa/run-contract@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0
+
+
+> @sa/sa-agents@0.0.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/screenwriter@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0
+
+
+> @sa/sfx@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/studio@0.4.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @sa/voice@0.0.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0 --cache --cache-location ../../node_modules/.cache/eslint
+
+
+> @ducktyper/zeo-creator-adapter@0.1.0 lint:ci
+> ESLINT_STRICT=1 eslint . --max-warnings=0
+
+
+Tips:
+  - Full gate: dt verify
+
+[34m[3/6] typecheck (all workspaces)(B[m
+
+> typecheck
+> npm run typecheck -ws --if-present
+
+npm warn -ws is not a valid single-hyphen cli flag and will be removed in the future
+
+> @sa/preview@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/studio-web@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/assets@0.0.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/atmospherics@0.0.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/audience-panel@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/brand@0.0.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/brand-descriptor@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/cast-art-pipeline@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/chiptune@0.1.0 typecheck
+> tsc --noEmit
+
+
+> @ducktyper/cli@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/comic-episodes@0.0.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/comic-ids@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/comic-primitives@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/comic-slides@0.0.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/composition-canvas@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/content-lint@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/core@0.0.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/covers@0.0.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/dynamics@0.0.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/episode-compiler@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/episode-ir@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/episode-materializer@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/episode-visuals@0.0.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/fonts@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/hud-sm-shorts@0.0.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/image@0.0.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/intent@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/lint-moments@0.1.0 typecheck
+> echo '@sa/lint-moments: plain ESM .mjs — no tsc surface'
+
+@sa/lint-moments: plain ESM .mjs — no tsc surface
+
+> @sa/llm@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/motion@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/music@0.1.0 typecheck
+> tsc --noEmit
+
+
+> @sa/narrative-author@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/office-hours-scenes@0.0.0 pretypecheck
+> npm run gen-active-brand
+
+
+> @sa/office-hours-scenes@0.0.0 gen-active-brand
+> tsx -e "import('./src/brand/generate-active-brand.mjs').then(m => m.generateActiveBrandModule())"
+
+🎨 brand            → zero-employee [default] (../../brands/zero-employee/zero-employee.brand.yaml)
+
+> @sa/office-hours-scenes@0.0.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/prefs@0.0.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/quality-scorecard@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/render-cli@0.1.0 typecheck
+> echo '@sa/render-cli: plain ESM .mjs — no tsc surface'
+
+@sa/render-cli: plain ESM .mjs — no tsc surface
+
+> @sa/render-diagnostics@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/render-remotion@0.0.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/rigging@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/rigging-review@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/run-contract@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/sa-agents@0.0.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/screenwriter@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/sfx@0.1.0 typecheck
+> tsc --noEmit
+
+
+> @sa/studio@0.4.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/voice@0.0.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @ducktyper/zeo-creator-adapter@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+[34m[3a/6] image cover bundle, built from THIS tree before the tests that render through it(B[m
+
+> content:gen
+> content-collections build --config ./content-collections.ts
+
+build started ...
+... finished build of 6 collections and 48 documents in 34ms
+
+Tips:
+  - After content-gen: dt content-lint --path=<file>
+
+> @sa/image@0.0.0 build-bundle
+> tsx src/renderer/build-bundle.ts
+
+🎨 brand            → zero-employee [default] (../../brands/zero-employee/zero-employee.brand.yaml)
+
+  dist/cover-bundle.js                                                19.8mb ⚠️
+  dist/cover-assets/quackster-conducting-3FPYSLGR.svg                  1.1mb ⚠️
+  dist/cover-assets/quackster-tool-boundaries-JHYBF3CN.svg             1.0mb ⚠️
+  dist/cover-assets/profrod-act-studying-midcentury-YSLRSJLL.svg       1.0mb ⚠️
+  dist/cover-assets/quackster-portal-casting-CIECNEQD.svg            903.5kb
+  dist/cover-assets/quackster-alchemy-UISSA44Q.svg                   894.0kb
+  dist/cover-assets/quackster-casting-6L6I3Y7E.svg                   838.1kb
+  dist/cover-assets/mator-lightning-1024x1024-PSR5I7YD.svg           820.3kb
+  dist/cover-assets/quackster-gardening-55WCDBJQ.svg                 818.6kb
+  dist/cover-assets/quackster-determined-5HWLGUVP.svg                794.8kb
+  dist/cover-assets/quackster-blink-NODV4X3G.svg                     761.0kb
+  dist/cover-assets/quackster-default-BHOKBSER.svg                   760.6kb
+  ...assets/profrod-act-orchestrating-workflows-atomic-APJP2G7N.svg  708.4kb
+  dist/cover-assets/quackster-authoring-EFLM3HMK.svg                 675.9kb
+  dist/cover-assets/quackster-investigating-FDVETV4D.svg             669.9kb
+  ...assets/profrod-act-watching-video-retrofuturistic-77JBY26V.svg  667.8kb
+  dist/cover-assets/quackster-shocked-DVJOV55U.svg                   635.5kb
+  dist/cover-assets/profrod-act-wielding-atomic-power-AHNTDY4M.svg   635.0kb
+  dist/cover-assets/quackster-automation-7542FPTK.svg                626.6kb
+  .../profrod-act-scaling-automations-atomic-optimistic-OY3ZON7Z...  617.3kb
+  ...and 127 more output files...
+
+⚡ Done in 615ms
+✓ cover-bundle.js built → /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/image/dist/cover-bundle.js
+
+[34m[4/6] test (all workspaces)(B[m
+
+> test
+> SA_OUTPUT_ROOT= npm run test -ws --if-present
+
+npm warn -ws is not a valid single-hyphen cli flag and will be removed in the future
+
+> @sa/preview@0.1.0 test
+> vitest run --passWithNoTests
+
+
+ RUN  v3.2.4 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/apps/preview
+
+stderr | tests/palette-session-server.test.ts > palette-session server > returns a clear, actionable 503 for a character/variant with zero passing candidates
+WebSocket server error: Port 24678 is already in use
+
+stderr | tests/palette-session-server.test.ts > palette-session server > returns a clear, actionable 503 for a character/variant with zero passing candidates
+Error:   Failed to scan for dependencies from entries:
+  /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/apps/preview/src/palette-session/index.html
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mThe server is being restarted or closed. Request is outdated[0m [1m[35m[plugin vite:dep-scan][0m
+
+    ../../node_modules/esbuild/lib/main.js:1217:27:
+[37m      1217 │         let result = await [32m[37mcallback({
+           ╵                            [32m^[0m
+
+    at throwClosedServerError (file:///Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/node_modules/vite/dist/node/chunks/dep-Dq2t6Dq0.js:42080:15)
+    at EnvironmentPluginContainer.resolveId (file:///Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/node_modules/vite/dist/node/chunks/dep-Dq2t6Dq0.js:42259:9)
+    at resolveId (file:///Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/node_modules/vite/dist/node/chunks/dep-Dq2t6Dq0.js:14314:40)
+    at resolve (file:///Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/node_modules/vite/dist/node/chunks/dep-Dq2t6Dq0.js:14325:28)
+    at file:///Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/node_modules/vite/dist/node/chunks/dep-Dq2t6Dq0.js:14534:34
+    at requestCallbacks.on-resolve (/Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/node_modules/esbuild/lib/main.js:1217:28)
+    at handleRequest (/Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/node_modules/esbuild/lib/main.js:628:17)
+    at handleIncomingPacket (/Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/node_modules/esbuild/lib/main.js:653:7)
+    at Socket.readFromStdout (/Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/node_modules/esbuild/lib/main.js:581:7)
+    at Socket.emit (node:events:509:28)
+
+  This error came from the "onResolve" callback registered here:
+
+    ../../node_modules/esbuild/lib/main.js:1141:20:
+[37m      1141 │       let promise = [32m[37msetup({
+           ╵                     [32m^[0m
+
+    at setup (file:///Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/node_modules/vite/dist/node/chunks/dep-Dq2t6Dq0.js:14529:13)
+    at handlePlugins (/Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/node_modules/esbuild/lib/main.js:1141:21)
+    at buildOrContextImpl (/Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/node_modules/esbuild/lib/main.js:854:5)
+    at Object.buildOrContext (/Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/node_modules/esbuild/lib/main.js:680:5)
+    at /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/node_modules/esbuild/lib/main.js:2035:68
+    at new Promise (<anonymous>)
+    at Object.context (/Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/node_modules/esbuild/lib/main.js:2035:27)
+    at Object.context (/Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/node_modules/esbuild/lib/main.js:1877:58)
+    at prepareEsbuildScanner (file:///Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/node_modules/vite/dist/node/chunks/dep-Dq2t6Dq0.js:14266:24)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    html:/Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/apps/preview/src/palette-session/index.html:1:7:
+[37m      1 │ import [32m"./main.tsx"[37m
+        ╵        [32m~~~~~~~~~~~~[0m
+
+
+    at failureErrorWithLog (/Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/node_modules/esbuild/lib/main.js:1467:15)
+    at /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/node_modules/esbuild/lib/main.js:926:25
+    at runOnEndCallbacks (/Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/node_modules/esbuild/lib/main.js:1307:45)
+    at buildResponseToResult (/Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/node_modules/esbuild/lib/main.js:924:7)
+    at /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/node_modules/esbuild/lib/main.js:936:9
+    at new Promise (<anonymous>)
+    at requestCallbacks.on-end (/Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/node_modules/esbuild/lib/main.js:935:54)
+    at handleRequest (/Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/node_modules/esbuild/lib/main.js:628:17)
+    at handleIncomingPacket (/Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/node_modules/esbuild/lib/main.js:653:7)
+    at Socket.readFromStdout (/Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/node_modules/esbuild/lib/main.js:581:7)
+
+stderr | tests/palette-session-server.test.ts > palette-session server > groundFilter restricts every served pair to the given ground anchors -- the item 8 navy-vs-foreground fixture mechanism
+WebSocket server error: Port 24678 is already in use
+
+ ✓ tests/palette-session-server.test.ts (5 tests) 198ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  14:02:46
+   Duration  1.42s (transform 60ms, setup 0ms, collect 1.10s, tests 198ms, environment 0ms, prepare 40ms)
+
+
+> @sa/studio-web@0.1.0 test
+> vitest run --passWithNoTests
+
+
+ RUN  v3.2.4 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/apps/studio-web
+
+ ✓ tests/compose-source.test.ts (11 tests) 121ms
+ ✓ tests/moments.test.ts (31 tests) 11ms
+ ✓ tests/music-review-ops.test.ts (14 tests) 22ms
+ ✓ tests/spatial-source-admission.test.ts (8 tests) 274ms
+ ✓ tests/compose-tldraw.test.ts (6 tests) 2ms
+ ✓ tests/performance-checks.test.ts (9 tests) 5ms
+ ✓ tests/brand-fonts.test.ts (7 tests) 10ms
+ ✓ tests/distribution-render-path.test.ts (7 tests) 9ms
+🎨 brand            → zero-employee [default] (../../brands/zero-employee/zero-employee.brand.yaml)
+[story-author] editorial-round-1: started
+[story-author] catalog-fit-diagnostic: completed
+[story-author] story-core: started
+[story-author] story-core: completed
+[story-author] animated-comic-plan: started
+[story-author] animated-comic-plan: completed
+[story-author] comic-slides-plan: started
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+[story-author] comic-slides-plan: completed
+[story-author] hud-plan-1: started
+[story-author] hud-plan-1: completed
+[story-author] hud-plan-2: started
+[story-author] hud-plan-2: completed
+[story-author] editorial-review: started
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+[story-author] editorial-review: completed
+[story-author] adaptation-coherence-episode: started
+[story-author] adaptation-coherence-episode: completed
+[story-author] adaptation-coherence-comic: started
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+[story-author] adaptation-coherence-comic: completed
+[story-author] adaptation-coherence-hud-1: started
+[story-author] adaptation-coherence-hud-1: completed
+[story-author] adaptation-coherence-hud-2: started
+[story-author] adaptation-coherence-hud-2: completed
+[story-author] editorial-round-1: completed
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+ ✓ tests/generate-spatial-route.test.ts (1 test) 584ms
+   ✓ returns named 422 for automatic generation before any production source/package or receipt  583ms
+🎨 brand            → zero-employee [default] (../../brands/zero-employee/zero-employee.brand.yaml)
+[story-author] editorial-round-1: started
+[story-author] catalog-fit-diagnostic: completed
+[story-author] story-core: started
+[story-author] story-core: completed
+[story-author] animated-comic-plan: started
+[story-author] animated-comic-plan: completed
+[story-author] comic-slides-plan: started
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+[story-author] comic-slides-plan: completed
+[story-author] hud-plan-1: started
+[story-author] hud-plan-1: completed
+[story-author] hud-plan-2: started
+[story-author] hud-plan-2: completed
+[story-author] editorial-review: started
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+[story-author] editorial-review: completed
+[story-author] adaptation-coherence-episode: started
+[story-author] adaptation-coherence-episode: completed
+[story-author] adaptation-coherence-comic: started
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+[story-author] adaptation-coherence-comic: completed
+[story-author] adaptation-coherence-hud-1: started
+[story-author] adaptation-coherence-hud-1: completed
+[story-author] adaptation-coherence-hud-2: started
+[story-author] adaptation-coherence-hud-2: completed
+[story-author] editorial-round-1: completed
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+🎨 brand            → zero-employee [default] (../../brands/zero-employee/zero-employee.brand.yaml)
+[story-author] editorial-round-1: started
+[story-author] catalog-fit-diagnostic: completed
+[story-author] story-core: started
+[story-author] story-core: completed
+[story-author] animated-comic-plan: started
+[story-author] animated-comic-plan: completed
+[story-author] comic-slides-plan: started
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+[story-author] comic-slides-plan: completed
+[story-author] hud-plan-1: started
+[story-author] hud-plan-1: completed
+[story-author] hud-plan-2: started
+[story-author] hud-plan-2: completed
+[story-author] editorial-review: started
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+[story-author] editorial-review: completed
+[story-author] adaptation-coherence-episode: started
+[story-author] adaptation-coherence-episode: completed
+[story-author] adaptation-coherence-comic: started
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+[story-author] adaptation-coherence-comic: completed
+[story-author] adaptation-coherence-hud-1: started
+[story-author] adaptation-coherence-hud-1: completed
+[story-author] adaptation-coherence-hud-2: started
+[story-author] adaptation-coherence-hud-2: completed
+[story-author] editorial-round-1: completed
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+ ✓ tests/generate-story.test.ts (1 test) 727ms
+   ✓ Studio automatic story generation > saves all declared surfaces from the briefing buffer and refuses to overwrite them  727ms
+ ✓ tests/dailies.test.ts (6 tests) 5ms
+ ✓ tests/ops.test.ts (9 tests) 6ms
+ ✓ tests/writers-room-spatial-route.test.ts (2 tests) 28ms
+ ✓ tests/catalog.test.ts (3 tests) 25ms
+ ✓ tests/compose-fixture-matrix.test.ts (5 tests) 36ms
+ ✓ tests/composition-source-compile.test.ts (2 tests) 17ms
+ ✓ tests/diff.test.ts (12 tests) 1ms
+ ✓ tests/briefs.test.ts (12 tests) 1ms
+ ✓ tests/library-shutdown.test.ts (2 tests) 9ms
+ ✓ tests/compose-ready.test.ts (5 tests) 0ms
+ ✓ tests/composition-world-hold.test.ts (1 test) 14ms
+ ✓ tests/voice-assign.test.ts (1 test) 3ms
+ ✓ tests/review-journey.test.ts (12 tests) 1ms
+ ✓ tests/observations.test.ts (1 test) 5ms
+ ✓ tests/compose-screenshot-diff-v2.test.ts (2 tests) 1324ms
+   ✓ Compose screenshot comparison > accepts narrow edge rasterization drift  1171ms
+ ✓ tests/library-daily.test.ts (3 tests) 1ms
+ ✓ tests/composition-save-state.test.ts (3 tests) 0ms
+ ✓ tests/evidence-selection.test.ts (9 tests) 0ms
+ ✓ tests/fuzzy.test.ts (2 tests) 0ms
+
+ Test Files  29 passed (29)
+      Tests  187 passed (187)
+   Start at  14:02:48
+   Duration  8.48s (transform 1.40s, setup 0ms, collect 5.03s, tests 3.24s, environment 0ms, prepare 26ms)
+
+
+> @sa/assets@0.0.0 test
+> vitest run
+
+
+ RUN  v3.2.4 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/assets
+
+ ✓ tests/facing.test.ts (7 tests) 2ms
+ ✓ tests/CelSequence.test.ts (4 tests) 2ms
+ ✓ tests/PuppetSpec.test.ts (6 tests) 2ms
+ ✓ tests/character-metadata.test.ts (4 tests) 2ms
+ ✓ tests/variantResolver.test.ts (9 tests) 4ms
+ ✓ tests/quackster-v4-promotion.test.ts (6 tests) 122ms
+ ✓ tests/cast-svg-promotion.test.ts (6 tests) 5397ms
+   ✓ promoted cast assets are genuine SVG only > keeps every promoted cast asset transparent after SVG rasterization  3233ms
+   ✓ promoted cast assets are genuine SVG only > matches canonical full-frame alpha and corner transparency outside the blink cel  1757ms
+
+ Test Files  7 passed (7)
+      Tests  42 passed (42)
+   Start at  14:02:57
+   Duration  5.63s (transform 112ms, setup 0ms, collect 293ms, tests 5.53s, environment 0ms, prepare 249ms)
+
+
+> @sa/atmospherics@0.0.0 test
+> echo '@sa/atmospherics: no tests'
+
+@sa/atmospherics: no tests
+
+> @sa/audience-panel@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/audience-panel
+
+ ✓ test/panelReport.test.ts (4 tests) 2ms
+ ✓ test/runPanel.test.ts (2 tests) 3ms
+ ✓ test/panelProvider.test.ts (9 tests) 2ms
+ ✓ test/variantPanel.test.ts (6 tests) 10ms
+
+ Test Files  4 passed (4)
+      Tests  21 passed (21)
+   Start at  14:03:03
+   Duration  247ms (transform 95ms, setup 0ms, collect 196ms, tests 17ms, environment 0ms, prepare 126ms)
+
+
+> @sa/brand@0.0.0 test
+> vitest run --passWithNoTests
+
+
+ RUN  v3.2.4 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/brand
+
+ ✓ src/palette/space.test.ts (7 tests) 8ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  14:03:03
+   Duration  185ms (transform 30ms, setup 0ms, collect 31ms, tests 8ms, environment 0ms, prepare 28ms)
+
+
+> @sa/brand-descriptor@0.1.0 test
+> vitest run
+
+
+ RUN  v2.1.9 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/brand-descriptor
+
+ ✓ src/production.test.ts (12 tests) 9ms
+ ✓ tests/cover-trade-dress.test.ts (2 tests) 4ms
+ ✓ tests/production-exports.test.ts (2 tests) 3ms
+ ✓ tests/manifest.test.ts (7 tests) 32ms
+ ✓ tests/loader.test.ts (23 tests) 41ms
+ ✓ tests/production-profile.test.ts (7 tests) 54ms
+
+ Test Files  6 passed (6)
+      Tests  53 passed (53)
+   Start at  14:03:04
+   Duration  913ms (transform 3.62s, setup 0ms, collect 4.09s, tests 142ms, environment 0ms, prepare 224ms)
+
+
+> @sa/cast-art-pipeline@0.1.0 test
+> vitest run
+
+
+ RUN  v2.1.9 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/cast-art-pipeline
+
+ ✓ test/styleLockPrompt.test.ts (5 tests) 2ms
+ ✓ test/recraftRemoveBackgroundAdapter.test.ts (3 tests) 5ms
+ ✓ test/paletteGate.test.ts (7 tests) 6ms
+ ✓ test/cache.test.ts (7 tests) 22ms
+ ✓ test/credentialCheck.test.ts (5 tests) 1ms
+ ✓ test/vectorizationSource.test.ts (3 tests) 2ms
+ ✓ test/quacksterMouthRestoration.test.ts (3 tests) 2ms
+ ✓ test/stagingPath.test.ts (5 tests) 4ms
+ ✓ test/generationCap.test.ts (5 tests) 1ms
+ ✓ test/removeConnectedMagentaBackground.test.ts (1 test) 1ms
+ ✓ test/vectorFidelity.test.ts (2 tests) 30ms
+ ✓ test/extractCandidateColorProfile.test.ts (4 tests) 28ms
+ ✓ test/transparentReference.test.ts (5 tests) 78ms
+ ✓ test/recraftImageAdapter.test.ts (7 tests) 87ms
+ ✓ test/recraftVectorizeAdapter.test.ts (11 tests) 88ms
+ ✓ test/quacksterV4.test.ts (9 tests) 230ms
+ ✓ test/candidateContactSheet.test.ts (3 tests) 325ms
+ ✓ test/catalogContactSheet.test.ts (2 tests) 3105ms
+   ✓ catalog contact sheet > rasterizes every reachable cast variant and precommits the eyes-review cell 1740ms
+   ✓ catalog contact sheet > records an explicit reviewer verdict for one exact registry key 1364ms
+
+ Test Files  18 passed (18)
+      Tests  87 passed (87)
+   Start at  14:03:06
+   Duration  4.36s (transform 493ms, setup 0ms, collect 8.61s, tests 4.02s, environment 1ms, prepare 654ms)
+
+
+> @sa/chiptune@0.1.0 test
+> vitest run
+
+
+ RUN  v1.6.1 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/chiptune
+
+ ✓ src/synth/bank.test.ts  (4 tests) 12ms
+ ✓ src/gate/preference.test.ts  (2 tests) 2ms
+ ✓ src/grammar/compose.test.ts  (14 tests) 14ms
+ ✓ src/sting/sting.test.ts  (4 tests) 40ms
+ ✓ src/humanize/index.test.ts  (2 tests) 74ms
+ ✓ scripts/preference-session.media-root.test.ts  (2 tests) 489ms
+ ✓ src/bake.test.ts  (9 tests) 41286ms
+
+ Test Files  7 passed (7)
+      Tests  37 passed (37)
+   Start at  14:03:11
+   Duration  41.53s (transform 267ms, setup 2ms, collect 560ms, tests 41.92s, environment 1ms, prepare 335ms)
+
+
+> @ducktyper/cli@0.1.0 test
+> vitest run && node --test ../../ops/release/package-installed-runtime.test.mjs
+
+
+ RUN  v2.1.9 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/cli
+
+Preparing worktree (new branch 'stream/test')
+Preparing worktree (new branch 'stream/test')
+ ✓ tests/producer.test.ts (12 tests) 189ms
+Preparing worktree (new branch 'stream/test')
+ ✓ tests/native-evidence-reaction.test.ts (14 tests) 103ms
+Preparing worktree (new branch 'stream/test')
+ ✓ tests/rigging-review.test.ts (9 tests) 944ms
+   ✓ rigging review evidence and authority > refuses escaped namespaces and symlink inputs, and reports interrupted records 320ms
+Preparing worktree (new branch 'stream/test')
+Preparing worktree (new branch 'stream/test')
+ ✓ tests/hud-request.test.ts (14 tests) 75ms
+capacity RETAIN_UNCONFIRMED: supervisor stays live; native custody reconciliation required
+ ✓ tests/producer-caption.test.ts (19 tests) 45ms
+Preparing worktree (new branch 'stream/test')
+ ✓ tests/hud-render-result.test.ts (27 tests) 79ms
+[story-author] editorial-round-1: started
+[story-author] catalog-fit-diagnostic: completed
+[story-author] story-core: started
+[story-author] story-core: completed
+[story-author] animated-comic-plan: started
+Preparing worktree (new branch 'stream/test')
+[story-author] animated-comic-plan: completed
+[story-author] comic-slides-plan: started
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+[story-author] comic-slides-plan: completed
+[story-author] hud-plan-1: started
+[story-author] hud-plan-1: completed
+[story-author] hud-plan-2: started
+[story-author] hud-plan-2: completed
+[story-author] editorial-review: started
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+Preparing worktree (new branch 'stream/test')
+[story-author] editorial-review: completed
+[story-author] adaptation-coherence-episode: started
+[story-author] adaptation-coherence-episode: completed
+[story-author] adaptation-coherence-comic: started
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+[story-author] adaptation-coherence-comic: completed
+[story-author] adaptation-coherence-hud-1: started
+[story-author] adaptation-coherence-hud-1: completed
+[story-author] adaptation-coherence-hud-2: started
+[story-author] adaptation-coherence-hud-2: completed
+[story-author] editorial-round-1: completed
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+[story-author] comic-editorial-round-1: started
+[story-author] story-core: started
+[story-author] story-core: completed
+[story-author] comic-slides-plan: started
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+[story-author] comic-slides-plan: completed
+[story-author] comic-core-review: started
+[story-author] comic-core-review: completed
+[story-author] adaptation-coherence-comic: started
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+[story-author] adaptation-coherence-comic: completed
+[story-author] comic-editorial-round-1: completed
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+
+> prepare
+> node prepare.cjs
+
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+
+added 1 package in 375ms
+ ✓ tests/dependency-isolation.test.ts (10 tests) 1045ms
+   ✓ real dependency provisioning creates v2 independent templates and retains controlled HUSKY=0 990ms
+Preparing worktree (new branch 'stream/test')
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+🎨 brand            → zero-employee [default] (../../brands/zero-employee/zero-employee.brand.yaml)
+[story-author] editorial-round-1: started
+[story-author] catalog-fit-diagnostic: completed
+[story-author] story-core: started
+[story-author] story-core: completed
+[story-author] animated-comic-plan: started
+[story-author] animated-comic-plan: completed
+[story-author] comic-slides-plan: started
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+[story-author] comic-slides-plan: completed
+[story-author] hud-plan-1: started
+[story-author] hud-plan-1: completed
+[story-author] hud-plan-2: started
+[story-author] hud-plan-2: completed
+[story-author] editorial-review: started
+Preparing worktree (new branch 'stream/test')
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+[story-author] editorial-review: completed
+[story-author] adaptation-coherence-episode: started
+[story-author] adaptation-coherence-episode: completed
+[story-author] adaptation-coherence-comic: started
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+[story-author] adaptation-coherence-comic: completed
+[story-author] adaptation-coherence-hud-1: started
+[story-author] adaptation-coherence-hud-1: completed
+[story-author] adaptation-coherence-hud-2: started
+[story-author] adaptation-coherence-hud-2: completed
+[story-author] editorial-round-1: completed
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+Preparing worktree (new branch 'stream/test')
+🎨 brand            → zero-employee [default] (../../brands/zero-employee/zero-employee.brand.yaml)
+[story-author] editorial-round-1: started
+[story-author] catalog-fit-diagnostic: completed
+[story-author] story-core: started
+[story-author] story-core: completed
+[story-author] animated-comic-plan: started
+[story-author] animated-comic-plan: completed
+[story-author] comic-slides-plan: started
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+[story-author] comic-slides-plan: completed
+[story-author] hud-plan-1: started
+[story-author] hud-plan-1: completed
+[story-author] hud-plan-2: started
+[story-author] hud-plan-2: completed
+[story-author] editorial-review: started
+Preparing worktree (new branch 'stream/test')
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+[story-author] editorial-review: completed
+[story-author] adaptation-coherence-episode: started
+[story-author] adaptation-coherence-episode: completed
+[story-author] adaptation-coherence-comic: started
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+[story-author] adaptation-coherence-comic: completed
+[story-author] adaptation-coherence-hud-1: started
+[story-author] adaptation-coherence-hud-1: completed
+[story-author] adaptation-coherence-hud-2: started
+[story-author] adaptation-coherence-hud-2: completed
+[story-author] editorial-round-1: completed
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+🎨 brand            → profrod (../../brands/profrod/profrod.brand.yaml)
+🎨 brand            → profrod (../../brands/profrod/profrod.brand.yaml)
+ ✓ tests/boot.test.ts (13 tests) 5348ms
+   ✓ dt boot worktree bootstrap > boots a fresh linked worktree and does not disclose env secrets 325ms
+   ✓ dt boot worktree bootstrap > is idempotent and skips npm ci when the lock-hash stamp matches 642ms
+   ✓ dt boot worktree bootstrap > repairs a broken in-root link but refuses an escaping link 336ms
+   ✓ dt boot worktree bootstrap > refuses an unproven Node line before renderer bootstrap 308ms
+   ✓ dt boot worktree bootstrap > loads the newly linked env before resolving the media root 326ms
+   ✓ dt boot worktree bootstrap > fails closed when Remotion's own browser cannot be provisioned 479ms
+   ✓ dt boot worktree bootstrap > rejects a false-green Remotion browser bootstrap with no executable 498ms
+   ✓ dt boot worktree bootstrap > recovers a valid Remotion browser from its staged local archive 600ms
+   ✓ dt boot worktree bootstrap > keeps a partial browser cache when archive recovery fails 403ms
+   ✓ dt boot worktree bootstrap > provisions each declared Remotion runtime cache root 464ms
+   ✓ dt boot worktree bootstrap > cannot move a parent ref when a hook exports repository-local Git env 495ms
+🎨 brand            → zero-employee [default] (../../brands/zero-employee/zero-employee.brand.yaml)
+[story-author] editorial-round-1: started
+[story-author] catalog-fit-diagnostic: completed
+[story-author] story-core: started
+[story-author] story-core: completed
+[story-author] animated-comic-plan: started
+[story-author] animated-comic-plan: completed
+[story-author] comic-slides-plan: started
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+[story-author] comic-slides-plan: completed
+[story-author] hud-plan-1: started
+[story-author] hud-plan-1: completed
+[story-author] hud-plan-2: started
+[story-author] hud-plan-2: completed
+[story-author] editorial-review: started
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+[story-author] editorial-review: completed
+[story-author] adaptation-coherence-episode: started
+[story-author] adaptation-coherence-episode: completed
+[story-author] adaptation-coherence-comic: started
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+[story-author] adaptation-coherence-comic: completed
+[story-author] adaptation-coherence-hud-1: started
+[story-author] adaptation-coherence-hud-1: completed
+[story-author] adaptation-coherence-hud-2: started
+[story-author] adaptation-coherence-hud-2: completed
+[story-author] editorial-round-1: completed
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+🎨 brand            → zero-employee [default] (../../brands/zero-employee/zero-employee.brand.yaml)
+[story-author] editorial-round-1: started
+[story-author] catalog-fit-diagnostic: completed
+[story-author] hud-plan-1: started
+[story-author] hud-plan-1: completed
+[story-author] hud-plan-2: started
+[story-author] hud-plan-2: completed
+[story-author] editorial-review: started
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+[story-author] editorial-review: completed
+[story-author] adaptation-coherence-episode: started
+[story-author] adaptation-coherence-episode: completed
+[story-author] adaptation-coherence-comic: started
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+[story-author] adaptation-coherence-comic: completed
+[story-author] adaptation-coherence-hud-1: started
+[story-author] adaptation-coherence-hud-1: completed
+[story-author] adaptation-coherence-hud-2: started
+[story-author] adaptation-coherence-hud-2: completed
+[story-author] editorial-round-1: completed
+🎨 brand            → zero-employee [default] (../../brands/zero-employee/zero-employee.brand.yaml)
+[story-author] editorial-round-1: started
+[story-author] catalog-fit-diagnostic: completed
+[story-author] story-core: started
+[story-author] story-core: completed
+[story-author] animated-comic-plan: started
+[story-author] animated-comic-plan: completed
+[story-author] comic-slides-plan: started
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+ ✓ tests/authoring-hooks.test.ts (14 tests) 4164ms
+   ✓ authoring hook provisioning and doctor's effective hook check > recognizes the shipped delegating hook and propagates the ordinary gate refusal 1068ms
+   ✓ authoring hook provisioning and doctor's effective hook check > refuses altered canonical shells and redirected or modified delegates 562ms
+   ✓ authoring hook provisioning and doctor's effective hook check > sees disabled effective config, HUSKY=0 and non-executable shims 385ms
+   ✓ authoring hook provisioning and doctor's effective hook check > the installed executable Husky chain propagates the gate's refusal 863ms
+ ✓ tests/story-authoring-inputs.test.ts (16 tests) 30ms
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+ ✓ tests/build-capacity.test.ts (18 tests) 6806ms
+   ✓ Runtime shared-capacity caller contract > holds native custody across a failed retain and returns only after ACK 1315ms
+   ✓ Runtime shared-capacity caller contract > replays original Git ref stdin once before pre-push parsing, never EOF 1565ms
+   ✓ Runtime shared-capacity caller contract > keeps supervised shared children in the outer recorded process group 1841ms
+   ✓ Runtime shared-capacity caller contract > makes the real Makefile accept only helper-verified nesting 547ms
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+[1/4] git merge-base --is-ancestor feature/a main
+✓ feature/a is a genuine ancestor of main
+[2/4] git tag archived/feature/a ea24854f981d4912b6b441a75d6c897752721bd0
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+✓ tagged archived/feature/a @ ea24854f
+[3/4] git push origin archived/feature/a
+stdout | tests/story-world-preflight.test.ts > checks the paper-diorama lab using its actual stage recipe
+🎨 brand            → profrod (../../brands/profrod/profrod.brand.yaml)
+
+stdout | tests/story-world-preflight.test.ts > reports unsupported city inventory before the painter's unknown-recipe crash
+🎨 brand            → profrod (../../brands/profrod/profrod.brand.yaml)
+
+stdout | tests/story-world-preflight.test.ts > maps delivered refusal 3 only to a valid original source scene
+🎨 brand            → profrod (../../brands/profrod/profrod.brand.yaml)
+
+stdout | tests/story-world-preflight.test.ts > maps delivered refusal 0 only to a valid original source scene
+🎨 brand            → profrod (../../brands/profrod/profrod.brand.yaml)
+
+stdout | tests/story-world-preflight.test.ts > maps delivered refusal 8 only to a valid original source scene
+🎨 brand            → profrod (../../brands/profrod/profrod.brand.yaml)
+
+stdout | tests/story-world-preflight.test.ts > refuses the retained lab before freeze even when balloon/head planning passes
+🎨 brand            → profrod (../../brands/profrod/profrod.brand.yaml)
+🎨 brand            → profrod (../../brands/profrod/profrod.brand.yaml)
+
+stdout | tests/story-world-preflight.test.ts > admits non-world explanation panels without substituting scenery
+🎨 brand            → profrod (../../brands/profrod/profrod.brand.yaml)
+
+ ✓ tests/story-world-preflight.test.ts (8 tests) 1627ms
+   ✓ checks the paper-diorama lab using its actual stage recipe 695ms
+✓ pushed archived/feature/a to origin
+[4/4] git branch -d feature/a
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+✓ deleted local branch feature/a
+[story-author] comic-slides-plan: completed
+[story-author] hud-plan-1: started
+[story-author] hud-plan-1: completed
+[story-author] hud-plan-2: started
+[story-author] hud-plan-2: completed
+[story-author] editorial-review: started
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+[story-author] editorial-review: completed
+[story-author] adaptation-coherence-episode: started
+[story-author] adaptation-coherence-episode: completed
+[story-author] adaptation-coherence-comic: started
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+[story-author] adaptation-coherence-comic: completed
+[story-author] adaptation-coherence-hud-1: started
+[story-author] adaptation-coherence-hud-1: completed
+[story-author] adaptation-coherence-hud-2: started
+[story-author] adaptation-coherence-hud-2: completed
+[story-author] editorial-round-1: completed
+ ✓ tests/derive-operator-context.test.ts (12 tests) 4ms
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+ ✓ tests/story-source.test.ts (12 tests) 6238ms
+   ✓ shared story source consumers > keeps a shared frozen package consumable for a sole comic request 961ms
+   ✓ shared story source consumers > consumes a persisted package for zero-employee without model calls and preserves its identity 533ms
+   ✓ shared story source consumers > consumes a persisted package for profrod without model calls and preserves its identity 521ms
+   ✓ shared story source consumers > applies later HUD direction in a new package without replacing other sources 574ms
+   ✓ shared story source consumers > returns a real production layout refusal to the automatic scene retry before saving source 3097ms
+[1/4] git merge-base --is-ancestor feature/unmerged main
+ ✓ tests/host-lock.test.ts (29 tests) 8120ms
+   ✓ host lock: acquire / wait / release > never lets two holders overlap 1860ms
+   ✓ host lock: stale reclaim > two waiters racing on one stale lock: exactly one reclaims 326ms
+   ✓ host lock: release on failure and signals > a signal while still waiting dies by it and leaves the holder's lock alone 557ms
+   ✓ dt integration > dt host-lock runs a child under the lock, propagates its exit, and nests 1729ms
+   ✓ dt integration > dt host-lock --status --json reports free or the holder 1261ms
+ ✓ tests/doctor-cast-art.test.ts (10 tests) 57ms
+ ✓ tests/comicSlidesBakedCover.test.ts (6 tests) 13ms
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+[1/4] git merge-base --is-ancestor feature/dry main
+✓ feature/dry is a genuine ancestor of main
+To /tmp/ducktyper-engine-release-iH4Dl9/origin.git
+ * [new tag]         engine/v0.1.0 -> engine/v0.1.0
+$ git tag archived/feature/dry 7d518e3f0e9792c2763e17406ec66cf4eead63b2
+$ git push origin archived/feature/dry
+$ git branch -d feature/dry
+HEAD is now at db9426a release fixture
+ ✓ tests/archive-branch.test.ts (5 tests) 2372ms
+   ✓ archiveBranch > archives a fully-merged branch: tags at the real tip and deletes it 836ms
+   ✓ archiveBranch > refuses to archive a branch that is not fully merged, and does not touch it 477ms
+   ✓ archiveBranch > dry-run performs no mutation 488ms
+ ✓ tests/engine-release-inspection.test.ts (11 tests) 604ms
+   ✓ immutable engine release inspection > accepts a real detached annotated tag after it is durable on origin 602ms
+ ✓ tests/rigging-history.test.ts (4 tests) 1306ms
+   ✓ historical source recovery > recovers exact commit bytes despite working edits and forks frozen source-only history 566ms
+ ✓ tests/doctor-vault-links.test.ts (3 tests) 17ms
+[story-author] comic-editorial-round-1: started
+[story-author] story-core: started
+[story-author] story-core: failed
+[pre-push] 1 distinct commit(s) to verify for 1 ref(s), each in an isolated checkout of exactly that commit (gate pre-push, gate dir /tmp/ducktyper-unbound-gate-imy0k1/gate)
+[pre-push]   f193d4f90c27 <- f193d4f90c27b201876536da5874931d69d32182 -> (manual)
+[host-lock] acquired for pre-push-verify pid=35769 waited=0s load=9.14/6.13/4.97 cores=12 lock=/tmp/ducktyper-unbound-gate-imy0k1/lock
+[pre-push] f193d4f90c27: isolated checkout /tmp/ducktyper-unbound-gate-imy0k1/gate/trees/f193d4f90c27-35769-mw26tt8s load=9.14/6.13/4.97 cores=12
+[pre-push] node_modules: no template for f255044770857e5033a748ead66bbac9; running npm ci in the tree (once per lockfile)
+ ✓ tests/asset-lock.test.ts (4 tests) 1210ms
+   ✓ immutable asset materialization > links development worktrees to one verified dedicated repository byte 380ms
+   ✓ immutable asset materialization > refuses a mutated materialized byte 354ms
+   ✓ immutable asset materialization > refuses a lock whose tag object was replaced 302ms
+
+added 2 packages in 321ms
+[pre-push] node_modules: npm ci + template (1 files) in 0.5s
+[pre-push] f193d4f90c27: setup link-media: node packages/cli/bin/dt.mjs link-media
+[pre-push] f193d4f90c27: setup link-fonts: node packages/cli/bin/dt.mjs link-fonts
+[pre-push] f193d4f90c27: step content-lint-changed: node packages/cli/bin/dt.mjs content-lint-changed --all-content
+[pre-push] f193d4f90c27: step hygiene-check: node packages/cli/bin/dt.mjs hygiene-check
+ ✓ tests/installed-engine-identity.test.ts (10 tests) 105ms
+[pre-push] f193d4f90c27: step sfx-enum-check: node packages/cli/bin/dt.mjs sfx-enum-check
+[pre-push] f193d4f90c27: step lint-ci: node packages/cli/bin/dt.mjs lint-ci
+[pre-push] f193d4f90c27: step typecheck: npm run typecheck
+
+> typecheck
+> node check.mjs typecheck
+
+ ✓ tests/variant-coverage-source-only.test.ts (4 tests) 206ms
+[pre-push] f193d4f90c27: step image-bundle: npm run build-bundle -w @sa/image
+
+> @sa/image@0.0.0 build-bundle
+> node ../../check.mjs bundle
+
+[pre-push] f193d4f90c27: step test: npm test
+ ✓ tests/creative-integration.test.ts (7 tests) 8350ms
+
+> test
+> node check.mjs test
+
+ ✓ tests/rigging-surface.test.ts (13 tests) 167ms
+[pre-push] f193d4f90c27 f193d4f90c27b201876536da5874931d69d32182 -> (manual): PASS (verified in isolation in 2s; /tmp/ducktyper-unbound-gate-imy0k1/gate/evidence/f193d4f90c27b201876536da5874931d69d32182/b678610f8b27cd7c8d83e93fa26e45fdcca72e5bcb69d0cd78b39c5df492cdec.json)
+[host-lock] released by pre-push-verify pid=35769 result=ok held=2s load=9.14/6.13/4.97 cores=12
+[pre-push] 1 distinct commit(s) to verify for 1 ref(s), each in an isolated checkout of exactly that commit (gate pre-push, gate dir /tmp/ducktyper-unbound-gate-imy0k1/gate)
+[pre-push]   f193d4f90c27 <- f193d4f90c27b201876536da5874931d69d32182 -> (manual)
+[host-lock] acquired for pre-push-verify pid=35769 waited=0s load=9.14/6.13/4.97 cores=12 lock=/tmp/ducktyper-unbound-gate-imy0k1/lock
+ ✓ tests/comic-slide-autonomy.test.ts (1 test) 41ms
+[pre-push] f193d4f90c27: isolated checkout /tmp/ducktyper-unbound-gate-imy0k1/gate/trees/f193d4f90c27-35769-mw26tusw load=9.14/6.13/4.97 cores=12
+[pre-push] node_modules: copied 1 independent files from template f255044770857e5033a748ead66bbac9 in 0.0s
+[pre-push] f193d4f90c27: setup link-media: node packages/cli/bin/dt.mjs link-media
+stderr | tests/comic-slides-aa.test.ts > comic-slides-aa (org#755) > renders every run and compares runs 2..N with run 1 (dry run)
+[comic-slides-aa] protocol=976-circuit-breaker runs=3
+[comic-slides-aa] OUT /tmp/comic-aa-media-KzPqI0/renders/comic-slides-aa/976-circuit-breaker/20261104140408
+
+ ✓ tests/comic-slides-aa.test.ts (7 tests) 7ms
+[pre-push] f193d4f90c27: setup link-fonts: node packages/cli/bin/dt.mjs link-fonts
+[pre-push] f193d4f90c27: step content-lint-changed: node packages/cli/bin/dt.mjs content-lint-changed --all-content
+ ✓ tests/hud-suggest.test.ts (5 tests) 18ms
+[pre-push] f193d4f90c27: step hygiene-check: node packages/cli/bin/dt.mjs hygiene-check
+ ✓ tests/producer-quotes.test.ts (17 tests) 3ms
+[pre-push] f193d4f90c27: step sfx-enum-check: node packages/cli/bin/dt.mjs sfx-enum-check
+[pre-push] f193d4f90c27: step lint-ci: node packages/cli/bin/dt.mjs lint-ci
+[pre-push] f193d4f90c27: step typecheck: npm run typecheck
+ ✓ tests/vault-links.test.ts (6 tests) 36ms
+ ✓ tests/brief-derive.test.ts (3 tests) 20ms
+ ✓ tests/content-lint-changed.test.ts (3 tests) 3538ms
+   ✓ canonical content selection in whole-tree fallbacks > validates real nested IR while excluding action and metadata sidecars 1336ms
+   ✓ canonical content selection in whole-tree fallbacks > uses that same selection when a requested Git range is unavailable 1134ms
+   ✓ canonical content selection in whole-tree fallbacks > still refuses genuinely invalid compiled IR through the real linter 1067ms
+
+> typecheck
+> node check.mjs typecheck
+
+[pre-push] f193d4f90c27: step image-bundle: npm run build-bundle -w @sa/image
+ ✓ tests/cover-publish-contract.test.ts (3 tests) 3ms
+
+> @sa/image@0.0.0 build-bundle
+> node ../../check.mjs bundle
+
+ ✓ tests/protocol-explanation-source.test.ts (5 tests) 5ms
+[pre-push] f193d4f90c27: step test: npm test
+
+> test
+> node check.mjs test
+
+ ✓ tests/agentic-discovery.test.ts (15 tests) 8548ms
+   ✓ agent discovery without source reading > discovers the complete contract through "help" 730ms
+   ✓ agent discovery without source reading > discovers the complete contract through "--help" 677ms
+   ✓ agent discovery without source reading > discovers the complete contract through "commands" 681ms
+   ✓ agent discovery without source reading > discovers one command without downloading the catalog through "help" 612ms
+   ✓ agent discovery without source reading > discovers one command without downloading the catalog through "ship" 544ms
+   ✓ agent discovery without source reading > keeps the existing visible-only commands catalog 639ms
+   ✓ agent discovery without source reading > honors the catalog's advertised JSON format alias 648ms
+   ✓ agent discovery without source reading > returns machine-readable usage refusal for "--json" 592ms
+   ✓ agent discovery without source reading > returns machine-readable usage refusal for "not-a-ducktyper-command" 677ms
+   ✓ agent discovery without source reading > versions outcomes without dropping the existing data 592ms
+   ✓ explicit music-review human checkpoint > refuses "music-review" with closed stdin before vault access 654ms
+   ✓ explicit music-review human checkpoint > refuses "music-review" with closed stdin before vault access 572ms
+   ✓ explicit music-review human checkpoint > forwards an explicit opt-in only in a non-mutating dry run 671ms
+[pre-push] f193d4f90c27 f193d4f90c27b201876536da5874931d69d32182 -> (manual): PASS (verified in isolation in 2s; /tmp/ducktyper-unbound-gate-imy0k1/gate/evidence/f193d4f90c27b201876536da5874931d69d32182/b678610f8b27cd7c8d83e93fa26e45fdcca72e5bcb69d0cd78b39c5df492cdec.json)
+[host-lock] released by pre-push-verify pid=35769 result=ok held=2s load=13.38/7.05/5.3 cores=12
+[pre-push] 1 distinct commit(s) to verify for 1 ref(s), each in an isolated checkout of exactly that commit (gate pre-push, gate dir /tmp/ducktyper-unbound-gate-imy0k1/gate)
+[pre-push]   f193d4f90c27 <- f193d4f90c27b201876536da5874931d69d32182 -> (manual)
+[host-lock] acquired for pre-push-verify pid=35769 waited=0s load=13.38/7.05/5.3 cores=12 lock=/tmp/ducktyper-unbound-gate-imy0k1/lock
+ ✓ tests/cli-parse.test.ts (8 tests) 4ms
+ ✓ tests/cli-provision-output.test.ts (2 tests) 931ms
+   ✓ preserves provisioning output and exit status with json=true 563ms
+   ✓ preserves provisioning output and exit status with json=false 367ms
+[pre-push] f193d4f90c27: isolated checkout /tmp/ducktyper-unbound-gate-imy0k1/gate/trees/f193d4f90c27-35769-mw26tw8v load=13.38/7.05/5.3 cores=12
+[pre-push] node_modules: copied 1 independent files from template f255044770857e5033a748ead66bbac9 in 0.0s
+[pre-push] f193d4f90c27: setup link-media: node packages/cli/bin/dt.mjs link-media
+ ✓ tests/autonomy.test.ts (1 test) 15ms
+[pre-push] f193d4f90c27: setup link-fonts: node packages/cli/bin/dt.mjs link-fonts
+ ✓ tests/acceptance-goldens.test.ts (1 test) 1ms
+[pre-push] f193d4f90c27: step content-lint-changed: node packages/cli/bin/dt.mjs content-lint-changed --all-content
+[pre-push] f193d4f90c27: step hygiene-check: node packages/cli/bin/dt.mjs hygiene-check
+[pre-push] f193d4f90c27: step sfx-enum-check: node packages/cli/bin/dt.mjs sfx-enum-check
+ ✓ tests/hardened-batch-render-media-root.test.ts (2 tests) 95ms
+[pre-push] f193d4f90c27: step lint-ci: node packages/cli/bin/dt.mjs lint-ci
+[pre-push] f193d4f90c27: step typecheck: npm run typecheck
+
+> typecheck
+> node check.mjs typecheck
+
+[pre-push] f193d4f90c27: step image-bundle: npm run build-bundle -w @sa/image
+ ✓ tests/status-contract.test.ts (1 test) 184ms
+
+> @sa/image@0.0.0 build-bundle
+> node ../../check.mjs bundle
+
+[pre-push] f193d4f90c27: step test: npm test
+ ✓ tests/cli-open-handle.test.ts (3 tests) 1628ms
+   ✓ flushes JSON and stderr, then exits 0 despite a command's open interval 552ms
+   ✓ flushes JSON and stderr, then exits 1 despite a command's open interval 525ms
+   ✓ flushes JSON and stderr, then exits 3 despite a command's open interval 551ms
+
+> test
+> node check.mjs test
+
+[pre-push] f193d4f90c27 f193d4f90c27b201876536da5874931d69d32182 -> (manual): FAIL at test (/tmp/ducktyper-unbound-gate-imy0k1/gate/evidence/f193d4f90c27b201876536da5874931d69d32182/b678610f8b27cd7c8d83e93fa26e45fdcca72e5bcb69d0cd78b39c5df492cdec.json)
+[host-lock] released by pre-push-verify pid=35769 result=check-failure held=1s load=13.38/7.05/5.3 cores=12
+ ✓ tests/push-gate-unbound-inputs.test.ts (1 test) 5995ms
+   ✓ reruns matching evidence and catches changed vault content at the same path 5995ms
+ ✓ tests/cli-subprocess-output.test.ts (3 tests) 472ms
+ ✓ tests/output-root-bridge.test.ts (1 test) 9ms
+ ✓ tests/explanation-source.test.ts (4 tests) 7439ms
+ ✓ tests/engine-release-worktree.test.ts (1 test) 1160ms
+   ✓ refuses modified, staged and untracked bytes in an otherwise valid real release checkout 1159ms
+ ✓ tests/story-episode-layout.test.ts (3 tests) 1327ms
+   ✓ 9995-narrative-tools-proof: staging preserves meaning and only changes refused geometry 935ms
+   ✓ 9996-narrative-discovery-proof: staging preserves meaning and only changes refused geometry 306ms
+ ✓ tests/episode-midpoints.test.ts (2 tests) 2ms
+ ✓ tests/episode-staging.test.ts (1 test) 171ms
+[story-author] comic-editorial-round-1: started
+[story-author] story-core: started
+[story-author] story-core: completed
+[story-author] comic-slides-plan: started
+🎨 brand            → profrod (../../brands/profrod/profrod.brand.yaml)
+ ✓ tests/cli-output-pipe.test.ts (3 tests) 1518ms
+   ✓ CLI output through a pipe > drains a complete catalog larger than the pipe buffer before exiting 473ms
+   ✓ CLI output through a pipe > preserves usage exit status and its JSON error payload 514ms
+   ✓ keeps in-process progress off JSON stdout on provisioning refusal 530ms
+[story-author] comic-slides-plan: completed
+[story-author] comic-core-review: started
+[story-author] comic-core-review: completed
+[story-author] adaptation-coherence-comic: started
+🎨 brand            → profrod (../../brands/profrod/profrod.brand.yaml)
+[story-author] adaptation-coherence-comic: completed
+[story-author] comic-editorial-round-1: completed
+🎨 brand            → profrod (../../brands/profrod/profrod.brand.yaml)
+ ✓ tests/host-lock-marker.test.ts (18 tests) 22810ms
+   ✓ releases the owned holder when a consuming assertion fails 1027ms
+   ✓ releases the owned holder when marker readiness times out 871ms
+   ✓ the marker is checked against the live owner AND the nesting > a marker that names the live holder from outside its tree fails at once (exit 3), never bypasses 1798ms
+   ✓ the marker is checked against the live owner AND the nesting > a forged or stale marker acquires normally 797ms
+   ✓ the Makefile's HOST_LOCKED applies the same check > the live holder's marker, from inside its tree, is 1162ms
+   ✓ the Makefile's HOST_LOCKED applies the same check > the live holder's marker, copied outside its tree, is not 1515ms
+   ✓ hand-off: work left running keeps the lock > a command that backgrounds work and exits: waited for, then handed off (exit 3), never released 7141ms
+   ✓ hand-off: work left running keeps the lock > work that ends within the bound is waited for, then the lock is released normally 2873ms
+   ✓ hand-off: work left running keeps the lock > a nested job's leftover work is seen by the outer holder (it stays in the holder's group) 4249ms
+   ✓ hand-off: work left running keeps the lock > a signal to the holder reaches the whole group, including backgrounded work 549ms
+🎨 brand            → profrod (../../brands/profrod/profrod.brand.yaml)
+🎨 brand            → profrod (../../brands/profrod/profrod.brand.yaml)
+ ✓ tests/host-lock-cross-seat.test.ts (36 tests) 26528ms
+   ✓ 1. acquisition from a foreign working directory > runs from another repo's subdirectory and records THAT repo as the holder 1030ms
+   ✓ 1. acquisition from a foreign working directory > an inherited GIT_DIR (git exports it to hooks) does not redirect the caller's repo 801ms
+   ✓ 1. acquisition from a foreign working directory > records the cwd itself when the caller is not in a git repo 788ms
+   ✓ 2. child exit status passes through exactly > exit 0 passes through as-is 981ms
+   ✓ 2. child exit status passes through exactly > exit 1 passes through as-is 887ms
+   ✓ 2. child exit status passes through exactly > exit 2 passes through as-is 903ms
+   ✓ 2. child exit status passes through exactly > exit 3 passes through as-is 871ms
+   ✓ 2. child exit status passes through exactly > exit 7 passes through as-is 995ms
+   ✓ 2. child exit status passes through exactly > exit 255 passes through as-is 881ms
+   ✓ 2. child exit status passes through exactly > a child killed by SIGKILL → 137 (128+N) 763ms
+   ✓ 2. child exit status passes through exactly > a child killed by SIGTERM → 143 (128+N) 714ms
+   ✓ 2. child exit status passes through exactly > a command that does not exist → 127, lock released 738ms
+   ✓ 3. signals to dt are forwarded, the lock outlives the child, dt dies by the signal > SIGTERM 1278ms
+   ✓ 3. signals to dt are forwarded, the lock outlives the child, dt dies by the signal > SIGINT 1188ms
+   ✓ 4. release only by the matching owner token > leaves a lock that names another token untouched, with a warning 720ms
+   ✓ 5. dead-holder recovery never deletes a live replacement > dt reclaims a lock whose holder pid is dead 886ms
+   ✓ 5. dead-holder recovery never deletes a live replacement > dt waits on a live holder, times out with exit 3, and leaves its lock alone 2881ms
+   ✓ 5. dead-holder recovery never deletes a live replacement > the race: a live replacement that appears after the stale read is never removed 560ms
+   ✓ 6. another user's lock (simulated with permissions) > a dead holder's lock this user cannot remove fails fast with exit 3 and a fix 638ms
+   ✓ 6. another user's lock (simulated with permissions) > an abandoned reclaim mutex this user cannot remove fails fast with exit 3 633ms
+   ✓ 6. another user's lock (simulated with permissions) > a .log this user cannot append to warns once and the command still runs 518ms
+   ✓ 7. nested calls cannot deadlock > outer dt host-lock → inner dt host-lock passes straight through 1017ms
+   ✓ 7. nested calls cannot deadlock > still passes through when the marker is stripped (env -u), via ancestry 1013ms
+   ✓ 7. nested calls cannot deadlock > ZEO's shape: outer dt host-lock -- make verify, whose recipe calls dt host-lock 1097ms
+   ✓ 7. nested calls cannot deadlock > the pinned bundle (outer) and a dt checkout (inner) share one lock and nest 684ms
+   ✓ --job is free text, safely encoded, length-capped > accepts quotes, spaces and Unicode verbatim in owner.json and the .log 521ms
+   ✓ --job is free text, safely encoded, length-capped > rejects a label over the cap, or with a control character, with exit 2 924ms
+   ✓ load admission (opt-in, provisional, bounded) > dt rejects a malformed --admit-load with exit 2 466ms
+   ✓ pinned installation > dt host-lock-pin refuses a destination inside the repo 496ms
+   ✓ pinned installation > dt host-lock-pin rejects a ref that is not a commit 479ms
+🎨 brand            → profrod (../../brands/profrod/profrod.brand.yaml)
+[story-author] comic-text-revision: started
+🎨 brand            → profrod (../../brands/profrod/profrod.brand.yaml)
+[story-author] comic-text-revision: completed
+[story-author] comic-core-review: started
+[story-author] comic-core-review: completed
+[story-author] adaptation-coherence-comic: started
+🎨 brand            → profrod (../../brands/profrod/profrod.brand.yaml)
+[story-author] adaptation-coherence-comic: completed
+🎨 brand            → profrod (../../brands/profrod/profrod.brand.yaml)
+🎨 brand            → profrod (../../brands/profrod/profrod.brand.yaml)
+ ✓ tests/host-lock-orphaned-work.test.ts (46 tests) 34031ms
+   ✓ the SIGKILL counterexample, now refused > dt.mjs: kill -9 the wrapper while its child runs → HOST_LOCK_ORPHANED_WORK; reclaimed once the child ends 4695ms
+   ✓ the SIGKILL counterexample, now refused > pinned bundle: kill -9 the wrapper while its child runs → HOST_LOCK_ORPHANED_WORK; reclaimed once the child ends 1397ms
+   ✓ the SIGKILL counterexample, now refused > the child leader exits while a same-group descendant remains → still HOST_LOCK_ORPHANED_WORK 3507ms
+   ✓ the SIGKILL counterexample, now refused > while the wrapper is alive and waiting on the leader's survivors, a SIGKILL still leaves the lock with the group 1690ms
+   ✓ a wrapper killed during supervision setup leaves no untracked work > SIGKILL at "spawned": the command never starts, and the next holder is never overlapped 2881ms
+   ✓ a wrapper killed during supervision setup leaves no untracked work > SIGKILL at "recorded": the command never starts, and the next holder is never overlapped 3054ms
+   ✓ ownership that cannot be established is a named refusal, never a reclaim > an older owner.json without a process group → HOST_LOCK_UNRESOLVED, lock untouched 902ms
+   ✓ ownership that cannot be established is a named refusal, never a reclaim > an in-process dt holder that died → HOST_LOCK_UNRESOLVED (its children are not a recorded group) 771ms
+   ✓ ownership that cannot be established is a named refusal, never a reclaim > an incomplete work record (running, no pgid) → HOST_LOCK_UNRESOLVED 625ms
+   ✓ ownership that cannot be established is a named refusal, never a reclaim > a corrupt owner.json, however old, → HOST_LOCK_UNRESOLVED (no longer reclaimed after 30 s) 456ms
+   ✓ ownership that cannot be established is a named refusal, never a reclaim > another host's lock → HOST_LOCK_UNRESOLVED 475ms
+   ✓ ownership that cannot be established is a named refusal, never a reclaim > process inspection unavailable (no ps, no /proc) for a live group → HOST_LOCK_UNRESOLVED 481ms
+   ✓ pid reuse is guarded > a recorded group id now leading a LATER process is the old group gone, and the lock is reclaimed 681ms
+   ✓ pid reuse is guarded > the same group id with a matching start is the live work: refused 662ms
+   ✓ pid reuse is guarded > a wrapper pid reused by a later process counts as gone (then its work decides) 666ms
+   ✓ recovery > refuses while the work is alive, recovers once wrapper and group have ended, and logs it 2494ms
+   ✓ recovery > a record without a process group: refused with the operator procedure; removed only with --evidence, which is logged 1543ms
+   ✓ recovery > --evidence never overrides a live process carrying the lock's token (diagnostic scan) 580ms
+   ✓ recovery > serialised: while one recoverer holds the reclaim mutex another is refused, and the re-read never removes a replacement 525ms
+   ✓ recovery > two callers recover-then-run together: one removal, the runs never overlap, no new owner is removed 4595ms
+   ✓ a process inside the orphaned work group is inside the lock > its nested dt host-lock runs through (via the work group) instead of refusing itself 1103ms
+🎨 brand            → profrod (../../brands/profrod/profrod.brand.yaml)
+🎨 brand            → profrod (../../brands/profrod/profrod.brand.yaml)
+ ✓ tests/note-carousel.test.ts (11 tests) 38911ms
+   ✓ real teaching-note companions > retains original bytes and held failure, and refuses overwriting the attempt 8542ms
+   ✓ real teaching-note companions > uses the real shared pipeline, portrait planning and source URL; frozen replay calls no author 30328ms
+ ✓ tests/push-gate.test.ts (26 tests) 46948ms
+   ✓ pushing verifies the pushed commit, in isolation > branch X pushed from a checkout sitting on Y verifies X's sha (both directions) 6618ms
+   ✓ pushing verifies the pushed commit, in isolation > a dirty worktree never leaks into the verdict (either way) 5600ms
+   ✓ pushing verifies the pushed commit, in isolation > a push of two refs verifies both commits, and one commit on two refs once 4712ms
+   ✓ pushing verifies the pushed commit, in isolation > a stale dist/ bundle can make neither a pass nor a fail 3429ms
+   ✓ pushing verifies the pushed commit, in isolation > matching evidence is not reused while vault/font content is unbound 10917ms
+   ✓ the gate directory stays bounded > a tree left by a run that died is removed before the next run 1604ms
+   ✓ what the gate does not verify, and how it refuses > tag-only and deletion pushes verify nothing, as before 1423ms
+   ✓ what the gate does not verify, and how it refuses > refuses a pushed sha whose object is missing, and never tests the checkout instead 459ms
+   ✓ what the gate does not verify, and how it refuses > the steps never see the hook's GIT_DIR, and hold the lock the gate took 1574ms
+   ✓ what the gate does not verify, and how it refuses > the logged bypass: a reason is required and recorded; nothing runs 1398ms
+   ✓ what the gate does not verify, and how it refuses > refuses a gate directory inside the repository 420ms
+   ✓ own-fork WIP preliminary checks > resolves the exact authenticated non-main parent and refuses mismatched metadata 583ms
+   ✓ own-fork WIP preliminary checks > runs real formatting and lint on supplied candidate text 2016ms
+   ✓ own-fork WIP preliminary checks > the WIP entry point never invokes the full suite, and refuses bad formatting 988ms
+
+ Test Files  57 passed (57)
+      Tests  543 passed (543)
+   Start at  14:03:53
+   Duration  47.52s (transform 5.59s, setup 0ms, collect 22.23s, tests 251.62s, environment 8ms, prepare 2.05s)
+
+✔ inventory refuses an escaping dependency symlink without reading its secret bytes (1.929708ms)
+✔ inventory accepts internal relative workspace links and hashes paths with spaces (0.820708ms)
+✔ empty npm builtin configuration is allowed but account npm configuration is refused (1.333416ms)
+✔ font manifest cannot address a path outside its materialized directory (0.339583ms)
+✔ closed-stdin discovery and missing-input refusal are versioned JSON without stack output (54.917875ms)
+✔ installed workspace module resolution preserves nested and hoisted versions (4.259667ms)
+✔ launcher resolves its own loader from an unrelated cwd after relocation (325.440625ms)
+✔ a Node prefix with global npm configuration cannot be packaged as a distribution (0.928125ms)
+✔ modified distribution bytes cannot pass a committed archive pin (0.697375ms)
+✔ sensitive case aliases and key/account files are refused before staging (1.56375ms)
+✔ workspace copy excludes build caches while preserving nested dependency resolution (1.479875ms)
+✔ an output through a symlink cannot write into the source workspace (0.54025ms)
+✔ case aliases cannot bypass output isolation on a case-insensitive volume (0.363708ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 435.909791
+
+> @sa/comic-episodes@0.0.0 test
+> vitest run
+
+
+ RUN  v3.2.4 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/comic-episodes
+
+ ✓ src/dispatchers/bubbleTransition.test.ts (21 tests) 2ms
+ ✓ src/dispatchers/characterEffectPolicy.test.ts (3 tests) 1ms
+ ✓ src/components/episodeOutroPolicy.test.ts (2 tests) 1ms
+ ✓ src/frozenEpisodeProps.test.ts (5 tests) 2ms
+ ✓ src/dispatchers/EnvironmentDispatcher.worldCompatibility.test.tsx (2 tests) 5ms
+ ✓ src/helpers/runtimeEmitterObstacles.test.ts (5 tests) 3ms
+ ✓ src/dispatchers/ZeppelinTakeawayDispatcher.test.ts (3 tests) 9ms
+ ✓ src/helpers/characterBand.world.test.ts (4 tests) 2ms
+ ✓ src/dispatchers/BubbleDispatcher.semanticComposition.test.ts (3 tests) 10ms
+ ✓ src/dispatchers/PropDispatcher.boosterJetTv.test.tsx (2 tests) 6ms
+stderr | src/render/episodeVariants.test.ts > the compiled episode path: the compiler passes a shape-valid unknown variant, the planner refuses it > the committed episode plans clean (disrupt-03 draws act-studying-notebook)
+  tokenized code-block frontier-02 (yaml, 5 lines)
+
+stderr | src/render/episodeVariants.test.ts > the compiled episode path: the compiler passes a shape-valid unknown variant, the planner refuses it > the same moment with a variant Prof Rod does not have compiles, and planning names it
+  tokenized code-block frontier-02 (yaml, 5 lines)
+
+ ✓ src/render/episodeVariants.test.ts (9 tests) 447ms
+ ✓ src/dispatchers/CharacterDispatcher.component.test.tsx (3 tests) 55ms
+ ✓ src/dispatchers/BubbleDispatcher.deliveryMatrix.test.ts (9 tests) 2088ms
+   ✓ 'linkedin-feed': opening repair removes failures without adding later failures  695ms
+   ✓ 'square-social': opening repair removes failures without adding later failures  869ms
+
+ Test Files  13 passed (13)
+      Tests  71 passed (71)
+   Start at  14:04:41
+   Duration  4.40s (transform 2.75s, setup 0ms, collect 8.68s, tests 2.63s, environment 1ms, prepare 491ms)
+
+
+> @sa/comic-ids@0.1.0 test
+> echo '@sa/comic-ids: no tests'
+
+@sa/comic-ids: no tests
+
+> @sa/comic-primitives@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.4 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/comic-primitives
+
+ ✓ src/expression/emojiRegistry.test.ts (36 tests) 64ms
+ ✓ src/organicBubbleBody.test.tsx (61 tests) 168ms
+ ✓ src/rigPose/componentFigure.test.ts (27 tests) 455ms
+ ✓ src/layout/bakeBubble.test.ts (26 tests) 44ms
+ ✓ src/rigPose/componentProtection.test.ts (32 tests) 638ms
+ ✓ src/assetRegistry.test.ts (27 tests) 11ms
+ ✓ src/paperDiorama/paperWorldSheets.test.ts (46 tests) 40ms
+ ✓ src/rigPose/heldProps.test.ts (36 tests) 1637ms
+ ✓ src/idleResidual.test.ts (32 tests) 17ms
+ ✓ src/layout/rigPoseHeadBox.test.ts (18 tests) 2589ms
+   ✓ Mator's rig head boxes: dome top to face-ring chin, across the face ring > mator/knees: the measured head box is his drawing's, within 1.5 units  404ms
+ ✓ src/expression/emojiApprovals.test.ts (39 tests) 2604ms
+   ✓ Prof Rod's 2026-09-29 face approvals (org#730 Decision 4, delegated to the elders) > the planner plans every approved face as approved on every pose, with the approved composition  1955ms
+ ✓ src/expression/planRigHeads.speechConflicts.test.ts (84 tests) 2807ms
+   ✓ RigHeadPlanner: 🥳 is a party hat and confetti from a palm-up hand, the face free on every balloon (the operator's rulings of 2026-10-02) > Mator's grille stays clear on every pose: his party hat never sits in or over it  593ms
+ ✓ src/layout/rigPoseAnchors.test.ts (41 tests) 95ms
+ ✓ src/rigPose/componentCastRangeReview.test.ts (18 tests) 161ms
+ ✓ src/expression/planRigHeads.cover.test.ts (16 tests) 776ms
+ ✓ src/rigPose/componentConstructionBinding.test.ts (27 tests) 585ms
+ ✓ src/scene/teachingApparatus.test.ts (21 tests) 19ms
+ ✓ src/layout/camera.test.ts (16 tests) 6ms
+ ✓ src/expression/emojiMeaning.test.ts (14 tests) 329ms
+ ✓ src/rigPose/figure.test.ts (44 tests) 3643ms
+   ✓ head and sign assets > reproduces every composed head the emanata layer rendered for review  354ms
+   ✓ the bundled composition data (@sa/assets RigHeadRegistry) > the page's composition at the bake's own size is the baked pose, centred and standing on the box's bottom edge  374ms
+ ✓ src/expression/selectVariant.test.ts (18 tests) 47ms
+ ✓ src/rigPose/figureCoverage.test.ts (9 tests) 104ms
+ ✓ src/expression/planRigHeads.test.ts (90 tests) 3821ms
+   ✓ Mator on his rig (org#730 Amendment 24 G4.4, Amendment 27 K4.1; the final set under option C, Advice 41) > resolves every face of the set to its own candidate head and signs (his heads all draw through the one master, so they fit every pose)  1747ms
+   ✓ Quackster on her rig (org#730 Amendment 24 G4.4; batch 1 on her rest tilt, Advice 31) > refuses a rest-tilt head on every pose of another tilt, open beaks included: a planning error, as the composer's RIG_HEAD_REFERENCE_MISSING guard  519ms
+ ✓ src/rigPose/haloOptions.test.ts (9 tests) 1210ms
+   ✓ 😇's halo options: a floating ring (1) or a circle of light behind the head (2) > the switch is 😇's one registry line: each alternative plans and the page draws it on its layer  304ms
+ ✓ src/paperDiorama/paperDiorama.test.ts (24 tests) 38ms
+ ✓ src/paperDiorama/stageProps.test.ts (31 tests) 36ms
+ ✓ src/layout/comicChat.test.ts (13 tests) 6ms
+ ✓ src/expression/emojiHeadReach.test.ts (14 tests) 86ms
+ ✓ src/characterKinematics.test.ts (10 tests) 2ms
+ ✓ src/brand/fontMetrics.test.ts (13 tests) 29ms
+ ✓ src/rigPose/componentRangeMaterializer.test.ts (9 tests) 287ms
+ ✓ src/chromeTextStyle.test.ts (11 tests) 44ms
+ ✓ src/rigPose/quacksterNimbus.test.ts (6 tests) 1172ms
+ ✓ src/rigPose/range-source-binding.test.ts (10 tests) 178ms
+ ✓ src/brand/inkPath.test.ts (16 tests) 51ms
+ ✓ src/layout/anchors.test.ts (74 tests) 17ms
+ ✓ src/layout/solver.test.ts (78 tests) 4724ms
+   ✓ solveSlide — hard filters as real rejections (RULING-307 §5) > H1: the winning layout's bubble never overlaps head_hard  759ms
+   ✓ RULING-317 §2/item-1 — hard filters validate BAKED geometry, not the unperturbed rect > solveSlide's real winning layout on the 974-fixture-shaped S3 speaker (long explainer line, far/lg archetype scale) still passes the STRICT baked-geometry bound end to end  314ms
+   ✓ RULING-322 §4/item-1 — H14 real minimum/maximum tail-length hard filter > RULING-341 §5 — H14 ceiling + H18 + tip-never-inside-headHard hold TOGETHER on the real baked polygon > off-center head anchors (shifts which compass side is cheapest): real solved+baked polygon respects H14 ceiling, H18 angle, and tip-never-inside-headHard  665ms
+   ✓ RULING-322 §4/item-1 — stale-layout build-error assertion (computeSolverSpecHash / computeLayoutHash / assertLayoutFreshness) > assertLayoutFreshness reports fresh:false — the real 'spec changed but hash didn't' build-error signature — when the claimed layout belongs to a DIFFERENT spec (the synthetic staleness case: a spec edited after its layout was cached/computed)  372ms
+   ✓ RULING-332 §2/item-3 — solveSlide runs pass2 (real baked-polygon) after pass1 > LayoutError's own message reports pass2 evaluation counts when pass2 (not pass1) is what emptied the survivor set  351ms
+   ✓ RULING-332 §2/item-3 — NAMED BLOCKING REGRESSION FIXTURE: S2 (two-speaker, real script) > zero polygon intersection between the two REAL baked speaker layouts (S2's own recurring overlap defect, RULING-322/RULING-332's own repeated citation) — or a named no-legal-layout, never a silent illegal ship  574ms
+ ✓ src/paperDiorama/PaperWorldStage.test.tsx (21 tests) 452ms
+ ✓ src/rigPose/matorNimbus.test.ts (12 tests) 2122ms
+   ✓ Mator's 😇: a projected nimbus behind his head (org#730, operator 2026-10-01) > costs his face less than the ring did: above the 22.1 px floor and within 0.88 of the bare face at 976's framings, on every pose  988ms
+ ✓ src/expression/emojiDemand.test.ts (8 tests) 96ms
+ ✓ src/bubble/bubble.test.ts (13 tests) 3ms
+ ✓ src/expression/emojiUsage.test.ts (6 tests) 8ms
+ ✓ src/rigPose/componentRangeReview.test.ts (17 tests) 118ms
+ ✓ src/brand/chromeSpec.test.ts (12 tests) 3ms
+ ✓ src/layout/archetypes.test.ts (13 tests) 3ms
+ ✓ src/brand/bubbleFaceMetrics.test.ts (19 tests | 1 skipped) 149ms
+ ✓ src/rigPose/bodySigns.test.ts (15 tests) 162ms
+ ✓ src/layout/polygon.test.ts (17 tests) 3ms
+ ✓ src/PropDisplay.test.tsx (9 tests) 6ms
+ ✓ src/layout/pass2.readingOrder.test.ts (7 tests) 47ms
+ ✓ src/flinch.test.ts (9 tests) 3ms
+ ✓ src/rigPose/constructionMaterializer.test.ts (3 tests) 119ms
+ ✓ src/brand/glyphCoverage.test.ts (12 tests) 110ms
+ ✓ src/expression/planRigHeads.bodySigns.test.ts (9 tests) 330ms
+ ✓ src/brand/panelInk.test.ts (8 tests) 16ms
+ ✓ src/layout/protectedInfoLayout.test.ts (4 tests) 13ms
+ ✓ src/expression/storyArtwork.test.ts (6 tests) 27ms
+ ✓ src/NarrativeStage.worldProps.test.tsx (4 tests) 73ms
+stdout | src/textFitProbe.test.ts > sb5 textFitProbe v2: estimateBoxHeight covers style-real text need > every style holds its bound across texts x dims (shout guarded at -12)
+[textFitProbe] worst slack px per style: {"speech":-0.4000000000000057,"thought":3.5999999999999943,"whisper":8.700000000000003,"shout":-10.25}
+
+ ✓ src/textFitProbe.test.ts (1 test) 8ms
+ ✓ src/rigPose/RangeProtectedComponent.test.tsx (7 tests) 286ms
+ ✓ src/propDataRegionIntegration.test.tsx (8 tests) 6ms
+ ✓ src/expression/emojiFaceSharing.test.ts (9 tests) 83ms
+ ✓ src/rigPose/componentInkEnvelope.test.ts (4 tests) 4ms
+ ✓ src/speechBubbleOutlineParity.test.tsx (3 tests) 8ms
+ ✓ src/paperDiorama/worldSets.test.ts (6 tests) 66ms
+ ✓ src/brand/variableAdvances.test.ts (6 tests) 8ms
+ ✓ src/layout/solver.clearance.test.ts (5 tests) 641ms
+   ✓ clearance ring fallback > solves 974 slide 3, which the default ring could not  302ms
+ ✓ src/paperDiorama/legacyEpisodeWorldSheets.test.ts (8 tests) 31ms
+ ✓ src/layout/staleLayout.test.ts (9 tests) 1004ms
+   ✓ computeLayoutHashHex > matches solver.ts's own computeLayoutHash, as a string  839ms
+ ✓ src/rigPose/castScale.test.ts (3 tests) 3ms
+ ✓ src/layout/pass2.tailCrossing.test.ts (2 tests) 12ms
+ ✓ src/layout/plannedTailReach.test.ts (3 tests) 11ms
+ ✓ src/expression/planRigHeads.poseBindsNoFace.test.ts (4 tests) 506ms
+   ✓ a pose binds no face (org#730, operator 2026-09-28) > quackster: a pose whose library records a non-default face draws the default resting expression when nothing is authored  334ms
+ ✓ src/layout/textSplit.test.ts (5 tests) 4ms
+ ✓ src/paperDiorama/PaperDioramaStage.test.tsx (3 tests) 2ms
+ ✓ src/brand/fontToolDependency.test.ts (2 tests) 407ms
+   ✓ harfbuzzjs stays a generator dev tool (org#730 Am. 15 V2) > is imported by no source a render or the runtime loads  395ms
+ ✓ src/rigPose/componentProbeOutput.test.ts (2 tests) 5ms
+ ✓ src/rigPose/componentRangeMeasurements.test.ts (5 tests) 2ms
+ ✓ src/propMigrationRegistry.test.tsx (3 tests) 9ms
+ ✓ src/cloudGeometry.test.ts (3 tests) 12ms
+ ✓ src/paperDiorama/paperActorEnvelope.test.ts (3 tests) 280ms
+ ✓ src/layout/bubbleFitDiagnostic.test.ts (2 tests) 1ms
+ ✓ src/BoosterJetTvProp.test.tsx (4 tests) 9ms
+ ✓ src/expression/coverTiming.test.ts (2 tests) 2ms
+ ✓ src/ChalkClassroomOutro.test.tsx (3 tests) 10ms
+ ✓ src/layout/tailFold.test.ts (3 tests) 2ms
+ ✓ src/brand/infoPropChrome.test.ts (3 tests) 31ms
+ ✓ src/musicCredits.test.ts (2 tests) 1ms
+ ✓ src/expression/anchoredVariantTags.test.ts (1 test) 20ms
+ ✓ src/tailFoldCensus.test.ts (4 tests) 4889ms
+   ✓ tail-fold census (org#730 Amendment 13 T1) > no down tail folds  541ms
+   ✓ tail-fold census (org#730 Amendment 13 T1) > no side tail aimed within its base span folds  3303ms
+   ✓ tail-fold census (org#730 Amendment 13 T1) > names every steeply aimed side tail that folds  1039ms
+ ✓ src/brand/captionCtaGate.test.ts (4 tests) 2543ms
+   ✓ the caption/CTA overflow gate (org#730 Am. 15 V4) > passes a caption that fits (zero-employee)  895ms
+   ✓ the caption/CTA overflow gate (org#730 Am. 15 V4) > passes a caption that fits (profrod)  550ms
+   ✓ the caption/CTA overflow gate (org#730 Am. 15 V4) > fails a caption wider than its box (zero-employee)  530ms
+   ✓ the caption/CTA overflow gate (org#730 Am. 15 V4) > fails a caption wider than its box (profrod)  566ms
+ ✓ src/rigPose/headSigns.test.ts (63 tests) 11653ms
+   ✓ a figure without head signs composes as before (sha256 pinned from main 7824d71b) > pins every character's every pose: SVG at four scales, the page's figure at three box sizes, the anchors  888ms
+   ✓ every head sign is drawn whole on every pose: outside every head clip, inside the image and the material > relaxed: all of the repo's head signs, at the bake's and the panels' scales  396ms
+   ✓ every head sign is drawn whole on every pose: outside every head clip, inside the image and the material > presenting: all of the repo's head signs, at the bake's and the panels' scales  392ms
+   ✓ every head sign is drawn whole on every pose: outside every head clip, inside the image and the material > presenting-alt: all of the repo's head signs, at the bake's and the panels' scales  332ms
+   ✓ every head sign is drawn whole on every pose: outside every head clip, inside the image and the material > presenting-wide: all of the repo's head signs, at the bake's and the panels' scales  341ms
+   ✓ every head sign is drawn whole on every pose: outside every head clip, inside the image and the material > relaxed: the overlay is the only change: take it out and the figure is the bare one, byte for byte (signs inside the material's region)  574ms
+   ✓ every head sign is drawn whole on every pose: outside every head clip, inside the image and the material > presenting: the overlay is the only change: take it out and the figure is the bare one, byte for byte (signs inside the material's region)  660ms
+   ✓ every head sign is drawn whole on every pose: outside every head clip, inside the image and the material > presenting-alt: the overlay is the only change: take it out and the figure is the bare one, byte for byte (signs inside the material's region)  595ms
+   ✓ every head sign is drawn whole on every pose: outside every head clip, inside the image and the material > presenting-wide: the overlay is the only change: take it out and the figure is the bare one, byte for byte (signs inside the material's region)  502ms
+   ✓ the planner: head signs past the crop, and what they cost the face > the grown box keeps every face above the 22.1 px floor at 976's framings  1841ms
+ ✓ src/expression/emojiCoverage.test.ts (34 tests) 62ms
+ ✓ src/rigPose/signVisibility.test.ts (10 tests) 23ms
+
+ Test Files  94 passed (94)
+      Tests  1558 passed | 1 skipped (1559)
+   Start at  14:04:46
+   Duration  19.97s (transform 4.53s, setup 0ms, collect 43.42s, tests 55.04s, environment 7ms, prepare 3.11s)
+
+
+> @sa/comic-slides@0.0.0 test
+> vitest run
+
+
+ RUN  v3.2.4 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/comic-slides
+
+ ✓ src/compositions/PanelCore.zorder.test.ts (15 tests) 3ms
+ ✓ src/compositions/helpers/speakerValidation.test.ts (6 tests) 2ms
+ ✓ src/compositions/helpers/foregroundAllocation.test.ts (9 tests) 6ms
+ ✓ src/compositions/helpers/comicChatBridge.test.ts (4 tests) 115ms
+ ✓ src/compositions/helpers/chromeOccupancy.test.ts (9 tests) 2ms
+ ✓ src/siteInsert/comicBlocks.test.ts (7 tests) 3ms
+ ✓ src/compositions/PanelCore.worldProps.test.tsx (4 tests) 12ms
+ ✓ src/compositions/helpers/stagedKeyCoverage.test.ts (5 tests) 1274ms
+   ✓ who covers a staged prop's key region, read from the figures' paint (Amendment 27 K4.4) > 977 S4 as first authored: Quackster's staff covers the open breaker's handle  918ms
+ ✓ src/compositions/helpers/solverBridge.test.ts (22 tests) 1393ms
+   ✓ RULING-337 §1 — trySolveMultiSpeakerPanel: real two-speaker dispatch > resolves a real placement for BOTH speakers on the real 974-S2 shape, or a named LayoutError — never null for a real 2-speaker panel  562ms
+ ✓ src/compositions/helpers/c3LadderStageProps.test.ts (8 tests) 1217ms
+   ✓ K4.4 as the ladder reads it: a character's box over a staged prop's key region > over-refuses where the figure's paint misses the key region: at `left` her box holds the breaker's handle, her paint does not  390ms
+   ✓ an authored placement over a key region is a layout error to the planner (K4.4, T2) > 977 S4 as first authored: Quackster's staff stands over the open breaker's handle, so the render refuses it, naming both  501ms
+ ✓ src/contracts/comicDeck.test.ts (5 tests) 5ms
+ ✓ src/compositions/helpers/stagePropKeys.test.ts (544 tests) 1598ms
+ ✓ src/schemas/scriptingGuide.test.ts (18 tests) 12ms
+ ✓ src/compositions/helpers/rigPosePanel.test.ts (63 tests) 1626ms
+ ✓ src/schemas/paperDiorama.test.ts (14 tests) 4ms
+ ✓ src/compositions/helpers/bubbleLogic.test.ts (2 tests) 1ms
+ ✓ src/schemas/world-spatial.test.ts (4 tests) 3ms
+ ✓ src/compositions/helpers/captionChrome.test.ts (2 tests) 1ms
+stdout | src/compositions/PanelCore.worldPreflight.test.tsx > world admission equals the actual painter's complete plan with staticMode=true
+🎨 brand            → profrod (../../brands/profrod/profrod.brand.yaml)
+
+stdout | src/compositions/PanelCore.worldPreflight.test.tsx > world admission equals the actual painter's complete plan with staticMode=false
+🎨 brand            → profrod (../../brands/profrod/profrod.brand.yaml)
+
+ ✓ src/compositions/PanelCore.worldPreflight.test.tsx (2 tests) 773ms
+   ✓ world admission equals the actual painter's complete plan with staticMode=true  627ms
+ ✓ src/compositions/helpers/c3LadderFoldGuard.test.ts (2 tests) 112ms
+ ✓ src/compositions/helpers/castIdentity.test.ts (2 tests) 328ms
+ ✓ src/compositions/CharacterAdapter.protected.test.tsx (3 tests) 80ms
+ ✓ src/compositions/CharacterAdapter.component.test.tsx (13 tests | 1 skipped) 153ms
+stdout | src/authoring/balloonBudget.test.ts > balloonBudget on the committed protocols (report, not a gate) > reports the lines over budget at the R1 floor
+BUDGET checked 29 speaking lines, 9 over two lines at 57 px
+
+ ✓ src/authoring/balloonBudget.test.ts (5 tests) 4394ms
+   ✓ balloonBudget (F1: two lines per balloon at the R1 floor) > measures each panel at its own width (split-v panels are narrower)  337ms
+   ✓ balloonBudget on the committed protocols (report, not a gate) > reports the lines over budget at the R1 floor  3834ms
+ ✓ src/compositions/helpers/solverStageProps.test.ts (66 tests) 5252ms
+   ✓ the fallback solver takes staged props as obstacles (H19) > 'breaker-open' at 'left', profrod 'presenting': no balloon or tail over a key region, never over a key region itself  324ms
+   ✓ the fallback solver takes staged props as obstacles (H19) > lets the character stand in front of the rest of a prop (Amendment 27 K4.4)  705ms
+   ✓ the fallback solver takes staged props as obstacles (H19) > is not vacuous: a layout clear of a bare key box can still reach its margin  1008ms
+   ✓ the fallback solver takes staged props as obstacles (H19) > is not vacuous: without the obstacles the solver breaks them  959ms
+ ✓ src/compositions/helpers/c3Ladder.test.ts (7 tests) 6602ms
+   ✓ applyC3Ladder (org#730 C3 after K2) > splits an exchange into speaker-only panels when no one new is addressed (Am. 12 S1)  851ms
+   ✓ applyC3Ladder (org#730 C3 after K2) > never drops an addressee the panel turns to anew (Am. 12 S1)  5550ms
+
+ Test Files  26 passed (26)
+      Tests  840 passed | 1 skipped (841)
+   Start at  14:05:06
+   Duration  7.39s (transform 3.94s, setup 0ms, collect 15.74s, tests 24.97s, environment 2ms, prepare 940ms)
+
+
+> @sa/composition-canvas@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.4 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/composition-canvas
+
+ ✓ tests/world-spatial.test.ts (2 tests) 3ms
+ ✓ tests/world-preview-placeholder.test.ts (1 test) 4ms
+ ✓ tests/world-migration.test.ts (10 tests) 22ms
+ ✓ tests/commands.test.ts (11 tests) 7ms
+ ✓ tests/pins-constraints.test.ts (5 tests) 47ms
+ ✓ tests/interaction-parity.test.ts (6 tests) 79ms
+ ✓ tests/roundtrip.test.ts (9 tests) 4467ms
+   ✓ composition-canvas projection > each band's budget moves only that band's prop count  3443ms
+   ✓ session declarative edits > format switcher reprojects without dirtying patch  962ms
+
+ Test Files  7 passed (7)
+      Tests  44 passed (44)
+   Start at  14:05:14
+   Duration  5.04s (transform 416ms, setup 0ms, collect 2.81s, tests 4.63s, environment 0ms, prepare 221ms)
+
+
+> @sa/content-lint@0.1.0 test
+> vitest run
+
+
+ RUN  v2.1.9 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/content-lint
+
+ ✓ tests/variantRegistry.agreement.test.ts (4 tests) 3ms
+ ✓ tests/content-lint.test.ts (52 tests) 403ms
+ ✓ tests/sidecar-discovery.test.ts (7 tests) 3675ms
+   ✓ label-sidecar discovery through the actual CLI > discovers the episode IR alongside valid label sidecars without validating labels as IR 566ms
+   ✓ label-sidecar discovery through the actual CLI > still fails malformed actual episode input broken.ir.json 462ms
+   ✓ label-sidecar discovery through the actual CLI > still fails malformed actual episode input episode.json 436ms
+   ✓ label-sidecar discovery through the actual CLI > still fails malformed actual episode input broken.json 428ms
+   ✓ label-sidecar discovery through the actual CLI > still fails malformed actual episode input nested.labels.ir.json 475ms
+   ✓ label-sidecar discovery through the actual CLI > refuses an explicit sidecar with a clear classification diagnostic, preserving forced IR validation 868ms
+   ✓ label-sidecar discovery through the actual CLI > does not claim a passing inventory when a directory contains only sidecars 439ms
+
+ Test Files  3 passed (3)
+      Tests  63 passed (63)
+   Start at  14:05:20
+   Duration  3.89s (transform 549ms, setup 28ms, collect 794ms, tests 4.08s, environment 0ms, prepare 116ms)
+
+
+> @sa/core@0.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/core
+
+ ✓ tests/unit/bubbleAttachment.098.test.ts (4 tests) 2ms
+ ✓ tests/unit/staging.test.ts (12 tests) 2ms
+stdout | tests/unit/bubbleNotationClearance.913.test.ts > 913 bubble-vs-notation clearance (-11 contract half B, SOFT panel) > adversarial: pressured panel over the orbit zone (tripwire, in-viewport only)
+[tripwire] pressured-panel clearance under soft: OVERLAPS (→ hard-clearance cut trigger)
+
+ ✓ tests/unit/bubbleNotationClearance.913.test.ts (8 tests) 3ms
+ ✓ tests/unit/bubbleReveal.test.ts (15 tests) 3ms
+ ✓ tests/filters.test.ts (26 tests) 4ms
+ ✓ tests/worldSpatial.test.ts (31 tests) 5ms
+ ✓ tests/sceneEngine.skyline-band-clamp.test.ts (6 tests) 3ms
+stderr | tests/sceneEngine.width-aware-dispersion.test.ts > dispersedXWidthAware (compositionMath, direct) > two placements of the same wide kind never overlap edge-to-edge
+dispersedXWidthAware fallback exhausted budget for pair (0,3): clearance=401.1120000000001 required=516
+dispersedXWidthAware fallback exhausted budget for pair (0,4): clearance=112.53600000000006 required=516
+dispersedXWidthAware fallback exhausted budget for pair (1,2): clearance=13.823999999999955 required=516
+dispersedXWidthAware fallback exhausted budget for pair (1,3): clearance=174.5279999999999 required=516
+dispersedXWidthAware fallback exhausted budget for pair (1,4): clearance=463.1039999999999 required=516
+dispersedXWidthAware fallback exhausted budget for pair (2,3): clearance=160.70399999999995 required=516
+dispersedXWidthAware fallback exhausted budget for pair (2,4): clearance=449.28 required=516
+dispersedXWidthAware fallback exhausted budget for pair (3,4): clearance=288.576 required=516
+
+ ✓ tests/sceneEngine.width-aware-dispersion.test.ts (6 tests) 4ms
+ ✓ tests/sceneEngine.determinism.test.ts (12 tests) 11ms
+ ✓ tests/characterBand.test.ts (8 tests) 13ms
+ ✓ tests/sceneEngine.googietower-height-clamp.test.ts (8 tests) 33ms
+ ✓ tests/unit/captionPaging.test.ts (14 tests) 2ms
+ ✓ tests/unit/tailAim.913.test.ts (6 tests) 3ms
+ ✓ src/palette/laneTint.test.ts (9 tests) 2ms
+stdout | tests/unit/placementProbe.test.ts > placement-probe: scene-aware grounding (bubble vs sprite) > prints bubble-anchor vs sprite-head per scene (lab/tiled vs outdoor)
+
+  lab      bottom-center: spk.y(headtight)=1644 bubble.rect.y=1521.4 tailAnchorY=1640 | spriteHeadTop=1469.8 | anchor-vs-spriteHead=170.2
+  outdoor  bottom-center: spk.y(headtight)=1221.6 bubble.rect.y=1099 tailAnchorY=1217.6 | spriteHeadTop=1047.4 | anchor-vs-spriteHead=170.2
+
+
+ ✓ tests/unit/placementProbe.test.ts (5 tests) 2ms
+stdout | tests/unit/tailAttachmentProbe.test.ts > tailAttachmentProbe v3: gap within the variable tail's reach > SIDE slot (the former beat-01 class): gap spanned by the variable tail
+[tailAttachmentProbe] SIDE forced, top speaker, multiline | tailDir=right family=side gap=56 reachMax=88 SHORTFALL=0
+
+stdout | tests/unit/tailAttachmentProbe.test.ts > tailAttachmentProbe v3: gap within the variable tail's reach > free multiline TOP-CENTER: within reach
+[tailAttachmentProbe] free top-center multiline | tailDir=down-left family=down/up gap=30 reachMax=88 SHORTFALL=0
+
+stdout | tests/unit/tailAttachmentProbe.test.ts > tailAttachmentProbe v3: gap within the variable tail's reach > free multiline MID: within reach
+[tailAttachmentProbe] free mid multiline | tailDir=down-left family=down/up gap=56 reachMax=88 SHORTFALL=0
+
+stdout | tests/unit/tailAttachmentProbe.test.ts > tailAttachmentProbe v3: gap within the variable tail's reach > free multiline BOTTOM: within reach
+[tailAttachmentProbe] free bottom multiline | tailDir=down-left family=down/up gap=56 reachMax=88 SHORTFALL=0
+
+ ✓ tests/unit/tailAttachmentProbe.test.ts (5 tests) 3ms
+stdout | tests/unit/tailAttachmentProbe.test.ts > tailAttachmentProbe v3: gap within the variable tail's reach > free SHORT TOP-CENTER: within reach
+[tailAttachmentProbe] free short top-center | tailDir=down-left family=down/up gap=56 reachMax=88 SHORTFALL=0
+
+ ✓ tests/sceneEngine.grow2-propagation.test.ts (9 tests) 4ms
+ ✓ tests/oklch.test.ts (13 tests) 6ms
+ ✓ tests/sceneSpec.parity.test.ts (7 tests) 3ms
+ ✓ tests/kmeans.test.ts (5 tests) 4ms
+ ✓ src/floorTreatment.test.ts (7 tests) 2ms
+ ✓ tests/sceneEngine.partitioned-rng.test.ts (4 tests) 3ms
+ ✓ tests/zContract.test.ts (6 tests) 2ms
+ ✓ tests/depthTransform.test.ts (6 tests) 2ms
+ ✓ tests/unit/bubbleHardObstaclePlacement.test.ts (1 test) 2ms
+ ✓ tests/compositionObstacles.test.ts (2 tests) 1ms
+ ✓ tests/unit/staging-loader.test.ts (4 tests) 8ms
+ ✓ src/speech-conformance.test.ts (2 tests) 2ms
+ ✓ tests/depthTransform.anchoredDepthFromScale.test.ts (4 tests) 1ms
+ ✓ src/compositionMath.lipSync.test.ts (2 tests) 1ms
+ ✓ tests/depthTransform.propDepthFromY.test.ts (4 tests) 2ms
+
+ Test Files  31 passed (31)
+      Tests  251 passed (251)
+   Start at  14:05:24
+   Duration  1.29s (transform 7.05s, setup 0ms, collect 8.17s, tests 138ms, environment 3ms, prepare 991ms)
+
+
+> @sa/covers@0.0.0 test
+> vitest run
+
+
+ RUN  v3.2.4 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/covers
+
+ ✓ src/coverFrame/gate/assertCover.test.ts (26 tests) 5ms
+ ✓ src/coverFrame/layout.test.ts (36 tests) 9ms
+ ✓ src/coverFrame/gate/relevance.test.ts (47 tests) 18ms
+ ✓ src/coverFrame/gate/composeWorld.test.ts (35 tests) 9ms
+ ✓ src/coverFrame/gate/preferenceGp.test.ts (41 tests) 21ms
+ ✓ src/coverFrame/gate/candidates.test.ts (33 tests) 18ms
+ ✓ src/coverFrame/gate/selectCover.test.ts (33 tests) 60ms
+ ✓ src/coverFrame/gate/manifest.test.ts (19 tests) 6ms
+ ✓ src/coverFrame/feedGate.test.ts (18 tests) 18ms
+ ✓ src/coverFrame/gate/beautyFeatures.test.ts (25 tests) 7ms
+ ✓ src/coverFrame/texture.test.ts (14 tests) 36ms
+ ✓ src/coverFrame/gate/dpp.test.ts (31 tests) 8ms
+ ✓ src/coverFrame/gate/assertComicCoverLayout.test.ts (21 tests) 3ms
+ ✓ src/coverFrame/contrast.test.ts (23 tests) 19ms
+ ✓ src/coverFrame/palette/regressionFixtures.test.ts (9 tests) 425ms
+stdout | src/coverFrame/palette/castCoverage.test.ts > cast-coverage fixture (SPARRING-RULING-COVERS-PALETTE-F3-PRIME-2026-08-20 s7) > ProfRod: at least one real reactive variant clears >=12/288 on F1^F2^F3'^F4 -- the REAL, ASSERTED acceptance floor (SPARRING-RULING-F1-SEPARABLE-MASS-2026-08-20 s4a/s7.3: floors are never pinned). Pre-F1' this is EXPECTED TO GO RED (see the console.log report below for the real current state) -- that red is the point: a floor that can't fail isn't a floor.
+  profrod:profrod:act-puzzled F1-passing anchors: 224/9
+  profrod:profrod:act-shrugging F1-passing anchors: 224/9
+  profrod:profrod:act-celebrating F1-passing anchors: 192/9
+  profrod:profrod:face-excited F1-passing anchors: 224/9
+  profrod:profrod:face-happy-grin F1-passing anchors: 224/9
+  profrod:profrod:act-holding-trophy F1-passing anchors: 224/9
+  profrod:profrod:act-strategic-thinking F1-passing anchors: 160/9
+  profrod:profrod:act-wielding-atomic-power F1-passing anchors: 224/9
+  profrod:profrod:act-wielding-lightning-power F1-passing anchors: 224/9
+  profrod:profrod:act-searching-magnifier F1-passing anchors: 224/9
+  profrod:profrod:act-jetpack-leap F1-passing anchors: 224/9
+  profrod:profrod:act-atomic-jetpack-leap F1-passing anchors: 128/9
+  profrod:profrod:act-teaching F1-passing anchors: 192/9
+  profrod:profrod:act-presenting F1-passing anchors: 256/9
+  profrod:profrod:act-reading F1-passing anchors: 224/9
+  profrod:profrod:default F1-passing anchors: 256/9
+  profrod:profrod:act-building F1-passing anchors: 192/9
+  profrod:profrod:act-orchestrating-workflows F1-passing anchors: 160/9
+  profrod:profrod:act-connecting-atomic-systems F1-passing anchors: 256/9
+  profrod:profrod:act-analyzing-data F1-passing anchors: 256/9
+  profrod best variant: 132/288 passing F1^F2^F3'^F4
+
+ ✓ src/coverFrame/busyness.test.ts (23 tests) 16ms
+ ✓ src/fixedVariesGrammar.test.ts (5 tests) 4ms
+stdout | src/comicCover/legalPlan.test.ts > the nine-cell fixture — clean five MUST render legally > 001 / linkedin-carousel(1x1) / hero-spotlight — the auto/explicit byte-identical pair
+🎨 brand            → zero-employee [default] (../../brands/zero-employee/zero-employee.brand.yaml)
+
+ ✓ src/coverFrame/WorldScene.test.tsx (20 tests) 108ms
+ ✓ src/registry/pickDesign.test.ts (17 tests) 3ms
+ ✓ src/coverFrame/worldMotif.test.ts (9 tests) 41ms
+stdout | src/comicCover/legalPlan.test.ts > the nine-cell fixture — clean five MUST render legally > ensemble-stage gives schematic and instrument brands distinct legal topologies
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+🎨 brand            → profrod (../../brands/profrod/profrod.brand.yaml)
+
+stdout | src/coverFrame/palette/castCoverage.test.ts > cast-coverage fixture (SPARRING-RULING-COVERS-PALETTE-F3-PRIME-2026-08-20 s7) > Mator: at least one real reactive variant clears >=12/288 on F1^F2^F3'^F4 (the character F3' exists to un-starve) -- UPDATED by SPARRING-RULING-F1-SEPARABLE-MASS-2026-08-20: under F1' ALL 8 of his real variants now carry at least one F1-passing anchor (real range 4-6 of 9 anchors per variant), up from only 2 of 8 (confused/celebrating) pre-F1', matching that ruling's own s3 prediction ('Mator recovers broadly')
+  mator:mator:confused F1-passing anchors: 128/9
+  mator:mator:celebrating F1-passing anchors: 128/9
+  mator:mator:greeting F1-passing anchors: 128/9
+  mator:mator:lightning F1-passing anchors: 192/9
+  mator:mator:trophy F1-passing anchors: 128/9
+  mator:mator:studying F1-passing anchors: 128/9
+  mator:mator:strategy F1-passing anchors: 96/9
+  mator:mator:default F1-passing anchors: 160/9
+  mator best variant: 112/288 passing F1^F2^F3'^F4
+
+ ✓ src/coverFrame/vectorField.test.ts (13 tests) 314ms
+stdout | src/comicCover/declaredSupportGeometryRegression.test.ts > proof-step-2 composition (cover-containment SOW-04 finding 2/3): declared support does not confer legality > hero-spotlight's REAL 9x16 geometry: declared support passes AND the independent planned-legality gate passes against the real fitted plan — both halves checked, neither substitutes for the other
+🎨 brand            → zero-employee [default] (../../brands/zero-employee/zero-employee.brand.yaml)
+
+ ✓ src/comicCover/declaredSupportGeometryRegression.test.ts (3 tests) 47ms
+ ✓ src/coverFrame/gate/preferenceSession.test.ts (16 tests) 7ms
+ ✓ src/coverFrame/archetypes.test.ts (29 tests) 5ms
+ ✓ src/coverFrame/palette/choosePalette.test.ts (6 tests) 115ms
+ ✓ scripts/probe-painted-bounds.test.mjs (10 tests) 2ms
+stdout | src/comicCover/legalPlan.test.ts > the nine-cell fixture — clean five MUST render legally > 001 / instagram-story(9x16) / hero-spotlight — THE hero-9x16 dependency (Sparring msg_2d73bf59)
+🎨 brand            → zero-employee [default] (../../brands/zero-employee/zero-employee.brand.yaml)
+
+ ✓ src/episodeCover/slots.test.ts (6 tests) 3ms
+stdout | src/coverFrame/palette/castCoverage.test.ts > cast-coverage fixture (SPARRING-RULING-COVERS-PALETTE-F3-PRIME-2026-08-20 s7) > Quackster: at least one real reactive variant clears >=12/288 on F1^F2^F3'^F4 -- the REAL, ASSERTED acceptance floor (SPARRING-RULING-F1-SEPARABLE-MASS-2026-08-20 s4a/s7.3). Quackster's own anchor/threshold fork stays FROZEN (SPARRING-RULING-QUACKSTER-EXTRACTION-2026-08-20 s5) -- this dispatch does not mint an anchor for her, so this MAY remain red after F1' lands; that is a real, separate, already-tracked gap (the frozen fork), not a defect in this floor assertion itself.
+  quackster:quackster:shocked F1-passing anchors: 128/9
+  quackster:quackster:confused F1-passing anchors: 128/9
+  quackster:quackster:thinking F1-passing anchors: 128/9
+  quackster:quackster:scheming F1-passing anchors: 128/9
+  quackster:quackster:smug F1-passing anchors: 192/9
+  quackster:quackster:triumphant F1-passing anchors: 192/9
+  quackster:quackster:tired F1-passing anchors: 128/9
+  quackster:quackster:casting F1-passing anchors: 128/9
+  quackster:quackster:default F1-passing anchors: 128/9
+  quackster best variant: 104/288 passing F1^F2^F3'^F4
+
+ ✓ src/protocolCarousel/carouselOutroConfig.test.ts (9 tests) 4ms
+ ✓ src/coverFrame/palette/preferencesLog.test.ts (7 tests) 19ms
+ ✓ src/videoCover/identity.test.ts (12 tests) 19ms
+ ✓ src/protocolCarousel/glyphRuns.test.ts (5 tests) 75ms
+ ✓ src/targets/registry.test.ts (7 tests) 3ms
+ ✓ src/protocolCarousel/synthesizeCoverSlide.worldProps.test.ts (6 tests) 2ms
+ ✓ src/coverFrame/characterRotation.test.ts (15 tests) 3ms
+ ✓ src/episodeCover/pickDesign.test.ts (7 tests) 2ms
+ ✓ src/coverFrame/palette/characterColorExtraction.test.ts (13 tests) 1429ms
+   ✓ landing gate (i) — NOISE VALIDITY (SPARRING-RULING-QUACKSTER-EXTRACTION-2026-08-20 s4) > no cluster in any real committed cast-wide profile falls below NOISE_MASS_FLOOR  1212ms
+ ✓ src/episodeCover/displayTitle.test.ts (10 tests) 3ms
+ ✓ src/coverFrame/titleFit.test.ts (4 tests) 4ms
+ ✓ src/coverFrame/palette/renderSwatch.test.ts (6 tests) 2ms
+ ✓ src/coverFrame/dominantHue.test.ts (6 tests) 13ms
+ ✓ src/coverFrame/backgroundRotation.test.ts (6 tests) 4ms
+ ✓ src/census/census.test.ts (3 tests) 386ms
+   ✓ cover-system census > classifies every discovered cover-producing root  361ms
+ ✓ src/protocolCarousel/resolveCoverTradeDress.test.ts (2 tests) 4ms
+stdout | src/comicCover/narrativePlanAdmission.test.ts > 'zero-employee' 'typographic-drama' '1x1': retained unsupported combination cannot claim plan legality
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+
+ ✓ src/protocolCarousel/render.styleClass.test.ts (8 tests) 52ms
+stdout | src/protocolCarousel/render.variants.test.ts > renderProtocolCarousel plans variants before anything renders > throws UnknownCharacterVariantError for a committed deck with one variant mistyped, before a browser starts
+🎨 brand            → zero-employee [default] (../../brands/zero-employee/zero-employee.brand.yaml)
+
+ ✓ src/protocolCarousel/render.variants.test.ts (7 tests) 44ms
+stdout | src/comicCover/planGateAgreement.test.ts > every legal cover plan passes the collision gate (org#730 Am. 11 Q1) > zero-employee
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+
+ ✓ src/catalog.test.ts (3 tests) 3ms
+ ✓ src/contract/validate.test.ts (3 tests) 4ms
+ ✓ src/targets/routingArchitecture.test.ts (2 tests) 1ms
+ ✓ src/videoCover/pickDesign.test.ts (6 tests) 2ms
+ ✓ src/comicCover/designs/runWeights.test.ts (5 tests) 1ms
+ ✓ src/protocolCarousel/render.rigPose.test.ts (17 tests) 419ms
+stdout | src/coverFrame/palette/castCoverage.test.ts > exhaustive fixture: every character x every real reactive variant x all 288 Layer-1 candidates through passesHardFilters() (SPARRING-RULING-COVERS-PALETTE-F3-PRIME-2026-08-20 s7 item 6 -- the real 'character-count x variant-count x 288' check) > runs every (character, variant) x 288 candidate through passesHardFilters() and reports real, non-fabricated pass/fail totals
+exhaustive fixture: 2396/10656 passing across 37 (character, variant) pairs x 288 candidates
+  profrod: 1330/5760 passing
+  mator: 568/2304 passing
+  quackster: 498/2592 passing
+
+ ✓ src/coverFrame/palette/castCoverage.test.ts (5 tests) 2380ms
+   ✓ cast-coverage fixture (SPARRING-RULING-COVERS-PALETTE-F3-PRIME-2026-08-20 s7) > ProfRod: at least one real reactive variant clears >=12/288 on F1^F2^F3'^F4 -- the REAL, ASSERTED acceptance floor (SPARRING-RULING-F1-SEPARABLE-MASS-2026-08-20 s4a/s7.3: floors are never pinned). Pre-F1' this is EXPECTED TO GO RED (see the console.log report below for the real current state) -- that red is the point: a floor that can't fail isn't a floor.  532ms
+   ✓ cast-coverage fixture (SPARRING-RULING-COVERS-PALETTE-F3-PRIME-2026-08-20 s7) > Mator: at least one real reactive variant clears >=12/288 on F1^F2^F3'^F4 (the character F3' exists to un-starve) -- UPDATED by SPARRING-RULING-F1-SEPARABLE-MASS-2026-08-20: under F1' ALL 8 of his real variants now carry at least one F1-passing anchor (real range 4-6 of 9 anchors per variant), up from only 2 of 8 (confused/celebrating) pre-F1', matching that ruling's own s3 prediction ('Mator recovers broadly')  303ms
+   ✓ cast-coverage fixture (SPARRING-RULING-COVERS-PALETTE-F3-PRIME-2026-08-20 s7) > Quackster: at least one real reactive variant clears >=12/288 on F1^F2^F3'^F4 -- the REAL, ASSERTED acceptance floor (SPARRING-RULING-F1-SEPARABLE-MASS-2026-08-20 s4a/s7.3). Quackster's own anchor/threshold fork stays FROZEN (SPARRING-RULING-QUACKSTER-EXTRACTION-2026-08-20 s5) -- this dispatch does not mint an anchor for her, so this MAY remain red after F1' lands; that is a real, separate, already-tracked gap (the frozen fork), not a defect in this floor assertion itself.  439ms
+   ✓ exhaustive fixture: every character x every real reactive variant x all 288 Layer-1 candidates through passesHardFilters() (SPARRING-RULING-COVERS-PALETTE-F3-PRIME-2026-08-20 s7 item 6 -- the real 'character-count x variant-count x 288' check) > runs every (character, variant) x 288 candidate through passesHardFilters() and reports real, non-fabricated pass/fail totals  1102ms
+stdout | src/comicCover/narrativePlanAdmission.test.ts > 'profrod' 'ensemble-stage' '4x5': retained unsupported combination cannot claim plan legality
+🎨 brand            → profrod (../../brands/profrod/profrod.brand.yaml)
+
+ ✓ src/comicCover/narrativePlanAdmission.test.ts (2 tests) 473ms
+   ✓ 'profrod' 'ensemble-stage' '4x5': retained unsupported combination cannot claim plan legality  415ms
+stdout | src/comicCover/legalPlan.test.ts > modification 7 edge cases > the long-title ensemble is legal at every real delivery-target byte geometry for both brands
+🎨 brand            → profrod (../../brands/profrod/profrod.brand.yaml)
+🎨 brand            → zero-employee (../../brands/zero-employee/zero-employee.brand.yaml)
+
+stdout | src/comicCover/legalPlan.test.ts > modification 7 edge cases > every supported aspect for typographic-drama (1x1, 4x5) plans without throwing
+🎨 brand            → zero-employee [default] (../../brands/zero-employee/zero-employee.brand.yaml)
+
+ ✓ src/comicCover/legalPlan.test.ts (29 tests) 2536ms
+   ✓ modification 7 edge cases > the long-title ensemble is legal at every real delivery-target byte geometry for both brands  1908ms
+stdout | src/comicCover/planGateAgreement.test.ts > every legal cover plan passes the collision gate (org#730 Am. 11 Q1) > profrod
+🎨 brand            → profrod (../../brands/profrod/profrod.brand.yaml)
+
+ ✓ src/comicCover/planGateAgreement.test.ts (2 tests) 5463ms
+   ✓ every legal cover plan passes the collision gate (org#730 Am. 11 Q1) > zero-employee  474ms
+   ✓ every legal cover plan passes the collision gate (org#730 Am. 11 Q1) > profrod  4988ms
+
+ Test Files  55 passed (55)
+      Tests  775 passed (775)
+   Start at  14:05:26
+   Duration  7.50s (transform 3.79s, setup 0ms, collect 11.31s, tests 14.68s, environment 4ms, prepare 1.95s)
+
+
+> @sa/dynamics@0.0.0 test
+> echo '@sa/dynamics: no tests yet (scripts/demo.ts is the Phase 1-2 validation harness)'
+
+@sa/dynamics: no tests yet (scripts/demo.ts is the Phase 1-2 validation harness)
+
+> @sa/episode-compiler@0.1.0 test
+> vitest run
+
+
+ RUN  v2.1.9 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/episode-compiler
+
+ ✓ tests/unit/errors.test.ts (14 tests) 9ms
+ ✓ tests/unit/intent.test.ts (9 tests) 2ms
+ ✓ tests/unit/options.test.ts (8 tests) 2ms
+ ✓ tests/unit/source-lines.test.ts (3 tests) 5ms
+ ✓ tests/unit/sfx-resolver-failclosed.test.ts (8 tests) 2ms
+ ✓ tests/unit/visual-world-props.test.ts (3 tests) 4ms
+ ✓ tests/unit/semantic-composition.test.ts (5 tests) 4ms
+ ✓ tests/unit/parse.test.ts (4 tests) 5ms
+ ✓ tests/unit/levenshtein.test.ts (8 tests) 2ms
+ ✓ tests/unit/props.test.ts (1 test) 1ms
+ ✓ tests/unit/emphasis-seam.test.ts (4 tests) 3ms
+ ✓ tests/integration/compile-998-prop-display.test.ts (1 test) 59ms
+ ✓ tests/integration/determinism.test.ts (1 test) 83ms
+ ✓ tests/integration/compile-004-brand.test.ts (2 tests) 99ms
+ ✓ tests/integration/compile-920.test.ts (3 tests) 104ms
+ ✓ tests/integration/compile-926.test.ts (3 tests) 92ms
+ ✓ tests/integration/error-catalog-coverage.test.ts (52 tests) 153ms
+ ✓ tests/integration/covers-derive-from-ir.test.ts (6 tests) 172ms
+ ✓ tests/integration/compile-articulated.test.ts (5 tests) 306ms
+
+ Test Files  19 passed (19)
+      Tests  140 passed (140)
+   Start at  14:05:34
+   Duration  1.32s (transform 930ms, setup 0ms, collect 7.31s, tests 1.11s, environment 1ms, prepare 552ms)
+
+
+> @sa/episode-ir@0.1.0 test
+> vitest run
+
+
+ RUN  v2.1.9 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/episode-ir
+
+ ✓ tests/world-spatial.test.ts (7 tests) 3ms
+ ✓ tests/acting-source-contract.test.ts (19 tests) 7ms
+ ✓ tests/unit/schema.test.ts (41 tests) 7ms
+ ✓ tests/unit/native-vector-scene.test.ts (1 test) 12ms
+ ✓ tests/unit/articulated-speech.test.ts (16 tests) 40ms
+ ✓ tests/unit/articulated-scene.test.ts (14 tests) 35ms
+ ✓ tests/unit/articulated.test.ts (15 tests) 45ms
+
+ Test Files  7 passed (7)
+      Tests  113 passed (113)
+   Start at  14:05:35
+   Duration  397ms (transform 364ms, setup 0ms, collect 1.20s, tests 148ms, environment 1ms, prepare 257ms)
+
+
+> @sa/episode-materializer@0.1.0 test
+> vitest run
+
+
+ RUN  v2.1.9 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/episode-materializer
+
+ ✓ tests/retime-stage.test.ts (12 tests) 3ms
+stderr | tests/support/narrate-code-process-event.test.ts > narrate-code/process-event > explain throws + allowPlaceholders: degrades to the fallback line, narrations removed
+[05.4 narrate-code] code-01: explain pass failed (explain boom) — degrading to all-at-once.
+
+stderr | tests/support/narrate-code-process-event.test.ts > narrate-code/process-event > explain throws + no placeholders: hard fail, event untouched
+[05.4 narrate-code] code-01: explain boom
+
+stderr | tests/support/narrate-code-process-event.test.ts > narrate-code/process-event > pass-2 throws: rime degrades to the clean explanation (text stays clean)
+[05.4 narrate-code] code-01: voice pass failed (voice boom) — using the clean explanation for delivery.
+
+stderr | tests/support/narrate-code-process-event.test.ts > narrate-code/process-event > missing codeBlockVisual: failed, no mutation
+[05.4 narrate-code] code-01: no codeBlockVisual event for this code-narrator voice event — cannot narrate.
+
+ ✓ tests/support/narrate-code-process-event.test.ts (7 tests) 3ms
+ ✓ tests/verbalize-process-event.test.ts (15 tests) 4ms
+ ✓ tests/emit-spoken-bubble.test.ts (12 tests) 3ms
+stderr | tests/extract-stage.test.ts > extractStage processTimeline > throws on failure when allowPlaceholders is false
+[05.65 extract-video-audio] m1: source clip missing at /media/missing.mp4 — was the recording linked? Extraction deferred.
+
+stderr | tests/extract-stage.test.ts > extractStage processTimeline > tolerates failure when allowPlaceholders is true
+[05.65 extract-video-audio] m1: source clip missing at /media/missing.mp4 — was the recording linked? Extraction deferred.
+
+ ✓ tests/extract-stage.test.ts (8 tests) 3ms
+stderr | tests/support/narrate-code-stage.test.ts > narrate-code/stage > a missing codeBlockVisual under !allowPlaceholders throws
+[05.4 narrate-code] code-01: no codeBlockVisual event for this code-narrator voice event — cannot narrate.
+
+stderr | tests/synth-process-event.test.ts > processVoiceEvent > fails (deferred) when rimeDialect is absent — translate not run
+[05.6 synth] m1: no rimeDialect in debug — was 05.5 (translate) skipped? Synth deferred.
+
+stderr | tests/synth-process-event.test.ts > processVoiceEvent > fails when the router throws (e.g. unknown speaker)
+[05.6 synth] m1: route failure — unknown speaker
+
+ ✓ tests/support/narrate-code-stage.test.ts (6 tests) 15ms
+ ✓ tests/synth-process-event.test.ts (7 tests) 29ms
+stderr | tests/extract-process-event.test.ts > processVideoEvent > fail: missing source clip defers (extractor never called)
+[05.65 extract-video-audio] m1: source clip missing at /media/clips/humanrod.mp4 — was the recording linked? Extraction deferred.
+
+stderr | tests/extract-process-event.test.ts > processVideoEvent > fail: extractor error defers and does not stamp debug
+[05.65 extract-video-audio] m1: ffmpeg failed — ffmpeg exited 1
+
+ ✓ tests/extract-process-event.test.ts (5 tests) 2ms
+ ✓ tests/guard-no-raw-notation.test.ts (10 tests) 3ms
+ ✓ src/emit-notation/synth.test.ts (7 tests) 3ms
+ ✓ tests/translate-process-event.test.ts (4 tests) 4ms
+ ✓ tests/translate-stage.test.ts (5 tests) 4ms
+ ✓ tests/support/extract-video-audio-cache-key.test.ts (5 tests) 2ms
+stderr | tests/align-stage.test.ts > alignStage processTimeline > throws when a voice event fails and allowPlaceholders is false
+[05.7 align] m1: audio missing at /media/missing.mp3 — was stage 05.6 (synth) skipped? Align deferred.
+
+stderr | tests/align-stage.test.ts > alignStage processTimeline > tolerates failures when allowPlaceholders is true
+[05.7 align] m1: audio missing at /media/missing.mp3 — was stage 05.6 (synth) skipped? Align deferred.
+
+stderr | tests/align-process-event.test.ts > processAlignEvent > fail: missing audio defers (no ASR call, event untouched)
+[05.7 align] m1: audio missing at /media/moments/m1.mp3 — was stage 05.6 (synth) skipped? Align deferred.
+
+ ✓ tests/align-process-event.test.ts (8 tests) 4ms
+stderr | tests/align-process-event.test.ts > processAlignEvent > video fail: missing extracted WAV defers (ASR never reached)
+[05.7 align] m1: extracted audio missing at /media/cache/video-audio/4cdfa15b6a9130d7f23d9d105cda376751fd8c6388a852d128047eae7c0ca58b.wav — was stage 05.65 (extract-video-audio) run? Align deferred.
+
+ ✓ tests/align-stage.test.ts (7 tests) 4ms
+stderr | tests/synth-stage.test.ts > synthStage (05.6) > processTimeline: counts a failure when rimeDialect is missing
+[05.6 synth] m1: no rimeDialect in debug — was 05.5 (translate) skipped? Synth deferred.
+
+ ✓ tests/synth-stage.test.ts (6 tests) 28ms
+ ✓ tests/align-or-cache.test.ts (3 tests) 3ms
+ ✓ src/verbalize/to-spoken-form.test.ts (30 tests) 3ms
+ ✓ tests/support/strict-episode.test.ts (5 tests) 4ms
+ ✓ tests/music-bed-stage.test.ts (4 tests) 4ms
+ ✓ tests/music-bed-core.test.ts (12 tests) 5ms
+ ✓ tests/synth-cache-key.test.ts (6 tests) 2ms
+ ✓ tests/support/narrate-code-cache-key.test.ts (6 tests) 3ms
+ ✓ tests/synth-or-cache.test.ts (3 tests) 2ms
+ ✓ tests/ports.test.ts (2 tests) 1ms
+ ✓ src/music-usage-library.test.ts (1 test) 11ms
+ ✓ tests/align-cache-key.test.ts (4 tests) 2ms
+ ✓ tests/compare-tables.test.ts (5 tests) 3ms
+ ✓ tests/broad-table-fallback.test.ts (5 tests) 2ms
+ ✓ tests/translate-cache-key.test.ts (2 tests) 1ms
+ ✓ tests/compose-materialize.test.ts (6 tests) 2ms
+ ✓ tests/substrate.test.ts (5 tests) 2ms
+ ✓ tests/materialize.test.ts (2 tests) 2ms
+stderr | tests/materialize.test.ts > materialize (composition root) > all-skipped: returns the same episode, constructs no adapters, touches no manifest
+[1m
+── Materializing episode: minimal-test ──[0m
+[1m
+── Materialization complete in 1ms ──
+[0m
+
+stderr | tests/materialize.test.ts > materialize (composition root) > all-skipped: every per-stage stat is the empty/zero shape
+[1m
+── Materializing episode: minimal-test ──[0m
+[1m
+── Materialization complete in 1ms ──
+[0m
+
+stderr | tests/materialize-paid-store.test.ts > materializes a renamed clip from the historical paid store with zero TTS requests
+[1m
+── Materializing episode: minimal-test ──[0m
+
+stderr | tests/materialize-paid-store.test.ts > materializes a renamed clip from the historical paid store with zero TTS requests
+[1m
+[05.6] Synthesizing via Rime...[0m
+   1 voice events · 0 on disk · 1 cache hits · [2m0 Rime calls (all cached)[0m · 11ms
+[1m
+── Materialization complete in 13ms ──
+[0m
+
+ ✓ tests/materialize-paid-store.test.ts (1 test) 21ms
+stderr | tests/articulated-speech.test.ts > authored articulated speech through compile and materialize > preserves the recorded binding and clock through the normal stages, without TTS/ASR
+[1m
+── Materializing episode: fixture-agent-observation ──[0m
+
+stderr | tests/articulated-speech.test.ts > authored articulated speech through compile and materialize > preserves the recorded binding and clock through the normal stages, without TTS/ASR
+[1m
+[05.4] Narrating code via Nebius...[0m
+   0 code events · 0 cache hits · [2m0 API calls (all cached)[0m · 1ms
+[1m
+[05.5] Translating dialect via Nebius...[0m
+   0 voice events · 0 cache hits · [2m0 API calls (all cached)[0m · 0ms
+[1m
+[05.65] Extracting video-overlay audio via ffmpeg...[0m
+   0 video events · 0 cache hits · [2m0 extracted[0m · 0ms
+[1m
+[05.6] Synthesizing via Rime...[0m
+   0 voice events · 0 on disk · 0 cache hits · [2m0 Rime calls (all cached)[0m · 0ms
+[1m
+[05.7] Aligning via Speechmatics...[0m
+   0 voice events · 0 cache hits · [2m0 Speechmatics calls (all cached)[0m · 0ms
+[1m
+[05.8] Retiming timeline...[0m
+   total duration: [2mno change[0m
+[1m
+── Materialization complete in 13ms ──
+[0m
+
+stderr | tests/articulated-speech.test.ts > authored articulated speech through compile and materialize > preserves the recorded binding and clock through the normal stages, without TTS/ASR
+[1m
+── Materializing episode: fixture-agent-observation ──[0m
+
+stderr | tests/articulated-speech.test.ts > authored articulated speech through compile and materialize > preserves the recorded binding and clock through the normal stages, without TTS/ASR
+[1m
+[05.4] Narrating code via Nebius...[0m
+   0 code events · 0 cache hits · [2m0 API calls (all cached)[0m · 0ms
+[1m
+[05.5] Translating dialect via Nebius...[0m
+   0 voice events · 0 cache hits · [2m0 API calls (all cached)[0m · 0ms
+[1m
+[05.65] Extracting video-overlay audio via ffmpeg...[0m
+   0 video events · 0 cache hits · [2m0 extracted[0m · 0ms
+[1m
+[05.6] Synthesizing via Rime...[0m
+   0 voice events · 0 on disk · 0 cache hits · [2m0 Rime calls (all cached)[0m · 0ms
+[1m
+[05.7] Aligning via Speechmatics...[0m
+   0 voice events · 0 cache hits · [2m0 Speechmatics calls (all cached)[0m · 0ms
+[1m
+[05.8] Retiming timeline...[0m
+   total duration: [2mno change[0m
+[1m
+── Materialization complete in 9ms ──
+[0m
+
+stderr | tests/articulated-speech.test.ts > authored articulated speech through compile and materialize > entry refuses corrupt binding before routing, including with placeholder permission
+[1m
+── Materializing episode: fixture-agent-observation ──[0m
+
+stderr | tests/articulated-speech.test.ts > authored articulated speech through compile and materialize > materializes mixed input without losing ordinary voice edits, bound voices, or timeline order
+[1m
+── Materializing episode: fixture-agent-observation ──[0m
+
+stderr | tests/articulated-speech.test.ts > authored articulated speech through compile and materialize > materializes mixed input without losing ordinary voice edits, bound voices, or timeline order
+[1m
+[05.4] Narrating code via Nebius...[0m
+   0 code events · 0 cache hits · [2m0 API calls (all cached)[0m · 0ms
+[1m
+[05.5] Translating dialect via Nebius...[0m
+   1 voice events · 0 cache hits · [33m1 API calls[0m · 2ms
+[1m
+[05.65] Extracting video-overlay audio via ffmpeg...[0m
+   0 video events · 0 cache hits · [2m0 extracted[0m · 0ms
+[1m
+[05.6] Synthesizing via Rime...[0m
+   1 voice events · 0 on disk · 0 cache hits · [33m1 Rime calls[0m · 4ms
+[1m
+[05.7] Aligning via Speechmatics...[0m
+   1 voice events · 0 cache hits · [33m1 Speechmatics calls[0m · 1ms
+[2m   Biggest estimate drift: travel-01 +85.7%[0m
+[1m
+[05.8] Retiming timeline...[0m
+   total duration: [2mno change[0m
+[1m
+── Materialization complete in 14ms ──
+[0m
+
+ ✓ tests/articulated-speech.test.ts (14 tests) 1884ms
+
+ Test Files  35 passed (35)
+      Tests  240 passed (240)
+   Start at  14:05:36
+   Duration  3.81s (transform 8.65s, setup 0ms, collect 14.21s, tests 2.07s, environment 3ms, prepare 1.00s)
+
+
+> @sa/episode-visuals@0.0.0 pretest
+> sh src/vendor/ducktyper-visuals/check-vendor.sh
+
+check-vendor: 36 files match commit d85d895eb4f75c5efb8e0bc86910338f5cc90116
+
+> @sa/episode-visuals@0.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/episode-visuals
+
+ ✓ tests/unit/densityReport.test.ts (11 tests) 2ms
+ ✓ tests/unit/pacingReport.test.ts (6 tests) 1ms
+ ✓ tests/pointCloudDiagramLayout.test.ts (8 tests) 3ms
+ ✓ tests/unit/codePanelLayout.test.ts (13 tests) 2ms
+ ✓ tests/unit/codeBlockReveal.test.ts (11 tests) 2ms
+ ✓ tests/unit/resolveNotationBindings.test.ts (11 tests) 7ms
+ ✓ tests/unit/codeBlockLayout.test.ts (13 tests) 3ms
+ ✓ tests/unit/gridLint.test.ts (6 tests) 3ms
+ ✓ tests/unit/notationPanelGeometry.913.test.ts (1 test) 3ms
+stdout | tests/unit/notationReflow.test.ts > B. named-position golden table (real geometry) > ZZ prints the locked golden table
+
+=== GOLDEN SELECTION TABLE (real bands: mid=50%, floor=28%) ===
+  bottom-center  algorithm        → left-top
+  bottom-center  citation         → left-top
+  bottom-center  equationDisplay  → wide-top
+  bottom-center  equationInline   → left-top
+  bottom-center  glossary         → left-top
+  bottom-left    algorithm        → right-top
+  bottom-left    citation         → right-top
+  bottom-left    equationDisplay  → wide-top
+  bottom-left    equationInline   → right-top
+  bottom-left    glossary         → right-top
+  bottom-right   algorithm        → left-top
+  bottom-right   citation         → left-top
+  bottom-right   equationDisplay  → wide-top
+  bottom-right   equationInline   → left-top
+  bottom-right   glossary         → left-top
+  center         algorithm        → left-top
+  center         citation         → left-top
+  center         equationDisplay  → wide-top
+  center         equationInline   → left-top
+  center         glossary         → left-top
+  far-left       algorithm        → right-top
+  far-left       citation         → right-top
+  far-left       equationDisplay  → wide-top
+  far-left       equationInline   → right-top
+  far-left       glossary         → right-top
+  far-right      algorithm        → left-top
+  far-right      citation         → left-top
+  far-right      equationDisplay  → wide-top
+  far-right      equationInline   → left-top
+  far-right      glossary         → left-top
+  left           algorithm        → right-top
+  left           citation         → right-top
+  left           equationDisplay  → wide-top
+  left           equationInline   → right-top
+  left           glossary         → right-top
+  mid-center     algorithm        → left-top
+  mid-center     citation         → left-top
+  mid-center     equationDisplay  → wide-top
+  mid-center     equationInline   → left-top
+  mid-center     glossary         → left-top
+  mid-left       algorithm        → right-top
+  mid-left       citation         → right-top
+  mid-left       equationDisplay  → wide-top
+  mid-left       equationInline   → right-top
+  mid-left       glossary         → right-top
+  mid-right      algorithm        → left-top
+  mid-right      citation         → left-top
+  mid-right      equationDisplay  → wide-top
+  mid-right      equationInline   → left-top
+  mid-right      glossary         → left-top
+  right          algorithm        → left-top
+  right          citation         → left-top
+  right          equationDisplay  → wide-top
+  right          equationInline   → left-top
+  right          glossary         → left-top
+  top-center     algorithm        → left-mid
+  top-center     citation         → left-mid
+  top-center     equationDisplay  → wide-bottom
+  top-center     equationInline   → left-mid
+  top-center     glossary         → left-mid
+  top-left       algorithm        → right-top
+  top-left       citation         → right-top
+  top-left       equationDisplay  → wide-bottom
+  top-left       equationInline   → right-top
+  top-left       glossary         → right-mid
+  top-right      algorithm        → left-top
+  top-right      citation         → left-top
+  top-right      equationDisplay  → wide-bottom
+  top-right      equationInline   → left-top
+  top-right      glossary         → left-mid
+
+ ✓ tests/unit/notationReflow.test.ts (470 tests) 45ms
+ ✓ tests/unit/equationWideFit.test.ts (3 tests) 1ms
+ ✓ src/infographics/descriptiveChromeLayout.test.ts (5 tests) 1ms
+ ✓ src/shared/relationship.test.tsx (17 tests) 27ms
+
+ Test Files  13 passed (13)
+      Tests  575 passed (575)
+   Start at  14:05:41
+   Duration  467ms (transform 928ms, setup 0ms, collect 1.34s, tests 102ms, environment 1ms, prepare 427ms)
+
+
+> @sa/fonts@0.1.0 test
+> vitest run
+
+
+ RUN  v2.1.9 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/fonts
+
+ ✓ test/fontPackage.test.ts (10 tests) 16ms
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  14:05:42
+   Duration  188ms (transform 25ms, setup 0ms, collect 25ms, tests 16ms, environment 0ms, prepare 33ms)
+
+
+> @sa/hud-sm-shorts@0.0.0 test
+> vitest run
+
+
+ RUN  v3.2.4 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/hud-sm-shorts
+
+ ✓ tests/readingPage.test.ts (14 tests) 3ms
+ ✓ tests/shellGates.test.ts (6 tests) 2ms
+ ✓ tests/safeArea.test.ts (24 tests) 5ms
+ ✓ tests/captionReservation.test.ts (7 tests) 4ms
+ ✓ tests/narrationAttention.test.ts (4 tests) 5ms
+ ✓ tests/beatBudget.test.ts (20 tests) 5ms
+ ✓ tests/socialBelt.test.ts (12 tests) 23ms
+ ✓ tests/narrationTiming.test.ts (2 tests) 2ms
+ ✓ tests/bylinePortrait.test.ts (6 tests) 2ms
+ ✓ tests/articleTimeline.test.ts (5 tests) 2ms
+ ✓ tests/coverTiming.test.ts (13 tests) 2ms
+ ✓ tests/renderDiagnostic.test.mjs (3 tests) 2ms
+ ✓ tests/hudScale.test.ts (20 tests) 3ms
+ ✓ tests/render-props.test.ts (2 tests) 3ms
+ ✓ tests/authoring.test.ts (9 tests) 13ms
+ ✓ tests/brandDescriptorContract.test.ts (22 tests) 48ms
+ ✓ tests/footerLayout.test.ts (5 tests) 2ms
+ ✓ tests/coverFields.test.ts (12 tests) 2ms
+ ✓ tests/ducking.test.ts (3 tests) 2ms
+ ✓ tests/hudAuthoring.test.ts (1 test) 10ms
+ ✓ tests/sceneReservation.test.ts (4 tests) 1ms
+ ✓ tests/loudnessPolicy.test.ts (1 test) 1ms
+ ✓ tests/renderEntrypoint.test.ts (1 test) 2ms
+ ✓ tests/audioInvariant.test.ts (2 tests) 2ms
+ ✓ tests/socialQuality.test.ts (20 tests) 7ms
+ ✓ tests/quickTipContent.test.ts (3 tests) 14ms
+ ✓ tests/blurReplay.test.ts (4 tests) 64ms
+ ✓ src/brand/BrandCharacter.component.test.tsx (3 tests) 56ms
+ ✓ tests/templateRegistry.test.ts (2 tests) 5ms
+ ✓ tests/chiptuneBed.test.ts (4 tests) 4214ms
+   ✓ bakeHudChiptuneBed > bakes a real wav+mid bed for a given mood and duration  1876ms
+   ✓ bakeHudChiptuneBed > is content-addressed: identical inputs hit the cache on the second call  698ms
+   ✓ bakeHudChiptuneBed > resolves an undefined mood to chiptune's own default rather than throwing  615ms
+   ✓ bakeHudChiptuneBed > resolves a legacy vault mood (not a ChiptuneMood literal) via resolveChiptuneMood  1024ms
+
+ Test Files  30 passed (30)
+      Tests  234 passed (234)
+   Start at  14:05:42
+   Duration  4.73s (transform 3.02s, setup 0ms, collect 12.92s, tests 4.51s, environment 2ms, prepare 993ms)
+
+
+> @sa/image@0.0.0 test
+> vitest run
+
+
+ RUN  v3.2.4 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/image
+
+ ✓ src/observe/readingOrder.test.ts (13 tests) 28ms
+ ✓ src/observe/aaCompare.test.ts (14 tests) 29ms
+ ✓ src/renderer/EquationCard.test.tsx (14 tests) 13ms
+ ✓ src/renderer/capturedInputs.test.ts (11 tests) 65ms
+ ✓ src/renderer/comicMediaPlan.test.ts (14 tests) 110ms
+ ✓ src/observe/rasterMetrics.test.ts (16 tests) 18ms
+ ✓ src/observe/aggregateChecks.test.ts (14 tests) 6ms
+ ✓ src/observe/characterCrop.test.ts (9 tests) 16ms
+ ✓ src/observe/observeComicDeck.execution.test.ts (1 test) 39ms
+stdout | src/renderer/lateFontRaster.test.ts
+lateFontRaster: SKIPPED (needs the image bundle built and the vault fonts linked)
+
+ ✓ src/renderer/lateFontRaster.test.ts (3 tests | 1 skipped) 22ms
+ ↓ src/renderer/variableFaceInstance.test.ts (1 test | 1 skipped)
+ ✓ src/renderer/paintedNodes.test.ts (11 tests) 3ms
+ ✓ src/renderer/build-media-catalog.test.ts (1 test) 149ms
+ ✓ src/observe/observationProgress.test.ts (2 tests) 2ms
+ ↓ src/renderer/coverPaintedWithinPlan.test.ts (1 test | 1 skipped)
+ ↓ src/renderer/chromePaintedWithinPlaced.test.ts (3 tests | 3 skipped)
+ ✓ src/renderer/textLayoutHost.test.ts (3 tests) 192ms
+stdout | src/renderer/rigRimParity.test.ts > a composed rig figure's rim is the set's, on the raster (org#730 Am. 26 J2) > profrod/relaxed matches at several figure sizes and camera scales; the baked pose's did not
+profrod box 170px camera 1: set 5px, figure 5px, baked 0px
+
+stdout | src/renderer/rigRimParity.test.ts > a composed rig figure's rim is the set's, on the raster (org#730 Am. 26 J2) > profrod/relaxed matches at several figure sizes and camera scales; the baked pose's did not
+profrod box 170px camera 1.75: set 9px, figure 9px, baked 0px
+
+stdout | src/renderer/rigRimParity.test.ts > a composed rig figure's rim is the set's, on the raster (org#730 Am. 26 J2) > profrod/relaxed matches at several figure sizes and camera scales; the baked pose's did not
+profrod box 170px camera 3: set 15px, figure 15px, baked 2px
+
+stdout | src/renderer/rigRimParity.test.ts > a composed rig figure's rim is the set's, on the raster (org#730 Am. 26 J2) > profrod/relaxed matches at several figure sizes and camera scales; the baked pose's did not
+profrod box 288px camera 1: set 5px, figure 5px, baked 0px
+
+stdout | src/renderer/figureCoverageRaster.test.ts > a rig figure's painted geometry is its raster (org#730 Am. 27 K4.4) > profrod/presenting 😈 (material): painted exactly where Chromium paints, but at the edges
+profrod/presenting 😈 [horns, devil-tail (body)] material: 9604 samples, 3400 painted, 0 disagree off the edges
+
+stdout | src/renderer/rigRimParity.test.ts > a composed rig figure's rim is the set's, on the raster (org#730 Am. 26 J2) > profrod/relaxed matches at several figure sizes and camera scales; the baked pose's did not
+profrod box 288px camera 1.75: set 9px, figure 9px, baked 2px
+
+stdout | src/renderer/figureCoverageRaster.test.ts > a rig figure's painted geometry is its raster (org#730 Am. 27 K4.4) > profrod/presenting 😈 (ink): painted exactly where Chromium paints, but at the edges
+profrod/presenting 😈 [horns, devil-tail (body)] ink: 9604 samples, 2480 painted, 0 disagree off the edges
+
+ ✓ src/renderer/hudCoverAttribution.test.ts (5 tests) 5648ms
+   ✓ HUD PullQuote attribution fit > retains the actual paper quote, attribution and publisher in the centered square at 1080x1920  959ms
+   ✓ HUD PullQuote attribution fit > retains the actual paper quote, attribution and publisher in the centered square at 1080x1350  640ms
+   ✓ HUD PullQuote attribution fit > retains the actual paper quote, attribution and publisher in the centered square at 1080x1080  676ms
+   ✓ HUD PullQuote attribution fit > accepts short copy and refuses long attribution at 1080x1920  1382ms
+   ✓ HUD PullQuote attribution fit > accepts short copy and refuses long attribution at 1080x1080  1381ms
+stdout | src/renderer/rigRimParity.test.ts > a composed rig figure's rim is the set's, on the raster (org#730 Am. 26 J2) > profrod/relaxed matches at several figure sizes and camera scales; the baked pose's did not
+profrod box 288px camera 3: set 15px, figure 15px, baked 4px
+
+stdout | src/renderer/rigRimParity.test.ts > a composed rig figure's rim is the set's, on the raster (org#730 Am. 26 J2) > profrod/relaxed matches at several figure sizes and camera scales; the baked pose's did not
+profrod box 450px camera 1: set 5px, figure 5px, baked 2px
+
+stdout | src/renderer/rigRimParity.test.ts > a composed rig figure's rim is the set's, on the raster (org#730 Am. 26 J2) > profrod/relaxed matches at several figure sizes and camera scales; the baked pose's did not
+profrod box 450px camera 1.75: set 9px, figure 9px, baked 4px
+
+stdout | src/renderer/figureCoverageRaster.test.ts > a rig figure's painted geometry is its raster (org#730 Am. 27 K4.4) > profrod/relaxed 😇 (material): painted exactly where Chromium paints, but at the edges
+profrod/relaxed 😇 [halo-nimbus (back)] material: 9604 samples, 3131 painted, 0 disagree off the edges
+  without its back-layer signs: 350 missed
+
+stdout | src/renderer/figureCoverageRaster.test.ts > a rig figure's painted geometry is its raster (org#730 Am. 27 K4.4) > profrod/relaxed 😇 (ink): painted exactly where Chromium paints, but at the edges
+profrod/relaxed 😇 [halo-nimbus (back)] ink: 9604 samples, 2562 painted, 0 disagree off the edges
+  without its back-layer signs: 339 missed
+
+stdout | src/renderer/rigRimParity.test.ts > a composed rig figure's rim is the set's, on the raster (org#730 Am. 26 J2) > profrod/relaxed matches at several figure sizes and camera scales; the baked pose's did not
+profrod box 450px camera 3: set 15px, figure 15px, baked 6px
+
+stdout | src/renderer/rigRimParity.test.ts > a composed rig figure's rim is the set's, on the raster (org#730 Am. 26 J2) > mator/rest matches at several figure sizes and camera scales; the baked pose's did not
+mator box 170px camera 1: set 5px, figure 5px, baked 0px
+
+stdout | src/renderer/rigRimParity.test.ts > a composed rig figure's rim is the set's, on the raster (org#730 Am. 26 J2) > mator/rest matches at several figure sizes and camera scales; the baked pose's did not
+mator box 170px camera 1.75: set 9px, figure 8px, baked 1px
+
+stdout | src/renderer/rigRimParity.test.ts > a composed rig figure's rim is the set's, on the raster (org#730 Am. 26 J2) > mator/rest matches at several figure sizes and camera scales; the baked pose's did not
+mator box 170px camera 3: set 15px, figure 15px, baked 2px
+
+stdout | src/renderer/rigRimParity.test.ts > a composed rig figure's rim is the set's, on the raster (org#730 Am. 26 J2) > mator/rest matches at several figure sizes and camera scales; the baked pose's did not
+mator box 288px camera 1: set 5px, figure 5px, baked 1px
+
+stdout | src/renderer/rigRimParity.test.ts > a composed rig figure's rim is the set's, on the raster (org#730 Am. 26 J2) > mator/rest matches at several figure sizes and camera scales; the baked pose's did not
+mator box 288px camera 1.75: set 9px, figure 9px, baked 2px
+
+stdout | src/renderer/rigRimParity.test.ts > a composed rig figure's rim is the set's, on the raster (org#730 Am. 26 J2) > mator/rest matches at several figure sizes and camera scales; the baked pose's did not
+mator box 288px camera 3: set 15px, figure 15px, baked 3px
+
+stdout | src/renderer/rigRimParity.test.ts > a composed rig figure's rim is the set's, on the raster (org#730 Am. 26 J2) > mator/rest matches at several figure sizes and camera scales; the baked pose's did not
+mator box 450px camera 1: set 5px, figure 5px, baked 2px
+
+stdout | src/renderer/rigRimParity.test.ts > a composed rig figure's rim is the set's, on the raster (org#730 Am. 26 J2) > mator/rest matches at several figure sizes and camera scales; the baked pose's did not
+mator box 450px camera 1.75: set 9px, figure 9px, baked 3px
+
+stdout | src/renderer/rigRimParity.test.ts > a composed rig figure's rim is the set's, on the raster (org#730 Am. 26 J2) > mator/rest matches at several figure sizes and camera scales; the baked pose's did not
+mator box 450px camera 3: set 15px, figure 15px, baked 5px
+
+stdout | src/renderer/rigRimParity.test.ts > a composed rig figure's rim is the set's, on the raster (org#730 Am. 26 J2) > quackster/rest matches at several figure sizes and camera scales; the baked pose's did not
+quackster box 170px camera 1: set 5px, figure 5px, baked 1px
+
+stdout | src/renderer/rigRimParity.test.ts > a composed rig figure's rim is the set's, on the raster (org#730 Am. 26 J2) > quackster/rest matches at several figure sizes and camera scales; the baked pose's did not
+quackster box 170px camera 1.75: set 9px, figure 9px, baked 1px
+
+stdout | src/renderer/rigRimParity.test.ts > a composed rig figure's rim is the set's, on the raster (org#730 Am. 26 J2) > quackster/rest matches at several figure sizes and camera scales; the baked pose's did not
+quackster box 170px camera 3: set 15px, figure 15px, baked 2px
+
+stdout | src/renderer/rigRimParity.test.ts > a composed rig figure's rim is the set's, on the raster (org#730 Am. 26 J2) > quackster/rest matches at several figure sizes and camera scales; the baked pose's did not
+quackster box 288px camera 1: set 5px, figure 5px, baked 1px
+
+stdout | src/renderer/rigRimParity.test.ts > a composed rig figure's rim is the set's, on the raster (org#730 Am. 26 J2) > quackster/rest matches at several figure sizes and camera scales; the baked pose's did not
+quackster box 288px camera 1.75: set 9px, figure 9px, baked 1px
+
+stdout | src/renderer/rigRimParity.test.ts > a composed rig figure's rim is the set's, on the raster (org#730 Am. 26 J2) > quackster/rest matches at several figure sizes and camera scales; the baked pose's did not
+quackster box 288px camera 3: set 15px, figure 15px, baked 4px
+
+stdout | src/renderer/rigRimParity.test.ts > a composed rig figure's rim is the set's, on the raster (org#730 Am. 26 J2) > quackster/rest matches at several figure sizes and camera scales; the baked pose's did not
+quackster box 450px camera 1: set 5px, figure 5px, baked 2px
+
+stdout | src/renderer/figureCoverageRaster.test.ts > a rig figure's painted geometry is its raster (org#730 Am. 27 K4.4) > quackster/rest 😇 (material): painted exactly where Chromium paints, but at the edges
+quackster/rest 😇 [halo-nimbus (back)] material: 10395 samples, 4844 painted, 0 disagree off the edges
+  without its back-layer signs: 475 missed
+
+stdout | src/renderer/rigRimParity.test.ts > a composed rig figure's rim is the set's, on the raster (org#730 Am. 26 J2) > quackster/rest matches at several figure sizes and camera scales; the baked pose's did not
+quackster box 450px camera 1.75: set 9px, figure 9px, baked 2px
+
+stdout | src/renderer/figureCoverageRaster.test.ts > a rig figure's painted geometry is its raster (org#730 Am. 27 K4.4) > quackster/rest 😇 (ink): painted exactly where Chromium paints, but at the edges
+quackster/rest 😇 [halo-nimbus (back)] ink: 10395 samples, 3853 painted, 0 disagree off the edges
+  without its back-layer signs: 484 missed
+
+stdout | src/renderer/rigRimParity.test.ts > a composed rig figure's rim is the set's, on the raster (org#730 Am. 26 J2) > quackster/rest matches at several figure sizes and camera scales; the baked pose's did not
+quackster box 450px camera 3: set 15px, figure 15px, baked 6px
+
+ ✓ src/renderer/rigRimParity.test.ts (3 tests) 50912ms
+   ✓ a composed rig figure's rim is the set's, on the raster (org#730 Am. 26 J2) > profrod/relaxed matches at several figure sizes and camera scales; the baked pose's did not  12305ms
+   ✓ a composed rig figure's rim is the set's, on the raster (org#730 Am. 26 J2) > mator/rest matches at several figure sizes and camera scales; the baked pose's did not  18370ms
+   ✓ a composed rig figure's rim is the set's, on the raster (org#730 Am. 26 J2) > quackster/rest matches at several figure sizes and camera scales; the baked pose's did not  20237ms
+stdout | src/renderer/figureCoverageRaster.test.ts > a rig figure's painted geometry is its raster (org#730 Am. 27 K4.4) > mator/gesture-left 😇 (material): painted exactly where Chromium paints, but at the edges
+mator/gesture-left 😇 [halo-nimbus-projected, dome-glow] material: 10692 samples, 5204 painted, 0 disagree off the edges
+
+stdout | src/renderer/figureCoverageRaster.test.ts > a rig figure's painted geometry is its raster (org#730 Am. 27 K4.4) > mator/gesture-left 😇 (ink): painted exactly where Chromium paints, but at the edges
+mator/gesture-left 😇 [halo-nimbus-projected, dome-glow] ink: 10692 samples, 4225 painted, 0 disagree off the edges
+
+ ✓ src/renderer/figureCoverageRaster.test.ts (8 tests) 58478ms
+   ✓ a rig figure's painted geometry is its raster (org#730 Am. 27 K4.4) > profrod/presenting 😈 (material): painted exactly where Chromium paints, but at the edges  3816ms
+   ✓ a rig figure's painted geometry is its raster (org#730 Am. 27 K4.4) > profrod/presenting 😈 (ink): painted exactly where Chromium paints, but at the edges  340ms
+   ✓ a rig figure's painted geometry is its raster (org#730 Am. 27 K4.4) > profrod/relaxed 😇 (material): painted exactly where Chromium paints, but at the edges  5207ms
+   ✓ a rig figure's painted geometry is its raster (org#730 Am. 27 K4.4) > profrod/relaxed 😇 (ink): painted exactly where Chromium paints, but at the edges  605ms
+   ✓ a rig figure's painted geometry is its raster (org#730 Am. 27 K4.4) > quackster/rest 😇 (material): painted exactly where Chromium paints, but at the edges  32845ms
+   ✓ a rig figure's painted geometry is its raster (org#730 Am. 27 K4.4) > quackster/rest 😇 (ink): painted exactly where Chromium paints, but at the edges  1710ms
+   ✓ a rig figure's painted geometry is its raster (org#730 Am. 27 K4.4) > mator/gesture-left 😇 (material): painted exactly where Chromium paints, but at the edges  13092ms
+   ✓ a rig figure's painted geometry is its raster (org#730 Am. 27 K4.4) > mator/gesture-left 😇 (ink): painted exactly where Chromium paints, but at the edges  861ms
+
+ Test Files  17 passed | 3 skipped (20)
+      Tests  141 passed | 6 skipped (147)
+   Start at  14:05:47
+   Duration  59.42s (transform 1.65s, setup 0ms, collect 4.76s, tests 115.73s, environment 2ms, prepare 718ms)
+
+
+> @sa/intent@0.1.0 test
+> vitest run
+
+
+ RUN  v2.1.9 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/intent
+
+ ✓ test/tags.test.ts (5 tests) 1ms
+ ✓ test/conventions.test.ts (5 tests) 1ms
+ ✓ test/enums.test.ts (8 tests) 2ms
+ ✓ test/parse.test.ts (8 tests) 2ms
+ ✓ test/validate.test.ts (4 tests) 2ms
+ ✓ test/serialize.test.ts (4 tests) 2ms
+
+ Test Files  6 passed (6)
+      Tests  34 passed (34)
+   Start at  14:06:47
+   Duration  792ms (transform 3.59s, setup 0ms, collect 3.67s, tests 11ms, environment 1ms, prepare 209ms)
+
+
+> @sa/lint-moments@0.1.0 test
+> echo '@sa/lint-moments: aliased to @sa/content-lint'
+
+@sa/lint-moments: aliased to @sa/content-lint
+
+> @sa/llm@0.1.0 test
+> vitest run
+
+
+ RUN  v2.1.9 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/llm
+
+ ✓ test/fake.test.ts (4 tests) 2ms
+ ✓ test/fence.test.ts (3 tests) 1ms
+ ✓ test/ollama.test.ts (2 tests) 3ms
+ ✓ test/fallback.test.ts (5 tests) 4ms
+ ✓ test/nebius.test.ts (9 tests) 5ms
+
+ Test Files  5 passed (5)
+      Tests  23 passed (23)
+   Start at  14:06:48
+   Duration  850ms (transform 3.23s, setup 0ms, collect 3.31s, tests 16ms, environment 0ms, prepare 196ms)
+
+
+> @sa/motion@0.1.0 test
+> vitest run
+
+
+ RUN  v2.1.9 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/motion
+
+ ✓ tests/presets.test.ts (6 tests) 2ms
+ ✓ tests/anticipation.test.ts (14 tests) 10ms
+ ✓ tests/cache.test.ts (6 tests) 2ms
+ ✓ tests/clamp.test.ts (14 tests) 11ms
+ ✓ tests/channels.test.ts (8 tests) 7ms
+ ✓ tests/bake.test.ts (15 tests) 18ms
+ ✓ tests/rng.test.ts (8 tests) 73ms
+ ✓ tests/matern.test.ts (5 tests) 234ms
+
+ Test Files  8 passed (8)
+      Tests  76 passed (76)
+   Start at  14:06:49
+   Duration  1.02s (transform 4.82s, setup 0ms, collect 4.96s, tests 358ms, environment 1ms, prepare 305ms)
+
+
+> @sa/music@0.1.0 test
+> vitest run
+
+
+ RUN  v1.6.1 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/music
+
+ ✓ src/sidecar.test.ts  (11 tests) 4ms
+ ✓ src/index.test.ts  (18 tests) 9ms
+
+ Test Files  2 passed (2)
+      Tests  29 passed (29)
+   Start at  14:06:51
+   Duration  174ms (transform 50ms, setup 0ms, collect 90ms, tests 13ms, environment 0ms, prepare 90ms)
+
+
+> @sa/narrative-author@0.1.0 pretest
+> npm run typecheck
+
+
+> @sa/narrative-author@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/narrative-author@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.6 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/narrative-author
+
+ ✓ test/hud-author-smoke.test.ts (19 tests) 4ms
+ ✓ test/notation-speech.test.ts (34 tests) 3ms
+ ✓ test/hud-eval.test.ts (14 tests) 10ms
+ ✓ test/emit-labels.test.ts (12 tests) 6ms
+ ✓ test/ledger.test.ts (17 tests) 8ms
+ ✓ test/emphasis-review.test.ts (10 tests) 6ms
+ ✓ test/register-closure.guard.test.ts (6 tests) 2ms
+ ✓ test/emphasis-review-shell.test.ts (11 tests) 9ms
+ ✓ test/suggest.test.ts (19 tests) 12ms
+ ✓ test/brief-to-comic-slides.test.ts (21 tests) 16ms
+ ✓ test/staging-defaults.test.ts (13 tests) 4ms
+ ✓ test/trust-query.test.ts (7 tests) 9ms
+ ✓ test/hud-suggest.test.ts (8 tests) 10ms
+ ✓ test/suggestion-provider.test.ts (16 tests) 9ms
+ ✓ test/emit.test.ts (6 tests) 24ms
+ ✓ test/story-integration.test.ts (6 tests) 3ms
+ ✓ test/generate-episode.test.ts (5 tests) 22ms
+ ✓ test/generate-from-brief.test.ts (3 tests) 20ms
+ ✓ test/notation.test.ts (7 tests) 3ms
+ ✓ test/brief-to-episode.test.ts (10 tests) 31ms
+ ✓ test/rederive.test.ts (7 tests) 26ms
+ ✓ test/read-labels.test.ts (7 tests) 3ms
+ ✓ test/segment.test.ts (6 tests) 3ms
+ ✓ test/registers-of-repo.test.ts (5 tests) 8ms
+ ✓ test/emphasis-review-guard.test.ts (4 tests) 2ms
+ ✓ test/stage.test.ts (4 tests) 2ms
+ ✓ test/review-cli.test.ts (5 tests) 2ms
+ ✓ test/generate-cli.test.ts (2 tests) 1ms
+
+ Test Files  28 passed (28)
+      Tests  284 passed (284)
+   Start at  14:06:52
+   Duration  1.04s (transform 1.25s, setup 0ms, collect 4.16s, tests 258ms, environment 2ms, prepare 1.25s)
+
+
+> @sa/office-hours-scenes@0.0.0 test
+> vitest run
+
+🎨 brand            → zero-employee [default] (../../brands/zero-employee/zero-employee.brand.yaml)
+🎨 brand            → zero-employee [default] (../../brands/zero-employee/zero-employee.brand.yaml)
+
+ RUN  v3.2.4 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/office-hours-scenes
+
+ ↓ tests/visual-regression/scenes.test.ts (11 tests | 11 skipped)
+
+ Test Files  1 skipped (1)
+      Tests  11 skipped (11)
+   Start at  14:06:54
+   Duration  1.15s (transform 595ms, setup 0ms, collect 1.03s, tests 0ms, environment 0ms, prepare 34ms)
+
+
+> @sa/prefs@0.0.0 test
+> vitest run
+
+
+ RUN  v3.2.4 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/prefs
+
+ ✓ tests/linalg.test.ts (7 tests) 2ms
+ ✓ tests/kernel.test.ts (11 tests) 3ms
+ ✓ tests/probit.test.ts (13 tests) 3ms
+stdout | tests/gp.test.ts > PreferenceGP synthetic recovery (RULING-304 s6, binding) > recovers a known utility function's RANKING from 100 synthetic pairwise comparisons, rank correlation > 0.8 on held-out points
+[gp.test.ts] synthetic recovery: Pearson r=0.8725, Spearman rho=0.8821 (n_train=25, n_obs=100, n_heldout=36)
+
+stdout | tests/gp.test.ts > PreferenceGP uncertainty ordering (RULING-304 s6, binding) > has LOWER variance at observed (trained-on) points than at far-away/untrained points
+[gp.test.ts] uncertainty ordering: meanObservedVariance=0.9929, meanFarVariance=1.0000
+
+ ✓ tests/gp.test.ts (5 tests) 13ms
+
+ Test Files  4 passed (4)
+      Tests  36 passed (36)
+   Start at  14:06:55
+   Duration  206ms (transform 80ms, setup 0ms, collect 122ms, tests 21ms, environment 0ms, prepare 107ms)
+
+
+> @sa/quality-scorecard@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/quality-scorecard
+
+ ✓ test/qualityScorecard.test.ts (9 tests) 17ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  14:06:55
+   Duration  223ms (transform 37ms, setup 0ms, collect 41ms, tests 17ms, environment 0ms, prepare 37ms)
+
+
+> @sa/render-cli@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.4 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/render-cli
+
+ ✓ src/moving-support.test.mjs (15 tests) 5ms
+ ✓ src/media-paths.snapshot.test.mjs (59 tests) 15ms
+ ✓ src/render-failure.test.mjs (2 tests) 5ms
+ ✓ src/output-root.test.mjs (9 tests) 46ms
+ ✓ src/driver-ledger.test.mjs (6 tests) 54ms
+ ✓ src/public-view-reuse.test.mjs (10 tests) 89ms
+ ✓ src/remotion-browser.test.mjs (4 tests) 10ms
+ ✓ src/baked-cover.test.mjs (4 tests) 4ms
+▶ QuickTip-916 — QuickTip-916
+   ⏳ Webpack bundling (first run may take 30–60s — this is normal)
+
+HUD_SCENE_TEXT_NO_FIT 9x16: original failure
+▶ QuickTip-916 — QuickTip-916
+   ⏳ Webpack bundling (first run may take 30–60s — this is normal)
+
+
+✓ QuickTip-916 done in 0.0s — 0.0 MB → ../../../../../../../../../tmp/hud-render-log-07I6LX/video.mp4
+
+────────────────────────────────────────────────────────────
+✅ 1 render complete in 0.0s
+
+       0.0 MB      0.0s  video.mp4
+
+ ✓ src/render-loop-log.test.mjs (2 tests) 5ms
+ ✓ src/performance-inspection.test.mjs (4 tests) 3ms
+ ✓ src/performance-violation-frames.test.mjs (4 tests) 2ms
+ ✓ src/cover-artifact-path.test.mjs (7 tests) 2ms
+ ✓ src/observation-packet.test.mjs (1 test) 332ms
+   ✓ builds a whole packet from bound media and trace before selecting measured failure frames  331ms
+ ✓ src/render-loop.test.mjs (3 tests) 3ms
+ ✓ src/episode-render-artifact-contract.test.mjs (2 tests) 3ms
+ ✓ src/select-daily-post.test.mjs (3 tests) 1ms
+ ✓ src/remotion-runtime.test.mjs (7 tests) 3ms
+ ✓ src/observation-frames.test.mjs (2 tests) 339ms
+   ✓ preserves exact sparse decoded pixels and their movie-frame filenames without duplicate frames  301ms
+ ✓ src/observation-media.test.mjs (1 test) 161ms
+ ✓ src/observation.test.mjs (11 tests) 967ms
+   ✓ reports the exact gap in a 359/360 trace  737ms
+stderr | src/performance-contracts.test.mjs
+[1m
+── Materializing episode: fixture-coordinated-performance ──[0m
+
+stderr | src/performance-contracts.test.mjs
+[1m
+[05.4] Narrating code via Nebius...[0m
+   0 code events · 0 cache hits · [2m0 API calls (all cached)[0m · 0ms
+[1m
+[05.5] Translating dialect via Nebius...[0m
+   0 voice events · 0 cache hits · [2m0 API calls (all cached)[0m · 0ms
+[1m
+[05.65] Extracting video-overlay audio via ffmpeg...[0m
+   0 video events · 0 cache hits · [2m0 extracted[0m · 0ms
+[1m
+[05.6] Synthesizing via Rime...[0m
+   0 voice events · 0 on disk · 0 cache hits · [2m0 Rime calls (all cached)[0m · 0ms
+[1m
+[05.7] Aligning via Speechmatics...[0m
+   0 voice events · 0 cache hits · [2m0 Speechmatics calls (all cached)[0m · 0ms
+[1m
+[05.8] Retiming timeline...[0m
+   total duration: [2mno change[0m
+[1m
+── Materialization complete in 16ms ──
+[0m
+
+stderr | src/walking-contact.test.mjs
+[1m
+── Materializing episode: fixture-walking-contact ──[0m
+
+stderr | src/walking-contact.test.mjs
+[1m
+[05.4] Narrating code via Nebius...[0m
+   0 code events · 0 cache hits · [2m0 API calls (all cached)[0m · 0ms
+[1m
+[05.5] Translating dialect via Nebius...[0m
+   0 voice events · 0 cache hits · [2m0 API calls (all cached)[0m · 0ms
+[1m
+[05.65] Extracting video-overlay audio via ffmpeg...[0m
+   0 video events · 0 cache hits · [2m0 extracted[0m · 1ms
+[1m
+[05.6] Synthesizing via Rime...[0m
+   0 voice events · 0 on disk · 0 cache hits · [2m0 Rime calls (all cached)[0m · 0ms
+[1m
+[05.7] Aligning via Speechmatics...[0m
+   0 voice events · 0 cache hits · [2m0 Speechmatics calls (all cached)[0m · 0ms
+[1m
+[05.8] Retiming timeline...[0m
+   total duration: [2mno change[0m
+[1m
+── Materialization complete in 16ms ──
+[0m
+
+stderr | src/moving-support-fixture.test.mjs
+[1m
+── Materializing episode: fixture-moving-support ──[0m
+
+stderr | src/moving-support-fixture.test.mjs
+[1m
+[05.4] Narrating code via Nebius...[0m
+   0 code events · 0 cache hits · [2m0 API calls (all cached)[0m · 0ms
+[1m
+[05.5] Translating dialect via Nebius...[0m
+   0 voice events · 0 cache hits · [2m0 API calls (all cached)[0m · 0ms
+[1m
+[05.65] Extracting video-overlay audio via ffmpeg...[0m
+   0 video events · 0 cache hits · [2m0 extracted[0m · 0ms
+[1m
+[05.6] Synthesizing via Rime...[0m
+   0 voice events · 0 on disk · 0 cache hits · [2m0 Rime calls (all cached)[0m · 0ms
+[1m
+[05.7] Aligning via Speechmatics...[0m
+   0 voice events · 0 cache hits · [2m0 Speechmatics calls (all cached)[0m · 1ms
+[1m
+[05.8] Retiming timeline...[0m
+   total duration: [2mno change[0m
+[1m
+── Materialization complete in 19ms ──
+[0m
+
+ ✓ src/walking-contact.test.mjs (4 tests) 606ms
+ ✓ src/moving-support-fixture.test.mjs (11 tests) 774ms
+ ✓ src/performance-contracts.test.mjs (25 tests) 878ms
+
+ Test Files  23 passed (23)
+      Tests  196 passed (196)
+   Start at  14:06:56
+   Duration  2.36s (transform 995ms, setup 0ms, collect 4.83s, tests 4.31s, environment 2ms, prepare 763ms)
+
+
+> @sa/render-diagnostics@0.1.0 test
+> vitest run
+
+
+ RUN  v2.1.9 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/render-diagnostics
+
+ ✓ test/sampler.test.ts (7 tests) 2ms
+ ✓ test/differ.test.ts (10 tests) 2ms
+ ✓ test/report.test.ts (13 tests) 10ms
+ ✓ test/checks.test.ts (21 tests) 3ms
+ ✓ test/frame-hash.test.ts (8 tests) 3ms
+ ✓ test/probe.test.ts (9 tests) 1ms
+ ✓ test/cli.test.ts (7 tests) 2ms
+ ✓ test/pipeline-c.test.ts (9 tests) 13ms
+
+ Test Files  8 passed (8)
+      Tests  84 passed (84)
+   Start at  14:06:59
+   Duration  1.21s (transform 349ms, setup 0ms, collect 4.38s, tests 36ms, environment 2ms, prepare 303ms)
+
+
+> @sa/render-remotion@0.0.0 test
+> vitest run
+
+
+ RUN  v3.2.4 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/render-remotion
+
+ ✓ src/blinkVariant.test.ts (3 tests) 1ms
+ ✓ src/audioPath.test.ts (7 tests) 1ms
+ ✓ src/musicDucking.test.ts (5 tests) 2ms
+ ✓ src/variantGuards.test.ts (9 tests) 2ms
+ ✓ src/RemotionCharacters.variant.test.tsx (2 tests) 5ms
+
+ Test Files  5 passed (5)
+      Tests  26 passed (26)
+   Start at  14:07:01
+   Duration  297ms (transform 170ms, setup 0ms, collect 293ms, tests 11ms, environment 0ms, prepare 137ms)
+
+
+> @sa/rigging@0.1.0 test
+> vitest run
+
+
+ RUN  v2.1.9 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/rigging
+
+ ✓ tests/native-contour-regions.test.ts (34 tests) 63ms
+ ✓ tests/native-character.test.ts (14 tests) 93ms
+ ✓ tests/native-character-track.test.ts (25 tests) 177ms
+ ✓ tests/morph.test.ts (17 tests) 20ms
+ ✓ tests/conformance.test.ts (21 tests) 31ms
+ ✓ tests/native-walk.test.ts (18 tests) 279ms
+ ✓ tests/native-contour-math.test.ts (7 tests) 11ms
+ ✓ tests/paper.test.ts (18 tests) 119ms
+ ✓ tests/native-cardboard.test.ts (8 tests) 154ms
+ ✓ tests/paper-appearance.test.ts (12 tests) 85ms
+ ✓ tests/native-vector.test.ts (15 tests) 17ms
+ ✓ tests/native-walk-contour.test.ts (7 tests) 297ms
+ ✓ tests/ik.test.ts (9 tests) 16ms
+ ✓ tests/prepare.test.ts (2 tests) 115ms
+ ✓ tests/partition.test.ts (4 tests) 3ms
+ ✓ src/surface-contact.test.ts (5 tests) 6ms
+ ✓ tests/acting-contracts.test.ts (6 tests) 4ms
+ ✓ tests/native-contour-v1-compatibility.test.ts (3 tests) 24ms
+ ✓ tests/contract.test.ts (10 tests) 14ms
+ ✓ tests/prepared-consumer.test.ts (23 tests) 827ms
+ ✓ tests/assets.test.ts (1 test) 11ms
+ ✓ tests/standing-cast.test.ts (7 tests) 666ms
+ ✓ tests/build.test.ts (8 tests) 352ms
+   ✓ actual render/evaluate/materialize data flow > renders the resolved pixels, hashes all products, and refuses tampering/reuse 346ms
+ ✓ tests/selection.test.ts (4 tests) 814ms
+   ✓ immutable candidate selection > pins scope and source, keeps history, and refuses a losing concurrent writer 683ms
+ ✓ tests/native-walk-track.test.ts (31 tests) 1527ms
+   ✓ frozen native walk tracks > pairs geometry and moving anchors through contact/cycle boundaries, left=false 342ms
+   ✓ frozen native walk tracks > pairs geometry and moving anchors through contact/cycle boundaries, left=true 351ms
+ ✓ tests/review-regressions.test.ts (9 tests) 1294ms
+   ✓ independent review counterexamples > fails actual delivery clipping even when the authored viewport is larger, and refuses selection 437ms
+   ✓ independent review counterexamples > protects target definitions across selection while retaining authorized timing changes 668ms
+ ✓ tests/native-contour-geometry.test.ts (30 tests) 2803ms
+   ✓ retains the existing cardboard output refusal for 3600 joined frames 2758ms
+
+ Test Files  27 passed (27)
+      Tests  348 passed (348)
+   Start at  14:07:01
+   Duration  3.68s (transform 7.32s, setup 0ms, collect 10.59s, tests 9.82s, environment 2ms, prepare 884ms)
+
+
+> @sa/rigging-review@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.4 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/rigging-review
+
+ ✓ tests/workspace.test.ts (16 tests) 910ms
+
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+   Start at  14:07:05
+   Duration  1.31s (transform 178ms, setup 0ms, collect 261ms, tests 910ms, environment 0ms, prepare 27ms)
+
+
+> @sa/run-contract@0.1.0 test
+> vitest run
+
+
+ RUN  v2.1.9 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/run-contract
+
+ ✓ test/release.test.ts (13 tests) 2ms
+ ✓ test/memory.test.ts (12 tests) 8ms
+ ✓ test/promotion.test.ts (12 tests) 2ms
+ ✓ test/kernel.test.ts (17 tests) 4ms
+ ✓ test/hudVisualModeCatalog.test.ts (9 tests) 4ms
+ ✓ test/episodeKernel.test.ts (14 tests) 14ms
+ ✓ test/autonomous.test.ts (93 tests) 188ms
+ ✓ test/comicSlideReceipt.test.ts (24 tests) 175ms
+
+ Test Files  8 passed (8)
+      Tests  194 passed (194)
+   Start at  14:07:07
+   Duration  464ms (transform 283ms, setup 0ms, collect 833ms, tests 398ms, environment 1ms, prepare 316ms)
+
+
+> @sa/sa-agents@0.0.0 test
+> vitest run --passWithNoTests
+
+
+ RUN  v2.1.9 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/sa-agents
+
+include: **/*.{test,spec}.?(c|m)[jt]s?(x)
+exclude:  **/node_modules/**, **/dist/**, **/cypress/**, **/.{idea,git,cache,output,temp}/**, **/{karma,rollup,webpack,vite,vitest,jest,ava,babel,nyc,cypress,tsup,build,eslint,prettier}.config.*
+No test files found, exiting with code 0
+
+
+> @sa/screenwriter@0.1.0 pretest
+> npm run typecheck
+
+
+> @sa/screenwriter@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @sa/screenwriter@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/screenwriter
+
+ ✓ tests/checks.test.ts (11 tests) 3ms
+ ✓ tests/contracts.test.ts (2 tests) 7ms
+ ✓ tests/citation-gate.test.ts (7 tests) 2ms
+ ✓ tests/catalog.test.ts (17 tests) 97ms
+ ✓ tests/arc-map.test.ts (3 tests) 35ms
+ ✓ tests/compile.test.ts (5 tests) 61ms
+ ✓ tests/fixture-showcase.test.ts (6 tests) 64ms
+ ✓ tests/allocation-repair.test.ts (3 tests) 2ms
+ ✓ tests/scene-decision.test.ts (4 tests) 2ms
+ ✓ tests/comic-background-contract.test.ts (4 tests) 122ms
+ ✓ tests/comic-revision.test.ts (10 tests) 268ms
+ ✓ tests/comic-author.test.ts (27 tests) 456ms
+ ✓ tests/review-evidence.test.ts (20 tests) 553ms
+ ✓ tests/story-author.test.ts (78 tests) 1281ms
+
+ Test Files  14 passed (14)
+      Tests  197 passed (197)
+   Start at  14:07:10
+   Duration  1.98s (transform 935ms, setup 0ms, collect 4.17s, tests 2.95s, environment 1ms, prepare 478ms)
+
+
+> @sa/sfx@0.1.0 test
+> vitest run
+
+
+ RUN  v1.6.1 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/sfx
+
+ ✓ src/index.test.ts  (20 tests) 6ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  14:07:12
+   Duration  728ms (transform 597ms, setup 0ms, collect 609ms, tests 6ms, environment 0ms, prepare 46ms)
+
+
+> @sa/studio@0.4.0 test
+> vitest run
+
+
+ RUN  v3.2.4 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/studio
+
+ ❯ tests/unit/postiz-watcher.test.ts (26 tests | 1 failed) 22310ms
+   ✓ PostizWatcher — one-shot reconciliation without file notifications > coalesces duplicate revision outcomes but revalidates completeness and real re-drops  750ms
+   ✓ PostizWatcher — one-shot reconciliation without file notifications > 'ready' reconciles 'valid' through validation 126ms
+   ✓ PostizWatcher — one-shot reconciliation without file notifications > 'ready' reconciles 'missing-video' through validation 63ms
+   ✓ PostizWatcher — one-shot reconciliation without file notifications > 'ready' reconciles 'malformed' through validation 65ms
+   ✓ PostizWatcher — one-shot reconciliation without file notifications > 'addDir' reconciles 'valid' through validation 127ms
+   ✓ PostizWatcher — one-shot reconciliation without file notifications > 'addDir' reconciles 'missing-video' through validation 64ms
+   ✓ PostizWatcher — one-shot reconciliation without file notifications > 'addDir' reconciles 'malformed' through validation 65ms
+   ✓ PostizWatcher — happy path > emits 'ready' with the folder + validated manifest once a complete drop settles 223ms
+   ✓ PostizWatcher — initial scan > still validates manifests present before watching starts 266ms
+   ✓ PostizWatcher — broken drop (Master 4.d) > emits 'error' naming the missing file when the manifest enumerates an absent video 219ms
+   ✓ PostizWatcher — malformed manifest (fail-closed) > emits 'error' for an unknown manifestVersion, never 'ready' 211ms
+   ✓ PostizWatcher — ASK1 rider: manifest write-stability > waits for the manifest to stop changing before treating it as ready (does not read a half-written manifest)  398ms
+   × PostizWatcher — independent folders > a broken drop in one folder does not block or affect a good drop in another 17249ms
+     → postiz watcher: no 'ready' event within 15000ms (ready)
+   ✓ PostizWatcher — same-path replacement and re-drop > revalidates atomic replacements, invalidates removal, and accepts a complete re-drop  2470ms
+   ✓ native callback deadline remains bounded > 'complete-drop' rejects its backend outcome after15s 2ms
+   ✓ native callback deadline remains bounded > 'missing-file' rejects its backend outcome after15s 1ms
+   ✓ native callback deadline remains bounded > 'malformed-version' rejects its backend outcome after15s 1ms
+   ✓ native callback deadline remains bounded > 'write-stability' rejects its backend outcome after15s 1ms
+   ✓ native callback deadline remains bounded > 'independent-good-folder' rejects its backend outcome after15s 1ms
+   ✓ native callback deadline remains bounded > 'independent-broken-folder' rejects its backend outcome after15s 1ms
+   ✓ native callback deadline remains bounded > 'initial-manifest' rejects its backend outcome after15s 1ms
+   ✓ native callback deadline remains bounded > 'atomic-invalid-replacement' rejects its backend outcome after15s 1ms
+   ✓ native callback deadline remains bounded > 'atomic-valid-replacement' rejects its backend outcome after15s 1ms
+   ✓ native callback deadline remains bounded > 'manifest-unlink' rejects its backend outcome after15s 1ms
+   ✓ native callback deadline remains bounded > 'manifest-recreation' rejects its backend outcome after15s 1ms
+   ✓ native callback deadline remains bounded > 'quick-unlink-readd' rejects its backend outcome after15s 1ms
+ ✓ tests/unit/character-loader.test.ts (14 tests) 22ms
+ ✓ tests/unit/watcher.test.ts (5 tests) 1493ms
+   ✓ MomentWatcher — file removal and re-creation > reports removed logical units and observes the re-created target  1026ms
+ ✓ tests/unit/cache-key-and-cache.test.ts (20 tests) 11ms
+ ✓ tests/unit/audio-read-through.cli.test.ts (4 tests) 780ms
+ ✓ tests/unit/postiz-scheduler.test.ts (7 tests) 5ms
+ ✓ tests/unit/postiz-completeness.test.ts (10 tests) 228ms
+ ✓ tests/unit/postiz-manifest.test.ts (16 tests) 2ms
+ ✓ tests/unit/postiz-idempotency.test.ts (7 tests) 7ms
+ ✓ tests/unit/voice-loader.test.ts (8 tests) 15ms
+ ✓ tests/unit/prosody-markup.test.ts (11 tests) 0ms
+ ✓ tests/unit/audio-read-through.test.ts (2 tests) 3ms
+ ✓ tests/unit/distribution-buffer.test.ts (2 tests) 2ms
+ ✓ tests/unit/distribution-media.test.ts (1 test) 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/postiz-watcher.test.ts > PostizWatcher — independent folders > a broken drop in one folder does not block or affect a good drop in another
+Error: postiz watcher: no 'ready' event within 15000ms (ready)
+ ❯ Timeout._onTimeout tests/unit/postiz-watcher.test.ts:179:9
+    177|     const timer = setTimeout(() => {
+    178|       reject(
+    179|         new Error(
+       |         ^
+    180|           `postiz watcher: no '${event}' event within ${timeoutMs}ms (…
+    181|         ),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 13 passed (14)
+      Tests  1 failed | 132 passed (133)
+   Start at  14:07:13
+   Duration  25.35s (transform 126ms, setup 0ms, collect 353ms, tests 24.88s, environment 0ms, prepare 27ms)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/studio
+npm error workspace @sa/studio@0.4.0
+npm error location /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/studio
+npm error command failed
+npm error command sh -c vitest run
+
+
+> @sa/voice@0.0.0 test
+> vitest run
+
+
+ RUN  v3.2.4 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/voice
+
+ ✓ src/adapters/tts-rime.resolve.test.ts (4 tests) 2ms
+ ✓ src/catalog/rime-catalog.test.ts (3 tests) 9ms
+ ✓ src/adapters/neutts-signal.test.ts (3 tests) 17ms
+ ✓ src/adapters/tts-neutts.test.ts (11 tests) 11ms
+
+ Test Files  4 passed (4)
+      Tests  21 passed (21)
+   Start at  14:07:39
+   Duration  297ms (transform 103ms, setup 0ms, collect 171ms, tests 39ms, environment 0ms, prepare 147ms)
+
+
+> @ducktyper/zeo-creator-adapter@0.1.0 test
+> vitest run
+
+
+ RUN  v2.1.9 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/ducktyper-native-visual-repair/packages/zeo-creator-adapter
+
+ ✓ test/creator-pin.test.ts (3 tests) 58ms
+ ✓ test/adapter.test.ts (23 tests) 187ms
+
+ Test Files  2 passed (2)
+      Tests  26 passed (26)
+   Start at  14:07:40
+   Duration  491ms (transform 70ms, setup 0ms, collect 197ms, tests 244ms, environment 0ms, prepare 74ms)
+
+make[2]: *** [verify-ci] Error 1
+make[1]: *** [verify] Error 2
+[host-lock] released by verify pid=61933 result=exit:2 held=9m load=7.19/8.41/6.38 cores=12
+verify: command exited 2
+make: *** [verify] Error 2

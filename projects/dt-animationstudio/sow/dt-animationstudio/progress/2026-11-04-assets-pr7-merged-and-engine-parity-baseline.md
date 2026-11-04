@@ -43,3 +43,6 @@ Runtime found the installed one-call receipt invariant; Architect authorized one
 
 
 2026-11-04T13:05Z current checkpoint: [SOW14 — WallPanel repair merged, canonicalv11 consumer and assets continuation](../dt-animationstudio-SOW-14-wallpanel-merged-v11-consumer-and-assets-continuation.md). Engine PR362 merged86b15ea4 with qualifiedtree698e7669; canonicalv11 all18 world/cast preflightPASS; sole Comic actual render handoff sent. Actual raster/phone/reference acceptance remains pending. Prior snapshots and held return findings retained.
+
+
+2026-11-04T14:38Z current execution: [SOW15](../dt-animationstudio-SOW-15-r103-mobile-full-figure-repair.md) carries actualR3 visual findings, clean mobile/ó candidate8a68, six/eight exact48px measurement and preserved171 baseline failure/native traces. Merged362 and actual8PNGconsumer are distinct from pending successor acceptance. No previous history regenerated.
