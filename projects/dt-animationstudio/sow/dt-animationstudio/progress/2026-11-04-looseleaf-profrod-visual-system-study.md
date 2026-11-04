@@ -2,6 +2,8 @@
 created: "2026-11-04"
 updated: "2026-11-04"
 seat: ducktyper
+project: dt-animationstudio
+schema_rev: 17
 sow: dt-animationstudio-SOW-01
 status: FINDING
 lifecycle: DESIGN-MEMO
