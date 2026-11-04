@@ -1,0 +1,24 @@
+# zeoapp execution checkpoint — live alerts404
+
+sow: zeoapp-SOW-34 rev15. Seat zeoapp generation1; Codex/OpenAI session01a101c3-4a96-7933-b7b7-7914d9da286d. Cutoff 2026-11-04T05:20:51.965910+00:00. Author Mini rodbot501, tests ENG-UK zeobuild504. Same owned worktree/branch; no concurrent actor or service mutation.
+
+Outcome owed: usable protected App alerts/task threads and automatic results. Live alerts remain unavailable; this cycle supplies verified cause, the required entry fix, and a tested candidate service-startup repair. No installed-success claim.
+
+Architect msg-architect-arch-zeoapp-task-alerts-404-20261104 explicitly requests live entry diagnosis and a reviewed install line before any service change. Actual HTTPS4410 and direct4399 return404 for /api/task-alerts; session is read_only. lsof/ps/cwd bind PID99958 UID501, birth Nov3 05:48:37, to bare todos_preview.py in install-e3e-readonly/release/app/ConversationWeb. The source-declared Tailscale App CLI confirms4410 root proxy points127.0.0.1:4399 and preserves4397/4398. Installed todos sourceSHA e237a066, task_threads1162671c, task_threads_preview dfef8a0c; wrapper files have the route but the bare entry never selects them. Dedicated task_threads_results_preview.py is absent. This is an unactivated entry composition, not an alerts-source parsing failure. Alert file custody metadata only was read; no operator alert bodies/journal/notes were opened.
+
+Cause/fix returned to Architect as ans_b21ce12b1350f090: use the reviewed dedicated-service transaction/entry/profile, not an interim wrapper switch. Live service and Serve config unchanged. Brew Tailscale client lacked its daemon socket; the exact App CLI declared by the installed source provided read-only config. No account/tool identity bypass or mutation.
+
+Concrete source action: candidate service plist omitted-S. Added it before-B, retaining systemPython and _zeoapp entry. [Draft PR147](https://github.com/rodriveracom/zeoapp/pull/147), official head c89e242c53d71ba7b6a6c6b8b0b4885fc5b69b18 independently verified. Two-file delta from57ea; prior CLI source unchanged. Native r33 rejects old profile, then2PASS on current XML/real system3.9 harmless startup flags. No App entry, launchd, service account, Root, Mini candidate or network execution. Final0/clean/TMPremoved; owned PIDs/group independently absent. Current source equals returned candidate files. Snapshot-c89e242c is canonical; snapshot-c89e242 is a review-only alias. Full sealed service/runtime admission, whole187 suite/makeverify and current artifact regeneration remain pending; -S alone does not clear them.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+| --- | --- | --- | --- | --- |
+| Live alerts404 cause | Verified | LIVE-ENTRY-EVIDENCE.json, HTTP/ps/source/proxy | Governed entry installation | App |
+| Service no-site flag | Implemented/pushed;2 native PASS | c89e242/r33 | Both finite delta reads | Runtime+Reviewer |
+| Prior CLI/dispatch | Reviewer57ea finite agree; Runtime pending | Prior packet/59be2389 | Preserve scopes; resolve current read | App/readers |
+| Actual install line | NOT_READY, not issued | Existing INSTALL-PLAN | Protected placement, activation/migration/undo, fresh artifact/full qualification/probes; both complete reads then Architect word | App |
+
+Next concrete delivery: complete protected source/seed placement and activation transaction so a real pinned install line can be read and sent to Architect. Existing INSTALL-PLAN governs exact PID/birth fencing, dedicated service/journal/socket isolation, rollback and actual501/502/browser acceptance. Current PID is evidence, not permission or a future stale kill target. No placeholder AUTH or operator line invented. The line is not complete merely because source files or a plist exist.
+
+Dependency action: finite two-file request msg-zeoapp-app147-service-profile-c89e-delta-review-20261104 to Runtime+Reviewer, preserving their ongoing57ea review. No response held at cutoff. No independent rerun or install word asked. Continuation is existing incoming Messenger review hook and saved CURRENT.live_alert_route_20261104; no native job or timed registrar/wake.
+
+Publication: this checkpoint is submitted through the existing Ledger lane, not yet integrated. Latest independently verified integrated prior record is [org2026 API checkpoint](https://github.com/rodriveracom/org-zeroemployeeorg/blob/e93bb6809cd473f112976490e7786edaede64334/projects/zeoapp/briefs/zeoapp-bootstrap-handoff-api-execution-2026-11-04.md). Current CLI detailed checkpoint and unresolved installation acceptance remain under the existing operator-line-results-design-20261103 and INSTALL-PLAN records; no new reporting system or Council wait. Source/code/archive stay outside org evidence.
