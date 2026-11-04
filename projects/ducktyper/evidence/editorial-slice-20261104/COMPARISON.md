@@ -1,6 +1,6 @@
 # Paired private editorial section — both note treatments
 
-Exact source 566a2ebbaa8bd3ffc7dd4c3b780c407121a819c7. Same article specification, seeded
+Exact source a73034619bf2717f47b3b839561ac2c39e627f8e. Same article specification, seeded
 pure components, canonical fonts and serialized layout in the reading page and actual
 Remotion frame90/fps30. New placement/operator visual acceptance remains pending.
 Historical figure below is the existing Oct28 public observation/source-matched artifact;
