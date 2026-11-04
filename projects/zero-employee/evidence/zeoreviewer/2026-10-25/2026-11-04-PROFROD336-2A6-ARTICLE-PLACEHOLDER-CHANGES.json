@@ -1,0 +1,94 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / PROFROD-SOW-265",
+  "issued_at": "2026-11-04T13:25:22.055Z",
+  "request": "msg-profrod-profrod336-2a6-author-gate-final-review-20261104",
+  "repo": "rodriveracom/profrod-site",
+  "repo_id": 1312757695,
+  "pr": 336,
+  "head": "2a6f86456a01a8b7bc40932e59f6b84b800639d0",
+  "base": "30045d53602ba765d730a9e0341ad80e59d86e5b",
+  "disposition": "CHANGES_REQUIRED_ONE_MEDIUM_SOURCE_OMISSION",
+  "findings": [
+    {
+      "id": "PROFROD336-ARTICLE-PLACEHOLDER-OMISSION-01",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "path": "scripts/author-publication-source-v1.mjs",
+      "line": 31,
+      "detail": "Unconditionalif(data.slug===placeholder)continue appliesnotes-onlyreaderexclusion toarticles. src/data/notes.ts explicitlyfiltersslugplaceholder; src/data/articles.ts hasnoexclusion, publishedOnly/isPublishedAt selectbydateandarticle[slug].astro servesit. Thusavalidpublicarticlewithslugplaceholder isnotrecorded/audited atall; metadata/staleoverride/heldlinks/duplicatearticlechecks canbesilentlyomitted.",
+      "counterexample": {
+        "clock": "2026-11-04T13:20:00Z",
+        "sources": [
+          {
+            "path": "content/articles/placeholder.md",
+            "raw": "---\n{\"slug\":\"placeholder\",\"title\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"category\":\"research\",\"excerpt\":\"A source-only fixture used to verify publication dates, guarded metadata, literal redirects, and authored Markdown link handling without HTTP.\",\"publishedAt\":\"2026-11-04\",\"readTime\":\"1 min\",\"views\":\"0\",\"image\":\"/fixture.webp\",\"author\":{\"name\":\"Fixture\",\"avatar\":\"/fixture.webp\"}}\n---\n[held](/notes/held)\n"
+          },
+          {
+            "path": "content/notes/held.md",
+            "raw": "---\n{\"slug\":\"held\",\"title\":\"Held fixture\",\"publishedAt\":\"2026-11-04\",\"draft\":true,\"tags\":[]}\n---\nA source-only fixture used to verify publication dates, guarded metadata, literal redirects, and authored Markdown link handling without HTTP.\n"
+          }
+        ],
+        "status": "STATIC_CONTROL_FLOW_COUNTEREXAMPLE_NOT_EXECUTED",
+        "trace": [
+          "kind=articles; data.slug=placeholder; unconditionalcontinue skipsarticle beforevalidation/records.set.",
+          "Heldnote isrecorded then draft noteskippedin auditloop. Noauditedarticlemetadata/links; adaptercanreturnpassedtrue despitepublicreaderincludingarticle bydate."
+        ],
+        "expected_after_fix": [
+          "Articleplaceholder counted/audited",
+          "metadata/title-budget",
+          "publication/link-to-held",
+          "links/destination-status"
+        ]
+      },
+      "required": "Restrictplaceholderexclusion tokind===notes, matchingexistingreadercatalog. Addregressions: publishedarticleplaceholder withoverbudgettitle andheldlink mustfail/countarticle; notesplaceholder stillomittedasreaderdoes. No renderer/sourcecollection behavior change needed."
+    }
+  ],
+  "reviewed_files": [
+    {
+      "path": ".husky/pre-push",
+      "git_blob": "fdbe8259cde1cbad4f91b1cea2334b95631f2fad"
+    },
+    {
+      "path": "Makefile",
+      "git_blob": "3bbb86130e63ba6cb6ffdb7e6613c0e03fdb3d0b"
+    },
+    {
+      "path": "scripts/author-publication-source-v1.mjs",
+      "git_blob": "a58735e8495ac65a8944b09c42c4de4cd3c94283"
+    },
+    {
+      "path": "scripts/check-author-public-metadata-links-v1.mjs",
+      "git_blob": "2c51f04dff2f8e101b05ada659f46332cf0cd291"
+    },
+    {
+      "path": "scripts/content-tools/author-public-metadata-links-v1.test.mjs",
+      "git_blob": "a6d087381b67e1327f43554a7a856ba286fa1062"
+    },
+    {
+      "path": "scripts/content-tools/pre-push-git-isolation.test.mjs",
+      "git_blob": "51045e3e3a7c88000099505306d22e0f8f5083e3"
+    },
+    {
+      "path": "src/data/searchMetadata-v1.json",
+      "git_blob": "31557f17e831ec5dc48c95a11f8f494ccddf1e70"
+    }
+  ],
+  "verification": [
+    "OfficialAPI OPEN/nondraft exacthead/base; all7officialGitblobIDs recomputedfromfetchedrawbytes andmatch.",
+    "Readcompletepureadapter/CLI/26source tests andhook-isolationdiff/Make+hookandmetadataaddition. Importsusecurrentpublication/frontmatter/searchHead/documentTitle/slugger/parser, noVite/server/build/provider. CLI newDate ignorespublicationoverride, parser errorsfail, authoredlinkredirect/held checks anddeferredotherroute/generatedfragments explicit.",
+    "All315priormetadata rowsdeepequalbase; exactlyoneapprovedsource-boundP1row adds150characterdescription. Body/date/protectedheadline areoutsidefeaturediff; no newwaiver/disposition.",
+    "Readreaderarticles.ts/notes.ts/articlePublication.ts andactualarticles[slug].astro confirmingnotes-onlyplaceholderexclusion versuspublishedarticleinclusion. Counterexample isdeterministicstaticcontrolflow, no candidateimport/test/server executed byreviewer."
+  ],
+  "qualification": {
+    "scope": "Successfulauthorqualificationreceived,doesnotcovernewplaceholdercounterexample",
+    "normal_log": {
+      "bytes": 95528,
+      "sha256": "c14d881592041ec38b590a4edbdb260196a95b4ed996a54743d9b440e0056535"
+    },
+    "result": "Immutableoriginalnormalrawhashverified; acceptedordinarypush30045..2a6,1947tests257filesPASS,strictlint/type973zeroerrorswarningshints,32focusedPASS. Originalhook-isolationfirstfailurepreserved; registeredseventhpathupdatessequence/failsourceearly whilepreservingGitboundaryfalsifier.",
+    "historical_replay": "Readfrozenf196 DATAreplay currenthelperhash30b39443:20/20original failures,18metadata+2heldlink; additionalfutureP1defectsourceaddressed bynewrow.",
+    "negative": "Ownerordinaryseededpushrefusalreceipt: negativecommitae113notpublished/notancestor, remote30045, refusalbeforeexpensivegates; no reviewerpush/run."
+  },
+  "remaining": "Return narrowtwo-existing-path adapter/testdelta andrelevantqualification/normalhead forclosure; no wholereviewreset/newproducer or interactionwithhumanrelease needed.",
+  "limits": "SourceCHANGES only, no strictv1approve/merge/sign/activation or newnativejob. Existing30045artifact/operator218/219state remainsseparate; currentexpiredwindow isnotreviewedhere."
+}
