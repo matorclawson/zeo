@@ -1,0 +1,152 @@
+diff --git a/packages/episode-visuals/src/shared/relationship.test.tsx b/packages/episode-visuals/src/shared/relationship.test.tsx
+index 9bdb9448..1d6d8541 100644
+--- a/packages/episode-visuals/src/shared/relationship.test.tsx
++++ b/packages/episode-visuals/src/shared/relationship.test.tsx
+@@ -146,6 +146,7 @@ describe("pinned shared explanatory relationship adapters", () => {
+ describe("source-bound quoted evidence", () => {
+   const FILE_QUOTE = "File contents are supplied.";
+   const ILLUSTRATIVE_STATUS = "Illustrative example";
++  const SOURCE_STATUS = "Source quotation";
+   const paired: ExplanatoryRelationship = {
+     ...explanation,
+     layout: "comparison",
+@@ -213,7 +214,7 @@ describe("source-bound quoted evidence", () => {
+           seconds={seconds}
+         />,
+       );
+-      for (const words of ["Source quotation", ILLUSTRATIVE_STATUS, FILE_QUOTE])
++      for (const words of [SOURCE_STATUS, ILLUSTRATIVE_STATUS, FILE_QUOTE])
+         expect(html.replace(/<[^>]+>/g, "")).toContain(words);
+       expect(html).toContain('data-dt-source-id="source-01"');
+       expect(html.replace(/<[^>]+>/g, "")).not.toContain("source-01");
+@@ -222,6 +223,82 @@ describe("source-bound quoted evidence", () => {
+     expect(relationshipAudienceTexts(paired)).toContain(FILE_QUOTE);
+     expect(relationshipAudienceTexts(paired)).toContain(ILLUSTRATIVE_STATUS);
+   });
++  it("keeps default and explicit source quotation labels identical", () => {
++    const shown = structuredClone(paired);
++    shown.evidence![0].sourceQuotationLabel = "show";
++    expect(relationshipAudienceTexts(shown)).toEqual(
++      relationshipAudienceTexts(paired),
++    );
++    expect(evidenceCardLayout(shown, bounds, 24)).toEqual(
++      evidenceCardLayout(paired, bounds, 24),
++    );
++    const paint = (value: ExplanatoryRelationship) =>
++      renderToStaticMarkup(
++        <SharedExplanation
++          explanation={value}
++          bounds={bounds}
++          minimumLabelPx={24}
++        />,
++      );
++    expect(paint(shown)).toBe(paint(paired));
++  });
++  it("omits only the redundant quotation label across audience, layout and paint without changing evidence", () => {
++    const value = structuredClone(paired);
++    value.evidence![0].sourceQuotationLabel = "omit-redundant";
++    const before = JSON.stringify(value);
++    const words = relationshipAudienceTexts(value);
++    const layout = evidenceCardLayout(value, bounds, 24);
++    expect(words).not.toContain(SOURCE_STATUS);
++    expect(layout.cards[0].lines).not.toContain(SOURCE_STATUS);
++    expect(words).toContain(FILE_QUOTE);
++    expect(layout.cards[0].lines.join(" ")).toContain(FILE_QUOTE);
++    expect(layout.cards[0].sourceId).toBe("source-01");
++    for (const seconds of [undefined, 0, 7]) {
++      const html = renderToStaticMarkup(
++        <SharedExplanation
++          explanation={value}
++          bounds={bounds}
++          minimumLabelPx={24}
++          seconds={seconds}
++        />,
++      );
++      expect(html).not.toContain(SOURCE_STATUS);
++      expect(html).toContain(FILE_QUOTE);
++      expect(html).toContain('data-dt-source-id="source-01"');
++      expect(html).toContain(ILLUSTRATIVE_STATUS);
++    }
++    expect(JSON.stringify(value)).toBe(before);
++    expect(value.evidence![0]).toMatchObject({
++      status: "source-quotation",
++      quote: FILE_QUOTE,
++      content: FILE_QUOTE,
++      sourceId: "source-01",
++    });
++  });
++  it.each([
++    ["observed-result", "Reported observation"],
++    ["illustrative-example", ILLUSTRATIVE_STATUS],
++  ] as const)(
++    "retains %s status despite a quotation-label opt-out",
++    (status, label) => {
++      const value = structuredClone(paired);
++      value.evidence![0].status = status;
++      value.evidence![0].sourceQuotationLabel = "omit-redundant";
++      expect(relationshipAudienceTexts(value)).toContain(label);
++      expect(evidenceCardLayout(value, bounds, 24).cards[0].lines).toContain(
++        label,
++      );
++      const html = renderToStaticMarkup(
++        <SharedExplanation
++          explanation={value}
++          bounds={bounds}
++          minimumLabelPx={24}
++        />,
++      );
++      expect(html).toContain(label);
++      expect(html).toContain(FILE_QUOTE);
++    },
++  );
+   it("preserves code syntax and whitespace without splitting a long identifier", () => {
+     const value = structuredClone(paired);
+     const code = "type Score = number | null;\n  score: null";
+diff --git a/packages/episode-visuals/src/shared/relationship.ts b/packages/episode-visuals/src/shared/relationship.ts
+index f0007759..55ba20fc 100644
+--- a/packages/episode-visuals/src/shared/relationship.ts
++++ b/packages/episode-visuals/src/shared/relationship.ts
+@@ -70,6 +70,8 @@ export const ExplanatoryRelationshipSchema = z
+               "observed-result",
+               "illustrative-example",
+             ]),
++            /** Explicit source presentation only; provenance is unchanged. */
++            sourceQuotationLabel: z.enum(["show", "omit-redundant"]).optional(),
+           })
+           .strict(),
+       )
+@@ -212,7 +214,7 @@ export function relationshipAudienceTexts(
+     ...value.edges.map((edge) => edge.label),
+     ...(value.evidence?.flatMap((entry) => [
+       entry.content,
+-      evidenceStatusLabel(entry.status),
++      ...visibleEvidenceStatusLabels(entry),
+     ]) ?? []),
+   ].filter(Boolean);
+ }
+@@ -321,6 +323,16 @@ export function evidenceStatusLabel(
+   }[status];
+ }
+ 
++/** Only an explicitly redundant quotation label may leave the visible copy. */
++function visibleEvidenceStatusLabels(
++  entry: NonNullable<ExplanatoryRelationship["evidence"]>[number],
++): string[] {
++  return entry.status === "source-quotation" &&
++    entry.sourceQuotationLabel === "omit-redundant"
++    ? []
++    : [evidenceStatusLabel(entry.status)];
++}
++
+ /** Approved Routed Gothic advances at the unchanged floor. No clipping,
+  * truncation or shrinking; unknown glyphs conservatively reserve two em.
+  * Explicit line breaks and every source character are retained. */
+@@ -408,7 +420,7 @@ function layoutEvidenceCards(
+     const entry = value.evidence!.find((item) => item.nodeId === node.id)!;
+     const lines = [
+       node.label,
+-      evidenceStatusLabel(entry.status),
++      ...visibleEvidenceStatusLabels(entry),
+       entry.content,
+     ].flatMap((text) => wrap(text));
+     return {
