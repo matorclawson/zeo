@@ -1,0 +1,75 @@
+--- a/packages/episode-visuals/src/shared/relationship.ts
++++ b/packages/episode-visuals/src/shared/relationship.ts
+@@ -1,4 +1,5 @@
+ import { z } from "zod/v4";
++import { decimal } from "../vendor/ducktyper-visuals/core/numbers";
+ import {
+   layoutPercentEvidence,
+   PercentEvidenceSchema,
+@@ -296,7 +297,7 @@
+       "Table",
+       "0%",
+       "100%",
+-      ...spec.rows.flatMap((row) => [row.label, `${row.value}%`]),
++      ...spec.rows.flatMap((row) => [row.label, `${decimal(row.value)}%`]),
+     ];
+   }
+   return [
+@@ -596,6 +597,10 @@
+ ) {
+   const value = ExplanatoryRelationshipSchema.parse(raw);
+   if (value.evidenceView === PERCENT_CHART_TABLE) {
++    if (captionAlreadyVisible)
++      throw new Error(
++        "Percent chart/table needs one shared leaf caption; remove the duplicate foreground caption",
++      );
+     materializeRelationship(value);
+     const chart = layoutPercentEvidence(percentEvidenceSpec(value), {
+       width: bounds.w,
+--- a/packages/episode-visuals/src/shared/relationship.test.tsx
++++ b/packages/episode-visuals/src/shared/relationship.test.tsx
+@@ -532,4 +532,44 @@
+       }).success,
+     ).toBe(false);
+   });
++  it("audits the same canonical displayed decimals that the painter shows while preserving exact input", () => {
++    const value = structuredClone(chart);
++    value.evidence![0].quote =
++      "Germany 34.567%\nBrazil 1.005%\nJapan 0.004%\nCanada 0.005%";
++    value.evidence![0].content = value.evidence![0].quote;
++    const original = structuredClone(value);
++    const labels = ["34.57%", "1%", "0%", "0.01%"];
++    const audience = relationshipAudienceTexts(value);
++    expect(labels.every((label) => audience.includes(label))).toBe(true);
++    expect(audience).not.toContain("34.567%");
++    const plan = evidenceCardLayout(value, { w: 1032, h: 900 }, 48, true);
++    expect(plan.chart?.rows.map((row) => row.valueLabel)).toEqual(labels);
++    expect(plan.chart?.rows[0].value).toBe(34.567);
++    const html = renderToStaticMarkup(
++      <SharedExplanation
++        explanation={value}
++        bounds={{ x: 24, y: 24, w: 1032, h: 900 }}
++        minimumLabelPx={48}
++        compactEvidence
++      />,
++    );
++    for (const label of labels) expect(html).toContain(`>${label}<`);
++    expect(value).toEqual(original);
++  });
++  it("refuses an already-visible caption passed by the real caller instead of painting a second copy", () => {
++    expect(() =>
++      evidenceCardLayout(chart, { w: 1032, h: 900 }, 48, true, true),
++    ).toThrow(/one shared leaf caption/);
++    expect(() =>
++      renderToStaticMarkup(
++        <SharedExplanation
++          explanation={chart}
++          bounds={{ x: 24, y: 24, w: 1032, h: 900 }}
++          minimumLabelPx={48}
++          compactEvidence
++          captionAlreadyVisible
++        />,
++      ),
++    ).toThrow(/duplicate foreground caption/);
++  });
+ });

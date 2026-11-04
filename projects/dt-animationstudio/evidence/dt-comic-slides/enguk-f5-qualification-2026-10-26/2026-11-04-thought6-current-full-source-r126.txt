@@ -1,0 +1,2060 @@
+diff --git a/content-collections.ts b/content-collections.ts
+index fdab3c83..1104de23 100644
+--- a/content-collections.ts
++++ b/content-collections.ts
+@@ -814,7 +814,7 @@ const LegacyPanelDataSchema = z
+ 
+ const LegacySlideDataSchema = z
+   .object({
+-    id: z.number().int().min(1).max(8),
++    id: z.number().int().min(1).max(10),
+     type: SlideTypeEnum,
+     layout: PanelLayoutEnum.default("single"),
+     camera: CameraMoveEnumLegacy,
+@@ -831,7 +831,7 @@ const LegacySlideDataSchema = z
+ const LegacyProtocolFrontmatter = markdownSchema({
+   ...BaseProtocolFields,
+   format: z.literal("legacy").default("legacy"),
+-  slides: z.array(LegacySlideDataSchema).min(1).max(8),
++  slides: z.array(LegacySlideDataSchema).min(1).max(10),
+ });
+ 
+ // ──────────────────────────────────────────────────────────────────────────────
+diff --git a/docs/CREATIVE_CAPABILITY_INTEGRATION.md b/docs/CREATIVE_CAPABILITY_INTEGRATION.md
+index b5c9581f..7f99adb7 100644
+--- a/docs/CREATIVE_CAPABILITY_INTEGRATION.md
++++ b/docs/CREATIVE_CAPABILITY_INTEGRATION.md
+@@ -62,8 +62,8 @@ fallible, and frozen rendering introduces no authoring calls.
+ ## Pinned explanatory subject in the common comic path
+ 
+ DuckTyper imports the approved `ducktyper-visuals` source at
+-`d85d895eb4f75c5efb8e0bc86910338f5cc90116` into the existing
+-`@sa/episode-visuals` package. `VENDOR.lock` binds all 36 immutable files; the
++`8b21c799977f3ec41af4905dbe079c2799ec2044` into the existing
++`@sa/episode-visuals` package. `VENDOR.lock` binds all 51 immutable files; the
+ creative inventory checks their hashes before exposing this capability. Change
+ the upstream library and rematerialize to update it; never edit the imported
+ copy. ProfRod's separate V001 lock is not evidence of this runtime binding.
+@@ -169,3 +169,28 @@ is unchanged; there is no invented general HUD scene adapter.
+ Review location silhouettes and equipment placement in wide views, then camera
+ crops/readability in real-story pages. A gate pass is not aesthetic or editorial
+ approval. Retain the previous render and held drafts when a new set is reviewed.
++
++### Paired illustrative percentage evidence
++
++An explanation may select `evidenceView: percent-chart-table` with exactly one
++node and one `illustrative-example` evidence entry, no edges, and
++`evidenceContextPresentation: omit-redundant`. The node label supplies the
++chart title; the selected step supplies the single shared caption. Each line
++of the existing evidence `content` is exactly `Country N%`; the host strictly
++parses those rows once for the canonical bar chart and matching table. It does
++not accept a second numerical array or reinterpret observed/model output as an
++illustration. Source ID, exact quote and status remain bound to the evidence.
++
++The adapter measures registered Routed Gothic glyphs at the actual host floor
++and bounds. Unknown glyphs, invalid/duplicate/out-of-range rows, and insufficient
++width or height refuse. The host does not shrink lettering or silently fall
++back to a text list. The library paints its own shared invented-number legend;
++there is no second helper caption or status heading. Authoring must use the
++current canonical source pin above and complete native placement, camera,
++world, painted-figure and mobile review before production acceptance.
++
++Native legacy carousel inputs admit up to ten content slides with IDs 1–10.
++The generated source, native renderer and carousel admission use the same bound;
++cover and outro are added after content validation. Eleven source slides or a
++source ID outside that range refuse. This source capacity is distinct from the
++separate ComicPlan/ComicDeck final-page contracts.
+diff --git a/packages/cli/tests/protocol-explanation-source.test.ts b/packages/cli/tests/protocol-explanation-source.test.ts
+index 85fbde3f..1032d997 100644
+--- a/packages/cli/tests/protocol-explanation-source.test.ts
++++ b/packages/cli/tests/protocol-explanation-source.test.ts
+@@ -17,7 +17,11 @@ import { stringify as stringifyYaml } from "yaml";
+ import { ProtocolFrontmatterSchema } from "../../../content-collections";
+ import type { ExplanatoryRelationship } from "../../episode-visuals/src/shared/relationship";
+ import { parseWithCurrentVisualsForTest } from "./helpers/current-visuals-fixture";
+-import { PanelDataSchema } from "../../comic-slides/src/schemas/index";
++import {
++  PanelDataSchema,
++  ProtocolDataSchema,
++} from "../../comic-slides/src/schemas/index";
++import { protocolForCarouselSchema } from "../../covers/src/protocolCarousel/schemas";
+ const retainedExamples = JSON.parse(
+   readFileSync(
+     new URL(
+@@ -161,80 +165,138 @@ describe("mobile evidence at the actual content generation boundary", () => {
+       ).success,
+     ).toBe(false);
+   });
+-  it("the real content-gen CLI preserves all18 mobile panels through the production collection", () => {
+-    const repo = fileURLToPath(new URL("../../../", import.meta.url));
+-    const temp = mkdtempSync(
+-      path.join(os.tmpdir(), "protocol-mobile-content-gen-"),
+-    );
+-    try {
+-      mkdirSync(path.join(temp, "content/protocols"), { recursive: true });
+-      symlinkSync(
+-        path.join(repo, "node_modules"),
+-        path.join(temp, "node_modules"),
+-        "dir",
+-      );
+-      writeFileSync(
+-        path.join(temp, "package.json"),
+-        JSON.stringify({ type: "module" }),
+-      );
+-      // Reuse the actual production collection, including its schema/transform.
+-      // No production source is copied into the code fixture or shared output.
+-      const config = path.join(temp, "content-collections.ts");
+-      writeFileSync(
+-        config,
+-        `import actual from ${JSON.stringify(path.join(repo, "content-collections.ts"))};\nexport default { content: actual.content.filter(c => c.name === "protocols") };\n`,
++  it.each([8, 10])(
++    "the real content-gen CLI preserves every mobile panel in a %i-content-page source",
++    (count) => {
++      const repo = fileURLToPath(new URL("../../../", import.meta.url));
++      const temp = mkdtempSync(
++        path.join(os.tmpdir(), "protocol-mobile-content-gen-"),
+       );
+-      const input = source(examples[1].explanation, {
+-        evidencePresentation: "mobile",
+-      });
+-      const template = input.slides[0].panels[0];
+-      input.slides = Array.from({ length: 8 }, (_, index) => ({
+-        ...input.slides[0],
+-        id: index + 1,
+-        layout: index < 6 ? "split-h" : "stack-3",
+-        panels: Array.from({ length: index < 6 ? 2 : 3 }, () => ({
+-          ...template,
+-        })),
+-      }));
+-      const { content, ...frontmatter } = input;
+-      writeFileSync(
+-        path.join(temp, "content/protocols/mobile-fixture.md"),
+-        `---\n${stringifyYaml(frontmatter)}---\n${content}`,
+-      );
+-      const run = spawnSync(
+-        process.execPath,
+-        [
+-          path.join(
+-            repo,
+-            "node_modules/@content-collections/cli/dist/index.js",
+-          ),
+-          "build",
+-          "--config",
++      try {
++        mkdirSync(path.join(temp, "content/protocols"), { recursive: true });
++        symlinkSync(
++          path.join(repo, "node_modules"),
++          path.join(temp, "node_modules"),
++          "dir",
++        );
++        writeFileSync(
++          path.join(temp, "package.json"),
++          JSON.stringify({ type: "module" }),
++        );
++        // Reuse the actual production collection, including its schema/transform.
++        // No production source is copied into the code fixture or shared output.
++        const config = path.join(temp, "content-collections.ts");
++        writeFileSync(
+           config,
+-        ],
+-        { cwd: temp, encoding: "utf8", timeout: 15_000 },
+-      );
+-      if (run.error) throw run.error;
+-      expect(run.status, run.stdout + run.stderr).toBe(0);
+-      const generated = readFileSync(
+-        path.join(temp, ".content-collections/generated/allProtocols.js"),
+-        "utf8",
+-      );
+-      const documents = JSON.parse(
+-        generated
+-          .replace(/^\s*export default\s*/u, "")
+-          .trim()
+-          .replace(/;$/u, ""),
+-      ) as { slides: { panels: unknown[] }[] }[];
+-      const panels = documents[0].slides.flatMap((slide) => slide.panels);
+-      expect(panels).toHaveLength(18);
+-      for (const raw of panels) {
+-        const panel = PanelDataSchema.parse(raw);
+-        expect(panel.evidencePresentation).toBe("mobile");
+-        expect(panel.explanation).toEqual(examples[1].explanation);
++          `import actual from ${JSON.stringify(path.join(repo, "content-collections.ts"))};\nexport default { content: actual.content.filter(c => c.name === "protocols") };\n`,
++        );
++        const input = source(examples[1].explanation, {
++          evidencePresentation: "mobile",
++        });
++        const template = input.slides[0].panels[0];
++        input.slides = Array.from({ length: count }, (_, index) => ({
++          ...input.slides[0],
++          id: index + 1,
++          layout: index < 6 ? "split-h" : "stack-3",
++          panels: Array.from({ length: index < 6 ? 2 : 3 }, () => ({
++            ...template,
++          })),
++        }));
++        const { content, ...frontmatter } = input;
++        writeFileSync(
++          path.join(temp, "content/protocols/mobile-fixture.md"),
++          `---\n${stringifyYaml(frontmatter)}---\n${content}`,
++        );
++        const run = spawnSync(
++          process.execPath,
++          [
++            path.join(
++              repo,
++              "node_modules/@content-collections/cli/dist/index.js",
++            ),
++            "build",
++            "--config",
++            config,
++          ],
++          { cwd: temp, encoding: "utf8", timeout: 15_000 },
++        );
++        if (run.error) throw run.error;
++        expect(run.status, run.stdout + run.stderr).toBe(0);
++        const generated = readFileSync(
++          path.join(temp, ".content-collections/generated/allProtocols.js"),
++          "utf8",
++        );
++        const documents = JSON.parse(
++          generated
++            .replace(/^\s*export default\s*/u, "")
++            .trim()
++            .replace(/;$/u, ""),
++        ) as { slides: { panels: unknown[] }[] }[];
++        const panels = documents[0].slides.flatMap((slide) => slide.panels);
++        expect(documents[0].slides).toHaveLength(count);
++        expect(panels).toHaveLength(12 + (count - 6) * 3);
++        for (const raw of panels) {
++          const panel = PanelDataSchema.parse(raw);
++          expect(panel.evidencePresentation).toBe("mobile");
++          expect(panel.explanation).toEqual(examples[1].explanation);
++        }
++      } finally {
++        rmSync(temp, { recursive: true, force: true });
+       }
+-    } finally {
+-      rmSync(temp, { recursive: true, force: true });
++    },
++    20_000,
++  );
++});
++
++describe("ten content pages at every native source boundary", () => {
++  it("preserves ordered pages 9/10 and source evidence across ingestion, native schema and carousel admission", () => {
++    const input = source(examples[1].explanation, {
++      evidencePresentation: "mobile",
++    });
++    input.slides = Array.from({ length: 10 }, (_, index) => ({
++      ...input.slides[0],
++      id: index + 1,
++    }));
++    const parsed = ProtocolFrontmatterSchema.parse(input);
++    if (parsed.format !== "legacy") throw new Error("Expected legacy source");
++    const native = ProtocolDataSchema.parse(parsed);
++    const admitted = protocolForCarouselSchema.parse(native);
++    expect(admitted.slides.map((slide) => slide.id)).toEqual([
++      1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
++    ]);
++    expect(native.slides![9].panels[0].explanation).toEqual(
++      examples[1].explanation,
++    );
++    for (const schema of [
++      ProtocolFrontmatterSchema,
++      ProtocolDataSchema,
++      protocolForCarouselSchema,
++    ]) {
++      expect(
++        schema.safeParse({
++          ...input,
++          slides: [...input.slides, { ...input.slides[0], id: 11 }],
++        }).success,
++      ).toBe(false);
++      expect(
++        schema.safeParse({ ...input, slides: [{ ...input.slides[0], id: 11 }] })
++          .success,
++      ).toBe(false);
++      expect(
++        schema.safeParse({ ...input, slides: [{ ...input.slides[0], id: 0 }] })
++          .success,
++      ).toBe(false);
+     }
+-  }, 20_000);
++    expect(
++      ProtocolFrontmatterSchema.safeParse({
++        ...input,
++        slides: [
++          {
++            ...input.slides[0],
++            panels: [{ ...input.slides[0].panels[0], inventedPainter: true }],
++          },
++        ],
++      }).success,
++    ).toBe(false);
++  });
+ });
+diff --git a/packages/comic-slides/src/schemas/index.ts b/packages/comic-slides/src/schemas/index.ts
+index 1a08bdcb..223d77f9 100644
+--- a/packages/comic-slides/src/schemas/index.ts
++++ b/packages/comic-slides/src/schemas/index.ts
+@@ -637,7 +637,7 @@ export type PanelData = z.infer<typeof PanelDataSchema>;
+ export const SlideDataSchema = z
+   .object({
+     /** 1-based slide index */
+-    id: z.number().int().min(1).max(8),
++    id: z.number().int().min(1).max(10),
+     /** Narrative arc position — drives default styling */
+     type: SlideTypeSchema,
+     /** Panel grid layout for this slide */
+@@ -731,7 +731,7 @@ export const ProtocolDataSchema = z.object({
+   /** The slides — present only for legacy slide-format protocols.
+    *  Moment-format protocols (content-collections.ts v3.2) omit this;
+    *  they are rendered by the episode pipeline, not Pipeline A. */
+-  slides: z.array(SlideDataSchema).min(1).max(8).optional(),
++  slides: z.array(SlideDataSchema).min(1).max(10).optional(),
+   /** Closing call-to-action */
+   cta: ProtocolCtaSchema,
+   /**
+diff --git a/packages/covers/src/protocolCarousel/schemas.ts b/packages/covers/src/protocolCarousel/schemas.ts
+index f5847772..ae19b721 100644
+--- a/packages/covers/src/protocolCarousel/schemas.ts
++++ b/packages/covers/src/protocolCarousel/schemas.ts
+@@ -6,7 +6,7 @@ import { z } from "zod";
+ 
+ const SlideForCarouselSchema = z
+   .object({
+-    id: z.number().int().min(1).max(8),
++    id: z.number().int().min(1).max(10),
+     type: z.string().min(1),
+     layout: z.string().min(1),
+     panels: z.array(z.unknown()).min(1).max(5),
+@@ -33,7 +33,7 @@ export const protocolForCarouselSchema = z
+         logo: z.string().min(1),
+       })
+       .optional(),
+-    slides: z.array(SlideForCarouselSchema).min(1).max(8),
++    slides: z.array(SlideForCarouselSchema).min(1).max(10),
+     // RULING-341 §3 — `text` was `.min(1)` (required-if-cta-present); now
+     // optional, matching `url`'s own optionality. The CTA BLOCK's own
+     // presence (not `text` specifically) is what gates whether the CTA
+diff --git a/packages/episode-visuals/src/shared/SharedExplanation.tsx b/packages/episode-visuals/src/shared/SharedExplanation.tsx
+index 1497baa5..484294bb 100644
+--- a/packages/episode-visuals/src/shared/SharedExplanation.tsx
++++ b/packages/episode-visuals/src/shared/SharedExplanation.tsx
+@@ -1,4 +1,5 @@
+ import React from "react";
++import { EvidenceChartTable } from "../vendor/ducktyper-visuals/components/EvidenceChartTable";
+ import { Diagram } from "../vendor/ducktyper-visuals/components/Diagram";
+ import { FINAL, timeline } from "../vendor/ducktyper-visuals/clocks";
+ import { themes } from "../vendor/ducktyper-visuals/core/theme";
+@@ -34,6 +35,29 @@ export function SharedExplanation({
+       compactEvidence,
+       captionAlreadyVisible,
+     );
++    if (layout.chart)
++      return (
++        <div
++          data-dt-shared-visual={explanation.sourceCommit}
++          data-dt-evidence-view="percent-chart-table"
++          data-dt-source-id={explanation.evidence[0].sourceId}
++          data-dt-source-quote={explanation.evidence[0].quote}
++          style={{
++            position: "absolute",
++            left: bounds.x,
++            top: bounds.y,
++            width: bounds.w,
++            height: bounds.h,
++          }}
++        >
++          <EvidenceChartTable
++            spec={layout.chart}
++            step={0}
++            progress={1}
++            theme={themes.profrod}
++          />
++        </div>
++      );
+     return (
+       <svg
+         data-dt-shared-visual={explanation.sourceCommit}
+@@ -74,6 +98,19 @@ export function SharedExplanation({
+             </text>
+           </g>
+         ))}
++        {layout.contextPlate && (
++          <rect
++            data-dt-evidence-context-plate="true"
++            x={layout.contextPlate.x}
++            y={layout.contextPlate.y}
++            width={layout.contextPlate.w}
++            height={layout.contextPlate.h}
++            rx={12}
++            fill="#fff9e9"
++            stroke="#31342c"
++            strokeWidth={2}
++          />
++        )}
+         <text
+           xmlSpace="preserve"
+           style={{ whiteSpace: "pre" }}
+diff --git a/packages/episode-visuals/src/shared/relationship.test.tsx b/packages/episode-visuals/src/shared/relationship.test.tsx
+index 1d6d8541..06b9fc20 100644
+--- a/packages/episode-visuals/src/shared/relationship.test.tsx
++++ b/packages/episode-visuals/src/shared/relationship.test.tsx
+@@ -2,7 +2,10 @@ import React from "react";
+ import { describe, it, expect } from "vitest";
+ import { renderToStaticMarkup } from "react-dom/server";
+ import { readFileSync } from "node:fs";
+-import { evidenceCardLayout } from "./relationship";
++import {
++  evidenceCardLayout,
++  ExplanatoryRelationshipSchema,
++} from "./relationship";
+ import { createHash } from "node:crypto";
+ import {
+   SharedExplanation,
+@@ -12,6 +15,7 @@ import {
+   type ExplanatoryRelationship,
+ } from "./index";
+ 
++const ILLUSTRATIVE_EXAMPLE = "illustrative-example";
+ const KNOWN_FAILURE_LABEL = "Known failure";
+ const RESULT_LABEL = "Observe result";
+ 
+@@ -57,7 +61,7 @@ describe("pinned shared explanatory relationship adapters", () => {
+     const lock = readFileSync(new URL("VENDOR.lock", root), "utf8");
+     expect(lock).toContain(`commit ${SHARED_VISUALS_COMMIT}`);
+     const entries = [...lock.matchAll(/^([a-f0-9]{64}) {2}(.+)$/gm)];
+-    expect(entries).toHaveLength(36);
++    expect(entries).toHaveLength(51);
+     for (const [, digest, file] of entries)
+       expect(
+         createHash("sha256")
+@@ -147,6 +151,8 @@ describe("source-bound quoted evidence", () => {
+   const FILE_QUOTE = "File contents are supplied.";
+   const ILLUSTRATIVE_STATUS = "Illustrative example";
+   const SOURCE_STATUS = "Source quotation";
++  const OMIT_REDUNDANT = "omit-redundant" as const;
++  const SOURCE_ID_ATTRIBUTE = 'data-dt-source-id="source-01"';
+   const paired: ExplanatoryRelationship = {
+     ...explanation,
+     layout: "comparison",
+@@ -176,10 +182,100 @@ describe("source-bound quoted evidence", () => {
+         sourceId: "source-02",
+         quote: "Inspect its directory.",
+         content: "Inspect its directory.",
+-        status: "illustrative-example",
++        status: ILLUSTRATIVE_EXAMPLE,
+       },
+     ],
+   };
++  it("keeps explicit plain context identical to the existing default", () => {
++    const plain = { ...paired, evidenceContextPresentation: "plain" as const };
++    const frame = { x: 0, y: 0, w: 1080, h: 960 };
++    expect(evidenceCardLayout(plain, frame, 48)).toEqual(
++      evidenceCardLayout(paired, frame, 48),
++    );
++    const paint = (value: ExplanatoryRelationship) =>
++      renderToStaticMarkup(
++        <SharedExplanation
++          explanation={value}
++          bounds={frame}
++          minimumLabelPx={48}
++        />,
++      );
++    expect(paint(plain)).toBe(paint(paired));
++  });
++  it("reserves and paints the full context plate at the unchanged lettering floor", () => {
++    const value = { ...paired, evidenceContextPresentation: "plate" as const };
++    const frame = { x: 0, y: 0, w: 1080, h: 960 };
++    const before = JSON.stringify(value);
++    const ordinary = evidenceCardLayout(paired, frame, 48);
++    const plated = evidenceCardLayout(value, frame, 48);
++    expect(plated.fontPx).toBe(48);
++    expect(plated.usedHeight).toBeGreaterThan(ordinary.usedHeight);
++    expect(plated.contextPlate!.y).toBeGreaterThanOrEqual(
++      Math.max(...plated.cards.map((card) => card.y + card.height)),
++    );
++    expect(plated.contextPlate!.y + plated.contextPlate!.h).toBe(
++      plated.usedHeight,
++    );
++    expect(() =>
++      evidenceCardLayout(value, { ...frame, h: ordinary.usedHeight }, 48),
++    ).toThrow(/split or reallocate/);
++    for (const seconds of [undefined, 0, 7]) {
++      const html = renderToStaticMarkup(
++        <SharedExplanation
++          explanation={value}
++          bounds={frame}
++          minimumLabelPx={48}
++          seconds={seconds}
++        />,
++      );
++      expect(html).toContain('data-dt-evidence-context-plate="true"');
++      expect(html).toContain(paired.steps[0].caption);
++      expect(html).toContain(ILLUSTRATIVE_STATUS);
++      expect(html).toContain(SOURCE_ID_ATTRIBUTE);
++    }
++    expect(JSON.stringify(value)).toBe(before);
++  });
++  it("omits explicitly redundant context without dropping evidence, status or link meaning", () => {
++    const value = {
++      ...paired,
++      evidenceContextPresentation: OMIT_REDUNDANT,
++    };
++    const frame = { x: 0, y: 0, w: 1080, h: 960 };
++    const before = JSON.stringify(value);
++    const layout = evidenceCardLayout(value, frame, 48);
++    const html = renderToStaticMarkup(
++      <SharedExplanation
++        explanation={value}
++        bounds={frame}
++        minimumLabelPx={48}
++      />,
++    );
++    expect(relationshipAudienceTexts(value)).not.toContain(
++      paired.steps[0].caption,
++    );
++    expect(layout.links).not.toContain(paired.steps[0].caption);
++    expect(html).not.toContain(paired.steps[0].caption);
++    expect(html.replace(/<[^>]+>/g, "")).toContain(FILE_QUOTE);
++    expect(html).toContain(ILLUSTRATIVE_STATUS);
++    expect(html).toContain("same check");
++    expect(layout.contextPlate).toBeDefined();
++    expect(value.steps[0].caption).toBe(paired.steps[0].caption);
++    expect(JSON.stringify(value)).toBe(before);
++  });
++  it("rejects context presentation on a diagram without evidence and unknown modes", () => {
++    expect(
++      ExplanatoryRelationshipSchema.safeParse({
++        ...explanation,
++        evidenceContextPresentation: "plate",
++      }).success,
++    ).toBe(false);
++    expect(
++      ExplanatoryRelationshipSchema.safeParse({
++        ...paired,
++        evidenceContextPresentation: "invented",
++      }).success,
++    ).toBe(false);
++  });
+   it("keeps evidence comparisons neutral and sequences directional across static and timed hosts", () => {
+     for (const seconds of [undefined, 0, 7]) {
+       for (const layout of ["comparison", "sequence"] as const) {
+@@ -216,7 +312,7 @@ describe("source-bound quoted evidence", () => {
+       );
+       for (const words of [SOURCE_STATUS, ILLUSTRATIVE_STATUS, FILE_QUOTE])
+         expect(html.replace(/<[^>]+>/g, "")).toContain(words);
+-      expect(html).toContain('data-dt-source-id="source-01"');
++      expect(html).toContain(SOURCE_ID_ATTRIBUTE);
+       expect(html.replace(/<[^>]+>/g, "")).not.toContain("source-01");
+     }
+     expect(relationshipAudienceTexts(paired)).not.toContain("source-01");
+@@ -244,7 +340,7 @@ describe("source-bound quoted evidence", () => {
+   });
+   it("omits only the redundant quotation label across audience, layout and paint without changing evidence", () => {
+     const value = structuredClone(paired);
+-    value.evidence![0].sourceQuotationLabel = "omit-redundant";
++    value.evidence![0].sourceQuotationLabel = OMIT_REDUNDANT;
+     const before = JSON.stringify(value);
+     const words = relationshipAudienceTexts(value);
+     const layout = evidenceCardLayout(value, bounds, 24);
+@@ -264,7 +360,7 @@ describe("source-bound quoted evidence", () => {
+       );
+       expect(html).not.toContain(SOURCE_STATUS);
+       expect(html).toContain(FILE_QUOTE);
+-      expect(html).toContain('data-dt-source-id="source-01"');
++      expect(html).toContain(SOURCE_ID_ATTRIBUTE);
+       expect(html).toContain(ILLUSTRATIVE_STATUS);
+     }
+     expect(JSON.stringify(value)).toBe(before);
+@@ -283,7 +379,7 @@ describe("source-bound quoted evidence", () => {
+     (status, label) => {
+       const value = structuredClone(paired);
+       value.evidence![0].status = status;
+-      value.evidence![0].sourceQuotationLabel = "omit-redundant";
++      value.evidence![0].sourceQuotationLabel = OMIT_REDUNDANT;
+       expect(relationshipAudienceTexts(value)).toContain(label);
+       expect(evidenceCardLayout(value, bounds, 24).cards[0].lines).toContain(
+         label,
+@@ -343,3 +439,137 @@ describe("source-bound quoted evidence", () => {
+     ).toThrow();
+   });
+ });
++
++describe("canonical source-bound percent chart/table host", () => {
++  const chart: ExplanatoryRelationship = {
++    ...explanation,
++    sourceCommit: SHARED_VISUALS_COMMIT,
++    layout: "comparison",
++    nodes: [{ id: "product-b", label: "Product B", kind: "log" }],
++    edges: [],
++    contextIds: [],
++    steps: [
++      {
++        title: "Matching views",
++        caption: "The bars and table show the same shares.",
++        focusIds: [],
++        edgeIndexes: [],
++        framing: "whole",
++      },
++    ],
++    staticStep: 0,
++    evidenceContextPresentation: "omit-redundant",
++    evidenceView: "percent-chart-table",
++    evidence: [
++      {
++        nodeId: "product-b",
++        sourceId: "source-12",
++        quote: "Germany 34%\nBrazil 27%\nJapan 21%\nCanada 18%",
++        content: "Germany 34%\nBrazil 27%\nJapan 21%\nCanada 18%",
++        status: ILLUSTRATIVE_EXAMPLE,
++      },
++    ],
++  };
++  it("derives actual bars and matching table once from the bound source at 48px, without an extra card or caption", () => {
++    const original = structuredClone(chart);
++    const target = { x: 24, y: 24, w: 1032, h: 580 };
++    const plan = evidenceCardLayout(chart, target, 48, true, false);
++    expect(plan.chart?.rows.map((row) => [row.label, row.value])).toEqual([
++      ["Germany", 34],
++      ["Brazil", 27],
++      ["Japan", 21],
++      ["Canada", 18],
++    ]);
++    expect(plan.usedHeight).toBeCloseTo(574.08, 5);
++    expect(plan.cards).toHaveLength(0);
++    expect(plan.links).toHaveLength(0);
++    const html = renderToStaticMarkup(
++      <SharedExplanation
++        explanation={chart}
++        bounds={target}
++        minimumLabelPx={48}
++        compactEvidence
++      />,
++    );
++    expect(html.match(/data-percent-bar=/g) ?? []).toHaveLength(4);
++    expect(html.match(/data-percent-value=/g) ?? []).toHaveLength(4);
++    expect(html).toContain('data-dt-source-id="source-12"');
++    expect(html).toContain("data-dt-source-quote=");
++    expect(html).toContain('data-dt-evidence-view="percent-chart-table"');
++    expect(html).not.toContain("NaN");
++    expect(chart).toEqual(original);
++  });
++  it("refuses source/schema/metric/frame drift instead of silently reverting to text lists or shrinking", () => {
++    expect(() =>
++      evidenceCardLayout(chart, { w: 1032, h: 500 }, 48, true),
++    ).toThrow(/height/);
++    expect(() =>
++      evidenceCardLayout(chart, { w: 320, h: 900 }, 48, true),
++    ).toThrow(/width/);
++    const bad = structuredClone(chart);
++    bad.evidence![0].content = "Germany NaN%";
++    expect(() =>
++      evidenceCardLayout(bad, { w: 1032, h: 900 }, 48, true),
++    ).toThrow(/source rows/);
++    bad.evidence![0].content = "Germany 101%";
++    expect(() =>
++      evidenceCardLayout(bad, { w: 1032, h: 900 }, 48, true),
++    ).toThrow();
++    bad.evidence![0].content = "Germany 34%\nGermany 27%";
++    expect(() =>
++      evidenceCardLayout(bad, { w: 1032, h: 900 }, 48, true),
++    ).toThrow();
++    expect(
++      ExplanatoryRelationshipSchema.safeParse({
++        ...chart,
++        evidenceContextPresentation: "plain",
++      }).success,
++    ).toBe(false);
++    expect(
++      ExplanatoryRelationshipSchema.safeParse({
++        ...chart,
++        evidence: [{ ...chart.evidence![0], status: "observed-result" }],
++      }).success,
++    ).toBe(false);
++  });
++  it("audits the same canonical displayed decimals that the painter shows while preserving exact input", () => {
++    const value = structuredClone(chart);
++    value.evidence![0].quote =
++      "Germany 34.567%\nBrazil 1.005%\nJapan 0.004%\nCanada 0.005%";
++    value.evidence![0].content = value.evidence![0].quote;
++    const original = structuredClone(value);
++    const labels = ["34.57%", "1%", "0%", "0.01%"];
++    const audience = relationshipAudienceTexts(value);
++    expect(labels.every((label) => audience.includes(label))).toBe(true);
++    expect(audience).not.toContain("34.567%");
++    const plan = evidenceCardLayout(value, { w: 1032, h: 900 }, 48, true);
++    expect(plan.chart?.rows.map((row) => row.valueLabel)).toEqual(labels);
++    expect(plan.chart?.rows[0].value).toBe(34.567);
++    const html = renderToStaticMarkup(
++      <SharedExplanation
++        explanation={value}
++        bounds={{ x: 24, y: 24, w: 1032, h: 900 }}
++        minimumLabelPx={48}
++        compactEvidence
++      />,
++    );
++    for (const label of labels) expect(html).toContain(`>${label}<`);
++    expect(value).toEqual(original);
++  });
++  it("refuses an already-visible caption passed by the real caller instead of painting a second copy", () => {
++    expect(() =>
++      evidenceCardLayout(chart, { w: 1032, h: 900 }, 48, true, true),
++    ).toThrow(/one shared leaf caption/);
++    expect(() =>
++      renderToStaticMarkup(
++        <SharedExplanation
++          explanation={chart}
++          bounds={{ x: 24, y: 24, w: 1032, h: 900 }}
++          minimumLabelPx={48}
++          compactEvidence
++          captionAlreadyVisible
++        />,
++      ),
++    ).toThrow(/duplicate foreground caption/);
++  });
++});
+diff --git a/packages/episode-visuals/src/shared/relationship.ts b/packages/episode-visuals/src/shared/relationship.ts
+index 55ba20fc..065b1071 100644
+--- a/packages/episode-visuals/src/shared/relationship.ts
++++ b/packages/episode-visuals/src/shared/relationship.ts
+@@ -1,4 +1,9 @@
+ import { z } from "zod/v4";
++import { decimal } from "../vendor/ducktyper-visuals/core/numbers";
++import {
++  layoutPercentEvidence,
++  PercentEvidenceSchema,
++} from "../vendor/ducktyper-visuals/evidenceComparison";
+ import routedMetrics from "../../../../content/fonts/metrics/routed-gothic.json";
+ import {
+   visualSchema,
+@@ -13,8 +18,11 @@ import { themes } from "../vendor/ducktyper-visuals/core/theme";
+ import { nodeKinds } from "../vendor/ducktyper-visuals/diagram/shapes";
+ 
+ /** Immutable approved upstream source, never an edited consumer fork. */
+-export const SHARED_VISUALS_COMMIT = "d85d895eb4f75c5efb8e0bc86910338f5cc90116";
++export const SHARED_VISUALS_COMMIT = "8b21c799977f3ec41af4905dbe079c2799ec2044";
+ export const SHARED_VISUALS_LABEL_STACK = themes["profrod-board"].font.label;
++const PERCENT_CHART_TABLE = "percent-chart-table";
++const ILLUSTRATIVE_EXAMPLE = "illustrative-example";
++const OMIT_REDUNDANT = "omit-redundant";
+ const id = z
+   .string()
+   .regex(/^[a-z][a-z0-9-]*$/)
+@@ -57,6 +65,11 @@ export const ExplanatoryRelationshipSchema = z
+       .min(1)
+       .max(4),
+     staticStep: z.number().int().min(0).max(3),
++    /** Explicit evidence-only treatment of selected context, not source metadata. */
++    evidenceContextPresentation: z
++      .enum(["plain", "plate", OMIT_REDUNDANT])
++      .optional(),
++    evidenceView: z.literal(PERCENT_CHART_TABLE).optional(),
+     evidence: z
+       .array(
+         z
+@@ -68,10 +81,10 @@ export const ExplanatoryRelationshipSchema = z
+             status: z.enum([
+               "source-quotation",
+               "observed-result",
+-              "illustrative-example",
++              ILLUSTRATIVE_EXAMPLE,
+             ]),
+             /** Explicit source presentation only; provenance is unchanged. */
+-            sourceQuotationLabel: z.enum(["show", "omit-redundant"]).optional(),
++            sourceQuotationLabel: z.enum(["show", OMIT_REDUNDANT]).optional(),
+           })
+           .strict(),
+       )
+@@ -80,6 +93,25 @@ export const ExplanatoryRelationshipSchema = z
+       .optional(),
+   })
+   .strict()
++  .refine(
++    (value) =>
++      value.evidenceView === undefined ||
++      (value.evidence?.length === 1 &&
++        value.nodes.length === 1 &&
++        value.evidence[0].status === ILLUSTRATIVE_EXAMPLE &&
++        value.edges.length === 0 &&
++        value.evidenceContextPresentation === OMIT_REDUNDANT),
++    {
++      message:
++        "A percent chart/table needs one illustrative source, one subject, no connector and one shared caption",
++    },
++  )
++  .refine(
++    (value) =>
++      value.evidenceContextPresentation === undefined ||
++      Boolean(value.evidence),
++    { message: "Evidence context presentation requires source-bound evidence" },
++  )
+   .refine(
+     (value) =>
+       Boolean(value.evidence) ||
+@@ -193,7 +225,7 @@ function assertEvidenceSubjects(
+     if (
+       value.evidence.some(
+         (entry) =>
+-          entry.status !== "illustrative-example" &&
++          entry.status !== ILLUSTRATIVE_EXAMPLE &&
+           entry.content !== entry.quote,
+       )
+     )
+@@ -203,13 +235,75 @@ function assertEvidenceSubjects(
+   }
+ }
+ 
++/** One source payload drives both views. No independently authored table values. */
++function percentEvidenceSpec(value: ExplanatoryRelationship) {
++  const entry = value.evidence![0];
++  const rows = entry.content.split("\n").map((line) => {
++    const match = /^(.+?) ([0-9]+(?:\.[0-9]+)?)%$/.exec(line);
++    if (!match)
++      throw new Error(
++        "Percent evidence must retain exact Country N% source rows",
++      );
++    return { label: match[1], value: Number(match[2]) };
++  });
++  const step = value.steps[value.staticStep];
++  return PercentEvidenceSchema.parse({
++    title: value.nodes[0].label,
++    source: `${entry.sourceId}: illustrative classroom example; invented numbers, not observations.`,
++    status: entry.status,
++    rows,
++    steps: [{ title: step.title, caption: step.caption }],
++  });
++}
++
++/** Registered glyph metrics at the host's unchanged floor. Unknown glyphs refuse. */
++function measurePercentEvidence(text: string, fontPx: number) {
++  let width = 0,
++    top = 0,
++    bottom = 0;
++  const advances = routedMetrics.advances as Record<string, number>;
++  const ink = routedMetrics.inkBounds as Record<
++    string,
++    { top: number; bottom: number }
++  >;
++  for (const character of text) {
++    if (advances[character] === undefined || !ink[character])
++      throw new Error(
++        `Percent evidence lacks registered font metrics: ${character}`,
++      );
++    width += advances[character];
++    top = Math.max(top, ink[character].top);
++    bottom = Math.min(bottom, ink[character].bottom);
++  }
++  return {
++    width: (width / routedMetrics.unitsPerEm) * fontPx,
++    ascent: (top / routedMetrics.unitsPerEm) * fontPx,
++    descent: (-bottom / routedMetrics.unitsPerEm) * fontPx,
++  };
++}
++
+ /** Only actual visible words, never source prose borrowed into the candidate. */
+ export function relationshipAudienceTexts(
+   value: ExplanatoryRelationship,
+ ): string[] {
+   const step = value.steps[value.staticStep];
++  if (value.evidenceView === PERCENT_CHART_TABLE) {
++    const spec = percentEvidenceSpec(value);
++    return [
++      spec.title,
++      "Illustration: invented numbers",
++      step.caption,
++      "Bar chart",
++      "Table",
++      "0%",
++      "100%",
++      ...spec.rows.flatMap((row) => [row.label, `${decimal(row.value)}%`]),
++    ];
++  }
+   return [
+-    step.caption,
++    ...(value.evidenceContextPresentation === OMIT_REDUNDANT
++      ? []
++      : [step.caption]),
+     ...value.nodes.map((node) => node.label),
+     ...value.edges.map((edge) => edge.label),
+     ...(value.evidence?.flatMap((entry) => [
+@@ -328,7 +422,7 @@ function visibleEvidenceStatusLabels(
+   entry: NonNullable<ExplanatoryRelationship["evidence"]>[number],
+ ): string[] {
+   return entry.status === "source-quotation" &&
+-    entry.sourceQuotationLabel === "omit-redundant"
++    entry.sourceQuotationLabel === OMIT_REDUNDANT
+     ? []
+     : [evidenceStatusLabel(entry.status)];
+ }
+@@ -445,7 +539,8 @@ function layoutEvidenceCards(
+   // Comparisons relate evidence cards without inventing a causal direction.
+   const separator = value.layout === "comparison" ? " — " : " → ";
+   const links = [
+-    ...(captionAlreadyVisible
++    ...(captionAlreadyVisible ||
++    value.evidenceContextPresentation === OMIT_REDUNDANT
+       ? []
+       : wrap(value.steps[value.staticStep].caption, bounds.w - padding * 2)),
+     ...value.edges.flatMap((edge) =>
+@@ -457,18 +552,34 @@ function layoutEvidenceCards(
+           ),
+     ),
+   ];
++  const platedContext =
++    links.length > 0 &&
++    value.evidenceContextPresentation !== undefined &&
++    value.evidenceContextPresentation !== "plain";
++  const contextPadding = platedContext ? padding : 0;
++  const usedHeight =
++    cardBottom + gap + links.length * lineHeight + contextPadding * 2;
+   // Cards, actual links and the complete selected caption all occupy this
+   // foreground; immutable provenance stays in the source and SVG metadata.
+-  if (cardBottom + gap + links.length * lineHeight > bounds.h)
++  if (usedHeight > bounds.h)
+     throw new Error(
+       "Quoted evidence exceeds allocated foreground at the existing lettering floor; split or reallocate without losing conditions",
+     );
+   return {
++    chart: undefined,
+     cards: positioned,
+     columns,
+     links,
+-    usedHeight: cardBottom + gap + links.length * lineHeight,
+-    linksY: cardBottom + gap,
++    usedHeight,
++    linksY: cardBottom + gap + contextPadding,
++    contextPlate: platedContext
++      ? {
++          x: 0,
++          y: cardBottom + gap,
++          w: bounds.w,
++          h: links.length * lineHeight + contextPadding * 2,
++        }
++      : undefined,
+     fontPx,
+     lineHeight,
+     ascent,
+@@ -485,6 +596,32 @@ export function evidenceCardLayout(
+   captionAlreadyVisible = false,
+ ) {
+   const value = ExplanatoryRelationshipSchema.parse(raw);
++  if (value.evidenceView === PERCENT_CHART_TABLE) {
++    if (captionAlreadyVisible)
++      throw new Error(
++        "Percent chart/table needs one shared leaf caption; remove the duplicate foreground caption",
++      );
++    materializeRelationship(value);
++    const chart = layoutPercentEvidence(percentEvidenceSpec(value), {
++      width: bounds.w,
++      height: bounds.h,
++      fontPx,
++      fontFamily: themes.profrod.font.label,
++      measure: measurePercentEvidence,
++    });
++    return {
++      chart,
++      cards: [] as ReturnType<typeof layoutEvidenceCards>["cards"],
++      columns: 1,
++      links: [] as string[],
++      usedHeight: chart.height,
++      linksY: chart.height,
++      contextPlate: undefined,
++      fontPx,
++      lineHeight: chart.lineHeight,
++      ascent: chart.ascent,
++    };
++  }
+   if (compact && value.layout === "comparison" && value.nodes.length === 3) {
+     try {
+       return layoutEvidenceCards(
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/THIRD_PARTY.md b/packages/episode-visuals/src/vendor/ducktyper-visuals/THIRD_PARTY.md
+new file mode 100644
+index 00000000..22a592ff
+--- /dev/null
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/THIRD_PARTY.md
+@@ -0,0 +1,15 @@
++# Third-party notices
++
++`src/ink/rng.ts` and `src/ink/kernels.ts` adapt selected pure geometry from
++[looseleaf](https://github.com/rodriveracom/looseleaf/tree/4bdb647940e2fefb3cebb394f3bad25c766a27d2),
++`src/lib/ink/rng.ts`, `geom.ts` (seg), and `shapes.ts`
++(chain, squiggleLines, underlineLines, boxLines, loopLines, arrowLines, bracketLines).
++Copyright (c) 2026 Looseleaf contributors. The complete MIT permission and warranty
++notice is retained in [licenses/looseleaf-MIT.txt](licenses/looseleaf-MIT.txt) and
++must travel with materialized copies. Our adaptation excludes the React builder,
++mutable registry, paint/token serializer, charts, DOM effects, art and fonts.
++
++No looseleaf font, texture, character or sticker payload is distributed here.
++This notice does not license ProfRod assets or third-party dependencies; their
++existing rights and notices remain separate. New asset imports require an explicit
++materialization entry and their own source/license review.
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/VENDOR.lock b/packages/episode-visuals/src/vendor/ducktyper-visuals/VENDOR.lock
+index 330e4ffc..a5408a3a 100644
+--- a/packages/episode-visuals/src/vendor/ducktyper-visuals/VENDOR.lock
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/VENDOR.lock
+@@ -1,7 +1,9 @@
+-# ducktyper-visuals, vendored. Do not edit these files here; change the library and materialize again.
+-source rodriveracom/ducktyper-visuals
+-commit d85d895eb4f75c5efb8e0bc86910338f5cc90116
+-peer react ^19, zod ^3.25 || ^4 (imports zod/v4), katex ^0.17
++# dt-animationstudio-visuals. Do not edit: change the library and materialize again.
++format 2
++source rodriveracom/dt-animationstudio-visuals
++commit 8b21c799977f3ec41af4905dbe079c2799ec2044
++peer node >=22.13, react ^19, zod ^3.25 || ^4 (imports zod/v4), katex ^0.17
++057d7d01d98c062ebdaf6a554742a9bc1fded81fd02abaec03ae4c8396654390  THIRD_PARTY.md
+ d34d4212994558d9ff3d6acaf9a2e9448c3739785608552f5232eca878cceadc  builders/index.ts
+ b1b76365746fc016a97ed6a374c2b38cc28181ec18c2d2408afd9a4f3ace9597  catalog/agents.ts
+ 01fbad617d1b9e41dd7e0d6021427c1c8029cc22305451461251372f1ca50c1f  catalog/calculus.ts
+@@ -9,23 +11,33 @@ b1b76365746fc016a97ed6a374c2b38cc28181ec18c2d2408afd9a4f3ace9597  catalog/agents
+ 85b9e7be421136abdb86f932b62b074b0edb5463cbb4f0a61bcc8c09a19186c8  catalog/linear-algebra.ts
+ e07730a2c130542ff3a7161caf89d8de0fa0d4c3f2f8b382c2b5e160deca84c6  catalog/probability-2.ts
+ f7839aed6b79a554912bf54d53b0503651e279d5798c8dece81e0a2f82c8e70c  catalog/probability.ts
++2a0a7563db45a2cc8b3736200c8949f29a96d84323f9b0185ac2f68134b1f7fa  check-vendor.mjs
++d1235592497d06bd6837ef1c1e1d30f3a735f909d3deeae7b43b6f181c8a001f  check-vendor.sh
+ 1fa1833ee66daa724812322fcf2864ba5b60ebd44b67fdf25edec96cbab28894  clocks/index.ts
+ ec41aaf295caf71562d9b52e06ebfc084f18376f49f111a95f01a4ac72933738  components/Blocks.tsx
+ e1b1c64ec47f288a1ca5229712070bcb9405ac18c9f6c517b08321fa75b67653  components/Chart.tsx
+ defff9bd8a2515e065ae7881ee25ea7b11e8ffd4d06ef831d7fa45f58462f13a  components/Diagram.tsx
++c7f9b4e9b76f449760dce4a4bda898fa5b7302a71003604eb3397afa494cc53d  components/EditorialMarks.tsx
++3e436b259082e7cdc6fd860351415a3c8e41076a66dcb571823af50ec47ead7d  components/EditorialNotes.tsx
++53b9ae2a9cec609fd3216880517a17976cbac76092d7bc8b851df1c188536b63  components/EditorialSection.tsx
+ 9f39b74a171382fbee46177bb2ec71e6ac4aa4a275c22f8f4fb6b2954c8dc171  components/Equation.tsx
++d2b469757f34a858a45564725458ed1a2cf8e74a71bdc30a5f3d2039a48dc88a  components/EvidenceChartTable.tsx
+ b06458956c1edc17a91b9f978c883f699e702b6bcf6ebe369a30a1467ee6e866  components/Plane.tsx
+ c5e8b3ab63e442b1f3579017416bb27a7c44c23fa8a52442141452d5ffe89383  components/TensorGrid.tsx
+ e1b2522774b029098ba402eb7a08d04855b683ca94eaf88437e03fcbd2d51187  components/Visual.tsx
+-4f2a7d3a0afc7e737b22a4775fda40f5bf5897b0454d305e01a76be6bca258d8  components/svg.tsx
++8addfb8bae91f98e04b00af500cf0490842aa91758a3881947c0fc662e502dff  components/svg.tsx
+ 17198600c7951010c74e067bbaac3e53c7942c9337c829ef297d7f0bb3249c42  core/clock.ts
+ 7e41c85395d27c5a25e6046d22c3c6dfe6dabcf8f345867d5cc821bbbb0896e5  core/numbers.ts
+-12163df43d45c4dc92f5c2716bb2145b2b76c6c484a1b18fdadf2b441fcfdd49  core/theme.ts
++9355bf1ffcf1318b8069c3a65f42cb4aeb42145e0e2848a62a5a3d46b938ddc5  core/theme.ts
+ 82a031bae92dc8388c69823c5faee38cc723f10ee7c01d1f82dd5553328be081  core/tween.ts
+ e0ad7af47cdb3fec1a5e5fa90a900c6d958e2c1472443a4e85f0eba3ca2d959a  diagram/geometry.ts
+ b33128472c257c1a25066214666a90dd3dea499b3093da25bb2015e6039847fc  diagram/layout.ts
+ 541d340a4e35499dba82fe609e9f3f00ad5b09b9f10a6ac51e319e6d09a67146  diagram/shapes.ts
+-557f9b53cff96e01282c8daa248301fed955f072a0e24c8ef59aff4b26be5b65  index.ts
++30a2301d787f5851ceefb5a21f7af748a47d3d62ea951e8d4749d41e42494fff  editorial/index.ts
++251acd17b232f8ca967e70f644f5f53023ebf8cf2f10896c754cff28a3b478fa  editorial/layout.ts
++064c85af6edaca0cad9800bba9e07d451f359f8ef1ef879770fc163d8e2baf55  editorial/schema.ts
++377c474e6800459cd72f3b93a72ea1474dd3943c20e62e0454406959c021e1a5  evidenceComparison.ts
++e11b75067656f458e9c5fa0f2eb4475fed9b130bbbafe22fa18c042c6fbd6c78  index.ts
+ d9576e8235ba384a8ab7c3c69c509afd363cc318c34273768867563cf40978f8  ingredients/autodiff.ts
+ cf101d09ac4b2aa4ebb90ce23df994e6ea298d8eeab2948a9862b9c8ae22df35  ingredients/capabilities.ts
+ 6ff0727adc911c671faf72227aff83d523ec4894b32a7f6781690bf8afef6439  ingredients/index.ts
+@@ -34,7 +46,11 @@ cf101d09ac4b2aa4ebb90ce23df994e6ea298d8eeab2948a9862b9c8ae22df35  ingredients/ca
+ 6efb538e735dcf1984fe381d3f7c86b5e617f872c803c32985bd69a6785849bb  ingredients/recipes.ts
+ 9d1b9ef3ec5c9f838f5016ee28bd7022654554caa30ded4c1ce136ea7a804538  ingredients/surface.ts
+ 73adba6cf742b94becfd89d8e4505deb709922bfbc9b468c9bbd5a5de212daf7  ingredients/tensor.ts
+-73b565c34471c4b147f6c6b579d39f9d5bb1012a18025e4b438d1efd8231bdfb  responsive/ResponsiveVisual.tsx
++5b8b1ecfa3ef861677d33a2ed643f7af233ed895db99a25a5fe84ff6aaf81b1d  ink/index.ts
++5778aee490fd9c712170e0cf633caebf659e19e249784c4001c8100c4f572720  ink/kernels.ts
++5c5ccc589602e56f20482898e4f35c1305df3c417c852746e5dc8193438048c3  ink/rng.ts
++5a7c48962dbd30f330cba18a0f39c28b1e7be566f8d7786f3db148b326b44b38  licenses/looseleaf-MIT.txt
++f42e9ecee403cfa23ee78ecedbddd2b7b86c661dfed6c5f7d50dd5b5c15a1827  responsive/ResponsiveVisual.tsx
+ d45f1a5644cbb19a26af92ea3af3e91d5aa317baadfb5330f39b89f2db49e89a  responsive/index.ts
+ 7340c69c09fb7f62fcddb7c15faf7aa991d23d30ea8ba50c711cd4b1c283a807  responsive/layout.ts
+ 882ac773f2ff65ffe08deb3feed5a720b5ffd26efbf22b41ef28aad30666450d  schema/index.ts
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/check-vendor.mjs b/packages/episode-visuals/src/vendor/ducktyper-visuals/check-vendor.mjs
+new file mode 100644
+index 00000000..5b43bb3e
+--- /dev/null
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/check-vendor.mjs
+@@ -0,0 +1,71 @@
++import { createHash } from 'node:crypto';
++import { lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
++import { dirname, join, resolve } from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++export const digest = bytes => createHash('sha256').update(bytes).digest('hex');
++export function safePath(value) {
++  if (typeof value !== 'string' || !/^[A-Za-z0-9_.@/-]+$/.test(value) || value.startsWith('/') || value.split('/').some(p => !p || p === '.' || p === '..')) {
++    throw new Error(`unsafe vendor path: ${JSON.stringify(value)}`);
++  }
++  return value;
++}
++export function regularFile(root, name) {
++  safePath(name);
++  let current = root;
++  for (const part of name.split('/')) {
++    current = join(current, part);
++    if (lstatSync(current).isSymbolicLink()) throw new Error(`symlink in vendor path: ${name}`);
++  }
++  if (!lstatSync(current).isFile()) throw new Error(`not a regular vendor file: ${name}`);
++  return readFileSync(current);
++}
++export function walk(root, prefix = '') {
++  const files = [];
++  for (const entry of readdirSync(join(root, prefix), { withFileTypes: true })) {
++    const name = prefix ? `${prefix}/${entry.name}` : entry.name;
++    safePath(name);
++    if (entry.isSymbolicLink()) throw new Error(`symlink in vendor: ${name}`);
++    if (entry.isDirectory()) files.push(...walk(root, name));
++    else if (entry.isFile()) files.push(name);
++    else throw new Error(`unsupported vendor entry: ${name}`);
++  }
++  return files.sort();
++}
++export function readLock(root, { allowLegacy = false } = {}) {
++  const text = regularFile(root, 'VENDOR.lock').toString('utf8');
++  const entries = new Map();
++  for (const line of text.split('\n')) {
++    if (!line || line.startsWith('#')) continue;
++    const match = /^([0-9a-f]{64})  (.+)$/.exec(line);
++    if (match) {
++      const name = safePath(match[2]);
++      if (name === 'VENDOR.lock' || entries.has(name)) throw new Error('invalid duplicate/self lock entry');
++      entries.set(name, match[1]);
++    } else if (!/^(source|commit|peer|format) [^\r\n]+$/.test(line)) throw new Error(`invalid vendor lock line: ${line}`);
++  }
++  if (!/^commit [0-9a-f]{40,64}$/m.test(text) || entries.size === 0) throw new Error('missing vendor commit/files');
++  const legacy = !/^format 2$/m.test(text);
++  if (legacy && !allowLegacy) throw new Error('legacy vendor lock: materialize from the library to upgrade');
++  if (!legacy && (!entries.has('check-vendor.sh') || !entries.has('check-vendor.mjs'))) throw new Error('checker must be hashed');
++  return { entries, text, legacy };
++}
++export function checkVendor(root, options) {
++  const lock = readLock(root, options);
++  for (const [name, hash] of lock.entries) {
++    if (digest(regularFile(root, name)) !== hash) throw new Error(`vendor file edited: ${name}`);
++  }
++  for (const name of walk(root)) {
++    if (name !== 'VENDOR.lock' && !lock.entries.has(name) && !(lock.legacy && name === 'check-vendor.sh')) throw new Error(`unlisted vendor file: ${name}`);
++  }
++  return lock;
++}
++if (process.argv[1] && realpathSync(resolve(process.argv[1])) === fileURLToPath(import.meta.url)) {
++  try {
++    const lock = checkVendor(dirname(fileURLToPath(import.meta.url)));
++    console.log(`check-vendor: ${lock.entries.size} files match ${lock.text.match(/^commit .+$/m)[0]}`);
++  } catch (error) {
++    console.error(`check-vendor: ${error.message}`);
++    process.exitCode = 1;
++  }
++}
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/check-vendor.sh b/packages/episode-visuals/src/vendor/ducktyper-visuals/check-vendor.sh
+index 362015be..e71a7a37 100755
+--- a/packages/episode-visuals/src/vendor/ducktyper-visuals/check-vendor.sh
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/check-vendor.sh
+@@ -1,22 +1,4 @@
+ #!/bin/sh
+-# Drift gate for a vendored copy of ducktyper-visuals. Run from anywhere:
+-#   sh path/to/vendored/check-vendor.sh
+-# Fails if any file listed in VENDOR.lock changed, went missing, or if a source file
+-# appears that the lock does not list.
++# All files, including assets/notices and this checker, are locked. No in-place edits.
+ set -eu
+-dir=$(cd "$(dirname "$0")" && pwd)
+-cd "$dir"
+-[ -f VENDOR.lock ] || { echo "check-vendor: no VENDOR.lock in $dir" >&2; exit 1; }
+-hash() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$@"; else shasum -a 256 "$@"; fi; }
+-status=0
+-listed=$(grep -E '^[0-9a-f]{64}  ' VENDOR.lock)
+-echo "$listed" | while IFS= read -r line; do
+-  want=$(echo "$line" | cut -c1-64); f=$(echo "$line" | cut -c67-)
+-  if [ ! -f "$f" ]; then echo "check-vendor: missing $f" >&2; exit 1; fi
+-  got=$(hash "$f" | cut -c1-64)
+-  [ "$got" = "$want" ] || { echo "check-vendor: $f was edited in place (sha256 $got, lock says $want)" >&2; exit 1; }
+-done || status=1
+-extra=$(find . -type f \( -name '*.ts' -o -name '*.tsx' \) | sed 's|^\./||' | LC_ALL=C sort | while IFS= read -r f; do echo "$listed" | cut -c67- | grep -qxF "$f" || echo "$f"; done)
+-[ -z "$extra" ] || { echo "check-vendor: files not in the lock: $extra" >&2; status=1; }
+-[ $status = 0 ] && echo "check-vendor: $(echo "$listed" | wc -l | tr -d ' ') files match $(grep '^commit ' VENDOR.lock)"
+-exit $status
++exec node "$(dirname "$0")/check-vendor.mjs"
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/components/EditorialMarks.tsx b/packages/episode-visuals/src/vendor/ducktyper-visuals/components/EditorialMarks.tsx
+new file mode 100644
+index 00000000..875382cd
+--- /dev/null
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/components/EditorialMarks.tsx
+@@ -0,0 +1,8 @@
++import { inkGeometry, type InkRecipe } from '../ink';
++import { color, onFill, type Theme, type Role } from '../core/theme';
++/** Geometry and reveal are explicit. Text is a separate crisp, accessible layer. */
++export function EditorialMark({ recipe, theme, role = 'accent', progress = 1, fill = false, surfaceRole, strokeFilter }: { recipe: InkRecipe; theme: Theme; role?: Role; progress?: number; fill?: boolean; surfaceRole?: Role; strokeFilter?: string }) {
++  const geometry = inkGeometry(recipe);
++  const p = Number.isFinite(progress) ? Math.max(0, Math.min(1, progress)) : 1;
++  return <g filter={strokeFilter} data-editorial-mark={recipe.kind} aria-hidden="true">{geometry.paths.map((path, i) => <path key={i} d={path.d} fill={fill ? color(theme, role) : 'none'} fillOpacity={fill ? 0.15 : undefined} stroke={surfaceRole ? onFill(theme, color(theme, surfaceRole)) : color(theme, role)} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={fill ? undefined : 1} strokeDashoffset={fill ? undefined : 1 - p} />)}</g>;
++}
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/components/EditorialNotes.tsx b/packages/episode-visuals/src/vendor/ducktyper-visuals/components/EditorialNotes.tsx
+new file mode 100644
+index 00000000..b8f3729f
+--- /dev/null
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/components/EditorialNotes.tsx
+@@ -0,0 +1,22 @@
++import { color, onFill, textColor, type Theme } from '../core/theme';
++import type { EditorialLine, EditorialNote } from '../editorial';
++import { EditorialMark } from './EditorialMarks';
++export type NoteMaterial = 'paper' | 'board';
++export function EditorialText({ line, theme, fill }: { line: EditorialLine; theme: Theme; fill?: string }) {
++  return <text data-editorial-label={line.id} x={line.x} y={line.y} style={{ fontFamily: line.font.family, fontSize: line.font.size, fontWeight: line.font.weight, fill: fill ?? textColor(theme, line.role), letterSpacing: 'normal' }}>{line.text}</text>;
++}
++/** Shared note drawing; semantic hosts choose margin/callout/sticky rather than fork the outline. */
++export function EditorialNoteBox({ note, material, seed, theme, strokeFilter }: { note: EditorialNote; material: NoteMaterial; seed: string; theme: Theme; strokeFilter?: string }) {
++  const { box } = note;
++  const paper = material === 'paper' && note.kind === 'sticky';
++  const fill = paper ? color(theme, 'accent') : theme.paper;
++  const ink = paper ? onFill(theme, fill) : undefined;
++  return <g data-editorial-note={note.kind} data-note-material={paper ? 'paper' : 'board'} role="group" aria-label={note.lines.map(l => l.text).join(' ')}>
++    <rect x={box.x} y={box.y} width={box.w} height={box.h} rx={3} fill={fill} />
++    <EditorialMark recipe={{ kind: 'box', seed: `${seed}/${note.id}`, x: box.x, y: box.y, width: box.w, height: box.h }} theme={theme} role={paper ? 'ink' : 'accent'} surfaceRole={paper ? 'accent' : undefined} strokeFilter={strokeFilter} />
++    {note.lines.map(line => <EditorialText key={line.id} line={line} theme={theme} fill={ink} />)}
++  </g>;
++}
++export const MarginNote = EditorialNoteBox;
++export const Callout = EditorialNoteBox;
++export const StickyNote = EditorialNoteBox;
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/components/EditorialSection.tsx b/packages/episode-visuals/src/vendor/ducktyper-visuals/components/EditorialSection.tsx
+new file mode 100644
+index 00000000..6bd0f037
+--- /dev/null
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/components/EditorialSection.tsx
+@@ -0,0 +1,37 @@
++import { useId } from 'react';
++import { clamp01, clampStep } from '../core/clock';
++import { textColor, type Theme } from '../core/theme';
++import type { EditorialPlan } from '../editorial';
++import { ResponsiveVisual } from '../responsive/ResponsiveVisual';
++import { Board, ChalkFilter } from './svg';
++import { EditorialText, EditorialNoteBox, type NoteMaterial } from './EditorialNotes';
++import { EditorialMark } from './EditorialMarks';
++/** Same pure component tree for a reading page, a frame clock and a static/no-JS export. */
++export function EditorialSection({ visual, step, progress, theme, material }: { visual: EditorialPlan; step: number; progress: number; theme: Theme; material: NoteMaterial }) {
++  const p = clamp01(progress), s = clampStep(step, visual.steps.length);
++  const current = visual.steps[s], id = useId().replace(/:/g, '');
++  const callout = visual.notes.find(n => n.kind === 'callout')!;
++  const emphasis = callout.emphasis, highlight = visual.paragraphs[1]?.[0];
++  const strokeFilter = theme.chalk ? `url(#editorial-chalk-${id})` : undefined;
++  return <svg data-editorial-section={visual.id} data-step={s} data-progress={p} data-material={material} xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${visual.width} ${visual.height}`} width={visual.width} height={visual.height} role="img" aria-label={visual.title.map(t => t.text).join(' ')} style={{ display: 'block', width: '100%', height: 'auto', background: theme.paper }}>
++    <title>{visual.title.map(t => t.text).join(' ')}</title><desc>{current.caption.map(t => t.text).join(' ')}</desc>
++    <rect width={visual.width} height={visual.height} fill={theme.paper} />
++    {theme.chalk && <Board width={visual.width} height={visual.height} />}
++    <defs><ChalkFilter id={`editorial-chalk-${id}`} grain="editorial" /></defs>
++    <g filter={strokeFilter}>
++      <EditorialMark recipe={{ kind: 'underline', seed: `${visual.seed}/title`, x: visual.title[0].x, y: visual.title.at(-1)!.y + 9, width: Math.min(visual.title.at(-1)!.w, 230), style: 'wavy' }} theme={theme} progress={p} />
++      <EditorialMark recipe={{ kind: 'bracket', seed: `${visual.seed}/paragraph`, x: visual.paragraphs[0][0].x - 9, y: visual.paragraphs[0][0].y - visual.paragraphs[0][0].font.size, height: visual.paragraphs[0].at(-1)!.y - visual.paragraphs[0][0].y + visual.paragraphs[0][0].font.size + 4, direction: 1 }} theme={theme} progress={p} />
++    </g>
++    {highlight && <EditorialMark recipe={{ kind: 'box', seed: `${visual.seed}/highlight`, x: highlight.ink.x - 7, y: highlight.ink.y - 5, width: highlight.ink.w + 14, height: highlight.ink.h + 10 }} theme={theme} fill strokeFilter={strokeFilter} />}
++    {visual.title.map(line => <EditorialText key={line.id} line={line} theme={theme} />)}
++    {visual.paragraphs.flat().map(line => <EditorialText key={line.id} line={line} theme={theme} />)}
++    {visual.notes.map(note => <EditorialNoteBox key={note.id} note={note} material={material} seed={visual.seed} theme={theme} strokeFilter={strokeFilter} />)}
++    {emphasis && <EditorialMark recipe={{ kind: 'circle', seed: `${visual.seed}/result`, x: emphasis.x, y: emphasis.y, width: emphasis.w, height: emphasis.h }} theme={theme} progress={p} strokeFilter={strokeFilter} />}
++
++    <svg x={visual.diagramBox.x} y={visual.diagramBox.y} width={visual.diagramBox.w} height={visual.diagramBox.h} viewBox={`0 0 ${visual.diagramBox.w} ${visual.diagramBox.h}`} data-editorial-diagram=""><ResponsiveVisual plan={visual.diagram} theme={theme} background={false} strokeFilter={strokeFilter} /></svg>
++    {[...current.title, ...current.caption, ...visual.source].map(line => <EditorialText key={line.id} line={line} theme={theme} />)}
++    {visual.asset && visual.assetBox && <image data-editorial-cast="" data-source-sha256={visual.asset.sha256} href={visual.asset.href} x={visual.assetBox.x} y={visual.assetBox.y} width={visual.assetBox.w} height={visual.assetBox.h} preserveAspectRatio="xMidYMid meet" role="img" aria-label={visual.asset.alt} />}
++    {visual.watermark && <svg data-editorial-watermark="" x={visual.width - 158} y={visual.footerY - 30} width={28} height={30} viewBox={visual.watermark.viewBox.join(' ')} aria-hidden="true"><path d={visual.watermark.d} fill={textColor(theme, 'ink')} /></svg>}
++    <text x={visual.width - (visual.width < 400 ? 20 : 32)} y={visual.footerY} textAnchor="end" style={{ fill: textColor(theme, 'ink'), fontFamily: theme.font.label, fontSize: 14 }}>{visual.publisher}</text>
++  </svg>;
++}
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/components/EvidenceChartTable.tsx b/packages/episode-visuals/src/vendor/ducktyper-visuals/components/EvidenceChartTable.tsx
+new file mode 100644
+index 00000000..3047e0b3
+--- /dev/null
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/components/EvidenceChartTable.tsx
+@@ -0,0 +1,33 @@
++import type {FrameProps} from '../core/clock';
++import {color,textColor,type Role} from '../core/theme';
++import type {PercentEvidencePlan} from '../evidenceComparison';
++
++/** Complete paired evidence at every host clock: one row drives the bar and table. */
++export function EvidenceChartTable({spec:p,theme}:FrameProps<PercentEvidencePlan>) {
++  if(p.fontFamily!==theme.font.label)throw new Error('Percent evidence painter must use the measured font family');
++  const roles:Role[]=['s0','s1','s2','s3','s4','s5'];
++  const text={fontFamily:theme.font.label,fontSize:p.fontPx,fill:textColor(theme),fontVariantNumeric:'tabular-nums'} as const;
++  return <svg data-dtv-percent-evidence="" width={p.width} height={p.height} viewBox={`0 0 ${p.width} ${p.height}`} role="img" aria-label={p.spec.title}>
++    <title>{p.spec.title}</title><desc>{p.spec.source} {p.spec.steps[0].caption}</desc>
++    <rect width={p.width} height={p.height} rx={12} fill={theme.paper}/>
++    {p.heading.map((line,i)=><text key={i} x={p.pad} y={p.pad+p.ascent+i*p.lineHeight} style={text}>{line}</text>)}
++    <rect x={0} y={p.top} width={p.chartW} height={p.height-p.top} fill={theme.paper} stroke={color(theme,'ink')}/>
++    <rect x={p.tableX} y={p.top} width={p.tableW} height={p.height-p.top} fill={theme.paper} stroke={color(theme,'ink')}/>
++    <text x={p.pad} y={p.top+p.ascent} style={text}>Bar chart</text>
++    <text x={p.tableX+p.pad} y={p.top+p.ascent} style={text}>Table</text>
++    {p.rows.map((row,i)=>{
++      const fill=color(theme,roles[i%roles.length]);
++      const cy=row.y+p.rowHeight/2;
++      return <g key={row.label} data-evidence-row={row.label}>
++        <rect data-percent-track="" x={p.pad} y={row.y+p.pad/2} width={p.chartInnerW} height={p.rowHeight-p.pad} fill={theme.well}/>
++        <rect data-percent-bar={row.valueLabel} x={p.pad} y={row.y+p.pad/2} width={row.barWidth} height={p.rowHeight-p.pad} fill={fill}/>
++        <line x1={p.tableX} x2={p.tableX+p.tableW} y1={row.y} y2={row.y} stroke={color(theme,'muted')}/>
++        <rect x={p.tableX+p.pad} y={cy-p.marker/2} width={p.marker} height={p.marker} fill={fill}/>
++        <text x={p.tableX+p.pad+p.marker+p.gap} y={row.y+(p.rowHeight-p.lineHeight)/2+p.ascent} style={text}>{row.label}</text>
++        <text data-percent-value="" x={p.tableX+p.tableW-p.pad} y={row.y+(p.rowHeight-p.lineHeight)/2+p.ascent} textAnchor="end" style={text}>{row.valueLabel}</text>
++      </g>;
++    })}
++    <text x={p.pad} y={p.bottom+p.pad+p.ascent} style={text}>0%</text>
++    <text x={p.chartW-p.pad} y={p.bottom+p.pad+p.ascent} textAnchor="end" style={text}>100%</text>
++  </svg>;
++}
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/components/svg.tsx b/packages/episode-visuals/src/vendor/ducktyper-visuals/components/svg.tsx
+index f258ae29..2f550dfa 100644
+--- a/packages/episode-visuals/src/vendor/ducktyper-visuals/components/svg.tsx
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/components/svg.tsx
+@@ -5,7 +5,7 @@
+  */
+ import { useId, type ReactNode } from 'react';
+ import { HEIGHT, WIDTH } from '../schema';
+-import { textColor, type Role, type Theme } from '../core/theme';
++import { BOARD_EFFECTS, textColor, type Role, type Theme } from '../core/theme';
+ 
+ export const FONT = { s: 24, m: 30, l: 40, xl: 60 } as const;
+ export type Size = keyof typeof FONT;
+@@ -26,12 +26,12 @@ export function Frame({ theme, title, desc, children, height = HEIGHT }: { theme
+ 
+ /** The house chalkboard under the drawing, as profrod-site draws it (scripts/diagrams/chalkboard-v1.js): an erased-board
+  *  wash, fine chalk grain and a soft vignette over the board color. Static: nothing here moves with the clock. */
+-function Board({ height }: { height: number }) {
++export function Board({ height, width = WIDTH }: { height: number; width?: number }) {
+   const id = useId().replace(/:/g, '');
+   return (
+     <g data-board="" aria-hidden="true">
+       <defs>
+-        <radialGradient id={`vignette-${id}`} cx="50%" cy="45%" r="75%"><stop offset="55%" stopColor="#000" stopOpacity={0} /><stop offset="100%" stopColor="#000" stopOpacity={0.28} /></radialGradient>
++        <radialGradient id={`vignette-${id}`} cx="50%" cy="45%" r="75%"><stop offset="55%" stopColor={BOARD_EFFECTS.vignette} stopOpacity={0} /><stop offset="100%" stopColor={BOARD_EFFECTS.vignette} stopOpacity={0.28} /></radialGradient>
+         <filter id={`grain-${id}`} x="0" y="0" width="100%" height="100%">
+           <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves={2} seed={3} result="noise" />
+           <feColorMatrix in="noise" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.055 0" />
+@@ -41,9 +41,9 @@ function Board({ height }: { height: number }) {
+           <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.07 -0.01" />
+         </filter>
+       </defs>
+-      <rect width={WIDTH} height={r(height)} filter={`url(#wash-${id})`} />
+-      <rect width={WIDTH} height={r(height)} filter={`url(#grain-${id})`} />
+-      <rect width={WIDTH} height={r(height)} fill={`url(#vignette-${id})`} />
++      <rect width={width} height={r(height)} filter={`url(#wash-${id})`} />
++      <rect width={width} height={r(height)} filter={`url(#grain-${id})`} />
++      <rect width={width} height={r(height)} fill={`url(#vignette-${id})`} />
+     </g>
+   );
+ }
+@@ -52,11 +52,11 @@ function Board({ height }: { height: number }) {
+  *  chalk filter, pressed harder: fewer skips, since a diagram on air is often half a phone screen, not a page read up
+  *  close). One filter over a whole layer of shapes: a filter per element measures its region from that element's
+  *  box, and a straight edge or an arrowhead then vanishes. Never over lettering, which it would rasterize and pit. */
+-export function ChalkFilter({ id }: { id: string }) {
++export function ChalkFilter({ id, grain = 'broadcast' }: { id: string; grain?: 'broadcast' | 'editorial' }) {
+   return (
+     <filter id={id} x="-5%" y="-5%" width="110%" height="110%">
+       <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves={1} seed={5} result="skips" />
+-      <feColorMatrix in="skips" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.45" result="holes" />
++      <feColorMatrix in="skips" type="matrix" values={grain === 'editorial' ? '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 1.7' : '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.45'} result="holes" />
+       <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves={2} seed={9} result="warp" />
+       <feDisplacementMap in="SourceGraphic" in2="warp" scale={1.6} xChannelSelector="R" yChannelSelector="G" result="wobbly" />
+       <feComposite in="wobbly" in2="holes" operator="in" />
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/core/theme.ts b/packages/episode-visuals/src/vendor/ducktyper-visuals/core/theme.ts
+index 1183dd65..8c84a2ae 100644
+--- a/packages/episode-visuals/src/vendor/ducktyper-visuals/core/theme.ts
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/core/theme.ts
+@@ -23,7 +23,7 @@ export interface Theme {
+    * `paper` (Golden Brass on cream, for example). Missing roles use `role`.
+    */
+   text: Partial<Record<Role, string>>;
+-  font: { label: string; math: string; mono: string };
++  font: { label: string; math: string; mono: string; heading?: string };
+   /** Dark themes draw light-on-dark; components lower some fills' opacity. */
+   dark: boolean;
+   /** Boxes and containers drawn by hand (a seeded wobble and a second pass of the pen), as Prof Rod's graph paper and
+@@ -76,7 +76,7 @@ export const profrodBoard: Theme = {
+   well: '#3a5750',
+   line: '#4f6b63',
+   role: {
+-    ink: '#fffdf7', // chalk white
++    ink: '#f4efe2', // profrod-site@479f230 chalkboard-palette-v1.mjs
+     muted: '#bfd0c8',
+     accent: '#f4da9a', // chalk yellow
+     focus: '#bfd8e6', // chalk blue
+@@ -91,10 +91,11 @@ export const profrodBoard: Theme = {
+     s2: '#c1c497', // chalk sage
+     s3: '#c79a61', // oak light
+     s4: '#d79781', // chalk clay
+-    s5: '#fffdf7',
++    s5: '#f4efe2',
+   },
+   text: { highlight: '#f4da9a' },
+-  font: profrod.font,
++  // Source: engine@2cef6d09 brands/profrod/profrod.brand.yaml, teaching/display.
++  font: { ...profrod.font, heading: '"Fraunces", "Source Serif 4", Georgia, serif' },
+   dark: true,
+   hand: true,
+   chalk: true,
+@@ -212,3 +213,7 @@ export const onFill = (t: Theme, fill: string) => {
+ };
+ /** Text that sits in a well (a matrix cell): deepened to 4.5:1 against the well as well. */
+ export const cellText = (t: Theme, r: Role = 'ink') => deepen(textColor(t, r), t.well, t.role.ink, TEXT_CONTRAST);
++
++/** Source: profrod-site@479f230 scripts/diagrams/chalkboard-v2.js and chalkboard-palette-v1.mjs;
++ * font role: engine@2cef6d09 brands/profrod/profrod.brand.yaml. No new brand colors. */
++export const BOARD_EFFECTS = { vignette: '#000000' } as const;
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/editorial/index.ts b/packages/episode-visuals/src/vendor/ducktyper-visuals/editorial/index.ts
+new file mode 100644
+index 00000000..8161f109
+--- /dev/null
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/editorial/index.ts
+@@ -0,0 +1,2 @@
++export * from './schema';
++export * from './layout';
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/editorial/layout.ts b/packages/episode-visuals/src/vendor/ducktyper-visuals/editorial/layout.ts
+new file mode 100644
+index 00000000..d1e73114
+--- /dev/null
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/editorial/layout.ts
+@@ -0,0 +1,125 @@
++import type { Theme, Role } from '../core/theme';
++import { layoutResponsive } from '../responsive/layout';
++import { EditorialSchema, EditorialAssetSchema, EditorialWatermarkSchema, type EditorialSpec, type EditorialAsset, type EditorialWatermark } from './schema';
++export interface EditorialFont { family: string; size: number; weight: number; }
++export interface EditorialLine { id: string; text: string; x: number; y: number; w: number; ink: EditorialBox; font: EditorialFont; role: Role; }
++export interface EditorialBox { x: number; y: number; w: number; h: number; }
++export interface EditorialNote { id: string; kind: 'margin' | 'callout' | 'sticky'; box: EditorialBox; lines: EditorialLine[]; emphasis?: EditorialBox; }
++export interface EditorialMetrics { width: number; measure: (text: string, font: EditorialFont) => number; measureInk?: (text: string, font: EditorialFont) => EditorialBox; }
++/** Explicit host font metrics in, plain immutable-by-contract layout out. No browser/time reads. */
++export function layoutEditorial(input: EditorialSpec, target: EditorialMetrics, theme: Theme, rawAsset?: EditorialAsset, rawWatermark?: EditorialWatermark) {
++  const spec = EditorialSchema.parse(input);
++  const watermark = rawWatermark ? EditorialWatermarkSchema.parse(rawWatermark) : undefined;
++  const asset = rawAsset ? EditorialAssetSchema.parse(rawAsset) : undefined;
++  const width = target.width;
++  if (!Number.isInteger(width) || width < 280 || width > 1600) throw new RangeError('EDITORIAL_WIDTH_OUT_OF_RANGE');
++  const measure = (text: string, font: EditorialFont) => {
++    const value = target.measure(text, font);
++    if (!Number.isFinite(value) || value < 0 || (text.length > 0 && value === 0) || value > 1_000_000) throw new RangeError('EDITORIAL_INVALID_FONT_METRICS');
++    return value;
++  };
++  const pad = width < 400 ? 20 : width < 800 ? 32 : 48;
++  const gutter = width >= 900 ? 220 : 0, gap = 28;
++  const bodyWidth = Math.min(720, width - pad * 2 - (gutter ? gutter + gap : 0));
++  const x = pad, bodySize = width < 400 ? 16 : 18;
++  const body: EditorialFont = { family: theme.font.heading ?? theme.font.label, size: bodySize, weight: 400 };
++  const annotation: EditorialFont = { family: theme.font.label, size: width < 400 ? 15 : 16, weight: 500 };
++  const heading: EditorialFont = { family: theme.font.heading ?? theme.font.label, size: width < 400 ? 30 : width < 800 ? 36 : 44, weight: 600 };
++  function wrap(text: string, font: EditorialFont, maxWidth: number) {
++    const rows: string[] = [];
++    for (const paragraph of text.split('\n')) {
++      let current = '';
++      for (const word of paragraph.split(/\s+/).filter(Boolean)) {
++        if (measure(word, font) > maxWidth) throw new RangeError('EDITORIAL_WORD_EXCEEDS_LINE');
++        const next = current ? `${current} ${word}` : word;
++        if (current && measure(next, font) > maxWidth) { rows.push(current); current = word; } else current = next;
++      }
++      if (current) rows.push(current);
++    }
++    return rows;
++  }
++  function line(id: string, text: string, font: EditorialFont, lx: number, baseline: number, role: Role): EditorialLine {
++    const w = measure(text, font);
++    const ink = target.measureInk?.(text, font) ?? { x: 0, y: -font.size, w, h: font.size * 1.3 };
++    if (![ink.x, ink.y, ink.w, ink.h].every(Number.isFinite) || ink.w < 0 || ink.h <= 0 || Math.max(Math.abs(ink.x), Math.abs(ink.y), ink.w, ink.h) > 1_000_000) throw new RangeError('EDITORIAL_INVALID_INK_METRICS');
++    return { id, text, x: lx, y: baseline, w, ink: { x: lx + ink.x, y: baseline + ink.y, w: ink.w, h: ink.h }, font, role };
++  }
++  function lines(id: string, text: string, font: EditorialFont, maxWidth: number, lx: number, top: number, role: Role = 'ink', leading = font.size * 1.85) {
++    return wrap(text, font, maxWidth).map((text, i) => line(`${id}:${i}`, text, font, lx, top + font.size + i * leading, role));
++  }
++  function move(row: EditorialLine, dx: number, dy: number) {
++    row.x += dx; row.y += dy; row.ink.x += dx; row.ink.y += dy;
++  }
++  const title = lines('title', spec.title, heading, bodyWidth, x, pad);
++  let y = title.at(-1)!.y + 32;
++  const paragraphs: EditorialLine[][] = [];
++  for (const [i, paragraph] of spec.paragraphs.entries()) {
++    const row = lines(`paragraph-${i}`, paragraph, body, bodyWidth, x, y);
++    paragraphs.push(row); y = row.at(-1)!.y + bodySize * 1.9;
++  }
++  const paragraphBottom = y;
++  const notes: EditorialNote[] = [];
++  function note(id: string, kind: EditorialNote['kind'], text: { title: string; body: string; term?: string }, nx: number, ny: number, nw: number) {
++    const inset = 20, leading = Math.max(body.size, annotation.size) * 1.85;
++    const title = lines(`${id}-title`, text.title, { ...annotation, weight: 700 }, nw - inset * 2, nx + inset, ny + inset, 'ink', leading);
++    let contents = lines(`${id}-body`, text.body, body, nw - inset * 2, nx + inset, title.at(-1)!.y + leading - body.size, 'ink', leading);
++    let emphasis: EditorialBox | undefined;
++    if (text.term) {
++      const matches = contents.filter(row => row.text.includes(text.term!));
++      if (matches.length !== 1 || text.body.split(text.term).length !== 2) throw new Error('EDITORIAL_EMPHASIS_TERM_NOT_UNIQUE_OR_WRAPPED');
++      const row = matches[0], index = contents.indexOf(row), offset = row.text.indexOf(text.term);
++      const prefix = row.text.slice(0, offset), suffix = row.text.slice(offset + text.term.length);
++      const term = line(row.id + '-term', text.term, row.font, nx + inset, row.y, row.role);
++      const px = term.ink.w * .3 + 6, py = term.ink.h * .65 + 4;
++      const termX = nx + inset + (prefix ? measure(prefix, row.font) + px + 8 : px) - (term.ink.x - term.x);
++      move(term, termX - term.x, 0);
++      emphasis = { x: term.ink.x - px, y: term.ink.y - py, w: term.ink.w + 2 * px, h: term.ink.h + 2 * py };
++      const beforeBottom = index ? contents[index - 1].ink.y + contents[index - 1].ink.h : title.at(-1)!.ink.y + title.at(-1)!.ink.h;
++      const dy = Math.max(0, beforeBottom + 10 - emphasis.y);
++      move(term, 0, dy); emphasis.y += dy;
++      const fragments: EditorialLine[] = [];
++      if (prefix) fragments.push(line(row.id + '-prefix', prefix, row.font, nx + inset, term.y, row.role));
++      fragments.push(term);
++      if (suffix) fragments.push(line(row.id + '-suffix', suffix, row.font, emphasis.x + emphasis.w + 8, term.y, row.role));
++      const last = fragments.at(-1)!;
++      if (emphasis.x < nx + 6 || Math.max(emphasis.x + emphasis.w, last.ink.x + last.ink.w) > nx + nw - 6) throw new Error('EDITORIAL_EMPHASIS_EXCEEDS_CONTAINER');
++      const after = contents.slice(index + 1);
++      if (after.length) {
++        const shift = Math.max(dy, emphasis.y + emphasis.h + 10 - after[0].ink.y);
++        after.forEach(item => move(item, 0, shift));
++      }
++      contents = [...contents.slice(0, index), ...fragments, ...after];
++    }
++    const bottom = Math.max(...contents.map(row => row.ink.y + row.ink.h), emphasis ? emphasis.y + emphasis.h : 0);
++    const h = bottom - ny + inset;
++    const value = { id, kind, box: { x: nx, y: ny, w: nw, h }, lines: [...title, ...contents], emphasis };
++    notes.push(value); return value;
++  }
++  const margin = note('margin-note', 'margin', spec.marginNote, gutter ? x + bodyWidth + gap : x, gutter ? title.at(-1)!.y + 32 : y, gutter || bodyWidth);
++  if (!gutter) y = margin.box.y + margin.box.h + gap;
++  const callout = note('callout', 'callout', spec.callout, x, y, bodyWidth);
++  y = callout.box.y + callout.box.h + 16;
++  const diagramWidth = bodyWidth;
++  const diagram = layoutResponsive(spec.diagram, 0, { width: diagramWidth, height: 110, fontSize: annotation.size, measure: (text, size) => measure(text, { ...annotation, size }) });
++  if (!diagram.admitted) throw new Error(`EDITORIAL_DIAGRAM_REFUSED: ${JSON.stringify(diagram.findings)}`);
++  const diagramBottom = Math.max(...diagram.labels.map(label => label.box.y + label.box.h), ...diagram.marks.flatMap(mark => mark.kind === 'rect' ? [mark.box.y + mark.box.h] : mark.points.map(point => point[1])));
++  diagram.height = Math.ceil(diagramBottom + annotation.size * .4);
++  const diagramBox = { x, y, w: diagramWidth, h: diagram.height };
++  y += diagramBox.h + 16;
++  const sticky = note('sticky-note', 'sticky', spec.stickyNote, x, y, bodyWidth);
++  y = sticky.box.y + sticky.box.h + gap;
++  const steps = spec.steps.map((step, i) => {
++    const title = lines(`step-${i}-title`, step.title, { ...annotation, weight: 700 }, bodyWidth, x, y);
++    const caption = lines(`step-${i}-caption`, step.caption, body, bodyWidth, x, title.at(-1)!.y + 12);
++    return { title, caption, bottom: caption.at(-1)!.y + 24 };
++  });
++  y = Math.max(...steps.map(s => s.bottom), gutter ? margin.box.y + margin.box.h + gap : paragraphBottom);
++  const source = lines('source', spec.source, { ...annotation, size: 12 }, bodyWidth, x, y, 'muted');
++  y = source.at(-1)!.y + 28;
++  const assetBox = asset ? { x: gutter ? x + bodyWidth + gap : x, y: gutter ? margin.box.y + margin.box.h + 30 : y, w: Math.min(gutter || 120, 140), h: Math.min(gutter || 120, 140) * asset.height / asset.width } : undefined;
++  if (assetBox) y = Math.max(y, assetBox.y + assetBox.h + 20);
++  const footerY = y + 28, height = Math.ceil(footerY + pad);
++  if (height > 16_384) throw new RangeError('EDITORIAL_HEIGHT_EXCEEDS_FRAME');
++  return { version: 'editorial-layout/2' as const, id: spec.id, seed: spec.seed, publisher: spec.publisher, watermark, width, height, gutter: !!gutter, title, paragraphs, notes, diagram, diagramBox, steps, source, footerY, asset, assetBox };
++}
++export type EditorialPlan = ReturnType<typeof layoutEditorial>;
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/editorial/schema.ts b/packages/episode-visuals/src/vendor/ducktyper-visuals/editorial/schema.ts
+new file mode 100644
+index 00000000..4e1eba35
+--- /dev/null
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/editorial/schema.ts
+@@ -0,0 +1,25 @@
++import { z } from 'zod/v4';
++import { visualSchema } from '../schema';
++const text = z.string().min(1).max(3000).refine(value => /\S/.test(value), 'Editorial text must contain non-whitespace content');
++const note = z.object({ title: text, body: text, term: text.optional() }).strict();
++export const EditorialSchema = z.object({
++  id: z.string().min(1).max(128), seed: z.string().min(1).max(200), title: text,
++  paragraphs: z.array(text).min(1).max(8), marginNote: note, callout: note, stickyNote: note,
++  diagram: visualSchema, source: text, publisher: text,
++  steps: z.array(z.object({ title: text, caption: text }).strict()).min(1).max(8),
++}).strict().refine(v => v.diagram.kind === 'diagram', 'Editorial diagram must use the canonical diagram contract')
++  .refine(v => v.diagram.steps.length === 1, 'Editorial layout currently admits one diagram snapshot; multiple snapshots need an explicit step mapping');
++export type EditorialSpec = z.input<typeof EditorialSchema>;
++export const EditorialAssetSchema = z.object({
++  href: z.string().regex(/^data:image\/(?:png|webp);base64,[A-Za-z0-9+/=]+$/),
++  alt: text, source: text, sha256: z.string().regex(/^[0-9a-f]{64}$/),
++  approval: text, width: z.number().positive().max(16384), height: z.number().positive().max(16384),
++}).strict();
++export type EditorialAsset = z.input<typeof EditorialAssetSchema>;
++
++export const EditorialWatermarkSchema = z.object({
++  d: z.string().min(1).max(100_000).regex(/^[A-Za-z0-9.,+ \-]+$/),
++  viewBox: z.tuple([z.number().min(-16384).max(16384), z.number().min(-16384).max(16384), z.number().positive().max(16384), z.number().positive().max(16384)]),
++  source: text, sha256: z.string().regex(/^[0-9a-f]{64}$/),
++}).strict();
++export type EditorialWatermark = z.input<typeof EditorialWatermarkSchema>;
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/evidenceComparison.ts b/packages/episode-visuals/src/vendor/ducktyper-visuals/evidenceComparison.ts
+new file mode 100644
+index 00000000..2ae11f29
+--- /dev/null
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/evidenceComparison.ts
+@@ -0,0 +1,63 @@
++import {z} from 'zod';
++import {decimal} from './core/numbers';
++
++const words=z.string().trim().min(1).max(180);
++/** A single illustrative dataset feeds both views; no independently authored table. */
++export const PercentEvidenceSchema=z.object({
++  title:words,
++  source:words,
++  status:z.literal('illustrative-example'),
++  rows:z.array(z.object({label:words,value:z.number().finite().min(0).max(100)}).strict()).min(1).max(12),
++  steps:z.array(z.object({title:words,caption:words}).strict()).length(1),
++}).strict().refine(v=>new Set(v.rows.map(row=>row.label)).size===v.rows.length,{message:'Percent evidence needs distinct row labels'});
++export type PercentEvidence=z.infer<typeof PercentEvidenceSchema>;
++export type EvidenceMeasure=(text:string,fontPx:number)=>{width:number;ascent:number;descent:number};
++
++/** Host dimensions and actual font metrics are layout inputs, never authored pixels. */
++export function layoutPercentEvidence(raw:PercentEvidence,target:{width:number;height:number;fontPx:number;fontFamily:string;measure:EvidenceMeasure}) {
++  const spec=PercentEvidenceSchema.parse(raw);
++  const {width,height,fontPx,fontFamily,measure}=target;
++  if(![width,height,fontPx].every(Number.isFinite)||width<=0||height<=0||fontPx<=0)throw new Error('Percent evidence needs finite positive bounds and lettering');
++  if(!fontFamily.trim())throw new Error('Percent evidence must bind the measured font family');
++  const metric=(text:string)=>{
++    const m=measure(text,fontPx);
++    if(![m.width,m.ascent,m.descent].every(Number.isFinite)||m.width<=0||m.ascent<=0||m.descent<0)throw new Error('Percent evidence needs actual finite font metrics');
++    return m;
++  };
++  const pad=16,gap=16;
++  const formatted=spec.rows.map(row=>({...row,valueLabel:`${decimal(row.value)}%`}));
++  const title=`${spec.title} — Illustration: invented numbers`;
++  const text=[title,spec.steps[0].caption,'Bar chart','Table','0%','100%',...formatted.flatMap(row=>[row.label,row.valueLabel])];
++  const metrics=text.map(metric);
++  const ascent=Math.max(...metrics.map(m=>m.ascent));
++  const descent=Math.max(...metrics.map(m=>m.descent));
++  const lineHeight=Math.max(fontPx,ascent+descent)+fontPx*.12;
++  const wrap=(text:string)=>{
++    const lines:string[]=[];let line='';
++    for(const word of text.split(/\s+/u)) {
++      if(metric(word).width>width-pad*2)throw new Error('Percent evidence text exceeds its readable width; reallocate');
++      const next=line?`${line} ${word}`:word;
++      if(line&&metric(next).width>width-pad*2){lines.push(line);line=word;}else line=next;
++    }
++    if(line)lines.push(line);
++    return lines;
++  };
++  const heading=[...wrap(title),...wrap(spec.steps[0].caption)];
++  const marker=fontPx*.25;
++  const labelW=Math.max(...formatted.map(row=>metric(row.label).width));
++  const valueW=Math.max(...formatted.map(row=>metric(row.valueLabel).width));
++  const tableW=pad*3+marker+gap+labelW+valueW;
++  const chartW=width-tableW-gap;
++  const chartInnerW=chartW-pad*2;
++  if(chartInnerW<fontPx*4||metric('Bar chart').width>chartInnerW||metric('Table').width>tableW-pad*2)throw new Error('Chart and matching table exceed readable width; reallocate');
++  const top=pad+heading.length*lineHeight+gap;
++  const rowsTop=top+lineHeight+pad;
++  const rowHeight=lineHeight+pad;
++  const bottom=rowsTop+formatted.length*rowHeight;
++  const usedHeight=bottom+lineHeight+pad*2;
++  if(usedHeight>height)throw new Error('Chart and matching table exceed readable height; reallocate');
++  const rows=formatted.map((row,index)=>({...row,y:rowsTop+index*rowHeight,barWidth:chartInnerW*row.value/100}));
++  if(rows.some(row=>!Number.isFinite(row.barWidth)))throw new Error('Percent evidence derived geometry must be finite');
++  return {spec,width,height:usedHeight,fontPx,fontFamily,ascent,lineHeight,pad,gap,marker,heading,top,rowsTop,rowHeight,bottom,chartW,chartInnerW,tableX:chartW+gap,tableW,labelW,rows};
++}
++export type PercentEvidencePlan=ReturnType<typeof layoutPercentEvidence>;
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/index.ts b/packages/episode-visuals/src/vendor/ducktyper-visuals/index.ts
+index 4362ef79..a794a68e 100644
+--- a/packages/episode-visuals/src/vendor/ducktyper-visuals/index.ts
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/index.ts
+@@ -26,3 +26,12 @@ export { agents, calculus, catalog, linearAlgebra, probability, probability2 } f
+ export * as ingredients from "./ingredients";
+ 
+ export * from "./responsive";
++
++export { inkGeometry, InkRecipeSchema, INK_RECIPE_VERSION, type InkRecipe, type InkGeometry, type InkPath } from './ink';
++
++export * from './editorial';
++export * from './evidenceComparison';
++export { EvidenceChartTable } from './components/EvidenceChartTable';
++export { EditorialSection } from './components/EditorialSection';
++export { MarginNote, Callout, StickyNote, type NoteMaterial } from './components/EditorialNotes';
++export { EditorialMark } from './components/EditorialMarks';
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/ink/index.ts b/packages/episode-visuals/src/vendor/ducktyper-visuals/ink/index.ts
+new file mode 100644
+index 00000000..b10abeb4
+--- /dev/null
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/ink/index.ts
+@@ -0,0 +1,56 @@
++/** Pure, bounded geometry. Hosts provide seed/layout; colors, paint and clocks stay outside. */
++import { z } from 'zod/v4';
++import { makeRng } from './rng';
++import { underlineLines, boxLines, loopLines, arrowLines, bracketLines, type Pt } from './kernels';
++
++export const INK_RECIPE_VERSION = 'looseleaf-editorial-1' as const;
++const coordinate = z.number().min(-1_000_000).max(1_000_000);
++const size = z.number().min(0.01).max(16_384);
++const common = {
++  seed: z.union([z.string().min(1).max(256), z.number().int().min(Number.MIN_SAFE_INTEGER).max(Number.MAX_SAFE_INTEGER)]),
++  x: coordinate,
++  y: coordinate,
++};
++export const InkRecipeSchema = z.discriminatedUnion('kind', [
++  z.object({ ...common, kind: z.literal('underline'), width: size, style: z.enum(['single', 'double', 'wavy']).default('single') }).strict(),
++  z.object({ ...common, kind: z.literal('box'), width: size, height: size }).strict(),
++  z.object({ ...common, kind: z.literal('circle'), width: size, height: size }).strict(),
++  z.object({ ...common, kind: z.literal('arrow'), toX: coordinate, toY: coordinate }).strict(),
++  z.object({ ...common, kind: z.literal('bracket'), height: size, style: z.enum(['square', 'curly', 'round']).default('square'), direction: z.union([z.literal(-1), z.literal(1)]).default(1) }).strict(),
++]);
++export type InkRecipe = z.input<typeof InkRecipeSchema>;
++export interface InkPath { readonly points: readonly (readonly [number, number])[]; readonly d: string; }
++export interface InkGeometry { readonly version: typeof INK_RECIPE_VERSION; readonly kind: InkRecipe['kind']; readonly paths: readonly InkPath[]; }
++
++/** Each call starts fresh. Named forks never depend on another recipe's call order. */
++export function inkGeometry(input: InkRecipe): InkGeometry {
++  const spec = InkRecipeSchema.parse(input);
++  const rng = makeRng(spec.seed).fork(`${INK_RECIPE_VERSION}/${spec.kind}`);
++  let lines: { pts: Pt[] }[];
++  switch (spec.kind) {
++    case 'underline': {
++      lines = underlineLines(rng, spec.x, spec.y, spec.width, { kind: spec.style });
++      // A sub-sample interval has no room for a wave. Keep its exact endpoints,
++      // including at large translated coordinates where sampling rounds a step.
++      if (lines.some(line => line.pts.length < 2)) lines = underlineLines(rng, spec.x, spec.y, spec.width, { kind: 'single' });
++      break;
++    }
++    case 'box': lines = boxLines(rng, spec.x, spec.y, spec.width, spec.height); break;
++    case 'circle': lines = loopLines(rng, spec.x + spec.width / 2, spec.y + spec.height / 2, spec.width / 2, spec.height / 2); break;
++    case 'bracket': lines = bracketLines(rng, spec.x, spec.y, spec.height, { kind: spec.style, dir: spec.direction }); break;
++    case 'arrow': {
++      const length = Math.hypot(spec.toX - spec.x, spec.toY - spec.y);
++      if (length < 0.01 || length > 16_384) throw new RangeError('ink arrow length must be between 0.01 and 16384');
++      lines = arrowLines(rng, spec.x, spec.y, spec.toX, spec.toY); break;
++    }
++  }
++  const paths = lines.map(line => {
++    const points = line.pts.map(([x, y]) => {
++      if (!Number.isFinite(x) || !Number.isFinite(y)) throw new RangeError('nonfinite derived ink geometry');
++      return Object.freeze([Number(x.toFixed(4)), Number(y.toFixed(4))] as const);
++    });
++    if (points.length < 2 || points.length > 20_000) throw new RangeError('ink path point budget exceeded');
++    return Object.freeze({ points: Object.freeze(points), d: points.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' ') });
++  });
++  return Object.freeze({ version: INK_RECIPE_VERSION, kind: spec.kind, paths: Object.freeze(paths) });
++}
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/ink/kernels.ts b/packages/episode-visuals/src/vendor/ducktyper-visuals/ink/kernels.ts
+new file mode 100644
+index 00000000..7d4c7f27
+--- /dev/null
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/ink/kernels.ts
+@@ -0,0 +1,209 @@
++// Adapted from looseleaf@4bdb647940e2fefb3cebb394f3bad25c766a27d2 (MIT).
++// Copyright (c) 2026 Looseleaf contributors. See licenses/looseleaf-MIT.txt.
++import { clamp, type Rng } from './rng';
++export type Pt = [number, number];
++interface StrokeOpts { poly?: boolean; raw?: boolean; start?: 'soft' | 'pool'; end?: 'soft' | 'flick' | 'pool'; speed?: number; dry?: number; wobble?: number; width?: number; }
++interface Line { pts: Pt[]; o?: StrokeOpts; }
++const TAU = Math.PI * 2;
++const dirv = (a: Pt, b: Pt): Pt => {
++  const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
++  return [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
++};
++const RULER: StrokeOpts = { poly: true, raw: true, start: 'soft', end: 'soft', speed: 1, dry: 0 };
++interface BoxOpts { corner?: number; loose?: number; wobble?: number; }
++export function seg(x1: number, y1: number, x2: number, y2: number, bow = 0, cnt = 8): Pt[] {
++  const dx = x2 - x1, dy = y2 - y1
++  const len = Math.hypot(dx, dy) || 1
++  const nx = -dy / len, ny = dx / len
++  const out: Pt[] = []
++  for (let i = 0; i <= cnt; i++) {
++    const t = i / cnt
++    const b = bow * Math.sin(Math.PI * t)
++    out.push([x1 + dx * t + nx * b, y1 + dy * t + ny * b])
++  }
++  return out
++}
++export function chain(vs: Pt[], bows: number[], rad: number, rng: Rng, cnt = 14): Pt[] {
++  const E = vs.length - 1
++  const d: Pt[] = [], len: number[] = []
++  for (let i = 0; i < E; i++) {
++    d.push(dirv(vs[i], vs[i + 1]))
++    len.push(Math.hypot(vs[i + 1][0] - vs[i][0], vs[i + 1][1] - vs[i][1]))
++  }
++  const rv: number[] = new Array(E + 1).fill(0)
++  for (let j = 1; j < E; j++) {
++    const r = Math.min(rad * (0.75 + rng() * 0.5), len[j - 1] * 0.45, len[j] * 0.45)
++    rv[j] = r < 0.6 ? 0 : r
++  }
++  const out: Pt[] = []
++  for (let i = 0; i < E; i++) {
++    const s: Pt = [vs[i][0] + d[i][0] * rv[i], vs[i][1] + d[i][1] * rv[i]]
++    const e: Pt = [vs[i + 1][0] - d[i][0] * rv[i + 1], vs[i + 1][1] - d[i][1] * rv[i + 1]]
++    const pts = seg(s[0], s[1], e[0], e[1], bows[i] || 0, Math.max(2, Math.ceil(Math.hypot(e[0] - s[0], e[1] - s[1]) / cnt)))
++    if (i > 0 && rv[i] === 0) pts.shift()
++    out.push(...pts)
++    if (i < E - 1 && rv[i + 1] > 0) {
++      const V = vs[i + 1], r = rv[i + 1]
++      const a = e
++      const b: Pt = [V[0] + d[i + 1][0] * r, V[1] + d[i + 1][1] * r]
++      const k = 0.9 + rng() * 0.1
++      const c: Pt = [V[0] * k + ((a[0] + b[0]) / 2) * (1 - k), V[1] * k + ((a[1] + b[1]) / 2) * (1 - k)]
++      for (let j = 1; j < 4; j++) {
++        const t = j / 4, u = 1 - t
++        out.push([u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]])
++      }
++    }
++  }
++  return out
++}
++
++export function squiggleLines(rng: Rng, x: number, y: number, w: number, o: { h?: number; amp?: number; wl?: number } = {}): Line[] {
++  const h = o.h ?? 12
++  const amp = clamp(h * 0.2, 1.4, 3.2) * (o.amp ?? 1), wl = clamp(h * 1.1, 10, 18) * (o.wl ?? 1)
++  const p1 = rng.range(0, TAU), p2 = rng.range(0, TAU), p3 = rng.range(0, TAU)
++  const drift = rng.gauss(0, 0.6)
++  const build = (xa: number, xb: number): Pt[] => {
++    const pts: Pt[] = []
++    let ph = rng.range(0, TAU)
++    for (let xx = xa; xx <= xb; xx += 1.8) {
++      ph += (1.8 / wl) * TAU * (1 + 0.22 * Math.sin(xx / 37 + p1) + 0.1 * Math.sin(xx / 11 + p2))
++      const a = amp * (0.72 + 0.28 * Math.sin(xx / 53 + p3) + 0.12 * Math.sin(xx / 17 + p1))
++      pts.push([xx, y + Math.sin(ph) * a + drift * Math.sin(((xx - x) / w) * Math.PI)])
++    }
++    return pts.filter((_, i) => i % 2 === 0)
++  }
++  if (w > 300) {
++    const m = x + w * rng.range(0.46, 0.6)
++    return [
++      { pts: build(x, m + 3), o: { start: 'soft', end: 'soft', wobble: 0.5, speed: 1.1 } },
++      { pts: build(m - 3, x + w), o: { start: 'soft', end: 'flick', wobble: 0.5, speed: 1.1 } },
++    ]
++  }
++  return [{ pts: build(x, x + w), o: { end: 'flick', wobble: 0.5, speed: 1.1 } }]
++}
++
++export function underlineLines(rng: Rng, x: number, y: number, w: number, o: { kind?: 'single' | 'double' | 'wavy' } = {}): Line[] {
++  if (o.kind === 'wavy') return squiggleLines(rng, x, y, w, { h: 7, amp: 0.85 })
++  const out: Line[] = [{ pts: [[x, y], [x + w, y]], o: RULER }]
++  if (o.kind === 'double') out.push({ pts: [[x, y + 3.6], [x + w, y + 3.6]], o: RULER })
++  return out
++}
++
++export function boxLines(rng: Rng, x: number, y: number, w: number, h: number, o: BoxOpts = {}): Line[] {
++  const k = o.loose ?? 1
++  const m = Math.min(w, h)
++  const jc = clamp(0.012 * m, 0.12, 0.4) * k
++  const tilt = rng.gauss(0, 0.0012) * k
++  const rad = o.corner ?? clamp(m * 0.09, 0.9, 3.4)
++  const C = (px: number, py: number, sy: number): Pt => [px + rng.gauss(0, jc), py + rng.gauss(0, jc) + sy * tilt * w]
++  const TL = C(x, y, 0), TR = C(x + w, y, 1), BR = C(x + w, y + h, 1), BL = C(x, y + h, 0)
++  const lift = (l: number): number => rng.range(0.05, 0.32) * clamp(l / 110, 0.3, 1.2) * k
++  const drift = (l: number): number => rng.gauss(0, 0.1) * clamp(l / 40, 0.4, 1) * k
++  const t0 = rng.range(0.35, 0.65)
++  const S: Pt = [TL[0] + (TR[0] - TL[0]) * t0, TL[1] + (TR[1] - TL[1]) * t0]
++  const run = Math.min(0.06 * w, rng.range(1.6, 2.6))
++  const vs: Pt[] = [S, TR, BR, BL, TL, [S[0] + run, S[1]]]
++  const bows = [-lift(w * (1 - t0)), drift(h), lift(w), drift(h), -lift(w * t0 + run)]
++  return [{ pts: chain(vs, bows, rad, rng), o: { speed: 1, wobble: 0.28 * (o.wobble ?? 1), dry: 0, end: 'soft', start: 'soft' } }]
++}
++
++export function loopLines(rng: Rng, cx: number, cy: number, rx: number, ry: number, o: { turns?: number; a0?: number; drift?: number; breathe?: number; loose?: number; clean?: boolean } = {}): Line[] {
++  if (o.clean) {
++    const a0 = o.a0 ?? rng.range(-2.9, -1.8)
++    const steps = Math.max(24, Math.ceil((rx + ry) * 0.6))
++    const turn = 1 + 2.2 / Math.max(6, Math.PI * (rx + ry))
++    const ph = rng.range(0, TAU)
++    const pts: Pt[] = []
++    for (let i = 0; i <= steps; i++) {
++      const a = a0 + (i / steps) * turn * TAU
++      const kk = 1 + 0.006 * Math.sin(2 * a + ph)
++      pts.push([cx + Math.cos(a) * rx * kk, cy + Math.sin(a) * ry * kk])
++    }
++    return [{ pts, o: { end: 'soft', start: 'soft', wobble: 0.25, speed: 1, dry: 0 } }]
++  }
++  const turns = o.turns ?? rng.range(1.05, 1.18)
++  const a0 = o.a0 ?? rng.range(-2.9, -1.8)
++  const tilt = rng.gauss(0, 0.05) * (o.loose ?? 1)
++  const drift = o.drift ?? rng.range(-0.07, 0.05)
++  const breathe = o.breathe ?? 0.035
++  const ph = rng.range(0, TAU)
++  const steps = Math.max(16, Math.ceil((rx + ry) * turns * 0.5))
++  const pts: Pt[] = []
++  for (let i = 0; i <= steps; i++) {
++    const t = i / steps, a = a0 + t * turns * TAU
++    const kk = 1 + breathe * Math.sin(2 * a + ph) + drift * t
++    const ex = Math.cos(a) * rx * kk, ey = Math.sin(a) * ry * kk
++    pts.push([cx + ex * Math.cos(tilt) - ey * Math.sin(tilt), cy + ex * Math.sin(tilt) + ey * Math.cos(tilt)])
++  }
++  return [{ pts, o: { end: 'flick', start: 'pool', wobble: 0.7, speed: 1 } }]
++}
++
++export function arrowLines(rng: Rng, x1: number, y1: number, x2: number, y2: number, o: { head?: 'v' | 'two' | 'open' | 'solid' | 'none'; curl?: boolean; curve?: number; headLen?: number } = {}): Line[] {
++  const len = Math.hypot(x2 - x1, y2 - y1)
++  const bow = (o.curve ?? rng.range(-0.1, 0.1)) * len
++  let shaft = seg(x1, y1, x2, y2, bow, Math.max(6, Math.ceil(len / 8)))
++  if (o.curl) {
++    const m = Math.floor(shaft.length * 0.5), pm = shaft[m], pn = shaft[m + 1] || pm
++    const d0 = dirv(pm, pn), r0 = Math.min(9, len * 0.09)
++    const loopPts: Pt[] = []
++    for (let i = 0; i <= 14; i++) {
++      const a = -Math.PI / 2 + (i / 14) * TAU
++      const lx = Math.cos(a) * r0, ly = Math.sin(a) * r0 * 1.15 + r0 * 1.15
++      loopPts.push([pm[0] + d0[0] * lx * 1.1 + d0[1] * (ly - r0 * 1.15), pm[1] + d0[1] * lx * 1.1 - d0[0] * (ly - r0 * 1.15)])
++    }
++    shaft = [...shaft.slice(0, m), ...loopPts, ...shaft.slice(m + 1)]
++  }
++  const out: Line[] = [{ pts: shaft, o: { end: 'flick', start: 'pool' } }]
++  const style = o.head ?? 'v'
++  if (style === 'none') return out
++  const p = shaft[shaft.length - 1], q = shaft[shaft.length - 3] || shaft[0]
++  const d = dirv(q, p)
++  const hl = o.headLen ?? clamp(len * 0.2, 6, 12)
++  const s1 = rng.range(0.42, 0.6), s2 = rng.range(0.42, 0.6)
++  const tip: Pt = [p[0] + rng.gauss(0, 0.3), p[1] + rng.gauss(0, 0.3)]
++  const rot = (a: number, l: number): Pt => [tip[0] - (d[0] * Math.cos(a) - d[1] * Math.sin(a)) * l, tip[1] - (d[0] * Math.sin(a) + d[1] * Math.cos(a)) * l]
++  const b1 = rot(s1, hl), b2 = rot(-s2, hl * rng.range(0.85, 1.1))
++  if (style === 'v') {
++    out.push({ pts: [b1, seg(b1[0], b1[1], tip[0], tip[1], rng.gauss(0, 0.3), 3)[1], tip, seg(tip[0], tip[1], b2[0], b2[1], rng.gauss(0, 0.3), 3)[1], b2], o: { end: 'flick', start: 'soft', wobble: 0.5 } })
++  } else if (style === 'two') {
++    out.push({ pts: seg(b1[0], b1[1], tip[0], tip[1], 0.3, 4), o: { end: 'pool', start: 'soft', wobble: 0.5 } })
++    out.push({ pts: seg(tip[0], tip[1], b2[0], b2[1], -0.3, 4), o: { end: 'flick', start: 'soft', wobble: 0.5 } })
++  } else if (style === 'open') {
++    out.push({ pts: [b1, tip, b2], o: { end: 'soft', start: 'soft', wobble: 0.4, poly: true } })
++  } else {
++    const toward = (a: Pt, b: Pt, t: number): Pt => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
++    out.push({ pts: [b1, tip, b2, toward(b1, tip, 0.12)], o: { end: 'pool', wobble: 0.3, width: 1.1 } })
++    const c: Pt = [(b1[0] + b2[0] + tip[0]) / 3, (b1[1] + b2[1] + tip[1]) / 3]
++    out.push({ pts: [toward(b1, c, 0.35), toward(b2, c, 0.3), toward(tip, c, 0.3), c], o: { end: 'pool', wobble: 0.2, width: 1.3 } })
++  }
++  return out
++}
++
++export function bracketLines(rng: Rng, x: number, y: number, h: number, o: { kind?: 'square' | 'curly' | 'round'; dir?: 1 | -1 } = {}): Line[] {
++  const d = o.dir ?? 1
++  const tip = clamp(h * 0.12, 3, 9)
++  const kind = o.kind ?? 'square'
++  const so: StrokeOpts = { end: 'flick', wobble: 0.5 }
++  if (kind === 'square') {
++    const rad = Math.min(0.35 * tip, 2.2)
++    const pts: Pt[] = [
++      [x + d * tip * rng.range(0.85, 1.1), y + rng.gauss(0, 0.5)],
++      [x + d * rad, y + rng.gauss(0, 0.2)],
++      [x + rng.gauss(0, 0.2), y + rad],
++      ...seg(x + rng.gauss(0, 0.2), y + rad, x + rng.gauss(0, 0.6), y + h - rad, rng.gauss(0, 0.004) * h, 6).slice(1),
++      [x + d * rad, y + h + rng.gauss(0, 0.2)],
++      [x + d * tip * rng.range(0.85, 1.15), y + h + rng.gauss(0, 0.6)],
++    ]
++    return [{ pts, o: so }]
++  }
++  if (kind === 'curly') {
++    const m = y + h * rng.range(0.47, 0.53)
++    return [{ pts: [[x + d * tip, y], [x + 0.35 * d * tip, y + 0.06 * h], [x + 0.3 * d * tip, m - 0.12 * h], [x - 0.15 * d * tip, m], [x + 0.3 * d * tip, m + 0.12 * h], [x + 0.35 * d * tip, y + h * 0.94], [x + d * tip, y + h]], o: so }]
++  }
++  const pts: Pt[] = []
++  for (let i = 0; i <= 12; i++) {
++    const t = i / 12
++    pts.push([x + d * tip * (1 - Math.sin(Math.PI * t)), y + h * t])
++  }
++  return [{ pts, o: so }]
++}
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/ink/rng.ts b/packages/episode-visuals/src/vendor/ducktyper-visuals/ink/rng.ts
+new file mode 100644
+index 00000000..34bdbf9a
+--- /dev/null
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/ink/rng.ts
+@@ -0,0 +1,87 @@
++// Adapted from looseleaf@4bdb647940e2fefb3cebb394f3bad25c766a27d2 (MIT).
++// Copyright (c) 2026 Looseleaf contributors. See licenses/looseleaf-MIT.txt.
++export interface Rng {
++  (): number
++  readonly seed: number
++  range(a: number, b: number): number
++  int(a: number, b: number): number
++  chance(p: number): boolean
++  sign(): 1 | -1
++  pick<T>(arr: readonly T[]): T
++  gauss(mean?: number, sd?: number): number
++  fork(name: string | number): Rng
++}
++
++const AVALANCHE = 0x9e3779b9
++
++function avalanche(h: number): number {
++  h ^= h >>> 16
++  h = Math.imul(h, 0x85ebca6b)
++  h ^= h >>> 13
++  h = Math.imul(h, 0xc2b2ae35)
++  h ^= h >>> 16
++  return h >>> 0
++}
++
++function hashSeed(s: string | number): number {
++  if (typeof s === 'number') return avalanche(s >>> 0) || AVALANCHE
++  let h = 0x811c9dc5
++  for (let i = 0; i < s.length; i++) {
++    h ^= s.charCodeAt(i)
++    h = Math.imul(h, 0x01000193)
++  }
++  return avalanche(h) || AVALANCHE
++}
++
++function derive(base: number, name: string): number {
++  let h = (0x811c9dc5 ^ base) >>> 0
++  h = Math.imul(h, 0x01000193)
++  for (let i = 0; i < name.length; i++) {
++    h ^= name.charCodeAt(i)
++    h = Math.imul(h, 0x01000193)
++  }
++  return avalanche(h) || AVALANCHE
++}
++
++function build(base: number): Rng {
++  let s = base
++  let spare: number | null = null
++  const next = (): number => {
++    s = (s + 0x6d2b79f5) >>> 0
++    let t = s
++    t = Math.imul(t ^ (t >>> 15), t | 1)
++    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
++    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
++  }
++  const rng = next as Rng & { seed: number }
++  rng.seed = base
++  rng.range = (a, b) => a + (b - a) * next()
++  rng.int = (a, b) => a + Math.floor(next() * (b - a + 1))
++  rng.chance = (p) => next() < p
++  rng.sign = () => (next() < 0.5 ? -1 : 1)
++  rng.pick = (arr) => arr[Math.floor(next() * arr.length)]
++  rng.gauss = (mean = 0, sd = 1) => {
++    if (spare !== null) {
++      const v = spare
++      spare = null
++      return mean + sd * v
++    }
++    let u = 0
++    while (u === 0) u = next()
++    const r = Math.sqrt(-2 * Math.log(u))
++    const a = 2 * Math.PI * next()
++    spare = r * Math.sin(a)
++    return mean + sd * r * Math.cos(a)
++  }
++  rng.fork = (name) => build(derive(base, String(name)))
++  return rng
++}
++
++export function makeRng(seed: string | number): Rng {
++  if (typeof seed === 'number' ? !Number.isSafeInteger(seed) : typeof seed !== 'string' || seed.length < 1 || seed.length > 256) throw new RangeError('ink seed must be a nonempty string up to 256 characters or a safe integer')
++  return build(hashSeed(seed))
++}
++
++export const clamp = (v: number, a: number, b: number): number => (v < a ? a : v > b ? b : v)
++export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t
++export const smooth = (t: number): number => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t))
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/licenses/looseleaf-MIT.txt b/packages/episode-visuals/src/vendor/ducktyper-visuals/licenses/looseleaf-MIT.txt
+new file mode 100644
+index 00000000..bfbeb792
+--- /dev/null
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/licenses/looseleaf-MIT.txt
+@@ -0,0 +1,21 @@
++MIT License
++
++Copyright (c) 2026 Looseleaf contributors
++
++Permission is hereby granted, free of charge, to any person obtaining a copy
++of this software and associated documentation files (the "Software"), to deal
++in the Software without restriction, including without limitation the rights
++to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++copies of the Software, and to permit persons to whom the Software is
++furnished to do so, subject to the following conditions:
++
++The above copyright notice and this permission notice shall be included in all
++copies or substantial portions of the Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++SOFTWARE.
+diff --git a/packages/episode-visuals/src/vendor/ducktyper-visuals/responsive/ResponsiveVisual.tsx b/packages/episode-visuals/src/vendor/ducktyper-visuals/responsive/ResponsiveVisual.tsx
+index 7ae2f070..316fe87e 100644
+--- a/packages/episode-visuals/src/vendor/ducktyper-visuals/responsive/ResponsiveVisual.tsx
++++ b/packages/episode-visuals/src/vendor/ducktyper-visuals/responsive/ResponsiveVisual.tsx
+@@ -1,10 +1,11 @@
+ import type {Theme} from '../core/theme';import {color,textColor} from '../core/theme';import {Arrow} from '../components/svg';import type {ResponsivePlan} from './layout';
+ /** Paint only the plan. Target validation and content binding are the host's responsibility. */
+-export function ResponsiveVisual({plan,theme}:{plan:ResponsivePlan;theme:Theme}){
++export function ResponsiveVisual({plan,theme,background=true,strokeFilter}:{plan:ResponsivePlan;theme:Theme;background?:boolean;strokeFilter?:string}){
+  if(!plan.admitted)throw Error('RESPONSIVE_PLAN_REFUSED');
+  return <svg xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${plan.width} ${plan.height}`} role="img" aria-label={plan.visualId} style={{width:'100%',height:'100%',display:'block',fontFamily:theme.font.label}}>
+- <rect width={plan.width} height={plan.height} fill={theme.paper}/>
+- {plan.marks.map(m=>m.kind==='rect'?<rect key={m.id} x={m.box.x} y={m.box.y} width={m.box.w} height={m.box.h} fill={color(theme,m.role)} fillOpacity={m.opacity??.3} stroke={color(theme,m.role)} strokeWidth={1.2}/>:<g key={m.id}><polyline points={m.points.map(p=>p.join(',')).join(' ')} fill="none" stroke={color(theme,m.role)} strokeWidth={1.4} strokeLinejoin="round" strokeDasharray={m.dashed?"5 4":undefined}/>{m.arrow&&m.points.length>1&&<Arrow x1={m.points.at(-2)![0]} y1={m.points.at(-2)![1]} x2={m.points.at(-1)![0]} y2={m.points.at(-1)![1]} color={color(theme,m.role)} width={1.4} head={5}/>}</g>)}
++ {background&&<rect width={plan.width} height={plan.height} fill={theme.paper}/>}
++ <g data-responsive-strokes="" filter={strokeFilter}>{plan.marks.map(m=>m.kind==='rect'?<rect key={m.id} x={m.box.x} y={m.box.y} width={m.box.w} height={m.box.h} fill={color(theme,m.role)} fillOpacity={m.opacity??.3} stroke={color(theme,m.role)} strokeWidth={1.2}/>:<g key={m.id}><polyline points={m.points.map(p=>p.join(',')).join(' ')} fill="none" stroke={color(theme,m.role)} strokeWidth={1.4} strokeLinejoin="round" strokeDasharray={m.dashed?"5 4":undefined}/>{m.arrow&&m.points.length>1&&<Arrow x1={m.points.at(-2)![0]} y1={m.points.at(-2)![1]} x2={m.points.at(-1)![0]} y2={m.points.at(-1)![1]} color={color(theme,m.role)} width={1.4} head={5}/>}</g>)}
++ </g>
+  {plan.labels.map(l=><text key={l.id} data-label-id={l.id} x={l.box.x} y={l.box.y+l.box.h/2} dominantBaseline="central" fontSize={l.fontSize} fill={textColor(theme,l.role)}>{l.text}</text>)}
+  </svg>;
+ }
