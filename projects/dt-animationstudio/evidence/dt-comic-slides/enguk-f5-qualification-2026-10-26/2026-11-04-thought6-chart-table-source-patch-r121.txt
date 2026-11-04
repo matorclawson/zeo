@@ -1,0 +1,165 @@
+diff --git a/src/components/EvidenceChartTable.tsx b/src/components/EvidenceChartTable.tsx
+new file mode 100644
+index 0000000..3047e0b
+--- /dev/null
++++ b/src/components/EvidenceChartTable.tsx
+@@ -0,0 +1,33 @@
++import type {FrameProps} from '../core/clock';
++import {color,textColor,type Role} from '../core/theme';
++import type {PercentEvidencePlan} from '../evidenceComparison';
++
++/** Complete paired evidence at every host clock: one row drives the bar and table. */
++export function EvidenceChartTable({spec:p,theme}:FrameProps<PercentEvidencePlan>) {
++  if(p.fontFamily!==theme.font.label)throw new Error('Percent evidence painter must use the measured font family');
++  const roles:Role[]=['s0','s1','s2','s3','s4','s5'];
++  const text={fontFamily:theme.font.label,fontSize:p.fontPx,fill:textColor(theme),fontVariantNumeric:'tabular-nums'} as const;
++  return <svg data-dtv-percent-evidence="" width={p.width} height={p.height} viewBox={`0 0 ${p.width} ${p.height}`} role="img" aria-label={p.spec.title}>
++    <title>{p.spec.title}</title><desc>{p.spec.source} {p.spec.steps[0].caption}</desc>
++    <rect width={p.width} height={p.height} rx={12} fill={theme.paper}/>
++    {p.heading.map((line,i)=><text key={i} x={p.pad} y={p.pad+p.ascent+i*p.lineHeight} style={text}>{line}</text>)}
++    <rect x={0} y={p.top} width={p.chartW} height={p.height-p.top} fill={theme.paper} stroke={color(theme,'ink')}/>
++    <rect x={p.tableX} y={p.top} width={p.tableW} height={p.height-p.top} fill={theme.paper} stroke={color(theme,'ink')}/>
++    <text x={p.pad} y={p.top+p.ascent} style={text}>Bar chart</text>
++    <text x={p.tableX+p.pad} y={p.top+p.ascent} style={text}>Table</text>
++    {p.rows.map((row,i)=>{
++      const fill=color(theme,roles[i%roles.length]);
++      const cy=row.y+p.rowHeight/2;
++      return <g key={row.label} data-evidence-row={row.label}>
++        <rect data-percent-track="" x={p.pad} y={row.y+p.pad/2} width={p.chartInnerW} height={p.rowHeight-p.pad} fill={theme.well}/>
++        <rect data-percent-bar={row.valueLabel} x={p.pad} y={row.y+p.pad/2} width={row.barWidth} height={p.rowHeight-p.pad} fill={fill}/>
++        <line x1={p.tableX} x2={p.tableX+p.tableW} y1={row.y} y2={row.y} stroke={color(theme,'muted')}/>
++        <rect x={p.tableX+p.pad} y={cy-p.marker/2} width={p.marker} height={p.marker} fill={fill}/>
++        <text x={p.tableX+p.pad+p.marker+p.gap} y={row.y+(p.rowHeight-p.lineHeight)/2+p.ascent} style={text}>{row.label}</text>
++        <text data-percent-value="" x={p.tableX+p.tableW-p.pad} y={row.y+(p.rowHeight-p.lineHeight)/2+p.ascent} textAnchor="end" style={text}>{row.valueLabel}</text>
++      </g>;
++    })}
++    <text x={p.pad} y={p.bottom+p.pad+p.ascent} style={text}>0%</text>
++    <text x={p.chartW-p.pad} y={p.bottom+p.pad+p.ascent} textAnchor="end" style={text}>100%</text>
++  </svg>;
++}
+diff --git a/src/evidenceComparison.ts b/src/evidenceComparison.ts
+new file mode 100644
+index 0000000..2ae11f2
+--- /dev/null
++++ b/src/evidenceComparison.ts
+@@ -0,0 +1,63 @@
++import {z} from 'zod';
++import {decimal} from './core/numbers';
++
++const words=z.string().trim().min(1).max(180);
++/** A single illustrative dataset feeds both views; no independently authored table. */
++export const PercentEvidenceSchema=z.object({
++  title:words,
++  source:words,
++  status:z.literal('illustrative-example'),
++  rows:z.array(z.object({label:words,value:z.number().finite().min(0).max(100)}).strict()).min(1).max(12),
++  steps:z.array(z.object({title:words,caption:words}).strict()).length(1),
++}).strict().refine(v=>new Set(v.rows.map(row=>row.label)).size===v.rows.length,{message:'Percent evidence needs distinct row labels'});
++export type PercentEvidence=z.infer<typeof PercentEvidenceSchema>;
++export type EvidenceMeasure=(text:string,fontPx:number)=>{width:number;ascent:number;descent:number};
++
++/** Host dimensions and actual font metrics are layout inputs, never authored pixels. */
++export function layoutPercentEvidence(raw:PercentEvidence,target:{width:number;height:number;fontPx:number;fontFamily:string;measure:EvidenceMeasure}) {
++  const spec=PercentEvidenceSchema.parse(raw);
++  const {width,height,fontPx,fontFamily,measure}=target;
++  if(![width,height,fontPx].every(Number.isFinite)||width<=0||height<=0||fontPx<=0)throw new Error('Percent evidence needs finite positive bounds and lettering');
++  if(!fontFamily.trim())throw new Error('Percent evidence must bind the measured font family');
++  const metric=(text:string)=>{
++    const m=measure(text,fontPx);
++    if(![m.width,m.ascent,m.descent].every(Number.isFinite)||m.width<=0||m.ascent<=0||m.descent<0)throw new Error('Percent evidence needs actual finite font metrics');
++    return m;
++  };
++  const pad=16,gap=16;
++  const formatted=spec.rows.map(row=>({...row,valueLabel:`${decimal(row.value)}%`}));
++  const title=`${spec.title} — Illustration: invented numbers`;
++  const text=[title,spec.steps[0].caption,'Bar chart','Table','0%','100%',...formatted.flatMap(row=>[row.label,row.valueLabel])];
++  const metrics=text.map(metric);
++  const ascent=Math.max(...metrics.map(m=>m.ascent));
++  const descent=Math.max(...metrics.map(m=>m.descent));
++  const lineHeight=Math.max(fontPx,ascent+descent)+fontPx*.12;
++  const wrap=(text:string)=>{
++    const lines:string[]=[];let line='';
++    for(const word of text.split(/\s+/u)) {
++      if(metric(word).width>width-pad*2)throw new Error('Percent evidence text exceeds its readable width; reallocate');
++      const next=line?`${line} ${word}`:word;
++      if(line&&metric(next).width>width-pad*2){lines.push(line);line=word;}else line=next;
++    }
++    if(line)lines.push(line);
++    return lines;
++  };
++  const heading=[...wrap(title),...wrap(spec.steps[0].caption)];
++  const marker=fontPx*.25;
++  const labelW=Math.max(...formatted.map(row=>metric(row.label).width));
++  const valueW=Math.max(...formatted.map(row=>metric(row.valueLabel).width));
++  const tableW=pad*3+marker+gap+labelW+valueW;
++  const chartW=width-tableW-gap;
++  const chartInnerW=chartW-pad*2;
++  if(chartInnerW<fontPx*4||metric('Bar chart').width>chartInnerW||metric('Table').width>tableW-pad*2)throw new Error('Chart and matching table exceed readable width; reallocate');
++  const top=pad+heading.length*lineHeight+gap;
++  const rowsTop=top+lineHeight+pad;
++  const rowHeight=lineHeight+pad;
++  const bottom=rowsTop+formatted.length*rowHeight;
++  const usedHeight=bottom+lineHeight+pad*2;
++  if(usedHeight>height)throw new Error('Chart and matching table exceed readable height; reallocate');
++  const rows=formatted.map((row,index)=>({...row,y:rowsTop+index*rowHeight,barWidth:chartInnerW*row.value/100}));
++  if(rows.some(row=>!Number.isFinite(row.barWidth)))throw new Error('Percent evidence derived geometry must be finite');
++  return {spec,width,height:usedHeight,fontPx,fontFamily,ascent,lineHeight,pad,gap,marker,heading,top,rowsTop,rowHeight,bottom,chartW,chartInnerW,tableX:chartW+gap,tableW,labelW,rows};
++}
++export type PercentEvidencePlan=ReturnType<typeof layoutPercentEvidence>;
+diff --git a/src/index.ts b/src/index.ts
+index e1162ea..a794a68 100644
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -30,6 +30,8 @@ export * from "./responsive";
+ export { inkGeometry, InkRecipeSchema, INK_RECIPE_VERSION, type InkRecipe, type InkGeometry, type InkPath } from './ink';
+ 
+ export * from './editorial';
++export * from './evidenceComparison';
++export { EvidenceChartTable } from './components/EvidenceChartTable';
+ export { EditorialSection } from './components/EditorialSection';
+ export { MarginNote, Callout, StickyNote, type NoteMaterial } from './components/EditorialNotes';
+ export { EditorialMark } from './components/EditorialMarks';
+diff --git a/test/evidenceComparison.test.tsx b/test/evidenceComparison.test.tsx
+new file mode 100644
+index 0000000..29bf4cc
+--- /dev/null
++++ b/test/evidenceComparison.test.tsx
+@@ -0,0 +1,38 @@
++import {test} from 'node:test';
++import assert from 'node:assert/strict';
++import {renderToStaticMarkup} from 'react-dom/server';
++import {layoutPercentEvidence,PercentEvidenceSchema,type PercentEvidence} from '../src/evidenceComparison';
++import {EvidenceChartTable} from '../src/components/EvidenceChartTable';
++import {profrod,profrodBoard} from '../src/core/theme';
++
++const input:PercentEvidence={title:'Product B',source:'Illustrative classroom example; invented numbers, not observations.',status:'illustrative-example',rows:[{label:'Germany',value:34},{label:'Brazil',value:27},{label:'Japan',value:21},{label:'Canada',value:18}],steps:[{title:'Matching views',caption:'The bars and table show the same shares.'}]};
++const target={width:1032,height:1200,fontPx:48,fontFamily:profrod.font.label,measure:(text:string,size:number)=>({width:text.length*size*.5,ascent:size*.8,descent:size*.2})};
++test('one dataset produces a real common-scale bar chart and a matching table without duplicating row text',()=>{
++ const original=structuredClone(input),p=layoutPercentEvidence(input,target);
++ assert.equal(p.fontPx,48);assert(p.height<=target.height);
++ for(const row of p.rows)assert(Math.abs(row.barWidth/p.chartInnerW-row.value/100)<1e-12);
++ for(const theme of [profrod,profrodBoard])for(const progress of [0,.5,1]){
++  const html=renderToStaticMarkup(<EvidenceChartTable spec={p} step={0} progress={progress} theme={theme}/>);
++  assert.equal((html.match(/data-percent-bar=/g)??[]).length,4);
++  assert.equal((html.match(/data-percent-value=/g)??[]).length,4);
++  for(const row of input.rows){assert.equal((html.match(new RegExp(`>${row.label}<`,'g'))??[]).length,1);assert(html.includes(`>${row.value}%<`));}
++  assert(html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').includes('Illustration: invented numbers'));assert(html.includes('font-size:48px'));assert(!/NaN|Infinity|foreignObject/.test(html));
++ }
++ assert.deepEqual(input,original);
++});
++test('overflow and invalid metrics refuse rather than reducing lettering or hiding rows',()=>{
++ assert.throws(()=>layoutPercentEvidence(input,{...target,width:320}),/readable width/);
++ assert.throws(()=>layoutPercentEvidence(input,{...target,height:100}),/readable height/);
++ for(const bad of [NaN,Infinity,0,-1])assert.throws(()=>layoutPercentEvidence(input,{...target,fontPx:bad}));
++ assert.throws(()=>layoutPercentEvidence(input,{...target,fontFamily:' '}));
++ const p=layoutPercentEvidence(input,target);
++ assert.throws(()=>renderToStaticMarkup(<EvidenceChartTable spec={p} step={0} progress={1} theme={{...profrod,font:{...profrod.font,label:'unmeasured'}}}/>),/measured font/);
++ for(const bad of [NaN,Infinity,0,-1])assert.throws(()=>layoutPercentEvidence(input,{...target,measure:()=>({width:bad,ascent:40,descent:8})}));
++});
++test('schema retains illustrative status, source order and zero/100 endpoints; invalid quantities and duplicates refuse',()=>{
++ for(const value of [NaN,Infinity,-1,101])assert(!PercentEvidenceSchema.safeParse({...input,rows:[{label:'Mator',value}]}).success);
++ assert(!PercentEvidenceSchema.safeParse({...input,status:'observed-result'}).success);
++ assert(!PercentEvidenceSchema.safeParse({...input,rows:[input.rows[0],input.rows[0]]}).success);
++ const p=layoutPercentEvidence({...input,rows:[{label:'Mator',value:0},{label:'Quackster',value:100}]},target);
++ assert.equal(p.rows[0].barWidth,0);assert.equal(p.rows[1].barWidth,p.chartInnerW);assert.deepEqual(p.rows.map(r=>r.label),['Mator','Quackster']);
++});
