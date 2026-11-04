@@ -1,0 +1,121 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / profrod-ops-SOW-01",
+  "issued_at": "2026-11-04T08:42:01.751Z",
+  "request": "msg-profrod-ops-read-notes-325-327-20261104",
+  "priority_authority": "msg-architect-arch-zeoreviewer-profrod-priority-today-20261104",
+  "repository": "rodriveracom/profrod-site",
+  "pr": 327,
+  "head": "131aefeed9849b565f4ca5279596947ea8a379fe",
+  "review_base": "2b5fc03b4fade0c41e846803d7d2e1545b7ec809",
+  "scope": "Last commit only: five notes plus skill map; inherited stack not re-approved.",
+  "disposition": "SOURCE_ADEQUATE_WITH_NONBLOCKING_LOW",
+  "findings": [
+    {
+      "id": "PROFROD327-SELF-CONSISTENCY-GAIN-UNITS-01",
+      "severity": "LOW",
+      "blocking": false,
+      "path": "content/notes/sample-many-reasoning-paths-then-vote.md",
+      "description": "The five gain numbers match the paper, but they are absolute accuracy percentage-point differences, not relative percentage improvements. State percentage points in body/LinkedIn/X; exampleGSM8K60.1→78.0 is17.9points,~29.8% relative. The paper explicitly labels these absolute accuracy gains."
+    }
+  ],
+  "source_files": [
+    {
+      "path": "content/jobs/content-skills-v1.json",
+      "bytes": 100656,
+      "git_blob": "1b189bb8357bbd82223493cf034f4aa3d03dac51",
+      "sha256": "abc9584b277f8e9efab52ad8e34e055745ef858d6fd35526332e0c34ec359ffc"
+    },
+    {
+      "path": "content/notes/instruction-tuning-beat-a-model-100-times-larger.md",
+      "bytes": 4305,
+      "git_blob": "99fbb8ae5220a11d6c2aee656a167115bad71998",
+      "sha256": "9bc5b7e4a84bae9e595bce7a7b284ad557d62bde4d3ed437718470c193926fbc"
+    },
+    {
+      "path": "content/notes/memorization-grows-with-model-size-duplicates-and-context.md",
+      "bytes": 4257,
+      "git_blob": "58e1cf0cc1527e8a68784116c90490f3680f4213",
+      "sha256": "c27464e3c7b6c36e28150fded6bd9938ba33ff3664d065325d0e0e09e7c224ea"
+    },
+    {
+      "path": "content/notes/sample-many-reasoning-paths-then-vote.md",
+      "bytes": 3509,
+      "git_blob": "91aba23ea31459db5c31e9ea1fdd2dfa4e5d2201",
+      "sha256": "b8ea5300818dc32b37431df73069153b6c9d83027ad5e613638dbba6bdb7b836"
+    },
+    {
+      "path": "content/notes/temperature-scaling-fixes-overconfident-probabilities.md",
+      "bytes": 3973,
+      "git_blob": "38f204111ce1385ba3534df3de8c3bcb7cc405c7",
+      "sha256": "71ae2e7bb1931db601f43b0b77a1658fd18fe54ed86e2051963c66f1145adad6"
+    },
+    {
+      "path": "content/notes/why-attention-divides-by-the-square-root-of-d.md",
+      "bytes": 3632,
+      "git_blob": "6200e439081db2396474c5ca0db46314490dd12c",
+      "sha256": "8e4ac362f80151eef08cde64e6ccf5526f7816eae96863bc6c11e1808706dc7c"
+    }
+  ],
+  "note_checks": [
+    {
+      "slug": "sample-many-reasoning-paths-then-vote",
+      "venue": "ICLR 2023",
+      "primary_source": "https://iclr.cc/Downloads/2023",
+      "assessment": "Official catalogue confirms accepted title. Primary author text tables2/3 and section3.2 confirm listed absolute accuracy gains,10runs/40outputs. Binomial toy68.256%/82.562% checked under its explicit independence/strict-majority assumption. Clarify gains as percentage points.",
+      "one_idea": true,
+      "context_first": true,
+      "venue_year_named_in_note": true,
+      "arithmetic_or_simulation_distinguished_from_paper": true
+    },
+    {
+      "slug": "why-attention-divides-by-the-square-root-of-d",
+      "venue": "NIPS 2017",
+      "primary_source": "https://proceedings.neurips.cc/paper_files/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html",
+      "assessment": "Official proceedings confirms venue/year. Primary author text section3.2.1/footnote supports variance d_k and square-root scaling. Note separates its dated random-normal simulation from the paper; reviewer checks theoretical scaling, not a rerun of the author simulation or its empirical22.7.",
+      "one_idea": true,
+      "context_first": true,
+      "venue_year_named_in_note": true,
+      "arithmetic_or_simulation_distinguished_from_paper": true
+    },
+    {
+      "slug": "temperature-scaling-fixes-overconfident-probabilities",
+      "venue": "ICML 2017",
+      "primary_source": "https://proceedings.mlr.press/v70/guo17a.html",
+      "assessment": "Publisher PDF table1 confirmsCIFAR100/ResNet110ECE16.53%→1.26%,15bins. Positive scalar T/held-out NLL and ranking invariance supported. Own softmax arithmetic matches0.659/.242/.099 and.502/.304/.194.",
+      "one_idea": true,
+      "context_first": true,
+      "venue_year_named_in_note": true,
+      "arithmetic_or_simulation_distinguished_from_paper": true
+    },
+    {
+      "slug": "memorization-grows-with-model-size-duplicates-and-context",
+      "venue": "ICLR 2023",
+      "primary_source": "https://openreview.net/pdf?id=TatRHT_1cK",
+      "assessment": "Conference-paper source identified; primary author text sections3/4 confirms50token exact suffix,biased sample caveat,19 percentage points per10x size,33% vs65% at50/450context and GPT2 comparison.",
+      "one_idea": true,
+      "context_first": true,
+      "venue_year_named_in_note": true,
+      "arithmetic_or_simulation_distinguished_from_paper": true
+    },
+    {
+      "slug": "instruction-tuning-beat-a-model-100-times-larger",
+      "venue": "NeurIPS 2022",
+      "primary_source": "https://proceedings.neurips.cc/paper/2022/hash/b1efde53be364a73914f58805a001731-Abstract-Conference.html",
+      "assessment": "Official abstract/primary author intro confirms1.3B vs175B preference,85±3%,truthfulness2x,21% vs41%,25% fewer toxic outputs under respectful prompting,bias null and PPO-ptx alignment-tax mitigation. Distribution/labeler caveat retained.",
+      "one_idea": true,
+      "context_first": true,
+      "venue_year_named_in_note": true,
+      "arithmetic_or_simulation_distinguished_from_paper": true
+    }
+  ],
+  "assessment": [
+    "Read complete five notes, frontmatter including X/LinkedIn versions, and skill-map delta. All six exact-head Git blobs independently verified. Skill-map titles match notes. Notes retain draft:true; dated backfill is distinct from actual source-reading date4November.",
+    "Venue acceptance corroborated through official proceedings/publisher/conference records. arXiv author full texts used for claim-level sections where official PDF/openreview extraction timed out or challenged; no preprint-only paper was accepted on a claimed venue name alone. Numerical/model/task qualifiers and own arithmetic checked as listed.",
+    "This is a source/editorial verdict on a draft batch, not the operator approval to publish or a whole compiled release. No candidate tests/build/render/browser or source simulations executed; only inert JSON/hash and independent arithmetic."
+  ],
+  "limits": [
+    "Author-reported lint/content:market/map/publication28tests/pre-push results were not independently rerun or received as raw logs in this read.",
+    "Rebase/merge must preserve these six-file blobs or receive a delta read.",
+    "No venue decision inferred from blog,system card,posting or anthology index alone."
+  ]
+}

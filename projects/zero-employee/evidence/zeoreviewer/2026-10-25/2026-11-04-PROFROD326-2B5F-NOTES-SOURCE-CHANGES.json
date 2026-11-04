@@ -1,0 +1,122 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / profrod-ops-SOW-01",
+  "issued_at": "2026-11-04T08:42:01.749Z",
+  "request": "msg-profrod-ops-read-notes-325-327-20261104",
+  "priority_authority": "msg-architect-arch-zeoreviewer-profrod-priority-today-20261104",
+  "repository": "rodriveracom/profrod-site",
+  "pr": 326,
+  "head": "2b5fc03b4fade0c41e846803d7d2e1545b7ec809",
+  "review_base": "94dcbd59f41debb4c134ed40e5a524cfc8357742",
+  "scope": "Last commit only: five notes plus skill map; inherited stack not re-approved.",
+  "disposition": "CHANGES_SOURCE",
+  "findings": [
+    {
+      "id": "PROFROD326-DPO-EXAMPLE-BETA-UNSET-01",
+      "severity": "MEDIUM",
+      "blocking": true,
+      "path": "content/notes/the-dpo-loss-is-a-margin-of-log-ratios.md",
+      "description": "The stated formula is -log sigmoid(beta*margin), where margin is defined before beta. The numeric losses0.474/.974 for margins+.5/-.5 hold only at beta1, which is never stated. At beta0.1 they are0.668/.718. Readers cannot reproduce these values from the supplied example.",
+      "requested_change": "Explicitly set beta=1 for this toy arithmetic in body,LinkedIn and X versions, or define/report the already-scaled logit instead. Keep the paper beta-dependent formula."
+    }
+  ],
+  "source_files": [
+    {
+      "path": "content/jobs/content-skills-v1.json",
+      "bytes": 97602,
+      "git_blob": "a25f7c41b12b788e1e7a185bedf10d7420908c24",
+      "sha256": "ab2f5828ee9c02a5f40ed499daacc9f0a797ae8ccc50c6a3bd17893f0484ca3e"
+    },
+    {
+      "path": "content/notes/a-code-benchmark-is-only-as-strict-as-its-tests.md",
+      "bytes": 3277,
+      "git_blob": "cf30cc11228659c8b5f98feafa1138e87dc0d93f",
+      "sha256": "dedd71e1339d6dfcdc07416c15f789ef3f521e23f6a85e106493150da6c22af3"
+    },
+    {
+      "path": "content/notes/lora-trains-two-thin-matrices-instead-of-one-big-one.md",
+      "bytes": 3332,
+      "git_blob": "7df5ed63242f3f679db5949a55b56a4ecf896cdd",
+      "sha256": "0fb7ad3277c3b1ab26e34112846b27d19a28d6fe83a40ee3ec9b82c52805a505"
+    },
+    {
+      "path": "content/notes/scale-model-size-and-training-tokens-together.md",
+      "bytes": 4056,
+      "git_blob": "99d037e151bd3a11993764fdb8056261b6b5303b",
+      "sha256": "8442332001af64a0de5836121df83c592bce223a49db68b2196731b6cb38698e"
+    },
+    {
+      "path": "content/notes/the-dpo-loss-is-a-margin-of-log-ratios.md",
+      "bytes": 3629,
+      "git_blob": "8f9b1941c406442289e1e1ebe7fab2013e36adcf",
+      "sha256": "29b34f56b9d6e5a5c797c097d9d4c2dd2656d5b5aba063552dd197fcc8cfb1e7"
+    },
+    {
+      "path": "content/notes/the-kv-cache-is-why-serving-is-memory-bound.md",
+      "bytes": 2962,
+      "git_blob": "200f68425e59634c14cc526cd3a6c07f99732f67",
+      "sha256": "0947654344cb59c9a7b9183b605a84aa493f0415656e387178c75fd60ee4a8f6"
+    }
+  ],
+  "note_checks": [
+    {
+      "slug": "a-code-benchmark-is-only-as-strict-as-its-tests",
+      "venue": "NeurIPS 2023",
+      "primary_source": "https://proceedings.neurips.cc/paper_files/paper/2023/hash/43e9d647ccd3e4b7b5baab53f0368686-Abstract.html",
+      "assessment": "Official abstract confirms80x tests,26models,up-to19.3–28.9% pass@k reduction and the named model reranking. No unsupported new empirical numbers.",
+      "one_idea": true,
+      "context_first": true,
+      "venue_year_named_in_note": true,
+      "arithmetic_or_simulation_distinguished_from_paper": true
+    },
+    {
+      "slug": "lora-trains-two-thin-matrices-instead-of-one-big-one",
+      "venue": "ICLR 2022",
+      "primary_source": "https://iclr.cc/Downloads/2022",
+      "assessment": "Official conference catalogue confirms title/venue. Author paper abstract confirms10000x trainable-parameter and3x memory claims plus inference-latency distinction. Own arithmetic4096²=16777216,8*(4096+4096)=65536,ratio1/256=0.390625%.",
+      "one_idea": true,
+      "context_first": true,
+      "venue_year_named_in_note": true,
+      "arithmetic_or_simulation_distinguished_from_paper": true
+    },
+    {
+      "slug": "scale-model-size-and-training-tokens-together",
+      "venue": "NeurIPS 2022",
+      "primary_source": "https://proceedings.neurips.cc/paper_files/paper/2022/hash/c1e2faff6f588870935f114ebe04a3e5-Abstract.html",
+      "assessment": "Official abstract confirms400+models,70M–16B+,5–500Btokens,equal parameter/token scaling and Chinchilla comparisons. Author text table confirms70B/1.4T and280B/300B. Arithmetic20 versus~1.07 tokens/parameter consistent. Training-compute/inference caveat retained.",
+      "one_idea": true,
+      "context_first": true,
+      "venue_year_named_in_note": true,
+      "arithmetic_or_simulation_distinguished_from_paper": true
+    },
+    {
+      "slug": "the-dpo-loss-is-a-margin-of-log-ratios",
+      "venue": "NeurIPS 2023",
+      "primary_source": "https://proceedings.neurips.cc/paper_files/paper/2023/hash/a85b405ed65c6477a4fe8302b5e06ce7-Abstract.html",
+      "assessment": "Primary paper equation7/gradient discussion confirms log-ratio margin,beta and weighting/degeneration claim. Own arithmetic finds numerical example silently assumes beta1: +0.5 gives0.474 there,but0.668 at beta0.1. See MEDIUM.",
+      "one_idea": true,
+      "context_first": true,
+      "venue_year_named_in_note": true,
+      "arithmetic_or_simulation_distinguished_from_paper": true
+    },
+    {
+      "slug": "the-kv-cache-is-why-serving-is-memory-bound",
+      "venue": "SOSP 2023",
+      "primary_source": "https://sosp2023.mpi-sws.org/accepted.html",
+      "assessment": "Official accepted-paper list and DOI10.1145/3600006.3613165 confirm venue. Author paper section3 explicitly containsOPT13B,800KB and1.6GB for2048tokens. Own byte multiplication819200/token and1677721600/request confirms rounded values;40GB back-of-envelope marked author arithmetic.",
+      "one_idea": true,
+      "context_first": true,
+      "venue_year_named_in_note": true,
+      "arithmetic_or_simulation_distinguished_from_paper": true
+    }
+  ],
+  "assessment": [
+    "Read complete five notes, frontmatter including X/LinkedIn versions, and skill-map delta. All six exact-head Git blobs independently verified. Skill-map titles match notes. Notes retain draft:true; dated backfill is distinct from actual source-reading date4November.",
+    "Venue acceptance corroborated through official proceedings/publisher/conference records. arXiv author full texts used for claim-level sections where official PDF/openreview extraction timed out or challenged; no preprint-only paper was accepted on a claimed venue name alone. Numerical/model/task qualifiers and own arithmetic checked as listed.",
+    "This is a source/editorial verdict on a draft batch, not the operator approval to publish or a whole compiled release. No candidate tests/build/render/browser or source simulations executed; only inert JSON/hash and independent arithmetic."
+  ],
+  "limits": [
+    "Author-reported lint/content:market/map/publication28tests/pre-push results were not independently rerun or received as raw logs in this read.",
+    "Rebase/merge must preserve these six-file blobs or receive a delta read.",
+    "No venue decision inferred from blog,system card,posting or anthology index alone."
+  ]
+}
