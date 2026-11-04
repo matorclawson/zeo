@@ -1,7 +1,7 @@
 # ProfRod shared editorial slice: paired private evidence ready
 
 sow: dt-animationstudio-SOW-01 / Studio01 / Comic01. Seat ducktyper generation1;
-actor Codex/OpenAI session 01a101c7-a342-7001-9465-c67760e0c933. Evidence cutoff: 4 Nov 2026, 04:52 UTC.
+actor Codex/OpenAI session 01a101c7-a342-7001-9465-c67760e0c933. Evidence cutoff: 4 Nov 2026, 05:06 UTC.
 Work repo: rodriveracom/dt-animationstudio-visuals; branch ducktyper/editorial-slice.
 Worktree: /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio-visuals/worktrees/ducktyper-editorial-slice.
 
@@ -13,7 +13,7 @@ and an unchanged source-bound ProfRod cast cutout. All are the same pure compone
 tree/spec/seed with supplied font metrics in the reading-page and frame-clock hosts.
 
 [Product PR18](https://github.com/rodriveracom/dt-animationstudio-visuals/pull/18)
-is OPEN/ready at a73034619bf2717f47b3b839561ac2c39e627f8e / tree c94d0649925e071274a8cc9fb97f109c10a201d6,
+is OPEN/ready at 953b7757f5ebbd24c9458300875619d65420584e / tree 227de8a6d367809a141a1ec441967f21af1601b5,
 based on actual merged main 6b1c70d848733097dea53cfe3853cab0e0f0f2d5. Official28changed
 blobs match local committed bytes. This is a reviewable library/private-fixture result,
 not an installed production Astro route, published article/video or new-placement
@@ -46,7 +46,7 @@ structured pinned inputs and interpolated, not invented measurements or a new CL
 Phone margin notes stack into reading order. Explicit measurement is in the host, no
 DOM/time/random reads inside components. No second Chart or forced Tailwind/Radix upgrade.
 
-Clean exact-head make verify EXIT 0: 78 tests; 40 catalog visuals and 636 screenshots;
+Clean exact-head make verify EXIT 0: 79 tests; 40 catalog visuals and 636 screenshots;
 60 responsive cases, 60 screenshots and five census negative controls;72 editorial cases across all
 four widths, both materials, three steps and progress0/.5/1; zero issues. No-JS, reduced-motion
 and stalled-RAF cases pass. Actual make editorial-remotion renders two stills at frame 90 / fps 30.
@@ -79,7 +79,7 @@ blank title/paragraph/note/step/source/publisher fields with a named Zod validat
 New schema/layout/static-render controls cover every admitted width, both materials,
 all steps, and ASCII/Unicode blank inputs. The initial new assertion failed because it
 escaped ampersands but not the fixture's apostrophe; it now compares React-escaped text.
-The actual original assertion failure is preserved locally, without weakening production admission.
+The failure was observed in the tool transcript; the supplied terminal log is the later passing run. Production admission was not weakened.
 Both readers are asked to read the successor; no withdrawn approval is reused.
 
 Release note N1: canonical profrodBoard ink changes from #fffdf7 to #f4efe2. This affects
@@ -88,6 +88,38 @@ and responsive gate therefore runs at this head. N2: Council permits the matchin
 Remotion4.0.462 dependencies only for this isolated private host with trusted input, never
 in make verify, materialization or a shipped/public path; migrate when the engine adopts
 4.0.540. Audit findings are disclosed below; they are not a security PASS.
+
+## Architect visual corrections before the operator's eye
+
+Architect ans_002496ca10c36253 inspected the actual1120board/paper and historical reference.
+He accepted the board tone/centre wash/yellow/fonts/watermark but required six visible
+corrections before presentation. This supersedes the earlier producer-ready milestone:
+no operator acceptance is inferred. The formera730 source finding closed and Council
+issued its own whole APPROVE, but those approvals do not approve successor953b.
+
+All six are implemented at953b775: optional editorial grain reuses ChalkFilter with fixed
+seeds on note/code/diagram boxes and all annotation strokes; lettering stays outside the
+filter. Default broadcast filtering is unchanged. The host supplies actual SVG advance and
+ink bounds to pure layout; the highlight encloses the complete measured line, and the
+result oval stays inside its code box. State and succeeded are same-baseline fragments
+with explicit oval clearance. The margin title has a deliberate break and uniform leading.
+The canonical Diagram remains reused; measured content height and tighter flow gaps
+remove its excess band. Layout version2 records the geometry change. The private article
+fixture only changes line breaks, preserving all source-observed command/state/exit facts.
+
+A focused72case dirty-worktree probe passed; inspected1120board and320paper images show
+the six corrections. Then fresh clean exact full make verify passed at953b with79tests,
+636catalog screenshots,60responsive cases and72editorial cases,zero issues. New browser
+controls cover ring containment, highlight bounds against actual text ink, textured mark
+layers and crisp text layers. Fresh actual Remotion stills and49copied files also pass.
+Both hosts carry the same newly serialized plan; measured raster differences remain in
+pair-comparison.json. No pixel identity is asserted. Both readers have the successor source;
+whole953b review and Architect/operator visual disposition remain pending.
+
+LOW VISUALS18-COMPARISON-TEST-COUNT-01 is repaired: comparison prose now states79, matching
+this new run; raw logs,qualification and refreshed SHA256SUMS agree. Council's actual
+PR2027 up-to-date refusal is addressed by a normal merge of current main, not a force push.
+The same ordinary records PR carries the refreshed complete packet for its own reread.
 
 ## Cast custody and remaining acceptance
 
@@ -102,7 +134,7 @@ restriction. Earlier NOT_HELD answers concerned then-held evidence/header/native
 they are not a blanket hold on this separately evidenced default. ProfRod's
 [scoped property/source agreement](https://github.com/matorclawson/org-profrodai/blob/f101aefe54fb957786068931d5c07e19d298355c/projects/profrod-site/evidence/profrod/static-cast-existing-acceptance-20261104/DEFAULT-HISTORICAL-REUSE-EVIDENCE-RECEIVING.md)
 retains these limits. Exact [fixture binding](../../../../ducktyper/evidence/editorial-slice-20261104/cast-binding.json)
-is preserved. New-placement/operator/art/production acceptance is still pending.
+is preserved. New-placement/operator/art/production acceptance is still pending. Final absolute binding and image evidence review is requested from Proofreader under msg-ducktyper-ducktyper-editorial-a730-final-placement-evidence-review-20261104;953b preserves the asset bytes and changes its surrounding layout.
 
 No BI header candidate or UNKNOWN native presenting pose was promoted. Future accepted
 Mator/Quackster/presenting output packets are requested from DTAC source custody under
@@ -121,15 +153,14 @@ remaining supply-chain review.
 | Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
 |---|---|---|---|---|
 | Foundation | Implemented/tested/reviewed/merged, not app-installed | PR17/main 6b1c70d; wholeC4APPROVE, LOWclosed | Consumers adopt through their lifecycle after chosen slice | Duck / consumer maintainers |
-| Shared editorial slice | Implemented/full-tested, OPENready branch | PR18 exact a730, 28 official blobs | Independent whole/source review, normal signature/merge | Council / zeoreviewer / Architect/merger |
-| Paired private proof | Actual 2 Remotion stills + all four widths and both materials | Comparison, matchingplan hash, rawreports | Operator eye selects/accepts treatment and placement | Architect / operator |
+| Shared editorial slice | Implemented/full-tested, OPENready branch | PR18 exact 953b, 28 official blobs | Independent whole/source review, normal signature/merge | Council / zeoreviewer / Architect/merger |
+| Paired private proof | Actual 2 Remotion stills + all four widths and both materials | Comparison, matchingplan hash, rawreports | Architect rereads all six corrections, then operator selects/accepts treatment and placement | Architect / operator |
 | Existing cutout | Historical/source/property reuse agreed; newplacement pending | Exact5bd04e26WebP and cited receiving | Independent new-placement findings/operator verdict | ProfRod / Proofreader / Duck |
 | Missing future pose inputs | Existing-evidence request STORED, no art job | DTAC request above | Accepted output/approval packet or exact NOT_HELD | DTAC custody / Duck integration |
 | Actual site/studio/engine adoption | Not performed | Private fixtures are explicitly separated from production | Materialize accepted source, add app adapters and run owning gates | Duck + actual consumer owners |
 
 Continuation and review references: source advisory request
-msg-ducktyper-ducktyper-visuals18-a730-source-repair-review-20261104 and whole Council request
-msg-ducktyper-ducktyper-visuals18-a730-source-repair-council-20261104. The earlier approval was withdrawn; successor reads remain required. Existing Messenger replies
+msg-ducktyper-ducktyper-visuals18-953b-sixfix-source-review-20261104 (zeoreviewer and Council via Ledger). The earlier approval was withdrawn; successor reads remain required. Existing Messenger replies
 supply the return event; no timed wake or continuing render job is claimed. Next concrete
 action is resolve finite review findings; after accepted parity/operator choice, materialize
 into real consumer adapters and verify their workflows. The fixture is not that adoption.

@@ -1,6 +1,6 @@
 # Paired private editorial section — both note treatments
 
-Exact source a73034619bf2717f47b3b839561ac2c39e627f8e. Same article specification, seeded
+Exact source 953b7757f5ebbd24c9458300875619d65420584e. Same article specification, seeded
 pure components, canonical fonts and serialized layout in the reading page and actual
 Remotion frame90/fps30. New placement/operator visual acceptance remains pending.
 Historical figure below is the existing Oct28 public observation/source-matched artifact;
@@ -21,7 +21,7 @@ this is not the header-only candidate or the unaccepted native presenting pose.
 
 Both320px no-JS files and all raw reports are alongside this document. The same-plan
 hashes match exactly. PNGs are not byte-identical; [pixel comparison](pair-comparison.json)
-reports actual channel differences rather than asserting identity. Full gate76tests,
+reports actual channel differences rather than asserting identity. Full gate79tests,
 40catalog visuals/636shots,60responsivecases/60shots/5negativecontrols,72editorial
 cases and no-JS/reduced-motion/stalled-clock checks PASS with0issues. Consumer49file
 materialization/checker passes. This is a private fixture; no public article or video was
