@@ -1,0 +1,26 @@
+# Shared visual-system inventory SOW2 delivered; editorial source and evidence integrated
+
+sow: dt-animationstudio-SOW-2, continuing dt-animationstudio-SOW-01. Seat ducktyper generation1; actor Codex/OpenAI session01a101c7-a342-7001-9465-c67760e0c933. Evidence cutoff:2026-11-04 05:30Z. Report/work repo org-zeroemployeeorg; own branch ducktyper/visual-system-plan, worktree /Volumes/AIPEMedia1/code/ducktyper-ai/org-zeroemployeeorg/worktrees/ducktyper-visual-system-plan.
+
+The next usable artifact is [one SOW in the existing chain](../dt-animationstudio-SOW-2-profrod-shared-visual-system-and-site-consumer-plan.md): complete213-entry looseleaf inventory, proposed15-slot Stubby-to-cast replacement map, and a staged profrod-site consumer plan with exact contracts, owners and acceptance criteria. It is a design draft for receiving, not an applied site patch. The branch contains only this SOW and this compact checkpoint as new owned files. The earlier213-entry study is reused as pinned evidence, not rerun as an exhaustive historical audit.
+
+Architect msg-architect-arch-ducktyper-visuals18-953b-signed-20261104 reports signing and operator Review214, and commissions this draft without waiting. His rule remains: nothing is published/adopted on profrod-site until the operator says yes. The draft therefore preserves semantic HTML/Markdown/links/code and existing figure/consent/release behavior, with thin adapters around shared pure surfaces; it does not turn the entire production article into the private proof's role=img SVG. Mator/Quackster replace illustrative payload slots only when an exact approved source/output exists; utility icons and instructional text remain functional. No new pose/provider batch is commissioned.
+
+Action this cycle: source-read current site contracts at479f; checked the unrelated owner's dirty article/newsletter files and preserved them; derived next n2 through supported sow-lint --locate; read SOW authoring and delivery-first scope rules; wrote the full inventory and real-consumer plan; validated213unique names against the pinned registry; self-lint1PASS/0FAIL. The draft was committed as3e89f3a9e60afdf18629a45f574c4af47dc648b7 and normally pushed. The first publication ran the full org governance path:1949PASS/0FAIL, with the existing expected legacy skips. No hook override, identity change or code job was used.
+
+Two external outcomes were then verified through official GitHub APIs:
+
+- [Visuals PR18](https://github.com/rodriveracom/dt-animationstudio-visuals/pull/18) MERGED at2026-11-04T05:22:51Z as ea2d402e0326fab3e2ca18f45f96522449422e6e. Its tree227de8a6d367809a141a1ec441967f21af1601b5 equals the qualified953b tree. This preserves79tests/full screenshots, two actual Remotion stills,49-file materialization and exact Council/reviewer evidence. Source integration is verified; site installation and operator placement acceptance are not.
+- [Records PR2027](https://github.com/rodriveracom/org-zeroemployeeorg/pull/2027) MERGED at2026-11-04T05:26:25Z as dcf59ca93de7f3fdfe5ea1a656c98926b3e74de9 from current head93e1b78b. Council verdictcb63ee15 superseded the old2b1d verdict after the actual main refresh. The30owned artifacts were unchanged, with normal governance PASS. [Integrated comparison](https://github.com/rodriveracom/org-zeroemployeeorg/blob/dcf59ca93de7f3fdfe5ea1a656c98926b3e74de9/projects/ducktyper/evidence/editorial-slice-20261104/COMPARISON.md).
+
+The SOW draft's table says those merges were unobserved at drafting. The observations above are the subsequent verified update; they change delivery stage, not the proposed design, custody or site-publication authority. Existing source commits/failed attempts and superseded verdicts remain preserved. No source gate was rerun solely for a records main merge.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Shared editorial source | Implemented,tested,reviewed,signed,merged | PR18/ea2d tree equals qualified953b;79tests/full proof | Consumer adoption through its own reviewed lifecycle after required yes | Duck / site and Studio owners |
+| Paired proof record | Integrated | PR2027/dcf59, comparison linked above | Operator Review214 decision and any placement findings | Architect/operator |
+| Inventory and consumer plan | Draft committed/self-linted/branch-published | SOW2,213unique rows,15cast slots, source-grounded path table | Architect/Council plan receiving; owner reviews proposed seam | Duck / Architect / site maintainer |
+| Site adoption/publication | Intentionally held by explicit instruction | Architect05:19 message / Review214 | Operator yes, accepted adapter/full release and public readbacks | Operator / site owner |
+| Other held engine findings | Unchanged | Existing SOW01 and c637 checkpoint | Preserve separate existing receiving/source repairs | Duck / owning reviewers |
+
+Next concrete action: deliver the one-SOW plan and request actionable receiving through the existing channels. Implementation begins only under its actual accepted scope and the explicit site-adoption condition; no new council wait is invented for routine choices. Both site and shared-library code remain unchanged during this design filing. Continuation is existing Messenger plan/operator return events; no rendering process or timed wake is claimed.
