@@ -64,3 +64,6 @@ Runtime found the installed one-call receipt invariant; Architect authorized one
 
 
 18:02Z delivery checkpoint: [current compact SOW16](../dt-animationstudio-SOW-16-eng-native-mobile-qualification.md). Ordinary enginePR363 OPENready exact537/tree29b5 after fresh ENG hookPASS884e/raw e844, Studio137/watcher30. Deterministic independence gate/native separate target; corrected nativeb337PASS147.138ms/competing0, all5blobs unchanged in generated-census successor. Both source reviews clear, both whole verdicts requested; no merge/install/mobile acceptance yet. Daily deferred by primary, on-demand afterwatcherchange/beforerelease. All own jobs ended, whole-review Messenger response is continuation; then mainverify/rebase8a68/normalhook.
+
+
+18:27Z next material checkpoint: [SOW17 — mobile qualified](../dt-animationstudio-SOW-17-mobile-qualified-canonical-consumer.md). PR363 merged347/tree29b5 and records2051 integrated280cb; preserved17mobileblobs rebasedunchanged to0deb. Ordinary ENG hookPASS960e/rawdd64, readyPR364, reviewerwholeAPPROVE; Runtimewhole/signature/merge pending. Frozen71ae/privateeightinput retained, sole producer held forcanonicalmain. All ownjobsended; current whole-review Messenger request is continuation. OriginalSOW16/evidence remains immutable.
