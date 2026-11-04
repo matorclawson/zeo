@@ -37,3 +37,6 @@ Observed continuation, 10:56Z: both final whole reviews APPROVE PR361 exactcec31
 ## 11:35Z merger-receipt continuation
 
 Runtime found the installed one-call receipt invariant; Architect authorized one empty, identical-tree commit. The detailed dated [requalification checkpoint](2026-11-04-native-pr361-single-empty-requalification.md) and [SOW12](../dt-animationstudio-SOW-12-native-pr361-single-empty-requalification.md) carry the current state. Prior checkpoint text and evidence above are retained.
+
+
+2026-11-04T12:21Z actual consumer delta: [SOW13](../dt-animationstudio-SOW-13-actual-consumer-wallpanel-repair.md) and [bounded WallPanel repair checkpoint](2026-11-04-actual-consumer-wallpanel-repair.md). PR361 is merged; actual normal production refused at WallPanel; finite two-file repair whole gate running. Original snapshots above retained.
