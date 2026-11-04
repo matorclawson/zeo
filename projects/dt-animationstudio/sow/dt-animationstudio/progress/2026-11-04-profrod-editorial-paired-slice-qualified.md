@@ -1,7 +1,7 @@
 # ProfRod shared editorial slice: paired private evidence ready
 
 sow: dt-animationstudio-SOW-01 / Studio01 / Comic01. Seat ducktyper generation1;
-actor Codex/OpenAI session 01a101c7-a342-7001-9465-c67760e0c933. Evidence cutoff: 4 Nov 2026, 05:06 UTC.
+actor Codex/OpenAI session 01a101c7-a342-7001-9465-c67760e0c933. Evidence cutoff: 4 Nov 2026, 05:08 UTC.
 Work repo: rodriveracom/dt-animationstudio-visuals; branch ducktyper/editorial-slice.
 Worktree: /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio-visuals/worktrees/ducktyper-editorial-slice.
 
@@ -59,8 +59,7 @@ and raw terminal reports are retained. No raw font payload is in org evidence.
 
 The browser/Remotion serialized plan SHA matches exactly. PNGs are not byte-identical:
 [measured comparison](../../../../ducktyper/evidence/editorial-slice-20261104/pair-comparison.json)
-shows mean RGB delta about 0.012/255 per channel and about 0.031 percent of channel samples
-over 16/255. Cause is not isolated; no pixel identity or operator taste verdict is asserted.
+records this head’s per-channel RGB deltas, threshold counts and affected bounds. Cause is not isolated; no pixel identity or operator taste verdict is asserted.
 Inspected both the 1120 px paper and 320 px board outputs. Earlier probe findings were captured:
 oval placement crossed neighboring text, then moved to its isolated measured term;
 Routed 26 px glyph bounds needed more than 24.8 px leading, now 1.85 em; the watchdog test
