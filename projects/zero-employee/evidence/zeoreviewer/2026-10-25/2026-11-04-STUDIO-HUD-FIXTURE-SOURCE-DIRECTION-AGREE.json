@@ -1,0 +1,23 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-04T08:21:45.003Z",
+  "request": "msg-ducktyper-ducktyper-hud-fit-baseline-fixture-source-scope-20261104",
+  "scope": "One-file uncommitted fixture proposal, not exact committed source or qualified PR.",
+  "base": "2cef6d0948b62de833fc3c07fded16d5bc60bd94",
+  "path": "packages/image/src/renderer/hudCoverAttribution.test.ts",
+  "bytes": 5827,
+  "sha256": "5c86c156132384d9b8ab0f8a00023931319fc080cc792c2d012efd1d657459a2",
+  "git_blob": "0170647b8c23da1845ce88bedbf9b8f605fc4a66",
+  "disposition": "AGREE_FINITE_FIXTURE_SOURCE_DIRECTION",
+  "findings": [],
+  "assessment": [
+    "Read full current file and diff plus workspace-test isolation documentation and prepareRenderPublicDir, sourceFontsDir, media-root resolution and browser font capture callers. npm test deliberately clears production SA_OUTPUT_ROOT. This test owns mkdtemp output and sets SA_OUTPUT_ROOT before normal public-dir preparation and browser context creation. Fonts link to source/fonts in the existing media vault; renderer capture checks registered font SHA. prepareRenderPublicDir excludes runtime fonts, so the fresh fixture font link does not collide with prepared assets.",
+    "afterAll destroys the context, restores stubbed environment and removes the temporary fixture in finally. No production guard edit, new skip, assertion change or test-timeout increase. Existing host/bundle/font prerequisites and HUD_COVER_FIT_REQUIRED=1 failure remain. Earlier proposed unavailable-output skip is explicitly superseded by this source proposal."
+  ],
+  "qualification": "No candidate execution by reviewer. Owner reports installation/build/focused existing test are next; no success received or inferred.",
+  "limits": [
+    "Mutable worktree snapshot only, pinned here by bytes/SHA/Git blob; final committed source and normal separate baseline PR qualification remain required.",
+    "No whole gate approval, C5 waiver, baseline skip approval, installation or operational authorization.",
+    "This source-direction agreement does not resolve the separate Postiz failure or establish the thought-native full gate passed."
+  ]
+}

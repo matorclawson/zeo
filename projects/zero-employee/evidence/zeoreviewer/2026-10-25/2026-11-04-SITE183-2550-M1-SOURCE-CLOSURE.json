@@ -1,0 +1,85 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeroemployee-SOW-183",
+  "issued_at": "2026-11-04T08:25:55.803Z",
+  "request": "msg-zeroemployee-zeroemployee-site183-pr7-255-council-M1-rollback-held-repair-20261104",
+  "repository": "rodriveracom/zeo-site",
+  "pr": 7,
+  "head": "2550224aff69a72b1f0038afdcc49e39e917542f",
+  "base": "83437319df8e66ff8af959627f29279ee75c7f5d",
+  "disposition": "AGREE_SCOPED_M1_SOURCE_CLOSURE",
+  "findings": [],
+  "closed": [
+    {
+      "origin": "Council msg-zeocouncil-zc-zeosite7-changes-83437319",
+      "id": "M1",
+      "scope": "Cross-operation rollback held-state guard in the source-only receiver model."
+    }
+  ],
+  "source_files": [
+    {
+      "path": "deploy/hetzner/static_receiver.py",
+      "git_blob": "91fc0962fc816237e0babadfb0fe6a3f469b7135",
+      "bytes": 41881,
+      "sha256": "f548810d4b51c4fd9397cec3f45f2a9d80b97525d2d78a044f37f74d7d4ba276"
+    },
+    {
+      "path": "deploy/hetzner/test_static_receiver.py",
+      "git_blob": "4736a9967243826b9feaf82c6588ab91f4052565",
+      "bytes": 86469,
+      "sha256": "1650cafb4ff2b8c635dd717152d6b44c9fb5eff34c19b58f821838703f5a7ae1"
+    },
+    {
+      "path": "docs/NATIVE-STATIC-RECEIVER-PROPOSAL.md",
+      "git_blob": "65ed7d67f938f45885778143e19099a1db8f7dcd",
+      "bytes": 54634,
+      "sha256": "5d28ca1ce1ba9fa45c8f2524f12d94df3a9d54211cae4e1faad0e30e8a9e581b"
+    },
+    {
+      "path": "docs/STATIC-RECEIVER-PROPOSAL.md",
+      "git_blob": "b2869c604ce054493171b1b298e3f18dda66a969",
+      "bytes": 28831,
+      "sha256": "cd088c5eac8ffba481076aeb16d972ce65464b282d7f77a3a65eecc16397d01e"
+    }
+  ],
+  "assessment": [
+    "Read all four changed postimages/diffs, retained source postimage manifest, fixed receipt/raw stderr, original and target-exemption failure streams and added tests. All four source Git blobs independently match exact head and author postimage SHA pins. Fixed stderr SHA matches receipt; clean exact-head owner run reports 65 tests OK, exit 0. Normal owner gate reports 103 Node tests and all seven stages exit 0. No reviewer candidate or host execution.",
+    "rollback calls _settled_operations(rollback_manifest=manifest_sha) inside the retained lock before rollback intent or switch. Every other journal must pass the existing bounded verified/rollback_verified joins. The target exception explicitly refuses either rollback journal, including orphan terminal. Separate bounded original intent/result/digest/phase/target checks and current/postimage/context/custody checks remain. The held-B regression requires exact refusal, no switch and byte-equal journals/current; settled rollback chain and own failed-activation recovery remain positive controls.",
+    "L1 leaf hardening uses nofollow directory descriptor, fchown/fchmod, descriptor-relative exclusive writes, directory fsync and descriptor/path identity join. L2 uses O_NONBLOCK before fstat. L3 switchState is explicitly conservative within the invocation. L4 original intent/result reads are 32/64 KiB and joined. Rollback intent write uncertainty refuses before switching. These are local model properties, not native root/ancestor/transport qualification.",
+    "Read the Council current second-pass note item 2a: independent Council source APPROVE/M1 CLOSED at the same head, with native-use conditions restated. Concur with source closure, preserving origin. A pre-switch failed operation remains held for outside reconciliation; the new guard does not erase that failure."
+  ],
+  "qualification": {
+    "owner_checkpoint": "matorclawson/org-zeroemployeeorg 4613433",
+    "fixed_receipt": {
+      "command": [
+        "make",
+        "receiver-check",
+        "PYTHON=/usr/bin/python3",
+        "RECEIVER_SCRATCH=/Volumes/ZeoWorkCS/zeroemployee/receiver-proposal-fixtures"
+      ],
+      "start": "2026-11-04T08:17:27.040192+00:00",
+      "end": "2026-11-04T08:17:30.428465+00:00",
+      "exit": 0,
+      "pid": 53446,
+      "pgid": 53446,
+      "sid": 53446,
+      "groupAbsentAfter": true,
+      "head": "2550224aff69a72b1f0038afdcc49e39e917542f",
+      "dirty": "",
+      "stderrSHA": "c658941405dc7e295bd977e7c7cdf3a1356d4c675b544557b438934a3c9acba2"
+    },
+    "normal_receipt_sha256": "601be384ebcbce0cd30e425cd4adf762d424e1e75ef8d6df5ade7fb032e85369",
+    "fixed_stderr_sha256": "c658941405dc7e295bd977e7c7cdf3a1356d4c675b544557b438934a3c9acba2",
+    "reviewer_execution": "Read-only source and retained evidence only."
+  },
+  "open_before_native_use": [
+    "L5 real rollback authentication: caller-provided host digest is not authority.",
+    "Rollback monotonic expiry/reserve, original escrow approval and off-host rollback intent/result custody.",
+    "Versioned predecessor custody, control/recovery/delivery and reconciliation.",
+    "Full native ancestor/root-owned profile and actual serving acceptance.",
+    "Crash-durable phase history and native terminal/delivery cut controls."
+  ],
+  "limits": [
+    "No native activation/rollback, Root/host/account/service execution or live acceptance.",
+    "No whole-SOW completion or new public campaign. Existing filtered Council/Ledger route only."
+  ]
+}

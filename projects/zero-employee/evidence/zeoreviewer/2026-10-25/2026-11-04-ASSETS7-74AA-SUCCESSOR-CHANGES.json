@@ -1,0 +1,40 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-04T06:28:11.685Z",
+  "request": "msg-ducktyper-ducktyper-assets-pr7-74aa-final-review-20261104",
+  "repository": "rodriveracom/dt-animationstudio-assets",
+  "pr": 7,
+  "head": "74aa39a7849e692f07ad3ed63ef524d1e2c9ea10",
+  "tree": "9d15309ab1380502ad5ed0cfa9e564200605084a",
+  "delta_from": "5f0da3458aafe6e48666b2afb87cea0e5ad6ce03",
+  "disposition": "CHANGES_WHOLE_SUCCESSOR_SAME_MEDIUM_OPEN",
+  "verification": {
+    "head": "74aa39a7849e692f07ad3ed63ef524d1e2c9ea10",
+    "delta_paths": [
+      "README.md",
+      "tests/test_manifest_v2.py",
+      "tools/png_policy.py"
+    ],
+    "all_other_gitblobs_equal_prior": true,
+    "gate_bytes": 3292,
+    "gate_sha256": "8e55898717d16b29db57b16b0d64accd628317ceca0f135b8494f025c3334233",
+    "gate": "headbefore=head after=74aa;cleanbefore/after;makeverify21PASS/exit0"
+  },
+  "findings": [
+    {
+      "id": "ASSETS7-PNG-CRITICAL-CHUNK-STRUCTURE-01",
+      "severity": "MEDIUM",
+      "state": "OPEN_PARTIALLY_ADDRESSED",
+      "assessment": "Explicit IHDR/PLTE/tRNS/IDAT/IEND allowlist now rejects text/EXIF/private/unknown-critical/reserved-name chunks. Prior tEXt-separatedIDAT witness is consequently rejected; do not claim it remains accepted. However unchanged67B CRC-valid indexed-color missingPLTE witness still reaches return[] at IEND. PLTE validity/presence/unique/order and consecutiveIDAT are still not checked. AllowedPLTE or tRNS between IDAT chunks can still pass. These are container structural obligations, not decoded-pixel validation.",
+      "required": "Complete the same existing finding: validate required/permitted/unique PLTE length/capacity/color-type rules before firstIDAT and contiguousIDAT. Enforce permitted tRNS structure/order/uniqueness where it can interrupt image-data sequence. Add valid indexed/truecolor positives and negative palette/order controls. No need to rerun reviewed asset migration/parity or create another PR.",
+      "witness": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/assets7-5f0da345/indexed-missing-plte.png.DATA",
+      "witness_sha256": "118a5203c30c92ae440a4b9e81c9d703e0e27d63402fec600a3a8471ef493c68",
+      "basis": "Full current function static trace, no candidate execution by reviewer; W3C PNG critical chunk ordering and PLTE requirements https://www.w3.org/TR/png-3/#5ChunkOrdering and https://www.w3.org/TR/png-3/#11PLTE"
+    }
+  ],
+  "assessment": "Read all3 exact successor files: README policy note, PNG allowlist and new21st test. All changed bytes independently match official Gitblobs. All other repository blob identities match prior independently verified whole5f0 review;159SVG bytes, manifest4ad8f057, migration-vs-creative separation and inventory conclusions carried without retesting. NewCRC-valid metadata/private/unknown/dimension controls meaningful for addressed subset, but contain no missing/duplicate/latepalette or consecutiveIDAT cases.",
+  "gate": "Copied and hash-verified exact74aa gate log SHA8e55898717d16b29db57b16b0d64accd628317ceca0f135b8494f025c3334233. Explicit HEAD_BEFORE/AFTER74aa,cleanbefore/after,makeverifyvalidationPASS/21testsPASS/EXIT0. This supplies the prior missing exacthead log binding. Gate success does not cover absent structural negative tests; no own test/build/render/provider run. Council keeps its own G1/L1 disposition.",
+  "prior": "db723fb9315ec80bbf3faa87cf782e8fb8b715c6 reviews/2026-11-04-ASSETS7-5F0D-WHOLE-CHANGES.json",
+  "remaining": "Whole currentPR7 remainsCHANGES pending sameMEDIUM. Vaultcopies not independentlyread; enginepin/removal/afterrenderparity/release remain separate, as declared. Before-relocation baseline reported not newly reviewed here. No new creative/pose/publicredistribution/tag/adoption approval.",
+  "routing": "ExistingSOW4/PR7 samecase Council via Ledger, Architect notified; no newgate or duplicate committee requested."
+}
