@@ -1,0 +1,53 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-04T04:08:09.079Z",
+  "request": "msg-zeoconnect-pr331-review-zrv-20261104",
+  "pr": 331,
+  "head": "c505918679ed41be8b68ca9d12c0249480ac15ce",
+  "tree": "84a985caecd6dda5779bba7517b0a729252861f2",
+  "base": "4c1e5fc4fca4680586c68419713f4c0d93b6ae72",
+  "disposition": "ADVISORY_NO_FINDINGS",
+  "routing": "Whole C3/C4 Council production service/release identity. No ordinary signer, service installation/start/restart or host clearance.",
+  "source_pins": [
+    {
+      "path": "app/intake/processor_cli.py",
+      "blob": "07f226ebe9378aa86aa590cef4740c5be5e5910c",
+      "bytes": 40385,
+      "sha256": "4d713bc5b02e76d48f92da3821e4e534e43bdf06a08e865ac99ed2e08483694d"
+    },
+    {
+      "path": "app/release_identity.py",
+      "blob": "9840af674b6c2375be4f6955e988535bca824ff0",
+      "bytes": 1328,
+      "sha256": "8f037d4cefef0f857912307e3b71c381546817d149cff8e0aff40b8fd0c487a2"
+    },
+    {
+      "path": "changelog.d/331-intake-executing-release.md",
+      "blob": "b975afcce4521220559848e134d7347b54c60661",
+      "bytes": 462,
+      "sha256": "4a6056bff017db7970f7ff68198bbc5a2cbdd6947c278c4c29d8dcd8fe45e443"
+    },
+    {
+      "path": "tests/test_intake_serve.py",
+      "blob": "91c8a058ac8cde450ddf7eb0cea6ffc6d79cbcef",
+      "bytes": 18029,
+      "sha256": "41e36c3580942a5ff64ea83de134cb1f4cb6c70c28cd062b2c9f36fe02f2b4f7"
+    }
+  ],
+  "prior_review_correction": "My d746f627 CONNECT327-FFF3-FINAL-ADVISORY accepted module.parents[2] executing-release binding with source-tree test. That review missed wheel deployment into <release>/.venv/.../site-packages. Its source-layout correctness assessment is superseded here; historical record unchanged. Architect identified deployed-layout bug. No host effect inferred from source/gate.",
+  "assessment": [
+    "All4 PR patches, complete new release_identity and added tests read; serve baseline/loop inspected. executing_release resolves running sys.prefix to.venv, requires sibling release.json file, returns fixed parent release; no mutable current-link baseline. Does not parse marker as cryptographic authenticity; release integrity remains existing deployment custody.",
+    "With watched link, unknown release logs and returns2 before pass; changed link before first pass returns0 without pass. No-link mode skips identity discovery. Baseline remains same running release across loop; symlink switch triggers restart as before.",
+    "New retained test really creates a venv and runs its interpreter importing identity module copied into site-packages; verifies discovered release and confirms package layout. It copies minimal app/identity source rather than installing whole wheel or running full service. Stable-link5-pass loop test uses injected running release; pre-first-switch/unknown-release checks cover refusals. No actual production systemd run received."
+  ],
+  "qualification": {
+    "directory": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-cover/cover-sc505918-full-r1",
+    "archive_sha256": "3a8accc4b1671521f42e65d1032be3f2a22795ddfd2f7febb9593d87db816702",
+    "raw_sha256": "73e9bb0ff44ee688e1c55e419abc78ef9f416c3aa7c49375bac73a21ed657f10",
+    "result": "All5supplied hashes match, archived raw byte-equal.7438passed929skipped/selftestPASS/exactheadtreeclean/final0drainclean/TMPremoved/archivewritten,03:56:47..04:00:21Z beforedeadline. Installedfalse/productioneffectfalse. No own tests/imports/venv/service execution."
+  },
+  "findings": [],
+  "documentation": [
+    "https://docs.python.org/3/library/venv.html#how-venvs-work"
+  ]
+}

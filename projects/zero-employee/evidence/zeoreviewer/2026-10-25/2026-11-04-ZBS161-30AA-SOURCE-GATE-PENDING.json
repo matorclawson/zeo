@@ -1,0 +1,72 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-04T04:28:27.295Z",
+  "request": "msg-architect-arch-zrv-zbs-pr161-read-20261104",
+  "repository": "rodriveracom/dt-broadcastingstudio",
+  "pr": 161,
+  "requested_head": "278727bf",
+  "reviewed_head": "30aa8529792ad9c720f54b5d389af6043e2829af",
+  "tree": "16ba0e3cf5938504356dd529cd07c29caaeb3428",
+  "base": "39ca5051703716c2c623e7bfe04d6a2d5e852d64",
+  "disposition": "SOURCE_NO_FINDINGS_FINAL_REVIEW_PENDING_ORIGINAL_GATE",
+  "routing": "Ordinary docs/example/fixture-only source request from Architect. No v1 approval/signature until returned required evidence; C5 qualification discrepancy sent to Architect/Council for rule ownership, not self-waived.",
+  "source_pins": [
+    {
+      "path": "SHOW-DAY.md",
+      "blob": "81af596f65b6e25b7ee507f5be8481cb14602312",
+      "sha256": "cb299a61ce86c9752a2514b597a8e39ba39c24062e55a74bb3c49254a0049bf5"
+    },
+    {
+      "path": "docs/deploy/NAME.md",
+      "blob": "1177ab6f9c68c2b3e656d18f7e0bf4b8eb57d7aa",
+      "sha256": "93952903827c91f9ad4c370c06992932417b3a936fa8db7023bb25cccdce7cba"
+    },
+    {
+      "path": "docs/ecamm/SCENES.md",
+      "blob": "00edf893210aab442739d3364ae15f3a06517846",
+      "sha256": "a80b07f3f7fb374a4c8e4aff1f48ff31906da195f6e849f70292b7b85d238ff0"
+    },
+    {
+      "path": "docs/post/POST.md",
+      "blob": "c6f002ae3528fee2e2bbf08c0c47026c6953b050",
+      "sha256": "ee2a644907903c986105c2b8d3f888a03917ee27a6e9c94bcf0a191d85ca397c"
+    },
+    {
+      "path": "scripts/deploy/studio.env.example",
+      "blob": "9a58229e9173fd0ef1479f94f5b705fc54ac46b4",
+      "sha256": "de3039917ba341d6078d813708677d2616784e89d8e12362cb5858cd0217ff30"
+    },
+    {
+      "path": "scripts/deploy/studio.sh",
+      "blob": "7728ee00ee03e949e463f222c7aca479367ab587",
+      "sha256": "9a21d8e4782b67b9d93529eb7a5cb8cf1b02bdcf52bddc3ace8979587f53638d"
+    },
+    {
+      "path": "server/names.test.ts",
+      "blob": "fff102027487278be77762b9fdcd7c1e9abb8361",
+      "sha256": "08fec90124a4d2d7bdfa96709d900f37813c522b205686280e28742cfc3a5f73"
+    }
+  ],
+  "assessment": [
+    "All7changed files/diffs read, all7Gitblob identities independently checked. No production JS/TS handler/auth/DNS/proxy/service execution changed: server/names.test.ts changes hostname fixture only; studio.sh adds comment, studio.env.example changes samplehostname. Live operator environment not touched.",
+    "Overlay/upload/review links point at ENG-UK tailscale name; Taildrop-to-Mini instructions removed; Ecamm host now explicit ECAMM_SCAN_HOST. NAME.md distinguishes desired ENG origin from unchanged live DNS/proxy, requires later ZEOconnect route, marks copied record/proxy/egress/443 checks pending. Historical docs/receipts left alone. No claim that public studio name works or live overlay/upload verified.",
+    "Official278727bf..30aa delta affects NAME.md only, updating desired DNS/proxy target and future preflight caveats. No substantive source blocker found. PR body still describes earlier status-note-onlyNAME scope; optional text refresh would align it to30aa."
+  ],
+  "qualification": {
+    "state": "PENDING_NOT_RECEIVED",
+    "directory": "/Volumes/ZeoWorkCS/zbs/evidence/pr161-gate-20261104",
+    "available": [
+      "head-30aa852.tar",
+      "run-on-eng.sh"
+    ],
+    "note": "No returned result/raw log/archive packet present at read; source tar and prepared runner are not a gate result. Existing names4/4 author report not independently received as pinned raw result. Packet requested once fromzbs; no rerun ordered."
+  },
+  "finding": {
+    "id": "ZBS161-FULL-GATE-SUBSTITUTION-01",
+    "severity": "MEDIUM",
+    "state": "OPEN_QUALIFICATION",
+    "location": "prepared run-on-eng.sh versus exact30aaMakefile check/verify targets",
+    "problem": "Prepared runner labels itself makeverify but manually omits mandatory scripts/content/pin-status.mjs --fetch (Makefilecheckline45). It uses set-u only and logs each step exit while continuing, so eventual shell0/released-slot output cannot prove all required steps passed.",
+    "required": "Supply returned original evidence for unchanged exact-head makeverify, or an explicit competent gate-owner/Council-approved equivalent scope covering omitted step and failure propagation. Do not report prepared subset as full gate or turn inherited runner conventions into an exception. No enforcement/CI/gate edit authorized."
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-04T04:04:31.357Z",
+  "request": "msg-zeoconnect-pr330-review-zrv-20261104",
+  "repository": "rodriveracom/zeoconnect",
+  "pr": 330,
+  "head": "1548b6b67b61e258b1831810e621c4a1254c9299",
+  "tree": "ae4e43ca83267e2f3171ac58220b2c02525eed9a",
+  "base": "fc71ec23f3c5b08dc482a899263335ebf8bdd98c",
+  "disposition": "ADVISORY_NO_BLOCKING_SOURCE_FINDINGS_ONE_LOW",
+  "routing": "Whole Council C2 migration, C4 identity/authorization, C5 venue qualification list; no ordinary signer, migration application or release/install clearance.",
+  "source_pins": [
+    {
+      "path": "app/api/application.py",
+      "blob": "5e90608759c7474e0af02b19418d4cc4ef0e6f00",
+      "bytes": 43312,
+      "sha256": "8b4ba8ccd432f455888ed7d9ff0b6aaf2a42b7448ef92bf479de04cdcc0ff2a9"
+    },
+    {
+      "path": "app/composition.py",
+      "blob": "dab37ce762ce0056b51895bb33926ffe15ec4158",
+      "bytes": 10663,
+      "sha256": "bd226917b4c8b1aed7c0694e6d8db3401026bb002284a3e47b461d6a75511221"
+    },
+    {
+      "path": "app/identity/device_connections.py",
+      "blob": "abb421d8c4f532da85a6d2e96060e9133e726a0c",
+      "bytes": 5425,
+      "sha256": "bf8bf3f2034465d5d206a5a659badf7896135df4d8aa56483f975b282c2c7337"
+    },
+    {
+      "path": "app/identity/devices.py",
+      "blob": "58c6e637252a7bcfaca8c788a9d474f09aada90b",
+      "bytes": 16681,
+      "sha256": "07bd1ac5b21e3df7151695b19086868efb65e8ecc38f4c913e6cdc9c6dcce01e"
+    },
+    {
+      "path": "app/identity/facts.py",
+      "blob": "e00b6a75e4c847fdd1f9fd64bd46aa7473af1f92",
+      "bytes": 5591,
+      "sha256": "e359f817d869209c574fd15dfabcbeb0c5903feb6ffde21c276164b7ce7a4d95"
+    },
+    {
+      "path": "changelog.d/330-broker-device-facts-one-call.md",
+      "blob": "cc8b397029c9275628d874c4f6d452c64287fb0c",
+      "bytes": 689,
+      "sha256": "c5d62be8586d7a7f90948d72254644d498fdb98ad98964980354958a9ffef6ca"
+    },
+    {
+      "path": "scripts/venue_qualify.py",
+      "blob": "0e88dabc8eb603c35f21b95bcb4d5211bfb1e5f8",
+      "bytes": 21130,
+      "sha256": "b2f11c8fb0329adbdb49143fd093cd907f96f43bec83efecb8515a5a5ce61246"
+    },
+    {
+      "path": "supabase/migrations/20261104050000_broker_device_facts.sql",
+      "blob": "5b10083384b9a281089d77ccc01e3ef3a6db55e1",
+      "bytes": 4928,
+      "sha256": "ab0791ee3c7aadb25862ccb27caf5f0ff9d4074a13783f2c868687f9dff8b274"
+    },
+    {
+      "path": "supabase/receipts/20261104050000_broker_device_facts.sql.md",
+      "blob": "5221239ba928d4f4eea42c726b4fcb3227e57f4e",
+      "bytes": 1743,
+      "sha256": "1e54e2f68a6bb571313924d6493108d210973a64252cb00643c5c79d48040c7d"
+    },
+    {
+      "path": "tests/test_broker_device_facts_postgres.py",
+      "blob": "7a184ed780c9fa56d19f35f89fc39a0f962317c7",
+      "bytes": 8556,
+      "sha256": "d708dd79fb665c3aec4ae5f8730ea1dcde0a35c44062d35e0b3c974a985fdca1"
+    },
+    {
+      "path": "tests/test_device_facts.py",
+      "blob": "885924ca400576185c893a5470f6d0134dbb49de",
+      "bytes": 12048,
+      "sha256": "e3ce0c2ade36fef3ec63bb6775ff5192814c6cd6ff82a0dc87808a367e0fb6f3"
+    },
+    {
+      "path": "tests/test_venue_qualify.py",
+      "blob": "d18e8391c00702a93961eaf55dc129cd6477dd07",
+      "bytes": 17477,
+      "sha256": "ab09955e0b77830fff64bd0e0243656b95abe8638847ea081373b07d0dc8e851"
+    }
+  ],
+  "assessment": [
+    "All12 PR diffs and complete new facts/migration/tests read, full changed device-connection checks and relevant API/composition/DeviceService paths read. Existing SqlDeviceRepository digest lookup, SqlOwnerCheck and tenancy scoping compared.",
+    "Invoker function with empty search_path uses bound parameters and qualified names, revokes public/anon/authenticated/service_role/WEB execute and grants Broker. Digest binds lookup; tenant learned from grant document as before. Application query retains organization/account match; revoked/absent/no-expiry/expired application yields no grants in Python. Owner function remains existing membership check; canonical UUID subject guarded before cast. No definer privilege or RLS policy added.",
+    "Async paired dependency clears prior facts, fetches in worker, validates grant revocation/expiry with unchanged DeviceService.accept then sets task context. Subsequent consumers require same device/token and <=10 seconds; stale facts use old database path. This is request-local reuse, not cross-request caching. No provider effect, operation claim or replay-store change.",
+    "Missing-function SQLSTATE42883 exits transaction context before fallback, suppresses optimized path for60 seconds, retries discovery thereafter. Other DBAPI errors propagate. SQLite uses old path. Added tests cover missing source, missing function, retry interval and non-missing DB error."
+  ],
+  "findings": [
+    {
+      "id": "CONNECT330-PRE-MIGRATION-BODY-OVERCLAIM-01",
+      "severity": "LOW",
+      "state": "OPEN_NONBLOCKING_DOCUMENTATION",
+      "location": "PR330 body Not done, and risks; Gate",
+      "problem": "Body says Broker device calls fail until migration and must not be released first; current source catches42883 and falls back, with60-second re-probe. Body gate7414/939 also predates current receipt7417/939.",
+      "required": "Correct body to describe actual fallback and current gate count. Keep migration application/release control and unmeasured savings explicit; do not infer release authority from fallback."
+    }
+  ],
+  "qualification": {
+    "full": {
+      "directory": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-cover/cover-s1548b6b-full-r1",
+      "archive_sha256": "f76d53a147c6e99a9429827ee8c87b0c9bbfd673f5428472aac5128f84df868c",
+      "raw_sha256": "77680d3c569ee287f7f4d5cc147384db979137be64807f954b376648ce3208e9",
+      "result": "Five supplied hashes match; archive raw equals supplied raw.7417passed939skipped/self-testPASS. Exact head/tree unchanged, dirty empty, final0/drainclean/TMPremoved/archivewritten,03:50:44..03:54:19Z before deadline."
+    },
+    "postgres": {
+      "directory": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-cover/cover-s5aae052-qual-r1/",
+      "head": "5aae0520fa70725f7a96b737d649bb4ff1e0326f",
+      "result": "Three supplied hashes verified.92migrations applied including final migration ab0791ee3c7aadb25862ccb27caf5f0ff9d4074a13783f2c868687f9dff8b274; custodyPASS,934PGpassed0skip0failure, socket/Go0, sourceunchanged. Nested archive equality checked for venue-result/qualification.",
+      "bridge": "Official compare5aae..1548 captured. Device-facts migration and ten PG tests unchanged. Later fallback production paths/three tests added and reviewed, covered by exact-head general full gate. Main merge includes previously reviewed327/328 changes and venue-list addition. The934PG result is qualified at5aae, not a fresh whole-final-head PG run."
+    }
+  },
+  "limitations": [
+    "No own tests/imports/DB/migration/role or provider calls. No performance measurement; one SQL call still has scope-setting/begin/commit network activity. No single-snapshot claim for volatile PL/pgSQL multiple reads.",
+    "Request-local facts can remain valid up to10 seconds; old per-request separate reads become bounded reused facts. No post-effect reauthorization or immediate mid-request revocation guarantee added."
+  ],
+  "documentation": [
+    "https://www.postgresql.org/docs/17/sql-createfunction.html",
+    "https://docs.python.org/3/library/contextvars.html"
+  ]
+}

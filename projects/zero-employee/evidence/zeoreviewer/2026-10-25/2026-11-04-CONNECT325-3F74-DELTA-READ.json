@@ -1,0 +1,28 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-04T03:26:43.716Z",
+  "repo": "rodriveracom/zeoconnect",
+  "pr": 325,
+  "head": "3f74df69b4c5e8980b47f87828969096c1d51a4f",
+  "tree": "de883a00cd31f9745510c552843f3e6ba2c63bfa",
+  "prior_head": "b8f7af1aaa73f0e70b4dc0c9b741ca3fa2be0d40",
+  "disposition": "ADVISORY_DELTA_NO_NEW_BLOCKER; ONE_LOW; WHOLE_PR_COUNCIL_OWNED",
+  "routing": "C1/C2/C4 existing OAuth credential and migration PR; no automatic signer verdict transferred.",
+  "findings": [
+    {
+      "id": "CONNECT325-MEMO-ERASURE-BOUND-OVERCLAIM-01",
+      "severity": "LOW",
+      "state": "OPEN_NONBLOCKING",
+      "file": "app/connectors/x_enrollment.py",
+      "line": 27,
+      "problem": "New docstring promises unclaimed entries leave memory within120s plus5s. Sweep runs only at the next intake pass; an in-flight pass has a45s intake budget and further provider/housekeeping work, and can exceed5s. Sweep closes lazy-only retention but does not establish a125s wall-clock erasure bound.",
+      "fix": "State expiration is removed at the next actual pass/call, including pass latency; do not add a timer or claim a hard bound without separate reviewed implementation/evidence."
+    }
+  ],
+  "assessment": "Official compare has4 changed files, not the requested mail count5: gateway shared locked _drop_stale/sweep, _XLink adapter and processor beginning-of-each-pass hook plus2 focused tests. Positive expiry/no-next-X-call and provider sweep wiring read. No live call or new background job added. Prior attempt durability/expiry/revocation closures preserved in unchanged code. No migration change in delta. Whole prior source proof retained at2026-11-03-CONNECT325-B8F7-FINAL-PROOF.json; specialist ownership remains.",
+  "gate": {
+    "record": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/review-zeoconnect-325-3f74df69/GATE.json",
+    "result": "All5 provided hashes match; raw/archiveequal; exactcleanheadtree,7462passed943skipped/self-testPASS/EXIT0/final0/drainclean/TMPremoved. PG qualification unchanged as reported/prior record; no new PG run or current PG full receipt inferred."
+  },
+  "scope": "Finite four-file delta and gateway/processor context read. No candidate tests/imports/provider/DB/credentials/installation. No whole signer approval or production adoption."
+}

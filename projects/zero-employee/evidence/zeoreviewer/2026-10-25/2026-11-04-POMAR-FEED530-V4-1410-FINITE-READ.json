@@ -1,0 +1,47 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-04T03:19:41.610Z",
+  "request": "ans_78ec3d51c803a43a",
+  "source_commit": "02a38c9cb395b6e1cecc0f5b21fd63012f887568",
+  "source_packet": "POMAR-FEED530-NATIVE-ACCEPTANCE-V4-20261104",
+  "source_sha256": "1410c7611722768e28e19d9d481c27592459475a42eb590897e059e5e76083d8",
+  "source_bytes": 12004,
+  "disposition": "FINITE_ADVISORY_CHANGES; NO_OPERATOR_FILING_APPROVAL",
+  "routing": "Council C1/C3/C4; final operator disposition through Architect.",
+  "findings": [
+    {
+      "id": "POMAR-FEED530-GROUP-REFERENCE-CUSTODY-01",
+      "severity": "MEDIUM",
+      "state": "CLOSED_SOURCE_AND_EXTRACTED_PREDICATE_CONTROLS_CARRIED_FROM_V3",
+      "basis": "Independently compared directory_references body: byte-identical to reviewed v3. Foreign primaryGID/name/userUUID/nested groupUUID and own UID/GID drift guards retained. No id-G equality restored."
+    },
+    {
+      "id": "POMAR-FEED530-HOUSE-SOURCE-ACQUISITION-01",
+      "severity": "MEDIUM",
+      "state": "OPEN_UNCHANGED_IN_V4",
+      "files": [
+        "create.operator-line.REVIEW.txt",
+        "readback.operator-line.REVIEW.txt",
+        "undo.operator-line.REVIEW.txt"
+      ],
+      "problem": "All three forms still plain cp the shared UID503 staged source before regular-file/type/nofollow/size checks. Hash validation after cp protects body identity before intended execution but does not bound source acquisition or prevent symlink-directed read/FIFO block/oversized copy. Changing the pinned v3 source/path/hash to v4 does not address this later finding.",
+      "fix": "Use reviewed bounded nofollow/nonblocking descriptor-based regular DATA acquisition with exact12004-byte/hash binding, or an appropriately protected sealed source ingress. A prior lstat then ordinary cp is insufficient against replacement.",
+      "validation": "Focused synthetic link/FIFO/oversize/replacement acquisition negatives before sudo/body/account effects; no native account execution requested from reviewer."
+    }
+  ],
+  "assessment": [
+    "Full current source, all3 forms, REVIEW/VALIDATION/manifest/stage and exact-handler model source/results read as DATA. All9 manifest byte/hash pins match immutable official contents. Forms586/588/584 bytes, single ASCII physical line, zero double spaces or ||. No actual operator UI roundtrip inferred.",
+    "Create EXIT handler disables itself, gates undo on nonzero/create/claimed1, invokes undo once and preserves original status; explicit and unexpected failures covered by retained6-case exact-handler substitution model, not real undo. No new finding on that limited handler routing.",
+    "Native acceptance moved inside create per reported Architect ruling; generator remains separate. That removes the prior prerequisite ordering, not the remaining source-acquisition finding. Root has not run account/native authentication here.",
+    "STARTED undo still preserves unbound/missing receipt UUIDs and drift. Present UUID-only records without numeric fields can be refused by strict enumeration; model partial-missing-own-row cases do not prove all partially created records recoverable. Reviewed repair may remain necessary.",
+    "Authonly/nonroot-su negative branches accept any command failure; native controls must report intended authentication refusal distinctly from unavailable sudo/backend/infrastructure. Metadata and root-to-custodian id positive are separate observations, not proof of negative refusal cause. No successful native acceptance claimed."
+  ],
+  "evidence": {
+    "directory": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/feed530-02a38c9c",
+    "manifest_verified": 9,
+    "handler_model": "Retained ENG UID503 6/6 routing controls read; undo invocation replaced with harmless printf. Source code never executed by reviewer.",
+    "staging": "ENG-DATA-STAGE reports503:0:444:12004 and source SHA; public DATA staging only, no protected source acquisition or execution proof."
+  },
+  "prior_record": "dec26a669644f67f584d5e0a2b6781c68b3d10be reviews/2026-11-04-POMAR-FEED530-V3-2F1D-FINITE-READ.json",
+  "next": "Return exact v4 finding disposition, retain existing group closure and open acquisition MEDIUM; Council/Architect receive through existing case. No account/key/operator act or new test job."
+}

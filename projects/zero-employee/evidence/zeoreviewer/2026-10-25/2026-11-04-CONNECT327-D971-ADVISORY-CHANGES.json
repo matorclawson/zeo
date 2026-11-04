@@ -1,0 +1,62 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-04T03:15:06.091Z",
+  "request": "msg-zeoconnect-pr327-review-zrv-20261104",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 327,
+  "head": "d971eb9d47b78e2fe944114d5efc1a067ad77a69",
+  "tree": "d992e0622032ffc087141c40813a62fe85d276f6",
+  "base": "5beb6146e8ff32d05faacbef591bdb494db54939",
+  "disposition": "ADVISORY_CHANGES_REQUIRED; WHOLE_PR_COUNCIL_OWNED",
+  "routing": "C3 production service lifecycle and C4 long-lived database/identity context. Council owns whole-PR decision; no reviewer signer verdict.",
+  "findings": [
+    {
+      "id": "CONNECT327-INTAKE-BOOT-ACTIVATION-01",
+      "severity": "MEDIUM",
+      "state": "OPEN",
+      "file": "deploy/hetzner/zeoconnect-intake.service",
+      "line": 61,
+      "problem": "The replacement service has no [Install] target, while this PR removes zeoconnect-intake.timer including its WantedBy=timers.target boot activation. Restart=always only restarts an already started service. After the separate operator transition removes the timer, the supplied service cannot be enabled conventionally and has no shipped boot trigger; a reboot can leave intake stopped.",
+      "fix": "Supply [Install] WantedBy=multi-user.target or an explicit reviewed boot dependency/enable mechanism. Keep actual host installation as the separate operator step.",
+      "validation": "Add a source/config guard for the chosen boot activation alongside the existing Type/Restart/no-timer assertions. No host systemctl action requested."
+    },
+    {
+      "id": "CONNECT327-INTAKE-STARTUP-RELEASE-IDENTITY-01",
+      "severity": "MEDIUM",
+      "state": "OPEN",
+      "file": "app/intake/processor_cli.py",
+      "line": 1011,
+      "related_file": "deploy/hetzner/zeoconnect-intake.service",
+      "related_line": 36,
+      "problem": "ExecStart resolves release A and runs Python from A, but serve later initializes running by resolving the mutable current link again. If current changes A to B between those operations (including main setup and key publication), A records B as its baseline. Subsequent checks see B==B and A continues indefinitely until another switch, defeating the advertised automatic release restart.",
+      "fix": "Bind running identity to the release actually executing (for example the pinned resolved launcher release passed explicitly), and compare current with that identity before processing. Do not initialize the baseline from a fresh current-link read.",
+      "validation": "Add a regression with executing release A and current already B when serve begins; it must exit for restart without intake processing. Preserve the existing switch-during-loop case."
+    }
+  ],
+  "scope": {
+    "read": "All 13 changed-file patches, complete new loop/main path and tests, database helper, moves CLI, service/timer, affected factory sections and documentation changes read; preexisting provider composition and unchanged processor body not exhaustively reread. Advisory source assessment, not whole-PR independent approval.",
+    "tests": "No candidate imports, tests, gate or process/service execution by reviewer. Existing release test switches current after three passes and does not cover the startup race. Unit tests do not require boot installation metadata.",
+    "limits": "No actual PostgreSQL transaction/pool isolation or provider/egress measurement performed. Synthetic SQLite pooling and clock tests do not prove production behavior. Source merge is not host installation."
+  },
+  "gate": {
+    "directory": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-cover/cover-sd971eb9-full-r1/",
+    "raw": {
+      "file": "launcher.out",
+      "bytes": 461697,
+      "sha256": "2f630c45a8d070a3d1f8c1fd0ef2be558fdc343462e82785ab36698cadb1e1d6"
+    },
+    "archive": {
+      "file": "return.tar.gz",
+      "bytes": 29799,
+      "sha256": "0c425488c91e00d40ff5205e1a7fbbdea2d0c46404c56de1e9d3a876b8bae6d6"
+    },
+    "receiving": "Read original, launcher and driver receipts plus done marker from archive as inert DATA. Archived launcher.out byte-equals retained raw. Driver exact head/tree and after head/tree match, dirty_after empty, all_controls_passed true, installed false and production_effect false.",
+    "result": "7391 passed,925 skipped; deployment instrument self-test passed; EXIT=0. Launcher 02:56:30Z to03:00:12Z before03:26:29Z deadline; gate_exit/final_exit0, drain clean, TMP removed, archive written. No rerun."
+  },
+  "official_state": "Fresh GitHub API: OPEN ready, unmerged, requested exact head/base unchanged.",
+  "documentation": [
+    "https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html"
+  ],
+  "next": "Return findings to author and Architect; Ledger carries record and relays advisory into existing Council review. Repairs require focused controls and qualification at successor head; do not rerun the healthy old-head gate."
+}
