@@ -1,0 +1,42 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / Comic01 / Studio20 / R124",
+  "issued_at": "2026-11-04T22:21:12.283804+00:00",
+  "disposition": "FINITE_EXACT_SOURCE_API_AMEND",
+  "patch": {
+    "bytes": 95686,
+    "sha256": "e36d774cba65937a370a79a924745bfa076056dbf04c1eb76f987ea50338b975"
+  },
+  "base": "44561216f4e83315e7a1dc8f589e4aab03c4c806",
+  "stage": "LOCAL_UNCOMMITTED_NOT_WHOLE_PR",
+  "findings": [
+    {
+      "id": "R124-CHART-AUDIENCE-DISPLAY-NUMBER-PARITY-01",
+      "severity": "MEDIUM",
+      "path": "packages/episode-visuals/src/shared/relationship.ts",
+      "line": 299,
+      "finding": "Audience audit uses raw numeric interpolation while canonical painter uses decimal(value,2). Admitted content Germany 34.567% produces audit34.567% versus painted34.57%. The unchanged screenwriter feeds relationshipAudienceTexts into audience evidence fragments and issue matching, so accepted source text/meaning checks can refer to a quantity the reader never sees. Current integer-only fixture misses it.",
+      "requested_change": "Use the same canonical display formatting/derived labels for audience words and painted chart/table; retain raw source quote metadata. Add decimal and round-to-boundary cases checking actual visible painted text versus audience extraction. Do not edit materialized upstream files.",
+      "evidence": "Source parser accepts arbitrary decimal digits and PercentEvidenceSchema accepts finite0..100. Upstream evidenceComparison formats valueLabel with decimal(value), default2places in core/numbers.ts, and painter renders valueLabel."
+    },
+    {
+      "id": "R124-CHART-ALREADY-VISIBLE-CAPTION-01",
+      "severity": "LOW",
+      "path": "packages/episode-visuals/src/shared/relationship.ts",
+      "line": 598,
+      "finding": "New chart branch ignores captionAlreadyVisible. Existing PanelCore sets it true when dialogue already equals the selected step caption. Passing that valid state still paints the same caption in the canonical chart heading, violating the promised single shared caption and reserving unnecessary height. Current real lower P5 fixture has no dialogue, so it is not affected.",
+      "requested_change": "Make caption ownership explicit for chart mode: avoid a second painted caption or fail closed for already-visible input until supported. Cover the existing PanelCore true case without hiding content or shrinking fonts."
+    }
+  ],
+  "assessment": [
+    "Reviewed complete changed host/schema/painter branch/test/doc diff and relevant full postimages/context, including existing relationship binding/static-step/subject checks and canonical chart formatter/painter plus PanelCore caption call site. Existing R120 finite context behavior retained.",
+    "Independently verified patch24postimage/preimage pins against canonicalbase and actual worktree, all12 evidence pins, and all51 materialized vendor file digests. Official upstream merge8b21 tree330c matches earlier reviewed52eb. No claim of executing supported materializer or vendor checker by reviewer.",
+    "Typed chart mode restricts exactlyone illustrative source/node/noedges/omit-redundant. One existing evidence content string parses labels/values for canonicallayout/painter; observed/sourcequotation input refuses chart mode, exact sourceId/quote retained metadata. Real registeredRoutedglyph metrics reject unknownglyphs and canonicallayout keepsactualfloor/bounds, rejects overflow; no silent text fallback. Findings above concern downstream visible-word/caption consistency.",
+    "Retained owner23focusedtestsPASS/typesepisode+slidesPASS/strictlint0. Initial fixture kind and lint failures preserved. Tests validate integer fixture34/27/21/18 at48 and bounds1032x580/used574.08; do not cover cited decimal or already-visible caption cases.",
+    "Owner real lowerP5 placement passes; upper2speech e503H5ordering refuses. Full P5/world/C3/paint/render and complete deck remain unaccepted. Headfloor10of18 gap and primary-authorized fallback/Editor up2pages are attributed separate work; no scope or source allocation ruling made here."
+  ],
+  "limits": [
+    "Source/API findings only. No full normal Studio gate, ordinary PR, source publication, native rendered acceptance or producer retry approved. No additional review/approval lane imposed.",
+    "No candidate code/test/materializer/build/browser/render/SSH executed by reviewer. Counterexamples are static derivations from admitted schema, formatter and caller, not claimed executed tests."
+  ],
+  "evidence_cache": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/comic-r124-chart-host-e36d-source"
+}
