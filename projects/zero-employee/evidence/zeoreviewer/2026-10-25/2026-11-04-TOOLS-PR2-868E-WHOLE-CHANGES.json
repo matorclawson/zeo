@@ -1,0 +1,91 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / Runtime715",
+  "issued_at": "2026-11-04T22:33:32.817774+00:00",
+  "disposition": "WHOLE_PR_CHANGES",
+  "repo": "rodriveracom/tools-zeroemployeeorg",
+  "pr": 2,
+  "head": "868e367658bd84fa8d754b802dc20c9fe87159aa",
+  "base": "cd36110c658b44e99ab1b5968128107ff03c861d",
+  "findings": [
+    {
+      "id": "TOOLS2-ARCHIVE-PREDELETE-DURABILITY-01",
+      "severity": "MEDIUM",
+      "path": "gates/gate-retention.py",
+      "line": 246,
+      "finding": "Verified tar is renamed then the entire source tree is removed, but no fsync of archive bytes or registry directory occurs before deletion. atomic() fsyncs the intent temporary file but not the directory after rename either. Re-reading archive bytes validates page-cache content, not durable persistence. Crash/power loss can leave the only evidence copy incomplete/missing after source deletion, or lose the no-auto-retry marker.",
+      "requested_change": "Before any rmtree, durably sync the completed archive and publish its name plus deletion intent with directory syncs appropriate to supported filesystem. Keep source and any partial/intent on failure. Add ordering/failure controls proving archive and intent durability completion before deletion; do not claim simulated tests establish power-loss behavior."
+    },
+    {
+      "id": "TOOLS2-LATE-EVIDENCE-ARCHIVE-PARITY-01",
+      "severity": "MEDIUM",
+      "path": "gates/gate-retention.py",
+      "line": 290,
+      "finding": "Post-archive fingerprint explicitly excludes every evidence_name JSON/log/out/text/marker file. Archive verification compares saved tar only to the manifest built while scanning, not to final live evidence. A later owner write+close of result.json, or new late-result.json after archive traversal, leaves Git HEAD/source fingerprint/receipt unchanged and final lsof idle; rmtree deletes that new evidence without archiving it. README explicitly supports later owner terminal metadata, but this path silently loses it.",
+      "requested_change": "Reconcile complete current evidence inventory/content/custody to archived manifest before deletion, with a supported way to prevent/detect writer changes through removal or conservatively retain unstable cases. Add deterministic post-archive modification and new-file controls that require retention and preserve the new evidence. No automatic retry/resume of partial cleanup."
+    }
+  ],
+  "assessment": [
+    "Read all9 complete PR files, generic launcher/watchdog baseline and exact additive launcher diff, retention implementation/docs/Makefile/tests. Official open/ready exacthead/base and all9file blobs verified. First008a8a3 import SHA83a9/b899 verified byteexact; watchdog unchanged and gate deadline/drain/TMP/status logic additive only.",
+    "Helper capture pins actual7c3f SHA with UID/mode/singlelink/stability; housekeeping process separate,30salarm, lowerpriority, currenttreeexcluded, malformed metadata does not rewrite gate status. No deployed helper overwrite or protected action in source PR. Same-user lane convention and numeric-PGID limits retained.",
+    "Exact merged recordedhead or48h actualterminal eligibility, bounded probes, clean terminal/receipt/marker, source/GitHEAD/inode/liveness/start/slot guards, archive digest verification and durable-intent design reviewed. Unknown/oversized/interrupted cases mostly retain and idle-lane scheduler adoption not claimed. Two pre-delete gaps above prevent whole approval.",
+    "Read actual local enabled pre-push hook (outside tracked source), immutable fullgate/push log1589B SHA a4a90c1044eb6b0417cd9667d255060eeb10fe5aad772138742a6fed81fe94a0 and RESULT:14controlsPASS1.251s, makeverifyPASS,push0, exactheadunchanged/dirty0. Normal source qualification was owner local run, not reviewer rerun or ENG liveadoption.",
+    "Read14 syntax-valid mutation definitions/results, each targeted control caught functional guard removal; native exit2 registration omission fails and malformedmetadata mutation makes successful gate incorrectlyexit2, both detected. Current suite does not exercise pre-delete archive fsync/directory durability or late evidence addition/change after snapshot."
+  ],
+  "verification": {
+    "official_9_blobs_match": true,
+    "baseline_import_hashes_match": true,
+    "candidate_execution": false,
+    "source_and_evidence_cache": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/tools-pr2-868e-whole"
+  },
+  "source": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 686,
+      "sha256": "eba9b34746bb16b18ae9a046a7e2e07e6c377b2933d19483cd6ace6d16c112c4"
+    },
+    {
+      "path": "Makefile",
+      "bytes": 362,
+      "sha256": "d91c8198eec08d9f12b18fe717f3095069418265d69488b69be499894e59b30b"
+    },
+    {
+      "path": "README.md",
+      "bytes": 181,
+      "sha256": "e94f6dd1822b475e673a919a8c3cd69a69f9a92f3d77b75287f2edbb05b881e3"
+    },
+    {
+      "path": "gates/DEPLOYED-BASELINE.json",
+      "bytes": 433,
+      "sha256": "9a80d11f7fc96215b6ae9285830787cdca366f98e3e0c7fcde8077b1b4471947"
+    },
+    {
+      "path": "gates/README.md",
+      "bytes": 4177,
+      "sha256": "1fd6d3edf6f2ea5aff0373fe4799e8b1291d3cae5626a6af21ff261d51a9d7c5"
+    },
+    {
+      "path": "gates/gate-bounded.py",
+      "bytes": 18406,
+      "sha256": "cc8468268a5f39c885954f8665a3c4d0e7c5915e911d6ba49819417cd3c967ed"
+    },
+    {
+      "path": "gates/gate-retention.py",
+      "bytes": 17627,
+      "sha256": "7c3f1534ae40490fb11162fce1747062832075bea3a7db318001d05298d13079"
+    },
+    {
+      "path": "gates/gate-watchdog.py",
+      "bytes": 5363,
+      "sha256": "b8992a54f633d7245356129562d2be0ef01e67ca6d1c725ad3b79cdcab837d8e"
+    },
+    {
+      "path": "tests/test_gate_retention.py",
+      "bytes": 11281,
+      "sha256": "951bcc2277e4337568215f6c901787ef2869dc4f4e4cf4b4192f4633e1e13a97"
+    }
+  ],
+  "limits": [
+    "Whole CHANGES at exact868e; no approval/sign/merge/adoption. No reviewer code/test/import/housekeeping/deletion/SSH/service/Root or slot action performed. Counterexamples statically derived from source, not claimed executed.",
+    "Existing gate semantics/control passes retained; requested repairs belong to retention source and need successor exact whole read/normal qualification. Separate Messengerwrapper remains independent."
+  ]
+}

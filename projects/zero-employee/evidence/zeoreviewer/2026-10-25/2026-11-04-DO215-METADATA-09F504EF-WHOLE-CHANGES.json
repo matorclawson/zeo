@@ -1,0 +1,79 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / Runtime715 / Pomar87",
+  "issued_at": "2026-11-04T20:22:56.567402+00:00",
+  "disposition": "WHOLE_FINITE_CHANGES_PREPARED_NOT_RUN",
+  "operator_line_bytes": 5226,
+  "operator_line_sha256": "09f504ef8467b3b7f35277413ff3e581077fe7c1098c80c5f5978bbfb799e084",
+  "findings": [
+    {
+      "id": "DO215-METADATA-RESULT-STATUS-VALIDITY-01",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "source": "audit.pl.REVIEW result parsing / matching inline operator code",
+      "evidence": "The reader admits arbitrary failure0..255, then a nonzero failure overrides raw wait status. For issue-current or issue-rehearsal, drained=yes/status=9/failure=1 yields signal9 but derived exit_code1 and no result_unexpected error. If all other metadata is valid/matches terminal, this malformed/signalled result can contribute to EXPECTED_METADATA_OBSERVED/exit0. The pinned generation977d producer only writes wrapper failure0,124,125,126,130; failure1 is not a valid expected missing-policy exit. The expected normal missing-policy return1 is raw wait status256 with failure0.",
+      "required": "Validate the raw producer result tuple before declaring expected metadata. For this fixed terminal expectation require drained=yes, wrapper failure0, normal nonsignalled wait status and exact expected exit (raw0 for first four verbs, raw256 for issuer pair), or equivalently enforce the closed producer failure/status schema and reject every nonzero wrapper failure. Keep raw fields in projection and fixed-label exit2 for invalid/unexpected tuples. Add a fixture regression for issue-current/status9/failure1 (and valid expected status256/failure0), with no privileged execution."
+    }
+  ],
+  "whole_assessment": [
+    "Read entire readable Perl source, exact shell line, test harness, README, syntax and final model logs. Independently verified all eight packet manifest entries and exact5226-byte line hash. Inline Perl equals whitespace-joined readable source exactly.",
+    "Fixed riverar502/ENG guard, sudo env-i absolute Perl -T and fixed paths introduce no arbitrary argument/source route. Reader opens only fixed phase/source/six result/two public metadata receipts; no key-home, seed, inventory or stderr reads, no raw file/error echo and no public key byte projection. No writes, policy changes, issuance, signing, trust or old mutating readback calls.",
+    "Files require regular root:wheel0600/single-link/nofollow/nonblock, bounded read and stable descriptor metadata; named ancestors and receipt directories checked.15-second alarm retained. Public JSON fields/binding/base64/hash are checked before fixed projection. Present process/key/policy/trust attestations explicitly excluded.",
+    "Six retained synthetic tests PASS0.147s; Perl-taint and zsh syntax reports PASS. Initial fixture failures preserved. Synthetic fingerprints intentionally mismatch actual terminal, so controls are not actual privileged receipt or successful live audit proof. Existing controls do not cover malformed issue tuple described above.",
+    "Original generation977d pinned source reviewed as data to confirm wrapper-failure domain and raw wait-status encoding; no old readback or generation execution."
+  ],
+  "verification": {
+    "manifest_entries_verified": 8,
+    "operator_line_bytes": 5226,
+    "operator_line_sha256": "09f504ef8467b3b7f35277413ff3e581077fe7c1098c80c5f5978bbfb799e084",
+    "inline_source_equals_readable_source_whitespace_join": true,
+    "candidate_execution": false,
+    "static_counterexample": {
+      "verb": "issue-current",
+      "raw": "drained=yes\nstatus=9\nfailure=1\n",
+      "signal": 9,
+      "derived_exit_code": 1,
+      "current_result_unexpected_condition": false,
+      "expected": "must mark this invalid/unexpected; normal missing-policy exit1 requires status256 and failure0"
+    }
+  },
+  "limits": [
+    "PREPARED_NOT_RUN. Actual privileged receipt metadata NOT_HELD. No Root/sudo/SSH/target read or candidate code/test execution by reviewer.",
+    "Both reader agreements and later separate Architect filing remain required; deferred behind profrod.ai. No current operator execution requested.",
+    "This is finite metadata review, not full native audit, process quiescence, private-key custody, trust adoption or permission for setup/undo."
+  ],
+  "artifacts": {
+    "MODEL-CONTROLS-fixture-gid-error.log": {
+      "bytes": 5633,
+      "sha256": "0a8ab05ae24810f1ad226b7a5752419d3cae7abab5b8a54cab8798f6d3efaac3"
+    },
+    "MODEL-CONTROLS-fixture-length-error.log": {
+      "bytes": 3009,
+      "sha256": "969ea6941d435364d873e3e477ec5113b79484c0a060636b94de355d9906e52e"
+    },
+    "MODEL-CONTROLS.log": {
+      "bytes": 591,
+      "sha256": "36eafdfa2e240fb0e7ec8637ca0cf9c37bfbbeb110af3efd5b37d78fad8a83df"
+    },
+    "README.md": {
+      "bytes": 4495,
+      "sha256": "bce5193acf8b8af3b951813bb06ec8fa306c92b95785fe40d580437abcb86556"
+    },
+    "SYNTAX-CHECKS.json": {
+      "bytes": 504,
+      "sha256": "130b9b98781a979519584c315b5e9076104b4d8093d2a3800ccb93fecf380af1"
+    },
+    "audit.pl.REVIEW": {
+      "bytes": 5703,
+      "sha256": "b14dd40a9a5689179adf77590bd20838f9bd7fecbebd60eb6bab4f175cde3d78"
+    },
+    "operator-one-line.REVIEW": {
+      "bytes": 5226,
+      "sha256": "09f504ef8467b3b7f35277413ff3e581077fe7c1098c80c5f5978bbfb799e084"
+    },
+    "test_audit.py": {
+      "bytes": 5809,
+      "sha256": "83b2190fb2f43ef02142b5b1faa2c9e66151117f424b9152ddf72510011cc81c"
+    }
+  },
+  "evidence_cache": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/do215-metadata-audit-09f504ef"
+}
