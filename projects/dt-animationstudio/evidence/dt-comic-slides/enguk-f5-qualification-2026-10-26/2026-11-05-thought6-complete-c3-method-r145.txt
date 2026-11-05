@@ -1,0 +1,37 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import {createRequire,registerHooks} from 'node:module';
+import {pathToFileURL} from 'node:url';
+import {createHash} from 'node:crypto';
+const S=process.env.DIAG_SOURCE,D=process.env.DIAG_DIR;
+const require=createRequire(S+'/package.json');
+const {transformSync}=require('esbuild');
+const digest=b=>createHash('sha256').update(b).digest('hex');
+const target=S+'/packages/comic-slides/src/compositions/helpers/c3Ladder.ts';
+const needle='const frame = (cell: Cell) => {\n    const { w, h, font } = geometry(cell);';
+const frames=[];
+globalThis.__traceC3Frame=f=>{frames.push(f);globalThis.__lastC3Frame=f;};
+const hook=registerHooks({load(url,ctx,next){
+ if(url.split('?')[0]!==pathToFileURL(target).href)return next(url,ctx);
+ let src=readFileSync(target,'utf8');if(src.split(needle).length!==2)throw Error('TRACE_NEEDLE_MISMATCH');
+ src=src.replace(needle,needle+' globalThis.__traceC3Frame({slideIndex,slideId:input.slides[slideIndex].id,panelIndex:cell.index,layout:cell.layout,frame:{w,h,font},panel:cell.panel});');
+ return {format:'module',source:transformSync(src,{loader:'ts',format:'esm',target:'node24',sourcefile:target}).code,shortCircuit:true};
+}});
+const result={scope:'ONE_MAINTAINED_COMPLETE_C3_INCLUSIVE_CAROUSEL_PLAN_NOT_RENDER',head:process.env.EXPECTED_HEAD,sourceFileEdits:0,sourceProtocolSha256:digest(readFileSync(S+'/content/protocols/1003-profrod-document-pipelines.md')),engineC3FileSha256:digest(readFileSync(target))};
+try {
+ const {loadProtocol}=await import(pathToFileURL(S+'/packages/image/src/cli/commands/loadProtocol.ts'));
+ const {planProtocolCarousel}=await import(pathToFileURL(S+'/packages/covers/src/protocolCarousel/render.ts'));
+ const {applyC3LadderForRender}=await import(pathToFileURL(target));
+ const {frameDeckCharacters}=await import(pathToFileURL(S+'/packages/comic-slides/src/compositions/helpers/figureFraming.ts'));
+ const {paintedStagedKeyCovers,paintedCharacterIdentityCovers}=await import(pathToFileURL(S+'/packages/comic-slides/src/compositions/helpers/stagedKeyCoverage.ts'));
+ const {protocol}=await loadProtocol('1003-profrod-document-pipelines');
+ result.authoredContentPagesBefore=protocol.slides.length;
+ const plan=planProtocolCarousel({protocol,format:'instagram-post',brand:'profrod',repairSlides:input=>{
+  writeFileSync(D+'/C3-INPUT.json',JSON.stringify(input,null,2));
+  return applyC3LadderForRender({...input,keyCovers:paintedStagedKeyCovers,identityCovers:paintedCharacterIdentityCovers},{legacyLayout:false});
+ },frameCharacters:frameDeckCharacters});
+ result.outcome='PASS';result.deliveredSlideIds=plan.slides.map(s=>s.id);result.c3Repairs=plan.c3Repairs;result.cover=plan.slides[0];result.framing=plan.framing;
+ result.completedStages=['native protocol admission','brand resolution','synthetic cover','variant/anchor resolution','complete production C3','character framing','rig heads','carousel and outro glyph coverage'];
+ if(result.authoredContentPagesBefore!==11 || plan.slides.length!==12 || plan.slides[0].id!==0)throw Error('COMPLETE_PLAN_SLIDE_CENSUS_MISMATCH');
+ writeFileSync(D+'/PLAN.json',JSON.stringify(plan,null,2));
+} catch(e){result.outcome='FAIL';result.error=String(e);result.stack=e.stack;result.exactFailure=globalThis.__lastC3Frame??null;process.exitCode=1;}
+finally{hook.deregister();result.frameCalls=frames.length;writeFileSync(D+'/C3-FRAMES.json',JSON.stringify(frames,null,2));writeFileSync(D+'/RESULT.json',JSON.stringify(result,null,2));console.log('COMPLETE_C3_RESULT',JSON.stringify(result));}

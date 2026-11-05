@@ -1,0 +1,44 @@
+from pathlib import Path
+import os,subprocess,json,hashlib,socket,datetime,traceback
+D=Path(__file__).parent
+R=Path('/Users/rodbot/zeo/seat-gates/dt-comic-slides-maintainer/thought-eleven-r143-20261105');S=R/'studio'
+P=Path('/Users/rodbot/zeo/seat-gates/dt-comic-slides-maintainer/thought6-production-20261104/studio')
+N=Path('/Users/rodbot/zeo/seat-gates/zeo-rt/studio15-host-tools-20261104/node-v24.19.0/bin')
+f=os.open(str(D/'full-verify.log'),os.O_WRONLY|os.O_APPEND);os.dup2(f,1);os.dup2(f,2);os.close(f)
+assert (D/'full-verify.log').stat().st_ino==(D/'gate.log').stat().st_ino
+assert socket.gethostname()=='ENG-UK-0006' and os.getuid()==503
+assert hashlib.sha256((N/'node').read_bytes()).hexdigest()=='27db838bb204ef7c21df2931f5656e4c8fb32e6e947f363a402b49714d32b5b1'
+for k in ['DT_PRE_PUSH_BYPASS','DT_HOST_LOCK_HELD','DT_HOST_LOCK_SKIP','NODE_OPTIONS']:assert not os.environ.get(k),k
+assert S.exists(),'REGISTERED_PRODUCTION_WORKTREE_REQUIRED'
+i=json.loads((R/'INPUT-AFTER-COVER.json').read_text());assert i['actual_authorised_merge'] and i['merge_tree']=='2a8b9e6df5c55249328d6ed1dc4e02e071acfce6'
+assert hashlib.sha256((R/'base.bundle').read_bytes()).hexdigest()==i['bundle_sha256']
+env=os.environ.copy();env.update(PATH=str(N)+':/opt/homebrew/opt/make/libexec/gnubin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin',SA_OUTPUT_ROOT=str(R/'output'),SA_MEDIA_ROOT='/Users/rodbot/zeo/media-vault',CHROME='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
+cmd=[str(N/'node'),'packages/cli/bin/dt.mjs','comic-slides-render','--protocol=1003-profrod-document-pipelines','--format=instagram-post','--brand=profrod']
+r={'stage':'SOLE_NORMAL_ENG_ELEVEN_CONTENT_PRODUCTION_NOT_VISUAL_ACCEPTANCE','seat':'dt-comic-slides-maintainer','actor':'01a15758-8ae2-76c1-91f7-f2982d045e8b','head':i['merge'],'tree':i['merge_tree'],'started':datetime.datetime.now(datetime.timezone.utc).isoformat(),'command':cmd,'cwd':str(S),'source_sha256':'32da4d8d986ec6decbdcb367e461e7bd7f6faffe89dd48dd4719cf5eef362aad','protocol_sha256':'6b34a0bb22191ba8b34659d52a3e18bf31262acab44d8f7dc1fd57f5d30a736f','output_root':str(R/'output'),'exit':1,'steps':[]}
+def run(name,args,cwd):
+ q=subprocess.run(args,cwd=cwd,env=env);r['steps'].append({'name':name,'exit':q.returncode});q.check_returncode()
+def git(*a):return subprocess.check_output(['git','-C',str(S),*a],env=env,text=True).strip()
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+try:
+ assert git('rev-parse','HEAD')==i['merge'] and git('rev-parse','HEAD^{tree}')==i['merge_tree'] and git('status','--porcelain')=='?? content/protocols/1003-profrod-document-pipelines.md'
+ frozen=R/'FROZEN-ELEVEN-SOURCE.json';prepared=R/'1003-profrod-document-pipelines.md'
+ assert sha(frozen)==r['source_sha256'] and sha(prepared)==r['protocol_sha256']
+ slides=json.loads(prepared.read_text().split('\nslides: ',1)[1].split('\n---',1)[0]);assert len(slides)==11 and slides==json.loads(frozen.read_text())['slides']
+ protocol=S/'content/protocols/1003-profrod-document-pipelines.md';assert protocol.exists() and sha(protocol)==r['protocol_sha256'] and not git('ls-files','--',str(protocol))
+ assert git('status','--porcelain')=='?? content/protocols/1003-profrod-document-pipelines.md'
+ run('supported-link-fonts',[str(N/'node'),'packages/cli/bin/dt.mjs','link-fonts'],S)
+ fontroot=Path('/Users/rodbot/zeo/media-vault/source/fonts');assert sha(fontroot/'routed-gothic.ttf')=='0bb69e4a35bffae221e576957b70735e5eee819d9141781eb4cb79042e8e4c33'
+ assert sha(fontroot/'SpaceGrotesk-Regular.ttf')=='637578d47b0e70e02b3eb5056847dd9add17bd683234d28f5d11a6cf66ff2725'
+ pub=subprocess.check_output([str(N/'node'),'--input-type=module','-e',"import {renderPublicDir} from './packages/render-cli/src/paths.mjs'; console.log(renderPublicDir(process.cwd()));"],cwd=S,env=env,text=True).strip();link=Path(pub)/'fonts';assert link.is_symlink() and link.resolve()==fontroot.resolve();r['font_binding']=str(link)+' -> '+str(fontroot);assert sha(link/'routed-gothic.ttf')==sha(fontroot/'routed-gothic.ttf')
+ r['source_status_before']=git('status','--porcelain');r['node']=subprocess.check_output([str(N/'node'),'-v'],env=env,text=True).strip()
+ (D/'render-start.json').write_text(json.dumps(r,indent=2)+'\n')
+ run('normal-comic-slides-render',cmd,S)
+ assert git('rev-parse','HEAD')==i['merge'] and sha(protocol)==r['protocol_sha256']
+ assert git('status','--porcelain')=='?? content/protocols/1003-profrod-document-pipelines.md'
+ r['exit']=0
+except BaseException as e:r['failure']=repr(e);traceback.print_exc()
+finally:
+ r['finished']=datetime.datetime.now(datetime.timezone.utc).isoformat();r['raw_prefix_bytes']=(D/'full-verify.log').stat().st_size;r['raw_prefix_sha256']=sha(D/'full-verify.log')
+ if S.exists():r['head_after']=git('rev-parse','HEAD');r['source_status_after']=git('status','--porcelain')
+ (D/'render-receipt.json').write_text(json.dumps(r,indent=2)+'\n');print(json.dumps(r),flush=True)
+raise SystemExit(r['exit'])
