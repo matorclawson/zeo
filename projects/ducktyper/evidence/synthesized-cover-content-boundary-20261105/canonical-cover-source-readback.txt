@@ -1,0 +1,440 @@
+7bace4d5e2401ca53a61f8d8946c22261b1aa3a2737d85eee16c1a1b74ccfa49  /Users/rodbot/zeo/seat-gates/ducktyper/ducktyper-studio17-mobile-ingestion-20261104/ducktyper-dt-animationstudio/packages/covers/src/protocolCarousel/synthesizeCoverSlide.ts
+// packages/covers/src/protocolCarousel/synthesizeCoverSlide.ts
+//
+// RULING-341 §4 — the carousel cover, S0.
+//
+// ── Why this is a SYNTHESIS step, not authored content ─────────────────
+// The ruling's own text frames this as a structural requirement of every
+// carousel ("all comic slides must always come with a unique cover" —
+// the operator's own direct instruction, relayed at dispatch time, not a
+// per-protocol author decision), not a per-protocol authoring choice. So
+// S0 is built here, at render time, from data the protocol's own
+// frontmatter already carries (title, coverPoses, characters) — never
+// authored as an 9th `slides[]` entry in content/protocols/<slug>.md.
+// This keeps every existing protocol (975 included) automatically
+// gaining a cover the next time it renders, with zero content-authoring
+// work and zero schema/content-collections changes.
+//
+// ── Why this reuses coverPoses, not covers-v3's selectCover/DPP/GP stack ──
+// RULING-341 §4's own pseudocode names `selectCover(ep, recent, gp, seed,
+// profile)` — but that real function (packages/covers/src/coverFrame/
+// gate/selectCover.ts, RULING-316 §5) is built for a DIFFERENT product:
+// the numbered-EPISODE thumbnail rotation. It expects an `episodeId`, a
+// `recent` conditioning set of the last-8 SHIPPED covers (a real, tracked
+// manifest history that exists for episodes and does not exist for
+// comic-slides protocols — each protocol renders once, as one carousel,
+// with no "recent covers" concept), a preference-GP fitted on operator
+// pairwise judgements, and `composeWorld`'s own prop-placement system —
+// none of which comic-slides has, needs, or was chartered to build here.
+// Reusing it would mean fabricating fake histories/GPs for a product that
+// has no real equivalent, which is not "reuse", it is a second
+// implementation wearing the first one's clothes.
+//
+// What comic-slides DOES already have — real, live, proven — is
+// `coverPoses` (protocolForCoverSchema's own field, schemas.ts:57,
+// consumed today by comicCover's own HeroSpotlight/EnsembleStage/
+// TypographicDrama designs via `protocol.coverPoses?.["mator"]` etc.):
+// an author-declared "which pose represents this story" mapping, already
+// present on 975-rasa-local-global-tools.md's own frontmatter
+// (`coverPoses: { mator: "confused", profrod: "act-teaching" }`) and
+// already pointing at real, anchored variants used elsewhere in that
+// exact deck (S1 uses mator/confused; S2/S6 use profrod/act-teaching).
+// THIS is the real, live selection mechanism for comic-slides covers —
+// this module reuses it directly rather than reimplementing candidate
+// enumeration/relevance filtering/DPP diversity/beauty-GP machinery that
+// has no real conditioning data to run against for this product.
+//
+// ── Which character, when a protocol has more than one coverPose ──────
+// REAL FINDING, checked directly rather than assumed: `characters[]`'s
+// authored frontmatter order is NOT preserved through content-collections
+// — 975's own frontmatter reads `characters: [mator, profrod]`, but the
+// parsed, validated object this render actually receives carries
+// `characters: ["profrod", "mator"]` (confirmed via a direct debug trace
+// against the real render, not guessed). So "first declared character"
+// is not a real signal for "narrative protagonist" once content flows
+// through the pipeline — an earlier version of this module used it and
+// picked the WRONG character (Prof Rod, a supporting/teaching role in
+// this specific story) for a deck Mator actually opens and closes.
+//
+// The real, reliable signal instead: the deck's OWN opening speaker —
+// `slides[0]`'s first character ref, BEFORE this module's own S0 is
+// unshifted onto the array (render.ts calls this function before that
+// unshift). Whichever character the author put in the hook slide IS the
+// protagonist by construction (the hook slide's whole job is "introduce
+// the problem through this character's eyes") — a real, always-available
+// signal that survives content-collections' own field reordering because
+// it reads structure (slides[0]'s panel), not a re-orderable string array.
+// `characters[0]` is kept only as a last-resort fallback for the
+// structurally-impossible case of a slides[0] with zero character refs.
+//
+// ── SlideType: kept real, not grown to a 5th member ─────────────────────
+// See ComicFrame.tsx's own TopChrome header for the full reasoning: S0
+// keeps `type: "hook"` (a legal, already-brand-mapped SlideType, so its
+// accent color resolves through the existing slideTypeAccents contract
+// with zero brand-YAML changes) and the DISPLAYED role-tag text is
+// swapped to "THE FILE" via ComicFrame's own new `roleTagOverride` prop —
+// additive, not a schema change.
+
+import { SCENE_VARIANTS, type SceneVariant } from "@sa/episode-ir/constants";
+import type { WorldProps } from "@sa/episode-ir/world-props";
+import type { PanelData } from "@sa/comic-slides/src/schemas/index";
+import type { ValidatedProtocolForCarousel } from "./schemas.js";
+
+/** A cover slide is structurally a real slide object (same shape
+ *  ComicSlideCore/PanelCore already render every other slide through —
+ *  "look like slide 0 of the file it fronts" is not a metaphor, it is
+ *  this literal object flowing through the exact same rendering path),
+ *  plus two fields no ordinary authored slide carries: a marker so
+ *  downstream code can find it without re-deriving "is this the
+ *  synthesized cover" from slideIndex===0 alone (a real, future authored
+ *  slide 1 should never be silently mistaken for a cover), and the
+ *  displayTitle text RULING-341 §4 requires. */
+export interface SynthesizedCoverSlide {
+  readonly id: 0;
+  readonly type: "hook";
+  readonly layout: "single";
+  readonly camera: "static";
+  readonly isCover: true;
+  readonly displayTitle: string;
+  /** The relationship cover allocates its title with the subject's actual text. */
+  readonly titleInPanel?: true;
+  readonly panels: ReadonlyArray<{
+    readonly characters: ReadonlyArray<{
+      readonly id: string;
+      readonly variant: string;
+      /** A baked rig pose (org#730 Am. 24 G4.3), when the cover leads with one. */
+      readonly pose?: string;
+      /** The opener's authored face, with its rig pose (Am. 25 H3). */
+      readonly expression?: string;
+      readonly lane: PanelData["characters"][number]["lane"];
+      /** Centre, or the opener's own slot when the cover keeps its set
+       *  (the set's props stand where that slot leaves room). */
+      readonly x: string;
+      readonly flip: false;
+      readonly size: NonNullable<PanelData["characters"][number]["size"]>;
+      readonly entrance: "none";
+      readonly exit: "none";
+    }>;
+    readonly dialogue: readonly PanelData["dialogue"][number][];
+    readonly explanation?: PanelData["explanation"];
+    readonly background: CoverBackground;
+  }>;
+}
+
+const PAPER_DIORAMA = "paper-diorama";
+
+/** The cover's set: "void", or the opener's own cardboard world (org#730
+ *  Amendment 21 B5) — a hook staged on the paper diorama keeps that set,
+ *  its time of day and its props, on its cover. */
+export type CoverBackground =
+  | { readonly variant: "void" }
+  | {
+      readonly variant: typeof PAPER_DIORAMA;
+      readonly diorama?: Readonly<Record<string, unknown>>;
+      readonly worldProps?: WorldProps;
+    }
+  | {
+      readonly variant: Exclude<SceneVariant, "void">;
+      readonly worldProps?: WorldProps;
+      readonly propDepth?: boolean;
+    };
+
+/** Where the cover character stands: centre, unless the cover keeps the
+ *  opener's cardboard set with its stage props, which were staged around
+ *  the opener's own slot; then that slot, so no prop stands in front of or
+ *  behind the character. */
+export function pickCoverX(
+  protocol: Pick<ValidatedProtocolForCarousel, "slides">,
+  characterId: string | undefined,
+): string {
+  const bg = pickCoverBackground(protocol);
+  const props = (bg as { diorama?: { props?: unknown[] } }).diorama?.props;
+  const spatial = "worldProps" in bg && bg.worldProps?.spatial !== undefined;
+  if (!spatial && (bg.variant !== PAPER_DIORAMA || !props?.length))
+    return "centre";
+  const firstSlide = protocol.slides[0] as
+    | {
+        panels?: ReadonlyArray<{
+          characters?: ReadonlyArray<{ id?: string; x?: string }>;
+        }>;
+      }
+    | undefined;
+  const opener = firstSlide?.panels?.[0]?.characters?.find(
+    (c) => c.id === characterId,
+  );
+  return opener?.x ?? "centre";
+}
+
+function spatialCoverBackground(bg: {
+  worldProps?: WorldProps;
+  propDepth?: boolean;
+  diorama?: Readonly<Record<string, unknown>>;
+}): CoverBackground {
+  if (bg.propDepth !== undefined)
+    throw new Error("Cover spatial inventory cannot combine legacy propDepth");
+  return {
+    variant: PAPER_DIORAMA,
+    worldProps: bg.worldProps,
+    ...(bg.diorama ? { diorama: bg.diorama } : {}),
+  };
+}
+
+/** Preserve the opener's paper stage or explicit world direction, without its scene caption.
+ * Legacy backgrounds without world controls keep their historical void cover. */
+export function pickCoverBackground(
+  protocol: Pick<ValidatedProtocolForCarousel, "slides">,
+): CoverBackground {
+  const firstSlide = protocol.slides[0] as
+    | {
+        panels?: ReadonlyArray<{
+          background?: {
+            variant?: string;
+            diorama?: Readonly<Record<string, unknown>>;
+            worldProps?: WorldProps;
+            propDepth?: boolean;
+          };
+        }>;
+      }
+    | undefined;
+  const bg = firstSlide?.panels?.[0]?.background;
+  if (bg?.variant === PAPER_DIORAMA && bg.worldProps?.spatial) {
+    return spatialCoverBackground(bg);
+  }
+  if (bg && (bg.worldProps !== undefined || bg.propDepth !== undefined)) {
+    const variant = SCENE_VARIANTS.find((value) => value === bg.variant);
+    if (!variant || variant === "void")
+      throw new Error("Cover world controls require an inhabited scene recipe");
+    return {
+      variant,
+      ...(bg.worldProps !== undefined ? { worldProps: bg.worldProps } : {}),
+      ...(bg.propDepth !== undefined ? { propDepth: bg.propDepth } : {}),
+    };
+  }
+  if (bg?.variant !== PAPER_DIORAMA) {
+    const variant = SCENE_VARIANTS.find((value) => value === bg?.variant);
+    return { variant: variant ?? "void" };
+  }
+  return bg.diorama
+    ? { variant: PAPER_DIORAMA, diorama: bg.diorama }
+    : { variant: PAPER_DIORAMA };
+}
+
+/** Picks the character id this cover leads with — see this module's own
+ *  header for the fallback chain. Exported for direct unit testing. */
+export function pickCoverCharacterId(
+  protocol: Pick<ValidatedProtocolForCarousel, "slides"> & {
+    readonly characters?: readonly string[];
+    readonly coverPoses?: Readonly<Record<string, string>>;
+  },
+): string | undefined {
+  const firstSlide = protocol.slides[0] as
+    | {
+        panels?: ReadonlyArray<{
+          explanation?: unknown;
+          characters?: ReadonlyArray<{ id?: string }>;
+        }>;
+      }
+    | undefined;
+  const opener = firstSlide?.panels?.[0]?.characters?.[0]?.id;
+  if (opener) return opener;
+  // A relationship's narrator is metadata, not a visible cover character.
+  // Follow actual later cast, or retain a typographic cover for an all-object deck.
+  if (firstSlide?.panels?.some((panel) => panel.explanation)) {
+    const actual = protocol.slides as unknown as ReadonlyArray<{
+      panels?: ReadonlyArray<{ characters?: ReadonlyArray<{ id?: string }> }>;
+    }>;
+    return actual
+      .flatMap((slide) => slide.panels ?? [])
+      .flatMap((panel) => panel.characters ?? [])[0]?.id;
+  }
+  return protocol.characters?.[0];
+}
+
+/** Picks the pose/variant for `characterId` — coverPoses' own declared
+ *  value first, falling back to "default" (always a legal, anchored
+ *  variant per loadAnchors' own registered-character contract) so a
+ *  protocol with no coverPoses at all still synthesizes a legal cover
+ *  rather than failing the render. */
+export function pickCoverVariant(
+  characterId: string | undefined,
+  coverPoses: Readonly<Record<string, string>> | undefined,
+): string {
+  if (!characterId) return "default";
+  return coverPoses?.[characterId] ?? "default";
+}
+
+/** The cover character's art (org#730 Amendment 24 G4.3). A `coverPoses`
+ *  value `rig:<pose>` names a baked rig pose; any other value is a sticker
+ *  variant. With no coverPoses entry, a character the hook opens with in a
+ *  rig pose keeps that pose on the cover, so the carousel never mixes the
+ *  rig and a sticker for one character (assertOneArtKindPerCharacter),
+ *  with the opener's authored `expression` too (Amendment 25 H3: the same
+ *  face); otherwise pickCoverVariant's "default" sticker. */
+export function pickCoverArt(
+  protocol: Pick<ValidatedProtocolForCarousel, "slides"> & {
+    readonly coverPoses?: Readonly<Record<string, string>>;
+  },
+  characterId: string | undefined,
+): { variant: string; pose?: string; expression?: string } {
+  const declared = characterId ? protocol.coverPoses?.[characterId] : undefined;
+  if (declared?.startsWith("rig:"))
+    return { variant: "default", pose: declared.slice(4) };
+  if (declared !== undefined) return { variant: declared };
+  const firstSlide = protocol.slides[0] as
+    | {
+        panels?: ReadonlyArray<{
+          characters?: ReadonlyArray<{
+            id?: string;
+            pose?: string;
+            expression?: string;
+          }>;
+        }>;
+      }
+    | undefined;
+  const opener =
+    firstSlide?.panels
+      ?.flatMap((p) => p.characters ?? [])
+      .find((c) => c.id === characterId && c.pose !== undefined) ??
+    (
+      protocol.slides as unknown as ReadonlyArray<{
+        panels?: ReadonlyArray<{
+          characters?: ReadonlyArray<{
+            id?: string;
+            pose?: string;
+            expression?: string;
+          }>;
+        }>;
+      }>
+    )
+      .flatMap((slide) => slide.panels ?? [])
+      .flatMap((panel) => panel.characters ?? [])
+      .find((c) => c.id === characterId && c.pose !== undefined);
+  if (opener?.pose)
+    return {
+      variant: "default",
+      pose: opener.pose,
+      ...(opener.expression !== undefined
+        ? { expression: opener.expression }
+        : {}),
+    };
+  return { variant: pickCoverVariant(characterId, protocol.coverPoses) };
+}
+
+/** RULING-341 §4's own literal requirement: "displayTitle... a real
+ *  title treatment" — distinct from the protocol's own internal `title`
+ *  only in that a future protocol MAY declare a shorter/punchier
+ *  viewer-facing override (mirroring RULING-294 §3's own displayTitle
+ *  precedent for the static-cover product, a real and applicable
+ *  principle even though that product's schema is separate: "never
+ *  derived from the episode slug/fixture-name" — 975's own `title` is
+ *  already viewer-facing prose, not an internal slug, so no override is
+ *  needed for this fixture, but the field is real, not hardcoded to
+ *  `.title`). Falls back to `.title` when no override is authored. */
+export function resolveDisplayTitle(
+  protocol: Pick<ValidatedProtocolForCarousel, "title"> & {
+    readonly displayTitle?: string;
+  },
+): string {
+  return protocol.displayTitle ?? protocol.title;
+}
+
+function coverSpatialStaging(
+  opener: PanelData | undefined,
+  characterId: string | undefined,
+) {
+  const actor = opener?.characters.find((c) => c.id === characterId);
+  return opener?.background?.worldProps?.spatial && actor
+    ? { lane: actor.lane, size: actor.size ?? ("md" as const) }
+    : { lane: "mid" as const, size: "lg" as const };
+}
+
+/**
+ * Build the S0 cover slide for a comic-slides carousel. Pure — no I/O,
+ * no rendering. The caller (render.ts) prepends the result onto
+ * `protocol.slides` BEFORE variant/anchor resolution runs, so the cover's
+ * own character ref is resolved through the exact same
+ * resolveVariantsForSlides/resolveAnchorsForSlides/
+ * resolveMirrorSafeForSlides pipeline every other slide's refs are —
+ * never a second, parallel resolution path.
+ */
+export function synthesizeCoverSlide(
+  protocol: Pick<ValidatedProtocolForCarousel, "slides" | "title"> & {
+    readonly characters?: readonly string[];
+    readonly coverPoses?: Readonly<Record<string, string>>;
+    readonly displayTitle?: string;
+  },
+): SynthesizedCoverSlide {
+  const opener = protocol.slides[0]?.panels[0] as PanelData | undefined;
+  const displayTitle = resolveDisplayTitle(protocol);
+  if (opener?.explanation) return explanatoryCover(opener, displayTitle);
+  const characterId = pickCoverCharacterId(protocol);
+  const art = pickCoverArt(protocol, characterId);
+
+  return {
+    id: 0,
+    type: "hook",
+    layout: "single",
+    camera: "static",
+    isCover: true,
+    displayTitle,
+    panels: [
+      {
+        characters: characterId
+          ? [
+              {
+                id: characterId,
+                variant: art.variant,
+                ...(art.pose !== undefined ? { pose: art.pose } : {}),
+                ...(art.expression !== undefined
+                  ? { expression: art.expression }
+                  : {}),
+                ...coverSpatialStaging(opener, characterId),
+                x: pickCoverX(protocol, characterId),
+                flip: false,
+                entrance: "none",
+                exit: "none",
+              },
+            ]
+          : [],
+        dialogue: [],
+        background: pickCoverBackground(protocol),
+      },
+    ],
+  };
+}
+
+/** Retain the frozen opener's subject and complete words, not narrator metadata.
+ * Title and qualifications use the shared foreground allocation; no overlay can
+ * obscure a node, connector or condition. No authoring occurs here. */
+function explanatoryCover(
+  opener: PanelData,
+  displayTitle: string,
+): SynthesizedCoverSlide {
+  return {
+    id: 0,
+    type: "hook",
+    layout: "single",
+    camera: "static",
+    isCover: true,
+    displayTitle,
+    titleInPanel: true,
+    panels: [
+      {
+        characters: [],
+        background: { variant: "void" },
+        explanation: structuredClone(opener.explanation),
+        dialogue: [
+          {
+            character: "narrator",
+            text: displayTitle,
+            type: "narrator",
+            contentRole: "mechanism",
+            position: "top",
+            tags: [],
+          },
+          ...structuredClone(opener.dialogue ?? []),
+        ],
+      },
+    ],
+  };
+}
