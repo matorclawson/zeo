@@ -1,0 +1,77 @@
+
+> @sa/image@0.0.0 test
+> vitest run src/renderer/comicMediaPlan.test.ts
+
+
+ RUN  v3.2.4 /Users/rodbot/zeo/seat-gates/ducktyper/ducktyper-studio17-mobile-ingestion-20261104/ducktyper-dt-animationstudio/packages/image
+
+ ❯ src/renderer/comicMediaPlan.test.ts (17 tests | 2 failed) 74ms
+   ✓ captures HUD cover characters through the same pinned dependency closure 8ms
+   ✓ keeps text-only HUD covers asset-free and refuses undeclared hero variants 4ms
+   ✓ derives the selected slide's character, nested SVG/PNG and audio; unrelated slides and files are not captured 5ms
+   ✓ captures both selected facings before the bubble solver can move a centred speaker 5ms
+   ✓ freezes the release/catalog/font selection once and serves planned bytes through the actual renderer after sources change 6ms
+   ✓ refuses an undeclared nested asset even when a live file exists, naming the parent and repair 4ms
+   ✓ refuses release-pin with an actionable requesting-asset error 3ms
+   ✓ refuses missing-public with an actionable requesting-asset error 4ms
+   ✓ refuses external with an actionable requesting-asset error 3ms
+   ✓ allows unreleased candidate media for diagnostics without claiming delivery approval 3ms
+   ✓ refuses an unknown resolved character variant instead of substituting art 3ms
+   ✓ refuses a bundle/catalog mismatch when resolving the selection 3ms
+   ✓ checks the selected registry against the once-resolved font manifest 3ms
+   ✓ reuses the same captured media and font bytes across pages in one selection 4ms
+   × captures pinned fonts from the output-owned public directory: valid 6ms
+     → Comic media input "/public/fonts/Fixture.ttf", requested by captured font registry (Fixture): declared file is missing: /Users/rodbot/zeo/seat-gates/ducktyper/ducktyper-studio17-mobile-ingestion-20261104/ducktyper-dt-animationstudio/packages/assets/public/fonts/Fixture.ttf. Declare the selected input or rebuild cover-inputs.json; live vault/network fallback is refused.
+   ✓ captures pinned fonts from the output-owned public directory: missing 4ms
+   × captures pinned fonts from the output-owned public directory: tampered 5ms
+     → expected [Function] to throw error matching /captured bytes disagree wi…/release pin but got 'Comic media input "/public/fonts/Fixt…'
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/renderer/comicMediaPlan.test.ts > captures pinned fonts from the output-owned public directory: valid
+Error: Comic media input "/public/fonts/Fixture.ttf", requested by captured font registry (Fixture): declared file is missing: /Users/rodbot/zeo/seat-gates/ducktyper/ducktyper-studio17-mobile-ingestion-20261104/ducktyper-dt-animationstudio/packages/assets/public/fonts/Fixture.ttf. Declare the selected input or rebuild cover-inputs.json; live vault/network fallback is refused.
+ ❯ ComicMediaSelection.#readSelectedBody src/renderer/comicMediaPlan.ts:474:15
+    472|         return await readFile(file);
+    473|       } catch {
+    474|         throw new ComicMediaPlanningError(
+       |               ^
+    475|           by,
+    476|           url,
+ ❯ ComicMediaSelection.#captureReference src/renderer/comicMediaPlan.ts:516:18
+ ❯ ComicMediaSelection.plan src/renderer/comicMediaPlan.ts:568:24
+ ❯ src/renderer/comicMediaPlan.test.ts:452:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/renderer/comicMediaPlan.test.ts > captures pinned fonts from the output-owned public directory: tampered
+AssertionError: expected [Function] to throw error matching /captured bytes disagree wi…/release pin but got 'Comic media input "/public/fonts/Fixt…'
+
+[32m- Expected:[39m 
+/captured bytes disagree with the selected catalog\/release pin/
+
+[31m+ Received:[39m 
+"Comic media input \"/public/fonts/Fixture.ttf\", requested by captured font registry (Fixture): declared file is missing: /Users/rodbot/zeo/seat-gates/ducktyper/ducktyper-studio17-mobile-ingestion-20261104/ducktyper-dt-animationstudio/packages/assets/public/fonts/Fixture.ttf. Declare the selected input or rebuild cover-inputs.json; live vault/network fallback is refused."
+
+ ❯ src/renderer/comicMediaPlan.test.ts:445:9
+    443|       vi.stubEnv("SA_OUTPUT_ROOT", join(root, "later-output"));
+    444|       if (condition !== "valid") {
+    445|         await expect(selection.plan(f.request)).rejects.toThrow(
+       |         ^
+    446|           condition === "missing"
+    447|             ? /declared file is missing.*fallback is refused/s
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 15 passed (17)
+   Start at  03:47:32
+   Duration  444ms (transform 114ms, setup 0ms, collect 158ms, tests 74ms, environment 0ms, prepare 51ms)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /Users/rodbot/zeo/seat-gates/ducktyper/ducktyper-studio17-mobile-ingestion-20261104/ducktyper-dt-animationstudio/packages/image
+npm error workspace @sa/image@0.0.0
+npm error location /Users/rodbot/zeo/seat-gates/ducktyper/ducktyper-studio17-mobile-ingestion-20261104/ducktyper-dt-animationstudio/packages/image
+npm error command failed
+npm error command sh -c vitest run src/renderer/comicMediaPlan.test.ts
