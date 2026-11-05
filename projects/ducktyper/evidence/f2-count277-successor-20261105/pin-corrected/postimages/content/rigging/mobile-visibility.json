@@ -1,0 +1,223 @@
+{
+  "schemaVersion": "ducktyper-mobile-visibility/1",
+  "status": "provisional",
+  "authority": [
+    "the operator, org#730 2026-10-02: \"for mator the hat is tiny, you have to make sure that they are visible on mobile devices\"",
+    "the council, org#730 Advice 2026-10-02 17:50Z: a 360 css px carousel view as the baseline and 320 as the stress case; measure the meaning-bearing feature, not the bounding box; confetti reads as a group; provisional per-category thresholds derived from approved and rejected examples"
+  ],
+  "note": "PROVISIONAL. The rule (packages/comic-primitives/src/rigPose/signVisibility.ts) measures every registered sign and held prop of every character as a carousel view shows it, at the reference framing below, and gates at the baseline view; the stress view is measured and reported, not gated. Thresholds are per category, derived from the examples each lists; they stand until the council's visual judgment of the sheet ($SA_MEDIA_ROOT/rigging/party-confetti-mobile-20261002/sheet.png) or later examples move them. A category without examples of its own (pair) inherits shape's, and says so. The signs failing today are mobile-visibility.known.json, a backlog that may only shrink.",
+  "viewports": {
+    "baseline": 360,
+    "stress": 320,
+    "frameWidthPx": 1080,
+    "note": "css px: a full-width 1080 carousel slide in a 360 css px wide view is shown at one third, before margins; 320 is the stress case. Reference widths, not every phone. DPR changes raster sampling, not displayed size."
+  },
+  "reference": {
+    "framePx": 243.712,
+    "charSizePx": 243.712,
+    "cameraScale": 1,
+    "deck": "979-fixture-mator-mechanical-signs-slides",
+    "slide": 1,
+    "panel": 0,
+    "character": "mator",
+    "pose": "rest",
+    "lane": "mid",
+    "why": "The smallest subject-lane (mid or near) framing among successfully planned committed decks under both production brands and both carousel formats, measured by dt rig-sign-visibility on F2 count277 successor. Fixture 977 now refuses the existing speaking face floor in all four brand/format cases and is a source-owner backlog, not coverage; historical reference 977 S4 was 211.91 px. No threshold or guard is changed.",
+    "far": {
+      "framePx": 275.366,
+      "charSizePx": 167.906,
+      "cameraScale": 1.64,
+      "deck": "976-circuit-breaker",
+      "slide": 7,
+      "panel": 0,
+      "character": "profrod",
+      "pose": "presenting-alt",
+      "lane": "far",
+      "why": "Measured smallest far-lane framing among successfully planned decks. The speaking face floor also binds far-lane speakers; independent lane minima have no guaranteed relative ordering. Historical 977 S6 167.906 px is preserved in the comparison evidence, not presented as current coverage."
+    }
+  },
+  "categories": {
+    "shape": {
+      "feature": "one recognisable thing (a hat, a tail, a mask, a symbol): the narrowest width of its filled silhouette with the ink around it; a line counts by its stroke's thickness, so a sign drawn as a thin outline fails however large it is",
+      "minCssPx": 9,
+      "why": "the smallest hat the operator accepted, at the size he judged it (Quackster's first hat, 9.16 css px at the baseline), rounded down; 1.7x the hat he rejected as tiny (Mator's first, 5.42). Applied at the reference framing, which is smaller than the one judged: the first hats fall to 4.03 (Mator), 6.74 (Quackster) and 8.16 (Prof Rod's approved hat), so all three are redrawn for 🥳.",
+      "derivedFrom": [
+        {
+          "sign": "mator:party-hat (his first, sha256:2f412e3f…)",
+          "verdict": "rejected",
+          "by": "the operator, 2026-10-02 (\"for mator the hat is tiny\"), on the first batch's options.png ($SA_MEDIA_ROOT/rigging/party-flag-confetti-20261002), at 976 S1's panel size (framePx 287.84), viewed at the 1080 frame",
+          "cssPx": {
+            "judged": 5.42,
+            "reference": 4.03
+          }
+        },
+        {
+          "sign": "quackster:party-hat (the first batch's, sha256:f9933af3…)",
+          "verdict": "accepted",
+          "by": "the operator, 2026-10-02, on the first batch's options.png ($SA_MEDIA_ROOT/rigging/party-flag-confetti-20261002), at 976 S1's panel size (framePx 287.84), viewed at the 1080 frame: shown beside Mator's, not objected to",
+          "cssPx": {
+            "judged": 9.16,
+            "reference": 6.74
+          }
+        },
+        {
+          "sign": "profrod:party-hat (approval #6, sha256:24769304…)",
+          "verdict": "approved",
+          "by": "org#730 2026-09-29 approval #6; shown again on the first batch's options.png ($SA_MEDIA_ROOT/rigging/party-flag-confetti-20261002), at 976 S1's panel size (framePx 287.84), viewed at the 1080 frame, not objected to",
+          "cssPx": {
+            "judged": 11.09,
+            "reference": 8.16
+          }
+        }
+      ]
+    },
+    "pair": {
+      "feature": "two like shapes (two eyes, two horns, two lenses): each piece's narrowest filled width, the least of them",
+      "minCssPx": 9,
+      "why": "no example of its own yet: it inherits shape's floor, each piece read as one shape"
+    },
+    "group": {
+      "feature": "a scatter read together (confetti, plewds, hearts, emanata lines): the group's extent (the narrowest width of everything it paints) and its median piece (a filled piece by its narrowest width, a line by its length)",
+      "extentMinCssPx": 9,
+      "medianPieceMinCssPx": 2.5,
+      "why": "extent: a group must cover at least as much as a readable shape (shape's floor). Median piece: the operator accepted the first confetti (\"if the character has the palm facing up, like profrod and quackster, then, the confetti looks good\") on a sheet shown at the 1080 frame, three times a 360 view; at the baseline its pieces were 1.44-1.72 css px where judged and 1.06-1.26 at the reference. 2.5 css px is where this batch's real-renderer views at 360 and 320 show each piece as a distinct coloured fleck (the sheet, for the council to judge); the first confetti's pieces there are specks.",
+      "derivedFrom": [
+        {
+          "sign": "profrod:confetti-throw (the first batch's, sha256:57a18781…)",
+          "verdict": "accepted",
+          "by": "the operator, 2026-10-02, on the first batch's options.png ($SA_MEDIA_ROOT/rigging/party-flag-confetti-20261002), at 976 S1's panel size (framePx 287.84), viewed at the 1080 frame",
+          "cssPx": {
+            "judgedExtent": 27.82,
+            "judgedMedianPiece": 1.72,
+            "referenceExtent": 20.48,
+            "referenceMedianPiece": 1.26
+          }
+        },
+        {
+          "sign": "quackster:confetti-throw (the first batch's, sha256:57a18781…)",
+          "verdict": "accepted",
+          "by": "the operator, 2026-10-02, on the first batch's options.png ($SA_MEDIA_ROOT/rigging/party-flag-confetti-20261002), at 976 S1's panel size (framePx 287.84), viewed at the 1080 frame",
+          "cssPx": {
+            "judgedExtent": 17.17,
+            "judgedMedianPiece": 1.44,
+            "referenceExtent": 12.64,
+            "referenceMedianPiece": 1.06
+          }
+        }
+      ]
+    }
+  },
+  "signs": {
+    "anger-mark": "shape",
+    "anger-marks": "group",
+    "antenna": "shape",
+    "chad-spray": "group",
+    "cloud-puffs": "group",
+    "confetti": "group",
+    "confetti-throw": "group",
+    "cover-half-amber": "shape",
+    "cover-half-mint": "shape",
+    "cover-half-off": "shape",
+    "cover-half-red": "shape",
+    "cover-open-amber": "shape",
+    "cover-open-mint": "shape",
+    "cover-open-off": "shape",
+    "cover-open-red": "shape",
+    "cowboy-hat": "shape",
+    "crack-lines": "group",
+    "devil-tail": "shape",
+    "disguise-kit": "shape",
+    "dollar-eyes": "pair",
+    "dome-dim": "shape",
+    "dome-frost": "group",
+    "dome-glow": "shape",
+    "dome-glow-mint": "shape",
+    "dotted-outline": "group",
+    "drool": "shape",
+    "ellipsis": "group",
+    "emanata": "group",
+    "exclaim": "shape",
+    "exhale-puff": "shape",
+    "filter-canister": "shape",
+    "gauge-cold": "shape",
+    "gauge-hot": "shape",
+    "gauge-pegged": "shape",
+    "gear-turning": "group",
+    "gloom": "group",
+    "grawlix": "group",
+    "grawlix-burst": "group",
+    "grille-burst": "group",
+    "grille-puff": "group",
+    "halo": "shape",
+    "halo-nimbus": "shape",
+    "halo-nimbus-projected": "shape",
+    "halo-projector": "shape",
+    "halo-rayed": "group",
+    "head-bandage": "shape",
+    "head-burst": "group",
+    "heart-eyes": "pair",
+    "heart-springs": "group",
+    "hearts": "group",
+    "heat-waves": "group",
+    "heater-coils": "pair",
+    "horn-prongs": "pair",
+    "horns": "pair",
+    "icicles": "group",
+    "kiss-heart": "shape",
+    "kiss-puff": "shape",
+    "laugh-lines": "group",
+    "long-nose": "shape",
+    "medical-mask": "shape",
+    "melt-drips": "group",
+    "notes": "group",
+    "oil-bead-temple": "shape",
+    "oil-beads": "group",
+    "oil-beads-dome": "group",
+    "party-hat": "shape",
+    "party-hat-large": "shape",
+    "patch-crown": "shape",
+    "perforated-edge": "group",
+    "phew-puff": "shape",
+    "plewd-temple": "shape",
+    "plewds": "group",
+    "plewds-forehead": "group",
+    "query": "shape",
+    "query-small": "shape",
+    "receipt": "shape",
+    "relief-hiss": "shape",
+    "roll-arc": "group",
+    "shake-lines": "group",
+    "snot-bubble": "shape",
+    "sob-pulses": "group",
+    "sparkle-one": "shape",
+    "sparkles": "group",
+    "spiral-eyes": "pair",
+    "squeans": "group",
+    "star-eyes": "pair",
+    "steam": "group",
+    "steam-jets": "group",
+    "strain-ticks": "group",
+    "strain-zigzags": "group",
+    "sunglasses": "pair",
+    "tape-curl": "shape",
+    "tape-limp": "shape",
+    "tape-long": "shape",
+    "tape-out": "shape",
+    "tape-side": "shape",
+    "tear": "shape",
+    "tear-streams": "group",
+    "tears-of-joy": "group",
+    "thermometer": "shape",
+    "turn-arcs-h": "group",
+    "turn-arcs-v": "group",
+    "vomit": "group",
+    "washer-drop": "shape",
+    "washer-squirts": "group",
+    "washer-streams": "group",
+    "washer-welling": "group",
+    "wobble-lines": "group",
+    "zipper-mouth": "shape",
+    "zzz": "group",
+    "zzz-one": "shape"
+  }
+}
