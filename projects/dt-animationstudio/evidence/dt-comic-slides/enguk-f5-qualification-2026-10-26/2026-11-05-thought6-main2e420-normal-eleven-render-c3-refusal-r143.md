@@ -1,0 +1,21 @@
+# Thought eleven-page production: actual C3 refusal
+
+sow: dt-comic-slides-SOW-01 / Comic01 / Studio25 receiving.
+
+The single normal ENG render was executed from actual maintained main `2e42031048c2376c9ec18fac85656092fa4c8f40`, the authorised PR374 merge at 2026-11-05T02:46:30Z. Its tree `2cdc68627fb3113e72fb2c61602ec78934388c3b` exactly equals qualified host812. Content ingestion and the fresh normal image bundle build passed. Complete C3 planning then failed before painting. The run directory is empty: zero PNG and PDF artifacts exist, so there are no current S1–S11 paths or comparison captures to forward.
+
+The actual error is: “Explanatory subject conflicts with cast/speech/effect foreground; replan subject and text together.” The stack begins at allocateExplanation (explanationAllocation.ts:26), computePlacements (panelPlacements.ts:385), applyC3Ladder (c3Ladder.ts:603), and planProtocolCarousel (protocolCarousel/render.ts:1057). The error provides no source page/panel ID. That missing diagnostic context must be established before source reallocation; it is not safe to infer a particular panel from the old private placement pass.
+
+The exact native source remains 35716 bytes/SHA256 `32da4d8d986ec6decbdcb367e461e7bd7f6faffe89dd48dd4719cf5eef362aad`. The prepared owned1003 protocol remains SHA256 `6b34a0bb22191ba8b34659d52a3e18bf31262acab44d8f7dc1fd57f5d30a736f`, with the eleven native slides exactly equal to the frozen source. Source/head/status were unchanged after the attempt; only the registered private untracked protocol input is present. All eighteen source turns, evidence facts/quotes/status and existing floors remain frozen. No engine, source, character or guard was changed.
+
+The normal CLI was invoked once at 02:50:01Z and ended at 02:50:06Z with exit1. It generated the content collections (49 documents), rebuilt the image bundle, and entered generate-comic-carousel. The attempted run is `/Users/rodbot/zeo/seat-gates/dt-comic-slides-maintainer/thought-eleven-r143-20261105/output/renders/comic-slides/1003-profrod-document-pipelines/20261105025003`. Direct enumeration found the directory present and empty. This was not a disk refusal. No shared folder was pruned.
+
+Complete raw8839 bytes/SHA256 `7528aeefe15d77618e23a1ef0683940464191fea16f285e8312b9c872f2ead1e` is retained. Its earlier pre-receipt prefix6841 bytes/SHA256 `c9bc0a06f805af70ac7b91d049ecc988e21aa2d169d35f6dc42e8bd03559c6a2` is separately labelled. Launcher1/watchdog0, clean drain, temporary files removed, archive written and slot settled at 02:50:07Z. Port14201 is released and all own jobs ended.
+
+Before the actual CLI invocation, the first wrapper preflight checked the legacy repository font path and failed. Supported provisioning had already linked fonts under the current output-owned public directory. That original setup failure is preserved separately; it did not run the producer. The wrapper was corrected to use the maintained renderPublicDir API and supported link-fonts command, then verified the same pinned Routed Gothic and Space Grotesk bytes. No product code or source changed to repair this preflight.
+
+Duck received one bounded diagnosis request in existing engine custody: identify the exact source page/panel, explanation bounds and conflicting foreground reservations on this current source/canonical code before proposing an owning repair or source allocation. Architect received the actual failure and zero-artifact state. Editor received the instruction to retain frozen32da pending those measured fields; no speculative source edit or new probe was requested. There is no blind producer retry or visual acceptance.
+
+The previous host106 failure remains FAIL; host812's fresh full PASS and actual PR374 merge remain valid source qualification and integration evidence. Neither those gates nor the private placement/head/world/admission pass establishes complete C3 or browser paint. The old r118 render remains visually held and is not substituted for this failed current run.
+
+This immutable packet is published on the seat's own records branch; org-main carrier integration is separate. The next continuation is the owning engine diagnostic result through Messenger, then a lawful bounded repair/source decision and renewed production authority. No timed wake is registered.
