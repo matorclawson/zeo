@@ -1,0 +1,294 @@
+diff --git a/content-collections.ts b/content-collections.ts
+index cdeb4b4c..b62caa4f 100644
+--- a/content-collections.ts
++++ b/content-collections.ts
+@@ -814,7 +814,7 @@ const LegacyPanelDataSchema = z
+ 
+ const LegacySlideDataSchema = z
+   .object({
+-    id: z.number().int().min(1).max(8),
++    id: z.number().int().min(1).max(11),
+     type: SlideTypeEnum,
+     layout: PanelLayoutEnum.default("single"),
+     camera: CameraMoveEnumLegacy,
+@@ -831,7 +831,7 @@ const LegacySlideDataSchema = z
+ const LegacyProtocolFrontmatter = markdownSchema({
+   ...BaseProtocolFields,
+   format: z.literal("legacy").default("legacy"),
+-  slides: z.array(LegacySlideDataSchema).min(1).max(8),
++  slides: z.array(LegacySlideDataSchema).min(1).max(11),
+ });
+ 
+ // ──────────────────────────────────────────────────────────────────────────────
+diff --git a/packages/cli/tests/protocol-explanation-source.test.ts b/packages/cli/tests/protocol-explanation-source.test.ts
+index 85fbde3f..f85597ca 100644
+--- a/packages/cli/tests/protocol-explanation-source.test.ts
++++ b/packages/cli/tests/protocol-explanation-source.test.ts
+@@ -17,7 +17,11 @@ import { stringify as stringifyYaml } from "yaml";
+ import { ProtocolFrontmatterSchema } from "../../../content-collections";
+ import type { ExplanatoryRelationship } from "../../episode-visuals/src/shared/relationship";
+ import { parseWithCurrentVisualsForTest } from "./helpers/current-visuals-fixture";
+-import { PanelDataSchema } from "../../comic-slides/src/schemas/index";
++import {
++  PanelDataSchema,
++  ProtocolDataSchema,
++} from "../../comic-slides/src/schemas/index";
++import { protocolForCarouselSchema } from "../../covers/src/protocolCarousel/schemas";
+ const retainedExamples = JSON.parse(
+   readFileSync(
+     new URL(
+@@ -161,80 +165,138 @@ describe("mobile evidence at the actual content generation boundary", () => {
+       ).success,
+     ).toBe(false);
+   });
+-  it("the real content-gen CLI preserves all18 mobile panels through the production collection", () => {
+-    const repo = fileURLToPath(new URL("../../../", import.meta.url));
+-    const temp = mkdtempSync(
+-      path.join(os.tmpdir(), "protocol-mobile-content-gen-"),
+-    );
+-    try {
+-      mkdirSync(path.join(temp, "content/protocols"), { recursive: true });
+-      symlinkSync(
+-        path.join(repo, "node_modules"),
+-        path.join(temp, "node_modules"),
+-        "dir",
+-      );
+-      writeFileSync(
+-        path.join(temp, "package.json"),
+-        JSON.stringify({ type: "module" }),
+-      );
+-      // Reuse the actual production collection, including its schema/transform.
+-      // No production source is copied into the code fixture or shared output.
+-      const config = path.join(temp, "content-collections.ts");
+-      writeFileSync(
+-        config,
+-        `import actual from ${JSON.stringify(path.join(repo, "content-collections.ts"))};\nexport default { content: actual.content.filter(c => c.name === "protocols") };\n`,
++  it.each([8, 10, 11])(
++    "the real content-gen CLI preserves every mobile panel in a %i-content-page source",
++    (count) => {
++      const repo = fileURLToPath(new URL("../../../", import.meta.url));
++      const temp = mkdtempSync(
++        path.join(os.tmpdir(), "protocol-mobile-content-gen-"),
+       );
+-      const input = source(examples[1].explanation, {
+-        evidencePresentation: "mobile",
+-      });
+-      const template = input.slides[0].panels[0];
+-      input.slides = Array.from({ length: 8 }, (_, index) => ({
+-        ...input.slides[0],
+-        id: index + 1,
+-        layout: index < 6 ? "split-h" : "stack-3",
+-        panels: Array.from({ length: index < 6 ? 2 : 3 }, () => ({
+-          ...template,
+-        })),
+-      }));
+-      const { content, ...frontmatter } = input;
+-      writeFileSync(
+-        path.join(temp, "content/protocols/mobile-fixture.md"),
+-        `---\n${stringifyYaml(frontmatter)}---\n${content}`,
+-      );
+-      const run = spawnSync(
+-        process.execPath,
+-        [
+-          path.join(
+-            repo,
+-            "node_modules/@content-collections/cli/dist/index.js",
+-          ),
+-          "build",
+-          "--config",
++      try {
++        mkdirSync(path.join(temp, "content/protocols"), { recursive: true });
++        symlinkSync(
++          path.join(repo, "node_modules"),
++          path.join(temp, "node_modules"),
++          "dir",
++        );
++        writeFileSync(
++          path.join(temp, "package.json"),
++          JSON.stringify({ type: "module" }),
++        );
++        // Reuse the actual production collection, including its schema/transform.
++        // No production source is copied into the code fixture or shared output.
++        const config = path.join(temp, "content-collections.ts");
++        writeFileSync(
+           config,
+-        ],
+-        { cwd: temp, encoding: "utf8", timeout: 15_000 },
+-      );
+-      if (run.error) throw run.error;
+-      expect(run.status, run.stdout + run.stderr).toBe(0);
+-      const generated = readFileSync(
+-        path.join(temp, ".content-collections/generated/allProtocols.js"),
+-        "utf8",
+-      );
+-      const documents = JSON.parse(
+-        generated
+-          .replace(/^\s*export default\s*/u, "")
+-          .trim()
+-          .replace(/;$/u, ""),
+-      ) as { slides: { panels: unknown[] }[] }[];
+-      const panels = documents[0].slides.flatMap((slide) => slide.panels);
+-      expect(panels).toHaveLength(18);
+-      for (const raw of panels) {
+-        const panel = PanelDataSchema.parse(raw);
+-        expect(panel.evidencePresentation).toBe("mobile");
+-        expect(panel.explanation).toEqual(examples[1].explanation);
++          `import actual from ${JSON.stringify(path.join(repo, "content-collections.ts"))};\nexport default { content: actual.content.filter(c => c.name === "protocols") };\n`,
++        );
++        const input = source(examples[1].explanation, {
++          evidencePresentation: "mobile",
++        });
++        const template = input.slides[0].panels[0];
++        input.slides = Array.from({ length: count }, (_, index) => ({
++          ...input.slides[0],
++          id: index + 1,
++          layout: index < 6 ? "split-h" : "stack-3",
++          panels: Array.from({ length: index < 6 ? 2 : 3 }, () => ({
++            ...template,
++          })),
++        }));
++        const { content, ...frontmatter } = input;
++        writeFileSync(
++          path.join(temp, "content/protocols/mobile-fixture.md"),
++          `---\n${stringifyYaml(frontmatter)}---\n${content}`,
++        );
++        const run = spawnSync(
++          process.execPath,
++          [
++            path.join(
++              repo,
++              "node_modules/@content-collections/cli/dist/index.js",
++            ),
++            "build",
++            "--config",
++            config,
++          ],
++          { cwd: temp, encoding: "utf8", timeout: 15_000 },
++        );
++        if (run.error) throw run.error;
++        expect(run.status, run.stdout + run.stderr).toBe(0);
++        const generated = readFileSync(
++          path.join(temp, ".content-collections/generated/allProtocols.js"),
++          "utf8",
++        );
++        const documents = JSON.parse(
++          generated
++            .replace(/^\s*export default\s*/u, "")
++            .trim()
++            .replace(/;$/u, ""),
++        ) as { slides: { panels: unknown[] }[] }[];
++        const panels = documents[0].slides.flatMap((slide) => slide.panels);
++        expect(documents[0].slides).toHaveLength(count);
++        expect(panels).toHaveLength(12 + (count - 6) * 3);
++        for (const raw of panels) {
++          const panel = PanelDataSchema.parse(raw);
++          expect(panel.evidencePresentation).toBe("mobile");
++          expect(panel.explanation).toEqual(examples[1].explanation);
++        }
++      } finally {
++        rmSync(temp, { recursive: true, force: true });
+       }
+-    } finally {
+-      rmSync(temp, { recursive: true, force: true });
++    },
++    20_000,
++  );
++});
++
++describe("eleven content pages at every native source boundary", () => {
++  it("preserves ordered pages 9/10/11 and source evidence across ingestion, native schema and carousel admission", () => {
++    const input = source(examples[1].explanation, {
++      evidencePresentation: "mobile",
++    });
++    input.slides = Array.from({ length: 11 }, (_, index) => ({
++      ...input.slides[0],
++      id: index + 1,
++    }));
++    const parsed = ProtocolFrontmatterSchema.parse(input);
++    if (parsed.format !== "legacy") throw new Error("Expected legacy source");
++    const native = ProtocolDataSchema.parse(parsed);
++    const admitted = protocolForCarouselSchema.parse(native);
++    expect(admitted.slides.map((slide) => slide.id)).toEqual([
++      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
++    ]);
++    expect(native.slides![10].panels[0].explanation).toEqual(
++      examples[1].explanation,
++    );
++    for (const schema of [
++      ProtocolFrontmatterSchema,
++      ProtocolDataSchema,
++      protocolForCarouselSchema,
++    ]) {
++      expect(
++        schema.safeParse({
++          ...input,
++          slides: [...input.slides, { ...input.slides[0], id: 12 }],
++        }).success,
++      ).toBe(false);
++      expect(
++        schema.safeParse({ ...input, slides: [{ ...input.slides[0], id: 12 }] })
++          .success,
++      ).toBe(false);
++      expect(
++        schema.safeParse({ ...input, slides: [{ ...input.slides[0], id: 0 }] })
++          .success,
++      ).toBe(false);
+     }
+-  }, 20_000);
++    expect(
++      ProtocolFrontmatterSchema.safeParse({
++        ...input,
++        slides: [
++          {
++            ...input.slides[0],
++            panels: [{ ...input.slides[0].panels[0], inventedPainter: true }],
++          },
++        ],
++      }).success,
++    ).toBe(false);
++  });
+ });
+diff --git a/packages/comic-slides/src/schemas/index.ts b/packages/comic-slides/src/schemas/index.ts
+index 1a08bdcb..d1d073fe 100644
+--- a/packages/comic-slides/src/schemas/index.ts
++++ b/packages/comic-slides/src/schemas/index.ts
+@@ -637,7 +637,7 @@ export type PanelData = z.infer<typeof PanelDataSchema>;
+ export const SlideDataSchema = z
+   .object({
+     /** 1-based slide index */
+-    id: z.number().int().min(1).max(8),
++    id: z.number().int().min(1).max(11),
+     /** Narrative arc position — drives default styling */
+     type: SlideTypeSchema,
+     /** Panel grid layout for this slide */
+@@ -731,7 +731,7 @@ export const ProtocolDataSchema = z.object({
+   /** The slides — present only for legacy slide-format protocols.
+    *  Moment-format protocols (content-collections.ts v3.2) omit this;
+    *  they are rendered by the episode pipeline, not Pipeline A. */
+-  slides: z.array(SlideDataSchema).min(1).max(8).optional(),
++  slides: z.array(SlideDataSchema).min(1).max(11).optional(),
+   /** Closing call-to-action */
+   cta: ProtocolCtaSchema,
+   /**
+diff --git a/packages/covers/src/protocolCarousel/schemas.ts b/packages/covers/src/protocolCarousel/schemas.ts
+index f5847772..dad84bde 100644
+--- a/packages/covers/src/protocolCarousel/schemas.ts
++++ b/packages/covers/src/protocolCarousel/schemas.ts
+@@ -6,7 +6,7 @@ import { z } from "zod";
+ 
+ const SlideForCarouselSchema = z
+   .object({
+-    id: z.number().int().min(1).max(8),
++    id: z.number().int().min(1).max(11),
+     type: z.string().min(1),
+     layout: z.string().min(1),
+     panels: z.array(z.unknown()).min(1).max(5),
+@@ -33,7 +33,7 @@ export const protocolForCarouselSchema = z
+         logo: z.string().min(1),
+       })
+       .optional(),
+-    slides: z.array(SlideForCarouselSchema).min(1).max(8),
++    slides: z.array(SlideForCarouselSchema).min(1).max(11),
+     // RULING-341 §3 — `text` was `.min(1)` (required-if-cta-present); now
+     // optional, matching `url`'s own optionality. The CTA BLOCK's own
+     // presence (not `text` specifically) is what gates whether the CTA

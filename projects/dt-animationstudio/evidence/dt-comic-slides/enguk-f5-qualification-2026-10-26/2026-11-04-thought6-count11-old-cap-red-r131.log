@@ -1,0 +1,110 @@
+
+ RUN  v2.1.9 /Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/dtcs-ten-count-only-20261104/packages/cli
+
+ ❯ tests/protocol-explanation-source.test.ts (15 tests | 2 failed) 1319ms
+   ✓ mobile evidence at the actual content generation boundary > the real content-gen CLI preserves every mobile panel in a 8-content-page source 915ms
+   × mobile evidence at the actual content generation boundary > the real content-gen CLI preserves every mobile panel in a 11-content-page source 199ms
+     → build started ...
+
+Validation failed on content/protocols/mobile-fixture.md:
+- slides,10,id: Too big: expected number to be <=10
+- slides: Too big: expected array to have <=10 items
+
+... finished build of 1 collection and 0 documents in 8ms
+Failed to build collections, exiting...
+: expected 1 to be +0 // Object.is equality
+   × eleven content pages at every native source boundary > preserves ordered pages 9/10/11 and source evidence across ingestion, native schema and carousel admission 1ms
+     → [
+  {
+    "origin": "number",
+    "code": "too_big",
+    "maximum": 10,
+    "inclusive": true,
+    "path": [
+      "slides",
+      10,
+      "id"
+    ],
+    "message": "Too big: expected number to be <=10"
+  },
+  {
+    "origin": "array",
+    "code": "too_big",
+    "maximum": 10,
+    "inclusive": true,
+    "path": [
+      "slides"
+    ],
+    "message": "Too big: expected array to have <=10 items"
+  }
+]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/protocol-explanation-source.test.ts > mobile evidence at the actual content generation boundary > the real content-gen CLI preserves every mobile panel in a 11-content-page source
+AssertionError: build started ...
+
+Validation failed on content/protocols/mobile-fixture.md:
+- slides,10,id: Too big: expected number to be <=10
+- slides: Too big: expected array to have <=10 items
+
+... finished build of 1 collection and 0 documents in 8ms
+Failed to build collections, exiting...
+: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ tests/protocol-explanation-source.test.ts:224:53
+    222|         );
+    223|         if (run.error) throw run.error;
+    224|         expect(run.status, run.stdout + run.stderr).toBe(0);
+       |                                                     ^
+    225|         const generated = readFileSync(
+    226|           path.join(temp, ".content-collections/generated/allProtocols…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/protocol-explanation-source.test.ts > eleven content pages at every native source boundary > preserves ordered pages 9/10/11 and source evidence across ingestion, native schema and carousel admission
+ZodError: [
+  {
+    "origin": "number",
+    "code": "too_big",
+    "maximum": 10,
+    "inclusive": true,
+    "path": [
+      "slides",
+      10,
+      "id"
+    ],
+    "message": "Too big: expected number to be <=10"
+  },
+  {
+    "origin": "array",
+    "code": "too_big",
+    "maximum": 10,
+    "inclusive": true,
+    "path": [
+      "slides"
+    ],
+    "message": "Too big: expected array to have <=10 items"
+  }
+]
+ ❯ tests/protocol-explanation-source.test.ts:260:46
+    258|       id: index + 1,
+    259|     }));
+    260|     const parsed = ProtocolFrontmatterSchema.parse(input);
+       |                                              ^
+    261|     if (parsed.format !== "legacy") throw new Error("Expected legacy s…
+    262|     const native = ProtocolDataSchema.parse(parsed);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 13 passed (15)
+   Start at  23:40:11
+   Duration  1.85s (transform 133ms, setup 0ms, collect 326ms, tests 1.32s, environment 0ms, prepare 51ms)
+
