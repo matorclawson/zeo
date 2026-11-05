@@ -1,0 +1,27 @@
+import {resolveCarouselBrand,resolveBrandBearingStrings} from '/Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/dtcs-thought-host-consumer-20261104/packages/covers/src/protocolCarousel/resolveBrand.ts';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import {spawnSync} from 'node:child_process';
+import {createRequire} from 'node:module';
+import assert from 'node:assert/strict';
+import {ProtocolFrontmatterSchema} from '/Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/dtcs-thought-host-consumer-20261104/content-collections.ts';
+import {ProtocolDataSchema} from '/Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/dtcs-thought-host-consumer-20261104/packages/comic-slides/src/schemas/index.ts';
+import {protocolForCarouselSchema} from '/Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/dtcs-thought-host-consumer-20261104/packages/covers/src/protocolCarousel/schemas.ts';
+const repo='/Volumes/AIPEMedia1/code/ducktyper-ai/dt-animationstudio/worktrees/dtcs-thought-host-consumer-20261104';const require=createRequire(path.join(repo,'package.json'));const {stringify}=require('yaml');
+const selected=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));const preparedText=fs.readFileSync(process.argv[3],'utf8');const closing=preparedText.indexOf('\n---\n',4);const input={...require('yaml').parse(preparedText.slice(4,closing)),content:preparedText.slice(closing+5)};assert.deepEqual(input.slides,selected.slides);
+const source=ProtocolFrontmatterSchema.parse(input);const admission=protocolForCarouselSchema.parse(source);const brand=resolveCarouselBrand('profrod');const strings=resolveBrandBearingStrings(brand.descriptor,admission.series,admission.cta?.text,admission.cta?.url);const branded={...source,series:strings.series,cta:source.cta?{...source.cta,text:strings.ctaText,url:strings.ctaUrl}:undefined};const native=ProtocolDataSchema.parse(branded);const carousel=protocolForCarouselSchema.parse(native);
+assert.equal(carousel.slides.length,11);assert.deepEqual(carousel.slides.map(s=>s.id),Array.from({length:11},(_,i)=>i+1));
+const voices=x=>x.slides.flatMap(s=>s.panels.flatMap(p=>(p.dialogue??[]).filter(d=>d.type!=='caption'&&d.type!=='narrator').map(d=>[d.character,d.text])));
+assert.deepEqual(voices(native),voices(input));assert.equal(voices(native).length,18);
+const temp=fs.mkdtempSync(path.join(os.tmpdir(),'dtcs-actual-eleven-content-'));
+try{fs.mkdirSync(path.join(temp,'content/protocols'),{recursive:true});fs.symlinkSync(path.join(repo,'node_modules'),path.join(temp,'node_modules'),'dir');fs.writeFileSync(path.join(temp,'package.json'),JSON.stringify({type:'module'}));const config=path.join(temp,'content-collections.ts');fs.writeFileSync(config,`import actual from ${JSON.stringify(path.join(repo,'content-collections.ts'))};
+export default {content:actual.content.filter(c=>c.name==='protocols')};
+`);
+const {content='',...frontmatter}=input;fs.writeFileSync(path.join(temp,'content/protocols/actual-thought-eleven.md'),`---
+${stringify(frontmatter)}---
+${content}`);
+const run=spawnSync(process.execPath,[path.join(repo,'node_modules/@content-collections/cli/dist/index.js'),'build','--config',config],{cwd:temp,encoding:'utf8',timeout:20000});process.stdout.write(run.stdout??'');process.stderr.write(run.stderr??'');if(run.error)throw run.error;assert.equal(run.status,0);
+const generated=fs.readFileSync(path.join(temp,'.content-collections/generated/allProtocols.js'),'utf8');const docs=JSON.parse(generated.replace(/^\s*export default\s*/u,'').trim().replace(/;$/u,''));assert.equal(docs.length,1);assert.equal(docs[0].slides.length,11);assert.deepEqual(voices(docs[0]),voices(input));const evidence=x=>x.slides.flatMap(s=>s.panels.flatMap(p=>(p.explanation?.evidence??[]).map(e=>[e.sourceId,e.quote,e.content,e.status])));assert.deepEqual(evidence(docs[0]),evidence(input));
+console.log(JSON.stringify({scope:'ACTUAL_FINAL_SOURCE_32DA_THREE_BOUNDARY_PARSE_AND_REAL_CONTENTGEN_NOT_FULL_GATE_OR_RASTER',result:'PASS',contentPages:11,panels:input.slides.reduce((n,s)=>n+s.panels.length,0),humanTurns:18,evidenceCustody:'EXACT',tempCleanedFinally:true}));
+}finally{fs.rmSync(temp,{recursive:true,force:true});}

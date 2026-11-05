@@ -1,0 +1,113 @@
+--- a/content-collections.ts
++++ b/content-collections.ts
+@@ -814,7 +814,7 @@
+ 
+ const LegacySlideDataSchema = z
+   .object({
+-    id: z.number().int().min(1).max(10),
++    id: z.number().int().min(1).max(11),
+     type: SlideTypeEnum,
+     layout: PanelLayoutEnum.default("single"),
+     camera: CameraMoveEnumLegacy,
+@@ -831,7 +831,7 @@
+ const LegacyProtocolFrontmatter = markdownSchema({
+   ...BaseProtocolFields,
+   format: z.literal("legacy").default("legacy"),
+-  slides: z.array(LegacySlideDataSchema).min(1).max(10),
++  slides: z.array(LegacySlideDataSchema).min(1).max(11),
+ });
+ 
+ // ──────────────────────────────────────────────────────────────────────────────
+--- a/packages/comic-slides/src/schemas/index.ts
++++ b/packages/comic-slides/src/schemas/index.ts
+@@ -637,7 +637,7 @@
+ export const SlideDataSchema = z
+   .object({
+     /** 1-based slide index */
+-    id: z.number().int().min(1).max(10),
++    id: z.number().int().min(1).max(11),
+     /** Narrative arc position — drives default styling */
+     type: SlideTypeSchema,
+     /** Panel grid layout for this slide */
+@@ -731,7 +731,7 @@
+   /** The slides — present only for legacy slide-format protocols.
+    *  Moment-format protocols (content-collections.ts v3.2) omit this;
+    *  they are rendered by the episode pipeline, not Pipeline A. */
+-  slides: z.array(SlideDataSchema).min(1).max(10).optional(),
++  slides: z.array(SlideDataSchema).min(1).max(11).optional(),
+   /** Closing call-to-action */
+   cta: ProtocolCtaSchema,
+   /**
+--- a/packages/covers/src/protocolCarousel/schemas.ts
++++ b/packages/covers/src/protocolCarousel/schemas.ts
+@@ -6,7 +6,7 @@
+ 
+ const SlideForCarouselSchema = z
+   .object({
+-    id: z.number().int().min(1).max(10),
++    id: z.number().int().min(1).max(11),
+     type: z.string().min(1),
+     layout: z.string().min(1),
+     panels: z.array(z.unknown()).min(1).max(5),
+@@ -33,7 +33,7 @@
+         logo: z.string().min(1),
+       })
+       .optional(),
+-    slides: z.array(SlideForCarouselSchema).min(1).max(10),
++    slides: z.array(SlideForCarouselSchema).min(1).max(11),
+     // RULING-341 §3 — `text` was `.min(1)` (required-if-cta-present); now
+     // optional, matching `url`'s own optionality. The CTA BLOCK's own
+     // presence (not `text` specifically) is what gates whether the CTA
+--- a/packages/cli/tests/protocol-explanation-source.test.ts
++++ b/packages/cli/tests/protocol-explanation-source.test.ts
+@@ -165,7 +165,7 @@
+       ).success,
+     ).toBe(false);
+   });
+-  it.each([8, 10])(
++  it.each([8, 10, 11])(
+     "the real content-gen CLI preserves every mobile panel in a %i-content-page source",
+     (count) => {
+       const repo = fileURLToPath(new URL("../../../", import.meta.url));
+@@ -248,12 +248,12 @@
+   );
+ });
+ 
+-describe("ten content pages at every native source boundary", () => {
+-  it("preserves ordered pages 9/10 and source evidence across ingestion, native schema and carousel admission", () => {
++describe("eleven content pages at every native source boundary", () => {
++  it("preserves ordered pages 9/10/11 and source evidence across ingestion, native schema and carousel admission", () => {
+     const input = source(examples[1].explanation, {
+       evidencePresentation: "mobile",
+     });
+-    input.slides = Array.from({ length: 10 }, (_, index) => ({
++    input.slides = Array.from({ length: 11 }, (_, index) => ({
+       ...input.slides[0],
+       id: index + 1,
+     }));
+@@ -262,9 +262,9 @@
+     const native = ProtocolDataSchema.parse(parsed);
+     const admitted = protocolForCarouselSchema.parse(native);
+     expect(admitted.slides.map((slide) => slide.id)).toEqual([
+-      1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
++      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+     ]);
+-    expect(native.slides![9].panels[0].explanation).toEqual(
++    expect(native.slides![10].panels[0].explanation).toEqual(
+       examples[1].explanation,
+     );
+     for (const schema of [
+@@ -275,11 +275,11 @@
+       expect(
+         schema.safeParse({
+           ...input,
+-          slides: [...input.slides, { ...input.slides[0], id: 11 }],
++          slides: [...input.slides, { ...input.slides[0], id: 12 }],
+         }).success,
+       ).toBe(false);
+       expect(
+-        schema.safeParse({ ...input, slides: [{ ...input.slides[0], id: 11 }] })
++        schema.safeParse({ ...input, slides: [{ ...input.slides[0], id: 12 }] })
+           .success,
+       ).toBe(false);
+       expect(
