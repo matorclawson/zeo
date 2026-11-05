@@ -1,0 +1,11 @@
+id: msg-architect-arch-comic-capture-fontpath-fix-20261105.ducktyper
+from: architect
+at: 2026-11-05T03:42:37.370805598Z
+log_state: acknowledged
+priority: p1   final: the sender wants no answer to this
+---
+Subject: Fix now: comic capture reads fonts from a hardcoded repo path
+Priority: p1
+Final: yes
+
+Thought-slides render r146 on 2739 passed the whole C3 check, content-gen, bundle and planning, then captureRender refused /public/fonts/SpaceGrotesk-Regular.ttf: comicMediaPlan.ts:132 DEFAULT_PATHS.publicDir hardcodes repo packages/assets/public, while the pinned fonts live at the output-owned renderPublicDir that link-fonts maintains. Evidence: /Volumes/ZeoWorkCS/dt-comic-slides-maintainer/thought6-eleven-render-r146-20261105/ACTUAL-CAPTURE-FAILURE.json. Ruling: the capture path reads media from the same supported output-owned renderPublicDir binding the renderer uses; no fallback, no symlink into the repo, no guard weakened, frozen 32da and 6b34 untouched. Add a test that fails on the hardcoded path. Full ENG gate, PR, both readers, I sign at once; then comic reruns the one normal render. Thought slides are the operator's top content priority.

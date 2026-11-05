@@ -1,0 +1,121 @@
+diff --git a/packages/image/src/renderer/comicMediaPlan.test.ts b/packages/image/src/renderer/comicMediaPlan.test.ts
+index f2bf273e..fdaf67a0 100644
+--- a/packages/image/src/renderer/comicMediaPlan.test.ts
++++ b/packages/image/src/renderer/comicMediaPlan.test.ts
+@@ -3,11 +3,13 @@ import {
+   mkdirSync,
+   mkdtempSync,
+   readFileSync,
++  renameSync,
+   rmSync,
+   writeFileSync,
+ } from "node:fs";
+ import { tmpdir } from "node:os";
+-import { dirname, join } from "node:path";
++import { dirname, join, resolve } from "node:path";
++import { renderPublicDir } from "@sa/render-cli";
+ import type { Browser, BrowserContext, Page } from "playwright";
+ import { afterEach, beforeEach, expect, it, vi } from "vitest";
+ import {
+@@ -16,7 +18,10 @@ import {
+   type InputRoute,
+ } from "./capturedInputs.js";
+ import { COMIC_MEDIA_CATALOG_SCHEMA } from "./comicMediaCatalog.js";
+-import { loadComicMediaSelection } from "./comicMediaPlan.js";
++import {
++  defaultComicMediaPaths,
++  loadComicMediaSelection,
++} from "./comicMediaPlan.js";
+ import { withRenderedPage } from "./playwrightRenderer.js";
+ 
+ const BUNDLE_FILE = "dist/cover-bundle.js";
+@@ -24,6 +29,7 @@ const CANDIDATE_SVG = "<svg>candidate</svg>";
+ const PIXEL_BYTES = "fixture-pixels";
+ const FONT_FILE = "public/fonts/Fixture.ttf";
+ const FONT_BYTES = "fixture-font";
++const FONT_URL = "/public/fonts/Fixture.ttf";
+ const MAIN_URL = "/cover-assets/main.svg";
+ const CANDIDATE_URL = "/cover-assets/other.svg";
+ const CANDIDATE_FILE = "dist/cover-assets/other.svg";
+@@ -410,7 +416,54 @@ it("reuses the same captured media and font bytes across pages in one selection"
+   plan.bindInto(view);
+   view.seal();
+   expect(view.response(DETAIL_URL).body.toString()).toBe(PIXEL_BYTES);
+-  expect(view.response("/public/fonts/Fixture.ttf").body.toString()).toBe(
+-    FONT_BYTES,
+-  );
++  expect(view.response(FONT_URL).body.toString()).toBe(FONT_BYTES);
+ });
++
++it.each(["valid", "missing", "tampered"])(
++  "captures pinned fonts from the output-owned public directory: %s",
++  async (condition) => {
++    const f = fixture();
++    const repoRoot = resolve(
++      dirname(defaultComicMediaPaths.catalogFile),
++      "../../..",
++    );
++    vi.stubEnv("SA_OUTPUT_ROOT", join(root, "output"));
++    try {
++      const publicDir = renderPublicDir(repoRoot);
++      mkdirSync(dirname(publicDir), { recursive: true });
++      renameSync(join(root, "public"), publicDir);
++      const font = join(publicDir, "fonts/Fixture.ttf");
++      if (condition === "missing") rmSync(font);
++      if (condition === "tampered") writeFileSync(font, "changed font");
++      const selection = await loadComicMediaSelection({
++        ...f.paths,
++        publicDir: defaultComicMediaPaths.publicDir,
++      });
++      // The selected paths must stay frozen when a later caller changes its output root.
++      vi.stubEnv("SA_OUTPUT_ROOT", join(root, "later-output"));
++      if (condition !== "valid") {
++        await expect(selection.plan(f.request)).rejects.toThrow(
++          condition === "missing"
++            ? /declared file is missing.*fallback is refused/s
++            : /captured bytes disagree with the selected catalog\/release pin/,
++        );
++        return;
++      }
++      const plan = await selection.plan(f.request);
++      const view = new CapturedInputView();
++      plan.bindInto(view);
++      view.seal();
++      expect(view.response(FONT_URL).body.toString()).toBe(FONT_BYTES);
++      expect(
++        view.manifest.find(
++          (input) => input.url === new URL(FONT_URL, RENDER_DOCUMENT_URL).href,
++        ),
++      ).toMatchObject({
++        logicalId: "font:Fixture",
++        sha256: sha(FONT_BYTES),
++      });
++    } finally {
++      vi.unstubAllEnvs();
++    }
++  },
++);
+diff --git a/packages/image/src/renderer/comicMediaPlan.ts b/packages/image/src/renderer/comicMediaPlan.ts
+index 7ded054c..a96041d5 100644
+--- a/packages/image/src/renderer/comicMediaPlan.ts
++++ b/packages/image/src/renderer/comicMediaPlan.ts
+@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
+ import { readFile } from "node:fs/promises";
+ import { dirname, join, resolve } from "node:path";
+ import { fileURLToPath } from "node:url";
++import { renderPublicDir } from "@sa/render-cli";
+ import {
+   type CapturedInputView,
+   RENDER_DOCUMENT_URL,
+@@ -129,7 +130,10 @@ export const defaultComicMediaPaths: ComicMediaSelectionPaths = {
+   assetLockFile: join(REPO_ROOT, "ducktyper-assets.lock.json"),
+   fontManifestFile: join(REPO_ROOT, "fonts.manifest"),
+   registryFile: join(REPO_ROOT, "content/fonts/registry.yaml"),
+-  publicDir: join(REPO_ROOT, "packages/assets/public"),
++  // Resolve at selection time, matching renderer capture; load snapshots it once.
++  get publicDir() {
++    return renderPublicDir(REPO_ROOT);
++  },
+   bundleDir: join(REPO_ROOT, "packages/image/dist"),
+ };
+ 
