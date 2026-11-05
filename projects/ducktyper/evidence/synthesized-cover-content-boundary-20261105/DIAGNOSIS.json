@@ -1,0 +1,149 @@
+{
+  "finding": "SYNTHESIZED-COVER-MIXED-EVIDENCE-SPEECH-01",
+  "severity": "MEDIUM",
+  "head": "2e42031048c2376c9ec18fac85656092fa4c8f40",
+  "tree": "2cdc68627fb3113e72fb2c61602ec78934388c3b",
+  "exactFailure": {
+    "slideIndex": 0,
+    "slideId": 0,
+    "panelIndex": 0,
+    "layout": "single",
+    "frame": {
+      "w": 1080,
+      "h": 1262,
+      "font": 45
+    },
+    "panel": {
+      "characters": [],
+      "background": {
+        "variant": "void"
+      },
+      "explanation": {
+        "sourceCommit": "8b21c799977f3ec41af4905dbe079c2799ec2044",
+        "relationshipIds": [
+          "thought-r120-page-1-1"
+        ],
+        "title": "The damaged question",
+        "caption": "The question is damaged.",
+        "layout": "sequence",
+        "nodes": [
+          {
+            "id": "evidence-1",
+            "label": "Original",
+            "kind": "prompt"
+          }
+        ],
+        "edges": [],
+        "contextIds": [
+          "evidence-1"
+        ],
+        "steps": [
+          {
+            "title": "Whole panel",
+            "caption": "The question is damaged.",
+            "focusIds": [
+              "evidence-1"
+            ],
+            "edgeIndexes": [],
+            "framing": "whole"
+          }
+        ],
+        "staticStep": 0,
+        "evidenceContextPresentation": "omit-redundant",
+        "evidence": [
+          {
+            "nodeId": "evidence-1",
+            "sourceId": "source-1",
+            "quote": "XQUX te gustX mks?",
+            "content": "XQUX te gustX mks?",
+            "status": "source-quotation",
+            "sourceQuotationLabel": "omit-redundant"
+          }
+        ]
+      },
+      "dialogue": [
+        {
+          "character": "narrator",
+          "text": "Lucy keeps the original",
+          "type": "narrator",
+          "contentRole": "mechanism",
+          "position": "top",
+          "tags": []
+        },
+        {
+          "character": "profrod",
+          "text": "The question is damaged.",
+          "contentRole": "utterance",
+          "type": "speech",
+          "position": "auto",
+          "tags": []
+        },
+        {
+          "character": "mator",
+          "text": "Let\u2019s read it.",
+          "contentRole": "utterance",
+          "type": "speech",
+          "position": "auto",
+          "tags": []
+        }
+      ]
+    }
+  },
+  "original_error": "Error: Explanatory subject conflicts with cast/speech/effect foreground; replan subject and text together",
+  "content_panels_reached": 0,
+  "subject_bounds": null,
+  "subject_bounds_reason": "Semantic guard throws before allocatePanelLabels/bounds/candidate allocation. No geometric overlap was measured.",
+  "cause": "synthesizeCoverSlide selects explanatoryCover for any opener.explanation; explanatoryCover sets characters=[] and clones all opener dialogue including human speech.",
+  "boundary": "Engine-generated S0; authored P1 evidence/speech/cast unchanged and valid mixed-evidence input. Editor reallocation not justified by this failure.",
+  "proposed_repair": "Choose explanatory cover only when opener is genuinely object-only (no cast, no sfx, only narrator/caption dialogue). Mixed cast/speech/evidence opener uses established character cover path with dialogue=[]; authored content untouched. Retain guard and pure explanatory-cover behavior.",
+  "validation_proposal": "Regression mixed-evidence opener, genuine object-only opener, existing ordinary character cover; fresh normal full ENG hook before PR. No additional producer or full-C3 probe during diagnosis.",
+  "execution": "First setup stopped before imports/planning due ambiguous trace needle; preserved setup-r1. Corrected trace ran maintained complete C3 planning once, stopped at original refusal; no pixels, source mutations, timeout change or bypass.",
+  "settled": {
+    "launcher_exit": 0,
+    "watchdog_exit": 0,
+    "slot_settled": true,
+    "receipt": {
+      "start": "2026-11-05T03:01:50Z",
+      "deadline": "2026-11-05T03:06:50Z",
+      "stop_at": "2026-11-05T03:06:10Z",
+      "limits": {
+        "rss_mib": 12288,
+        "log_bytes": 67108864,
+        "disk_mib": 8192,
+        "cache_growth_mib": 16384
+      },
+      "peak": {
+        "rss_mib": 385,
+        "log_bytes": 227,
+        "disk_mib": 0,
+        "cache_growth_mib": 0
+      },
+      "reason": "",
+      "gate_exit": 0,
+      "drain": "clean",
+      "cleanup": "tmp removed",
+      "archive": "written",
+      "final_exit": 0,
+      "past_deadline": false,
+      "end": "2026-11-05T03:01:54Z"
+    }
+  },
+  "receipt": {
+    "head": "2e42031048c2376c9ec18fac85656092fa4c8f40",
+    "tree": "2cdc68627fb3113e72fb2c61602ec78934388c3b",
+    "dirty_before": false,
+    "command": [
+      "node",
+      "--import",
+      "/Users/rodbot/zeo/seat-gates/ducktyper/ducktyper-studio17-mobile-ingestion-20261104/ducktyper-dt-animationstudio/node_modules/tsx/dist/loader.mjs",
+      "/Users/rodbot/zeo/seat-gates/.g/g.ObjetCOR/probe.mjs"
+    ],
+    "started": "2026-11-05T03:01:50.784054+00:00",
+    "scope": "BOUNDED_DIAG_NOT_FULL_NOT_RENDER_NO_SOURCE_EDIT",
+    "exit": 0,
+    "cleanup_exit": 0,
+    "finished": "2026-11-05T03:01:53.451855+00:00",
+    "dirty_after": false,
+    "log_sha256": "5d2d8270f71e69dd970d3fd8a1fdf2d5407fe206e2b76299fb4d26258d10e332"
+  }
+}

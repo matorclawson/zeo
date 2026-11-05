@@ -1,0 +1,3 @@
+# R143 synthesis diagnosis and cover-only repair
+
+DIAGNOSIS and REPAIR-PROPOSAL preserve the original first proposal (pure-object explanation retained). They are historical and superseded for implementation by direct primary ans_143c58eb96db4168 and amended Comic-primary ans_0199209d87e40f0e: ALL generated covers title/cast/lockup only, including object-only openers. Exact implemented candidate/source pins are SOURCE.json and candidate.diff; authored source32da remains unchanged. The paired SOW26 records final disposition and exact full qualification separately when terminal. Diagnostic result is original S0 semantic refusal only, not content-C3 PASS. setup-r1 failed before planning; diagnostic-r2 is the ONE executed C3 planning trace.

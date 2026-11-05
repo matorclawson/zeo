@@ -1,0 +1,175 @@
+diff --git a/packages/covers/src/protocolCarousel/render.rigPose.test.ts b/packages/covers/src/protocolCarousel/render.rigPose.test.ts
+index 22d61d72..4c7c1a44 100644
+--- a/packages/covers/src/protocolCarousel/render.rigPose.test.ts
++++ b/packages/covers/src/protocolCarousel/render.rigPose.test.ts
+@@ -407,7 +407,7 @@ describe("resolveRigHeadsForSlides: Mator's compartment cover follows the balloo
+   });
+ });
+ 
+-describe("explanatory cover material continuity", () => {
++describe("cover and authored content remain separate", () => {
+   const COVER_RELATIONSHIP_TITLE = "An actual relationship";
+   const relationship = {
+     id: 1,
+@@ -429,20 +429,22 @@ describe("explanatory cover material continuity", () => {
+     });
+     expect(cover.panels[0].characters).toEqual([]);
+   });
+-  it("retains the explanatory opener rather than replacing its subject with later cast", () => {
++  it("uses later actual cast without inheriting an object-only opener subject", () => {
+     const later = slide(2, { pose: "presenting", expression: "🤔" });
+     const cover = synthesizeCoverSlide({
+       title: COVER_RELATIONSHIP_TITLE,
+       characters: ["profrod"],
+       slides: [relationship, later],
+     });
+-    expect(cover.panels[0].characters).toEqual([]);
+-    expect(cover.panels[0].explanation).toEqual(
+-      relationship.panels[0] &&
+-        (relationship.panels[0] as { explanation: unknown }).explanation,
+-    );
+-    expect(cover.titleInPanel).toBe(true);
+-    expect(cover.panels[0].dialogue[0].text).toBe(COVER_RELATIONSHIP_TITLE);
++    expect(cover.panels[0].characters[0]).toMatchObject({
++      id: "profrod",
++      pose: "presenting",
++      expression: "🤔",
++    });
++    expect(cover.panels[0]).not.toHaveProperty("explanation");
++    expect(cover).not.toHaveProperty("titleInPanel");
++    expect(cover.displayTitle).toBe(COVER_RELATIONSHIP_TITLE);
++    expect(cover.panels[0].dialogue).toEqual([]);
+     expect(() =>
+       assertOneArtKindPerCharacter([
+         cover as unknown as Slides[number],
+@@ -451,7 +453,7 @@ describe("explanatory cover material continuity", () => {
+       ]),
+     ).not.toThrow();
+   });
+-  it("preserves every opener qualification and word without mutating its frozen input", () => {
++  it("leaves every opener qualification on its content page without mutation", () => {
+     const opener = {
+       ...relationship,
+       panels: [
+@@ -483,14 +485,42 @@ describe("explanatory cover material continuity", () => {
+       title: "The actual event order",
+       slides: [opener],
+     });
+-    expect(cover.panels[0].dialogue.map((line) => line.text)).toEqual([
+-      "The actual event order",
+-      "After the change.",
+-      "It does not prevent or undo the change.",
+-    ]);
++    expect(cover.displayTitle).toBe("The actual event order");
++    expect(cover.panels[0].dialogue).toEqual([]);
+     expect(JSON.stringify(opener)).toBe(before);
+-    expect(cover.panels[0].explanation).not.toBe(
+-      (opener.panels[0] as { explanation: unknown }).explanation,
+-    );
++    expect(cover.panels[0]).not.toHaveProperty("explanation");
++  });
++  it("keeps a mixed-evidence opener's speakers and relationships off its cover", () => {
++    const opener = slide(1, { pose: OPENER_POSE, expression: "🤔" });
++    const panel = opener.panels[0];
++    Object.assign(panel, {
++      explanation: {
++        title: "Original",
++        relationshipIds: ["source-relationship"],
++      },
++      dialogue: [
++        {
++          character: "profrod",
++          text: "Keep the source.",
++          type: "speech",
++          contentRole: "utterance",
++          position: "auto",
++          tags: [],
++        },
++      ],
++    });
++    const before = structuredClone(opener);
++    const cover = synthesizeCoverSlide({
++      title: "Read the original",
++      slides: [opener],
++    });
++    expect(cover.displayTitle).toBe("Read the original");
++    expect(cover.panels[0].characters[0]).toMatchObject({
++      id: "profrod",
++      pose: OPENER_POSE,
++    });
++    expect(cover.panels[0].dialogue).toEqual([]);
++    expect(cover.panels[0]).not.toHaveProperty("explanation");
++    expect(opener).toEqual(before);
+   });
+ });
+diff --git a/packages/covers/src/protocolCarousel/synthesizeCoverSlide.ts b/packages/covers/src/protocolCarousel/synthesizeCoverSlide.ts
+index 131fad68..460b3203 100644
+--- a/packages/covers/src/protocolCarousel/synthesizeCoverSlide.ts
++++ b/packages/covers/src/protocolCarousel/synthesizeCoverSlide.ts
+@@ -95,8 +95,6 @@ export interface SynthesizedCoverSlide {
+   readonly camera: "static";
+   readonly isCover: true;
+   readonly displayTitle: string;
+-  /** The relationship cover allocates its title with the subject's actual text. */
+-  readonly titleInPanel?: true;
+   readonly panels: ReadonlyArray<{
+     readonly characters: ReadonlyArray<{
+       readonly id: string;
+@@ -115,7 +113,6 @@ export interface SynthesizedCoverSlide {
+       readonly exit: "none";
+     }>;
+     readonly dialogue: readonly PanelData["dialogue"][number][];
+-    readonly explanation?: PanelData["explanation"];
+     readonly background: CoverBackground;
+   }>;
+ }
+@@ -365,7 +362,8 @@ export function synthesizeCoverSlide(
+ ): SynthesizedCoverSlide {
+   const opener = protocol.slides[0]?.panels[0] as PanelData | undefined;
+   const displayTitle = resolveDisplayTitle(protocol);
+-  if (opener?.explanation) return explanatoryCover(opener, displayTitle);
++  // S0 carries its title, cast and lockup; authored speech and explanation
++  // relationships remain on content pages, including mixed-evidence openers.
+   const characterId = pickCoverCharacterId(protocol);
+   const art = pickCoverArt(protocol, characterId);
+ 
+@@ -401,39 +399,3 @@ export function synthesizeCoverSlide(
+     ],
+   };
+ }
+-
+-/** Retain the frozen opener's subject and complete words, not narrator metadata.
+- * Title and qualifications use the shared foreground allocation; no overlay can
+- * obscure a node, connector or condition. No authoring occurs here. */
+-function explanatoryCover(
+-  opener: PanelData,
+-  displayTitle: string,
+-): SynthesizedCoverSlide {
+-  return {
+-    id: 0,
+-    type: "hook",
+-    layout: "single",
+-    camera: "static",
+-    isCover: true,
+-    displayTitle,
+-    titleInPanel: true,
+-    panels: [
+-      {
+-        characters: [],
+-        background: { variant: "void" },
+-        explanation: structuredClone(opener.explanation),
+-        dialogue: [
+-          {
+-            character: "narrator",
+-            text: displayTitle,
+-            type: "narrator",
+-            contentRole: "mechanism",
+-            position: "top",
+-            tags: [],
+-          },
+-          ...structuredClone(opener.dialogue ?? []),
+-        ],
+-      },
+-    ],
+-  };
+-}
