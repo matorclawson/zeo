@@ -1,0 +1,102 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-04T19:52:48.859Z",
+  "source": "9872f6d8132ccc3da7c5e27cca9794b0997d2cd2",
+  "disposition": "WHOLE_SOURCE_CHANGES_KEEP_PREPARED_NOT_LOADED",
+  "scope": "Complete plist/control/launcher/run/prepare/tests/tool/config packet, packaged notify/check application and durable notice semantics reviewed read-only; no load/observer/message tests executed.",
+  "findings": [
+    {
+      "id": "RASA9872-LAUNCHER-CONFIG-PIN-01",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "location": "launcher.py main()/verify()",
+      "problem": "Recurring launcher reads config.json with private-file custody checks and validates source/tool files against values from that same config, but never compares config bytes to reviewed configSHAe311e579. Only control.py checks that pin before activation/readback. After activation, config may be replaced with another private well-formed manifest/release/tool list and scheduled launcher accepts it, defeating the reviewed fixed-source/tool binding.",
+      "requested_fix": "Bind recurring invocation to exact reviewed config bytes using a pin rooted in fixed launcher/prepared code, verify before consuming mutable config fields, and retain atomic/custody limits. Do not merely compare values supplied by the config itself. Add regression changing otherwise well-formed config/release/pins and assert no Node child is spawned and UNKNOWN/nonzero is retained."
+    },
+    {
+      "id": "RASA9872-FAILURE-NOTICE-TOOL-CLOSURE-01",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "location": "launcher.py main() exception -> flush()/send_notice()",
+      "problem": "verify() checks all60 tools including separate zmsg dispatcher and Python entry. On a dispatcher/tool drift it raises; main catches then invokes send_notice(), which verifies only config[zmsg] entry hash. That entry shells the separately pinned dispatcher, so a changed dispatcher can still execute in the very fallback path meant to refuse tool drift.",
+      "requested_fix": "Before fallback or normal Runtime notice execution verify complete messaging executable/interpreter/dispatcher closure against trusted reviewed pins (or retain pending/local failure without executing that unverified chain). Keep exact outbox id/body durable. Regression: corrupt only dispatcher pin while entry still matches, then assert no messenger subprocess and pending event remains. Healthy messaging closure may still report unrelated source/Node drift."
+    }
+  ],
+  "positive_receiving": [
+    "All17packet SHAmanifest entries verified; current prepared config hash exactlye311e579; all45002source/dependency member pins and all60tool pins independently hashed read-only. ASTparsed helper sources, plistparsed. No candidate imports/tests/check/activate/undo executed.",
+    "Full plist has exact fixedProgramArguments, private paths, RunAtLoad and06/07Londonlocal slots; launcherUTCslot gating/timezone refusal handles winter/summer schedule. Both agreeing whole verdicts and separate Architectloadword remain required.",
+    "Source notify9872 pins canonicalmain once, validates Gitblob bytes/ledger/frontmatter, counts distinct futuredates and publicLibrary missedcompletedays, persists exact pending id/body before fixedseat delivery, positive acceptance only; source/auth/schema errors remain nonzero.",
+    "Launcher owned child/deadline/group checks, persisted active fencing, UTCcatchup and durable Runtime outbox read; retained12testsPASS includes ownedtimeout/TERMresistant/statefailure,13Nodefocused result ownerreported. Whole project publication gaps are not relabeled green.",
+    "Undo/readback source reviewed: label/receipt/target custody, no source/state deletion; no automatic lock reset. Prepared only; no activation effect."
+  ],
+  "limits": [
+    "No activation/load approval; both MEDIUM findings must be reread on exact amended full packet before wholeAGREE.",
+    "Current prepared files valid at review time do not close recurring drift paths.",
+    "OS/auth/messenger outage can leave durable pending/local diagnostics; not silently delivered. Full site build/merge/publication not granted."
+  ],
+  "read_only_verification": {
+    "packet_manifest_entries_verified": 17,
+    "current_config_sha256": "e311e5796f99b05f0622d6988901d63988d732837f07fc47e0f40aa671be88d5",
+    "source_dependency_members_hashed": 45002,
+    "tools_hashed": 60,
+    "plist_label": "ac.zeo.rasa.publication-check",
+    "calendar": [
+      {
+        "Hour": 6,
+        "Minute": 0
+      },
+      {
+        "Hour": 7,
+        "Minute": 0
+      }
+    ],
+    "checks": "Read-only data/hash/AST parsing only; no candidate import, execute, load, run, undo or notice."
+  },
+  "artifacts": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-rt/rasa-publication-runner-9872-preload-20261104/packet/ac.zeo.rasa.publication-check.plist",
+      "bytes": 1828,
+      "sha256": "4944d3b8ab874a275177de9d8a206bae0a60c3b846e8db0e181b42df97fb5d54"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-rt/rasa-publication-runner-9872-preload-20261104/packet/control.py",
+      "bytes": 5633,
+      "sha256": "e69e95bb3281a08395f070a773a142052371389c8575bc0a403bac8b388c206d"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-rt/rasa-publication-runner-9872-preload-20261104/packet/launcher.py",
+      "bytes": 13739,
+      "sha256": "a6dfbf64fc376d30ff9a5ed3f5132eda5c7c0efe6bc12c4396156d2ccdf2b7c9"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-rt/rasa-publication-runner-9872-preload-20261104/packet/run",
+      "bytes": 315,
+      "sha256": "7e5767bdd5f5c0ec10e228322210667da0ccaa89b77079517f6feda11cb7c8b5"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-rt/rasa-publication-runner-9872-preload-20261104/packet/prepare.py",
+      "bytes": 4506,
+      "sha256": "be886ee49977847672d6757bbcae9ebe8deea2c633385c30bdf3f75d37c3c90d"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-rt/rasa-publication-runner-9872-preload-20261104/packet/test_launcher.py",
+      "bytes": 7315,
+      "sha256": "01e8f3503d1a169af3f7af1d6c37ccb488cdc391568f7430244fb91030eacfb3"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-rt/rasa-publication-runner-9872-preload-20261104/packet/README.md",
+      "bytes": 9502,
+      "sha256": "8b6cc71067ed6a6cd2a4d91f0b447f489363afee7b8ecb7a242ad718af658387"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-rt/rasa-publication-runner-9872-preload-20261104/packet/TOOL-PINS.json",
+      "bytes": 8321,
+      "sha256": "36fe8972cbc95857e768332ef7f2d16505fb986d7659f97025aa07b17b845e87"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-rt/rasa-publication-runner-9872-preload-20261104/packet/SHA256.json",
+      "bytes": 3559,
+      "sha256": "52ebd092f7f9fa80fa2b99d56a3fe501c951d0db930499f31455b30674bcd6e2"
+    }
+  ]
+}
