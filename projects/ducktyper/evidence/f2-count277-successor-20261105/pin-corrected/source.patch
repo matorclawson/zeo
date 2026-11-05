@@ -1,0 +1,607 @@
+diff --git a/content/rigging/mobile-visibility.json b/content/rigging/mobile-visibility.json
+index 7c795b76..595f4961 100644
+--- a/content/rigging/mobile-visibility.json
++++ b/content/rigging/mobile-visibility.json
+@@ -13,23 +13,27 @@
+     "note": "css px: a full-width 1080 carousel slide in a 360 css px wide view is shown at one third, before margins; 320 is the stress case. Reference widths, not every phone. DPR changes raster sampling, not displayed size."
+   },
+   "reference": {
+-    "framePx": 211.91,
+-    "charSizePx": 155.816,
+-    "cameraScale": 1.36,
+-    "deck": "977-fixture-emoji-heads-slides",
+-    "slide": 4,
++    "framePx": 243.712,
++    "charSizePx": 243.712,
++    "cameraScale": 1,
++    "deck": "979-fixture-mator-mechanical-signs-slides",
++    "slide": 1,
+     "panel": 0,
+-    "character": "profrod",
+-    "pose": "presenting",
++    "character": "mator",
++    "pose": "rest",
+     "lane": "mid",
+-    "why": "the smallest framing any committed deck draws a rig figure at in a subject lane (mid or near), under both production brands and both carousel formats, as `dt rig-sign-visibility` plans every committed deck with the render's own planner (covers planProtocolCarousel); slide 4 is as delivered (the cover is 0). Its --check fails when this pin is stale.",
++    "why": "The smallest subject-lane (mid or near) framing among successfully planned committed decks under both production brands and both carousel formats, measured by dt rig-sign-visibility on F2 count277 successor. Fixture 977 now refuses the existing speaking face floor in all four brand/format cases and is a source-owner backlog, not coverage; historical reference 977 S4 was 211.91 px. No threshold or guard is changed.",
+     "far": {
+-      "framePx": 167.906,
+-      "deck": "977-fixture-emoji-heads-slides",
+-      "slide": 6,
++      "framePx": 275.366,
++      "charSizePx": 167.906,
++      "cameraScale": 1.64,
++      "deck": "976-circuit-breaker",
++      "slide": 7,
++      "panel": 0,
+       "character": "profrod",
+-      "pose": "relaxed",
+-      "why": "the far lane is staged depth, a figure drawn small behind the action (977 S6: Prof Rod far behind a speaking Mator); the face floor binds speakers only for the same reason (legibility.ts F2). Reported, not the reference: at it the whole head is about 22 css px."
++      "pose": "presenting-alt",
++      "lane": "far",
++      "why": "Measured smallest far-lane framing among successfully planned decks. The speaking face floor also binds far-lane speakers; independent lane minima have no guaranteed relative ordering. Historical 977 S6 167.906 px is preserved in the comparison evidence, not presented as current coverage."
+     }
+   },
+   "categories": {
+diff --git a/content/rigging/mobile-visibility.known.json b/content/rigging/mobile-visibility.known.json
+index 9874adda..3913dec0 100644
+--- a/content/rigging/mobile-visibility.known.json
++++ b/content/rigging/mobile-visibility.known.json
+@@ -2,99 +2,94 @@
+   "schemaVersion": "ducktyper-mobile-visibility-known/1",
+   "note": "The signs that fail the mobile-visibility rule today (content/rigging/mobile-visibility.json, PROVISIONAL), at the baseline view and the reference framing: a backlog for follow-up that may only shrink (signVisibility.test.ts fails on a new offender and on an entry that now passes). Each: its category, the measured verdict of its worst context, and that context. None of 🥳's signs is here (org#730, 2026-10-02).",
+   "offenders": {
+-    "profrod:confetti": "group: median piece 1.9 < 2.5 css px (no emoji on presenting-alt)",
+-    "profrod:dollar-eyes": "pair: smallest piece 8.01 < 9 css px (🤑 on relaxed)",
+-    "profrod:drool": "shape: silhouette 2.75 < 9 css px (🤤 on relaxed)",
+-    "profrod:exhale-puff": "shape: silhouette 6.02 < 9 css px (😮‍💨 on relaxed)",
+-    "profrod:grawlix": "group: extent 5.28 < 9 css px (🤬 on relaxed)",
+-    "profrod:halo": "shape: silhouette 3.36 < 9 css px (no emoji on relaxed)",
+-    "profrod:halo-rayed": "group: extent 7.46 < 9 css px; median piece 1.83 < 2.5 css px (no emoji on relaxed)",
+-    "profrod:head-burst": "group: median piece 1.13 < 2.5 css px (🤯 on presenting-alt)",
+-    "profrod:heart-eyes": "pair: smallest piece 6.87 < 9 css px (😍 on relaxed)",
+-    "profrod:horns": "pair: smallest piece 3.39 < 9 css px (😈 on relaxed)",
+-    "profrod:kiss-heart": "shape: silhouette 5.32 < 9 css px (😘 on relaxed)",
+-    "profrod:long-nose": "shape: silhouette 3.38 < 9 css px (🤥 on relaxed)",
+-    "profrod:party-hat": "shape: silhouette 8.15 < 9 css px (no emoji on relaxed)",
+-    "profrod:phew-puff": "shape: silhouette 3.12 < 9 css px (😥 on relaxed)",
+-    "profrod:plewd-temple": "shape: silhouette 5.28 < 9 css px (😥 on relaxed)",
+-    "profrod:plewds": "group: extent 6.64 < 9 css px (🥵 on relaxed)",
+-    "profrod:plewds-forehead": "group: extent 5.9 < 9 css px (😓 on relaxed)",
+-    "profrod:snot-bubble": "shape: silhouette 4.27 < 9 css px (😪 on relaxed)",
+-    "profrod:spiral-eyes": "pair: smallest piece 6.94 < 9 css px (😵‍💫 on relaxed)",
+-    "profrod:star-eyes": "pair: smallest piece 6.87 < 9 css px (🤩 on relaxed)",
+-    "profrod:steam": "group: extent 5.76 < 9 css px (no emoji on relaxed)",
+-    "profrod:sunglasses": "pair: smallest piece 7.19 < 9 css px (😎 on relaxed)",
+-    "profrod:tear": "shape: silhouette 4.13 < 9 css px (🥲 on relaxed)",
+-    "profrod:tears-of-joy": "group: extent 7.91 < 9 css px (😂 on relaxed)",
+-    "profrod:thermometer": "shape: silhouette 2.52 < 9 css px (🤒 on relaxed)",
+-    "profrod:vomit": "group: extent 5.43 < 9 css px; median piece 2.01 < 2.5 css px (🤮 on relaxed)",
+-    "profrod:zipper-mouth": "shape: silhouette 4.26 < 9 css px (🤐 on relaxed)",
+-    "profrod:zzz": "group: extent 7.03 < 9 css px (😴 on relaxed)",
+-    "mator:anger-mark": "shape: silhouette 0.72 < 9 css px (😠 on rest)",
+-    "mator:anger-marks": "group: median piece 2.1 < 2.5 css px (😡 on rest)",
+-    "mator:antenna": "shape: silhouette 2.03 < 9 css px (🤥 on rest)",
+-    "mator:chad-spray": "group: extent 4.61 < 9 css px; median piece 0.45 < 2.5 css px (🤮 on rest)",
+-    "mator:cloud-puffs": "group: median piece 2.14 < 2.5 css px (😶‍🌫️ on rest)",
+-    "mator:confetti": "group: median piece 1.26 < 2.5 css px (no emoji on rest)",
+-    "mator:cover-half-amber": "shape: silhouette 6.74 < 9 css px (no emoji on rest)",
+-    "mator:cover-half-mint": "shape: silhouette 6.74 < 9 css px (no emoji on rest)",
+-    "mator:cover-half-off": "shape: silhouette 6.27 < 9 css px (no emoji on rest)",
+-    "mator:cover-half-red": "shape: silhouette 6.74 < 9 css px (no emoji on rest)",
+-    "mator:cover-open-amber": "shape: silhouette 5.77 < 9 css px (no emoji on rest)",
+-    "mator:cover-open-mint": "shape: silhouette 5.77 < 9 css px (no emoji on rest)",
+-    "mator:cover-open-off": "shape: silhouette 4.47 < 9 css px (no emoji on rest)",
+-    "mator:cover-open-red": "shape: silhouette 5.77 < 9 css px (no emoji on rest)",
+-    "mator:cowboy-hat": "shape: silhouette 5.18 < 9 css px (🤠 on rest)",
+-    "mator:disguise-kit": "shape: silhouette 7.97 < 9 css px (🥸 on rest)",
+-    "mator:dome-dim": "shape: silhouette 4.18 < 9 css px (🤫 on rest)",
+-    "mator:dome-frost": "group: extent 4.83 < 9 css px; median piece 2.13 < 2.5 css px (🥶 on rest)",
+-    "mator:dome-glow": "shape: silhouette 4.55 < 9 css px (😃 on rest)",
+-    "mator:dome-glow-mint": "shape: silhouette 4.55 < 9 css px (🤗 on rest)",
+-    "mator:ellipsis": "group: extent 0.87 < 9 css px; median piece 0.87 < 2.5 css px (😑 on rest)",
+-    "mator:emanata": "group: median piece 2.24 < 2.5 css px (😨 on rest)",
+-    "mator:exclaim": "shape: silhouette 1.33 < 9 css px (😮 on rest)",
+-    "mator:filter-canister": "shape: silhouette 3.09 < 9 css px (😷 on rest)",
+-    "mator:gauge-cold": "shape: silhouette 3.01 < 9 css px (🫩 on rest)",
+-    "mator:gauge-hot": "shape: silhouette 3.01 < 9 css px (🤒 on rest)",
+-    "mator:gauge-pegged": "shape: silhouette 3.01 < 9 css px (🤣 on rest)",
+-    "mator:gear-turning": "group: extent 4.36 < 9 css px (🤔 on rest)",
+-    "mator:gloom": "group: extent 5.91 < 9 css px (😞 on rest)",
+-    "mator:grawlix-burst": "group: extent 5.23 < 9 css px; median piece 2.02 < 2.5 css px (🤬 on rest)",
+-    "mator:grille-burst": "group: extent 4.45 < 9 css px; median piece 2.04 < 2.5 css px (🤧 on rest)",
+-    "mator:grille-puff": "group: extent 3.98 < 9 css px; median piece 2.04 < 2.5 css px (😮‍💨 on rest)",
+-    "mator:halo-projector": "shape: silhouette 6.31 < 9 css px (no emoji on rest)",
+-    "mator:head-burst": "group: extent 4.65 < 9 css px; median piece 0.94 < 2.5 css px (🤯 on rest)",
+-    "mator:heart-springs": "group: extent 7.22 < 9 css px; median piece 0.98 < 2.5 css px (🥰 on rest)",
+-    "mator:heater-coils": "pair: smallest piece 3.96 < 9 css px (😊 on rest)",
+-    "mator:horn-prongs": "pair: smallest piece 3.16 < 9 css px (😈 on rest)",
+-    "mator:kiss-heart": "shape: silhouette 2.77 < 9 css px (😘 on rest)",
+-    "mator:kiss-puff": "shape: silhouette 2.2 < 9 css px (😙 on rest)",
+-    "mator:notes": "group: extent 2.39 < 9 css px; median piece 1.15 < 2.5 css px (😗 on rest)",
+-    "mator:oil-bead-temple": "shape: silhouette 2.43 < 9 css px (😬 on rest)",
+-    "mator:oil-beads": "group: extent 5.45 < 9 css px; median piece 2.36 < 2.5 css px (😅 on rest)",
+-    "mator:oil-beads-dome": "group: extent 3.93 < 9 css px; median piece 1.8 < 2.5 css px (😦 on rest)",
+-    "mator:patch-crown": "shape: silhouette 1.85 < 9 css px (🤕 on rest)",
+-    "mator:perforated-edge": "group: median piece 0.54 < 2.5 css px (🫥 on rest)",
+-    "mator:query": "shape: silhouette 1.99 < 9 css px (😕 on rest)",
+-    "mator:query-small": "shape: silhouette 1.49 < 9 css px (🫤 on rest)",
+-    "mator:receipt": "shape: silhouette 2.05 < 9 css px (🤑 on rest)",
+-    "mator:relief-hiss": "shape: silhouette 0.77 < 9 css px (😰 on rest)",
+-    "mator:roll-arc": "group: extent 5.25 < 9 css px (🙄 on rest)",
+-    "mator:sob-pulses": "group: median piece 1.72 < 2.5 css px (😭 on rest)",
+-    "mator:sparkle-one": "shape: silhouette 2.03 < 9 css px (😀 on rest)",
+-    "mator:sparkles": "group: extent 5.63 < 9 css px; median piece 1.38 < 2.5 css px (😁 on rest)",
+-    "mator:squeans": "group: extent 4.64 < 9 css px; median piece 1.7 < 2.5 css px (🥴 on rest)",
+-    "mator:steam-jets": "group: median piece 1.49 < 2.5 css px (🫫 on rest)",
+-    "mator:strain-ticks": "group: median piece 1.72 < 2.5 css px (😣 on rest)",
+-    "mator:tape-curl": "shape: silhouette 2.2 < 9 css px (😋 on rest)",
+-    "mator:tape-limp": "shape: silhouette 2.78 < 9 css px (🤤 on rest)",
+-    "mator:tape-long": "shape: silhouette 2.36 < 9 css px (🤪 on rest)",
+-    "mator:tape-out": "shape: silhouette 1.76 < 9 css px (😛 on rest)",
+-    "mator:tape-side": "shape: silhouette 2.06 < 9 css px (😜 on rest)",
+-    "mator:washer-drop": "shape: silhouette 3.3 < 9 css px (🥲 on rest)",
+-    "mator:washer-squirts": "group: extent 4.82 < 9 css px; median piece 1.53 < 2.5 css px (🤣 on rest)",
+-    "mator:washer-welling": "group: extent 4.34 < 9 css px; median piece 2.32 < 2.5 css px (🥹 on rest)",
+-    "mator:zzz": "group: extent 4.72 < 9 css px; median piece 2.06 < 2.5 css px (😴 on rest)",
+-    "mator:zzz-one": "shape: silhouette 2.47 < 9 css px (😪 on rest)"
++    "profrod:confetti": "group: median piece 2.18 < 2.5 css px (no emoji on presenting-alt)",
++    "profrod:drool": "shape: silhouette 3.68 < 9 css px (🤤 on relaxed)",
++    "profrod:exhale-puff": "shape: silhouette 6.93 < 9 css px (😮‍💨 on relaxed)",
++    "profrod:grawlix": "group: extent 6.08 < 9 css px (🤬 on relaxed)",
++    "profrod:halo": "shape: silhouette 3.86 < 9 css px (no emoji on relaxed)",
++    "profrod:halo-rayed": "group: extent 8.58 < 9 css px; median piece 2.1 < 2.5 css px (no emoji on relaxed)",
++    "profrod:head-burst": "group: median piece 1.3 < 2.5 css px (🤯 on presenting-alt)",
++    "profrod:heart-eyes": "pair: smallest piece 7.9 < 9 css px (😍 on relaxed)",
++    "profrod:horns": "pair: smallest piece 3.9 < 9 css px (😈 on relaxed)",
++    "profrod:kiss-heart": "shape: silhouette 6.11 < 9 css px (😘 on relaxed)",
++    "profrod:long-nose": "shape: silhouette 3.89 < 9 css px (🤥 on relaxed)",
++    "profrod:phew-puff": "shape: silhouette 3.59 < 9 css px (😥 on relaxed)",
++    "profrod:plewd-temple": "shape: silhouette 6.07 < 9 css px (😥 on relaxed)",
++    "profrod:plewds": "group: extent 7.64 < 9 css px (🥵 on relaxed)",
++    "profrod:plewds-forehead": "group: extent 6.78 < 9 css px (😓 on relaxed)",
++    "profrod:snot-bubble": "shape: silhouette 4.91 < 9 css px (😪 on relaxed)",
++    "profrod:spiral-eyes": "pair: smallest piece 7.98 < 9 css px (😵‍💫 on relaxed)",
++    "profrod:star-eyes": "pair: smallest piece 7.9 < 9 css px (🤩 on relaxed)",
++    "profrod:steam": "group: extent 6.63 < 9 css px (no emoji on relaxed)",
++    "profrod:sunglasses": "pair: smallest piece 8.27 < 9 css px (😎 on relaxed)",
++    "profrod:tear": "shape: silhouette 4.75 < 9 css px (🥲 on relaxed)",
++    "profrod:thermometer": "shape: silhouette 3.65 < 9 css px (🤒 on relaxed)",
++    "profrod:vomit": "group: extent 6.24 < 9 css px; median piece 2.31 < 2.5 css px (🤮 on relaxed)",
++    "profrod:zipper-mouth": "shape: silhouette 4.9 < 9 css px (🤐 on relaxed)",
++    "profrod:zzz": "group: extent 8.08 < 9 css px (😴 on relaxed)",
++    "mator:anger-mark": "shape: silhouette 0.83 < 9 css px (😠 on rest)",
++    "mator:anger-marks": "group: median piece 2.41 < 2.5 css px (😡 on rest)",
++    "mator:antenna": "shape: silhouette 2.33 < 9 css px (🤥 on rest)",
++    "mator:chad-spray": "group: extent 5.3 < 9 css px; median piece 0.52 < 2.5 css px (🤮 on rest)",
++    "mator:cloud-puffs": "group: median piece 2.46 < 2.5 css px (😶‍🌫️ on rest)",
++    "mator:confetti": "group: median piece 1.45 < 2.5 css px (no emoji on rest)",
++    "mator:cover-half-amber": "shape: silhouette 7.75 < 9 css px (no emoji on rest)",
++    "mator:cover-half-mint": "shape: silhouette 7.75 < 9 css px (no emoji on rest)",
++    "mator:cover-half-off": "shape: silhouette 7.21 < 9 css px (no emoji on rest)",
++    "mator:cover-half-red": "shape: silhouette 7.75 < 9 css px (no emoji on rest)",
++    "mator:cover-open-amber": "shape: silhouette 6.63 < 9 css px (no emoji on rest)",
++    "mator:cover-open-mint": "shape: silhouette 6.63 < 9 css px (no emoji on rest)",
++    "mator:cover-open-off": "shape: silhouette 5.14 < 9 css px (no emoji on rest)",
++    "mator:cover-open-red": "shape: silhouette 6.63 < 9 css px (no emoji on rest)",
++    "mator:cowboy-hat": "shape: silhouette 5.95 < 9 css px (🤠 on rest)",
++    "mator:dome-dim": "shape: silhouette 4.81 < 9 css px (🤫 on rest)",
++    "mator:dome-frost": "group: extent 5.56 < 9 css px; median piece 2.45 < 2.5 css px (🥶 on rest)",
++    "mator:dome-glow": "shape: silhouette 5.23 < 9 css px (😃 on rest)",
++    "mator:dome-glow-mint": "shape: silhouette 5.23 < 9 css px (🤗 on rest)",
++    "mator:ellipsis": "group: extent 1 < 9 css px; median piece 1 < 2.5 css px (😑 on rest)",
++    "mator:exclaim": "shape: silhouette 1.53 < 9 css px (😮 on rest)",
++    "mator:filter-canister": "shape: silhouette 3.55 < 9 css px (😷 on rest)",
++    "mator:gauge-cold": "shape: silhouette 3.46 < 9 css px (🫩 on rest)",
++    "mator:gauge-hot": "shape: silhouette 3.46 < 9 css px (🤒 on rest)",
++    "mator:gauge-pegged": "shape: silhouette 3.46 < 9 css px (🤣 on rest)",
++    "mator:gear-turning": "group: extent 5.01 < 9 css px (🤔 on rest)",
++    "mator:gloom": "group: extent 6.8 < 9 css px (😞 on rest)",
++    "mator:grawlix-burst": "group: extent 6.01 < 9 css px; median piece 2.32 < 2.5 css px (🤬 on rest)",
++    "mator:grille-burst": "group: extent 5.12 < 9 css px; median piece 2.35 < 2.5 css px (🤧 on rest)",
++    "mator:grille-puff": "group: extent 4.57 < 9 css px; median piece 2.35 < 2.5 css px (😮‍💨 on rest)",
++    "mator:halo-projector": "shape: silhouette 7.25 < 9 css px (no emoji on rest)",
++    "mator:head-burst": "group: extent 5.34 < 9 css px; median piece 1.08 < 2.5 css px (🤯 on rest)",
++    "mator:heart-springs": "group: extent 8.31 < 9 css px; median piece 1.13 < 2.5 css px (🥰 on rest)",
++    "mator:heater-coils": "pair: smallest piece 4.55 < 9 css px (😊 on rest)",
++    "mator:horn-prongs": "pair: smallest piece 3.43 < 9 css px (😈 on rest)",
++    "mator:kiss-heart": "shape: silhouette 3.18 < 9 css px (😘 on rest)",
++    "mator:kiss-puff": "shape: silhouette 2.53 < 9 css px (😙 on rest)",
++    "mator:notes": "group: extent 2.75 < 9 css px; median piece 1.33 < 2.5 css px (😗 on rest)",
++    "mator:oil-bead-temple": "shape: silhouette 2.79 < 9 css px (😬 on rest)",
++    "mator:oil-beads": "group: extent 5.68 < 9 css px; median piece 1.04 < 2.5 css px (😅 on rest)",
++    "mator:oil-beads-dome": "group: extent 4.51 < 9 css px; median piece 2.07 < 2.5 css px (😦 on rest)",
++    "mator:patch-crown": "shape: silhouette 2.13 < 9 css px (🤕 on rest)",
++    "mator:perforated-edge": "group: median piece 0.62 < 2.5 css px (🫥 on rest)",
++    "mator:query": "shape: silhouette 2.29 < 9 css px (😕 on rest)",
++    "mator:query-small": "shape: silhouette 1.72 < 9 css px (🫤 on rest)",
++    "mator:receipt": "shape: silhouette 2.36 < 9 css px (🤑 on rest)",
++    "mator:relief-hiss": "shape: silhouette 0.88 < 9 css px (😰 on rest)",
++    "mator:roll-arc": "group: extent 6.04 < 9 css px (🙄 on rest)",
++    "mator:sob-pulses": "group: median piece 1.97 < 2.5 css px (😭 on rest)",
++    "mator:sparkle-one": "shape: silhouette 2.34 < 9 css px (😀 on rest)",
++    "mator:sparkles": "group: extent 6.48 < 9 css px; median piece 1.59 < 2.5 css px (😁 on rest)",
++    "mator:squeans": "group: extent 5.34 < 9 css px; median piece 1.96 < 2.5 css px (🥴 on rest)",
++    "mator:steam-jets": "group: median piece 1.71 < 2.5 css px (🫫 on rest)",
++    "mator:strain-ticks": "group: median piece 1.97 < 2.5 css px (😣 on rest)",
++    "mator:tape-curl": "shape: silhouette 2.53 < 9 css px (😋 on rest)",
++    "mator:tape-limp": "shape: silhouette 3.2 < 9 css px (🤤 on rest)",
++    "mator:tape-long": "shape: silhouette 2.71 < 9 css px (🤪 on rest)",
++    "mator:tape-out": "shape: silhouette 2.02 < 9 css px (😛 on rest)",
++    "mator:tape-side": "shape: silhouette 2.36 < 9 css px (😜 on rest)",
++    "mator:washer-drop": "shape: silhouette 3.79 < 9 css px (🥲 on rest)",
++    "mator:washer-squirts": "group: extent 5.54 < 9 css px; median piece 1.75 < 2.5 css px (🤣 on rest)",
++    "mator:washer-welling": "group: extent 4.99 < 9 css px (🥹 on rest)",
++    "mator:zzz": "group: extent 5.43 < 9 css px; median piece 2.37 < 2.5 css px (😴 on rest)",
++    "mator:zzz-one": "shape: silhouette 2.84 < 9 css px (😪 on rest)"
+   }
+ }
+diff --git a/packages/cli/tests/native-evidence-reaction.test.ts b/packages/cli/tests/native-evidence-reaction.test.ts
+index 16edfcb7..0a4043a1 100644
+--- a/packages/cli/tests/native-evidence-reaction.test.ts
++++ b/packages/cli/tests/native-evidence-reaction.test.ts
+@@ -8,7 +8,10 @@ import {
+   nativeSpeechFontSize,
+   allocateExplanation,
+ } from "@sa/comic-slides/src/compositions/helpers/explanationAllocation";
+-import { R1_FLOOR_FONT_PX } from "@sa/comic-primitives/legibility";
++import {
++  R1_FLOOR_FONT_PX,
++  FACE_FLOOR_HEAD_PX,
++} from "@sa/comic-primitives/legibility";
+ import { resolve, DEFAULT_GROUND_PLANE } from "@sa/core/staging";
+ import { PANEL_GAP } from "@sa/comic-primitives/tokens";
+ import { describe, expect, it, vi } from "vitest";
+@@ -99,6 +102,78 @@ const panel = () =>
+   });
+ 
+ describe("native source evidence and reaction foreground", () => {
++  it.each(["profrod", "mator", "quackster"])(
++    "keeps fallback speaking faces readable: %s",
++    (id) => {
++      const value = PanelDataSchema.parse({
++        ...panel(),
++        characters: [
++          {
++            id,
++            variant: "default",
++            lane: "mid",
++            x: "centre",
++            size: "md",
++            entrance: "none",
++          },
++        ],
++        dialogue: [
++          {
++            character: id,
++            text: "What did she ask?",
++            type: "speech",
++            contentRole: "utterance",
++          },
++        ],
++        evidencePresentation: "mobile",
++      });
++      const before = JSON.stringify(value);
++      const frame = { w: 537, h: 1262 };
++      const measured = loadAnchors(id, "default");
++      const place = () =>
++        computePlacements(
++          value,
++          frame.w,
++          frame.h,
++          "4x5",
++          31,
++          { [id + "/default"]: measured },
++          typeSpec,
++        );
++      if (id === "quackster") {
++        // This narrow frame has no legal existing speech camera. The old
++        // fallback silently returned an undersized face instead of refusing.
++        expect(place).toThrow(/existing lettering and face floors/);
++        expect(JSON.stringify(value)).toBe(before);
++        return;
++      }
++      const placed = place();
++      const actor = placed.resolvedSpeakerPlacements.find(
++        (entry) => entry.characterId === id,
++      )!;
++      const actual = resolve(
++        { lane: actor.lane, x: actor.x },
++        measured,
++        DEFAULT_GROUND_PLANE,
++        frame,
++        actor.scale,
++      );
++      const camera = placed.camera ?? { s: 1, dy: 0 };
++      expect(actual.head.h * camera.s).toBeGreaterThanOrEqual(
++        FACE_FLOOR_HEAD_PX - 1e-6,
++      );
++      expect(actual.head.y * camera.s + camera.dy).toBeGreaterThanOrEqual(
++        -1e-6,
++      );
++      expect(
++        (actual.head.y + actual.head.h) * camera.s + camera.dy,
++      ).toBeLessThanOrEqual(frame.h + 1e-6);
++      expect(JSON.stringify(value)).toBe(before);
++      expect(nativeEvidenceFontSize(value, 31)).toBe(48);
++      expect(nativeSpeechFontSize(value, 31)).toBe(R1_FLOOR_FONT_PX);
++    },
++  );
++
+   it("selects an explicit mobile evidence profile without changing standard or human roles", () => {
+     const standard = panel();
+     const mobile = PanelDataSchema.parse({
+@@ -140,7 +215,7 @@ describe("native source evidence and reaction foreground", () => {
+     expect(nativeSpeechFontSize(value, 31)).toBe(R1_FLOOR_FONT_PX);
+   });
+ 
+-  it("keeps the complete painted mobile reaction in an adequate frame", () => {
++  it("keeps a readable mobile speaking head and shoulders in an adequate frame", () => {
+     const value = PanelDataSchema.parse({
+       ...panel(),
+       evidencePresentation: "mobile",
+@@ -169,12 +244,17 @@ describe("native source evidence and reaction foreground", () => {
+       actor.scale,
+     );
+     const camera = placed.camera ?? { s: 1, dy: 0 };
++    expect(actual.head.h * camera.s).toBeGreaterThanOrEqual(
++      FACE_FLOOR_HEAD_PX - 1e-6,
++    );
++    expect(actual.head.y * camera.s + camera.dy).toBeGreaterThanOrEqual(-1e-6);
++    const shoulder =
++      actual.tight.y +
++      ((anchors.shoulder!.y - anchors.tight.y) * actual.tight.h) /
++        anchors.tight.h;
+     expect(
+-      (actual.tight.y + actual.tight.h + 24) * camera.s + camera.dy,
++      Math.max(shoulder, actual.head.y + actual.head.h) * camera.s + camera.dy,
+     ).toBeLessThanOrEqual(frame.h + 1e-6);
+-    expect((actual.tight.y - 24) * camera.s + camera.dy).toBeGreaterThanOrEqual(
+-      -1e-6,
+-    );
+     expect(nativeEvidenceFontSize(value, 31)).toBe(48);
+     expect(nativeSpeechFontSize(value, 31)).toBe(R1_FLOOR_FONT_PX);
+     expect(JSON.stringify(value)).toBe(before);
+diff --git a/packages/comic-primitives/src/rigPose/signVisibility.test.ts b/packages/comic-primitives/src/rigPose/signVisibility.test.ts
+index ded56084..b4ebb31d 100644
+--- a/packages/comic-primitives/src/rigPose/signVisibility.test.ts
++++ b/packages/comic-primitives/src/rigPose/signVisibility.test.ts
+@@ -171,13 +171,16 @@ describe("the spec (content/rigging/mobile-visibility.json)", () => {
+       expect(e.cssPx.judgedExtent).toBeGreaterThanOrEqual(group.extentMinCssPx);
+   });
+ 
+-  it("the reference is a subject-lane framing of a committed deck, the far lane reported beside it", () => {
++  it("the reference is a subject-lane framing, with the far lane measured independently", () => {
+     expect(spec.reference.lane).not.toBe("far");
+     expect(spec.reference.framePx).toBeCloseTo(
+       spec.reference.charSizePx * spec.reference.cameraScale,
+       1,
+     );
+-    expect(spec.reference.far!.framePx).toBeLessThan(spec.reference.framePx);
++    // Speakers in a far lane still obey F2; independent lane minima need
++    // not be ordered by size. The census reports each actual framing.
++    expect(Number.isFinite(spec.reference.far!.framePx)).toBe(true);
++    expect(spec.reference.far!.framePx).toBeGreaterThan(0);
+   });
+ });
+ 
+@@ -212,7 +215,11 @@ describe("the cast at the reference framing", () => {
+     );
+   });
+ 
+-  it("the hats a phone could not read are the old ones: Prof Rod's approved hat stays registered, in the backlog, and 🥳 no longer draws it", () => {
+-    expect(known["profrod:party-hat"]).toMatch(/silhouette/);
++  it("Prof Rod's old approved hat remains registered, now passes the baseline, and still fails stress", () => {
++    const hat = verdicts.find((v) => v.key === "profrod:party-hat")!;
++    expect(hat).toBeDefined();
++    expect(hat.pass).toBe(true);
++    expect(hat.stressPass).toBe(false);
++    expect(known[hat.key]).toBeUndefined();
+   });
+ });
+diff --git a/packages/comic-slides/src/compositions/helpers/comicChatBridge.ts b/packages/comic-slides/src/compositions/helpers/comicChatBridge.ts
+index 3c6da17d..7cc8f65f 100644
+--- a/packages/comic-slides/src/compositions/helpers/comicChatBridge.ts
++++ b/packages/comic-slides/src/compositions/helpers/comicChatBridge.ts
+@@ -252,7 +252,9 @@ function worldCharacters(
+       head: r.head,
+       tight: paintedBox(r.tight, r.screenX),
+       feetY: r.feetY,
+-      ...(panel.explanation?.evidence && panel.evidencePresentation === "mobile"
++      ...(panel.explanation?.evidence &&
++      panel.evidencePresentation === "mobile" &&
++      !speakerIds.has(c.id)
+         ? {
+             fullFigureBottomY: r.tight.y + r.tight.h + STICKER_PAINT_MARGIN_PX,
+           }
+diff --git a/packages/comic-slides/src/compositions/helpers/panelPlacements.ts b/packages/comic-slides/src/compositions/helpers/panelPlacements.ts
+index 239b1171..39b38007 100644
+--- a/packages/comic-slides/src/compositions/helpers/panelPlacements.ts
++++ b/packages/comic-slides/src/compositions/helpers/panelPlacements.ts
+@@ -1,3 +1,4 @@
++import { FACE_FLOOR_HEAD_PX } from "@sa/comic-primitives/legibility";
+ import { LayoutError } from "@sa/comic-primitives/layout/solver";
+ // The panel's balloon placements, computed exactly as the render draws them:
+ // the Comic Chat construction where the camera frames the panel, the C1
+@@ -77,6 +78,56 @@ export interface ComputedPlacements {
+   chatRefusal?: ComicChatRefusal;
+ }
+ 
++class SpeakerFrameError extends Error {}
++
++/** The camera and a fallback must meet the same projected speaking-face floor.
++ * Reaction-only figures keep their separate existing framing protection. */
++function speakingFiguresFit(
++  panel: PanelData,
++  frame: { w: number; h: number },
++  anchors: AnchorsByKey,
++  result: ComputedPlacements,
++): boolean {
++  const speakers = new Set(
++    panel.dialogue
++      .filter((line) => line.type !== "caption" && line.type !== "narrator")
++      .map((line) => line.character),
++  );
++  const camera = result.camera ?? { s: 1, dy: 0 };
++  return panel.characters
++    .filter((ref) => speakers.has(ref.id))
++    .every((ref) => {
++      const anchor = anchors[anchorsKeyFor(ref)];
++      if (!anchor) return false;
++      const placed = result.resolvedSpeakerPlacements.find(
++        (entry) => entry.characterId === ref.id,
++      );
++      const r = resolve(
++        { lane: placed?.lane ?? ref.lane, x: placed?.x ?? ref.x },
++        anchor,
++        DEFAULT_GROUND_PLANE,
++        frame,
++        placed?.scale ?? ref.size,
++      );
++      const left = frame.w / 2 + (r.head.x - frame.w / 2) * camera.s;
++      const top = r.head.y * camera.s + camera.dy;
++      const shoulder = anchor.shoulder
++        ? r.tight.y +
++          ((anchor.shoulder.y - anchor.tight.y) * r.tight.h) / anchor.tight.h
++        : r.head.y + r.head.h;
++      const bottom =
++        Math.max(shoulder, r.head.y + r.head.h) * camera.s + camera.dy;
++      return (
++        [left, top, bottom, r.head.h * camera.s].every(Number.isFinite) &&
++        r.head.h * camera.s >= FACE_FLOOR_HEAD_PX - 1e-6 &&
++        left >= -1e-6 &&
++        left + r.head.w * camera.s <= frame.w + 1e-6 &&
++        top >= -1e-6 &&
++        bottom <= frame.h + 1e-6
++      );
++    });
++}
++
+ function computeForegroundPlacements(
+   panel: PanelData,
+   effectivePanelW: number,
+@@ -129,6 +180,45 @@ function computeForegroundPlacements(
+       camera: chat.camera,
+     };
+   const chatRefusal = chat.reason;
++  const frameFallback = (fallback: ComputedPlacements): ComputedPlacements => {
++    const frame = { w: effectivePanelW, h: effectivePanelH };
++    if (speakingFiguresFit(panel, frame, anchorsByKey, fallback))
++      return fallback;
++    // Feed the C1 solver's real placements back into the existing speech camera;
++    // never magnify already-placed balloons or invent a second projection path.
++    const resolvedPanel = {
++      ...panel,
++      characters: panel.characters.map((ref) => {
++        const placed = fallback.resolvedSpeakerPlacements.find(
++          (entry) => entry.characterId === ref.id,
++        );
++        return placed
++          ? { ...ref, lane: placed.lane, x: placed.x, size: placed.scale }
++          : ref;
++      }),
++    };
++    const framed = trySolveComicChatPanel(
++      resolvedPanel,
++      effectivePanelW,
++      effectivePanelH,
++      fontSize,
++      anchorsByKey,
++      { ctaLockupBand, typeSpec, foregroundReservations },
++    );
++    if (framed.ok) {
++      const result = {
++        ...fallback,
++        placements: framed.placements,
++        resolvedSpeakerPlacements: framed.resolvedPlacements,
++        camera: framed.camera,
++        sfxTextPlacement: null,
++      };
++      if (speakingFiguresFit(panel, frame, anchorsByKey, result)) return result;
++    }
++    throw new SpeakerFrameError(
++      "Speaking figures cannot meet the existing face/head-and-shoulders floor; reallocate this panel without shrinking text",
++    );
++  };
+ 
+   const solved = trySolveSingleSpeakerPanel(
+     panel,
+@@ -149,7 +239,7 @@ function computeForegroundPlacements(
+       ? (trySolveEffectTextPlacement(panel.sfxText, fontSize, solved, typeSpec)
+           ?.rect ?? null)
+       : null;
+-    return {
++    return frameFallback({
+       placements,
+       allCharRects,
+       resolvedSpeakerPlacements: [
+@@ -162,7 +252,7 @@ function computeForegroundPlacements(
+       ],
+       sfxTextPlacement,
+       chatRefusal,
+-    };
++    });
+   }
+ 
+   // RULING-337 §1 — the multi-speaker dispatch (2+ characters, 1+ speaking
+@@ -180,7 +270,7 @@ function computeForegroundPlacements(
+     foregroundReservations,
+   );
+   if (multi) {
+-    return {
++    return frameFallback({
+       placements: multi.placements,
+       allCharRects,
+       resolvedSpeakerPlacements: multi.resolvedPlacements,
+@@ -192,7 +282,7 @@ function computeForegroundPlacements(
+       // schema — PanelDataSchema's sfxText is panel-level).
+       sfxTextPlacement: null,
+       chatRefusal,
+-    };
++    });
+   }
+ 
+   // Neither solver matched. Two real shapes reach here:
+@@ -231,9 +321,8 @@ function computeForegroundPlacements(
+   };
+ }
+ 
+-/** A fallback solve must preserve the same complete reaction as the camera.
+- * Use the actual anchor envelope and existing sticker-paint budget, never
+- * reduce a face/text floor to publish a clipped result. */
++/** Mobile speech uses the existing head-and-shoulders camera contract.
++ * Non-speaking figures retain their complete anchor/sticker envelope. */
+ function completeNativeFiguresFit(
+   panel: PanelData,
+   frame: { w: number; h: number },
+@@ -242,8 +331,17 @@ function completeNativeFiguresFit(
+ ): boolean {
+   if (!panel.explanation?.evidence || panel.evidencePresentation !== "mobile")
+     return true;
++  if (!speakingFiguresFit(panel, frame, anchors, result)) return false;
++  const speakers = new Set(
++    panel.dialogue
++      .filter((line) => line.type !== "caption" && line.type !== "narrator")
++      .map((line) => line.character),
++  );
+   const camera = result.camera ?? { s: 1, dy: 0 };
+   return panel.characters.every((ref) => {
++    // A speaking shot intentionally frames head and shoulders. Keeping the
++    // complete body here would force the fallback to shrink the face instead.
++    if (speakers.has(ref.id)) return true;
+     const anchor = anchors[anchorsKeyFor(ref)];
+     if (!anchor) return false;
+     const placed = result.resolvedSpeakerPlacements.find(
+@@ -350,7 +448,11 @@ export function computePlacements(
+       });
+       if (!coversEvidence) return { ...result, explanationBounds: bounds };
+     } catch (error) {
+-      if (!(error instanceof LayoutError)) throw error;
++      if (
++        !(error instanceof LayoutError) &&
++        !(error instanceof SpeakerFrameError)
++      )
++        throw error;
+     }
+   }
+   throw new Error(
