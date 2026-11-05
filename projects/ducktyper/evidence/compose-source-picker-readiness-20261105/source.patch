@@ -1,0 +1,30 @@
+diff --git a/apps/studio-web/scripts/compose-fixture-smoke.mjs b/apps/studio-web/scripts/compose-fixture-smoke.mjs
+index f62a87eb..d8ffd5d3 100644
+--- a/apps/studio-web/scripts/compose-fixture-smoke.mjs
++++ b/apps/studio-web/scripts/compose-fixture-smoke.mjs
+@@ -217,6 +217,12 @@ async function waitForComposeReady(
+     docs.accounted = docs.loaded;
+   }
+   docs.readyOrigin = result.origin;
++  // Stage readiness does not cover the async inspector vocabulary. Every
++  // caller reads the same catalog-backed controls after this shared boundary.
++  // Catalog errors still leave them disabled for the existing assertions.
++  await page
++    .getByRole("status", { name: "Loading scene catalog" })
++    .waitFor({ state: "hidden" });
+ }
+ 
+ /** A message if the document changed since it last reported ready, else null. */
+@@ -699,12 +705,6 @@ async function checkCanonicalMatrix({ browser, base }) {
+           .getByRole("heading", { name: "Compose", exact: true })
+           .waitFor();
+         await page.getByRole("tab", { name: fixture.tab, exact: true }).click();
+-        // Stage readiness covers the routed layout, not the asynchronous
+-        // inspector vocabulary. Its disabled select has no options until
+-        // this existing loading state clears; reading it earlier sees "".
+-        await page
+-          .getByRole("status", { name: "Loading scene catalog" })
+-          .waitFor({ state: "hidden" });
+         await fixture.verify(page);
+         await expectStagePainted(page, label);
+         const screenshot = await page
