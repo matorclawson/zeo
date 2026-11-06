@@ -46,3 +46,7 @@ Safe Go-cache removal is UNKNOWN from this evidence. Architect/operator or the e
 | Full cleanup | Inventory and preservation advanced | Existing primary report | Patch equivalence, remaining ENG ownership, PR disposition and authorised deletion | zeo-rt / owners |
 
 No background job or timed wake is registered. Resume the existing cleanup work item through the restored own mailbox; no duplicate assignments or progress-mail loops. Send one p1 CLEANUP zeo-rt after updating the primary report, combining counts/path, the required identity audit and ENG finding. No claim of final cleanup, integrated deployment or reclaimed space is made.
+
+## Publication qualification
+
+The existing AIPEMedia1 records checkout refused publication because its Git filter/sparse/partial-clone configuration is not admitted. No setting, hook, identity or credential was overridden. The main-based record commit was transferred by normal local Git fetch to the already-existing fully admitted Runtime records checkout, for reconciliation publication only. No new clone/worktree or archive was created, no other-seat files were committed, and active code placement remains AIPEMedia1. The full checkout runs the unchanged governance hook; this is not a qualification or hook waiver.
