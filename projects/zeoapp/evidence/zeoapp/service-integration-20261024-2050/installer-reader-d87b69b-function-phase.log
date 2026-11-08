@@ -1,0 +1,44 @@
+HEAD d87b69b20c0ddc2db7cb5d864b6c1083d9f8359f
+DIRTY 0
+HOST eng-uk-0006 ACCOUNT zeobuild
+REMOTE_RUNNER_PID 96362
+SCOPE own-lane function/template fixtures; no actual installer/service/proxy/account effects; no Scheduler job
+COMMAND ["bash", "tests/private-web-install-v1.sh", "--template-only", "/usr/bin/python3"]
+OWNED_CHILD_PID 96372
+PASS: fixed plist, schema compatibility and 11 assertion-killed template controls
+NOT_RUN: installer/policy rendering, host UID/mode/digest checks, transaction/replay/rollback
+NOT_RUN: launchd, service health, Serve/HTTPS, registration and real-user acceptance
+
+COMMAND_EXIT 0
+COMMAND ["bash", "tests/private-web-install-v1.sh", "--hunk-only", "/usr/bin/python3"]
+OWNED_CHILD_PID 96377
+test_closed_and_typed_manifest_refusals (__main__.HunkTests) ... ok
+test_concurrent_equal_original_has_one_preparer (__main__.HunkTests) ... ok
+test_corrupt_or_linked_original_is_unknown_never_replaced (__main__.HunkTests) ... ok
+test_direct_entry_refuses_without_effects (__main__.HunkTests) ... ok
+test_duplicate_preparer_negative_control_is_killed (__main__.HunkTests) ... ok
+test_every_selected_binding_is_compared (__main__.HunkTests) ... ok
+test_fsync_failure_does_not_return_new_preparer_twice (__main__.HunkTests) ... ok
+test_interrupted_completion_stays_unknown_and_store_is_preserved (__main__.HunkTests) ... ok
+test_journal_mode_limit_and_busy_lock_refuse (__main__.HunkTests) ... ok
+test_original_recovers_across_reopen_and_cannot_change (__main__.HunkTests) ... ok
+test_policy_bypass_negative_control_is_killed (__main__.HunkTests) ... ok
+test_policy_duplicate_keys_modes_and_symlinks_refuse (__main__.HunkTests) ... ok
+test_protected_policy_and_valid_manifest (__main__.HunkTests) ... ok
+test_root_bounded_input_and_independent_policy_composition (__main__.HunkTests) ... ok
+test_root_input_refusals_preserve_original_without_new_intent (__main__.HunkTests) ... ok
+test_root_oversize_refuses_before_parser_even_after_stat_race (__main__.HunkTests) ... ok
+test_root_reader_refuses_links_fifo_and_nonregular_without_parse (__main__.HunkTests) ... ok
+test_root_unknown_or_empty_exclusions_refuse_before_policy_io (__main__.HunkTests) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.079s
+
+OK
+NOT_RUN: Root actuator/dispatcher, installed account/path/digests, launchd/Serve/HTTPS and live acceptance
+
+COMMAND_EXIT 0
+FUNCTION_FIXTURE_ELAPSED_SECONDS 1.189524
+FUNCTION_FIXTURE_MAXRSS_CHILD_BYTES 117293056 OBSERVED_NOT_HARD_MEMORY_ENFORCEMENT
+FUNCTION_FIXTURE_CLEANUP_EMPTY_TMP true; process budget5, Python threads2; no other App delete/du job
+FUNCTION_FIXTURES_PASS; whole owning gate follows separately
