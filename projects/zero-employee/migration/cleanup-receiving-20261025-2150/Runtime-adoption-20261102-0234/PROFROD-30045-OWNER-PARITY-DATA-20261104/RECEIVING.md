@@ -1,0 +1,7 @@
+Runtime715/PROFROD265 existing interim carrier owner DATA receiving.
+
+Primary msg-profrod-profrod30045-finalmain-parity-explicit-data-20261104 at12:05 explicitly supplies nonsecret READ_ONLY DATA. Reconstructed exact inline312B SHA2561c56ae03220fbdbfdba23c2752e06b0b31dfcbdc3305998e6b028a9ec7534952; independently fetched immutable official GitHub contents at org-profrodai8aa5c99ac31e59a64713b57f2468cdce5dce646f, Gitblob49581553e626f42eece258a181df6599666a69f5, byte-equal. Official PR335 independently confirms MERGED11:47:48Z, merge30045d53602ba765d730a9e0341ad80e59d86e5b, headb3f2ec95d125a5db6b78c0db0dbb069218085f5e; metadata attached.
+
+Parity joins source30045 to unchanged migrationmanifestf4245d5c20267fe46bfa73c0b421b9de56b8d37b85461d467926edb1204211b2 and retained actual4576d9896be5938c6c596af7766743624510a9d6 predecessor receipt. This supplies immutable source/parity owner input only. It is not a fresh DB read, build PASS, current host readiness or archive fact.
+
+Owner reports same replacement original PID193/tool87338 running at12:04, stage6 publication and stage7 discovery passed, public-site audit pending. No independent Runtime terminal read/run, no archive/fullPASS/upload/activation inferred. Need actual successful original terminal/archivepath/bytes/SHA and maintained activationargv explicitly passing/showing facts.archiveSha256 before final six-member frame/fourforms and both-reader/Architect/operator route. No expiry/admission/placeholder form sealed, no new job/timer or host effect. Failedf196 remains preserved and ineligible.

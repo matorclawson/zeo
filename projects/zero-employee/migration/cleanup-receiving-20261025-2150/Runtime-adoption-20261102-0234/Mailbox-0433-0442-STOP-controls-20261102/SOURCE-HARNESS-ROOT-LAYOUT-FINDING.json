@@ -1,0 +1,23 @@
+{
+  "schema": "runtime.protected-origin-harness-layout-finding/v1",
+  "sow": "Runtime715/Zeofetch50 same proposedharness",
+  "status": "AMEND_BEFORE_NATIVE_EXECUTION",
+  "finding": "SOURCE-HARNESS-READONLY-MUTATION-COPY-01",
+  "source_wrapper_sha256": "574690a5d7fb99c18608fab5f117293e6f2ce52e3877eed5beef39dbdc02c3d0",
+  "test_manifest_files_verified": 51,
+  "test_archive_sha256": "76770e4fdf2355d5f2e5d7e0c716bf246190325f9395fa83b2c6cd6336bc60c2",
+  "cause": "tools/mutation_check.py lines2388..2393 uses shutil.copytree(default copy2) from protected namespace views then writes root/module, including baseline. Root Source modes0555dirs/0444files are retained in disposablecopy; UID501 write_text raises PermissionError before assertions.",
+  "actual_neutral_diagnostic": {
+    "schema": "runtime.harness-copy-mode-diagnostic/v1",
+    "uid": 501,
+    "source_dir_mode": "0o555",
+    "source_file_mode": "0o444",
+    "copied_dir_mode": "0o555",
+    "copied_file_mode": "0o444",
+    "write_result": "PermissionError",
+    "source_or_candidate_executed": false
+  },
+  "required_scope": "Make only explicitly disposable owned mutation/baseline copies writable under originalcontroller TMPDIR; never chmod protectedsource or normalcanonical testviews; record copy evidence separately, preserve333expectedassertions/counts/no silent skip.",
+  "layout_agreement": "two checked namespace symlink views + fixed3.13shim acceptable for compatibility coverage subject to all51testfile/dependency/exactcommandpins; copies/childunobservedorigins are notinstalled-origin evidence",
+  "candidate_executed": false
+}

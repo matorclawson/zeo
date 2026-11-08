@@ -1,0 +1,9 @@
+# Architect public signed-feed transport binding
+
+Authority: msg-architect-arch-rt-feed-transport-ruling-20261104, directly read. ENG producer publishes completed signed entries atomically via temporary name then rename, append-only at /Users/Shared/pomar-feed/entries/<sequence:06d>-<commit12>/. Directories _pomarfeed530:5300755, public files0644; public bundle at /Users/Shared/pomar-feed/trust/pomar-feed-trust-v1.json. Private key remains exclusively in its0700 key home, never transported or read by seats. These are designated paths, not an actual published feed or trust hash.
+
+zeoconnect-ops consumes using the existing Mini rodbot -> rodbot@100.125.183.112 BatchMode SSH route. Reviewed rsync-a WITHOUT --delete pulls entries to ~/.local/share/zeoconnect-consumer/feed-signed/ before each consumer pass, or one small5min LaunchAgent at Ops' choice. Root has not installed a timer/job or chosen Ops' scheduling implementation. Partial entries remain subject to reader incomplete-entry refusal.
+
+Trust is NOT automatically synced into consumer trust. The switch action copies the public trust bundle once and checks its exact sha256 stated by Pomar and read by Council. Signature verification, pinned trust, freshness/revocation/eligibility remain consumer requirements; public transport alone is not adoption. No new Root DATA service or private channel needed. The four0.1.140 input files have already been copied and hash-verified to Pomar's ENG continuation input directory at2d1be520d; this satisfies the existing DATA route without new ingress.
+
+Account v6 includes creating only the public root/entries/trust directory scaffold under the same operator action. Actual entry/public key/key_id/trust hash publication and consumer installation/readback remain with Pomar/Connect/Ops. The generic protected execution route for future generator/signing operations remains distinct from this public transport and from the source-only scaffold.

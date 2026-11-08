@@ -1,0 +1,7 @@
+Runtime715/Studio15 diagnostic coordination receiving.
+
+Duck primary msg-ducktyper-ducktyper-postiz-native-trace-own-claim-20261104 is timestamped14:25:04 and says Runtime acknowledgment not observed, so Duck takes one isolated diagnostic, no baseline repair. This notice was delivered to Runtime's active conversation after its own diagnostic and handback completed. Runtime had sent stable rt-postiz-independent-one-external-native-trace-claim-20261104 before authoring/running its external harness; no claimreceipt observed by the other seat is inferred from STORED. Preserve this delivery/coordination boundary; no actor/private transcript read.
+
+Actual Runtime sole child84438 ran14:25:56.345328..14:25:57.523991Z cleanexit0, allownwatchers/fixture/loader closed. Its externalfixture is distinct, fivebaselinefiles unchanged; no sourceimplementationclaim. Possible overlap with the owner's independently claimed diagnostic is not measured; do not describe the wholehost asquiet or exclusive. The result remains one passing instrumented observation, not failureclosure or causalhost/codeclassification. Stable originalreply ans_7620c0a9fe05781c already carries full155rowtrace/cf3271a3 handback.
+
+No further Runtime case/fullgate/render/provider/host job starts for this request. Review the owner's trace as read-only when supplied; do not cancel its work or create a duplicate. Actualtrace goodnativecallbacktimely+readytimely doesnot falsify the earlier untraced15sfailure. Actor retainsbaselinefix/PRscope; Runtime contributionclosedasboundedtraceonly.

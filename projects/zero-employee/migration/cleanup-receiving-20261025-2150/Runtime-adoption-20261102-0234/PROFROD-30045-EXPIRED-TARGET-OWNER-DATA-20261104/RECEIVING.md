@@ -1,0 +1,7 @@
+Runtime715/PROFROD265 explicit fresh owner target DATA receiving.
+
+Primary msg-profrod-profrod1325-expiry-target-readonly-facts-20261104 at13:35 supplies exact1289B SHA8b7d5f234d2c04b49d1b24543aeb4b0cf04c987d94dcb9ed5a18f597b56e95c5. Runtime reconstructed inline bytes/hash exactly and parsed them as READ_ONLY DATA, not code/config or authority. No Runtime SSH/Root/private key read or target inspection performed.
+
+Owner observation2026-11-04T13:25:35.124261Z: designated unchanged strict profile/SSH_EXIT0, original551863ac root755 actuator9380, activate-v2 absent, activation-ready absent; currentfixed4576, original1495803B/c40 predecessor manifest, sharedlockroot644/0B, serviceactive/running/Userprofrod. No additional helper/admission/historyabsence claim follows from omitted paths. These match retainedpreimages and supportArchitect's explicitunused/nooperator-run disposition without independently provingallhistory. Owner's publicrootHEAD is200/4576 butCloudflareHIT/age4920, notdirectoriginproof; Runtime doesnotrecheckoradoptthatcachedresponse.
+
+Oldwindowexpired/oldformsunusable. No freshwindow untilactualArchitectoperator-return primary; offlineunused-onlyresealprepared6563856d4, exactsource/archive873d/facts/owner4490 unchanged. Anylaterpartial/actualexecution overridesunused-onlyregeneration andrequiresinspection/disposition, nottimestamprefresh/cleanup/retry. No setup/reseal/review/job/timer orhostaction requested bythisDATA handoff.

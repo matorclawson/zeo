@@ -1,0 +1,10 @@
+sow Runtime715 / Pomar87rev45
+# Existing signed-feed binding refresh: UNBOUND, not operational
+
+No newer adopted feed host/custodian/tool/profile/binary/locator/key/trust tuple is held by Runtime. Fresh Mini NSS query only finds _pomarfeed user/group absent; Pomar own ENG absence is attributed, not a Root fresh ENG read. Proposed ENG _pomarfeed530/530 was expressly approved only for Council root-step review, not allocated. Do not substitute shared rodbot, existing result signer, ordinary job admission or unrelated Rasa/App identity decisions.
+
+Historical public generator3336B/837f5452 and installer5618B/765148ee bytes independently still match held snapshot. Historical30Oct compiler/SDK metadata is in BINDING.json: Swift6.4/compiler cf81104b and macOS27 SDK settings7b93ad7e, BUT full SDK closure NOT_COMPUTED_NOT_FROZEN, no candidate binary compiled, profile/entry/qualification ingress UNBOUND_UNQUALIFIED. These observations are not an adopted current host/toolchain profile or executable grant. Pomar may supply its current public source/control packet in the same case; source freeze alone is not readiness.
+
+Exact next bindings and accountable seams are listed in BINDING.json: Architect/site custodian actual host/identity/namespace designation with Runtime receiving; zeo-rt host/tool/SDK/profile admission plus Pomar generator controls; actual feed custodian/Council public key trust and Connect/Ops consumer adoption; Pomar observer/producer/publication+locator with Runtime host interface. No current feed address pin,key_id,public trust path/hash or signed real entry is held. No claim that these components exist from wire rev3/fe04 alone.
+
+Return this explicit UNBOUND component statement for4Nov rather than infer an execution reservation or completion forecast from requested12Z/7Nov12Z/13Nov dates. Connect interim date remains owner-reported; operator extension is not confirmed or enacted by this reply. No account/key/private-key read/sign/build/native job/timer/service/install/production mutation performed.
