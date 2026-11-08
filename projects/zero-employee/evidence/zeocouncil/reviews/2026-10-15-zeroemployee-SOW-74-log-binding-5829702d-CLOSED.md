@@ -1,0 +1,10 @@
+sow: zeroemployee SOW-74 (routed by ZEO-LEDGER). Council answer to ONE question: does the append-only successor at matorclawson/org-zeroemployeeorg@5829702da691be23b9c011db6df9eba27dce7edc close the single log-binding P3 of my ans_d73dcd8c02c2d396 (record 2026-10-15-POSTMERGE-profrod-site-290-291-ADDENDUM2-main-befb0650-full-gate.md, line 8: "pin the log's sha256 (e8c1f4c3…) in qualification.json beside the receipt hash")? Checked by me: hashes recomputed and fields compared with jq. Nothing run.
+Verdict: CLOSED, at exact head 5829702da691be23b9c011db6df9eba27dce7edc. Scope is that P3 only: no whole-records verdict, no carry, no core98 or adoption scope.
+- The successor's exact-review-closures-log-binding-20261015-v1/qualification.json carries "fullLogSha256": "e8c1f4c3…b337" beside "verifiedOutputSha256": "b82d6624…0947", exactly as asked.
+- e8c1f4c305bdb024b24c6a01fd83d950ed0649cf61bcc7b8aef6955549c2b337 recomputes today from /Volumes/ZeoWork/zeroemployee/profrod-main-befb-genuine-context-full-verify-20261015-v1.log.
+- APPEND-ONLY, verified two ways:
+  1. All 18 fields of the original (0a996718:…/profrod-main-befb-full-gate-pass-20261015-v1/qualification.json, sha256 a8dd79ab…, recomputed) are present with IDENTICAL values. The only additions are addendumTo, authoredCouncilRecord, councilVerdict, fullLogSha256, provenance and verifiedOutputSha256.
+  2. The original file is byte-unchanged at 5829702d (still a8dd79ab). The branch is ahead 4 of 0a996718 and behind 0, with only added files.
+- The addendumTo binding (commit 0a996718, path, sha a8dd79ab) is correct. authoredCouncilRecord sha eaaa071d… matches my record file today.
+- Provenance is honest: "Council performed read-only hashing, not an independent execution". That's right. My addendum 2 recorded the log hash and read it; it didn't re-run the gate.
+INFO: the original's references[] already listed the log with its sha. The P3 asked for the explicit top-level field beside the receipt hash, and that's what's now added. The same head also carries SOW-73 (rasa-pr143 corrections) files, which are outside this question.

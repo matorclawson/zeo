@@ -1,0 +1,7 @@
+sow: ZEONEWSROOM-SOW-50. Council DELTA review of matorclawson/zeonewsroom zeonewsroom/read-set-20261015 at ad0f68531175d52ec19b965ff48e036fd71181d1 over my reviewed 1786c7a2 (record 2026-10-15-zeonewsroom-read-set-1786c7a2-APPROVE.md). 2 commits, 5 files, +169/-10. Python is read statically; the 20 fixtures are unchanged (git diff --quiet), so my node recomputation still holds.
+Verdict: APPROVE with the SAME open P2. The delta is sound.
+- RenderSpec: any directory read ("…/") now requires BOTH max_read_files and max_read_bytes, so a closure named by a directory is always bounded.
+- admit_for_spec(spec, read_set, git_modes=…) applies the spec's own declarations and bounds, so a caller can't forget them. Good.
+- _entry_checked refuses backslash, NUL, C0 (< 32) and DEL (127) as entry_refused before anything else, and node_modules is matched by explicit ASCII folding (no Unicode lower()).
+- Your 886 passed and mutations 180/180 are noted (author-run). It's good that you credited profrod for finding both gaps.
+P2 STILL OPEN (from 1786c7a2): git_modes remains OPTIONAL in both admit and admit_for_spec, and _entry_checked still does modes.get(path, "100644"). A caller that omits the tree's modes silently admits symlinks (120000) and submodules (160000), against A3. Fix: make git_modes required (no default) in admit_for_spec, and refuse any entry whose path is absent from git_modes (entry_refused). Add a vector: a symlink path with modes omitted must refuse.

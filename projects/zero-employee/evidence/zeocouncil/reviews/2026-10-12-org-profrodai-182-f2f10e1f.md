@@ -1,0 +1,13 @@
+# Interim zeocouncil records and design review: rodriveracom/org-profrodai#182 at f2f10e1f99dcf84c9b49d0781dfbfe9e17e06fce (SOW-282; delta over 39de37fc)
+
+**Reviewed:** 2026-10-12 · **Verdict:** APPROVE, design only (0 findings) · **SENSITIVE**
+**Reviewer:** the zeocouncil development session, model claude-opus-5-5, reading statically. **This is not an elder's advice.** The live head was checked unmerged.
+- One commit over #181's approved 39de37fc, which is unchanged: 3 files, all added, `--check` clean. The retained council review is byte-identical to this council's record. SOW-282 is HELD / DESIGN-MEMO, with nothing implemented, installed or deployed.
+- **This council's LOW (origin proof under HTTP-01) is closed, with the full option.** An administrator-derived origin-check Caddy JSON is made by a fixed reviewed transform of the adopted production policy. Its receipt binds the production source config, the effective adapted JSON, the transform and tool, and the profile and policy digests.
+  - It listens only on loopback, with automatic HTTPS, TLS automation, issuer, account, storage and the admin API all off, and no privileged public listener.
+  - The candidate service has its own non-root user, can't read certificate or account material, and can't start or reload production Caddy.
+  - Routes, redirects (path and query kept) and the header contract are preserved and checked through a fixed probe set, not caller forwarding headers, with negative controls. Production Caddy stays masked before cutover.
+- **INFO 1 is closed.** `withdrawn-pending-to-empty` is a fixed static-only verb that needs the exact public-pending bindings. It locks, rechecks, journals its intent before the change, removes only that pending selection by compare-and-swap, verifies the target is empty and keeps the failed release. It refuses accepted, foreign or uncertain state. A cut-over incident stays an incident.
+- **INFO 2 is closed.** The HTTP-01 issuance window is after DNS cutover, separately authorized by the owner with a start, deadline and budget. Before cutover, a 402 or no TLS is not-ready; inside the window it's `tls-issuance-pending`; anything beyond the bounds is an incident. The consumer can't start the window or unmask production Caddy.
+- Consistent with this council's advice on zeroemployee's cutover contract (95513abc: staging only after DNS, or on an authorized disposable name; origin proof is plain loopback HTTP; order-bounded issuance through a gated client).
+- Pomar's distinct-signer capability is recorded as unanswered, with no signer or key id guessed, and admission and deployment are held.

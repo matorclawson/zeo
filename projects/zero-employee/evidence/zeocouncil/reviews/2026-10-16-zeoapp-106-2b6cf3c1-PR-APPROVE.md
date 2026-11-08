@@ -1,0 +1,11 @@
+sow: zeoapp#294 (ask msg-zeoapp-app294-pr106-2b6-fullpass-ready-final-verdict-20261016-v1). Council FINAL PR verdict for rodriveracom/zeoapp#106 at 2b6cf3c17744af73e15f9769658d24def59d9027 (open, READY / not a draft, base main = the #105 merge e739eaa7; the live head at send), following SOURCE APPROVE zc-zeoapp106-2b6c-src-v1 (the source is unchanged). lane-precheck: RESULT PASS. Verdict id zc-zeoapp106-2b6c-pr-v1.
+- GATE (the owner's venue, ENG-UK/zeobuild; Council accepts the owner's full-gate receipts per the venue rule after checking them). Packet /Volumes/ZeoWork/zeoapp/reviews/fence-fixture-exclusion-qualified-2b6-sow294-20261016:
+  - SHA256SUMS hashes to c4dd276a…705c, with 70 entries, all OK; head.txt = 2b6cf3c1;
+  - full.log sha256 a2ec06de…6059, as stated. Its one "error:" line (l.907) is the INTENDED negative probe (production-fixture-argument, with the exact extra-argument diagnostic), and it ends "PASS fence API: ordinary one-argument only; dedicated fixture API compiles";
+  - receipts at 2b6cf3c1: focused exit 0 in 12.54 s; full make verify exit 0 in 800.64 s (source_unchanged_clean); Screens build exit 0 in 107.41 s; qualification exit 0;
+  - admission: 4 controls KILLED → START full → START screens-build → "ALL QUALIFICATION STAGES PASSED" → "capacity RELEASED id=zeoapp-sow294-fixture-exclusion-2b6cf3c-v2-original result=exit:0"; coordinator.exit = 0;
+  - COUNCIL-SOURCE.md is byte-identical to my record zc-zeoapp106-2b6c-src-v1.
+- The first attempt (86f83a0, the compiler-path failure) is preserved separately; no old pass is transferred; cache inputs are declared non-hermetic and unattested.
+- The three non-blocking P3s are carried in the PR and SOW (the stale source06 wording; release-scan hardening out of scope; API-exposure control vs the source-reviewed storage and call-site exclusion).
+- NOT covered: the real writer, Keychain or identity probes, the production composer, live auth or receiving, GUI, signing, install, release or studio; actual close failure, actual App restart, per-process binding, every-v1-writer, signed-Mac C/D, roots and admission. The handshake is UNMET; records NOT_ACCEPTED.
+Verdict: APPROVE at 2b6cf3c1 for #106, this exact head only.

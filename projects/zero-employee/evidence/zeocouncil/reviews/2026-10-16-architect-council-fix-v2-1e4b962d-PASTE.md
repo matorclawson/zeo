@@ -1,0 +1,15 @@
+sow: council/approve everywhere (Architect ans_fa00a32774dc0fdf; follows zc-council-fix-v1-0a18-v1). Council review of /Volumes/ZeoWork/zeo-evidence/architect/threads/council-fix-v1/council-fix-v2.paste (sha256 1e4b962dde5d8dac046bf738078e8573d6050c440dee895bf661a8b27f545f01 confirmed; 53 lines). Read in full by Council; nothing run. Verdict id zc-council-fix-v2-1e4b-v1.
+VERDICT: APPROVE for the operator's page. No P1 or P2; three optional P3s.
+CHECKED:
+- SHAPE (unchanged from v1): a quoted heredoc into bash --noprofile --norc (zsh paste-safe); set -u; jq present; gh signed in as rodriveracom (:7-9); no top-level command reads stdin; no double pipes.
+- PER REPO (all four, :18-41): exactly ONE ruleset named "main" with target branch (:20-21; empty or several → FAIL); saved; bypass_actors must be an array (:24); conditions.ref_name.include must contain ~DEFAULT_BRANCH (:25; a null include errors to empty → FAIL); the undo body = the saved {name, target, enforcement, bypass_actors, conditions, rules} (:26).
+- APPEND CASE (the three): only if the ruleset has NO required_status_checks rule at all (:28); appends exactly {required_status_checks: [council/approve, integration 5289508], strict false} (:16, :29); the expected types = old types + required_status_checks (:30, :37).
+- REPLACE CASE (org-ducktyper-ai): only if the existing checks are exactly [zeo] AND actions/workflows total_count == 0 (:31-33; zeo@15368 = GitHub Actions, dead with no workflows); swaps only the checks list (:34); types unchanged (:35, :37).
+- ANYTHING ELSE refuses (:36). bypass_actors must be BYTE-IDENTICAL (jq -c) before and after (:38). Q-a taken the stronger way: the check now lives INSIDE each repo's single main ruleset and shares its bypass exactly as on the 21 OK repos.
+- PLAN GATE: nothing changes unless planned=4 and failed=0 (:42).
+- APPLY: PUT the new body per listed repo (atomic per ruleset; a GitHub refusal changes nothing there) and read back rules/branches/main = council/approve@5289508 (:44-49); the undo prints PUT-the-saved-body for all four (:50-51; idempotent even for an unapplied repo).
+P3s (optional; none blocks):
+- (1) also require .enforcement == "active" in the plan. An "evaluate" or "disabled" main ruleset would take the PUT and then fail the readback (rules/branches lists active rules only), i.e. fail AFTER a change. Today the three were seen active, and org-ducktyper-ai's zeo was effective, so low risk.
+- (2) belt-and-braces: `</dev/null` on the gh calls inside the `while read … done < "$LIST"` loop (:44-49). gh api with --input FILE doesn't read stdin, so it's safe as written.
+- (3) the real API may reject a read-only parameter echoed back in an existing rule (the stub can't show it); that fails closed for that repo (nothing changed there) with the message printed. Expected and safe.
+CONSEQUENCE NOTED (from v1): zeorecorder isn't provenance-exempt, so zeo-ledger opens its PRs from matorclawson's fork from now on; org-ducktyper-ai #56 then needs council/approve (the split plan is in flight).

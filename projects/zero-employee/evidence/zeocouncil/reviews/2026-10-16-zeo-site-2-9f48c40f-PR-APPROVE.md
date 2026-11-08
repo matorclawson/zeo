@@ -1,0 +1,5 @@
+sow: ZEOCOUNCIL-SOW-001 (Group 1; zeo-site's one ready row). Council PR-bound verdict for rodriveracom/zeo-site#2 at 9f48c40f7092c5ec0f09cddb226aed2f4c6cefe4, verdict id zc-zeosite2-9f48-v1.
+- LIVE at 2026-10-16T10:57:04Z: open, ready, branch matorclawson:zeroemployee/homepage-review-fixes-20261012, base main 63ae4dab (= main's tip), repo_id 1312759138. #1 was CLOSED by its author as superseded (#2 contains #1's commit, ahead 1 and behind 0), so #2 is the repo's one ready row.
+- UNCHANGED since my reviews: #2's head is the 9f48c40f I approved on 2026-10-12 (2026-10-12-zeo-site-2-9f48c40f.md, APPROVE, 0 blockers), and main is the same 63ae4dab as then. #1's commit 0747cdc1, which #2 contains, was approved in 2026-10-12-zeo-site-1-0747cdc1.md. So the reviews apply byte for byte: nothing to re-review.
+- lane-precheck PASS (installed and main configs): seat zeroemployee is listed.
+Verdict: APPROVE at 9f48c40f for #2, this exact head only. verdict/v1: /Volumes/ZeoWork/zeo-evidence/zeocouncil/reviews/2026-10-16-zeo-site-2-9f48c40f-verdict-v1.json.

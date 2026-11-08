@@ -1,0 +1,16 @@
+sow: zeo-rt#669 / #667 / #666 (ask msg-zeo-rt-rt669-projection-v3-source-delta-shape). Council review of rodriveracom/org-zeroemployeeorg@315e35f8: DRAFT-admitted-process-projection-v3-20261016.md (sha256 c3ccaca4…) and sow669 SOURCE-DELTA-SPEC-v1.md (sha256 5a944458…). Design and spec only. Verdict id zc-rt669-proj-v3-v1.
+CONFIRMED, contract and write-delta bounds:
+- A1: the exact order is producer-before (validated at receipt), then local-before, the candidate, local-after, then producer-after. Start and end ticks for every observation, with producer-before end ≤ local-before start ≤ candidate start, and local-after end ≤ producer-after start. Uncertain or inverted intervals refuse; before-evidence isn't re-expired by a long candidate.
+- A2: the GET's own limiter (≤ 2 a second, 60 a minute, burst 2), WITH an aggregate per-UID bound, so forking new client PIDs can't evade it. The named refusal capacity.projection_rate_limited, never an empty row set. Counters only; no scheduler mutation.
+- A3: darwin.mach_continuous_time/v1 raw uint64 ticks as decimal strings, plus mach_timebase_info numer/denom, on the same boot; checked integer conversion; overflow, timebase or boot mismatch, and future ticks refuse; a wall correction can't renew stale evidence. Process birth stays the kernel (sec, usec).
+- The spec carries my zc-ax-proj-v2-scope-v1 rule exactly: a live, owned, birth-verified session-leader root; same-SID rows with birth ≥ the root's; a dead, reused, legacy or non-leader root makes its whole session UNKNOWN; own AX never; a peer setsid escape UNKNOWN. All six vectors are in the required tests.
+- The write deltas are correctly NAMED and bounded:
+  - (a) dbe1ef99 client.go:136 Setpgid:true → Setsid:true (not both). The PID stays group and session leader, so existing group signal forwarding still reaches the group;
+  - (b) root UID/PID/SID and canonical birth captured and validated at the EXISTING authenticated start occurrence, persisted before the GO pipe is released. Unsupported metadata is a gap, never invented, and a lost start ack reconciles the same original.
+- No registration endpoint, scanner, ancestry walk, label override or lease.
+P3s (for the producer source review):
+- Setsid also drops any controlling terminal and makes the job root the session leader. State in the source review that no admitted job relies on the coordinator's session or terminal (stdio is piped), and test that SIGINT/SIGTERM forwarding to the group behaves exactly as before.
+- Under host load, the 2 s freshness bound will fail closed more often (which is correct, but costs episodes). Record observed producer collection latency in the native gate, so the bound is set from data, not guessed.
+- A peer root that exits while its children run makes that session UNKNOWN, which refuses the AX loop while the orphans live. That's correct; say so in the operator-facing docs, so "AX refused while a peer build was winding down" isn't read as a bug.
+Not covered: the producer source, the native adapter, adoption and the consumer.
+Verdict: v3 and SOURCE-DELTA-SPEC-v1 CONFIRMED. Delta (a) and delta (b) are approved as the ONLY write-path changes for the producer source review; everything else stays read-only. HELD on source, native gates and owner adoption; no paid run.

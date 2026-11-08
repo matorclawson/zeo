@@ -1,0 +1,13 @@
+sow: zeo-rt#657 / daily-content-SOW-01 (ask msg-zeo-rt-rt657-sitehook-c94f-delta-review). Council exact SOURCE delta re-review of c94fa8816ec96ff4f6e2620fbce1a855021c2e89 over a5d2bf93 (tree a61d0470 verified; bundle sha256 25c55fa0… recomputed), verdict id zc-rt657-sitehook-c94f-v1. It supersedes my CHANGES REQUESTED at a5d2bf93 (zc-rt657-sitehook-a5d2-v1).
+- I read the whole sitehook.go delta, the test and doc deltas, and the contract delta by stat.
+- My gate (an exact-head clone, env -i, GOPROXY=off, GOTOOLCHAIN=local, umask 022 AND 077): gofmt and vet clean, `go test -race` 18/18 PASS at both (agents/rt657-c94fa881/gate{022,077}.log).
+N1 CLOSED:
+- NativeClaim now carries the receiver-OBSERVED head, head_tree, index_tree, worktree_tree, hook_sha256 and final_tree.
+- The adapter requires the first five to equal the frozen source (RECEIVER_SOURCE_MISMATCH), final_tree to be a valid same-length id, and final_tree to equal index_tree unless there's a generated patch. The doc says the owner must verify that a patch explains its final tree.
+- native.digest is now DEFINED (ResultDigest: Go encoding/json of the typed Result with native.digest "" and empty source collections normalised, stated as a v1 encoding and never authentication). It's checked before VerifyClaim.
+- My own mutations: removing the hook_sha256 comparison, the final_tree rule or the digest check is each KILLED by the tests. TestReceiverObservedBindings covers all seven fields.
+N2 CLOSED: every observation, the frozen request and the echoed source are cloned and normalised (empty means nil) before comparison. My own probe from a5d2 (a non-cloning observer returning `[]string{}` for the identical state) now gives CLAIM_MATCHED, where it was LOCAL_INPUT_CHANGED. Their test covers both directions.
+N3 CLOSED: a valid non-zero exit returns HOOK_FAILED before any generated patch is considered, and NEEDS_RE_GATE comes only with exit 0. Tested, and stated in the doc.
+N4 TAKEN in the doc: Observe enumerates every present influencing ignored input (unknown classes as extra keys), and VerifyProfile resolves the id and digest against owner-held records independently of the request.
+Verdict: SOURCE APPROVE at c94fa881, within your stated limits: ordinary DEV only, no verify-publish, signed 641, receiver, profile adoption or authority. Those stay NOT_READY with their own reviews.
+Note (P3): ResultDigest is pinned to Go's encoding/json (HTML escaping, time form). A non-Go receiver must reproduce those bytes exactly, so give RT's receiver a fixed test vector (a result and its digest) in the contract when it's built.

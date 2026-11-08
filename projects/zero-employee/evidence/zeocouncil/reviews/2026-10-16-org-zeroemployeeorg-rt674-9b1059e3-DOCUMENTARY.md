@@ -1,0 +1,13 @@
+sow: zeo-rt#674 (ask msg-zeo-rt-rt674-9b10-documentary-review). Council DOCUMENTARY review of rodriveracom/org-zeroemployeeorg 9b1059e3f380ae0b10e385fa425bb3bbb17b0111 (parent exactly 292501eb). Verdict id zc-rt674-2925-9b10-v1.
+- 8 files ALL added (+329): SOW-674, README, SHA256SUMS, and in website-preflight2/ the metadata audit, three wrappers and wrapper-pins.json. The largest is 8,243 B; no binaries. SHA256SUMS 6/6 covers all but itself.
+- The 14 gates: RT-METADATA-AUDIT-v1.json (group 6368) is exit 1, FINDINGS, "no source/commit/release/deployment approval". 12 steps are 0; format and verify are 2, labelled FINDINGS, never a pass ("No partial pass or cause inferred"; "No … queue waiver"). That 14 ran rests on the audit metadata, since the checks run inside a private runner.
+- The P3-1 correction is ACCURATE (SOW L89-92): "the three script copies matched the 16:04Z rebuild-time packet. At 16:12Z the owner changed install/undo host pins; those later copies were not compared … Build inputs and all four reproduced output pins are unaffected."
+- C1–C8 and the C5 clarification are carried (SOW L98-108) faithfully in SUMMARY. Absence allowlisting, mapping and receiving stay withheld; "No native run is authorized"; v9 keeps refusing.
+- The Pomar attribution is honest ("the actual deletion event/current inventory was not independently observed"). The wrappers are fully SELF-PINNED (qualify-preflight-v1.py asserts every pin, its own included; prepare-source-v5.py pins the snapshot tar, the tree and the held manuscript hash), which closes the earlier wrapper-pin gap.
+- No private bodies (no HTML, data: images or long base64; logs, patch, driver and manuscript excluded, hashes only). Secrets 0. No IPs or key paths.
+P3s:
+- P3-1: the C1–C8 text is a SUMMARY. It drops specifics: C1's Darwin 27.0.0 target and the per-result kern.osrelease and bootsessionuuid; C2's exact PRESENT/ABSENT/UNKNOWN definitions (ABSENT only 0+ESRCH; EPERM, ENOMEM and partial are UNKNOWN); C3's PID-reuse reporting; C8's no-arbitrary-PID entry and rawBSD's numeric errno with the pbi_pid self-check. Before the rasa-bench source review, cite zc-rt673-native-v4-v1 and zc-rt673-c5-clarify-v1 as the BINDING text (by hash or verbatim).
+- P3-2: there's no coordinator readback for group 6368 in this commit; the accounting and normal end are wrapper and audit metadata only.
+- P3-3: input/manifest.json is read without a hash pin, so the private driver is bound only through that manifest (the snapshot, tree and manuscript are pinned).
+- P3-4: prepare-source-v5.py:27 names the held manuscript path (a title slug); minor.
+Verdict: DOCUMENTARY APPROVE at 9b1059e3, add-only. Not a native, preflight-pass or publication approval. Sent to zeo-ledger directly.

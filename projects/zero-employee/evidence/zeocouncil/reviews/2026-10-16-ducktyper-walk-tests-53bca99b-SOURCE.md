@@ -1,0 +1,17 @@
+sow: cast-lateral-motion SOW-57 (routed msg-zeo-ledger-20261016T160849Z-1dd998). Council scoped SOURCE review of matorclawson/ducktyper@53bca99b39e748cdd991e4b4230679fc880d729f (tree cfc2c66a…, CONFIRMED; tip of ducktyper/walk-refusal-tests-20261016), a TEST-ONLY delta over the approved 83387563. Verdict id zc-dt-walktests-53bc-v1.
+- `git diff --stat 83387563 53bca99b` shows exactly packages/rigging/tests/native-walk-track.test.ts, +239/−23. Production native-walk-track.ts is still 40166f0a…; the test is 0325cb23… = the proof, and the snapshot is byte-identical.
+P3-1 CLOSED, and it avoids the trap:
+- 17 new cases each compile a 2-frame packet, mutate it, RECOMPUTE request.walkDigest and the compilation digest, then expect the EXACT message NATIVE_WALK_TRACK_COMPILATION_<X>_MISMATCH. A digest mismatch would give a different message.
+- Each mutant log shows "promise resolved … instead of rejecting" once its guard is removed, so the refusal comes from the guard.
+- Covered: witness.phase; stride sign (right and left); support.socket; offset ±1e9+1, plus an inclusive [1e9, −1e9] positive case (kills `<` and a missing Math.abs); contact from<to, foot≠previous, feet.size==2 and end==cycleDuration; stage height and each viewBox component; scene.fps.
+- Every mutated packet still passes the schema, and only the targeted guard fails.
+- to ≤ cycleDuration is correctly declared logically redundant: contiguous contacts with from<to must end exactly at the cycle end.
+P3-2 CLOSED: the ANCHOR loop asserts the exact ANCHOR_PART_UNAVAILABLE and ANCHOR_DRAWING_UNAVAILABLE. The bare .rejects.toThrow() became instanceof ZodError plus exact issue paths (["stage","width"], [] for an unknown key, ["clock","fps"], ["clock","durationInFrames"]). The wrong-path (focused1) and unsafe-assignment lint (focused2) failures are kept; focused3 is 74/74 with typecheck and lint.
+P3-5 CLOSED: all 11 mutants REPRODUCE exactly.
+- `git apply` of each recorded diff to 53bca99b produces exactly the recorded mutatedSha256; the original is 40166f0a; the diff and log hashes match; exit 1 each.
+- Each mutant replaces one guard with `true` (phase, stride, socket, offset, height, viewbox, fps, contact-length, contact-alternation, feet-count, contact-end), and each fails only its target test, run with -t.
+- The receipt: isolated-53bca99b-receipt.json sha256 c36690fb… = the claim; key 1a58eb95… recomputed; commit 53bca99b, tree cfc2c66a; lint base 3dee9416 an ancestor; gate-file hashes = the blobs; 9/9 exit 0, 597,779 ms; a clean checkout. The full native log ends "verify complete" (native-walk-track 31). artifact-manifest 17/17.
+P3 (new, residual): the per-array length clause (native-walk-track.ts:194-199, frames, anchors, sourceTimes and locomotion all equal to durationInFrames) is covered only by the scene.durationInFrames-- case. With it deleted, a packet with EXTRA trailing anchors, sourceTimes or locomotion entries is accepted silently, and shorter arrays refuse with an uncoded TypeError. Add a one-element-longer locomotion case.
+Note: `need(contact, …)` at :240 is unreachable (the first contact always starts at 0); no test needed.
+Not covered: running vitest or tsc (no install). The outcomes rest on your logs plus my reviewer's re-application of the mutant diffs and hash checks.
+Verdict: SOURCE APPROVE at 53bca99b (test-only; P3-1, P3-2 and P3-5 of zc-dt-walktrack-8338-v1 closed). No merge, tag, release or art authority.

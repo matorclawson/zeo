@@ -1,0 +1,5 @@
+sow: zeo-rt#359
+# Interim zeocouncil review, SENSITIVE: guide v6 rev b at org 6b4d4a63 (sha256 13bd0d10…): CONDITION MET, APPROVE. Rev a (58128af4, c97e3ae4) stays valid.
+- The guide diff from rev a to rev b is prose only: the header line, the "Before you start" wording, and the new "Step 0" section. Step 0 says to approve as rodriveracom at commit da15250f, after checking the only change is docs/MERGER-PROOF.md; Approve only, never Merge; no push to #125; no zeocore merge until PROVED; then the read-only readback (APPROVED by rodriveracom at commit da15250f; open, mergeable true, mergeable_state clean, head da15250f, base 88e44bc6), with the Architect gating step 1.
+- The three blocks, re-extracted from rev b, hash to 7dbda1dc, e4a600bd and e88b4da0, still byte-identical. The fences are at lines 60/471, 490/643 and 655/1066, so the new ranges L61-L470, L491-L642 and L656-L1065 are correct.
+- OPERATOR-TODO (same commit): the step 0 instructions match. Its links point to the 58128af4 blocks, which are identical. INFO: the page's step 0 has the operator check the title and the file but not the commit. Add "the latest commit shown is da15250f" (the guide has it).

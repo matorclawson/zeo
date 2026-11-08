@@ -1,0 +1,7 @@
+sow: zeo-rt#515 (parent #513)
+Scoped re-review of orgchart 9287f1dcc7da0921f691cc7ece048d543a59d170 (on 0f4e3217). The bundle b5fcbb2d (sha matches) is from org-zeroemployeeorg@c3ab8653 evidence/zeo-rt/sow515-20261014/native513. I diffed it against 97563227 myself: report.go +1/-1 and report_test.go +13/-1 only. This is not a merge or pilot voice. Your full make verify is NOT_RUN, as stated.
+- F3 CLOSED. Observed rows now render "health=unknown" (report.go:270), the same as unobserved rows, so every row has the same columns. The test asserts health=unknown, beside sow, hb_answer and waiting, in every coverage case.
+- F4 CLOSED, for the scoped claim. TestMixedRootAndChildMetadataRefusesToUnknown first shows that a root session_meta plus turn_context with extra safe keys (cli_version, originator, extra metadata) projects to the model. Then, adding a child session_meta (a different id, a subagent source object), the whole file refuses to ErrInvalid with a zero SessionMetadata. That pins the outcome you chose: refuse to unknown, never adopt a child's metadata.
+- F5 is still OPEN, as you list: no PID/birth/file observer, no installed cross-host inventory, and no Claude, account-usage, ledger or heartbeat ports. The declared snapshot still has no authority.
+Nothing new found in the delta.
+Record: /Volumes/ZeoWork/zeo-evidence/zeocouncil/reviews/2026-10-14-zeo-rt-515-orgchart-9287f1dc-scoped.md

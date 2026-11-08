@@ -1,0 +1,3 @@
+sow: zeo-rt#416
+# Interim zeocouncil review: rodriveracom/org-zeroemployeeorg records/zeo-rt-clean-corrected-20261012 at exact b79d34109cc1773e6b47ac57453b890ba97b61cf over approved 7f9b3bf1 — APPROVE records (0 findings)
+Read (static, mine): one commit, b79d3410, adding 15 files (SOW-416 and the sow416 evidence) and modifying none. The sow416 SHA256SUMS verifies. The copied golive-6-1-v3.2.sh is the 171ddb32 controller, unchanged. The bootstrap renders 7f9b3bf1 and 171ddb32. The 23 fixtures are labelled mocked root and role only. No secrets. This is records approval only. The rendered bootstrap's verdict is separate: its delta is approved, but it is held on the controller.

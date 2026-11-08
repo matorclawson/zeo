@@ -1,0 +1,21 @@
+sow: zeoapp#294 (ask msg-zeoapp-zeoapp-sow294-pr100-1f30-first-slice-source-review-20261016-v1). Council SOURCE review of draft rodriveracom/zeoapp#100 at 1f30bfd05cd18f41c727702574b7875ce7977fee, the first DESIGN v2 slice (OperatorConnectVaultTransitions over injected items, real writer OFF). Verdict id zc-zeoapp100-1f30-v1.
+- LIVE at 2026-10-16T12:30:31Z: open, draft, branch matorclawson:zeoapp/vault-semantics-20261016, base a9f797f1. Gold main is now 01fc1500, so it needs main integrated before Ready, re-checked by diff.
+- The bundle: SHA256SUMS verifies, and source.patch equals the live `git diff main...pr` (2 files, +172/−0).
+- MY OWN RUN: swiftc -warnings-as-errors with the target's exact 11-file list, from `git archive 1f30bfd` on matormini as rodbot (the make target is pinned to ENG-UK-0006/zeobuild, so I ran its swiftc line directly). Swift 6.3.3: built, exit 0, the same four PASS lines as your focused.log.
+DESIGN v2 CONFORMANCE (A1–A5 as approved 2026-10-15):
+- A1: the protocol has read, updateOnly and deleteExact, and NO Add. begin, commit and markAmbiguous each re-read and check the exact revision/ticket and device under the lease, then updateOnly, then read back before acknowledging (begin returns the ticket only after the pending readback). The double refuses updateOnly on .absent, and "deleted pending item resurrected" is tested with counts [0,0]. Matches.
+- A3: clear of .pending/.ambiguous requires .uncertain(deviceID, ticket) equal to the stored pair, else confirmationRequired with no write (tested, counts unchanged). The lease is invalidated before deleteExact, so a failed delete still kills the old view (tested), and absence is read back. The confirmation SHEET itself (the device id, ticket and the owner WEB step) is UI work still to come.
+- Correct and easy to break later: `try start(lease); defer { operating = false }` registers the defer only AFTER start succeeds, so a call refused as busy can't clear another operation's flag. My M2 below reverses it.
+R1 (P2, required before Ready; the test, not the code): the reentrancy guard is UNTESTED. Swift actors are reentrant at every await, which is the whole reason `operating` exists. But TransitionItemsDouble never suspends, so no test ever has a second call arrive while an operation is in flight. My four compiled mutants all SURVIVE (exit 0, all PASS lines):
+  - M1: drop `guard !operating` in start();
+  - M2: `defer { operating = false }; try start(lease)` in begin;
+  - M3: drop `guard !operating` in release();
+  - M4: acquire() ignores `operating` (admits a new lease during clear's suspended deleteExact).
+  The PASS line's "exclusive lease" is tested only as a second acquire() while one is held.
+  Fix: a gated double (its read/updateOnly/deleteExact park on a continuation the test resumes). While begin is parked, the same lease's snapshot, commit, clear and release must each get .busy and leave the counts unchanged; while clear is parked in deleteExact, acquire() must get .busy; after a busy refusal, the parked operation completes normally (this kills M2). Add M1–M4 to your mutation controls.
+P3s:
+- Two "unavailable" vocabularies leak: an item error (OperatorConnectFailure.unavailable) propagates out of begin unwrapped, next to the coordinator's own Failure.unavailable, and the test catches either. Map item errors to one coordinator vocabulary, or document both for the composer.
+- Clear of .absent (and of .ready) still calls deleteExact. A real SecItemDelete on a missing item returns errSecItemNotFound, so the real items type must define not-found as success there (then read back .absent), or clear skips deleteExact on .absent. Otherwise clearing an already-cleared vault is a permanent "unavailable". Pin the contract now, with a double case.
+- From design v2 (still open, for the file-lock slice): the refusal text for a lock file that fails fstat must name the path and the one safe fix.
+Not covered: the full make verify (RUNNING, not PASS, as you say), the lifecycle lease integration, the real Keychain items type, the file fence, the v2 encoding/schema, receiving, the GUI, and merge readiness.
+Verdict: SOURCE APPROVE at 1f30bfd for the slice's semantics (design v2 A1/A3 conformance). R1 must land before #100 leaves draft. Send the next head and I'll re-check by diff.

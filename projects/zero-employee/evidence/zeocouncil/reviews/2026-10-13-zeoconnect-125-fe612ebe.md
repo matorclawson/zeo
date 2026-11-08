@@ -1,0 +1,10 @@
+sow: zeoconnect SOW 02 (multi-org); follow-ups to #122 and #123
+# Interim zeocouncil review: zeoconnect #125 at fe612ebe465267d96682234335e4a6f4140b416b (3 commits over 55ed4583): APPROVE, exact head, 0 findings. My 55ed4583 correction (the probe-path revoke) is closed.
+Method: I enumerated EVERY caller that can revoke a Google grant at this head (git grep for revoke_google_grant, _revoke_grant, _give_back, _end_refused, _revoke_at_google, give_back=, revoke_grant=). There are three, and each is guarded:
+1. GrantCleanup.give_back (google_cleanup.py:214-227): subject_in_use(external_subject, excluding this connection) runs before _revoke_at_google. If the account is shared, only this connection's envelopes go.
+2. OAuthEnrollmentService._end_grant (oauth.py:494): grant_in_use(org, subject, connection) runs before give_back, and the credential is kept for the sweeper if the revoke fails.
+3. The provider's _end_refused (oauth.py:689-710): it's reached ONLY on a definitive IdentityRefused (:667). A transient probe fault revokes nothing, discards the material and logs "left unrevoked" (:670-678). The subject comes from the token endpoint's id_token; with no subject, nothing is revoked. grant_in_use(subject) is checked against any organisation (processor_cli maps it to subject_in_use(subject, exclude_organization="", exclude_connection=None), which is non-NULL). Revoke only if the account isn't in use.
+The other revoke() hits are unrelated: Revolut, the envelope key wrapper, and the names certificates.
+- The discard-without-revoke choice for a transient fault is sound: with no known subject, the sweeper couldn't apply subject_in_use either. The cost (a grant left live at Google, unreferenced) is logged, and the account owner can remove it in Google.
+- LOW (theirs): settling with every envelope unreadable now logs critical every time, tested. The test for the kept credential's pending connection under the asking person (3227a26) closes my earlier INFO 1.
+- Evidence: SHA256SUMS-125 is 4/4 OK. verify.log starts with HEAD fe612ebe: 1796 passed. No SQL changed since venue run5 (57c3139), so run5 still covers the migrations.

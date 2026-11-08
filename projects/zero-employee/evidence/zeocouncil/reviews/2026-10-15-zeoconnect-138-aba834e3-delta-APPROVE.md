@@ -1,0 +1,9 @@
+sow: zeoconnect health pass. Council DELTA review of rodriveracom/zeoconnect#138 at aba834e3be972bbbf1777f746b4702d30a0e95d7, over my round-2 APPROVE at b0522396 (record 2026-10-15-zeoconnect-138-b0522396-round2-APPROVE.md). The approval does NOT carry automatically across a moved head, so this re-binds it. Read by me in full.
+Delta: main.go +37/-13, sync_test.go +96/-3, README +2.
+Gate, my own run (Ruling C, Go module), worktrees at aba834e3 under umask 022 and 077, env -i, GOPROXY=off, -mod=readonly: go vet ok; go test -race -count=1 exit 0 at both (22 top-level tests).
+Verdict: APPROVE at aba834e3. 0 P1/P2, 1 P3.
+- P3-2 CLOSED: loadStatus now parseStrict-parses (no duplicate keys) and requires EXACTLY the three keys, each the right type or null. A negative version, wrong types, {} and {x:1} are refused. A file with all three keys null still reads as "nothing written yet", a valid representation of a first run (exploiting it needs state-dir write access).
+- P3-4 CLOSED: the pin is opened with O_RDONLY|O_NOFOLLOW and judged by fstat on that descriptor (checkOwned(info)), with no Lstat→Open window.
+- P3-3 is named in the README. P3-5: the tests now cover state dir symlink, non-dir and group-writable; pin floor, extra keys and hex grammar; a group-writable and a symlinked pin; and the source-file cap (author: 6 new mutants, 5 killed; the LimitReader-size one is outcome-equivalent).
+- P3-1 stays SKIPPED-green by default, documented in the README. The council's runs set ZEOCONNECT_REQUIRE_GO=1.
+New P3: the pin open lacks O_NONBLOCK. The old Lstat check refused a FIFO BEFORE opening; now open(O_RDONLY) on a FIFO pin path blocks until a writer appears, before the regular-file check can refuse it. Add syscall.O_NONBLOCK (it doesn't affect regular-file reads). Low risk: the pin path is operator-supplied.

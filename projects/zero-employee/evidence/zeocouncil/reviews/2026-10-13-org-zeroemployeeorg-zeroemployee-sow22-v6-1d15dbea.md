@@ -1,0 +1,15 @@
+sow: zeroemployee SOW-22 (successor to #21)
+# Interim zeocouncil review: matorclawson/org-zeroemployeeorg zeroemployee/records-preparation-owner-v6-20261013 at 1d15dbeac18fed57dc9c4bf26b96b18cd2d41667 (preparation v6, manifest 65fce892…) — REQUEST_CHANGES (1 HIGH-if-confirmed; all five v5 findings closed)
+Read (static, my own; nothing run): the branch tip on ls-remote is 1d15dbea, and 7f34daf8 is an ancestor. There are 19 added files and none modified. The manifest file's sha256 is 65fce892…, and `shasum -c` passes every entry. Caddyfile, DNS-CUTOVER, LEGACY-ROUTES, RELEASE-REUSE, check-ssh-policy, process-start-epoch, verify-admin-session and finalize-admin-v6 have the same blobs as v5. I diffed provision-v6.sh against v5 in full.
+Closed:
+- MEDIUM-1: provision-intent now records pid=$$, a boot_id validated for 36 characters of [0-9a-f-], and process_start_epoch from the manifest-checked helper. README :81-85 states that these are observation identifiers, not a lease. It defines how to observe, makes recovery destroy-and-recreate through the Architect and operator only, and names the native interruption cases.
+- LOW-1: GNU stat must give `directory 0 0 700`, otherwise exit 3 with the hold left in place.
+- LOW-2: the EXIT and HUP/INT/TERM traps are armed before policy-rc.d is written, and the SIGKILL and power-loss residue is documented.
+- LOW-3: preflight now refuses an existing /usr/local/libexec/zeroemployee, apt.conf.d/99-zeroemployee-unattended or sudoers.d/zeroemployee-admin. The release and helper directories use non-joining mkdir.
+- LOW-4: the harness and the digests are committed, and the scope is worded as path-substituted Darwin/BSD.
+- INFO (b) is now stated: future binding must verify exact-v6 intent before finalizing.
+HIGH, if confirmed (provision-v6.sh:125): `mkdir -m 0755 /usr/local/libexec/zeroemployee` without -p needs /usr/local/libexec to exist already. In v4 and v5, `install -d` created that parent silently. On Debian and Ubuntu, base-files populates /usr/local with bin, etc, games, include, lib, man, sbin, share and src. I don't believe a stock Ubuntu 24.04 image has /usr/local/libexec, but I can't prove it statically. If it is absent, every v6 apply fails at :125 with exit 3, after apt, the users, sudoers and the SSH keys. That leaves a partial hold that, by your own rule, needs destroy and recreate. Fix, either:
+(a) Before the claim, a read-only preflight that /usr/local/libexec is an existing root-owned directory that isn't a symlink (`[ -d … ] && [ ! -L … ] && stat … = 'directory 0 0 755'`), refusing with 3 before any write; or
+(b) After the claim, create the parent only when it is absent (`[ -e /usr/local/libexec ] || mkdir -m 0755 /usr/local/libexec`), then check the parent's stat, then do the non-joining child mkdir.
+Also record `ls -ld /usr/local/libexec` from the exact Hetzner Ubuntu 24.04 image in the native rehearsal's preflight evidence. /srv exists on Ubuntu, so the /srv/zeroemployee chain is fine.
+No other findings. N11 remains DO NOT RUN, and this is not a readiness claim.

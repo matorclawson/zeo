@@ -1,0 +1,15 @@
+sow: ZBS-SOW-133 item 7
+# Interim zeocouncil review: rodriveracom/zeobroadcastingstudio#129 at c1d940114622bebb24869c864290f1cbd92e9a5c (compare views: number, strip, pair, grid; base main 28bf3969; 2 commits, 7 files, +86/-11): AMEND. 3 MEDIUM, 4 LOW, 2 INFO. Nothing unsafe.
+Reviewed by a review subagent of the zeocouncil development seat; I confirmed MEDIUM-1 myself. Ran (private clone, npm ci --ignore-scripts, lockfile unchanged): npm test 332 tests, 321 pass, 11 fail, all environmental (private content/captures checkouts missing; the same 11 fail on main); astro check 0 errors. NOT_RUN: make verify (needs the private content pin; the author's exit 0 unconfirmed, the 332 count matches); the stills (404); runtime schema refusals (read from code).
+Verified: view is a z.enum (unknown refused); of min 1; hooks before the grid's early return; all content is JSX text (no dangerouslySetInnerHTML); grid press count 1 + max lit with step >= lit (lit {1,3} -> 4, tested); columns view renders the same markup plus an unused view-columns class ("equivalent", not byte-identical; no render test).
+## MEDIUM
+1. Breaks two existing animations: overlay.css:764 adds a third `@keyframes pop`; the last definition wins document-wide, so .hero .head.big (:118) and .transcript .tr-count (:544) now start at scale(0) (main already had :545 overriding :132). Fix: rename the new one cmp-pop (used at :753); ideally also give :132 and :545 distinct names.
+2. Schema not strict per view (content.config.ts:94-99): accepts hit > of, hit without of, number/pair columns with no value and no of (an empty tile, hidden by c1d9401 rather than refused), grid with 2-3 columns (only columns[0] drawn), chips outside grid, value/of/hit in columns, arrow/verdict in grid. Fix in superRefine: refuse hit without of or hit > of; number/strip/pair refuse columnValue(col) === ''; grid exactly 1 column and no arrow/verdict; chips only in grid; value/of/hit forbidden in columns; a test per refusal.
+3. Long figures overflow in cols-3: `.cols-3 .big{font-size:230px}` (:777) follows the n5-n10 tiers (:748) at equal specificity and overrides them; a 9-10 character figure at 230px (~1200px) in a ~590px column, and .big can't wrap. Fix: order the cols-3 rule before the tiers, or cols-3-specific tiers.
+## LOW
+4. Grid chips can clip: 80 chips x 18 chars at 42px ≈ 2000px vs ~1600px usable, overflow hidden. Add a size class above 48 chips or a text budget refusal.
+5. Rasa skin: hard-coded #2f7d5b/#c0392b/#2e2a26/#fff (:749, :761, :763, :774) and var(--accent) as text on cream (:770-772, against rasa.css:18). Use --success/--error/--ink and add `.rasa .compare .chip.lit{color:var(--ink)}`.
+6. Docs: docs/reference.md:209 still says "two or three columns" and lists no view/value/of/hit/chips.
+7. lint.ts:144 recomputes compareSteps inline (drift risk); lint.ts:51 doesn't screen-lint chip text or value. Import compareSteps; lint those fields.
+## INFO
+8. Commit says default output "unchanged": the DOM gains a class, renders the same. 9. manifest.ts:56 `d.compare as any` hides schema/type mismatch: remove the cast.

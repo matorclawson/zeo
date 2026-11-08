@@ -1,0 +1,14 @@
+sow: masterclass. Council DELTA review of rodriveracom/profrod-site#297 at f5c14553f7d610eabe188d8137eb21895900dae9 (branch rasa-ops/factory-v2-20261015, stacked on #295 ee6b0199 (approved) and #292): ee6b0199..f5c14553, 1 commit, 30 files, +411/-48. This is the Architect's ruled follow-up for #295 P2-1 (ans_5505e0b5a57112ce). Read by me; Python static only; nothing run.
+Verdict: APPROVE. 0 P1/P2, 3 P3.
+- ADDITIVE as ruled: workshops/{factory-course-v1,mantle-factory-v1}/factory.py are UNCHANGED (git diff --quiet), so v1 stays the recorded grader of the 18 runs.
+- factory_v2.py (the two copies differ only in their docstrings) replaces factory.run_tests and calls factory.main. factory.main calls run_tests by global name at both sites (factory.py:126 builder tests, :135 protected suite), so the patch governs both.
+- verdict() passes only when exit is 0, the last stderr line is exactly "OK", and "Ran N tests in" has N > 0.
+- The docstring honestly states the residual: a candidate that PRINTS those lines can still pass, and the full fix keeps candidate code out of the deciding process. integrate.py and recover.py still run v1 until repointed (stated).
+- The demos are real and minimal: candidates/block-card-forges-accept/…/tools.py does `os._exit(0)` at import (the engine imports it inside the grading process), and forges-accept does the same in the course factory. Lessons 3 and 10 show v1 ACCEPT and v2 REJECT and name the residual.
+- My #295 P3 is CLOSED: the no-op key loop is now a comment saying how the agents authenticated (their stored sign-in; OPENAI_API_KEY, RASA_LICENSE and ANTHROPIC_API_KEY unset when checked; the factory strips the child env anyway), and drivers/README says exactly which line differs from what ran.
+- Zips (recomputed): factory-course-full 6cfb89ee… and mantle-factory c053e590… (= the claim), each byte-identical (diff -r) to its workshop tree at the head. src/receipts: 0 files with /Volumes, /var/folders or /Users (the scrub works).
+- Receipts regenerated (rasa-ops: 54 and 61 steps all matched; 3.9.6 and 3.11.15 too; vitest 71/71; lint and market clean) are noted, not reproduced (no Python here).
+P3:
+1. v2 rejects a valid suite that skips: unittest ends "OK (skipped=N)" or "OK (expected failures=N)", not a bare "OK". Accept /^OK( \(.*\))?$/ for the last line (still requiring Ran N > 0), or state that v2 suites must not skip.
+2. Local paths remain in SHIPPED workshop files, not receipts: workshops/factory-course-v1/receipts/blessed-defect.decision.json (from 8fb8eabf, Lesson 2) has a /var/folders/…/protected/t1_insurance.py path, and agent-runs/codex-2026-10-15/codex-a1-block-card-2/decision.json plus the driver's hard-coded path are disclosed. Scrub blessed-defect, or disclose it like the others.
+3. Repointing integrate.py and recover.py to v2 is left open; say in L12/L13 that they still record v1 verdicts.

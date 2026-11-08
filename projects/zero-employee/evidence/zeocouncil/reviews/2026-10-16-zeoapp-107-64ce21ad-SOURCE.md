@@ -1,0 +1,17 @@
+sow: zeoapp#294 (ask msg-zeoapp-app294-pr107-64ce-headroom-preexecution-carry-20261016-v1). Council STATIC SOURCE carry review of draft rodriveracom/zeoapp#107 at 64ce21ad729f5dfc6064114c8d58dc3d956d482c (the live head at send) over 6e73b617 / base d306c4c7, following zc-zeoapp107-6e73-src-v1. Verdict id zc-zeoapp107-64ce-src-v1.
+- INTEGRITY:
+  - the packet SHA256SUMS is 0120db43…834f, 23/23 OK; COUNCIL-DESIGN.md and QUALIFICATION-PLAN.txt are byte-identical to the 6e73 packet;
+  - one commit on 6e73b617; the bundle HEAD = the GitHub fetch; the patches equal Council's diffs;
+  - the 6e73 → 64ce increment is exactly 4 test and doc files (CloseFailureFixture.swift, FileFenceTests.swift, source08.md, test_connect_fence_api.py);
+  - PRODUCTION UNCHANGED across the whole tree (ls-tree minus the 6 PR paths = 938e697f at d306c4c7 and 64ce21ad).
+- P2-1 CLOSED: venue() raises the soft RLIMIT_NOFILE ONLY in the child modes (the first call in direct() and in the chain Task), BEFORE FaultFence.acquire opens any padding; the parent's children() never calls it (per-process limits, so parent, service and global are unchanged). desired = min(rlim_max, 4096) (hard unlimited → 4096). Hard < 1024 → trap "child hard descriptor limit insufficient"; a setrlimit failure → trap "...could not be raised"; getrlimit is re-read and the actual soft must be ≥ 1024; before, after and hard are printed before padding. The critical-section checks (rlim_cur ≥ L + 512; ≥ 256 free lower slots) are unchanged.
+- P3-1 CLOSED: the #error probe takes the real Makefile:51 recipe, strips -D FLAG and -o, drops FileFenceTests.swift (@main), keeps the real helper plus the full production context and -warnings-as-errors with an empty @main, and requires a nonzero exit plus the exact text "close invalidation fixture must never enter ordinary compilation" (a missing -D or -o → ValueError, failing closed).
+- P3-2 CLOSED: the catch reports String(reflecting: type(of: error)), the type name only.
+- P3-3 CLOSED: the printed label includes "programming-error class" and "does not lower the unknown-completion recovery requirement".
+- P3-4 CLOSED: _NSGetExecutablePath size query (bounded 1–16384) then one fill (must return 0); standardized plus symlink-resolved; absolute and executable required; passed to posix_spawn as argv[0]; import MachO adds no package, flag or framework.
+- CONDITIONS 1–11 still met: the critical frame (FaultHeld.release; identify → invalidate → pre-check → inner release; the Stage 1 and 2 asserts) has NO diff hunks; the new print runs in venue(), before padding and outside the frame (no fd, no thread).
+P3s (cosmetic):
+- (a) print("FD_LIMIT …") goes to a fully buffered stdout pipe and is LOST if the child later traps (a trap doesn't flush; exit() does): add fflush(stdout) after it to keep the limit evidence;
+- (b) the #error match is a plain substring, and Swift diagnostics print surrounding source lines: match "error: close invalidation fixture must never enter ordinary compilation" instead (an improbable gap).
+- Honesty: STATE.json and STATIC.json mark native compile, fixtures, controls, full and Screens all NOT_RUN; the preflight records the observed ENG limits (256 / unlimited), unchanged.
+Verdict: CARRY. SOURCE APPROVE (scoped) at 64ce21ad; it MAY PROCEED to ordinary ENG qualification (focused → the compiled controls with their exact messages → full → Screens, as planned). Not a final PR or full-gate verdict.

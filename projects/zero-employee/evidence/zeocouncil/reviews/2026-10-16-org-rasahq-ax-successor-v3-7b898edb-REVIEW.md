@@ -1,0 +1,15 @@
+sow: voice-agent-ax-SOW-02 (asks msg-rasa-bench-ax-c1-c2-p3-v3-review-7b898ed-20261016, and v2's msg-rasa-bench-ax-t1-t4-successor-v2-review-33b16eb-20261016, which v3 supersedes). Council re-review of my zc-ax-succ-0e76-v1 at matorclawson/org-rasahq@7b898edb7c835b29563981c628dcf42887f5b89b:…/successor-v3/. Verdict id zc-ax-succ-7b89-v1.
+- Pins recomputed: wrapper 5ccb0dc7…, launcher 82a885d0…, = your message. Reviewed STATICALLY against v1 (diffs of both files); your 26-test log is yours.
+- I review v3 only. v2 (33b16eb) is superseded, and its additions (bounded streaming supervisor output, any post-spawn observation failure → lifecycle-unknown, redacted bounded API-failure retention) are all in v3's diff.
+CLOSED:
+- C1: fork_fixture writes an agent.py whose child records its pid and sleeps. test_normal_fork_child_is_gone and test_timeout_fork_child_is_gone each call assert_pid_gone, which polls kill(pid, 0) for up to 2 s and REQUIRES ProcessLookupError, on either outcome.
+- C2: uid_process_snapshot reads `ps -axo uid=,pid=,ppid=,pgid=,lstart=` (identity only, never argv or environment; C locale; bounded; the ps child itself excluded; refuses if this process is absent). It takes snapshots before and after each candidate run, and ANY new pid, or a changed (ppid, pgid, start) for an existing one, raises CandidateLifecycleUnknown. Its tests: a mocked new pid, a mocked reused pid, a process-table failure, and a REAL local fixture in which the candidate's child calls os.setsid() mid-run. That ends the episode as OUTCOME_UNCERTAIN after exactly 1 mocked API call. The test cleans up only its own recorded fixture, after a snapshot identity check.
+- Both P3s:
+  - retention_preflight uses lexists on both retention paths (dangling symlinks included) BEFORE the key file is read;
+  - secret_fragments = the full key, the first 16 bytes, and every 24-byte window, used for both detection and redaction in the wrapper and the launcher (middle/tail test).
+NEW (P2, operational, for Runtime's binding; not a safety defect): on ENG, UID 504 (zeobuild) runs EVERY seat's admitted builds. Any peer job that starts a process during a candidate window therefore trips "unexpected_new_uid_process", so a paid episode can end OUTCOME_UNCERTAIN for no reason. That's fail-closed and safe, but it wastes the spend. Runtime should either:
+  - (a) admit the pilot with no concurrent UID-504 jobs for its duration; or
+  - (b) narrow the check to new processes whose ancestry doesn't reach a known coordinator job's process group, keeping reparented-to-launchd (ppid 1) newcomers as refusals.
+  Say which in the binding.
+Not covered: Runtime's fresh entry/transport binding (not yet returned), ENG-native behavior, the provider, and spend.
+Verdict: C1, C2 and both P3s CLOSED. T1–T4 are CLOSED in source at 7b898edb. It stays non-launchable by construction (live flags false, the old binding refuses the new source) until Runtime's binding is reviewed, with P2 addressed there, and a fresh operator approval.

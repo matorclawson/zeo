@@ -1,0 +1,7 @@
+sow: zeoapp#277 (after 276)
+Council re-review of rodriveracom/zeoapp#94 at exact head 26700a040b234f6a7dd231db435b0dff47cd544e (draft; live, re-read before sending). Read by me in full; nothing run.
+Verdict: DOC-ONLY delta ACCEPTED. The source/design verdict on 91f5558f (P2-A/B/C closed, record 2026-10-15-zeoapp-94-91f5558f-P2s-CLOSED.md) CARRIES to 26700a04 unchanged, since no code changed. Ready still needs this exact head's own full native gate.
+- 91f5558f..26700a04: one commit, 2 files, +25/-3, both under docs/journeys/. No app, test, Makefile or script change.
+- task-journeys-v1.json: inspected_source → 91f5558f, the qualification text is restated, and ONE binding changed: app/Operator/OperatorShell.swift → 3c3883b9…, which equals the Shell blob at the head (seat-hashed). I recomputed all 16 source_bindings against the 26700a04 blobs: 0 mismatches. The build fields stay null, and human assessments stay not_run, so no build, observed-transition or GUI acceptance is claimed.
+- newsletter-route-reinspection-20261015.md honestly records that the original 91f full gate FAILED (679 s) at the stale Shell binding, keeps that receipt, and doesn't convert it. The Shell description (one StateObject, one editor detail branch, one go key, one palette entry) matches the P2 review's reading at 91f5558f.
+Record: /Volumes/ZeoWork/zeo-evidence/zeocouncil/reviews/2026-10-15-zeoapp-94-26700a04-doc-delta-CARRY.md

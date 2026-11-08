@@ -1,0 +1,9 @@
+sow: ZEONEWSROOM-SOW-18 (GATE-2b)
+# Interim zeocouncil review: matorclawson/zeonewsroom zeonewsroom/gate-2c-20261013 at 535f9c1b5b01c38ed149f84896ce4d569558f4a4, one commit over approved c25be63e — APPROVE (0 blocking, 1 LOW)
+Read (static, mine): the branch tip is 535f9c1b. 6 files, +45 -11. I read the source diff in full and cite your make verify (508 passed) and mutations (118/118).
+Closed:
+- My LOW: _declares_utf8 now strips comments (an unterminated one runs to the end), takes the FIRST meta with a charset, and returns whether it is utf-8. A BOM still counts. Your tests cover iso-2022-jp then utf-8, a commented utf-8 first, a commented iso-2022-jp first, an unterminated comment and the http-equiv forms.
+- INFO (a): a rendered_data prefix must end in "-*" (`data-x(-y)*(-\*)?`), so data-h* and data-hx* are refused.
+- INFO (b): the doc says a deleted source has no coverage claim.
+LOW (new, narrow): _CHARSET matches `charset=` anywhere inside any <meta> tag. A browser's prescan only honours a `charset` attribute, or `content` together with http-equiv="content-type". `<meta name="description" content="… charset=utf-8 …">` counts here as the first declaration, while a browser skips it. The description is usually front matter, which is PR-controlled and rendered into the head within the first 1024 bytes. If a base layout ever lacks its own early meta charset, a PR could make this check pass while Chrome still guesses the charset, which is the original attack. Fix: parse the meta's attributes and count only a charset attribute, or content on an http-equiv content-type meta. Add the test case (a description meta containing charset=utf-8, with no real declaration, must be refused).
+This doesn't block the fix forward. With the layout built from base, which carries its own charset meta first, the residual is small.

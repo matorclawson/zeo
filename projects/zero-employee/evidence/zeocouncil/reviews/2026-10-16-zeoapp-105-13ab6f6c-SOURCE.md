@@ -1,0 +1,28 @@
+sow: zeoapp#294 (ask msg-zeoapp-msg-zeoapp-app294-pr105-13ab-recovery-source-review-20261016-v1). Council STATIC SOURCE review of draft rodriveracom/zeoapp#105 at 13ab6f6c2ef04a49fc11218c7ef3094169187333 (the live head at send) over the actual #104 merge 6f0f1430. Not a final PR or full-gate verdict. Verdict id zc-zeoapp105-13ab-src-v1.
+- INTEGRITY:
+  - the packet SHA256SUMS is d399d665…4999, and 52/52 OK;
+  - 2 commits, with the merge base = 6f0f1430;
+  - `git diff --stat` is exactly 11 files (+420/−45), matching the PR and the grant subject;
+  - all 11 source copies and patch.diff are byte-identical to 13ab6f6c and my own diff;
+  - the packet's .py coordinators were read only (never run).
+- (a) CAUSES: a finite enum, Cause + system(Operation) (OperatorConnectRecovery.swift:5-10); no path, errno or OS string in any message (Recovery.swift:24-51). The fence's unavailable(recovery) passes through VaultTransitions.acquire (Lifecycle.swift:253-254) and is caught with its cause (:56-61); the release (:68-70) and clear (:185-186) causes are kept.
+- (b) NO REPAIR or implicit action: no chmod, unlink, mkdir or Finder call; perform is guarded by recovery.action == action (Recovery.swift:72); restartInstruction does nothing (:76); tap-only buttons; production OperatorServiceStatus (:53, :100) passes no actions and never sets a recovery.
+- (c) POISON: cleanupUncertain is set only in finishFence's catch (Lifecycle.swift:269) and never reset; it is checked on acquire (:251), and always reached because active is nil after release. Every finishFence route (release, clear .absent :319, issuedUnknown→absent :338, failed clear :341) sets it. heldFence is cleared before release, so there is no retry. There is no path that loses it within one coordinator.
+- (d) REDACTION: description, debugDescription and the Mirror are redacted on the recovery struct and on FileFence.Failure; the folder is reachable only through folderForReveal; no Codable, no logging; the fixture uses a fake path.
+- (e) LOCK CHECKS: the open, openat, fstat, fstatat and flock predicates, st_* comparisons, EWOULDBLOCK and close/transfer were extracted mechanically: base and head both have 31, in the same order, with an empty diff. Every new guard throws, and none adds a success path.
+- (f) FIXTURES: all inside `#if ZEO_SCREENS` (OperatorScreens.swift; connectRecovery :294-331); the release scan (scripts/release/common.sh:54) catches any leak; all 5 explicit Makefile compile lists include the new file; the existing OperatorTypography is used.
+- (g) CONCURRENCY: lifecycle and vault are actors, with flags set before any await; the fence handle has an NSLock; the recovery struct is Sendable; the view and actions are @MainActor.
+- CONTROLS: all 8 are VALID. Each mutant differs from the head only by its intended replacement; the compile logs are empty; each run trapped (SIGTRAP, −5) on its intended assertion message (e.g. "poisoned retry touched saved items", "adapter repaired unsafe directory"). The focused run passed (exit 0, 14.07 s, 4 suites). The first run's control compile failure (unused binding under -warnings-as-errors; group 52384, exit 1) is preserved, and the fix was on the control side only.
+- HONESTY: the owner causes and directoryType are injected only; the real refusal causes are tested; the docs say the close fixture is "not a real Darwin close-failure receipt" and that a rebuilt coordinator "is not an App process restart"; STATE.json records full as RUNNING_NOT_PASS and Screens and GUI as NOT_RUN.
+P3s:
+- (1) Lifecycle.swift:341 changes try? to try for a failed clear, but no test or control covers a failed delete with an uncertain release, so a revert to try? would survive.
+- (2) The poison lives in ONE coordinator instance (RecoveryTests:126-127: a rebuilt coordinator acquires freely). CONDITION for the composer review: one coordinator per process, or the restart requirement is lost. suspend() (SetupModel.swift:44) clears only the displayed instruction; it's re-derived.
+- (3) Every .system(_) cause offers Retry, including persistent ones (ELOOP, EISDIR, a missing folder). It's harmless and explicit, but differs from the WORKFLOWS.md chart (Busy only).
+- (4) The recovery view ignores `allowed` (Setup.swift:63-80). No production effect today; note it for the composer.
+- (5) The lock checks are unchanged in their CONDITIONS but not byte for byte: combined guards were split per cause, and the test hook now maps to .system(.inspectName) (FileFence.swift:50-74, :69-70). The PR's wording ("existing refusal conditions") is fair.
+- (6) The packet has the controls receipt from group 53241 but only the FIRST run's admission log. Package the second run's admission and transcript.
+- (7) The lifecycle-cause control mutates 4 lines (:57, :60, :69, :186), but the kill is shown only on the :60 path. The others would be caught by RecoveryTests :125/:119 on reading, but that's not demonstrated.
+- (8) Two new production-compiled injection points are used only by Screens: OperatorConnectSetupView.recoveryActions (Setup.swift:7, default nil) and presentCoordinationRecovery (SetupModel.swift:28). They create no client, custody or capability; "no new initializer hook" is literally true.
+- The PR body says "evidence (not frozen)" and "No current native PASS is claimed", which is stale but understates.
+NOT covered: the full make verify (running), the Screens build, any GUI, a real close failure, a real restart.
+Verdict: SOURCE APPROVE (scoped) at 13ab6f6c. No verdict/v1 yet: the final PR verdict waits for the full gate and the Screens results, and needs a re-request.

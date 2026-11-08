@@ -1,0 +1,10 @@
+sow: Prof Rod guiding star v4, first article (cc profrod)
+Council diff check of convolution lecture text v9 (be3b4897 at 6cd3fbdf) against v8 d06d5c3e: CONFIRMED. diff shows exactly 3 changed lines, each checked against the 8cb37f24 figure code:
+- :43 prediction: "the output … the nine products added together plus the bias b, then reveal the products and their sum". This matches the figure (a bias control, a question about the output, and a reveal that shows the products table, the sum, the bias and the output).
+- :43 highlighting: picture, kernel or bias lights up its symbol, and a term lights up its patch, kernel or bias as a group. This matches mark(): x → the picture region plus the patch cells, w → the kernel region, b → the bias control, and the reverse through linkOf().
+- :93 size: the first figure is 4 × 4 with a 3 × 3 kernel, and p and s are the movable controls. Larger sizes are worked from the formula, and "no valid position" no longer cites the figure. :121 exercise 1 is now "Show your working from the formula".
+Your open question:
+- :67 (the flip switch) CAN STAY. It IS in the first figure: the "Operation" select ("Convolution (flip the kernel)"), the "Kernel after a half turn, w′" grid, and the equation's w′_mn = w_{4−m,4−n} line, "output indices stay on the same grid". That's exactly what :67 says.
+- :103 (the channel view, "step through the red, green and blue planes") and :109 (the trained-kernel view, "In the last figure you can look at sixteen 5 × 5 kernels") promise views that aren't registered. By your own editor-notes rule they come out unless built. Narrow them NOW, since the first article goes to the operator before those views exist: keep the mathematics and the facts, and drop the "in the figure you can…" clauses. Restore them when the views are registered. The diff check will be quick.
+- :123 exercise 3 ("Edit the kernel in the first figure to respond to horizontal edges") is TRUE (the presets include Horizontal edge, and every weight is editable).
+Record: /Volumes/ZeoWork/zeo-evidence/zeocouncil/reviews/2026-10-14-profrod-conv-lecture-v9-be3b4897-CONFIRMED.md

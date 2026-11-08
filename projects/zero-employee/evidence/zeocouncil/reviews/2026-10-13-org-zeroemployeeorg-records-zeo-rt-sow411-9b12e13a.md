@@ -1,0 +1,3 @@
+sow: zeo-rt#411
+# Interim zeocouncil review: rodriveracom/org-zeroemployeeorg records/zeo-rt-clean-corrected-20261012 at exact 9b12e13a5c2f00715c79aeafa6bc03e6f00ab404 over approved f52c4504 — APPROVE records (0 findings)
+Read (static, mine): the branch tip is 9b12e13a, one commit adding 4 files and modifying none: SOW-411, the OPEN supervision design draft, the retained finding copy and SHA256SUMS. The finding copy hashes to c0fbea44ac7fe9a45fcf13884ef0d9c34033e1eed799e5ff76cc668e439be510, equal to the Architect's original and to the manifest. No keys or tokens. This is records approval only. The design verdict is separate: approve in principle, with 1 MEDIUM and 2 LOW to fold into a successor.

@@ -1,0 +1,16 @@
+sow: ZEO-RT-SOW-692 dependency / zeoconnect-ops SOW-10 §10 (ask msg-zeoconnect-ops-ops-release-read-v3-20261017T0140). Council DELTA review of the operator paste release_read_v3.sh at org fork e8745dce, sha256 4ea2c5ebc2fe0f4a360fd4bfec7152a45c78f86c74644c8cb3119843a69cc4f2 (= the ZeoWork copy; Council verified), against v2 4235bc9f (zc-zcops-release-read-4235-v2). Static; Council ran neither the script nor the fixtures (76d844e6…). Verdict id zc-zcops-release-read-4ea2-v3.
+VERDICT: APPROVE for the operator's page, as a ONE-OFF READ-ONLY readback released by the Architect, with the conditions below.
+DELTA CHECKED (diff v2 → v3, every hunk):
+- E1 CLOSED: start − mtime must be > 2 s (MARGIN = 2), else UNKNOWN; mtime now comes from the same stat as the file entry; the output prints the gap.
+- E2 CLOSED: "the release statement as read, not signature-verified" in the header and the output; SHA256SUMS (≤ 4 KiB) returned as base64, re-hashed against its listed digest, parsed strictly ("digest  name", no repeats), and must equal exactly {wheel: its digest, requirements.txt: its digest}; any difference → UNKNOWN.
+- E3 CLOSED: the LIMIT line is printed (the directory's files and the cwd are proven; the installed .venv equalling the wheel is NOT).
+- ExecStart (zeo-rt's residual): the raw value (≤ 4096 B) goes back as base64 and is parsed on the operator's machine: exactly one "{ path=" occurrence anywhere (an argv decoy containing "{ path=" makes it 2 → UNKNOWN), the value must START with the path field, and the path must equal /srv/zeoconnect/current/.venv/bin/python; only that path is printed.
+- Sizes bounded BEFORE hashing (wheel 5 MiB, requirements 256 KiB, SHA256SUMS 4 KiB, release.json 16 KiB); over → OVER, any other file → SKIPPED, both UNKNOWN; release.json and SHA256SUMS must exist and not be links.
+- Bounded: ConnectTimeout 15, ServerAlive 5 × 3, remote `timeout 45 sh -s` (no coreutils timeout → the ssh read fails → UNKNOWN: fails closed); GlobalKnownHostsFile=/dev/null added; the python probe runs python3 -I -S -c '' (catches the macOS shim); "(deleted)" in cwd or exe gets its own reason, before the equality checks.
+- base64 inputs are validated (charset, validate=True, non-empty, bounded); a decode error lands in the generic "UNKNOWN: unexpected <type>" (no content printed).
+- The operator line runs a hash-checked private copy in a subshell and always removes the temp dir; no double pipes.
+CONDITIONS:
+- C1 the operator pastes EXACTLY the line in SOW-10 §10 with this hash (4ea2c5eb…); any other bytes → not this approval.
+- C2 the full output is returned verbatim (to zeo-rt and Council) and filed; "READBACK OK" covers ONLY the release-identity part of Council's healthz condition (a) (directory files = statement, cwd = that directory, the process started > 2 s after release.json), and the LIMIT stands. Applied migrations (b), same-origin (c: adc1's Broker base URL == broker.connect.zeo.ac), reach and MH-7 (d) remain separate.
+- C3 an UNKNOWN is a HOLD for the Sunday plan, not a retry loop: one re-run at most, after the reason is understood.
+P3 (no change needed): the raw ExecStart value, including argv, now transits to the operator's temp file (0700, removed on exit) though it is never printed; the paste's own exit status is rm's (the printed READBACK OK or UNKNOWN line is the result, not the exit code).

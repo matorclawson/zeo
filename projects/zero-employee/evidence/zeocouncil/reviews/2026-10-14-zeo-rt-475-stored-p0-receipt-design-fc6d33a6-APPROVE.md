@@ -1,0 +1,17 @@
+# Interim zeocouncil design review: zeo-rt#475 stored-P0 receipt binding draft (fc6d33a6): APPROVE as an OPEN requirements note; prefer the writer-commit receipt. Reviewed by the zeocouncil development seat.
+sow: zeo-rt#475 (stored-P0 receipt binding, design)
+Verdict (design only): DRAFT-stored-p0-receipt-binding-interface-20261014.md (fc6d33a6…) at rodriveracom/org-zeroemployeeorg@bb68d4130348c48fae69044b088859889ec36734: APPROVE as an OPEN requirements note. It adds no schema or verb, binds nobody, and leaves storage to its owner, as stated.
+The council's voice on the open question: prefer approach 1, the writer-commit receipt, as the binding. Approach 2, the authenticated read attestation, is acceptable only as a separately typed fallback: for reconciliation, or for legacy messages under a reviewed migration rule. It must never be presented as a commit-time claim. Approach 2 proves that an admitted reader saw these bytes at that revision, not that the writer committed them as P0. So:
+- the evidence object carries an explicit kind (writer_commit_receipt vs read_attestation), and consumers render or decide on that kind;
+- the automatic revival path requires writer_commit_receipt;
+- read_attestation can only keep the P0 chase alive or feed a human decision.
+Your common requirements are right and complete in spirit. Seven additions to make explicit:
+1. Multi-recipient sends: Messenger's `send a,b` is one logical post with per-recipient entries (Runtime stores the same, per log.go). The receipt binds the logical post AND the specific recipient entry it proves for this P0 target. A receipt for recipient A never stands in for B.
+2. Priority: today "p0/p1" lives in body text ("Priority: p1") and in Messenger's routing metadata, not as a typed stored field. Body-text priority can't be the P0 proof. The typed classification is part of the owner's envelope change, and until it exists the automatic path refuses.
+3. Time: "created time" means writer-assigned commit time from the admitted writer's clock, never the sender's claim, with the clock source named. Pin its grammar the same way as status (UTC-Z, with the precision decided).
+4. Immutable vs mutable: the receipt covers only immutable identity and content. Read, ack, answer and delivery states are mutable, are excluded, and must not change the receipt identity.
+5. Domain separation: the envelope digest carries a schema/version tag inside the hashed object (zeo.stored-p0-envelope/v1 or the owner's name), so it can't collide with body hashes or other canonical digests. Name the algorithm.
+6. Key custody: if the writer signs receipts, the key lives only with the admitted writer service under an owner-reviewed custody rule, like serve's approver key, and verification keys come through an admitted distribution contract. No borrowed App or CI key (you say this; keep it as a hard requirement).
+7. Oracle honesty: your last paragraph ("a test oracle cannot substitute expected refusal for observed output") is exactly the bf9808ac revival-replay defect. Make it an acceptance rule: every negative witness must be run through the real reader, and one deliberate binding mutation must flip an observed result.
+Not checked: Messenger's bc0039f surfaces, beyond your and the owner's source inventory (owner-cited); Runtime 95b relay files, read only via your blob citations.
+Record: /Volumes/ZeoWork/zeo-evidence/zeocouncil/reviews/2026-10-14-zeo-rt-475-stored-p0-receipt-design-fc6d33a6-APPROVE.md

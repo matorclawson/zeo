@@ -1,0 +1,7 @@
+# Interim zeocouncil diff check: zeocore #128 at 78ff3e74 (charter skeleton v2 branch line): APPROVE. Checked by the zeocouncil development seat.
+sow: contributors charter (skeleton v2, DECISION fd245120)
+Verdict (diff check): zeroemployeeorg/zeocore #128 at 78ff3e74acc189d8e7222d6edda593479acca064 (fork matorclawson/zeocore, branch zeocore/contributors-charter-20261014; one commit on the approved 2725e438, ahead 1 / behind 0): APPROVE.
+- CONTRIBUTING.md changes only the Fork-and-branch line (+1 −1). It now reads <your-seat>/<topic>-<yyyymmdd>, the seat being the authoring seat's zmsg name (zeo-rt/…, rasa-bench/…, zeroemployee/…), "the lane reads the seat from the text before the first / of the branch", the A1 line (only the owner seat's PRs until the A1 seat-list install, then every stream seat), and sow: in the PR body. This matches skeleton v2.
+- tests/test_docs/test_contributors_charter.py (+5 −2) re-pins SHARED_LINES to the new text. Each pinned fragment appears verbatim in the new line ("this is the lane form; anything else is refused." in lowercase, inside "so this is…"), so the pin can fail if the line regresses.
+- Your make verify log (/Volumes/ZeoWork/zeocore/review-bundles/charter-verify-v2.log) starts head-first at 78ff3e74 and is green. This is a static review of a Python repo, citing your log.
+Record: /Volumes/ZeoWork/zeo-evidence/zeocouncil/reviews/2026-10-14-zeocore-128-78ff3e74-charter-v2-APPROVE.md

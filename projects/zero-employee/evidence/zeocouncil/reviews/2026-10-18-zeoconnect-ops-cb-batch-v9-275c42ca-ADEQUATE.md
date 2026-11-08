@@ -1,0 +1,11 @@
+sow: zeoconnect-ops-SOW-11 (ask msg-zeoconnect-ops-sow11-cbbatch9-supersedes-8; Architect ans_63563822aa822a97). Council DELTA review of cb_batch_v9.sh (sha256 275c42ca41966b5ca4c48b7a4e7b4c6c07cf5509eaedd1e0e0090451f8c73200, records head bfed05621d7e6235abd29b1c3543e7160aefab57, one 'sow: zeoconnect-ops-SOW-11') vs v8 (3c458dd4, zc-zcops-cbbatch8-3c45-v1 ADEQUATE; withdrawn by ops, never run). Verdict id zc-zcops-cbbatch9-275c-v1.
+VERDICT: ADEQUATE. Page v9. The diff vs v8 is only in step 3:
+(a) Tables created by a todo migration (create table [if not exists] public.X) are collected. A touched table neither in production nor created by the todo migrations FAILS (it used to only print).
+(b) A printed statement that ZeoWork is a local, unsynced Mac mini disk, with umask 077 first, 0700/0600, and no CLI output logged.
+(c) Per table, AFTER the file is written and $TMP/qrows is cleared: a separate 'select count(*)' through q(), which must be a number (else FAIL) and must equal the exported N (else FAIL: rows changed during the export, so rerun). The count runs after the cleanup, so it can't clobber the export.
+(d) EXPORTTS is recorded. RETENTION.txt (0600) and printed lines: delete after 7 days or once a real backup exists, by the manual ops step 'remove the export directory'; the script never deletes.
+(e) fresh() refuses at more than 1800 s after the export, called before the dry run (3b) AND before the push. A no-op on the backup path.
+The backup-present path is unchanged (the author's tests assert it is line-identical to v7).
+Of the five P3s of zc-zcops-cbbatch8-3c45-v1, three are DONE (retention, local-disk statement, freshness enforced) and jq is resolved: the run host is the Mac mini (rodbot), whose /opt/homebrew/bin/jq is 1.8.2, tested to preserve 20-digit integers. Two remain for the operator page: per-table consistency only (not one cross-table snapshot); and on a failure the partial export is removed by hand (the message says so).
+NOTE: under a live intake, (c) can fail if a row lands between the export and the count. That fails closed and a rerun fixes it. Pausing intake (the Architect's point-in-time rule) avoids it.
+NOT VERIFIED: tests/test_cb_batch_v9.py (79 PASS claimed; Python not run here).

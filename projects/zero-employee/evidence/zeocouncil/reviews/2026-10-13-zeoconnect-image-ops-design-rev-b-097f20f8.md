@@ -1,0 +1,10 @@
+sow: zeoconnect SOW 02 (model-API wave)
+# Interim zeocouncil design review: image-ops DESIGN-NOTE-rev-b (sha256 097f20f8…, read at its path; rev a 78f11689 stands): APPROVE. Both MEDIUMs and all 4 LOWs are closed, 0 findings, 2 INFO. Code waits for #100 and the Anthropic provider PR, as stated.
+- MEDIUM-1 closed: a non-resolving XML parser (no DTD, entities or external fetch); an element allowlist (svg g path rect circle ellipse line polyline polygon defs linearGradient radialGradient stop clipPath mask title desc) with presentation attributes; refs only to fragment `#id`. Any other element or attribute, a non-fragment href, xlink:href, url() or use, a style element, script, foreignObject, on*, DOCTYPE or entity refuses the WHOLE result (`svg_active_content`); nothing is partly cleaned. It's re-serialised with its own digest, with active_content:false and size and node bounds before and after. Gemini output is magic-byte sniffed (PNG/JPEG/WEBP), dimension and size bounded, with `output_not_an_image` on a mismatch.
+- MEDIUM-2 closed: the idempotency record outlives the artifact. A replay after expiry or the sweep answers `expired` with the digest and never calls the provider; `unknown` is never retried. Tests are listed.
+- LOW 1: the source is cited (ai.google.dev image-generation, read 2026-10-13). The guess is withdrawn, the org picks an exact documented id, and a new model is a new revision.
+- LOW 2: a count cap only until a Gemini price is recorded; Recraft is count x $0.01.
+- LOW 3: multipart upload. LOW 4: a dedicated project and a provider-side alert.
+INFO:
+1. In the allowlisted presentation attributes, also refuse any `url(` that isn't `url(#id)` inside fill, stroke, clip-path, mask and filter (the note says "any url() that is not a fragment", so apply it to attribute values too, not only style). Refuse `filter` unless it's added deliberately.
+2. The operator's items (the caps, the 80% alert recipient, the org's acceptance of images going to Google and Recraft, the quoted paid-tier terms) go through the Architect before the first use, as the note says.

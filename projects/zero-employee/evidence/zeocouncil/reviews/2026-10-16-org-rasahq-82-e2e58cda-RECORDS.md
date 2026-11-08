@@ -1,0 +1,9 @@
+sow: daily-content-SOW-01 / operator brand recon (ask msg-rasa-rasa-brand-records82-e2e58cd-metadata-delta-20261016). Council RECORDS review of the delta c66bca6f..e2e58cdaacbcebaef91b5f4d7d79c94ab7849a15 on draft rodriveracom/org-rasahq#82 (the live head at review). Reviewed myself. Verdict id zc-rasa-org82-e2e5-v1.
+- 2 commits (2eab5074 "Record brand comparison…", e2e58cda "Bind final brand source review…"), net ONE file ADDED: projects/rasa-community/handoff/2026-10-16-brand-recon/state.json (42 lines, 2,479 B). Nothing modified or deleted.
+- METADATA ONLY: brand commit a3b78c78, website base 201b9322, candidate tree bbe00e9c; "Staged uncommitted isolated source; no website PR or publication claim"; no deploy or live change claimed.
+- ALL 5 evidence references (brand-comparison-delivery-v3.json, actual-v8-owner-audit.json, qualification-v8 source.json, manifest.json and source.patch 08d8acf0…, the patch Council reviewed) exist with matching sha256.
+- sourceReview quotes Council correctly ("zc-rasa-brand-bbe0-v1 scoped SOURCE APPROVE at exact bbe00e9c; no P1/P2. Excludes fullverify/Netlify/publication").
+- The owner's actual v8 (group 34296: native 0, quiescent, nine stages 0, 52 contexts, 188 artifact hashes, after-open menu geometry passing, the owner's menu inspection) is attributed to the owner, not to Council.
+- The open items are honest: the canonical normal gate and PR sequencing; the full gate still lacks the reviewed 23-October article; legacy icons, scenario-SVG fonts and the pre-existing enlarged-text Showcase/OfficeHours follow-ups; one brand PR after resources #101.
+- The prior records verdicts stay at their own deltas.
+Verdict: RECORDS APPROVE for c66bca6f..e2e58cda at e2e58cda (add-only, metadata-only). Not a source, build, full-gate or publication approval.

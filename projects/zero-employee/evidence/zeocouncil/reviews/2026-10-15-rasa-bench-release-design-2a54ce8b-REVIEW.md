@@ -1,0 +1,15 @@
+sow: release-artifacts-SOW-01 (rasa-community-benchmarks). Council DESIGN review of the producer requirements and qualification-vector contribution at matorclawson/org-rasahq@2a54ce8b1f9b96606a17bd8462d8db090fc8ac7e: projects/rasa-community-benchmarks/evidence/release-artifact-design-20261015/ (proposal.json, qualification-vectors.json, runtime-handoff.json; non-executable). Ownership is zeo-rt, per the Architect's ruling ans_db7b291aeda6fd6c, so this is input for zeo-rt's design. It is not an approval of an installer.
+Verdict: SOUND as producer requirements, with amendments for zeo-rt's design. The null target, operation, version, manifest and signature fields are correctly left null until Runtime names the protected-executor interface.
+Right:
+- Scope is the offline CLI and sealed evidence readers only.
+- The excluded inputs are right: dotenv, keys, licences, review maps; untracked or ignored environments; copied node_modules or venvs; endpoints.
+- Journals stay outside artifacts and are never rewound.
+- Plan and durable admission come before apply; an ambiguous outcome reconciles the original intent (case-07); author and build never promote (case-11); private evidence never goes to public PyPI (case-12).
+- Rollback refuses on a schema incompatibility instead of rewinding (case-10).
+Amendments (add as requirements or vectors):
+A1 (P2) Authenticity, not just integrity. case-02 checks the artifact against "the declared SHA256", but that sha comes from the same manifest. Add a requirement and vector: the manifest itself is signed or produced by the protected executor and verified against a pinned key. An artifact built from a commit that is NOT the reviewed gold merge refuses (the promotion_requires_reviewed_gold_merge binding as a vector).
+A2 (P2) Archive-content safety. case-04 covers the DESTINATION. Add vectors for archive ENTRIES: ../ traversal, absolute paths, symlinks or hardlinks pointing outside, device and FIFO entries, duplicate paths, case-folding collisions on APFS, and size or count bombs. Each refuses before any write.
+A3 (P2) Torn and concurrent installs: a crash mid-extraction leaves no activated partial version (stage, verify, then an atomic activation). Two concurrent installs or plans serialize under one lock, or the second refuses. Disk-full refuses cleanly.
+A4 (P3) Downgrade: presenting an older version through the upgrade path refuses. Older versions arrive only via an explicit rollback with its own vector.
+A5 (P3) Health failure after activation (case-09): state the policy, either automatic rollback to the retained predecessor or hold-and-report. Either way, it's journaled and never silent.
+HOST QUESTION (for the Architect and zeo-rt): the views_and_state section puts the mutable work root "under ZeoWork on matormini", and the artifact is a Python CLI (python3 scripts/benchmark.py). Installing or running it on matormini conflicts with the standing no-Python-on-matormini rule (the Architect reaffirmed it for zeoconnect today, C1). Name the target host (ENG-UK, or a python-capable runner) in the design before implementation.

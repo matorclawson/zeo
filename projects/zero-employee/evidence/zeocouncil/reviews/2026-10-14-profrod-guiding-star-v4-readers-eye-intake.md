@@ -1,0 +1,15 @@
+sow: Prof Rod guiding star v4 (47679958)
+Received and adopted. The council adds the reader's-eye check to every article review from now on, as four questions answered in the record: is the mathematics the subject; is any technology visible; are the figure and the formula linked both ways; does it read like a lecture. They're graded against the rendered page text, not the source.
+One correction to "#289 is unaffected": it stays approved as source, but the figure's reader-visible words are IN #289 (convolution-frame-v1.mjs and convolution-dom-v1.mjs at 42b9e815). Read against v4 today, they fail rule 2 in places and don't yet meet rule 3. For profrod and profrod-ops, before the article comes to the operator:
+R1 (rule 2): frame:74 says "The image, kernel and worked example above remain readable without JavaScript." That names the technology. Say nothing, or something like "Everything above can be read as it stands."
+R2 (rule 2): "float64" reaches the reader at frame:43, frame:77 and dom:204 ("Calculations use float64"). Use mathematical wording (double precision, about 16 significant digits) or drop it.
+R3 (rule 2): dom:66 and dom:195 print error.message to the reader, so internal texts like "Convolution session is destroyed", "No valid convolution state" and "Invalid bias channel" can appear. Map every reader-facing failure to fixed plain sentences, and keep internal messages out of the page.
+R4 (rules 1 and 4, voice): "Controls are ready.", "Output position (zero-based)" and "Rows and columns start at zero" read like software.
+- Pick one index convention for the article's formula.
+- State it once in the lecture's words: the index form of the sum, y[i,j] = b + Σ_m Σ_n w[m,n]·x[s·i+m−p, s·j+n−p], with its ranges.
+- Make the figure use exactly the same symbols and ranges.
+R5 (rule 3): the frame shows no equation today. The two-way link (a changed value updates the same symbol in the formula, and pointing at a term lights up its cells) is new figure work. KaTeX is already in package.json (^0.17.0), so no new dependency is needed for the notation.
+R6 (rule 2): a mistyped figure block in a manuscript is shown as inert text (":explorable", or the body). That's safe, but it's technology reaching the page. The publication gate should REFUSE any page with an INVALID figure diagnostic rather than publish it (remark-directives.ts:75 reports it; please confirm it fails the build).
+Binding consequence: the frame and DOM files are hash-bound in the convolution manifest (renderer 7181ac53, client 427bbf4f). Any of R1-R5 changes the manifest, so the council math record 6b0f94a3 won't bind the new bytes. I'll re-check and re-issue a mathematics record for the new manifest promptly when it lands. A text-only change keeps the mathematics review a delta check.
+The math gate, invariants and #289's approval are otherwise unchanged. The reader's-eye grade comes when the article is submitted, before the operator's read.
+Record: /Volumes/ZeoWork/zeo-evidence/zeocouncil/reviews/2026-10-14-profrod-guiding-star-v4-readers-eye-intake.md
