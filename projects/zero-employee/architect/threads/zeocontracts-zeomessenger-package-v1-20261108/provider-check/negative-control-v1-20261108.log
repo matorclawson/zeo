@@ -1,0 +1,43 @@
+# negative control v1, 2026-11-08T03:43:11Z, go version go1.27.0 darwin/arm64: nine corruptions in a scratch copy of the package
+# N1 valid-time-comma-fraction expect refuse; N2 invalid-time-lowercase-z expect accept; N3 invalid-status-missing error_from source.LoadPost; N4 invalid-unknown-participant error text changed; N5 valid-depth-empty-128 expect refuse; N6 observed-sha256-number-text-differs expect accept; N7 valid-time-one-digit-hour unknown expect member; N8 a malformed $repeat in valid-byte-budget-splits; N9 valid-empty.json renamed
+# Run 1 has all nine; N8 stops the run with a panic by design, so run 2 restores N8 to show the other eight caught.
+## run 1
+--- FAIL: TestPackageFixtures (0.02s)
+    --- FAIL: TestPackageFixtures/valid-depth-empty-128 (0.00s)
+        fixtures_test.go:114: valid-depth-empty-128: accepted, want refuse
+    --- FAIL: TestPackageFixtures/invalid-status-missing (0.00s)
+        fixtures_test.go:278: invalid-status-missing: error &errors.errorString{s:"status absent"} is not the value source.LoadPost returned (&errors.errorString{s:"post absent"}), unchanged
+    --- FAIL: TestPackageFixtures/invalid-time-lowercase-z (0.00s)
+        fixtures_test.go:110: invalid-time-lowercase-z: refused message.history_time_invalid, want accept
+    --- FAIL: TestPackageFixtures/invalid-unknown-participant (0.00s)
+        fixtures_test.go:118: invalid-unknown-participant: error "participant absent", want "participant missing"
+    --- FAIL: TestPackageFixtures/observed-sha256-number-text-differs (0.00s)
+        fixtures_test.go:110: observed-sha256-number-text-differs: refused message.history_changed, want accept
+    --- FAIL: TestPackageFixtures/valid-byte-budget-splits (0.00s)
+panic: malformed $repeat map[$repeat:[x 184320] extra:1] [recovered, repanicked]
+	SCRATCH/run/fixtures_test.go:132 +0x2e8
+	SCRATCH/run/fixtures_test.go:144 +0x310
+	SCRATCH/run/fixtures_test.go:246 +0x2b0
+	SCRATCH/run/fixtures_test.go:446 +0x2dc
+FAIL	mlprobe	0.179s
+FAIL
+## run 2 (N8 restored)
+--- FAIL: TestPackageFixtures (0.03s)
+    --- FAIL: TestPackageFixtures/valid-depth-empty-128 (0.00s)
+        fixtures_test.go:114: valid-depth-empty-128: accepted, want refuse
+    --- FAIL: TestPackageFixtures/invalid-status-missing (0.00s)
+        fixtures_test.go:278: invalid-status-missing: error &errors.errorString{s:"status absent"} is not the value source.LoadPost returned (&errors.errorString{s:"post absent"}), unchanged
+    --- FAIL: TestPackageFixtures/invalid-time-lowercase-z (0.00s)
+        fixtures_test.go:110: invalid-time-lowercase-z: refused message.history_time_invalid, want accept
+    --- FAIL: TestPackageFixtures/invalid-unknown-participant (0.00s)
+        fixtures_test.go:118: invalid-unknown-participant: error "participant absent", want "participant missing"
+    --- FAIL: TestPackageFixtures/observed-sha256-number-text-differs (0.00s)
+        fixtures_test.go:110: observed-sha256-number-text-differs: refused message.history_changed, want accept
+    fixtures_test.go:405: SCRATCH/neg/specs/zeomessenger/fixtures/history/valid-empty-renamed.json: name or folder does not match fixture "valid-empty", operation "history"
+    --- FAIL: TestPackageFixtures/valid-time-comma-fraction (0.00s)
+        fixtures_test.go:114: valid-time-comma-fraction: accepted, want refuse
+    fixtures_test.go:412: SCRATCH/neg/specs/zeomessenger/fixtures/history/valid-time-one-digit-hour.json: not valid against fixture.schema.json: [: oneOf: 0 alternatives match, want exactly 1]
+    fixtures_test.go:452: fixtures run: map[decode-record:19 decode-value:6 history:52], total 77
+FAIL
+FAIL	mlprobe	0.178s
+FAIL

@@ -1,0 +1,43 @@
+#!/bin/bash
+# zeo-seat-perms-v1: install the seat launcher, and allow the Architect's Claude Code to run ONLY that launcher.
+# Run by the operator on the Mac mini as rodbot. Safe to run twice. Interim until "zeo session start" ships.
+set -eu
+if [ "$(id -un)" != rodbot ]; then echo "RESULT ZEO-SEAT-PERMS FAIL: run as rodbot"; exit 1; fi
+L=/Users/rodbot/.local/bin/zeo-seat-start-v1.sh
+mkdir -p /Users/rodbot/.local/bin
+cat > "$L" <<'LAUNCH'
+#!/bin/bash
+# zeo-seat-start-v1 <seat>: start ONE prepared Codex seat in tmux zeo2. It refuses unless the Architect prepared it:
+# a charter /Volumes/ZeoWork/<seat>/CHARTER-<seat>-v*.md, a git workspace under /Volumes/ZeoWork/<seat>/ whose
+# upstream push is DISABLED, a registered mailbox, and no session of that name already running.
+set -eu
+S=${1:?usage: zeo-seat-start-v1.sh <seat>}
+if ! [[ "$S" =~ ^[a-z0-9][a-z0-9-]{2,39}$ ]]; then echo "REFUSE: bad seat name"; exit 1; fi
+W=/Volumes/ZeoWork/$S
+C=$(ls "$W"/CHARTER-"$S"-v*.md 2>/dev/null | tail -1)
+if [ -z "$C" ]; then echo "REFUSE: no charter in $W"; exit 1; fi
+G=$(find "$W" -mindepth 2 -maxdepth 2 -name .git -type d 2>/dev/null | head -1)
+if [ -z "$G" ]; then echo "REFUSE: no git workspace in $W"; exit 1; fi
+D=${G%/.git}
+if ! git -C "$D" remote get-url --push upstream 2>/dev/null | grep -qx DISABLED; then echo "REFUSE: upstream push is not DISABLED in $D"; exit 1; fi
+if ! [ -f "/Volumes/ZeoWork/zeo-mailbox/org/instances/$S.json" ]; then echo "REFUSE: mailbox $S is not registered"; exit 1; fi
+T=/private/tmp/tmux-501/zeo2
+if tmux -S "$T" has-session -t "$S" 2>/dev/null; then echo "REFUSE: session $S already exists"; exit 1; fi
+tmux -S "$T" new-session -d -s "$S" -c "$D" -e ZMAIL_INSTANCE="$S" /Users/rodbot/.local/bin/codex -C "$D" -m gpt-6.1-sol -c model_reasoning_effort=high --dangerously-bypass-approvals-and-sandbox --disable shell_snapshot -c allow_login_shell=false "You are the $S seat, not the Architect and not any other seat. Read your charter at $C in full, then do its First hour."
+echo "RESULT SEAT-START $S started cwd=$D charter=$C"
+LAUNCH
+chmod 755 "$L"
+F=/Users/rodbot/.claude/settings.json
+if [ -f "$F" ]; then cp -p "$F" "$F.bak-zeo-seat-perms-v1"; fi
+python3 - "$F" "$L" <<'PY'
+import json, os, sys
+f, l = sys.argv[1], sys.argv[2]
+d = json.load(open(f)) if os.path.exists(f) and os.path.getsize(f) > 0 else {}
+allow = d.setdefault("permissions", {}).setdefault("allow", [])
+rule = "Bash(%s:*)" % l
+if rule not in allow:
+    allow.append(rule)
+json.dump(d, open(f, "w"), indent=2)
+print("allowed:", rule)
+PY
+echo "RESULT ZEO-SEAT-PERMS OK launcher=$L"

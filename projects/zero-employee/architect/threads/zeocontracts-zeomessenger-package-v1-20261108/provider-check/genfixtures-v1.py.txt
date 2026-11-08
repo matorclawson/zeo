@@ -1,0 +1,83 @@
+# Generates the fixtures added or changed in package v1 (zeocontracts PR 3 review: M1, L2, L3, L4).
+# Run: python3 -I genfixtures-v1.py.txt <package root holding specs/>. Writes JSON files only; overwrites only the names below.
+import json, sys, os
+root = os.path.join(sys.argv[1], "specs", "zeomessenger", "fixtures")
+PIN = "rodriveracom/zeomessenger@34d8b2a8"
+def post(mid, created_at, **extra):
+    p = {"message_id": mid, "project_id": "project", "from_instance": "reader", "recipients": ["actor"], "body": "body", "created_at": created_at, "sha256": "digest-" + mid}
+    p.update(extra)
+    return p
+def status(mid, **extra):
+    s = {"project_id": "project", "sha256": "digest-" + mid, "recipients": [{"state": "delivered"}]}
+    s.update(extra)
+    return s
+def history(name, rules, posts, statuses, expect, derived, note=None, participant="reader", **src):
+    source = {"participants": ["reader"], "now": "2026-10-09T12:00:00Z", "posts": posts, "statuses": statuses}
+    source.update(src)
+    f = {"fixture": name, "rule": rules, "operation": "history", "source": source,
+         "options": {"project": "project", "participant": participant}, "expect": expect, "derived_from": derived}
+    if note: f["note"] = note
+    write("history", f)
+def write(op, f):
+    with open(os.path.join(root, op, f["fixture"] + ".json"), "w", encoding="utf-8") as fh:
+        json.dump(f, fh, indent=1, ensure_ascii=False); fh.write("\n")
+T = PIN + ":messagelog/history.go:84-88"
+def one_time(name, ts, ok, tag, note):
+    exp = {"result": "accept", "rows": ["msg"], "next_cursor": ""} if ok else {"result": "refuse", "error": "message.history_time_invalid"}
+    history(name, ["MLH-9"], [post("msg", ts)], {"msg": status("msg")}, exp, T, note=tag + ": " + note)
+# M1: the created_at grammar, behaviour.md 3.1, T1-T8 and the boundaries beside them
+one_time("invalid-time-lowercase-z", "2026-10-09T12:00:00z", False, "T1", "RFC 3339 allows a lowercase z; Go time.Parse(RFC3339Nano) refuses it")
+one_time("invalid-time-lowercase-t", "2026-10-09t12:00:00Z", False, "T1", "RFC 3339 allows a lowercase t; refused here")
+one_time("invalid-time-leap-second", "2016-12-31T23:59:60Z", False, "T2", "a real leap second, allowed by RFC 3339; refused here")
+one_time("valid-time-comma-fraction", "2026-10-09T12:00:00,5Z", True, "T3", "a comma as the fraction separator, not RFC 3339; accepted here")
+one_time("valid-time-offset-hour-24", "2026-10-09T12:00:00+24:00", True, "T4", "offset hours 24, not RFC 3339; accepted here")
+one_time("valid-time-offset-minute-60", "2026-10-09T12:00:00+01:60", True, "T5", "offset minutes 60, not RFC 3339; accepted here")
+one_time("valid-time-one-digit-hour", "2026-10-09T1:00:00Z", True, "T6", "a one-digit hour, not RFC 3339; accepted here")
+one_time("invalid-time-zero-instant-by-offset", "0001-01-01T01:00:00+01:00", False, "T8", "names the zero instant through an offset; refused like 0001-01-01T00:00:00Z")
+one_time("invalid-time-offset-minute-61", "2026-10-09T12:00:00+01:61", False, "boundary of T5", "offset minutes above 60 are refused")
+one_time("invalid-time-offset-hour-25", "2026-10-09T12:00:00+25:00", False, "boundary of T4", "offset hours above 24 are refused")
+one_time("invalid-time-space-separator", "2026-10-09 12:00:00Z", False, "separator", "a space instead of T is refused (RFC 3339's grammar also requires T)")
+one_time("invalid-time-not-string", 5, False, "type", "created_at is a JSON number; str() gives the empty string, which does not parse (history.go:186)")
+history("valid-time-subnanosecond-truncated", ["MLH-4", "MLH-9"],
+        [post("msg_a", "2026-10-09T12:00:00.0000000009Z"), post("msg_b", "2026-10-09T12:00:00Z")],
+        {"msg_a": status("msg_a"), "msg_b": status("msg_b")},
+        {"result": "accept", "rows": ["msg_a", "msg_b"], "next_cursor": ""},
+        PIN + ":messagelog/history.go:84-91, 131",
+        note="T7: the tenth fraction digit is dropped, so both posts name the same instant and sort by message_id; an implementation that keeps it would return msg_b first")
+history("valid-time-offset-24-orders-by-instant", ["MLH-4", "MLH-9"],
+        [post("msg_a", "2026-10-09T00:00:00Z"), post("msg_b", "2026-10-09T12:00:00+24:00")],
+        {"msg_a": status("msg_a"), "msg_b": status("msg_b")},
+        {"result": "accept", "rows": ["msg_b", "msg_a"], "next_cursor": ""},
+        PIN + ":messagelog/history.go:84-91, 131",
+        note="T4: 2026-10-09T12:00:00+24:00 is 2026-10-08T12:00:00Z, so msg_b sorts first")
+# L2: the sha256 comparison, behaviour.md 3.2, outside the promise (observed-)
+S = PIN + ":messagelog/history.go:153"
+p = post("msg", "2026-10-09T12:00:00Z"); del p["sha256"]
+st = status("msg"); del st["sha256"]
+history("observed-sha256-both-absent-pass", ["MLH-10"], [p], {"msg": st}, {"result": "accept", "rows": ["msg"], "next_cursor": ""}, S,
+        note="observed behaviour, not promised: with no sha256 on either record the comparison is nil against nil and passes; see behaviour.md 3.2")
+st = status("msg"); st["sha256"] = None
+history("observed-sha256-absent-vs-null-pass", ["MLH-10"], [p], {"msg": st}, {"result": "accept", "rows": ["msg"], "next_cursor": ""}, S,
+        note="observed behaviour, not promised: an absent sha256 and a JSON null are both nil in Go and compare equal")
+history("observed-sha256-number-text-differs", ["MLH-10", "MLR-6"], [post("msg", "2026-10-09T12:00:00Z", sha256=1)], {"msg": status("msg", sha256=1.5)},
+        {"result": "refuse", "error": "message.history_changed"}, S,
+        note="observed behaviour, not promised: numbers compare by their literal text (json.Number); 1 and 1.5 differ")
+history("observed-sha256-mixed-types-changed", ["MLH-10"], [post("msg", "2026-10-09T12:00:00Z", sha256={"a": 1})], {"msg": status("msg", sha256="digest-msg")},
+        {"result": "refuse", "error": "message.history_changed"}, S,
+        note="observed behaviour, not promised: an object against a string compares unequal; an object against an object would panic, which no fixture expects")
+# L3: errors returned unchanged, with the harness's fixed error texts (fixtures/README.md, section 4)
+history("invalid-unknown-participant", ["MLH-2"], [], {}, {"result": "refuse", "error": "participant absent", "error_from": "source.CheckParticipant"},
+        PIN + ":messagelog/history.go:63-65", note="the source's own error comes back unchanged: the same value, so the same text", participant="nobody")
+history("invalid-status-missing", ["MLH-11"], [post("msg", "2026-10-09T12:00:00Z")], {}, {"result": "refuse", "error": "status absent", "error_from": "source.LogStatus"},
+        PIN + ":messagelog/history.go:149-152", note="the source's own error comes back unchanged")
+history("invalid-scan-load-error", ["MLH-11"], [], {}, {"result": "refuse", "error": "post absent", "error_from": "source.LoadPost"},
+        PIN + ":messagelog/history.go:116-119", note="the one listed name is empty and does not load; the LoadPost error comes back unchanged, before any scope check",
+        post_names_count=1)
+# L4: empty containers at the depth limit, behaviour.md MLR-5
+def nested(n): return '{"a":' + "[" * n + "]" * n + "}"
+D = PIN + ":messagelog/json.go:46-49, 81-92"
+write("decode-record", {"fixture": "valid-depth-empty-128", "rule": ["MLR-5"], "operation": "decode-record", "input": nested(128),
+      "expect": {"result": "accept"}, "derived_from": D, "note": "128 nested empty arrays in the root object: the innermost array is at depth 128 and reads nothing inside it"})
+write("decode-record", {"fixture": "invalid-depth-empty-129", "rule": ["MLR-5"], "operation": "decode-record", "input": nested(129),
+      "expect": {"result": "refuse", "error": "JSON nesting limit"}, "derived_from": D, "note": "129 nested empty arrays in the root object: the innermost array is at depth 129"})
+print("written")

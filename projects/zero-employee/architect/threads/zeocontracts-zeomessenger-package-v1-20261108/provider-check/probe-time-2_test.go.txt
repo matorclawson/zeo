@@ -1,0 +1,29 @@
+package mlprobe
+
+import (
+	"fmt"
+	"testing"
+	"time"
+)
+
+func TestTimes2(t *testing.T) {
+	for _, ts := range []string{
+		"2026-10-09T12:5:00Z", "2026-10-09T12:00:5Z", "2026-10-09T12:60:00Z", "2026-10-09T1:2:3Z", "2026-1-09T12:00:00Z", "26-10-09T12:00:00Z",
+		"2026-10-09T12:00:00+01:61", "2026-10-09T12:00:00+24:59", "2026-10-09T12:00:00+24:60", "2026-10-09T12:00:00+24:61", "2026-10-09T12:00:00+00:60",
+		"2026-10-09T12:00:00+1:00", "2026-10-09T12:00:00+01:0", "2026-10-09T012:00:00Z", "2026-10-09T12:00:00.0000000001Z", "0001-01-01T00:00:00.0000000001Z",
+		"2026-10-09T12:00:00.000000000Z", "2026-10-09T12:00:00,000000001Z", "2026-10-09T12:00:00.5,5Z", "2026-10-09T12:00:00,5+01:00", "2026-10-09T00:00:00-24:00",
+	} {
+		fmt.Printf("%-40q %s\n", ts, try(ts))
+	}
+	a, e1 := time.Parse(time.RFC3339Nano, "2026-10-09T12:00:00.0000000001Z")
+	b, e2 := time.Parse(time.RFC3339Nano, "2026-10-09T12:00:00Z")
+	fmt.Println("sub-ns equal:", a.Equal(b), e1, e2)
+	c, _ := time.Parse(time.RFC3339Nano, "2026-10-09T12:00:00.9999999999Z")
+	fmt.Println("9999999999 ->", c.Format(time.RFC3339Nano))
+	d, _ := time.Parse(time.RFC3339Nano, "2026-10-09T12:00:00+24:00")
+	fmt.Println("+24:00 ->", d.UTC().Format(time.RFC3339Nano))
+	g, _ := time.Parse(time.RFC3339Nano, "2026-10-09T12:00:00+01:60")
+	fmt.Println("+01:60 ->", g.UTC().Format(time.RFC3339Nano))
+	h, _ := time.Parse(time.RFC3339Nano, "2026-10-09T1:00:00Z")
+	fmt.Println("T1 ->", h.UTC().Format(time.RFC3339Nano))
+}

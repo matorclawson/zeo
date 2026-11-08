@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.zeo.ac/zeomessenger/history/v1/history-options.schema.json",
+  "title": "zeomessenger history options, major 1",
+  "description": "The logical inputs of messagelog.History (rodriveracom/zeomessenger@34d8b2a8:messagelog/history.go:32-35, validated at 57-62). The Go struct HistoryOptions has no JSON tags, so messagelog defines no wire encoding for options; the property names below are the package's logical names. How a gateway carries them (query parameters, body) is not part of this contract (README open question 4).",
+  "type": "object",
+  "properties": {
+    "project": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,255}$",
+      "description": "Required; HistoryOptions.Project; the identifier pattern at history.go:178."
+    },
+    "participant": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,255}$",
+      "description": "Required; HistoryOptions.Participant. Must also exist in the source (CheckParticipant, history.go:63). Existence is not authorisation (history.go:17-18)."
+    },
+    "after": {
+      "type": "string",
+      "description": "Optional cursor: the message_id of a post in the same scope. Empty or absent means from the start. Not pattern-checked by History itself; it is looked up through the source (history.go:93-102)."
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "default": 0,
+      "description": "Rows per page. 0 means 50 (history.go:57, 60-62)."
+    }
+  },
+  "required": ["project", "participant"],
+  "additionalProperties": false
+}

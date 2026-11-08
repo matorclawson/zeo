@@ -1,0 +1,22 @@
+{
+ "fixture": "valid-receipt-then-next",
+ "rule": [
+  "MLV-1",
+  "MLV-4",
+  "MLV-6"
+ ],
+ "operation": "decode-value",
+ "input": "[1,{\"generation\":2}] {\"next\":3}",
+ "expect": {
+  "result": "accept",
+  "values": 2,
+  "number_text": {
+   "0/0": "1",
+   "0/1/generation": "2",
+   "1/next": "3"
+  },
+  "then": "eof"
+ },
+ "derived_from": "rodriveracom/zeomessenger@34d8b2a8:messagelog/json_test.go:45-61",
+ "note": "reads two values from one decoder; number_text keys are value-index/JSON-pointer"
+}

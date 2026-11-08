@@ -1,0 +1,61 @@
+# zeocontracts package manifest: zeomessenger
+# Drafted by the Architect, 8 Nov 2026. Status is not written in this file: see ../README.md, Status.
+# This manifest shape is the external council's illustrative one (service-contracts SOW-1, evidence REQUEST..., section 2);
+# zeocontracts FORMAT.md v1 has no package-manifest format yet, so this file is itself a proposal.
+# Facts are cited as repo@sha:path:line. The pinned source is rodriveracom/zeomessenger@34d8b2a87285 (the version
+# zeoruntime pins in go.mod line 9). messagelog/history.go is byte-identical on main 2d76776725d1; messagelog/json.go
+# differs there only in its package comment (line 1).
+schema: zeocontracts/package-manifest/v0-draft
+service_id: zeomessenger
+owner_seat: zeomessenger            # services/zeomessenger.yaml owner_seat
+repo: rodriveracom/zeomessenger
+source_read: 34d8b2a87285c6c36394f68baccf3582a4c5fe9f
+package_version: 1.0.0
+
+provides:
+  - capability: messenger.communication-record-codec
+    contract: zeomessenger/messagelog-record
+    major: 1
+    form: data-format             # a decoding rule set; today shipped only as Go code (messagelog.Decode, DecodeValue)
+    files:
+      - messagelog-record.schema.json
+      - behaviour.md              # sections 1 and 2
+      - fixtures/README.md        # the fixture format
+      - fixtures/fixture.schema.json
+      - fixtures/decode-record/
+      - fixtures/decode-value/
+    source: rodriveracom/zeomessenger@34d8b2a8:messagelog/json.go:13-94
+
+  - capability: messenger.conversation-history-page
+    contract: zeomessenger/history
+    major: 1
+    form: read-semantics          # an algorithm over a caller-supplied, already-scoped source; no network operation
+    wire_schema: zeo.operator-message-history/v1
+    files:
+      - history.md
+      - history-options.schema.json
+      - history-page.schema.json
+      - behaviour.md              # section 3, with 3.1 the created_at grammar and 3.2 the sha256 comparison
+      - fixtures/README.md
+      - fixtures/fixture.schema.json
+      - fixtures/history/
+    source: rodriveracom/zeomessenger@34d8b2a8:messagelog/history.go:13-196
+
+# Neither capability is an HTTP, event or CLI operation. No operation IDs are declared, because none exist:
+# the code is a library the consumer runs in its own process, against its own store.
+operations: []
+
+requires: []                      # messagelog imports the Go standard library only (json.go:5-11, history.go:3-11)
+
+known_consumers:
+  - service: zeoruntime
+    uses:
+      - "messagelog.Record as relay.Record (internal/relay/schema.go:17), messagelog.Decode (schema.go:73)"
+      - "messagelog.DecodeValue for delivery and business-result receipts (internal/relay/messages.go:281-292)"
+      - "messagelog.History, HistoryOptions, HistoryRow, HistoryPage, MaxHistoryPageBytes, HistorySource (internal/relay/log_history.go:12-34)"
+    source: rodriveracom/zeoruntime@532d43af:internal/relay (same bytes at R7 26a08806)
+    intent: "replace the import with its own implementation of these rules, verified against fixtures/ (service-contracts SOW-1, step 3)"
+
+not_in_this_package:
+  - "messagelog.TransactionLog and TransactionStore (main only: messagelog/transaction.go, transaction_port.go). Not in the pinned version, not used by zeoruntime. A later package."
+  - "The zmsgd REST, MCP and CLI interfaces listed in services/zeomessenger.yaml. Separate packages."

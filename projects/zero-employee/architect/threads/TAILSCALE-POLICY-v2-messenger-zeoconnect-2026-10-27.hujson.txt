@@ -1,0 +1,71 @@
+// ZEO policy: everything stays open as before, except Zeo Messenger's port 7743 on mac-mini
+// and on zeo-internal-production-02, which only the named hosts may reach (ZEO-LEDGER SOW-95 section 4, SOW-96).
+// v2, 27 Oct 2026: zeoconnect-production-01 may also reach port 7743 on zeo-internal-production-02 only.
+{
+	// Named devices, by their Tailscale IP.
+	"hosts": {
+		"mac-mini": "100.123.206.49",
+		"eng-uk-0006": "100.125.183.112",
+		"rodimac": "100.97.168.76",
+		"zeo-internal-production-02": "100.105.32.109",
+		"zeoconnect-production-01": "100.108.42.74",
+	},
+
+	"grants": [
+		// Allow all connections on every port except 7743 (was: "ip": ["*"]).
+		{"src": ["*"], "dst": ["*"], "ip": ["1-7742", "7744-65535"]},
+
+		// Zeo Messenger: only the three seat hosts reach port 7743 on mac-mini.
+		{
+			"src": ["mac-mini", "eng-uk-0006", "rodimac"],
+			"dst": ["mac-mini", "zeo-internal-production-02"],
+			"ip": ["7743"],
+		},
+
+		// Zeo Messenger on zeo-internal-production-02: the ZEOconnect server reaches it too (v2).
+		{
+			"src": ["zeoconnect-production-01"],
+			"dst": ["zeo-internal-production-02"],
+			"ip": ["7743"],
+		},
+	],
+
+	// Define users and devices that can use Tailscale SSH.
+	"ssh": [
+		// Allow all users to SSH into their own devices in check mode.
+		{
+			"action": "check",
+			"src": ["autogroup:member"],
+			"dst": ["autogroup:self"],
+			"users": ["autogroup:nonroot", "root"],
+		},
+	],
+	"nodeAttrs": [
+		{
+			// Funnel policy, which lets tailnet members control Funnel for their own devices.
+			"target": ["autogroup:member"],
+			"attr": ["funnel"],
+		},
+	],
+
+	// Checked by Tailscale on every save; the save is refused if one fails.
+	"tests": [
+		// The seat hosts reach Messenger.
+		{"src": "eng-uk-0006", "accept": ["mac-mini:7743"]},
+		{"src": "rodimac", "accept": ["mac-mini:7743"]},
+		// Messenger on zeo-internal-production-02 (-02): the same three seat hosts reach it.
+		{"src": "eng-uk-0006", "accept": ["zeo-internal-production-02:7743"]},
+		{"src": "mac-mini", "accept": ["zeo-internal-production-02:7743"]},
+		{"src": "rodimac", "accept": ["zeo-internal-production-02:7743"]},
+		{"src": "100.83.21.126", "deny": ["zeo-internal-production-02:7743"]},
+		// v2: the ZEOconnect server reaches Messenger on -02, but not the Mac mini's 7743.
+		{"src": "zeoconnect-production-01", "accept": ["zeo-internal-production-02:7743"]},
+		{"src": "zeoconnect-production-01", "deny": ["mac-mini:7743"]},
+		// Any other device (dh1's address) is refused 7743 but keeps every other port.
+		{
+			"src": "100.83.21.126",
+			"deny": ["mac-mini:7743"],
+			"accept": ["mac-mini:22", "mac-mini:7744"],
+		},
+	],
+}

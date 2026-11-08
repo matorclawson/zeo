@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.zeo.ac/zeomessenger/fixtures/v1/fixture.schema.json",
+  "title": "zeomessenger package fixture, major 1",
+  "description": "One fixture file in fixtures/<operation>/<fixture>.json. This schema fixes the shape; fixtures/README.md fixes the meaning of every member and the behaviour the harness's source must have. A file that passes this schema can still break a rule only README.md can state, for example that the file name equals the fixture member.",
+  "oneOf": [
+    { "$ref": "#/$defs/decode-record" },
+    { "$ref": "#/$defs/decode-value" },
+    { "$ref": "#/$defs/history" }
+  ],
+  "$defs": {
+    "name": { "type": "string", "pattern": "^(valid|invalid|observed)-[a-z0-9_-]+$" },
+    "rules": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^ML[RVH]-[0-9]+$" } },
+    "derived": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@[0-9a-f]{8,40}:\\S" },
+    "note": { "type": "string", "description": "Free text for readers. A harness ignores it." },
+    "path-map": {
+      "description": "Keys are slash paths into the result (README.md section 3.3); values are the expected strings.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^/?[^/]*(/[^/]*)*$" },
+      "additionalProperties": { "type": "string" }
+    },
+    "error-text": { "type": "string", "description": "The exact text of the returned error (README.md section 3.4)." },
+    "decode-expect": {
+      "type": "object",
+      "properties": {
+        "result": { "enum": ["accept", "refuse"] },
+        "error": { "$ref": "#/$defs/error-text" },
+        "number_text": { "$ref": "#/$defs/path-map" },
+        "string_value": { "$ref": "#/$defs/path-map" }
+      },
+      "required": ["result"],
+      "additionalProperties": false
+    },
+    "decode-value-expect": {
+      "type": "object",
+      "properties": {
+        "result": { "enum": ["accept", "refuse"] },
+        "error": { "$ref": "#/$defs/error-text" },
+        "number_text": { "$ref": "#/$defs/path-map" },
+        "string_value": { "$ref": "#/$defs/path-map" },
+        "values": { "type": "integer", "minimum": 1 },
+        "then": { "const": "eof" }
+      },
+      "required": ["result"],
+      "additionalProperties": false
+    },
+    "decode-record": {
+      "type": "object",
+      "properties": {
+        "fixture": { "$ref": "#/$defs/name" },
+        "rule": { "$ref": "#/$defs/rules" },
+        "operation": { "const": "decode-record" },
+        "input": { "type": "string" },
+        "input_base64": { "type": "string", "pattern": "^[A-Za-z0-9+/]*={0,2}$" },
+        "expect": { "$ref": "#/$defs/decode-expect" },
+        "derived_from": { "$ref": "#/$defs/derived" },
+        "note": { "$ref": "#/$defs/note" }
+      },
+      "required": ["fixture", "rule", "operation", "expect", "derived_from"],
+      "oneOf": [ { "required": ["input"] }, { "required": ["input_base64"] } ],
+      "additionalProperties": false
+    },
+    "decode-value": {
+      "type": "object",
+      "properties": {
+        "fixture": { "$ref": "#/$defs/name" },
+        "rule": { "$ref": "#/$defs/rules" },
+        "operation": { "const": "decode-value" },
+        "input": { "type": "string" },
+        "input_base64": { "type": "string", "pattern": "^[A-Za-z0-9+/]*={0,2}$" },
+        "expect": { "$ref": "#/$defs/decode-value-expect" },
+        "derived_from": { "$ref": "#/$defs/derived" },
+        "note": { "$ref": "#/$defs/note" }
+      },
+      "required": ["fixture", "rule", "operation", "expect", "derived_from"],
+      "oneOf": [ { "required": ["input"] }, { "required": ["input_base64"] } ],
+      "additionalProperties": false
+    },
+    "stored-post": {
+      "description": "A post the source stores, before $repeat expansion. Any members; message_id names it.",
+      "type": "object",
+      "properties": { "message_id": { "type": "string" } },
+      "required": ["message_id"],
+      "additionalProperties": true
+    },
+    "history-source": {
+      "type": "object",
+      "properties": {
+        "participants": { "type": "array", "items": { "type": "string" } },
+        "now": { "type": "string", "format": "date-time" },
+        "posts": { "type": "array", "items": { "$ref": "#/$defs/stored-post" } },
+        "statuses": { "type": "object", "additionalProperties": { "type": "object" } },
+        "post_names_count": { "type": "integer", "minimum": 1 },
+        "cancelled": { "const": true },
+        "change_on_second_read": {
+          "type": "object",
+          "properties": {
+            "message_id": { "type": "string" },
+            "field": { "type": "string" },
+            "value": {}
+          },
+          "required": ["message_id", "field", "value"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["participants", "now", "posts", "statuses"],
+      "additionalProperties": false
+    },
+    "history-options": {
+      "type": "object",
+      "properties": {
+        "project": { "type": "string" },
+        "participant": { "type": "string" },
+        "after": { "type": "string" },
+        "limit": { "type": "integer" }
+      },
+      "required": ["project", "participant"],
+      "additionalProperties": false
+    },
+    "history-expect": {
+      "type": "object",
+      "properties": {
+        "result": { "enum": ["accept", "refuse"] },
+        "error": { "$ref": "#/$defs/error-text" },
+        "error_from": { "enum": ["source.CheckParticipant", "source.LoadPost", "source.LogStatus"] },
+        "source_reads": { "type": "integer", "minimum": 0 },
+        "rows": { "type": "array", "items": { "type": "string" } },
+        "row_count": { "type": "integer", "minimum": 0 },
+        "next_cursor": { "type": "string" },
+        "max_encoded_bytes": { "type": "integer", "minimum": 1 },
+        "schema": { "const": "zeo.operator-message-history/v1" },
+        "observed_at": { "type": "string", "format": "date-time" },
+        "status_value": {
+          "description": "Keys are <row index>/<slash path> into that row's status record.",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "pattern": "^[0-9]+/[^/]+(/[^/]*)*$" },
+          "additionalProperties": { "type": "string" }
+        }
+      },
+      "required": ["result"],
+      "additionalProperties": false
+    },
+    "history": {
+      "type": "object",
+      "properties": {
+        "fixture": { "$ref": "#/$defs/name" },
+        "rule": { "$ref": "#/$defs/rules" },
+        "operation": { "const": "history" },
+        "source": { "$ref": "#/$defs/history-source" },
+        "options": { "$ref": "#/$defs/history-options" },
+        "expect": { "$ref": "#/$defs/history-expect" },
+        "derived_from": { "$ref": "#/$defs/derived" },
+        "note": { "$ref": "#/$defs/note" }
+      },
+      "required": ["fixture", "rule", "operation", "source", "options", "expect", "derived_from"],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,87 @@
+import json, base64, os, sys
+B = sys.argv[1] + "/specs/zeomessenger/fixtures/"
+SRC = "rodriveracom/zeomessenger@34d8b2a8"
+n = 0
+def w(sub, name, d):
+    global n
+    d = {"fixture": name, **d}
+    p = B + sub + "/" + name + ".json"
+    assert not os.path.exists(p), p
+    with open(p, "w", encoding="utf-8") as f:
+        json.dump(d, f, indent=1, ensure_ascii=False); f.write("\n")
+    n += 1
+
+# decode-record
+R = lambda name, rules, inp, exp, src, b64=False, **kw: w("decode-record", name, {"rule": rules, "operation": "decode-record", ("input_base64" if b64 else "input"): (base64.b64encode(inp).decode() if b64 else inp), "expect": exp, "derived_from": src, **kw})
+R("valid-nested-wire", ["MLR-6"], '{"id":"message","count":3,"nested":{"generation":2},"recipients":["reader"]}', {"result": "accept", "number_text": {"/count": "3", "/nested/generation": "2"}}, SRC + ":messagelog/json_test.go:10-24")
+R("valid-number-text-kept", ["MLR-6"], '{"a":3.0,"b":1e2,"c":-0}', {"result": "accept", "number_text": {"/a": "3.0", "/b": "1e2", "/c": "-0"}}, SRC + ":messagelog/json.go:23")
+R("valid-trailing-whitespace", ["MLR-4"], '{"a":1}  \n', {"result": "accept"}, SRC + ":messagelog/json.go:28-30")
+R("valid-depth-128", ["MLR-5"], '{"x":' + "[" * 127 + "0" + "]" * 127 + "}", {"result": "accept"}, SRC + ":messagelog/json.go:46-49", note="127 nested arrays in the root object; the scalar sits at depth 128")
+R("invalid-depth-129", ["MLR-5"], '{"x":' + "[" * 128 + "0" + "]" * 128 + "}", {"result": "refuse", "error": "JSON nesting limit"}, SRC + ":messagelog/json.go:46-49")
+R("invalid-depth-test-130", ["MLR-5"], '{"x":' + "[" * 130 + "0" + "]" * 130 + "}", {"result": "refuse", "error": "JSON nesting limit"}, SRC + ":messagelog/json_test.go:35")
+R("invalid-duplicate", ["MLR-2"], '{"id":1,"id":2}', {"result": "refuse", "error": "duplicate_key"}, SRC + ":messagelog/json_test.go:28")
+R("invalid-nested-duplicate", ["MLR-2"], '{"child":{"id":1,"id":2}}', {"result": "refuse", "error": "duplicate_key"}, SRC + ":messagelog/json_test.go:29")
+R("invalid-escaped-duplicate", ["MLR-2"], '{"id":1,"\\u0069d":2}', {"result": "refuse", "error": "duplicate_key"}, SRC + ":messagelog/json_test.go:30")
+R("invalid-trailing-value", ["MLR-4"], '{"id":1}{"id":2}', {"result": "refuse", "error": "trailing JSON"}, SRC + ":messagelog/json_test.go:31")
+R("invalid-array-root", ["MLR-3"], '[]', {"result": "refuse", "error": "record must be a JSON object"}, SRC + ":messagelog/json_test.go:32")
+R("invalid-string-root", ["MLR-3"], '"x"', {"result": "refuse", "error": "record must be a JSON object"}, SRC + ":messagelog/json.go:31-34")
+R("invalid-null-root", ["MLR-3"], 'null', {"result": "refuse", "error": "record must be a JSON object"}, SRC + ":messagelog/json.go:31-34")
+R("invalid-truncated", ["MLR-7"], '{"child":[1', {"result": "refuse"}, SRC + ":messagelog/json_test.go:33")
+R("invalid-empty", ["MLR-7"], '', {"result": "refuse"}, SRC + ":messagelog/json.go:24-27")
+R("invalid-utf8-bytes", ["MLR-1"], bytes([0x7b, 0x22, 0x78, 0x22, 0x3a, 0x22, 0xff, 0x22, 0x7d]), {"result": "refuse", "error": "invalid UTF-8"}, SRC + ":messagelog/json_test.go:34", b64=True)
+R("observed-lone-surrogate", ["MLR-8"], '{"a":"\\ud800"}', {"result": "accept", "string_value": {"/a": "�"}}, SRC + ":messagelog/json.go:19", note="observed behaviour, not promised; see compatibility.md")
+
+# decode-value
+V = lambda name, rules, inp, exp, src, **kw: w("decode-value", name, {"rule": rules, "operation": "decode-value", "input": inp, "expect": exp, "derived_from": src, **kw})
+V("valid-receipt-then-next", ["MLV-1", "MLV-4", "MLV-6"], '[1,{"generation":2}] {"next":3}', {"result": "accept", "values": 2, "number_text": {"0/0": "1", "0/1/generation": "2", "1/next": "3"}, "then": "eof"}, SRC + ":messagelog/json_test.go:45-61", note="reads two values from one decoder; number_text keys are value-index/JSON-pointer")
+V("valid-scalar", ["MLV-1", "MLV-6"], '42', {"result": "accept", "values": 1, "number_text": {"0": "42"}}, SRC + ":messagelog/json.go:55-57")
+V("valid-string", ["MLV-1"], '"ok"', {"result": "accept", "values": 1, "string_value": {"0": "ok"}}, SRC + ":messagelog/json.go:55-57")
+V("invalid-duplicate-in-array", ["MLV-2"], '[{"a":1,"a":2}]', {"result": "refuse", "error": "duplicate_key"}, SRC + ":messagelog/json_test.go:62-65")
+V("invalid-depth", ["MLV-3"], "[" * 130 + "0" + "]" * 130, {"result": "refuse", "error": "JSON nesting limit"}, SRC + ":messagelog/json.go:46-49")
+w("decode-value", "observed-invalid-utf8-replaced", {"rule": ["MLV-5"], "operation": "decode-value", "input_base64": base64.b64encode(b'"\xff"').decode(), "expect": {"result": "accept", "values": 1, "string_value": {"0": "\ufffd"}}, "derived_from": SRC + ":messagelog/json.go:41-44", "note": "a JSON string holding one invalid UTF-8 byte 0xff; DecodeValue does not refuse it, unlike Decode (MLR-1)"})
+
+# history
+AT = "2026-10-09T12:00:00Z"
+def post(i, project="project", frm="reader", to=("actor",), body="body", at=AT, **extra):
+    r = {"message_id": i, "project_id": project, "from_instance": frm, "recipients": list(to), "body": body, "created_at": at, "sha256": "digest-" + i}
+    r.update(extra); return r
+def status(i, project="project", **extra):
+    r = {"project_id": project, "sha256": "digest-" + i, "recipients": [{"state": "delivered", "log_ack_overdue_at": "original-observation"}]}
+    r.update(extra); return r
+def H(name, rules, posts, opts, exp, src, statuses=None, **kw):
+    st = statuses if statuses is not None else {p["message_id"]: status(p["message_id"], project=p["project_id"]) for p in posts}
+    w("history", name, {"rule": rules, "operation": "history", "source": {"participants": ["reader"], "now": AT, "posts": posts, "statuses": st, **kw.pop("source_extra", {})}, "options": opts, "expect": exp, "derived_from": src, **kw})
+T = SRC + ":messagelog/history_test.go:"
+base = [post("msg_c"), post("msg_a"), post("msg_b"), post("msg_d", frm="actor", to=("reader",), body="reply"),
+        post("foreign", project="other", body="private"), post("private", frm="other", body="private"), post("legacy", project="", body="private")]
+O = {"project": "project", "participant": "reader"}
+H("valid-first-page", ["MLH-3", "MLH-4", "MLH-6", "MLH-13"], base, {**O, "limit": 2}, {"result": "accept", "rows": ["msg_a", "msg_b"], "next_cursor": "msg_b", "schema": "zeo.operator-message-history/v1", "observed_at": AT}, T + "90-106")
+H("valid-second-page", ["MLH-5", "MLH-6"], base, {**O, "limit": 2, "after": "msg_b"}, {"result": "accept", "rows": ["msg_c", "msg_d"], "next_cursor": ""}, T + "107-110")
+for c in ["foreign", "private", "legacy", "missing"]:
+    H("invalid-cursor-" + c, ["MLH-5"], base, {**O, "after": c}, {"result": "refuse", "error": "message.history_cursor_invalid"}, T + "124-129")
+H("valid-cursor-at-end", ["MLH-5", "MLH-6"], [post("a")], {**O, "after": "a"}, {"result": "accept", "rows": [], "next_cursor": ""}, SRC + ":messagelog/history.go:127")
+H("valid-empty", ["MLH-6", "MLH-13"], [], O, {"result": "accept", "rows": [], "next_cursor": ""}, SRC + ":messagelog/history.go:53")
+H("valid-exact-limit", ["MLH-6"], [post("a"), post("b")], {**O, "limit": 2}, {"result": "accept", "rows": ["a", "b"], "next_cursor": ""}, SRC + ":messagelog/history.go:133-136, 170-172")
+H("valid-default-limit-50", ["MLH-1", "MLH-6"], [post("m%03d" % i) for i in range(51)], O, {"result": "accept", "row_count": 50, "next_cursor": "m049"}, SRC + ":messagelog/history.go:60-62")
+H("valid-order-by-instant", ["MLH-4"], [post("a", at="2026-10-09T14:00:00+02:00"), post("b", at="2026-10-09T12:00:00.5Z"), post("c", at="2026-10-09T11:59:59Z")], O, {"result": "accept", "rows": ["c", "a", "b"], "next_cursor": ""}, SRC + ":messagelog/history.go:85, 91")
+H("valid-tie-byte-order", ["MLH-4"], [post("b"), post("B"), post("a")], O, {"result": "accept", "rows": ["B", "a", "b"], "next_cursor": ""}, SRC + ":messagelog/history.go:91")
+H("valid-recipient-nonstring-ignored", ["MLH-3"], [post("a", frm="actor", to=(1, "reader")), post("z", frm="actor", to=(1,))], O, {"result": "accept", "rows": ["a"], "next_cursor": ""}, SRC + ":messagelog/history.go:73, 187-196")
+H("valid-out-of-scope-bad-time-skipped", ["MLH-9"], [post("a"), post("z", project="other", at="bad")], O, {"result": "accept", "rows": ["a"], "next_cursor": ""}, SRC + ":messagelog/history.go:120-126")
+H("invalid-in-scope-bad-time", ["MLH-9"], [post("a"), post("z", at="bad")], O, {"result": "refuse", "error": "message.history_time_invalid"}, SRC + ":messagelog/history.go:84-88")
+H("invalid-zero-time", ["MLH-9"], [post("a", at="0001-01-01T00:00:00Z")], O, {"result": "refuse", "error": "message.history_time_invalid"}, SRC + ":messagelog/history.go:86")
+for nm, o in [("project-path", {"project": "../foreign", "participant": "reader"}), ("limit-101", {**O, "limit": 101}), ("limit-negative", {**O, "limit": -1}), ("project-empty", {"project": "", "participant": "reader"})]:
+    H("invalid-input-" + nm, ["MLH-1"], [], o, {"result": "refuse", "error": "message.history_input_invalid"}, T + "192-199" if nm != "project-empty" else SRC + ":messagelog/history.go:57, 178")
+H("invalid-unknown-participant", ["MLH-2"], [], {"project": "project", "participant": "nobody"}, {"result": "refuse", "error_from": "source.CheckParticipant"}, SRC + ":messagelog/history.go:63-65")
+big = {"$repeat": ["x", 180 << 10]}
+H("valid-byte-budget-splits", ["MLH-7"], [post(i, body=big) for i in ["msg_a", "msg_b", "msg_c"]], {**O, "limit": 100}, {"result": "accept", "rows": ["msg_a", "msg_b"], "next_cursor": "msg_b", "max_encoded_bytes": 524288}, T + "132-141", note="body is 184320 copies of x; $repeat is expanded by the runner")
+H("valid-byte-budget-next", ["MLH-7"], [post(i, body=big) for i in ["msg_a", "msg_b", "msg_c"]], {**O, "after": "msg_b"}, {"result": "accept", "rows": ["msg_c"], "next_cursor": ""}, T + "142-145")
+H("invalid-row-too-large", ["MLH-7"], [post(i, body=big) for i in ["msg_a", "msg_b", "msg_c"]] + [post("msg_large", body={"$repeat": ["<", 100 << 10]})], {**O, "after": "msg_c"}, {"result": "refuse", "error": "message.history_row_limit"}, T + "146-150", note="Go escapes < as \\u003c, six bytes each; 102400 of them pass the budget")
+H("invalid-scan-limit", ["MLH-8"], [], O, {"result": "refuse", "error": "message.history_scan_limit"}, T + "151-155", source_extra={"post_names_count": 10001})
+for fld in ["message_id", "project_id", "created_at"]:
+    H("invalid-changed-" + fld, ["MLH-10"], [post("msg")], O, {"result": "refuse", "error": "message.history_changed"}, T + "158-174", source_extra={"change_on_second_read": {"message_id": "msg", "field": fld, "value": "changed"}})
+H("invalid-status-digest", ["MLH-10"], [post("msg")], O, {"result": "refuse", "error": "message.history_changed"}, T + "175-181", statuses={"msg": status("msg", sha256="changed")})
+H("invalid-status-project", ["MLH-10"], [post("msg")], O, {"result": "refuse", "error": "message.history_changed"}, SRC + ":messagelog/history.go:153", statuses={"msg": status("msg", project="other")})
+H("invalid-status-missing", ["MLH-11"], [post("msg")], O, {"result": "refuse", "error_from": "source.LogStatus"}, SRC + ":messagelog/history.go:149-152", statuses={})
+H("invalid-cancelled", ["MLH-12"], [post("msg")], O, {"result": "refuse", "error": "context canceled", "source_reads": 0}, T + "182-189", source_extra={"cancelled": True})
+H("valid-live-status-shown", ["MLH-14"], [post("msg_a"), post("msg_b")], {**O, "limit": 2}, {"result": "accept", "rows": ["msg_a", "msg_b"], "next_cursor": "", "status_value": {"1/recipients/0/state": "acknowledged", "0/recipients/0/log_ack_overdue_at": "original-observation"}}, T + "111-119", statuses={"msg_a": status("msg_a"), "msg_b": status("msg_b", recipients=[{"state": "acknowledged", "log_ack_overdue_at": "original-observation"}])})
+print("fixtures", n)

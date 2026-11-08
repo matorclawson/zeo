@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.zeo.ac/zeomessenger/history/v1/history-page.schema.json",
+  "title": "zeo.operator-message-history/v1 page, major 1",
+  "description": "The JSON encoding of messagelog.HistoryPage as Go's encoding/json writes it (rodriveracom/zeomessenger@34d8b2a8:messagelog/history.go:37-47, 53, 174). All four members are always present (no omitempty). The encoded page is at most 524288 bytes (MaxHistoryPageBytes, history.go:30; budget at 132, 161).",
+  "type": "object",
+  "properties": {
+    "schema": { "const": "zeo.operator-message-history/v1" },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "The source's Now() when the page was built (history.go:174), as Go's encoding/json writes time.Time: RFC 3339 with nanoseconds as needed. History does not encode the page itself; the caller does, and Go refuses to encode an offset of 24 hours or more or a year outside 0-9999 (probed with Go 1.27.0), so an encoded page always carries a valid RFC 3339 time here. Unlike created_at (messagelog-record.schema.json), format date-time is exact for this member. A live observation, not a snapshot time (history.go:49-51)."
+    },
+    "rows": {
+      "type": "array",
+      "maxItems": 100,
+      "description": "In order: created_at instant ascending, then message_id by byte order (history.go:91, 131). Never null (history.go:53).",
+      "items": { "$ref": "#/$defs/row" }
+    },
+    "next_cursor": {
+      "type": "string",
+      "description": "The message_id of the last row when more rows remain, by the row limit or the byte budget; the empty string when the page reaches the end (history.go:134-136, 165, 170-172)."
+    }
+  },
+  "required": ["schema", "observed_at", "rows", "next_cursor"],
+  "additionalProperties": false,
+  "$defs": {
+    "row": {
+      "type": "object",
+      "properties": {
+        "post": { "$ref": "messagelog-record.schema.json#/$defs/history-post-fields" },
+        "status": { "$ref": "messagelog-record.schema.json#/$defs/history-status-fields" }
+      },
+      "required": ["post", "status"],
+      "additionalProperties": false
+    }
+  }
+}

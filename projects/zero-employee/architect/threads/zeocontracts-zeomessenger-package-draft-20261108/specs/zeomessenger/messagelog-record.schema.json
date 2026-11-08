@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.zeo.ac/zeomessenger/messagelog-record/v1/messagelog-record.schema.json",
+  "title": "zeomessenger communication record and receipt value, major 1 (DRAFT, proposed)",
+  "description": "What messagelog.Decode and messagelog.DecodeValue accept, as of rodriveracom/zeomessenger@34d8b2a8:messagelog/json.go. JSON Schema can state only the shape. The byte-level rules (duplicate keys, UTF-8, trailing data, nesting depth, number text) cannot be expressed here; they are normative in behaviour.md sections 1 and 2, under rule IDs MLR-n and MLV-n, and exercised by fixtures/decode-record and fixtures/decode-value. A document that passes this schema can still be refused by those rules.",
+  "$comment": "Decoding is not authorisation; the caller still validates its own schema and scope (json.go:13-14). Record is an open object: messagelog defines no required keys (json.go:15).",
+  "$ref": "#/$defs/record",
+  "$defs": {
+    "record": {
+      "description": "A Record: the root value given to Decode must be a JSON object (json.go:31-34). Any keys, any JSON values. Keys are unique after JSON unescaping (MLR-2).",
+      "type": "object",
+      "additionalProperties": true
+    },
+    "receipt-value": {
+      "description": "A receipt value read by DecodeValue: any single JSON value, including scalars and arrays (json.go:41-44, 55-57). Object keys inside it are unique after unescaping (MLV-2).",
+      "type": ["object", "array", "string", "number", "boolean", "null"]
+    },
+    "history-post-fields": {
+      "description": "The fields of a post Record that History reads (history.go:66-90, 135, 146, 153, 165). Other fields are carried through unchanged. This is what History depends on, not the full post schema: the full post schema belongs to whoever writes posts (today zeoruntime internal/relay).",
+      "type": "object",
+      "properties": {
+        "message_id": { "type": "string", "description": "Identity; ordering tie-break; the cursor value (history.go:89, 91, 135)." },
+        "project_id": { "type": "string", "description": "Must equal the requested project for the post to be in scope (history.go:67)." },
+        "from_instance": { "type": "string", "description": "In scope when equal to the requested participant (history.go:70)." },
+        "recipients": { "type": "array", "description": "In scope when any string element equals the requested participant; non-string elements are ignored (history.go:73, 187-196)." },
+        "created_at": { "type": "string", "format": "date-time", "description": "RFC 3339, optional fractional seconds; parsed with Go time.RFC3339Nano and must not be the zero time (history.go:85-87). Ordering uses the parsed instant." },
+        "sha256": { "type": "string", "description": "Compared with the status record's sha256 on every read (history.go:153). Observed: absent on both sides passes; a non-scalar value panics (behaviour.md 3.10, README open question 3). Contract: a string." }
+      },
+      "required": ["message_id", "project_id", "created_at"],
+      "additionalProperties": true
+    },
+    "history-status-fields": {
+      "description": "The fields of a log status Record that History reads (history.go:149-155). Carried through unchanged otherwise.",
+      "type": "object",
+      "properties": {
+        "project_id": { "type": "string" },
+        "sha256": { "type": "string" }
+      },
+      "required": ["project_id"],
+      "additionalProperties": true
+    }
+  }
+}

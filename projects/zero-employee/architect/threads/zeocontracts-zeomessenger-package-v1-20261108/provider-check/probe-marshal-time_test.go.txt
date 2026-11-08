@@ -1,0 +1,18 @@
+package mlprobe
+
+import (
+	"encoding/json"
+	"fmt"
+	"testing"
+	"time"
+)
+
+func TestMarshalTime(t *testing.T) {
+	for _, tz := range []int{0, 3600, 23*3600 + 59*60, 24 * 3600, 24*3600 + 60*60} {
+		v := time.Date(2026, 10, 9, 12, 0, 0, 5, time.FixedZone("x", tz))
+		b, err := json.Marshal(v)
+		fmt.Println(tz, string(b), err)
+	}
+	b, err := json.Marshal(time.Date(10000, 1, 1, 0, 0, 0, 0, time.UTC))
+	fmt.Println("y10000", string(b), err)
+}

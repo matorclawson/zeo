@@ -1,0 +1,34 @@
+#!/bin/bash
+# USER-REGISTRY-CHECK-v1.sh . Architect, 7 Nov 2026, at the operator's direction: keep a registry of every
+# account so the machines do not end up cluttered. Read only: it lists every local user and group with an ID
+# of 400 or more (Apple's _oahd and com.apple.* left out) and compares them with USER-REGISTRY.tsv by
+# host, kind, name and ID. It runs on the Mac mini as rodbot; --remote lists another host over ssh and
+# compares there against the same registry file.
+# Usage on the Mac: bash USER-REGISTRY-CHECK-v1.sh            (checks this host)
+#        for ENG:   bash USER-REGISTRY-CHECK-v1.sh --remote 100.125.183.112
+# Ends with one RESULT USER-REGISTRY line: OK, or DRIFT with the count; every difference is printed above it.
+set -u
+PATH=/usr/bin:/bin:/usr/sbin:/sbin
+REG="$(cd "$(dirname "$0")" && pwd)/USER-REGISTRY.tsv"
+[ -f "$REG" ] || { echo "RESULT USER-REGISTRY FAIL: registry not found at $REG"; exit 1; }
+LIST='h=$(hostname -s)
+dscl . -list /Users UniqueID | awk -v h="$h" '"'"'$2>=400 && $2<1000000 && $1!="_oahd" {print "user\t" h "\t" $1 "\t" $2}'"'"'
+dscl . -list /Groups PrimaryGroupID | awk -v h="$h" '"'"'$2>=400 && $2<1000000 && $1!="_oahd" && $1 !~ /^com\.apple\./ {print "group\t" h "\t" $1 "\t" $2}'"'"''
+if [ "${1:-}" = "--remote" ]; then
+  [ -n "${2:-}" ] || { echo "RESULT USER-REGISTRY FAIL: --remote needs a host"; exit 1; }
+  live="$(printf '%s\n' "$LIST" | ssh -o BatchMode=yes -o ConnectTimeout=15 "$2" /bin/bash -s 2>/dev/null)"
+else
+  live="$(printf '%s\n' "$LIST" | /bin/bash -s 2>/dev/null)"
+fi
+[ -n "$live" ] || { echo "RESULT USER-REGISTRY FAIL: could not list the live accounts"; exit 1; }
+host="$(printf '%s\n' "$live" | head -1 | cut -f2)"
+reg="$(awk -F'\t' -v h="$host" 'NR>1 && $2==h {print $1 "\t" $2 "\t" $3 "\t" $4}' "$REG" | sort)"
+live="$(printf '%s\n' "$live" | sort)"
+unreg="$(comm -13 <(printf '%s\n' "$reg") <(printf '%s\n' "$live"))"
+gone="$(comm -23 <(printf '%s\n' "$reg") <(printf '%s\n' "$live"))"
+n=0
+if [ -n "$unreg" ]; then while IFS= read -r l; do echo "NOT IN REGISTRY: $l"; n=$((n+1)); done <<< "$unreg"; fi
+if [ -n "$gone" ]; then while IFS= read -r l; do echo "IN REGISTRY, NOT ON HOST: $l"; n=$((n+1)); done <<< "$gone"; fi
+dup="$(awk -F'\t' 'NR>1 && $1=="user" {print $4}' "$REG" | sort | uniq -d | tr '\n' ' ')"
+[ -n "$dup" ] && echo "NOTE: user IDs used on more than one host: $dup(IDs must become unique across the org)"
+if [ "$n" = 0 ]; then echo "RESULT USER-REGISTRY OK $host: $(printf '%s\n' "$live" | wc -l | tr -d ' ') accounts and groups, all registered"; else echo "RESULT USER-REGISTRY DRIFT $host: $n differences"; fi

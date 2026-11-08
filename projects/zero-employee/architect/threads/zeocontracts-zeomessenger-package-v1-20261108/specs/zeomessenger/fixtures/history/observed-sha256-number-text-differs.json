@@ -1,0 +1,48 @@
+{
+ "fixture": "observed-sha256-number-text-differs",
+ "rule": [
+  "MLH-10",
+  "MLR-6"
+ ],
+ "operation": "history",
+ "source": {
+  "participants": [
+   "reader"
+  ],
+  "now": "2026-10-09T12:00:00Z",
+  "posts": [
+   {
+    "message_id": "msg",
+    "project_id": "project",
+    "from_instance": "reader",
+    "recipients": [
+     "actor"
+    ],
+    "body": "body",
+    "created_at": "2026-10-09T12:00:00Z",
+    "sha256": 1
+   }
+  ],
+  "statuses": {
+   "msg": {
+    "project_id": "project",
+    "sha256": 1.5,
+    "recipients": [
+     {
+      "state": "delivered"
+     }
+    ]
+   }
+  }
+ },
+ "options": {
+  "project": "project",
+  "participant": "reader"
+ },
+ "expect": {
+  "result": "refuse",
+  "error": "message.history_changed"
+ },
+ "derived_from": "rodriveracom/zeomessenger@34d8b2a8:messagelog/history.go:153",
+ "note": "observed behaviour, not promised: numbers compare by their literal text (json.Number); 1 and 1.5 differ"
+}

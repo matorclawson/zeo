@@ -1,0 +1,110 @@
+# probes of the pinned messagelog (History) and Go's time handling, 2026-11-08T03:43:22Z, go version go1.27.0 darwin/arm64, GOPROXY=off, module cache pin v0.0.0-20261009153422-34d8b2a87285
+# TestTimes and TestTimes2: created_at strings through messagelog.History (behaviour.md 3.1). TestSha: sha256 pairs (3.2). TestMarshalTime: Go's JSON encoding of time.Time (history-page.schema.json observed_at).
+=== RUN   TestTimes2
+"2026-10-09T12:5:00Z"                    REFUSE message.history_time_invalid
+"2026-10-09T12:00:5Z"                    REFUSE message.history_time_invalid
+"2026-10-09T12:60:00Z"                   REFUSE message.history_time_invalid
+"2026-10-09T1:2:3Z"                      REFUSE message.history_time_invalid
+"2026-1-09T12:00:00Z"                    REFUSE message.history_time_invalid
+"26-10-09T12:00:00Z"                     REFUSE message.history_time_invalid
+"2026-10-09T12:00:00+01:61"              REFUSE message.history_time_invalid
+"2026-10-09T12:00:00+24:59"              ACCEPT
+"2026-10-09T12:00:00+24:60"              ACCEPT
+"2026-10-09T12:00:00+24:61"              REFUSE message.history_time_invalid
+"2026-10-09T12:00:00+00:60"              ACCEPT
+"2026-10-09T12:00:00+1:00"               REFUSE message.history_time_invalid
+"2026-10-09T12:00:00+01:0"               REFUSE message.history_time_invalid
+"2026-10-09T012:00:00Z"                  REFUSE message.history_time_invalid
+"2026-10-09T12:00:00.0000000001Z"        ACCEPT
+"0001-01-01T00:00:00.0000000001Z"        REFUSE message.history_time_invalid
+"2026-10-09T12:00:00.000000000Z"         ACCEPT
+"2026-10-09T12:00:00,000000001Z"         ACCEPT
+"2026-10-09T12:00:00.5,5Z"               REFUSE message.history_time_invalid
+"2026-10-09T12:00:00,5+01:00"            ACCEPT
+"2026-10-09T00:00:00-24:00"              ACCEPT
+sub-ns equal: true <nil> <nil>
+9999999999 -> 2026-10-09T12:00:00.999999999Z
++24:00 -> 2026-10-08T12:00:00Z
++01:60 -> 2026-10-09T10:00:00Z
+T1 -> 2026-10-09T01:00:00Z
+--- PASS: TestTimes2 (0.00s)
+=== RUN   TestSha
+post,"sha256":"d"      status,"sha256":"d"      ACCEPT
+post,"sha256":"d"      status,"sha256":"e"      REFUSE message.history_changed
+post                   status                   ACCEPT
+post                   status,"sha256":null     ACCEPT
+post,"sha256":null     status,"sha256":null     ACCEPT
+post,"sha256":1        status,"sha256":1        ACCEPT
+post,"sha256":1        status,"sha256":1.0      REFUSE message.history_changed
+post,"sha256":1        status,"sha256":"1"      REFUSE message.history_changed
+post,"sha256":true     status,"sha256":true     ACCEPT
+post,"sha256":{}       status,"sha256":"d"      REFUSE message.history_changed
+post,"sha256":[]       status,"sha256":{}       REFUSE message.history_changed
+post                   status,"sha256":"d"      REFUSE message.history_changed
+post,"sha256":"d"      status                   REFUSE message.history_changed
+post,"sha256":{}       status,"sha256":{}       PANIC runtime error: comparing uncomparable type messagelog.Record
+post,"sha256":[]       status,"sha256":[]       PANIC runtime error: comparing uncomparable type []interface {}
+post,"sha256":{}       status                   REFUSE message.history_changed
+post,"sha256":[1]      status,"sha256":[2]      PANIC runtime error: comparing uncomparable type []interface {}
+--- PASS: TestSha (0.00s)
+=== RUN   TestMarshalTime
+0 "2026-10-09T12:00:00.000000005Z" <nil>
+3600 "2026-10-09T12:00:00.000000005+01:00" <nil>
+86340 "2026-10-09T12:00:00.000000005+23:59" <nil>
+86400  json: error calling MarshalJSON for type *time.Time: timezone hour outside of range [0,23]
+90000  json: error calling MarshalJSON for type *time.Time: timezone hour outside of range [0,23]
+y10000  json: error calling MarshalJSON for type *time.Time: year outside of range [0,9999]
+--- PASS: TestMarshalTime (0.00s)
+=== RUN   TestTimes
+"2026-10-09T12:00:00Z"                   ACCEPT
+"2026-10-09t12:00:00Z"                   REFUSE message.history_time_invalid
+"2026-10-09T12:00:00z"                   REFUSE message.history_time_invalid
+"2026-10-09t12:00:00z"                   REFUSE message.history_time_invalid
+"2026-10-09 12:00:00Z"                   REFUSE message.history_time_invalid
+"2026-10-09T12:00:60Z"                   REFUSE message.history_time_invalid
+"2016-12-31T23:59:60Z"                   REFUSE message.history_time_invalid
+"2026-10-09T12:00:00,5Z"                 ACCEPT
+"2026-10-09T12:00:00.5Z"                 ACCEPT
+"2026-10-09T12:00:00.Z"                  REFUSE message.history_time_invalid
+"2026-10-09T12:00:00,Z"                  REFUSE message.history_time_invalid
+"2026-10-09T12:00:00.1234567890123Z"     ACCEPT
+"2026-10-09T12:00:00+24:00"              ACCEPT
+"2026-10-09T12:00:00-24:00"              ACCEPT
+"2026-10-09T12:00:00+24:01"              ACCEPT
+"2026-10-09T12:00:00+25:00"              REFUSE message.history_time_invalid
+"2026-10-09T12:00:00+99:00"              REFUSE message.history_time_invalid
+"2026-10-09T12:00:00+23:59"              ACCEPT
+"2026-10-09T12:00:00+01:60"              ACCEPT
+"2026-10-09T12:00:00+01:99"              REFUSE message.history_time_invalid
+"2026-10-09T12:00:00-00:00"              ACCEPT
+"2026-10-09T12:00:00+00:00"              ACCEPT
+"2026-10-09T12:00:00+0100"               REFUSE message.history_time_invalid
+"2026-10-09T12:00:00+01"                 REFUSE message.history_time_invalid
+"2026-10-09T24:00:00Z"                   REFUSE message.history_time_invalid
+"2026-10-09T23:59:59Z"                   ACCEPT
+"2026-02-29T12:00:00Z"                   REFUSE message.history_time_invalid
+"2024-02-29T12:00:00Z"                   ACCEPT
+"2026-02-30T12:00:00Z"                   REFUSE message.history_time_invalid
+"2026-13-01T12:00:00Z"                   REFUSE message.history_time_invalid
+"2026-10-9T12:00:00Z"                    REFUSE message.history_time_invalid
+"2026-10-09T1:00:00Z"                    ACCEPT
+"0000-01-01T00:00:00Z"                   ACCEPT
+"0001-01-01T00:00:00Z"                   REFUSE message.history_time_invalid
+"0001-01-01T01:00:00+01:00"              REFUSE message.history_time_invalid
+"0001-01-01T00:00:00.000000001Z"         ACCEPT
+"9999-12-31T23:59:59Z"                   ACCEPT
+" 2026-10-09T12:00:00Z"                  REFUSE message.history_time_invalid
+"2026-10-09T12:00:00Z "                  REFUSE message.history_time_invalid
+"2026-10-09T12:00Z"                      REFUSE message.history_time_invalid
+"+2026-10-09T12:00:00Z"                  REFUSE message.history_time_invalid
+"2026-10-09T12:00:00.5+01:00"            ACCEPT
+"2026-10-09T12:00:00UTC"                 REFUSE message.history_time_invalid
+"2026-10-09T12:00:00+01:00:00"           REFUSE message.history_time_invalid
+"２０２６-10-09T12:00:00Z"                   REFUSE message.history_time_invalid
+"2026-10-09T12:00:00.５Z"                 REFUSE message.history_time_invalid
+<nil>                                    REFUSE message.history_time_invalid
+5                                        REFUSE message.history_time_invalid
+true                                     REFUSE message.history_time_invalid
+--- PASS: TestTimes (0.00s)
+PASS
+ok  	mlprobe	0.279s

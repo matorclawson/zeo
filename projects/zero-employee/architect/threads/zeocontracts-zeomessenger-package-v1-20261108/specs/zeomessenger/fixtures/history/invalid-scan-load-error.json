@@ -1,0 +1,27 @@
+{
+ "fixture": "invalid-scan-load-error",
+ "rule": [
+  "MLH-11"
+ ],
+ "operation": "history",
+ "source": {
+  "participants": [
+   "reader"
+  ],
+  "now": "2026-10-09T12:00:00Z",
+  "posts": [],
+  "statuses": {},
+  "post_names_count": 1
+ },
+ "options": {
+  "project": "project",
+  "participant": "reader"
+ },
+ "expect": {
+  "result": "refuse",
+  "error": "post absent",
+  "error_from": "source.LoadPost"
+ },
+ "derived_from": "rodriveracom/zeomessenger@34d8b2a8:messagelog/history.go:116-119",
+ "note": "the one listed name is empty and does not load; the LoadPost error comes back unchanged, before any scope check"
+}

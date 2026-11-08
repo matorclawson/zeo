@@ -1,0 +1,47 @@
+{
+ "fixture": "invalid-zero-time",
+ "rule": [
+  "MLH-9"
+ ],
+ "operation": "history",
+ "source": {
+  "participants": [
+   "reader"
+  ],
+  "now": "2026-10-09T12:00:00Z",
+  "posts": [
+   {
+    "message_id": "a",
+    "project_id": "project",
+    "from_instance": "reader",
+    "recipients": [
+     "actor"
+    ],
+    "body": "body",
+    "created_at": "0001-01-01T00:00:00Z",
+    "sha256": "digest-a"
+   }
+  ],
+  "statuses": {
+   "a": {
+    "project_id": "project",
+    "sha256": "digest-a",
+    "recipients": [
+     {
+      "state": "delivered",
+      "log_ack_overdue_at": "original-observation"
+     }
+    ]
+   }
+  }
+ },
+ "options": {
+  "project": "project",
+  "participant": "reader"
+ },
+ "expect": {
+  "result": "refuse",
+  "error": "message.history_time_invalid"
+ },
+ "derived_from": "rodriveracom/zeomessenger@34d8b2a8:messagelog/history.go:86"
+}

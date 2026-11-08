@@ -1,0 +1,17 @@
+{
+ "fixture": "observed-invalid-utf8-replaced",
+ "rule": [
+  "MLV-5"
+ ],
+ "operation": "decode-value",
+ "input_base64": "Iv8i",
+ "expect": {
+  "result": "accept",
+  "values": 1,
+  "string_value": {
+   "0": "�"
+  }
+ },
+ "derived_from": "rodriveracom/zeomessenger@34d8b2a8:messagelog/json.go:41-44",
+ "note": "a JSON string holding one invalid UTF-8 byte 0xff; DecodeValue does not refuse it, unlike Decode (MLR-1)"
+}
