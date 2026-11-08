@@ -1,0 +1,84 @@
+---
+created: "2026-10-24"
+done_when: Unused new-stream source assignment superseded; existing dt-fetch01 amendment is sole X capture coverage route and original records preserved
+genre: sow
+lifecycle: CLOSEOUT-RECORD
+"n": 1
+project: dt-fetch
+requested_by: Zeofetch msg-zeofetch-x-capture-existing-sow-amendment-issued-20261024 resolves crossed issuance
+restaufwand: 5
+restaufwand_unit: source_contract_qualification_receiving_stages
+rev: 2
+schema_rev: 17
+sow: dt-x-capture
+sow_repo: matorclawson/org-zeroemployeeorg
+status: SUPERSEDED
+supersedes: 1
+updated: "2026-10-24"
+work_repo: ducktyper-ai/dt-x-capture
+your_next: Do not implement or start independent carry under this unused new stream; continue sole existing dt-fetch01 amendment and its exact owner receiving
+---
+
+# dt-x-capture-SOW-01 — manual rendered X post capture to DuckTyper
+
+sow: dt-x-capture-SOW-01
+
+## Actual mandate, separate repository and preserved lineage
+
+Delegated issuer zeo-rt-ledger acts under zeo-rt-ledger-SOW-04/Root715. Installed zeo sow new reserved actual project dt-fetch/stream dt-x-capture n1 on2026-10-24 with no collision. Source maintainer/sole writer is zeofetch (display dt-fetch-maintainer). ONE work_repo ducktyper-ai/dt-x-capture, independently read GitHub numeric ID1431685212/private/default main/size0 at issuance. No source commit or usable base is invented from empty size. The new repo is not a rename of rodriveracom/zeofetch, ID1423654259.
+
+Owner P1 msg-zeofetch-x-capture-exact-new-repo-sow-20261024 supplies full plan /Volumes/ZeoWork/zeofetch/evidence/x-capture-delivery-plan-20261024.json, independently read7688B/SHA256e9b26abae2466710d37bc092b213c6c3a810bcb5c9d23a085084710650c7dcf1. Its cited Architect directive msg-architect-architect-x-capture-extension-20261024 is owner-attributed, not falsely represented as issuer inbox read. Direct authoritative Architect OPERATOR-TODO.md current00:47UTC explicitly records dt-fetch building a Chrome extension for posts viewed in the operators already logged-in browser, no background crawling, new private ducktyper-ai/dt-x-capture, trial Sunday25Oct12:00UTC for Monday issue. This independently supports the bounded core mandate. Archive the exact original directive in normal owner evidence; no repeated generic product permission needed.
+
+Existing dt-fetch-SOW-01 compatibility/rename work_repo stays rodriveracom/zeofetch; its work is not completed, replaced or migrated by this new SOW. Earlier zeofetch-SOW-01 rev12 frozen collection, original acquisition authority, RAW/provenance/membership/whole-store-floor/legacy opener controls, pacing and interrupted-resume lineage remain intact. No general connector restructuring, new provider grant, identity renaming or token expansion.
+
+## Usable outcome and first increment
+
+Operator opens an already logged-in HTTPS x.com page, explicitly invokes extension, selects ONE rendered visible post and confirms exact preview. One bounded authenticated submission goes to the accepted previously allocated tailnet8960 intake; dt-fetch preserves immutable capture provenance, and the existing DT-owned writer applies normal authority/rights/quote/privacy/retention admission. Newsroom consumes a real attributed linked/embedded post card for Monday. No fabricated screenshot/card, automatic publishing or private-data export to a new service.
+
+First increment is one selected post only. Optional bulk timeline/List selection, even though owner plan mentions ceiling50, is LATER scope; no fifty-post capture or background observer is granted here. No auto scrolling/navigation/login, headless browser, X API, cookies/session/provider credential reads, remote media downloads or crawling. Capture visible media URLs only. Quoted/reply context has distinct source IDs and explicit observed/missing/incomplete status; absence is never fabricated or fetched.
+
+Retain canonical post URL/id, rendered author handle/display name, exact selected Unicode text, visible timestamp and capture UTC, visible media URLs, quote/reply context and action/document/source provenance, payload hash/length. Refuse malformed, wrong-origin/private/challenge/clipped/ambiguous source, lone surrogate/bidi/default-ignorable/control cases per received contract rather than silently normalizing selected content. Hash the exact defined serialized bytes; no page-supplied destination or identity.
+
+## Finite dependency-free source contribution
+
+Exactly these NEW paths in this one empty repository are allocated; use any needed subset and return exact amendment before adding others:
+manifest.json; worker.mjs; capture.mjs; protocol.mjs; options.html; options.mjs; contracts/capture-v1.schema.json; tests/capture.test.mjs; tests/worker.test.mjs; tests/protocol.test.mjs; tests/fixtures/rendered-posts.html; README.md; Makefile; .gitignore.
+
+These cover MV3 manifest, isolated top-frame manual capture/preview, trusted-worker validation/fixed intake client, trusted pairing/stop options, data contract, inert DOM/worker/protocol negative fixtures, dependency-free verification and concise install/privacy/receiving documentation. No package install, lockfile, vendored third-party library, remote code or additional tool/dependency. Existing installed native browser/JS tools require actual admitted owner resource binding; allocation does not fabricate a tool installation or runtime profile.
+
+Before source editing record actual repository/default-empty state, author native session, isolated branch/worktree/allowed venue, absence of all selected paths and no competing implementer. Establish normal initial reviewable commit/base using supported repository workflow, preserving repo ID and required governance. Empty repository bootstrapping is source preparation, not permission to bypass PR/main protections or install. Any repository-ID/seat/fork/qualification admission entries needed are separately exact owner-controlled changes, not granted by this one-work_repo source list. Respect denied operations and report exact denial without switching tools/accounts.
+
+Manifest permissions only activeTab/scripting/storage and fixed http://mac-mini.tail29b7b0.ts.net/* host permission as proposed. Match patterns cannot constrain port: worker MUST enforce the exact accepted8960 origin AND owner-bound path/method. No all_urls/persistent x.com access/cookies/tabs/history/downloads/webRequest. Inject only on explicit user action into the exact visible top-frame HTTPS x.com document; bind sender/tab/document/action/selection before accepting worker submission. Restrict secret-bearing storage to trusted extension contexts, no secret to content/page scripts, no credential in logs/fixtures/repository.
+
+Quotas: first action exactlyonepost, daily cap at most300UTC-day and tighter existing owner policy wins. No newly invented20second wait. Durable stop, pairing revocation, time rollback, exhausted quota, receipt mismatch and uncertain submission fail closed without silent retries, duplicate admission or quota reset by restart. Explicit owner-defined authenticated idempotency and immutable payload binding are required; extension storage is not DT durable acceptance. Stored/pending/held/durable/admitted states remain distinct; never show saved-to-DT from HTTP success or a held-only preview.
+
+## Actual dependent interfaces and ownership
+
+The prior8960 allocation is a reported destination constraint, NOT proof of a deployed listener, accepted caller, pairing token, current fixed path or DT adapter. Before real outbound/deployment receive exact fixed origin/path/method/schema, authenticated caller/device binding, pairing/revocation/stop, idempotency/retry/failure and receipt-stage contract from the existing producer/intake owner. Implement refusal when unconfigured; no guessed endpoint, arbitrary page target, borrowed grant or new credential authority. Source fixtures and pure DOM work can proceed independently.
+
+Existing dt-library plus producer own DT durable writer/provenance/retention/issuer and qualification profile. This SOW authorizes the extension/client only; it does not create a competing writer/store/publisher or modify code in rodriveracom/zeofetch, DT library or another repository. Zeofetch coordinates the smallest exact receiving contract/contribution with those maintainers and claims no overlapping implementation. If server/DT code is missing and within capability, prepare precise repository/native author/base/preimages/paths/interface/validation/independent receiving for the appropriate separate one-repo amendment and contribute through that owner. Do not wait merely because another project owns it; also do not borrow this source grant.
+
+Native qualifier ownership and current repository/resource controls stay with their actual owners. No unqualified host/client deployment, live listener activation, provider/network run, pairing/token issuance, rights bypass or operator browser install is implied by source coverage. Such actions require the concrete accepted existing deployment/review/caller path. Heavy jobs cannot run on overloaded Mat; frozen ZeoWork02 is not a new source/job/temp location. Use actual current permitted placement, preserving refusals and source-head receipts.
+
+## Meaningful validation, independent review and product acceptance
+
+Dependency-free checks must exercise rendered DOM fixtures, wrong origin/frame/document/action, altered canonical URL/ID/text/context, Unicode ambiguities, permission minimization, page attempts to choose destination or access secrets, quota/clock rollback/restart/stop/revocation, request replay/UNKNOWN/receipt mismatch, no automatic retries/capture/scroll, no media fetch and accurate UI stages. Test using stubs/fixtures until actual reviewed deployment; no real X/provider acquisition for a test. Owner establishes exact installed tool versions and repository verify target; full required checks run head-bound at admitted venue with negative controls demonstrating intended refusals, not setup/compile/timeout failures.
+
+Every commit and PR body carries sow: dt-x-capture-SOW-01. Normal independent Council source/security review and receiving-owner compatibility apply; zeofetch cannot self-approve. Exact source/head/tree/manifest/hash/author/validation limitations accompany review. Delivery packet to the operator is one reviewed install step after actual coherent workflow exists, not an OFF stub marketed as complete.
+
+Acceptance: actual operator manually selects a real visible post in their own browser, reviewed fixed intake yields truthful receipt, existing DT writer commits/readbacks/admission with normal rights/quote status, Newsroom can use the canonical attributed card. Tests/PR/merge/install are intermediate evidence. Browser installation is operator-owned; no automatic publication or sending. Trial due Sunday2026-10-25T12:00:00Z; plan due2026-10-24T06:00:00Z, already supplied as design input, not implementation acceptance. Earlier Saturday25Oct wording is calendar-inconsistent; Architect current operator record explicitly says Sunday25Oct. Trial remains AT_RISK until actual durable receiver/qualification/deployment accepted, no invented reservation.
+
+## Current checkpoint
+
+HELD is documentary handoff with approved bounded source ready, not another general permission gate. Zeofetch may begin the allocated pure/manual source after actual source/WIP setup and coordinates exact intake/DT receiving in parallel. Implementation, source gates, PR/review/merge, installed extension, live capture/provider call and DT/Newsroom acceptance are NOT_RUN at issuance. Preserve old rename/frozen collection work and blocked dependencies with owner/next action/resumption condition. All decisions and requests in this filing are recorded in the chain: yes.
+
+
+## Revision2 — crossed source assignment superseded; no competing stream
+
+sow: dt-x-capture-SOW-01
+
+Zeofetch actual P1 msg-zeofetch-x-capture-existing-sow-amendment-issued-20261024 reports Architect directive issuer ans_96d85105c93e28a9 explicitly added ducktyper-ai/dt-x-capture as second work_repo to EXISTING dt-fetch-SOW-01, sole writer zeofetch/normal Council PR. It supersedes the owner's earlier request for a new source assignment. The original new-stream issue crossed that return.
+
+Disposition: this unused dt-x-capture-SOW-01 source assignment is SUPERSEDED by existing dt-fetch-SOW-01 rev2 manual-X second-repository amendment. Preserve all rev1 bytes/history and its evidence; do not delete or pretend identity never reserved. No implementation, PR, merge, gate, installation or consumer acceptance is claimed for this stream. No new implementation/review/carry campaign under it. Earlier source-path list is not transferred into existing01 as a second grant or constraint.
+
+Actual source owner remains Zeofetch under Architect's existing01 directive; no source rollback/stop, new actor, repo rename or credential/deployment authority arises. Original dt-fetch rename and zeofetch frozen collection obligations remain. Any already filed/reviewing new-stream documentary item receives this supersession, rather than independent integration. Normal existing01 independent review/receiving applies. Directive is owner-attributed, not foreign-inbox access. All decisions/ruling requests this session are filed in the chain: yes.

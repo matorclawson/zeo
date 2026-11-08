@@ -1,0 +1,383 @@
+---
+created: "2026-10-23"
+done_when: Exact-source desired registry and R2 metadata observation pass admitted focused/race/mutation and full Runtime verify/verify-publish, independent source review and Root receiving; first actual owner-authorized observation reports complete or explicit partial coverage without effects
+genre: sow
+last_head_sow_repo: 023f067ac59ed43d1dbe68558b0a595102774a33
+lifecycle: DECISION-RECORD
+"n": 2
+project: zero-employee
+requested_by: zeo-rt#746; Root msg-zeo-rt-root746-samehost-mat-profile-data-accepted-20261023; Seats owner-adopted corrected02808 encoding
+restaufwand: 6
+restaufwand_unit: manifest_implementation_qualification_receiving_stages
+rev: 6
+schema_rev: 17
+seat: zeo-rt-seats
+sow: zeo-rt-seats
+sow_repo: matorclawson/org-zeroemployeeorg
+sow_worktree: /Volumes/AIPEMedia1/code/zeo-recovery-20261003/records/rt-publication-20261008
+status: HELD
+supersedes: 5
+updated: "2026-10-23"
+work_repo: rodriveracom/zeoruntime
+your_next: Seats implements exact seven-region pure recorded Mat launch lookup after fresh actual current/no-overlap checkpoint; normal source qualification pending; Root effect custody remains unbound
+---
+
+# zeo-rt-seats-SOW-02 — Track C desired seat registry and read-only previews
+
+sow: zeo-rt-seats-SOW-02
+
+## Actual assignment and authority
+
+The installed zeo sow new tool created this separate n2 identity with no collision, under project zero-employee, stream zeo-rt-seats, on 2026-10-23. Owner zeo-rt-seats; one work_repo rodriveracom/zeoruntime; receiving maintainer Root zeo-rt; independent Council review across actual author/session/account. Issuer zeo-rt-ledger acts under zeo-rt-ledger-SOW-04. Onboarding zeo-rt-seats-SOW-01 rev4 remains a separate unfinished assignment; none of its identity allocator, mailbox provisioning, lifecycle mutation or seven acceptance cases is silently reused as this registry implementation grant.
+
+Operator authority is the complete decisions v2 and consolidation plan v3 read at org-zeroemployeeorg@9dba83cf1d92cd216e40764e74fc366d40c861a2 under projects/zero-employee/org-consolidation/2026-10-23/. Track C explicitly calls for registry schema and its first desired file now. The registry defines stable identity and desired configuration; environment variables, tmux names and aliases select/locate, never authenticate. Credentials stay in their owning service and authorization stays with the receiving service. A display rename does not change authority.
+
+Seats direct assigned-BUILD request msg-zeo-rt-seats-seats-trackc-registry-source-and-eng-binding-20261023 reports Architect msg-architect-20261023T133933Z-bab146. That exact Architect message is not in the issuer inbox (supported zmsg show exit2); this is preserved as an owner-attributed additional assignment, not a forged primary or a reason to change actors/stores. Exact instruction forwarding was requested together with the finite manifest through msg-zeo-rt-ledger-seats-trackc-exact-manifest-eng-binding-20261023. Existing operator registry approval is not reopened.
+
+## Outcome and bounded BUILD
+
+Deliver a pure, versioned desired-seat registry loader, schema, validation, deterministic read-only previews and controls in Runtime, its first desired JSON, and a standalone command/docs/release fragment. The initial owner proposal names NEW internal/seatregistry source, contracts/seat-registry-v1.schema.json and the other source classes; these directory classes are an investigation/design boundary, NOT directory-wide edit permission. The exact loader/validation/preview/test, desired JSON, standalone command/docs/release filenames remain owner inputs. Append their actual finite path list and NEW-at-base proof or existing preimage hashes/bounded hunks to this SAME02 before source editing. No new ordinal or repeated product-permission request is needed for that concrete binding.
+
+Build first desired data from the operator inventory identified by Seats as028a1bde and decisions9dba83cf. The inventory bytes/path have not yet been received or independently verified by issuer; retain exact source provenance and hash when owner supplies them. Preserve stable legacy IDs, current mailbox ownership/continuity and D1-D8 naming/alias requirements. No second identities for renamed seats; explicit aliases distinguish old selector from canonical desired identity. Do not invent model IDs, runtime grants, active host/session bindings or credentials from display names. Unknown/ambiguous mapping must be explicit and actionable rather than guessed.
+
+The command and generated views are preview-only desired configuration. Do not mutate existing identity/auth/store/launcher or messaging, enroll/create/start/reseat any seat, apply desired state, change tmux/session/mailbox/wake configuration, issue credentials, grant resource authority or alter independent review ownership. No existing shared CLI or service constructor hunk is granted by a standalone-command description. Any genuinely necessary existing-source/dependency integration returns as an exact smallest amendment with its actual receiving owner and preimages. A registry file or portal is preparation, not demonstrated host migration/readiness.
+
+## Ownership, source isolation and resource binding
+
+Seats is the single proposed source writer; Root receives compatibility and binds the actual ENG-first isolated authoring worktree/base/tree/branch plus the admitted worker qualification path. These tuples are UNBOUND at issuance. Historical Runtime482 or existing715 booking/census evidence is not a forced current base, worker admission or arbitrary-host SSH grant. Existing715 candidate booking/source remains separate and unchanged. No source branch/worktree/host/UID/worker/profile or qualification receipt is fabricated. Preserve current onboarding01 and other owner work with explicit disjoint new paths/current WIP clearance; no parallel implementer.
+
+This assignment has NO dependency on Messenger -02 shadow. The independent reminder/delegation sequencing must not gate pure Track C registry work. The remaining exact manifest and actual ENG binding are concrete implementation/resource inputs, not a request for another generic product approval. Investigation, exact manifest preparation and design receiving can proceed now. Candidate source authoring/compiler/formatter/tests/builds use the actual bound venue and allocation; this filing does not authorize ambient candidate execution or process/apply actions. HELD records that precise handoff/binding checkpoint, not a revoked mandate.
+
+## Meaningful controls and acceptance
+
+Require strict version/schema validation, malformed/unknown/duplicate canonical IDs, alias collisions and ambiguous ownership refusal without any side effects; preserve explicit stable legacy mailbox mappings and deterministic desired-to-preview output. Round-trip fixtures include approved D1-D8 display names and legacy selectors without authority changes. Preview generation must not read credential bytes, launch sessions, create mailboxes or claim desired fields are observations. Bind tests to exact source/head and actual admitted tools; do not transfer a historical passing result to this candidate.
+
+Root receives the actual Runtime package/standalone-command design and first desired registry. Run mandatory Runtime make verify and make verify-publish plus focused invalid/collision/determinism/no-mutation controls at the admitted isolated worker. Council independently reviews exact source and actual author/reviewer separation; normal receipt-gated publication/integration applies. Every commit and PR description includes sow: zeo-rt-seats-SOW-02. Source tests, formatters/builds, worker admission, first registry validation, publication and consumer acceptance are NOT_RUN at issuance.
+
+Done is a usable pure registry/preview with owner-received stable identity/mailbox mappings and actual gate/source review evidence, not a file's presence. Generated role lists, Messenger alias/waker integration, ENG portals and live migration are subsequent separately covered receiving work. First migration still requires supported resume, workspace/pending-work preservation, mailbox continuity, credential access, admitted resources and tested recovery; registry existence cannot skip those operator conditions.
+
+## Current next acceptance checkpoint
+
+Seats supplies the finite manifest and exact authority/inventory provenance; Root supplies actual ENG source/worker tuple. Issuer binds those inputs through a same02 additive source allocation without new product permission. Owner then advances approved BUILD, actual validation and independent receiving. Missing host permission or refused operation must retain exact denial and use the supported owner resolution; never change tool/session/actor to evade it. All decisions and requests in this filing are recorded in the chain: yes.
+
+
+## Revision2 — finite nine-path allocation; actual ENG binding still required
+
+sow: zeo-rt-seats-SOW-02
+
+Entire revision1 prose is preserved unchanged above. Seats public P2 msg-zeo-rt-seats-seats-trackc-inventory-reconciliation-ready-20261023 supplies the exact proposed filenames in inventory-to-registry-preparation.json. This resolves the missing-filenames input, not source-base admission. The initial exclusive NEW-path allocation is finite:
+
+- internal/seatregistry/registry.go
+- internal/seatregistry/validate.go
+- internal/seatregistry/preview.go
+- internal/seatregistry/registry_test.go
+- cmd/zeo-seat-registry/main.go
+- contracts/seat-registry-v1.schema.json
+- config/seat-registry.json
+- docs/operations/seat-registry.md
+- .release/seat-registry.md
+
+No other path, existing shared CLI/service/store/auth/launcher, go.mod/dependency or live waker mutation is added. Root remains receiving maintainer and actual source/worker binding owner. Before ANY source edit, Root must record current canonical repository/base/tree, isolated ENG-first worktree/branch and actual worker/tool/qualification tuple, prove each named path is NEW at that base and clear current writer overlap. Those tuples are still UNBOUND here. Matching Root readback activates this same finite allocation without another product permission/ordinal or speculative host command. Any existing/conflicting path, changed scope or preimage requires precise reconciliation, not overwrite or reinterpretation as directory authority. Source coverage does not authorize candidate execution outside the actual admitted worker.
+
+Inputs: exact public org inventory blob028a1bdea58845409c6af2f2cc54ccaa0e245c13,22574B. Issuer independently read blob/counts/table and verified object size; owner reconciliation reports44 agent rows/43 logical seats after duplicate zbs,27 Codex versus26 current live waker entries, Agenda missing. This is bounded source reconciliation, NOT candidate product-validator output, freshness at implementation time, runtime health or migration completion. Owner source live-waker3984B/SHA595c7d73 readback is attributed; issuer did not inspect/change live config. Keep stable legacy seat/mailbox ids, D1-D8 authoritative naming precedence, profrod-site-designer versus mailboxprofrod-site-design distinction and explicit unresolved mapping inputs. Never copy observed sessions/timestamps/process IDs/activity/health/transcript data into desired configuration.
+
+The desired registry/preview must distinguish duplicate observed workers from one stable identity; role contexts without worker allocation must not instantiate workers. Preview output never applies the waker, launches/resumes/creates sessions or claims a portal is migration readiness. Agenda waker gap stays with Messenger's owning integration; no live config repair or -02 dependency is introduced here.
+
+Actual source/preimage/ENG binding, candidate validation/builds/gates/publication and consumer acceptance remain pending. Existing715 booking and onboarding01 allocation remain separate. No private process/host probe, arbitrary SSH, new seat, credential or lifecycle operation follows from the inventory. Exact numbered assignment is now actual SAME02, rather than the older preparation artifact's not-yet-minted reference. All decisions/requests recorded in this revision are filed in this SOW chain: yes.
+
+
+## Revision3 — actual reported ENG authoring grant; tests/builds remain separately admitted
+
+sow: zeo-rt-seats-SOW-02
+
+All revision2 prose is preserved unchanged above. Seats own-inbox public P2 msg-zeo-rt-seats-seats02-actual-eng-authoring-bound-architect-20261023 supplies the Architect author-only decision ans_947cc103c35dcfd7 at2026-10-23T14:08:23.015694Z, also recorded in owner public architect-eng-authoring-binding-received.json. Issuer independently read that normalized owner artifact, 899B/SHA256035b515af5487937454c9bdfadd3ca3f2bccc1fd1b5d440cb2bacce3efc2917f. This is explicit attributed transport of the actual named Architect decision and Root authority ans_d2fec1235d96ed8a, NOT a claim that issuer independently read their private mail, logged into ENG or verified checkout creation. Existing strict route/trust is retained; no key or trust alteration is authorized.
+
+Reported actual author-only tuple: host100.125.183.112, actorrodbot via existing pinned strict SSH route; fresh non-live worktree /Users/rodbot/zeo/code/zeoruntime-trackc-registry-20261023; branchzero-employee/zeo-rt-seats-trackc-registry-20261023; Runtime source reference482801237e5f1901ca7af9565c14b95c1b7f3434/tree42863c0969c3170c98f62fada1db2d5df96c540e, to be rechecked before checkout; storage limit20GiB; sole source writerSeats. Root creates the checkout OR Seats creates it only after Root explicitly confirms the creator. That confirmation/current-created readback is pending in received evidence. No duplicate checkout, guessed path, old715 job/staging workspace or extra author is introduced. Source scope stays exactly the original nine files from rev2.
+
+This actual author-only decision resolves the earlier missing host-authoring permission as reported, while preserving the remaining creator/current-base/no-overlap prerequisites. Before editing, Root/Seats verify actual current canonical base/tree/branch/worktree and all nine NEW/no-overlap conditions on the approved route, identify the one creator and confirm the bounded storage. If checkout recheck disagrees or the route is refused, preserve the actual refusal/difference and use the supported owner resolution; do not change host/tool/session/actor to evade it. No claim of a created worktree or successful host operation is made by this filing.
+
+The rev1/rev2 wording that required an admitted worker/tool/qualification tuple BEFORE ANY SOURCE EDIT is superseded ONLY to separate authoring from execution. Once the actual source-only grant and creator/base/no-overlap conditions are confirmed, Seats can author the covered source on that approved worktree without waiting for a test/build slot or renewed product permission. Candidate compiler, formatter, validator, tests, builds and all owning make verify/verify-publish commands still require actual separate admitted isolated worker/tool/resource/cleanup tuple BEFORE they run. None is supplied or run here. This is not an ambient Mac/ENG execution grant, live deployment, daemon, credential, seat creation or migration.
+
+Final source selection is original NINE only. Seats P2 msg-zeo-rt-seats-seats-trackc-final-nine-selection-withdraw-crossed-twelve-20261023 explicitly withdraws its crossed twelve-file concurrence ans_2aa99bbedd86652c after Root14:05 selected9. Issuer checked its actual02 chain: rev1 plus rev2 only before this authoring amendment; no twelve-path successor was issued. No union, extra testfile, hosts/seat-registry.desired.json or alternate docs/release path is authorized. Desired file remains config/seat-registry.json source configuration, not installed state. Host grant does not widen scope or validate the first registry.
+
+The same host route may support a SEPARATE Messenger worktree, but no exact Messenger path/base/branch/current author tuple is received in this input. Do not copy this Runtime tuple into zeomessenger-SOW-34 or collapse the two work repositories. Existing715, onboarding01 and Messenger contribution remain separate; no82/shadow prerequisite is added.
+
+Next acceptance: actual Root creator/checkout/base/no-overlap readback -> covered nine-file SOURCE authoring -> separately admitted exact-head qualification, maintainer receiving and independent Council review with real author/reviewer sessions -> normal integration and usable registry/preview acceptance. Canonical records custody/review is not a worker grant or product completion. Document author: Codex primary root agent(/root), acting zeo-rt-ledger, actual native session01a146fc-9855-7d40-9f62-172697159a5a; future source writer and independent reviewer are distinct separately verified facts. All decisions/requests in this revision are filed in the SOW chain: yes.
+
+
+## Revision4 — R2 read-only desired-versus-observed source; pause and execution holds retained
+
+sow: zeo-rt-seats-SOW-02 / zeo-rt-ledger-SOW-04
+
+All prior post-YAML prose remains an exact unchanged prefix. This SAME02 amendment adds one bounded observation increment in the single work_repo rodriveracom/zeoruntime. It creates no new ordinal, platform, dependency, host, principal, service or registry. Seats remains sole Runtime02 source writer; Root receives compatibility/source isolation; actual independent Runtime/Council review remains required. This is not the separate Messenger34 writer-selection decision.
+
+Architect msg-architect-architect-registry-status-20261023 at17:49:21Z asks for actual registry path/repo/commit/schema/implemented-versus-planned status, then the smallest command comparing desired seat id/mailbox/host/socket/session/role with live tmux session metadata on matormini and ENG-UK, flagging outside sessions and returning first real output. Seats supplied the COMPLETE supported own-inbox assignment in ans_6fd107758fc59098; issuer verified forwarded body SHA256896acbd059cd8ad63805dd56616ce8770839c9c26a37596263872ff9107e591d. This is owner-attributed primary transport, not issuer access to a foreign mailbox. Architect delta ebc04337b896fb49d2d610d8061d529238b87c11 is inventory/context, not observer output or R3 portal-repair authority.
+
+Issuer read the full3590B finite manifest SHA25604a4841d13e6057e81e2d819d57f95abf58e4f7d0c5602c9d3a024e1f4508d2a and complete returned preimages/design record. Root actual P2 msg-zeo-rt-root-seats02-r2-exact-fivepath-additive-issuance-input-20261023 accepts this pure-join/bounded-collector SOURCE partition, retaining unbound discovery/transport/limits and execution admission. Root explicitly permits collector SOURCE to fail closed UNBOUND; source-interface preparation need not invent an execution profile. No generic product approval is reopened.
+
+### Exact five-path source increment
+
+Allocate NEW internal/seatregistry/observe.go solely for a pure deterministic typed metadata join and difference/coverage model. It must not launch processes, connect networks, inspect machines or write desired/observed state. Allocate bounded additions ONLY to four existing R1 candidate files:
+- cmd/zeo-seat-registry/main.go: observe dispatch, explicit profile parsing and guarded bounded read-only collector adapter.
+- internal/seatregistry/registry_test.go: hermetic join/collector/CLI fixtures, refusal, coverage, no-effect and cleanup regressions.
+- docs/operations/seat-registry.md: exact invocation, coverage/UNKNOWN semantics, implementation-versus-install status and first-real-output obligation.
+- .release/seat-registry.md: truthful read-only capability description; no installed/live-apply claim.
+
+No whole-directory grant, extra helper/script/config/schema/test file, desired JSON rewrite, shared Runtime service hunk, generated portal/waker path or new dependency is authorized. Existing R1 loader/schema/preview/config files are read-only for R2. A necessary sixth file returns with its exact smallest role/preimage and receiving owner; no wildcard. Use existing supported standard-library/tool interfaces, never a downloaded executable, package/module or new service.
+
+Last actual author tuple: Root-created ENG checkout /Users/rodbot/zeo/code/zeoruntime-trackc-registry-20261023; branch zero-employee/zeo-rt-seats-trackc-registry-20261023; rodbot UID503 via existing strict pinned route100.125.183.112. Git base482801237e5f1901ca7af9565c14b95c1b7f3434/tree42863c0969c3170c98f62fada1db2d5df96c540e; R1 staged tree189129d0d198792e69e530878ea25771868aed3b. This is captured source evidence, NOT a fresh host probe during reseat pause and NOT a heavy-job workspace/admission. New heavy jobs obey the operator fresh exact-commit GitHub clone rule under /Volumes/ZeoWork02/<seat>. Actual mkdir refusal is not waived.
+
+Complete staged preimages supplied by Seats were independently length/SHA256/Git-blob verified by issuer:
+- cmd/zeo-seat-registry/main.go:2142B; SHA2566e00e9c6343823a2f37e987b79a7bdae567e68f95b60133753841f8815d74a3e; blob05c9ae797e7380ff3e4c47734e5224d0ba71c499.
+- internal/seatregistry/registry_test.go:8270B; SHA2567e799b9004751c5bab88f91afafd7a90ca8d65ed292812e0d736fb05e8a289f3; blob70e66e19b7f34d53e70519c378676eff8131521b.
+- docs/operations/seat-registry.md:6032B; SHA256cfe4123669b0f7efcdb2dd01907ec2b6b12b9f74d570537d6ce8a4e5010db5ef; blobf69ef2549b8ff56fc18be53069839943c645aa61.
+- .release/seat-registry.md:270B; SHA2567222b1c176430f40bafb59a0ae7c418d9bba0f874335116dd0b2e2f3ed79dd08; bloba8596406b7830c3cc45daa0177121c2c65a393cf.
+
+These are existing in the UNCOMMITTED R1 candidate, not at Git base482. Seats proved observe.go absent at base482 through its own local Git object read; current remote/index absence is NOT freshly probed during pause. AFTER explicit release, Root/Seats recheck sole current actor/writer, actual checkout/base/index, exact preimages, observe.go absence and no overlap BEFORE edits. Preserve drift and reconcile its exact successor; never overwrite/reset or infer a fresh readback.
+
+### Metadata, coverage and authority
+
+Proposed invocation: zeo-seat-registry --registry FILE --observer-profile PROFILE observe. Profile is explicit bounded data, not a new repository-file allocation or executable command string. No ambient/default host/socket/registry discovery or tmux/cwd/PID identity inference.
+
+Project desired identity/mailbox/role and exact declared host/socket/session independently from transient observations. Match ONLY the explicit tuple. Aliases remain configuration selectors, never authentication or actor-health evidence. Outside observations have UNKNOWN stable identity/mailbox/role without exact declared mapping. Flag every collected session without a unique desired tuple as outside; report duplicate/ambiguous mappings explicitly.
+
+A desired target is MISSING only after its relevant scope is completely and successfully collected. Unconfigured/inaccessible/partial/timeout/truncated/over-limit discovery is UNKNOWN, never empty or all-clear. Expose actual host/socket inventory, exclusions, coverage/errors and deterministic ordering. Collected zero sessions differs from NOT_COLLECTED. Output is ephemeral stdout metadata; never merge observations into desired registry or treat them as authority.
+
+Collect only declared desired fields and observed host/socket/session names. No pane display/capture, conversations/mail/history, environment, process/PID/cwd, credentials/grants or private context. No server/socket/session creation, attach/start/resume/reseat/rename/kill, wake/notify, config/store/service write, privilege change or provider call. No R3 portal repair, migration or naming cutover.
+
+### Collector source boundary versus actual collection
+
+Typed collector interfaces and guarded command source can be prepared in the named main.go. UNTIL actual owner-bound host/user/read-only route, COMPLETE socket scope, fixed tools/argv and adopted budgets/venue are supplied, live collection must fail closed UNBOUND with no query attempted. Source and hermetic test preparation is not executing the candidate, formatter/compiler/tests or observer.
+
+Do not assume default plus zeo2 exhausts either host. Owner supplies complete in-scope existing socket directories/inventory and exclusions. Deterministic discovery covers every permitted existing socket in that scope; inaccessible/unavailable/over-limit scope remains partial UNKNOWN. No arbitrary host/filesystem scan or socket creation. Owner/type checks alone do not establish completeness or authority.
+
+Seats proposes DESIGN ceilings: connect5s, per-socket query3s, per-host12s, whole-parent30s,262144 output bytes/host and524288 total,32 sockets/host,1024 sessions/host, zero retries. These may be conservative SOURCE ceilings and hermetic refusal cases; they are NOT adopted resources, worker booking, remote-query permission or promised all-host coverage. Before live collection, Root/Pomar/actual host owner binds concrete budgets no greater than these ceilings, fixed invocation and cleanup/return behavior. If actual approved scope cannot fit, return partial UNKNOWN and the concrete constraint; do not silently increase limits.
+
+Proposed local argv is tmux -S EXISTING_OWNER_BOUND_SOCKET list-sessions -F '#{session_name}', against an already-existing permitted socket only. No write/server-start operation. SSH normally invokes a REMOTE SHELL even when local os/exec uses argv: never interpolate profile/socket/user data into a remote command or call arbitrary interpolation shell-free. Remote collection requires an actual supported FIXED entry/command with dynamic profile passed as data, no untrusted command tokens, through the permitted owner route. That exact entry/argv is UNBOUND. No new helper file, installed dispatcher, SSH/trust/key change, alternate account/path or daemon grant. Unsupported route refuses without observation.
+
+### Pause, R1 preservation, controls and acceptance
+
+Architect identity reseat pause remains in force; release is NOT_RECEIVED in the returned packet. This exact prospective source coverage does NOT release it. No source edits or jobs during pause; no release inferred from time, incoming mail or separate18:15 Messenger fallback. After explicit release and fresh actual source/no-overlap checks, source authoring can proceed without another generic product vote. Actual formatter/compiler/validator/test/collector/native execution requires its own admitted tuple.
+
+Preserve original nine-file R1 staged1891/86219B patch SHA25636c082ab817728d2d57c8af9b73d7a03841051bbd960bdc4ffcb9f3c9ff73dba and existing formatter refusal/intake. Never silently retarget original/worker/receipt/review to R2, borrow715, or union crossed12/Messenger24. Freeze actual R2 successor and obtain Root/Scheduler/Pomar original/current-source reconciliation before admitted formatting/gates. Formatting changes candidate identity and requires fresh final-head receipts.
+
+Hermetic meaningful cases: exact matches; outside sessions; missing versus partial UNKNOWN; duplicate/ambiguous tuples; unknown identity/role; malformed/truncated metadata; failed discovery/host timeout; socket/session/byte caps; unbound profile/entry refuses before effects; no data-to-shell interpolation; bounded child termination/cleanup; unchanged desired registry. Exercise actual collector/CLI boundaries with synthetic injected readers/executables, never tmux servers/SSH/live state. Preserve R1 controls and unchanged mandatory Runtime make verify and make verify-publish; no test skips, thresholds or dependency changes.
+
+Proposed R2 independent reviewer is zeo-rt-review. Existing R1 receipt/session01a149c0-0960-7570-a822-a7129f1c8b9c is prior provenance, NOT actual R2 review acceptance. Bind current real author/reviewer separation and independent Council source approval normally; Root compatibility is not independent source approval. Source commits and PR descriptions carry sow: zeo-rt-seats-SOW-02.
+
+Acceptance requires actual source/commit/schema/status; admitted focused/race/mutation/full Runtime gates; independent source and consumer receiving; then first REAL bounded owner-authorized observation with actual head/host/time/profile/socket coverage/errors. No first output or execution is fabricated. Partial output is truthful UNKNOWNs, not registry adoption, healthy agents, completed migration or zero outside sessions. Publication and qualified source are not installed operational acceptance.
+
+Next: retain pause; revalidate post-release source; author finite R2 only; bind actual discovery/remote entry/budgets and isolated qualification/original reconciliation; review/qualify frozen successor; return first truthful observed view through the supported route. Author: Codex primary /root, zeo-rt-ledger, actual native session01a146fc-9855-7d40-9f62-172697159a5a; no subagent. All decisions/requests are filed in this SAME02 chain: yes.
+
+
+## Revision 5: pure workspace registry metadata/accessor, seven existing files
+
+sow: zeo-rt-seats-SOW-02
+
+Actual Seats msg-zeo-rt-seats-seats02-workspace-exact-seven-path-owner-receiving-20261023 supplies owner field/API/currentpreimages and accepts disjoint Root CLI/filesystem receiving. Architect full supported19:00workspace rule/19:03privatebundleaddendum transported in Root ans_1078cb33fe543df0 assigns Runtime mechanization and Seats registry path; actual ownerforwardedArchitect ans_5121df6172bf1571 at19:30:58 resolves ordinary mailboxdefault versus separately named Pomar s40. This is finite registry SOURCE only, not Root filesystem implementation. Full priorrev4 prose exact prefix; one work_repo rodriveracom/zeoruntime, Seats sole registry writer, Root receives integration/compatibility, RuntimeReview/Council independent review. Existing R1/R2 source, originals and qualification obligations retained.
+
+Actual current registry source is staged tree03eb03b4a6155502fcad1a951fce37a742a87677 on baseHEAD482801237e5f1901ca7af9565c14b95c1b7f3434, branchzero-employee/zeo-rt-seats-trackc-registry-20261023, approved source-onlyENG checkout/Users/rodbot/zeo/code/zeoruntime-trackc-registry-20261023. R1tree189129d0 separately preserved. R2 is NOT committed/qualified/merged. Full owner preimage packet96892B SHAbd517eade001f492ede77864ff9303df804f31c4392c09d29a027663f863c868 at /Volumes/ZeoWork/zeo-rt-seats/evidence/track-c-registry-20261023/workspace-registry-proposed-preimages.json read; issuer independently verified all seven embedded body bytes/SHA/Gitblobs. Static data check found43rows/no cross-seat combined selector collisions. No candidate execution or fresh remote working-tree probe inferred.
+
+Allocate EXACT seven EXISTING paths and only roles below, no new files:
+1 internal/seatregistry/registry.go5251B/SHAbd58c7c4f419593fda5a4881e51e503d56a986d9338b29efdd5c849087466ad2/blob7f871f7cafe4feebb52419cb57c048d8e478394b: Workspace/WorkspaceTarget types, required Seat.Workspace, mailbox-aware Resolve and pure ResolveWorkspace.
+2 internal/seatregistry/validate.go4764B/SHA70dd2deeca3a967a3bd7cd1fc6f9acea1aea4757ca6574718d9ac594737e4522/blob14b0fd3a280259ea383ef3b6c5266fac13f79fc4: exactfixedworkspace and combined selector validation.
+3 contracts/seat-registry-v1.schema.json6058B/SHA2a7285ddc6c2e5e3d48a1517a3737e963da1cc0b7788581f9916de447aee8bed/blobdaf62745bffb9f950febbae229d9ce4c50a491c8: required workspace object/fixedhost/boundedcanonicalshape, crossrow equality stays validator.
+4 config/seat-registry.json45047B/SHA1c848c5b676aa41ee5d6a2dee47a0b61f152a6a7f653266a06d9051612fd4aae/blob1b840a558305eba7a208e8ae733a03076c8e45ee: only derived workspace object for43existing rows, no identity/mailbox/launch changes.
+5 internal/seatregistry/registry_test.go15097B/SHA6418851cc473d162593b16fdb0600d385759afb6f4b5ecfdcdf265ba75c27d54/blob5d0fb004136fc87503e56171eee92e6d7323e717: workspace fixtures/meaningful boundary+compatibility controls.
+6 docs/operations/seat-registry.md9049B/SHA13d678f381c4b1c601cb7b6332038bdaab3dd91ce1ea81715f5bc5b0c62313f3/blob8dc867cb5fe4675af48a3e1342245157a73795a0: exact field/API/source-only limits.
+7 .release/seat-registry.md430B/SHA475b0219e61eeac757bb5d7f568ee760b5fa06813ac44ad63b3ea9d27a7ddc9c/blobfb35a33ec792ae9b117724eb2aec95c0d5a2b249: preserve kindminor/sow, workspace metadata addition.
+
+Field is required per-seat workspace{host:"ENG-UK",path:"/Volumes/ZeoWork02/rodbot/<mailbox_id>"}, separate from desired_host and launch.working_folder. Path exactly derives stable mailbox, no arbitrarybase/relativevolume/override or observedstate. Decode remains strict/whole-document validated before filesystem use. Resolve exact selectors combine stable_id/name/mailbox_id/declaredaliases across ALL rows; cross-seat collision refuses, repeats for same seat permitted. Preserve existing nonempty/identifier/size/nullability/uniqueness checks. ResolveWorkspace(selector,host) returns WorkspaceTarget{StableID,MailboxID,Host,Path}; host must exact "eng-uk", mapped to fixedregistry"ENG-UK", empty/unknownrefuses. No filesystem/environment/SSH/tmux/process/registrywrite side effect. Root later uses resolvedMailboxID+Path, never raw selectorleaf.
+
+This is an UNRELEASED strict wire extension; old frozen R1/R2 decoders may refuse required workspace field. No two live formats, silent old-reader compatibility or oldhead gate/approval transfer. Source fixes/fixtures keep preview/R2 behavior. Messenger namingclient extra-seat-key tolerance is Seats source inspection ONLY; actual maintainer receiving and exact newhead compatibility tests remain before integration. Root exact API receiving and final CLI region/preimages still required for Root contribution; this revision allocates NO RootCLI/filesystem paths. No changes to observe.go, cmd/zeo-seat-registry/main.go, preview.go, hostcollector/profile or any other file for this workspace feature.
+
+After actual applicable pause release, recheck fullcurrentauthor/nativeSession/tree/index/sevenpreimages/nooverlap before edits; owner says post-release R2 checks done, not permission to ignore any newpause. Keep immutable03ebR2 and1891R1 patches/tree evidence before workspace append; produce a DISTINCT exact workspace successor and clear delta. Do not silently retarget R2 formatter/original/job to newworkspace tree. Same single registrywriter/source lane, no secondexecutor. Existing source-onlyauthoring grant suffices once these concrete conditions hold; no renewed generalproduct vote required. Any extra path/hunk/schema policy conflict returns exactdelta before edit.
+
+Hermetic source controls: exactcanonical/mailbox/name/alias selector positives and crossnamespacecollisions; wronghost/root/path/traversal/missingfield refusals; all43derivedvalues/no inputmutation; pure accessor nofilesystem/networkprocess calls; retainedpreview/R2 behavior; olddecoder/newrequiredfield incompatibility explicitly documented. No live collector/directory ensure/native observation performed by these tests. Ordinaryworkspace safeexisting0755/new0700 and no chmod/chown remain Root owningimplementation contract, not registry admission or presence evidence. s40managedcontext optional/separate, no newdependency.
+
+No formatter/compiler/tests/mutants/validator/fullgate/admittedworker/slot supplied. Existing exact R2 source-ingress/formatterworker/tool/profile/original/resources/cleanup/returnprovenance reconciliation remains owned Root/Pomar/Scheduler; unchanged precommitgofmtrefusal preserved, no bypass. Heavyjobs only authorizedworkspaceroute, stagedpatch not magically in bundle--all; no copiedworktrees/credentials. No ordinaryConnectgateexception transfer, livecollection/account/seatmigration/auth/hostoperation/install/activation claim. Commits/PRs include sow: zeo-rt-seats-SOW-02. Exactsource/currentHead independent RuntimeReview/Council and Root/consumer receiving, admitted Runtime verify/verify-publish and normal publisher/merger still required.
+
+Next: Seats covered sevenfile workspace-only source checkpoint/diff with originalR2preserved, Root receives exactAPI before separate finite CLIallocation, qualification owners bind actual formatter/sourceingress and independent reviews. Ready source work advances; source/records/PR are intermediate to usableregistry/defaultworkspace consumer outcome.
+
+## Revision 6 — distinct recorded same-host Mat launch profile source allocation
+
+sow: zeo-rt-seats-SOW-02
+
+### Actual receiving and source authority
+
+This SAME02 revision authorizes the smallest pure launch-source addition for Runtime zeo-rt-SOW-746, distinct from rev5 workspace coverage. The complete prior rev5 prose is preserved as an exact prefix; earlier proposals and pauses are historical where superseded. Root's actual msg-zeo-rt-root746-samehost-mat-profile-data-accepted-20261023 at21:16:30Z explicitly receives the final owner encoding, closed JSON/API/deep-copy/refusals and seven corrected02808 preimages, and asks for issuance without another design vote. Seats' reseat-launch-exact-encoding-issuer-reply.txt adopts this encoding as intended data; the original encoding's stale8174 top-level marker is superseded solely by corrected02808 metadata. RuntimeReview has accepted bounded independent source review receiving. Source coverage is valid now; HELD retains unfinished qualification/operational acceptance rather than withdrawing source authorization. No new ordinal or duplicated gate is required.
+
+Authoritative owner encoding is /Volumes/ZeoWork/zeo-rt-seats/evidence/track-c-registry-20261023/reseat-v2-launch-owner-adopted-encoding-02808.json,4204B/SHA256107862c5176fbb816208fae9c761346f4bb08bed26252fefb9a17f00fab3280b. Complete seven-preimage packet reseat-launch-current02808-preimages.json is121630B/SHA2567e368e0a1a6769bc3bb8466dc07232ad86b7d7bebac009c0ac95eb66d070b029. Issuer independently matched both artifact hashes and every full file length/SHA/Gitblob. This is staged source at HEAD482801237e5f1901ca7af9565c14b95c1b7f3434/tree02808e095488ee2446bafb51f42a5a8d6d7b0a99, not a fabricated commit or admitted checkout. Branch zero-employee/zeo-rt-seats-trackc-registry-20261023; Seats sole writer/native01a146f4-2b50-7bb0-935c-33606fbf6b3f as owner-attested, not authenticated worker identity.
+
+Root frozen intent /Volumes/ZeoWork/zeo-evidence/zeo-rt/release-receiving-20261023/RUNTIME-746-FIRST-CANARY-SAMEHOST-INTENT.json,8486B/SHA256aa680a0e525ef8a1178124d7e45bb51646051d68efe439606f1dbaf8213c4592 was fully read and hash matched. It is SAME_HOST_MATORMINI, seat zeo-rt-seats to zeoruntime-seats-maintainer, explicit --to-host matormini/resume-existing and mailbox unchanged on zeo2. Desired ENG43rows/workspaces remain unchanged. No host transfer or inferred desired-host dispatch. Root intent is not submitted authority, live canary, reservation or current actor proof. Target23:45Z remains AT_RISK_NOT_BOOKED.
+
+### Exactly seven existing source regions
+
+No new files or eighth path. Pins below refer to02808, not stale8174/c9/03eb/1891.
+
+
+- internal/seatregistry/registry.go — 7859B / SHA256 6b05ae49a5672b6e6beb3408133f48d2fdea5ff843d82d722486b0f45fec4a34 / Gitblob cdc230a97df91bab9d1565f16de600e18b863876
+  Bounded change: Add required MoveLaunchProfiles array and closed profile/argument/SourceRef data structs, RecordedLaunch return type and typed MoveLaunchRefusal; pure ResolveMoveLaunch selector/host/mode lookup with deep-copy returns. Add exactly one launch-specific raw canonical-key guard invocation before typed decoding and its bounded helper for root profile-array aliases and nested profile/argument/source/environment keys. Preserve existing workspaceJSONKeys, observationKeys and shared R1 helper semantics.
+
+- internal/seatregistry/validate.go — 5010B / SHA256 9b040142ab5f8cb2e982899819a57878ff8aecfe631c03b675ba45e105da0c95 / Gitblob 2a202d2c663a580a45a50e0ca10b5ea639e44fea
+  Bounded change: Add exact profile ID/seat-host-mode uniqueness and registered identity/explicit fixed Mat descriptor validation: executable/cwd/target/environment/literal vector/one binding slot/update-check marker and bounded source provenance. No guessed defaults or current actor lookup.
+
+- contracts/seat-registry-v1.schema.json — 6579B / SHA256 9ea4fd570aea933b3f86b7c6356cb2ae251cc8bb2e57015fdbdf30be44224f7f / Gitblob a649d25156ae6bd7b4e07722403e35c105df2fcf
+  Bounded change: Require top-level move_launch_profiles array (empty allowed); closed profile, typed argument and SourceRef shapes, enums/caps and restricted environment matching loader. No unrelated schema rewrite.
+
+- config/seat-registry.json — 49902B / SHA256 8a8cbc8eab008904ee41ed54f7f5964fe94c5007d71ca28a488f5b4db650278a / Gitblob f6659ec44c085dc6d7678e4c80dcf4e6f3dc19c4
+  Bounded change: Add only one exact top-level owner-adopted Mat profile. Do not alter any existing43seat row, desired host, workspace, identity, alias, tmux desired state or observation.
+
+- internal/seatregistry/registry_test.go — 26820B / SHA256 ffbb06f786ef39aba7e30f665be2f98228149a2b127027e7d743686bd0b2fbae / Gitblob 18415ba90c9161f7b6896316f0e7f56ad69e4db0
+  Bounded change: Add empty-array fixture compatibility, selected Mat versus long-term desiredENG, missing/unknown/ambiguous profile/host/mode refusal, one symbolic binding and exact source/env vector, clone-mutation/no-effect controls; strict canonical/Unicode/case/escape/duplicate/profile/argument/source/env refusal and canonical-escaped positive controls. Preserve R2, workspace, selectors, preview and observations.
+
+- docs/operations/seat-registry.md — 11353B / SHA256 d6e643c31febfd4457aeeebfcb353e8900a54ed6f5cafcd6f12c183e449a282e / Gitblob 23132db964e36edd81d62f967f11a9c9ce8a491c
+  Bounded change: Document exact pure launch JSON/API, explicit same-host intent versus desired state, staged successor wire incompatibility, no-effect/source provenance limits and service binding/admission obligations.
+
+- .release/seat-registry.md — 587B / SHA256 b7cb0b24f68be80cf1845fe9ec5c53350859fa8ce6214c216ca2cc619196a99d / Gitblob fee63aff0f1ee8ef4c5176da418009696a310893
+  Bounded change: Append source-only launch profile/accessor release note, preserving kind: minor and sow: zeo-rt-seats-SOW-02; no live operational claim.
+
+### Exact closed wire and pure API
+
+Required top-level move_launch_profiles is an array, empty allowed. Each profile has exactly profile_id,seat_id,host,agent_kind,mode,executable,working_folder,arguments,environment,tmux_socket,tmux_session,update_check_disabled,source_ref. Each argument is exactly {kind:literal|binding,value:string}; exactly one binding value conversation_id, never a real current thread literal. SourceRef is exactly {repo,commit,path,bytes,sha256}. SourceRef is provenance, never execution permission. Strict decoded canonical keys are checked BEFORE Go case/Unicode matching can overwrite inspected members. Refuse root profile-array aliases, nested case/Unicode/escaped aliases, duplicate decoded keys and malformed shapes; retain valid escaped canonical keys, empty-array and exact legitimate profile positives. No broad R1 parser rewrite is included.
+
+(*Registry).ResolveMoveLaunch(selector,host,mode string)(RecordedLaunch,error) derives identity through validated existing Resolve. RecordedLaunch contains StableID/MailboxID/ProfileID/Host/AgentKind/Mode/Executable/WorkingFolder/Arguments/Environment/TmuxSocket/TmuxSession/UpdateCheckDisabled/SourceRef. Return deep copies of slices/maps; caller mutation cannot change registry or subsequent lookups. Typed *MoveLaunchRefusal{Code,SeatID,Host,Mode} codes unsupported-host,unsupported-mode,invalid-registry,unknown-seat,missing-profile. Missing, unsupported or ambiguous profile refuses, no fallback to desired_host, guessed argv, environment or conversation.
+
+The initial intended data profile is zeo-rt-seats-matormini-codex-resume-v2 with explicit matormini/codex/resume-existing, zeo2/zeoruntime-seats-maintainer; executable /Users/rodbot/.local/bin/codex; cwd /Volumes/ZeoWork/zeo-rt-seats/zero-employee; environment ONLY ZMAIL_INSTANCE=zeo-rt-seats. Exact literal vector and symbolic slot are frozen in the owner artifact reproduced below. Reference settings, including approval/sandbox-related literals, are recorded configuration data and do not expand actual tool permissions or authenticate caller. No shell, interpolation, arbitrary runtime argv/env overrides, actual PID/conversation literal, secrets or credential acquisition.
+
+### Source sequencing, validation and effect boundary
+
+Before editing, Seats records a fresh actual author/checkout/current-tree/no-overlap checkpoint and respects current drive-swap mount/ownership policy. Do not silently apply an old ENG path to a changed mount, restart a campaign, overwrite private WIP or retarget an original. This revision preserves R2-OBS-JSON1 CLOSED_STATIC atc9 and WORKSPACE-JSON1 CLOSED_STATIC at02808; it does not claim executed parser controls or qualification. Preserve originals/refusals. The new required wire array means old frozen readers are incompatible; actual integrated loader/schema/config/Resolve/CLI/naming/preview/observation compatibility needs exact-head gates and consuming receiving.
+
+No edits to observe.go, standalone CLI, preview implementation, Root's17mover files, planner, s40, provider/credentials/accounts or filesystem/SSH/process/service installer. The separate three-NEW-file formatter proposal is NOT included. No live collector is required for pure metadata tests. No helper parser rewrite or new dependency is authorized.
+
+Normal admitted source feedback/formatter and complete changed-package race/mutation/full make verify/verify-publish must bind the actual successor and normal sow-bearing commit. Source authoring does not grant author-host formatter/test execution or permit hook bypass/fakeH/account substitution. Return exact output bytes/tree/terminal cleanup custody to sole writer. RuntimeReview independent bounded source review, Root consumer compatibility and Council required independent approval remain; author/session/account separation must be proved, not inferred from mailbox names.
+
+Root effect-side PID/birth/current actor/independent idle/one-writer/caller/current binary/profile, preservation, placement/current physical FIT/reservation and probe custody remain UNBOUND. Service must refuse effects until supplied. Registry lookup returns only recorded desired data; no stop, pause, tmux, process spawn, host move or resume occurs here. Continue normal work now; only fresh correlated pause when service is ready. Runtime746 partial source is not installed service or completed mover. Consumer same-thread/whoami/last-act/GitHub-read probes and full preservation/rollback/unknown reconciliation remain effect-side acceptance.
+
+The new operator drive/pool plan is prospective upon actual cutover readback. Existing rev5 Workspace.Host/accessor contract is unchanged by this launch addition; any new storage-host source correction needs its own exact owner binding. Launch host Mat versus long-term desired ENG is explicit and does not silently repair storage metadata.
+
+Next acceptance: Seats fresh source checkpoint, exact seven-region launch delta, admitted normal source/meaningful behavioral gates and independently reviewed commit; then integrated Root adapters/current service custody and actual same-host canary. Source PR/merged record/unit tests are intermediate evidence, not operational move or product acceptance.
+
+### Frozen owner encoding (complete JSON; intended data only)
+
+
+{
+  "status": "OWNER_DATA_ADOPTED_SOURCE_AMENDMENT_NOT_ISSUED_NOT_IMPLEMENTED",
+  "sow": "distinct SAME02 reseat-launch amendment requested",
+  "registry_current_tree": "02808e095488ee2446bafb51f42a5a8d6d7b0a99",
+  "proposed_registry_addition": {
+    "move_launch_profiles": [
+      {
+        "profile_id": "zeo-rt-seats-matormini-codex-resume-v2",
+        "seat_id": "zeo-rt-seats",
+        "host": "matormini",
+        "agent_kind": "codex",
+        "mode": "resume-existing",
+        "executable": "/Users/rodbot/.local/bin/codex",
+        "working_folder": "/Volumes/ZeoWork/zeo-rt-seats/zero-employee",
+        "arguments": [
+          {
+            "kind": "literal",
+            "value": "resume"
+          },
+          {
+            "kind": "binding",
+            "value": "conversation_id"
+          },
+          {
+            "kind": "literal",
+            "value": "-C"
+          },
+          {
+            "kind": "literal",
+            "value": "/Volumes/ZeoWork/zeo-rt-seats/zero-employee"
+          },
+          {
+            "kind": "literal",
+            "value": "-m"
+          },
+          {
+            "kind": "literal",
+            "value": "gpt-6.1-sol"
+          },
+          {
+            "kind": "literal",
+            "value": "-c"
+          },
+          {
+            "kind": "literal",
+            "value": "model_reasoning_effort=high"
+          },
+          {
+            "kind": "literal",
+            "value": "-c"
+          },
+          {
+            "kind": "literal",
+            "value": "check_for_update_on_startup=false"
+          },
+          {
+            "kind": "literal",
+            "value": "--dangerously-bypass-approvals-and-sandbox"
+          },
+          {
+            "kind": "literal",
+            "value": "--disable"
+          },
+          {
+            "kind": "literal",
+            "value": "shell_snapshot"
+          },
+          {
+            "kind": "literal",
+            "value": "-c"
+          },
+          {
+            "kind": "literal",
+            "value": "allow_login_shell=false"
+          }
+        ],
+        "environment": {
+          "ZMAIL_INSTANCE": "zeo-rt-seats"
+        },
+        "tmux_socket": "zeo2",
+        "tmux_session": "zeoruntime-seats-maintainer",
+        "update_check_disabled": true,
+        "source_ref": {
+          "repo": "rodriveracom/org-zeroemployeeorg",
+          "commit": "59803f6327ae09a71f343cb4fd61572a176ff782",
+          "path": "projects/zero-employee/architect/tools/zeo2-codex-move-v2.sh",
+          "bytes": 4105,
+          "sha256": "566fb7b697d0f19ac9282ddc0b2b49441c1e2c089045bb550f57bdac8b351549"
+        }
+      }
+    ]
+  },
+  "notes": [
+    "top-level required array; empty for registry without any adopted move profile",
+    "one explicit Mat profile only; existing43seat rows/ENGdesiredrow/workspace unchanged",
+    "source argument slot is a symbol, never actual current thread",
+    "Root service supplies revalidated conversation binding only after its authority/idle/onewriter/probe checks",
+    "provider path and inherited reviewed settings not binary hash/launch permission"
+  ],
+  "owner_adoption": {
+    "seat": "zeo-rt-seats",
+    "native_session": "01a146f4-2b50-7bb0-935c-33606fbf6b3f",
+    "scope": "intended one-Mat resume descriptor exactly matching supplied immutable Architect reference",
+    "not_granted": [
+      "fresh live binding",
+      "PID/idle attestation",
+      "current profile/tool custody",
+      "service/worker admission",
+      "execution/install",
+      "operator authority change"
+    ],
+    "Root_consumer": "ResolveMoveLaunch(selector,host,mode)->RecordedLaunch semantics as Root supplied",
+    "current_source_tree": "02808e095488ee2446bafb51f42a5a8d6d7b0a99"
+  },
+  "initial_validation_scope": {
+    "predecode": "one narrow moveLaunchJSONKeys(raw) call in Registry.Decode before struct decode; exact decoded keys for required profile array/elements/arguments/source_ref and restricted environment, plus reject folded root array aliases; do not change workspaceJSONKeys/observationKeys/shared R1 helpers",
+    "refusal": "Missing/unknown/ambiguous profile or binding refuses; no literal-to-shell interpretation/default conversation ID"
+  }
+}
