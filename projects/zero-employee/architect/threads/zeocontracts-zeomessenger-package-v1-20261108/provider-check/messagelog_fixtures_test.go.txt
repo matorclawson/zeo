@@ -1,0 +1,529 @@
+// Provider check for the zeocontracts zeomessenger package, v1 (after the council's review of PR 3).
+// Runs every fixture in specs/zeomessenger/fixtures against the real messagelog package, as
+// specs/zeomessenger/fixtures/README.md defines them, and checks the expected result.
+// It also validates every fixture against fixtures/fixture.schema.json and every accepted page against
+// history-page.schema.json, with the small validator in schemacheck (standard library only).
+// Standard library only, plus messagelog itself. Set ZEO_PACKAGE to the package root (the folder holding specs/).
+package mlprobe
+
+import (
+	"context"
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"sort"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/rodriveracom/zeomessenger/messagelog"
+)
+
+type fixture struct {
+	Fixture     string          `json:"fixture"`
+	Rule        []string        `json:"rule"`
+	Operation   string          `json:"operation"`
+	Input       *string         `json:"input"`
+	InputBase64 *string         `json:"input_base64"`
+	Note        string          `json:"note"`
+	Source      json.RawMessage `json:"source"`
+	Options     map[string]any  `json:"options"`
+	Expect      map[string]any  `json:"expect"`
+	DerivedFrom string          `json:"derived_from"`
+}
+
+func root(t *testing.T) string {
+	r := os.Getenv("ZEO_PACKAGE")
+	if r == "" {
+		t.Skip("ZEO_PACKAGE not set")
+	}
+	return filepath.Join(r, "specs", "zeomessenger")
+}
+
+func input(t *testing.T, f fixture) []byte {
+	if f.InputBase64 != nil {
+		b, err := base64.StdEncoding.DecodeString(*f.InputBase64)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return b
+	}
+	if f.Input == nil {
+		t.Fatal("fixture has no input")
+	}
+	return []byte(*f.Input)
+}
+
+// at walks a value by "/a/0/b" (slash path); the first segment may be a value index for decode-value.
+func at(v any, path string) (any, bool) {
+	for _, seg := range strings.Split(strings.TrimPrefix(path, "/"), "/") {
+		if seg == "" {
+			continue
+		}
+		switch x := v.(type) {
+		case messagelog.Record:
+			v = x[seg]
+		case map[string]any:
+			v = x[seg]
+		case []any:
+			i, err := strconv.Atoi(seg)
+			if err != nil || i < 0 || i >= len(x) {
+				return nil, false
+			}
+			v = x[i]
+		default:
+			return nil, false
+		}
+	}
+	return v, true
+}
+
+func checkValues(t *testing.T, f fixture, root any) {
+	if nt, ok := f.Expect["number_text"].(map[string]any); ok {
+		for p, want := range nt {
+			got, ok := at(root, p)
+			if n, isNum := got.(json.Number); !ok || !isNum || string(n) != want {
+				t.Errorf("%s: number at %s = %#v, want text %q", f.Fixture, p, got, want)
+			}
+		}
+	}
+	if sv, ok := f.Expect["string_value"].(map[string]any); ok {
+		for p, want := range sv {
+			got, ok := at(root, p)
+			if s, isStr := got.(string); !ok || !isStr || s != want {
+				t.Errorf("%s: string at %s = %#v, want %q", f.Fixture, p, got, want)
+			}
+		}
+	}
+}
+
+func refusal(t *testing.T, f fixture, err error) {
+	want, _ := f.Expect["result"].(string)
+	switch want {
+	case "accept":
+		if err != nil {
+			t.Errorf("%s: refused %v, want accept", f.Fixture, err)
+		}
+	case "refuse":
+		if err == nil {
+			t.Errorf("%s: accepted, want refuse", f.Fixture)
+			return
+		}
+		if e, ok := f.Expect["error"].(string); ok && err.Error() != e {
+			t.Errorf("%s: error %q, want %q", f.Fixture, err.Error(), e)
+		}
+	default:
+		t.Fatalf("%s: bad expect.result %q", f.Fixture, want)
+	}
+}
+
+// expand turns {"$repeat":[s,n]} into strings.Repeat(s,n), recursively.
+func expand(v any) any {
+	switch x := v.(type) {
+	case map[string]any:
+		if rv, has := x["$repeat"]; has {
+			r, ok := rv.([]any)
+			if len(x) != 1 || !ok || len(r) != 2 {
+				panic(fmt.Sprintf("malformed $repeat %v", x))
+			}
+			s, okS := r[0].(string)
+			num, okN := r[1].(json.Number)
+			n, err := num.Int64()
+			if !okS || !okN || err != nil || n < 0 {
+				panic(fmt.Sprintf("malformed $repeat %v", x))
+			}
+			return strings.Repeat(s, int(n))
+		}
+		out := messagelog.Record{}
+		for k, val := range x {
+			out[k] = expand(val)
+		}
+		return out
+	case messagelog.Record:
+		out := messagelog.Record{}
+		for k, val := range x {
+			out[k] = expand(val)
+		}
+		return out
+	case []any:
+		out := make([]any, len(x))
+		for i, val := range x {
+			out[i] = expand(val)
+		}
+		return out
+	}
+	return v
+}
+
+type histSource struct {
+	ctx          context.Context
+	now          time.Time
+	participants map[string]bool
+	posts        map[string]messagelog.Record
+	statuses     map[string]messagelog.Record
+	names        []string
+	change       map[string]any
+	counts       map[string]int
+	reads        int
+}
+
+func copyRecord(r messagelog.Record) messagelog.Record {
+	b, err := json.Marshal(r)
+	if err != nil {
+		panic(err)
+	}
+	c, err := messagelog.Decode(b)
+	if err != nil {
+		panic(err)
+	}
+	return c
+}
+// The harness's three fixed error values (fixtures/README.md section 4.2).
+var (
+	errParticipantAbsent = errors.New("participant absent")
+	errPostAbsent        = errors.New("post absent")
+	errStatusAbsent      = errors.New("status absent")
+	errorFrom            = map[string]error{"source.CheckParticipant": errParticipantAbsent, "source.LoadPost": errPostAbsent, "source.LogStatus": errStatusAbsent}
+)
+
+func (s *histSource) Context() context.Context { return s.ctx }
+func (s *histSource) Now() time.Time           { return s.now }
+func (s *histSource) CheckParticipant(id string) error {
+	s.reads++
+	if !s.participants[id] {
+		return errParticipantAbsent
+	}
+	return nil
+}
+func (s *histSource) PostNames() ([]string, error) { return s.names, nil }
+func (s *histSource) LoadPost(id string) (messagelog.Record, error) {
+	s.reads++
+	p, ok := s.posts[id]
+	if !ok {
+		return nil, errPostAbsent
+	}
+	s.counts[id]++
+	p = copyRecord(p)
+	if s.change != nil && s.change["message_id"] == id && s.counts[id] == 2 {
+		p[s.change["field"].(string)] = s.change["value"]
+	}
+	return p, nil
+}
+func (s *histSource) LogStatus(id string) (messagelog.Record, error) {
+	s.reads++
+	r, ok := s.statuses[id]
+	if !ok {
+		return nil, errStatusAbsent
+	}
+	return copyRecord(r), nil
+}
+
+func runHistory(t *testing.T, f fixture) {
+	var src struct {
+		Participants []string                     `json:"participants"`
+		Now          time.Time                    `json:"now"`
+		Posts        []map[string]any             `json:"posts"`
+		Statuses     map[string]map[string]any    `json:"statuses"`
+		Count        int                          `json:"post_names_count"`
+		Change       map[string]any               `json:"change_on_second_read"`
+		Cancelled    bool                         `json:"cancelled"`
+	}
+	d := json.NewDecoder(strings.NewReader(string(f.Source)))
+	d.UseNumber()
+	if err := d.Decode(&src); err != nil {
+		t.Fatal(err)
+	}
+	s := &histSource{ctx: context.Background(), now: src.Now, participants: map[string]bool{}, posts: map[string]messagelog.Record{}, statuses: map[string]messagelog.Record{}, change: src.Change, counts: map[string]int{}}
+	for _, p := range src.Participants {
+		s.participants[p] = true
+	}
+	for _, p := range src.Posts {
+		r := expand(p).(messagelog.Record)
+		id := r["message_id"].(string)
+		s.posts[id] = r
+		s.names = append(s.names, id+".json")
+	}
+	sort.Strings(s.names)
+	for id, st := range src.Statuses {
+		s.statuses[id] = expand(st).(messagelog.Record)
+	}
+	if src.Count > 0 {
+		s.names = make([]string, src.Count)
+	}
+	if src.Cancelled {
+		c, cancel := context.WithCancel(context.Background())
+		cancel()
+		s.ctx = c
+	}
+	o := messagelog.HistoryOptions{}
+	o.Project, _ = f.Options["project"].(string)
+	o.Participant, _ = f.Options["participant"].(string)
+	o.After, _ = f.Options["after"].(string)
+	if l, ok := f.Options["limit"].(float64); ok {
+		o.Limit = int(l)
+	}
+	page, err := messagelog.History(s, o)
+	refusal(t, f, err)
+	if err != nil {
+		if from, ok := f.Expect["error_from"].(string); ok {
+			want, known := errorFrom[from]
+			if !known {
+				t.Errorf("%s: unknown error_from %q", f.Fixture, from)
+			} else if err != want {
+				t.Errorf("%s: error %#v is not the value %s returned (%#v), unchanged", f.Fixture, err, from, want)
+			}
+			if _, has := f.Expect["error"].(string); !has {
+				t.Errorf("%s: error_from without error", f.Fixture)
+			}
+		}
+		if r, ok := f.Expect["source_reads"].(float64); ok && s.reads != int(r) {
+			t.Errorf("%s: source reads %d, want %d", f.Fixture, s.reads, int(r))
+		}
+		return
+	}
+	ids := []any{}
+	for _, row := range page.Rows {
+		ids = append(ids, row.Post["message_id"])
+	}
+	if want, ok := f.Expect["rows"].([]any); ok && fmt.Sprint(want) != fmt.Sprint(ids) {
+		t.Errorf("%s: rows %v, want %v", f.Fixture, ids, want)
+	}
+	if want, ok := f.Expect["row_count"].(float64); ok && len(page.Rows) != int(want) {
+		t.Errorf("%s: row count %d, want %d", f.Fixture, len(page.Rows), int(want))
+	}
+	if want, ok := f.Expect["next_cursor"].(string); ok && page.NextCursor != want {
+		t.Errorf("%s: next_cursor %q, want %q", f.Fixture, page.NextCursor, want)
+	}
+	raw, _ := json.Marshal(page)
+	if m, ok := f.Expect["max_encoded_bytes"].(float64); ok && len(raw) > int(m) {
+		t.Errorf("%s: page %d bytes, over %d", f.Fixture, len(raw), int(m))
+	}
+	checkPageShape(t, f.Fixture, raw)
+	var pageDoc any
+	if err := json.Unmarshal(raw, &pageDoc); err != nil {
+		t.Fatal(err)
+	}
+	// observed- fixtures record behaviour outside the contract, so their pages need not satisfy it (fixtures/README.md 4.5, 5).
+	if errs := pageSchema.Validate(pageDoc); len(errs) > 0 && !strings.HasPrefix(f.Fixture, "observed-") {
+		t.Errorf("%s: page not valid against history-page.schema.json: %v", f.Fixture, errs)
+	}
+	if sv, ok := f.Expect["status_value"].(map[string]any); ok {
+		for p, want := range sv {
+			parts := strings.SplitN(p, "/", 2)
+			i, _ := strconv.Atoi(parts[0])
+			got, ok := at(page.Rows[i].Status, parts[1])
+			if !ok || got != want {
+				t.Errorf("%s: status %s = %#v, want %q", f.Fixture, p, got, want)
+			}
+		}
+	}
+	if want, ok := f.Expect["schema"].(string); ok && page.Schema != want {
+		t.Errorf("%s: schema %q", f.Fixture, page.Schema)
+	}
+	if want, ok := f.Expect["observed_at"].(string); ok {
+		w, _ := time.Parse(time.RFC3339Nano, want)
+		if !page.ObservedAt.Equal(w) {
+			t.Errorf("%s: observed_at %v", f.Fixture, page.ObservedAt)
+		}
+	}
+}
+
+// checkPageShape checks the encoded page against history-page.schema.json by hand:
+// exactly the four members, the const schema, string types, rows an array of {post, status} objects.
+func checkPageShape(t *testing.T, name string, raw []byte) {
+	var m map[string]any
+	if err := json.Unmarshal(raw, &m); err != nil {
+		t.Fatal(err)
+	}
+	keys := []string{}
+	for k := range m {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	if strings.Join(keys, ",") != "next_cursor,observed_at,rows,schema" {
+		t.Errorf("%s: page members %v", name, keys)
+	}
+	if m["schema"] != "zeo.operator-message-history/v1" {
+		t.Errorf("%s: schema member", name)
+	}
+	if _, ok := m["next_cursor"].(string); !ok {
+		t.Errorf("%s: next_cursor not a string", name)
+	}
+	if s, ok := m["observed_at"].(string); !ok {
+		t.Errorf("%s: observed_at not a string", name)
+	} else if _, err := time.Parse(time.RFC3339Nano, s); err != nil {
+		t.Errorf("%s: observed_at %q not RFC 3339", name, s)
+	}
+	rows, ok := m["rows"].([]any)
+	if !ok {
+		t.Errorf("%s: rows not an array", name)
+		return
+	}
+	for _, r := range rows {
+		ro, ok := r.(map[string]any)
+		if !ok || len(ro) != 2 {
+			t.Errorf("%s: row shape %v", name, r)
+			continue
+		}
+		for _, k := range []string{"post", "status"} {
+			if _, ok := ro[k].(map[string]any); !ok {
+				t.Errorf("%s: row %s not an object", name, k)
+			}
+		}
+	}
+}
+
+var fixtureSchema, pageSchema *schemaRef
+
+func TestPackageFixtures(t *testing.T) {
+	dir := root(t)
+	set, err := loadSchemas(dir, "fixtures/fixture.schema.json", "history-page.schema.json", "messagelog-record.schema.json", "history-options.schema.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	fixtureSchema, pageSchema = set.root("fixtures/fixture.schema.json"), set.root("history-page.schema.json")
+	files, _ := filepath.Glob(filepath.Join(dir, "fixtures", "*", "*.json"))
+	if len(files) == 0 {
+		t.Fatal("no fixtures")
+	}
+	count := map[string]int{}
+	for _, file := range files {
+		b, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var f fixture
+		if err := json.Unmarshal(b, &f); err != nil {
+			t.Fatalf("%s: %v", file, err)
+		}
+		if f.Fixture+".json" != filepath.Base(file) || f.Operation != filepath.Base(filepath.Dir(file)) {
+			t.Errorf("%s: name or folder does not match fixture %q, operation %q", file, f.Fixture, f.Operation)
+		}
+		var doc any
+		if err := json.Unmarshal(b, &doc); err != nil {
+			t.Fatalf("%s: %v", file, err)
+		}
+		if errs := fixtureSchema.Validate(doc); len(errs) > 0 {
+			t.Errorf("%s: not valid against fixture.schema.json: %v", file, errs)
+		}
+		count[f.Operation]++
+		t.Run(f.Fixture, func(t *testing.T) {
+			switch f.Operation {
+			case "decode-record":
+				r, err := messagelog.Decode(input(t, f))
+				refusal(t, f, err)
+				if err == nil {
+					checkValues(t, f, r)
+				}
+			case "decode-value":
+				d := json.NewDecoder(strings.NewReader(string(input(t, f))))
+				n := 1
+				if v, ok := f.Expect["values"].(float64); ok {
+					n = int(v)
+				}
+				vals := []any{}
+				var err error
+				for i := 0; i < n && err == nil; i++ {
+					var v any
+					v, err = messagelog.DecodeValue(d)
+					vals = append(vals, v)
+				}
+				refusal(t, f, err)
+				if err == nil {
+					checkValues(t, f, vals)
+					if f.Expect["then"] == "eof" {
+						if _, e := d.Token(); e != io.EOF {
+							t.Errorf("%s: decoder not at EOF: %v", f.Fixture, e)
+						}
+					}
+				}
+			case "history":
+				runHistory(t, f)
+			default:
+				t.Fatalf("unknown operation %q", f.Operation)
+			}
+		})
+	}
+	t.Logf("fixtures run: %v, total %d", count, len(files))
+}
+
+// TestSchemasParseAndResolve parses each schema file and resolves every $ref it holds.
+// It does not validate instances against the schemas: no JSON Schema engine is admitted here.
+func TestSchemasParseAndResolve(t *testing.T) {
+	dir := root(t)
+	files, _ := filepath.Glob(filepath.Join(dir, "*.schema.json"))
+	more, _ := filepath.Glob(filepath.Join(dir, "fixtures", "*.schema.json"))
+	files = append(files, more...)
+	if len(files) != 4 {
+		t.Fatalf("want 4 schema files, got %d", len(files))
+	}
+	docs := map[string]map[string]any{}
+	for _, f := range files {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var m map[string]any
+		if err := json.Unmarshal(b, &m); err != nil {
+			t.Fatalf("%s: %v", f, err)
+		}
+		if m["$schema"] != "https://json-schema.org/draft/2020-12/schema" || m["$id"] == nil {
+			t.Errorf("%s: $schema or $id", f)
+		}
+		rel, _ := filepath.Rel(dir, f)
+		docs[rel] = m
+	}
+	var walk func(file string, v any)
+	resolve := func(file, ref string) bool {
+		target, frag, _ := strings.Cut(ref, "#")
+		if target == "" {
+			target = file
+		}
+		doc, ok := docs[target]
+		if !ok {
+			return false
+		}
+		var cur any = doc
+		for _, seg := range strings.Split(strings.TrimPrefix(frag, "/"), "/") {
+			if seg == "" {
+				continue
+			}
+			m, ok := cur.(map[string]any)
+			if !ok {
+				return false
+			}
+			if cur, ok = m[seg]; !ok {
+				return false
+			}
+		}
+		return true
+	}
+	refs := 0
+	walk = func(file string, v any) {
+		switch x := v.(type) {
+		case map[string]any:
+			for k, val := range x {
+				if k == "$ref" {
+					refs++
+					if !resolve(file, val.(string)) {
+						t.Errorf("%s: $ref %v does not resolve", file, val)
+					}
+				}
+				walk(file, val)
+			}
+		case []any:
+			for _, val := range x {
+				walk(file, val)
+			}
+		}
+	}
+	for name, d := range docs {
+		walk(name, d)
+	}
+	t.Logf("schemas %d, refs resolved %d", len(docs), refs)
+}

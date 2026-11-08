@@ -1,0 +1,61 @@
+package mlprobe
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"testing"
+	"time"
+
+	"github.com/rodriveracom/zeomessenger/messagelog"
+)
+
+type src struct{ posts map[string]messagelog.Record }
+
+func (s src) Context() context.Context        { return context.Background() }
+func (s src) Now() time.Time                    { return time.Date(2026, 10, 9, 12, 0, 0, 0, time.UTC) }
+func (s src) CheckParticipant(id string) error  { return nil }
+func (s src) PostNames() ([]string, error) {
+	o := []string{}
+	for k := range s.posts {
+		o = append(o, k+".json")
+	}
+	return o, nil
+}
+func (s src) LoadPost(id string) (messagelog.Record, error) {
+	p, ok := s.posts[id]
+	if !ok {
+		return nil, errors.New("absent")
+	}
+	return p, nil
+}
+func (s src) LogStatus(id string) (messagelog.Record, error) {
+	return messagelog.Record{"project_id": "project", "sha256": "d"}, nil
+}
+
+func try(ts any) string {
+	s := src{posts: map[string]messagelog.Record{"m": {"message_id": "m", "project_id": "project", "from_instance": "reader", "created_at": ts, "sha256": "d"}}}
+	_, err := messagelog.History(s, messagelog.HistoryOptions{Project: "project", Participant: "reader"})
+	if err != nil {
+		return "REFUSE " + err.Error()
+	}
+	return "ACCEPT"
+}
+
+func TestTimes(t *testing.T) {
+	for _, ts := range []string{
+		"2026-10-09T12:00:00Z", "2026-10-09t12:00:00Z", "2026-10-09T12:00:00z", "2026-10-09t12:00:00z", "2026-10-09 12:00:00Z",
+		"2026-10-09T12:00:60Z", "2016-12-31T23:59:60Z", "2026-10-09T12:00:00,5Z", "2026-10-09T12:00:00.5Z", "2026-10-09T12:00:00.Z", "2026-10-09T12:00:00,Z",
+		"2026-10-09T12:00:00.1234567890123Z", "2026-10-09T12:00:00+24:00", "2026-10-09T12:00:00-24:00", "2026-10-09T12:00:00+24:01", "2026-10-09T12:00:00+25:00", "2026-10-09T12:00:00+99:00",
+		"2026-10-09T12:00:00+23:59", "2026-10-09T12:00:00+01:60", "2026-10-09T12:00:00+01:99", "2026-10-09T12:00:00-00:00", "2026-10-09T12:00:00+00:00", "2026-10-09T12:00:00+0100",
+		"2026-10-09T12:00:00+01", "2026-10-09T24:00:00Z", "2026-10-09T23:59:59Z", "2026-02-29T12:00:00Z", "2024-02-29T12:00:00Z", "2026-02-30T12:00:00Z", "2026-13-01T12:00:00Z",
+		"2026-10-9T12:00:00Z", "2026-10-09T1:00:00Z", "0000-01-01T00:00:00Z", "0001-01-01T00:00:00Z", "0001-01-01T01:00:00+01:00", "0001-01-01T00:00:00.000000001Z",
+		"9999-12-31T23:59:59Z", " 2026-10-09T12:00:00Z", "2026-10-09T12:00:00Z ", "2026-10-09T12:00Z", "+2026-10-09T12:00:00Z", "2026-10-09T12:00:00.5+01:00",
+		"2026-10-09T12:00:00UTC", "2026-10-09T12:00:00+01:00:00", "２０２６-10-09T12:00:00Z", "2026-10-09T12:00:00.５Z",
+	} {
+		fmt.Printf("%-40q %s\n", ts, try(ts))
+	}
+	for _, v := range []any{nil, 5, true} {
+		fmt.Printf("%-40v %s\n", v, try(v))
+	}
+}

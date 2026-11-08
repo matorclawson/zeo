@@ -1,0 +1,111 @@
+{
+ "fixture": "valid-byte-budget-splits",
+ "rule": [
+  "MLH-7"
+ ],
+ "operation": "history",
+ "source": {
+  "participants": [
+   "reader"
+  ],
+  "now": "2026-10-09T12:00:00Z",
+  "posts": [
+   {
+    "message_id": "msg_a",
+    "project_id": "project",
+    "from_instance": "reader",
+    "recipients": [
+     "actor"
+    ],
+    "body": {
+     "$repeat": [
+      "x",
+      184320
+     ]
+    },
+    "created_at": "2026-10-09T12:00:00Z",
+    "sha256": "digest-msg_a"
+   },
+   {
+    "message_id": "msg_b",
+    "project_id": "project",
+    "from_instance": "reader",
+    "recipients": [
+     "actor"
+    ],
+    "body": {
+     "$repeat": [
+      "x",
+      184320
+     ]
+    },
+    "created_at": "2026-10-09T12:00:00Z",
+    "sha256": "digest-msg_b"
+   },
+   {
+    "message_id": "msg_c",
+    "project_id": "project",
+    "from_instance": "reader",
+    "recipients": [
+     "actor"
+    ],
+    "body": {
+     "$repeat": [
+      "x",
+      184320
+     ]
+    },
+    "created_at": "2026-10-09T12:00:00Z",
+    "sha256": "digest-msg_c"
+   }
+  ],
+  "statuses": {
+   "msg_a": {
+    "project_id": "project",
+    "sha256": "digest-msg_a",
+    "recipients": [
+     {
+      "state": "delivered",
+      "log_ack_overdue_at": "original-observation"
+     }
+    ]
+   },
+   "msg_b": {
+    "project_id": "project",
+    "sha256": "digest-msg_b",
+    "recipients": [
+     {
+      "state": "delivered",
+      "log_ack_overdue_at": "original-observation"
+     }
+    ]
+   },
+   "msg_c": {
+    "project_id": "project",
+    "sha256": "digest-msg_c",
+    "recipients": [
+     {
+      "state": "delivered",
+      "log_ack_overdue_at": "original-observation"
+     }
+    ]
+   }
+  }
+ },
+ "options": {
+  "project": "project",
+  "participant": "reader",
+  "limit": 100
+ },
+ "expect": {
+  "result": "accept",
+  "rows": [
+   "msg_a",
+   "msg_b"
+  ],
+  "next_cursor": "msg_b",
+  "max_encoded_bytes": 524288
+ },
+ "derived_from": "rodriveracom/zeomessenger@34d8b2a8:messagelog/history_test.go:132-141",
+ "note": "body is 184320 copies of x; $repeat is expanded by the runner"
+}

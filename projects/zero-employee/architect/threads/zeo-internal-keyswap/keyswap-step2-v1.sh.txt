@@ -1,0 +1,35 @@
+#!/bin/bash
+# keyswap-step2-v1: add the operator's new admin key (K1) to root on zeo-internal-production-01.
+# Run by the OPERATOR on matormini as rodbot (attended). It adds K1 and removes nothing; step 3, from his iMac,
+# removes the matormini key. With --check it only verifies host, user and the server's host key, and does not log in.
+# Safe to run twice: K1 is appended only if it is not already there.
+set -u
+HOST=2.31.38.53
+PIN='SHA256:UH66E6bob5duqgMoaLBtetcM+Z5bStH/cnlWTxkiJ4o'
+OLDKEY=/Users/rodbot/.ssh/id_ed25519_zeoconnect_hetzner
+K1='ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDMWrIEcU1+YzmiwI9ZZ3FECdBwfeye9xmw71/fC1ika zeo-internal-admin-20261017'
+fail() { echo "RESULT KEYSWAP-STEP2 FAIL: $1"; exit 1; }
+
+[ "$(id -un)" = rodbot ] || fail "run as rodbot, not $(id -un)"
+case "$(hostname -s)" in Mac-mini*|matormini*) ;; *) fail "run on the Mac mini, not $(hostname -s)";; esac
+[ -r "$OLDKEY" ] || fail "the bootstrap key $OLDKEY is missing"
+
+KH=$(mktemp /tmp/zeo-internal-kh.XXXXXX)
+trap 'rm -f "$KH"' EXIT
+ssh-keyscan -T 8 -t ed25519 "$HOST" 2>/dev/null > "$KH"
+GOT=$(ssh-keygen -l -f "$KH" 2>/dev/null | cut -d' ' -f2)
+[ "$GOT" = "$PIN" ] || fail "host key is $GOT, expected $PIN: STOP, do not log in"
+echo "host key OK: $GOT"
+
+if [ "${1:-}" = --check ]; then echo "RESULT KEYSWAP-STEP2 CHECK-OK (did not log in)"; exit 0; fi
+
+OUT=$(ssh -n -F /dev/null -i "$OLDKEY" -o IdentitiesOnly=yes -o UserKnownHostsFile="$KH" -o StrictHostKeyChecking=yes \
+  -o BatchMode=yes -o ConnectTimeout=10 root@"$HOST" "K1='$K1'; set -eu
+mkdir -p /root/.ssh; chmod 700 /root/.ssh; touch /root/.ssh/authorized_keys; chmod 600 /root/.ssh/authorized_keys
+cp -p /root/.ssh/authorized_keys /root/.ssh/authorized_keys.bak-\$(date -u +%Y%m%dT%H%M%SZ)
+if grep -qxF \"\$K1\" /root/.ssh/authorized_keys; then echo K1-ALREADY-PRESENT; else printf '%s\n' \"\$K1\" >> /root/.ssh/authorized_keys; echo K1-ADDED; fi
+echo KEYS-NOW:; ssh-keygen -lf /root/.ssh/authorized_keys" 2>&1) || fail "ssh failed: $OUT"
+echo "$OUT"
+echo "$OUT" | grep -qE '^K1-(ADDED|ALREADY-PRESENT)$' || fail "no K1 confirmation from the server"
+echo "$OUT" | grep -q 'zeo-internal-admin-20261017' || fail "K1 not listed in root's keys"
+echo "RESULT KEYSWAP-STEP2 OK: K1 is in root's keys; now do step 3 from your iMac"
