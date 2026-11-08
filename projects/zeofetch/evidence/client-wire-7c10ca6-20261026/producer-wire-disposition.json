@@ -1,0 +1,107 @@
+{
+  "sow": "zeofetch-SOW-01 rev27 receiving dt-x-capture-SOW-01 rev8",
+  "request": "msg-dt-x-capture-maintainer-capture7c10-Council205-test-BOM-successor-delta-20261026",
+  "disposition": "BOUNDED_OFFLINE_WIRE_COMPATIBLE_CURRENT_HEAD_BOM_REFUSALS_EXERCISED_NO_BLOCKING_FINDINGS",
+  "client_head": "7c10ca652ac53b214a14fb53e04c29c4f410f27d",
+  "client_tree": "8a672411774431488ead0fe2af5b09dd4f76f5a0",
+  "parent": "090f7e75ab7bb9b1f3ada11cf8d5c5eaa91be7cc",
+  "producer_head": "5a0ca4d8e33cfe42a8be1173d56b172b7b42bb12",
+  "source_delta": "Six files changed; soleproductiondelta model/transport TextDecoder ignoreBOM:true; worker byteidentical to090f. Full11postimage manifest retained; tests/README delta source-only.",
+  "current_execution": {
+    "host": "Mac-mini.local",
+    "source": {
+      "/Volumes/ZeoWork02/rodbot/zeofetch/client-wire-7c10ca6-20261026": {
+        "head": "7c10ca652ac53b214a14fb53e04c29c4f410f27d",
+        "dirty": ""
+      },
+      "/Volumes/ZeoWork02/rodbot/zeofetch/receipt-provider-20261025": {
+        "head": "5a0ca4d8e33cfe42a8be1173d56b172b7b42bb12",
+        "dirty": ""
+      }
+    },
+    "start": "2026-10-26T01:06:38.200683+00:00",
+    "end": "2026-10-26T01:06:38.447331+00:00",
+    "exit": 0,
+    "commands": [
+      [
+        "node",
+        "/Volumes/ZeoWork/zeo-evidence/zeofetch/client-wire-7c10ca6-20261026/prepare-client-capture.mjs"
+      ],
+      [
+        "/Volumes/ZeoWork02/rodbot/zeofetch/secure-receipt-controls-20261024/venv/bin/python",
+        "/Volumes/ZeoWork/zeo-evidence/zeofetch/client-wire-7c10ca6-20261026/producer-cases.py"
+      ],
+      [
+        "node",
+        "/Volumes/ZeoWork/zeo-evidence/zeofetch/client-wire-7c10ca6-20261026/cross-side-wire-check.mjs"
+      ],
+      [
+        "/Volumes/ZeoWork02/rodbot/zeofetch/secure-receipt-controls-20261024/venv/bin/python",
+        "/Volumes/ZeoWork/zeo-evidence/zeofetch/client-wire-7c10ca6-20261026/producer-cases.py",
+        "reverse"
+      ]
+    ],
+    "log": "/Volumes/ZeoWork/zeo-evidence/zeofetch/client-wire-7c10ca6-20261026/producer-receiving-run.log",
+    "bytes": 2582,
+    "sha256": "0bb6a2694579eb2539d6af66212db326ad20a4a4942de8bb4490369327501094",
+    "network": "globalfetch disabled; injected response plumbing only; no live key/service/profile/provider",
+    "nativeChrome": false
+  },
+  "exercised_results": {
+    "host": "Mac-mini.local",
+    "client_head": "7c10ca652ac53b214a14fb53e04c29c4f410f27d",
+    "runtime": "v26.7.0",
+    "results": [
+      {
+        "case": "submit_held",
+        "realProducerSignatureAccepted": true,
+        "corruptRefused": true,
+        "truncatedRefused": true,
+        "bindingMismatchRefused": true,
+        "signedBOMHeaderRefused": true,
+        "signedBOMPayloadRefused": true,
+        "BOMWireRefused": true,
+        "prior090fAcceptsBOMCounterexamples": true
+      },
+      {
+        "case": "submit_refused",
+        "realProducerSignatureAccepted": true,
+        "corruptRefused": true,
+        "truncatedRefused": true,
+        "bindingMismatchRefused": true,
+        "signedBOMHeaderRefused": true,
+        "signedBOMPayloadRefused": true,
+        "BOMWireRefused": true,
+        "prior090fAcceptsBOMCounterexamples": true
+      },
+      {
+        "case": "status_held_currentgen7",
+        "realProducerSignatureAccepted": true,
+        "corruptRefused": true,
+        "truncatedRefused": true,
+        "bindingMismatchRefused": true,
+        "signedBOMHeaderRefused": true,
+        "signedBOMPayloadRefused": true,
+        "BOMWireRefused": true,
+        "prior090fAcceptsBOMCounterexamples": true
+      }
+    ],
+    "reverse_signature_bytes": 64,
+    "nativeChrome": false
+  },
+  "reverse": {
+    "host": "Mac-mini.local",
+    "producer_head": "5a0ca4d8e33cfe42a8be1173d56b172b7b42bb12",
+    "client_head": "7c10ca652ac53b214a14fb53e04c29c4f410f27d",
+    "Node_reverse_signature_bytes": 64,
+    "actual_PR38_verified": true,
+    "nativeChrome": false,
+    "public_insecure_test_scalar_only": true
+  },
+  "BOM_specificity": "All3cases heldPOST/refusedPOST/statusheld currentgen7 accept actualnewPR38/PyCA canonical signatures. Eachcase rejects validly-signed BOMheader and BOMpayload via directverifier+submit and BOMwire via actualtransport. Prior090f code accepts all9same BOMcounterexamples; demonstrates newdecoderrefusal rather than wrongsignature/binding/fakeHTTPfailure. Producer verifier independently rejects6validly-signed BOMwrappers.",
+  "fixture": "Current7c seal/reserve yields same719B canonicalbody SHA c8e2427d96bdcbf4f8a70ea54e274436e5453e0fb5c3addcfeede8e1286de9a3; publicsyntheticOct24clock/body, not realcapture/freshness",
+  "owner_evidence": "Embeddedowner6467B full60test/5syntaxgate hash338fd81e4dd1c326e7e13482a0c82c765bbc69450213e365737f29652b5bfc27 matched.28diff/logshashes matched manifestfc71aa3da2a37dd5593f61fc4ecaa1aa3a8f20377af847709799b049d4b93d90; intendedAssertionError logs observed. Ownerexecutionattribution only; producer didnotrerunwholegate/28mutants or conferCouncil205closure.",
+  "limits": "Not full lifecycle/security/DTadmission approval, not Councildecision or nativeChrome qualification. No client/producer sourceedit, packageinstall, realkey/caller/pairing/sourcefetch/service/network/provider/nativeoperation. Sourceworktrees clean beforeafter.",
+  "next_native_receiving": "After actualsupportedprofile resolution, explicitlypin currentclient7c10ca6+producer5a0 and originalinputdigest. Any changedmain-reconciledhead needs changedheadreceiving; no8281/090fChromequalificationtransfer. Z38-1 remainsopen.",
+  "findings": []
+}
