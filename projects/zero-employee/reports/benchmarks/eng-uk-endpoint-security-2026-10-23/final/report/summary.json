@@ -1,0 +1,100 @@
+{
+  "generated_utc": "2026-10-23T22:48:09.716522+00:00",
+  "pairs": [
+    {
+      "name": "files",
+      "label": "10,000 files: create/write/close/delete",
+      "ratio": 1.14856016214955,
+      "detail": "Internal disks; post-campaign; no fsync",
+      "mini_seconds": 1.1444126248825341,
+      "uk_seconds": 1.3144267500010756
+    },
+    {
+      "name": "spawn_poll",
+      "label": "2,000 starts: timeout-aware wait",
+      "ratio": 5.393034044162349,
+      "detail": "Internal disks; initial under-campaign phase; includes Python timeout polling",
+      "mini_seconds": 3.973104832926765,
+      "uk_seconds": 21.427089625000008
+    },
+    {
+      "name": "spawn_block",
+      "label": "2,000 starts: blocking-wait control",
+      "ratio": 6.340461537340561,
+      "detail": "Internal disks; separate under-campaign control; timeout=None",
+      "mini_seconds": 3.8580136250238866,
+      "uk_seconds": 24.46158699999978
+    },
+    {
+      "name": "spawn_post",
+      "label": "2,000 starts: post-campaign",
+      "ratio": 4.018408967613437,
+      "detail": "Internal disks; blocking wait; residual load still recorded",
+      "mini_seconds": 5.627775667002425,
+      "uk_seconds": 22.61470420799924
+    },
+    {
+      "name": "clone",
+      "label": "Shallow public Git clone",
+      "ratio": 1.1399320618654447,
+      "detail": "Pinned Cobra v1.10.2; live network; fresh target",
+      "mini_seconds": 0.5769395001698285,
+      "uk_seconds": 0.6576718340002117
+    },
+    {
+      "name": "npm",
+      "label": "Bootstrap npm ci",
+      "ratio": 0.6547134669544554,
+      "detail": "Pinned lock; default npm script policy; warmed package cache",
+      "mini_seconds": 7.820537292165682,
+      "uk_seconds": 5.1202110840004025
+    },
+    {
+      "name": "go",
+      "label": "Cobra Go tests",
+      "ratio": 0.7500471896851922,
+      "detail": "Warm module cache; fresh build cache per run; count=1",
+      "mini_seconds": 4.245275333058089,
+      "uk_seconds": 3.1841568330000882
+    },
+    {
+      "name": "python",
+      "label": "CPython JSON test suite",
+      "ratio": 1.1183667263145576,
+      "detail": "Python 3.14.6; fixed public JSON/support subset; no pyc writes",
+      "mini_seconds": 3.7492430419661105,
+      "uk_seconds": 4.193028667001272
+    }
+  ],
+  "productivity": {
+    "model_valid": true,
+    "counts_assumed": {
+      "clone": 2,
+      "npm": 2,
+      "go": 2,
+      "python": 12
+    },
+    "working_days_month": 20,
+    "critical_path_share_assumed": 0.25,
+    "scenarios": [
+      {
+        "name": "Low",
+        "hours_day": -0.0002827773956060911,
+        "hours_month": -0.005655547912121821,
+        "illustrative_critical_path_hours_day": -7.069434890152277e-05
+      },
+      {
+        "name": "Base",
+        "hours_day": -0.0005655547912121822,
+        "hours_month": -0.011311095824243642,
+        "illustrative_critical_path_hours_day": -0.00014138869780304554
+      },
+      {
+        "name": "High",
+        "hours_day": -0.0011311095824243643,
+        "hours_month": -0.022622191648487285,
+        "illustrative_critical_path_hours_day": -0.0002827773956060911
+      }
+    ]
+  }
+}

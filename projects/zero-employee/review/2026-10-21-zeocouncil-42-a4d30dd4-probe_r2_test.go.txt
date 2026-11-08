@@ -1,0 +1,194 @@
+package lane
+
+import (
+	"context"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/rodriveracom/zeocouncil/internal/ghapi"
+	"github.com/rodriveracom/zeocouncil/internal/verdict"
+)
+
+func later(d time.Duration) opt {
+	return func(v *verdict.Verdict) { v.IssuedAt = now.Add(-time.Hour + d).Format(time.RFC3339) }
+}
+
+// A: elder #54 replay
+func TestProbeA(t *testing.T) {
+	f := newFixture(t, PhaseLive)
+	f.openConsultation(head)
+	if res, err := f.decide(f.verdict(f.elderA, verdict.Approve, head)); err != nil || res.Disposition != Approved {
+		t.Fatalf("plain: %+v %v", res, err)
+	}
+	res, err := f.decide(f.verdict(f.elderA, verdict.Approve, head, cond(open("verify", head)), later(time.Minute)))
+	t.Logf("PROBE-A res=%+v err=%v eligible=%v", res, err, f.eligible(head))
+	if f.eligible(head) {
+		t.Error("DEFECT A reproduces")
+	}
+}
+
+// B: id collision
+func TestProbeB(t *testing.T) {
+	f := newFixture(t, PhaseLive)
+	f.openConsultation(head)
+	res, err := f.decide(
+		f.verdict(f.elderA, verdict.Approve, head, cond(openIn(verdict.PostDeploy, "verify", head))),
+		f.verdict(f.elderB, verdict.Approve, head, cond(open("verify", head))))
+	t.Logf("PROBE-B res=%+v err=%v eligible=%v", res, err, f.eligible(head))
+	if f.eligible(head) {
+		t.Error("DEFECT B reproduces")
+	}
+}
+
+// C: cross-voice satisfy
+func TestProbeC(t *testing.T) {
+	f := newFixture(t, PhaseLive)
+	f.openConsultation(head)
+	f.decide(f.verdict(f.elderA, verdict.Approve, head, cond(open("verify", head))))
+	f.decide(f.verdict(f.elderB, verdict.Approve, head))
+	res, err := f.decide(f.verdict(f.elderB, verdict.Satisfy, head, cond(met("verify", head))))
+	t.Logf("PROBE-C res=%+v err=%v eligible=%v", res, err, f.eligible(head))
+	if f.eligible(head) {
+		t.Error("DEFECT C reproduces")
+	}
+}
+
+// D: sensitive quorum through satisfy
+func TestProbeD(t *testing.T) {
+	f := newFixture(t, PhaseLive)
+	f.put(head, ".github/workflows/ci.yml")
+	f.openConsultation(head)
+	f.decide(f.verdict(f.elderA, verdict.Approve, head, cond(open("verify", head))))
+	res, err := f.decide(f.verdict(f.elderA, verdict.Satisfy, head, cond(met("verify", head))))
+	t.Logf("PROBE-D res=%+v err=%v eligible=%v", res, err, f.eligible(head))
+	if f.eligible(head) {
+		t.Error("DEFECT D reproduces")
+	}
+}
+
+// E: elder-b copies elder-a's condition alike in a later round, becomes a setter, and lifts it with its own evidence.
+func TestProbeE_CopyAlikeLiftsAnothersCondition(t *testing.T) {
+	f := newFixture(t, PhaseLive)
+	f.openConsultation(head)
+	if res, err := f.decide(f.verdict(f.elderA, verdict.Approve, head, cond(open("verify", head)))); err != nil || res.Disposition != Held {
+		t.Fatalf("setup %+v %v", res, err)
+	}
+	res, err := f.decide(f.verdict(f.elderB, verdict.Approve, head, cond(open("verify", head))))
+	t.Logf("PROBE-E elder-b copies alike: %+v %v", res, err)
+	res, err = f.decide(f.verdict(f.elderB, verdict.Satisfy, head, cond(met("verify", head))))
+	t.Logf("PROBE-E elder-b satisfies: %+v %v eligible=%v", res, err, f.eligible(head))
+	if f.eligible(head) {
+		t.Error("FINDING E: a later co-setter lifted the first setter's condition")
+	}
+}
+
+// F: after an elder reconditions, the other elder's request_changes still withdraws.
+func TestProbeF_VetoAfterRecondition(t *testing.T) {
+	f := newFixture(t, PhaseLive)
+	f.openConsultation(head)
+	f.decide(f.verdict(f.elderA, verdict.Approve, head))
+	if res, err := f.decide(f.verdict(f.elderA, verdict.Approve, head, cond(open("verify", head)), later(time.Minute))); err != nil || res.Disposition != Held {
+		t.Fatalf("recondition %+v %v", res, err)
+	}
+	res, err := f.decide(f.verdict(f.elderB, verdict.RequestChanges, head))
+	st, _ := f.status(head)
+	t.Logf("PROBE-F veto: %+v %v status=%s lines=%v", res, err, st, f.registerLines())
+	if err != nil || st != "failure" {
+		t.Error("FINDING F: veto after recondition did not withdraw")
+	}
+	if _, err := f.decide(f.verdict(f.elderA, verdict.Satisfy, head, cond(met("verify", head)))); err == nil || f.eligible(head) {
+		t.Errorf("FINDING F2: satisfy after veto: %v eligible=%v", err, f.eligible(head))
+	}
+}
+
+// G: replay of the reconditioning verdict set.
+func TestProbeG_ReconditionReplay(t *testing.T) {
+	f := newFixture(t, PhaseLive)
+	f.openConsultation(head)
+	f.decide(f.verdict(f.elderA, verdict.Approve, head))
+	rc := f.verdict(f.elderA, verdict.Approve, head, cond(open("verify", head)), later(time.Minute))
+	r1, e1 := f.decide(rc)
+	r2, e2 := f.decide(rc)
+	t.Logf("PROBE-G first=%+v %v replay=%+v %v", r1, e1, r2, e2)
+	f.decide(f.verdict(f.elderA, verdict.Satisfy, head, cond(met("verify", head))))
+	r3, e3 := f.decide(rc)
+	t.Logf("PROBE-G replay after approval=%+v %v eligible=%v", r3, e3, f.eligible(head))
+	if !f.eligible(head) {
+		t.Error("FINDING G: replay after approval changed eligibility")
+	}
+}
+
+// H: two-voice sensitive approval, elder-b reconditions; elder-a cannot satisfy; elder-b alone can, quorum kept.
+func TestProbeH_SensitiveRecondition(t *testing.T) {
+	f := newFixture(t, PhaseLive)
+	f.put(head, ".github/workflows/ci.yml")
+	f.openConsultation(head)
+	if res, err := f.decide(f.verdict(f.elderA, verdict.Approve, head), f.verdict(f.elderB, verdict.Approve, head)); err != nil || res.Disposition != Approved {
+		t.Fatalf("two voices %+v %v", res, err)
+	}
+	if res, err := f.decide(f.verdict(f.elderB, verdict.Approve, head, cond(open("verify", head)), later(time.Minute))); err != nil || res.Disposition != Held {
+		t.Fatalf("recondition %+v %v", res, err)
+	}
+	_, err := f.decide(f.verdict(f.elderA, verdict.Satisfy, head, cond(met("verify", head))))
+	t.Logf("PROBE-H elder-a satisfies elder-b's: %v eligible=%v", err, f.eligible(head))
+	res, err := f.decide(f.verdict(f.elderB, verdict.Satisfy, head, cond(met("verify", head))))
+	t.Logf("PROBE-H elder-b satisfies: %+v %v eligible=%v lines=%v", res, err, f.eligible(head), f.registerLines()[len(f.registerLines())-1])
+}
+
+// I: recondition with a pre_merge plus post_deploy condition: AGENTS says deploy-phase after approval is refused.
+func TestProbeI_MixedRecondition(t *testing.T) {
+	f := newFixture(t, PhaseLive)
+	f.openConsultation(head)
+	f.decide(f.verdict(f.elderA, verdict.Approve, head))
+	res, err := f.decide(f.verdict(f.elderA, verdict.Approve, head, cond(open("verify", head), openIn(verdict.PostDeploy, "later", head)), later(time.Minute)))
+	t.Logf("PROBE-I mixed: %+v %v", res, err)
+}
+
+// J: an abandoned held head's reconcile never touches the new head's ready line.
+func TestProbeJ_OldHoldDoesNotTouchNewHead(t *testing.T) {
+	f := newFixture(t, PhaseInterim)
+	if res, err := f.decide(f.verdict(f.delegate, verdict.Approve, head, cond(open("C1", head)))); err != nil || res.Disposition != Held {
+		t.Fatalf("%+v %v", res, err)
+	}
+	f.put(head2, "docs/plans/x.md")
+	if res, err := f.decide(f.verdict(f.delegate, verdict.Approve, head2)); err != nil || res.Disposition != Approved {
+		t.Fatalf("%+v %v", res, err)
+	}
+	if err := f.lane.Reconcile(context.Background()); err != nil {
+		t.Logf("reconcile err %v", err)
+	}
+	if !f.eligible(head2) {
+		t.Error("FINDING J: reconcile of an old hold broke the new head")
+	}
+	// old head's status read failing: does reconcile error forever?
+	f.lane.Statuses = failingLatest{f.gh, head}
+	err := f.lane.Reconcile(context.Background())
+	t.Logf("PROBE-J reconcile with old-head status read failing: %v", err)
+}
+
+type failingLatest struct {
+	*ghapi.Fake
+	head string
+}
+
+func (s failingLatest) Latest(ctx context.Context, repo string, repoID int64, sha, c string) (ghapi.Status, bool, error) {
+	if sha == s.head {
+		return ghapi.Status{}, false, errorString("GitHub 404 for " + sha)
+	}
+	return s.Fake.Latest(ctx, repo, repoID, sha, c)
+}
+
+type errorString string
+
+func (e errorString) Error() string { return string(e) }
+
+// K: elder (not stranger) reconditions on a head whose consultation was disposed Held (not approved).
+func TestProbeK_ReconditionNoPosted(t *testing.T) {
+	f := newFixture(t, PhaseLive)
+	f.openConsultation(head)
+	f.decide(f.verdict(f.elderA, verdict.Approve, head), f.verdict(f.elderB, verdict.Comment, head))
+	res, err := f.decide(f.verdict(f.elderA, verdict.Approve, head, cond(open("verify", head)), later(time.Minute)))
+	t.Logf("PROBE-K: %+v %v eligible=%v", res, err, f.eligible(head))
+	_ = strings.Contains
+}

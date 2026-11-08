@@ -1,0 +1,58 @@
+package lane
+
+import (
+	"testing"
+	"time"
+
+	"github.com/rodriveracom/zeocouncil/internal/verdict"
+)
+
+func later(d time.Duration) opt {
+	return func(v *verdict.Verdict) { v.IssuedAt = now.Add(-d).Format(time.RFC3339) }
+}
+
+// Probe A: the #54 replay under an elder consultation.
+func TestProbeElder54Replay(t *testing.T) {
+	f := newFixture(t, PhaseLive)
+	f.openConsultation(head)
+	if res, err := f.decide(f.verdict(f.elderA, verdict.Approve, head)); err != nil || res.Disposition != Approved {
+		t.Fatalf("plain: %+v %v", res, err)
+	}
+	res, err := f.decide(f.verdict(f.elderA, verdict.Approve, head, cond(open("verify", head)), later(time.Minute)))
+	t.Logf("PROBE-A conditioned approval after elder success: res=%+v err=%v eligible=%v", res, err, f.eligible(head))
+}
+
+// Probe B: two approvals in one set use the same id with different phases.
+func TestProbeIDCollisionDowngrade(t *testing.T) {
+	f := newFixture(t, PhaseLive)
+	f.openConsultation(head)
+	res, err := f.decide(
+		f.verdict(f.elderA, verdict.Approve, head, cond(openIn(verdict.PostDeploy, "verify", head))),
+		f.verdict(f.elderB, verdict.Approve, head, cond(open("verify", head))))
+	t.Logf("PROBE-B collision: res=%+v err=%v eligible=%v lines=%v", res, err, f.eligible(head), f.registerLines())
+}
+
+// Probe C: a voice that did not set the condition joins later and satisfies it.
+func TestProbeCrossVoiceSatisfy(t *testing.T) {
+	f := newFixture(t, PhaseLive)
+	f.openConsultation(head)
+	res, err := f.decide(f.verdict(f.elderA, verdict.Approve, head, cond(open("verify", head))))
+	if err != nil || res.Disposition != Held {
+		t.Fatalf("setup: %+v %v", res, err)
+	}
+	res, err = f.decide(f.verdict(f.elderB, verdict.Approve, head))
+	t.Logf("PROBE-C elderB plain approve while held: res=%+v err=%v", res, err)
+	res, err = f.decide(f.verdict(f.elderB, verdict.Satisfy, head, cond(met("verify", head))))
+	t.Logf("PROBE-C elderB satisfies elderA's condition: res=%+v err=%v eligible=%v", res, err, f.eligible(head))
+}
+
+// Probe D: sensitive PR, two voices required; one voice sets a condition, then satisfies alone.
+func TestProbeSensitiveQuorumThroughSatisfy(t *testing.T) {
+	f := newFixture(t, PhaseLive)
+	f.put(head, ".github/workflows/ci.yml")
+	f.openConsultation(head)
+	res, err := f.decide(f.verdict(f.elderA, verdict.Approve, head, cond(open("verify", head))))
+	t.Logf("PROBE-D single voice conditioned on sensitive: res=%+v err=%v", res, err)
+	res, err = f.decide(f.verdict(f.elderA, verdict.Satisfy, head, cond(met("verify", head))))
+	t.Logf("PROBE-D satisfy: res=%+v err=%v eligible=%v", res, err, f.eligible(head))
+}

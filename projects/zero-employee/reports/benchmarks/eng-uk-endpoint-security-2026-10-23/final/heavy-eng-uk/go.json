@@ -1,0 +1,469 @@
+{
+  "sow": "endpoint-security-benchmark-SOW-01",
+  "host": "ENG-UK-0006",
+  "script_sha256": "62d18a084427b5895b878480f899990a1148929bfb9d4ef267f60a8dd263481c",
+  "pid": 28958,
+  "root": "/Users/rodbot/zeo/rasa-bench/io-benchmark-20261023/heavy-eng-uk",
+  "workload": "go",
+  "started_utc": "2026-10-23T22:18:12.773904+00:00",
+  "status": "COMPLETE",
+  "facts": {
+    "cpu": "Apple M4 Max",
+    "cores": 16,
+    "memory_bytes": 51539607552,
+    "os": "ProductName:\t\tmacOS\nProductVersion:\t\t27.0.1\nBuildVersion:\t\t26A434",
+    "volume": {
+      "VolumeUUID": "E8DD1562-C09C-489B-B2D1-5860D9352886",
+      "MountPoint": "/System/Volumes/Data",
+      "DeviceIdentifier": "disk3s5",
+      "Internal": true,
+      "BusProtocol": "Apple Fabric",
+      "TotalSize": 994662584320,
+      "APFSContainerFree": 319698685952
+    },
+    "git": "git version 2.54.0 (Apple Git-157)",
+    "python": "3.14.6",
+    "go": "go version go1.27.0 darwin/arm64"
+  },
+  "setup": [
+    {
+      "name": "source-clone",
+      "argv": [
+        "git",
+        "clone",
+        "--depth",
+        "1",
+        "--single-branch",
+        "--branch",
+        "v1.10.2",
+        "https://github.com/spf13/cobra.git",
+        "/Users/rodbot/zeo/rasa-bench/io-benchmark-20261023/heavy-eng-uk/go/source"
+      ],
+      "cwd": "/Users/rodbot/zeo/rasa-bench/io-benchmark-20261023/heavy-eng-uk/go",
+      "start_utc": "2026-10-23T22:18:13.151052+00:00",
+      "host": "ENG-UK-0006",
+      "host_facts_ref": "facts",
+      "volume": {
+        "VolumeUUID": "E8DD1562-C09C-489B-B2D1-5860D9352886",
+        "MountPoint": "/System/Volumes/Data",
+        "DeviceIdentifier": "disk3s5",
+        "Internal": true,
+        "BusProtocol": "Apple Fabric",
+        "TotalSize": 994662584320,
+        "APFSContainerFree": 319698452480
+      },
+      "load_before": [
+        2.7109375,
+        3.5546875,
+        5.4052734375
+      ],
+      "status": "PASS",
+      "timeout_seconds": 180,
+      "input_head": null,
+      "head_binding": "setup; no existing input checkout",
+      "log": "/Users/rodbot/zeo/rasa-bench/io-benchmark-20261023/heavy-eng-uk/go/logs/source-clone.log",
+      "pid": 28988,
+      "new_owned_pgid": 28988,
+      "wait_started_offset_seconds": 0.001661165999394143,
+      "elapsed_seconds": 0.7302419579991692,
+      "exit": 0,
+      "total_instrumented_stop_elapsed_seconds": 0.7302996250000433,
+      "process_outcome": "PASS",
+      "quiescence": {
+        "confirmed": true,
+        "observations": [
+          {
+            "status": "OBSERVED",
+            "members": [],
+            "utc": "2026-10-23T22:18:14.116930+00:00"
+          },
+          {
+            "status": "OBSERVED",
+            "members": [],
+            "utc": "2026-10-23T22:18:14.305951+00:00"
+          }
+        ],
+        "confirmation_scope": "two empty newly-owned PGID snapshots only",
+        "detached_descendant_cleanup_known": false,
+        "scope": "No observed surviving members of the newly owned PGID; intentionally detached/re-sessioned descendants are not excluded by this check."
+      },
+      "end_utc": "2026-10-23T22:18:14.305978+00:00",
+      "load_after": [
+        2.7109375,
+        3.5546875,
+        5.4052734375
+      ],
+      "log_sha256": "7f1fb074e20efa249fa798df57fd8bd98e9208f2b78344c1d30110a577e403d6"
+    },
+    {
+      "name": "warm-modules",
+      "argv": [
+        "/opt/homebrew/bin/go",
+        "mod",
+        "download"
+      ],
+      "cwd": "/Users/rodbot/zeo/rasa-bench/io-benchmark-20261023/heavy-eng-uk/go/source",
+      "start_utc": "2026-10-23T22:18:14.401305+00:00",
+      "host": "ENG-UK-0006",
+      "host_facts_ref": "facts",
+      "volume": {
+        "VolumeUUID": "E8DD1562-C09C-489B-B2D1-5860D9352886",
+        "MountPoint": "/System/Volumes/Data",
+        "DeviceIdentifier": "disk3s5",
+        "Internal": true,
+        "BusProtocol": "Apple Fabric",
+        "TotalSize": 994662584320,
+        "APFSContainerFree": 319696183296
+      },
+      "load_before": [
+        2.7109375,
+        3.5546875,
+        5.4052734375
+      ],
+      "status": "PASS",
+      "timeout_seconds": 180,
+      "input_head": "88b30ab89da2d0d0abb153818746c5a2d30eccec",
+      "head_binding": "observed clean input checkout before command",
+      "log": "/Users/rodbot/zeo/rasa-bench/io-benchmark-20261023/heavy-eng-uk/go/logs/warm-modules.log",
+      "pid": 29001,
+      "new_owned_pgid": 29001,
+      "wait_started_offset_seconds": 0.0018865000001824228,
+      "elapsed_seconds": 0.19264287499936472,
+      "exit": 0,
+      "total_instrumented_stop_elapsed_seconds": 0.19271875000049477,
+      "process_outcome": "PASS",
+      "quiescence": {
+        "confirmed": true,
+        "observations": [
+          {
+            "status": "OBSERVED",
+            "members": [],
+            "utc": "2026-10-23T22:18:14.813092+00:00"
+          },
+          {
+            "status": "OBSERVED",
+            "members": [],
+            "utc": "2026-10-23T22:18:14.985003+00:00"
+          }
+        ],
+        "confirmation_scope": "two empty newly-owned PGID snapshots only",
+        "detached_descendant_cleanup_known": false,
+        "scope": "No observed surviving members of the newly owned PGID; intentionally detached/re-sessioned descendants are not excluded by this check."
+      },
+      "end_utc": "2026-10-23T22:18:14.985032+00:00",
+      "load_after": [
+        2.57373046875,
+        3.51220703125,
+        5.37939453125
+      ],
+      "log_sha256": "8e00f5c85638a6c0c28b625a880742b5ac654b28ce7ca58edfa8bec412e913bd"
+    }
+  ],
+  "runs": [
+    {
+      "name": "run-1",
+      "argv": [
+        "/opt/homebrew/bin/go",
+        "test",
+        "-count=1",
+        "-timeout=60s",
+        "./..."
+      ],
+      "cwd": "/Users/rodbot/zeo/rasa-bench/io-benchmark-20261023/heavy-eng-uk/go/source",
+      "start_utc": "2026-10-23T22:18:15.036563+00:00",
+      "host": "ENG-UK-0006",
+      "host_facts_ref": "facts",
+      "volume": {
+        "VolumeUUID": "E8DD1562-C09C-489B-B2D1-5860D9352886",
+        "MountPoint": "/System/Volumes/Data",
+        "DeviceIdentifier": "disk3s5",
+        "Internal": true,
+        "BusProtocol": "Apple Fabric",
+        "TotalSize": 994662584320,
+        "APFSContainerFree": 319693484032
+      },
+      "load_before": [
+        2.57373046875,
+        3.51220703125,
+        5.37939453125
+      ],
+      "status": "PASS",
+      "timeout_seconds": 180,
+      "input_head": "88b30ab89da2d0d0abb153818746c5a2d30eccec",
+      "head_binding": "observed clean input checkout before command",
+      "log": "/Users/rodbot/zeo/rasa-bench/io-benchmark-20261023/heavy-eng-uk/go/logs/run-1.log",
+      "pid": 29013,
+      "new_owned_pgid": 29013,
+      "wait_started_offset_seconds": 0.0016519590008101659,
+      "elapsed_seconds": 3.940460458999951,
+      "exit": 0,
+      "total_instrumented_stop_elapsed_seconds": 3.9405015840002307,
+      "process_outcome": "PASS",
+      "quiescence": {
+        "confirmed": true,
+        "observations": [
+          {
+            "status": "OBSERVED",
+            "members": [],
+            "utc": "2026-10-23T22:18:19.195540+00:00"
+          },
+          {
+            "status": "OBSERVED",
+            "members": [],
+            "utc": "2026-10-23T22:18:19.366659+00:00"
+          }
+        ],
+        "confirmation_scope": "two empty newly-owned PGID snapshots only",
+        "detached_descendant_cleanup_known": false,
+        "scope": "No observed surviving members of the newly owned PGID; intentionally detached/re-sessioned descendants are not excluded by this check."
+      },
+      "end_utc": "2026-10-23T22:18:19.366690+00:00",
+      "load_after": [
+        2.57373046875,
+        3.51220703125,
+        5.37939453125
+      ],
+      "log_sha256": "c8dd5fccb3dc28c6fda8be4c214c52920c1302ce0d7fc545dc2a0630695d49b6"
+    },
+    {
+      "name": "run-2",
+      "argv": [
+        "/opt/homebrew/bin/go",
+        "test",
+        "-count=1",
+        "-timeout=60s",
+        "./..."
+      ],
+      "cwd": "/Users/rodbot/zeo/rasa-bench/io-benchmark-20261023/heavy-eng-uk/go/source",
+      "start_utc": "2026-10-23T22:18:20.826001+00:00",
+      "host": "ENG-UK-0006",
+      "host_facts_ref": "facts",
+      "volume": {
+        "VolumeUUID": "E8DD1562-C09C-489B-B2D1-5860D9352886",
+        "MountPoint": "/System/Volumes/Data",
+        "DeviceIdentifier": "disk3s5",
+        "Internal": true,
+        "BusProtocol": "Apple Fabric",
+        "TotalSize": 994662584320,
+        "APFSContainerFree": 319694700544
+      },
+      "load_before": [
+        2.607421875,
+        3.50341796875,
+        5.365234375
+      ],
+      "status": "PASS",
+      "timeout_seconds": 180,
+      "input_head": "88b30ab89da2d0d0abb153818746c5a2d30eccec",
+      "head_binding": "observed clean input checkout before command",
+      "log": "/Users/rodbot/zeo/rasa-bench/io-benchmark-20261023/heavy-eng-uk/go/logs/run-2.log",
+      "pid": 29406,
+      "new_owned_pgid": 29406,
+      "wait_started_offset_seconds": 0.0018059579997498076,
+      "elapsed_seconds": 3.1841568330000882,
+      "exit": 0,
+      "total_instrumented_stop_elapsed_seconds": 3.184256041999106,
+      "process_outcome": "PASS",
+      "quiescence": {
+        "confirmed": true,
+        "observations": [
+          {
+            "status": "OBSERVED",
+            "members": [],
+            "utc": "2026-10-23T22:18:24.259672+00:00"
+          },
+          {
+            "status": "OBSERVED",
+            "members": [],
+            "utc": "2026-10-23T22:18:24.418313+00:00"
+          }
+        ],
+        "confirmation_scope": "two empty newly-owned PGID snapshots only",
+        "detached_descendant_cleanup_known": false,
+        "scope": "No observed surviving members of the newly owned PGID; intentionally detached/re-sessioned descendants are not excluded by this check."
+      },
+      "end_utc": "2026-10-23T22:18:24.418343+00:00",
+      "load_after": [
+        2.607421875,
+        3.50341796875,
+        5.365234375
+      ],
+      "log_sha256": "ba32e7791f8746574c9cf6339d32381456449a188e94e8b8a085c63465638517"
+    },
+    {
+      "name": "run-3",
+      "argv": [
+        "/opt/homebrew/bin/go",
+        "test",
+        "-count=1",
+        "-timeout=60s",
+        "./..."
+      ],
+      "cwd": "/Users/rodbot/zeo/rasa-bench/io-benchmark-20261023/heavy-eng-uk/go/source",
+      "start_utc": "2026-10-23T22:18:26.066781+00:00",
+      "host": "ENG-UK-0006",
+      "host_facts_ref": "facts",
+      "volume": {
+        "VolumeUUID": "E8DD1562-C09C-489B-B2D1-5860D9352886",
+        "MountPoint": "/System/Volumes/Data",
+        "DeviceIdentifier": "disk3s5",
+        "Internal": true,
+        "BusProtocol": "Apple Fabric",
+        "TotalSize": 994662584320,
+        "APFSContainerFree": 319694569472
+      },
+      "load_before": [
+        2.71875,
+        3.51123046875,
+        5.35693359375
+      ],
+      "status": "PASS",
+      "timeout_seconds": 180,
+      "input_head": "88b30ab89da2d0d0abb153818746c5a2d30eccec",
+      "head_binding": "observed clean input checkout before command",
+      "log": "/Users/rodbot/zeo/rasa-bench/io-benchmark-20261023/heavy-eng-uk/go/logs/run-3.log",
+      "pid": 29805,
+      "new_owned_pgid": 29805,
+      "wait_started_offset_seconds": 0.0017663749986240873,
+      "elapsed_seconds": 3.1381542079998326,
+      "exit": 0,
+      "total_instrumented_stop_elapsed_seconds": 3.1382118749988877,
+      "process_outcome": "PASS",
+      "quiescence": {
+        "confirmed": true,
+        "observations": [
+          {
+            "status": "OBSERVED",
+            "members": [],
+            "utc": "2026-10-23T22:18:29.439950+00:00"
+          },
+          {
+            "status": "OBSERVED",
+            "members": [],
+            "utc": "2026-10-23T22:18:29.591186+00:00"
+          }
+        ],
+        "confirmation_scope": "two empty newly-owned PGID snapshots only",
+        "detached_descendant_cleanup_known": false,
+        "scope": "No observed surviving members of the newly owned PGID; intentionally detached/re-sessioned descendants are not excluded by this check."
+      },
+      "end_utc": "2026-10-23T22:18:29.591220+00:00",
+      "load_after": [
+        2.8212890625,
+        3.51904296875,
+        5.3486328125
+      ],
+      "log_sha256": "b5d8a97fa3439e1a043a679bf867911a8ae4afe0c555cd93dcd7c698d42fafd2"
+    }
+  ],
+  "cache_policy": {
+    "modules": "go mod download once; same pinned go.sum; checksum database enabled",
+    "build": "new empty owned GOCACHE per repetition",
+    "results": "-count=1 disables test-result reuse"
+  },
+  "input_pins": {
+    "cobra": [
+      "https://github.com/spf13/cobra.git",
+      "v1.10.2",
+      "88b30ab89da2d0d0abb153818746c5a2d30eccec"
+    ],
+    "bootstrap": [
+      "https://github.com/twbs/bootstrap.git",
+      null,
+      "45f38383645985e613de7ac55466d8fba60b852c"
+    ],
+    "cpython": [
+      "https://github.com/python/cpython.git",
+      "v3.14.6",
+      "c63aec69bd59c55314c06c23f4c22c03de76fe45"
+    ]
+  },
+  "security": "No admin, security policy/agent operation, credential copying, private input, or process-group signal; existing network/CA and system Git policy retained",
+  "tool_identities": {
+    "git": {
+      "requested_path": "/usr/bin/git",
+      "resolved_path": "/usr/bin/git",
+      "sha256": "34129c71a01a74f7f3b2443521519b2e5447553fa187f5fcafaaf8c42cc192e2",
+      "architecture": "Mach-O universal binary with 3 architectures: [x86_64:Mach-O 64-bit executable x86_64] [arm64e:Mach-O 64-bit executable arm64e] [arm64e.x1:Mach-O 64-bit executable arm64e.x1]\n/usr/bin/git (for architecture x86_64):\tMach-O 64-bit executable x86_64\n/usr/bin/git (for architecture arm64e):\tMach-O 64-bit executable arm64e\n/usr/bin/git (for architecture arm64e.x1):\tMach-O 64-bit executable arm64e.x1",
+      "version_argv": [
+        "/usr/bin/git",
+        "--version"
+      ],
+      "version": "git version 2.54.0 (Apple Git-157)"
+    },
+    "go": {
+      "requested_path": "/opt/homebrew/bin/go",
+      "resolved_path": "/opt/homebrew/Cellar/go/1.27.0/libexec/bin/go",
+      "sha256": "71c4991041d8e44975c882e4f72005719c958013d3340dc665a3808b72ddf702",
+      "architecture": "Mach-O 64-bit executable arm64",
+      "version_argv": [
+        "/opt/homebrew/bin/go",
+        "version"
+      ],
+      "version": "go version go1.27.0 darwin/arm64"
+    },
+    "python": {
+      "requested_path": "/opt/homebrew/bin/python3",
+      "resolved_path": "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/bin/python3.14",
+      "sha256": "4f00ea2ad53d62437a6a3946b73c73614a97e8accdc5b96dc095ea1a0d9c6a56",
+      "architecture": "Mach-O 64-bit executable arm64",
+      "version_argv": [
+        "/opt/homebrew/bin/python3",
+        "-c",
+        "import sys,platform,json;print(json.dumps(dict(executable=sys.executable,base_executable=sys._base_executable,version=platform.python_version(),machine=platform.machine())))"
+      ],
+      "version": "{\"executable\": \"/opt/homebrew/opt/python@3.14/bin/python3.14\", \"base_executable\": \"/opt/homebrew/opt/python@3.14/bin/python3.14\", \"version\": \"3.14.6\", \"machine\": \"arm64\"}"
+    }
+  },
+  "runner_identity": {
+    "requested_path": "/opt/homebrew/opt/python@3.14/bin/python3.14",
+    "resolved_path": "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/bin/python3.14",
+    "sha256": "4f00ea2ad53d62437a6a3946b73c73614a97e8accdc5b96dc095ea1a0d9c6a56",
+    "architecture": "Mach-O 64-bit executable arm64",
+    "version_argv": [
+      "/opt/homebrew/opt/python@3.14/bin/python3.14",
+      "--version"
+    ],
+    "version": "Python 3.14.6"
+  },
+  "apple_git_effective_path": "/Library/Developer/CommandLineTools/usr/bin/git",
+  "apple_git_effective_sha256": "a73bf622a2e470d5d57a4b1d5aef1e8680e67278018d4858a2f93825b7d595c7",
+  "source": {
+    "head": "88b30ab89da2d0d0abb153818746c5a2d30eccec",
+    "tree": "2d35e37480492e44fdd9298ad59c1b655d5d1baf"
+  },
+  "go_sum_sha256": "e557d41a00d687ace802030ae327b7d794989b638b5a0e9305865023a0544834",
+  "cleanup": [
+    {
+      "path": "/Users/rodbot/zeo/rasa-bench/io-benchmark-20261023/heavy-eng-uk/go/cache/build-1",
+      "start_utc": "2026-10-23T22:18:19.367798+00:00",
+      "status": "REMOVED",
+      "du_KiB_before": 115916,
+      "pid": 29397,
+      "exit": 0,
+      "stderr": "",
+      "end_utc": "2026-10-23T22:18:20.725511+00:00"
+    },
+    {
+      "path": "/Users/rodbot/zeo/rasa-bench/io-benchmark-20261023/heavy-eng-uk/go/cache/build-2",
+      "start_utc": "2026-10-23T22:18:24.419579+00:00",
+      "status": "REMOVED",
+      "du_KiB_before": 115924,
+      "pid": 29796,
+      "exit": 0,
+      "stderr": "",
+      "end_utc": "2026-10-23T22:18:25.981361+00:00"
+    },
+    {
+      "path": "/Users/rodbot/zeo/rasa-bench/io-benchmark-20261023/heavy-eng-uk/go/cache/build-3",
+      "start_utc": "2026-10-23T22:18:29.592284+00:00",
+      "status": "REMOVED",
+      "du_KiB_before": 115924,
+      "pid": 30186,
+      "exit": 0,
+      "stderr": "",
+      "end_utc": "2026-10-23T22:18:31.085647+00:00"
+    }
+  ],
+  "ended_utc": "2026-10-23T22:18:31.088480+00:00"
+}
