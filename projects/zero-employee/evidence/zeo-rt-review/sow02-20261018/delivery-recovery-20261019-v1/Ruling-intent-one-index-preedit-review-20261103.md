@@ -1,0 +1,16 @@
+# One immutable-old-head ruling preparation index — pre-edit review
+
+sow: Review02 / Runtime715 inherited service completion same case
+Seat zeo-rt-review; actor01a149c0-0960-7570-a822-a7129f1c8b9c/OpenAI Codex.
+
+AGREE exact proposed three paths: internal/workledger/ruling_intent.go (prepareRulingRecords hunk only), existing ruling_intent_test.go and new .release/ruling-intent-snapshot-validation.md. Read full Root proposal13512298/local SERVICE-MAIN-OLDHEAD-ONE-INDEX-PROPOSAL.json and exact baseb08 source for prepare/decode intent, scanLane, latestSOW, withLaneIndex/Raw and global numbering. Preimage SHA256 fce4ab377ed1f2eb673bc606b5025e663027e538dee178dbe8d6144ba8db6070 and b931a1cdff6616eb40de7665f9b871fac5bc45e072adf4b22d97c1d550583cea independently matched.
+
+Static duplicate work is verified: scanLane builds/validates index, request lookup separately builds/validates it, latestSOW separately builds/validates it, all at the same supplied immutable Git head/scope inside one preparation invocation. Existing withLaneIndex includes complete record/both-lineage, transaction/history and reference-closure validation before its callback. Reusing that one disposable index within that callback is a narrower change than caching origin/proof results across calls or freshness boundaries. Profile establishes contribution on this call path, not exclusive bottleneck/all failure causality; improvement still must be observed.
+
+Preserve identical ordering/semantics: full validation first; tip/maxSeq and duplicate operation through same ReadRecord; sequence/time/missing-tip refusal; transaction-ID reuse query; exact request digest through ReadSOWRecord; latest positive-revision SOW by descending seq through ReadSOWRecord, even when message/event is tip. Preserve no-row/SQL/object/typed-decode error handling, including prior latestSOW error/missing normalization to ErrRecord. Return detached validated records to unchanged global nextCommittedRulingNumber/closure/build logic. No database handle or mutable result may escape callback lifetime.
+
+No scope to change shared scanLane/latestSOW helpers, withLaneIndex validation, origin readers, service completion/current endpoint/binding guards, locks, OldHead checks, expiry/deadline, private intent/receipt bytes or global numbering. No cross-head/scope/invocation/guard cache; every fresh proof and guard still invokes independent validation.
+
+Proposed behavioral regressions are appropriate: expected deterministic answer+closure on mixed event/message lane with latestSOW before tip; operation and transaction reuse; missing request; hidden malformed predecessor/closure; expired context returns no prepared records/writes and preserves Git/status/private outputs. Keep existing intent-tampering, historical/reference closure and origin tests. No timing assertion or implementation-call-count test substitutes for behavior.
+
+This is pre-edit design/scope agreement, not final source approval or a guarantee the inherited intermittent failure is fixed. Next: owner exact committed three-path diff and affected admitted race/refusal results, then independent source review and required full/publisher route. All prior base/candidate/profile outcomes remain preserved. No reviewer code edit or execution; no new diagnostic repetition or live operation. PR76 own dc43 gate remains separate.

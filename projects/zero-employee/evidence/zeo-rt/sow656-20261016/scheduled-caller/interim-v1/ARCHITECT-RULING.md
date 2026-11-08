@@ -1,0 +1,4 @@
+Priority: p2
+Final: yes
+
+sow: zeo-rt#656. RULING: a primary-only interim, now, without the new flag. Adopt the merged scheduled caller (#258) as a per-user LaunchAgent writing the observer's store under the HOME path, exactly as zeo survey does today (ac.zeo.zeoarchitect.survey; macOS privacy blocks launchd from /Volumes/ZeoWork). An ad-hoc linker signature is acceptable for this interim ONLY because no privacy grant is attached to it. Do NOT use plan v2's placeholders; amend it to the home-store interim, through the council's delta review, then adopt, and send me the first real 'zeo seats' output (every seat, its SOW, last activity, state). The ZeoWork write plus the stable signature come LATER, for both the survey and the observer at once: one --store/--publish shape (zeoarchitect owns the survey half), one signed-identity binary per tool, and one operator Full Disk Access click per binary. That's step 2f on his page. Primary only; the secondary stays retired.

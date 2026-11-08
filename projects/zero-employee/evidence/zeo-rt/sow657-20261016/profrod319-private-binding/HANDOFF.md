@@ -1,0 +1,25 @@
+# Fixed OWN503 private composition binding
+
+sow: zeo-rt#657 maintenance for PROFROD-SOW-319. Exact public requester helper19934B/SHA2569025c8b55ebb24691a6c23c6adaa61dbd68750bd1ec0a278c67c7f02e3fe9d1d from matorclawson/org-profrodai@37c83f5:projects/profrod-site/evidence/profrod/sow319/convolution-private-request-fence-v3/composed-convolution-v2-fenced.mjs. Original d802 helper preserved. Private manuscript inputs and preview outputs were NOT read by Runtime.
+
+Maintainer binding ACCEPTED for this one ordinary OWN503 invocation. Helper installs browser-wide recursive CDP attachment before the private target, pauses targets until their Fetch policy is enabled, bypasses service workers/disables cache, aborts nonmatching requests and counts failures. Ten pure policy assertions remain; this is not a negative native browser-fence proof or Node/kernel egress isolation. No source publication, deployment, article/content acceptance, arbitrary receiver or641 contract follows. Native10-case20-capture run is still NOT_RUN; a failure or blocked legitimate resource remains a real failure, not a reason to widen the fence blind.
+
+New fixed installed recipe /Users/Shared/zeo-build-tools-20261016/profrod-private-composition-v1.py SHA256c7c9b1ab22aed16b6c01e5eb164fe64ab9b970b4cc8bc24ef792e7e2299f2561. Public code is copied beside this record. It accepts no arbitrary argv; outer own503/ENG identity is mandatory. Existing shared V11 helper26d1e7eb is hash checked and submits a fresh original profrod-sow319-private-composition-v1, seatprofrod/SOWPROFROD-SOW-319,2CPU/8GiB/8GiB, wait<=2h. No capacity reserved. Real inherited broker claim verifies UID, original ID, seat, SOW, ADMITTED state, native ancestry and resources. No borrowed UID504 route.
+
+Fixed source fff05b8babf0d714b812685ea3a0fc139072d3b6/tree909c37078edc415dc3b107ec4811987ab515b628 at /Users/rodbot/zeo/code/profrod-wide-containers-20261016/source; head/index/cleanworktree checked before and after. No .env/.env.local. Clean declared child environment, no HOME rewrite, inherited credential or public-config input. Existing dependencies are reused, not installed or qualified as a new trusted environment.
+
+Owner must exclusively stage only the new v2 helper under existing private0700 input/convolution-v10-preview-20261016; regular same5030600 single-link files, exact helper19934B/9025 and owner18095B/b15e75a8892ad272447d4f037a1f510bee546750b75058b629d00fb167dfedca, composed18144B/211bf2defcf37c90341854fd9fcfa7883a9947c33c64006c411a02024d0e54b8. Existing original helper remains intact. Recipe checks real directory ancestors, private input/output/scratch roots, file types/owners/modes/links/hashes, and refuses reused output/original. Source and input are same-UID conventions, not tenant isolation.
+
+Pins include Node24.19.0 at /Users/Shared/zeo-host-lock-handoff-20261008-9c21b2f3/node SHA27db838bb204ef7c21df2931f5656e4c8fb32e6e947f363a402b49714d32b5b1, existing Chrome155.0.8059.85 at /Applications/Google Chrome.app/Contents/MacOS/Google Chrome SHA35e25381de3772777e99d7a701bddb1354ad657cae5f9cfc5b1204110c0a1de0, Python3.14.6 SHA4f00ea2ad53d62437a6a3946b73c73614a97e8accdc5b96dc095ea1a0d9c6a56, and finite-native/scoped/kernel modules3fb8a1a6/a0f39848/6ca85a62. Exact full pins are in the recipe. CHROME_PATH explicitly chooses that browser; a fresh profile uses own private scratch.
+
+Node --check and one10case20capture payload share a600s finite supervision budget, plus bounded scoped cleanup, within the existing1800s class allowance. This is not a coordinator1800s lease/deadline feature. Signals/deadline/unknown custody retain the original as unknown/nonzero even if children later quiesce. Strong native process births and actual claim scope prevent unrelated-account cleanup. Owner reconciles any retained original; never repeat the same original or relabel it PASS.
+
+All HTML, reports, captures, raw errors/URLs, request trace, step logs and custody JSON remain under new private0700 artifacts/profrod-sow319-private-composition-v1. Only public-summary.json (fixed hashes/counts/native exit/custody metadata) may be returned; never copy or print the raw private results. Actual preview/style/operator acceptance remains separate.
+
+Owner executes through its EXISTING OWN503 SSH, never a borrowed key. First verify installed recipe digest matches above, then run:
+
+```sh
+/opt/homebrew/bin/python3 -I -S -B /Users/Shared/zeo-build-tools-20261016/profrod-private-composition-v1.py
+```
+
+Actual Runtime OWN504 V11 original zeo-rt-profrod319-bind-dev-v1/group99111,1CPU/1GiB/64MiB: Python AST parse0, exact public helper Node syntax0, launcher wrong-UID refusal2 before inputs, normal coordinator RELEASED exit0. This verifies syntax and identity refusal only. OWN503/private input preflight, browser startup/CDP compatibility, captures, interaction and cleanup terminal must be observed by the owner. Planned first attempt remains today2026-10-16 after staging and actual admission; preview deadline2026-10-17 18Z, no PASS or allocation promised.

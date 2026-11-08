@@ -1,0 +1,47 @@
+{
+  "sow": "zeo-rt-SOW-738 rev15 / zeo-rt-sched-SOW-04",
+  "id": "SAME738-C3-REAP-ERRPROCESSDONE-SURVIVAL-CONTROL",
+  "state": "INERT_OVERLAY_PREPARED_NOT_APPLIED_NOT_PARSED_NOT_EXECUTED",
+  "source_tree": "8ed687e83f1ca53f3c6dbf84dbf11802df8f6f09",
+  "candidate_commit": null,
+  "path": "internal/buildadmission/client.go",
+  "preimage_bytes": 58867,
+  "preimage_sha256": "69289e90d72d32511f661893c1663889f242e1c18a98fc0dfc226c5161296e85",
+  "anchor": "\t\tif g.state == \"reap-authorized\" || g.state == \"reaped\" {\n\t\t\tg.mu.Unlock()\n\t\t\treturn\n\t\t}\n",
+  "replacement": "\t\tif g.state == \"reap-authorized\" || g.state == \"reaped\" {\n\t\t\tg.mu.Unlock()\n\t\t\t_ = g.signal(g.witness.PGID, syscall.SIGKILL)\n\t\t\tg.done <- os.ErrProcessDone\n\t\t\treturn\n\t\t}\n",
+  "single_anchor_matches": 1,
+  "postimage_bytes": 58947,
+  "postimage_sha256": "a66ffa17a28fbb8b5571391a8047d403e8a33ac4acee83230181ef7725efc3b7",
+  "patch_bytes": 322,
+  "patch_sha256": "eaa678a6efc60e298bbd32e10e8b59f1c8b3f1298ea6f7cffb70b8ae719a9b94",
+  "patch_utf8": "--- a/internal/buildadmission/client.go\n+++ b/internal/buildadmission/client.go\n@@ -764,6 +764,8 @@\n \t\tg.mu.Lock()\n \t\tif g.state == \"reap-authorized\" || g.state == \"reaped\" {\n \t\t\tg.mu.Unlock()\n+\t\t\t_ = g.signal(g.witness.PGID, syscall.SIGKILL)\n+\t\t\tg.done <- os.ErrProcessDone\n \t\t\treturn\n \t\t}\n \t\tg.state = \"reap-authorized\"\n",
+  "unchanged_oracle": {
+    "path": "internal/buildadmission/finite_outcome_test.go",
+    "sha256": "07abc293ade1ce44b9b6e8edbfa59923f4741fb8129a5d31543fd106dcbd753f",
+    "test": "TestFiniteReapedHandleCannotSignalNativeCanary",
+    "expected_assertion": "post-reap native signal reached fixture-owned canary",
+    "source_reasoning": "Pristine firstReap completes simulatedWait; guarded Signal/Kill and live probe refuse while canary lives. Second idempotentReap now wrongly signals the captured private canary via fixture callback, then reports os.ErrProcessDone in result channel. Existing independent canary Wait channel must detect death and fail regardless of that returned error. Effect and oracle timing still require actual executed proof; no kill claimed from text."
+  },
+  "safety_and_execution_contract": [
+    "Run ONLY this exact named native canary test in disposable admitted isolated overlay, never full mutant package or arbitrary caller. Its signal callback checks captured canary PID and uses captured Process.Signal; deferred captured Kill/Wait owns that fixture. No external PID/group discovered or signaled.",
+    "Before mutation, compile/owning pristine/race baseline and named test PASS on exact resulting accepted source. Platform skip is NOT a native proof; compile/setup/timeout/panic not intended kill.",
+    "Verify exact8ed6preimage/testhash/singleanchor; if worker format/commit changes source bytes, return successor and regenerate/review overlay before execution. Do not silently rebase by line number.",
+    "Apply this mutation only in disposable copy, record resulting source/tool/argv/original time/exit/fullraw logs and exact failing assertion. This tests fixture survival oracle under error-return, not real kernel PID reuse or general escaped containment.",
+    "Restore byte-identical pristine preimage and required named control PASS; full exact-head gates run on pristine only. Keep same whole-original resource/output/cleanup deadline; no replay/new original or charge refund from controlfailure."
+  ],
+  "readiness": "Concrete missing executedC3 proof prepared for EXISTING isolated qualification route. Root source3 and Scheduler5 current source untouched; no new production/test path, new source allocation, worker or platform implementation. Independent RuntimeReview requested on control before admitted execution.",
+  "related": "Root isolated-source-import proposal v1 c696 reviewed7967d1009; actual worker/profile/tools/wholebounds/FIT/original/publication still UNBOUND. Older postreap patch is historical; no assertion old patch applies to8ed6.",
+  "independent_review_receiving": {
+    "message": "ans_865d9c183a8e3362",
+    "read_no_reply": true,
+    "verdict": "SCOPED_STATIC_INERT_C3_OVERLAY_AGREE_NOT_EXECUTED",
+    "ref": "/Volumes/ZeoWork/zeo-evidence/zeo-rt-review/reviews/same738-c3-eaa678a6-inert-survival-control-static-receiving-20261025-v1.json",
+    "scope": "Reviewer independently matched pre/post/testhash/322Bpatch and capturedcallback+independentWaitoracle. Actual secondReap/effect/30msassertion stillNOTRUN; no killinferred. Same isolatedroute/migrationpriority/UNKNOWNcustody retained."
+  },
+  "root_receiving": {
+    "message": "ans_05191a794b8555f2",
+    "read_no_reply": true,
+    "verdict": "INERT_PROPOSED_CURRENT_TREE_CONTROL_NOT_EXECUTED",
+    "condition": "Strict isolated route/whole bounds unbound26Oct12; actual pristine PASS, fixture-effect/interleaving intended survival assertion, restored PASS and cleanup required. No full mutant package, PID reuse or reservation claim."
+  }
+}

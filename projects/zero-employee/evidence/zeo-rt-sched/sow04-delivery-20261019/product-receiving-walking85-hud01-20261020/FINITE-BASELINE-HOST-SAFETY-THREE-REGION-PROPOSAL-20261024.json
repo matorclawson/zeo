@@ -1,0 +1,89 @@
+{
+  "sow": "zeo-rt-SOW-738 rev14 / Runtime715rev28 receiving; PROPOSED_OUTSIDE_PATH_AMENDMENT_NOT_ISSUED",
+  "message": "msg-zeo-rt-msg-zeo-rt-root715-c082-baseline-host-safety-20261024",
+  "state": "REV15_SCOPE_ISSUED_EXACT_PROPOSAL_IMPLEMENTED_9C70_SCOPED_STATIC_AGREE_NOT_RUN",
+  "baseline": {
+    "head": "6cddaa1ba138620b0b38d95566bfecf342a4a1de",
+    "outcome": {
+      "path": "internal/buildadmission/finite_outcome_test.go",
+      "bytes": 25157,
+      "sha256": "90590ae133540a603d1a34137049003804045c8fe2cce8414999e7611469eccc",
+      "blob": "bba3f8a94f34ae88ba6551bce3ea6c5d2a0bcdfc"
+    },
+    "run": {
+      "path": "internal/buildadmission/finite_run_test.go",
+      "bytes": 25550,
+      "sha256": "78e86dd38a98f8ff0dcdd0b6b7fb8d7b9f610afbe142d609fb0f979f46c897c2",
+      "blob": "9fd63512729088d24544279d362252a6b0f8f1e8"
+    },
+    "verification": "Scheduler actual own checkout SHA matches Root reported6cdd/c082 preimages. Read complete affected functions and scanner signal/host-verb rules; actual Root provenance confirms482 lacks these paths. No baseline substitution."
+  },
+  "writer": "Proposed Scheduler sole writer after Ledger exact two-path amendment; Root receives patch into owning source and coordinates current source composition, RuntimeReview independently reviews; Council required sensitive receiving retained.",
+  "regions": [
+    {
+      "path": "internal/buildadmission/finite_outcome_test.go",
+      "function": "TestFiniteNativeStoppedChildKeepsOwnedGroup",
+      "change": "Remove shell kill -STOP. Keep gateShell/setsid exact child and TERM-ignore wrapper, add private bounded READY pipe handshake from trap-installed wrapper before exec sleep; parent waits READY within fixed setup bound then signals captured cmd.Process.Signal(SIGSTOP). Ignored TERM survives exec; captured same process stays anchor. Preserve native stopped notReady loop, TERM/CONT/KILL through production owned-group seam, sole g.Reap and exact-handle fallback cleanup. Close all readiness descriptors on success/error/timeout; no unbounded Wait or child leak."
+    },
+    {
+      "path": "internal/buildadmission/finite_outcome_test.go",
+      "function": "TestFiniteReapedHandleCannotSignalNativeCanary",
+      "change": "Replace raw syscall.Kill(-group,sig) fixture callback with explicit group==captured canary Process.Pid check and captured cmd.Process.Signal(sig). Fresh setsid canary is single process with PID==PGID; no descendants, so captured-handle signal0 preserves its liveness oracle. Preserve witness substitution after modeled Wait, no-after-reap API assertions, canary survival, actual owned-handle cleanup and numeric/alias/raw-signal mutation coverage."
+    },
+    {
+      "path": "internal/buildadmission/finite_run_test.go",
+      "function": "TestFiniteProductionCleanupAndPostReapProbeCannotBeSkipped",
+      "change": "Only native-recycled-canary sig0 callback branch: require nonnil captured canary and pg==canary.Process.Pid, then canary.Process.Signal(syscall.Signal(0)). Preserve all probe counts, postWait target substitution, signal/Wait counters, original UNKNOWN/full-charge/noEnd assertions and native canary survival/direct numeric mutation oracle."
+    }
+  ],
+  "not_allowed": "No scanner exception/suppression/obfuscated command/cross-file hiding; no repositorycheck edit, production code/behavior edits, drop/skip/fake canary replacement, new test path/tool/dependency or new process principal. No edits until exact allocation and fresh preimage verification.",
+  "validation": "Actual permitted execution: host-safety check must remove these3 CRITICAL findings without hiding behavior; captured Process.Signal may produce expected ADVISORY requiring ownership review. Then focused stopped/native-canary/production probe controls with existing intended signal/lifecycle mutants, race and own exact-H full make verify. No repeated expensive umbrella gate until source correction changes findings. Never count parse/setup/advisory absence as behavior or mutant kill.",
+  "execution_boundary": "Direct user admitted-isolated-worker instruction conflict remains already escalated, separate from concrete source amendment; no candidate formatter/parser/compiler/tests/scanner run by Scheduler in this investigation.",
+  "next": "Ledger issue SAME finite-run amendment for exactly these two existing paths/three named regions and sole writer; Scheduler implements and returns immutable source patch; Root receives without overwriting existing work.",
+  "exact_inert_patch": {
+    "bytes": 2870,
+    "sha256": "274ce0c6667f84c34e8b8d036913959cc613ea9d57ca1a47d6977d114544dea2",
+    "full_utf8": "--- a/internal/buildadmission/finite_outcome_test.go\n+++ b/internal/buildadmission/finite_outcome_test.go\n@@ -322,12 +322,20 @@\n \t}\n \tdefer rd.Close()\n \tdefer wr.Close()\n-\tcmd := exec.Command(\"/bin/sh\", \"-c\", gateShell, \"stopped-anchor\", \"/bin/sh\", \"-c\", \"trap '' TERM; kill -STOP $$; exec /bin/sleep 30\")\n+\treadyRead, readyWrite, err := os.Pipe()\n+\tif err != nil {\n+\t\tt.Fatal(err)\n+\t}\n+\tdefer readyRead.Close()\n+\tdefer readyWrite.Close()\n+\tcmd := exec.Command(\"/bin/sh\", \"-c\", gateShell, \"stopped-anchor\", \"/bin/sh\", \"-c\", \"trap '' TERM; printf 'READY\\\\n'; exec /bin/sleep 30\")\n \tcmd.ExtraFiles = []*os.File{rd}\n+\tcmd.Stdout = readyWrite\n \tcmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}\n \tif err := cmd.Start(); err != nil {\n \t\tt.Fatal(err)\n \t}\n+\t_ = readyWrite.Close()\n \tg, err := newOwnedFiniteGroup(cmd)\n \tif err != nil {\n \t\twr.Close()\n@@ -356,6 +364,29 @@\n \t\tt.Fatal(err)\n \t}\n \twr.Close()\n+\tready := make(chan error, 1)\n+\tgo func() {\n+\t\tmarker := make([]byte, len(\"READY\\n\"))\n+\t\t_, err := io.ReadFull(readyRead, marker)\n+\t\tif err == nil && string(marker) != \"READY\\n\" {\n+\t\t\terr = errors.New(\"unexpected stopped-child readiness marker\")\n+\t\t}\n+\t\tready <- err\n+\t}()\n+\tselect {\n+\tcase err := <-ready:\n+\t\tif err != nil {\n+\t\t\tt.Fatal(err)\n+\t\t}\n+\tcase <-time.After(time.Second):\n+\t\tt.Fatal(\"child did not install TERM-ignore within setup bound\")\n+\t}\n+\t_ = readyRead.Close()\n+\t// The captured child installed TERM-ignore before this stop. Ignored\n+\t// dispositions survive its exec; no shell or arbitrary numeric signal.\n+\tif err := cmd.Process.Signal(syscall.SIGSTOP); err != nil {\n+\t\tt.Fatal(err)\n+\t}\n \tfor i := 0; i < 20; i++ {\n \t\tvalue, err := platformFiniteOutcome(cmd.Process.Pid)\n \t\tif err != nil || value.Ready {\n@@ -487,7 +518,12 @@\n \t}()\n \tg := fakeOwnedFiniteGroup()\n \tg.witness = finiteAnchorWitness{PID: cmd.Process.Pid, PGID: cmd.Process.Pid, SID: cmd.Process.Pid, Birth: \"fixture-recycled-number\", Boot: \"fixture\"}\n-\tg.signal = func(group int, sig syscall.Signal) error { return syscall.Kill(-group, sig) }\n+\tg.signal = func(group int, sig syscall.Signal) error {\n+\t\tif group != cmd.Process.Pid {\n+\t\t\treturn errors.New(\"signal does not match captured native canary\")\n+\t\t}\n+\t\treturn cmd.Process.Signal(sig)\n+\t}\n \tvar waits atomic.Int32\n \tg.wait = func() error { waits.Add(1); return nil }\n \tselect {\n--- a/internal/buildadmission/finite_run_test.go\n+++ b/internal/buildadmission/finite_run_test.go\n@@ -475,7 +475,10 @@\n \t\t\t\t\tif sig == 0 {\n \t\t\t\t\t\tprobes.Add(1)\n \t\t\t\t\t\tif mode == \"native-recycled-canary\" {\n-\t\t\t\t\t\t\treturn syscall.Kill(-pg, 0)\n+\t\t\t\t\t\t\tif canary == nil || pg != canary.Process.Pid {\n+\t\t\t\t\t\t\t\treturn errors.New(\"probe does not match captured native canary\")\n+\t\t\t\t\t\t\t}\n+\t\t\t\t\t\t\treturn canary.Process.Signal(syscall.Signal(0))\n \t\t\t\t\t\t}\n \t\t\t\t\t\tif mode == \"probe-refused\" || mode == \"refused-kill-probe-permission\" {\n \t\t\t\t\t\t\treturn syscall.EPERM\n",
+    "postimages": [
+      {
+        "path": "internal/buildadmission/finite_outcome_test.go",
+        "bytes": 26126,
+        "sha256": "07abc293ade1ce44b9b6e8edbfa59923f4741fb8129a5d31543fd106dcbd753f"
+      },
+      {
+        "path": "internal/buildadmission/finite_run_test.go",
+        "bytes": 25706,
+        "sha256": "ba2e698eb56d0afe10d7e606a815ce27ca3ee2909a8997acd3bdb677dc61f6fa"
+      }
+    ],
+    "preparation": "Text-only .txt proposals outside checkout, unified diffs generated/read; no .go source edits, parser/formatter/compiler/checker/process/test execution. Candidate staged tree remainsfb9304d exactly with no unstaged delta.",
+    "coverage_proof": "READY bytes emitted only after TERM-ignore trap installed; parent captured child SIGSTOP after bounded handshake, original same PID anchor; existing owned-group TERM/CONT/KILL and sole Reap retained. Captured one-process setsid canary handle preserves actual native liveness/delivery/survival; explicit equality refuses target mismatch, no arbitrary negative PID syscall.",
+    "limits": "Inert proposed bytes NOT_APPLIED_NOT_GRANTED_NOT_VALIDATED. ADVISORY owned-handle review remains required; no hiding/scanner weakening. Actual relevant controls and intended mutants required after scope/execution boundary permits."
+  },
+  "exclusive_source_map": {
+    "base": "6cddaa1ba138620b0b38d95566bfecf342a4a1de",
+    "own_current_root": "/Volumes/ZeoWork/zeo-rt-sched/helper-finite-wait-738",
+    "own_current_branch": "zero-employee/zeo-rt-sched-helper-finite-wait-738-20261020",
+    "own_current_staged_tree": "fb9304d0149936fcabbff62f0ae50d7566fc7891",
+    "overlap": "Neither two proposed test paths changed in current6path738 or Root4hook715; preimages match6cdd/c082. Proposed Scheduler sole two-test writer, Root receiving source maintainer, RuntimeReview independent; no competing author reported by Root.",
+    "implementation_lane": "Existing own isolated source branch/worktree; refresh exact pins and allocated base before any later apply. Amendment decides whether same738 exact8path or separate baseline repair contribution; no branch/source expansion inferred."
+  },
+  "scope_receiving_1213": {
+    "message": "ans_41a2aab48c9a67eb",
+    "state": "ONE_ARCHITECT_OUTSIDE_PATH_DECISION_PENDING_NOT_ISSUED",
+    "decision_packet": "matorclawson/org-zeroemployeeorg@1defef1cf:projects/zero-employee/evidence/zeo-rt-ledger/issuer-unblocks-20261019/runtime-c082-baseline-finite-test-host-safety-owning-scope-request-20261024.json",
+    "request": "same738-two-baseline-tests-three-regions-architect-decision-20261024",
+    "effect": "Ledger independently matched6cdd/c082 preimages and recommends Scheduler sole writer exact2tests/3regions with native coverage retained; no edits before actual Architect approval/alternative and issued cumulative amendment.",
+    "existing_exact_patch": "ca474ef9f inert2870B/274ce0c6 source proposal already delivered; no repeat export/proposal/campaign.",
+    "next": "Receive actual decision/full issued amendment, refresh current base/preimages/branch/overlap before apply. Direct-user execution boundary remains separate and not adjudicated by source grant.",
+    "handling": "P2 read without reply; source unchangedfb93 and tests unedited, no candidate execution."
+  },
+  "implementation": {
+    "grant": "SAME738rev15 full101165B/ffaee919",
+    "tree": "9c7048b0d05c4b50d0bbe6887b0db2ec84e81a7c",
+    "DATA": "SAME738-REV15-EIGHTPATH-HOST-SAFETY-SOURCE-DATA-20261024.json",
+    "records": "c94b0e23b",
+    "independent_review": "ans_ae955a6c9618a621",
+    "status": "Proposal scope wait closed and exact patch applied; historical pending fields remain provenance only. No host-safety/test/gate execution or normal source H."
+  }
+}

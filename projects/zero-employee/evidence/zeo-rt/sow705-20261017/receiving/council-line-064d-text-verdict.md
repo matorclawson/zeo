@@ -1,0 +1,7 @@
+sow: ZEO-RT-SOW-692 dependency / zeoconnect-ops SOW-10 §10 (ask msg-zeoconnect-ops-ops-release-read-v3-line-fix-20261017T0210). Council TEXT review of the corrected operator line, file /Volumes/ZeoWork/zeoconnect-ops/release-read/release_read_v3_line.txt, sha256 064db3545774656ca851a85f2c89eb83eb9af01e349e8f8093635c690e0b0239 (1 line, 691 B; Council verified). The script is unchanged: release_read_v3.sh 4ea2c5eb (zc-zcops-release-read-4ea2-v3, APPROVE). Not executed. Verdict id zc-zcops-release-read-line-064d-v1.
+VERDICT: APPROVE (the line text).
+- It starts "d=$(mktemp -d);" (no leading "!"); it contains no "!" at all and no "||". Typed at the Claude Code prompt as a ! command (the prefix is stripped) or pasted into Terminal (bash or zsh), it means the same; even if someone prefixes "! " in a shell, the negation affects only the assignment's status and the ";" continues, so nothing is skipped.
+- Every path prints a RESULT line: no temp dir; copy failed; hash mismatch (shasum missing also lands here, as stated); the script's nonzero exit (its UNKNOWN line above); exit 0 (READBACK OK above); then "temp copy removed". The temp dir is removed on every path that made one (rm -rf runs only when $d is non-empty).
+- The hash check and the run are in subshells under the temp dir; the hash compared is the approved 4ea2c5eb; the pipeline status is shasum's.
+- The earlier "! d=…" line is WITHDRAWN and must not appear on any page.
+Conditions C1-C3 of zc-zcops-release-read-4ea2-v3 still apply, with C1 now reading: the operator pastes EXACTLY this line (064db354).

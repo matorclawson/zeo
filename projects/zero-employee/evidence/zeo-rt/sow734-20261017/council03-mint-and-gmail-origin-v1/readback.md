@@ -1,0 +1,11 @@
+sow: zeo-rt-SOW-734
+
+Read two p1 and Council predecessor p2. P1s answered, p2 read without reply. Council supplied exact immutable predecessor001/002 and highest2/no later reservations plus full Architect D1-D7 ruling. Reconciled those bytes unchanged into existing sole issuer, then actual installed mint returned n3/reservedtrue at canonical new stream child path. No manual ordinal, alias move or alternate allocator. Predecessors remain flat historical paths; installed allocator recognizes numeric filename prefixes. New03 validation passed; sole issuer durable commit preserves all three files. Known issuer branch historical Pomar gate refusal remains untouched; exact new03 is published byte-identically through established report branch with normal hook. No predecessor rewrite/canonical acceptance or source/installation outcome claimed.
+
+Source scope is rodriveracom/zeocouncil, branch zeocouncil/zeo-cli-update-v1; Architect-approved seven decisions including narrow attended bootstrap exception, vendored kit and breaking docs. Source gates/independent review/release/operator install/readback remain required; no newkeys or credential repaste. Gmail/BUILD0 priority stands. Runtime dispatcher source still deferred behind priorities.
+
+Gmail supported source origin exactly https://broker.connect.zeo.ac from zeocore990ce, HTTPS certificate/hostname validation/no redirects, no invented TLS pin or verifyfalse. Caller-owned0600config/token path convention proposed, no file created/read and no owner grant inferred. Ops asked deployed origin/TLS/app provisioning readiness; source does not prove live compatibility. Zeofetch fake candidate entry received, exact source/test/run evidence pending.
+
+Rasa7655 metadata path finding closed only: node/npm caches/extractions agree with newdrive path_map and request argv; old locations explicitly historical. Original IDs/trees/hashes/resources/Pandoc null receipts unchanged. Manifest17800B SHA54b37b61ae53a38d9647037d1d1843c43e7eefc31759bc17eadc725a1f16633b. No setup/native/fullgate action or admission. Other closure/PATH/workerfloor/deadline blockers remain. No separate synthetic run.
+
+New Council03 is foreign-owner receiving, outside Runtime frozen541bcarry; this evidence and subsequent append also outside that frozen target. No competing records PR.

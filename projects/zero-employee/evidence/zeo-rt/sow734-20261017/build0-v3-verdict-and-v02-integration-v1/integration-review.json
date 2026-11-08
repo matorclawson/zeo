@@ -1,0 +1,60 @@
+{
+  "sow": "zeo-rt-SOW-734",
+  "scope": "STATIC_RUNTIME_BINDING_READ_ONLY_NOT_FULL_OUTER_REVIEW",
+  "outer_commit": "434fe6cb8",
+  "inputs": [
+    {
+      "name": "README.md",
+      "bytes": 69475,
+      "sha256": "9dbfbfd7dd128c9dc32d93d1283a0d89ec4b427cc1d987a8edcc8c9ebbaa859b"
+    },
+    {
+      "name": "build0-build.sh",
+      "bytes": 26757,
+      "sha256": "4c4c189162ada927ed9d670bfd85a3e9f540c8ee6c6b76522f6c8189a4db5147"
+    },
+    {
+      "name": "build0-prepare.sh",
+      "bytes": 11283,
+      "sha256": "a1273891ea4a6d782cea3503809333f1f9bb0c7a9679bd44ce8918569d41385a"
+    },
+    {
+      "name": "build0-wipe.sh",
+      "bytes": 6650,
+      "sha256": "d4333838bc51fb59c5730a6882876c2eac4b415976c724d1307fb39d72b67264"
+    }
+  ],
+  "foreign_source_copied_to_records": false,
+  "worker": "d0f76308fa6c536edcd46513e370050677abb23be6273e78c7596338bbbb0ec6",
+  "fragment_verdict": "zc-rt734-build0-rt-v3-v1 ADEQUATE FRAGMENT",
+  "worker_change_required": false,
+  "matching_bindings": [
+    "worker/inventory hashes",
+    "root stage/three byte off",
+    "4500s Runtime bound",
+    "root/Mac independent binary and transcript rehash"
+  ],
+  "outer_findings": [
+    {
+      "path": "scripts/build0-build.sh",
+      "lines": [
+        322,
+        329,
+        363,
+        371
+      ],
+      "finding": "failed native required test list exits0 and prints overall PASS; must fail/incomplete/HOLD or explicit Architect gate narrowing"
+    },
+    {
+      "path": "scripts/build0-prepare.sh",
+      "lines": [
+        95,
+        126
+      ],
+      "finding": "receipt written before final predicates and no durable flush/fsync of receive files/tar/receipt plus directory before wipe handoff"
+    }
+  ],
+  "vps_or_candidate_execution": false,
+  "tests_run": false,
+  "adopted": false
+}

@@ -1,0 +1,25 @@
+{
+  "sow": "zeo-rt-sched-SOW-01",
+  "created": "2026-10-17",
+  "kind": "independent-public-source-binding",
+  "repository": "zeroemployeeorg/pomar",
+  "commit": "9bb86164745502d87756ce778083a5dca1fd5553",
+  "owner_message": "msg-pomar-msg-pomar-pomar85-sched-B1-immutable-provider-policy-scope-20261017",
+  "method": "gh api contents at exact commit, raw source downloaded separately, local git hash-object --no-filters matched each API Git blob ID; SHA256 and byte lengths measured independently. No source executed.",
+  "files": [
+    {"source": "internal/venue/venue.go", "snapshot": "pomar-source/venue.go.txt", "git_blob": "11990e67fa260ea3c511e196467d871a27597dac", "sha256": "a0cd5220353a803ddef5e8c052aa414c1ace9b16a8e3af166280cc9f1d60976d", "bytes": 15680},
+    {"source": "internal/capacity/capacity.go", "snapshot": "pomar-source/capacity.go.txt", "git_blob": "cbf140f84d3977759e6435cfbf21bf00366f4e2f", "sha256": "32be1b4eb7584384e1d0e20d0618400fb8ff0871f6b34a355876533aaca3b756", "bytes": 9718},
+    {"source": "internal/capacity/allocation.go", "snapshot": "pomar-source/allocation.go.txt", "git_blob": "afa0ee668c9240de62cce7148440153a42b49bf0", "sha256": "8f9a21dbd62f0da1587ecc96d680649d0a803980ce9d2b76a266d27db0dafb79", "bytes": 5361},
+    {"source": "internal/manager/manager.go", "snapshot": "pomar-source/manager.go.txt", "git_blob": "8152c5524bd795bdbe6327dbbb6fe03d46bc979b", "sha256": "f5c23695b58005dc5c4ae96f28c57732bb78cb5a35a41e0ae0c9b9f0be1de615", "bytes": 46927},
+    {"source": "cmd/pomar/image.go", "snapshot": "pomar-source/image.go.txt", "git_blob": "c83aaa35d87243933782151424d29e8f4e3fcf4e", "sha256": "1a806efdf85f33c5317514d5ff3befe815cf524b65887faeb35d50fa7e59b26f", "bytes": 6252}
+  ],
+  "findings": [
+    {"source": "internal/venue/venue.go:332", "finding": "Fill uses ceiling100*(Blocks-Bfree)/((Blocks-Bfree)+Bavail); zero denominator/statfs failure errors. CheckHeavy at415 refuses integer pct>85;85 allowed,86 refused. This does not reserve projected job demand."},
+    {"source": "internal/venue/venue.go:362", "finding": "Space uses caller-available blocks and treats container identity that cannot be resolved as shared. Sibling APFS volumes do not create additive headroom."},
+    {"source": "internal/capacity/capacity.go:86", "finding": "Claim adds10GiB to DiskPeakBytes; memory adds VM overhead. All live claims are retained in full."},
+    {"source": "internal/capacity/allocation.go:82", "finding": "Shared=true limits available disk by floor(total*85/100)-Used minus live full claims, plus ordinary available-disk/CPU/memory/class constraints. Equality passes. Shared=false omits the85% allowance while retaining other applicable constraints."},
+    {"source": "internal/manager/manager.go:720", "finding": "Manager admit calls capacity.Admit with nonterminal claim classes under its owner lock; Capacity calls the same Evaluate accounting. It is provider scope, not installed Runtime-global admission."},
+    {"source": "cmd/pomar/image.go:72", "finding": "The step=check branch returns before CheckHeavy. CheckHeavy at89 applies to image load/staging. The owner's earlier image-build wording is not the verb implemented by this file."}
+  ],
+  "limits": "Source facts only. No proof of current binary installation, current mounts, measured host capacity, reservation, global floor activation, safe provider execution or test qualification. The frozen8d7 support head and its pending exact qualification are unchanged."
+}

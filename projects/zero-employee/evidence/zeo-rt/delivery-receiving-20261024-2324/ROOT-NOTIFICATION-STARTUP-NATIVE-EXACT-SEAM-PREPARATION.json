@@ -1,0 +1,69 @@
+{
+  "at": "2026-10-24T23:30:04.258810+00:00",
+  "sow": "Runtime715rev37 proposed finite additional startup/native-observer slice",
+  "status": "SOURCE_PREIMAGE_AND_HUNK_PREPARATION_ONLY_NOT_ISSUED_NOT_IMPLEMENTED",
+  "base": "1dbf161b991d45a5bbb0c8daa2dc2b6c2df93369",
+  "current_preimages": [
+    {
+      "path": "internal/service/coordinator.go",
+      "bytes": 73570,
+      "sha256": "2ddd9cefdbfa39a6ac772ccb14e102b947056a3968479ba4c1a26a6ed0e5ccd7",
+      "blob": "d06065f4273984df5bd37a196f709a41e980336d"
+    },
+    {
+      "path": "internal/service/seat_socket.go",
+      "bytes": 3814,
+      "sha256": "93ac0684a58d8635e03ac1ee09ced9a417bba0319ab2122a64ffe0c2e302cc0c",
+      "blob": "0b57b1ab296cc3d864a15362586b809c1952f789"
+    },
+    {
+      "path": "internal/service/seat_caller.go",
+      "bytes": 4756,
+      "sha256": "e364118a137f3aba832c32fe3243b5bda03a06635a13c62b1adcdfe70c490081",
+      "blob": "95447d222c4e8ad7d93077666ca56e399b6039f7"
+    },
+    {
+      "path": "internal/service/seat_caller_test.go",
+      "bytes": 8355,
+      "sha256": "3953436038d73aea2c4692881ea3e69e86f60c6ff9e5d4976a06f67d56e1e673",
+      "blob": "9b2918e7afe24fd5db5528293d0292621b4e0e0b"
+    },
+    {
+      "path": "internal/processidentity/identity_darwin.go",
+      "bytes": 2475,
+      "sha256": "b89cbd4b78b1312ad5c9d60cc9e2e3b0f3815452b2ba1b5e64f7433e0d50c92a",
+      "blob": "013c45a956049c15540e690f8bc8fcc512c80b2d"
+    },
+    {
+      "path": "internal/processidentity/identity.go",
+      "bytes": 1607,
+      "sha256": "4d3df29414db82b515032180dda10acc404be9bd460861d31a653ed169c5e554",
+      "blob": "d9cd1d3073d679c82493a9e24140f65509d684c5"
+    }
+  ],
+  "covered_now": [
+    "Root NEW internal/lifecycle/seat_caller.go and _test.go",
+    "Root existing internal/service/seat_caller.go and _test.go bounded C2",
+    "Agenda sole API4 and B8 remain unchanged"
+  ],
+  "gap_evidence": [
+    "SeatSocket.notificationPeerObserver is unexported Go-only and nil, copied at NewSeatServer.",
+    "Coordinator.Run has c.seatAPI=NewSeatServer(*c.Seat,c.handle) near329; existing scope only adjacent notification method switch, not this startup block or Coordinator configuration struct.",
+    "Existing processidentity.Peer calls Observe; Darwin Observe uses KERN_PROCARGS2 and explicitly cannot guarantee executable access across users. PeerUID only authenticates pid/uid, insufficient complete D3.",
+    "Current withCurrentSeatCaller(ctx,nil,...) remains unavailable; a Go fixture must not become production binding."
+  ],
+  "minimal_hunk_request": {
+    "existing_coordinator": "Only owner-supplied notification ports field(s) in Coordinator struct and SeatSocket construction block BEFORE Listen/Serve, plus corresponding teardown/error-return fencing. No change to existing Agenda notification dispatch/B8 hunks. Refresh exact current post-P2 branch preimage before issuance.",
+    "native_producer_candidates": [
+      "NEW internal/service/notification_peer_darwin.go",
+      "NEW internal/service/notification_peer_other.go",
+      "NEW internal/service/notification_peer_test.go"
+    ],
+    "native_contract": "Root sole code author; use socket-bound Darwin peer token/incarnation and kernel birth/executable/parent observations without argv/environment disclosure. Capture before frame and revalidate snapshot after; unknown/mismatch/unsupported/cross-UID refusal default unavailable. Actual OS support/cross-user qualification required; names are a finite proposal, no claimed implementation or existing API.",
+    "existing_tests": "Need issuer select exact bounded current coordinator startup-test path/preimage, not arbitrary test wildcard; extra cgo/header/helper path only after demonstrated implementation need.",
+    "source_order": "Root94 commit already met. Never wait for a second broad source-start permission for covered lifecycle/C source. Additional disjoint coordinator/native paths need actual finite coverage/exclusive handoff."
+  },
+  "binding_channel_limit": "No fabricated root key/channel/current binding from source; Architect actual custody/channel/lifetime selection and Connect three-model/additive implementation remain separate.",
+  "retention": "Agenda proceeds already-covered pure day25/compaction transitions/tests. No adopted owner-disposition invocation or credential exists; do not add to Controlling three methods. Root maintenance hookup requires its own actual selected owner interface/hunk, pilot remains held.",
+  "effects": "No source changes, compiler/native/socket tests, credential or service actions; no claim complete reminder."
+}
