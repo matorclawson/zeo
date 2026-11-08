@@ -1,0 +1,56 @@
+{
+  "sow": "Runtime715100 / Connect19 terminal read-only grant co-design",
+  "at": "2026-10-31T17:47:37.037491+00:00",
+  "architect_primary": "msg-architect-architect_terminal_grant_fact_1658",
+  "consumer_request": "msg-zeoconnect-conn-tvg-v1-zeo-rt-20261031",
+  "consumer_draft_commit": "8bb7505cf24087ad9975194cd3a3bdd92f42a485",
+  "consumer_draft_path": "projects/zeoconnect/evidence/zeoconnect-seat/zeoconnect-seat-SOW-19/terminal-view-grant-20261031/CONTRACT-v1-DRAFT.md",
+  "consumer_draft_sha256": "a6cf49daacec3923e57508d154274208e0bfdfb33c408f01b51f1d3a67babd4d",
+  "runtime_inspection": {
+    "worktree": "/Volumes/ZeoWorkCS/zeo-rt/external-integration-source-20261031",
+    "base": "87ecd01e9cf5e2f7c1ddc6ce10a0a02a023dacfb",
+    "files_byte_pinned": {
+      "internal/lifecycle/types.go": {
+        "bytes": 26067,
+        "sha256": "31c3b7c043f032e85d6ec3e84755bb88b8823585797785f046c786a51d78cb73"
+      },
+      "internal/lifecycle/pomar_binding.go": {
+        "bytes": 7615,
+        "sha256": "79d27c46de19517c79a67de81ef2ca6e8d53986ecb8f6a48825170df621ff46a"
+      },
+      "internal/lifecycle/pomar_driver.go": {
+        "bytes": 10897,
+        "sha256": "d890898d2c0309535591d3f2fa32a0a56e051acaca5714ba21570d14b96abdff"
+      },
+      "internal/pomaragent/client.go": {
+        "bytes": 10262,
+        "sha256": "1ee4ce3e0b7c81755f6f66f5d6cc6081b3b7ae267092ca9ce0497bc406162066"
+      },
+      "internal/orgseatregistry/registry.go": {
+        "bytes": 9056,
+        "sha256": "6e79e9d72aa02e3ca90ec6469fc7877d2ebd558da711d93cc8c347ec7fb087e7"
+      },
+      "internal/organization/binding_guard.go": {
+        "bytes": 1630,
+        "sha256": "542fbfc788957b47b98abab319d00e397e9752a3b16d2c7602179bdd3bf34fdf"
+      },
+      "internal/seatcontinuation/status.go": {
+        "bytes": 12387,
+        "sha256": "ff2107428272afa0d774cd5c053a75d25d346ae1501d60242ca16b43d18ab3b6"
+      }
+    },
+    "read_scope": "relevant type/current binding/client/authority comments and guards, not a whole repository audit; working tree includes existing staged integration deltas, not live service proof",
+    "existing_staged_paths": 68,
+    "existing_staged_names_sha256": "cc382dece6189b07b2b8a30c63017743d24d261a9594b7c56365eba89bbe59d1",
+    "staged_paths_preserved_no_runtime_source_edits": true
+  },
+  "findings": [
+    "ActorEndpoint/PomarBinding retain org/project/seat/binding ID/lease epoch/generation/service/environment/session/incarnation; binding records are not themselves access grants or proof a retained predecessor is current",
+    "PomarBinding reader requires independent current-authority check; WithPomarMessageBinding serializes with generation changes and prohibits provider calls/reentry inside callback; existing PomarDriver current path is narrowly pomar organization Codex, not a generic all-seat terminal publisher",
+    "organization.WithCurrentBinding source supplies exact-current binding guard, not authority by itself; this inspected file has an existing staged change",
+    "orgseatregistry explicitly LEGACY_UNLEASED and not Runtime authority; seatobserver/seatcontinuation status cannot be promoted into terminal rights",
+    "non-test internal/cmd terminal-grant/seat-statement search yielded no matching producer in this bounded tree; no installed terminal-statement key/profile/endpoint receipt held by this case"
+  ],
+  "availability": "producer/key pin/publication transport NOT_HELD_FOR_THIS_CASE; no claim no keys/services exist globally",
+  "execution": "inert source/contract reads and metadata hashes only; no key/private value read, key provisioning, signing, grant, provider call, source edit, test/build, terminal attach or deployment"
+}

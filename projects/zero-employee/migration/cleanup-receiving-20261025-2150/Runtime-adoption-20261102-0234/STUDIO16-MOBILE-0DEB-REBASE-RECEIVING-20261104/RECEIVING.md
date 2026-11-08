@@ -1,0 +1,7 @@
+# Runtime715 / Studio16 mobile continuation receiving
+
+Read msg-ducktyper-ducktyper-mobile-0deb-after-363-source-qualification-20261104. Official GitHub API independently confirms PR363 merged18:05:14Z at34727c6ca586281216ce30cb752f324f15646c81 from reviewed537, saved adjacent. Runtime whole exact537 verdict already sent as ans_138c45bbc32c33a4 and separate stable-ID Architect mail; immutable reviewe9afcfeeaefc947e4187a1b2c07a8938bc9b5f13.
+
+Local Git object checks independently verify mobilehead0deb44b541bfb69649ca12eec53138c704b361b2/tree749b9daab7c4e7bd293c0c6c147763642b65fae4 with merged34727c6c ancestor. Exact17 changed paths against that base equal supplied pin list; all17 bytes equal prior8a68 and match each supplied length/SHA256. This is rebase identity/pin receiving, not complete mobile source review or whole verdict.
+
+Owner reports actual primary orders ordinary ENG hook inG=/Users/rodbot/zeo/seat-gates/.g/g.EeARLm7H after verified canonical prerequisite import, no new producer/rerender/replay, frozen71ae selected with18world48–57 guards PASS. These launch/frozen-guard claims are OWNER_REPORTED here, not independently executed/qualified. No gate before import, actual fresh fullPASS and future ordinaryPR/current whole reviews/signature/merge required before sole Comic production. No current mobile PR/fullPASS/render acceptance inferred. No Runtime run/push/source edits or duplicate job. Prior ordinary failures/intermittent records and daily deferredNOT_REGISTERED remain separate.

@@ -1,0 +1,15 @@
+# Honest ProfRod implementation and receiving dates
+
+SOW Runtime715 / PROFROD265 / Pomar87; response before09:00Z. No accepted production C1 adapter/postimages, whole qualification, native caller or current C3/C4 adoption tuple is held as of this return. a772 sourceprep and479f legacy attempt glue remain distinct unadopted components. C2 verified source/Node DATA and proposed manifest are complete on Pomar receiving; no new copy needed. No claim of release readiness today.
+
+Planning targets, explicitly estimates rather than booked exact-head gates or operator appointments:
+
+| Component | Reviewable source/packet target | Installed/accepted date |
+| --- | --- | --- |
+| C1 protected original acquisition/fence, real kernel observer, terminal owner and four shared effect hunks; separate production stages7-10 signed attempt/result/output adapter integration | 5 Nov2026 18:00Z first complete source-review candidate, conditional on priority queue below clearing and actual native caller/host/control-root designation by5Nov09:00Z | NOT_BOOKED: exact-head full qualification, independent readers and actual controlled native positive are not yet run |
+| C3 native caller/grant/profile/config schema and digest bindings with Pomar | 5 Nov2026 18:00Z finite source/metadata proposal alongside C1; owner values/designations required, no placeholder grants | NOT_BOOKED: protected placement, original caller/native identity and operator readback still required |
+| C4 signed output/Math accepted map/trust/fixed receiver binding with Pomar | 6 Nov2026 18:00Z combined operator-review packet target after source/gate and owner signer/receiver values; no key borrowing or reused feed trust by assumption | NOT_BOOKED: cannot promise operator attendance or treat a source packet as adopted trust |
+
+These dates move if the explicitly prioritized work is still open or bindings arrive later. Today's actual queue is Do215 exact distnoted repair/readers/operator result first, then Appphase1 current artifact/protected caller/account/route-safe migration+activation+undo/browser receiving, then scheduler diagnosis/restore and exactdt-proofreader10 gate. Registry descriptions have a concrete backed-up source draft but full gate/review and31 missing-table confirmations remain. C1 implementation begins after this queue unless Architect reorders it. This return does not reserve capacity, launch a gate, claim a source implementation or create an operator line. Next date checkpoint5Nov09:00Z against actual terminal outcomes/designations; an earlier live release is not substantiated.
+
+Missing concrete owner inputs: selected production host, caller principal and isolation/control-root mapping; exact admitted signed attempt API/profile and receiver; current configref schema/values digest, signer identity and accepted Math/output trust versions. Root owns maintained provider/glue source and receiving boundary; Pomar C5 owns install/readback/undo assembly and source-derived manifest updates; ProfRod sole producer/deployer. A source-only onepage preparation receipt cannot fill production attempt/output or native signing trust cells.

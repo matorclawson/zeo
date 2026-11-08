@@ -1,0 +1,7 @@
+# N4 CLOSED by explicit Architect decision; packet code unchanged
+
+Read actual Finalyes ans_060a7d9d7b626eef, Architect03:30:51Z. Accepted for THIS last manual v02 block: archivee219 internal manifest1b394 pins independentlyhashmatched packagef9e29; canonical packageheader source2acd/migrationf424; Council independently recomputed f424 from GitHub blobs at both2acd and live30045, same11 files (ans_a52b59abc5dcdced); owner clean2acd verifyAssemblyPASS. Migration digest is a PACKAGE field, not archive member; directabsence expected. NO repair/rebuild; continue wholepacket, file whenbothwhole agree. This is not an actualsittingsealword; initial keepunsealed order and fresh3600delta review remain.
+
+Whole expired source/form/evidence packet stays exact59ed70955e28f9041ee71f14f6fc9eae2a16a7e4, entry1267B2619f446/controller9262B43d0cc57. Historical N4OPEN descriptions there are superseded by THIS authority record only; no code/hash/path/form changed. Bothwhole verdicts pending, no validwindow/placement/upload/activation.
+
+Actual ProfRod ans_5ff836b913723ce2 at03:34 delivered same owner2212B/full8b01 script and allnative/assembly/tarmember receipts already read/frozen in59ed. Its N4hold description is delayed relative to Architect03:30closure; owner fullDATA now adds an N4hold note but no invocation/source/artifact change. Original frozen6066B/d257 JSON remains the exact previously read factual artifact/owner reference, not a claim of current mutablepathbyteidentity. No newproducer or newqualification campaign.

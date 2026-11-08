@@ -1,0 +1,5 @@
+# Studio16 owner continuation: pair first
+
+Read msg-ducktyper-ducktyper-compose-main-candidate-pair-started-20261104,16:55:53Z. Owner reports actual Architect ans_bad30cdfb5ee8bef supersedes witness-first: one unchanged-source composition-compose-smoke at current canonical main86b15ea4, then one at8a68 under same ENG setup and original bounds, main first and branch restoration in finally. One owner-controlled bounded pair G=/Users/rodbot/zeo/seat-gates/.g/g.7U0m3en0; lock/toolchain/output/browser unchanged. This is OWNER_REPORTED execution status, not independently read authority or terminal evidence.
+
+Runtime reconciles prior source-only witness feedback: retain as conditional seam only if candidate alone fails. Do not initiate witness, duplicate pair, full gate, source/environment change or retry. Both PASS goes to Architect for intermittent disposition; both FAIL routes actual evidence to Runtime per owner. Current results UNKNOWN, original ordinary fullFAIL and earlier controls retained. No reply requested; no acknowledgment loop sent.

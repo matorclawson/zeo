@@ -1,0 +1,30 @@
+{
+  "sow": "Runtime715 inherited service automatic/corrupt completion failure SAME case",
+  "base": "b08f80071dc545361106a560ac88ff9294941432",
+  "tree": "44a93a62a67649673e5a12caffad0bed40b111b1",
+  "state": "PRE_EDIT_REVIEW_REQUIRED_NO_CODE_CHANGED",
+  "authority": "Architect ans_63ee813b36f1dfc8 requires cause+smallestfix read by zeoreviewer BEFORE code",
+  "evidence": {
+    "original": "service-auto-b08-profile01",
+    "test": "PASS84.23s after7 retained5s deadline passes; one profile only, not a failed-run profile",
+    "cpu": "27.12s samples over84.35s; rulingCompletionProof5.19s cumulative; withLaneIndex6.40s cumulative",
+    "trace": "rulingCompletionProof syscall delay21.40s aggregate; ReadHistoricalRequest8.10s, ReadAnswer13.30s in proof; decodeRulingIntent5.69s aggregate syscall,5.65s through prepareRulingRecords/withLaneIndex. These are aggregate across attempts, not exclusive elapsed stages or proof of all flake causality."
+  },
+  "cause": "Static exact b08: decodeRulingIntent calls deterministic prepareRulingRecords at immutable intent.OldHead. Preparation independently builds identical fully validated lane index in scanLane, own request lookup, latestSOW. This is repeated per ReadAnswer and repeated fresh completion guard, under retained5s production context. Profile confirms nontrivial repeated index CPU/syscall cost on this call path. Narrow causal hypothesis is avoidable duplicate work contributes to exhausting per-pass budget; pass profile alone does not prove every failure or guarantee improvement.",
+  "smallest_fix": {
+    "existing": {
+      "internal/workledger/ruling_intent.go": "fce4ab377ed1f2eb673bc606b5025e663027e538dee178dbe8d6144ba8db6070",
+      "internal/workledger/ruling_intent_test.go": "b931a1cdff6616eb40de7665f9b871fac5bc45e072adf4b22d97c1d550583cea"
+    },
+    "new": [
+      ".release/ruling-intent-snapshot-validation.md"
+    ],
+    "hunk": "Only prepareRulingRecords in ruling_intent.go: after identical payload/scope/head checks, invoke ONE existing withLaneIndex(ctx,head,scope,...), retaining its complete current validation. Within callback perform existing tip by maxSeq and duplicate op lookup; same missing tip/duplicate/sequence overflow/time checks; transaction reuse count; exact request by digest using ReadSOWRecord; latest rev>0 SOW by seq using ReadSOWRecord. Use same s.object immutable head and same ReadRecord for generic tip/duplicate. Preserve SQL no-row/error behavior and refusal categories. Return copied validated tip/request/previous to unchanged nextCommittedRulingNumber/prepareRulingClosure/Build record code. Do not change scanLane/latestSOW public/internal helpers used elsewhere. No new public interface or authorization cache.",
+    "preserve": "No service/origin readers or decodeRulingIntent validation removal. Current request and answer remain separate independent reads; fresh guard invokes full proof again with fresh head. All lock ordering, private intent/receipt canonical bytes, transaction/history/reference closure, hidden-corruption refusal, endpoint/expiry/freshness and context deadlines retained. No index reused across method calls, heads, scope, guard or deadline. No test-only early return."
+  },
+  "tests": {
+    "existing": "Retain deterministic preparation/intent tampering tests, ruling append/history/closure and answer-origin tests; full race and verify-publish before ready PR. Same automatic+corrupt ordinary tests after repair source reviews; no timing changes.",
+    "new": "Behavior regressions in existing ruling_intent_test.go: deterministic expected answer+closure bytes with a mixed message-event lane and latest SOW older than tip; transaction-operation reuse, missing request, hidden malformed predecessor or malformed closure still refused; expired context no prepared records or writes. Verify git head/status and private outputs unchanged on refusal. Avoid brittle timing assertions or tests merely counting implementation calls."
+  },
+  "sequence": "Request independent pre-edit source/cause/design review now. If agreed, implement only3 paths on clean b08 main cause branch; finite affected tests + exact source independent review; preserve existing original failures and no full pair retry until main disposition. No real fetch, settlement, install or deadline change."
+}
