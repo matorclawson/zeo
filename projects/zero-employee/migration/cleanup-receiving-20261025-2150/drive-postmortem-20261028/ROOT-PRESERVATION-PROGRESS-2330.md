@@ -1,0 +1,13 @@
+# Root own preservation progress for 23:30Z checkpoint
+
+sow: Runtime715rev72 / Architect own-preservation2207. Seat zeo-rt/OpenAI Codex01a0ffc3-1300-7a00-b419-3ce1c331b012. Evidence cutoff 2026-10-28T23:24:53Z. Deadline29Oct06:00Z remains incomplete; this is the requested progress checkpoint, not a new ONE preservation receipt or erase authorization.
+
+Known prior preservation retained: two Git bundles with empty-bare restore/fsck/all-ref proof, three App files and27rt734 top-level metadata files. New bounded passes preserved342 top-level regular source/doc files1836189B and16958 nested regular files135398971B, each stable-source/independent-copy SHA/length verified, zero copy errors. These are copy-entry counts, not claimed deduplicated unique content or full directory closure. Destination private0600/0700 on CS still shares old02 hardware and is not independent recovery.
+
+All1359 top-level metadata rows remain recorded. A gentle current single-entry scan of735 already registered top-level directories found 8 stably empty directories. Their exact owner/group/mode/mtime metadata is captured as REBUILDABLE_EMPTY_DIRECTORY_METADATA_ONLY, with no payload bytes. This does not prove no open descriptors or release service/actor exclusions. No other rebuildable/disposable inference from names or cached remote refs.
+
+Bounded eligible-file preservation pass is terminal;9451 observed regular entries were held, and nonregular/dependency/Git/cache/config/fixture/mixed scopes remain outside complete preservation. Empty-directory metadata classification does not close those unknowns. A finite prefix of the ALREADY RUNNING Git audit yielded 214 Root-scope repository observations; exact head/dirty/cache-coverage states are in the sibling JSON. Cached-ref coverage is not a remote backup or proof that dirty/untracked files are reproducible. No extra recursive volume walk, source mutation, reset, wipe or broad config/key copy occurred.
+
+Actual23:23:19 processes26443 inventory and82234 Git audit remain nice19 and running. Git audit then5506500 directories/7219repositories/24errors, incomplete. They were retained, not restarted. Next classify held JSON/log/archive/fixture/Git/custody scopes using these finite inventories, preserve actual only copies with hashes in approved private custody, and resolve exact config/key custody separately; no authorisation to call unreviewed material disposable. Runtime owns this gap; scan progress is not wipe clearance.
+
+Continuation: existing metadata scans actually running at cutoff; no new copy job or timed wake registered. No all-preserved/independent-recovery/unmount/erase GO. Record exact held gaps for29Oct06:00Z disposition rather than silently meeting the deadline with unverified labels.

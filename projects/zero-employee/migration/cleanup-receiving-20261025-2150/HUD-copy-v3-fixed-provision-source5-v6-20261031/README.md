@@ -1,0 +1,5 @@
+sow Runtime715 / Studio01 / HUD01 SAME source5.
+
+Source-only v6 separately bounds dedicated cache growth in the same shared live/terminal measurement. Baseline is measured before bridge spawn; callback still requires dedicated empty private cache under lock. Each measurement records baseline/current/growth and enforces max(0,current-baseline)<=4GiB, even after immediate exit and before/after raw hashing, in addition to combined8GiB/raw16MiB limits. Unknown measurements remain terminal failures with partial effects retained. The terminal5GiBcache+2GiBtarget case can no longer pass the declared source predicates just because combined usage is below8GiB.
+
+Entry/preparation/bridge unchanged from v5; phase and derived profile/absentv6G only. Previous helper lexical-scope/FIFO/retain repairs preserved, no wholecaller qualification inferred. Fullpins/diff supplied for designated exactsource review; actual admitted cacheterminal-overshoot/measurementfailure/positive and other fault/lifecycle controls remain required. No parser/import/tests/nativeDATA/job/provision or activation performed; disabled/nullrefs remain.

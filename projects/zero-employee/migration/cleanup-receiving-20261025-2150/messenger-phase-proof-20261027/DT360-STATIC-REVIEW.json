@@ -1,0 +1,61 @@
+{
+  "sow": "zeo-rt-SOW-715 rev60 / DT01rev36 receiving",
+  "cutoff": "2026-10-27T10:05:32.439491+00:00",
+  "scope": "static source review, no import/test/job/mutation by Root",
+  "current_pins": {
+    "gate-bounded.py": {
+      "bytes": 10511,
+      "sha256": "ef716027b1a12c6cbff323e24867f2c499fd32881d9b9deb738611ced50bf0bf"
+    },
+    "gate-watchdog.py": {
+      "bytes": 1965,
+      "sha256": "408f2648d1c66de7094278273dd30fb1a49943f477b2383e7d6d27f7f80195bc"
+    },
+    "owner_lifeline.py": {
+      "bytes": 5784,
+      "sha256": "b7978425ed8c27c402b12fcf02dba224444a490b53d19883dc888d19efa52978"
+    },
+    "inner-custody.py": {
+      "bytes": 5579,
+      "sha256": "2587ada2131179f6d0b0be07cbe0c19560a8e7819513a99fa595c21df60de559"
+    },
+    "launch-once.py": {
+      "bytes": 4313,
+      "sha256": "823a98f8ef4449061790c92c8a522a2f5a19d9b2a9a1672e8338da965c27b946"
+    },
+    "gate-driver.py": {
+      "bytes": 5184,
+      "sha256": "dfe740ea319e2113ceba73cd29e49582bece4ab3f96dc9298a47a1abc319dfa7"
+    }
+  },
+  "disposition": "CHANGES_REQUIRED for current successor; old packet pins not accepted by transfer",
+  "acknowledged_fixes": [
+    "outer and child timers armed before later setup",
+    "BoundedCustody.raw override now times communicate",
+    "cleanup phase ends capped at E-25/E-20",
+    "nonce/birth/current-parent lifeline and complete-marker watchdog handshake"
+  ],
+  "findings": [
+    {
+      "id": "DT360-RSS-COMPLETE",
+      "source": "inner-custody.py scan",
+      "finding": "rss.get(live owned pid,0) treats missing live resource scalar as zero; inner sum excludes outside launcher/watchdog/outer guards",
+      "acceptance": "Complete current live identity/resource sample for actual1GiB whole-original envelope, unknown/refusal on missing; explicit owner/issuer partition if intended outside scope"
+    },
+    {
+      "id": "DT360-DRAIN-RESERVE",
+      "source": "gate-watchdog.py deadline path",
+      "finding": "Last-resort birth-scoped kill pass beginsE-1, own default SIGALRM terminates atE even mid-list or before evidence/reap; monitor termination is not workload drain",
+      "acceptance": "Begin bounded complete scoped drain within existing stop330/grace10/reserve20, preserve UNKNOWN on incomplete coverage; no new timer budget or positive qualification from monitor death"
+    },
+    {
+      "id": "DT360-LEADER-REAP",
+      "source": "gate-bounded.py child.poll + stop_group / owner_lifeline.safe_group_signal",
+      "finding": "poll may reap leader before later group signal requires current leader token; stale numeric group never repairs that loss",
+      "acceptance": "Retain reserved leader until discovery eligibility released, or drain positively tracked/current individual owned identities under supported custody; no group history fallback"
+    }
+  ],
+  "refusal_proof": "NOT_RUN by Root; source scenarios only",
+  "reply_ref": "ans_f3e7a90e2a4b1cf9",
+  "owner": "DT sole operational wrapper implementer; Root bounded receiving only"
+}
