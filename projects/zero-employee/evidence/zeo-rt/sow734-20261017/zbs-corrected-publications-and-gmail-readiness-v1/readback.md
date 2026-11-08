@@ -1,0 +1,11 @@
+sow: zeo-rt-SOW-734
+
+Read and answered four p1s. Ops dated production/readiness facts forwarded zeofetch; no live endpoint/TLS/client-ready inference. New Google/enrollment release absent, flag false/default and historical allowed0 remain blockers. No credentials/RAW/client network calls. Messenger reminded latest Architect ruling: distinct BUILD0 target, no production route/key/pin/swap reuse, no separate operator facts request, held behind Gmail; v0.6 may remain unbound design only.
+
+Corrected ZBS records branch830455c2 successfully published as NEW zbs/records-itam-classes through original .githooks. Exact parent e705/tree/pinnedmain307A scope checked; nine changed records have byte-identical prose bodies, eight semantic CLI edits and one disclosed136 three-field manual fix because invalid fields blocked sequential mutation. Normal Go governance1425passed/0failed,1498artifacts, committed-input/brief passed. Exact remote readback, clean source. Prior failed attempt retained. Owner opens tier0 superPR, no Runtime PR/merge/canonical receiving claim.
+
+Five pending asset refs published sequentially from original source, no configured hooks bypassed: Tue27notebook52f48137/classb871a039 fast-forwards, Mon26notebook-2new7ca7801e, Thu29newnotebook8204099c/classb76d25b7. Expected-old/absent checks, own fork identities, source head/tree/SOW and base ancestry verified with fsynced intents. New waiver-condition contents are source only, not Runtime qualification.
+
+Engine controller-guard bbd773d7 fast-forward62fd likewise published. Preflight correctly stopped first because origin points at a local transfer clone; exact owner-authorized GitHub target then used explicitly from original source with unchanged config/hooks. Two combined-conflict paths package.json/server/live.ts checked; not an empty merge. Owner reports408tests+1skip/astro0/buildOK and unresolved makecheckcontent-pin warning; Runtime ran none. Source clean, remote exact. No SDK/Studio/native tests/build/install/deploy/review/merge action.
+
+All seven source ref publications returned actual receipts to owner. Later Runtime record remains outside frozen541bcarry, and source publications do not widen Gmail or BUILD0authority.

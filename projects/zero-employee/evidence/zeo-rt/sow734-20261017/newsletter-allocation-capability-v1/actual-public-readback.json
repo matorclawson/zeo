@@ -1,0 +1,55 @@
+{
+  "sow": "zeo-rt-SOW-734",
+  "observed_at": "2026-10-18T00:09:38.061297+00:00",
+  "request": "ans_8310f39a90eb1b5f",
+  "observations": [
+    {
+      "argv": [
+        "/usr/bin/id"
+      ],
+      "exit": 0,
+      "stdout": "uid=501(rodbot) gid=20(staff) groups=20(staff),452(zeo-seats),12(everyone),61(localaccounts),79(_appserverusr),81(_appserveradm),101(com.apple.access_ssh-disabled),702(com.apple.sharepoint.group.2),100(_lpoperator),701(com.apple.sharepoint.group.1)\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/usr/bin/dscl",
+        ".",
+        "-read",
+        "/Users/_zs-newsroom",
+        "UniqueID",
+        "PrimaryGroupID",
+        "NFSHomeDirectory"
+      ],
+      "exit": 56,
+      "stdout": "",
+      "stderr": "<dscl_cmd> DS Error: -14136 (eDSRecordNotFound)\n"
+    },
+    {
+      "argv": [
+        "/usr/bin/dscl",
+        ".",
+        "-read",
+        "/Groups/_zs-newsroom",
+        "PrimaryGroupID"
+      ],
+      "exit": 56,
+      "stdout": "",
+      "stderr": "<dscl_cmd> DS Error: -14136 (eDSRecordNotFound)\n"
+    },
+    {
+      "argv": [
+        "/usr/bin/sudo",
+        "-n",
+        "-l"
+      ],
+      "exit": 0,
+      "stdout": "Matching Defaults entries for rodbot on Mac-mini:\n    env_reset, env_keep+=BLOCKSIZE, env_keep+=\"COLORFGBG COLORTERM\", env_keep+=__CF_USER_TEXT_ENCODING, env_keep+=\"CHARSET LANG LANGUAGE LC_ALL LC_COLLATE LC_CTYPE\", env_keep+=\"LC_MESSAGES LC_MONETARY LC_NUMERIC LC_TIME\", env_keep+=\"LINES COLUMNS\", env_keep+=LSCOLORS, env_keep+=SSH_AUTH_SOCK, env_keep+=TZ, env_keep+=\"DISPLAY XAUTHORIZATION XAUTHORITY\", env_keep+=\"EDITOR VISUAL\", env_keep+=\"HOME MAIL\", lecture_file=/etc/sudo_lecture, !log_allowed, secure_path=/usr/bin\\:/bin\\:/usr/sbin\\:/sbin\n\nUser rodbot may run the following commands on Mac-mini:\n    (root : wheel) NOSETENV: NOPASSWD: /opt/colima/bin/socket_vmnet --vmnet-mode shared --socket-group staff --vmnet-gateway 192.168.106.1 --vmnet-dhcp-end 192.168.106.254 *\n    (root : wheel) NOSETENV: NOPASSWD: /opt/colima/bin/socket_vmnet --vmnet-mode bridged --socket-group staff *\n    (root : wheel) NOSETENV: NOPASSWD: /usr/bin/pkill -F /opt/colima/run/*.pid\n    (root : wheel) NOSETENV: NOPASSWD: /usr/bin/pkill -0 -F /opt/colima/run/*.pid\n    (root : wheel) NOSETENV: NOPASSWD: /sbin/route add -net 192.168.100.0/24 *\n    (root : wheel) NOSETENV: NOPASSWD: /sbin/route delete -net 192.168.100.0/24\n",
+      "stderr": ""
+    }
+  ],
+  "allocated_gid": null,
+  "registration_written": false,
+  "required_actor": "Mac-mini root administrator; current UID501 has no dscl/user/group sudo route",
+  "no_protected_payload_read": true
+}

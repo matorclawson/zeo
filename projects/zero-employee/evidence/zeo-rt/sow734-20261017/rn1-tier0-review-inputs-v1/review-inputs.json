@@ -1,0 +1,108 @@
+{
+  "sow": "zeo-rt-SOW-734",
+  "state": "TIER0_INPUTS_FOR_COUNCIL_CONFIRMATION_NOT_SOURCE_APPROVAL",
+  "source": "8addbd094cdeb734c6204b556b07f9779aab6049",
+  "tree": "e31db9f16562fab35cb6635af2192cc40b07bea9",
+  "selection_authority": "ans_00782c2cb2d25ae7",
+  "messenger_argv_owner_answer": "msg-zeomessenger-zmsg-writer-argv-20261017",
+  "messenger_source": "af30df26b2253b21dc8bbf23585b1000074a3e77",
+  "runtime_argv": [
+    "ZEO relay message-inbox --root ROOT --managed-relay-root ROOT --instance SEAT [--all] --json",
+    "ZEO relay message-post --root ROOT --managed-relay-root ROOT --from ME --to RECIPIENTS --message-id ID --body BODY",
+    "ZEO relay message-ack --root ROOT --managed-relay-root ROOT --message ID --instance ME --generation N",
+    "ZEO relay message-answer --root ROOT --managed-relay-root ROOT --message ID --instance ME --generation N --operation-id op-ID-ME --body BODY"
+  ],
+  "messenger_callsites": {
+    "bin/zmsg:249": "sole writer dispatcher",
+    "bin/zmsg:500,853,864,1009,1018": "inbox family",
+    "bin/zmsg:972": "post",
+    "bin/zmsg:1035,1045,1058,1087,1104": "ack",
+    "bin/zmsg:1105": "answer",
+    "cmd/zmsgd/main.go:257": "bash zmsg VERB ARGS, no direct writer execution"
+  },
+  "register": "protected-principal setup outside product; included as separate conformance path, not exhaustive operator setup approval",
+  "store_format_item_e": "Direct bin/zmsg/bin/zmsg-manifest readers of instances/posts/messages, JSON fields, lock directories and principal.lock require own format review. Layout-count equality alone insufficient; no actual compatibility claim before native evidence.",
+  "tierA": {
+    "entry_chain": [
+      "cmd/zeo/main.go:run calls migratedCommand before switch",
+      "cmd/zeo/migrated.go:90 relay dispatch",
+      "cmd/zeo/relay.go:14-37 ExecuteWithOptions and injected ArchitectMessage",
+      "internal/relay/command.go:38 execution error-to-exit mapping",
+      "internal/relay/command.go:59 parseArguments",
+      "internal/relay/command.go:190-257 flags/root/managed ownership/Store construction",
+      "internal/relay/command.go:270-296 bound seat lookup and viaRuntime branch",
+      "internal/relay/command.go:325 body input",
+      "internal/relay/command.go:333 register;406 post;453 inbox;474 ack;489 answer",
+      "internal/relay/authority.go:189 LoadInstance;271 Register",
+      "internal/relay/log.go:167 Post;358 Inbox;391 Acknowledge;431 Answer, with all transitive local helpers",
+      "internal/relay/store.go:48 Root;90 pinned openDir;149 readAt;180 write;187 writeBytes fsync/rename;215 lock;246 principal/message lock order",
+      "internal/relay/schema.go:73 messagelog.Decode;75 canonical JSON;field/default/validation helpers"
+    ],
+    "conservative_line_review_files": [
+      "internal/relay/authority.go",
+      "internal/relay/command.go",
+      "internal/relay/exceptional_reconcile.go",
+      "internal/relay/log.go",
+      "internal/relay/log_history.go",
+      "internal/relay/log_supervision.go",
+      "internal/relay/message_decode.go",
+      "internal/relay/messages.go",
+      "internal/relay/project_projection.go",
+      "internal/relay/read_view.go",
+      "internal/relay/rotation_reconcile.go",
+      "internal/relay/schema.go",
+      "internal/relay/store.go"
+    ],
+    "additional_reachable_branch": [
+      "cmd/zeo/architect_message.go:21 architectMessageCall;43 callArchitectMessage",
+      "cmd/zeo/architect_target.go:13 architectTargetStore;20 architectDefaults -> operatorinteraction.Store.Update(nil)",
+      "internal/operatorinteraction/store.go:48 Store.Update and transitive storage/validation helpers; may write outside relay root",
+      "cmd/zeo/main.go:814 defaultRuntimeRoot",
+      "internal/service/api.go:250 Call Unix socket;298 readFrame;311 writeFrame plus shared framing/helpers",
+      "internal/domain/id.go:56 MustNewID and transitive randomness"
+    ],
+    "external_reachable": [
+      "github.com/rodriveracom/zeomessenger/messagelog at v0.0.0-20261009153422-34d8b2a87285; Decode from schema.go and any transitive calls",
+      "golang.org/x/sys/unix v0.47.0"
+    ],
+    "scope_limit": "Council confirms and adds reachable code; this is not a claim that enumeration is independently complete. All other closure init/side effects still TierB, reachable hits promoted."
+  },
+  "build_recipe": {
+    "go_version": "go1.27.0 exact; actual executable hash/metadata to be captured at admitted build",
+    "GOOS": "linux",
+    "GOARCH": "arm64",
+    "GOARM64": "v8.0",
+    "GOARM": "unset",
+    "CGO_ENABLED": "0",
+    "GOTOOLCHAIN": "local",
+    "GOENV": "off",
+    "GOFLAGS": "-mod=readonly",
+    "ldflags": "none; empty; no -X override",
+    "trimpath": true,
+    "buildvcs": true,
+    "package": "./cmd/zeo",
+    "argv": [
+      "go",
+      "build",
+      "-mod=readonly",
+      "-buildvcs=true",
+      "-trimpath",
+      "-o",
+      "ABS_JOB_OUTPUT/zeo-linux-arm64",
+      "./cmd/zeo"
+    ],
+    "cwd": "clean Git checkout at exact source; output outside checkout",
+    "version_from_tree": "0.13.0",
+    "module_cache": "per admitted job under WORK, exact dependency versions and go.sum verified; actual materialized cache inventory absent, must capture before/after; no candidate built",
+    "go_sum_sha256": "653ae36411ddfdff5df84c006f05d8d26ee0beb8fe81dd1ae39cafe76a4f7c71"
+  },
+  "candidate_sha256": null,
+  "native_transcript_sha256": null,
+  "council_rebuild_result": null,
+  "rn1_pin_review": null,
+  "effects": {
+    "build_or_test_or_go_list": false,
+    "store_read": false,
+    "root_service_or_vm_change": false
+  }
+}

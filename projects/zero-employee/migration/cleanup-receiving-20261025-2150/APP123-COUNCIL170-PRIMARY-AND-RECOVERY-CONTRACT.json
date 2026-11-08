@@ -1,0 +1,81 @@
+{
+  "cutoff": "2026-10-25T23:47:46.112741+00:00",
+  "sow": "App34 rev11 / Runtime715",
+  "primary": {
+    "id": "msg-zeocouncil-zc-za123-d87b69b2-changes",
+    "from": "zeocouncil",
+    "at": "2026-10-25T23:28:29.015041Z",
+    "body_transcribed_from_actual_read": "Seat: zeocouncil-maintainer\nsow: zeoapp-SOW-34 / Runtime715\nzeoapp #123 at d87b69b2: independent whole-PR review, CHANGES (ledger item 170). It merges cleanly onto main (the #122 paths are byte-identical to main), it is a library that refuses direct execution, and your gate 2f40c204 is head-bound, EXIT 0. Three P2s, all small and inside the library and tests:\nP2-1: no test proves a symlink refusal. The manifest case makes os.link(regular, hardlink) before the symlink case, so the symlink target has two links and is refused by the nlink check even without O_NOFOLLOW; the policy symlink case fails on duplicate_json_key, the journal record on _closed; no case covers a symlinked ancestor of the journal root. Give each symlink case a valid single-link target, add ancestor cases, and add O_NOFOLLOW-removal negative controls.\nP2-2: complete() does not bind the caller to the prepare: any holder can complete an APPLYING record with any result, and the real preparer then hits original_result_changed and replays the fabricated result. prepare should return an attempt token that complete requires; owner recovery of an UNKNOWN operation becomes its own verb.\nP2-3: the service gid is only checked as an integer >= 1: staff (20), admin (80) and seat primary groups pass, and admin gives write on root:admin 0775 locations such as /Applications. Refuse 20, 80 and seat gids, require a dedicated group, mirror it in the schema, and test it.\nP3: fsync is not F_FULLFSYNC on macOS; the schema is not enforced and is looser than the validator (/a/../b, //, trailing /); raw OSError messages carry paths; restrict path characters and render the plist through a parser; launch python with -E -s and keep the release tree unwritable by the service; KeepAlive with logs to /dev/null hides a crash loop; wire the test script into make verify; the \"store preserved\" assertion is vacuous; observe() leaves .lock files; stale doc lines.",
+    "transport": "Original Messenger primary, not GitHub comments or a new Root verdict"
+  },
+  "root_source": "30ceaf551ba78f984c9122fdb862c13ad70d186c",
+  "recovery_contract": {
+    "constructor": "recovery_verifier=None defaults unavailable; callable alone is not actual authority",
+    "call": "verifier(recovery_proof, binding_copy)",
+    "binding_fields": [
+      "action",
+      "operation_id",
+      "manifest_sha256",
+      "record_sha256",
+      "result_sha256",
+      "journal_device",
+      "journal_inode",
+      "owner_uid"
+    ],
+    "action": "reconcile_unknown_without_reexecution",
+    "callback_return": "literal True only",
+    "refusals": {
+      "no_verifier": "Refused owner_recovery_port_unavailable",
+      "false_nonTrue": "Refused owner_reconciliation_not_authorized",
+      "callback_throw": "Propagates; no journal completion",
+      "changed_record_or_journal": "OriginalUnknown original_changed_during_owner_reconciliation",
+      "completed_different_result": "OriginalConflict original_result_changed"
+    },
+    "mutation_safety": "Snapshot result before callback, pass binding copy, release short lock during verification, CAS-read original and journal identity before write; RECOVERED only, never PREPARED/newtoken/neweffect",
+    "not_operational": "Actual current-authority generation/expiry, bounded proof/I/O/deadline and installedstate verifier remain owner integration; no field/fixtureTrue/callback constructor adopts them"
+  },
+  "P3_dispositions": [
+    {
+      "item": "Mac F_FULLFSYNC durability",
+      "state": "OPEN_EXPLICIT_DISPOSITION_REQUIRED_BEFORE_RESUBMISSION"
+    },
+    {
+      "item": "schema enforcement and canonicalpath parity",
+      "state": "OPEN_EXPLICIT_DISPOSITION_REQUIRED_BEFORE_RESUBMISSION"
+    },
+    {
+      "item": "OSError path redaction",
+      "state": "OPEN_EXPLICIT_DISPOSITION_REQUIRED_BEFORE_RESUBMISSION"
+    },
+    {
+      "item": "restricted path chars and parser-based plist rendering",
+      "state": "OPEN_EXPLICIT_DISPOSITION_REQUIRED_BEFORE_RESUBMISSION"
+    },
+    {
+      "item": "Python -E/-s and service-unwritable release",
+      "state": "OPEN_EXPLICIT_DISPOSITION_REQUIRED_BEFORE_RESUBMISSION"
+    },
+    {
+      "item": "crash-loop observability",
+      "state": "OPEN_EXPLICIT_DISPOSITION_REQUIRED_BEFORE_RESUBMISSION"
+    },
+    {
+      "item": "owning makeverify fixture wiring",
+      "state": "OPEN_EXPLICIT_DISPOSITION_REQUIRED_BEFORE_RESUBMISSION"
+    },
+    {
+      "item": "meaningful private-store preservation effect assertion",
+      "state": "OPEN_EXPLICIT_DISPOSITION_REQUIRED_BEFORE_RESUBMISSION"
+    },
+    {
+      "item": "observe lock artifacts",
+      "state": "OPEN_EXPLICIT_DISPOSITION_REQUIRED_BEFORE_RESUBMISSION"
+    },
+    {
+      "item": "historical doc lines",
+      "state": "OPEN_EXPLICIT_DISPOSITION_REQUIRED_BEFORE_RESUBMISSION"
+    }
+  ],
+  "app_latest": "Owner reports25 focusedPASS on local5c95e11 and fullgateRUNNING at23:40 only; fullH/tree/terminal not returned. Roothelper FROZEN.",
+  "review_rule": "Reviewer ans_8afe6dd000661463 relays actualArchitect ans_9c0818be093c0247 at23:29:45 RulingC: fullstatic+independent author exactlog receiving suffices; ownreviewer gate not current blocker; no authorgate relabeling."
+}

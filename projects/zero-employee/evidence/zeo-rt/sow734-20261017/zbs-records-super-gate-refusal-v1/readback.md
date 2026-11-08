@@ -1,0 +1,9 @@
+sow: zeo-rt-SOW-734
+
+Read/answered three p1 messages. Ops production-only route metadata forwarded unchanged to Messenger: no verified mapping to BUILD0 host2.31.38.53, current OLD-key Macmini route versus unrun proposed iMacK1 jump and host-pin facts explicitly distinguished. Architect asked only for target/owner mapping, no key/token/credential or operator paste. No SSH/keyread/configchange.
+
+Website actual repoID1312759138/work_repo zeo-site accepted as Architect-supplied rename binding. Existing admitted profile coverage cannot be confirmed from Nodebinary pin alone. Requested one exact metadata intake for profile receipt, reviewed Astro/lock/platformtarballs, offlinepayload/native closure, fixed build/loopback argv and bounds. No new mint/repository/build/install/preview allocation; Gmail/BUILD0priority preserved.
+
+ZBS Architect authorized new zbs/records-itam-classes publication attempted through ORIGINAL source clone and its .githooks, ordinary no-force. Exact e7055d50/tree/parents,cleanliness,307add-only files(291evidence16SOW),empty merge and absent target guards passed. Fsynced intent retained before push. Normal required Go governance refused9 newly added SOW records: DONE121/123/125/126/129/130; PLANNED127/128; ACTIVE136 and lifecyclePROGRESS warning. All9are in actual maine4ef delta, no old-main repair assumed. Committed-input/brief passed,1416governancepassed/9failed. Remote ref still absent, source clean, no PR created. Owner told exact findings and asked normal semantic zeo sow set successor, preserving provenance, not arbitrary Runtime mapping. No hooks/index/API/barepublisher bypass or retry.
+
+Receipt/inventory/failurepaths retained. Source-only publication attempt is not review/adoption/merge or native qualification. This later record remains outside frozen541bcarry.

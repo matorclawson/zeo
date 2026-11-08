@@ -1,0 +1,37 @@
+{
+  "source": "8addbd094cdeb734c6204b556b07f9779aab6049",
+  "status": "SOURCE_DERIVED_AND_EXISTING_DARWIN_GOLDEN_EXPECTATIONS_NOT_EXECUTED_ON_8ADD",
+  "golden_repo": "rodriveracom/zeomessenger",
+  "golden_source": "af30df26b2253b21dc8bbf23585b1000074a3e77",
+  "golden_path": "tests/fixtures/relay-conformance-golden-v2.txt",
+  "vectors": [
+    {
+      "case": "existing message ID with different body",
+      "setup": "register alpha,beta; post beta -> alpha id msg-beta-one body hello; post same id body DIFFERENT",
+      "expected_native_exit": 1,
+      "stdout_utf8": "",
+      "stderr_utf8": "zeo relay: message.identity_conflict: msg-beta-one exists with different content\nzeo: relay command failed\n",
+      "runtime_source": "log.go:281 command.go:38 relay.go/main error handling",
+      "product_dependency": "bin/zmsg:977 substring identity_conflict maps CLI conflict; exact stderr separately from wrapper exit8",
+      "stdout_stderr_assertion_basis": "source-derived stream routing; existing golden validates merged text/order only"
+    },
+    {
+      "case": "answer original msg-beta-one by alpha generation1 op-1 body answered",
+      "expected_native_exit": 0,
+      "stdout_utf8": "ANSWERED msg-beta-one with ans_5a5863b6024e5040\n",
+      "stderr_utf8": "",
+      "runtime_source": "command.go:511 and Fprintln; derivedID over inboxID and op",
+      "product_dependency": "bin/zmsg:1113 captures with ID",
+      "setup": "register alpha,beta; post beta -> alpha id msg-beta-one body hello; ACK msg-beta-one by alpha generation1; then answer by alpha generation1 op-1 body answered",
+      "stdout_stderr_assertion_basis": "source-derived stream routing; existing golden validates merged text/order only"
+    }
+  ],
+  "not_proved": [
+    "new Linux artifact matches vectors",
+    "copy schema validity",
+    "new validator parser correctness",
+    "source P2s fixed or waived"
+  ],
+  "version": 2,
+  "stream_evidence_limit": "Darwin golden captures2>&1, proves line text/order only, NOT stdout/stderr separation. Stream expectations below are separately SOURCE-DERIVED, not observed on8add."
+}
