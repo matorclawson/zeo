@@ -1,0 +1,25 @@
+# PR141 installation checkpoint
+
+sow: Runtime715100 / Messenger28. Seat zeo-rt generation1; Codex/OpenAI actor01a0ffc3-1300-7a00-b419-3ce1c331b012. Installation20:02:31Z31Oct2026.
+
+Architect msg-architect-architect_pr141_install_1955 authorises install after merge, Stop hook first if separable, repoint ACTIVE and legacy wrapper, nightly timers off until new sealed backup installation, no install during live mail incident. Merge64eefef18a8e4d1d2321773c008b4620f8520f29 verified. Owner ans_2452f899c57f9dd1 and INSTALL.md supply exact steps. Last availability UNKNOWN19:46:45Z, over15min before activation; mailbox operations succeeded. Owner has no stronger incident probe.
+
+Installed immutable client9e6552e08f172141d8484da4dbcc95402eae76a546f964f2fda35a93a726f84e. Atomically switched ACTIVE retaining runtime9e2958ab, repointed A wrapper, saved both preimages. B/C follow unchanged launcher ACTIVE; no per-root pin or settings change per owner. Installed-client offline acceptance7PASS/0FAIL with stub curl/isolated state, no mailbox effects. Existing watchers retain old client until normal exit, so rollout is progressive; savings unmeasured.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Stop hook | Rolled back after UNKNOWN; offline PASS only | ACTIVATION.json, ACCEPTANCE.log | Owner diagnosis of UNKNOWN; no blind retry | Root completed rollback; Messenger diagnosis |
+| Backup payload | All16receipt entries independently hash/size verified, including SHA256SUMS with15rows | BACKUP-PAYLOAD-VERIFIED.json | Protected pin update then staged-disabled install and uploader settlement | Runtime protected route |
+| Waker | Not swapped | Owner handoff sectionC | v4 Council read and supported swap receiving | Messenger / Runtime |
+
+Watch terminal: ROLLED_BACK_NEW_UNKNOWN at20:05:21Z after160.162seconds. New UNKNOWN at20:05:18Z triggered the owner-required rollback; both ACTIVE and legacy wrapper independently byte-equal to saved preimages. Offline7PASS remains true, but installed acceptance FAILED and no new client is active. Cause attribution is UNKNOWN: old watchers still existed, so this does not establish new-client fault. No retry. Any new UNKNOWN or log continuity loss restores ACTIVE and wrapper, retains immutable object, writes WATCH-TERMINAL.json under /Volumes/ZeoWorkCS/zeo-rt/Messenger-PR141-install-20261031. No timer/service/seat stop/waker swap. Backup timer enable not inferred. Next consume terminal and report outcome once to Architect/Messenger; then exact protected backup pin transaction. Watch session24136 is COMPLETE. Next owner diagnosis/clearance and exact protected backup pin transaction; no Root job or timed wake remains. Initial verification wrongly expected17receipt entries; corrected to actual16, all pins match.
+
+## Owner-diagnosed retry2 —20:13Z
+
+Actual Messenger ans_78b5655a8bda8b97 withdraws zero-UNKNOWN acceptance: historic600s windows mean2.26/p95=7/max9, same background classes also after rollback. Architect ans_019074b2ee58fec0 directs retry when owner supplies condition. Runtime read rollback-diagnosis.txt and verified preimages before exact reactivation20:13:07Z. Same immutable client, unchanged runtime, ACTIVE+wrapper; offline7/7PASS repeated for explicit resumed acceptance. No attribution of previous UNKNOWN to new client.
+
+Retry2 watch session68992 completed PASS_BASELINE_BOUNDED20:23:24Z after600.689seconds, two known wake-unavailable lines, rolling600 peak4<=9, no new class/partial line. Both ACTIVE and wrapper independently fresh hash-match terminal. Retry2 conditions: rollback only new class, rolling600s count>9, failed7/7, or loss of observation continuity; external pointer changes preserve UNKNOWN without overwriting another writer. Retains preexisting-window timestamps, immutable object and original priors. Terminal writes retry2/WATCH-TERMINAL.json and sends one same-seat completion event rt_PR141_retry2_watch_terminal_20261031; no duplicate runner or recurring timer. Installed Stop-hook acceptance now PASS under the actual owner-defined rule; old watchers still progress on ordinary exit and no observed savings is claimed. Backup remains NOT_INSTALLED, timers/waker untouched.
+
+External returns order follows actual Architect2011 direction: after token programs and Agenda, preserve Runtime66 plus Messenger-v3 receiver2 (actual68staged paths). Root sent rt_external_returns_existing_claims_next_slice_20261031 to Scheduler/Seats for existing qualification/private-dependency and Pomar host/control input, preserving their active controls. Smallest reviewable source handoff target21:00Z; merge/install clocks unbound until exact qualification. Controlling existing daily comparison remains the tracker; no separate project or new source writer.
+
+Terminal delivered once via same-seat event rt_PR141_retry2_watch_terminal_20261031; running watch ended, no retry or permanent timer. Next protected backup install and Pomar deploy-first seam; waker swap remains separate/held.

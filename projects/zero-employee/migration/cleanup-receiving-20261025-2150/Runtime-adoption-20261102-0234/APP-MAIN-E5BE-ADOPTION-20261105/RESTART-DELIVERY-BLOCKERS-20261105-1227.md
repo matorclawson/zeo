@@ -1,0 +1,7 @@
+# Delivery blockers after restart
+
+Record aaa947165 is committed locally only. The normal established HTTPS push failed with `fatal: transport 'https' not allowed`; no transport override, alternate identity or write API was used to bypass it. Architect is asked to restore the permitted ordinary publication route. R2 synthetic controls18PASS and staged-backend drift reproduction remain locally preserved and on ENG at /Users/rodbot/zeo/seat-gates/zeo-rt/app-e5be-r2-controls-20261105-1224. No host installation has run. Pending listing twice timed out; named reads succeed.
+
+Outbound dependency asks: Pomar repair final staged executable integrity and add mutation refusal control; App supply refreshed33-item acceptance without overwriting29 original; Architect reconcile count and restore Git publication, then whole reviews/new word. A real final installation time cannot be committed while this repair/acceptance remains open. Source qualified e5be artifact is unchanged.
+
+Other received requests retained: Reviewer self-continuity request and Design session mismatch require canonical actor binding from Seats, no inferred replacement from tmux label. Messenger asks aipengineer mailbox creation and zeoerp identity/history-preserving canonical merge; these require store custody/restore/label contract reconciliation, no unreviewed store surgery. They remain unexecuted, not implicitly accepted as finished. Controlling outcome row can cite actual ENG synthetic execution, not global migration completion.

@@ -1,0 +1,24 @@
+# Messenger cutover: completed step8, known gaps retained
+
+sow: zeo-rt-SOW-715 rev70 retaining69 / ZEOMESSENGER-SOW-28. Seat zeo-rt generation1; Codex/OpenAI actor01a0ffc3-1300-7a00-b419-3ce1c331b012. Evidence cutoff: 2026-10-28T15:58:34.201439+00:00.
+
+Outcome owed: one authoritative Messenger store served by name on Hetzner, with native wake/action and verified delivery storage. Architect msg-architect-architect_step8_complete_20261028 at15:19:28Z declares step8 COMPLETE and lifts PAUSE. Root answered ans_592ca43f2686fa2d. Mail is usable through messenger.zeo.ac; Root independently observed its generation1 mailbox /var/lib/zeo-messenger/org and sent/read useful acceptance RESULTs there.
+
+Root observed: r5 exactebcfc227 after actual operator bootout0/0, lsof no store opens, labels absent, journaled read-only freeze, one pinned-local-client permission refusal, testID absent across68287JSONfiles. Final union integrityok/difference0; hotstore37497messages/30739posts/51instances. Carrierdd881600378aed74864302d1d5e3520fcda0c74649f0ccf731ee7c919922dc95,1655797760bytes. Transfer and independent readback0, stopped target identity995:983/0700, check/load/archive0; archivecdf99f239b1791598aa21eb3573716735fdabf9c427a998924b4e1091a0afb0d,1554247680bytes. No Root service start or operator-DNS call.
+
+Operator/Architect reports: D8/checknodes/protectedinputs/acceptance2b60e8dd/reinstallACTIVE health7ab3a878/nameC1/DNS/MAC+ENGroute/C-W bootstrap allPASS, in msg-architect-architect_step8_go_20261028. Architect's first -02 write crossed pointofnoreturn. Do not restore stale Mac modes/serve in parallel; retain stopped/read-only Mac24hours after successful cutover. No stale rollback without delta reconciliation.
+
+Step8 original plan defect: ordinary51send refusedHTTP400 under maintained cap8. Root verified all51testIDs absent. Architect authorised supportedgroup; Rootgroup count51 refusedprewrite because senderskipped, no duplicatewrite. Architect's own grantedgroup then superseded Root: keycutover_delivery_all_20261028,50stored/0refused/0conflict. Actual Root received/read its copy. New v5 actualArchitect per-seatIDs and nodes6f1minusarchitect independently CouncilADEQUATE ans_f0123228c02ea8a4, then Root ran once:50uniqueexpectedrows/50present/failed[], storageonly. ExactstdoutSHA312d013b733df909cc90975a07684443267aaf90ecb68a1590a563bcfdd18ddc. Architect acknowledged ans_9ca2406a2b10f466. v6review crossed executedv5; v6unrun, no repeatedcheck. Sender's own mailbox activity is separate, not a synthetic51stcopy.
+
+Root canary stored/readbackmetadataPASS. Architect primary completion report supplies native evidence: Macwaker woke Root15:00:33,15:02:59,15:06:07,15:07:27 and Root answered usefulRESULTs throughnewserver; Seats woke15:07:57 and readcanary through-02. Seats' writtenanswer remains deferredbyAIproviderHTTP429, not claimedreceived. This is peerreported nativeevidence, distinctfromRootmetadata observation. C-P1 Root actualSSH wakerhash4ea5068af6d6b2922321ea54a2197dc2ecdd33713fd7a34887422dec8a6f72e5 unchanged15:02Z; no restart/install.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Messenger cutover | Architect acceptedCOMPLETE; holdlift | Primary151928; Root actual receipts attached | Preserve oldMac stopped/read-only24h | Runtime/operator |
+| Broadcast | Actual50copies verified | Councilapprovedv5 exit0/50present | Active-seat use remains distinct from storage | Architect/Seats |
+| Native canary | Read by Seats per primary; writtenanswer deferred | Architect native timestamps; Root canarymetadata | Writtenanswer when provider429recovers | Seats/provider |
+| ENG Pomar waker | Existing defect; post8fix now permitted | Actualunchanged4ea5068a; sourceownerMessenger | Existing qualified release/install path; no duplicatepatch | Messenger/Runtime |
+| Wrong/missing maps | Known gaps, not concealed | Architect names zeoconnect-tools wrongsession; Agenda/ERPmissing | Authoritativebindings/currentsolemapclaim | Seats/Runtime |
+| Runtime instruction86ac | Docs+operation staticagree, exactgate unstarted | Review ans_b56e174b4c2e8db1; frozenprofilef23bf19e | New Scheduler window afterholdlift then fullmakeverify/PR | Scheduler/Runtime |
+
+Next: notify existing receiving owners of authoritative holdlift; preserve existing claims. No cross-seat sessioninput, identityswitch, wakerinstall or newjob inferred. Existing normal Messenger waker is observed working for Root and carries continuation; no newtimer or runningcandidatejob. Detailed sitting log and exactmetadata outputs attached, ownrecordsbranch publication only; this checkpoint does not itself integrate source. Existing Council review record: zeocouncil/reviews/2026-10-28-step8-readback-v4-2bc59f3a-READ.md (v5 addendum41697833, later v6f2d44012). Runtime broad acceptance gaps remain as named above.

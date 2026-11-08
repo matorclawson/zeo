@@ -1,0 +1,19 @@
+# First real citation — Runtime receiving
+
+sow: zeo-rt-SOW-715 current100. Actor zeo-rt generation1 Codex01a0ffc3-1300-7a00-b419-3ce1c331b012. Exact evidence and cutoff: BOOTSTRAP-DISPOSITION.json.
+
+Architect19:58 puts this beside token work at value ranks1/2. Runtime read the existing DT port map and callable documentation. Current corrected receiving: retained96-row catalog, recorded epoch and durable selected-newsletter consent ARE held, with Zeofetch handback and independently checked DT metadata receipt. The14:00 NOT_HELD diagnosis is retired. Candidate still has no catalog handle or current observed ALLOW; qualified mixed-connection publisher repair and actual protected callable adoption remain. Historical RAW alone is not current admission. This cycle prepared the concrete protected bootstrap/transaction handoff and isolated the missing producer publication. No citation, installation or credential access is claimed.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Real source authority | Catalog96/consent/epoch recovered; candidate unmapped | Zeofetch20:08 and DT independent metadata proof | Qualify publisher repair, publish actual candidate and guard; authorized RAW receiving | Zeofetch |
+| Protected bootstrap/callable | Contract traced, not provisioned | BOOTSTRAP-DISPOSITION.json | Bind owner root/config callable after actual producer output | Runtime / producer |
+| First citation transaction | DT reports unfinished assembly | Existing first-use port map | Converter/evidence/store/journal commit and readback under adopted guard | dt-library |
+
+Next: receive changed producer output on the existing completion event, then provision the actual supported callable through the authorised owner route and exercise one citation. No invented release time: actual candidate publication/current guard and callable remain missing. No new job/timer registered; no alternate identity or source replay.
+
+20:08 material correction: Zeofetch recovered96 retained catalog rows and durable consent; prior NOT_HELD described incomplete recovery. Runtime hash-verified exact owner handback and5945B patch, all3preimages, and statically reviewed publisher/native boundaries: SCOPED_STATIC_SOURCE_AGREE_UNRUN. Candidate remains unmapped/currentguard unobserved, RAW held; missing step is mixed-connection publisher repair and admitted owner publication, then Runtime protected bootstrap. No imports/tests/catalog write/providerGET/RAW transfer occurred. Existing owner correction supersedes the earlier blanket missing-catalog blocker; exact details in BOOTSTRAP-DISPOSITION.json.
+
+20:16 successor: owner reports retained43 already covers publication-only repair, excluding ONLYconnection_id/token_file; connection_revision and every other stable field stay exact. Prior08e9 id+revision proposal and Runtime scoped agreement are historical/superseded, not current publication approval. Existing soleZeofetch writer narrows repair and adds revision/stablefield/newrow/history/hash refusal controls. Earlier new-coverage request retired; no consent/SOW campaign or competing Runtime patch. Receive actual frozen successor and native results before bootstrap.
+
+20:25 exact successor: Runtime downloaded and pin-verified source5e5662e441e5502005cd9dc1b94c93d7ae509afa three committed files, compared full delta against1524preimages, and returns SCOPED_STATIC_SOURCE_AGREE_UNRUN for actual ID-only repair. Six added controls are authored,26native cases unexecuted. Owner matching replacement config reference is supplied; paired access expiry27Oct requires existing owner-managed fresh-access closure before live guard, no Runtime token read/refresh/GET. Native format proposal still needs actual existing composition/tool receiving/fresh fit; no new job selected by source agreement.
