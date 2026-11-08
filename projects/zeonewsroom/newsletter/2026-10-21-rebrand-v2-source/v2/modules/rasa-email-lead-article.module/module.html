@@ -1,0 +1,30 @@
+{# bulletproof button: table cell + anchor for every client, VML round-rect for Outlook desktop. args: label, url, bg, fg, border #}
+{% macro button(label, url, bg, fg, border, new_tab) %}
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;">
+  <tr>
+    <td align="center" bgcolor="{{ bg }}" style="background-color:{{ bg }};border:1px solid {{ border }};border-radius:4px;mso-padding-alt:14px 28px;">
+      <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{ url }}" style="height:48px;v-text-anchor:middle;width:{{ 200 if (label|length) * 9 + 64 < 200 else (label|length) * 9 + 64 }}px;" arcsize="8%" strokecolor="{{ border }}" fillcolor="{{ bg }}"><w:anchorlock/><center style="color:{{ fg }};font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;">{{ label }}</center></v:roundrect><![endif]-->
+      <!--[if !mso]><!-- --><a class="btn" href="{{ url }}"{% if new_tab %} target="_blank"{% endif %} style="display:inline-block;padding:14px 28px;font-family:'STK Bureau Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:20px;font-weight:bold;color:{{ fg }};text-decoration:none;">{{ label }}</a><!--<![endif]-->
+    </td>
+  </tr>
+</table>
+{% endmacro %}
+{# RASA EMAIL LEAD ARTICLE (new, sits after the hero): serif 44/48 title, 20/28 standfirst, mono byline, 18/28 body, takeaways panel, ink button. #}
+{% set href = (module['button_link']['url']['href'] if module['button_link'] and module['button_link']['url'] else (module['button_link']['href'] if module['button_link'] else '')) %}
+{% if module['title'] %}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+  {% if module['eyebrow'] %}<tr><td class="gutter" style="padding:0 24px 12px 24px;font-family:'STK Bureau Sans Mono','Courier New',Courier,monospace;font-size:12px;line-height:16px;letter-spacing:1px;text-transform:uppercase;color:#524A43;">{{ module['eyebrow'] }}</td></tr>{% endif %}
+  <tr><td class="gutter" style="padding:0 24px;"><h2 class="h2" style="margin:0;font-family:'STK Bureau Serif',Georgia,'Times New Roman',serif;font-size:44px;line-height:48px;font-weight:400;letter-spacing:-.8px;color:#181210;">{{ module['title'] }}</h2></td></tr>
+  {% if module['standfirst'] %}<tr><td class="gutter lede" style="padding:16px 24px 0 24px;font-family:'STK Bureau Sans',Arial,Helvetica,sans-serif;font-size:20px;line-height:28px;color:#524A43;">{{ module['standfirst'] }}</td></tr>{% endif %}
+  {% if module['byline'] %}<tr><td class="gutter" style="padding:16px 24px 0 24px;font-family:'STK Bureau Sans Mono','Courier New',Courier,monospace;font-size:12px;line-height:16px;color:#524A43;">{{ module['byline'] }}</td></tr>{% endif %}
+  {% if module['image'] and module['image']['src'] %}<tr><td class="gutter" style="padding:24px 24px 0 24px;"><img src="{{ module['image']['src'] }}" alt="{{ module['image']['alt'] }}" width="552" style="display:block;width:100%;max-width:552px;height:auto;border:0;border-radius:12px;"></td></tr>{% endif %}
+  <tr><td class="gutter rt" style="padding:24px 24px 0 24px;font-family:'STK Bureau Sans',Arial,Helvetica,sans-serif;font-size:18px;line-height:28px;color:#181210;">{{ module['body'] }}</td></tr>
+  {% if module['takeaways'] %}<tr><td class="gutter" style="padding:8px 24px 0 24px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F3EEE7" style="border-collapse:separate;background-color:#F3EEE7;border-radius:16px;"><tr><td class="card-pad" style="padding:24px;">
+      <h3 class="h3" style="margin:0 0 12px 0;font-family:'STK Bureau Serif',Georgia,'Times New Roman',serif;font-size:24px;line-height:30px;font-weight:400;color:#181210;">{{ module['takeaways_title'] }}</h3>
+      <ol style="margin:0;padding-left:22px;font-family:'STK Bureau Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#181210;">{% for t in module['takeaways'] %}<li style="margin:0 0 8px 0;">{{ t['text'] }}</li>{% endfor %}</ol>
+    </td></tr></table>
+  </td></tr>{% endif %}
+  {% if module['button_label'] and href %}<tr><td class="gutter" style="padding:24px 24px 0 24px;">{{ button(module['button_label'], href, '#181210', '#FFFBF5', '#181210', module['button_link']['open_in_new_tab']) }}</td></tr>{% endif %}
+</table>
+{% endif %}
