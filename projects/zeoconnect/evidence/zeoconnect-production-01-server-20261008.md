@@ -36,13 +36,13 @@ was installed or changed on the server by this seat.
 ## Open finding: the Hetzner firewall is not in effect
 
 The rules specified were:
-- 22 from `109.175.157.1/32` and `109.175.157.4/32`;
+- 22 from `[operator home address redacted]/32` and `[operator home address redacted]/32`;
 - 443 from Cloudflare's ranges;
 - ICMP.
 
 There is no port 80 rule.
 
-**Observed from matormini (`109.175.157.1`):**
+**Observed from matormini (`[operator home address redacted]`):**
 - TCP 443, 80 and 8443 to `167.233.92.24` are **refused at once** (the host answers with a reset).
 - Control: the same client reaches `1.1.1.1:443`, so this is not a local sandbox effect.
 
@@ -72,15 +72,15 @@ entered by the operator in their own terminal; this seat never saw it.
 **Readback** (`hcloud firewall describe 11757450`): `firewall-1`, applied only to server
 `169309321`.
 - **TCP 22** from:
-  - `109.175.157.1/32` and `109.175.157.4/32`;
+  - `[operator home address redacted]/32` and `[operator home address redacted]/32`;
   - three Tailscale `100.x` addresses, which have no effect on a public firewall;
-  - `109.175.157.0/29`, added by the operator.
+  - `[operator home address redacted]/29`, added by the operator.
 - **TCP 443** from the 22 Cloudflare ranges.
 - **ICMP** from anywhere.
 
 There is no port 80 rule.
 
-**Root cause of the SSH timeouts:** matormini reaches Hetzner from `109.175.157.5`, as
+**Root cause of the SSH timeouts:** matormini reaches Hetzner from `[operator home address redacted]`, as
 `SSH_CLIENT` on the server confirmed. That is neither `.1` (what Cloudflare sees) nor `.4`
 (what ipify sees). The office leaves from different addresses depending on the
 destination.
@@ -97,18 +97,18 @@ destination.
 **Still open:**
 - The server reports `reboot required` after the initial package upgrade. A reboot
   waits on operator approval.
-- The SSH rule could be narrowed to `109.175.157.0/29` alone (or `.5/32` plus eng-uk's
+- The SSH rule could be narrowed to `[operator home address redacted]/29` alone (or `.5/32` plus eng-uk's
   address), and the `100.x` entries removed. Proposed, not done.
 - The host key is still trust-on-first-use.
 
 ## Update, 2026-10-08: SSH rule tidied, reboot, Supabase linked (operator-approved)
 
 **Firewall** (`hcloud firewall replace-rules 11757450`):
-- The TCP 22 sources are now only `109.175.157.0/29`. The three Tailscale `100.x` entries
+- The TCP 22 sources are now only `[operator home address redacted]/29`. The three Tailscale `100.x` entries
   and the two `/32`s it already covers were removed.
 - ICMP and TCP 443 (22 Cloudflare ranges) are unchanged.
 - Before and after JSON were read back. The firewall is still applied only to
-  `169309321`. SSH was rechecked from `109.175.157.5`.
+  `169309321`. SSH was rechecked from `[operator home address redacted]`.
 
 **Reboot:**
 - boot id `f2b7c500…` → `520d960b…`, back after about 30 s;

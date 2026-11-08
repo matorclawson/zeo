@@ -130,7 +130,7 @@ bindings remain owner evidence, not hashes reconstructed from short prefixes.
 No duplicate probe or producer. Told CC/Architect/Runtime immediately to freeze
 all manager/service/config changes while it runs; they confirm. A change in
 public server firewall is ProfRod-owned: its old ENG egress .4 became .5, and it
-reports adding only109.175.157.5/32 SSH22, retaining all other rules and restoring
+reports adding only[operator home address redacted]/32 SSH22, retaining all other rules and restoring
 its target transport. This is not our action, a guest egress change or proof of
 npm proxy cause.
 
