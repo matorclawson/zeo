@@ -1,0 +1,34 @@
+cat > "$HOME/route0.sh" <<'ROUTE0_EOF'
+set -u
+umask 077
+JUMP="${ROUTE0_JUMP:-rodbot@mac-mini.tail29b7b0.ts.net}"
+ADDR="${ROUTE0_ADDR:-77.42.13.230}"
+OUT="$HOME/route0-02-20261018"
+fail() { echo "RESULT: ROUTE0 NOT-RUN $1"; exit 1; }
+if [ -z "${K1_KEY:-}" ]; then fail "the environment variable K1_KEY is not set on this iMac (it must hold the PATH of the K1 key); nothing was done"; fi
+if [ -f "$K1_KEY" ]; then :; else fail "the path in K1_KEY does not exist; nothing was done"; fi
+if [ -e "$OUT" ]; then fail "$OUT already exists; move it away first; nothing was done"; fi
+mkdir "$OUT"
+scan="$OUT/scan.txt"
+ssh -o BatchMode=yes -o ConnectTimeout=20 "$JUMP" "ssh-keyscan -T 15 -t ed25519 $ADDR" > "$scan" 2> "$OUT/scan.err"
+if grep -q 'ssh-ed25519' "$scan"; then :; else
+  echo "RESULT: ROUTE0 NO-HOSTKEY the jump host could not scan $ADDR (see $OUT/scan.err); no login was tried"
+  exit 1
+fi
+grep 'ssh-ed25519' "$scan" > "$OUT/known_hosts"
+chmod 600 "$OUT/known_hosts"
+fp="$(ssh-keygen -lf "$OUT/known_hosts")"
+auth=no
+arch=none
+host=none
+if ssh -F none -o BatchMode=yes -o IdentitiesOnly=yes -o PreferredAuthentications=publickey -o PasswordAuthentication=no -o KbdInteractiveAuthentication=no -o NumberOfPasswordPrompts=0 -i "$K1_KEY" -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$OUT/known_hosts" -o GlobalKnownHostsFile=/dev/null -o ForwardAgent=no -o ClearAllForwardings=yes -o ControlMaster=no -o ControlPath=none -o ConnectTimeout=20 -o ProxyCommand="ssh -o BatchMode=yes -o ConnectTimeout=20 -W %h:%p $JUMP" "root@$ADDR" "uname -m; hostname" > "$OUT/login.out" 2> "$OUT/login.err"; then
+  auth=yes
+  arch="$(sed -n 1p "$OUT/login.out")"
+  host="$(sed -n 2p "$OUT/login.out")"
+else
+  auth=error
+  if grep -q 'Permission denied' "$OUT/login.err"; then auth=no; fi
+fi
+echo "RESULT: ROUTE0 fingerprint=[$fp] UNVERIFIED-until-the-console-comparison auth=$auth arch=$arch hostname=$host known_hosts=$OUT/known_hosts"
+ROUTE0_EOF
+if [ "$(shasum -a 256 < "$HOME/route0.sh")" = "be811638e145752a52a7c82a88935befc69235cceb004213bb2bf9dc5151e120  -" ]; then bash "$HOME/route0.sh"; else echo "RESULT: ROUTE0 NOT-RUN the pasted script is damaged (hash mismatch)"; fi

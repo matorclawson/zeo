@@ -1,0 +1,109 @@
+{
+  "_about": "REHEARSAL-ONLY COMPLETE fragment. Use this INSTEAD OF zmsg-host-acl-fragment.json for the rehearsal window (it adds matormini -> tag:zmsg-host:22 and flips matching test). Afterwards put the main fragment back: the main tests passing again is the readback that the window closed. Do not edit by hand.",
+  "tagOwners": {
+    "tag:zmsg-host": [
+      "autogroup:admin"
+    ]
+  },
+  "hosts": {
+    "zmsg-client-imac": "<tailnet IPv4 of the operator's iMac, rodimac>",
+    "zmsg-client-matormini": "<tailnet IPv4 of matormini, mac-mini>",
+    "zmsg-client-enguk": "<tailnet IPv4 of eng-uk-0006>",
+    "zmsg-admin-device": "<tailnet IPv4 of the operator's admin device (the iMac)>"
+  },
+  "acls": [
+    {
+      "action": "accept",
+      "src": [
+        "zmsg-client-imac",
+        "zmsg-client-matormini",
+        "zmsg-client-enguk"
+      ],
+      "dst": [
+        "tag:zmsg-host:7743"
+      ]
+    },
+    {
+      "action": "accept",
+      "src": [
+        "zmsg-admin-device"
+      ],
+      "dst": [
+        "tag:zmsg-host:22"
+      ]
+    },
+    {
+      "action": "accept",
+      "src": [
+        "zmsg-client-matormini"
+      ],
+      "dst": [
+        "tag:zmsg-host:22"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "src": "zmsg-client-imac",
+      "accept": [
+        "tag:zmsg-host:7743"
+      ],
+      "deny": [
+        "tag:zmsg-host:22",
+        "tag:zmsg-host:5432"
+      ]
+    },
+    {
+      "src": "zmsg-client-enguk",
+      "accept": [
+        "tag:zmsg-host:7743"
+      ],
+      "deny": [
+        "tag:zmsg-host:22"
+      ]
+    },
+    {
+      "src": "zmsg-client-matormini",
+      "accept": [
+        "tag:zmsg-host:7743",
+        "tag:zmsg-host:22"
+      ],
+      "deny": [
+        "tag:zmsg-host:5432"
+      ]
+    },
+    {
+      "src": "zmsg-admin-device",
+      "accept": [
+        "tag:zmsg-host:22"
+      ]
+    },
+    {
+      "src": "tag:zmsg-host",
+      "deny": [
+        "zmsg-client-imac:22",
+        "zmsg-client-imac:7743",
+        "zmsg-client-matormini:22",
+        "zmsg-client-matormini:7743",
+        "zmsg-client-enguk:22",
+        "zmsg-client-enguk:7743",
+        "zmsg-admin-device:22"
+      ]
+    },
+    {
+      "src": "<unlisted-device-alias>",
+      "deny": [
+        "tag:zmsg-host:7743",
+        "tag:zmsg-host:22"
+      ]
+    }
+  ],
+  "_notes": [
+    "REHEARSAL WINDOW: matormini may ssh to the server (port 22) so the rehearsal can run from there. Remove this window BEFORE the production run: put the main fragment back and see all its tests pass.",
+    "Port 22 is open from the operator's admin device ONLY. matormini has no ssh path to the server: the messenger deploy key lives on the operator's Mac (council decision), and deploys are attended.",
+    "REHEARSAL ONLY: the rehearsal on the old box is run from matormini and needs tag:zmsg-host:22 from zmsg-client-matormini for the duration of the rehearsal. Apply acl/acl-rehearsal-matormini-22.json for that window and remove it right after; acl-check.sh refuses it in the main fragment.",
+    "No rule has the server tag as a source: the server reaches nothing inward (the first inward test above proves it).",
+    "The client hosts are named by host alias, not by a tag, so the operator's personal iMac is not turned into a tagged device.",
+    "No funnel or serve attribute is granted to the tag."
+  ]
+}

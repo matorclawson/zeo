@@ -1,0 +1,29 @@
+{
+  "_about": "A FRAGMENT to merge into the tailnet policy by the tailnet admin (the operator). It is a reviewed diff plus a check (acl-check.sh), not the policy. Strict JSON so a program can check it. Names in angle brackets are filled from 'tailscale status' on the day.",
+  "tagOwners": {
+    "tag:zmsg-host": ["autogroup:admin"]
+  },
+  "hosts": {
+    "zmsg-client-imac": "<tailnet IPv4 of the operator's iMac, rodimac>",
+    "zmsg-client-matormini": "<tailnet IPv4 of matormini, mac-mini>",
+    "zmsg-client-enguk": "<tailnet IPv4 of eng-uk-0006>",
+    "zmsg-admin-device": "<tailnet IPv4 of the operator's admin device (the iMac)>"
+  },
+  "acls": [
+    {"action": "accept", "src": ["zmsg-client-imac", "zmsg-client-matormini", "zmsg-client-enguk"], "dst": ["tag:zmsg-host:7743"]},
+    {"action": "accept", "src": ["zmsg-admin-device"], "dst": ["tag:zmsg-host:22"]},
+    {"action": "accept", "src": ["zmsg-client-matormini"], "dst": ["tag:zmsg-host:22"]}
+  ],
+  "tests": [
+    {"src": "zmsg-client-imac", "accept": ["tag:zmsg-host:7743"], "deny": ["tag:zmsg-host:22", "tag:zmsg-host:5432"]},
+    {"src": "zmsg-client-enguk", "accept": ["tag:zmsg-host:7743"], "deny": ["tag:zmsg-host:22"]},
+    {"src": "zmsg-client-matormini", "accept": ["tag:zmsg-host:7743", "tag:zmsg-host:22"], "deny": ["tag:zmsg-host:5432"]},
+    {"src": "zmsg-admin-device", "accept": ["tag:zmsg-host:22"]}
+  ],
+  "_notes": [
+    "matormini reaches port 22 only for the deploy key: the server's sshd Match block and the key's from= and forced command (step 4) restrict it to the deploy gate; the admin key is not used from matormini.",
+    "No rule has the server tag as a source: the server reaches nothing inward.",
+    "The client hosts are named by host alias, not by a tag, so the operator's personal iMac is not turned into a tagged device.",
+    "No funnel or serve attribute is granted to the tag."
+  ]
+}

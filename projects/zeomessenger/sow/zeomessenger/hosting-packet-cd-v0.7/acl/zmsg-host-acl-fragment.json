@@ -1,0 +1,106 @@
+{
+  "_about": "A FRAGMENT to merge into the tailnet policy by the tailnet admin (the operator). A reviewed diff plus a check (acl-check.sh), not the policy. Strict JSON so a program can check it. Names in angle brackets are filled by the operator himself from 'tailscale status'. The Tests panel of the policy editor must pass, and the operator confirms the policy contains NO allow-all rule (src * to dst *:*). CD VERSION (v2): matormini may reach port 22 of the server (the runner and the backup pull come from there); the server's sshd binds each non-root user to matormini's address (AllowUsers zmsg-deploy@IP zmsg-pull@IP). Every process on matormini can then open sshd's pre-auth surface; a Tailscale tag applies to a whole node, so only a separate node would narrow it.",
+  "tagOwners": {
+    "tag:zmsg-host": [
+      "autogroup:admin"
+    ]
+  },
+  "hosts": {
+    "zmsg-client-imac": "<tailnet IPv4 of the operator's iMac, rodimac>",
+    "zmsg-client-matormini": "<tailnet IPv4 of matormini, mac-mini>",
+    "zmsg-client-enguk": "<tailnet IPv4 of eng-uk-0006>",
+    "zmsg-admin-device": "<tailnet IPv4 of the operator's admin device (the iMac)>"
+  },
+  "acls": [
+    {
+      "action": "accept",
+      "src": [
+        "zmsg-client-imac",
+        "zmsg-client-matormini",
+        "zmsg-client-enguk"
+      ],
+      "dst": [
+        "tag:zmsg-host:7743"
+      ]
+    },
+    {
+      "action": "accept",
+      "src": [
+        "zmsg-admin-device"
+      ],
+      "dst": [
+        "tag:zmsg-host:22"
+      ]
+    },
+    {
+      "action": "accept",
+      "src": [
+        "zmsg-client-matormini"
+      ],
+      "dst": [
+        "tag:zmsg-host:22"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "src": "zmsg-client-imac",
+      "accept": [
+        "tag:zmsg-host:7743"
+      ],
+      "deny": [
+        "tag:zmsg-host:5432"
+      ]
+    },
+    {
+      "src": "zmsg-client-enguk",
+      "accept": [
+        "tag:zmsg-host:7743"
+      ],
+      "deny": [
+        "tag:zmsg-host:22"
+      ]
+    },
+    {
+      "src": "zmsg-client-matormini",
+      "accept": [
+        "tag:zmsg-host:7743",
+        "tag:zmsg-host:22"
+      ],
+      "deny": [
+        "tag:zmsg-host:5432"
+      ]
+    },
+    {
+      "src": "zmsg-admin-device",
+      "accept": [
+        "tag:zmsg-host:22"
+      ]
+    },
+    {
+      "src": "tag:zmsg-host",
+      "deny": [
+        "zmsg-client-imac:22",
+        "zmsg-client-imac:7743",
+        "zmsg-client-matormini:22",
+        "zmsg-client-matormini:7743",
+        "zmsg-client-enguk:22",
+        "zmsg-client-enguk:7743",
+        "zmsg-admin-device:22"
+      ]
+    },
+    {
+      "src": "<unlisted-device-alias>",
+      "deny": [
+        "tag:zmsg-host:7743",
+        "tag:zmsg-host:22"
+      ]
+    }
+  ],
+  "_notes": [
+    "Port 22 is open from exactly two host aliases: the operator's admin device (his iMac, for the one-time setup and emergencies) and matormini (the CD runner and the backup pull come from there). Each non-root user is bound to matormini's address in sshd (AllowUsers zmsg-deploy@IP zmsg-pull@IP); root is not address-bound. A Tailscale tag applies to a whole node, so every process on matormini can reach sshd's pre-auth surface; only a separate node would narrow it.",
+    "No rule has the server tag as a source: the server reaches nothing inward (the first inward test above proves it).",
+    "The client hosts are named by host alias, not by a tag, so the operator's personal iMac is not turned into a tagged device.",
+    "No funnel or serve attribute is granted to the tag."
+  ]
+}
