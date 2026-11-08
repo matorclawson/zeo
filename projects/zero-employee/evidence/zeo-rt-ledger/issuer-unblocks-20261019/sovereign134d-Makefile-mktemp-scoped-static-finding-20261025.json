@@ -1,0 +1,18 @@
+{
+  "sow": "sovereign-agent-SOW-01 rev6 / zeo-rt-ledger-SOW-04 rev11",
+  "finding": "SOV-MKTEMP-FAIL-CLOSED-1",
+  "severity": "MEDIUM",
+  "state": "OPEN_SCOPED_STATIC_SOURCE_FINDING",
+  "head": "134d4a46ccebe142c7fa915a36125d801047fc00",
+  "base": "8c1d77bd9543ae6515e612392cbec87fec336af9",
+  "file": "Makefile",
+  "blob": "b360c2c2de116fd8c96f480c56f6579e2ac37301",
+  "lines": "38-39",
+  "source": "Official full original Makefile and exact two-line candidate delta read; no set-e/SHELLFLAGS fail-fast setting in inspected Makefile.",
+  "trigger": "mktemp fails (e.g. unavailable or unwritable TMPDIR).",
+  "behavior": "The recipe joins assignment and next uv command with a semicolon and continuation. Under normal make shell semantics a failed assignment does not stop the later command. It invokes demo store with an empty --root argument. The recipe also has no cleanup for a successful temporary root.",
+  "limit": "Static finding only: no candidate execution, actual failed-mktemp run or downstream filesystem write observed; not a complete implementation/security review or cap/venue approval.",
+  "requested_correction": "Within already-covered Makefile hunk, explicitly refuse failed/empty temp-root creation before invoking demo and provide bounded cleanup of only the actual owned root while preserving child failure/exit. Do not remove the demo check or add a shared fixed root.",
+  "meaningful_controls": "Failed mktemp: demo never entered. Positive unique owned root: expected demo behavior. Child failure: original nonzero retained, owned cleanup disposition explicit. No arbitrary/root-wide deletion or new dependency.",
+  "receiving": "Sole maintainer corrects; existing independent reviewer checks exact successor, original134d proposed-cap PASS not transferred; budget/provider decisions remain separate."
+}

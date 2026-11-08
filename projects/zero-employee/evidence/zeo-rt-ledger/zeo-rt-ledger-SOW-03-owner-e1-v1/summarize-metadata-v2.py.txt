@@ -1,0 +1,128 @@
+import collections
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+source = Path(sys.argv[1])
+data = json.loads(source.read_text())
+rows = data['rows']
+fold = lambda value: value.translate(str.maketrans('ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'))
+safe = lambda value: isinstance(value, str) and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]*', value)
+chains = collections.defaultdict(set)
+for row in rows:
+    declared = row.get('sow_lexeme')
+    if row['chain'] and row['direct_chain_leaf'] and row.get('frontmatter') == 'valid' and row.get('sow_kind') == 'Scalar' and safe(declared):
+        chains[row['chain']].add(declared)
+for row in rows:
+    if row['chain'] and row['chain'] not in chains:
+        chains[row['chain']].add(Path(row['chain']).name)
+streams = {}
+cases = []
+
+def state(stream):
+    return streams.setdefault(fold(stream), {'spellings': set(), 'chains': set(), 'observed_max': 0, 'observed_max_path': None, 'holds': [], 'filename_occupants': 0, 'metadata_occupants': 0})
+
+for chain, identifiers in chains.items():
+    for stream in identifiers:
+        state(stream)['spellings'].add(stream)
+        state(stream)['chains'].add(chain)
+
+def occupy(stream, ordinal, path, kind):
+    result = state(stream)
+    result[kind] += 1
+    if ordinal > result['observed_max'] or (ordinal == result['observed_max'] and (result['observed_max_path'] is None or path < result['observed_max_path'])):
+        result['observed_max'] = ordinal
+        result['observed_max_path'] = path
+
+def hold(affected, path, reason):
+    for stream in set(affected):
+        state(stream)['holds'].append({'path': path, 'reason': reason})
+
+def attribution(row, physical):
+    declared = row.get('sow_lexeme') if row.get('sow_kind') == 'Scalar' else None
+    filename = row['filename_stream']
+    affected = list(physical) + ([filename] if filename else [])
+    if row.get('sow_present'):
+        if safe(declared):
+            affected.append(declared)
+            if any(fold(declared) == fold(known) for known in physical):
+                return [declared], [declared] + ([filename] if filename else []), None
+        return [], affected, 'declaration_not_bound_to_direct_chain_identity'
+    if filename:
+        return [filename], [filename], None
+    if len(physical) == 1:
+        return list(physical), list(physical), None
+    return [], affected, 'ambiguous_unbound_metadata_ordinal'
+
+for row in rows:
+    path = row['path']
+    filename = row['filename_stream']
+    digits = row['filename_digits']
+    physical = sorted(chains.get(row['chain'], []))
+    logical, affected, ambiguity = attribution(row, physical)
+    declared = row.get('sow_lexeme') if row.get('sow_kind') == 'Scalar' else None
+    if filename:
+        state(filename)['spellings'].add(filename)
+        if row['mode'] not in ('100644', '100755'):
+            hold([filename], path, 'filename_nonregular')
+        elif len(digits) > 5 or int(digits) < 1:
+            hold([filename], path, 'filename_zero_or_overbound')
+            cases.append({'path': path, 'case': 'filename_zero_or_overbound', 'digits': digits})
+        else:
+            occupy(filename, int(digits), path, 'filename_occupants')
+    if not row['chain'] or not path.endswith('.md'):
+        if filename:
+            cases.append({'path': path, 'case': 'outside_chain_or_non_md_filename_only', 'digits': digits})
+        continue
+    if row['mode'] not in ('100644', '100755'):
+        hold(affected, path, 'chain_nonregular')
+        continue
+    if row['frontmatter'] == 'error':
+        hold(affected, path, 'malformed_frontmatter')
+        cases.append({'path': path, 'case': 'malformed_frontmatter'})
+        continue
+    if row['frontmatter'] == 'none':
+        if filename:
+            cases.append({'path': path, 'case': 'chain_missing_frontmatter_filename_only', 'digits': digits})
+        continue
+    if not row.get('n_present'):
+        continue
+    lexical = row.get('n_lexeme')
+    kind = row.get('n_kind')
+    if kind != 'Scalar' or not isinstance(lexical, str) or not re.fullmatch('[0-9]{1,5}', lexical):
+        hold(affected, path, 'unknown_or_invalid_n')
+        if ambiguity:
+            hold(affected, path, ambiguity)
+        cases.append({'path': path, 'case': 'unknown_or_invalid_n', 'n_lexeme': lexical, 'n_kind': kind, 'declared_stream': declared})
+        continue
+    ordinal = int(lexical, 10)
+    if ordinal == 0:
+        if filename:
+            hold(affected, path, 'numbered_zero_n')
+        cases.append({'path': path, 'case': 'zero_n_numbered_hold' if filename else 'zero_n_unnumbered_nonoccupying', 'declared_stream': declared})
+        continue
+    if filename and int(digits) != ordinal:
+        hold(affected, path, 'filename_frontmatter_n_mismatch')
+        cases.append({'path': path, 'case': 'filename_n_mismatch', 'n_lexeme': lexical, 'digits': digits})
+    if row.get('n_quoted'):
+        cases.append({'path': path, 'case': 'quoted_decimal_n_accepted', 'n_lexeme': lexical, 'declared_stream': declared})
+    if ambiguity:
+        hold(affected, path, ambiguity)
+        cases.append({'path': path, 'case': ambiguity, 'n_lexeme': lexical, 'declared_stream': declared, 'affected_streams': sorted(set(fold(stream) for stream in affected))})
+        continue
+    for stream in logical:
+        occupy(stream, ordinal, path, 'metadata_occupants')
+
+for result in streams.values():
+    result['spellings'] = sorted(result['spellings'])
+    result['chains'] = sorted(result['chains'])
+    unique = sorted({(item['path'], item['reason']) for item in result['holds']})
+    result['holds'] = [{'path': path, 'reason': reason} for path, reason in unique]
+    held = bool(result['holds']) or result['observed_max'] >= 99999
+    result['numeric_next_if_no_hold'] = None if held else result['observed_max'] + 1
+    result['outcome'] = 'HOLD' if held else 'NUMERIC_FLOOR_AVAILABLE_NOT_TARGET_OR_RECEIVING_APPROVAL'
+
+output = {'kind': 'proposed_rule_read_only_metadata_classification_not_candidate_execution', 'recipe_revision': 'owner_e1_attribution_v2', 'input_commit': data['commit'], 'input_tree': data['tree'], 'input_metadata_sha256': hashlib.sha256(source.read_bytes()).hexdigest(), 'metadata_rows': len(rows), 'identified_physical_chains': len(chains), 'folded_streams': len(streams), 'cases': cases, 'case_counts': dict(collections.Counter(item['case'] for item in cases)), 'streams': dict(sorted(streams.items())), 'limits': ['Tracked Git tree metadata only; not actual live receiving root or filesystem census', 'Independent Ruby Psych lexical parser, not runtime corpus.ParseFrontmatter; no execution/qualification of proposed allocator', 'Empty directories/nontracked crash leftovers cannot occur in Git tree; native fixtures must cover those', 'Numeric outcome does not bypass exact project/spelling/chain-presence checks or authenticate issuer', 'Intentional legacy zero on numbered filename remains HOLD; unknown n needs owner-reviewed disposition, not guessed number', 'Unbound positive or invalid metadata never donates an ordinal across logical identities; affected namespaces HOLD and have null next number']}
+print(json.dumps(output, indent=2))

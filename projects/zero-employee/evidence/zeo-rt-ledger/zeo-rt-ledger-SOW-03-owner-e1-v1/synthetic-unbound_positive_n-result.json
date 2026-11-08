@@ -1,0 +1,75 @@
+{
+  "kind": "proposed_rule_read_only_metadata_classification_not_candidate_execution",
+  "recipe_revision": "owner_e1_attribution_v2",
+  "input_commit": "synthetic_not_git",
+  "input_tree": "synthetic_not_git",
+  "input_metadata_sha256": "e161e64595b630a1b4efe7b5913aa9eddee41502df258f351d6e139c9179d08e",
+  "metadata_rows": 3,
+  "identified_physical_chains": 1,
+  "folded_streams": 2,
+  "cases": [
+    {
+      "path": "projects/demo/sow/mixed/desc/notes.md",
+      "case": "ambiguous_unbound_metadata_ordinal",
+      "n_lexeme": "7",
+      "declared_stream": null,
+      "affected_streams": [
+        "a",
+        "b"
+      ]
+    }
+  ],
+  "case_counts": {
+    "ambiguous_unbound_metadata_ordinal": 1
+  },
+  "streams": {
+    "a": {
+      "spellings": [
+        "A"
+      ],
+      "chains": [
+        "projects/demo/sow/mixed"
+      ],
+      "observed_max": 1,
+      "observed_max_path": "projects/demo/sow/mixed/a.md",
+      "holds": [
+        {
+          "path": "projects/demo/sow/mixed/desc/notes.md",
+          "reason": "ambiguous_unbound_metadata_ordinal"
+        }
+      ],
+      "filename_occupants": 0,
+      "metadata_occupants": 1,
+      "numeric_next_if_no_hold": null,
+      "outcome": "HOLD"
+    },
+    "b": {
+      "spellings": [
+        "B"
+      ],
+      "chains": [
+        "projects/demo/sow/mixed"
+      ],
+      "observed_max": 2,
+      "observed_max_path": "projects/demo/sow/mixed/b.md",
+      "holds": [
+        {
+          "path": "projects/demo/sow/mixed/desc/notes.md",
+          "reason": "ambiguous_unbound_metadata_ordinal"
+        }
+      ],
+      "filename_occupants": 0,
+      "metadata_occupants": 1,
+      "numeric_next_if_no_hold": null,
+      "outcome": "HOLD"
+    }
+  },
+  "limits": [
+    "Tracked Git tree metadata only; not actual live receiving root or filesystem census",
+    "Independent Ruby Psych lexical parser, not runtime corpus.ParseFrontmatter; no execution/qualification of proposed allocator",
+    "Empty directories/nontracked crash leftovers cannot occur in Git tree; native fixtures must cover those",
+    "Numeric outcome does not bypass exact project/spelling/chain-presence checks or authenticate issuer",
+    "Intentional legacy zero on numbered filename remains HOLD; unknown n needs owner-reviewed disposition, not guessed number",
+    "Unbound positive or invalid metadata never donates an ordinal across logical identities; affected namespaces HOLD and have null next number"
+  ]
+}

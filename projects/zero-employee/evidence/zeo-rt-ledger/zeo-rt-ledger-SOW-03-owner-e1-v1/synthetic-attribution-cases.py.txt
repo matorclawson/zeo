@@ -1,0 +1,32 @@
+from pathlib import Path
+import json
+import subprocess
+
+root = Path(__file__).resolve().parent
+chain = 'projects/demo/sow/mixed'
+
+def row(name, ordinal, declared=None, filename=None, direct=False):
+    result = {'path': chain + '/' + name, 'mode': '100644', 'object_id': 'synthetic_not_git', 'chain': chain, 'direct_chain_leaf': direct, 'filename_stream': filename, 'filename_digits': str(ordinal) if filename else None, 'frontmatter': 'valid', 'n_present': True, 'n_kind': 'Scalar', 'n_lexeme': str(ordinal), 'n_quoted': False}
+    if declared is not None:
+        result.update(sow_present=True, sow_kind='Scalar', sow_lexeme=declared)
+    return result
+
+base = [row('a.md', 1, 'A', direct=True), row('b.md', 2, 'B', direct=True)]
+configurations = [
+    ('unbound_positive_n', row('desc/notes.md', 7), {'a': (1, 'HOLD', None), 'b': (2, 'HOLD', None)}),
+    ('unknown_descendant_declaration', row('desc/notes.md', 7, 'C'), {'a': (1, 'HOLD', None), 'b': (2, 'HOLD', None), 'c': (0, 'HOLD', None)}),
+    ('known_descendant_declaration_control', row('desc/notes.md', 7, 'A'), {'a': (7, 'NUMERIC_FLOOR_AVAILABLE_NOT_TARGET_OR_RECEIVING_APPROVAL', 8), 'b': (2, 'NUMERIC_FLOOR_AVAILABLE_NOT_TARGET_OR_RECEIVING_APPROVAL', 3)}),
+    ('filename_binding_control', row('desc/B-SOW-7-note.md', 7, filename='B'), {'a': (1, 'NUMERIC_FLOOR_AVAILABLE_NOT_TARGET_OR_RECEIVING_APPROVAL', 2), 'b': (7, 'NUMERIC_FLOOR_AVAILABLE_NOT_TARGET_OR_RECEIVING_APPROVAL', 8)})
+]
+results = []
+for name, extra, expected in configurations:
+    source = root / ('synthetic-' + name + '.json')
+    source.write_text(json.dumps({'commit': 'synthetic_not_git', 'tree': 'synthetic_not_git', 'rows': base + [extra]}, indent=2) + '\n')
+    process = subprocess.run(['python3', str(root / 'summarize-metadata-v2.py.txt'), str(source)], text=True, capture_output=True, check=True)
+    document = json.loads(process.stdout)
+    actual = {stream: (value['observed_max'], value['outcome'], value['numeric_next_if_no_hold']) for stream, value in document['streams'].items()}
+    assert actual == expected, (name, actual, expected)
+    (root / ('synthetic-' + name + '-result.json')).write_text(process.stdout)
+    results.append({'case': name, 'verdict': 'PASS', 'expected': expected, 'actual': actual, 'holds': {stream: value['holds'] for stream, value in document['streams'].items()}, 'checks': 'No ambiguous metadata donation; affected namespaces HOLD with null next; explicit binding controls retain one identity'})
+(root / 'synthetic-case-report.json').write_text(json.dumps({'kind': 'synthetic_data_recipe_checks_not_runtime_candidate_tests_or_native_qualification', 'cases': results}, indent=2) + '\n')
+print('4 independent synthetic attribution data cases PASS; not native allocator qualification')
