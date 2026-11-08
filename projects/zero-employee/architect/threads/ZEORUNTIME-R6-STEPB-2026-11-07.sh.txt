@@ -1,0 +1,166 @@
+#!/bin/bash
+# ZEORUNTIME-R6-STEPB-2026-11-07.sh
+# Created: 2026-11-07 . Status: prepared by the Architect, NOT RUN.
+# Step B v2: disposable native mutation qualification with the council's own driver,
+# qualify-macos.sh --mutations, on the zeoruntime R6 helper (a595ea76, tree e951a1ea).
+# Requires ZEORUNTIME-R6-USERS-INSTALL-2026-11-07.sh to have ended OK first.
+# Report: ABSORPTION-zeoruntime-r6-2026-11-07.md.
+#
+# Run as: sudo bash /Volumes/ZeoWorkCS/zeo-evidence/architect/threads/ZEORUNTIME-R6-STEPB-2026-11-07.sh
+#
+# - refuses unless macOS, euid 0, Mac-mini, the reviewed hardware UUID, and the installed
+#   catalogue is exactly the reviewed revision 1;
+# - refuses if the 69001 reservation is already used (a live row or a tombstone): a rerun needs
+#   a new reservation in catalogue revision 2, never a reused GUID;
+# - rechecks live that UID and GID 69001 are unused and nothing runs as 69001;
+# - copies the helper (0555), test binary (0555), driver and plan into a new root 0755 folder,
+#   with every sha256 checked before and after the copy;
+# - runs qualify-macos.sh --mutations, which runs qualify-native-mutations and the root fixtures;
+# - then reports, never repairs: ZeoQual mounts, _zs_qual_ records, intent.json, users.json,
+#   and a read-only final audit. Nothing is unmounted or deleted by this script.
+# Ends with exactly one line: RESULT ZEORUNTIME-R6-STEPB OK or FAIL <reasons>.
+set -u
+PATH=/usr/bin:/bin:/usr/sbin:/sbin
+export PATH
+
+SRC=/Volumes/ZeoWorkCS/zeo-evidence/architect/threads/zeoruntime-r6-stepb-20261107
+TOOL_SHA=3c6e8fe91682e215bed49ff9fb1274be7aa9392a7d0dc3dc37928281e0d226f0
+TEST_SHA=a7ef0d3f357351c6a05cc3da63e83eae30b6009a95f7098a0fa1673bd8697f53
+PLAN_SHA=010d2e4ab84e99d3a1a8be2a3369a8570142ea2eb761372e990d521ef22a221e
+DRIVER_SHA=97054304c3817be0b374447b71ea60fb5d608eac478d596b14a6ef3df80d28ea
+CAT_SHA=fea9d8334ec07e766af33a3a577a53774b5ff60a4d595ad57ef03d0c8fdc02bf
+HOST=Mac-mini
+HOST_UUID=D472ECF5-C8EC-50C9-B503-678EBC5DD8DE
+QID=69001
+UGUID=13DEBB5A-F63E-4670-9EEC-2D7F1235D4AA
+GGUID=B7F135FF-3644-4402-A6B0-F552E236A8B8
+STATE=/private/var/db/zeo-seat-access
+TAG=ZEORUNTIME-R6-STEPB
+
+W=""
+REASONS=""
+DONE=0
+reason() { REASONS="${REASONS:+$REASONS;}$1"; }
+sha_of() { /usr/bin/shasum -a 256 "$1" 2>/dev/null | /usr/bin/awk '{print $1}'; }
+new_dirs() { /usr/bin/find /private/var/db -maxdepth 1 -type d \( -name 'zeo-native-qualification-*' -o -name 'zeo-seat-r5.*' \) -newer "$W/w/start" 2>/dev/null; }
+copy_out() {
+  [ -n "$W" ] && [ -d "$W/w" ] || return 0
+  out="$SRC/run-stepb-$(/bin/date -u +%Y%m%dT%H%M%SZ)"
+  /bin/mkdir -m 0755 "$out" 2>/dev/null || { echo "R6 evidence-copy: could not create $out"; return 0; }
+  for f in result.txt run.log driver.log audit.json audit.err users-before.json users-after.json; do
+    [ -f "$W/w/$f" ] && /bin/cp "$W/w/$f" "$out/$f" && /bin/chmod 0644 "$out/$f"
+  done
+  if [ -f "$W/w/start" ]; then
+    n=0
+    for d in $(new_dirs); do
+      n=$((n+1))
+      for f in intent.json native-mutations.log root-fixtures.log; do
+        [ -f "$d/$f" ] && /bin/cp "$d/$f" "$out/$n-$f" && /bin/chmod 0644 "$out/$n-$f"
+      done
+      echo "$d" > "$out/$n-source-folder.txt"; /bin/chmod 0644 "$out/$n-source-folder.txt"
+    done
+  fi
+  /bin/chmod 0755 "$out"
+  echo "R6 evidence-copy: $out"
+}
+finish() {
+  [ "$DONE" = 1 ] && return
+  DONE=1
+  if [ -z "$REASONS" ]; then line="RESULT $TAG OK work=${W:-none}"; else line="RESULT $TAG FAIL $REASONS work=${W:-none}"; fi
+  if [ -n "$W" ] && [ -d "$W/w" ]; then echo "$line" > "$W/w/result.txt"; copy_out; fi
+  echo "$line"
+}
+trap finish EXIT
+trap 'reason interrupted; exit 20' INT TERM HUP
+abort() { reason "$1"; exit 20; }
+
+# 1. Venue and installed catalogue.
+[ "$(/usr/bin/uname -s)" = Darwin ] || abort not-macos
+[ "$(/usr/bin/id -u)" = 0 ] || abort not-root
+[ "$(/usr/sbin/scutil --get LocalHostName 2>/dev/null)" = "$HOST" ] || abort host-not-$HOST
+uuid="$(/usr/sbin/system_profiler SPHardwareDataType 2>/dev/null | /usr/bin/awk -F': ' '/Hardware UUID/{print $2}')"
+[ "$uuid" = "$HOST_UUID" ] || abort hardware-uuid-mismatch
+[ "$(sha_of "$STATE/org-identities.json")" = "$CAT_SHA" ] || abort installed-catalogue-not-reviewed-revision-1
+[ -f "$STATE/users.json" ] || abort users-json-missing
+/usr/bin/grep -q -e "$UGUID" -e "$GGUID" "$STATE/users.json" && abort reservation-69001-already-used-needs-revision-2
+
+# 2. Inputs before copy.
+[ "$(sha_of "$SRC/zeo-seat-access")" = "$TOOL_SHA" ] || abort hash-mismatch-before-copy:zeo-seat-access
+[ "$(sha_of "$SRC/seataccess.test")" = "$TEST_SHA" ] || abort hash-mismatch-before-copy:seataccess.test
+[ "$(sha_of "$SRC/plan-69001.json")" = "$PLAN_SHA" ] || abort hash-mismatch-before-copy:plan-69001.json
+[ "$(sha_of "$SRC/qualify-macos.sh")" = "$DRIVER_SHA" ] || abort hash-mismatch-before-copy:qualify-macos.sh
+
+# 3. Live recheck, read-only.
+users="$(/usr/bin/dscl . -list /Users UniqueID 2>/dev/null)"
+groups="$(/usr/bin/dscl . -list /Groups PrimaryGroupID 2>/dev/null)"
+upg="$(/usr/bin/dscl . -list /Users PrimaryGroupID 2>/dev/null)"
+[ -n "$users" ] && [ -n "$groups" ] && [ -n "$upg" ] || abort dscl-unreadable
+echo "$users" | /usr/bin/awk -v id=$QID '$2==id{f=1} END{exit !f}' && abort uid-$QID-in-use
+echo "$groups" | /usr/bin/awk -v id=$QID '$2==id{f=1} END{exit !f}' && abort gid-$QID-in-use
+echo "$upg" | /usr/bin/awk -v id=$QID '$2==id{f=1} END{exit !f}' && abort gid-$QID-is-a-user-primary-group
+/bin/ps -axo uid= | /usr/bin/awk -v id=$QID '$1==id{f=1} END{exit !f}' && abort processes-running-as-$QID
+/sbin/mount | /usr/bin/grep -q ' on /Volumes/ZeoQual-' && abort zeoqual-mount-exists-before-run
+{ /usr/bin/dscl . -list /Users; /usr/bin/dscl . -list /Groups; } 2>/dev/null | /usr/bin/grep -q '^_zs_qual_' && abort zs_qual-records-exist-before-run
+
+# 4. New root-owned work folder; copy; check after copy.
+W="$(/usr/bin/mktemp -d /private/var/db/zeo-r6-stepb.XXXXXXXX)" || { W=""; abort mktemp-failed; }
+/usr/sbin/chown root:wheel "$W" && /bin/chmod 0755 "$W" || abort work-folder-perms
+/bin/mkdir -m 0700 "$W/w" || abort work-subfolder
+exec > >(/usr/bin/tee -a "$W/w/run.log") 2>&1
+echo "R6 work folder: $W"
+/usr/bin/install -o root -g wheel -m 0555 "$SRC/zeo-seat-access" "$W/zeo-seat-access" || abort copy-zeo-seat-access
+/usr/bin/install -o root -g wheel -m 0555 "$SRC/seataccess.test" "$W/seataccess.test" || abort copy-seataccess.test
+/usr/bin/install -o root -g wheel -m 0444 "$SRC/qualify-macos.sh" "$W/qualify-macos.sh" || abort copy-driver
+/usr/bin/install -o root -g wheel -m 0400 "$SRC/plan-69001.json" "$W/w/plan-69001.json" || abort copy-plan
+[ "$(sha_of "$W/zeo-seat-access")" = "$TOOL_SHA" ] || abort hash-mismatch-after-copy:zeo-seat-access
+[ "$(sha_of "$W/seataccess.test")" = "$TEST_SHA" ] || abort hash-mismatch-after-copy:seataccess.test
+[ "$(sha_of "$W/qualify-macos.sh")" = "$DRIVER_SHA" ] || abort hash-mismatch-after-copy:qualify-macos.sh
+[ "$(sha_of "$W/w/plan-69001.json")" = "$PLAN_SHA" ] || abort hash-mismatch-after-copy:plan-69001.json
+/bin/cp "$STATE/users.json" "$W/w/users-before.json"
+/usr/bin/touch "$W/w/start"
+
+# 5. The council's driver, --mutations mode (no pilot draft).
+cd "$W" || abort cd-work
+/bin/bash "$W/qualify-macos.sh" --mutations "$W/zeo-seat-access" "$TOOL_SHA" "$W/seataccess.test" "$TEST_SHA" "$W/w/plan-69001.json" "$PLAN_SHA" > "$W/w/driver.log" 2>&1
+dx=$?
+/bin/cat "$W/w/driver.log"
+[ "$dx" = 0 ] || reason driver-exit-$dx
+/usr/bin/grep -q '^RESULT qualification_driver EXIT_0 disposable-subset-complete-not-pilot-acceptance$' "$W/w/driver.log" || reason driver-final-line-not-ok
+notpass="$(/usr/bin/awk '$1=="RESULT" && ($3=="FAIL" || $3=="NOT_RUN" || $3=="DRIFT") && $2!="pilot_start_and_wake" && $2!="guest_landlock" && $2!="lease_expiry_revocation" && $2!="fifty_legacy_seats_unchanged" && $2!="pilot_acceptance" {print $2}' "$W/w/driver.log" | /usr/bin/tr '\n' ',')"
+[ -z "$notpass" ] || reason claims-not-passed:${notpass%,}
+/usr/bin/grep -q '^RESULT USER-REGISTRY OK post-cleanup' "$W/w/driver.log" || reason post-cleanup-audit-not-ok
+
+# 6. Leftovers: report only. Never unmount, detach or delete.
+left_mounts="$(/sbin/mount | /usr/bin/grep ' on /Volumes/ZeoQual-')"
+if [ -n "$left_mounts" ]; then
+  echo "R6 still mounted after run (NOT unmounted by this script):"; echo "$left_mounts"; reason zeoqual-still-mounted
+else
+  echo "R6 still mounted after run: none"
+fi
+left_records="$( { /usr/bin/dscl . -list /Users; /usr/bin/dscl . -list /Groups; } 2>/dev/null | /usr/bin/grep '^_zs_qual_' | /usr/bin/tr '\n' ' ')"
+if [ -n "$left_records" ]; then
+  echo "R6 directory records left (NOT deleted by this script): $left_records"; reason zs_qual-records-left
+  echo "R6 reconcile path (not run here): ZEORUNTIME-R6-USERS-CLEANUP-2026-11-07.sh"
+else
+  echo "R6 directory records left: none"
+fi
+found=0
+for d in $(new_dirs); do
+  found=1
+  [ -f "$d/intent.json" ] && echo "R6 intent: $d/intent.json"
+  /bin/ls -l "$d" | /usr/bin/awk 'NR>1{print "R6 evidence file: " $0}'
+done
+[ "$found" = 1 ] || echo "R6 intent: none created"
+/bin/cp "$STATE/users.json" "$W/w/users-after.json"
+echo "R6 users.json after run:"; /bin/cat "$STATE/users.json"
+/usr/bin/grep -q -e "\"guid\": \"$UGUID\"" -e "\"guid\": \"$GGUID\"" "$STATE/users.json" && reason live-test-rows-remain
+
+# 7. Final read-only audit.
+"$W/zeo-seat-access" audit --host-uuid "$HOST_UUID" > "$W/w/audit.json" 2> "$W/w/audit.err"
+ax=$?
+/bin/cat "$W/w/audit.err"; /bin/cat "$W/w/audit.json"
+[ "$ax" = 0 ] || reason final-audit-exit-$ax
+/usr/bin/grep -qx 'RESULT USER-REGISTRY OK' "$W/w/audit.err" || reason final-audit-not-ok
+
+[ -z "$REASONS" ] && exit 0
+exit 20

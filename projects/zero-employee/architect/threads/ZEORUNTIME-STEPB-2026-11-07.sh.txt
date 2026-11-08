@@ -1,0 +1,165 @@
+#!/bin/bash
+# ZEORUNTIME-STEPB-2026-11-07.sh
+# Created: 2026-11-07 . Status: prepared by the Architect, NOT RUN.
+# Step B of the zeoruntime R4 receiving sequence: disposable native mutation
+# qualification on the Mac mini, then the seataccess root fixture tests.
+# Candidate: council 6488487f, rebuilt as scratch 68086e95 (tree 4d77cbae).
+# Report: ABSORPTION-zeoruntime-r4-2026-11-07.md section 4.
+#
+# Run as: sudo bash /Volumes/ZeoWorkCS/zeo-evidence/architect/threads/ZEORUNTIME-STEPB-2026-11-07.sh
+#
+# What it does:
+#  - refuses unless macOS, euid 0, LocalHostName Mac-mini and the reviewed hardware UUID;
+#  - checks the sha256 of the two binaries and the plan before and after copying them
+#    into a new root-owned folder /private/var/db/zeo-stepb.XXXXXXXX;
+#  - rechecks that UID and GID 65010 are unused and that nothing runs as 65010;
+#  - runs zeo-seat-access qualify-native-mutations directly, then the root fixture binary;
+#  - reports any /Volumes/ZeoQual-* mount and any _zs_qual_ record left after the run,
+#    and the intent.json path, WITHOUT unmounting or deleting anything;
+#  - copies the logs and intent.json to a readable run folder next to the inputs;
+#  - always ends with exactly one line: RESULT ZEORUNTIME-STEPB OK or FAIL <reasons>.
+# The work folder is 0755 so the unprivileged probe child (UID 65010) can execute the
+# binary. Plan, logs and test temp live in its 0700 subfolder w/.
+set -u
+PATH=/usr/bin:/bin:/usr/sbin:/sbin
+export PATH
+
+SRC=/Volumes/ZeoWorkCS/zeo-evidence/architect/threads/zeoruntime-stepb-20261107
+TOOL_SHA=927f2e467e5e2f83a3106ce3aee694b581fe2fd279ceea92724d6cee446a8ef9
+TEST_SHA=6de2d18770409d23b7b007647815c3dde8e9b0a4aa1b72f44bba9d53bae0a6e9
+PLAN_SHA=c710097e702715b66071d5aa7a34658f69d8872d401b2ac91252479270a0bf30
+HOST=Mac-mini
+HOST_UUID=D472ECF5-C8EC-50C9-B503-678EBC5DD8DE
+QID=65010
+
+W=""
+OUT=""
+REASONS=""
+DONE=0
+
+reason() { REASONS="${REASONS:+$REASONS;}$1"; }
+
+sha_of() { /usr/bin/shasum -a 256 "$1" 2>/dev/null | /usr/bin/awk '{print $1}'; }
+
+copy_out() {
+  [ -n "$W" ] && [ -d "$W/w" ] || return 0
+  OUT="$SRC/run-$(/bin/date -u +%Y%m%dT%H%M%SZ)"
+  /bin/mkdir -m 0755 "$OUT" 2>/dev/null || { echo "STEPB evidence-copy: could not create $OUT"; return 0; }
+  for f in result.txt stepb.log native-mutations.log root-fixtures.log; do
+    [ -f "$W/w/$f" ] && /bin/cp "$W/w/$f" "$OUT/$f" && /bin/chmod 0644 "$OUT/$f"
+  done
+  n=0
+  for d in $(/usr/bin/find /private/var/db -maxdepth 1 -type d -name 'zeo-native-qualification-*' -newer "$W/w/start" 2>/dev/null); do
+    n=$((n+1))
+    [ -f "$d/intent.json" ] && /bin/cp "$d/intent.json" "$OUT/intent-$n.json" && /bin/chmod 0644 "$OUT/intent-$n.json"
+  done
+  /bin/chmod 0755 "$OUT"
+  echo "STEPB evidence-copy: $OUT"
+}
+
+finish() {
+  [ "$DONE" = 1 ] && return
+  DONE=1
+  if [ -z "$REASONS" ]; then
+    line="RESULT ZEORUNTIME-STEPB OK work=${W:-none}"
+  else
+    line="RESULT ZEORUNTIME-STEPB FAIL $REASONS work=${W:-none}"
+  fi
+  if [ -n "$W" ] && [ -d "$W/w" ]; then
+    echo "$line" > "$W/w/result.txt"
+    copy_out
+  fi
+  echo "$line"
+}
+trap finish EXIT
+trap 'reason interrupted; exit 20' INT TERM HUP
+
+abort() { reason "$1"; exit 20; }
+
+# 1. Venue.
+[ "$(/usr/bin/uname -s)" = Darwin ] || abort not-macos
+[ "$(/usr/bin/id -u)" = 0 ] || abort not-root
+[ "$(/usr/sbin/scutil --get LocalHostName 2>/dev/null)" = "$HOST" ] || abort host-not-$HOST
+uuid="$(/usr/sbin/system_profiler SPHardwareDataType 2>/dev/null | /usr/bin/awk -F': ' '/Hardware UUID/{print $2}')"
+[ "$uuid" = "$HOST_UUID" ] || abort hardware-uuid-mismatch
+
+# 2. Inputs before copy.
+[ "$(sha_of "$SRC/zeo-seat-access")" = "$TOOL_SHA" ] || abort hash-mismatch-before-copy:zeo-seat-access
+[ "$(sha_of "$SRC/seataccess.test")" = "$TEST_SHA" ] || abort hash-mismatch-before-copy:seataccess.test
+[ "$(sha_of "$SRC/plan.json")" = "$PLAN_SHA" ] || abort hash-mismatch-before-copy:plan.json
+
+# 3. Identity and venue recheck, read-only.
+users="$(/usr/bin/dscl . -list /Users UniqueID 2>/dev/null)"
+groups="$(/usr/bin/dscl . -list /Groups PrimaryGroupID 2>/dev/null)"
+upg="$(/usr/bin/dscl . -list /Users PrimaryGroupID 2>/dev/null)"
+[ -n "$users" ] && [ -n "$groups" ] && [ -n "$upg" ] || abort dscl-unreadable
+echo "$users" | /usr/bin/awk -v id=$QID '$2==id{f=1} END{exit !f}' && abort uid-$QID-in-use
+echo "$groups" | /usr/bin/awk -v id=$QID '$2==id{f=1} END{exit !f}' && abort gid-$QID-in-use
+echo "$upg" | /usr/bin/awk -v id=$QID '$2==id{f=1} END{exit !f}' && abort gid-$QID-is-a-user-primary-group
+/bin/ps -axo uid= | /usr/bin/awk -v id=$QID '$1==id{f=1} END{exit !f}' && abort processes-running-as-$QID
+/sbin/mount | /usr/bin/grep -q ' on /Volumes/ZeoQual-' && abort zeoqual-mount-exists-before-run
+pre_records="$(echo "$users" | /usr/bin/awk '$1 ~ /^_zs_qual_/' | /usr/bin/wc -l | /usr/bin/tr -d ' ')"
+[ "$pre_records" = 0 ] || abort zs_qual-records-exist-before-run
+
+# 4. New root-owned work folder; copy; check after copy.
+W="$(/usr/bin/mktemp -d /private/var/db/zeo-stepb.XXXXXXXX)" || { W=""; abort mktemp-failed; }
+/usr/sbin/chown root:wheel "$W" && /bin/chmod 0755 "$W" || abort work-folder-perms
+/bin/mkdir -m 0700 "$W/w" "$W/w/t" || abort work-subfolder
+exec > >(/usr/bin/tee -a "$W/w/stepb.log") 2>&1
+echo "STEPB work folder: $W"
+/usr/bin/install -o root -g wheel -m 0555 "$SRC/zeo-seat-access" "$W/zeo-seat-access" || abort copy-zeo-seat-access
+/usr/bin/install -o root -g wheel -m 0555 "$SRC/seataccess.test" "$W/seataccess.test" || abort copy-seataccess.test
+/usr/bin/install -o root -g wheel -m 0400 "$SRC/plan.json" "$W/w/plan.json" || abort copy-plan
+[ "$(sha_of "$W/zeo-seat-access")" = "$TOOL_SHA" ] || abort hash-mismatch-after-copy:zeo-seat-access
+[ "$(sha_of "$W/seataccess.test")" = "$TEST_SHA" ] || abort hash-mismatch-after-copy:seataccess.test
+[ "$(sha_of "$W/w/plan.json")" = "$PLAN_SHA" ] || abort hash-mismatch-after-copy:plan.json
+/usr/bin/touch "$W/w/start"
+
+# 5. Disposable native mutations, directly (not zeo seat users, not the draft script).
+cd "$W" || abort cd-work
+"$W/zeo-seat-access" qualify-native-mutations --draft "$W/w/plan.json" --sha256 "$PLAN_SHA" > "$W/w/native-mutations.log" 2>&1
+mx=$?
+/bin/cat "$W/w/native-mutations.log"
+[ "$mx" = 0 ] || reason mutations-exit-$mx
+fails="$(/usr/bin/awk '$1=="RESULT" && ($3=="FAIL" || $3=="NOT_RUN") && $2!="pilot_start_and_wake" && $2!="guest_landlock" && $2!="lease_expiry_revocation" && $2!="fifty_legacy_seats_unchanged" {print $2}' "$W/w/native-mutations.log" | /usr/bin/tr '\n' ',')"
+[ -z "$fails" ] || reason mutation-claims-not-passed:${fails%,}
+
+# 6. Root fixture tests, labelled as fixtures, never as native effects.
+cd "$W/w" || abort cd-work-w
+/usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin HOME=/var/root LANG=C TMPDIR="$W/w/t" ZEO_TEST_AUTHORITY_PARENT="$W/w/t" ZEO_REQUIRE_POMAR_SOCKET=1 \
+  "$W/seataccess.test" -test.v -test.count=1 > "$W/w/root-fixtures.log" 2>&1
+fx=$?
+/usr/bin/awk '/^--- (PASS|FAIL|SKIP): / {s=$2; sub(":$","",s); print "RESULT root_fixture." $3, s, "fixture-not-native-effect"}' "$W/w/root-fixtures.log"
+fpass="$(/usr/bin/grep -c '^--- PASS: ' "$W/w/root-fixtures.log")"
+ffail="$(/usr/bin/grep -c -e '--- FAIL: ' "$W/w/root-fixtures.log")"
+fskip="$(/usr/bin/grep -c -e '--- SKIP: ' "$W/w/root-fixtures.log")"
+echo "STEPB root fixtures: exit $fx, top-level pass $fpass, fail lines $ffail, skip lines $fskip"
+[ "$fx" = 0 ] || reason fixtures-exit-$fx
+[ "$fskip" = 0 ] || reason fixture-skips-$fskip
+
+# 7. Leftovers: report only. Never unmount, detach or delete.
+left_mounts="$(/sbin/mount | /usr/bin/grep ' on /Volumes/ZeoQual-')"
+if [ -n "$left_mounts" ]; then
+  echo "STEPB still mounted after run (NOT unmounted by this script):"
+  echo "$left_mounts"
+  reason zeoqual-still-mounted
+else
+  echo "STEPB still mounted after run: none"
+fi
+left_records="$( { /usr/bin/dscl . -list /Users; /usr/bin/dscl . -list /Groups; } 2>/dev/null | /usr/bin/grep '^_zs_qual_' | /usr/bin/tr '\n' ' ')"
+if [ -n "$left_records" ]; then
+  echo "STEPB directory records left (NOT deleted by this script): $left_records"
+  reason zs_qual-records-left
+else
+  echo "STEPB directory records left: none"
+fi
+found=0
+for d in $(/usr/bin/find /private/var/db -maxdepth 1 -type d -name 'zeo-native-qualification-*' -newer "$W/w/start" 2>/dev/null); do
+  found=1
+  echo "STEPB intent: $d/intent.json"
+  /bin/ls -l "$d" | /usr/bin/awk 'NR>1{print "STEPB evidence file: " $0}'
+done
+[ "$found" = 1 ] || echo "STEPB intent: none created (refused before effects)"
+
+[ -z "$REASONS" ] && exit 0
+exit 20

@@ -1,0 +1,108 @@
+package workregistry
+
+// Architect R8 receiving check (scratch only, 2026-11-08). Phase 1 runs on R7 (schema v1) and
+// writes a registry plus a JSON receipt; phase 2 runs on R8 against a COPY and must migrate it.
+import (
+	"context"
+	"encoding/json"
+	"os"
+	"testing"
+
+	"github.com/zeroemployeeorg/zero-employee/internal/seataccess"
+)
+
+type zzReceipt struct {
+	Version    int               `json:"user_version"`
+	Events     int               `json:"events"`
+	Operations int               `json:"operations"`
+	Results    map[string]Result `json:"results"`
+}
+
+func zzCount(t *testing.T, s *Store) (int, int, int) {
+	var v, ev, op int
+	if e := s.db.QueryRow("PRAGMA user_version").Scan(&v); e != nil {
+		t.Fatal(e)
+	}
+	if e := s.db.QueryRow("SELECT count(*) FROM events").Scan(&ev); e != nil {
+		t.Fatal(e)
+	}
+	if e := s.db.QueryRow("SELECT count(*) FROM operations").Scan(&op); e != nil {
+		t.Fatal(e)
+	}
+	return v, ev, op
+}
+
+func TestZZMigratePhase1R7(t *testing.T) {
+	root, out := os.Getenv("ZZ_ROOT"), os.Getenv("ZZ_OUT")
+	if root == "" || out == "" {
+		t.Skip("ZZ_ROOT and ZZ_OUT")
+	}
+	a := &testAdmission{}
+	s, e := Open(root, true, a)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer s.Close()
+	cat := zzCatalog()
+	apply(t, s, manager, "syncIdentities", Request{OperationID: "identities", Catalog: &cat})
+	apply(t, s, manager, "registerProject", Request{OperationID: "project", Project: "project"})
+	res := map[string]Result{}
+	for _, id := range []string{"m1", "m2", "m3"} {
+		res[id] = apply(t, s, manager, "createSOW", Request{OperationID: id, Project: "project", Stream: "stream-" + id})
+	}
+	v, ev, op := zzCount(t, s)
+	b, _ := json.MarshalIndent(zzReceipt{v, ev, op, res}, "", "  ")
+	if e := os.WriteFile(out, b, 0o600); e != nil {
+		t.Fatal(e)
+	}
+	t.Logf("R7 v%d events=%d operations=%d", v, ev, op)
+}
+
+func TestZZMigratePhase2R8(t *testing.T) {
+	root, in := os.Getenv("ZZ_ROOT"), os.Getenv("ZZ_IN")
+	if root == "" || in == "" {
+		t.Skip("ZZ_ROOT and ZZ_IN")
+	}
+	var before zzReceipt
+	b, e := os.ReadFile(in)
+	if e != nil || json.Unmarshal(b, &before) != nil {
+		t.Fatal("receipt", e)
+	}
+	a := &testAdmission{}
+	s, e := Open(root, false, a)
+	if e != nil {
+		t.Fatal("open v1 copy with R8: ", e)
+	}
+	v, ev, op := zzCount(t, s)
+	t.Logf("after migration: v%d events=%d operations=%d (before v%d %d %d)", v, ev, op, before.Version, before.Events, before.Operations)
+	if before.Version != 1 || v != 2 || ev != before.Events || op != before.Operations {
+		t.Fatal("migration changed counts or version")
+	}
+	for id, r := range before.Results {
+		again, e := s.Apply(context.Background(), manager, "createSOW", Request{OperationID: id, Project: "project", Stream: "stream-" + id})
+		if e != nil || again != r {
+			t.Fatalf("replay %s: %v %#v != %#v", id, e, again, r)
+		}
+	}
+	if _, e := s.Apply(context.Background(), manager, "createSOW", Request{OperationID: "m1", Project: "project", Stream: "other"}); e == nil {
+		t.Fatal("same operation id, different payload accepted")
+	}
+	apply(t, s, manager, "createSOW", Request{OperationID: "m4", Project: "project", Stream: "stream-m4"})
+	_, ev2, op2 := zzCount(t, s)
+	t.Logf("after replays and one new op: events=%d operations=%d", ev2, op2)
+	if ev2 <= ev || op2 != op+1 {
+		t.Fatal("new op not recorded once")
+	}
+	for _, q := range []string{"UPDATE events SET data=data", "DELETE FROM events", "UPDATE operations SET result=result", "DELETE FROM operations"} {
+		if _, e := s.db.Exec(q); e == nil {
+			t.Fatalf("%q was allowed", q)
+		} else {
+			t.Logf("%q refused: %v", q, e)
+		}
+	}
+	s.Close()
+}
+
+func zzCatalog() seataccess.IdentityCatalog {
+	return seataccess.IdentityCatalog{Schema: "zeo.org-identities/v1", Revision: 1, Organization: "test-org", Hosts: []seataccess.IdentityHost{{Name: "test-host", UUID: "11111111-1111-4111-8111-111111111111"}}, Seats: []seataccess.IdentitySeat{{ID: "worker", InboxID: "worker", Repositories: []string{"test-org/code"}}, {ID: "reviewer", InboxID: "reviewer", Repositories: []string{"test-org/code"}}}}
+}

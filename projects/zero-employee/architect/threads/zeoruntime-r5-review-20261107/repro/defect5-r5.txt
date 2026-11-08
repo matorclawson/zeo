@@ -1,0 +1,14 @@
+# R5 defect 5 reproduction: copy of docs/seat-access/qualify-macos.sh with only the root/venue check disabled, run as non-root
+$ bash qualify-macos-novenue.sh --mutations FAKE_TOOL 0000000000000000000000000000000000000000000000000000000000000000 x 0000000000000000000000000000000000000000000000000000000000000000 x 0000000000000000000000000000000000000000000000000000000000000000
+RESULT input_tool FAIL hash-or-custody
+RESULT qualification_driver EXIT_20 input-tool-refused
+exit 20
+$ bash qualify-macos.sh (unmodified, non-root) --mutations FAKE_TOOL ...
+RESULT venue FAIL requires-root-on-macOS
+RESULT qualification_driver EXIT_20 requires-root-on-macOS
+exit 20
+$ bash qualify-macos.sh (unmodified) with wrong arg count
+usage: qualify-macos.sh --mutations TOOL SHA TEST_BINARY SHA PLAN SHA
+   or: qualify-macos.sh TOOL SHA TEST_BINARY SHA DRAFT SHA SEAT [PLAN SHA]
+RESULT qualification_driver EXIT_2 arguments
+exit 2

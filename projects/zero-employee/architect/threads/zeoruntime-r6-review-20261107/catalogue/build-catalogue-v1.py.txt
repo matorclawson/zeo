@@ -1,0 +1,68 @@
+"""Build the zeo.org-identities/v1 catalogue, revision 1, from the Architect's records.
+
+Inputs (all read-only):
+  argv[1] USER-REGISTRY.tsv           (kind host name id purpose owner created since remove_when)
+  argv[2] live-guids.tsv              (host Kind name GUID id, read live with dscl on each host)
+  argv[3] REGISTRY-INPUT-53.json      (the 53-seat candidate registry behind ORG-CHART.json)
+  argv[4] seat-repos.tsv              (seat, observed remote, GitHub full_name, fork, parent)
+  argv[5] output path
+Seats are planned and unbound: no user or group GUIDs, never installed.
+"""
+import json
+import sys
+
+HOSTS = {"Mac-mini": "D472ECF5-C8EC-50C9-B503-678EBC5DD8DE", "ENG-UK-0006": "164D783C-F886-52B5-BCD7-4E8F08864C8C"}
+PROTECTED = {("ENG-UK-0006", "security"), ("ENG-UK-0006", "securityteam"), ("ENG-UK-0006", "itsupport")}
+TEST = [("Users", "13DEBB5A-F63E-4670-9EEC-2D7F1235D4AA"), ("Groups", "B7F135FF-3644-4402-A6B0-F552E236A8B8")]
+
+reg_tsv, guid_tsv, seats_json, repos_tsv, out = sys.argv[1:6]
+
+guids = {}
+for line in open(guid_tsv):
+    f = line.rstrip("\n").split("\t")
+    if len(f) == 5 and f[0] in HOSTS:
+        guids[(f[0], f[1], f[2])] = (f[3], int(f[4]))
+
+records = []
+rows = [l.rstrip("\n").split("\t") for l in open(reg_tsv)][1:]
+for kind, host, name, ident, purpose, owner, created, since, remove in rows:
+    k = "Users" if kind == "user" else "Groups"
+    guid, live_id = guids[(host, k, name)]
+    if live_id != int(ident):
+        raise SystemExit(f"live id {live_id} != registry id {ident} for {host} {k} {name}")
+    if since in ("", "?"):
+        since = "unknown: not recorded at creation"
+    records.append({
+        "kind": k, "host_uuid": HOSTS[host], "name": name, "id": int(ident), "guid": guid,
+        "class": "existing", "purpose": purpose, "owner": owner, "created_by": created,
+        "since": since, "remove_when": remove, "protected": (host, name) in PROTECTED,
+    })
+for k, g in TEST:
+    records.append({
+        "kind": k, "host_uuid": HOSTS["Mac-mini"], "name": "_zs_qual_69001", "id": 69001, "guid": g,
+        "class": "test", "purpose": "disposable account for step B native mutation qualification (zeoruntime R6)",
+        "owner": "zeoruntime", "created_by": "architect", "since": "2026-11-07",
+        "remove_when": "at the end of each step B run; the final audit must show it absent", "protected": False,
+    })
+
+repos = {}
+for line in open(repos_tsv):
+    seat, observed, full, fork, parent = line.rstrip("\n").split("\t")
+    canon = parent if (fork == "true" and observed.split("/")[0] == "matorclawson" and parent != "-") else full
+    repos.setdefault(seat, [])
+    if canon not in repos[seat]:
+        repos[seat].append(canon)
+
+seats, omitted = [], []
+for v in json.load(open(seats_json))["seats"]:
+    sid = v["stable_id"]
+    if sid not in repos:
+        omitted.append(sid)
+        continue
+    seats.append({"id": sid, "inbox_id": v["mailbox_id"], "repositories": repos[sid]})
+
+cat = {"schema": "zeo.org-identities/v1", "revision": 1, "organization": "zeroemployeeorg",
+       "hosts": [{"name": n, "uuid": u} for n, u in HOSTS.items()], "records": records, "seats": seats}
+with open(out, "w") as fh:
+    fh.write(json.dumps(cat, indent=2) + "\n")
+print(f"records={len(records)} seats={len(seats)} omitted={omitted}")

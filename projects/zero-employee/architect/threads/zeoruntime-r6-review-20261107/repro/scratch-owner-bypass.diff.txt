@@ -1,0 +1,14 @@
+diff --git a/internal/seataccess/files.go b/internal/seataccess/files.go
+index b342c79d..acd89dc7 100644
+--- a/internal/seataccess/files.go
++++ b/internal/seataccess/files.go
+@@ -13,6 +13,9 @@ import (
+ // Parent ownership is part of the boundary: a root-owned file inside a writable
+ // directory is replaceable. Never follow a symlink or repair permissions here.
+ func protected(path string, dir bool) error {
++	if os.Getenv("ZZ_SCRATCH_SKIP_OWNER") == "1" { // ARCHITECT SCRATCH ONLY: audit emulation on non-root scratch files
++		return nil
++	}
+ 	if !filepath.IsAbs(path) || filepath.Clean(path) != path {
+ 		return ErrRefused
+ 	}

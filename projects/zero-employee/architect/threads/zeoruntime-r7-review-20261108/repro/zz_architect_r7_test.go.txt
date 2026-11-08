@@ -1,0 +1,124 @@
+package seataccess
+
+// Architect R7 reproductions (scratch only, 2026-11-08). Not part of the candidate.
+// Non-root: fake directories, t.TempDir roots, scratch owner bypass where noted.
+import (
+	"context"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func zzFence(t *testing.T, root string) error {
+	t.Helper()
+	return authorizeLegacyAt(filepath.Join(root, "registry.json"), "zeocouncil", "zeocouncil")
+}
+
+// Defect 8 matrix: neutral identity files allow; anything else refuses.
+func TestZZR7FenceMatrix(t *testing.T) {
+	write := func(root, name string) {
+		if e := os.WriteFile(filepath.Join(root, name), []byte("{}"), 0644); e != nil {
+			t.Fatal(e)
+		}
+	}
+	neutral := t.TempDir()
+	for _, n := range []string{"org-identities.json", "users.json", "users.lock", "user-effect-qualification.json", "user-effect-op1.json"} {
+		write(neutral, n)
+	}
+	if e := zzFence(t, neutral); e != nil {
+		t.Fatalf("identity and qualification state alone must allow legacy: %v", e)
+	}
+	t.Log("neutral set allows: OK")
+	cases := map[string]func(root string){
+		"unknown file":               func(r string) { write(r, "notes.txt") },
+		"managed marker":             func(r string) { write(r, "managed-authority.json") },
+		"operations log":             func(r string) { write(r, "operations.jsonl") },
+		"provision journal":          func(r string) { write(r, "provision-x.json") },
+		"atomic temp leftover":       func(r string) { write(r, ".seat-access-123") },
+		"symlink named users.json":   func(r string) { os.Symlink("/etc/hosts", filepath.Join(r, "users.json")) },
+		"directory named users.json": func(r string) { os.Mkdir(filepath.Join(r, "users.json"), 0755) },
+		"user-effect without .json":  func(r string) { write(r, "user-effect-x") },
+		"symlink user-effect":        func(r string) { os.Symlink("/etc/hosts", filepath.Join(r, "user-effect-a.json")) },
+	}
+	for name, mk := range cases {
+		r := t.TempDir()
+		write(r, "org-identities.json")
+		mk(r)
+		e := zzFence(t, r)
+		t.Logf("%-28s -> %v", name, e)
+		if e == nil {
+			t.Errorf("%s: expected refusal", name)
+		}
+	}
+	// Registry loss after managed install: marker plus identity state, registry.json gone.
+	r := t.TempDir()
+	write(r, "org-identities.json")
+	write(r, "users.json")
+	write(r, "managed-authority.json")
+	if e := zzFence(t, r); e == nil {
+		t.Fatal("registry loss after managed install must refuse")
+	}
+	t.Log("registry loss with marker refuses: OK")
+	// Never-installed host: no directory at all.
+	if e := zzFence(t, filepath.Join(t.TempDir(), "absent")); e != nil {
+		t.Fatalf("absent root must allow: %v", e)
+	}
+}
+
+// Defect 9: draft audit creates nothing; a missing catalogue reports NOT_INSTALLED.
+func TestZZR7DraftAudit(t *testing.T) {
+	cat, _ := identityFixture("test")
+	d := newDirectoryFixture()
+	root := filepath.Join(t.TempDir(), "never-installed")
+	c := Controller{Root: root, Native: Native{Command: d.command}}
+	report, e := c.AuditUsers(context.Background(), cat.Hosts[0].UUID)
+	t.Logf("installed audit, no catalogue: status=%s diffs=%v err=%v", report.Status, report.Differences, e)
+	if report.Status != "NOT_INSTALLED" {
+		t.Fatal("NOT_INSTALLED not distinct")
+	}
+	report, e = c.AuditDraft(context.Background(), cat.Hosts[0].UUID, cat)
+	t.Logf("draft audit, reservation not yet created: status=%s diffs=%v err=%v", report.Status, report.Differences, e)
+	if e != nil || report.Status != "OK" {
+		t.Fatal("draft audit should be OK with planned/test rows absent")
+	}
+	if _, e = os.Stat(root); !os.IsNotExist(e) || len(d.writes) != 0 {
+		t.Fatalf("draft audit created state or wrote: %v %v", e, d.writes)
+	}
+	// A record the catalogue says exists, with a different GUID live, must be drift.
+	bad := cat
+	bad.Records = append([]IdentityRecord(nil), cat.Records...)
+	bad.Records = append(bad.Records, IdentityRecord{Kind: "Users", HostUUID: cat.Hosts[0].UUID, Name: "root", ID: 0, GUID: "FFFFFFFF-0000-0000-0000-000000000000", Class: "existing", Purpose: "p", Owner: "o", CreatedBy: "c", Since: "2026-11-07", RemoveWhen: "never", Protected: true})
+	report, e = c.AuditDraft(context.Background(), cat.Hosts[0].UUID, bad)
+	t.Logf("draft audit, wrong GUID for root: status=%s diffs=%d err=%v", report.Status, len(report.Differences), e)
+}
+
+// Adoption: a test reservation whose name already exists live, with no row, refuses.
+func TestZZR7RefuseUnownedExistingAccount(t *testing.T) {
+	if os.Getenv("ZZ_SCRATCH_SKIP_OWNER") != "1" {
+		t.Skip("needs the scratch-only owner bypass")
+	}
+	cat, seat := identityFixture("test")
+	d := newDirectoryFixture()
+	d.records["/Users/"+seat.Account] = map[string]string{"UniqueID": "69001", "PrimaryGroupID": "20", "GeneratedUID": seat.UserGUID}
+	root := t.TempDir()
+	os.WriteFile(filepath.Join(root, "org-identities.json"), jsonBytes(cat), 0644)
+	os.WriteFile(filepath.Join(root, "users.json"), jsonBytes(UserRegistry{Schema: "zeo.user-registry/v1", Revision: 1, Rows: []UserRow{}, Removed: []string{}}), 0644)
+	c := Controller{Root: root, Native: Native{Command: d.command}}
+	// Control: same state, name absent live, must create.
+	d2 := newDirectoryFixture()
+	root2 := t.TempDir()
+	os.WriteFile(filepath.Join(root2, "org-identities.json"), jsonBytes(cat), 0644)
+	os.WriteFile(filepath.Join(root2, "users.json"), jsonBytes(UserRegistry{Schema: "zeo.user-registry/v1", Revision: 1, Rows: []UserRow{}, Removed: []string{}}), 0644)
+	c2 := Controller{Root: root2, Native: Native{Command: d2.command}}
+	e2 := c2.registeredCreate(context.Background(), cat, seat, "qualification", nil)
+	t.Logf("control, name absent: err=%v writes=%d", e2, len(d2.writes))
+	if e2 != nil || len(d2.writes) == 0 {
+		t.Fatal("control did not create; the refusal test below would be vacuous")
+	}
+	before := len(d.writes)
+	e := c.registeredCreate(context.Background(), cat, seat, "qualification", nil)
+	t.Logf("registeredCreate over a live same-name account: err=%v writes=%v", e, d.writes[before:])
+	if e == nil || len(d.writes) != before {
+		t.Fatal("adopted an unowned existing account")
+	}
+}
