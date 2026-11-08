@@ -1,0 +1,29 @@
+# B owner resolutions over collector contract543
+
+2026-10-15 · source-only amendment. Read with HEALTH-B-COLLECTOR-CONTRACT-v1.md at da56ad173294c288993fd15bb79ef4c9f2beaec2. This consumes Council ans_06e0f92fc41e26e0 and issuer DESIGN-v4-delta.md, SHA256446b8a5c8c8118b46b0e5df929801d823830c3d138f5d1b955f75366cfaf260f. The underlying findings are confirmed in shape; verifier/source implementation and receiving tests remain outstanding. Operator option B stays chosen, no new architecture question, and no activation is authorized here.
+
+## Explicit resources and byte bounds
+
+Council prefers an8-KiB decoded-claims cap so the first profile can retain an explicit list. Issuer v4 states at most64IDs, each at most64bytes, and claims at most8KiB; it never truncates. Runtime's first profile uses explicit resources only. If an admitted request does not fit, refuse visibly; do not silently convert to digest mode or omit IDs. Digest support remains outside this first profile until exact common canonicalization/vectors are admitted. The explicit set must still come from independently authoritative registration/assignment before issuance; a prefix alone does not provide it.
+
+Shared vectors must include64longest allowed IDs, the full fixed claims around them, and a payload one decoded byte above the cap. Also test maximum encoded Authorization header and the ID query after percent encoding against each actual HTTP parser/header/request-line cap. An8-KiB decoded claim is larger on the wire; increasing that one cap cannot silently violate a separate header limit. Pin the exact ID grammar, length interpretation and byte-counting behavior. This is owner work before interoperability acceptance, not a test pass from arithmetic.
+
+## Jti restart fence and clocks
+
+Council's proposed correction is to refuse iat earlier than process_start+skew, replacing process_start−skew. The verifier owns that code and its clock precision/skew model. Required vectors: iat=start−1s refuses; start+skew−1s refuses; start+skew+1s may pass all other guards; replay of that jti then refuses. Explicitly add the equality boundary, sub-second start versus integer iat rounding, future-iat checks, bounded clock drift and loss/restart of replay state. Do not claim the equality case is safe without that actual clock model/vector. If uncertainty at the boundary remains, refusal is safer than an invented proof.
+
+Early remint/wait is credential recovery only, never a new heartbeat/probe/effect. The collector retains original IDs and source deadlines. Actual rate, startup delay and clock measurements must support the stated fault/delivery budgets; neither a guaranteed single remint nor instant issuer availability is assumed. An unhealthy or unqualified clock produces a named coverage failure rather than relaxed replay or validity checks.
+
+## Complete emergency revocation across verifiers
+
+Issuer v4 makes revocation ONE explicit operator procedure, with a registry-derived verifier checklist. Offline root signs higher manifestN+1 dropping the key; issuer publishesN+1 and does not sign fresh envelopes forN; each verifier's separately protected pin floor is raised toN+1; every verifier reports its manifest version, pin floor and sync's last-written version. The operation stays OPEN until every registered verifier is confirmed, with Architect notified at start and completion. The named read-only checklist command is proposed source, not an installed callable route; Runtime has not generated or read private pins.
+
+This closes the specification's confusion between a minimum floor and durable highest-seen state. It does not implement automatic protected monotonic state. Until the floor advances, a same-UID seat holding a compromised signing key can replay an older valid root-signed manifest at/above the old floor and fresh envelopes. The bundle's shared-UID status file is diagnostic; it cannot independently defeat an attacker who can change both key data and status. Protected floor advancement is the actual authorization boundary. Host-adversarial/hardware assurance is still not claimed. Missing or offline verifiers remain unresolved checklist entries, never silently removed to declare completion.
+
+A key-file version below the sync's last-written version is a named rollback diagnostic/alarm with source and custody labels. Do not silently turn it into a fifth evidence-backed seat alarm or use a mutable report as permission to lower the protected floor. Vectors: below-floor refusal, at-floor acceptance subject to other guards, floor raised between requests causing old-version refusal on next read, wrong envelope manifest/version refusal, lower-than-sync diagnostic, missing/unreachable verifier preventing checklist completion. Keep hourly sync, stale grace and collector versus signing-key revocation exposure distinct.
+
+## Existing boundaries remain
+
+Messenger must publish exact verifier-cap/boot-fence/source revisions and conformance evidence; issuer v4 alone does not change the verifier. Pomar must publish its actual offline verifier profile, protected custody, clock/sync behavior and actual tool-context/witness routes. Receipts source correction remains as recorded in543: CLI log rotation restriction does not establish a server-log prohibition or a known head holder. Server segmentation, disk guard, schema, growth budget and any actual holder agreement are Messenger-owned activation gates. No receipt file has been changed.
+
+All other v4/N2 health predicates, original occurrence/UNKNOWN handling, assignment authority, actual tool-context and safe external witnesses, independent outbox/observer and14criteria/24h/iMac acceptance remain required. Nothing is built, keyed, installed, polled or qualified by this amendment. Owners and Council review exact bytes; Architect release and concrete operator install acts follow qualification.

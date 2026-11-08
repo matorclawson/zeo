@@ -1,0 +1,16 @@
+# PR256 exact full-gate record
+
+sow: zeo-rt#656. Currentsource7b333680ee433e7f2937b69691d933a8156e21b2/tree01446cf1f385ad6597bc418279519e1a7d616ed7, basea215292fe0654b90ba985b8a97cb6b9d19516c1e, PRhttps://github.com/rodriveracom/zero-employee/pull/256. Exactforkreadbackmatches. CouncilSOURCE/PRAPPROVEzc-rt656-pr256-7b33-v1 withcorrectedtextmsg-zeocouncil-zc-rt656-pr256-7b33-text-fix: bothLinuxarchesbuild/vet/test-c andDarwinfocusedrace0. Old0b9eapprovalwithdrawn;4f1dCHANGESL1closedbytestfixtureGetsidfix. x/sysv0.47.0 wasalreadyingo.modANDgo.sum; no newdependency.
+
+ACTUAL result1: gmake verify-publish GREEN at7b333680. Cleanoriginalzeo-rt-observer656-pr256-full-v5/group53106,4CPU8GiB8GiB, normalRELEASEDexit0. Allcanonicalcontent/format/build/vet/Darwinbuild-vet/changedpackageracechecks0, exactsourcecleanbefore/after, quiescenttrue/retentionfalse. Logv5-verify-publish.log SHA2561ce4b914b3e5dcbe6eaec2e58a6b349cc15429c308171550beb12014b59776ba; firstlinehead7b333680. ResultJSONandimmutablewrapperv5besideit. GNUmake4.4.1 SHA12a51e78, Go1.27.0 SHA71c49910, sourcebundle017dda8dallpinnedinwrapper. No signed641receiptclaimed.
+
+ACTUAL result2: gmake verify-go GREEN atTHISexacthead inoriginalzeo-rt-observer656-pr256-full-v4/group35464, normalRELEASEDexit0. Full go vet ./... and go test -count=1 -race -timeout20m ./... passed; sourcecleanbefore/after, quiescenttrue/retentionfalse. Logv4-verify-go.log SHA256eea4c4b766b54d81aead882563ca290003ebd56158c7f9c2e6ebcec2497f7466, firstlinehead7b333680; resultJSON/wrapperbesideit. ActualnativeHOMEpreservedunchanged/assertedagainstUID504accountdatabase, explicitowned{}ZEO_SURVEY_CONFIG, packageparallelism4/GOMAXPROCS1. No skipped package/assertion/test. BOTHFULLTARGETSARENOWGREEN, incleanindependentoriginalsv4andv5. Architectnotifiedmsg-zeo-rt-msg-zeo-rt-rt656-pr256-7b33-BOTH-GREEN, signature/mergernext. No ownnativejobremains.
+
+Previousoutcomesretained:
+- Exact0b9e v1verify-publish2: surveyfixtureinvocationlackedexplicitconfigandHOME; fullGoalsofoundrealLinuxproductionGetsidcompilefailureandbaselinehomeexpansionfailure.
+- Exact4f1d v2verify-publish0; CouncilLinuxvet/testcompilecaughtremainingtestGetsidcallsandrefusedL1.
+- Exact7b33 v3Linuxamd64/arm64vetandcmdtest-c0, verify-publish0.
+- TheirfullGorunswereintentionallyinterruptedaftertheknowninvalidHOMEenvironmentorobsoletehead. Strongnativeidentity/UID/grouprecheckedbeforeSIGTERMtoONLYthethreeownwrappers; theirfinitecustodyhandlersreapedownchildren. ThewrapperthenattemptedacustomretainreasonwhichV11correctlyrefused(onlydescendants_unreconciled/start_unreconciled/custody_unreconciledarevalid). ThatraisedbeforefullresultJSONwrite; actualwholebrokerterminalsarenormalRELEASEDexit1, NEVERPASS. Retainprefixlogsandown-interruption-identities.json; noentireGoresultorfullquiescencereceiptisinvented.
+- Futurev4/v5wrapperpersistresultBEFOREretention,usevalidcustody_unreconciled,andkeepnativeexit3ifunknown. No completedoldterminalisrewritten/replayed. Actualcapacitywasreleasedbythebroker; no externaljobwasstopped.
+
+CurrentPRhead/sourcearecleanandfrozenwhileArchitectsignature/mergerarepending. Postmergeclient/migration/scheduledcallerplanisaseparateboundedstep; no livebinary/store/job/studiomodification.

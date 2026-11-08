@@ -1,0 +1,7 @@
+# Root current obligations input for bounded C1 import preparation
+
+sow: zeo-rt-SOW-715 rev39 / zeo-rt-ledger-SOW-04
+
+Cutoff 2026-10-25T02:48:19Z. Root names the adjacent CURRENT-RUNTIME-OBLIGATIONS.json as the current owner-authored successor INPUT for the listed Root delivery rows. Ledger may prepare its deterministic original-cell provenance/import manifest using this immutable snapshot and exact source owner/hash/ref. This closes the absence of any usable current Root input; it does not establish an exhaustive replacement for the missing historical or all-org register. Keep historical cells and unlisted obligations explicitly UNRECONCILED; never drop them, close them from silence, or import the old rev6 fixture as live. Runtime Root receives this bounded source; Ledger still owns its authority schema, reconciliation and consumer acceptance.
+
+Fresh read-only official org-main tree locator is adjacent; no matching commitments-register path was found in the complete returned tree. Absence is not absence of work. Earlier promised deadlines and unknown historical provenance remain obligations, not silently reset by the snapshot cutoff. This is a records input, not permission to open/migrate a live store. PR270 integration, independently reviewed backup/migration/client inventory and all12 real consumer checks remain separate. Request precise missing historical row provenance if full import cannot reconcile it; do not manufacture a second live writer.
