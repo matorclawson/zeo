@@ -1,0 +1,7 @@
+# Rasa manual v3 bounded changed-pixel closure
+
+sow: dt-animationstudio-SOW-01 / daily-content-SOW-01. Immutable v3 actual handoff msg-rasa-rasa-handbuilt-v3-two-finding-bounded-pixel-closure-FINAL-20261030 independently received. All15manifest member lengths/fullSHA matched; ALT byte-equal acceptedv2. Viewed exact lead/voice WebPs and390CSSpx comparison beside unchanged pinned official references. Written bounded YES ans_368addb200092cbe closes mapping-pill/command-outline readability and unquotes paraphrased voice question. Values/caveats/fonts/size/style unchanged; no newfinding/fullreviewrestart or rerender here.
+
+Lead1200x75086588B SHA3016e574977459c6abee092539859395a6c10be26a5458f71a1fcd82f02d5d78; voice1200x75079346B SHAc843105368eb312a7b57d8cac229e2ed7e1a7c85859e2d940839fdad41e0bf24; compareWebP85122B SHA675801f28acea8d1b08e51ad7f4f0dd6356eb07cf9ee4457c7ba5777a94cc31a. Exact fullsource/ALT/renderreceipt/delta/verdict committed in evidence/rasa-issue1-manual-v3-review-20261030; immutable actualmedia privatecustody /Volumes/ZeoWorkCS/zeo-evidence/ducktyper/rasa-issue1-manual-v3-review-20261030/ . Historical acceptedv2record63336a2a847276741d113dee2c2aa565952c2ccc unchanged.
+
+Rasa own actualpixelPASS supplied; Opsv3independent closure PENDING at this record. Final exactv3acceptedpair filing follows actualOpsYES, not inheritedv2approval. Operatorcreativeyes/upload/hostedbytes/assembledemail separate; no credentials/upload or publicURL claimed. No renderer or another implementation started.

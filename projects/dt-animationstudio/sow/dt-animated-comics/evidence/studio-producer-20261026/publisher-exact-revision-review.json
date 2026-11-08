@@ -1,0 +1,44 @@
+{
+  "sow": "dt-animated-comics-SOW-01 rev3 / dt-animationstudio-SOW-01 producer receiving",
+  "kind": "Independent static consumer review; proposed patch DATA, not applied to shared source",
+  "sourceHead": "281f8f03cfe5ba2796281129780487300b26c7cb",
+  "path": "apps/studio-web/bin/publish-work.mjs",
+  "sourceBlob": "057926da97741ff950ae8b9e58a21f9316f27fe9",
+  "sourceBytes": 2051,
+  "sourceSHA256": "e816c3434498be45bf77d8df5e5a5a723436953a93f1f74c1721267a9b73ee2c",
+  "finding": "Idempotent retry of an older revision emits revisionPath for latest rather than the submitted immutable revision; latest itself correctly stays unchanged.",
+  "counterexample": {
+    "submittedBody": {
+      "revision": "walking85-c7-source-2471",
+      "expectedLatest": null
+    },
+    "storeState": "Original revision exists unchanged; a genuine newer revision is latest. Store publish returns full current work without moving latest backwards.",
+    "response": {
+      "work": "walking85",
+      "latest": "walking85-native-successor",
+      "revisions": [
+        {
+          "revision": "walking85-c7-source-2471"
+        },
+        {
+          "revision": "walking85-native-successor"
+        }
+      ]
+    },
+    "observedFromCode": "/works/walking85/revisions/walking85-native-successor",
+    "requiredSubmittedRevisionURL": "/works/walking85/revisions/walking85-c7-source-2471",
+    "latestFieldRemains": "walking85-native-successor"
+  },
+  "consumerImpact": "Retry reconciliation can direct an agent/operator to a different output than the revision just submitted; exact revision review/feedback needs unambiguous URLs. No data corruption or actual hosted incident observed.",
+  "patchScope": "Two-line local variable/reference change only. Store/API/UI untouched; no schema/payload changes. Existing command latest field and work path stay current. Address-feedback uses payload revision (the addressed successor), so same explicit revision URL applies.",
+  "suggestedOwnerRegression": [
+    "First publish A with latest A returns revision URL A.",
+    "Publish B then idempotently retry exact A: latest B retained, revision URL A.",
+    "Address feedback in successor B after later C exists: latest C retained, addressed revision URL B."
+  ],
+  "validation": "Static exact-source/data-flow counterexample only; no code test, build or live service run performed on Mat; owner independent tests/gates still required.",
+  "authorityBoundary": "No protected/shared Studio file edits. Patch DATA offered to existing sole writer ducktyper under producer contribution path.",
+  "owner": "ducktyper",
+  "producerPayloadUnchanged": true,
+  "nativeExecution": false
+}
