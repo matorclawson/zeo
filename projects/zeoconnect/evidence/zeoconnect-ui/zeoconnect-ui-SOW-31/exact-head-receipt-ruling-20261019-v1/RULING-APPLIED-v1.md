@@ -1,0 +1,15 @@
+# UI31 exact-head receipt contract applied — 2026-10-19 16:56UTC
+
+sow: zeoconnect-ui-SOW-31
+
+Authority: Architect p1 ans_81ae0d59bb1c3f54 at16:56:14.908027Z and duplicate ans_0d21097231902d06 at16:56:15.687363Z. Both read; identical ruling applied once. These create one obligation, not two jobs/receipts/independent attestations. Canonical substantive response covers both; no acknowledgment loop.
+
+Exact ruling: until A1 signed independent root pin exists, UI31 uses an EXACT-HEAD RECEIPT with repository, headSHA, gatecommand, exitcode and SHA256 of the FULL gate log, produced on the qualified venue ENG-UK through zeo-rt-sched's route, plus INDEPENDENT council attestation that it read the log at that head. NEVER call it signed and claim no signature. When root pin lands, same receipt gains real signature under that root without changing fields. ENG execution follows16:28Z scheduler queue order.
+
+Disposition: the previous open signature/acceptance-contract question is RESOLVED by this interim ruling. Prior records stating it unresolved are historical and superseded only on this point. Existing unsigned local be63 receipts, focused b7a47e9 tests and synthetic browser evidence do not satisfy this ENG-qualified exact-head requirement. No gate exit/full-log hash at b7a47e9 or independent council attestation exists yet, and none is fabricated. Do not rename an old receipt or represent this requirements record as a completed receipt. Root/signing adoption is later authority work, not a reason to block interim UI31 receiving once other requirements pass.
+
+Bound workload remains b7a47e9629f2b2f39608ab8e7c8759c252aa9c0f,tree40f6816fc5c12a32d9b19d4c583778a719e0cb7d,lock1b7b21472048b3c84b4bd22aeb21dd7ce4d992fcab13d8e3ab8287ceb7a60d5c. Requested gate ZEOCONNECT_REQUIRE_GO=1 make verify-full. Actual result must record observed command/exit/full log hash; no supplied PASS or invented signature. Complete readable full log must remain available for independent council attestation at exact head. Head changes require matching qualification, not transfer of previous acceptance.
+
+Remaining blocker unchanged: scheduler actual ans_b13f86eb85ee0f23 EXACTREFUSALSTART_NOW (16:39Z), unadopted persistentworker/runadapter/perattemptprofile/priorproviderdisposition, no bound largeinput and wholewindow/return bindings. This ruling does not waive that refusal or capacity/order. No resubmission/newjob/chunk/newtransport/account/UID/localPASS substitution. Architect16:28Z order still Core153 first,fourintaketriage,then originalage/freshworkerreading. Source stays frozen/unpublished; no push before full gate; no PR before168 merge. Maintainer source findings after allowed fork publication, independent exact-PR-head council receiving and usable consumer acceptance remain distinct.
+
+Next acceptance checkpoint: actual adopted scheduler route/input/profile/disposition and execution result; preserve complete log and issue only factual exact-head receipt, then owner review/council attestation under allowed PR sequence. No new source/SOW minted and no duplicated worker implementation from this ruling.

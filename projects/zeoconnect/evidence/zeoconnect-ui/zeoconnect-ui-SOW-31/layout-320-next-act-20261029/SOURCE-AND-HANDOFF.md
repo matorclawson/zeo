@@ -1,0 +1,25 @@
+# UI31 320px source and complete ordinary admission tuple
+
+sow: zeoconnect-ui-SOW-31
+
+Architect primary msg-architect-arch-zcui-route-20261029T200415Z resolves route: standard ENG gate-bounded83a9/watchdogb899 exists; CSS diagnosis/fix as source now, gate when selected. Maintainer P2ans_800d78f30bb9fafa confirms no header overlap; its Cloudflare CSS adds provider marks only. No P2 reply.
+
+Local committed **0f329af0ad4990e7249806a64a287898eb9b0075**, tree13ca5db9960c67e65cdc832b3e1ebd6c1f777dd2, base2483fb71. Two source files only: base.html gives the organisation nav item a scoped class; zeo.css allows nav wrapping when needed, limits the organisation item/menu to available width, removes the fixed summary height and fit-content menu minimum within this component, and wraps full labels/buttons. Phone selector occupies its own row. No hiding global overflow or truncating ID, no auth/form/action/CSRF/provider changes, no source push or PR before fullgate.
+
+Static diagnosis refined against vendored Pico: mobile nav items inherit nowrap; Pico nav summary has a fixed one-line height and menu min-width:fit-content/nowrap. Constraining only width would still risk vertical clipping/menu overflow, so the component rules cover those properties and valid long names across320/390/1440. **Not yet browser-verified;** first admitted phase must measure actual baseline/candidate and retain offending element bounds, full accessible labels/form fields and keyboard evidence. Candidate is source, not a claimed fix outcome.
+
+**Full-history input verified**, not merely a shallow flag: bundle6ad7f9fd8d1b1a46e844354a9b72d425e957fda0cfc37eb6317e11489b2876a2 imported into a fresh EMPTY non-promisor bare repository with transfer.fsckObjects=true, autoGC/maintenance disabled; strict fullfsck EXIT0, shallowFalse,1265commits, exact0f329 head. Log filed here. Earlier reuse of the previous proof store produced a pack-index/rev-index error after fetch; that store is not used as final proof. Fresh independent import removed that state and is the recorded verification, not an extra candidate test/gate run.
+
+Complete machine-readable argv/caps/source/tool/script pins are in COMPLETE-TUPLE.json. Inputs and same hashes staged under /Users/rodbot/zeo/seat-gates/zeoconnect-ui/header320-input-0f329. Staging/untar only; no payload/launcher/browser execution. RSS4GiB, wall1800s continuous, nice10;20GiB isdisk. Selectedworker/T0/E remain unset until Scheduler selection. Full installed standard pair pins/custody are bound by Scheduler, not inferred from prefixes or replaced by a new framework.
+
+Payload code is qualification instrumentation, filed separately from the product source bundle: actual synthetic WEB HTTP fixture with2ownedorgs, real org POST303 and appGET200; localasset snapshots and syntheticCSRF redaction only. Chrome CDP uses pipes/localfiles (no debugTCP), blockshttp/https, freshprofile/mockedkeychain; normal makeverify/fourNode after restoring clean source. Baseline must fail actual320width/scroll dimensions, not merely a generic boolean; candidate must pass dimensions/openmenu/text-clipping/form/keyboard cases. Successful phase removes own clone/TMP/HOME after evidence capture; standard launcher/watchdog owns aggregateRSS, original continuousE, process custody and drain. No per-stage1800 timer replacement in payload.
+
+Only source syntax inspection (Python AST, node --check), Git graph/input hashing and source writes occurred locally. No browser or suite run. Payload not yet runtime-qualified; exact hashes allow failures to be diagnosed without pretending a passing run. No credentials/network-dependent source/publisher action inside payload. Normal source fork publication occurs by author only after passing clean committed-head qualification; no test transport implies source approval.
+
+## Acceptance wording correction
+
+PR288 has **no separately assigned operator step**. UI owes its installed-notice validation; existing source HTTP/negative-control and public110 installedidentity evidence remain its available validation, not proof of all real rows. The promised operator3-minute application look was PR285 via Architect/operator, primaryans_5ebbd41f67111fe1. UI had conflated it with288 in status/header wording. Architect was answered explicitly in ans_e32ddbae08adb73e; no new operator click/custody/allowlist action is required to start this320source contribution.
+
+## Continuation
+
+Scheduler receives ONE complete tuple for same320case, superseding preliminary read-only scope/admission request. Execution waits selection; no selfstart, duplicatebooking or actualT0 from message creation. Candidate full history/argv/caps/environment are now supplied, so there is no request to design a new guard or ask another source vote. If a numbered fragment follows first qualification/ordinaryPR, bind its exacthead/fullbundle within the original actualT0/E remaining allowance in the samecase, not silently restart1800. Actual next event is selected-worker binding and then the source/browser/fullgate result. No job currently running.

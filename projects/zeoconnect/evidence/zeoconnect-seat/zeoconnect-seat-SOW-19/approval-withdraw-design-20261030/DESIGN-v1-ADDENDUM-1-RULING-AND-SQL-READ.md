@@ -1,0 +1,11 @@
+**Created:** 2026-10-30 · **Status:** ADDENDUM 1 to DESIGN-v1.md (the Architect's ruling ans_88987f0fa4851637, 05:50Z, and the SQL reading he asked for); governs where it differs; DESIGN; NOT BUILT; static reading of upstream/main, nothing run
+
+sow: zeoconnect-seat-SOW-19.
+
+1. **Ruling taken:** NO in v1. An approved but unconsumed approval cannot be withdrawn; the application simply never replays it. Withdraw acts on 'pending' rows only (as proposed).
+2. **Read, as he asked, before any 'no migration' claim:**
+   - The pending list, private.web_pending_approvals (20261020070000_approval_snapshot.sql): selects only rows with approval.status = 'pending' AND approval.document->>'status' = 'pending' and not expired. A row set to 'withdrawn' in BOTH places leaves the list with no change to the function.
+   - The decision, private.web_decide_approval (20261017010000_approval_decision_owner_only.sql): its update requires approval.status = 'pending' AND document->>'status' = 'pending', not expired, and an owner membership. A withdrawn row matches no row, so a later click changes nothing and the function returns false. WEB's role policy (browser_approvals_web_definer_decide) likewise requires status = 'pending' to update.
+   - The Broker's own write: tenant policies give the Broker role select, insert and update on browser_approvals (20260921210000); the table has no CHECK on status values (20260905170000). So the withdraw update is within the Broker's existing grant, provided it writes status and document.status together.
+   - NOT read: the audit store for approval events (I found no approval-event audit table in member.py; whether a row is written elsewhere is unconfirmed), and the Python side that lists approvals for a re-invoke (for_request, the SQL repository). Both must be read before the PR states its answer.
+3. **Conclusion so far:** on this reading no migration is needed for the status, the list or the decision. This is a reading; the PostgreSQL race (withdraw versus decision) is still proved only on the venue, and a migration appears only if the audit row needs a table or the unread Python side needs a database change. The PR will state the answer after those two are read.
