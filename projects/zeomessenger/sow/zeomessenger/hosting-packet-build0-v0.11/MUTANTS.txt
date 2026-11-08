@@ -1,0 +1,25 @@
+Final code (wipe 3d5fd21e..., driver pin set to it). KILLED on the final code: P4 P11 P13 P14 P15 P16 P17 D1 D2 D3 (tests/mutants-v11.sh, output below).
+KILLED   P4 (1 failing) substring match instead of the exact name <- FAIL wipe drift: a name that only CONTAINS the package name (linux-image-...-dbg) does not count: the match is
+KILLED   P11 (1 failing) Upgrade lines count as Install <- FAIL wipe drift: a package that history lists under Upgrade (not Install) does not count
+KILLED   P13 (1 failing) an entry without End-Date counts <- FAIL wipe drift: a history entry with no End-Date (an unfinished run) does not count
+KILLED   P14 (1 failing) an entry with an Error: line counts <- FAIL wipe drift: a history entry with an Error: line does not count
+KILLED   P15 (1 failing) the version in history is not bound <- FAIL wipe drift: the version recorded in history must be the installed one (name:arch (version,); otherwise it
+KILLED   P16 (1 failing) the dpkg status is not checked <- FAIL wipe drift: a package whose dpkg status is not install ok installed is a FAIL naming the status
+KILLED   P17 (1 failing) -security anywhere on the origin line counts, not the suite field <- FAIL wipe drift: the word security in the URL but not in the suite field does not count
+KILLED   D1 (1 failing) driver: reboot-required is ignored <- FAIL a VPS with /var/run/reboot-required is a HOLD before anything is copied
+KILLED   D2 (1 failing) driver: running kernel vs newest installed is ignored <- FAIL a VPS whose running kernel is not the newest installed one is a HOLD before anything is copied
+KILLED   D3 (2 failing) driver: a pending reboot is not a HOLD <- FAIL a VPS with /var/run/reboot-required is a HOLD before anything is copied
+
+KILLED in the earlier pass on lines this revision did not change (the rule text for these is unchanged): P1 P2 P3 P5 P7 P8 P10; P6 and P12 killed in the second run (P6 re-mutated as 'if false && ! apt-cache policy', a test for the unreadable baseline time added):
+KILLED   P6 (1 failing) no security-origin check <- FAIL wipe drift: a version that apt-cache policy does not show from a security origin is a FAIL
+KILLED   P12 (1 failing) the baseline time is not required <- FAIL wipe drift: when the baseline time cannot be read the drift is a FAIL (it cannot be put inside a window)
+KILLED   P1 (1 failing) any command counts, not only unattended-upgrade <- FAIL wipe drift: the same packages installed by another command (apt install) are a FAIL naming the package
+KILLED   P2 (1 failing) no lower window bound (entries before the baseline count) <- FAIL wipe drift: an unattended-upgrade entry from BEFORE the baseline is a FAIL
+KILLED   P3 (1 failing) no upper window bound (future entries count) <- FAIL wipe drift: an entry dated in the FUTURE (after now) is a FAIL
+KILLED   P5 (2 failing) no allow-list check <- FAIL wipe drift: an installed VERSION that is not the allow-listed one is a FAIL naming name=version
+KILLED   P7 (1 failing) reboot-required file ignored <- FAIL wipe drift: /var/run/reboot-required is a FAIL even when the kernel matches
+KILLED   P8 (1 failing) running kernel vs newest installed ignored <- FAIL wipe drift: the running kernel is not the newest installed one: a pending reboot is a FAIL (the wipe STOP
+KILLED   P10 (3 failing) the NOTE does not name the drift (silent pass) <- FAIL wipe drift: three allow-listed packages, installed by unattended-upgrade inside the window from a securit
+
+EQUIVALENT P9 (a removed package no longer stops the drift rule itself): the later package comparison in the readback still FAILS on it (the accepted names are taken out of the current list only; the removed name is still missing from it). Two guards by design; Council confirmed the equivalence (ans_7ebc26d4e85b2a47).
+Not re-run on the final code: P1 P2 P3 P5 P6 P7 P8 P10 P12; their lines are unchanged, but the whole suite changed around them, so this is stated, not proven by a fresh run.

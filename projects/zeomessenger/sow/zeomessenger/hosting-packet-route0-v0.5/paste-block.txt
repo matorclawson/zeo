@@ -1,0 +1,50 @@
+cat > "$HOME/route0.sh" <<'ROUTE0_EOF'
+set -u
+umask 077
+JUMP="${ROUTE0_JUMP:-rodbot@mac-mini.tail29b7b0.ts.net}"
+ADDR="${ROUTE0_ADDR:-}"
+OUT="$HOME/route0-03-20261019"
+fail() { echo "RESULT: ROUTE0 NOT-RUN $1"; exit 1; }
+if [ -z "$ADDR" ]; then fail "ROUTE0_ADDR is not set (the new production host's public IPv4, read from the Hetzner Console); nothing was done"; fi
+case "$ADDR" in
+  ""|*[^0-9.]*) fail "ROUTE0_ADDR may contain only digits and dots (the IPv4 read from the Hetzner Console), not: $ADDR; nothing was done";;
+esac
+oldifs="$IFS"; IFS=.; set -- $ADDR; IFS="$oldifs"
+if [ "$#" -eq 4 ]; then :; else fail "ROUTE0_ADDR must be four numbers separated by dots, not: $ADDR; nothing was done"; fi
+for o in "$@"; do
+  case "$o" in
+    ""|????*) fail "ROUTE0_ADDR has an empty or too long part: $ADDR; nothing was done";;
+    0?*) fail "ROUTE0_ADDR has a part with a leading zero (ssh-keyscan would read it as octal): $ADDR; nothing was done";;
+  esac
+  if [ "$o" -le 255 ]; then :; else fail "ROUTE0_ADDR has a part above 255: $ADDR; nothing was done"; fi
+done
+if [ -z "${K1_KEY:-}" ]; then fail "the environment variable K1_KEY is not set on this iMac (it must hold the PATH of the K1 key); nothing was done"; fi
+if [ -f "$K1_KEY" ]; then :; else fail "the path in K1_KEY does not exist; nothing was done"; fi
+if [ -e "$OUT" ]; then fail "$OUT already exists; move it away first; nothing was done"; fi
+mkdir "$OUT"
+scan="$OUT/scan.txt"
+ssh -o BatchMode=yes -o ConnectTimeout=20 "$JUMP" "ssh-keyscan -T 15 -t ed25519 '$ADDR'" > "$scan" 2> "$OUT/scan.err"
+if grep -q 'ssh-ed25519' "$scan"; then :; else
+  echo "RESULT: ROUTE0 NO-HOSTKEY the jump host could not scan $ADDR (see $OUT/scan.err); no login was tried"
+  exit 1
+fi
+grep 'ssh-ed25519' "$scan" > "$OUT/known_hosts"
+chmod 600 "$OUT/known_hosts"
+fp="$(ssh-keygen -lf "$OUT/known_hosts")"
+auth=no
+arch=none
+host=none
+if ssh -F none -o BatchMode=yes -o IdentitiesOnly=yes -o PreferredAuthentications=publickey -o PasswordAuthentication=no -o KbdInteractiveAuthentication=no -o NumberOfPasswordPrompts=0 -i "$K1_KEY" -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$OUT/known_hosts" -o GlobalKnownHostsFile=/dev/null -o ForwardAgent=no -o ClearAllForwardings=yes -o ControlMaster=no -o ControlPath=none -o ConnectTimeout=20 -o ProxyCommand="ssh -o BatchMode=yes -o ConnectTimeout=20 -W %h:%p $JUMP" "root@$ADDR" "uname -m; hostname" > "$OUT/login.out" 2> "$OUT/login.err"; then
+  auth=yes
+  arch="$(sed -n 1p "$OUT/login.out")"
+  host="$(sed -n 2p "$OUT/login.out")"
+else
+  auth=error
+  if grep -q 'Permission denied' "$OUT/login.err"; then auth=no; fi
+fi
+want_host="zeo-internal-production-03"
+host_ok=no
+if [ "$host" = "$want_host" ]; then host_ok=yes; fi
+echo "RESULT: ROUTE0 fingerprint=[$fp] UNVERIFIED-until-the-console-comparison auth=$auth arch=$arch hostname=$host expected=$want_host hostname_ok=$host_ok known_hosts=$OUT/known_hosts"
+ROUTE0_EOF
+if [ "$(shasum -a 256 < "$HOME/route0.sh")" = "237dfa7eba7314e7d818ee098c3eaf92b8d85cad681da5ccddfb7ae54ca1382a  -" ]; then bash "$HOME/route0.sh"; else echo "RESULT: ROUTE0 NOT-RUN the pasted script is damaged (hash mismatch)"; fi
