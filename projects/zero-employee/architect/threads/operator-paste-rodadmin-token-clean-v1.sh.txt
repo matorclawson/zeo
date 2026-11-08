@@ -1,0 +1,7 @@
+/bin/bash <<'ZEO_CLEAN'
+# Step 4: remove the rodriveracom token from rodadmin's gh. Run right after step 3, whatever its result.
+set -uo pipefail
+[ "$(/usr/bin/id -u)" = 501 ] && [ "$(/usr/sbin/scutil --get LocalHostName)" = Mac-mini ] || { echo "RESULT refused: run this as rodbot on the Mac mini"; exit 2; }
+echo 'Type the rodadmin password (nothing shows), then press Enter:' >&2
+/usr/bin/su rodadmin -f -c 'export HOME=/Users/rodadmin GH_CONFIG_DIR=/Users/rodadmin/.config/gh GH_PROMPT_DISABLED=1; unset GH_TOKEN GITHUB_TOKEN; /opt/homebrew/bin/gh auth logout --hostname github.com --user rodriveracom >/dev/null 2>&1; if /usr/bin/grep -q rodriveracom "$GH_CONFIG_DIR/hosts.yml" 2>/dev/null; then echo "RESULT failed: rodriveracom is still in rodadmin hosts.yml"; exit 1; else echo "RESULT ok rodriveracom token removed from rodadmin; now delete the token on github.com if you have not yet"; fi' </dev/tty
+ZEO_CLEAN

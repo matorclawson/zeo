@@ -1,0 +1,58 @@
+import os,shutil,time,socket,subprocess,sys
+# ducktyper ENG zeobuild release, proved by the Architect 7 Nov 2026 from msg-ducktyper-ducktyper-zeobuild-eng-reconcile-20261107
+LINKS=['/Users/zeobuild/ducktyper/audience-adaptation-push-gate-20261006', '/Users/zeobuild/ducktyper/calibrated-adapters-exact-push1-20261017', '/Users/zeobuild/ducktyper/calibrated-adapters-exact-push2-20261017', '/Users/zeobuild/ducktyper/calibrated-camera-exact-push-gate-20261016', '/Users/zeobuild/ducktyper/calibrated-episode-root-exact-push1-20261017', '/Users/zeobuild/ducktyper/calibrated-hud-root-exact-push1-20261017', '/Users/zeobuild/ducktyper/calibrated-panel-root-exact-push1-20261017', '/Users/zeobuild/ducktyper/calibrated-placement-exact-push-gate-20261016', '/Users/zeobuild/ducktyper/calibration-entry-exact-push1-20261017', '/Users/zeobuild/ducktyper/calibration-readmission-exact-push-gate-20261016', '/Users/zeobuild/ducktyper/camera-push-gate-20261007', '/Users/zeobuild/ducktyper/candidate-reading-push-gate-20261008', '/Users/zeobuild/ducktyper/caption-handoff-exact-push-gate-20261016', '/Users/zeobuild/ducktyper/coherent-explanation-push-gate-20261008', '/Users/zeobuild/ducktyper/composition-integrity-push-gate-20261007', '/Users/zeobuild/ducktyper/composition-purpose-push-gate-20261007', '/Users/zeobuild/ducktyper/consumer-foundation-exact-push1-20261017', '/Users/zeobuild/ducktyper/consumer-projection-exact-push1-20261017', '/Users/zeobuild/ducktyper/consumer-truth-approved-advance-gate-20261016', '/Users/zeobuild/ducktyper/consumer-truth-exact-push-gate-20261016', '/Users/zeobuild/ducktyper/creative-corrections-gate', '/Users/zeobuild/ducktyper/evidence-push-gate-20261007', '/Users/zeobuild/ducktyper/exact-commit-gate', '/Users/zeobuild/ducktyper/explanatory-visuals-push-gate-20261008', '/Users/zeobuild/ducktyper/frozen-walk-resource-exact-push1-20261017', '/Users/zeobuild/ducktyper/label-classification-workspace-council-gate', '/Users/zeobuild/ducktyper/label-classification-workspace-gate', '/Users/zeobuild/ducktyper/mator-expression-workspace-council-gate', '/Users/zeobuild/ducktyper/mator-expression-workspace-gate', '/Users/zeobuild/ducktyper/meaning-attention-push-gate-20261006', '/Users/zeobuild/ducktyper/narrative-system-push-gate-20261005', '/Users/zeobuild/ducktyper/native-identity-exact-push-gate-20261016', '/Users/zeobuild/ducktyper/native-walk-exact-push-gate-20261016', '/Users/zeobuild/ducktyper/neutts-development-push-gate-20261005', '/Users/zeobuild/ducktyper/notes-push-gate-20261007', '/Users/zeobuild/ducktyper/paired-walk-exact-push1-20261017', '/Users/zeobuild/ducktyper/postmerge-observer-workspace-20261005-observation-gate-20261005', '/Users/zeobuild/ducktyper/producer-capacity-exact-push-gate-20261016', '/Users/zeobuild/ducktyper/producer-caption-exact-push-gate-20261016', '/Users/zeobuild/ducktyper/producer-pr325-approved-advance-push-gate-20261016', '/Users/zeobuild/ducktyper/profrod-carousels-push-gate-20261009', '/Users/zeobuild/ducktyper/scene-planning-push-gate-20261008', '/Users/zeobuild/ducktyper/shared-calibrated-component-exact-push1-20261017', '/Users/zeobuild/ducktyper/shared-render-push-gate-20261005', '/Users/zeobuild/ducktyper/shared-source-frame-exact-push-gate-20261016', '/Users/zeobuild/ducktyper/shared-source-frame-exact-push-retry1-20261017', '/Users/zeobuild/ducktyper/shared-source-head-exact-push-gate-20261016', '/Users/zeobuild/ducktyper/shared-source-head-exact-push-retry1-20261016', '/Users/zeobuild/ducktyper/source-frame-regressions-exact-push1-20261017', '/Users/zeobuild/ducktyper/source-permission-push-gate-20261009', '/Users/zeobuild/ducktyper/source-protection-exact-push1-20261017', '/Users/zeobuild/ducktyper/sow50-exact-push-gate-20261015', '/Users/zeobuild/ducktyper/sow51-exact-push-gate-20261015', '/Users/zeobuild/ducktyper/sow52-exact-push-gate-20261015', '/Users/zeobuild/ducktyper/sow53-exact-push-gate-20261016', '/Users/zeobuild/ducktyper/storytelling-push-gate-20261007', '/Users/zeobuild/ducktyper/studio-charter-push-gate-20261011', '/Users/zeobuild/ducktyper/visual-push-gate-20261007', '/Users/zeobuild/ducktyper/walk-camera-leaf-exact-push1-20261017', '/Users/zeobuild/ducktyper/walk-child-boundary-exact-push1-20261017', '/Users/zeobuild/ducktyper/walk-p3-exact-push1-20261017', '/Users/zeobuild/ducktyper/walk-refusals-exact-push-gate-20261016', '/Users/zeobuild/ducktyper/walk-review-exact-push-gate-20261016', '/Users/zeobuild/ducktyper/walk-track-fixed-exact-push-gate-20261016']
+DIRS=['/Users/zeobuild/ducktyper/audience-render-review-workspace-20261006', '/Users/zeobuild/ducktyper/cache', '/Users/zeobuild/ducktyper/carousel-page-sources-workspace-20261015', '/Users/zeobuild/ducktyper/carousel-review-workspace-20261011', '/Users/zeobuild/ducktyper/composition-render-review-workspace-20261007', '/Users/zeobuild/ducktyper/consumer-tag-bootstrap-20261016.git', '/Users/zeobuild/ducktyper/main-7c6cd2de-20261015', '/Users/zeobuild/ducktyper/mator-council-proof-workspace', '/Users/zeobuild/ducktyper/meaning-render-review-workspace-20261006', '/Users/zeobuild/ducktyper/pilot4-preview-ffba96d2-20261015', '/Users/zeobuild/ducktyper/producer-assets-v0.1.1-20261016', '/Users/zeobuild/ducktyper/release-v0.1.6-runtime-20261012', '/Users/zeobuild/ducktyper/release-v0.1.8-runtime-20261012', '/Users/zeobuild/ducktyper/shared-capacity-adapter-workspace-20261016', '/Users/zeobuild/ducktyper/sow51-follow-outro-review-20261015', '/Users/zeobuild/ducktyper/sow51-follow-outro-review-20261015-v4']
+KEEP=['/Users/zeobuild/ducktyper/audience-adaptation-workspace-20261006', '/Users/zeobuild/ducktyper/briefing-existing-inputs-workspace-20261015', '/Users/zeobuild/ducktyper/canon-hardening-workspace-20261015', '/Users/zeobuild/ducktyper/cast-lateral-motion-workspace-20261010', '/Users/zeobuild/ducktyper/comic-authoring-integration-workspace-20261016', '/Users/zeobuild/ducktyper/component-figure-workspace-20261011', '/Users/zeobuild/ducktyper/composition-integrity-workspace-20261007', '/Users/zeobuild/ducktyper/config', '/Users/zeobuild/ducktyper/consumer-truth-workspace-20261016', '/Users/zeobuild/ducktyper/council-revisions-evidence-20261004', '/Users/zeobuild/ducktyper/creative-corrections-evidence-20261004', '/Users/zeobuild/ducktyper/creative-corrections-inputs', '/Users/zeobuild/ducktyper/creative-corrections-workspace', '/Users/zeobuild/ducktyper/creative-evidence-20261004', '/Users/zeobuild/ducktyper/creative-workspace', '/Users/zeobuild/ducktyper/dependency-artifacts-20261016', '/Users/zeobuild/ducktyper/diorama-depth-workspace-20261010', '/Users/zeobuild/ducktyper/evidence', '/Users/zeobuild/ducktyper/expression-lint-evidence-20261004', '/Users/zeobuild/ducktyper/follow-outro-workspace-20261015', '/Users/zeobuild/ducktyper/frozen-caption-handoff-workspace-20261016', '/Users/zeobuild/ducktyper/inputs', '/Users/zeobuild/ducktyper/inputs-council-revisions-20261004', '/Users/zeobuild/ducktyper/label-classification-workspace', '/Users/zeobuild/ducktyper/logs', '/Users/zeobuild/ducktyper/mator-baseline-proof-workspace', '/Users/zeobuild/ducktyper/mator-expression-proof-workspace', '/Users/zeobuild/ducktyper/mator-expression-workspace', '/Users/zeobuild/ducktyper/meaning-attention-workspace-20261006', '/Users/zeobuild/ducktyper/merged-main-2997d297.bundle', '/Users/zeobuild/ducktyper/narrative-system-workspace-20261005', '/Users/zeobuild/ducktyper/native-walk-workspace-20261016', '/Users/zeobuild/ducktyper/observer-speech-evidence-20261005', '/Users/zeobuild/ducktyper/outputs', '/Users/zeobuild/ducktyper/postmerge-evidence-20261005', '/Users/zeobuild/ducktyper/postmerge-observer-workspace-20261005', '/Users/zeobuild/ducktyper/producer-caption-workspace-20261016', '/Users/zeobuild/ducktyper/producer-comic-medium-workspace-20261016', '/Users/zeobuild/ducktyper/quackster-reconciliation-workspace', '/Users/zeobuild/ducktyper/release-artifacts-20261012', '/Users/zeobuild/ducktyper/release-artifacts-20261016', '/Users/zeobuild/ducktyper/release-qualification-20261012', '/Users/zeobuild/ducktyper/render-workspace', '/Users/zeobuild/ducktyper/reviews', '/Users/zeobuild/ducktyper/studio-charter-workspace-20261011', '/Users/zeobuild/ducktyper/tmp', '/Users/zeobuild/ducktyper/tools', '/Users/zeobuild/ducktyper/transfer', '/Users/zeobuild/ducktyper/workspace', '/Users/zeobuild/ducktyper/world-identities-workspace-20261011']
+STORE_OK=('/Users/zeobuild/ducktyper/producer-assets-v0.1.1-20261016','/Users/zeobuild/ducktyper/consumer-tag-bootstrap-20261016.git')
+NOGIT=('/Users/zeobuild/ducktyper/cache','/Users/zeobuild/ducktyper/sow51-follow-outro-review-20261015','/Users/zeobuild/ducktyper/sow51-follow-outro-review-20261015-v4')
+assert os.geteuid()==0 and socket.gethostname().split('.')[0].upper().startswith('ENG-UK')
+R='/Users/zeobuild/ducktyper/'
+BUSY=('/go ','/swift','/node','/npm','/make','/clang','/python','/xcodebuild','/cargo','/git ')
+ps=subprocess.run(['/bin/ps','-axo','user=,command='],capture_output=True,text=True).stdout
+b=[l[:120] for l in ps.splitlines() if l.startswith('zeobuild') and any(x in l+' ' for x in BUSY) and 'zeo-build-admission' not in l and '/System/' not in l and '/Library/' not in l and '/Applications/' not in l]
+if b:
+    print('RESULT DT-ZEOBUILD-STOP: build work is running, nothing was removed'); print(chr(10).join(b[:5])); sys.exit(1)
+of=subprocess.run(['/usr/sbin/lsof','-nP','-u','zeobuild','-Fn'],capture_output=True,text=True).stdout
+live={l[1:] for l in of.splitlines() if l.startswith('n/')}
+def used(p): return any(x==p or x.startswith(p+'/') for x in live)
+def newest(p):
+    m=0
+    for d,dn,fn in os.walk(p):
+        dn[:]=[x for x in dn if x!='.git']
+        for f in fn:
+            try: m=max(m,os.lstat(os.path.join(d,f)).st_mtime)
+            except OSError: pass
+    return m
+now=time.time();ok=0;links=0;gone=0;held=[];fresh=[];left=[]
+for p in LINKS+DIRS:
+    assert p.startswith(R) and p.count('/')==4 and p not in KEEP
+for p in LINKS:
+    if not os.path.lexists(p): gone+=1; continue
+    if not os.path.islink(p): held.append(p); continue
+    os.unlink(p)
+    if os.path.lexists(p): left.append(p)
+    else: links+=1
+for p in DIRS:
+    if not os.path.lexists(p): gone+=1; continue
+    if os.path.islink(p) or not os.path.isdir(p) or used(p): held.append(p); continue
+    g=os.path.join(p,'.git')
+    if p.endswith('.git'):
+        wt=os.path.join(p,'worktrees')
+        if os.path.isdir(wt) and os.listdir(wt): held.append(p); continue
+    elif p in STORE_OK:
+        wt=os.path.join(g,'worktrees')
+        if not os.path.isdir(g) or (os.path.isdir(wt) and os.listdir(wt)): held.append(p); continue
+    elif p in NOGIT:
+        if os.path.lexists(g): held.append(p); continue
+    else:
+        if not os.path.isfile(g): held.append(p); continue
+    if now-newest(p)<86400: fresh.append(p); continue
+    for d,dn,fn in os.walk(p):
+        try: os.chmod(d,os.lstat(d).st_mode|0o700)
+        except OSError: pass
+    shutil.rmtree(p,ignore_errors=True)
+    if os.path.lexists(p): left.append(p)
+    else: ok+=1
+for x in held+fresh+left: print('NOT REMOVED',x)
+s=os.statvfs('/System/Volumes/Data')
+print('RESULT DT-ZEOBUILD removed folders',ok,'links',links,'already gone',gone,'held',len(held),'kept recent',len(fresh),'left',len(left),'free GB',round(s.f_bavail*s.f_frsize/2**30,1))

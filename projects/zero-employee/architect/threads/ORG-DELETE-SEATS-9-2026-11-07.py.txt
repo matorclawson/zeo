@@ -1,0 +1,29 @@
+import os,shutil,json,time,subprocess
+TH="/Volumes/ZeoWorkCS/zeo-evidence/architect/threads/"
+L=[l.strip() for l in open(TH+"ORG-DELETE-SEATS-9-2026-11-07.txt") if l.strip()]
+assert len(L)==58 and all(p.startswith("/Volumes/ZeoWork02/rodbot/") and not p.startswith(("/Volumes/ZeoWork02/rodbot/zeo/","/Volumes/ZeoWork02/rodbot/pomar-cc-data")) and "crash-bundles" not in p and p.count("/")>=4 for p in L)
+live=set(subprocess.run("/opt/homebrew/bin/tmux -L zeo2 list-panes -a -F '#{pane_current_path}'",shell=True,capture_output=True,text=True).stdout.split("\n"))
+live|={l[1:] for l in subprocess.run("/usr/sbin/lsof -nP -d cwd -Fn 2>/dev/null",shell=True,capture_output=True,text=True).stdout.split("\n") if l.startswith("n/")}
+live.discard("")
+ok=[];held=[];left=[];gone=0
+for p in L:
+    if not os.path.lexists(p): gone+=1; continue
+    if os.path.islink(p) or any(x==p or x.startswith(p+"/") for x in live): held.append(p); continue
+    m=os.lstat(p).st_mtime if not os.path.isdir(p) else 0
+    for d,dn,fn in os.walk(p):
+        dn[:]=[x for x in dn if x!=".git"]
+        for f in fn:
+            try: m=max(m,os.lstat(os.path.join(d,f)).st_mtime)
+            except OSError: pass
+    if time.time()-m<86400: held.append(p); continue
+    if os.path.isdir(p):
+        for d,dn,fn in os.walk(p):
+            try: os.chmod(d,os.lstat(d).st_mode|0o700)
+            except OSError: pass
+        shutil.rmtree(p,ignore_errors=True)
+    else:
+        try: os.remove(p)
+        except OSError: pass
+    (left if os.path.lexists(p) else ok).append(p)
+json.dump(dict(removed=ok,gone=gone,held=held,left=left,at=time.strftime("%FT%TZ",time.gmtime())),open(TH+"ORG-DELETE-SEATS-9-RESULT-2026-11-07.json","w"),indent=1)
+print("RESULT SEATS-9 removed",len(ok),"already gone",gone,"held",len(held),"left",len(left))

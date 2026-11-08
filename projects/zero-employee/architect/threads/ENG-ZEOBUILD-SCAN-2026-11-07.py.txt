@@ -1,0 +1,54 @@
+# Read only. Run as root on ENG-UK. Measures /Users/zeobuild and reads its git stores. Changes nothing there.
+import os,subprocess,json,time
+H="/Users/zeobuild"; OUT="/private/tmp/zeobuild-scan-20261107"
+os.makedirs(OUT,exist_ok=True)
+cache={'node_modules','.venv','__pycache__','gocache','.cache','go-build','target','site-packages','.git','pkg'}
+def run(a,t=120):
+    try: return subprocess.run(a,capture_output=True,text=True,errors="replace",timeout=t,stdin=subprocess.DEVNULL).stdout
+    except Exception: return "TIMEOUT"
+def g(c,*a): return run(["/usr/bin/git","--git-dir",c,"-c","gc.auto=0","-c","safe.directory=*"]+list(a))
+def w(p,*a): return run(["/usr/bin/git","-C",p,"-c","gc.auto=0","-c","safe.directory=*"]+list(a))
+sz=open(OUT+"/sizes.tsv","w")
+for e in sorted(os.listdir(H)):
+    p=os.path.join(H,e)
+    if os.path.islink(p): continue
+    kids=[p]+([os.path.join(p,k) for k in os.listdir(p)] if os.path.isdir(p) and not os.path.islink(p) else [])
+    for k in kids:
+        b=0;m=0
+        if os.path.isdir(k) and not os.path.islink(k):
+            for d,dn,fn in os.walk(k):
+                for f in fn:
+                    try: x=os.lstat(os.path.join(d,f))
+                    except OSError: continue
+                    b+=x.st_blocks*512; m=max(m,x.st_mtime)
+        else:
+            try: x=os.lstat(k); b=x.st_blocks*512; m=x.st_mtime
+            except OSError: pass
+        sz.write(f"{b//1024}\t{int(m)}\t{k}\n"); sz.flush()
+sz.close()
+out=open(OUT+"/proof.jsonl","w"); seen=set(); n=0
+for root in os.listdir(H):
+    r=os.path.join(H,root)
+    if root.startswith('.') or root=='Library' or not os.path.isdir(r): continue
+    for d,dn,fn in os.walk(r):
+        dn[:]=[x for x in dn if x not in cache]
+        isrepo=os.path.exists(os.path.join(d,'.git')); bare=False
+        if not isrepo and {'HEAD','objects','refs'}<=set(dn+fn): bare=True
+        if not(isrepo or bare): continue
+        cm=(w(d,"rev-parse","--git-common-dir").strip() if isrepo else d)
+        if cm and not cm.startswith('/'): cm=os.path.normpath(os.path.join(d,cm))
+        row=dict(p=d,c=cm,bare=bare,o=(g(cm,"remote","get-url","origin").strip() if cm else ""))
+        if isrepo:
+            s=w(d,"status","--porcelain=v1").splitlines()
+            row['dirty']=sum(1 for l in s if l[:2]!='??'); row['nuntr']=sum(1 for l in s if l[:2]=='??'); row['untr']=[l[3:] for l in s if l[:2]=='??'][:4]
+        if cm and cm not in seen:
+            seen.add(cm); row['stash']=len(g(cm,"stash","list").splitlines())
+            row['log']=g(cm,"log","--all","--format=%H\t%T\t%ae\t%cs\t%s","-n","40000")[:4000000]
+        out.write(json.dumps(row)+"\n"); out.flush(); n+=1
+        if bare: dn[:]=[]
+out.close()
+open(OUT+"/procs.txt","w").write(run(["/bin/ps","-axo","user=,etime=,command="]))
+open(OUT+"/open.txt","w").write(run(["/usr/sbin/lsof","-nP","+c0","-u","zeobuild","-a","-d","cwd"],t=120))
+for f in os.listdir(OUT): os.chmod(os.path.join(OUT,f),0o644)
+os.chmod(OUT,0o755)
+print("RESULT ZEOBUILD-SCAN repos",n)

@@ -1,0 +1,48 @@
+/usr/bin/sudo /bin/bash --noprofile --norc -s <<'ZEO_NEWSROOM_CLEANUP_V2'
+# zeo-newsroom-cleanup v2 (v1 lost its G= line in the copy; v2 writes the group path out in full and refuses if any variable is empty). Run on the Mac mini as rodadmin. Removes what the dropped _zs-newsroom attempt left behind:
+# the half-created group record (macOS defaults only), the root copy of the account script, and its journal. The journal and
+# the script are MOVED into a root-only archive folder, not deleted, so the evidence stays. It refuses unless the group holds
+# exactly the five macOS default attributes with the GUID observed on 2026-10-18, and no _zs-newsroom user exists.
+# Safe to run twice: an already-clean state prints OK.
+set -u
+PATH=/usr/bin:/bin:/usr/sbin:/sbin
+export PATH
+GUID=D1923EE2-6A44-456B-BBDA-3E113356B829
+J=/private/var/db/zeo-newsroom-allocation-455-v1
+S=/private/var/root/zeo-newsroom-account-RU-v3.sh
+A=/private/var/root/zeo-newsroom-cleanup-$(date -u +%Y%m%dT%H%M%SZ)
+P=$(mktemp /private/var/root/zeo-newsroom-group.XXXXXX)
+for v in GUID J S A P; do eval "x=\${$v:-}"; if [ -z "$x" ]; then echo "RESULT NEWSROOM-CLEANUP REFUSED: variable $v is empty (the paste lost a line); nothing changed"; exit 2; fi; done
+if [ "$(id -u)" != 0 ]; then echo "RESULT NEWSROOM-CLEANUP REFUSED: not root"; exit 2; fi
+if [ "$(scutil --get LocalHostName)" != Mac-mini ]; then echo "RESULT NEWSROOM-CLEANUP REFUSED: not the Mac mini"; exit 2; fi
+if dscl . -read /Users/_zs-newsroom > /dev/null 2>&1; then echo "RESULT NEWSROOM-CLEANUP REFUSED: a _zs-newsroom USER exists; nothing changed"; exit 1; fi
+if dscl . -read "/Groups/_zs-newsroom" > /dev/null 2>&1; then
+  dscl -plist . -read "/Groups/_zs-newsroom" > "$P"
+  chk=$(/usr/bin/python3 -I -c 'import plistlib,sys
+d=plistlib.load(open(sys.argv[1],"rb"))
+want={"dsAttrTypeNative:record_daemon_version","dsAttrTypeStandard:AppleMetaNodeLocation","dsAttrTypeStandard:GeneratedUID","dsAttrTypeStandard:RecordName","dsAttrTypeStandard:RecordType"}
+ok=set(d)==want and d["dsAttrTypeStandard:GeneratedUID"]==[sys.argv[2]] and d["dsAttrTypeStandard:RecordName"]==["_zs-newsroom"]
+print("DEFAULTS_ONLY" if ok else "OTHER keys="+",".join(sorted(d)))' "$P" "$GUID")
+  rm -f "$P"
+  if [ "$chk" != DEFAULTS_ONLY ]; then echo "RESULT NEWSROOM-CLEANUP REFUSED: the group is not the defaults-only record ($chk); nothing changed"; exit 1; fi
+  dscl . -delete "/Groups/_zs-newsroom"
+  if dscl . -read "/Groups/_zs-newsroom" > /dev/null 2>&1; then echo "RESULT NEWSROOM-CLEANUP FAILED: the group still exists after delete"; exit 1; fi
+  echo "  group _zs-newsroom deleted (it held only macOS defaults, GUID $GUID)"
+else
+  rm -f "$P"
+  echo "  group _zs-newsroom already absent"
+fi
+moved=0
+need=0
+if [ -e "$J" ]; then need=1; fi
+if [ -e "$S" ]; then need=1; fi
+if [ "$need" = 1 ]; then mkdir -m 0700 "$A"; fi
+if [ -e "$J" ]; then mv "$J" "$A/"; moved=$((moved+1)); echo "  journal moved to $A/"; fi
+if [ -e "$S" ]; then mv "$S" "$A/"; moved=$((moved+1)); echo "  root script copy moved to $A/"; fi
+left=0
+if dscl . -read "/Groups/_zs-newsroom" > /dev/null 2>&1; then left=$((left+1)); fi
+if [ -e "$J" ]; then left=$((left+1)); fi
+if [ -e "$S" ]; then left=$((left+1)); fi
+if [ "$left" != 0 ]; then echo "RESULT NEWSROOM-CLEANUP FAILED: $left item(s) still present"; exit 1; fi
+echo "RESULT NEWSROOM-CLEANUP OK group=absent journal=archived script=archived moved=$moved archive=${A}"
+ZEO_NEWSROOM_CLEANUP_V2

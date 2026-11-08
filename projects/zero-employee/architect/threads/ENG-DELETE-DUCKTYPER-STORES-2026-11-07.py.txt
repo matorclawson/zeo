@@ -1,0 +1,35 @@
+import os,shutil,time,socket,subprocess,sys
+# ducktyper ENG zeobuild: seven shared git stores, every ref on a remote or in the bundle on GitHub; proved by the Architect 7 Nov 2026 from msg-ducktyper-ducktyper-zeobuild-eng-reconcile-2-20261107
+STORES=['/Users/zeobuild/ducktyper/workspace/.git', '/Users/zeobuild/ducktyper/creative-corrections-workspace/.git', '/Users/zeobuild/ducktyper/creative-workspace/.git', '/Users/zeobuild/ducktyper/label-classification-workspace/.git', '/Users/zeobuild/ducktyper/mator-expression-workspace/.git', '/Users/zeobuild/ducktyper/quackster-reconciliation-workspace/.git', '/Users/zeobuild/ducktyper/render-workspace/.git']
+assert os.geteuid()==0 and socket.gethostname().split('.')[0].upper().startswith('ENG-UK')
+BUSY=('/go ','/swift','/node','/npm','/make','/clang','/python','/xcodebuild','/cargo','/git ')
+ps=subprocess.run(['/bin/ps','-axo','user=,command='],capture_output=True,text=True).stdout
+b=[l[:120] for l in ps.splitlines() if l.startswith('zeobuild') and any(x in l+' ' for x in BUSY) and 'zeo-build-admission' not in l and '/System/' not in l and '/Library/' not in l and '/Applications/' not in l]
+if b:
+    print('RESULT DT-STORES-STOP: build work is running, nothing was removed'); print(chr(10).join(b[:5])); sys.exit(1)
+of=subprocess.run(['/usr/sbin/lsof','-nP','-u','zeobuild','-Fn'],capture_output=True,text=True).stdout
+live={l[1:] for l in of.splitlines() if l.startswith('n/')}
+now=time.time();ok=0;gone=0;held=[];left=[]
+for p in STORES:
+    assert p.startswith('/Users/zeobuild/ducktyper/') and p.endswith('/.git') and p.count('/')==5
+    if not os.path.lexists(p): gone+=1; continue
+    if os.path.islink(p) or not os.path.isdir(p) or not os.path.isfile(os.path.join(p,'HEAD')) or any(x==p or x.startswith(p+'/') for x in live): held.append(p); continue
+    m=0
+    for q in ('HEAD','packed-refs'):
+        try: m=max(m,os.lstat(os.path.join(p,q)).st_mtime)
+        except OSError: pass
+    for sub in ('refs','logs'):
+        for d,dn,fn in os.walk(os.path.join(p,sub)):
+            for f in fn:
+                try: m=max(m,os.lstat(os.path.join(d,f)).st_mtime)
+                except OSError: pass
+    if now-m<86400: held.append(p); continue
+    for d,dn,fn in os.walk(p):
+        try: os.chmod(d,os.lstat(d).st_mode|0o700)
+        except OSError: pass
+    shutil.rmtree(p,ignore_errors=True)
+    if os.path.lexists(p): left.append(p)
+    else: ok+=1
+for x in held+left: print('NOT REMOVED',x)
+s=os.statvfs('/System/Volumes/Data')
+print('RESULT DT-STORES removed',ok,'already gone',gone,'held',len(held),'left',len(left),'free GB',round(s.f_bavail*s.f_frsize/2**30,1))

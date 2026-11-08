@@ -1,0 +1,47 @@
+/bin/bash <<'ZEO_TOKEN'
+# Stores a short-lived, fine-grained rodriveracom token for rodadmin's gh, in a
+# form the 6.1 controller can use headless, then proves every read the controller
+# makes. Runs as rodbot on the Mac mini; the token step runs as rodadmin (no sudo).
+# Undo is automatic on any failure. One result line.
+set -euo pipefail
+r() { printf 'RESULT %s\n' "$*"; }
+[ "$(/usr/bin/id -u)" = 501 ] && [ "$(/usr/sbin/scutil --get LocalHostName)" = Mac-mini ] || { r "refused: run this as rodbot on the Mac mini"; exit 2; }
+[ "$(/usr/bin/shasum -a256 /opt/homebrew/bin/gh | /usr/bin/awk '{print $1}')" = db2578e119b888fa9ed294fbc9db7f25133954078529aed06e8c9d6ada11a8bc ] || { r "refused: gh is not the reviewed binary"; exit 2; }
+/usr/bin/dscl . -read /Users/rodadmin UserShell | /usr/bin/grep -Fxq 'UserShell: /bin/zsh' || { r "refused: unexpected rodadmin shell"; exit 2; }
+IFS= read -r -d '' prog <<'ZEO_RODADMIN' || true
+set -euo pipefail
+unset GH_TOKEN GITHUB_TOKEN GH_HOST GH_ENTERPRISE_TOKEN XDG_CONFIG_HOME XDG_STATE_HOME XDG_DATA_HOME
+export HOME=/Users/rodadmin GH_CONFIG_DIR=/Users/rodadmin/.config/gh GH_PROMPT_DISABLED=1 PATH=/usr/bin:/bin:/usr/sbin:/sbin LC_ALL=C
+GH=/opt/homebrew/bin/gh
+umask 077
+[ "$(/usr/bin/id -un)" = rodadmin ] || { echo "RESULT refused: not running as rodadmin"; exit 11; }
+/bin/mkdir -p "$GH_CONFIG_DIR"; /bin/chmod 700 "$GH_CONFIG_DIR"
+hosts="$GH_CONFIG_DIR/hosts.yml" bak="$GH_CONFIG_DIR/hosts.yml.bak-zeo-6-1"
+if [ -e "$hosts" ]; then /bin/cp -p "$hosts" "$bak"; had=1; else had=0; fi
+undo() { if [ "$had" = 1 ]; then /bin/cp -p "$bak" "$hosts"; else /bin/rm -f "$hosts"; fi; }
+printf 'Now paste the new rodriveracom token (nothing shows), then press Enter: ' >&2
+IFS= read -rs tok </dev/tty; echo >&2
+case "$tok" in github_pat_?*) ;; *) unset tok; echo "RESULT refused: that is not a fine-grained token (it must start github_pat_); nothing changed"; exit 11;; esac
+if ! printf '%s' "$tok" | "$GH" auth login --hostname github.com --with-token --insecure-storage >/dev/null 2>&1; then
+  unset tok; undo; echo "RESULT undone reason=gh-login-refused-the-token"; exit 10
+fi
+unset tok
+/bin/chmod 600 "$hosts"
+who=$("$GH" api --hostname github.com user --jq '.login+" "+(.id|tostring)' 2>/dev/null || true)
+[ "$who" = "rodriveracom 101320" ] || { undo; echo "RESULT undone reason=token-is-not-rodriveracom"; exit 10; }
+for ep in \
+  'repos/rodriveracom/zeo-operator/contents/veto-list.md?ref=main' \
+  'repos/rodriveracom/zeo-operator/rules/branches/main' \
+  'repos/rodriveracom/org-zeroemployeeorg/contents/projects/zero-employee/evidence/zeo-rt/sow351-20261013/operator-rulesets/SHA256SUMS?ref=57637010822a0e1d68d67e39a2712b7466263d65' \
+  'repos/zeroemployeeorg/zeocore/pulls/120'; do
+  "$GH" api --hostname github.com "$ep" >/dev/null 2>&1 || { undo; echo "RESULT undone reason=cannot-read:$ep"; exit 10; }
+done
+[ "$(/usr/bin/stat -f %Lp "$hosts")" = 600 ] && [ "$(/usr/bin/stat -f %Lp "$GH_CONFIG_DIR")" = 700 ] || { undo; echo "RESULT undone reason=wrong-file-mode"; exit 10; }
+/bin/rm -f "$bak"
+echo "RESULT ok rodadmin gh is rodriveracom (101320); all 5 reads pass; token stored 0600 in /Users/rodadmin/.config/gh; now run step 3"
+ZEO_RODADMIN
+printf -v cmd '%q ' /bin/bash --noprofile --norc -c "$prog" zeo-rodadmin-token
+echo 'Type the rodadmin password (nothing shows), then press Enter:' >&2
+rc=0; /usr/bin/su rodadmin -f -c "$cmd" </dev/tty || rc=$?
+case "$rc" in 0|10|11) exit "$rc";; *) r "undone reason=rodadmin-password-or-su-refused; nothing changed"; exit "$rc";; esac
+ZEO_TOKEN

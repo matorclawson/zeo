@@ -1,0 +1,101 @@
+# Read only. Run as root on ENG-UK. Exports what zeoapp needs to reconcile /Users/zeobuild/zeoapp. Changes nothing there.
+# Output: /private/tmp/zeoapp-export-20261107, owned by rodbot (uid 503), mode 0700.
+import os,subprocess,json,hashlib,shutil,socket,stat
+assert os.geteuid()==0 and socket.gethostname().split('.')[0].upper().startswith('ENG-UK')
+H="/Users/zeobuild/zeoapp"; OUT="/private/tmp/zeoapp-export-20261107"
+if os.path.lexists(OUT): print("RESULT ZEOAPP-EXPORT-STOP: output folder already exists, nothing was done"); raise SystemExit(1)
+os.makedirs(OUT+"/loose"); os.chmod(OUT,0o700)
+CACHE={'node_modules','.venv','__pycache__','.cache','go-build','target','site-packages','.build','DerivedData','.swiftpm','build','dist','.next','.turbo','coverage'}
+SECRET=('.env','.pem','.key','.p12','id_rsa','id_ed25519','token','secret','credential','password','.netrc','.npmrc')
+def secretish(n):
+    l=n.lower(); return any(s in l for s in SECRET)
+def run(a,t=300):
+    try: return subprocess.run(a,capture_output=True,text=True,errors="replace",timeout=t,stdin=subprocess.DEVNULL,env=dict(os.environ,GIT_OPTIONAL_LOCKS="0")).stdout
+    except Exception: return "TIMEOUT"
+def git(args,cwd=None,gd=None):
+    b=["/usr/bin/git","-c","gc.auto=0","-c","safe.directory=*","-c","core.fsmonitor=false"]
+    if gd: b+=["--git-dir",gd]
+    if cwd: b+=["-C",cwd]
+    return run(b+args)
+def sha(p,limit=512*1024*1024):
+    try:
+        if os.lstat(p).st_size>limit: return "SKIPPED-OVER-512MB"
+        h=hashlib.sha256()
+        with open(p,'rb') as f:
+            for c in iter(lambda:f.read(1<<20),b''): h.update(c)
+        return h.hexdigest()
+    except OSError as e: return "ERROR "+e.__class__.__name__
+def du(p):
+    b=0
+    if os.path.isdir(p) and not os.path.islink(p):
+        for d,dn,fn in os.walk(p):
+            for x in dn+fn:
+                try: b+=os.lstat(os.path.join(d,x)).st_blocks*512
+                except OSError: pass
+    else:
+        try: b=os.lstat(p).st_blocks*512
+        except OSError: pass
+    return b
+top=open(OUT+"/top-level.tsv","w"); top.write("path\ttype\tsize\tallocated\tmtime\tmode\tlink_target\n")
+for e in sorted(os.listdir(H)):
+    p=os.path.join(H,e); s=os.lstat(p)
+    t='link' if stat.S_ISLNK(s.st_mode) else 'dir' if stat.S_ISDIR(s.st_mode) else 'file'
+    tg=os.readlink(p) if t=='link' else ''
+    top.write(f"{p}\t{t}\t{s.st_size}\t{du(p)}\t{int(s.st_mtime)}\t{oct(s.st_mode)}\t{tg}\n"); top.flush()
+    if t=='file':
+        if secretish(e): top.write(f"# {p} name looks like a credential: contents not copied\n")
+        else:
+            shutil.copy2(p,OUT+"/loose/"+e)
+top.close()
+links=open(OUT+"/symlinks.tsv","w"); stores={}; wts=[]
+for d,dn,fn in os.walk(H):
+    for x in dn+fn:
+        q=os.path.join(d,x)
+        if os.path.islink(q): links.write(f"{q}\t{os.readlink(q)}\n")
+    if '.git' in dn or '.git' in fn:
+        wts.append(d)
+    if {'HEAD','objects','refs'}<=set(dn+fn) and not d.endswith('/.git'):
+        stores.setdefault(d,set())
+    dn[:]=[x for x in dn if x not in CACHE and x!='.git' and not os.path.islink(os.path.join(d,x))]
+links.close()
+for w in wts:
+    c=git(["rev-parse","--path-format=absolute","--git-common-dir"],cwd=w).strip()
+    if c: stores.setdefault(c,set()).add(w)
+out=open(OUT+"/stores.jsonl","w")
+for c,ws in sorted(stores.items()):
+    reflog=[]
+    lg=os.path.join(c,'logs')
+    for d,dn,fn in os.walk(lg):
+        for f in fn:
+            try:
+                for l in open(os.path.join(d,f),errors='replace'):
+                    a=l.split(' ',2)
+                    if len(a)>=2: reflog.append([os.path.relpath(os.path.join(d,f),lg),a[0],a[1]])
+            except OSError: pass
+    out.write(json.dumps(dict(store=c,worktrees=sorted(ws),remotes=git(["remote","-v"],gd=c),refs=git(["for-each-ref","--format=%(objectname) %(refname)"],gd=c),worktree_list=git(["worktree","list","--porcelain"],gd=c),reflog=reflog))+"\n"); out.flush()
+out.close()
+ign=open(OUT+"/ignored.tsv","w"); ign.write("worktree\tpath\ttype\tsize\tsha256\n")
+for w in sorted(wts):
+    for l in git(["status","--ignored","--porcelain=v1","-z"],cwd=w).split('\0'):
+        if not l.startswith('!! '): continue
+        rel=l[3:].rstrip('/'); p=os.path.join(w,rel)
+        if any(part in CACHE for part in rel.split('/')):
+            ign.write(f"{w}\t{rel}\tcache\t{du(p)}\t-\n"); continue
+        items=[p] if not os.path.isdir(p) or os.path.islink(p) else [os.path.join(d,f) for d,dn,fn in os.walk(p) for f in fn]
+        for q in items:
+            r=os.path.relpath(q,w)
+            if os.path.islink(q): ign.write(f"{w}\t{r}\tlink\t0\t{os.readlink(q)}\n"); continue
+            ign.write(f"{w}\t{r}\tfile\t{os.lstat(q).st_size}\t{'NAME-LOOKS-LIKE-CREDENTIAL' if secretish(os.path.basename(q)) else sha(q)}\n")
+    ign.flush()
+ign.close()
+b=open(OUT+"/bundles.tsv","w")
+for d,dn,fn in os.walk(H):
+    dn[:]=[x for x in dn if x not in CACHE and x!='.git']
+    for f in fn:
+        if f.endswith('.bundle'):
+            q=os.path.join(d,f); b.write(f"## {q}\t{os.lstat(q).st_size}\t{sha(q)}\n"+run(["/usr/bin/git","bundle","list-heads",q]))
+b.close()
+for d,dn,fn in os.walk(OUT):
+    for x in dn+fn: os.lchown(os.path.join(d,x),503,20)
+os.chown(OUT,503,20)
+print("RESULT ZEOAPP-EXPORT stores",len(stores),"worktrees",len(wts),"loose",len(os.listdir(OUT+"/loose")))
