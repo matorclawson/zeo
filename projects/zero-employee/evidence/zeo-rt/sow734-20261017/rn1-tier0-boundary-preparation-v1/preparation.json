@@ -1,0 +1,95 @@
+{
+  "sow": "zeo-rt-SOW-734",
+  "state": "PREPARATORY_INCOMPLETE_NOT_SUBMITTED_AS_SOURCE_APPROVAL",
+  "council_scope_message": "ans_97715fcaac8087d3",
+  "final_source_selection": "AFTER_PR267_DECISION_PENDING",
+  "observed_source": "8addbd094cdeb734c6204b556b07f9779aab6049",
+  "tiers": {
+    "0": "exact runtime writer argv plus complete reproducible recipe and TierA file:line paths required before review",
+    "A": "line review of exact entrypoints and reachable input/store/filesystem/exec/network/key/hash/refusal code, Council may add paths",
+    "B": "Council target go-list closure and independent init/side-effect/directive/module inventory; prlint included mechanically unless reachable then TierA",
+    "C": "Council isolated verify-go plus Linux cmd/zeo build/vet and exact-SHA rebuild; no Linux execution by Council"
+  },
+  "entrypoint_facts": [
+    {
+      "repo": "matorclawson/org-zeroemployeeorg",
+      "source": "e538db6d9251569a9f2203f317b3f79c1f419cc2",
+      "path": "projects/zeomessenger/sow/zeomessenger/hosting-packet-runner-v0.8/scripts/rn1-runner-install.sh",
+      "facts": "installer checks hash/copies writer and installs runner; no execution of writer found; no claim this bounds later daemon behavior"
+    },
+    {
+      "repo": "rodriveracom/zeomessenger",
+      "source": "af30df26b2253b21dc8bbf23585b1000074a3e77",
+      "path": "bin/zmsg",
+      "line": 249,
+      "argv": [
+        "ZEO",
+        "relay",
+        "VERB",
+        "--root",
+        "ROOT",
+        "--managed-relay-root",
+        "ROOT",
+        "remaining arguments"
+      ]
+    },
+    {
+      "repo": "rodriveracom/zeomessenger",
+      "source": "af30df26b2253b21dc8bbf23585b1000074a3e77",
+      "path": "cmd/zmsgd/main.go",
+      "line": 257,
+      "facts": "exec CommandContext bash zmsgPath plus args"
+    },
+    {
+      "repo": "rodriveracom/zeomessenger",
+      "source": "af30df26b2253b21dc8bbf23585b1000074a3e77",
+      "path": "tests/relay-conformance-v2.sh",
+      "facts": "register,message-post,message-inbox,message-ack,message-answer cases plus root privacy and layout; not exhaustive server command coverage"
+    }
+  ],
+  "preliminary_runtime_callpath": [
+    {
+      "path": "cmd/zeo/main.go",
+      "function": "run then migratedCommand and relay dispatch",
+      "completeness": "NOT_YET_CONFIRMED"
+    },
+    {
+      "path": "cmd/zeo/relay.go",
+      "line": 14,
+      "function": "relayCommand -> relay.ExecuteWithOptions"
+    },
+    {
+      "path": "internal/relay/command.go",
+      "line": 190,
+      "function": "execute; managed Store wiring at226-257; register333/post406/inbox453/ack474/answer489"
+    },
+    {
+      "path": "internal/relay/authority.go",
+      "line": 271,
+      "function": "Store.Register"
+    },
+    {
+      "path": "internal/relay/log.go",
+      "functions": {
+        "Post": 167,
+        "Inbox": 358,
+        "Acknowledge": 391,
+        "Answer": 431
+      },
+      "completeness": "Reachable helpers and store persistence need full TierA mapping"
+    }
+  ],
+  "missing": [
+    "Messenger exhaustive live writer-argv boundary confirmation",
+    "post PR267 protected-main selection",
+    "complete target-specific call-path inventory",
+    "actual build recipe/cache receipt",
+    "concrete Ubuntu finite venue binding"
+  ],
+  "effects": {
+    "candidate_execution": false,
+    "build": false,
+    "production_store_read": false,
+    "service_or_root_change": false
+  }
+}
