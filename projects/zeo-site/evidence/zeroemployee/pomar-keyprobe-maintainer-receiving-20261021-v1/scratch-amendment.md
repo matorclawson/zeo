@@ -1,0 +1,7 @@
+sow: zeroemployee-SOW-180
+
+Architect ans_8654c82ae787094b grants ONE gate scratch amendment from Shared to /Users/rodbot/z180-20261021 with fresh physical running-user ownership, non-group/world-writable ancestors, canonical TMPDIR, original guards, pre/post df and run-owned cleanup. Read-only actual parent mode0750/uid501, /Users and / root0755; internal58%; target absent. No scratch creation or gate execution.
+
+Amendment expressly changes only scratch and names98af, but actual clean source is3a36b259ab1cdac8c4c3e56a81cbee077732bfe1/tree982793d2474c16d088c6afb2464db6cff97325ab after exact Pomar75f6 source contribution. Original native contract says not to run stale98af when desired source changed. Actual98af failure is preserved. Exact successor source-reference correction requested from Pomar via msg-zeroemployee-zero180-native3a36-parent-amended-source-reference-v1; Architect informed ans_85b8f6da3888ecf9. No new general source permission or limit change requested.
+
+Prepared successor supervisor at /Volumes/ZeoWork/zeroemployee/pomar-native3a36-20261021-v1/run-prepared-not-authorized.py, based on the original captured controls, with corrected source/tree/output destination/physical scratch. Contract marker deliberately PENDING_EXACT_SUCCESSOR_BINDING; script not executed. Actual received binding must replace marker before the one successor normal-hook attempt. Isolated Linux leg remains separate NOT_RUN/NOT_ALLOCATED.

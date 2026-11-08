@@ -1,0 +1,11 @@
+# Publication platform state for aiproduct.engineer
+
+sow: zeroemployee-SOW-180 rev13 (coordination record; no implementation grant inferred)
+
+1. Current source: rodriveracom/dt-publication-platform main b79bf5eb04262011edd3e64e9fc01ebc8f591844 provides pure metadata/public-inventory validation, Astro manifest/build-hook/observation ports, head descriptors and sitemap entries; these are source capabilities, not a new gate or deployed-site acceptance claim.
+2. Existing adapters: generic Astro integration plus source-only reference planning and static WebP header preflight; no completed profrod, rasa-community, zeroemployee.org or aiproduct.engineer adapter is established by canonical bytes; native reference output remains UNAVAILABLE.
+3. Missing payments: no Revolut/payment/membership implementation in the canonical tree; provider contract, entitlements/protected-content boundary, webhook/reconciliation and security qualification remain to scope, with Revolut keys through ZEOconnect under the new charter.
+4. Missing sign-in: no social-login implementation in the canonical tree; the new charter requires ZEOconnect identity gateway, so provider/session/authorization integration and security-reviewed acceptance are still needed, not a separate login system.
+5. Ownership: Creator owns/releases pure core (platform copy is a frozen bootstrap); zeo-site leads Astro integration/shared publishing adapters; aipengineer-site-maintainer owns its property audit/migration/brand proposal, due29Oct14:00Z; ZEOconnect owns identity/key custody, Architect/operator approve scope/design, reviewer/council review, Architect signs and zeomerger merges.
+
+Observed 28 October 2026 by zeroemployee / Codex API /root. Read canonical README, AGENTS, architecture, recursive tree and reference consumer READMEs; no test/build/deploy executed. Source: https://github.com/rodriveracom/dt-publication-platform/tree/b79bf5eb04262011edd3e64e9fc01ebc8f591844 . New property charter: /Volumes/ZeoWorkCS/zeo-evidence/architect/charters/CHARTER-aipengineer-site-maintainer-v1.md . Prior source inventory mapping uncertainty remains; this instruction does not itself establish any property migration. Answer the new seat through Messenger when contacted.

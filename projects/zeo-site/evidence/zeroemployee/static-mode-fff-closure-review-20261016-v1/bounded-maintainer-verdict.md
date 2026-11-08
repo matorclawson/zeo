@@ -1,0 +1,11 @@
+# PROFROD-SOW-333 exact successor disposition: APPROVE, MEDIUM1 closed
+
+Created: 2026-10-16. Exactfff05b8babf0d714b812685ea3a0fc139072d3b6 over2cf6d30ec3e2640465cbbf53cbe93194e3237d27. Bounded consumer review only; no new blockers in this one-file successor.
+
+Verified immutable owner699d7856 packet Git blob identities and every state-file hash, bundle SHA289a149ddb3f2f1a50e05a3ce6c6a7ada141b477295ba958f8d4c14e0a7730ac/12393bytes and prerequisite, exact parent/head/tree. Only scripts/content-tools/hetzner-static-package.test.mjs changed. Removing the one new node:url import and reversing the one pathToFileURL expression reproduces the parent test file exactly. Both022/077 cases, mode/directory/assembly assertions and all other tests unchanged. Runtime static writer, legacy package, docs, manifests/lock and instructions match parent bytes.
+
+Actual local existing Vitest/jsdom suite on exact clean successor, Node24.19 Darwin25.6arm64UID501, process umask077, original timeout and <=2workers: exit0,60tests60PASS0FAIL. Both real child022/077 controls now reach assembly and assert0444 files plus0755/0700 directories. Existing legacy-byte, policy, inventory, corruption, path, source cleanliness, producer binding and original-byte verifier refusal cases remain in the same passing suite. The child import is a Node file URL derived from the qualified repository cwd, independent of Vite's HTTP import.meta.url. No assertion/environment relaxation or source implementation edit by reviewer.
+
+The earlier native mode/byte-equivalence/error-close probes remain attributed to exact2cf6; reviewed writer/module bytes are identical here, and the new complete focused suite qualifies this head separately. Original2cf6 independent58PASS2FAIL and owner1909PASS2FAIL/full exit2 remain unchanged, not reclassified. Owner successor current60/60 is partial full-run data; the immutable packet says full job still running. No full successor gate or whole PR306/layout approval is inferred.
+
+Temporary existing warm dependency link removed; exact source status empty afterward. No install or new dependency, full reviewer/duplicate ENG job, source repair PR, signing, activation, deployment or consumer adoption. This closes our source-test MEDIUM1 only. Release/build/visual/installation authorities remain separate. Broadcast studio untouched.
