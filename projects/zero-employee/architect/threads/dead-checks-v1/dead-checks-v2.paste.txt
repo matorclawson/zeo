@@ -1,0 +1,36 @@
+/bin/bash --noprofile --norc <<'ZEO_DEAD_CHECKS_V2'
+set -u
+# zeo dead-checks v2 (council zc-dead-checks-v1 findings taken): drop the required checks whose producer no longer exists.
+# Plans all three first and changes nothing unless every plan passes. Saves each ruleset for the undo.
+JQ=$(command -v jq) || { echo "RESULT DEAD-CHECKS REFUSED: jq not found (macOS 15 or later ships /usr/bin/jq)"; exit 2; }
+login=$(gh api user --jq .login 2>/dev/null)
+[ "$login" = rodriveracom ] || { echo "RESULT DEAD-CHECKS REFUSED: gh is not signed in as rodriveracom (it is '$login')"; exit 2; }
+B="$HOME/zeo-ruleset-backup-$(date -u +%Y%m%dT%H%M%SZ)"; mkdir -p "$B" || { echo "RESULT DEAD-CHECKS REFUSED: cannot make $B"; exit 2; }
+ctx='[.rules[]|select(.type=="required_status_checks")|.parameters.required_status_checks[].context]|join(",")'
+types='[.rules[].type]|join(",")'
+plans=0; bad=0; LIST="$B/list.txt"
+printf '%s\n' 'rodriveracom/org-profrodai 21196781 zeo' 'rodriveracom/ducktyper 21196763 ci/zeo/ducktyper' 'rodriveracom/org-zeroemployeeorg 21196718 ci/zeo/org' > "$LIST"
+while read -r repo id dead; do
+  k="$B/$(printf '%s' "$repo" | tr / _)-$id"
+  gh api "repos/$repo/rulesets/$id" > "$k.saved.json" 2>/dev/null || { echo "FAIL $repo: cannot read ruleset $id"; bad=$((bad+1)); continue; }
+  [ "$("$JQ" -r '.bypass_actors | type' "$k.saved.json")" = array ] || { echo "FAIL $repo: the bypass list is unreadable, so it would be wiped"; bad=$((bad+1)); continue; }
+  before=$("$JQ" -r "$ctx" "$k.saved.json")
+  case ",$before," in *",$dead,"*) ;; *) echo "FAIL $repo: '$dead' is not required there (now: [$before])"; bad=$((bad+1)); continue;; esac
+  "$JQ" --arg d "$dead" '{name, target, enforcement, bypass_actors, conditions, rules: [.rules[] | if .type == "required_status_checks" then .parameters.required_status_checks |= (map(select(.context != $d)) | if length == 0 then [{"context": "council/approve", "integration_id": 5289508}] else . end) else . end]}' "$k.saved.json" > "$k.new.json" || { echo "FAIL $repo: cannot build the new ruleset"; bad=$((bad+1)); continue; }
+  "$JQ" '{name, target, enforcement, bypass_actors, conditions, rules}' "$k.saved.json" > "$k.undo.json"
+  [ "$("$JQ" -r "$types" "$k.saved.json")" = "$("$JQ" -r "$types" "$k.new.json")" ] || { echo "FAIL $repo: the rules would change beyond the checks"; bad=$((bad+1)); continue; }
+  echo "PLAN $repo: required checks [$before] -> [$("$JQ" -r "$ctx" "$k.new.json")]"; plans=$((plans+1))
+done < "$LIST"
+[ "$bad" = 0 ] && [ "$plans" = 3 ] || { echo "RESULT DEAD-CHECKS NOT-APPLIED planned=$plans failed=$bad: nothing was changed. Send me this whole output."; exit 1; }
+ok=0
+while read -r repo id dead; do
+  k="$B/$(printf '%s' "$repo" | tr / _)-$id"; want=$("$JQ" -r "$ctx" "$k.new.json"); wantt=$("$JQ" -r "$types" "$k.new.json")
+  gh api -X PUT "repos/$repo/rulesets/$id" --input "$k.new.json" > /dev/null 2> "$k.err" || { echo "FAIL $repo: GitHub refused: $(head -c 200 "$k.err")"; bad=$((bad+1)); continue; }
+  gh api "repos/$repo/rulesets/$id" > "$k.after.json" 2>/dev/null
+  got=$("$JQ" -r "$ctx" "$k.after.json" 2>/dev/null); gott=$("$JQ" -r "$types" "$k.after.json" 2>/dev/null)
+  if [ "$got" = "$want" ] && [ "$gott" = "$wantt" ]; then echo "DONE $repo: now [$got]"; ok=$((ok+1)); else echo "FAIL $repo: readback [$got] ($gott), expected [$want] ($wantt)"; bad=$((bad+1)); fi
+done < "$LIST"
+echo "UNDO, only if I ask you:"
+while read -r repo id dead; do echo "  gh api -X PUT repos/$repo/rulesets/$id --input $B/$(printf '%s' "$repo" | tr / _)-$id.undo.json"; done < "$LIST"
+echo "RESULT DEAD-CHECKS applied=$ok failed=$bad backup=$B"
+ZEO_DEAD_CHECKS_V2

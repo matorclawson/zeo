@@ -1,0 +1,66 @@
+/bin/bash --noprofile --norc <<'ZEO_COUNCIL_FIX_V1'
+set -u
+# council-fix v1: make council/approve (mator-approver, 5289508) required on main where check B found it missing.
+# ducktyper-visuals, zeomerger, zeorecorder: ADD a new ruleset "council-approve" (existing rulesets untouched).
+# org-ducktyper-ai: replace its dead "zeo" check (only if the repo has no workflows at all) with council/approve.
+# Plans all four first and changes nothing unless every plan passes. Saves what it changes for the undo.
+if ! JQ=$(command -v jq); then echo "RESULT COUNCIL-FIX REFUSED: jq not found"; exit 2; fi
+login=$(gh api user --jq .login 2>/dev/null)
+if [ "$login" != rodriveracom ]; then echo "RESULT COUNCIL-FIX REFUSED: gh is not signed in as rodriveracom (it is '$login')"; exit 2; fi
+B="$HOME/zeo-ruleset-backup-council-fix-$(date -u +%Y%m%dT%H%M%SZ)"
+if ! mkdir -p "$B"; then echo "RESULT COUNCIL-FIX REFUSED: cannot make $B"; exit 2; fi
+want='council/approve@5289508'
+eff='[.[] | select(.type=="required_status_checks") | .parameters.required_status_checks[] | "\(.context)@\(.integration_id // "any")"] | join(" ")'
+ctx='[.rules[]|select(.type=="required_status_checks")|.parameters.required_status_checks[].context]|join(",")'
+types='[.rules[].type]|join(",")'
+plans=0; bad=0
+NEW='{"name":"council-approve","target":"branch","enforcement":"active","conditions":{"ref_name":{"include":["~DEFAULT_BRANCH"],"exclude":[]}},"rules":[{"type":"required_status_checks","parameters":{"strict_required_status_checks_policy":false,"required_status_checks":[{"context":"council/approve","integration_id":5289508}]}}]}'
+for r in rodriveracom/ducktyper-visuals rodriveracom/zeomerger rodriveracom/zeorecorder; do
+  k="$B/$(printf '%s' "$r" | tr / _)"
+  if ! cur=$(gh api "repos/$r/rules/branches/main" 2>/dev/null); then echo "FAIL $r: cannot read the rules on main"; bad=$((bad+1)); continue; fi
+  now=$(printf '%s' "$cur" | "$JQ" -r "$eff")
+  if [ -n "$now" ]; then echo "FAIL $r: main already requires [$now]; run check B again and send it to me"; bad=$((bad+1)); continue; fi
+  if ! names=$(gh api "repos/$r/rulesets" --jq '.[].name' 2>/dev/null); then echo "FAIL $r: cannot list rulesets"; bad=$((bad+1)); continue; fi
+  if printf '%s\n' "$names" | grep -qx council-approve; then echo "FAIL $r: a ruleset named council-approve already exists"; bad=$((bad+1)); continue; fi
+  printf '%s' "$NEW" > "$k.new.json"
+  echo "PLAN $r: add ruleset council-approve requiring [$want]"; plans=$((plans+1))
+done
+r=rodriveracom/org-ducktyper-ai; k="$B/rodriveracom_org-ducktyper-ai"
+wf=$(gh api "repos/$r/actions/workflows" --jq .total_count 2>/dev/null)
+if [ "$wf" != 0 ]; then echo "FAIL $r: it has '$wf' workflows, so zeo may be alive; send me this"; bad=$((bad+1))
+else
+  id=$(gh api "repos/$r/rules/branches/main" --jq '[.[]|select(.type=="required_status_checks")][0].ruleset_id' 2>/dev/null)
+  case "$id" in ''|null|*[!0-9]*) echo "FAIL $r: cannot find the ruleset that requires zeo"; bad=$((bad+1));;
+  *)
+    if ! gh api "repos/$r/rulesets/$id" > "$k-$id.saved.json" 2>/dev/null; then echo "FAIL $r: cannot read ruleset $id"; bad=$((bad+1))
+    elif [ "$("$JQ" -r '.bypass_actors | type' "$k-$id.saved.json")" != array ]; then echo "FAIL $r: the bypass list is unreadable, so it would be wiped"; bad=$((bad+1))
+    else
+      before=$("$JQ" -r "$ctx" "$k-$id.saved.json")
+      if [ "$before" != zeo ]; then echo "FAIL $r: ruleset $id requires [$before], not just zeo"; bad=$((bad+1))
+      else
+        "$JQ" '{name, target, enforcement, bypass_actors, conditions, rules: [.rules[] | if .type == "required_status_checks" then .parameters.required_status_checks = [{"context": "council/approve", "integration_id": 5289508}] else . end]}' "$k-$id.saved.json" > "$k-$id.new.json"
+        "$JQ" '{name, target, enforcement, bypass_actors, conditions, rules}' "$k-$id.saved.json" > "$k-$id.undo.json"
+        if [ "$("$JQ" -r "$types" "$k-$id.saved.json")" != "$("$JQ" -r "$types" "$k-$id.new.json")" ]; then echo "FAIL $r: the rules would change beyond the checks"; bad=$((bad+1))
+        else echo "PLAN $r: ruleset $id required checks [zeo] -> [council/approve] (the repo has no workflows, so zeo is dead)"; plans=$((plans+1)); fi
+      fi
+    fi;;
+  esac
+fi
+if [ "$bad" = 0 ] && [ "$plans" = 4 ]; then :; else echo "RESULT COUNCIL-FIX NOT-APPLIED planned=$plans failed=$bad: nothing was changed. Send me this whole output."; exit 1; fi
+ok=0; UNDO="$B/undo.txt"; : > "$UNDO"
+for r in rodriveracom/ducktyper-visuals rodriveracom/zeomerger rodriveracom/zeorecorder; do
+  k="$B/$(printf '%s' "$r" | tr / _)"
+  if ! nid=$(gh api -X POST "repos/$r/rulesets" --input "$k.new.json" --jq .id 2> "$k.err"); then echo "FAIL $r: GitHub refused: $(head -c 200 "$k.err")"; bad=$((bad+1)); continue; fi
+  echo "  gh api -X DELETE repos/$r/rulesets/$nid" >> "$UNDO"
+  got=$(gh api "repos/$r/rules/branches/main" 2>/dev/null | "$JQ" -r "$eff")
+  if [ "$got" = "$want" ]; then echo "DONE $r: main now requires [$got] (new ruleset $nid)"; ok=$((ok+1)); else echo "FAIL $r: readback [$got], expected [$want]"; bad=$((bad+1)); fi
+done
+r=rodriveracom/org-ducktyper-ai; k="$B/rodriveracom_org-ducktyper-ai"
+if gh api -X PUT "repos/$r/rulesets/$id" --input "$k-$id.new.json" > /dev/null 2> "$k.err"; then
+  echo "  gh api -X PUT repos/$r/rulesets/$id --input $k-$id.undo.json" >> "$UNDO"
+  got=$(gh api "repos/$r/rules/branches/main" 2>/dev/null | "$JQ" -r "$eff")
+  if [ "$got" = "$want" ]; then echo "DONE $r: main now requires [$got]"; ok=$((ok+1)); else echo "FAIL $r: readback [$got], expected [$want]"; bad=$((bad+1)); fi
+else echo "FAIL $r: GitHub refused: $(head -c 200 "$k.err")"; bad=$((bad+1)); fi
+echo "UNDO, only if I ask you:"; cat "$UNDO"
+echo "RESULT COUNCIL-FIX applied=$ok failed=$bad backup=$B"
+ZEO_COUNCIL_FIX_V1

@@ -1,0 +1,39 @@
+#!/bin/bash
+# archive-free-private-v2: archive the LAST 2 of the 26 private repositories in the free-plan orgs that GitHub will not
+# let carry rules. 23 were already archived on 2026-10-17 (20:53-20:54Z) and the Architect archived
+# zeroemployeeorg/zeo-rt-ruleset-scratch-20261012 at 16:3xZ with its own admin right; the council's v1 review
+# (zc-arch-archive26-5a78-v1) found that. v2 lists only the 2 that are still open, so --undo reverses only this run. The operator's decision 2026-10-18 16:30Z ("S: archive and
+# move ... if we have not worked on them, they are not relevant, we should just archive them, if we need them, we can
+# bring them back"). None of the 26 is in the council's or zeomerger's repository lists, so no seat works in them.
+# Archiving is reversible: gh repo unarchive OWNER/NAME --yes.
+# Run on the operator's iMac, as himself (an org owner), with gh signed in as his own account:
+#   bash archive-free-private-v2.sh            archive, then read every one back
+#   bash archive-free-private-v2.sh --check    read-only: say what would change
+#   bash archive-free-private-v2.sh --undo     unarchive these 2 and read back
+set -u
+export PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin LC_ALL=C
+HERE=$(cd "$(dirname "$0")" && pwd -P)
+LIST=$HERE/repos.txt
+LIST_SHA=fa7244c2f54c015b33f013e9c15588c180b437e854906b54ed59e7d11835adc1
+MODE=${1-run}
+say() { printf '%s\n' "$*"; }
+[ "$(shasum -a 256 < "$LIST" | cut -d' ' -f1)" = "$LIST_SHA" ] || { say "RESULT ARCHIVE REFUSED reason=list-hash"; exit 1; }
+[ "$(wc -l < "$LIST" | tr -d ' ')" = 2 ] || { say "RESULT ARCHIVE REFUSED reason=list-count"; exit 1; }
+command -v gh >/dev/null 2>&1 || { say "RESULT ARCHIVE REFUSED reason=no-gh"; exit 1; }
+me=$(gh api user --jq .login 2>/dev/null) || { say "RESULT ARCHIVE REFUSED reason=gh-not-signed-in"; exit 1; }
+[ "$me" != matorclawson ] || { say "RESULT ARCHIVE REFUSED reason=signed-in-as-matorclawson-not-the-owner"; exit 1; }
+state() { gh repo view "$1" --json isArchived,visibility --jq '"\(.isArchived) \(.visibility)"' 2>/dev/null; }
+ok=0; bad=""; changed=0; already=0
+while IFS= read -r r; do
+  s=$(state "$r") || { bad="$bad $r:unreadable"; continue; }
+  arch=${s%% *}; vis=${s##* }
+  [ "$vis" = PRIVATE ] || { bad="$bad $r:not-private"; continue; }
+  case "$MODE" in
+    --check) say "$r archived=$arch"; ok=$((ok+1)); continue;;
+    --undo) want=false; if [ "$arch" = false ]; then already=$((already+1)); else gh repo unarchive "$r" --yes >/dev/null 2>&1; changed=$((changed+1)); fi;;
+    run) want=true; if [ "$arch" = true ]; then already=$((already+1)); else gh repo archive "$r" --yes >/dev/null 2>&1; changed=$((changed+1)); fi;;
+    *) say "RESULT ARCHIVE REFUSED reason=usage"; exit 1;;
+  esac
+  s=$(state "$r"); [ "${s%% *}" = "$want" ] && ok=$((ok+1)) || bad="$bad $r:readback-${s%% *}"
+done < "$LIST"
+if [ -z "$bad" ]; then say "RESULT ARCHIVE OK mode=$MODE repos=$ok/2 changed=$changed already=$already as=$me"; else say "RESULT ARCHIVE PARTIAL mode=$MODE ok=$ok/2 changed=$changed already=$already failed:$bad"; exit 2; fi
