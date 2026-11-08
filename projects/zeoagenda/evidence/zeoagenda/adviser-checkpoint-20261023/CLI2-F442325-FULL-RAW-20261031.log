@@ -1,0 +1,81 @@
+head: dddc2e144e0b98d268dbccc27c63a3b67ae8acfe
+INPUT_HEAD=dddc2e144e0b98d268dbccc27c63a3b67ae8acfe TREE=08b961121b418528508052b668e80e5048817f72 DIRTY0='' HOST=ENG-UK-0006
+STEP native-go-version ["/opt/homebrew/bin/go", "version"]
+go version go1.27.0 darwin/arm64
+STEP native-format-exact-owned ["/opt/homebrew/bin/gofmt", "-w", "cmd/agenda-personal-preview/main.go", "cmd/agenda-personal-preview/main_test.go"]
+STEP stage-root-owned-exact2 ["/usr/bin/git", "add", "--", "cmd/agenda-personal-preview/main.go", "cmd/agenda-personal-preview/main_test.go"]
+STEP normal-enabled-hook-commit ["/usr/bin/git", "commit", "--signoff", "-m", "Add fixed operator personal preview entry point", "-m", "sow: zeoagenda-SOW-01\nsow: zeo-rt-SOW-715", "--", "cmd/agenda-personal-preview/main.go", "cmd/agenda-personal-preview/main_test.go"]
+[detached HEAD f442325] Add fixed operator personal preview entry point
+ 2 files changed, 194 insertions(+)
+ create mode 100644 cmd/agenda-personal-preview/main.go
+ create mode 100644 cmd/agenda-personal-preview/main_test.go
+QUALIFICATION_HEAD=f442325fe5b7f64516e27627a61f5855140fcd2e TREE=dceb479ef5ef162e1799d6747111e1c1fc6b71c5 DIRTY0=''
+STEP resulting-ref ["/usr/bin/git", "branch", "zeoagenda-maintainer/native-root-cli2-dddc-20261031", "f442325fe5b7f64516e27627a61f5855140fcd2e"]
+STEP resulting-source-bundle ["/usr/bin/git", "bundle", "create", "/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/root-cli2-dddc-r2-qualification-20261031/resulting-source.bundle", "refs/heads/zeoagenda-maintainer/native-root-cli2-dddc-20261031"]
+STEP full-make-verify ["/opt/homebrew/bin/gmake", "verify"]
+GOMAXPROCS=2 go run ./cmd/verify-mutants -lint
+service import/process boundaries PASS
+GOMAXPROCS=2 go vet -p 2 ./...
+GOMAXPROCS=2 go test -p 2 -race -count=1 -timeout 2m ./...
+ok  	github.com/rodriveracom/zeoagenda/acceptance	7.116s
+?   	github.com/rodriveracom/zeoagenda/cmd/agenda	[no test files]
+ok  	github.com/rodriveracom/zeoagenda/cmd/agenda-personal-preview	1.406s
+?   	github.com/rodriveracom/zeoagenda/cmd/verify-mutants	[no test files]
+?   	github.com/rodriveracom/zeoagenda/cmd/zeoagenda	[no test files]
+ok  	github.com/rodriveracom/zeoagenda/internal/agenda	4.531s
+ok  	github.com/rodriveracom/zeoagenda/internal/app	1.542s
+GOMAXPROCS=2 go run ./cmd/verify-mutants
+KILLED durable-before-effect
+KILLED clock-rollback
+KILLED directory-sync-fail-stop
+KILLED journal-reopen-validation
+KILLED projection-conflict
+KILLED budget-denial
+KILLED original-quiescence
+KILLED retry-limit
+KILLED acceptor-evidence
+KILLED distinct-retry-identity
+KILLED post-only
+KILLED nil-authorizer
+KILLED duplicate-json-members
+KILLED body-limit
+KILLED writer-fence
+KILLED lost-state
+KILLED completion-attempt-binding
+KILLED completion-original-binding
+KILLED completion-result-binding
+KILLED overlap
+KILLED missed-window
+KILLED lookup-error-hold
+KILLED submit-error-hold
+KILLED original-mismatch
+KILLED no-op-persistence
+KILLED completion-owner
+KILLED current-submit-window
+KILLED current-intent-window
+KILLED expired-intent-release
+KILLED definitive-absence-only
+KILLED absence-lookup-start-boundary
+KILLED wrapped-absence-is-unknown
+KILLED known-attempt-resolution
+KILLED absence-resolution-invariants
+34/34 meaningful mutants killed
+GOMAXPROCS=2 go build -p 2 -o /dev/null ./cmd/agenda
+GOMAXPROCS=2 go build -p 2 -o /dev/null ./cmd/zeoagenda
+STEP explicit-personal-preview-darwin-arm64-build ["/opt/homebrew/bin/go", "build", "-p", "2", "-o", "/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/root-cli2-dddc-r2-qualification-20261031/agenda-personal-preview", "./cmd/agenda-personal-preview"]
+STEP binary-build-identity ["/opt/homebrew/bin/go", "version", "-m", "/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/root-cli2-dddc-r2-qualification-20261031/agenda-personal-preview"]
+/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/root-cli2-dddc-r2-qualification-20261031/agenda-personal-preview: go1.27.0
+	path	github.com/rodriveracom/zeoagenda/cmd/agenda-personal-preview
+	mod	github.com/rodriveracom/zeoagenda	v0.0.0-20261031051243-f442325fe5b7	
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=arm64
+	build	GOOS=darwin
+	build	GOARM64=v8.0
+	build	vcs=git
+	build	vcs.revision=f442325fe5b7f64516e27627a61f5855140fcd2e
+	build	vcs.time=2026-10-31T05:12:43Z
+	build	vcs.modified=false
+POST_HEAD=f442325fe5b7f64516e27627a61f5855140fcd2e POST_DIRTY=''
+EXIT=0

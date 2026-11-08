@@ -1,0 +1,129 @@
+head: 08030ff3d02c57aaeaf64e5a7989993a0907e436
+INPUT_HEAD=08030ff3d02c57aaeaf64e5a7989993a0907e436 TREE=7dacf9d31085c7c7fb09803c280056f62dc15e1b DIRTY0='' HOST=ENG-UK-0006
+STEP native-go-version ["/opt/homebrew/bin/go", "version"]
+go version go1.27.0 darwin/arm64
+STEP native-format-exact-owned ["/opt/homebrew/bin/gofmt", "-w", "acceptance/acceptance_test.go", "cmd/agenda/main.go", "cmd/zeoagenda/main.go", "internal/agenda/backup.go", "internal/agenda/backup_test.go", "internal/agenda/personal_workspace.go", "internal/agenda/planner.go", "internal/agenda/productivity_http.go", "internal/agenda/productivity_test.go", "internal/agenda/reminder_outbox.go", "internal/agenda/reminder_outbox_test.go", "internal/agenda/reminders.go", "internal/agenda/series.go", "internal/agenda/store.go", "internal/agenda/store_identity.go", "internal/agenda/todo_http.go", "internal/agenda/todo_http_test.go", "internal/app/credentials.go", "internal/app/productivity_test.go", "internal/app/runtime_reminders.go", "internal/app/runtime_reminders_test.go", "internal/app/server.go"]
+STEP stage-exact-owned ["/usr/bin/git", "add", "--", "internal/agenda/backup_test.go", "internal/app/productivity_test.go", "internal/app/runtime_reminders.go", "internal/app/runtime_reminders_test.go"]
+STEP normal-enabled-hook-commit ["/usr/bin/git", "commit", "--signoff", "-m", "Format owned Agenda sources for qualification", "-m", "sow: zeoagenda-SOW-01", "--", "internal/agenda/backup_test.go", "internal/app/productivity_test.go", "internal/app/runtime_reminders.go", "internal/app/runtime_reminders_test.go"]
+[detached HEAD a4f29e6] Format owned Agenda sources for qualification
+ 4 files changed, 175 insertions(+), 99 deletions(-)
+QUALIFICATION_HEAD=a4f29e625666210cde62b04b893aabd6fe0f1f72 TREE=7c46c636eadb894e00d7f672dbc6d49a98730a39 DIRTY0=''
+STEP resulting-ref ["/usr/bin/git", "branch", "zeoagenda-maintainer/native-improved-08030ff-20261031", "a4f29e625666210cde62b04b893aabd6fe0f1f72"]
+STEP resulting-source-bundle ["/usr/bin/git", "bundle", "create", "/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/improved-08030ff-qualification-20261031/resulting-source.bundle", "refs/heads/zeoagenda-maintainer/native-improved-08030ff-20261031"]
+HELPER private-two-seat-create EXIT=0 Created private credential registry and per-seat token files in /Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/improved-08030ff-qualification-20261031/tmp/provisioning-fixture
+
+HELPER refuse-existing-directory EXIT=1 Traceback (most recent call last):
+  File "/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/improved-08030ff-qualification-20261031/tmp/checkout/scripts/provision-local.py", line 23, in <module>
+    args.directory.mkdir(mode=0o700, parents=False, exist_ok=False)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py", line 1011, in mkdir
+    os.mkdir(self, mode)
+    ~~~~~~~~^^^^^^^^^^^^
+FileExistsError: [Errno 17] File exists: '/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/improved-08030ff-qualification-20261031/tmp/provisioning-fixture'
+
+HELPER invalid-seat EXIT=2 usage: provision-local.py [-h] [--personal-seat PERSONAL_SEAT]
+                          directory seats [seats ...]
+provision-local.py: error: at most 1000 unique lowercase seat names required
+
+HELPER duplicate-seat EXIT=2 usage: provision-local.py [-h] [--personal-seat PERSONAL_SEAT]
+                          directory seats [seats ...]
+provision-local.py: error: at most 1000 unique lowercase seat names required
+
+HELPER unlisted-personal EXIT=2 usage: provision-local.py [-h] [--personal-seat PERSONAL_SEAT]
+                          directory seats [seats ...]
+provision-local.py: error: personal seat must be one of the listed seats
+
+HELPER over-capacity EXIT=2 usage: provision-local.py [-h] [--personal-seat PERSONAL_SEAT]
+                          directory seats [seats ...]
+provision-local.py: error: at most 1000 unique lowercase seat names required
+
+HELPER refuse-existing-symlink EXIT=1 Traceback (most recent call last):
+  File "/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/improved-08030ff-qualification-20261031/tmp/checkout/scripts/provision-local.py", line 23, in <module>
+    args.directory.mkdir(mode=0o700, parents=False, exist_ok=False)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py", line 1011, in mkdir
+    os.mkdir(self, mode)
+    ~~~~~~~~^^^^^^^^^^^^
+FileExistsError: [Errno 17] File exists: '/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/improved-08030ff-qualification-20261031/tmp/helper-symlink'
+
+STEP full-make-verify ["/opt/homebrew/bin/gmake", "verify"]
+GOMAXPROCS=2 go run ./cmd/verify-mutants -lint
+service import/process boundaries PASS
+GOMAXPROCS=2 go vet -p 2 ./...
+GOMAXPROCS=2 go test -p 2 -race -count=1 -timeout 2m ./...
+ok  	github.com/rodriveracom/zeoagenda/acceptance	8.290s
+?   	github.com/rodriveracom/zeoagenda/cmd/agenda	[no test files]
+?   	github.com/rodriveracom/zeoagenda/cmd/verify-mutants	[no test files]
+?   	github.com/rodriveracom/zeoagenda/cmd/zeoagenda	[no test files]
+ok  	github.com/rodriveracom/zeoagenda/internal/agenda	7.134s
+ok  	github.com/rodriveracom/zeoagenda/internal/app	1.593s
+GOMAXPROCS=2 go run ./cmd/verify-mutants
+KILLED durable-before-effect
+KILLED clock-rollback
+KILLED directory-sync-fail-stop
+KILLED journal-reopen-validation
+KILLED projection-conflict
+KILLED budget-denial
+KILLED original-quiescence
+KILLED retry-limit
+KILLED acceptor-evidence
+KILLED distinct-retry-identity
+KILLED post-only
+KILLED nil-authorizer
+KILLED duplicate-json-members
+KILLED body-limit
+KILLED writer-fence
+KILLED lost-state
+KILLED completion-attempt-binding
+KILLED completion-original-binding
+KILLED completion-result-binding
+KILLED overlap
+KILLED missed-window
+KILLED lookup-error-hold
+KILLED submit-error-hold
+KILLED original-mismatch
+KILLED no-op-persistence
+KILLED completion-owner
+KILLED current-submit-window
+KILLED current-intent-window
+KILLED expired-intent-release
+KILLED definitive-absence-only
+KILLED absence-lookup-start-boundary
+KILLED wrapped-absence-is-unknown
+KILLED known-attempt-resolution
+KILLED absence-resolution-invariants
+34/34 meaningful mutants killed
+GOMAXPROCS=2 go build -p 2 -o /dev/null ./cmd/agenda
+GOMAXPROCS=2 go build -p 2 -o /dev/null ./cmd/zeoagenda
+STEP native-release-build-zeoagenda ["/opt/homebrew/bin/go", "build", "-p", "2", "-o", "/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/improved-08030ff-qualification-20261031/zeoagenda", "./cmd/zeoagenda"]
+STEP native-release-identity-zeoagenda ["/opt/homebrew/bin/go", "version", "-m", "/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/improved-08030ff-qualification-20261031/zeoagenda"]
+/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/improved-08030ff-qualification-20261031/zeoagenda: go1.27.0
+	path	github.com/rodriveracom/zeoagenda/cmd/zeoagenda
+	mod	github.com/rodriveracom/zeoagenda	v0.0.0-20261031051546-a4f29e625666	
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=arm64
+	build	GOOS=darwin
+	build	GOARM64=v8.0
+	build	vcs=git
+	build	vcs.revision=a4f29e625666210cde62b04b893aabd6fe0f1f72
+	build	vcs.time=2026-10-31T05:15:46Z
+	build	vcs.modified=false
+STEP native-release-build-agenda ["/opt/homebrew/bin/go", "build", "-p", "2", "-o", "/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/improved-08030ff-qualification-20261031/agenda", "./cmd/agenda"]
+STEP native-release-identity-agenda ["/opt/homebrew/bin/go", "version", "-m", "/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/improved-08030ff-qualification-20261031/agenda"]
+/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/improved-08030ff-qualification-20261031/agenda: go1.27.0
+	path	github.com/rodriveracom/zeoagenda/cmd/agenda
+	mod	github.com/rodriveracom/zeoagenda	v0.0.0-20261031051546-a4f29e625666	
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=arm64
+	build	GOOS=darwin
+	build	GOARM64=v8.0
+	build	vcs=git
+	build	vcs.revision=a4f29e625666210cde62b04b893aabd6fe0f1f72
+	build	vcs.time=2026-10-31T05:15:46Z
+	build	vcs.modified=false
+POST_HEAD=a4f29e625666210cde62b04b893aabd6fe0f1f72 POST_DIRTY=''
+EXIT=0
