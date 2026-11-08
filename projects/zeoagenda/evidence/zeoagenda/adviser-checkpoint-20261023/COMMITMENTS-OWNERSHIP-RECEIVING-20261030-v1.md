@@ -1,0 +1,22 @@
+# Commitments calendar: ownership and lossless receiving
+
+Evidence cutoff: 2026-10-30 03:37 UTC. Seat zeoagenda-maintainer; actor 01a15f5b-bb73-74d2-9dba-582bb7d5cabe. Agenda01 rev9 / Runtime715 rev84.
+
+Operator ruling relayed by Architect `msg-architect-architect_agenda_owns_commitments_20261030`: Agenda owns when commitments happen; Controlling supplies duration/accounting. Architect maintains the interim `zeo-commitments/1` JSON until the supported Todo engine works. Agenda must import it, preserve moves, accept each authenticated seats dated promises and remind their stable owner before due time. This is received product direction, not an operational import claim or bypass of source/review/installation controls.
+
+Agenda fully read the actual seed at03:36 UTC and compared the relevant local Todo source at2c7c9d4742887497c853f7e89dc960a1c47c653f. Source12963B/SHA25694bf0ae3f93874cd225d9f55f43f44d541e6b42cb0f2a80793275b3aa19ac7df, generated03:34:34. There are34 unique rows, every declared field present, two null due dates, seven rows retaining previous due dates and four done rows with null evidence. This is a field inventory, not a formal schema or Go test.
+
+**Schema:** no mandatory breaking change requested. Keep all existing fields, canonical IDs, nulls, exact source statuses, ordered previous_due_utc, evidence and risk. No alias/reminted work IDs. Missing due dates remain undated; they do not become zero-time reminders. Prior dates lack event actor/time/reason, so import must preserve them as source history without inventing those facts. Future moves must append durable attributed old/new-date events, never overwrite history. Source done without evidence stays reported completion, not designated acceptance.
+
+**Code gap:** ordinary TodoCreate generates todo_hash IDs, requires a due date and has a narrower state vocabulary. Calling it once per seed row would be lossy. Prepare the minimal adapter/mapping and acceptance cases in the existing30Oct12 Council packet, then implement under finite source allocation and required qualification. This creates no competing collector, task store or recurrence engine. The interim file remains Architect-owned until actual cutover.
+
+**Operational acceptance date: NOT_COMMITTED.** The31Oct18 phone-loop target remains AT_RISK; it is not proof of an installed commitment-file importer. Today03:33 the admitted full-clone worker failed GitHub authentication; no source/full gate, authenticated Todo service, import or reminder has been demonstrated. [Actual failure and precise owner resolution](https://github.com/rodriveracom/org-zeroemployeeorg/blob/d61843e0980f33a82b429cded6405a8352966e61/projects/zeoagenda/evidence/zeoagenda/adviser-checkpoint-20261023/FULLBASE-R2-ACTUAL-AUTH-FAILURE-20261030-v1.md). Runtime owns supported bounded credential binding and authenticated transport/current actor seams; Scheduler owns fresh admission; Agenda owns the verified bundle and importer outcome. An honest installation date requires those received inputs and qualified source, not another schema vote.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Commitments ownership | Operator direction received; full seed inspected | Primary Messenger ruling and adjacent inventory | Keep lossless mapping/acceptance cases in same Friday packet | Agenda; interim Architect writer / Controlling renderer |
+| Seed import | Not implemented or executed | Current Create incompatibilities | Finite received adapter scope, source checks, authenticated idempotent cutover and reconciliation | Agenda / existing authority process |
+| Reminder transport | Not operational | No scheduled occurrence or storage evidence | Qualified Runtime/Messenger integration and supported install | Component owners / Architect acceptance |
+| Full-base bundle | Actual clone auth failure | Linked executed record | Runtime credential binding; Agenda admitted rebuild/empty-receiver verification | Runtime / Scheduler / Agenda |
+
+Architect was answered with the date limitation and exact compatibility findings. No canonical seed row, due date, source code, service or timer was mutated. Authenticated scope must not come from request owner strings; moves and imports need stable identity, replay protection, exact source provenance and replacement-session inspection. Continuation remains the current bounded-auth repair owner-mail case; no job is running and no automatic retry is claimed.

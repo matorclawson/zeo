@@ -1,0 +1,217 @@
+{
+  "all_controls_passed": true,
+  "source_head_input": "dddc2e144e0b98d268dbccc27c63a3b67ae8acfe",
+  "source_tree_input": "08b961121b418528508052b668e80e5048817f72",
+  "steps": [
+    {
+      "name": "empty-bare-verifier",
+      "argv": [
+        "/usr/bin/git",
+        "init",
+        "--bare",
+        "/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/root-cli2-dddc-r2-qualification-20261031/tmp/empty-verify.git"
+      ],
+      "exit": 0,
+      "ended_epoch": 1793423562.5727181
+    },
+    {
+      "name": "empty-bundle-integrity",
+      "argv": [
+        "/usr/bin/git",
+        "-C",
+        "/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/root-cli2-dddc-r2-qualification-20261031/tmp/empty-verify.git",
+        "bundle",
+        "verify",
+        "/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/root-cli2-dddc-r2-qualification-20261031/source.bundle"
+      ],
+      "exit": 0,
+      "ended_epoch": 1793423562.5967622
+    },
+    {
+      "name": "bundle-advertised-ref",
+      "argv": [
+        "/usr/bin/git",
+        "bundle",
+        "list-heads",
+        "/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/root-cli2-dddc-r2-qualification-20261031/source.bundle"
+      ],
+      "exit": 0,
+      "ended_epoch": 1793423562.616549
+    },
+    {
+      "name": "fresh-clone-offline",
+      "argv": [
+        "/usr/bin/git",
+        "clone",
+        "--no-checkout",
+        "/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/root-cli2-dddc-r2-qualification-20261031/source.bundle",
+        "/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/root-cli2-dddc-r2-qualification-20261031/tmp/checkout"
+      ],
+      "exit": 0,
+      "ended_epoch": 1793423562.706626
+    },
+    {
+      "name": "checkout-fixed-input",
+      "argv": [
+        "/usr/bin/git",
+        "checkout",
+        "--detach",
+        "dddc2e144e0b98d268dbccc27c63a3b67ae8acfe"
+      ],
+      "exit": 0,
+      "ended_epoch": 1793423562.7548869
+    },
+    {
+      "name": "full-connectivity",
+      "argv": [
+        "/usr/bin/git",
+        "fsck",
+        "--full",
+        "--no-reflogs"
+      ],
+      "exit": 0,
+      "ended_epoch": 1793423562.8452768
+    },
+    {
+      "name": "native-go-version",
+      "argv": [
+        "/opt/homebrew/bin/go",
+        "version"
+      ],
+      "exit": 0,
+      "ended_epoch": 1793423562.9940538
+    },
+    {
+      "name": "native-format-exact-owned",
+      "argv": [
+        "/opt/homebrew/bin/gofmt",
+        "-w",
+        "cmd/agenda-personal-preview/main.go",
+        "cmd/agenda-personal-preview/main_test.go"
+      ],
+      "exit": 0,
+      "ended_epoch": 1793423563.005971
+    },
+    {
+      "name": "stage-root-owned-exact2",
+      "argv": [
+        "/usr/bin/git",
+        "add",
+        "--",
+        "cmd/agenda-personal-preview/main.go",
+        "cmd/agenda-personal-preview/main_test.go"
+      ],
+      "exit": 0,
+      "ended_epoch": 1793423563.10209
+    },
+    {
+      "name": "normal-enabled-hook-commit",
+      "argv": [
+        "/usr/bin/git",
+        "commit",
+        "--signoff",
+        "-m",
+        "Add fixed operator personal preview entry point",
+        "-m",
+        "sow: zeoagenda-SOW-01\nsow: zeo-rt-SOW-715",
+        "--",
+        "cmd/agenda-personal-preview/main.go",
+        "cmd/agenda-personal-preview/main_test.go"
+      ],
+      "exit": 0,
+      "ended_epoch": 1793423563.172965
+    },
+    {
+      "name": "resulting-ref",
+      "argv": [
+        "/usr/bin/git",
+        "branch",
+        "zeoagenda-maintainer/native-root-cli2-dddc-20261031",
+        "f442325fe5b7f64516e27627a61f5855140fcd2e"
+      ],
+      "exit": 0,
+      "ended_epoch": 1793423563.323903
+    },
+    {
+      "name": "resulting-source-bundle",
+      "argv": [
+        "/usr/bin/git",
+        "bundle",
+        "create",
+        "/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/root-cli2-dddc-r2-qualification-20261031/resulting-source.bundle",
+        "refs/heads/zeoagenda-maintainer/native-root-cli2-dddc-20261031"
+      ],
+      "exit": 0,
+      "ended_epoch": 1793423563.372208
+    },
+    {
+      "name": "full-make-verify",
+      "argv": [
+        "/opt/homebrew/bin/gmake",
+        "verify"
+      ],
+      "exit": 0,
+      "ended_epoch": 1793423633.265331
+    },
+    {
+      "name": "explicit-personal-preview-darwin-arm64-build",
+      "argv": [
+        "/opt/homebrew/bin/go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/root-cli2-dddc-r2-qualification-20261031/agenda-personal-preview",
+        "./cmd/agenda-personal-preview"
+      ],
+      "exit": 0,
+      "ended_epoch": 1793423633.594302
+    },
+    {
+      "name": "binary-build-identity",
+      "argv": [
+        "/opt/homebrew/bin/go",
+        "version",
+        "-m",
+        "/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/root-cli2-dddc-r2-qualification-20261031/agenda-personal-preview"
+      ],
+      "exit": 0,
+      "ended_epoch": 1793423633.6041899
+    }
+  ],
+  "installed": false,
+  "scope": "Agenda01 owned formatting, normal commit, exact resulting-head full make verify",
+  "head_input": "dddc2e144e0b98d268dbccc27c63a3b67ae8acfe",
+  "tree_input": "08b961121b418528508052b668e80e5048817f72",
+  "dirty_input": "",
+  "normal_hooks_path_before": null,
+  "formatter_changed_paths": [
+    "cmd/agenda-personal-preview/main.go",
+    "cmd/agenda-personal-preview/main_test.go"
+  ],
+  "head_before_tests": "f442325fe5b7f64516e27627a61f5855140fcd2e",
+  "tree_before_tests": "dceb479ef5ef162e1799d6747111e1c1fc6b71c5",
+  "dirty_before_tests": "",
+  "resulting_bundle": {
+    "bytes": 144686,
+    "sha256": "5f813907bbabdb77a0c65ac8bab05d1370c59ffe24dc1c177e178d64142ac43a",
+    "ref": "refs/heads/zeoagenda-maintainer/native-root-cli2-dddc-20261031"
+  },
+  "binary": {
+    "name": "agenda-personal-preview",
+    "bytes": 10022754,
+    "sha256": "ab16240ad5b94b03f538a0b96aeae1021478adc9b890da53305e934a6974af5d",
+    "source_head": "f442325fe5b7f64516e27627a61f5855140fcd2e",
+    "tree": "dceb479ef5ef162e1799d6747111e1c1fc6b71c5",
+    "GOOS": "darwin",
+    "GOARCH": "arm64",
+    "build_info": "/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/root-cli2-dddc-r2-qualification-20261031/agenda-personal-preview: go1.27.0\n\tpath\tgithub.com/rodriveracom/zeoagenda/cmd/agenda-personal-preview\n\tmod\tgithub.com/rodriveracom/zeoagenda\tv0.0.0-20261031051243-f442325fe5b7\t\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=arm64\n\tbuild\tGOOS=darwin\n\tbuild\tGOARM64=v8.0\n\tbuild\tvcs=git\n\tbuild\tvcs.revision=f442325fe5b7f64516e27627a61f5855140fcd2e\n\tbuild\tvcs.time=2026-10-31T05:12:43Z\n\tbuild\tvcs.modified=false",
+    "executed": false,
+    "installed": false
+  },
+  "head_after": "f442325fe5b7f64516e27627a61f5855140fcd2e",
+  "tree_after": "dceb479ef5ef162e1799d6747111e1c1fc6b71c5",
+  "dirty_after": "",
+  "normal_hooks_path_after": null,
+  "ended_epoch": 1793423633.696449
+}

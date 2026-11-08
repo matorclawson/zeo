@@ -1,0 +1,335 @@
+{
+  "all_controls_passed": true,
+  "source_head_input": "08030ff3d02c57aaeaf64e5a7989993a0907e436",
+  "source_tree_input": "7dacf9d31085c7c7fb09803c280056f62dc15e1b",
+  "steps": [
+    {
+      "name": "empty-bare-verifier",
+      "argv": [
+        "/usr/bin/git",
+        "init",
+        "--bare",
+        "/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/improved-08030ff-qualification-20261031/tmp/empty-verify.git"
+      ],
+      "exit": 0,
+      "ended_epoch": 1793423745.901076
+    },
+    {
+      "name": "empty-bundle-integrity",
+      "argv": [
+        "/usr/bin/git",
+        "-C",
+        "/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/improved-08030ff-qualification-20261031/tmp/empty-verify.git",
+        "bundle",
+        "verify",
+        "/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/improved-08030ff-qualification-20261031/source.bundle"
+      ],
+      "exit": 0,
+      "ended_epoch": 1793423745.925448
+    },
+    {
+      "name": "bundle-advertised-ref",
+      "argv": [
+        "/usr/bin/git",
+        "bundle",
+        "list-heads",
+        "/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/improved-08030ff-qualification-20261031/source.bundle"
+      ],
+      "exit": 0,
+      "ended_epoch": 1793423745.943131
+    },
+    {
+      "name": "fresh-clone-offline",
+      "argv": [
+        "/usr/bin/git",
+        "clone",
+        "--no-checkout",
+        "/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/improved-08030ff-qualification-20261031/source.bundle",
+        "/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/improved-08030ff-qualification-20261031/tmp/checkout"
+      ],
+      "exit": 0,
+      "ended_epoch": 1793423746.0332868
+    },
+    {
+      "name": "checkout-fixed-input",
+      "argv": [
+        "/usr/bin/git",
+        "checkout",
+        "--detach",
+        "08030ff3d02c57aaeaf64e5a7989993a0907e436"
+      ],
+      "exit": 0,
+      "ended_epoch": 1793423746.081735
+    },
+    {
+      "name": "full-connectivity",
+      "argv": [
+        "/usr/bin/git",
+        "fsck",
+        "--full",
+        "--no-reflogs"
+      ],
+      "exit": 0,
+      "ended_epoch": 1793423746.1721542
+    },
+    {
+      "name": "native-go-version",
+      "argv": [
+        "/opt/homebrew/bin/go",
+        "version"
+      ],
+      "exit": 0,
+      "ended_epoch": 1793423746.2765608
+    },
+    {
+      "name": "native-format-exact-owned",
+      "argv": [
+        "/opt/homebrew/bin/gofmt",
+        "-w",
+        "acceptance/acceptance_test.go",
+        "cmd/agenda/main.go",
+        "cmd/zeoagenda/main.go",
+        "internal/agenda/backup.go",
+        "internal/agenda/backup_test.go",
+        "internal/agenda/personal_workspace.go",
+        "internal/agenda/planner.go",
+        "internal/agenda/productivity_http.go",
+        "internal/agenda/productivity_test.go",
+        "internal/agenda/reminder_outbox.go",
+        "internal/agenda/reminder_outbox_test.go",
+        "internal/agenda/reminders.go",
+        "internal/agenda/series.go",
+        "internal/agenda/store.go",
+        "internal/agenda/store_identity.go",
+        "internal/agenda/todo_http.go",
+        "internal/agenda/todo_http_test.go",
+        "internal/app/credentials.go",
+        "internal/app/productivity_test.go",
+        "internal/app/runtime_reminders.go",
+        "internal/app/runtime_reminders_test.go",
+        "internal/app/server.go"
+      ],
+      "exit": 0,
+      "ended_epoch": 1793423746.300086
+    },
+    {
+      "name": "stage-exact-owned",
+      "argv": [
+        "/usr/bin/git",
+        "add",
+        "--",
+        "internal/agenda/backup_test.go",
+        "internal/app/productivity_test.go",
+        "internal/app/runtime_reminders.go",
+        "internal/app/runtime_reminders_test.go"
+      ],
+      "exit": 0,
+      "ended_epoch": 1793423746.4390569
+    },
+    {
+      "name": "normal-enabled-hook-commit",
+      "argv": [
+        "/usr/bin/git",
+        "commit",
+        "--signoff",
+        "-m",
+        "Format owned Agenda sources for qualification",
+        "-m",
+        "sow: zeoagenda-SOW-01",
+        "--",
+        "internal/agenda/backup_test.go",
+        "internal/app/productivity_test.go",
+        "internal/app/runtime_reminders.go",
+        "internal/app/runtime_reminders_test.go"
+      ],
+      "exit": 0,
+      "ended_epoch": 1793423746.559273
+    },
+    {
+      "name": "resulting-ref",
+      "argv": [
+        "/usr/bin/git",
+        "branch",
+        "zeoagenda-maintainer/native-improved-08030ff-20261031",
+        "a4f29e625666210cde62b04b893aabd6fe0f1f72"
+      ],
+      "exit": 0,
+      "ended_epoch": 1793423746.710038
+    },
+    {
+      "name": "resulting-source-bundle",
+      "argv": [
+        "/usr/bin/git",
+        "bundle",
+        "create",
+        "/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/improved-08030ff-qualification-20261031/resulting-source.bundle",
+        "refs/heads/zeoagenda-maintainer/native-improved-08030ff-20261031"
+      ],
+      "exit": 0,
+      "ended_epoch": 1793423746.798691
+    },
+    {
+      "name": "helper-private-two-seat-create",
+      "exit": 0,
+      "expected_success": true,
+      "ended_epoch": 1793423746.900717
+    },
+    {
+      "name": "helper-refuse-existing-directory",
+      "exit": 1,
+      "expected_success": false,
+      "ended_epoch": 1793423746.96751
+    },
+    {
+      "name": "helper-invalid-seat",
+      "exit": 2,
+      "expected_success": false,
+      "ended_epoch": 1793423747.027769
+    },
+    {
+      "name": "helper-duplicate-seat",
+      "exit": 2,
+      "expected_success": false,
+      "ended_epoch": 1793423747.0929742
+    },
+    {
+      "name": "helper-unlisted-personal",
+      "exit": 2,
+      "expected_success": false,
+      "ended_epoch": 1793423747.1524029
+    },
+    {
+      "name": "helper-over-capacity",
+      "exit": 2,
+      "expected_success": false,
+      "ended_epoch": 1793423747.864915
+    },
+    {
+      "name": "helper-refuse-existing-symlink",
+      "exit": 1,
+      "expected_success": false,
+      "ended_epoch": 1793423747.9149902
+    },
+    {
+      "name": "full-make-verify",
+      "argv": [
+        "/opt/homebrew/bin/gmake",
+        "verify"
+      ],
+      "exit": 0,
+      "ended_epoch": 1793423822.1144361
+    },
+    {
+      "name": "native-release-build-zeoagenda",
+      "argv": [
+        "/opt/homebrew/bin/go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/improved-08030ff-qualification-20261031/zeoagenda",
+        "./cmd/zeoagenda"
+      ],
+      "exit": 0,
+      "ended_epoch": 1793423822.43441
+    },
+    {
+      "name": "native-release-identity-zeoagenda",
+      "argv": [
+        "/opt/homebrew/bin/go",
+        "version",
+        "-m",
+        "/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/improved-08030ff-qualification-20261031/zeoagenda"
+      ],
+      "exit": 0,
+      "ended_epoch": 1793423822.4437919
+    },
+    {
+      "name": "native-release-build-agenda",
+      "argv": [
+        "/opt/homebrew/bin/go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/improved-08030ff-qualification-20261031/agenda",
+        "./cmd/agenda"
+      ],
+      "exit": 0,
+      "ended_epoch": 1793423822.758446
+    },
+    {
+      "name": "native-release-identity-agenda",
+      "argv": [
+        "/opt/homebrew/bin/go",
+        "version",
+        "-m",
+        "/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/improved-08030ff-qualification-20261031/agenda"
+      ],
+      "exit": 0,
+      "ended_epoch": 1793423822.7685661
+    }
+  ],
+  "installed": false,
+  "scope": "Agenda01 owned formatting, normal commit, exact resulting-head full make verify",
+  "head_input": "08030ff3d02c57aaeaf64e5a7989993a0907e436",
+  "tree_input": "7dacf9d31085c7c7fb09803c280056f62dc15e1b",
+  "dirty_input": "",
+  "normal_hooks_path_before": null,
+  "formatter_changed_paths": [
+    "internal/agenda/backup_test.go",
+    "internal/app/productivity_test.go",
+    "internal/app/runtime_reminders.go",
+    "internal/app/runtime_reminders_test.go"
+  ],
+  "head_before_tests": "a4f29e625666210cde62b04b893aabd6fe0f1f72",
+  "tree_before_tests": "7c46c636eadb894e00d7f672dbc6d49a98730a39",
+  "dirty_before_tests": "",
+  "resulting_bundle": {
+    "bytes": 200416,
+    "sha256": "a20e3af22518faaf0683d6d1a132101082e9a8b02bf44d9e2f883628dad35e5b",
+    "ref": "refs/heads/zeoagenda-maintainer/native-improved-08030ff-20261031"
+  },
+  "provisioning_helper_checks": {
+    "state": "PASS",
+    "synthetic_seats": 2,
+    "private_directory": true,
+    "private_regular_files": 3,
+    "registry_digests_match": true,
+    "explicit_single_personal_grant": true,
+    "existing_unchanged": true,
+    "invalid_duplicate_foreign_overcapacity_symlink_refused": true,
+    "real_credentials_or_service": false
+  },
+  "binaries": [
+    {
+      "name": "zeoagenda",
+      "bytes": 10232850,
+      "sha256": "fd97312072a75d323d0a0c8347271e38c993ac2d4af68f6491862d0803d2b3b4",
+      "source_head": "a4f29e625666210cde62b04b893aabd6fe0f1f72",
+      "tree": "7c46c636eadb894e00d7f672dbc6d49a98730a39",
+      "GOOS": "darwin",
+      "GOARCH": "arm64",
+      "build_info": "/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/improved-08030ff-qualification-20261031/zeoagenda: go1.27.0\n\tpath\tgithub.com/rodriveracom/zeoagenda/cmd/zeoagenda\n\tmod\tgithub.com/rodriveracom/zeoagenda\tv0.0.0-20261031051546-a4f29e625666\t\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=arm64\n\tbuild\tGOOS=darwin\n\tbuild\tGOARM64=v8.0\n\tbuild\tvcs=git\n\tbuild\tvcs.revision=a4f29e625666210cde62b04b893aabd6fe0f1f72\n\tbuild\tvcs.time=2026-10-31T05:15:46Z\n\tbuild\tvcs.modified=false",
+      "executed": false,
+      "installed": false
+    },
+    {
+      "name": "agenda",
+      "bytes": 8386674,
+      "sha256": "9f9077fc07bf237012fdacb1641ea0d7e35c02c2d2380759bcb16d4b93b51d0c",
+      "source_head": "a4f29e625666210cde62b04b893aabd6fe0f1f72",
+      "tree": "7c46c636eadb894e00d7f672dbc6d49a98730a39",
+      "GOOS": "darwin",
+      "GOARCH": "arm64",
+      "build_info": "/Users/rodbot/zeo/seat-gates/zeoagenda-maintainer/improved-08030ff-qualification-20261031/agenda: go1.27.0\n\tpath\tgithub.com/rodriveracom/zeoagenda/cmd/agenda\n\tmod\tgithub.com/rodriveracom/zeoagenda\tv0.0.0-20261031051546-a4f29e625666\t\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=arm64\n\tbuild\tGOOS=darwin\n\tbuild\tGOARM64=v8.0\n\tbuild\tvcs=git\n\tbuild\tvcs.revision=a4f29e625666210cde62b04b893aabd6fe0f1f72\n\tbuild\tvcs.time=2026-10-31T05:15:46Z\n\tbuild\tvcs.modified=false",
+      "executed": false,
+      "installed": false
+    }
+  ],
+  "head_after": "a4f29e625666210cde62b04b893aabd6fe0f1f72",
+  "tree_after": "7c46c636eadb894e00d7f672dbc6d49a98730a39",
+  "dirty_after": "",
+  "normal_hooks_path_after": null,
+  "ended_epoch": 1793423822.873984
+}
