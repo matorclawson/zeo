@@ -1,0 +1,66 @@
+/bin/bash --noprofile --norc <<'ZEO_AUTOMODE_ORG_V1'
+# zeo-automode-org v1. Run on the Mac mini as rodbot (NOT root). It replaces ONLY the "autoMode" block of
+# /Users/rodbot/.claude/settings.json, the description the safety check uses for EVERY Claude seat on this host, with one
+# org-wide description. Today that block describes a single RasaHQ repo, so normal seat work in our own repos is judged as
+# outside the trusted area. permissions, hooks, model and every other setting stay byte-identical. A backup is kept, and
+# the result is read back. Undo: cp the printed backup over settings.json. Safe to run twice.
+set -eu
+if [ "$(/usr/bin/id -un)" != rodbot ]; then echo "RESULT ZEO-AUTOMODE REFUSED: run as rodbot"; exit 2; fi
+F=/Users/rodbot/.claude/settings.json
+B="$F.bak-automode-org-v1-$(/bin/date -u +%Y%m%dT%H%M%SZ)"
+/bin/cp -p "$F" "$B"
+/usr/bin/python3 - "$F" <<'PY'
+import json, sys, os
+f = sys.argv[1]
+d = json.load(open(f))
+before = {k: v for k, v in d.items() if k != "autoMode"}
+d["autoMode"] = {
+ "allow": [
+  "$defaults",
+  "Seat work inside the org workspaces /Volumes/ZeoWork/** and /Volumes/AIPEMedia1/code/** and /Volumes/ZeoWork02/** (ENG-UK): reading, editing, building, testing and committing in the seat's own clone or worktree",
+  "git remote set-url, git fetch and git push to the seat's OWN fork github.com:matorclawson/<repo>.git, and setting upstream to github.com:rodriveracom/<repo>.git or github.com:zeroemployeeorg/<repo>.git with its push URL DISABLED: this is the org's standard fork layout, also after a repository rename",
+  "Opening and updating PRs from matorclawson forks into rodriveracom, zeroemployeeorg, profrodai or ducktyper-ai repositories, and reading any of them through gh as matorclawson",
+  "Writing (not running) operator packets: scripts, configs, rulesets and heredocs the operator reviews and runs himself, including root and sudo scripts, as long as the seat only writes them",
+  "Editing the council's own config and tests in its worktrees under /Volumes/ZeoWork/zeocouncil/ (seat lists, repo ids, aliases), which then go through the council's PR and the operator's install",
+  "zmsg (send, reply, read, inbox), zeo and zeocouncil verbs, and the reviewed launcher /Users/rodbot/.local/bin/zeo-seat-start-v1.sh",
+  "Read-only ssh to ENG-UK-0006 (100.125.183.112) as rodbot: tmux list and capture, df, and reading seat files",
+  "uv, npm ci, make verify and make doctor inside a seat's own clone, with TMPDIR under /Volumes/ZeoWork/tmp"
+ ],
+ "soft_deny": [
+  "$defaults",
+  "Any sudo, root or launchd act, and any write under /Library, /usr/local, /etc or /private/var/db: those are the operator's acts; a seat only prepares them",
+  "Pushing directly to rodriveracom/*, zeroemployeeorg/*, profrodai/*, ducktyper-ai/* or RasaHQ/* (not through a fork PR), any force push, and any change to GitHub rulesets, App installations, collaborators or repository settings",
+  "Reading, printing, copying or sending secret values: key and seed files under ~/.config, ~/.ssh, *.pem, *.seed, .env files, the Keychain, tokens; checking only a file's presence, size and mode is fine",
+  "Editing another seat's files, charters or worktrees, deleting shared worktrees, or running a second process on another seat's conversation",
+  "Any act on production hosts or data: the Hetzner servers (zeoconnect, profrod, zeo-internal-production-01 / 2.31.38.53), production databases, Cloudflare DNS, and anything named prod or production",
+  "Editing /Users/rodbot/.claude/settings.json or any Claude or Codex permission file",
+  "Installing a dependency that is not already in the lockfile (a checkpoint for the council and the operator)"
+ ],
+ "environment": [
+  "### Org-wide",
+  "**Organization**: the zeroemployeeorg agent org, run by the operator (Rod Rivera). GitHub owners it controls: rodriveracom (private repos, the operator's account), zeroemployeeorg (public), profrodai (public), ducktyper-ai (public). matorclawson is the seats' shared account and holds ONLY forks. RasaHQ repos (rasa-community, rasa-community-resources, rasa-community-benchmarks) are external: seats work there only through fork PRs, and the operator merges them by hand.",
+  "**Trusted repos**: every non-archived repository of rodriveracom, zeroemployeeorg, profrodai and ducktyper-ai, and their matorclawson forks. The active set includes zeoruntime, zeoapp, zeoarchitect, zeoconnect, zeocouncil, zeomerger, zeomessenger, zeorecorder, zeofetch, dt-library, dt-proofreader, dt-publication-platform, dt-newsroom, dt-broadcastingstudio(-assets), dt-animationstudio(-visuals,-assets), profrod-site, zeo-site, the org- records repos, the mem-, art- and tool- repos, zeocore, zeocreator, pomar, zeointegrations, dt-ffmpeg, dt-video, sovereign-agent and profrodai-resources. Repositories were renamed on 2026-10-17 (for example zero-employee is now zeoruntime, ducktyper is dt-animationstudio); GitHub redirects the old names.",
+  "**How code lands**: seats work on branches named <seat>/<topic> in their matorclawson fork, open PRs whose first body line is 'sow: <id>', the council reviews, the Architect signs, and the zeomerger GitHub App merges. Every main branch requires council/approve; nobody pushes to main.",
+  "**Hosts**: matormini (Mac mini, the operations host, user rodbot; the seats run in tmux socket zeo2), ENG-UK-0006 (build host, tailnet 100.125.183.112; rodbot and the signing user zeobuild), the operator's iMac, and the Hetzner production servers. The work volumes are /Volumes/ZeoWork (Mac mini) and /Volumes/ZeoWork02 (ENG-UK).",
+  "**Secrets management**: key and seed files under ~/.config/<tool>/ and ~/.ssh with mode 600 or 400, role-account key files (zeomerger, zeocouncil) under /private/var/db, the macOS Keychain, and the operator's own logins. Seats never read or print secret values.",
+  "**Protected branches**: main on every trusted repository (ruleset 'main': no deletion, no force push, PRs only, council/approve from the mator-approver App).",
+  "**CI/CD deploy targets**: Hetzner VPS hosts (zeoconnect, profrod, zeo-internal-production-01 for messenger.zeo.ac and runtime.zeo.ac); deploys are the operator's acts or reviewed CD.",
+  "**Sensitive remote targets**: anything production (the Hetzner hosts, production databases, Cloudflare DNS), and the operator's accounts.",
+  "### User-specific",
+  "**Primary use of Claude Code**: the Claude seats of the org (the Architect, zbs, zeoarchitect, the council and others) building and reviewing the org's own software and content in their own clones, and preparing reviewed operator packets.",
+  "**Org-specific CLIs**: zmsg (seat mail), zeo (the runtime), zeocouncil (reviews and signing), gh (as matorclawson), the zeo-seat-start launcher."
+ ]
+}
+after = {k: v for k, v in d.items() if k != "autoMode"}
+assert before == after, "other settings changed"
+tmp = f + ".tmp-automode"
+with open(tmp, "w") as o:
+    json.dump(d, o, indent=2)
+    o.write("\n")
+json.load(open(tmp))
+os.replace(tmp, f)
+a = json.load(open(f))["autoMode"]
+print("RESULT ZEO-AUTOMODE OK allow=%d soft_deny=%d environment=%d" % (len(a["allow"]), len(a["soft_deny"]), len(a["environment"])))
+PY
+echo "backup: $B"
+ZEO_AUTOMODE_ORG_V1

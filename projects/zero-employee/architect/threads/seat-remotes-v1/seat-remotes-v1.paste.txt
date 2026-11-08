@@ -1,0 +1,123 @@
+/bin/bash --noprofile --norc -s <<'ZEO_SEAT_REMOTES_V1'
+# seat-remotes v1: every seat clone on this Mac pushes to its matorclawson fork, never to the real repository.
+# Target per clone: origin = git@github.com:matorclawson/<repo>.git; upstream = the real repository, fetch only (push DISABLED);
+# remote.pushDefault = origin. Recognised layouts only; anything else is SKIPPED with its reason. Every clone's git config is
+# backed up first. As pasted it only prints the plan (a dry run); for the real run, the first line ends -s -- --apply. Run on the Mac mini as rodbot. Safe to run twice.
+set -u
+APPLY=no; [ "${1:-}" = --apply ] && APPLY=yes
+if [ "$(/usr/bin/id -un)" != rodbot ]; then echo "RESULT SEAT-REMOTES REFUSED: run as rodbot"; exit 2; fi
+export GIT_SSH_COMMAND="ssh -o BatchMode=yes -o ConnectTimeout=10"
+B="$HOME/.local/state/seat-remotes-v1/backup-$(date -u +%Y%m%dT%H%M%SZ)"
+if [ "$APPLY" = yes ]; then if ! mkdir -p "$B"; then echo "RESULT SEAT-REMOTES REFUSED: cannot make $B"; exit 2; fi; else B="(dry run: no backup)"; fi
+CANON='rodriveracom|zeroemployeeorg|profrodai|RasaHQ'
+# owner/repo of a GitHub URL, or empty
+slug() { printf '%s' "$1" | sed -nE 's#^(git@github\.com:|ssh://git@github\.com/|https://github\.com/)([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)$#\2/\3#p' | sed 's#\.git$##'; }
+ok=0; done_=0; skip=0; nofork=0; fail=0; n=0
+while IFS= read -r d; do
+  [ -n "$d" ] && n=$((n+1)); [ -n "$d" ] && {
+  if ! cfg=$(git -C "$d" rev-parse --git-common-dir 2>/dev/null); then echo "SKIP    $d: not a git repository"; skip=$((skip+1)); continue; fi
+  case "$cfg" in /*) ;; *) cfg="$d/$cfg";; esac; cfg="$cfg/config"
+  canon=""; canonname=""; fork=""; forkname=""; other=""
+  for r in $(git -C "$d" remote); do
+    u=$(git -C "$d" remote get-url "$r"); s=$(slug "$u")
+    case "$s" in
+      matorclawson/*) if [ -n "$fork" ] && [ "$fork" != "$s" ]; then other="$other two-forks"; fi; fork=$s; forkname=$r;;
+      *) if printf '%s' "$s" | grep -qE "^($CANON)/"; then if [ -n "$canon" ] && [ "$canon" != "$s" ]; then other="$other two-real-repos"; fi; canon=$s; canonname=$r; else other="$other $r=$u"; fi;;
+    esac
+  done
+  if [ -n "$other" ]; then echo "SKIP    $d: unrecognised remotes:$other"; skip=$((skip+1)); continue; fi
+  if [ -z "$canon" ]; then echo "SKIP    $d: no remote points at a real repository"; skip=$((skip+1)); continue; fi
+  repo=${canon#*/}; want="matorclawson/$repo"
+  if [ -n "$fork" ] && [ "${fork#*/}" != "$repo" ]; then echo "SKIP    $d: fork $fork is not named like $canon"; skip=$((skip+1)); continue; fi
+  pushu=$(git -C "$d" config --get "remote.$canonname.pushurl"; true); pd=$(git -C "$d" config --get remote.pushDefault; true)
+  if [ "$canonname" = upstream ] && [ "$forkname" = origin ] && [ "$pushu" = DISABLED ] && [ "$pd" = origin ]; then echo "DONE    $d: already origin=$fork, upstream=$canon (push disabled)"; done_=$((done_+1)); continue; fi
+  if [ "$canonname" != upstream ] && [ -n "$(git -C "$d" remote | grep -x upstream)" ]; then echo "SKIP    $d: a remote named upstream points elsewhere"; skip=$((skip+1)); continue; fi
+  if [ -n "$forkname" ] && [ "$forkname" != origin ] && [ "$canonname" != origin ] && [ -n "$(git -C "$d" remote | grep -x origin)" ]; then echo "SKIP    $d: origin points elsewhere"; skip=$((skip+1)); continue; fi
+  addfork=no
+  if [ -z "$fork" ]; then
+    if git ls-remote --heads "git@github.com:$want.git" >/dev/null 2>&1; then addfork=yes; else if [ "$canonname" = upstream ] && [ "$pushu" = DISABLED ]; then echo "DONE    $d: upstream=$canon (push disabled); NO FORK $want yet"; done_=$((done_+1)); nofork=$((nofork+1)); continue; fi; echo "NO-FORK $d: $want doesn't exist (or isn't readable); pushes to $canon get DISABLED anyway"; nofork=$((nofork+1)); fi
+  fi
+  plan="upstream=$canon (push DISABLED)"; if [ "$addfork" = yes ]; then plan="origin=$want, $plan"; elif [ -n "$fork" ]; then plan="origin=$want, $plan"; fi
+  if [ "$APPLY" = no ]; then echo "PLAN    $d: $plan"; ok=$((ok+1)); continue; fi
+  k="$B/$(printf '%s' "$d" | tr / _)"; if ! cp -p "$cfg" "$k.config"; then echo "FAIL    $d: cannot back up $cfg"; fail=$((fail+1)); continue; fi
+  echo "cp -p '$k.config' '$cfg'" >> "$B/undo.sh"
+  bad=no
+  if [ "$canonname" != upstream ]; then if git -C "$d" remote rename "$canonname" upstream; then canonname=upstream; else bad=yes; fi; fi
+  if [ "$bad" = no ] && [ -n "$forkname" ] && [ "$forkname" != origin ]; then if ! git -C "$d" remote rename "$forkname" origin; then bad=yes; fi; fi
+  if [ "$bad" = no ] && [ "$addfork" = yes ]; then if ! git -C "$d" remote add origin "git@github.com:$want.git"; then bad=yes; fi; fi
+  if [ "$bad" = no ]; then if ! git -C "$d" remote set-url --push upstream DISABLED; then bad=yes; fi; fi
+  if [ "$bad" = no ] && [ -n "$(git -C "$d" remote | grep -x origin)" ]; then if ! git -C "$d" config remote.pushDefault origin; then bad=yes; fi; fi
+  got_up=$(git -C "$d" config --get remote.upstream.pushurl; true)
+  if [ "$bad" = no ] && [ "$got_up" = DISABLED ]; then echo "SWITCHED $d: $plan"; ok=$((ok+1)); else echo "FAIL    $d: partial change; undo with: cp -p '$k.config' '$cfg'"; fail=$((fail+1)); fi
+  }
+done <<'LIST'
+/Users/rodbot/code/zeroemployeeorg/org
+/Volumes/AIPEMedia1/code/zeroemployeeorg/ai-agency-os
+/Volumes/AIPEMedia1/code/zeroemployeeorg/ducktyper-visuals-zbs
+/Volumes/AIPEMedia1/code/zeroemployeeorg/ducktyper-visuals
+/Volumes/AIPEMedia1/code/zeroemployeeorg/ducktyper
+/Volumes/AIPEMedia1/code/zeroemployeeorg/org-signing-zers1
+/Volumes/AIPEMedia1/code/zeroemployeeorg/org-worktrees/zeoarchitect-records
+/Volumes/AIPEMedia1/code/zeroemployeeorg/org-zeocore
+/Volumes/AIPEMedia1/code/zeroemployeeorg/org-zeocreator
+/Volumes/AIPEMedia1/code/zeroemployeeorg/org-zeonewsroom
+/Volumes/AIPEMedia1/code/zeroemployeeorg/org-zeroemployee
+/Volumes/AIPEMedia1/code/zeroemployeeorg/pomar
+/Volumes/AIPEMedia1/code/zeroemployeeorg/profrod-ops/profrod-site
+/Volumes/AIPEMedia1/code/zeroemployeeorg/quackverse
+/Volumes/AIPEMedia1/code/zeroemployeeorg/rasa-ops/fork
+/Volumes/AIPEMedia1/code/zeroemployeeorg/sovereign-agent-resources
+/Volumes/AIPEMedia1/code/zeroemployeeorg/sovereign-agent-zbs
+/Volumes/AIPEMedia1/code/zeroemployeeorg/sovereign-agent
+/Volumes/AIPEMedia1/code/zeroemployeeorg/zeo-site
+/Volumes/AIPEMedia1/code/zeroemployeeorg/zeoapp
+/Volumes/AIPEMedia1/code/zeroemployeeorg/zeoarchitect
+/Volumes/AIPEMedia1/code/zeroemployeeorg/zeobroacastingstudio-zbs/.content
+/Volumes/AIPEMedia1/code/zeroemployeeorg/zeobroacastingstudio
+/Volumes/AIPEMedia1/code/zeroemployeeorg/zeobroadcastingstudio-assets
+/Volumes/AIPEMedia1/code/zeroemployeeorg/zeoconnect-ops/org
+/Volumes/AIPEMedia1/code/zeroemployeeorg/zeoconnect
+/Volumes/AIPEMedia1/code/zeroemployeeorg/zeocore-examples-verify-clone
+/Volumes/AIPEMedia1/code/zeroemployeeorg/zeocore-examples
+/Volumes/AIPEMedia1/code/zeroemployeeorg/zeocore
+/Volumes/AIPEMedia1/code/zeroemployeeorg/zeocouncil
+/Volumes/AIPEMedia1/code/zeroemployeeorg/zeocreator
+/Volumes/AIPEMedia1/code/zeroemployeeorg/zeomerger
+/Volumes/AIPEMedia1/code/zeroemployeeorg/zeomessenger-worktrees/zeo-rt-separation-20261009
+/Volumes/AIPEMedia1/code/zeroemployeeorg/zeomessenger
+/Volumes/AIPEMedia1/code/zeroemployeeorg/zeonewsroom
+/Volumes/AIPEMedia1/code/zeroemployeeorg/zeoproofreader
+/Volumes/AIPEMedia1/code/zeroemployeeorg/zeorecorder
+/Volumes/AIPEMedia1/code/zeroemployeeorg/zero-employee-signing-zers1
+/Volumes/AIPEMedia1/code/zeroemployeeorg/zero-employee-worktrees/rt-codex-recovery-20261003
+/Volumes/AIPEMedia1/code/zeroemployeeorg/zero-employee
+/Volumes/ZeoWork/ducktyper-ops/engine/v0.1.8-a387ca3b05a3
+/Volumes/ZeoWork/profrod-ops/ci-notes/repo
+/Volumes/ZeoWork/profrod/platform-hardening-20261012-v1/checkout
+/Volumes/ZeoWork/profrod/runtime-node-contribution-source-recon-20261014-v1/runtime-contribution
+/Volumes/ZeoWork/rasa-ops/orgrasahq
+/Volumes/ZeoWork/rasa-ops/profrod/clone
+/Volumes/ZeoWork/rasa-ops/resources
+/Volumes/ZeoWork/zbs/book/profrodai-resources
+/Volumes/ZeoWork/zbs/build-main-221035d/.content
+/Volumes/ZeoWork/zbs/css-chat-1013/.content
+/Volumes/ZeoWork/zbs/css-chat-1013
+/Volumes/ZeoWork/zbs/gate-15c4c73b/.content
+/Volumes/ZeoWork/zbs/pr-resources
+/Volumes/ZeoWork/zbs/verify/assets-jev
+/Volumes/ZeoWork/zeo-ledger/profrodai-canonical-86abd7e2
+/Volumes/ZeoWork/zeo-ledger/profrodai-check-2df7e4dc
+/Volumes/ZeoWork/zeo-rt/peer440-council-pr15-e80f-v1/source
+/Volumes/ZeoWork/zeo-rt/peer441-architect-pr16-49a26-v1/source
+/Volumes/ZeoWork/zeo-rt/publication472-continuation64/checkout
+/Volumes/ZeoWork/zeo-rt/publication477-seat-prefix/checkout
+/Volumes/ZeoWork/zeo-rt/publication481-revival124/checkout
+/Volumes/ZeoWork/zeo-rt/publication484-status132/checkout
+/Volumes/ZeoWork/zeo-rt/worktrees/orgchart-live-interval-558-20261015
+/Volumes/ZeoWork/zeoarchitect/zero-employee
+/Volumes/ZeoWork/zeocouncil/handoff-work/pomar
+/Volumes/ZeoWork/zeocouncil/records-checkpoint
+LIST
+if [ "$APPLY" = yes ]; then echo "UNDO, only if I ask you: bash $B/undo.sh"; else echo "Dry run: nothing changed. If the plan is right, paste the apply version (its first line ends -s -- --apply)."; fi
+echo "RESULT SEAT-REMOTES $([ "$APPLY" = yes ] && echo applied; [ "$APPLY" = no ] && echo dry-run) clones=$n switched_or_planned=$ok already=$done_ no_fork=$nofork skipped=$skip failed=$fail backup=$B"
+ZEO_SEAT_REMOTES_V1

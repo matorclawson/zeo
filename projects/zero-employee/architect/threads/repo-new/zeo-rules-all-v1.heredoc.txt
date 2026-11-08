@@ -1,0 +1,45 @@
+/bin/bash --noprofile --norc <<'ZEO_RULES_ALL_V1'
+# zeo-rules-all v1. Run on your iMac, gh signed in as rodriveracom. One standard ruleset on the default branch of EVERY
+# non-archived, non-fork repository of rodriveracom, zeroemployeeorg, profrodai and ducktyper-ai (RasaHQ is not touched):
+# no deletion, no force push, PRs only, 0 reviews, merge commits, council/approve from mator-approver (5289508).
+# A repository that already enforces exactly that is left UNCHANGED (so zeocore keeps its extra CI checks). Others get the
+# standard "main" ruleset (created, or the existing "main" one replaced). Other rulesets are never deleted: they are listed.
+# It also adds matorclawson (write) to dt-library, which the first run could not finish. Safe to run twice.
+set -u
+if [ "$(gh api user --jq .login 2>/dev/null)" != rodriveracom ]; then echo "RESULT ZEO-RULES REFUSED: gh is not signed in as rodriveracom"; exit 2; fi
+RULES='{"name":"main","target":"branch","enforcement":"active","conditions":{"ref_name":{"exclude":[],"include":["~DEFAULT_BRANCH"]}},"rules":[{"type":"deletion"},{"type":"non_fast_forward"},{"type":"pull_request","parameters":{"required_approving_review_count":0,"dismiss_stale_reviews_on_push":true,"required_reviewers":[],"require_code_owner_review":false,"require_last_push_approval":false,"required_review_thread_resolution":false,"allowed_merge_methods":["merge"]}},{"type":"required_status_checks","parameters":{"strict_required_status_checks_policy":false,"do_not_enforce_on_create":true,"required_status_checks":[{"context":"council/approve","integration_id":5289508}]}}]}'
+STD='[.[] | .type + (if .parameters.required_status_checks then ":" + ([.parameters.required_status_checks[] | "\(.context)@\(.integration_id // 0)"] | join(",")) else "" end) + (if .type=="pull_request" then ":reviews=\(.parameters.required_approving_review_count)" else "" end)] | join(" ")'
+ok=0; set_=0; plan=0; empty=0; fail=0; other=""
+L=$(mktemp)
+gh repo list rodriveracom --limit 1000 --no-archived --source --json nameWithOwner --jq '.[].nameWithOwner' >> "$L"
+for o in zeroemployeeorg profrodai ducktyper-ai; do gh repo list "$o" --limit 1000 --no-archived --source --json nameWithOwner --jq '.[].nameWithOwner' >> "$L"; done
+while read -r r; do
+  if [ -z "$r" ]; then continue; fi
+  br=$(gh api "repos/$r" --jq .default_branch 2>/dev/null)
+  if [ -z "$br" ]; then echo "  EMPTY       $r (no default branch)"; empty=$((empty+1)); continue; fi
+  if ! gh api "repos/$r/branches/$br" --jq .name >/dev/null 2>&1; then echo "  EMPTY       $r (no commits)"; empty=$((empty+1)); continue; fi
+  eff=$(gh api "repos/$r/rules/branches/$br" --jq "$STD" 2>&1)
+  case "$eff" in *"Upgrade to GitHub Pro"*|*"HTTP 403"*) echo "  PLAN-LIMIT  $r (private in a free-plan org: rules are not available)"; plan=$((plan+1)); continue;; esac
+  case " $eff " in *" deletion "*) d1=1;; *) d1=0;; esac
+  case " $eff " in *" non_fast_forward "*) d2=1;; *) d2=0;; esac
+  case "$eff" in *"pull_request:reviews=0"*) d3=1;; *) d3=0;; esac
+  case "$eff" in *"council/approve@5289508"*) d4=1;; *) d4=0;; esac
+  others=$(gh api "repos/$r/rulesets" --jq '[.[] | select(.name != "main" and .target == "branch") | .name] | join(",")' 2>/dev/null)
+  [ -n "$others" ] && other="$other $r[$others]"
+  if [ "$d1$d2$d3$d4" = 1111 ]; then echo "  UNCHANGED   $r"; ok=$((ok+1)); continue; fi
+  id=$(gh api "repos/$r/rulesets" --jq '[.[] | select(.name=="main")][0].id // empty' 2>/dev/null)
+  if [ -n "$id" ]; then out=$(printf '%s' "$RULES" | gh api -X PUT "repos/$r/rulesets/$id" --input - --jq .id 2>&1)
+  else out=$(printf '%s' "$RULES" | gh api -X POST "repos/$r/rulesets" --input - --jq .id 2>&1); fi
+  case "$out" in
+    *[^0-9]*|"") echo "  FAILED      $r: $(printf '%s' "$out" | head -1 | cut -c1-140)"; fail=$((fail+1));;
+    *) echo "  SET         $r (was: ${eff:-no rules})"; set_=$((set_+1));;
+  esac
+done < "$L"
+rm -f "$L"
+if gh api repos/rodriveracom/dt-library --jq .name >/dev/null 2>&1; then
+  gh api -X PUT repos/rodriveracom/dt-library/collaborators/matorclawson -f permission=push >/dev/null 2>&1
+  echo "  dt-library  id=$(gh api repos/rodriveracom/dt-library --jq .id) matorclawson=invited-or-member"
+fi
+[ -n "$other" ] && echo "  OTHER branch rulesets (kept, for review):$other"
+echo "RESULT ZEO-RULES unchanged=$ok set=$set_ plan_limit=$plan empty=$empty failed=$fail"
+ZEO_RULES_ALL_V1

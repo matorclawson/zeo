@@ -1,0 +1,34 @@
+/bin/bash --noprofile --norc <<'ZEO_REPOS_NEW_V1'
+# zeo-repos-new v1. Run on your iMac in Terminal, with gh signed in as rodriveracom. Interim until "zeo repo create" ships.
+# For each repository: create it if missing (private, with a README so main exists), or rename zeoproofreader to dt-proofreader.
+# Then the standard rules on main (no deletion, no force push, PRs only, 0 reviews, merge commits, council/approve from
+# mator-approver 5289508), then matorclawson as a collaborator with write. Safe to run twice. It prints one RESULT line per repo.
+set -u
+if [ "$(gh api user --jq .login 2>/dev/null)" != rodriveracom ]; then echo "RESULT ZEO-REPOS REFUSED: gh is not signed in as rodriveracom"; exit 2; fi
+O=rodriveracom
+RULES='{"name":"main","target":"branch","enforcement":"active","conditions":{"ref_name":{"exclude":[],"include":["~DEFAULT_BRANCH"]}},"rules":[{"type":"deletion"},{"type":"non_fast_forward"},{"type":"pull_request","parameters":{"required_approving_review_count":0,"dismiss_stale_reviews_on_push":true,"required_reviewers":[],"require_code_owner_review":false,"require_last_push_approval":false,"required_review_thread_resolution":false,"allowed_merge_methods":["merge"]}},{"type":"required_status_checks","parameters":{"strict_required_status_checks_policy":false,"do_not_enforce_on_create":true,"required_status_checks":[{"context":"council/approve","integration_id":5289508}]}}]}'
+# rename first: the repository keeps its id, so nothing that keys by id breaks
+if gh api "repos/$O/zeoproofreader" --jq .name >/dev/null 2>&1; then
+  if gh api "repos/$O/dt-proofreader" --jq .name >/dev/null 2>&1; then echo "RESULT dt-proofreader REFUSED: both zeoproofreader and dt-proofreader exist"; exit 1; fi
+  gh api -X PATCH "repos/$O/zeoproofreader" -f name=dt-proofreader --jq '"renamed zeoproofreader to \(.name) id=\(.id)"'
+fi
+for r in zeofetch dt-library dt-proofreader; do
+  case "$r" in
+    zeofetch) d="Collect and convert sources into library items (zeo infrastructure)";;
+    dt-library) d="The curated knowledge base: items, labels, search and selection";;
+    dt-proofreader) d="Proofreading: language, house style, claim recheck against library items";;
+  esac
+  if ! gh api "repos/$O/$r" --jq .name >/dev/null 2>&1; then
+    if ! gh repo create "$O/$r" --private --add-readme --description "$d" >/dev/null; then echo "RESULT $r FAILED: create"; continue; fi
+    sleep 3
+  fi
+  id=$(gh api "repos/$O/$r/rulesets" --jq '[.[] | select(.name=="main")][0].id // empty' 2>/dev/null)
+  if [ -n "$id" ]; then out=$(printf '%s' "$RULES" | gh api -X PUT "repos/$O/$r/rulesets/$id" --input - --jq .id 2>&1)
+  else out=$(printf '%s' "$RULES" | gh api -X POST "repos/$O/$r/rulesets" --input - --jq .id 2>&1); fi
+  case "$out" in *[^0-9]*|"") echo "RESULT $r RULES-FAILED: $(printf '%s' "$out" | head -1 | cut -c1-160)"; echo "   (if it says integration: install mator-approver and mator-merger on $r, then run this again)"; continue;; esac
+  gh api -X PUT "repos/$O/$r/collaborators/matorclawson" -f permission=push >/dev/null 2>&1
+  rid=$(gh api "repos/$O/$r" --jq .id)
+  rules=$(gh api "repos/$O/$r/rules/branches/main" --jq '[.[] | .type + (if .parameters.required_status_checks then ":" + ([.parameters.required_status_checks[].context]|join(",")) else "" end)] | join(" ")' 2>/dev/null)
+  echo "RESULT $r OK id=$rid rules=[$rules] matorclawson=invited-or-member"
+done
+ZEO_REPOS_NEW_V1

@@ -1,0 +1,29 @@
+/bin/bash --noprofile --norc <<'ZEO_RENAMES_PASS1_V1'
+# zeo-renames pass 1, v1. Run on your iMac, gh signed in as rodriveracom, ONLY AFTER the zeomerger paste said
+# RESULT ZEOMERGER-RENAMES OK. Renames 9 repositories on GitHub; each keeps its id, PRs, issues, rules and App access, and
+# GitHub redirects the old name. Before each rename it checks the id, so a wrong repository is never touched. Safe to run
+# twice (an already-renamed repository is reported as DONE). Not in this pass: zeo-site, zeocreator (they wait for the
+# council's new setup) and zeo-operator (zeomerger's veto list needs its own change first).
+set -u
+if [ "$(gh api user --jq .login 2>/dev/null)" != rodriveracom ]; then echo "RESULT ZEO-RENAMES REFUSED: gh is not signed in as rodriveracom"; exit 2; fi
+ok=0; done_=0; fail=0
+while read -r owner old new id; do
+  if [ -z "$owner" ]; then continue; fi
+  cur=$(gh api "repositories/$id" --jq .full_name 2>/dev/null)
+  if [ "$cur" = "$owner/$new" ]; then echo "  DONE     $owner/$old is already $owner/$new (id $id)"; done_=$((done_+1)); continue; fi
+  if [ "$cur" != "$owner/$old" ]; then echo "  REFUSED  id $id is '$cur', not $owner/$old"; fail=$((fail+1)); continue; fi
+  got=$(gh api -X PATCH "repos/$owner/$old" -f name="$new" --jq '"\(.full_name) id=\(.id)"' 2>&1)
+  if [ "$got" = "$owner/$new id=$id" ]; then echo "  RENAMED  $owner/$old -> $got"; ok=$((ok+1)); else echo "  FAILED   $owner/$old: $(printf '%s' "$got" | head -1 | cut -c1-140)"; fail=$((fail+1)); fi
+done <<'LIST'
+rodriveracom zero-employee zeoruntime 1328057021
+rodriveracom zeobroadcastingstudio dt-broadcastingstudio 1375044344
+rodriveracom zeobroadcastingstudio-assets dt-broadcastingstudio-assets 1402186799
+rodriveracom zeonewsroom dt-newsroom 1358566111
+rodriveracom ducktyper dt-animationstudio 1159694060
+rodriveracom ducktyper-visuals dt-animationstudio-visuals 1386413285
+rodriveracom ducktyper-assets dt-animationstudio-assets 1357643353
+zeroemployeeorg ffmpeg-zeo dt-ffmpeg 1340047808
+zeroemployeeorg quackvideo dt-video 877886818
+LIST
+echo "RESULT ZEO-RENAMES renamed=$ok already=$done_ failed=$fail"
+ZEO_RENAMES_PASS1_V1

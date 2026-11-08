@@ -1,0 +1,49 @@
+import os,stat,time,socket,subprocess,sys,hashlib,re
+# ducktyper ENG zeobuild pass 6: 22,463 exact regular files whose bytes are on the Storage Box (set 1 manifest 30eec930, Do 295; set 2 manifest 3cce80ab, Do 296); Architect 7 Nov 2026, from msg-ducktyper-ducktyper-box-backed-eng-files-release-20261107
+# Each file is removed only if, at run time, its sha256 and size equal the Box manifest value in the list. Files only: no directory is removed.
+LIST="/private/tmp/dt6-list.txt"; LH="c513af78be116db3a248f54826a5d3f0ef261a0a27faf606f6735be51251a670"
+assert os.geteuid()==0 and socket.gethostname().split('.')[0].upper().startswith('ENG-UK')
+b=open(LIST,'rb').read()
+if hashlib.sha256(b).hexdigest()!=LH: print('RESULT DT6-STOP: the path list does not match its hash, nothing was removed'); sys.exit(1)
+L=[x.split('\t') for x in b.decode().split('\n') if x]
+assert len(L)==22463 and all(len(x)==3 and re.fullmatch(r'[0-9a-f]{64}',x[1]) and x[2].isdigit() for x in L)
+R='/Users/zeobuild/ducktyper/'
+BUSY=('/go ','/swift','/node','/npm','/make','/clang','/python','/xcodebuild','/cargo','/git ')
+ps=subprocess.run(['/bin/ps','-axo','user=,command='],capture_output=True,text=True).stdout
+bz=[l[:120] for l in ps.splitlines() if l.startswith('zeobuild') and any(x in l+' ' for x in BUSY) and 'zeo-build-admission' not in l and '/System/' not in l and '/Library/' not in l and '/Applications/' not in l]
+if bz:
+    print('RESULT DT6-STOP: build work is running, nothing was removed'); print(chr(10).join(bz[:5])); sys.exit(1)
+of=subprocess.run(['/usr/sbin/lsof','-nP','-u','zeobuild','-Fn'],capture_output=True,text=True).stdout
+live={l[1:] for l in of.splitlines() if l.startswith('n/')}
+SEC=re.compile(r'^(\.env.*|.*\.(db|sqlite|sqlite3|pem|key|p12))$',re.I)
+def sha(p):
+    h=hashlib.sha256()
+    with open(p,'rb') as f:
+        for c in iter(lambda: f.read(1<<20), b''): h.update(c)
+    return h.hexdigest()
+now=time.time();ok=0;okb=0;gone=0;kept={}
+def keep(tag,p): kept.setdefault(tag,[]).append(p)
+for p,h,n in L:
+    assert p.startswith(R) and '/../' not in p and '//' not in p and p.count('/')>=5
+    if not os.path.lexists(p): gone+=1; continue
+    st=os.lstat(p)
+    if not stat.S_ISREG(st.st_mode): keep('not-a-regular-file',p); continue
+    if os.path.realpath(p)!=p: keep('link-in-path',p); continue
+    if p in live: keep('open',p); continue
+    if SEC.match(os.path.basename(p)): keep('secret-name',p); continue
+    if now-st.st_mtime<86400: keep('recent',p); continue
+    if st.st_size!=int(n): keep('size-differs',p); continue
+    try: d=sha(p)
+    except OSError: keep('unreadable',p); continue
+    if d!=h: keep('hash-differs',p); continue
+    st2=os.lstat(p)
+    if (st2.st_mtime,st2.st_size,st2.st_ino)!=(st.st_mtime,st.st_size,st.st_ino): keep('changed-while-hashing',p); continue
+    os.unlink(p)
+    if os.path.lexists(p): keep('left',p)
+    else: ok+=1; okb+=int(n)
+out=open('/private/tmp/dt6-not-removed.txt','w')
+for tag,xs in sorted(kept.items()):
+    for x in xs: out.write(tag+'\t'+x+'\n')
+out.close(); os.chown('/private/tmp/dt6-not-removed.txt',503,20)
+s=os.statvfs('/System/Volumes/Data')
+print('RESULT DT6 removed',ok,'files',round(okb/1e9,3),'GB','already gone',gone,'kept',sum(len(v) for v in kept.values()),dict((k,len(v)) for k,v in sorted(kept.items())),'free GB',round(s.f_bavail*s.f_frsize/2**30,1))

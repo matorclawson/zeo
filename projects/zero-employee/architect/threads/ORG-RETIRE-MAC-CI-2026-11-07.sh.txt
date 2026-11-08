@@ -1,0 +1,12 @@
+#!/bin/bash
+# Retires the seven September Mac CI launch agents. Reversible: move a plist back and run launchctl bootstrap.
+d="$HOME/Library/LaunchAgents-retired-20261107"
+/bin/mkdir -p "$d"
+n=0; bad=0
+for l in org.zeroemployee.zeo.ci.supervise.20260923 org.zeroemployee.zeo.ci.deploy.watch.20260923 org.zeroemployee.zeo.ci.controller.org.20260920 org.zeroemployee.zeo.ci.server.orgrepo.20260923 org.zeroemployee.zeo.ci.server.ducktyper.20260919 org.zeroemployee.zeo.ci.worker.org.20260920.v3 org.zeroemployee.zeo.ci.worker.ducktyper.20260919; do
+  /bin/launchctl bootout "gui/$(/usr/bin/id -u)/$l" 2>/dev/null
+  p="$HOME/Library/LaunchAgents/$l.plist"
+  [ -f "$p" ] && /bin/mv "$p" "$d/"
+  if /bin/launchctl list | /usr/bin/grep -q "$l"; then bad=$((bad+1)); echo "STILL LOADED $l"; else n=$((n+1)); fi
+done
+echo "RESULT MAC-CI retired $n still loaded $bad"

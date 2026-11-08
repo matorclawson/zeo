@@ -1,0 +1,38 @@
+import os,shutil,time,socket,subprocess,sys
+# pomar-cc ENG-UK release, 20 rows, proved by the Architect 7 Nov 2026 from msg-pomar-cc-cc-cleanup-report-20261107-3 (branch cleanup-pomar-cc-20261107 at 718ca14577). Runs as rodbot (uid 503). The 4 uncovered pomar-cc tips are on matorclawson/pomar refs/heads/cleanup/pomar-cc-20261107/*.
+H="/Users/rodbot/zeo/"
+L=[H+"code/pomar-cc",H+"code/pomar/.build-shim",H+"code/pomar/.build",H+"code/pomar/.hygiene",H+"code/pomar/host/.build",
+ H+"pomar-cc-data/host",H+"pomar-cc-data/agent-host-root",H+"pomar-cc-data/bin"]+[H+"pomar-cc-data/venue/"+c for c in ("bases","kernels","mirrors","manager","goproxy","attempts","volumes","downloads","tmp","store")]
+KEEP=(H+"pomar-cc-data/venue/ledger.jsonl",H+"pomar-cc-data/macos",H+"code/pomar")
+TIPS={"main":"7e90328e84a269bbc6523d4728094b3bfae4c7e3","pr142-term-fix":"96a7aad418e94b8f459fff69ac982c3583339892","witness-and-sessiond-combined-20261101":"7a3209360547dbb005e7ae5d0b426e9ca3db7cab","work-layer7":"77a9e275033415b14a68312f2a263a9be0f79901"}
+assert os.geteuid()==503 and socket.gethostname().split('.')[0].upper().startswith('ENG-UK')
+r=subprocess.run(['/usr/bin/git','ls-remote','https://github.com/matorclawson/pomar.git','refs/heads/cleanup/pomar-cc-20261107/*'],capture_output=True,text=True,timeout=60).stdout
+got={l.split()[1].rsplit('/',1)[1]:l.split()[0] for l in r.splitlines() if l.strip()}
+if any(got.get(k)!=v for k,v in TIPS.items()): print('RESULT POMAR-CC-STOP: the 4 rescue branches are not all on matorclawson/pomar, nothing was removed'); sys.exit(1)
+of=subprocess.run(['/usr/sbin/lsof','-nP','-u','rodbot','-Fn'],capture_output=True,text=True).stdout
+live={l[1:] for l in of.splitlines() if l.startswith('n/')}
+now=time.time();ok=0;gone=0;held=[];left=[]
+for p in L:
+    assert p.startswith(H) and not any(p==k for k in KEEP) and not any(k.startswith(p+'/') for k in KEEP)
+    if not os.path.lexists(p): gone+=1; continue
+    if os.path.islink(p) or any(x==p or x.startswith(p+'/') for x in live): held.append((p,'link or open')); continue
+    m=os.lstat(p).st_mtime
+    if os.path.isdir(p):
+        for d,dn,fn in os.walk(p):
+            dn[:]=[x for x in dn if x!='.git']
+            for f in fn:
+                try: m=max(m,os.lstat(os.path.join(d,f)).st_mtime)
+                except OSError: pass
+    if now-m<86400: held.append((p,'changed in the last day')); continue
+    if os.path.isdir(p):
+        for d,dn,fn in os.walk(p):
+            try: os.chmod(d,os.lstat(d).st_mode|0o700)
+            except OSError: pass
+        shutil.rmtree(p,ignore_errors=True)
+    else: os.unlink(p)
+    if os.path.lexists(p): left.append(p)
+    else: ok+=1
+for p,w in held: print('NOT REMOVED',p,'|',w)
+for k in KEEP: print('kept' if os.path.lexists(k) else 'MISSING', k)
+s=os.statvfs('/System/Volumes/Data')
+print('RESULT POMAR-CC removed',ok,'already gone',gone,'held',len(held),'left',len(left),'free GB',round(s.f_bavail*s.f_frsize/2**30,1))

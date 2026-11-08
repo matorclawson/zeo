@@ -1,0 +1,27 @@
+/bin/bash --noprofile --norc <<'ZEO_ARCHIVE_V1'
+# zeo-archive-legacy v1, DRY RUN (changes nothing). Run on your iMac, gh signed in as rodriveracom.
+# Every non-archived, non-fork repository of rodriveracom, zeroemployeeorg, profrodai and ducktyper-ai that is NOT on the
+# KEEP list below is a candidate to archive (read-only, still visible, reversible with one click: Settings, Unarchive).
+# A candidate is held back as ASK if it was pushed in the last 30 days or has open PRs. Nothing is archived in this run.
+# It ends with one RESULT line; send me the whole output, and I give you the apply paste for the ARCHIVE lines only.
+set -u
+APPLY=0
+if [ "$(gh api user --jq .login 2>/dev/null)" != rodriveracom ]; then echo "RESULT ZEO-ARCHIVE REFUSED: gh is not signed in as rodriveracom"; exit 2; fi
+KEEP=" rodriveracom/rodriveracom rodriveracom/zero-employee rodriveracom/zeoapp rodriveracom/zeoarchitect rodriveracom/zeoconnect rodriveracom/zeocouncil rodriveracom/zeomerger rodriveracom/zeomessenger rodriveracom/zeorecorder rodriveracom/zeo-operator rodriveracom/zeofetch rodriveracom/zeo-site rodriveracom/zeonewsroom rodriveracom/zeobroadcastingstudio rodriveracom/zeobroadcastingstudio-assets rodriveracom/ducktyper rodriveracom/ducktyper-visuals rodriveracom/ducktyper-assets rodriveracom/dt-library rodriveracom/dt-proofreader rodriveracom/dt-publication-platform rodriveracom/profrod-site rodriveracom/org-zeroemployeeorg rodriveracom/org-profrodai rodriveracom/org-rasahq rodriveracom/org-ducktyper-ai rodriveracom/mem-zeoledger rodriveracom/mem-zeroemployeeorg rodriveracom/mem-profrodai rodriveracom/mem-rasahq rodriveracom/mem-ducktyperai rodriveracom/art-zeoledger rodriveracom/tool-zeoledger zeroemployeeorg/zeocore zeroemployeeorg/zeocreator zeroemployeeorg/pomar zeroemployeeorg/zeointegrations zeroemployeeorg/zeocore-examples zeroemployeeorg/.github profrodai/sovereign-agent profrodai/profrodai-resources profrodai/sovereign-agent-resources profrodai/.github ducktyper-ai/.github ducktyper-ai/dt-media-vault "
+cut=$(date -u -v-30d +%Y-%m-%d)
+keep=0; arch=0; ask=0
+L=$(mktemp)
+gh repo list rodriveracom --limit 1000 --no-archived --source --json nameWithOwner,pushedAt,visibility --jq '.[] | "\(.nameWithOwner) \(.pushedAt[0:10]) \(.visibility)"' >> "$L"
+for o in zeroemployeeorg profrodai ducktyper-ai; do gh repo list "$o" --limit 1000 --no-archived --source --json nameWithOwner,pushedAt,visibility --jq '.[] | "\(.nameWithOwner) \(.pushedAt[0:10]) \(.visibility)"' >> "$L"; done
+while read -r r p v; do
+  if [ -z "$r" ]; then continue; fi
+  case "$KEEP" in *" $r "*) keep=$((keep+1)); continue;; esac
+  n=$(gh api "repos/$r/pulls?state=open&per_page=100" --jq length 2>/dev/null)
+  if [ "${n:-0}" -gt 0 ]; then echo "  ASK      $r ($v, pushed $p, $n open PRs)"; ask=$((ask+1)); continue; fi
+  if [ "$p" \> "$cut" ]; then echo "  ASK      $r ($v, pushed $p, recent)"; ask=$((ask+1)); continue; fi
+  echo "  ARCHIVE  $r ($v, pushed $p)"; arch=$((arch+1))
+  if [ "$APPLY" = 1 ]; then gh api -X PATCH "repos/$r" -F archived=true --jq '"           archived=\(.archived)"'; fi
+done < "$L"
+rm -f "$L"
+echo "RESULT ZEO-ARCHIVE apply=$APPLY keep=$keep archive=$arch ask=$ask"
+ZEO_ARCHIVE_V1

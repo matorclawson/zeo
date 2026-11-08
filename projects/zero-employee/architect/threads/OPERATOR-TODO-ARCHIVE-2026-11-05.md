@@ -1,0 +1,5 @@
+
+<!-- moved 09:56 UTC on 5 Nov: superseded by Do 229, never run -->
+- **Do 228.** **connect.zeo.ac is down: run this read-only check (1 minute, Mac mini Terminal as rodbot, no password).** *New, 09:52 on 5 Nov.* It shows whether the server, the website program and the proxy are up, so we know what actually broke. It looks at states and counts only, and changes and restarts nothing. The Council read it and I read it in full. The last line should start with RESULT WEBOUTAGE-READ OK. A value of 000 on that line means nothing, so ignore it. You do not need to send me anything: I read the result file myself and tell you what comes next.
+
+`if [ "$(/usr/bin/id -un)@$(/bin/hostname -s)" != rodbot@Mac-mini ]; then echo "WRONG PLACE, nothing was run: go to the Mac mini, user rodbot"; else d=$(/usr/bin/mktemp -d); /bin/cp "$HOME/zeo-sitting/web_outage_read_v1.sh" "$d/s.sh"; h=$(/usr/bin/shasum -a 256 "$d/s.sh" | /usr/bin/cut -d " " -f 1); if [ "$h" = 03d2408698f62ef040aabfcc884588643680fa612196f197d6fad56f1129b519 ]; then (cd "$d" && /bin/bash s.sh); else echo "HASH MISMATCH, nothing was run"; fi; /bin/rm -rf "$d"; fi`

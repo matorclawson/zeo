@@ -1,0 +1,78 @@
+#!/bin/bash
+# engwork-drive-setup-v1: prepare ENG-UK-0006's new 4 TB drive as /Volumes/ENGWork for seat work.
+# Run on ENG-UK as riverar with sudo. Two modes:
+#   sudo bash engwork-drive-setup-v1.sh --check          changes nothing: lists the candidate drive and the plan
+#   sudo bash engwork-drive-setup-v1.sh --apply diskN    ERASES diskN (asks you to type its name), then sets it up
+# Refuses unless diskN is the ONLY external physical disk, between 3.4 and 4.2 TB, and is not the boot disk.
+# What --apply does: erase as GUID + APFS named ENGWork; enable ownership (so per-user permissions hold);
+# turn off Spotlight indexing on it; create one private folder per account (rodbot, zeobuild, zeodev) plus a
+# shared tmp; read everything back. It moves NO data: each seat moves its own work afterwards.
+set -u
+MODE=${1:-}
+NAME=ENGWork
+MNT=/Volumes/$NAME
+say() { echo "$*"; }
+fail() { echo "RESULT ENGWORK FAIL: $*"; exit 1; }
+if [ "$(id -u)" != 0 ]; then fail "run with sudo (as riverar)"; fi
+if [ "$(scutil --get ComputerName 2>/dev/null)" != "ENG-UK-0006" ]; then
+  if [ "$(hostname -s)" != "ENG-UK-0006" ]; then fail "this is not ENG-UK-0006"; fi
+fi
+
+# Candidates: external physical whole disks
+CANDS=$(diskutil list external physical 2>/dev/null | awk '/^\/dev\/disk[0-9]+ \(external, physical\)/{print $1}' | sed 's#/dev/##')
+N=$(echo "$CANDS" | grep -c disk)
+say "== external physical disks: ${CANDS:-none}"
+for d in $CANDS; do
+  B=$(diskutil info -plist "$d" | plutil -extract TotalSize raw -o - - 2>/dev/null)
+  M=$(diskutil info "$d" | awk -F': *' '/Media Name|Device \/ Media Name/{print $2; exit}')
+  say "   $d  bytes=${B:-?}  media=${M:-?}"
+done
+
+if [ "$MODE" = "--check" ]; then
+  if [ "$N" != 1 ]; then fail "expected exactly ONE external physical disk, found $N; attach only the new drive"; fi
+  say "Plan for $CANDS: erase as GUID/APFS '$NAME', enable ownership, Spotlight off, folders rodbot zeobuild zeodev tmp."
+  say "RESULT ENGWORK CHECK-OK disk=$CANDS (nothing changed). Next: sudo bash $0 --apply $CANDS"
+  exit 0
+fi
+
+if [ "$MODE" != "--apply" ]; then fail "usage: --check, or --apply diskN"; fi
+D=${2:-}
+case "$D" in disk[0-9]*) ;; *) fail "give the disk as diskN, from --check";; esac
+if [ "$N" != 1 ]; then fail "expected exactly ONE external physical disk, found $N"; fi
+if [ "$D" != "$CANDS" ]; then fail "$D is not the single external physical disk ($CANDS)"; fi
+ROOTDISK=$(diskutil info / | awk -F': *' '/Part of Whole/{print $2}')
+if [ "$D" = "$ROOTDISK" ]; then fail "$D is the boot disk"; fi
+B=$(diskutil info -plist "$D" | plutil -extract TotalSize raw -o - - 2>/dev/null)
+if [ -z "$B" ]; then fail "cannot read the size of $D"; fi
+if [ "$B" -lt 3400000000000 ] ; then fail "$D is smaller than 3.4 TB ($B bytes)"; fi
+if [ "$B" -gt 4200000000000 ] ; then fail "$D is larger than 4.2 TB ($B bytes)"; fi
+if [ -d "$MNT" ]; then fail "$MNT already exists; this drive looks prepared already"; fi
+
+say ""
+say "THIS ERASES EVERYTHING ON $D ($B bytes). Type the disk name ($D) to continue, anything else stops:"
+read -r ANSWER
+if [ "$ANSWER" != "$D" ]; then fail "not confirmed; nothing changed"; fi
+
+diskutil eraseDisk APFS "$NAME" GPT "$D" > /tmp/engwork-erase.log 2>&1
+if [ $? -ne 0 ]; then cat /tmp/engwork-erase.log; fail "erase failed"; fi
+if [ ! -d "$MNT" ]; then fail "$MNT did not mount after the erase"; fi
+diskutil enableOwnership "$MNT" > /dev/null 2>&1
+mdutil -i off "$MNT" > /dev/null 2>&1
+
+mkdir -p "$MNT/tmp"; chown root:wheel "$MNT/tmp"; chmod 1777 "$MNT/tmp"
+for u in rodbot zeobuild zeodev; do
+  if id "$u" > /dev/null 2>&1; then
+    mkdir -p "$MNT/$u"; chown "$u":staff "$MNT/$u"; chmod 700 "$MNT/$u"
+  else
+    say "   note: user $u does not exist, folder skipped"
+  fi
+done
+
+say "== readback"
+OWN=$(diskutil info "$MNT" | awk -F': *' '/Owners/{print $2}')
+FS=$(diskutil info "$MNT" | awk -F': *' '/Type \(Bundle\)/{print $2}')
+say "   filesystem=$FS owners=$OWN"
+df -h "$MNT" | tail -1
+ls -ld "$MNT" "$MNT"/*
+if [ "$OWN" != "Enabled" ]; then fail "ownership is not enabled on $MNT"; fi
+say "RESULT ENGWORK OK $MNT on $D, owners enabled, folders: $(ls "$MNT" | tr '\n' ' ')"
