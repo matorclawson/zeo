@@ -1,0 +1,6 @@
+# Record: Ecamm link state, 2026-10-21 ~02:00Z (zbs)
+sow: zbs-SOW-141 (classes). Add-only.
+- The studio (pid 51447, node 26.7.0, tmux session zbs-studio) could not reach Ecamm on the iMac (10.136.146.112:63524) from 12:33Z on 2026-10-20: GET /api/ecamm "unreachable", "Lost Ecamm (fetch failed)". Read-only probe from the Mac mini with the studio's headers: curl and python got HTTP 200, node got EHOSTUNREACH (fetch and raw TCP) => the macOS Local Network permission for node.
+- The operator then switched the node Local Network permission on. By 02:00Z on 2026-10-21 /api/ecamm had reached state "ready" once (mode pip) and it now flaps between "unreachable" and "searching".
+- Scenes listed when ready: Default Scene, Studio Close, Studio Side, New Scene. The mapping wants Studio Camera, Studio Stage, Studio Screen, so the studio runs in PiP mode (the camera overlay "Elgato 4K X" shows on diagram cards and hides on the others), not in scene mode.
+- The 12:31:31Z live session of episode 7c06115a (taught through card 36) is still live in the studio; no studio change was made by zbs after the 11:22Z load slip (incident record filed 11:31Z).
