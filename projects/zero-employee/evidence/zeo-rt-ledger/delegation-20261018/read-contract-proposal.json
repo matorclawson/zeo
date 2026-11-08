@@ -1,0 +1,133 @@
+{
+  "sow": "zeo-rt-ledger-SOW-03",
+  "delegation_sow": "zeo-rt-SOW-715",
+  "source_preparation_coverage": "ZEO-RT-SOW-708 revision2",
+  "state": "PROPOSED_NOT_ADOPTED_NOT_IMPLEMENTED",
+  "candidate_schema": "zeo.commitments.snapshot/v1",
+  "candidate_record_schema": "zeo.commitment/v1",
+  "base": "482801237e5f1901ca7af9565c14b95c1b7f3434",
+  "commands": {
+    "show": "zeo commitment show ID --json",
+    "list": "zeo commitment list --json",
+    "verify": "zeo commitment verify --json (design only)"
+  },
+  "transport": {
+    "path": "CLI -> shared client -> Runtime API -> ONE authoritative ledger",
+    "actual_endpoint_auth_store": "UNBOUND; no actual URL, credential, database path or RPC method adopted",
+    "local_fallback": "FORBIDDEN; --local applies only existing host-local verbs"
+  },
+  "envelope_fields": {
+    "schema": "exact versioned string",
+    "state": "available|unavailable|partial|stale|refused|not_found",
+    "reason": "stable typed reason; no generic OK",
+    "revision": "opaque canonical snapshot identity, checked for equality, not client-selected authority",
+    "generated_at": "producer UTC RFC3339Nano",
+    "observed_at": "consumer UTC RFC3339Nano; never substitutes producer age",
+    "as_of": "trusted producer evaluation UTC, explicit unavailable on clock uncertainty",
+    "coverage": "authenticated principal/scope fingerprint and complete/partial flag; authority decides scope, not client seat string",
+    "rows": "authorized commitment/dependency records sorted by stable ID",
+    "next_cursor": "opaque authority/scope/query/revision-bound cursor or null; never naked offset",
+    "missing": "explicit id plus not_found|inaccessible|unavailable, preserving privacy; not empty success",
+    "limits": "explicit applied count/byte/page/time ceilings, limit breach partial with typed reason"
+  },
+  "record_fields": {
+    "id": "stable commitment/dependency ID, original C1 IDs retained on migration",
+    "kind": "commitment|dependency|test",
+    "source": "decision/message reference and immutable digest/provenance",
+    "accountable_owner": "stable typed seat/human actor binding; reassignment only source authority",
+    "ack_state": "assigned-unacknowledged|accepted|disputed",
+    "work_state": "accepted|queued|executing|completed|stale|unavailable",
+    "due": "UTC due checkpoint or explicit none; missed checkpoint retained",
+    "due_revision": "source-authorized due/rearm revision, distinct from unrelated record revision",
+    "parent_ids": "stable parent links; completion never automatically closes parent",
+    "dependency_ids": "authorized linked records; missing link remains unknown",
+    "closure_condition": "explicit acceptance predicate and named acceptor",
+    "closure": "open|closed, resolved evidence ref/digest and authorized acceptor event, never ACK-derived",
+    "history": "append-only event references, chain/head and record revision",
+    "facts": "each material fact labels observed|seat-claim|unknown with source/evidence/ref/time; reading a work claim is not independent deployment proof",
+    "scheduler": "heartbeat_at/age, state and reason; unavailable not zero",
+    "outbox": "pending count/oldest age/delivery states with authoritative coverage; pending != stored != notice != ACK"
+  },
+  "consistency": {
+    "pages": "all pages same revision/query/scope; duplicate or missing IDs, repeated cursor, missing completion token or revision change => partial/unavailable, never aggregate success",
+    "show": "C1 and route dependency read in one revision or explicit incomplete; inaccessible row never interpreted closed/absent",
+    "freshness": "120s snapshot /180s heartbeat /60s pending-delay values are PROPOSED owner inputs, not accepted policy; producer clock discontinuity refuses aging",
+    "coverage_privacy": "exact cross-seat row visibility and typed identity mapping UNBOUND until Seats/principal auth design; board links do not confer authority"
+  },
+  "transaction": {
+    "cas": "expected revision plus due_revision/state predicate and lease owner/epoch checked within BEGIN IMMEDIATE; actual port UNBUILT",
+    "replay": "existing item/due_revision/level transition reuses ORIGINAL event and exact fanout",
+    "conflict": "all immutable envelope fields compared by actual bytes; mismatch rolls back event/state/outbox, no new key/event or unconditional ignore",
+    "lease": "TTL, fencing deadline, bounded page budget and complete snapshot definition REQUIRE joint owner agreement; no inferred defaults"
+  },
+  "exits_proposed": {
+    "0": "complete successful result",
+    "1": "execution or integrity failure",
+    "2": "usage",
+    "3": "refused: unauthorized/stale_revision/evidence/lease/conflict with typed reason",
+    "4": "not_found within authorized disclosure",
+    "5": "timeout",
+    "6": "unavailable/incomplete input, auth binding, source, transport or clock",
+    "transport_zmsg8": "preserve explicit conflict; never fresh-id workaround"
+  },
+  "adoption_gates": [
+    "Council existing C4/C5 exact design disposition",
+    "canonical same-authority store/migration decision, not an existing SQLite claim",
+    "authenticated shared-client/actor and authorized row coverage",
+    "Ledger/Seats/Scheduler/Messenger field/serialization/lease/page agreement",
+    "actual source SOW coverage and exclusive sequencing",
+    "dedicated registered test owner plus inert sink and independent anchor",
+    "finite source qualification/receiving slots"
+  ],
+  "source_observations": [
+    {
+      "path": "internal/service/work_ledger_read.go",
+      "bytes": 5947,
+      "sha256": "3334e33a09dfab5e37c9f2fbb548f7624e3e4dbb6ba0f9d7637fb493c555336d",
+      "blob": "0a548dfc8b2a2948eca270133c407ada61d88210"
+    },
+    {
+      "path": "internal/service/work_ledger_config.go",
+      "bytes": 4381,
+      "sha256": "20511b8fa07fe64ca559753dff9dc11a112e0efc1d0d5397e98198c4213c90f0",
+      "blob": "68179c0265c55f806e95390feae0a7c3b7dedbd6"
+    },
+    {
+      "path": "internal/workledger/git_store.go",
+      "bytes": 32189,
+      "sha256": "5d9c0b3d6b62ced2e2fbffdfe329c588931dd80667d4903bc7249df44dedcff1",
+      "blob": "a4c956c2e0ab8be524d16e9678f84436d77c783a"
+    },
+    {
+      "path": "internal/lifecycle/store.go",
+      "bytes": 26612,
+      "sha256": "520ead18206e89f59162efbc9a6264884b8afa998a41e83676b64c73d2c75f1b",
+      "blob": "ef10c12e76a9fc7459b57b84d51d323defb86f96"
+    },
+    {
+      "path": "internal/service/api.go",
+      "bytes": 11617,
+      "sha256": "9c49fb77e16814d74d38e9d552eba612fa102a0384704445407008ee7a03ed60",
+      "blob": "fff13bcf7e8d4f1b26e4101bc5398d3378376c1e"
+    },
+    {
+      "path": "internal/seatobserver/model.go",
+      "bytes": 9966,
+      "sha256": "469e3e6dc76693d316d7eeb2c2d8f1de1f651b60edda46b960bf5fc9ab5495bd",
+      "blob": "1eef46608d64019e4335349ef330a935ab103ec2"
+    }
+  ],
+  "current_design": {
+    "head": "b1ae6b387279277360398b42a50ecd346cd20826",
+    "manifest_sha256": "f21bab1eb3c286a030889fffac7aed2b90dcf76a6c51fe487d2a0d750c70183c",
+    "all_three_payloads": "MATCH"
+  },
+  "regressions_not_run": [
+    "C1 CLI JSON/dependency -> generated board same revision/provenance",
+    "full-envelope replay/conflict and original-event fanout",
+    "complete paging and stale producer despite fresh consumer",
+    "evidence-bound closure and parent/dependency separation",
+    "distinct Architect-session end, Mac/client loss, actual service restart",
+    "register final freeze/import/signed diff then same generated file"
+  ]
+}

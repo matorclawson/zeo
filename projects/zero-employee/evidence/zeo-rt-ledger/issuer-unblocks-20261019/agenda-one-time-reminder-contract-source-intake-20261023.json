@@ -1,0 +1,450 @@
+{
+  "sow": "zeo-rt-ledger-SOW-04 / zeoagenda-SOW-01 rev2 / zeo-rt-SOW-715 rev26 receiving",
+  "at_utc": "2026-10-23T13:08:43.184032+00:00",
+  "incoming": "msg-zeoagenda-maintainer-reminder-contract-v1-scope-20261023",
+  "state": "OWNERSHIP_CONFLICT_RESOLVED_SERVICE_PRINCIPAL_CONTRACT_MISSING_SHADOW_FIRST",
+  "record_ref": "projects/zero-employee/evidence/zeo-rt-ledger/issuer-unblocks-20261019/agenda-one-time-reminder-contract-source-intake-20261023.json",
+  "contract": {
+    "version": 3,
+    "path": "/Volumes/ZeoWork/zeo-evidence/zeoagenda-maintainer/reminder-contract-20261023/NOTIFICATION-ONE-TIME-CONTRACT-v3.md",
+    "bytes": 16384,
+    "sha256": "6c915c68fde94445da8b4750d9e86bcc53d4a3400ccf39da8d747c18bd9b39b1",
+    "body_utf8": "# One-time reminder contract v3 — ownership and receiving reconciled\n\nCreated/updated: 2026-10-23. Status: PROPOSED; contract/design only. v3 applies the operator13:19 temporal-product correction, automatic shadow release, named Connect issuer and actual transport receiving. Supersedes v2 candidate without changing its bytes. No new source/operational permission. No new source allocation, credential, installation or native test admission.\nsow: zeoagenda-SOW-01\nRelated owning contribution: sow: zeo-rt-SOW-715 rev26; Messenger SOW33 amendment receiving, exact revision/allocation owner-supplied. Current33 human-conversation coverage is not silently an Agenda service-principal grant.\n\n## Settled inputs\n\nAgenda owns scheduling intent, recurrence rules, due occurrences, reminders and escalation policy under Architect operator correction msg-architect-20261023T131921Z-b14060. Reuse the one existing Runtime-hosted temporal backend and its stable ID generation; hosting/package names do not transfer Agenda product ownership. No second scheduler or commitment register. The following is the first reminder increment, not Agenda whole-product scope. Architect authorizes zeoagenda service principal, p1/p2 to org seats/Architect, own outbox only, charged zeoagenda, no Issue/Inject, p0, other mail or direct operator. One worker;60 reminders/hour;500/day;1core-minute CPU/hour;128MiB RAM;100MiB storage/30days;Messenger-only tailnet;Mac mini persistent launchd supervision;Runtime enforcement;Runtime/Architect recorded one-step process disable; Connect owns credential revocation. Five-minute send deadline;three retries/backoff then stop. Worker composes deterministically, no model invocation. Recipient activation is separate policy. Architect accepts pilot; ZeoControlling consents as stable receiving seat. References: ans_1558979f765602dc, Runtime forwarded decision msg-zeo-rt-agenda-envelope-1212-actual-decision-receiving-20261023, consumer ans_e08f682cdf78709f.\n\nNew bridge/delegation implementation HELD until -02 shadow; design/amendment permitted. Runtime ans_c67a27078affb0b8 identifies isolated EMPTY-store Messenger zmsgd on zeo-internal-production-02/100.105.32.109 Linuxarm64, via PR81 entry/PR82 installer and reviewed Root relay. This is Architect sequencing, not a demonstrated Mac reminder technical dependency. Readiness needs reviewed/merged exact source/payload/policy, actual install and bounded isolated whoami/send/read receipt. Architect ans_d85da9b71d9e04ff and Root ans_5405a31be914b043 now settle release: Root reviewed install plus isolated whoami/send/read receipt automatically establishes shadow-up and releases the sequencing hold. No extra approval or message is required. That actual receipt is not present in received evidence. Fresh independent PR82 readback is OPEN head31769e23; no install/release inferred. Existing allocated ROOT-LOCK-3 correction is outside reminderhold, but actual native tuple is NOT_ADMITTED; Root escalated exact451 baseline/correction binding toPomar/Scheduler. No patch accumulates while unexecutable.\n\n## Scope and semantic operations\n\nOne fixed one-time reminder only. No report-existence condition, recurring weekday expansion, execution requests, planner, general acceptance resolver or UI. Public transport/command spellings below are a proposed versioned facade, NOT installed APIs. ZEOconnect owns credential issuance/rotation/revocation; Messenger owns sender verification/current-scope enforcement and refusal logging; Runtime owns supervision/health/restart only, not credential authority. The Connect-owner decision is already binding (issuer msg-zeo-rt-ledger-agenda-reminder-zeoconnect-owner-bound-20261023, confirmed Root msg-zeo-rt-agenda-connect-issuer-supervision-correction-20261023). Do not reopen Runtime-vs-Connect selection. Actual owner-supported credential/current-check/protected-delivery binding remains to be received, not deployed. Conventional seat environment variables or privileged sockets do not authenticate a caller.\n\nVersion: zeo.reminder/v1. Three operations: CreateReminder, InspectReminder, CancelReminder. All enforce authenticated stable seat principal and authorization for the reminder owner. First pilot owner/recipient is zeocontrolling. Do not accept arbitrary owner/sender from an untrusted body. Runtime validates current authenticated scope, authority and service profile; absent/expired/revoked binding refuses. Caller seat identity and service sender zeoagenda remain distinct. Credential provisioner is settled as ZEOconnect; actual maintained service-grant form/audience/scope/expiry/current revocation/protected delivery and caller authentication binding are OPEN for Connect/Messenger receiving. Current humanSOW18/33 does not silently cover a service principal. This named future-reminder dependency is not a new general-auth prerequisite for -02 shadow.\n\nCreateReminder request fields: create_key (scoped by authenticated principal), owner_seat, canonical work_ref/authority_ref, due_at (absolute UTC), expires_at (bounded UTC, strictly after due), timezone_interpretation (original zone/offset/resolution), missed_policy=EXPIRE, recipient_seat=owner, priority=p1|p2, immutable subject/body. Resolve ambiguity/gap explicitly before acceptance. No new timezone engine. Consumer ans_55ea08205127af64 receives a five-minute lead: due_at=authorized report slot minus5minutes, expires_at=slot, missed_policy=EXPIRE, priority=p1. Immutable body template: `zeocontrolling: MANUAL three-track report due at <slot UTC>. Set the next reminder first; build from merged main; issue; mail Architect. Missed if no report by <slot+30m>.` Render both placeholders to exact UTC before intent acceptance. Proposed fixed subject: `ZeoControlling manual report reminder` (consumer receiving still needed for that subject). Stable recipient=zeocontrolling. No conditional repeat/report-existence evaluation. Choose a dated future slot only after installation readiness is credible; these formulas do not install or backdate a schedule. Reminder expiry never removes consumer duty to issue a late report and disclose its miss.\n\nAgenda assigns stable reminder_id only after durable intent; the maintained temporal backend binds principal/create_key and canonical immutable intent to accepted schedule_id and assigns/persists canonical occurrence_id for Agenda under the owner-received contract. One occurrence for this contract. Same key/same immutable intent returns original identities/resolved due/expiry; changed immutable fields conflict. Failed/uncertain create retains original key and reconciles its accepted schedule, never another key. Agenda is a projection of Runtime schedule/occurrence, not an independently ticking recurrence authority. Cross-service create uncertainty must be visible as pending/UNKNOWN; return accepted only after authoritative Runtime confirmation.\n\nCreate response: reminder_id, schedule_id, occurrence_id (or explicit not-yet-materialized), resolved_due_at, expires_at, owner_seat, create disposition and revision. Inspect returns those immutable references, schedule state, send commitment, transport outcome, retry controller/attempt history, message receipt, acknowledgment and cancellation result. Authenticate owner scope on every read/cancel; no global mail access. If history is bounded/incomplete label it explicitly. Replacement sessions authenticate the same stable seat and list/inspect its reminders; provider session IDs never own them. Supported facade/CLI bindings and exact authorization checks remain to be received, not a CLI mock substituted for the product. Proposed CLI bindings (NOT implemented): `agenda reminder create --key KEY --at UTC --expires UTC --work-ref REF --subject TEXT --body TEXT`; `agenda reminder list`; `agenda reminder show REMINDER_ID`; `agenda reminder cancel REMINDER_ID`. Caller/owner scope comes from authenticated context, not an arbitrary owner flag. Runtime must receive the credential/profile binding; Agenda receives the facade implementation under exact Agenda01 allocation.\n\n## Runtime timing, cancellation and durable send\n\nAgenda owns due/missed/overlap/reminder policy; the maintained Runtime temporal backend performs its agreed timing/persistence/recovery, with one active timer. Before due never send. On restart inspect accepted schedule and original occurrence; a due occurrence still within expiry may be processed once under its original identity. An occurrence never send-committed before expiry becomes MISSED/EXPIRED; do not arbitrary-catch-up. A send-committed uncertain occurrence cannot be relabeled definitely missed merely because time passed. Cancelling before send commitment serializes in Runtime against the same durable transition and prevents send. After commitment return TOO_LATE/PENDING/UNKNOWN truthfully; no recall or guarantee of no effect. Do not create a replacement occurrence/key. Cancel-versus-send semantics require owner-supported atomic state; a local Agenda flag is insufficient.\n\nBefore the first external send retain sender principal, authorized recipients, exact complete subject/body/priority bytes, immutable message key, reminder/schedule/occurrence IDs, deadline, and send-commit revision. Persist before effect and retain across restart. Message key is <=80 safe ASCII characters, e.g. ag1- plus full SHA256 of a versioned length-delimited identity tuple (service principal, reminder_id, schedule_id, occurrence_id); persist the chosen key, never recompute using new session/attempt IDs. Runtime must reject changed content under that identity; exact-key replay remains Messenger's boundary.\n\nDispatch uses supported authenticated Messenger send, NOT Runtime agent Dispatcher, lifecycle Issue/Inject or privileged tick. A valid zeomessenger.send/v1 stored receipt with correlated message_id records terminal transport **STORED** and stops sending for that occurrence. It means durable mailbox storage only. Independent recipient acknowledgment may later be appended; no wait for read ACK to terminate transport. Explicit authoritative refusal is REFUSED; conflict is HELD for immutable-key violation. A timeout/lost response is UNKNOWN, retaining the same intent/key and uncertainty. No verified sender lookup is assumed. Retry identical key/bytes only while deadline, cancellation disposition and resource policy permit. After expiry/exhaustion, no sending by inspection/restart. Reconciliation outside the automatic policy requires explicit supported authorization; do not use a new key or silently extend a deadline.\n\nRepresent independent dimensions: transport=NOT_SENT|UNKNOWN|STORED|REFUSED; automatic_controller=READY|RETRY_WAIT|STOPPED_EXHAUSTED|STOPPED_DEADLINE|STOPPED_REVOKED; schedule=ACCEPTED|DUE|SEND_COMMITTED|CANCELLED|MISSED; recipient_ack=ABSENT|recorded reference; product_acceptance=NOT_EVALUATED|Architect verdict reference. Exhaustion may project controller HELD/FAILED, never convert transport UNKNOWN to REFUSED/non-delivery. A repeated receipt may reconcile UNKNOWN to STORED without another occurrence. Underlying report/work state is untouched by any reminder transition.\n\n## Retry/resource receiving questions — not new envelope approval\n\nRoot ans_466b64eb71641272 receives STORED/UNKNOWN semantics and recommends (policy details still require receiving): three retries AFTER first attempt (maximum four send calls), all within ONE original five-minute deadline capped by expiry; every send call, including retries and ambiguous outcomes, counts against conservative hourly/day admission counters, while distinct reminders and calls are also recorded separately. No token conversion. Root/policy owner must confirm count semantics and fixed versus rolling windows before code; no additional allowance requested. No deadline reset on retry. Backoff and quota-window interpretation remain owner receiving items; no additional allowance. No automatic attempt after exhaustion/revocation/expiry; uncertain original remains inspectable.\n\nWorker is model-free; Messenger attention may activate recipient model. Consumer ans_55ea08205127af64 accepts downstream token cost for this pilot, requests p1 at next breakpoint and activation only when idle, with no reply obligation; it separately supplies read/arrival verdict to Agenda/Architect. Messenger must receive whether current attention enforces that idle-only policy; no unsupported low-activation promise or worker claim of zero downstream use. Provisioning, one-worker/rate/CPU/memory/storage/network enforcement and recorded disable are Runtime installation responsibilities, not just spec validators.\n\nState path and supervised service label: Runtime must allocate an owned absolute root and launchd label; no guessed shared path. Proposed retention: completed local payload/history within30days and100MiB, refuse new admission rather than evict active/uncertain sends to make room. OPEN: Runtime/policy owner must bind unresolved-send handling at retention boundary (authoritative Runtime retention vs worker-local retention, supported evidence preservation and lawful removal). Do not retain beyond grant silently or delete original uncertainty/replay identity silently. This is a precise retention question, not a new archive subsystem mandate.\n\n## Acceptance and controls\n\nSTORED-as-terminal transport is received by Runtime and Messenger; Architect receives the contract and remains designated pilot acceptor. Demonstration: authenticated ZeoControlling creates the fixed reminder and receives stable IDs/resolved due/expiry; original session ends; Runtime due occurrence causes Messenger storage; retained receipt correlates all IDs; replacement session authenticated as same seat inspects STORED and evidence. Consumer supplies separate receiving/read verdict; Architect explicitly accepts against these records. Notification storage is not session-delivery proof, report completion or read/action proof. No universal Ledger acceptance resolver is required.\n\nBefore seven-real-day observation: owner-received source allocation, admitted exact-revision tests/review, shadow readiness release, supported sender binding/enforced profile, installed/supervised revision, agreed actual future reminder and explicit first end-to-end verdict. No earlier missed slot is covered by an uninstalled reminder. After first successful demonstration begin seven days; execution-budget refusal/provider GO/substantive-work acceptance remain separate later gates.\n\nRequired controls: same-key replay and changed-intent conflict; unauthorized create/read/cancel; restart before due; loss after storage and identical retry; expiry without arbitrary catchup; cancel before commitment/no send and postcommit truthful result; exhausted retries with UNKNOWN retained; replacement stable-seat inspection; no Issue/Inject/model composition; quota/refusal and crash/durability. These are planned, NOT_RUN for this bridge.\n\n## Owner receiving and source amendment\n\nRuntime receives backend/store/cancel/lifecycle compatibility and operational profile; Connect receives issuance/current-authority/protected-delivery binding; Messenger receives credential verification, sender/key/receipt/attention boundaries; Architect receives policy/acceptance; consumer lead/body/expiry received above. Runtime ans_466b64eb71641272 read fullv2 and receives terminalSTORED/UNKNOWN. Messenger ans_b5baa44bcb4becbe explicitly accepts the five transport clauses as actual-guarantee compatible, separately from held implementation. Architect ans_20d6576924ef5db6 receives v2. This does not adopt unbuilt auth/API/source. Fixed subject and actual idle-only attention compatibility remain receiving inputs. No assent inferred from silence.\n\nAgenda remains requester/contributor; Runtime/Messenger retain receiving ownership. Root must supply current exact repository/base/preimages and finite disjoint paths/hunks before issuer amends existing715; Messenger supplies owning SOW33 allocation for delegation; Agenda01 receives exact facade paths if needed. Existing715rev26 ten paths do NOT include autonomy notification model/store/engine or authenticated public transport. No source edit granted by this document. Independent Council review and normal integration remain required. Design can proceed while hold remains; implementation awaits actual shadow release, allocation and admitted checks.\n"
+  },
+  "verified_existing_scope": [
+    {
+      "sow": "zeoagenda-SOW-01",
+      "rev": 2,
+      "issuer_commit": "27a72c218513b24b9a41d6fee887b1c5b55e3eca",
+      "path": "projects/zeoagenda/sow/zeoagenda/zeoagenda-SOW-01-controlled-clock-go-skeleton-source-amendment-20261022.md",
+      "bytes": 32270,
+      "sha256": "2209dc744c10c0a067df35604882e38e28909c1125f554a646220c5162788ca6"
+    },
+    {
+      "sow": "zeo-rt-SOW-715",
+      "rev": 26,
+      "issuer_commit": "271f89a797f617cf91dd385939c887fdb5e64823",
+      "path": "projects/zero-employee/sow/zeo-rt/zeo-rt-SOW-715-agenda-durable-occurrence-tenpath-source-amendment-20261022.md",
+      "bytes": 174962,
+      "sha256": "29f21cff30faf43c58f93492807dfa7c131618edb6b29f21624f5fbe8117328e"
+    }
+  ],
+  "issuer_disposition": "Received as the minimum fixed one-time reminder design. No additional broad design rewrite or envelope/principal/consumer/acceptor vote requested. Existing open policy details below must be bound by the owning receivers before an executable allocation. This intake issues no new SOW revision or source paths.",
+  "outcome_owed": "One durable authenticated owner reminder across provider sessions; Runtime alone owns occurrence/due/cancel/effect state; exact correlated Messenger STORED is transport evidence, separate consumer acknowledgment and Architect product acceptance.",
+  "missing_inputs": [
+    {
+      "owner": "zeo-rt",
+      "input": "Exact current canonical Runtime repository/base/tree/isolated branch/worktree; finite NEW paths or existing path byte counts/SHA256 and bounded hunks for notification kind, dispatch/state, autonomy store and authenticated adapter; explicit single writer and current overlapping-hunk clearance; Root compatibility receiving and meaningful race/crash/restart/revocation controls. Reference 482801 is historical, not a forced current base."
+    },
+    {
+      "owner": "zeoconnect / zeomessenger",
+      "input": "Connect actual service principal issuance/rotation/revocation contract and owning coverage; Messenger scoped verifier and maintained authenticated send/receipt/READ contract. Human SOW33 does not supply service authority. No READ port assumed."
+    },
+    {
+      "owner": "zeoagenda-maintainer",
+      "input": "Exact facade source paths/current base/tree/preimages and sole writer for create/inspect/cancel projection, only if changes are needed beyond Agenda01 rev2. Supply one coherent manifest coordinated with Root, preserving Runtime as sole occurrence writer."
+    },
+    {
+      "owner": "zeo-rt / Agenda / receiving owners",
+      "input": "Bind atomic cancel-versus-send commit, revocation and crash/restart controls; implement now-set max4 attempts/rolling60-per-hour500-per-day/one deadline and retention rules in exact finite source allocation. Fixed subject/idle-only attention and admitted execution receiving still need actual owner contract. Do not re-request settled retry/window/retention policy."
+    }
+  ],
+  "held_and_independent_gates": {
+    "shadow": "New notification/delegation implementation HELD until actual -02 shadow release; no elapsed-time release inferred.",
+    "existing_work": "Four-file ROOT-LOCK-3 remains separately covered. Existing Agenda occurrence contribution remains its assigned writer; this intake starts no competing implementation.",
+    "execution": "Actual admitted Runtime venue is separately required; candidate tests/build/formatters/validators NOT_RUN by issuer. Agenda local skeleton authority does not grant Runtime execution.",
+    "integration": "Concrete new authority boundary requires independent Council review and normal maintainer receiving/review/integration; no install, credentials, live sends, pilot or product acceptance granted."
+  },
+  "next_acceptance_checkpoint": "Owner-bound exact disjoint source manifests and policy details, then smallest additive amendments to existing owning SOWs. Begin implementation only after applicable shadow release, actual source allocation and execution admission. Later first cross-session end-to-end reminder and Architect acceptance precede seven real observation days.",
+  "dependency_action": "Coordinate exact missing owner inputs on the existing Agenda item; retain an intake record instead of speculative source grants.",
+  "contract_v1_historical": {
+    "path": "/Volumes/ZeoWork/zeo-evidence/zeoagenda-maintainer/reminder-contract-20261023/NOTIFICATION-ONE-TIME-CONTRACT-v1.md",
+    "bytes": 12258,
+    "sha256": "35af4a51a9afd1ff73015c0fb757909adf09bdb9a023c73339e7e102f5ef729e",
+    "body_utf8": "# One-time reminder contract v1 — owner receiving candidate\n\nCreated/updated: 2026-10-23. Status: PROPOSED; contract/design only. No new source allocation, credential, installation or native test admission.\nsow: zeoagenda-SOW-01\nRelated owning contribution: sow: zeo-rt-SOW-715 rev26; Messenger SOW33 receiving, exact revision/allocation owner-supplied.\n\n## Settled inputs\n\nRuntime owns live recurrence and occurrence identity; Agenda provides the usable reminder intent/projection, not a second scheduler. Architect authorizes zeoagenda service principal, p1/p2 to org seats/Architect, own outbox only, charged zeoagenda, no Issue/Inject, p0, other mail or direct operator. One worker;60 reminders/hour;500/day;1core-minute CPU/hour;128MiB RAM;100MiB storage/30days;Messenger-only tailnet;Mac mini persistent launchd supervision;Runtime enforcement;Runtime/Architect recorded one-step disable. Five-minute send deadline;three retries/backoff then stop. Worker composes deterministically, no model invocation. Recipient activation is separate policy. Architect accepts pilot; ZeoControlling consents as stable receiving seat. References: ans_1558979f765602dc, Runtime forwarded decision msg-zeo-rt-agenda-envelope-1212-actual-decision-receiving-20261023, consumer ans_e08f682cdf78709f.\n\nNew bridge/delegation implementation HELD until -02 shadow; design/amendment permitted. Existing four-file ROOT-LOCK-3 correction is outside that hold, but candidate native execution requires an actually admitted Runtime lane (ans_6696b8f7ce9c7c05).\n\n## Scope and semantic operations\n\nOne fixed one-time reminder only. No report-existence condition, recurring weekday expansion, execution requests, planner, general acceptance resolver or UI. Public transport/command spellings below are a proposed versioned facade, NOT installed APIs. Runtime owns supported authentication/adapter receiving; Messenger owns service sender binding. Conventional seat environment variables or privileged sockets do not authenticate a caller.\n\nVersion: zeo.reminder/v1. Three operations: CreateReminder, InspectReminder, CancelReminder. All enforce authenticated stable seat principal and authorization for the reminder owner. First pilot owner/recipient is zeocontrolling. Do not accept arbitrary owner/sender from an untrusted body. Runtime validates current authenticated scope, authority and service profile; absent/expired/revoked binding refuses. Caller seat identity and service sender zeoagenda remain distinct. The actual credential provisioner/binding is OPEN for Runtime/Messenger receiving; no ZeoConnect dependency is assumed.\n\nCreateReminder request fields: create_key (scoped by authenticated principal), owner_seat, canonical work_ref/authority_ref, due_at (absolute UTC), expires_at (bounded UTC, strictly after due), timezone_interpretation (original zone/offset/resolution), missed_policy=EXPIRE, recipient_seat=owner, priority=p1|p2, immutable subject/body. Resolve ambiguity/gap explicitly before acceptance. No new timezone engine. Exact lead time, content and expiry need consumer receiving; choose a dated future report slot only after installation readiness is credible.\n\nAgenda assigns stable reminder_id only after durable intent; Runtime binds principal/create_key and canonical immutable intent to accepted schedule_id and owns occurrence_id. One occurrence for this contract. Same key/same immutable intent returns original identities/resolved due/expiry; changed immutable fields conflict. Failed/uncertain create retains original key and reconciles its accepted schedule, never another key. Agenda is a projection of Runtime schedule/occurrence, not an independently ticking recurrence authority. Cross-service create uncertainty must be visible as pending/UNKNOWN; return accepted only after authoritative Runtime confirmation.\n\nCreate response: reminder_id, schedule_id, occurrence_id (or explicit not-yet-materialized), resolved_due_at, expires_at, owner_seat, create disposition and revision. Inspect returns those immutable references, schedule state, send commitment, transport outcome, retry controller/attempt history, message receipt, acknowledgment and cancellation result. Authenticate owner scope on every read/cancel; no global mail access. If history is bounded/incomplete label it explicitly. Replacement sessions authenticate the same stable seat and list/inspect its reminders; provider session IDs never own them. Supported facade/CLI bindings and exact authorization checks remain to be received, not a CLI mock substituted for the product. Proposed CLI bindings (NOT implemented): `agenda reminder create --key KEY --at UTC --expires UTC --work-ref REF --subject TEXT --body TEXT`; `agenda reminder list`; `agenda reminder show REMINDER_ID`; `agenda reminder cancel REMINDER_ID`. Caller/owner scope comes from authenticated context, not an arbitrary owner flag. Runtime must receive the credential/profile binding; Agenda receives the facade implementation under exact Agenda01 allocation.\n\n## Runtime timing, cancellation and durable send\n\nRuntime owns due timing and recovery. Before due never send. On restart inspect accepted schedule and original occurrence; a due occurrence still within expiry may be processed once under its original identity. An occurrence never send-committed before expiry becomes MISSED/EXPIRED; do not arbitrary-catch-up. A send-committed uncertain occurrence cannot be relabeled definitely missed merely because time passed. Cancelling before send commitment serializes in Runtime against the same durable transition and prevents send. After commitment return TOO_LATE/PENDING/UNKNOWN truthfully; no recall or guarantee of no effect. Do not create a replacement occurrence/key. Cancel-versus-send semantics require owner-supported atomic state; a local Agenda flag is insufficient.\n\nBefore the first external send retain sender principal, authorized recipients, exact complete subject/body/priority bytes, immutable message key, reminder/schedule/occurrence IDs, deadline, and send-commit revision. Persist before effect and retain across restart. Message key is <=80 safe ASCII characters, e.g. ag1- plus full SHA256 of a versioned length-delimited identity tuple (service principal, reminder_id, schedule_id, occurrence_id); persist the chosen key, never recompute using new session/attempt IDs. Runtime must reject changed content under that identity; exact-key replay remains Messenger's boundary.\n\nDispatch uses supported authenticated Messenger send, NOT Runtime agent Dispatcher, lifecycle Issue/Inject or privileged tick. A valid zeomessenger.send/v1 stored receipt with correlated message_id records terminal transport **STORED** and stops sending for that occurrence. It means durable mailbox storage only. Independent recipient acknowledgment may later be appended; no wait for read ACK to terminate transport. Explicit authoritative refusal is REFUSED; conflict is HELD for immutable-key violation. A timeout/lost response is UNKNOWN, retaining the same intent/key and uncertainty. No verified sender lookup is assumed. Retry identical key/bytes only while deadline, cancellation disposition and resource policy permit. After expiry/exhaustion, no sending by inspection/restart. Reconciliation outside the automatic policy requires explicit supported authorization; do not use a new key or silently extend a deadline.\n\nRepresent independent dimensions: transport=NOT_SENT|UNKNOWN|STORED|REFUSED; automatic_controller=READY|RETRY_WAIT|STOPPED_EXHAUSTED|STOPPED_DEADLINE|STOPPED_REVOKED; schedule=ACCEPTED|DUE|SEND_COMMITTED|CANCELLED|MISSED; recipient_ack=ABSENT|recorded reference; product_acceptance=NOT_EVALUATED|Architect verdict reference. Exhaustion may project controller HELD/FAILED, never convert transport UNKNOWN to REFUSED/non-delivery. A repeated receipt may reconcile UNKNOWN to STORED without another occurrence. Underlying report/work state is untouched by any reminder transition.\n\n## Retry/resource receiving questions — not new envelope approval\n\nProposed interpretation to receive: three retries AFTER first attempt (maximum four send calls); every send call, including retries and ambiguous outcomes, counts against conservative hourly/day admission counters, while distinct reminders and calls are also recorded separately. No token conversion. Root/policy owner must confirm count semantics and fixed versus rolling windows before code; no additional allowance requested. Backoff schedule must be bounded by original expiry and five-minute send policy; exact clock/start/reset semantics require Runtime receiving. No automatic attempt after exhaustion/revocation/expiry; uncertain original remains inspectable.\n\nWorker is model-free; Messenger attention may activate recipient model. ZeoControlling must receive that policy consequence; no worker claim of zero downstream use. Provisioning, one-worker/rate/CPU/memory/storage/network enforcement and recorded disable are Runtime installation responsibilities, not just spec validators.\n\nState path and supervised service label: Runtime must allocate an owned absolute root and launchd label; no guessed shared path. Proposed retention: completed local payload/history within30days and100MiB, refuse new admission rather than evict active/uncertain sends to make room. OPEN: Runtime/policy owner must bind unresolved-send handling at retention boundary (authoritative Runtime retention vs worker-local retention, supported evidence preservation and lawful removal). Do not retain beyond grant silently or delete original uncertainty/replay identity silently. This is a precise retention question, not a new archive subsystem mandate.\n\n## Acceptance and controls\n\nArchitect receives STORED-as-terminal transport interpretation. Demonstration: authenticated ZeoControlling creates the fixed reminder and receives stable IDs/resolved due/expiry; original session ends; Runtime due occurrence causes Messenger storage; retained receipt correlates all IDs; replacement session authenticated as same seat inspects STORED and evidence. Consumer supplies separate receiving/read verdict; Architect explicitly accepts against these records. Notification storage is not session-delivery proof, report completion or read/action proof. No universal Ledger acceptance resolver is required.\n\nBefore seven-real-day observation: owner-received source allocation, admitted exact-revision tests/review, shadow readiness release, supported sender binding/enforced profile, installed/supervised revision, agreed actual future reminder and explicit first end-to-end verdict. No earlier missed slot is covered by an uninstalled reminder. After first successful demonstration begin seven days; execution-budget refusal/provider GO/substantive-work acceptance remain separate later gates.\n\nRequired controls: same-key replay and changed-intent conflict; unauthorized create/read/cancel; restart before due; loss after storage and identical retry; expiry without arbitrary catchup; cancel before commitment/no send and postcommit truthful result; exhausted retries with UNKNOWN retained; replacement stable-seat inspection; no Issue/Inject/model composition; quota/refusal and crash/durability. These are planned, NOT_RUN for this bridge.\n\n## Owner receiving and source amendment\n\nRuntime receives temporal/auth/store/cancel interfaces and concrete operational profile; Messenger receives sender/key/receipt/attention boundaries; Architect receives transport-success/acceptance and any policy interpretation; consumer receives exact lead/content/expiry. No assent inferred from silence.\n\nAgenda remains requester/contributor; Runtime/Messenger retain receiving ownership. Root must supply current exact repository/base/preimages and finite disjoint paths/hunks before issuer amends existing715; Messenger supplies owning SOW33 allocation for delegation; Agenda01 receives exact facade paths if needed. Existing715rev26 ten paths do NOT include autonomy notification model/store/engine or authenticated public transport. No source edit granted by this document. Independent Council review and normal integration remain required. Design can proceed while hold remains; implementation awaits actual shadow release, allocation and admitted checks.\n"
+  },
+  "v2_receiving": {
+    "incoming": "msg-zeoagenda-maintainer-reminder-contract-v2-consolidated-20261023",
+    "at_utc": "2026-10-23T13:10:32.387301+00:00",
+    "disposition": "RECEIVED_DESIGN_ONLY_SAME_INTAKE_V2_SUPERSEDES_V1_CANDIDATE",
+    "consumer_source": "ans_55ea08205127af64 as fully quoted in Agenda contract; owner-attributed, not separately read direct primary",
+    "consumer_terms": "Five-minute lead, due=slot-5m, expiry=slot, p1, immutable rendered body, missed EXPIRE/no repeat; downstream activation cost accepted for pilot. Slot stays undated until actual installation readiness. Reminder expiry is distinct from report obligation/miss at slot+30m.",
+    "source_sequence": "Root ans_c67a27078affb0b8 attributed by Agenda: EMPTY-store Linuxarm64 Messenger -02 shadow through PR81/82/Root relay; not demonstrated Mac reminder technical dependency. Factual Root readiness versus reserved Architect release is an existing narrow clarification, no new envelope vote. Actual installation/release not established.",
+    "additional_missing_inputs": [
+      {
+        "owner": "zeocontrolling via zeoagenda-maintainer",
+        "input": "Receive exact fixed subject, proposed ZeoControlling manual report reminder; preserve exact rendered body/UTC slots as immutable intent."
+      },
+      {
+        "owner": "zeomessenger",
+        "input": "Confirm supported p1 next-breakpoint and idle-only activation/no-reply compatibility; distinguish receipt/read/consumer verdict and actual Messenger reply-obligation policy. Do not promise unsupported attention behavior."
+      },
+      {
+        "owner": "zeo-rt / architect on existing clarification",
+        "input": "Bind actual -02 shadow readiness/release authority with evidence; do not infer release from an OPEN PR or duplicate a general envelope ask."
+      }
+    ],
+    "no_duplicate_campaign": "Existing owner request msg-zeo-rt-ledger-agenda-reminder-exact-owner-inputs-intake-20261023 remains the source intake route. No second writer, new ordinal, source allocation, install or native-test grant. Existing ROOT-LOCK-3 remains separate; Runtime native tuple NOT_ADMITTED per supplier; binding to Pomar/Scheduler pending."
+  },
+  "Messenger_owner_receiving_20261023": {
+    "incoming": "ans_e20d956a3b2a0d88",
+    "at_utc": "2026-10-23T13:11:55.643609+00:00",
+    "evidence_kind": "Direct Messenger maintainer receiving; source statements owner-confirmed, not independent source inspection in this checkpoint.",
+    "maintained_interface": {
+      "send": "zmsg send / zmsgd POST with stable --id; identical sender/key/bytes reconcile original STORED; different bytes conflict exit8.",
+      "receipt": "STORED is transport only.",
+      "reconciliation": "Identical send retry only; no maintained sender-side lookup or recall. Retry must still satisfy original expiry/deadline/retry allowance; never create a new key or spend beyond exhausted policy for inspection."
+    },
+    "authentication_gap": "Current seat identity ZMAIL_INSTANCE or peer uid under seats-own-users is not an authenticated service principal/delegation. No service-sender support exists. Never treat an asserted seat name as service authentication.",
+    "coverage_gap": "Existing ZEOMESSENGER-SOW-33 covers human delegation; no service-sender revision/allocation supplied. Need issuer-specific coverage on actual owner-bound design, not fabricated revision.",
+    "decision_owner": "Root and Architect must name actual principal/credential provisioning owner and verification contract; Connect or Runtime is a possibility, not a selected dependency. Messenger retains verifier/auth ownership.",
+    "source_sequence": "Messenger exact verification paths/current base/preimages deferred until PR82 and actual -02 shadow completion; no speculative path demand or source grant now.",
+    "remaining_attention": "p1 next-breakpoint/idle-only/no-reply compatibility was not established by this response; remains explicit receiving input before pilot, without implying it blocks bounded principal-owner design.",
+    "next_action": "Escalate the concrete provisioning-owner/authority decision once on existing Agenda item to Root/Architect. After actual shadow release and owner-bound contract, receive exact source partitions and issue smallest additive existing owning SOW amendments; independent Council review of new authority boundary remains required."
+  },
+  "Architect_principal_owner_decision_20261023": {
+    "source": "ans_3899c8fff21c176e",
+    "source_at_utc": "2026-10-23T13:13:36.121401Z",
+    "received_at_utc": "2026-10-23T13:25:28.152642+00:00",
+    "priority": "p2 final; read, no reply",
+    "decision": "Architect names ZEOconnect, identity gateway, as service-principal and credential provisioning owner. Every app receives identity/tokens from ZEOconnect, never an operator key.",
+    "principal": "zeoagenda",
+    "scope": "Reminder-only send, p1/p2 to seats and Architect, rate-limited; no Inject or Issue. Existing granted envelope remains binding.",
+    "verifier": "Messenger zmsgd accepts send only with valid ZEOconnect-issued credential for scope, refuses out-of-scope requests and logs every refusal.",
+    "revocation": "One-step revocation through ZEOconnect.",
+    "sequence": "Design only until actual -02 shadow receipt; then proceeds automatically under this decision, with exact source coverage, independent review and actual execution admission requirements preserved. No repeat general permission or provisioning-owner vote.",
+    "resolved": "Provisioning owner and verifier/revocation ownership now bound; supersedes prior unassigned/Runtime-or-Connect alternatives. Historical entries retained as history.",
+    "remaining": "ZEOconnect actual owning SOW/current credential contract and existing implementation capability; after shadow, exact current source partitions/preimages/writers in affected repositories and smallest additive amendments where coverage is missing. Stable caller owner authentication, attention compatibility and operational interpretation remain as tracked.",
+    "no_inferred_outcome": "No credential issued, code/test/install/shadow completion or live reminder acceptance established by decision alone."
+  },
+  "current_provisioning_owner": "zeoconnect",
+  "current_verifier": "zeomessenger",
+  "current_next_action": "Actual Root reviewed install + isolated whoami/send/read shadow receipt -> Connect bounded contract/SOW draft -> owner-bound finite source partitions, independent Council authority-boundary receiving, exact coverage/admitted validation/normal integration.",
+  "Runtime_owner_updates_1314_1322_20261023": {
+    "sources": [
+      "ans_5a0066794c8cb78a",
+      "ans_8244181e554a7eee"
+    ],
+    "at_utc": "2026-10-23T13:26:48.724957+00:00",
+    "mail": "Both p2 final read; no reply.",
+    "v2": "Root independently received same14304B/dc95d0ff v2; current contract unchanged.",
+    "retry": "Root candidate initial+3 retries within original5min capped by expiry, each call charged against60/hour500/day; distinct reminders recorded separately. Exact fixed/rolling windows and uncertain30day retention remain unbound.",
+    "shadow_release": "Root attributes Architect ans_a6e9d089be561f67: automatic release upon Root reviewed install plus isolated whoami/send/read receipt, no separate Architect acceptance. Receipt not demonstrated; retain HELD until evidence. This resolves prior readiness-versus-release clarification as owner-attributed primary, not a new gate.",
+    "priority": "Bounded shadow and concurrent session-list booking first; notification source-manifest preparation after immediate receiving actions. No speculative full manifest or competing writer.",
+    "ROOT_LOCK_3": "Root reports fifth-path lifecycle/store.go correction shape within existing cumulative tenpath715 coverage; exactdiff/native admission pending. This notification intake does not suspend covered correction or add competing source changes.",
+    "Root_proposal": {
+      "message": "ans_8244181e554a7eee",
+      "scope": "Root proposes provisioning/delivery/rotation/revocation design, no Connect dependency, trusted Runtime issuer; explicitly not bilateral adoption or credential issuance permission.",
+      "useful_constraints": [
+        "Typed zeoagenda principal and grantID/version",
+        "Messenger audience/endpoint and protected actual service identity/custody",
+        "Scoped p1/p2 seats/Architect only; no p0/directoperator/othermail",
+        "Explicit validity/expiry and current revoke/disable/policygeneration under verifier clock; failclosed unknown",
+        "Authenticated binding derives sender, never ZMAIL_INSTANCE or claimed sender",
+        "No credential secrets in records/mail/logs",
+        "Same sender/key/bytes retry only within original expiry/deadline/budget; no send-as-inspection; UNKNOWN survives exhaustion",
+        "Own outbox remains scoped requirement, not existing API"
+      ]
+    },
+    "authority_reconciliation": {
+      "operative_decision": "Direct Architect ans_3899c8fff21c176e names ZEOconnect issuer/provisioning/revocation owner; Messenger verifier.",
+      "mismatch": "Root proposed trusted Runtime issuer/no Connect cannot supersede that explicit Architect decision. Root transport/custody/operational contribution can be proposed under ZEOconnect-issued authority; exact delegation unbound.",
+      "resolution_owner": "Architect controls any change to issuance/revocation ownership; Root aligns its proposed design, Messenger verifies, ZEOconnect supplies issuer contract. No fresh owner vote requested: apply existing decision unless Architect explicitly supersedes it.",
+      "implementation_status": "Proposed Root issuer is NOT_ADOPTED; no credential/service source grant or shadow release inferred."
+    },
+    "next": "Send one exact cross-reference correction on existing item so parties align the proposed issuer with actual Architect decision; no duplicate source manifest/date request or new campaign."
+  },
+  "Root_Connect_boundary_receiving_1326_20261023": {
+    "sources": [
+      "msg-zeo-rt-agenda-connect-issuer-supervision-correction-20261023",
+      "ans_86f2c4d939910815"
+    ],
+    "at_utc": "2026-10-23T13:27:56.642791+00:00",
+    "state": "OWNERSHIP_CONFLICT_RESOLVED_SERVICE_PRINCIPAL_CONTRACT_MISSING_SHADOW_FIRST",
+    "Root_received": "Root archives/supersedes its prior issuer proposal. ZEOconnect issues/rotates/revokes; Messenger verifies/enforces; Runtime launch/health/restart supervision has no credential authority. Process disable is not token revocation.",
+    "authority": "Direct Architect ans_3899c8fff21c176e; Root additionally cites msg-architect-20261023T132441Z-ff297a. Later primary not independently read here, no need for a repeat ruling.",
+    "Connect_maintained_owner_report": {
+      "gold": "contract/browser-delegation-v1.md and contract/fixtures/browser-delegation-1/ cover HUMAN signed-in-person delegation to registered backend; Messenger POST /v1/delegation/check; source only NOT_ACTIVATED. Not a service-source grant.",
+      "fork_only": "zeoconnect/seat-actor-data-20261021 head e5765c29 under Architect S1 hold. Connect did not reread for this request and makes no reminder fit claim; issuer does not infer fit/coverage or activate branch.",
+      "service_contract": "No maintained service-principal contract exists. Owner-confirmed capability gap; no credential/code/test/install/shadow/live acceptance."
+    },
+    "Connect_contract_unit_missing": [
+      "Non-human registration kind: zeoagenda name/owner/state/revision",
+      "Closed reminder.send scope p1/p2 seats and Architect only; no Inject/Issue",
+      "Issuance/rotation and one-step revoke through ZEOconnect with decision attribution",
+      "Exact rate semantics and issuer-claim versus Messenger enforcement responsibility",
+      "Credential form, Messenger verification/check endpoint, audience/grant/principal/scope/validity/current revocation and protected delivery, Messenger refusal logging",
+      "Owning SOW amendment: zeoconnect-seat-SOW-18 human/seat actor coverage is insufficient by implication"
+    ],
+    "source_allocation_obligation": {
+      "owner": "zeoconnect",
+      "next": "After actual -02 shadow receipt, draft bounded service contract and smallest coherent owning SOW18 amendment for independent Council receiving. No speculative source paths before owner-bound current repository/base/preimages/writer. New ordinal only if required by actual authorized issuer process, not invented here.",
+      "Root": "Receive supervision/operational boundary, current Runtime manifest and existing authority/fence controls; no credential authority.",
+      "Messenger": "Receive exact verifier contract and service scope coverage; human33 does not silently expand.",
+      "Agenda": "Facade/exact source input and consumer subject/attention receiving remain tracked.",
+      "issuer": "Preserve one intake; issue actual additive coverage when finite owner inputs exist, without repeated general permission. No candidate execution by issuer."
+    },
+    "sequence": "Bounded -02 shadow and current session-list priority first. Reminder contract preparation/source allocation resumes at actual shadow receipt; Connect has explicitly committed its contract draft then. Connect service support is a future-reminder implementation dependency, not a new -02 shadow dependency.",
+    "next_acceptance_checkpoint": "Actual Root reviewed install + isolated whoami/send/read shadow receipt -> Connect bounded contract/SOW draft -> owner-bound finite source partitions, independent Council authority-boundary receiving, exact coverage/admitted validation/normal integration."
+  },
+  "operator_boundary_precedence_20261023": {
+    "source": "org-zeroemployeeorg@9dba83cf1d92cd216e40764e74fc366d40c861a2 operator decisions v2 section2 and planv3 section4 read in full",
+    "precedence": "New operator boundary supersedes earlier product-owner assumptions; preserve historic contract bytes as history, no retrospective rewrite.",
+    "Agenda": "Scheduling intent, recurrence rules, due occurrences, reminders, escalation policy; not reduced to reminders only.",
+    "Scheduler": "Capacity, placement, execution admission.",
+    "Runtime": "Execution lifecycle and reports outcomes.",
+    "Messenger": "Transport.",
+    "distinct_objects": "Organizational commitment, scheduled occurrence and resource reservation have owners from existing contracts. Occurrence requests execution, never grants authority.",
+    "followup": "Agenda-maintainer already coordinates owner/transition/contract/conflict/smallest-fix table per Architect plan. Await that exact source/interface receiving before any change in existing715 Runtime integration allocation; no code or architectural migration authorized by rename SOWs."
+  },
+  "Messenger_boundary_receiving_1343_20261023": {
+    "sources": [
+      "ans_9cbd1a555c932120",
+      "ans_10a7de1bd0f7152a"
+    ],
+    "at_utc": "2026-10-23T13:46:22.838829+00:00",
+    "status": "IDENTICAL_OWNER_CONFIRMATIONS_RECONCILIATION_COMPLETE_NO_NEW_SCOPE",
+    "boundary": "Connect issues/rotates/revokes; Messenger scoped credential-derived verifier logs refusals; Runtime supervisor has no credential authority.",
+    "remaining": "Connect service contract and actual shadow checkpoint, credential form/delivery/custody/audience/grant, finite owning source partition/coverage and independent review. No service grant from human33.",
+    "answers": [
+      "ANSWERED ans_9cbd1a555c932120 with ans_ec877acda34e3fa9",
+      "ANSWERED ans_10a7de1bd0f7152a with ans_f03c75fc6bffe3ff"
+    ],
+    "action": "One durable checkpoint only; no repeat owner vote, forwarding campaign or new SOW revision."
+  },
+  "contract_v2_historical": {
+    "version": 2,
+    "path": "/Volumes/ZeoWork/zeo-evidence/zeoagenda-maintainer/reminder-contract-20261023/NOTIFICATION-ONE-TIME-CONTRACT-v2.md",
+    "bytes": 14304,
+    "sha256": "dc95d0ffcfe259f2064285d8671dcd29ca4f2950e1e11d195e1d43b55e2ff683",
+    "body_utf8": "# One-time reminder contract v2 — consolidated owner receiving candidate\n\nCreated/updated: 2026-10-23. Status: PROPOSED; contract/design only. v2 adds consumer exact lead/content/expiry and Runtime shadow/native clarification; supersedes v1 receiving candidate without changing its bytes. No new source allocation, credential, installation or native test admission.\nsow: zeoagenda-SOW-01\nRelated owning contribution: sow: zeo-rt-SOW-715 rev26; Messenger SOW33 amendment receiving, exact revision/allocation owner-supplied. Current33 human-conversation coverage is not silently an Agenda service-principal grant.\n\n## Settled inputs\n\nRuntime owns live recurrence and occurrence identity; Agenda provides the usable reminder intent/projection, not a second scheduler. Architect authorizes zeoagenda service principal, p1/p2 to org seats/Architect, own outbox only, charged zeoagenda, no Issue/Inject, p0, other mail or direct operator. One worker;60 reminders/hour;500/day;1core-minute CPU/hour;128MiB RAM;100MiB storage/30days;Messenger-only tailnet;Mac mini persistent launchd supervision;Runtime enforcement;Runtime/Architect recorded one-step disable. Five-minute send deadline;three retries/backoff then stop. Worker composes deterministically, no model invocation. Recipient activation is separate policy. Architect accepts pilot; ZeoControlling consents as stable receiving seat. References: ans_1558979f765602dc, Runtime forwarded decision msg-zeo-rt-agenda-envelope-1212-actual-decision-receiving-20261023, consumer ans_e08f682cdf78709f.\n\nNew bridge/delegation implementation HELD until -02 shadow; design/amendment permitted. Runtime ans_c67a27078affb0b8 identifies isolated EMPTY-store Messenger zmsgd on zeo-internal-production-02/100.105.32.109 Linuxarm64, via PR81 entry/PR82 installer and reviewed Root relay. This is Architect sequencing, not a demonstrated Mac reminder technical dependency. Readiness needs reviewed/merged exact source/payload/policy, actual install and bounded isolated whoami/send/read receipt. Root corrects earlier assumption of mandatory extra Architect acceptance; factual Root readiness vs reserved Architect release remains a narrow pending clarification. Fresh independent PR82 readback is OPEN head31769e23; no install/release inferred. Existing allocated ROOT-LOCK-3 correction is outside reminderhold, but actual native tuple is NOT_ADMITTED; Root escalated exact451 baseline/correction binding toPomar/Scheduler. No patch accumulates while unexecutable.\n\n## Scope and semantic operations\n\nOne fixed one-time reminder only. No report-existence condition, recurring weekday expansion, execution requests, planner, general acceptance resolver or UI. Public transport/command spellings below are a proposed versioned facade, NOT installed APIs. Runtime owns supported authentication/adapter receiving; Messenger owns service sender binding. Conventional seat environment variables or privileged sockets do not authenticate a caller.\n\nVersion: zeo.reminder/v1. Three operations: CreateReminder, InspectReminder, CancelReminder. All enforce authenticated stable seat principal and authorization for the reminder owner. First pilot owner/recipient is zeocontrolling. Do not accept arbitrary owner/sender from an untrusted body. Runtime validates current authenticated scope, authority and service profile; absent/expired/revoked binding refuses. Caller seat identity and service sender zeoagenda remain distinct. The actual credential provisioner/binding is OPEN for Runtime/Messenger receiving; no ZeoConnect dependency is assumed.\n\nCreateReminder request fields: create_key (scoped by authenticated principal), owner_seat, canonical work_ref/authority_ref, due_at (absolute UTC), expires_at (bounded UTC, strictly after due), timezone_interpretation (original zone/offset/resolution), missed_policy=EXPIRE, recipient_seat=owner, priority=p1|p2, immutable subject/body. Resolve ambiguity/gap explicitly before acceptance. No new timezone engine. Consumer ans_55ea08205127af64 receives a five-minute lead: due_at=authorized report slot minus5minutes, expires_at=slot, missed_policy=EXPIRE, priority=p1. Immutable body template: `zeocontrolling: MANUAL three-track report due at <slot UTC>. Set the next reminder first; build from merged main; issue; mail Architect. Missed if no report by <slot+30m>.` Render both placeholders to exact UTC before intent acceptance. Proposed fixed subject: `ZeoControlling manual report reminder` (consumer receiving still needed for that subject). Stable recipient=zeocontrolling. No conditional repeat/report-existence evaluation. Choose a dated future slot only after installation readiness is credible; these formulas do not install or backdate a schedule. Reminder expiry never removes consumer duty to issue a late report and disclose its miss.\n\nAgenda assigns stable reminder_id only after durable intent; Runtime binds principal/create_key and canonical immutable intent to accepted schedule_id and owns occurrence_id. One occurrence for this contract. Same key/same immutable intent returns original identities/resolved due/expiry; changed immutable fields conflict. Failed/uncertain create retains original key and reconciles its accepted schedule, never another key. Agenda is a projection of Runtime schedule/occurrence, not an independently ticking recurrence authority. Cross-service create uncertainty must be visible as pending/UNKNOWN; return accepted only after authoritative Runtime confirmation.\n\nCreate response: reminder_id, schedule_id, occurrence_id (or explicit not-yet-materialized), resolved_due_at, expires_at, owner_seat, create disposition and revision. Inspect returns those immutable references, schedule state, send commitment, transport outcome, retry controller/attempt history, message receipt, acknowledgment and cancellation result. Authenticate owner scope on every read/cancel; no global mail access. If history is bounded/incomplete label it explicitly. Replacement sessions authenticate the same stable seat and list/inspect its reminders; provider session IDs never own them. Supported facade/CLI bindings and exact authorization checks remain to be received, not a CLI mock substituted for the product. Proposed CLI bindings (NOT implemented): `agenda reminder create --key KEY --at UTC --expires UTC --work-ref REF --subject TEXT --body TEXT`; `agenda reminder list`; `agenda reminder show REMINDER_ID`; `agenda reminder cancel REMINDER_ID`. Caller/owner scope comes from authenticated context, not an arbitrary owner flag. Runtime must receive the credential/profile binding; Agenda receives the facade implementation under exact Agenda01 allocation.\n\n## Runtime timing, cancellation and durable send\n\nRuntime owns due timing and recovery. Before due never send. On restart inspect accepted schedule and original occurrence; a due occurrence still within expiry may be processed once under its original identity. An occurrence never send-committed before expiry becomes MISSED/EXPIRED; do not arbitrary-catch-up. A send-committed uncertain occurrence cannot be relabeled definitely missed merely because time passed. Cancelling before send commitment serializes in Runtime against the same durable transition and prevents send. After commitment return TOO_LATE/PENDING/UNKNOWN truthfully; no recall or guarantee of no effect. Do not create a replacement occurrence/key. Cancel-versus-send semantics require owner-supported atomic state; a local Agenda flag is insufficient.\n\nBefore the first external send retain sender principal, authorized recipients, exact complete subject/body/priority bytes, immutable message key, reminder/schedule/occurrence IDs, deadline, and send-commit revision. Persist before effect and retain across restart. Message key is <=80 safe ASCII characters, e.g. ag1- plus full SHA256 of a versioned length-delimited identity tuple (service principal, reminder_id, schedule_id, occurrence_id); persist the chosen key, never recompute using new session/attempt IDs. Runtime must reject changed content under that identity; exact-key replay remains Messenger's boundary.\n\nDispatch uses supported authenticated Messenger send, NOT Runtime agent Dispatcher, lifecycle Issue/Inject or privileged tick. A valid zeomessenger.send/v1 stored receipt with correlated message_id records terminal transport **STORED** and stops sending for that occurrence. It means durable mailbox storage only. Independent recipient acknowledgment may later be appended; no wait for read ACK to terminate transport. Explicit authoritative refusal is REFUSED; conflict is HELD for immutable-key violation. A timeout/lost response is UNKNOWN, retaining the same intent/key and uncertainty. No verified sender lookup is assumed. Retry identical key/bytes only while deadline, cancellation disposition and resource policy permit. After expiry/exhaustion, no sending by inspection/restart. Reconciliation outside the automatic policy requires explicit supported authorization; do not use a new key or silently extend a deadline.\n\nRepresent independent dimensions: transport=NOT_SENT|UNKNOWN|STORED|REFUSED; automatic_controller=READY|RETRY_WAIT|STOPPED_EXHAUSTED|STOPPED_DEADLINE|STOPPED_REVOKED; schedule=ACCEPTED|DUE|SEND_COMMITTED|CANCELLED|MISSED; recipient_ack=ABSENT|recorded reference; product_acceptance=NOT_EVALUATED|Architect verdict reference. Exhaustion may project controller HELD/FAILED, never convert transport UNKNOWN to REFUSED/non-delivery. A repeated receipt may reconcile UNKNOWN to STORED without another occurrence. Underlying report/work state is untouched by any reminder transition.\n\n## Retry/resource receiving questions — not new envelope approval\n\nProposed interpretation to receive: three retries AFTER first attempt (maximum four send calls); every send call, including retries and ambiguous outcomes, counts against conservative hourly/day admission counters, while distinct reminders and calls are also recorded separately. No token conversion. Root/policy owner must confirm count semantics and fixed versus rolling windows before code; no additional allowance requested. Backoff schedule must be bounded by original expiry and five-minute send policy; exact clock/start/reset semantics require Runtime receiving. No automatic attempt after exhaustion/revocation/expiry; uncertain original remains inspectable.\n\nWorker is model-free; Messenger attention may activate recipient model. Consumer ans_55ea08205127af64 accepts downstream token cost for this pilot, requests p1 at next breakpoint and activation only when idle, with no reply obligation; it separately supplies read/arrival verdict to Agenda/Architect. Messenger must receive whether current attention enforces that idle-only policy; no unsupported low-activation promise or worker claim of zero downstream use. Provisioning, one-worker/rate/CPU/memory/storage/network enforcement and recorded disable are Runtime installation responsibilities, not just spec validators.\n\nState path and supervised service label: Runtime must allocate an owned absolute root and launchd label; no guessed shared path. Proposed retention: completed local payload/history within30days and100MiB, refuse new admission rather than evict active/uncertain sends to make room. OPEN: Runtime/policy owner must bind unresolved-send handling at retention boundary (authoritative Runtime retention vs worker-local retention, supported evidence preservation and lawful removal). Do not retain beyond grant silently or delete original uncertainty/replay identity silently. This is a precise retention question, not a new archive subsystem mandate.\n\n## Acceptance and controls\n\nArchitect receives STORED-as-terminal transport interpretation. Demonstration: authenticated ZeoControlling creates the fixed reminder and receives stable IDs/resolved due/expiry; original session ends; Runtime due occurrence causes Messenger storage; retained receipt correlates all IDs; replacement session authenticated as same seat inspects STORED and evidence. Consumer supplies separate receiving/read verdict; Architect explicitly accepts against these records. Notification storage is not session-delivery proof, report completion or read/action proof. No universal Ledger acceptance resolver is required.\n\nBefore seven-real-day observation: owner-received source allocation, admitted exact-revision tests/review, shadow readiness release, supported sender binding/enforced profile, installed/supervised revision, agreed actual future reminder and explicit first end-to-end verdict. No earlier missed slot is covered by an uninstalled reminder. After first successful demonstration begin seven days; execution-budget refusal/provider GO/substantive-work acceptance remain separate later gates.\n\nRequired controls: same-key replay and changed-intent conflict; unauthorized create/read/cancel; restart before due; loss after storage and identical retry; expiry without arbitrary catchup; cancel before commitment/no send and postcommit truthful result; exhausted retries with UNKNOWN retained; replacement stable-seat inspection; no Issue/Inject/model composition; quota/refusal and crash/durability. These are planned, NOT_RUN for this bridge.\n\n## Owner receiving and source amendment\n\nRuntime receives temporal/auth/store/cancel interfaces and concrete operational profile; Messenger receives sender/key/receipt/attention boundaries; Architect receives transport-success/acceptance and any policy interpretation; consumer lead/body/expiry received as above; fixed subject and Messenger enforcement of attention policy remain explicit receiving inputs. No assent inferred from silence.\n\nAgenda remains requester/contributor; Runtime/Messenger retain receiving ownership. Root must supply current exact repository/base/preimages and finite disjoint paths/hunks before issuer amends existing715; Messenger supplies owning SOW33 allocation for delegation; Agenda01 receives exact facade paths if needed. Existing715rev26 ten paths do NOT include autonomy notification model/store/engine or authenticated public transport. No source edit granted by this document. Independent Council review and normal integration remain required. Design can proceed while hold remains; implementation awaits actual shadow release, allocation and admitted checks.\n"
+  },
+  "v3_receiving": {
+    "sources": [
+      "msg-zeoagenda-maintainer-reminder-contract-v3-owner-reconcile-20261023",
+      "ans_af6ac6388365ce31"
+    ],
+    "at_utc": "2026-10-23T13:59:30.120814+00:00",
+    "disposition": "RECEIVED_V3_SAME_INTAKE_NO_ADDITIONAL_SCOPE_AMEND_OR_CAMPAIGN",
+    "verified_changes": "Exact v2/v3 diff read: Agenda temporal product ownership with one existing backend/originalIDs; automatic Root shadow receipt releases sequencing; Connect issuance/rotation/revocation and Messenger scoped verifier/Runtime supervision; actual transport owner receiving. Aligns already-issued Agenda01rev3 ownership clarification.",
+    "current_operative_sow": "zeoagenda-SOW-01 rev3 temporal policy-owner clarification; existing local16path allocation remains unchanged. Reminder contract is design candidate only.",
+    "facade_baseline": {
+      "path": "/Volumes/ZeoWork/zeo-evidence/zeoagenda-maintainer/reminder-contract-20261023/FACADE-EXISTING-BASELINE-v1.json",
+      "bytes": 3090,
+      "sha256": "cbaf943383b48539fbdd44d2401be519952b04736d0bc34befab0ef92937d6e6",
+      "body": {
+        "repo": "rodriveracom/zeoagenda",
+        "fork": "matorclawson/zeoagenda",
+        "head": "c3b01f1fe946c0bb3aba3f778c7655067735b07e",
+        "branch": "zeoagenda-maintainer/first-hour-alignment-20261021",
+        "writer": "zeoagenda-maintainer",
+        "status": "CURRENT_EXISTING_SOURCE_BASELINE_ONLY_NOT_LIVE_NOTIFICATION_ALLOCATION",
+        "paths": [
+          {
+            "path": "README.md",
+            "bytes": 3240,
+            "sha256": "1503c8e007567492b7a3cbcfc18df5d54737eeea14d1cce4bf4415b555100279"
+          },
+          {
+            "path": "Makefile",
+            "bytes": 526,
+            "sha256": "64c56f84d2505ba90e1e60ba8f9f123c6381931427878a586067a2f98041d134"
+          },
+          {
+            "path": "go.mod",
+            "bytes": 52,
+            "sha256": "1b6496daccdfd5b98a87f0db4d2f12e24e14a37e8182c4257f56cd9e2dfcf8ec"
+          },
+          {
+            "path": "RUNTIME-CONTRACT-zeo.occurrence-attempt-v1-PROPOSED.md",
+            "bytes": 2984,
+            "sha256": "57b19cac2892dc6b6c0e004d8937dc54309cfb9b4efea3d71c3eb0abfa9099c5"
+          },
+          {
+            "path": "acceptance/acceptance_test.go",
+            "bytes": 19404,
+            "sha256": "e39308ac6b446cc63b2724f1c71c79f46e9b979b90d78faac09a670b673b16a6"
+          },
+          {
+            "path": "cmd/agenda/main.go",
+            "bytes": 2080,
+            "sha256": "ad98f3f8d1f4874912166d5ef7656a8b412d3c83834dfa566bb3359562c6a30b"
+          },
+          {
+            "path": "cmd/verify-mutants/main.go",
+            "bytes": 5509,
+            "sha256": "7603152e545891b6c0d8197b19ab14a1363b14267b99efb4b4e348eab15ad3b6"
+          },
+          {
+            "path": "cmd/zeoagenda/main.go",
+            "bytes": 650,
+            "sha256": "3fe5a428bbcb9bc266f63646337c4623e8dc2f57dba55435b3f400350f6de2fd"
+          },
+          {
+            "path": "internal/agenda/agenda.go",
+            "bytes": 3833,
+            "sha256": "30a041877ec9bfa0ff143fd9776866357b026b1b5ae7613ea0ecbfa5162cd6c0"
+          },
+          {
+            "path": "internal/agenda/codec.go",
+            "bytes": 1268,
+            "sha256": "0d1fded063d75bf491e94cebb5b29edffc25b28da15b0056dcbcb42d099660ae"
+          },
+          {
+            "path": "internal/agenda/engine.go",
+            "bytes": 11163,
+            "sha256": "9cc493795aa885d165213a3d0d93f168e40e410941280a71301f0f1c675df162"
+          },
+          {
+            "path": "internal/agenda/http.go",
+            "bytes": 2591,
+            "sha256": "174517f07ee79a64cbcddced93a2dc89ba9167ca16a571634171e09f1c0cf2b2"
+          },
+          {
+            "path": "internal/agenda/store.go",
+            "bytes": 9459,
+            "sha256": "e1eb7bcb2191b77ea4e7b36bcd1765d9f511c9cd75d06ebecfd1e3a63839c73d"
+          },
+          {
+            "path": "internal/agenda/unavailable.go",
+            "bytes": 1030,
+            "sha256": "0d97213f13b2b31ed7aa08379e8e7560f13652efe42b292a46e0029b5c95bd3e"
+          },
+          {
+            "path": "internal/app/server.go",
+            "bytes": 2036,
+            "sha256": "f0ecfd69a384e9ed1e542134ce0ebb47b91f8544b9cc3c63a2a9b26c630eab19"
+          },
+          {
+            "path": "internal/app/server_test.go",
+            "bytes": 1940,
+            "sha256": "637a78ad42cbafac7454496631415028e02955d1532a6ac135953c4efbdc41bf"
+          }
+        ],
+        "new_notification_hunk_manifest": "Pending actual received backend/authwire; no speculative live-source grant or newpathrequested",
+        "sourcepermission": "Agenda01rev2 local16pathscaffold; live notification/auth notcovered"
+      },
+      "independent_verification": "All16 blob bytes independently read at exact c3b01f1fe946c0bb3aba3f778c7655067735b07e in existing owner repository; lengths and SHA256 equal. No candidate code imported/executed or livewire/all16path source grant inferred."
+    },
+    "repo_readback_correction": "Actual intake origin is matorclawson/org-zeroemployeeorg, refs/heads/records/zeo-rt-ledger; prior messages omitted repository and peer looked in rodriveracom upstream. Return full fixed commit + exact file hash after actual remote byte readback; not a new publication route.",
+    "remaining": "Actual Root reviewed shadow receipt absent in received evidence; Connect service contract/owning coverage, fixed subject/attention contract, exact finite backend/authwire changed-hunk partitions and actual admitted Runtime tuple remain open. Retry/window/retention settled by appended profile interpretation. Baseline inventory is not final source grant."
+  },
+  "current_contract_revision": 3,
+  "current_repository": "matorclawson/org-zeroemployeeorg",
+  "current_ref": "refs/heads/records/zeo-rt-ledger",
+  "latest_financial_charter_review_qualification": {
+    "source": "msg-zeoagenda-maintainer-agenda-joint-receiving-rulings-20261023 p2 read/no reply",
+    "ruling": "Latest Architect ans_b63e8d28741ce83a owner-forwarded13:45:37Z qualifies prior unconditional finance reading; underlying primary not in issuer inbox, no actor workaround.",
+    "operative": "Charter-v2 review must precede effective general Controlling budget authority; reservations UNKNOWN until review evidence. Specific reminder envelope not reopened.",
+    "records": [
+      {
+        "sow": "zeoagenda-SOW-01",
+        "rev": 4,
+        "issuer_commit": "260a8f0f17f5a0411b37486de726a88747950f9a",
+        "record_ref": "260a8f0f17f5a0411b37486de726a88747950f9a:projects/zeoagenda/sow/zeoagenda/zeoagenda-SOW-01-financial-charter-review-qualification-20261023.md",
+        "path": "projects/zeoagenda/sow/zeoagenda/zeoagenda-SOW-01-financial-charter-review-qualification-20261023.md",
+        "bytes": 42430,
+        "sha256": "c353fc9a949af409177158ae19719027906e2e95e79d36293a2fb2c5dcd49998",
+        "operative_condition": "Controlling general budget authority effective only after charter-v2 review; until evidence, financial reservations UNKNOWN. Capacity admission never permits spend. Existing specifically granted reminder envelope remains settled."
+      },
+      {
+        "sow": "zeocontrolling-SOW-01",
+        "rev": 6,
+        "issuer_commit": "260a8f0f17f5a0411b37486de726a88747950f9a",
+        "record_ref": "260a8f0f17f5a0411b37486de726a88747950f9a:projects/zeocontrolling/sow/zeocontrolling/zeocontrolling-SOW-01-financial-charter-review-condition-20261023.md",
+        "path": "projects/zeocontrolling/sow/zeocontrolling/zeocontrolling-SOW-01-financial-charter-review-condition-20261023.md",
+        "bytes": 28701,
+        "sha256": "fb569d85e35d448c266f88ec7856961e88fb94a980fd996e6358d0a1f16f1180",
+        "operative_condition": "Controlling general budget authority effective only after charter-v2 review; until evidence, financial reservations UNKNOWN. Capacity admission never permits spend. Existing specifically granted reminder envelope remains settled."
+      }
+    ],
+    "technical_qualifiers": "Root+Scheduler one existing contract/writer reply pending; Controlling reports no contract/writer/installed command, PR7reader fixtures constructed/unwired. External submit/lookup/lane claims mean not verified in received owner evidence, not global absence or fresh audit.",
+    "next": "Latest qualified full-body documentary/owner receiving and charter review evidence before treating general financial authority effective; existing integration/native/pilot debts remain."
+  },
+  "profile_interpretation_receiving_20261023": {
+    "incoming": "msg-zeoagenda-maintainer-reminder-profile-interpretation-binding-20261023",
+    "authority": "Architect ans_16f3c1ebb7638c62 owner-forwarded attribution; not issuer own-inbox primary",
+    "path": "/Volumes/ZeoWork/zeo-evidence/zeoagenda-maintainer/reminder-contract-20261023/PROFILE-INTERPRETATION-RECEIVED-v1.json",
+    "bytes": 2257,
+    "sha256": "8b54f8bf98a5c6727c750965f5c74d6fcd47dc930fed0677d72f5193dab3edb2",
+    "body": {
+      "record_type": "reminder.profile.received/v1",
+      "sow": "zeoagenda-SOW-01 rev3 / zeo-rt-SOW-715 receiving",
+      "authority": "Architect ans_16f3c1ebb7638c62,2026-10-23T13:52:06.713788Z",
+      "status": "BINDING_INTERPRETATION_EXISTING_ENVELOPE_DESIGN_ONLY",
+      "contract": {
+        "artifact": "/Volumes/ZeoWork/zeo-evidence/zeoagenda-maintainer/reminder-contract-20261023/NOTIFICATION-ONE-TIME-CONTRACT-v3.md",
+        "bytes": 16384,
+        "sha256": "6c915c68fde94445da8b4750d9e86bcc53d4a3400ccf39da8d747c18bd9b39b1",
+        "status": "V3_RECONCILED_DESIGN_RECEIVING_SOURCE_NOT_ALLOCATED",
+        "supersedes": "NOTIFICATION-ONE-TIME-CONTRACT-v2.md"
+      },
+      "attempts": {
+        "max_total_calls": 4,
+        "initial": 1,
+        "max_retries": 3,
+        "deadline": "ONE original5minute deadline cappedbyoccurrenceexpiry",
+        "counts": "EVERY attemptedcall, including retries andlostresponses, countsagainstquota; distinctreminders separatelyrecorded",
+        "no_reset": true,
+        "no_new_key": true
+      },
+      "windows": {
+        "rolling_seconds": [
+          3600,
+          86400
+        ],
+        "max_attempted_calls": [
+          60,
+          500
+        ]
+      },
+      "exhaustion": {
+        "automatic_sending": "STOP",
+        "unknown_transport": "remainsUNKNOWN",
+        "send_as_inspection": "FORBIDDEN"
+      },
+      "retention": {
+        "record_scope": [
+          "originalid",
+          "recipient",
+          "times",
+          "everyattemptandoutcome",
+          "transportstate",
+          "bodysha256"
+        ],
+        "granted_days": 30,
+        "granted_MiB": 100,
+        "body_rule": "Keepbodyonlywhileunresolvedandinside30days",
+        "unresolved_original": "NEVERevictorsilentlydelete",
+        "quota_action": "RefuseNEWintake",
+        "day25": "EscalatetoAgendaownerforexplicitdisposition",
+        "permitted_dispositions": [
+          "ResolvebyREADofMessengerdeliverystate,NEVERresend",
+          "Append-only closeasexpired-UNKNOWN,preserveoriginalidandbodyhash,dropbodyonly"
+        ],
+        "receipt_read_api": "Notassumedavailable; maintainedown-outboxREADstillrequiresactualownercontract; expiredUNKNOWNdispositionisnotstored/refused/workcompleted"
+      },
+      "identity": "Connectissues/rotates/revokes;Messengerverifiescurrent scope;Runtimeprocesssupervisiononly",
+      "limits": "Noimplementation/source/native/install/credentialgrant; newbridgehelduntilactualshadowreceipt"
+    },
+    "disposition": "Replaces earlier open retry-count/window/retention questions: max4 attempted calls, rolling3600/86400 windows60/500, one original5min capped deadline, no new key/reset/send-as-inspection. Day25 Agenda disposition; expired-UNKNOWN is not delivery/substantive completion. No source/identity/operational grant or actual receipt-read API inferred."
+  },
+  "historical_missing_inputs_before_profile_interpretation": [
+    {
+      "owner": "zeo-rt",
+      "input": "Exact current canonical Runtime repository/base/tree/isolated branch/worktree; finite NEW paths or existing path byte counts/SHA256 and bounded hunks for notification kind, dispatch/state, autonomy store and authenticated adapter; explicit single writer and current overlapping-hunk clearance; Root compatibility receiving and meaningful race/crash/restart/revocation controls. Reference 482801 is historical, not a forced current base."
+    },
+    {
+      "owner": "zeomessenger",
+      "input": "Actual existing SOW-33 delegation revision/record and exact maintained authenticated send/receipt/reconciliation interface; binding/provisioning owner for zeoagenda principal and stable authenticated owner. Any Messenger implementation changes need its own exact repository/base/preimages/writer allocation, not Runtime coverage by implication."
+    },
+    {
+      "owner": "zeoagenda-maintainer",
+      "input": "Exact facade source paths/current base/tree/preimages and sole writer for create/inspect/cancel projection, only if changes are needed beyond Agenda01 rev2. Supply one coherent manifest coordinated with Root, preserving Runtime as sole occurrence writer."
+    },
+    {
+      "owner": "zeo-rt (Architect for changes to granted policy)",
+      "input": "Resolve contract-open arithmetic: three retries after first means maximum four calls; attempts including ambiguous calls charged conservatively; fixed versus rolling quota windows; backoff and five-minute deadline anchor with no restart reset. Bind atomic cancel versus send commit, revocation, retained UNKNOWN identity and fail-closed admission at 30-day/100MiB retention limits. Do not silently expand allowance or delete unresolved identity."
+    }
+  ]
+}

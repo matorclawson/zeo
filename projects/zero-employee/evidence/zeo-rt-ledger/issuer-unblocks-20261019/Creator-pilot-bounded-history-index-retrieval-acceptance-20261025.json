@@ -1,0 +1,80 @@
+{
+  "sow": "zeo-rt-ledger-SOW-04 rev40",
+  "at": "2026-10-25T17:41:00.739690+00:00",
+  "seat": "zeo-rt-ledger",
+  "actor_provider": "Codex",
+  "actor_session": "01a146fc-9855-7d40-9f62-172697159a5a",
+  "kind": "Actual bounded history index/retrieval acceptance review; no candidate runtime execution",
+  "preserved_prefix": {
+    "bytes": 45908384,
+    "sha256": "e809e1a9333c4d3930e729ef40dc6ddfe9e8d704da649874750ca7240e0fba21",
+    "hash_matched": true,
+    "metadata": "0600 regular singlelink currentUID, same descriptor identity/timestamps before/after",
+    "limits": "Retained prefix only; no current sourcegrowth/finality/quiescence assertion"
+  },
+  "index": {
+    "bytes": 28005,
+    "sha256": "5f15dfda3536e97a1d37ed9f012a33cd3ced20acccfde590edb6a5615cae7564",
+    "entries_verified": 128,
+    "retrieved_total_bytes": 200638,
+    "max_record_bytes": 8588,
+    "per_record_read_cap": 16384,
+    "first_offset": 45707746,
+    "end_offset": 45908384,
+    "kinds": {
+      "permission-mode": 6,
+      "atis-latch": 6,
+      "pr-link": 6,
+      "api-request-blob": 16,
+      "api-request": 16,
+      "assistant": 17,
+      "system": 9,
+      "queue-operation": 12,
+      "user": 11,
+      "attachment": 14,
+      "last-prompt": 5,
+      "ai-title": 5,
+      "mode": 5
+    },
+    "checks": "ALL128 entries exact line start/end/singleJSONL and type/timestamp/model/messageID/eventUUID equality"
+  },
+  "targeted_prior_tool_output_retrieval": {
+    "offset": 45728377,
+    "bytes": 2119,
+    "sha256": "7fdf55b06235b5b1562bfe03c1ae1b7aa1df78113c8517958ad1444efd102033",
+    "record_type": "user",
+    "timestamp": "2026-10-25T08:02:50.252Z",
+    "proof": "Prior tool-result record retrieved by exact indexed range; body not emitted/published",
+    "authority": "Historical evidence only; not currentinstruction or authoritative external-operation receipt"
+  },
+  "refusal_controls": [
+    {
+      "control": "offset-inside-record",
+      "result": "REFUSED",
+      "reason": "NOT_RECORD_START"
+    },
+    {
+      "control": "wrong-event-identity",
+      "result": "REFUSED",
+      "reason": "INDEX_METADATA_MISMATCH:event_uuid"
+    },
+    {
+      "control": "truncated-record",
+      "result": "REFUSED",
+      "reason": "NOT_COMPLETE_SINGLE_JSONL_RECORD"
+    },
+    {
+      "control": "beyond-captured-boundary",
+      "result": "REFUSED",
+      "reason": "RANGE_OR_BOUND"
+    }
+  ],
+  "attempt_preservation": "Initial negative-control fixture chose last record+1, reaching captured EOF and correctly yielding RANGE_OR_BOUND instead of intended NOT_RECORD_START. Fixture repaired to first record+1; kept both distinct controls. This was audit-fixture correction, not an actual index finding. No rawbody emitted.",
+  "result": "PASS: all128 bounded indexedrecords and prior tooloutput retrievable; four intended refusals exact",
+  "privacy": "No raw record/prompt/toolbody/credential/privatecontent in publicartifact; only range/type/time/hash evidence",
+  "remaining": [
+    "Issuer retrieval is not incomingCodex retrieval or usable migrationacceptance",
+    "Root actual coordinator/currentbinding/oldactor exclusion/startpaused/activation/wake/usefulaction remain",
+    "Current authoritative assignment/stableID and twooriginal UNKNOWNsendoutcomes need supportedownerreceipt; historicaltooloutput is not authority"
+  ]
+}
