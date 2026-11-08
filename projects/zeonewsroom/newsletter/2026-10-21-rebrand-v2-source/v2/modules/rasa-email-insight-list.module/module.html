@@ -1,0 +1,15 @@
+{# RASA EMAIL INSIGHT LIST: mono index, serif h3 22/28, ink text, dark-pink underlined links, taupe-300 dividers. #}
+{% for item in module['items'] %}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+  <tr><td class="gutter" style="padding:0 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;border-top:1px solid #C8C0B6;">
+    <tr>
+      <td width="44" valign="top" style="width:44px;padding:20px 0;font-family:'STK Bureau Sans Mono','Courier New',Courier,monospace;font-size:12px;line-height:28px;color:#524A43;">{{ '0' if loop.index < 10 else '' }}{{ loop.index }}</td>
+      <td valign="top" style="padding:20px 0;">
+        <h3 class="h3" style="margin:0 0 8px 0;font-family:'STK Bureau Serif',Georgia,'Times New Roman',serif;font-size:22px;line-height:28px;font-weight:400;color:#181210;">{{ item['headline'] }}</h3>
+        <div class="rt" style="font-family:'STK Bureau Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#181210;">{{ item['body_copy'] }}</div>
+        {% if item['link_label'] %}{% set lhref = (item['link_url']['url']['href'] if item['link_url'] and item['link_url']['url'] else (item['link_url']['href'] if item['link_url'] else '')) %}{% if lhref %}<div style="padding-top:12px;font-family:'STK Bureau Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;"><a href="{{ lhref }}" style="color:#AA1E54;font-weight:bold;text-decoration:underline;">{{ item['link_label'] }}</a><span style="color:#AA1E54;">&nbsp;&rarr;</span></div>{% endif %}{% endif %}
+      </td>
+    </tr>
+  </table></td></tr>
+</table>
+{% endfor %}
