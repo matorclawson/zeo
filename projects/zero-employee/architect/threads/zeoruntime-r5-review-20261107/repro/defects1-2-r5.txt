@@ -1,0 +1,52 @@
+# R5 61eeb2d0, defects 1 and 2 against the new head, darwin/arm64, non-root
+$ zeo seat users help
+zeo seat users <validate|plan|export|storage|verify> [flags]
+Read-only inspection. Administrative and guest commands require the separately qualified zeo-seat-access helper.
+exit 0
+$ zeo seat users qualify-native-mutations --draft /x --sha256 0000000000000000000000000000000000000000000000000000000000000000
+seat.read_only_surface: use the separately qualified zeo-seat-access helper for this operation
+zeo: seat users refused (exit 20)
+exit 20
+$ zeo seat users qualification-probe --target /Volumes/ZeoQual-x/own/probe --uid 69001 --action write
+seat.read_only_surface: use the separately qualified zeo-seat-access helper for this operation
+zeo: seat users refused (exit 20)
+exit 20
+$ zeo seat users install --draft /x --sha256 00
+seat.read_only_surface: use the separately qualified zeo-seat-access helper for this operation
+zeo: seat users refused (exit 20)
+exit 20
+$ zeo seat users apply --seat x
+seat.read_only_surface: use the separately qualified zeo-seat-access helper for this operation
+zeo: seat users refused (exit 20)
+exit 20
+$ zeo seat users cutover
+seat.read_only_surface: use the separately qualified zeo-seat-access helper for this operation
+zeo: seat users refused (exit 20)
+exit 20
+$ zeo seat users observe
+seat.read_only_surface: use the separately qualified zeo-seat-access helper for this operation
+zeo: seat users refused (exit 20)
+exit 20
+$ zeo seat users guest-run --seat x --generation 1
+seat.read_only_surface: use the separately qualified zeo-seat-access helper for this operation
+zeo: seat users refused (exit 20)
+exit 20
+$ zeo seat users wake --seat x
+seat.read_only_surface: use the separately qualified zeo-seat-access helper for this operation
+zeo: seat users refused (exit 20)
+exit 20
+$ zeo seat users control
+seat.read_only_surface: use the separately qualified zeo-seat-access helper for this operation
+zeo: seat users refused (exit 20)
+exit 20
+$ zeo seat users clear-stop
+seat.read_only_surface: use the separately qualified zeo-seat-access helper for this operation
+zeo: seat users refused (exit 20)
+exit 20
+$ zeo seat users validate --draft /nonexistent --sha256 0000000000000000000000000000000000000000000000000000000000000000
+open /nonexistent: no such file or directory
+zeo: seat users refused (exit 20)
+exit 20
+$ zeo-seat-access qualification-probe --target /Volumes/ZeoQual-x/own/probe --uid 69001 --action write
+seat.access_refused
+exit 20 (helper knows the verb; refuses as non-root)

@@ -1,0 +1,63 @@
+package seataccess
+
+import (
+	"context"
+	"os"
+
+	"fmt"
+	"github.com/zeroemployeeorg/zero-employee/internal/authorityjson"
+	"os/exec"
+	"strings"
+	"testing"
+)
+
+// sshReadOnly runs only directory and host reads on the remote host. Anything
+// else fails the test, so the audit cannot cause an effect there.
+func sshReadOnly(t *testing.T, host string) func(context.Context, string, ...string) ([]byte, error) {
+	return func(ctx context.Context, path string, a ...string) ([]byte, error) {
+		ok := false
+		switch path {
+		case "/usr/bin/dscl":
+			ok = len(a) >= 3 && a[0] == "." && (a[1] == "-list" || a[1] == "-read")
+		case "/usr/sbin/scutil":
+			ok = len(a) == 2 && a[0] == "--get" && a[1] == "LocalHostName"
+		case "/usr/sbin/system_profiler":
+			ok = len(a) == 2 && a[0] == "SPHardwareDataType" && a[1] == "-json"
+		}
+		if !ok {
+			t.Fatalf("refused non-read command over ssh: %s %v", path, a)
+		}
+		q := []string{path}
+		for _, x := range a {
+			q = append(q, "'"+strings.ReplaceAll(x, "'", "'\\''")+"'")
+		}
+		c := exec.CommandContext(ctx, "/usr/bin/ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", host, strings.Join(q, " "))
+		b, e := c.Output()
+		if e != nil {
+			return nil, fmt.Errorf("seat.native_command_failed: %s", path)
+		}
+		return b, nil
+	}
+}
+
+// R7: the supported draft audit over a read-only ssh proxy (no owner bypass needed).
+func TestZZR7DraftAuditRemote(t *testing.T) {
+	host, p, sha := os.Getenv("ZZ_SSH_HOST"), os.Getenv("ZZ_CATALOG"), os.Getenv("ZZ_SHA")
+	if host == "" || p == "" {
+		t.Skip("no remote")
+	}
+	b, e := reviewedBytes(p, sha)
+	if e != nil {
+		t.Fatal(e)
+	}
+	var cat IdentityCatalog
+	if e = authorityjson.Decode(b, &cat); e != nil {
+		t.Fatal(e)
+	}
+	c := Controller{Root: "/nonexistent-zz-r7", Native: Native{Command: sshReadOnly(t, host)}}
+	r, e := c.AuditDraft(context.Background(), os.Getenv("ZZ_HOST_UUID"), cat)
+	t.Logf("remote draft audit %s: status=%s differences=%d %v err=%v", host, r.Status, len(r.Differences), r.Differences, e)
+	if e != nil || r.Status != "OK" {
+		t.Fatal("not OK")
+	}
+}

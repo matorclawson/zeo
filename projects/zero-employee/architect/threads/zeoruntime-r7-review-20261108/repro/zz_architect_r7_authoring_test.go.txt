@@ -1,0 +1,56 @@
+package authoring
+
+// Architect R7 reproductions (scratch only, 2026-11-08).
+import (
+	"os"
+	"os/exec"
+	"path/filepath"
+	"testing"
+
+	"github.com/zeroemployeeorg/zero-employee/internal/corpus"
+)
+
+// Defect 13: doctor with a root-relative path (how people call it) grades the
+// candidate against its own on-disk copy and reports n-collision.
+func TestZZR7DoctorRelativePathSelfCollision(t *testing.T) {
+	root := fixture(t)
+	created, e := CreateSOW(root, testSpec())
+	if e != nil {
+		t.Fatal(e)
+	}
+	abs := filepath.Join(root, created.Path)
+	rel, _ := filepath.Rel(root, abs)
+	da, _ := doctorCommand(root, commandFlags{Positionals: []string{abs}, Switches: map[string]bool{}})
+	wd, _ := os.Getwd()
+	os.Chdir(root)
+	defer os.Chdir(wd)
+	dr, _ := doctorCommand(root, commandFlags{Positionals: []string{rel}, Switches: map[string]bool{}})
+	ra, rr := da.([]corpus.Report)[0], dr.([]corpus.Report)[0]
+	t.Logf("absolute: %s %v", ra.Status, ra.Findings)
+	t.Logf("relative: %s %v", rr.Status, rr.Findings)
+	raw, _ := os.ReadFile(abs)
+	vc := corpus.ValidateCandidate(rel, raw, corpus.Options{Root: root, CurrentRev: 17, CommitMode: true})
+	t.Logf("ValidateCandidate(relative path, absolute root): %s %v", vc.Status, vc.Findings)
+	if ra.Status != rr.Status {
+		t.Errorf("defect 13: doctor verdict depends on path form: absolute %s, relative %s", ra.Status, rr.Status)
+	}
+}
+
+// Offline: allocation refuses when the remote cannot be fetched.
+func TestZZR7AllocationOffline(t *testing.T) {
+	root := t.TempDir()
+	run := func(args ...string) {
+		c := exec.Command("git", args...)
+		c.Env = append(os.Environ(), "GIT_AUTHOR_NAME=f", "GIT_AUTHOR_EMAIL=f@example.invalid", "GIT_COMMITTER_NAME=f", "GIT_COMMITTER_EMAIL=f@example.invalid")
+		if out, e := c.CombinedOutput(); e != nil {
+			t.Fatalf("%v %s", e, out)
+		}
+	}
+	remote := filepath.Join(root, "remote.git")
+	a := filepath.Join(root, "a")
+	run("init", "--bare", remote)
+	run("clone", remote, a)
+	os.RemoveAll(remote)
+	n, e := AllocateN(a, "s")
+	t.Logf("remote unreachable: n=%d err=%v", n, e)
+}

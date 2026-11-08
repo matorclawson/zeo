@@ -1,0 +1,15 @@
+init rc=0
+== scaffold without --requested-by
+zeo scaffold: requested_by is required; supply --requested-by or ZEO_REQUESTED_BY
+zeo: authoring command exited 1
+rc=0 tree unchanged: yes
+== scaffold with it
+}
+rc=0
+== mint sow without requester
+Usage: zeo mint [arguments] [--json]
+Author governance values with sow new|set|add|remove|draft|from-intake; capture intake new|open|edit|doctor|context|mission|propose|promote.
+== mint sow, by code (internal/authoring/mint.go:176-194 at fe5400d3)
+BuildFrontmatter (line 183, refuses an empty requested_by at sow.go:318) runs before PublishSOW (line 189), inside withLock and after AllocateN.
+So a missing requester is refused before any SOW file is written. The stub's status is HELD, and it has no done_when or acceptance strings (R7: DRAFT, "REPLACE" filler, requested_by "unknown - mint stub").
+Not run live: AllocateN requires a successful remote fetch, and this scratch corpus has no remote.

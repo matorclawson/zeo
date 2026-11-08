@@ -1,0 +1,173 @@
+package seataccess
+
+// Architect R6 reproductions (scratch only, 2026-11-07). Not part of the candidate.
+import (
+	"context"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/zeroemployeeorg/zero-employee/internal/authorityjson"
+)
+
+// Defect 6: a fake that answers like real macOS dscl. An absent key gives rc 0,
+// empty stdout. The full record read shows a GeneratedUID and no such key.
+func TestZZDefect6AbsentKeyCompletesAttribute(t *testing.T) {
+	creates := 0
+	n := Native{Command: func(_ context.Context, path string, a ...string) ([]byte, error) {
+		switch {
+		case path == "/usr/bin/dscl" && len(a) == 4 && a[1] == "-read":
+			return []byte{}, nil
+		case path == "/usr/bin/dscl" && len(a) == 3 && a[1] == "-read":
+			return []byte("AppleMetaNodeLocation: /Local/Default\nGeneratedUID: B7F135FF-3644-4402-A6B0-F552E236A8B8\nRecordName: _zs_qual_69001\nRecordType: dsRecTypeStandard:Groups\n"), nil
+		case path == "/usr/bin/dscl" && len(a) >= 2 && a[1] == "-create":
+			creates++
+			return nil, nil
+		}
+		t.Fatalf("unexpected %s %v", path, a)
+		return nil, nil
+	}}
+	e := exactAttribute(context.Background(), n, "/Groups/_zs_qual_69001", "PrimaryGroupID", "69001")
+	t.Logf("absent key on a fresh record: err=%v creates=%d", e, creates)
+	if e != nil || creates != 1 {
+		t.Fatalf("defect 6 still present: err=%v creates=%d", e, creates)
+	}
+}
+
+// Defect 7: only the group exists (user creation failed). Cleanup must remove
+// the group by GUID without a full Account() match. Directory state is a fake.
+func TestZZDefect7GroupOnlyCleanup(t *testing.T) {
+	if os.Getenv("ZZ_SCRATCH_SKIP_OWNER") != "1" {
+		t.Skip("needs the scratch-only owner bypass")
+	}
+	root := t.TempDir()
+	ug, gg := "13DEBB5A-F63E-4670-9EEC-2D7F1235D4AA", "B7F135FF-3644-4402-A6B0-F552E236A8B8"
+	host := "D472ECF5-C8EC-50C9-B503-678EBC5DD8DE"
+	cat := IdentityCatalog{Schema: "zeo.org-identities/v1", Revision: 1, Organization: "zeroemployeeorg", Hosts: []IdentityHost{{"Mac-mini", host}},
+		Records: []IdentityRecord{
+			{"Users", host, "_zs_qual_69001", 69001, ug, "test", "p", "o", "c", "s", "r", false},
+			{"Groups", host, "_zs_qual_69001", 69001, gg, "test", "p", "o", "c", "s", "r", false},
+		}}
+	if e := cat.Validate(); e != nil {
+		t.Fatal(e)
+	}
+	os.WriteFile(filepath.Join(root, "org-identities.json"), jsonBytes(cat), 0644)
+	os.WriteFile(filepath.Join(root, "users.json"), jsonBytes(UserRegistry{Schema: "zeo.user-registry/v1", Revision: 3, Rows: []UserRow{{gg, "creating", "op"}, {ug, "creating", "op"}}, Removed: []string{}}), 0644)
+	groups := map[string]string{"staff": "ABCDEFAB-CDEF-ABCD-EFAB-CDEF00000014", "_zs_qual_69001": gg}
+	users := map[string]string{"rodbot": "2630F673-CFC2-4267-A4C8-DE04919FDD43"}
+	var log []string
+	n := Native{Command: func(_ context.Context, path string, a ...string) ([]byte, error) {
+		log = append(log, path+" "+strings.Join(a, " "))
+		ns := users
+		if len(a) > 2 && strings.HasPrefix(a[2], "/Groups") {
+			ns = groups
+		}
+		switch {
+		case path == "/bin/ps":
+			return []byte("0\n501\n"), nil
+		case a[1] == "-list":
+			var b strings.Builder
+			for k := range ns {
+				b.WriteString(k + "\n")
+			}
+			return []byte(b.String()), nil
+		case a[1] == "-read":
+			name := strings.TrimPrefix(strings.TrimPrefix(a[2], "/Users/"), "/Groups/")
+			g, ok := ns[name]
+			if !ok {
+				return nil, os.ErrNotExist // real dscl: rc 56 eDSRecordNotFound
+			}
+			return []byte("GeneratedUID: " + g + "\n"), nil
+		case a[1] == "-delete":
+			name := strings.TrimPrefix(strings.TrimPrefix(a[2], "/Users/"), "/Groups/")
+			delete(ns, name)
+			return nil, nil
+		}
+		t.Fatalf("unexpected %s %v", path, a)
+		return nil, nil
+	}}
+	c := Controller{Root: root, Native: n}
+	s := Seat{Account: "_zs_qual_69001", UID: 69001, GID: 69001, UserGUID: ug, GroupGUID: gg}
+	e := c.removeRegistered(context.Background(), cat, s, nil)
+	v, _ := c.userRegistry(cat)
+	t.Logf("group-only cleanup: err=%v group-left=%v rows=%v removed=%v", e, groups["_zs_qual_69001"] != "", v.Rows, v.Removed)
+	for _, l := range log {
+		if strings.Contains(l, "-delete") {
+			t.Log("effect:", l)
+		}
+	}
+	if e != nil || groups["_zs_qual_69001"] != "" || len(v.Rows) != 0 || len(v.Removed) != 2 {
+		t.Fatal("defect 7 still present")
+	}
+	if users["rodbot"] == "" || groups["staff"] == "" {
+		t.Fatal("a foreign record was touched")
+	}
+}
+
+// Defect 8: identity state lives in the legacy fence's directory. A host with
+// users.json but no registry.json refuses every legacy launch.
+func TestZZDefect8IdentityStateTripsLegacyFence(t *testing.T) {
+	root := t.TempDir()
+	if e := authorizeLegacyAt(filepath.Join(root, "registry.json"), "zeocouncil", "zeocouncil"); e != nil {
+		t.Fatal("empty dir should allow:", e)
+	}
+	os.WriteFile(filepath.Join(root, "users.json"), []byte("{}"), 0644)
+	e := authorizeLegacyAt(filepath.Join(root, "registry.json"), "zeocouncil", "zeocouncil")
+	t.Logf("after users.json alone, legacy launch of an unregistered seat: %v", e)
+	if e == nil {
+		t.Fatal("defect 8 not reproduced")
+	}
+}
+
+// Catalogue check with the candidate's own decoder and validator.
+func TestZZCatalogValidates(t *testing.T) {
+	p := os.Getenv("ZZ_CATALOG")
+	if p == "" {
+		t.Skip("no catalogue")
+	}
+	b, e := os.ReadFile(p)
+	if e != nil {
+		t.Fatal(e)
+	}
+	var c IdentityCatalog
+	if e = authorityjson.Decode(b, &c); e != nil {
+		t.Fatal("decode:", e)
+	}
+	if e = c.Validate(); e != nil {
+		t.Fatal("validate:", e)
+	}
+	next := map[string]uint32{}
+	for _, k := range []string{"service", "seat", "test"} {
+		next[k], _ = c.nextIdentity(k)
+	}
+	t.Logf("catalogue OK: records=%d seats=%d canonical_sha256=%s next=%v", len(c.Records), len(c.Seats), Digest(jsonBytes(c)), next)
+}
+
+// Audit emulation: the candidate's own AuditUsers against this catalogue with an
+// empty lifecycle registry, on a scratch root. Directory reads are real: local
+// dscl, or the same read-only commands over ssh. Only the root-owner gate on the
+// scratch files is bypassed (scratch patch in files.go).
+func TestZZAuditEmulation(t *testing.T) {
+	p, host := os.Getenv("ZZ_CATALOG"), os.Getenv("ZZ_HOST_UUID")
+	if p == "" || host == "" || os.Getenv("ZZ_SCRATCH_SKIP_OWNER") != "1" {
+		t.Skip("emulation inputs absent")
+	}
+	root := t.TempDir()
+	b, _ := os.ReadFile(p)
+	os.WriteFile(filepath.Join(root, "org-identities.json"), b, 0644)
+	os.WriteFile(filepath.Join(root, "users.json"), jsonBytes(UserRegistry{Schema: "zeo.user-registry/v1", Revision: 1, Rows: []UserRow{}, Removed: []string{}}), 0644)
+	n := Native{}
+	if remote := os.Getenv("ZZ_SSH"); remote != "" {
+		n.Command = sshReadOnly(t, remote)
+	}
+	c := Controller{Root: root, Native: n}
+	a, e := c.AuditUsers(context.Background(), host)
+	if e != nil {
+		t.Fatalf("audit error: %v", e)
+	}
+	t.Logf("AUDIT host=%s status=%s differences=%d", a.Host, a.Status, len(a.Differences))
+	for _, d := range a.Differences {
+		t.Logf("DIFF %s %s %s", d.Kind, d.Name, d.Reason)
+	}
+}

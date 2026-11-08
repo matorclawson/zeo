@@ -1,0 +1,26 @@
+#!/bin/bash
+# ZEORUNTIME-STEPB-CLEANUP-2026-11-07.sh . Architect, 7 Nov 2026. Run as root (sudo) on the Mac mini.
+# Removes the one directory record left by step B run 20261107T210637Z: the group _zs_qual_3335537514,
+# GeneratedUID AF0AD209-1CB0-487E-9BE9-C32F0AA77A3F (intent.json group_guid). It was created, then provisioning
+# stopped at seat.existing_attribute_conflict before a PrimaryGroupID was set; no user record and no image exist.
+# It deletes the record only if every check below holds, and touches nothing else. Evidence folders stay.
+# Ends with exactly one RESULT ZEORUNTIME-STEPB-CLEANUP line.
+set -u
+PATH=/usr/bin:/bin:/usr/sbin:/sbin
+N=_zs_qual_3335537514
+G=AF0AD209-1CB0-487E-9BE9-C32F0AA77A3F
+out() { echo "RESULT ZEORUNTIME-STEPB-CLEANUP $1"; exit 0; }
+[ "$(id -u)" = 0 ] || out "FAIL: not root, nothing changed"
+[ "$(scutil --get LocalHostName 2>/dev/null)" = Mac-mini ] || out "FAIL: not the Mac mini, nothing changed"
+dscl . -read "/Users/$N" >/dev/null 2>&1 && out "FAIL: a user record $N exists, nothing changed; tell the Architect"
+rec="$(dscl . -read "/Groups/$N" 2>/dev/null)"
+[ -n "$rec" ] || out "OK: no group record $N, nothing to do"
+g="$(printf '%s\n' "$rec" | awk -F': ' '$1=="GeneratedUID"{print $2}')"
+[ "$g" = "$G" ] || out "FAIL: GeneratedUID is $g, not the step B one, nothing changed"
+printf '%s\n' "$rec" | grep -q -E '^(PrimaryGroupID|GroupMembership|GroupMembers|NestedGroups):' && out "FAIL: the record has an ID or members, nothing changed; tell the Architect"
+n="$(printf '%s\n' "$rec" | grep -c -v -E '^(dsAttrTypeNative:record_daemon_version|AppleMetaNodeLocation|GeneratedUID|RecordName|RecordType):')"
+[ "$n" = 0 ] || out "FAIL: the record has $n unexpected attribute lines, nothing changed"
+dscl . -delete "/Groups/$N" >/dev/null 2>&1
+dscl . -read "/Groups/$N" >/dev/null 2>&1 && out "FAIL: delete did not take, the record is still there"
+left="$( { dscl . -list /Users; dscl . -list /Groups; } 2>/dev/null | grep -c '^_zs_qual_')"
+out "OK: group $N (GeneratedUID $G) deleted; _zs_qual_ records left: $left"

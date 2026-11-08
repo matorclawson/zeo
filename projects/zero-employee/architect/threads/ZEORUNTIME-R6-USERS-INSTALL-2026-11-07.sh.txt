@@ -1,0 +1,100 @@
+#!/bin/bash
+# ZEORUNTIME-R6-USERS-INSTALL-2026-11-07.sh
+# Created: 2026-11-07 . Status: prepared by the Architect, NOT RUN.
+# Installs the reviewed zeo.org-identities/v1 catalogue, revision 1, on Mac-mini with
+# the zeoruntime R6 helper (council a595ea76, replayed onto canonical 532d43af, same tree e951a1ea).
+# Report: ABSORPTION-zeoruntime-r6-2026-11-07.md.
+#
+# Run as: sudo bash /Volumes/ZeoWorkCS/zeo-evidence/architect/threads/ZEORUNTIME-R6-USERS-INSTALL-2026-11-07.sh
+#
+# Creates only: /private/var/db/zeo-seat-access/ (root 0755) holding org-identities.json,
+# users.json (empty lifecycle registry) and users.lock, plus a staging folder
+# /private/var/db/zeo-r6-users.XXXXXXXX. No account, group, image or seat is created or changed.
+# Refuses if /private/var/db/zeo-seat-access already exists (no unknown prior state).
+# WARNING (defect 8): with that folder present and no registry.json, any zeo build from the
+# council's R4+ line refuses every legacy launch and wake. The zeo installed today does not
+# carry that check. Do not install an R4+ zeo on this Mac while this holds.
+# Ends with exactly one line: RESULT ZEORUNTIME-R6-USERS-INSTALL OK or FAIL <reasons>.
+set -u
+PATH=/usr/bin:/bin:/usr/sbin:/sbin
+export PATH
+
+SRC=/Volumes/ZeoWorkCS/zeo-evidence/architect/threads/zeoruntime-r6-stepb-20261107
+TOOL_SHA=3c6e8fe91682e215bed49ff9fb1274be7aa9392a7d0dc3dc37928281e0d226f0
+CAT_SHA=fea9d8334ec07e766af33a3a577a53774b5ff60a4d595ad57ef03d0c8fdc02bf
+HOST=Mac-mini
+HOST_UUID=D472ECF5-C8EC-50C9-B503-678EBC5DD8DE
+STATE=/private/var/db/zeo-seat-access
+TAG=ZEORUNTIME-R6-USERS-INSTALL
+
+W=""
+REASONS=""
+DONE=0
+reason() { REASONS="${REASONS:+$REASONS;}$1"; }
+sha_of() { /usr/bin/shasum -a 256 "$1" 2>/dev/null | /usr/bin/awk '{print $1}'; }
+copy_out() {
+  [ -n "$W" ] && [ -d "$W/w" ] || return 0
+  out="$SRC/run-users-install-$(/bin/date -u +%Y%m%dT%H%M%SZ)"
+  /bin/mkdir -m 0755 "$out" 2>/dev/null || { echo "R6 evidence-copy: could not create $out"; return 0; }
+  for f in result.txt run.log install.log audit.json audit.err; do
+    [ -f "$W/w/$f" ] && /bin/cp "$W/w/$f" "$out/$f" && /bin/chmod 0644 "$out/$f"
+  done
+  for f in org-identities.json users.json; do
+    [ -f "$STATE/$f" ] && /bin/cp "$STATE/$f" "$out/installed-$f" && /bin/chmod 0644 "$out/installed-$f"
+  done
+  echo "R6 evidence-copy: $out"
+}
+finish() {
+  [ "$DONE" = 1 ] && return
+  DONE=1
+  if [ -z "$REASONS" ]; then line="RESULT $TAG OK work=${W:-none}"; else line="RESULT $TAG FAIL $REASONS work=${W:-none}"; fi
+  if [ -n "$W" ] && [ -d "$W/w" ]; then echo "$line" > "$W/w/result.txt"; copy_out; fi
+  echo "$line"
+}
+trap finish EXIT
+trap 'reason interrupted; exit 20' INT TERM HUP
+abort() { reason "$1"; exit 20; }
+
+# 1. Venue.
+[ "$(/usr/bin/uname -s)" = Darwin ] || abort not-macos
+[ "$(/usr/bin/id -u)" = 0 ] || abort not-root
+[ "$(/usr/sbin/scutil --get LocalHostName 2>/dev/null)" = "$HOST" ] || abort host-not-$HOST
+uuid="$(/usr/sbin/system_profiler SPHardwareDataType 2>/dev/null | /usr/bin/awk -F': ' '/Hardware UUID/{print $2}')"
+[ "$uuid" = "$HOST_UUID" ] || abort hardware-uuid-mismatch
+[ ! -e "$STATE" ] || abort state-root-already-exists
+
+# 2. Inputs before copy.
+[ "$(sha_of "$SRC/zeo-seat-access")" = "$TOOL_SHA" ] || abort hash-mismatch-before-copy:zeo-seat-access
+[ "$(sha_of "$SRC/org-identities-r1.json")" = "$CAT_SHA" ] || abort hash-mismatch-before-copy:org-identities-r1.json
+
+# 3. New root-owned staging folder; copy; check after copy.
+W="$(/usr/bin/mktemp -d /private/var/db/zeo-r6-users.XXXXXXXX)" || { W=""; abort mktemp-failed; }
+/usr/sbin/chown root:wheel "$W" && /bin/chmod 0755 "$W" || abort work-folder-perms
+/bin/mkdir -m 0700 "$W/w" || abort work-subfolder
+exec > >(/usr/bin/tee -a "$W/w/run.log") 2>&1
+echo "R6 work folder: $W"
+/usr/bin/install -o root -g wheel -m 0555 "$SRC/zeo-seat-access" "$W/zeo-seat-access" || abort copy-zeo-seat-access
+/usr/bin/install -o root -g wheel -m 0400 "$SRC/org-identities-r1.json" "$W/w/org-identities-r1.json" || abort copy-catalogue
+[ "$(sha_of "$W/zeo-seat-access")" = "$TOOL_SHA" ] || abort hash-mismatch-after-copy:zeo-seat-access
+[ "$(sha_of "$W/w/org-identities-r1.json")" = "$CAT_SHA" ] || abort hash-mismatch-after-copy:org-identities-r1.json
+
+# 4. Install (revision 1, no previous digest).
+cd "$W" || abort cd-work
+"$W/zeo-seat-access" users-install --draft "$W/w/org-identities-r1.json" --sha256 "$CAT_SHA" > "$W/w/install.log" 2>&1
+ix=$?
+/bin/cat "$W/w/install.log"
+[ "$ix" = 0 ] || reason users-install-exit-$ix
+echo "R6 installed files:"
+/bin/ls -le "$STATE" 2>&1 | /usr/bin/awk '{print "R6   " $0}'
+[ "$(sha_of "$STATE/org-identities.json")" = "$CAT_SHA" ] || reason installed-catalogue-differs-from-reviewed
+
+# 5. Read-only audit of this host against the installed catalogue.
+"$W/zeo-seat-access" audit --host-uuid "$HOST_UUID" > "$W/w/audit.json" 2> "$W/w/audit.err"
+ax=$?
+/bin/cat "$W/w/audit.err"
+/bin/cat "$W/w/audit.json"
+[ "$ax" = 0 ] || reason audit-exit-$ax
+/usr/bin/grep -qx 'RESULT USER-REGISTRY OK' "$W/w/audit.err" || reason audit-not-ok
+
+[ -z "$REASONS" ] && exit 0
+exit 20

@@ -1,0 +1,28 @@
+package seataccess
+
+// Defect 6 reproduction (Architect, 2026-11-07). The fake behaves like real
+// macOS 26.6.2 dscl: "-read <path> <absent key>" exits 0, prints nothing on
+// stdout and "No such key: <key>" on stderr (stderr is not captured for dscl).
+import (
+	"context"
+	"testing"
+)
+
+func TestZZDefect6AbsentKeyReadsAsConflict(t *testing.T) {
+	writes := 0
+	n := Native{Command: func(_ context.Context, path string, a ...string) ([]byte, error) {
+		if path == "/usr/bin/dscl" && len(a) == 4 && a[1] == "-read" {
+			return []byte{}, nil // real dscl: rc 0, empty stdout for an absent key
+		}
+		if path == "/usr/bin/dscl" && len(a) >= 2 && a[1] == "-create" {
+			writes++
+			return nil, nil
+		}
+		return []byte("GeneratedUID: AF0AD209-1CB0-487E-9BE9-C32F0AA77A3F\nRecordName: _zs_qual_x\n"), nil
+	}}
+	e := exactAttribute(context.Background(), n, "/Groups/_zs_qual_x", "PrimaryGroupID", "69001")
+	t.Logf("exactAttribute on a fresh record with an absent key: err=%v writes=%d", e, writes)
+	if e == nil || e.Error() != "seat.existing_attribute_conflict" {
+		t.Fatalf("defect 6 not reproduced: %v", e)
+	}
+}

@@ -1,0 +1,66 @@
+#!/bin/bash
+# ZEORUNTIME-R6-FINAL-AUDIT-2026-11-07.sh
+# Created: 2026-11-07 . Status: prepared by the Architect, NOT RUN.
+# Read-only. Runs the R6 helper's audit on Mac-mini against the installed catalogue, and the
+# Architect's USER-REGISTRY-CHECK-v1.sh on both hosts. Needs no root: the installed catalogue
+# files are root-owned 0644, which is what the helper requires to read them.
+#
+# Run as: bash /Volumes/ZeoWorkCS/zeo-evidence/architect/threads/ZEORUNTIME-R6-FINAL-AUDIT-2026-11-07.sh
+# Ends with exactly one line: RESULT ZEORUNTIME-R6-FINAL-AUDIT OK or FAIL <reasons>.
+set -u
+PATH=/usr/bin:/bin:/usr/sbin:/sbin
+export PATH
+
+SRC=/Volumes/ZeoWorkCS/zeo-evidence/architect/threads/zeoruntime-r6-stepb-20261107
+CHECK=/Volumes/ZeoWorkCS/zeo-evidence/architect/threads/USER-REGISTRY-CHECK-v1.sh
+TOOL_SHA=3c6e8fe91682e215bed49ff9fb1274be7aa9392a7d0dc3dc37928281e0d226f0
+CAT_SHA=fea9d8334ec07e766af33a3a577a53774b5ff60a4d595ad57ef03d0c8fdc02bf
+HOST=Mac-mini
+HOST_UUID=D472ECF5-C8EC-50C9-B503-678EBC5DD8DE
+ENG=100.125.183.112
+STATE=/private/var/db/zeo-seat-access
+TAG=ZEORUNTIME-R6-FINAL-AUDIT
+
+T=""
+REASONS=""
+DONE=0
+reason() { REASONS="${REASONS:+$REASONS;}$1"; }
+sha_of() { /usr/bin/shasum -a 256 "$1" 2>/dev/null | /usr/bin/awk '{print $1}'; }
+finish() {
+  [ "$DONE" = 1 ] && return
+  DONE=1
+  [ -n "$T" ] && /bin/rm -f "$T/zeo-seat-access" && /bin/rmdir "$T" 2>/dev/null
+  if [ -z "$REASONS" ]; then echo "RESULT $TAG OK"; else echo "RESULT $TAG FAIL $REASONS"; fi
+}
+trap finish EXIT
+trap 'reason interrupted; exit 20' INT TERM HUP
+abort() { reason "$1"; exit 20; }
+
+[ "$(/usr/bin/uname -s)" = Darwin ] || abort not-macos
+[ "$(/usr/sbin/scutil --get LocalHostName 2>/dev/null)" = "$HOST" ] || abort host-not-$HOST
+[ "$(sha_of "$STATE/org-identities.json")" = "$CAT_SHA" ] || abort installed-catalogue-not-reviewed-revision-1
+[ "$(sha_of "$SRC/zeo-seat-access")" = "$TOOL_SHA" ] || abort hash-mismatch:zeo-seat-access
+# Private copy so the hash checked is the binary that runs.
+T="$(/usr/bin/mktemp -d "${HOME:-/tmp}/zeo-r6-audit.XXXXXXXX")" || { T=""; abort mktemp-failed; }
+/bin/chmod 0700 "$T"
+/bin/cp "$SRC/zeo-seat-access" "$T/zeo-seat-access" && /bin/chmod 0500 "$T/zeo-seat-access" || abort copy-failed
+[ "$(sha_of "$T/zeo-seat-access")" = "$TOOL_SHA" ] || abort hash-mismatch-after-copy:zeo-seat-access
+
+echo "== R6 helper audit, $HOST"
+"$T/zeo-seat-access" audit --host-uuid "$HOST_UUID" 2> "$T/audit.err"
+ax=$?
+/bin/cat "$T/audit.err"
+[ "$ax" = 0 ] || reason helper-audit-exit-$ax
+/usr/bin/grep -qx 'RESULT USER-REGISTRY OK' "$T/audit.err" || reason helper-audit-not-ok
+/bin/rm -f "$T/audit.err"
+
+echo "== USER-REGISTRY-CHECK-v1, $HOST"
+/bin/bash "$CHECK" > "$T/mac.txt" 2>&1; /bin/cat "$T/mac.txt"
+/usr/bin/grep -q '^RESULT USER-REGISTRY OK' "$T/mac.txt" || reason registry-check-mac-not-ok
+echo "== USER-REGISTRY-CHECK-v1, ENG-UK"
+/bin/bash "$CHECK" --remote "$ENG" > "$T/eng.txt" 2>&1; /bin/cat "$T/eng.txt"
+/usr/bin/grep -q '^RESULT USER-REGISTRY OK' "$T/eng.txt" || reason registry-check-eng-not-ok
+/bin/rm -f "$T/mac.txt" "$T/eng.txt"
+
+[ -z "$REASONS" ] && exit 0
+exit 20

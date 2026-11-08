@@ -1,0 +1,14 @@
+== phase 1 on R7 26a08806
+    zz_migrate_v1_test.go:58: R7 v1 events=5 operations=5
+--- PASS: TestZZMigratePhase1R7 (0.01s)
+ok  	github.com/zeroemployeeorg/zero-employee/internal/workregistry	0.312s
+copied; original untouched below
+== phase 2 on R8 against the copy
+    zz_migrate_v1_test.go:77: after migration: v2 events=5 operations=5 (before v1 5 5)
+    zz_migrate_v1_test.go:92: after replays and one new op: events=6 operations=6
+    zz_migrate_v1_test.go:100: "UPDATE events SET data=data" refused: constraint failed: work.append_only (1811)
+    zz_migrate_v1_test.go:100: "DELETE FROM events" refused: constraint failed: work.append_only (1811)
+    zz_migrate_v1_test.go:100: "UPDATE operations SET result=result" refused: constraint failed: work.append_only (1811)
+    zz_migrate_v1_test.go:100: "DELETE FROM operations" refused: constraint failed: work.append_only (1811)
+--- PASS: TestZZMigratePhase2R8 (0.01s)
+ok  	github.com/zeroemployeeorg/zero-employee/internal/workregistry	0.312s

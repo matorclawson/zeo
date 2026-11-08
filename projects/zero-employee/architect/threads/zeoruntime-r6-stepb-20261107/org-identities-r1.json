@@ -1,0 +1,832 @@
+{
+  "schema": "zeo.org-identities/v1",
+  "revision": 1,
+  "organization": "zeroemployeeorg",
+  "hosts": [
+    {
+      "name": "Mac-mini",
+      "uuid": "D472ECF5-C8EC-50C9-B503-678EBC5DD8DE"
+    },
+    {
+      "name": "ENG-UK-0006",
+      "uuid": "164D783C-F886-52B5-BCD7-4E8F08864C8C"
+    }
+  ],
+  "records": [
+    {
+      "kind": "Users",
+      "host_uuid": "D472ECF5-C8EC-50C9-B503-678EBC5DD8DE",
+      "name": "rodbot",
+      "id": 501,
+      "guid": "2630F673-CFC2-4267-A4C8-DE04919FDD43",
+      "class": "existing",
+      "purpose": "agent working account: the Architect and the seats run here",
+      "owner": "operator",
+      "created_by": "operator",
+      "since": "2026-02-13",
+      "remove_when": "never",
+      "protected": false
+    },
+    {
+      "kind": "Users",
+      "host_uuid": "D472ECF5-C8EC-50C9-B503-678EBC5DD8DE",
+      "name": "rodadmin",
+      "id": 502,
+      "guid": "8F084885-633D-4CBB-8B36-BDAF574E1971",
+      "class": "existing",
+      "purpose": "the only admin account; sudo for operator lines",
+      "owner": "operator",
+      "created_by": "operator",
+      "since": "2026-09-26",
+      "remove_when": "never",
+      "protected": false
+    },
+    {
+      "kind": "Users",
+      "host_uuid": "D472ECF5-C8EC-50C9-B503-678EBC5DD8DE",
+      "name": "zeo-gateway",
+      "id": 450,
+      "guid": "B053F0F7-0C3C-4227-B5B1-64FF6CDA2D31",
+      "class": "existing",
+      "purpose": "Zeo gateway service",
+      "owner": "zeoruntime",
+      "created_by": "zeo-rt",
+      "since": "2026-09-25",
+      "remove_when": "review: shell is /bin/sh, should be /usr/bin/false",
+      "protected": false
+    },
+    {
+      "kind": "Users",
+      "host_uuid": "D472ECF5-C8EC-50C9-B503-678EBC5DD8DE",
+      "name": "zeo-runtime",
+      "id": 451,
+      "guid": "443DD262-5E5A-43A3-BE2B-F670E109B3B9",
+      "class": "existing",
+      "purpose": "zeoruntime daemon",
+      "owner": "zeoruntime",
+      "created_by": "zeo-rt",
+      "since": "2026-09-26",
+      "remove_when": "never",
+      "protected": false
+    },
+    {
+      "kind": "Users",
+      "host_uuid": "D472ECF5-C8EC-50C9-B503-678EBC5DD8DE",
+      "name": "_zs-zeomerger",
+      "id": 452,
+      "guid": "2977371B-E2DF-418E-A3C6-A2B72053D426",
+      "class": "existing",
+      "purpose": "zeomerger service user, runs the merger LaunchDaemon",
+      "owner": "zeoruntime",
+      "created_by": "zeoruntime separation phase 1",
+      "since": "2026-10-12",
+      "remove_when": "never",
+      "protected": false
+    },
+    {
+      "kind": "Users",
+      "host_uuid": "D472ECF5-C8EC-50C9-B503-678EBC5DD8DE",
+      "name": "_zs-zeocouncil",
+      "id": 453,
+      "guid": "9F7028B0-655C-490C-9A8B-2C4DCA943D93",
+      "class": "existing",
+      "purpose": "zeocouncil service user",
+      "owner": "zeoruntime",
+      "created_by": "zeoruntime separation phase 1",
+      "since": "2026-10-12",
+      "remove_when": "never",
+      "protected": false
+    },
+    {
+      "kind": "Users",
+      "host_uuid": "D472ECF5-C8EC-50C9-B503-678EBC5DD8DE",
+      "name": "_zs-zeorecorder",
+      "id": 454,
+      "guid": "0C18A720-BA0C-4D0D-9A8E-FFB850461B05",
+      "class": "existing",
+      "purpose": "zeorecorder service user",
+      "owner": "zeoruntime",
+      "created_by": "zeoruntime separation phase 1",
+      "since": "2026-10-12",
+      "remove_when": "never",
+      "protected": false
+    },
+    {
+      "kind": "Groups",
+      "host_uuid": "D472ECF5-C8EC-50C9-B503-678EBC5DD8DE",
+      "name": "zeo-gateway",
+      "id": 450,
+      "guid": "45DF80CC-A829-44C9-98C8-C41CC3E13EE2",
+      "class": "existing",
+      "purpose": "group of zeo-gateway",
+      "owner": "zeoruntime",
+      "created_by": "zeo-rt",
+      "since": "2026-09-25",
+      "remove_when": "with its user",
+      "protected": false
+    },
+    {
+      "kind": "Groups",
+      "host_uuid": "D472ECF5-C8EC-50C9-B503-678EBC5DD8DE",
+      "name": "zeo-runtime",
+      "id": 451,
+      "guid": "8C9FD9A8-ECB0-43C4-BA74-B2D5A9CC0DD2",
+      "class": "existing",
+      "purpose": "group of zeo-runtime",
+      "owner": "zeoruntime",
+      "created_by": "zeo-rt",
+      "since": "2026-09-26",
+      "remove_when": "with its user",
+      "protected": false
+    },
+    {
+      "kind": "Groups",
+      "host_uuid": "D472ECF5-C8EC-50C9-B503-678EBC5DD8DE",
+      "name": "zeo-seats",
+      "id": 452,
+      "guid": "8D16077A-65CC-4D7F-A9F4-2449527248AC",
+      "class": "existing",
+      "purpose": "seat access group, member rodbot",
+      "owner": "zeoruntime",
+      "created_by": "zeo-rt",
+      "since": "unknown: not recorded at creation",
+      "remove_when": "review with the separation",
+      "protected": false
+    },
+    {
+      "kind": "Users",
+      "host_uuid": "164D783C-F886-52B5-BCD7-4E8F08864C8C",
+      "name": "riverar",
+      "id": 502,
+      "guid": "834AC70C-9D55-437C-BF32-08AAEA9AFBF5",
+      "class": "existing",
+      "purpose": "operator admin account",
+      "owner": "operator",
+      "created_by": "operator",
+      "since": "2025-11-03",
+      "remove_when": "never",
+      "protected": false
+    },
+    {
+      "kind": "Users",
+      "host_uuid": "164D783C-F886-52B5-BCD7-4E8F08864C8C",
+      "name": "rodbot",
+      "id": 503,
+      "guid": "7B19158C-BEBA-43C8-8B51-A20421B40F34",
+      "class": "existing",
+      "purpose": "agent working account",
+      "owner": "operator",
+      "created_by": "operator",
+      "since": "2026-09-23",
+      "remove_when": "never",
+      "protected": false
+    },
+    {
+      "kind": "Users",
+      "host_uuid": "164D783C-F886-52B5-BCD7-4E8F08864C8C",
+      "name": "zeobuild",
+      "id": 504,
+      "guid": "0FE0233C-960D-4860-B56A-88A46D73800C",
+      "class": "existing",
+      "purpose": "zeoapp builds",
+      "owner": "zeoruntime",
+      "created_by": "zeo-rt",
+      "since": "2026-09-25",
+      "remove_when": "review with the separation",
+      "protected": false
+    },
+    {
+      "kind": "Users",
+      "host_uuid": "164D783C-F886-52B5-BCD7-4E8F08864C8C",
+      "name": "zeodev",
+      "id": 505,
+      "guid": "EFB7F581-7F2E-4408-9928-CA78E1AC338E",
+      "class": "existing",
+      "purpose": "development streams",
+      "owner": "zeoruntime",
+      "created_by": "zeo-rt",
+      "since": "2026-09-26",
+      "remove_when": "review with the separation",
+      "protected": false
+    },
+    {
+      "kind": "Users",
+      "host_uuid": "164D783C-F886-52B5-BCD7-4E8F08864C8C",
+      "name": "zeo-ci",
+      "id": 460,
+      "guid": "FD737B61-810E-4D0B-9B7C-B9A18276181A",
+      "class": "existing",
+      "purpose": "CI runner",
+      "owner": "zeoarchitect zeoci",
+      "created_by": "zeo-rt",
+      "since": "2026-10-03",
+      "remove_when": "never",
+      "protected": false
+    },
+    {
+      "kind": "Users",
+      "host_uuid": "164D783C-F886-52B5-BCD7-4E8F08864C8C",
+      "name": "_pomar",
+      "id": 410,
+      "guid": "B294CAFB-DE33-47D1-9850-4915D39E529B",
+      "class": "existing",
+      "purpose": "Pomar daemon",
+      "owner": "pomar",
+      "created_by": "pomar",
+      "since": "2026-09-26",
+      "remove_when": "never",
+      "protected": false
+    },
+    {
+      "kind": "Users",
+      "host_uuid": "164D783C-F886-52B5-BCD7-4E8F08864C8C",
+      "name": "_pomarfeed",
+      "id": 530,
+      "guid": "B9C1A18E-522B-4525-B39A-13901D40A9BE",
+      "class": "existing",
+      "purpose": "Pomar feed",
+      "owner": "pomar",
+      "created_by": "pomar",
+      "since": "2026-09-24",
+      "remove_when": "never",
+      "protected": false
+    },
+    {
+      "kind": "Users",
+      "host_uuid": "164D783C-F886-52B5-BCD7-4E8F08864C8C",
+      "name": "_profrodci",
+      "id": 65020,
+      "guid": "4B799CF4-07A6-4B1E-B331-C12C224AA328",
+      "class": "existing",
+      "purpose": "ProfRod Pomar CI caller",
+      "owner": "profrod-site",
+      "created_by": "pomar",
+      "since": "2026-10-07",
+      "remove_when": "never",
+      "protected": false
+    },
+    {
+      "kind": "Users",
+      "host_uuid": "164D783C-F886-52B5-BCD7-4E8F08864C8C",
+      "name": "zeo-rt-op-dev",
+      "id": 65010,
+      "guid": "C6D8FDA8-2524-423E-9259-7F869F93BF72",
+      "class": "existing",
+      "purpose": "dedicated development gateway, operator side",
+      "owner": "zeoruntime",
+      "created_by": "zeo-rt",
+      "since": "2026-10-07",
+      "remove_when": "review: shell is /bin/sh",
+      "protected": false
+    },
+    {
+      "kind": "Users",
+      "host_uuid": "164D783C-F886-52B5-BCD7-4E8F08864C8C",
+      "name": "zeo-rt-msg-dev",
+      "id": 65011,
+      "guid": "2A6D060C-CB82-4377-9949-7E5AAA631A0D",
+      "class": "existing",
+      "purpose": "dedicated development gateway, messenger side",
+      "owner": "zeoruntime",
+      "created_by": "zeo-rt",
+      "since": "2026-10-07",
+      "remove_when": "review: shell is /bin/sh",
+      "protected": false
+    },
+    {
+      "kind": "Users",
+      "host_uuid": "164D783C-F886-52B5-BCD7-4E8F08864C8C",
+      "name": "security",
+      "id": 501,
+      "guid": "E657539A-FF38-40CF-A23E-E8F2B9834714",
+      "class": "existing",
+      "purpose": "the company's admin account (machine provider); not ours, known and ignored",
+      "owner": "the company",
+      "created_by": "the company",
+      "since": "\u0002",
+      "remove_when": "never: keep, operator 7 Nov",
+      "protected": true
+    },
+    {
+      "kind": "Users",
+      "host_uuid": "164D783C-F886-52B5-BCD7-4E8F08864C8C",
+      "name": "securityteam",
+      "id": 401,
+      "guid": "E989BA2B-A2CD-4AE8-8803-D259447959D9",
+      "class": "existing",
+      "purpose": "the company's admin account (machine provider); not ours, known and ignored",
+      "owner": "the company",
+      "created_by": "the company",
+      "since": "\u0002",
+      "remove_when": "never: keep, operator 7 Nov",
+      "protected": true
+    },
+    {
+      "kind": "Users",
+      "host_uuid": "164D783C-F886-52B5-BCD7-4E8F08864C8C",
+      "name": "itsupport",
+      "id": 402,
+      "guid": "5144E46F-C6FA-45AA-B115-C188AB691524",
+      "class": "existing",
+      "purpose": "the company's admin account (machine provider); not ours, known and ignored",
+      "owner": "the company",
+      "created_by": "the company",
+      "since": "\u0002",
+      "remove_when": "never: keep, operator 7 Nov",
+      "protected": true
+    },
+    {
+      "kind": "Groups",
+      "host_uuid": "164D783C-F886-52B5-BCD7-4E8F08864C8C",
+      "name": "_pomar",
+      "id": 410,
+      "guid": "948DA921-A507-4D36-A714-C82C6F6BA3CB",
+      "class": "existing",
+      "purpose": "group of _pomar",
+      "owner": "pomar",
+      "created_by": "pomar",
+      "since": "2026-09-26",
+      "remove_when": "with its user",
+      "protected": false
+    },
+    {
+      "kind": "Groups",
+      "host_uuid": "164D783C-F886-52B5-BCD7-4E8F08864C8C",
+      "name": "pomarctl",
+      "id": 411,
+      "guid": "2A285CFE-1C33-490F-A092-DE840F707867",
+      "class": "existing",
+      "purpose": "Pomar control socket access: rodbot zeo-ci _profrodci",
+      "owner": "pomar",
+      "created_by": "pomar",
+      "since": "unknown: not recorded at creation",
+      "remove_when": "never",
+      "protected": false
+    },
+    {
+      "kind": "Groups",
+      "host_uuid": "164D783C-F886-52B5-BCD7-4E8F08864C8C",
+      "name": "zeo-ci",
+      "id": 460,
+      "guid": "0FD3677C-0762-447C-B196-3BDB7A15A779",
+      "class": "existing",
+      "purpose": "group of zeo-ci",
+      "owner": "zeoarchitect zeoci",
+      "created_by": "zeo-rt",
+      "since": "2026-10-03",
+      "remove_when": "with its user",
+      "protected": false
+    },
+    {
+      "kind": "Groups",
+      "host_uuid": "164D783C-F886-52B5-BCD7-4E8F08864C8C",
+      "name": "zeodev",
+      "id": 505,
+      "guid": "D7C47CD4-7F51-46B2-ACB6-A4DC83AD53F8",
+      "class": "existing",
+      "purpose": "group of zeodev",
+      "owner": "zeoruntime",
+      "created_by": "zeo-rt",
+      "since": "2026-09-26",
+      "remove_when": "with its user",
+      "protected": false
+    },
+    {
+      "kind": "Groups",
+      "host_uuid": "164D783C-F886-52B5-BCD7-4E8F08864C8C",
+      "name": "_pomarfeed",
+      "id": 530,
+      "guid": "E22F8DF1-79AF-4172-BA9C-90D3FE59A7C7",
+      "class": "existing",
+      "purpose": "group of _pomarfeed",
+      "owner": "pomar",
+      "created_by": "pomar",
+      "since": "2026-09-24",
+      "remove_when": "with its user",
+      "protected": false
+    },
+    {
+      "kind": "Groups",
+      "host_uuid": "164D783C-F886-52B5-BCD7-4E8F08864C8C",
+      "name": "zeo-rt-op-dev",
+      "id": 65010,
+      "guid": "C0967939-5522-4B9C-A336-39F09946A470",
+      "class": "existing",
+      "purpose": "group of zeo-rt-op-dev",
+      "owner": "zeoruntime",
+      "created_by": "zeo-rt",
+      "since": "2026-10-07",
+      "remove_when": "with its user",
+      "protected": false
+    },
+    {
+      "kind": "Groups",
+      "host_uuid": "164D783C-F886-52B5-BCD7-4E8F08864C8C",
+      "name": "zeo-rt-msg-dev",
+      "id": 65011,
+      "guid": "F3C64614-980B-4292-BBA3-6861244D2E7C",
+      "class": "existing",
+      "purpose": "group of zeo-rt-msg-dev",
+      "owner": "zeoruntime",
+      "created_by": "zeo-rt",
+      "since": "2026-10-07",
+      "remove_when": "with its user",
+      "protected": false
+    },
+    {
+      "kind": "Groups",
+      "host_uuid": "164D783C-F886-52B5-BCD7-4E8F08864C8C",
+      "name": "_profrodci",
+      "id": 65020,
+      "guid": "80B55D19-83EB-4B98-8E02-180FA2A1C333",
+      "class": "existing",
+      "purpose": "group of _profrodci",
+      "owner": "profrod-site",
+      "created_by": "pomar",
+      "since": "2026-10-07",
+      "remove_when": "with its user",
+      "protected": false
+    },
+    {
+      "kind": "Users",
+      "host_uuid": "D472ECF5-C8EC-50C9-B503-678EBC5DD8DE",
+      "name": "_zs_qual_69001",
+      "id": 69001,
+      "guid": "13DEBB5A-F63E-4670-9EEC-2D7F1235D4AA",
+      "class": "test",
+      "purpose": "disposable account for step B native mutation qualification (zeoruntime R6)",
+      "owner": "zeoruntime",
+      "created_by": "architect",
+      "since": "2026-11-07",
+      "remove_when": "at the end of each step B run; the final audit must show it absent",
+      "protected": false
+    },
+    {
+      "kind": "Groups",
+      "host_uuid": "D472ECF5-C8EC-50C9-B503-678EBC5DD8DE",
+      "name": "_zs_qual_69001",
+      "id": 69001,
+      "guid": "B7F135FF-3644-4402-A6B0-F552E236A8B8",
+      "class": "test",
+      "purpose": "disposable account for step B native mutation qualification (zeoruntime R6)",
+      "owner": "zeoruntime",
+      "created_by": "architect",
+      "since": "2026-11-07",
+      "remove_when": "at the end of each step B run; the final audit must show it absent",
+      "protected": false
+    }
+  ],
+  "seats": [
+    {
+      "id": "architect",
+      "inbox_id": "architect",
+      "repositories": [
+        "rodriveracom/org-zeroemployeeorg"
+      ]
+    },
+    {
+      "id": "dt-animated-comics-maintainer",
+      "inbox_id": "dt-animated-comics-maintainer",
+      "repositories": [
+        "rodriveracom/dt-animationstudio"
+      ]
+    },
+    {
+      "id": "dt-comic-slides-maintainer",
+      "inbox_id": "dt-comic-slides-maintainer",
+      "repositories": [
+        "rodriveracom/dt-animationstudio"
+      ]
+    },
+    {
+      "id": "dt-hud-maintainer",
+      "inbox_id": "dt-hud-maintainer",
+      "repositories": [
+        "rodriveracom/dt-animationstudio"
+      ]
+    },
+    {
+      "id": "dt-library",
+      "inbox_id": "dt-library",
+      "repositories": [
+        "rodriveracom/dt-library"
+      ]
+    },
+    {
+      "id": "dt-proofreader",
+      "inbox_id": "dt-proofreader",
+      "repositories": [
+        "rodriveracom/dt-proofreader"
+      ]
+    },
+    {
+      "id": "ducktyper",
+      "inbox_id": "ducktyper",
+      "repositories": [
+        "rodriveracom/org-ducktyper-ai"
+      ]
+    },
+    {
+      "id": "pomar-cc",
+      "inbox_id": "pomar-cc",
+      "repositories": [
+        "zeroemployeeorg/pomar"
+      ]
+    },
+    {
+      "id": "pomar-guest",
+      "inbox_id": "pomar-guest",
+      "repositories": [
+        "zeroemployeeorg/pomar"
+      ]
+    },
+    {
+      "id": "profrod",
+      "inbox_id": "profrod",
+      "repositories": [
+        "rodriveracom/profrod-site"
+      ]
+    },
+    {
+      "id": "profrod-ops",
+      "inbox_id": "profrod-ops",
+      "repositories": [
+        "rodriveracom/profrod-site"
+      ]
+    },
+    {
+      "id": "profrod-site-design",
+      "inbox_id": "profrod-site-design",
+      "repositories": [
+        "rodriveracom/profrod-site"
+      ]
+    },
+    {
+      "id": "rasa",
+      "inbox_id": "rasa",
+      "repositories": [
+        "RasaHQ/rasa-community"
+      ]
+    },
+    {
+      "id": "rasa-bench",
+      "inbox_id": "rasa-bench",
+      "repositories": [
+        "RasaHQ/rasa-community-benchmarks"
+      ]
+    },
+    {
+      "id": "rasa-ops",
+      "inbox_id": "rasa-ops",
+      "repositories": [
+        "RasaHQ/rasa-community",
+        "RasaHQ/rasa-community-resources"
+      ]
+    },
+    {
+      "id": "zbs",
+      "inbox_id": "zbs",
+      "repositories": [
+        "rodriveracom/dt-broadcastingstudio"
+      ]
+    },
+    {
+      "id": "zeo-ledger",
+      "inbox_id": "zeo-ledger",
+      "repositories": [
+        "rodriveracom/org-zeroemployeeorg"
+      ]
+    },
+    {
+      "id": "zeo-rt",
+      "inbox_id": "zeo-rt",
+      "repositories": [
+        "rodriveracom/zeoruntime"
+      ]
+    },
+    {
+      "id": "zeo-rt-ledger",
+      "inbox_id": "zeo-rt-ledger",
+      "repositories": [
+        "rodriveracom/zeoruntime"
+      ]
+    },
+    {
+      "id": "zeo-rt-pr",
+      "inbox_id": "zeo-rt-pr",
+      "repositories": [
+        "rodriveracom/zeoruntime"
+      ]
+    },
+    {
+      "id": "zeo-rt-review",
+      "inbox_id": "zeo-rt-review",
+      "repositories": [
+        "rodriveracom/zeoruntime"
+      ]
+    },
+    {
+      "id": "zeo-rt-sched",
+      "inbox_id": "zeo-rt-sched",
+      "repositories": [
+        "rodriveracom/zeoruntime"
+      ]
+    },
+    {
+      "id": "zeoagenda-maintainer",
+      "inbox_id": "zeoagenda-maintainer",
+      "repositories": [
+        "rodriveracom/zeoagenda"
+      ]
+    },
+    {
+      "id": "zeoapp",
+      "inbox_id": "zeoapp",
+      "repositories": [
+        "rodriveracom/zeoapp"
+      ]
+    },
+    {
+      "id": "zeoarchitect",
+      "inbox_id": "zeoarchitect",
+      "repositories": [
+        "rodriveracom/zeoarchitect"
+      ]
+    },
+    {
+      "id": "zeoconnect",
+      "inbox_id": "zeoconnect",
+      "repositories": [
+        "rodriveracom/zeoconnect"
+      ]
+    },
+    {
+      "id": "zeoconnect-integrations",
+      "inbox_id": "zeoconnect-integrations",
+      "repositories": [
+        "rodriveracom/zeoconnect"
+      ]
+    },
+    {
+      "id": "zeoconnect-ops",
+      "inbox_id": "zeoconnect-ops",
+      "repositories": [
+        "rodriveracom/org-zeroemployeeorg"
+      ]
+    },
+    {
+      "id": "zeoconnect-tools",
+      "inbox_id": "zeoconnect-tools",
+      "repositories": [
+        "rodriveracom/zeoconnect"
+      ]
+    },
+    {
+      "id": "zeoconnect-ui",
+      "inbox_id": "zeoconnect-ui",
+      "repositories": [
+        "rodriveracom/zeoconnect"
+      ]
+    },
+    {
+      "id": "zeocontrolling",
+      "inbox_id": "zeocontrolling",
+      "repositories": [
+        "rodriveracom/zeocontrolling"
+      ]
+    },
+    {
+      "id": "zeocore",
+      "inbox_id": "zeocore",
+      "repositories": [
+        "zeroemployeeorg/zeocore"
+      ]
+    },
+    {
+      "id": "zeocouncil",
+      "inbox_id": "zeocouncil",
+      "repositories": [
+        "rodriveracom/zeocouncil"
+      ]
+    },
+    {
+      "id": "zeocreator",
+      "inbox_id": "zeocreator",
+      "repositories": [
+        "ducktyper-ai/dt-creator"
+      ]
+    },
+    {
+      "id": "zeofetch",
+      "inbox_id": "zeofetch",
+      "repositories": [
+        "rodriveracom/zeofetch"
+      ]
+    },
+    {
+      "id": "zeointegrations",
+      "inbox_id": "zeointegrations",
+      "repositories": [
+        "zeroemployeeorg/zeointegrations"
+      ]
+    },
+    {
+      "id": "zeomessenger",
+      "inbox_id": "zeomessenger",
+      "repositories": [
+        "rodriveracom/zeomessenger"
+      ]
+    },
+    {
+      "id": "zeonewsroom",
+      "inbox_id": "zeonewsroom",
+      "repositories": [
+        "rodriveracom/dt-newsroom"
+      ]
+    },
+    {
+      "id": "zeoreviewer",
+      "inbox_id": "zeoreviewer",
+      "repositories": [
+        "rodriveracom/org-zeroemployeeorg"
+      ]
+    },
+    {
+      "id": "zeroemployee",
+      "inbox_id": "zeroemployee",
+      "repositories": [
+        "rodriveracom/zeo-site"
+      ]
+    },
+    {
+      "id": "dreamhuggers-expenses-maintainer",
+      "inbox_id": "dreamhuggers-expenses-maintainer",
+      "repositories": [
+        "rodriveracom/dreamhuggers-expenses"
+      ]
+    },
+    {
+      "id": "dt-clipping-maintainer",
+      "inbox_id": "dt-clipping-maintainer",
+      "repositories": [
+        "ducktyper-ai/tldw"
+      ]
+    },
+    {
+      "id": "dt-media-vault-maintainer",
+      "inbox_id": "dt-media-vault-maintainer",
+      "repositories": [
+        "ducktyper-ai/dt-media-vault"
+      ]
+    },
+    {
+      "id": "dt-x-capture-maintainer",
+      "inbox_id": "dt-x-capture-maintainer",
+      "repositories": [
+        "rodriveracom/dt-x-capture"
+      ]
+    },
+    {
+      "id": "sovereign-agent-maintainer",
+      "inbox_id": "sovereign-agent-maintainer",
+      "repositories": [
+        "profrodai/sovereign-agent"
+      ]
+    },
+    {
+      "id": "zeoerp",
+      "inbox_id": "zeoerp",
+      "repositories": [
+        "rodriveracom/zeoerp"
+      ]
+    },
+    {
+      "id": "dt-brandedimage-maintainer",
+      "inbox_id": "dt-brandedimage-maintainer",
+      "repositories": [
+        "rodriveracom/dt-brandedimage"
+      ]
+    },
+    {
+      "id": "dt-comic-slides-editor",
+      "inbox_id": "dt-comic-slides-editor",
+      "repositories": [
+        "rodriveracom/dt-animationstudio"
+      ]
+    },
+    {
+      "id": "dt-animated-comics-editor",
+      "inbox_id": "dt-animated-comics-editor",
+      "repositories": [
+        "rodriveracom/dt-animationstudio"
+      ]
+    },
+    {
+      "id": "dt-hud-editor",
+      "inbox_id": "dt-hud-editor",
+      "repositories": [
+        "rodriveracom/dt-animationstudio"
+      ]
+    }
+  ]
+}
