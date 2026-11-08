@@ -1,0 +1,13 @@
+# Shared-store cleanup reconciliation — 6 November 2026
+
+sow: zeo-rt-SOW-715. Assigned by msg-architect-architect-shared-store-list-zeo-rt-20261106; static publication checks allowed by ans_1befc7c16acd1770.
+
+Disposition of all593 source commits:178 already represented on canonical Runtime main532d43af (36 exact,21 historical whole-tree,120 stable-patch matches,one corrective release-file deletion already reflected);405 historical commits wanted and already reachable from fresh advertised own-fork branch tips;8 historical source/design commits wanted and preserved here as patch data;2 not wanted for adoption. Per-SHA evidence and branch-tip ancestry references are in MANIFEST.json. Fork retention is not a claim of main integration.
+
+The rejected candidates are f8a12007 (an isolated evidence-transaction version superseded by current main) and accidental App release-artifact staging8bb2c6aa. The separate admission-validation-removal mutant6cef06de belongs to the prior43-entry record, not this593 set. No rejection authorises physical deletion. The release-staging commit included DMG/Mach-O outputs, then634abc75 removed the seven files as an unauthorised tracking breach; all seven remain absent from canonical main. The sole ignore-file addition already matches main. Neither release binary is copied into this record.
+
+The8 retained patches cover legacy CLI batching/envelope source, the two local-inference source histories, and historical Go execution briefs/merge. Retention preserves original source and authorship metadata without restoring, modifying or accepting an implementation. Their App/CLI/document maintainers retain responsibility for any future adoption. All8 parse as patches; credential/key/token patterns found no matches; no binary paths. This is a bounded payload review, not a comprehensive secrecy guarantee.
+
+Planned restart: current working directory is /Volumes/AIPEMedia1/code/zeroemployeeorg/zeoruntime/worktrees/rt-codex-recovery. Architect move record ORG-ROOT-MOVES-2A-2026-11-06.json maps the former recovery container to /Volumes/AIPEMedia1/code/zeroemployeeorg/zeo-recovery-20261003. Old absolute paths in earlier receipts are historical evidence, not current execution paths. Past commit authors are unchanged. No repeat of the completed43-entry push or its notification.
+
+No full/native/test gate, ENG action, new PR, PR2077 change, source-store write, archive or deletion. This record remains an author-branch preservation result; whole-seat cleanup still has unrefreshed historical UNKNOWN rows. The earlier completed43-entry record is UNMATCHED-COMMITS-20261106 at b2f064713c803f2b4a04a903a1c68557b7080ade. Push and remote-byte readback must complete before reporting storage.

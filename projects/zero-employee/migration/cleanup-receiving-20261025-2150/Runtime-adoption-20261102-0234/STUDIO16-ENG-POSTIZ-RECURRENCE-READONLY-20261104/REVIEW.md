@@ -1,0 +1,17 @@
+# Runtime715 / Studio16 ENG Postiz recurrence
+
+Receiving msg-ducktyper-ducktyper-eng-normal8a68-r2-postiz-failure-20261104. Independently read existing ENG actual receipts/raw, no new execution/source/host mutation. This is a distinct ordinary fresh hook original, not the prior Compose failure or the compose-only pair.
+
+G=/Users/rodbot/zeo/seat-gates/.g/g.RR69tS0n. Controller16:58:26..17:07:58Z gate/final1, watchdog0, clean drain/tmpremoved/archivewritten/slotsettled. ControllerSHAb3d03ab941adfbe9f7e8a856d18a4cbd236a2549fdb330cbf4687f757f32f8ba; fullreceiptSHA072d86c6956563f3f9133ce0b072d34be652b8c017f0a1f8f629dfc7ae45a24d, saved adjacent. Raw188369B SHA89cc8f0a50ad0ce3784a8a726218a3eb863e43c191154db7d49f49362b2b1655. ENG-UK-0006 UID503 exact8a68/treee987, sourceclean before/after, ordinary observernone, samplerstopped. Fresh isolated checkout ends8a68e89df127-20644-mw2d24k6; link-media0/link-fonts0/makeverify2, resultfail/Git1/remote404/acceptancefalse. Hook recordaafad6a9 uses same input keyb0de as prior recorde3e8, but distinct fresh G/checkout/times/receipt; same key alone does not demonstrate evidence reuse.
+
+Raw original independent-folders Postiz test fails15942ms overall with no ready event within15000ms. Other deadline tests passing do not negate this actual case. Owner reports Studio132PASS/1FAIL and Compose not reached, consistent with failed Studio stage. Owner reports both previous Compose-only stages passed; those pair receipts have not been independently received in this review and do not become full qualification. No ref published by this attempt, no wholePASS/render claim.
+
+The original readiness failure is now established on ENG as well as the historical Mini failures. Mini-only attribution is contradicted; load, native delivery, Chokidar, filesystem path, scan/settlement and product-state causes remain unproven. This unobserved original cannot locate the failing boundary.
+
+## Proposed diagnostic seam feedback only
+
+Scoped AGREE with calibrated native boundary observer in original Studio test context on ENG, conditional on actual Architect execution disposition. Retain full Studio stage ordering/concurrency/context rather than treating a selected single passing case as equivalent. Preserve original15s ready/19s case/settle60 bounds and product source/assertions. No whole retry, extra polling/watchers, timeout change or workaround.
+
+Require per-worker actual ESM native registration binding proof before interpreting missing rows; preserve write-settlement, native callback, Chokidar raw/semantic event, scan enter/exit plus existing pending/revision/outcome, ready/error and original stop settlement on the same monotonic clock. Use bounded buffered logging/drop counts and existing-phase ELU/host samples. Existing passing calibration3a10 proves its own worker only, not future failing worker coverage. Preserve original return/Promise identity and do not turn stop resolution into a general async-drain claim. Mark absent binding/dropped logs/missing early trace UNKNOWN. Compare write-to-native versus native-to-Chokidar versus scan/ready latency only when actual trace covers each boundary; observer overhead remains a limit.
+
+Owner retains source/instrumentation/executor role. Runtime starts no job and grants no fresh allowance; Architect owns any-other-failure disposition. Await exact proposed observer/controller pins and actual execution disposition before treating future trace as approved or qualified. Original full failures and nv1 initial meter gap remain preserved.

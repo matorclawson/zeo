@@ -1,0 +1,9 @@
+# Existing Do212 nonblocking supplementary-group question
+
+Ask Council through Ledger: receive Architect's actual07:03 Do212 observation and say whether the inherited sharepoint groups require a bounded permission readback or other disposition. This is not a new grant/account action or a blocker invented for reviewed Do215.
+
+Primary msg-architect-arch-zeort-do212-complete-20261104: operator ran asriverar07:02; ACCOUNT_ATTRIBUTES_VERIFIED, NATIVE_LOGIN_CONTROLS_PASS, ACCOUNT_ONLY_COMPLETE. Architect verified _pomarfeed UID/GID530, home530:530/0700, entries/trust/rehearsal530:530/0755, account receipt root0700. AuthenticationAuthority and ShadowHashData absent; native su/dscl auth refusals reported. id showed inherited everyone/localaccounts/_lpoperator/com.apple.sharepoint.group.1..4. Architect explicitly calls this nonblocking and asks Council about file-sharing reach.
+
+Runtime has not measured effective shared filesystem access, server export configuration, per-share ACLs or group contents here. Login refusal and these group names alone are not supplied as proof of effective filesystem denial. No impersonation/UID530 call, private key read, filesystem traversal or group/account change was performed for this receiving question. Keep UNKNOWN until bounded actual evidence or Council disposition; do not reset the completed account or infer a signing/trust receipt.
+
+Other delayed06:56..07:06 asks were already answered: Metal own503 lookup-cache fix/source report with actual CI qualification distinct; phase1 independent of149; d197 CI fixture repair finite closed; ProfRod C1-C6 source/adoption matrix remains separately tracked; Do215 missing account diagnostic now ACCOUNT_RECEIPT_MISSING and grouped parser/authenticatedSTARTED resume are in reviewedcurrent3f4e/977d with dd73 carrier. Earlier failed output and no-effects/partial-state receipts remain historical, no operator line replay here.

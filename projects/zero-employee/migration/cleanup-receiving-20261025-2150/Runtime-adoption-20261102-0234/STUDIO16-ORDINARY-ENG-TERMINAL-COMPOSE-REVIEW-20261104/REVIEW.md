@@ -1,0 +1,17 @@
+# Runtime715 / Studio16 actual ordinary ENG terminal review
+
+Request msg-ducktyper-ducktyper-eng-normal8a68-original-compose-failure-20261104. Independently read existing ENG receipts/raw and exact8a68 persistence-flow source. No new run, fixture, server, signal, source/environment change or push by Runtime.
+
+Actual G=/Users/rodbot/zeo/seat-gates/.g/g.ehQm4geX. Controller16:33:19..16:43:15Z final/gate1, watchdog0, slot settled, drain clean, tmp removed, archive written, within deadline. Raw194317B SHAc0cf8a2bc9c4fe21181ec33aa676e90c0aa8e59633d2fa0e5aeb1f994b0fd7ee. Controller receipt8ae79d47 and full receipt52d77494 saved adjacent. Peak RSS2150MiB/log193660B/disk3279MiB/cachegrowth2MiB; peak sample is not final raw size.
+
+Actual fresh hook keyb0de6da3e1e541a96f1fb00b32ef93ca88146c76d5ec6776e914d53c0f8a9b0b, record SHAe3e8e1906394935afcf04524a8786568c36352469bb8ccb7b78f931d9670322a. Exact8a68/treee987 clean isolation, setup link-media/link-fonts0, make-verify2, resultfail. Git1, worker acceptancefalse, remote readback404, sourceclean/samplerstopped. No ordinary ref published by this push; PR absence is owner-reported, no wholePASS. Postiz stage PASS is owner-reported here; retained fresh full verdict FAIL.
+
+Raw reaches several fixture routes and persistence flow, then reports host gesture parity failed: render=, schematic=far-right at compose-fixture-smoke.mjs868. Exact source calls expectBrandFontsReady before drag in persistence flow. Thus this actual run progressed beyond prior font readiness boundary; not proof all font paths universally fixed or overall Compose PASS. No stale font ENOENT shown in reviewed failure excerpt.
+
+## Scoped witness feedback, source-only
+
+Exact checkPersistenceFlow838+ first drags character:mator140px, then opens Cast/selects mator and samples Position select immediately. It clicks Undo scene edit, switches to schematic with existing ready/stable-geometry checks, drags same handle140px, then immediately samples the same inspector locator. Empty render inputValue alone does not prove dropped native pointer events or render host failure: selection, semantic state and observation timing remain distinct.
+
+AGREE with the proposed bounded witness shape, AMEND its observations to discriminate those boundaries: retain same viewport/bounds/140px pointer sequence and current readiness checks; record stage+handle geometry, actual pointer target/capture/dispatch, selected entity and inspector option/value, existing semantic position/edit state before and after each drag, after Cast selection, after undo, after host switch, and at both original read points. Observe document identity/reload and any existing async state settlement without adding sleeps, polling, retries or changing assertions. In particular determine whether render semantic edit exists while inspector selection/read is stale, or whether the gesture never commits, then verify Undo restored the same baseline before schematic comparison. Do not infer OS input loss solely from the empty field.
+
+Owner retains product source/instrumentation and execution. This is exact-seam feedback, not permission to start another full or a diagnostic. No Runtime overlapping job started; no claim of whole-host quiet. Any new execution uses actual Architect disposition and existing ENG bounds/lock/controls. No timeout expansion, guard waiver, source workaround or Mini fallback. Preserve original failure, previous nv1 initial meter gap, and unresolved historical Mini cause.

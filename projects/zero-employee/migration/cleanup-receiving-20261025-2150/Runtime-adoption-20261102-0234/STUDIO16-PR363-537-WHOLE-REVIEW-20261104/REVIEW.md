@@ -1,0 +1,21 @@
+# Runtime715 / Studio16 whole PR363 review
+
+WHOLE_PR_APPROVE, unsigned, findings[]. Exact head53707b1dd8ba545ee184a948acc4bc7d0f72cf4c/tree29b590581f4b79655e29215b99ad64f5b0ae9fd0 against official canonical base86b15ea4a8690cad627c6fb945018300a65f335d. PR https://github.com/rodriveracom/dt-animationstudio/pull/363 open/non-draft at review, seven changed paths, mergeabletrue. Official PR/body/files read and saved; all seven official Git blob IDs independently equal reviewed local objects. Earlier exactf952 source review, finalb337 race reconciliation and generated-only537 delta compose the complete final source review; no changed path omitted.
+
+The change makes independent-folder gating deterministic with controlled backend events and real validation/stability/completeness. It adds separate ENG real-native60s wait/15s callback-to-ready smoke outside verify/prepush, with startup root/addDir existing-work reconciliation, evidence guards, original promise/return behavior and cleanup restoration. Product watcher unchanged. Explicit tsconfig coverage and maintained capability census included. Original race CLOSED_SOURCE at unchangedb337 implementation blobs; speculative prearm residual withdrawn after pinned Chokidar ready/addDir lifecycle check, no open source finding.
+
+## Actual fresh ordinary qualification independently received
+
+G=/Users/rodbot/zeo/seat-gates/.g/g.zdZ4aFCD. Existing actual17:47:30..17:58:22Z ENG launcher0/watchdog0/final0, drainclean/tmpremoved/archivewritten/slotsettled, no deadline violation. Prestart zero/same-inode log binding recorded. Fullreceipt SHA581c9906bfcf48cdee9f83b1d165fb20e4c2677bea5f734d25b60f8c90074b67; raw196310B SHAe84496f825c9ac0395abc79fde9068bc6a1977027a4ad1bfd6df3d284152ed07. Saved local bytes independently match actual ENG original hashes via SSH read-only.
+
+Ordinary non-WIP enabled hook, observernone, exact537/tree29b5 clean isolated checkout, fresh npm-ci37664ms; linkmedia0/fonts0/makeverify0 594321ms; total hook635902ms. Key884efd9b1532f4b29747d7bfe9710df31d0e393f6a70a0faf1079ef84a4df7f2; recordSHA80f1ff2a0e370d7bc694fcd2a2aa12f10f6e7e4ed4179e5baf34fdb062c9a8ca. Actual raw verifies watcher30/30, Studio137/137 and compose-fixture-smoke ok including persistence flow. Git0, remote537 readback, sourceclean before/after, worker accepted_fresh_exact_full_hook_and_remotetrue/samplerstopped. No imported prior receipt or observer result used to qualify this ordinary push.
+
+## Separate corrected native implementation qualification
+
+Actualb337 G=/Users/rodbot/zeo/seat-gates/.g/g.WSKMpsqm,17:42:00..17:42:10Z. All five implementation blobs equal537 (previous Git-byte comparison), only census changed later. FullreceiptSHA256d0991b729df755a1bf1bb8e9808f8201c670bcb09f748c6c86821b5bf2266; raw644B SHA9fe3e42efce9ec8c93b170ba9afc99789978394fa576b7f385ae1b6150d760dd independently match actual ENG originals. Native resultpass, writeStart207.860375/writeSettled208.003042/native9362.369209/ready9509.507584ms, competing0,6registrations/8callbacks,60s/15s unchanged. Callback-to-ready147.138375ms. Sourceclean/launcher0/watchdog0/clean drain/tmpremoved/archivewritten/slotsettled, samplerstopped. This promotes prior owner-reported corrected native result to independently received evidence, not another execution.
+
+## Scope and disposition
+
+Approve this ordinary prerequisite PR at exacthead only; unsigned Runtime verdict, Architect signature/normal merger remain. No Runtime push/review-API mutation/merge/test run. Later8a68 rebase, qualification, production render and any release are separate. Daily DEFERRED/NOT_REGISTERED is not this source merge blocker under owner-reported primary1dba; no recurring service installed. On-demand after watcher changes/before release remains selected contract.
+
+Retain callback measurement limits: JS path-related event, not kernel arrival/exact manifest-origin proof; stop not general async drain; selected smoke pass does not explain old failed runs. Original ordinary Compose parity and Postiz15s failures and observed3a10 pass remain preserved, Compose intermittent follow-up open. This review approves deterministic test-design prerequisite, not a claim all prior intermittents or host causes are fixed.

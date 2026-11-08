@@ -1,0 +1,1 @@
+2026-11-04 Architect ans_639fc4eba90be0e3: FALLBACK ONLY, NOT NEEDED NOW. Existing ENG matorclawson gh HTTPS identity is held and independently confirmed; ordinary push/hook runs on ENG. No bridge implementation. See ../STUDIO15-PUBLICATION-CORRECTION-AND-R2-LOG-BINDING-20261104/REVIEW.md. Original659847f1 proposal remains preserved as history.

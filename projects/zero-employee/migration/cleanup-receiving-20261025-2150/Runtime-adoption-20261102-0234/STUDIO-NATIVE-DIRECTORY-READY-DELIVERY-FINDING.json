@@ -1,0 +1,78 @@
+{
+  "sow": "Runtime715 / Studio01 native host diagnosis",
+  "request": "msg-ducktyper-ducktyper-native-directory-notification-bound-host-repro-20261102",
+  "finding": "STUDIO-NATIVE-DIRECTORY-READY-DELIVERY-01",
+  "status": "SCOPED_PLATFORM_FINDING_NO_OBSERVED_SUPPORTED_3000MS_NATIVE_READY_ROUTE_HELD",
+  "observed_at": "2026-11-02T21:49:05.748970+00:00",
+  "read_artifacts": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/ducktyper/watcher-readiness-baseline-20261102/v4-postiz-cause-trace.mjs",
+      "bytes": 1729,
+      "sha256": "77e19983505aca45b572ce8fdc04edc66aa11eda45c8c2c12f92adca4e80f96b"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/ducktyper/watcher-readiness-baseline-20261102/v4-postiz-cause-trace.jsonl",
+      "bytes": 2475,
+      "sha256": "91d0c59475266834f6e6c98bd8fc4ed293a1571f9bbed562f9b0955b710c6f6f"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/ducktyper/watcher-readiness-baseline-20261102/v4-postiz-cause-trace.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/ducktyper/watcher-readiness-baseline-20261102/native-directory-startup-trace.json",
+      "bytes": 243,
+      "sha256": "e1e2947004053b7979c355069b2ec0baa6dbc8753297c9b46244fc5955ddad64"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/ducktyper/composition-publish-clean-20261101/packages/studio/src/postiz/watcher.ts",
+      "bytes": 9297,
+      "sha256": "68a45160f4bdd27fbf7033aa4b22df61c204458ae2119216cc810b8fafc5dced"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/ducktyper/composition-publish-clean-20261101/node_modules/chokidar/handler.js",
+      "bytes": 25231,
+      "sha256": "64de30a373f3a6c950962b73403e0c46860980c4fe67ea8daef62978be4069a4"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/ducktyper/composition-publish-clean-20261101/node_modules/chokidar/index.js",
+      "bytes": 29865,
+      "sha256": "049555dfb534996d9013eb4e235ffc2a45fd313b22723dd83247176b4603667c"
+    }
+  ],
+  "facts": [
+    "Two v4Postiz traces list incoming/day folder in getWatched and emit watching before manifest write, but no raw/handler event before TIMEOUT3001.4775/3002.319084ms; stderr empty.",
+    "Bare fs.watch fresh-directory trace first change/rename2044.598/2044.615458ms within its single3000ms original; this is one observed delivery, not a worst-case latency bound.",
+    "Inspected installed Chokidar4.0.3 handler createFsWatchInstance calls node:fs.watch; readiness implementation counts completed startup work and schedules ready on process.nextTick.",
+    "Postiz watcher watching is directly mapped from Chokidar ready; getWatched shows traversal bookkeeping, not native callback acknowledgement.",
+    "Node official docs map macOS directory fs.watch to FSEvents, file fs.watch to kqueue. usePolling:false selects fs.watch rather than polling; it does not select a kqueue directory backend."
+  ],
+  "inferences": [
+    "Source comment claiming native per-path notifications avoid macOS FSEvents is unsupported for directory watches through node:fs.watch.",
+    "These originals locate the observed gap before the validation/settle handler, but do not independently identify kernel attachment vs lower-layer notification delivery loss, nor establish a load-only cause.",
+    "No observed maintained native-ready handshake or documented3000ms callback guarantee is held by Root; one2044ms probe cannot prove every fresh-folder delivery."
+  ],
+  "owner_repair_boundary": "Studio watcher/trigger adapter owns explicit attachment/readiness and event-handoff contract; require inode/path/backend and actual native callback provenance before treating watching as delivery-ready. If proposing a different native backend/registration handshake, submit finite source shape and preserve3000ms original semantics. Runtime receives host evidence; no backend replacement or system policy mutation is authorised by this finding.",
+  "preserved": "All5MomentPASS, old12focusedPASS and current9PASS/3PostizFAIL are separate attributed results; current failures not reclassified as validated settle/validator failures or wholePASS.",
+  "actions_not_taken": [
+    "No probe/test/full rerun",
+    "No timeout increase, polling or sleep workaround",
+    "No receiver remap/deployment/source edit",
+    "No claim that a replacement native route has been observed"
+  ],
+  "primary_sources": [
+    "https://nodejs.org/docs/latest-v24.x/api/fs.html#availability",
+    "https://github.com/paulmillr/chokidar/tree/4.0.3#methods--events",
+    "https://github.com/paulmillr/chokidar/blob/4.0.3/src/handler.ts"
+  ],
+  "reply": "ans_b01e95cd287f94b0",
+  "saved_work_coalesced": {
+    "request": "msg-ducktyper-ducktyper-native-directory-saved-ade15-checkpoint-20261102",
+    "work": "STUDIO-COMPOSITION-SLIDE1-RESOLVER/watcher-correction",
+    "source": "ade15ed6b2cb16b1d70cb1263cb4eef99253b039",
+    "record": "95791bbe8016c321901e661ea0f4094573051def",
+    "reply": "ans_aafe69b2c3a6d0a6",
+    "new_assignment_or_run": false
+  }
+}
