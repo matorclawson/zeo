@@ -1,0 +1,113 @@
+=== versions
+go version go1.27.0 darwin/arm64
+  ProductName:		macOS
+  ProductVersion:		27.0.1
+  BuildVersion:		26A434
+4421225d3c25239982498fae4bdc9dd1cb2cda1d
+=== no-docker
+=== hygiene
+hygiene: deny-list entries=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+hygiene: files=400 findings=0
+=== gofmt
+=== go vet
+=== go test
+ok  	github.com/zeroemployeeorg/pomar/cmd/pomar	14.132s
+?   	github.com/zeroemployeeorg/pomar/cmd/pomar-agent-export	[no test files]
+ok  	github.com/zeroemployeeorg/pomar/cmd/pomar-agent-guest	1.622s
+?   	github.com/zeroemployeeorg/pomar/cmd/pomar-agent-host	[no test files]
+ok  	github.com/zeroemployeeorg/pomar/cmd/pomar-agent-login	15.298s
+?   	github.com/zeroemployeeorg/pomar/cmd/pomar-agent-owner	[no test files]
+?   	github.com/zeroemployeeorg/pomar/cmd/pomar-ci-caller	[no test files]
+ok  	github.com/zeroemployeeorg/pomar/cmd/pomar-dist	1.267s
+?   	github.com/zeroemployeeorg/pomar/cmd/pomar-hygiene	[no test files]
+ok  	github.com/zeroemployeeorg/pomar/cmd/pomar-shim	1.237s
+?   	github.com/zeroemployeeorg/pomar/cmd/pomar-source-input	[no test files]
+ok  	github.com/zeroemployeeorg/pomar/internal/agentartifact	1.742s
+ok  	github.com/zeroemployeeorg/pomar/internal/agentenv	30.507s
+ok  	github.com/zeroemployeeorg/pomar/internal/base	1.872s
+ok  	github.com/zeroemployeeorg/pomar/internal/boundary	1.256s
+ok  	github.com/zeroemployeeorg/pomar/internal/cache	1.275s
+--- FAIL: TestCrashedPublicationRetainsAndRecoversSameOneTimeEvent (0.02s)
+    journal_test.go:30: {   null} directory must be the current owner's private unlinked path
+FAIL
+FAIL	github.com/zeroemployeeorg/pomar/internal/calljournal	0.343s
+ok  	github.com/zeroemployeeorg/pomar/internal/capacity	1.251s
+ok  	github.com/zeroemployeeorg/pomar/internal/cicaller	9.027s
+ok  	github.com/zeroemployeeorg/pomar/internal/claudeactor	22.655s
+ok  	github.com/zeroemployeeorg/pomar/internal/codexseat	3.708s
+ok  	github.com/zeroemployeeorg/pomar/internal/debs	1.320s
+--- FAIL: TestInstallVersionsAndRollback (0.51s)
+    bundle_test.go:44: symlink/non-directory in prefix: /var
+--- FAIL: TestAgentGuidesAreVerifiedBeforeActivation (2.95s)
+    --- FAIL: TestAgentGuidesAreVerifiedBeforeActivation/AGENTS.md (0.37s)
+        bundle_test.go:64: symlink/non-directory in prefix: /var
+    --- FAIL: TestAgentGuidesAreVerifiedBeforeActivation/docs/health-and-diagnostics.md (0.29s)
+        bundle_test.go:64: symlink/non-directory in prefix: /var
+    --- FAIL: TestAgentGuidesAreVerifiedBeforeActivation/docs/attempt-progress.md (0.42s)
+        bundle_test.go:64: symlink/non-directory in prefix: /var
+    --- FAIL: TestAgentGuidesAreVerifiedBeforeActivation/docs/job-failure-diagnostics.md (0.33s)
+        bundle_test.go:64: symlink/non-directory in prefix: /var
+    --- FAIL: TestAgentGuidesAreVerifiedBeforeActivation/docs/service-upgrade.md (0.44s)
+        bundle_test.go:64: symlink/non-directory in prefix: /var
+    --- FAIL: TestAgentGuidesAreVerifiedBeforeActivation/docs/sessions.md (0.55s)
+        bundle_test.go:64: symlink/non-directory in prefix: /var
+    --- FAIL: TestAgentGuidesAreVerifiedBeforeActivation/docs/sessions-protocol.md (0.53s)
+        bundle_test.go:64: symlink/non-directory in prefix: /var
+--- FAIL: TestInstallFailsBeforeActivation (4.20s)
+    --- FAIL: TestInstallFailsBeforeActivation/tamper (0.51s)
+        bundle_test.go:89: symlink/non-directory in prefix: /var
+    --- FAIL: TestInstallFailsBeforeActivation/unexpected (0.43s)
+        bundle_test.go:89: symlink/non-directory in prefix: /var
+    --- FAIL: TestInstallFailsBeforeActivation/symlink (0.24s)
+        bundle_test.go:89: symlink/non-directory in prefix: /var
+    --- FAIL: TestInstallFailsBeforeActivation/missing (0.45s)
+        bundle_test.go:89: symlink/non-directory in prefix: /var
+    --- FAIL: TestInstallFailsBeforeActivation/mode (0.44s)
+        bundle_test.go:89: symlink/non-directory in prefix: /var
+    --- FAIL: TestInstallFailsBeforeActivation/manifest-path (0.38s)
+        bundle_test.go:89: symlink/non-directory in prefix: /var
+    --- FAIL: TestInstallFailsBeforeActivation/existing-version (0.43s)
+        bundle_test.go:89: symlink/non-directory in prefix: /var
+    --- FAIL: TestInstallFailsBeforeActivation/prefix-link (0.56s)
+        bundle_test.go:89: symlink/non-directory in prefix: /var
+    --- FAIL: TestInstallFailsBeforeActivation/existing-current (0.39s)
+        bundle_test.go:89: symlink/non-directory in prefix: /var
+    --- FAIL: TestInstallFailsBeforeActivation/locked (0.37s)
+        bundle_test.go:89: symlink/non-directory in prefix: /var
+FAIL
+FAIL	github.com/zeroemployeeorg/pomar/internal/distribution	7.775s
+ok  	github.com/zeroemployeeorg/pomar/internal/goproxy	1.284s
+ok  	github.com/zeroemployeeorg/pomar/internal/hygiene	1.117s
+ok  	github.com/zeroemployeeorg/pomar/internal/localclient	1.177s
+--- FAIL: TestClassCannotFetchAnotherProjectsMirror (2.78s)
+    class_sources_test.go:67: allowed workload: capacity: refused (fill-floor): DISK_FLOOR: demand 13958643712 bytes, available 10865923072, deficit 3092720640
+--- FAIL: TestStartRefusesUnentitledHelper (0.07s)
+    start_test.go:37: Start with unentitled helper = capacity: refused (fill-floor): DISK_FLOOR: demand 13958643712 bytes, available 10998928384, deficit 2959715328, want sign.ErrMissing
+FAIL
+FAIL	github.com/zeroemployeeorg/pomar/internal/manager	46.612s
+ok  	github.com/zeroemployeeorg/pomar/internal/mirror	27.040s
+ok  	github.com/zeroemployeeorg/pomar/internal/nativeworkload	1.192s
+ok  	github.com/zeroemployeeorg/pomar/internal/npmproxy	1.584s
+ok  	github.com/zeroemployeeorg/pomar/internal/ocilayout	4.295s
+ok  	github.com/zeroemployeeorg/pomar/internal/ownerclient	9.180s
+ok  	github.com/zeroemployeeorg/pomar/internal/proc	1.229s
+ok  	github.com/zeroemployeeorg/pomar/internal/providerfence	10.340s
+ok  	github.com/zeroemployeeorg/pomar/internal/pypiproxy	1.440s
+ok  	github.com/zeroemployeeorg/pomar/internal/result	3.035s
+ok  	github.com/zeroemployeeorg/pomar/internal/seatapi	1.917s
+ok  	github.com/zeroemployeeorg/pomar/internal/seatdecl	1.728s
+--- FAIL: TestPreparedFinalExecutablePathAndSessionReplay (0.11s)
+    prepared_darwin_test.go:95: required policy must include the pinned program lookup
+FAIL
+FAIL	github.com/zeroemployeeorg/pomar/internal/seatterm	28.499s
+ok  	github.com/zeroemployeeorg/pomar/internal/serviceupgrade	1.617s
+ok  	github.com/zeroemployeeorg/pomar/internal/sessiond	18.063s
+ok  	github.com/zeroemployeeorg/pomar/internal/sign	1.153s
+ok  	github.com/zeroemployeeorg/pomar/internal/smoke	1.290s
+ok  	github.com/zeroemployeeorg/pomar/internal/termstate	8.314s
+ok  	github.com/zeroemployeeorg/pomar/internal/treeinput	21.746s
+ok  	github.com/zeroemployeeorg/pomar/internal/venue	2.517s
+ok  	github.com/zeroemployeeorg/pomar/internal/volume	1.509s
+ok  	github.com/zeroemployeeorg/pomar/tools	89.062s
+FAIL
+make: *** [test] Error 1

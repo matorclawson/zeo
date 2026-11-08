@@ -1,0 +1,29 @@
+sow: pomar-SOW-87 / ZF46 existing ONE PWC adoption-note contribution. Date:2026-10-29; evidence cutoff 2026-10-29T06:37:15.135273+00:00.
+
+Completed bounded SOURCE CONTENT study now, rather than provisional metadata-only comparison. Exactly four requested files plus one optional extension declaration chosen from the already-received tree were read through installed fixed `pwc-read file` at commit1c1497416bd4ceabdb4b0e072b56a4ba7eb75c54 / canonical tree037ccbbb7e7b49bf24c682541e5de19a9906affd. All five EXIT0/stderr empty; decoded content length/hash and canonical Git blob SHA independently checked against the prior tree. No second tree GET, newref/endpoint/account, checkout execution, script/parser/test/kernel/provider/key operation or authentication-store read. Source bytes retained only under owned tmp; this contribution exports observations and hashes, not code or credentials. Existing PG top-priority work has no active operation and remains waiting on its named external inventory/tool/ABI inputs; no PG job delayed or duplicated.
+
+File/hash observations (full SHA256 of decoded SOURCE bytes, not the API response):
+
+| Path | Bytes | SHA256 | Observed lines |
+|---|---:|---|---|
+| docs/database.md | 4459 | 1a13a426e6fa346fe2b4af4ae74bfa19a83b7b7e7d4717fc649df68e8d3cb810 | 5–13: documented PG16, separate app/staging/backup roles and configuration boundaries;17–32 staging isolation/audit claims are source documentation |
+| scripts/backup_postgres_to_hf_bucket.sh | 10275 | b4beff8db2afcb11eea084562d5d9b16bbeed0c1fe75ed340b1f47e54cfd60f1 | 4–5 permissions;51–65 affirmative private-bucket check;96–145 prior-upload local pruning and space estimate;151–163 names-only remote check;165–192 remote deletion;211–221 keep defaults;246–274 partial promotion/checksum;258–265 selected-schema dump;281–299 upload/check/prune |
+| deploy/systemd/pwc-postgres-backup.service | 1058 | 22c9625be650be08f91b63753907cbacc59b5fb672c61a64f9704c4898b10cfe | 3 PG16 service dependency;8–18 pwc-cron identity/separate credential env;20–25 service filesystem protections |
+| deploy/systemd/pwc-postgres-backup.timer | 156 | 391491bd0c107460e92f15c93c2be961f3a256a318c54957f24820aae9d61ffb | 5–6 source schedule03:15UTC and Persistent=true; no live enable/install evidence |
+| backend/database/migrations/enable_pg_trgm.sql | 104 | d35837323e92c9dcdf31dbac8f9c8093cc42af9def0cd54ce2c685867c5c6246 | 1–3 fuzzy-title/trigram purpose and CREATE EXTENSION declaration; no installed version/status |
+
+Dated disposition,2026-10-29 (no implementation/adoption performed):
+
+| Observation | Disposition | Consequence for owned PG/backup work |
+|---|---|---|
+| Separate read-only backup identity and environment boundary, docs5–13/service8–18 | ADOPT principle; mechanism REUSE-CANDIDATE only | Keep application/backup/operator separation. Current zeoconnect role/key/custody contract governs; do not copy credential paths, source env files or change permissions from the example. Source comments are not proof of live least privilege. |
+| Strict boolean private-destination refusal, driver51–65/234/281/296 | REUSE-CANDIDATE pattern | Positive destination-policy evidence before upload is useful. It does not replace the owned mandatory client-side age encryption, fixed Box host-key/recipient pins or approved receiver. No new bucket/provider choice authorized. |
+| umask077 and colocated .partial promotion, driver4–5/246–274 | REUSE-CANDIDATE pattern | Useful bounded-output/failure-cleanup lesson where actual target contract supports atomic same-filesystem finalization. Not a complete deadline/descendant/cgroup/UNKNOWN controller. No code transplant or target test claimed. |
+| Remote filename verification and local checksum, driver151–163/287–294 | LEARN-ONLY, proof limit | Uploaded dump/checksum names are checked; checksum verification reads LOCAL dump. These lines do not download/hash remote ciphertext or execute restore. Do not label them remote-byte integrity, recoverability or operator-sitting acceptance. |
+| Local3/remote30 defaults, driver214–221, and uploader-side remote removal165–192/296–299 | LEARN-ONLY; NOT reusable as owned retention policy | Owned contract is7daily+4weekly COMPLETE encrypted sets with no uploader deletion. Copying this policy would violate that separation. Source defaults/configurable values are not observed live retention. |
+| source timer03:15UTC/Persistent, PG16 dependency | LEARN-ONLY | This is source schedule/config only, no enabled timer, last-run, backup age, uploaded object, restore proof or monitored failure evidence. Do not change owned timer schedule from it. |
+| Source PG16 and pg_trgm migration | LEARN-ONLY inventory example | PWC source16 is distinct from owned17.11. Declaration carries no actual extension version/build ABI; not evidence of installed pg_trgm, complete extension inventory or Vault/pgcrypto/sodium compatibility. Add nothing to shared owned graph from guesses; actual operator extension/version/schema result and Root target ABI still required. |
+
+Overall: read-only content comparison COMPLETE for the five scoped files; no live backup/install/restore or extension qualification concluded. None of the example driver is approved to replace the owned encrypted multi-artifact backup/restore path. Reuse candidates are design/implementation inputs for existing owner coverage and independent receiving, not a new grant or invented Council wait. PG graph/source16-versus17.11 distinction explicit; current genuine Vault/full restore acceptance remains separate.
+
+Lead zeofetch retains ONE existing adoption note for09Z assembly/Architect10Z read. Fold these bounded findings into it; do not open a duplicate note/job. Current contribution delivered before09Z. Normal own-seat mail only; no ongoing source reader, runtime job, timer or registered deadline wake.

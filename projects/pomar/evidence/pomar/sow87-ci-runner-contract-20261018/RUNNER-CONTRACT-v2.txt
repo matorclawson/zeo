@@ -1,0 +1,78 @@
+sow: pomar-SOW-87
+Created: 2026-10-18. Version: v2, incorporating Runtime A1-A4 at 3835329b3; preserves exact v1. Status: PROPOSAL FOR ORDINARY OWNER AGREEMENT, not an installed API.
+
+Purpose and current state
+
+Expose pomar ci run <repo> <sha> <profile> through the existing scheduler and protected authority, execute an exact approved full gate in a qualified isolated venue, retain complete evidence and issue a runner-owned receipt plus one zeo-ci/gate status. Current installed2195does not provide this command, claim-CAS adapter, runner receipt domain or status identity. Existing manager result signatures and native seat receipts are not substitutes. No default host/socket/profile is guessed.
+
+Inputs already agreed in principle
+
+Scheduler original8955B SHA8ae24fb5c5f69dcc08edd8783b5ae5b01582db1b92b169751ee021dedc2db75a and amendment6288B SHAc78b4304729d7c3b72d6c80bfcb336697d63dadc3ce43e617cab9018a9d83725 were received intact. This contract adopts their boundary as a proposed interface, including protected caller/selection authentication, conjunctive applicable floors and sole existing replay/claim authority. It does not create another store, lease writer, queue, sampler or controller fallback. No body boolean, seat label or opaque reference authenticates a request.
+
+1. Protected request and source binding
+
+The receiving adapter obtains app identity, scope, enrollment, authorization and policy generations from an adopted protected transport/registry. The body supplies only values to compare. The proposed job fingerprint binds numeric repository identity, exact source head/tree, protected base where required, immutable source/input lengths and digests, profile identity/digest, complete tool/dependency closure, all required suites, resource/volume limits, isolation class, deadline, and operation type. Aliases/names are display/routing values compared with the protected repository binding, not trust roots.
+
+Source intake verifies Git object identities and actual clean initial tree. The runner retains immutable source and required inputs, records checkout/tool hashes before and after, and fails profile policy on unapproved changes. A caller cannot choose a smaller suite or weaken isolation because capacity is scarce. Profile command argv and tool binaries are protected, not arbitrary caller shell snippets. Candidate source and test stdout remain untrusted; a signed receipt describes actual observations, not semantic correctness of candidate tests.
+
+2. Ports and sole authority
+
+RequestGate/InspectGate and RequestReproduction remain scheduler/Runtime ports. Pomar implements only the adopted provider adapter:
+
+AdmitAndStart(candidate, expected_claim_generation, request_id)
+  -> ADMITTED {original_attempt_ref, claim_ref, actual_host_ref, admission_generation}
+  | NOT_ADMITTED {closed_reason, compared_generations, no_execution=true}
+  | UNKNOWN {original_request_ref, inspection_required=true}
+InspectOriginal(request_id)
+  -> original immutable job fingerprint, original attempt/claim and observed lifecycle
+  | unavailable/unknown, never an invented absent start
+
+These are proposed typed results, not wire authentication or currently callable methods. A changed immutable fingerprint under an existing request id refuses REQUEST_ID_CONFLICT. The atomic transition belongs to the existing adopted replay/resource authority. It atomically reserves capacity and records durable launch intent; physical executor start is a separate observable effect. Capacity/registry/mount/profile generations are rechecked within that authority's transaction. Any intent/outbox/ack mechanism and its inspection boundary must be adopted inside that existing authority, with no second writer or provider-local replacement journal. Intent committed is not executor started. Uncertain commit, dispatch, acknowledgement or executor start yields UNKNOWN with retained claims until authoritative inspection resolves the original. A provisional successful capacity read is not admission.
+
+A certified NOT_ADMITTED result requires authoritative proof of no durable start intent, no physical start and no unresolved occupancy. A missing local record or timeout is never that proof. Proposed closed reasons are CAPACITY_CPU, CAPACITY_MEMORY, CAPACITY_DISK, CLASS_CEILING, FAIR_SHARE, GENERATION_CHANGED and POLICY_REFUSED; adoption must bind each to authoritative proof and complete compared generation fields for registry/enrollment, authorization/policy, profile, observer, mount/backing and resource claims. Missing generation applicability or evidence refuses certification. Such certification can permit bounded replanning of eligible placement/capacity generations only, under the adopted policy. The immutable fingerprint including profile, suites, tools, resources, isolation and deadline stays identical for the same request_id. No replacement id or weakened job is permitted. UNKNOWN cannot change host, create a replacement id or replay the start; inspect original. Already-admitted identical replay returns the original. Provider adapters cannot implement a local journal to paper over an unavailable authoritative transaction. Before dispatch, a missing adopted transaction or transport returns UNAVAILABLE and certifies no provider dispatch only; it cannot assert authoritative absence of an earlier request. After any possible dispatch, uncertainty returns UNKNOWN and inspects the original. No uncertainty is converted to capacity refusal. Until the exact transaction/reader transport is adopted, no new execution is dispatched.
+
+3. Capacity, isolation and lifecycle
+
+Current operator CI placement starts with enrolled ENG-UK and adopted ZeoWork02. Host refs are opaque and profile-bound so later enrolled hosts can participate without changing job semantics; no automatic controller/matormini fallback. Consider fitting jobs independently: a large waiting job does not block a smaller fitting one. No exclusive-host lock or single global FIFO. Per-class ceilings remain ceilings; fairness/backfill policy belongs to scheduler.
+
+Reserve positive CPU, memory, VM overhead, scratch, image/input staging, caches, outputs and retained evidence with backing-aware required-volume accounting. Reconcile all applicable native/SSH/Pomar floors, observer freshness, external/retained claims and actual mount identities. Shared APFS backing is counted once. Missing applicability or any required floor/claim input refuses, never suppresses a floor. Static fits_idle and CPU load are not current allocatable capacity.
+
+Outside-fork jobs require an actually qualified disposable isolated guest, no host signing/status credentials or filesystem share and no tailnet reach. Dependencies may use only the profile's enforced allowlisted proxy/closure. Required nonroot workload/tool/agent custody and report channels must be verified in the profile; a submitted isolated=true is meaningless. No unqualified native first-party fallback yields a runner-signed isolated-CI receipt.
+
+Cancel/timeout stops only the exact bound attempt. Occupancy and unresolved resources remain claimed until positive VM/executor/descendant quiescence and cleanup evidence. Lost status or failed cleanup is UNKNOWN/retained, not an empty slot. Source qualification, admission, terminal execution, receipt verification and status publication are separate milestones.
+
+4. Runner receipt and immutable readers
+
+Proposed receipt domain: zeo-ci-receipt-v1, IN PRINCIPLE only; no key/id/trust registration is currently adopted. A registered non-seat runner identity signs only host-observed evidence under protected policy. It does not sign a guest-supplied success object. Receipt fields bind at least:
+- schema/domain, receipt/attempt/request/claim identifiers and actual protected runner/venue;
+- repository id, exact head/tree, initial/final source identity and approved profile/policy generation;
+- actual toolchain/dependency/input/isolation and required-volume bindings;
+- each required suite's protected argv identity, observed exit, duration and counters with provenance;
+- mutation rows/totals split killed, survived, accepted, not_applied and invalid; build errors, panics and timeouts are INVALID, not kills;
+- lifecycle outcome, full readable immutable log reference, exact byte length and SHA256, artifacts, cleanup/retained occupancy;
+- signer key id, issuance/expiry and trust-generation binding.
+
+Missing suite/count measurement is unknown/incomplete, not zero. A passing gate requires the profile's complete required evidence and a qualified parser where counters are used; raw workload claims alone cannot satisfy it. Full logs remain available to authorized reviewers through the protected immutable reader. A tail, console capture, inaccessible log or silently truncated log cannot satisfy a full-log claim. Transport availability, signature validity and authorization are verified separately. Exact canonical receipt schema/domain, signature input bytes and encoding, size/count limits, signer/verifier roles, trust registration, revocation/freshness policy and authorized immutable receipt/full-log reader interfaces must be coordinated with Runtime735 and their protected owners before adoption. No executable signing/verifying adapter or permissive placeholder is introduced before those decisions. Terminal pass also requires protected profile eligibility as well as complete suite/counter evidence. Exact receipt schema/reader/signing API remains a coordinated owner decision with Runtime735, not a new seat signature format chosen here.
+
+5. Council reproduction and status
+
+Consume GateRerunRequest/v1 UNCHANGED: schema=zeo.gate-rerun-request/v1, receipt={ref,sha256,bytes}, selection_or_request_ref, reason=unpredictable_sample|council_requested. Do not add request/source/profile/auth fields inside that closed object. Protected sideband context and verified original receipt supply authorization and exact source/profile. Council alone samples and deduplicates; no reroll on resend. Reproduction has a distinct original-bound identity, preserves prior attempts and retains mismatch as an incident. No Python reproduction until its venue is admitted.
+
+Proposed status principal: a separately registered CI app through ZEOconnect, never a seat PAT or job credential. Actual app/grant is UNAVAILABLE. Status sink may post only context zeo-ci/gate for the exact repository/head and protected required profile after verifying the corresponding runner receipt. The existing authority must select ONE gate operation for numeric repository identity, exact head, protected required profile and context. Publication idempotency binds that selected original operation, receipt digest and terminal outcome; changed payload conflicts. Concurrent originals, stale completion and Council reproduction cannot independently overwrite the selected result. Progress and waiting reasons are separate read observations. One logical selected result does not prove exactly-once external side effects. Lost posting response inspects the protected original publication operation and actual sink state, not a blind duplicate status. An absent inspectable sink is UNAVAILABLE. Missing idempotent status custody is a named unavailable surface, not success.
+
+Required-check/ruleset updates stay Runtime-owned and must not require this gate before the actual gate exists; interim ruling C remains distinct. Scheduler exposes per-job/per-host wait reasons and receipt references for Runtime/org-chart consumers; Pomar does not create another org-chart state writer.
+
+6. Acceptance and implementation boundary
+
+Required tests before live adoption: independent fitting/backfill and concurrent generation race; fingerprint replay conflict/lost start; stale observer and duplicate APFS backing; every applicable disk floor; caller/selection spoofing; fork secret/tailnet refusal; actual timeout/cancel/retained descendants; incomplete suites/logs and invalid-as-kill refusal; tampered/wrong/revoked/stale receipt; unavailable signer/reader/status; and reproduction mismatch preservation. Mutants require an assertion-caused kill, not compilation failure.
+
+Current state table
+Protected registry/transaction adapter: UNAVAILABLE
+Qualified exact CI profile on WORK: UNAVAILABLE
+Runner signer/trust/revocation registration: UNAVAILABLE
+Immutable receipt/log reader for this domain: UNAVAILABLE
+Connect-backed non-seat status identity/idempotent sink: UNAVAILABLE
+Source command/API implementation: NOT BUILT
+Existing ci-zero-employee shared-Data capacity observation: historical read only, not any of the above
+
+Pomar owns runner/provider implementation; scheduler owns placement; Runtime735 owns PR/ruleset consumption; Ledger owns durable state/carry; Council owns selection/review; ZEOconnect and actual trust owners own identity/custody. Each must return its exact adopted binding or explicit absence. No real key/account/service/ruleset, runtime actor, release or job is installed by this draft.

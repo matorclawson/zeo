@@ -1,0 +1,105 @@
+=== versions
+go version go1.27.0 darwin/arm64
+  ProductName:		macOS
+  ProductVersion:		27.0.1
+  BuildVersion:		26A434
+fd99194e733774900403935a998c478f59a4ce4e
+=== no-docker
+=== hygiene
+hygiene: deny-list entries=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+hygiene: files=406 findings=0
+=== gofmt
+=== go vet
+=== go test
+ok  	github.com/zeroemployeeorg/pomar/cmd/pomar	14.135s
+?   	github.com/zeroemployeeorg/pomar/cmd/pomar-agent-export	[no test files]
+ok  	github.com/zeroemployeeorg/pomar/cmd/pomar-agent-guest	1.518s
+?   	github.com/zeroemployeeorg/pomar/cmd/pomar-agent-host	[no test files]
+ok  	github.com/zeroemployeeorg/pomar/cmd/pomar-agent-login	14.938s
+?   	github.com/zeroemployeeorg/pomar/cmd/pomar-agent-owner	[no test files]
+?   	github.com/zeroemployeeorg/pomar/cmd/pomar-ci-caller	[no test files]
+ok  	github.com/zeroemployeeorg/pomar/cmd/pomar-dist	1.244s
+?   	github.com/zeroemployeeorg/pomar/cmd/pomar-hygiene	[no test files]
+ok  	github.com/zeroemployeeorg/pomar/cmd/pomar-shim	1.374s
+?   	github.com/zeroemployeeorg/pomar/cmd/pomar-source-input	[no test files]
+ok  	github.com/zeroemployeeorg/pomar/internal/agentartifact	2.346s
+ok  	github.com/zeroemployeeorg/pomar/internal/agentenv	29.787s
+ok  	github.com/zeroemployeeorg/pomar/internal/base	1.911s
+ok  	github.com/zeroemployeeorg/pomar/internal/boundary	1.360s
+ok  	github.com/zeroemployeeorg/pomar/internal/cache	1.583s
+--- FAIL: TestCrashedPublicationRetainsAndRecoversSameOneTimeEvent (0.02s)
+    journal_test.go:30: {   null} directory must be the current owner's private unlinked path
+FAIL
+FAIL	github.com/zeroemployeeorg/pomar/internal/calljournal	0.334s
+ok  	github.com/zeroemployeeorg/pomar/internal/capacity	1.336s
+ok  	github.com/zeroemployeeorg/pomar/internal/cicaller	8.594s
+ok  	github.com/zeroemployeeorg/pomar/internal/claudeactor	22.101s
+ok  	github.com/zeroemployeeorg/pomar/internal/codexseat	3.352s
+ok  	github.com/zeroemployeeorg/pomar/internal/debs	1.395s
+--- FAIL: TestInstallVersionsAndRollback (0.45s)
+    bundle_test.go:44: symlink/non-directory in prefix: /var
+--- FAIL: TestAgentGuidesAreVerifiedBeforeActivation (1.92s)
+    --- FAIL: TestAgentGuidesAreVerifiedBeforeActivation/AGENTS.md (0.25s)
+        bundle_test.go:64: symlink/non-directory in prefix: /var
+    --- FAIL: TestAgentGuidesAreVerifiedBeforeActivation/docs/health-and-diagnostics.md (0.31s)
+        bundle_test.go:64: symlink/non-directory in prefix: /var
+    --- FAIL: TestAgentGuidesAreVerifiedBeforeActivation/docs/attempt-progress.md (0.28s)
+        bundle_test.go:64: symlink/non-directory in prefix: /var
+    --- FAIL: TestAgentGuidesAreVerifiedBeforeActivation/docs/job-failure-diagnostics.md (0.23s)
+        bundle_test.go:64: symlink/non-directory in prefix: /var
+    --- FAIL: TestAgentGuidesAreVerifiedBeforeActivation/docs/service-upgrade.md (0.26s)
+        bundle_test.go:64: symlink/non-directory in prefix: /var
+    --- FAIL: TestAgentGuidesAreVerifiedBeforeActivation/docs/sessions.md (0.20s)
+        bundle_test.go:64: symlink/non-directory in prefix: /var
+    --- FAIL: TestAgentGuidesAreVerifiedBeforeActivation/docs/sessions-protocol.md (0.39s)
+        bundle_test.go:64: symlink/non-directory in prefix: /var
+--- FAIL: TestInstallFailsBeforeActivation (4.14s)
+    --- FAIL: TestInstallFailsBeforeActivation/tamper (0.45s)
+        bundle_test.go:89: symlink/non-directory in prefix: /var
+    --- FAIL: TestInstallFailsBeforeActivation/unexpected (0.42s)
+        bundle_test.go:89: symlink/non-directory in prefix: /var
+    --- FAIL: TestInstallFailsBeforeActivation/symlink (0.58s)
+        bundle_test.go:89: symlink/non-directory in prefix: /var
+    --- FAIL: TestInstallFailsBeforeActivation/missing (0.26s)
+        bundle_test.go:89: symlink/non-directory in prefix: /var
+    --- FAIL: TestInstallFailsBeforeActivation/mode (0.40s)
+        bundle_test.go:89: symlink/non-directory in prefix: /var
+    --- FAIL: TestInstallFailsBeforeActivation/manifest-path (0.43s)
+        bundle_test.go:89: symlink/non-directory in prefix: /var
+    --- FAIL: TestInstallFailsBeforeActivation/existing-version (0.42s)
+        bundle_test.go:89: symlink/non-directory in prefix: /var
+    --- FAIL: TestInstallFailsBeforeActivation/prefix-link (0.40s)
+        bundle_test.go:89: symlink/non-directory in prefix: /var
+    --- FAIL: TestInstallFailsBeforeActivation/existing-current (0.38s)
+        bundle_test.go:89: symlink/non-directory in prefix: /var
+    --- FAIL: TestInstallFailsBeforeActivation/locked (0.39s)
+        bundle_test.go:89: symlink/non-directory in prefix: /var
+FAIL
+FAIL	github.com/zeroemployeeorg/pomar/internal/distribution	6.607s
+ok  	github.com/zeroemployeeorg/pomar/internal/goproxy	1.404s
+ok  	github.com/zeroemployeeorg/pomar/internal/hygiene	1.188s
+ok  	github.com/zeroemployeeorg/pomar/internal/localclient	1.294s
+ok  	github.com/zeroemployeeorg/pomar/internal/manager	46.314s
+ok  	github.com/zeroemployeeorg/pomar/internal/mirror	25.714s
+ok  	github.com/zeroemployeeorg/pomar/internal/nativeworkload	1.324s
+ok  	github.com/zeroemployeeorg/pomar/internal/npmproxy	1.592s
+ok  	github.com/zeroemployeeorg/pomar/internal/ocilayout	3.991s
+ok  	github.com/zeroemployeeorg/pomar/internal/ownerclient	9.151s
+ok  	github.com/zeroemployeeorg/pomar/internal/proc	1.323s
+ok  	github.com/zeroemployeeorg/pomar/internal/providerfence	10.131s
+ok  	github.com/zeroemployeeorg/pomar/internal/pypiproxy	1.477s
+ok  	github.com/zeroemployeeorg/pomar/internal/result	2.975s
+ok  	github.com/zeroemployeeorg/pomar/internal/seatapi	1.938s
+ok  	github.com/zeroemployeeorg/pomar/internal/seatdecl	0.770s
+ok  	github.com/zeroemployeeorg/pomar/internal/seatterm	31.968s
+ok  	github.com/zeroemployeeorg/pomar/internal/serviceupgrade	1.633s
+ok  	github.com/zeroemployeeorg/pomar/internal/sessiond	16.218s
+ok  	github.com/zeroemployeeorg/pomar/internal/sign	1.242s
+ok  	github.com/zeroemployeeorg/pomar/internal/smoke	1.412s
+ok  	github.com/zeroemployeeorg/pomar/internal/termstate	8.422s
+ok  	github.com/zeroemployeeorg/pomar/internal/treeinput	20.744s
+ok  	github.com/zeroemployeeorg/pomar/internal/venue	2.398s
+ok  	github.com/zeroemployeeorg/pomar/internal/volume	1.577s
+ok  	github.com/zeroemployeeorg/pomar/tools	87.532s
+FAIL
+make: *** [test] Error 1
