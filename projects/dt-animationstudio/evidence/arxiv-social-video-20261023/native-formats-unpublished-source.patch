@@ -1,0 +1,331 @@
+diff --git a/brands/profrod/src/treatments/ChalkSlateClose.tsx b/brands/profrod/src/treatments/ChalkSlateClose.tsx
+index 3edca299..1f974cc9 100644
+--- a/brands/profrod/src/treatments/ChalkSlateClose.tsx
++++ b/brands/profrod/src/treatments/ChalkSlateClose.tsx
+@@ -79,6 +79,8 @@ export interface ChalkSlateCloseProps {
+   url: string;
+   /** Deterministic seed for the chalk rule and the star's crooked press. */
+   seed?: number;
++  /** Compact vertical spacing; type sizes remain tied to the card width. */
++  compact?: boolean;
+ }
+ 
+ function clamp01(n: number): number {
+@@ -136,6 +138,7 @@ export const ChalkSlateClose: React.FC<ChalkSlateCloseProps> = ({
+   cta,
+   url,
+   seed = 3,
++  compact = false,
+ }) => {
+   const unit = width / 900;
+   const px = (n: number): number => Math.round(n * unit);
+@@ -144,7 +147,8 @@ export const ChalkSlateClose: React.FC<ChalkSlateCloseProps> = ({
+   const rim = px(18);
+   const pad = px(56);
+   const inner = width - rim * 2 - pad * 2;
+-  const trayHeight = px(30);
++  const trayHeight = px(compact ? 18 : 30);
++  const ruleHeight = px(compact ? 14 : 22);
+ 
+   // Written in the order a teacher writes it, then the star is pressed on.
+   const lines = chalkLines(cta);
+@@ -152,7 +156,9 @@ export const ChalkSlateClose: React.FC<ChalkSlateCloseProps> = ({
+   const CTA_LINE_STAGGER = 0.42;
+   const CTA_LINE_SPAN = 0.62;
+   const ctaEnd =
+-    CTA_LINE_START + CTA_LINE_STAGGER * Math.max(0, lines.length - 1) + CTA_LINE_SPAN;
++    CTA_LINE_START +
++    CTA_LINE_STAGGER * Math.max(0, lines.length - 1) +
++    CTA_LINE_SPAN;
+ 
+   const pSlate = windowAt(t, 0, 0.4);
+   const pRule = windowAt(t, ctaEnd - 0.1, 0.4);
+@@ -206,7 +212,7 @@ export const ChalkSlateClose: React.FC<ChalkSlateCloseProps> = ({
+             position: "relative",
+             borderRadius: px(4),
+             overflow: "hidden",
+-            padding: pad,
++            padding: compact ? `${px(12)}px ${pad}px` : pad,
+             boxSizing: "border-box",
+             textAlign: "center",
+             backgroundColor: BOARD_MID,
+@@ -241,14 +247,16 @@ export const ChalkSlateClose: React.FC<ChalkSlateCloseProps> = ({
+             style={{
+               position: "relative",
+               width: inner,
+-              height: px(22),
+-              margin: `${px(18)}px auto ${px(14)}px`,
++              height: ruleHeight,
++              margin: compact
++                ? `${px(6)}px auto ${px(6)}px`
++                : `${px(18)}px auto ${px(14)}px`,
+             }}
+           >
+             <ChalkLine
+               progress={pRule}
+               size={inner}
+-              aspect={px(22) / inner}
++              aspect={ruleHeight / inner}
+               color={CHALK_WHITE}
+               width={0.0105}
+               roughness={0.16}
+@@ -261,7 +269,7 @@ export const ChalkSlateClose: React.FC<ChalkSlateCloseProps> = ({
+               style={{
+                 position: "absolute",
+                 left: inner - dustSize / 2,
+-                top: px(11) - dustSize / 2,
++                top: (compact ? ruleHeight / 2 : px(11)) - dustSize / 2,
+                 width: dustSize,
+                 height: dustSize,
+               }}
+diff --git a/packages/covers/src/videoCover/designs/PullQuote.tsx b/packages/covers/src/videoCover/designs/PullQuote.tsx
+index bc902f1c..bc9fe34c 100644
+--- a/packages/covers/src/videoCover/designs/PullQuote.tsx
++++ b/packages/covers/src/videoCover/designs/PullQuote.tsx
+@@ -21,10 +21,22 @@ const PullQuote: React.FC<VideoCoverDesignProps> = ({
+   height,
+ }) => {
+   const { quote, attribution } = extractQuote(props);
++  const portrait = height > width;
++  const cropSafe = height >= width;
++  // Keep essential copy inside the centered square shared by portrait crops.
++  // This is a conservative geometry contract, not a platform UI guarantee.
++  const squareTop = (height - width) / 2;
+ 
+   // Portrait quotes need a width cap as well as a height-based type scale.
+-  const quoteFontSize = Math.round(Math.min(height * 0.048, width * 0.071));
+-  const attrFontSize = Math.round(height * 0.022);
++  const quoteFontSize = Math.round(
++    Math.min(height * 0.048, width * (portrait ? 0.066 : 0.071)),
++  );
++  const attrFontSize = Math.round(
++    cropSafe ? Math.max(height * 0.022, width * 0.032) : height * 0.022,
++  );
++  const publisherFontSize = Math.round(
++    cropSafe ? Math.max(attrFontSize, width * 0.039) : attrFontSize,
++  );
+   const openQuoteSize = Math.round(height * 0.11);
+ 
+   return (
+@@ -72,8 +84,8 @@ const PullQuote: React.FC<VideoCoverDesignProps> = ({
+           position: "absolute",
+           left: width * 0.08,
+           right: width * 0.08,
+-          top: height * 0.2,
+-          height: height * 0.53,
++          top: cropSafe ? squareTop + width * 0.04 : height * 0.2,
++          height: cropSafe ? width * 0.67 : height * 0.53,
+           display: "flex",
+           alignItems: "center",
+           fontSize: quoteFontSize,
+@@ -93,7 +105,8 @@ const PullQuote: React.FC<VideoCoverDesignProps> = ({
+           position: "absolute",
+           left: width * 0.08,
+           right: width * 0.08,
+-          bottom: height * 0.08,
++          top: cropSafe ? squareTop + width * 0.75 : undefined,
++          bottom: cropSafe ? undefined : height * 0.08,
+           display: "flex",
+           flexDirection: "column",
+           gap: height * 0.012,
+@@ -110,7 +123,7 @@ const PullQuote: React.FC<VideoCoverDesignProps> = ({
+           data-hud-cover-text="attribution"
+           style={{
+             width: "100%",
+-            height: height * 0.1,
++            height: cropSafe ? width * 0.1 : height * 0.1,
+             flexShrink: 0,
+             lineHeight: 1.25,
+             fontSize: attrFontSize,
+@@ -131,10 +144,11 @@ const PullQuote: React.FC<VideoCoverDesignProps> = ({
+           position: "absolute",
+           left: width * 0.08,
+           right: width * 0.08,
+-          bottom: height * 0.035,
+-          height: height * 0.035,
++          top: cropSafe ? squareTop + width * 0.89 : undefined,
++          bottom: cropSafe ? undefined : height * 0.035,
++          height: cropSafe ? width * 0.07 : height * 0.035,
+           fontFamily: typography.mono,
+-          fontSize: attrFontSize,
++          fontSize: publisherFontSize,
+           lineHeight: 1.25,
+           color: colors.primary,
+           fontWeight: 600,
+@@ -191,7 +205,7 @@ const PullQuoteModule: VideoCoverDesignModule = {
+   name: "pull-quote",
+   displayName: "Pull Quote (editorial, quote-as-hero)",
+   Component: PullQuote,
+-  bestAspects: ["1x1", "9x16"],
++  bestAspects: ["1x1", "9x16", "4x5"],
+   bestFormats: ["article-spotlight", "quick-tip"],
+ };
+ 
+diff --git a/packages/covers/src/videoCover/designs/metadata.ts b/packages/covers/src/videoCover/designs/metadata.ts
+index 3b2f50e5..b71d3bbf 100644
+--- a/packages/covers/src/videoCover/designs/metadata.ts
++++ b/packages/covers/src/videoCover/designs/metadata.ts
+@@ -46,6 +46,6 @@ export const VIDEO_COVER_DESIGN_METADATA: readonly VideoCoverDesignMetadata[] =
+       name: "pull-quote",
+       displayName:
+         "Pull Quote — editorial emphasis (explicit: --design=pull-quote)",
+-      bestAspects: ["9x16", "1x1"],
++      bestAspects: ["9x16", "1x1", "4x5"],
+     },
+   ];
+diff --git a/packages/covers/src/videoCover/identity.test.ts b/packages/covers/src/videoCover/identity.test.ts
+index 406c7cff..127e45cc 100644
+--- a/packages/covers/src/videoCover/identity.test.ts
++++ b/packages/covers/src/videoCover/identity.test.ts
+@@ -94,7 +94,9 @@ describe("HUD thumbnail coverage and identity", () => {
+     )?.[0];
+     expect(measured).toContain(author);
+     expect(measured).toContain(publication);
+-    expect(measured).toContain("height:192px");
++    // The region remains bounded; real browser tests prove fit and crop
++    // containment without freezing an obsolete portrait layout height.
++    expect(measured).toMatch(/height:\d+px/);
+     expect(measured).toContain("width:100%");
+     expect(measured).not.toContain("overflow:hidden");
+   });
+diff --git a/packages/covers/src/videoCover/pickDesign.test.ts b/packages/covers/src/videoCover/pickDesign.test.ts
+index ad7136ba..45757c36 100644
+--- a/packages/covers/src/videoCover/pickDesign.test.ts
++++ b/packages/covers/src/videoCover/pickDesign.test.ts
+@@ -16,7 +16,7 @@ const article = videoPropsForCoverSchema.parse({
+ const DEFAULT_DESIGN = "hud-headline";
+ 
+ describe("article thumbnail selection", () => {
+-  it.each(["9x16", "1x1"] as const)(
++  it.each(["9x16", "1x1", "4x5"] as const)(
+     "uses the existing editorial cover for an article at %s",
+     (aspect) => {
+       expect(pickVideoDesign({ props: article, aspect }).name).toBe(
+@@ -24,7 +24,7 @@ describe("article thumbnail selection", () => {
+       );
+     },
+   );
+-  it.each(["4x5", "16x9"] as const)(
++  it.each(["16x9"] as const)(
+     "keeps the declared supported default at %s",
+     (aspect) => {
+       expect(pickVideoDesign({ props: article, aspect }).name).toBe(
+diff --git a/packages/hud-sm-shorts/src/templates/ArticleSpotlight.tsx b/packages/hud-sm-shorts/src/templates/ArticleSpotlight.tsx
+index af41085b..5af92f71 100644
+--- a/packages/hud-sm-shorts/src/templates/ArticleSpotlight.tsx
++++ b/packages/hud-sm-shorts/src/templates/ArticleSpotlight.tsx
+@@ -17,7 +17,12 @@ import { colors } from "@sa/render-remotion";
+ import { hudFonts } from "../brand/hudFonts";
+ import { formatAccents, emphasisAccents } from "../brand/formatTokens";
+ import { articleTimeline, articleReadingBeats } from "./articleTimeline";
+-import { hudType, hudLayout, fitDisplaySize } from "../brand/hudScale";
++import {
++  hudType,
++  hudLayout,
++  hudReadingType,
++  fitDisplaySize,
++} from "../brand/hudScale";
+ import { emphasizeHeadline } from "../brand/headlineEmphasis";
+ import { SceneBand } from "../brand/SceneBand";
+ import type { AspectRatio } from "../brand/VideoShell";
+@@ -197,7 +202,9 @@ const MainScene: React.FC<{
+   const L = hudLayout(ar);
+   // Portrait sampling found the reading copy too small at phone width.
+   // Spend more of the existing guarded band; never clip or shrink to fit.
+-  const bodyFontSize = Math.round(T.body * (ar === "9x16" ? 1.2 : 1));
++  const bodyFontSize = Math.round(
++    hudReadingType(ar).body * (ar === "9x16" || ar === "4x5" ? 1.2 : 1),
++  );
+   // Each authored idea receives a reading interval instead of revealing all
+   // copy once and holding a largely empty card until the close. These are
+   // visual reading beats, not claimed speech/ASR alignment.
+diff --git a/packages/hud-sm-shorts/src/templates/shared/scenes.tsx b/packages/hud-sm-shorts/src/templates/shared/scenes.tsx
+index 2955d242..385db3ee 100644
+--- a/packages/hud-sm-shorts/src/templates/shared/scenes.tsx
++++ b/packages/hud-sm-shorts/src/templates/shared/scenes.tsx
+@@ -321,6 +321,7 @@ export const CtaScene: React.FC<{
+         >
+           {closeTreatment === "chalk-slate" ? (
+             <ChalkSlateClose
++              compact={aspectRatio === "1x1" && !arrangement.row}
+               frame={localFrame}
+               fps={fps}
+               width={
+diff --git a/packages/image/src/renderer/hudCoverAttribution.test.ts b/packages/image/src/renderer/hudCoverAttribution.test.ts
+index 2ab7a3c3..5c1a5bfd 100644
+--- a/packages/image/src/renderer/hudCoverAttribution.test.ts
++++ b/packages/image/src/renderer/hudCoverAttribution.test.ts
+@@ -11,6 +11,7 @@ import {
+   createRenderContext,
+   destroyRenderContext,
+   renderComponent,
++  withRenderedPage,
+   type RenderComponentContext,
+ } from "./playwrightRenderer";
+ import { onTextLayoutHost } from "./textLayoutHost";
+@@ -48,6 +49,65 @@ describe.skipIf(!ready)("HUD PullQuote attribution fit", () => {
+     if (ctx) await destroyRenderContext(ctx);
+   });
+ 
++  it.each([1920, 1350, 1080])(
++    "retains the actual paper quote, attribution and publisher in the centered square at 1080x%s",
++    async (height) => {
++      const width = 1080;
++      const regions = await withRenderedPage(
++        ctx,
++        {
++          kind: "hud-sm-shorts-cover",
++          props: {
++            props: {
++              date: "2026-10-23",
++              video: {
++                ...SAMPLES["article-spotlight"],
++                author: "DeepSeek-AI",
++                publication: "arXiv · 2512.02556",
++                teaser:
++                  "We introduce DSA, an efficient attention mechanism that substantially reduces computational complexity while preserving model performance in long-context scenarios.",
++              },
++            },
++            designName: "pull-quote",
++            width,
++            height,
++          },
++          width,
++          height,
++          scale: 1,
++          mediaCharacters: [],
++        },
++        async (page) =>
++          page.locator("[data-hud-cover-text]").evaluateAll((elements) =>
++            elements.map((element) => {
++              const rect = element.getBoundingClientRect();
++              return {
++                name: element.getAttribute("data-hud-cover-text"),
++                top: rect.top,
++                bottom: rect.bottom,
++                left: rect.left,
++                right: rect.right,
++                text: element.textContent,
++              };
++            }),
++          ),
++      );
++      expect(regions.map((region) => region.name).sort()).toEqual([
++        "attribution",
++        "publisher",
++        "quote",
++      ]);
++      for (const region of regions) {
++        expect(region.text?.trim()).toBeTruthy();
++        expect(region.top).toBeGreaterThanOrEqual((height - width) / 2);
++        expect(region.bottom).toBeLessThanOrEqual((height + width) / 2);
++        expect(region.left).toBeGreaterThanOrEqual(0);
++        expect(region.right).toBeLessThanOrEqual(width);
++      }
++    },
++    120_000,
++  );
++
+   it.each([
+     [1080, 1920],
+     [1080, 1080],

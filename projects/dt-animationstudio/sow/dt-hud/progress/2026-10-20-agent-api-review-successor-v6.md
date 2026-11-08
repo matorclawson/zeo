@@ -1,0 +1,17 @@
+# HUD API review successor and replay investigation
+
+sow: dt-hud-SOW-01
+
+Independent source finding HUD3-F1 is implemented in the existing candidate: a completed backend receipt now requires nonblank video and manifest references plus actual cover/log fields. Missing, empty and wrong-type fields fail even with three valid thumbnails. Original failing outcomes/data and partial-video/failed-thumbnail behavior remain covered. All25receipt boundary tests pass; disabling only completed-shape validation reproduces17failures (8othercases pass).
+
+The open close-replay question produced one concrete bugfix: overshooting springs generated invalid negative CSS blur. Chromium rejects it and retains its previous filter, making the appearance depend on seek history. Four CSS blur interpolations in the HUD CTA, shared CategoryLabel and two shared motion hooks now clamp at the valid CSS boundary. Spring motion, opacity, typography and art remain unchanged. Four real-component/hook regressions fail with old expressions. Two independent native stills matched exactly; remaining full-movie replay differences are not declared fixed.
+
+Exact28file source packet: /Volumes/ZeoWork/dt-hud-maintainer/records/evidence/hud-agent-api/source-packet-v6.json; patch agentic-hud-api-v6.patch in same directory, SHA256118d277200e64873906ccd0a1455e409f8234fca0e35c14cc3cfacb155cc99dd. Basee787160d51319acc2d605f28946e406fe52b9e4e; ownbranch dt-hud-maintainer/first-consuming-example. All28pins unchanged before/after normalvalidation; patch applycheck against exactbase passes via temporaryindex. Earlier v3receiving, v4/v5intermediate replay evidence and filed records remain unchanged historical pins.
+
+Correction: v5 QA ran max-warnings0 without ESLINT_STRICT1; its strict-PASS wording was overstated. Actual strict rerun refused the TSX regression outside the existing tests/**/*.ts include and then an import-type annotation warning. v6 follows the normal .ts test convention using React.createElement and a type-only namespace import. The real strict all-touched lint now passes, with no disabled rule, project exclusion or tsconfig relaxation.
+
+Final focused counts: CLI57, HUD192, shared visuals571; all pass. CLI/HUD/shared typechecks and strict lint pass. Actual v6 stdinJSON hud-create render returns exit0, completed pipeline, video/manifest/cover/three mandatory thumbnails/logs; actual shape validator accepts the real producer output. Artifact hashes/paths and logs are retained in validation-v6.json and v6-validation/ in the evidence directory.
+
+The normal dt verify was run on this exact frozen successor under the owned existing host lock, with legitimate live authority retained. Exit2; failed workspaces: @sa/studio-web@0.1.0, @sa/cast-art-pipeline@0.1.0, @ducktyper/cli@0.1.0, @sa/episode-materializer@0.1.0, @sa/render-cli@0.1.0, @sa/rigging-review@0.1.0. Full log/summary retained under v6-validation/. This is actual successor qualification evidence, not a waiver or green gate. No unrelated test/path edits, bypass, commit, push, PR or production act.
+
+HUD01-CLOSE-REPLAY remains active: v5pair uses identical captured resolved props but116of602decoded frame hashes differ (385..500). Source6 changes receipt validation/test harness only after that pair; it is not a claim of whole-movie pixel identity. NegativeCSS failure is fixed, remaining capture-versus-encoding isolation and independent full-sequence/listening acceptance remain open. Platform owns shared gate-env triage; source receiving/merger admission remain separate.
