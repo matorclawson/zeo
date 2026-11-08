@@ -1,0 +1,44 @@
+---
+sow: zeo-rt
+project: zero-employee
+n: 533
+rev: 1
+supersedes: 532
+schema_rev: 17
+created: 2026-10-14
+updated: 2026-10-14
+requested_by: "Architect193156 conditional advance v8 voice: corelimit0, twoQUITmasks andoneactualundoQUITcase only"
+issue_first: true
+sow_repo: rodriveracom/org-zeroemployeeorg
+sow_worktree: /Volumes/AIPEMedia1/code/zeo-recovery-20261003/records/rt-publication-20261008
+work_repo: same-as-sow_repo
+work_worktree: /Volumes/AIPEMedia1/code/zeo-recovery-20261003/records/rt-publication-20261008
+branch: records/zeo-rt-clean-corrected-20261012
+last_host: matormini
+last_head_sow_repo: cce991c9c0ef029c36f42d8852267e969ca9cc6a
+last_head_work_repo: cce991c9c0ef029c36f42d8852267e969ca9cc6a
+status: HELD
+lifecycle: SELF-CORRECTION
+done_when: "Council confirms exact pre-approved v8 delta, Architect checks condition, one original ENG190/syntax13 qualification and reviewed operator page"
+restaufwand: 3
+restaufwand_unit: exact_delta_confirmation_original_qualification_page
+next_three_acts:
+  - "Council confirms v8 diff exactly corelimit0/twoQUITmasks/oneQUITtest plus names/hashes; Architect own check before RTnative"
+  - "Retarget unlaunched v7 dataprep into distinct v8 scope, push exact prelaunch/custody record, then one original normal ENG190"
+  - "HealthN1 requires observed guest-only transport origin/distinguishableegress/no nonce logs/ratecap/receipt handshake beforeONEoperatorquestion; CI532 shape approved notadopted"
+abweichung: DISCOVERED-WORK
+---
+
+# Disable core dumps and mask QUIT before the original native qualification
+
+Created and last updated2026-10-14. Source switch: CI532v2 is pushedcce991c9 and Council shapeAPPROVE0conditions ans_12978010306381ad (notadoption); health531v3 C1/custody/originclosed/C2closedconditionalN1 ans_1f7756e6a7f13f38. Criticalrules530v7 had Councilsource+harnessAPPROVE, then Architectmsg-architect-20261014T193156Z-c0186c APPROVEitems1-4/189fixturepasses plusone required core/QUITdelta. Hisvoice is explicitly GIVENINADVANCE onlyifv8exactlythisdelta andtest plusnames/hashes, withCouncilconfirmationandhischeck. Thisrecordpreparesit; noRTsource/native/main/admin/root/APIexecution hasrun.
+
+Exactv8: paste 5221b489ed640499fbe0f4cb531748b5a8e50cfb78e14278f442dc15bd35a817; controller 10c1752e4ffe0318615334d7758348257b58bdc5a7507824246a91eaf83960a5; readableadmin a21f354ed857e9dee62726fe56023c41d12c263d047eb32935cc92b8cc44c133; harnessaggregate ee7de825c31962b72706ce0abeaabd9983201539a779c463f2bffa5299c4f748; runner 94f3423051f34770d6a19402257aa3a1af8597f8259e0b71a11de017818f5e71. Planner5325cf0b/observerde163822/scope7f4dfdf0/intended2b5add98 remainidenticalbytes. Data-only checksverify144manifestlines/7members/decodedbody; controllernormalizeddiffassertsexactexpected3linechanges andfirst4signalscaseprefixunchanged afterrename. NoRTest,syntaxorcaseexecution isclaimed. Canonicalevidence sow533/rules-packet-v8.REVIEW-ONLY includesfullsource/fixtures/hashesandshortREVIEW-DELTA-v8.md.
+
+Thecontrollerfirstcommand is ulimit-c0||exit2, beforeanycontrollerwork/tokeninput; ifcoredumpscannotbedisabled,itrefuses. QUITisaddedtobothundo_all/finishignorelines. Nootheroperationalpolicychanges. ThenewsignalscaseforcesDEFAULTSIGQUITbeforeaFOREGROUNDBashchildtodefeatasyncshellautomaticignore, runsexactundo_allwithstubbedundo_repousingexactbounded/ownedshortchild, verifiesactualkernelparentbeforethechildsignalsitsownwrapper, andassertsQUITignore/corelimit0/1restored/0unknown/completion. Noalteredproductionmain/root/auth/GitHub/sudo/foreignprocess everrunsinharness. Countsbecome190/13scripts/eightstages; versions/hashbindingsonlyelsewhere. Tokenatrestdumpgap isclosedinsource,notprovenlivebythisfiling. SIGKILL/physicalcrashstillpreservesunknownoriginaleffectsforreconciliation,neverautomaticmutationretry.
+
+V7nativepreparationwasdata-onlyandNEVERLAUNCHED/NEVERSTAGED. MetadatareadUID504/ENG-UK-0006/toolhashesmatched; itsfirstabsenttargetcheckreturned127because/usr/bin/testdoesnotexistonDarwin. Correctedreadonlybuiltincheckconfirmedtargetabsent/nonsymlinkandparent504:0700,rc0. Nooriginalnativehelperoccurrenceeverstarted,sothisisnotaretryofunknownwork. Supersededv7recipe snapshotswithDO-NOT-RUNlabelare retained; oldbundle0c9e8b90 remainslocalZeoWork. V8getsnewsourcebundle/namespace/pushedprelaunchrecordafterexactvoices,usingexistingnormalhelpernode27db838b/9c21b2f3/admitload0.67/wait10,nonewpriority/grant/foreignstop. Livebashd59c6f23/jq6de4a915/perl85e56211wereobserved,notexecutedascandidategate.
+
+Operatorpageafterqualificationwillcarryplaincopy-not-moveCI,If-Matchresidual,rodadmin-consoleonly,suppliedSUDO_USERguardnotauth,proofpersistfailureall18rollback,noCtrl-CuntilRESULT,privatewhole18preview/admin/register/canary/readback,rules-onlyundoanddistinctlockrecovery. Cached18proofisnotcurrentGitHubattestation; livecanaryandprivilegedfiles/token/sudo/installremainNOT_RUN. PriorC/Architectfixtureexecutionsare theirreviews,neverRTreceivinggrade.
+
+State:v8exactconditionaldelta prepared/published,firstremainingactCouncilconditionconfirmationthenArchitectcheck. Remaining3units=exactvoices,oneoriginalqualification,operatorpage. HealthownerclosureandN1muststateactualcollectortransportorigin/peeridentitymatchesenrolledguest-onlyegress; sharedhost/guestNATcannotpass,rawnonceonlyfixedtoolinput/unlogged/expirybound,perorigin/concurrencyprotectcollector,andwrite/deletehandshake viafixedtoolpathreceiptread. These aremissingbeforeONEoperatorpackage,noliveroute/key/probegrant. CI5320conditiondesignapprovalstillneedsauthoritativescope/billing/ownerqualification/migrationsequence;itsfairnessproposaldoesnotmoveCouncilMatRulingCgatestoENG. Originalsixheartbeat/ACTIVEwriter/outbox/provider/pilot/volumegapsremainopen. Privateresumeaidisnotauthority. All decisions and ruling requests filed this session: yes.
