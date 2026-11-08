@@ -1,0 +1,3 @@
+sow: pomar-SOW-87 / POMAR-CC-SOW-37 receiving
+
+Executed the reviewed single fresh reconcile19:16:30–19:16:32Z after freshPC1-PC5 and CouncilAMENDMENT1 receipt. HTTP200butexecution_unknown with80nativecoverage issues; retiredNOT_RUN; original12actionhashes/otherenvironments unchanged;16GiBworkspace retained. Neworiginalreconcile-current-retire-v3-20261021 now consumed; no automaticretry/newID. Temporaryhoststopped exactPID/birth/reapedexit0. Nativeevidence d82b16e0... matchesaction. See projects/pomar/evidence/pomar/cc143-fresh-reconcile-held-20261023/CHECKPOINT.md foractualreceipt. Council/CCnotified; futureobservercompatibility/reviewrequired, no resourceclaimrelease orhistoricaltaskeffectcompletion inferred. Session01a101bc-0986-79e1-b3bd-b3bbc2a05da2.

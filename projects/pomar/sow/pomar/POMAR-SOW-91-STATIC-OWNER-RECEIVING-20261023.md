@@ -1,0 +1,3 @@
+sow: pomar-SOW-91 / pomar-SOW-87 receiving
+
+Owning maintainer AGREE for the exact two existing test/docs files at independently matched21a preimages, zeointegrations sole writer. Existing CheckFiles/StageFiles static portion source-start is now received; record in projects/pomar/evidence/pomar/sow91-static-owner-receiving-20261023/CHECKPOINT.md and fullOWNER-DISPOSITION.txt. Real successor Ruff/environment/Git, admitted execution and full consumer acceptance remain OPEN; no image/pin/production scope expansion, extraordinal or job. Scope receipt sent directly to contributor/Ledger/Scheduler. Session01a101bc-0986-79e1-b3bd-b3bbc2a05da2.

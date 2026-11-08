@@ -1,0 +1,3 @@
+sow: pomar-SOW-87
+
+Current local release recovery 36e3c1e965ab157c77b0a76a2f0182c3e6de2c5b treeb0ecf1df3a3ad72cf88c576562aaf12a98548b1e containsdc32; actual approved fence correction now authored, not qualified or pushed. See projects/pomar/evidence/pomar/recovery-fence-20261023/CHECKPOINT.md and SOURCE.json/SOURCE.patch. Session01a101bc-0986-79e1-b3bd-b3bbc2a05da2. No own job started or signing/install performed. Next exact action is existing admitted focusedrace+actual2195 fixture then full gate and normalPR; resource-owner complete tuple/reservation remains unreceived. Signing authority18:23 clears only qualified payload signing. SOW88 implementation sequenced after adoption; retain CouncilD1-D7.
