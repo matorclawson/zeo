@@ -1,0 +1,5 @@
+Runtime715/PROFROD265 actual Architect filing receipt.
+
+Primary msg-architect-msg-architect-zeo-rt-do218-219-filed-20261104 at12:54:50Z confirms both lines filed at12:53Z on operator page, byte-exact in app: Do218 prepare17bcb5d4/626a and Do219 activation273bb66a/a15c. This is Architect-reported filing, not operator execution, target readiness, upload, activation or live acceptance.
+
+All actions finish before13:20:24Z. Architect reads actual operator results and public site if run. If not run by then, Runtime prepares expiry-only same-source re-seal with exact delta to both readers, then Architect refiles. Nothing else changes. Before regenerating, establish forms were unused/unexecuted; elapsed time alone is not proof of target state. Any execution/partialUNKNOWN/consumption requires separate inspection/disposition and cannot be refreshed. No Runtime timer/registrar or automatic actor-wake promise created; no operator results received as of this receipt. Existing private-source/UNKNOWN/undo/sourceprofile limits remain.
