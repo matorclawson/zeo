@@ -1,0 +1,157 @@
+From e0bf694e0c866606bef540cdbd7c24f22fa9e3d8 Mon Sep 17 00:00:00 2001
+From: matorclawson <261499607+matorclawson@users.noreply.github.com>
+Date: Tue, 20 Oct 2026 13:18:50 +0100
+Subject: [PATCH 7/7] Close the Council round 2 findings of ledger-check:
+ accurate release note on symlink and root confinement and on shell expansion,
+ quote and backslash joins, sharp s, prose punctuation, ignorables, and tests
+ for the generic open error and the read failure
+
+sow: ZEO-LEDGER-SOW-207
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+---
+ .release/20261020-zeo-sow-ledger-check.md |  2 +-
+ internal/authoring/ledgercheck.go         | 12 +++-
+ internal/authoring/ledgercheck_test.go    | 75 +++++++++++++++++++++++
+ 3 files changed, 85 insertions(+), 4 deletions(-)
+
+diff --git a/.release/20261020-zeo-sow-ledger-check.md b/.release/20261020-zeo-sow-ledger-check.md
+index 59ed414e..3dd93854 100644
+--- a/.release/20261020-zeo-sow-ledger-check.md
++++ b/.release/20261020-zeo-sow-ledger-check.md
+@@ -1,3 +1,3 @@
+ kind: minor
+ 
+-Add `zeo sow ledger-check [--json] [--fail-on-unparsed] FILE...`, which refuses a SHIPPED SOW ledger item whose own check or gate has a path component named progress, so a plain progress record is never a SHIPPED check. Each file is read with the keystone frontmatter reader (anchors, aliases, merge keys, explicit and escaped keys, tags and YAML escapes decode as the reader decodes them) and relative arguments resolve under the root only. Output names file, item and field, never the check text. A file the reader cannot parse is named UNPARSED and makes the reported coverage incomplete; it exits 0 unless `--fail-on-unparsed` is given. A file over 8 MiB, one that is not a regular file, a symbolic link (not followed), a relative path that leaves the root, and a file that does not exist or cannot be read are each refused, never skipped, named under not_scanned, and the reported coverage reads incomplete while the remaining files are still scanned; map keys of a check or gate are inspected like values; and a token ends at a colon, hash, question mark, at sign, plus or any Unicode space, with format characters removed and case folded. A path-like token counts only when, after lower-casing and path.Clean, it contains sow/<stream>/progress, starts with progress/ after any leading ../ segments, or ends in /progress/<name>.md; prose slash lists such as HELD/FINDING/PROGRESS do not count.
++Add `zeo sow ledger-check [--json] [--fail-on-unparsed] FILE...`, which refuses a SHIPPED SOW ledger item whose own check or gate has a path component named progress, so a plain progress record is never a SHIPPED check. Each file is read with the keystone frontmatter reader (anchors, aliases, merge keys, explicit and escaped keys, tags and YAML escapes decode as the reader decodes them). A relative argument is checked lexically (path.Clean and filepath.IsLocal) and joined under the root, but the verb does NOT confine file access: a symbolic link as the final path component is not followed, while a symlinked directory component and an in-root .. link are followed by the operating system, and an absolute argument is read wherever it points. Output names file, item and field, never the check text. A file the reader cannot parse is named UNPARSED and makes the reported coverage incomplete; it exits 0 unless `--fail-on-unparsed` is given. A file over 8 MiB, one that is not a regular file, a symbolic link as the final path component (not followed), a relative path that leaves the root lexically, and a file that does not exist or cannot be read are each refused, never skipped, named under not_scanned, and the reported coverage reads incomplete while the remaining files are still scanned; map keys of a check or gate are inspected like values; and a token ends at a colon, hash, question mark, at sign, plus or any Unicode space, with format characters, variation selectors and default-ignorable characters removed, quote and backslash characters deleted, and case folded (the sharp s as ss), and with prose punctuation at the edge of a token ignored. Shell word assembly and expansion (variables, command substitution, globs, brace expansion) are NOT detected. A path-like token counts only when, after lower-casing and path.Clean, it contains sow/<stream>/progress, starts with progress/ after any leading ../ segments, or ends in /progress/<name>.md; prose slash lists such as HELD/FINDING/PROGRESS do not count.
+diff --git a/internal/authoring/ledgercheck.go b/internal/authoring/ledgercheck.go
+index f762a0f3..0d696357 100644
+--- a/internal/authoring/ledgercheck.go
++++ b/internal/authoring/ledgercheck.go
+@@ -43,7 +43,7 @@ type LedgerCheckResult struct {
+ // pathTokenBreaks are the characters that end a path-like token inside a check or gate string, besides any Unicode space.
+ // The colon, hash, question mark, at sign and plus end a token so that "git show HEAD:sow/s/progress/x", "x.md#L3", "x.md:12",
+ // "x?raw" and "@sow/..." cannot hide a path.
+-const pathTokenBreaks = " \t\r\n\"'`;|&()<>=,{}[]$:#?@+"
++const pathTokenBreaks = " \t\r\n`;|&()<>=,{}[]$:#?@+!*~\u2018\u2019\u201c\u201d\u2026\u2014\u3002"
+ 
+ // foldRune is a simple case folding: it maps U+017F (long s) and the Kelvin sign onto their ASCII letters.
+ func foldRune(r rune) rune { return unicode.ToLower(unicode.ToUpper(r)) }
+@@ -67,8 +67,11 @@ func stripIgnorable(s string) string {
+ // ruling on the rule owner side, ans_64af0bf3750f9f00), and a word without a slash is not a path.
+ func namesProgressComponent(s string) bool {
+ 	s = strings.Map(foldRune, stripIgnorable(s))
++	// Shell word assembly by quote or backslash joins ("prog''ress", pro\gress) reads the same record, so those characters are deleted before
++	// tokenizing; the sharp s folds to ss because a case-insensitive file system reads progre\u00df as progress.
++	s = strings.NewReplacer("'", "", "\"", "", "\\", "", "\u00df", "ss").Replace(s)
+ 	for _, tok := range strings.FieldsFunc(s, func(r rune) bool { return unicode.IsSpace(r) || strings.ContainsRune(pathTokenBreaks, r) }) {
+-		tok = strings.TrimRight(tok, ".")
++		tok = strings.TrimLeft(strings.TrimRight(tok, "._"), "_")
+ 		if !strings.Contains(tok, "/") {
+ 			continue
+ 		}
+@@ -91,6 +94,9 @@ func namesProgressComponent(s string) bool {
+ 	return false
+ }
+ 
++// readBoundedFn is the bounded read; a test replaces it to reach the read-failure branch.
++var readBoundedFn = readBounded
++
+ var progressFileRE = regexp.MustCompile(`/progress/[^/]+\.md$`)
+ 
+ // flatten returns every string a decoded YAML value holds: a scalar, the elements of a list, and the keys and values of a map.
+@@ -235,7 +241,7 @@ func LedgerCheck(root string, files []string) (LedgerCheckResult, error) {
+ 			notScanned(p, "could not be opened, so it was not read")
+ 			continue
+ 		}
+-		data, overflow, e := readBounded(f, ledgerCheckMaxBytes)
++		data, overflow, e := readBoundedFn(f, ledgerCheckMaxBytes)
+ 		f.Close()
+ 		if e != nil {
+ 			notScanned(p, "read failed, so it was not scanned")
+diff --git a/internal/authoring/ledgercheck_test.go b/internal/authoring/ledgercheck_test.go
+index 552bfc1d..a9cc8be0 100644
+--- a/internal/authoring/ledgercheck_test.go
++++ b/internal/authoring/ledgercheck_test.go
+@@ -599,3 +599,78 @@ func TestHelpNamesTheExitCodes(t *testing.T) {
+ 		t.Errorf("help does not name the exit codes: %q", out.String())
+ 	}
+ }
++
++// --- Council round 2 (ans_2a6122f436acc1c8): SOURCE ADEQUATE with one note condition and the P3s A to D ---
++
++func TestShellJoinsSharpSAndProsePunctuationAreClosed(t *testing.T) {
++	yes := map[string]string{
++		"empty single quotes":   "cat sow/s/prog''ress/x.md",
++		"empty double quotes":   "cat sow/s/prog\"\"ress/x.md",
++		"backslash":             "cat sow/s/pro\\gress/x.md",
++		"quote then letters":    "cat \"sow/s/prog\"ress/x.md",
++		"sharp s":               "cat sow/s/progreß/x.md",
++		"capital sharp s":       "cat sow/s/progreẞ/x.md",
++		"curly double quotes":   "cat “sow/s/progress/x.md”",
++		"curly single quotes":   "cat ‘progress/x’",
++		"markdown bold":         "see **sow/s/progress/x.md**",
++		"markdown strike":       "see ~~progress/x~~",
++		"markdown italic":       "see _progress/x_",
++		"bang":                  "run progress/x!",
++		"ellipsis":              "run progress/x…",
++		"em dash before":        "—progress/x",
++		"ideographic full stop": "progress/x。",
++		"CGJ inside":            "cat sow/s/pro͏gress/x",
++		"invisible plus":        "cat sow/s/pro⁤gress/x",
++		"hangul filler inside":  "cat sow/s/proㅤgress/x",
++		"hangul choseong fill":  "cat sow/s/proᅟgress/x",
++	}
++	for name, s := range yes {
++		if !namesProgressComponent(s) {
++			t.Errorf("%s: not found in %q", name, s)
++		}
++	}
++	no := map[string]string{
++		"quoted prose":      "say 'hello' and \"bye\" about a/b",
++		"backslash text":    "cat a\\b",
++		"underscore name":   "cat docs/my_progress_notes/x",
++		"sharp s elsewhere": "cat docs/straße/x",
++	}
++	for name, s := range no {
++		if namesProgressComponent(s) {
++			t.Errorf("%s: false hit in %q", name, s)
++		}
++	}
++}
++
++func TestGenericOpenAndReadErrorsAreNotScannedAndTheRestContinues(t *testing.T) {
++	dir := t.TempDir()
++	good := filepath.Join(dir, "good.md")
++	os.WriteFile(good, []byte(ledgerDoc(shippedProgress)), 0o644)
++	// ENOTDIR: a path through a regular file reaches the generic open-error branch
++	res, err := lcWithDeadline(t, dir, []string{filepath.Join(good, "x.md"), good})
++	if err == nil || len(res.NotScanned) != 1 || res.Checked != 1 || res.Coverage == "complete" || len(res.Refused) != 2 {
++		t.Errorf("ENOTDIR: %v %+v", err, res)
++	}
++	found := false
++	for _, r := range res.Refused {
++		if strings.Contains(r.Reason, "could not be opened") {
++			found = true
++		}
++	}
++	if !found {
++		t.Errorf("the generic open-error reason is missing: %+v", res.Refused)
++	}
++	// a read failure after a successful open
++	old := readBoundedFn
++	readBoundedFn = func(r io.Reader, limit int64) ([]byte, bool, error) {
++		return nil, false, errors.New("injected read failure")
++	}
++	defer func() { readBoundedFn = old }()
++	res, err = lcWithDeadline(t, dir, []string{good})
++	if err == nil || len(res.NotScanned) != 1 || res.Coverage == "complete" || res.Checked != 0 || len(res.Refused) != 1 {
++		t.Fatalf("read failure: %v %+v", err, res)
++	}
++	if !strings.Contains(res.Refused[0].Reason, "read failed") || strings.Contains(res.Refused[0].Reason, "injected") {
++		t.Errorf("the finding is wrong or leaks the raw error text: %q", res.Refused[0].Reason)
++	}
++}
+-- 
+2.55.0
+

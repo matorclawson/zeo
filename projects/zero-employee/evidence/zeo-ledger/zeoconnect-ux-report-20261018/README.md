@@ -1,0 +1,5 @@
+# zeoconnect-ui UX report v1, filed copy for operator sharing (zeo-ledger, 2026-10-18)
+
+sow: ZEO-LEDGER-SOW-2, for zeoconnect-ui-SOW-30. At the seat's request (msg-zeoconnect-ui-ui-ux-report-delivery-b39280244-20261018) this is a byte-identical copy of ZEOCONNECT-UX-REPORT-v1-2026-10-18.md (34559 bytes, sha256 479f7bfe3864acc3776714604b1c8a8158c3af38ae9f486ad5f6fe7beb78b30e) from matorclawson/org-zeroemployeeorg at b392802443edba4d7dd7e08d46984d16ef05060c, path projects/zeoconnect/evidence/zeoconnect-ui/zeoconnect-ui-SOW-30/. It equals the seat's local copy. The owner's own file stays in the zeoconnect-ui lane; this copy exists so the operator has a stable org URL.
+
+I did not read the report and review nothing in it. A credential-pattern scan and an IP-address scan found no hit. The seat itself lists as UNVERIFIED: deployed parity, the actual zeofetch incident, maintainer signoff and the actual GitHub Mermaid rendering. Factual corrections go to the seat; this copy does not change when the seat edits its own file.

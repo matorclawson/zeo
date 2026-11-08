@@ -1,0 +1,449 @@
+{
+  "explicit_adaptations": [
+    "Do not blindly port catalogue.build/infer customer heuristics: use retained, reviewed snapshot versions for the first bundle; any selected formatting helper closure must be enumerated in the adopted transfer manifest.",
+    "Replace SQLite/store and machine-path semantics with a scoped PostgreSQL/original-storage repository contract.",
+    "No code, customer data/history, provider auth/write/bank modules or unapproved dependencies transferred.",
+    "Static names/call analysis does not prove runtime completeness, rights, compatibility, identity or accepted code."
+  ],
+  "files": [
+    {
+      "imports": [
+        "import csv",
+        "import json",
+        "import re",
+        "import shutil",
+        "import sqlite3",
+        "from collections import Counter, defaultdict",
+        "from datetime import date",
+        "from decimal import Decimal, InvalidOperation",
+        "from pathlib import Path",
+        "from .extraction import extract, media_type",
+        "from .store import atomic_write, digest, now, write_json"
+      ],
+      "lexical_local_function_closure": [
+        {
+          "calls": [
+            "Decimal",
+            "str",
+            "value.lstrip",
+            "value.lstrip().startswith"
+          ],
+          "function": "csv_safe",
+          "line": 313,
+          "seed": true
+        },
+        {
+          "calls": [
+            "Counter",
+            "Path",
+            "Path(source).resolve",
+            "ValueError",
+            "any",
+            "atomic_write",
+            "dict",
+            "digest",
+            "failures.append",
+            "len",
+            "media_type",
+            "now",
+            "p.is_file",
+            "p.is_symlink",
+            "p.read_bytes",
+            "p.relative_to",
+            "sorted",
+            "source.exists",
+            "source.is_dir",
+            "source.rglob",
+            "store.audit",
+            "store.db.execute",
+            "store.db.execute('SELECT 1 FROM sources WHERE document_id=? AND path=?', (doc_id, str(p))).fetchone",
+            "store.db.execute('SELECT media_type FROM documents WHERE id=?', (doc_id,)).fetchone",
+            "store.snapshot",
+            "str",
+            "target.exists",
+            "target.read_bytes",
+            "x.startswith"
+          ],
+          "function": "ingest",
+          "line": 61,
+          "seed": true
+        },
+        {
+          "calls": [
+            "ValueError",
+            "actor.strip",
+            "all",
+            "json.dumps",
+            "json.loads",
+            "metadata.get",
+            "metadata.get(k, '').strip",
+            "metadata.get(k, '').strip().casefold",
+            "other.get",
+            "other.get(k, '').strip",
+            "other.get(k, '').strip().casefold",
+            "reason.strip",
+            "store.audit",
+            "store.db.commit",
+            "store.db.execute",
+            "store.db.rollback",
+            "store.document",
+            "store.snapshot",
+            "validate"
+          ],
+          "function": "review",
+          "line": 214,
+          "seed": true
+        },
+        {
+          "calls": [
+            "', '.join",
+            "Decimal",
+            "ValueError",
+            "all",
+            "amount.is_finite",
+            "any",
+            "date.fromisoformat",
+            "isinstance",
+            "key.endswith",
+            "metadata.get",
+            "metadata.get(k, '').strip",
+            "metadata.items",
+            "re.fullmatch",
+            "required.issubset",
+            "set",
+            "sorted"
+          ],
+          "function": "validate",
+          "line": 157,
+          "seed": true
+        }
+      ],
+      "path": "src/dreamhuggers_expenses/pipeline.py",
+      "selected_seams": [
+        "ingest",
+        "validate",
+        "review",
+        "csv_safe"
+      ],
+      "sha256": "305e8085844239dfa431f1f301fc6bce5a8a6e0b24bda6c6eaad53dc65d3d1d8"
+    },
+    {
+      "imports": [
+        "import csv",
+        "import html",
+        "import io",
+        "import json",
+        "import os",
+        "import re",
+        "import shutil",
+        "import tempfile",
+        "import unicodedata",
+        "import zipfile",
+        "from collections import Counter",
+        "from datetime import date",
+        "from decimal import Decimal, InvalidOperation",
+        "from pathlib import Path",
+        "from urllib.parse import quote",
+        "from .pipeline import csv_safe",
+        "from .store import atomic_write, digest, now, write_json"
+      ],
+      "lexical_local_function_closure": [
+        {
+          "calls": [
+            "dict",
+            "entries.append",
+            "entry['flags'].append",
+            "f.get",
+            "f['invoice_number'].strip",
+            "f['invoice_number'].strip().casefold",
+            "f['supplier'].strip",
+            "f['supplier'].strip().casefold",
+            "fields.get",
+            "fields.pop",
+            "groups.setdefault",
+            "groups.setdefault(key, []).append",
+            "groups.values",
+            "infer",
+            "int",
+            "json.loads",
+            "json.loads(extraction[0]).get",
+            "len",
+            "metadata.items",
+            "reviewed.get",
+            "store.db.execute",
+            "store.db.execute('SELECT * FROM documents ORDER BY id').fetchall",
+            "store.db.execute('SELECT metadata,actor,reason FROM catalogue_reviews WHERE document_id=?', (doc['id'],)).fetchone",
+            "store.db.execute('SELECT result FROM extractions WHERE document_id=? ORDER BY id DESC LIMIT 1', (doc['id'],)).fetchone"
+          ],
+          "function": "build",
+          "line": 426,
+          "seed": false
+        },
+        {
+          "calls": [
+            "Path",
+            "Path(output).resolve",
+            "ValueError",
+            "build",
+            "date.today",
+            "digest",
+            "e['fields'].get",
+            "index_path.read_text",
+            "index_path.read_text().replace",
+            "index_path.write_text",
+            "len",
+            "named_path",
+            "original",
+            "os.path.relpath",
+            "os.replace",
+            "output.exists",
+            "output.parent.mkdir",
+            "output.suffix.lower",
+            "p.is_file",
+            "p.read_bytes",
+            "p.relative_to",
+            "root.mkdir",
+            "root.rglob",
+            "shutil.copyfile",
+            "sorted",
+            "str",
+            "target.parent.mkdir",
+            "tempfile.TemporaryDirectory",
+            "write_indexes",
+            "write_json",
+            "z.write",
+            "zipfile.ZipFile"
+          ],
+          "function": "bundle",
+          "line": 738,
+          "seed": true
+        },
+        {
+          "calls": [
+            "a.lower",
+            "any",
+            "b.lower",
+            "date",
+            "date.today",
+            "enumerate",
+            "found.add",
+            "int",
+            "len",
+            "m.end",
+            "m.groups",
+            "m.span",
+            "m.start",
+            "occupied.append",
+            "pattern.finditer",
+            "set",
+            "sorted",
+            "unicodedata.normalize",
+            "unicodedata.normalize('NFKD', text).encode",
+            "unicodedata.normalize('NFKD', text).encode('ascii', 'ignore').decode",
+            "valid.add",
+            "value.isoformat"
+          ],
+          "function": "dates_in",
+          "line": 82,
+          "seed": false
+        },
+        {
+          "calls": [
+            "'\\n'.join",
+            "DATE_LABEL.search",
+            "Decimal",
+            "MONEY.finditer",
+            "MONEY.search",
+            "any",
+            "date_candidates.append",
+            "dates_in",
+            "enumerate",
+            "fields.get",
+            "first",
+            "flags.append",
+            "int",
+            "iter",
+            "len",
+            "line.lower",
+            "line.strip",
+            "lines.index",
+            "list",
+            "m[1].strip",
+            "max",
+            "money_candidates.append",
+            "money_value",
+            "next",
+            "p['text'].splitlines",
+            "put",
+            "re.findall",
+            "re.fullmatch",
+            "re.match",
+            "re.search",
+            "re.sub",
+            "re.sub('^sold by\\\\s*:?', '', line, flags=re.I).strip",
+            "sender[1].strip",
+            "set",
+            "sorted",
+            "{'\u00a3': 'GBP', '\u20ac': 'EUR', 'US$': 'USD', 'S$': 'SGD'}.get"
+          ],
+          "function": "infer",
+          "line": 128,
+          "seed": false
+        },
+        {
+          "calls": [
+            "Decimal",
+            "amount.is_finite",
+            "format",
+            "len",
+            "text.replace",
+            "text.replace('.' if decimal == ',' else ',', '').replace",
+            "text.rfind",
+            "text.rsplit"
+          ],
+          "function": "money_value",
+          "line": 115,
+          "seed": false
+        },
+        {
+          "calls": [
+            "'__'.join",
+            "Path",
+            "f.get",
+            "parts.append",
+            "parts.extend",
+            "slug"
+          ],
+          "function": "named_path",
+          "line": 594,
+          "seed": true
+        },
+        {
+          "calls": [
+            "Path",
+            "Path.cwd",
+            "ValueError",
+            "candidates.append",
+            "digest",
+            "path.is_file",
+            "path.read_bytes",
+            "sorted",
+            "source.split",
+            "source.startswith"
+          ],
+          "function": "original",
+          "line": 577,
+          "seed": true
+        },
+        {
+          "calls": [
+            "Decimal",
+            "Decimal(metadata['gross_amount']).is_finite",
+            "ValueError",
+            "actor.strip",
+            "all",
+            "date.fromisoformat",
+            "isinstance",
+            "json.dumps",
+            "json.loads",
+            "metadata.get",
+            "metadata.get('supplier', '').strip",
+            "metadata.values",
+            "now",
+            "re.fullmatch",
+            "reason.strip",
+            "set",
+            "store.audit",
+            "store.db.execute",
+            "store.db.execute('SELECT metadata FROM catalogue_reviews WHERE document_id=?', (doc['id'],)).fetchone",
+            "store.document"
+          ],
+          "function": "review",
+          "line": 503,
+          "seed": true
+        },
+        {
+          "calls": [
+            "re.sub",
+            "re.sub('[^A-Za-z0-9._-]+', '-', clean).strip",
+            "str",
+            "unicodedata.normalize",
+            "unicodedata.normalize('NFKD', str(value)).encode",
+            "unicodedata.normalize('NFKD', str(value)).encode('ascii', 'ignore').decode"
+          ],
+          "function": "slug",
+          "line": 572,
+          "seed": false
+        },
+        {
+          "calls": [
+            "''.join",
+            "'; '.join",
+            "atomic_write",
+            "body.append",
+            "buf.getvalue",
+            "buf.getvalue().encode",
+            "content.encode",
+            "csv.DictWriter",
+            "csv_safe",
+            "e['fields'].get",
+            "html.escape",
+            "io.StringIO",
+            "quote",
+            "row.items",
+            "row.update",
+            "sorted",
+            "str",
+            "writer.writeheader",
+            "writer.writerow"
+          ],
+          "function": "write_indexes",
+          "line": 612,
+          "seed": false
+        }
+      ],
+      "path": "src/dreamhuggers_expenses/catalogue.py",
+      "selected_seams": [
+        "review",
+        "original",
+        "named_path",
+        "bundle"
+      ],
+      "sha256": "a40facc502ccc5bd3ba81db94e4c8af4b56663f04e33944abe2755b28394b44e"
+    },
+    {
+      "imports": [
+        "import re",
+        "import shutil",
+        "import subprocess",
+        "from datetime import datetime",
+        "from importlib.metadata import version",
+        "from PIL import Image, ImageOps",
+        "from pillow_heif import get_file_mimetype, register_heif_opener",
+        "from pypdf import PdfReader"
+      ],
+      "lexical_local_function_closure": [
+        {
+          "calls": [
+            "data.startswith",
+            "data[:1024].lstrip",
+            "data[:1024].lstrip().startswith",
+            "get_file_mimetype",
+            "kind.startswith"
+          ],
+          "function": "media_type",
+          "line": 18,
+          "seed": true
+        }
+      ],
+      "path": "src/dreamhuggers_expenses/extraction.py",
+      "selected_seams": [
+        "media_type"
+      ],
+      "sha256": "b8d6848db06e7eb0a1839e28e79d1d31a764bdb12daa9121643b177a02e845d8"
+    }
+  ],
+  "kind": "static design contribution, not executable transfer manifest or rights clearance",
+  "source_commit": "26a5872f5d25948c2d19421c8e25f398c4b4f848",
+  "source_repo": "matorclawson/dreamhuggers-expenses"
+}

@@ -1,0 +1,131 @@
+Independent ITAM read-aloud verdict: Tuesday 20 October 2026, v11
+sow: dt-proofreader-SOW-01
+Verdict: FIXES REQUIRED; not PASS on these exact bytes.
+Attested at: 2026-10-18T17:19:47Z
+Seat: dt-proofreader
+
+Input supplied by zbs and explicitly admitted by Architect:
+/Volumes/ZeoWork/tmp/claude-zbs/writing-input-1020-v11.txt
+Independently verified SHA256:
+7a60432da99a736d21bdfc6a799ea4533490f294d3c9181ad3e7c75b1b8b74a6
+Size: 39990 bytes; 684 lines; 72 cards.
+Pinned own snapshot: /Volumes/ZeoWork/dt-proofreader/evidence/2026-10-18/itam-1020-v11-readaloud-input.txt
+
+Authority: Runtime's actual additive ITAM amendment (issuer commit a4976a6,
+msg-zeo-rt-rt735-dtproofreader01-itam-amend-a497-20261018) and Architect's
+msg-architect-arch-readaloud-final-20261018, lifting the older-text hold.
+
+Method and limits
+Completed a full simulated read-aloud of the notes/say track in card order,
+with every card title and surrounding extracted text reviewed. No audio
+recording, live performance, model/API call, class-code execution or rendered
+layout check was performed. Findings concern language, internal reasoning,
+scope and unsupported assertions in this exact handoff, not independent proof
+of provider behavior or the claimed runs. Line numbers are one-based input
+lines, not notebook cells. Hidden replay-step captions are identified when used
+as corroborating context, not mistaken for spoken lines.
+
+Located fixes
+
+T01. Card 12, say line 125; compare lines 123-124.
+Kind: internal contradiction. Severity: major.
+'Lucy can't tell a forgotten fact from one that was never there' conflicts
+with the audit's surviving WRITE row. That row does establish a prior write;
+the missing information is an audited removal. Replace the say track with:
+'The audit shows the write, but no deletion. Lucy has no audited explanation
+for the missing fact.'
+In the related caption, 'no recorded deleter' is different from 'nobody': the
+absence of a recorded action does not establish that nobody deleted the row.
+
+T02. Card 11, say line 111; card 49, title line 499 and replay title 502.
+Kind: deletion scope and internal contradiction. Severity: major.
+'nobody can read the value' is broader than the next explanation that erasure
+was not checked. 'only our export remains' also overlooks the audit and possible
+copies, which this class explicitly discusses. Scope claims to active reads.
+Suggested line 111:
+'The active fact query now returns nothing. The audit retains a write row
+and a forget row, each naming the key.'
+Suggested title 499 and corresponding caption:
+'Both stores survive a disconnect; deletion stops active reads but does not prove erasure.'
+Keep the export-retention and physical-erasure-not-verified explanation.
+
+T03. Card 22, notes line 223; card 32, notes line 332.
+Kind: identifier confused with evidence. Severity: major.
+'the ids are the proof that this really happened' and 'The ids are the receipts'
+are unsupported. An id names the session/turn; the retained events, command
+results and producer record support the observation. This is also the class's
+later distinction between a reported completion and a checked task.
+Replace the second sentence of note 223 with:
+'We start with the ids so we can identify the session and turn. The saved
+events and command results are the evidence we inspect.'
+Replace the last sentence of note 332 with:
+'The ids identify the run; the saved evidence supports our checks. Token
+usage and monetary cost were not reported in these responses.'
+
+T04. Card 49, say line 506 and related caption 504; card 30, title/caption 315/320.
+Kind: zero usage mistaken for zero monetary cost; observation overgeneralised.
+Severity: major for the spoken track.
+'For SQLite the cost is none' was not measured by showing zero model tokens.
+The observed run does not establish zero machine, storage or operating cost.
+'The API does not report tokens' also generalises beyond the supplied responses.
+Suggested line 506:
+'The local steps used no model tokens. We did not measure their computing
+or storage cost. Hosted usage was not reported, so we cannot compare money.'
+Use 'These saved responses do not report token usage' in place of the broad
+API claim. Keep unknown cost distinct from zero, as the rest of the class does.
+
+T05. Card 20, action line 202.
+Kind: on-screen process/provenance boilerplate. Severity: rule correction.
+'No key, no network, and no SDK in the notebook.' belongs with operational
+receipts, not the on-air subtitle under the operator's no-provenance/no-key-use
+label rule. This is a card action field, not a hidden replay-step caption.
+Replace it with a teaching statement such as:
+'We compare the hosted session's saved turns and command results.'
+Keep necessary evidence explanations in the lesson; this is not a request to
+remove the concept of receipts, which the class actually teaches.
+
+T06. Card 55, notes line 540 and related title 542.
+Kind: causal explanation without supporting source. Severity: source gap.
+'so Jev gave it the higher Score' / 'because the file was reopened' claims
+why the model assigned a number. The supplied text shows differing descriptions
+and scores, but no explanation or controlled test establishing that causal claim.
+Suggested narration:
+'The reopened row scored 2.56; the hosted reply scored 1.89. Their evidence
+descriptions differ. This comparison does not establish why Jev gave those scores.'
+Use 'The reopened SQLite row scored 2.56 in this comparison' for the caption.
+If a recorded rationale is the source, cite it in the off-screen evidence and
+attribute it as the model's stated rationale, not a demonstrated cause.
+
+T07. Card 68, map row line 659; compare Monday v8 card 11, lines 99-105.
+Kind: cross-class internal inconsistency. Severity: major.
+'Procedural | A file a person versions, not run' repeats Monday's unresolved
+claim that procedural memory was not run, after the skill-loading demonstration.
+Use 'Procedural | Skill file shown; failure test still open', or provide the
+intended narrower distinction explicitly. Both classes' closing maps must agree
+with the demonstration; 'not run live in class' would not distinguish this row
+because the standing method is recorded real sessions for every terminal.
+
+Minor ear improvement
+T08. Card 51, notes line 516.
+'The file is ours to hold and to cost' trips the ear. Suggested replacement:
+'We hold and maintain the local file. The provider holds the hosted session,
+whose usage was not reported here.'
+This avoids restoring the zero-cost overclaim while making custody plain.
+
+Positive findings and remaining scope
+The class title naturally names the learning outcome. Most card titles are
+complete sentences or clear teaching questions, and the narration generally
+fits short breaths. The class distinguishes turn completion, checked tasks,
+unknown usage and unverified physical erasure, although the exceptions above
+need correction. Constructed endings and fabricated statements are identified
+in narration. No new calls, key access or spending was needed for this review.
+Claimed event counts, timings, scores, command results and provider effects are
+author-reported; I did not replay them or establish their factual accuracy.
+
+Disposition
+Return the exact revised text and full SHA256 with explicit disposition of
+T01-T07; T08 is an editorial improvement. This verdict is tied only to v11's
+exact bytes, does not pass later revisions, and grants no production action.
+
+Signed: dt-proofreader
+Signature type: administrative seat attestation, not a cryptographic signature.

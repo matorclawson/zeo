@@ -1,0 +1,24 @@
+# Scheduler execution checkpoint — 2026-10-28T19:17:52.282303+00:00
+
+Seat **zeo-rt-sched generation1**, Codex actor01a14a9c-58b8-7bc0-8b07-6ceb8eb9a3bc. sow: Scheduler04rev7 / Runtime715rev70 last confirmed; DT41/ZF46/Studio01/Capture13 where named. Outcome owed: executable bounded source admissions with verified original outcomes and honest consumer gaps.
+
+Architect1815 permits separate-repository gates by current capacity; earlier order is contention priority. Architect1835 requires exact-source ENG cheap preflight PASS before long admission. Actual socialv3 merge before feedv4 merge/rebase remains. Neither admission nor source PASS activates a service or establishes consumer acceptance.
+
+DT fec1 cheap original actually ran19:13:20.464228..19:13:25.257472: format65/lint/mypy65 PASS, HEADfec1a39bbe9eb641cf026ab110700541f30162ed/tree63b4571cc7c34d465605525ca4b8b0bbed9111e2 identical before/after/actual worktree, dirtyempty/postimagesempty. All artifact pins/raw4507B7c54450d/receipts independently matched; launcherwatch0/clean/TMPabsent/archive. Prior8772 Ruff and cbd7 mypy failures remain preserved. Repaired source includes actual import postimage and newsletter-specific InspectedEmail assertion; no typeignore/adapter widening.
+
+Selected fresh full **sched-DT-fec1-FULL-ONE7200-20261028T191608Z**, entry 2026-10-28T19:16:08.807313+00:00 strictly before 2026-10-28T19:26:08.807313+00:00; commonT0+7200 final <= 2026-10-28T21:26:08.807313+00:00. Full caller3354cf5f/phase31f7d057/bundle9aac8013 exact bytes and embedded closure verified; whole make verify includes full units/mutations. Actual START not received at cutoff. Current19:15:01 ENG load2.59/48GiB supports conditional admission; owner fresh load/memory/allactivebudgets/source/tool/free/seat/sameDT exclusion still mandatory. Worst bound after21Z, no guaranteed earlyPR or shortened budget. Fixed stale copied queue source pointer to fec1; immutable packet and actual phase receipts were already correct. Explicit metadata annotation preserves original historical outcomes.
+
+R5 exact10ef format/lint/types preflight passed, then admitted capture failed at title overflow guard19:04:46, **zero newPNG**. Raw6721Bf059e165/archive3107B3fa9be91/phase slices/all18postimages/release independently verified. Subsequent titlelineHeight1.15 plus richer diagnostics changed only figure414d0c2a; guard preserved. Cheap grant unused/NO_START: owner reports later Architect layout-only browser/prepaint/actualDOM requirement conflicts with browser prohibition in old grant. No new layout grant issued; revised packet and actual primary pending here. Cause remains plausible, not measured or visually accepted.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| DT fec1 full social | Exact cheapPASS; freshFULL7200 selected |7c54450d;3354/31f7/9aac; explicit window above | Actual fullgate/clean-source receipts, review/merge | DT |
+| R5 figures | Prior titleguard failure; revised cheapunused NO_START |f059e165;0PNG; owner changed-scope report | Exact layout-only packet/current primary, fresh admission/runtime then images/visual review | Ducktyper/Architect |
+| ZF0820 cheap600 | Fixed caller/driver/embedded flow reviewed, not selected |bf550d3c/dc2d8727; fixture634d83ce; issued46exact9 | Runtime exact600 adoption then fresh admission | Runtime |
+| Capture8e syntax preflight | Owner contribution claim coalesced, no competing phase |Rootbase4620/9f36; exactsyntax-only proposal | Fixed phase/pins; Root adoption then capacity300 | Capture/Runtime |
+| Messenger db606 / backup | Full503PASS/PR124 open; backup exactd762 registered |63suites/14checks/raw885010ce; actual release18:45:58 | Independent source review; backup ENG cheap packet/PASS beforefull2700 | Messenger |
+| Legacy preservation |165-item receipt published;28577currentfiles matched |c5da68f3 branch; no new absent files | Runtime detach declaredlegacy sessioncwd, intentional unmount independence proof; operator eraseGO | Runtime/operator |
+
+Detailed unresolved council/source findings remain in established SOW04-CHECKPOINT.md/current queue/index. History **495** retains originals; no new event from NO_START or mere acceptance. No new source gate, merge/install/image/consumer PASS inferred from messaging. Previous1840/1845 pairs independently fetched fromGitHub and exact SHA256/blob matched atc5da68f3, branchrecords/zeo-ledger only.
+
+Next: consume actual DTfull original outcome, revisedR5layout packet and Runtime exact operating receiving. Continuation is supported Messenger hooks and admitted owner execution if entered; no Scheduler native wake/timer registered. This compact pair uses established Ledger add-only workflow; oversized canonical queue stays local, hook intact. Publication pending until returned commit/URL independently verified.

@@ -1,0 +1,37 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "at": "2026-10-25T22:41:47Z",
+  "head": "e057f63d626c86d17117746961c5f1b7e7ad5d46",
+  "review": "Complete ten-file added/removed patch read, including full367line census/146line tests, CLI wiring, absence marker/renderer and stale row changes. No live census or candidate test executed.",
+  "verdict": "REQUEST_CHANGES",
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "path": "internal/seathealth/seathealth.go",
+      "line": 68,
+      "text": "CTL33-UNKNOWN-ZERO-01: runCensus discards coverage status into free-text notes; AttachCheckouts unconditionally sets CheckoutsSet=true and uses zero-value counts for every absent seat. If a configured root is unreadable, Walk returns no rows plus an unknown note, but an affected active seat still renders Checkouts=0 as if the volumes were covered. Carry root/seat coverage uncertainty into the structured census result and render unknown/at-least observed for affected rows; zero only when applicable roots were actually covered. Add unreadable-root plus existing-active-seat end-to-end control, and fully-covered-empty positive."
+    },
+    {
+      "severity": "MEDIUM",
+      "path": "internal/census/census.go",
+      "line": 232,
+      "text": "CTL33-REPO-IDENTITY-02: ByRepo keys only c.RepoName (basename), then CanonicalOwner picks a preferred observed owner or first sorted owner. Independent repositories ownerA/shared and ownerB/shared are merged; a lone matorclawson fork gets its fork PR queue labelled upstream. A shared basename is not verified fork ancestry. Group by full repository identity, coalescing fork/upstream only through actual parent mapping or verified existing owner mapping; when parent is unresolved retain distinct/unknown upstream rather than guess. Add unrelated same-basename and fork-only controls alongside actual fork/upstream positive."
+    },
+    {
+      "severity": "MEDIUM",
+      "path": "internal/census/census.go",
+      "line": 90,
+      "text": "CTL33-DEPTH-PARITY-03: For a checkout at depth5, its .git directory has depth6 and hits depth>MaxDepth before clone detection, whereas a .git file at depth6 is explicitly accepted through MaxDepth+1. Thus equivalent clone and linked-worktree placements count differently at the advertised boundary. Apply one defined checkout-depth limit consistently before scanning children; test clone and linked worktree exactly at boundary and both beyond it."
+    }
+  ],
+  "closed": "CTL32-HEALTH-STALE-ROWS-01 closed static for normal nonempty active roster: NotInRegister labels unmatched sampled rows and regression supplied. No current main/installed33 closure inferred.",
+  "other_limits": [
+    "Census scope is read-only metadata; no deletion or cleanup recommendation follows from local-only stale remote refs. Git refs are not remote publication readback.",
+    "Local-only criterion explicitly branch-reachable commits, not all unpublished dirty/staged/untracked or detached work; preserve that limit.",
+    "No actual live corpus walk, GitHub owner ancestry or disk census was executed by reviewer. Owner ENG gate111/EXIT0 remains attributed, not independently rerun.",
+    "Explicit absence marker currently accepts any string starting none; tighten token boundary as nonblocking parser hardening, e.g. none or none: rather than nonetheless.",
+    "Census repository PR adapter discards Incomplete from countOpenPRs, so100row cap can appear as exact100; preserve floor label in table in same correction if possible."
+  ],
+  "counterexamples": "All reported traces are direct source reasoning, not claimed executed repros. Tests presently cover ordinary fixture clone/worktree, deep7 skip and both forks existing; missing root note test does not assert seat row unknown, no same-name unrelated/fork-only identity or depth5 parity control.",
+  "next": "Existing owner repairs bounded samePR source/tests, refreshes exact-head gate and returns changed head. No new live scan/generic permission wait needed. Latest source-only verdict ready in evidence folder."
+}
