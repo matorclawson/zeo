@@ -1,0 +1,157 @@
+From 73d48141a4726753eeb3649abd2f1475d00aaff8 Mon Sep 17 00:00:00 2001
+From: matorclawson <261499607+matorclawson@users.noreply.github.com>
+Date: Tue, 20 Oct 2026 11:54:22 +0100
+Subject: [PATCH 3/5] Narrow zeo sow ledger-check to the three protected path
+ forms the Council accepted, with the two prose cases now passing and a
+ positive test for each form
+
+sow: ZEO-LEDGER-SOW-206
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+---
+ internal/authoring/ledgercheck.go      | 27 ++++++++++---
+ internal/authoring/ledgercheck_test.go | 53 ++++++++++++++++++++------
+ 2 files changed, 63 insertions(+), 17 deletions(-)
+
+diff --git a/internal/authoring/ledgercheck.go b/internal/authoring/ledgercheck.go
+index ba8dbed1..816cdc4c 100644
+--- a/internal/authoring/ledgercheck.go
++++ b/internal/authoring/ledgercheck.go
+@@ -5,7 +5,9 @@ import (
+ 	"fmt"
+ 	"io"
+ 	"os"
++	"path"
+ 	"path/filepath"
++	"regexp"
+ 	"strings"
+ 	"syscall"
+ 
+@@ -38,24 +40,37 @@ type LedgerCheckResult struct {
+ // pathTokenBreaks are the characters that end a path-like token inside a check or gate string.
+ const pathTokenBreaks = " \t\r\n\"'`;|&()<>=,{}[]$"
+ 
+-// namesProgressComponent reports whether any path-like token of s (a token that contains a slash) has a path
+-// component named progress, in any case. A token without a slash is a bare word, not a path: this check cannot see
+-// "cd dir && cat progress". A prose list such as "HELD/FINDING/PROGRESS/HANDOVER" is a known false positive; a
+-// narrower policy belongs to the Council rule owner, not to this package.
++// namesProgressComponent reports whether any path-like token of s (a token that contains a slash) points into the protected
++// class: a SHIPPED check pointing into a plain progress record. After lower-casing and path.Clean (so ".//progress/",
++// "SOW/s/Progress" and "sow/s/x/../progress" cannot slip between the forms) a token counts only when it
++// (1) contains the segment sequence sow/<stream>/progress, (2) starts with progress/ after any number of leading ../
++// segments, or (3) ends in /progress/<name>.md. A bare x/progress directory outside sow/ is not the class (Council
++// ruling on the rule owner side, ans_64af0bf3750f9f00), and a word without a slash is not a path.
+ func namesProgressComponent(s string) bool {
+ 	for _, tok := range strings.FieldsFunc(s, func(r rune) bool { return strings.ContainsRune(pathTokenBreaks, r) }) {
+ 		if !strings.Contains(tok, "/") {
+ 			continue
+ 		}
+-		for _, comp := range strings.Split(tok, "/") {
+-			if strings.EqualFold(comp, "progress") {
++		c := path.Clean(strings.ToLower(tok))
++		segs := strings.Split(c, "/")
++		for i := 0; i+2 < len(segs); i++ {
++			if segs[i] == "sow" && segs[i+1] != "" && segs[i+1] != ".." && segs[i+2] == "progress" {
+ 				return true
+ 			}
+ 		}
++		r := c
++		for strings.HasPrefix(r, "../") {
++			r = strings.TrimPrefix(r, "../")
++		}
++		if strings.HasPrefix(r, "progress/") || progressFileRE.MatchString(c) {
++			return true
++		}
+ 	}
+ 	return false
+ }
+ 
++var progressFileRE = regexp.MustCompile(`/progress/[^/]+\.md$`)
++
+ // flatten returns every string a decoded YAML value holds: a scalar, the elements of a list, the values of a map.
+ func flatten(v any) []string {
+ 	switch t := v.(type) {
+diff --git a/internal/authoring/ledgercheck_test.go b/internal/authoring/ledgercheck_test.go
+index 5626bf60..8f19f67e 100644
+--- a/internal/authoring/ledgercheck_test.go
++++ b/internal/authoring/ledgercheck_test.go
+@@ -161,16 +161,47 @@ func TestLedgerCheckVerbExitCodesAndOutput(t *testing.T) {
+ }
+ 
+ func TestNamesProgressComponent(t *testing.T) {
+-	yes := []string{"cat progress/x", "ls a/progress", "a/Progress/b", "cat ./progress/x", "x --path=a/progress/b", "cat 'a/progress/b'", "cat $(ls a/progress)"}
+-	no := []string{"make progress", "cat a/progressive/b", "cat a/in-progress/b", "ls packages/*/src", "**Created:**", "cat progress", "cat a/progress.md"}
+-	for _, s := range yes {
++	// the three forms the Council accepted (ans_64af0bf3750f9f00), each after lower-casing and path.Clean
++	yes := map[string]string{
++		"form 1 absolute":               "cat projects/p/sow/s/progress/x.md",
++		"form 1 no trailing slash":      "ls projects/p/sow/s/progress",
++		"form 1 relative from projects": "cat sow/s/progress/x",
++		"form 1 upper case":             "ls projects/p/SOW/s/Progress",
++		"form 1 hidden by dot dot":      "cat projects/p/sow/s/x/../progress/f.md",
++		"form 1 crossing out of a tree": "cat projects/p/sow/s/../../sow/s2/progress/f.md",
++		"form 1 double slash":           "cat projects//p//sow//s//progress//x",
++		"form 2 plain":                  "cat progress/x",
++		"form 2 dot slash":              "cat ./progress/x",
++		"form 2 dot slash doubled":      "cat .//progress/x",
++		"form 2 parent segments":        "cat ../../progress/x.md",
++		"form 2 upper":                  "cat PROGRESS/x",
++		"form 3 any prefix":             "cat a/b/progress/notes.md",
++		"form 3 absolute":               "cat /Progress/x.md",
++		"quoted":                        "cat 'projects/p/sow/s/progress/x.md'",
++	}
++	no := map[string]string{
++		"bare word":                   "make progress",
++		"progressive dir":             "cat a/progressive/b",
++		"in-progress dir":             "cat a/in-progress/b",
++		"star paths":                  "ls packages/*/src",
++		"markdown bold":               "**Created:**",
++		"bare progress":               "cat progress",
++		"file named progress.md":      "cat a/progress.md",
++		"bare directory outside sow/": "ls a/progress",
++		"bare directory upper case":   "a/Progress/b",
++		"prose slash list 1":          "badge boxes/progress ticks",
++		"prose slash list 2":          "14 HELD/FINDING/PROGRESS/HANDOVER rows",
++		"stream named progress":       "ls sow/progress/x",
++		"dotdot leaves the sow tree":  "cat projects/p/sow/../progress/x",
++	}
++	for name, s := range yes {
+ 		if !namesProgressComponent(s) {
+-			t.Errorf("not found in %q", s)
++			t.Errorf("%s: not found in %q", name, s)
+ 		}
+ 	}
+-	for _, s := range no {
++	for name, s := range no {
+ 		if namesProgressComponent(s) {
+-			t.Errorf("false hit in %q", s)
++			t.Errorf("%s: false hit in %q", name, s)
+ 		}
+ 	}
+ }
+@@ -304,17 +335,17 @@ func TestUnparsedFilesAreNamedAndCoverageIsIncomplete(t *testing.T) {
+ 	}
+ }
+ 
+-// Two known prose-slash false positives of the literal rule (comic-slides-bubbles-SOW-25 item 2 and BOARD-SWEEP-SOW-1
+-// item 1 on org main 2c1e6356). They stay visible as refusals; any narrower policy belongs to the Council rule owner.
+-func TestKnownProseSlashFalsePositivesStayVisible(t *testing.T) {
++// comic-slides-bubbles-SOW-25 item 2 and BOARD-SWEEP-SOW-1 item 1 on org main 2c1e6356 were refused by the literal rule;
++// the Council narrowing (ans_64af0bf3750f9f00) makes them pass, and they stay as named tests so it stays that way.
++func TestKnownProseSlashCasesNowPass(t *testing.T) {
+ 	for name, check := range map[string]string{
+ 		"boxes/progress ticks": "  - claim: a\n    state: SHIPPED\n    check: \"panel border already use) for badge boxes/progress ticks;\"\n",
+ 		"state slash list":     "  - claim: a\n    state: SHIPPED\n    check: \"14 HELD/FINDING/PROGRESS/HANDOVER rows via the board\"\n",
+ 	} {
+ 		var res LedgerCheckResult
+ 		ledgerCheckBytes(name, []byte(ledgerDoc(check)), &res)
+-		if len(res.Refused) != 1 {
+-			t.Errorf("%s: the known false positive is not visible (policy changed without the rule owner): %+v", name, res)
++		if len(res.Refused) != 0 {
++			t.Errorf("%s: the formerly refused prose case is refused again: %+v", name, res.Refused)
+ 		}
+ 	}
+ }
+-- 
+2.55.0
+

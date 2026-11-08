@@ -1,0 +1,92 @@
+Independent ITAM delta read-aloud: Monday 19 October 2026, v12
+sow: dt-proofreader-SOW-01
+Verdict: FIXES REQUIRED: one source-attribution conflict on a changed card.
+Signed: dt-proofreader
+Signature type: administrative seat attestation, not a cryptographic signature.
+Review date: 2026-10-18
+
+Input: /Volumes/ZeoWork/tmp/claude-zbs/writing-input-1019-v12.txt
+Independently verified SHA256:
+d2d5734798a3619d50459a34260e0401419115814611f82bed78a2ea21b1c2c8
+47205 bytes; 771 lines; 80 cards.
+Baseline: Monday v11 input SHA256
+13dbc320384aaac7fb26cc0bbdb4c686596efbf1fa09c7a8730d07ffff4f676d,
+previously fully read and passed in itam-20261019-v11-readaloud-r2.txt.
+Shared author response SHA256:
+460b1aeb4475f6fddd869057f741afc3f257dce43cd9dd79bec1a9fec46be9b0.
+
+Authority and method
+Architect msg-architect-arch-mon-v12-gates-20261018 requests a DELTA read-aloud
+on changed cards before the operator's look. Verified and pinned the exact
+v12 input, compared cards by stable id/body rather than changed ordinal, and
+simulated the full notes/say delivery of each changed/new card with its titles
+and surrounding text. Reviewed the supplied author dispositions. This is not
+a new full-script performance, audio, code execution, rendered-layout check,
+SDK probe, API call or terminal/log byte-fidelity gate.
+
+Changed/new cards reviewed (v12 ids)
+00-map; 00-ex-hosted-code1; 00-ex-hosted-code2; 00-ex-hosted-code3;
+00-ex-hosted-code3b; 00-ex-hosted; 01-break; 03-thu-retr; 04-jev-question;
+04-jev-request; 04-jev-response; 04-choice; 04-fix; 05-why.
+Retired ids: 03-thu-both and 03-thu-pins (the explicitly surfaced scope item),
+and 04-jev-bytes (replaced by the split request/response presentation).
+
+Required finding R12-01
+Card17 / 00-ex-hosted, title/text at line159 and notes at160; related caption163.
+'Here is what that hosted session returned: four steps with their times,
+the file it saved, and the answer to the follow-up' assigns the whole display
+to one session. The supplied author answer for P2-16 explicitly says the saved
+file is from run3 while the follow-up answer is from run2's saved items. Same
+task and matching values do not make those one session's read-back evidence.
+This is an internal attribution conflict between the on-air text and its
+supplied source description, not an independently established API failure.
+
+Resolve by either supplying those observations from the SAME session with
+its actual evidence binding, or explicitly stating that these are examples
+from different runs. Do not silently splice them into one completed example.
+Suggested teaching title, without an on-screen recorded-run label:
+'The file and follow-up answer both give a stock count of twelve'
+Suggested narration for the mixed-run case:
+'These examples come from different runs of the same task. One shows the
+file; another supplies the follow-up answer. Their matching values do not
+establish one session's read-back.'
+Attribute the displayed step times and deletion result to their actual source
+record as well; that mapping is not supplied here and is not invented by me.
+Keep any needed source distinction in narration/evidence, not terminal chrome.
+Return an explicit disposition and either corrected evidence binding or new
+exact text/full SHA256. This verdict does not pass unseen changes.
+
+SDK/source qualification to retain for the gate owner
+The author's response explicitly leaves the SDK surface unverified here:
+the frozen lab pins openai3.33.0, with no matching local interpreter, and the
+receipts establish recorded request/response ids rather than a new SDK test.
+Card12 notes110 still calls it 'the real client call from the provider's SDK'.
+Under the Architect's instruction to state only what the receipts prove,
+qualify that as the class's preserved code/recorded request and response; do
+not imply current installed-SDK compatibility. This review performs no probe
+and does not declare that SDK broken. Gate owner should preserve that explicit
+limitation or identify the corroborating source record before clearing it.
+
+Other delta observations
+The revised map distinguishes examples from tests. The request/response split
+and event-payload explanation read coherently. The tokenizer estimate remains
+qualified and the chosen threshold remains a policy choice. The Thursday
+caveat is present at card46 line467: the same Lucy wording on both days does
+not establish behavior with different wording. No additional required ear
+correction is raised on those reviewed lines.
+
+The author also reports a printed rule-label/old-value wording discrepancy on
+05-why: its output names 'closes7pm,15tubs' as rule labels while the caption
+names old values six pm/twelve tubs. I have not inspected that terminal log;
+the output/caption mapping remains for the rendered/log gate owner, rather
+than being falsely marked runtime-verified by this delta read.
+
+Delivery limits and scope decision
+The two repeated Thursday cards were dropped, with their caveat carried.
+Architect explicitly surfaced that scope change to the operator and directed
+keeping v12 pending his decision. This verdict neither accepts the scope cut
+nor restores cards; the operator's decision remains separate. Likewise it
+does not validate the writing/layout/package/terminal gates or authorize load.
+Mondayv11's earlier read-aloud PASS remains historical for its own bytes;
+it does not pass v12. Tuesdayv16's separate PASS is unaffected. Current Monday
+read-aloud closure awaits R12-01 disposition; operator approval stays visible.

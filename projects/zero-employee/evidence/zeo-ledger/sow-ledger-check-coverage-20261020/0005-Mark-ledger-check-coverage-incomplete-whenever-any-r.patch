@@ -1,0 +1,157 @@
+From 39481e287946e155cea097ebc1e7cb0c7312ca68 Mon Sep 17 00:00:00 2001
+From: matorclawson <261499607+matorclawson@users.noreply.github.com>
+Date: Tue, 20 Oct 2026 11:56:41 +0100
+Subject: [PATCH 5/5] Mark ledger-check coverage incomplete whenever any
+ requested file was not fully scanned, with a not_scanned list and assertions
+ for oversize, non-regular and mixed inputs
+
+sow: ZEO-LEDGER-SOW-206
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+---
+ .release/20261020-zeo-sow-ledger-check.md |  2 +-
+ internal/authoring/ledgercheck.go         | 22 +++++---
+ internal/authoring/ledgercheck_test.go    | 62 +++++++++++++++++++++++
+ 3 files changed, 77 insertions(+), 9 deletions(-)
+
+diff --git a/.release/20261020-zeo-sow-ledger-check.md b/.release/20261020-zeo-sow-ledger-check.md
+index 4e25bf0a..2c34b9df 100644
+--- a/.release/20261020-zeo-sow-ledger-check.md
++++ b/.release/20261020-zeo-sow-ledger-check.md
+@@ -1,3 +1,3 @@
+ kind: minor
+ 
+-Add `zeo sow ledger-check [--json] [--fail-on-unparsed] FILE...`, which refuses a SHIPPED SOW ledger item whose own check or gate has a path component named progress, so a plain progress record is never a SHIPPED check. Each file is read with the keystone frontmatter reader (anchors, aliases, merge keys, explicit and escaped keys, tags and YAML escapes decode as the reader decodes them) and relative arguments resolve under the root only. Output names file, item and field, never the check text. A file the reader cannot parse is named UNPARSED and makes the reported coverage incomplete; it exits 0 unless `--fail-on-unparsed` is given. A file over 8 MiB, or one that is not a regular file, is refused, never skipped. A path-like token counts only when, after lower-casing and path.Clean, it contains sow/<stream>/progress, starts with progress/ after any leading ../ segments, or ends in /progress/<name>.md; prose slash lists such as HELD/FINDING/PROGRESS do not count.
++Add `zeo sow ledger-check [--json] [--fail-on-unparsed] FILE...`, which refuses a SHIPPED SOW ledger item whose own check or gate has a path component named progress, so a plain progress record is never a SHIPPED check. Each file is read with the keystone frontmatter reader (anchors, aliases, merge keys, explicit and escaped keys, tags and YAML escapes decode as the reader decodes them) and relative arguments resolve under the root only. Output names file, item and field, never the check text. A file the reader cannot parse is named UNPARSED and makes the reported coverage incomplete; it exits 0 unless `--fail-on-unparsed` is given. A file over 8 MiB, or one that is not a regular file, is refused, never skipped, and the reported coverage reads incomplete with the file named under not_scanned. A path-like token counts only when, after lower-casing and path.Clean, it contains sow/<stream>/progress, starts with progress/ after any leading ../ segments, or ends in /progress/<name>.md; prose slash lists such as HELD/FINDING/PROGRESS do not count.
+diff --git a/internal/authoring/ledgercheck.go b/internal/authoring/ledgercheck.go
+index 816cdc4c..8d95c0e4 100644
+--- a/internal/authoring/ledgercheck.go
++++ b/internal/authoring/ledgercheck.go
+@@ -33,6 +33,7 @@ type LedgerCheckResult struct {
+ 	NoLedger   int             `json:"no_ledger"`
+ 	Coverage   string          `json:"coverage"`
+ 	Unparsed   []string        `json:"unparsed,omitempty"`
++	NotScanned []string        `json:"not_scanned,omitempty"`
+ 	Refused    []LedgerFinding `json:"refused,omitempty"`
+ 	RuleSource string          `json:"rule_source"`
+ }
+@@ -189,6 +190,7 @@ func LedgerCheck(root string, files []string) (LedgerCheckResult, error) {
+ 		f, e := openRegular(resolveLedgerPath(root, p))
+ 		if errors.Is(e, errNotRegular) {
+ 			res.Refused = append(res.Refused, LedgerFinding{File: p, Reason: "not a regular file, so it was not read"})
++			res.NotScanned = append(res.NotScanned, p)
+ 			continue
+ 		}
+ 		if e != nil {
+@@ -201,12 +203,13 @@ func LedgerCheck(root string, files []string) (LedgerCheckResult, error) {
+ 		}
+ 		if overflow {
+ 			res.Refused = append(res.Refused, LedgerFinding{File: p, Reason: fmt.Sprintf("file is over the %d byte scan limit and was not scanned", ledgerCheckMaxBytes)})
++			res.NotScanned = append(res.NotScanned, p)
+ 			continue
+ 		}
+ 		ledgerCheckBytes(p, data, &res)
+ 	}
+-	if len(res.Unparsed) > 0 {
+-		res.Coverage = fmt.Sprintf("incomplete: %d file(s) could not be parsed by the ledger reader", len(res.Unparsed))
++	if len(res.Unparsed) > 0 || len(res.NotScanned) > 0 {
++		res.Coverage = fmt.Sprintf("incomplete: %d file(s) not parsed by the ledger reader, %d file(s) not scanned", len(res.Unparsed), len(res.NotScanned))
+ 	}
+ 	if len(res.Refused) > 0 {
+ 		return res, fmt.Errorf("ledger-check refused %d finding(s)", len(res.Refused))
+@@ -221,13 +224,16 @@ func runLedgerCheck(root string, f commandFlags, stderr io.Writer) (any, error)
+ 	if err != nil && len(res.Refused) == 0 {
+ 		return nil, err
+ 	}
+-	if len(res.Unparsed) > 0 {
+-		quoted := make([]string, len(res.Unparsed))
+-		for i, u := range res.Unparsed {
+-			quoted[i] = fmt.Sprintf("%q", u)
++	if res.Coverage != "complete" {
++		quote := func(in []string) string {
++			q := make([]string, len(in))
++			for i, u := range in {
++				q[i] = fmt.Sprintf("%q", u)
++			}
++			return strings.Join(q, " ")
+ 		}
+-		fmt.Fprintf(stderr, "zeo sow ledger-check: COVERAGE INCOMPLETE: %d unparsed file(s): %s\n", len(res.Unparsed), strings.Join(quoted, " "))
+-		if err == nil && f.Switches["fail-on-unparsed"] {
++		fmt.Fprintf(stderr, "zeo sow ledger-check: COVERAGE INCOMPLETE: %d unparsed file(s): %s; %d not scanned: %s\n", len(res.Unparsed), quote(res.Unparsed), len(res.NotScanned), quote(res.NotScanned))
++		if err == nil && len(res.Unparsed) > 0 && f.Switches["fail-on-unparsed"] {
+ 			return res, fmt.Errorf("ledger-check: coverage incomplete, %d unparsed file(s)", len(res.Unparsed))
+ 		}
+ 	}
+diff --git a/internal/authoring/ledgercheck_test.go b/internal/authoring/ledgercheck_test.go
+index 8f19f67e..8b3c46ec 100644
+--- a/internal/authoring/ledgercheck_test.go
++++ b/internal/authoring/ledgercheck_test.go
+@@ -369,3 +369,65 @@ func TestSowHelpAndUsageNameLedgerCheck(t *testing.T) {
+ 		t.Errorf("an unknown subcommand changed its exit code: %d", c)
+ 	}
+ }
++
++// --- second AMEND (zeo-rt, ans_adeac2c6cb57eacf): coverage is incomplete whenever ANY requested file was not fully scanned ---
++
++func TestCoverageIsIncompleteForOversizeAndNonRegularInputs(t *testing.T) {
++	dir := t.TempDir()
++	big := filepath.Join(dir, "big.md")
++	os.WriteFile(big, []byte(ledgerDoc("  - claim: a\n    state: SHIPPED\n    check: make verify\n")), 0o644)
++	old := ledgerCheckMaxBytes
++	ledgerCheckMaxBytes = 10
++	res, err := LedgerCheck(dir, []string{big})
++	ledgerCheckMaxBytes = old
++	if err == nil || len(res.Refused) != 1 || len(res.NotScanned) != 1 || res.NotScanned[0] != big || !strings.HasPrefix(res.Coverage, "incomplete") {
++		t.Errorf("an oversize file must be refused AND leave coverage incomplete: %v %+v", err, res)
++	}
++	fifo := filepath.Join(dir, "pipe.md")
++	if e := syscall.Mkfifo(fifo, 0o644); e == nil {
++		res, err := LedgerCheck(dir, []string{fifo})
++		if err == nil || len(res.NotScanned) != 1 || res.NotScanned[0] != fifo || !strings.HasPrefix(res.Coverage, "incomplete") {
++			t.Errorf("a non-regular file must leave coverage incomplete: %v %+v", err, res)
++		}
++	}
++	res, err = LedgerCheck(dir, []string{"/dev/null"})
++	if err == nil || len(res.NotScanned) != 1 || res.Coverage == "complete" {
++		t.Errorf("/dev/null: %v %+v", err, res)
++	}
++}
++
++func TestARealRefusalOfAFullyParsedFileStaysCompleteAndRefused(t *testing.T) {
++	dir := t.TempDir()
++	bad := filepath.Join(dir, "bad.md")
++	os.WriteFile(bad, []byte(ledgerDoc(shippedProgress)), 0o644)
++	res, err := LedgerCheck(dir, []string{bad})
++	if err == nil || len(res.Refused) != 1 || res.Coverage != "complete" || len(res.NotScanned) != 0 || len(res.Unparsed) != 0 {
++		t.Errorf("a parsed forbidden check must be complete and REFUSED, never renamed a pass: %v %+v", err, res)
++	}
++	var out, errb bytes.Buffer
++	if c := Run([]string{"sow", "ledger-check", "--json", bad}, nil, &out, &errb); c != 1 {
++		t.Errorf("exit %d, want 1", c)
++	}
++}
++
++func TestMixedMalformedAndRefusedInputs(t *testing.T) {
++	dir := t.TempDir()
++	bad := filepath.Join(dir, "bad.md")
++	broken := filepath.Join(dir, "broken.md")
++	good := filepath.Join(dir, "good.md")
++	os.WriteFile(bad, []byte(ledgerDoc(shippedProgress)), 0o644)
++	os.WriteFile(broken, []byte("---\nledger:\n  - state: SHIPPED\n"), 0o644)
++	os.WriteFile(good, []byte(ledgerDoc("  - claim: a\n    state: SHIPPED\n    check: make verify\n")), 0o644)
++	res, err := LedgerCheck(dir, []string{bad, broken, good})
++	if err == nil || len(res.Refused) != 1 || len(res.Unparsed) != 1 || len(res.NotScanned) != 0 || !strings.HasPrefix(res.Coverage, "incomplete") || res.Checked != 2 {
++		t.Errorf("mixed input: %v %+v", err, res)
++	}
++	var out, errb bytes.Buffer
++	c := Run([]string{"sow", "ledger-check", "--json", "--fail-on-unparsed", bad, broken, good}, nil, &out, &errb)
++	if c != 1 || !strings.Contains(errb.String(), "COVERAGE INCOMPLETE") || !strings.Contains(errb.String(), "broken.md") {
++		t.Errorf("mixed run: exit %d stderr=%q", c, errb.String())
++	}
++	if !strings.Contains(out.String(), "not_scanned") && strings.Contains(out.String(), "NotScanned") {
++		t.Errorf("json field name wrong: %s", out.String())
++	}
++}
+-- 
+2.55.0
+

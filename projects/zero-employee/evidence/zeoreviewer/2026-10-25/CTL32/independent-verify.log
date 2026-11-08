@@ -1,0 +1,121 @@
+{"head": "a760f7d1df12db6da7edd9cff2f9f098d2129981", "tree": "dae87d44742ca46585c2da91112156bd8be427e8", "dirty": 0, "host": "Mac-mini.local", "start": "2026-10-25T22:28:41.710048+00:00", "argv": ["nice", "-n", "10", "make", "verify"], "authority": "msg-architect-arch-zrv-ctl32-a760f7d1-first-20261025"}
+go vet ./...
+go test ./...
+?   	github.com/rodriveracom/zeocontrolling/cmd/zeoctl	[no test files]
+ok  	github.com/rodriveracom/zeocontrolling/internal/cli	0.545s
+ok  	github.com/rodriveracom/zeocontrolling/internal/council	0.500s
+ok  	github.com/rodriveracom/zeocontrolling/internal/demo	0.903s
+ok  	github.com/rodriveracom/zeocontrolling/internal/exceptions	0.374s
+ok  	github.com/rodriveracom/zeocontrolling/internal/prledger	0.729s
+ok  	github.com/rodriveracom/zeocontrolling/internal/report	0.730s
+ok  	github.com/rodriveracom/zeocontrolling/internal/seathealth	0.831s
+ok  	github.com/rodriveracom/zeocontrolling/internal/seatoverview	0.477s
+ok  	github.com/rodriveracom/zeocontrolling/internal/snapshot	0.651s
+?   	github.com/rodriveracom/zeocontrolling/internal/source	[no test files]
+ok  	github.com/rodriveracom/zeocontrolling/internal/source/evidence	0.554s
+ok  	github.com/rodriveracom/zeocontrolling/internal/source/github	0.370s
+ok  	github.com/rodriveracom/zeocontrolling/internal/source/mail	0.457s
+ok  	github.com/rodriveracom/zeocontrolling/internal/source/mailchanges	0.400s
+ok  	github.com/rodriveracom/zeocontrolling/internal/source/register	0.528s
+?   	github.com/rodriveracom/zeocontrolling/internal/version	[no test files]
+go build -o /dev/null ./cmd/zeoctl
+sh -n deploy/run-report.sh
+sh -n deploy/mirror-inputs.sh
+sh deploy/test-run-report.sh
+ok: restart with live collector refuses
+ok: reconciled as unknown
+ok: no collector after reconcile
+ok: still refuses the same occurrence
+ok: recycled PID is not the original process (unknown)
+ok: same PID and start time but another boot (same usec, different sec) is not the original (unknown)
+ok: a live process with matching identity is left in flight (no result)
+ok: invalid boot output 'garbage' dispatches nothing
+ok: invalid boot output 'garbage' is recorded unknown
+ok: invalid boot output '' dispatches nothing
+ok: invalid boot output '' is recorded unknown
+ok: invalid boot output '{ sec = abc, usec = 1 }' dispatches nothing
+ok: invalid boot output '{ sec = abc, usec = 1 }' is recorded unknown
+ok: invalid boot output '{ sec = 5, usec = 1 }' dispatches nothing
+ok: invalid boot output '{ sec = 5, usec = 1 }' is recorded unknown
+ok: unavailable sysctl dispatches nothing
+ok: five concurrent starts, one collector
+ok: that occurrence finished ok
+ok: failed run recorded
+ok: off-hour run does nothing
+ok: budget exceeded recorded as timeout
+ok: children of a timed-out collector are killed
+ok: the grandchild's identity was recorded (the check above is not vacuous)
+ok: a record whose lstart differs (reused PID) is never signalled
+ok: a matching record is recognised as alive
+ok: a matching record is signalled
+ok: ZEOCTL_HOME is mode 700
+ok: a stale lock is taken over and the run completes
+ok: no stale lock leftovers
+ok: contender B judged the stale lock and is paused before reaping
+ok: contender A replaced the stale lock and its collector runs
+ok: B stood down: no claim for its (different) occurrence
+ok: B's stand-down is visible: one dated line with the reason
+ok: B did not steal or remove A's live lock
+ok: only A's collector runs
+ok: A's own exit removed its lock
+ok: A's occurrence finished ok
+ok: an old wrapper's exit leaves a newer owner's lock in place
+ok: the winner holds the marker and is paused before removing the lock
+ok: the marker is a file that records its winner
+ok: the winner is dead and left the marker and the stale lock behind
+ok: the next run completes (the dead winner's marker is taken over)
+ok: a live winner's marker is respected: no result written by the contender
+ok: the contender logged why it stood down
+ok: A is held before publishing and no lock exists yet (nothing half-initialised to misjudge)
+ok: A could not publish over B's lock: no claim for A's occurrence
+ok: A stood down with a logged reason
+ok: B's lock is intact while A resumed
+ok: only B's collector ran
+ok: W is held before publishing the marker and no marker exists
+ok: W could not publish over the marker and stood down with a logged reason
+ok: no claim for W's occurrence
+ok: N's lock is intact
+ok: only N's collector ran
+ok: ps failing for the live owner: its lock is not deleted
+ok: ps failing for the live owner: the other contender dispatched nothing
+ok: ps failing for the live owner: its in-flight occurrence was not reconciled
+ok: the UNKNOWN state is visible: the contender's stand-down says so
+ok: the UNKNOWN state is visible: the skipped reconcile says so
+ok: observation recovered: the live owner is recognised and still holds the lock
+ok: observation recovered: still nothing dispatched
+ok: boot identity unreadable: the live owner's lock is not deleted
+ok: boot identity unreadable: nothing dispatched for the other occurrence
+ok: boot identity unreadable: the live owner's occurrence was not reconciled
+ok: the live owner finished normally
+ok: a reused PID (live process, other start time) is DEAD: the lock is taken over and the run completes
+ok: marker holder not observable: no takeover, the stale lock is untouched
+ok: marker holder not observable: the stand-down says UNKNOWN
+ok: ps exit 1 / no output for a live owner: lock not deleted
+ok: ps exit 1 / no output for a live owner: nothing dispatched
+ok: ps exit 1 / no output for a live owner: in-flight occurrence not reconciled
+ok: ps exit 0 / no output for a live owner: lock not deleted
+ok: ps exit 0 / no output for a live owner: nothing dispatched
+ok: ps exit 0 / no output for a live owner: in-flight occurrence not reconciled
+ok: malformed lock identity 'garbage': not reclaimed
+ok: malformed lock identity 'garbage': nothing dispatched and the stand-down says UNKNOWN
+ok: malformed lock identity '12345 not a valid record boot:1760950000': not reclaimed
+ok: malformed lock identity '12345 not a valid record boot:1760950000': nothing dispatched and the stand-down says UNKNOWN
+ok: malformed lock identity '99999999 Mon Jan 1 00:00:00 2001 boot:17': not reclaimed
+ok: malformed lock identity '99999999 Mon Jan 1 00:00:00 2001 boot:17': nothing dispatched and the stand-down says UNKNOWN
+ok: malformed lock identity '0 Mon Jan 1 00:00:00 2001 boot:1760950000': not reclaimed
+ok: malformed lock identity '0 Mon Jan 1 00:00:00 2001 boot:1760950000': nothing dispatched and the stand-down says UNKNOWN
+ok: dead lock but malformed lock.child: not reclaimed
+ok: malformed marker owner: the marker is not taken over, the stale lock stays
+ok: malformed marker owner: stand-down says UNKNOWN
+ok: malformed claim 'garbage': not reconciled to a result
+ok: malformed claim 'garbage': the skip is logged as UNKNOWN
+ok: malformed claim '2026-10-20T00:00:00Z|abc|Mon Jan 1 00:00:00 2001 boot:1760950000': not reconciled to a result
+ok: malformed claim '2026-10-20T00:00:00Z|abc|Mon Jan 1 00:00:00 2001 boot:1760950000': the skip is logged as UNKNOWN
+ok: malformed claim '2026-10-20T00:00:00Z|99999999|not an lstart boot:1760950000': not reconciled to a result
+ok: malformed claim '2026-10-20T00:00:00Z|99999999|not an lstart boot:1760950000': the skip is logged as UNKNOWN
+ok: malformed claim '2026-10-20T00:00:00Z|99999999|Mon Jan 1 00:00:00 2001 boot:17': not reconciled to a result
+ok: malformed claim '2026-10-20T00:00:00Z|99999999|Mon Jan 1 00:00:00 2001 boot:17': the skip is logged as UNKNOWN
+ok: a well-formed claim of a dead wrapper is still reconciled to unknown
+ok: scheduled run passes unattended and its slot
+ok: forced trial passes manual and no slot
+{"exit": 0, "head": "a760f7d1df12db6da7edd9cff2f9f098d2129981", "dirty_after": "", "seconds": 95.98769164085388, "end": "2026-10-25T22:30:17.697581+00:00"}

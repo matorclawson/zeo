@@ -1,0 +1,132 @@
+Independent ITAM read-aloud verdict: Monday 19 October 2026, v8
+sow: dt-proofreader-SOW-01
+Verdict: FIXES REQUIRED; not PASS on these exact bytes.
+Attested at: 2026-10-18T17:19:47Z
+Seat: dt-proofreader
+
+Input supplied by zbs and explicitly admitted by Architect:
+/Volumes/ZeoWork/tmp/claude-zbs/writing-input-1019-v8.txt
+Independently verified SHA256:
+b9a809b86526d940d6f205b3dcd7010afcb58f71c643c8dee051c2c185651b8f
+Size: 44733 bytes; 720 lines; 73 cards.
+Pinned own snapshot: /Volumes/ZeoWork/dt-proofreader/evidence/2026-10-18/itam-1019-v8-readaloud-input.txt
+
+Authority: Runtime's actual additive ITAM amendment (issuer commit a4976a6,
+msg-zeo-rt-rt735-dtproofreader01-itam-amend-a497-20261018) and Architect's
+msg-architect-arch-readaloud-final-20261018, lifting the older-text hold.
+
+Method and limits
+Completed a full simulated read-aloud of the notes/say track in card order,
+with every card title and the surrounding extracted text reviewed. No audio
+recording, live performance, API/model call, code execution or rendered-layout
+inspection was performed. This is a language/ear/internal-consistency verdict,
+not independent proof of the notebook's measurements or external API behavior.
+Line numbers below are one-based lines in the exact input, not notebook lines.
+Normal brand labels and table cells are not treated as slide action titles.
+Replay-step captions reportedly hidden by the engine are distinguished below.
+
+Located fixes
+
+M01. Card 60, notes line 613; related spoken probabilities at 541, 571 and 605.
+Kind: spoken breath and ambiguous units. Severity: minor, required wording fix.
+The first sentence is 44 whitespace-delimited words. Its nested clauses mix a
+threshold crossing with an unsupported promise of fewer mistakes. Elsewhere
+the script says 'seventy nine' and 'eighty five' without naming percent.
+Replace that first sentence with:
+'The mango rule scored eighty-one percent on the first call. The next call
+gave seventy-nine percent. Our threshold is eighty percent, so Lucy now gets
+a question. Raising it sends her more decisions to review.'
+Keep the following design question. Use 'seventy-nine percent', 'eighty-one
+percent' and 'eighty-five percent' consistently in the related spoken lines.
+The threshold experiment measures routing counts, not a reduction in errors.
+
+M02. Card 69, notes line 690 and map row line 694; compare card 11, lines 99-105.
+Kind: internal contradiction. Severity: major.
+The ending says 'We didn't run procedural memory today' and the map says
+'not run', although card 11 shows a skill being loaded for the closing task.
+Distinguish a demonstration from the later failure tests. Replace the ending's
+last sentence with:
+'We showed a skill file, but we have not tested how procedural memory fails.
+We cannot inspect the weights. We compare hosted sessions on Tuesday.'
+Replace row 694 with 'Procedural | Skill shown; failure test still open'.
+If the owner intended another distinction, state it explicitly in the map and
+narration; do not leave the demonstration and ending in conflict.
+
+M03. Card 17, say line 167.
+Kind: factual claim without supporting source in this handoff. Severity: major.
+'the server may cut the prompt silently' attributes a particular failure mode
+to an unnamed server, although this card says no tokenizer was run. Neither
+behavior nor a provider-specific source is supplied in the extracted text.
+Replace the second sentence with:
+'The two estimates disagree. We need an actual tokenizer count before
+claiming this request fits.'
+Alternatively supply the precise provider behavior/source and qualify the
+spoken statement to that specific case. Do not present silent truncation as
+the demonstrated result of this arithmetic example.
+
+M04. Cards 7-8, notes lines 70 and 78; related titles/captions 72, 80-81.
+Kind: certainty and scope overclaims. Severity: major for the spoken track.
+'for sure', 'a sure thing', and 'When the session ends, the note is gone'
+turn one illustrated answer into a reliability guarantee and a general session
+retention claim. Those claims are not established by the supplied text.
+Suggested note 70:
+'First, the weights. We ask Jev two questions without Lucy-specific context.
+In this example, it answers Paris but has no supplied closing time for Lucy.'
+Suggested note 78:
+'Second, the context. We supply Lucy's note in the request, and the answer
+matches it. This example does not guarantee that every answer will be right.'
+Keep the corresponding display text equally scoped; remove the unconditional
+note-disappears sentence or bind it to this application's actual request flow.
+
+M05. Card 51, say line 510; compare the supplied probability at line 507.
+Kind: internal explanation mismatch. Severity: major.
+'the model was never asked how sure it was' is the wrong explanation here:
+the case already has a probability, and it was explicitly constructed by us.
+The failure is the policy ignoring that number. Replace the say track with:
+'The summary label narrowly won, and our code put the allergy in a summary.
+Our code ignored the probability. That can lose the word peanuts.'
+Retain note 504's plain statement that the unsure answer was constructed and
+was not Jev's answer. Do not put a recorded-run label into the terminal.
+
+M06. Card 19, say line 193; compare lines 179-180.
+Kind: estimate presented as truth. Severity: minor, required wording fix.
+'The budget tells the truth about the sales log now' contradicts the explicit
+qualification that this is a pessimistic estimate, not a tokenizer count.
+Replace the first sentence with:
+'Under the pessimistic estimate, the log exceeds our chosen budget.'
+The remaining description of the small fixed layers can stay.
+
+M07. Card 17, notes 158 and numerical source statements at 161-164.
+Kind: missing located external citation. Severity: source gap.
+'The book measured' does not identify a version, tokenizer/model or exact
+table/row for 2.46 and 1.70 characters per token. No such source record is in
+this handoff. Add that precise citation to the off-screen class evidence/notes
+and retain the statement that these are the book's measurements, not a run
+performed here. If the source cannot be supplied, qualify or remove the claim.
+I have not independently verified those ratios or the notebook's output.
+
+Supplemental author correction, not a spoken-track gate
+M08. Card 17, replay-step title line 165:
+'The four-character estimate says the log fits, but JSON undercounts it.'
+This reverses which estimate undercounts. Suggested replacement:
+'The four-character estimate undercounts the log relative to the JSON ratio.'
+zbs reports replay-step captions are not displayed or spoken. Treat this as a
+hidden-caption correction unless the actual delivery uses it; it is not the
+reason for this read-aloud verdict.
+
+Positive findings and remaining scope
+The class title is natural and names the learning outcome. The card titles
+generally read as complete claims or genuine teaching questions. The constructed
+peanut example and chosen thresholds are identified in narration. I found no
+explicit on-screen 'recorded run/not live/key not used here' boilerplate in the
+audience-facing card fields; terminal behavior itself was not inspected.
+Quantities and claimed real-run results remain author-reported unless an
+internal contradiction is identified above. No fact-proof clearance is issued.
+
+Disposition
+Return the exact revised text and full SHA256, with an explicit disposition
+of M01-M07. A correction requires a verdict tied to the new bytes; this file
+does not pass a later revision or authorize class loading, publishing or calls.
+
+Signed: dt-proofreader
+Signature type: administrative seat attestation, not a cryptographic signature.

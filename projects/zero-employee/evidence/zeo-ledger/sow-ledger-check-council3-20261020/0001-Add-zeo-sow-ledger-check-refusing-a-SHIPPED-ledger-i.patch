@@ -1,0 +1,404 @@
+From c6db35843ca7c82fd9ae347cbf29d24caccbc27c Mon Sep 17 00:00:00 2001
+From: matorclawson <261499607+matorclawson@users.noreply.github.com>
+Date: Tue, 20 Oct 2026 11:32:59 +0100
+Subject: [PATCH 1/7] Add zeo sow ledger-check, refusing a SHIPPED ledger item
+ whose own check or gate has a path component named progress, read with the
+ keystone frontmatter reader
+
+sow: ZEO-LEDGER records tooling
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+---
+ CHANGELOG.md                           |   3 +
+ internal/authoring/cli.go              |   4 +-
+ internal/authoring/ledgercheck.go      | 162 +++++++++++++++++++++++
+ internal/authoring/ledgercheck_test.go | 172 +++++++++++++++++++++++++
+ 4 files changed, 340 insertions(+), 1 deletion(-)
+ create mode 100644 internal/authoring/ledgercheck.go
+ create mode 100644 internal/authoring/ledgercheck_test.go
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 0fff7aec..df462f52 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -2,6 +2,9 @@
+ 
+ ## [Unreleased]
+ 
++### Added
++- `zeo sow ledger-check FILE...` refuses a SHIPPED ledger item whose own check or gate has a path component named progress (records rule 4 of the progress record class). It reads each file with the keystone frontmatter reader, so aliases, merge keys, explicit and escaped keys, tags and YAML escapes decode exactly as the reader decodes them; it prints file, item number and field, never the check text.
++
+ ## [0.13.0] - 2026-09-24
+ 
+ ### Breaking
+diff --git a/internal/authoring/cli.go b/internal/authoring/cli.go
+index 5ca2adfc..a8057b1f 100644
+--- a/internal/authoring/cli.go
++++ b/internal/authoring/cli.go
+@@ -321,7 +321,7 @@ func renderResult(out io.Writer, result any) {
+ }
+ func runSOW(root string, f commandFlags, in io.Reader, out, stderr io.Writer) (any, error) {
+ 	if len(f.Positionals) == 0 {
+-		return nil, errors.New("usage: zeo sow new|set|add|remove|draft|from-intake|doctor")
++		return nil, errors.New("usage: zeo sow new|set|add|remove|draft|from-intake|doctor|ledger-check")
+ 	}
+ 	sub := f.Positionals[0]
+ 	f.Positionals = f.Positionals[1:]
+@@ -445,6 +445,8 @@ func runSOW(root string, f commandFlags, in io.Reader, out, stderr io.Writer) (a
+ 		return runIntake(root, f, in, out, stderr)
+ 	case "doctor":
+ 		return doctorCommand(root, f)
++	case "ledger-check":
++		return runLedgerCheck(root, f)
+ 	}
+ 	return nil, fmt.Errorf("unknown sow subcommand %s", sub)
+ }
+diff --git a/internal/authoring/ledgercheck.go b/internal/authoring/ledgercheck.go
+new file mode 100644
+index 00000000..e2a5591f
+--- /dev/null
++++ b/internal/authoring/ledgercheck.go
+@@ -0,0 +1,162 @@
++package authoring
++
++import (
++	"errors"
++	"fmt"
++	"os"
++	"path/filepath"
++	"strings"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/corpus"
++)
++
++// ledgerCheckMaxBytes bounds one file; a larger file is refused as not scanned, never skipped silently.
++var ledgerCheckMaxBytes int64 = 8 << 20
++
++// LedgerFinding is one refusal of "zeo sow ledger-check". It names the file, the ledger item number and the field,
++// never the text of the field.
++type LedgerFinding struct {
++	File   string `json:"file"`
++	Item   int    `json:"item,omitempty"`
++	Field  string `json:"field,omitempty"`
++	Reason string `json:"reason"`
++}
++
++// LedgerCheckResult is the verdict over every file given.
++type LedgerCheckResult struct {
++	Checked    int             `json:"checked"`
++	NoLedger   int             `json:"no_ledger"`
++	Unparsed   []string        `json:"unparsed,omitempty"`
++	Refused    []LedgerFinding `json:"refused,omitempty"`
++	RuleSource string          `json:"rule_source"`
++}
++
++// pathSeparators are the characters that end a path-like token inside a check or gate string.
++const pathTokenBreaks = " \t\r\n\"'`;|&()<>=,{}[]$"
++
++// namesProgressComponent reports whether any path-like token of s (a token that contains a slash) has a path
++// component named progress, in any case. A token without a slash is a bare word, not a path: this check cannot see
++// "cd dir && cat progress", and the verb says so in its help.
++func namesProgressComponent(s string) bool {
++	for _, tok := range strings.FieldsFunc(s, func(r rune) bool { return strings.ContainsRune(pathTokenBreaks, r) }) {
++		if !strings.Contains(tok, "/") {
++			continue
++		}
++		for _, comp := range strings.Split(tok, "/") {
++			if strings.EqualFold(comp, "progress") {
++				return true
++			}
++		}
++	}
++	return false
++}
++
++// flatten returns every string a decoded YAML value holds: a scalar, the elements of a list, the values of a map.
++func flatten(v any) []string {
++	switch t := v.(type) {
++	case nil:
++		return nil
++	case []any:
++		var out []string
++		for _, e := range t {
++			out = append(out, flatten(e)...)
++		}
++		return out
++	case map[string]any:
++		var out []string
++		for _, e := range t {
++			out = append(out, flatten(e)...)
++		}
++		return out
++	default:
++		return []string{corpus.String(v)}
++	}
++}
++
++// ledgerCheckBytes applies the rule to one document and appends to the result.
++func ledgerCheckBytes(name string, data []byte, res *LedgerCheckResult) {
++	fm, _, err := corpus.ParseFrontmatter(data)
++	if errors.Is(err, corpus.ErrNoFrontmatter) {
++		res.NoLedger++
++		return
++	}
++	if err != nil {
++		// The ledger reader itself cannot read this file, so no consumer of the reader sees a ledger in it.
++		res.Unparsed = append(res.Unparsed, name)
++		return
++	}
++	ledger, present := fm["ledger"]
++	if !present || ledger == nil {
++		res.NoLedger++
++		return
++	}
++	res.Checked++
++	rows, ok := ledger.([]any)
++	if !ok {
++		res.Refused = append(res.Refused, LedgerFinding{File: name, Field: "ledger", Reason: "ledger is present but is not a list, so no item can be judged"})
++		return
++	}
++	for i, row := range rows {
++		m, ok := row.(map[string]any)
++		if !ok {
++			res.Refused = append(res.Refused, LedgerFinding{File: name, Item: i + 1, Reason: "ledger item is not a mapping, so it cannot be judged"})
++			continue
++		}
++		if strings.ToUpper(corpus.String(m["state"])) != "SHIPPED" {
++			continue
++		}
++		for _, field := range []string{"check", "gate"} {
++			for _, s := range flatten(m[field]) {
++				if namesProgressComponent(s) {
++					res.Refused = append(res.Refused, LedgerFinding{File: name, Item: i + 1, Field: field, Reason: "state is SHIPPED and the " + field + " has a path component named progress (plain progress records are never a SHIPPED check)"})
++					break
++				}
++			}
++		}
++	}
++}
++
++// LedgerCheck reads each file with the same frontmatter reader as the keystone and refuses a SHIPPED ledger item
++// whose own check or gate has a path component named progress. It is the records rule 4 of the progress record class.
++func LedgerCheck(root string, files []string) (LedgerCheckResult, error) {
++	res := LedgerCheckResult{RuleSource: "internal/corpus.ParseFrontmatter and the keystone state test (upper-cased, trimmed)"}
++	if len(files) == 0 {
++		return res, errors.New("usage: zeo sow ledger-check FILE...")
++	}
++	for _, p := range files {
++		path := p
++		if !filepath.IsAbs(path) {
++			if _, e := os.Stat(path); e != nil {
++				path = filepath.Join(root, path)
++			}
++		}
++		st, e := os.Stat(path)
++		if e != nil {
++			return res, e
++		}
++		if st.Size() > ledgerCheckMaxBytes {
++			res.Refused = append(res.Refused, LedgerFinding{File: p, Reason: fmt.Sprintf("file is %d bytes, over the %d byte scan limit, and was not scanned", st.Size(), ledgerCheckMaxBytes)})
++			continue
++		}
++		data, e := os.ReadFile(path)
++		if e != nil {
++			return res, e
++		}
++		ledgerCheckBytes(p, data, &res)
++	}
++	if len(res.Refused) > 0 {
++		return res, fmt.Errorf("ledger-check refused %d finding(s)", len(res.Refused))
++	}
++	return res, nil
++}
++
++func runLedgerCheck(root string, f commandFlags) (any, error) {
++	res, err := LedgerCheck(root, f.Positionals)
++	if err != nil && len(res.Refused) == 0 {
++		return nil, err
++	}
++	if err != nil {
++		return res, err
++	}
++	return res, nil
++}
+diff --git a/internal/authoring/ledgercheck_test.go b/internal/authoring/ledgercheck_test.go
+new file mode 100644
+index 00000000..8a22d666
+--- /dev/null
++++ b/internal/authoring/ledgercheck_test.go
+@@ -0,0 +1,172 @@
++package authoring
++
++import (
++	"bytes"
++	"encoding/json"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++)
++
++func ledgerDoc(items string) string { return "---\nsow: x\nledger:\n" + items + "---\nbody\n" }
++
++const shippedProgress = "  - claim: a\n    state: SHIPPED\n    check: \"cat progress/x.md\"\n"
++
++// Each document below decodes, in the real reader, to a SHIPPED item whose check or gate names a progress
++// path component. A lexical scan missed several of them; the reader cannot.
++func TestLedgerCheckRefusesWhatTheReaderDecodes(t *testing.T) {
++	refused := map[string]string{
++		"plain absolute":     ledgerDoc("  - claim: a\n    state: SHIPPED\n    check: \"cat projects/p/sow/s/progress/x.md\"\n"),
++		"relative":           ledgerDoc(shippedProgress),
++		"dot slash":          ledgerDoc("  - claim: a\n    state: SHIPPED\n    check: cat ./progress/x.md\n"),
++		"upper case":         ledgerDoc("  - claim: a\n    state: SHIPPED\n    check: cat /Progress/x.md\n"),
++		"no trailing slash":  ledgerDoc("  - claim: a\n    state: SHIPPED\n    check: ls projects/p/sow/s/progress\n"),
++		"lower shipped":      ledgerDoc("  - claim: a\n    state: shipped\n    check: cat progress/x.md\n"),
++		"gate field":         ledgerDoc("  - claim: a\n    state: SHIPPED\n    check: make verify\n    gate: make progress/verify\n"),
++		"block scalar":       ledgerDoc("  - claim: a\n    state: SHIPPED\n    check: |\n      cat progress/x.md\n"),
++		"list check":         ledgerDoc("  - claim: a\n    state: SHIPPED\n    check:\n      - make verify\n      - cat progress/x.md\n"),
++		"flow mapping item":  ledgerDoc("  - {claim: a, state: SHIPPED, check: \"cat progress/x.md\"}\n"),
++		"quoted keys":        ledgerDoc("  - \"claim\": a\n    \"state\": \"SHIPPED\"\n    \"check\": \"cat progress/x.md\"\n"),
++		"tag":                ledgerDoc("  - claim: a\n    state: !!str SHIPPED\n    check: cat progress/x.md\n"),
++		"comment col 0":      ledgerDoc("  - claim: a\n    state: SHIPPED\n# c\n    check: \"cat progress/x.md\"\n"),
++		"item without claim": ledgerDoc("  - state: SHIPPED\n    check: cat progress/x.md\n"),
++		"alias items":        "---\nsow: x\nitems: &I [{claim: a, state: SHIPPED, check: \"cat progress/x.md\"}]\nledger: *I\n---\n",
++		"alias state":        "---\nsow: x\nst: &s SHIPPED\nledger:\n  - claim: a\n    state: *s\n    check: cat progress/x.md\n---\n",
++		"merge key":          "---\nsow: x\nd: &d {state: SHIPPED, check: \"cat progress/x.md\"}\nledger:\n  - claim: a\n    <<: *d\n---\n",
++		"explicit key":       "---\nsow: x\n? ledger\n: - claim: a\n    state: SHIPPED\n    check: cat progress/x.md\n---\n",
++		"escaped key":        "---\nsow: x\n\"l\\x65dger\":\n  - claim: a\n    state: SHIPPED\n    check: cat progress/x.md\n---\n",
++		"escaped state":      ledgerDoc("  - claim: a\n    state: \"\\tSHIPPED\"\n    check: cat progress/x.md\n"),
++		"nbsp state":         ledgerDoc("  - claim: a\n    state: \"\\_SHIPPED\"\n    check: cat progress/x.md\n"),
++		"binary state":       ledgerDoc("  - claim: a\n    state: !!binary U0hJUFBFRA==\n    check: cat progress/x.md\n"),
++		"binary check":       ledgerDoc("  - claim: a\n    state: SHIPPED\n    check: !!binary Y2F0IHByb2dyZXNzL3gubWQ=\n"),
++		"escaped check tab":  ledgerDoc("  - claim: a\n    state: SHIPPED\n    check: \"cat\\tprogress/x.md\"\n"),
++		"folded line break":  ledgerDoc("  - claim: a\n    state: SHIPPED\n    check: \"cat prog\\\n      ress/x.md\"\n"),
++		"crlf file":          strings.ReplaceAll(ledgerDoc(shippedProgress), "\n", "\r\n"),
++	}
++	dir := t.TempDir()
++	for name, doc := range refused {
++		var res LedgerCheckResult
++		ledgerCheckBytes(name, []byte(doc), &res)
++		if len(res.Refused) != 1 {
++			t.Errorf("%s: want exactly one refusal, got %d (checked=%d unparsed=%v)", name, len(res.Refused), res.Checked, res.Unparsed)
++			continue
++		}
++		f := res.Refused[0]
++		if f.Item != 1 || (f.Field != "check" && f.Field != "gate") || strings.Contains(f.Reason, "cat ") {
++			t.Errorf("%s: finding shape wrong: %+v", name, f)
++		}
++		_ = dir
++	}
++}
++
++// The five real false positives of the lexical rule: the reader says these are fine, and so does the verb.
++func TestLedgerCheckLetsLegitimateLedgersThrough(t *testing.T) {
++	ok := map[string]string{
++		"shipped with make verify":                    ledgerDoc("  - claim: a\n    state: SHIPPED\n    check: make verify\n"),
++		"progress state, progress path":               ledgerDoc("  - claim: a\n    state: PROGRESS\n    check: cat progress/x.md\n"),
++		"word in the claim only":                      ledgerDoc("  - claim: progress-class lint\n    state: SHIPPED\n    check: make verify\n"),
++		"markdown bold in the claim":                  ledgerDoc("  - claim: \"**Created:** 2026-10-20\"\n    state: SHIPPED\n    check: make verify\n"),
++		"star path in the check":                      ledgerDoc("  - claim: a\n    state: SHIPPED\n    check: ls packages/*/src feat/*\n"),
++		"state list in prose":                         ledgerDoc("  - claim: \"HELD/FINDING/PROGRESS/SHIPPED\"\n    state: SHIPPED\n    check: make verify\n"),
++		"progressive directory":                       ledgerDoc("  - claim: a\n    state: SHIPPED\n    check: cat projects/p/sow/s/progressive/x.md\n"),
++		"progress inside a name":                      ledgerDoc("  - claim: a\n    state: SHIPPED\n    check: cat projects/p/sow/s/in-progress-notes/x.md\n"),
++		"bare word, no path":                          ledgerDoc("  - claim: a\n    state: SHIPPED\n    check: make progress\n"),
++		"body after the closer":                       "---\nsow: x\nledger:\n  - claim: a\n    state: SHIPPED\n    check: make verify\n---\nthe body names progress/ and SHIPPED\n",
++		"no frontmatter":                              "# plain\nstate: SHIPPED\ncheck: progress/x.md\n",
++		"frontmatter without ledger":                  "---\nsow: x\nstatus: DONE\n---\ncheck progress/x.md SHIPPED\n",
++		"empty ledger":                                "---\nsow: x\nledger: []\n---\n",
++		"null ledger":                                 "---\nsow: x\nledger:\n---\n",
++		"indented marker ends the reader frontmatter": ledgerDoc("  - claim: a\n    state: SHIPPED\n    check: |\n      ---\n      cat progress/x.md\n"),
++	}
++	for name, doc := range ok {
++		var res LedgerCheckResult
++		ledgerCheckBytes(name, []byte(doc), &res)
++		if len(res.Refused) != 0 {
++			t.Errorf("%s refused: %+v", name, res.Refused)
++		}
++	}
++}
++
++func TestLedgerCheckShapesTheReaderCannotJudgeAreRefusedOrReported(t *testing.T) {
++	var res LedgerCheckResult
++	ledgerCheckBytes("notalist", []byte("---\nledger: text\n---\n"), &res)
++	ledgerCheckBytes("notamap", []byte(ledgerDoc("  - just a string\n")), &res)
++	if len(res.Refused) != 2 || res.Refused[0].Field != "ledger" || res.Refused[1].Item != 1 {
++		t.Errorf("malformed ledgers must be refused: %+v", res.Refused)
++	}
++	// a file the reader itself cannot read is reported, not refused: no consumer of the reader sees a ledger in it
++	var u LedgerCheckResult
++	ledgerCheckBytes("dup", []byte("---\nledger: []\nledger: []\n---\n"), &u)
++	ledgerCheckBytes("unterminated", []byte("---\nledger:\n  - state: SHIPPED\n"), &u)
++	ledgerCheckBytes("binary", []byte("---\n\xff\xfe\n---\n"), &u)
++	ledgerCheckBytes("escaped slash", []byte(ledgerDoc("  - claim: a\n    state: SHIPPED\n    check: \"cat progress\\/x.md\"\n")), &u)
++	ledgerCheckBytes("inner marker", []byte("---\nsow: x\n--- not a closer\nledger:\n  - claim: a\n    state: SHIPPED\n    check: cat progress/x.md\n---\n"), &u)
++	if len(u.Unparsed) != 5 || len(u.Refused) != 0 {
++		t.Errorf("unparsed files: %+v", u)
++	}
++}
++
++func TestLedgerCheckVerbExitCodesAndOutput(t *testing.T) {
++	dir := t.TempDir()
++	good := filepath.Join(dir, "good.md")
++	bad := filepath.Join(dir, "bad.md")
++	if err := os.WriteFile(good, []byte(ledgerDoc("  - claim: a\n    state: SHIPPED\n    check: make verify\n")), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(bad, []byte(ledgerDoc(shippedProgress)), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	run := func(args ...string) (int, string, string) {
++		var out, errb bytes.Buffer
++		c := Run(append([]string{"sow", "ledger-check"}, args...), nil, &out, &errb)
++		return c, out.String(), errb.String()
++	}
++	if c, out, _ := run("--json", good); c != 0 {
++		t.Errorf("good file exit %d\n%s", c, out)
++	} else {
++		var r LedgerCheckResult
++		if err := json.Unmarshal([]byte(out), &r); err != nil || r.Checked != 1 || len(r.Refused) != 0 {
++			t.Errorf("good result %v %+v", err, r)
++		}
++	}
++	c, out, errs := run("--json", good, bad)
++	if c != 1 {
++		t.Errorf("bad file exit %d, want 1\n%s%s", c, out, errs)
++	}
++	var r LedgerCheckResult
++	if err := json.Unmarshal([]byte(out), &r); err != nil || len(r.Refused) != 1 || r.Refused[0].File != bad {
++		t.Errorf("bad result %v %+v", err, r)
++	}
++	if strings.Contains(out, "cat progress") {
++		t.Errorf("the output echoes the check text")
++	}
++	if c, _, _ := run(); c != 2 {
++		t.Errorf("no files exit %d, want 2", c)
++	}
++	if c, _, _ := run("--json", filepath.Join(dir, "missing.md")); c != 1 {
++		t.Errorf("a missing file exit %d, want 1", c)
++	}
++	// a file over the scan limit is refused, not skipped
++	old := ledgerCheckMaxBytes
++	ledgerCheckMaxBytes = 10
++	defer func() { ledgerCheckMaxBytes = old }()
++	if c, out, _ := run("--json", good); c != 1 || !strings.Contains(out, "not scanned") {
++		t.Errorf("an oversize file was not refused: exit %d\n%s", c, out)
++	}
++}
++
++func TestNamesProgressComponent(t *testing.T) {
++	yes := []string{"cat progress/x", "ls a/progress", "a/Progress/b", "cat ./progress/x", "x --path=a/progress/b", "cat 'a/progress/b'", "cat $(ls a/progress)"}
++	no := []string{"make progress", "cat a/progressive/b", "cat a/in-progress/b", "ls packages/*/src", "**Created:**", "cat progress", "cat a/progress.md"}
++	for _, s := range yes {
++		if !namesProgressComponent(s) {
++			t.Errorf("not found in %q", s)
++		}
++	}
++	for _, s := range no {
++		if namesProgressComponent(s) {
++			t.Errorf("false hit in %q", s)
++		}
++	}
++}
+-- 
+2.55.0
+

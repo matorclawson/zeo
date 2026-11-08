@@ -1,0 +1,14 @@
+0a1
+> # d2-check-v49.sh - (v49, on the council disposition of 2026-10-20 09:40Z, CHANGES on v48: one new step before the result, the progress-class lint progress-lint-v4 (Go, rules 1 to 5; rule 4 is lexical and partial and fails closed), run in carry scope where n
+218,219c219,220
+< echo "## progress-class lint (progress-lint-v3, carry scope: rules 1 to 5, no exception honored; rule 4 is lexical and partial; pinned binary)"
+< PLBIN=$HOME/.local/share/zeo/progress-lint-v3/progress-lint; PLPIN=f3101dcd9cba1e4385c4e19a3a7cb7c0941578c89927d2e9b282c541b8707397
+---
+> echo "## progress-class lint (progress-lint-v4, carry scope: rules 1, 2, 3 and 5, no exception honored; no rule 4 here, the verb is separate; pinned binary)"
+> PLBIN=$HOME/.local/share/zeo/progress-lint-v4/progress-lint; PLPIN=90093c0f41109f0c06f2d296c86ae6ba92092cf05ab6f872ed121517b66e8511
+231,232c232,233
+<       pl_pass=$(grep -cxF '## progress-lint-v3 verdict: PASS' "$O/progress-lint-$S.txt" || true)
+<       pl_any=$(grep -c '^## progress-lint-v3 verdict: ' "$O/progress-lint-$S.txt" || true)
+---
+>       pl_pass=$(grep -cxF '## progress-lint-v4 verdict: PASS' "$O/progress-lint-$S.txt" || true)
+>       pl_any=$(grep -c '^## progress-lint-v4 verdict: ' "$O/progress-lint-$S.txt" || true)

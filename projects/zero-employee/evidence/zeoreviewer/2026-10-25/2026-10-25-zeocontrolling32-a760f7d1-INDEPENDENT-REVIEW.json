@@ -1,0 +1,29 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "source_sow": "zeocontrolling-SOW-01",
+  "at": "2026-10-25T22:31:01Z",
+  "authority": "msg-architect-arch-zrv-ctl32-a760f7d1-first-20261025",
+  "head": "a760f7d1df12db6da7edd9cff2f9f098d2129981",
+  "tree": "dae87d44742ca46585c2da91112156bd8be427e8",
+  "baseline": "b33fbbb6ee6156b20b6917de8314e374a7bc32c0",
+  "review": "Entire eight-file delta read, including answers.go and CLI end-to-end test in addition to named six areas; existing Council b33/01e16 lineage is baseline receiving, not an invented earlier reviewer approval. Current source retains active register enumeration, new-seat/only-answering cadence and declared project grouping. New repo/open PR/oldest columns and sorting, shared-repo read caching, unknown and incomplete labelling verified; RasaHQ absent from five-owner allowance and exact-charter repository coverage retained.",
+  "gate": {
+    "executed_by": "zeoreviewer, fresh clean exact-head clone, Mac-mini.local, Go1.27.0",
+    "argv": "nice -n10 make verify; GOMAXPROCS2 GOTOOLCHAINlocal GOPROXYoff GOSUMDBoff, own TMPDIR",
+    "result": "EXIT0,95.99s,HEAD unchanged, clean before/after. gofmt/vet/tests/build and all shell controls completed. No actual report/mail/provider run.",
+    "log_bytes": 7876,
+    "log_sha256": "d086a7ab3122e396c1f4445acc283d7cb8c95334e1048985b6d9687cf4defdda",
+    "log": "/Volumes/ZeoWork/zeo-evidence/zeoreviewer/ctl32-a760/verify.log"
+  },
+  "blocking_findings": [],
+  "nonblocking_followup": {
+    "id": "CTL32-HEALTH-STALE-ROWS-01",
+    "priority": "P3",
+    "path": "internal/seathealth/seathealth.go:AttachPRs",
+    "observation": "Input sampled rows are retained even when not in activeSeats. Static counterexample rows=[retired], seats=[active] produces both rows; existing TestOpenPRColumnsOverFirstNoRepoMappedAndSummary even retains messy absent from seats. This does not omit required active index rows or block requested Repo/queue table, but active-only health wording is stronger than implementation.",
+    "next": "Owner can filter unmatched sampled rows or label them separate observed sessions, with a retired-session regression control in the census follow-up. No blocking new acceptance condition."
+  },
+  "verdict_file": "/Volumes/ZeoWork/zeo-evidence/zeoreviewer/reviews/2026-10-25-zeocontrolling32-a760f7d1-verdict-v1.json",
+  "verdict_sha256": "13627998233ea24b147ad59464b6cdb6468f1f65f7ec65fbadc8f0e112ca28f5",
+  "next": "Architect live-head signature; owner integrates through normal merger then regenerates actual INDEX.md; census contribution remains separately covered. No index generation/consumer acceptance inferred from reviewer gate."
+}

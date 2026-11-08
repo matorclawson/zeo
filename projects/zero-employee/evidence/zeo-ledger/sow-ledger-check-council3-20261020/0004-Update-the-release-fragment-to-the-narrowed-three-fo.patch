@@ -1,0 +1,25 @@
+From 4623edd91bcdc321643db79251dfa56e7b9f2767 Mon Sep 17 00:00:00 2001
+From: matorclawson <261499607+matorclawson@users.noreply.github.com>
+Date: Tue, 20 Oct 2026 11:54:33 +0100
+Subject: [PATCH 4/7] Update the release fragment to the narrowed three-form
+ rule
+
+sow: ZEO-LEDGER-SOW-206
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+---
+ .release/20261020-zeo-sow-ledger-check.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/.release/20261020-zeo-sow-ledger-check.md b/.release/20261020-zeo-sow-ledger-check.md
+index 1c49a580..4e25bf0a 100644
+--- a/.release/20261020-zeo-sow-ledger-check.md
++++ b/.release/20261020-zeo-sow-ledger-check.md
+@@ -1,3 +1,3 @@
+ kind: minor
+ 
+-Add `zeo sow ledger-check [--json] [--fail-on-unparsed] FILE...`, which refuses a SHIPPED SOW ledger item whose own check or gate has a path component named progress, so a plain progress record is never a SHIPPED check. Each file is read with the keystone frontmatter reader (anchors, aliases, merge keys, explicit and escaped keys, tags and YAML escapes decode as the reader decodes them) and relative arguments resolve under the root only. Output names file, item and field, never the check text. A file the reader cannot parse is named UNPARSED and makes the reported coverage incomplete; it exits 0 unless `--fail-on-unparsed` is given. A file over 8 MiB, or one that is not a regular file, is refused, never skipped. Prose that lists states with slashes, such as HELD/FINDING/PROGRESS, is a known false positive of the literal rule.
++Add `zeo sow ledger-check [--json] [--fail-on-unparsed] FILE...`, which refuses a SHIPPED SOW ledger item whose own check or gate has a path component named progress, so a plain progress record is never a SHIPPED check. Each file is read with the keystone frontmatter reader (anchors, aliases, merge keys, explicit and escaped keys, tags and YAML escapes decode as the reader decodes them) and relative arguments resolve under the root only. Output names file, item and field, never the check text. A file the reader cannot parse is named UNPARSED and makes the reported coverage incomplete; it exits 0 unless `--fail-on-unparsed` is given. A file over 8 MiB, or one that is not a regular file, is refused, never skipped. A path-like token counts only when, after lower-casing and path.Clean, it contains sow/<stream>/progress, starts with progress/ after any leading ../ segments, or ends in /progress/<name>.md; prose slash lists such as HELD/FINDING/PROGRESS do not count.
+-- 
+2.55.0
+
