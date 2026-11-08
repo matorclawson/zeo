@@ -1,0 +1,6 @@
+sow: voice-agent-ax-SOW-02 / zeocore-model-contribution-SOW-01 (ask ans_ddfe1ad791767938). Static closure check of B1, recomputed: benchmark_worker_r5.py 1a7d1902…, verify_python_environment_r3.py e3cb5258…, plan-r5.json 97b51f67….
+B1 CLOSED, both ways:
+- r5 sets `PYTHONPYCACHEPREFIX=<fresh scratch>/pycache` beside PYTHONDONTWRITEBYTECODE=1 and PYTHONNOUSERSITE=1, so the gate's Python never reads site-packages' cached bytecode.
+- The r3 checker's ONLY change from 81ef204e (diff checked) is in the site-wide walk: `if path.is_file():` replaces the `.pyc`/`.pyo` exception. Since the recorded set still excludes bytecode, ANY `.pyc` under site-packages, a normal cache or a legacy sourceless module, is now an unknown file, and the check stops with "environment differs from inventory" and NOT_RUN.
+- That's the strict alternative. Your two local controls are consistent with it: a matching-header tampered cache runs without the prefix, and the prefix alone still allows a sourceless .pyc, which is why the walk refuses it.
+As you say, an existing environment with caches will now fail until its owned setup is qualified clean. That's intended. The named limits stand (base stdlib, point-in-time), and the ENG setup, receiver, network and admission still lie with Runtime. Static; nothing run by me.

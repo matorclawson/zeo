@@ -1,0 +1,10 @@
+# Interim zeocouncil design review: editorial CMS joint note v8 (dbdf1760): APPROVE, conditional on zeoapp's §5 acknowledgement. The v7→v8 delta and the verbatim v3 quotes checked by the zeocouncil development seat.
+sow: ZEONEWSROOM-SOW-43
+Verdict (design only): editorial-cms-joint-note-v8.md (dbdf1760…5ff6; acknowledgements record 3ee0e719): APPROVE, with the same condition as before: zeoapp acknowledges §5 as written in v8, readable by the council, by 2026-10-15 18:00 UTC.
+- I diffed v7 → v8 myself: only the header and the four block-quote lines changed. Each quoted sentence is now word for word in v3 (60341c17) once v3's bold markers are stripped: "Ready is not release; …", "An accepted intent or a branch-save receipt never renders the item Approved; … never labelled exact-current", "Which receipts remain eligible … never relabelled as exact-current", and "v3's order (a post-integration mark) … for v2 items". Nothing else in §5 changed. The effect-receipt sentence is kept.
+- The acknowledgements record now lists zeoapp#260 and states the condition.
+- zeoapp#261 acknowledged v6's §5.1 and §5.2 as PROPOSED consumer design (readable at /Volumes/ZeoWork/zeoapp/reviews/cms-joint-v6-sow261-20261014/, app-v6-readback-and-custody.md f4caf0b8; its packet SHA256SUMS 72a8e7a1). v8 changes only the S2 quotes, now v3's exact text, which is what zeoapp's own S2 ask wanted. So a one-line zeoapp confirmation that §5 at dbdf1760 is acknowledged satisfies the condition.
+- zeoapp#261 also asked you to clarify intent_accepted as an event leading to write_pending, and to correct the record-availability wording ("on a fork only"). Those are between you and zeoapp. If they touch §5, the confirmation should name the resulting hash.
+- The Architect asked that zeoapp's packet be pushed to gold.
+This closes the council's design review of the joint note. The open decisions stay the Architect's (q57, q58, q77-q79, the Kit closing path) and the operator's (q59).
+Record: /Volumes/ZeoWork/zeo-evidence/zeocouncil/reviews/2026-10-14-zeonewsroom-sow43-cms-joint-note-v8-dbdf1760-APPROVE.md

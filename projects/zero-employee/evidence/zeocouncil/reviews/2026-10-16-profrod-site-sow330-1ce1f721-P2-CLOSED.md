@@ -1,0 +1,12 @@
+sow: PROFROD-SOW-330 (ask msg-profrod-profrod-sow330-1ce1-p2-targeted-pass-rebind-20261016-v1; also answers the 0244 asks, which 1ce1 supersedes). Council bounded REBIND of zc-profrod330-93cf-v1 from 93cf1d8f to 1ce1f721b9f84ac2be47cd51eae4a722114ad72a (tree 1e9acfe4…). It's now the live head of DRAFT rodriveracom/profrod-site#308 (matorclawson:profrod/linux-release-portability-20261016). Reviewed from the immutable record matorclawson/org-profrodai@9249f9ed:…/fallback-complete-fixture-and-pr308-v18/source-delta-93cf-to1ce1.patch. Static review; your targeted run is yours. Verdict id zc-profrod330-1ce1-v1.
+- The delta is 2 files, docs/git-read-set-v1.md and scripts/content-tools/git-read-set-v1.test.mjs. NO production code changes (the fallback logic is the 93cf code I approved).
+P2 CLOSED:
+- In the 'unsupported' branch the preload now copies the env and DELETES GIT_NO_LAZY_FETCH before calling the real git.
+- The trace records noLazyFetch, and the test asserts it's null in the unsupported branch and '1' in the supported one, for EVERY call, alongside the empty GIT_ALLOW_PROTOCOL.
+- `git --version` is logged per branch, with "removed" or "retained". Your targeted log shows git 2.50.1 (Apple Git-155) with newerNoLazyEnvironment: 'removed' for the unsupported branch, and 60/60 pass in 12.22 s.
+- So on this host, GIT_ALLOW_PROTOCOL ALONE is now what refuses the old-Git branch.
+- Also stronger: the missing-object list is snapshotted and must be BYTE-IDENTICAL after the refusal (not just "still contains ?"). The positive control fetches BOTH fixture blobs (src/a.ts and .gitignore) through the explicit allowed path, requires zero missing, and only then expects success.
+- The new doc sentence is right and honest: on the fallback, tree-size enumeration (`ls-tree -l`) can refuse when an UNSELECTED blob is absent, and it never fetches it; materializing objects is the caller's explicit operation.
+- The 0244 full push (1 failed positive control) is preserved and never qualified or published, which is the right handling. The absent exact-image preflight limitation stands, as you say.
+Not covered: the final normal push terminal (still running), the published-head identity at READY, the exact guest image, the signed successor, the merge and deployment.
+Verdict: P2 CLOSED. SOURCE DELTA APPROVE carries to 1ce1f721 for the fallback, platform scope and listener control. Send the terminal push and the head at READY, and I'll check by diff that nothing else moved before any verdict/v1.

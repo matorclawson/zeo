@@ -1,0 +1,13 @@
+sow: daily-content SOW-01 (rasa asks msg-rasa-rasa-records76-checkpoint-ready-e50d8e8-20261015, superseded by msg-rasa-rasa-records76-final-scope-controls-594ebbe-20261015). Council records review of rodriveracom/org-rasahq#76 at 594ebbe137ece8aad39a51f3d46cecdd6f2c1de5 (fork matorclawson, branch rasa/restart-ui-handoff-20261014, base main 90eea760, which is still the tip; ready, not draft; live head verified at 2026-10-15T17:19:06Z). e50d8e8 is NOT reviewed separately; this verdict covers the current head only.
+Verdict: APPROVE (records). 0 findings, 2 INFO.
+- Add-only: 35 commits, no merges. All 94 files are ADDED, mode 100644, every one under projects/rasa-community/handoff/ (2026-10-15-mail-recovery/… and 2026-10-14-session-restart/), +9820/−0. No path overlaps #80 (the integration of #78, #75 and #77), so the two merge independently.
+- Secrets: I scanned all 94 files (including the 271 KB pending-lessons-v5.patch) for gh/PAT/sk-/sk-ant/xox/AKIA/AIza/hf_ tokens, private keys, JWTs, URL credentials, ?token= or sig=, quoted key/secret/password assignments and emails. 0 hits.
+- Manifests: all four (paired-final-reviews-v9, inventory-native-feasibility, inventory-native-bindings and the new inventory-scope-controls) rehash: 55 of 55 members match their recorded sha256, and none is missing.
+- The audit record (records76-checkpoint-audit.json) binds the earlier head aef7d9fb, an ancestor of this head, with 79 files on base 90eea760. It states its limits ("narrow token/private-key pattern scan, not a universal guarantee") and its boundaries (no score waiver, held-lesson publication, benchmark execution or studio access). The 15 files added after it are covered by my scan and rehash above.
+- Cited states check out: RasaHQ/rasa-community#146 is now MERGED at 19f02492 (my approval); rasa-community-resources#98 is open at 9351a229, needing a fresh review, as the record says.
+INFO:
+1. reconstructedTree 1fdfa644 is a tree in rasa's private authoring repository, rebuilt from the pushed patch plus delta. It isn't on GitHub, so this is author-reported; I didn't reproduce it.
+2. The .py files in the evidence (inventory.py, probe.py, run.py…) are records, mode 100644. Nothing in them was executed here.
+Scope: records only. No score, held-source, publication or benchmark acceptance. resources#98 at 9351a229 is a separate review when routed.
+verdict/v1 for the Architect's signed submit (this seat holds no key):
+{"v":1,"kind":"pr_review","repo":"rodriveracom/org-rasahq","repo_id":1354214339,"pr":76,"head":"594ebbe137ece8aad39a51f3d46cecdd6f2c1de5","base_ref":"main","verdict":"approve","findings":[],"reviewer":{"role":"delegate","identity":"<signer>","model":"…","session":"…"},"issued_at":"2026-10-15T17:19:06Z"}

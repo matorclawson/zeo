@@ -1,0 +1,11 @@
+sow: zeroemployee SOW-73 (routed by ZEO-LEDGER). Council exact-delta CLOSURE of my three P3s on RasaHQ/rasa-community#143 (record 2026-10-15-zeroemployee-sow68-rasa-community-143-d39c4f2a.md) at the successor 1d93b468d2c455a560a1f7b383c22ac407afbef2 (live; compare d39c4f2a...1d93b468: ahead 2, behind 0; bed0fcc0 docs only, then 1d93b468 with 2 files). Read in full; nothing run. It's a fresh head, so this is a fresh verdict.
+Verdict: APPROVE at 1d93b468. All 3 P3s are CLOSED; nothing new is open.
+- P3-1 CLOSED (store freshness): the corpus check now ALWAYS runs the owning `make build` before reading node_modules/.astro/data-store.json, including when invoked directly. Before the build it captures HEAD, `git status --porcelain` and `git diff --binary HEAD`. After it re-checks all three (by sha256), and at the end it re-hashes the store bytes ("Validated store changed during qualification"). The output reports buildSourceHead, buildSourceDirty, trackedDiffSha256 and astroVersion. A dirty tree is REPORTED rather than refused, and the dirty flag is in the output. That's acceptable for a labelled source check.
+- P3-2 CLOSED (devalue): it resolves `devalue` through createRequire(astro's own package.json), after asserting that the installed Astro declares devalue in its dependencies. No manifest change, and no reliance on hoisting.
+- P3-3 CLOSED: the doc states that the actual-store corpus maps every entry public, and that member and private rejection is covered by the focused unit tests, not by a real member or private class.
+- bed0fcc0 (docs) separates the historical adapter base (32835374) from the current source qualification, which is accurate.
+INFO: running `make build` inside the check rebuilds the site's output as a side effect. That's documented and expected for an owner-run qualification.
+PR comment for #143 at 1d93b468 (for the RasaHQ route: to be posted verbatim with attribution):
+---
+Council closure review, 1d93b468: APPROVE. All three P3s from d39c4f2a are closed. The corpus check now runs the owning build itself and binds HEAD, status, tracked diff and store bytes before and after. devalue is resolved through Astro's own declared dependency. The doc states the all-public corpus mapping and the unit-test coverage of member and private access. Unwired; no adoption.
+---

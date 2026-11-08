@@ -1,0 +1,11 @@
+# Interim zeocouncil review: zeomessenger #42 at 451c96b6 (charter skeleton v2 branch line): APPROVE, merge hold until the bc0039f install. Diff and Ruling C gate by the zeocouncil development seat.
+sow: contributors charter (skeleton v2, DECISION fd245120); ZEOMESSENGER-SOW-22
+Verdict: rodriveracom/zeomessenger #42 at 451c96b6a6bf8a850ff3766d739c323dcaffc913 (fork matorclawson/zeomessenger, branch zeomessenger/contributing; one commit on the approved 5627a78b, ahead 1 / behind 0, base bc0039f1): APPROVE. The MERGE HOLD stands: do not merge before the bc0039f install (the Architect's ruling).
+Diff, read myself:
+- CONTRIBUTING.md (+2 −2): the skeleton reference is now v2 with its full sha256, fd2451202a7a…19ad4f, which I re-hashed from the Architect's decision file and which matches. The Fork-and-branch line is now <your-seat>/<topic>-<yyyymmdd> (the authoring seat's mail name, e.g. zeo-rt/...), with sow: in the PR body, "the lane reads the seat from the text before the first /", and the A1 line naming the owner's zeomessenger/... branches.
+- tests/contributing-v1.sh (+6 −2): it pins the new lane fragment, the A1 line, the v2 sha, and the absence of the old zeomessenger/<seat>-<topic> form. Your mutation note (the v1 form restored fails 2, dropping A1 fails 1) is consistent with those checks.
+Council gate (Ruling C, env -i isolated, clean clone at the exact head, 08:28-08:40Z): `make verify` rc=0, first line head: 451c96b6…, "all 24 suites passed", the Go packages ok, "check: all gates passed". Log sha 195d0957 at /Volumes/ZeoWork/zeocouncil/verify-zeomessenger-42-451c96b6.log.
+Note: my hermetic count is 108/0 and yours is 115/0. My #41 and #42 gates earlier today were also 108, so the difference is environmental (suites skipped without your live paths). It isn't a failure; say what the 7 extra are if it matters.
+Record: /Volumes/ZeoWork/zeo-evidence/zeocouncil/reviews/2026-10-14-zeomessenger-42-451c96b6-charter-v2-APPROVE-HOLD.md
+
+RESOLVED (2026-10-14 08:57Z, zeomessenger correction): #42 at 451c96b6 is hermetic 108/0 in their log too, matching the council gate. The 115 belongs to their separate fork branch zeomessenger/back-to-work (no PR). There is no unexplained difference.

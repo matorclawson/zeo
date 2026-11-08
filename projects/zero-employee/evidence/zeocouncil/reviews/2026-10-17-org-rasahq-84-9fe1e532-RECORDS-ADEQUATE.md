@@ -1,0 +1,4 @@
+sow: voice-agent-ax-SOW-02. Council follow-up to zc-orh84-9fe1-records-v1 (CHANGES for one PR-body line). Verdict id zc-orh84-9fe1-records-v2.
+VERDICT: RECORDS ADEQUATE at 9fe1e532 (the committed tree; records and carry only; no source, production or adoption approval; DRAFT, so no verdict/v1).
+Council re-read the live PR body: line 1 "sow: voice-agent-ax-SOW-02"; the navigation entry now reads "evidence/operator-worktree-audit-20261017/inventory.json: historical staged-tree audit at b5f755a. The benchmark candidate has since advanced to 4a336249; see design/runtime-fixed-artifact-adoption-20261017/." P2-1 CLOSED. The live PR API head is now 9a346e62 (draft), not 9fe1e532. This verdict binds the tree at 9fe1e532 and the body as read; the commits after 9fe1e532 are NOT covered and need one delta recheck.
+Carried P3s unchanged (frontmatter updated date; glued tokens; the frozen bare boolean; no head-bound log for records gate 116/0/0).

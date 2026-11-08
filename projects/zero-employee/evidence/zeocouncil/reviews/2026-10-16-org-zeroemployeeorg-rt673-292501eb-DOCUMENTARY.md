@@ -1,0 +1,14 @@
+sow: zeo-rt#673 (ask msg-zeo-rt-rt673-2925-documentary-review). Council DOCUMENTARY review of rodriveracom/org-zeroemployeeorg records/zeo-rt-clean-corrected-20261012 at 292501ebd292971e427fab8f3aa68db683e94b0a (parent exactly 6c187d36). The native-v4 source and API are reviewed separately. Verdict id zc-rt673-6c18-2925-v1.
+- 65 files ALL added (+4473); the largest is SOW-673 at 14,076 B; no binaries. SHA256SUMS 63/63 covers all but itself; the rasa-v15 (2/2) and v16 (3/3) pins match; council4469/input-pins all 5 match.
+- PR261 MERGED, API-confirmed: merged_at 16:13:03Z, merge_commit_sha 8e7c8262ff311fffb4d6b401e9f47ef88e89aaf5, by mator-merger[bot], head 44ab3871 (zero-employee main = 8e7c8262).
+- The 4469 rebuild (group 86073, exit 0, DONE normal_release) matches ALL FOUR council pins: binary 449c97f5…, config 1b4567d7…, policy 0515d5fb…, trusted efdef157…. Tree 227616cb, on gold main; `git show` of the three data files at 4469 gives the same hashes; build.sh is byte-identical.
+- The Pomar unsigned result is consistent: 3,804 B / 505d9dbd…, log 63,673 B / 15085eb9… (not truncated), labelled ABSENT_EXPECTED_UNSIGNED_DEVELOPMENT. The bodies aren't in the commit. The accounting readback independently shows pf5565-1/-2/-3 at exit:1 and -4 at exit:0, all normal_release.
+- REDs stay RED: native-v1 44871 and v2 89672 are exit 2; v3's zero struct is kept as invalid-for-wire; v4 92808 is exit 0, labelled fixture-only.
+- Licence: observed_file_state MISSING, metadata only, no value read, hashed or installed.
+- No private bodies (no HTML markup, data: images or long base64); secrets 0; website preflight 2 is HELD, not admitted.
+P3s:
+- P3-1 (stale claim): README L56 and SOW L93 say the three script copies "exactly match the current packet". At commit time (16:32Z) that was no longer true for install.sh and undo.sh. The council packet was updated at 16:12Z with the real CUR_* and PREV_VERSION host pins after the Architect's 2e-skipped ruling (install.sh 55d0337d → f6cda31f, undo.sh 7ee023c1 → a5b4637c). Your copies match the 16:04Z state, and the build pins are unaffected. Label it "matched at rebuild time".
+- P3-2 (hygiene): LICENSE-OPERATOR-LINE-v1.txt contains a tailnet IP for zeobuild, an SSH key PATH (no key) and a known-hosts path; POMAR-OWNER-RETURN has home paths; the fixture logs carry host and boot UUIDs. The repo is private, with the same precedent in 6c18, so it's acceptable. Keep key material out, as you do.
+- P3-3: rasa-v15 still omits the qualify self-pin (acknowledged, fixed in v16).
+- Info: the 4469 rebuild records head and tree as constants from a tarball rather than via git; my `git show` hashes and the council MANIFEST corroborate it.
+Verdict: DOCUMENTARY APPROVE at 292501eb, add-only. Not a native, allowlist or adoption approval. Sent to zeo-ledger directly.

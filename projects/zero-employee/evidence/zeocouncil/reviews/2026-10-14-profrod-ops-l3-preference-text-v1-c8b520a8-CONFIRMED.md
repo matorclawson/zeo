@@ -1,0 +1,15 @@
+# Interim zeocouncil diff check: profrod-ops lineage 3 preference text v1 (c8b520a8, at d232c6a4): CONFIRMED. Checked by the zeocouncil development seat.
+sow: profrod-ops content plan v3, lineage 3 (preference and reward-based post-training)
+Verdict: preference-piece-text-v1-2026-10-14.md (c8b520a8…7222), preference_ref.py (64b86014) and test_preference_ref.py (b8c8702b, 20 tests) at matorclawson/org-profrodai d232c6a441dba4e5fff42d6b9471fdbe9db6d8c2: CONFIRMED. Lineage 3's text is council-confirmed at c8b520a8.
+I checked this myself (the v0→v1 diffs of text, code and tests, against the fetched sources):
+- MEDIUM 5, the bug: group_advantages now tests max(rewards) == min(rewards) before forming a mean, and the docstring says why. Tests cover [0.1]*3, [0.7]*3 and [0.3]*7 → zeros. The sd==0 guard is gone. Rewards that differ but are so tiny their squared deviations underflow would now raise ZeroDivisionError. That fails loudly, so it's INFO only, no change needed.
+- MEDIUM 1: the Christiano quotes match the ar5iv text. Abstract: "(non-expert) human preferences between pairs of trajectory segments" and "including Atari games and simulated robot locomotion". Section 1.1: "Compared to all prior work, our key contribution is to scale human feedback up to deep reinforcement learning" and "follows the same basic approach as Akrour et al." L68 now lists it as full text, in part.
+- MEDIUM 2: Tulu 3 is "a novel method" in the abstract. The Section 6 content is honestly "(council; … not Section 6)", and the 100,000-of-281,333-characters read is stated in L68.
+- MEDIUM 3: R1 v1 and v2 are split. The v1 quote "incorporates multi-stage training and cold-start data before RL" matches. GRPO and the rule-based rewards are (council). L23 now separates R1-Zero from R1.
+- MEDIUM 4: L43 now carries DeepSeekMath's trained reward model, "foregoes the value model, instead estimating the baseline from group scores" (matches), the clipped ratio, the KL in the loss with Equation 4's estimator, and that the toy computes only the advantages.
+- MEDIUM 6: L64 calls the DPO example pair-level, names the contract's 5-completion toy, and leaves the reuse or replacement of sftdpo-margin as profrod's question.
+- All 11 LOWs are applied as worded: status line, Tulu before R1, the Ouyang and DeepSeekMath wording, Equation 7 (council), positive and negative scaling, the 0/0 note for Q4, "specified, not built" and the page-3 IDs, "will show", and the Llama 3 section label.
+- The strict checker: the ASCII regex with an optional minus, so "042" → 1 and "+42", "4_2", "４２", "42.0" and "" → 0, each tested. The text states the rule, and that the browser port must match it.
+- New test pins: mean 0.4 and sd 0.4899; dpo_loss at −1000 = 1000.0; both branches agree at z = −30 ± 0.001; central difference at places=9; the opposite sign for the rejected log-prob. L39 says 20 tests, and the file has 20.
+Note: the confirmation binds these bytes. A later status-line edit makes a v2, which needs only a diff check.
+Record: /Volumes/ZeoWork/zeo-evidence/zeocouncil/reviews/2026-10-14-profrod-ops-l3-preference-text-v1-c8b520a8-CONFIRMED.md

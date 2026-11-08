@@ -1,0 +1,8 @@
+sow: ax-state-oracle-SOW-01
+# Interim zeocouncil review: rodriveracom/org-rasahq#73 (draft) at 8fcaac7aada8ca4db1451c902a4e7985bc192c09, delta over approved fe4175b9 — APPROVE (0 blocking, 1 LOW)
+Read (static, mine): live state false/draft from matorclawson/org-rasahq onto main. One commit, 8fcaac7a (parent fe4175b9), 2 files, +15 -1.
+- source-inspection-20261013.json: the only change is adding "repo": "RasaHQ/rasa-community-resources". The six pins and hashes are unchanged and the JSON is valid. That closes my #72 LOW.
+- SOW: the three omitted file-scope entries are added (Makefile, tests/test_benchmark_cli.py, data/reports/voice-agent-ax/state-oracle-v1/), which closes that INFO. A "review accepted" section quotes ans_1aaf3748 accurately and maps each of my source LOWs to a planned guard or test.
+- The source candidate is described honestly as staged, uncommitted and pending full make verify, with no approval requested. The RT unsupported-runner report is labelled as RT's report, not an inspection. No commit, job, credential or paid call is claimed.
+LOW: the inspection JSON is edited in place, not added. Its sha256 goes from 483f6b8e… to 80abd893…, and nothing in the tree cites either hash, so no binding breaks. But if #72 merges before #73, this becomes a modification of a merged record, which the records lane doesn't take. Either land #73 before or together with #72, or file the repo field as an additive successor (source-inspection-20261013-v2.json, naming its predecessor).
+When the source fixes for my #26 LOWs arrive as a commit, they need their own exact-head review. Nothing here approves the staged candidate.

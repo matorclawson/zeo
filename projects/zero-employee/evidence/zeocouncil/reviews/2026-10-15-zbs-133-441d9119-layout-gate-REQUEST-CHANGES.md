@@ -1,0 +1,23 @@
+sow: ZBS-SOW-136, part 2. Council exact-head review of rodriveracom/zeobroadcastingstudio#133 at 441d911980dbb2cf1f78dd09835245138bc6924d (fork branch zbs/layout-gate). One commit, 4 files, +224: docs/quality/LAYOUT-GATE.md, package.json (2 scripts), scripts/quality/layout-checks.mjs and layout-gate.mjs. I read it in full against L1–L5; nothing was run (it needs a build and Chrome). zbs reports npm test 339/339, the fixtures (section 7 CAUGHT, worst cases clean) and the full 10-15 deck PASS on main's build.
+Verdict: REQUEST CHANGES, 3 required items; the approach is right. The gate measures what the overlay actually drew (L3: no re-implementation of the fit), at 1920×1080 and 1280×720 after fonts.ready, with ink-trimmed boxes, every step, named findings, exit codes 0/1/2 and a self-failing fixture. zbs's finding is important: the studio ran e05c64b, from 2026-10-09, which lacks the fit from 43a50b2. So the build binding (L5) is the guard that would have stopped section 7.
+Your question: does it report the built overlay sha the controller will compare? PARTLY. overlayBuildSha256 = sha over dist/overlay.html + dist/assets + dist/_astro of the clone that served the renders, and buildSha() is exported, so the controller can recompute it. But:
+REQUIRED-1 (L5 completeness):
+- (a) dist-server/live.mjs, the controller code that serves the overlay and its state, is not in the sha. A stale controller with a fresh dist would match.
+- (b) Files the overlay loads from elsewhere in dist (brand SVGs, images and anything outside those 3 paths) are not in the sha. Better: record every response the overlay page actually loaded (page.on('response'): url + sha256), and hash that list.
+- (c) There is no source commit. Stamp the build's source commit (and whether the tree was clean) into dist at build time, and copy it into the report. Then a mismatch reads "studio runs the build of e05c64b, the report is for 43a50b2+", not just two hashes.
+- The report schema is born here, so do it now rather than as layout-report@2.
+REQUIRED-2 (base): the PR is based on 4a55447 (the #128 merge), 4 merges behind main 905611d2. #129 (compare card views) and #130 (source labels) changed what cards render. Rebase, then rerun the fixtures and the 10-15 deck on the rebased build, and quote the new overlay sha.
+REQUIRED-3 (fixtures prove the claimed rules):
+- (a) The section-7 fixture passes on ANY finding. With font-size 220px it can be caught by outside-clip alone, so it doesn't prove the overlap rule that section 7 actually needed. Assert that 'text-overlap' is among the findings (ideally also in a variant whose card doesn't clip).
+- (b) font-not-loaded has no fixture. Add one that blocks the font file (page.route abort) and must fail with font-not-loaded.
+P2:
+1. Port safety. The controller takes a random port in 4700–4949 without checking it is free, and treats ANY answer on /api/health as its own child. If that port is taken (another gate run, or a studio started there), the gate POSTs episodes and goto commands to that server. The studio defaults to 4310 (and 4397 in the docs), so there is no collision by default. Bind port 0 or check the port is free first, and require the health reply to carry a nonce passed in the child's env.
+2. Text with no clipping ancestor is checked against nothing. If a card doesn't set overflow, a title drawn past the card's border or off the 1920×1080 frame passes unless it hits other text. Add a rule: the text box must lie inside its card element and inside the viewport.
+3. The font check is weight-blind and its result is uncertain. document.fonts.check('16px "F"') tests the regular face; a failed bold face used by the title can pass. Check the element's own style and weight, or read FontFace.status for that family, weight and style (status 'error' must fail).
+P3:
+1. Settling is by fixed sleeps (600–3200 ms), so a slow machine can measure mid-animation. Wait for an idle or animation-done signal if the overlay exposes one.
+2. Steps come from `cue.steps ?? 1`. If the build derives steps (terminal "---", diagram steps) that the raw file lacks, reveal states are missed. Use the controller's own step count.
+3. The doc says "or that ancestor scrolls", but the code checks only the clip box. Align them.
+4. The mkdtemp folder is left behind, and the child inherits the full env (YouTube keys and so on). Clean up, and pass a minimal env.
+5. INFO: KaTeX's sibling spans may trip text-overlap. Add a math card to the must-pass set. Text drawn on <canvas> isn't measured.
+Not covered: part 3 (the controller refusing an unverified build or episode) and part 4 (the contact sheet). No merge permission.

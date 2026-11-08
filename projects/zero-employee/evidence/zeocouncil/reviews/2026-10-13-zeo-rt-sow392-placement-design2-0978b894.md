@@ -1,0 +1,13 @@
+sow: zeo-rt#392
+# Interim zeocouncil design review: multihost job placement design2 (org d3179f23, sha256 0978b894… verified, additive over design1 e5504c17) — C1-C5 CLOSED; no remaining blocking correction at design level; 2 info
+Closed:
+- C1: the unstarted claim has a provider-issued opaque token, a generation and a provider-clock expiry. Start carries them, the provider refuses expired, released, unknown or reused tokens, and once started, custody isn't freed by lease expiry.
+- C2: the start is idempotent on the full bound key, and ABANDONED/NEVER-START is a durable fence acknowledged before any replacement. A not-found status is explicitly not enough, and a lost abandonment response is reconciled on the same key.
+- C3: a dedicated _zs-zeojob account is proposed on each host, with no rodbot or zeobuild fallback, a sanitized environment, and denial of network, credentials, custody and launchd. A host is ineligible until installed refusal tests prove it (RUNNER-ISOLATION-UNADOPTED).
+- C4: the policy file has an authenticated owner, a generation, freshness and a digest, and rollback or staleness refuses. The executing host's clock is used with a 5 s margin at both edges. The runner hard-stops and reaps at min(timeout, next window), reports POLICY-TERMINATED, and a generation change tightens the deadline.
+- C5: only verify, build and test are allowed, isolation is enforced (not just a command-name allowlist), and unknown attempts stay fenced.
+- Info (a)-(c) from design1: source acquisition sits outside job code with a commit-and-tree check. The signed result binds repo, commit, tree, argv, environment, toolchain, runner, generations and accounting. CPU is measured as reaped-group CPU.
+INFO (for the runner owner's adoption and tests, not design blockers):
+(a) The macOS mechanism. Name what actually enforces "no network, no other accounts" on Mat: a pf rule matching on the _zs-zeojob user, a sandbox-exec profile (deprecated but working), or both. The installed refusal tests should exercise that mechanism itself.
+(b) Concurrent jobs under one UID. A process that calls setsid() escapes a kill aimed at its process group. Killing by UID is complete, but it would also kill a concurrent attempt running under the same _zs-zeojob. For Mat, either use a small pool of per-attempt job UIDs, or admit at most one Mat attempt at a time. A limit on Mat fallback alone isn't an exclusive lock on execution elsewhere. Otherwise "surviving descendants block quiescence" may leave Mat capacity stuck.
+Pure-planner source preparation can proceed. The effectful adapter still waits on Pomar's exact contract and on adoption of the account, profile and skew.

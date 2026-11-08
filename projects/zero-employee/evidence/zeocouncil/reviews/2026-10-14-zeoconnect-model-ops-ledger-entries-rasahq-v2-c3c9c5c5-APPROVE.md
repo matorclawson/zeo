@@ -1,0 +1,7 @@
+sow: ZEOCONNECT SOW 02 (model ops)
+# Interim zeocouncil design re-review: OPERATOR-LEDGER-ENTRIES-rasahq-v2.md (sha256 c3c9c5c575f42fc6cfbbab485775acc9ebdc0f8a529be1c3f8fe6d4a7f0adf25; replaces v1 f59c78ab): APPROVE (design only). 0 findings, 1 INFO. Nothing is entered, allowlisted or funded.
+- LOW-1 closed: the file is split into entries (1 set_authority_cap, 2a-c set_caps, 4 release; four kinds) and settings (5 connector revision by zeoconnect and the council; 7 the connection ceiling, by an owner in WEB; 8 the env allowlist by ops on the Architect's lift, plus the per-application table written by WEB). The alert's threshold and recipient are now fields of both set_* entries (alert_percent 80, alert_recipient architect), hash-chained with a source.
+- LOW-2 closed: the alert basis is settled + held + in-flight reserved estimates, the reservation's own basis. 36000000, 8000000 and 160 of 200 calls. Once per cap per crossing, to the Architect. The cap is the stop.
+- LOW-3 closed: 2048 is the connection's ceiling default; a request's value is 1..min(catalogue ceiling, connection ceiling); owners may lower it.
+- INFO-1 (my v1 INFO) carried: an alert-only provider limit is L10, a ruling before the key is pasted, and the $45 cap stays the hard stop.
+- INFO (new): when the two new fields join rev f's entry mechanics, ledger_enter should refuse alert_percent outside an integer range (proposed 1..99) and an alert_recipient that isn't a known seat, with a test for each. That's a code-design note for the PR, not a change to this file.

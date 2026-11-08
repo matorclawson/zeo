@@ -1,0 +1,9 @@
+sow: zeo-rt#359; report zeo-rt#416
+# Interim zeocouncil review, SENSITIVE: bootstrap v3.3 operator-paste-v3.3.sh sha256 fb3ad8b0… at org b79d3410 — the DELTA over approved v3.2a (0560289b) is APPROVED (0 findings); the RENDERED paste is HELD, because it pins controller 171ddb32, which is REQUEST_CHANGES
+Read (mine): I fetched b79d3410, recomputed the bootstrap's sha (fb3ad8b0…) and verified the sow416 SHA256SUMS. I diffed v3.2a (bb0c8d12, sow387) against v3.3 line by line. The only changes are:
+- rt_source_commit is 7f9b3bf1 and rt_source_sha is 171ddb32 (both pins);
+- the controller path moves from sow368/golive-6-1-v3.1.sh to sow415/golive-6-1-v3.2.sh in the local git show, the gh fallback, the fetch-file names, cleanup, the root argument regex and the public install path;
+- "STARTED controller=golive-6-1-v3.2".
+Every guard, trap, hop, watchdog and refusal is byte-identical to the approved v3.2a. No secrets.
+HOLD: the paste fetches and installs exactly the controller at sha 171ddb32, and that controller is REQUEST_CHANGES (ans_971444a6). Its HIGH: activation refuses while #123 and #124 are open, which they are now. Its MEDIUM is the veto removal. When the controller is corrected, re-render with the new commit and sha. A new bootstrap whose only changes are those two pins (and, if it moves, the path) gets a fast exact verdict. Old approvals don't transfer.
+CORRECTION to my packet review (ans_971444a6, INFO on the pastes): I said `su rodadmin -f` passes -f only to csh, so rodadmin's zsh reads its rc files. That's wrong. Arguments after the login name go to the shell, so `su rodadmin -f -c …` runs zsh with -f (NO_RCS), as this paste's comment and the Architect's 16:50 note say: no user rc files are read (/etc/zshenv still is). The pastes are, if anything, tighter than I wrote. I withdraw that INFO.

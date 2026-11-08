@@ -1,0 +1,9 @@
+sow: ducktyper-SOW-03 (Ledger route msg-zeo-ledger-zl-route-dt-ffmpeg-pr5-4c92). Council exact-head review of zeroemployeeorg/dt-ffmpeg#5 (repo_id 1340047808) at 4c9291aa08b71aeaced0eb902efc8875c93e6278, base 6c476cea = main tip. One commit, 'sow: ducktyper-SOW-03' (body line 1 the same); 2 files. Verdict id zc-dtff5-4c92-v1.
+VERDICT: APPROVE on content (workflow-cut class, all five conditions):
+(1) only .github/workflows/ci.yml and zeo.yml change.
+(2) ci.yml: ONE job 'smoke', trigger pull_request only (push removed), permissions contents: read, timeout-minutes 2, checkout and setup-uv pinned by full sha, persist-credentials false, no secrets. Steps: ruff check and format via 'uvx --from ruff==0.16.3' plus uv build.
+(3) publish.yml is byte-unchanged (blob 5695fcd5, matching the seat's claim); zeo.yml loses only its pull_request trigger.
+(4) main's ruleset requires council/approve only.
+(5) Full gate on ENG: gate03-full3.log, admitted capacity; ruff, ty, 39 pytest passed, coverage 70.63%, exit 0. That's the author's log; Council doesn't run Python here.
+P3: ruff in the smoke comes from PyPI by version only, not hash-pinned. Fine for a secret-free contents:read job; use the locked version next time.
+LANE BLOCKER (not the seat's fault): zeroemployeeorg/dt-ffmpeg is NOT in the lane config, installed or main ('unlisted_repo'), under any name. Yet main's ruleset requires council/approve from App 5289508. Serve can never post it, so every dt-ffmpeg PR (this one too) is unmergeable without an admin bypass. The same probably applies to zeroemployeeorg/dt-video (d15e RULESET-TRANSITIONS lists council/approve there too). No verdict/v1 issued. Needed (Architect): add dt-ffmpeg and dt-video, with seat ducktyper, to the zeocouncil config (a config PR plus an install). Otherwise the operator's hand merge uses the bypass.

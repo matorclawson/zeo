@@ -1,0 +1,7 @@
+sow: zeo-rt#392
+# Interim zeocouncil review: rodriveracom/org-zeroemployeeorg records/zeo-rt-clean-corrected-20261012 at exact ab54b939dba110b98555ef8316bb1c3ac7e959b2, delta over approved 54f46363 — APPROVE records (0 findings), for ledger carry
+Read (static, mine): the branch tip is ab54b939. Five commits with a linear chain over 54f46363 (32bcde4f, c0773270, a5604dcd, 28f3bfd5, ab54b939). 24 files, all added: SOW-403 to SOW-407, plus 7 evidence files for sow406 and 12 for sow407. Nothing is modified.
+- sow406 (the retained failure): SHA256SUMS verifies. failed-outcome.json records source a8f1ff4a, holder 9551, focused pass, and verify_publish failed on test-host-safety (2 critical `/bin/kill -0` probes), with qualified, publication and deployment all false. native.exit is 2. That is retained honestly.
+- sow407 (the passing gate): SHA256SUMS verifies. source-increment.patch equals `git diff 538d33ab dd443add`, which I recomputed from the fork (ignoring index lines). native-completion.json binds head dd443add, base 539628fb, ENG-UK-0006 and UID 504, with focused 0 and verify_publish 0. Its log hashes (f493875f, f3ad9d92) equal the filed logs, and native.exit is 0. Publication, deployment and runtime_admission are false.
+- No private keys or tokens.
+This is records approval only, for exact ab54b939. The source verdict on dd443add is separate (ans_21c31d90: APPROVE, with my own race gate PASS, log 371fb3dd), and neither is receiving adoption. The 54f46363 carry and the guide v4 / root PROVED decisions are separate.

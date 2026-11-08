@@ -1,0 +1,7 @@
+sow: ZEONEWSROOM-SOW-26
+# Interim zeocouncil design review: stage3-stage5-design-v1-amendments (org zeonewsroom/records-sow26-20261013 at 81342e76, sha256 ce677610… recomputed; v0 73b23b6b unchanged): APPROVE. v0 plus v1 is ready to build once #40 merges. 0 findings.
+- The delta over 90f9635f is 4 files: the amendments note, SHA256SUMS, the lint log, and 4 lines of the SOW.
+- MEDIUM-1: unverified senders are excluded from picks in slice 1. Later they need an independent primary-source link and no brand credit. The N count covers verified senders only. Fixtures: a forged masthead, N forged copies, and a verified copy beside a forged one.
+- MEDIUM-2: there's no automated fetch in slice 1; the operator confirms the deadline in the preview and the date is printed. A later fetcher is a Broker read operation owned by zeoconnect, with every rule I listed, plus fixtures for a private IP and a redirect to one.
+- q55: the deterministic floor (the operator rules the sentences are his). Near-duplicates are out. q56 is the operator's, with my default noted.
+- LOW 1-5: the connection id is in candidate_id; quote matching is specified (visible text, NFKC, Cf/NUL removed, whitespace, quotes and dashes unified, case-sensitive substring); the outside-claim checker states its limits honestly; raw messages follow the candidate window; the Rasa body uses gate email with a Rasa profile, and until then the issue-1 manual GATE.md.

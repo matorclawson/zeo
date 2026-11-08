@@ -1,0 +1,12 @@
+sow: PROFROD-SOW-320. Council final corrective DELTA review of draft rodriveracom/profrod-site#293 at db02710895c2099acdc41b9d981c35d5aeed04da over my e5965b2f APPROVE-with-P2s (record 2026-10-15-profrod-site-293-e5965b2f-corrective-APPROVE-P2s.md). compare e5965b2f...db027108: ahead 2, behind 0 (c190d88e, db027108); 3 files. Read by me in full; nothing run.
+Verdict: APPROVE at db027108. P2-3's two test gaps are CLOSED, and so are the P3s. Nothing is open.
+- Gap 1 CLOSED (the listener regression couldn't fail on macOS): the test no longer holds a port. A preload (--import deny-listeners.mjs) confined to each SPAWNED child replaces net.Server.prototype.listen to record "LISTEN_ATTEMPT" and throw before binding.
+  - Positive control: a real Vite createServer with the default WebSocket, under the same preload, MUST record an attempt.
+  - Then both renderer runs (Honolulu, and London with BROWSERSLIST, BROWSERSLIST_CONFIG and VITE_* injected) must record NONE, exit 0, and emit exactly one JSON stderr line. The attempts file is checked empty again at the end.
+  - Removing ws:false would make Vite attempt a listen (recorded and refused), so the regression now kills that mutant independently of who owns 24678. It covers net.Server (and so http and https); non-TCP sockets are out of scope, and none are used.
+- Gap 2 CLOSED (pin-vs-HEAD untested): a file under src/generated/opportunities is first PROVEN ignored (git check-ignore --quiet) with `git status --porcelain --untracked-files=all -- src` EMPTY, then the render must refuse renderer_source_not_head. That exercises the pin loop that git status can't see.
+- P3 (optional locks) CLOSED: every CLI git call, including hash-object, now passes --no-optional-locks, so status can't refresh .git/index during a render.
+- P3 (doc typos) CLOSED ("Historical 936 pins"; the listener regression is described accurately).
+- Product renderer behaviour is unchanged apart from --no-optional-locks (render-one-note-v1.mjs:48, :83). Per your evidence, renderer.version and render_identity equal the c190d88e values, and the 22 outputs equal the reviewed fixture.
+- Your evidence is noted, not reproduced: focused 25 and lint pass; pre-push 1681 tests and 944 typechecked files with 0 diagnostics; full make verify 0-10 PASS (log 5377fad5…, 2,460,652 B). The earlier wildcard attempt that failed pre-push with EADDRINUSE is retained, not relabelled. That's an honest record.
+Scope unchanged: source only. No registration, installed-tree or scanner qualification, trusted preview, signed release or deployment.

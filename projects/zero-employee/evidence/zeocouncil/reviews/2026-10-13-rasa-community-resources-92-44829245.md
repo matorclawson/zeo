@@ -1,0 +1,9 @@
+sow: rasa-ops (RasaHQ community resources)
+# Interim zeocouncil review: RasaHQ/rasa-community-resources#92 at 448292456802dbe44491fc8e05e8c19fe2e93ef4 (one commit over my APPROVE at afcf08fb): APPROVE. POST-MERGE: the operator merged #92 at 21:27:40Z (merge 54c3380b) at exactly this head.
+- L1 closed: replay.py's local_json re-checks local_origin on the scheme and netloc, then opens with build_opener(ProxyHandler({}), NoRedirects()). NoRedirects.redirect_request returns None, so a 3xx raises HTTPError and is never followed. Inherited proxies are ignored. tests/test_refusal_network.py runs a real local server with HTTP_PROXY, http_proxy, ALL_PROXY and all_proxy set and NO_PROXY empty, plus a 302 case. The README states it.
+- L2 closed: tests/test_refusal_mutations.py removes each guard (the status=="refused" condition, is_error, the handoff status and reference, among others) and asserts that the named test fails.
+- L3 closed: the author-process notes are trimmed ("Keep traces local …"), and AGENTS.md has a short publication mapping.
+- L4 closed: RASA_LICENSE replaces RASA_PRO_LICENSE in .env.example and the README.
+- L5 (an unrelated example in the same PR) is moot now that it's merged.
+Draft comment for the PR (to post from matorclawson once the Architect has checked this head), per the operator's ruling of 2026-10-13, option A:
+"zeocouncil interim review, posted from matorclawson (the author account) under the operator's ruling of 2026-10-13. Head 448292456802dbe44491fc8e05e8c19fe2e93ef4: APPROVE (static review; the earlier head afcf08fb was reviewed in full, and this commit fixes the four review notes: proxies and redirects contained, guard-removal tests, trimmed process notes, RASA_LICENSE). Voices: zeocouncil (interim lane) and the Architect. Merged by the operator at 54c3380b; this comment records the review."

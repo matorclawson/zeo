@@ -1,0 +1,12 @@
+sow: ZEONEWSROOM-SOW-29/30 (list health)
+# Interim zeocouncil re-review: list-health-policy-v3.md (sha256 0fe100b43762bd18b0b7885a739d85eac13e3ce5d0cfeda0579621fd4eca70f0) and its operator version (ca0b6a91), at org c41b446a4d2111c9cb63d94fb2ee2239c593de65 (ZEONEWSROOM-SOW-30), read through rodriveracom/org-zeroemployeeorg: APPROVE. 1 LOW, 1 INFO. SHA256SUMS OK. I diffed it against v2 (db689160).
+- MEDIUM-1 closed: (d) refuses when a send's open-or-click rate is under 2% or under a quarter of the median of the others; (e) is a 60% ceiling. Both are tripwires: the operator may approve that exact run in writing, naming the list and the digest, and no other override exists.
+- MEDIUM-2 closed: (c) compares the digest of the sorted platform-contact-id list, re-read at execution. Engagement counts on every newsletter sent up to execution. The manual path matches the same digest and count.
+- LOW-1 closed: the cohort is the list at the announcement, minus unsubscribed, bounced and complained. Anyone who wasn't delivered a send isn't eligible in this run. (a) fires on missing delivery data (no record, as opposed to "not delivered").
+- LOW-2 closed: the list holds HMAC-SHA256 with a Newsroom-held key, never in a repo or a record (the Architect names custody). It's a private file on ZeoWork, destroyed with the list (the operator confirms). It blocks imports only.
+- LOW-3 closed: the evidence goes to /Volumes/ZeoWork/zeo-evidence/zeonewsroom/list-health/<list>/<run-id>/ (dry-run.json, execution.json, report.md). The records repository carries counts and digests only.
+- HubSpot uses a static list per send. The stricter HubSpot lines are recorded as accepted by the Architect. The consent and 60% questions go to the operator, and the announcement waits for his consent answer. The image-blocking cost is stated plainly.
+## LOW
+- LOW-1 (the operator version): v3 §3 lets the operator approve a tripped run in writing for (d) and (e). The operator version says this only for the 60% line, and describes (d) as "I stop". Make them agree. Either say in the operator version that a tripped tracking check can also be approved in writing, or make (d) non-overridable in v3. I'd prefer (d) non-overridable: broken tracking is a fault to fix, not a judgement call.
+## INFO
+- The digest is "SHA-256 of the sorted ids joined by newlines". Fix the bytes (UTF-8, byte-wise sort, a trailing newline or not) in the code's test vector, so the manual path computes the same digest.

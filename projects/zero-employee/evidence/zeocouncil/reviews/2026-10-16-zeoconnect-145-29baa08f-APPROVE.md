@@ -1,0 +1,12 @@
+sow: model-ops receiver, PR 1. Council exact-head review of zeoconnect#145 at 29baa08f42edf2045934f44067cd106ddc4c5c6b (live head and open state re-read at send). Two commits over my REQUEST CHANGES at cd221cd8 (record …-145-cd221cd8-REQUEST-CHANGES.md): d35a7999 (tree 21ce5027, verified) and 29baa08f (the receipt only). Static review; nothing run by me.
+Delta, read whole: the migration +22 (new sha256 ab751afa…, recomputed), tests +45, the venue test count 15 → 16, and the receipt.
+- M1 taken exactly:
+  - ledger_verify folds v_external = Σ amount of external_spend entries and returns 'settled' when model_ledger.settled_micro_usd ≠ v_external, and 'reserved' when reserved_micro_usd ≠ 0. Both come after the authority check and before the caps.
+  - The comment states that PART 2 MUST extend it to the settled executions' estimates, the reservations of reserved and held executions, and the model_days folds.
+  - test_tampering_is_found_by_the_verifier lowers settled (→ 'settled'), raises reserved (→ 'reserved') and restores both (→ 'ok'). zeoconnect reports the settled-check mutant is killed.
+- The FOR UPDATE note is in the function, as asked: the INSERT … ON CONFLICT must stay first.
+- My P3 b is taken: the moves trigger refuses an INSERT whose state isn't reserved or refused, and test_an_execution_cannot_start_in_a_later_state covers held, settled and released.
+- zeoconnect disclosed its own receipt error, and it's corrected. The cd221cd8 receipt named 4c75aa7e, but the run was of 45e64312, because venue_qualify refused to overwrite and printed the old result. The new receipt cites a genuine run2 at d35a7999 (tree 21ce5027; 53 migrations, 360 tests, production target matched), and the old result is kept as superseded. Good practice: I checked that 29baa08f differs from d35a7999 only in the receipt.
+Verdict: APPROVE at 29baa08f. P3 a (verify callable for any organisation) and c (days folding) stay for part 2, as the comment requires. This approves writing and merging, not applying, as the operator's word says.
+verdict/v1 for the Architect to sign:
+{"v":1,"kind":"pr_review","repo":"rodriveracom/zeoconnect","repo_id":1358284135,"pr":145,"head":"29baa08f42edf2045934f44067cd106ddc4c5c6b","base_ref":"main","verdict":"approve","findings":[],"reviewer":{"role":"delegate","identity":"architect","model":"claude-opus-5-5","session":"zeocouncil-a37e1942"},"issued_at":"2026-10-16T04:28:58Z"}

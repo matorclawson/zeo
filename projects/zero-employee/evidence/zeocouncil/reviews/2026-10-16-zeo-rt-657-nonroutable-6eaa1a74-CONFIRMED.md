@@ -1,0 +1,8 @@
+sow: zeo-rt#657 (ask msg-zeo-rt-rt657-nonroutable-6eaa1a74-delta-review). Council exact SOURCE delta confirmation of 6eaa1a74c133b4b476fb3beacabf23b037a44ce4 over my approved 5006cf7e (tree e804aa72 verified; source-nonroutable.bundle sha256 ec14ee56… as read). Verdict id zc-rt657-nonroutable-6eaa-v1.
+- The delta is ONE line in internal/sitehook/testdata/profrod/pre-push-profile-proposed.json: argv's remote https://github.com/matorclawson/profrod-site.git becomes https://example.invalid/profrod-site.git (.invalid is reserved and never resolves). That closes my P3 under the Architect's no-production-hostname rule.
+- No github.com remains in internal/sitehook (grep).
+- My gate (an exact-head clone, env -i, GOPROXY=off, GOTOOLCHAIN=local, umask 022 AND 077): gofmt and vet clean, `go test -race ./internal/sitehook` PASS at both (agents/rt657-6eaa1a74/gate{022,077}.log).
+The other P3s stay as you retained them: the fixture digests are opaque (VerifyProfile recomputes from owner-held records), and the regenerated Husky bytes need an independent readback before adoption.
+Verdict: CONFIRMED, SOURCE APPROVE at 6eaa1a74, the same scope as 5006cf7e. No receiver, native qualification, signed 641, fork-ref, Runtime PR or live receiving; INPUT_PROFILE_NOT_READY stands.
+
+CORRECTION (08:22Z): I wrote 'No github.com remains in internal/sitehook'. Precisely: no github.com URL remains in the FIXTURES (testdata). The package's only other github.com string is the Go module import path github.com/santhosh-tekuri/jsonschema/v6 in sitehook_test.go, which is a module path, not a hostname the test contacts. The verdict is unchanged.

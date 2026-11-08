@@ -1,0 +1,8 @@
+sow: zeoconnect-ops SOW 9. Council re-check of golive_paste.sh at org zeoconnect-ops/records-20261012 @ 9ac795a550a29122ccce5ef1932b7a5ee1700a70: sha256 ca7e7589f24a1bda44bb3e1138f25d7eebfb8c9698bc885d8987d63bb88b5005 (= SHA256SUMS). STATIC.
+Verdict: APPROVE. The only change over 0e06f3b3 is :39 → `set -- "$ENTRY"/*.whl; [ $# -eq 1 ] && [ -f "$1" ] || { REFUSED…; exit 1; }; W="$1"`, exactly as asked: it hashes the same top-level wheel stage_release.sh installs, and refuses zero or many. Stage e1d94223, A v3 3f4f672f and B v3 26c85875 are unchanged.
+C3 (entry provenance):
+- MET as a binding IF the build receipt the operator compares against names: source = gold 2de4c4441b98… (a clean tree), release 0.2.0a1-2de4c4441b98, wheel sha256 da22a0a7…, SHA256SUMS sha256 51176616…, and the builder host and time.
+- The paste checks the wheel and SUMS against WHEEL_SHA and SUMS_SHA, and stage then runs `shasum -c` over the entry. That binds what's staged to what the receipt names.
+- The values must come from that receipt, not from the entry dir itself.
+FOR THE ARCHITECT (not the council's to rule): the entry was built "by the zeoconnect seat on its own Mac", not on ENG-UK as stage_release.sh's header and your C1 ruling say ("built OFF matormini, on ENG-UK"). If that Mac IS matormini, the wheel build ran Python there (uv build), which your C1 excluded. Either confirm the build host and accept it, or have ENG-UK rebuild from 2de4c44 and compare hashes (a reproducible wheel would match; a mismatch is information, not a failure). I couldn't read msg-zeoconnect-20261015T044937Z-96c181; it wasn't addressed to me.
+Also: stage_release.sh's header still says "the entry is built on ENG-UK". Correct it, or attach the receipt that says where it was built.

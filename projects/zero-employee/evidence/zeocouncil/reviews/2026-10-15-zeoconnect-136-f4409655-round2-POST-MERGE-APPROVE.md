@@ -1,0 +1,11 @@
+sow: zeoconnect #136 (health pass core, NOT_ACTIVATED). Council round 2, STATIC (no python run): f440965570ff307b9b1fcda93abb841a715e9d16 against round 1 5982d416 (record 2026-10-15-zeoconnect-136-5982d416-healthpass-core-REQUEST-CHANGES.md).
+POST-MERGE: the operator merged #136 at 03:43:35Z (merge e850fcb4), before this verdict. The head merged is f4409655, the one reviewed here.
+Verdict: APPROVE. All 3 P2s are closed; P3-2, P3-3 and P3-4 are closed; P3-1 is partly closed.
+- P2-1 CLOSED: resources_sha256 and the digest form are removed from grammar.py, mint.py (no digest_form, no digest_form_allowed) and token.py's CLAIMS. verify.py:105 requires set(claims) <= CLAIMS, so a pass carrying resources_sha256 is refused as an unknown claim. _check_resources requires a list. Test: test_the_digest_form_does_not_exist_in_this_profile.
+- P2-2 CLOSED: verify_pass's `requested` has no default and None is refused first ("request binding missing"). The comparison is check_resources(requested) == the pass's sorted ids. Test: test_the_request_binding_is_mandatory.
+- P2-3 CLOSED: keyset.py:244 refuses valid_until - generated_at > ENVELOPE_LIFETIME_SECONDS (24 h, :30) + SKEW. Vectors: "envelope valid for years" refused; one day accepted. A negative lifetime still falls to the stale check.
+- P3-2 CLOSED: root_public, root_signature, envelope_signature, envelope_kid and entry x are type-checked as str; there's no str() coercion. Test: test_a_non_string_document_field_is_malformed_not_coerced.
+- P3-3 CLOSED: ed25519-edge-cases-0.json has 114 cases (RFC 8032 7.1, flipped bits, S >= L, non-canonical A and R, small and mixed order, wrong lengths) with Go 1.27.0's verdicts (11 true, 103 false). The Python test re-verifies every case with cryptography (OpenSSL) and asserts equality. The Go side must do the same in its own PR, as the about-text says.
+- P3-4 CLOSED: the KID grammar [A-Za-z0-9._-]{1,64} is applied at mint, at verify_pass's header, in build_manifest and in verify_document.
+- P3-1 PARTLY CLOSED: the ASCII kid removes escaping divergence for kids. The byte-exact canonical JSON pin for the Go sync tool (sorted keys, separators, UTF-8, SetEscapeHTML(false)) still belongs in the design or the Go PR. Carry it there.
+Evidence read: zeoconnect's verify-r2.log (sha256 196c6b6a…): head line f4409655, ruff clean, 1883 passed, 325 skipped, exit=0.

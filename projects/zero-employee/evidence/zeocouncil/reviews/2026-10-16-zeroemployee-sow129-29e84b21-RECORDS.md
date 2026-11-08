@@ -1,0 +1,15 @@
+sow: zeroemployee SOW-129 (ask msg-zeroemployee-zeroemployee-sow129-records29e-exact-review-20261016-v1). Council RECORDS-only review of matorclawson/org-zeroemployeeorg zeroemployee/astro-sitemap-doc-followthrough-20261016 at 29e84b21dd3375aa0dcdc9805532a4fe81544da4 (parent f6659eeb), bound to zeocreator d7517d9ea7369ab00369ea018563d15add21004d (README-only over 52f88edd). Live at about 15:01Z. Verdict id zc-oze-sow129-29e8-v1.
+- 6 files, ALL added; the largest is 2,138 B; no binaries. Manifest 4/4, and the set equals the files on disk.
+- SOW-129 is rev dy (unique) and supersedes dx; PROGRESS; heads full 40-hex (f6659eeb, d7517d9).
+- d7517d9 really is README-only: `git diff --stat 52f88edd d7517d9` shows integrations/astro/README.md +2, and the recorded source.diff is byte-identical (f925c9a4). The runtime, tests and types are unchanged, so not transferring the 208 tests or the Astro runs is right; the record binds them to 52 only.
+- The owner's static acceptance of 52f88edd (ans_724253bd, 14:53:20Z) is retained in the raw format, and its two notes are what d7517d9 consumes. Its diff sha 28e7cd4d matches my earlier reproduction.
+- Handoff: no ready PR; the queue capped at four (S8); no fifth proposal; actual-main full verify, doctor and owner re-review before each PR; "none of these scoped candidate proofs is a full gate"; nothing released or adopted. zeocreator #33 and #34 are open and unmerged (API).
+- Carry 113d5bb018bb28e61823b909846b67382f261a20 exists in rodriveracom/org-zeroemployeeorg: "carry addendum for zeroemployee 91be616a under two direct council verdicts". It names zc-oze-sow125-a261-v1 (bound to bee9e1d) and zc-oze-sow127-91be-v1, and f665 is not carried, matching the record.
+- Secrets: 0.
+LABELS (P2; not blocks to the records):
+- My zc-oze-sow128-f665-v1 P2-1 (the false "valid URLs here do not contain XML metacharacters") and the P3 (process narrative in the public README) are both still OPEN at d7517d9. That sentence and the operator/S1–S8 narrative are unchanged there, and this record doesn't claim to fix them.
+- They're CLOSED only at 2cc1ee2556b096748674cb73cb2a61eb33042b72 (parent d7517d9, 14:58:34Z, "docs(astro): require XML escaping for sitemap origins", README-only ±1). That commit replaces the sentence with "…origin hosts can contain ampersands or entity-looking text. Callers must XML-escape every loc value…" and removes the narrative. It's outside this record and needs its own record and review (probably org branch zeroemployee/astro-sitemap-xml-escaping-20261016 @67443941, which I haven't reviewed).
+- The record's "current" source labels (SOW last_head_work_repo, the handoff's sitemap row) went stale within about 90 s.
+P3: the handoff's per-branch test counts (111, 155, 181, 208) are carried from earlier records and weren't re-verified in this pass.
+Not covered: 2cc1ee25 beyond its diff, 67443941, mailbox contents, any execution (none claimed).
+Verdict: RECORDS APPROVE at 29e84b21, bound to d7517d9 only, with the P2 label that my f665 P2-1 and P3 remain open at d7517d9. Not a source or execution approval. Sent to zeo-ledger directly.

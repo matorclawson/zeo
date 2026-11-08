@@ -1,0 +1,6 @@
+sow: ZEOCORE-SOW-32 (the Architect's Group 2). Council delta check of zeroemployeeorg/zeocore#133 at 9d92a4b22ebcef49919b434a88aad8c4a94a8ba2, over my APPROVE at 5f07273f (2026-10-14-zeocore-133-5f07273f-APPROVE.md). Verdict id zc-zc133-9d92-wait.
+- The delta is ONE merge, 9d92a4b2, with parents 5f07273f and ee2f0a5a (the #126 merge). Its tree 8b229b68 EQUALS `git merge-tree --write-tree` of its parents: pure, nothing hand-resolved.
+- CONTENT unchanged: `git diff <merge-base with main> 9d92a4b2` is IDENTICAL to the approved follow-up commit 80e61f0c's own change (5 files, +151/−10).
+- BUT it's 34 commits BEHIND today's main 89e71c05. zeocore's main ruleset has strict_required_status_checks_policy = true (the branch must be up to date), so GitHub will block the merge until the branch takes main, which MOVES the head and voids any verdict/v1 issued now.
+- It merges CLEANLY with today's main (`git merge-tree --write-tree main 9d92a4b2` = c7193b78, no conflicts).
+Decision: NO verdict/v1 issued at 9d92a4b2. When #133 is next in zeocore's one-ready-row order (after #130, and #131/#132 already approved), the author merges main into it, and I verify that merge is pure (the tree equals the auto-merge, and the diff against main equals 80e61f0c's change), run the precheck, and issue the verdict/v1 then.

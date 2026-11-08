@@ -1,0 +1,10 @@
+sow: model-ops receiver (ask msg-zeoconnect-20261016T055611Z-f63ccf). Council re-check of the three-migration apply paste, all hashes recomputed: ledger_apply_v2.sh 4ef13fc4…, ledger_undo_v2.sh 86583d27…, ledger_readback_v2.sh 4f0cf62a…. It supersedes the part-1-only paste I confirmed at 55e9cb66. Static.
+- Apply: the diff over the confirmed 55e9cb66 is only the scope:
+  - it pins THREE shas (part 1 ab751afa, part 2 2eb4fe06, the sweep fix 39031ea2, the ones I reviewed in #145, #146 and #148);
+  - the dry run must name all three, with a pending count of exactly 3, else it refuses and says earlier migrations need their own step;
+  - the pin loop's `exit` inside the piped while is caught by `|| exit 1`, so a mismatch refuses;
+  - the project-ref and exact-host binding, the TEMPORARY labels, the APPLY=yes gate and the readback's before and after are unchanged.
+- Readback: before = 0 migrations, 0 of 6 tables, 0 roles, 0 of 23 private ledger_ and model_ functions, no sweep policy; after = 3, 6, 2, 23, 1. Locked down: no runtime role holds a table privilege, ledger_enter and ledger_release belong to the admin role alone, and the Broker has model_verify and model_reserve but neither ledger_release nor the any-organisation ledger_verify. Every query runs with row_security = off. The LIKE patterns escape `_`.
+- Undo: one transaction with row_security off, refusing if ANY of the six tables (model_evidence included) holds a row. It drops ledger_lock first (it returns the ledger row type), then the six tables, 23 functions (the list matches the count), the private-schema usage, the two roles and the three migration records.
+Verdict: CONFIRMED (apply 4ef13fc4, undo 86583d27, readback 4f0cf62a). Conditional, as before, on the operator's explicit stopgap word (it's on his page under 'later'), and it's a TEMPORARY stopgap until the db apply verb.
+Still untested, and labelled so: the real Supabase CLI dry-run output (it fails closed and is the first step) and anything against production. The venue runs used a stub CLI on a guard-less test copy, which is the right call under the no-production rule.

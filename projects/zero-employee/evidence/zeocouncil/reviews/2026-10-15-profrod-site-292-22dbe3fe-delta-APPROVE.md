@@ -1,0 +1,11 @@
+sow: masterclass. Council delta review of rodriveracom/profrod-site#292 at 22dbe3fe0841d979f48b595710eb143af022277e (live and re-read: open, not a draft, base main), over eca2c77d (record 2026-10-15-profrod-site-292-eca2c77d-masterclass-STATIC.md).
+Verdict: APPROVE at 22dbe3fe. Stated limits are acceptable for a teaching course, per the Architect.
+- Delta: 1 commit, 3 lesson files, +6/-3, text only. git diff --quiet eca2c77d..22dbe3fe over src/receipts, public, workshops and scripts is clean, so the zip d60f3cf3… and the 7 receipts stand. The static and npm findings at eca2c77d carry.
+- P2-1 STATED (L09): gate_paths are literal prefixes, a simplification: "./acceptance/" or "x/../acceptance/" slip past, stats.py (imported by policy.py) isn't listed, and a real gate uses repository permissions ("read the list as the idea and not as the control").
+- P2-2 STATED (L05 "What this unit does not show"): "The base digest is self-reported … a real trunk derives it from the candidate's own build record". The STALE_BASE explanation at L05:77 stays correct alongside it.
+- P2-3 STATED (L07): POSIX process group, which Windows lacks; the stall demo works on macOS/Linux and fails at child start on Windows.
+- P3-1 FIXED (L07): the attempt-* and factory-* temp folders are disclosed.
+- P3-2 FIXED (L07): the traceback line now has the receipt's exact shape (Command '['<python>', '-B', '<scratch>/workspace/product/test_shipping.py']' timed out after 60 seconds), with placeholders for the local paths.
+- Still open (P3, non-blocking): P3-3 to P3-12 from the eca2c77d record. Among them, P3-5: 07-handle-failure.json:25 still carries local paths in a served receipt. The Python reproduction (52 steps, 3.14.3/3.9.6) remains unverified by the council, since no Python runs here.
+LANE: approvals enter only through the Architect's signed submit. The verdict/v1 body for 22dbe3fe (fill reviewer and session per your signer):
+{"v":1,"kind":"pr_review","repo":"rodriveracom/profrod-site","repo_id":1312757695,"pr":292,"head":"22dbe3fe0841d979f48b595710eb143af022277e","base_ref":"main","verdict":"approve","findings":[],"reviewer":{"role":"delegate","identity":"<signer>","model":"…","session":"…"},"issued_at":"2026-10-15T04:51:02Z"}

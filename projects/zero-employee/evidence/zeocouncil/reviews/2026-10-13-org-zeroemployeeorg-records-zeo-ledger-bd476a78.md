@@ -1,0 +1,6 @@
+sow: ZEO-LEDGER-SOW-197
+# Interim zeocouncil review: rodriveracom/org-zeroemployeeorg records/zeo-ledger at bd476a78af042423d948f55cb048dbcc92a4c22d, delta over approved 09760965 — APPROVE (0 findings, 1 info)
+Read: the branch tip on ls-remote is bd476a78. There are two commits, 112949dc and bd476a78, with a linear parent chain to 09760965. The diff is 2 files, +47 -1.
+1. 112949dc: the guide 6.1 v3 header line is the only change, from Status READY to HELD, do not paste, with the 10:40 UTC 404 and the bootstrap-download UNDONE. The block, both pins (97e5ccbd at e5ace672, 1eb53f35 at af5573a3) and the approval refs are unchanged. This matches what I reproduced earlier: a GH_CONFIG_DIR of .config/gh gets a 404.
+2. bd476a78: design/REQUIREMENT-human-final-touch-v1-2026-10-13.md has sha256 40ab8c887548b75523fcc894954a6e1c8b556a90782de48890db0c4040db97e6. That equals the Architect's evidence file, which I hashed myself and read in full. It is filed under design/, as you explained. It contains no credentials or emails.
+INFO: the HELD line names "a corrected paste (v3.2)". The candidate now under review is v3.2a (paste 0560289b at bb0c8d12, council first voice ans_67e1e443). Use "v3.2a" in guide v4, not in this immutable v3 line.
