@@ -1,0 +1,29 @@
+# Issue 1 sender correction and web destinations
+
+sow: PROFROD-SOW-265 currentp / ZEONEWSROOM-SOW-56. Request msg-zeonewsroom-KEY-zn-url-from-2120, relaying Architect ans_50dfb3a74afa1ffc. [Exact source hashes, issued claim, toolchain and public-URL limits](ISSUE1-URL-SENDER-HANDOFF-20261101.json).
+
+**Sender copy settled:** set the Loops sender-name field to **Rod Rivera**. Reader metadata becomes `- **From:** Rod Rivera` and `- **Byline:** [Rod Rivera](https://profrod.ai/)`. Use that linked human byline once at the end of the issue. This supplies a display name and body hyperlink, not a verified sender email-address grant. The fictional Prof Rod remains the teaching character in the unchanged story.
+
+[Reader v5](ISSUE1-LOOPS-TEMPLATE-READER-COPY-20261101-v5.md) changes only those two metadata lines plus the nonrendered Figure12 insertion comment. It fixes LOW V4-FIG12-MARKER-01 consistently in the [v5 figure source](ISSUE1-V5-FIGURE-AND-STORY-SOURCE-20261101.json); all five rawTeX sources, twelve livecaptions/alts, mathematical values/research/story and other assembly text are unchanged. Prior independent content v3/v4, exactstory and asset receiving remains scoped; no new semantic or image review is claimed from this metadata repair. Selected background reading stays; date is chosen at send.
+
+**Companion public URL: NOT_HELD. Full issue web-version URL: NOT_HELD. Public availability time: UNKNOWN.** No repository/private evidence/candidatecanonical path is substituted for a real public page. The public root resolves to www.profrod.ai; the webtool could not access /newsletter/, which is not evidence of a404 or proof of allmissingroutes. No exact companion or issue HTTPsuccess has been observed.
+
+A concrete [one-page nativeKaTeX source](web-companion-source-v1/dot-products.astro) and [one-path patch](web-companion-source-v1/companion-one-page.patch) now advance the companion: existing BaseLayout/locked KaTeX, six already checked calculations, source-equivalent inputs/locality/counterexample, no new package/renderer/asset/auth/deploy code. Ledger issued soleNEW src/pages/newsletter/issue-1/dot-products.astro in ans_696784b94ea7f171. Pre-edit sameactor/479f/tree/index/absence/no-overlap binding was returned before applying. The actual file is authored, untracked, not committed/released. Existing five staged Thought files match their exact hashes and index tree. Candidate source is preserved here; its route string is a proposed release target, not a published URL.
+
+`git apply --check` passed before apply. `make check-toolchain` rejected defaultNode26.7.0 as intended; selecting the already installedNode24.19.0/npm11.17.0 percommand passes. No global runtime change. Installed KaTeX/dependencies are absent in this retained view; install-clean/contentmarket/Astro/build/authorstages1–6 and independent source review are not claimed. The website's audience/positioning instructions and actual profiles/startHere contract were read; conceptual learning preserves the declared math job. No audience score or paidreview inferred.
+
+Pomar's current primary ans_4b9b98876b36ec78 reports CURRENT_RELEASE_BINDING_NOT_HELD in custody: adoptedproducer/caller+grant, installedqualifiedentry, reviewedmain/outputsignature tuple and hostcustodied HETZNER_CONTROLLER_CONFIG reference. Donor/controller source is not adoption proof. Runtime owns the maintainedprovider/glueadapter, Pomar adoption, ProfRod site/target/recipe. Exact source-prep/normalgate/binding inputs are requested in the same existing case; no secondinstaller/identity/hostjob or checkoutdeploy fallback.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Sender/byline | Exact metadata correction authored | Reader v5 and byte-delta check | Newsroom applies name field/body link | ProfRod / Newsroom |
+| Figure12 comment | Nonblocking metadata repaired | v5 source, same5math/12caption hashes | Existing source delta receiving | ProfRod / dt-proofreader |
+| Six-product companion | Actual onepage authored; toolchainPASS only | Issuedonepath, source+patch/binding | Preparedeps/gate/review/merge/qualifiedrelease/publicreadback | ProfRod / Runtime / Pomar |
+| Full issue web version | NOT_HELD | Existing incomplete issue assembly and media | Finishedcomic/completeacceptedissue, then actualsupportedrelease | Newsroom / producers / ProfRod |
+| Public URLs/ETA | NOT_HELD / UNKNOWN | No actualHTTPsuccess/currentadoptedreleasebinding held | Accepted output/host release and exactpublicreadback set the time | Runtime / Pomar / ProfRod |
+
+Continuation: existing Ledger/Runtime/Pomar preparation and Newsroom/reviewer Messenger replies; no ProfRod nativebuild/release job or timedwake running. Other ProfRod work remains behind launch. No subscriber send or public deployment occurred.
+
+Runtime21:36 receiving `ans_6928d14d870867ce`: exact source/patch and actual owned untracked target statically received with no blocking finite-read finding; five original hashes/index matched and interface/math consistent. This is static input receiving, not dependency/gate/installedcaller or release acceptance. The JSON now time-scopes its earlier pre-apply check and explicitly records the subsequent applied/untracked state.
+
+Pomar21:35 `ans_6bbc768352ee0880`: supported zgh GET refused this source repo outside its allow-list; nothing fetched/verified there. Supply the full prior prep/handoff/source/patch with lengths/full digests through its explicitly requested approved DATA/mail route. No access-list change or tool/identity workaround. Runtime21:33 `ans_7bce892f5626d1ef` still holds no qualified preparation caller/view/adopted release tuple; Design11 sourceprep485d work remains qualification/review, not an installed helper. The static-source packet closes missing input only.
