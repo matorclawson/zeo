@@ -1,0 +1,186 @@
+diff --git a/.husky/pre-push.mjs b/.husky/pre-push.mjs
+index 6a4bcf65..03128238 100644
+--- a/.husky/pre-push.mjs
++++ b/.husky/pre-push.mjs
+@@ -90,7 +90,43 @@ function command(cwd, env, deadline, binary, args) {
+   });
+ }
+ 
+-export function candidateSources(cwd, commits, env, deadline) {
++// Resolve through the authenticated parent API, never a remote alias or fork main.
++// No fetch/install is performed here: missing local objects refuse backup.
++export function parentSourceHead(cwd, repository, env, deadline) {
++  const expected = "rodriveracom/dt-animationstudio";
++  const parent = repository?.parent;
++  if (parent?.full_name?.toLowerCase() !== expected ||
++      !Number.isSafeInteger(parent.id) || parent.id <= 0)
++    throw new Error("Missing verified WIP parent identity; retain a bundle");
++  const metadata = JSON.parse(command(cwd, env, deadline, "gh", [
++    "api", "repos/" + expected,
++  ]));
++  if (metadata.full_name?.toLowerCase() !== expected || metadata.id !== parent.id ||
++      typeof metadata.default_branch !== "string" || !metadata.default_branch)
++    throw new Error("Mismatched WIP parent metadata; retain a bundle");
++  command(cwd, env, deadline, "git", [
++    "check-ref-format", "refs/heads/" + metadata.default_branch,
++  ]);
++  const resolved = JSON.parse(command(cwd, env, deadline, "gh", [
++    "api", "repos/" + expected + "/commits/" + encodeURIComponent(metadata.default_branch),
++  ]));
++  const head = resolved.sha;
++  if (typeof head !== "string" || !SHA.test(head) || ZERO.test(head))
++    throw new Error("Unknown exact WIP parent head; retain a bundle");
++  if (command(cwd, env, deadline, "git", [
++    "rev-parse", "--verify", head + "^{commit}",
++  ]).trim() !== head)
++    throw new Error("Missing exact WIP parent commit object; retain a bundle");
++  return head;
++}
++
++export function candidateSources(cwd, commits, env, deadline, parentHead) {
++  if (typeof parentHead !== "string" || !SHA.test(parentHead) || ZERO.test(parentHead))
++    throw new Error("Missing exact WIP parent source; retain a bundle");
++  if (command(cwd, env, deadline, "git", [
++    "rev-parse", "--verify", parentHead + "^{commit}",
++  ]).trim() !== parentHead)
++    throw new Error("Missing exact WIP parent commit object; retain a bundle");
+   const files = [];
+   let bytes = 0;
+   for (const commit of commits) {
+@@ -99,7 +135,11 @@ export function candidateSources(cwd, commits, env, deadline) {
+     const git = (...args) => command(cwd, env, deadline, "git", args);
+     if (git("rev-parse", "--verify", `${commit}^{commit}`).trim() !== commit)
+       throw new Error("WIP ref does not name the exact commit");
+-    const base = git("merge-base", "refs/remotes/origin/main", commit).trim();
++    const base = git("merge-base", parentHead, commit).trim();
++    if (!SHA.test(base) || ZERO.test(base))
++      throw new Error("Unknown WIP parent ancestry; retain a bundle");
++    git("merge-base", "--is-ancestor", base, parentHead);
++    git("merge-base", "--is-ancestor", base, commit);
+     const changed = git(
+       "diff",
+       "--name-only",
+@@ -248,7 +288,8 @@ async function main() {
+     process.exitCode = result.status ?? 1;
+     return;
+   }
+-  const files = candidateSources(cwd, refs.commits, env, deadline);
++  const parentHead = parentSourceHead(cwd, repository, env, deadline);
++  const files = candidateSources(cwd, refs.commits, env, deadline, parentHead);
+   const remaining = deadline - Date.now();
+   if (remaining <= 0)
+     throw new Error("WIP check exceeded its three-minute limit");
+diff --git a/packages/cli/tests/push-gate.test.ts b/packages/cli/tests/push-gate.test.ts
+index 4a07dcee..9bb07332 100644
+--- a/packages/cli/tests/push-gate.test.ts
++++ b/packages/cli/tests/push-gate.test.ts
+@@ -761,11 +761,13 @@ type WipHelper = {
+   githubRemote(url: string): { owner: string; repository: string } | null;
+   isOwnFork(url: string, login: string, repository: object): boolean;
+   cleanGitEnv(cwd: string, env: NodeJS.ProcessEnv): NodeJS.ProcessEnv;
++  parentSourceHead(cwd: string, repository: object, env: NodeJS.ProcessEnv, deadline: number): string;
+   candidateSources(
+     cwd: string,
+     commits: string[],
+     env: NodeJS.ProcessEnv,
+     deadline: number,
++    parentHead?: string,
+   ): Array<{ commit: string; file: string; text: string }>;
+   boundedWorker(url: URL, data: object, timeout: number): Promise<unknown>;
+ };
+@@ -855,7 +857,7 @@ describe("own-fork WIP preliminary checks", () => {
+       work,
+       baseEnv({ GIT_DIR: origin, GIT_WORK_TREE: origin }),
+     );
+-    const files = wip.candidateSources(work, [head], env, Date.now() + 5_000);
++    const files = wip.candidateSources(work, [head], env, Date.now() + 5_000, git(["rev-parse", "main"]));
+     expect(files.find((file) => file.file === "candidate.ts")).toEqual({
+       commit: head,
+       file: "candidate.ts",
+@@ -864,6 +866,50 @@ describe("own-fork WIP preliminary checks", () => {
+     git(["restore", "candidate.ts"]);
+   });
+ 
++
++  it("excludes inherited parent-only files when fork main lags", () => {
++    const lagging = git(["rev-parse", "main"]);
++    const parent = commitOn("parent-source", { "upstream-only.ts": "export const inherited = 1;\n" });
++    const head = commitOn("ducktyper/wip/parent-source", { "hud-only.ts": "export const hud = 1;\n" }, "parent-source");
++    git(["update-ref", "refs/remotes/origin/main", lagging]);
++    write("hud-only.ts", "dirty checkout is irrelevant\n");
++    const sources = wip.candidateSources(work, [head], cleanEnv(), Date.now() + 5_000, parent);
++    expect(sources.map(({file}) => file)).toEqual(["hud-only.ts"]);
++    expect(sources[0].text).toBe("export const hud = 1;\n");
++    git(["restore", "hud-only.ts"]);
++  });
++
++  it("refuses missing source, object and unrelated parent ancestry without fallback", () => {
++    const head = git(["rev-parse", "main"]);
++    expect(() => wip.candidateSources(work, [head], cleanEnv(), Date.now() + 5_000)).toThrow(/parent source/);
++    expect(() => wip.candidateSources(work, [head], cleanEnv(), Date.now() + 5_000, "f".repeat(40))).toThrow();
++    const unrelated = git(["commit-tree", git(["rev-parse", "main^{tree}"]), "-m", "unrelated parent"]);
++    expect(() => wip.candidateSources(work, [head], cleanEnv(), Date.now() + 5_000, unrelated)).toThrow();
++  });
++
++  it("resolves the exact authenticated non-main parent and refuses mismatched metadata", () => {
++    const bin = path.join(tmp, "parent-metadata-client");
++    mkdirSync(bin);
++    writeFileSync(path.join(bin, "gh"), `#!/usr/bin/env node
++const route = process.argv[3];
++if (process.env.PARENT_TEST_MODE === "failure") process.exit(1);
++if (route === "repos/rodriveracom/dt-animationstudio") console.log(JSON.stringify({id: process.env.PARENT_TEST_MODE === "wrong-id" ? 43 : 42, full_name: process.env.PARENT_TEST_MODE === "wrong-name" ? "other/project" : "rodriveracom/dt-animationstudio", default_branch: process.env.PARENT_TEST_MODE === "missing-branch" ? undefined : "release/trunk"}));
++else if (route === "repos/rodriveracom/dt-animationstudio/commits/release%2Ftrunk") console.log(JSON.stringify({sha: process.env.PARENT_TEST_HEAD}));
++else process.exit(2);
++`);
++    chmodSync(path.join(bin, "gh"), 0o755);
++    const head = git(["rev-parse", "main"]);
++    const repo = { parent: {id: 42, full_name: "rodriveracom/dt-animationstudio"} };
++    const env = (mode = "ok", sha = head) => cleanEnv({PATH: bin + path.delimiter + process.env.PATH, PARENT_TEST_MODE: mode, PARENT_TEST_HEAD: sha});
++    expect(wip.parentSourceHead(work, repo, env(), Date.now() + 5_000)).toBe(head);
++    for (const mode of ["wrong-id", "wrong-name", "missing-branch", "failure"])
++      expect(() => wip.parentSourceHead(work, repo, env(mode), Date.now() + 5_000)).toThrow();
++    for (const missing of ["unknown", ZERO, "f".repeat(40)])
++      expect(() => wip.parentSourceHead(work, repo, env("ok", missing), Date.now() + 5_000)).toThrow();
++    expect(() => wip.parentSourceHead(work, {}, env(), Date.now() + 5_000)).toThrow(/identity/);
++    expect(() => wip.parentSourceHead(work, {parent: {id: 42, full_name: "other/project"}}, env(), Date.now() + 5_000)).toThrow(/identity/);
++  });
++
+   it("resolves manual HEAD and parent in the linked worktree, not common HEAD", () => {
+     const head = commitOn("linked-manual", { "notes.txt": "linked\n" });
+     const linked = path.join(tmp, "manual-linked");
+@@ -926,7 +972,9 @@ describe("own-fork WIP preliminary checks", () => {
+       path.join(bin, "gh"),
+       `#!/usr/bin/env node
+ if (process.argv[3] === "user") console.log("matorclawson");
+-else console.log(JSON.stringify({ fork: true, full_name: "matorclawson/dt-animationstudio", parent: { full_name: "rodriveracom/dt-animationstudio" } }));
++else if (process.argv[3] === "repos/rodriveracom/dt-animationstudio") console.log(JSON.stringify({id: 42, full_name: "rodriveracom/dt-animationstudio", default_branch: "trunk"}));
++else if (process.argv[3] === "repos/rodriveracom/dt-animationstudio/commits/trunk") console.log(JSON.stringify({sha: process.env.WIP_PARENT_HEAD}));
++else console.log(JSON.stringify({ fork: true, full_name: "matorclawson/dt-animationstudio", parent: { id: 42, full_name: "rodriveracom/dt-animationstudio" } }));
+ `,
+     );
+     chmodSync(path.join(bin, "gh"), 0o755);
+@@ -954,7 +1002,7 @@ else console.log(JSON.stringify({ fork: true, full_name: "matorclawson/dt-animat
+           "https://github.com/matorclawson/dt-animationstudio.git",
+         ],
+         {
+-          env: baseEnv({ PATH: `${bin}${path.delimiter}${process.env.PATH}` }),
++          env: baseEnv({ PATH: `${bin}${path.delimiter}${process.env.PATH}`, WIP_PARENT_HEAD: git(["rev-parse", "main"]) }),
+           input: `refs/heads/ducktyper/wip/entry ${commit} refs/heads/ducktyper/wip/entry ${ZERO}\n`,
+         },
+       );
+diff --git a/.claude/WORK-REPO.md b/.claude/WORK-REPO.md
+index 610fad31..8c9199d4 100644
+--- a/.claude/WORK-REPO.md
++++ b/.claude/WORK-REPO.md
+@@ -30,7 +30,10 @@ proof. Mixed refs, other branches and other destinations take the full gate.
+ 
+ The WIP check uses the author's installed format/lint configuration and dependencies;
+ it is preliminary backup evidence, not candidate dependency/type/test qualification.
+-Keep WIP backups daily and test continuously on the work branch. Before opening
++Keep WIP backups daily and test continuously on the work branch. Never open any
++PR, including a draft, from a `<seat>/wip/<topic>` branch: it is backup-only.
++Transfer coherent work to an ordinary branch and qualify its clean exact committed
++head with the full gate before opening a PR. Before opening
+ any new PR, including a draft, run full `make verify` / `dt verify` on the clean
+ exact committed candidate, require PASS, and record HEAD, DIRTY 0 before/after,
+ EXIT 0 and log SHA256 in the PR body. Keep PR-triggered checks light; they do not

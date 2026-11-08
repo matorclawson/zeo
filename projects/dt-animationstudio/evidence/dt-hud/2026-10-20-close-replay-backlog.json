@@ -1,0 +1,28 @@
+{
+  "sow": "dt-hud-SOW-01",
+  "id": "HUD01-CLOSE-REPLAY",
+  "state": "open investigation; not a proven nondeterminism defect",
+  "reporter": "ducktyper-ops ans_7e3087184cd096fa",
+  "inputs": {
+    "oldVideoSha256": "369a823ef5feb8caa4873078df5d3940648ac13947274e66b4ff8db442303b9a",
+    "newVideoSha256": "b19b6bdbe0124a2f0c7c61fcb34f23680c12eb1e0fe56871d6d017e4ea6cda20",
+    "flaggedDecodedFrames": [
+      442,
+      448,
+      453
+    ],
+    "frameRule": "1-based decoded presentation order; frame0001 sourceframe0"
+  },
+  "findings": [
+    "Producer sees stronger transitional CTA text blur in new decoded frame448 than old; not restricted to mascot idle phase.",
+    "BrandHero intended clock is frame-relative deterministic spring and sin; inspected celebratingSVG has no animation.",
+    "Decoded lossy old/new movie comparisons with changed prior body pixels do not isolate raw frame/capture nondeterminism; actual per-run resolved props were not frozen by the pre-existing backend manifest."
+  ],
+  "nextBoundedReproduction": [
+    "freeze exact resolved props, source/build/toolchain/brand/media pins",
+    "repeat the same successor frames as raw lossless stills through supported still renderer",
+    "compare decoded pixel hashes before encoding, then encoded movie frame samples",
+    "only change source once the failing boundary is reproduced"
+  ],
+  "acceptance": "No byte-identical render, whole-sequence motion, listening or editorial approval inferred."
+}
