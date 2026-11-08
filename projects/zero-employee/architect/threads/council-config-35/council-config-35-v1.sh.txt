@@ -1,0 +1,113 @@
+#!/bin/bash
+# council-config-35-v1: install the council config merged in rodriveracom/zeocouncil #35 (merge d7fdee59, head efa6a1c4,
+# council APPROVE, signed by the Architect). Config 1b4567d7 -> 844083b9. It only ADDS: the repos dt-publication-platform
+# and zeointegrations, and the seats ducktyper-ops, pomar-guest, zeointegrations and the new zeo-rt and zeoconnect seats.
+# Operator request 2026-10-17 ("provide the heredoc or whatever we need to do to have it").
+# Same shape as the council's own seats-swap-49eb7c76: swaps ONLY /usr/local/etc/zeocouncil/config-v1.json, restarts serve,
+# waits for a healthy first Reconcile, reads the new entries back. Binary, lane, trust and plist are verified, never changed.
+# On any failure after the swap it restores 1b4567d7 and proves the old config runs again. It never reads or prints a key.
+#   sudo /bin/bash council-config-35-v1.sh               install
+#   sudo /bin/bash council-config-35-v1.sh --undo DIR    restore 1b4567d7 from the undo dir it printed
+set -euo pipefail
+umask 022
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin LC_ALL=C
+PKT=$(cd "$(dirname "$0")" && pwd -P)
+VER=4469b434d36c
+BIN=/usr/local/libexec/zeocouncil/zeocouncil; BIN_SHA=449c97f57a2e2537c1c3b76c977590bd8877cbdf41f6124bf45312298788e943
+CFG=/usr/local/etc/zeocouncil/config-v1.json
+OLDCFG_SHA=1b4567d7d484579b88e77c753d24212dcd92187aaf0424d4a2ee04300e8ff9cf
+NEWCFG_SRC=$PKT/config-v1-new.json
+NEWCFG_SHA=844083b9c0803a2e2d1c3ed92f3638c848c790ad5ab7116906bb369c722e0ae7
+LANE=/usr/local/etc/zeocouncil/lane-v1.json;     LANE_SHA=0515d5fb675667e8055e1a06356ad070d259f510b84ca5d22dd06d3e700d23d7
+TRUST=/usr/local/etc/zeocouncil/trusted-v1.json; TRUST_SHA=efdef1579a6c9b62ec7079ae4802bc80bb8ecfa2eba7dcb8cb2eb6a44552868f
+PLIST=/Library/LaunchDaemons/ac.zeo.zeocouncil.plist; PLIST_SHA=e4487bc54b5a3cb273ba347a1fb9852e810020fec37c30c124ca9df6934133ce
+LABEL=system/ac.zeo.zeocouncil
+HEALTH=http://127.0.0.1:7745/v1/health
+STAMP=$(date -u +%Y%m%dT%H%M%SZ)
+
+say() { printf '%s\n' "$*"; }
+die() { say "RESULT COUNCIL-CONFIG-35 REFUSED reason=$*"; exit 1; }
+sha() { shasum -a 256 "$1" | cut -d' ' -f1; }
+check() { [ -f "$1" ] && [ ! -L "$1" ] && [ "$(sha "$1")" = "$2" ]; }
+pid_of() { launchctl print "$LABEL" 2>/dev/null | awk '/^\tpid = /{print $3; exit}'; }
+health_ok() {  # $1 epoch the reconcile must follow
+  local h v t e ts
+  h=$(curl -s --max-time 5 "$HEALTH") || return 1
+  v=$(printf '%s' "$h" | /usr/bin/jq -r '.version // empty') || return 1
+  t=$(printf '%s' "$h" | /usr/bin/jq -r '.reconciled_at // empty') || return 1
+  e=$(printf '%s' "$h" | /usr/bin/jq -r '.reconcile_error // empty') || return 1
+  [ "$v" = "$VER" ] && [ -n "$t" ] && [ -z "$e" ] || return 1
+  ts=$(date -j -u -f '%Y-%m-%dT%H:%M:%SZ' "$t" +%s 2>/dev/null) || return 1
+  [ "$ts" -ge "$1" ]
+}
+wait_for() {  # $1 old pid, $2 epoch, $3 seconds
+  local i=0 p
+  while [ $i -lt "$3" ]; do
+    p=$(pid_of || true)
+    if [ -n "$p" ] && [ "$p" != "$1" ] && health_ok "$2"; then return 0; fi
+    sleep 3; i=$((i+3))
+  done
+  return 1
+}
+put() {  # $1 source, $2 sha: copy beside the target, re-check, rename over (atomic)
+  local tmp="$CFG.new-$STAMP"
+  install -o root -g wheel -m 0644 "$1" "$tmp"
+  [ "$(sha "$tmp")" = "$2" ] || { rm -f "$tmp"; return 1; }
+  mv -f "$tmp" "$CFG"
+  [ "$(sha "$CFG")" = "$2" ]
+}
+restart_and_wait() {  # $1 seconds
+  local p0 t0
+  p0=$(pid_of || true); t0=$(date -u +%s)
+  say "restart: pid before ${p0:-none}"
+  launchctl kickstart -k "$LABEL"
+  wait_for "$p0" "$t0" "$1"
+}
+readback() {
+  /usr/bin/jq -r '"dt-publication-platform=\(.repo_ids["rodriveracom/dt-publication-platform"] // "absent") zeointegrations=\(.repo_ids["zeroemployeeorg/zeointegrations"] // "absent") zero-employee-seats=\(.seats["rodriveracom/zero-employee"] | length)"' "$CFG"
+}
+
+[ "$(id -u)" = 0 ] || die "not root: run with sudo"
+[ "$(scutil --get LocalHostName 2>/dev/null)" = Mac-mini ] || die "wrong host: run on the Mac mini"
+check "$BIN" "$BIN_SHA" || die "council binary drift"
+[ "$("$BIN" version)" = "zeocouncil $VER" ] || die "installed version is not $VER"
+check "$LANE" "$LANE_SHA" || die "lane drift"
+check "$TRUST" "$TRUST_SHA" || die "trust drift"
+check "$PLIST" "$PLIST_SHA" || die "plist drift"
+
+if [ "${1-}" = --undo ]; then
+  [ $# = 2 ] || die "usage: --undo /usr/local/libexec/zeocouncil/undo-config35-<stamp>"
+  U=$2
+  case "$U" in /usr/local/libexec/zeocouncil/undo-config35-20[0-9][0-9]*) ;; *) die "undo dir must be an undo-config35-<stamp> dir";; esac
+  check "$U/config-v1.json" "$OLDCFG_SHA" || die "undo copy is not 1b4567d7"
+  check "$CFG" "$NEWCFG_SHA" || die "installed config is not 844083b9; refusing to overwrite unknown state"
+  put "$U/config-v1.json" "$OLDCFG_SHA" || die "restore failed"
+  restart_and_wait 300 || { say "RESULT COUNCIL-CONFIG-35 UNDONE recovery=incomplete check=health"; exit 3; }
+  say "RESULT COUNCIL-CONFIG-35 UNDONE config=$OLDCFG_SHA $(readback)"
+  exit 0
+fi
+[ $# = 0 ] || die "usage: no arguments to install, or --undo DIR"
+
+check "$NEWCFG_SRC" "$NEWCFG_SHA" || die "packet config is not 844083b9"
+if check "$CFG" "$NEWCFG_SHA"; then say "RESULT COUNCIL-CONFIG-35 OK already installed $(readback)"; exit 0; fi
+check "$CFG" "$OLDCFG_SHA" || die "installed config is $(sha "$CFG"), not 1b4567d7"
+health_ok 0 || die "serve is not healthy at $VER before the swap"
+say "before: $(readback)"
+
+UNDO=/usr/local/libexec/zeocouncil/undo-config35-$STAMP
+mkdir -m 0700 "$UNDO"
+cp -p "$CFG" "$UNDO/config-v1.json"
+check "$UNDO/config-v1.json" "$OLDCFG_SHA" || die "undo copy differs"
+
+undo_now() {
+  say "UNDO: restoring 1b4567d7"
+  if put "$UNDO/config-v1.json" "$OLDCFG_SHA" && restart_and_wait 120; then
+    say "RESULT COUNCIL-CONFIG-35 UNDONE recovery=complete reason=$1 undo=$UNDO"; exit 2
+  fi
+  say "RESULT COUNCIL-CONFIG-35 UNDONE recovery=incomplete reason=$1 undo=$UNDO"; exit 3
+}
+
+put "$NEWCFG_SRC" "$NEWCFG_SHA" || undo_now "config-swap"
+restart_and_wait 300 || undo_now "health-or-first-reconcile"
+[ "$(readback)" = "dt-publication-platform=1422473698 zeointegrations=1423297660 zero-employee-seats=$(/usr/bin/jq -r '.seats["rodriveracom/zero-employee"] | length' "$NEWCFG_SRC")" ] || undo_now "readback"
+say "RESULT COUNCIL-CONFIG-35 OK config=844083b9 version=$VER $(readback) undo=$UNDO"
