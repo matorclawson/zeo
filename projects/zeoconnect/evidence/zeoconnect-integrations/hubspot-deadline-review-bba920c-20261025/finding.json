@@ -1,0 +1,15 @@
+{
+  "sow": "zeointegrations-SOW-02 rev13 review coordination",
+  "finding": "HS-DEADLINE-02",
+  "severity": "P2 bounded transport correctness",
+  "head": "bba920c02abc5a82fec57a8346d7e08e0efb2898",
+  "location": "packages/hubspot/src/zeo_integrations/hubspot/transport.py:278-312",
+  "cutoff": "2026-10-25T17:03:35.176852+00:00",
+  "host": "Mac-mini.local",
+  "trigger": "Successful identity response yields complete JSON at synthetic second1, then clean EOF at31; whole timeout30.",
+  "observed": "Per-chunk check passes at1, no check after EOF/response context closes; JSON parses and returns success at31. Mutation must instead receive normal deadline TRANSPORT outcome_unknown, no retry.",
+  "minimal_proposal": "Final deadline check outside handlers after stream/context cleanup and before success/JSON return, without overriding prior authentication/provider failures. Add synthetic late-clean-EOF regression for mutation and read ambiguity flags.",
+  "validation": "Existing approved Python3.14 Kit environment, exact Git source snapshot, httpx.MockTransport custom bounded SyncByteStream, fake monotonic clock; no sleeps/connects/provider requests/dependency install. Original returns late success; temporary proposal refuses TRANSPORT/outcome_unknown true/contextNone, one POST.",
+  "limitations": "No full gate/3.12 execution/formal approval or strict preemption proof. Proposal fixes accepting late completion; does not claim to preempt a blocking phase at exact wall-clock deadline.",
+  "ownership": "zeointegrations sole package writer; no canonical source/test checkout edits. Prior HS-CONTEXT-01 remains repaired, no passing regression rerun."
+}
