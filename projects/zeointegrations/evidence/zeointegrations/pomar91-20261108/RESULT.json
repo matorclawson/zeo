@@ -1,0 +1,77 @@
+{
+  "authority": "Pomar ans_ee364c36ad00a116 existing91 / Architect native seat-gates route",
+  "head": "63c6c914c32ef4d548924e12bb5ff3321e1f7e91",
+  "base": "a3aeae16a92702cdd121b0e91e44977c97a6bc6f",
+  "branch": "zeointegrations/pomar91-staged-layer-regression-20261108",
+  "root": "/Users/rodbot/zeo/seat-gates/zeointegrations/pomar91-63c-20261108T2044Z",
+  "start": "2026-11-08T20:43:58.590328+00:00",
+  "phases": [
+    {
+      "name": "baseline",
+      "command": [
+        "/opt/homebrew/bin/go",
+        "test",
+        "-count=1",
+        "./internal/smoke",
+        "-run",
+        "^TestStageFilesOwnsEveryReachedSourceBlob$",
+        "-v"
+      ],
+      "start": "2026-11-08T20:43:59.952412+00:00",
+      "raw": "/Users/rodbot/zeo/seat-gates/zeointegrations/pomar91-63c-20261108T2044Z/baseline.log",
+      "pid": 17689,
+      "exit_code": 0,
+      "end": "2026-11-08T20:44:09.055353+00:00",
+      "workspace_bytes": 144875520,
+      "raw_sha256": "7ca5025199c671c24530ff3512621f9f3592d3e97cd5e141cc4aad9dcc96f2e8",
+      "raw_bytes": 222
+    },
+    {
+      "name": "payload-hardlink-mutant",
+      "command": [
+        "/opt/homebrew/bin/go",
+        "test",
+        "-count=1",
+        "./internal/smoke",
+        "-run",
+        "^TestStageFilesOwnsEveryReachedSourceBlob$",
+        "-v"
+      ],
+      "start": "2026-11-08T20:44:09.112635+00:00",
+      "raw": "/Users/rodbot/zeo/seat-gates/zeointegrations/pomar91-63c-20261108T2044Z/payload-hardlink-mutant.log",
+      "pid": 20342,
+      "exit_code": 1,
+      "end": "2026-11-08T20:44:12.147143+00:00",
+      "workspace_bytes": 146354176,
+      "raw_sha256": "89c8ee7b80c6f05357d5ef6898a06439b01e8c1ed2b3ead36a6520eda91d0db5",
+      "raw_bytes": 596
+    },
+    {
+      "name": "full-verify",
+      "command": [
+        "make",
+        "verify"
+      ],
+      "start": "2026-11-08T20:44:12.275383+00:00",
+      "raw": "/Users/rodbot/zeo/seat-gates/zeointegrations/pomar91-63c-20261108T2044Z/full-verify.log",
+      "pid": 20973,
+      "exit_code": 2,
+      "end": "2026-11-08T20:47:59.388495+00:00",
+      "workspace_bytes": 418222080,
+      "raw_sha256": "3dd3a15921658e52654ef1a627baa63e2f9e9542c88aa68d199f65a844665432",
+      "raw_bytes": 22407
+    }
+  ],
+  "limit_bytes": 21474836480,
+  "toolchain": {
+    "go": "go version go1.27.0 darwin/arm64",
+    "swift": "Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)\nTarget: arm64-apple-macosx27.0.0"
+  },
+  "mutation": "killed by intended staged-byte assertion after valid source/stage baseline; production restored",
+  "exit_code": 1,
+  "failure": "full gate failed",
+  "end": "2026-11-08T20:47:59.423895+00:00",
+  "head_after": "63c6c914c32ef4d548924e12bb5ff3321e1f7e91",
+  "dirty_after": "",
+  "workspace_bytes": 418222080
+}
