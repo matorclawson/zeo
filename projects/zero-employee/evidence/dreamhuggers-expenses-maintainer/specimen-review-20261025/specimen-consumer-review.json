@@ -1,0 +1,68 @@
+{
+  "findings": [
+    {
+      "finding": "D002 supporting-I001 relation appears as prose/decision label, without a typed item/version link in inventory. Define a machine-readable evidence-to-item relation for independent reference validation.",
+      "id": "DH-SPEC-1",
+      "severity": "design clarification"
+    },
+    {
+      "finding": "D002/D007 resolution records lack a complete catalogue-decision/principal/version crosswalk in review-provenance. Add structured synthetic decision IDs, document/catalogue versions, principal attribution and reasons before freezing the format. Authentication remains unproven by this authored fixture.",
+      "id": "DH-SPEC-2",
+      "severity": "design clarification"
+    }
+  ],
+  "human_policy_questions": "Issue-date scope, merchant/net/tax requirements, recipient/delivery and completeness policy remain Rod/accountant decisions.",
+  "negative_controls": {
+    "corrupt_original": {
+      "reason": "payload hash originals/D001.pdf",
+      "result": "REJECTED"
+    },
+    "missing_payload": {
+      "reason": "manifest coverage",
+      "result": "REJECTED"
+    },
+    "wrong_company_rehashed": {
+      "reason": "",
+      "result": "REJECTED"
+    },
+    "wrong_review_version_rehashed": {
+      "reason": "snapshot versions",
+      "result": "REJECTED"
+    },
+    "wrong_total_rehashed": {
+      "reason": "currency totals",
+      "result": "REJECTED"
+    }
+  },
+  "original_bytes_unchanged_between_snapshots": true,
+  "packages": {
+    "frozen-format": {
+      "blocking_documents": [],
+      "currency_totals": {
+        "EUR": "22.00",
+        "USD": "20.00"
+      },
+      "freeze_eligibility": true,
+      "included_items": 4,
+      "originals": 7,
+      "payloads": 13
+    },
+    "review": {
+      "blocking_documents": [
+        "D002",
+        "D007"
+      ],
+      "currency_totals": {
+        "EUR": "22.00",
+        "USD": "20.00"
+      },
+      "freeze_eligibility": false,
+      "included_items": 4,
+      "originals": 7,
+      "payloads": 13
+    }
+  },
+  "scope": "independent authored synthetic design specimen review; no product/runtime/security/accountant acceptance",
+  "source": "rodriveracom/org-zeroemployeeorg@4ed3570d947fd29450aef9d0dd974d3de3374fd1",
+  "zip_sha256": "151a4c300e800b0454b7b7fb32860be7977b951d9ecbaf69819855869914b0e5"
+}
