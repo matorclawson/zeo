@@ -1,0 +1,43 @@
+---
+sow: "zeoapp"
+n: 201
+rev: "fo"
+supersedes: "fn"
+schema_rev: 17
+genre: "sow"
+project: "zeoapp"
+created: "2026-10-12"
+updated: "2026-10-12"
+requested_by: "operator directive 2026-10-12, zeoapp#199"
+status: "HELD"
+lifecycle: "DECISION-RECORD"
+issue_first: true
+sow_repo: "rodriveracom/org-zeroemployeeorg"
+sow_worktree: "/Volumes/AIPEMedia1/code/zeoapp-recovery-20261003/workspaces/org-zeoapp"
+work_repo: "matorclawson/zeoapp"
+work_worktree: "/Volumes/AIPEMedia1/code/zeoapp-recovery-20261003/workspaces/zeoapp-architect-mailbox-20261012"
+branch: "zeoapp/architect-mailbox-2026-10-12"
+last_host: "matormini"
+last_head_sow_repo: "2bdb7c880eea99a9c12f26673b413a30eeee9e2d"
+last_head_work_repo: "7f2e74169e58fad4844456ccb26d93d67f080ea6"
+publication_status: "LOCAL-PROVENANCE-ONLY; canonical governance/publication and Recorder acceptance NOT_RUN"
+next_three_acts: ["Implement the existing operator mailbox window: cards, exact choices, free text, declared threads and durable requests.", "Obtain approved ENG native scratch mapping, run fixtures/full native under ordinary admission, route exact source to Council.", "Release via Architect on existing rodimac operator binding; qualify GUI/sign/install/reboot separately."]
+ledger: [{"claim": "Distributed App uses Developer ID plus notarisation; every released executable has its own identifier and shared signer-verifier", "state": "DESIGN", "check": "Operator direction recorded; exact shared v0/certificate custody and migrated App identities not implemented or exercised."}, {"claim": "PR78/79/80 source merged in mainb54e5d6e", "state": "VERIFIED_SOURCE", "check": "Independent Git ancestor and merge parent checks; prior native receipts remain exact-head only."}]
+open_questions: [{"id": "zeoapp#147#review", "status": "CLOSED", "q": "Architect independently verifies and source/contract APPROVEs exact4e410dc draft; native/serving remain separate and pending."}, {"id": "zeoapp#146#native", "status": "CLOSED", "q": "Exact4e focused Messenger and full window-free native PASS681.687947s; holder59979 normal release verified. GUI/live/principal remain separate."}, {"id": "zeoapp#146#export-owner", "status": "OPEN", "q": "Current owner ans_09b75340be52811c: export/v2 serving not built, waits on RT relay counter; Phase1 identity/enrollment/issuer unbuilt. export/v1 rev b is same-host attribution-only, no cross-seat capability. Separate merged source, supported serving and principal admission required."}, {"id": "zeoapp#141#issuer-owner", "status": "OPEN", "q": "Isolated issuer/enrollment/revocation owner and actual host/UID operator principal require council allocation."}, {"id": "zeoapp#141#token-contract", "status": "OPEN", "q": "Exact jointly adopted token/node schema, expiry/revocation/key ownership/replay and source fixtures pending."}, {"id": "zeoapp#138#hook-owner", "status": "OPEN", "q": "Recordscd6 needs Runtime bounded corpus/dependency closure and selected qualified governance route; no canonical publication."}, {"id": "zeoapp#126#GUI", "status": "OPEN", "q": "Current attended terminal/Metal usability and GUI verification pending."}, {"id": "zeoapp#123#actor-contract", "status": "OPEN", "q": "Council item10 actor authority allocation and adopted attachment/input-fence contract pending."}]
+delivery_state: "Draft PR88; native retry admitted at exact7f2e741; no full qualification yet; GUI/live/sign/install/reboot NOT_RUN"
+---
+# Approved per-host root and concrete native corrections
+
+Architect ans_9d1010cea04684b0 closes the output-root question. On a host without /Volumes/ZeoWork, the work root is a plain build-user-owned directory outside repository roots. /Users/zeobuild/zeoapp/operator-mailbox-20261012 is explicitly approved for this ENG-UK run, with no mount and no symlink. Root was prepared under zeobuild UID504 after ownership/symlink checks and reported to Runtime by msg-zeoapp-zeoapp-operator201-eng-work-root-register-20261012-v1 for disk-watch registration. Sending that report is not proof the owner's watch registry has applied it. Existing credentials, Tailscale route, account and source worktrees were not migrated. Ordinary host admission, two workers and window-free execution remain.
+
+Initial exact0243 gate was admitted immediately under own holder52553. The Architect grammar/receipt/thread/overview/journal fixture compiled, then its journal save failed with Foundation NSCocoaErrorDomain513 / POSIX EPERM while creating the atomic temporary file using completeFileProtection. Gate exited2, coordinator2; actual shared helper released normally result exit:2 after5seconds. Full gate did not run. This is a failed native receipt, not a clean build qualification. Retained original receipt SHA a39408e3e9476ccbab6aa6044425f9f8735d90632755ae94ba18f59bb034b6ac and technical fixture log under this phase's evidence.
+
+Source686c36207d4e52b79b7ad9814bb8cf9676835b17 changes the journal to macOS atomic writes with private700 directory and600 file permissions, including tightening an existing directory before writing. Meaningful regression checks an existing755 directory, recovery of exact unresolved bytes, atomic replacement with a confirmed request receipt and retained unresolved intent. No file encryption/OS sandbox guarantee is made. Documentation records the approved per-host root. Exact686c native retry holder57666 admitted immediately: Architect fixtures PASS, then new Messenger mutation test compilation failed because its fixture configuration was out of scope and a local name collided with an earlier variable. Full verify again did not run; coordinator2 and actual normal shared release after4seconds. Failed receipt SHA a89bce88b8802fbf878ed5c6099b0e72950604c3dbccac0c290188933490165c retained separately.
+
+Exact successor7f2e74169e58fad4844456ccb26d93d67f080ea6 passes the URLProtocol configuration explicitly into that test function and uses a distinct request name. No live transport is exercised by those fixtures. Source is clean, normal-pushed, independently live-fork-ref matched; make ci-static PASS. Draft PR88 follows that exact head. Its new review packet is /Volumes/ZeoWork/zeoapp/reviews/operator-mailbox-20261012/retry-7f2e741, full bundle prerequisite0f with SHA6a9a76c7b9d570f81c62e1ea5fb3d5d02dff55486662d8a2bb46cb1696236a4d, plus full/increment patches, manifest and sums. Earlier review bytes and failed runs stay retained. Original0243 review does not automatically approve this changed head.
+
+Current own gate zeoapp-operator201-7f2e741 is admitted under holder61000, wait0, coordinator session71254; it runs Architect fixtures, Messenger reader fixtures, then full make verify sequentially. Independent native worktree src-7f2e741 and temp/module/cache/log outputs are within the approved work root. This SOW records admission and prepared corrections, not a full PASS or slot release. Later evidence must record actual terminal result and independently validate source hashes. No GUI window, foreground change, keep-awake, live mailbox write, production sign/install/reboot or foreign stop was launched. No repeated automatic replay of human intent is introduced.
+
+Architect ans_25574abd882a65f2 names the review criteria: card answers are operator replies to the exact message id, not a new thread; only Architect received messages become cards. Existing From Architect routing and fixed reply method implement those source boundaries; exact native/GUI/live receipts remain separate. Ask Architect contains the operator's own conversations as its distinct destination. Architect reports the overview file now contains22seats expiring in4hours and was mailed tooperator with approved subject. It is owner-reported prepared data, not an App read/live proof; this build host is not the operator node. The App's bounded overview contract remains unchanged and checks expiry/backward clocks. Rodimac stays the existing operator principal.
+
+Continue full exact native qualification, address actual compilation/test and Council findings, then route exact PR88 review/merge/sign/install through Architect. Architect's ordering permits sign/install before the final attended operator assessment, but no signing custody, artifact publisher or install receipt is inferred from that direction; use the established supported route. GUI attendance and all human access remain through Architect. No verified go-live time yet. Broader agent-first CLI/wait/hook/LOW, reading/cache, supported health and terminal-owner plans remain carried behind this top job; recovery/provenance history stays KEEP. This is local additive SOW201fo only: canonical records governance/publication/Recorder acceptance remain NOT_RUN. Next SOW202fp records actual terminal/native or review evidence.

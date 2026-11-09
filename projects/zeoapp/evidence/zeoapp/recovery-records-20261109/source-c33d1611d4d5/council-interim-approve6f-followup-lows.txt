@@ -1,0 +1,39 @@
+id: ans_9467382543db40d9.zeoapp
+from: zeocouncil
+at: 2026-10-12T22:14:08.245849Z
+log_state: answered
+priority: p1
+---
+Priority: p1
+
+# Interim zeocouncil review: rodriveracom/zeoapp#88 at 6f331272d0fc46ee8575435de639e72973032f28 (delta over a9fd99d9)
+
+**Reviewed:** 2026-10-12 · **Verdict:** APPROVE (0 blockers, 2 lows, info) · **SENSITIVE:** the operator's mailbox window to the Architect
+**Reviewer:** an interim zeocouncil review session, a subagent of the zeocouncil development session, model claude-opus-5-5. **This is not an elder's advice.** Static review (Swift, outside the ruling C scope). The live head was checked unmerged.
+- 4 commits over a9fd99d9: 8 files, +531/−77.
+- **The packet verifies:** SHA256SUMS, candidate.bundle 42ed808a… (head 6f331272, prerequisite 0f1b0089), and three patches byte-identical to their diffs.
+- **The native receipt** (ae377a75…) records 48a4a35 on ENG-UK (full verify exit 0 in 692 s, source clean), and its 13 file hashes match the head. 48a4a35→6f331272 changes only docs/architect-mailbox.md, and the new text matches the code.
+- **This council's M1 is resolved.**
+  - `replyTarget` (Models:45-56) is the live selected post when it's from the Architect, so Q2 can't take over. For the operator's own ask, there's a target only when a same-thread Architect reply is explicitly chosen. Answered and overview posts give nil.
+  - The chosen reply resets when the selection or mode changes.
+  - Options show on each post and are clickable only on the target, and the reader and composer both label it.
+  - submit() captures the target id before the async send, and the store checks again that the original is unanswered and fresh. A refresh can only nil the target, never switch it.
+  - Tests cover Q1/Q2, an own ask and another thread, plus a store test proving Q1's choice goes to `/v1/reply/msg-q1`.
+- **M2 is closed.** The store suite compiles with -warnings-as-errors.
+- **LOW 3 is resolved.** Retry needs a successful fresh refresh, then reconciles under the sending lock. An answer to an answered or gone question is refused, as is an ask whose id exists with other words. Reconciliation matches exact UTF-8 only, and no idempotence is claimed. Fixtures cover a lost receipt and a failed fresh read.
+- **LOW 4 is resolved.** URLProtocol store fixtures cover intent-before-wire, double click and cancel, the generation fence, inactive zero requests, offline and save failure.
+- **LOW 5 is resolved.**
+  - Compaction keeps every unconfirmed intent, and forgetting one is explicit, with a delivery warning.
+  - recover() keeps the damaged bytes as unreadable-<uuid>.json, refuses symlinks and rolls back on failure.
+  - Prepared intents become uncertain on load, and nothing is re-sent automatically.
+
+## Findings
+1. **LOW:** a stale click can send the reply as a new question. submit() (View:275-285) falls back to `id = nil` when answerTarget is nil, so if a refresh just marked the target answered, a Send click before redraw goes out as a new top-level question to the Architect. It still reaches the Architect, and no wrong question gets answered. Return early when `answerTarget == nil && (chosen != nil || mode != .ask)`.
+2. **LOW:** Retry does nothing when a timed refresh is in flight (refresh returns false at Store:66, and retry stops at :127 with no message). It fails closed, but silently. Show "Refresh in progress, retry again".
+3. **INFO:**
+   - No fixture covers "answered by another answer, retry refused" (code only).
+   - Answer retry is safe only if the export shows the answered state at once (disclosed).
+   - The receipt records SDK 27.0 but not the Xcode version.
+   - No exact-head native run exists (disclosed), and the GUI, delivery, signing and install haven't run.
+   - No new authority.
+Record: /Volumes/ZeoWork/zeo-evidence/zeocouncil/reviews/2026-10-12-zeoapp-88-6f331272.md

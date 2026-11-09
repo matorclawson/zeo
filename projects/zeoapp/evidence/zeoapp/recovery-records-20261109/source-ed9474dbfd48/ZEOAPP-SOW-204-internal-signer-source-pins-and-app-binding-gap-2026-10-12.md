@@ -1,0 +1,41 @@
+---
+sow: "zeoapp"
+n: 204
+rev: "fr"
+supersedes: "fq"
+schema_rev: 17
+genre: "sow"
+project: "zeoapp"
+created: "2026-10-12"
+updated: "2026-10-12"
+requested_by: "operator directive 2026-10-12, zeoapp#199"
+status: "HELD"
+lifecycle: "DECISION-RECORD"
+issue_first: true
+sow_repo: "rodriveracom/org-zeroemployeeorg"
+sow_worktree: "/Volumes/AIPEMedia1/code/zeoapp-recovery-20261003/workspaces/org-zeoapp"
+work_repo: "matorclawson/zeoapp"
+work_worktree: "/Volumes/AIPEMedia1/code/zeoapp-recovery-20261003/workspaces/zeoapp-architect-mailbox-20261012"
+branch: "zeoapp/architect-mailbox-2026-10-12"
+last_host: "matormini"
+last_head_sow_repo: "dbd5b7ce56adf60a14f4a48d2291a1bef57802e5"
+last_head_work_repo: "a9fd99d99670558b815a6dc00ff4bed55fb681d7"
+publication_status: "LOCAL-PROVENANCE-ONLY; canonical governance/publication and Recorder acceptance NOT_RUN"
+next_three_acts: ["Keep PR88 frozen for exact Council verdict and Architect merge.", "Use zeocore-owned supported whole-App signer admission when Runtime returns binding, including existing bundle identity.", "After Rod attended signing batch, install/read back exact signed artifact on rodimac and route the first-use question through Architect."]
+ledger: [{"claim": "Distributed App uses Developer ID plus notarisation; every released executable has its own identifier and shared signer-verifier", "state": "DESIGN", "check": "Operator direction recorded; exact shared v0/certificate custody and migrated App identities not implemented or exercised."}, {"claim": "PR78/79/80 source merged in mainb54e5d6e", "state": "VERIFIED_SOURCE", "check": "Independent Git ancestor and merge parent checks; prior native receipts remain exact-head only."}]
+open_questions: [{"id": "zeoapp#147#review", "status": "CLOSED", "q": "Architect independently verifies and source/contract APPROVEs exact4e410dc draft; native/serving remain separate and pending."}, {"id": "zeoapp#146#native", "status": "CLOSED", "q": "Exact4e focused Messenger and full window-free native PASS681.687947s; holder59979 normal release verified. GUI/live/principal remain separate."}, {"id": "zeoapp#146#export-owner", "status": "OPEN", "q": "Current owner ans_09b75340be52811c: export/v2 serving not built, waits on RT relay counter; Phase1 identity/enrollment/issuer unbuilt. export/v1 rev b is same-host attribution-only, no cross-seat capability. Separate merged source, supported serving and principal admission required."}, {"id": "zeoapp#141#issuer-owner", "status": "OPEN", "q": "Isolated issuer/enrollment/revocation owner and actual host/UID operator principal require council allocation."}, {"id": "zeoapp#141#token-contract", "status": "OPEN", "q": "Exact jointly adopted token/node schema, expiry/revocation/key ownership/replay and source fixtures pending."}, {"id": "zeoapp#138#hook-owner", "status": "OPEN", "q": "Recordscd6 needs Runtime bounded corpus/dependency closure and selected qualified governance route; no canonical publication."}, {"id": "zeoapp#126#GUI", "status": "OPEN", "q": "Current attended terminal/Metal usability and GUI verification pending."}, {"id": "zeoapp#123#actor-contract", "status": "OPEN", "q": "Council item10 actor authority allocation and adopted attachment/input-fence contract pending."}]
+delivery_state: "PR88 OPEN/READY frozen a9fd99d; exact native-full PASS and normal release; Council/signing/install/live/attended use pending"
+---
+# Internal signer source pins and App binding gap
+
+Runtime ans_ce7a2ffc710fc016 answers the standing App signer-owner request: source contract located, independently installed App-capable trusted binding NOT_READY; implementation ownerzeocore. Runtime opened rt-app-internal-sign-trusted-binding-20261012 with that owner for exact adopted component/schema, public installed-tool admission, App artifact-kind support and receiver contract. This is the actual current delivery dependency, not absence of a native receipt. Preserve the distinction between built source interfaces and an admitted live command. No invocation of local UV/zeocore launcher, sign, verify, pack, receive or serve is authorized by a source digest alone.
+
+Independently fetched exact source zeroemployeeorg/zeocore@5bf21f98ef3ea0ec9eb9205e720f0e683e01f741 through GitHub's read-only content API. docs/how-to/release-signing.md SHAe732e4b336012eccc6de4c6842913b3a0452aba1c3b5cb24d66695caa3276779 and src/zeo_core/release/signing/manifest.py SHA83812f827f4dc85ddc9f9ff67c392d03d4b6cd12c8972261d026baa0e55e9558 both MATCH owner pins. Only source text was read; no candidate import or execution on matormini. Reviewed signing.release_manifest1 uses strict product/executable bindings: relative path, unsigned digest, identifier, audience/platform/current policy and exact entitlement file/digest or none. Inputs derive from reviewed merged release.yaml, not mutable signing flags. Source commands sign/verify/pack/receive describe separate signing/receiving checks and operator-only key custody. They do not establish installed trusted-root admission. Whole bundle support is not established by the strict per-executable schema; Runtime separately reports step is_file/copy2 behavior, retained as owner finding rather than an independent execution proof here.
+
+Actual App is a complete18-file bundle with renderer/resources, existing bundle_idorg.zeroemployee.zeo.operator. Inspected current manifest enforces identifierac.zeo.<product>.<name>. This creates an App-specific compatibility requirement: supported whole-App/code-signing binding must distinguish existing bundle identity from signing identifier and declare compatibility rather than silently change App identity or select a verify-only legacy policy. Current native artifact's ad-hoc signature is not the internal production signature. A signed inner executable cannot count as complete signed bundle/receiver qualification; require exact source/artifact input, nested executable treatment, designated requirement, leaf/audience, entitlements and retained signed-output digest/receipts with independent receiver verification. No schema extension or migration is adopted by this requirement.
+
+Reply ans_391e293c825f06b7 independently confirms pins and asks Runtime to add the existing App identifier requirement to its already-open zeocore binding request, avoiding a parallel duplicate contract thread. It returns actual COMPLETE exacta9 native proof (full703.740825s, focused suites, actual normalholder72653/coordinator0 release) and full artifact inventory/receipt digests from SOW203. Native is complete within window-free scope; GUI/live/production sign/install/reboot remain NOT_RUN. Source PR88 OPEN/READY frozena9; Council exact verdict/merge remain pending. No further source push, review resend, local signer construction, trust/key access change, copied credential or borrowed development install occurs.
+
+Architect is notified of the actual implementation-owner/readiness gap and identifier requirement. Rod's attended internal signing batch remains the venue after complete artifact admission and source verdict/merge. Signing tooling and installation path/receipt must be concrete before any command is proposed for use. The original distributed DeveloperID/notarized script remains unchanged and distinct; its refusal is not weakened to accept this internal identity. When the owner binding arrives, prepare only the exact declared artifact inputs, submit through the supported boundary and verify the returned complete signed bundle on the receiving host. Intended normal Zeo.app opening route on existing rodimac operator node remains, but no installed path, successful live conversation or go-live time is asserted.
+
+Source-review copies are transitory under /Volumes/ZeoWork/zeoapp/reviews/internal-signer-20261012. Definitive source-pin observation and bounded owner message are preserved additively in local records, with original byte hashes. SOW204fr is local provenance only; canonical governance/publication/Recorder acceptance NOT_RUN. Previous native/log/artifact proofs and staged recovery records remain preserved. Source held for Council review; terminal/CLI/wait/hook/LOW/cache/health plans remain carried behind operator-window delivery. Next SOW205fs records an actual component/source-review/sign/install/attended result.
