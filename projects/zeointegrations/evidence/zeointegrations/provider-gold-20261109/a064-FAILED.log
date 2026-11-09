@@ -1,0 +1,501 @@
+AUTHORITY Architect cleanup gold order 2026-11-09 04:38
+RUN 1 START 2026-11-09T04:41:24.631195+00:00
+HEAD_BEFORE a064258152a6e3a28c5d86ac839eb18d442dbeb1
+DIRTY_BEFORE ''
+PYTHON Python 3.14.3
+FLOOR Python 3.12.12
+UV uv 0.12.2 (46ead6098 2026-08-05 aarch64-apple-darwin)
+COMMAND ["make", "setup"]
+uv sync --frozen --all-extras
+Using CPython 3.14.3 interpreter at: /Users/rodbot/.local/share/uv/python/cpython-3.14.3-macos-aarch64-none/bin/python3.14
+Creating virtual environment at: .venv
+   Building zeo-integrations @ file:///Users/rodbot/zeo/seat-gates/zeointegrations/provider-gold-a064-20261109T0443Z/source
+Downloading anthropic (2.1MiB)
+Downloading cryptography (3.7MiB)
+Downloading google-api-python-client (16.0MiB)
+Downloading openai (2.2MiB)
+      Built zeo-integrations @ file:///Users/rodbot/zeo/seat-gates/zeointegrations/provider-gold-a064-20261109T0443Z/source
+ Downloaded anthropic
+ Downloaded openai
+ Downloaded cryptography
+ Downloaded google-api-python-client
+Prepared 74 packages in 4.07s
+Installed 101 packages in 123ms
+ + annotated-doc==0.0.5
+ + annotated-types==0.8.0
+ + anthropic==2.3.0
+ + anyio==4.15.1
+ + attrs==26.1.0
+ + beautifulsoup4==4.15.0
+ + certifi==2026.7.22
+ + cffi==2.1.1
+ + charset-normalizer==3.5.2
+ + cryptography==50.0.2
+ + deprecation==2.1.0
+ + dnspython==2.9.0
+ + docstring-parser==0.18.0
+ + email-validator==2.3.0
+ + fastjsonschema==2.22.2
+ + ffmpeg-zeo==0.1.0
+ + google-api-core==2.43.0
+ + google-api-python-client==2.201.0
+ + google-auth==2.62.0
+ + google-auth-httplib2==0.4.4
+ + google-auth-oauthlib==1.5.0
+ + googleapis-common-protos==1.76.0
+ + h11==0.16.0
+ + h2==4.4.1
+ + hpack==4.2.0
+ + httpcore==1.0.9
+ + httpcore2==2.16.0
+ + httplib2==0.32.0
+ + httpx==0.28.1
+ + httpx2==2.16.0
+ + hyperframe==6.1.0
+ + hypothesis==6.170.11
+ + idna==3.19
+ + iniconfig==2.3.1
+ + jinja2==3.1.6
+ + jiter==0.18.0
+ + jsonschema==4.26.0
+ + jsonschema-specifications==2025.9.1
+ + jupyter-core==5.9.1
+ + jupytext==1.19.6
+ + markdown-it-py==4.2.0
+ + markupsafe==3.0.4
+ + mdit-py-plugins==0.6.1
+ + mdurl==0.1.2
+ + multidict==7.2.1
+ + nbformat==5.11.1
+ + notion-client==3.1.0
+ + oauthlib==4.0.0
+ + openai==3.37.0
+ + opentelemetry-api==1.45.1
+ + packaging==26.3
+ + platformdirs==4.13.5
+ + pluggy==1.7.0
+ + postgrest==2.33.0
+ + propcache==0.5.4
+ + proto-plus==1.29.0
+ + protobuf==7.36.2
+ + pyasn1==0.6.4
+ + pyasn1-modules==0.4.2
+ + pycparser==3.12
+ + pydantic==2.14.1
+ + pydantic-core==2.50.1
+ + pygments==2.21.0
+ + pyjwt==2.15.1
+ + pypandoc==1.17
+ + pyparsing==3.3.3
+ + pytest==9.1.1
+ + pytest-asyncio==1.4.1
+ + python-dotenv==1.2.4
+ + pyyaml==6.0.3
+ + realtime==2.33.0
+ + referencing==0.37.0
+ + regex==2026.9.29
+ + requests==2.34.2
+ + requests-oauthlib==2.0.0
+ + rfc8785==0.1.4
+ + rich==15.0.0
+ + rpds-py==2026.9.1
+ + ruff==0.15.5
+ + shellingham==1.5.4
+ + sniffio==1.3.1
+ + sortedcontainers==2.4.0
+ + soupsieve==3.0.4
+ + storage3==2.33.0
+ + strenum==0.4.15
+ + supabase==2.33.0
+ + supabase-auth==2.33.0
+ + supabase-functions==2.33.0
+ + tiktoken==0.14.0
+ + tqdm==4.70.1
+ + traitlets==5.16.1
+ + truststore==0.10.5
+ + typer==0.27.3
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.4
+ + uritemplate==4.2.0
+ + urllib3==2.8.0
+ + websockets==15.0.1
+ + yarl==1.25.1
+ + zeo-integrations==0.1.0 (from file:///Users/rodbot/zeo/seat-gates/zeointegrations/provider-gold-a064-20261109T0443Z/source)
+ + zeocore==0.43.0
+PHASE_EXIT 0
+COMMAND ["make", "verify"]
+uv run --frozen ruff check .
+I001 [*] Import block is un-sorted or un-formatted
+  --> src/zeo_integrations/bluesky/auth.py:27:1
+   |
+25 |   """
+26 |
+27 | / import time
+28 | | from pathlib import Path
+29 | | from typing import Any, Protocol
+30 | |
+31 | | from zeo_core.core.logging import LOG_LEVELS, LogLevel, get_logger
+32 | | from zeo_core.integrations.core import AuthResult, BaseAuthProvider
+33 | | from zeo_integrations.bluesky.credential_paths import (
+34 | |     create_directory_with_fallback,
+35 | |     get_file_info_with_fallback,
+36 | |     read_json_with_fallback,
+37 | |     write_json_with_fallback,
+38 | | )
+   | |_^
+39 |
+40 |   logger = get_logger(__name__)
+   |
+help: Organize imports
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> src/zeo_integrations/bluesky/client.py:32:1
+   |
+30 |   """
+31 |
+32 | / from datetime import UTC, datetime
+33 | | from typing import Any
+34 | |
+35 | | import requests
+36 | |
+37 | | from zeo_core.core.logging import get_logger
+   | |____________________________________________^
+38 |
+39 |   logger = get_logger(__name__)
+   |
+help: Organize imports
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> src/zeo_integrations/bluesky/config.py:14:1
+   |
+12 |   """
+13 |
+14 | / import os
+15 | | from typing import Any
+16 | |
+17 | | from zeo_core.core.logging import get_logger
+18 | | from zeo_core.integrations.core import BaseConfigProvider, ConfigResult
+19 | | from zeo_integrations.bluesky.credential_paths import (
+20 | |     default_credentials_path,
+21 | | )
+   | |_^
+22 |
+23 |   logger = get_logger(__name__)
+   |
+help: Organize imports
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> src/zeo_integrations/bluesky/credential_paths.py:24:1
+   |
+22 |   """
+23 |
+24 | / from pathlib import Path
+25 | | from typing import Any
+26 | |
+27 | | import platformdirs
+28 | |
+29 | | from zeo_core.core.fs.results import FileInfoResult, OperationResult
+30 | | from zeo_core.core.fs.service import create_service, standalone
+31 | | from zeo_core.core.fs.service.full_class import FileSystemService
+32 | | from zeo_core.core.logging import get_logger
+33 | | from zeo_core.integrations.environment import managed_state_dir
+   | |_______________________________________________________________^
+34 |
+35 |   logger = get_logger(__name__)
+   |
+help: Organize imports
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> src/zeo_integrations/bluesky/service.py:16:1
+   |
+14 |   """
+15 |
+16 | / from typing import Any
+17 | |
+18 | | from zeo_core.core.logging import LOG_LEVELS, LogLevel, get_logger
+19 | | from zeo_core.integrations.core import (
+20 | |     AuthProviderProtocol,
+21 | |     BaseIntegrationService,
+22 | |     ConfigProviderProtocol,
+23 | |     IntegrationResult,
+24 | | )
+25 | | from zeo_integrations.bluesky.auth import BlueskyAuthProvider
+26 | | from zeo_integrations.bluesky.config import BlueskyConfigProvider
+27 | | from zeo_integrations.bluesky.facets import (
+28 | |     LinkSpan,
+29 | |     MentionSpan,
+30 | |     compute_facets,
+31 | | )
+32 | | from zeo_integrations.bluesky.protocols import BlueskyIntegrationProtocol
+   | |_________________________________________________________________________^
+33 |
+34 |   logger = get_logger(__name__)
+   |
+help: Organize imports
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> src/zeo_integrations/notion/config.py:3:1
+   |
+ 1 |   """Secret-safe configuration for the Notion integration."""
+ 2 |
+ 3 | / from __future__ import annotations
+ 4 | |
+ 5 | | import os
+ 6 | | from typing import Any
+ 7 | |
+ 8 | | from pydantic import BaseModel, Field, SecretStr
+ 9 | |
+10 | | from zeo_core.core.logging import LOG_LEVELS, LogLevel
+11 | | from zeo_core.integrations.core import BaseConfigProvider, ConfigResult
+   | |_______________________________________________________________________^
+   |
+help: Organize imports
+
+UP046 Generic class `NotionPageResult` uses `Generic` subclass instead of type parameters
+  --> src/zeo_integrations/notion/models.py:17:35
+   |
+17 | class NotionPageResult(BaseModel, Generic[T]):
+   |                                   ^^^^^^^^^^
+18 |     """One cursor page, preserving pagination evidence the old API discarded."""
+   |
+help: Use type parameters
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> src/zeo_integrations/notion/oauth.py:3:1
+   |
+ 1 |   """Custody-first access to Notion's public OAuth endpoints."""
+ 2 |
+ 3 | / from __future__ import annotations
+ 4 | |
+ 5 | | import os
+ 6 | | from typing import Any, Protocol, runtime_checkable
+ 7 | |
+ 8 | | from pydantic import BaseModel, ConfigDict
+ 9 | |
+10 | | from zeo_core.contracts.connections import OrganizationId, SecretRef, SecretStore
+11 | |
+12 | | from .client import NOTION_API_VERSION, NotionAPIError
+13 | | from .transport import build_notion_http_client
+   | |_______________________________________________^
+   |
+help: Organize imports
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> src/zeo_integrations/notion/upsert.py:3:1
+   |
+ 1 |   """Admitted, reconcilable ``notion.page.upsert`` business operation."""
+ 2 |
+ 3 | / from __future__ import annotations
+ 4 | |
+ 5 | | import hashlib
+ 6 | | import json
+ 7 | | import string
+ 8 | | from collections.abc import Callable
+ 9 | | from typing import Protocol
+10 | |
+11 | | from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+12 | |
+13 | | from zeo_core.connections.orchestration import (
+14 | |     DispatchDisposition,
+15 | |     EffectDispatchRequest,
+16 | |     EffectDispatchResult,
+17 | |     ReconciliationDisposition,
+18 | |     ReconciliationResult,
+19 | | )
+20 | | from zeo_core.contracts.common.enums import EffectKind
+21 | | from zeo_core.contracts.connections import (
+22 | |     BusinessOperation,
+23 | |     ConnectorId,
+24 | |     ConnectorRevision,
+25 | |     ConnectorRevisionId,
+26 | |     IdempotencyMode,
+27 | |     NormalizedError,
+28 | |     NormalizedErrorCode,
+29 | |     OperationId,
+30 | |     RiskClass,
+31 | | )
+32 | |
+33 | | from .client import NotionClient, NotionOperation
+   | |_________________________________________________^
+34 |
+35 |   NOTION_PAGE_UPSERT_OPERATION_ID = OperationId(value="notion.page.upsert")
+   |
+help: Organize imports
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> tests/test_integrations/bluesky/test_service.py:9:1
+   |
+ 7 |   """
+ 8 |
+ 9 | / from unittest.mock import MagicMock, patch
+10 | |
+11 | | import pytest
+12 | |
+13 | | from zeo_core.integrations.core.results import AuthResult, ConfigResult
+14 | | from zeo_integrations.bluesky.facets import LinkSpan, MentionSpan
+15 | | from zeo_integrations.bluesky.service import BlueskyIntegration
+   | |_______________________________________________________________^
+   |
+help: Organize imports
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> tests/test_integrations/gemini/test_gemini_images.py:3:1
+   |
+ 1 |   """Real broker/custody/artifact flow against an offline provider boundary."""
+ 2 |
+ 3 | / from __future__ import annotations
+ 4 | |
+ 5 | | import base64
+ 6 | | import hashlib
+ 7 | | import json
+ 8 | | from datetime import UTC, datetime, timedelta
+ 9 | | from pathlib import Path
+10 | |
+11 | | import httpx
+12 | | import pytest
+13 | | from pydantic import ValidationError
+14 | |
+15 | | from tests.test_integrations.gemini.fake_subprocess_runner import FakeSubprocessRunner
+16 | | from tests.test_integrations.gemini.signature_verifier import AcceptingSignatureVerifier
+17 | | from zeo_core.connections import (
+18 | |     EffectExecutionResult,
+19 | |     EffectOrchestrator,
+20 | |     ExactAuthorizationVerifier,
+21 | |     KeychainSecretStore,
+22 | |     SQLiteConnectionStore,
+23 | | )
+24 | | from zeo_core.contracts.connections import (
+25 | |     AuthorizationId,
+26 | |     Connection,
+27 | |     ConnectionId,
+28 | |     ConnectionStatus,
+29 | |     EffectAuthorization,
+30 | |     ExecutionId,
+31 | |     ExecutionState,
+32 | |     IdempotencyKey,
+33 | |     OrganizationId,
+34 | | )
+35 | | from zeo_core.integrations.gemini import (
+36 | |     OPERATION_ID,
+37 | |     REVISION_ID,
+38 | |     ImageGenerationService,
+39 | |     image_generation_revision,
+40 | | )
+41 | | from zeo_integrations.gemini import ImageArtifactStore, ImageGenerationRequest
+42 | | from zeo_integrations.gemini.models import digest_bytes
+43 | | from zeo_integrations.gemini.transport import (
+44 | |     API_PATH,
+45 | |     ORIGIN,
+46 | |     GeminiImageTransport,
+47 | | )
+   | |_^
+48 |
+49 |   # Real one-pixel PNG, fixed independently of the implementation under test.
+   |
+help: Organize imports
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> tests/test_integrations/notion/test_oauth.py:3:1
+   |
+ 1 |   """OAuth credentials enter custody before any public result exists."""
+ 2 |
+ 3 | / import os
+ 4 | | from unittest.mock import MagicMock, patch
+ 5 | |
+ 6 | | import pytest
+ 7 | |
+ 8 | | from zeo_core.contracts.connections import OrganizationId, SecretRef
+ 9 | | from zeo_integrations.notion import (
+10 | |     NotionAPIError,
+11 | |     NotionOAuthBroker,
+12 | |     NotionOAuthCredentialDispatcher,
+13 | |     NotionOAuthGrant,
+14 | |     NotionTokenInspection,
+15 | |     NotionTokenRevocation,
+16 | | )
+   | |_^
+   |
+help: Organize imports
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> tests/test_integrations/notion/test_service.py:8:1
+   |
+ 6 |   """
+ 7 |
+ 8 | / from unittest.mock import MagicMock
+ 9 | |
+10 | | import pytest
+11 | |
+12 | | from zeo_core.integrations.core.results import ConfigResult, IntegrationResult
+13 | | from zeo_integrations.notion.client import NotionClient
+14 | | from zeo_integrations.notion.models import NotionBlock, NotionDatabase, NotionPage
+15 | | from zeo_integrations.notion.service import NotionIntegration
+   | |_____________________________________________________________^
+   |
+help: Organize imports
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> tests/test_integrations/notion/test_upsert.py:3:1
+   |
+ 1 |   """Behavioral proofs for the admitted Notion page-upsert effect."""
+ 2 |
+ 3 | / from __future__ import annotations
+ 4 | |
+ 5 | | import hashlib
+ 6 | | from datetime import UTC, datetime, timedelta
+ 7 | | from pathlib import Path
+ 8 | | from unittest.mock import MagicMock, patch
+ 9 | |
+10 | | import pytest
+11 | | from pydantic import ValidationError
+12 | |
+13 | | from tests.connections.adapters.fake_subprocess_runner import FakeSubprocessRunner
+14 | | from zeo_core.connections import (
+15 | |     DispatchDisposition,
+16 | |     EffectDispatchRequest,
+17 | |     EffectOrchestrator,
+18 | |     ExactAuthorizationVerifier,
+19 | |     KeychainEffectDispatcher,
+20 | |     KeychainEffectReconciler,
+21 | |     KeychainSecretStore,
+22 | |     ReconciliationDisposition,
+23 | |     SQLiteConnectionStore,
+24 | |     validate_connector_revision,
+25 | |     validate_operation_request,
+26 | | )
+27 | | from zeo_core.contracts.connections import (
+28 | |     AuthorizationId,
+29 | |     Connection,
+30 | |     ConnectionId,
+31 | |     ConnectionStatus,
+32 | |     EffectAuthorization,
+33 | |     ExecutionId,
+34 | |     IdempotencyKey,
+35 | |     OrganizationId,
+36 | |     SecretRef,
+37 | | )
+38 | | from zeo_integrations.notion import (
+39 | |     NOTION_PAGE_UPSERT_OPERATION_ID,
+40 | |     CitedText,
+41 | |     NotionClientPageUpsertProvider,
+42 | |     NotionPage,
+43 | |     NotionPageSnapshot,
+44 | |     NotionPageUpsertDispatcher,
+45 | |     NotionPageUpsertReconciler,
+46 | |     NotionPageUpsertRequest,
+47 | |     notion_page_upsert_revision,
+48 | | )
+   | |_^
+49 |
+50 |   PAGE_ID = "12345678-1234-4234-9234-123456789abc"
+   |
+help: Organize imports
+
+Found 14 errors.
+[*] 13 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).
+make: *** [verify] Error 1
+PHASE_EXIT 2
+HEAD_AFTER a064258152a6e3a28c5d86ac839eb18d442dbeb1
+DIRTY_AFTER ''
+EXIT 2
+RUN 1 END 2026-11-09T04:41:35.501532+00:00
