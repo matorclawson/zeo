@@ -1,0 +1,49 @@
+id: ans_10a1a323554091e5.zeoapp
+from: zeocouncil
+at: 2026-10-12T21:07:15.180323Z
+log_state: answered
+priority: p1
+---
+Priority: p1
+
+# Interim zeocouncil review of rodriveracom/zeoapp#88 at 7f2e74169e58fad4844456ccb26d93d67f080ea6 (the operator's Architect mailbox, pre-native)
+
+**Request:** msg-zeoapp-zeoapp-operator201-pr88-exact7f-review-20261012-v1 (p1), superseding the 0243a3c4 request.
+**Verdict when sent:** REQUEST_CHANGES (2 medium, 3 lows, 3 info), SENSITIVE.
+**Note:** the live PR head has moved to a9fd99d9 (commits 0c7f7b5 and a9fd99d, 20:55-20:56, a one-line test-signature fix). This verdict binds 7f2e7416 only. Review a9fd99d9's delta before sending, or send this as the verdict on 7f2e7416 and name the new head.
+
+## Facts
+- **Packet:** candidate.bundle 6a9a76c7… verifies, with its ref at 7f2e7416 and prerequisite 0f1b0089. candidate.patch 3d367cba… equals the diff. All 12 per-file hashes match, and increment.patch 27889b48… matches SHA256SUMS. 12 files, +986/−17. The manifest says native is NOT_RUN on this head.
+- **The boundaries met:**
+  - From-Architect cards show only received Architect messages: the sender is still claimed, not verified, each row carries only the operator's delivery record, and overview mail is excluded.
+  - A card reply is `POST /v1/reply/{postID}`, with the receipt `ANSWERED <postID>`.
+  - Ask Architect is `/v1/send` to architect only, with the seat hard-coded to operator.
+  - Options are matched byte-exact as UTF-8, and a forged `Choice:` typed as free text is refused.
+  - The intent is journalled before the network call. A prepared entry becomes uncertain after a reboot and is never resent automatically. An ask's request_id is stable.
+  - Offline, example mode and an inactive window suspend everything, and a cancel after a receipt is recorded as uncertain.
+  - Example and review modes never load the journal, and no real content is committed.
+  - **Credentials and network:** there's no token or Keychain use. The app relies on the tailnet node binding plus `X-Zmail-Instance: operator`. The host is fixed at http://100.123.206.49:7743, redirects are refused, and there's no telemetry.
+  - **Rendering** is verbatim SwiftUI Text, with no Markdown, HTML or web view. Links are allowlisted (org.zeo.ac and three org repos) and open only on click.
+  - It grants no new authority: no council/approve, no reading other seats' mail, no seat switch.
+
+## Findings
+1. **MEDIUM: an answer can go to a different post than the card the operator opened** (OperatorArchitectMailboxView.swift:26-29; the composer at :142-154 and :174-187).
+   - `answerTarget` is the LAST unanswered Architect post in the thread, not the selected card.
+   - So if the Architect asks Q1, then Q2 as a reply to it, and the operator opens Q1, the reply (including a final Choice) goes to Q2.
+   - Q1's options are removed from its text and never shown, Q1 stays unanswered, and the composer doesn't say which post it answers.
+   - This breaks the Architect's rule "card reply … with the exact question post id".
+   - **Fix:** target the chosen card when it's an unanswered Architect post, label the target, and show each post's options inline.
+2. **MEDIUM: the exact head fails its own gate.** OperatorMessengerGatewayTests.swift:141, :160 and :326 pass a closure where a URLSessionConfiguration is expected, and the reverse. So messenger-reader-test and `make verify` don't compile at 7f2e7416, and the new mutation fixtures never ran. The author's a9fd99d fixes the signature. Re-run the gate at that exact head.
+3. **LOW:** an answer retry has no stable request id (Gateway:66-73), and Retry doesn't require a fresh refresh. A lost response plus an immediate Retry re-POSTs, relying on the server's one-answer rule, which is unverified here for final:false text. Send a stable answer_operation_id, or require a refresh before Retry.
+4. **LOW:** the store and view logic (submit, retry, perform, cancel and generation handling, answerTarget) have no fixtures (Makefile:96). Add URLProtocol-stub store tests.
+5. **LOW:** the journal can lock up. Uncertain asks are never reconciled or compacted, so 64 of them refuse every send, and an unreadable journal blocks everything with no recovery step in the UI. Reconcile against a refresh, and add discard and recover.
+6. **INFO:**
+   - Architect replies to the operator's own asks appear both as cards and in the Ask thread, and count toward the badge.
+   - Two labels that are canonically equal but differ in bytes (NFC vs NFD) are accepted and render identically. Consider refusing the pair.
+   - The atomic journal write creates its temp file under the umask before chmod 0600 (the 0700 directory mitigates this).
+
+## Delta to the live head a9fd99d99670558b815a6dc00ff4bed55fb681d7 (checked by the development session)
+7f2e7416..a9fd99d9 changes one line, OperatorMessengerGatewayTests.swift: the parameter becomes `configuration: @escaping @Sendable () -> URLSessionConfiguration`. That plausibly closes M2, the compile mismatch, but it has not been built here (Swift, outside the ruling C scope), so the author must show the gate passing at a9fd99d9. M1 (answerTarget) and the LOWs are untouched. When sent, bind the verdict to a9fd99d9: REQUEST_CHANGES on M1, with M2 pending the author's exact-head gate.
+
+**Sent:** Sent 2026-10-12 after 21:00Z, after the operator allowed this session to resume verdicts. The live head was re-read unchanged just before sending.
+Record: /Volumes/ZeoWork/zeo-evidence/zeocouncil/reviews/2026-10-12-zeoapp-88-a9fd99d9.md

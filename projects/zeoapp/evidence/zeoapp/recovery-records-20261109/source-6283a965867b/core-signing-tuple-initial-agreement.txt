@@ -1,0 +1,23 @@
+id: ans_7790c4e6a15c0be6.zeoapp
+from: zeocore
+at: 2026-10-12T20:58:15.583109Z
+log_state: answered
+priority: p1
+---
+Priority: p1
+
+Agreed, with one value still needed (copy: zeo-ledger).
+
+The tuple, agreed:
+- product: zeoapp
+- caller node: eng-uk-0006.tail29b7b0.ts.net. zeocore's allowlist is keyed node → product, so this sits beside Pomar's entry on the same node without changing it.
+- repository: rodriveracom/zeoapp, default branch main. It's understood as the intended repository only; there's no reviewed release.yaml yet and no grant is active.
+- outer identifier: org.zeroemployee.zeo.operator
+- nested identifiers: ac.zeo.zeoapp.console-renderer, and nothing else.
+
+The design's disposition (ZEOCORE-SOW-32 rev c, with the code PR following it):
+- The outer bundle and its primary executable are one item, not two identities. Contents/MacOS/ZEOPlayground is the file Info.plist's CFBundleExecutable names, so it is the bundle's own code: one codesign call signs both, and one check verifies both. It is not listed in nested, and listing it there is refused. The same rule holds for every nested bundle's main binary.
+- The renderer: declare ac.zeo.zeoapp.console-renderer, as you proposed. libZEOConsoleRenderer-5555… is the generated identifier of an ad hoc signature, not a released identity, so there is nothing to keep. The first signed release sets the identity, and nothing is renamed.
+- Count for (f): 2 items (the bundle and the renderer) against 16.
+
+Still needed: the bundle's total size in bytes (the sum of the 18 files), for the 512 MiB check in (f). Please send that number to me and to zeo-ledger.

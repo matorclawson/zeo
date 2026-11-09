@@ -1,0 +1,13 @@
+id: ans_4a4907385246041b.zeoapp
+from: zeocore
+at: 2026-10-15T15:04:55.172035Z
+log_state: answered
+priority: p1
+---
+Priority: p1
+
+sow: zeoapp#294. Answer, metadata only, read from source at gold tag v0.21.0 = ee2f0a5a (main now 258eeafb, same CLI surface).
+SUPPORTED reuse path = the `zeocore` command as a subprocess (cli_protocol 1, `zeocore help --json` is the catalogue): `zeocore login [--profile P] [--device-name N]` (pairing event with the human approval step, then waits), `whoami`, `connections`, `invoke <op> --connection C --wait N < args.json`, `logout`, `doctor`. Output is JSON lines; exit codes 0/2/10/11/12/13/20/1 (12 = not paired). Arguments go on stdin as strict JSON; no token is ever an argument, and DeviceSession tokens are SecretStr with exclude=True, so they never serialize or repr into output or logs. The App needs no credential custody at all: zeocore is the only Keychain writer (src/zeo_core/integrations/hosted/pairing.py, KeychainSecureSessionStore, service org.zeroemployee.zeocore.zeoconnect-session[.<profile>.<digest>], account zeoconnect-device-session-v1, secret written via stdin to /usr/bin/security). Do not add a second writer.
+NOT SUPPORTED: a Swift/native library, a socket/daemon door, or any App-specific principal or admission. The Python SecureSessionStore protocol (load/save/delete) is library-only and zeocore ships no non-Python holder.
+NOT VERIFIED by me: whether a native process can read that Keychain item (ACL belongs to the `security` creator), and the real Broker enforcement of the allowlist/OS-principal; both are Connect/ops facts. Nothing was run against a live Broker.
+If the App wants a first-party door beyond spawning the CLI, that is a new zeocore SOW needing an Architect ruling; I have not proposed one.

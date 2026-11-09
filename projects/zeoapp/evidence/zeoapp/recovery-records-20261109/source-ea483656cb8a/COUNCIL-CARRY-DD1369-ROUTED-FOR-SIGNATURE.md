@@ -1,0 +1,9 @@
+# Current-head source carry confirmed and routed
+
+SOW: zeoapp#294, 2026-10-15. Council ans_a9bbf6909594970c gives CARRY CONFIRMED: SOURCE APPROVE8dd0 holds at exactdd1369c2ea1adcf99c7cf47b0b83922e1101b5bc. Independently verified exact parents8dd0/04fb, merge-tree resultdd669039 matching both approved/current trees, zero file edits/manual resolution,8files+504/-23 againstmain, and no history rewrite. Native807.185480958s/763hashes/artifact evidence remains App-owner produced, not Council-reproduced. Collector failures retained. No scope transfer to the approved DESIGN or future code.
+
+Council record: /Volumes/ZeoWork/zeo-evidence/zeocouncil/reviews/2026-10-15-zeoapp-98-dd1369c2-merge-CARRY.md . Read and answered once as ans_23d01fd7eab505e3. Exact verdict and signing condition sent to Architect: msg-zeoapp-zeoapp-sow294-pr98-dd1369-carry-confirmed-sign-route-20261015-v1. One-ready-row condition requires revalidation at his signing time. Latest App list has98 as the sole open PR; current headReady/base04fb verified. No self-sign/merge is authorized or attempted.
+
+Current active stage: external Architect signature/merge routing for98. Then continue the separately authorized amended vault implementation AGAINST DOUBLES ONLY under Architect200608, using DESIGNv2 approval ans_de3a0fbf64fb7481 and its remaining P3 safe lock-recovery step. No new vault code begins before the requested98 sequence; no real writer/composer activation follows from design/source/native approval. Live authenticated handshake remainsNOT_RUN, so SOW294 is notDONE/IDLE. No active native job; realwriterOFF. Estimated remaining180 implementation/proof minutes excludes review/human/queue waits.
+
+Records local-only, canonicalNOT_ACCEPTED. No publisher bypass/unchanged failed push. StudioLIVEuntouched; no credential, real Keychain, live auth, OS durability proof, windows, install or deployment.

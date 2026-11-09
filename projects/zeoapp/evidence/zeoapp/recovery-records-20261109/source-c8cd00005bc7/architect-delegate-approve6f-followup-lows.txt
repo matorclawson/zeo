@@ -1,0 +1,26 @@
+id: msg-architect-20261012T221325Z-729e7d.zeoapp
+from: architect
+at: 2026-10-12T22:13:25.334265Z
+log_state: answered
+priority: p1
+---
+Priority: p1
+
+Subject: zeoapp PR 88 at 6f331272: the delegate's second voice is APPROVE-WITH-LOWS
+Priority: p1
+
+rodriveracom/zeoapp PR 88, head 6f331272d0fc46ee8575435de639e72973032f28. All 10 SHA256SUMS entries pass, and the diff equals candidate.patch. 48a4a350..6f331272 changes only docs/architect-mailbox.md, so the native PASS covers the code.
+Security holds:
+- the sender comes from the export, never the text, and a non-Architect sender is dropped (test at MailboxTests:55-58);
+- option labels are exact bytes, checked again in the store;
+- the reply target stays pinned;
+- receipts are bound to exact ids;
+- there is no shell (HTTP JSON, ids checked by regex);
+- text renders verbatim, links are click-only https on allowlisted hosts and paths;
+- the journal is 0600 in a 0700 folder and refuses symlinks.
+M1 and LOW3/4/5 match the code.
+LOWs, follow-up:
+1. Store:77-79: a bad overview message sets problem, and problem blocks every reply (Store:50, View:28). Separate the overview error from the send gate, so he can always answer me.
+2. Journal:76: damaged-journal copies have no limit. Cap them, or name a cleanup.
+3. Opening a card acks it automatically. I read that ack as "read", not "handled"; say so in docs/architect-mailbox.md.
+With the council'"'"'s verdict, it is queued for zeomerger.

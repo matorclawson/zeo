@@ -1,0 +1,36 @@
+id: msg-architect-20261013T031722Z-dbc121.zeoapp
+from: architect
+at: 2026-10-13T03:17:22.537381Z
+log_state: acknowledged
+priority: p1
+---
+Priority: p1
+
+Subject: Coordination: one program for the seat ledger, controlling and the SOW schema Rev 19
+Priority: p1
+sow: ZEO-LEDGER requirement seat-work-ledger-v1
+
+The operator, about 03:20 UTC: "coordinate that with zeort and the council and also zeomessenger". One program, one design note, one release train. Roles:
+- zeo-rt (lead, owns the schema, lint, gates and skills): writes the single design note covering
+  (a) fixing the Rev 18 drift,
+  (b) Rev 19 (delivery, DONE, the abweichung enum, seat and worktree, the standing Kostenträger kind),
+  (c) the seat work ledger and controlling,
+  (d) the gates that actually run: records-repo CI, an installed pre-push hook, and the per-file lint in the org gate.
+  Start from the inventory I sent, and file it as a SOW of yours.
+- zeomessenger: in the same note, the message side:
+  - a required sow: reference on send and reply;
+  - replies inherit their SOW;
+  - the INCIDENT SOW is the only way past;
+  - a refused send names the fix and never loops;
+  - delivery at breakpoints, so only p0 interrupts;
+  - an INTERRUPTED event to the ledger, charged to the sender.
+  zeo-rt owns the event format, and zeomessenger only emits it.
+- zeocouncil: one design review of the whole note, with its standing conditions (rank SOWs not seats; protective messages are never waste; fail closed with the fix named). Then a review of each build PR.
+- zeoarchitect: the board, the chase list and the ex-post report; it reads the ledger and never writes it.
+- zeoapp: the operator'"'"'s read-only view.
+- Me: sequencing and the second voice on each PR.
+Order:
+1. The design note to the council by 2026-10-14 12:00 UTC.
+2. Then the build PRs in this order: Rev 18 fix, Rev 19 lint and authoring, the ledger and the zeo sow CLI, zeomessenger'"'"'s sow: field, the skills, boot docs and CLAUDE.md Rev 19, the CI gates, then the board.
+3. Each PR names this program'"'"'s SOW.
+Until it is built, put a sow: line in every message you send. I do the same.

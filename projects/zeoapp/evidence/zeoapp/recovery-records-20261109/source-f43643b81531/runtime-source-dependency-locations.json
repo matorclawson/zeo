@@ -1,0 +1,322 @@
+[
+  {
+    "path": "internal/corpus/analytics.go",
+    "sha256": "21d07f224b68f10a2fa0820165a94a518ff036c7082f1e94ec178fd8b56d9f54",
+    "dependency_locations": [
+      {
+        "line": 267,
+        "text": "rb := String(fm[\"requested_by\"])"
+      }
+    ]
+  },
+  {
+    "path": "internal/corpus/command.go",
+    "sha256": "791a9eeb85842e4885d5dc838d551cc7c1bfc50d9694902463fc7ccd992df9c5",
+    "dependency_locations": [
+      {
+        "line": 34,
+        "text": "claudeMD := \"\""
+      },
+      {
+        "line": 75,
+        "text": "case \"--root\", \"--stream\", \"--since\", \"--skill\", \"--claude-md\", \"--trunk\", \"--top\", \"--near\", \"--near-miss\", \"--live-threshold\", \"--orphan-age-days\", \"--model\", \"--count-via\", \"--api-key-env\":"
+      },
+      {
+        "line": 90,
+        "text": "case \"--claude-md\":"
+      },
+      {
+        "line": 91,
+        "text": "claudeMD = args[i]"
+      },
+      {
+        "line": 310,
+        "text": "if claudeMD != \"\" {"
+      },
+      {
+        "line": 311,
+        "text": "b, err := os.ReadFile(claudeMD)"
+      },
+      {
+        "line": 461,
+        "text": "if b, e := os.ReadFile(p); e == nil {"
+      },
+      {
+        "line": 479,
+        "text": "b, e := os.ReadFile(String(latest[\"path\"]))"
+      },
+      {
+        "line": 529,
+        "text": "old, e := os.ReadFile(target)"
+      },
+      {
+        "line": 552,
+        "text": "old, e := os.ReadFile(target)"
+      },
+      {
+        "line": 570,
+        "text": "old, e := os.ReadFile(target)"
+      },
+      {
+        "line": 684,
+        "text": "for _, pattern := range []string{\"authoring/*SKILL.md\", \"roles/BOOT-*.md\"} {"
+      },
+      {
+        "line": 693,
+        "text": "pat := regexp.MustCompile(`Teaches CLAUDE\\.md Rev\\s+(\\d+)`)"
+      },
+      {
+        "line": 695,
+        "text": "b, e := os.ReadFile(p)"
+      },
+      {
+        "line": 738,
+        "text": "fmt.Fprintf(&b, \"\\n**Open questions (%d awaiting a ruling \u00b7 %d ruled-but-maybe-unread).** An open question does NOT halt a stream \u2014 it fences ONE direction. Matching is exact (`requested_by` names the file); a ruling not named here is not c"
+      },
+      {
+        "line": 749,
+        "text": "fmt.Fprintf(&b, \"\\n**Pre-schema, ungraded (%d) \u2014 invisible to this projection, NOT absent:**\\n\", len(dark))"
+      },
+      {
+        "line": 795,
+        "text": "f, e := os.CreateTemp(filepath.Dir(path), \".zeo-corpus-*\")"
+      },
+      {
+        "line": 820,
+        "text": "current, e := os.ReadFile(path)"
+      },
+      {
+        "line": 852,
+        "text": "data, err := os.ReadFile(path)"
+      }
+    ]
+  },
+  {
+    "path": "internal/corpus/cost.go",
+    "sha256": "de5f4dacdb77605e553da59711262bfecc7f8f14b50d9297b1b7225db57651be",
+    "dependency_locations": [
+      {
+        "line": 22,
+        "text": "if parent == \"roles\" || parent == \"authoring\" || (parent == \"claude-md\" && filepath.Base(d.Path) == \"CLAUDE.md\") {"
+      }
+    ]
+  },
+  {
+    "path": "internal/corpus/frontmatter.go",
+    "sha256": "e904d1dd5fcdc21abb77f4a5f61110a215e428a2d1ccd7cba11472f7844bb417",
+    "dependency_locations": [
+      {
+        "line": 114,
+        "text": "if info, err := os.Stat(filepath.Join(p, \"claude-md\", \"CLAUDE.md\")); err == nil && !info.IsDir() {"
+      },
+      {
+        "line": 123,
+        "text": "return \"\", errors.New(\"corpus root not found: expected claude-md/CLAUDE.md\")"
+      },
+      {
+        "line": 226,
+        "text": "// Legacy schema normalization treats false and numeric zero as unstated."
+      },
+      {
+        "line": 286,
+        "text": "func schemaShaped(fm map[string]any) bool {"
+      },
+      {
+        "line": 287,
+        "text": "for _, k := range []string{\"sow\", \"n\", \"status\", \"rev\", \"schema_rev\", \"lifecycle\", \"ledger\", \"genre\", \"ruling\", \"created\", \"supersedes\"} {"
+      },
+      {
+        "line": 316,
+        "text": "func Files(root string) ([]string, error) {"
+      },
+      {
+        "line": 353,
+        "text": "raw, e := os.ReadFile(p)"
+      }
+    ]
+  },
+  {
+    "path": "internal/corpus/lint.go",
+    "sha256": "174148ed16b6ee54acfb6f5414213b0d3aac4fe9c2513ba04482683311928756",
+    "dependency_locations": [
+      {
+        "line": 59,
+        "text": "b, e := os.ReadFile(filepath.Join(canonical, \"claude-md\", \"CLAUDE.md\"))"
+      },
+      {
+        "line": 78,
+        "text": "data, err := os.ReadFile(path)"
+      },
+      {
+        "line": 100,
+        "text": "if !schemaShaped(fm) {"
+      },
+      {
+        "line": 102,
+        "text": "r.add(\"WARN\", \"preschema-block\", \"frontmatter carries no schema fields; requires migration\")"
+      },
+      {
+        "line": 240,
+        "text": "if sr := fm[\"schema_rev\"]; sr == nil {"
+      },
+      {
+        "line": 242,
+        "text": "r.add(\"WARN\", \"schema-missing\", \"schema_rev: missing\")"
+      },
+      {
+        "line": 245,
+        "text": "r.add(\"ERROR\", \"schema-nonint\", \"schema_rev: must be integer\")"
+      },
+      {
+        "line": 247,
+        "text": "r.add(\"WARN\", \"schema-nocanon\", \"canonical doctrine revision cannot be located\")"
+      },
+      {
+        "line": 250,
+        "text": "r.add(\"WARN\", \"schema-stale\", fmt.Sprintf(\"schema_rev:%d is below canonical Rev %d\", n, opts.CurrentRev))"
+      },
+      {
+        "line": 252,
+        "text": "r.add(\"ERROR\", \"schema-ahead\", \"schema_rev is ahead of canonical doctrine\")"
+      },
+      {
+        "line": 269,
+        "text": "if (fm[\"schema_rev\"] != nil || fm[\"n\"] != nil) && String(fm[\"requested_by\"]) == \"\" {"
+      },
+      {
+        "line": 270,
+        "text": "r.add(severity(opts.CommitMode), \"requested_by-missing\", \"schema-era SOW requires requested_by:\")"
+      },
+      {
+        "line": 380,
+        "text": "r.add(\"ERROR\", \"intake-schema\", \"invalid intake status: \"+st)"
+      },
+      {
+        "line": 499,
+        "text": "for _, manifest := range []string{os.Getenv(\"ZEO_GRANDFATHER_MANIFEST\"), filepath.Join(opts.Root, \"tools\", \"doctrine\", \"grandfather_manifest.toml\")} {"
+      },
+      {
+        "line": 507,
+        "text": "b, err = os.ReadFile(manifest)"
+      }
+    ]
+  },
+  {
+    "path": "internal/corpus/relations.go",
+    "sha256": "f663c0937f45a8e48e58ae19ce2ecebc8cba4157cf770da706acfa8128b8584c",
+    "dependency_locations": [
+      {
+        "line": 173,
+        "text": "rb := String(d.Frontmatter[\"requested_by\"])"
+      },
+      {
+        "line": 181,
+        "text": "r.add(\"WARN\", \"requested_by-legacy\", \"requested_by is not in a gradeable form\")"
+      },
+      {
+        "line": 191,
+        "text": "r.add(severity(opts.CommitMode), \"requested_by-ghost-stream-n\", \"requested_by names absent SOW \"+e)"
+      },
+      {
+        "line": 193,
+        "text": "r.add(severity(opts.CommitMode), \"requested_by-ambiguous-stream-n\", \"requested_by has no unique SOW revision: \"+e)"
+      },
+      {
+        "line": 199,
+        "text": "r.add(severity(opts.CommitMode), \"requested_by-ghost\", \"requested_by names absent file \"+m[1])"
+      },
+      {
+        "line": 201,
+        "text": "r.add(\"WARN\", \"requested_by-unexplained-path\", \"path requester should explain why stream#n is unavailable\")"
+      },
+      {
+        "line": 207,
+        "text": "rb := String(d.Frontmatter[\"requested_by\"])"
+      },
+      {
+        "line": 397,
+        "text": "} else if contains(tok, \"master\", \"sparring\", \"operator\", \"little-claude\", \"all-streams\") || strings.HasSuffix(tok, \"-master\") || strings.HasPrefix(tok, \"all-\") {"
+      },
+      {
+        "line": 431,
+        "text": "if n, ok := integer(fm[\"supersedes\"]); ok {"
+      }
+    ]
+  },
+  {
+    "path": "internal/corpus/render.go",
+    "sha256": "6231ead3fa6b9eb165a18d3a214f963ca8154d2deed7c5263896d651c9587bff",
+    "dependency_locations": [
+      {
+        "line": 166,
+        "text": "fmt.Fprintf(&b, \"   pre-schema   %s/%s  (%v files)\\n\", u[\"project\"], u[\"stream\"], u[\"files\"])"
+      },
+      {
+        "line": 235,
+        "text": "fmt.Fprintf(&b, \"  \u26a0 COVERAGE: %v documents \u00b7 %v readable \u00b7 %v INVISIBLE (pre-schema \u2014 migration pending, not counted below)\\n\", coverage[\"documents\"], coverage[\"readable\"], coverage[\"invisible\"])"
+      },
+      {
+        "line": 313,
+        "text": "fmt.Fprintf(&b, \"\\n  YOUR NEXT   n: %v   supersedes: %v\\n\", v[\"next_n\"], x[\"n\"])"
+      },
+      {
+        "line": 626,
+        "text": "if raw, err := os.ReadFile(String(cost[\"path\"])); err == nil {"
+      },
+      {
+        "line": 645,
+        "text": "func streamPreschema(e StreamEntry, docs []Document) bool {"
+      },
+      {
+        "line": 674,
+        "text": "if streamPreschema(e, docs) {"
+      },
+      {
+        "line": 675,
+        "text": "note = \"pre-schema (matched by dirname, no `sow:` field on disk)\""
+      },
+      {
+        "line": 690,
+        "text": "if streamPreschema(e, docs) {"
+      },
+      {
+        "line": 695,
+        "text": "out := fmt.Sprintf(\"stream-index.md written: %s\\n  %s\\n  %d stream id(s) \u00b7 %d ambiguous (recorded, not resolved) \u00b7 %d pre-schema (matched by dirname)\\n\", target, FormatRefDisclosure(ref), len(entries), len(ambiguous), pre)"
+      },
+      {
+        "line": 769,
+        "text": "if f.Code == \"preschema-block\" {"
+      },
+      {
+        "line": 770,
+        "text": "cause = \"pre-schema block\""
+      },
+      {
+        "line": 774,
+        "text": "if cause == \"genre not graded\" || cause == \"pre-schema block\" {"
+      },
+      {
+        "line": 823,
+        "text": "for _, cause := range []string{\"no frontmatter\", \"pre-schema block\", \"deliberate\", \"genre not graded\"} {"
+      }
+    ]
+  },
+  {
+    "path": "internal/corpus/views.go",
+    "sha256": "a6cfb01bb5e78e745576daecb72bfd90d8a5362d8864fb7791a8ad72c2f4311c",
+    "dependency_locations": [
+      {
+        "line": 268,
+        "text": "rb := String(r.Frontmatter[\"requested_by\"])"
+      },
+      {
+        "line": 380,
+        "text": "if schemaShaped(d.Frontmatter) {"
+      },
+      {
+        "line": 394,
+        "text": "if filepath.Base(filepath.Dir(d.Path)) == \"sow\" && !schemaShaped(d.Frontmatter) {"
+      }
+    ]
+  }
+]

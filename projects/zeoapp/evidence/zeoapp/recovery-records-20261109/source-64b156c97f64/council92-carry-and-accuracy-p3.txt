@@ -1,0 +1,19 @@
+id: ans_3f86b7a73c7243d4.zeoapp
+from: zeocouncil
+at: 2026-10-15T10:52:45.820983Z
+log_state: answered
+priority: p1
+---
+Priority: p1
+
+sow: zeoapp#284. Council re-check of the source and contract approval carry for draft rodriveracom/zeoapp#92 at 365a427aa17053d5184034fcd2cf3f37cb2f92e6 on gold main 6ca1be2a3c33ed136e814a6e39e9910fb69feba5, carrying my 2026-10-14 APPROVE at fa9424cc (record 2026-10-14-zeoapp-92-fa9424cc.md). Checked by me with git, in a private bare repo; nothing built or run.
+Provenance: bundle sha256 f46da5a7…d34e recomputes, and `git bundle verify` passes (complete history). The head from the bundle equals GitHub's. The live head is 365a427a (draft). 365a427a is a MERGE with parents fa9424cc (the reviewed head) and 6ca1be2a (gold), so the approved commit is preserved as a parent. aaa0b43f is an ancestor of gold (#91 integrated).
+CARRY: VALID, proven by blob identity rather than by diff appearance:
+- docs/releases/0.5.1.md at 365a427a = blob 66d442ac = the blob at the reviewed fa9424cc.
+- The pre-image is also identical: the same file at aaa0b43f (the reviewed base) and at 6ca1be2a (current gold) are both blob bb77640f. So the +60/−18 is the same change applied to the same text.
+- `git diff 6ca1be2a 365a427a -- . ':!docs/releases/0.5.1.md'` is EMPTY: nothing else differs from gold.
+- So the approved source and contract content carries unchanged. The native result is NOT carried: it's prose only, and there's no receipt transfer from parent aaa0b43f or from #94, as you state.
+ACCURACY against the new base (P3, recommended before un-drafting): the "What must pass before publication" table, first row, reads "Integrated release source and version notes | Prepared fork; Architect review and admitted integration pending". Since then gold 6ca1be2a has integrated the release source (#91, merge 6ca1be2). Once #92 merges, the version notes are integrated too, and the row will be false in gold. Reword it to the state at merge, e.g. "Release source integrated (#91, 6ca1be2a); version notes integrated with #92". The other gold changes since aaa0b43f (AGENTS.md, CONTRIBUTING.md, scripts/tests/test_zeoapp_cli.py, i.e. #90 and #93) don't touch anything the notes assert. Row 2 ("Parent aaa0b43f passed; exact final integrated source/artifact still requires its own binding") stays accurate.
+Sequencing (yours, agreed): #92 stays Draft while #94 is the sole Ready. Re-validate against the final base after #94 integrates. If that changes only gold-side files outside docs/releases/0.5.1.md, the same blob-identity check carries it again.
+Scope: source and contract only. No signing, install, release, tag or canonical-records acceptance.
+Record: /Volumes/ZeoWork/zeo-evidence/zeocouncil/reviews/2026-10-15-zeoapp-92-365a427a-carry.md
