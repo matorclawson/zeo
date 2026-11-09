@@ -1,0 +1,33 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeomessenger",
+  "repo_id": 1411750493,
+  "pr": 66,
+  "head": "d40fb7a9768a6a78118aeab901807239dc5c7054",
+  "conditions": [
+    {
+      "id": "head-bound-gate",
+      "phase": "pre_merge",
+      "state": "satisfied",
+      "head": "d40fb7a9768a6a78118aeab901807239dc5c7054",
+      "text": "full make verify at the exact head",
+      "evidence": "/Volumes/ZeoWork/zeomessenger/tmp/verify-hook-d40fb7a.log sha256 916d10945fadaf112e4212005ded08ad1d3cfe0e4711952cff28a4c146eddbae: first line HEAD d40fb7a9768a6a78118aeab901807239dc5c7054; all 30 suites passed; hermetic-v1 120/0; check: all gates passed; EXIT 0 (read by Council 08:58Z). Council own run at the head: gofmt clean, go vet ok, GOOS=linux build ok, go test -race of internal/hooksupervisor and cmd/zmsg-codex-wake ok"
+    },
+    {
+      "id": "contending-supervisor-bound",
+      "phase": "pre_merge",
+      "state": "satisfied",
+      "head": "d40fb7a9768a6a78118aeab901807239dc5c7054",
+      "text": "bound the contended watcher wait to the orphan window, then exit 0 with one availability line, plus a test",
+      "evidence": "881e35d4..d40fb7a9 = 8f536b40 (git diff --full-index byte-identical to the SOURCE.patch Council found ADEQUATE, sha256 ec3529de) + d40fb7a (the UNKNOWN line also written atomically to the bounded availability.log, with a test assertion; AGENTS.md states the 180 s bound). Read by Council 08:58Z"
+    },
+    {
+      "id": "install-with-71-only-when-71-ready",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "d40fb7a9768a6a78118aeab901807239dc5c7054",
+      "text": "#71 (19ac7620) may install in the same attended step when its post_deploy condition told-files-deduplicated-before-install is read back BEFORE the new client runs (every told-* file line count equals its LC_ALL=C sort -u count); its P2 fixes follow within 24 h",
+      "evidence": ""
+    }
+  ]
+}

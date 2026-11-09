@@ -1,0 +1,58 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 181,
+  "head": "c480e1cd2ea786b8fc879936c17102d8d8ba0a88",
+  "supersedes": "2026-10-20-zeoconnect-181-bd9ea2d0-conditions-v1.json (head moved; the bd9ea2d0 verdict is void)",
+  "conditions": [
+    {
+      "id": "gate-receipt",
+      "phase": "pre_merge",
+      "state": "satisfied",
+      "head": "c480e1cd2ea786b8fc879936c17102d8d8ba0a88",
+      "text": "make verify exit 0 at this head",
+      "evidence": "author log /Volumes/ZeoWork/zeoconnect/verify-hubspot-181-c480e1cd2ea786b8fc879936c17102d8d8ba0a88.log names the head first and last; 2626 passed, 546 skipped (every Postgres test skipped); Council static review, no python run"
+    },
+    {
+      "id": "consent-text-true",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "c480e1cd2ea786b8fc879936c17102d8d8ba0a88",
+      "text": "PARTLY MET (Python and the template paragraph fixed; the SQL copy is not). C-1: Python OWNER_ALLOWABLE and the applications.html paragraph are fixed. NOT fixed: the SQL copy supabase/migrations/20261016090000_application_operations.sql:99 still says every HubSpot draft is shown for approval first. Production is PostgreSQL (web_applications.py:308 dialect branch), so each item on the owner page (applications.html:99) still shows the old promise and contradicts the new paragraph above it. tests/test_application_operations_postgres.py:169 (parity) WILL FAIL at the first Postgres run. Needs a new migration replacing public.owner_allowable_operations() with the new HubSpot text; fold it into this PR first if the deploy runs the Postgres suite",
+      "required_evidence": "a new migration plus the parity test passing at a Postgres venue"
+    },
+    {
+      "id": "contract-amended",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "c480e1cd2ea786b8fc879936c17102d8d8ba0a88",
+      "text": "C-2 carried: frozen broker contract 1.4.2 lines 361-363 amended or the exception pinned; AGENTS.md:11 and README.md:60 corrected",
+      "required_evidence": "a follow-up PR"
+    },
+    {
+      "id": "refused-key-label",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "c480e1cd2ea786b8fc879936c17102d8d8ba0a88",
+      "text": "C-3 carried: a HubSpot draft REFUSED under the old approval flow can be created on a retry with the same key (a draft, never sent); for_key refuses a REFUSED key in the free branch with a test, or the operator records acceptance; a stated label until then",
+      "required_evidence": "a follow-up PR or a recorded acceptance"
+    },
+    {
+      "id": "rate-limit-flag",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "c480e1cd2ea786b8fc879936c17102d8d8ba0a88",
+      "text": "carried: no invoke rate limit now that the per-draft click is gone; a per-connection cap, or the operator accepts",
+      "required_evidence": "a follow-up or a recorded acceptance"
+    },
+    {
+      "id": "pin-bump-reply-to",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "c480e1cd2ea786b8fc879936c17102d8d8ba0a88",
+      "text": "C-4 new: DraftEmail.to_api (app/connectors/newsletter.py) rebuilds the whole body from zeocore 0.12.0, which has no reply_to and forbids extras, so today nothing is dropped. When zeoconnect bumps zeocore past 54b29e8d (reply_to, customReplyTo), this override would silently drop customReplyTo. At that bump, delete DraftEmail/DraftContent and use zeocore EmailDraft (optional since zeocore #157), or add a reply_to test",
+      "required_evidence": "the pin-bump PR"
+    }
+  ]
+}

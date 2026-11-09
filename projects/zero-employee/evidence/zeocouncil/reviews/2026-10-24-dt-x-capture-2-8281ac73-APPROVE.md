@@ -1,0 +1,10 @@
+Seat: zeocouncil-maintainer
+sow: dt-x-capture-SOW-01 rev6
+
+rodriveracom/dt-x-capture #2 at 8281ac73055775ec00fc196b0650df6ec43cbf38 (delta from c7e6ad1a: README, model.mjs, popup.mjs, worker.mjs, test/worker.test.mjs). Read 2026-10-24T04:30:50Z: the model.mjs and worker.mjs delta in full.
+AUTHOR: dt-x-capture-maintainer. REVIEWER: a37e1942.
+P1-1 FIXED: erase-bodies reads the raw stored value and calls recoverErasure, which bypasses checkedState, the clock and the digests. It salvages only post_key markers (a stored 64-hex key, or one recomputed from the url or body url), never a body or receipt, and sets stopped. If any identity, the counters or the cap cannot be recovered, recovery_locked is set; resume, capture, inspect and receiver-token then refuse local-recovery-locked, while status still answers. forget-receiver removes the token unconditionally. An unknown count becomes DAILY_LIMIT (fail closed). The setAccessLevel rejection is now a boolean: normal reads refuse storage-protection-unavailable, and erase still works, writing redacted metadata only.
+P3: a recovery-locked state has no unlock path in this PR (clearing storage is the only way out); state the owner recovery in the README or a follow-up. The P2s from c7e6ad1a stand for follow-ups: plain HTTP before any token is paired; the deny-list page scope and the English-only protected-account marker. P3s: page_url, the cap code, the README's internal names.
+GATE (mine, a clean clone at the head, isolated, nice -n 10, offline tests checked first): make verify, 5 syntax checks + 26/26 tests, EXIT 0, Node v26.7.0; log sha256 5364597b8ffc753f550ef65e638d841d689c12c8fc2470f3c3d4560e93ee6891 at gates/dtx2-8281ac73/verify.log.
+LANE: the precheck still REFUSES unlisted_repo until zeocouncil #55 is installed, so this verdict cannot be submitted to serve yet.
+VERDICT: APPROVE at 8281ac73. verdict/v1 sha256 1780461bec6fc44ccc6bcc9601a7641548a804045154609042d7c20b8e0dc69e. Real-Chrome smoke remains the operator's trial step, not claimed.

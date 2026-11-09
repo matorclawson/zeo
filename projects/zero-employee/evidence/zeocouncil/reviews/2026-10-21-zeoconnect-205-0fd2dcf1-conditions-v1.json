@@ -1,0 +1,58 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 205,
+  "head": "0fd2dcf1ee21ce37de6aa0e49c0e5f46bcf500e4",
+  "conditions": [
+    {
+      "id": "header-tamper-test-asserts-signature",
+      "phase": "post_deploy",
+      "state": "satisfied",
+      "head": "0fd2dcf1ee21ce37de6aa0e49c0e5f46bcf500e4",
+      "text": "BEFORE WIRING: tests/test_pomar_source.py:198-205 flips a key-name byte (key_id to kdy_id), so the unknown-key check refuses it first and the test, asserting only Malformed, passes with verify() removed; tamper a bound VALUE instead and assert the reason 'signature does not verify'",
+      "evidence": "SATISFIED at 2026-10-21T00:09Z: zeoconnect #207 (follow-up of #205, which merged at 0fd2dcf1 before the fixes) APPROVED by the Council at 5f017797 (2026-10-21-zeoconnect-207-5f017797-APPROVE.md), signed by the Architect, MERGED 2026-10-21T00:06:53Z as 1fe4cafc2b614230ecd58ef67cbde64ad32c404d (read on GitHub by the Council)."
+    },
+    {
+      "id": "nested-header-cannot-crash-the-pass",
+      "phase": "post_deploy",
+      "state": "satisfied",
+      "head": "0fd2dcf1ee21ce37de6aa0e49c0e5f46bcf500e4",
+      "text": "BEFORE WIRING: _closed_header catches only ValueError/UnicodeDecodeError and releases() only ReleaseRefused/OSError/ValueError, so a deeply nested header ([[[[... within 16 KiB) raises RecursionError and stops the whole pass before any signature check; refuse non-scalar header values (every header field is scalar) or catch RecursionError, with a test",
+      "evidence": "SATISFIED at 2026-10-21T00:09Z: zeoconnect #207 (follow-up of #205, which merged at 0fd2dcf1 before the fixes) APPROVED by the Council at 5f017797 (2026-10-21-zeoconnect-207-5f017797-APPROVE.md), signed by the Architect, MERGED 2026-10-21T00:06:53Z as 1fe4cafc2b614230ecd58ef67cbde64ad32c404d (read on GitHub by the Council)."
+    },
+    {
+      "id": "partial-entry-is-not-a-permanent-refusal",
+      "phase": "post_deploy",
+      "state": "satisfied",
+      "head": "0fd2dcf1ee21ce37de6aa0e49c0e5f46bcf500e4",
+      "text": "BEFORE WIRING: a partly written entry (statement and attestation before the wheel, or a stray file) is returned as a SignedRelease, accept() refuses it and the engine records a permanent refused receipt, burning a good release; require Pomar/the sync to publish each entry by one atomic rename, or return Malformed (retryable) when the file set is not exactly the expected four plus the attestation",
+      "evidence": "SATISFIED at 2026-10-21T00:09Z: zeoconnect #207 (follow-up of #205, which merged at 0fd2dcf1 before the fixes) APPROVED by the Council at 5f017797 (2026-10-21-zeoconnect-207-5f017797-APPROVE.md), signed by the Architect, MERGED 2026-10-21T00:06:53Z as 1fe4cafc2b614230ecd58ef67cbde64ad32c404d (read on GitHub by the Council)."
+    },
+    {
+      "id": "freshness-policy-adopted",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "0fd2dcf1ee21ce37de6aa0e49c0e5f46bcf500e4",
+      "text": "BEFORE WIRING: expires_at is checked only when a skew is passed, and issued_at, trust_generation and revocation_generation are never checked, so a freeze (withheld newer entries) is not defended and revocation is only key removal; the trust owner adopts a skew, or the wiring PR states this limit explicitly",
+      "evidence": "PARTLY MET at 2026-10-21T00:09Z: #207 (merged 1fe4cafc) adds the inputs (skew enables the expiry check; max_age refuses future-issued and too-old), both OFF until the trust owner adopts values; the trust_generation and revocation_generation checks are not yet in. Unsatisfied until values are adopted and the generation checks land."
+    },
+    {
+      "id": "equivocation-refuses-the-whole-set",
+      "phase": "post_deploy",
+      "state": "satisfied",
+      "head": "0fd2dcf1ee21ce37de6aa0e49c0e5f46bcf500e4",
+      "text": "BEFORE WIRING: for two entries with the same (key_id, sequence) and different bytes, the first by sort order is returned and only the second refused (test at :419 locks this in), and two keys signing one sequence are not caught; refuse every entry of a conflicting set, or HOLD",
+      "evidence": "SATISFIED at 2026-10-21T00:09Z: zeoconnect #207 (follow-up of #205, which merged at 0fd2dcf1 before the fixes) APPROVED by the Council at 5f017797 (2026-10-21-zeoconnect-207-5f017797-APPROVE.md), signed by the Architect, MERGED 2026-10-21T00:06:53Z as 1fe4cafc2b614230ecd58ef67cbde64ad32c404d (read on GitHub by the Council)."
+    },
+    {
+      "id": "wire-schema-frozen",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "0fd2dcf1ee21ce37de6aa0e49c0e5f46bcf500e4",
+      "text": "BEFORE WIRING: the header field table, container, MAGIC PFA1, domain string and key_id syntax are provisional; Pomar and the Council freeze them (pomar-SOW-87 / zeoconnect-ops-SOW-12) before any code wires this source",
+      "evidence": "Not met: due before any code wires app/consumer/pomar_source.py"
+    }
+  ],
+  "supersedes": "conditions-v1-superseded-0009"
+}

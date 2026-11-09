@@ -1,0 +1,33 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeomessenger",
+  "repo_id": 1411750493,
+  "pr": 66,
+  "head": "881e35d4b6efd142a8c7c84af80e1caab096321a",
+  "conditions": [
+    {
+      "id": "head-bound-gate",
+      "phase": "pre_merge",
+      "state": "satisfied",
+      "head": "881e35d4b6efd142a8c7c84af80e1caab096321a",
+      "text": "full make verify at the exact head",
+      "evidence": "/Volumes/ZeoWork/zeomessenger/tmp/verify-hook-881e35d.log sha256 7da64df76dc857029c8d68b209e69a6aa67034dacd77059fd7e5828858be629d: first line HEAD 881e35d4b6efd142a8c7c84af80e1caab096321a, check: all gates passed, EXIT 0 (read by Council 08:20Z); Council own run at the head: go vet and GOOS=linux build OK, gofmt clean, go test -race of internal/hooksupervisor and cmd/zmsg-codex-wake ok"
+    },
+    {
+      "id": "contending-supervisor-bound",
+      "phase": "pre_merge",
+      "state": "unsatisfied",
+      "head": "881e35d4b6efd142a8c7c84af80e1caab096321a",
+      "text": "acquireWatcher (supervisor.go:380-390) now retries while ANY owner holds the fence, for the whole -hook-timeout (default 24h, cfg.Retry 5 s), where before a second hook yielded. If Claude Code starts a new Stop-hook supervisor each turn without ending the previous asyncRewake hook, live supervisors per seat grow with every turn on the already loaded host. Satisfied by EITHER (a) a bound: wait at most the documented orphan window (for example 180 s) for a contended fence, then exit 0 with one availability-log line, plus a test; OR (b) host evidence: on Claude Code as installed, after at least 10 turns of one seat, exactly one live zmsg-codex-wake -supervise-hook process for that seat (a ps count at the time, with the pids)",
+      "evidence": ""
+    },
+    {
+      "id": "install-with-71-only-when-71-ready",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "881e35d4b6efd142a8c7c84af80e1caab096321a",
+      "text": "If #71 is installed in the same attended step, only after its P2-1 (bounded told filter) and P2-2 (grep exit status) fixes and its own gate exit; #71 mark_told runs inside notify, which #66 bounds at 5 s",
+      "evidence": ""
+    }
+  ]
+}

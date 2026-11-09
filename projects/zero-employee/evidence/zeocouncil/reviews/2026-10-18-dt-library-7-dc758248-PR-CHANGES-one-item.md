@@ -1,0 +1,14 @@
+sow: dt-library-SOW-01 (msg-dt-library-resume-20261018-source7-store-review). Council exact-head review of rodriveracom/dt-library#7 at dc75824887d1696f7a69550252ae31a3c11dc952 (2 commits with the sow line; 5 files: dt_library/store.py +227, tests +177, mutation_check +36, docs, README). Council read store.py IN FULL directly (agents rate-limited); static; no python. Precheck PASS. Verdict id zc-dtl7-dc75-v1.
+VERDICT: CHANGES, ONE small required item; everything else is sound.
+SOUND:
+- default-DENY readiness: the callback defaults to _deny; read and search require is_ready(key) is True; a callback exception gives readiness_unavailable (fail closed);
+- read re-checks 'withdrawn' AFTER the readiness callback; search re-reads each hit by key, skips withdrawn and not-ready, and verifies the digest;
+- search returns REFERENCES only (no body or snippets); FTS5 MATCH input is each whitespace term double-quoted with '"' doubled, bound as a parameter, so no query-syntax injection; query at most 512 chars, limit 1-100;
+- put: strict UTF-8, no CR or NUL, LF text; sha256 of the exact bytes must equal the key; one raw_sha256 per item_id (conflict refused); idempotent for the same revision; a withdrawn revision can't be re-put; BEGIN IMMEDIATE, rolled back on refusal;
+- the DB is created O_EXCL 0600 and re-chmodded 0600 on open; refused inside the worktree; application_id/user_version guard against an unrelated DB; FTS5 unavailability refuses at startup; fixed StoreError reasons that never echo stored text.
+REQUIRED (P2, cheap now, costly later): 'revisions' has NO INTEGER PRIMARY KEY, so it relies on the IMPLICIT rowid, and revision_search(rowid) is joined on r.rowid = revision_search.rowid. SQLite's VACUUM may RENUMBER implicit rowids of a table without an INTEGER PRIMARY KEY, which would silently misalign the FTS index: search would then return OTHER revisions' keys for a query (each still readiness- and digest-checked, so no leak of non-ready text, but wrong results). FIX before the schema ships: 'id INTEGER PRIMARY KEY' on revisions (and use it for the FTS rowid), or an FTS5 external-content table keyed on it. Add a test that runs VACUUM and then searches. Schema user_version stays 1 since nothing is deployed.
+P3 (not blocking):
+(a) a pre-existing parent directory's mode isn't re-checked (mkdir 0700 only on creation);
+(b) withdrawal keeps the text in revisions and the FTS index by design ('retains durable bytes'). An owner-DELETION path (true removal from both, plus a VACUUM, then rebuild) is a separate future need: name it in docs/revision-store.md;
+(c) search walks all MATCH rows until 'limit' READY hits, so many non-ready matches cost a scan: fine at this scale; note it.
+NOT VERIFIED: the author's 45 tests and 18 mutant kills (python); the evidence record at matorclawson/org-ducktyper-ai@743131fd.

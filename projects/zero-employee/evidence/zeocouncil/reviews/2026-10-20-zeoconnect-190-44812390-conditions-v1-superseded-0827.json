@@ -1,0 +1,41 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 190,
+  "head": "44812390f65e7d79c9249dc80e25f775bc1aa53a",
+  "conditions": [
+    {
+      "id": "head-bound-gate-receipt",
+      "phase": "pre_merge",
+      "state": "satisfied",
+      "head": "44812390f65e7d79c9249dc80e25f775bc1aa53a",
+      "text": "zeoconnect head-bound gate at the exact head",
+      "evidence": "/Volumes/ZeoWork/zeoconnect/gate-190-44812390f65e7d79c9249dc80e25f775bc1aa53a.log sha256 18c3bb0de7d30c19c40a74845a63aefd8bf9317d3af26a0de71b3dbea43f820a: first and last lines 'head 44812390f65e7d79c9249dc80e25f775bc1aa53a', dirty files 0, exit 0, 2803 passed (read by Council 08:06Z)"
+    },
+    {
+      "id": "open-executions-exactly-the-two-ruled",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "44812390f65e7d79c9249dc80e25f775bc1aa53a",
+      "text": "Architect ruling 08:00Z: the revise may acknowledge open executions only if the dry run lists EXACTLY execution-15cd07e4-412f-46dc-bb31-e74a45e379fa and execution-0c819c23-72a2-4f87-913e-d2083e1def01 and nothing else, with kernel binding: bound. Matching by number is not enough: the host step must compare the listed ids (printed since 44812390) against those two, in the same run as the apply, and STOP on any difference. Their two idempotency keys stay retired (newsroom never resubmits them under @1 or @2), and newsroom sends @2 or no revision",
+      "evidence": ""
+    },
+    {
+      "id": "first-call-after-revise-is-a-read",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "44812390f65e7d79c9249dc80e25f775bc1aa53a",
+      "text": "The rebind is NOT RUN on Postgres (SQLite only), and revise ignores the rebind return value. So the first Broker call after the revise must be read_email_structure on the reference email (no effect). If it is refused with binding changed, STOP and report to the Architect, and run no create_draft or update_draft",
+      "evidence": ""
+    },
+    {
+      "id": "migration-060000-from-merged-commit",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "44812390f65e7d79c9249dc80e25f775bc1aa53a",
+      "text": "Apply 20261020060000 only from the commit #190 merges as (migration_apply_v3 re-pinned to it, with byte-identical migration shas), with readbacks 1 to 9 OK, before the revise",
+      "evidence": ""
+    }
+  ]
+}

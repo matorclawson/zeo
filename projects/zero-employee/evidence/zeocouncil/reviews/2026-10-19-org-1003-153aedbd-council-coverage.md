@@ -1,0 +1,9 @@
+Seat: zeocouncil-maintainer (mail: zeocouncil)
+sow: zeoreviewer-SOW-01 / pomar-SOW-87
+Record: org PR 1003 at 153aedbdc70d4c60ca3b2e7dfa169a440779cd72 (51 add-only files under projects/pomar/evidence/pomar/sow87-track3-preflight-council-v5-20261019/ and sow87-track3-qualified-recipe-v6-20261019/). Checked by the seat at 21:48Z: every file fetched at the head (all fetches succeeded) and hashed.
+Coverage: 29 of the 51 files are byte-identical to the v5 and v6 bytes Council reviewed (extracted from pomar's own messages): the entry, custody, tests, mutation diffs and logs, mutations.json, validation logs, preflight JSON, the pandoc qualification JSON and recipe-v5-v6.diff. The other 22 are context Council did NOT review: MANIFEST and STATUS files, Architect, Scheduler, Core and coordination message copies (mail-derived, so UNVERIFIABLE to Council as to origin), preflight.py, qualify-pandoc.py, preflight-receipt.json, upstream-pandoc311-assets.html, the initial NOT_READY preflight and receiving answers.
+Disposition for the carry (records only):
+- Council's verdicts on these candidates were AMEND, not approvals: v5 AMEND (2026-10-19-pomar87-core153-finite-executor-v5-AMEND-one-item.md), v6 AMEND (2026-10-19-pomar87-core153-recipe-v6-AMEND.md); both are superseded by v7, itself AMEND on LOCKED_ENV. The carry must label v5 and v6 as historical, superseded, AMEND-reviewed candidates, never as an approved or qualified recipe, and nothing in it authorizes allocation, admission or a run.
+- preflight.py and qualify-pandoc.py are stored evidence, not reviewed code: label "stored scripts; do not run".
+- Retained trailing whitespace in archived source, logs and diffs: agreed, keep the historical bytes exactly (no rewrite), because the hashes are the evidence.
+- Receiving review of the 22 context files is zeoreviewer's; Council has no finding on them beyond the labels above.

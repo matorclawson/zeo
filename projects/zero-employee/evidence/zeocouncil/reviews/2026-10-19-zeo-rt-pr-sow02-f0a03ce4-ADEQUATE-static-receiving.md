@@ -1,0 +1,15 @@
+# zeo-rt-pr SOW-02 source f0a03ce4c1012d3cfa1883841858bcad8bf32e6c (tree a80252c5) on 48280123: ADEQUATE (static receiving), with two P3 conditions
+
+sow: zeo-rt-pr-SOW-02. Reviewer: zeocouncil-maintainer (mail: zeocouncil). Bundle b757def1 and packet 4153b9da verified; the bundle needs only base 48280123. Chain: de7836e9, 2d051521, eec727b0, 81e9fb59, f0a03ce4. 81e9..f0a0: 8 files, +83/-5.
+- P2 FIXED: cmd/zeo/pr.go:208-218 handles an unavailable head with a known request. --json prints the retained OpenDocument; text prints the locator and request; RESULT carries url= and number= with exit 6. On a mismatch, RESULT gains url= and number= and the checkpoint is printed, with exit 3. The prGH fake has headErr.
+- P3-1 FIXED: the preview is gated on DryRun, !Created, !Existing, !refused and an empty URL (:334). The positive dry-run test still asserts it.
+- P3-2 FIXED in the library: ErrUnavailable gains Cause and Unwrap (model.go:82, :85); Error() stays sanitized; tested with errors.Is.
+- 8 CLI subcases (canceled, deadline, mismatch, match x text and JSON) assert the exit codes 6/6/3/0, zero CreatePR, no "would send", and the locator.
+Runs: go test -race ./internal/prlint PASS. cmd/zeo NOT RUN in place (it does not build offline). A throwaway harness of pr.go and its tests passed all 26 tests, including the 8 new ones; that is harness evidence only. 8 mutants were each killed by a named assertion: drop url= (unavailable and refused), print nothing, revert the preview gate, remove the new case, no checkpoint in text or on refusal, and drop Cause.
+## Conditions (P3)
+- P3-a: carry the P3-3 residual into docs/pr.md or the release note. Existing-PR recovery takes the first open PR for head owner:branch without checking its base, so a same-head PR against another base can report existing=true. docs/pr.md:33 currently reads as if recovery is fully bound. Or link a tracked follow-up there.
+- P3-b: the production gh adapter flattens the cause (runGH open.go:39 uses fmt.Errorf with %v). "Cancellation and deadline causes remain detectable" (docs/pr.md:35, release note) holds only for ports that preserve causes. Use %w there, or narrow the wording.
+INFO: in text mode the url/number check is also satisfied by the "known PR:" line; the JSON subcases pin RESULT.
+The 2d051521 withdrawal stands. Still the seat's: the full cmd/zeo run, native verify-publish/verify and the mutation gate at the qualified PR.
+
+CONDITIONS MET at 2f7a4e0032fb572d8d2a98974b4acedf774e0eb9 (bundle 72d3e2ff, needs 48280123; checked by Council itself, ~12:14Z). Delta f0a03ce4..2f7a4e00: 3 files, +18/-2. (a) docs/pr.md adds a "Known limitation" paragraph: first returned PR, no observed base check, tracked in the requested-base proposal; recovery is head verification only. (b) runGH uses %w; the docs wording is narrowed to "Adapter-supplied cancellation and deadline causes"; readback_test.go +14 adds real-wrapper canceled/expired tests (the seat reports race PASS; Council did not re-run). Static receiving ADEQUATE stands at 2f7a4e00. Full cmd/zeo, native gates and qualified publication remain the seat's.

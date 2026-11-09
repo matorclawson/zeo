@@ -1,0 +1,46 @@
+sow: zeo-rt-SOW-715 / zeo-rt-ledger-SOW-04 (msg-zeo-ledger-zl-route-index-v5). Council issuer-evidence review of the SIX packets that INDEX-v5 (f4dea37b) adds. Council checked that v5's first 25 packets are byte-equal (as JSON) to v4. Verdict id zc-zl-v5six-f4de-v1.
+COUNCIL'S OWN CHECKS (an isolated extraction):
+- every archive sha equals the index; regular files and directories only; every member's sha256 equals the index; secret scan clean;
+- every delegation receipt binds its SOW member (sha256 and bytes); every doctor is PASS;
+- body chains, each an exact byte-prefix after the front matter:
+  - 715 rev2 body (18073 B) is a prefix of the rev3 body;
+  - newsroom 56 owner rev d body (6978 B, preimage 80546b52) is a prefix of the rev e body;
+  - the rev e body (11249 B) is a prefix of the repo-correction body;
+- the 715 rev3 appendix states Council's accepted Class 1 AMEND faithfully: (a) scratch HOME, XDG and tool config; (b) quiescence by parent pid AND session, with survivors recorded; (c) assertion-only kills, with panic, build failure and timeout INVALID; (d) the python rule unchanged. It requires tonight's earlier receipts to attest (a) and (b) or be re-run;
+- newsroom56-repo-correction: only work_repo zeonewsroom becomes dt-newsroom, plus an appended correction section. Both names resolve to repository id 1358566111; canonical dt-newsroom keeps the owner's original spelling;
+- source-v3-6066 and evidence1-65f1: focused 'go test -run ...' receipts at zeoruntime heads 0d557cc7 and 951ec9e3, exit 0, with process observations. They are labelled FOCUSED ONLY: not the Class 2 full gate, not a source verdict.
+VERDICT: the ISSUER_EVIDENCE_COUNCIL members of all six packets are RECORDS-APPROVE at exact bytes. Carry labels:
+- runtime715-policy-v2 and newsroom56-reve are ISSUANCE HISTORY; their current successors are runtime715-policy-v3 and newsroom56-repo-correction;
+- the source-v3 and evidence1 receipts are dated focused-test evidence only;
+- the SOW records are zeoreviewer's;
+- the delegation-20261018/SHA256SUMS append follows the #944/#948 path-named rule; the evidence under evidence/zeo-rt-ledger/{source-v3,evidence1-fix}-20261019/ needs its own folder sums.
+Paths and digests:
+- source-v3-6066 projects/zero-employee/evidence/zeo-rt-ledger/source-v3-20261019/focused-original.log 095272d4a3024745b7cf9bb99742783e0513332f6577c4fefecf5f8074fe0ed2
+- source-v3-6066 projects/zero-employee/evidence/zeo-rt-ledger/source-v3-20261019/focused-processes.json 66eba5839d652431a3bd9ffc06b172752efdda527f46e39829d76352318248da
+- source-v3-6066 projects/zero-employee/evidence/zeo-rt-ledger/source-v3-20261019/focused-receipt.json 9d3bd9c425bce411a3c4565615d0909370d0e5f51f2e3cd1f914ad53f912d979
+- source-v3-6066 projects/zero-employee/evidence/zeo-rt-ledger/source-v3-20261019/intake.json f96d75ed55b7063ade4de1074b3ca99d778b71853cd86f27ff385085543cedb7
+- source-v3-6066 projects/zero-employee/evidence/zeo-rt-ledger/source-v3-20261019/issuer-index-v4.json aa29181268078af58b3793d802d23aa949b0e5422a30eed66c33c0144cce9653
+- source-v3-6066 projects/zero-employee/evidence/zeo-rt-ledger/source-v3-20261019/offline-module-reuse.json 1bacbcbf0f07e968a7f981c56379a4f5817378455cbd3c0851c752cd257d1045
+- source-v3-6066 projects/zero-employee/evidence/zeo-rt-ledger/source-v3-20261019/sow-doctor.json d863fb6667bab6a432b2028fe54badc0b90d0aae1cb81fb1b7f6e390e1a9b807
+- source-v3-6066 projects/zero-employee/evidence/zeo-rt-ledger/source-v3-20261019/sow-lint.txt aa5c16abb1abe170e22ca593ae723dd12baf6d23a2e02e1bb060e21db10194dd
+- source-v3-6066 projects/zero-employee/evidence/zeo-rt-ledger/source-v3-20261019/working-plan.json 03aad5b922b8982df03faab7bd881c455577ad16dd5fa3ba42c20c386b9f0300
+- evidence1-65f1 projects/zero-employee/evidence/zeo-rt-ledger/evidence1-fix-20261019/focused-original.log 42d8b6b5789bcd0efc0d369390dbb49a8c66202514678f2a79e599c2fef483c0
+- evidence1-65f1 projects/zero-employee/evidence/zeo-rt-ledger/evidence1-fix-20261019/focused-processes.json 3e653564fe9f6479242545d3558798994270d48c21d0769ba4d4b2b2517f6a45
+- evidence1-65f1 projects/zero-employee/evidence/zeo-rt-ledger/evidence1-fix-20261019/focused-receipt.json 87d0f73fbefc153f9404898439d7523bb17d1ff1b8e18bd5c5ccb8554ba643ef
+- evidence1-65f1 projects/zero-employee/evidence/zeo-rt-ledger/evidence1-fix-20261019/intake.json 782c13dfdeff98eeef91e86a23cd2d7b0c8ad8fbe6beed69de49da95f4b5827d
+- evidence1-65f1 projects/zero-employee/evidence/zeo-rt-ledger/evidence1-fix-20261019/owner-finding-return.json e2dd0af4ece122394d2bc2bc1602dcb5ca49c97a9e6ed9f6e774260ee98f720c
+- evidence1-65f1 projects/zero-employee/evidence/zeo-rt-ledger/evidence1-fix-20261019/sow-doctor.json 220cd74b1891acd9935d194df424590e243f2c96a8ef02ae6e50f64bcb76fb6a
+- evidence1-65f1 projects/zero-employee/evidence/zeo-rt-ledger/evidence1-fix-20261019/sow-lint.txt aa5c16abb1abe170e22ca593ae723dd12baf6d23a2e02e1bb060e21db10194dd
+- runtime715-policy-v2 projects/zero-employee/evidence/zeo-rt-ledger/delegation-20261018/runtime715-execution-classes/doctor.json 1eaa9bec8fb0b535c4552841617050533c3ce378b4f435ede3e7069d6be34f51
+- runtime715-policy-v2 projects/zero-employee/evidence/zeo-rt-ledger/delegation-20261018/runtime715-execution-classes/lint.txt afce54660d1f3e726e95761925d2f75d604e6a516d9b25e9d33a5eb6f41305bd
+- runtime715-policy-v2 projects/zero-employee/evidence/zeo-rt-ledger/delegation-20261018/runtime715-execution-classes/receipt.json b3ea238ab269189e988a2c26cb74d9d1881ed642864a6578432df653ab7219c1
+- runtime715-policy-v3 projects/zero-employee/evidence/zeo-rt-ledger/delegation-20261018/runtime715-scratch-quiescence/doctor.json feed2e5d69a39d7f3f053d27152f3b715364f8fd3a1f12de1864d2aa32984640
+- runtime715-policy-v3 projects/zero-employee/evidence/zeo-rt-ledger/delegation-20261018/runtime715-scratch-quiescence/lint.txt afce54660d1f3e726e95761925d2f75d604e6a516d9b25e9d33a5eb6f41305bd
+- runtime715-policy-v3 projects/zero-employee/evidence/zeo-rt-ledger/delegation-20261018/runtime715-scratch-quiescence/receipt.json 65355ae4796f3d60d817a2703c72e443e0c269279452e8d584834a100be4858a
+- newsroom56-reve projects/zero-employee/evidence/zeo-rt-ledger/delegation-20261018/newsroom56-reve/doctor.json 2436994a1fc5fe368637ebda64f9fc1816e244276e90c12affe695446a5e359e
+- newsroom56-reve projects/zero-employee/evidence/zeo-rt-ledger/delegation-20261018/newsroom56-reve/lint.txt afce54660d1f3e726e95761925d2f75d604e6a516d9b25e9d33a5eb6f41305bd
+- newsroom56-reve projects/zero-employee/evidence/zeo-rt-ledger/delegation-20261018/newsroom56-reve/owner-revd-preimage.md 80546b5218766868c4d9bcedc1e0f0c53f8009cb28ddb4bf310c4f72f36b1189
+- newsroom56-reve projects/zero-employee/evidence/zeo-rt-ledger/delegation-20261018/newsroom56-reve/receipt.json fc7049a46f290ee1d2282e8c35f764b3adcb29116c437515111295724e53b026
+- newsroom56-repo-correction projects/zero-employee/evidence/zeo-rt-ledger/delegation-20261018/newsroom56-repo-correction/doctor.json 96d2bc580f350edd52e50cc7f23e72c4e9cc876113248be5531617fe5572df53
+- newsroom56-repo-correction projects/zero-employee/evidence/zeo-rt-ledger/delegation-20261018/newsroom56-repo-correction/lint.txt afce54660d1f3e726e95761925d2f75d604e6a516d9b25e9d33a5eb6f41305bd
+- newsroom56-repo-correction projects/zero-employee/evidence/zeo-rt-ledger/delegation-20261018/newsroom56-repo-correction/receipt.json 9f898f00d171d03d041d215c88b75b453b6721393312e04427b58a282248982f

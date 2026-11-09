@@ -1,0 +1,25 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 215,
+  "head": "5d21f62c28b6cfcc6b6ced93065c1721513de182",
+  "conditions": [
+    {
+      "id": "migration-20261020130000-apply-reviewed-venue-readback",
+      "phase": "pre_deploy",
+      "state": "unsatisfied",
+      "head": "5d21f62c28b6cfcc6b6ced93065c1721513de182",
+      "text": "Migration 20261020130000 (sha256 c1728d2e as reviewed) reaches production only through a Council-reviewed operator line, in order after 20261020120000. Its readbacks must have been run read-only on the zeoconnect venue (same major version and identity) before the operator runs them. They must count no pg_auth_members rows and use no uncast boolean concat, and they must show the column grant select(sign_in_label) to zeoconnect_delegation_owner and the EXECUTE on delegation_check_configured() for zeoconnect_web only.",
+      "evidence": "UNSATISFIED at 5d21f62c: nothing is applied in production; the venue receipts (run4, 694 passed) cover the test runs only."
+    },
+    {
+      "id": "no-registration-before-migrations-and-revocation-follow-up",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "5d21f62c28b6cfcc6b6ced93065c1721513de182",
+      "text": "Carried from #214 (no-registration-before-web-slice): no production registration or activation until this WEB slice is merged AND migrations 20261020120000 and 20261020130000 are applied under their reviewed lines; the agreed follow-up, revoking an application's delegation grants on revocation, stays tracked.",
+      "evidence": "UNSATISFIED at 5d21f62c: the WEB-slice part is met once #215 merges (approved here); the migrations are not applied; the revocation follow-up is not yet written."
+    }
+  ]
+}

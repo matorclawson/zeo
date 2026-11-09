@@ -1,0 +1,34 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/dt-newsroom",
+  "repo_id": 1358566111,
+  "pr": 73,
+  "head": "30ab5955f1ad6191e2cddaf9127c070aed4b10ea",
+  "supersedes": null,
+  "conditions": [
+    {
+      "id": "canonical-publisher-id",
+      "phase": "pre_deploy",
+      "state": "unsatisfied",
+      "head": "30ab5955f1ad6191e2cddaf9127c070aed4b10ea",
+      "text": "before any hold row lands in data/newsletter-rights-v1.json: one canonical publisher id derivation and match (no trailing dot, no empty labels, www. stripped or refused, a stated subdomain rule), or the call-site derivation reviewed and pinned with the id taken from a verified source, never a From display name. Today decide(t, \"example.com.\"), \"www.example.com\" and \"news.example.com\" all dodge a hold row for example.com.",
+      "required_evidence": "the module or call-site head with tests, reviewed by Council"
+    },
+    {
+      "id": "call-site-obligations",
+      "phase": "pre_deploy",
+      "state": "unsatisfied",
+      "head": "30ab5955f1ad6191e2cddaf9127c070aed4b10ea",
+      "text": "the draft-builder call site: any RightsError or CLI exit 1 or 2 means HOLD (no quote, no link), never a fallback to decide({}, ...); notice detection belongs to the call site (variants: case, zero-width, fullwidth, NBSP; fail toward HOLD); the quote ceiling counts Unicode code points on the same plain-text revision, sums all quotes from that revision, and refuses over the ceiling",
+      "required_evidence": "the call-site source at an exact head, reviewed by Council"
+    },
+    {
+      "id": "next-revision",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "30ab5955f1ad6191e2cddaf9127c070aed4b10ea",
+      "text": "outcome tests for a non-str row publisher and for bytearray input (the publisher-type and bytes-only mutants are killed only by a crash today); fix the dead escape-helper label in the harness; the test-file hash in the mutation log; a RecursionError-only mutant; check the size cap before reading the whole file",
+      "required_evidence": "a follow-up commit"
+    }
+  ]
+}

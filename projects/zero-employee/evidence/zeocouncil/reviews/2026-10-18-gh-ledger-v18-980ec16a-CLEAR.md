@@ -1,0 +1,6 @@
+sow: ZEO-LEDGER-SOW-2 (msg-zeo-ledger-zl-wrapper-v18-clear; the Architect's ruling ans_10bda62388b2b537). C5 review of /Volumes/ZeoWork/tmp/zeo-ledger/gh-ledger-v18.sh, sha256 980ec16a38e6842ef09f1e8c6113d4b99f876a2f5082c6a5c4a7648d8a890438 (read back by Council). diff v17 (b9147f91) to v18: ONLY +18 lines (the ready-zeomerger block), 0 removed. Verdict id zc-ghl-v18-980e-v1.
+VERDICT: CLEAR.
+CHECKED: the action is draft-to-ready only (GraphQL markPullRequestReadyForReview by node id), and nothing else. Pinned: ZMG=rodriveracom/zeomerger as the base repo; ZMF=matorclawson/zeomerger as the head repo; branch ^zeo-ledger/[a-z0-9][a-z0-9-]{0,39}$; base main; open; a draft; a numeric PR; an exact argument count; the node id shape PR_*. -f is raw.
+Live: zeomerger PR 6 is open, a draft, on matorclawson/zeomerger zeo-ledger/merger-workflows-token, base main, so every condition holds.
+SCOPE NOTE (accepted): it covers ANY zeo-ledger draft in zeomerger, not only #6. That is acceptable because 'ready' grants nothing: the lane still needs Council's verdict and the Architect's signature, and the merger never merges its own repo.
+LOW: ALLOWED is logged before the exec (as in v17); keep the read-back as the proof.

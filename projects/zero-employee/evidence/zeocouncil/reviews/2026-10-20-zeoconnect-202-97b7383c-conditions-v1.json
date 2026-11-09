@@ -1,0 +1,26 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 202,
+  "head": "97b7383cae5dcdec816221fe70af527c9e79c351",
+  "conditions": [
+    {
+      "id": "child-frame-not-rewritten-by-edge",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "97b7383cae5dcdec816221fe70af527c9e79c351",
+      "text": "The approval preview child (GET /approvals/{id}/preview, browser.py:892-896) serves the sketch without <!--email_off--> markers or Cache-Control no-transform. With Cloudflare Email Address Obfuscation on, the edge would rewrite the sender address (snapshot.py:388-392) into an <a href=/cdn-cgi/l/email-protection> plus an injected email-decode <script>, which the validator never allowed (blocked by script-src none and the sandbox, but the frame shows [email protected] and can navigate). Keep zone configuration rule 299ddb8fd5754cd9865e5d5d5edc5f58 (email_obfuscation off for host connect.zeo.ac, applied 15:32Z and read back by zeoconnect-ops) in place while the child lacks markers, OR wrap the UI-owned child body in <!--email_off-->...<!--/email_off--> outside the validated markup with a test like the parent's. Satisfied by one real signed-in load of an /approvals preview showing the sender address as plain text with no /cdn-cgi/ element in the child",
+      "evidence": "Not yet shown by a real load; the edge rule exists per the zeoconnect-ops readback (Council record cf-config-rules-v2 676868fb)"
+    },
+    {
+      "id": "preview-test-follow-up",
+      "phase": "post_deploy",
+      "state": "satisfied",
+      "head": "97b7383cae5dcdec816221fe70af527c9e79c351",
+      "text": "Follow-up PR: (1) assert the parent approval CSP equals the base CSP plus the exact suffix ; frame-src 'self' (test :244 uses removesuffix, a no-op if browser.py:833 is removed); (2) a child-route refusal test for another organisation's approval (organization_id other), not only a foreign account; (3) the home card subject (pending_approvals.py:64-69) passes the same digest and byte checks as the preview, or shows nothing when the preview would be unavailable; (4) a malformed cursor (browser.py:360-361) is a user error, not a recorded server fault",
+      "evidence": "SATISFIED: zeoconnect #203 (Council APPROVE at 83c54f51 and f7452949; Architect signed at f7452949) MERGED as 6ea4d5880b056a0dbaa7f05d89fa26db57bf3407 at 17:22:14Z: exact CSP suffix assertion; other-organisation child refusal (404, child headers); home subject only through the same preview() digest, byte and markup checks (6 cases); malformed cursor gives 400 with a styled page and no recorded fault"
+    }
+  ],
+  "supersedes": "conditions-v1-superseded-1722"
+}

@@ -1,0 +1,21 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 185,
+  "head": "053b0959ac760406a5618f11160343ed3ae2582f",
+  "conditions": [
+    {"id": "gate-and-venue", "phase": "pre_merge", "state": "satisfied", "head": "053b0959ac760406a5618f11160343ed3ae2582f",
+     "text": "make verify at this head; a venue receipt for the exact migration bytes",
+     "evidence": "verify-delegation-053b0959....log names the head first and last, 2761 passed, exit 0; receipt sha256 a160d22bf0cb889f319fd27be60e9bd0cc91612de723e3a016d880c7e4967e7b equals the migration at this head (Council recomputed); venue run at b10f8bc7 (tree 946d3153), 565 PostgreSQL tests passed"},
+    {"id": "attended-migration-apply", "phase": "post_deploy", "state": "unsatisfied", "head": "053b0959ac760406a5618f11160343ed3ae2582f",
+     "text": "C2: 20261020050000 is applied only by an attended step after merge, with readback of: forced RLS on the 7 delegation tables, the 23 public.delegation_* definers owned by zeoconnect_delegation_owner with EXECUTE only as granted (WEB 20, Broker 6, migrator 2) and none to PUBLIC, anon, authenticated or service_role, and schema CREATE revoked from the owner role",
+     "required_evidence": "the apply note and readback transcript, reviewed by Council"},
+    {"id": "client-address-before-activation", "phase": "post_deploy", "state": "unsatisfied", "head": "053b0959ac760406a5618f11160343ed3ae2582f",
+     "text": "P2-C: before ACTIVATION, the proxy must pass the real client address (Caddy header_up X-Forwarded-For {client_ip}, or CF-Connecting-IP behind authenticated origin pulls), proven with one request through the live proxy, so that the /delegate and exchange limiters are not keyed per Cloudflare edge",
+     "required_evidence": "the proxy config change plus one live request showing the client address seen by WEB"},
+    {"id": "activation-is-separate", "phase": "post_deploy", "state": "unsatisfied", "head": "053b0959ac760406a5618f11160343ed3ae2582f",
+     "text": "NOT_ACTIVATED at merge: no signing key, registration, redirect, audience, check credential or dedicated user is created by this PR. Each is an owner act with its own Council review (key and check-credential custody per decision item 4)",
+     "required_evidence": "each owner act reviewed before it runs"}
+  ]
+}

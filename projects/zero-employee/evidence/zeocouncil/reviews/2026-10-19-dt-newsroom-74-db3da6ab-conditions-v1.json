@@ -1,0 +1,42 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/dt-newsroom",
+  "repo_id": 1358566111,
+  "pr": 74,
+  "head": "db3da6abf98b7e4fad4a8770d22356b7223dec9b",
+  "supersedes": null,
+  "conditions": [
+    {
+      "id": "canonical-publisher-id",
+      "phase": "pre_deploy",
+      "state": "unsatisfied",
+      "head": "db3da6abf98b7e4fad4a8770d22356b7223dec9b",
+      "text": "carried from #73: matching is still exact (table.get(publisher)); example.com., www.example.com and news.example.com dodge a hold row for example.com. Canonical derivation before the first hold row.",
+      "required_evidence": "module or call-site head with tests, reviewed by Council"
+    },
+    {
+      "id": "call-site-obligations",
+      "phase": "pre_deploy",
+      "state": "unsatisfied",
+      "head": "db3da6abf98b7e4fad4a8770d22356b7223dec9b",
+      "text": "carried from #73, extended: the call site calls decide_safe, treats any exception or any exit other than 0 as HOLD, and passes flags only as literal booleans by keyword",
+      "required_evidence": "call-site source at an exact head, reviewed by Council"
+    },
+    {
+      "id": "pr-body-correction",
+      "phase": "pre_deploy",
+      "state": "unsatisfied",
+      "head": "db3da6abf98b7e4fad4a8770d22356b7223dec9b",
+      "text": "the db3da6ab commit subject claims bytearray outcome tests that do not exist (no bytearray or memoryview in the three files); correct the PR body (and the next record) to state what was actually added",
+      "required_evidence": "the corrected PR body"
+    },
+    {
+      "id": "next-revision",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "db3da6abf98b7e4fad4a8770d22356b7223dec9b",
+      "text": "outcome tests through decide_safe for bytearray and memoryview input, a non-str row publisher (assert reason invalid; the mutant gives internal_error) and deep nesting (the bytes-only, publisher-type and recursion mutants die only by a crash today); remove duplicate mutants (cli usage twice; exit error equals exit hold; 87 distinct, not 89); a rights value of [] or {} raises TypeError (wrap it as invalid); no-follow and regular-file checks on the table path (a FIFO hangs decide_safe); fix the stale Decision.reason comment (line 52)",
+      "required_evidence": "a follow-up PR"
+    }
+  ]
+}

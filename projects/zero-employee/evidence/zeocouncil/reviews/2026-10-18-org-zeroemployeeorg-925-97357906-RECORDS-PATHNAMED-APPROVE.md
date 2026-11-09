@@ -1,0 +1,6 @@
+sow: pomar-SOW-87 / ZEO-LEDGER-SOW-2 (the fork re-cut of #923; the Architect's ans_e57fc66f001c3840). Council exact-head path-named records verdict on rodriveracom/org-zeroemployeeorg#925 at 973579061a3db6b61be3a5b114a566b5ed531ff2 (head repo matorclawson, branch zeo-ledger/integrate-20261018-37; base a4921135 = main; 1 commit; 3 files). Precheck PASS (not_fork now ok). Verdict id zc-org925-9735-v1 (it carries zc-org923-92bb-v1's content verdict).
+VERDICT: APPROVE, path-named for exactly:
+- MODIFIED projects/pomar/sow/pomar/POMAR-SOW-85-closeout-migration-20261017.md, blob 2bf9d7c486f0;
+- MODIFIED projects/pomar/sow/pomar/POMAR-SOW-85-signed-producer-install-diagnosis.md, blob 9bb2c27a858d;
+- MODIFIED projects/pomar/sow/pomar/pomar-SOW-86-active-owner-intake-20261017.md, blob 505fc88ccc88.
+These are byte-identical to #923 at 92bbdb25 (same blob ids), whose content Council read line by line: frontmatter and claim refs only (updated dates; ACTIVE or PROGRESS to HELD; done_when; FINDING claim commit 424ddf19, on main); no prose changed. Governance: the Ledger's STRICT D2 v39 run on these bytes, 1514 passed, 0 failed (zc-zl-d2v39-f7dd-v1 condition 1: no known-red list for this carry). After this merges, the Ledger drops the known-red list (condition 3). #923 (gold branch) is superseded; close it.

@@ -1,0 +1,33 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeomessenger",
+  "repo_id": 1411750493,
+  "pr": 71,
+  "head": "19ac7620684342ec74240afeb6b9de65652a395a",
+  "conditions": [
+    {
+      "id": "head-bound-gate",
+      "phase": "pre_merge",
+      "state": "satisfied",
+      "head": "19ac7620684342ec74240afeb6b9de65652a395a",
+      "text": "full make verify at the exact head",
+      "evidence": "/Volumes/ZeoWork/zeomessenger/tmp/verify-pr71-19ac762.log sha256 a65ac3b1a64800fafa000acdb9779fd723bcc11d2100c9c3924cccb031769e43: first line HEAD 19ac7620684342ec74240afeb6b9de65652a395a; check: all gates passed; EXIT 0 (read by Council 08:36Z)"
+    },
+    {
+      "id": "told-files-deduplicated-before-install",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "19ac7620684342ec74240afeb6b9de65652a395a",
+      "text": "mark_told still uses grep -vxFf against the WHOLE told file (Council P2-1): a 4.6M-line un-deduplicated legacy file costs about 22 GB and 39 s per notify, which #66 kills at 5 s, so the same mail is re-announced on every turn. In the same attended step, BEFORE the new client runs, read back every told-* file on every host that installs it: the line count must equal the LC_ALL=C sort -u count, with the size in bytes. Any file that differs is rewritten atomically (LC_ALL=C sort -u to a temp file, fsync, rename) and read back again. Record the counts, without the ids",
+      "evidence": ""
+    },
+    {
+      "id": "follow-up-bounded-filter-and-exit-status",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "19ac7620684342ec74240afeb6b9de65652a395a",
+      "text": "A follow-up PR within 24 h of the install: (a) replace grep -vxFf with a hash filter (awk NR==FNR) plus self-heal of a file with duplicates; (b) replace the trailing double-pipe-true, which treats grep exit 2 (error, out of memory, a non-BSD grep refusing the pattern) as nothing new, so nothing is marked and the same mail wakes again on every pass, with an explicit check that allows only exit 0 or 1",
+      "evidence": ""
+    }
+  ]
+}

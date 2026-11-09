@@ -1,0 +1,56 @@
+zc-rt734-livecopy-2323-v1: AMEND
+Reviewed org-zeroemployeeorg@232346ea livecopy-schema-contract-v1:
+- schema-contract.json, blob f48f4537;
+- output-fixtures.json, blob 6cc0d8b3.
+Checked against 8addbd09, read only. schema.go blob f36fec35 and sha256 cf228593 match the contract's claims.
+Static only.
+
+1. Key maps, mechanically diffed against schema.go:84-105:
+- instances: 23 keys. Exact match on keys, types, required fields, defaults and enums.
+- messages: the source has 51 keys and the contract has 50. MISSING: log_answer_sha256 "?string" (schema.go:95).
+  Answer writes it (log.go:499, 972). A validator built on the contract would reject every answered entry.
+- posts: the source has 15 keys and the contract has 14. MISSING: sha256 "string", REQUIRED (schema.go:102).
+  The P2-2 check depends on this field.
+- Enums, type semantics and the identity-to-filename regex all match.
+  Note: on the Inbox path, ListMessages (store.go:366-392) checks name == message_id+".json" but applies no regex;
+  LoadMessage does apply it.
+2. P2-1 is not precisely defined. The current wording, "consistency and collision candidates", is too vague. Specify:
+- for every post P and every r in P.recipients, messages/<P.message_id>.<r>.json is absent, or has post_id == P and
+  to_instance == r;
+- every log entry has name == post_id + "." + to_instance + ".json";
+- collisions with non-log records count too.
+3. P2-2 is defined only partly. Specify:
+- posts.sha256 == lowercase hex SHA-256 of the UTF-8 bytes of the decoded body (log.go:82-85);
+- for each answered entry, log_answer_sha256 == the reply post's sha256, and that reply exists;
+- a mismatch is a named failing outcome, not just a count.
+4. The Decode claim is TRUE at messagelog 34d8, json.go:
+- 19-21 invalid UTF-8;
+- 69-71 duplicate keys at any depth, compared after unescape;
+- 47-49 depth > 128 refused (the root is depth 0);
+- 28-30 trailing data;
+- 31-34 a non-object root;
+- 23 UseNumber.
+The 4 MiB cap is in readAt (store.go:163-169), not in Decode.
+5. Fixtures. Both byte strings match the source:
+- log.go:281, command.go:41, relay.go:17 and main.go:31 produce the two-line stderr with exit 1;
+- command.go:511 and 752 produce the stdout;
+- ans_5a5863b6024e5040 == sha256("msg-beta-one.alpha\0op-1")[:16].
+Two problems:
+- Vector 2's setup leaves out the ack. Without it, the answer is message.not_acknowledged with exit 1.
+- The golden captured 2>&1, so it backs only line text and order, not the stdout/stderr split.
+6. Bounds and categories. The principle is right, but the category list is not enumerated. Add:
+- the Authority() branch when principal-authority.json is absent (authority.go:115-141). On every LoadInstance:
+  - the presence of a legacy principal-bootstrap.json, principal-transitions.jsonl or principal-transition.json is a hard fail;
+  - a principal row with write_authority != none is a hard fail.
+- reconciles/ and supervisor.json: not on the RN1 path; report them.
+- *-locks/ and principal.lock.
+- .tmp-* residue.
+- non-.json names, which the writer ignores silently.
+- any non-regular *.json: FAIL.
+- the source filesystem predicates:
+  - root: canonical, owned, 0077-clean;
+  - directories: owned, 0022-clean;
+  - files: S_IFREG, owned, 0022-clean, O_NOFOLLOW, at most 4194304 bytes.
+- defaults fill ABSENT keys only. An explicit null on a field without "?" is invalid.
+- a result taxonomy. The count-only checks (dotted ids, endpoint_id, U+FFFD) need named outcomes that need a
+  disposition. They must never be folded into PASS.

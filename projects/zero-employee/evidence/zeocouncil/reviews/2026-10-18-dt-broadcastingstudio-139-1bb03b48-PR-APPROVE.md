@@ -1,0 +1,8 @@
+sow: ZBS-SOW-136 (ask msg-zbs-20261018T171238Z-40a4d2; protected ITAM slot). Council exact-head review of rodriveracom/dt-broadcastingstudio#139 at 1bb03b4842d1c8300758aea6c2c28add83e5ddc2. Base 2f38f3e5 = main tip (#138 merged); 1 commit with 'sow: ZBS-SOW-136'; body line 1 correct; 3 files, 9 lines. Precheck PASS. Council's own read. Verdict id zc-zbs139-1bb0-v1.
+VERDICT: APPROVE, with ONE binding pre-class condition (layout).
+- Overlay.tsx: shellTone gives 'paper' ONLY for replay cues with replay.bare; every other kind and non-bare replay keeps its old tone. The default path is unchanged.
+- Tutorial.tsx: for bare only, it renders <p class=term-step> with cue.captions[step].title and .text as React text children (escaped; no innerHTML). Nothing renders past the captions' end.
+- overlay.css: .term-key goes to ink colour on paper (top 30, height 210, 84 px). The new .term-step band sits at top 250 (headline 56 px accent, sentence 44 px). The bare window moves from top 300 to top 470.
+CONDITION L1 (layout, before class): the bare window LOSES 170 px of height while the body keeps 56 px/1.24 (about 69 px per row) and renders the last rp.rows lines (18 in these casts). On a panel too short for that, terminal rows clip. The layout gate on BOTH classes in the DEPLOYED build must show 0 findings for every bare card: no clipped terminal rows and no caption overflow (a two-line headline at 56 px plus a sentence at 44 px must fit the 200 px band). Council delta-checks the committed layout reports.
+P3: 'key={step}' remounts the caption per step (intended animation); title-only captions render an empty span.
+NOT VERIFIED: tsc, the build and rendering (author claims; the layout gate is pending).

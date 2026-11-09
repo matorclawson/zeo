@@ -1,0 +1,45 @@
+M01	KILLED	heredoc body skip disabled	--- FAIL: TestAnExampleCommandInADocumentDoesNotMakeASessionAnotherSeat (0.00s) | identity_test.go:86: a line that LOOKS like a command, inside a heredoc body, is file content: the session reads as "profrod" (<nil>), want "zeo-rt" | --- FAIL: TestWhatIsAndIsNotACommand (0.02s) | identity_test.go:152: an unterminated heredoc swallows the rest (it is file content): the session reads as "zeoapp" (<ni
+M02	KILLED	heredoc never terminates (cut, no resume)	--- FAIL: TestWhatIsAndIsNotACommand (0.03s) | identity_test.go:152: command after a quoted heredoc counts: the session reads as "zeo-rt" (<nil>), want "profrod" | identity_test.go:152: command after a heredoc on the same statement line: the session reads as "zeo-rt" (<nil>), want "ducktyper" | identity_test.go:152: <<- heredoc with a tab-indented terminator: the session reads as "zeo-rt" (<nil>),
+M03	KILLED	<<- tab strip removed	--- FAIL: TestWhatIsAndIsNotACommand (0.04s) | identity_test.go:152: <<- heredoc with a tab-indented terminator: the session reads as "zeo-rt" (<nil>), want "ducktyper"
+M04	UNKNOWN	only the first heredoc on a line is kept	
+M05	KILLED	here-string <<< case removed	--- FAIL: TestWhatIsAndIsNotACommand (0.04s) | identity_test.go:152: a here-string with a bare word is not a heredoc: the session reads as "zeo-rt" (<nil>), want "profrod"
+M06	UNKNOWN	arithmetic $(( skip removed	
+M07	KILLED	single-quote content emitted as code	--- FAIL: TestWhatIsAndIsNotACommand (0.04s) | identity_test.go:152: a single-quoted multi-line PR body: the session reads as "zeoapp" (<nil>), want "zeo-rt" | identity_test.go:152: ; inside quotes: the session reads as "zeoapp" (<nil>), want "zeo-rt"
+M08	KILLED	double-quote content emitted as code	--- FAIL: TestWhatIsAndIsNotACommand (0.07s) | identity_test.go:152: a quoted multi-line commit message: the session reads as "zeoapp" (<nil>), want "zeo-rt" | identity_test.go:152: a markdown row inside echo: the session reads as "zeoapp" (<nil>), want "zeo-rt" | identity_test.go:152: FOO="a b" before the assignment: the session reads as "zeo-rt" (<nil>), want "profrod"
+M09	KILLED	$( ) inside double quotes not a command	--- FAIL: TestWhatIsAndIsNotACommand (0.07s) | identity_test.go:152: a command inside $( ) inside a double-quoted string is a command: the session reads as "zeo-rt" (<nil>), want "profrod"
+M10	KILLED	backtick outside quotes not a command	--- FAIL: TestWhatIsAndIsNotACommand (0.03s) | identity_test.go:152: a command inside backticks is a command: the session reads as "zeo-rt" (<nil>), want "profrod"
+M11	UNKNOWN	backtick inside double quotes not a command	
+M12	KILLED	comment skip removed	--- FAIL: TestWhatIsAndIsNotACommand (0.13s) | identity_test.go:152: an apostrophe in a comment does not swallow the next command: the session reads as "zeo-rt" (<nil>), want "profrod"
+M13	UNKNOWN	comment at any position (a#b, ${#x})	
+M14	KILLED	patch skip disabled	--- FAIL: TestWhatIsAndIsNotACommand (0.06s) | identity_test.go:152: a patch body is file content: the session reads as "zeoapp" (<nil>), want "zeo-rt" | identity_test.go:152: a Begin Patch body with nothing else naming a file: the session reads as "zeoapp" (<nil>), want "zeo-rt" | identity_test.go:152: a patch without Begin (Update File): the session reads as "zeoapp" (<nil>), want "zeo-rt" | ide
+M15	KILLED	marker *** Begin Patch dropped	--- FAIL: TestWhatIsAndIsNotACommand (0.04s) | identity_test.go:152: a Begin Patch body with nothing else naming a file: the session reads as "zeoapp" (<nil>), want "zeo-rt"
+M16	KILLED	marker *** Update File dropped	--- FAIL: TestWhatIsAndIsNotACommand (0.05s) | identity_test.go:152: a patch without Begin (Update File): the session reads as "zeoapp" (<nil>), want "zeo-rt"
+M17	KILLED	marker *** Add File dropped	--- FAIL: TestWhatIsAndIsNotACommand (0.04s) | identity_test.go:152: a patch with only Add File: the session reads as "zeoapp" (<nil>), want "zeo-rt"
+M18	KILLED	patch never ends at *** End Patch	--- FAIL: TestWhatIsAndIsNotACommand (0.07s) | identity_test.go:152: a command after a finished patch: the session reads as "zeo-rt" (<nil>), want "profrod"
+M19	KILLED	shellFields reads every field (old strs)	--- FAIL: TestWhatIsAndIsNotACommand (0.03s) | identity_test.go:152: an MCP tool's text argument: the session reads as "zeoapp" (<nil>), want "zeo-rt"
+M20	KILLED	shellFields drops cmd	--- FAIL: TestWhatIsAndIsNotACommand (0.02s) | identity_test.go:152: a shell tool's cmd field is read: the session reads as "zeo-rt" (<nil>), want "profrod"
+M21	KILLED	shellFields drops command	--- FAIL: TestASessionIsTheSeatItsOwnCommandsName (0.13s) | identity_test.go:65: in the operator's turn every command counts, including the function_call shape and export: the session reads as "rasa-bench" (<nil>), want "rasa"
+M22	UNKNOWN	shellFields: JSON with no command field is NOT read raw (the fix for P1; should NOT break tests)	
+M23	KILLED	start class loses \n	--- FAIL: TestWhatIsAndIsNotACommand (0.03s) | identity_test.go:152: command after a quoted heredoc counts: the session reads as "zeo-rt" (<nil>), want "profrod" | identity_test.go:152: command after a heredoc on the same statement line: the session reads as "zeo-rt" (<nil>), want "ducktyper" | identity_test.go:152: <<- heredoc with a tab-indented terminator: the session reads as "zeo-rt" (<nil>),
+M24	UNKNOWN	start class widened to any space	
+M25	KILLED	keyword then dropped	--- FAIL: TestWhatIsAndIsNotACommand (0.08s) | identity_test.go:152: after then: the session reads as "zeo-rt" (<nil>), want "profrod"
+M26	KILLED	keyword do dropped	--- FAIL: TestWhatIsAndIsNotACommand (0.04s) | identity_test.go:152: after do: the session reads as "zeo-rt" (<nil>), want "profrod"
+M27	UNKNOWN	keyword else dropped	
+M28	KILLED	keyword time dropped	--- FAIL: TestWhatIsAndIsNotACommand (0.03s) | identity_test.go:152: after time: the session reads as "zeo-rt" (<nil>), want "profrod"
+M29	KILLED	keyword ! dropped	--- FAIL: TestWhatIsAndIsNotACommand (0.06s) | identity_test.go:152: after !: the session reads as "zeo-rt" (<nil>), want "profrod"
+M30	KILLED	keyword { dropped	--- FAIL: TestWhatIsAndIsNotACommand (0.06s) | identity_test.go:152: after {: the session reads as "zeo-rt" (<nil>), want "profrod"
+M31	KILLED	env prefix dropped	--- FAIL: TestAnExampleCommandInADocumentDoesNotMakeASessionAnotherSeat (0.01s) | identity_test.go:91: a real command through env counts, and the newest decides: the session reads as "zeo-rt" (<nil>), want "profrod"
+M32	UNKNOWN	seat/zmsg boundary [\s;&]+ -> *	
+M33	KILLED	quoted seat value special case off	--- FAIL: TestWhatIsAndIsNotACommand (0.02s) | identity_test.go:152: a quoted value still names the seat: the session reads as "Q" (<nil>), want "profrod"
+M34	UNKNOWN	quoted seat value charset check off	
+M35	UNKNOWN	$'...' escape handling off	
+M36	UNKNOWN	backslash escape inside double quotes off	
+M37	UNKNOWN	backslash escape outside quotes off	
+M38	KILLED	quoted heredoc word (<<'EOF', <<"EOF") not parsed	--- FAIL: TestAnExampleCommandInADocumentDoesNotMakeASessionAnotherSeat (0.01s) | identity_test.go:86: a line that LOOKS like a command, inside a heredoc body, is file content: the session reads as "profrod" (<nil>), want "zeo-rt" | --- FAIL: TestWhatIsAndIsNotACommand (0.06s) | identity_test.go:152: a heredoc body is not a command: the session reads as "zeoapp" (<nil>), want "zeo-rt"
+M39	UNKNOWN	<<\EOF backslash form not parsed	
+M40	UNKNOWN	$( ) depth: return at any ) in a substitution	
+M41	UNKNOWN	unterminated single quote treated as a literal	
+M42	UNKNOWN	empty heredoc word accepted	
+M43	UNKNOWN	$( ) outside quotes emits no group	
+M44	KILLED	commandText bypassed (raw text scanned)	--- FAIL: TestAnExampleCommandInADocumentDoesNotMakeASessionAnotherSeat (0.00s) | identity_test.go:86: a line that LOOKS like a command, inside a heredoc body, is file content: the session reads as "profrod" (<nil>), want "zeo-rt" | --- FAIL: TestWhatIsAndIsNotACommand (0.04s) | identity_test.go:152: an unterminated heredoc swallows the rest (it is file content): the session reads as "zeoapp" (<ni
+M45	KILLED	skipBodies not called at newline	--- FAIL: TestAnExampleCommandInADocumentDoesNotMakeASessionAnotherSeat (0.00s) | identity_test.go:86: a line that LOOKS like a command, inside a heredoc body, is file content: the session reads as "profrod" (<nil>), want "zeo-rt" | --- FAIL: TestWhatIsAndIsNotACommand (0.03s) | identity_test.go:152: an unterminated heredoc swallows the rest (it is file content): the session reads as "zeoapp" (<ni

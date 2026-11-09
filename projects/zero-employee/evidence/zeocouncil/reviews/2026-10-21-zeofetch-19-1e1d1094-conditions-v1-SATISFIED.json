@@ -1,0 +1,17 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeofetch",
+  "repo_id": 1423654259,
+  "pr": 19,
+  "head": "1e1d1094171591a6c220f07d1c71b7858f6a73ac",
+  "conditions": [
+    {
+      "id": "withdrawal-derived-id-residue-resolved-before-live",
+      "phase": "post_deploy",
+      "state": "satisfied",
+      "head": "1e1d1094171591a6c220f07d1c71b7858f6a73ac",
+      "text": "No live arXiv collection until the derived-record residue of a withdrawal is resolved under the Architect's ruling on the PURGE scope (ans_b2418bc1c341135b). At 1e1d1094, PageCache.withdraw leaves the literal provider ID in runs/<id>/frozen.json message_ids (raw.py:383-394 via arxiv_pages.py:648-654), entries/<sha>.json provider_message_id (raw.py:190-191, :600), events provider_message_id (raw.py:475-483) and the page index entries[].base_id (arxiv_pages.py:184-190, written :593/:597, also for an already-blocked identity). The fix respects run_id = digest of frozen.json and the index being load-bearing for the deliberately-purged hold (replace with a digest-only marker, never a silent delete), with interrupted-recovery tests. The original RAW tombstone input boundary is the Architect's call.",
+      "evidence": "SATISFIED 2026-10-21T23:12:48Z: rodriveracom/zeofetch #20 at a45e00eeb500d24a0f59dce5df911c133769e374 (Council APPROVE reviews/2026-10-21-zeofetch-20-a45e00ee-APPROVE.md, signed by the Architect, council/approve success) merged as 67869c222a039d272a7052bf3a421273cd2bc5a8 at 2026-10-21T21:57:37Z. It purges the named derived residue (frozen.json message_ids, entries/events provider_message_id, page index base_id to a load-bearing marker, arXiv RAW-digest mirror minimised) and keeps the original source tombstone as ruled (ans_f56b7465fb72ccfb). Superseded evidence at 1e1d1094 stays in the original record."
+    }
+  ]
+}

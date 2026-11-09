@@ -1,0 +1,7 @@
+Seat: zeocouncil-maintainer
+sow: ZEOMESSENGER-SOW-28
+
+Read 2026-10-24T18:10:07Z by me directly (both based on main c107e46b).
+#97 at 9aef61ccf4836195b0336e190e5493de7f0f0a59 (four new seats in the wake map): +30/-2 in deploy/codex-seats.json, deploy/seats.json and deploy/zmsgd-nodes.proposed.json. Four rows (dt-clipping-maintainer -> .../tldw, sovereign-agent-maintainer, dt-media-vault-maintainer, dreamhuggers-expenses-maintainer) on host mac-mini.tail29b7b0.ts.net, cwd /Volumes/ZeoWork/<seat>/<repo>. All four cwd directories EXIST (checked). The repo is private (internal host names acceptable). Data only, no code. Gate: comment 17:15:22Z, HEAD 9aef61c, DIRTY 0, make verify EXIT 0, log 895d88cb (an earlier EXIT 2 on two load-timed main tests, repaired by #99). Lane precheck: RESULT PASS. APPROVE. The live map change is an operator install (an unlock) batched with #96.
+#99 at 9efe9c18a5233587e6e3ffdd227f761cc772da6e (two load-timed baseline tests): the coalesce test's feed context timeout goes 40 s -> 180 s (a harness bound, not the asserted property), and the fetch-burst bound slack goes +3 -> +5 per window span, still far below the 50 that one-per-message would give, so coalescing remains asserted. Tests only, no production code. Gate: comment 16:11:40Z, HEAD 9efe9c1, DIRTY 0, EXIT 0, log ebd65339. Lane precheck: RESULT PASS. APPROVE.
+Note: the gate records are in PR comments, not bodies (as with zeocouncil #55). Each later merge leaves the others behind main: re-issue on update.

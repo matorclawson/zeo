@@ -1,0 +1,17 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeofetch",
+  "repo_id": 1423654259,
+  "pr": 14,
+  "head": "9b3d0dc396382aad13098dc06a60af1426e38bd8",
+  "conditions": [
+    {
+      "id": "pacing-root-is-machine-wide",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "9b3d0dc396382aad13098dc06a60af1426e38bd8",
+      "text": "Before any live collector uses this pacer: DEFAULT_ROOT = Path.home()/.local/state/... (arxiv_pacing.py:22) is per-HOME, not shared-machine. Two callers with different HOME values (a launchd service and a seat, or an agent with an isolated HOME) get separate locks and journals, and their connections can overlap with no 3 s gap. Use a fixed absolute machine path, or a required, validated root recorded in the receipt, or state the same-HOME/user limit in the module and in the operational checkpoint, beside the cross-machine sole-writer condition",
+      "evidence": ""
+    }
+  ]
+}

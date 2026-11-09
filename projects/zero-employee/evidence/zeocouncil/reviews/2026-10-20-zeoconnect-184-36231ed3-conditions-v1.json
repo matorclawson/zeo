@@ -1,0 +1,15 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 184,
+  "head": "36231ed3e47756a8648112122b842df4a97425d0",
+  "conditions": [
+    {"id": "gate-and-venue", "phase": "pre_merge", "state": "satisfied", "head": "36231ed3e47756a8648112122b842df4a97425d0",
+     "text": "make verify at this head and a venue receipt for the migration bytes",
+     "evidence": "verify-ownerwords-36231ed3....log names the head first and last, 2627 passed, exit 0; receipt sha256 458e5fd1 equals the migration file at this head; run1.json passed=true, postgres_tests exit 0, 62 migrations, started 05:16:31Z (read by Council)"},
+    {"id": "attended-apply-readback", "phase": "post_deploy", "state": "unsatisfied", "head": "36231ed3e47756a8648112122b842df4a97425d0",
+     "text": "attended apply by zeoconnect-ops after merge (C2), then a production readback: select description from public.owner_allowable_operations() where operation_id = 'hubspot.newsletter.create_draft' equals the new text byte for byte, and the other nine rows are unchanged. This also closes #181's C-1",
+     "required_evidence": "the apply note plus the readback transcript"}
+  ]
+}

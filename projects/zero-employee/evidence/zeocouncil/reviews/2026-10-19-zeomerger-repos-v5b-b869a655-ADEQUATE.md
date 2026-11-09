@@ -1,0 +1,9 @@
+sow: ZEO-LEDGER-SOW-2 (msg-zeo-ledger-zl-merger-v5b-delivery). Council diff-check of merger v5b (/Volumes/ZeoWork/tmp/zeo-ledger/zeomerger-repos-v5b: script b869a655, config 639a6179, line b134d5fe, SHA256SUMS a41023f8, all verified) against the INSTALLED v5a3 (ceaf6a55) and the ADEQUATE v5. Verdict id zc-zm-v5b-b869-v1.
+CHECKED by Council:
+- config-new.json is byte-identical to the v5 config (639a6179). With the 4 brand entries deleted (repos and interim.seats for rodriveracom/zeroemployee-brand and rodriveracom/profrod-brand), it equals v5a3 under jq -S. 0 interim.seats keys are missing from repos. The brand repo ids are 1167540504 and 1319704043, matching the operator's B2 line.
+- Script: the NON-COMMENT diff against v5a3, read in full: OLD_SHA becomes ceaf6a55 (the installed v5a3) and NEW_SHA 639a6179; the V5A3 to V5B labels; the undo directory undo-repos-v5b-; the refusal and 'before:' texts name ceaf6a55 and 639a6179. Nothing else. 'set -euo pipefail' is at line 11; bash -n ok. It refuses unless the installed config is ceaf6a55, and self-undoes on a non-zero merger run.
+- Line: one line, 0 '||', 0 '!', ASCII, no CR; the pin equals the script sha; the same shape as the v5a3 line.
+- zeo-ledger also loaded the config with the merger's own loadConfig offline (43 repos, 43 seats); Council did not re-run that.
+VERDICT: ADEQUATE for the operator's next bounded batch. Expected: 'RESULT ZEOMERGER-REPOS-V5B OK config=639a6179 repos=43 run-exit=0'. On UNDONE or REFUSED: stop and report.
+P3: interim.seats gives each brand repo the FULL 32-prefix seat list, as v5 did. Least privilege would be the owners' prefixes (zeroemployee/, profrod/, plus the zeo-ledger and architect carriers). Every merge still needs council/approve, so this isn't blocking; narrow it at the registry replacement.
+NOTE: #311 merged at 2026-10-19T00:57:01Z by app/mator-merger (zeo-ledger's public readback), about 2.5 minutes after v5a3 was installed.

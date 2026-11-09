@@ -1,0 +1,26 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 208,
+  "head": "952b32a0f1507919fd6e865cf6fcf24e4b23e7ac",
+  "conditions": [
+    {
+      "id": "publish-recomputes-approved-bundle",
+      "phase": "post_deploy",
+      "state": "satisfied",
+      "head": "952b32a0f1507919fd6e865cf6fcf24e4b23e7ac",
+      "text": "BEFORE ANY OPERATION USES THE template_bundle KIND: the publish_template_source executor reads the DRAFT files it is about to publish, computes the bundle hash the same way (bundle_hash over sorted [path, sha256]), and refuses unless it equals the bundle hash in the approved snapshot",
+      "evidence": "SATISFIED at 2026-10-21T00:24Z: zeoconnect #209 (Council APPROVE at c4bba2d5, 2026-10-21-zeoconnect-209-c4bba2d5-APPROVE-CONDITIONS.md; signed; MERGED 2026-10-21T00:23:00Z as 4e2909ca7a35b795414fe9d3df5a08adf68945bf, read on GitHub by the Council): the publish executor reads every named path from the draft environment, recomputes bundle_digest (cross-tested equal to snapshot.bundle_hash on #208's golden), refuses digest_differs before any write, and PUTs to published the very bytes it hashed."
+    },
+    {
+      "id": "upload-sends-exactly-hashed-bytes",
+      "phase": "post_deploy",
+      "state": "satisfied",
+      "head": "952b32a0f1507919fd6e865cf6fcf24e4b23e7ac",
+      "text": "BEFORE ANY OPERATION USES THE template_bundle KIND: the upload_template_source executor sends exactly the UTF-8 bytes the snapshot hashed, for every file named, and refuses what the snapshot refuses (more than 40 files, repeated or over-long paths, non-UTF-8 text)",
+      "evidence": "SATISFIED at 2026-10-21T00:24Z: zeoconnect #209 (as above, merged 4e2909ca): upload recomputes bundle_digest over the files and refuses a mismatch before any write; it sends content.encode(\"utf-8\") for every file named, the same bytes it hashed (byte-exact BOM/CRLF/non-ASCII round-trip test; codec mutants killed); it refuses more than 40 files, repeated paths, paths over 200 characters and lone surrogates."
+    }
+  ],
+  "supersedes": "conditions-v1-superseded-0024"
+}

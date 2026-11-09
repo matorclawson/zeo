@@ -1,0 +1,6 @@
+sow: ZEOMESSENGER-SOW-26 (msg-zeomessenger-repin02b-20261018). Council diff check at matorclawson/org-zeroemployeeorg@2d387192afc354c8337dfca53098ce70107a581c. Verdict id zc-zm-repin02b-2d38-v2.
+VERDICT: ADEQUATE.
+(1) New packet versions: Council's own 'git diff --name-only' of each old vs new folder shows ONLY README.md and SHA256SUMS changed: cd v0.8 to v0.9, cutover v0.7 to v0.8, backup v0.8 to v0.9, build0 v0.6 to v0.7. scripts/ and tests/ are byte-identical, so every pinned script hash in the lines holds.
+(2) ROUTE0 v0.4 (scripts/route0.sh sha256 be811638e145752a52a7c82a88935befc69235cceb004213bb2bf9dc5151e120; the script embedded in the paste hashes to the same value): the diff from v0.3 (ADEQUATE) is ONLY: default address 77.42.13.230; output folder ~/route0-02-20261018; remote command 'uname -m; hostname'; the RESULT adds hostname= (line 2 of the output); arch is now line 1. The pinned login options are unchanged. Paste: 0 '||', 0 '!', no '#' lines, ASCII. The Architect pages v0.4 (NOT v0.3) against -02; hostname= must read zeo-internal-production-02.
+(3) CONF, DNS and the tailnet ACL come as their own deltas after ROUTE0 passes on -02. (4) Nothing runs before that. (5) The CX23 pins are removed as a dated SOW-26 line.
+The host-key ruling zc-route0-hk-ruling-v1 applies to -02, preferably with a first-boot console capture if the server is rebuilt.

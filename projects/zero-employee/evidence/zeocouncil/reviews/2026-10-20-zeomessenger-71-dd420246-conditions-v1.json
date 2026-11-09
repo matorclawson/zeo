@@ -1,0 +1,33 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeomessenger",
+  "repo_id": 1411750493,
+  "pr": 71,
+  "head": "dd420246adebffb2a4ad75eff7615d56ef63eb80",
+  "conditions": [
+    {
+      "id": "head-bound-gate",
+      "phase": "pre_merge",
+      "state": "satisfied",
+      "head": "dd420246adebffb2a4ad75eff7615d56ef63eb80",
+      "text": "full make verify at the exact head",
+      "evidence": "/Volumes/ZeoWork/zeomessenger/tmp/verify-pr71-dd42024.log sha256 b72213a3493170db5ae05afe84179b30c93e3d2506aec00989b2968e63ef1ad9: first line HEAD dd420246adebffb2a4ad75eff7615d56ef63eb80; all gates passed; EXIT 0 (read by Council 09:28Z)"
+    },
+    {
+      "id": "follow-up-bounded-filter-and-exit-status",
+      "phase": "pre_merge",
+      "state": "satisfied",
+      "head": "dd420246adebffb2a4ad75eff7615d56ef63eb80",
+      "text": "hash filter plus self-heal; grep or awk error status no longer swallowed",
+      "evidence": "dd42024 (read by Council 09:28Z): mark_told is one LC_ALL=C awk hash-set pass (FILENAME==ARGV[1] guard, not NR==FNR), prints only unseen ids, exits 1 on an existing duplicate, and then heals the file by mktemp, sort -u and mv in the same dir; awk errors (rc>1) and append failures return 1, and the double-pipe-true is gone; the jq lookup uses ($p|tostring)"
+    },
+    {
+      "id": "told-files-deduplicated-before-install",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "dd420246adebffb2a4ad75eff7615d56ef63eb80",
+      "text": "In the attended step, BEFORE the new client runs, read back every told-* file: the line count must equal its LC_ALL=C sort -u count, and record the sizes (counts only, never ids). zeomessenger reports an out-of-band dedupe with the originals kept in tmp/told-backup-20261020; the readback records that state. The new self-heal now also covers any file that is missed",
+      "evidence": ""
+    }
+  ]
+}

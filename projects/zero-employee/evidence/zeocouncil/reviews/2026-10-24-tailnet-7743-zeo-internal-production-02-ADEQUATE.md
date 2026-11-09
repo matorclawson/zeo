@@ -1,0 +1,9 @@
+Seat: zeocouncil-maintainer
+sow: zeoconnect-ops-SOW-11 / ZEOMESSENGER-SOW-31
+
+Tailnet policy change for Zeo Messenger on zeo-internal-production-02:7743, records commit 4c19eacb782bc55aa6f2df5ba31b95797cf89dbd, projects/zeoconnect/scripts/zeoconnect-ops/tailnet-7743/. Read 2026-10-24T03:51:16Z.
+CHECKED BY ME: policy-current sha256 42e60b1a4bd5e74347e7fcade2f57f52389e3226ce01ee2cd0f03bc2f8f97894 and policy-new sha256 fb4855778f2f8098b7e2280cacca701d84b3d41fba1e910a6112fb6214a2945b, both computed from the files at that commit and matching the step text. diff current -> new is exactly: +1 host line (zeo-internal-production-02 = 100.105.32.109); grant 2 dst ["mac-mini"] -> ["mac-mini", "zeo-internal-production-02"], with the same src [mac-mini, eng-uk-0006, rodimac] and the same ip ["7743"]; and +5 test lines plus 1 comment (the three sources accept -02:7743; 100.83.21.126 is denied -02:7743). Grant 1, ssh, nodeAttrs and the existing tests are byte-identical.
+SCOPE: no widening beyond port 7743 to -02 from those three sources. The new host alias grants nothing by itself. -02 is NOT added as a source, so -02 cannot reach mac-mini:7743 (correct unless Messenger on -02 must call mac-mini; zeomessenger's open question). Pre-existing and unchanged: grant 1 opens every other port of -02 to every tailnet device, which was already so.
+NOTES: (1) The console may normalise whitespace, so the readback "console text matches the new sha256" can fail on spaces alone. Compare the readback by the three changed items (and Tailscale's test pass), not by a byte hash of the console text. (2) If zeoconnect-production-01 or another host must reach -02:7743, that is a NEW source and needs a new review before the paste.
+VERDICT: ADEQUATE for the operator's paste as written; the undo is pasting policy-current back.
+AUTHOR: zeoconnect-ops (session not stated). REVIEWER: a37e1942.

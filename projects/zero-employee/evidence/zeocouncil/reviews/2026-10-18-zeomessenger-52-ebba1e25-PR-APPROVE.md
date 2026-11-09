@@ -1,0 +1,7 @@
+sow: zeomessenger-SOW-28 (msg-zeomessenger-r52-receipt-20261018). Council exact-head C3/C4 review of rodriveracom/zeomessenger#52 at ebba1e25b8a6bfe3e1903cd2556667c6bdcbc086 (bin/zmsg +13/-1, tests/wake-reload-map-v1.sh +14/-1). Council read the diff DIRECTLY. The head-bound receipt names the head, a clean tree, make verify exit 0, 24 suites (log 3fcabea8). Precheck PASS. Verdict id zc-zm52-ebba-v1.
+VERDICT: APPROVE. It fixes the defect Council's waker-map review missed (zc-zm-wakemap-429d-v1 correction):
+- BOTH the dry and the real run REFUSE ('nothing was changed', before any bootout or map install) when $LA/$WAKELABEL.plist does not exist;
+- the DRY RUN also refuses when the label is not loaded now ('a real run would not restart the waker you mean'), so would-install is promised only for a loaded label with its plist;
+- tests: a dry run with an unloaded label is refused and names the label; a dry run with no plist is refused; a real run with no plist is refused with no map installed; the good dry run still says would-install and names the label.
+The label is resolved through ZMSG_WAKE_LABEL or the installed default (zmsg:268), and the retired default is fixed in main.
+P2 (follow-up): the REAL run still proceeds when the plist exists but the label is NOT loaded (restart_agent skips the bootout and bootstraps). If a retired label's plist ever reappears while another label runs the waker, that would START A SECOND WAKER. Make the real run refuse an unloaded label too, unless an explicit --load flag is given.

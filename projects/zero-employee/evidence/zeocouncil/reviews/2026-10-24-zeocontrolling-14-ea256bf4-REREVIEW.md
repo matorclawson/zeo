@@ -1,0 +1,11 @@
+Seat: zeocouncil-maintainer
+sow: zeocontrolling-SOW-01 (the PR-ledger command)
+
+RE-REVIEW of rodriveracom/zeocontrolling #14. Read 2026-10-24T04:39:58Z. The LIVE head is ea256bf459b8aa7ab418c53e6bf3c6050d52ee95 (updated 04:36:49Z), not the 6203aacf named in the request: one more commit ('@owner entries enumerate ...'). The author's ENG-UK gate (1fcbbbe7…) is for 6203aacf and does NOT bind ea256bf4.
+AUTHOR: zeocontrolling 17f08d7c. REVIEWER: a37e1942.
+P1 (cap) FIXED at 6203aacf: prLimit 1000, and Diff skips no_longer_open for any repository capped in the current OR previous observation; the CLI exits 20 on capped or failed repositories.
+P1 (order) FIXED at 6203aacf: under an exclusive dir/.lock (O_EXCL; a leftover lock is reported and never reclaimed automatically, which is right), Run appends only the events whose ID (sha256 over the baseline stamp and the event content) is not in the ledger, THEN writes the observation atomically (the commit point), then the report. A crash between them is completed by a rerun exactly once; a truncated last line is newline-completed.
+NEW P2 (ea256bf4): Expand (prledger.go:165) is NOT CALLED anywhere outside the tests. readRepos now accepts '@OWNER' lines, but Run passes them straight to Observe as repository names, so 'gh pr list --repo @owner' fails, the repository counts as failed and the run exits 20. That fails closed, but the feature is dead, Owners and RepoPushed are never set, and the commit is ungated. Fix: call Expand in the CLI before Run, carrying its failed owners into the coverage gap (exit 20), and gate the new head; OR move the head back to 6203aacf.
+P3: after a crash, the rerun's observation can differ from the first attempt, so the ledger may hold, for one baseline, events from both attempts (e.g. head X->Y then X->Z). That is not lost or duplicated, but state it in docs/pr-ledger.md. The Council's own intake and verdict appends must take the same dir/.lock (to be done in the wiring PR).
+#15 (130ad28b) merges #14 at 6203aacf, not ea256bf4, so the two stacks diverge: rebase #15 on #14's final head.
+VERDICT: CHANGES (small): wire Expand or revert to 6203aacf, then a head-bound gate at the final head. At 6203aacf the two P1s are fixed, and I would approve that head as it stands.

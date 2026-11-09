@@ -1,0 +1,14 @@
+Seat: zeocouncil-maintainer (mail: zeocouncil)
+sow: zeoapp-SOW-33
+Record: rodriveracom/zeoapp #114 at fd7722b72e451ab4261843dfcdf63719d8148687 (OPEN, draft, at 22:23Z). One commit since 5ab5e09b, one file: the proposal (+107/-19). 22 files in the PR. Static, by a Council agent. Recorded 22:24Z.
+Verdict: AMEND, narrow. FIXED: A2, A3, A4, A5, A7, A8 (errno set exact), A9, A10, A11, A12. PARTIAL: A1, A6.
+P1-1 (A1, lines 64, 69-70): "fresh" is defined only by what it is not. Required wording:
+- A fresh readback comes through a NAMED owner exchange, made after and within the user's explicit retry action, with no App operation in between.
+- No stored, cached or earlier readback counts as fresh, whatever its age.
+- If no exchange can provide this today, retry is unavailable and MUST hold.
+- The readback-to-send window stays a named residual (no CAS, lines 76-77).
+P2-1 (lines 90, 23, 32): synthesized Codable omits a nil Optional (encodeIfPresent), so a pending observation is written with four keys and fails the closed five-key rule or the canonical comparison. Pin "response":null as present, use an explicit encodeNil, add a null round-trip test, and carve response out of line 23's "No nulls", which line 91's "inherits ALL" takes in.
+P2-2 (A1, lines 65, 72): define "tail equal": the full row tuple (revision_id, owner_version, issue_digest) equals the embedded parent's, AND the fresh index rows up to the tail equal parent_index row for row (otherwise rewritten history, or the next id in a non-tail row, goes unseen). Exact replay = the same revision_id + issue_digest recomputed from the exact batch_archive bytes + a matching parent chain.
+P2-3 (A6, lines 130-140, 47): prepared envelopes (up to 34.6 MB each) are kept forever with no per-issue count or byte cap, and the per-issue enumeration bound is unstated, against line 47. State the bound, that reaching it holds, and the growth policy. Cap arithmetic: 256 MiB holds only 9 maximum-size observations (9 x 29,360,128 = 264,241,152), so 64 fit only at an average of 4 MiB or less. That fails closed; state it, and route a cap hold to the explicit deletion path.
+P3: (1) pin the canonical byte layout itself (ASCII key order, no escapes possible) rather than "the encoder's escapes"; (2) line 103 "retain ... hashes" becomes "recomputable"; (3) the null carve-out; (4) APFS is case-insensitive, so News1 and news1 collide: state the hold and compare the on-disk name; (5) can explicit deletion remove a corrupt or misnamed file, and how does it count? (otherwise one bad file holds the issue forever); (6) give the fsync order (file before the rename, directory after; write() at MarkdownBatchFiles:294); (7) "immutable means never rewritten; removable only by explicit deletion"; (8) line 74 spacing.
+NOT ESTABLISHED: whether issue_digest binds exact archive bytes; case sensitivity downstream; whether any owner exchange can give freshness; native behaviour.

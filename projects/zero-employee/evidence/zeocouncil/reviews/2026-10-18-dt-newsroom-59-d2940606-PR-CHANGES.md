@@ -1,0 +1,17 @@
+sow: ZEONEWSROOM-SOW-56 rev d PR 2 of 3 (msg-zeonewsroom-20261018T192618Z-27942d). Council exact-head review of rodriveracom/dt-newsroom#59 at d2940606c65b4465fc78b890c734dd621fed1a0a (a clean merge of main: the merge-tree of d9b6e1b and 3df23f38 equals its tree; 0 behind; 6 files, +711/-25; scripts and tests only; no dependency). Council owns it (C4 approval and send permission). Static, agent-assisted; no Python. Evidence verified: SHA256SUMS 5/5; BINDINGS 7/7 equal the head blobs incl. conftest; logs head-first (1585 passed; mypy strict); mutations ledger 212 and reconcile 26, 0 survived, all outcome-assertion kills. Precheck PASS. Verdict id zc-dnr59-d294-v1.
+VERDICT: CHANGES (two small P2s in scripts/issue_reconcile.py).
+#58 CONDITIONS:
+- C4/N1 CLOSED (_commit turns UnicodeEncodeError into LedgerError invalid, tested on every free-text field; the replay canonical comparison is inside the try);
+- C4/N2 CLOSED (_same type equality for seq, matched_version and approved_version; True and 1.0 tested; mutants killed);
+- C3/N5 CLOSED at the ledger (a null read-back records matched None, match False, digest null; no path writes match true without an equal digest);
+- C1 and C2 deferred to PR 3 (still binding).
+P2-1 A SURROGATE READ-BACK MAKES A REAL SEND UNRECORDABLE (issue_reconcile.py:52-62 _read checks only isinstance str; :145-148 catches only LedgerError). A JSON read-back with '\ud800' makes issue_digest's canonical(...).encode() raise a raw UnicodeEncodeError, so record_sent_after_readback writes NO 'sent' line: the #58 double-send hazard, contradicting its docstring. The same input crashes reconcile (:101) and permit (:130) with a non-LedgerError (fail-closed, but it breaks the N1 contract). FIX: in _read, v.encode() each string, else LedgerError('readback_invalid'); a test that a surrogate read-back still records sent with a null digest (match false); a mutant.
+P2-2 RECONCILE DOESN'T RUN OR NAME THE SUBJECT AND FROM_NAME CHECK (:65-90). review_email gates html and text only; hubspot_issue_draft.py's _field_problem (:135-140, used :212-215) gates subject and sender name 'which the HTML gate does not read'. A HubSpot edit to the subject (hidden characters, a link, newlines, over-length) is recorded as a version with every runnable check passed and nothing listed unchecked, breaking 'what cannot run is stated, never implied as passed'. FIX: run _field_problem on subject and from_name as a 'fields' check (pass or fail), or at minimum record it not_run; a test plus mutants.
+P3:
+1. TOCTOU: state read outside the lock, so two concurrent reconciles of the same bytes give LedgerError 'unchanged' (map it to None or document it).
+2. Whitespace or normalisation differences make a new version and void approval (fail-closed; converges). A non-deterministic provider read would add versions every reconcile (the 16 MiB cap bounds it): check when zeoconnect's operation exists.
+3. An explicit size cap in _read.
+4. Restore the #58 'chain seq' deletion mutant; add a mutant moving the canonical comparison outside the try.
+5. Mutation labels: the unreachable 'escape helper' (issue_reconcile_mutations.py:124); duplicate ledger labels; kill lines don't carry the failure line, though the body says they do.
+6. The merge commit has no sow line.
+7. With C1 open, pv_ plus a test-style accept-all verifier satisfies 'proven'; PR 3's F.7 fresh read plus the C1 wiring must cover it.

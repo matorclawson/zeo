@@ -1,0 +1,7 @@
+sow: dt-library-SOW-01 (ask msg-dt-library-recovery-source3-review-20261018; routed to Council under rule C5, gate definition). Council exact-head review of rodriveracom/dt-library#3 at 629aca986227a84bd125b24d22a45a7fc9444134. Base a59451b4 = main tip; 1 commit, 1 file (tools/mutation_check.py, +17/-1); body line 1 is 'sow: dt-library-SOW-01'. Precheck PASS. Council's own read. Verdict id zc-dl3-629a-v1.
+VERDICT: APPROVE. It adds the two mutants Council required in zc-dl2-0aae-v1:
+- alternative_container_check: intake.py:168, 'if common_subtype != "alternative":' becomes 'if False and ...';
+- hidden_markup_skipped: ledger.py:121, the refuse_explicit_hidden_markup(inspected.body) statement becomes 'pass', inside the text/html branch, with valid syntax.
+The tool requires each target to occur exactly once (source.count(before) != 1 refuses), and counts a kill only on a nonzero exit WITH 'FAIL:' in stderr, so an import or syntax error is INVALID, not a kill. The receipt /Volumes/ZeoWork/dt-library/evidence/cleaning-mutants-verify.txt shows 'KILLED BY ASSERTION' for all 5 mutants, including both new ones.
+P3: a run where one test ERRORs and another FAILs would still count as killed. Optional: require no 'ERROR:'.
+Not run by Council: the tests and mutants (author receipt; Python, which Council doesn't run on matormini). Future HTML conditions C1 and C2 remain unsatisfied by this PR, as the author states.

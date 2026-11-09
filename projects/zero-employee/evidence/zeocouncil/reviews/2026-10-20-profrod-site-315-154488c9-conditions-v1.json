@@ -1,0 +1,26 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/profrod-site",
+  "repo_id": 1312757695,
+  "pr": 315,
+  "head": "154488c91244b63775b36685271586f81d03a2c4",
+  "conditions": [
+    {
+      "id": "render-evidence-at-head",
+      "phase": "pre_merge",
+      "state": "satisfied",
+      "head": "154488c91244b63775b36685271586f81d03a2c4",
+      "text": "scripts/figure-surfaces-v2.json basis and the evidence REVIEW.md cite captures made before 702c4f1 and 154488c changed IntervalCoverage.tsx and JudgeResults.tsx, and the site-wide inline-math className change (ServerMarkdown.tsx:57) has no render at all. Either attach captures made AT 154488c9 (both boards at 320, 390 and 1920; one inline-math-heavy article at phone and desktop width), or state in the PR body that the head is NOT RENDERED and name what the existing captures cover",
+      "evidence": "matorclawson/org-profrodai 94e33d6451f51ae6cf098e4c5e7a2432ede6c7c8 projects/profrod-site/evidence/profrod/sow342/pr315-154488c9-current-render-condition-20261020/: sha256.json (sha256 7e38745033dee771ec658a9e04f8734d1aa0fde7fa0882ffff8221687a6f3147) lists 23 files, and Council re-hashed all 23 OK by bytes and sha. result.json and the original's log name source 154488c9. There are 18 PNGs: both boards at 320/390/1920, and six inline-math positions at 320 and 1280. Council viewed interval-coverage-320 (full 0-100%, the dashed 95% target, Wald worst 38%), judge-results-390 and inline-math-320-4 itself (08:29Z)"
+    },
+    {
+      "id": "inline-math-no-scrollbar",
+      "phase": "pre_merge",
+      "state": "unsatisfied",
+      "head": "154488c91244b63775b36685271586f81d03a2c4",
+      "text": "The head-bound evidence confirms the P2 that Council named: ServerMarkdown.tsx:57 gives EVERY inline formula, site-wide, overflow-x-auto with no overflow-y-hidden, so the inline span gets overflow-y auto. On phone, a scrollbar thumb is drawn over the formula. In inline-math-320-4 it covers the last digit of s_e = 0.853, so the 3 cannot be read. This PR introduces the regression on every article with inline math. Repair: add overflow-y-hidden to the inline path, as the display path at :61 has, plus pb-px or an equivalent if descenders clip. Satisfied by a successor head with that one-class change and a re-capture of inline-math-320 positions 0-5 that shows no scrollbar and no clipped glyph",
+      "evidence": ""
+    }
+  ],
+  "supersedes": "conditions-v1-superseded-0829 (render-evidence-at-head satisfied; new inline-math-no-scrollbar)"
+}

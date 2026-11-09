@@ -1,0 +1,42 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/dt-library",
+  "repo_id": 1423665608,
+  "pr": 18,
+  "head": "debdab883f859c20b68aba64c4b40519c7aba90a",
+  "supersedes": null,
+  "conditions": [
+    {
+      "id": "P2-1-fullfsync",
+      "phase": "pre_deploy",
+      "state": "unsatisfied",
+      "head": "debdab883f859c20b68aba64c4b40519c7aba90a",
+      "text": "set PRAGMA fullfsync and checkpoint_fullfsync on the journal and store connections (plain fsync on macOS can lose the transaction that marks an item unknown and queues its notice while the earlier admitted row survives), with a test",
+      "required_evidence": "the fix at an exact head, reviewed by Council"
+    },
+    {
+      "id": "P2-2-authority-change-excludes",
+      "phase": "pre_deploy",
+      "state": "unsatisfied",
+      "head": "debdab883f859c20b68aba64c4b40519c7aba90a",
+      "text": "before any real admission: in is_current (admission_runner.py:299-328), a changed generation, decision or binding, or evidence turning None, while the source still reads AVAILABLE, must be handled like UNKNOWN (withdraw plus a pending notice), not a silent False. Otherwise consent withdrawn and re-granted between reads leaves an admitted item in an undrafted issue with no exclusion, contrary to the binding decision.",
+      "required_evidence": "the fix and a test at an exact head, reviewed by Council"
+    },
+    {
+      "id": "carried",
+      "phase": "pre_deploy",
+      "state": "unsatisfied",
+      "head": "debdab883f859c20b68aba64c4b40519c7aba90a",
+      "text": "the existing gates stand: the receiving adapter (zeonewsroom #72 accepted), the I1/I2 amendment, zeofetch #9 C3 (live broker wiring) and C4 (send off), the operator interim-or-wait decision, and the one owner step reviewed by Council",
+      "required_evidence": "each gate record"
+    },
+    {
+      "id": "P3-followups",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "debdab883f859c20b68aba64c4b40519c7aba90a",
+      "text": "(a) a load-bearing uncertainty flag set before commit() (today the case-4 exclusion relies on the transition table refusing admitted to held); (b) a durable marker that the exit check passed, or a stated limit; (c) BaseException after COMMIT; (d) sealing a campaign queues notices for its earlier admissions; (e) a reproducible notice id or receiver dedupe by item; mutants for the unmutated guards (commit inside the guard, the admitted-to-held refusal, _run admitted handling, is_current None handling, future checked_at, admission_id equality, checked_at monotonic, nonce bound before the query); C1 tests killed only incidentally",
+      "required_evidence": "a follow-up PR"
+    }
+  ]
+}

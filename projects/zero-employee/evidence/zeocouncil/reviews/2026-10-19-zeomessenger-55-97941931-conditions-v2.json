@@ -1,0 +1,42 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeomessenger",
+  "repo_id": 1411750493,
+  "pr": 55,
+  "head": "979419316f1e50f45ab9fff6ba1ea4ef30b60f5c",
+  "supersedes": "2026-10-19-zeomessenger-55-d5b1aa7a-conditions-v1.json",
+  "conditions": [
+    {
+      "id": "C1-verify",
+      "phase": "pre_merge",
+      "state": "satisfied",
+      "head": "979419316f1e50f45ab9fff6ba1ea4ef30b60f5c",
+      "text": "full make verify PASS at exactly this head is posted on PR 55",
+      "evidence": "https://github.com/rodriveracom/zeomessenger/pull/55 comment 2026-10-19T17:15:21Z by matorclawson: make verify PASS exit 0 at 9794193 (re-run after Council pkill incident)"
+    },
+    {
+      "id": "C2-doorbell-cost",
+      "phase": "pre_deploy",
+      "state": "satisfied",
+      "head": "979419316f1e50f45ab9fff6ba1ea4ef30b60f5c",
+      "text": "no per-minute full-store should-ring scans: the 10 runtime:claude rows are left out of this install",
+      "evidence": "head 9794193 deploy/codex-seats.json: 22 rows, 0 runtime:claude (Council jq count)"
+    },
+    {
+      "id": "C3-host-scoped",
+      "phase": "pre_deploy",
+      "state": "unsatisfied",
+      "head": "979419316f1e50f45ab9fff6ba1ea4ef30b60f5c",
+      "text": "after the install the waker runs with -host mac-mini.tail29b7b0.ts.net, so the ENG-UK pomar row is not served on the Mac mini",
+      "required_evidence": "post-install ps line of zmsg-codex-wake showing -host mac-mini.tail29b7b0.ts.net"
+    },
+    {
+      "id": "C4-readback",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "979419316f1e50f45ab9fff6ba1ea4ef30b60f5c",
+      "text": "post-install readback: 21 codex seats watched with unchanged cwd, no CANNOT DELIVER for pomar on the Mac mini",
+      "required_evidence": "the waker log lines after install"
+    }
+  ]
+}

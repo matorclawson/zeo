@@ -1,0 +1,50 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeomerger",
+  "repo_id": 1414997236,
+  "pr": 10,
+  "head": "2053340ef154d6ba3841804532fbe2fb38b35e9e",
+  "supersedes": "PR 8 sidecar 2026-10-19-zeomerger-8-2053340e-conditions-v1.json (same head; PR 8 to be closed)",
+  "conditions": [
+    {
+      "id": "gate-receipt",
+      "phase": "pre_merge",
+      "state": "satisfied",
+      "head": "2053340ef154d6ba3841804532fbe2fb38b35e9e",
+      "text": "make verify PASS at exactly this head",
+      "evidence": "Council own run, clean git checkout, isolated, 18:06:44Z rc=0: records/zeomerger-verify-2053340e-gitcheckout.log; author log /Volumes/ZeoWork/zeo-ledger/pr8-verify-2053340e.log sha256 b7e461b4 (matches the body)"
+    },
+    {
+      "id": "pr-body",
+      "phase": "pre_merge",
+      "state": "satisfied",
+      "head": "2053340ef154d6ba3841804532fbe2fb38b35e9e",
+      "text": "body covers commits 4-6, standalone sow: zeomerger-SOW-02, mutation evidence path and sha256, head-bound receipt",
+      "evidence": "PR 10 body sha256 prefix af0c12e1, read by Council"
+    },
+    {
+      "id": "release-run-v4-asserts",
+      "phase": "pre_deploy",
+      "state": "unsatisfied",
+      "head": "2053340ef154d6ba3841804532fbe2fb38b35e9e",
+      "text": "run v4 in a fresh clone of the merge commit, overrides unset (ZEO_GOLD_URL, RELEASE_GOCACHE, CODESIGN_BIN, RELEASE_UNSIGNED), /usr/bin first in PATH, no parent go.work; RELEASE.json carries commit, version, gold_url, independent_caches true, two_build_equal true, signer, leaf, designated requirement, go1.27.0 darwin/arm64, gold ancestor, sha256, presign_sha256 != sha256, config_sha256, and codesign = /usr/bin/codesign; plus its own codesign --verify --strict -R and -d -r- readback",
+      "required_evidence": "RELEASE.json and the readback transcript"
+    },
+    {
+      "id": "release-run-v4-review",
+      "phase": "pre_deploy",
+      "state": "unsatisfied",
+      "head": "2053340ef154d6ba3841804532fbe2fb38b35e9e",
+      "text": "Council diffs run v4 before the operator page",
+      "required_evidence": "a Council record"
+    },
+    {
+      "id": "release-p3-followup",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "2053340ef154d6ba3841804532fbe2fb38b35e9e",
+      "text": "trap installed straight after WORK is made (release.sh:43-48); stale comment release_test.go:291; earlier P3-8",
+      "required_evidence": "a follow-up PR"
+    }
+  ]
+}
