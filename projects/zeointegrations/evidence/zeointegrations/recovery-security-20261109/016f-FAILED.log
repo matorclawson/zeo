@@ -1,0 +1,271 @@
+AUTHORITY Architect ans_76c036edcf1f1881
+RUN 1 START 2026-11-09T12:07:28.096439+00:00
+HEAD_BEFORE 016f4fe8c1186584569d0c119bdd3c685b778d79
+DIRTY_BEFORE ''
+PYTHON Python 3.14.3
+FLOOR Python 3.12.12
+UV uv 0.12.2 (46ead6098 2026-08-05 aarch64-apple-darwin)
+COMMAND ["make", "setup"]
+uv sync --frozen --all-extras
+Using CPython 3.14.3 interpreter at: /Users/rodbot/.local/share/uv/python/cpython-3.14.3-macos-aarch64-none/bin/python3.14
+Creating virtual environment at: .venv
+   Building zeo-integrations @ file:///Users/rodbot/zeo/seat-gates/zeointegrations/security-016f-20261109T1207Z/source
+Downloading google-api-python-client (16.0MiB)
+Downloading cryptography (3.7MiB)
+Downloading anthropic (2.1MiB)
+Downloading openai (2.2MiB)
+      Built zeo-integrations @ file:///Users/rodbot/zeo/seat-gates/zeointegrations/security-016f-20261109T1207Z/source
+ Downloaded anthropic
+ Downloaded openai
+ Downloaded cryptography
+ Downloaded google-api-python-client
+Prepared 74 packages in 6.41s
+Installed 101 packages in 118ms
+ + annotated-doc==0.0.5
+ + annotated-types==0.8.0
+ + anthropic==2.3.0
+ + anyio==4.15.1
+ + attrs==26.1.0
+ + beautifulsoup4==4.15.0
+ + certifi==2026.7.22
+ + cffi==2.1.1
+ + charset-normalizer==3.5.2
+ + cryptography==50.0.2
+ + deprecation==2.1.0
+ + dnspython==2.9.0
+ + docstring-parser==0.18.0
+ + email-validator==2.3.0
+ + fastjsonschema==2.22.2
+ + ffmpeg-zeo==0.1.0
+ + google-api-core==2.43.0
+ + google-api-python-client==2.201.0
+ + google-auth==2.62.0
+ + google-auth-httplib2==0.4.4
+ + google-auth-oauthlib==1.5.0
+ + googleapis-common-protos==1.76.0
+ + h11==0.16.0
+ + h2==4.4.1
+ + hpack==4.2.0
+ + httpcore==1.0.9
+ + httpcore2==2.16.0
+ + httplib2==0.32.0
+ + httpx==0.28.1
+ + httpx2==2.16.0
+ + hyperframe==6.1.0
+ + hypothesis==6.170.11
+ + idna==3.19
+ + iniconfig==2.3.1
+ + jinja2==3.1.6
+ + jiter==0.18.0
+ + jsonschema==4.26.0
+ + jsonschema-specifications==2025.9.1
+ + jupyter-core==5.9.1
+ + jupytext==1.19.6
+ + markdown-it-py==4.2.0
+ + markupsafe==3.0.4
+ + mdit-py-plugins==0.6.1
+ + mdurl==0.1.2
+ + multidict==7.2.1
+ + nbformat==5.11.1
+ + notion-client==3.1.0
+ + oauthlib==4.0.0
+ + openai==3.37.0
+ + opentelemetry-api==1.45.1
+ + packaging==26.3
+ + platformdirs==4.13.5
+ + pluggy==1.7.0
+ + postgrest==2.33.0
+ + propcache==0.5.4
+ + proto-plus==1.29.0
+ + protobuf==7.36.2
+ + pyasn1==0.6.4
+ + pyasn1-modules==0.4.2
+ + pycparser==3.12
+ + pydantic==2.14.1
+ + pydantic-core==2.50.1
+ + pygments==2.21.0
+ + pyjwt==2.15.1
+ + pypandoc==1.17
+ + pyparsing==3.3.3
+ + pytest==9.1.1
+ + pytest-asyncio==1.4.1
+ + python-dotenv==1.2.4
+ + pyyaml==6.0.3
+ + realtime==2.33.0
+ + referencing==0.37.0
+ + regex==2026.9.29
+ + requests==2.34.2
+ + requests-oauthlib==2.0.0
+ + rfc8785==0.1.4
+ + rich==15.0.0
+ + rpds-py==2026.9.1
+ + ruff==0.15.5
+ + shellingham==1.5.4
+ + sniffio==1.3.1
+ + sortedcontainers==2.4.0
+ + soupsieve==3.0.4
+ + storage3==2.33.0
+ + strenum==0.4.15
+ + supabase==2.33.0
+ + supabase-auth==2.33.0
+ + supabase-functions==2.33.0
+ + tiktoken==0.14.0
+ + tqdm==4.70.1
+ + traitlets==5.16.1
+ + truststore==0.10.5
+ + typer==0.27.3
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.4
+ + uritemplate==4.2.0
+ + urllib3==2.8.0
+ + websockets==15.0.1
+ + yarl==1.25.1
+ + zeo-integrations==0.1.0 (from file:///Users/rodbot/zeo/seat-gates/zeointegrations/security-016f-20261109T1207Z/source)
+ + zeocore==0.43.0
+PHASE_EXIT 0
+COMMAND ["make", "verify"]
+uv run --frozen ruff check .
+E501 Line too long (90 > 88)
+   --> src/zeo_integrations/bluesky/credential_paths.py:121:89
+    |
+119 |         target = base / target
+120 |     if base.is_symlink():
+121 |         raise ValueError("Bluesky credential path is outside its configuration directory")
+    |                                                                                         ^^
+122 |     resolved_base = base.resolve()
+123 |     resolved = target.resolve()
+    |
+
+E501 Line too long (90 > 88)
+   --> src/zeo_integrations/bluesky/credential_paths.py:125:89
+    |
+123 |     resolved = target.resolve()
+124 |     if resolved == resolved_base or not resolved.is_relative_to(resolved_base):
+125 |         raise ValueError("Bluesky credential path is outside its configuration directory")
+    |                                                                                         ^^
+126 |     return str(resolved)
+    |
+
+E501 Line too long (112 > 88)
+   --> tests/test_integrations/bluesky/test_auth.py:322:89
+    |
+320 |     creds_relpath: Path, fake_factory: MagicMock, origin: str
+321 | ) -> None:
+322 |     creds_relpath.write_text(json.dumps({"identifier": "alice", "app_password": "fake", "service_url": origin}))
+    |                                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^
+323 |     provider = BlueskyAuthProvider(credentials_file=str(creds_relpath), session_client_factory=fake_factory)
+324 |     result = provider.authenticate()
+    |
+
+E501 Line too long (108 > 88)
+   --> tests/test_integrations/bluesky/test_auth.py:323:89
+    |
+321 | ) -> None:
+322 |     creds_relpath.write_text(json.dumps({"identifier": "alice", "app_password": "fake", "service_url": origin}))
+323 |     provider = BlueskyAuthProvider(credentials_file=str(creds_relpath), session_client_factory=fake_factory)
+    |                                                                                         ^^^^^^^^^^^^^^^^^^^^
+324 |     result = provider.authenticate()
+325 |     assert result.success is False
+    |
+
+E501 Line too long (108 > 88)
+   --> tests/test_integrations/bluesky/test_auth.py:333:89
+    |
+331 | ) -> None:
+332 |     creds_relpath.parent.chmod(0o755)
+333 |     provider = BlueskyAuthProvider(credentials_file=str(creds_relpath), session_client_factory=fake_factory)
+    |                                                                                         ^^^^^^^^^^^^^^^^^^^^
+334 |     result = provider.authenticate(identifier="alice", app_password="fake")
+335 |     assert result.success is True
+    |
+
+E501 Line too long (90 > 88)
+   --> tests/test_integrations/bluesky/test_auth.py:341:89
+    |
+340 | @pytest.mark.parametrize("relative", [False, True])
+341 | def test_f2_rejects_outside_credential_paths(creds_relpath: Path, relative: bool) -> None:
+    |                                                                                         ^^
+342 |     value = "../../outside.json" if relative else str(creds_relpath.parent.parent.parent / "outside.json")
+343 |     with pytest.raises(ValueError, match="configuration directory"):
+    |
+
+E501 Line too long (106 > 88)
+   --> tests/test_integrations/bluesky/test_auth.py:342:89
+    |
+340 | @pytest.mark.parametrize("relative", [False, True])
+341 | def test_f2_rejects_outside_credential_paths(creds_relpath: Path, relative: bool) -> None:
+342 |     value = "../../outside.json" if relative else str(creds_relpath.parent.parent.parent / "outside.json")
+    |                                                                                         ^^^^^^^^^^^^^^^^^^
+343 |     with pytest.raises(ValueError, match="configuration directory"):
+344 |         BlueskyAuthProvider(credentials_file=value)
+    |
+
+E501 Line too long (94 > 88)
+   --> tests/test_integrations/bluesky/test_auth.py:348:89
+    |
+348 | def test_f2_symlink_escape_cannot_read_or_overwrite_outside_file(creds_relpath: Path) -> None:
+    |                                                                                         ^^^^^^
+349 |     outside = creds_relpath.parent.parent.parent / "outside.json"
+350 |     outside.write_text("unchanged")
+    |
+
+E501 Line too long (90 > 88)
+   --> tests/test_integrations/bluesky/test_client.py:204:89
+    |
+202 |     session = MagicMock()
+203 |     with pytest.raises(ValueError, match="approved HTTPS"):
+204 |         BlueskyClient(service_url=origin, session=session).create_session("alice", "fake")
+    |                                                                                         ^^
+205 |     session.post.assert_not_called()
+    |
+
+E501 Line too long (95 > 88)
+   --> tests/test_integrations/bluesky/test_client.py:215:89
+    |
+213 |     client.create_post_record(repo="did:plc:alice", text="text", access_jwt="fake")
+214 |     assert session.post.call_count == 2
+215 |     assert all(call.kwargs["allow_redirects"] is False for call in session.post.call_args_list)
+    |                                                                                         ^^^^^^^
+216 |     client.service_url = "http://bsky.social"
+217 |     with pytest.raises(ValueError, match="approved HTTPS"):
+    |
+
+E501 Line too long (102 > 88)
+   --> tests/test_integrations/notion/test_oauth.py:275:89
+    |
+274 |     broker, sdk, store = _broker()
+275 |     store.put.side_effect = [SecretRef(handle="access-handle"), RuntimeError("REFRESH_SECRET_CANARY")]
+    |                                                                                         ^^^^^^^^^^^^^^
+276 |     store.delete.side_effect = RuntimeError("ACCESS_SECRET_CANARY")
+277 |     sdk.oauth.token.return_value = {"access_token": "access", "refresh_token": "refresh", "bot_id": "bot-1", "workspace_id": "ws-1"}
+    |
+
+E501 Line too long (132 > 88)
+   --> tests/test_integrations/notion/test_oauth.py:277:89
+    |
+275 |     store.put.side_effect = [SecretRef(handle="access-handle"), RuntimeError("REFRESH_SECRET_CANARY")]
+276 |     store.delete.side_effect = RuntimeError("ACCESS_SECRET_CANARY")
+277 |     sdk.oauth.token.return_value = {"access_token": "access", "refresh_token": "refresh", "bot_id": "bot-1", "workspace_id": "ws-1"}
+    |                                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+278 |     with patch.dict(os.environ, {"NOTION_OAUTH_CLIENT_ID": "id", "NOTION_OAUTH_CLIENT_SECRET": "fake"}):
+279 |         with pytest.raises(NotionAPIError, match="custody") as error:
+    |
+
+E501 Line too long (104 > 88)
+   --> tests/test_integrations/notion/test_oauth.py:278:89
+    |
+276 |     store.delete.side_effect = RuntimeError("ACCESS_SECRET_CANARY")
+277 |     sdk.oauth.token.return_value = {"access_token": "access", "refresh_token": "refresh", "bot_id": "bot-1", "workspace_id": "ws-1"}
+278 |     with patch.dict(os.environ, {"NOTION_OAUTH_CLIENT_ID": "id", "NOTION_OAUTH_CLIENT_SECRET": "fake"}):
+    |                                                                                         ^^^^^^^^^^^^^^^^
+279 |         with pytest.raises(NotionAPIError, match="custody") as error:
+280 |             broker.exchange(code="code")
+    |
+
+Found 13 errors.
+make: *** [verify] Error 1
+PHASE_EXIT 2
+HEAD_AFTER 016f4fe8c1186584569d0c119bdd3c685b778d79
+DIRTY_AFTER ''
+EXIT 2
+RUN 1 END 2026-11-09T12:07:44.607711+00:00

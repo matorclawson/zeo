@@ -1,0 +1,728 @@
+FFFFFFFFFFFFFFFFFFFFF                                                    [100%]
+=================================== FAILURES ===================================
+____ test_f1_refused_origin_never_receives_credentials[http://bsky.social] _____
+
+origin = 'http://bsky.social'
+
+    @pytest.mark.parametrize(
+        "origin",
+        [
+            "http://bsky.social",
+            "https://unapproved.example",
+            "https://bsky.social.evil",
+            "https://user:pw@bsky.social",
+            "https://bsky.social:444",
+            "https://bsky.social/path",
+            "https://bsky.social?redirect=evil",
+            "https://bsky.social#evil",
+            "https://bsky.social\t",
+        ],
+    )
+    def test_f1_refused_origin_never_receives_credentials(origin: str) -> None:
+        session = MagicMock()
+        with pytest.raises(ValueError, match="approved HTTPS"):
+>           BlueskyClient(service_url=origin, session=session).create_session(
+                "alice", "fake"
+            )
+
+tests/test_integrations/bluesky/test_client.py:210: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/zeo_integrations/bluesky/client.py:114: in create_session
+    self._raise_for_error(response)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <zeo_integrations.bluesky.client.BlueskyClient object at 0x10ca55550>
+response = <MagicMock name='mock.post()' id='4507130176'>
+
+    def _raise_for_error(self, response: requests.Response) -> None:
+>       if response.status_code < 400:
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: '<' not supported between instances of 'MagicMock' and 'int'
+
+src/zeo_integrations/bluesky/client.py:83: TypeError
+_ test_f1_refused_origin_never_receives_credentials[https://unapproved.example] _
+
+origin = 'https://unapproved.example'
+
+    @pytest.mark.parametrize(
+        "origin",
+        [
+            "http://bsky.social",
+            "https://unapproved.example",
+            "https://bsky.social.evil",
+            "https://user:pw@bsky.social",
+            "https://bsky.social:444",
+            "https://bsky.social/path",
+            "https://bsky.social?redirect=evil",
+            "https://bsky.social#evil",
+            "https://bsky.social\t",
+        ],
+    )
+    def test_f1_refused_origin_never_receives_credentials(origin: str) -> None:
+        session = MagicMock()
+        with pytest.raises(ValueError, match="approved HTTPS"):
+>           BlueskyClient(service_url=origin, session=session).create_session(
+                "alice", "fake"
+            )
+
+tests/test_integrations/bluesky/test_client.py:210: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/zeo_integrations/bluesky/client.py:114: in create_session
+    self._raise_for_error(response)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <zeo_integrations.bluesky.client.BlueskyClient object at 0x10c90d590>
+response = <MagicMock name='mock.post()' id='4507133200'>
+
+    def _raise_for_error(self, response: requests.Response) -> None:
+>       if response.status_code < 400:
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: '<' not supported between instances of 'MagicMock' and 'int'
+
+src/zeo_integrations/bluesky/client.py:83: TypeError
+_ test_f1_refused_origin_never_receives_credentials[https://bsky.social.evil] __
+
+origin = 'https://bsky.social.evil'
+
+    @pytest.mark.parametrize(
+        "origin",
+        [
+            "http://bsky.social",
+            "https://unapproved.example",
+            "https://bsky.social.evil",
+            "https://user:pw@bsky.social",
+            "https://bsky.social:444",
+            "https://bsky.social/path",
+            "https://bsky.social?redirect=evil",
+            "https://bsky.social#evil",
+            "https://bsky.social\t",
+        ],
+    )
+    def test_f1_refused_origin_never_receives_credentials(origin: str) -> None:
+        session = MagicMock()
+        with pytest.raises(ValueError, match="approved HTTPS"):
+>           BlueskyClient(service_url=origin, session=session).create_session(
+                "alice", "fake"
+            )
+
+tests/test_integrations/bluesky/test_client.py:210: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/zeo_integrations/bluesky/client.py:114: in create_session
+    self._raise_for_error(response)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <zeo_integrations.bluesky.client.BlueskyClient object at 0x10c90d6d0>
+response = <MagicMock name='mock.post()' id='4507135552'>
+
+    def _raise_for_error(self, response: requests.Response) -> None:
+>       if response.status_code < 400:
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: '<' not supported between instances of 'MagicMock' and 'int'
+
+src/zeo_integrations/bluesky/client.py:83: TypeError
+_ test_f1_refused_origin_never_receives_credentials[https://user:pw@bsky.social] _
+
+origin = 'https://user:pw@bsky.social'
+
+    @pytest.mark.parametrize(
+        "origin",
+        [
+            "http://bsky.social",
+            "https://unapproved.example",
+            "https://bsky.social.evil",
+            "https://user:pw@bsky.social",
+            "https://bsky.social:444",
+            "https://bsky.social/path",
+            "https://bsky.social?redirect=evil",
+            "https://bsky.social#evil",
+            "https://bsky.social\t",
+        ],
+    )
+    def test_f1_refused_origin_never_receives_credentials(origin: str) -> None:
+        session = MagicMock()
+        with pytest.raises(ValueError, match="approved HTTPS"):
+>           BlueskyClient(service_url=origin, session=session).create_session(
+                "alice", "fake"
+            )
+
+tests/test_integrations/bluesky/test_client.py:210: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/zeo_integrations/bluesky/client.py:114: in create_session
+    self._raise_for_error(response)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <zeo_integrations.bluesky.client.BlueskyClient object at 0x10cc702b0>
+response = <MagicMock name='mock.post()' id='4507137904'>
+
+    def _raise_for_error(self, response: requests.Response) -> None:
+>       if response.status_code < 400:
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: '<' not supported between instances of 'MagicMock' and 'int'
+
+src/zeo_integrations/bluesky/client.py:83: TypeError
+__ test_f1_refused_origin_never_receives_credentials[https://bsky.social:444] __
+
+origin = 'https://bsky.social:444'
+
+    @pytest.mark.parametrize(
+        "origin",
+        [
+            "http://bsky.social",
+            "https://unapproved.example",
+            "https://bsky.social.evil",
+            "https://user:pw@bsky.social",
+            "https://bsky.social:444",
+            "https://bsky.social/path",
+            "https://bsky.social?redirect=evil",
+            "https://bsky.social#evil",
+            "https://bsky.social\t",
+        ],
+    )
+    def test_f1_refused_origin_never_receives_credentials(origin: str) -> None:
+        session = MagicMock()
+        with pytest.raises(ValueError, match="approved HTTPS"):
+>           BlueskyClient(service_url=origin, session=session).create_session(
+                "alice", "fake"
+            )
+
+tests/test_integrations/bluesky/test_client.py:210: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/zeo_integrations/bluesky/client.py:114: in create_session
+    self._raise_for_error(response)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <zeo_integrations.bluesky.client.BlueskyClient object at 0x10cc70770>
+response = <MagicMock name='mock.post()' id='4509680032'>
+
+    def _raise_for_error(self, response: requests.Response) -> None:
+>       if response.status_code < 400:
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: '<' not supported between instances of 'MagicMock' and 'int'
+
+src/zeo_integrations/bluesky/client.py:83: TypeError
+_ test_f1_refused_origin_never_receives_credentials[https://bsky.social/path] __
+
+origin = 'https://bsky.social/path'
+
+    @pytest.mark.parametrize(
+        "origin",
+        [
+            "http://bsky.social",
+            "https://unapproved.example",
+            "https://bsky.social.evil",
+            "https://user:pw@bsky.social",
+            "https://bsky.social:444",
+            "https://bsky.social/path",
+            "https://bsky.social?redirect=evil",
+            "https://bsky.social#evil",
+            "https://bsky.social\t",
+        ],
+    )
+    def test_f1_refused_origin_never_receives_credentials(origin: str) -> None:
+        session = MagicMock()
+        with pytest.raises(ValueError, match="approved HTTPS"):
+>           BlueskyClient(service_url=origin, session=session).create_session(
+                "alice", "fake"
+            )
+
+tests/test_integrations/bluesky/test_client.py:210: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/zeo_integrations/bluesky/client.py:114: in create_session
+    self._raise_for_error(response)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <zeo_integrations.bluesky.client.BlueskyClient object at 0x10cca70b0>
+response = <MagicMock name='mock.post()' id='4509682384'>
+
+    def _raise_for_error(self, response: requests.Response) -> None:
+>       if response.status_code < 400:
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: '<' not supported between instances of 'MagicMock' and 'int'
+
+src/zeo_integrations/bluesky/client.py:83: TypeError
+_ test_f1_refused_origin_never_receives_credentials[https://bsky.social?redirect=evil] _
+
+origin = 'https://bsky.social?redirect=evil'
+
+    @pytest.mark.parametrize(
+        "origin",
+        [
+            "http://bsky.social",
+            "https://unapproved.example",
+            "https://bsky.social.evil",
+            "https://user:pw@bsky.social",
+            "https://bsky.social:444",
+            "https://bsky.social/path",
+            "https://bsky.social?redirect=evil",
+            "https://bsky.social#evil",
+            "https://bsky.social\t",
+        ],
+    )
+    def test_f1_refused_origin_never_receives_credentials(origin: str) -> None:
+        session = MagicMock()
+        with pytest.raises(ValueError, match="approved HTTPS"):
+>           BlueskyClient(service_url=origin, session=session).create_session(
+                "alice", "fake"
+            )
+
+tests/test_integrations/bluesky/test_client.py:210: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/zeo_integrations/bluesky/client.py:114: in create_session
+    self._raise_for_error(response)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <zeo_integrations.bluesky.client.BlueskyClient object at 0x10cc258c0>
+response = <MagicMock name='mock.post()' id='4509684736'>
+
+    def _raise_for_error(self, response: requests.Response) -> None:
+>       if response.status_code < 400:
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: '<' not supported between instances of 'MagicMock' and 'int'
+
+src/zeo_integrations/bluesky/client.py:83: TypeError
+_ test_f1_refused_origin_never_receives_credentials[https://bsky.social#evil] __
+
+origin = 'https://bsky.social#evil'
+
+    @pytest.mark.parametrize(
+        "origin",
+        [
+            "http://bsky.social",
+            "https://unapproved.example",
+            "https://bsky.social.evil",
+            "https://user:pw@bsky.social",
+            "https://bsky.social:444",
+            "https://bsky.social/path",
+            "https://bsky.social?redirect=evil",
+            "https://bsky.social#evil",
+            "https://bsky.social\t",
+        ],
+    )
+    def test_f1_refused_origin_never_receives_credentials(origin: str) -> None:
+        session = MagicMock()
+        with pytest.raises(ValueError, match="approved HTTPS"):
+>           BlueskyClient(service_url=origin, session=session).create_session(
+                "alice", "fake"
+            )
+
+tests/test_integrations/bluesky/test_client.py:210: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/zeo_integrations/bluesky/client.py:114: in create_session
+    self._raise_for_error(response)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <zeo_integrations.bluesky.client.BlueskyClient object at 0x10cc25d00>
+response = <MagicMock name='mock.post()' id='4509687088'>
+
+    def _raise_for_error(self, response: requests.Response) -> None:
+>       if response.status_code < 400:
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: '<' not supported between instances of 'MagicMock' and 'int'
+
+src/zeo_integrations/bluesky/client.py:83: TypeError
+___ test_f1_refused_origin_never_receives_credentials[https://bsky.social\t] ___
+
+origin = 'https://bsky.social\t'
+
+    @pytest.mark.parametrize(
+        "origin",
+        [
+            "http://bsky.social",
+            "https://unapproved.example",
+            "https://bsky.social.evil",
+            "https://user:pw@bsky.social",
+            "https://bsky.social:444",
+            "https://bsky.social/path",
+            "https://bsky.social?redirect=evil",
+            "https://bsky.social#evil",
+            "https://bsky.social\t",
+        ],
+    )
+    def test_f1_refused_origin_never_receives_credentials(origin: str) -> None:
+        session = MagicMock()
+        with pytest.raises(ValueError, match="approved HTTPS"):
+>           BlueskyClient(service_url=origin, session=session).create_session(
+                "alice", "fake"
+            )
+
+tests/test_integrations/bluesky/test_client.py:210: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/zeo_integrations/bluesky/client.py:114: in create_session
+    self._raise_for_error(response)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <zeo_integrations.bluesky.client.BlueskyClient object at 0x10ccec050>
+response = <MagicMock name='mock.post()' id='4509689440'>
+
+    def _raise_for_error(self, response: requests.Response) -> None:
+>       if response.status_code < 400:
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: '<' not supported between instances of 'MagicMock' and 'int'
+
+src/zeo_integrations/bluesky/client.py:83: TypeError
+________ test_f1_checks_mutated_origin_and_disables_both_post_redirects ________
+
+    def test_f1_checks_mutated_origin_and_disables_both_post_redirects() -> None:
+        session = MagicMock()
+        session.post.return_value = _mock_response(
+            200, {"accessJwt": "fake", "uri": "at://ok"}
+        )
+        client = BlueskyClient(session=session)
+        client.create_session("alice", "fake")
+        client.create_post_record(repo="did:plc:alice", text="text", access_jwt="fake")
+        assert session.post.call_count == 2
+>       assert all(
+            call.kwargs["allow_redirects"] is False for call in session.post.call_args_list
+        )
+
+tests/test_integrations/bluesky/test_client.py:225: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <list_iterator object at 0x1050c4bb0>
+
+    assert all(
+>       call.kwargs["allow_redirects"] is False for call in session.post.call_args_list
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+E   KeyError: 'allow_redirects'
+
+tests/test_integrations/bluesky/test_client.py:226: KeyError
+___________ test_f1_redirect_is_refused_instead_of_used_as_a_session ___________
+
+    def test_f1_redirect_is_refused_instead_of_used_as_a_session() -> None:
+        session = MagicMock()
+        session.post.return_value = _mock_response(302, {"message": "Moved"})
+>       with pytest.raises(BlueskyAPIError) as error:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlueskyAPIError
+
+tests/test_integrations/bluesky/test_client.py:237: Failed
+______________ test_f4_server_error_diagnostic_is_bounded[False] _______________
+
+json_error = False
+
+    @pytest.mark.parametrize("json_error", [False, True])
+    def test_f4_server_error_diagnostic_is_bounded(json_error: bool) -> None:
+        session = MagicMock()
+        response = _mock_response(500, {"message": "x" * 100_000})
+        response.text = "x" * 100_000
+        if json_error:
+            response.json.side_effect = ValueError("not json")
+        session.post.return_value = response
+        with pytest.raises(BlueskyAPIError) as error:
+            BlueskyClient(session=session).create_session("alice", "fake")
+>       assert len(str(error.value)) < 320
+E       AssertionError: assert 100034 < 320
+E        +  where 100034 = len('AT Protocol request failed (500): xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx')
+E        +    where 'AT Protocol request failed (500): xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' = str(BlueskyAPIError('AT Protocol request failed (500): xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'))
+E        +      where BlueskyAPIError('AT Protocol request failed (500): xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx') = <ExceptionInfo BlueskyAPIError('AT Protocol request failed (500): xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx') tblen=3>.value
+
+tests/test_integrations/bluesky/test_client.py:254: AssertionError
+_______________ test_f4_server_error_diagnostic_is_bounded[True] _______________
+
+json_error = True
+
+    @pytest.mark.parametrize("json_error", [False, True])
+    def test_f4_server_error_diagnostic_is_bounded(json_error: bool) -> None:
+        session = MagicMock()
+        response = _mock_response(500, {"message": "x" * 100_000})
+        response.text = "x" * 100_000
+        if json_error:
+            response.json.side_effect = ValueError("not json")
+        session.post.return_value = response
+        with pytest.raises(BlueskyAPIError) as error:
+            BlueskyClient(session=session).create_session("alice", "fake")
+>       assert len(str(error.value)) < 320
+E       AssertionError: assert 100034 < 320
+E        +  where 100034 = len('AT Protocol request failed (500): xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx')
+E        +    where 'AT Protocol request failed (500): xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' = str(BlueskyAPIError('AT Protocol request failed (500): xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'))
+E        +      where BlueskyAPIError('AT Protocol request failed (500): xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx') = <ExceptionInfo BlueskyAPIError('AT Protocol request failed (500): xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx') tblen=3>.value
+
+tests/test_integrations/bluesky/test_client.py:254: AssertionError
+_ test_f1_credential_file_origin_cannot_select_a_password_destination[http://bsky.social] _
+
+creds_relpath = PosixPath('/private/var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/pytest-of-rodbot/pytest-104/test_f1_credential_file_origin0/config/bluesky/creds.json')
+fake_factory = <MagicMock id='4510174912'>, origin = 'http://bsky.social'
+
+    @pytest.mark.parametrize("origin", ["http://bsky.social", "https://unapproved.example"])
+    def test_f1_credential_file_origin_cannot_select_a_password_destination(
+        creds_relpath: Path, fake_factory: MagicMock, origin: str
+    ) -> None:
+        creds_relpath.write_text(
+            json.dumps(
+                {"identifier": "alice", "app_password": "fake", "service_url": origin}
+            )
+        )
+        provider = BlueskyAuthProvider(
+            credentials_file=str(creds_relpath), session_client_factory=fake_factory
+        )
+        result = provider.authenticate()
+>       assert result.success is False
+E       assert True is False
+E        +  where True = AuthResult(success=True, message=<redacted>, error=None, expiry=None, credentials_path=<redacted>, content=<redacted>).success
+
+tests/test_integrations/bluesky/test_auth.py:331: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  zeo_core.integrations.core.base.BlueskyAuthProvider:base.py:67 Could not resolve credentials path: Cannot extract path from failed Result object: ok=False path=None message='Failed to normalize path' error="Path '/private/var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/pytest-of-rodbot/pytest-104/test_f1_credential_file_origin0/config/bluesky/creds.json' is outside base directory '/Users/rodbot/zeo/seat-gates/zeointegrations/security-016f-20261109T1207Z/source' (allow_absolute=False)" error_info=ErrorInfo(type='path_outside_base_dir', message="Path '/private/var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/pytest-of-rodbot/pytest-104/test_f1_credential_file_origin0/config/bluesky/creds.json' is outside base directory '/Users/rodbot/zeo/seat-gates/zeointegrations/security-016f-20261109T1207Z/source' (allow_absolute=False)", hint='Absolute paths outside the configured base directory are not allowed (unsafe_allow_absolute_paths=False).', exception='ZeoPathOutsideBaseDirError', trace_id='bcf99120-0820-415e-a789-cfd6f3380d28', details=None) meta={'input_path': '/private/var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/pytest-of-rodbot/pytest-104/test_f1_credential_file_origin0/config/bluesky/creds.json'} is_absolute=False is_valid=False exists=False success=False is_relative=True
+_ test_f1_credential_file_origin_cannot_select_a_password_destination[https://unapproved.example] _
+
+creds_relpath = PosixPath('/private/var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/pytest-of-rodbot/pytest-104/test_f1_credential_file_origin1/config/bluesky/creds.json')
+fake_factory = <MagicMock id='4510177600'>
+origin = 'https://unapproved.example'
+
+    @pytest.mark.parametrize("origin", ["http://bsky.social", "https://unapproved.example"])
+    def test_f1_credential_file_origin_cannot_select_a_password_destination(
+        creds_relpath: Path, fake_factory: MagicMock, origin: str
+    ) -> None:
+        creds_relpath.write_text(
+            json.dumps(
+                {"identifier": "alice", "app_password": "fake", "service_url": origin}
+            )
+        )
+        provider = BlueskyAuthProvider(
+            credentials_file=str(creds_relpath), session_client_factory=fake_factory
+        )
+        result = provider.authenticate()
+>       assert result.success is False
+E       assert True is False
+E        +  where True = AuthResult(success=True, message=<redacted>, error=None, expiry=None, credentials_path=<redacted>, content=<redacted>).success
+
+tests/test_integrations/bluesky/test_auth.py:331: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  zeo_core.integrations.core.base.BlueskyAuthProvider:base.py:67 Could not resolve credentials path: Cannot extract path from failed Result object: ok=False path=None message='Failed to normalize path' error="Path '/private/var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/pytest-of-rodbot/pytest-104/test_f1_credential_file_origin1/config/bluesky/creds.json' is outside base directory '/Users/rodbot/zeo/seat-gates/zeointegrations/security-016f-20261109T1207Z/source' (allow_absolute=False)" error_info=ErrorInfo(type='path_outside_base_dir', message="Path '/private/var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/pytest-of-rodbot/pytest-104/test_f1_credential_file_origin1/config/bluesky/creds.json' is outside base directory '/Users/rodbot/zeo/seat-gates/zeointegrations/security-016f-20261109T1207Z/source' (allow_absolute=False)", hint='Absolute paths outside the configured base directory are not allowed (unsafe_allow_absolute_paths=False).', exception='ZeoPathOutsideBaseDirError', trace_id='f38da9dc-fecc-481d-81ea-1a87270653e7', details=None) meta={'input_path': '/private/var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/pytest-of-rodbot/pytest-104/test_f1_credential_file_origin1/config/bluesky/creds.json'} is_absolute=False is_valid=False exists=False success=False is_relative=True
+_______ test_f2_existing_credentials_directory_is_private_before_saving ________
+
+creds_relpath = PosixPath('/private/var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/pytest-of-rodbot/pytest-104/test_f2_existing_credentials_d0/config/bluesky/creds.json')
+fake_factory = <MagicMock id='4510178944'>
+
+    def test_f2_existing_credentials_directory_is_private_before_saving(
+        creds_relpath: Path, fake_factory: MagicMock
+    ) -> None:
+        creds_relpath.parent.chmod(0o755)
+        provider = BlueskyAuthProvider(
+            credentials_file=str(creds_relpath), session_client_factory=fake_factory
+        )
+        result = provider.authenticate(identifier="alice", app_password="fake")
+        assert result.success is True
+>       assert stat.S_IMODE(creds_relpath.parent.stat().st_mode) == 0o700
+E       AssertionError: assert 493 == 448
+E        +  where 493 = <built-in function S_IMODE>(16877)
+E        +    where <built-in function S_IMODE> = stat.S_IMODE
+E        +    and   16877 = os.stat_result(st_mode=16877, st_ino=490234567, st_dev=16777231, st_nlink=3, st_uid=503, st_gid=20, st_size=96, st_atime=1794226155, st_mtime=1794226155, st_ctime=1794226155).st_mode
+E        +      where os.stat_result(st_mode=16877, st_ino=490234567, st_dev=16777231, st_nlink=3, st_uid=503, st_gid=20, st_size=96, st_atime=1794226155, st_mtime=1794226155, st_ctime=1794226155) = stat()
+E        +        where stat = PosixPath('/private/var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/pytest-of-rodbot/pytest-104/test_f2_existing_credentials_d0/config/bluesky').stat
+E        +          where PosixPath('/private/var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/pytest-of-rodbot/pytest-104/test_f2_existing_credentials_d0/config/bluesky') = PosixPath('/private/var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/pytest-of-rodbot/pytest-104/test_f2_existing_credentials_d0/config/bluesky/creds.json').parent
+
+tests/test_integrations/bluesky/test_auth.py:344: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  zeo_core.integrations.core.base.BlueskyAuthProvider:base.py:67 Could not resolve credentials path: Cannot extract path from failed Result object: ok=False path=None message='Failed to normalize path' error="Path '/private/var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/pytest-of-rodbot/pytest-104/test_f2_existing_credentials_d0/config/bluesky/creds.json' is outside base directory '/Users/rodbot/zeo/seat-gates/zeointegrations/security-016f-20261109T1207Z/source' (allow_absolute=False)" error_info=ErrorInfo(type='path_outside_base_dir', message="Path '/private/var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/pytest-of-rodbot/pytest-104/test_f2_existing_credentials_d0/config/bluesky/creds.json' is outside base directory '/Users/rodbot/zeo/seat-gates/zeointegrations/security-016f-20261109T1207Z/source' (allow_absolute=False)", hint='Absolute paths outside the configured base directory are not allowed (unsafe_allow_absolute_paths=False).', exception='ZeoPathOutsideBaseDirError', trace_id='71762a63-5233-4996-b8e9-2b0eec7f6155', details=None) meta={'input_path': '/private/var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/pytest-of-rodbot/pytest-104/test_f2_existing_credentials_d0/config/bluesky/creds.json'} is_absolute=False is_valid=False exists=False success=False is_relative=True
+_______________ test_f2_rejects_outside_credential_paths[False] ________________
+
+creds_relpath = PosixPath('/private/var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/pytest-of-rodbot/pytest-104/test_f2_rejects_outside_creden0/config/bluesky/creds.json')
+relative = False
+
+    @pytest.mark.parametrize("relative", [False, True])
+    def test_f2_rejects_outside_credential_paths(
+        creds_relpath: Path, relative: bool
+    ) -> None:
+        value = (
+            "../../outside.json"
+            if relative
+            else str(creds_relpath.parent.parent.parent / "outside.json")
+        )
+>       with pytest.raises(ValueError, match="configuration directory"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_integrations/bluesky/test_auth.py:357: Failed
+------------------------------ Captured log call -------------------------------
+WARNING  zeo_core.integrations.core.base.BlueskyAuthProvider:base.py:67 Could not resolve credentials path: Cannot extract path from failed Result object: ok=False path=None message='Failed to normalize path' error="Path '/private/var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/pytest-of-rodbot/pytest-104/test_f2_rejects_outside_creden0/outside.json' is outside base directory '/Users/rodbot/zeo/seat-gates/zeointegrations/security-016f-20261109T1207Z/source' (allow_absolute=False)" error_info=ErrorInfo(type='path_outside_base_dir', message="Path '/private/var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/pytest-of-rodbot/pytest-104/test_f2_rejects_outside_creden0/outside.json' is outside base directory '/Users/rodbot/zeo/seat-gates/zeointegrations/security-016f-20261109T1207Z/source' (allow_absolute=False)", hint='Absolute paths outside the configured base directory are not allowed (unsafe_allow_absolute_paths=False).', exception='ZeoPathOutsideBaseDirError', trace_id='359dca6b-6e93-43f2-a484-5818193483f0', details=None) meta={'input_path': '/private/var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/pytest-of-rodbot/pytest-104/test_f2_rejects_outside_creden0/outside.json'} is_absolute=False is_valid=False exists=False success=False is_relative=True
+________________ test_f2_rejects_outside_credential_paths[True] ________________
+
+creds_relpath = PosixPath('/private/var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/pytest-of-rodbot/pytest-104/test_f2_rejects_outside_creden1/config/bluesky/creds.json')
+relative = True
+
+    @pytest.mark.parametrize("relative", [False, True])
+    def test_f2_rejects_outside_credential_paths(
+        creds_relpath: Path, relative: bool
+    ) -> None:
+        value = (
+            "../../outside.json"
+            if relative
+            else str(creds_relpath.parent.parent.parent / "outside.json")
+        )
+>       with pytest.raises(ValueError, match="configuration directory"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_integrations/bluesky/test_auth.py:357: Failed
+------------------------------ Captured log call -------------------------------
+WARNING  zeo_core.integrations.core.base.BlueskyAuthProvider:base.py:67 Could not resolve credentials path: Cannot extract path from failed Result object: ok=False path=None message='Failed to normalize path' error="Path '../../outside.json' attempts to escape base directory '/Users/rodbot/zeo/seat-gates/zeointegrations/security-016f-20261109T1207Z/source'" error_info=ErrorInfo(type='path_escape_attempt', message="Path '../../outside.json' attempts to escape base directory '/Users/rodbot/zeo/seat-gates/zeointegrations/security-016f-20261109T1207Z/source'", hint="Path attempted to traverse above the base directory using '..' or similar.", exception='ZeoPathEscapeError', trace_id='3912ce76-cc6f-4f25-a45a-3b0e7ed263ca', details=None) meta={'input_path': '../../outside.json'} is_absolute=False is_valid=False exists=False success=False is_relative=True
+_________ test_f2_symlink_escape_cannot_read_or_overwrite_outside_file _________
+
+creds_relpath = PosixPath('/private/var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/pytest-of-rodbot/pytest-104/test_f2_symlink_escape_cannot_0/config/bluesky/creds.json')
+
+    def test_f2_symlink_escape_cannot_read_or_overwrite_outside_file(
+        creds_relpath: Path,
+    ) -> None:
+        outside = creds_relpath.parent.parent.parent / "outside.json"
+        outside.write_text("unchanged")
+        creds_relpath.symlink_to(outside)
+>       with pytest.raises(ValueError, match="configuration directory"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_integrations/bluesky/test_auth.py:368: Failed
+------------------------------ Captured log call -------------------------------
+WARNING  zeo_core.integrations.core.base.BlueskyAuthProvider:base.py:67 Could not resolve credentials path: Cannot extract path from failed Result object: ok=False path=None message='Failed to normalize path' error="Path '/private/var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/pytest-of-rodbot/pytest-104/test_f2_symlink_escape_cannot_0/config/bluesky/creds.json' is outside base directory '/Users/rodbot/zeo/seat-gates/zeointegrations/security-016f-20261109T1207Z/source' (allow_absolute=False)" error_info=ErrorInfo(type='path_outside_base_dir', message="Path '/private/var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/pytest-of-rodbot/pytest-104/test_f2_symlink_escape_cannot_0/config/bluesky/creds.json' is outside base directory '/Users/rodbot/zeo/seat-gates/zeointegrations/security-016f-20261109T1207Z/source' (allow_absolute=False)", hint='Absolute paths outside the configured base directory are not allowed (unsafe_allow_absolute_paths=False).', exception='ZeoPathOutsideBaseDirError', trace_id='8befeb4b-574e-4b9b-9591-2003e405a979', details=None) meta={'input_path': '/private/var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/pytest-of-rodbot/pytest-104/test_f2_symlink_escape_cannot_0/config/bluesky/creds.json'} is_absolute=False is_valid=False exists=False success=False is_relative=True
+____________ test_f2_revalidates_a_path_changed_after_construction _____________
+
+creds_relpath = PosixPath('/private/var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/pytest-of-rodbot/pytest-104/test_f2_revalidates_a_path_cha0/config/bluesky/creds.json')
+
+    def test_f2_revalidates_a_path_changed_after_construction(creds_relpath: Path) -> None:
+        outside = creds_relpath.parent.parent.parent / "outside.json"
+        provider = BlueskyAuthProvider(credentials_file=str(creds_relpath))
+        provider.credentials_file = str(outside)
+        provider.identifier, provider.app_password = "alice", "fake"
+>       assert provider.save_credentials() is False
+E       assert True is False
+E        +  where True = save_credentials()
+E        +    where save_credentials = <zeo_integrations.bluesky.auth.BlueskyAuthProvider object at 0x10cc27790>.save_credentials
+
+tests/test_integrations/bluesky/test_auth.py:378: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  zeo_core.integrations.core.base.BlueskyAuthProvider:base.py:67 Could not resolve credentials path: Cannot extract path from failed Result object: ok=False path=None message='Failed to normalize path' error="Path '/private/var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/pytest-of-rodbot/pytest-104/test_f2_revalidates_a_path_cha0/config/bluesky/creds.json' is outside base directory '/Users/rodbot/zeo/seat-gates/zeointegrations/security-016f-20261109T1207Z/source' (allow_absolute=False)" error_info=ErrorInfo(type='path_outside_base_dir', message="Path '/private/var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/pytest-of-rodbot/pytest-104/test_f2_revalidates_a_path_cha0/config/bluesky/creds.json' is outside base directory '/Users/rodbot/zeo/seat-gates/zeointegrations/security-016f-20261109T1207Z/source' (allow_absolute=False)", hint='Absolute paths outside the configured base directory are not allowed (unsafe_allow_absolute_paths=False).', exception='ZeoPathOutsideBaseDirError', trace_id='cb531865-0b3b-49e4-ada8-dd679767cd0a', details=None) meta={'input_path': '/private/var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/pytest-of-rodbot/pytest-104/test_f2_revalidates_a_path_cha0/config/bluesky/creds.json'} is_absolute=False is_valid=False exists=False success=False is_relative=True
+________ test_f3_cleanup_delete_failure_keeps_normalized_custody_error _________
+
+self = <zeo_integrations.notion.oauth.NotionOAuthBroker object at 0x10cd3f0e0>
+response = {'bot_id': 'bot-1', 'workspace_id': 'ws-1'}
+
+    def _custody_grant(self, response: dict[str, Any]) -> NotionOAuthGrant:
+        """Remove credentials from a provider response and store them atomically."""
+    
+        access = response.pop("access_token", None)
+        refresh = response.pop("refresh_token", None)
+        if not isinstance(access, str) or not access:
+            raise NotionAPIError(
+                "Notion OAuth response did not contain an access credential",
+                code="invalid_oauth_response",
+            )
+    
+        access_ref: SecretRef | None = None
+        try:
+            access_ref = self._secret_store.put(
+                organization_id=self._organization_id, material=access
+            )
+            refresh_ref = (
+>               self._secret_store.put(
+                    organization_id=self._organization_id, material=refresh
+                )
+                if isinstance(refresh, str) and refresh
+                else None
+            )
+
+src/zeo_integrations/notion/oauth.py:176: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/Users/rodbot/.local/share/uv/python/cpython-3.14.3-macos-aarch64-none/lib/python3.14/unittest/mock.py:1175: in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/rodbot/.local/share/uv/python/cpython-3.14.3-macos-aarch64-none/lib/python3.14/unittest/mock.py:1179: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <MagicMock name='mock.put' id='4510183312'>, args = ()
+kwargs = {'organization_id': OrganizationId(value='org-course'), 'material': 'refresh'}
+
+    def _execute_mock_call(self, /, *args, **kwargs):
+        # separate from _increment_mock_call so that awaited functions are
+        # executed separately from their call, also AsyncMock overrides this method
+    
+        effect = self.side_effect
+        if effect is not None:
+            if _is_exception(effect):
+                raise effect
+            elif not _callable(effect):
+                result = next(effect)
+                if _is_exception(result):
+>                   raise result
+E                   RuntimeError: REFRESH_SECRET_CANARY
+
+/Users/rodbot/.local/share/uv/python/cpython-3.14.3-macos-aarch64-none/lib/python3.14/unittest/mock.py:1238: RuntimeError
+
+During handling of the above exception, another exception occurred:
+
+    def test_f3_cleanup_delete_failure_keeps_normalized_custody_error() -> None:
+        import traceback
+    
+        broker, sdk, store = _broker()
+        store.put.side_effect = [
+            SecretRef(handle="access-handle"),
+            RuntimeError("REFRESH_SECRET_CANARY"),
+        ]
+        store.delete.side_effect = RuntimeError("ACCESS_SECRET_CANARY")
+        sdk.oauth.token.return_value = {
+            "access_token": "access",
+            "refresh_token": "refresh",
+            "bot_id": "bot-1",
+            "workspace_id": "ws-1",
+        }
+        with patch.dict(
+            os.environ,
+            {"NOTION_OAUTH_CLIENT_ID": "id", "NOTION_OAUTH_CLIENT_SECRET": "fake"},
+        ):
+            with pytest.raises(NotionAPIError, match="custody") as error:
+>               broker.exchange(code="code")
+
+tests/test_integrations/notion/test_oauth.py:290: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/zeo_integrations/notion/oauth.py:117: in exchange
+    return self._custody_grant(response)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/zeo_integrations/notion/oauth.py:184: in _custody_grant
+    self._secret_store.delete(
+/Users/rodbot/.local/share/uv/python/cpython-3.14.3-macos-aarch64-none/lib/python3.14/unittest/mock.py:1175: in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/rodbot/.local/share/uv/python/cpython-3.14.3-macos-aarch64-none/lib/python3.14/unittest/mock.py:1179: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <MagicMock name='mock.delete' id='4510184320'>, args = ()
+kwargs = {'ref': SecretRef(handle=<redacted>), 'organization_id': OrganizationId(value='org-course')}
+
+    def _execute_mock_call(self, /, *args, **kwargs):
+        # separate from _increment_mock_call so that awaited functions are
+        # executed separately from their call, also AsyncMock overrides this method
+    
+        effect = self.side_effect
+        if effect is not None:
+            if _is_exception(effect):
+>               raise effect
+E               RuntimeError: ACCESS_SECRET_CANARY
+
+/Users/rodbot/.local/share/uv/python/cpython-3.14.3-macos-aarch64-none/lib/python3.14/unittest/mock.py:1234: RuntimeError
+=========================== short test summary info ============================
+FAILED tests/test_integrations/bluesky/test_client.py::test_f1_refused_origin_never_receives_credentials[http://bsky.social]
+FAILED tests/test_integrations/bluesky/test_client.py::test_f1_refused_origin_never_receives_credentials[https://unapproved.example]
+FAILED tests/test_integrations/bluesky/test_client.py::test_f1_refused_origin_never_receives_credentials[https://bsky.social.evil]
+FAILED tests/test_integrations/bluesky/test_client.py::test_f1_refused_origin_never_receives_credentials[https://user:pw@bsky.social]
+FAILED tests/test_integrations/bluesky/test_client.py::test_f1_refused_origin_never_receives_credentials[https://bsky.social:444]
+FAILED tests/test_integrations/bluesky/test_client.py::test_f1_refused_origin_never_receives_credentials[https://bsky.social/path]
+FAILED tests/test_integrations/bluesky/test_client.py::test_f1_refused_origin_never_receives_credentials[https://bsky.social?redirect=evil]
+FAILED tests/test_integrations/bluesky/test_client.py::test_f1_refused_origin_never_receives_credentials[https://bsky.social#evil]
+FAILED tests/test_integrations/bluesky/test_client.py::test_f1_refused_origin_never_receives_credentials[https://bsky.social\t]
+FAILED tests/test_integrations/bluesky/test_client.py::test_f1_checks_mutated_origin_and_disables_both_post_redirects
+FAILED tests/test_integrations/bluesky/test_client.py::test_f1_redirect_is_refused_instead_of_used_as_a_session
+FAILED tests/test_integrations/bluesky/test_client.py::test_f4_server_error_diagnostic_is_bounded[False]
+FAILED tests/test_integrations/bluesky/test_client.py::test_f4_server_error_diagnostic_is_bounded[True]
+FAILED tests/test_integrations/bluesky/test_auth.py::test_f1_credential_file_origin_cannot_select_a_password_destination[http://bsky.social]
+FAILED tests/test_integrations/bluesky/test_auth.py::test_f1_credential_file_origin_cannot_select_a_password_destination[https://unapproved.example]
+FAILED tests/test_integrations/bluesky/test_auth.py::test_f2_existing_credentials_directory_is_private_before_saving
+FAILED tests/test_integrations/bluesky/test_auth.py::test_f2_rejects_outside_credential_paths[False]
+FAILED tests/test_integrations/bluesky/test_auth.py::test_f2_rejects_outside_credential_paths[True]
+FAILED tests/test_integrations/bluesky/test_auth.py::test_f2_symlink_escape_cannot_read_or_overwrite_outside_file
+FAILED tests/test_integrations/bluesky/test_auth.py::test_f2_revalidates_a_path_changed_after_construction
+FAILED tests/test_integrations/notion/test_oauth.py::test_f3_cleanup_delete_failure_keeps_normalized_custody_error
+21 failed, 39 deselected in 2.43s
