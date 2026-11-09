@@ -1,0 +1,33 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeomessenger",
+  "repo_id": 1411750493,
+  "pr": 62,
+  "head": "6c35348d15d8db69a27332cbfe688a03b3b09200",
+  "conditions": [
+    {
+      "id": "council-targeted-run",
+      "phase": "pre_merge",
+      "state": "satisfied",
+      "head": "6c35348d15d8db69a27332cbfe688a03b3b09200",
+      "text": "Council's own isolated run at this head: fast-own-v1 12/12 (env -i, pinned zeo 6f4c7c74, throwaway stores, no python); mutants m1, m7, mC1, mC2a, mC2b killed by assertion",
+      "evidence": "record 2026-10-20-zeomessenger-62-6c35348d-APPROVE-round2.md (02:54Z)"
+    },
+    {
+      "id": "full-gate-receipt",
+      "phase": "pre_merge",
+      "state": "satisfied",
+      "head": "6c35348d15d8db69a27332cbfe688a03b3b09200",
+      "text": "the author's full make verify at this exact head: verify-62.log names the head on line 1 and is still running at 04:41Z; it is satisfied when the log ends with exit 0 and still names this head",
+      "evidence": "/Volumes/ZeoWork/zeomessenger/tmp/verify-62.log sha256 0e491184a0cf55bb0a79f9ae29802c4d8cf83e118f0675b5baf8e302f8a6f56c: line 1 HEAD 6c35348d15d8db69a27332cbfe688a03b3b09200, 0 dirty; all 26 suites passed incl. fast-own-v1; hermetic-v1 120 passed; make exit=0 (read by Council 05:03Z)"
+    },
+    {
+      "id": "makefile-suites-merge",
+      "phase": "pre_merge",
+      "state": "satisfied",
+      "head": "6c35348d15d8db69a27332cbfe688a03b3b09200",
+      "text": "#62 and #63 conflict on the Makefile SUITES line; whichever merges second must carry both suites",
+      "evidence": "#63 is OPEN, not merged (read 05:03Z), so #62 merges FIRST and its SUITES line (Makefile:24ff, carries fast-own-v1) is correct as is; the both-suites obligation passes to #63, which merges second, and is carried in #63 review"
+    }
+  ]
+}

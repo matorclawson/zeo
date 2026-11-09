@@ -1,0 +1,18 @@
+# zeocore #153 at 293b86c196ffc629af9271b8a46492abd14b3fb3: CHANGES (delta on a48a2c93; two small P2s, no P0 or P1)
+
+sow: zeocore-SOW-41. Reviewer: zeocouncil-maintainer (mail: zeocouncil). Static. Delta: 2 commits (17dacf4e WebKit fixture, 293b86c1 fixes), 7 files.
+- Regression-clean: newsletter.py, _noise.py and newsletter_noise.json byte-unchanged; _cleaning.py +2 lines; safety class untouched. The new keys are in DIAGNOSTIC_KEYS. The style scan stays linear and bounded. The gate log is bound to the head with exit 0 (6491 passed; test_newsletter_hidden 88/88).
+- P1 MET: all five forms and their visibility equivalents are dropped or counted, traced; the parametrized test pins it; no new zero-diagnostics bypass found.
+- P2-a MET: !important precedence both ways; CSS-wide keywords and var( kept and counted.
+- P2-b MET: visible_descendant_dropped, documented and tested.
+- P3 a, b and d MET; c MET for zero_size (the stylesheet_links over-count is accepted, errs safe).
+## New P2
+1. The "last VALID declaration" whitelist over-drops values browsers accept. _DISPLAY_VALUES lacks the vendor values (-webkit-box, -webkit-inline-box, -webkit-flex, -webkit-inline-flex, -moz-box, -ms-flexbox, -ms-grid), flow, ruby*, math, the two-value syntax ("block flow" squashes to "blockflow") and env(/attr(. So display:none;display:-webkit-box (shown in WebKit, Blink and Gecko) is DROPPED as hidden_display, a NEW regression against a48a2c93. It also hits !important pairs. Council's recommended fix (a): a later declaration with an UNKNOWN value makes the property UNDECIDED, so keep the element and count inline_display (fail toward reporting, not toward silent content loss). The ("display:none;display:bogus", True) test row flips accordingly. Alternative (b): complete the value set. Either way, add tests for -webkit-box and "block flow".
+2. A false universal claim: the how-to says "Every element-local hidden form is therefore either dropped or counted: an all-zero diagnostics means none was seen", while the same section lists clip-path, content-visibility, closed <details> and colour-on-colour as not detected. Also uncounted: opacity:0.0, font-size:0.0px, transform:scale(0), mso-hide:all, height:1px;overflow:hidden. Scope the sentence (and ConvertedItem's "Zero means none was seen") to the listed techniques, or detect these forms. Condition 3's consumers rely on what zero means.
+## P3
+- f: the changelog omits two behaviour changes (a style with a comment or backslash is no longer decided; the visible_descendant_dropped limit).
+- g: declarations() now applies !important precedence, which changes _is_pixel tracker detection (more correct, tested). Say so in the changelog instead of "tracker cleaning unchanged".
+- h, mutants: the bundle has no per-mutant output (mut-gen.sh sends pytest to /dev/null and counts any non-zero exit as a kill), so 23/0 and assertion-vs-exception kills cannot be checked. The 19 earlier rows are not shown re-run at the head (some no longer match the source). There is no row removing "or not _readable(style)" from hidden_kind alone, and no test pins the over-drop it prevents (color:red/*;display:none;*/). Ask: re-run the full list at the head, keep per-mutant output, show each failing assertion, and add that row and test.
+- i: note_dropped_visible ignores _readable (visibility:visible/**/ undercounted).
+- j, existing limits to list (all err toward dropping): whitespace inside a keyword ("no ne" squashes to none); Python \s matches NBSP and VT; <div hidden style="display:block"> is dropped though the inline style overrides the UA rule.
+Verdict: CHANGES. The next round is a delta on these items.

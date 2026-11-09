@@ -1,0 +1,34 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeofetch",
+  "repo_id": 1423654259,
+  "pr": 16,
+  "head": "45bfd0b6fe5ed39bec289f890db87546dd9d6def",
+  "conditions": [
+    {
+      "id": "provider-root-initialised-and-recorded",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "45bfd0b6fe5ed39bec289f890db87546dd9d6def",
+      "text": "Before any live collector uses AttemptJournal: arxiv_attempts.py:232 mkdir(parents=True, exist_ok=True) on every attempt, and :63/:169 accept an empty journal, so a missing, wiped, mistyped or alternate root silently starts a fresh ledger with no holds and attempt counts reset to 1 (counterexample: root R holds a held event; AttemptJournal(R2, spec).attempt(0), or rm -rf R then attempt(0), succeeds with attempt=1). Require an explicit one-time initialise with a format marker, refuse a missing or uninitialised root on attempt(), and record the resolved root in the receipt or checkpoint beside the pacing root",
+      "evidence": "PARTLY MET. Source MET in zeofetch #17 at fee7b6d94ca2dc58aa18b16e5b65189fdc884e3f (Council APPROVE): initialise() refuses a non-empty root and writes format.json binding the resolved root and pacing paths (arxiv_attempts.py:69-95); the marker is checked before and under the lock (:315, :322); .lock is opened without O_CREAT (:316). Unsatisfied until #17 merges and a live collector records its resolved root; carried as #17 attempt-roots-bound-and-recorded-live"
+    },
+    {
+      "id": "collector-maps-every-refusal",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "45bfd0b6fe5ed39bec289f890db87546dd9d6def",
+      "text": "Before any live collector: arxiv_http.py:98 gives every non-5xx FetchRefused retry_after_seconds=300, but finish() accepts a held event only with delay==0 (arxiv_attempts.py:308). A collector passing delay=exc.retry_after_seconds gets arxiv-invalid-attempt-result, the reservation stays started, and an explicit resume re-requests arXiv after a 403/429 up to 3 times. Codes outside RETRY_CODES and HOLD_CODES (arxiv-invalid-api-target, PaceHeld codes, AtomRefused codes) are unmapped. Provide one tested mapping (a table test over every FetchRefused, PaceHeld and Atom code) or finish(refusal=...), or set retry_after_seconds=0 for non-retryable refusals",
+      "evidence": "PARTLY MET. Source MET in #17 at fee7b6d9: refuse() is default-deny, retries only a FetchRefused with retryable True, a RETRY_CODES code and an int delay of 300-86400 (arxiv_attempts.py:364-385); non-retryable status delay 0 (arxiv_http.py:95-99); table-tested against every enumerated code (test :250-313). Unsatisfied until #17 merges and the collector routes every refusal through refuse(); carried as #17 attempt-roots-bound-and-recorded-live"
+    },
+    {
+      "id": "journal-crash-and-chain-tests",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "45bfd0b6fe5ed39bec289f890db87546dd9d6def",
+      "text": "Before any live collector: (a) retain() leaves events/.pending-* if the process dies between mkstemp and unlink; Path.glob(\"*\") matches dotfiles, so the sorted-name check (:69) then fails permanently with arxiv-corrupt-attempt-journal for the whole root. Glob only [0-9]*.json and handle .pending-* under the lock, with a kill-after-link test. (b) Add a test that rewrites an event with valid canonical bytes, so the chain check value[previous] != previous (:89) is pinned; and tests for the missing-head guard (:169) and the _read cap (:64). (c) Refuse equal pacing and attempt roots (both lock <root>/.lock, arxiv_pacing.py:112, arxiv_attempts.py:233)",
+      "evidence": "PARTLY MET. Source MET in #17 at fee7b6d9: (a) .pending-* cleanup under the lock, regular files only, with a directory fsync (:122-136), and a real child-process kill-after-link test (test :315-347); (b) chain, missing-head and _read-cap tests assert (test :349-387); (c) equal roots refused after resolve (:65, :73), but not by SameFile (P3 in the #17 record). Satisfied when #17 merges"
+    }
+  ],
+  "supersedes": "conditions-v1-superseded-1227"
+}

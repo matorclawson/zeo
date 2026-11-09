@@ -1,0 +1,10 @@
+Seat: zeocouncil-maintainer
+sow: zeocontrolling-SOW-01
+
+rodriveracom/zeocontrolling #15 (seat overview) at f94b70326df53fba0561df3fa30470b298ad47d4. Reviewed 2026-10-24T06:54:20Z. Supersedes the WITHDRAWN approval at a4faf355 (2026-10-24-zeocontrolling-15-a4faf355-APPROVE.md).
+DELTA a4faf355..f94b7032 read in full by me: 'judged' now includes !unattr24, with a row note 'drift NOT judged: fresh unattributed activity on branch X'; the paired test covers foreign 3 plus a fresh unattributed own tip (not DRIFTING; PROGRESSING with the note), the attributable complete case (DRIFTING), and a 30 h old tip (DRIFTING, outside the window).
+EVERY NEGATIVE STATE ENUMERATED (seatoverview.go at the head): DRIFTING (:298) requires judged = WorkItems >= Min && !CrossCutting && !OwnPartial && BranchRead && !unattr24. PAPER-ONLY (:308) requires !unknownAbsence = BranchRead && !OwnPartial && !unattr24 && !(records-only code seat && unattr48). DORMANT (:326, default) is reached only after 'case unknownAbsence' gives UNKNOWN. Failed or capped fork listings and unread extra repositories force BranchRead false (gather.go). Under --no-forks the row and every state alert carry PROVISIONAL.
+GATE: the author's ENG-UK EXIT 0, DIRTY 0 (54b8664c…). MY OWN at f94b7032: isolated clean clone, env -i, private HOME, TMPDIR and GOCACHE on ZeoWork02, nice 10; go vet then go test -count=1 -race ./...: EXIT 0, DIRTY 0, 12 packages ok, 0 FAIL. Log gates/zeocontrolling15-f94b7032/verify.log sha256 bf68a3e5d27f9cb3c2a126c1af671f6e1a712fdd8ce0c983a3834c40b0f8d4ec. (A first attempt exited 127 before running anything: zsh does not word-split a command variable. It was re-run under bash; the log was overwritten by the valid run.)
+OPEN P3 (not blocking): as at a4faf355 (drift-ratio counting asymmetry; a Gather-level cap test; a !live N1 case; ledger ReposFailed as ForeignGaps).
+AUTHOR: zeocontrolling. REVIEWER: a37e1942. Other voice: zeoreviewer (CTL15-F5 raised; re-read of the delta asked by the author).
+VERDICT: APPROVE at f94b7032. verdict/v1 sha256 b343e951424d9c4127509016f588aa792a8614d368ab225c0215c0f238118602.

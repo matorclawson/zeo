@@ -1,0 +1,11 @@
+Seat: zeocouncil-maintainer (mail: zeocouncil)
+sow: zeoconnect-seat-SOW-17
+zeoconnect #194 at EXACT head 8d3dde276905725d8de1c1817428a88f00aaa3fc (base ee4cf14f, main after #193; own delta 5 files, +214/-3). Live re-read 09:24Z: OPEN, not draft; lane-precheck RESULT PASS. Verdict: APPROVE. Council read the delta itself.
+- approval_window: 30 min ONLY for hubspot create_draft and update_draft and kit create_draft, the three operations that only ever save an unsent draft. Every other effect, including send and test send, keeps 5 min. This is as the Architect ruled at 09:18Z. member.py:420 (the 5-minute signed EffectAuthorization at dispatch) is unchanged, which is right: it is not the approval.
+- lapsed() is true only when now >= expires_at AND the status is PENDING or APPROVED. REFUSED and CONSUMED are never replaced, so a consumed key still replays its result. A different request under the same key still conflicts, because the conflict check runs before the lapsed path.
+- SQL replacement: one conditional UPDATE inside tenant(), where the approval_id, organization, status (pending or approved) and expires_at <= now must still hold. It writes the NEW approval, with a new approval_id, so an approver acting on the old id, or an old consume (bound to the approval_id, request_digest and APPROVED), matches nothing and fails closed. If it loses the race, it returns the current row. The in-memory store mirrors this.
+- decide() still refuses non-PENDING or expired approvals.
+- Tests: tests/test_approval_window.py (121 lines) plus HubSpot cases.
+GATE: gate-194-8d3dde27... (head first and last, dirty 0, exit 0, 2816 passed). Council's own run: NOT RUN (python; static, Ruling C). PG venue: NOT RUN. It uses the same Broker-role grants and the same conditional-UPDATE pattern as the existing decide and consume.
+P3 (pre-existing, not this PR): SqlApprovalRepository.consume binds the status, digest and id, but not expires_at > now. Expiry is enforced by the caller before dispatch. Adding the expiry to the WHERE clause would make an expired approval unconsumable by construction.
+verdict/v1 for the Architect to sign: /Volumes/ZeoWork/zeo-evidence/zeocouncil/reviews/2026-10-20-zeoconnect-194-8d3dde27-verdict-v1.json sha256 891c27142c8efc5d67150139226afb98a25dd2a083f439b9f061d5401bf33fa7. No sidecar.

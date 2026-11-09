@@ -1,0 +1,26 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/dt-library",
+  "repo_id": 1423665608,
+  "pr": 17,
+  "head": "3ddef539877b02af73b07f86e333c03a50772811",
+  "supersedes": "CHANGES at 4ea282c2",
+  "conditions": [
+    {
+      "id": "R7-kernel-boot",
+      "phase": "pre_deploy",
+      "state": "unsatisfied",
+      "head": "3ddef539877b02af73b07f86e333c03a50772811",
+      "text": "the root entry acquires current_boot from the kernel (genuine boot id), never from the sealed manifest boot_binding, the request or the journal; a test shows a stale sealed boot cannot produce COMPLETE. Reviewed with the root-entry / Class 3 packet.",
+      "required_evidence": "the root-entry source at an exact head, reviewed by Council"
+    },
+    {
+      "id": "evidence-hygiene",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "3ddef539877b02af73b07f86e333c03a50772811",
+      "text": "update the evidence sha256.txt (stale README hash, four new files unlisted) and finite-journal-delivery-checkpoint.json (R9 still 205/201); label the boot length bound (:195) as defence in depth; fix doc typos (item-by-item96, review17, new96, UID501, revision2); doc line 72 understates durable claims",
+      "required_evidence": "a follow-up commit"
+    }
+  ]
+}

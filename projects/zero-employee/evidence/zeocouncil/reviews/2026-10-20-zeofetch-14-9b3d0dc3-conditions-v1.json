@@ -1,0 +1,18 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeofetch",
+  "repo_id": 1423654259,
+  "pr": 14,
+  "head": "9b3d0dc396382aad13098dc06a60af1426e38bd8",
+  "conditions": [
+    {
+      "id": "pacing-root-is-machine-wide",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "9b3d0dc396382aad13098dc06a60af1426e38bd8",
+      "text": "Before any live collector uses this pacer: DEFAULT_ROOT = Path.home()/.local/state/... (arxiv_pacing.py:22) is per-HOME, not shared-machine. Two callers with different HOME values (a launchd service and a seat, or an agent with an isolated HOME) get separate locks and journals, and their connections can overlap with no 3 s gap. Use a fixed absolute machine path, or a required, validated root recorded in the receipt, or state the same-HOME/user limit in the module and in the operational checkpoint, beside the cross-machine sole-writer condition",
+      "evidence": "PARTLY MET. The documentation option is MERGED: zeofetch #15 merge 5cb2f968d066f18064dd5fedfbdc4a32fd4ba304 (tree 52f0357f = reviewed 56c89fe0), with per-HOME scope stated in the docs and the arxiv_pacing docstring, and the resolved root and HOME scope recorded in the checkpoint and receipt. #16 (45bfd0b6, Council APPROVE with conditions) adds an explicit attempt root with no HOME default. Operational proof is still owed: unsatisfied until a live collector records its resolved pacing root."
+    }
+  ],
+  "supersedes": "conditions-v1-superseded-1208"
+}

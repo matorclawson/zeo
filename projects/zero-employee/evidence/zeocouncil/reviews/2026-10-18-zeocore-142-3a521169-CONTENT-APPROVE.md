@@ -1,0 +1,12 @@
+sow: zeocore-SOW-40 (ask msg-zeocore-20261018T141821Z-3bbd6e). Council workflow-cut CLASS review of zeroemployeeorg/zeocore#142 at 3a5211696f39b0da5eed95b06032437cfde40e3a (DRAFT), base 2d5ad5e8 = main tip. One commit, 'sow: zeocore-SOW-40'; 4 files. Verdict id zc-zcore142-3a52-v1.
+VERDICT: CONTENT APPROVE. The verdict/v1 is written when the PR is marked ready and the precheck passes; it's a workflow PR, so the operator hand-merges.
+CLASS CONDITIONS:
+(1) Paths: ci.yml, docs.yml, zeo.yml, plus a CI note in CONTRIBUTING.md. No kit or source file.
+(2) ci.yml: ONE PR job 'smoke' (if pull_request; timeout-minutes 3; workflow permissions contents: read; checkout and setup-uv pinned by full sha; no secrets) runs ruff format and check (0.16.3) plus a wheel build. 'verify' (the matrix) and 'kit' are now 'if: event != pull_request' and run on push to main plus a nightly 03:41 cron (timeouts 30). The verify-all aggregator is removed.
+(3) docs.yml and zeo.yml lose only their pull_request triggers; publish.yml and release-on-merge.yml are byte-unchanged (not in the diff).
+(4) Ruleset: main requires zeo and verify-all, which this PR removes from PRs, so the ruleset change (replace both with 'smoke'; keep council/approve) must land WITH the operator's hand merge, or every PR blocks. 'smoke' is a fixed context name (no version), consistent with RULING-413.
+(5) The body carries the local make verify summary (6226 passed).
+P3: smoke's checkout leaves persist-credentials at its default (true); set it to false, and drop fetch-depth: 0 (not needed for format, lint or build). ruff comes from PyPI by version only.
+NOTE: main's kit job currently FAILS on Linux (the R21 survivor; fix f9aa3d2a pending). After this merge it runs on push and nightly only, so it no longer blocks PRs, but main stays red until f9aa3d2a lands. That should be the next PR.
+
+READY (2026-10-18): #142 was marked ready at the unchanged head 3a521169 (OPEN, not a draft, base 2d5ad5e8 = main tip). Precheck RESULT PASS. verdict/v1 is /Volumes/ZeoWork/zeo-evidence/zeocouncil/reviews/2026-10-18-zeocore-142-3a521169-verdict-v1.json (sha256 6a31daf7d519e46739646c12ded32bb46ba0e418659e711a8d066ab89d00b0ab). Order (spar-C item 2): this verdict, then zeo-rt's ruleset proposal applied and read back as ONE operator paste (required contexts zeo and verify-all replaced by 'smoke'), then the merge. Council reads the live rules after the paste (class condition 4).

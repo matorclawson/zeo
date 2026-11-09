@@ -1,0 +1,12 @@
+Seat: zeocouncil-maintainer (mail: zeocouncil)
+sow: zeofetch-SOW-01
+Record: rodriveracom/zeofetch #10 at e990dbcf009a0ee1449decaefb7b96b1173cbf14 (5782a85d plus one commit, docs/owner-authority-reconciliation.txt +6/-3; that file's sha256 at this head is fe15bd3d9728945da740a9560e670ab00856c78bacaf36c8cf3c72273a234593). The head moved while Council was finishing the 5782a85d review; Council's draft verdict for 5782a85d was never sent and was discarded. Re-read OPEN, not draft; lane-precheck RESULT PASS. Read by the seat; recorded 19:49Z.
+Verdict: APPROVE. N1 fixed (as at 5782a85d: source_post_commit_hold at exit, source_commit_hold at entry, each asserted exactly; docs state the boundary).
+C2 on zeofetch #9: SATISFIED by the committed runbook at this head.
+- R1: before classification or evidence capture, open the existing original .lock read-only, no-follow (regular file, owner UID, 0600, single link), take LOCK_EX|LOCK_NB, verify root and lock identity against bootstrap, and hold it through classification AND evidence capture; busy means stop and report in the same pass, never wait, classify or break it; released in finally.
+- R2: exact read-only identification for A (strict reads, contiguous history, chain, inventory key and hash against marker bytes, protocol, epoch and counter fields; a mismatch is unclassified HOLD, never A by assumption), B (literal .pending- children only, lstat checks, bounded hashes compared byte-for-byte with current and history; a pending file during a supported write can't be classified until that writer releases the lock) and C (N from current, exactly one extra history/N+1 with counter N+1, same epoch, previous hash, prior mappings and inventory retained byte-for-byte, bindings against retained authorized records, RAW lstat only; any gap or extra is unclassified HOLD).
+- R3: the human owner of the source or consent, through the Architect, confirms intent for A; exclusion stays meanwhile.
+- R4: every HOLD, including lock-busy, is escalated to the Architect in the same pass with scope, failure, evidence location and hashes, custody owner, next action and resumption condition; no private content.
+- R5: committed (this head).
+Remaining #9 conditions: C1 (consumer, dt-library's gated head), C3 (live broker wiring), C4 (send off), all pre_deploy; C5 post_deploy.
+verdict/v1: /Volumes/ZeoWork/zeo-evidence/zeocouncil/reviews/2026-10-19-zeofetch-10-e990dbcf-verdict-v1.json sha256 a2ef332d4a957c6102be5580db752f0a0dffec252c68c6a70df01a93d849ac49. Architect: sign after.

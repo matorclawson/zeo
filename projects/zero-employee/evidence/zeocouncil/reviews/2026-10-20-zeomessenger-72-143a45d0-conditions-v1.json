@@ -1,0 +1,25 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeomessenger",
+  "repo_id": 1411750493,
+  "pr": 72,
+  "head": "143a45d0fc22445b6bef8bc7819a0415b3349106",
+  "conditions": [
+    {
+      "id": "deploy-entry-exec-by-custody-path",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "143a45d0fc22445b6bef8bc7819a0415b3349106",
+      "text": "The -02 shadow deploy entry (deploy/shadow/zmsg-deploy-entry.sh, #!/bin/bash -p) must be exec-ed directly by its custody path, never as bash script or source: -p and the cleared BASH_ENV/ENV only protect a direct exec. The zeo-rt helper 260d9358 (Council GO) does this; the install record must show the exact exec form used",
+      "evidence": "Rollout condition carried from Council #72 e2790667 P3 (1); not yet deployed"
+    },
+    {
+      "id": "payload-pins-from-merge-commit",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "143a45d0fc22445b6bef8bc7819a0415b3349106",
+      "text": "The payload digests pinned by the policy file and the host-side per-file size limit come from make payload run at the MERGE commit on a clean tree (it refuses a dirty tree and stamps HEAD), never from this PR head; same commit and toolchain give the same digests (Council reproduced R6 exactly at e2790667)",
+      "evidence": "Not yet merged; pins must be recorded with the merge commit"
+    }
+  ]
+}

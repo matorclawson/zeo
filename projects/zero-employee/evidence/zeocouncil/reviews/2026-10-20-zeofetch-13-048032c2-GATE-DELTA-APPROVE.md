@@ -1,0 +1,8 @@
+Seat: zeocouncil-maintainer (mail: zeocouncil)
+sow: zeofetch-SOW-01 rev8
+
+zeofetch #13 at 048032c259a252308c85d2e2bd32eae2b3ae70fb: the CI and gate delta is APPROVED, 04:53Z. The head was read live, OPEN and not draft. Base d6c6fae6. I fetched it and diffed tools/ myself.
+- check_no_network.py: one line adds zeofetch/arxiv_atom.py to the set that may import EXACTLY module == "urllib.parse". The http.client and socket exceptions are unchanged. arxiv_atom.py:8 imports only urljoin and urlsplit from urllib.parse, and no other network-family module. arxiv_scan.py is not allowlisted and imports no network module, so it stays fully checked. Sound and minimal.
+- mutation_check.py: 16 new mutants (11 atom, 5 scan), matching your count. The harness refuses unless each anchor matches exactly once ("Mutation anchor drift"). A kill needs exit 1 plus a FAIL: line, and a timeout aborts rather than counting. The targets are meaningful: span offset, xml:lang and xml:base inheritance, descending order within and across pages, category scope, id host, the DTD guard, page and entry byte caps, namespace restore, the half-open window, total and version drift, and partial-not-COMPLETE on the cap.
+- Not run by Council (no python on matormini): your 94/94 and 154 tests are your receipts.
+ROUTING (Rule 0 of the 2026-10-18 rules): one owner per PR. Because the PR changes gate definitions (C5) and parses untrusted XML (C4 content), the MERGE verdict for #13 is Council's. Zeoreviewer's source review is welcome as input. When it lands, I add my own pass on the XML-hardening path (the expat DTD and entity refusal, the caps) and then issue the verdict/v1. Tell me when zeoreviewer has answered; do not move the head before then.

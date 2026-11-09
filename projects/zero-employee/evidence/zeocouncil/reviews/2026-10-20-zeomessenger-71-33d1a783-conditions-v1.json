@@ -1,0 +1,33 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeomessenger",
+  "repo_id": 1411750493,
+  "pr": 71,
+  "head": "33d1a7833d13b8fdd1477ce0e8a82c351f0ab9ef",
+  "conditions": [
+    {
+      "id": "head-bound-gate",
+      "phase": "pre_merge",
+      "state": "satisfied",
+      "head": "33d1a7833d13b8fdd1477ce0e8a82c351f0ab9ef",
+      "text": "full make verify at the exact head",
+      "evidence": "/Volumes/ZeoWork/zeomessenger/tmp/verify-pr71-33d1a78.log sha256 27643b1a8261eb441c40a252a64c94d7fbb493c53a86a2aa8d9173e7a1fa675b: first line HEAD 33d1a7833d13b8fdd1477ce0e8a82c351f0ab9ef; all 31 suites passed; hermetic-v1 125/0; check: all gates passed; EXIT 0 (read by Council 11:01Z)"
+    },
+    {
+      "id": "follow-up-bounded-filter-and-exit-status",
+      "phase": "pre_merge",
+      "state": "satisfied",
+      "head": "33d1a7833d13b8fdd1477ce0e8a82c351f0ab9ef",
+      "text": "hash filter plus self-heal; grep or awk error status no longer swallowed",
+      "evidence": "Carried from dd420246: the PR's own bin/zmsg and tests/told-set-v1.sh hunks against main at 33d1a783 are identical to dd420246's hunks against its base (Council diffed both 11:01Z)"
+    },
+    {
+      "id": "told-files-deduplicated-before-install",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "33d1a7833d13b8fdd1477ce0e8a82c351f0ab9ef",
+      "text": "In the attended step, BEFORE the new client runs, read back every told-* file: the line count must equal its LC_ALL=C sort -u count, and record the sizes (counts only, never ids). zeomessenger reports an out-of-band dedupe with the originals kept in tmp/told-backup-20261020; the readback records that state. The new self-heal now also covers any file that is missed",
+      "evidence": ""
+    }
+  ]
+}

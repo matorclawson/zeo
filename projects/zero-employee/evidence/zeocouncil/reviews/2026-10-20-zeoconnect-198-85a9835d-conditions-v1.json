@@ -1,0 +1,18 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 198,
+  "head": "85a9835d9378da4d1ea9c38ef6a5314fa2d03589",
+  "conditions": [
+    {
+      "id": "template-read-bounded-time-and-bytes",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "85a9835d9378da4d1ea9c38ef6a5314fa2d03589",
+      "text": "Follow-up PR within 24 h (not blocking issue 1): (a) one overall deadline for the whole template read (for example 60 s total), because today each GET has a 30 s timeout and the read can make up to 2 x 31 GETs (template plus 30 modules, published then draft), about 30 minutes inside the custody call; (b) enforce the 200 KB caps while streaming (httpx stream plus a bounded read), because response.content is read fully into memory before the length check",
+      "evidence": "PARTLY MET: delivered as #199 at 37f1f8569bec887c4c7ed1a942f63c32309403ee (Council APPROVE 10:45Z): a 45 s whole-read deadline and 10 s per request, checked before each request and on every streamed chunk; a streamed body abandoned past the 200 KB cap; satisfied when #199 merges"
+    }
+  ],
+  "supersedes": "conditions-v1-superseded-1045"
+}

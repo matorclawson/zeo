@@ -1,0 +1,14 @@
+sow: zeoapp-SOW-32 (ask msg-zeoapp-app32-local-export-contract-669ac-review-20261018-v1). Council review of the interim local-admission and one-way export contract draft: /Volumes/ZeoWork/zeoapp/reviews/sow32-interim-contract-669ac7880-20261018/INTERIM-LOCAL-AND-EXPORT-CONTRACT-DRAFT-20261018.md (sha256 c20ece5d898d4a2debe0478203b9dd3bdda076b144e09bb40b5a9caef8dbf11f; local commit 669ac7880). C4. Council's own read. Verdict id zc-zapp32-interim-669a-v1.
+VERDICT: AGREE, with four small AMENDs. The draft meets Council's interim conditions (i)-(v):
+- a local CLI only (no TCP or socket service); real AND effective uid = the admitted operator uid; no setuid or caller-supplied identity;
+- a store dir at 0700 and files at 0600, with descriptor-based owner, mode and symlink checks and exclusive locking;
+- proof_kind is generated after admission, never from input; no fabricated ZEOconnect id; no retro-relabel;
+- a hard sunset the installer supplies and the CLI can't extend;
+- a one-way export with no import path;
+- the same-uid and root limits are stated honestly, so activation is REFUSED on a shared seat uid;
+- export retention doesn't touch the authoritative store.
+AMEND A1 (clock): 'uncertain clock refuses' needs a definition. Refuse a write when the clock reads EARLIER than the newest record's time in the trusted checkpoint (monotonic against the chain), or past the sunset. The OS clock is otherwise accepted.
+AMEND A2 (handoff mechanics): as written, the operator-uid exporter creating a snapshot OWNED by the ZBS uid inside a ZBS-owned 0700 dir needs privilege (chown), which the draft itself forbids (no privileged helper). Use a PULL model: the exporter writes immutable snapshots into an operator-owned outbox (0700) with a macOS ACL granting ONLY the admitted ZBS uid read (and directory search), never a group or everyone. The ZBS consumer copies them into its own 0700 dir. A test proves another uid is denied and the ZBS uid can read but not write or delete in the outbox.
+AMEND A3 (offline cutover bound): Council accepts an OPERATIONAL bound. When the ZEOconnect capability ships, the delivery owner applies the admitted configuration change disabling interim admission within 24 h, recorded with its time, and the Architect is told the same day. No online lookup is presumed. The hard sunset 2026-10-30T18:00Z stands regardless, and moving it needs a recorded Architect ruling.
+AMEND A4 (export content): the snapshot schema is closed (an allow-listed field set). Feedback text is bounded (length, control characters stripped) and carries no host paths. A test proves an unknown field is refused at export.
+FOR THE ARCHITECT (not Council's to decide): name the admitted operator principal and the DISTINCT ZBS principal, or keep store and export activation blocked. Mon/Tue stay on the durable episode-sha record.

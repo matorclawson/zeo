@@ -1,0 +1,49 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeomerger",
+  "repo_id": 1414997236,
+  "pr": 15,
+  "head": "669f8460e09d744ef96dfc1dbacc25177ff6752a",
+  "conditions": [
+    {
+      "id": "gate-receipt",
+      "phase": "pre_merge",
+      "state": "satisfied",
+      "head": "669f8460e09d744ef96dfc1dbacc25177ff6752a",
+      "text": "make verify PASS at exactly this head",
+      "evidence": "author receipt /Volumes/ZeoWork/zeo-ledger/p3design4-receipt-669f8460.txt sha256 b463c48848dd35b41599cb670097487a27aa436dc7163d46c3e1b005ad118d3f names HEAD 669f8460, TREE 270b2bfa, rc 0 at 22:55:35Z, go1.27.0, 0 uncommitted (head-bound, not signed); Council own run: gofmt empty, vet rc 0, go test -race rc 0, 7 packages"
+    },
+    {
+      "id": "name-reuse-over-refusal",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "669f8460e09d744ef96dfc1dbacc25177ff6752a",
+      "text": "every-name keying (queue.go:183-187, :196-202) ends an approval of a DIFFERENT repository that later took a reused name (repo 777 renamed zeocore-old, a new repo takes zeocore; a withdrawal for 777 #85 also ends the new zeocore #85): fails closed but silent and indefinite. Either apply the moved copy only when last[{name,PR}] carries the same repo_id (keeps D and G refused, stays monotone vs 5a7543e3), or state it in code and body",
+      "required_evidence": "a follow-up PR with a name-reuse test"
+    },
+    {
+      "id": "ended-by-line-receipt",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "669f8460e09d744ef96dfc1dbacc25177ff6752a",
+      "text": "an approval ended by a held or withdrawn line under another name or repo_id gets a receipt naming the ending line (carried from PR 14 P3; declared follow-up)",
+      "required_evidence": "the same follow-up PR"
+    },
+    {
+      "id": "moved-label-test",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "669f8460e09d744ef96dfc1dbacc25177ff6752a",
+      "text": "a test where the line own name sorts after the mapped name, killing Q12 (moved flag not set; receipt label only); fix the stale comments queue.go:60-61 and merger.go:429",
+      "required_evidence": "the same follow-up PR"
+    },
+    {
+      "id": "release-run-v4-carried",
+      "phase": "pre_deploy",
+      "state": "unsatisfied",
+      "head": "669f8460e09d744ef96dfc1dbacc25177ff6752a",
+      "text": "PR 10 release-run-v4-asserts and release-run-v4-review stay open, unchanged; release v4 pins f9c0a9f7",
+      "required_evidence": "as in PR 10 sidecar"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeomessenger",
+  "repo_id": 1411750493,
+  "pr": 55,
+  "head": "d5b1aa7a470135dcf901bebae4076c7367eb8147",
+  "conditions": [
+    {
+      "id": "C1-verify",
+      "phase": "pre_merge",
+      "state": "unsatisfied",
+      "head": "d5b1aa7a470135dcf901bebae4076c7367eb8147",
+      "text": "full make verify PASS at exactly this head is posted on PR 55",
+      "required_evidence": "the PR 55 comment URL with make exit 0 at d5b1aa7a470135dcf901bebae4076c7367eb8147"
+    },
+    {
+      "id": "C2-doorbell-cost",
+      "phase": "pre_deploy",
+      "state": "unsatisfied",
+      "head": "d5b1aa7a470135dcf901bebae4076c7367eb8147",
+      "text": "the install does not start per-minute full-store should-ring scans for the 10 Claude doorbell rows: either should-ring is rationed (tick-driven, with a bounded safety refresh like #54) in the installed build, or the 10 runtime:claude rows are left out of this install",
+      "required_evidence": "the installed build sha with the rationed should-ring and its test, or the installed map sha showing no runtime:claude rows"
+    },
+    {
+      "id": "C3-host-scoped",
+      "phase": "pre_deploy",
+      "state": "unsatisfied",
+      "head": "d5b1aa7a470135dcf901bebae4076c7367eb8147",
+      "text": "the waker runs with -host mac-mini.tail29b7b0.ts.net after the install, so the ENG-UK pomar row is not served on the Mac mini",
+      "required_evidence": "post-install ps line of zmsg-codex-wake showing -host mac-mini.tail29b7b0.ts.net"
+    },
+    {
+      "id": "C4-readback",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "d5b1aa7a470135dcf901bebae4076c7367eb8147",
+      "text": "post-install readback: 21 codex seats watched with unchanged cwd, no CANNOT DELIVER for pomar on the Mac mini",
+      "required_evidence": "the waker log lines after install"
+    }
+  ]
+}

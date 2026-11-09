@@ -1,0 +1,259 @@
+zc-rt734-rn1-tree-8add-v1: static Tier A/B review of the zeoruntime writer (cmd/zeo)
+Source: rodriveracom/zeoruntime 8addbd094cdeb734c6204b556b07f9779aab6049, tree e31db9f16562fab35cb6635af2192cc40b07bea9
+(checked in worktree /Volumes/ZeoWork/zeocouncil/run-ze-8addbd09; it is still clean afterwards).
+Seat input: org-zeroemployeeorg@482250b7, review-inputs.json blob 8d67c1e8 (read in full).
+Messenger: rodriveracom/zeomessenger af30df26.
+
+VERDICT: TIER A/B CHANGES. No P0 or P1. There are four P2s: two in the source, one in the recipe, and one adoption
+precondition. Scope additions are listed below. It becomes ADEQUATE once:
+(a) the seat adopts the scope additions;
+(b) the recipe pins the git tag state;
+(c) each P2 is accepted with a label or a precondition, or is fixed.
+
+1. CALL SITES
+- runtime_argv inbox/post/ack/answer: CONFIRMED. bin/zmsg:249 relay() = "$ZEO" relay VERB --root ROOT --managed-relay-root ROOT ...
+  inbox: 500, 853, 864, 1009, 1018. post: 972. ack: 1035, 1045, 1058, 1087, 1104. answer: 1105.
+  zmsgd main.go:257 = exec /bin/bash zmsg ARGS. The pinned zmsg sha is checked at 248-253.
+- Exactly four runtime verbs: CONFIRMED. I grepped every file at af30df26. Outside tests, the only zeo exec is the bin/zmsg wrapper.
+- register is never executed by product code. It appears in tests/*.sh and as PRINTED text in cmd/zmsg-codex-wake/main.go:239.
+  So it is setup only.
+- Source side, all CONFIRMED:
+  migrated.go:89-90 -> relay.go:14-36 -> command.go:38/190.
+  Flags are allowed at command.go:213-214.
+  Verbs: post 406, inbox 453, ack 474, answer 489.
+- legacyquery.Select (migrated.go:27) runs BEFORE the relay case. It returns unhandled because "relay" has no leading "-".
+- Item (e), the direct readers: zmsg:455 and 463 read instances/<id>.json (message_generation), 780/1080 read posts/<id>.json,
+  1030/1095 read messages/<id>.<ME>.json, and zmsg-manifest prunes *-locks and principal.lock.
+  The layout matches the writer (inbox file messages/<post>.<recipient>.json, saveMessage at store.go:300-327).
+- Item (e) also needs an OUTPUT contract. It is not only the store format:
+  - zmsg:977 maps on the stderr substring "identity_conflict";
+  - zmsg:1113 captures "with <id>" from the text "ANSWERED <m> with <id>" (command.go:511).
+
+2. TIER A: CONFIRMED PATH (seat items verified; a few line numbers drift by one or two)
+Entry
+- main.go:26-38 (exit mapping) and 40-46.
+- governance.go:18-24 commandExitError.
+- migrated.go:20-27, 89-90.
+- legacyquery/command.go:40-100.
+- relay.go:14-36. relayOptions only builds closures; RuntimeFactory and RetireInstance are not invoked by the four verbs.
+- version.go:11-19 init + embed.
+relay/command.go
+- 38-47 ExecuteWithOptions, 59-86 parseArguments, 190-269.
+- discoverCorpus/nearestCorpus/expandCorpusHome (87-189) are bypassed when --root == --managed-relay-root, which is
+  zmsg's argv. They read ZEO_SOWS_ROOT and os/user.
+- 273-292 bound/viaRuntime, 298-329, the four cases, 745-754 output.
+relay/store.go: every function. 48 Root, 90 openDir, 149 readAt, 172 read, 180 write, 187 writeBytes, 215 lock,
+  243 principalLock, 247 messageLock, 253 rawInstance, 270 saveInstance, 280 LoadMessage, 300 saveMessage, 329 names,
+  351 rawInstances, 366 ListMessages, 395 safeDirectoryFD.
+relay/authority.go
+- 19 randomID (crypto/rand), 26, 27 NormalizeSeat, 37, 44 ValidateAuthority, 110 Authority, 149 project,
+  164 ReconstructDecider, 189 LoadInstance, 737 validateVersionTwo.
+- Setup only: 271 Register, 730 seconds.
+relay/schema.go: all.
+relay/log.go
+- 37 instanceFence.Verify, 62, 69, 76, 82 bodySHA256, 87 inboxID, 89 derivedID (answer ids), 94 LoadPost, 112 savePost,
+  121 logLock, 145, 153, 167 Post, 186 postLocked, 301 samePost, 317/320 deliver, 347, 358 Inbox, 378 loadInbox,
+  391 Acknowledge, 431 Answer, 511 recoverAnswerLocked, 950 finishAnswerLocked, 1039 sendBlocked, 1082/1089 refuseRetired.
+Bound branch
+- architect_message.go:21-61. callArchitectMessage is at 44, not 43.
+- architect_target.go:13-36.
+- operatorinteraction/store.go:48-101 (the change==nil path).
+- main.go:814-820.
+- service/api.go:21-41, 250-328 (Call, readFrame, writeFrame, mustJSON).
+- domain/id.go:48-62.
+External
+- zeomessenger messagelog/json.go:18-94.
+- x/sys/unix: Open, Openat, Mkdirat, Renameat, Unlinkat, Flock, Fstat, Lstat.
+- stdlib encoding/json. In go1.27.0 it is the v2-backed implementation (GOEXPERIMENT jsonv2 is on in the baseline,
+  internal/buildcfg/exp.go:87).
+ADDED vs the seat:
+- main() exit mapping and the argv[0] git/gh routing;
+- commandExitError;
+- legacyquery.Select;
+- version.go init;
+- Authority/ValidateAuthority/project/ReconstructDecider/validateVersionTwo, which run on every LoadInstance;
+- the store.go list/read/save helpers;
+- relay randomID, derivedID and bodySHA256 (ID generation and hashing);
+- every closure init() (they run on every invocation; see Tier B);
+- encoding/json v2-backed encoding.
+NOT REACHABLE (kept, because Council never drops scope):
+- exceptional_reconcile.go, log_history.go, log_supervision.go, messages.go, project_projection.go, read_view.go,
+  rotation_reconcile.go, message_decode.go. read_view is reachable only via --read-view, which command.go:221-224 rejects
+  for these verbs.
+- In log.go: Import, LogStatus, SetMessageGeneration, BindEndpoint, Reconcile*, carry/restore/Resend, SeatInstance.
+- command.go FileVerdict (756-799).
+- service server code (api.go:79-142) and processidentity (api.go:261-267 runs for terminal.* only).
+- Within operatorinteraction.Update: the writes at 102-126 (change != nil).
+
+3. FINDINGS
+P2-1 Inbox-entry id ambiguity: silent non-delivery with exit 0.
+  - The entry id is <message_id>.<recipient> (log.go:87), and "." is legal in both parts (schema.go:19-20).
+  - deliverEntryLocked returns nil when ANY record with that id exists (log.go:323-324). It never checks post_id or to_instance.
+  - Scenario: post "x.y" to instance "c" creates messages/x.y.c. A later post "x" to instance "y.c" is STORED, exit 0,
+    but y.c never receives it. Inbox filters on to_instance (log.go:368). LogStatus (log.go:608) reports the foreign
+    entry's state as y.c's state.
+  - It needs a registered instance id that contains ".". Fix: check post_id and to_instance on the existing entry, or refuse it.
+P2-2 Invalid UTF-8 body: the stored sha256 does not hash the stored body.
+  - sha256 is taken over the raw bytes (log.go:268). canonical (schema.go:75-81) silently writes U+FFFD
+    (go1.27 encoding/json, v2_options.go:89-92).
+  - A crash between the reply post and the entry update leaves recoverAnswerLocked failing forever
+    (log.go:536-537 answer_recovery_conflict), so that message can never be answered.
+  - Any verifier that recomputes sha256(body), such as a ledger importer or export, sees a mismatch.
+  - argv bodies are bytes, so zmsgd stdin -> zmsg -> --body can carry invalid UTF-8.
+  - Fix: refuse invalid UTF-8 at post and answer.
+P2-3 Recipe is not reproducible across git tag state (see 5).
+P2-4 One poison record fails everything (fail-closed), with no bounds on writer-path scans.
+  - Inbox reads EVERY record in messages/ (log.go:362, store.go:366-392), each up to 4 MiB, with strict unknown-field
+    validation (schema.go:134-138).
+  - recoverAnswerLocked reads every posts/ans_* (log.go:512-527).
+  - With no principal-authority.json, every LoadInstance scans every instances/ record (authority.go:132-140).
+  - MaxRecords (store.go:17) is applied only on unreachable read_view and project_projection paths.
+  - Consequence: one record that this source can't validate (a newer or older writer's extra field, an oversize file,
+    a symlink) makes every seat's inbox, and the matching verbs, exit 1.
+  - Adoption precondition: show that the live store validates under this source's schema. This belongs to item (e).
+P3-1 Lock wait is unbounded. The flock loop (store.go:226-239) uses context.Background (relay.go:15). A stopped holder
+  of principal.lock hangs every writer. zmsg's direct calls have no timeout; zmsgd kills the process group.
+P3-2 dir.Sync failing after the rename returns exit 1 although the record is committed (store.go:207-212). Retries are
+  idempotent for post, ack and answer, so this is benign.
+P3-3 Directories created by Mkdirat (store.go:121) are never fsynced in their parent. The first record in a new folder
+  may not survive power loss, even though the call returned success.
+P3-4 Leftovers accumulate:
+  - .tmp-<hex> files after SIGKILL (store.go:193-200);
+  - lock files are never removed (store.go:221);
+  - an ack or answer of an unknown id creates post-locks/<id>.lock before it fails (log.go:393/436).
+  zmsg-manifest prunes the locks but includes .tmp-* residue.
+P3-5 The service.Call client does not authenticate the server for architect.message.*: the Peer check is terminal.* only
+  (api.go:261-267). It also does not match request_id (api.go:293-295). Whoever controls the resolved socket path
+  (from --runtime-root, ZEO_RUNTIME_ROOT or ~/.config/zeo/operator-client/target) receives bodies and can forge success.
+  Frames are bounded at 1 MiB on both sides (api.go:303, 312).
+P3-6 Every Call error is reported as "outcome is unknown", including dial ENOENT and a request frame over 1 MiB that was
+  refused before anything was sent (architect_message.go:54-56).
+P3-7 The defaultRuntimeRoot fallback is a macOS path, "$HOME/Library/Application Support/..." (main.go:814-820).
+  On RN1 Linux it is used when ZEO_ORGANIZATION is set and no root is given. It fails closed.
+P3-8 For a bound seat, zmsg ack and answer always fail with exit 2. zmsg always passes --generation, and
+  command.go:281-283 refuses it. This applies only if a messenger instance carries endpoint_id.
+P3-9 Register revives a retired instance: it clones the record (authority.go:383) and forces status=active (401).
+  This is the setup path only, but it undoes refuseRetired.
+P3-10 Name length: validID allows 256 characters, so "<id>.json" can exceed NAME_MAX 255 and fail with ENAMETOOLONG.
+  zmsg ids (at most 166 + 1 + 81) fit.
+P3-11 operatorinteraction.Update(nil) CREATES client.lock when the target dir exists (store.go:70), so the bound branch
+  writes outside the relay root. A umask that strips owner bits makes the lock permanently "lock_unsafe" (store.go:75).
+  A concurrent client gives "client_busy", exit 1.
+P3-12 If the binary is installed under the name git or gh, it routes to terminalTool (main.go:41-43).
+  Install note: never name it git or gh.
+P3-13 The generation fence is self-referential for zmsg. zmsg reads --generation from the same instances/<ME>.json that
+  the fence checks (zmsg:463 vs log.go:55). It guards only against a rotation between the read and the call.
+  This is messenger-side.
+Checked with no finding:
+- names are regex-validated (no "/", no leading "."); every directory and file open uses openat with O_NOFOLLOW;
+  owner and 0022 checks apply;
+- the managed root must be canonical, 0077-clean and owned (store.go:52-79);
+- files are written to a temp file, fsynced, renamed, then the dir is fsynced;
+- lock order is principal -> post -> message, and nothing nests on the same file;
+- reads: 4 MiB cap, O_NONBLOCK plus an S_IFREG check, depth 128, duplicate keys refused, UTF-8 checked, trailing JSON refused;
+- modes are 0700 and 0600; umask can only narrow them;
+- exit codes: 2 for usage, 1 otherwise; stdout write errors become 1, so nothing is swallowed;
+- no exec or network on the file path;
+- environment variables read: ZEO_RELAY_ROOT (the flag overrides it), ZEO_SOWS_ROOT (bypassed), ZEO_INSTANCE_ID
+  (whoami only), ZEO_RUNTIME_ROOT, ZEO_ORGANIZATION, XDG_CONFIG_HOME and HOME;
+- IDs: crypto/rand, 64 bits in relay and 80 bits in domain;
+- answer ids are deterministic sha256(entry\0op), truncated to 64 bits.
+
+4. TIER B (closure: go list -deps ./cmd/zeo, linux/arm64, CGO_ENABLED=0)
+Packages: 347 = 227 stdlib + 86 first-party + 34 third-party (14 modules).
+Non-test files: 2528 .go files = 1249 stdlib + 900 first-party + 379 third-party. There are also 51 .s files: 50 stdlib
+and x/sys/unix/asm_linux_arm64.s. CgoFiles: 0.
+Counts below are for non-stdlib files, given as total (first-party).
+- init(): 66 (4)
+  - cmd/zeo/version.go:14 (reachable; sets productVersion only).
+  - hostcheck kinds_keys.go:12, kinds_more.go:9, kinds_socket.go:8 (map registration only).
+  - Third-party:
+    - CPU or memory only: yaml 3, toml 1, humanize 1, x/text 4, mathutil 4, memory 1.
+    - libc: 3 FILE fixups, plus libc_musl.go:152, which calls os.Executable (a readlink only).
+    - sqlite: sqlite.go:55 (sql.Register plus PatchIssue199, a pointer patch), vtab.go:19.
+    - sqlite/lib: 41, all ccgo function-pointer fixups.
+    - jsonschema draft.go:127 compiles the embedded metaschemas. The package has no net/http.
+  - None writes, execs or uses the network. All of them run on every RN1 call, so they count as reachable but harmless.
+- os/exec import: 100 (99); exec.Command: 136 (135) across 46 first-party packages. The third-party one is
+  libc_musl.go:826 sh -c (system()). None is reachable.
+- syscall.Exec / unix.Exec: 8 (7):
+  boundedtool/containment_linux.go:76, localci/worker_transport_gate.go:150, lifecycle/evidence_launch.go:166,
+  sessiontools/launch.go:184, streamup/up.go:476, cmd/zeo/terminal_console.go:166, cmd/zeo/workflow_exec.go:24,
+  and x/sys/unix/syscall_unix.go:582. None is reachable.
+- os.StartProcess / ForkExec: 0.
+- net.Listen: 7: buildadmission/server.go:453, localci/worker_admission_host.go:944, localci/worker_supervisor_control.go:82,
+  operator/https_server.go:110, service/api.go:334, and 2 type references. None is reachable.
+- Dial: 18, all first-party. Only service/api.go:251-255 (unix, 2 s) is REACHABLE, and it is already Tier A.
+- http server: buildadmission/server.go:461 and operator/http.go:163. None is reachable.
+  There are http clients in tooling, localci, delivery, cipolicygate, inferenceadapter, pomaragent, operator and
+  hostcheck. None is reachable.
+- unsafe: 102 (1). The first-party one is boundedtool/containment_linux.go:11 (not reachable). The rest are x/sys,
+  libc, memory, sqlite, toml and bigfft. The path uses x/sys/unix syscalls.
+- cgo: 0.
+- //go:linkname: 10 (0). x/sys auxv.go:14, syscall_linux.go:2061, vgetrandom_linux.go:11, and bigfft arith_decl.go x7.
+- //go:embed: 6 (5). REACHABLE: cmd/zeo/version.go:11 VERSION. Not reachable: tooling/cost.go:23, tooling/tokenizer.go:15,
+  authoring/scaffold.go:19, orgseatregistry/selftest.go:14, jsonschema/loader.go:78 (used by its init).
+- Setenv/Unsetenv: x/sys/unix/env_unix.go:18 and lifecycle/evidence_launch.go:163. None is reachable.
+- Stdlib (counts only): init 59, linkname 623, unsafe 313, embed 16, Setenv 3.
+- Write primitives: 778 candidate lines (729 first-party, 49 third-party; many are flag constants).
+  REACHABLE sites:
+  - relay/store.go:121, 194, 200, 207, 210, 221, 323;
+  - operatorinteraction/store.go:58 and 70 (the change==nil path).
+  All other sites are outside the path, including command.go:775-795, service/api.go:79-142 and main.go:784-787.
+- Modules (version, go.sum h1). All 15 match the module-cache .ziphash. go.sum sha256 is 653ae364..., which matches the seat.
+  github.com/dustin/go-humanize v1.0.1 h1:GzkhY7T5VNhEkwH0PVJgjz+fX1rhBrR7pRT3mDkpeCY=
+  github.com/google/uuid v1.6.0 h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=
+  github.com/mattn/go-isatty v0.0.24 h1:tGZZoVgT/KiqK1c8ocVLeDS8BSWMRd47J3Lbz7vsReI=
+  github.com/pelletier/go-toml/v2 v2.2.3 h1:YmeHyLY8mFWbdkNWwpr+qIL2bEqT0o95WSdkNHvL12M=
+  github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec h1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=
+  github.com/rodriveracom/zeomessenger v0.0.0-20261009153422-34d8b2a87285 h1:kfggOefGn8CdmAXjk0u1eIyoHB5Dx+HKPGbcBJY8le0=
+  github.com/santhosh-tekuri/jsonschema/v6 v6.0.3 h1:1EYB5IzjZawrrnELUi78f9fPu57HuXjmddZPjrls/28=
+  golang.org/x/sys v0.47.0 h1:o7XGOvZQCADBQQ4Y7VNq2dRWQR7JmOUW8Kxx4ZsNgWs=
+  golang.org/x/text v0.14.0 h1:ScX5w1eTa3QqT8oi6+ziP7dTV1S2+ALU0bI+0zXKWiQ=
+  gopkg.in/yaml.v3 v3.0.1 h1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=
+  modernc.org/libc v1.74.4 h1:fX1Omw4o2/1C2iRkkIsrQTasJQldLhRmuPreXLoWs9k=
+  modernc.org/mathutil v1.7.1 h1:GCZVGXdaN8gTqB1Mf/usp1Y/hSqgI2vAGGP4jZMCxOU=
+  modernc.org/memory v1.11.0 h1:o4QC8aMQzmcwCK3t3Ux/ZHmwFPzE6hf2Y5LbkRs+hbI=
+  modernc.org/sqlite v1.57.0 h1:qNQP6xnx5M0ISNtlnxoOX0+cD5bJ0/gr9aMmndFczzg=
+  github.com/ncruces/go-strftime v1.0.0 h1:HMFp8mLCTPp341M/ZnA4qaf7ZlsbTc+miZjCLOFAw7w= (in go.mod but NOT linked for linux/arm64)
+
+5. RECIPE
+- With the given env: go build -trimpath -buildvcs=true -o /dev/null ./cmd/zeo gives rc 0. go vet on relay,
+  operatorinteraction, service, domain and cmd/zeo gives rc 0. The worktree is still clean.
+- `zeo version` prints: zeo 0.13.0 (Go; 8addbd094cdeb734c6204b556b07f9779aab6049)
+  - productVersion is the embedded VERSION "0.13.0", set by the version.go init (no ldflags).
+  - The revision and modified state come from debug.ReadBuildInfo vcs.revision and vcs.modified
+    (buildidentity.go:54-85; migrated.go:55-68).
+  - " modified" is appended when vcs.modified=true.
+  - `version --json` gives {"language":"go","source":{"runtime_release_sha":"8addbd09...","build_identity_available":true,
+    "build_identity_modified":false},"version":"0.13.0"}.
+  - -trimpath does not affect the vcs.* settings. vcs.time is 2026-10-17T20:41:16Z.
+- A clean checkout stamps vcs.modified=false only if `git status --porcelain` is EMPTY (cmd/go vcs.go:231-235).
+  - Any untracked file that is not ignored, or any mode or line-ending difference, gives true.
+  - .gitignore covers .claude/, .agents/, bin/, dist/ and build/.
+  - Output, GOCACHE and TMPDIR must stay outside the checkout.
+  - git must be on PATH, or the build FAILS with buildvcs=true.
+- P2-3: cmd/go also stamps the module version Main.Version from the clone's git tags (load/pkg.go:2639-2657):
+  - a tagless clone (like this one) gives v0.0.0-20261017204116-8addbd094cde;
+  - upstream has semver tags (v0.4.4 through v0.12.0), so a clone with tags gets a v0.12.x pseudo-version;
+  - a future v0.13.0 tag on 8addbd09 would give v0.13.0;
+  - any "+dirty" suffix also changes it.
+  `zeo version` output does not change, but the binary's sha256 does. The recipe should pin the tag state (for example,
+  fetch the exact commit with --no-tags) and the expected `go version -m` mod line.
+- GOARM64 v8.0 is the default. go 1.27.0 in go.mod has no toolchain line, so the go1.27.0 pin is consistent.
+  encoding/json is the jsonv2-backed build.
+
+NOT VERIFIED
+- Any run of the binary, the tests or a hash. The candidate was not built to a file; there is no go version -m output.
+- The live store's contents:
+  - whether any instance id contains "." (P2-1);
+  - whether every record validates under this schema (P2-4);
+  - whether any instance has endpoint_id (P3-8).
+- Byte compatibility of jsonv2-backed canonical output against the current pinned writer's records (item e).
+- Extracted module trees against go.sum (only the .ziphash records were compared; go mod verify was not run).
+- The upstream tag ancestry of 8addbd09 (the exact pseudo-version).
+- The runtime server side of architect.message.* (its peer gate, idempotency and generation).
+- The Linux ARG_MAX/MAX_ARG_STRLEN bound on --body. That kernel limit is about 128 KiB per argument, which keeps a
+  record under 4 MiB; --body-file has no write cap.
+- Messenger internals beyond the call sites (item e is the seat's).
+- Stdlib and third-party code was reviewed by grep only. Only messagelog was line-reviewed.

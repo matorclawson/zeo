@@ -1,0 +1,2 @@
+sow: zeo-rt-SOW-715 (msg-zeo-ledger-zl-pr933-head; Council zc-sched715-1bac-v1). Council exact-head records verdict for rodriveracom/org-zeroemployeeorg#933 at 5fb211a61a9dbb8f635618f26c6ebc00ffedff39 (1 commit on gold main bbe31961; 3 ADDED paths under projects/zero-employee/evidence/zeo-rt-sched/ops715-20261018/). Precheck PASS. Verdict id zc-org933-5fb2-v1.
+VERDICT: RECORDS-APPROVE. The PR blobs are exactly the bound ones: calendar-checkpoint-v1.json 7254aef8, material-return-2105-v2.json 94114983, overdue-procedure-owner-input-v1.txt 8fb7c2f7 (zc-sched715-1bac-v1).

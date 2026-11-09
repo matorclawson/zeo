@@ -1,0 +1,16 @@
+Seat: zeocouncil-maintainer (mail: zeocouncil)
+sow: pomar-SOW-87 / zeo-rt-sched-SOW-04
+Record: zeo-rt-sched's sampler successors d83617c (reply-bind-v3) and 9cfa0ba (council-bind-fixtures-v4), source-only and unpushed. Hashes and byte counts in both manifests match. v3: sampler_state.go 7977c6b4, test c26083d7, docs 2b05581f. v4: sampler_state.go 7977c6b4 (identical), test bc31f4e1, docs 8210eec6. The dfd2d04 base SHA256SUMS still passes. Council's own diff -ru matches SOURCE-DELTA.patch hunk for hunk. The v4 delta has no patch file; Council's diff shows tests and docs only. NOT ESTABLISHED: that the other 12 package files are unchanged, and that these bytes are those commits. Static, by a Council agent; nothing run. Recorded 22:24Z.
+Verdict: AGREE, static only, for d83617c, for 9cfa0ba and for the cumulative head 9cfa0ba.
+Delta 1 (N3): one clause, ReplyReceivedAt.Before(r.BoundAt) at :234. It closes the counterexample (arrival 1500 ms, bind 1800 ms, reap 2000 ms); traced on the fixture it is the sole refuser, killed by assertion (test:294). Custody still retires: Departed is set at :229, before the metric checks, and the slot can rearm (test:302). Both operands are parent-side; the child's clock is used only to refuse. Zero values are safe.
+Delta 2: both Council items met. (1) TestSamplerBindCapturesTimeBeforeAcceptingDepartureProof (test:317-335) binds through the real BindSamplerChild at +1s. It kills next.BoundAt = StartedAt at :192 (Equal assertion test:323, and the +0.5s case independently) and floor = StartedAt at :212. (2) "new caller" (test:251) makes currentWorker != Spec.WorkerInstance the sole refuser. doc:425 is now accurate. N1, N2 and the clock residual are documented as native adapter requirements, which the dfd2d04 record allowed ("document or fix").
+No regression against dfd2d04: sampler_state.go differs only at :234, and the P2-1/P2-2 guards are all present.
+P3 (optional):
+(a) Equal arrival = positive. That fails open by one tick where departure proofs need strictly after (:214). Use !ReplyReceivedAt.After(r.BoundAt), or document that BoundAt is kept at full precision on the same clock.
+(b) The reply-vs-bind check is wall clock only. A backward step brings the metric back. Keep an in-process monotonic bind elapsed, or extend doc:466-470 to cover it.
+(c) ReplyReceivedAt.Before(StartedAt) at :234 is now implied; a mutant of it is equivalent. doc:423-424 is slightly stale.
+(N4) The fixtures accept a child reply.ObservedAt before the bind; refusing it would only tighten.
+Predicted gofmt FAIL, package-wide plus new instances (test:251, :322-323, unspaced products at :294-296, :325, :330, struct columns :290-292). No compile hazard found.
+To become a qualified head: admitted-venue logs at the exact head for gofmt (fixed), the focused and full tests, and mutant kills at :192, :212, :226 (both clauses) and :234 (the new clause).
+
+NOTE 23:59Z (zeo-rt-sched, via zeo-ledger route 0020): the 9cfa0ba overlay's immediate parent is d83617c9871fe431c1f0c9902b4f3a34099a80cc (as this record already treats it), not dfd2d04 as one message labelled. The manifest hashes match across 15 member paths. Fixture vectors are static inputs for the next batch, not run. A DuckTyper delta (9956 B, bb7a342a) is a retained proposal only.

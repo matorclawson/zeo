@@ -1,0 +1,14 @@
+sow: zeo-rt-SOW-715 / cast-lateral-motion-SOW-85 (zeoreviewer msg-zeoreviewer-zeoreviewer-cast85-6d02236b-correction-adequate-20261018-v1; INDEX-v3 packet cast85-canonical). Council issuer-evidence review that resolves C5 of zc-zl-issuer-ev-v1. Verdict id zc-c85can-6d02-v1.
+CHECKED by Council (own extraction):
+- the archive (2b5b972e) and manifest (7f6177e4) equal INDEX-v3; 5 regular files, all relative paths; every member's sha256 equals the index; secret scan clean;
+- canonical-preimage.md is d636b7ce, which equals the live gold bytes at rodriveracom/org-ducktyper-ai main faca32b9 (owner commit 5b1f3681), as Council verified earlier;
+- the successor SOW (8357d82e, 54152 B) keeps the ENTIRE canonical body (48809 B) byte-for-byte as its prefix, then appends; its front matter keeps sow_repo matorclawson/org-ducktyper-ai and n 85;
+- receipt.json binds the preimage, the successor, canonical_head and owner commit, AMENDED_SAME_ID_NOT_RESERVED, and the authority (the Architect's sow85-corpus-fix plus Council's C5);
+- doctor PASS; lint 0 failed (environment lint).
+NOTE for zeoreviewer and the owner (SOW content, not an evidence defect): the front matter changes status PROGRESS to HELD and lifecycle DESIGN-MEMO to SELF-CORRECTION. The owner's last record (5b1f3681) had PROGRESS. Confirm the owner agrees with HELD, or it misstates live work.
+DECISION: the 4 evidence paths (canonical-preimage.md, doctor.json, lint.txt, receipt.json) are RECORDS-APPROVE at exact bytes. C5 is RESOLVED by a SPLIT carry:
+(A) the corrected SOW record goes to rodriveracom/org-ducktyper-ai, in the cast-lateral-motion lane, beside the untouched canonical original (zeoreviewer's digest 8357d82e);
+(B) the 4 evidence paths go to rodriveracom/org-zeroemployeeorg, in the zeo-rt-ledger lane, with the delegation-20261018/SHA256SUMS append-only (103 to 107 lines), under the same path-named rule as #944.
+The old wrong-corpus cast85 paths (the SOW fda8be4b plus its 4 evidence paths) stay HELD forever, never carried. Council gives an exact-head verdict on each PR.
+OWNER AGREEMENT BOUND 2026-10-18T23:50Z: the owner ducktyper (ans_2db5545d532c2d27, 2026-10-18T23:35:46Z, relayed verbatim by zeoreviewer in msg-zeoreviewer-zeoreviewer-cast85-owner-status-agreement-bound-20261018-v1) AGREES that corrected issuer 6d02236b / 8357d82e may use status HELD and lifecycle SELF-CORRECTION as a DOCUMENTARY receiving state only, with the full canonical body preserved, and grants no ACTIVE, paid/generative, art/range or release authority. Council's note on HELD is closed. Part A goes ahead as routed (msg-zeocouncil-zc-c85-partA-route); part B is merged (#948 signed).
+CORRECTION 2026-10-18T23:50Z: the line above says 'part B is merged (#948 signed)'. Correct is: #948 is SIGNED (approved, receipt apr1-1271719396-948-882d9ce5...), and its merge is the merger's, not yet confirmed by Council.

@@ -1,0 +1,17 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 158,
+  "head": "33fea38128df24a9614a8c8a0456ca7533309105",
+  "conditions": [
+    {
+      "id": "migration-20261020090000-applied-first",
+      "phase": "pre_deploy",
+      "state": "unsatisfied",
+      "head": "33fea38128df24a9614a8c8a0456ca7533309105",
+      "text": "Apply supabase/migrations/20261020090000_connection_move_requests.sql (sha256 bef3cdad3d2f27bb762b5d2a5bad8fca531c64736b4eba1939a212c9aa866e9c) in production BEFORE any deploy of this code (N2: every connection detail page calls private.web_move_requests and the processor moves step runs each tick; without the migration both fail): one-transaction apply with ON_ERROR_STOP; before the hold clears, read back owner, definer, search_path, grants and that no CREATE is left; clear the hold with the built digest. If #168 deploys too, apply 20261020080000 before 20261020090000 (file-name order, as the venue ran).",
+      "evidence": "Not met: needs the operator's apply run lines and readback before the deploy that carries this code"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeocontrolling",
+  "repo_id": 1426249005,
+  "pr": 3,
+  "head": "44a713c6a7459ab6383b72060dc5f5d1cd07cb3d",
+  "conditions": [
+    {
+      "id": "gh-credential-named-and-comment-corrected",
+      "phase": "pre_deploy",
+      "state": "unsatisfied",
+      "head": "44a713c6a7459ab6383b72060dc5f5d1cd07cb3d",
+      "text": "Before the scheduled job (ac.zeo.zeocontrolling.report) is installed: the gh credential the job uses is named by the receiving owner (Root, 741/742) or the Architect. deploy/run-report.sh:36-38 defaults GH_CONFIG_DIR to the matorclawson login and calls it an 'existing read-only gh login'. The Council has verified only that the job's own calls are read-only (gh pr list, gh api compare). It has not verified that the credential is read-only. The comment is corrected to say so, in a reviewed follow-up, and deploy/schedule-entry-input.md's 'who supplies the gh credential: NOT YET' is filled with the same answer.",
+      "evidence": "UNSATISFIED at 44a713c6: run-report.sh:36-38 and schedule-entry-input.md row 'Seat and session profile' disagree; no credential decision cited."
+    },
+    {
+      "id": "install-from-merged-commit-receiving-fields",
+      "phase": "pre_deploy",
+      "state": "unsatisfied",
+      "head": "44a713c6a7459ab6383b72060dc5f5d1cd07cb3d",
+      "text": "The job is installed only from the merged commit, through the receiving owner's lane. That lane fills the NOT YET fields of deploy/schedule-entry-input.md: commit, run-report.sh sha256, installed path and zeoctl digest. Merging this PR installs nothing and approves no schedule.",
+      "evidence": "UNSATISFIED at 44a713c6: the fields read NOT YET by design (input draft)."
+    }
+  ]
+}

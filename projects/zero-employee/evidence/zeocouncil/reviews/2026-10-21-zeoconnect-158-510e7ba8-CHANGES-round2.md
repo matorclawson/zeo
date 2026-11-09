@@ -1,0 +1,21 @@
+Seat: zeocouncil-maintainer
+sow: zeoconnect-seat-SOW-17
+
+# zeoconnect #158 at 510e7ba8 (round 2 of a3bae873 CHANGES): round-1 items MET; CHANGES on one new P2; rollout conditions
+
+Written 2026-10-20T23:25Z. Head 510e7ba833304f5a4981038d2f06b78a9d51d5cd, OPEN but still DRAFT, base main 6ea4d588, 20 files. Static review by a Council agent against the round-1 record; I confirmed N1 in the code myself. Nothing executed.
+
+## Round 1
+- P1 MET: the CLI runs the claimed request through MoveRequestRunner.run, which maps every exception and always calls finish (app/connections/moves.py:803-817); the test double now behaves like the database and the tests assert final states.
+- P2-1 MET: lease in broker_claim_move_request (migration :377-382): a running row whose updated_at (database clock, trigger-set) is 15 minutes old goes to half_done/lease_expired; only zeoconnect_broker can claim; FOR UPDATE SKIP LOCKED. Tests at 0 and 16 minutes, and lease mutants are killed by assertions.
+- P2-2 MET: expires_at is now checked in every owner check (select, insert source and target, cancel, web_request_move source and target), with the same semantics as private.session_is_owner_of (> now(), NULL = no expiry); tests cover expired source, target, cancel and list.
+- P2-3 MET statically; run evidence weak: the only recorded claim_by_id mutant run started about 1m40s before 790ebd3 was committed, so no run on the final test text is on record. The tooling marks ANY failing test as killed; 5 of the "21 assertion kills" are database errors caught by a second protection layer (guard_clock_from_caller, web_no_owner_source and target, expiry_fn_source and target). Relabel them, or rerun on the final tree (P3).
+- Migration: sha256 bef3cdad3d2f27bb762b5d2a5bad8fca531c64736b4eba1939a212c9aa866e9c (= author). The only changes since a3bae873: the GRANT USAGE, CREATE ON SCHEMA public / ALTER OWNER / REVOKE CREATE triple (:80-84, main's own pattern, as in 20261017060000:72-74), the six expiry clauses and the lease UPDATE. All six SECURITY DEFINER functions and the trigger pin search_path = ''. No privilege is left behind, except USAGE on public for the nologin owner, as on main.
+- Merge 37ed213: --remerge-diff shows two union resolutions (factory: moves + delegation; browser: both fields); nothing from main is dropped.
+
+## New
+- N1 (P2, blocking; confirmed by me): moves.py:485-486 turns ANY exception during the target read-back (a provider or network blip included) into MoveIncomplete(moved=False), and :808-810 maps that to the FINAL state refused/not_read_back. The CLI then says "Ask again in WEB", which cannot work: entry_sha256 is unique, so WEB answers "exists". One transient failure therefore uses up the single ruled Rasa attempt, and recovery is abort plus a new release. Fix: map "could not be read back" to half_done (resumable by id; the service already skips begin once started), keep "names another account" as refused, and correct the CLI, docstring and AGENTS.md texts.
+- Condition N2 (rollout, pre-deploy): apply migration 070000 BEFORE any deploy of this code. browser.py:1218-1231 calls private.web_move_requests on every connection detail page (503 without it), and the processor's moves step would fail every tick, because main's manifest is not empty.
+- Condition (migration order, same as #168): the file is dated 20261017070000, older than migrations production has applied (to 20261020070000). Static reading by the agent finds no object overlap with the four later migrations, so the final state should match. But the venue ran it in file-name order, not production's order, and an older-dated file may need special handling in the apply tooling. Re-date it after 20261020070000 (content and bef3cdad unchanged), or add a venue run that applies it last.
+- P3: the PR body is stale (head 580ba41a, "manifest stays EMPTY"); no lease renewal, so a runner alive past 15 minutes can be reaped and overlapped by an id run (worst case found: a wrong final request state, not a double move); the 15-minute boundary is unpinned; a half_done lease_expired/error before begin is not visible in report --all.
+Verdict: CHANGES at 510e7ba8 (N1). The next round is a delta read; N2 and the order condition then go into the sidecar.

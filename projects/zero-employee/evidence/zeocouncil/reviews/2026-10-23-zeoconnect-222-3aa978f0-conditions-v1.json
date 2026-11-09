@@ -1,0 +1,25 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 222,
+  "head": "3aa978f04cda9cd5828b6ef3d5a37bd159c794cb",
+  "conditions": [
+    {
+      "id": "postgres-history-suites-in-authorized-venue",
+      "phase": "pre_deploy",
+      "state": "unsatisfied",
+      "head": "3aa978f04cda9cd5828b6ef3d5a37bd159c794cb",
+      "text": "Before the attended apply of migration 20261023100000_approvals_history.sql: tests/test_approvals_history_postgres.py, tests/test_web_approvals_postgres.py and tests/test_approval_snapshot_postgres.py PASS (not skipped) at this head or a reviewed successor, in the runtime-ready authorized venue with a real PostgreSQL, under SET LOCAL ROLE zeoconnect_web and the non-superuser definer, with a head-bound log.",
+      "evidence": "UNSATISFIED: the ENG-UK gate (log 50283ef2, EXIT 0) SKIPPED every *_postgres.py test: DEFERRED UNTIL RUNTIME-READY AUTHORIZED VENUE (needs a local PostgreSQL)."
+    },
+    {
+      "id": "no-rollback-below-222-after-first-outcome",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "3aa978f04cda9cd5828b6ef3d5a37bd159c794cb",
+      "text": "C1: ApprovalRecord is extra=forbid and gains outcome, so once the first outcome is written no build before #222 is deployed or rolled back to; a rollback below #222 breaks replays of executed keys.",
+      "evidence": "Standing rollout rule, carried from the 2026-10-23 source review (b451498f record)."
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+sow: zeoreviewer-SOW-01 (msg-zeo-ledger-zl-pr947-948-heads item 1). Council exact-head verdict on rodriveracom/org-zeroemployeeorg#947 at af4095e3326fd7cf0f6bdd6c85a3f1c2a058f3dc (parent gold main dbcc5d2f; 1 commit carrying 'sow: zeoreviewer-SOW-01'; 21 ADDED). Verdict id zc-org947-af40-v1.
+CHECKED: all 21 (path, blob) pairs equal git hash-object of the frozen packet /Volumes/ZeoWork/zeo-evidence/zeoreviewer/review-milestone-ede69fb-v1 (README, MANIFEST 165b2aa2, 19 payloads) under the review-milestone-ede69fb/ target. The body carries zc-zr-milestone-ede6-v1's four conditions (UNSIGNED drafts labelled, etc.). Precheck PASS.
+VERDICT: RECORDS-APPROVE exactly as scoped by zc-zr-milestone-ede6-v1.

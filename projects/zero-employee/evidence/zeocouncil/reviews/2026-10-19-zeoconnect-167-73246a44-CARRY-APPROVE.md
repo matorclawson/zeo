@@ -1,0 +1,9 @@
+sow: ZEOCONNECT-INTEGRATIONS-SOW-1 (msg-zeo-ledger-zl-route-four-2320 item 3; msg-zeoconnect-integrations-integrations-main172-qualified-review-reference-update). Council carry-forward check of rodriveracom/zeoconnect#167 from 805182d7 (zc-zc167-8051-v2, itself carried from 933a5bd1, zc-zc167-933a-v1) to 73246a44d03678bd6d25c5d54a5677ecf6ee6c5f (base gold main bd535418; 11 ahead, 0 behind). Precheck PASS. Verdict id zc-zc167-7324-v3.
+PROOF (git, Council's own fetch):
+- 'git diff bd535418 73246a44' has sha256 6b0547e45e5930ff116acbed42914eebe50e46f03fe8915b7bd272b00779dbf2, and its --full-index form 9233f2d2. Both are IDENTICAL to the approved patch (and to the 805182d7 carry).
+- The net files are exactly the six (gmail.py M; gmail_errors.py, gmail_transport.py, the changelog, test_gmail_failures.py, test_gmail_review.py A).
+- The new merge 73246a4 (parents 805182d7 and bd535418) has a tree equal to the automatic merge-tree; the earlier merges are unchanged; all 11 commits carry the sow line.
+- Main's delta since the last carry (373d852c to bd535418) is ONLY #172 (Council-approved 87d8ff4b): app/consumer/cli.py, its test, README, changelog and AGENTS.md. No Gmail or connector file is touched, so no new interaction.
+- The seat reports exact-head make verify PASS (2542 passed, 546 venue skips, 91.48%); not re-run by Council (Python, static).
+VERDICT: the source APPROVAL CARRIES to 73246a44. The prior P3 advisory on #170's labels_failure_cause log causes still stands.
+CORRECTION 2026-10-19T01:17Z (the Architect's msg-architect-arch-zc167-contract142-gap-20261019): this carry record OMITTED the binding rollout conditions of zc-zc167-933a-v1 (contract 1.4.2 merges WITH or BEFORE #167; B3; B7; A8). The 805182d7 carry restated them; this one did not, so the signer had no prompt. #167 then merged at 23:28:56Z without 1.4.2. Council's miss, alongside the Architect's own. Ruling: zc-zc167-act-v1.

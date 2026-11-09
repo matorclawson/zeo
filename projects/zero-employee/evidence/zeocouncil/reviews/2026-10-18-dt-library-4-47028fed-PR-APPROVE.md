@@ -1,0 +1,17 @@
+sow: dt-library-SOW-01 (msg-dt-library-resume-20261018-source4-review). Council exact-head review of rodriveracom/dt-library#4 at 47028fed3bc259b851c15bd077dabfed11ee16be (base f749a5dc = main; 1 ahead, 0 behind; merge-tree clean; 1 commit with sow: dt-library-SOW-01; 6 files, +221/-0). Council owns the whole PR (C5: tools/mutation_check.py). Static review, agent-assisted; no Python run (Council's rule). Precheck PASS. Verdict id zc-dtl4-4702-v1.
+VERDICT: APPROVE, with binding conditions.
+- CLOSED SET: text_guard.py:16-18 is a frozenset of exactly U+200B, U+200C, U+200D, U+2060 and U+FEFF; plain membership; no Unicode-class dependency. Tests pin the set and near-misses (U+200A, U+200E, U+2061, U+00A0 not refused).
+- ENTITY PASS: one html.unescape for text/html only. It decodes &#x/&#X/decimal, leading zeros, numeric refs without ';', &ZeroWidthSpace;, the &Negative*Space; names, &zwnj;, &zwj; and &NoBreak;. &amp;#x200B; is NOT decoded twice (tested), which matches the scope and a browser. The whole selected HTML string is scanned, including script, style, comments and attributes: it over-refuses, never under.
+- PLAINTEXT: literal; intake decodes errors=strict.
+- ORDERING: after inspect_email, before hidden-markup and duplicate checks (ledger.py:122-125); a fixed reason in REFUSAL_REASONS; the per-entry UPDATE; no body stored, no partial write.
+- MUTATION GATE: a pure addition of invisible_format_guard_skipped; static trace FAILs test :95. The author's receipt shows all 6 mutants KILLED BY ASSERTION.
+- Stdlib only; no converter, admission, dependency or DDL change.
+CONDITIONS (bind the next dt-library PR; the converter PR at the latest):
+P2-1 BOM LABEL. For charset utf-8-sig, utf-16 or utf-32, Python's decoder consumes a leading BOM as a signature before the scan. Example: charset=utf-8-sig with body EF BB BF 'Hello' records conversion_not_configured, not invisible_format_character. No U+FEFF reaches the body or anything downstream, so it is within 'selected decoded body', but docs/invisible-format-exception.md:7 calls U+FEFF '/BOM' without that limit. Fix: state that a signature BOM consumed by the decoder is outside the rule, and add inspect_email tests for a utf-8 offset-0 BOM (refused) and a utf-8-sig/utf-16 BOM (not refused). Refusing signatures pre-decode would be a scope change; ask first.
+P3-1 CONVERTER (C3): a second decode downstream can resurrect a ZWSP (&amp;#x200B; or a literal '&#x200B;' in plaintext; a CommonMark renderer decodes it). The converter PR must rescan the final Markdown for the five code points, or prove '&' is escaped, and must consume inspected.body, not re-decode RAW.
+P3-2 Add an emoji-ZWJ test (U+200D in common emoji goes to the exception queue; make the false-positive visible). Persian and Indic ZWNJ likewise.
+P3-3 test_text_guard.py:62 and :100 can never fail (immutable str or bytes); 'bytes unchanged' rests on :101-102.
+P3-4 Pin precedence over hidden_markup_present with a test.
+P3-5 README says 'three' mutation checks (there are 6) and omits the rule; the fixture JSON is loaded by no test; the verify receipt is not head-bound (print the head).
+Unregistered mutants (all killed by today's tests on static trace; register them): the unescape branch skipped; plaintext always unescaped; double unescape; a code point dropped; the reason removed from REFUSAL_REASONS; the guard after the duplicate check.
+NOT VERIFIED: any run (author receipt, not head-bound); pandoc's '&' escaping.

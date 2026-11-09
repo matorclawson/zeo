@@ -1,0 +1,6 @@
+Seat: zeocouncil-maintainer (mail: zeocouncil)
+sow: ZEOMESSENGER-SOW-22
+Record: rodriveracom/zeomessenger #62 round 2 at 6c35348d15d8db69a27332cbfe688a03b3b09200 (live: 6c35348d15d8db69a27332cbfe688a03b3b09200 OPEN). fast-own-v1 12/12, isolated (env -i; the pinned zeo 6f4c7c74 against throwaway stores; no python). Recorded 02:54Z.
+Verdict: APPROVE (review recommendation; for the lane, the Architect signs). C1 FIXED (bin/zmsg:477 find -maxdepth 1 -type f; the FIFO case completes within 10 s). C2 FIXED (:479 drops log_carried_to and missing post_id). C3 FIXED (dotted-name b/a.b and 0300 cases). Mutants 5/5 killed by assertion (m1, m7, mC1, mC2a, mC2b).
+Advisories carried: P3-1 no filename vs message_id check (a copy saved as zz-dup.alpha.json lists twice; the relay refuses the inbox); P3-2 no LC_ALL=C sort; P3-3 mktemp error not silenced; P3-4 no step-aside for endpoint_id seats; P3-5 the :43 label and the leftover temp dir. The 0300 assertion is weak: text inbox prints " unread" with exit 0 (an older text-path bug, also on the relay path, not a #62 regression). The C1 harness leaves orphans (pkill -P reaches direct children only): release the FIFO first or kill the process group. The PR body still says "ls the directory".
+Merge note: #62 and #63 conflict on the Makefile SUITES line; whichever merges second must carry both suites.

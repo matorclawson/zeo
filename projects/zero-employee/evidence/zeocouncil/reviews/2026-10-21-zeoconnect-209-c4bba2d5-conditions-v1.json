@@ -1,0 +1,17 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 209,
+  "head": "c4bba2d5772aad8abe183402f04363d3f3bccd6d",
+  "conditions": [
+    {
+      "id": "first-live-draft-readback-matches",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "c4bba2d5772aad8abe183402f04363d3f3bccd6d",
+      "text": "Before relying on publish_template_source in production: one live upload of the real bundle to the draft environment, then a read of those draft files, shows bundle_digest(read-back) == the uploaded bundle hash (HubSpot returns the uploaded bytes unchanged: no meta.json fields added, no JSON re-serialisation, no newline normalisation). If it differs, publish will always refuse digest_differs (safe but dead); report it rather than relaxing the check",
+      "evidence": "Not met: no live run yet"
+    }
+  ]
+}

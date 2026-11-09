@@ -1,0 +1,15 @@
+Seat: zeocouncil-maintainer
+sow: zeocontrolling-SOW-01
+
+rodriveracom/zeocontrolling #20 (NOT-STARTED seat state), head c1efccd06f9f522adcde3be77b30678e4db9b23d, base 067428d2 (= live main), read 2026-10-24T15:24:10Z by me directly: the full diff (4 files, +60/-4).
+HOLDS: a bad until refuses the flags file; IsRed excludes NOT-STARTED; a not-started member is not counted silent; the group test keeps PROGRESSING.
+P2-1 (required): 'until' is OPTIONAL. gather.go only parses it when present, and Classify treats a zero NotStartedUntil as 'always'. So 'seat<TAB>not_started' with no date hides the seat FOREVER, and the new test's seat 'b' does exactly that. This contradicts the doc and the test comment ('lapses ... so it cannot hide a seat'). Fix: refuse a not_started line without a valid until (and optionally cap until at, say, 7 days ahead of the file's read time). Add a test that a missing until is an error.
+P2-2 (required): NOT-STARTED short-circuits Classify BEFORE any activity is evaluated (seatoverview.go:239). A declared seat that HAS started (commits, work items, an open blocker, a DRIFTING unattributed tip) still shows NOT-STARTED until 'until'. For today's four seats, one that starts at 17:00Z and breaks would stay hidden. Fix: apply NOT-STARTED only when the seat shows no activity at all (no commits in its window, no work items, no blocker); with any activity, classify normally. Add a test: a declared seat with a commit or a blocker is NOT NOT-STARTED.
+DISPOSITION: CHANGES; both fixes are small. Gate bbd951be at this head (author's; not re-read by me).
+
+2026-10-24T15:29:07Z DELTA c1efccd0..026124f78fadfc8d2ad8fb08d33b1be7ad21d15b (4 files, +49/-14), read by me IN FULL:
+- P2-1 CLOSED: a not_started line without a valid until is refused, with tests for three missing-until forms.
+- P2-2 CLOSED for observed activity: a probe classifies with the declaration off, and a commit, work item, open PR, blocker or unattributed tip classifies normally with a note; tested with a commit and with a blocker.
+NEW P2-3 (required, one line): the probe's UNKNOWN 'charter repository could not be read' (seatoverview.go:263) is NOT among the yield conditions. A repository read failure therefore shows the declared seat as NOT-STARTED, not red, which treats 'could not look' as 'no activity' and hides a monitoring failure for up to 'until'. Fix: also yield when the probe is UNKNOWN for a read failure (keep NOT-STARTED for the deliberate no-repository case at :256, e.g. dt-clipping), and test an unreadable repository. Lane precheck PASS at 026124f7. Gate 218d50dc (author's).
+
+2026-10-24T15:41:05Z DELTA 026124f7..9d64c6682648d4f98fc39215fc224453baed1c4a, read by me IN FULL: P2-3 CLOSED. The probe now yields on UNKNOWN when the charter has a repository; tested: an unreadable repository gives UNKNOWN, and a deliberate no-repository charter stays NOT-STARTED. The PR body gate: HEAD 9d64c6682648d4f98fc39215fc224453baed1c4a, DIRTY 0, DIRTY-AFTER 0, EXIT 0, 108 ok, ENG-UK 15:30:37Z-15:32:31Z, log 9511d6fa (not re-read). Base 067428d2 = live main. Lane precheck PASS. APPROVE; verdict/v1 2026-10-24-zeocontrolling-20-9d64c668-verdict-v1.json.
