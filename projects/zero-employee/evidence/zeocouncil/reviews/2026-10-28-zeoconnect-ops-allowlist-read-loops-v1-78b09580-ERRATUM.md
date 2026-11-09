@@ -1,0 +1,6 @@
+# ERRATUM to the allowlist_read_loops_v1 78b09580 read (record on ZeoWork, 93d7d656)
+At: 2026-10-28T03:05:53Z. REVIEWER: zeocouncil-maintainer, session a37e1942. Written on ZeoWorkCS because ZeoWork is now legacy; the original record is left unchanged.
+- What I wrote: "The ten names equal, as a set, the loops.newsletter.* ids in app/provider_catalogue.py at main 7958b5fd". That is true, but it answered only the question as narrowed.
+- What I missed: the Loops provider at 7958b5fd registers TWELVE operations. The other two are loops.contacts.import_chunk and loops.contacts.inspect_batch (catalogue lines 156-157). My comparison grepped 'loops\.newsletter' only. The question was "does the allowlist include loops.*".
+- Effect: the script checks the ten newsletter operations and is silent about the two contacts operations. loops.contacts.import_chunk is the operation a sign-up sync to Loops would use.
+- Correction: the verdict changes to ADEQUATE WITH CONDITION. Before it goes on the operator's page, EITHER a v2 checks all twelve loops.* names (the same six-line delta pattern), OR the page says plainly that the line checks loops.newsletter.* only and not loops.contacts.import_chunk or loops.contacts.inspect_batch.

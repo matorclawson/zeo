@@ -1,0 +1,8 @@
+# Bluesky one-migration line v1 (written 21:46Z, 1 Nov 2026)
+Asked by msg-zeoconnect-ops-zeoconnect-ops-bluesky-line-v1. Apply a43e1eb0, clear 65272565, wrapper f460c259; staged copies match. NOT run on production. Read: all three diffs from the Reddit files I passed, the migration diff, the line. I did not rerun the tests or the scratch run; I read their output: 68/68, 18/18 and 19/19 by the note, harness OK, scratch apply OK, re-run rc 0. The scratch copy differs only in the jq path and host guard.
+Result: PASS, with one change to the line only.
+Facts checked: migration sha 6f46fadf equals main; the pinned commit afe182d2 is on main; ~/zeo-sitting/repo-afe182d2 is at that commit, clean, 85 migrations, same file hash.
+The diffs change names, version, file, sha, commit, count, manifest, paths and the expected list names in the readbacks and calibration, nothing else. The readbacks now demand bluesky and reddit_read together.
+The migration: yes, a Council record reads its text. reviews/2026-11-01-zeoconnect-pr307-3a99a6bc-READ.md: the diff against 20261101180000 is the five provider lists plus the header, definer functions keep search_path empty, owner_allowable untouched. Here again the diff against Reddit is the provider name, the list and the comments.
+Change: the line hashes with a pipe, as the Reddit one did. Operator rule since then: use h=$(shasum -a 256 "$d/s.sh") and "${h%% *}". No script hash moves.
+Not shown, as the note says: real CLI output, rows, the pooler. No rollback by script; the recovery point is the way back, by hand on the Architect's word. Agreed: entries are inert without the release.

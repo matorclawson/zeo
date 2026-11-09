@@ -1,0 +1,426 @@
+# RasaHQ brand-separation audit: everything our account put in RasaHQ (read-only)
+At: 2026-10-28T03:38:03Z. Author: zeocouncil-maintainer, session a37e1942. Asked by the Architect (msg-architect-20261028T030806Z-1273a4, due 08:00Z). Nothing in RasaHQ was changed: GitHub API reads and public shallow clones only.
+
+## Scope and method
+- 326 PRs authored by matorclawson across RasaHQ/rasa-community (145), rasa-community-resources (146) and rasa-community-benchmarks (35). All are closed: 292 merged, 34 unmerged. Also 18 items we commented on without authoring them: 9 OPEN PRs from outside community contributors, 6 PRs by profrod-sparring, 1 by rodriveracom, and 2 old closed ones.
+- Text read for every item: the title, body and branch label; every commit message on our PRs (1,394 commits); our issue comments, review comments and reviews; and the patch of every file in our PRs. Pattern scan (bin/scan.pl) for internal machinery, the Prof Rod brand, and Claude attribution or session links.
+- The live repos: shallow clones of each default branch (rasa-community 6fac14d3, resources f1cdc244, benchmarks 95c197c6), grepped with strong patterns only.
+- Images: all 330 unique images live on the three default branches were rendered and looked at, in four batches against a PR 161 reference (THE DETAILS tab, chalkboard-on-paper frame, FILE No header, paper-craft, Prof Rod name).
+- Not covered: older revisions of images (1,010 image changes in our PRs; only the live 330 were looked at); full git history beyond our PR patches; the file lists of benchmarks PRs #1, #4 and #7, which the API truncates at 3,000 files (21,718, 21,907 and 3,312 changed), so 1,631 live benchmark files cannot be tied to a PR number and most likely come from them.
+
+## Headline
+1. Visuals: of the 330 live images, 0 show the Prof Rod style (no THE DETAILS tab, FILE No header, chalkboard frame or paper-craft). PR 161 is the only Prof Rod visual found, and it was not merged.
+   Notes: public/images/authors/rod-rivera.webp is a real photo; the masterclass PDF title slide has the byline "Rod Rivera". Two white-on-white logo SVGs could not be judged.
+2. The most visible leak: on all 9 OPEN outside-contributor PRs (rasa-community-resources #36, 37, 38, 40, 42, 43, 44, 45, 49), our maintainer comments say "council approval and the operator's manual merge remain separate" and end "sow: daily-content-SOW-01". Some link our fork matorclawson/rasa-community-resources. That is 19 comments, 27 hits, listed below.
+3. PR text across our 326 PRs (282 PRs and items with at least one strong hit):
+   - 96 PR bodies carry sow lines;
+   - 101 bodies name council, zeocouncil or the Architect;
+   - 100 PRs have our comments naming the council (the council's own approval comments);
+   - 130 PRs have "Co-Authored-By: Claude" commits;
+   - 37 PRs carry claude.ai/code session links;
+   - 75 PRs have branch names with seat names (rasa-ops 43, rasa-bench 31, council 1);
+   - 30 PRs name profrod.
+4. Live repo content (public now):
+   - Internal terms in 124 files of rasa-community, 150 of resources and 2,454 of benchmarks.
+   - Benchmarks alone: 98,633 "/Volumes/" paths, 657 ducktyper, 426 rasa-bench, 222 zeo-rt, 182 zeoconnect, 93 zeowork, 93 zeocore, 16 matormini.
+   - Resources: 187 zeocore, 52 "sow:" lines, 11 zeoconnect.
+   - Community: 418 /Volumes/, 42 SOW ids, 26 zeowork, 24 ducktyper.
+   - Benchmarks keeps "docs/internal/" trees, and community keeps "editorial/receipts/" trees.
+5. Brand text live: "profrod" or "Prof Rod" on 68 lines (32 community, 18 resources, 18 benchmarks). They include profrod.ai links (courses, book), a profrod-site script, profrod/profrod-site paths, src/data/authors.ts and the author page, the resources README and MAINTAINERS, the masterclass FACILITATOR and RUN-SHEET, and the content-lint rules. The one live "THE DETAILS" is a LibriSpeech transcript line, a false positive.
+6. Accounts: profrod-sparring authored 6 RasaHQ PRs (rasa-community #8, #15, #17, #18; resources #24, #31). The account name itself is Prof Rod branding.
+
+## The council's own part
+The council approved RasaHQ/rasa-community PR 161 twice (27 Oct 06:03Z and 06:44Z) without a brand check. Its RasaHQ approvals were posted as PR comments naming the council and carrying sow lines; they are part of finding 3. The council's review of outside-facing work did not include brand separation or an internal-text check. From now on it does: the visuals against the destination brand, and all text, metadata and manifests against an internal-term list. The council posts nothing in outside orgs while the p0 holds.
+
+## Files (all in /Volumes/ZeoWorkCS/zeocouncil/work/rasahq-brand-audit)
+- external-pr-hits.tsv: the 27 hits in our comments on the 9 open outside PRs (comment URL and context).
+- pr-summary.tsv: per PR (repo#n): hit count, kinds (title, body, branch, commit, issue-comments, reviews) and terms.
+- hits-nonfile.tsv: every strong hit outside file content (repo, n, kind, locator: URL, commit sha or branch, category, term, snippet).
+- hits.tsv: every hit, including file patches (13,435).
+- live-hitfiles-pr.tsv: each live file with internal or brand terms, its hit count and our PRs that touched it ("-" = not in a returned file list).
+- live-brand-lines.txt: the 68 live brand lines (repo:path:line: context).
+- vis/out-*/findings.jsonl: the image judgments (330); live-index.tsv maps idx to repo, sha and path.
+- prmeta.tsv: per PR, author, merged-at, state, base and head label.
+
+## Per-PR list (repo#n, hits, kinds, terms), from pr-summary.tsv
+- rasa-community#1 (6): body=2 commit=4 | claude.ai/code=3 co-authored-by: claude=2 generated with [claude code=1
+- rasa-community#10 (2): commit=2 | co-authored-by: claude=1 claude.ai/code=1
+- rasa-community#11 (2): commit=2 | claude.ai/code=1 co-authored-by: claude=1
+- rasa-community#110 (3): body=3 | rodriveracom=2 sow=1
+- rasa-community#111 (6): body=1 issue-comments=5 | architect=4 zeo=1 rodriveracom=1
+- rasa-community#112 (2): body=2 | architect=1 rodriveracom=1
+- rasa-community#113 (1): body=1 | architect=1
+- rasa-community#114 (1): body=1 | architect=1
+- rasa-community#115 (4): body=4 | architect=4
+- rasa-community#116 (1): body=1 | architect=1
+- rasa-community#117 (1): body=1 | architect=1
+- rasa-community#118 (1): body=1 | architect=1
+- rasa-community#119 (1): body=1 | architect=1
+- rasa-community#12 (7): body=1 commit=6 | sow=3 profrod=2 claude.ai/code=1 co-authored-by: claude=1
+- rasa-community#120 (3): body=2 commit=1 | architect=3
+- rasa-community#121 (4): body=3 commit=1 | architect=4
+- rasa-community#122 (1): body=1 | architect=1
+- rasa-community#123 (1): branch=1 | matorclawson=1
+- rasa-community#124 (2): body=1 branch=1 | council=1 matorclawson=1
+- rasa-community#125 (7): body=2 branch=2 commit=3 | rasa-ops=3 co-authored-by: claude=2 generated with [claude code=1 matorclawson=1
+- rasa-community#126 (4): body=1 branch=2 commit=1 | co-authored-by: claude=1 matorclawson=1 rasa-ops=1 generated with [claude code=1
+- rasa-community#127 (5): body=1 branch=2 commit=2 | co-authored-by: claude=2 rasa-ops=1 generated with [claude code=1 matorclawson=1
+- rasa-community#128 (6): body=3 branch=2 commit=1 | co-authored-by: claude=1 generated with [claude code=1 rasa-ops=1 architect=1 zeowork=1 matorclawson=1
+- rasa-community#129 (6): body=5 branch=1 | /volumes/=2 zeowork=2 council=1 matorclawson=1
+- rasa-community#13 (10): commit=10 | sow=5 claude.ai/code=2 co-authored-by: claude=2 profrod=1
+- rasa-community#130 (6): body=5 branch=1 | zeowork=2 /volumes/=2 architect=1 matorclawson=1
+- rasa-community#131 (3): body=3 | /volumes/=1 zeowork=1 architect=1
+- rasa-community#132 (5): body=2 branch=2 commit=1 | co-authored-by: claude=1 rasa-ops=1 zeowork=1 generated with [claude code=1 matorclawson=1
+- rasa-community#133 (1): body=1 | architect=1
+- rasa-community#134 (7): body=3 branch=2 commit=2 | rasa-ops=2 co-authored-by: claude=2 zeowork=1 generated with [claude code=1 matorclawson=1
+- rasa-community#135 (6): body=3 branch=2 commit=1 | rasa-ops=2 co-authored-by: claude=1 generated with [claude code=1 zeowork=1 matorclawson=1
+- rasa-community#136 (9): body=4 branch=1 issue-comments=4 | matorclawson=2 architect=2 council=2 zeocouncil=2 verdict=1
+- rasa-community#137 (8): body=2 branch=1 issue-comments=5 | sow=2 matorclawson=2 verdict=2 zeocouncil=2
+- rasa-community#138 (8): body=2 branch=1 issue-comments=5 | sow=2 matorclawson=2 zeocouncil=2 council=1 architect=1
+- rasa-community#139 (6): body=5 branch=1 | matorclawson=3 sow=2 architect=1
+- rasa-community#14 (13): body=1 commit=12 | sow=6 co-authored-by: claude=3 claude.ai/code=3 profrod=1
+- rasa-community#140 (3): body=2 branch=1 | matorclawson=1 architect=1 council=1
+- rasa-community#141 (3): body=2 branch=1 | council=1 matorclawson=1 architect=1
+- rasa-community#142 (3): branch=1 issue-comments=2 | council=1 architect=1 matorclawson=1
+- rasa-community#143 (1): branch=1 | matorclawson=1
+- rasa-community#144 (5): body=2 branch=1 issue-comments=2 | zeocouncil=2 sow=1 matorclawson=1 architect=1
+- rasa-community#145 (3): branch=1 issue-comments=2 | zeocouncil=2 matorclawson=1
+- rasa-community#146 (8): body=3 branch=1 issue-comments=4 | profrod=2 prof rod=2 zeocouncil=2 matorclawson=1 architect=1
+- rasa-community#147 (6): body=5 branch=1 | sow=4 architect=1 matorclawson=1
+- rasa-community#148 (12): body=5 branch=1 commit=1 issue-comments=5 | sow=7 matorclawson=1 architect=1 zeowork=1 /volumes/=1 council=1
+- rasa-community#149 (14): body=4 branch=1 commit=4 issue-comments=5 | sow=8 council=3 verdict=1 matorclawson=1 architect=1
+- rasa-community#150 (12): body=5 branch=1 commit=1 issue-comments=5 | sow=5 council=4 matorclawson=1 architect=1 verdict=1
+- rasa-community#151 (13): body=3 branch=1 commit=4 issue-comments=5 | sow=8 council=3 matorclawson=1 zeowork=1
+- rasa-community#152 (12): body=5 branch=1 commit=5 issue-comments=1 | sow=7 zeoreviewer=1 council=1 /volumes/=1 zeowork=1 matorclawson=1
+- rasa-community#153 (13): body=3 branch=1 commit=1 issue-comments=8 | sow=6 council=4 matorclawson=1 zeoreviewer=1 zeonewsroom=1
+- rasa-community#156 (14): body=3 branch=1 commit=7 issue-comments=3 | sow=9 council=4 matorclawson=1
+- rasa-community#157 (9): body=5 branch=1 commit=1 issue-comments=2 | council=3 sow=3 zeowork=1 matorclawson=1 /volumes/=1
+- rasa-community#158 (9): body=5 branch=1 commit=1 issue-comments=2 | council=3 sow=3 architect=2 matorclawson=1
+- rasa-community#159 (11): body=5 branch=1 commit=1 issue-comments=4 | council=4 sow=3 architect=2 zeocouncil=1 matorclawson=1
+- rasa-community#16 (21): commit=21 | claude.ai/code=7 co-authored-by: claude=7 sow=6 profrod=1
+- rasa-community#160 (13): body=3 branch=2 commit=8 | sow=6 co-authored-by: claude=4 matorclawson=1 rasa-ops=1 generated with [claude code=1
+- rasa-community#161 (36): branch=2 commit=34 | sow=12 claude.ai/code=6 zeonewsroom=6 co-authored-by: claude=6 ducktyper=3 matorclawson=1 rasa-ops=1 council=1
+- rasa-community#17 (2): reviews=2 | profrod=1 matorclawson=1
+- rasa-community#19 (2): body=2 | zeo=1 rodriveracom=1
+- rasa-community#2 (7): body=3 commit=4 | claude.ai/code=3 co-authored-by: claude=2 file no=1 generated with [claude code=1
+- rasa-community#21 (1): body=1 | rodriveracom=1
+- rasa-community#22 (2): body=2 | rodriveracom=2
+- rasa-community#23 (2): body=2 | rodriveracom=2
+- rasa-community#24 (1): body=1 | rodriveracom=1
+- rasa-community#25 (2): body=2 | rodriveracom=2
+- rasa-community#26 (3): body=3 | rodriveracom=3
+- rasa-community#27 (2): body=2 | rodriveracom=2
+- rasa-community#28 (1): body=1 | zeo=1
+- rasa-community#29 (1): body=1 | profrod=1
+- rasa-community#3 (4): body=2 commit=2 | claude.ai/code=2 co-authored-by: claude=1 generated with [claude code=1
+- rasa-community#36 (6): body=1 commit=4 issue-comments=1 | co-authored-by: claude=4 generated with [claude code=1 rodriveracom=1
+- rasa-community#37 (4): body=2 commit=2 | zeo=2 generated with [claude code=1 co-authored-by: claude=1
+- rasa-community#38 (7): body=5 commit=2 | profrod=2 rodriveracom=2 generated with [claude code=1 sow=1 co-authored-by: claude=1
+- rasa-community#39 (4): body=3 commit=1 | generated with [claude code=1 sow=1 co-authored-by: claude=1 rodriveracom=1
+- rasa-community#40 (11): body=5 commit=6 | co-authored-by: claude=4 rodriveracom=2 generated with [claude code=1 profrod=1 sow=1 verdict=1 zeo=1
+- rasa-community#41 (4): body=2 commit=2 | co-authored-by: claude=2 rodriveracom=1 generated with [claude code=1
+- rasa-community#42 (3): body=2 commit=1 | co-authored-by: claude=1 generated with [claude code=1 rodriveracom=1
+- rasa-community#43 (3): body=2 commit=1 | co-authored-by: claude=1 generated with [claude code=1 rodriveracom=1
+- rasa-community#44 (7): body=3 commit=4 | co-authored-by: claude=4 rodriveracom=1 verdict=1 generated with [claude code=1
+- rasa-community#46 (6): body=1 commit=5 | co-authored-by: claude=4 verdict=1 generated with [claude code=1
+- rasa-community#47 (2): body=1 commit=1 | generated with [claude code=1 co-authored-by: claude=1
+- rasa-community#48 (4): body=1 commit=3 | co-authored-by: claude=3 generated with [claude code=1
+- rasa-community#49 (3): body=2 commit=1 | verdict=1 co-authored-by: claude=1 generated with [claude code=1
+- rasa-community#51 (4): body=2 commit=2 | co-authored-by: claude=2 generated with [claude code=1 rodriveracom=1
+- rasa-community#52 (4): body=1 commit=3 | co-authored-by: claude=3 generated with [claude code=1
+- rasa-community#53 (4): body=2 commit=2 | co-authored-by: claude=2 generated with [claude code=1 rodriveracom=1
+- rasa-community#54 (4): body=2 commit=2 | co-authored-by: claude=2 generated with [claude code=1 rodriveracom=1
+- rasa-community#55 (7): body=1 commit=6 | co-authored-by: claude=6 generated with [claude code=1
+- rasa-community#56 (2): body=1 commit=1 | co-authored-by: claude=1 generated with [claude code=1
+- rasa-community#59 (2): body=1 commit=1 | generated with [claude code=1 co-authored-by: claude=1
+- rasa-community#60 (3): body=1 commit=2 | co-authored-by: claude=2 generated with [claude code=1
+- rasa-community#61 (3): body=1 commit=2 | co-authored-by: claude=2 generated with [claude code=1
+- rasa-community#62 (2): body=1 commit=1 | generated with [claude code=1 co-authored-by: claude=1
+- rasa-community#63 (5): body=2 commit=3 | co-authored-by: claude=3 verdict=1 generated with [claude code=1
+- rasa-community#64 (2): body=1 commit=1 | generated with [claude code=1 co-authored-by: claude=1
+- rasa-community#65 (3): body=1 commit=2 | co-authored-by: claude=2 generated with [claude code=1
+- rasa-community#66 (2): body=1 commit=1 | co-authored-by: claude=1 generated with [claude code=1
+- rasa-community#67 (2): body=1 commit=1 | generated with [claude code=1 co-authored-by: claude=1
+- rasa-community#68 (2): body=1 commit=1 | generated with [claude code=1 co-authored-by: claude=1
+- rasa-community#69 (2): body=1 commit=1 | ducktyper=1 co-authored-by: claude=1
+- rasa-community#8 (2): reviews=2 | profrod=1 matorclawson=1
+- rasa-community#80 (2): body=2 | zeo=2
+- rasa-community#9 (5): body=1 commit=4 | claude.ai/code=2 co-authored-by: claude=2 sow=1
+- rasa-community#90 (2): body=1 branch=1 | rodriveracom=1 council=1
+- rasa-community#95 (1): body=1 | /volumes/=1
+- rasa-community-benchmarks#11 (4): body=2 branch=2 | matorclawson=2 rasa-bench=2
+- rasa-community-benchmarks#12 (4): body=2 branch=2 | matorclawson=2 rasa-bench=2
+- rasa-community-benchmarks#13 (4): body=2 branch=2 | rasa-bench=2 matorclawson=2
+- rasa-community-benchmarks#14 (5): body=3 branch=2 | matorclawson=2 rasa-bench=2 architect=1
+- rasa-community-benchmarks#15 (4): body=2 branch=2 | rasa-bench=2 matorclawson=2
+- rasa-community-benchmarks#16 (4): body=2 branch=2 | matorclawson=2 rasa-bench=2
+- rasa-community-benchmarks#17 (2): branch=2 | matorclawson=1 rasa-bench=1
+- rasa-community-benchmarks#18 (2): branch=2 | matorclawson=1 rasa-bench=1
+- rasa-community-benchmarks#19 (3): body=1 branch=2 | council=1 matorclawson=1 rasa-bench=1
+- rasa-community-benchmarks#20 (3): body=1 branch=2 | rasa-bench=1 council=1 matorclawson=1
+- rasa-community-benchmarks#21 (3): body=1 branch=2 | council=1 matorclawson=1 rasa-bench=1
+- rasa-community-benchmarks#22 (2): branch=2 | matorclawson=1 rasa-bench=1
+- rasa-community-benchmarks#23 (4): body=2 branch=2 | council=2 matorclawson=1 rasa-bench=1
+- rasa-community-benchmarks#24 (4): body=2 branch=2 | council=2 rasa-bench=1 matorclawson=1
+- rasa-community-benchmarks#25 (4): body=1 branch=2 issue-comments=1 | council=2 rasa-bench=1 matorclawson=1
+- rasa-community-benchmarks#26 (3): body=1 branch=2 | rasa-bench=1 matorclawson=1 council=1
+- rasa-community-benchmarks#27 (9): body=1 branch=2 commit=2 issue-comments=4 | rasa-bench=3 verdict=3 zeocouncil=2 matorclawson=1
+- rasa-community-benchmarks#28 (8): body=3 branch=2 commit=1 issue-comments=2 | verdict=2 rasa-bench=2 zeocouncil=1 zeowork=1 matorclawson=1 council=1
+- rasa-community-benchmarks#29 (5): body=2 branch=2 commit=1 | rasa-bench=2 council=1 matorclawson=1 zeowork=1
+- rasa-community-benchmarks#3 (1): body=1 | gate log=1
+- rasa-community-benchmarks#30 (9): body=3 branch=2 commit=1 issue-comments=3 | council=3 rasa-bench=2 verdict=1 zeocouncil=1 matorclawson=1 zeowork=1
+- rasa-community-benchmarks#31 (11): body=5 branch=2 issue-comments=4 | council=3 zeocouncil=2 matorclawson=2 sow=2 verdict=1 rasa-bench=1
+- rasa-community-benchmarks#32 (47): body=5 branch=2 commit=10 issue-comments=30 | sow=23 council=9 zeoreviewer=6 zeowork=2 zeocouncil=2 /volumes/=1 matorclawson=1 architect=1 rasa-bench=1 zeo=1
+- rasa-community-benchmarks#33 (10): body=5 branch=2 commit=2 issue-comments=1 | architect=4 rasa-bench=2 sow=2 matorclawson=1 council=1
+- rasa-community-benchmarks#34 (10): body=5 branch=2 commit=2 issue-comments=1 | sow=3 rasa-bench=2 architect=2 matorclawson=1 zeowork=1 council=1
+- rasa-community-benchmarks#35 (10): body=5 branch=2 commit=1 issue-comments=2 | sow=2 council=2 rasa-bench=2 gate log=2 matorclawson=1 zeowork=1
+- rasa-community-benchmarks#5 (1): body=1 | gate log=1
+- rasa-community-resources#10 (4): body=2 commit=2 | claude.ai/code=2 co-authored-by: claude=1 generated with [claude code=1
+- rasa-community-resources#100 (10): body=6 branch=2 commit=2 | rasa-ops=3 co-authored-by: claude=2 architect=2 sow=1 generated with [claude code=1 matorclawson=1
+- rasa-community-resources#101 (12): body=5 branch=1 issue-comments=6 | zeocouncil=6 council=2 sow=2 rasa-ops=1 matorclawson=1
+- rasa-community-resources#102 (6): body=3 branch=2 commit=1 | sow=2 generated with [claude code=1 rasa-ops=1 matorclawson=1 co-authored-by: claude=1
+- rasa-community-resources#103 (11): body=3 branch=2 commit=6 | sow=6 co-authored-by: claude=2 generated with [claude code=1 rasa-ops=1 matorclawson=1
+- rasa-community-resources#104 (20): body=2 branch=1 commit=13 issue-comments=4 | sow=15 co-authored-by: claude=3 council=1 matorclawson=1
+- rasa-community-resources#105 (16): body=5 branch=2 commit=9 | sow=8 co-authored-by: claude=3 rasa-ops=1 verdict=1 generated with [claude code=1 profrod=1 matorclawson=1
+- rasa-community-resources#106 (14): body=6 branch=2 commit=6 | sow=7 verdict=2 co-authored-by: claude=2 matorclawson=1 generated with [claude code=1 rasa-ops=1
+- rasa-community-resources#107 (16): body=5 branch=2 commit=6 issue-comments=3 | sow=6 co-authored-by: claude=2 profrod=2 rasa-ops=1 council=1 zeocouncil=1 verdict=1 generated with [claude code=1 matorclawson=1
+- rasa-community-resources#108 (14): body=6 branch=2 commit=3 issue-comments=3 | sow=4 zeo=2 council=2 zeocouncil=1 verdict=1 matorclawson=1 generated with [claude code=1 rasa-ops=1 co-authored-by: claude=1
+- rasa-community-resources#109 (11): body=3 branch=2 commit=3 issue-comments=3 | sow=4 verdict=1 zeocouncil=1 co-authored-by: claude=1 council=1 matorclawson=1 rasa-ops=1 generated with [claude code=1
+- rasa-community-resources#11 (4): body=2 commit=2 | claude.ai/code=2 generated with [claude code=1 co-authored-by: claude=1
+- rasa-community-resources#110 (17): body=5 branch=1 commit=5 issue-comments=6 | sow=8 council=3 verdict=2 zeocouncil=2 architect=1 matorclawson=1
+- rasa-community-resources#111 (15): body=7 branch=2 commit=6 | sow=6 profrod=2 co-authored-by: claude=2 architect=1 generated with [claude code=1 matorclawson=1 council=1 rasa-ops=1
+- rasa-community-resources#112 (14): body=3 branch=2 commit=9 | sow=8 co-authored-by: claude=3 generated with [claude code=1 rasa-ops=1 matorclawson=1
+- rasa-community-resources#113 (15): body=5 branch=2 commit=6 issue-comments=2 | sow=6 profrod=3 co-authored-by: claude=2 matorclawson=1 generated with [claude code=1 rasa-ops=1 council=1
+- rasa-community-resources#114 (28): body=3 branch=1 commit=11 issue-comments=13 | council=13 sow=12 architect=1 zeocore=1 matorclawson=1
+- rasa-community-resources#115 (12): body=3 branch=2 commit=6 issue-comments=1 | sow=6 co-authored-by: claude=2 rasa-ops=1 matorclawson=1 profrod=1 council=1
+- rasa-community-resources#116 (8): body=4 branch=1 commit=1 issue-comments=2 | council=4 sow=3 matorclawson=1
+- rasa-community-resources#117 (12): body=5 branch=1 commit=1 issue-comments=5 | sow=5 zeoreviewer=2 rasa-ops=2 /volumes/=1 council=1 matorclawson=1
+- rasa-community-resources#118 (27): body=5 branch=1 commit=2 issue-comments=19 | council=9 sow=9 zeoreviewer=4 rasa-ops=2 zeocouncil=2 matorclawson=1
+- rasa-community-resources#119 (20): body=5 branch=1 commit=6 issue-comments=8 | sow=10 council=5 zeoreviewer=2 rasa-ops=1 zeocouncil=1 matorclawson=1
+- rasa-community-resources#12 (4): commit=3 title=1 | zeo=2 claude.ai/code=1 co-authored-by: claude=1
+- rasa-community-resources#120 (47): body=4 branch=2 commit=23 issue-comments=18 | sow=25 co-authored-by: claude=11 council=4 zeocore=3 matorclawson=1 generated with [claude code=1 zeocouncil=1 rasa-ops=1
+- rasa-community-resources#121 (99): body=6 branch=1 commit=35 issue-comments=57 | sow=47 council=34 zeocouncil=8 architect=5 matorclawson=1 verdict=1 zeoreviewer=1 zeocore=1 file no=1
+- rasa-community-resources#122 (51): body=5 branch=1 commit=32 issue-comments=13 | sow=38 council=5 architect=3 matorclawson=1 rasa-ops=1 zeoconnect=1 zeocouncil=1 verdict=1
+- rasa-community-resources#123 (24): body=3 branch=2 commit=8 issue-comments=11 | sow=11 co-authored-by: claude=4 council=3 rasa-ops=1 generated with [claude code=1 architect=1 matorclawson=1 zeoreviewer=1 zeocouncil=1
+- rasa-community-resources#124 (14): body=5 branch=1 commit=1 issue-comments=7 | sow=5 council=3 zeowork=1 architect=1 matorclawson=1 /volumes/=1 zeoreviewer=1 zeocouncil=1
+- rasa-community-resources#125 (52): body=5 branch=1 commit=11 issue-comments=35 | sow=21 council=17 zeoreviewer=5 zeocouncil=3 architect=3 zeocore=1 /volumes/=1 matorclawson=1
+- rasa-community-resources#126 (29): body=3 branch=2 commit=4 issue-comments=20 | sow=13 council=4 zeoreviewer=3 co-authored-by: claude=2 architect=2 zeocouncil=2 rasa-ops=1 generated with [claude code=1 matorclawson=1
+- rasa-community-resources#127 (54): body=3 branch=2 commit=8 issue-comments=41 | sow=21 council=14 zeocouncil=5 zeoreviewer=5 co-authored-by: claude=4 architect=2 matorclawson=1 generated with [claude code=1 rasa-ops=1
+- rasa-community-resources#128 (212): body=5 branch=1 commit=102 issue-comments=104 | sow=154 council=18 zeocouncil=15 zeoreviewer=8 zeocore=8 architect=4 verdict=1 /volumes/=1 matorclawson=1 zeowork=1 rasa-bench=1
+- rasa-community-resources#129 (19): body=5 branch=2 commit=8 issue-comments=4 | sow=8 co-authored-by: claude=3 council=2 matorclawson=1 generated with [claude code=1 zeocouncil=1 zeocore=1 rasa-ops=1 rasa-bench=1
+- rasa-community-resources#13 (10): body=4 commit=4 issue-comments=1 title=1 | zeo=7 claude.ai/code=1 profrod=1 co-authored-by: claude=1
+- rasa-community-resources#130 (89): body=3 branch=2 commit=54 issue-comments=30 | sow=37 co-authored-by: claude=24 council=9 zeocouncil=8 zeocore=3 rasa-ops=2 rasa-bench=1 generated with [claude code=1 profrod=1 matorclawson=1 verdict=1 profrod-ops=1
+- rasa-community-resources#131 (85): body=4 branch=2 commit=50 issue-comments=29 | sow=35 co-authored-by: claude=23 council=9 zeocouncil=8 zeocore=4 verdict=2 rasa-ops=1 generated with [claude code=1 architect=1 matorclawson=1
+- rasa-community-resources#132 (100): body=3 branch=2 commit=76 issue-comments=19 | sow=44 co-authored-by: claude=36 council=6 zeocouncil=5 architect=4 zeocore=2 rasa-ops=1 matorclawson=1 generated with [claude code=1
+- rasa-community-resources#133 (62): body=5 branch=2 commit=20 issue-comments=35 | sow=26 council=14 architect=6 zeocouncil=6 rasa-bench=3 eng-uk=2 rasa-ops=2 verdict=2 matorclawson=1
+- rasa-community-resources#134 (21): body=5 branch=2 commit=4 issue-comments=10 | sow=8 council=2 zeocouncil=2 verdict=2 architect=2 rasa-bench=1 zeocore=1 matorclawson=1 zeowork=1 /volumes/=1
+- rasa-community-resources#135 (23): body=6 branch=2 commit=5 issue-comments=10 | sow=9 council=3 rasa-ops=3 architect=2 zeocouncil=2 rasa-bench=1 dt-proofreader=1 matorclawson=1 profrod=1
+- rasa-community-resources#136 (20): body=5 branch=2 commit=5 issue-comments=8 | sow=8 architect=3 council=3 zeocouncil=2 matorclawson=1 rasa-ops=1 dt-proofreader=1 rasa-bench=1
+- rasa-community-resources#137 (21): body=3 branch=2 commit=11 issue-comments=5 | sow=9 co-authored-by: claude=4 matorclawson=1 generated with [claude code=1 profrod-ops=1 zeocouncil=1 council=1 zeocore=1 rasa-ops=1 dt-proofreader=1
+- rasa-community-resources#138 (16): body=4 branch=2 commit=4 issue-comments=6 | sow=5 co-authored-by: claude=2 matorclawson=1 profrod=1 generated with [claude code=1 zeocouncil=1 profrod-ops=1 council=1 zeocore=1 rasa-ops=1 dt-proofreader=1
+- rasa-community-resources#139 (38): body=4 branch=2 commit=10 issue-comments=22 | sow=12 architect=8 co-authored-by: claude=5 council=5 zeocouncil=5 rasa-ops=1 matorclawson=1 generated with [claude code=1
+- rasa-community-resources#14 (20): body=1 commit=19 | co-authored-by: claude=9 claude.ai/code=9 zeo=1 verdict=1
+- rasa-community-resources#140 (44): body=5 branch=1 commit=5 issue-comments=33 | sow=19 architect=11 council=6 zeocouncil=4 zeoreviewer=3 matorclawson=1
+- rasa-community-resources#141 (23): body=5 branch=2 commit=4 issue-comments=12 | sow=8 rasa-bench=4 architect=3 council=3 zeocouncil=3 matorclawson=1 profrod-ops=1
+- rasa-community-resources#142 (14): body=3 branch=2 commit=4 issue-comments=5 | sow=5 co-authored-by: claude=2 council=2 matorclawson=1 generated with [claude code=1 rasa-ops=1 profrod-ops=1 zeocouncil=1
+- rasa-community-resources#143 (17): body=3 branch=2 commit=2 issue-comments=10 | sow=5 rasa-bench=2 council=2 zeocouncil=2 rasa-ops=1 co-authored-by: claude=1 verdict=1 matorclawson=1 architect=1 generated with [claude code=1
+- rasa-community-resources#144 (16): body=3 branch=2 commit=6 issue-comments=5 | sow=6 co-authored-by: claude=3 profrod-ops=1 zeocouncil=1 matorclawson=1 generated with [claude code=1 architect=1 council=1 rasa-ops=1
+- rasa-community-resources#145 (27): body=5 branch=2 commit=10 issue-comments=10 | sow=9 co-authored-by: claude=5 zeocouncil=2 profrod=2 dt-proofreader=2 rasa-ops=2 council=2 generated with [claude code=1 architect=1 matorclawson=1
+- rasa-community-resources#146 (23): body=5 branch=2 commit=6 issue-comments=10 | sow=9 rasa-bench=3 council=3 architect=3 zeocouncil=2 /volumes/=1 zeowork=1 matorclawson=1
+- rasa-community-resources#147 (28): body=3 branch=2 commit=10 issue-comments=13 | sow=10 co-authored-by: claude=5 council=3 zeocouncil=3 rasa-bench=3 rasa-ops=2 matorclawson=1 generated with [claude code=1
+- rasa-community-resources#148 (13): body=3 branch=2 commit=4 issue-comments=4 | sow=5 co-authored-by: claude=2 zeocouncil=1 matorclawson=1 architect=1 generated with [claude code=1 council=1 rasa-ops=1
+- rasa-community-resources#149 (16): body=3 branch=2 commit=6 issue-comments=5 | sow=5 co-authored-by: claude=2 profrod-ops=2 rasa-ops=1 council=1 zeocouncil=1 generated with [claude code=1 architect=1 matorclawson=1 profrod=1
+- rasa-community-resources#15 (13): body=6 commit=6 title=1 | zeo=9 claude.ai/code=2 generated with [claude code=1 co-authored-by: claude=1
+- rasa-community-resources#150 (15): body=3 branch=2 commit=4 issue-comments=6 | sow=6 co-authored-by: claude=2 council=2 zeocouncil=2 matorclawson=1 rasa-ops=1 generated with [claude code=1
+- rasa-community-resources#151 (14): body=3 branch=2 commit=2 issue-comments=7 | sow=4 profrod=2 matorclawson=1 architect=1 generated with [claude code=1 verdict=1 zeocouncil=1 co-authored-by: claude=1 council=1 rasa-ops=1
+- rasa-community-resources#152 (20): body=3 branch=2 commit=6 issue-comments=9 | sow=7 co-authored-by: claude=3 council=2 zeocouncil=2 rasa-bench=1 rasa-ops=1 profrod-ops=1 generated with [claude code=1 architect=1 matorclawson=1
+- rasa-community-resources#153 (20): body=5 branch=1 commit=9 issue-comments=5 | sow=10 architect=3 council=2 rasa-ops=2 rasa-bench=1 zeocouncil=1 matorclawson=1
+- rasa-community-resources#154 (20): body=5 branch=1 commit=5 issue-comments=9 | sow=8 council=5 zeocouncil=3 matorclawson=1 zeowork=1 architect=1 /volumes/=1
+- rasa-community-resources#155 (11): body=4 branch=1 commit=2 issue-comments=4 | dt-proofreader=3 sow=3 council=2 dt-proofreader-sow-01=1 zeocouncil=1 matorclawson=1
+- rasa-community-resources#156 (10): body=3 branch=1 commit=2 issue-comments=4 | sow=4 /volumes/=1 zeowork=1 architect=1 matorclawson=1 zeocouncil=1 council=1
+- rasa-community-resources#157 (15): body=5 branch=1 commit=5 issue-comments=4 | sow=6 /volumes/=1 matorclawson=1 architect=1 zeowork=1 verdict=1 dt-proofreader-sow-01=1 zeocouncil=1 council=1 dt-proofreader=1
+- rasa-community-resources#158 (12): body=3 branch=2 commit=4 issue-comments=3 | sow=5 co-authored-by: claude=2 council=1 generated with [claude code=1 rasa-ops=1 matorclawson=1 zeocouncil=1
+- rasa-community-resources#159 (16): body=5 branch=1 commit=3 issue-comments=7 | sow=6 council=3 zeocouncil=2 verdict=1 zeowork=1 architect=1 matorclawson=1 /volumes/=1
+- rasa-community-resources#16 (12): body=4 commit=8 | claude.ai/code=5 co-authored-by: claude=4 profrod=1 matorclawson=1 generated with [claude code=1
+- rasa-community-resources#160 (20): body=4 branch=1 commit=7 issue-comments=8 | sow=9 verdict=3 council=2 zeocouncil=2 zeocore=1 matorclawson=1 zeowork=1 /volumes/=1
+- rasa-community-resources#161 (12): body=5 branch=1 commit=1 issue-comments=5 | sow=5 council=3 architect=2 zeocouncil=1 matorclawson=1
+- rasa-community-resources#162 (16): body=5 branch=1 commit=3 issue-comments=7 | council=5 sow=5 rasa-bench=2 zeo=1 zeocouncil=1 architect=1 matorclawson=1
+- rasa-community-resources#163 (14): body=5 branch=1 commit=4 issue-comments=4 | sow=7 zeowork=2 /volumes/=2 matorclawson=1 council=1 rasa-bench=1
+- rasa-community-resources#164 (18): body=5 branch=1 commit=2 issue-comments=10 | sow=8 council=4 zeocouncil=2 matorclawson=1 architect=1 zeowork=1 /volumes/=1
+- rasa-community-resources#165 (10): body=5 branch=1 commit=2 issue-comments=2 | architect=3 sow=3 zeocouncil=1 rasa-bench=1 matorclawson=1 council=1
+- rasa-community-resources#166 (10): body=5 branch=1 commit=1 issue-comments=3 | matorclawson=3 sow=3 council=2 eng-uk=1 architect=1
+- rasa-community-resources#17 (4): body=2 commit=2 | claude.ai/code=2 generated with [claude code=1 co-authored-by: claude=1
+- rasa-community-resources#18 (2): commit=2 | claude.ai/code=1 co-authored-by: claude=1
+- rasa-community-resources#20 (12): body=4 commit=4 issue-comments=4 | claude.ai/code=3 sow=2 matorclawson=2 co-authored-by: claude=2 generated with [claude code=1 profrod=1 rodriveracom=1
+- rasa-community-resources#21 (7): body=1 commit=6 | claude.ai/code=3 co-authored-by: claude=3 rodriveracom=1
+- rasa-community-resources#22 (2): commit=2 | co-authored-by: claude=1 claude.ai/code=1
+- rasa-community-resources#23 (4): commit=4 | claude.ai/code=2 co-authored-by: claude=2
+- rasa-community-resources#24 (2): reviews=2 | matorclawson=1 profrod=1
+- rasa-community-resources#25 (9): body=1 commit=8 | co-authored-by: claude=4 claude.ai/code=4 sow=1
+- rasa-community-resources#26 (2): commit=2 | claude.ai/code=1 co-authored-by: claude=1
+- rasa-community-resources#27 (3): body=1 commit=2 | claude.ai/code=1 verdict=1 co-authored-by: claude=1
+- rasa-community-resources#28 (5): body=1 commit=4 | co-authored-by: claude=2 claude.ai/code=2 sow=1
+- rasa-community-resources#29 (3): body=1 commit=2 | claude.ai/code=1 verdict=1 co-authored-by: claude=1
+- rasa-community-resources#3 (8): body=2 commit=6 | claude.ai/code=4 co-authored-by: claude=3 generated with [claude code=1
+- rasa-community-resources#32 (2): commit=2 | claude.ai/code=1 co-authored-by: claude=1
+- rasa-community-resources#33 (5): body=3 commit=2 | claude.ai/code=2 generated with [claude code=1 co-authored-by: claude=1 sow=1
+- rasa-community-resources#34 (2): body=2 | rodriveracom=2
+- rasa-community-resources#35 (2): body=2 | rodriveracom=2
+- rasa-community-resources#36 (4): issue-comments=4 | council=3 sow=1
+- rasa-community-resources#37 (4): issue-comments=4 | council=3 sow=1
+- rasa-community-resources#38 (4): issue-comments=3 reviews=1 | sow=2 council=2
+- rasa-community-resources#4 (14): commit=14 | co-authored-by: claude=7 claude.ai/code=7
+- rasa-community-resources#40 (6): issue-comments=6 | matorclawson=3 council=2 sow=1
+- rasa-community-resources#42 (3): issue-comments=1 reviews=2 | sow=2 council=1
+- rasa-community-resources#43 (2): issue-comments=1 reviews=1 | council=1 sow=1
+- rasa-community-resources#44 (1): issue-comments=1 | council=1
+- rasa-community-resources#45 (5): issue-comments=5 | council=3 sow=2
+- rasa-community-resources#46 (4): body=1 commit=2 issue-comments=1 | generated with [claude code=2 co-authored-by: claude=2
+- rasa-community-resources#49 (2): issue-comments=1 reviews=1 | sow=1 council=1
+- rasa-community-resources#5 (4): body=2 commit=2 | claude.ai/code=2 generated with [claude code=1 co-authored-by: claude=1
+- rasa-community-resources#50 (9): body=1 commit=8 | co-authored-by: claude=8 generated with [claude code=1
+- rasa-community-resources#51 (4): body=1 commit=3 | co-authored-by: claude=3 generated with [claude code=1
+- rasa-community-resources#53 (2): body=1 commit=1 | generated with [claude code=1 co-authored-by: claude=1
+- rasa-community-resources#54 (25): body=2 commit=23 | co-authored-by: claude=23 rodriveracom=1 generated with [claude code=1
+- rasa-community-resources#55 (5): body=1 commit=4 | co-authored-by: claude=4 generated with [claude code=1
+- rasa-community-resources#56 (44): body=1 commit=43 | co-authored-by: claude=43 generated with [claude code=1
+- rasa-community-resources#57 (11): body=1 commit=10 | co-authored-by: claude=10 generated with [claude code=1
+- rasa-community-resources#58 (28): body=2 commit=26 | co-authored-by: claude=26 generated with [claude code=1 rodriveracom=1
+- rasa-community-resources#59 (13): body=2 commit=11 | co-authored-by: claude=11 generated with [claude code=1 rodriveracom=1
+- rasa-community-resources#6 (10): body=2 commit=8 | claude.ai/code=5 co-authored-by: claude=4 generated with [claude code=1
+- rasa-community-resources#60 (5): body=1 commit=4 | co-authored-by: claude=4 generated with [claude code=1
+- rasa-community-resources#61 (7): body=2 commit=5 | co-authored-by: claude=5 generated with [claude code=1 the details=1
+- rasa-community-resources#62 (17): body=1 commit=16 | co-authored-by: claude=16 generated with [claude code=1
+- rasa-community-resources#63 (28): body=1 commit=27 | co-authored-by: claude=27 generated with [claude code=1
+- rasa-community-resources#64 (2): body=1 commit=1 | co-authored-by: claude=1 generated with [claude code=1
+- rasa-community-resources#65 (10): body=1 commit=9 | co-authored-by: claude=9 generated with [claude code=1
+- rasa-community-resources#66 (2): body=1 commit=1 | generated with [claude code=1 co-authored-by: claude=1
+- rasa-community-resources#67 (2): body=1 commit=1 | generated with [claude code=1 co-authored-by: claude=1
+- rasa-community-resources#68 (6): body=1 commit=5 | co-authored-by: claude=5 generated with [claude code=1
+- rasa-community-resources#69 (4): body=1 commit=3 | co-authored-by: claude=3 generated with [claude code=1
+- rasa-community-resources#7 (4): body=2 commit=2 | claude.ai/code=2 generated with [claude code=1 co-authored-by: claude=1
+- rasa-community-resources#70 (2): body=1 commit=1 | co-authored-by: claude=1 generated with [claude code=1
+- rasa-community-resources#71 (1): body=1 | generated with [claude code=1
+- rasa-community-resources#77 (1): branch=1 | matorclawson=1
+- rasa-community-resources#78 (1): branch=1 | matorclawson=1
+- rasa-community-resources#79 (3): body=2 branch=1 | rodriveracom=1 architect=1 matorclawson=1
+- rasa-community-resources#80 (2): body=1 branch=1 | architect=1 matorclawson=1
+- rasa-community-resources#81 (2): body=1 branch=1 | architect=1 matorclawson=1
+- rasa-community-resources#82 (3): body=2 branch=1 | architect=2 matorclawson=1
+- rasa-community-resources#83 (2): body=1 branch=1 | matorclawson=1 architect=1
+- rasa-community-resources#84 (2): body=1 branch=1 | architect=1 matorclawson=1
+- rasa-community-resources#85 (3): body=2 branch=1 | architect=2 matorclawson=1
+- rasa-community-resources#86 (2): body=1 branch=1 | matorclawson=1 architect=1
+- rasa-community-resources#87 (2): body=1 branch=1 | matorclawson=1 architect=1
+- rasa-community-resources#88 (2): body=1 branch=1 | rodriveracom=1 matorclawson=1
+- rasa-community-resources#89 (2): body=1 branch=1 | council=1 matorclawson=1
+- rasa-community-resources#9 (4): body=2 commit=1 issue-comments=1 | zeo=2 generated with [claude code=1 claude.ai/code=1
+- rasa-community-resources#90 (3): body=2 branch=1 | council=2 matorclawson=1
+- rasa-community-resources#91 (2): body=1 branch=1 | matorclawson=1 council=1
+- rasa-community-resources#92 (3): body=1 branch=1 issue-comments=1 | council=1 architect=1 matorclawson=1
+- rasa-community-resources#93 (3): body=2 branch=1 | council=1 architect=1 matorclawson=1
+- rasa-community-resources#94 (6): body=1 branch=1 issue-comments=4 | matorclawson=2 zeocouncil=2 council=1 architect=1
+- rasa-community-resources#95 (8): body=3 branch=1 issue-comments=4 | architect=3 zeocouncil=2 matorclawson=2 council=1
+- rasa-community-resources#96 (6): branch=1 issue-comments=5 | council=2 matorclawson=1 architect=1 sow=1 zeocouncil=1
+- rasa-community-resources#97 (5): body=2 branch=1 issue-comments=2 | architect=2 council=2 matorclawson=1
+- rasa-community-resources#98 (8): body=1 branch=1 commit=1 issue-comments=5 | zeocouncil=4 council=2 verdict=1 matorclawson=1
+- rasa-community-resources#99 (6): body=2 branch=1 issue-comments=3 | council=3 architect=1 matorclawson=1 zeocouncil=1
+
+## The 27 hits in our comments on the 9 open outside PRs
+- https://github.com/RasaHQ/rasa-community-resources/pull/36#issuecomment-6180558779 :: quest to upgrade.  These are the remaining technical review requests; council approval and the operator's manual merge remain separate. 
+- https://github.com/RasaHQ/rasa-community-resources/pull/36#issuecomment-6251042512 :: r changes are requested for those review items. This is ready for the council's independent approval decision at this exact head; council approval 
+- https://github.com/RasaHQ/rasa-community-resources/pull/36#issuecomment-6251042512 :: remain separate. The optional voice limitations must remain visible.  sow: daily-content-SOW-01 
+- https://github.com/RasaHQ/rasa-community-resources/pull/37#issuecomment-6180559393 :: hese files parse.  These are the remaining technical review requests; council approval and the operator's manual merge remain separate. 
+- https://github.com/RasaHQ/rasa-community-resources/pull/37#issuecomment-6251042689 :: es are requested for the previous review items. This is ready for the council's independent approval decision at this exact head; council approval 
+- https://github.com/RasaHQ/rasa-community-resources/pull/37#issuecomment-6251042689 :: and the operator's manual merge remain separate.  sow: daily-content-SOW-01 
+- https://github.com/RasaHQ/rasa-community-resources/pull/38#issuecomment-6180559797 ::  a newer checker.  These are the remaining technical review requests; council approval and the operator's manual merge remain separate. 
+- https://github.com/RasaHQ/rasa-community-resources/pull/38#issuecomment-6251097839 :: ot independently run the project or reproduce the reported benchmark. Council approval and the operator's manual merge remain separate.  sow: daily
+- https://github.com/RasaHQ/rasa-community-resources/pull/38#issuecomment-6251097839 :: -content-SOW-01 
+- https://github.com/RasaHQ/rasa-community-resources/pull/38#pullrequestreview-5647104482 ::  requested. Earlier fictional-data/provenance fixes remain accepted.  sow: daily-content-SOW-01
+- https://github.com/RasaHQ/rasa-community-resources/pull/40#issuecomment-6181067672 :: ndings: [df5643d585ddfeca34be14f82c3b2d1ca0e287ba](https://github.com/matorclawson/rasa-community-resources/commit/df5643d585ddfeca34be14f82c3b2d1ca0e28
+- https://github.com/RasaHQ/rasa-community-resources/pull/40#issuecomment-6181067672 :: mmit on your submission branch:  ```bash git fetch https://github.com/matorclawson/rasa-community-resources.git rasa/civico40-doc-clarifications-2026101
+- https://github.com/RasaHQ/rasa-community-resources/pull/40#issuecomment-6182075993 :: ng your original author credit:  ```bash git fetch https://github.com/matorclawson/rasa-community-resources.git rasa/civico40-doc-clarifications-2026101
+- https://github.com/RasaHQ/rasa-community-resources/pull/40#issuecomment-6251330646 :: e earlier repair work was proposed by this maintainer, so independent council review of the resulting code remains necessary. No version upgrade or
+- https://github.com/RasaHQ/rasa-community-resources/pull/40#issuecomment-6251330646 ::  new paid simulation is requested. Council approval and operator merge remain separate.  sow: daily-content-SOW-
+- https://github.com/RasaHQ/rasa-community-resources/pull/42#issuecomment-6180560178 :: ent-catalog lint.  These are the remaining technical review requests; council approval and the operator's manual merge remain separate. 
+- https://github.com/RasaHQ/rasa-community-resources/pull/42#pullrequestreview-5647104618 :: accepted. No credential publication or version upgrade is requested.  sow: daily-content-SOW-01
+- https://github.com/RasaHQ/rasa-community-resources/pull/42#pullrequestreview-5656101480 :: ibility check. Independent approval and integration remain separate.  sow: daily-content-SOW-01
+- https://github.com/RasaHQ/rasa-community-resources/pull/43#issuecomment-6180560619 :: for its own sake.  These are the remaining technical review requests; council approval and the operator's manual merge remain separate. 
+- https://github.com/RasaHQ/rasa-community-resources/pull/43#pullrequestreview-5647104742 :: l. Deepgram connectivity remains separate from a voice conversation.  sow: daily-content-SOW-01
+- https://github.com/RasaHQ/rasa-community-resources/pull/44#issuecomment-6180560947 :: act revised head.  These are the remaining technical review requests; council approval and the operator's manual merge remain separate. 
+- https://github.com/RasaHQ/rasa-community-resources/pull/45#issuecomment-6180561294 :: ing not retested.  These are the remaining technical review requests; council approval and the operator's manual merge remain separate. 
+- https://github.com/RasaHQ/rasa-community-resources/pull/45#issuecomment-6251330889 :: dependently run the engine, NoteVs extension or model-provider paths. Council approval and operator merge remain separate.  sow: daily-content-SOW-
+- https://github.com/RasaHQ/rasa-community-resources/pull/45#issuecomment-6278112335 :: t collision and project-memory behaviour. No paid rerun is requested. Council approval and operator integration remain separate.  sow: daily-conten
+- https://github.com/RasaHQ/rasa-community-resources/pull/45#issuecomment-6278112335 :: t-SOW-01 
+- https://github.com/RasaHQ/rasa-community-resources/pull/49#issuecomment-6180561748 :: cause of its age.  These are the remaining technical review requests; council approval and the operator's manual merge remain separate. 
+- https://github.com/RasaHQ/rasa-community-resources/pull/49#pullrequestreview-5647104856 :: evise it; the contribution is not being declined because of its age.  sow: daily-content-SOW-01
+
+## The 68 live brand lines
+- rasa-community: .codex/skills/avoid-ai-writing/SKILL.md:8:Adapted from profrod-site's `avoid-ai-writing` v3.25.0 by Conor Bronsd
+- rasa-community: .codex/skills/avoid-ai-writing/SKILL.md:12:editing; its external tools and profrod-specific workflows are not installed
+- rasa-community: docs/audience/RESEARCH.md:30:## Local bytes and profrod precedent
+- rasa-community: docs/audience/RESEARCH.md:34:The reference site is now at `/Users/rodbot/code/profrodai/profrod-site`, not the older user-supplied path
+- rasa-community: docs/prose-quality.md:4:writing skill in profrod-site. The complete MIT reference by Conor Bronsdo
+- rasa-community: docs/prose-quality.md:8:uested a blocking check on 18 September 2026. The profrod
+- rasa-community: scripts/content-lint/collections.mjs:4: * PORTED from profrod-site scripts/content-lint/collections.mjs (RULING
+- rasa-community: scripts/content-lint/config.mjs:4: * PORTED from profrod-site scripts/content-lint/config.mjs under RULING
+- rasa-community: scripts/content-lint/config.mjs:36: * profrod-site scripts/content-lint/config.mjs:33-40.
+- rasa-community: scripts/content-lint/content-lint.test.mjs:4: * PORTED from profrod-site scripts/content-lint/content-lint.test.mjs
+- rasa-community: scripts/content-lint/index.mjs:4: * PORTED from profrod-site scripts/content-lint/index.mjs (RULING-014 A
+- rasa-community: scripts/content-lint/lint-file.mjs:4: * PORTED from profrod-site scripts/content-lint/lint-file.mjs (RULING-0
+- rasa-community: scripts/content-lint/parse.mjs:4: * PORTED VERBATIM from profrod-site scripts/content-lint/parse.mjs
+- rasa-community: scripts/content-lint/report-calibration.mjs:161:    "  property's corpus (profrod-site config.mjs:33-40), which HAS the directive",
+- rasa-community: scripts/content-lint/report.mjs:4: * PORTED from profrod-site scripts/content-lint/report.mjs (RULING-014 
+- rasa-community: scripts/content-lint/rules/directives.mjs:4: * Ported from profrod-site scripts/content-lint/rules/directives.mjs
+- rasa-community: scripts/content-lint/rules/index.mjs:4: * PORTED from profrod-site scripts/content-lint/rules/index.mjs (RULING
+- rasa-community: scripts/content-lint/rules/richness.mjs:4: * PORTED from profrod-site scripts/content-lint/rules/richness.mjs
+- rasa-community: scripts/content-lint/rules/schema.mjs:4: * PORTED from profrod-site scripts/content-lint/rules/schema.mjs
+- rasa-community: scripts/content-lint/rules/seo.mjs:4: * PORTED from profrod-site scripts/content-lint/rules/seo.mjs (RULING-0
+- rasa-community: scripts/content-lint/score.mjs:4: * PORTED from profrod-site scripts/content-lint/score.mjs (RULING-014 A
+- rasa-community: scripts/prose/provenance.json:2:  "sourceRepository": "profrodai/profrod-site",
+- rasa-community: scripts/prose/score.mjs:2: * Mechanical writing-pattern scorer adapted from profrod-site
+- rasa-community: src/content/heroes/2026-spring/marcus-whitfield.yaml:2:socialUrl: https://profrod.ai
+- rasa-community: src/data/authors.ts:19:    url: 'https://www.profrod.ai/',
+- rasa-community: src/data/authors.ts:20:neering through free courses and a Python book at Prof Rod.',
+- rasa-community: src/pages/authors/[author].astro:109:  <aside class="author-learning" aria-labelledby="profrod-heading">
+- rasa-community: src/pages/authors/[author].astro:110:            <p class="font-mono text-sm">Prof Rod</p>
+- rasa-community: src/pages/authors/[author].astro:111:            <h2 id="profrod-heading" class="mt-4 text-3xl leading-tight">
+- rasa-community: src/pages/authors/[author].astro:123:              Visit profrod.ai <span aria-hidden="true">↗</span>
+- rasa-community: src/pages/authors/[author].astro:126:              <a href="https://www.profrod.ai/courses" rel="noopener">
+- rasa-community: src/pages/authors/[author].astro:129:              <a href="https://www.profrod.ai/book" rel="noopener">
+- rasa-community-resources: MAINTAINERS.md:9:**Rod Rivera** — [profrod.ai](https://profrod.ai/) · [@rodriveracom](https://github.com/rodriv
+- rasa-community-resources: MAINTAINERS.md:9:eracom) · [LinkedIn](https://www.linkedin.com/in/profrodai/)
+- rasa-community-resources: MAINTAINERS.md:13:uilding and operating long-running agents — at [profrod.ai](https://profrod.ai/).
+- rasa-community-resources: README.md:34:and Rod also writes about harness-engineering at [profrod.ai](https://profrod.ai).
+- rasa-community-resources: README.md:215:of this catalog are led by **[Rod Rivera](https://profrod.ai/)** (DevRel at Rasa), with area ownership open
+- rasa-community-resources: workshops/software-factories-masterclass/archive/2026-10-22-original/FACILITATOR.md:5:ne ("Before the day"). The author did not run the profrod.ai lessons in the room's setting, did not run a l
+- rasa-community-resources: workshops/software-factories-masterclass/archive/2026-10-22-original/FACILITATOR.md:11: (`factory/factory.py`). The method is the one in profrod.ai Lessons 1 and 2, run here with this pack's own
+- rasa-community-resources: workshops/software-factories-masterclass/archive/2026-10-22-original/FACILITATOR.md:28:cks as `OFFLINE-OPENING.md` teaches them, not the profrod.ai lessons), and prints the time and result of ea
+- rasa-community-resources: workshops/software-factories-masterclass/archive/2026-10-22-original/FACILITATOR.md:68:0 section of `OFFLINE-OPENING.md`, online or not. profrod.ai Lesson 1 is background reading for the same id
+- rasa-community-resources: workshops/software-factories-masterclass/archive/2026-10-22-original/FACILITATOR.md:73:e agent's own tests missed. That's the one in the profrod.ai background lesson, and it's the whole course i
+- rasa-community-resources: workshops/software-factories-masterclass/archive/2026-10-22-original/FACILITATOR.md:74:EJECT. This is the only exercise run in the room; profrod.ai Lesson 2 is a different exercise with its own 
+- rasa-community-resources: workshops/software-factories-masterclass/archive/2026-10-22-original/OFFLINE-OPENING.md:1:fline opening: the 14:30 and 14:40 blocks without profrod.ai
+- rasa-community-resources: workshops/software-factories-masterclass/archive/2026-10-22-original/OFFLINE-OPENING.md:3:d` run from this page, with or without a network. profrod.ai Lessons 1 and 2 cover the same ideas with diff
+- rasa-community-resources: workshops/software-factories-masterclass/archive/2026-10-22-original/OFFLINE-OPENING.md:38:uses to reuse one. This is the pack's analogue of profrod.ai Lessons 1 and 2, not a copy of them.
+- rasa-community-resources: workshops/software-factories-masterclass/archive/2026-10-22-original/README.md:18:Software Factories" on profrod.ai. This pack is the Rasa version.
+- rasa-community-resources: workshops/software-factories-masterclass/archive/2026-10-22-original/RUN-SHEET.md:85:d the course "Towards Dark Software Factories" on profrod.ai. Ask what stopped them, and note it for the bo
+- rasa-community-resources: workshops/software-factories-masterclass/factory/README.md:5:utral course "Towards Dark Software Factories" on profrod.ai: **task -> isolated change -> independent veri
+- rasa-community-resources: workshops/software-factories-masterclass/factory/rehearse.py:13:The two profrod.ai blocks are not here; their offline stand-in is
+- rasa-community-benchmarks: data/reports/voice-agent-ax/denied-access-controls-v1/verify.log:1:enied-access-observation-v2-20261013: waiting for profrod-joint-category-head-term (pid 53288, since 2026-1
+- rasa-community-benchmarks: data/reports/voice-agent-ax/denied-access-controls-v1/verify.log:1:T10:22:11.522Z, worktree /Volumes/AIPEMedia1/code/profrod-site-recovery-20261003, cmd: dt-host-lock --job=p
+- rasa-community-benchmarks: data/reports/voice-agent-ax/denied-access-controls-v1/verify.log:1:--admit-wait-min=20 -- /bin/bash /Volumes/ZeoWork/profrod/researcher-joint-category-correction-20261013-v1/
+- rasa-community-benchmarks: data/reports/voice-agent-ax/denied-access-controls-v1/verify.log:2:enied-access-observation-v2-20261013: waiting for profrod-joint-category-head-term (pid 53288, since 2026-1
+- rasa-community-benchmarks: data/reports/voice-agent-ax/denied-access-controls-v1/verify.log:2:T10:22:11.522Z, worktree /Volumes/AIPEMedia1/code/profrod-site-recovery-20261003, cmd: dt-host-lock --job=p
+- rasa-community-benchmarks: data/reports/voice-agent-ax/denied-access-controls-v1/verify.log:2:--admit-wait-min=20 -- /bin/bash /Volumes/ZeoWork/profrod/researcher-joint-category-correction-20261013-v1/
+- rasa-community-benchmarks: data/reports/voice-agent-ax/denied-access-controls-v1/verify.log:3:enied-access-observation-v2-20261013: waiting for profrod-joint-category-head-term (pid 53288, since 2026-1
+- rasa-community-benchmarks: data/reports/voice-agent-ax/denied-access-controls-v1/verify.log:3:T10:22:11.522Z, worktree /Volumes/AIPEMedia1/code/profrod-site-recovery-20261003, cmd: dt-host-lock --job=p
+- rasa-community-benchmarks: data/reports/voice-agent-ax/denied-access-controls-v1/verify.log:3:--admit-wait-min=20 -- /bin/bash /Volumes/ZeoWork/profrod/researcher-joint-category-correction-20261013-v1/
+- rasa-community-benchmarks: data/reports/voice-agent-ax/denied-access-controls-v1/verify.log:4:enied-access-observation-v2-20261013: waiting for profrod-joint-category-head-term (pid 53288, since 2026-1
+- rasa-community-benchmarks: data/reports/voice-agent-ax/denied-access-controls-v1/verify.log:4:T10:22:11.522Z, worktree /Volumes/AIPEMedia1/code/profrod-site-recovery-20261003, cmd: dt-host-lock --job=p
+- rasa-community-benchmarks: data/reports/voice-agent-ax/denied-access-controls-v1/verify.log:4:--admit-wait-min=20 -- /bin/bash /Volumes/ZeoWork/profrod/researcher-joint-category-correction-20261013-v1/
+- rasa-community-benchmarks: data/reports/voice-agent-ax/denied-access-controls-v1/verify.log:5:enied-access-observation-v2-20261013: waiting for profrod-joint-category-head-term (pid 53288, since 2026-1
+- rasa-community-benchmarks: data/reports/voice-agent-ax/denied-access-controls-v1/verify.log:5:T10:22:11.522Z, worktree /Volumes/AIPEMedia1/code/profrod-site-recovery-20261003, cmd: dt-host-lock --job=p
+- rasa-community-benchmarks: data/reports/voice-agent-ax/denied-access-controls-v1/verify.log:5:--admit-wait-min=20 -- /bin/bash /Volumes/ZeoWork/profrod/researcher-joint-category-correction-20261013-v1/
+- rasa-community-benchmarks: data/reports/voice-agent-ax/denied-access-controls-v1/verify.log:6:enied-access-observation-v2-20261013: waiting for profrod-joint-category-head-term (pid 53288, since 2026-1
+- rasa-community-benchmarks: data/reports/voice-agent-ax/denied-access-controls-v1/verify.log:6:T10:22:11.522Z, worktree /Volumes/AIPEMedia1/code/profrod-site-recovery-20261003, cmd: dt-host-lock --job=p
+- rasa-community-benchmarks: data/reports/voice-agent-ax/denied-access-controls-v1/verify.log:6:--admit-wait-min=20 -- /bin/bash /Volumes/ZeoWork/profrod/researcher-joint-category-correction-20261013-v1/

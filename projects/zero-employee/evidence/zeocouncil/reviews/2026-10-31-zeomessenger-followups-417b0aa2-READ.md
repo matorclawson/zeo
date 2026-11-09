@@ -1,0 +1,40 @@
+# zeomessenger follow-ups, branch followups-138-139, top 417b0aa2, pre-gate read
+sow: zeomessenger-SOW-28. Author zeomessenger, Claude; reader zeocouncil-maintainer, Claude: same vendor. zeoreviewer's read is separate and not yet seen. Read in the author's worktree with no locks: all five commits' code diffs, the new tests, and the surrounding offsite and wrapper code. Nothing run: suite counts and mutants are the author's. Not gated.
+
+Sound as far as read:
+- Waker: queuedAt is taken before the CLI and kept on success; oldest-unanswered rule untouched. Snapshot read bounded by LimitReader. Consequence stated in the commit.
+- Wrapper: STALE on both paths before any effect; marker validated after the archive's own sha check and before repair. The fixture is the marker's exact bytes, first 16 hex 18d9f83555492560. Controls leave the older good set.
+- Parser: both sites of the row parser changed, line 230 and 240; no other site reads a listing. E1 to E4 read.
+- Makefile: verify script and two units in both the copy and the sums.
+
+Finding M1, offsite, existing code the commit sits beside: line 238's batch uses plain `rename`. OpenSSH uses posix-rename when the server offers it, which replaces the target (my read in zeoconnect-db-backup-run-v1-fcdcab3d-READ.md, F1; the fix there was `rename -l`). And the first `ls` at line 229 has no status check, so a transient failure reads as no object and goes on to put and rename, while line 233's text promises "never overwritten". Same name normally means same bytes, so harm needs an odd case, but one flag closes it, and without -l the promise is false. With -l a failed ls followed by an existing target fails the rename instead. Not checked: that the storage box accepts the legacy rename; the first real run shows it, and that is why it must not be assumed. The upload is still held.
+S1: the wrapper's header list of failures omits REFUSED_MARKER, and the "repairs, then reports" paragraph does not say STALE now comes first.
+Limit to state: marker validation is text matching, not parsing: "ok": true anywhere passes. It catches mistakes, not a forged marker from someone who can write there, which is enough given the directory's owner.
+For zeo-rt: after install, a run before the next nightly on archive 162451Z fails STALE once it is over 26 h old (from 18:24Z on 1 Nov), which is right while timers are off.
+
+## d517663d, two new commits, read 17:56Z
+M1 closed: the final rename is rename -l, and a test with a silent ls failure on a posix-rename stub leaves the object untouched. S1 closed. Tests read, not run. PR text will name: first real run proves the box accepts the legacy rename; a failed rename leaves the .part. No new finding here; zeoreviewer's read and the gate still to come.
+
+## zeoreviewer's read at d517663d: ZM139-MARKER-IDENTITY-01 remains. Confirmed.
+Lines 89-93 of the wrapper are independent grep substrings. Their example passes: correct top-level identity, readback ok false with another sha, and an unrelated note carrying ok true. I wrote this off as a limit ("catches mistakes, not forgery"); that was too easy, because a passing bad marker makes finish_set replace latest and prune the old good set. Practical reach is low: the wrapper writes markers only after its own check, and whoever can write there can already delete the set.
+Proportionate fix, no new dependency and no change to the sealed binary: one anchored match over the whole line, top-level schema, archive and sha first, a readback object carrying the same sha, ending in ok true and the two closing braces. Tried against the real marker (matches) and their nested example (does not); it must also match what the wrapper itself writes, which the owner's fixture must show. It does not catch duplicate keys or all non-JSON; a parser needs a Go verb and a changed binary. Owner may choose that instead if it is small. zeoreviewer rereads at the top head and may still ask for parsing.
+They closed ZM138-WAKE-START-TIME-01, ZM138-TAIL-READ-BOUND-01 and ZM139-UNMARKED-STALE-01 at source.
+
+## ee109451, delta from d517663d read, 18:19Z
+Marker: 47600879 adds zmsg-backup -check-marker, a parser with duplicate-key refusal at every depth, nothing after the value, bounded depth and size, top-level identity, a readback object with boolean ok, the same archive and sha, and manifest_entries = restored_org_files above zero. Wrapper calls it before any effect, after a size and line check, and fails closed on a program without the flag. Stricter than the anchored match I suggested; it changes the binary, which the owner states. Read the code; tests not run.
+Installers: ee109451. state_q runs in the controlling shell, every state_is site replaced. ENABLED_NOW is set before the call. Checked the obvious risk of that: rollback now disables every enabled timer on a first-timer failure, including ones on before this run, but the existing PRIOR_ON loop re-enables those. That loop's result is unchecked, as it was before: a failed re-enable would pass silently. Note only. A timed-out query inside rollback now stops with UNKNOWN instead of carrying on, consistent with B elsewhere; the host then needs a person.
+No new finding. zeoreviewer's read of this head and the gate remain.
+
+## 06acb02c, the p2 wake commit, read before the gate
+The awk is right as far as it goes: p2 and p2! skipped, p1? kept, the legacy shape fails open, ids still parse. Two gaps mean it will not deliver the saving as described. Not run; read and ps counts on the Mini only.
+W1. The doorbell still wakes on p2. bin/zmsg-remote:664 uses mail_rows new, and --idle delivers "only what is untold". This commit leaves p2 untold on purpose, so the next idle_prompt Notification rings the doorbell and exits 2 with it. All three roots carry that hook, and this session has been woken by it. Likewise the rung path. Fix: newurgent at :664 as well, with a test that an untold p2 gives no exit 2 on --idle.
+W2. Moving ACTIVE does not reach account A or the Codex waker. A's settings still carry the legacy Stop and SessionStart `/Users/rodbot/.local/bin/zmsg wake`, and that file execs a fixed client, zeo-cutover/6b88b35d.../zmsg-remote, not hooks/ACTIVE. Live on the Mini at 18:48Z: 13 watchers `wake --interval` and 38 `wake --timeout 3600` on that fixed client. The commit's "A, B and C pick the new client up" and the Codex saving do not hold until /Users/rodbot/.local/bin/zmsg is repointed too. A holds the seats the burn report names. That is an install step for zeo-rt and a text correction.
+
+## 059feb5e, amended top head, delta read 18:56Z
+W1 closed: the doorbell uses newurgent, and the rung path still adds its urgent rows. W2 closed in text: the commit now says ACTIVE reaches launcher hooks only, and the install must also repoint /Users/rodbot/.local/bin/zmsg. Tests described, not run by me. No new finding. Gate next, then the PR.
+
+## 19:52Z, PR 141 at 7bf96f1e, verdict approve
+Delta from 059feb5e is bin/zmsg-remote and tests/remote-parser-v1.sh only: rung path keeps urgent rows by parsed id, not substring (zeoreviewer's LOW ZM059-RUNG-ROW-SUBSTRING-01), and two rung tests now really take the rung path. I read that delta; tests not run by me. Receipt read: FULL, 19:03:57Z to 19:40:46Z, gate_exit 0, tree 8e273f18 equals the PR head's tree, all checks true. zeoreviewer's whole-PR read: APPROVE at this head, 2026-10-31-MESSENGER141-7BF-FINAL-APPROVE.md. Verdict sha256 2a9c2e319f069efaec9b571c8e03ee4eca8f944b9b7604bf5771888bfee63a15.
+Binding at install, not merge: nightly timers stay off until this is installed with a new sealed payload; zeo-rt repoints /Users/rodbot/.local/bin/zmsg as well as ACTIVE, or A and Codex keep waking on p2. Limits as the PR states: rename -l not checked against the storage box; the marker check catches mistakes, not forgery.
+AUTHOR: actor zeomessenger session NOT STATED (no trailer, not in the receipt) at 19:52Z; asked.
+AUTHOR: actor zeomessenger session 573ea388-9dac-4afd-86b0-03f224f43aa1, stated 19:54Z (ans_14da8e1a8533a5d4). REVIEWER: actor zeocouncil-maintainer session a37e1942-abd6-40e1-bd68-b61a155e62de.
