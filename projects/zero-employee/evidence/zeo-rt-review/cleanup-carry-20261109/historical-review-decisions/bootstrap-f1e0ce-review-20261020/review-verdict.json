@@ -1,0 +1,91 @@
+{
+  "seat": "zeo-rt-review",
+  "sow": "zeo-rt-SOW-715",
+  "candidate_commit": "f1e0ce4b292b07191bd965f1c5e3df1a061399f7",
+  "review_kind": "Static source correction review in SAME integrated Council CD pass",
+  "verdict": "AMEND_REQUIRED; existing Council NO-GO retained pending its disposition",
+  "integrity": "All26 manifested files in cd-bootstrap-v2 and runtime-install-v5 match byte lengths/digests/SHA256SUMS and exact local owner commit. All8 embedded payloads match v5/dispatcher; generated body matches bootstrap_body.py; driver pins match. Local unpublished commit binding is not qualification.",
+  "governing_council_record": "/Volumes/ZeoWork/zeo-evidence/zeocouncil/reviews/2026-10-20-zeo-rt-715-bootstrap-a2e864-NO-GO-until-B1-B5.md",
+  "closed_at_source": [
+    "RTBOOTSTRAP-1: all ten written effective constraints are compared in check_effective; missing/changed-value source-seam cases authored, execution NOT_RUN.",
+    "B1: exact peer100.123.206.49 replaces is_private. No live source/route readback claimed.",
+    "B3: private same-filesystem staging, visudo -cf before atomic no-replace link, full visudo afterward are present. Native parse and host behavior NOT_RUN.",
+    "C3: v5 saves bounded stderr before rollback and raises tool error with stderr; authored regression NOT_RUN. Refusing policy now pins actual v5 installer digest."
+  ],
+  "authority_overlay": {
+    "record_ref": "/Volumes/ZeoWork/zeo-rt-review/qualification/bootstrap-f1e0ce-review-20261020/bootstrap-b5-c1-decision-overlay-v1.md",
+    "decision": "Owner-provided actual Architect ans_39e3899f866e8d41 at00:03:07Z resolves B5/C1. One bounded SECOND reviewed root transaction may adopt real BUILD0 policy and exact Messenger helper/dispatcher/sudoers delta; access-policy restoration and own-created-only reconciliation authorized; unknown account effects remain UNKNOWN.",
+    "limits": "No longer report those choices awaiting decision. Overlay is outside original manifest/commit, hash preserved separately. Exact second-transaction source, actual artifacts, reconciliation implementation and qualification remain required; no Council GO inferred."
+  },
+  "findings": [
+    {
+      "id": "RTBOOTSTRAP-2",
+      "severity": "HIGH",
+      "file": "cd-bootstrap-v2/bootstrap_body.py",
+      "lines": [
+        67,
+        68,
+        69,
+        79,
+        80,
+        81,
+        84,
+        88,
+        89,
+        90
+      ],
+      "problem": "Main publication and restoration compare only protected(MAIN)[0] bytes; no saved main inode identity is compared. Therefore a different root-owned regular inode containing identical expected bytes is replaced rather than retained UNKNOWN, contrary to the stated changed-inode safeguard.",
+      "counterexample": "Between preflight and publication, another writer replaces main with a different inode carrying the same bytes. protected accepts it and byte comparison passes, then os.replace overwrites it. The same issue occurs before restore when a foreign inode carries new_main bytes. Existing changed-main test changes bytes only, so cannot catch this.",
+      "required_change": "Track preflight and published main identity (device/inode plus relevant metadata/content), require expected identity before mutation and restoration, retain UNKNOWN on identity change. Explicitly coordinate/serialize the config-writing transaction so compare-then-replace is not advertised as atomic compare-and-swap. Extend ownership checks for access files to reject same-inode foreign content changes before deletion; identity alone is insufficient custody.",
+      "required_cases": [
+        "Different inode with identical old_main bytes: do not publish",
+        "Different inode with identical new_main bytes: do not restore/overwrite",
+        "Changed access-file bytes on retained inode: do not unlink foreign changes"
+      ],
+      "scope": "Concurrent legitimate config writers and C1 own-object reconciliation boundary, not hypothetical hostile-root isolation."
+    },
+    {
+      "id": "RTBOOTSTRAP-3",
+      "severity": "HIGH",
+      "file": "cd-bootstrap-v2/bootstrap_driver.py",
+      "lines": [
+        25,
+        72,
+        74,
+        75,
+        78,
+        79,
+        80
+      ],
+      "problem": "No positive authenticated handshake is tied to the held master before bootstrap effects. held.poll() is None proves only local process liveness; the separate held-channel probe uses ControlMaster=no and may fall back to a normal fresh connection when the socket is absent/not listening.",
+      "counterexample": "Held Popen remains alive during connection/authentication with no listening master. Probe and subsequent short-lived SSH calls succeed through normal fallback; all current pre-bootstrap checks pass without an established retained authenticated root channel. If reload breaks new authentication, the supposed recovery channel may not exist. This is static reasoning, not an observed host failure.",
+      "primary_reference": "https://man.openbsd.org/ssh_config#ControlMaster",
+      "required_change": "Before bootstrap and after reload, require bounded positive authentication/liveness evidence tied to the actual retained master/held stream. Ensure operations designated to use the retained channel refuse when that channel is unavailable, rather than falling back to new authentication. Keep fresh-root/deploy proof connections deliberately independent.",
+      "required_cases": [
+        "Held process alive but no ready/authenticated master: bootstrap not dispatched",
+        "Ordinary fallback SSH probe succeeds while master unavailable: bootstrap not dispatched",
+        "Loss of retained channel after bootstrap: preserve original outcome/custody and do not claim safeguard PASS"
+      ]
+    }
+  ],
+  "remaining_conditions": [
+    "Actual adopted tailnet target/decision remains null/refusing; no alternate route authorized by this review",
+    "B2/B4 findings corrected and exact-source/native qualification supplied",
+    "C2 census source present, not executed; dynamic/remote routes explicitly unresolved, require owner reconciliation",
+    "Actual BUILD0 and exact second reviewed root transaction, Messenger protected adapter",
+    "RT3/native account/transport containment, archive/export/positive quiet/REMOVED and integrated Council acceptance"
+  ],
+  "validation": {
+    "reviewer": "STATIC ONLY; no candidate import/execution, no tests, no SSH/private key reads/account/service or host actions",
+    "author": "AST/generation/whitespace only; synthetic and native checks NOT_RUN",
+    "no_evidence_transfer": "Prior v4 tests retain original scope; not credited to v5 or bootstrap/driver"
+  },
+  "record_ref": "/Volumes/ZeoWork/zeo-rt-review/qualification/bootstrap-f1e0ce-review-20261020/review-verdict.json",
+  "evidence_sha256": {
+    "integrity-review.json": "7510f2f2297467567712de77177522aa0545c48d8c8bf3b04fb9e4002d68d502",
+    "bootstrap-b5-c1-decision-overlay-v1.md": "7841601b73cb386633ecb9e37b4e430dbd32c20d6f7151ce80a62d6e45bfaa65",
+    "cd-bootstrap-v2/bootstrap_body.py": "bee5ec2d8b42969a97a8579a94bd414c1c4f37dc87f90c7e476372e957f541ef",
+    "cd-bootstrap-v2/bootstrap_driver.py": "5ffad604524fbda5964415e36ac2ca179b598ab04a816a23bde18b029b2714a6",
+    "runtime-install-v5/runtime_install.py": "5b8a7d97a447481aefbe770b879545a8b931040361872af32b6b428a93178459"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "seat": "zeo-rt-review",
+  "sow": "zeo-rt-SOW-715",
+  "candidate_commit": "43c2c7e2d9b3b1d5a28bf5495a777c852ec4b9f7",
+  "review_kind": "Narrow static cleanup-first observation support delta for same unfinished v3 review; not P1bootstrap gate",
+  "verdict": "AGREE_AT_STATIC_SUPPORT_SOURCE_LEVEL; no new blocking source finding",
+  "integrity": "All6 files match lengths/digests/SHA256SUMS and exact local owner git blobs. Council health source byte-identical to reviewed f825. No candidate execution.",
+  "counterexample_response": {
+    "reported_finding": "MACCONFIG-F825-P2-1",
+    "assessment": "Source addresses the reported ordering counterexample; original Ledger finding disposition remains with its owner.",
+    "reasoning": [
+      "Both cleanup poll and cleanup wait send integer observations immediately to observe_cleanup, which writes an origin-specific exclusive exit receipt before either log_snapshot call.",
+      "Initial local-exit and cleanup-poll/cleanup-wait records have distinct names; no earlier observation is overwritten. The terminal retains the ordered observations and final observed local code, service outcome UNKNOWN.",
+      "Observation persistence error records the attempted observation and error, preserves existing primary/trace and emits bounded best-effort status. It cannot silently convert a failed write to successful return.",
+      "Authored timeout->cleanup-poll7/wait7 ordering and failed observation persistence cases inspected; tests NOT_RUN."
+    ]
+  },
+  "integration_state": {
+    "v2": "WITHDRAWN, not for owner page or execution",
+    "MACCONFIG-1_and_2": "INTEGRATED FINDINGS STILL OPEN until exact enclosing v3 binds verified signed config health expectation, fixed fetch, approval consumption and every failed-tool receipt reference.",
+    "scope": "Root715 local support repair only. Reported Root737 is a proposal pending actual contract/base/no-overlap; no new SOW, source writer, merger effect or runtime grant inferred.",
+    "next_checkpoint": "Actual exact composed v3/owner installer and adopted contract/source coverage; coalesce these source observations into that review, no extra approval pipeline."
+  },
+  "qualification": "ALL authored tests/native/whole-transaction checks remain NOT_RUN. Future meaningful qualification includes initial timeout with poll still running and first integer only from cleanup wait, plus storage failure; no unexecuted fixture credited as proof.",
+  "effects": "NONE; no import/test/candidate execution, process/health/network/private read, sudo/grant/config/install/kickstart or owner-page action.",
+  "prior_record_ref": "/Volumes/ZeoWork/zeo-rt-review/qualification/mac-config-f825-support-review-20261020/review-verdict.json",
+  "record_ref": "/Volumes/ZeoWork/zeo-rt-review/qualification/mac-config43c2-support-review-20261020/review-verdict.json",
+  "evidence_sha256": {
+    "owner-manifest.json": "1e87d0c6cf3248b236f22ec06900acb3d389be4485dae3854da56cb49cc17c43",
+    "tool_outcome.py": "5764ebea208fb9912ef521650690335f3a93062d099b910b41af13faea34d30f",
+    "council_health.py": "3d5b1ea5c21ff3d634f036c75fb87fa6636bfd702ab0cd6b55633f6fab2a0823",
+    "check_repairs.py": "0137397f434d9dc1985862e9df2800f7e9beb0db033b7b982d46da775e0a0016"
+  }
+}

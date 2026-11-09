@@ -1,0 +1,63 @@
+{
+  "sow": "ZEOMESSENGER-SOW-26",
+  "kind": "READ_ONLY_PRE_IMPLEMENTATION_EVIDENCE_NOT_BENCHMARK_RESULT",
+  "observed_utc": "2026-10-19T16:15:59.661821+00:00",
+  "source_path": "/Volumes/ZeoWork/zeomessenger/storev2-proto/cmd/idlebench/main.go",
+  "source_sha256": "a9fc556836f2500d3be449a0a88048a2013381fc9b25dba89098dadfabab0bb2",
+  "source_head": "Unbound prototype directory, not a Git checkout; do not transfer upstream0fd57f4a identity to it",
+  "findings": [
+    {
+      "id": "HISTORY_WORKING_SET",
+      "lines": "27-29,55-68,73-84",
+      "fact": "Generator spreads history across64seats, then retains up to170unread per seat. Calculated workload shape varies with history.",
+      "calculated_distribution": [
+        {
+          "history": 10,
+          "total_unread": 10,
+          "min_seat_unread": 0,
+          "max_seat_unread": 1,
+          "seats_with_unread": 10
+        },
+        {
+          "history": 10000,
+          "total_unread": 10000,
+          "min_seat_unread": 156,
+          "max_seat_unread": 157,
+          "seats_with_unread": 64
+        },
+        {
+          "history": 1000000,
+          "total_unread": 10880,
+          "min_seat_unread": 170,
+          "max_seat_unread": 170,
+          "seats_with_unread": 64
+        }
+      ],
+      "consequence": "Page/count/body timing comparisons mix history growth with different live unread work; cannot independently establish flat idle cost.",
+      "smallest_harness_fix": "For idle matrix notice all historical deliveries and measure the same empty unread receive path across all histories; measure any fixed nonempty workset separately and report its exact additional counts."
+    },
+    {
+      "id": "ERROR_AS_LATENCY",
+      "lines": "65-67,76-89,95-96",
+      "fact": "Several store errors are ignored, including Unread/UnreadCount/Body/Accept. Durations are appended regardless.",
+      "consequence": "Fast errors could be mistaken for successful low-latency operations.",
+      "smallest_harness_fix": "Record every operation outcome, preserve raw error/count evidence, fail scenario on any unexpected error; never put failed operations into success percentiles."
+    },
+    {
+      "id": "IDLE_METRICS_MISSING",
+      "lines": "101-103",
+      "fact": "Only process maxRSS after all loaders/cases is emitted; no phaseCPU delta or actual receive rows/index-work instrumentation.",
+      "consequence": "This is not phase-specific idleCPU/RSS/work evidence.",
+      "smallest_harness_fix": "Independent per-history process/phase snapshots with OS-specific RSSunits, CPUtime delta and actual adapter work counters. Missing counters produce INCOMPLETE, not inferred0."
+    },
+    {
+      "id": "DELIVERY_AND_OUTAGE_MISSING",
+      "lines": "73-99",
+      "fact": "Current loops time page/count/body and synchronous accepts. No MarkDelivered measurement, paced steady/burst schedule, reconnect or expected-ID reconciliation appears.",
+      "consequence": "No requested accepted-to-delivered p95/p99 or outage no-loss/no-duplicate result can be inferred.",
+      "smallest_harness_fix": "Implement agreed D-A client adapter plus64receivers, absolute rate schedule, per-recipient ledger and same-client durable-cursor reconnect scenario."
+    }
+  ],
+  "proposal_ref": "msg-zeo-rt-review-zeoruntime-reviewer-storev2-harness-proposal-v1-20261019",
+  "implementation_state": "Not yet built; canonical coverage and D-A interface requested. No private mailbox or live store opened."
+}

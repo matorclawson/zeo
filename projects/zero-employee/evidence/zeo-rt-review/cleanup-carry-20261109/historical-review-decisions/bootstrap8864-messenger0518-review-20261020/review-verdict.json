@@ -1,0 +1,83 @@
+{
+  "seat": "zeo-rt-review",
+  "review_sow": "zeo-rt-SOW-715",
+  "messenger_source_sow": "ZEOMESSENGER-SOW-26",
+  "bootstrap_commit": "886413fd21ed50eb4fb420017689e0e51798c83d",
+  "messenger_entry_commit": "051855c2a027fd6200f9a102605075979b40763b",
+  "review_kind": "SAME integrated CD pass; public/join bootstrap delta and separate second-root-transaction helper input",
+  "bootstrap_verdict": "AMEND_REQUIRED; prior source findings2/3 remain and new terminal-evidence correction4 required",
+  "helper_verdict": "AMEND_REQUIRED on owner-already-requested bounded policy read; second-transaction input only, not a first-bootstrap gate",
+  "integrity": "All13 bootstrap files exact length/hash/SHA256SUMS and exact owner local commit;8 embedded files match reviewed v5/dispatcher, generated body and driver pins match. Messenger entry4936B sha18a0ca2af030a8f1e76ff0b007a80459e4507a237e0018a98b3d1496cb3276d8 matches exact051855 git blob. No publication/qualification inferred.",
+  "authority_update": {
+    "public_route": "Owner-provided Architect ans_4d74294260f2b352 adopts initial77.42.13.230 with existing host-key pin, observed remote public SSH peer, actual tailscale join/operator click, then dedicated tailnet-only route. Previous null target is superseded, not still a decision blocker.",
+    "B5_C1": "Previously supplied Architect ans_39e3899f866e8d41 bounded second reviewed root transaction and own-created reconciliation authority retained. Not another decision request.",
+    "not_claimed": "No actual join, URL, target-node identity, adopted artifact or native transport proof produced by this review."
+  },
+  "retained_findings": [
+    {
+      "id": "RTBOOTSTRAP-2",
+      "state": "OPEN_UNCHANGED",
+      "source": "bootstrap_body.py publish_main/restore_access still compare MAIN bytes only, discard expected inode; access deletion checks inode only, not foreign same-inode content edits. Prior exact remedies/cases remain in f1e0ce verdict."
+    },
+    {
+      "id": "RTBOOTSTRAP-3",
+      "state": "OPEN_UNCHANGED",
+      "source": "bootstrap_driver.py still uses local held.poll plus ControlMaster=no ordinary probe; no handshake bound to retained master and no refusal of fresh fallback. Prior exact remedies/cases remain in f1e0ce verdict.",
+      "primary_reference": "https://man.openbsd.org/ssh_config#ControlMaster"
+    }
+  ],
+  "new_findings": [
+    {
+      "id": "RTBOOTSTRAP-4",
+      "severity": "MEDIUM",
+      "file": "cd-bootstrap-v3/bootstrap_driver.py",
+      "lines": [
+        54,
+        59,
+        60,
+        63,
+        65,
+        67,
+        68
+      ],
+      "problem": "stream_bootstrap records exit/hash/event only after success. A nonzero observed SSH exit, missing/partial receipt or malformed stream raises before that event append. Error cleanup waits but discards its result, leaving raw logs and generic UNKNOWN text without the known original local terminal code.",
+      "counterexample": "SSH exits255 with empty stdout. poll observes255; the code==0/receipt requirement raises. wait return255 is discarded; events.json contains no bootstrap terminal record. SSH transport failure remains remotely uncertain, but its local255 outcome was known and should be preserved separately.",
+      "required_change": "Attempt a bounded exclusive original terminal receipt on every path after launch, including local exit/signal or explicitly unobserved status, stage/error, retained raw-log references/hashes within bounds, and cleanup result. Preserve primary failure if receipt/cleanup fails; do not infer remote completion from local SSH exit and do not retry. Record zero-exit/missing-receipt distinctly from nonzero/transport/parse/timeouts.",
+      "required_cases": [
+        "Nonzero exit with no success receipt retains exact local exit",
+        "Zero exit with missing receipt stays UNKNOWN and records local0",
+        "Malformed/partial JSON retains primary parse/receipt failure plus local status",
+        "Timeout/cleanup/receipt failure retain original known-or-unknown status, never fabricated completed/released outcome"
+      ]
+    },
+    {
+      "id": "RTMSGENTRY-1",
+      "severity": "MEDIUM",
+      "owner_already_notified_by": "zeo-rt; do not create a duplicate implementation",
+      "file": "deploy/shadow/zmsg-deploy-entry.sh",
+      "line": 59,
+      "problem": "Policy parser reads entire file before enforcing4096B limit. protected_file checks ownership/type/link/writes but has no byte bound, so an oversized protected policy still causes an unbounded allocation/read.",
+      "required_change": "Read at most4097 bytes, then reject >4096 before parse, preferably via context-managed file. Add a meaningful oversized-read fixture that verifies the bounded read request and refusal before payload hashing/installer execution, not merely failure after loading the full input.",
+      "scope": "Sole Messenger writer correction for second reviewed root transaction; not first bootstrap gate. Installer/binary/unit actual pins still absent and accepted merged58/C5 source still required."
+    }
+  ],
+  "source_progress": [
+    "Public route descriptor is exact/pinned; bootstrap logs actual public peer, performs fixed no-auth-key tailscale join before principal changes and waits for named online IPv4 identity.",
+    "Eleven SSH constraints, authorized-key from restriction and dispatcher peer restriction are present as source; dedicated client target comes from bootstrap receipt and uses existing host-key alias. Native denial proof NOT_RUN.",
+    "Messenger helper uses fixed paths, strict closed verbs/root/host, protected file/ancestor metadata checks, exact five-key typed policy, digest checks and fixed env-i installer handoff. No broad sudo/dispatcher integration accepted."
+  ],
+  "validation": {
+    "independent": "STATIC ONLY; no candidate imported or executed; source and authored fixtures inspected",
+    "tests": "NOT_RUN in admitted/native venue; owner synthetic stub/mutant reports not credited as native or independent results",
+    "host_actions": "NONE; no SSH, private key read, tailscale join/URL generation, account/helper/reload/install action"
+  },
+  "prior_record_ref": "/Volumes/ZeoWork/zeo-rt-review/qualification/bootstrap-f1e0ce-review-20261020/review-verdict.json",
+  "remaining_gates": "Council existing disposition, source corrections and admitted/native evidence; actual operator join and dedicated transport; real BUILD0/accepted Messenger payload and exact second reviewed transaction; global route reconciliation, RT3 containment, archive/quiet/REMOVED. No new pipeline round or blanket permission request.",
+  "record_ref": "/Volumes/ZeoWork/zeo-rt-review/qualification/bootstrap8864-messenger0518-review-20261020/review-verdict.json",
+  "evidence_sha256": {
+    "integrity-review.json": "30fd59f56fed19f0b34ddafaa463311d37d0db4b5bc47aebfb025767b9c1edf7",
+    "zmsg-deploy-entry-051855.sh": "18a0ca2af030a8f1e76ff0b007a80459e4507a237e0018a98b3d1496cb3276d8",
+    "cd-bootstrap-v3/bootstrap_driver.py": "064cc9e565169c1abbc1a8f73ad29ed47bcb051d481a5f61298d54d214d1075b",
+    "cd-bootstrap-v3/bootstrap_body.py": "6eebe7e08d8c461394fe5f26bdf23ae114fe1561203fd02f40fc6f21729fb8a0"
+  }
+}
