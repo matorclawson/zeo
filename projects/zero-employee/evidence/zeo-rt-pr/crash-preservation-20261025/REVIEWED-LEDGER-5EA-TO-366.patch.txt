@@ -1,0 +1,2858 @@
+diff --git a/.release/pr-open-ledger.md b/.release/pr-open-ledger.md
+new file mode 100644
+index 00000000..2e4af87a
+--- /dev/null
++++ b/.release/pr-open-ledger.md
+@@ -0,0 +1,8 @@
++---
++kind: breaking
++---
++
++Require adopted owner-file intent and durable opened registration for successful
++`zeo pr open`. Preserve uncertain creates and known PR checkpoints without retry;
++missing registration adoption refuses. Source qualification and installed
++activation remain separate.
+diff --git a/cmd/zeo/pr.go b/cmd/zeo/pr.go
+index 284934d7..df3e908f 100644
+--- a/cmd/zeo/pr.go
++++ b/cmd/zeo/pr.go
+@@ -20,12 +20,13 @@ import (
+ 
+ // prDeps are the ports of `zeo pr`; tests replace them.
+ type prDeps struct {
+-	Prechecker prlint.Prechecker
+-	NewGit     func(dir string) prlint.Git
+-	GH         prlint.GitHub
+-	Load       func(councilPath, mergerPath string) (prlint.Env, prlint.Served, error)
+-	ZeoPath    func() (string, error)
+-	Now        func() time.Time
++	Registration func() (prlint.Registration, error)
++	Prechecker   prlint.Prechecker
++	NewGit       func(dir string) prlint.Git
++	GH           prlint.GitHub
++	Load         func(councilPath, mergerPath string) (prlint.Env, prlint.Served, error)
++	ZeoPath      func() (string, error)
++	Now          func() time.Time
+ }
+ 
+ type servedNames []string
+@@ -43,9 +44,10 @@ func (s servedNames) Canonical(name string) []string {
+ 
+ func defaultPRDeps(zeocouncil string) prDeps {
+ 	return prDeps{
+-		Prechecker: prlint.CLIPrechecker{Bin: zeocouncil},
+-		NewGit:     func(dir string) prlint.Git { return prlint.ExecGit{Dir: dir} },
+-		GH:         prlint.GHCLI{},
++		Registration: prlint.InstalledRegistration,
++		Prechecker:   prlint.CLIPrechecker{Bin: zeocouncil},
++		NewGit:       func(dir string) prlint.Git { return prlint.ExecGit{Dir: dir} },
++		GH:           prlint.GHCLI{},
+ 		Load: func(councilPath, mergerPath string) (prlint.Env, prlint.Served, error) {
+ 			cfg, err := survey.LoadServed(councilPath, mergerPath, "")
+ 			if err != nil {
+@@ -176,7 +178,7 @@ func prLintOrOpen(ctx context.Context, args []string, out, errOut io.Writer, dep
+ 		}
+ 		return prPrintLint(out, errOut, doc, f.asJSON)
+ 	}
+-	doc, oerr := prlint.Open(ctx, deps.Prechecker, g, deps.GH, env, req, prlint.OpenOptions{DryRun: f.dryRun, WaiveOneReadyPR: f.waive})
++	doc, oerr := prlint.Open(ctx, deps.Prechecker, g, deps.GH, env, req, prlint.OpenOptions{DryRun: f.dryRun, WaiveOneReadyPR: f.waive, LoadRegistration: deps.Registration})
+ 	var refused *prlint.ErrRefused
+ 	var incomplete *prlint.ErrIncomplete
+ 	var creation *prlint.ErrCreationUnverified
+@@ -205,7 +207,7 @@ func prLintOrOpen(ctx context.Context, args []string, out, errOut io.Writer, dep
+ 			fmt.Fprintln(out, line)
+ 		}
+ 		return prExit(6, incomplete)
+-	case errors.As(oerr, &unavailable) && (unavailable.Source == "head" || unavailable.Source == "lookup") && doc.Request != nil:
++	case errors.As(oerr, &unavailable) && (unavailable.Source == "head" || unavailable.Source == "lookup" || unavailable.Source == "registration") && doc.Request != nil:
+ 		line := fmt.Sprintf("RESULT zeo pr open failed unavailable=%s", unavailable.Source)
+ 		if doc.URL != "" {
+ 			line += fmt.Sprintf(" url=%s number=%d", doc.URL, doc.Number)
+@@ -222,6 +224,17 @@ func prLintOrOpen(ctx context.Context, args []string, out, errOut io.Writer, dep
+ 			fmt.Fprintln(out, line)
+ 		}
+ 		return prExit(6, oerr)
++	case doc.Registration != nil:
++		line := fmt.Sprintf("RESULT zeo pr open failed registration=%s", doc.Registration.State)
++		if f.asJSON {
++			b, _ := json.MarshalIndent(doc, "", "  ")
++			fmt.Fprintln(out, string(b))
++			fmt.Fprintln(errOut, line)
++		} else {
++			prPrintKnownCheckpoint(out, doc)
++			fmt.Fprintln(out, line)
++		}
++		return prExit(1, oerr)
+ 	case prlint.IsUnavailable(oerr) || errors.As(oerr, new(*prlint.ErrBadRequest)):
+ 		return prUnavailable(errOut, "open", oerr)
+ 	default:
+@@ -241,7 +254,7 @@ func prUnavailable(errOut io.Writer, verb string, err error) error {
+ 	if prlint.IsUnavailable(err) {
+ 		source := "council"
+ 		var unavailable *prlint.ErrUnavailable
+-		if errors.As(err, &unavailable) && (unavailable.Source == "rules" || unavailable.Source == "head" || unavailable.Source == "lookup") {
++		if errors.As(err, &unavailable) && (unavailable.Source == "rules" || unavailable.Source == "head" || unavailable.Source == "lookup" || unavailable.Source == "registration") {
+ 			source = unavailable.Source
+ 		}
+ 		fmt.Fprintf(errOut, "RESULT zeo pr %s failed unavailable=%s\n", verb, source)
+@@ -316,6 +329,8 @@ func prPrintOpen(out, errOut io.Writer, doc prlint.OpenDocument, asJSON, refused
+ 		if len(doc.ExistingCandidates) > 0 {
+ 			line += fmt.Sprintf(" existing_candidates=%d", len(doc.ExistingCandidates))
+ 		}
++	case (doc.Existing || doc.Created) && (doc.Registration == nil || doc.Registration.State != "REGISTERED" || doc.Registration.Receipt == nil):
++		return prExit(1, errors.New("registration receipt missing; PR checkpoint retained, not success"))
+ 	case doc.Existing:
+ 		line = fmt.Sprintf("RESULT zeo pr open ok url=%s number=%d existing=true", doc.URL, doc.Number)
+ 	case doc.Created:
+@@ -328,6 +343,9 @@ func prPrintOpen(out, errOut io.Writer, doc prlint.OpenDocument, asJSON, refused
+ 		fmt.Fprintln(out, string(b))
+ 		fmt.Fprintln(errOut, line)
+ 	} else {
++		if doc.Registration != nil {
++			prPrintKnownCheckpoint(out, doc)
++		}
+ 		if len(doc.Lint.Rules) > 0 {
+ 			_ = prPrintLintRows(out, doc.Lint)
+ 		}
+@@ -352,6 +370,13 @@ func prPrintOpen(out, errOut io.Writer, doc prlint.OpenDocument, asJSON, refused
+ }
+ 
+ func prPrintKnownCheckpoint(out io.Writer, doc prlint.OpenDocument) {
++	if doc.Registration != nil {
++		fmt.Fprintf(out, "  registration: intent=%s state=%s\n", doc.Registration.IntentID, doc.Registration.State)
++		if doc.Registration.Receipt != nil {
++			fmt.Fprintf(out, "  opened receipt: event=%s sha256=%s\n", doc.Registration.Receipt.EventID, doc.Registration.Receipt.ReceiptID)
++		}
++	}
++
+ 	if doc.URL != "" {
+ 		fmt.Fprintf(out, "  known PR: url=%s number=%d\n", doc.URL, doc.Number)
+ 	}
+diff --git a/cmd/zeo/pr_test.go b/cmd/zeo/pr_test.go
+index d5713c92..84c24154 100644
+--- a/cmd/zeo/pr_test.go
++++ b/cmd/zeo/pr_test.go
+@@ -136,9 +136,10 @@ func newRig(t *testing.T) *prRig {
+ 	os.WriteFile(body, []byte("sow: ZEOARCHITECT-SOW-08\n"), 0o644)
+ 	r := &prRig{pre: &prPre{rules: okRules()}, gh: &prGH{}, git: prGit{branch: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", remote: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", hooks: t.TempDir()}, body: body, resolver: prResolver{}}
+ 	r.deps = prDeps{
+-		Prechecker: r.pre,
+-		NewGit:     func(string) prlint.Git { return r.git },
+-		GH:         r.gh,
++		Registration: func() (prlint.Registration, error) { return &prRegistrationFixture{}, nil },
++		Prechecker:   r.pre,
++		NewGit:       func(string) prlint.Git { return r.git },
++		GH:           r.gh,
+ 		Load: func(string, string) (prlint.Env, prlint.Served, error) {
+ 			return prlint.Env{ForkOwner: "matorclawson", Resolver: r.resolver}, servedNames{"rodriveracom/zeoarchitect"}, nil
+ 		},
+@@ -509,3 +510,80 @@ func TestPRHookCheckMsgFailsWhenTheMergeStateCannotBeRead(t *testing.T) {
+ 		t.Fatalf("code = %d, %q", code, errOut)
+ 	}
+ }
++
++// CLI-port fixtures test orchestration/framing only. The private filesystem,
++// actual journal/lock/durability and Open coupling controls are in prlint's
++// registration_test.go; this fixture never installs a production binding.
++type prRegistrationFixture struct {
++	failure error
++	calls   []string
++}
++type prRegistrationSession struct {
++	reg        *prRegistrationFixture
++	checkpoint prlint.RegistrationCheckpoint
++	create     bool
++}
++
++func (r *prRegistrationFixture) Begin(_ context.Context, q prlint.RegistrationRequest, existing bool) (prlint.RegistrationSession, error) {
++	r.calls = append(r.calls, "begin")
++	if q.TitleSHA256 == "" || q.BodySHA256 == "" || q.HeadRepo == "" {
++		return nil, errors.New("missing sealed request")
++	}
++	return &prRegistrationSession{reg: r, create: !existing, checkpoint: prlint.RegistrationCheckpoint{IntentID: "i-" + strings.Repeat("1", 32), State: "UNKNOWN"}}, nil
++}
++func (s *prRegistrationSession) Checkpoint() prlint.RegistrationCheckpoint { return s.checkpoint }
++func (s *prRegistrationSession) CanCreate() bool                           { return s.create }
++func (s *prRegistrationSession) PriorPR() int                              { return 0 }
++func (s *prRegistrationSession) Dispatch(context.Context) error {
++	s.reg.calls = append(s.reg.calls, "dispatch")
++	s.create = false
++	return nil
++}
++func (s *prRegistrationSession) Created(context.Context, int) error {
++	s.reg.calls = append(s.reg.calls, "created")
++	s.checkpoint.State = "CREATED_REGISTRATION_PENDING"
++	return nil
++}
++func (s *prRegistrationSession) Finalize(_ context.Context, _ prlint.PRObservation) (prlint.RegistrationReceipt, error) {
++	s.reg.calls = append(s.reg.calls, "finalize")
++	if s.reg.failure != nil {
++		return prlint.RegistrationReceipt{}, s.reg.failure
++	}
++	receipt := prlint.RegistrationReceipt{EventID: "fixture-opened", IntentID: s.checkpoint.IntentID, ReceiptID: strings.Repeat("2", 64)}
++	s.checkpoint.State = "REGISTERED"
++	s.checkpoint.Receipt = &receipt
++	return receipt, nil
++}
++func (s *prRegistrationSession) Close() error { s.reg.calls = append(s.reg.calls, "close"); return nil }
++func TestPROpenMissingRegistrationIsUnavailableWithoutPost(t *testing.T) {
++	r := newRig(t)
++	r.deps.Registration = prlint.InstalledRegistration
++	args := append(append([]string{"open"}, r.lintArgs()[1:]...), "--json")
++	out, errOut, code := r.run("", args...)
++	var doc prlint.OpenDocument
++	if json.Unmarshal([]byte(out), &doc) != nil || code != 6 || r.gh.created != 0 || doc.Created || doc.Existing || !strings.Contains(errOut, "unavailable=registration") {
++		t.Fatalf("unsafe registration fallback: code%d %s %s", code, out, errOut)
++	}
++}
++func TestPROpenLostRegistrationAckPreservesCreatedCheckpoint(t *testing.T) {
++	r := newRig(t)
++	fixture := &prRegistrationFixture{failure: errors.New("TEST_ONLY_ACK_LOSS")}
++	r.deps.Registration = func() (prlint.Registration, error) { return fixture, nil }
++	args := append(append([]string{"open"}, r.lintArgs()[1:]...), "--json")
++	out, _, code := r.run("", args...)
++	var doc prlint.OpenDocument
++	if json.Unmarshal([]byte(out), &doc) != nil || code != 1 || r.gh.created != 1 || !doc.Created || !doc.CreationUnverified || doc.Number != 11 || doc.URL == "" || doc.Registration == nil || doc.Registration.State != "CREATED_REGISTRATION_PENDING" {
++		t.Fatalf("lost checkpoint: code%d %s", code, out)
++	}
++	if strings.Join(fixture.calls, ",") != "begin,dispatch,created,finalize,close" {
++		t.Fatalf("wrong registration ordering: %v", fixture.calls)
++	}
++}
++func TestPROpenDryRunNeverLoadsRegistration(t *testing.T) {
++	r := newRig(t)
++	r.deps.Registration = func() (prlint.Registration, error) { t.Fatal("dryrun loaded write authority"); return nil, nil }
++	_, _, code := r.run("", append(append([]string{"open"}, r.lintArgs()[1:]...), "--dry-run")...)
++	if code != 0 || r.gh.created != 0 {
++		t.Fatal("dryrun effects")
++	}
++}
+diff --git a/docs/operations/pr-open-ledger.md b/docs/operations/pr-open-ledger.md
+new file mode 100644
+index 00000000..b2b7ac16
+--- /dev/null
++++ b/docs/operations/pr-open-ledger.md
+@@ -0,0 +1,75 @@
++# PR opening and owner-file registration
++
++sow: zeo-rt-pr-SOW-02
++
++This extends the existing `zeo pr open`; it is not another opener, ledger
++service or approval authority. The source is not an installed/adopted release.
++
++A non-dry open must pass the existing Council, SOW, WIP, remote/source and
++prepared-body checks and obtain an adopted registration binding. Missing
++canonical identity, actor mapping or trusted registry returns unavailable;
++no caller seat, evidence root, digest or environment override supplies them.
++The default installed canonical/actor providers are deliberately unadopted.
++Source tests use explicitly synthetic private fixtures, never live owner files.
++
++The owner protocol is Controlling's v1/v2/v3 contract, amended by the issued
++Architect registry. The fixed registry data pin is SHA256
++`6789e20de96b2626b190a54782bfeb4ee7264404351a44e53ea7dcd86d6cdb7e`.
++Its four TAB columns are seat, owner_dir, delegates, registered_at; comment
++preamble/header lines are not data. `owner_dir` is the FINAL ledger directory:
++join filenames directly, without another `pr-ledger` suffix. Registry bytes
++alone do not adopt a loader, canonical encoding, authenticated caller or role.
++Shared Unix UID attribution is detective, not filesystem isolation.
++
++Controlling owner-file contract v4 fixes numeric GitHub repository IDs and
++the exact LF-delimited ZEO-PR-REQ-KEY/1 and ZEO-PR-REQ-DIGEST/1 domains.
++Display names and aliases never enter key or digest bytes. The reader refuses
++noncanonical numeric identities and inconsistent original intent hashes.
++Both owner vectors are included as controls, currently NOT_RUN. Adopting
++repository resolution and authenticated actor providers remains separate.
++Body/title are sealed as digests, never retained in the ledger. The
++actual observed repository/fork IDs, head/base/branch, draft and GitHub author
++must match the original before finalization.
++
++Per intent, O_EXCL `dispatch.<intent_id>.lock` precedes the common O_EXCL
++`events.jsonl.lock`. The common lock protects BOTH files' bounded reads,
++append, fsync and exact-byte readback. Release it before network POST and
++reacquire for later records; keep dispatch ownership across the POST. One
++write, at most4000 bytes including the newline, is followed by file and
++containing-directory fsync and exact readback. Receipt SHA256 includes the
++newline. Identical record bytes are idempotent; different bytes at the same
++key conflict. Partial, malformed, oversized, conflicting or unsafe files
++refuse. The initial implementation leaves partial tails HOLD instead of
++repairing them automatically. Stale or foreign locks stay HOLD. It never
++unlinks another process's lock, writes abandonment or resets a generation.
++
++Only a fresh session that durably writes its dispatching occurrence can call
++CreatePR once. Existing intent/dispatching/created or uncertain outcomes can
++only reconcile the original. An empty GitHub search, timeout, new process or
++lost acknowledgement does not authorize another POST. Existing PRs with no
++matching original intent do not acquire a fabricated opened event. Preserve
++known URL/number and original failure even when verification is unavailable.
++
++Success requires a matching real PR AND the actual durable opened event;
++`registration` in JSON carries the intent, state and exact event-line receipt.
++A real PR with failed registration is CREATED_REGISTRATION_PENDING or UNKNOWN,
++non-success. Recovery reads the original and idempotently finalizes the same
++event. It never closes/deletes a PR as compensation, approves, signs or merges.
++Dry-run performs no reservation, append, create or registration-provider load.
++
++Private-file race, crash/lost-ack, short-write, fsync/readback, tail, identity,
++foreign-author and actual Open/CLI controls require the admitted isolated
++worker. All source formatting, builds, tests/race, mutations and full
++verify/verify-publish are NOT_RUN until real worker receipts exist. No prior
++head's receipt qualifies this descendant. Trusted publication, independent
++Runtime/Council/Controlling review and exact installed adoption remain separate
++from source changes and registry issuance.
++
++Before a real open invokes its first precheck, it seals a bounded private body
++snapshot. Council precheck, local lint/SOW checks, registration and POST all
++consume those bytes; caller-file edits cannot substitute an unlinted body.
++The caller-facing body locator is preserved. Dry-run remains read-only.
++Private controls cover edits during precheck/lookup and independently spawned
++process attempts, crashes and lost acknowledgments at dispatch/created/opened.
++These controls are authored, not executed; admission and cleanup custody are
++required before running them. Abrupt original death leaves its lock in HOLD.
+diff --git a/internal/prlint/observation_test.go b/internal/prlint/observation_test.go
+index 63297c64..d1a6ee91 100644
+--- a/internal/prlint/observation_test.go
++++ b/internal/prlint/observation_test.go
+@@ -48,12 +48,12 @@ func TestObservedPRContextAndBaseAreBound(t *testing.T) {
+ 			o := boundObservation(7)
+ 			tc.change(&o)
+ 			gh := &fakeGH{existing: "https://github.com/rodriveracom/zeoarchitect/pull/7", observation: &o}
+-			doc, err := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, req(t), OpenOptions{})
++			doc, err := testRegisteredOpen(t, context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, req(t), OpenOptions{})
+ 			if doc.URL != gh.existing || doc.Number != 7 || doc.Request == nil || gh.created != 0 || doc.Created {
+ 				t.Fatalf("observed checkpoint lost: doc=%+v err=%v creates=%d", doc, err, gh.created)
+ 			}
+ 			if tc.match {
+-				if err != nil || !doc.Existing {
++				if err != nil || !doc.Existing || doc.Registration == nil || doc.Registration.Receipt == nil {
+ 					t.Fatalf("exact context rejected: doc=%+v err=%v", doc, err)
+ 				}
+ 				return
+@@ -79,7 +79,7 @@ func TestObservedPRContextAndBaseAreBound(t *testing.T) {
+ 			r := req(t)
+ 			r.Base = requested
+ 			gh := &fakeGH{existing: "https://github.com/rodriveracom/zeoarchitect/pull/7"}
+-			doc, err := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, r, OpenOptions{})
++			doc, err := testRegisteredOpen(t, context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, r, OpenOptions{})
+ 			want := requested == "" || requested == "main"
+ 			if (err == nil) != want || doc.Existing != want || gh.created != 0 {
+ 				t.Fatalf("requested base normalized or lost: base=%q doc=%+v err=%v", requested, doc, err)
+@@ -91,12 +91,12 @@ func TestObservedPRContextAndBaseAreBound(t *testing.T) {
+ 			o := boundObservation(9)
+ 			tc.change(&o)
+ 			gh := &fakeGH{observation: &o}
+-			doc, err := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, req(t), OpenOptions{})
++			doc, err := testRegisteredOpen(t, context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, req(t), OpenOptions{})
+ 			if gh.created != 1 || !doc.Created || doc.Number != 9 || doc.URL == "" || doc.Request == nil {
+ 				t.Fatalf("created checkpoint lost: %+v err=%v", doc, err)
+ 			}
+ 			if tc.match {
+-				if err != nil || doc.CreationUnverified {
++				if err != nil || doc.CreationUnverified || doc.Registration == nil || doc.Registration.Receipt == nil {
+ 					t.Fatalf("valid created identity rejected: %v", err)
+ 				}
+ 			} else {
+@@ -114,7 +114,7 @@ func TestAmbiguousExistingCandidatesAlwaysRefuse(t *testing.T) {
+ 	b := PRLocator{URL: "https://github.com/rodriveracom/zeoarchitect/pull/8", Number: 8}
+ 	for _, candidates := range [][]PRLocator{{a, b}, {b, a}} {
+ 		gh := &fakeGH{candidates: candidates}
+-		doc, err := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, req(t), OpenOptions{})
++		doc, err := testRegisteredOpen(t, context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, req(t), OpenOptions{})
+ 		var refused *ErrRefused
+ 		if !errors.As(err, &refused) || gh.created != 0 || doc.Existing || doc.URL != "" || doc.Number != 0 || len(doc.ExistingCandidates) != 2 || doc.ExistingCandidates[0] != candidates[0] || doc.Request == nil {
+ 			t.Fatalf("ambiguous sample selected or lost: doc=%+v err=%v creates=%d", doc, err, gh.created)
+@@ -134,7 +134,7 @@ func TestLibraryRejectsMalformedLookupWithoutCreating(t *testing.T) {
+ 	for i, sample := range samples {
+ 		t.Run(fmt.Sprint(i), func(t *testing.T) {
+ 			gh := &fakeGH{candidates: sample}
+-			doc, err := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, req(t), OpenOptions{})
++			doc, err := testRegisteredOpen(t, context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, req(t), OpenOptions{})
+ 			var unavailable *ErrUnavailable
+ 			if !errors.As(err, &unavailable) || unavailable.Source != "lookup" || strings.Contains(err.Error(), "council") || gh.created != 0 || doc.Existing || doc.Request == nil {
+ 				t.Fatalf("malformed lookup allowed: doc=%+v err=%v creates=%d", doc, err, gh.created)
+@@ -144,13 +144,13 @@ func TestLibraryRejectsMalformedLookupWithoutCreating(t *testing.T) {
+ 	// Host and repository spelling canonicalize case only, not the pull number/path.
+ 	caseURL := strings.Replace(valid.URL, "github.com/rodriveracom/zeoarchitect", "GITHUB.COM/RODRIVERACOM/ZEOARCHITECT", 1)
+ 	gh := &fakeGH{existing: caseURL}
+-	doc, err := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, req(t), OpenOptions{})
++	doc, err := testRegisteredOpen(t, context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, req(t), OpenOptions{})
+ 	if err != nil || !doc.Existing || gh.created != 0 {
+ 		t.Fatalf("canonical repository case refused: %+v %v", doc, err)
+ 	}
+ 	for _, cause := range []error{context.Canceled, context.DeadlineExceeded, errors.New("transport failure")} {
+ 		gh := &fakeGH{err: cause}
+-		doc, err := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, req(t), OpenOptions{})
++		doc, err := testRegisteredOpen(t, context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, req(t), OpenOptions{})
+ 		var u *ErrUnavailable
+ 		if !errors.As(err, &u) || u.Source != "lookup" || !errors.Is(err, cause) || gh.created != 0 || doc.Request == nil {
+ 			t.Fatalf("lookup failure treated as empty: %+v %v", doc, err)
+@@ -263,7 +263,7 @@ func TestGHCLIPreservesOriginalContextOutcome(t *testing.T) {
+ 	}
+ 	for _, cause := range []error{context.Canceled, context.DeadlineExceeded} {
+ 		gh := &fakeGH{headErr: cause}
+-		doc, err := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, req(t), OpenOptions{})
++		doc, err := testRegisteredOpen(t, context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, req(t), OpenOptions{})
+ 		if !errors.Is(err, cause) || !doc.Created || !doc.CreationUnverified || gh.created != 1 {
+ 			t.Fatalf("created context failure lost: doc=%+v err=%v", doc, err)
+ 		}
+diff --git a/internal/prlint/open.go b/internal/prlint/open.go
+index 6e91fb97..851a9cf2 100644
+--- a/internal/prlint/open.go
++++ b/internal/prlint/open.go
+@@ -28,13 +28,20 @@ type PRLocator struct {
+ }
+ 
+ type PRObservation struct {
+-	Number   int
+-	HeadSHA  string
+-	BaseRef  string
+-	HeadRepo string
+-	HeadRef  string
+-	BaseRepo string
+-	State    string
++	Number      int
++	HeadSHA     string
++	BaseRef     string
++	HeadRepo    string
++	HeadRef     string
++	BaseRepo    string
++	RepoID      int64
++	HeadRepoID  int64
++	AuthorID    int64
++	AuthorLogin string
++	Draft       *bool
++	Title       *string
++	Body        *string
++	State       string
+ }
+ 
+ // GHCLI uses only scoped PR reads and the one creation POST.
+@@ -87,7 +94,16 @@ func (g GHCLI) run(ctx context.Context, args ...string) ([]byte, error) {
+ 
+ // OpenPRsForHead returns a bounded ambiguity sample, never a complete inventory.
+ func (g GHCLI) OpenPRsForHead(ctx context.Context, repo, headOwner, branch string) ([]PRLocator, error) {
+-	out, err := g.run(ctx, "api", "-X", "GET", "repos/"+repo+"/pulls?state=open&head="+url.QueryEscape(headOwner+":"+branch)+"&per_page=2")
++	return g.prsForHead(ctx, repo, headOwner, branch, "open")
++}
++
++// Registration recovery may observe closed originals; it never creates them.
++func (g GHCLI) RegistrationPRsForHead(ctx context.Context, repo, headOwner, branch string) ([]PRLocator, error) {
++	return g.prsForHead(ctx, repo, headOwner, branch, "all")
++}
++
++func (g GHCLI) prsForHead(ctx context.Context, repo, headOwner, branch, state string) ([]PRLocator, error) {
++	out, err := g.run(ctx, "api", "-X", "GET", "repos/"+repo+"/pulls?state="+state+"&head="+url.QueryEscape(headOwner+":"+branch)+"&per_page=2")
+ 	if err != nil {
+ 		return nil, &ErrUnavailable{Source: "lookup", Reason: "existing PR lookup failed", Cause: err}
+ 	}
+@@ -134,26 +150,35 @@ func (g GHCLI) ObservePR(ctx context.Context, repo string, number int) (PRObserv
+ 		return PRObservation{}, &ErrUnavailable{Source: "head", Reason: "PR observation failed", Cause: err}
+ 	}
+ 	var pr struct {
+-		Number int    `json:"number"`
+-		State  string `json:"state"`
+-		Head   struct {
++		Number int     `json:"number"`
++		State  string  `json:"state"`
++		Draft  *bool   `json:"draft"`
++		Title  *string `json:"title"`
++		Body   *string `json:"body"`
++		User   struct {
++			ID    int64  `json:"id"`
++			Login string `json:"login"`
++		} `json:"user"`
++		Head struct {
+ 			SHA  string `json:"sha"`
+ 			Ref  string `json:"ref"`
+ 			Repo struct {
+ 				FullName string `json:"full_name"`
++				ID       int64  `json:"id"`
+ 			} `json:"repo"`
+ 		} `json:"head"`
+ 		Base struct {
+ 			Ref  string `json:"ref"`
+ 			Repo struct {
+ 				FullName string `json:"full_name"`
++				ID       int64  `json:"id"`
+ 			} `json:"repo"`
+ 		} `json:"base"`
+ 	}
+ 	if json.Unmarshal(out, &pr) != nil {
+ 		return PRObservation{}, &ErrUnavailable{Source: "head", Reason: "PR observation returned invalid JSON"}
+ 	}
+-	observation := PRObservation{Number: pr.Number, HeadSHA: pr.Head.SHA, BaseRef: pr.Base.Ref, HeadRepo: pr.Head.Repo.FullName, HeadRef: pr.Head.Ref, BaseRepo: pr.Base.Repo.FullName, State: pr.State}
++	observation := PRObservation{Number: pr.Number, HeadSHA: pr.Head.SHA, BaseRef: pr.Base.Ref, HeadRepo: pr.Head.Repo.FullName, HeadRef: pr.Head.Ref, BaseRepo: pr.Base.Repo.FullName, State: pr.State, RepoID: pr.Base.Repo.ID, HeadRepoID: pr.Head.Repo.ID, AuthorID: pr.User.ID, AuthorLogin: pr.User.Login, Draft: pr.Draft, Title: pr.Title, Body: pr.Body}
+ 	if err := validateObservation(observation, number); err != nil {
+ 		return PRObservation{}, err
+ 	}
+@@ -225,14 +250,15 @@ type OpenDocument struct {
+ 	Request            *PRCreate `json:"request,omitempty"`
+ 	Created            bool      `json:"created"`
+ 	CreationUnverified bool      `json:"creation_unverified,omitempty"`
+-	// Existing is true when an open PR for this head was already there: nothing
+-	// was created and the result is a success with that PR's URL.
+-	Existing           bool        `json:"existing"`
+-	DryRun             bool        `json:"dry_run"`
+-	URL                string      `json:"url,omitempty"`
+-	Number             int         `json:"number,omitempty"`
+-	ExistingCandidates []PRLocator `json:"existing_candidates,omitempty"`
+-	Refusals           []string    `json:"refusals"`
++	// Existing is true only after exact PR observation AND durable opened
++	// registration. A locator alone is a retained checkpoint, not success.
++	Existing           bool                    `json:"existing"`
++	DryRun             bool                    `json:"dry_run"`
++	URL                string                  `json:"url,omitempty"`
++	Number             int                     `json:"number,omitempty"`
++	ExistingCandidates []PRLocator             `json:"existing_candidates,omitempty"`
++	Refusals           []string                `json:"refusals"`
++	Registration       *RegistrationCheckpoint `json:"registration,omitempty"`
+ }
+ 
+ // PRCreate is the one request open sends.
+@@ -246,7 +272,9 @@ type PRCreate struct {
+ 
+ // OpenOptions are the flags of `zeo pr open` beyond the request.
+ type OpenOptions struct {
+-	DryRun bool
++	Registration     Registration
++	LoadRegistration func() (Registration, error)
++	DryRun           bool
+ 	// WaiveOneReadyPR names a reason to waive one_ready_pr. The audited
+ 	// waiver's journal is Runtime's table and is not adopted yet, so a waiver is
+ 	// refused rather than honoured unrecorded.
+@@ -274,14 +302,30 @@ func (e *ErrCreationUnverified) Error() string {
+ func (e *ErrCreationUnverified) Unwrap() error { return e.Cause }
+ 
+ // Open lints, then creates the PR only if the lint passes.
+-func Open(ctx context.Context, p Prechecker, g Git, gh GitHub, env Env, req Request, opt OpenOptions) (OpenDocument, error) {
+-	doc := OpenDocument{Schema: OpenSchema, DryRun: opt.DryRun, Refusals: []string{}}
++func Open(ctx context.Context, p Prechecker, g Git, gh GitHub, env Env, req Request, opt OpenOptions) (doc OpenDocument, resultErr error) {
++	doc = OpenDocument{Schema: OpenSchema, DryRun: opt.DryRun, Refusals: []string{}}
+ 	if req.Title == "" || req.BodyFile == "" {
+ 		return doc, errors.New("zeo pr open needs --title and --body-file")
+ 	}
+ 	if _, err := os.Stat(req.BodyFile); err != nil {
+ 		return doc, fmt.Errorf("body file: %w", err)
+ 	}
++	// A real open seals its input BEFORE any external precheck. Every later
++	// lint/SOW/digest/POST read uses this private snapshot, not the mutable
++	// caller file. Dry-run remains read-only and cannot dispatch.
++	callerBody := req.BodyFile
++	if !opt.DryRun {
++		initial, e := registrationRequest(req, "")
++		if e != nil {
++			return doc, e
++		}
++		sealed, cleanup, e := snapshotRegistrationBody(req.BodyFile, initial.BodySHA256)
++		if e != nil {
++			return doc, e
++		}
++		defer cleanup()
++		req.BodyFile = sealed
++	}
+ 	owner := env.ForkOwner
+ 	if req.HeadRepo != "" {
+ 		owner, _, _ = strings.Cut(req.HeadRepo, "/")
+@@ -294,6 +338,8 @@ func Open(ctx context.Context, p Prechecker, g Git, gh GitHub, env Env, req Requ
+ 	if err != nil {
+ 		return doc, err
+ 	}
++	// Preserve the caller-facing locator; it is not used again for execution.
++	lint.BodyFile = callerBody
+ 	doc.Lint = lint
+ 	if opt.WaiveOneReadyPR != "" {
+ 		doc.Refusals = append(doc.Refusals, "the audited waiver is not adopted yet (its journal is Runtime's); nothing is waived and nothing was created")
+@@ -329,6 +375,73 @@ func Open(ctx context.Context, p Prechecker, g Git, gh GitHub, env Env, req Requ
+ 		return doc, &ErrRefused{Reasons: doc.Refusals}
+ 	}
+ 	doc.Request = &PRCreate{Repo: req.Repo, Head: owner + ":" + req.HeadBranch, Base: base, Title: req.Title, Draft: req.Draft}
++	// Registration is loaded lazily, only after normal policy/source checks.
++	// An injected port belongs to trusted orchestration; no CLI root/seat flag
++	// or environment value supplies it. Dry-run never reserves or appends.
++	var session RegistrationSession
++	var bound RegistrationRequest
++	begin := func(existing bool) error {
++		if opt.DryRun {
++			return nil
++		}
++		registration := opt.Registration
++		if registration == nil {
++			load := opt.LoadRegistration
++			if load == nil {
++				load = InstalledRegistration
++			}
++			var e error
++			registration, e = load()
++			if e != nil {
++				return e
++			}
++		}
++		if registration == nil {
++			return registrationError("registration_unadopted")
++		}
++		effective := req
++		if effective.HeadRepo == "" {
++			_, name, _ := strings.Cut(req.Repo, "/")
++			effective.HeadRepo = env.ForkOwner + "/" + name
++		}
++		var e error
++		bound, e = registrationRequest(effective, lint.HeadSHA)
++		if e != nil {
++			return e
++		}
++		session, e = registration.Begin(ctx, bound, existing)
++		if e != nil {
++			return e
++		}
++		if session == nil {
++			return registrationError("registration_session_unavailable")
++		}
++		checkpoint := session.Checkpoint()
++		doc.Registration = &checkpoint
++		return nil
++	}
++	defer func() {
++		if session != nil {
++			checkpoint := session.Checkpoint()
++			doc.Registration = &checkpoint
++			if e := session.Close(); e != nil && resultErr == nil {
++				doc.Registration.State = "HOLD"
++				resultErr = e
++			}
++		}
++	}()
++	finish := func(observed PRObservation) error {
++		receipt, e := session.Finalize(ctx, observed)
++		checkpoint := session.Checkpoint()
++		doc.Registration = &checkpoint
++		if e != nil {
++			return e
++		}
++		if receipt.IntentID == "" || receipt.EventID == "" || !registrationHex(receipt.ReceiptID, 32) || receipt.IntentID != checkpoint.IntentID || checkpoint.State != "REGISTERED" || checkpoint.Receipt == nil || *checkpoint.Receipt != receipt {
++			return registrationError("registration_receipt_invalid")
++		}
++		return nil
++	}
+ 	// Existing-PR recovery never exempts the request from the required checks.
+ 	candidates, lookupErr := gh.OpenPRsForHead(ctx, req.Repo, owner, req.HeadBranch)
+ 	known, validationErr := validateLocators(req.Repo, candidates)
+@@ -360,6 +473,15 @@ func Open(ctx context.Context, p Prechecker, g Git, gh GitHub, env Env, req Requ
+ 			doc.Refusals = append(doc.Refusals, "existing PR head, base or identity/state does not match the linted request")
+ 			return doc, &ErrRefused{Reasons: doc.Refusals}
+ 		}
++		if opt.DryRun {
++			return doc, nil
++		}
++		if err = begin(true); err != nil {
++			return doc, err
++		}
++		if err = finish(observed); err != nil {
++			return doc, err
++		}
+ 		doc.Existing = true
+ 		return doc, nil
+ 	}
+@@ -379,13 +501,92 @@ func Open(ctx context.Context, p Prechecker, g Git, gh GitHub, env Env, req Requ
+ 		doc.Refusals = append(doc.Refusals, "head changed after lint; nothing was created")
+ 		return doc, &ErrRefused{Reasons: doc.Refusals}
+ 	}
+-	url, number, err := gh.CreatePR(ctx, req.Repo, doc.Request.Head, base, req.Title, req.BodyFile, req.Draft)
++	if err = begin(false); err != nil {
++		return doc, err
++	}
++	if !session.CanCreate() {
++		number := session.PriorPR()
++		if number <= 0 {
++			recovery, ok := gh.(interface {
++				RegistrationPRsForHead(context.Context, string, string, string) ([]PRLocator, error)
++			})
++			if !ok {
++				return doc, registrationError("registration_original_hold")
++			}
++			rows, e := recovery.RegistrationPRsForHead(ctx, req.Repo, owner, req.HeadBranch)
++			locators, ve := validateLocators(req.Repo, rows)
++			if e != nil || ve != nil || len(locators) != 1 {
++				doc.ExistingCandidates = locators
++				return doc, registrationError("registration_original_hold")
++			}
++			doc.URL, doc.Number = locators[0].URL, locators[0].Number
++			number = doc.Number
++		} else {
++			doc.Number = number
++			doc.URL = fmt.Sprintf("https://github.com/%s/pull/%d", req.Repo, number)
++		}
++		observed, e := gh.ObservePR(ctx, req.Repo, number)
++		if e != nil {
++			return doc, &ErrUnavailable{Source: "head", Reason: "original PR cannot be observed", Cause: e}
++		}
++		if validateObservation(observed, number) != nil || !observationMatches(observed, req, env, base, lint.HeadSHA) {
++			return doc, registrationError("registration_actual_pr_mismatch")
++		}
++		if e = finish(observed); e != nil {
++			return doc, e
++		}
++		doc.Existing = true
++		return doc, nil
++	}
++	if err = session.Dispatch(ctx); err != nil {
++		return doc, err
++	}
++	// A changed body/context/head after durable dispatch yields UNKNOWN, never
++	// a reset or a second POST. Do not create from changed prepared bytes.
++	effective := req
++	effective.HeadRepo = bound.HeadRepo
++	current, e := registrationRequest(effective, lint.HeadSHA)
++	if e != nil || current != bound {
++		return doc, registrationError("registration_payload_changed")
++	}
++	local, err = g.BranchSHA(ctx, req.HeadBranch)
++	if err != nil {
++		return doc, err
++	}
++	remote, err = g.RemoteBranchSHA(ctx, "origin", req.HeadBranch)
++	if err != nil {
++		return doc, err
++	}
++	if ctx.Err() != nil {
++		return doc, ctx.Err()
++	}
++	if local != lint.HeadSHA || remote != lint.HeadSHA {
++		return doc, registrationError("registration_source_changed")
++	}
++	bodyPath, cleanup, e := snapshotRegistrationBody(req.BodyFile, bound.BodySHA256)
++	if e != nil {
++		return doc, e
++	}
++	defer cleanup()
++	if ctx.Err() != nil {
++		return doc, ctx.Err()
++	}
++	url, number, err := gh.CreatePR(ctx, req.Repo, doc.Request.Head, base, req.Title, bodyPath, req.Draft)
+ 	doc.URL, doc.Number = url, number
+ 	if err != nil {
+ 		doc.CreationUnverified = true
+ 		return doc, &ErrCreationUnverified{URL: url, Number: number, Reason: "POST outcome could not be verified", Cause: err}
+ 	}
++	if _, e := validateLocators(req.Repo, []PRLocator{{URL: url, Number: number}}); e != nil {
++		doc.URL = ""
++		doc.CreationUnverified = true
++		return doc, &ErrCreationUnverified{Number: number, Reason: "POST returned an invalid locator", Cause: e}
++	}
+ 	doc.Created, doc.URL, doc.Number = true, url, number
++	if err = session.Created(ctx, number); err != nil {
++		doc.CreationUnverified = true
++		return doc, &ErrCreationUnverified{URL: url, Number: number, Reason: "PR exists; durable registration pending", Cause: err}
++	}
+ 	observed, readErr := gh.ObservePR(ctx, req.Repo, number)
+ 	if readErr == nil {
+ 		readErr = validateObservation(observed, number)
+@@ -394,5 +595,9 @@ func Open(ctx context.Context, p Prechecker, g Git, gh GitHub, env Env, req Requ
+ 		doc.CreationUnverified = true
+ 		return doc, &ErrCreationUnverified{URL: url, Number: number, Reason: "created PR head/base/identity could not be verified against the linted request", Cause: readErr}
+ 	}
++	if err = finish(observed); err != nil {
++		doc.CreationUnverified = true
++		return doc, &ErrCreationUnverified{URL: url, Number: number, Reason: "PR exists; durable registration pending", Cause: err}
++	}
+ 	return doc, nil
+ }
+diff --git a/internal/prlint/prlint_test.go b/internal/prlint/prlint_test.go
+index 8ff65f49..d315bea9 100644
+--- a/internal/prlint/prlint_test.go
++++ b/internal/prlint/prlint_test.go
+@@ -203,6 +203,9 @@ func TestParseRemote(t *testing.T) {
+ }
+ 
+ type fakeGH struct {
++	regTitle    string
++	regBody     string
++	regDraft    bool
+ 	existing    string
+ 	created     int
+ 	args        []string
+@@ -221,6 +224,14 @@ func (f *fakeGH) ObservePR(_ context.Context, repo string, number int) (PRObserv
+ 	}
+ 	_, name, _ := strings.Cut(repo, "/")
+ 	o := PRObservation{Number: number, HeadSHA: strings.Repeat("a", 40), BaseRef: "main", HeadRepo: "matorclawson/" + name, HeadRef: "zeoarchitect/x", BaseRepo: repo, State: "open"}
++	title, body, draft := f.regTitle, f.regBody, f.regDraft
++	o.RepoID = 10
++	o.HeadRepoID = 20
++	o.AuthorID = 42
++	o.AuthorLogin = "fixture-author"
++	o.Title = &title
++	o.Body = &body
++	o.Draft = &draft
+ 	if f.headSHA != nil {
+ 		o.HeadSHA = *f.headSHA
+ 	}
+@@ -248,7 +259,7 @@ func (f *fakeGH) CreatePR(_ context.Context, repo, head, base, title, body strin
+ 
+ func TestOpenCreatesOnlyAfterAPassingLint(t *testing.T) {
+ 	gh := &fakeGH{}
+-	doc, err := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, req(t), OpenOptions{})
++	doc, err := testRegisteredOpen(t, context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, req(t), OpenOptions{})
+ 	if err != nil || !doc.Created || doc.URL != "https://github.com/rodriveracom/zeoarchitect/pull/9" || gh.created != 1 {
+ 		t.Fatalf("doc = %+v, %v, created %d", doc, err, gh.created)
+ 	}
+@@ -260,7 +271,7 @@ func TestOpenCreatesOnlyAfterAPassingLint(t *testing.T) {
+ func TestOpenCreatesNothingOnARefusal(t *testing.T) {
+ 	for _, id := range []string{"prefix", "body_sow", "one_ready_pr", "not_fork"} {
+ 		gh := &fakeGH{}
+-		doc, err := Open(context.Background(), &fakePre{rules: with(allOK(), id, Refuse, "no")}, goodGit(), gh, env, req(t), OpenOptions{})
++		doc, err := testRegisteredOpen(t, context.Background(), &fakePre{rules: with(allOK(), id, Refuse, "no")}, goodGit(), gh, env, req(t), OpenOptions{})
+ 		var ref *ErrRefused
+ 		if !errors.As(err, &ref) || gh.created != 0 || doc.Created {
+ 			t.Fatalf("%s: err = %v, created = %d", id, err, gh.created)
+@@ -269,7 +280,7 @@ func TestOpenCreatesNothingOnARefusal(t *testing.T) {
+ 	gh := &fakeGH{}
+ 	g := goodGit()
+ 	g.urls["origin"] = "git@github.com:rodriveracom/zeoarchitect.git" // the local rule
+-	if _, err := Open(context.Background(), &fakePre{rules: allOK()}, g, gh, env, req(t), OpenOptions{}); err == nil || gh.created != 0 {
++	if _, err := testRegisteredOpen(t, context.Background(), &fakePre{rules: allOK()}, g, gh, env, req(t), OpenOptions{}); err == nil || gh.created != 0 {
+ 		t.Fatalf("a failed local rule still created a PR: %v", err)
+ 	}
+ }
+@@ -279,7 +290,7 @@ func TestOpenIsIdempotent(t *testing.T) {
+ 	for _, rules := range [][]Rule{allOK()} {
+ 		gh := &fakeGH{existing: "https://github.com/rodriveracom/zeoarchitect/pull/7"}
+ 		p := &fakePre{rules: rules}
+-		doc, err := Open(context.Background(), p, goodGit(), gh, env, req(t), OpenOptions{})
++		doc, err := testRegisteredOpen(t, context.Background(), p, goodGit(), gh, env, req(t), OpenOptions{})
+ 		if err != nil || gh.created != 0 || !doc.Existing || doc.URL != gh.existing || doc.Number != 7 || doc.Created {
+ 			t.Fatalf("doc = %+v, err = %v, created = %d", doc, err, gh.created)
+ 		}
+@@ -294,7 +305,7 @@ func TestOpenRefusesAnUnpushedOrMovedBranch(t *testing.T) {
+ 		g := goodGit()
+ 		g.remote["zeoarchitect/x"] = remote
+ 		gh := &fakeGH{}
+-		_, err := Open(context.Background(), &fakePre{rules: allOK()}, g, gh, env, req(t), OpenOptions{})
++		_, err := testRegisteredOpen(t, context.Background(), &fakePre{rules: allOK()}, g, gh, env, req(t), OpenOptions{})
+ 		var ref *ErrRefused
+ 		if !errors.As(err, &ref) || gh.created != 0 || !strings.Contains(err.Error(), "push first") {
+ 			t.Fatalf("%s: err = %v, created = %d", name, err, gh.created)
+@@ -304,7 +315,7 @@ func TestOpenRefusesAnUnpushedOrMovedBranch(t *testing.T) {
+ 
+ func TestOpenDryRunCreatesNothingAndShowsTheRequest(t *testing.T) {
+ 	gh := &fakeGH{}
+-	doc, err := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, req(t), OpenOptions{DryRun: true})
++	doc, err := testRegisteredOpen(t, context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, req(t), OpenOptions{DryRun: true})
+ 	if err != nil || doc.Created || gh.created != 0 || doc.Request == nil || doc.Request.Head != "matorclawson:zeoarchitect/x" || !doc.DryRun {
+ 		t.Fatalf("doc = %+v, %v", doc, err)
+ 	}
+@@ -312,7 +323,7 @@ func TestOpenDryRunCreatesNothingAndShowsTheRequest(t *testing.T) {
+ 
+ func TestOpenRefusesAWaiverItCannotJournal(t *testing.T) {
+ 	gh := &fakeGH{}
+-	_, err := Open(context.Background(), &fakePre{rules: with(allOK(), "one_ready_pr", Refuse, "another PR")}, goodGit(), gh, env, req(t), OpenOptions{WaiveOneReadyPR: "urgent"})
++	_, err := testRegisteredOpen(t, context.Background(), &fakePre{rules: with(allOK(), "one_ready_pr", Refuse, "another PR")}, goodGit(), gh, env, req(t), OpenOptions{WaiveOneReadyPR: "urgent"})
+ 	var ref *ErrRefused
+ 	if !errors.As(err, &ref) || gh.created != 0 || !strings.Contains(err.Error(), "not adopted") {
+ 		t.Fatalf("err = %v, created = %d", err, gh.created)
+@@ -322,18 +333,18 @@ func TestOpenRefusesAWaiverItCannotJournal(t *testing.T) {
+ func TestOpenNeedsTitleAndBody(t *testing.T) {
+ 	r := req(t)
+ 	r.Title = ""
+-	if _, err := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), &fakeGH{}, env, r, OpenOptions{}); err == nil {
++	if _, err := testRegisteredOpen(t, context.Background(), &fakePre{rules: allOK()}, goodGit(), &fakeGH{}, env, r, OpenOptions{}); err == nil {
+ 		t.Fatal("an empty title was accepted")
+ 	}
+ 	r = req(t)
+ 	r.BodyFile = filepath.Join(t.TempDir(), "absent.md")
+-	if _, err := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), &fakeGH{}, env, r, OpenOptions{}); err == nil {
++	if _, err := testRegisteredOpen(t, context.Background(), &fakePre{rules: allOK()}, goodGit(), &fakeGH{}, env, r, OpenOptions{}); err == nil {
+ 		t.Fatal("a missing body file was accepted")
+ 	}
+ }
+ 
+ func TestOpenPassesTheDraftFlag(t *testing.T) {
+-	doc, err := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), &fakeGH{}, env, func() Request { r := req(t); r.Draft = true; return r }(), OpenOptions{DryRun: true})
++	doc, err := testRegisteredOpen(t, context.Background(), &fakePre{rules: allOK()}, goodGit(), &fakeGH{}, env, func() Request { r := req(t); r.Draft = true; return r }(), OpenOptions{DryRun: true})
+ 	if err != nil || !doc.Request.Draft {
+ 		t.Fatalf("doc = %+v, %v", doc, err)
+ 	}
+@@ -533,11 +544,11 @@ func TestAWrongRepositoryAnswerCannotReachOpen(t *testing.T) {
+ 		}}
+ 	}
+ 	gh := &fakeGH{}
+-	_, err := Open(context.Background(), good("rodriveracom/other"), goodGit(), gh, env, req(t), OpenOptions{})
++	_, err := testRegisteredOpen(t, context.Background(), good("rodriveracom/other"), goodGit(), gh, env, req(t), OpenOptions{})
+ 	if !IsUnavailable(err) || gh.created != 0 {
+ 		t.Fatalf("err = %v, created = %d", err, gh.created)
+ 	}
+-	if _, err := Open(context.Background(), good("rodriveracom/zeoarchitect"), goodGit(), &fakeGH{}, env, req(t), OpenOptions{DryRun: true}); err != nil {
++	if _, err := testRegisteredOpen(t, context.Background(), good("rodriveracom/zeoarchitect"), goodGit(), &fakeGH{}, env, req(t), OpenOptions{DryRun: true}); err != nil {
+ 		t.Fatalf("the right repository: %v", err)
+ 	}
+ }
+diff --git a/internal/prlint/readback_test.go b/internal/prlint/readback_test.go
+index d4df8665..df3dde62 100644
+--- a/internal/prlint/readback_test.go
++++ b/internal/prlint/readback_test.go
+@@ -26,7 +26,7 @@ func TestRequestedHeadMismatchIsNotReportedAsMovement(t *testing.T) {
+ 	r := req(t)
+ 	r.HeadSHA = "requested-other-head"
+ 	gh := &fakeGH{}
+-	_, err := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, r, OpenOptions{})
++	_, err := testRegisteredOpen(t, context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, r, OpenOptions{})
+ 	var refusal *ErrRefused
+ 	if !errors.As(err, &refusal) || !strings.Contains(err.Error(), "requested/linted") || strings.Contains(err.Error(), "head changed") || gh.created != 0 {
+ 		t.Fatalf("err=%v creates=%d", err, gh.created)
+@@ -36,14 +36,14 @@ func TestRequestedHeadMismatchIsNotReportedAsMovement(t *testing.T) {
+ func TestCreatedHeadObservationPreservesOriginalEffect(t *testing.T) {
+ 	for _, observed := range []string{"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", ""} {
+ 		gh := &fakeGH{headSHA: &observed}
+-		doc, err := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, req(t), OpenOptions{})
++		doc, err := testRegisteredOpen(t, context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, req(t), OpenOptions{})
+ 		var unknown *ErrCreationUnverified
+ 		if !errors.As(err, &unknown) || !doc.Created || !doc.CreationUnverified || doc.URL == "" || doc.Number != 9 || gh.created != 1 || doc.Request == nil {
+ 			t.Fatalf("doc=%+v err=%v creates=%d", doc, err, gh.created)
+ 		}
+ 	}
+ 	gh := &fakeGH{headErr: errors.New("read unavailable")}
+-	doc, err := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, req(t), OpenOptions{})
++	doc, err := testRegisteredOpen(t, context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, req(t), OpenOptions{})
+ 	var unknown *ErrCreationUnverified
+ 	if !errors.As(err, &unknown) || !doc.Created || !doc.CreationUnverified || gh.created != 1 {
+ 		t.Fatalf("doc=%+v err=%v", doc, err)
+@@ -52,7 +52,7 @@ func TestCreatedHeadObservationPreservesOriginalEffect(t *testing.T) {
+ 
+ func TestUnknownPostRetainsRequestAndNeverRetries(t *testing.T) {
+ 	gh := &fakeGH{createErr: errors.New("POST response lost")}
+-	doc, err := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, req(t), OpenOptions{})
++	doc, err := testRegisteredOpen(t, context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, req(t), OpenOptions{})
+ 	var unknown *ErrCreationUnverified
+ 	if !errors.As(err, &unknown) || !doc.CreationUnverified || doc.Created || doc.Request == nil || doc.URL == "" || doc.Number != 9 || gh.created != 1 {
+ 		t.Fatalf("doc=%+v err=%v creates=%d", doc, err, gh.created)
+@@ -75,7 +75,7 @@ func TestExistingHeadMustMatchWithoutAnotherPost(t *testing.T) {
+ 		t.Run(tc.name, func(t *testing.T) {
+ 			r := req(t)
+ 			gh := &fakeGH{existing: "https://github.com/rodriveracom/zeoarchitect/pull/7", headSHA: &tc.head, headErr: tc.err}
+-			doc, err := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, r, OpenOptions{})
++			doc, err := testRegisteredOpen(t, context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, r, OpenOptions{})
+ 			if gh.created != 0 || doc.Created || doc.CreationUnverified || doc.URL != gh.existing || doc.Number != 7 || doc.Request == nil {
+ 				t.Fatalf("lost known existing checkpoint: doc=%+v err=%v creates=%d", doc, err, gh.created)
+ 			}
+@@ -83,7 +83,7 @@ func TestExistingHeadMustMatchWithoutAnotherPost(t *testing.T) {
+ 				t.Fatalf("request identity changed: %+v", doc.Request)
+ 			}
+ 			if tc.name == "match" {
+-				if err != nil || !doc.Existing {
++				if err != nil || !doc.Existing || doc.Registration == nil || doc.Registration.Receipt == nil {
+ 					t.Fatalf("verified recovery failed: doc=%+v err=%v", doc, err)
+ 				}
+ 			} else if doc.Existing || err == nil {
+diff --git a/internal/prlint/readiness_test.go b/internal/prlint/readiness_test.go
+index 94b5e54f..494c3c36 100644
+--- a/internal/prlint/readiness_test.go
++++ b/internal/prlint/readiness_test.go
+@@ -107,7 +107,7 @@ func TestHeadMovementBetweenLintAndCreateRefuses(t *testing.T) {
+ 				g.remote["zeoarchitect/x"] = "moved"
+ 			}
+ 		}}
+-		_, err := Open(context.Background(), &fakePre{rules: allOK()}, g, gh, env, req(t), OpenOptions{})
++		_, err := testRegisteredOpen(t, context.Background(), &fakePre{rules: allOK()}, g, gh, env, req(t), OpenOptions{})
+ 		var refused *ErrRefused
+ 		if !errors.As(err, &refused) || gh.created != 0 {
+ 			t.Fatalf("%s moved: err=%v creates=%d", side, err, gh.created)
+diff --git a/internal/prlint/registration.go b/internal/prlint/registration.go
+new file mode 100644
+index 00000000..8258c114
+--- /dev/null
++++ b/internal/prlint/registration.go
+@@ -0,0 +1,852 @@
++package prlint
++
++// Owner-file registration is a dependency of the existing opener, not another
++// opener or an event service. Installed authority is deliberately unavailable
++// until the owner canonical identity and actual actor binding are adopted.
++import (
++	"bytes"
++	"context"
++	"crypto/sha256"
++	"encoding/hex"
++	"encoding/json"
++	"io"
++	"os"
++	"path/filepath"
++	"strconv"
++	"strings"
++	"time"
++	"unicode/utf8"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/authorityjson"
++	"golang.org/x/sys/unix"
++)
++
++const registrationLineLimit = 4000
++const registrationFileLimit = 16 << 20
++const registrationBodyLimit = 1 << 20
++const installedOwnersPath = "/Volumes/ZeoWork/zeo-evidence/architect/inventory/owners-v1-20261024.tsv"
++const installedOwnersDigest = "6789e20de96b2626b190a54782bfeb4ee7264404351a44e53ea7dcd86d6cdb7e"
++
++// Registration is supplied by trusted orchestration, never a CLI seat/path or
++// an environment-selected evidence root. Tests inject ports without installing
++// a caller, registry, canonical identity or actor on a real host.
++type Registration interface {
++	Begin(context.Context, RegistrationRequest, bool) (RegistrationSession, error)
++}
++
++type RegistrationSession interface {
++	Checkpoint() RegistrationCheckpoint
++	CanCreate() bool
++	PriorPR() int
++	Dispatch(context.Context) error
++	Created(context.Context, int) error
++	Finalize(context.Context, PRObservation) (RegistrationReceipt, error)
++	Close() error
++}
++
++type RegistrationRequest struct {
++	Repo        string
++	HeadRepo    string
++	Branch      string
++	HeadSHA     string
++	Base        string
++	Draft       bool
++	TitleSHA256 string
++	BodySHA256  string
++}
++
++type RegistrationReceipt struct {
++	EventID   string `json:"event_id"`
++	IntentID  string `json:"intent_id"`
++	ReceiptID string `json:"receipt_id"`
++}
++
++type RegistrationCheckpoint struct {
++	IntentID string               `json:"intent_id,omitempty"`
++	State    string               `json:"state"`
++	Receipt  *RegistrationReceipt `json:"receipt,omitempty"`
++}
++
++// No user input or self-declared digest can select these providers. Source
++// adoption and independent receiving must bind the real canonical schema and
++// actor first. nil is a constructional refusal, not a discovery fallback.
++var installedRegistrationIdentity func(RegistrationRequest) (registrationIdentity, error)
++var installedRegistrationActor func() (registrationActor, error)
++
++func InstalledRegistration() (Registration, error) {
++	if installedRegistrationIdentity == nil || installedRegistrationActor == nil {
++		return nil, registrationError("registration_unadopted")
++	}
++	actor, err := installedRegistrationActor()
++	if err != nil {
++		return nil, registrationError("registration_actor_unavailable")
++	}
++	b, err := readRegistrationPath(installedOwnersPath, registrationFileLimit)
++	if err != nil || registrationDigest(b) != installedOwnersDigest {
++		return nil, registrationError("registration_registry_unavailable")
++	}
++	owners, err := parseRegistrationOwners(b)
++	if err != nil {
++		return nil, err
++	}
++	return &ownerFileRegistration{owners: owners, actor: actor, identity: installedRegistrationIdentity, now: time.Now}, nil
++}
++
++type registrationActor struct {
++	owner       string
++	writer      string
++	githubID    int64
++	githubLogin string
++}
++
++type registrationIdentity struct {
++	intent     string
++	digest     string
++	repoID     int64
++	headRepoID int64
++	// These are the adopted typed wire values. The adapter does not guess a
++	// numeric/name encoding or normalize aliases to create a new logical key.
++	repo     json.RawMessage
++	headRepo json.RawMessage
++}
++
++type registrationOwner struct {
++	dir       string
++	delegates map[string]bool
++}
++type ownerFileRegistration struct {
++	owners   map[string]registrationOwner
++	actor    registrationActor
++	identity func(RegistrationRequest) (registrationIdentity, error)
++	now      func() time.Time
++	// Private file-operation boundary for real adapter fault controls. Installed
++	// construction never accepts these operations from evidence or user input.
++	write func(*os.File, []byte) (int, error)
++	sync  func(*os.File) error
++}
++
++func registrationError(code string) error {
++	return &ErrUnavailable{Source: "registration", Reason: code}
++}
++func registrationDigest(b []byte) string { h := sha256.Sum256(b); return hex.EncodeToString(h[:]) }
++func registrationHex(s string, n int) bool {
++	b, err := hex.DecodeString(s)
++	return err == nil && len(b) == n && hex.EncodeToString(b) == s
++}
++
++// canonicalRegistrationIdentity implements Controlling owner-file contract v4.
++// Numeric IDs must come from adopted repository resolution, never display names.
++// This pure encoding does not adopt a resolver, actor or installed writer.
++func canonicalRegistrationIdentity(q RegistrationRequest, repoID, headRepoID int64) (registrationIdentity, error) {
++	var zero registrationIdentity
++	branchOK := func(v string) bool {
++		return v != "" && utf8.ValidString(v) && !strings.ContainsAny(v, "\r\n\x00") && !strings.HasSuffix(v, " ") && !strings.HasPrefix(v, "refs/heads/")
++	}
++	if repoID <= 0 || headRepoID <= 0 || !branchOK(q.Branch) || !branchOK(q.Base) || !registrationHex(q.HeadSHA, 20) || !registrationHex(q.TitleSHA256, 32) || !registrationHex(q.BodySHA256, 32) {
++		return zero, registrationError("registration_identity_invalid")
++	}
++	repo := strconv.FormatInt(repoID, 10)
++	head := strconv.FormatInt(headRepoID, 10)
++	key := "ZEO-PR-REQ-KEY/1\nbase_repo_id=" + repo + "\nhead_repo_id=" + head + "\nhead_branch=" + q.Branch + "\n"
++	payload := "ZEO-PR-REQ-DIGEST/1\nbase_repo_id=" + repo + "\nbase=" + q.Base + "\nhead_repo_id=" + head + "\nhead_branch=" + q.Branch + "\nhead_sha=" + q.HeadSHA + "\ndraft=" + strconv.FormatBool(q.Draft) + "\ntitle_sha256=" + q.TitleSHA256 + "\nbody_sha256=" + q.BodySHA256 + "\n"
++	return registrationIdentity{intent: "i-" + registrationDigest([]byte(key))[:32], digest: registrationDigest([]byte(payload)), repoID: repoID, headRepoID: headRepoID, repo: json.RawMessage(repo), headRepo: json.RawMessage(head)}, nil
++}
++func registrationNumericID(raw json.RawMessage) (int64, error) {
++	n, err := strconv.ParseInt(string(raw), 10, 64)
++	if err != nil || n <= 0 || strconv.FormatInt(n, 10) != string(raw) {
++		return 0, registrationError("registration_conflict")
++	}
++	return n, nil
++}
++
++func registrationName(s string) bool {
++	if s == "" || len(s) > 128 {
++		return false
++	}
++	for _, c := range s {
++		if !(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '-' || c == '_' || c == '.') {
++			return false
++		}
++	}
++	return true
++}
++
++func parseRegistrationOwners(b []byte) (map[string]registrationOwner, error) {
++	if len(b) == 0 || len(b) > registrationFileLimit || b[len(b)-1] != '\n' {
++		return nil, registrationError("registration_registry_invalid")
++	}
++	out := map[string]registrationOwner{}
++	for _, line := range strings.Split(string(b), "\n") {
++		if line == "" || strings.HasPrefix(line, "#") {
++			continue
++		}
++		f := strings.Split(line, "\t")
++		if len(f) != 4 || !registrationName(f[0]) || !filepath.IsAbs(f[1]) || filepath.Clean(f[1]) != f[1] || filepath.Base(f[1]) != "pr-ledger" {
++			return nil, registrationError("registration_registry_invalid")
++		}
++		if _, exists := out[f[0]]; exists {
++			return nil, registrationError("registration_registry_conflict")
++		}
++		stamp, err := time.Parse(time.RFC3339, f[3])
++		if err != nil || !strings.HasSuffix(f[3], "Z") || stamp.IsZero() {
++			return nil, registrationError("registration_registry_invalid")
++		}
++		delegates := map[string]bool{}
++		if f[2] != "" {
++			for _, d := range strings.Split(f[2], ",") {
++				if !registrationName(d) || delegates[d] {
++					return nil, registrationError("registration_registry_invalid")
++				}
++				delegates[d] = true
++			}
++		}
++		out[f[0]] = registrationOwner{dir: f[1], delegates: delegates}
++	}
++	if len(out) == 0 {
++		return nil, registrationError("registration_registry_invalid")
++	}
++	return out, nil
++}
++
++// Open the registered path component-by-component. No pathname-selected
++// symlink, hardlinked journal or credential discovery is part of this route.
++// Newly created components are only under the already selected adopted path.
++func openRegistrationDir(path string, create bool) (*os.File, error) {
++	if !filepath.IsAbs(path) || filepath.Clean(path) != path {
++		return nil, registrationError("registration_path_invalid")
++	}
++	fd, err := unix.Open("/", unix.O_RDONLY|unix.O_DIRECTORY|unix.O_NOFOLLOW|unix.O_CLOEXEC, 0)
++	if err != nil {
++		return nil, registrationError("registration_directory_unavailable")
++	}
++	for _, part := range strings.Split(strings.TrimPrefix(path, "/"), "/") {
++		next, e := unix.Openat(fd, part, unix.O_RDONLY|unix.O_DIRECTORY|unix.O_NOFOLLOW|unix.O_CLOEXEC, 0)
++		if e == unix.ENOENT && create {
++			if e = unix.Mkdirat(fd, part, 0o700); e == nil {
++				if e = unix.Fsync(fd); e != nil {
++					unix.Close(fd)
++					return nil, registrationError("registration_directory_durability")
++				}
++			}
++			if e == nil || e == unix.EEXIST {
++				next, e = unix.Openat(fd, part, unix.O_RDONLY|unix.O_DIRECTORY|unix.O_NOFOLLOW|unix.O_CLOEXEC, 0)
++			}
++		}
++		unix.Close(fd)
++		if e != nil {
++			return nil, registrationError("registration_directory_unavailable")
++		}
++		fd = next
++	}
++	return os.NewFile(uintptr(fd), path), nil
++}
++func registrationOpenAt(dir *os.File, name string, flags int) (*os.File, error) {
++	fd, err := unix.Openat(int(dir.Fd()), name, flags|unix.O_NOFOLLOW|unix.O_CLOEXEC|unix.O_NONBLOCK, 0o600)
++	if err != nil {
++		return nil, err
++	}
++	f := os.NewFile(uintptr(fd), name)
++	var st unix.Stat_t
++	if unix.Fstat(fd, &st) != nil || st.Mode&unix.S_IFMT != unix.S_IFREG || st.Nlink != 1 || uint32(st.Mode)&0o022 != 0 || st.Uid != uint32(os.Getuid()) {
++		f.Close()
++		return nil, registrationError("registration_file_custody")
++	}
++	return f, nil
++}
++func readRegistrationPath(path string, limit int64) ([]byte, error) {
++	d, err := openRegistrationDir(filepath.Dir(path), false)
++	if err != nil {
++		return nil, err
++	}
++	defer d.Close()
++	f, err := registrationOpenAt(d, filepath.Base(path), unix.O_RDONLY)
++	if err != nil {
++		return nil, err
++	}
++	defer f.Close()
++	return registrationRead(f, limit)
++}
++func registrationRead(f *os.File, limit int64) ([]byte, error) {
++	before, err := f.Stat()
++	if err != nil || !before.Mode().IsRegular() || before.Size() > limit {
++		return nil, registrationError("registration_file_bound")
++	}
++	if _, err = f.Seek(0, io.SeekStart); err != nil {
++		return nil, registrationError("registration_read_unavailable")
++	}
++	b, err := io.ReadAll(io.LimitReader(f, limit+1))
++	after, e := f.Stat()
++	if err != nil || e != nil || int64(len(b)) > limit || int64(len(b)) != before.Size() || before.Size() != after.Size() || !before.ModTime().Equal(after.ModTime()) || !os.SameFile(before, after) {
++		return nil, registrationError("registration_read_unavailable")
++	}
++	return b, nil
++}
++
++type registrationLock struct {
++	dir  *os.File
++	file *os.File
++	name string
++	st   unix.Stat_t
++}
++
++func takeRegistrationLock(dir *os.File, name string) (*registrationLock, error) {
++	f, err := registrationOpenAt(dir, name, unix.O_WRONLY|unix.O_CREAT|unix.O_EXCL)
++	if err != nil {
++		return nil, registrationError("registration_lock_hold")
++	}
++	lock := &registrationLock{dir: dir, file: f, name: name}
++	if unix.Fstat(int(f.Fd()), &lock.st) != nil {
++		f.Close()
++		return nil, registrationError("registration_lock_hold")
++	}
++	// Persist the lock directory entry before relying on its exclusion. Failure
++	// deliberately leaves this lock for supported recovery, never guessed expiry.
++	if f.Sync() != nil || unix.Fsync(int(dir.Fd())) != nil {
++		f.Close()
++		return nil, registrationError("registration_lock_hold")
++	}
++	return lock, nil
++}
++func (l *registrationLock) release() error {
++	if l == nil || l.file == nil {
++		return nil
++	}
++	file := l.file
++	l.file = nil
++	defer file.Close()
++	var st unix.Stat_t
++	if unix.Fstatat(int(l.dir.Fd()), l.name, &st, unix.AT_SYMLINK_NOFOLLOW) != nil || st.Dev != l.st.Dev || st.Ino != l.st.Ino {
++		return registrationError("registration_lock_hold")
++	}
++	if unix.Unlinkat(int(l.dir.Fd()), l.name, 0) != nil || unix.Fsync(int(l.dir.Fd())) != nil {
++		return registrationError("registration_lock_hold")
++	}
++	return nil
++}
++
++type registrationIntent struct {
++	IntentID string          `json:"intent_id"`
++	State    string          `json:"state"`
++	Owner    string          `json:"owner_seat"`
++	Writer   string          `json:"writer"`
++	At       string          `json:"at"`
++	Repo     json.RawMessage `json:"repo,omitempty"`
++	Base     string          `json:"base,omitempty"`
++	HeadRepo json.RawMessage `json:"head_repo,omitempty"`
++	Branch   string          `json:"head_branch,omitempty"`
++	Head     string          `json:"head_sha,omitempty"`
++	Draft    *bool           `json:"draft,omitempty"`
++	Title    string          `json:"title_sha256,omitempty"`
++	Body     string          `json:"body_sha256,omitempty"`
++	Digest   string          `json:"request_digest,omitempty"`
++	PR       int             `json:"pr,omitempty"`
++}
++type registrationEvent struct {
++	ID       string `json:"id"`
++	Event    string `json:"event"`
++	Repo     string `json:"repo"`
++	PR       int    `json:"pr"`
++	Head     string `json:"head"`
++	At       string `json:"at"`
++	Seat     string `json:"seat"`
++	Writer   string `json:"writer"`
++	Reason   string `json:"reason,omitempty"`
++	IntentID string `json:"intent_id,omitempty"`
++}
++
++type registrationLines struct {
++	intents     map[string]registrationIntent
++	intentBytes map[string][]byte
++	events      map[string]registrationEvent
++	eventBytes  map[string][]byte
++}
++
++func newRegistrationLines() registrationLines {
++	return registrationLines{map[string]registrationIntent{}, map[string][]byte{}, map[string]registrationEvent{}, map[string][]byte{}}
++}
++func registrationExact(b []byte, out any, allowed string) error {
++	var keys map[string]json.RawMessage
++	if authorityjson.Decode(b, &keys) != nil {
++		return registrationError("registration_record_invalid")
++	}
++	for key := range keys {
++		if !strings.Contains("|"+allowed+"|", "|"+key+"|") {
++			return registrationError("registration_record_invalid")
++		}
++	}
++	if authorityjson.Decode(b, out) != nil {
++		return registrationError("registration_record_invalid")
++	}
++	return nil
++}
++func (t *fileRegistrationSession) parseLines(data []byte, intents bool, lines *registrationLines) error {
++	if len(data) > registrationFileLimit {
++		return registrationError("registration_file_bound")
++	}
++	// A partial line cannot be promoted into authority by this reader. Initial
++	// implementation leaves it HOLD; no automatic repair or rewriting occurs.
++	if len(data) > 0 && data[len(data)-1] != '\n' {
++		return registrationError("registration_tail_hold")
++	}
++	for _, body := range bytes.Split(data, []byte{'\n'}) {
++		if len(body) == 0 {
++			continue
++		}
++		if len(body)+1 > registrationLineLimit {
++			return registrationError("registration_record_invalid")
++		}
++		exact := append(append([]byte{}, body...), '\n')
++		if intents {
++			var v registrationIntent
++			if err := registrationExact(body, &v, "intent_id|state|owner_seat|writer|at|repo|base|head_repo|head_branch|head_sha|draft|title_sha256|body_sha256|request_digest|pr"); err != nil {
++				return err
++			}
++			if !strings.HasPrefix(v.IntentID, "i-") || !registrationHex(strings.TrimPrefix(v.IntentID, "i-"), 16) || !t.allowed(v.Owner, v.Writer) || !registrationTime(v.At) {
++				return registrationError("registration_record_invalid")
++			}
++			if v.State != "intent" && v.State != "dispatching" && v.State != "created" && v.State != "abandoned" {
++				return registrationError("registration_record_invalid")
++			}
++			if v.State == "intent" && (len(v.Repo) == 0 || len(v.HeadRepo) == 0 || v.Base == "" || v.Branch == "" || !registrationHex(v.Head, 20) || v.Draft == nil || !registrationHex(v.Title, 32) || !registrationHex(v.Body, 32) || !registrationHex(v.Digest, 32)) {
++				return registrationError("registration_record_invalid")
++			}
++			if v.State == "intent" {
++				repo, e := registrationNumericID(v.Repo)
++				if e != nil {
++					return e
++				}
++				head, e := registrationNumericID(v.HeadRepo)
++				if e != nil {
++					return e
++				}
++				id, e := canonicalRegistrationIdentity(RegistrationRequest{Base: v.Base, Branch: v.Branch, HeadSHA: v.Head, Draft: *v.Draft, TitleSHA256: v.Title, BodySHA256: v.Body}, repo, head)
++				if e != nil || id.intent != v.IntentID || id.digest != v.Digest {
++					return registrationError("registration_conflict")
++				}
++			}
++			if v.State == "created" && v.PR <= 0 {
++				return registrationError("registration_record_invalid")
++			}
++			if v.State != "intent" {
++				if _, ok := lines.intents[v.IntentID+"/intent"]; !ok {
++					return registrationError("registration_state_invalid")
++				}
++			}
++			if v.State == "created" {
++				if _, ok := lines.intents[v.IntentID+"/dispatching"]; !ok {
++					return registrationError("registration_state_invalid")
++				}
++			}
++			key := v.IntentID + "/" + v.State
++			if prev, ok := lines.intentBytes[key]; ok && !bytes.Equal(prev, exact) {
++				return registrationError("registration_conflict")
++			}
++			if _, ok := lines.intentBytes[key]; !ok {
++				lines.intents[key] = v
++				lines.intentBytes[key] = exact
++			}
++		} else {
++			var v registrationEvent
++			if err := registrationExact(body, &v, "id|event|repo|pr|head|at|seat|writer|reason|intent_id"); err != nil {
++				return err
++			}
++			if !registrationName(v.ID) || !t.allowed(v.Seat, v.Writer) || !registrationTime(v.At) || !validRepoIdentity(v.Repo) || v.PR <= 0 || !registrationHex(v.Head, 20) {
++				return registrationError("registration_record_invalid")
++			}
++			if !strings.Contains("|opened|review_requested|council_intake|verdict|signed|merged|merger_hold|closed|head_moved|escalated|", "|"+v.Event+"|") {
++				return registrationError("registration_record_invalid")
++			}
++			if v.Event == "opened" && v.IntentID == "" {
++				return registrationError("registration_record_invalid")
++			}
++			if prev, ok := lines.eventBytes[v.ID]; ok && !bytes.Equal(prev, exact) {
++				return registrationError("registration_conflict")
++			}
++			if _, ok := lines.eventBytes[v.ID]; !ok {
++				lines.events[v.ID] = v
++				lines.eventBytes[v.ID] = exact
++			}
++		}
++	}
++	return nil
++}
++func registrationTime(s string) bool {
++	_, e := time.Parse(time.RFC3339, s)
++	return e == nil && strings.HasSuffix(s, "Z")
++}
++func (t *fileRegistrationSession) allowed(owner, writer string) bool {
++	return owner == t.reg.actor.owner && (writer == owner || t.owner.delegates[writer])
++}
++func (t *fileRegistrationSession) now() string {
++	if t.reg.now == nil {
++		return time.Now().UTC().Format(time.RFC3339Nano)
++	}
++	return t.reg.now().UTC().Format(time.RFC3339Nano)
++}
++func (t *fileRegistrationSession) load() (registrationLines, error) {
++	lines := newRegistrationLines()
++	for _, name := range []string{"intents.jsonl", "events.jsonl"} {
++		f, err := registrationOpenAt(t.dir, name, unix.O_RDONLY)
++		if err == unix.ENOENT {
++			continue
++		}
++		if err != nil {
++			return lines, registrationError("registration_read_unavailable")
++		}
++		b, e := registrationRead(f, registrationFileLimit)
++		f.Close()
++		if e != nil {
++			return lines, e
++		}
++		if e = t.parseLines(b, name == "intents.jsonl", &lines); e != nil {
++			return lines, e
++		}
++	}
++	return lines, nil
++}
++
++// A present line after a lost acknowledgement is not proof that its original
++// fsync succeeded. Re-establish durability under the common lock before ack.
++func (t *fileRegistrationSession) acknowledgeExisting(name, key string, want []byte) ([]byte, error) {
++	f, err := registrationOpenAt(t.dir, name, unix.O_RDONLY)
++	if err != nil {
++		return nil, registrationError("registration_readback_unknown")
++	}
++	defer f.Close()
++	syncFile := t.reg.sync
++	if syncFile == nil {
++		syncFile = func(f *os.File) error { return f.Sync() }
++	}
++	if syncFile(f) != nil || unix.Fsync(int(t.dir.Fd())) != nil {
++		return nil, registrationError("registration_durability_unknown")
++	}
++	lines, err := t.load()
++	if err != nil {
++		return nil, err
++	}
++	got := lines.eventBytes[key]
++	if name == "intents.jsonl" {
++		got = lines.intentBytes[key]
++	}
++	if !bytes.Equal(got, want) {
++		return nil, registrationError("registration_readback_unknown")
++	}
++	return got, nil
++}
++
++// appendRecord is called only under the common BOTH-FILE lock, after the
++// per-intent lock. It neither writes content fields nor repairs partial tails.
++func (t *fileRegistrationSession) appendRecord(name, key string, v any) ([]byte, error) {
++	b, err := json.Marshal(v)
++	if err != nil {
++		return nil, registrationError("registration_record_invalid")
++	}
++	b = append(b, '\n')
++	if len(b) > registrationLineLimit {
++		return nil, registrationError("registration_record_bound")
++	}
++	lines, err := t.load()
++	if err != nil {
++		return nil, err
++	}
++	previous := lines.eventBytes[key]
++	if name == "intents.jsonl" {
++		previous = lines.intentBytes[key]
++	}
++	if previous != nil {
++		if bytes.Equal(previous, b) {
++			return t.acknowledgeExisting(name, key, previous)
++		}
++		return nil, registrationError("registration_conflict")
++	}
++	f, err := registrationOpenAt(t.dir, name, unix.O_WRONLY|unix.O_CREAT|unix.O_APPEND)
++	if err != nil {
++		return nil, registrationError("registration_append_unavailable")
++	}
++	defer f.Close()
++	before, err := f.Stat()
++	if err != nil || before.Size()+int64(len(b)) > registrationFileLimit {
++		return nil, registrationError("registration_file_bound")
++	}
++	write := t.reg.write
++	if write == nil {
++		write = func(f *os.File, b []byte) (int, error) { return f.Write(b) }
++	}
++	n, err := write(f, b)
++	if err != nil || n != len(b) {
++		return nil, registrationError("registration_append_unknown")
++	}
++	syncFile := t.reg.sync
++	if syncFile == nil {
++		syncFile = func(f *os.File) error { return f.Sync() }
++	}
++	if syncFile(f) != nil || unix.Fsync(int(t.dir.Fd())) != nil {
++		return nil, registrationError("registration_durability_unknown")
++	}
++	after, e := t.load()
++	if e != nil {
++		return nil, e
++	}
++	got := after.eventBytes[key]
++	if name == "intents.jsonl" {
++		got = after.intentBytes[key]
++	}
++	if !bytes.Equal(got, b) {
++		return nil, registrationError("registration_readback_unknown")
++	}
++	return got, nil
++}
++
++type fileRegistrationSession struct {
++	reg        *ownerFileRegistration
++	owner      registrationOwner
++	dir        *os.File
++	dispatch   *registrationLock
++	request    RegistrationRequest
++	identity   registrationIdentity
++	original   registrationIntent
++	stage      string
++	prior      int
++	eligible   bool
++	checkpoint RegistrationCheckpoint
++}
++
++func (r *ownerFileRegistration) Begin(ctx context.Context, req RegistrationRequest, existing bool) (RegistrationSession, error) {
++	if err := ctx.Err(); err != nil {
++		return nil, err
++	}
++	if r == nil || r.identity == nil || r.actor.owner == "" || r.actor.writer != "zeo-rt-pr" || r.actor.githubID <= 0 || r.actor.githubLogin == "" {
++		return nil, registrationError("registration_unadopted")
++	}
++	owner, ok := r.owners[r.actor.owner]
++	if !ok || !owner.delegates[r.actor.writer] {
++		return nil, registrationError("registration_delegate_refused")
++	}
++	id, err := r.identity(req)
++	if err != nil || !strings.HasPrefix(id.intent, "i-") || !registrationHex(strings.TrimPrefix(id.intent, "i-"), 16) || !registrationHex(id.digest, 32) || id.repoID <= 0 || id.headRepoID <= 0 || len(id.repo) == 0 || len(id.headRepo) == 0 {
++		return nil, registrationError("registration_identity_unadopted")
++	}
++	canonical, e := canonicalRegistrationIdentity(req, id.repoID, id.headRepoID)
++	if e != nil || canonical.intent != id.intent || canonical.digest != id.digest || !bytes.Equal(canonical.repo, id.repo) || !bytes.Equal(canonical.headRepo, id.headRepo) {
++		return nil, registrationError("registration_conflict")
++	}
++	dir, err := openRegistrationDir(owner.dir, true)
++	if err != nil {
++		return nil, err
++	}
++	lock, err := takeRegistrationLock(dir, "dispatch."+id.intent+".lock")
++	if err != nil {
++		dir.Close()
++		return nil, err
++	}
++	t := &fileRegistrationSession{reg: r, owner: owner, dir: dir, dispatch: lock, request: req, identity: id, checkpoint: RegistrationCheckpoint{IntentID: id.intent, State: "UNKNOWN"}}
++	success := false
++	defer func() {
++		if !success {
++			t.Close()
++		}
++	}()
++	common, err := takeRegistrationLock(dir, "events.jsonl.lock")
++	if err != nil {
++		return nil, err
++	}
++	defer common.release()
++	lines, err := t.load()
++	if err != nil {
++		return nil, err
++	}
++	key := id.intent + "/intent"
++	if original, found := lines.intents[key]; found {
++		if original.Digest != id.digest || original.Writer != r.actor.writer || original.Owner != r.actor.owner {
++			return nil, registrationError("registration_conflict")
++		}
++		if !bytes.Equal(original.Repo, id.repo) || !bytes.Equal(original.HeadRepo, id.headRepo) || original.Base != req.Base || original.Branch != req.Branch || original.Head != req.HeadSHA || original.Draft == nil || *original.Draft != req.Draft || original.Title != req.TitleSHA256 || original.Body != req.BodySHA256 {
++			return nil, registrationError("registration_conflict")
++		}
++		t.original = original
++		for _, stage := range []string{"abandoned", "created", "dispatching"} {
++			if v, ok := lines.intents[id.intent+"/"+stage]; ok {
++				t.stage = stage
++				t.prior = v.PR
++				break
++			}
++		}
++		// Even an intent-only crash is reconciled conservatively; no retry guesses.
++		if err = common.release(); err != nil {
++			return nil, err
++		}
++		success = true
++		return t, nil
++	}
++	for _, stage := range []string{"dispatching", "created", "abandoned"} {
++		if _, ok := lines.intents[id.intent+"/"+stage]; ok {
++			return nil, registrationError("registration_state_invalid")
++		}
++	}
++	if existing {
++		return nil, registrationError("registration_existing_unregistered")
++	}
++	draft := req.Draft
++	t.original = registrationIntent{IntentID: id.intent, State: "intent", Owner: r.actor.owner, Writer: r.actor.writer, At: t.now(), Repo: id.repo, Base: req.Base, HeadRepo: id.headRepo, Branch: req.Branch, Head: req.HeadSHA, Draft: &draft, Title: req.TitleSHA256, Body: req.BodySHA256, Digest: id.digest}
++	if _, err = t.appendRecord("intents.jsonl", key, t.original); err != nil {
++		return nil, err
++	}
++	if err = common.release(); err != nil {
++		return nil, err
++	}
++	t.eligible = true
++	success = true
++	return t, nil
++}
++func (t *fileRegistrationSession) Checkpoint() RegistrationCheckpoint { return t.checkpoint }
++func (t *fileRegistrationSession) CanCreate() bool                    { return t.eligible && t.stage == "" }
++func (t *fileRegistrationSession) PriorPR() int                       { return t.prior }
++func (t *fileRegistrationSession) Close() error {
++	if t.dir == nil {
++		return nil
++	}
++	e := t.dispatch.release()
++	t.dir.Close()
++	t.dir = nil
++	return e
++}
++func (t *fileRegistrationSession) appendStage(ctx context.Context, state string, pr int) error {
++	if err := ctx.Err(); err != nil {
++		return err
++	}
++	common, err := takeRegistrationLock(t.dir, "events.jsonl.lock")
++	if err != nil {
++		return err
++	}
++	defer common.release()
++	v := registrationIntent{IntentID: t.identity.intent, State: state, Owner: t.reg.actor.owner, Writer: t.reg.actor.writer, At: t.now(), PR: pr}
++	if _, err = t.appendRecord("intents.jsonl", v.IntentID+"/"+state, v); err != nil {
++		return err
++	}
++	if err = common.release(); err != nil {
++		return err
++	}
++	t.stage = state
++	if pr > 0 {
++		t.prior = pr
++	}
++	return nil
++}
++func (t *fileRegistrationSession) Dispatch(ctx context.Context) error {
++	if !t.CanCreate() {
++		return registrationError("registration_dispatch_hold")
++	}
++	// Burn local eligibility BEFORE any fallible write. A lost write/ack never
++	// leaves this handle eligible for another call.
++	t.eligible = false
++	return t.appendStage(ctx, "dispatching", 0)
++}
++func (t *fileRegistrationSession) Created(ctx context.Context, pr int) error {
++	if t.stage != "dispatching" || pr <= 0 {
++		return registrationError("registration_state_invalid")
++	}
++	t.checkpoint.State = "CREATED_REGISTRATION_PENDING"
++	return t.appendStage(ctx, "created", pr)
++}
++func (t *fileRegistrationSession) Finalize(ctx context.Context, o PRObservation) (RegistrationReceipt, error) {
++	empty := RegistrationReceipt{}
++	if err := ctx.Err(); err != nil {
++		return empty, err
++	}
++	q := t.request
++	if validateObservation(o, o.Number) != nil {
++		return empty, registrationError("registration_actual_pr_mismatch")
++	}
++	if t.stage == "abandoned" || t.stage == "" {
++		return empty, registrationError("registration_original_hold")
++	}
++	if o.Number <= 0 || (t.prior > 0 && o.Number != t.prior) || o.HeadSHA != q.HeadSHA || o.BaseRef != q.Base || o.HeadRef != q.Branch || !strings.EqualFold(o.BaseRepo, q.Repo) || !strings.EqualFold(o.HeadRepo, q.HeadRepo) || o.RepoID != t.identity.repoID || o.HeadRepoID != t.identity.headRepoID || o.AuthorID != t.reg.actor.githubID || o.AuthorLogin != t.reg.actor.githubLogin || o.Draft == nil || *o.Draft != q.Draft || o.Title == nil || o.Body == nil || registrationDigest([]byte(*o.Title)) != q.TitleSHA256 || registrationDigest([]byte(*o.Body)) != q.BodySHA256 {
++		return empty, registrationError("registration_actual_pr_mismatch")
++	}
++	common, err := takeRegistrationLock(t.dir, "events.jsonl.lock")
++	if err != nil {
++		return empty, err
++	}
++	defer common.release()
++	lines, err := t.load()
++	if err != nil {
++		return empty, err
++	}
++	id := "opened-" + t.identity.intent
++	if old, ok := lines.events[id]; ok {
++		if old.Event != "opened" || old.IntentID != t.identity.intent || old.PR != o.Number || old.Head != q.HeadSHA || old.Repo != q.Repo || old.Seat != t.reg.actor.owner || old.Writer != t.reg.actor.writer {
++			return empty, registrationError("registration_conflict")
++		}
++		durable, e := t.acknowledgeExisting("events.jsonl", id, lines.eventBytes[id])
++		if e != nil {
++			return empty, e
++		}
++		receipt := RegistrationReceipt{EventID: id, IntentID: t.identity.intent, ReceiptID: registrationDigest(durable)}
++		if err = common.release(); err != nil {
++			return empty, err
++		}
++		t.checkpoint = RegistrationCheckpoint{IntentID: t.identity.intent, State: "REGISTERED", Receipt: &receipt}
++		return receipt, nil
++	}
++	event := registrationEvent{ID: id, Event: "opened", Repo: q.Repo, PR: o.Number, Head: q.HeadSHA, At: t.now(), Seat: t.reg.actor.owner, Writer: t.reg.actor.writer, IntentID: t.identity.intent}
++	b, err := t.appendRecord("events.jsonl", id, event)
++	if err != nil {
++		return empty, err
++	}
++	receipt := RegistrationReceipt{EventID: id, IntentID: t.identity.intent, ReceiptID: registrationDigest(b)}
++	if err = common.release(); err != nil {
++		return empty, err
++	}
++	t.checkpoint = RegistrationCheckpoint{IntentID: t.identity.intent, State: "REGISTERED", Receipt: &receipt}
++	return receipt, nil
++}
++
++func registrationRequest(req Request, head string) (RegistrationRequest, error) {
++	f, err := os.OpenFile(req.BodyFile, os.O_RDONLY|unix.O_NONBLOCK|unix.O_NOFOLLOW, 0)
++	if err != nil {
++		return RegistrationRequest{}, registrationError("registration_body_unavailable")
++	}
++	defer f.Close()
++	b, err := registrationRead(f, registrationBodyLimit)
++	if err != nil {
++		return RegistrationRequest{}, err
++	}
++	base := req.Base
++	if base == "" {
++		base = "main"
++	}
++	return RegistrationRequest{Repo: req.Repo, HeadRepo: req.HeadRepo, Branch: req.HeadBranch, HeadSHA: head, Base: base, Draft: req.Draft, TitleSHA256: registrationDigest([]byte(req.Title)), BodySHA256: registrationDigest(b)}, nil
++}
++
++// Seal the exact bytes passed to GitHub, rather than letting the subprocess
++// re-open a caller-editable body after the digest check. This private transient
++// copy is never a ledger field or an authority source.
++func snapshotRegistrationBody(path, want string) (string, func(), error) {
++	f, err := os.OpenFile(path, os.O_RDONLY|unix.O_NONBLOCK|unix.O_NOFOLLOW, 0)
++	if err != nil {
++		return "", nil, registrationError("registration_body_unavailable")
++	}
++	b, err := registrationRead(f, registrationBodyLimit)
++	f.Close()
++	if err != nil || registrationDigest(b) != want {
++		return "", nil, registrationError("registration_payload_changed")
++	}
++	dir, err := os.MkdirTemp("", "zeo-pr-prepared-")
++	if err != nil {
++		return "", nil, registrationError("registration_body_unavailable")
++	}
++	dst := filepath.Join(dir, "body.md")
++	cleanup := func() { os.Remove(dst); os.Remove(dir) }
++	out, err := os.OpenFile(dst, os.O_WRONLY|os.O_CREATE|os.O_EXCL|unix.O_NOFOLLOW, 0o600)
++	if err != nil {
++		cleanup()
++		return "", nil, registrationError("registration_body_unavailable")
++	}
++	n, e := out.Write(b)
++	closeErr := out.Close()
++	if e != nil || n != len(b) || closeErr != nil || os.Chmod(dst, 0o400) != nil {
++		cleanup()
++		return "", nil, registrationError("registration_body_unavailable")
++	}
++	return dst, cleanup, nil
++}
+diff --git a/internal/prlint/registration_test.go b/internal/prlint/registration_test.go
+new file mode 100644
+index 00000000..84f22737
+--- /dev/null
++++ b/internal/prlint/registration_test.go
+@@ -0,0 +1,1039 @@
++package prlint
++
++import (
++	"bytes"
++	"context"
++	"encoding/json"
++	"errors"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"strings"
++	"sync"
++	"testing"
++	"time"
++)
++
++// Tests supply private numeric repository resolution; the real v4 encoding is used.
++func testFileRegistration(t *testing.T) *ownerFileRegistration {
++	t.Helper()
++	root, err := filepath.EvalSymlinks(t.TempDir())
++	if err != nil {
++		t.Fatal(err)
++	}
++	return &ownerFileRegistration{
++		owners: map[string]registrationOwner{"fixture-owner": {dir: filepath.Join(root, "pr-ledger"), delegates: map[string]bool{"zeo-rt-pr": true}}},
++		actor:  registrationActor{owner: "fixture-owner", writer: "zeo-rt-pr", githubID: 42, githubLogin: "fixture-author"},
++		now:    func() time.Time { return time.Date(2026, 10, 24, 0, 0, 0, 0, time.UTC) },
++		identity: func(q RegistrationRequest) (registrationIdentity, error) {
++			return canonicalRegistrationIdentity(q, 10, 20)
++		},
++	}
++}
++func testRegistrationRequest(t *testing.T, r Request) RegistrationRequest {
++	t.Helper()
++	if r.HeadRepo == "" {
++		_, name, _ := strings.Cut(r.Repo, "/")
++		r.HeadRepo = "matorclawson/" + name
++	}
++	q, e := registrationRequest(r, strings.Repeat("a", 40))
++	if e != nil {
++		t.Fatal(e)
++	}
++	return q
++}
++func testRegistrationObservation(q RegistrationRequest, n int) PRObservation {
++	title := "a title"
++	body := "sow: ZEOARCHITECT-SOW-08\n"
++	draft := q.Draft
++	return PRObservation{Number: n, HeadSHA: q.HeadSHA, BaseRef: q.Base, HeadRepo: q.HeadRepo, HeadRef: q.Branch, BaseRepo: q.Repo, State: "open", RepoID: 10, HeadRepoID: 20, AuthorID: 42, AuthorLogin: "fixture-author", Draft: &draft, Title: &title, Body: &body}
++}
++func seedRegistration(t *testing.T, r *ownerFileRegistration, q RegistrationRequest, n int) {
++	t.Helper()
++	s, e := r.Begin(context.Background(), q, false)
++	if e != nil {
++		t.Fatal(e)
++	}
++	if e = s.Dispatch(context.Background()); e != nil {
++		t.Fatal(e)
++	}
++	if e = s.Created(context.Background(), n); e != nil {
++		t.Fatal(e)
++	}
++	if e = s.Close(); e != nil {
++		t.Fatal(e)
++	}
++}
++
++// Existing recovery fixtures retain their original head/base/context checks.
++// Their newly required metadata and real prior registration are explicit here;
++// this is never used by the missing-authority/foreign-mapping controls below.
++func testRegisteredOpen(t *testing.T, ctx context.Context, p Prechecker, g Git, gh GitHub, e Env, r Request, opt OpenOptions) (OpenDocument, error) {
++	t.Helper()
++	reg := testFileRegistration(t)
++	effective := r
++	if effective.HeadRepo == "" {
++		_, name, _ := strings.Cut(r.Repo, "/")
++		effective.HeadRepo = "matorclawson/" + name
++	}
++	q, prepareErr := registrationRequest(effective, strings.Repeat("a", 40))
++	if prepareErr == nil {
++		_, prepareErr = canonicalRegistrationIdentity(q, 10, 20)
++	}
++	if prepareErr != nil {
++		opt.Registration = reg
++		return Open(ctx, p, g, gh, e, r, opt)
++	}
++	if f, ok := gh.(*fakeGH); ok {
++		f.regTitle = r.Title
++		body, e := os.ReadFile(r.BodyFile)
++		if e != nil {
++			t.Fatal(e)
++		}
++		f.regBody = string(body)
++		f.regDraft = r.Draft
++		if f.observation != nil {
++			o := *f.observation
++			facts := testRegistrationObservation(q, o.Number)
++			o.RepoID = facts.RepoID
++			o.HeadRepoID = facts.HeadRepoID
++			o.AuthorID = facts.AuthorID
++			o.AuthorLogin = facts.AuthorLogin
++			o.Draft = facts.Draft
++			o.Title = facts.Title
++			o.Body = facts.Body
++			f.observation = &o
++		}
++		n := 0
++		if f.existing != "" {
++			n = 7
++		}
++		if len(f.candidates) == 1 {
++			n = f.candidates[0].Number
++		}
++		if n > 0 {
++			seedRegistration(t, reg, q, n)
++		}
++	}
++	opt.Registration = reg
++	return Open(ctx, p, g, gh, e, r, opt)
++}
++
++func TestRegistrationMissingAdoptionNeverCreatesOrUsesCallerRoot(t *testing.T) {
++	g := &fakeGH{}
++	q := req(t)
++	d, e := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), g, env, q, OpenOptions{})
++	if e == nil || g.created != 0 || d.Created || d.Existing || !strings.Contains(e.Error(), "registration_unadopted") {
++		t.Fatalf("unsafe missing adoption: %+v %v", d, e)
++	}
++	if _, e = InstalledRegistration(); e == nil {
++		t.Fatal("production canonical/actor provider unexpectedly adopted")
++	}
++}
++func TestRegistrationActualOpenedReceiptAndIdempotentReadback(t *testing.T) {
++	r := testFileRegistration(t)
++	q := testRegistrationRequest(t, req(t))
++	s, e := r.Begin(context.Background(), q, false)
++	if e != nil {
++		t.Fatal(e)
++	}
++	if !s.CanCreate() {
++		t.Fatal("pristine cannot create")
++	}
++	if e = s.Dispatch(context.Background()); e != nil {
++		t.Fatal(e)
++	}
++	if e = s.Created(context.Background(), 9); e != nil {
++		t.Fatal(e)
++	}
++	a, e := s.Finalize(context.Background(), testRegistrationObservation(q, 9))
++	if e != nil {
++		t.Fatal(e)
++	}
++	b, e := os.ReadFile(filepath.Join(r.owners[r.actor.owner].dir, "events.jsonl"))
++	if e != nil {
++		t.Fatal(e)
++	}
++	if len(b) == 0 || b[len(b)-1] != '\n' || a.ReceiptID != registrationDigest(b) {
++		t.Fatalf("receipt does not bind exact newline bytes: %+v", a)
++	}
++	if bytes.Contains(b, []byte("a title")) || bytes.Contains(b, []byte("ZEOARCHITECT-SOW")) {
++		t.Fatal("content leaked into event")
++	}
++	if e = s.Close(); e != nil {
++		t.Fatal(e)
++	}
++	next, e := r.Begin(context.Background(), q, false)
++	if e != nil {
++		t.Fatal(e)
++	}
++	defer next.Close()
++	if next.CanCreate() || next.PriorPR() != 9 {
++		t.Fatal("replay grants fresh create")
++	}
++	again, e := next.Finalize(context.Background(), testRegistrationObservation(q, 9))
++	if e != nil || again != a {
++		t.Fatalf("lost ack not idempotent: %+v %v", again, e)
++	}
++	after, _ := os.ReadFile(filepath.Join(r.owners[r.actor.owner].dir, "events.jsonl"))
++	if !bytes.Equal(after, b) {
++		t.Fatal("repeat finalize appended new bytes")
++	}
++}
++func TestRegistrationDispatchCrashAndEmptyLookupNeverReposts(t *testing.T) {
++	r := testFileRegistration(t)
++	request := req(t)
++	q := testRegistrationRequest(t, request)
++	s, e := r.Begin(context.Background(), q, false)
++	if e != nil {
++		t.Fatal(e)
++	}
++	if e = s.Dispatch(context.Background()); e != nil {
++		t.Fatal(e)
++	}
++	if e = s.Dispatch(context.Background()); e == nil {
++		t.Fatal("second dispatch on same handle")
++	}
++	if e = s.Close(); e != nil {
++		t.Fatal(e)
++	}
++	gh := &fakeGH{}
++	d, e := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, request, OpenOptions{Registration: r})
++	if e == nil || gh.created != 0 || d.Created || d.Registration == nil || d.Registration.State != "UNKNOWN" {
++		t.Fatalf("uncertain original reset: %+v %v creates=%d", d, e, gh.created)
++	}
++}
++func TestRegistrationSameIntentConcurrentCreateEligibility(t *testing.T) {
++	r := testFileRegistration(t)
++	q := testRegistrationRequest(t, req(t))
++	start := make(chan struct{})
++	var wg sync.WaitGroup
++	var mu sync.Mutex
++	eligible := 0
++	for i := 0; i < 2; i++ {
++		wg.Add(1)
++		go func() {
++			defer wg.Done()
++			<-start
++			s, e := r.Begin(context.Background(), q, false)
++			if e != nil {
++				return
++			}
++			defer s.Close()
++			if s.CanCreate() {
++				if s.Dispatch(context.Background()) == nil {
++					mu.Lock()
++					eligible++
++					mu.Unlock()
++				}
++			}
++		}()
++	}
++	close(start)
++	wg.Wait()
++	if eligible != 1 {
++		t.Fatalf("dispatch owners=%d want1", eligible)
++	}
++}
++func TestRegistrationChangedBodyDraftAndForeignAuthorRefuse(t *testing.T) {
++	for _, kind := range []string{"body", "draft"} {
++		t.Run(kind, func(t *testing.T) {
++			r := testFileRegistration(t)
++			q := testRegistrationRequest(t, req(t))
++			s, e := r.Begin(context.Background(), q, false)
++			if e != nil {
++				t.Fatal(e)
++			}
++			s.Close()
++			changed := q
++			if kind == "body" {
++				changed.BodySHA256 = strings.Repeat("b", 64)
++			} else {
++				changed.Draft = !changed.Draft
++			}
++			if next, e := r.Begin(context.Background(), changed, false); e == nil {
++				next.Close()
++				t.Fatal("changed original accepted")
++			}
++		})
++	}
++	r := testFileRegistration(t)
++	q := testRegistrationRequest(t, req(t))
++	s, e := r.Begin(context.Background(), q, false)
++	if e != nil {
++		t.Fatal(e)
++	}
++	defer s.Close()
++	if e = s.Dispatch(context.Background()); e != nil {
++		t.Fatal(e)
++	}
++	for _, kind := range []string{"author", "fork", "body", "draft", "missing"} {
++		o := testRegistrationObservation(q, 9)
++		switch kind {
++		case "author":
++			o.AuthorID++
++		case "fork":
++			o.HeadRepoID++
++		case "body":
++			v := "other body"
++			o.Body = &v
++		case "draft":
++			v := !q.Draft
++			o.Draft = &v
++		case "missing":
++			o.Body = nil
++		}
++		if _, e = s.Finalize(context.Background(), o); e == nil {
++			t.Fatalf("%s accepted", kind)
++		}
++	}
++}
++func TestRegistrationExistingWithoutIntentCannotForgeOpened(t *testing.T) {
++	r := testFileRegistration(t)
++	q := testRegistrationRequest(t, req(t))
++	if s, e := r.Begin(context.Background(), q, true); e == nil {
++		s.Close()
++		t.Fatal("unregistered existingPR acquired intent")
++	}
++	b, e := os.ReadFile(filepath.Join(r.owners[r.actor.owner].dir, "events.jsonl"))
++	if e == nil && len(b) != 0 {
++		t.Fatal("forged opened")
++	}
++}
++func TestRegistrationStaleLocksAndIncompleteTailStayHold(t *testing.T) {
++	for _, kind := range []string{"dispatch", "common", "tail", "symlink"} {
++		t.Run(kind, func(t *testing.T) {
++			r := testFileRegistration(t)
++			q := testRegistrationRequest(t, req(t))
++			id, e := r.identity(q)
++			if e != nil {
++				t.Fatal(e)
++			}
++			dir := r.owners[r.actor.owner].dir
++			if e = os.MkdirAll(dir, 0o700); e != nil {
++				t.Fatal(e)
++			}
++			var held string
++			switch kind {
++			case "dispatch":
++				held = filepath.Join(dir, "dispatch."+id.intent+".lock")
++			case "common":
++				held = filepath.Join(dir, "events.jsonl.lock")
++			case "tail":
++				held = filepath.Join(dir, "intents.jsonl")
++			case "symlink":
++				held = filepath.Join(dir, "intents.jsonl")
++			}
++			want := []byte("retained incomplete original")
++			if kind == "symlink" {
++				target := filepath.Join(filepath.Dir(dir), "sentinel")
++				if e = os.WriteFile(target, want, 0o600); e != nil {
++					t.Fatal(e)
++				}
++				if e = os.Symlink(target, held); e != nil {
++					t.Fatal(e)
++				}
++			} else {
++				if e = os.WriteFile(held, want, 0o600); e != nil {
++					t.Fatal(e)
++				}
++			}
++			if s, e := r.Begin(context.Background(), q, false); e == nil {
++				s.Close()
++				t.Fatal("unsafe lock/tail accepted")
++			}
++			got, e := os.ReadFile(held)
++			if e != nil || !bytes.Equal(got, want) {
++				t.Fatal("foreign lock/tail was modified or removed")
++			}
++		})
++	}
++}
++func TestRegistrationShortWriteAndFsyncFailureNeverAuthorizeDispatch(t *testing.T) {
++	for _, kind := range []string{"short", "sync"} {
++		t.Run(kind, func(t *testing.T) {
++			r := testFileRegistration(t)
++			q := testRegistrationRequest(t, req(t))
++			if kind == "short" {
++				r.write = func(f *os.File, b []byte) (int, error) { return f.Write(b[:len(b)-1]) }
++			} else {
++				r.sync = func(*os.File) error { return errors.New("TEST_ONLY_SYNC_FAILURE") }
++			}
++			if s, e := r.Begin(context.Background(), q, false); e == nil {
++				s.Close()
++				t.Fatal("failed durability authorized session")
++			}
++			r.write = nil
++			r.sync = nil
++			s, e := r.Begin(context.Background(), q, false)
++			if e == nil {
++				defer s.Close()
++				if s.CanCreate() {
++					t.Fatal("failed original retried after lost ack")
++				}
++			}
++		})
++	}
++}
++func TestRegistrationDifferentIntentsUseSameAppendMutex(t *testing.T) {
++	r := testFileRegistration(t)
++	q := testRegistrationRequest(t, req(t))
++	entered := make(chan struct{})
++	release := make(chan struct{})
++	r.write = func(f *os.File, b []byte) (int, error) { close(entered); <-release; return f.Write(b) }
++	done := make(chan error, 1)
++	go func() {
++		s, e := r.Begin(context.Background(), q, false)
++		if e == nil {
++			e = s.Close()
++		}
++		done <- e
++	}()
++	<-entered
++	other := q
++	other.Branch = "zeoarchitect/other"
++	if s, e := r.Begin(context.Background(), other, false); e == nil {
++		s.Close()
++		t.Error("different intent bypassed common mutex")
++	}
++	close(release)
++	if e := <-done; e != nil {
++		t.Fatal(e)
++	}
++}
++func TestRegistrationMalformedAndConflictingLinesRefuse(t *testing.T) {
++	r := testFileRegistration(t)
++	q := testRegistrationRequest(t, req(t))
++	s, e := r.Begin(context.Background(), q, false)
++	if e != nil {
++		t.Fatal(e)
++	}
++	s.Close()
++	path := filepath.Join(r.owners[r.actor.owner].dir, "intents.jsonl")
++	b, e := os.ReadFile(path)
++	if e != nil {
++		t.Fatal(e)
++	}
++	var v map[string]any
++	if e = json.Unmarshal(bytes.TrimSpace(b), &v); e != nil {
++		t.Fatal(e)
++	}
++	v["at"] = "2026-10-24T00:01:00Z"
++	different, _ := json.Marshal(v)
++	different = append(different, '\n')
++	if e = os.WriteFile(path, append(b, different...), 0o600); e != nil {
++		t.Fatal(e)
++	}
++	if next, e := r.Begin(context.Background(), q, false); e == nil {
++		next.Close()
++		t.Fatal("conflicting same-key bytes accepted")
++	}
++}
++
++// Fake network only; both concurrent Open calls use the real file adapter,
++// locks, records, fsync/readback and registration finalization.
++type registrationNetwork struct {
++	mu          sync.Mutex
++	q           RegistrationRequest
++	title       string
++	body        string
++	creates     int
++	present     bool
++	lookupCount int
++	bothLookups chan struct{}
++}
++
++func (g *registrationNetwork) OpenPRsForHead(ctx context.Context, repo, owner, branch string) ([]PRLocator, error) {
++	g.mu.Lock()
++	present := g.present
++	g.lookupCount++
++	gate := g.bothLookups
++	if gate != nil && g.lookupCount == 2 {
++		close(gate)
++	}
++	g.mu.Unlock()
++	if gate != nil {
++		select {
++		case <-gate:
++		case <-ctx.Done():
++			return nil, ctx.Err()
++		}
++	}
++	if present {
++		return []PRLocator{{URL: "https://github.com/" + repo + "/pull/9", Number: 9}}, nil
++	}
++	return []PRLocator{}, nil
++}
++func (g *registrationNetwork) CreatePR(_ context.Context, repo, head, base, title, bodyFile string, draft bool) (string, int, error) {
++	g.mu.Lock()
++	defer g.mu.Unlock()
++	g.creates++
++	g.present = true
++	b, e := os.ReadFile(bodyFile)
++	if e != nil {
++		return "", 0, e
++	}
++	g.body = string(b)
++	g.title = title
++	return "https://github.com/" + repo + "/pull/9", 9, nil
++}
++func (g *registrationNetwork) ObservePR(_ context.Context, _ string, n int) (PRObservation, error) {
++	g.mu.Lock()
++	defer g.mu.Unlock()
++	if !g.present {
++		return PRObservation{}, errors.New("TEST_ONLY_ABSENT")
++	}
++	o := testRegistrationObservation(g.q, n)
++	title, body := g.title, g.body
++	o.Title = &title
++	o.Body = &body
++	return o, nil
++}
++func TestOpenFileRegistrationConcurrentStaleLookupMakesExactlyOnePOST(t *testing.T) {
++	// Pristine real Open must register successfully before concurrency is useful.
++	request := req(t)
++	r := testFileRegistration(t)
++	q := testRegistrationRequest(t, request)
++	pristine := &registrationNetwork{q: q}
++	doc, e := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), pristine, env, request, OpenOptions{Registration: r})
++	if e != nil || !doc.Created || doc.Registration == nil || doc.Registration.State != "REGISTERED" || pristine.creates != 1 {
++		t.Fatalf("pristine actual Open failed: %+v %v", doc, e)
++	}
++	// Force BOTH callers to see an empty pre-create lookup. It cannot grant
++	// either a second dispatch after a lost/racing first result.
++	r = testFileRegistration(t)
++	net := &registrationNetwork{q: q, bothLookups: make(chan struct{})}
++	var wg sync.WaitGroup
++	var mu sync.Mutex
++	successful := 0
++	for i := 0; i < 2; i++ {
++		wg.Add(1)
++		go func() {
++			defer wg.Done()
++			d, e := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), net, env, request, OpenOptions{Registration: r})
++			if e == nil {
++				mu.Lock()
++				successful++
++				mu.Unlock()
++				if d.Registration == nil || d.Registration.State != "REGISTERED" {
++					t.Error("false success without actual receipt")
++				}
++			}
++		}()
++	}
++	wg.Wait()
++	if net.creates != 1 || successful < 1 {
++		t.Fatalf("same-original actual POST count=%d successes=%d", net.creates, successful)
++	}
++}
++func TestOpenedLostFsyncAckMustReestablishDurabilityBeforeSuccess(t *testing.T) {
++	r := testFileRegistration(t)
++	q := testRegistrationRequest(t, req(t))
++	s, e := r.Begin(context.Background(), q, false)
++	if e != nil {
++		t.Fatal(e)
++	}
++	if e = s.Dispatch(context.Background()); e != nil {
++		t.Fatal(e)
++	}
++	if e = s.Created(context.Background(), 9); e != nil {
++		t.Fatal(e)
++	}
++	r.sync = func(f *os.File) error {
++		if f.Name() == "events.jsonl" {
++			return errors.New("TEST_ONLY_FSYNC_FAIL")
++		}
++		return f.Sync()
++	}
++	if _, e = s.Finalize(context.Background(), testRegistrationObservation(q, 9)); e == nil {
++		t.Fatal("failed opened fsync reported success")
++	}
++	s.Close()
++	next, e := r.Begin(context.Background(), q, false)
++	if e != nil {
++		t.Fatal(e)
++	}
++	defer next.Close()
++	if next.CanCreate() {
++		t.Fatal("lost opened ack reauthorized POST")
++	}
++	// The bytes exist, but the failed durability operation still must refuse.
++	if _, e = next.Finalize(context.Background(), testRegistrationObservation(q, 9)); e == nil {
++		t.Fatal("mere line presence bypassed failed fsync")
++	}
++	r.sync = nil
++	if _, e = next.Finalize(context.Background(), testRegistrationObservation(q, 9)); e != nil {
++		t.Fatal(e)
++	}
++}
++func TestRegistrationReadbackMismatchCannotAuthorize(t *testing.T) {
++	r := testFileRegistration(t)
++	q := testRegistrationRequest(t, req(t))
++	r.write = func(f *os.File, b []byte) (int, error) {
++		n, e := f.Write(b)
++		if e != nil {
++			return n, e
++		}
++		if e = f.Truncate(0); e != nil {
++			return n, e
++		}
++		return n, nil
++	}
++	if s, e := r.Begin(context.Background(), q, false); e == nil {
++		s.Close()
++		t.Fatal("missing exact readback authorized dispatch")
++	}
++}
++
++func TestRegistrationCanonicalOwnerV4Vectors(t *testing.T) {
++	q := RegistrationRequest{Base: "main", Branch: "zeocontrolling/pr-ledger", HeadSHA: "0123456789abcdef0123456789abcdef01234567", TitleSHA256: "e2c174d019abd41e0bb3952b204d67a1ef57255dced93050d5375531b7e71f9d", BodySHA256: "e2c60e5d35e1fecb9e178fecbc4b83b9237d01646f6ac18d0fc1191084a0988d"}
++	for _, v := range []struct {
++		head        int64
++		draft       bool
++		key, digest string
++	}{
++		{1357757063, false, "34f1c40c5469672af2cd0622e32a0ead7baa563075384e6dbe67bfabce8e18ca", "d841337462fb68138649974a9c682d5ba5991a246a3e525ee2de80b114114852"},
++		{2222222222, true, "7d0c8a2a8ef83d40e28b5b3d6bc091bc100f56cda53741e2c751d15c8321eaf6", "15d3471effec98151899426ed4c79aad0d9107a8b30a505313013e2f87aafa12"},
++	} {
++		q.Draft = v.draft
++		id, e := canonicalRegistrationIdentity(q, 1357757063, v.head)
++		if e != nil || id.intent != "i-"+v.key[:32] || id.digest != v.digest {
++			t.Fatalf("owner v4 vector mismatch: %+v %v", id, e)
++		}
++		q.Repo = "renamed/display"
++		q.HeadRepo = "another/alias"
++		again, e := canonicalRegistrationIdentity(q, 1357757063, v.head)
++		if e != nil || again.intent != id.intent || again.digest != id.digest {
++			t.Fatal("display rename changed numeric identity")
++		}
++	}
++	for _, raw := range []string{`"1357757063"`, "01357757063", "+1357757063", " 1357757063", "0", `"owner/repo"`} {
++		if _, e := registrationNumericID(json.RawMessage(raw)); e == nil {
++			t.Fatalf("accepted noncanonical id %q", raw)
++		}
++	}
++	for _, branch := range []string{"refs/heads/main", "bad\nbranch", "bad\x00branch", "bad\rbranch", "bad "} {
++		q.Branch = branch
++		if _, e := canonicalRegistrationIdentity(q, 1357757063, 2222222222); e == nil {
++			t.Fatalf("accepted branch %q", branch)
++		}
++	}
++}
++
++// The prechecker and fake network record actual bytes consumed at their ports.
++// Mutations affect only the caller file, never the private snapshot.
++type bodyBindingPrechecker struct {
++	original string
++	mutate   bool
++	checked  []byte
++}
++
++func (p *bodyBindingPrechecker) Precheck(ctx context.Context, q Request) (Precheck, error) {
++	b, e := os.ReadFile(q.BodyFile)
++	if e != nil {
++		return Precheck{}, e
++	}
++	p.checked = b
++	if p.mutate {
++		if e = os.WriteFile(p.original, []byte("unlinted body B\n"), 0o600); e != nil {
++			return Precheck{}, e
++		}
++	}
++	return (&fakePre{rules: allOK()}).Precheck(ctx, q)
++}
++
++type bodyBindingNetwork struct {
++	fakeGH
++	posted       []byte
++	preparedPath string
++}
++
++func (g *bodyBindingNetwork) CreatePR(ctx context.Context, repo, head, base, title, path string, draft bool) (string, int, error) {
++	b, e := os.ReadFile(path)
++	if e != nil {
++		return "", 0, e
++	}
++	g.posted = b
++	g.preparedPath = path
++	g.regBody = string(b)
++	return g.fakeGH.CreatePR(ctx, repo, head, base, title, path, draft)
++}
++func TestOpenSealsBodyBeforeFirstPrecheck(t *testing.T) {
++	// Pristine first, then mutations during precheck and after lint at lookup.
++	for _, phase := range []string{"pristine", "precheck", "lookup"} {
++		t.Run(phase, func(t *testing.T) {
++			request := req(t)
++			original, e := os.ReadFile(request.BodyFile)
++			if e != nil {
++				t.Fatal(e)
++			}
++			pre := &bodyBindingPrechecker{original: request.BodyFile, mutate: phase == "precheck"}
++			net := &bodyBindingNetwork{fakeGH: fakeGH{regTitle: request.Title}}
++			if phase == "lookup" {
++				net.onLookup = func() {
++					if e := os.WriteFile(request.BodyFile, []byte("unlinted body B\n"), 0o600); e != nil {
++						t.Error(e)
++					}
++				}
++			}
++			doc, e := Open(context.Background(), pre, goodGit(), net, env, request, OpenOptions{Registration: testFileRegistration(t)})
++			if e != nil || !doc.Created || doc.Registration == nil || doc.Registration.Receipt == nil || net.created != 1 {
++				t.Fatalf("sealed Open: %+v %v", doc, e)
++			}
++			if !bytes.Equal(pre.checked, original) || !bytes.Equal(net.posted, original) {
++				t.Fatalf("lint/POST body mismatch checked=%q posted=%q", pre.checked, net.posted)
++			}
++			if doc.Lint.BodyFile != request.BodyFile {
++				t.Fatal("caller locator lost")
++			}
++			if _, e = os.Stat(net.preparedPath); !os.IsNotExist(e) {
++				t.Fatalf("prepared body not removed: %v", e)
++			}
++		})
++	}
++}
++
++// These helpers execute only as admitted Go tests. No production factory reads
++// these test variables. Each child constructs its own adapter over one private
++// fixture directory; the fake network records actual POSTs in a separate file.
++type processRegistrationNetwork struct {
++	root, participant string
++	barrier           bool
++	q                 RegistrationRequest
++}
++
++func (g *processRegistrationNetwork) OpenPRsForHead(ctx context.Context, repo, owner, branch string) ([]PRLocator, error) {
++	if g.barrier {
++		if e := os.WriteFile(filepath.Join(g.root, "ready-"+g.participant), []byte("ready\n"), 0o600); e != nil {
++			return nil, e
++		}
++		tick := time.NewTicker(5 * time.Millisecond)
++		defer tick.Stop()
++		for {
++			_, a := os.Stat(filepath.Join(g.root, "ready-a"))
++			_, b := os.Stat(filepath.Join(g.root, "ready-b"))
++			if a == nil && b == nil {
++				break
++			}
++			select {
++			case <-ctx.Done():
++				return nil, ctx.Err()
++			case <-tick.C:
++			}
++		}
++	}
++	// Deliberately empty even after a previous POST. Only original durable state
++	// may reconcile; lookup absence must never grant another dispatch.
++	return []PRLocator{}, nil
++}
++func (g *processRegistrationNetwork) CreatePR(ctx context.Context, repo, head, base, title, path string, draft bool) (string, int, error) {
++	body, e := os.ReadFile(path)
++	if e != nil {
++		return "", 0, e
++	}
++	if registrationDigest(body) != g.q.BodySHA256 {
++		return "", 0, errors.New("TEST_POST_BODY_MISMATCH")
++	}
++	f, e := os.OpenFile(filepath.Join(g.root, "posts"), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
++	if e != nil {
++		return "", 0, e
++	}
++	n, e := f.Write([]byte("POST\n"))
++	if e == nil && n != 5 {
++		e = errors.New("TEST_SHORT_POST")
++	}
++	if e == nil {
++		e = f.Sync()
++	}
++	ce := f.Close()
++	if e != nil {
++		return "", 0, e
++	}
++	if ce != nil {
++		return "", 0, ce
++	}
++	return "https://github.com/rodriveracom/zeoarchitect/pull/9", 9, nil
++}
++func (g *processRegistrationNetwork) ObservePR(ctx context.Context, repo string, n int) (PRObservation, error) {
++	b, e := os.ReadFile(filepath.Join(g.root, "posts"))
++	if e != nil || len(b) == 0 {
++		return PRObservation{}, errors.New("TEST_NO_ACTUAL_POST")
++	}
++	return testRegistrationObservation(g.q, n), nil
++}
++
++type processRegistration struct {
++	base  Registration
++	phase string
++}
++
++func (r processRegistration) Begin(ctx context.Context, q RegistrationRequest, existing bool) (RegistrationSession, error) {
++	s, e := r.base.Begin(ctx, q, existing)
++	if e != nil {
++		return nil, e
++	}
++	return &processRegistrationSession{RegistrationSession: s, phase: r.phase}, nil
++}
++
++type processRegistrationSession struct {
++	RegistrationSession
++	phase string
++}
++
++func (s *processRegistrationSession) stop(stage string) {
++	if s.phase == "crash-"+stage {
++		os.Exit(23)
++	} // OWN child only; leaves owned locks.
++	if s.phase == "lost-"+stage {
++		// Supported orderly release before losing the response. No other actor
++		// unlinks the original lock to manufacture a successful recovery.
++		if e := s.RegistrationSession.Close(); e != nil {
++			os.Exit(24)
++		}
++		os.Exit(23)
++	}
++}
++func (s *processRegistrationSession) Dispatch(ctx context.Context) error {
++	e := s.RegistrationSession.Dispatch(ctx)
++	if e == nil {
++		s.stop("dispatch")
++	}
++	return e
++}
++func (s *processRegistrationSession) Created(ctx context.Context, n int) error {
++	e := s.RegistrationSession.Created(ctx, n)
++	if e == nil {
++		s.stop("created")
++	}
++	return e
++}
++func (s *processRegistrationSession) Finalize(ctx context.Context, o PRObservation) (RegistrationReceipt, error) {
++	a, e := s.RegistrationSession.Finalize(ctx, o)
++	if e == nil {
++		s.stop("opened")
++	}
++	return a, e
++}
++
++type processRegistrationResult struct {
++	Success, Created, Existing bool
++	Receipt                    *RegistrationReceipt
++	Error                      string
++}
++
++func TestRegistrationProcessChild(t *testing.T) {
++	if os.Getenv("ZEO_TEST_REGISTRATION_CHILD") != "1" {
++		return
++	}
++	root := os.Getenv("ZEO_TEST_REGISTRATION_ROOT")
++	phase := os.Getenv("ZEO_TEST_REGISTRATION_PHASE")
++	participant := os.Getenv("ZEO_TEST_REGISTRATION_PARTICIPANT")
++	if !filepath.IsAbs(root) || (participant != "a" && participant != "b") {
++		t.Fatal("invalid private process fixture")
++	}
++	request := req(t)
++	reg := testFileRegistration(t)
++	owner := reg.owners["fixture-owner"]
++	owner.dir = filepath.Join(root, "pr-ledger")
++	reg.owners["fixture-owner"] = owner
++	q := testRegistrationRequest(t, request)
++	net := &processRegistrationNetwork{root: root, participant: participant, barrier: phase == "race", q: q}
++	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
++	defer cancel()
++	doc, e := Open(ctx, &fakePre{rules: allOK()}, goodGit(), net, env, request, OpenOptions{Registration: processRegistration{base: reg, phase: phase}})
++	result := processRegistrationResult{Success: e == nil, Created: doc.Created, Existing: doc.Existing}
++	if doc.Registration != nil {
++		result.Receipt = doc.Registration.Receipt
++	}
++	if e != nil {
++		result.Error = e.Error()
++	}
++	b, e := json.Marshal(result)
++	if e != nil {
++		t.Fatal(e)
++	}
++	if e = os.WriteFile(filepath.Join(root, "result-"+participant), b, 0o600); e != nil {
++		t.Fatal(e)
++	}
++}
++func runRegistrationProcesses(t *testing.T, root, phase string, participants ...string) {
++	t.Helper()
++	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
++	defer cancel()
++	type child struct {
++		cmd    *exec.Cmd
++		output bytes.Buffer
++	}
++	children := make([]*child, 0, len(participants))
++	// Start all before waiting. Cleanup always terminates and reaps only the
++	// explicitly recorded direct children; no pattern kill or grandchildren.
++	defer func() {
++		for _, c := range children {
++			if c.cmd.ProcessState == nil && c.cmd.Process != nil {
++				_ = c.cmd.Process.Kill()
++				_ = c.cmd.Wait()
++			}
++		}
++	}()
++	for _, participant := range participants {
++		c := &child{}
++		c.cmd = exec.CommandContext(ctx, os.Args[0], "-test.run=^TestRegistrationProcessChild$", "-test.count=1", "-test.timeout=15s")
++		c.cmd.Env = append(os.Environ(), "TMPDIR="+root, "ZEO_TEST_REGISTRATION_CHILD=1", "ZEO_TEST_REGISTRATION_ROOT="+root, "ZEO_TEST_REGISTRATION_PHASE="+phase, "ZEO_TEST_REGISTRATION_PARTICIPANT="+participant)
++		c.cmd.Stdout = &c.output
++		c.cmd.Stderr = &c.output
++		if e := c.cmd.Start(); e != nil {
++			t.Fatal(e)
++		}
++		children = append(children, c)
++	}
++	for _, c := range children {
++		e := c.cmd.Wait()
++		crash := strings.HasPrefix(phase, "crash-") || strings.HasPrefix(phase, "lost-")
++		if ctx.Err() != nil {
++			t.Fatalf("bounded child deadline: %v", ctx.Err())
++		}
++		if crash {
++			var exit *exec.ExitError
++			if !errors.As(e, &exit) || exit.ExitCode() != 23 {
++				t.Fatalf("expected original abrupt exit23: %v %s", e, c.output.String())
++			}
++		} else if e != nil {
++			t.Fatalf("process fixture failed: %v %s", e, c.output.String())
++		}
++	}
++}
++func registrationProcessResult(t *testing.T, root, participant string) processRegistrationResult {
++	t.Helper()
++	b, e := os.ReadFile(filepath.Join(root, "result-"+participant))
++	if e != nil {
++		t.Fatal(e)
++	}
++	var r processRegistrationResult
++	if e = json.Unmarshal(b, &r); e != nil {
++		t.Fatal(e)
++	}
++	return r
++}
++func registrationProcessPosts(t *testing.T, root string) int {
++	t.Helper()
++	b, e := os.ReadFile(filepath.Join(root, "posts"))
++	if os.IsNotExist(e) {
++		return 0
++	}
++	if e != nil {
++		t.Fatal(e)
++	}
++	if len(b)%5 != 0 || !bytes.Equal(b, bytes.Repeat([]byte("POST\n"), len(b)/5)) {
++		t.Fatal("malformed process POST evidence")
++	}
++	return len(b) / 5
++}
++
++// Resolve the owning fixture root once, before child spawn/TMPDIR and every
++// journal/result/lock path. Production nofollow behavior remains unchanged.
++func canonicalRegistrationProcessRoot(t *testing.T, root string) string {
++	t.Helper()
++	canonical, e := filepath.EvalSymlinks(root)
++	if e != nil || !filepath.IsAbs(canonical) || filepath.Clean(canonical) != canonical {
++		t.Fatalf("canonical private process root: %q %v", canonical, e)
++	}
++	return canonical
++}
++func TestRegistrationProcessFixtureResolvesAliasedRoot(t *testing.T) {
++	parent := t.TempDir()
++	target := filepath.Join(parent, "actual")
++	if e := os.Mkdir(target, 0o700); e != nil {
++		t.Fatal(e)
++	}
++	alias := filepath.Join(parent, "alias")
++	if e := os.Symlink(target, alias); e != nil {
++		t.Fatal(e)
++	}
++	root := canonicalRegistrationProcessRoot(t, alias)
++	want, e := filepath.EvalSymlinks(target)
++	if e != nil || root != want {
++		t.Fatalf("fixture alias unresolved: %q %q %v", root, want, e)
++	}
++	// Exercise the same actual Open/process path using the canonical root. The
++	// fixture must not report a setup refusal as meaningful pristine evidence.
++	runRegistrationProcesses(t, root, "normal", "a")
++	result := registrationProcessResult(t, root, "a")
++	if !result.Success || !result.Created || result.Receipt == nil || registrationProcessPosts(t, root) != 1 {
++		t.Fatalf("aliased fixture pristine failed: %+v", result)
++	}
++}
++func TestRegistrationIndependentProcessesRaceCrashAndLostAck(t *testing.T) {
++	// Pristine production Open/file adapter/network path must pass first.
++	pristine := canonicalRegistrationProcessRoot(t, t.TempDir())
++	runRegistrationProcesses(t, pristine, "normal", "a")
++	first := registrationProcessResult(t, pristine, "a")
++	if !first.Success || !first.Created || first.Receipt == nil || registrationProcessPosts(t, pristine) != 1 {
++		t.Fatalf("pristine failed: %+v", first)
++	}
++	event, e := os.ReadFile(filepath.Join(pristine, "pr-ledger", "events.jsonl"))
++	if e != nil || len(event) == 0 || event[len(event)-1] != '\n' || registrationDigest(event) != first.Receipt.ReceiptID {
++		t.Fatal("pristine exact newline receipt mismatch")
++	}
++	t.Run("two-process-race", func(t *testing.T) {
++		root := canonicalRegistrationProcessRoot(t, t.TempDir())
++		runRegistrationProcesses(t, root, "race", "a", "b")
++		a, b := registrationProcessResult(t, root, "a"), registrationProcessResult(t, root, "b")
++		if registrationProcessPosts(t, root) != 1 || (!a.Success && !b.Success) {
++			t.Fatalf("race: %+v %+v", a, b)
++		}
++		for _, r := range []processRegistrationResult{a, b} {
++			if r.Success && r.Receipt == nil {
++				t.Fatal("success without receipt")
++			}
++		}
++	})
++	for _, phase := range []string{"crash-dispatch", "crash-created", "crash-opened", "lost-dispatch", "lost-created", "lost-opened"} {
++		t.Run(phase, func(t *testing.T) {
++			root := canonicalRegistrationProcessRoot(t, t.TempDir())
++			runRegistrationProcesses(t, root, phase, "a")
++			lock := filepath.Join(root, "pr-ledger", "dispatch.i-")
++			// Capture original owned lock entries without guessing expiry or unlinking.
++			entries, e := os.ReadDir(filepath.Join(root, "pr-ledger"))
++			if e != nil {
++				t.Fatal(e)
++			}
++			for _, entry := range entries {
++				if strings.HasPrefix(entry.Name(), "dispatch.") {
++					lock = filepath.Join(root, "pr-ledger", entry.Name())
++				}
++			}
++			before, lockErr := os.Stat(lock)
++			posts := registrationProcessPosts(t, root)
++			want := 1
++			if strings.HasSuffix(phase, "dispatch") {
++				want = 0
++			}
++			if posts != want {
++				t.Fatalf("original posts=%d want%d", posts, want)
++			}
++			runRegistrationProcesses(t, root, "normal", "b")
++			result := registrationProcessResult(t, root, "b")
++			if registrationProcessPosts(t, root) != posts || result.Created {
++				t.Fatal("recovery repeated POST")
++			}
++			if strings.HasPrefix(phase, "crash-") {
++				after, e := os.Stat(lock)
++				if lockErr != nil || e != nil || !os.SameFile(before, after) || result.Success {
++					t.Fatalf("stale original lock replaced or ignored: %+v", result)
++				}
++			} else if phase == "lost-dispatch" {
++				if result.Success || result.Receipt != nil {
++					t.Fatal("empty lookup fabricated dispatch recovery")
++				}
++			} else {
++				if !result.Success || !result.Existing || result.Receipt == nil {
++					t.Fatalf("released original recovery failed: %+v", result)
++				}
++				b, e := os.ReadFile(filepath.Join(root, "pr-ledger", "events.jsonl"))
++				if e != nil || len(b) == 0 || b[len(b)-1] != '\n' || registrationDigest(b) != result.Receipt.ReceiptID || bytes.Count(b, []byte{'\n'}) != 1 {
++					t.Fatal("lost-ack receipt not exact/idempotent")
++				}
++			}
++		})
++	}
++}
