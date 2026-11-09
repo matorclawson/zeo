@@ -1,0 +1,5 @@
+# Historical App progress originals, 10 October2026
+
+sow: zeoapp-SOW-34 rev15. Selected44historical prose records previously classified WANTED in the recovery reconciliation. These are inert evidence of past work, **not current SOW authority or permission to execute their old instructions**. Original bytes/names retained. Source cd6d51f692f00c2577876f97a1d18020cd672043; each blob also exactly exists in retained21df1c38870b58085a54595734df560917dc03d0. MANIFEST.json binds original path/blob and bytes/SHA256.
+
+This is a selective record carry, not an archive/copy of the recovery folder. No raw logs, configurations, other-seat source, private inputs or binaries are included. Both generated progress-package provenance/old checksum files were omitted as obsolete packaging. Prior safe-file selection and a new credential-pattern screen applied;0records held by that screen. Publication through Ledger is requested; gold merge is not claimed. Ledger may return explicit OBSOLETE rather than carrying records it judges no longer wanted.
