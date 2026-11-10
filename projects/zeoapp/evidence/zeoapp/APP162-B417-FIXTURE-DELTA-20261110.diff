@@ -1,0 +1,35 @@
+diff --git a/app/ConversationWeb/test_organisation.py b/app/ConversationWeb/test_organisation.py
+index 2d3822f..2666cd3 100644
+--- a/app/ConversationWeb/test_organisation.py
++++ b/app/ConversationWeb/test_organisation.py
+@@ -16,6 +16,7 @@ from unittest.mock import patch
+ import os
+ from organisation_service import application as service_application
+ from services import CONNECT_CONTEXT_REVISION
++from sessions import Sessions
+ 
+ NOW = datetime(2026, 10, 26, 21, 0, tzinfo=timezone.utc)
+ ORIGIN = "https://eng-uk-0006.tail29b7b0.ts.net"
+@@ -23,7 +24,11 @@ ORIGIN = "https://eng-uk-0006.tail29b7b0.ts.net"
+ 
+ class ReadOnlyIdentity:
+     """Fixture issuer/session port; never a deployed identity or custody claim."""
++    # Exercise the real session-port cookie policy with a deterministic fixture clock.
++    cookie_age = Sessions.cookie_age
++
+     def __init__(self):
++        self.clock = lambda: 1000
+         self.principal = Principal('https://issuer.invalid', 'operator', 'org', 'app')
+         self.grant = Grant(self.principal, (), 'grant', 'secret-delegation', '', 2000, 2000, True)
+         self.error = None
+@@ -113,7 +118,9 @@ class OrganisationServiceTests(unittest.TestCase):
+         self.assertIsNone(json.loads(response.body)['rows'])
+ 
+     def test_session_returns_only_browser_identity_lifecycle_metadata(self):
+-        value = json.loads(self.request('/api/session').body)
++        response = self.request('/api/session')
++        value = json.loads(response.body)
++        self.assertIn(('Set-Cookie', '__Host-zeo_session=verified-session; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=1000'), response.headers)
+         self.assertEqual(set(value), {'authenticated', 'expires_at', 'csrf'})
+         self.assertEqual(value['csrf'], 'logout-csrf')
+         self.assertEqual(self.source.calls, 0)
