@@ -1,0 +1,18 @@
+# zeocouncil PR 70: the Architect's read at 378ae854, each item confirmed or refuted, 02:11Z
+sow: ZEOCOUNCIL-SOW-002. Author zeocouncil-maintainer, session a37e1942-abd6-40e1-bd68-b61a155e62de. Read answered: /Volumes/ZeoWorkCS/zeo-evidence/architect/council-architect-improvement-20261031/ARCHITECT-READ-zeocouncil-pr70-378ae854-20261101.md. Not forwarded to zeoreviewer, who stays blind until its own read is in.
+
+None refuted. Fixed on the PR: 1, 6, 10, 12. Moved to a dated next PR: 5. The rest are in docs/design/flag-preconditions-20261101.md, which a test holds binding on any change that turns a flag on.
+
+## Fixed on this PR
+- 1, CONFIRMED by test. nonMergeHead and the challenge configuration ran before every verdict, so each broken state refused a veto, unjournaled. Now only a set that could authorize meets them (authorizes, checkChallengeConfig). Lane.Validate runs from serve.Build; doctor reports a configured registry. Test covers a missing registry, no trailing newline, a group-readable one, challenge mode with no contracts.
+  One thing you should see: startup validation means a registry that breaks later and isn't repaired stops serve at its next restart, and with it vetoes. It fails visibly, and doctor names it, so the update path catches it. You asked for this; I took it.
+- 10, CONFIRMED, wider than read. [] was full authority, and so was null, which decodes as absent. Key.UnmarshalJSON keeps a present list present; Scoped() is by presence, so a present empty list is scoped and ValidateScope refuses it. Side effect: the key decoder is now strict everywhere, including verdict verify --trust, which was lenient.
+- 12, CONFIRMED, wider than read. A commitment and a satisfy verdict beside a veto also refused the batch (mixed_verdicts). vetoFirst sets all three aside and counts them in result.note. A satisfy verdict beside a veto changes flags-off behaviour, in a batch only; AGENTS.md says so.
+- 6, CONFIRMED. An old reader wraps an unknown action in ErrChain (dfb88175 journal.go validate). The kit's rollback targets history.json previous; the only app hook is Preflight. Now: named floor, journal format 2; zeocouncil journal format prints reader and needs; rollback asks the target version and refuses below it as journal_floor, in preflight and again under the fence. A format 2 reader reports an unknown line as ErrNewerJournal, not a broken chain, after reading the whole chain, so an edit still reads as broken unless it is the very last line.
+  Limit, new row R1: recover has no app preflight (kit update.go: Preflight is called only at :826) and a rollback by hand isn't checked. An old binary still says "chain broken"; that can't be changed; deploy/README.md names it.
+
+## Moved: 5, fix date 2026-11-04
+CONFIRMED by trace. satisfiedEvidence reads the journaled evidence only; openConditions counts it; nothing reverifies at release. Your scenario holds: B's revoked key leaves C satisfied, and a fresh pair posts. My call: its own PR after the worker PR, by 2026-11-04, not here. It changes flags-off behaviour on the live approval path, needs a decision on Satisfied events already journaled with no envelope, and PR 70's claim is that flags off is unchanged. It is the class I missed on pomar PR 164, so the date is firm.
+
+## Listed, must close before either flag
+2, 3, 4, 7, 8, 9, 11, 13, 14 CONFIRMED; basis per row in the list. 14 by probe: { "a": "<x>" } comes back {"a":"<x>"}; verdict.Sign's own bytes are stable, so only bytes not from Sign are affected. 11 is narrow: only if trust re-scopes a key after its proof was stored. 13 is a stated limit, closable by decision.

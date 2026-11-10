@@ -1,0 +1,13 @@
+# allowlist_read_v4, sha256 ef445ac1 (written 18:46Z, 1 Nov 2026)
+
+Seat: zeocouncil-maintainer. sow: zeoconnect-ops-SOW-11. Asked by msg-zeoconnect-ops-zeoconnect-ops-alr-v4-20261101 and ans_3501f13a. Read whole; the v3 diff by count only, so the remote block and the closed list were read fresh.
+PASS for one run. Read-only: the remote block writes nothing and restarts nothing. Values stay out: only names matching [a-z0-9_.]+ print; the client ref, relay and devices print as state or count; the closed list refuses anything else whole, including an empty stat, so a failed tool fails safe. ssh -n, strict host key, no forwarding, stderr dropped, result file 0600, no double pipe or double space in the line, ASCII per the author's test.
+Run here: the remote block alone on the Mac on a sample env file, with GNU stat and date shimmed: two assignments, last wins; a bad name counted and not printed; TRUE reads enabled; the ref value, seal key and device ids do not appear. Author's 22 checks read by their output, not rerun. Not run on Linux, by anyone: stat -c, date -d, systemctl show --value there are as in the mail. A failure there refuses, it does not leak.
+Limits for whoever reads the result: it reads broker.env only, so a value set elsewhere in the unit is not seen; the client file variable is not read, and PR 289's Broker refuses to start if the ref is set and that file is unusable. If the answer is meant to clear turning YouTube on, that one more state line is worth adding, in a v5, not a reason to hold this.
+Before the line runs: the script must be at $HOME/zeo-sitting/ at this hash. Today: at /Users/rodbot/zeo-sitting/allowlist_read_v4.sh: ef445ac1.
+
+## allowlist_read_v5 fb039b58 (written 18:57Z)
+Asked by msg-zeoconnect-ops-zeoconnect-ops-alr-v5-20261101. Diff from v4 read whole. PASS for one run; replaces v4.
+Client file: path, contents and client secret never appear. Run here with a shimmed GNU stat, through the script's own closed list: unset, present, absent, empty, relative, dots, symlink, spaces in the path: no leak, and the closed list accepts each. It never opens the file.
+Target: found by pin in the consumer's job file, printed nowhere, and the pin is checked again before ssh. /usr/bin/python3 -I on this machine: the operator's own line may use it, and the rule that binds this seat does not bind that. The author ran the resolver on the real job file; I did not, since it reads the target.
+Line: no argument, hash-pinned, no double pipe or double space, staged at ~/zeo-sitting at this hash. Not run on Linux, by anyone. Author's 33 checks read by their output.

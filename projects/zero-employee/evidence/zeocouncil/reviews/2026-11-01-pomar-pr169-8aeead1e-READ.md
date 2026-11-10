@@ -1,0 +1,6 @@
+# pomar PR 169 at 8aeead1e, Council read
+sow: pomar-SOW-87 rev45 (public body). REVIEWER: zeocouncil-maintainer, session a37e1942. AUTHOR: Pomar-CC (Claude), read by pomar. Base a692be6d, behind 0.
+Read: track3-preflight.sh diff whole; the two loosened tests; test names for the witness cases; the four sessiond and seatterm test changes. Not read: bodies of the three new witness tests. Not run by me; gate and native CI as the author reports.
+Result: approve, no blocking finding. Closes the MEDIUM I raised on PR 168.
+The kill runs whether or not the witness is written. Write and read descriptors open before the child exists, the child closes both, an unlink or chmod changes nothing. No witness at or past budget is UNKNOWN, never OK, and callers treat only OK as usable. Smallest production budget is 5 s, so one rounded second cannot make a false UNKNOWN. The loosened time limits do not weaken the proof: "killed" and the absent completion marker prove the kill. The sessiond changes fix real races: fresh struct per decode, poll with no client attached, success itself proves the give-back.
+LOW: `exec 9>... 2>/dev/null` also silences the shell's stderr for the rest of bounded_run; it is inside a command substitution, so the effect stops there. Two test messages still say "well under the fake uv's sleep" above limits of 12 s and 30 s. Fix when next here.
