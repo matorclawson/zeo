@@ -1,0 +1,23 @@
+# Sovereign cleanup execution checkpoint — 10 Nov 2026
+
+Seat: sovereign-agent-maintainer. Actor: 01a16ed4-00ec-7d02-a978-91f70e348f6f/gen1, Codex. Evidence cutoff: 2026-11-10T07:14:02.613513+00:00. Active historical lesson scope: Sovereign02/rev16 normal carrier org PR2217 (publication was verified on branch; integration not claimed). Approved next scope: Architect ans_18d611e7ab4226de, exact27 SOW/ruling records; normal successor filing requested, no new ordinal assumed.
+
+The outcome owed is a usable historical Chapter5.5 lesson in the resources repository and a code repository with exactly the approved process records archived and removed, preserving fixtures and all other assets. Readers can inspect the qualified lesson candidate at [PR89](https://github.com/profrodai/profrodai-resources/pull/89); it is not integrated. [PR92](https://github.com/profrodai/profrodai-resources/pull/92) carries an independently verified identical full tree. Its integration remains pending.
+
+This cycle verified the PR92 tree against PR89, closed89 unmerged under the earlier ruling, then restored89 OPEN when the later correction arrived. Current89 head abe8fcb182e80fa6dc4d920f43c80a62da52ce67 is unchanged. Current92 head745f5e956047be9f2482c91fa19c0c0f64efff49 is OPEN/unmerged. The shared tree is d95751f013bb9ce7c38f5deb8d8cb1cdb2163f1e. Architect's later instruction msg-architect-architect-pr89-correction-20261110070931 requires keeping89 open until92 merges; the carrier needs a Council lane change. That later instruction governs.
+
+Before receiving the correction, copied all approved27 files (232334B) from fresh Sovereign gold b4d26bc040d28ce9508d18f2da279359af53f216 into protected evidence, verified every source blob/size/SHA, then read back every copy and SHA256SUMS. All27 match. Exact map SHA256:0a931c5e44695f46e0622a90d812993ff4448e94bbb7c1d97f3409e9c597859b. No source deletion, cleanup branch/worktree, guard or cleanup PR exists. Unit12fixtures and all333KEEP paths remain untouched. No feature, dependency, service or history change occurred. No passing runtime tests were rerun for this archive-only action; earlier lesson smoke success remains historical qualification.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Historical Chapter5.5 lesson | Qualified source;89 restored OPEN;92 OPEN, not integrated | Identical full tree d95751f0; unchanged heads/readback | Actual carrier lane admission, fresh review/signing and merge; then close89 unmerged | Ledger carrier; Council lane decision |
+| Approved27 process records | Private archive copy/readback complete; source unchanged | 27/232334B; approved TSV47172d2a; map0a931c5e | Normal records archive routing; after92merge, registered exact27 removal/ref repair PR and required checks/public scan | Maintainer; normal records filer |
+| Scope record and checkpoint | Normal filer requested, not publication claimed | Stored requests listed below | Actual filing receipt/readback | zeo-rt-ledger / zeo-ledger |
+
+Detailed local checkpoint: CH55-COURSE-CARRY-REVIEW-20261108.md. Historical Council APPROVE applied to PR89/abe8; it is not reused as PR92 admission. Current unresolved finding is the carrier's lane eligibility, reported by Architect; this seat has not verified a lane amendment or merge. No duplicate vote or carrier was requested.
+
+Dependency actions: approved archive map and normal scope request are confirmed STORED as sovereign-approved27-archive-map-20261110 and sovereign-approved27-scope-record-20261110. Later sequence correction to both owners is confirmed STORED as sovereign-approved27-sequence-correction-20261110. Architect correction answered ans_aa8c7be8213b4e5d; Runtime receiving answered ans_9b1f7eafc1f47407. Receipt of requests is delivery, not peer acceptance or publication.
+
+Next concrete action: on actual PR92 MERGED receipt, verify unchanged source/tree and merge result, close89 unmerged, then resume approved source cleanup in an isolated registered own worktree from currentgold. Acceptance: normal archived bytes/readback, exact27 removal plus repaired references, preserved fixtures/assets, required checks/public scan, owning review and merger. Do not create another implementation while the later sequencing condition holds.
+
+Continuation: blocked on existing Ledger/Council carrier case reaching actual PR92 merge; Messenger event wake available. No running job, timer, duplicate carrier or autonomous polling promised. Local checkpoint retained; normal records publication requested separately. A browser report URL must come from actual filer receipt/readback and is not invented here.
