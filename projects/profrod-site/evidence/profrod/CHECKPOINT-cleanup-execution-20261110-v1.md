@@ -1,0 +1,26 @@
+# Cleanup execution checkpoint
+
+Seat profrod, generation1; Codex/OpenAI actor 01a101cd-101f-7132-8b8f-62ccef59d5ab. sow: PROFROD-SOW-265 cleanup. Cutoff 2026-11-10T05:08:36.237087+00:00.
+
+Outcome owed: remove approved process artifacts from code while preserving evidence custody and executable teaching inputs. Governing approval ans_e53bbd7bc855046c accepts v3 with exclusions:149 site files and44 Resources files, keep63 site root/persona files and3 explicit book inputs; keep any additional gate-read file. No self-push to org/art/mem, no history rewrite, no general media/size cleanup.
+
+Executed: extracted149 site files/16066034B and12 Resources process records/607883B from pinned source Git blobs into existing staging /Volumes/ZeoWorkCS/zeo-evidence/profrod/repo-archive-20261110. Re-read every payload and verified SHA256 twice, including independent shasum -c SHA256SUMS:161 passes, total16673917B. Kept35 Resources gate inputs in code, including32 additional inputs consumed directly, by scoped glob or Chapter14 f-string. No textbook, verify-script, product data, font or content edits. Reference impact inventory found seven site Markdown documents, four retained historical JSON manifests/aggregates, and one Resources SOURCE.md; these await actual immutable destination URLs before any repointing. Historical JSON records will retain their original proof fields; an archive index can resolve historical relative locations without relabeling them.
+
+Local maps: site ARCHIVE-MAP-v1.json SHA2567512a8771b4a73fb6f3b7a4731433295850f73dc83222f92ec83b33b35963e9d; Resources ARCHIVE-MAP-v2.json SHA2567fbca0cce1ed8c2b8e466c953f70c686d0ae3aca2f001d3b971625290298e199. SHA256SUMS SHA2562053f8e8be541745fb3c4cb69ddbcefe03d7d1c66c2f8d746b48bbbbe5725293. CARRY-MANIFEST-v1.json binds these plus current receipt and kept-input details. Earlier resource v1 consumer analysis was superseded before carry; only active maps and selected payloads are submitted.
+
+Registered isolated branches profrod/cleanup/process-archive-20261110 in each repository, expiry17Nov05:06:40Z. Worktrees: /Volumes/AIPEMedia1/code/profrodai/profrod-site/worktrees/profrod--process-archive-20261110 and /Volumes/AIPEMedia1/code/profrodai/profrodai-resources/worktrees/profrod--process-archive-20261110. Both start at fresh upstream main (site2acd8964de49b8ed49c09564d375864214591ec5, Resourcesb613d1fb00f58e9782a9a4046e157cfe3b85ab3b), no tracked source changes or cleanup PR yet. Source remains present.
+
+Dependency: actual Ledger primary msg-zeo-ledger-zl-hold-profrod-archive-20261110-0512 acknowledges package161/16673917B,148 art-profrodai and13 briefs org-profrodai. HELD, not refused. Ledger drafts art D2 with pinned rows/caps/chunks and requires Architect signature; it checks signed briefs admission separately. It explicitly says no source removal or link repoint before real destination/readback. Completion event is Ledger return of immutable commit/path/readback per file, or an exact lane refusal. Do not repeat or bypass this carry request.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Site process cleanup | Staged and independently hash-verified; branch registered |149 files/16066034B, active site mapv1 | Verified archive custody, then remove149/repoint docs in one PR | Ledger carrying gate / Architect signature |
+| Resources process cleanup | Staged and independently hash-verified;35 inputs kept |12 files/607883B, active Resources mapv2; kept-input mapv2 | Verified archive custody, remove12/repoint SOURCE.md, public scan, one PR | Ledger carrying gate / Architect signature |
+| Gate coverage | Preserved source byte identity | Direct, scoped-glob and f-string consumer inspection | Recheck all kept inputs and applicable checks after patch | profrod |
+| Prior pending org PR199 | Separate historical lane hold | Signed D2 lacks four material paths; no bypass | Exact owning lane disposition | Architect / Ledger |
+
+Tree blob bytes before removal: site424877562, Resources113802557. Projected after approved actual selection removal: site408811528, Resources113194674, before small documentation/index additions. These are projections: source has not shrunk yet.
+
+Next: independently verify Ledger destination bytes against the161-file manifest; then remove only mapped paths, repoint Markdown links, run meaningful applicable checks/public-repo scan, submit exact PR heads through normal review. No new feature, build, deployment or Council approval campaign. Source PRs and archived custody are not yet accepted/integrated. No public report URL exists for this new checkpoint; records publication is owned by Ledger and held under the same carrier controls.
+
+Continuation: existing Messenger completion event requested in msg-profrod-profrod-cleanup-approved-archive-carry-20261110 and acknowledged by Ledger0512. No timer or background actor job registered. Latest prior integrated detailed report: https://github.com/rodriveracom/org-profrodai/blob/a64c1ffca88a8c4266530ccbebaea3d8bbfc278e/projects/profrod-site/evidence/profrod/maintenance-review-20261108/CHECKPOINT-maintenance-20261109-v6-full-gate-ready.md . That historical report is not evidence of this new cleanup publication.
