@@ -1,0 +1,9 @@
+sow: zeoapp-SOW-34 rev15. Base actualmain b178269c / qualified tree42d42780.
+
+Read-only apply-check found fixture-api.ts and server/app.ts context mismatches. Three-way merge using reconstructed prior blob inputs auto-merged fixture-api.ts while preserving the R15 controls. Only server/app.ts remained unmerged: Services retained authFailureReporter AND added workflow/agents; error handler retains fixed auth validation journal, new WorkflowError statuses and413 body bound. New global strict JSON parser and workflow routes retained. No side chosen wholesale.
+
+Verified retained personalReady editor hydration, unknown unavailable request counts, unavailable-service set-aside guard, all framework-* default selection and critical matrix; currentSSR noJS/auth return/stamp/lock/gate source unchanged. New fixture source controls share the same Feeds.read path as dispatch binding, avoiding a fake browser/API digest split. Two-session fixture and test-only reset are process-local and absent production main; actual browser origin is loopback4173. Existing unavailable behavior tests now explicitly inject unavailable APIs, rather than relying on new services being absent.
+
+UA LOW actually compares Python zeoapp-web/1 with TS dated-council string, per Council READ line80. Retain stable existing product identity zeoapp-web/1 in TS, leaving Python rollback source untouched. Both strings received400JSON on empty credential-free ENG exchange probes; final value1 preserves deployed product identity. No successful exchange/real sign-in or organisation request is proven by that rejection probe. Connect owner reports no inbound UA requirement; no Cloudflare policy changed.
+
+Personal-sync visible labels now name ZeoApp account; legacy agenda-personal-workspace/v1 wire schema remains unchanged. This is not Agenda occurrence integration.

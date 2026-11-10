@@ -1,0 +1,37 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeoapp",
+  "repo_id": 1376428358,
+  "pr": 159,
+  "head": "fbb3a33a538a452381b1e9c0bc755ffec4149db4",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "app/TodosWeb/src/message-reply.tsx",
+      "line": 75,
+      "text": "MESSAGE-DRAFT-BINDING-01: Text exists only in component state until Send, when the current message prop supplies reply_ref/source_digest. A same-message-id feed refresh after typing silently binds the old draft to the revised message, so the server cannot reject it as an old-source draft. Unmount on feed outage, sign-in loss, navigation or reload also loses this unsent text. Persist authored text with its original source/ref on first edit, retain/recover it across these transitions, and require explicit review instead of silently rebinding. Add controls for a source/ref change before Send and exact text recovery after outage/auth loss/reload."
+    },
+    {
+      "severity": "medium",
+      "path": "app/TodosWeb/src/message-reply.tsx",
+      "line": 29,
+      "text": "MESSAGE-PENDING-RECOVERY-01: Failed parsing/reading of a saved pending original sets a notice but leaves pending null and does not disable new Send. Typing then sending creates another operation ID and overwrites the recovery key, even though the unreadable original may already have been accepted. Track recovery readiness/failure explicitly, preserve unreadable bytes and refuse replacement/POST until resolved safely. Test malformed/unsupported saved originals, valid exact retries, and genuinely absent storage."
+    },
+    {
+      "severity": "medium",
+      "path": "app/TodosWeb/server/workflow/store.ts",
+      "line": 206,
+      "text": "OUTBOX-CLAIM-BOUNDS-01: candidates loads every retained principal row with SELECT * / all(p), parses terminal histories, then applies slice(0,50). Per-thread admission does not bound total rows; distinct absent task IDs can also accumulate refused operations. Claim cost and synchronous event-loop blocking grow without bound although returned claims are capped. Bound eligible selection/work in SQL or an equivalent indexed bounded scan, and define account-level admission/history bounds while preserving dedup evidence. Test a large terminal history with a small eligible queue; cap reads/work, not only returned items."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-10T14:28:12Z"
+}
