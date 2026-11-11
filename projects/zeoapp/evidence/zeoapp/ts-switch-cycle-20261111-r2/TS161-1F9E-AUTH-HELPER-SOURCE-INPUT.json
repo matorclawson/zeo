@@ -1,0 +1,147 @@
+{
+  "schema": "zeoapp.auth-retirement-source-input/v1",
+  "sow": "zeoapp-SOW-34 rev15 / Runtime715",
+  "at": "2026-11-11T03:24:24.538083+00:00",
+  "stage": "CANDIDATE_SOURCE_AND_PROPOSED_FIXED_POLICY_NOT_EXECUTABLE_HELPER",
+  "candidate_head": "1f9e112f03ab0637114a43582f5cf947822091c4",
+  "qualified_linux_release": null,
+  "executable_helper": null,
+  "source_pins": [
+    {
+      "head": "1f9e112f03ab0637114a43582f5cf947822091c4",
+      "path": "app/TodosWeb/server/main.ts",
+      "git_blob": "d9176e58a45a997a9c74e46d265d606364318439",
+      "bytes": 1980,
+      "sha256": "463fd788f14fb4fb8809fbaee80a64ca48f1bcc2f10b58a3c4f39ed9410aa7a2"
+    },
+    {
+      "head": "1f9e112f03ab0637114a43582f5cf947822091c4",
+      "path": "app/TodosWeb/server/sessions.ts",
+      "git_blob": "df092d90e46bf29b99bc98550c069c49e105693c",
+      "bytes": 5622,
+      "sha256": "aa60179a70d783939b0644877de1f569665a48b8adce4b2686e5955955d0c4d7"
+    },
+    {
+      "head": "1f9e112f03ab0637114a43582f5cf947822091c4",
+      "path": "app/TodosWeb/server/workflow/store.ts",
+      "git_blob": "e3700212587d04faa1e8b691660abdfcdb63be1b",
+      "bytes": 13998,
+      "sha256": "0367c028f9a680bd1cf90cebb72ba2f5e8a47c7dd99ec09b1d9d9d5e8afcaa8f"
+    },
+    {
+      "head": "1f9e112f03ab0637114a43582f5cf947822091c4",
+      "path": "app/TodosWeb/server/custody.ts",
+      "git_blob": "9426c3cdd11b40a21f95f86c428c9b02b19bce57",
+      "bytes": 1422,
+      "sha256": "734e7316f37c3b6793f9733f738329b51ae68e4a1b12ba3a3768c48de6abac01"
+    },
+    {
+      "head": "1f9e112f03ab0637114a43582f5cf947822091c4",
+      "path": "app/TodosWeb/server/config.ts",
+      "git_blob": "5fb497abd766522f8b6c1375f1d99edb477bf003",
+      "bytes": 1970,
+      "sha256": "24e659122e3e85ab159aed983c64eb260bc3c28edb03e3043ebd83abec378b7a"
+    }
+  ],
+  "authority": "Runtime sole private-state program under original context, verified backup, quiescence and outer/feed/store order; no parallel App controller",
+  "database": {
+    "basename": "web-sessions.sqlite3",
+    "location": "Reviewed config.private_store; root/path from original admitted manifest only",
+    "siblings": [
+      "-wal",
+      "-shm"
+    ],
+    "service_uid": "Actual installed config.service_uid, not guessed from candidate source",
+    "custody": "Canonical private root0700; regular single-link owner service_uid files0600, no symlinks; inspect must not instantiate Sessions, WorkflowStore or DatabaseSync constructor which may CREATE",
+    "auth_tables": {
+      "login_attempts": [
+        [
+          "id",
+          "TEXT",
+          "PRIMARY KEY"
+        ],
+        [
+          "verifier",
+          "TEXT",
+          "NOT NULL"
+        ],
+        [
+          "expires",
+          "REAL",
+          "NOT NULL"
+        ],
+        [
+          "return_path",
+          "TEXT",
+          "NOT NULL"
+        ]
+      ],
+      "web_sessions": [
+        [
+          "id",
+          "TEXT",
+          "PRIMARY KEY"
+        ],
+        [
+          "principal",
+          "TEXT",
+          "NULLABLE"
+        ],
+        [
+          "expires",
+          "REAL",
+          "NOT NULL"
+        ],
+        [
+          "csrf",
+          "TEXT",
+          "NOT NULL"
+        ],
+        [
+          "status",
+          "TEXT",
+          "NOT NULL"
+        ]
+      ]
+    },
+    "preserve_account_tables": [
+      "personal_documents",
+      "personal_operations",
+      "thread_operations",
+      "thread_receipts",
+      "task_runs"
+    ],
+    "other_objects": "Unexpected or incompatible schema/triggers/views/identity are refusal, never automatically migrated or deleted"
+  },
+  "proposed_fixed_sql": {
+    "transaction": "BEGIN IMMEDIATE / COMMIT; rollback on precommit failure; no caller SQL",
+    "expire_login_attempts": "UPDATE login_attempts SET expires=0",
+    "revoke_sessions": "UPDATE web_sessions SET status='revoked', expires=0",
+    "verification_predicates": [
+      "Every login_attempts expires equals0",
+      "Every web_sessions status equals revoked AND expires equals0",
+      "Session.require rejects status!=ready or expired; callback refuses expired pending attempt before exchange",
+      "Current account table rows/schema/indexes preserved exactly; private invariance proof stays in protected receipts, not public hashes/counts"
+    ],
+    "prohibited": [
+      "DROP/DELETE account tables",
+      "session migration",
+      "replay exchange/refresh",
+      "restore older account data",
+      "launch API to inspect absent store",
+      "delete SQLite WAL/SHM by filename"
+    ]
+  },
+  "positive_absence": "Inspect canonical root and exact main/WAL/SHM descriptors without creation; main absent plus leftover siblings or ambiguous custody is UNOBSERVED, not ABSENT. A proven absent auth namespace returns new same-op phase-bound ABSENT receipts with zero DB/schema creation.",
+  "phase_policy": "No session migration in either direction. Retire both Python and TS auth namespaces that are PRESENT for the reviewed transition. For rollback/fallback, new same-op POST_SELECTION_RESTORE proofs bind original immutable snapshot and actual selection effect before startup; do not reuse activation proofs.",
+  "python_namespace": "Existing frozen7043 source matrix remains authoritative source input: hashed login/session rows and indexes, global custody lock retained, unknown files untouched. This document grants no Python feature/fixture work or new Python program.",
+  "required_tests_not_run": [
+    "Populated SQLite auth revoked while five populated account tables unchanged",
+    "Bad schema/trigger/owner/link/canonical path refuses before auth effect",
+    "Positive ABSENT has zero DB-create calls; orphan WAL/SHM refuses",
+    "Old cookie and attempt rejected at real consumer with zero Connect exchange",
+    "Lost commit reply reconciles original context, no repeat completed retirement",
+    "Rollback restore reintroducing old auth requires new postrestore retirement/verification",
+    "Integrity/durability/phase mismatch stays UNKNOWN/closed"
+  ]
+}
