@@ -1,0 +1,49 @@
+
+COMMAND ['npm', 'ci', '--ignore-scripts', '--no-audit', '--no-fund', '--offline']
+
+added 118 packages in 3s
+
+COMMAND ['node', 'scripts/generate-core-validator.mjs']
+
+COMMAND ['npm', 'run', 'typecheck']
+
+> zeo-operator-todos@0.1.0 typecheck
+> tsc --noEmit
+
+
+COMMAND ['node', '--test', 'tests/operator-feed-wire.test.ts', 'tests/operator-publisher-http.test.ts', 'tests/operator-feed-transport.test.ts', 'tests/typescript-service.test.ts']
+✔ V11 client half-closes exactly one bound request and waits for fragmented reply EOF (12.948042ms)
+✔ V11 short, oversized and trailing replies are UNKNOWN without retry (4.045ms)
+✔ V11 full reply without EOF times out UNKNOWN and never repeats original (4003.346375ms)
+✔ V11 different credential or invalid request id refuses before socket dispatch (3.341625ms)
+✔ pair parser preserves original source bytes and validates both mandatory profiles (3.28475ms)
+✔ wire parser refuses duplicate JSON, bad UTF8, extra fields, malformed CAS and noncanonical base64 (0.871333ms)
+✔ confirmed commit needs internally consistent full receipt; UNKNOWN never masquerades as confirmation (1.48525ms)
+✔ CAS refusal must carry same-operation current digests; other failures cannot leak them (0.220583ms)
+✔ read response cannot turn pending authority or partial pair into a confirmed receipt (0.54825ms)
+✔ receipt must match the exact intended bytes and source times cannot be future (1.030083ms)
+✔ HTTP commits only the validated original pair, without forwarding bearer/cookie headers (68.645792ms)
+✔ publisher auth runs before parsing; cookie, query and wrong/expired/mixed/overlong roles never dispatch (23.232875ms)
+✔ invalid second publication, duplicate JSON, extra profiles and wire caps cause zero mediation (3.795167ms)
+✔ same-lock CAS digests, expected maintenance423 and pending root UNKNOWN retain their closed responses (3.16775ms)
+✔ malformed or mismatched mediator success cannot become a confirmed publication (4.765ms)
+✔ unconfigured transport refuses before dispatch; dispatched failures and stalled calls remain UNKNOWN without retry (4008.126125ms)
+✔ actual HTTP duplicate publisher headers refuse before the mediator (23.593625ms)
+✔ configuration keeps the five-key credential and rejects mixed scope, excessive lifetime and duplicate publishers (2.320834ms)
+✔ owner golden is pinned and identity grants forbid refresh, classes and wrong lifetimes (1.934542ms)
+✔ callback requires matching cookie, spends the code once and stores the return URL (5.176292ms)
+✔ slow human gets a clean restart and no late exchange (0.397958ms)
+✔ uncertain exchange cannot be replayed, and disallowed principal cannot acquire a session (0.487334ms)
+✔ task projection isolates invalid and duplicate rows while preserving exact command bytes (5.195709ms)
+✔ strict JSON refuses duplicate keys, malformed data and nonfinite numbers (0.253ms)
+✔ HTTP entry enforces identity, exact paths, CSRF and pure public shell (59.477667ms)
+✔ SQLite app session survives token expiry and slides for thirty days after reopen (3.919375ms)
+✔ persistent identity cookie, logout and revocation follow the local thirty-day lifetime (6.47075ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4369.363917

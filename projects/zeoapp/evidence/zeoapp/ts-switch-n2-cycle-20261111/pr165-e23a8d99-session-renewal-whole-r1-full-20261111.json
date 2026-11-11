@@ -1,0 +1,190 @@
+{
+  "pr": 165,
+  "head": "e23a8d99987dd21919e696767396e4ce12dcbc7c",
+  "branch": "zeoapp/session-renewal-best-effort-20261111",
+  "host": "ENG-UK-0006",
+  "user": "rodbot",
+  "uid": 503,
+  "supervisor_pid": 14782,
+  "checkout": "/Users/rodbot/zeo/seat-gates/zeoapp/pr158-e3911a27-typescript-r2",
+  "log": "/Users/rodbot/zeo/seat-gates/zeoapp/pr165-e23a8d99-session-renewal-whole-r1-full-20261111.log",
+  "authority": "msg-architect-architect-zeoapp-161-notes-20261111; PR161 mergedcad4; same bounded ENG parallel rule; CONTRIBUTING.md same-identity ENG seat-gates route",
+  "started": "2026-11-11T04:45:16.734041+00:00",
+  "commands": [
+    {
+      "command": "exact offline TS dependency setup",
+      "argv": [
+        "npm",
+        "ci",
+        "--ignore-scripts",
+        "--no-audit",
+        "--no-fund",
+        "--offline"
+      ],
+      "exit": 0,
+      "runner_stop": null,
+      "seconds": 5.508
+    },
+    {
+      "command": "generate existing pinned core validators",
+      "argv": [
+        "node",
+        "scripts/generate-core-validator.mjs"
+      ],
+      "exit": 0,
+      "runner_stop": null,
+      "seconds": 4.86
+    },
+    {
+      "command": "TypeScript typecheck",
+      "argv": [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "exit": 0,
+      "runner_stop": null,
+      "seconds": 5.055
+    },
+    {
+      "command": "focused TypeScript session service",
+      "argv": [
+        "node",
+        "--test",
+        "tests/typescript-service.test.ts"
+      ],
+      "exit": 0,
+      "runner_stop": null,
+      "seconds": 5.103
+    },
+    {
+      "command": "make verify",
+      "argv": [
+        "make",
+        "verify"
+      ],
+      "exit": 0,
+      "runner_stop": null,
+      "seconds": 963.703
+    }
+  ],
+  "negative_controls": {
+    "N2 committed POST regression rejects original renewal hook": {
+      "exit": 1,
+      "intended_failure_observed": true,
+      "stdout_sha256": "3b0ca13152937493bb9b53ba270eb36992503501f0adbb1bfe3da3d482f18c30"
+    }
+  },
+  "max_observed_bytes": 19330363392,
+  "phase": "complete",
+  "synthetic_only": true,
+  "whole_gate": "PASS",
+  "overlap_checks": [
+    {
+      "stage": "exact offline TS dependency setup",
+      "observed": [
+        {
+          "pid": 92918,
+          "executable": "/Library/Developer/CommandLineTools/usr/bin/make",
+          "controller": false
+        }
+      ],
+      "loadavg": [
+        6.17041015625,
+        6.10791015625,
+        6.50146484375
+      ],
+      "scope": "Current UID503 untruncated comm-last wide process+controller metadata; load observed, no invented threshold"
+    },
+    {
+      "stage": "generate existing pinned core validators",
+      "observed": [
+        {
+          "pid": 92918,
+          "executable": "/Library/Developer/CommandLineTools/usr/bin/make",
+          "controller": false
+        }
+      ],
+      "loadavg": [
+        6.869140625,
+        6.26513671875,
+        6.55029296875
+      ],
+      "scope": "Current UID503 untruncated comm-last wide process+controller metadata; load observed, no invented threshold"
+    },
+    {
+      "stage": "TypeScript typecheck",
+      "observed": [
+        {
+          "pid": 92918,
+          "executable": "/Library/Developer/CommandLineTools/usr/bin/make",
+          "controller": false
+        }
+      ],
+      "loadavg": [
+        6.73486328125,
+        6.255859375,
+        6.54345703125
+      ],
+      "scope": "Current UID503 untruncated comm-last wide process+controller metadata; load observed, no invented threshold"
+    },
+    {
+      "stage": "focused TypeScript session service",
+      "observed": [
+        {
+          "pid": 92918,
+          "executable": "/Library/Developer/CommandLineTools/usr/bin/make",
+          "controller": false
+        }
+      ],
+      "loadavg": [
+        6.70166015625,
+        6.263671875,
+        6.54248046875
+      ],
+      "scope": "Current UID503 untruncated comm-last wide process+controller metadata; load observed, no invented threshold"
+    },
+    {
+      "stage": "make verify",
+      "observed": [
+        {
+          "pid": 92918,
+          "executable": "/Library/Developer/CommandLineTools/usr/bin/make",
+          "controller": false
+        }
+      ],
+      "loadavg": [
+        6.599609375,
+        6.2548828125,
+        6.53564453125
+      ],
+      "scope": "Current UID503 untruncated comm-last wide process+controller metadata; load observed, no invented threshold"
+    }
+  ],
+  "parallel_authority": "msg-architect-architect-zeoapp-ts161-parallel-20261111",
+  "active_child_pid": 25213,
+  "max_owned_rss_bytes": 2815066112,
+  "negative_baseline_sha256": "a5ffda50ad6adcb49e7183c8273fa8c50e270c71713fa7398c131d30e9a1989c",
+  "build_stamp": {
+    "schema": "zeoapp.web-build-stamp/v2",
+    "platform": {
+      "os": "darwin",
+      "cpu": "arm64",
+      "libc": "none"
+    },
+    "source_commit": "e23a8d99987dd21919e696767396e4ce12dcbc7c",
+    "node_version": "24.22.1",
+    "api_origin": "http://127.0.0.1:4380",
+    "lockfile_sha256": "930f77aa8653d42d2f5601bf595a6888a8ec1bf0a74a6bf431670297b168077b",
+    "next_version": "16.4.6",
+    "fastify_version": "5.12.8"
+  },
+  "preflight_pass": true,
+  "qualified": true,
+  "head_after": "e23a8d99987dd21919e696767396e4ce12dcbc7c",
+  "status_after": "",
+  "ended": "2026-11-11T05:02:17.254856+00:00",
+  "log_sha256": "b9ee06ebba85daf208a69352f18312cfccc1cc5eebadc29c06439b264b395359",
+  "log_bytes": 142847,
+  "seat_allocated_bytes": 18866835456
+}

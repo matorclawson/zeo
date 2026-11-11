@@ -1,0 +1,60 @@
+{
+  "sow": "zeoapp-SOW-34 rev15",
+  "stage": "SOURCE_INPUTS_AND_CONCRETE_PAIR_PROPOSAL_NOT_NATIVE_ADMISSION",
+  "candidate_auth": {
+    "qualified_source": "1f9e112f03ab0637114a43582f5cf947822091c4",
+    "merged_tree_equal": "cad4f060335c693e8472942f3106581b44eaae1c",
+    "source_policy": "/Volumes/ZeoWorkCS/zeo-evidence/zeoapp/TS161-1F9E-AUTH-HELPER-SOURCE-INPUT-20261111.json",
+    "source_policy_sha256": "1b1908e4ddfffe6592d6a908d3deb32ad222e515913d1a62e33a2065db0a4249",
+    "executable_helper": null,
+    "qualified_linux_release": null,
+    "not_held_reason": "App source policy held; sole privileged filesystem/SQL program belongs to Runtime. Actual qualified Linux artifact/profile and final protected helper/receipt are NOT_HELD."
+  },
+  "publisher_source": {
+    "head": "7ff928692916507f340496a525aefaf8cb7d1eab",
+    "pr": "https://github.com/rodriveracom/zeoapp/pull/164",
+    "http": "IMPLEMENTED_FOCUSED_23_PASS",
+    "transport": "NOT_IMPLEMENTED",
+    "pair_reader": "NOT_IMPLEMENTED",
+    "no_app_validator": "NOT_IMPLEMENTED"
+  },
+  "V11": {
+    "sha256": "439b81e6940208ecadb9b3d788a89a4260903f088f909e689042e4893a2ca7fc",
+    "decision": "AGREE_SCOPED_SOURCE_INTERFACE",
+    "limits": {
+      "commit_payload": 1604096,
+      "read_reply_payload": 16384,
+      "http_payload": 1600000,
+      "tasks_original": 1048576,
+      "alerts_original": 131072,
+      "pair_container": 2097152,
+      "client_ipc_ms": 4000
+    },
+    "ownership": "Runtime feed-mediate per-connection Accept=yes; Ops one-shot core delegates trusted held-lock library calls, not socket recursion. Pubctx distinct from deployctx; legacy-only handoff; UNKNOWN publication fence never rollback veto."
+  },
+  "pair_container_proposal": {
+    "schema": "zeoapp.operator-feed-pair-state/v1",
+    "exact_keys": [
+      "schema",
+      "request",
+      "receipt"
+    ],
+    "request": "Exact existing zeoapp.operator-feed-pair-request/v1 with expected and canonical base64 publications, no extra keys",
+    "receipt": "Exact existing PairReceipt with both original SHA256/source observation times and same recorded_at; validate against actual request original bytes",
+    "serialization": "UTF8 JSON.stringify fixed top-level schema,request,receipt order; request schema,expected,publications fixed order; payload encoded once; validate duplicates/unknown keys/types/canonical base64/original profile schemas/digests/source times; no source restamping",
+    "fingerprint": "SHA256 canonical JSON.stringify of request normalized in fixed schema,expected(tasks,alerts),publications(tasks,alerts) order; request UUID remains in receipt/protected original intent; root credential/peer binding stays protected",
+    "reader": "Prefer existing pair only if strict valid. Present unsafe/corrupt pair refuses; no legacy fallback. Legacy only if pair is positively absent. No consumer implementation yet.",
+    "native_caps": "2MiB each current/previous/protected lastgood/candidate/temp overlap separately counted; aggregate deadline/bytes/inodes native manifest NOT_HELD"
+  },
+  "no_app_validator_proposal": {
+    "interface": "Fixed source entrypoint; enum validate-request|validate-pair-state only, one bounded strict UTF8 JSON stdin then EOF; no paths, SQL, bearer, write, network or dynamic module selector",
+    "result": "Propose closed metadata-only {schema,kind,valid,error,request_sha256,pair_sha256,publications,receipt}; valid result uses actual digests/source times/byte counts, failure all metadata null and fixed error. Exact Zod/result source next after joint shape agreement.",
+    "runtime": "Fixed admitted unprivileged runtime/source, never arbitrary App modules as root; actual source hash/deadline/profile must pin before native use"
+  },
+  "empty_absent_legacy": {
+    "decision": "REFUSE_UNTIL_QUALIFIED",
+    "error": "SCHEMA_UNSUPPORTED",
+    "reason": "No qualified App-valid empty/absent recovery representation plus separately visible missing-feed diagnostic is held. Do not synthesize empty producer data. Default A route closed remains; OptionB is not admitted."
+  },
+  "native_admission": "NOT_HELD: actual socket/peer/unit/cgroup/pid+birth/config/runtime/UID/parents/aggregate budgets and fixed validator bundle; unset must refuse before effects"
+}
