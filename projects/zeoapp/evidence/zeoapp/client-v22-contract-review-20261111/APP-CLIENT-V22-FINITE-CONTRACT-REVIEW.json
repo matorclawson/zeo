@@ -1,0 +1,77 @@
+{
+  "sow": "zeoapp-SOW-34 rev15 / Ops11",
+  "at": "2026-11-11T12:33:41.229620+00:00",
+  "request": "msg-zeoconnect-ops-operator-feed-https-client-v22-delta-read-request",
+  "decision": "ADEQUATE with notes",
+  "scope": "Finite static App contract delta over reviewed v2.1 c4744560; not independent whole-client, transport, platform, native or live approval.",
+  "pins": [
+    {
+      "path": "feed_https_client_v22.py",
+      "bytes": 50102,
+      "sha256": "2c73667c015a2d1401ef43a4e939853da49c2648e0a2875aaf66b3bb9c62881e"
+    },
+    {
+      "path": "test_feed_https_client_v22.py",
+      "bytes": 180338,
+      "sha256": "bcf32580870780aa78f5a7b5721eab3ac7f31c5e6dc5fe5059b157e982675345"
+    },
+    {
+      "path": "mutants_feed_https_client_v22.py",
+      "bytes": 108028,
+      "sha256": "052b63efc3bb3aaefeb5d0bc57e46068d12e040f67a3c64470a44f9f49fa57ba"
+    },
+    {
+      "path": "run_mutants_v22.py",
+      "bytes": 5161,
+      "sha256": "a0d23e08925334e20f29dc0f8366e3e26d6bc4685b074dd7932b688b2c3a438d"
+    },
+    {
+      "path": "mutant_run_v22.txt",
+      "bytes": 53580,
+      "sha256": "399671a60cdfa594e6760bc580287b1a24527e8da0079bacd5040a14623849b0"
+    },
+    {
+      "path": "README.md",
+      "bytes": 46600,
+      "sha256": "5b2b8a2d84e174aa38dd55aed43518aec24a99dd669d5ec4950913b5d4e69025"
+    }
+  ],
+  "verification": {
+    "sha256sums_entries": 33,
+    "client_ast_equal_to_v21": true,
+    "client_text_delta": "Only version comment v2.1 to v2.2",
+    "historical_v21_six_files_byte_equal": true,
+    "rig_chk_call_sites": 612,
+    "constant_true_or_orTrue_chk_conditions_found": 0,
+    "mutant_input_headers_rehashed": 12,
+    "mutant_rows_first_assertion": 557,
+    "mutant_summary": "SUMMARY listed=557 caught_by_assertion=557 exception_only=0 survived=0 errors=0",
+    "new_mutant": "r19-sigalrm-handler-not-restored CAUGHT first=ASSERTION assertion=1 exception=0"
+  },
+  "source_assessment": [
+    "Crash fixture replaces orTrue with no temp files and released lock; next publish leaves only last_receipt and sends expected local bytes. Existing three allowed pre-intent file subsets and zeroPOST remain asserted.",
+    "Transport fixture checks SIGALRM handler identity against saved prior handler, plus one new mutant; busy resume explicitly checks GET then POST order.",
+    "README fixes diagnosis history path, CLI filename and mutant log filename;32 table files plus README produce33 sums entries. Previous App documentation nits addressed.",
+    "README correctly separates repeated per-run guards from independent assertions, 3.9.6-only supplied mutant evidence from unmutated3.14.3 owner rig run, and major/minor guard from exact installed-runtime binding."
+  ],
+  "notes": [
+    {
+      "severity": "NOTE",
+      "id": "APP-CLIENT-V22-CRASH-FIXTURE-SCOPE",
+      "text": "Crash is a raised exception before st_write, unwinding finally. It does not simulate SIGKILL/power loss inside atomic-write/fsync/rename, abrupt stale-lock behavior or recovery from those events. No additional crash-safety claim accepted."
+    },
+    {
+      "severity": "NOTE",
+      "id": "APP-CLIENT-RECEIVING-PIN",
+      "text": "Reconcile draft7265 contract/wire with qualified merged e240 before installation. No new client behavior or public contract change in this delta."
+    },
+    {
+      "severity": "NOTE",
+      "id": "APP-CLIENT-PLATFORM-EVIDENCE",
+      "text": "Owner12666PASS/0FAIL on3.9.6 and3.14.3 and supplied557-mutant log are not App reruns. Production /usr/bin/python3 -I exact runtime and all native/TLS/server/credential/live gates remain unproved here."
+    }
+  ],
+  "authority": "App prior documentation notes addressed in source. Other reviewers own closure of their fixture LOWs and Runtime MEDIUM; this finite review does not close or downgrade them.",
+  "execution": "Inert text/hash/AST inspection only; no candidate import, rig, mutants, network, credentials or host execution.",
+  "native_or_deploy_permission": false
+}
