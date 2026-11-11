@@ -1,0 +1,56 @@
+head: caed8b41f217b3a94036b23c8faa00270b2d4d8b
+host: ENG-UK-0006; user: rodbot; uid: 503
+authority: explicit Connect product identity, unchanged full gate, synthetic tests; no GUI attendance or deployment
+
+command: exact offline TS dependency setup ['npm', 'ci', '--ignore-scripts', '--no-audit', '--no-fund', '--offline']
+
+added 118 packages in 3s
+
+command: generate existing pinned core validators ['node', 'scripts/generate-core-validator.mjs']
+
+command: TypeScript typecheck ['npm', 'run', 'typecheck']
+
+> zeo-operator-todos@0.1.0 typecheck
+> tsc --noEmit
+
+
+command: focused TypeScript session service ['node', '--test', 'tests/typescript-service.test.ts']
+✔ owner golden is pinned and identity grants forbid refresh, classes and wrong lifetimes (2.012792ms)
+✔ callback requires matching cookie, spends the code once and stores the return URL (4.444208ms)
+✔ slow human gets a clean restart and no late exchange (0.38175ms)
+✔ uncertain exchange cannot be replayed, and disallowed principal cannot acquire a session (0.466875ms)
+✔ task projection isolates invalid and duplicate rows while preserving exact command bytes (10.550417ms)
+✔ strict JSON refuses duplicate keys, malformed data and nonfinite numbers (0.216542ms)
+✔ HTTP entry enforces identity, exact paths, CSRF and pure public shell (66.222167ms)
+✔ SQLite app session survives token expiry and slides for thirty days after reopen (4.039458ms)
+✖ persistent identity cookie, logout and revocation follow the local thirty-day lifetime (5.675958ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 343.322417
+
+✖ failing tests:
+
+test at tests/typescript-service.test.ts:341:1
+✖ persistent identity cookie, logout and revocation follow the local thirty-day lifetime (5.675958ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^__Host-zeo_session=; Path=\/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; Secure; SameSite=Lax$/. Input:
+  
+  '__Host-zeo_session=; Max-Age=0; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; Secure; SameSite=Lax'
+  
+      at TestContext.<anonymous> (file:///Users/rodbot/zeo/seat-gates/zeoapp/pr158-e3911a27-typescript-r2/app/TodosWeb/tests/typescript-service.test.ts:366:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '__Host-zeo_session=; Max-Age=0; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; Secure; SameSite=Lax',
+    expected: /^__Host-zeo_session=; Path=\/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; Secure; SameSite=Lax$/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+STOP: StopRun: focused TypeScript session service failed
