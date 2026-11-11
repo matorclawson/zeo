@@ -1,0 +1,28 @@
+{
+  "sow": "zeoapp-SOW-34 rev15",
+  "at": "2026-11-11T21:25:43.012575+00:00",
+  "head": "b94a6778f2f0670d278bdd6e2c4570ab1a7e2d58",
+  "source_read": "msg-zeocouncil-zc-zeoapp-pr168-b94a6778-read",
+  "whole_verdict": "pending",
+  "items": [
+    {
+      "id": "backup-custody",
+      "owner": "App/Runtime/Ops",
+      "state": "included in release receiving",
+      "requirement": "Shared SQLite backup includes live refresh credentials; treat backup as secret under existing private custody; auth retirement includes web_session_grants; no row export."
+    },
+    {
+      "id": "legacy-capacity-sweep",
+      "owner": "App",
+      "state": "LOW follow-up after current qualified head",
+      "requirement": "Purge legacy ready TS sessions with no owner grant from session-capacity sweep; do not resurrect or migrate authority."
+    },
+    {
+      "id": "refresh-busy-ui",
+      "owner": "App",
+      "state": "LOW concrete UI follow-up",
+      "current": "Only401 becomes SignInRequired; cookie/row retained on503. Mounted query refetches every30s/windowfocus, but error UI and SSR can display/redirect to sign-in. No immediate transparent retry claimed.",
+      "requirement": "Preserve valid displayed identity through a bounded refresh_in_progress response, distinguish SSR temporary failure from401; never retain authority past owner expiry or auto-replay a rotating credential."
+    }
+  ]
+}
