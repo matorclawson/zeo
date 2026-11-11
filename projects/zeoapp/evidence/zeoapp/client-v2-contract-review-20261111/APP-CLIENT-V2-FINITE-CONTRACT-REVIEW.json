@@ -1,0 +1,143 @@
+{
+  "sow": "zeoapp-SOW-34 rev15 / Ops11",
+  "at": "2026-11-11T09:14:13.701195+00:00",
+  "request": "msg-zeoconnect-ops-operator-feed-https-client-v2-read-request",
+  "decision": "ADEQUATE_WITH_NOTES_SCOPED_APP_CONTRACT_REPAIR",
+  "scope": "Finite static App contract cross-check of two original findings, relevant POST/confirm/resume/durable state, transport source and relevant rig assertions; not independent whole-client/transport/platform approval",
+  "pins": [
+    {
+      "path": "feed_https_client_v2.py",
+      "bytes": 49231,
+      "sha256": "c9e8b9322d50a98ccaa22d6a195683e5c99eb78ae3291f50703ba40b500d7675"
+    },
+    {
+      "path": "test_feed_https_client_v2.py",
+      "bytes": 171465,
+      "sha256": "86d6e89964f58d98aeca5e7feef4430a5d51babf0043a215fea2d27f0735a306"
+    },
+    {
+      "path": "mutants_feed_https_client_v2.py",
+      "bytes": 101410,
+      "sha256": "23ae9629832465dedcb9c1b06b8aa564bdf537435a6e44af11981528454ec80d"
+    },
+    {
+      "path": "run_mutants_v2.py",
+      "bytes": 5151,
+      "sha256": "2ea718a551ba34d4032b95c28756f2e01e831b229d1cd5c7515a1d4634af5b2d"
+    },
+    {
+      "path": "mutant_run_v2.txt",
+      "bytes": 50302,
+      "sha256": "7f8ccf6477fe852cf1751a485849a267a013dab1a0c13709a4d7a216a22e2b62"
+    },
+    {
+      "path": "README.md",
+      "bytes": 36288,
+      "sha256": "9445ccf8f9ff365f0d0dfe8eefe8481852db97a96be0945f2f9134e292ac45f4"
+    }
+  ],
+  "source_closed": [
+    {
+      "id": "APP-CLIENT-423-INTENT-PRESERVATION-01",
+      "evidence": "post_once handles busy before first-refusal cleanup, mark_busy retains id/body/CAS/bins; any existing intent blocks new publish. Source rig assertions cover first/resume preservation and UNKNOWN-before-resend."
+    },
+    {
+      "id": "APP-CLIENT-TIMED-NOT-COMMITTED-01",
+      "evidence": "mode_confirm has no time or old-digest clear path; only matching current mediated pair+receipt settles. Old digest/time/history remain non-clearing; reviewed manual resolution requires original operation evidence. Source rig covers31/600/7200 seconds, delayed original, intervening history and eventual positive confirmation."
+    }
+  ],
+  "notes": [
+    {
+      "severity": "LOW",
+      "id": "APP-CLIENT-BUSY-NO-EFFECT-WORDING",
+      "evidence": "main Busy handler and README exit4 still say nothing changed; BUSY_NOT_ADMITTED is a local retry label, not proof about an original uncertain operation",
+      "action": "Replace with intent retained/outcome unresolved wording; preserve Architect-ruling caveat, no original-operation clearing or new intent."
+    },
+    {
+      "severity": "NOTE",
+      "id": "APP-CLIENT-RECEIVING-PIN",
+      "evidence": "Package remains pinned to draft7265 and source wire52180d99; source pipeline has since merged qualified167e240 treea727",
+      "action": "Before installation, reconcile the pinned contract/wire against current qualified main and explicitly record unchanged public semantics or necessary repin; not a native/install approval."
+    },
+    {
+      "severity": "NOTE",
+      "id": "APP-CLIENT-PLATFORM-EVIDENCE",
+      "evidence": "Owner reports Python3.9.6 PASS7001 but13 known3.14.3 loopback failures; README says other versions untested",
+      "action": "Keep acceptance restricted to declared3.9.6 -I target; document known3.14 failures rather than untested and preserve owner diagnosis. App ran no client/rig/mutants/TLS/server/credential/host checks."
+    }
+  ],
+  "mutant_log_received_not_executed": {
+    "summary": "SUMMARY listed=522 caught_by_assertion=522 exception_only=0 survived=0 errors=0",
+    "raw_sha256": "7f8ccf6477fe852cf1751a485849a267a013dab1a0c13709a4d7a216a22e2b62",
+    "assertion_rows_verified": 522,
+    "all_rows_caught_first_by_assertion": true,
+    "input_headers_verified": [
+      {
+        "path": "feed_https_client_v2.py",
+        "sha256": "c9e8b9322d50a98ccaa22d6a195683e5c99eb78ae3291f50703ba40b500d7675"
+      },
+      {
+        "path": "test_feed_https_client_v2.py",
+        "sha256": "86d6e89964f58d98aeca5e7feef4430a5d51babf0043a215fea2d27f0735a306"
+      },
+      {
+        "path": "mutants_feed_https_client_v2.py",
+        "sha256": "23ae9629832465dedcb9c1b06b8aa564bdf537435a6e44af11981528454ec80d"
+      },
+      {
+        "path": "run_mutants_v2.py",
+        "sha256": "2ea718a551ba34d4032b95c28756f2e01e831b229d1cd5c7515a1d4634af5b2d"
+      },
+      {
+        "path": "contract-7265fff.md",
+        "sha256": "8ce0dc93258892e0bb8f68d56432412bac416106d2b13f6d626c5655b3a4c322"
+      },
+      {
+        "path": "wire-7265fff.ts",
+        "sha256": "52180d999d14b918a2a1411ce4dfdd4e7c2cfc466650b19277fc33e6231082d4"
+      },
+      {
+        "path": "contract-795dbed.md",
+        "sha256": "82dc8ccfb3e3cb6e6406e5db5d772f997606dc050738780a1e6efaf7950fe471"
+      },
+      {
+        "path": "wire-795dbed.ts",
+        "sha256": "939225668d3d5b7757fcc409e3fad0487b424b0ff6595661c395397c02d2848a"
+      },
+      {
+        "path": "contract-21ff164.md",
+        "sha256": "c1780aa970af00b26d99fc423fb52dba4dc68c8bed5d671cf9050f0408c37bb0"
+      },
+      {
+        "path": "wire-21ff164.ts",
+        "sha256": "939225668d3d5b7757fcc409e3fad0487b424b0ff6595661c395397c02d2848a"
+      },
+      {
+        "path": "contract-d7ec2a7.md",
+        "sha256": "7983667cc4b81cbb47866b28626573eb7768f0214fd2bb5228b2a0895f0ae821"
+      },
+      {
+        "path": "contract-e6ef3ef.md",
+        "sha256": "70807fd29ba22414a599e3481df415bbf505ddf4d66067a43ef83140c90254c6"
+      }
+    ],
+    "exceptions_note": "Summary exception_only0 is not a claim every mutated rig had zero later exceptions; some rows report exceptions after an assertion."
+  },
+  "execution": "No candidate import/test/rig/mutant/live TLS/HTTP/server/credential or host execution. Hash/JSON/text only. Owner7001PASS and522 mutant results remain supplied evidence, not App rerun.",
+  "native_or_deploy_permission": false,
+  "scope_read_locations": {
+    "client": [
+      "946-1016 POST/mark_busy",
+      "1094-1156 confirm/resume",
+      "1160-1195 exits/uncertainty",
+      "159-244 transport implementation",
+      "691-727 durable binding"
+    ],
+    "rig": [
+      "2671-2700 delayed original/time controls",
+      "2705-2765 busy lifecycle",
+      "2810-2875 exact first/resume423 and intervening-history controls"
+    ],
+    "README": "repair/ruling, modes, operator resolution, target and limits sections"
+  }
+}
