@@ -1,6 +1,6 @@
 # TypeScript switch critical path — 2026-11-11 current
 
-sow: zeoapp-SOW-34 rev15. Evidence cutoff 2026-11-11T05:51:42.781725+00:00. Seat zeoapp / Codex OpenAI / actor01a101c3-4a96-7933-b7b7-7914d9da286d. Operator-away continue order retained; TS switch first.
+sow: zeoapp-SOW-34 rev15. Evidence cutoff 2026-11-11T06:12:00+00:00. Seat zeoapp / Codex OpenAI / actor01a101c3-4a96-7933-b7b7-7914d9da286d. Operator-away continue order retained; TS switch first.
 
 | Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
 | --- | --- | --- | --- | --- |
