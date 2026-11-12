@@ -47,18 +47,42 @@ REQUEST_CHANGES'd this PR at its prior head (`057865f8a3`):
    the fork remote" from a purely local one; `repo_path` no longer needs
    to repeat that distinction.
 
-**I could not read the reviewer's own exact-head JSON verdict or the
-refbatch-v4 schema it's checking against** (`/Volumes/ZeoWorkCS/...` is
-still unreachable from this host) -- points 4 and 5 are my own best,
-reasoned interpretation of "use compatible full preservation artifacts
-and actual operator-host local checkout/staged bundle paths, without
-changing guards," not a confirmed match to the tool's literal schema.
-Flagging this openly rather than presenting it as settled; happy to
-adjust if this guess is wrong.
+## Second repair cycle (12 Nov): points 4-5's guess was wrong, held instead
+
+zeoreviewer and the Architect both confirmed the operator-host-checkout
+substitution above was wrong
+(`msg-zeoreviewer-zrv-pomar2305-literal-v4-contract-20261112`,
+`ans_d842bdaf29dd57e8`): refbatch-v4's exact contract is `bundle_path` a
+real, regular git bundle FILE that restores its full advertised history
+*alone*, in an empty bare repo, with no external prerequisites;
+`bundle_sha256` the sha256 of that whole file. A live checkout directory
+and a commit-object-text digest are not that, and substituting one "would
+fail closed at best and, worse, ... substitutes a live repo for the
+preserved copy, which is exactly the guard the tool exists for."
+
+Tested before building anything further: `git bundle create <file>
+checkpoint-20261105` (one single, small, already-merged ref, no
+`^origin/main` boundary this time) produced a 593 MB file by itself --
+this repo's full history is huge, and any standalone, prerequisite-free
+bundle of any one ref drags in the entire shared root. None of the 41
+refs below can get a compliant bundle through a normal git push; this
+needs the kind of bounded artifact transport this seat's own `tools/`
+scope (POMAR-CC-SOW-28) builds for exactly this class of problem, and no
+instance of it is reachable from this host right now (no `pomar` CLI, no
+`POMAR_SOCKET`, no manager).
+
+Per the reviewer's own explicit instruction for exactly this case ("If
+artifact transport/custody is not available, leave those rows explicitly
+HELD outside the executable TSV and report the dependency to Architect"):
+**`DELETE-REFS.tsv` is now empty of rows** (header only). All 41 refs
+move to **`DELETE-REFS-HELD.tsv`** instead, with a `held_reason` column
+in place of `bundle_path`/`bundle_sha256`, naming exactly this blocker
+per row. Nothing here is deleted, and no incompatible artifact is
+proposed as a substitute for the real one.
 
 The two original bundles are kept, unchanged, as archival evidence (per
 zeoreviewer's own "preserve them" on PR #2303's APPROVE) -- not deleted,
-not relied on as DELETE-REFS.tsv's operative artifact any more.
+not proposed as a compliant refbatch-v4 artifact either.
 
 ## Classification correction (12 Nov, after zeocouncil's read)
 
@@ -99,10 +123,16 @@ survives it.
 
 ## DELETE-REFS.tsv
 
-Covers all 41 refs this cycle found JUNK-MERGED but could not self-delete
-(28 local in `org-pomar-cc`, 13 fork in `matorclawson/org-zeroemployeeorg`
--- `pomar-cc/sow36-37-status-fix-20261112` is excluded throughout: it is
-live, PR #2299 open). Header unchanged:
-`repo_path\tkind\tref\texpected_tip\tbundle_path\tbundle_sha256`. See
-point 4-5 above for what `bundle_path`/`bundle_sha256` now mean for every
-row.
+Header only, zero data rows. Every row this cycle found JUNK-MERGED but
+could not self-delete is currently blocked on the artifact-transport
+dependency above, so none is executable yet.
+
+## DELETE-REFS-HELD.tsv
+
+All 41 refs this cycle found JUNK-MERGED but could not self-delete (28
+local in `org-pomar-cc`, 13 fork in `matorclawson/org-zeroemployeeorg` --
+`pomar-cc/sow36-37-status-fix-20261112` is excluded throughout: it is
+live, PR #2299 open), each with the exact `held_reason` above. Columns:
+`repo_path\tkind\tref\texpected_tip\theld_reason`. Move a row back to
+`DELETE-REFS.tsv` once a compliant, self-contained bundle file for that
+exact tip exists and verifies alone in an empty bare repo.
