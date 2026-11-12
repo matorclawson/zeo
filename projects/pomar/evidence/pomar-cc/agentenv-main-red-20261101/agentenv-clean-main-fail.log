@@ -1,0 +1,48 @@
+--- FAIL: TestHarnessSwitchSelectionPreservesSeatAndDisk (0.03s)
+    harness_switch_test.go:69: predecessor evidence unavailable or changed
+--- FAIL: TestHarnessSwitchPublicRouteRetainsSelectionOnLaunchFailure (0.07s)
+    harness_switch_test.go:205: failed launch lost switch state: 409 {"error":"predecessor evidence unavailable or changed"}
+--- FAIL: TestHarnessSwitchSelectionWriteFailurePreventsLaunch (0.04s)
+    harness_switch_test.go:243: write failure did not latch
+--- FAIL: TestHarnessSwitchSelectedPinsCannotChangeOnRestart (0.03s)
+    harness_switch_test.go:278: predecessor evidence unavailable or changed
+--- FAIL: TestRetainedReseatKeepsDiskAndRequiresItOnNextBoot (0.08s)
+    harness_switch_test.go:299: 409 {false {<nil> [] /var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/TestRetainedReseatKeepsDiskAndRequiresItOnNextBoot2080861799 /retained/helper  /retained/base    image@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc   /var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/TestRetainedReseatKeepsDiskAndRequiresItOnNextBoot2080861799/001/codex.tar.gz 8df910c5b29092259a147c2c03b8bc18aca0c311fd3545d360ce091b2cf73da6 /retained/source bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  [] 2 2 4294967296 map[] claude 2.1.280 <nil>   example aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa} env claude-seat session actor /var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/TestRetainedReseatKeepsDiskAndRequiresItOnNextBoot2080861799/001 /var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/TestRetainedReseatKeepsDiskAndRequiresItOnNextBoot2080861799/001/workspace.ext4  /var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/TestRetainedReseatKeepsDiskAndRequiresItOnNextBoot2080861799/001/occupied}
+--- FAIL: TestPredecessorCapturePersistsBeforeAdvanceAndSurvivesReload (0.05s)
+    predecessor_test.go:42: reload:  predecessor evidence unavailable or changed
+--- FAIL: TestStartAfterPrebootReconciliationAllowsFirstDiskCreation (0.05s)
+    predecessor_test.go:242: first disk creation was forbidden fenced false
+--- FAIL: TestStartPreservesDiskRequirementAfterPrebootRefusal (0.07s)
+    predecessor_test.go:265: lost the existing disk retention requirement
+--- FAIL: TestStartRequiresPreviouslyObservedDiskEvenWhenRemoved (0.07s)
+    predecessor_test.go:288: missing used disk allowed fresh cloning
+--- FAIL: TestLaterUnknownReconciliationSupersedesPositivePredecessor (1.39s)
+    --- FAIL: TestLaterUnknownReconciliationSupersedesPositivePredecessor/automaticA=false/reload=false/start (0.23s)
+        predecessor_test.go:413: fresh C did not permit journaled advance predecessor evidence unavailable or changed fenced
+    --- FAIL: TestLaterUnknownReconciliationSupersedesPositivePredecessor/automaticA=false/reload=false/replace (0.22s)
+        predecessor_test.go:413: fresh C did not permit journaled advance predecessor evidence unavailable or changed fenced
+    --- FAIL: TestLaterUnknownReconciliationSupersedesPositivePredecessor/automaticA=false/reload=true/start (0.14s)
+        predecessor_test.go:413: fresh C did not permit journaled advance predecessor evidence unavailable or changed fenced
+    --- FAIL: TestLaterUnknownReconciliationSupersedesPositivePredecessor/automaticA=false/reload=true/replace (0.16s)
+        predecessor_test.go:413: fresh C did not permit journaled advance predecessor evidence unavailable or changed fenced
+    --- FAIL: TestLaterUnknownReconciliationSupersedesPositivePredecessor/automaticA=true/reload=false/start (0.18s)
+        predecessor_test.go:413: fresh C did not permit journaled advance predecessor evidence unavailable or changed fenced
+    --- FAIL: TestLaterUnknownReconciliationSupersedesPositivePredecessor/automaticA=true/reload=false/replace (0.20s)
+        predecessor_test.go:413: fresh C did not permit journaled advance predecessor evidence unavailable or changed fenced
+    --- FAIL: TestLaterUnknownReconciliationSupersedesPositivePredecessor/automaticA=true/reload=true/start (0.12s)
+        predecessor_test.go:413: fresh C did not permit journaled advance predecessor evidence unavailable or changed fenced
+    --- FAIL: TestLaterUnknownReconciliationSupersedesPositivePredecessor/automaticA=true/reload=true/replace (0.15s)
+        predecessor_test.go:413: fresh C did not permit journaled advance predecessor evidence unavailable or changed fenced
+--- FAIL: TestUnmarkedLegacyReconciliationRequiresFreshExplicitObservation (0.07s)
+    predecessor_test.go:438:  predecessor evidence unavailable or changed
+--- FAIL: TestCrashDispatchingReconciliationRemainsIneligibleAfterStopAndReload (0.28s)
+    --- FAIL: TestCrashDispatchingReconciliationRemainsIneligibleAfterStopAndReload/start (0.13s)
+        predecessor_test.go:554: C did not allow journaled advance predecessor evidence unavailable or changed fenced
+    --- FAIL: TestCrashDispatchingReconciliationRemainsIneligibleAfterStopAndReload/replace (0.16s)
+        predecessor_test.go:554: C did not allow journaled advance predecessor evidence unavailable or changed fenced
+--- FAIL: TestPublicHostReplaceResolutionTargetSequence (0.90s)
+    replace_resolution_public_host_test.go:426: start-2 failed: 409 {"error":"predecessor evidence unavailable or changed"}
+    replace_resolution_public_host_test.go:381: pid 52000 no longer matches the owned process identity (want start "Sun Nov 1 00:36:43 2026"; found {PID:0 UID:0 Start: CPU:0s Args:}, present=false) -- not signaling
+FAIL
+FAIL	github.com/zeroemployeeorg/pomar/internal/agentenv	16.663s
+FAIL
