@@ -60,17 +60,36 @@ The two original bundles are kept, unchanged, as archival evidence (per
 zeoreviewer's own "preserve them" on PR #2303's APPROVE) -- not deleted,
 not relied on as DELETE-REFS.tsv's operative artifact any more.
 
+## Classification correction (12 Nov, after zeocouncil's read)
+
+zeocouncil's whole-documentary read
+(`msg-zeocouncil-zc-pomarcc-2303-2305-changes-20261112`) and the
+Architect's ruling
+(`msg-architect-architect-pomarcc-five-prs-rulings-20261112`) found that
+2 of this bundle's 7 refs carried real content not present on gold main:
+`pomar-cc/evidence-witness-sessiond-combined-20261101` (2 gate logs the
+PR #2301 witness README cites) and `pomar-cc/sow37-council-report-20261020`
+(`council-report-20261020.md` itself, which the already-landed addendum1
+corrects). Both are now landed on gold main via PR #2301, commits
+`4b967859567c99ec785586137a899ac8f599055d` (the two gate logs) and
+`72a2cbabde03316a67d18a1ece0661ee0aa24944` (`council-report-20261020.md`).
+
 ## Bundle #2 (archival evidence only, not DELETE-REFS.tsv's artifact)
 
 `remaining-refs-20261112.bundle`, `git bundle verify` returned OK. sha256:
 `76ba1add3ffe71966a1e8260a25fc03a9a779ba6a5e96f466bdf260255f88b7d`. Covers
 7 of the 41 refs below (the ones whose own unique commits aren't ancestors
-of gold main): `evidence/track3-uvlock-timeline-20261101`,
-`pomar-cc/evidence-receipt-stream-split-20261101`,
-`pomar-cc/evidence-witness-sessiond-combined-20261101`,
-`pomar-cc/sow37-council-report-20261020`, `records/pomar-cc-sow34`,
-`reports/pomar-cc-checkpoint-20261101`,
-`reports/pomar-cc-checkpoint-20261101-v2`.
+of gold main):
+
+| Branch (org-pomar-cc, local) | Classification |
+|---|---|
+| evidence/track3-uvlock-timeline-20261101 | byte-identical on gold main |
+| pomar-cc/evidence-receipt-stream-split-20261101 | byte-identical on gold main |
+| pomar-cc/evidence-witness-sessiond-combined-20261101 | content landed 12 Nov (PR #2301, `4b967859`) |
+| pomar-cc/sow37-council-report-20261020 | content landed 12 Nov (PR #2301, `72a2cbab`) |
+| records/pomar-cc-sow34 | JUNK-DEAD, see below |
+| reports/pomar-cc-checkpoint-20261101 | byte-identical on gold main |
+| reports/pomar-cc-checkpoint-20261101-v2 | byte-identical on gold main |
 
 `records/pomar-cc-sow34` is classified JUNK-DEAD, not GOLD: its own
 commit (against its parent) created the original, first-ever filing of
