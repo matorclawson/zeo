@@ -85,3 +85,42 @@ restoration on11Nov; no fetch or root migration follows from this layout update.
 The Source provider inventory and immutable RAW/journal/cache bindings must not
 be rewritten by a path-replacement sweep. The earlier ENG cleanup safety refusal
 remains stopped; this map does not refresh its failed pins or authorize deletion.
+
+## Round 2 retention custody, 12 November 2026
+
+sow: zeofetch-SOW-01 rev50. Architect common ruling5181e957 and addendum1
+ a10a5f88 govern this cleanup progress; no new revision, hours or provider scope.
+One active Source retention bundle for this round is:
+
+- Path: /Volumes/ZeoWorkCS/zeo-evidence/zeofetch/junkgold-r2-20261112/ALL-CURRENT-TIPS-FULL.bundle
+- SHA256: 473f342db8dbcb097a9c64f3b2d520913a32d7163139c28848e81aabca34ca13
+- Size: 3465402 bytes; 39 exact advertised tips, complete history with no prerequisites.
+- Verification: fetched into a newly empty bare repository; full fsck and all exact tip checks passed.
+- Access: bundle0600, packet root0700; physical custody remains Source evidence.
+
+Earlier bundles are historical evidence, not additional active batch archives.
+Ledger msg-zeo-ledger-zl-m1-custody-20261112-2013 explicitly holds no copy;
+Architect owns routing/access for foreign records within the historical return.
+Do not move, widen access or republish this bundle until that decision. Source
+neither classifies nor restores the881 foreign record occurrences; their owners
+and Architect/Ledger decide custody and routing. This hold does not imply a
+required separate archival PR under addendum1 clause8.
+
+All round1 delete/move/folder scripts are void for execution. The NEW round2
+nine-local-head DELETE-REFS.tsv is candidate DATA only, awaiting current both-reader
+clearance and an Architect pinned operator line. The24 refused tracking refs
+remain held without relabelling or retries. Both rows in MOVE-PLAN-r2.tsv are
+explicitly HOLD; live Source processes, cross-volume full Git-store retention,
+linked SOW worktree/branch creation, exact references and supported Runtime reseat
+must be resolved before any move. No images, assets, fonts, media, fixtures or
+data are disposal targets. No Source deletion, move or credential change follows
+from this custody note.
+
+Both readers agree focused r26 historical-connection retention and TLS diagnostic
+fallback candidates are superseded by current behavior; no restoration PR is
+needed for those behaviors. Exact historical abandonment provenance is evidence,
+not renewed effect permission. Preserve registered LIVE work and the bundle;
+only the current pinned list may be considered by the operator after review.
+Architect ans_cdd4a2334817c415 confirms20:30Z,22:30Z and two-hourly report wakes;
+Source installs no timer, cron or daemon. PR2312 remains a single draft records
+line until the supported SOW gate can grade it; CANNOT-GRADE is not a pass.
