@@ -42,10 +42,15 @@ main -- "a bundle is NOT enough," per the Architect's ruling
 (`msg-architect-architect-pomarcc-five-prs-rulings-20261112`).
 
 Those 5 refs' missing content (16 files total, cross-checked file-by-file
-against fresh `origin/main` before landing) is now landed on gold main
-via PR #2301, commit `72a2cbabde03316a67d18a1ece0661ee0aa24944`. Marked
-below as "landed 12 Nov" rather than silently re-labeled identical to the
-other 5, which needed no such repair.
+against fresh `origin/main` before landing) was committed to PR #2301
+(commit `72a2cbabde03316a67d18a1ece0661ee0aa24944`, APPROVE'd by
+zeoreviewer's round-2 read) -- but, per the same round-2 read
+(`msg-zeoreviewer-zrv-pomarcc-round2-exact-deltas-20261112`), **PR #2301
+is still OPEN, not merged**; the actual gold `main` tip at review time
+(`1429a8be...`) has 0 of these 16 paths. Marked below as "recovery
+pending merge via PR #2301" -- correcting this README's own earlier,
+premature "landed" language, which conflated "committed to an open PR"
+with "on gold main."
 
 ## The bundle (10 refs)
 
@@ -57,15 +62,15 @@ classification correction above.
 
 | Branch (matorclawson/org-zeroemployeeorg) | Tip SHA | Classification |
 |---|---|---|
-| evidence/pomar-cc-pr159-gate-logs-20261029 | f07deb2fe61b99845f1fe4c1fd3d52d0528ff209 | content landed 12 Nov (PR #2301, `72a2cbab`) |
-| records/pomar-cc | d0b4b2849e7ff8e895839857c79d1dd38a96b127 | content landed 12 Nov (PR #2301, `72a2cbab`) |
+| evidence/pomar-cc-pr159-gate-logs-20261029 | f07deb2fe61b99845f1fe4c1fd3d52d0528ff209 | recovery pending merge via PR #2301 (`72a2cbab`) |
+| records/pomar-cc | d0b4b2849e7ff8e895839857c79d1dd38a96b127 | recovery pending merge via PR #2301 (`72a2cbab`) |
 | reports/pomar-cc-checkpoint-20261025 | 683f6027bc0ff6674cd468f796cc138d33874203 | byte-identical on gold main |
 | reports/pomar-cc-checkpoint-20261027 | 4f42bb8ced64d20e6e1d24b7f0f2f46b407493ef | byte-identical on gold main |
 | reports/pomar-cc-checkpoint-20261029 | 6fb4c0b9b94afafe8ef65e58c181afdf2c48089f | byte-identical on gold main |
 | reports/pomar-cc-checkpoint-20261031 | c35d39254e78a87a248b86e9c392da5dde02445d | byte-identical on gold main |
-| reports/pomar-cc-checkpoint-20261101-v3 | f741a1eac84a346358b07de901a050687dd4ffb8 | content landed 12 Nov (PR #2301, `72a2cbab`) |
-| reports/pomar-cc-delivery-checkpoint-20261021 | 2d5c3020658e0eeff713a53ac7ed3f5a57bbb84f | content landed 12 Nov (PR #2301, `72a2cbab`) |
-| reports/pomar-cc-delivery-checkpoint-20261023 | dc10f940a815839bbb27caddccd3d7cbf75e7bba | content landed 12 Nov (PR #2301, `72a2cbab`) |
+| reports/pomar-cc-checkpoint-20261101-v3 | f741a1eac84a346358b07de901a050687dd4ffb8 | recovery pending merge via PR #2301 (`72a2cbab`) |
+| reports/pomar-cc-delivery-checkpoint-20261021 | 2d5c3020658e0eeff713a53ac7ed3f5a57bbb84f | recovery pending merge via PR #2301 (`72a2cbab`) |
+| reports/pomar-cc-delivery-checkpoint-20261023 | dc10f940a815839bbb27caddccd3d7cbf75e7bba | recovery pending merge via PR #2301 (`72a2cbab`) |
 | reports/pomar-cc-eng-uk-offline-handover-20261022 | cca75e8ad46cbca3a7cda37492ef1401a9d922cf | byte-identical on gold main |
 
 ## Ancestors of gold main (no bundle needed, 3 refs)
@@ -82,6 +87,11 @@ Each confirmed directly with `git merge-base --is-ancestor <tip> origin/main`:
 bundle -- it has an open PR (#2299) and remains live, not a deletion
 candidate.
 
-All 13 branches listed above (10 bundled, 3 ancestor-verified) are
-proposed for deletion from the fork once this evidence is confirmed
-published.
+Of the 13 branches listed above, 8 (the 5 byte-identical refs plus the 3
+ancestor-verified ones) are proposed for deletion from the fork once
+this evidence is confirmed published. The other 5 (`recovery pending
+merge via PR #2301` above) are NOT yet proposed for deletion -- their
+content exists only in PR #2301's open, unmerged commit, not on gold
+main. Deletion hold retained on those 5 until #2301 actually merges and
+the files are confirmed present on gold `main` itself, not just
+committed to a PR branch.
