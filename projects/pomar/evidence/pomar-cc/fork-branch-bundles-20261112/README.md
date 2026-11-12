@@ -1,0 +1,74 @@
+# Fork-branch bundle, pre-deletion safety net
+
+sow: POMAR-CC-SOW-37. Operator junk-vs-gold directive, 12 Nov 2026, point 3:
+"Fork remote branches (refs, not folders): you may delete them yourself
+after you preserve their tips in one verified git bundle (git bundle
+verify OK, sha256 recorded) under zeo-evidence."
+
+`/Volumes/ZeoWorkCS` (where `zeo-evidence` lives) is not attached to this
+host (ENG-UK-0006) in this session -- confirmed via `ls /Volumes/`, no
+external volume present. Substituting the established GitHub
+evidence-folder convention used throughout this seat's prior cleanup
+cycles, rather than silently skipping the preservation step.
+
+## Revision note
+
+A first version of this bundle (`git bundle create <path> <all 13 refs>`,
+no boundary) came out at 621 MB and GitHub's push rejected it outright
+(100 MB file-size limit, confirmed by the remote's own `GH001` error on
+push). That bundle also bundled the *entire* reachable history from each
+ref's root, not just each branch's own unique commits -- far more than
+the bundle needed to carry. Rebuilt with an explicit boundary excluding
+everything already reachable from gold main (`git bundle create <path>
+<refs> ^origin/main`), which correctly limits the bundle to only the
+commits that are NOT already on gold main. Result: 144653 bytes.
+
+One side effect of the correct boundary: 3 of the original 13 refs
+dropped out of the bundle entirely, because `git bundle create` found
+zero commits unique to them once bounded by `^origin/main` -- their tips
+are literal ancestors of gold main (confirmed directly below), so they
+need no bundle at all; gold main's own history already contains them,
+byte-for-byte, reachable by anyone who clones it.
+
+## The bundle (10 refs)
+
+`junk-merged-fork-branches-20261112.bundle`, `git bundle verify` returned
+OK. sha256:
+`83dcd8eea7ad3ac6eae5c1d30a33256746296871ef4ad8b60e8a3bcce951afb5`.
+
+Each ref's tip is confirmed either a literal ancestor of gold main
+(`git merge-base --is-ancestor`), or every file it changed is byte-identical
+on gold main (checked directly, file by file) -- the two criteria the
+Architect's 12 Nov clarification names as sufficient for "merged, delete
+it yourself."
+
+| Branch (matorclawson/org-zeroemployeeorg) | Tip SHA |
+|---|---|
+| evidence/pomar-cc-pr159-gate-logs-20261029 | f07deb2fe61b99845f1fe4c1fd3d52d0528ff209 |
+| records/pomar-cc | d0b4b2849e7ff8e895839857c79d1dd38a96b127 |
+| reports/pomar-cc-checkpoint-20261025 | 683f6027bc0ff6674cd468f796cc138d33874203 |
+| reports/pomar-cc-checkpoint-20261027 | 4f42bb8ced64d20e6e1d24b7f0f2f46b407493ef |
+| reports/pomar-cc-checkpoint-20261029 | 6fb4c0b9b94afafe8ef65e58c181afdf2c48089f |
+| reports/pomar-cc-checkpoint-20261031 | c35d39254e78a87a248b86e9c392da5dde02445d |
+| reports/pomar-cc-checkpoint-20261101-v3 | f741a1eac84a346358b07de901a050687dd4ffb8 |
+| reports/pomar-cc-delivery-checkpoint-20261021 | 2d5c3020658e0eeff713a53ac7ed3f5a57bbb84f |
+| reports/pomar-cc-delivery-checkpoint-20261023 | dc10f940a815839bbb27caddccd3d7cbf75e7bba |
+| reports/pomar-cc-eng-uk-offline-handover-20261022 | cca75e8ad46cbca3a7cda37492ef1401a9d922cf |
+
+## Ancestors of gold main (no bundle needed, 3 refs)
+
+Each confirmed directly with `git merge-base --is-ancestor <tip> origin/main`:
+
+| Branch (matorclawson/org-zeroemployeeorg) | Tip SHA |
+|---|---|
+| pomar-cc/checkpoint-series-rescue-20261111 | 659b67bb5be3836f6303f386b91740ed56116aee |
+| pomar-cc/cleanup-20261107 | 718ca145779ddbe79545cd141a0644e4b76d86cb |
+| pomar-cc/sow33-rescue-20261111 | 7cdaff6825681c5e237a38ba5a57cfa24099a967 |
+
+`pomar-cc/sow36-37-status-fix-20261112` was deliberately left out of this
+bundle -- it has an open PR (#2299) and remains live, not a deletion
+candidate.
+
+All 13 branches listed above (10 bundled, 3 ancestor-verified) are
+proposed for deletion from the fork once this evidence is confirmed
+published.
