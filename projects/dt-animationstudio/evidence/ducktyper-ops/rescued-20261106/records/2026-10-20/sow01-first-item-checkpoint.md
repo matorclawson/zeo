@@ -1,0 +1,4 @@
+sow: dt-animationstudio-operator-SOW-01. First execution checkpoint (ducktyper-ops, checked 2026-10-20T22:35Z).
+First item named: HUD01 consumer review of the HUD agent API sequence (dt-hud-SOW-01), approved by the product seat's requests; non-documentary. Consumed outputs v5, v7, v10, v13, v18, v19, v22 with exact scopes in records/2026-10-20/hud01-*.md. Owner of defects: dt-hud-maintainer. No acceptance given; replay finding HUD01-CLOSE-REPLAY, audio listening and creative acceptance remain open (this seat cannot listen).
+Held: Story A (pilot 5) NOT_RUNNABLE per DuckTyper board 2026-10-19T17:04Z (SOW-08, SOW-02, SOW-07, release); source08 successor staged 2026-10-20 00:49Z, no worker result. Walking candidate and comic seat sequence: no frames yet. 10-21 ideas note unfiled.
+No model calls, USD 0.

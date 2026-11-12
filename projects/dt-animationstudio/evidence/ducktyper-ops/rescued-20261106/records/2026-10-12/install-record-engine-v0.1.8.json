@@ -1,0 +1,68 @@
+{
+  "schema": "ducktyper-ops.install-record/v1",
+  "seat": "ducktyper-ops",
+  "recorded_at": "2026-10-12T14:46:44Z",
+  "kind": "engine-install",
+  "authority": "architect ans_ce4d56836123ec92 (2026-10-12T14:41:27Z): named interim exception to never-a-checkout, G1/G2 ruling",
+  "engine": {
+    "tag": "engine/v0.1.8",
+    "tag_object": "20ad33fb40b98b5dda7798925a58cb7ae0f8c828",
+    "commit": "a387ca3b05a30333d5c7852ac415f9d8caecaea5",
+    "artifact_digest": null,
+    "signature": "none: tag and commit unsigned on GitHub; release has no assets (open AX gap G1)"
+  },
+  "install_path": "/Volumes/AIPEMedia1/code/zeroemployeeorg/ducktyper-ops/engine-v0.1.8",
+  "push_url": "disabled",
+  "g1_readbacks": {
+    "ls_remote": "20ad33fb40b98b5dda7798925a58cb7ae0f8c828 refs/tags/engine/v0.1.8;a387ca3b05a30333d5c7852ac415f9d8caecaea5 refs/tags/engine/v0.1.8^{}",
+    "checkout_head": "a387ca3b05a30333d5c7852ac415f9d8caecaea5",
+    "head_matches": true,
+    "git_status_porcelain_lines": 0
+  },
+  "toolchain": {
+    "node": "v24.19.0 (nvm; host default node v26.7.0 is outside engines node >=22 <26)",
+    "npm": "11.17.0",
+    "package_lock_sha256": "4553b6344942af86837b44a9d00123ae02732fa2b0e8df1cc6ff6e6ac98636a0"
+  },
+  "steps": [
+    {
+      "cmd": "npm ci --no-audit --no-fund",
+      "exit": 0,
+      "note": "npm allow-scripts policy left install scripts unrun for esbuild, sharp, fsevents; not approved by this seat"
+    },
+    {
+      "cmd": "make link-fonts",
+      "exit": 0
+    },
+    {
+      "cmd": "npm run build -w @sa/brand",
+      "exit": 0
+    },
+    {
+      "cmd": "SA_ACTIVE_BRAND=profrod make image-bundle",
+      "exit": 0
+    }
+  ],
+  "logs": [
+    {
+      "path": "records/2026-10-12/setup-npm-ci.log",
+      "sha256": "acbe828ee4ae8783163a6b9b058f0a3cf687b427d9db8e6f058cea9b036cfcee"
+    },
+    {
+      "path": "records/2026-10-12/setup-steps.log",
+      "sha256": "27af89e793e0905992871999fa4c54264e5ed075a8a6a0a2971da49e7b0d2b53"
+    }
+  ],
+  "credentials_used": "none",
+  "provider_calls": "none",
+  "render": "none",
+  "gate": "setup only; not a render, not an operator verdict",
+  "open_gaps": [
+    "G1 unsigned release, no artifact digest",
+    "G3 render packet pending from ducktyper",
+    "G4 no note-companion surface in v0.1.8",
+    "G5 no audited voice ids",
+    "AX: no node version pin (.nvmrc) and no engines guard; host default node 26 silently out of range",
+    "AX: npm allow-scripts pending approvals for esbuild/sharp/fsevents, a human review step in setup"
+  ]
+}

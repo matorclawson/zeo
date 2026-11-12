@@ -1,0 +1,5 @@
+sow: dt-comic-slides-SOW-01 / dt-animationstudio-operator-SOW-01. F1 recheck, ducktyper-ops 2026-10-23.
+Scope: revised f1-correction org-markdown (10 PNGs, byte-equal to the new render outputs 20261023015733 / 015805). Body pages 1-3 of both brands viewed at 660px. Pages 0,1,4 of ProfRod are byte-identical to my first review's files; page 4 and cover of ZeroEmployee not re-viewed. Not checked: source patch, tests, receipts, PDFs, phone-size render. F2-F5 not re-reviewed (left open by the author).
+F1 result: FIXED in the viewed pages, both brands. The floor object on p3 now carries the same text lines as the wall sheet, with a dark folded end, so it reads as the same paper laid down; the wall sheet is gone on p3 top and bottom. On p2 bottom a curved arrow runs from the idea mark to the wall sheet, so the "notices the paper" link is explicit.
+Residual (low): the arrow is thin at this size and may be faint at phone size; the floor paper is a long narrow strip, so "newspaper" is a reading, not a certainty.
+No acceptance of Story A or production.

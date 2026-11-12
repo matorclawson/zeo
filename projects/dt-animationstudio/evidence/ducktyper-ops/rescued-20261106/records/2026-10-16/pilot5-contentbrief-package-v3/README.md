@@ -1,0 +1,3 @@
+# Pilot 5 ContentBrief package v3 (ducktyper-ops, 2026-10-16). Supersedes v2 (3cc3c3dd) and v1 (22418ea6).
+One change from v2, the council's P3 (1): creative_direction now says "a preprint by researchers at UC Berkeley, Stanford and Bespoke Labs" (the paper's three affiliations). Everything else is v2: same 10 claims, audience, prohibited claims, derived Instagram profile (review draft, not Newsroom-approved), intake evidence files, and the intake-draft.json (briefId and briefDigest updated to v3; the Rod selection sidecar is still NOT written).
+The council's P3 (2): if a caption quotes claims 1, 3 or 5, copy the paper's curly quote glyphs. Applies to the caption, not the brief.
