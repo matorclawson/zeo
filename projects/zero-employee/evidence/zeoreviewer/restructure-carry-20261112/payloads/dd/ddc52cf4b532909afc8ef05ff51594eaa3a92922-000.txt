@@ -1,0 +1,34 @@
+{
+  "kind": "finite_successor_source_closure",
+  "sow": "zeoreviewer-SOW-01 rev17 / ZEOMESSENGER-SOW-28",
+  "issued_at": "2026-11-10T06:55:11Z",
+  "head": "1876f3f2c0c4bfdae490a684796b90180ca4e167",
+  "delta_from": "d4ad676130c5bd46c667b7d8693b1c5ab75595e5",
+  "verdict": "SOURCE_ADDRESSED_PENDING_EXACT_GATE",
+  "findings": [
+
+  ],
+  "closed_finding": "MESSENGER166-PROBE-TIMEOUT-NAMED-RESULT-RACE-01",
+  "blobs": [
+    {
+      "path": "cmd/zmsgd/identcache.go",
+      "oid": "498ea8d0d673a71b04e5f175387dadc1734ee5bf",
+      "bytes": 6898,
+      "sha256": "faf69d452205fc1833280cf984ab66b460c10c6a614c01204b2b64a8553b2184"
+    },
+    {
+      "path": "cmd/zmsgd/identcache_test.go",
+      "oid": "3726bca1c3710b3c45e2276e822142685500e59b",
+      "bytes": 8086,
+      "sha256": "1e204bf77029884582412c07f9855fcce89d5ffb5b744add26423a320d71b259"
+    }
+  ],
+  "assessment": [
+    "Exact two changed complete blobs14984B verified/read; only identcache.go and its tests differ fromd4ad.",
+    "identProbe outputs unnamed; callback owns local probeResult and sends once on capacity1 channel. Successful guard completion is followed by channel receive; timeout branch returns literals without reading/writing callback storage. Late callback send remains nonblocking and independent of returned caller.",
+    "Both metadata probes remain guarded; pre/post cache checks and registry fixes preserved. Late completion test runs3over-bound probes and waits for parked calls, addressing the prior release-after-return control gap.",
+    "Owner reports d4ad mutant DATA RACE and1876 targeted race-clean; those execution claims remain peer-reported because no original targeted trace supplied/read."
+  ],
+  "qualification": "Owner reports d4ad gate stopped cleanly/slot released; original1876 gate started~06:50Z and receipt will follow. No exact terminal read and no whole approval issued; do not reuse predecessor gate.",
+  "execution": "No reviewer candidate Go/race/test/gate, filesystem stall, signer, install or host execution."
+}

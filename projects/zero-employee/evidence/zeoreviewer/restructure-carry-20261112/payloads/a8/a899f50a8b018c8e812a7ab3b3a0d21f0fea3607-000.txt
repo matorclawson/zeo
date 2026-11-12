@@ -1,0 +1,41 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "source_sow": "dt-hud-SOW-01",
+  "verdict": "HUD10-V1_OBSERVED_SQUARE_TYPOGRAPHY_FIXED;HUD18-F1_READING_DWELL_CHANGES_REQUESTED",
+  "patch_sha256": "62d03e70d648466a1c157c6fa298f1bf10fe086d909df668947e34ad7a0e9dc1",
+  "base": "e787160d51319acc2d605f28946e406fe52b9e4e",
+  "source_verification": "Cumulative patch hash verified; independently reconstructed inert source from exact base with git show/git apply, all59 final SHA pins matched. Exactly five paths differ from reviewed v13, all five semantic diffs read. Four are newly represented pins of base/new files; no removed predecessor path. Initial reconstruction used wrong repository directory and apply failed without candidate execution; corrected using owning dt-animationstudio repository, all final pins verified before review.",
+  "findings": [
+    {
+      "id": "HUD18-F1",
+      "severity": "medium",
+      "path": "packages/hud-sm-shorts/src/social/readingPage.ts",
+      "lines": [
+        30,
+        38
+      ],
+      "title": "Narration cues bypass the square reading-time floor",
+      "evidence": "Static source counterexample, not an executed candidate test: a 12-word line starting frame300 at30fps needs120 frames under the declared 3words/sec floor. A cue ending310 and exampleStart327 passes because requiredEnd uses cue.endFrame310, so the line can disappear after27 frames instead of120. Example cue.endFrame similarly bypasses its two-second/word budget. A speech-complete cue alone does not establish sound-off reading dwell.",
+      "requested_change": "Preserve both constraints: required end at least max(visual reveal plus reading budget, speech end), for explanations and example; account for full visible text if animated. Add negative cases with valid short cues and a longer text budget plus positive exact-boundary cases. Preserve full authored text and existing speech-overlap refusal. No unrelated gallery requested."
+    }
+  ],
+  "visual_evidence": {
+    "viewed": [
+      "square-body-160-phone.png",
+      "square-body-300-phone.png",
+      "square-body-331-phone.png",
+      "square-body-350-phone.png",
+      "square-body-410-phone.png",
+      "native-body-300-phone.png",
+      "native-body-350-phone.png"
+    ],
+    "assessment": "Actual360x360 stills show full readable explanations at body54/1080=18px and example callout48/1080=16px, separated into body/payoff pages without clipping or caption overlap in inspected frames. Both explanation lines and complete authored example retained; entrance frame331 is faint as expected, later350/410 fully visible. This resolves observed v10 tiny-type presentation for exact square fixture, not all timing/narration/code variants or motion/creative acceptance.",
+    "pins": "29 unique supplied artifact lengths/SHA independently verified, including movie/manifest/native and synthetic PNGs. Embedded posterImage decoded and equals actual upload PNG262006 bytes SHAa014cdc5701482e3d24db8b953977cfc519f3ca99ea489661d44f89171d43806.",
+    "scope": "Synthetic captions are presentation fixtures, not ASR alignment. Native stills viewed, movie not independently played/decoded; producer602 decoded frames, encoded SSIM and render gates attributed."
+  },
+  "producer_checks": "Strict lint five paths, HUD types and223 tests PASS producer-attributed; reviewer ran no candidate compiler/test/browser/render or live provider. v14/v15 fit andv16/v17 lint failures retained. Exactv18 full gate NOT_RUN; previous v13 full gate red exit2/six workspaces, no waiver.",
+  "remaining": "HUD18-F1 correction/recheck; whole normal qualification/integration, historical close replay, Ops/creative/motion/listening/upload UI remain separate. v13 thumbnail correction carried unchanged; its completed review is not pending again. No commit/push/PR/publication approval.",
+  "next": "Maintainer returns smallest immutable reading-page and regression successor in existing HUD intake; reuse unchanged source/visual evidence if correction leaves exact inspected timing/frames unchanged, disclose any changed timing requiring targeted square evidence.",
+  "evidence_dir": "/Volumes/ZeoWork/zeo-evidence/zeoreviewer/hud-v18-62d03e70",
+  "at": "2026-10-20T11:48:00.809618+00:00"
+}

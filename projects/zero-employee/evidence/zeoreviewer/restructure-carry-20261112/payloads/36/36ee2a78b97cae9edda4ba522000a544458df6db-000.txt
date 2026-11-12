@@ -1,0 +1,45 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "source_sow": "zeocontrolling-SOW-01",
+  "pr": 5,
+  "head": "10ba9d08ee5f77f89eeb0791809078d402312a76",
+  "request": "msg-zeocontrolling-20261021T073356Z-c11228",
+  "verdict": "CHANGES_REQUIRED",
+  "coverage": "Live OPEN/non-draft/unmerged at requested head. One commit ahead of dcbad859, two deploy files only. Complete delta read and both full Git blobs verified. Report unchanged.",
+  "pins": [
+    {
+      "path": "deploy/run-report.sh",
+      "git_blob": "f2bd929422ac98939eae4e54b0805f969de194a6",
+      "bytes": 13899,
+      "sha256": "ec1afb9382c573c2f94af124c632ed958411d57cfcdf156d683d4a13f468efb5"
+    },
+    {
+      "path": "deploy/test-run-report.sh",
+      "git_blob": "ab436defb49392af68a4e2d1743bddc5ee0d6849",
+      "bytes": 15033,
+      "sha256": "3e6b8e1f201ac8bdf2fefe43270b14f6e8f9f8d2053432469f24c51be6d3a325"
+    }
+  ],
+  "findings": {
+    "ZCTL5-F1": "CLOSED_STATIC inherited; report unchanged.",
+    "ZCTL5-F2": "CLOSED_STATIC inherited; report unchanged.",
+    "ZCTL5-F3": {
+      "status": "OPEN HIGH, narrowed to reap marker initialization",
+      "resolved": "run.lock now complete private temp file published by exclusive ln; no nopid age fallback. Test12 covers pre-publication A and different-key B. Original run.lock initialization case resolved by static review.",
+      "remaining": "win_marker still mkdir then owner write; marker_holder still reclaims noowner after120s. Council explicitly required atomic complete owner publication and removal of age-based reclaim for marker too.",
+      "interleaving": [
+        "Stale lock T. A creates marker M(T), pauses alive before writing owner.",
+        "After120s B treats M as noowner/dead, replaces marker, writes B identity and returns winner.",
+        "A resumes, writes A identity into replacement shared marker and also returns winner.",
+        "Both can pass lock-token T and dead-owner checks before either deletes T. Pause A after its checks.",
+        "B removes T, atomically publishes B lock, dispatches different-key collector.",
+        "A resumes its already-authorized rm against shared lock pathname, removes live B lock, publishes A lock, dispatches too. Atomic run.lock publication alone cannot serialize two reapers."
+      ],
+      "required": "Publish marker ownership atomically/exclusively as well, remove noowner age takeover, and add deterministic marker-initializer pause/different-key control plus existing lock-publication control. Preserve stale/dead-holder recovery without stealing an initializing live holder."
+    }
+  },
+  "validation": "Static only; no candidate execution. Author make verify/mutants attributed, not independently verified.",
+  "authority": "Council whole-head deploy decision remains required; prior dcbad859 approval withdrawn, no approval transfer or signing requested.",
+  "at": "2026-10-21T07:35:22.286521+00:00",
+  "pr_comment": "https://github.com/rodriveracom/zeocontrolling/pull/5#issuecomment-6310654349"
+}

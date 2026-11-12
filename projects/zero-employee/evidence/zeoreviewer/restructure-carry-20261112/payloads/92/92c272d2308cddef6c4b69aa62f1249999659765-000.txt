@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeocontrolling",
+  "repo_id": 1426249005,
+  "pr": 34,
+  "head": "6423ef3b44900d2ca8957ebda39337c71396ba9a",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "path": "internal/census/classify.go",
+      "line": 70,
+      "text": "CTL34-LOCAL-REMOTE-FIXTURE-01: Do not classify every non-GitHub/local remote as a test fixture. ParseRemote returns owner empty and local:<base> for every non-GitHub origin, including real /srv/customer-ledger.git or git@gitlab.example:team/customer-ledger.git. The local: disjunct therefore labels an ordinary seat checkout with local-only commits as fixture even without test/temp/path clues. ClassMarkdown then excludes its commits from the irreplaceable-work clue. Limit fixture classification to actual finite generic test-name/path clues (including a generic remote basename if intended); leave other non-GitHub repos unresolved and retain their local-only work in preservation counts. Add a regression for a normal named checkout using a non-generic local/non-GitHub origin and positive local-only count, alongside origin/ok/ff fixture controls."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6.1-sol",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-10-26T03:02:40Z"
+}

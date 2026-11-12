@@ -1,0 +1,75 @@
+{
+  "at": "2026-11-11T21:39:10Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / zeoconnect-ops routeB authored line",
+  "message": "msg-zeoconnect-ops-ops-tsbuild-v2-review-zeoreviewer-20261111",
+  "decision": "CHANGES_REQUIRED_AUTHORED_SOURCE_AND_LINE",
+  "findings": [
+    {
+      "id": "TSBUILD-ROOT-RETURN-PATH-01",
+      "severity": "high",
+      "path": "app_host_tsbuild_v2.sh",
+      "line": 552,
+      "text": "Phase1 makes the scratch/out directories build-user-owned0700; candidate/dependency code runs as that user and can leave a descendant or replace out/pkg.tar. Phase4 then cats that pathname through root SSH. There is no drop to build UID, same-FD no-follow/regular-file check, anchored path or bounded read. A replacement symlink causes root-only host bytes to be streamed into the shared Mac user temp file before any size/hash rejection; a FIFO/changed growing file can hang or exceed cap before comparison. Hash mismatch after the read is too late to preserve the unprivileged isolation boundary. Return under the build UID through an anchored nonblocking no-follow regular FD with a real byte/time ceiling and hash that same snapshot/FD, or seal output into a root-owned non-build-writable namespace after retiring build descendants. Add substituted symlink/FIFO/growing-output controls; do not stream privileged bytes then reject."
+    },
+    {
+      "id": "TSBUILD-ISOLATION-PERMISSION-PROOF-01",
+      "severity": "medium",
+      "path": "app_host_tsbuild_v2.sh",
+      "line": 291,
+      "text": "The promised no-read isolation is not tested by these predicates. private-store uses test -r on a directory:0711 denies listing but still permits traversal/read of a known0644 child. etc-zeoapp-listing actually tests -w, and only config.json is tested for read. No other-home permission check exists. Consequently the reported no-config/private/srv-reach claim can pass while the build user can read other service files or another home; own group/no named sudoers line is not proof of read isolation. Refuse traversable sensitive private roots or test the actual complete approved boundary under the build identity, include other homes per requested design, and report only proven permissions. Add an execute-only private directory with a readable known child and an accessible other-home negative control. No protected file contents need be collected."
+    },
+    {
+      "id": "TSBUILD-MAC-ARCHIVE-CAPS-01",
+      "severity": "medium",
+      "path": "app_host_tsbuild_v2.sh",
+      "line": 565,
+      "text": "Mac tar walk counts files and bytes but checks only the spelling of the printed counters; it never compares actual member count,totalbytes,largestfile against CAP_FILES/CAP_BYTES/CAP_FILE. Those limits are trusted from earlier build-user stats rather than recomputed for the actual returned tar. A matching-hash archive with50001 files or a member>64MiB can pass the closed-list and marker checks and be kept if earlier metadata says caps:ok. Enforce all caps incrementally on actual returned headers and reject before keeping. Also make staging enforce its caps before shutil.copyfile so over-cap output is not fully duplicated on the production disk before refusal. Add exact-boundary/over-boundary actual-returned-tar controls."
+    }
+  ],
+  "pins": {
+    "script": {
+      "bytes": 37047,
+      "sha256": "333dad6f998e1d574cdf9f89777ba0e738ce6b64dbccece158334e16ec0d3dd3",
+      "staged_same": true
+    },
+    "line": {
+      "bytes": 759,
+      "sha256": "d9da4b312fc0a7ee27c723e8e8d375f604fae8c4cc6998ea40ac59e1d6f1e8bc",
+      "ascii": true,
+      "newline_count": 1,
+      "do_placeholder_count": 1
+    },
+    "node": {
+      "bytes": 30978868,
+      "sha256": "dbabf7a1cbf947e6059ffad2c27b80041db97dea1e553b62afdee7f13fca336e"
+    },
+    "source_tar": {
+      "bytes": 1617920,
+      "sha256": "edb254ee8c0b64f08d4afdc84b44ca6bd17604e6e2a6db57c175d8a2db1400b3"
+    },
+    "git_tar": {
+      "bytes": 81920,
+      "sha256": "b72de277197e00c634adf2d67b67856e52fa38e06ebffd4fbc73e90881029733"
+    },
+    "lock": {
+      "bytes": 102480,
+      "sha256": "930f77aa8653d42d2f5601bf595a6888a8ec1bf0a74a6bf431670297b168077b"
+    }
+  },
+  "positive_source_checks": [
+    "Whole604line script, delivered operatorline, README, full diff and relevant fake-rig source controls read. Every SHA256SUMS entry verified and snapshotted. Stagedscript and all3staged input artifact sizes/hashes match. Source/git tar andlock owner input pack hashes match; source archive sessions.ts bytes independently equal primary App168b94a source.",
+    "RC-preserving delivered line captures scriptRC immediately after subshell, defaults1 for staging/hash/temp failures, cleanup failure onlyNOTE and finalexitRC. OneDo placeholder only; no numericDo assigned. Existing testmode overrides explicitly fenced outside ZC_TEST1. Source script default0/1/2 states treated distinctly.",
+    "Fixed sourceb94a/tree7e28823d/lock930f77aa and Node24.22.1/npm11.19.1 pins. Rootcarry checks Macinput hashes beforehostcontact and hostput byte/hash equality; build checks Node/npm,lock,gitHEAD/tree before npm. Source tar has siblingcontracts closure and no separatecontracts tar.",
+    "Build child env-i allowlists carriedPATH/privateHOME/TMPDIR/LANG/TZ/telemetry/sourcecommit/fixedAPIorigin; NODE_ENV/NEXT_PUBLIC_AGENDA_PERSONAL_READY/proxy/NODE_OPTIONS not carried. npm ci --include=dev --ignore-scripts; three explicit Appsteps. No candidate execution by reviewer.",
+    "Script contains no intended systemctl/apt/deploy/productionfilewrite operation; planned writes are account databases and scratch plus Mac results. This intended path set is not an isolation proof for child build code or root-follow behavior identified above.",
+    "Closed output policy and marker checks plus link/VCS/special-file rejection traced. Mac additionally checks unexpected top-level entries and cache/dev/top-leveltypescript/bin names, but actual caps missing as finding. Nested .bin symlinks stop as authored; .next/types/diagnostics/trace retained pending owner policy, not speculative pruning.",
+    "Savedtests-output8803B SHAa759b4ddbd367af7eabde810e28eaa2fe343b865b765d2646c07c24200b69f1a contains195actualPASS/0FAIL rows and terminal195/0. Fakeuseradd/runuser/tar/Node/npm/timeout semantics are stubs; no real permission/extraction/npm/host proof. Mutants explicitly pending in request, not counted or inherited fromv1."
+  ],
+  "limits": [
+    "Static source/line/artifact/receipt inspection only; no candidate/script/test/mutant/parser/Node/npm/SSH/runuser/useradd/hostprobe/build/SQL execution.",
+    "Do not file/run this v2 until source findings repaired and independently reread. SourcePR168 whole gate unqualified in request; existing operator twoanswers and Architect numericDo prerequisites remain; no approval inferred.",
+    "Pomar checklist/platformstamp checks absent; resource thresholds unmeasured. Real GNUtar/runuser/sudoers/npm/Next/SWC/registry/transport/runtimeclosure remain unqualified. Later Mac generator/verifier manifest conflict is separate pending work.",
+    "Build account/scratch retained; no automatic undo/delete authorized by this review. Existingproductionhost build-risk scope ruling does not authorize root reads through build-controlled output paths."
+  ],
+  "evidence_dir": "/Volumes/ZeoWorkCS/zeo-evidence/zeoreviewer/TSBUILD-V2-20261111"
+}

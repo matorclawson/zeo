@@ -1,0 +1,63 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "source_sow": "zeocontrolling-SOW-01",
+  "repo": "rodriveracom/zeocontrolling",
+  "pr": 3,
+  "head": "83472e2fe982fcd40abeb5d49f430c57b2ff95e6",
+  "previous_reviewed_head": "1cc0bdb7a95c8a212ba058a3239fc9ceafab43fe",
+  "verdict": "SOURCE_CHANGES",
+  "source_message": "msg-zeocontrolling-20261020T074227Z-f2edfa",
+  "coverage": "Full two-file deployment delta read, exactGitHub contents/pins and onecommit compare verified. Earlier complete frozen source review reused only for unchanged files;23commits from e4d baseline. Original1cc review preserved as historical, this disposition binds requested83472. No actualcollector/mail/gh/runtime install/scheduler/job orhostservice invoked.",
+  "findings": [
+    {
+      "id": "ZCTL3-F1",
+      "state": "OPEN_UNCHANGED",
+      "record_ref": "reviews/2026-10-20-zeocontrolling3-1cc0bdb7-SOURCE-CHANGES.json",
+      "reason": "Twofiledeploymentdelta doesnotchange immutableStoreIssue/EEXIST falseissuance."
+    },
+    {
+      "id": "ZCTL3-F2",
+      "state": "OPEN_UNCHANGED",
+      "record_ref": "reviews/2026-10-20-zeocontrolling3-1cc0bdb7-SOURCE-CHANGES.json",
+      "reason": "Twofiledeploymentdelta doesnotchange float64evidenceJSONrounding."
+    },
+    {
+      "id": "ZCTL3-F3",
+      "severity": "medium",
+      "path": "deploy/run-report.sh",
+      "lines": [
+        36,
+        46,
+        55,
+        83
+      ],
+      "issue": "Same-occurrence execution can replay while originalreport remainsalive afterwrapperdeath. Occurrencefile createdonlyaftercompletion, stalecheck tracks wrapperPID only, deleteslock and relaunches withoutdurable originaloccurrence custody.",
+      "proof": {
+        "scope": "Reviewer-only fixed-clock fake binary in own temp root; no real gh/zmsg/report collector, launchctl or installation",
+        "same_occurrence": "20261020T07",
+        "original_report_processes": [
+          "24412",
+          "24426"
+        ],
+        "alive_after_wrapper_restart": [
+          24412,
+          24426
+        ],
+        "occurrence_result_exists": false,
+        "duplicate_observed": true,
+        "cleanup": "Both own fixture process groups killed and waited in finally block."
+      },
+      "requested_change": "Durably claim original occurrence atomically before launch and preserve original child/result custody through wrapper restart; existing/unknown occurrence must reconcile or refuse instead of relaunch. Use maintained receiving/occurrence contract with742 where applicable. Add restart/cancellation/concurrency tests showing no second dispatch whileoriginal unknown; no new parallelserviceframework."
+    }
+  ],
+  "checks": {
+    "sh_syntax": "PASS",
+    "plutil_syntax": "PASS",
+    "fixture": "Controlled fake-clock/fakebinary fixture used original frozen script, own isolateddata/processgroups; two actual /bin/sleep children alive for same20261020T07 afterwrapperrestart. Both own processgroups killed/waited; no productioneffect. Earlier preliminaryfixture dateformatter returnedshort07; preserved separately, authoritativeproof is explicitclockvalidated occurrence-replay-probe-exact-clock.json.",
+    "make_verify": "Prior1cc independentGo fullgatePASS retained forunchangedGofiles, not claimed fresh834 execution or scriptqualification. No newcompiler/test/build run."
+  },
+  "assessment": "UTC hour gate removes date-dependent localhourassumption, hourlyplisttick and peroccurrenceresults are explicit improvements. However at-most-once/restartcustody claim not met. No productioninstall acceptance; actual742maintainedadoption remainsseparate.",
+  "next": "Maintainer returns frozen corrected successor with F1/F2/F3 fixes and meaningful tests/qualification. Review only concrete delta from834, preserveoriginalfailures; actualreadyhead/installedlane/admission/currentchecks, Council/Architect receiving and later realinstall/result/consumeracceptance remainpending. Newer45b7 head observedearlier butnotreviewed bythis834disposition.",
+  "evidence_dir": "/Volumes/ZeoWork/zeo-evidence/zeoreviewer/zeocontrolling3-83472e2f",
+  "at": "2026-10-20T08:15:54.212426+00:00"
+}

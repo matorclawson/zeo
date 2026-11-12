@@ -1,0 +1,67 @@
+{
+  "kind": "static_integration_delta_review",
+  "sow": "zeoreviewer-SOW-01 rev17 / CLEANUP2 / dt-animationstudio-SOW-01",
+  "repo": "rodriveracom/dt-animationstudio",
+  "head": "db011b7fe9f90f83b3d71790aeafe91831982cc8",
+  "base": "d1e02b2f8208f482caf2e0a36c6bdac36da3a0a4",
+  "disposition": "SOURCE_RECEIVED_CHANGES_REQUIRED",
+  "findings": [
+    {
+      "id": "ASSET-CANONICAL-PIN-CONTRACT-01",
+      "severity": "medium",
+      "path": "packages/cli/src/ops/assets/asset-lock.ts",
+      "line": 96,
+      "text": "The new schema2 requires canonical-commit and absence of tag/tagObject, and verifyReleaseIdentity205-209 only checks commit object type. The production root lock switches to that branch. Current AGENTS13-14 explicitly requires an immutable annotated assets tag plus manifest digest, while retained PR378 states no canonical asset replacement is authorized by that draft. General landing-gold direction authorizes reconciliation, not by itself this conflicting pin-contract amendment. Close by citing an existing explicit owner/Architect canonical-commit decision and reconciling the boundary text in its authorised scope, or preserve the admitted annotated-tag identity. Commit+manifest digest is immutable; this is an admission/contract mismatch, not a claim the pinned manifest or hashes are incorrect."
+    }
+  ],
+  "issued_at": "2026-11-09T04:47:23Z",
+  "scope": "Finite four-file current-base source receiving only; not whole PR approval",
+  "proof": {
+    "files": [
+      {
+        "path": "ducktyper-assets.lock.json",
+        "oid": "7927c16a028fe6726a802d3ed3fe55cfb6173611",
+        "bytes": 57259,
+        "sha256": "805acd9343e190de99faf23ebd79420d2e064868c2b7c5d8c64be8622dea7452"
+      },
+      {
+        "path": "packages/cli/src/commands/assets.ts",
+        "oid": "b1f88043b402efef4ddc9569324dbf677730b45f",
+        "bytes": 4088,
+        "sha256": "9db56ca065cef98c60e5ca7e8f37af9cf19a9f667ec9666256e9b2ba7882d724"
+      },
+      {
+        "path": "packages/cli/src/ops/assets/asset-lock.ts",
+        "oid": "d61507a38af658932ac451ca267c537fc163dcf2",
+        "bytes": 17932,
+        "sha256": "19dadba222e774d160342a464198688e696b0a0e88596cdcdb5cf7ad887cf3f2"
+      },
+      {
+        "path": "packages/cli/tests/asset-lock.test.ts",
+        "oid": "adc0895e104828d6e86ff555eee9a119f1dd3af3",
+        "bytes": 12320,
+        "sha256": "ef4257b35cd53c271c3b897702b59bcfcb2d705ee58ea2dbe5ab95fa715e608f"
+      }
+    ],
+    "literal_diff_sha256": "0840147557194056c5552af2e5a9dc2898039ee5e01422b96555077b94e19a0f",
+    "pinned_manifest": {
+      "repo": "rodriveracom/dt-animationstudio-assets",
+      "commit": "257b92e44d6f182bbad799bc6511d00bce7e155e",
+      "oid": "1c5f44f31149f86373f85c2872f179bfc183ced4",
+      "bytes": 193197,
+      "sha256": "4ad8f057291ab6096802a72a9099e07fdbbc9f413ea6fa4dea4655e07c4d604e",
+      "all159_id_path_bytes_sha_entries_equal_lock": true
+    },
+    "isolatedGitEnvironment": "Preserved; read-only source inspected",
+    "state": ""
+  },
+  "assessment": [
+    "Canonical manifest and every159asset tuple independently match; lock and runtime paths unique/normalized checks reviewed.",
+    "Both materialization modes read immutable Git blobs; link derives local cache from verified bytes rather than source checkout; path parents/cache nodes/target types and receipt asset set are checked.",
+    "Tests reviewed for source edits/removal, corrupt cache, symlink escape/replacement, duplicate/traversal, forged receipt, canonical pin/no tags/noncommit and complete manifest set.",
+    "No concrete current-base code merge conflict found outside the stated pin-admission mismatch.",
+    "Receipt/code have not been run by reviewer; local candidate unpublished, existing378 olddraft unchanged; no focused/full current-head test receipt supplied."
+  ],
+  "qualification": "NOT_RUN current-base per owner; existing Runtime own ENG entry request pending; olddraft focused9/9 not transferred",
+  "continuation": "Owner supplies existing explicit contract disposition/current exact-head qualification through existing Messenger workflow; no duplicate test or whole gate launched"
+}

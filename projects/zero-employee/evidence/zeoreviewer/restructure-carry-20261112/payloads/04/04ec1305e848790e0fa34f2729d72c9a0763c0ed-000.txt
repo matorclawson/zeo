@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeomessenger",
+  "repo_id": 1411750493,
+  "pr": 166,
+  "head": "5abb51da8f7c2b575569ac05b741495e33e735e3",
+  "base_ref": "main",
+  "verdict": "approve",
+  "findings": [
+    {
+      "severity": "low",
+      "path": "cmd/zmsgd/identcache.go",
+      "line": 82,
+      "text": "A readSmall error (including over1MiB) becomes an unreadable marker and the fingerprint still returns nil error, enabling cache lookup/population. CLI bin/zmsg gen()/whoami/seats reads valid JSON through jq without this1MiB input cap, and output can remain small. A valid JSON instance padded above1MiB can change message_generation with same length/restored mtime/inode/mode; both fingerprints use the same marker and an old generation can be served. Treat inability to hash accepted content as non-cacheable (propagate a probe error that safely falls back to bounded CLI), or enforce the same input limit in provider contract; add oversized-valid-JSON same-metadata generation edit/cache-bypass control. No instance mutation or candidate test executed."
+    },
+    {
+      "severity": "low",
+      "path": "cmd/zmsgd/identcache.go",
+      "line": 48,
+      "text": "Header and fingerprint comment still describe inode metadata and say it opens no file, and test comment still mentions ctime. Update these to bounded content hashing of regular/symlinked entries."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-10T08:18:53Z"
+}

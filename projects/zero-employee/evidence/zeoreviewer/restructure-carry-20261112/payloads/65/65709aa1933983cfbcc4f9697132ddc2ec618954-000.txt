@@ -1,0 +1,49 @@
+{
+  "at": "2026-11-11T02:25:18Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / Runtime715",
+  "decision": "AMEND_SCOPED_DESIGN",
+  "request": "msg-zeo-rt-rt-harness-lifecycle-design-v1-readers-20261111",
+  "source": {
+    "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeo-rt/harness-upgrade-design-20261111/HARNESS-LIFECYCLE-DESIGN-V1.md",
+    "bytes": 15900,
+    "sha256": "54d14ef280827eada0bef235dca2bbf89bd6e6fd67da65045e05be03682a7aa6"
+  },
+  "findings": [
+    {
+      "id": "HARNESS-CANDIDATE-SELECTION-01",
+      "severity": "MEDIUM",
+      "section": "Vendor channels and retention / Resume and canary",
+      "problem": "The design says a latest-only updater mismatch is held unselected, but merely prefers per-seat version selection and permits the vendor updater to advance a shared installation before the canary. If launchers still resolve the vendor-managed path, the updater has already changed what every next seat launch selects; a crash, background restart or unrelated launch can select the unapproved/unverified candidate before the post-update comparison.",
+      "required": "Make isolation mandatory before UPDATE_INTENT: bind every affected seat launcher and required runtime/dependency path to the verified retained old release, or prove an equivalent vendor staging contract. Prevent automatic/unrelated launches from resolving the mutated channel. Only a verified exact candidate may be selected for the named canary; mismatch stays unavailable to all seat launches. If the channel cannot isolate installation from selection, refuse before updating. Include dependency components the updater can replace, not only the executable symlink.",
+      "controls": "Shared-channel updater replaces launcher/dependency then controller crashes; candidate version differs from approved; unrelated seat restarts before canary. Every such launch must still use verified retained old closure or refuse, never silently select candidate."
+    },
+    {
+      "id": "HARNESS-DURABLE-CHANNEL-OWNER-01",
+      "severity": "MEDIUM",
+      "section": "Transaction, locking and crash behavior / multi-command CLI",
+      "problem": "Host/channel mutexes serialize live calls, but upgrade returns CANARY_PENDING and restart/rollback are separate commands; no explicit durable active-operation admission prevents a second operation on the same installation between those commands or after controller death releases the OS lock. An updater timed out with live descendants is likewise not explicitly drained before rollback/new mutation. Overlapping operation sets can overwrite selection or retained-state assumptions despite each individual lock acquisition succeeding.",
+      "required": "Under a stable channel lock, persist one active operation ID/plan binding that excludes all different upgrade/selection/rollback operations until terminal or explicit attended resolution. Every later command must reread that owner plus actual installation/session preimages. After timeout/crash, retain the fence until the original updater and all children are proven terminal/drained or the exact effect is reconciled; unknown never allows a second updater, selection mutation or rollback race. Account for vendor auto-updaters/external launchers outside the product lock, or refuse unsupported channels.",
+      "controls": "Two plans/IDs across CANARY_PENDING, controller death, stale/replaced lock, updater child survives timeout, rollback races remaining-seat restart. Assert one owner/effect sequence and no stale plan selection/rollback; unknown blocks without starting a second session/updater."
+    }
+  ],
+  "confirmed": [
+    "Complete exact design read; design and SOURCE-INPUTS manifest hashed independently. All five named inputs match bytes/fullSHA, including installed executable; no binary/helper executed. Historical rescue pair remains historical, not current binding.",
+    "Exact old release/dependency closure retention, same-session explicit mapping, mode/environment/mailbox continuity, single-writer seat drain, canary then sequential health, nonce plus completed-turn/model/executable evidence, schema/model rollback refusal and daily read-only stable incident item are explicitly specified.",
+    "The design correctly leaves real transport/probe/session compatibility/rescue/scheduler/operator producer facts NOT_HELD and prohibits guessed flags/model substitution/new sessions."
+  ],
+  "official_docs": [
+    {
+      "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli",
+      "checked": "Current official OpenAI documentation supports explicit session-ID resume and describes update only where installed releases support self-update. It does not establish exact target selection or old/new release rollback compatibility; local versioned adapter evidence remains required."
+    },
+    {
+      "url": "https://learn.chatgpt.com/docs/non-interactive-mode",
+      "checked": "Current official OpenAI documentation describes JSONL thread/turn/item/error events; this supports the proposed structured evidence approach but does not prove installed0.167.1 event transport or same-session canary integration."
+    }
+  ],
+  "limits": [
+    "Design-only AMEND, not implementation/upgrade/restart/scheduler/model-call/rollback authority. No candidate, installed CLI/manual, updater, binary, model call, timer, host/SSH, process/lock, privileged action or session mutation executed.",
+    "Current docs are reference evidence only; not installed old release behavior. No guessed target flag, downgrade URL, automatic rollback or model access claim.",
+    "Two concrete design admission properties requested in the existing case; no new Council round/job. Integration facts already declared NOT_HELD remain implementation admission dependencies."
+  ]
+}

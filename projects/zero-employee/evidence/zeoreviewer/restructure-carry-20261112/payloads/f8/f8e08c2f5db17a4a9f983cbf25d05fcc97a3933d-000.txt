@@ -1,0 +1,61 @@
+{
+  "at": "2026-11-11T05:20:58Z",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "boundary": "Independent static review and original owner evidence receiving only. No candidate imports/AST/compile/syntax/tests/gates/models/build/browser/provider/host/SSH/root/process/reload/dispatch/install executed.",
+  "requests": [
+    "msg-zeomessenger-zm-figures-v10-read-zeoreviewer-20261111",
+    "ans_6da79c2919361b65"
+  ],
+  "decision": "CHANGES_REQUIRED_SCOPED_FIGURES_V10_SOURCE_SAME_THREE_FINDINGS",
+  "pins": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/DO-SERVERFIGURES-20261110/DO-LINE-v10.txt",
+      "bytes": 381,
+      "sha256": "8d655a18ae6e39e6b7d79532ac2c44afbc002f45ff947f6f488636dc79a59ad0"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/DO-SERVERFIGURES-20261110/DO-FIGURES-V10-MINI.py",
+      "bytes": 8505,
+      "sha256": "f756bed5f09616b58199cf78d76b47a52e4cc2d64496e1fe9359ee305d9e9475"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/DO-SERVERFIGURES-20261110/zmsgd-figures-v10.sh",
+      "bytes": 17621,
+      "sha256": "1677e1e9046353b1d9a7343b172b683dbbc4a5505e856c2f7495a51b16c4cb5a"
+    }
+  ],
+  "findings": [
+    {
+      "id": "FIGURES-V8-RAW-TIME-SKIP-01",
+      "severity": "MEDIUM",
+      "status": "SAME_FINDING_RESIDUAL_IN_V10",
+      "problem": "Anchored prefix is not a complete canonical receipt shape. Literal time-key count misses escaped equivalent keys and whitespace before colon; old canonical prefix plus later escaped/spaced current-time duplicate is still skipped before decode. Malformed suffix still skipped. Coverage decode only checks defined request_id/outcome/time, omitting normal request_id1..80 syntax; empty/invalid id can establish covers_full_window.",
+      "static_counterexamples": [
+        "{\"time\":\"2026-11-10T00:00:00Z\",\"request_id\":\"x\",\"outcome\":\"accept\",\"\\u0074ime\":\"2026-11-11T05:00:00Z\"}",
+        "{\"time\":\"2026-11-10T00:00:00Z\",\"request_id\":\"x\",\"outcome\":\"accept\",\"time\" : \"2026-11-11T05:00:00Z\"}",
+        "{\"time\":\"2026-11-10T00:00:00Z\",\"request_id\":\"\",\"outcome\":\"accept\"}"
+      ],
+      "required": "Validate complete canonical producer record including complete key/string syntax, no duplicate/escaped equivalents/ambiguous suffix before undecoded skip, or use structured decode for ambiguous rows. Coverage must pass the SAME complete receipt-validation predicate as normal path including request_id regex. Malformed old rows retain truthful unparsed accounting. Keep original finding; no new case/tests executed by reviewer."
+    },
+    {
+      "id": "FIGURES-V9-PROFILE-NUMERIC-01",
+      "severity": "MEDIUM",
+      "status": "UNCHANGED_OPEN",
+      "problem": "Profile pst awk numeric coercion precedes raw field validation, concatenated digit regex and unchecked uptime unchanged. relabel reaped_children_cores is accurate but does not repair numeric bounds.",
+      "required": "Original requested raw per-field/numeric/uptime/start/elapsed validation and UNKNOWN controls remain."
+    },
+    {
+      "id": "FIGURES-V9-CENSUS-UNKNOWN-01",
+      "severity": "MEDIUM",
+      "status": "UNCHANGED_OPEN",
+      "problem": "Failed cgroup/proc comm observations still silently become empty/continued samples dividedby12 and none. No sample completeness/proven-empty distinction added.",
+      "required": "Original complete/partial/UNKNOWN sample accounting remains, failed samples never full valid zero denominator."
+    }
+  ],
+  "positive": [
+    "Sanitized printableASCII/newline streamedstdout now contains ESC/control bytes; retained raw copy still used only for exactdone check/cap, sanitization note source-addressed.",
+    "Coverage now tries a decoded row and canonical prefix narrows prior bug; repair incomplete as above, no whole code/host result claimed.",
+    "Owner timedoutDo544 correction received as report; no independent original profile/remote completion or cause location proof."
+  ],
+  "limits": "Static existing-case successor read only. Owner parser/model benchmark reports not reviewer execution. No final numbered line or host filing verdict; no retry/new diagnostic operation."
+}

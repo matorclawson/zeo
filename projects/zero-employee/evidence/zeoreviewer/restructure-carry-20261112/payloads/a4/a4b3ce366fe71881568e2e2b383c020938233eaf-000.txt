@@ -1,0 +1,50 @@
+{
+  "kind": "release_generator_output_fd_successor_review",
+  "sow": "zeoreviewer-SOW-01 rev17 / App34rev15 receiving",
+  "issued_at": "2026-11-10T07:35:18Z",
+  "verdict": "ADEQUATE_SCOPED_SOURCE_WITH_LOW_NOT_EXECUTED",
+  "files": [
+    {
+      "path": "make_release_r7.py",
+      "bytes": 16012,
+      "sha256": "a3b23a8f9fa4c531c9e666af8947f50a1032763cef1cb8003433a56824c1a4bc"
+    },
+    {
+      "path": "test_make_release_r7.py",
+      "bytes": 46595,
+      "sha256": "5d899b3df7e9380273576dfc03f160f89cd0af3e4a2dedbed35756d8816fa758"
+    },
+    {
+      "path": "tests-output-generator-r7.txt",
+      "bytes": 217034,
+      "sha256": "2bbbe060a1fec2db87e69b19904cbde6bcfb86a1fb01ce3c009080c372f2126c"
+    },
+    {
+      "path": "diff-generator-r6-to-r7.txt",
+      "bytes": 9515,
+      "sha256": "3d75d8168b5e451d69532b2858d1d92d32e80ef16a603a3e5131524b729c864b"
+    }
+  ],
+  "closures": [
+    {
+      "id": "RELEASE-GENERATOR-OUTPUT-FD-01",
+      "status": "CLOSED_SOURCE_FOR_REPORTED_FOREIGN_FILE_OVERWRITE_OR_CLEANUP_VECTOR",
+      "evidence": "Before-first-stat populated/symlink sentinel vectors are now refused; opened directory must be empty and identity matches. File creation O_EXCL, no-clobber hard-link finalization, recorded inode/dev cleanup, single directory publication after fsync. Existing data-bearing foreign files are preserved in supplied control sources."
+    }
+  ],
+  "findings": [
+    {
+      "severity": "low",
+      "path": "make_release_r7.py",
+      "line": 179,
+      "text": "Header claims random name establishes creation ownership and stat therefore identifies our created directory. Parent listing can expose the name, mode0755 does not make it private, and the supplied empty-replacement-before-first-stat test explicitly adopts a foreign empty directory. Document the actual narrower guarantee: populated-directory/sentinel data preservation, random collision avoidance plus empty/identity guards, not OS creation proof or immunity to another same-UID writer. Retain explicit empty-directory adoption/replacement residuals."
+    }
+  ],
+  "limits": [
+    "A foreign EMPTY directory at requested output name may be replaced by final rename; a foreign EMPTY stage swapped before first stat may be adopted. These disclosed/tested effects mean this decision does not certify exclusive original creation ownership or preservation of every foreign empty directory.",
+    "No guarantee against arbitrary concurrent same-UID member mutation or tamper; random naming is not a security boundary. Caller must govern concurrent output ownership appropriately.",
+    "On replaced publication the own moved files are left, replacement untouched; partial-output-left is an explicit refusal, not cleanup success. Existing platform/ABI/build-truth/v2 activation limits remain."
+  ],
+  "qualification": "Complete saved111-test OK output hashed/read; changed source and sentinel/failure/fsync control sources inspected. Owner mutation results not reproduced.",
+  "execution": "No candidate Python/test/hook/race/generator/build/host/activation executed by reviewer."
+}

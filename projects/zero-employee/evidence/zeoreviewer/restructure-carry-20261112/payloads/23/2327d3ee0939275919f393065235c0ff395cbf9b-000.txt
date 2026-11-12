@@ -1,0 +1,35 @@
+{
+  "v": 1,
+  "kind": "finite_source_review",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-12T04:25:37Z",
+  "repo": "RasaHQ/rasa-community-resources",
+  "pr": 207,
+  "head": "da043fb78237b3da2ed4a9bbc4fc1145e62ccac6",
+  "base": "25fb6d3efc25c818806bb41c87c9727490e771c7",
+  "verdict": "ADEQUATE_SCOPED_SOURCE",
+  "findings": [
+
+  ],
+  "scope": "Exact two-file source repair and supplied original validation evidence; no whole runtime or release promotion approval.",
+  "source": {
+    "scripts/rasa_projects.py": "29296B 12a2085e041a065670a309f619e82a38a21aca596bee36078832d6ff8da656ab",
+    "scripts/test_release_migration.py": "11535B 67127e6a5ec625b9accb06f0c51108b0c93d344772e5cc0bb575a59843036354"
+  },
+  "basis": [
+    "Primary API confirms open PR exact head/base and only the two specified files changed; Git blob identities checked for full changed files and migration context.",
+    "read_readme_verified removes lines containing the existing VERSION_IGNORE_MARKER before current Installation preference and fallback Verified-with matching. This matches existing migration/lint/stale-document treatment; preserves historical bytes and leaves manifest/lock checks unchanged. Marker is an explicit line-level exemption, not an inference that a line is old.",
+    "Four regression controls cover preserved marked historical assessment, stale unmarked assessment refusal, migrated current Installation precedence, and manifest/lock mismatch despite historical marker. Saved old detector fails exactly the historical README case; repaired ten migration tests pass."
+  ],
+  "evidence": {
+    "record_ref": "https://github.com/matorclawson/org-rasahq/blob/066464d3e527e5b04043d1851b9f106beed4354e/projects/rasa-community-resources/handoff/software-factories-masterclass-20261101/release-history-drift-20261112/MANIFEST.json",
+    "manifest_sha256": "83a0545a3684e5ff4aff730ac5eb25c642cc988623f6d549f79330238d0f7965",
+    "verified": "All seven immutable evidence blobs size/SHA256/Git blob verified. Red/green and original run/release-test/candidate gate outcomes read. Baseline and candidate validate logs checked for test, lint, pin and terminal outcomes. Local retained candidate patch size/hash matches manifest; no patch applied by reviewer.",
+    "outcomes": "Baseline validate PASS at3.21.0.dev5; saved candidate validate PASS at3.22.0.dev3, all20 lint, pins match. Original catalog gate stopped on historical README drift; original23 release tests PASS despite expected fixture error/timeout text."
+  },
+  "limits": [
+    "No candidate import/execution/tests/install/workflow/CI rerun or provider activity performed. Owner original validation evidence, not independent execution.",
+    "Saved candidate patch identity verified; complete 398-file migration payload not reviewed as a new source change. Migration72/0 aggregate remains owner report.",
+    "No installed3.22 runtime, complete make ci, native voice/business behavior or promotion qualification transferred."
+  ]
+}

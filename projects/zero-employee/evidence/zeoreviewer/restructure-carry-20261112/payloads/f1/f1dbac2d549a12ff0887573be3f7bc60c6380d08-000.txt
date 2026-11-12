@@ -1,0 +1,43 @@
+{
+  "at": "2026-11-11T17:08:04Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / ZEOMESSENGER-SOW-28",
+  "request": "msg-zeomessenger-zm-divergences-v1-read-zeoreviewer-20261111",
+  "decision": "CHANGES_REQUIRED_SCOPED_AUTHORED_DIAGNOSTIC_SOURCE",
+  "pins": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/DO-SERVERFIGURES-20261110/DO-LINE-divergences-v1.txt",
+      "bytes": 387,
+      "sha256": "de972499fc5de1759b87081ee9c6e476b0411de4edb1b64d30f356e624fd7a52"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/DO-SERVERFIGURES-20261110/DO-DIVERGENCES-V1-MINI.py",
+      "bytes": 8551,
+      "sha256": "7877e5353e7ca5ebb5849f56a13cac87a1d043300d30bd26a58a46e769a45c4a"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/DO-SERVERFIGURES-20261110/zmsgd-mirror-divergences-v1.sh",
+      "bytes": 4208,
+      "sha256": "87ccc2e3db362a08c939b659d07e3ced9fc8efa3f9afda267fd14c4d500107dd"
+    }
+  ],
+  "findings": [
+    {
+      "id": "MIRROR-DIVERGENCES-V1-SUMMARY-CAUSE-01",
+      "severity": "MEDIUM",
+      "path": "zmsgd-mirror-divergences-v1.sh",
+      "location": "same-entry branch after @fl",
+      "problem": "When time/priority/id/sender match, classifier unconditionally emits same_entry_summary_length; it never captures or compares summary byte counts. The producer shadow.go:redactLine discards summary contents and retains only length, while preserving SHA prefixes separately. Different equal-length summaries produce identical redacted entry strings, still a legitimate divergence record because original outputs differ. This valid shape is classified as summary_length without evidence of a length difference; differences only in whitespace accepted by the entry regex also take that label. The classifier therefore attributes a specific cause beyond its redacted evidence.",
+      "required": "Capture/compare numeric summary-length tokens before emitting a length-difference class; use a separate conservative fixed class for equal-metadata equal-length/redacted/unresolved differences (and format-only differences if distinguished). Keep all output fixed-label/count-only. Add synthetic equal-length-different-summary/redacted-identical and formatting-only controls, without accessing or printing real mail.",
+      "verification": "Static trace of candidate and immutable same-head producer only; no Perl/Python/shell parser or diagnostic/test execution."
+    }
+  ],
+  "read": [
+    "Entire4208B shell/Perl source and8551B Mini wrapper/387B authored line read and exact three requested hashes verified. Full wrapperdiff against previously approved8505B V15 wrapper read; only scriptpath/pin/size/resultlabels/progress wording changed, inherited transport/trust/bounds unchanged.",
+    "Immutable source producer shadow.go at PR170493c tree78db verified blobcc449b77a846688568e96984d1bd79f22fefe4f2,21724BSHA841041b1d1a0756b598df2559c91fa85e8681e688eee8da07402fe1b7ea68dd1. compareRef records first differing raw line/counts then redactLine retains entrymetadata+summarylength; emittedcli/db hash prefixes are separate. This is source-format evidence, not actual current host version/readback.",
+    "Diagnostic prints only closed verb/class/delta/firstlinebucket labels and numeric counts; raw record/seat/id/sender/time/body/hash fields not emitted. Perl stderr captured in private scratch and not echoed. Missinglog explicitUNKNOWN/no_log, unreadable/parsefailure refuses; trap cleanup. Wrapper pinned custody/arrivalhashbeforeexecute/hostkey-check/no-trustwrites/groupcleanup/rootguard inherited as static authoring controls.",
+    "Classification reads entire log at run time, no fixedDo552window/snapshot/specific435count selection. Results would describe records actually read, not independently exactly the historical435 or parity/completeness acceptance. Unparsed/malformed counts retained; no actual log read by reviewer."
+  ],
+  "qualification": "Synthetic class/grep/privacy/hashflip/rootcheck controls are owner reports, not reviewer reruns or original results held here. No real diagnostic executed/result received.",
+  "limits": "Source-only same authored diagnostic review. Unnumbered @@DO@@ template requires Architect final filing; no SSH/root/host/process/privatekey/diagnostic execution, no retries/new job authorized or performed. No mail or live divergence log contents read. Wrapper output of public trust/script pins distinct from protected log data output.",
+  "next": "Owner finite classification-label correction, preserve source-only/no-operational-execution boundary."
+}

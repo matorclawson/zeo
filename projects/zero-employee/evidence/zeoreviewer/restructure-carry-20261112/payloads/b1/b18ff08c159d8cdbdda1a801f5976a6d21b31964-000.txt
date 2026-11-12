@@ -1,0 +1,131 @@
+{
+  "kind": "finite_source_review",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "seat": "zeoreviewer",
+  "actor": "Codex/OpenAI 01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "issued_at": "2026-11-09T22:16:38Z",
+  "evidence": [
+    {
+      "pack": "app-host-actuator-v7-20261109",
+      "path": "app_host_actuator_undo_v7_line.txt",
+      "sha256": "29b4fbfbd93aa5c2b203a846a73cbaf88bd6a54645b1cfb92c4579af28793264",
+      "bytes": 652
+    },
+    {
+      "pack": "app-host-actuator-v7-20261109",
+      "path": "app_host_actuator_undo_v7.sh",
+      "sha256": "ae802c2fe06d79b5ac203416d6ea6dd4ba11514c16325bf6d49b7a6b119134d5",
+      "bytes": 10346
+    },
+    {
+      "pack": "app-host-actuator-v7-20261109",
+      "path": "app_host_actuator_v7_line.txt",
+      "sha256": "2aa6bdce0c02c5ea14ed6b65455f2c5e7edc88e43f6d033d5796cd2cb75578cc",
+      "bytes": 627
+    },
+    {
+      "pack": "app-host-actuator-v7-20261109",
+      "path": "app_host_actuator_v7.sh",
+      "sha256": "dd0b2a1bfa4b423c75161bbe58d50564fc260fcef3ca2ea571ba62e7af9d9cce",
+      "bytes": 38085
+    },
+    {
+      "pack": "app-host-actuator-v7-20261109",
+      "path": "diff-actuator-v6-to-v7.txt",
+      "sha256": "1753322365b2e7e70b1c26ec078c87f0ef91a277fc024647d392cee4bf973e28",
+      "bytes": 1768
+    },
+    {
+      "pack": "app-host-actuator-v7-20261109",
+      "path": "diff-install-v6-to-v7.txt",
+      "sha256": "6596ce71537e66f08ed0298b97421d317dfb64b899143f774bead6f0b5710a7d",
+      "bytes": 52860
+    },
+    {
+      "pack": "app-host-actuator-v7-20261109",
+      "path": "diff-tests-v6-to-v7.txt",
+      "sha256": "c17e7a6cce1f70bb975877670beffb8237bf538555385387d135ff2b15b6c0af",
+      "bytes": 3050
+    },
+    {
+      "pack": "app-host-actuator-v7-20261109",
+      "path": "tests-actuator-v7-output.txt",
+      "sha256": "be833cfcf922f142aecc24382fb43abd2846700a6867fb04872876fcee4a3d81",
+      "bytes": 11
+    },
+    {
+      "pack": "app-host-actuator-v7-20261109",
+      "path": "tests-installer-v7-output.txt",
+      "sha256": "d323db6e7387c065bbfd4eeb549fa0e43a730124136f5501f27379ca631ff0d3",
+      "bytes": 801
+    },
+    {
+      "pack": "app-host-actuator-v7-20261109",
+      "path": "web-actuator.py",
+      "sha256": "44627ff487166ef2dc5981f6c3c0e40bbdd9ddbc2ba49b4fc300ed15bdeb7e50",
+      "bytes": 14691
+    },
+    {
+      "pack": "app-first-release-v4-20261109",
+      "path": "app_first_release_v4_clear_line.txt",
+      "sha256": "6252571bd42d9700977a33afec5762fd227ababe543e86d505bd8fdb5e46bfda",
+      "bytes": 875
+    },
+    {
+      "pack": "app-first-release-v4-20261109",
+      "path": "app_first_release_v4_line.txt",
+      "sha256": "5068d41f8cd55d1d77b9ecb190c530387c52e8223849f3246361f18602964580",
+      "bytes": 841
+    },
+    {
+      "pack": "app-first-release-v4-20261109",
+      "path": "app_first_release_v4_readback_line.txt",
+      "sha256": "f485482e25bebc5f56f9ea204b61229d2d0f87deeefba7d374ea60db8030bc99",
+      "bytes": 850
+    },
+    {
+      "pack": "app-first-release-v4-20261109",
+      "path": "app_first_release_v4.sh",
+      "sha256": "f3350dd6b4068ccb7d9c581109dcaf5a10138712f9e35fa4b0421e83f730e708",
+      "bytes": 26879
+    },
+    {
+      "pack": "app-first-release-v4-20261109",
+      "path": "diff-v3-to-v4.txt",
+      "sha256": "8cae21081b86f962bb5b131fec13533b479303d58afb9500b5f3d2e4d926cd26",
+      "bytes": 8990
+    },
+    {
+      "pack": "app-first-release-v4-20261109",
+      "path": "tests-release-v4-output.txt",
+      "sha256": "f992753ea17503fa196473c4af562876c2a23d4320a66a22c459c989bae91f1b",
+      "bytes": 3250
+    }
+  ],
+  "execution": "Static source/delta and saved evidence receiving only. No candidate, test, gate, operator or host execution.",
+  "subject": "Actuator v7 installer/undo",
+  "sha256": "dd0b2a1bfa4b423c75161bbe58d50564fc260fcef3ca2ea571ba62e7af9d9cce",
+  "undo_sha256": "ae802c2fe06d79b5ac203416d6ea6dd4ba11514c16325bf6d49b7a6b119134d5",
+  "verdict": "CHANGES",
+  "findings": [
+    {
+      "id": "V7-UPGRADE-PRECHECK-RACE-01",
+      "severity": "high",
+      "path": "app_host_actuator_v7.sh",
+      "line": 149,
+      "text": "Exact old hash and current absence checked before flock, not inside it. Activation can complete between precheck and lock acquisition, causing upgrade while active. Recheck old hash/current absence including symlink under acquired lock immediately before replacement; add interleaving control."
+    },
+    {
+      "id": "V7-UPGRADE-STATUS-SELF-LOCK-01",
+      "severity": "medium",
+      "path": "app_host_actuator_v7.sh",
+      "line": 202,
+      "text": "Upgrade fd9 retains exclusive actuator lock during status call. Actuator main opens same lock independently and uses LOCK_EX|LOCK_NB, so own readback refuses and reports unreadable/failure after upgrade. Release/close fd9 after replacement before status; supply control using real lock semantics.",
+      "source": "https://man7.org/linux/man-pages/man2/flock.2.html"
+    }
+  ],
+  "notes": [
+    "Complete saved installer23/23 read; source conflicts with claimed success on real flock/actuator locking. No inference those cases used real locking.",
+    "Undo actual v6-to-v7 diff is naming/pin changes; existing no-active-release check retained. No installer/undo execution."
+  ]
+}

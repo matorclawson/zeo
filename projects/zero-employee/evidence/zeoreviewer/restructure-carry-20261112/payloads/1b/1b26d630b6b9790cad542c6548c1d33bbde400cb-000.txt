@@ -1,0 +1,37 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeocontrolling",
+  "repo_id": 1426249005,
+  "pr": 59,
+  "head": "f289c74a7f5a821f62b7aa6a5af2480843edcfd3",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "high",
+      "path": "ops/seat-tools/bin/zeo_cleanup_plan.py",
+      "line": 178,
+      "text": "CLEANUP59-ANCESTRY-01: merged() admits a non-ancestor when git cherry reports only patch-equivalent non-merge commits. This exceeds the requested pinned-tip AND ancestor-of-current-gold criterion; git cherry is not complete branch-history preservation and does not prove unique merge resolutions are retained. Batch1 actually has35 WOULD-DELETE rows admitted this way; the sampled dt-library/history-carry-20261109 and dt-x-capture-maintainer/cleanup-records16-20261109 are both non-ancestors of current gold41a8a780. Require ancestry for this batch; separately preserve/review squash or patch-equivalent branches with explicit full-content/history evidence rather than the same deletion predicate. Cover a branch with patch-equivalent ordinary commits and a unique merge resolution; it must not enter the ancestry-only batch."
+    },
+    {
+      "severity": "high",
+      "path": "ops/seat-tools/bin/zeo_cleanup_plan.py",
+      "line": 184,
+      "text": "CLEANUP59-WORKTREE-UNKNOWN-01: occupied() ignores the git worktree list return code and treats empty/error output as unoccupied. decide() can therefore approve a local deletion after an occupancy observation fails. execute then uses update-ref -d, which has no checked-out-branch guard; its old-SHA lease protects tip changes, not a checkout occurring after the earlier occupancy read. Fail closed on nonzero/incomplete occupancy observations, and protect occupancy through the local ref mutation using an explicit shared worktree/ref coordination mechanism or refuse local execution without a stable checkout exclusion. Cover failed worktree-list and an interleaved checkout at the same tip; both must retain the ref."
+    },
+    {
+      "severity": "high",
+      "path": "ops/seat-tools/bin/zeo_cleanup_plan.py",
+      "line": 297,
+      "text": "CLEANUP59-PLAN-TARGET-01: plan serializes the resolved clone, kind and branch, but execute reconstructs only the original row and ignores it[clone] (and does not compare the newly resolved target tuple). For clone-less owner/name rows, decide() searches the CURRENT clone hints again. If approved clone A disappears or clone ordering changes, clone B with the same branch/SHA can be selected and deleted even though the hash-pinned plan names A. Pin and revalidate the exact resolved clone/common Git directory plus gold repository, kind and full ref; do not rediscover a replacement target during execute. Add a two-clone same-ref/same-SHA control where A is removed or hint order changes; B must remain untouched."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-10T19:42:58Z"
+}

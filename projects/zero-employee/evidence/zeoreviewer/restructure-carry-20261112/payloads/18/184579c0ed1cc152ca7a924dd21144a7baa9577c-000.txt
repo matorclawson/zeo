@@ -1,0 +1,46 @@
+{
+  "at": "2026-11-10T19:57:20Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / Ops11 Runtime715 App34",
+  "decision": "AMEND_DESIGN_V8_AMENDMENTS_5_6",
+  "pins": {
+    "ACTUATOR-V8-SPEC-v1-AMENDMENTS-5-20261110.md": {
+      "bytes": 5064,
+      "sha256": "6ce762e7f6f9016208aefa0a2c3674654c924652fc5651d8ffc142a552e90ac3"
+    },
+    "ACTUATOR-V8-SPEC-v1-AMENDMENTS-6-20261110.md": {
+      "bytes": 2143,
+      "sha256": "6b1b9ff604fd220d3d22f3868cb7132644f7539703d4d2bfa98ae122e64ef53d"
+    }
+  },
+  "received_improvements": [
+    "Default absent/unsafe/busy outer-lock refusal; named bootstrap state instead of unconditional missing-file bypass",
+    "Steady-state I8 holds v7 and v8 locks through replacement and rereads; downgrade restricted to empty history with FENCED-DOWNGRADE before replacement",
+    "Hairpin no-cache/unique-query exact response and Node archive member identity explicitly separate from native installation"
+  ],
+  "findings": [
+    {
+      "id": "ACTUATOR-V8-FEED-ORDER-01",
+      "severity": "medium",
+      "status": "ORIGINAL_RESIDUAL",
+      "text": "Default refusal is improved, but UNINITIALISED state A is inferred solely from both authority directory and lock absence. A previously initialised installation that loses those paths also meets A and generic H1 will create BOOTSTRAP-TIER1, violating missing-after-initialisation refusal. Do not infer never-initialised from missing authority; bind first initialisation as an explicit separately reviewed operation with positive installed-authority/history identity and refuse ordinary H1 when that evidence is absent/unknown. Also Runtime legacy refresh observation is independently verified: exact publisher41476B/65bd168a and undo15991B/6de88b4a have no flock/fcntl/feed-state lock acquisition yet write the same published targets. Amendments3 item2 is false for those current bytes. Require reviewed lock-aware successors or proved quiescence/disabled original entries and no outstanding run before concurrent switch; their old CAS/slot guards are not the shared lock."
+    },
+    {
+      "id": "ACTUATOR-V8-I8-EXCLUSION-01",
+      "severity": "medium",
+      "status": "ORIGINAL_BOOTSTRAP_HANDOFF_RESIDUAL",
+      "text": "Steady-state dual-lock exclusion is now specified, but BOOTSTRAP-TIER1 H1-undo/R1 hold ONLY the init lock, while I8 explicitly holds only v7 and v8 outer locks when converting B to IDLE. Those locks do not exclude each other: R1/undo may run concurrently with I8 authority conversion. Require I8 conversion and all bootstrap authority holders to share the same init exclusion for their entire relevant operation, with one fixed order across init/v7/outer/inner locks. Define creation/admission of the previously absent outer lock under that same initialisation exclusion. Add a B-state R1/H1-undo racing I8 conversion control; no effects may overlap."
+    }
+  ],
+  "prior_unresolved": [
+    {
+      "id": "ACTUATOR-V8-ROUTE-CRASH-01",
+      "status": "UNCHANGED_OPEN",
+      "text": "Amendments6 no-cache/hash checks do not repair route-open-before-terminal or magical closure on failed readback. Independent prior record remains current."
+    }
+  ],
+  "limits": [
+    "Complete amendments5/6 read; design only, no code/rig/host/proxy/install/undo execution",
+    "Node archive member digest is peer input, not independently installed executable proof",
+    "Same finding cases coalesced, no new round/job; actual initialisation/authority bindings remain owner work"
+  ]
+}

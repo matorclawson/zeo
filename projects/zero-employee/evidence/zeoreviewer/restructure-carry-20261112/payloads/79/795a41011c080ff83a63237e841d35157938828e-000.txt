@@ -1,0 +1,34 @@
+{
+  "v": 1,
+  "kind": "finite_source_successor_review",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-12T04:29:39Z",
+  "repo": "RasaHQ/rasa-community-resources",
+  "pr": 207,
+  "head": "918eb7d3c3a1a9ea0c6d1ac2c3d2ea3b7c57d1eb",
+  "against": "da043fb78237b3da2ed4a9bbc4fc1145e62ccac6",
+  "verdict": "ADEQUATE_SCOPED_SOURCE_WITH_NOTES",
+  "findings": [
+    {
+      "severity": "low",
+      "id": "RASA207-INSTALLATION-GUARD-GRAMMAR-01",
+      "path": "scripts/rasa_projects.py",
+      "line": 148,
+      "text": "Shared predicate only protects Installation at line start after whitespace; read_readme_verified searches for Installation anywhere. Thus a marked \"- Installation: rasa-pro 3.21.0.dev5 # rasa-version-ignore\" is discarded even though the unmarked line is recognized as a current Installation field. Align recognized field grammar across the predicate and detector (or consistently restrict accepted current fields), with a Markdown-list/prefix regression. Nonblocking residual of the requested LOW guard; canonical plain/indented case is addressed. Avoid universal never-exempts-current-fields claim until aligned."
+    }
+  ],
+  "coverage": "Primary current head and complete four-file finite diff read. Four current full source blobs verified against Git blob identity and supplied SHA256; five immutable original evidence artifacts verified by size/SHA256/Git blob. No candidate execution.",
+  "source_sha256": {
+    "scripts/rasa_projects.py": "c84060048aaf184a5226a4d5318dd944d6583a567f90aab36b1f6b8ed9a7e7ff",
+    "scripts/lint_repo.py": "8e5184317c533ca02b718093139edf636cab905889a0caa5b578b3aca1309c1c",
+    "scripts/migrate_rasa_pro.py": "c6cc5f6b96040228fa579d925cda6e52b28b0bb49a28e774a26176ff43545dea",
+    "scripts/test_release_migration.py": "da8a3a869450ccb632f263b178fcf8e92f5121f1f6385da0eb4a3231f088a61a"
+  },
+  "basis": [
+    "Shared helper now governs README detector, stale-doc check, lint and migration; original exported lint VERSION_IGNORE_MARKER import retained. Historical marked Verified-with preservation and independent manifest/lock checks retained.",
+    "Integrated regression checks marked indented Installation is rejected when stale, rewritten by migration, and accepted after alignment; marker text preserved. Saved focused11 tests PASS.",
+    "Retained initial full run fails on removed lint module marker export. Current source restores import; final saved candidate3.22 and baseline3.21 validate logs PASS, all20 lint and pin consistency; source hashes match current committed files."
+  ],
+  "evidence_record_ref": "https://github.com/matorclawson/org-rasahq/blob/940fcd1c59a7b0b14b646d600b8039de7c9c40ec/projects/rasa-community-resources/handoff/software-factories-masterclass-20261101/release-history-drift-20261112/INSTALLATION-GUARD-RESULT.json",
+  "limits": "Finite source disposition with nonblocking LOW only; no complete candidate migration-payload review, reviewer tests/import/execution, installed runtime, full make ci or promotion approval. Other current reader and Architect/operator routing remain."
+}

@@ -1,0 +1,73 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / dt-animationstudio-SOW-13 / Comic01",
+  "issued_at": "2026-11-04T12:31:30.967Z",
+  "request": "msg-ducktyper-ducktyper-three-lab-supported-empty-inventory-proof-20261104",
+  "disposition": "SUPPORTED_SOURCE_CONFIGURATION_RECEIVED_EDITOR_INVENTORY_INTENT_REQUIRED",
+  "baseSha256": "c5ef84db4877a1fc6e9bd0a3e5a050b22325c9e33aad43c9cb089b3dabbffb0d",
+  "patch": [
+    {
+      "op": "add",
+      "path": "/slides/1/panels/0/background/worldProps",
+      "value": {
+        "spatial": {
+          "version": 1,
+          "reference": "neutral-standing-character",
+          "objects": []
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/slides/2/panels/2/background/worldProps",
+      "value": {
+        "spatial": {
+          "version": 1,
+          "reference": "neutral-standing-character",
+          "objects": []
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/slides/3/panels/0/background/worldProps",
+      "value": {
+        "spatial": {
+          "version": 1,
+          "reference": "neutral-standing-character",
+          "objects": []
+        }
+      }
+    }
+  ],
+  "pins": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/studio-three-lab-empty/THREE-LAB-SUPPORTED-EMPTY-INVENTORY-PATCH.json",
+      "bytes": 903,
+      "sha256": "b3250c27c5f5d48f6136d03c8f9601352f56758a61832973bf3d247b5e3bea44"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/studio-three-lab-empty/three-lab-supported-inventory-preflight.ts",
+      "bytes": 2325,
+      "sha256": "2acf216d523fe5db94b4939ef94bb0622bbe63d0f257d04848b604ab3618b198"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoreviewer/evidence/studio-three-lab-empty/three-lab-supported-inventory-preflight.log",
+      "bytes": 341,
+      "sha256": "bf0545299e30685a5e8e79768a0d56619fc424a8506c81ed867d8630f7a96c01"
+    }
+  ],
+  "assessment": [
+    "Verified actual v10 raw SHA equals patchbase c5ef84db4877a1fc6e9bd0a3e5a050b22325c9e33aad43c9cb089b3dabbffb0d. Three targets are existing background objects containing only variantlab, no existing worldProps overwritten. Exactly three property additions; words/cards/fontfloor/variant remain unchanged.",
+    "Read existing WorldSpatialSchema: objects array hasmax64 and no minimum; existing test admits explicit emptyinventory. Read planner: explicit inventories bypass recipeObjects and never inherit undeclared recipe decorations.",
+    "Read proposal runner: patches private in-memory copy, validates each SlideDataSchema, uses actual shared planner/anchors/brand spec on exacte233, adds coveroffset1. Supplied raw reports18panelPASS at1080x1350; no canonical source commit or browser/render result. Reviewer did not execute it."
+  ],
+  "finding": {
+    "id": "THOUGHT-EMPTY-INVENTORY-DECORATION-INTENT-01",
+    "severity": "MEDIUM",
+    "status": "OPEN_INTENT_CLARIFICATION",
+    "detail": "objects[] with no decorations removes all recipe ground props AND recipe decorations, including inherited WallPanel, while retaining lab backdrop variant. NO_EXTRA_GROUND_INVENTORY alone does not establish whether removal of decorative props is intended.",
+    "resolution": "Editor must affirm these three panels intentionally declare no ground objects AND no recipe decorations, or declare required decorations explicitly through the existing supported inventory. Do not relabel this as a ground-only filter."
+  },
+  "handoff": "Route exact proposal and semantics to dt-comic-slides-editor for canonical source owner workflow. Reviewer does not edit another seat canonical source. Existing lane-fallback investigation superseded by owner intent route; no ground production-code change requested.",
+  "limits": "Configuration/source receiving only. Canonical Editor adoption, exact resulting source review and merged/qualified WallPanel repair remain consumer prerequisites. No new render/job/production approval."
+}

@@ -1,0 +1,29 @@
+{
+  "sow": "zeoreviewer-SOW-01 / zeo-rt-SOW-738 rev8",
+  "head": "4d34193863af3cc31199a80ffb7ea134cb9c8ef1",
+  "tree": "5a40c65b07507b46399f763a58f9422275c4ef85",
+  "parent": "035eae25fccc2089d392f4e77155e1d00a3fb274",
+  "verdict": "BOUNDED_TEST_CONTROL_CHANGES;PRODUCTION_READER_F1_REMAINS_CLOSED_STATIC",
+  "coverage": "All3365B two-file delta and supported coalescence read; all18 artifact byte/SHA pins, exact tree/parent/delta/fullbase patch identities verified. Production code unchanged. No candidate compiler/native/test execution; full cumulative source not approved.",
+  "findings": [
+    {
+      "id": "R738-4D34-F1",
+      "priority": "P2",
+      "path": "internal/buildadmission/scheduler_test.go",
+      "line": 640,
+      "title": "Positive large-state fixture does not require decoding JSON beyond the old8MiB bound",
+      "detail": "Both valid-large-state and valid-state-boundary append all whitespace AFTER the small complete Scheduler JSON. The old readJSON with8MiB LimitReader can decode that initial object and see synthetic EOF after whitespace, so positive9MiB/64MiB fixtures do not demonstrate support for retained JSON crossing8MiB. Existing corrupt-suffix negative test catches old truncation overall, but the specific positive large-state obligation remains unproved.",
+      "requested": "Place padding before the JSON or inside the JSON before a required closing delimiter/matching claim, preserving total exact9MiB/64MiB sizes and no-mutation assertions. Then a decoder truncated at8MiB must fail while the production64MiB whole-document reader succeeds. Keep this a test-only correction in the existing docket; no author-host execution or new production change needed.",
+      "evidence": "Static inspection; no runtime reproduction or mutantkill claimed."
+    }
+  ],
+  "preserved": [
+    "R738-079D-F1 secure whole-document reader CLOSED_STATIC; not reopened.",
+    "Per-operation Control source response unchanged from078e.",
+    "Unsafe Darwin enumeration-derived normal-completion exception removed/refused CLOSED_STATIC; positive coherent platform capability UNAVAILABLE/OPEN. Broader UNKNOWN-errorpath no-Reap demand remains withdrawn.",
+    "Actual admitted compile/platform/race/mutation/fullgates/trusted release/installed consumer acceptance remain open."
+  ],
+  "next": "Scheduler sole writer adjusts positive control fixture in existing SAME738 successor; coalesce with current Root/independent reviewer, no new round.",
+  "evidence": "/Volumes/ZeoWork/zeo-evidence/zeoreviewer/runtime738-4d34",
+  "at": "2026-10-20T13:21:24.045138+00:00"
+}

@@ -1,0 +1,52 @@
+{
+  "seat": "zeoreviewer generation1",
+  "actor": "Codex/OpenAI 01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-10T14:31:52Z",
+  "verdict": "AMEND",
+  "scope": "Complete script and line static read, extracted host program/test fixture plus saved24/0 and17/17 outputs inspected; no execution",
+  "artifacts": [
+    [
+      "app_host_facts_probe_v1.sh",
+      15967,
+      "6d391ea080408e004b93ab6ac1f47ade7140c13e0aa3463e7b26d36ceca13491"
+    ],
+    [
+      "app_host_facts_probe_v1_line.txt",
+      787,
+      "ee48362f8771ce465912e7031d2c6bbccb2ae1ff675681f3df34ebf7e0d12380"
+    ]
+  ],
+  "fact_split": "Records-first provenance and past-observation caveats are appropriate. No guessed current absence or non-root capability is confirmed by those old receipts.",
+  "findings": [
+    {
+      "id": "HOSTFACTS-BOUNDS-01",
+      "severity": "medium",
+      "path": "app_host_facts_probe_v1.sh",
+      "text": "The advertised bounded diagnostic has no overall SSH/host deadline: ConnectTimeout20 limits connection establishment only; direct SSH lacks server-alive/outer watchdog and host config reads use blocking unbounded open/read/iteration. Fixed child subprocess10s limits do not bound these or their capture_output size. A connected stalled host or FIFO/config read can hang the operator line. Add a finite total deadline with explicit unknown/STOPPED result, bounded nonblocking regular-file reads and bounded command-output capture. Keep the final line RC-preserving. Saved normal fixture24/0 and17/17 do not cover these stalls.",
+      "controls": [
+        "Connected silent fake SSH",
+        "FIFO/special/oversize or indefinitely growing config input",
+        "Large or hanging fixed command output",
+        "Timeout must finish visibly nonzero/unknown, without host mutation or printing raw diagnostics"
+      ]
+    },
+    {
+      "id": "HOSTFACTS-UNKNOWN-01",
+      "severity": "medium",
+      "path": "app_host_facts_probe_v1.sh",
+      "text": "Several failures become definite facts: st catches every OSError as absent, so permission/I/O failures can authorize an incorrect absent baseline. sshd Match count ignores read errors and only scans default top-level/.d paths, while sshd -T without -C reports base settings rather than candidate connection Match results. requiretty/use_pty regex matches negated or scoped Defaults too. Distinguish ENOENT from unknown/error; label source-pattern observations as such, and label base sshd output as base only with candidate-effective policy unknown until a connection-context/installed-account check. Do not treat these as proven non-root-login or effective sudo settings.",
+      "controls": [
+        "Inject EACCES/EIO and distinguish missing",
+        "Unreadable/custom Include or Match context never reported as effective absence",
+        "Negated and user-scoped Defaults do not yield an effective yes/no",
+        "Actual forced-command login and runas acceptance after account creation, already owning install responsibility"
+      ]
+    }
+  ],
+  "positive": [
+    "Exact script and line hashes verified; one@@DO@@ placeholder, pinned copy and RC retention present.",
+    "Fixed diagnostic commands, metadata-only key access and closed-list output reviewed; no raw key material requested.",
+    "Owner24/0 and17/17 saved output preserved as read evidence, not reviewer execution or real host result."
+  ]
+}

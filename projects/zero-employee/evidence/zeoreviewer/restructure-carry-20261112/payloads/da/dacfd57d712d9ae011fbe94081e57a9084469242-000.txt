@@ -1,0 +1,59 @@
+{
+  "v": 1,
+  "kind": "finite_client_source_review",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-12T03:25:24Z",
+  "verdict": "CHANGES_REQUIRED_SCOPED_SOURCE",
+  "repo": "RasaHQ/rasa-community-resources",
+  "pr": 205,
+  "head": "f7e5eccce300e31d7e7b962edfbb6dbe1ced042a",
+  "delta_base": "b1d10a5dcc180921fcccd389e01521c5b11f6963",
+  "coverage": "Primary compare confirms four added paths only; primary exact contents and Git blob/SHA256 verified. Complete loader/client/tests/gitignore read. Host slice unchanged. Pinned saved public transfer definition read as text, not parsed/executed.",
+  "files": [
+    {
+      "file": ".gitignore",
+      "bytes": 50,
+      "sha256": "5e6918a7fde40f4ba32d4ed59426a14d7fdc44d565272bb15ef53d436a1707d8"
+    },
+    {
+      "file": "contract_inputs.py",
+      "bytes": 7244,
+      "sha256": "549555cfaba81b5b6cce146336d403203f30e7fd8e65d28c7370a91adf7c1c68"
+    },
+    {
+      "file": "vendor_client.py",
+      "bytes": 4607,
+      "sha256": "f47e788c7bd504496679af4ba1560d1f6c70806054ab6db820ecc095bfae53f0"
+    },
+    {
+      "file": "test_vendor_contract.py",
+      "bytes": 9985,
+      "sha256": "a17499e6b830788d19d00522d46a119b0f28517a00596dc8c8597bea55cf163f"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "medium",
+      "id": "SYM205-DECLARED-BODILESS-ERROR-01",
+      "path": "examples/jack-henry-symitar/vendor_client.py",
+      "line": 110,
+      "related": "contract_inputs.py response156-162",
+      "text": "The pinned transfers.yaml explicitly declares401/403 with description but no content/schema (lines174-177); other selected operations have similar declarations. Client unconditionally json.loads(body), and contract.response requires media in content even when declared content={}. A legitimate empty401/403 can never reach documented rejection classification: reads become INVALID_RESPONSE, transfers UNKNOWN. Implement explicit declared-status/no-body handling without inventing a JSON schema/media body; validate documented body-bearing statuses normally and preserve unknown semantics for genuinely uncertain post-dispatch outcomes. Add exact pinned-schema tests for empty401/403 read/transfer, with no required Content-Type, no fake payload, one attempt, no business-success interpretation; keep malformed200/undeclared status/500 uncertainty controls."
+    }
+  ],
+  "reviewed_positive": [
+    "Exact four manual nested local inputs/hashes and1MiB input cap; validate every present hash before reporting absent set. MissingContractInput alone skips contract groups; present invalid input fails; no download/collection runtime import; ignored vendor-inputs and no vendor bytes added in this four-file delta.",
+    "Pinned six POST operation IDs, local pointer checks/no network registry retriever, OAS30 validators including nullable read/write handling; status/media body validation intended but declared-bodiless defect above prevents complete error conformance.",
+    "Injected async transport no defaults/credentials/automatic retry; institution limited route-safe string, serialized immutable request before await, unsupported/invalid request refuses before send. Typed redacted transport/malformed response errors and private repr-hidden payloads retained. Schema-valid VendorResult is explicitly not business success."
+  ],
+  "evidence": {
+    "owner_contribution": "MANUAL-INPUT-RECEIPT.json head30d900a4 original contributor, not exact f7e5 head native qualification. Four original logs hashes verified:16PASS with inputs;3PASS/2explicit contract-group skips absent;partial missing notice PASS;source makevalidatePASS. Source client/schema gates not independently rerun.",
+    "notes": "Exact f7e5 installed/locked/nativeRasa/voice/merge readiness not claimed. Current Rasa combined source gate is reported in mail; no new original exactf7e5 immutable gate receipt supplied here."
+  },
+  "remaining_scope": [
+    "Do not infer identity/host authorization from raw client: host must bind trusted identifiers, account permissions/currency, exact donor/recipient share-vs-loan exclusivity, consume consent and durable journal before dispatch. Those adapters/journal slices unfinished.",
+    "Actual transport timeout/cancellation, current authority/deadline recheck at physical send, principal-wide unknown hold, minimization and actual MCP discovery remain integration qualification requirements; no physical-send proof from one async attempt.",
+    "Source-exclusion gate and locked validation dependencies still pending; do not equate vendor-free sourceCI with input-present contract/native/voice acceptance."
+  ],
+  "limits": "Static source/text/saved evidence review only. No candidate import/parser/compile/tests/model/native/provider/bank execution; no whole-PR approval or merge action."
+}

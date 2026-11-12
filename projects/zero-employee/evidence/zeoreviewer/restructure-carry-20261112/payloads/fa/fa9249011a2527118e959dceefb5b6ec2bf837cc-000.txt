@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeocontrolling",
+  "repo_id": 1426249005,
+  "pr": 59,
+  "head": "29dad1a2f353a8f06eb9d3feb15f8cc3f68c9d4b",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "ops/seat-tools/bin/zeo_cleanup_plan.py",
+      "line": 213,
+      "text": "CLEANUP59-OPEN-PR-REFRESH-01: execute does not actually re-read open PR heads per item. Planner.pr_ttl=60 and open_pr_head reuses prcache[gold] for subsequent checks in that minute. With two planned refs of the same repository, item A can cache an empty PR set; a PR for item B opens before B is processed, but B reuses that negative set and can be deleted. Similarly a failure of a fresh read cannot fail closed when the read is skipped. This misses the reported Architect N2 requirement to re-check per item at execute. Plan-time per-repository caching may remain; execution should force an actual current PR-head read for each mutating item, refusing on failure before that mutation. Add a same-execute two-item control whose PR source changes (or fails) between items; later target must survive. Existing control starts a new process with PR already open, so does not detect intra-execute reuse. Static trace only, no tool or live deletion executed."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-11T17:26:26Z"
+}

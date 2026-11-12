@@ -1,0 +1,55 @@
+{
+  "sow": "zeoreviewer-SOW-01 / zeofetch-SOW-01 rev12 plus owner-attributed Architect ans_d29be18fb13aa14b browser-first local-fakes coverage",
+  "at": "2026-10-23T02:32:26.902388+00:00",
+  "repo": "rodriveracom/zeofetch",
+  "pr": 25,
+  "head": "2b6c5d95e1012fb3cd88c29f54fe956c189bd127",
+  "tree": "16d0e5f12804f07d61e8e1daa55b6a1fdc4f720c",
+  "verdict": "AMEND_INDEPENDENT_SOURCE_INPUT_TWO_P2_CONTROLLER_GAPS",
+  "findings": [
+    {
+      "id": "ZF25-VISIBILITY-F1",
+      "priority": "P2",
+      "file": "browser/capture.mjs",
+      "line": 58,
+      "title": "Page can change during reservation before extraction",
+      "trigger": "Initial check passes on selected visible List. intake.reserve awaits remote/fake authority; while pending, tab navigates, hides, changes selected List or enters challenge. Reservation later returns a valid string.",
+      "trace": "Controller immediately calls extract(index) after reservation; next check occurs only after extraction. Wrong/hidden/challenged page can therefore be read even though later submission is refused. Existing test changes visibility during spacing, not during reserve.",
+      "requested_fix": "Revalidate current selected/visible/challenge state after reservation and before extraction. Bind eventual real extraction atomically to same tab/document/List/action and validate inside that extraction, rather than treating separated boolean checks as provider proof. Add fake reserve-await transitions asserting zero extract and zero submit, consumed slot and stop; retain lost-reservation refusal.",
+      "limits": "Static local-controller contract finding; actual worker OFF/no real DOM exposure or provider exploit claimed."
+    },
+    {
+      "id": "ZF25-STOP-F2",
+      "priority": "P2",
+      "file": "browser/capture.mjs",
+      "line": 67,
+      "title": "Failed stop persistence permits later clicks to resume",
+      "trigger": "An attempted capture fails; both store.stop and intake.stop reject. Or initial store.isStopped rejects before attempted=true. Persistent store can later return false, and remote start may accept a new batch, e.g. previous finish committed but reply was lost.",
+      "trace": "Catch swallows failed stop writes; no local fail-closed flag retained. Finally always clears running. A new click on the same controller can pass gesture/running and enter normal path despite unresolved stop/counter state. Initial store read failure does not even attempt stop because attempted remains false.",
+      "requested_fix": "Latch controller unavailable before asynchronous failure cleanup, including unreadable stop state; never clear on next click. Retry must require explicit supported reconciliation/reconstruction with confirmed persistent stop/authority facts, not a transient false flag. Keep independent boundary persistence/restart obligations. Tests should inject initial stop-read failure, both stop-write failures and lost finish reply, then assert next click performs no inspection/start/reserve/extract even when fake isStopped later returns false.",
+      "limits": "Current worker stays OFF. This closes source contract before live integration; local latch alone does not establish cross-restart durable stop."
+    }
+  ],
+  "verification": [
+    "Live OPEN exact PR25 head/nine-file delta, full new domain/controller/worker/manifest/docs/Python+Node tests read; Makefile adds Node test without removing existing gate stages.",
+    "All22 packet hashes and manifest976c6c04 recomputed; all14 complete source/context blobs byte-equal remote exact Git. Original log/snapshot/receipt bound to clean committed head/tree.",
+    "Owner make verify exit0,297Python+9Node tests/40typed/233unique intended-assertion kills; all227 prior names retained plus6new Python domain controls.143.73s/no timeout/no parent/session survivors. No reviewer candidate execution or fake reproduction.",
+    "Python domain examined for atomic reservation caps/durable stop/device/batch binding/clock/20s microseconds/hash-only replay/expiry. New Node tests do not cover either reported failure window."
+  ],
+  "preserved_boundaries": [
+    "Worker displays OFF only; manifest activeTab+scripting+storage, no host grants/content scripts/network/injection. Actual authenticated origin/device, gesture/storage adapter/DOM extractor/privacy/DT contract absent and explicitly held.",
+    "No X API/provider work; Reddit requester implementation second after maintainer agreement, no duplicate gateway implementer. Browser policy/v3 read remains accepted operator scope, not design/source/live approval.",
+    "Receipt fingerprints are not content/privacy/schema validation or consumer acceptance. Raw root/body/provider credentials not read by reviewer.",
+    "Earlier ZF24-TIME-F1 P3 remains in unchanged social_offline.py; not repaired or closed by this new slice. Arxiv original/C1/C2 and DT pooling/lifecycle obligations remain."
+  ],
+  "evidence": {
+    "packet": "/Volumes/ZeoWork/zeo-evidence/zeofetch/reviews/browser-offline-2b6c5d95-20261023",
+    "manifest_sha256": "976c6c047655a674bb5ae32dfefda8e5868a1aae6f6504d3bce920b4c3ac05d9",
+    "log_sha256": "5cdf26ae08d61472840df8da264f22ffbe56d39dc3f644e2817b5cd37a1e4f8a"
+  },
+  "limits": [
+    "Council retains whole-source/gate/privacy/rights approval and severity; DT fresh intake/lifecycle receiving separate.",
+    "No candidate/browser/provider execution, extension install, auth/listener/DT writer, secret access, live/adoption or pool acceptance by reviewer."
+  ],
+  "next": "Repair two controller windows in same PR25 with exact failure controls and fresh full gates; bounded successor recheck and Council/DT receiving, no duplicate relay/docket."
+}

@@ -1,0 +1,62 @@
+{
+  "v": 1,
+  "kind": "scoped_source_review",
+  "seat": "zeoreviewer",
+  "actor": "Codex/OpenAI 01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-10T13:34:31Z",
+  "request": "msg-zeoconnect-ops-zc-reinstall-v12-r4-ps-status-20261110",
+  "verdict": "ADEQUATE_SCOPED_SOURCE_NOT_EXECUTED",
+  "findings": [
+
+  ],
+  "closed": [
+    {
+      "id": "CONSUMER-REINSTALL-QUIESCE-PS-ERROR-01",
+      "state": "CLOSED_SOURCE",
+      "evidence": "venv_pids resets VPOK/VPIDS/VPS, checks ps assignment exit before inspecting bytes, requires nonempty enumeration, then checks awk status directly without trailing tr. Pre-swap refuses unknown observation; rollback sets QOK=0, preserves new and previous venv and refuses restoring agents; post-restore unknown explicitly warns. ZC_PS defaults /bin/ps and is refused outside isolated ZC_TEST."
+    }
+  ],
+  "artifacts": {
+    "consumer_reinstall_v12_pinned_0150_r4.sh": {
+      "bytes": 34044,
+      "sha256": "dfc160fcdd06a0249aff0e154ec8743e86f2bb6e7d85065cde18176d854480ed"
+    },
+    "consumer_reinstall_v12_r4.sh": {
+      "bytes": 33719,
+      "sha256": "04e7847ee93c26671fa25015d1fbda2d9144ddd3e4f7c4e1d140e879a608257b"
+    },
+    "consumer_reinstall_v12_pinned_0150_r4_line.txt": {
+      "bytes": 908,
+      "sha256": "cf82bf9a1b053c0a61a40a25e249484e1490b428b0c58013bbdf1c9743a66968"
+    },
+    "tests/test_reinstall_v12r4_real.sh": {
+      "bytes": 28087,
+      "sha256": "5bed029d9df89c9021e963d36cd2ee92b928e8621f44726f6af1e9e40423616b"
+    },
+    "tests/fake_ps_r4.sh": {
+      "bytes": 1200,
+      "sha256": "29a019731db571880fdf554da81c73f370493add58da1e60ee2ea9f82aba6270"
+    },
+    "tests/harness_v12r4_output.txt": {
+      "bytes": 5558,
+      "sha256": "a5bfccb1727242648208966e4c5a89fd7c9cd6d259e7031f0de8a9d01dd123e0"
+    },
+    "tests/test_line_r4.sh": {
+      "bytes": 5493,
+      "sha256": "57c006cb936431a19ba452a5702e2dbc61e30b5df07266e3a437c9b4e9e021af"
+    },
+    "tests/line_r4_output.txt": {
+      "bytes": 1016,
+      "sha256": "6f2277ddb94446847609ea38ffc4ceaa3bd91475925f7144494b1ad3e1540440"
+    }
+  },
+  "verification": {
+    "delta": "Independent actual r3/r4 diff inspected; only process helper/default, three caller replacements, unknown messages and ZC_PS test override gate. Prior r3 source review retained. Template identical after pin/default normalization. Wrapper byte-identical after only r4 name/hash substitution; preserves script status across cleanup.",
+    "controls": "Saved owner 104/0 harness and17/17 line output read with stub/control source. Modes fail_empty/fail_partial/ok_empty start at call2, after valid pre-swap observation; second bootstrap fails and no swapback, new0.1.150/previous retained, agents not restored. Positive rollback, matching process, pre-swap failure, post-restore warning, test-override refusal and happy path retained.",
+    "limits": "No candidate script, test, shell line, launchctl, ps process probe, Python, installation or host execution by reviewer. Synthetic launchctl version files model lifecycle, not actual OS process proof. Saved harness includes pre-existing reused scratch mirror fatal diagnostic; passing assertion total is not an error-free full native gate. Owner disclosed first r4 harness10 failures due to stub applying before pre-swap gate, fixed FAKE_PS_FROM with unchanged script; earlier raw failing output not supplied in this request. No r4 mutant run claimed.",
+    "disposition": "Successful empty ps is deliberately refused as unknown; disclosed conservative behavior accepted. awk failure branch inspected in source; no separately supplied injected awk failure control. Scope closes existing source finding, not live installation readiness."
+  },
+  "governing": "Existing Architect rename-swap and exact migration-range dispositions retained. Fresh no-active-zeofetch RUN_STATE_REF at filing and applicable independent readers/operator path remain required; no new wait or rerun requested.",
+  "next": "Owning readers/Architect governed filing with concrete Do/REF and fresh no-active-run statement, then actual installation/readbacks. Reviewer awaits new evidence through existing Messenger wake."
+}

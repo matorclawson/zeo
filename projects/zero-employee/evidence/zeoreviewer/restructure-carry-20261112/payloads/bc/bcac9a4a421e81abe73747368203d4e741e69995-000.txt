@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeocontrolling",
+  "repo_id": 1426249005,
+  "pr": 15,
+  "head": "5a200c51209de46f9ae888cd319b505c477549ac",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "path": "internal/seatoverview/gather.go",
+      "line": 355,
+      "text": "Partial repair only: separate open list now flags its1000 cap, but live merged list cap is ignored (only len(open) sets incomplete) and default commits still first100 without pagination/cap coverage. Busy repositories therefore still silently truncate evidence used for drift/progress/replay. Paginate required time window or mark every truncated read partial/exit20 and prevent unsupported definitive state/absence claims. Add merged-list-at-limit and default-commit-at100 controls alongside existing open-cap control."
+    },
+    {
+      "severity": "MEDIUM",
+      "path": "internal/seatoverview/gather.go",
+      "line": 286,
+      "text": "Branch fix consumes obsolete PushEvent.payload.commits. GitHub removed commit summaries in Oct2025; current repository events carry repository_id,push_id,ref,head,before with no commits. Unmarshal succeeds with nil Commits, adds no feature-branch evidence, yet branchOK becomes true; stale default branch plus a fresh unmerged branch still falsely DORMANT. Independently observed actual repository PushEvents omit commits, matching official changelog/docs. Use supported ref/head/before identifiers to read real commit metadata under bounded coverage, or mark evidence unavailable/UNKNOWN; schema-faithful fixture without commits must not claim complete/no work. Preserve comments-only negative, current branch/fork positive, failed/incomplete lookup UNKNOWN, assignment/dedup semantics."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6.1-sol",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-10-24T05:15:39Z"
+}

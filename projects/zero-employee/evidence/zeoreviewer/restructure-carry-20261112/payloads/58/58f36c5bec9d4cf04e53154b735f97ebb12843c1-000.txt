@@ -1,0 +1,27 @@
+{
+  "seat": "zeoreviewer generation1",
+  "actor": "Codex/OpenAI 01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-10T14:31:52Z",
+  "scope": "Design-only full v6 read; v5 coalesced, no code/test/host execution",
+  "verdict": "ADEQUATE_DESIGN",
+  "file": "DESIGN-recurring-feed-job-v6.md",
+  "bytes": 29050,
+  "sha256": "02bb0ad091ef287031e28f9338ab613ce1804a348875cbc83704850516f4be68",
+  "findings": [
+
+  ],
+  "closed_design": {
+    "FEED-JOB-FENCE-PROTOCOL-01": "Full txn is now carried by reconcile; monotonic host generation and fence_floor permanently reject old invocations without eviction. Durable inprogress-before-target rename and host whole-record completion make crash recovery explicit, with recovered-applied honestly distinguished from causal APPLIED. Required unstarted/>256/repeated-bytes/host-boundary controls specified.",
+    "FEED-JOB-SUDO-COMMAND-HANDOFF-01": "Section9a fixed root-owned gate passes a bounded parsed first stdin line through no-argument runas sudo; publisher independently revalidates and ignores environment. No SETENV/-E/arbitrary argv. Production-shaped shim controls specified.",
+    "ATOMIC-LOCAL-CONFIRM": "Receipt first, entire confirmed tuple plus txn clear in one atomic durable replacement remains required."
+  },
+  "constraints": [
+    "Design adequacy does not qualify an implementation or authorize host execution.",
+    "Dedicated non-root key/forced-command custody as ruled; existing root-key exposure is truthfully disclosed.",
+    "Tier2 disabled pending exact App runtime/publisher interface and shared-lock agreement; no Python substitute.",
+    "One writer per profile required; external unlocked writer race explicitly retained.",
+    "Host facts remain past owner-reported receipts; unmeasured facts require separate bounded diagnostic and actual post-account acceptance.",
+    "Do505/506 priority unchanged; actual install/service/host controls remain owner/operator path."
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "source_sow": "PROFROD-SOW-330",
+  "at": "2026-10-20T01:58:16.045049+00:00",
+  "repo": "rodriveracom/profrod-site",
+  "repo_id": 1312757695,
+  "pr": 314,
+  "head": "6d6bb6e94256ae1d65bc1320cd674e86622ac209",
+  "base": "22d81662aba88809ff5b2421094e3479d9d89c7d",
+  "file": "deploy/hetzner/activate-v1.py",
+  "old_sha256": "9597493577dfe27ab02821946adb8cff50f7e3a4195e903e8e9f6be3222285f2",
+  "new_sha256": "551863ac75ca795ceebced74d35128d7ba8aecf03d3fe0638fab177c26f1d97c",
+  "full_byte_only_expected_replacement": true,
+  "ast_only_expected_value_change": true,
+  "syntax_compile_no_execution": "PASS",
+  "diff_check": 0,
+  "commit_and_pr_sow": "PASS",
+  "live": {
+    "state": "open",
+    "draft": false,
+    "mergeable": true,
+    "mergeable_state": "blocked",
+    "body": "The fully verified production release cannot pass the installed Hetzner actuator: its complete archive expands to 546,219,682 bytes, exceeding the 512 MiB cap. Raise only `MAX_EXPANDED` to 640 MiB so the existing activation route can receive that output. The 320 MiB compressed limit and all path, type, inventory, source, runtime, ownership and activation checks stay unchanged.\n\nsow: PROFROD-SOW-330\n\nArchitect coverage and frozen-artifact decision: `ans_7fc3318fc8fb9b1b`. This is a consumer-only repair; the independently approved web artifact stays at `22d81662aba88809ff5b2421094e3479d9d89c7d`. No product rebuild or tooling framework is introduced.\n\nValidation:\n- Original installed-source SHA `9597493577dfe27ab02821946adb8cff50f7e3a4195e903e8e9f6be3222285f2` rejects the actual complete archive with `Expanded archive exceeds bound`.\n- Proposed source SHA `551863ac75ca795ceebced74d35128d7ba8aecf03d3fe0638fab177c26f1d97c` accepts that same archive and verifies all 8,888 files against its source/runtime/output inventory.\n- Archive: 300,605,442 compressed bytes, SHA `baa69e62fe2f2339e6fbf8b947d2a7745c1b457c89aadcffb84d018f9d728715`. No files were omitted or altered.\n- Read-only target observation: 2,915,072 kB available memory and 33,676,705,792 free disk bytes; target unchanged.\n- Exact source head `6d6bb6e94256ae1d65bc1320cd674e86622ac209`: source syntax compilation, `git diff --check`, normal commit and full pre-push hooks PASS. Strict lint, all 1,897 tests in 253 files, Astro checking of 966 files (zero errors/warnings/hints) and TypeScript pass. Normal push completed; no hook bypass. Author worktree is clean.\n\nThe native web build itself passed all production gates: 1,897 tests, 9,840-route audit with zero failures, 336 layout states, publication, client/performance gates and packaged-runtime rehearsal. Its 31,215,141-byte package SHA is `1e699939a97b1dc08a9233bc5e60fe8ec68c6b27986450e4a246e03e91ecae4e`.\n\nReceiving owner: profrod-site-maintainer. Council independent approval, the signed review receipt and normal integration/adoption are required before installing these exact actuator bytes. Protected native-output signing remains Pomar's separate obligation. This PR does not claim a signed package, target change or live release.\n\nEvidence: org-profrodai commit `c4807ae`, `projects/profrod-site/evidence/profrod/sow330/native-production-pass-actuator-bound-v114/`.\n"
+  },
+  "lane": {
+    "exit": 0,
+    "stdout": "rodriveracom/profrod-site PR head 6d6bb6e94256ae1d65bc1320cd674e86622ac209 ref profrod/release-actuator-bound-20261020 from matorclawson/profrod-site state open draft false base main repo_id 1312757695\n  ok      not_open: state open\n  ok      draft: false\n  ok      base_ref: main\n  ok      head_moved: live 6d6bb6e94256ae1d65bc1320cd674e86622ac209 vs 6d6bb6e94256ae1d65bc1320cd674e86622ac209\n  ok      [installed] not_fork: head repo matorclawson/profrod-site, want matorclawson/profrod-site\n  ok      [installed] prefix: branch profrod/release-actuator-bound-20261020 has seat \"profrod\"\n  ok      [installed] architect_own: seat profrod\n  ok      [installed] unlisted_repo: rodriveracom/profrod-site listed\n  ok      [installed] prefix: seat \"profrod\" is listed for rodriveracom/profrod-site\n  ok      [main] not_fork: head repo matorclawson/profrod-site, want matorclawson/profrod-site\n  ok      [main] prefix: branch profrod/release-actuator-bound-20261020 has seat \"profrod\"\n  ok      [main] architect_own: seat profrod\n  ok      [main] unlisted_repo: rodriveracom/profrod-site listed\n  ok      [main] prefix: seat \"profrod\" is listed for rodriveracom/profrod-site\nRESULT PASS\n",
+    "stderr": ""
+  },
+  "bounds": {
+    "compressed": 335544320,
+    "old_expanded": 536870912,
+    "new_expanded": 671088640,
+    "author_actual_compressed": 300605442,
+    "author_actual_expanded": 546219682,
+    "below_old": false,
+    "below_new": true,
+    "new_slack_bytes": 124868958
+  },
+  "authority": "msg-architect-20261020T015443Z-bb5284 explicit bounded actuator review ahead1014; route Council if any other diff.",
+  "limits": "No candidate import, archive decompression, native build, target access, actuator install or activation. Actual archive/resource/full gates claims remain author reported until bound to supplied evidence. Existing control flow otherwise identical; not new whole-actuator security qualification.",
+  "verdict": "APPROVE",
+  "findings": [],
+  "assessment": [
+    "Exact single modified file/one added and one removed line. Full original/current actuator read; complete byte equality after exactly one512\u2192640MiBconstant replacement, and AST equality after that same constant normalization. No extra source change triggers Council escalation under explicit Architect assignment.",
+    "Expanded cap increases by134217728B (25%) and remains finite671088640B; strict greater-than refusal preserves inclusive boundary and len(files)>=50010 guard. Reported546219682B archive exceeds old536870912 by9348770B and fits new by124868958B. Compressed320MiB remains335544320B; reported300605442B fits. No new allocation or target resource proof claimed by reviewer.",
+    "Full source/control flow unchanged: path/type/duplicate/inventory/runtime/source checks, transport bound/hash, prior release/readiness/lock checks, write staging, candidate memory/security properties, health, switch/rollback all byteidentical. Approval only one threshold increase; no blanket wholeactuator security recertification.",
+    "Author PR reports native prepush1897tests/253files, Astro966 and TypeScriptPASS plus actualarchive originalrefusal/newaccept8888files and target free memory/disk. Not own reruns or independent target observations. Bounded independent source validation comprises exactdiff/AST/syntax/diffcheck/head/base/SOW/lane. No signed artifact or live deployment claim."
+  ],
+  "next": "Architect sign exact unsigned verdict; authorized merger/receiving owner integrates and adopts exact actuator bytes. Signed output, activation and consumer readbacks remain separate."
+}

@@ -1,0 +1,37 @@
+{
+  "at": "2026-11-11T07:04:21Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / Runtime715/App34/Ops11 same loader case",
+  "request": "msg-zeo-rt-rt-native-endpoint-peercred-activation-mapping-qualification-20261111",
+  "decision": "AGREE_SCOPED_SOURCE_COMPATIBILITY_QUALIFICATION_GATE",
+  "findings": [
+
+  ],
+  "pin": {
+    "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeo-rt/app-linux-runtime-20261110/NATIVE-ENDPOINT-PEERCRED-ACTIVATION-COMPATIBILITY-GATE-20261111.json",
+    "bytes": 1828,
+    "sha256": "72781b08f6aaa26b649115a86944a19988edeefcd18214da2aa93bda1d7afd72"
+  },
+  "review": "Full gate read and hashed. Primary Linux unix manual, Linux v6.12 af_unix.c init/update/copy_peercred, unix_listen and unix_stream_connect, and versioned systemd v257 socket documentation inspected. freedesktop latest URL timed out; primary versioned systemd source used instead.",
+  "primary_sources": [
+    {
+      "url": "https://man7.org/linux/man-pages/man7/unix.7.html",
+      "support": "SO_PEERCRED reports credentials captured at connect/listen/socketpair, not an assertion of current application worker identity."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v6.12/net/unix/af_unix.c",
+      "support": "unix_listen calls update_peercred; init_peercred stores current task/credentials; unix_stream_connect copies listener peer credentials to the connecting socket. These versioned mechanics support the stated inference."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/systemd/systemd/v257/man/systemd.socket.xml",
+      "support": "Accept=yes spawns an instance per connection and passes only the accepted connection socket to it."
+    }
+  ],
+  "conclusion": "Inference supported: with manager-owned listening socket and accepted-FD handoff, client SO_PEERCRED need not identify the activated worker. This does not measure actual target kernel/systemd/config behavior. Do not freeze worker-PID equality as a universal predicate or weaken it to any root/PID1.",
+  "accepted_gate": [
+    "Same actual connected FD before ANY header or payload; no probe/reconnect, no inode/path/getpeername/client-fstat-only proof. Anchored protected parent custody plus qualified actual connected endpoint/listener binding remains required.",
+    "Positively establish native listener owner -> exact admitted socket unit -> activated instance/accepted descriptor relation with actual UID/PID birth/cgroup/current private C/original authority. Mapping must be defined and feasible under real permissions/timing before enablement; a descriptive chain or caller attestation is not proof.",
+    "Unknown or unqualified mapping remains UNWIRED503/zero request bytes. Existing source config/refusal coding can continue against agreed loader V2; no wire/V15 order/Root trust relaxation."
+  ],
+  "limits": "No actual endpoint/checker/worker mapping, kernel/systemd target qualification, native bundle or install proof held. Prior loaderV2 source agreement remains scoped; Council clarification/owning native admission remain separate. No new host probe/job or authority requested by this record.",
+  "boundary": "Static source and primary documentation read plus own inert hash/JSON/records. No socket connection, peercred probe, process/cgroup census, SSH/root/host/unit/FD manipulation, candidate execution/test/gate or config change."
+}

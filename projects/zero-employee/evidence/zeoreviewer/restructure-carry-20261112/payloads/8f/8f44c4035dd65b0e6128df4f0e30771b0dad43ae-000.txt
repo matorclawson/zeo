@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeocontrolling",
+  "repo_id": 1426249005,
+  "pr": 15,
+  "head": "d5b643b4baa0e64f68f99b6b4bb1c0e79a1c31d3",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "path": "internal/seatoverview/gather.go",
+      "line": 357,
+      "text": "The PAPER-ONLY rule needs 48h per-seat history, but default commits are collected for only ActiveWindow=24h plus ONE latest commit per repository; complete branch tips are not complete per-seat history. In a shared repo with A commit30h ago followed by B commit26h ago, no surviving A tip/mergedPR, and A records1h ago, both list calls/tips expose only B, so A LastCommit=zero and PAPER-ONLY asserts no code for>48h although A worked30h ago. A group can consequently take this false red state. Gather enough attributed history for the48h PaperWindow (bounded/paginated or mark it unknown) separately from24h work totals. Add end-to-end Gather/Run shared-repo30hA/26hB plus recentArecords control, complete true>48h negative, and incomplete-history refusal; injected Classify timestamps alone do not verify collection."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6.1-sol",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-10-24T06:19:40Z"
+}

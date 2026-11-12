@@ -1,0 +1,85 @@
+{
+  "at": "2026-11-11T17:46:04Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / ZEOMESSENGER-SOW-28",
+  "request": "msg-zeomessenger-zm-pr171-read-zeoreviewer-20261111",
+  "decision": "WHOLE_PR_APPROVE",
+  "head": "960edb2632385bfcd4df57b324442262a2c79324",
+  "tree": "cb1be561372d01e8e94087365b2304c2540e6e83",
+  "parent": "493c09bfdd6182d7209093f585579d8798d4d6a1",
+  "findings": [
+
+  ],
+  "changed_pins": [
+    {
+      "path": "deploy/service/zmsgd.service",
+      "blob": "4f94af1c2175f86bb65163fcb55b784659e998bd",
+      "bytes": 2529,
+      "sha256": "7f8bb9ce75631498da060da7fb6e7f286ed70de404fc74f197ef2cb3599aed83",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/service-install-v1.sh",
+      "blob": "156f5e30700055b958dadcb485bae579c3864555",
+      "bytes": 72665,
+      "sha256": "9d31a93134cbc28ca8f583a473e5cfa9e85c6240633ebb9226df95933261ae9f",
+      "mode": "100755"
+    }
+  ],
+  "unchanged_context_pins": [
+    {
+      "path": "cmd/zmsgd/main.go",
+      "blob": "fa4871ae770c85823dad71c248154cf89f2ee106",
+      "mode": "100644",
+      "bytes": 79751,
+      "sha256": "3cbc68794be14cb2ef59728741d1191bc21fd28e636c29fb3d2b310a8a005630"
+    },
+    {
+      "path": "cmd/zmsgd/scanflight.go",
+      "blob": "07a198d8a9431a5fc87bcd8363938f81af672fb3",
+      "mode": "100644",
+      "bytes": 14719,
+      "sha256": "bea2ad255b76639e4ac13b2c7dc05fa7832be2ed5f118d0a40a75f89d4fde74b"
+    },
+    {
+      "path": "cmd/zmsgd/scanflight_test.go",
+      "blob": "21353bbe0e9de447a2783d9cad551b7b67fdf132",
+      "mode": "100644",
+      "bytes": 23122,
+      "sha256": "e8d75b21871bce9ee045f925f9b9127c02c8e8169b107b95d24f9fdd8e613b1f"
+    },
+    {
+      "path": "cmd/zmsgd/replyreuse_test.go",
+      "blob": "94d297b242b0c44ef4461bd4abcf941287e911fc",
+      "mode": "100644",
+      "bytes": 8533,
+      "sha256": "b27e80da23fb54d86be57fbc8b8e7f6c8ccf3423254a27732bd961a3b48d87fa"
+    },
+    {
+      "path": "cmd/zmsgd/mirror.go",
+      "blob": "249f830b79ae12066d1ce4d3f3dc5752ca79b925",
+      "mode": "100644",
+      "bytes": 22003,
+      "sha256": "60452b4b146e581ccd5621df7da6b3eef55e97ca1f7b27439bf9d4033ff7a172"
+    }
+  ],
+  "source_review": [
+    "Entire two-hunk/two-file PR diff read from primary API and immutable blob pins verified against current recursive tree. Unit full text read; installer test changed predicate and surrounding setup read. Only90s->10m and predicate explanatory label changed. Security/user/path/hostnames/mirrorShadow/maxInflight32/whois5s remain.",
+    "Exact parent is prior approved170/493c; cache/main/mirror and related test blobs independently match held prior review. TTL20s program default and1s..1h admission unchanged. scanInvalidate localgeneration and globalepoch keys isolate postwrite reads from old inflight work; older scans cannot repopulate cache after generation changes. Own writes/deferred uncertainwrite invalidation, named send recipients, reply original sender with all-view fallback, and group all-view clear retained.",
+    "Existing10-minuteTTL source controls cover reuse at9m/expiry11m and own/peer/global invalidation. No new implementation semantics, candidate execution or rerun by reviewer.",
+    "Current targetmain d462fcbd has11 commits since shared parent493c, this branch1ahead/11behind; current compare still only these2 hunks. Exacthead approval transfers to no future merge/rebase/build automatically."
+  ],
+  "original_gate": {
+    "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/gate-finite-20261028/960edb2632385bfcd4df57b324442262a2c79324",
+    "receipt_bytes": 1847,
+    "receipt_sha256": "d86d11829b2faed4b741173eb4fabb3f5ee781a1a752b80f9550dd6a43315388",
+    "all_three_bound_files_match": true,
+    "full_log": "3764B afb7eee295a8e9ac704b2ed593ea75404720d6b027c3f1cf7dbdd5eb662c62aa;79suites,exactHEAD_AFTER,DIRTYno,EXIT0;host hermetic check explicitly skipped because live mailbox absent",
+    "launcher": "492B ae3e5f20;gate_exit0 final_exit0 drainclean tmpremoved archivewritten within recorded caps/deadline",
+    "outer": "Saved original OUTER-RECEIPT recipe_exit0/groupgone, not a fresh reviewer process observation"
+  },
+  "notes": [
+    "Cached JSON index_age_s freezes as generated and may understate present age by up to10m. Out-of-server writes may wait10m. PR expressly accepts these tradeoffs; all-server-write deployment premise is owner-reported, no reviewer hostcensus.",
+    "No measured CPU/latency improvement yet inferred. Compare same-window health counters/figures after authorized deployment. Source/gate approval only: no install-line qualification, restart/deploy permission, nativeLinux/systemd/actualwriteacceptance or releasehash transfer."
+  ],
+  "boundary": "Static source/primaryAPI and inert bytes/hash/JSON/saved original gate reading only. No tests/parser/import/syntax/compile/model/CLI/SSH/host/process/socket/lock/install/undo execution."
+}

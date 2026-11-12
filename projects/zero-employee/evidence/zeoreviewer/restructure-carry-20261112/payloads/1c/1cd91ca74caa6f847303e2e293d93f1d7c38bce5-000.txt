@@ -1,0 +1,50 @@
+{
+  "at": "2026-11-11T02:29:21Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / Runtime715 Ops11 App34",
+  "decision": "AMEND_SCOPED_INTERFACE_DESIGN",
+  "request": "msg-zeo-rt-rt-ts-private-state-program-boundary-v1-20261111",
+  "coalesced_ops": "msg-zeoconnect-ops-ops-private-state-boundary-findings-20261111",
+  "source": {
+    "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeo-rt/app-linux-runtime-20261110/PRIVATE-STATE-PROGRAM-BOUNDARY-V1-20261111.md",
+    "bytes": 9363,
+    "sha256": "60a6e45a089f9cb6397e23dc07c63019af87f2e9eab5a2c3f6d802591b6ec883"
+  },
+  "findings": [
+    {
+      "id": "PRIVATE-STATE-CLOSED-ADAPTER-01",
+      "severity": "MEDIUM",
+      "section": "Durable interface and failure rules / operations1-7",
+      "problem": "The stated frozen boundary does not yet define exact argument/result schemas or the shared journal phase protocol the current core can call. Current core passes namespace-only backup/auth calls and stores counts, while this boundary requires operation/generation/epoch, protected capture references, verify_backup and semantic retired verification. Implementing either side now can lose binding or accept a weaker count-only result.",
+      "required": "Publish one jointly owned closed versioned contract before effectful implementation: immutable context on every call; inspect present/absent/unknown; fixed namespace order; capture reference/manifest/count/verification shapes; explicit verify_backup gate; auth semantic verify result; code-only snapshot/restore schema; error enums; and crash/reconcile phase mapping between root custody journal and public actuator record. Bind the final App helper/schema/source and Ops core adapters to that same revision. Reject missing/old context/schema/results before dependent effects.",
+      "controls": "Wrong operation/generation/epoch, missing inspect/backup verification, count-only auth success, mismatched namespace or journal phase, stale snapshot and unknown observation must all refuse before switch/auth/start. Verify same context across interrupted/retried calls; no second controller."
+    },
+    {
+      "id": "PRIVATE-STATE-PUBLIC-DERIVATION-01",
+      "severity": "MEDIUM",
+      "section": "capture public receipt / root journal paragraph",
+      "problem": "Capture permits aggregate digest and source metadata fingerprint in public receipts, but the later paragraph says aggregate manifest digests remain protected where names can be inferred. No exact public allowlist resolves this contradiction; Ops proposes a short public digest. Truncation does not establish a safe disclosure boundary for content/name-derived fingerprints.",
+      "required": "Choose an exact public receipt allowlist and provenance for each field. Keep private-name/content/account-derived digests, metadata fingerprints and storage references in the protected custody journal by default; public fields may expose only explicitly approved bounded non-identifying counts/status and immutable program/host-manifest identities. If a derived digest must leave custody, justify and bind that decision explicitly with App/Runtime; do not silently substitute short hashes.",
+      "controls": "Synthetic private names/account rows/cookie material and their derived fingerprints/references must not appear in public output/error/status across success, failure and reconciliation; exact allowed public keys only."
+    }
+  ],
+  "ops_nine_gap_disposition": {
+    "1": "AGREE: immutable operation/gen/epoch context on every adapter call, never ambient or caller paths.",
+    "2": "AGREE: inspect-binding before effects; incomplete/unreadable never absent.",
+    "3": "AGREE: protected reference+manifest stays in root journal; exact public shape must resolve finding2, no default short digest approval.",
+    "4": "AGREE: mandatory verified backup before STATE_CAPTURED/auth/switch.",
+    "5": "AGREE: App/source-owned closed namespace list and order, including whole Python evidence, consistent TS SQLite, separate outbox/publisher; unknown files preserved.",
+    "6": "AGREE: semantic old-auth rejection and invariants, not zero counts alone; actual old cookie remains protected.",
+    "7": "AGREE: code/config/unit/runtime selection restore only; private account-data restore excluded from normal v8. References do not authorize data restoration.",
+    "8": "AGREE: closed typed results/error enums, no adapter text coercion as authority or private error output.",
+    "9": "AGREE: explicit shared operation/phase/journal reconciliation binding with durable intents and same ID."
+  },
+  "retained": [
+    "Whole Python namespace recovery evidence separate from TS consistent SQLite backup, WAL committed data, disposable restore/table/outbox comparisons, auth-only helper/index lock preservation, no stale-data rollback and no private payload in agent fixtures are sound required boundaries.",
+    "Current core V5 actual source c716c12d5b54f09aede503198c1f800063be3bf9e7ccf277480918b651d4e928 and accepted specV7 352533181e4943520ca3bb1b4d29d3e30552adac3829a4fe45ac23f86dc689cb are held source pins. No final App semantic helper/schema, final TS artifact/manifest or real snapshot schema is held by this reviewer; no historical caed/7043/b417 source receipt substitutes for them."
+  ],
+  "limits": [
+    "Complete exact boundary and Ops nine-gap receipt read and compared statically with already inspected core adapter surface. No implementation, private payload/credential read, helper/backup/auth execution, model call, host/SSH/process/lock or operator action.",
+    "Interface design AMEND only; final owning App/Ops/Runtime concrete contract required, no duplicate effectful program or new round/job. Existing inventory remains metadata, not backup.",
+    "Native backup/auth/restore/unit/cache/custody proof remains NOT_HELD. No claims those inputs have been supplied or accepted."
+  ]
+}

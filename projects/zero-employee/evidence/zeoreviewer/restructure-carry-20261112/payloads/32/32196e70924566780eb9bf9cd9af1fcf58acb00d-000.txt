@@ -1,0 +1,42 @@
+{
+  "v": 1,
+  "kind": "operator_source_line_review",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-12T02:44:34Z",
+  "verdict": "CHANGES_REQUIRED",
+  "source": {
+    "bytes": 5006,
+    "sha256": "13b682a60a4a1a5cec4a01dfed5ae10de8e9699eaa522f34cd0a71c06f12bf92"
+  },
+  "line": {
+    "bytes": 406,
+    "sha256": "eedc7d762e585e69e963cffee3c79381b1b927a585f495f5593370993d7dcf1d"
+  },
+  "controls": {
+    "bytes": 6538,
+    "sha256": "434092ec65bfb91db6df79bc4dd1c85e1598f04bbb8926d4ea4132b4b2820643",
+    "review": "Complete fake-control source read; reported 16 passing checks and four killed mutants not independently executed and no original terminal artifacts supplied."
+  },
+  "addressed": [
+    "All-pane enumeration, anchored hooks-client wake command and checked selection parent.",
+    "Fresh pre-TERM parent/start/command tuple comparison refuses changed/disappeared/query-failed candidates.",
+    "Most pgrep/ps/TERM statuses now classified, UNKNOWN/REFUSED aggregates exit3, pinned single-read wrapper propagates child RC."
+  ],
+  "findings": [
+    {
+      "severity": "medium",
+      "id": "NONSEAT-WATCHER-SIGNAL-IDENTITY-01",
+      "status": "IMPLEMENTATION_RECHECK_ADDRESSED_RESIDUAL_DISCLOSURE_OPEN",
+      "line": 9,
+      "text": "Header10-11 and mail claim replacement inside the post-check/pre-kill gap would need same parent/start/command. False: those attributes were checked on the old process; a replacement after that read receives kill by PID without comparison. Remove impossible-reuse/same-tuple restriction and unmeasured microseconds claim; explicitly disclose TERM could hit a different process if PID reuse occurs after final observation, and retain Architect/operator residual-risk disposition before filing. Do not claim an atomic handle or nothing-else guarantee. Fresh tuple recheck itself is addressed."
+    },
+    {
+      "severity": "medium",
+      "id": "NONSEAT-WATCHER-RESULT-STATUS-01",
+      "status": "PARTIALLY_ADDRESSED_OPEN",
+      "line": 43,
+      "text": "Generic substring error connecting is accepted as ABSENT/exit0 even for permission-denied or other connection failures. Missing server/session must be distinguished from failed access/query. Restrict no-server classification to checked missing endpoint/no-server cases; permission/error/unknown must increment bad and exit3. Also require successful parse of ps tuple at31-33: sed nonmatch/failure currently returns success or unchecked empty output and can become NONE, not UNKNOWN; empty successful pane list likewise must be UNKNOWN. Add controls for permission-denied error connecting, malformed ps output/parser failure and empty pane output, asserting truthful status/nonzero/no signal."
+    }
+  ],
+  "limits": "Static complete v3 script/operator-line/control-source read and independent hashes only. No candidate/test/import, live query, signal or session changes; no durable client fix qualification or operator execution approval. Same original findings, not new case."
+}

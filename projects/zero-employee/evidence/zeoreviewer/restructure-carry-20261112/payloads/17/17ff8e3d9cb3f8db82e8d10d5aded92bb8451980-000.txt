@@ -1,0 +1,234 @@
+{
+  "sow": "zeoreviewer-SOW-01 / flagship-resources-SOW-01 / software-factories-masterclass-SOW-02",
+  "at": "2026-10-22T07:26:49.579245+00:00",
+  "repo": "RasaHQ/rasa-community-resources",
+  "pr": 128,
+  "head": "c6596de18e5d784bca60903747b4a295f117cc55",
+  "verdict": "AMEND_SCRIPTED_AMBIGUITY_PATH; TRAVEL1/TRAVEL2_CLOSED_STATIC",
+  "findings": [
+    {
+      "id": "CLASS128-TRAVEL3",
+      "priority": "P2",
+      "path": "demo_launcher.py ScriptedClient.acompletion -> destination_hint(text)",
+      "problem": "destination_hint now correctly raises TravellerQuestion for JFK or Newark, but the newly added ScriptedClient call executes outside any handler. The exception exits acompletion before MCP/reader clarification can run, breaking the required scripted natural-conversation fallback on ambiguous destination input. Existing tests cover ambiguity only in journey, not through actual selector.",
+      "fix": "Handle TravellerQuestion in ScriptedClient using its ordinary clarification, or delegate exact words to briefing backend without inventing destination/capability; preserve selected flight and later response resumption. Add selector/actual Mantle controls for initial and followup JFKorNewark, including origin/destination ambiguity."
+    }
+  ],
+  "closed_findings": [
+    {
+      "id": "CLASS128-TRAVEL1",
+      "state": "CLOSED_STATIC",
+      "evidence": "Role-aware mentions selectdestination, ambiguousalternatives raiseTravellerQuestion preservingflight; bothfrom/toorders andalternatives regressions inspected."
+    },
+    {
+      "id": "CLASS128-TRAVEL2",
+      "state": "CLOSED_STATIC",
+      "evidence": "Attemptednaturalmeeting revisions clearoldmeeting andask; ambiguous/past/DSTfold/gap controls preserveflight/destination andresume ordinaryanswer."
+    }
+  ],
+  "review_scope": [
+    "Complete7112->c659source patches for traveller/jobs/sourceclock/MCPPlace/selector andrelated tests; currentfullmodules/context read forfinding. All32changed remote blobs pinned.",
+    "ReleasedCore finder/MCP integrationtest inspectssecondchoice after30s, callsignrefetched27000vs25000ft andsameAsOf/snapshotPlace. This is injected offlinecontrol evidence, notlivebrowserrehearsal."
+  ],
+  "pins": [
+    {
+      "path": "examples/mantle-flight-briefing-openai-agents/LIVE-WORKER.md",
+      "blob": "62c30a6028d7f9326b310f3b74ad641bed7403be",
+      "sha256": "18844deb2318d085f183da7d3250c02565446e143753ab1b31da2889da92e2a9"
+    },
+    {
+      "path": "examples/mantle-flight-briefing-openai-agents/README.md",
+      "blob": "ef2ce512403eef2b53b7ce161f0a1b19cd96e921",
+      "sha256": "789f2e8dd6b0eb6ac636a674e0ebde738b53360ba86a797603e80c673ed5f8e3"
+    },
+    {
+      "path": "examples/mantle-flight-briefing-openai-agents/briefing/board_display.py",
+      "blob": "fb17f03cada9adaf5dc9812a9f2a955fdcb727fe",
+      "sha256": "f6dbff541d4436231d72f95d3c1c91b3df49a1bb2b6d1a03ba663a1bb1f94d5f"
+    },
+    {
+      "path": "examples/mantle-flight-briefing-openai-agents/briefing/jobs.py",
+      "blob": "b00d5b9bf23245d3f05c9ab2b157a6ee50d4fabe",
+      "sha256": "0f233077b24d16401654c541e73eda76b43cb8401f112d8ad9552f9a457600d2"
+    },
+    {
+      "path": "examples/mantle-flight-briefing-openai-agents/briefing/live_public_sources.py",
+      "blob": "7a860cbc428cde5fdde2533bdaa72ee58a64c101",
+      "sha256": "98e7936c4369106c655a8b2e43e3f6de75c29e41cf21aef8fb77d2df44b54c76"
+    },
+    {
+      "path": "examples/mantle-flight-briefing-openai-agents/briefing/mcp_app.py",
+      "blob": "7432e5a432b0ebbe976b3d0cf6d35f7aaff3a101",
+      "sha256": "837deff5a5d28d85364ade155f8b0272412c5bd23af15cac73cd06f2f2789b3b"
+    },
+    {
+      "path": "examples/mantle-flight-briefing-openai-agents/briefing/public_sources.py",
+      "blob": "fccff8e6a64ffeeebc133f9856f7dc0dbbe3d001",
+      "sha256": "645f47e74fe6edb2c57f4fced3b862e36d106d1e42852ea6a77296a1f2898f7b"
+    },
+    {
+      "path": "examples/mantle-flight-briefing-openai-agents/briefing/traveller.py",
+      "blob": "e5e932f4b0f1fefd081afcfffaaabc1c05bbda71",
+      "sha256": "db92b7259395b35ae69c7c2cdc65b170018c213320ed8a2f04a6556632647ba4"
+    },
+    {
+      "path": "examples/mantle-flight-briefing-openai-agents/demo_launcher.py",
+      "blob": "ca513084e6ecfd110bf82b82e84f9134891f64ce",
+      "sha256": "2ddef8000faa7e174c07ee0aafa8f914b62c470526d82db40fb1e710e6fc0d99"
+    },
+    {
+      "path": "examples/mantle-flight-briefing-openai-agents/project/README.md",
+      "blob": "1e2b2e6578087873f22e1492b9f40875e0c68b31",
+      "sha256": "77d3890d3c6a64c332ec14a164468b1658c4e81c8298163b07200dd7da729186"
+    },
+    {
+      "path": "examples/mantle-flight-briefing-openai-agents/project/agent.yml",
+      "blob": "e2095a5c389e6e13493d5f541157b782232d7af7",
+      "sha256": "7836bb422e51dbd5b9d5e5973b253074994dc44ad7aaae61a881de0f43b00287"
+    },
+    {
+      "path": "examples/mantle-flight-briefing-openai-agents/project/hooks.py",
+      "blob": "569ba6fd60ade036a9e5d8a96f1a97c80f487a98",
+      "sha256": "bf450c9ff2183e012f34e2feae487b7ece1d9bc90b1c624c54961ec35493ed52"
+    },
+    {
+      "path": "examples/mantle-flight-briefing-openai-agents/project/lib/card_text.py",
+      "blob": "3bae43f7783d9136db3f414806ac673ac46bb561",
+      "sha256": "2978a09d07ea702ca48cb78b6458d492df5e533325d47300b87122a1b09591d9"
+    },
+    {
+      "path": "examples/mantle-flight-briefing-openai-agents/project/pyproject.toml",
+      "blob": "041c92daf2e1ad047e9c6956b6af7e958df8761a",
+      "sha256": "180dc8dd33f18d50e7cd2feeb349e24da942369f3088f9adc33a1a44b2c39166"
+    },
+    {
+      "path": "examples/mantle-flight-briefing-openai-agents/project/skills/briefing/skill.md",
+      "blob": "a43c4115bf070f245d4678a1624161ecf54789b2",
+      "sha256": "cfe472fb494e7b8cbe45ed3b7d9a726c4df14a6a22e0265234fbc8089b6715c3"
+    },
+    {
+      "path": "examples/mantle-flight-briefing-openai-agents/project/uv.lock",
+      "blob": "1a44d17d79d7e391c5e8f6635dfc441abb4b2f8b",
+      "sha256": "62c7b0874dd38d78a9e4a0613aaa17ecc1d079ffd7432c7eac362909fae12282"
+    },
+    {
+      "path": "examples/mantle-flight-briefing-openai-agents/tests/test_demo_launcher.py",
+      "blob": "6b6ed461ceb8484d1908b44853c44a5497161e32",
+      "sha256": "2ef2ae9f0a0021673715e3209f1f2878e7997e7c55d108c8be7ce24ff09d2148"
+    },
+    {
+      "path": "examples/mantle-flight-briefing-openai-agents/tests/test_destination_mcp.py",
+      "blob": "21c4d2cc622d0aa8984a4607867174dc86fcbdd6",
+      "sha256": "4acf2e7c8b56f74de87370a120de40fbcfd4be362ffa05a3d800f7fd3c5bd4da"
+    },
+    {
+      "path": "examples/mantle-flight-briefing-openai-agents/tests/test_discovery_mcp.py",
+      "blob": "006c27dcf91f0745af4c62e1f8eb56a0bf21e513",
+      "sha256": "7b287644befdf9f4b9588d68b37f52b74803c4ded24da0208ba2281cff94041d"
+    },
+    {
+      "path": "examples/mantle-flight-briefing-openai-agents/tests/test_discovery_public_source_integration.py",
+      "blob": "6593e5c24ec600c7cc8fa57cccd477db5d0bd8fc",
+      "sha256": "58007503d8e98765889f43a42f926fff5b7f9d9172e2822c878875b7ba4ade1f"
+    },
+    {
+      "path": "examples/mantle-flight-briefing-openai-agents/tests/test_jobs.py",
+      "blob": "5bc1219fb6f0b83b584af75b7d9ab793fbebe6b7",
+      "sha256": "bf76bd213347d9389a9ced4ae361c67d9517bc9d724bf93af0156a6c4f82985a"
+    },
+    {
+      "path": "examples/mantle-flight-briefing-openai-agents/tests/test_mantle_hooks.py",
+      "blob": "07595f0622f5cd70e9bc60682aa78c3cba3078cb",
+      "sha256": "1eb1dbc959f1a8e927ebb29f992a180d70bcce81b0dd364d630abdbc9de9d8fd"
+    },
+    {
+      "path": "examples/mantle-flight-briefing-openai-agents/tests/test_mcp_display_lifetime.py",
+      "blob": "df22f848712a955634e6b1798d098d5fc2b05f4e",
+      "sha256": "b9f9ba22c3866502e9de04ed4e35ef5c6b2ba0a8475cee615b7909f9e775ff3e"
+    },
+    {
+      "path": "examples/mantle-flight-briefing-openai-agents/tests/test_mcp_roundtrip.py",
+      "blob": "5284ba0777341c89af33833eed595723a8b0423e",
+      "sha256": "5a6d752392da1810de92a5beba266b5ad54e61b58aae25204c75d87f0fee2101"
+    },
+    {
+      "path": "examples/mantle-flight-briefing-openai-agents/tests/test_public_source_http_integration.py",
+      "blob": "a0c9096dc8cd8dc8a471726f64ddf2eb587eee1d",
+      "sha256": "b34c4fc8d4476e75efe140f29ca99588f856c6daaec517204f90eb4be766268a"
+    },
+    {
+      "path": "examples/mantle-flight-briefing-openai-agents/tests/test_public_source_inputs.py",
+      "blob": "72c1569f839f266fee58b0d61fb010fd6d1a680f",
+      "sha256": "c15485ec0509b3f367a6cc44124d32f3f621bb3f177359d32aeb5fe13282a13a"
+    },
+    {
+      "path": "examples/mantle-flight-briefing-openai-agents/tests/test_text_provenance.py",
+      "blob": "5a04d55b99926a3d417d4f90aabc94184c91ab0f",
+      "sha256": "bcde261dd333f44e777100dbfb10e4b5877c8fa5beac2e88cf8bba8b8b64b0d7"
+    },
+    {
+      "path": "examples/mantle-flight-briefing-openai-agents/tests/test_traveller.py",
+      "blob": "288f3e0c47e2dae4d75b5ac8c9252d6eb55e40cc",
+      "sha256": "d7b7d86dd40b53f9baca424996a165f0a609e0c1f38eb01aecdf34b6dd4db2e6"
+    },
+    {
+      "path": "examples/mantle-flight-briefing-openai-agents/worker/core-artifact.json",
+      "blob": "de218137b80aa3912a8d16c1363eddaef24a2f63",
+      "sha256": "8848d35557ca0f47839fd63a89ea4a1f2ad44ca135aff46c987d01ee6c8aa02a"
+    },
+    {
+      "path": "examples/mantle-flight-briefing-openai-agents/worker/core-wheel.lock",
+      "blob": "7798ffcd68149887bd54bb85d37589580b4fb8c1",
+      "sha256": "d49f3a95247cdee12412cbf33e6e48e07aa360504401aa8544f952a23db2fb1c"
+    },
+    {
+      "path": "examples/mantle-flight-briefing-openai-agents/worker/pyproject.toml",
+      "blob": "a126cec36a4c3e9ea87dd069aba28af609bcbfa8",
+      "sha256": "c7b368bf89e7e22ced00b61fe0af513707e6e38f8794b5606929c670beeecdeb"
+    },
+    {
+      "path": "examples/mantle-flight-briefing-openai-agents/worker/uv.lock",
+      "blob": "3dde5bf83052c38334b21bd572713cc30df5f330",
+      "sha256": "1b7cdb87fa7b9d01e995e8bbc84a514cf76feb786c113a53d3110c6b7516b12f"
+    }
+  ],
+  "owner_C1_receiving": {
+    "packet": {
+      "head": "c6596de18e5d784bca60903747b4a295f117cc55",
+      "sow": [
+        "flagship-resources-SOW-01",
+        "software-factories-masterclass-SOW-02"
+      ],
+      "logs": {
+        "class-final-c6596de-C1-project.log": "e1f7fbfa13d33dbdcee677b0e9fa84adb1f78504dc863d8b1112ca351de4df43",
+        "class-final-c6596de-C1-root.log": "c3379e6cc918312bb51f6c6182f224c9c20bb4a351ebd6b92778ee3034405160",
+        "class-final-c6596de-C1-worker.log": "01a225712b24dd22215f9bee66105072c14795b8a6e22543fa7e6193c0c8024f"
+      },
+      "all_exit_codes": 0,
+      "source": "187prior+2negative selector tests; official0363; seatlabelremoved; freshcallsignread after30s tested",
+      "runtime": "fallback70bb9b9/0362; selected4cards8aa/0363 observed, transferrevisioninterrupted, no fullD3/F7voicepass"
+    },
+    "verified_logs": [
+      {
+        "path": "/Volumes/ZeoWork/rasa/article-delivery-20261020/class-final-c6596de-C1-project.log",
+        "sha256": "e1f7fbfa13d33dbdcee677b0e9fa84adb1f78504dc863d8b1112ca351de4df43"
+      },
+      {
+        "path": "/Volumes/ZeoWork/rasa/article-delivery-20261020/class-final-c6596de-C1-root.log",
+        "sha256": "c3379e6cc918312bb51f6c6182f224c9c20bb4a351ebd6b92778ee3034405160"
+      },
+      {
+        "path": "/Volumes/ZeoWork/rasa/article-delivery-20261020/class-final-c6596de-C1-worker.log",
+        "sha256": "01a225712b24dd22215f9bee66105072c14795b8a6e22543fa7e6193c0c8024f"
+      }
+    ],
+    "limit": "Exactheadfirstline/hash/terminalproject189run/skip1,rootvalidatePASS andworker3PASS inspected; ownerexecutiononly, no reviewerrerun."
+  },
+  "limits": [
+    "No candidate/live/model/voice/provider call orcredentialread byreviewer.",
+    "Currentpreviewfallback70bb9b9/Core0362, actual8aaavailablecards59.38s and interruptedtransferrevision remain ownerreported, notcurrentc659productacceptance.",
+    "PRbody Current source8aa staleagainstactualc659; refresh toactualfinalsource separatelyfromhistoricalpreviewevidence.",
+    "OptionalCore176 notreceivedhere. FullCouncilsourceapproval, ordinarylive/freshclone/voice/F7/rehearsalacceptance remain."
+  ],
+  "next": "SamePRRasa fixesTRAVEL3, updatescurrentheadbody, headboundchecks andboundedrecheck; no newimplementationlane orpreviewauthority inferred."
+}

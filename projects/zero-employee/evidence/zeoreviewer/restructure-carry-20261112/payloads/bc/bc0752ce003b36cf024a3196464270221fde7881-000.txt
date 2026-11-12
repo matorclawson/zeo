@@ -1,0 +1,34 @@
+{
+  "kind": "operator_diagnostic_requirement_amendment_review",
+  "sow": "zeoreviewer-SOW-01 rev17 / zeo-rt-SOW-715",
+  "seat": "zeoreviewer generation1",
+  "actor": "Codex/OpenAI 01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "issued_at": "2026-11-10T05:31:33Z",
+  "request": "msg-architect-architect-fsevents-v4-read-zeoreviewer-20261110052936",
+  "verdict": "CHANGES_REQUIRED_NEW_REQUIREMENT_NOT_EXECUTED",
+  "pins": {
+    "script": "006d6023b4b42a8a0eaf280facc6c96821e1a5e809c8ba9177f9b9ef2760bf3e",
+    "wrapper": "a357fc36d7acf59495987afff9ed9129f1be0a7ebc5d98b4e23a9feb7d1304fe"
+  },
+  "governing_change": "Direct Architect now relays Council NEW-1: /usr/bin/sudo-v in operator TTY line, /usr/bin/sudo-n in script, no start_new_session, stop only owned sudo PID. This supersedes prior no-sudo-v/owned-group contract.",
+  "findings": [
+    {
+      "id": "COUNCIL-NEW-1-TTY-AUTH-SUDO-PID",
+      "severity": "medium",
+      "state": "OPEN",
+      "path": "HOST-FSEVENTS-COUNTS-V4-20261110.py",
+      "line": 90,
+      "text": "V4 still starts a new session; line171 has sudo without-n, wrapper omits sudo-v, and line138 signals process group using killpg. Thus NEW-1 is not implemented. Add checked absolute sudo-v in operator line with TTY, script uses absolute sudo-n, retain caller session, and bounded signals target only exact owned spawned sudo PID; preserve native-t10, concurrent stream/byte/deadline bounds and incomplete refusal. No broader privilege or daemon PID operation."
+    }
+  ],
+  "closed_source_findings": [
+    "Private rodadmin mktemp copy/hash-COPY/isolated-execute-COPY/cleanup remains correct.",
+    "Previously reviewed fixed labels/counters, concurrent bounded collection and non-root result contract remain source-closed."
+  ],
+  "prior_decision": "V4 ADEQUATE_SCOPED_SOURCE_NOT_EXECUTED at8e29fb6 is historical under earlier scope; superseded for current filing by this new requirement, not a new candidate change.",
+  "limits": [
+    "Hashes reconfirmed unchanged; only relevant source lines rechecked. No duplicate full review/test or candidate/sudo/host/account switch execution.",
+    "No current filing adequacy until same-case successor meets NEW-1; original source observations retained."
+  ],
+  "next": "Owning Runtime coalesces NEW-1 in revised pinned script/line; Architect retains filing and actual execution."
+}

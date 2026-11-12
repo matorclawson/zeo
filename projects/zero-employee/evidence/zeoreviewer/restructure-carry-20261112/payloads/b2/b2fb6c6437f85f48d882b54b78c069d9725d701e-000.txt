@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeocontrolling",
+  "repo_id": 1426249005,
+  "pr": 15,
+  "head": "9245fe5b799772310a0141a0138f757b93bbd41a",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "path": "internal/seatoverview/gather.go",
+      "line": 770,
+      "text": "Truncation detection is fixed but row inference is not: commitsIncomplete is emitted only as global coverage and never propagated to Input/Classify; openIncomplete only adds a note. Classify still uses truncated counts for definitive DRIFTING and potentially DORMANT/PAPER-ONLY/absence statements. Example: capped100 own-repo commits versus101 foreign items reports >50% drift despite omitted own commits changing denominator; missed member commits can also falsely imply dormancy. Propagate relevant completeness across all contributing repos/forks into row inference; preserve directly proved positive activity but use UNKNOWN/explicit partial state and suppress unsupported negative/ratio alerts. Controls must assert row/alert behavior under capped own/foreign/merged reads, not only coverage-string presence."
+    },
+    {
+      "severity": "MEDIUM",
+      "path": "internal/seatoverview/gather.go",
+      "line": 309,
+      "text": "The promised at-most25 head-commit lookups are not enforced: run(gh api commits/head) executes before lookups > pushLookups is checked, so26..300 distinct recent pushes still all issue requests before being marked incomplete. Check remaining budget before calling Runner; preserve known push activity and incomplete-message coverage beyond budget. Add a counting Runner control with more than25 unique recent heads, plus duplicate-head reuse, asserting <=25 commit lookup calls and incomplete/exit20."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6.1-sol",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-10-24T05:39:14Z"
+}

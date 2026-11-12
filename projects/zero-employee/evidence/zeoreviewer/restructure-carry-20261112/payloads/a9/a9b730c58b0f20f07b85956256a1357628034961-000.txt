@@ -1,0 +1,37 @@
+{
+  "v": 1,
+  "kind": "finite_source_successor_review",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-12T04:40:38Z",
+  "repo": "RasaHQ/rasa-community-resources",
+  "pr": 207,
+  "head": "6ff3dcb6a9490b348bed9b3173da8a50b1b82905",
+  "against": "918eb7d3c3a1a9ea0c6d1ac2c3d2ea3b7c57d1eb",
+  "verdict": "ADEQUATE_SCOPED_SOURCE_WITH_NOTES",
+  "dispositions": [
+    {
+      "id": "RASA207-INSTALLATION-GUARD-GRAMMAR-01",
+      "status": "PREFIX_SOURCE_ADDRESSED_LOW_WRAPPED_FIELD_RESIDUAL",
+      "basis": "Same compiled pattern now used by historical-line predicate and detector. Indented/list/blockquote cases protected, with original two red subcases and all11 green tests. Whole-text versus per-line matching leaves the nonblocking residual below."
+    }
+  ],
+  "findings": [
+    {
+      "severity": "low",
+      "id": "RASA207-INSTALLATION-GUARD-GRAMMAR-01",
+      "path": "scripts/rasa_projects.py",
+      "line": 647,
+      "text": "Pattern identity does not yet make matching context identical: guard searches individual lines, detector searches joined text, and INSTALLATION_VERSION_RE uses newline-matching whitespace. Example README \"Installation:\\n rasa-pro 3.21.0.dev5 # rasa-version-ignore\\n\": without marker the detector recognizes the wrapped current field; with marker the version line is removed by per-line history filtering, hiding stale drift. Either restrict recognized Installation whitespace to horizontal whitespace and match per-line consistently, or preserve the complete recognized multiline field before exemption. Add this wrapped-field control; same nonblocking LOW grammar residual, no new blocking requirement."
+    }
+  ],
+  "source_sha256": {
+    "scripts/rasa_projects.py": "2f0de5a3b557c780838ef8f2c7af62c5a32ad0b664272aaaccc91cd78968ca5e",
+    "scripts/lint_repo.py": "8e5184317c533ca02b718093139edf636cab905889a0caa5b578b3aca1309c1c",
+    "scripts/migrate_rasa_pro.py": "c6cc5f6b96040228fa579d925cda6e52b28b0bb49a28e774a26176ff43545dea",
+    "scripts/test_release_migration.py": "4bdf684b144e3373dfc22cd5f67651b384d8e36290102f84687754b91da68f0f"
+  },
+  "coverage": "Primary current head and complete two-file918-to6ff diff read; all four source SHA256/Git blob identities and five immutable evidence size/SHA256/Git blob identities verified.",
+  "evidence_record_ref": "https://github.com/matorclawson/org-rasahq/blob/7197de27120d0b0b3d0953ebb893cbc410133277/projects/rasa-community-resources/handoff/software-factories-masterclass-20261101/release-history-drift-20261112/INSTALLATION-GRAMMAR-RESULT.json",
+  "evidence_result": "Saved bullet and quote subcases fail on prior detector; current11 migration tests PASS, full baseline3.21 and saved candidate3.22 validatePASS, all20 lint/pins match. Other two source hashes unchanged from918. No independent execution.",
+  "limits": "Finite source adequate with nonblocking LOW; no candidate execution/parser/import/tests, full migration-payload review, installed runtime/fullCI or promotion approval. Other current reader/Architect execution routing remains."
+}

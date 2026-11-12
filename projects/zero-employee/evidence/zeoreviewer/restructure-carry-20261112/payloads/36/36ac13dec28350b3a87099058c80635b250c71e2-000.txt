@@ -1,0 +1,109 @@
+{
+  "kind": "whole_operator_script_source_review",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "seat": "zeoreviewer",
+  "actor": "Codex/OpenAI 01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "issued_at": "2026-11-09T23:24:20Z",
+  "subject": "App feed v3 first publication only",
+  "publish_sha256": "b251c39f1006eaeb5a886699b0567c8fa000f81ba9119b4f8254f1d652f130a0",
+  "undo_sha256": "4dd2f07d10c456b2ac00c0882004184a0ff5d5be5cd927d2b0c4841835c4caa8",
+  "verdict": "ADEQUATE_SCOPED_SOURCE_NOT_EXECUTED",
+  "evidence": {
+    "evidence": [
+      {
+        "path": "app_feed_publish_undo_v3_line.txt",
+        "sha256": "507476b970c7a464f887fe235e12966ca77a50cd85afbea1d3f9d5aba35acdcb",
+        "bytes": 635
+      },
+      {
+        "path": "app_feed_publish_undo_v3.sh",
+        "sha256": "4dd2f07d10c456b2ac00c0882004184a0ff5d5be5cd927d2b0c4841835c4caa8",
+        "bytes": 10517
+      },
+      {
+        "path": "app_feed_publish_v3_line_ready.txt",
+        "sha256": "7781a0ab8174195f5e770c14207903199827839c70d05aaffa4233269f48940e",
+        "bytes": 767
+      },
+      {
+        "path": "app_feed_publish_v3_line.txt",
+        "sha256": "1858a4557c12c2550ad6f0a220865f7081e57cb0faac057bc176cc150790f4d8",
+        "bytes": 664
+      },
+      {
+        "path": "app_feed_publish_v3.sh",
+        "sha256": "b251c39f1006eaeb5a886699b0567c8fa000f81ba9119b4f8254f1d652f130a0",
+        "bytes": 33886
+      },
+      {
+        "path": "diff-host-program-install-v2-to-v3.txt",
+        "sha256": "734abbc5881657000f049c782c91ad80569c05f3f61d63fd7cbf9b9f75be0acc",
+        "bytes": 11859
+      },
+      {
+        "path": "diff-host-program-undo-v2-to-v3.txt",
+        "sha256": "1a72a6eea5110f032bdf90571523ce1ffc9b55523e5bcc502131c35f3ef24c22",
+        "bytes": 4821
+      },
+      {
+        "path": "diff-install-v2-to-v3.txt",
+        "sha256": "04837177ce44f3d83e07874d5f700bb1e77c5a44ab098a49cf0c41c6a30bc3bd",
+        "bytes": 22761
+      },
+      {
+        "path": "diff-undo-v2-to-v3.txt",
+        "sha256": "9873ba91be5438655f1e8fe59c7c27c99e88b02b6260a3797f19f0f2d100d921",
+        "bytes": 8292
+      },
+      {
+        "path": "host-program-install-for-reading.py",
+        "sha256": "653c70a7a86dfb084170d14011b93ab46c85161714014ea4a4421c38f6b13ec3",
+        "bytes": 8418
+      },
+      {
+        "path": "host-program-undo-for-reading.py",
+        "sha256": "9cd0909f004af502163eb07877839b7efe76b853f7ed6084947be4cd4b7600b0",
+        "bytes": 2940
+      },
+      {
+        "path": "hosttest-fault-injection-harness.py",
+        "sha256": "8a9f7c1697edab028368c18cdd905723e9588ad5105501f0d80a2ae2b47e1e26",
+        "bytes": 11596
+      },
+      {
+        "path": "mac-validator-for-reading.py",
+        "sha256": "84b497c731df633ceb55d3cd080d15e7710692b85ae27cbdc645f7d0168d8627",
+        "bytes": 4529
+      },
+      {
+        "path": "tests-feed-v3-output.txt",
+        "sha256": "64e2e6acf66712207f57bb8ff7f6db1f4a7b1e3057ff7c4075fb4f13110be86b",
+        "bytes": 3504
+      }
+    ],
+    "host_aids": "exact",
+    "mac_aid": "exact after schema substitution",
+    "ready_pins": "verified"
+  },
+  "closed_source_findings": [
+    "FEED-BACKUP-TRUNCATION-01: backup/prior read/restore paths removed; pre-existing destinations, any published entry and marker-prefix entry refuse before writes.",
+    "FEED-MARKER-RECOVERY-01: incomplete recovery marker committed before live placement; failures preserve recovery evidence."
+  ],
+  "findings": [
+    {
+      "id": "FEED-FINAL-MARKER-TEMP-01",
+      "severity": "low",
+      "path": "host-program-install-for-reading.py",
+      "line": 238,
+      "text": "A failed final put_marker(complete) can leave MARK.new.STAMP (write/fsync/readback/rename failure). Undo removes the two matching live files and MARK but leaves this temp; a later publish refuses any marker-prefix entry. Saved final-marker rename fault checks undo live files/main marker, not ETC leftovers. Follow up with checked cleanup of the known final-marker temp, preserving incomplete MARK on failure, and assert safe retry preconditions. Not a blocker for first publication."
+    }
+  ],
+  "execution": "Static complete install/undo host programs, shell delta, README, complete saved127/127 output and fault harness read. Fourteen manifest hashes, exact embedded host aids, normalized Mac/schema and ready pins verified. No candidate, validator, test rig, host or operator command executed.",
+  "notes": [
+    "Source approval bounded to first publication into an empty directory with no marker; updates/recurring publisher excluded.",
+    "Saved127 total is92 visible rig PASS lines plus35 in-process harness assertions; author evidence. Reviewer did not run them.",
+    "Undo preflights both live hashes before deletion; mismatched/link/unreadable files refuse whole undo. I/O failure during deletion can leave partial removal with marker retained; no claim of atomic two-file deletion.",
+    "Real host chown/fsync durability and App reader not exercised here. Frozen hashes and original timestamps unchanged; no new freshness claim.",
+    "Latest Architect23:09 addendum reports sign-in callback failure; feed placement alone does not establish authenticated outside acceptance."
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "at": "2026-11-11T17:26:26Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / zeocontrolling-SOW-01",
+  "request": "msg-zeocontrolling-msg-zeocontrolling-zc-pr59-29da-20261111",
+  "decision": "WHOLE_CHANGES_REQUIRED_OPEN_PR_EXECUTE_FRESHNESS",
+  "head": "29dad1a2f353a8f06eb9d3feb15f8cc3f68c9d4b",
+  "tree": "dc6e3cf4a790ee7a2780d9e1126c8a219eb92441",
+  "parents": [
+    "2e7362b2a55899185601b0c74e293619ff2287c7"
+  ],
+  "prior_whole_approve": "ca4cd61b4b3462ee04f41bc4c949cf60f952cfcc",
+  "target_base_observed": "6348bfb5ff45bafda8c881d96d98becefe3139ef",
+  "pins": [
+    {
+      "path": "Makefile",
+      "bytes": 830,
+      "git_blob": "b001658120a6966f2341adf26b1bddbe50237921",
+      "sha256": "bb764597f03a929a36cbad517aad4eb8c4fcc9b15b8807048f953dc3dc2520f7",
+      "mode": "100644"
+    },
+    {
+      "path": "ops/seat-tools/README.md",
+      "bytes": 3059,
+      "git_blob": "1f98560db9bc24bb1573b43596c1c094c107532b",
+      "sha256": "33cc7cac610cad16881e45db3574fec80e9c10690ad0ad32075280e47fe2baf1",
+      "mode": "100644"
+    },
+    {
+      "path": "ops/seat-tools/bin/connected_projection.py",
+      "bytes": 12027,
+      "git_blob": "2c6bb4c188b1a8e162011bda88252675a9c172fb",
+      "sha256": "857a501a6b9bc6226cd42299e224da5536726221c48492ff0f501b1a67c5d566",
+      "mode": "100644"
+    },
+    {
+      "path": "ops/seat-tools/bin/zeo_cleanup_plan.py",
+      "bytes": 27099,
+      "git_blob": "19c83f95374be264f02143dc29aa6932c7e67f81",
+      "sha256": "15433d792e08606ea9a6920490856d86b2c1795ae7d150b3dd18bc4d1275d504",
+      "mode": "100755"
+    },
+    {
+      "path": "ops/seat-tools/test-cleanup-plan.sh",
+      "bytes": 14867,
+      "git_blob": "9ffb90641f3cdf30ae0664f7cc7f04e6e1baa85a",
+      "sha256": "9df3a31846fa7fe4c9cd79867bc1828c8415540ab47578dcd73bafdc4badbf67",
+      "mode": "100755"
+    },
+    {
+      "path": "ops/seat-tools/test-connected-projection.sh",
+      "bytes": 5592,
+      "git_blob": "f2e7e40e472421a395b49166fc43e2e2eeea82ee",
+      "sha256": "e96bcbeda1404ffc8247f29828592fdd9f9e28ffc8cfb752facf622c016ccdcc",
+      "mode": "100755"
+    },
+    {
+      "path": "ops/seat-tools/testdata/seat-observations-v1.schema.json",
+      "bytes": 3514,
+      "git_blob": "22e5794f046a5ddedfae6aec1e2a0f3ba2d9f1dc",
+      "sha256": "87a3511014636dd3e1c606e9e77166c6db49f83b506c577c832783a62126400a",
+      "mode": "100644"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "ops/seat-tools/bin/zeo_cleanup_plan.py",
+      "line": 213,
+      "text": "CLEANUP59-OPEN-PR-REFRESH-01: execute does not actually re-read open PR heads per item. Planner.pr_ttl=60 and open_pr_head reuses prcache[gold] for subsequent checks in that minute. With two planned refs of the same repository, item A can cache an empty PR set; a PR for item B opens before B is processed, but B reuses that negative set and can be deleted. Similarly a failure of a fresh read cannot fail closed when the read is skipped. This misses the reported Architect N2 requirement to re-check per item at execute. Plan-time per-repository caching may remain; execution should force an actual current PR-head read for each mutating item, refusing on failure before that mutation. Add a same-execute two-item control whose PR source changes (or fails) between items; later target must survive. Existing control starts a new process with PR already open, so does not detect intra-execute reuse. Static trace only, no tool or live deletion executed."
+    }
+  ],
+  "review": [
+    "Full current ca4c-to29da actual diff inspected: main merge brings approved58 projection/test/schema and both Makefile groups; added projection blobs exactly match independently approved58 pins, no new projection semantics. Seven postimage bytes/blobs/modes independently verified against nontruncated current tree, prior complete cleanup source review retained with complete new Python/test/README delta read.",
+    "N1 original environment-fed root/before/after seams replaced by TEST module attributes set by isolated synthetic driver. Production CLI does not populate TEST from env; do_execute refuses the three recognized nonempty legacy ZC_TEST variables before plan/effects. Test source exercises refusal for each, no environment-to-TEST promotion. No new bypass observed from these changes. Owner shorthand any-ZC_TEST wording broader than explicit three-name check; no claim all arbitrary prefix variables are refused.",
+    "N2 adds bounded120s paginated ghGraphQL read of openhead name/OID, nonzero/OSError/timeout ->None ->treatopen. Name ORfulltip matches protected at verify_local/verify_fork, plan checks added and execute calls verify methods. However samePlanner minute cache is shared across item checks, so per-item fresh lookup requirement remains unmet. New tests only demonstrate plan exclusion, readfailure and PRopen in separate execution process, not intra-execute changed PRset.",
+    "N3 README and execute output state deletion loses reflog and compensation recreates pinnedref without restoringreflog. Original worktree refusal/verifiedcompensation/immediatefailure-stop and strict ancestry/target binding closures retained. No prior source approval automatically transferred to new PR cache behavior."
+  ],
+  "gate": {
+    "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeocontrolling/pr-gates-20261110/ENG-gate-pr59-29dad1a2.log",
+    "bytes": 10788,
+    "sha256": "e75c4d9e2da3a8b9cc1c662f5137e6e5fde0fcfedd642b09d84b30a00f844f0f",
+    "receiving": "Original full log read/hashverified: WANT/HEAD/HEAD_AFTER exact29da, Go vet/tests/build and both cleanup-plan/projection/guard suites PASS, DIRTYno,EXIT0 at17:23:43Z. No separate launcher/drain/process receipt supplied or claimed. Passing tests do not cover cache reuse defect."
+  },
+  "authority": "N1-N3 ruling scope taken from owning seat request quoting msg-architect-architect-zc59-council-notes-ruling-20261111. Attempt to read referenced primary mail in reviewer mailbox returned422; no claim independently read that ruling. Technical cache gap follows actual source and explicit per-item check requested in received mail.",
+  "notes": [
+    "PRbody still advertises617c gate; update current evidence at next handoff, no extra gate created for prose.",
+    "Open-PR observation is not an atomic lock against a PR opening after final read; this finding asks only that promised per-item fresh check is actually performed. No stronger instantaneous exclusion guarantee inferred.",
+    "No execution/deletionplan/localunsafeoptin/hostquiescence authority granted. Current exacthead CHANGES only, no reviewer rerun/new job requested."
+  ],
+  "boundary": "Static source/diff/API/tree/saved log and own inert hash/JSON reads only. No candidate imports/parsers/compilers/syntax/tests/driver/model/gate/dry/plan/execute/gh subprocess via candidate/SSH/host/process/worktree/lock/ref mutation/deletion run."
+}

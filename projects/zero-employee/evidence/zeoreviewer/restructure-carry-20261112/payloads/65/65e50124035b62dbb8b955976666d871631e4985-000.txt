@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "zeroemployeeorg/zeocore",
+  "repo_id": 1337139177,
+  "pr": 213,
+  "head": "ff69eebbdf8b0f4f9e88cf3b28ee6e5843a586d5",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "src/zeo_core/integrations/pandoc/newsletter.py",
+      "line": 350,
+      "text": "CORE213-OFFSET-MINUTE-RANGE-01: numeric offset minutes are matched as any two digits. datetime.fromisoformat is not strict RFC3339 validation: supported CPython3.12 parses tzminute numerically and normalizes +00:60 to +01:00, so invalid input can be accepted and changed to a UTC instant instead of metadata_invalid. Restrict offset hours to00..23 and minutes to00..59 before parsing; add positive/negative malformed-minute refusal-before-engine controls (+00:60,+01:99,-00:60). This conclusion is static source reasoning, not a reviewer candidate run."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-09T22:37:03Z"
+}

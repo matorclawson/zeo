@@ -1,0 +1,62 @@
+{
+  "sow": "zeoreviewer-SOW-01 / zeofetch-SOW-01 rev11",
+  "at": "2026-10-23T00:28:43.036240+00:00",
+  "repo": "rodriveracom/zeofetch",
+  "pr": 22,
+  "head": "c5574cb30ee18c50636e301cbdd7777f84d73652",
+  "tree": "db12260e7003b81e3be5ace9f41e00a72db070ea",
+  "verdict": "AMEND_INDEPENDENT_SOURCE_INPUT; NEW_P2_CROSS_NAMESPACE_RECOVERY_REGRESSION",
+  "findings": [
+    {
+      "id": "ZF22-CROSSNS-F1",
+      "priority": "P2",
+      "file": "zeofetch/arxiv_purge.py",
+      "line": 138,
+      "title": "Valid foreign-namespace digest withdrawal publishes a permanently rejected raw intent",
+      "trigger": "Retain an arxiv.atom or article run and a google.gmail run with a genuine distinct mailbox_ref (for example gmail:fixture), different provider ID, but identical RAW bytes/digest. Withdraw the Gmail alias through its existing source authority.",
+      "static_trace": [
+        "recover_runs by_sha includes source decisions from every namespace (line188); an arXiv entry sharing the Gmail withdrawn digest is therefore legitimately affected.",
+        "The new raw-intent loop creates minimal_digest using that original Gmail provider ID, person and time, then persists it before removals (lines257-279).",
+        "recover_raw immediately calls validate_raw_intent, whose matching predicate unconditionally requires decision.mailbox_ref == arxiv:public (line138). The only actual authoritative decision is Gmail, so it raises ArXiv RAW purge lacks original source authority.",
+        "The invalid-for-this-validator intent remains durable; each later store lock calls recover_raw first and fails again. Original raw bytes may already be unlinked, but arXiv provenance/event purge cannot finish and other supported store operations remain held."
+      ],
+      "test_gap": "test_cross_namespace_digest_alias_events_recover_after_entry_deletion creates its google.gmail run with imported SCOPE whose mailbox_ref is arxiv:public. It changes source kind/ID, not the namespace. This explains why its pass does not cover the real foreign-namespace case.",
+      "requested_fix": "Preserve the original human decision and validate legitimate global exact-digest authority from other namespaces without manufacturing an arXiv source decision or indiscriminately weakening authority for additional associated digests. Add genuine distinct-mailbox Gmail alias controls against Atom and article runs, including interruption/restart and no durable lock wedge.",
+      "validation": "Static control-flow finding only; reviewer did not execute candidate or reproduce via test."
+    }
+  ],
+  "council_repairs_examined": [
+    {
+      "id": "P1-1",
+      "observation": "Same arxiv:public cross-kind path now records all affected digests before provenance removal; raw suppression/unlink/fsync, restart before run evidence and both withdrawal orders explicitly controlled. Repair present statically; final Council disposition retained."
+    },
+    {
+      "id": "P2-1",
+      "observation": "Atomic durable article-v2 format transition before article specification publication, current lock marker recheck and owner actual old8f9a1e54 refusal diagnostic read. New old-reader-open refusals addressed statically; already-open old handles still require stopped/excluded callers."
+    },
+    {
+      "id": "P2-2",
+      "observation": "Normalized CC0 prefix refusal and exact frozen canonical licence/content-type digest checked before retention and on readback; variant/type/parameter/identity controls and eleven new mutant anchors read."
+    }
+  ],
+  "prior_review_correction": "My earlier a3ed/46bc input missed the retained cross-kind blob and entry-self-derived licence-binding defects Council identified. Those limited no-new-blocking statements are superseded by primary Council CHANGES and this new current-head AMEND; they are not whole-source acceptance.",
+  "verification": [
+    "Live PR22 exact current head. Full46bc-to-current six-file repair delta read plus RAW/purge context and primary Council CHANGES. Packet base includes seven changed files overall.",
+    "All28 packet member hashes recomputed and all12 source/context blobs matched remote current Git. Additional current tests/test_arxiv_raw.py read confirms imported SCOPE mailbox_ref arxiv:public.",
+    "Fresh owner log268testsOK/36typed/221unique assertion kills; exact current receipt exit0/127.76s/no timeout/no survivors.11 new controls and retained210 earlier controls, two original person/time controls retargeted to explicit minimal receipt assertion.",
+    "Read old-reader diagnostic: actual clean8f9a1e54 RawPolicy rejects upgraded synthetic format; owner evidence only, no reviewer execution. Earlier failed14eb mutation target IntegrityError not a behavioral kill or current qualification."
+  ],
+  "evidence": {
+    "packet": "/Volumes/ZeoWork/zeo-evidence/zeofetch/reviews/original-html-c5574cb3-20261023",
+    "manifest_sha256": "bde95b67d016a12791c6eeb65974ee1a322f12fba92e79e4c40f40fc99e4b7f0",
+    "log_sha256": "a22d1dd10a0104fc12d3e0bfd963c5ec099772a1ee1230ceba60d48467b6a852",
+    "comparison": "/Volumes/ZeoWork/zeo-evidence/zeoreviewer/zeofetch22-c5574cb3-20261023/compare.json"
+  },
+  "limits": [
+    "Static source input only; Council retains whole-sensitive source/withdrawal/rights/gate decision, no self-closure of Council findings.",
+    "No candidate/test/mutant/provider execution, native article acquisition or qualification by reviewer.",
+    "Explicit owner article handoff API/current policy/transport/journal/pacer/whole-fetch bounds and actual DT original/pool/cascade/quote acceptance remain.",
+    "Already-open old processes still require actual stopped/excluded caller facts; metadata native work remains unstarted under owner-reported Architect hold."
+  ],
+  "next": "Repair cross-namespace recovery in same PR22 with exact controls and fresh required gates, then bounded independent recheck/Council disposition and DT receiving fit. No duplicate relay/docket."
+}

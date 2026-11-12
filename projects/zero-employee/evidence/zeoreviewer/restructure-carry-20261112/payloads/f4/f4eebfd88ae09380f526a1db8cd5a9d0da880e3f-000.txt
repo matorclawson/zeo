@@ -1,0 +1,46 @@
+{
+  "kind": "operator_pack_source_review",
+  "sow": "zeoreviewer-SOW-01 rev17 / active App fallback",
+  "verdict": "CHANGES",
+  "findings": [
+    {
+      "id": "B2-PARTIAL-PLACEMENT-01",
+      "severity": "medium",
+      "path": "/Volumes/ZeoWorkCS/zeoconnect-ops/for-council/app-host-tls-site-v1-20261109/app_host_tls_site_v1.sh",
+      "line": 313,
+      "text": "S_SITE/S_HOOK (also cert/key/header flags) are set only after install succeeds. A destination may be created/truncated before install exits nonzero; rollback sees flag0, leaves partial site/hook outside TLS directory and can still report rolled-back. Track intent/ownership before touching the known-absent destination or stage and atomically commit; reconcile/remove partial destinations and test applied-then-error."
+    },
+    {
+      "id": "B2-RECOVERY-MARKER-01",
+      "severity": "medium",
+      "path": "/Volumes/ZeoWorkCS/zeoconnect-ops/for-council/app-host-tls-site-v1-20261109/app_host_tls_site_v1.sh",
+      "line": 348,
+      "text": "Marker write and chmod statuses are unchecked before READ-DONE/OK. Missing/partial marker can leave active changed configuration without a usable reviewed undo path (undo refuses absent/unparseable marker). Atomically write and read back complete marker/mode, with rollback or truthful incomplete outcome on marker creation/write/chmod failure. Add exact faults."
+    }
+  ],
+  "pins": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoconnect-ops/for-council/app-host-tls-site-v1-20261109/app_host_tls_site_v1.sh",
+      "bytes": 26430,
+      "sha256": "5e2ed3cca0ae5ad1d37d0b01203f48658f3540833383fdd08d1eba6143fe0c98"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoconnect-ops/for-council/app-host-tls-site-v1-20261109/app_host_tls_site_undo_v1.sh",
+      "bytes": 13123,
+      "sha256": "144a829405077cf77d65a58d0023c521a0d113dfe275d79065c995796524e2e1"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoconnect-ops/for-council/app-host-tls-site-v1-20261109/README-for-council.txt",
+      "bytes": 9656,
+      "sha256": "b05ade3b5dd03f4aba9fdd78752340068f9d03d5db2183e7656617ae444e4cdf"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoconnect-ops/for-council/app-host-tls-site-v1-20261109/tests-b2-output.txt",
+      "bytes": 2324,
+      "sha256": "ffb63eab2d49348080a734046a512885c9db48047cf2a0aef87209ee9ab794ac"
+    }
+  ],
+  "scope": "Complete install and undo source read; layout/certificate checks, candidate/swap/rollback and two-line undo inspected. AUTHORED NOT RUN; reviewer executes no commands from pack.",
+  "qualification": "Saved rig output reports71PASS0FAIL, inspected/hash-preserved. Real Caddy validate/systemd/OpenSSL host compatibility and served certificate remain host readback, not rig proof. No operator/host/certificate/private-key action by reviewer.",
+  "issued_at": "2026-11-09T20:32:25Z"
+}

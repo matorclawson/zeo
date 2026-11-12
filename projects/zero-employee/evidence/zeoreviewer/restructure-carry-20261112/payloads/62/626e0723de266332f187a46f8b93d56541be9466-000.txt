@@ -1,0 +1,503 @@
+#!/usr/bin/env python3
+"""Read-only skill observations and generated register. sow: zeoreviewer-SOW-01.
+
+Scan only explicit roots; never execute skills, load configuration or follow links.
+Example: python3 tools/skills_register.py --root codex=/path/to/skills
+  --output-dir /path/outside/scanned/roots --seat-label reviewer
+Combine host observations with repeated --input skills-observation.json.
+
+Optional --catalog is reviewed JSON {"copies": {COPY_ID: {"skill_id": ...,
+"purpose": ..., "owner": ..., "canonical_home": ..., "source_revision": ...}}}.
+Identity and canonical homes are never inferred from filenames or equal hashes.
+Optional --loads is owner-supplied JSON {"observations": [{"seat", "host", "path",
+"kind": "discovery_path"|"observed_load", "precedence", "sha256", "evidence_ref",
+"observed_from", "observed_until"}]}. Discovery is potential exposure, not use.
+Missing load observations never mean unused. These inputs are data, not code.
+"""
+
+import argparse
+import csv
+from contextlib import ExitStack
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import socket
+import stat
+
+SCHEMA = "zeo.skills-observation/v1"
+MAX_BYTES = 1024 * 1024
+COLUMNS = ("copy_id", "skill_id", "name", "purpose", "owner", "canonical_home",
+           "version", "doctrine_rev", "declared_source_revision", "source_revision",
+           "generated_from", "distribution_revision", "rollback_ref", "host", "uid", "root",
+           "path", "kind", "link_target", "sha256", "mtime_utc", "content_copies",
+           "identity_copies_match", "potential_seats", "observed_load_seats",
+           "load_evidence_refs", "load_windows", "policy_review_topics", "review_priority",
+           "observation_start", "observation_end")
+
+LOCAL_UUID = re.compile(r"(?i)(?<![0-9a-f])[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}(?![0-9a-f])")
+
+
+class PathMasker:
+    """Observation-local opaque labels, never hashes of private identifiers.
+
+    The lookup exists only in memory. Public copy identity is derived AFTER
+    masking; neither the lookup nor legacy unmasked-path copy IDs are emitted.
+    Labels are reproducible for fixed ordered inputs, not cross-run identities.
+    """
+    def __init__(self):
+        self.labels = {}
+        self.ids = {}
+
+    def text(self, value):
+        def label(match):
+            key = match.group().lower()
+            if key not in self.labels:
+                self.labels[key] = "local-id-" + str(len(self.labels) + 1)
+            return self.labels[key]
+        return LOCAL_UUID.sub(label, value)
+
+    def data(self, value):
+        if isinstance(value, str):
+            return self.ids.get(value, self.text(value))
+        if isinstance(value, dict):
+            return {self.data(k): self.data(v) for k, v in value.items()}
+        if isinstance(value, list):
+            return [self.data(v) for v in value]
+        return value
+
+    def observation(self, value):
+        rows = []
+        for original in value.get("copies", []):
+            row = self.data(original)
+            identity = copy_identity(row["host"], row["uid"], row["path"])
+            self.ids[original["copy_id"]] = identity
+            row["copy_id"] = identity
+            rows.append(row)
+        result = self.data(dict(value, copies=rows))
+        return result
+
+
+def copy_identity(host, uid, masked_path):
+    locator = json.dumps([host, uid, masked_path], separators=(",", ":"))
+    return "copy_" + hashlib.sha256(locator.encode()).hexdigest()
+
+
+def utc():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def clean(value):
+    text = str(value).replace("|", "\\|")
+    # Metadata is reviewed input; still refuse obvious secret assignments.
+    if re.search(r"(?i)(?:password|api[_-]?key|secret|bearer|token)\s*[:=]\s*\S+", text):
+        return "UNRESOLVED"
+    if re.search(r"(?i)(?<![A-Za-z0-9])(?:ghp_[A-Za-z0-9_]+|sk-[A-Za-z0-9_-]+)|\bBEGIN\b", text):
+        return "UNRESOLVED"
+    return " ".join(text.split())[:512]
+
+
+def pairs(items):
+    out = {}
+    for key, value in items:
+        if key in out:
+            raise ValueError("duplicate JSON key")
+        out[key] = value
+    return out
+
+
+def read_json(path):
+    with open(path, "rb") as handle:
+        data = handle.read(32 * MAX_BYTES + 1)
+    if len(data) > 32 * MAX_BYTES:
+        raise ValueError("observation input exceeds 32 MiB")
+    return json.loads(data, object_pairs_hook=pairs)
+
+
+def declared(raw):
+    """Read only finite frontmatter tokens. Never emit body or description text."""
+    text = raw.decode("utf-8", errors="replace").replace("\r\n", "\n")
+    header = text.split("\n---", 1)[0] if text.startswith("---\n") else ""
+    out = {}
+    for key in ("name", "version", "doctrine_rev", "source_revision"):
+        found = re.findall(r"^" + key + r":\s*['\"]?([A-Za-z0-9_.:/@+-]{1,100})['\"]?\s*$",
+                           header, re.M)
+        out[key] = (found[0] if len(found) == 1 and clean(found[0]) != "UNRESOLVED"
+                    else "UNDECLARED")
+    out["declared_source_revision"] = out.pop("source_revision")
+    topics = [topic for topic in ("push", "gate", "approval", "credential", "escalation")
+              if re.search(r"\b" + topic + r"\w*\b", text, re.I)]
+    out["policy_review_topics"] = ",".join(topics)
+    return out
+
+
+def scan_root(label, path, host, uid, start, max_entries=200000, masker=None):
+    masker = masker or PathMasker()
+    root = os.path.abspath(path)
+    coverage = {"host": host, "uid": uid, "root": label, "path": root,
+                "status": "INSPECTED", "excluded_directories": [".git"],
+                "gaps": [], "unfollowed_links": [], "entries": 0}
+    rows = []
+
+    def gap(relative, reason):
+        coverage["status"] = "INSPECTED_WITH_GAPS"
+        coverage["gaps"].append({"path": relative, "reason": reason})
+
+    def walk(fd, relative, depth):
+        if depth > 128:
+            gap(relative, "depth_limit")
+            return
+        try:
+            with os.scandir(fd) as listing:
+                entries = []
+                for entry in listing:
+                    entries.append(entry)
+                    if len(entries) > max_entries - coverage["entries"]:
+                        gap(relative, "entry_limit")
+                        return
+            entries.sort(key=lambda entry: entry.name)
+        except OSError as error:
+            gap(relative, "directory_errno_" + str(error.errno))
+            return
+        for entry in entries:
+            coverage["entries"] += 1
+            name = str(Path(relative) / entry.name)
+            if coverage["entries"] > max_entries:
+                gap(relative, "entry_limit")
+                return
+            try:
+                info = os.stat(entry.name, dir_fd=fd, follow_symlinks=False)
+                if stat.S_ISLNK(info.st_mode):
+                    target = os.readlink(entry.name, dir_fd=fd)
+                    if entry.name != "SKILL.md":
+                        coverage["unfollowed_links"].append({"path": name, "target": target})
+                        gap(name, "link_not_followed")
+                        continue
+                elif stat.S_ISDIR(info.st_mode):
+                    if entry.name == ".git":
+                        continue
+                    child = os.open(entry.name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
+                                    dir_fd=fd)
+                    try:
+                        walk(child, name, depth + 1)
+                    finally:
+                        os.close(child)
+                    continue
+                if entry.name != "SKILL.md":
+                    continue
+                full = str(Path(root) / name)
+                public_path = masker.text(full)
+                row = {"copy_id": copy_identity(masker.text(host), uid, public_path),
+                       "host": host, "uid": uid, "root": label, "path": public_path,
+                       "observation_start": start, "kind": "regular", "link_target": "",
+                       "sha256": "", "mtime_utc": datetime.fromtimestamp(
+                           info.st_mtime, timezone.utc).isoformat()}
+                if stat.S_ISLNK(info.st_mode):
+                    row.update(kind="symlink", link_target=target)
+                    gap(name, "skill_link_content_not_inspected")
+                elif stat.S_ISREG(info.st_mode):
+                    source = os.open(entry.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK,
+                                     dir_fd=fd)
+                    try:
+                        before = os.fstat(source)
+                        if not stat.S_ISREG(before.st_mode) or before.st_size > MAX_BYTES:
+                            raise ValueError("nonregular_or_oversize_skill")
+                        raw = b""
+                        while len(raw) <= MAX_BYTES:
+                            block = os.read(source, min(65536, MAX_BYTES + 1 - len(raw)))
+                            if not block:
+                                break
+                            raw += block
+                        after = os.fstat(source)
+                        if len(raw) > MAX_BYTES or (before.st_ino, before.st_size, before.st_mtime_ns,
+                                before.st_ctime_ns) != (after.st_ino, after.st_size,
+                                                      after.st_mtime_ns, after.st_ctime_ns):
+                            raise ValueError("skill_changed_or_oversize")
+                        row.update(declared(raw), sha256=hashlib.sha256(raw).hexdigest())
+                    finally:
+                        os.close(source)
+                else:
+                    row["kind"] = "special"
+                    gap(name, "special_skill_not_read")
+                rows.append(row)
+            except (OSError, ValueError) as error:
+                gap(name, "errno_" + str(error.errno) if isinstance(error, OSError) else str(error))
+    try:
+        # Refuse symlink ancestors too; never silently inspect an alias as its target.
+        aliases = [p for p in [Path(root), *Path(root).parents] if p.is_symlink()]
+        if aliases:
+            coverage["unfollowed_links"].extend(
+                {"path": str(p), "target": os.readlink(p)} for p in aliases)
+            raise ValueError("root_or_ancestor_is_symlink")
+        fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            walk(fd, "", 0)
+        finally:
+            os.close(fd)
+    except (OSError, ValueError) as error:
+        coverage["status"] = "NOT_INSPECTED"
+        coverage["gaps"].append({"path": root, "reason": "errno_" + str(error.errno)
+                                if isinstance(error, OSError) else str(error)})
+    end = utc()
+    coverage["observation_start"], coverage["observation_end"] = start, end
+    for row in rows:
+        row["observation_end"] = end
+    return masker.data(rows), masker.data(coverage)
+
+
+def load_evidence(data):
+    if set(data) - {"observations"}:
+        raise ValueError("unknown load manifest field")
+    out = []
+    allowed = {"seat", "host", "path", "kind", "precedence", "sha256", "evidence_ref",
+               "observed_from", "observed_until"}
+    for item in data.get("observations", []):
+        if not isinstance(item, dict) or set(item) - allowed:
+            raise ValueError("unknown load observation field")
+        if item.get("kind") not in ("discovery_path", "observed_load"):
+            raise ValueError("unknown load observation kind")
+        if not all(isinstance(item.get(k), str) and item[k] for k in
+                   ("seat", "host", "path", "evidence_ref", "observed_from", "observed_until")):
+            raise ValueError("load observation needs attribution, path and window")
+        if not Path(item["path"]).is_absolute():
+            raise ValueError("load observation path must be absolute")
+        if item["kind"] == "observed_load" and not re.fullmatch("[0-9a-f]{64}", item.get("sha256", "")):
+            raise ValueError("loaded copy needs an exact hash")
+        if item["kind"] == "discovery_path" and (type(item.get("precedence")) is not int
+                                                 or item["precedence"] < 0):
+            raise ValueError("discovery path needs explicit precedence")
+        for key in ("observed_from", "observed_until"):
+            if datetime.fromisoformat(item[key].replace("Z", "+00:00")).tzinfo is None:
+                raise ValueError("load observation needs timezone")
+        if datetime.fromisoformat(item["observed_from"].replace("Z", "+00:00")) > datetime.fromisoformat(
+                item["observed_until"].replace("Z", "+00:00")):
+            raise ValueError("load observation window is reversed")
+        out.append({k: clean(v) if isinstance(v, str) else v for k, v in item.items()})
+    return {"observations": out}
+
+
+def enrich(rows, catalog, loads):
+    copies = catalog.get("copies", {})
+    if not isinstance(copies, dict):
+        raise ValueError("catalog copies must be an object")
+    for row in rows:
+        mapping = copies.get(row["copy_id"], {})
+        if not isinstance(mapping, dict):
+            raise ValueError("copy catalog entry must be an object")
+        for key in ("skill_id", "purpose", "owner", "canonical_home", "source_revision",
+                    "generated_from", "distribution_revision", "rollback_ref"):
+            value = mapping.get(key, "UNRESOLVED")
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError("catalog metadata must be nonempty reviewed strings")
+            row[key] = clean(value)
+        row.setdefault("name", "UNDECLARED")
+        row.setdefault("version", "UNDECLARED")
+        row.setdefault("doctrine_rev", "UNDECLARED")
+        row.setdefault("policy_review_topics", "")
+        row.setdefault("declared_source_revision", "UNDECLARED")
+        row["review_priority"] = (1 if row["name"] in ("zeo-mailbox", "zeo-messenger")
+                                  else 3 if row["policy_review_topics"] else 4)
+        potential, observed, evidence, windows = set(), set(), set(), set()
+        for item in loads.get("observations", []):
+            if item.get("host") != row["host"] or not item.get("evidence_ref"):
+                continue
+            if not item.get("observed_from") or not item.get("observed_until"):
+                continue
+            if item.get("kind") == "discovery_path" and item.get("precedence") is not None:
+                if Path(row["path"]).is_relative_to(item["path"]):
+                    potential.add(clean(item["seat"]))
+                    evidence.add(item["evidence_ref"])
+                    windows.add(item["observed_from"] + ".." + item["observed_until"])
+            elif (item.get("kind") == "observed_load" and item.get("path") == row["path"]
+                  and row["sha256"] and item.get("sha256") == row["sha256"]):
+                observed.add(clean(item["seat"]))
+                evidence.add(item["evidence_ref"])
+                windows.add(item["observed_from"] + ".." + item["observed_until"])
+        row["potential_seats"] = ",".join(sorted(potential)) or "NOT_MEASURED"
+        row["observed_load_seats"] = ",".join(sorted(observed)) or "NOT_OBSERVED_NOT_UNUSED"
+        row["load_evidence_refs"] = ",".join(sorted(evidence))
+        row["load_windows"] = ",".join(sorted(windows))
+    hash_copies, identity_hashes, copy_hashes = {}, {}, {}
+    for row in rows:
+        hash_copies.setdefault(row["sha256"], set()).add(row["copy_id"])
+        identity_hashes.setdefault(row["skill_id"], set()).add(row["sha256"])
+        copy_hashes.setdefault(row["copy_id"], set()).add(row["sha256"])
+    for row in rows:
+        row["content_copies"] = len(hash_copies[row["sha256"]]) if row["sha256"] else 0
+        hashes = identity_hashes[row["skill_id"]]
+        row["identity_copies_match"] = ("UNRESOLVED" if row["skill_id"] == "UNRESOLVED"
+                                       else str(len(hashes) == 1 and "" not in hashes))
+        if len(copy_hashes[row["copy_id"]]) > 1:
+            row["identity_copies_match"] = "CONFLICTING_OBSERVATIONS"
+    return sorted(rows, key=lambda row: (row["host"], row["path"], row["copy_id"]))
+
+
+def changes(rows, previous):
+    def index(items):
+        result = {}
+        for row in items:
+            result.setdefault(row["copy_id"], set()).add(row["sha256"])
+        return result
+    current, before = index(rows), index(previous.get("copies", []))
+    changed = sorted(key for key in current.keys() & before.keys() if current[key] != before[key])
+    groups = {}
+    for row in rows:
+        if row["skill_id"] != "UNRESOLVED":
+            groups.setdefault(row["skill_id"], set()).add(row["sha256"])
+    affected = set()
+    for row in rows:
+        if row["copy_id"] in changed or len(groups.get(row["skill_id"], [])) > 1:
+            for key in ("potential_seats", "observed_load_seats"):
+                affected.update(seat for seat in row[key].split(",") if not seat.startswith("NOT_"))
+    return {"baseline_supplied": bool(previous), "new_copy_ids": sorted(current.keys() - before.keys()),
+            "changed_contents": [{"copy_id": key, "before": sorted(before[key]),
+                                   "after": sorted(current[key])} for key in changed],
+            "not_observed_this_run": sorted(before.keys() - current.keys()),
+            "missing_owner_copy_ids": sorted({r["copy_id"] for r in rows if r["owner"] == "UNRESOLVED"}),
+            "divergent_identity_observations": sorted(key for key, hashes in groups.items() if len(hashes) > 1),
+            "affected_seats_from_supplied_evidence": sorted(affected),
+            "limits": "Not observed is not deleted, retired or unused; conflicting windows require review."}
+
+
+def write_outputs(destination, observation):
+    # Also protect replayed legacy observations and direct renderer callers.
+    # Do this before reserving any output: no raw path or old path-derived ID
+    # may transiently land in JSON, TSV or Markdown and be masked afterwards.
+    observation = PathMasker().observation(observation)
+    observation["privacy"] = ("UUID-shaped local identifiers are opaque observation-local labels; "
+                              "copy IDs hash masked paths. Labels do not establish cross-run identity.")
+    # Hold the directory and reserve every output before writing any payload.
+    # No path-based truncate: a concurrent file/link creation must refuse.
+    destination.mkdir(mode=0o700, parents=True, exist_ok=True)
+    directory = os.open(destination, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    with ExitStack() as stack:
+        stack.callback(os.close, directory)
+        os.fchmod(directory, 0o700)
+        names = ("skills-observation.json", "SKILLS-REGISTER.tsv", "SKILLS-REGISTER.md")
+        for name in names:
+            try:
+                os.stat(name, dir_fd=directory, follow_symlinks=False)
+            except FileNotFoundError:
+                continue
+            raise ValueError("output files must not exist; use a new observation directory")
+        handles = {}
+        for name in names:
+            fd = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                         0o600, dir_fd=directory)
+            # fdopen owns the descriptor; close also on conversion failure.
+            try:
+                handle = os.fdopen(fd, "w", encoding="utf-8", newline="")
+            except BaseException:
+                os.close(fd)
+                raise
+            handles[name] = stack.enter_context(handle)
+        rows = observation["copies"]
+        handles["skills-observation.json"].write(
+            json.dumps(observation, indent=2, sort_keys=True) + "\n")
+        writer = csv.DictWriter(handles["SKILLS-REGISTER.tsv"], COLUMNS,
+                                delimiter="\t", extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows({key: clean(value) for key, value in row.items()} for row in rows)
+        md = ["# Skills register", "", "Status: PARTIAL — explicit observations only.", "",
+              "Logical identities, owners and canonical homes require reviewed catalog entries. "
+              "Equal names or hashes do not establish identity. File mtime is not a Git change date. "
+              "Discovery paths imply potential exposure only; no observation never means unused. "
+              "Local identifiers are opaque observation-local labels; copy IDs hash masked paths. "
+              "Labels do not establish cross-run identity.", "",
+              "## Coverage", "", "| Host / UID | Root | Status | Gaps |", "|---|---|---|---|"]
+        for root in observation["coverage"]:
+            md.append("| " + " | ".join(clean(v) for v in (
+                str(root["host"]) + " / " + str(root["uid"]), root["path"], root["status"],
+                len(root["gaps"]))) + " |")
+        md += ["", "## Observed copies", "", "The TSV and JSON retain hashes, links, window and load evidence.",
+               "", "| Skill ID | Name / purpose | Owner / canonical home | Version / doctrine Rev | Copies / match | Observed loads | Source |", "|---|---|---|---|---|---|---|"]
+        for row in rows:
+            md.append("| " + " | ".join(clean(v) for v in (
+                row["skill_id"], row["name"] + " / " + row["purpose"],
+                row["owner"] + " / " + row["canonical_home"],
+                row["version"] + " / " + row["doctrine_rev"],
+                str(row["content_copies"]) + " / " + row["identity_copies_match"],
+                row["observed_load_seats"], row["path"])) + " |")
+        handles["SKILLS-REGISTER.md"].write("\n".join(md) + "\n")
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", action="append", default=[], metavar="LABEL=PATH")
+    parser.add_argument("--input", action="append", default=[], help="previous host observation JSON")
+    parser.add_argument("--catalog")
+    parser.add_argument("--loads")
+    parser.add_argument("--previous", help="prior observation for drift; absence is not retirement")
+    parser.add_argument("--seat-label", default="UNDECLARED", help="attribution, not authenticated identity")
+    parser.add_argument("--output-dir", required=True)
+    args = parser.parse_args(argv)
+    if not args.root and not args.input:
+        parser.error("supply explicit --root or --input; no implicit home or remote discovery")
+    rows, coverage = [], []
+    roots = []
+    for item in args.root:
+        if "=" not in item:
+            parser.error("root must be LABEL=absolute_path")
+        label, path = item.split("=", 1)
+        if not label or not Path(path).is_absolute():
+            parser.error("root must be LABEL=absolute_path")
+        roots.append((label, path))
+    for filename in args.input:
+        obj = read_json(filename)
+        if obj.get("schema") != SCHEMA:
+            raise ValueError("unsupported observation schema")
+        for row in obj["copies"]:
+            if set(row) - set(COLUMNS):
+                raise ValueError("unknown copy observation field")
+        for root in obj["coverage"]:
+            if set(root) - {"host", "uid", "root", "path", "status", "excluded_directories",
+                            "gaps", "unfollowed_links", "entries", "observation_start",
+                            "observation_end", "declared_seat_label"}:
+                raise ValueError("unknown root coverage field")
+            for gap in root.get("gaps", []):
+                if set(gap) - {"path", "reason"}:
+                    raise ValueError("unknown coverage gap field")
+            for link in root.get("unfollowed_links", []):
+                if set(link) - {"path", "target"}:
+                    raise ValueError("unknown coverage link field")
+        rows.extend(obj["copies"])
+        coverage.extend(obj["coverage"])
+    output = Path(os.path.abspath(args.output_dir))
+    all_roots = [Path(path).resolve() for _, path in roots]
+    all_roots += [Path(item["path"]).resolve() for item in coverage]
+    if any(output.resolve().is_relative_to(root) for root in all_roots):
+        parser.error("output must be outside every scanned tree")
+    masker = PathMasker()
+    public = masker.observation({"copies": rows, "coverage": coverage})
+    rows, coverage = public["copies"], public["coverage"]
+    for label, path in roots:
+        found, root = scan_root(label, path, socket.gethostname(), os.geteuid(), utc(), masker=masker)
+        root["declared_seat_label"] = clean(args.seat_label)
+        rows.extend(found)
+        coverage.append(root)
+    # Preserve conflicting observations; never silently choose a later hash.
+    unique = {}
+    for row in rows:
+        key = (row["copy_id"], row["sha256"], row["observation_end"])
+        unique[key] = row
+    catalog = masker.data(read_json(args.catalog)) if args.catalog else {}
+    loads = load_evidence(masker.data(read_json(args.loads))) if args.loads else {}
+    rows = enrich(list(unique.values()), catalog, loads)
+    previous = read_json(args.previous) if args.previous else {}
+    if previous and previous.get("schema") != SCHEMA:
+        raise ValueError("unsupported previous observation schema")
+    if previous:
+        previous = masker.observation(previous)
+    write_outputs(output, {"schema": SCHEMA, "coverage": coverage, "copies": rows,
+                           "load_evidence": loads, "status": "PARTIAL",
+                           "changes": changes(rows, previous),
+                           "limits": "No credential/config reads, code execution, inferred canonical identity, unused claim or complete-host assertion."})
+    print(json.dumps({"status": "PARTIAL", "copy_observations": len(rows),
+                      "unique_copy_locations": len({r["copy_id"] for r in rows}), "roots": len(coverage),
+                      "output_dir": masker.text(str(output))}))
+
+
+if __name__ == "__main__":
+    main()

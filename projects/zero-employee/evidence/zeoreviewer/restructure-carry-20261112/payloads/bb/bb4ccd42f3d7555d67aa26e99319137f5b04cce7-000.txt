@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "base_ref": "main",
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-10T18:11:00Z",
+  "pr": 335,
+  "head": "7c7e8b60975fb078affba6948edb545287d54708",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "docs/operator/db-backup/backup_role_v4.sql",
+      "line": 14,
+      "text": "BACKUP335-ROLE-VERSION-01: this supplied role SQL creates connection limit1 and its readback expects1, while the supplied v24 plan section2 holds an exporting-snapshot session open alongside pg_dump and explicitly requires two connections, naming backup_role_v5.sql. Only v4 is in this bundle; v5 is absent. Following this bundled role makes the backup second connection fail. Include the actual reviewed current role artifact with the two-connection contract, or clearly retain v4 as historical and point the operator to an immutable accessible current v5; align the readback and exact file/version inventory. No production SQL execution or new credential is requested."
+    }
+  ]
+}

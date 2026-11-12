@@ -1,0 +1,49 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeocontrolling",
+  "repo_id": 1426249005,
+  "pr": 54,
+  "head": "19f72be9ae109c3bc04e4b29f4b468e22456907f",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "high",
+      "path": "internal/reaper/local.go",
+      "line": 119,
+      "text": "R2 residual: --ignored is now checked during SweepLocal only. ReapLocal still rereads only the branch tip before worktree remove, not cleanliness. If an ignored .env or gate log is created after the sweep, the saved Delete finding remains and non-force worktree removal deletes that new material. Recheck --porcelain --ignored (fail closed) for the exact worktree immediately before removal, and add a control inserting an ignored file between sweep and reap. Initial-discovery ignored-file coverage does not cover this path."
+    },
+    {
+      "severity": "medium",
+      "path": "internal/reaper/run.go",
+      "line": 275,
+      "text": "R3 residual: current protection is reread once per repository before all its planned deletions, then passed as one large DeleteBranches list. GitHub.DeleteBranches consumes it in25-ref requests with sleeps and no further register/PR reads. A registration or PR created after an earlier batch can still lose its branch in a later batch. Move current-protection revalidation to each destructive batch/item boundary (with failure refusing) and test protection gained after the first deletion batch. This is improved over plan-time-only protection but does not yet satisfy the requested per-delete check."
+    },
+    {
+      "severity": "medium",
+      "path": "internal/cli/reap.go",
+      "line": 141,
+      "text": "R5 remains partially open: readPhase reads bytes before phaseFileTrusted does a separate os.Stat, which follows symlinks and accepts any non-current UID. The phase directory is shared-user writable. A path replacement between read and Stat can have phase2 parsed from caller bytes and metadata accepted from a different root-owned phase0 file. Read/check one nofollow regular-file descriptor under the approved operator-owned path/ancestor policy and enforce the actual trusted operator UID, not merely a different account. Separately, loadState only cross-checks two files (reaper-state.json and NOTICES.tsv) both written by the same shared user, so editing both can still backdate a notice under legitimate phase2. Require independently authoritative notice evidence/protected state; test both-file forgery and phase path replacement. Rejecting CLI overrides alone does not establish either custody property."
+    },
+    {
+      "severity": "medium",
+      "path": "internal/cli/reap.go",
+      "line": 188,
+      "text": "R6 residual: remote Run receives Cap=*capN and can consume the full cap, after which local ReapLocal is independently called with the original *capN. A cap1 invocation with one eligible remote and one eligible local item deletes two. Apply one remaining per-invocation budget across actual remote/local destructive actions and add an aggregate remote-plus-local cap test. The new local-only cap and six-owner restriction are useful but do not close the shared-bound requirement."
+    },
+    {
+      "severity": "medium",
+      "path": "internal/reaper/classify.go",
+      "line": 60,
+      "text": "Deletion-only, mode-only and gitlink changes can classify HELD although main lacks that work: D records and gitlinks are skipped, and only blob IDs are compared. Phase1 can delete these branches without UNIQUE notice/grace. Compare deletion intent against absence on main, preserve mode/type and gitlink commit identity, and add controls for each case. Independently source-confirmed from Council N1."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-08T21:22:50Z"
+}

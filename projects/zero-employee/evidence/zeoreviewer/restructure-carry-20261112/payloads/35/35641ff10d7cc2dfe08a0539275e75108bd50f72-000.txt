@@ -1,0 +1,34 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "source_sow": "ZEONEWSROOM-SOW-56",
+  "at": "2026-10-25T08:29:25.662769+00:00",
+  "repo": "rodriveracom/dt-newsroom",
+  "pr": 82,
+  "head": "92017006b75216a0b688583812bc0e6d36ce3631",
+  "base": "3e58762c5506e240f134037ad993416c77c93f85",
+  "state": "REQUEST_CHANGES_RELATED_SNAPSHOT_BINDING",
+  "review": "All4officialblobs hashmatched/fullnewstatus/tests/mutations read inert; fourthHubSpotmutationfile is formattingonly with fullASTunchanged vsbase. Actualfull6903B/f77624d3 gatecleaninitial/final2675passEXIT0 and2860B/b95b17a6 mutantlog24intendedassertions/0invalid independentlyhashed/read; no candidate execution.",
+  "closed": [
+    "DN82-ANCHOR-01 missing/noanchor/ledger-ahead nonempty history now ok:false/exit3/anchor_check_required, mismatch/unreadable repair, intactanchoredpositive/emptypositive and unchangedbytes/noanchorcreation controls meaningful.",
+    "Mutationusage/headerlabels corrected; ledger.state and anchors.latest OSerrors now fixednonprivatecode."
+  ],
+  "findings": [
+    {
+      "id": "DN82-SNAPSHOT-01",
+      "severity": "P2",
+      "location": "scripts/issue_status.py:_anchor_relation / status",
+      "problem": "status renders initial ledger.state snapshot A, but _anchor_relation verifies anchor by ledger.verify_checkpoint(), which independently calls replay() again. After verifying snapshot B it chooses matches solely by anchor count==A.count; A.head_sha256 is never compared with the anchor digest. A valid equal-length replacement/restoration between reads can make unanchored A appear anchored and yield an actionable send prompt.",
+      "counterexample": "A: valid countN/headA with send_permitted; independent anchor binds B with SAME countN/headB != headA. Replace ledger with valid B before verify_checkpoint replays it. Verification of B succeeds and count equals A.count, so document labels A matches/ok:true and offers A send action despite its unmatched head. Static source inference, not a live race reproduction.",
+      "repair": "Before actionable matches, bind validated anchor issue/count/head_sha256 to the exact snapshot being rendered; a fresh replay alone plus count is insufficient. Same-count/different-head must refuse/nonactionable. Preserve old missing/corrupt/suffix-loss behavior.",
+      "validation": "Add deterministic controlled A/B same-count/different-head swap regression and intact same-count/same-head positive; retain existing no-anchor/suffix-loss controls."
+    },
+    {
+      "id": "DN82-IO-SECOND-READ-01",
+      "severity": "P3",
+      "location": "_anchor_relation ledger.verify_checkpoint try/except",
+      "problem": "Second replay through verify_checkpoint still catches LedgerError only; flock/pread OSError there can escape even though first ledger.state succeeded. Existing two IO tests only patch first state and anchors.latest.",
+      "repair": "Return fixed nonprivate io_error on this verification-read failure too, with targeted second-replay OSError regression."
+    }
+  ],
+  "limits": "Original missing-anchor findingclosed scoped; no sourceblanketapprove/currentunsigned/nativeclaim/provideraction. Sameordinaryownerrepairs/currentresultingheadgate required; no new Councilcampaign or unrelatedworkflow."
+}

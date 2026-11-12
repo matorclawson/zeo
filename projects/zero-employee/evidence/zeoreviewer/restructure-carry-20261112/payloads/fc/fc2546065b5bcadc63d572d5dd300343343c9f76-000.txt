@@ -1,0 +1,55 @@
+{
+  "repo": "rodriveracom/zeocontrolling",
+  "repo_id": 1426249005,
+  "base_ref": "main",
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-08T21:07:45Z",
+  "v": 1,
+  "kind": "pr_review",
+  "pr": 54,
+  "head": "f0978d3a86c36e1fefa63b73a3327a5672ba4331",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "high",
+      "path": "internal/reaper/run.go",
+      "line": 205,
+      "text": "Council R1 independently confirmed: branches of a fork whose parent is outside the caller-selected --owners set become THIRDPARTY without Classify. plan.go then deletes THIRDPARTY at phase1 as if content were in main. With --owners matorclawson, our own rodriveracom/zeroemployeeorg parents are misclassified too, so unique work can be deleted without notice. Classify all nonprotected refs against the correct main, use the fixed approved ownership boundary independent of scan selection, and route non-MERGED/non-HELD work through UNIQUE notice/grace. Add Run-level subset-owner/unique-fork controls."
+    },
+    {
+      "severity": "high",
+      "path": "internal/reaper/local.go",
+      "line": 119,
+      "text": "Council R2 independently confirmed: cleanliness is git status --porcelain without ignored files. ReapLocal subsequently removes the entire worktree, and non-force git worktree remove does not preserve ignored files. A merged clean checkout with an ignored .env, notes or gate output can therefore lose uncommitted material. Treat ignored files as dirty and recheck immediately before removal, or restrict worktrees to report-only. Add an ignored-file preservation test using a disposable local repo."
+    },
+    {
+      "severity": "medium",
+      "path": "internal/reaper/run.go",
+      "line": 262,
+      "text": "Council R3 independently confirmed: registration and open PR protection are snapshot once before classification; the delete loop refreshes only branch tips. A row or PR added while a run is classifying still loses its branch. Refresh live register and target/parent open-PR protection immediately before each delete and refuse unknown reads. Add mutation-of-protection-between-plan-and-delete tests."
+    },
+    {
+      "severity": "medium",
+      "path": "internal/reaper/run.go",
+      "line": 200,
+      "text": "Council R4 independently confirmed: reg map indexes the literal r.Repo plus branch and matches only ri.Full, unlike case-insensitive workregister keys. Registering different case or the owning gold parent does not protect the matching fork branch. Define canonical repository identity/parent mapping consistently, compare without case, and add parent/fork and case-variant protection controls."
+    },
+    {
+      "severity": "medium",
+      "path": "internal/cli/reap.go",
+      "line": 60,
+      "text": "Council R5 independently confirmed: delete mode accepts caller-selected --phase-file and --state-dir. A writable phase2 file and backdated reaper-state.json can authorise UNIQUE deletion without an actual operator phase transition or sent notice. The defaults also live under the shared seat UID. Delete mode must consume independently protected operator phase and authoritative notice state, reject untrusted overrides/metadata and preserve report fixtures separately. Do not install or widen privileged custody as part of an unapproved shortcut."
+    },
+    {
+      "severity": "medium",
+      "path": "internal/cli/reap.go",
+      "line": 142,
+      "text": "Council R6 independently confirmed: CapDeletes is applied only to remote decisions; ReapLocal iterates all Delete findings with no shared remaining cap, so local removals exceed the promised per-run bound. Delete-mode --owners also rejects only RasaHQ rather than enforcing the fixed six-owner allowlist. Apply one bound across actual remote/local removals and refuse all owners outside the approved set, with aggregate cap and disallowed-owner tests."
+    }
+  ]
+}

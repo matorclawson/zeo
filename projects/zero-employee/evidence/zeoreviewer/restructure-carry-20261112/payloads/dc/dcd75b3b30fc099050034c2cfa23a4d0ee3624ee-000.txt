@@ -1,0 +1,36 @@
+{
+  "v": 1,
+  "kind": "whole_authored_preservation_source_line_review",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "owner_sow": "Runtime715 GroupB preservation",
+  "issued_at": "2026-11-12T05:39:23Z",
+  "packet": "/Volumes/ZeoWorkCS/zeo-evidence/zeo-rt/cleanup-groupB-20261112/",
+  "verdict": "CHANGES_REQUIRED_SCOPED_PRESERVATION_SOURCE_LINE",
+  "pins": {
+    "script": "6472B fd2ece7698fcd86276d7235a079b5bf9d6b16691e4edbe124f4c256396b76f80",
+    "line": "524B 4df44db173302bdeae2b6d15b710767dfa8b8b9cc1dcc81ceaa56cbd45ad7846",
+    "delete_unarmed": "2818B d424fb155466b7a3e99feaf392e00e43a5f3517e4b857ebeecd642acb2402ea1",
+    "files_manifest": "22373599B 5b2d207f65abbd34f106ae948b845ff8bbd33e114170aefd982aff5fa27ad4da",
+    "directories_manifest": "1206729B d552f60b84e4034d5c09f93137db4d549f5d01a2daa08019637659b7cbb8ec25"
+  },
+  "findings": [
+    {
+      "id": "GROUPB-PRESERVE-DIRECTORY-MODE-01",
+      "severity": "MEDIUM",
+      "location": "preserve_dump.py:50,56,71",
+      "problem": "verify_archive stores directory names only and immediately continues after m.isdir(). The mode check at71 applies only files/symlinks. A correctly named directory archived with wrong permissions is accepted and can receive COMPLETE_DUMP_ARCHIVE_VERIFIED. Current pinned directory manifest contains12 mode0700 directories; accepting0755 there changes preserved access restrictions.",
+      "requested_change": "Keep the expected directory rows keyed by normalized member name and compare each archived directory mode with its pinned row before continue, including root. Carry matching fail-closed behavior into receipt eligibility. Add synthetic root/nested directory wrong-mode refusal and exact-mode acceptance controls, retaining existing native temp fixture; no production preservation/deletion needed to review repair."
+    }
+  ],
+  "verification": [
+    "All8 PRESERVATION-PREPARATION file size/SHA pins verified. Full6472B preservation source/524B line/2818B unarmed delete/test source844B original test result/certificate/receiving note read. Line single placeholder/ASCII/newline and source same-buffer size/hash/metadata checks verified statically.",
+    "Inert JSON manifest metadata read:36625 unique files/links,4167 unique directories, no absolute or .. paths; directory modes4155x0755 and12x0700. Full live source/dump/archive not inspected or rehashed by reviewer.",
+    "Read source before/after contents/identities, exact archive members and companion admission/hashes, no-overwrite private archive/receipt, fsync and unknown/partial no-retry handling. Directory mode check is the finite exception above. Owner six saved controls PASS including temp native tar/xattr fixture are supplied evidence, not reviewer execution or full preservation/restore success.",
+    "Unarmed draft fails before effects with UNBOUND pins, no delete line supplied. Archive+receipt hashes cannot be predeclared for nonexistent preservation result. Not a delete-source approval; fill from actual successful original then freeze exact successor through both readers/newDo."
+  ],
+  "notes": [
+    "Preservation creates archive/receipt only; no authored source deletion/move. lsof +D proves at most no reported references in account-visible scope and is not privileged all-process completeness or writer exclusion. Explicit operator quiescence is a condition; no global atomic snapshot/ACL-xattr full restore qualification inferred.",
+    "No helper/parser/compile/syntax/test/rig/CLI/SSH/process/lock/archive/deletion execution by reviewer. Current preservation source remains unapproved pending focused repair and exact readers/Architect/operator sequencing.",
+    "Future bound delete source needs its own complete review, including read-then-import buffer binding and race/partial-effect limits; UNBOUND draft is not implicitly qualified by preservation review. SOW push mentioned by owner is not independently claimed terminal/published here."
+  ]
+}

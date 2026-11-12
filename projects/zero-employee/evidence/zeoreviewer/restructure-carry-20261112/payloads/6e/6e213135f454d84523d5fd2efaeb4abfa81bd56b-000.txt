@@ -1,0 +1,287 @@
+"""Read-only scanner boundary checks. sow: zeoreviewer-SOW-01."""
+
+import contextlib
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+import stat
+
+import skills_register as scanner
+
+
+class ScannerTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.base = Path(self.temp.name).resolve()
+        self.root = self.base / "skills"
+        self.root.mkdir()
+
+    def skill(self, directory, body):
+        path = self.root / directory / "SKILL.md"
+        path.parent.mkdir(parents=True)
+        path.write_text(body)
+        return path
+
+    def scan(self, **kw):
+        return scanner.scan_root("fixture", str(self.root), "host", 501, "2026-10-25T00:00:00Z", **kw)
+
+    def test_same_name_does_not_assign_identity_or_emit_description_secrets(self):
+        self.skill("one", "---\nname: same\ndescription: password=CANARY\n---\nPush gate policy")
+        self.skill("two", "---\nname: same\n---\nDifferent approval policy")
+        rows, coverage = self.scan()
+        rows = scanner.enrich(rows, {}, {})
+        self.assertEqual(len({r["copy_id"] for r in rows}), 2)
+        self.assertEqual({r["skill_id"] for r in rows}, {"UNRESOLVED"})
+        self.assertEqual(coverage["status"], "INSPECTED")
+        self.assertNotIn("CANARY", json.dumps(rows))
+        self.assertTrue(all(r["observed_load_seats"] == "NOT_OBSERVED_NOT_UNUSED" for r in rows))
+
+    def test_links_and_fifo_never_read_and_are_named_coverage_gaps(self):
+        target = self.base / "outside"
+        target.mkdir()
+        (target / "SKILL.md").write_text("outside private sentinel")
+        (self.root / "linked-directory").symlink_to(target, target_is_directory=True)
+        (self.root / "SKILL.md").symlink_to(target / "SKILL.md")
+        fifo_dir = self.root / "fifo"
+        fifo_dir.mkdir()
+        os.mkfifo(fifo_dir / "SKILL.md")
+        rows, coverage = self.scan()
+        self.assertEqual({r["kind"] for r in rows}, {"symlink", "special"})
+        self.assertTrue(all(not r["sha256"] for r in rows))
+        self.assertEqual(coverage["status"], "INSPECTED_WITH_GAPS")
+        self.assertEqual(len(coverage["gaps"]), 3)
+        self.assertNotIn("sentinel", json.dumps(rows))
+
+    def test_existing_output_link_is_not_overwritten(self):
+        target = self.base / "protected"
+        target.write_text("unchanged")
+        output = self.base / "output"
+        output.mkdir()
+        (output / "SKILLS-REGISTER.md").symlink_to(target)
+        with self.assertRaisesRegex(ValueError, "must not exist"):
+            scanner.write_outputs(output, {"copies": []})
+        self.assertEqual(target.read_text(), "unchanged")
+        self.assertFalse((output / "skills-observation.json").exists())
+
+    def test_output_in_scanned_tree_refuses_without_modification(self):
+        source = self.skill("one", "---\nname: one\n---\nbody")
+        before = source.read_bytes()
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            scanner.main(["--root", "s=" + str(self.root), "--output-dir", str(self.root / "out")])
+        self.assertEqual(source.read_bytes(), before)
+        self.assertFalse((self.root / "out").exists())
+
+    def test_explicit_identity_and_hash_bound_load_not_discovery_guess(self):
+        path = self.skill("one", "---\nname: one\n---\nbody")
+        rows, _ = self.scan()
+        row = rows[0]
+        catalog = {"copies": {row["copy_id"]: {"skill_id": "skill-123", "owner": "seat"}}}
+        evidence = dict(seat="seat", host="host", path=str(path), evidence_ref="/evidence",
+                        observed_from="2026-10-25T00:00:00Z", observed_until="2026-10-25T01:00:00Z")
+        loads = scanner.load_evidence({"observations": [dict(evidence, kind="observed_load", sha256="a" * 64),
+            dict(evidence, kind="discovery_path", path=str(self.root), precedence=1)]})
+        result = scanner.enrich(rows, catalog, loads)[0]
+        self.assertEqual(result["skill_id"], "skill-123")
+        self.assertEqual(result["potential_seats"], "seat")
+        self.assertEqual(result["observed_load_seats"], "NOT_OBSERVED_NOT_UNUSED")
+        loads["observations"][0]["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+        self.assertEqual(scanner.enrich(rows, catalog, loads)[0]["observed_load_seats"], "seat")
+
+    def test_unknown_fields_and_duplicate_json_keys_refuse(self):
+        with self.assertRaises(ValueError):
+            scanner.load_evidence({"observations": [], "credential": "CANARY"})
+        path = self.base / "duplicate.json"
+        path.write_text('{"schema":1,"schema":2}')
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            scanner.read_json(path)
+
+    def test_missing_root_and_entry_limit_are_explicit_partial_coverage(self):
+        rows, coverage = scanner.scan_root("missing", str(self.base / "absent"), "host", 501, "start")
+        self.assertEqual((rows, coverage["status"]), ([], "NOT_INSPECTED"))
+        self.skill("one", "body")
+        self.skill("two", "body")
+        _, coverage = self.scan(max_entries=1)
+        self.assertEqual(coverage["status"], "INSPECTED_WITH_GAPS")
+        self.assertTrue(any(g["reason"] == "entry_limit" for g in coverage["gaps"]))
+
+    def test_duplicate_observations_do_not_count_as_extra_physical_copies(self):
+        self.skill("one", "---\nname: one\n---\nbody")
+        rows, _ = self.scan()
+        copy = dict(rows[0], observation_end="later")
+        result = scanner.enrich([rows[0], copy], {}, {})
+        self.assertTrue(all(r["content_copies"] == 1 for r in result))
+
+    def test_render_from_fixed_observation_is_reproducible_and_always_partial(self):
+        self.skill("one", "---\nname: one\n---\nbody")
+        with contextlib.redirect_stdout(io.StringIO()):
+            scanner.main(["--root", "s=" + str(self.root), "--output-dir", str(self.base / "first")])
+            observation = self.base / "first/skills-observation.json"
+            for name in ["second", "third"]:
+                scanner.main(["--input", str(observation), "--output-dir", str(self.base / name)])
+        for file in ["SKILLS-REGISTER.md", "SKILLS-REGISTER.tsv", "skills-observation.json"]:
+            self.assertEqual((self.base / "second" / file).read_bytes(), (self.base / "third" / file).read_bytes())
+        self.assertIn("Status: PARTIAL", (self.base / "second/SKILLS-REGISTER.md").read_text())
+
+    def test_declared_pin_and_catalog_pin_are_not_conflated_and_drift_is_not_retirement(self):
+        path = self.skill("one", "---\nname: one\nsource_revision: old-pin\n---\nbody")
+        before, _ = self.scan()
+        before = scanner.enrich(before, {}, {})
+        path.write_text(path.read_text() + " changed")
+        after, _ = self.scan()
+        catalog = {"copies": {after[0]["copy_id"]: {"skill_id": "stable-id", "source_revision": "new-pin"}}}
+        after = scanner.enrich(after, catalog, {})
+        self.assertEqual(after[0]["declared_source_revision"], "old-pin")
+        self.assertEqual(after[0]["source_revision"], "new-pin")
+        delta = scanner.changes(after, {"copies": before})
+        self.assertEqual(delta["changed_contents"][0]["copy_id"], before[0]["copy_id"])
+        self.assertEqual(delta["not_observed_this_run"], [])
+        missing = scanner.changes([], {"copies": before})
+        self.assertEqual(missing["not_observed_this_run"], [before[0]["copy_id"]])
+        self.assertNotIn("retired", {k for k in missing})
+
+    def test_oversize_skill_and_aliased_root_are_never_complete(self):
+        self.skill("large", "x" * (scanner.MAX_BYTES + 1))
+        rows, coverage = self.scan()
+        self.assertEqual(rows, [])
+        self.assertEqual(coverage["status"], "INSPECTED_WITH_GAPS")
+        alias = self.base / "alias"
+        alias.symlink_to(self.root, target_is_directory=True)
+        rows, coverage = scanner.scan_root("alias", str(alias), "host", 501, "start")
+        self.assertEqual(rows, [])
+        self.assertEqual(coverage["status"], "NOT_INSPECTED")
+        self.assertEqual(coverage["unfollowed_links"][0]["target"], str(self.root))
+
+
+    def test_output_creation_race_never_follows_or_truncates_target(self):
+        target = self.base / "protected-race"
+        target.write_text("unchanged")
+        output = self.base / "race-output"
+        original = os.open
+        def raced(path, flags, mode=0o777, *, dir_fd=None):
+            if path == "skills-observation.json" and flags & os.O_CREAT:
+                os.symlink(target, path, dir_fd=dir_fd)
+            return original(path, flags, mode, dir_fd=dir_fd)
+        with patch.object(scanner.os, "open", side_effect=raced):
+            with self.assertRaises(FileExistsError):
+                scanner.write_outputs(output, {"copies": [], "coverage": []})
+        self.assertEqual(target.read_text(), "unchanged")
+        self.assertFalse((output / "SKILLS-REGISTER.tsv").exists())
+
+    def test_output_directory_and_files_are_private_and_directory_link_refuses(self):
+        output = self.base / "private-output"
+        output.mkdir(mode=0o755)
+        scanner.write_outputs(output, {"copies": [], "coverage": []})
+        self.assertEqual(stat.S_IMODE(output.stat().st_mode), 0o700)
+        for name in ["skills-observation.json", "SKILLS-REGISTER.tsv", "SKILLS-REGISTER.md"]:
+            self.assertEqual(stat.S_IMODE((output / name).stat().st_mode), 0o600)
+        alias = self.base / "output-alias"
+        alias.symlink_to(output, target_is_directory=True)
+        with self.assertRaises(OSError):
+            scanner.write_outputs(alias, {"copies": [], "coverage": []})
+
+    def test_secret_shapes_and_crlf_declarations(self):
+        for value in ["token=CANARY", "ghp_CANARY", "sk-CANARY", "BEGIN " + "PRIVATE KEY"]:
+            self.assertEqual(scanner.clean(value), "UNRESOLVED")
+        for key in ["name", "version"]:
+            for value in ["ghp_CANARY", "sk-CANARY"]:
+                self.assertEqual(scanner.declared(
+                    ("---\n" + key + ": " + value + "\n---\n").encode())[key], "UNDECLARED")
+        meta = scanner.declared(b"---\r\nname: safe\r\nversion: 1.2\r\n---\r\n")
+        self.assertEqual((meta["name"], meta["version"]), ("safe", "1.2"))
+
+    def test_malformed_root_uses_argument_error_without_traceback(self):
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as raised:
+            scanner.main(["--root", "missing-separator", "--output-dir", str(self.base / "out")])
+        self.assertEqual(raised.exception.code, 2)
+        self.assertIn("root must be LABEL=absolute_path", err.getvalue())
+        self.assertNotIn("Traceback", err.getvalue())
+
+    def test_scan_masks_identity_before_hashing_and_masks_links_and_gaps(self):
+        account = "11111111-1111-4111-8111-111111111111"
+        organization = "22222222-2222-4222-8222-222222222222"
+        path = self.skill("synced/" + account + "_" + organization + "/one", "body")
+        (path.parent / "directory-link").symlink_to(self.base / account, target_is_directory=True)
+        rows, coverage = self.scan()
+        row = rows[0]
+        expected = str(path).replace(account, "local-id-1").replace(organization, "local-id-2")
+        self.assertEqual(row["path"], expected)
+        self.assertEqual(row["copy_id"], scanner.copy_identity("host", 501, expected))
+        self.assertNotEqual(row["copy_id"], scanner.copy_identity("host", 501, str(path)))
+        text = json.dumps([rows, coverage])
+        self.assertNotIn(account, text)
+        self.assertNotIn(organization, text)
+        self.assertTrue(coverage["unfollowed_links"])
+
+    def test_replay_masks_legacy_ids_and_preserves_catalog_loads_and_previous(self):
+        account = "11111111-1111-4111-8111-111111111111"
+        path = self.skill("synced/" + account + "/one", "---\nname: one\n---\nbody")
+        rows, coverage = self.scan()
+        # Construct the previous scanner's raw-path representation in memory.
+        rows[0]["path"] = str(path)
+        old_id = scanner.copy_identity("host", 501, str(path))
+        rows[0]["copy_id"] = old_id
+        observation = dict(schema=scanner.SCHEMA, copies=rows, coverage=[coverage])
+        input_file = self.base / "legacy.json"
+        input_file.write_text(json.dumps(observation))
+        catalog = self.base / "catalog.json"
+        catalog.write_text(json.dumps({"copies": {old_id: {"owner": "fixture-owner"}}}))
+        loads = self.base / "loads.json"
+        loads.write_text(json.dumps({"observations": [dict(seat="fixture-seat", host="host",
+            path=str(path), kind="observed_load", sha256=rows[0]["sha256"],
+            evidence_ref="/evidence/" + account, observed_from="2026-10-25T00:00:00Z",
+            observed_until="2026-10-25T01:00:00Z")]}))
+        for name in ("replayed", "replayed-again"):
+            with contextlib.redirect_stdout(io.StringIO()):
+                scanner.main(["--input", str(input_file), "--previous", str(input_file),
+                              "--catalog", str(catalog), "--loads", str(loads),
+                              "--output-dir", str(self.base / name)])
+        for name in ("skills-observation.json", "SKILLS-REGISTER.tsv", "SKILLS-REGISTER.md"):
+            text = (self.base / "replayed" / name).read_text()
+            self.assertNotIn(account, text)
+            self.assertNotIn(old_id, text)
+            self.assertEqual(text, (self.base / "replayed-again" / name).read_text())
+        result = json.loads((self.base / "replayed/skills-observation.json").read_text())
+        self.assertEqual(result["copies"][0]["owner"], "fixture-owner")
+        self.assertEqual(result["copies"][0]["observed_load_seats"], "fixture-seat")
+        self.assertEqual(result["changes"]["new_copy_ids"], [])
+        self.assertEqual(result["changes"]["not_observed_this_run"], [])
+
+    def test_all_output_writes_are_already_masked_not_postprocessed(self):
+        private = "33333333-3333-4333-8333-333333333333"
+        path = self.skill(private + "/one", "body")
+        rows, coverage = self.scan()
+        rows = scanner.enrich(rows, {}, {})
+        rows[0]["path"] = str(path)
+        old_id = scanner.copy_identity("host", 501, str(path))
+        rows[0]["copy_id"] = old_id
+        coverage["path"] += "/" + private
+        original = os.fdopen
+        testcase = self
+        class CheckedWriter:
+            def __init__(self, stream): self.stream = stream
+            def __enter__(self): return self
+            def __exit__(self, *args): return self.stream.__exit__(*args)
+            def write(self, text):
+                testcase.assertNotIn(private, text)
+                testcase.assertNotIn(old_id, text)
+                return self.stream.write(text)
+        with patch.object(scanner.os, "fdopen", side_effect=lambda *a, **k: CheckedWriter(original(*a, **k))):
+            scanner.write_outputs(self.base / "checked", {"copies": rows, "coverage": [coverage]})
+
+    def test_distinct_private_locations_do_not_collapse_to_one_copy(self):
+        for number in (1, 2):
+            identifier = str(number) * 8 + "-1111-4111-8111-111111111111"
+            self.skill("synced/" + identifier + "/same", "body")
+        rows, _ = self.scan()
+        self.assertEqual(len({r["path"] for r in rows}), 2)
+        self.assertEqual(len({r["copy_id"] for r in rows}), 2)
+
+if __name__ == "__main__":
+    unittest.main()

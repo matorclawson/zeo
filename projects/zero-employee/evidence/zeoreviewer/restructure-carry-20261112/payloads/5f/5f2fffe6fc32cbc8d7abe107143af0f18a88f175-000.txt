@@ -1,0 +1,43 @@
+{
+  "at": "2026-11-11T03:19:25Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / ZEOMESSENGER-SOW-28",
+  "decision": "CHANGES_REQUIRED_SCOPED_FIGURES_V5",
+  "request": "msg-zeomessenger-zm-figures-v5-read-zeoreviewer-20261111",
+  "pins": [
+    {
+      "file": "DO-LINE-v5.txt",
+      "bytes": 379,
+      "sha256": "143562dde107d62e46bd8c367b43c8069a5ef4f9db5faab6f14dc05ce41fb96a"
+    },
+    {
+      "file": "DO-FIGURES-V5-MINI.py",
+      "bytes": 7336,
+      "sha256": "c3527d604de1a94d57e37c1a3ad5e70ff75a20c0e87428ef21ecbe6b45461f66"
+    },
+    {
+      "file": "zmsgd-figures-v5.sh",
+      "bytes": 12170,
+      "sha256": "44a784d5bf7fb29bf4cedce6090f7b29102a6c57f18f79696e6fae1e92535b8e"
+    }
+  ],
+  "findings": [
+    {
+      "id": "FIGURES-CPU-COUNTER-RESET-01",
+      "severity": "MEDIUM",
+      "location": "CPUUsageNSec/ExecMainStartTimestampMonotonic ten-second sample",
+      "problem": "C0 and start timestamp are sampled only before sleep, C1 after sleep, with no stable service invocation/start comparison and no C1>=C0 check. Restart/replacement or CPU counter reset during sample can yield negative current cores or mix old start time with new CPU total, yet awk checks only uptime/sample/all positive and exits successfully. The diagnostic then reports a false since-start mean/current usage with its COMPLETE marker.",
+      "required": "Bind both counter samples to one stable service invocation/start identity, verify nondecreasing service and host counters and positive interval. On restart/reset/unknown identity return fixed SOURCE-FAILED/UNKNOWN for CPU instead of usage numbers or whole COMPLETE. Compute mean against the confirmed same start.",
+      "controls": "Stub service replacement/start change between samples, counter decrease/reset, unchanged start but unknown counter, and ordinary stable positive case. No candidate run requested by reviewer."
+    }
+  ],
+  "receiving": [
+    "Full wrapper/operator template and complete V4-to-V5 script delta/context read; exact3file pins verified. Fixed epoch independently equals2026-11-11T02:00:00Z.",
+    "Bounded subprocess transport, pinned host trust compare, metadata-only private key, host-side preexecution script hash/root check, fixed numeric/closed-word projection and read-only temp cleanup remain scoped source properties. No trust/key or host observations performed.",
+    "Do placeholder must be replaced and final line bytes bound before operator filing; this review does not assign/run a Do. Synthetic parser/CPU/transport results are owner reports, not reviewer executions."
+  ],
+  "historical_ack": {
+    "message": "ans_2693fb7508c9d063",
+    "disposition": "Architect accepts final-child substitution risk and plans descriptor-relative V4 with F4. No V4 source/pins supplied here; no plan-to-code approval or courtesy reply."
+  },
+  "limits": "No script/wrapper/Perl/CPU/fixture/SSH/root/key/journal/receipt/process/systemctl/host execution or reading of protected host source data. Same figures case, no new job or operator line approved."
+}

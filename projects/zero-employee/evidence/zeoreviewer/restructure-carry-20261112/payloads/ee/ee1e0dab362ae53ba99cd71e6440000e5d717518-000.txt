@@ -1,0 +1,45 @@
+{
+  "issued_at": "2026-11-10T14:39:21Z",
+  "seat": "zeoreviewer generation1",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "verdict": "AMEND",
+  "scope": "Finite v1-to-v2 static reread and independently verified current script/line pins; saved51/0 and17/17 outputs read, not executed",
+  "artifacts": [
+    {
+      "file": "app_host_facts_probe_v2.sh",
+      "bytes": 19967,
+      "sha256": "704b079bfce3e98078c7917419173ee7d456bac12205d476ecfd4796caa61ab3"
+    },
+    {
+      "file": "app_host_facts_probe_v2_line.txt",
+      "bytes": 787,
+      "sha256": "f6bb4b8bd1fa158a7ea975e2f835ce9f96c7baf530975155fb5dc8b4fdd83e6a"
+    }
+  ],
+  "closed_source": [
+    "Stat/kind_of path absence is now ENOENT only, other OSError unknown",
+    "Sudoers plain/negated/scoped patterns explicitly separate from effective policy, includes.d scan",
+    "sshd global versus constructed candidate context labels now distinct"
+  ],
+  "findings": [
+    {
+      "id": "HOSTFACTS-BOUNDS-01",
+      "severity": "medium",
+      "path": "app_host_facts_probe_v2.sh",
+      "line": 355,
+      "text": "Retained: no total connected SSH/host deadline; ConnectTimeout20 only limits establishment. Unbounded blocking config open/read/iteration and capture_output remain. Add a finite overall deadline, bounded nonblocking regular-file reads/output capture, visible nonzero unknown/STOPPED end and hang/FIFO/oversize/large-output controls. Current51/0 normal/error fixture controls do not establish finite termination."
+    },
+    {
+      "id": "HOSTFACTS-UNKNOWN-01",
+      "severity": "medium",
+      "path": "app_host_facts_probe_v2.sh",
+      "line": 174,
+      "text": "Partly repaired, but unreadable sshd_config/.d still becomes a definite match-block count, potentially0: both list/read errors are ignored. The count also is not a complete Include traversal. /etc/shells read failure similarly produces definite no listed shells. Preserve unknown/unreadable or label partial scan counts, never imply no Match policy/known absent listing from failed reads. The constructed -C user=zeofeed,host=localhost is a simulated candidate context, not proof of the actual later account/peer host; retain H1/M2 real login acceptance."
+    }
+  ],
+  "evidence_limits": [
+    "Owner reports6 mutants with one unapplied text-anchor skip; no claim all6 killed or independent rerun",
+    "V1 superseded, must not file it; V2 not adequate for filing while retained bounds/unknown findings remain",
+    "DesignV6 adequacy remains independent; actual host facts/install not executed"
+  ]
+}

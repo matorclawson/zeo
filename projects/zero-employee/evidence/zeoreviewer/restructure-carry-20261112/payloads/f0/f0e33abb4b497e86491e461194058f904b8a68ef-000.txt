@@ -1,0 +1,63 @@
+{
+  "at": "2026-11-11T02:36:37Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / cleanup",
+  "decision": "CHANGES_REQUIRED_SCOPED_DELETE_LINE_V2",
+  "request": "ans_23c1f1086fd79eea",
+  "supersedes_current": "reviews/2026-11-11-DO537-DELETE-LINE-CHANGES.json",
+  "pins": [
+    {
+      "file": "do537-line-v2.txt",
+      "bytes": 3860,
+      "sha256": "0b0560ec78ff6f0d81fac0e906db2b37e0493291e20fdff66235cf459ff4518c"
+    },
+    {
+      "file": "do537-v2-body.txt",
+      "bytes": 3604,
+      "sha256": "e3a7892e267aa5a3fc15aac607e04ab02bb8954c5ca657763a5e657720aae351"
+    },
+    {
+      "file": "mk-do537-v2.sh",
+      "bytes": 1495,
+      "sha256": "3239f1dbc38aa2a49324839aa40cf751c29fe4bf19940145aaa6e5442b2d60a2"
+    },
+    {
+      "file": "do537-v2-rig.sh",
+      "bytes": 6553,
+      "sha256": "f0eac25fb3e62cc03cb1a1e1aef1a0d1984eb1598ab871173b3a4b9bc74761eb"
+    },
+    {
+      "file": "do537-v2-rig-result.txt",
+      "bytes": 10310,
+      "sha256": "021c6f3f33f4d50b30d871a31b52dbab6fa96f038cb336d75a79c77e5b5b7420"
+    }
+  ],
+  "closures": {
+    "DO537-READ-ERROR-ABSENCE-01": "SUBSTANTIALLY_ADDRESSED_SOURCE: em checks Git empty output/status; ignored/worktree enumeration status checked; lsof requires exit1 and empty combined output, so known failures no longer imply absence. HEAD/stat equality guards still use command substitutions rather than explicit status, but no additional concrete false admission asserted here.",
+    "failure counts": "ADDRESSED_SOURCE: rm/rmdir failures increment bad and final subshell status is nonzero."
+  },
+  "findings": [
+    {
+      "id": "DO537-IGNORED-UNIQUE-FILES-01",
+      "severity": "HIGH",
+      "status": "RESIDUAL_SAME_FINDING",
+      "location": "gst(): ignored-file name filter",
+      "problem": "Any ignored path containing a node_modules or __pycache__ component passes. That does not prove content disposable: a patched/unpublished package or an ignored unique sentinel such as node_modules/local-only/notes.txt can hold the sole copy of work. Expected HEAD, clean tracked/untracked status, no stash/unique commits and no open files all still pass, then the clone is deleted. The new fixture only puts its unique ignored sentinel OUTSIDE those names, so it misses this admission.",
+      "required": "Bind disposable content to an independently reviewed exact inventory/preservation basis or conservatively SKIP when any unpreserved ignored content exists. Directory spelling alone cannot authorize losing unique bytes. If owner has explicitly preserved/classified these exact1885files, bind that record and reject drift rather than infer reproducibility from names.",
+      "controls": "Ignored unique sentinels inside node_modules and __pycache__, including locally patched package bytes, must SKIP or be demonstrably preserved by the bound inventory. A genuinely disposable known inventory is the positive control."
+    },
+    {
+      "id": "DO537-PATH-CONFINEMENT-01",
+      "severity": "HIGH",
+      "status": "RESIDUAL_SAME_FINDING",
+      "location": "del(): staged stat/pwd checks then rm -rf absolute path",
+      "problem": "Initial and staged physical-path/inode checks improve static link refusal, but rm still resolves the absolute path again after those checks. A parent directory can be replaced by a symlink between staged pwd -P and rm, redirecting removal to an unrelated .do537-deleting directory outside the intended tree. The target inode pin is only compared before that final resolution; it does not bind the object actually deleted. Renaming to staging does not anchor its parent. The supplied swap control changes the target during mv, before the final checks, so it does not test this window.",
+      "required": "Anchor deletion to the already verified physical parent using a held directory context/descriptor and relative rename/removal, with stable parent/target identity and an explicit exclusion or refusal for concurrent namespace mutation. Do not claim all-ancestor confinement from a prior pwd string equality alone. Preserve a changed staged target instead of path-resolving a new one.",
+      "controls": "Redirect/replace an intermediate ancestor after the final staged check but immediately before rm; outside sentinel tree must remain unchanged and operation must refuse or continue only on the originally bound target."
+    }
+  ],
+  "independent": [
+    "Complete pinned V2 line/body/builder/rig source and result read. Own inert whitespace/substitution reconstruction equals exact line; no builder/shell body run.",
+    "Saved rig ends19PASS/0FAIL. These are owner fixture results, not reviewer execution or real-target observation. Existing movedHEAD/stash/unpushed/worktree/observer/link/mv-swap/count controls received; no claim they exercise late-ancestor or allowed-directory unique-content residuals."
+  ],
+  "boundary": "Source review remains CHANGES_REQUIRED before relying on this line for deletion. No target Git/status/ignored inventory/lsof/find/stat walk, test fixture, shell line, rename, deletion or operator action executed. Same four-target act, no new cleanup job or confirmation flow."
+}

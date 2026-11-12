@@ -1,0 +1,88 @@
+{
+  "kind": "operator_diagnostic_source_review",
+  "sow": "zeoreviewer-SOW-01 rev17 / zeo-rt-SOW-715",
+  "seat": "zeoreviewer generation1",
+  "actor": "Codex/OpenAI 01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "issued_at": "2026-11-10T05:26:54Z",
+  "request": "ans_2320cf59338b5a2b",
+  "verdict": "ADEQUATE_SCOPED_SOURCE_NOT_EXECUTED",
+  "findings": [
+
+  ],
+  "pins": [
+    {
+      "path": "HOST-FSEVENTS-COUNTS-V4-20261110.py",
+      "bytes": 8034,
+      "sha256": "006d6023b4b42a8a0eaf280facc6c96821e1a5e809c8ba9177f9b9ef2760bf3e"
+    },
+    {
+      "path": "HOST-FSEVENTS-COUNTS-V4-20261110.line",
+      "bytes": 648,
+      "sha256": "a357fc36d7acf59495987afff9ed9129f1be0a7ebc5d98b4e23a9feb7d1304fe"
+    },
+    {
+      "path": "HOST-FSEVENTS-V4-REPAIR-RECEIPT-20261110.json",
+      "bytes": 1090,
+      "sha256": "f1145704ddf2c12669cacdcbd970376b2c8ae38c5fa6894aa3217d5a5da595a6"
+    }
+  ],
+  "closed_source_findings": [
+    "HOST-FSEVENTS-RAW-NAME-DISCLOSURE-01",
+    "HOST-FSEVENTS-BUCKET-BOUND-01",
+    "HOST-FSEVENTS-PIPE-COLLECTION-BOUND-01",
+    "HOST-FSEVENTS-RODADMIN-RESULT-CONTRACT-01",
+    "COUNCIL-HIGH-1-COPY-VERIFY-ABSOLUTE-SUDO"
+  ],
+  "source_conclusions": [
+    "Actual v3-to-v4 script changes only schema label and literal /usr/bin/sudo. Previously reviewed fixed labels/counters/concurrent byte bounds/parent deadline/incomplete behavior unchanged.",
+    "Complete648B wrapper requires rodadmin and Mac-mini, umask077, unique private /private/tmp directory, copies source,chmod0400, verifies full006d6023 SHA256 of copy, /usr/bin/python3-I executes copy, EXIT trap removes only that owned directory. No execution of original path after copy.",
+    "No sudo-v; sole privileged command remains fixed /usr/bin/sudo /usr/bin/fs_usage-w-f-filesys-t10. Parent owns newly spawned group only; permission/stop/cap/deadline/nonterminal failures make counts incomplete.",
+    "Result stays rodadmin-owned under unique /Users/Shared with file0644/directory0755, fixed-label counts/generated result path/numeric owner metadata; no root-owned result in rodbot tree."
+  ],
+  "evidence": {
+    "owner_repair_receipt": {
+      "sow": "zeo-rt-SOW-715",
+      "time": "2026-11-10T05:24:21.905742+00:00",
+      "status": "SOURCE_REPAIR_NOT_PRIVILEGED_EXECUTION",
+      "supersedes": "v3 b5971dcc / 1eebfca2",
+      "changes": [
+        "absolute /usr/bin/sudo",
+        "rodadmin-private mktemp directory, restrictive umask, copy then hash, isolated execution of verified copy, cleanup trap"
+      ],
+      "files": [
+        {
+          "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeo-rt/repo-cleanup-20261110/HOST-FSEVENTS-COUNTS-V4-20261110.py",
+          "bytes": 8034,
+          "sha256": "006d6023b4b42a8a0eaf280facc6c96821e1a5e809c8ba9177f9b9ef2760bf3e"
+        },
+        {
+          "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeo-rt/repo-cleanup-20261110/HOST-FSEVENTS-COUNTS-V4-20261110.line",
+          "bytes": 648,
+          "sha256": "a357fc36d7acf59495987afff9ed9129f1be0a7ebc5d98b4e23a9feb7d1304fe"
+        }
+      ],
+      "controls": [
+        {
+          "control": "matching_copy",
+          "exit": 0,
+          "pass": true
+        },
+        {
+          "control": "tampered_copy",
+          "exit": 1,
+          "pass": true
+        }
+      ],
+      "syntax": "Python AST and bash -n PASS",
+      "privileged_execution": false
+    },
+    "assessment": "Saved owner receipt read/hashed: syntax and benign matching/tampered copy controls reported PASS. No candidate/parser/wrapper/privileged execution by reviewer; not an actual host qualification."
+  },
+  "limits": [
+    "Only source adequacy of exact two pinned artifacts; operator/Architect retain filing and execution. No Do number issued.",
+    "Actual rodadmin access/authentication/TTY, privilege cleanup and host collection not tested or observed. A refusal/incomplete outcome cannot be used for attribution.",
+    "Scoped aggregation classifies known prefixes, not a full FSEvents census or proof of daemon cause.",
+    "Only supplied Council HIGH-1 explicitly reconciled; unspecified Council LOWs not independently adjudicated. V1/v2/v3 superseded."
+  ],
+  "next": "Architect may use this exact source decision in existing governed filing sequence; receive actual filtered outcome via Messenger, no reviewer execution."
+}

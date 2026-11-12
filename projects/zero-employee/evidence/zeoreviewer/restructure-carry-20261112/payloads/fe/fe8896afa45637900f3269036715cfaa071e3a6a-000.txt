@@ -1,0 +1,44 @@
+{
+  "at": "2026-11-10T18:23:48Z",
+  "repo": "rodriveracom/zeoconnect",
+  "pr": 325,
+  "head": "3f74df69b4c5e8980b47f87828969096c1d51a4f",
+  "tree": "de883a00cd31f9745510c552843f3e6ba2c63bfa",
+  "decision": "WHOLE_APPROVE",
+  "source_review": [
+    "18-file merge-base delta inspected; full production OAuth/enrollment/client-loader source plus intake wiring and SQL read; targeted tests and guard deltas read statically",
+    "One-time OAuth code exchange; start digest bound to tenant/account/issuer/subject/intake, independently committed before provider send; rerun refuses resend",
+    "Broker-only client configuration; fixed api.x.com endpoints; no redirects/environment proxies; bounded response sizes; fixed refusal words; tokens hidden from repr and sealed without client secret",
+    "Configured account pin, wrong-account token revocation, process memory TTL swept every intake pass, expiry tied to exchange time",
+    "Unknown create reconciles without deleting possibly committed credential; owner admission and held pin lock preserved",
+    "SQL owner/writable-session check, forced tenant RLS, WEB insert through bounded definer only, Broker column-limited once-only update; existing immutable floor predicate guard retained"
+  ],
+  "full_gate": {
+    "root": "/Volumes/ZeoWorkCS/zeoconnect-maintainer/gate-cover/cover-s3f74df6-full-r1",
+    "archive_sha256": "35f334e025870cda0850c10b0578bf9332a9dac3c6d02a97eaea48932e612357",
+    "original_log_bytes": 473584,
+    "original_log_sha256": "836e12c095e2818593731b85569809994305e3af7df8c50e00699df8ccbf89b7",
+    "receipt_sha256": "4410b38136b395e1365f36259c496fef18e35a72188cca3d311a52a76f45f6d6",
+    "independent": "Archive regular-file launcher.out/receipt bytes equal local originals; terminal exact head/tree, clean status; controller gate/final0 clean drain tmp removed no deadline",
+    "passed": 7462,
+    "skipped": 943
+  },
+  "postgres_qualification": {
+    "source": "8ddbf078e0c14e98d7b0400381425c2ea06e2a58",
+    "archive_sha256": "24d6a94b81f3d247923604ee6cc3ede7e4e5160f1ae526cb49e060b27ef29e80",
+    "venue_result_sha256": "6954530022da388d7d0bd6bd0ef36189a7d23ec7cde721dbe64a9fc8313fa4bb",
+    "qualification_sha256": "45a4af39162adff0892a50324beff3fd520350dce90aa968eea4459b4f0495b2",
+    "passed": 942,
+    "skipped": 0,
+    "failures": 0,
+    "venue": "PG17.11 pgcrypto1.3 vault0.3.1 disposable local ENG venue",
+    "independent": "All92 current migration SHA256 values match qualification manifest; new x_oauth_starts PG test blob identical at qualified source and current head; custody/socket/Go exit0 in original venue result"
+  },
+  "limits": [
+    "No candidate source/tests/SQL/native/provider/production execution by reviewer",
+    "Earlier PG provenance reused by exact migration and new PG-test bytes, not called fresh current-head PG execution",
+    "Current full-gate943skips remain skips, not PG pass claims",
+    "No production migration application, credential provisioning, WEB enrollment enablement, refresh implementation or dispatched X operation inferred; unfinished frontend/dispatch explicitly deferred",
+    "Client-file loader assumes configured trusted owner-managed path; no runtime mutation or service restart requested"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "at": "2026-11-10T19:22:00Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / zeoconnect-ops-SOW-11",
+  "decision": "AMEND_SCOPED_SOURCE_OPERATOR_LINE",
+  "findings": [
+    {
+      "id": "DEVICE-FACTS-LINE-RC-01",
+      "severity": "medium",
+      "path": "device_facts_apply_and_clear_v1_line.txt",
+      "line": 1,
+      "text": "The actual operator line executes /bin/bash s.sh then unconditionally rm -rf \"$d\" as its last command. It never captures/exits the wrapper status; successful cleanup returns0 after wrapper/apply/clear failure. Copy/hash/temp-dir refusal echo branches also return0. Preserve a default failure RC, capture the exact wrapper exit immediately, run bounded cleanup without overwriting it, and explicitly exit RC on every path. Add inert stub controls against the ACTUAL operator-line shape for wrapperfail, copy/hash refusal and cleanupfail/success; no database needed."
+    }
+  ],
+  "artifact_pins": {
+    "migration_apply_device_facts_v1.sh": {
+      "bytes": 44091,
+      "sha256": "573a16544bf393e4a6bf86a3f92f3b5de388050a9e2eeabd5ee720ced0e2caec"
+    },
+    "consumer_clear_device_facts_v1.sh": {
+      "bytes": 6170,
+      "sha256": "2abda53d1ac93a7b29d66fc5841976b720c3cfdb64ba2f45eeb24500b44c8f78"
+    },
+    "device_facts_apply_and_clear_v1.sh": {
+      "bytes": 5258,
+      "sha256": "7563f2272d7015df835307162dd9d7454bc4233ea082115c8848686178767b4d"
+    },
+    "device_facts_apply_and_clear_v1_line.txt": {
+      "bytes": 642,
+      "sha256": "8663ce456ed830ef57d3c620c2641013f1704199e05f609bbd2ddeb3df4bc2c8"
+    }
+  },
+  "independent": [
+    "Complete506line apply,66line clear,47line wrapper and exact operator line read statically; all10manifestfilehashes match",
+    "Pinned function migration hash ab0791ee independently matches previously reviewedConnect330blob; no new migration body introduced",
+    "Read one-transaction DO embedding, locktimeout probes/restricted retry+readback, calibration, private recoverypoint+never-run undo, schema/ACL/fingerprint readbacks, step0 clearcheck, digest equality/head move refusal and holdclear ordering",
+    "Relevant stub harness source controls read: apply85/0 clear23/0 wrapper15/0 are owner reports; wrapper harness calls wrapper, does not establish outer pastedline failure propagation",
+    "No other source blocker identified in this finite read; source assessment does not establish real catalog/CLI/mutation correctness"
+  ],
+  "existing_unproven_inputs": [
+    "READMEalready OPEN: real scratchPGprosrcMD5/statementarray/ACL/catalogquery measurement notstarted; stubresponses do not satisfy it",
+    "Existing zeoconnect owning confirmation of actual0.1.152+Broker function usage/undodependency and wantedpostclearhead deployment not held by reviewer",
+    "Mutantfile is partial3of18perowner; not represented as complete mutation qualification",
+    "Runtime/prodCLIoutputshape, actualclear/consumerdeployment and recovery qualification not held"
+  ],
+  "limits": [
+    "No candidate/helper/splitter/generator/syntax/AST/rig/mutant/DB/CLI/SSH/apply/clear/undo/host execution by reviewer",
+    "Line remains AMEND beforefiling; @PAGE_REF@Architectplaceholder remains, no operator authority granted",
+    "Existing calibration/ownerreceiving questions retained; no newCouncil/nativejob/scratchrun or permission wait requested",
+    "No productionready/migrationapplied/holdcleared/deployed/consumeraccepted claim"
+  ]
+}

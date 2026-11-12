@@ -1,0 +1,47 @@
+{
+  "at": "2026-11-12T02:10:04Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / ZEOMESSENGER-SOW-28 same figures case",
+  "request": "msg-zeomessenger-zm-figures-v19-read-zeoreviewer-20261112",
+  "decision": "ADEQUATE_WITH_NOTES_SCOPED_AUTHORED_FIGURES_V19_SOURCE_AND_TEMPLATE",
+  "findings": [
+
+  ],
+  "closed_source_finding": "FIGURES-V18-REQUESTLOG-PARSE-COVERAGE-01",
+  "pins": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/DO-SERVERFIGURES-20261110/zmsgd-figures-v19.sh",
+      "bytes": 30339,
+      "sha256": "bcb036c58347b822651c30bec9c2f570e03fcc4a98e21af9208c0b6fc9dee4b6"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/DO-SERVERFIGURES-20261110/DO-FIGURES-V19-MINI.py",
+      "bytes": 8505,
+      "sha256": "829f61c4602959e61a9fd09cd48cf9b78528888f1f83246bf3dd3cbf0da4be54"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/DO-SERVERFIGURES-20261110/DO-LINE-v19.txt",
+      "bytes": 381,
+      "sha256": "2f22405b8c1527bb8bdb2123784d0d3c042884e90b1659401b89d573971c110f"
+    }
+  ],
+  "prior_record": "reviews/2026-11-12-ZMSGD-FIGURES-V18-PARSE-COVERAGE-CHANGES.json",
+  "verification": [
+    "Entire V18-to-V19 host delta, wrapper delta and381-byte line read. Host executable changes only request-log parsing/count/coverage, EIO/close checks and MCP classification. Existing after-accept histogram and V17 receipts/profile/census/journal/latency logic unchanged.",
+    "Counting loop increments malformed_lines_read for bad six-field/time records and forces coverage=no. Valid pre-window and non-refusal rows remain ordinary exclusions; malformed records can no longer silently support full coverage. Binary probes validate six fields and the same timestamp predicate.",
+    "EIO after scan or failed close dies into the fixed UNKNOWN parse branch; unreadable/open failure remains UNKNOWN. Owner controls report good inbox/MCP totals with malformed0/fullcoverage, malformed field/time coverage=no and missing-file failure. No original control transcript or actual I/O-fault injection supplied, no reviewer execution.",
+    "POST MCP-prefix refusal classification and explicit malformed header added. Node/seat labels retain bounded safe ASCII or invalid; status100..599 or other; no stableID, peer, time or detail emitted. New log counts remain separate from receipt-group counts, not an exact request-ID join.",
+    "Wrapper only version words/path/script hash-size change to30339Bbcb036c5;8505Bwrapper829f61c4 and381Bline2f22405b pins agree. Existing trust/SSH/deadline/output bounds unchanged; ASCII/one newline/one@@DO@@."
+  ],
+  "notes": [
+    {
+      "severity": "low",
+      "id": "FIGURES-V19-READ-ERRNO-SCOPE-01",
+      "path": "zmsgd-figures-v19.sh",
+      "text": "New read-error guard explicitly checks only $!{EIO}; it is not a general proof that every unsuccessful read is distinguished from EOF. Broader errno/EOF handling with a clean error state and an actual injected read failure is a followup; no all-read-error qualification or tested-EIO claim is made here."
+    },
+    "A later run extends the window after Do593; do not expect exact1514/6 repeat counts. Keep malformed/no-coverage/UNKNOWN sources explicit when comparing node-seat totals to receipts.",
+    "Binary prefix coverage is still assumed_time_order whenever bytes skipped; existing receipt grouping/unparsed, variable-window/workload, profile/census and counter meanings remain. No new causal improvement or native current-host evidence."
+  ],
+  "execution_conditions": "Authored source/template adequate only. Architect numericDo and separate operator run required; no numbered line, dispatch, install, reload, automatic retry or scheduling approval.",
+  "limits": "Static source/diff/template and inert bytes/hash reads only. No candidate/import/parser/AST/syntax/tests/models/wrapper/shell/SSH/root/process/service/log/host/lock/install execution or live raw receipt/request-log read by reviewer."
+}

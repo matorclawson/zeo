@@ -1,0 +1,38 @@
+{
+  "kind": "source_review",
+  "sow": "zeoreviewer-SOW-01 rev17 / recurring feed designV6",
+  "issued_at": "2026-11-10T17:03:29Z",
+  "verdict": "AMEND",
+  "findings": [
+    {
+      "id": "FEED-TIER1-STREAM-DEADLINE-01",
+      "severity": "medium",
+      "path": "feed_gate_v1.py",
+      "line": 51,
+      "text": "Static: gate reads client stdin to EOF before starting any deadline, then blocks in p.stdin.write outside its timed read loop. Job ssh_call likewise blocks writing a capped1MiB frame before checking its60s bound (template:233). A valid command with open/slow stdin, or an SSH/publisher child not consuming a large frame, can exceed advertised bounds indefinitely; the240s job alarm os._exit also skips owned-child cleanup. Apply one monotonic deadline to the entire input/write/read/wait operation with nonblocking concurrent pumping and guaranteed owned-group cleanup/UNKNOWN disposition. Add never-EOF client, nonreading child with >pipe-cap frame, and cycle-alarm-during-write controls; preserve durable txn."
+    },
+    {
+      "id": "FEED-TIER1-RECEIPT-CONTENT-01",
+      "severity": "medium",
+      "path": "feed_job_v1.tmpl.py",
+      "line": 417,
+      "text": "Reconcile APPLIED treats an existing txn-shipped/applied/reconciled filename as enough to skip write_receipt, without reading/checking its contents or custody; then clears txn and advances confirmed state. After crash-after-receipt-before-state, a changed/truncated/wrong-generation/symlink receipt under the same name is silently accepted despite the design requiring identical content or DIVERGED. Read bounded no-follow custody-checked receipts and validate all immutable transaction/profile/result/hash/size/row/observed fields before clearing txn; conflicting/unreadable evidence must retain fence/txn. Add corrupted same-name and custody/identity mismatch controls."
+    },
+    {
+      "id": "FEED-TIER1-HOST-SCHEMA-01",
+      "severity": "medium",
+      "path": "feed_publish_v1.py",
+      "line": 304,
+      "text": "Direct allowed ship reaches check_body without the Mac validator. It checks only top schema word, list/count and timestamp charset. A matching-hash body with items:[null] and a plausible observed string passes and is committed, although it violates the pinned tasks schema; duplicate IDs and invalid row shapes likewise bypass the stated valid-content boundary. Revalidate the pinned tier1 schema/strict JSON/IDs and observation shape at the receiving service before in-progress/target effects, and add direct gate->publisher invalid-row/duplicate-ID/nonfinite/time controls independent of Mac job rejection."
+    }
+  ],
+  "artifact_pins": "All10 supplied SHA256SUMS entries independently verified. Generated42320B job equals template with the reviewed10982B validator block from pinned refreshV6; blockSHA0305a16b0ea893d785bd216aa167ac728b33edc4095ca2f023a390ef463deb49.",
+  "review_scope": "Read designV6, complete gate/publisher/job template/assembler, generated-block equality, relevant failure/reconcile/custody/bounds controls, saved host93/0/job94/0 and mutation outputs. No candidate execution.",
+  "confirmed": [
+    "Durable PENDING before SSH is visible in source, host gen/floor/inprogress and recovery branches, per-profile independent cadence, exact target custody/CAS, unchanged-input verification, receipt-before-whole-state update and tier2-disabled boundary are present. Findings prevent adequacy despite these structures.",
+    "Owner mutation builder crash for PENDING-save removal is correctly UNPROVEN, not a catch. Fix fixture targeting in existing successor; no native sshd/sudo/systemd/launchd acceptance inferred.",
+    "No install/undo lines in this pack. Actual host published750->TS700 transition and shared writer contracts remain later owning integration, not silently solved by source."
+  ],
+  "next": "Ops supplies one repaired successor and focused discriminating controls in existing code case. No install line/host action from this review.",
+  "boundary": "Static only; no program/generator/test/mutant/SSH/Node/private data or host execution."
+}

@@ -1,0 +1,32 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "source_sow": "zeocontrolling-SOW-01",
+  "pr_head": "507c4a3a37c02bb3716c2e9292a70e08e95ca796",
+  "proposed_delta_head": "71618e4375f83b59b3a2ce4bad80a29f8d87fd2b",
+  "verdict": "BOUNDED_CHECKS_COMPLETE;RECOVERY_AND_MIRROR_ACCEPTANCE_OPEN",
+  "coverage": "Entire1commit8file delta read, complete publication/replacement docs and proposed wrapper paths inspected. All38 source blobs verified as8 changed immutable compare Gitblob IDs plus30 exact predecessor payloads; source unchanged after make verify. Own make verify on isolated proposed716 head exit0 including PID/start-time and recovery controls. Separate reviewer probe copy reproduces missing-source/failed-top-level metadata erroneously remaining OK. No live sources, mirror, service, scheduling or installation executed.",
+  "findings": [
+    {
+      "id": "ZCTL3-F4",
+      "severity": "medium",
+      "head": "71618e4375f83b59b3a2ce4bad80a29f8d87fd2b",
+      "path": "internal/cli/tracks.go",
+      "symbol": "inputs.viaMirror",
+      "problem": "Fresh valid copied_utc with missing per-source provenance remains OK; top-level Failed is never consulted. Reproduced mirrorMeta Failed=register, no Sources entries, register OK input => output OK. Incomplete/failed refresh can therefore appear usable despite requested explicit unavailable/stale evidence.",
+      "requested_change": "Fail closed on absent/duplicate/incomplete requested source entry and explicit top-level failure; retain original observation time and source provenance. Add tests for fresh old-format/incomplete metadata, missing requested source and inconsistent failure flags. Do not change original source times."
+    }
+  ],
+  "bounded_points": {
+    "occurrence_recovery": "507 uses bare PID liveness with claim/PID write gaps.716 stores wrapper identity in claim write and child self-records PID+lstart before exec, improves recycled-PID rejection; second-resolution lstart is not boot ID or collision-proof identity. Fork-to-first-instruction orphan window remains. Missing child identity cannot establish no child; current reconciliation UNKNOWN/no same-occurrence replay is correct, but later occurrence can overlap unrecorded live child. No claim global no-overlap or host-restart identity proof. Keep unresolved custody as UNKNOWN; maintained742 receiving must demonstrate custody across this boundary before unattended adoption. Noclobber O_EXCL serializes the claim name, not publication of complete identity bytes: the newly created file is visible before printf finishes. Do not claim zero claimed-but-unidentified interval from this shell write. Missing/partial identity must remain UNKNOWN, never evidence of no child.",
+    "mirrored_inputs": "507 preserves source mtimes but does not label failed/stale mirror or name refresher.716 correctly retains AsOf and labels complete failed/old/missing metadata in tests, with F4 incomplete case still open. Manual actor default is explicitly manual, not authenticated producer. Maintainer-stopped refresh producer remains unimplemented, Root742 owns it; no fresh unattended capability asserted.",
+    "publication": "Original F1 remains closed: before existing reuse idOf(existing) equals expected ID required or error, no replacement. Synced complete temp + no-replace hardlink avoids process-interrupted partial final names; concurrent16-way and race controls previously passed.716 adds best-effort directory sync without checking durability and documents no host-crash guarantee. No claim actual host crash/power-loss qualification."
+  },
+  "upstream_receiving": {
+    "owner": "Root / zeo-rt-SOW-742 within common741/742 protected layer",
+    "contribution": "Existing deterministic custody scenarios and new incomplete-mirror probe supplied; request actual maintained ownership/port/qualification binding, not another wrapper framework. Maintainer delta exists so reviewer does not duplicate it.",
+    "replacement_condition": "Qualified and installed maintained Runtime occurrence/result operation with demonstrated unattended run replaces wrapper/plist; maintained authenticated snapshot producer replaces manual mirror. Exact paths/sole writer are Root-owned before shared edits."
+  },
+  "qualification": "Original507 draft PR unchanged, no SIGN or install approval. Proposed716 is separate fork delta, not live PR head. Original F1/F2 and narrow same-occurrence F3 closure retained; broader requested guarantees were never accepted.",
+  "evidence_dir": "/Volumes/ZeoWork/zeo-evidence/zeoreviewer/zeocontrolling3-71618e43",
+  "at": "2026-10-20T10:41:43.855372+00:00"
+}

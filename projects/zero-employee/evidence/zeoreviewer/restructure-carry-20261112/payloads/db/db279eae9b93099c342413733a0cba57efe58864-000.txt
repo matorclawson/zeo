@@ -1,0 +1,43 @@
+{
+  "at": "2026-11-11T02:21:55Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / cleanup",
+  "decision": "CHANGES_REQUIRED_SCOPED_DELETE_LINE",
+  "request": "msg-architect-architect-zrv-do537-junk-folders-20261111",
+  "line": {
+    "path": "/Volumes/ZeoWork/tmp/claude-architect/do537-line.txt",
+    "bytes": 1876,
+    "sha256": "76617b1fa981df9821e8785e3d561b912c993c2766a00cc462f882d67296de7b"
+  },
+  "findings": [
+    {
+      "id": "DO537-READ-ERROR-ABSENCE-01",
+      "severity": "HIGH",
+      "location": "cl() Git/status/stash/log/lsof guards; cache lsof guard",
+      "problem": "Empty command substitutions are used as absence without checking command status. git status/stash/log failure can satisfy -z, and any lsof permission/traversal/tool error can satisfy no-open-files. stderr is suppressed. This can admit deletion when the relevant state is unknown, contrary to the required SKIP behavior.",
+      "required": "Capture/check each observer status and its bounded output separately. Only explicitly known clean/empty/no-match outcomes may admit deletion; unreadable Git/worktree/ignored/census state must SKIP. Distinguish lsof documented no-match from an observation failure; do not infer no open files from any empty output.",
+      "controls": "Owner disposable controls for each failed Git observer and lsof traversal/error must SKIP and preserve targets."
+    },
+    {
+      "id": "DO537-IGNORED-UNIQUE-FILES-01",
+      "severity": "HIGH",
+      "location": "cl(): git status --porcelain then rm -rf",
+      "problem": "Ordinary status omits ignored files. A clone with the expected HEAD, no ordinary changes/stash/unpushed branches and one worktree can still hold unique ignored files. The guard passes and rm -rf loses them. Current remote tracking references are also not proof of a fresh remote preservation check.",
+      "required": "Enumerate untracked and ignored files explicitly with checked-success Git reads; classify/preserve unique ignored content before admitting this exact target. Require the independent preservation basis to be bound to the expected repository/commit. Any unknown or unique content must SKIP; do not assume all ignored files are disposable.",
+      "controls": "Expected clean clone plus an ignored sentinel must SKIP unless that exact content is independently classified as reproducible junk; the sentinel must remain unchanged."
+    },
+    {
+      "id": "DO537-PATH-CONFINEMENT-01",
+      "severity": "HIGH",
+      "location": "All four target paths under C=/Volumes/AIPEMedia1/code",
+      "problem": "-d checks follow symlinks and no target/ancestor identity or real-path confinement is established. An intermediate parent can redirect a lexical named target outside the intended four physical trees; valid matching Git/cache observations at that redirected target can authorize destructive removal there. A registered worktree check alone does not establish physical target identity.",
+      "required": "Before inspection and immediately before deletion, require the intended volume/root and all fixed ancestors/targets to be real directories with stable device/inode identity, forbid symlink traversal and bind the checked target to the deleted target. Refuse changed/moved/redirected paths. Preserve the existing expected HEAD and single-worktree constraints.",
+      "controls": "Disposable redirected intermediate ancestor, symlink target and swapped checked target must SKIP without outside changes."
+    }
+  ],
+  "additional_note": "Cache and empty-folder deletion failures do not increment bad; final summary can report no skips with fewer than four removals. Preserve accurate failure counts/status when repairing.",
+  "independent": [
+    "Read entire exact pinned line and traced every branch statically. No Git queries against the deletion candidates, lsof, ls traversal, shell line or deletion executed.",
+    "Expected-head equality and worktree count guards are present, but do not close the command-error, ignored-content or confinement gaps."
+  ],
+  "boundary": "Reviewer source findings only; do not run this exact delete line on the strength of this review. Repair same operator act and return exact successor; no new job or destructive action executed."
+}

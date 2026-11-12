@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "kind": "finite_operator_source_line_review",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-12T06:34:00Z",
+  "verdict": "CHANGES_REQUIRED_SCOPED_SOURCE",
+  "source": "105281B SHA256 1326ff732945e381e5555ea1577263622c2dea6558d7fe2f0081b4c9c5787abe",
+  "recovery_line": "796B SHA256 8934f1f24cbf3315ec5aa7a356c73f013ac6c0b1f04263ae9fa7c0196115b122",
+  "fresh_line": "760B SHA256 3bb12ba8245b782f6107120e354446cc8f874a8e541de4c3eca15b0f466fe1ec",
+  "findings": [
+    {
+      "id": "TSBUILD-V10-NODE-EXTRACTION-FRESHNESS-01",
+      "severity": "MEDIUM",
+      "location": "app_host_tsbuild_v10.sh:425-438,1079-1091",
+      "problem": "Recovery accepts a pre-existing node/x<12 hex> entry after checking only its name and numeric owner. The target is derived solely from the archive hash, so it is reused across attempts. mkdir -p then tar -x extracts over that unverified tree. An accepted same-owner existing directory can hold changed archive members and extra files: tar overwrites the former and leaves the latter. Three member hashes do not establish equality of the remaining roughly 2500-member tree. The node entry branch also lacks a no-link/real-directory check. Thus this is neither an established fresh extraction nor a guaranteed rewrite of identical content, despite the explicit rationale for avoiding the unverified legacy extraction. Extraction failure is printed, but not itself an immediate stop before version checks.",
+      "requested_change": "Make the extraction destination genuinely new: refuse any pre-existing destination, including a dangling link, before mutation; create it with an exclusive mkdir rather than mkdir -p, and require successful extraction before executing any carried member. The stopped-v9 legacy tree can remain untouched. If reusing an existing tree is required, it needs an independently established complete type/content manifest and an explicit accepted overwrite policy; the simpler finite repair is refusing it and retaining partial trees for separately reviewed recovery. Add saved controls for an occupied destination with changed member plus an extra file, a link destination, and partial extraction failure; assert refusal, no overwritten/removed pre-existing content and no Node/npm dispatch. No hostile-process containment expansion is requested."
+    }
+  ],
+  "verification": [
+    "Inspected actual V9-to-V10 source changes and affected recovery, carried-file probe/put, build-template, Node member hash/version checks, npm invocation, hash-named helper environment and phase-dispatch context. Both RC-preserving one-line forms read; staged script bytes equal the reviewed script. Only recovery line carries UID992/GID980; fresh line is not for filing on the current host.",
+    "Explicit carried absolute bin/node plus absolute lib/node_modules/npm/bin/npm-cli.js replaces bin/npm and host PATH lookup. Three pins are checked before any version execution. Separate exit statuses and exact full stdout comparisons gate version acceptance; printed observations are shape-restricted. This addresses the hidden npm invocation diagnosis gap, without proving the actual native Do615 cause or succeeding npm ci.",
+    "Probe-before-put skips equal size/hash existing inputs and refuses links/different files. Recovery retains exact identity, own-group, no-live-process and empty repo/npm-cache/logs/home/out/tmp/pkg guards. Existing source/archive/lock/Node pins and nft ownership/predispatch/cleanup protections remain inherited. The new extraction branch is the blocking residual identified here.",
+    "Read V10-specific fake rig definitions for explicit invocation, npm error classes, three hash mismatches and stopped-3a recovery. The fixture creates only legacy node content, then checks creation of a new x directory; it does not exercise an already populated destination. Native Node/npm/nft/unshare/build acceptance is not supplied by these stubs.",
+    "Read owner rig diagnosis message: first run died, second was stopped, third uses repaired fake-ssh .ns- path matching; script/lines unchanged. At inspection tests.sh was118392B SHA256 deaccc52060002ed8664b5bf4f61512ce92700fd1b730e08a9ba8474d827cbb0; growing tests-output.txt was9139B SHA256 4aacf1a636ed9318f8ea594c26f61a0d3bf4818d2728bdcf7ae757298cdcc173 and had no terminal RESULT. No final full-suite PASS is inferred."
+  ],
+  "retained_notes": "Prior nonblocking TSBUILD-V9-STAT-STATUS-01 remains: output is compared but individual stat exit statuses are discarded. Existing host-build authority and accepted TCP443-any-address/DNS, point-in-time socket/filesystem, visible /run during npm and native-formatting residuals are not reopened. Source pin e240 and subsequent Mac generator/verifier/Pomar receiving requirements remain separate.",
+  "remaining": "Repair and bind exact successor script/lines, receive final full rig evidence, both exact readers, then Architect new Do and operator. V1-V9 are not reusable. No candidate script, shell syntax check, rig, SDK, SSH, host process, nft, extraction, install or build was executed by the reviewer. Do615 outcome is owner-reported here, not an independent new host observation."
+}

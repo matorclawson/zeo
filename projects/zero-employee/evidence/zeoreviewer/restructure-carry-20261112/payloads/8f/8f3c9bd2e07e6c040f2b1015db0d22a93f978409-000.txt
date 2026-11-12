@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeocouncil",
+  "repo_id": 1414798797,
+  "pr": 70,
+  "head": "7d754898220ab0d7580802ed6af5c379f004c060",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "high",
+      "path": "internal/lane/review.go",
+      "line": 192,
+      "text": "ZC70-STORED-PROOF-SCOPED-SENSITIVE-01 remains open: proof() still re-verifies stored envelopes and then only checkScopes, omitting ruleKeySensitive on the CURRENT stored keys. Narrow non-setter B to matching sensitive paths after strict C1 hold; unscoped setter A can still release using B. The new activation-precondition row 11 records but does not repair this authorization bypass. Reapply current sensitive-key rules to each stored proof; add scope-narrowing satisfaction/replay controls and mutation. Both flags staying off contains exposure, but is not source closure or a reviewer-approved waiver."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-01T10:46:25.788703+00:00"
+}

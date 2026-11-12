@@ -1,0 +1,43 @@
+{
+  "sow": "zeoreviewer-SOW-01 / zeofetch-SOW-01 rev12",
+  "at": "2026-10-23T02:50:42.440905+00:00",
+  "repo": "rodriveracom/zeofetch",
+  "pr": 26,
+  "head": "b9dc9bc97bd63e81745ac7e3d6dd2ce8a299c61e",
+  "tree": "f76d40cfbb1d308b30ccfec5ac828457255f887f",
+  "verdict": "AMEND_BOUNDED_SOURCE_INPUT; ONE_NEW_P2_DOM_CLIPPING_GAP; TWO_INHERITED_CONTROLLER_FINDINGS_OPEN",
+  "findings": [
+    {
+      "id": "ZF26-CLIP-F3",
+      "priority": "P2",
+      "file": "browser/dom.mjs",
+      "line": 31,
+      "title": "Viewport containment does not refuse internally clipped text",
+      "observation": "visible() checks bounding rectangle inside viewport and display/visibility/opacity only. A fully in-viewport tweetText with overflow hidden or CSS line clamp and more scroll content passes; extractor reads its complete innerText, even though some lines are not visible. Missing show-more marker does not prove absence of CSS truncation. Ancestor clipping/occlusion also not established by these checks.",
+      "requested_fix": "Fail closed on text/card clipping or line-clamp indicators and overflow-content geometry, including relevant ancestor clipping, before reading text. Add local doubles with contained bounding boxes but scrollHeight>clientHeight/line clamp/overflow or clipped ancestor and no show-more marker; getter must prove hidden text never read or emitted. Future real-browser read requires actual evidence, not these doubles.",
+      "validation": "Static source trace only, no browser/candidate execution or provider reproduction. Actual worker remains OFF."
+    }
+  ],
+  "inherited_open": [
+    "ZF25-VISIBILITY-F1 reserve-await state change reaches extract before selected-list/challenge recheck; new extractor checks focus/visibility but not same selected route/document/challenge, so does not close inherited finding.",
+    "ZF25-STOP-F2 failed/unreadable stop persistence lacks fail-closed controller-local latch; capture.mjs unchanged.",
+    "ZF24-TIME-F1 prior P3 timestamp overflow unchanged."
+  ],
+  "verification": [
+    "Live OPEN exact head/eight-file delta; full DOM helper/doubles/packager/tests/docs and retained controller read. Makefile extends existing Node test glob; prior gate stages retained.",
+    "All24 packet member hashes and manifest3d20ae1f recomputed,14 source/context blobs match remote Git. Owner clean exact make verify300Python+17Node/43typed/234unique assertion kills retain233prior plus preview-host guard;149.42s/exit0/no timeout/survivors.",
+    "Actual preview receipt SHA2568975110d and all5 output lengths/hashes independently verified at handed path; worker only OFF badge, no imports/injection/network; no host grants. Preview not installed by reviewer.",
+    "DOM selectors restricted to List/primary-column and original card with exact URL/time/text, but local doubles are not actual provider/public-status proof; scope.publicList is owner assertion as documented."
+  ],
+  "evidence": {
+    "packet": "/Volumes/ZeoWork/zeo-evidence/zeofetch/reviews/browser-dom-b9dc9bc9-20261023",
+    "manifest_sha256": "3d20ae1f1b7388508ff8a29cd5a0d6e8a305765fea71d571f603ce8a5c234fc1",
+    "log_sha256": "71d5c1e75b4a3876265aa369b4700486c03e04fb8d810fb4a34e6c1f3053efab"
+  },
+  "limits": [
+    "Council retains whole-source/gate/rights/privacy disposition and DT actual receiving separate. No independent gate execution or source approval transfer from merged25.",
+    "No actual Chrome gesture/storage/authenticated intake/DT writer/privacy/lifecycle/readback+purge acceptance, extension installation/provider read or availability.",
+    "No X API/credential/session work; arxiv original/DT staging/C1C2 retained."
+  ],
+  "next": "Same PR26 repair clipping and inherited controller windows with exact controls/fresh gates; bounded successor recheck. Existing source rounds remain linked, no duplicate relay."
+}

@@ -1,0 +1,60 @@
+{
+  "kind": "finite_source_review",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "seat": "zeoreviewer",
+  "actor": "Codex/OpenAI 01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "issued_at": "2026-11-09T21:53:41Z",
+  "subject": "App TLS diagnostic v3",
+  "sha256": "6cc69d1db5ecfb49a27e068c341c3354ba604c92b13e2d64bc4384956a2a5d23",
+  "ready_line_sha256": "c464f65fd7dae32be908542dab00498685f045ace7cf1bfc8d392b3d4aca1c46",
+  "verdict": "ADEQUATE_SCOPED_SOURCE_NOT_EXECUTED",
+  "findings": [
+
+  ],
+  "evidence": [
+    {
+      "path": "app_host_tls_diag_v3_line_ready.txt",
+      "bytes": 704,
+      "sha256": "c464f65fd7dae32be908542dab00498685f045ace7cf1bfc8d392b3d4aca1c46"
+    },
+    {
+      "path": "app_host_tls_diag_v3_line.txt",
+      "bytes": 651,
+      "sha256": "7ac5d0e8b77929571f72a47de047711bd7139c7cde4378da32aa2c6fb2c499f0"
+    },
+    {
+      "path": "app_host_tls_diag_v3.sh",
+      "bytes": 20502,
+      "sha256": "6cc69d1db5ecfb49a27e068c341c3354ba604c92b13e2d64bc4384956a2a5d23"
+    },
+    {
+      "path": "diff-v2-to-v3.txt",
+      "bytes": 21317,
+      "sha256": "aadd66be86db599b069a58e802e8dcd202dd91115d38d2b270fa7c65f31b50b3"
+    },
+    {
+      "path": "remote-text-for-reading.txt",
+      "bytes": 9156,
+      "sha256": "1aa43e84af009df4c13afe02bb8bcaa0932a9312ee290b1e13cf0e3ca405b261"
+    },
+    {
+      "path": "tests-diag-v3-output.txt",
+      "bytes": 1831,
+      "sha256": "a6b0eac13e06da8a02c109ee290927736701e7b71ebe7ecec06a53934f5b9ef7"
+    }
+  ],
+  "execution": "Complete current script, README, ready line and complete saved 48/48 synthetic output read; all six SHA256SUMS entries independently checked. v2 was not previously reviewed here, so current script was read in full rather than assuming v2 approval. No candidate, rig, operator or host execution.",
+  "closed": [
+    "DIAG-IMPORT-CONTEXT-01: documented line-start text walk refuses relative file imports in baseline/imported files, unsupported paths, unresolved snippet names and depth exhaustion; supported absolute import context preserved.",
+    "DIAG-BUILD-FAILURE-01: checked mk/app/wr helpers, baseline cmp before appended newline, baseline validate before variants, all candidates required nonempty; saved failed-copy/unequal-copy/write/append/invalid-baseline controls received.",
+    "DIAG-IPV6-REDACTION-01: added IPv6/bracketed/mapped/zoned address redaction before charset and output closed list; explicit saved controls received."
+  ],
+  "notes": [
+    "VX uses the pinned public certificate and staged key read in place by root, never copied or printed; VT uses a throwaway pair. Both retain b2 site shape with paths changed into temporary workspace. Public-key equality check and certificate digest bound through ready line; actual certificate/key contents not inspected by reviewer.",
+    "Line-start bounded text walk is not arbitrary effective Caddy configuration parsing; source sufficiency is scoped to its documented supported host layout.",
+    "No reload/restart/stop or production config/file placement is present in source. Normal completion verifies temporary directory absence. Diagnostic is not deployment authorization or live App acceptance.",
+    "48/48 is saved synthetic author evidence, not real Caddy 2.6.2 or real-host verification. No permission-denied binary was run via another route.",
+    "VX/VT outcomes can guide cause investigation but cannot by themselves prove a unique cause. Do473 actual rollback and eventual diagnostic result remain outside this source review.",
+    "The four-item author grouping combines the three reviewer findings with Council/Architect requested real-pair comparison; reviewer does not claim to have originated all four."
+  ]
+}

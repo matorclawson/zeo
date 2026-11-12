@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/dt-animationstudio",
+  "repo_id": 1159694060,
+  "pr": 378,
+  "head": "69ac8145c88834ee3c0ef2ad12e5ebeb2b7cf881",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "packages/cli/src/ops/assets/asset-lock.ts",
+      "line": 401,
+      "text": "ASSET378-RECEIPT-SYMLINK-WRITE-01 (static): materializeAssets validates cache/view ancestors but writes receipt.v1.json with default writeFileSync. Pre-create that receipt path as a symlink to an unrelated writable file; materialization follows it and truncates/overwrites the external target. The new confinement checks never inspect the receipt inode. Refuse symlink/nonregular/multiply-linked receipt targets before effects and publish through an exclusive safe temporary regular file plus an appropriate guarded replacement. Add a disposable sentinel symlink test proving external bytes are unchanged; no production art needed. This inherited receipt-write path remains a gap in the current hardening slice."
+    },
+    {
+      "severity": "medium",
+      "path": "packages/cli/src/ops/assets/asset-lock.ts",
+      "line": 493,
+      "text": "ASSET378-DOCTOR-NONREGULAR-READ-01 (static): inspectOneAsset records ASSET_NOT_PORTABLE_FILE for a non-file copy target, then unconditionally readFileSync(target). Replacing a previously copied view payload with a FIFO with no writer blocks doctor and resolve instead of returning the refusal; device/nonregular targets also reach the read. Return/refuse before reading a disallowed type, and use a bounded nofollow/nonblocking opened-file check for approved regular targets so swapped paths cannot reintroduce it. Cover an isolated FIFO under an external test deadline and an ordinary valid copy. No candidate execution was performed."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-10T17:38:33Z"
+}

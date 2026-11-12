@@ -1,0 +1,26 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "zeroemployeeorg/zeocore",
+  "repo_id": 1337139177,
+  "pr": 217,
+  "head": "3e22d0ff425801cb16498a23dc99c4b8008916eb",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "id": "CORE217-EXTENDED-BOUNDARY-BODY-FALSE-POSITIVE-01",
+      "severity": "MEDIUM",
+      "location": "src/zeo_core/integrations/pandoc/_mime.py:371",
+      "problem": "The new _BOUNDARY_EXTENDED.search(raw) searches body bytes as well as headers. A valid plain-text message ending with body Example; boundary*0=ab matches the semicolon/parameter regex and is refused as message_too_complex even though its Content-Type is text/plain and no extended MIME boundary was declared. The same prose in a text leaf is affected. Existing new prose controls omit the semicolon and therefore miss this regression.",
+      "requested_change": "Limit the extended-boundary rejection to actual bounded MIME Content-Type header parameter sections, preserving folded/nested headers and refusal before expensive parsing. Add plain-text and multipart-leaf positives containing semicolon followed by boundary*0=/boundary*= prose, while keeping actual extended multipart declarations refused. Do not weaken the header-less-part complexity bound."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-12T07:12:03Z"
+}

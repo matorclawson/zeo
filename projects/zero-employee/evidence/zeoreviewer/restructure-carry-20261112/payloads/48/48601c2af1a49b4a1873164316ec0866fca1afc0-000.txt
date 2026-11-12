@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeocontrolling",
+  "repo_id": 1426249005,
+  "pr": 36,
+  "head": "f03cb312a4d00db3392727281669f3aed6550b37",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "path": "internal/census/census.go",
+      "line": 160,
+      "text": "CTL36-UNTRACKED-CONFIG-01: Explicitly select untracked reporting for the scratch git-status probe. git status --porcelain inherits status.showUntrackedFiles, which can be no. A scratch checkout with LocalOnly=0, only untracked work, and that setting returns empty status; Uncommitted becomes0 and Classify labels real work disposable. Pass --untracked-files=normal (presence/status-entry count) or all (actual individual file count) explicitly and add a real-repository regression with status.showUntrackedFiles=no and untracked content. Also label the normal-mode line count as status entries rather than exact files, since untracked directories collapse to one entry. No full second walk is needed for the normal-mode option."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6.1-sol",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-10-26T03:40:38Z"
+}

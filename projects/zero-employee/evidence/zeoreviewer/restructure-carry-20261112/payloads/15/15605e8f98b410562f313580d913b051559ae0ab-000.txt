@@ -1,0 +1,141 @@
+{
+  "sow": "zeoreviewer-SOW-01 / zeocore-SOW-43 rev6 / flagship-resources-SOW-01",
+  "at": "2026-10-22T05:24:25.675991+00:00",
+  "repo": "zeroemployeeorg/zeocore",
+  "pr": 172,
+  "head": "22ca1e4fe8457a7151c75462609b8bc0fbe71b0a",
+  "tree": "f7f94106777df1672e4858129a5aff430fd15d2f",
+  "verdict": "COUNCIL_F1_CORRECTION_CLOSED_STATIC; NO_NEW_FINDING_IN_BOUNDED_FINDER_SUCCESSOR",
+  "findings": [],
+  "authority_input": "/Volumes/ZeoWork/zeo-evidence/zeocouncil/reviews/2026-10-22-zeocore-172-9469a191-CHANGES.md",
+  "prior_review_limit": "Earlier reviewer NO_NEW_FINDINGS missedfalseabsence fromfirst100projection. CouncilF1 identifiedthis. Prior disposition is historical; successorreview includesregression.",
+  "verification": [
+    "Complete changed finder/http/test/doc delta read; five fullremote changed blobs pinned. Otherdiffhunks are inheritedCore171agents/session, not claimedas independently approved bythisfinderrecheck.",
+    "Pointresponses now retainprojectedsixfields for allaircraft withinunchanged1MiB bound. 300rowcontrolsolematchat249 survives. Otherendpointscap100 retained.",
+    "Providertruncated/partialTrue or total>returned length marksFlightSearch.partial; messagepartialbranch precedesempty-NoFlightsFound. Oversize mapsfixederror+partialTrue, no truncatedJSONdecode.",
+    "Newcontrols testlatermatch, empty/providerpartialvariants, oversize andprivatefielddiscard;11mutationXMLs haveexpectedassertionfailures/0errors. Earlierformattingpreimagemismatch is explicitlynotaclaimedkill."
+  ],
+  "pins": [
+    {
+      "path": "src/zeo_core/integrations/briefing_sources/flight.py",
+      "blob": "5545c8164d944c84d2062089f7a37ebdc6afa2c3",
+      "sha256": "375a32e7028a159b73e1e37ded0db2a5db94ef6a59db4e79260954c2470220b3"
+    },
+    {
+      "path": "src/zeo_core/integrations/briefing_sources/http.py",
+      "blob": "21102296724425038e6684eb9dfe5842c97a2888",
+      "sha256": "8b535608f2eec40e8b6a90ad2b5ab27df834c3b382fd4cd50eaa2f296c05a9fa"
+    },
+    {
+      "path": "tests/test_integrations/briefing_sources/test_flight.py",
+      "blob": "d8d1fd15f3ec1e4e618065a55f94371eb82a5e45",
+      "sha256": "38e110b5f9bedddadc77270b587df4438b35dd03926bcb17a31ac399afd21463"
+    },
+    {
+      "path": "tests/test_integrations/briefing_sources/test_http.py",
+      "blob": "35fc1af2ef84d4b818e8d878d284478ef0662555",
+      "sha256": "10a5c90ea687ba30202d941ea5d9264ee6eb103245bc3f57a801be45c6d0832c"
+    },
+    {
+      "path": "docs/integrations/briefing-sources.md",
+      "blob": "56480de377b183aee8bb7dc9dc3705484e3ff977",
+      "sha256": "7ad943f27ac43223a8b13c4674980ba40da0192d0d3d8b68ed0e339d5f7ef4c7"
+    }
+  ],
+  "owner_evidence": {
+    "gate_log": "/Volumes/ZeoWork/rasa/core-real-source-20261022/finder-F1-normal-push-22ca1e4-20261022/command.log",
+    "sha256": "0e17548d7e2c72108db0f1006ebd357c6fabe9b0f08057827683c84aeae459dd",
+    "verified": "Hash/head match;7033passed/9skipped/21subtests/92.51%/docs/verifycomplete ownerrun inspected. No reviewerexecution.",
+    "mutation_receipt_sha256": "19dba5504483b81c0806ccf417f56df228663ef8b0689a05212140d198fc289d",
+    "proof": [
+      {
+        "name": "point_first100",
+        "failure_messages": [
+          "AssertionError: assert [] == ['TST1']\n  \n  Right contains one more item: 'TST1'\n  Use -v to get more diff",
+          "AssertionError: assert [] == ['TST1']\n  \n  Right contains one more item: 'TST1'\n  Use -v to get more diff",
+          "AssertionError: assert [] == ['TST1']\n  \n  Right contains one more item: 'TST1'\n  Use -v to get more diff",
+          "AssertionError: assert [] == ['TST1']\n  \n  Right contains one more item: 'TST1'\n  Use -v to get more diff"
+        ],
+        "sha256": "ff55acef27ab69e5c865a9bc44ab9328e75da18d594cb3d902ee201cf320e49f"
+      },
+      {
+        "name": "missing_partial",
+        "failure_messages": [
+          "AssertionError: assert False is True\n +  where False = FlightSearch(candidates=(FlightCandidate(callsign='TST1', airline",
+          "AssertionError: assert False is True\n +  where False = FlightSearch(candidates=(FlightCandidate(callsign='TST1', airline",
+          "AssertionError: assert False is True\n +  where False = FlightSearch(candidates=(FlightCandidate(callsign='TST1', airline"
+        ],
+        "sha256": "dbcb19f3ed9f20e8033392323b76fa69811e421d9db08da09b5a089151f3fda0"
+      },
+      {
+        "name": "oversize_no_partial",
+        "failure_messages": [
+          "AssertionError: assert False is True\n +  where False = FlightSearch(candidates=(), fetched_at=datetime.datetime(2026, 10"
+        ],
+        "sha256": "55f772d9d08c15b7f0752e579f5a8b82e063ce824b117904bf01f9cab4e3d43a"
+      },
+      {
+        "name": "radius_cap",
+        "failure_messages": [
+          "Failed: DID NOT RAISE SourceUnavailableError"
+        ],
+        "sha256": "4e7df554c01ab2c9ccbef53449e295fb24a75d0a7d7150a1f2df708e29a7aab3"
+      },
+      {
+        "name": "route_destination",
+        "failure_messages": [
+          "AssertionError: assert 2 == 1\n +  where 2 = len((FlightCandidate(callsign='TST0001', airline='Synthetic Airline', origin"
+        ],
+        "sha256": "0b92841900674ce8f603ee783d0fb23f1061e320cb0f287b331429922219ec9b"
+      },
+      {
+        "name": "invented_altitude",
+        "failure_messages": [
+          "AssertionError: assert (9999.0 == 25000)\n +  where 9999.0 = FlightCandidate(callsign='TST0001', airline='Synthetic Airli"
+        ],
+        "sha256": "8c7ffe4f2a6dd039feea2b25e4c6efc4dad8fbee5b94c2faf945a6d31e48465f"
+      },
+      {
+        "name": "candidate_cap",
+        "failure_messages": [
+          "AssertionError: assert ['TST2', 'TST..., 'TST7', ...] == ['TST2', 'TST...TST5', 'TST6']\n  \n  Left contains 2 more items,"
+        ],
+        "sha256": "8b55b9316ef8bcff532067d1ba8fba04d8295fbdb3cf15eab51cfd349c9f3114"
+      },
+      {
+        "name": "cache_freshness",
+        "failure_messages": [
+          "AssertionError: assert ((FlightCandid...knots=350.0),) == ()\n  \n  Left contains one more item: FlightCandidate(callsign="
+        ],
+        "sha256": "844cf1edb0ba41a800812d2ed2f460e37df800a7d37c2260b5e098a92c54ac68"
+      },
+      {
+        "name": "ambiguous_duplicates",
+        "failure_messages": [
+          "AssertionError: assert ['TST1', 'TST...TST4', 'TST5'] == ['TST2', 'TST...TST5', 'TST6']\n  \n  At index 0 diff: 'TST1' != "
+        ],
+        "sha256": "9f7c70239ef7718b7d11b52000b481ab94eb6a6e9e1cf244333a40b31ef8245f"
+      },
+      {
+        "name": "invented_airline",
+        "failure_messages": [
+          "AssertionError: assert 'Invented Airline' == 'Synthetic Airline'\n  \n  - Synthetic Airline\n  + Invented Airline"
+        ],
+        "sha256": "0808a6bdef5631994fa7bef7f6697bc254b45c7d1165f4b771c97bb79a1d7d98"
+      },
+      {
+        "name": "new_host",
+        "failure_messages": [
+          "AssertionError: assert not [<Request('GET', 'https://evil.invalid/v2/callsign/TEST123')>]"
+        ],
+        "sha256": "9f015ac1e5c1c9845d4328093e8d840bb7426cfbe0218d1a6d5d0ccbcdf45bc0"
+      }
+    ]
+  },
+  "limits": [
+    "Council retainsfinalindependentF1/exacthead acceptance; byteboundedpointscan replacesoldnumeric100 wording and requiresowningrecordreconciliation, notanewhost/dataset/dependency grant.",
+    "No provider/globalinbound-completeness: boundedpoint response andpartialroutetable coverage mustbesurfacedbyconsumer.",
+    "No reviewer candidateexecution/livecall; normalmerge/release/classdiscovery-selection-fourcards acceptance remain."
+  ],
+  "next": "Core/Council finalexacthead receiving, issuerfoldpointscanbound againstold100wording, normalreleaseandconsumeracceptance."
+}

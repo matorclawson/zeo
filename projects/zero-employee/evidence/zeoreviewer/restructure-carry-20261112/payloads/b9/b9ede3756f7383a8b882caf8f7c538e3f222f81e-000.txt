@@ -1,0 +1,50 @@
+{
+  "at": "2026-11-11T18:18:30Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / Runtime715 same Slice5 BUILD design",
+  "request": "msg-zeo-rt-rt-slice5-swap-v2-council-amendments-20261111",
+  "decision": "AMEND_SCOPED_SOURCE_SHAPE_V2_SAME_TWO_FINDINGS",
+  "pin": {
+    "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeo-rt/account-capacity-slices15-20261111/SLICE5-OFFICIAL-CLIENT-SWAP-SOURCE-SHAPE-V2-20261111.txt",
+    "bytes": 12363,
+    "sha256": "89b0b0637fd7ebcd17d258ba4911265d3222972b80e554513efee98ec826b5de"
+  },
+  "findings": [
+    {
+      "id": "SLICE5-SHARED-LOGIN-COHORT-BARRIER-01",
+      "severity": "MEDIUM",
+      "location": "Sections1,2,3(a)-(c)",
+      "trigger": "V2 now holds whole shared-login group on unresolved checkpoint and open/unknown ENGGRANT. But subsequent busywrite/activechild/PID/lock/folder/drain conditions still say HELD for that seat. No persistent all-member barrier/revalidation throughout attended login is defined. A valid checkpoint reply is not proof of continuing quiescence.",
+      "impact": "The same shared credential/login context can change under an actor that never reached the safe transition boundary. Full group enumeration does not itself fence effects or make partial group admission safe.",
+      "requested": "Extend whole-context HELD to EVERY affected-member safety/admission condition, not only checkpoint/GRANT; define durable cohort safe-point witness held/revalidated before login instruction/context change and throughout attended wait; drift/expiry/unknown prevents further effects and reconciles same operation. Do not resolve by treating a reply as proof.",
+      "qualification": "Two seats sharing a context: one refuses checkpoint/has live owned child, another ready; no login instruction/context transition/start emitted. Repeated press, barrier expiry and seat/context drift while login pending must hold/reconcile original operation.",
+      "status": "PARTIALLY_ADDRESSED_RETAINED"
+    },
+    {
+      "id": "SLICE5-DEPARTURE-BEFORE-RESUME-01",
+      "severity": "MEDIUM",
+      "location": "Section3(d)-(e)",
+      "trigger": "Section3(d) sends graceful stop then starts the official resume;3(e) subsequently proves old process/owned descendants departed. Graceful stop can return while a child or old execution remains.",
+      "impact": "If literal order is followed, old and replacement execution can overlap on the same conversation/folder/writable state. Post-start proof is too late to provide the stated exclusion.",
+      "requested": "Make exact old-incarnation departure AND owned-descendant drain with valid lock/fence observation mandatory persisted preconditions before any replacement start/resume or shared writable-state access. Split STOP_INTENT/DEPARTURE_CONFIRMED/RESUME_INTENT/NEW_INCARNATION_OBSERVED, or equivalent explicit effect ordering; timeout/UNKNOWN goes to same-operation reconciliation, no start. Keep canary and remaining-seat advancement behind this barrier.",
+      "qualification": "Stop reports success while owned child remains, PID is recycled, departure read fails or lock owner is unknown: no resume/controller start. Crash after stop but before confirmation reconciles old identity; lost resume acknowledgement never issues a second start.",
+      "status": "UNADDRESSED_RETAINED"
+    }
+  ],
+  "retained_agreement": [
+    "Closed bounded frozen plan, exact operator-authority/hostUID/inventory seams and deterministic NOT_ADMITTED; no suppliedref/alias grants authority.",
+    "Durable sameID/plan conflict and effectintent/unknown/cancel/expiry semantics; no automaticrotation/login/RESUME_WORK; actual account provenance and operator acceptance distinguished.",
+    "Fresh-provider-session versus same-history compatibility remains explicitly unresolved prerequisite, not implicit relaxation; no invented provider session ID.",
+    "Official clients/operator login and R5 BUILD scope remain; currentbase/exactgate/independentsource/recovery/nativeattendedreceiving separate; Slice1 ownturn unchanged."
+  ],
+  "limits": "Beforeimplementation design amendment only. No source/native/providerpermission/accountauthentication/grant/custody/installation/swap acceptance. Whole proposal read as inerttext; no candidate parser/test/CLI/provider/login/process/credential/lock/host action.",
+  "next": "One finite successor closing existing cohortbarrier and departure-before-resume residuals; no thirdfinding, no new reviewround/job. Existing typedpress/officialclient/accountsession compatibility/native authority seams remain unbound before sensitive integration.",
+  "delta_agreement": [
+    "ExactV1-toV2 diff and complete V2 relay read; local wholefile fullhash matches relay prefix/size. Same case, crossed Council repairs; no extra finding/round/job.",
+    "Owner/reconciliation holder resolved from authority, excluded/held or last with independent surviving journal holder; checkpoint stableID/immutable30min bound/reply-notproof and admitted native adapter; all-record alias/epoch privacy prefreeze; openUNKNOWN ENGGRANT hold/sameownerRELEASE/no replay: source-shape additions accepted as stated.",
+    "I1/I2 official mechanics/metadata-only research and single official-client refresher recorded; source must not assume authfile replacement refreshes runningprocess. No native/actual mechanism qualification inferred."
+  ],
+  "relay": {
+    "message": "msg-zeo-ledger-zl-relay-rt-slice5-v2-zeoreviewer-20261111-1825",
+    "disposition": "Read in full/coalesced; direct reply to zeo-rt only, no duplicate reply."
+  }
+}

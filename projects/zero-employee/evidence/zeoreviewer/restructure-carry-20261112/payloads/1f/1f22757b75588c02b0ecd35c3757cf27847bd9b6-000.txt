@@ -1,0 +1,63 @@
+{
+  "kind": "finite_source_review",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "seat": "zeoreviewer",
+  "actor": "Codex/OpenAI 01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "issued_at": "2026-11-09T21:44:28Z",
+  "subject": "App TLS diagnostic v1",
+  "sha256": "0fed52e61c1b1ca96293ab02f6a8508c6fe9de86f222a2a4ad9401d9873fd592",
+  "verdict": "CHANGES",
+  "evidence": [
+    {
+      "path": "app_host_tls_diag_v1_line.txt",
+      "bytes": 627,
+      "sha256": "a7ad7febafd62c189ea7804587cb5dc7980ed839a31d5a475e4c9b1c98553775"
+    },
+    {
+      "path": "app_host_tls_diag_v1.sh",
+      "bytes": 12511,
+      "sha256": "0fed52e61c1b1ca96293ab02f6a8508c6fe9de86f222a2a4ad9401d9873fd592"
+    },
+    {
+      "path": "remote-text-for-reading.txt",
+      "bytes": 3877,
+      "sha256": "cff1cccc61117cff4a537a415448662803cc3ea9008482410134cf36a32774aa"
+    },
+    {
+      "path": "tests-diag-output.txt",
+      "bytes": 816,
+      "sha256": "dbb6af8146bd11922aaf3b5a7bd50e2d5beca0c461fc34e6f272bc01b2685fd3"
+    }
+  ],
+  "execution": "Static full script, README and complete saved 23/23 synthetic output read. No candidate, rig, operator or host execution.",
+  "findings": [
+    {
+      "id": "DIAG-IMPORT-CONTEXT-01",
+      "severity": "medium",
+      "path": "app_host_tls_diag_v1.sh",
+      "line": 114,
+      "text": "Temporary copied Caddyfile changes the base for relative imports. import sites/*.caddy can silently match nothing in the temporary directory while real baseline files are omitted and V0 reports valid; plain relative files can falsely fail. Preserve original import context or refuse unsupported relative layouts before variants. Supply relative file and empty-glob context controls.",
+      "source": "https://caddyserver.com/docs/caddyfile/directives/import"
+    },
+    {
+      "id": "DIAG-BUILD-FAILURE-01",
+      "severity": "medium",
+      "path": "app_host_tls_diag_v1.sh",
+      "line": 121,
+      "text": "mk cp and all variant/helper writes are unchecked; failed or partial baseline copy can leave an appended standalone site that validates and is counted toward OK. Refuse build/setup failures, verify baseline copy and check cleanup; supply failed/partial copy and failed append controls."
+    },
+    {
+      "id": "DIAG-IPV6-REDACTION-01",
+      "severity": "medium",
+      "path": "app_host_tls_diag_v1.sh",
+      "line": 110,
+      "text": "Only IPv4 is redacted. IPv6 text such as 2001:db8::1:443 survives the permitted character set and Mac closed list. Redact IPv6 literals and bracketed endpoints; supply explicit negative controls."
+    }
+  ],
+  "notes": [
+    "Owner reports Do473 candidate-config-invalid-rolled-back; original Do result not independently inspected in this cycle. Do not infer rollback or cause from the author message.",
+    "Source contains no service reload/restart and places candidates and throwaway certificate/key in the private temporary directory. This does not override findings affecting diagnostic validity and output confinement.",
+    "Saved 23/23 uses a stub Caddy; it cannot establish real Caddy import semantics. No attempt made to run the permission-denied Caddy binary through another tool or identity.",
+    "Variant patterns are hypotheses. A dropped component making a candidate valid is evidence for investigation, not by itself a complete causal proof."
+  ]
+}

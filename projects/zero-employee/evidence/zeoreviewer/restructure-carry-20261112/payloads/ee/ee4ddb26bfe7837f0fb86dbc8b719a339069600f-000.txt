@@ -1,0 +1,55 @@
+{
+  "at": "2026-11-11T05:36:38Z",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "boundary": "Independent static source and original evidence receiving only. No candidate execution, tests, models, gates, sockets, SSH, host, process, lock, install, reload, dispatch or operator actions.",
+  "request": "msg-zeomessenger-zm-figures-v11-read-zeoreviewer-20261111",
+  "decision": "CHANGES_REQUIRED_SCOPED_SOURCE_SAME_THREE_FINDINGS",
+  "pins": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/DO-SERVERFIGURES-20261110/DO-LINE-v11.txt",
+      "bytes": 381,
+      "sha256": "f2f6d7528e15a5f2fd68cccd020a16f50b4785f61ab8e9463a073d1033d6f71d"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/DO-SERVERFIGURES-20261110/DO-FIGURES-V11-MINI.py",
+      "bytes": 8505,
+      "sha256": "8157ff13304f937643353ded529a531b5bc29e959c3af772de3c0e330db0a33c"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/DO-SERVERFIGURES-20261110/zmsgd-figures-v11.sh",
+      "bytes": 20483,
+      "sha256": "69d87557e1a9aa09f21abe1492e4805bbebde7a5c4b87638f941e70cc7fdfdb6"
+    }
+  ],
+  "findings": [
+    {
+      "id": "FIGURES-V8-RAW-TIME-SKIP-01",
+      "severity": "MEDIUM",
+      "status": "SAME_FINDING_RESIDUAL_IN_V10",
+      "problem": "Anchored prefix is not a complete canonical receipt shape. Literal time-key count misses escaped equivalent keys and whitespace before colon; old canonical prefix plus later escaped/spaced current-time duplicate is still skipped before decode. Malformed suffix still skipped. Coverage decode only checks defined request_id/outcome/time, omitting normal request_id1..80 syntax; empty/invalid id can establish covers_full_window.",
+      "static_counterexamples": [
+        "{\"time\":\"2026-11-10T00:00:00Z\",\"request_id\":\"x\",\"outcome\":\"accept\",\"\\u0074ime\":\"2026-11-11T05:00:00Z\"}",
+        "{\"time\":\"2026-11-10T00:00:00Z\",\"request_id\":\"x\",\"outcome\":\"accept\",\"time\" : \"2026-11-11T05:00:00Z\"}",
+        "{\"time\":\"2026-11-10T00:00:00Z\",\"request_id\":\"\",\"outcome\":\"accept\"}"
+      ],
+      "required": "Validate complete canonical producer record including complete key/string syntax, no duplicate/escaped equivalents/ambiguous suffix before undecoded skip, or use structured decode for ambiguous rows. Coverage must pass the SAME complete receipt-validation predicate as normal path including request_id regex. Malformed old rows retain truthful unparsed accounting. Keep original finding; no new case/tests executed by reviewer."
+    },
+    {
+      "id": "FIGURES-V9-PROFILE-NUMERIC-01",
+      "severity": "MEDIUM",
+      "status": "UNCHANGED_OPEN",
+      "problem": "Profile pst awk numeric coercion precedes raw field validation, concatenated digit regex and unchecked uptime unchanged. relabel reaped_children_cores is accurate but does not repair numeric bounds.",
+      "required": "Original requested raw per-field/numeric/uptime/start/elapsed validation and UNKNOWN controls remain."
+    },
+    {
+      "id": "FIGURES-V9-CENSUS-UNKNOWN-01",
+      "severity": "MEDIUM",
+      "status": "UNCHANGED_OPEN",
+      "problem": "Failed cgroup/proc comm observations still silently become empty/continued samples dividedby12 and none. No sample completeness/proven-empty distinction added.",
+      "required": "Original complete/partial/UNKNOWN sample accounting remains, failed samples never full valid zero denominator."
+    }
+  ],
+  "delta": "Complete mirror-section addition and wrapper/line pin delta read. Does not modify the existing raw-time/profile/census paths; same three MEDIUM findings carried without a new review assignment.",
+  "note": "New mirror counters/divergences are bounded-tail observations (4MiB, first line discarded). A zero divergence row is not proof of no divergence over the complete SINCE window without coverage evidence. No mirror serve/parity decision inferred.",
+  "limits": "Source only; no final numbered host line acceptance or diagnostic dispatch."
+}

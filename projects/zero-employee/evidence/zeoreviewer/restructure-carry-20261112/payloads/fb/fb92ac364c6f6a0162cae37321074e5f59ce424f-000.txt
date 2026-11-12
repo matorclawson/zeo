@@ -1,0 +1,181 @@
+{
+  "kind": "combined_finite_source_review",
+  "sow": "zeoreviewer-SOW-01 rev17 / zeoapp-SOW-34 rev15",
+  "repo": "rodriveracom/zeoapp",
+  "pr": 153,
+  "head": "5505198f638c1ab74a750083546bb9cce80eeec8",
+  "github_base": "f9bf3fdc05dac6020d46ef439401b83ab3b02b4d",
+  "delta_from_previously_reviewed": "38066e8710f867259b80b124dfd09869104e2a77",
+  "dependency": "PR1529f55376c remains owner-declared integration prerequisite",
+  "contracts": {
+    "repo": "rodriveracom/zeocontracts",
+    "pr": 7,
+    "head": "bd6ccf9c56810868b8613e25168d765efeb47d86",
+    "all_eight_vendored_files_match_upstream_and_lock": true
+  },
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "high",
+      "path": "app/ConversationWeb/published_web_feeds.py",
+      "line": 128,
+      "text": "A1: any accepted retained alerts.json is unconditionally source_state=current,retained=False; self.clock/updated_at age is not consulted and source digest absent. An old empty generation hides the UI unavailable/no-all-clear warning indefinitely after provider stops. Derive truthful state from original timestamp and explicit freshness policy; preserve timestamp/digest; cover stale-empty/future/missing/malformed generations without task loss."
+    },
+    {
+      "severity": "medium",
+      "path": "specs/zeoapp/manifest.json",
+      "line": 14,
+      "text": "A2: provides operator-todos declares tasks.schema.json for zeo-operator-tasks/1/items, whereas /api/todos serializes zeoapp.operator-todos/v1/groups. provides task-alerts declares closed provider snapshot schema whereas API adds source_state/retained. Distinguish pinned ingress and API output contracts (or explicit pinned transform/output schema), and validate actual responses including unavailable branches against declared wire schemas."
+    }
+  ],
+  "app_blobs": [
+    {
+      "path": "app/ConversationWeb/organisation_service.py",
+      "oid": "60880d72fdb7a9d18051aa29e9f0f42a6f269859",
+      "bytes": 8531,
+      "sha256": "41622e1e892750d01495dec8dba087102b98e5f8ed38eea051e23214528824cf"
+    },
+    {
+      "path": "app/ConversationWeb/published_web_feeds.py",
+      "oid": "288629c64de2ca98b853be1275d5782cd4c11c4a",
+      "bytes": 6703,
+      "sha256": "9d3b39ad05f6b7a21efe0e75be033a4b61131256f40e44ec59f99a02a7f8537f"
+    },
+    {
+      "path": "app/ConversationWeb/test_todos.py",
+      "oid": "73f5b3c83a231a8a236b1e872ce294890b862a4b",
+      "bytes": 20279,
+      "sha256": "5d544e106defaa4f3d93c1993d4c3c55193d067f1f52689e5e836e265b9730e3"
+    },
+    {
+      "path": "app/ConversationWeb/todos_service.py",
+      "oid": "ec0bbfec0877085cf6b3ada638595626d1054601",
+      "bytes": 5052,
+      "sha256": "53476a35353485a79f14d27848524df74f42e450434317b8cc5b36eff6b41013"
+    },
+    {
+      "path": "app/TodosWeb/src/api.ts",
+      "oid": "401480336bb1ab6b387137660a88d712acb66351",
+      "bytes": 4522,
+      "sha256": "121f3adf6bbaad91969f3b41593895a1a31ee5b82265fd23997ee07857fe60c5"
+    },
+    {
+      "path": "app/TodosWeb/src/workspace.tsx",
+      "oid": "bf1b462bc48c9b794a5112751f344c8d406c24da",
+      "bytes": 12877,
+      "sha256": "ed289ac0181d6ef68c0e6866fe08208caf9befb2ea502698c3417d9f93be054f"
+    },
+    {
+      "path": "app/TodosWeb/tests/todos.spec.ts",
+      "oid": "06828275afd82411e8bbf6ff76b8af64752fafdf",
+      "bytes": 17402,
+      "sha256": "032234d06110f592521e97ad2e383e17bf03a8ecc073d137166636f65dbc2b0f"
+    },
+    {
+      "path": "contracts/zeoapp-web-v1/LOCK.json",
+      "oid": "4b684748ad2e516c6e6b9d75e9f71c4581cadd57",
+      "bytes": 1051,
+      "sha256": "19ea04327c9c4dddab490cb3a12fbf8d1afaefc8050083758f472e4bd7e008d7"
+    },
+    {
+      "path": "contracts/zeoapp-web-v1/README.md",
+      "oid": "d4ae8fbae776e0037a37192a4a327b4924f5e7d2",
+      "bytes": 963,
+      "sha256": "0721919bab4043110005c66bd82d29bd959d07c3bc2c79807d39f34e4001e915"
+    },
+    {
+      "path": "contracts/zeoapp-web-v1/alerts.fixture.json",
+      "oid": "c5ad631fee3ad2a03953f4bb101452cf6ffb35b3",
+      "bytes": 313,
+      "sha256": "ba697ac2e36c5d1d5bcfae4d6ec77de85fba182263a8b24d11bbc52c20436a3f"
+    },
+    {
+      "path": "contracts/zeoapp-web-v1/alerts.schema.json",
+      "oid": "17450c9969af2dadeebc827a9559adecb39150b1",
+      "bytes": 1629,
+      "sha256": "20397511be2289d32452cafd127b7f622d2d98591163f31ac643b0f1c4ae083b"
+    },
+    {
+      "path": "contracts/zeoapp-web-v1/manifest.json",
+      "oid": "68e08d75ad908dcaf5d251ac1637fbf768dcc59a",
+      "bytes": 5866,
+      "sha256": "a49bb3c511fb2e7da00c93ed4da1cd67108960e58011efe0e84076a9466cbc56"
+    },
+    {
+      "path": "contracts/zeoapp-web-v1/tasks.fixture.json",
+      "oid": "b25cacbaf005ad93bb786abe6da6bc37c45a62b8",
+      "bytes": 542,
+      "sha256": "824dc2f1f44de631bc95bb73d1d7e1d1ca33f520e518faae95b93260ef0692ea"
+    },
+    {
+      "path": "contracts/zeoapp-web-v1/tasks.schema.json",
+      "oid": "a404d6d5d542d1e2e5e1faca79307b344de05874",
+      "bytes": 4455,
+      "sha256": "795f715d235b3aa26855510c85231376766f1e92a942de6cac2c7a66c86ed71a"
+    },
+    {
+      "path": "contracts/zeoapp-web-v1/unavailable.fixture.json",
+      "oid": "7e90580196ef2053dab9b38b4b14f095529b3771",
+      "bytes": 178,
+      "sha256": "d4170031ca5e5b8443d31a37d1ee76aab705d565589e7e499768774de4570c9d"
+    },
+    {
+      "path": "contracts/zeoapp-web-v1/unavailable.schema.json",
+      "oid": "3e95563aefaed75c3ef1dd7ba9756ffdf39caaf2",
+      "bytes": 561,
+      "sha256": "383e7c41f701093dd693a90afba2312b85c7def04f650950f802450dbc5b4dc3"
+    }
+  ],
+  "contract_blobs": [
+    {
+      "path": "specs/zeoapp/README.md",
+      "oid": "d4ae8fbae776e0037a37192a4a327b4924f5e7d2",
+      "bytes": 963,
+      "sha256": "0721919bab4043110005c66bd82d29bd959d07c3bc2c79807d39f34e4001e915"
+    },
+    {
+      "path": "specs/zeoapp/alerts.fixture.json",
+      "oid": "c5ad631fee3ad2a03953f4bb101452cf6ffb35b3",
+      "bytes": 313,
+      "sha256": "ba697ac2e36c5d1d5bcfae4d6ec77de85fba182263a8b24d11bbc52c20436a3f"
+    },
+    {
+      "path": "specs/zeoapp/alerts.schema.json",
+      "oid": "17450c9969af2dadeebc827a9559adecb39150b1",
+      "bytes": 1629,
+      "sha256": "20397511be2289d32452cafd127b7f622d2d98591163f31ac643b0f1c4ae083b"
+    },
+    {
+      "path": "specs/zeoapp/manifest.json",
+      "oid": "68e08d75ad908dcaf5d251ac1637fbf768dcc59a",
+      "bytes": 5866,
+      "sha256": "a49bb3c511fb2e7da00c93ed4da1cd67108960e58011efe0e84076a9466cbc56"
+    },
+    {
+      "path": "specs/zeoapp/tasks.fixture.json",
+      "oid": "b25cacbaf005ad93bb786abe6da6bc37c45a62b8",
+      "bytes": 542,
+      "sha256": "824dc2f1f44de631bc95bb73d1d7e1d1ca33f520e518faae95b93260ef0692ea"
+    },
+    {
+      "path": "specs/zeoapp/tasks.schema.json",
+      "oid": "a404d6d5d542d1e2e5e1faca79307b344de05874",
+      "bytes": 4455,
+      "sha256": "795f715d235b3aa26855510c85231376766f1e92a942de6cac2c7a66c86ed71a"
+    },
+    {
+      "path": "specs/zeoapp/unavailable.fixture.json",
+      "oid": "7e90580196ef2053dab9b38b4b14f095529b3771",
+      "bytes": 178,
+      "sha256": "d4170031ca5e5b8443d31a37d1ee76aab705d565589e7e499768774de4570c9d"
+    },
+    {
+      "path": "specs/zeoapp/unavailable.schema.json",
+      "oid": "3e95563aefaed75c3ef1dd7ba9756ffdf39caaf2",
+      "bytes": 561,
+      "sha256": "383e7c41f701093dd693a90afba2312b85c7def04f650950f802450dbc5b4dc3"
+    }
+  ],
+  "qualification": "Static only. App owner reports staticPASS and full qualification/mobile artifact build running; reviewer has not run/read terminal qualification. No whole approval, artifact completeness, installation or live acceptance.",
+  "issued_at": "2026-11-09T15:30:25Z"
+}

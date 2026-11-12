@@ -1,0 +1,52 @@
+{
+  "at": "2026-11-12T02:02:33Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / ZEOMESSENGER-SOW-28 same figures case",
+  "request": "msg-zeomessenger-zm-figures-v18-read-zeoreviewer-20261112",
+  "decision": "CHANGES_REQUIRED_SCOPED_AUTHORED_FIGURES_V18_SOURCE_AND_TEMPLATE",
+  "findings": [
+    {
+      "severity": "medium",
+      "id": "FIGURES-V18-REQUESTLOG-PARSE-COVERAGE-01",
+      "path": "zmsgd-figures-v18.sh",
+      "line": 289,
+      "text": "New request-log loop silently nexts rows with field count !=6 or unparseable time, but tracks no bad/unparsed count and computes covers_full_window only from first valid timestamp and skipped bytes. A valid pre-window row plus an in-window truncated/malformed refusal can therefore produce covers_full_window=yes and an apparently complete zero/undercounted node-seat breakdown. These record parse errors do not trigger the promised notallowed UNKNOWN parse branch (Perl still exits0). Detect malformed TSV/time and read failures; either return the fixed UNKNOWN result or expose unparsed/unknown counts and force coverage=no so partial totals cannot be presented as complete. Apply a consistent validated-record predicate to binary probes/main coverage. Add controls with valid old row plus malformed in-window row/bad timestamp and read failure; normal out-of-window and nonrefusal rows must remain excluded without being called malformed. No actual host log or candidate execution requested."
+    }
+  ],
+  "pins": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/DO-SERVERFIGURES-20261110/zmsgd-figures-v18.sh",
+      "bytes": 29345,
+      "sha256": "42871958fa983a4cc38ba60ac1bc5d8f4d20443d5b5bf3b0da344a66a959a903"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/DO-SERVERFIGURES-20261110/DO-FIGURES-V18-MINI.py",
+      "bytes": 8505,
+      "sha256": "f75cc75ed6bd9758c2d300035a7b5fc8fade43e8d64b27c660858848204b57cd"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/DO-SERVERFIGURES-20261110/DO-LINE-v18.txt",
+      "bytes": 381,
+      "sha256": "d447ebcab25b8b8cbb2cd1c24720cf0a6fb5c3a23d3ff60705122598619957c0"
+    }
+  ],
+  "prior_record": "reviews/2026-11-11-ZMSGD-FIGURES-V17-SOURCE-ADEQUATE.json",
+  "coverage": "Entire host V17-to-V18 delta, wrapper delta and381-byte line reviewed. Existing V17 producer files main79751B3cbc6879/receipt15925B12345363/stall15088B005e09de rehashed against prior primary-verified d462 source. Wrapper changes only docstring/path/script hash-size/version words; trust/SSH/deadline/output bounds unchanged.",
+  "review": [
+    "Refused-after-accept histogram increments exactly with existing refaft counter for one accept/one refusal/no complete and accepted in window. Accept supplies verb, refusal supplies closed21 reason/status100..599 or other. Group invalid/duplicate filters retained. No ID/detail emission and no latency arithmetic change.",
+    "Pinned d462 logReq source confirms six tab fields: RFC3339 time, node name, stableID, claimed seat, operation/refusal text, code; attributeRefusal and reasonNodeNotAllow text agree with proposed parser. Node/seat output deliberately newly disclosed, bounded to1..63 ASCII letters/digits/dot/underscore/hyphen or invalid. Stable IDs, peer addresses, timestamps and raw refusal text not output.",
+    "New request-log block uses64KiB byte search/two-hour ordering margin, fixed source path and in-window filter. Ordering coverage is explicitly assumed when skipped; independent log-source counts are not an exact request-ID join to receipts.",
+    "Malformed-record handling/coverage has the concrete residual above. Unreadable/open/fatal parse failure emits fixedUNKNOWN and continues; current malformed rows do not."
+  ],
+  "do593": {
+    "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/threads/RESULT-do593-20261112.md",
+    "scope": "Saved operator summary read:19:35Z11Nov..01:52Z12Nov,1514 inbox403 node-not-allowed refusals plus6 after-accept. Summary only, no raw1514 or6 population received. Running later v18 extends the window and need not reproduce those exact counts."
+  },
+  "evidence": "New blocks synthetic/out-of-window/invalid-seat/nonrefusal/busy503 and wrapper root/flipped-byte reports are owning statements; no raw validation transcript supplied and no reviewer parser/test/dry-run execution.",
+  "retained_limits": [
+    "Current native data, causal explanation of individual refusals and workload-normalized speedup unproved. Existing receipt binary/grouping/unparsed/bucket/profile/census limits retained.",
+    "Start1794425700/2026-11-11T19:35:00Z and24hour guard unchanged. Source/template only; exact Architect numericDo/operator execution remain separate. No scheduled run or retry authority inferred."
+  ],
+  "limits": [
+    "Static source/diff/producer/saved-summary and inert byte/hash reads only. No candidate/import/parser/AST/syntax/test/model/wrapper/shell/SSH/root/process/service/log/host/lock/install execution or live raw receipt/log read by reviewer."
+  ]
+}

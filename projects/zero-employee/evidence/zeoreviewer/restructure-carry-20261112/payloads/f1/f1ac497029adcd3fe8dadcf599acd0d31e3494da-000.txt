@@ -1,0 +1,32 @@
+{
+  "at": "2026-11-11T02:50:54Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / Runtime715 Ops11 App34",
+  "decision": "AMEND_SCOPED_INTERFACE_DESIGN_V6",
+  "request": "msg-zeo-rt-rt-private-state-v6-ops-four-answers-20261111",
+  "supersedes_current": "reviews/2026-11-11-PRIVATE-STATE-BOUNDARY-V5-RECEIPT-CLOSURE-PHASE-AMEND.json",
+  "source": {
+    "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeo-rt/app-linux-runtime-20261110/PRIVATE-STATE-PROGRAM-BOUNDARY-V6-20261111.md",
+    "bytes": 46046,
+    "sha256": "c1eda7f63c97fa6a66b7ae8ce721ec55a895b833cdca71539cc0b040f1c83215"
+  },
+  "findings": [
+    {
+      "id": "PRIVATE-STATE-SNAPSHOT-PHASE-01",
+      "severity": "MEDIUM",
+      "status": "UNCHANGED_FROM_V5",
+      "problem": "V6 retains V5 immutable snapshot custody manifest requiring each auth chain, while rollback snapshot precedes restore and fresh auth retirement/verification. V6 Q1-Q4 additions do not distinguish phase-applicable snapshot proof from later immutable auth proof.",
+      "required": "Explicit phase-specific immutable snapshot with existing selection/capture proofs and pending auth when appropriate, separately linked later rollback auth proof before startup, no snapshot rewrite or reused activation auth. Same joint contract case; preserve after-restore auth ordering."
+    }
+  ],
+  "delta_receiving": {
+    "q1": "AGREE_SCOPED_DESIGN: bounded observational journal_state exact fields, closed/null namespace mapping, original ctx/phase/substep/intent comparison, missing/corrupt/unconfirmed UNKNOWN, no repair or advance by read.",
+    "q2": "AGREE_SCOPED_DESIGN: immutable operation transition manifest frozen PREPARED; separate target artifact identities, original ctx on interrupted reconcile, own ctx for independent rollback. Exact envelope owner schema still required.",
+    "q3": "AGREE_SCOPED_DESIGN: durable cleanup_pending before fallback dispatch, UNKNOWN/closed/no restart/reopen; truthful uncertain edge state; attended same verify_backup on original ctx/ns/parent/scratch, no recapture, proof and cleanup both required. Flag clearance durable only after proof; startup/reopen requires normal auth/health. Tests required, not executed.",
+    "q4": "AGREE_SCOPED_DESIGN: install init/v7 authority, ordinary core v8/feed then adapter store last; no pre-taken store/reverse callbacks, explicit stage dispositions and installed-state evidence required."
+  },
+  "retained": [
+    "V5 distinct receipt-chain residual remains SOURCE_ADDRESSED; V4 TEN-field privacy and typed errors retained.",
+    "Proposed shared successor only; final App helper/schema/pins, SAME Ops revision agreement, implementation controls and native evidence NOT_HELD."
+  ],
+  "verification": "Complete V5-to-V6 delta read, exact bytes/hash verified; prior source review retained. No candidate/helper/tests/native/host/private payload or effects executed."
+}

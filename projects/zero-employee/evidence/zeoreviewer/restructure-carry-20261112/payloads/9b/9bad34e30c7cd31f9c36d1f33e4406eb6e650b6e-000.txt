@@ -1,0 +1,84 @@
+{
+  "at": "2026-11-11T18:45:48Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / pomar-SOW-87 same Do549 recovery",
+  "request": "msg-pomar-pomar-do549-paired-ref-recovery-r1-whole-source-line-review-20261111",
+  "decision": "AMEND_WHOLE_SOURCE_AND_SINGLE_FIXED_LINE_R1",
+  "packet_commit": "676a76b4d11bf594f80cef385e26b975938a29e9",
+  "packet_files": {
+    "START-RECOVERY-PROBE-ONCE.py": {
+      "bytes": 10735,
+      "sha256": "c8424a8abb0ee53aa8a8b83d7c52d6c9c8f31212f9042dc8b0a828a9a7778476"
+    },
+    "TEST-RECOVERY-LAUNCHER.py": {
+      "bytes": 10650,
+      "sha256": "ba0b4f55090b7fac6a662a24ee5eda4b6f048a31c217098646e83ee513a19ac6"
+    },
+    "SOURCE-LOADER.py": {
+      "bytes": 1876,
+      "sha256": "c4379687e66f187ef08797c57fb60ea1b5d090e9d0d56489edb85985eea94f84"
+    },
+    "TEST-PAIRED-CONFIG.py.log": {
+      "bytes": 1876,
+      "sha256": "00b9ac41652388699253d629433f3451a3f99f101d4e98de10136627b00d1017"
+    },
+    "OPERATOR-PAIRED-REF-RECOVERY.line.txt": {
+      "bytes": 924,
+      "sha256": "cb970f161016ecb347270228e98c39345249da1c57286e2e66a5c86d91134b09"
+    },
+    "CLOSURE-EXACT.json": {
+      "bytes": 405,
+      "sha256": "027de54178eb0052b319152697fe7a79569c7ff6297cc3ea0c3ed379ea057e7e"
+    },
+    "TEST-RECOVERY-LAUNCHER.py.log": {
+      "bytes": 1849,
+      "sha256": "6e0436cac2a8841fc2b0b695c6555997a93854447176a2d1dadcd1316df7d1d9"
+    },
+    "APPLY-PAIRED-REF-AND-PROBE.py": {
+      "bytes": 10774,
+      "sha256": "57c6d6acd24e795f8ee2db79687b8bbe7731722fcb37142bac42944e66c6f187"
+    },
+    "TEST-PAIRED-CONFIG.py": {
+      "bytes": 6754,
+      "sha256": "0af33cacf376c2f0a288188bf498f0c87036b51c8c2b367841b3d95ca887e5f1"
+    }
+  },
+  "retained_helper": {
+    "bytes": 27087,
+    "sha256": "5b8a877654a6d9f4897606c60c3169f048aaf60b2c407dd357cfdc4567d1a893",
+    "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeoreviewer/POMAR-PROBE-A692-20261111/ENG-PROBE-CONFIG.py.data"
+  },
+  "findings": [
+    {
+      "id": "DO549-RECOVERY-CTL-GROUP-01",
+      "severity": "MEDIUM",
+      "location": "APPLY-PAIRED-REF-AND-PROBE.py perform after start_fenced and before release",
+      "trigger": "start_fenced reloads daemon but only proves process/ownerAPI/drain/key. Retained original main explicitly checks new ctl.sock gid410or411 then chowns410:411 and rechecks660. New perform omits that block. Launcher strictly demands410:411/0660; daemon socket creation may produce primarygid410 (run directory0700 has no setgid).",
+      "impact": "Class config is changed, original closed and admission released before the one-use child refuses CTL_CUSTODY or cannot connect. The existing old socket group does not survive socket recreation.",
+      "requested": "While fenced, restore retained exact control-socket custody normalization/readback after restart: socket/uid410/mode0660 and admittedgid410or411, chown410:411 nofollow then reverify before release/dispatch. Unknown or changed socket must hold before reopening. Keep classes/plist/binary/key limits unchanged.",
+      "qualification": "Integrated perform model where restart createsctl410:410:0660: repair/readback precede release and normalcaller dispatch. Badtype/owner/mode or failedchown/readback -> no release/child. Existing rootfake mocks start/release and launcherfake assumesgid411, so23reportedPASS do not cover composed transition."
+    },
+    {
+      "id": "DO549-RECOVERY-CLOSURE-PATH-01",
+      "severity": "MEDIUM",
+      "location": "Root perform write_new(OLD/REFUSED_BEFORE_ADMISSION.json) through UID503-owned continuation ancestors",
+      "trigger": "Root writes closure via stringpath into callerowned OLD directory. read_pin guards leafdescriptor only; no retained nofollow directory chain/anchored dirfd for the later rootwrite. Caller can replace an ancestor with symlink between validation and write. O_NOFOLLOW in retainedwrite_new covers only final leaf.",
+      "impact": "Root can create fixed closure file outside intended original-admission directory through replaced ancestor; root-owned finalmarker alone does not establish pathconfinement.",
+      "requested": "Anchor and verify the intended original-admission directory using nofollow descriptor-relative traversal/retained directory FD, then create+fsync fixedleaf relative to that FD. Reject ancestor symlink/owner/mode/drift and preserve root one-usejournal. Do not rely only on preflight lstat or a last path check. Equivalent design must avoid rootwrite through mutable ancestorpaths.",
+      "qualification": "Substitute OLD/ancestor symlink before closurewrite: no write outside anchored originaldirectory and no admission release/dispatch on detected drift. Include directoryrename/replacement control and pinned405B closure integrity."
+    }
+  ],
+  "read_scope": [
+    "All9immutablepacket files fetched from primaryAPI at676a76b4; each GitblobSHA+manifestbytes/fullSHA verified. Whole10774B coordinator,10735B launcher,924Bline,source-loader,2testmodels/logs/closure/manifest read. Retained27087B helper rehashed/fulltextread; its main not invoked.",
+    "Paired classonly source_ref mutation, exactold503/intent/currentconfig/binaries/key checks, rootprivateoneusejournal/lock,0700/drain/stop/noUID410/mirrorhandles,correctedexistingmirrorread-only git,closure/release/childintent/drop503 and capturedpinnedone-shot launcher traced. Unknown/clienterror no replay or gueststop in source; node-only admission is not qualifiedresult/Appbuild.",
+    "Roottests8PASS and launcher15PASS are isolated/mock supplier evidence, not realhost/native effects or reviewer runs. Source-loader is retained oldnormalcallerloader, whereas924Bcandidate line pins rootcoordinator directly; no testqualification transfer to unexecuted fixedline.",
+    "Current6d03source server.go listen usesnetListen+chmod withoutgroupnormalization; mirrorsPath matches venueRoot/mirrors/name.git. This is sourcecontext only, not installeddaemon/nativeobservation. Originalhelper explicitly covers ctlgroupfix."
+  ],
+  "original_do549": {
+    "path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/threads/RESULT-do549-20261111.md",
+    "bytes": 934,
+    "sha256": "2c8f92421920fe45ee2a80741066b9ce25ae9d8b3632191415dd071c477f513a",
+    "read": "Saved operator traceback confirms original attempt refused at client nonzero; original lacked printedclientstderr. Detailed exact503 text is ownerprovided guardedprecondition, not proven by this abbreviated savedresult alone."
+  },
+  "authority": "Architectans_36618e172c1a8546 scope reported by owning addressedrequest/immutablemanifest. This review grants no root/service/guest/execution authority. Finite repair in same case, one reviewer route, no extraCouncilround/job.",
+  "boundary": "Static source/primaryimmutableAPI and own inert bytes/hash/text only. No parser/import/AST/compile/syntax/test/model/root/CLI/SSH/socket/service/process/config/key/guest execution or file-effects simulation."
+}

@@ -1,0 +1,63 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "source_sow": "zeocontrolling-SOW-01",
+  "pr": 5,
+  "requested_head": "dc8b5a3d125b472caa4aa3918c0b7017ae3d48b7",
+  "observed_successor": "67c849368841dae6c286ee83f34eed07d006cb9d",
+  "verdict": "CHANGES_REQUIRED",
+  "review_scope": "Complete four-file delta from 0f0d1ed9 to dc8b5a3d read, four complete downloaded file Git blobs verified; complete additional test-only delta to 67c84936 read. Live PR OPEN/non-draft/unmerged at 67c84936.",
+  "source_pins": [
+    {
+      "path": "deploy/run-report.sh",
+      "bytes": 11282,
+      "git_blob": "46f6085067ad22c8899e21e7ae03b28aa3895419",
+      "sha256": "22c71a0954bea9f91b0c8eb324d9d4aac607613f7dbedfac8dc1ac01ea7650fb"
+    },
+    {
+      "path": "deploy/test-run-report.sh",
+      "bytes": 10718,
+      "git_blob": "4bcd79bb3d96b92cab6cfdad581ce4b26ae541f0",
+      "sha256": "2db1d0151af181396dd09239c43ca161b651a016eb3b171d02aa12f9cd829c34"
+    },
+    {
+      "path": "internal/report/report.go",
+      "bytes": 24833,
+      "git_blob": "8933cb60a345f12ebab3b0d860f70e0a2daa47a0",
+      "sha256": "b7fd3eb08bf6cc71682c040bb9c1f48c56ec451e0c7daca75540cfcdcd643e12"
+    },
+    {
+      "path": "internal/report/report_test.go",
+      "bytes": 16723,
+      "git_blob": "885deaf49ac59eebcd535e38f9c0377e4aec9459",
+      "sha256": "9384f3b4fc5cae006c9922d37365e45b722cd61da9f8cdffb092f1977fcdc9da"
+    }
+  ],
+  "findings": {
+    "ZCTL5-F1": {
+      "status": "CLOSED_STATIC",
+      "reason": "All seven link-bearing current row cells pass through splitHistorical before linksFor. Negative historical-only and positive current-SOW controls inspected."
+    },
+    "ZCTL5-F2": {
+      "status": "CLOSED_STATIC",
+      "reason": "Single-outcome named bypass removed. Only explicit docLinked attaches. Missing/unlinked C3 negatives and current-link positive controls inspected."
+    },
+    "ZCTL5-F3": {
+      "status": "OPEN",
+      "severity": "HIGH",
+      "location": "deploy/run-report.sh:139",
+      "trigger": "A succeeds mkdir(run.lock), then is suspended before writing run.lock/pid. After >120 seconds B, for a different due/trial key, treats absent identity plus directory age as a stale token, deletes the directory and acquires replacement. B dispatches. A resumes, writes its own identity into the replacement shared pathname and dispatches its different occurrence. Both collectors can run; occurrence hard links do not serialize different keys.",
+      "required": "Do not infer owner death from missing identity or age. Make ownership publication/acquisition and reclaim safe for a live paused initializer, or fail closed with explicit recovery. Add a deterministic pause immediately after successful mkdir and before identity write; age beyond threshold without real sleep if appropriate, start different-key contender, resume original, assert at most one collector and replacement ownership preserved.",
+      "controls_received": "dc8b adds same-stale-token A/B barrier control. 67c84936 additionally tests an old wrapper EXIT against an already replaced owner token. These controls address their stated interleavings but do not exercise the uninitialized live-owner case."
+    }
+  },
+  "validation": "Static source/delta review only. Author make verify and mutation results attributed; no candidate source execution, install, schedule activation or independent full-gate claim.",
+  "authority": "Council retains whole-head deploy review on existing PR5 docket. No approval envelope or sign request.",
+  "next": "Maintainer fixes remaining initialization/reclaim case; bounded exact-head recheck, then Council whole-head decision; maintained installation and consumer acceptance remain separate.",
+  "at": "2026-10-21T07:24:51.800773+00:00",
+  "pr_comment": "https://github.com/rodriveracom/zeocontrolling/pull/5#issuecomment-6310482753",
+  "crossed_followup": {
+    "message": "msg-zeocontrolling-20261021T072141Z-3badaa",
+    "disposition": "Coalesced: this exact 67c84936 successor and its explicit old-wrapper EXIT control were already included in b0d982f. F1/F2 CLOSED_STATIC; remaining F3 is the distinct live initializer before pid publication. No new review round or approval.",
+    "at": "2026-10-21T07:25:49.829159+00:00"
+  }
+}

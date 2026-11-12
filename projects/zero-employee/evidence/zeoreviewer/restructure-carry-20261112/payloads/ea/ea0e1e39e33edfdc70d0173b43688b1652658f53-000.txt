@@ -1,0 +1,95 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "at": "2026-10-24T18:18:55.551051+00:00",
+  "reviewer_native": "01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "publication": "LOCAL unpushed reviewer record",
+  "method": "Static source and trusted JSON/hash/GitHub data only; no candidate imports/compiler/tests/gates executed.",
+  "state": "SOURCE_CHANGES_SAME_APPROVED_FIVEPATH_IMPLEMENTATION",
+  "repo": "rodriveracom/zeoruntime",
+  "repo_id": 1328057021,
+  "head": "469f43e849e6de09f56846dd1d56dfdefba0fdad",
+  "tree": "8daf25cc78587aea41b13d338f46a4177e127ac8",
+  "base": "482801237e5f1901ca7af9565c14b95c1b7f3434",
+  "coverage": "zeo-rt-SOW-715 prospective finite publisher assignment; Root reports Architect ans_7ae3e60841548c3f authorizes implementation now; no new start vote requested.",
+  "full_postimages": [
+    {
+      "postimage": "publisher-cmd_zeo_publish.go",
+      "bytes": 9484,
+      "sha256": "97d238735a16532f7de82d46053932c20b446a2b74e4954399bb5defbef08dd3",
+      "read": "IN FULL"
+    },
+    {
+      "postimage": "publisher-cmd_zeo_publish_own_lane_test.go",
+      "bytes": 1499,
+      "sha256": "915fb29b02bd3e0e856a5c056aafe1cc1a7c7837b1ac94cf24c25b3aa6bb8eba",
+      "read": "IN FULL"
+    },
+    {
+      "postimage": "publisher-internal_publish_own_lane.go",
+      "bytes": 8852,
+      "sha256": "1dad55e09466a2d126e0020920e1d5ba19d43916945937d0d3a19fb7ceb82549",
+      "read": "IN FULL"
+    },
+    {
+      "postimage": "publisher-internal_publish_own_lane_test.go",
+      "bytes": 11953,
+      "sha256": "146a531f2dd386145b8463b837c4893d82c1621a521548e325bed73fb02f7476",
+      "read": "IN FULL"
+    },
+    {
+      "postimage": "publisher-internal_publish_publish.go",
+      "bytes": 28369,
+      "sha256": "b7f2c38299828d763fac37c6fccf4999a7c7826f211428149c1fd0618e16d622",
+      "read": "IN FULL"
+    }
+  ],
+  "findings": [
+    {
+      "id": "PUB469-LOG-01",
+      "severity": "HIGH",
+      "condition": "Council D2",
+      "location": "internal/publish/own_lane.go:136",
+      "finding": "Verify checks only retained log size and SHA256; HEAD/dirty/exit checks at 158-162 use JSON, not wrapper frames inside the log. Positive fixture own_lane_test.go:46 is synthetic complete full-gate test log with no HEAD/DIRTY/EXIT frames. Thus a ratified internally inconsistent record/log pair passes this code boundary.",
+      "repair": "Parse agreed wrapper framing from retained log bytes, require exact H and clean before/after plus terminal EXIT0 consistent with record and policy. Refuse absent, malformed, duplicate/conflicting, wrong-H, dirty and nonterminal/nonzero frames even after recomputing log and ratified record digests. Add valid framed positive and assertion-killing guards."
+    },
+    {
+      "id": "PUB469-REF-01",
+      "severity": "HIGH",
+      "condition": "Council D4",
+      "location": "internal/publish/own_lane.go:35",
+      "finding": "Neither OwnLaneRecord nor OwnLanePolicy binds an exact publication ref. Line193 only enforces generic AllowedRefPattern. An unchanged ratified record/digest and H can be reused for another allowed principal ref, and PublishVerified pushes the current Publication.Ref.",
+      "repair": "Bind exact destination ref in independent ratification and require equality with publication ref. Add refusal for second individually allowed ref with same record/digest and zero new destination side effects. Preserve permitted-ref and destination hardening. Demonstrate repeated identical(repo,H,ref) is a no-op under D4."
+    },
+    {
+      "id": "PUB469-LABEL-01",
+      "severity": "LOW",
+      "condition": "Council D7",
+      "location": "internal/publish/own_lane.go:158",
+      "finding": "Required/output provenance is own-lane; not isolated, missing explicit author-run attribution required by D7.",
+      "repair": "Use own-lane, author-run, non-isolated wording consistently in record validation, CLI output and fixtures; retain rejection of isolated-worker/signed-CI claims."
+    }
+  ],
+  "holds": [
+    "Explicit own-lane mode selected before signed-CI key access; no failed-CI fallback.",
+    "Shared publish.go input/destination extraction preserves existing signed-CI checks and destination/ref/checkout/credential protections.",
+    "Strict JSON, externally supplied ratified digest, bounded regular descriptor reads and hash/source checks remain."
+  ],
+  "validation": {
+    "targeted_owner_race_log": {
+      "bytes": 1318,
+      "sha256": "7e26318cd962d6975ce1086a8abd3a5e9db0f10446c227d715a0744cde6a858d",
+      "read_and_hash_verified": true,
+      "head": "469f43e849e6de09f56846dd1d56dfdefba0fdad",
+      "dirty_before": 0,
+      "dirty_after": 0,
+      "exit": 0
+    },
+    "full_gate": "RUNNING per supplied owner packet, no PASS inferred",
+    "guard_mutants": "Pending owner evidence, no assertion-kill acceptance inferred",
+    "legacy_test": "Unchanged 38296B SHA6e772124f180561c16203b9095bdbf772fedfd7e946d77168fe112fd3111b7f4; legacy green run not independently qualified here."
+  },
+  "council_record": "/Volumes/ZeoWork/zeo-evidence/zeocouncil/reviews/2026-10-24-zeo-rt-publisher-ownlane-design-d842af0b-ADEQUATE-WITH-CONDITIONS.md full read including newly appended Council CHANGES. Independently identified D2/D4 coincide. Additional Council D1/D3/D6 conditions remain for owning repair; this review does not waive them.",
+  "owner": "zeo-rt repairs same five paths; zeo-rt-review and Council independent receiving.",
+  "bootstrap": "Separate supported bootstrap only; candidate self-publication forbidden. Existing merger map/custody owner readback obligation preserved; no actual mapping or installed capability inferred.",
+  "next_acceptance": "Exact successor full source packet and full gate/guard evidence under same review; then ratifier/bootstrap/normal integration and actual backup/nextPR workflow acceptance."
+}

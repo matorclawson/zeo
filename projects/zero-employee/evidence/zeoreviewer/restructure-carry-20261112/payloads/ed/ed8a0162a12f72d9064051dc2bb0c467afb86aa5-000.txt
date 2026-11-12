@@ -1,0 +1,50 @@
+{
+  "sow": "zeoreviewer-SOW-01 / zeocontrolling-SOW-01",
+  "at": "2026-10-24T05:15:39Z",
+  "input": "msg-zeocontrolling-zeocontrolling-g1-zeoreviewer-20261024d",
+  "repo": "rodriveracom/zeocontrolling",
+  "repo_id": 1426249005,
+  "pr": 15,
+  "head": "5a200c51209de46f9ae888cd319b505c477549ac",
+  "stack_base": "3bb2d0dd2724f7124ddc13424aa279423aa22250",
+  "state": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "id": "CTL15-F1",
+      "severity": "MEDIUM",
+      "path": "internal/seatoverview/gather.go",
+      "line": 355,
+      "text": "Partial repair only: separate open list now flags its1000 cap, but live merged list cap is ignored (only len(open) sets incomplete) and default commits still first100 without pagination/cap coverage. Busy repositories therefore still silently truncate evidence used for drift/progress/replay. Paginate required time window or mark every truncated read partial/exit20 and prevent unsupported definitive state/absence claims. Add merged-list-at-limit and default-commit-at100 controls alongside existing open-cap control."
+    },
+    {
+      "id": "CTL15-F2",
+      "severity": "MEDIUM",
+      "path": "internal/seatoverview/gather.go",
+      "line": 286,
+      "text": "Branch fix consumes obsolete PushEvent.payload.commits. GitHub removed commit summaries in Oct2025; current repository events carry repository_id,push_id,ref,head,before with no commits. Unmarshal succeeds with nil Commits, adds no feature-branch evidence, yet branchOK becomes true; stale default branch plus a fresh unmerged branch still falsely DORMANT. Independently observed actual repository PushEvents omit commits, matching official changelog/docs. Use supported ref/head/before identifiers to read real commit metadata under bounded coverage, or mark evidence unavailable/UNKNOWN; schema-faithful fixture without commits must not claim complete/no work. Preserve comments-only negative, current branch/fork positive, failed/incomplete lookup UNKNOWN, assignment/dedup semantics."
+    }
+  ],
+  "checks": [
+    "Focused re-review of d3fb583b..5a200c51 complete delta. PR14 documentation note already reviewed; new branch attribution/optional flags and tests do not repair original F1/F2. Exact gather Gitblob f56323f071d274d3763163b41d514856f3a5909d verified, SHA2563239236b13574d5c2800639d7e39a823ea0df8852e4f7091f9bb0a08b8a2e8f8.",
+    "Owner ran on eng-uk-0006. Independently hashverified exact-head full gate SHA99536cd7cb3340e6bd8f3f3ba4f52d79e77949a63fb0918d5fdea249197cef63; HEAD5a200c51, DIRTY0, HOST ENG-UK-0006, DIRTY-AFTER0, EXIT0. No reviewer candidate execution.",
+    "Existing authoritative current Events API schema and independently observed target-repository payload evidence retained from prior review; new fixture still supplies obsolete payload.commits. No fabricated replay or new execution claimed."
+  ],
+  "sources": [
+    "https://github.blog/changelog/2025-08-08-upcoming-changes-to-github-events-api-payloads/",
+    "https://docs.github.com/en/rest/using-the-rest-api/github-event-types#pushevent"
+  ],
+  "limits": "Declared map/where-work-lands/oneowner assignment enhancements owner-reported Architect direction; they do not repair current Events API/schema or unreported caps. No source approval/install/realconsumer acceptance.",
+  "next": "Same PR15 fix supported branch evidence with schema-faithful controls and allread partialcoverage; exact correctedhead/admittedgate then normal Council receiving. No new campaign.",
+  "gate_path": "/Volumes/ZeoWork/zeo-evidence/zeocontrolling/gate-logs-eng/pr15-5a200c51-make-verify.log",
+  "unsigned": {
+    "path": "/Volumes/ZeoWork/zeoreviewer/reviews-workspace/reviews/2026-10-24-zeocontrolling15-5a200c51-unsigned.json",
+    "bytes": 1970,
+    "sha256": "b8dae86ccaf8438fd672a24d2b4f958fc604518a89f98e780e4bdd584a00b071"
+  },
+  "delivery": {
+    "state": "ANSWERED_AND_STORED_CONFIRMED",
+    "owner_reply": "ans_b699512fed1b4d2f",
+    "council_message": "msg-zeoreviewer-zrv-ctl15-5a200c51-existing-changes-20261024",
+    "review_commit": "6092014"
+  }
+}

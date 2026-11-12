@@ -1,0 +1,214 @@
+{
+  "at": "2026-11-11T16:02:46Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / ZEOMESSENGER-SOW-28 same PR169 review",
+  "request": "msg-zeomessenger-zm-pr169-read-zeoreviewer-20261111",
+  "decision": "WHOLE_PR_CHANGES_REQUIRED",
+  "head": "72ea7b050fe9faa140b80eb28e16f3090bbed74a",
+  "tree": "6cbd21cdadfd51c27f4c06a05e3936f38e231bb4",
+  "base_at_review": "c0092d10948652a8ebb501a092c9f4bd7532f73c",
+  "verification": {
+    "head": "72ea7b050fe9faa140b80eb28e16f3090bbed74a",
+    "tree": "6cbd21cdadfd51c27f4c06a05e3936f38e231bb4",
+    "parents": [
+      "eb89f385b965beefa891310e6c707092c686ea3c"
+    ],
+    "pins": [
+      {
+        "path": "Makefile",
+        "bytes": 20125,
+        "git_blob": "99d2ac56778058435d0be65d3f2008be341c0352",
+        "sha256": "e38d0cbf5da7ba87e63928892dbe36fdd55434a9fe2afeaa066c3e370a339051",
+        "mode": "100644"
+      },
+      {
+        "path": "cmd/zmsg-appbridge/app.go",
+        "bytes": 6139,
+        "git_blob": "6a8c4c53e6e45b48400e66cc29268a3977143bf2",
+        "sha256": "d1567dda99efe12665ccffee3c3198aec8e716f1a1fbf1a161e8defa074ff783",
+        "mode": "100644"
+      },
+      {
+        "path": "cmd/zmsg-appbridge/bridge.go",
+        "bytes": 11951,
+        "git_blob": "50fb620368ec0bedf09ac73f38551c105324a0ee",
+        "sha256": "be51b4dabd672ea0fd7ff5e7ac9acecd934c6056777046807aeacd7288031ac5",
+        "mode": "100644"
+      },
+      {
+        "path": "cmd/zmsg-appbridge/bridge_test.go",
+        "bytes": 13771,
+        "git_blob": "0fc29b2476b767ba65e171a24070867f94add0cb",
+        "sha256": "a90df5afe19433db703c04616fd4b45dedafcfdb5ae091dbfb4183f50379f445",
+        "mode": "100644"
+      },
+      {
+        "path": "cmd/zmsg-appbridge/durability_test.go",
+        "bytes": 6580,
+        "git_blob": "68c7e40b480c6d08b4e6d099bded349391243690",
+        "sha256": "b5723b9a9464cdcb9483d0ce21213833f6f8f9594fc5e67b32a07cfecc6c3b83",
+        "mode": "100644"
+      },
+      {
+        "path": "cmd/zmsg-appbridge/fake_test.go",
+        "bytes": 11174,
+        "git_blob": "b7b68b3202ef316bca4bcb0c33035114cd536e75",
+        "sha256": "8ed07c48ca4f6d50f75ab828a513bdd19ecb7eafa8c5e3d138130ddce27f72c5",
+        "mode": "100644"
+      },
+      {
+        "path": "cmd/zmsg-appbridge/mail.go",
+        "bytes": 7633,
+        "git_blob": "7d041333ccbeb91ed265034a76903ef9a6fe525e",
+        "sha256": "da019a03ad63a1e82ac62692d8cfa36f757c3c702548a4d50001dd4090f786b1",
+        "mode": "100644"
+      },
+      {
+        "path": "cmd/zmsg-appbridge/main.go",
+        "bytes": 8460,
+        "git_blob": "ac70cda5ee14cd2d36ce783cbcc324001e537cff",
+        "sha256": "b0fbbccc1f60ae27edad2e51ec9d198d9a627be61c3bb0c062ab8b52931446e1",
+        "mode": "100644"
+      },
+      {
+        "path": "cmd/zmsg-appbridge/project.go",
+        "bytes": 10407,
+        "git_blob": "22a4fc1b2dddd35340b99720fa8294d9c7b3ae4a",
+        "sha256": "282cb128b4cf8bca7d326d672c9a69f56703278031f935372c2cc4d2acb347ae",
+        "mode": "100644"
+      },
+      {
+        "path": "cmd/zmsg-appbridge/project_test.go",
+        "bytes": 6546,
+        "git_blob": "27997816e331436c55fd3e2513e125d47cc99e8a",
+        "sha256": "ca95c87a582848f873a721752ac85bf8612d07b2e2f366dfdff6bf9bbbdc43b6",
+        "mode": "100644"
+      },
+      {
+        "path": "deploy/appbridge/install-appbridge.sh",
+        "bytes": 8000,
+        "git_blob": "31635271860b05381e33ba13e6e5961f7b841325",
+        "sha256": "9750059ddb65bad8eb295f620449f6596e3aaa8b3e4e6d82743124fea65db412",
+        "mode": "100755"
+      },
+      {
+        "path": "tests/appbridge-install-v1.sh",
+        "bytes": 5481,
+        "git_blob": "1ee3f403c227d6b2b1d1c78e55995e8247359ad8",
+        "sha256": "76985b337709d64b14d66a2b7f0568e0faaa1872d44801982071b4787b50b987",
+        "mode": "100644"
+      },
+      {
+        "path": "tests/upgrade-check-v1.sh",
+        "bytes": 25988,
+        "git_blob": "1cf436a5abf7e2626b4f665a865ee757688cb416",
+        "sha256": "ffaafec06ed19c4dd717a322354ddff4a5fc24160ab48181e8793aa3abd1b78f",
+        "mode": "100755"
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "APPBRIDGE169-STATE-SINGLE-WRITER-01",
+      "severity": "HIGH",
+      "location": "cmd/zmsg-appbridge/main.go:111; bridge.go:150-160",
+      "problem": "setup loads an independent map with openState and pass persists it with whole-file replacement; production code has no interprocess lock. A LaunchAgent and a manual -once process can both load the same state, claim different leased operations and each post accepted after saving its own map. Later save from the other snapshot removes the first operation. The app never offers accepted operations again, so lease/read/answer progress is permanently lost; stable send keys prevent duplicate mail but cannot recover this cursor.",
+      "required": "Acquire a shared durable-path process lock before opening/initializing state or any claim/receipt work, keep it for the active bridge lifecycle, and make installer state changes honor the same ownership/quiescence. Do not unlink a lock inode under a holder. A second contender must refuse without claim/send/receipt/write; add two-process/overlap and state-preservation controls."
+    },
+    {
+      "id": "APPBRIDGE169-INSTALL-LOST-STATE-RESET-01",
+      "severity": "HIGH",
+      "location": "deploy/appbridge/install-appbridge.sh:62-64,87-90",
+      "problem": "--apply automatically creates empty state whenever state.json is absent, including an existing installation whose accepted-operation state was lost. It does not distinguish first install or check state.json.prev/existing binary/plist. The next bridge startup then sees valid empty state and bypasses openState missing-state refusal; accepted operations cannot be reclaimed, so their receipt progress is silently discarded.",
+      "required": "Ordinary reinstall/enable must refuse missing state in an existing installation, preserve .prev and stop before other effects; make actual first-run initialization an explicit separate choice with safe prior-install checks. Add lost-current/present-prev and lost-current/existing-install refusal controls, plus a clean genuine-first-install positive control."
+    },
+    {
+      "id": "APPBRIDGE169-HTTP-LOOPBACK-AUTHORITY-01",
+      "severity": "HIGH",
+      "location": "cmd/zmsg-appbridge/main.go:136-143; app.go:86-87",
+      "problem": "checkURL accepts textual http://localhost: or127.0.0.1: prefixes instead of parsed authority. Example http://localhost:3000@attacker.invalid is accepted by the localhost prefix but its URL userinfo is localhost:3000 and hostname attacker.invalid; appClient.post adds Authorization Bearer and sends plain HTTP to that remote authority. IPv4/IPv6-prefixed userinfo variants also bypass the intended guard. Redirect refusal does not help the initial request.",
+      "required": "Parse the absolute base with net/url; reject userinfo/missing or malformed authority, and require actual parsed loopback hostname/IP for http, otherwise https. Bind requests to the validated parsed base. Add negative userinfo cases and positive genuine loopback controls. Counterexample inferred statically from documented URL grammar, never sent or executed.",
+      "primary_source": "https://pkg.go.dev/net/url#URL"
+    }
+  ],
+  "review": [
+    "All six new production Go source files read in full; complete installer read. Relevant delivery/durability/token/URL controls and installer test read, Makefile stage/build and upgrade-check diffs inspected. All thirteen changed immutable blobs independently content GitSHA1/SHA256 verified, tree modes recorded. No claim all test sources semantically audited beyond described paths; approval withheld for concrete defects.",
+    "Positive source elements acknowledged: architect-only destination, stable app-op send key and stable mail rendering, deterministic receipt IDs, lease persisted before uncertain accepted POST, retained previous generation/fsync/rename, reply size/UTF8 control, token descriptor ownership/mode/symlink checks, redirects refused, local private projection and stage hash-before-install. These do not supply missing state writer exclusion, lost-state install refusal or parsed-authority checks.",
+    "Primary PR OPEN/non-draft still exact72ea at review; existing base0cc0 differs from current targetmainc009 by separate142 as owner discloses. No merge/result/rebase or server168 deployment acceptance inferred.",
+    "Original gate receipt1849B SHA369ccecb648cceb470b7fef434e1b77d31ccc32175f4f07b69f5a496d989ded2 independently rehashed, all three receipt-bound files match. Entire3860B gate.log read: exacthead,80suitesPASS including appbridge installer, Go tests/vet/lint, unchangedhead/clean,EXIT0. Launcherdrainclean/tmpremoved/no deadline. Hermetic live-store check skipped because no live mailbox on ENG; no native/current server install proof. Gate clean-content digest27524dda is distinct from Git tree6cbd21cd; receipt tree independently matches primary."
+  ],
+  "gate": {
+    "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/gate-finite-20261028/72ea7b050fe9faa140b80eb28e16f3090bbed74a",
+    "receipt_sha256": "369ccecb648cceb470b7fef434e1b77d31ccc32175f4f07b69f5a496d989ded2",
+    "receipt": {
+      "schema": "zeomessenger.gate-receipt/v1",
+      "head": "72ea7b050fe9faa140b80eb28e16f3090bbed74a",
+      "tree": "6cbd21cdadfd51c27f4c06a05e3936f38e231bb4",
+      "branch": "zeomessenger/appbridge-pr-20261111",
+      "bundle_sha256": "b51158364960594226d3e62bab8bc0c1f57ab5875d7fd33c6536748a9ce70a41",
+      "worker_eng_gate_sha256": "48838ab3e0e81e9fa04938336fe8adf014d15fa0d20ec8a7a7b32e8ef1448f2d",
+      "controller": {
+        "gate-bounded.py": "83a9b834...",
+        "gate-watchdog.py": "b8992a54..."
+      },
+      "launcher": {
+        "start": "2026-11-11T05:20:08Z",
+        "end": "2026-11-11T06:12:45Z",
+        "deadline": "2026-11-11T07:20:03Z",
+        "stop_at": "2026-11-11T07:14:33Z",
+        "limits": {
+          "rss_mib": 12288,
+          "log_bytes": 1048576,
+          "disk_mib": 1024,
+          "cache_growth_mib": 2048
+        },
+        "peak": {
+          "rss_mib": 4966,
+          "log_bytes": 3701,
+          "disk_mib": 105,
+          "cache_growth_mib": 114
+        },
+        "reason": "",
+        "gate_exit": 0,
+        "drain": "clean",
+        "cleanup": "tmp removed",
+        "archive": "written",
+        "final_exit": 0,
+        "past_deadline": false
+      },
+      "mode": "FULL",
+      "checks": {
+        "launcher_final_exit_0": true,
+        "gate_exit_0": true,
+        "drain_clean": true,
+        "cleanup_tmp_removed": true,
+        "launcher_done_present": true,
+        "watchdog_not_fired": true,
+        "not_past_deadline": true,
+        "archive_written": true,
+        "log_head_after_equals_sha": true,
+        "log_dirty_no": true,
+        "log_exit_0": true,
+        "gate_log_within_cap": true,
+        "evidence_present": true,
+        "log_all_gates_passed": true
+      },
+      "files": {
+        "launcher-receipt.json": {
+          "bytes": 493,
+          "sha256": "596ad179d8cde2de50f525ea954c95fd60f66e57b1e4ae2beadda3f8347f4441"
+        },
+        "evidence.tgz": {
+          "bytes": 1944,
+          "sha256": "4d4667f7875acfb0b57901bf4a8426132f5b601e59c7017722e05b099f2964b0"
+        },
+        "gate.log": {
+          "bytes": 3860,
+          "sha256": "8d021c4bd92af2735d8f3115510a263239eccd469cf8b070a3d3d8d343485295"
+        }
+      },
+      "result": "PASS"
+    }
+  },
+  "scope": "Merge/source CHANGES at exact72ea; no seat registration, release, token generation, projection publication or install approved. Same PR repair with targeted regression controls; no reviewer rerun/new execution job.",
+  "boundary": "Static primary source/diff/saved gate output/test-source reads and own inert content/hash/JSON only. Official Go URL documentation consulted for authority semantics. No candidate import/parser/compile/syntax/test/rig/model/binary/subprocess CLI/network request/credentials/SSH/host/process/lock/install/registration execution."
+}

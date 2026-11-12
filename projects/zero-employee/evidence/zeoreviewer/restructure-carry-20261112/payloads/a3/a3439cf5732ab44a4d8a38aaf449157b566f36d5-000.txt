@@ -1,0 +1,107 @@
+{
+  "v": 1,
+  "kind": "scoped_source_review",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-12T03:08:25Z",
+  "verdict": "ADEQUATE_WITH_NOTES_SCOPED_HOST_POLICY",
+  "blocking_findings": [
+
+  ],
+  "repo": "RasaHQ/rasa-community-resources",
+  "proposals": [
+    {
+      "pr": 205,
+      "head": "5bd2769d0857ee8d7bbcc5dfd3c41f4d2f4c1c23",
+      "vendor": "symitar"
+    },
+    {
+      "pr": 206,
+      "head": "1d488295273507595c50db0eea5754d7bbede176",
+      "vendor": "silverlake"
+    }
+  ],
+  "base": "25fb6d3efc25c818806bb41c87c9727490e771c7",
+  "source_pins": [
+    {
+      "vendor": "symitar",
+      "path": "examples/jack-henry-symitar/host.py",
+      "commit": "5bd2769d0857ee8d7bbcc5dfd3c41f4d2f4c1c23",
+      "pr": "https://github.com/RasaHQ/rasa-community-resources/pull/205",
+      "bytes": 6739,
+      "sha256": "df4ec21d62e9f7a465ff556ac0cd7050843cb5e85af5d462e423350504c8761c"
+    },
+    {
+      "vendor": "symitar",
+      "path": "examples/jack-henry-symitar/tests/test_host.py",
+      "commit": "5bd2769d0857ee8d7bbcc5dfd3c41f4d2f4c1c23",
+      "pr": "https://github.com/RasaHQ/rasa-community-resources/pull/205",
+      "bytes": 7327,
+      "sha256": "e31b63921c6c8706fa6d831551df2536888ee1c5e8e8a73e7385778e8977a2da"
+    },
+    {
+      "vendor": "silverlake",
+      "path": "examples/jack-henry-silverlake/host.py",
+      "commit": "1d488295273507595c50db0eea5754d7bbede176",
+      "pr": "https://github.com/RasaHQ/rasa-community-resources/pull/206",
+      "bytes": 6739,
+      "sha256": "df4ec21d62e9f7a465ff556ac0cd7050843cb5e85af5d462e423350504c8761c"
+    },
+    {
+      "vendor": "silverlake",
+      "path": "examples/jack-henry-silverlake/tests/test_host.py",
+      "commit": "1d488295273507595c50db0eea5754d7bbede176",
+      "pr": "https://github.com/RasaHQ/rasa-community-resources/pull/206",
+      "bytes": 7327,
+      "sha256": "e31b63921c6c8706fa6d831551df2536888ee1c5e8e8a73e7385778e8977a2da"
+    }
+  ],
+  "coverage": "Primary PR metadata and exact contents blobs read; each exact head changes only its own two files. All four blobs/SHA256 verified. Host and test bytes identical across examples and completely read; no approval by design transfer.",
+  "basis": [
+    "Host clock rejects bool/non-numeric/nonfinite and negative grant age; strict read300/transfer60/review30 boundaries enforced, with assurance rechecked at confirm.",
+    "Pending review canceled before new review or confirmation validation. Actual-output adapter delivery requires identical current Review object; stale delivery invalidates pending. Confirmation requires next numbered turn, accepted explicit raw utterance, equal immutable session/intent, current timing/scope/currency, then returns private consumed decision.",
+    "RLock serializes review/delivery/cancel/confirm; consent consumed before refusal/success and only one of concurrent confirmations can obtain decision from a pending review. This establishes in-process consumption, not physical send exactly-once.",
+    "Decimal parsing from bounded ASCII decimal string preserves exact supplied value without rounding; positive-only canonical form removes trailing fractional zeros, while wrong account/currency/scope and changed details refuse. No currency minor-unit/payments-schema conformance inferred."
+  ],
+  "nonblocking_findings": [
+    {
+      "severity": "low",
+      "id": "JH-HOST-INPUT-REFUSAL-01",
+      "path": "examples/jack-henry-{symitar,silverlake}/host.py",
+      "line": 137,
+      "text": "require_read does not validate alias type before frozenset membership: an unhashable alias such as [] raises TypeError rather than Refused. Session.__post_init__ and _now also permit arbitrary-size int before math.isfinite, which may raise OverflowError for huge ints. Normalize malformed boundary inputs into redacted Refused (or explicitly constrain caller types), add controls proving no permit/consent revival. These paths fail closed and have no dispatcher, so nonblocking in this private slice."
+    }
+  ],
+  "integration_notes": [
+    "Trusted adapter must supply current session/revision, current monotonic grant and genuine monotonically sequenced actual-user turns; this library does not authenticate a channel, issue/revoke sessions or prevent replay of fabricated host turn counters. No model-discovery or proof-of-channel claim follows.",
+    "Confirm returns a reusable dataclass value, not a physical dispatch gate. Future dispatcher must durably bind/consume operation ID, enforce principal-wide holds and recheck current authority/assurance at actual send (including expiry after confirm). These are pending commissioned slices, not falsely graded delivered here.",
+    "No current journal/reset/unknown recovery, contract loader/client/mock, SDK/tool discovery/container/native/voice qualification or whole-PR merge readiness. Final completed code requires new exact-head whole reviews/gates."
+  ],
+  "evidence": {
+    "ref": "6a83537a756af87c0f3728f26c72a567fedcf9fe",
+    "manifest_sha256": "2858116e4bc09db97dbfe0024668a8ac84c3e5402e8fd5a5906cc775824dc4f8",
+    "evidence_pins": {
+      "FULL-GATE-RESULT.json": {
+        "bytes": 590,
+        "sha256": "bf45dcfc6c875ff6c753d03cf6ac34714fdb0b56ce231d49433838666002717f"
+      },
+      "FULL-REPOSITORY-GATE.log": {
+        "bytes": 8960,
+        "sha256": "41cbd979c99c8df2f4a99d9970e9777e6e5da33bb7cf469df1a12364881ba3c8"
+      },
+      "RESULT.json": {
+        "bytes": 554,
+        "sha256": "9156380e81e6aaf5a450a7355583ea28bb1ce499efef97eb4c99c5724db47380"
+      },
+      "silverlake-host-tests.log": {
+        "bytes": 2237,
+        "sha256": "064fed0a7643e88bcd9efd70539ec0dc8aaecf016147b9ca983a6893b6607008"
+      },
+      "symitar-host-tests.log": {
+        "bytes": 2237,
+        "sha256": "064fed0a7643e88bcd9efd70539ec0dc8aaecf016147b9ca983a6893b6607008"
+      }
+    },
+    "verification": "All five primary original evidence blobs independently verified against manifest; RESULT and18-test logs per example and full gate terminal read. ENG-UK-0006 Python3.14.6 controls18+18 PASS; source make validate baseline25fb plus four-file overlay PASS211 tooling/one skip. Overlay source gate is not separate per-PR native gate; logs not independently reproduced."
+  },
+  "limits": "Independent static current-slice source/evidence review only. No candidate import/parser/compile/test/rig/native/provider/voice execution. No whole-PR approval, signature, merge or live operator action."
+}

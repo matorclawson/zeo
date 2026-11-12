@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeocontrolling",
+  "repo_id": 1426249005,
+  "pr": 53,
+  "head": "f4aa4d41f200b7186b0f272d1a273614a90954e4",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "internal/workregister/workregister.go",
+      "line": 395,
+      "text": "ZC53-INIT-RACE-DERIVED-TABLE-01: Init tests event-log existence before acquiring the lock, then ignores O_EXCL ErrExist and writes an empty derived table. Schedule: A and B both pass Stat before either creates the log; A initialises and unlocks; a normal Open records a live row; B then acquires the lock, sees ErrExist, ignores it and overwrites WORK-REGISTER.tsv with an empty table. The log reader still sees the row but the org-chart table loses it, and the second init falsely succeeds despite the declared existing-register refusal. Under the lock, treat ErrExist as refusal without touching any file/table; add a controlled concurrent-init/open regression that asserts exactly one init succeeds and the derived table retains committed rows."
+    },
+    {
+      "severity": "medium",
+      "path": "internal/workregister/workregister.go",
+      "line": 355,
+      "text": "ZC53-TORN-ARCHIVE-BEFORE-TRUNCATE-01: Torn-tail repair truncates the authoritative log before opening the archive, and ignores archive open/write/close errors without fsync. If WORK-REGISTER.torn.log is a directory or unwritable, a normal Open still succeeds after irreversibly discarding the original tail; a crash between truncate and archive has the same loss. This breaks the promised preservation of cut bytes. Persist and fsync the complete tail record (and newly created archive directory entry) successfully before truncation, propagate archive failures and leave the original log unchanged on those failures. Test the archive-open/write failure path and successful exact-byte recovery."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-08T20:04:45Z"
+}

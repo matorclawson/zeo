@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeocontrolling",
+  "repo_id": 1426249005,
+  "pr": 16,
+  "head": "52620c5f85673ef46a7468dc6bc3cdc653d87133",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "path": "internal/seatoverview/gather.go",
+      "line": 321,
+      "text": "CTL16-F1: do not use the one-hour ledger tolerance as authority to clamp historical branch tips. Gather sets live=!obs.ObservedAt.After(now.Add(time.Hour)) at577. Thus replay --now=12:00 with ledgerObservedAt=12:30 still enters this new live branch: a non-default a/feature tip committed12:10 is clamped to12:00, coverage remains complete and the seat becomes PROGRESSING instead of UNKNOWN under the retained replay N1 rule. The old code refused such future non-default tips regardless of that heuristic. The updated replay fixture uses +3h and misses this sub-hour regression. Distinguish actual live collection from replay before clamping (no unsupported historical attribution); add a paired end-to-end sub-hour later-ledger replay/advanced-tip control while retaining the genuine-live positive and existing replay controls."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6.1-sol",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-10-24T07:55:42Z"
+}

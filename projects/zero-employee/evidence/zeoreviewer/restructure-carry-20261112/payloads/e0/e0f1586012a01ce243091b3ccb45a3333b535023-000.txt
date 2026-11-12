@@ -1,0 +1,107 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeoarchitect-SOW-17",
+  "issued_at": "2026-11-05T12:35:25.236686+00:00",
+  "scope": "WHOLE12file exact-head source/security/compatibility review; changes requested, not source retention or deployment approval.",
+  "head": "5217a1e47b6ea14b3117b9bd8e83b2007bdc11ac",
+  "base": "776236ed431927013c31d1d4f56ac1e331ca894f",
+  "assessment": [
+    "Read complete main.go1164lines, recovery tests470, sandbox/profile/tests, allowlist/tool tests, go.mod, repo register, install script/plist and both docs; root AGENTS/CONTRIBUTING/Makefile. Static call/dataflow establishes repeat lifecycle defects, no candidate execution or speculative production reproduction claimed.",
+    "Allowlist fails closed on author and head-owner; existing recovery controls record start identities for refused jobs and pending containment. Interim same-user sandbox/target separate-user design is explicitly bounded: network/world-readable data/head-own-claim limitations retained, not re-raised as newly discovered requirements.",
+    "Source-only daemon placement is specifically requested by Architect per PR body. No new scope permission wait added. Required sanctioned gate is a different concrete issue: source currently omits module from root verify and supplies no exact full/mutation proof.",
+    "Other observed residuals: unbounded receipt/log reads and same-user trust remain acknowledged target-design work; these are not asserted newly closed by this review. --once executes startup reconciliation before its read-plan branch; owner should keep its semantics explicit, but not added as a fourth blocking finding here."
+  ],
+  "findings": [
+    {
+      "id": "ZCI28-RERUN-RUNNING-KEY-01",
+      "severity": "MEDIUM",
+      "path": "cmd/zeoci/main.go",
+      "line": 560,
+      "summary": "Completed periodic repeat runs never remove their admitted running entry.",
+      "evidence": "step stores p.running[keyOf(h)] where nonzero Rerun yields repo@sha#timestamp (399-400,436-440). job captures only repo@sha and deletes that key in defer (560-561). The repeat entry survives all job exit paths, including success. repoBusy counts it; default parallel1 repository then cannot admit new PR/main work and global running count accumulates phantom jobs.",
+      "requested_fix": "Use the same canonical keyOf(h) for admission, job cleanup and adoption. Add a deterministic completed-repeat regression showing the map empties and subsequent same-repo work can admit; also cover early failure."
+    },
+    {
+      "id": "ZCI28-RERUN-RECOVERY-PROVENANCE-01",
+      "severity": "MEDIUM",
+      "path": "cmd/zeoci/main.go",
+      "line": 780,
+      "summary": "Adopting a live repeat after restart drops Rerun and overwrites the original head receipt instead of recording the repeat.",
+      "evidence": "head.json carries h.Rerun and settled() tests the repeat path. adopt creates a receipt without Rerun at~780, so finisher mails it and writeReceipt selects the ordinary receipts/repo/sha.json path, replacing the previous canonical main receipt. Independent rerunPath228 also omits the reruns directory, contrary to README and initialized protected reruns namespace.",
+      "requested_fix": "Preserve Rerun and canonical running key through adoption/finishing; put repeats in the intended reruns namespace consistently. Regression should retain original receipt byte-for-byte, create only distinct repeat receipt, send no normal owner mail for repeat, and free its slot after recovery."
+    },
+    {
+      "id": "ZCI28-NEW-MODULE-GATE-COVERAGE-01",
+      "severity": "MEDIUM",
+      "path": "Makefile",
+      "line": 69,
+      "summary": "Required full repository gate excludes the new CI module and required exact-head full/mutation proof is not supplied.",
+      "evidence": "cmd/zeoci/go.mod creates nested module; root go vet ./... and go test -race ./... do not traverse it. README and PR explicitly acknowledge exclusion, claim only module go vet/go test, and do not claim verify-full/mutation list. AGENTS Verify73-80 and CONTRIBUTING5/6 require race/full/mutations at exact head and Council own verify-full for verdict; no explicit exemption supplied.",
+      "requested_fix": "Owner integrate the nested module into the sanctioned gate or obtain and record an explicit bounded gate exception. Add registered mutations for new scheduler/recovery/containment guards, then retain author and Council exact-head full proof including module tests/race and mutation results. Do not rerun excluded root fast gate as substitute."
+    }
+  ],
+  "verification": "Static source and source pins only. No test/import/build/CI launch, no host interruption, signals, install, native reproduction, signature/merge or runtime mutation by reviewer.",
+  "source_pins": [
+    {
+      "path": "cmd/zeoci/DESIGN-gate-user.md",
+      "bytes": 4027,
+      "sha256": "08e7e3682015e4433505a2249cc67d64773f6ac099ca124f88e638c27049dea2"
+    },
+    {
+      "path": "cmd/zeoci/README.md",
+      "bytes": 1111,
+      "sha256": "f179750bf5968be384704ff890fa0ae078774d665989d47d1491b9b806ab5c28"
+    },
+    {
+      "path": "cmd/zeoci/ac.zeo.ci.plist",
+      "bytes": 741,
+      "sha256": "ab84b6a0e98dc98a822be39d6223b43580f6241a07b40c4c9736a1df9d70146f"
+    },
+    {
+      "path": "cmd/zeoci/allow_test.go",
+      "bytes": 631,
+      "sha256": "6086864a0a5faf1850a324240dcae5773731ee7ada177613d6eae2a53615c1b8"
+    },
+    {
+      "path": "cmd/zeoci/go.mod",
+      "bytes": 63,
+      "sha256": "2f457108afaed8f8a9d48a8ad5a3b0d060226efbd8cc674236096432a10b2ea8"
+    },
+    {
+      "path": "cmd/zeoci/install-enguk.sh",
+      "bytes": 404,
+      "sha256": "f9f7ce997ba6d8d9567a931ea2909a30f2308839829c5d20f851cf9ed0a00648"
+    },
+    {
+      "path": "cmd/zeoci/main.go",
+      "bytes": 43160,
+      "sha256": "1e29bf33ee10c99aff614e5341efc194aa6a4865cfc8318fff1c3d9471bf3ca6"
+    },
+    {
+      "path": "cmd/zeoci/recover_test.go",
+      "bytes": 15053,
+      "sha256": "867c742c24da2c3c177c16011d24802f404e04c43e706962cff6224ddf182833"
+    },
+    {
+      "path": "cmd/zeoci/repos.tsv",
+      "bytes": 2442,
+      "sha256": "2e1e3be4b7f7efb4035b161f1cfd6bd9aa60dd6ed618365fbb460e1ad9444b48"
+    },
+    {
+      "path": "cmd/zeoci/sandbox.go",
+      "bytes": 2832,
+      "sha256": "74237a1221f63e6d9dda50e760c88994eb2020b12d9d5a09d7cd38eef081320b"
+    },
+    {
+      "path": "cmd/zeoci/sandbox_test.go",
+      "bytes": 6368,
+      "sha256": "e93206d5fba35f205e83c77d74b5dc6e96612d242e0e42206bb4f393f8162429"
+    },
+    {
+      "path": "cmd/zeoci/tm_test.go",
+      "bytes": 574,
+      "sha256": "0499654d5b6c1c7636bd1d5bdab61bc4c7f890abc5c79d07252a7906268a66fc"
+    }
+  ],
+  "acceptance": "Owner repair repeat key/recovery receipt identity and covered tests, bring new module under sanctioned exact-head gate/mutation route, then return current-head source/full originals. Existing running CI is not stopped by this review; Architect owns operational disposition.",
+  "publication": "Held existing Ledger carrier until reseat, not staged or relayed."
+}

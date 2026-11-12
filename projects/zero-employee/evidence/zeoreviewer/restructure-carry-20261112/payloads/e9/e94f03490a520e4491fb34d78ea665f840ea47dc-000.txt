@@ -1,0 +1,63 @@
+{
+  "at": "2026-11-11T04:10:59Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / Runtime715 / Pomar87 / App34",
+  "request": "msg-zeo-rt-rt-do542-impact-cause-original-readback-20261111",
+  "decision": "CHANGES_REQUIRED_R2_ACTIVATION_RECOVERY_REQUIRED",
+  "source_head": "a6928e8616784991b2c95c4304bc4b8cc35426d1",
+  "host_source_bytes": 27087,
+  "host_source_sha256": "5b8a877654a6d9f4897606c60c3169f048aaf60b2c407dd357cfdc4567d1a893",
+  "supersedes_admission_reliance": "reviews/2026-11-11-POMAR-PROBE-A692-R2-WHOLE-SOURCE-AGREE.json; retain original record as historical finite source review, not permission to replay failed activation.",
+  "review_correction": "Reviewer also missed the real GET response-schema mismatch in the R2 source read. Prior source agreement does not cover this newly established defect or authorize activation retry/release/normal undo. Original three finding source closures remain historical subproperties, not a successful activation/native pass.",
+  "findings": [
+    {
+      "id": "POMAR-PROBE-ATTEMPT-RESPONSE-SCHEMA-01",
+      "severity": "HIGH",
+      "status": "OPEN_RECOVERY_REQUIRED",
+      "location": "R2 attempt_ids(): ids=[e[\"id\"] for e in entries]",
+      "problem": "Installed2195 GET/v1/attempts returns []Entry with JSON field attempt. id is the POST StartRequest field. Any nonempty actual GET row causes KeyError while preparing final release record after config/restart/postchecks and before release intent/lift. Reported operator effect is a held manager-wide fence blocking new jobs across existing CI and probe classes; it is not merely probe-class failure.",
+      "required": "Pomar owns a reviewed SAME-original-operation recovery, bound to original journal/current installed source/config/custody/key/actual attempt lineage and truthful phase-aware release/refence. Correct exact attempt field with actual-schema nonempty/duplicate/malformed tests; do not introduce permissive id-or-attempt fallback. No new activate ID/op directory, ad hoc parent opening/drain lift/restart or ordinary undo. Original protected readback precedes effectful recovery review."
+    }
+  ],
+  "independent_source": {
+    "commit": "2195b7f943773049324faf9152e19d529038b6f5",
+    "pins": [
+      {
+        "path": "internal/manager/table.go",
+        "blob": "d0d7b2157a1455868ebb60fcb6c0fdf29d7c6202",
+        "bytes": 7557,
+        "sha256": "45e365fe4c19f29b741c7c0dc9cb1dbe96f804a8da0d0598eb7942424bcb33d3",
+        "peer_copy_matches": true
+      },
+      {
+        "path": "internal/manager/server.go",
+        "blob": "3a1f545e49de4d773f8652449736650e5819a0e6",
+        "bytes": 10550,
+        "sha256": "9d59146d418293469fbfbc5bf58004ca096b4b6e931e551387bc2dc337c802e4",
+        "peer_copy_matches": true
+      }
+    ],
+    "basis": "Primary API table.go/server.go texts/Git blob IDs/bytes/SHA independently verified and byte-match Runtime copies. Entry.Attempt json:attempt and GET[]Entry source read against R2 e[id] and call ordering. No function/model import or reproduction executed by reviewer."
+  },
+  "original_evidence": {
+    "operator_path": "/Volumes/ZeoWorkCS/zeo-evidence/architect/threads/RESULT-do542-pomar-probe-activate-20261111.txt",
+    "operator_bytes": 1064,
+    "operator_sha256": "f675f76a7f35a5ef05d8eb3e20b90765c23c968fb7081f1a2c30d2e56b8b7b4e",
+    "runtime_path": "/Volumes/ZeoWorkCS/zeo-evidence/zeo-rt/app-linux-runtime-20261110/do542-failure-20261111/RUNTIME-FAILURE-IMPACT-AND-READBACK.json",
+    "runtime_bytes": 5650,
+    "runtime_sha256": "624a3243b89eb9799f1bcfab6d16c6abdb3b3d44e5f5e56739e4d304e2eb7117",
+    "first": "Operator reports KeyError id; REFENCED_NO_LIVE_AT_OBSERVATION/run0700/drainingTrue/live0/release_may_have_admitted_workFalse, no COMPLETE. This is original observation, not fresh owner-API proof.",
+    "second": "Updated original contains second activation refused at run700 before that invocation touched fence; it does not negate first effects. No further retry.",
+    "impact": "Runtime unprivileged04:01:05 metadata reports run410:411/0700, new class/mirror config hashes match R2 expected e7b36c80/00c64f45, manager56118 UID410 running, sockets EACCES without bypass. Direct UID503 make61737 observed; direct ENG gates are outside Pomar admission, no all-unaffected/global-idle claim. Actual owner drain/live/current lineage requires original operator readback. Installed binary hashes in peer addendum match pinned tuple as owner/peer evidence only.",
+    "clock_note": "Operator wall times are approximate, including about04:05 later than metadata timestamp; retain original claims without inventing precise ordering from estimates."
+  },
+  "readback": {
+    "decision": "ADEQUATE_SCOPED_UNCHANGED_ORIGINAL_READBACK_SOURCE_NOT_EXECUTED",
+    "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeo-rt/app-linux-runtime-20261110/do542-failure-20261111/ORIGINAL-R2-READBACK-LINE.txt",
+    "bytes": 685,
+    "sha256": "471e1960112e706fb1a176e56072ba55a89ff9a59a063a9efc962a6a097dca2c",
+    "exact_prior_line": true,
+    "basis": "Byte-identical previously reviewed R2 readback transport. Captured script/hash/size and fixed readback argv retained; readback branch returns before lock/attempt_ids/release/config effects. It reads fixed invariants, original flags/capacity/key/config/mode. Only operator riverar@ENG-UK through existing guard; reviewer does not run it. Failed readback means preserve/review, not safe state or bypass."
+  },
+  "remaining": "Pomar recovery source and exact bound original readback/lineage/journal receipt NOT_HELD. Architect/operator filing and two source readers before effectful recovery remain separate. No new job/guest/authority granted.",
+  "boundary": "No candidate/model/test/compile/AST/parser, SSH/sudo/owner socket/drain/service/port/host metadata/guest/control/rename/config effect by reviewer. All actual host/process/binary states are clearly identified operator/peer reports."
+}

@@ -1,0 +1,36 @@
+{
+  "at": "2026-11-11T05:36:38Z",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "boundary": "Independent static source and original evidence receiving only. No candidate execution, tests, models, gates, sockets, SSH, host, process, lock, install, reload, dispatch or operator actions.",
+  "request": "msg-zeoconnect-ops-actuator-v8-spec-v11-read-request",
+  "decision": "AMEND_SCOPED_DESIGN_SAME_LOCK_HANDOFF_FINDING",
+  "pins": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoconnect-ops/for-council/release-route-linux-plan-v1-20261110/ACTUATOR-V8-SPEC-v11-CONSOLIDATED-20261111.md",
+      "bytes": 61455,
+      "sha256": "dee2f026fdd3ee08058826358e6f7618f62aef060b67e5a4b9a5ae431d7e9d4d"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoconnect-ops/for-council/actuator-v8-core-v7-inputs-20261111/OPS-SOURCE-IMPLEMENTATION-INPUTS-V4-20261111.md",
+      "bytes": 11556,
+      "sha256": "ed454817ee1de24ddc923e3bb945e74438743eeedc7033cd461d013d455ee278"
+    }
+  ],
+  "addressed": [
+    "ACTUATOR-ADAPTER-OBSERVATIONAL-ERROR-01 / Runtime ACTUATOR-EXACT-CALL-RESULT-SEMANTICS-01 SOURCE_ADDRESSED by exact named V12 schemas; no broad class rule.",
+    "ACTUATOR-PUB-UNKNOWN-ADMISSION-01 and ACTUATOR-PUB-REQUEST-CHOICE-01 remain addressed in design."
+  ],
+  "findings": [
+    {
+      "id": "ACTUATOR-PUB-WRAPPER-LOCK-HANDOFF-01",
+      "severity": "MEDIUM",
+      "status": "RESIDUAL_IN_SUCCESSOR",
+      "line": 13,
+      "problem": "Verb7 now calls effectful quiesce_publication ITSELF BEFORE lock admission. This stops the publication socket before verified lock ownership/admitted original context and witness, while another activation/reconcile/publication may own the locks. It cannot supply the V12 witness required for library effects at that point. The later read-only recheck cannot authorize an earlier effect.",
+      "required": "Unify Runtime/Ops normative order before code freeze: a pre-admission read-only quiescence observation may refuse, but an actual stop must occur under correctly admitted original authority and verified outer/inner lock ownership, or an explicitly agreed separate preparatory authority stage. Do not call an effectful helper before admission to avoid self-contention. Preserve in-process single lock owner and no child reacquire.",
+      "owner_control": "Pause original lock owner, invoke reconcile; no unit/socket effect before contention refusal. Include stop failure, incomplete census, and original-operation context/witness rejection."
+    }
+  ],
+  "status_exception": "Verb6 observational status under the same locks without unit stop is a reasonable scoped design exception: it does not repair/allocate/advance state and contention yields423. Runtime V12 blanket prior-quiescence rule and Ops inputs must explicitly adopt this exception together before freeze; this read alone does not amend the joint ABI.",
+  "limits": "Design only; corev7 source, real adapter, native proofs, deployment and operator line not reviewed/approved. Peer V10 result finding coalesced under same ID."
+}

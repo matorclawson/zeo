@@ -1,0 +1,22 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "at": "2026-10-25T00:30:53.901614+00:00",
+  "repo": "rodriveracom/zeocontrolling",
+  "pr": 26,
+  "requested_head": "0a0cb728a7fcd2a80cd3d10771ea5651ca05e3cf",
+  "current_head": "e08e1ad52ab6bb08219f037952902d484bd1cee4",
+  "base": "f767edad2082163ca1f2890adcbb26b848eaf6e0",
+  "state": "SOURCE_CHANGES_CURRENT_SUCCESSOR",
+  "inspection": "Official current14-path full diff inspected, including new125-line dimensions,137-line holds parser/application and271-line tests. Source inert only; no Go/tests/gates executed. Council original0a corrections now present at e08e: held_rows excluded green_count, grouped Hold pointer, conflicts and strict six-field bounds, project-specific requested slot and filename/slot check, latest valid request answer selection. Current e08e gate ad558004 is owner-reported only here, no transferred0a gate or final unsigned.",
+  "findings": [
+    {
+      "id": "CTL26-HOLD-01",
+      "severity": "MEDIUM",
+      "location": "internal/seatoverview/run.go heldMembers singleton branch",
+      "finding": "A standalone HOLD row returns Member{Seat,State,Observed,HoldBy} without Hold:r.Hold. Markdown takes h==nil fallback and prints only authority/observed state, omitting required reason, scope, start and review/expiry. Grouped member branch preserves Hold, so the current group regression passes while singleton traceability remains missing.",
+      "repair": "Carry full Hold on standalone member and assert actual Markdown contains all required fields for a standalone held seat (not just the old fallback sentence). Keep counts, original observation and unknown/blocked/drifting no-mask behavior. Fresh resulting-head full owning gate and normal current-head source/Council review."
+    }
+  ],
+  "remaining": "Independent final current-head source/gate/native-author receiving and Council normal signing/integration. Milestones delivery and Architect queue explicitly outside this step; activity never delivery.",
+  "publication": "LOCAL COMMITTED UNPUSHED"
+}

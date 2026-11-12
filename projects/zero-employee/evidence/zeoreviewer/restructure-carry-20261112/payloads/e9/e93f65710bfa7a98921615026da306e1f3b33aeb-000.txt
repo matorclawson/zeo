@@ -1,0 +1,56 @@
+{
+  "at": "2026-11-11T02:59:25Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / cleanup",
+  "decision": "CHANGES_REQUIRED_SCOPED_DELETE_LINE_V3",
+  "request": "ans_f4106052ef8bcee0",
+  "supersedes_current": "reviews/2026-11-11-DO537-V2-DELETE-LINE-RESIDUALS.json",
+  "pins": [
+    {
+      "file": "do537-line-v3.txt",
+      "bytes": 3950,
+      "sha256": "65b64f458e1a028d68d63999dc758d3384d3bbe5a82534bd391c6da29a55cff6"
+    },
+    {
+      "file": "do537-v3-body.txt",
+      "bytes": 3728,
+      "sha256": "87af0a90e2a40a4b78bb9879bc6cddfa0d9f6232c0e844f56318eaaf278d0cf0"
+    },
+    {
+      "file": "mk-do537-v3.sh",
+      "bytes": 1889,
+      "sha256": "e20a6da30b13038f48599dfe8bc53e79175ee2821310838d8facf3aff360dbda"
+    },
+    {
+      "file": "do537-v3-rig.sh",
+      "bytes": 7597,
+      "sha256": "a3d028ecab1dfb7e0f419a65824fea526501fbf6e9c5d50ad8fe5d92231ead33"
+    },
+    {
+      "file": "do537-v3-rig-result.txt",
+      "bytes": 8779,
+      "sha256": "99588d892e88fd757f04255d919a7506c860c40fe42363e4b6c9ab8e7a399b39"
+    }
+  ],
+  "closures": {
+    "DO537-IGNORED-UNIQUE-FILES-01": "ADDRESSED_SOURCE: status must exit0 with empty combined output including ignored and untracked content. No name allowlist remains. The1885ignored-file profrod clone is excluded, not classified disposable.",
+    "DO537-PATH-CONFINEMENT-01 ancestor redirection": "ADDRESSED_SUBPROPERTY: parent entered once per target subshell; relative observer, rename, rm and rmdir paths stay tied to held cwd. External /bin/pwd -P checks detect moved physical parent in F3; F2 late-ancestor swap no longer redirects rm.",
+    "read errors/counts": "Prior fail-closed observation and nonzero failure counting retained; target count now3."
+  },
+  "findings": [
+    {
+      "id": "DO537-PATH-CONFINEMENT-01",
+      "severity": "HIGH",
+      "status": "NARROWED_SAME_FINDING_RESIDUAL",
+      "location": "one(): staged inode/physical-parent check followed by rm -rf \"$s\"",
+      "problem": "Held parent anchors ancestors but does not bind the final staged child across the last check-to-rm window. A concurrent mutator can move ./target.do537-deleting aside after the last stat and install a different directory with unique sentinel at that same child name. rm then deletes the replacement directory in the held parent and final absence check reports removed. The checked original inode survives elsewhere; an unrelated replacement is deleted. No exclusion of concurrent child namespace mutation is held by this source.",
+      "required": "Bind the object consumed by deletion to the admitted target and exclude/refuse concurrent mutation of its child namespace through the destructive operation. Supply an explicit enforced mutation-exclusion/staging ownership protocol or an equivalently anchored deletion design; another standalone pre-rm stat alone does not remove the same window. Retain changed original/replacement bytes and report failure on substitution.",
+      "control": "Add F4: in a disposable PATH rm wrapper, after every source check but before delegating to real rm, rename the staged child aside and create a different directory at the same relative child name containing unique sentinel bytes. Both replacement sentinel and original must survive/refuse, or deletion must operate only on the bound original under proved exclusion. F swaps child at mv BEFORE the final check; F2 swaps ancestor at rm; neither exercises this residual."
+    }
+  ],
+  "independent": [
+    "Complete pinned V3 line/body/builder/rig/result read, exact five hashes and3950-byte line verified. Own inert whitespace/substitution reconstruction equals saved line; no builder or candidate executed.",
+    "Counted21 saved PASS rows, result21/0. B/B2 ignored unique content and F2/F3 ancestor controls correspond to source closures. Owner fixture execution only, no reviewer/real-target evidence."
+  ],
+  "scope": "Same Do537 review, now three targets. Excluded profrod fork-gold clone remains for separate disposition. No unrelated deletion or new cleanup assignment.",
+  "boundary": "Static CHANGES_REQUIRED before relying on V3 deletion line. No candidate/syntax/fixture/observer/process/lsof/find/target Git/stat walk, rename/rmdir/rm or operator action executed."
+}

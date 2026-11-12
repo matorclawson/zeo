@@ -1,0 +1,22 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "at": "2026-10-24T20:07:15.973631+00:00",
+  "project_sow": "zeocontrolling-SOW-01",
+  "repo": "rodriveracom/zeocontrolling",
+  "pr": 23,
+  "head": "a27c09331be0de032d9b9ee3eb36f79debf2c52d",
+  "base": "7f9aa77086efe9b133299a55ea45809670384e7c",
+  "state": "MERGED_CURRENT_HEAD_BOUNDED_SOURCE_REVIEW_FOLLOWUP",
+  "merged_at": "2026-10-24T19:59:54Z",
+  "coverage": "All3 official changed blobs fetched/Gitblob verified. Full render.go and register.go plus changed test and relevant existing regression regions read. No candidate execution; no claim of complete unchanged test audit or final full-gate qualification.",
+  "finding": {
+    "id": "CTL23-F1",
+    "severity": "MEDIUM",
+    "location": "internal/report/render.go LIMITATION banner",
+    "finding": "Whenever coverage is partial OR any outcome lacks forecast, the banner interpolates len(Findings) then says that count means none was found. A partial report with one real finding therefore prints 1 finding(s) means none was found, contradicting the actual finding list and defeating the requested honest warning. Static direct control-flow counterexample, not executed.",
+    "repair": "Use a generic count statement that preserves nonzero findings; reserve none-was-found wording for zero. Add paired partial-coverage cases with zero and nonzero findings, checking actual counts and no false none statement. Existing render/test scope suffices subject to owner workflow; PR23 already merged, no rewriting its history."
+  },
+  "positive": "Limitation precedes at-a-glance table; forecast counts and source/check diagnostics retained. Register source note consistently labels non-authority on success/read/parse errors and modified-time path. These labels alone do not implement Runtime commitment replacement.",
+  "next": "Maintainer minimal coherent follow-up on current main, owning exact-head gate before any new PR; ordinary independent review and actual report consumer readback. No self-approval or reviewer source edit.",
+  "publication": "LOCAL unpushed"
+}

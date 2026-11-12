@@ -1,0 +1,114 @@
+{
+  "at": "2026-11-10T20:30:48Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / Ops11 Runtime715 App34",
+  "decision": "CHANGES_REQUIRED_SCOPED_SOURCE_V1",
+  "request": "msg-zeoconnect-ops-ops-h1-r1-pack-v1-20261110",
+  "packet": "/Volumes/ZeoWorkCS/zeoconnect-ops/for-council/app-feed-h1-r1-v1-20261110",
+  "source": [
+    {
+      "path": "h1_install_feed_publisher_v1.py",
+      "bytes": 28573,
+      "sha256": "0aef2a617efde31686f623ce4b635d922a32f8b702a333cdd75a88112a27f9db"
+    },
+    {
+      "path": "h1_undo_feed_publisher_v1.py",
+      "bytes": 20564,
+      "sha256": "9a90e87e0c328bc932ff229a3238545c63b452a404de34f588309275df9718af"
+    },
+    {
+      "path": "feed_host_reset_v1.py",
+      "bytes": 21156,
+      "sha256": "11893a793651392527fd4ec90a1ea30ae3b541eb7bad1307983bf20b74a00346"
+    },
+    {
+      "path": "h1_wrapper.sh.in",
+      "bytes": 15131,
+      "sha256": "9b58d0457c6abd07d9e7aa57d4746020cc5e09443158dbe29e9c5f871f99b354"
+    },
+    {
+      "path": "mkh1.py",
+      "bytes": 6670,
+      "sha256": "faf96abd3abf8f4626c57bdca123cf307fe00332d5a4343488bc7edf436b14e6"
+    },
+    {
+      "path": "mkline_h1.py",
+      "bytes": 2903,
+      "sha256": "cd8e0fa4b226ba47d8d3115050f89bcfeeb12f8c6d8abda2f14287361dbca41e"
+    },
+    {
+      "path": "app_feed_h1_install_v1.sh",
+      "bytes": 42212,
+      "sha256": "7b183e88c476ff271462f09139d453a7c6b41db34101d468a04fd1601ebffda4"
+    },
+    {
+      "path": "app_feed_h1_undo_v1.sh",
+      "bytes": 29722,
+      "sha256": "47efc8a721fd91f8cc23d9874de3bbd03615c6b309e2be3834e3e7ea76a3e782"
+    },
+    {
+      "path": "app_feed_r1_host_reset_v1.sh",
+      "bytes": 31557,
+      "sha256": "fbf3cccb13bf157ecdfe45525f279ea2e9aed80433c48beaa4e224a957393edf"
+    },
+    {
+      "path": "app_feed_h1_undo_v1_line.txt",
+      "bytes": 779,
+      "sha256": "0cae3efea98c3cfbc7cb29ba6451719a020e7809c0552e162b32589e73469542"
+    }
+  ],
+  "findings": [
+    {
+      "id": "H1-AUTHORITY-IDLE-01",
+      "severity": "HIGH",
+      "locations": [
+        "h1_install_feed_publisher_v1.py:244-283,320-327",
+        "h1_undo_feed_publisher_v1.py:152-191,228-235",
+        "feed_host_reset_v1.py:225-264,301-308"
+      ],
+      "problem": "All three programs admit every uppercase state other than BOOTSTRAP-TIER1 as authority C. The locked reread rejects only the old I8-UPGRADE-PENDING and FENCED-DOWNGRADE byte strings. UNKNOWN, PREPARED and current I8-PENDING-PRE-GATE, I8-GATE-INSTALLED-PRE-DRAIN, I8-DRAINED and I8-INSTALLED pass this admission check.",
+      "impact": "After a crashed operation releases its OS locks, durable pending or uncertain authority can admit installation, undo or reset effects. Taking the lock does not resolve the persistent operation.",
+      "required": "Use a closed owning authority schema and a positive safe idle/no-active-operation predicate under the locked reread, binding the required operation/generation fields. Refuse unknown schemas, states and fences. If the C schema is not available, refuse C rather than accepting arbitrary future states. Regenerate all embedded wrappers.",
+      "owner_controls": "For each program, current pending phases, unknown/minimal records and active operations must refuse before effects; valid safe-state controls must still work.",
+      "peer": "Same root cause as Runtime H1-R1-AUTHORITY-PENDING-STATES-01; static independently confirmed here."
+    },
+    {
+      "id": "H1-UNDO-RECORD-AUTHORITY-01",
+      "severity": "HIGH",
+      "locations": [
+        "h1_undo_feed_publisher_v1.py:74-89,263-265,325-365,427-432,450-456"
+      ],
+      "problem": "Undo reads the install record without enforcing root ownership, private mode or single-link custody, parses it without duplicate-key rejection, and validates item names/states but never binds each name to its compiled target path. matches() compares a target to mode, owner and hash supplied by that same record. unlink/rmdir paths are then taken from the record.",
+      "impact": "A corrupted or writable/foreign-owned record can describe an unrelated matching root-owned file as a removable item. Undo can delete that file. This requires a tampered record; no remote ability to write the record is asserted. Record equality alone is not deletion authority.",
+      "required": "Validate bounded nofollow descriptor custody and a strict closed record schema. Bind each item name to a compiled absolute target, kind and permitted ownership/mode/payload identity, and enforce ancestor confinement. Never use record-supplied paths as deletion authority; preserve legitimate incomplete-install recovery.",
+      "owner_controls": "Tampered item paths, duplicate keys, foreign/writable/hardlinked records and redirected ancestors must refuse with outside sentinels unchanged. Valid done/intent recovery controls must retain their intended behavior."
+    },
+    {
+      "id": "H1-R1-PROCESS-UNKNOWN-01",
+      "severity": "MEDIUM",
+      "locations": [
+        "h1_undo_feed_publisher_v1.py:275-307,415-420",
+        "feed_host_reset_v1.py:129-157"
+      ],
+      "problem": "The process census handles a per-PID cmdline read error with continue and a status read error with pass. A readable proc root with an unreadable relevant entry can therefore be reported as zero processes.",
+      "impact": "Undo or reset can proceed while a relevant account/session/gate/publisher process is not actually excluded. Root-listing success does not establish a complete candidate census.",
+      "required": "Return unknown/refuse for incomplete candidate classification. Treat a process as gone only after a bounded stable-identity disappearance check; permission/read errors and PID reuse must not imply absence.",
+      "owner_controls": "Unreadable relevant cmdline/status entries, disappearance and PID reuse must distinguish confirmed absence from uncertainty and prevent effects on unknown.",
+      "peer": "Same root cause as Runtime H1-R1-PROCESS-CENSUS-FAIL-OPEN-01; static independently confirmed here."
+    }
+  ],
+  "scope": [
+    "Read all three host programs, wrapper template, generators and actual undo line; inspected generated embedded host blocks and selected fixture source concerning the findings.",
+    "All three generated wrappers embed byte-identical current host source after trailing-newline normalization. No candidate generator was executed.",
+    "Independently checked all 17 SHA256SUMS-pack entries: match. In SHA256SUMS, 17 of 18 entries match; README.md has a stale expected hash."
+  ],
+  "evidence_limits": [
+    "README.md actual 21383 bytes, SHA256 4edee5e1cbde1ac327f4bee3bd2c7a460edab1e9b49c9dc201a1a7eeb7bce06c; synchronize the documentary manifest before reissue.",
+    "Saved owner outputs report H1 148/0, R1 88/0, wrappers 84/0 and authority 225/0. These are owner fixture reports, not reviewer execution or whole native qualification.",
+    "Authority mutants partial 3/26; earlier H1 mutant evidence predates a source change; R1 final mutant not held. No complete current mutant qualification inferred.",
+    "Real sshd/PAM/sudo/useradd/flock behavior, v7 installed mode, reboot init-lock recreation and bootstrap crash recovery remain separate declared OPEN inputs.",
+    "No candidate code, imports, AST checks, tests, rigs, mutants, generators, SSH host commands, process census, lock acquisition, installation, undo, reset or deletion executed.",
+    "Runtime source receipt read; its isolated executions are peer evidence only, not reviewer executions.",
+    "This reviews implementation; the prior corrected V7 scoped design acceptance remains design-only. No operator action or new review round requested."
+  ],
+  "next": "Ops repairs the same packet, refreshes wrappers/manifests and returns exact successors with current owner evidence through the existing case."
+}

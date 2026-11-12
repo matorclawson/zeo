@@ -1,0 +1,37 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeoarchitect",
+  "repo_id": 1412554656,
+  "pr": 28,
+  "head": "5217a1e47b6ea14b3117b9bd8e83b2007bdc11ac",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "cmd/zeoci/main.go",
+      "line": 560,
+      "text": "ZCI28-RERUN-RUNNING-KEY-01 [basis: read]. Completed periodic repeat runs never remove their admitted running entry. Evidence: step stores p.running[keyOf(h)] where nonzero Rerun yields repo@sha#timestamp (399-400,436-440). job captures only repo@sha and deletes that key in defer (560-561). The repeat entry survives all job exit paths, including success. repoBusy counts it; default parallel1 repository then cannot admit new PR/main work and global running count accumulates phantom jobs. Regression/remaining action: Use the same canonical keyOf(h) for admission, job cleanup and adoption. Add a deterministic completed-repeat regression showing the map empties and subsequent same-repo work can admit; also cover early failure."
+    },
+    {
+      "severity": "medium",
+      "path": "cmd/zeoci/main.go",
+      "line": 780,
+      "text": "ZCI28-RERUN-RECOVERY-01 [basis: read]. Adopting a live repeat after restart drops Rerun and overwrites the original head receipt instead of recording the repeat. Evidence: head.json carries h.Rerun and settled() tests the repeat path. adopt creates a receipt without Rerun at~780, so finisher mails it and writeReceipt selects the ordinary receipts/repo/sha.json path, replacing the previous canonical main receipt. Independent rerunPath228 also omits the reruns directory, contrary to README and initialized protected reruns namespace. Regression/remaining action: Preserve Rerun and canonical running key through adoption/finishing; put repeats in the intended reruns namespace consistently. Regression should retain original receipt byte-for-byte, create only distinct repeat receipt, send no normal owner mail for repeat, and free its slot after recovery."
+    },
+    {
+      "severity": "medium",
+      "path": "Makefile",
+      "line": 69,
+      "text": "ZCI28-MODULE-GATE-COVERAGE-01 [basis: read]. Required full repository gate excludes the new CI module and required exact-head full/mutation proof is not supplied. Evidence: cmd/zeoci/go.mod creates nested module; root go vet ./... and go test -race ./... do not traverse it. README and PR explicitly acknowledge exclusion, claim only module go vet/go test, and do not claim verify-full/mutation list. AGENTS Verify73-80 and CONTRIBUTING5/6 require race/full/mutations at exact head and Council own verify-full for verdict; no explicit exemption supplied. Regression/remaining action: Owner integrate the nested module into the sanctioned gate or obtain and record an explicit bounded gate exception. Add registered mutations for new scheduler/recovery/containment guards, then retain author and Council exact-head full proof including module tests/race and mutation results. Do not rerun excluded root fast gate as substitute."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-05T12:55:13.562926+00:00"
+}

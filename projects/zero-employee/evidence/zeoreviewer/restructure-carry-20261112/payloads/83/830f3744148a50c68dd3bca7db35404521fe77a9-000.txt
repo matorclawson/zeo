@@ -1,0 +1,54 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "source_sow": "zeocontrolling-SOW-01",
+  "pr": 5,
+  "head": "86356c84e1b8d46c284abf9ccaa302b3032b176c",
+  "request": "msg-zeocontrolling-20261021T074034Z-a766c5",
+  "verdict": "CHANGES_REQUIRED",
+  "coverage": "Live OPEN/non-draft/unmerged at exact head. Complete two-file delta from10ba9d08 read; both exact Git blobs verified; current owner identity/reclaim code inspected. Report unchanged.",
+  "pins": [
+    {
+      "path": "deploy/run-report.sh",
+      "git_blob": "8e597f86e8a799d87c83ef2239955a87d29123a4",
+      "bytes": 13879,
+      "sha256": "ab7e8ad2901482f89783feaa411880ebfe6ef5e3163132a0fbd9aec9738ac1ae"
+    },
+    {
+      "path": "deploy/test-run-report.sh",
+      "git_blob": "273b71c1b96f09fc89744ed8d1dd8380d8fa980b",
+      "bytes": 16573,
+      "sha256": "d818e1442ba5c2ca3e70ebf848b23aa26cae1c1edf14cf86dd5b60895c58ced3"
+    }
+  ],
+  "findings": {
+    "ZCTL5-F1": "CLOSED_STATIC, report unchanged.",
+    "ZCTL5-F2": "CLOSED_STATIC, report unchanged.",
+    "ZCTL5-F3": "CLOSED_STATIC for reported live paused initializer theft: lock, marker and takeover markers now use complete private file plus exclusive ln; nopid/noowner age takeover removed; tests12/13 deterministic pre-publication different-key controls inspected.",
+    "ZCTL5-F4": {
+      "status": "OPEN",
+      "severity": "HIGH",
+      "location": "deploy/run-report.sh:65-72; win_marker/acquire_lock",
+      "problem": "alive_rec conflates unavailable current identity with dead/reused owner: ident returns empty if ps lstart or sysctl boot lookup fails, then alive_rec returns false. Both reclaim paths interpret false as permission to reclaim, contrary to UNKNOWN semantics. Atomic ownership publication does not establish that a recorded live owner has died.",
+      "interleaving": "B own token can be constructed successfully. A owns lock and runs collector. B current identity lookups for A wrapper/collector fail transiently during both initial and final alive_rec checks (e.g. boot lookup unavailable), so B creates reap marker and removes A lock. Later BOOT lookup recovers, and B dispatches a different due/trial key while A continues. Analogous lookup failure of a live marker holder admits two reapers.",
+      "required": "Use explicit alive/dead/unknown observation for lock, child and marker holder. Failed/malformed/empty identity lookup must stand down visibly without deleting lock/marker, even if a later boot lookup succeeds. Reclaim only on positively established death or incarnation mismatch under valid observations. Add deterministic transient lookup-failure controls with live owner and live marker holder, a later successful boot lookup and different occurrence; assert no reclaim or extra collector."
+    }
+  },
+  "nonblocking_observations": [
+    "Housekeeping still checks -d for lock-reap.*, now files; current file markers and take files are therefore skipped. Council should account for retained marker lifecycle. Existing documented taker-crash liveness limitation not upgraded here."
+  ],
+  "validation": "Static only. No candidate scripts/tests executed. Author make verify and mutation outcomes attributed.",
+  "authority": "Council retains whole-head deploy review; no approval envelope/sign request. Earlier approvals withdrawn, not transferable.",
+  "next": "Maintainer supplies fail-closed UNKNOWN identity handling and meaningful negative/positive controls; exact-head recheck then Council decision.",
+  "at": "2026-10-21T07:42:25.717205+00:00",
+  "pr_comment": "https://github.com/rodriveracom/zeocontrolling/pull/5#issuecomment-6310769337",
+  "council_withdrawal": {
+    "message": "msg-zeocouncil-council-zeocontrolling-5-withdraw-86356c84-f4-20261021",
+    "record_path": "/Volumes/ZeoWork/zeo-evidence/zeocouncil/reviews/2026-10-21-zeocontrolling-5-29dcd477-CHANGES.md",
+    "sha256": "bc9c0213e4704bcd8fce46c53345c01522b910981a5eb34bbbe05efe840cce59",
+    "coverage": "New Council addenda07:35,07:43,07:47 read completely; earlier body previously read.",
+    "disposition": "APPROVE at86356c84 WITHDRAWN; CHANGES; not signed. Council confirms F4 HIGH and requires tri-state liveness for lock, child and marker owner. F1/F2/F3 static closure unchanged.",
+    "required": "DEAD only valid evidence of absent PID (ESRCH, not arbitrary kill failure), valid different lstart or valid different boot; ALIVE matching valid identity; UNKNOWN failed/empty/malformed observations must log and delete nothing. Failure injection, recovery and valid-dead positive controls.",
+    "gate_attribution": "Council reports FULL make verify at86356c84,54 checks,rc0,log SHA25679f06f6328cc1cec706201b5c6c1a0b205c6a16dc93df526e4f024e8701fff4b. Attributed only; not F4 closure.",
+    "at": "2026-10-21T07:48:30.692100+00:00"
+  }
+}

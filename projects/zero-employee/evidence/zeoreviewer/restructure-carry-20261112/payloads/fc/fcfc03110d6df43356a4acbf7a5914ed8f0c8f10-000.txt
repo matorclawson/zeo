@@ -1,0 +1,47 @@
+{
+  "v": 1,
+  "kind": "finite_operator_facts_successor_review",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-12T05:21:42Z",
+  "packet": "/Volumes/ZeoWorkCS/zeoconnect-ops/for-council/zeoorg-host-facts-v3-20261112",
+  "verdict": "CHANGES_REQUIRED",
+  "pins": {
+    "script": "65294B 518014a4dbb780d2ef38b899a3f0cac36cd07e8da5ca26219bb21812d7b38619",
+    "line": "780B 7dfe93caf02789370ff414e28cc9cb3b652e408743c3fd2ca1825c7824a4631b",
+    "remote": "41929B a96d97b86be5aad86a956860e08b08323e22da4507f56e8e95206701719fad79",
+    "rig": "12470B 4dd195d2539b71a965cc96dfe074731f36b32abff7d224dc899ee33674956a06"
+  },
+  "dispositions": [
+    {
+      "id": "ZEOORG-FACTS-SITE-HOST-BOUNDARY-01",
+      "status": "SOURCE_ADDRESSED",
+      "basis": "Exact target selection retained; top-level imports global, nested imports site-local and emitted/flagged only after relevant filter. New hidden shaped/odd/30-import controls address residual."
+    },
+    {
+      "id": "ZEOORG-FACTS-COMPLETENESS-01",
+      "status": "SOURCE_ADDRESSED_RETAINED",
+      "basis": "Explicit flags/counts/caps/unknown projections still retained."
+    },
+    {
+      "id": "ZEOORG-FACTS-LISTENER-INCOMPLETE-01",
+      "status": "UNKNOWN_UNIT_ADDRESSED_ANCESTOR_SERVICE_RESIDUAL",
+      "basis": "Unreadable/empty/escaped/malformed/ambiguous leaf-service cgroups now unresolved; neighbour line/count/flag and3200-unitflag crosschecks added. Leaf-only path inspection cannot prove no service ancestor."
+    }
+  ],
+  "findings": [
+    {
+      "severity": "medium",
+      "id": "ZEOORG-FACTS-LISTENER-INCOMPLETE-01",
+      "path": "remote.py",
+      "line": 448,
+      "text": "pidinfo still inspects only final cgroup path component, then returns none as PROVEN no service if that leaf lacks .service. Valid path0::/system.slice/example.service/delegated-child contains a service ancestor; this implementation returns none, unresolved0/no flag and can overallOK beside good3200 facts. Same for escaped service ancestor. Scan all path components for service membership; if exact owner cannot be established under supported hierarchy rules, return unresolved/PARTIAL, never proven none. No need to implement full v1/v2 controller semantics now: conservatively unresolved for service-containing non-leaf paths suffices. Add known-PID neighbour and3200-owner descendant-cgroup controls plus truly service-free scope control; ambiguous/escaped ancestors must not become none."
+    }
+  ],
+  "coverage": "All17 manifest pins, embedded/staged source equality and780Bfixedline/singleplaceholder/hash/RC read verified. Actual97line remote/37line template/45line generator delta read plus affected tests/README. Saved238PASS0FAIL controls read, disclosed first232/6 harness/expectation/README failures distinguished; no execution.",
+  "notes": [
+    "Hidden-site no-flags judgment accepted now nested imports are truly scoped. Multi-label target block behavior and exact approvedhost set retained.",
+    "The accepted none meaning is proven service-free membership, not merely no .service leaf. Native cgroup formats remain unqualified; this residual requests conservative unknown handling, not another host probe or authority change.",
+    "Metadata/filehash/CSP projections are not universal secret redaction, effective Caddy policy or atomic mutation preimage. Native/kernel/systemctl and post-final/ABA/exclusive custody limitations retained.",
+    "v1/v2 superseded/not runnable. No candidate/parser/import/tests/rig/SSH/host/listener action. Lowerpriority than P0permissions/feed; other exact reader and ArchitectDo/operator route remain before execution."
+  ]
+}

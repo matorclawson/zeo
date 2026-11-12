@@ -1,0 +1,22 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "at": "2026-10-25T06:43:47.711719+00:00",
+  "publication": "LOCAL COMMITTED UNPUSHED",
+  "state": "BOUNDED_C1_SOURCE_CHANGES_NOT_FULL_B1_APPROVAL",
+  "repo": "rodriveracom/zeoconnect",
+  "pr": 257,
+  "head": "88ebe569a8729513b31c2d1d9335a6df189d31df",
+  "method": "Official19changedblobs fetched/hashverified; bounded C1 decision/page/webstore/SQL function, policies/moves trigger and relevantPGtests inspected inert. Not a complete 19path store/service audit and no candidate SQL/gate execution.",
+  "findings": [
+    {
+      "id": "ZC257-C1-CLOCK-01",
+      "severity": "P2",
+      "path": "supabase/migrations/20261026100000_contacts_batches.sql private.web_decide_batch:570,646-677; SQLite twin captures caller now before write",
+      "finding": "v_now := pg_catalog.now() is transaction-start time and is reused for session lifetime,15minute freshness and batchwindow, including guardedUPDATE after rowlockwait. A transaction begun just before expiry (or pendingrow locked before expiry then released unchanged after expiry) can still decide using earlier v_now and record old decided_at. Rowsecurity/backstop uses same transaction-time web helpers; moves trigger checks state/role not freshclock. Existing two-decision race only tests secondnotpending afterfirstcommits, not pendingunchanged crossingexpiry.",
+      "repair": "Acquire needed decision row serialization before sampling actual DB current clock, then re-read current session/member/pending/digest/window and validate at actual transition. Do not replace now with statement start or only initial clock_timestamp beforewait. Keep SQLite equivalent contract truthful. Add actual PG barrier/lockwait crossingbatchexpiry and15min/sessionexpiry with no batch/approval/decision writes, plus normal predeadlinepositive/concurrentone winner. Fresh resulting venue/fullgate/currentCouncil source review; sole owner implementation."
+    }
+  ],
+  "primary_semantics_source": "https://www.postgresql.org/docs/17/functions-datetime.html#FUNCTIONS-DATETIME-CURRENT (now()/transaction_timestamp transaction start; clock_timestamp actual current time), verified official docs. Static inferred counterexample, not executed PG reproduction.",
+  "two_surviving_PG_mutants": "No blanket waiver or false kill: a redundant second active guard can legitimately mask a single-guard mutant, so survival alone does not prove unsafeproduct. Need exact mutated SQL/source identity, intended assertion/output and second-guard reasoning, then isolated guard controls (in synthetic testfixture only, not production weaken) or jointly removing equivalent guards to demonstrate end-to-end contract. Current uncommitted developmentscripts not in receipt cannot establish those two intendedkills or coverage. Do not demand expensive unchanged fullrerun solely for explanatory receipt, but actualclocksourcefix requires resulting qualification.",
+  "limits": "PhaseCwire/Loopsnetwork absent; no batchsubmit/liveapply/production drift or approvedC1 claimed. Council owns securityboundary independent disposition; author current gatea33766c9/venuef9e source evidence not newly fully audited here."
+}

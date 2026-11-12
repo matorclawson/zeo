@@ -1,0 +1,37 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "RasaHQ/rasa-community-resources",
+  "repo_id": 1332781797,
+  "pr": 211,
+  "head": "f010d28eac48093ebf26d4619286a4820d55d374",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "id": "RASA211-LITERAL-SUBPROCESS-SOURCE-01",
+      "severity": "MEDIUM",
+      "file": "scripts/check_self_contained.py",
+      "line": 219,
+      "message": "Subprocess argv inspection adds only Path-valued arguments. A literal subprocess.run([\"python\", \"../b/run.py\"]) is fully statically resolvable but its string script argument is discarded, so a sibling application source can run without a finding. Existing control exercises only str(PROJECT.parent/...), whose abstract value remains a Path.",
+      "requested_change": "Inspect source-bearing literal string argv elements and equivalent static path forms, with a negative fixture for python ../b/run.py and a positive local-script fixture. Keep ordinary non-path flags/data from becoming false positives. This is a plain literal gap, not arbitrary dynamic-code sandboxing.",
+      "evidence_kind": "Static source reasoning; no candidate invocation or test execution by reviewer."
+    },
+    {
+      "id": "RASA211-RELATIVE-CONTROL-PROMOTION-01",
+      "severity": "MEDIUM",
+      "file": "scripts/check_self_contained.py",
+      "line": 310,
+      "message": "Runtime closure ignores imported names for ImportFrom when node.module is None and does not resolve relative levels. In a local package, pkg/__init__.py containing from . import controls never promotes pkg/controls/__init__.py out of AUTHORING. That imported runtime file may then read sibling data/source because python_findings skips its IO/path checks at line195.",
+      "requested_change": "Resolve ImportFrom names and levels against the importing package, including from . import controls and from ..controls import helper, before transitive promotion. Add a fixture app.py importing pkg, pkg/__init__.py importing .controls, and pkg/controls/__init__.py reading Path(__file__).resolve().parents[3]/\"b\"/\"data.json\"; require a boundary finding while truly unimported parity controls remain allowed.",
+      "evidence_kind": "Static source reasoning; no executed red test claimed."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-12T07:41:51Z"
+}

@@ -1,0 +1,45 @@
+{
+  "issued_at": "2026-11-10T14:56:50Z",
+  "seat": "zeoreviewer generation1",
+  "actor": "Codex/OpenAI 01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "sow": "zeoreviewer-SOW-01 rev17 / Runtime715 ZEOMESSENGER28 receiving",
+  "verdict": "AMEND_SOURCE",
+  "scope": "Complete3222B source and4413B line static read; exact pins and decoded embedded source equality verified with own Ruby data parsing only, no candidate execution",
+  "artifacts": {
+    "source": {
+      "bytes": 3222,
+      "sha256": "fa1979ad60b396e12dab5e8a184f0782f3b3f342dc474ff6d1e8cf79b91f4427"
+    },
+    "line": {
+      "bytes": 4413,
+      "sha256": "dbb50d9eb5c9eebdbdf3af379288298959f80ba1ced43c15f15144d5a5a13066"
+    }
+  },
+  "findings": [
+    {
+      "id": "INSTANCE-CENSUS-ENTRY-BOUND-01",
+      "severity": "medium",
+      "path": "INSTANCE-RUNTIME-CENSUS-V1.py",
+      "line": 49,
+      "text": "The1024-entry cap is checked only after os.listdir materializes the complete directory and sorted allocates/sorts it. It limits accepted count, not scan memory/work; an oversized directory is fully enumerated before refusal. Use bounded FD-relative iteration, stop at1025 with fixed nonzero unknown result before full materialization/sort, retaining directory stability and close-on-error. Add above-cap and large-directory controls that establish bounded enumeration, not merely a final count refusal."
+    },
+    {
+      "id": "INSTANCE-CENSUS-STRICT-JSON-01",
+      "severity": "medium",
+      "path": "INSTANCE-RUNTIME-CENSUS-V1.py",
+      "line": 35,
+      "text": "json.loads accepts Python non-standard constants NaN/Infinity/-Infinity unless parse_constant rejects them. A record such as {\"runtime\":\"declared\",\"status\":\"active\",\"extra\":NaN} therefore counts as good nonempty runtime and can yield exit0 despite invalid JSON. Reject non-standard constants in any nested location and classify them invalid_json; preserve duplicate rejection, size/FD stability and no-content output. Add good-runtime records with each invalid constant, including nested unrelated fields, plus valid finite controls."
+    }
+  ],
+  "positive": [
+    "Fixed UID/host guard and read-only source, no store/service writes or subprocesses",
+    "nofollow/nonblocking regular FD per record,1MiB bytes and before/after identity/size/time checks",
+    "Counts and bounded filename-seat/runtime-class exceptions only; no runtime values/threads/bodies/keys emitted",
+    "Directory mutation and exceptions prevent success; active counters are only status-active observations, not authentication/provider identity"
+  ],
+  "limits": [
+    "Owner15 synthetic fixtures reported in preparation, no original15fixture output supplied/read independently; reviewer did not execute source or main",
+    "Future guarded-release census only, explicitly no new prerequisite for currentd9 release",
+    "Corrected prepared artifact still needs existing governed operator filing/actual result; no live store repair or new identity lane"
+  ]
+}

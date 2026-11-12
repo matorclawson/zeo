@@ -1,0 +1,33 @@
+{
+  "sow": "zeoreviewer-SOW-01 / zeocontrolling-SOW-01",
+  "at": "2026-10-21T23:25:47.398106+00:00",
+  "pr6": {
+    "head": "c0da57573b6ef278a61791aa1be9fac3d8cc90ee",
+    "verdict": "NO_NEW_FINDINGS_BOUNDED_TWO_FILE_SHELL_DELTA",
+    "scope": "Locale pin occurs before identity parsing; malformedCLAIM controls and positive dead-owner control retain UNKNOWN semantics. Full two changed blobs and delta read. Owner94checks reported, not independently rerun; Council deploy approval separate."
+  },
+  "pr7": {
+    "head": "c252e783fe4419a4ea29eb44e1dd819c4a713c9d",
+    "request_identity_precision": "Mail full hash omitted f after c252e783; actual GitHub PR7head and exact file blob IDs bind this review, not a moving-head substitution.",
+    "verdict": "AMEND_TWO_MEDIUM_FAIL_CLOSED_READER_FINDINGS",
+    "findings": [
+      {
+        "id": "CTL7-F1",
+        "severity": "P2",
+        "path": "internal/source/commitments/commitments.go",
+        "symbol": "Parse / Read",
+        "finding": "Schema-prefix matching and unvalidated result/snapshot allow unsupported or failed incomplete output to become source.OK. For example schema zeo.commitmentXYZ/v999,state failed,snapshot {} passes Parse and receivesOK with zero observation time; a second/trailingJSON document is also ignored.",
+        "fix": "Check exact supported result/snapshot schema/version and successful state, required snapshot observation/shape invariants and one complete JSON document. Preserve honest typed failures. Add negative tests unsupported same-prefix version, failed+snapshot/missing observation/trailing document -> Unavailable; positive exact constructed fixture remains valid."
+      },
+      {
+        "id": "CTL7-F2",
+        "severity": "P2",
+        "path": "internal/source/commitments/commitments.go",
+        "symbol": "execRunner / Read",
+        "finding": "Nonzero command status with any stdout is discarded (execRunner returnsnilerror); Read also ignores a Runner error when bytes exist. A command timing out/failing after emitting valid success JSON therefore becomes source.OK rather than incomplete/unavailable.",
+        "fix": "Retain command execution error. Parse typed Runtime failure JSON to preserve its code, but success-shaped stdout plus execution error must remainUnavailable. Test valid snapshot plus exit/timeout error, and typed failure plus nonzero exit."
+      }
+    ],
+    "scope": "Complete five-file +826 source/constructed fixtures read, all GitHub blobs captured; no installed commitment store or report wiring/production acceptance. Shared blockers/OriginalDue methods assessed; no candidate execution."
+  }
+}

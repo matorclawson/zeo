@@ -1,0 +1,106 @@
+{
+  "at": "2026-11-11T20:29:54Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / pomar-SOW-87 same PR186 whole source",
+  "request": "msg-pomar-pomar186-76631-whole-rereview-zeoreviewer-20261111",
+  "decision": "WHOLE_SOURCE_APPROVE_CURRENT_EXACT_HEAD",
+  "head": "76631c256264910da9e935ef4d92e02b0f8c1bc2",
+  "tree": "cc6eb8a2c241abe2b2a2328643cf223ba0545543",
+  "base": "13215d5623c87da7beac70ac00a17ba65a95b3ee",
+  "primary_state": "open",
+  "primary_draft": false,
+  "changed_files": 4,
+  "findings": [
+
+  ],
+  "closures": [
+    {
+      "id": "ARTIFACT186-DURABLE-ATTEMPT-FENCE-01",
+      "status": "SOURCE_ADDRESSED",
+      "evidence": "Before first fetch, original file Write/Sync/Close then real stage namespace Sync/Close then parent namespace Sync/Close then context check. Any failure returns empty path/error before fetch and never removes original claim. Failure defer joins original/marker/stage/parent sync errors. Production wrapper always injects real syncDirectory, internal seam only enables deterministic tests."
+    },
+    {
+      "id": "Council LOW-1 READY before final syncs",
+      "status": "SOURCE_ADDRESSED",
+      "evidence": "Removed on-disk success marker entirely. Nil error return only acceptance after complete hash/length checks, file sync/close, stage/parent namespace sync and late context checks. Failure after complete payload cannot leave a success marker."
+    }
+  ],
+  "whole_review": [
+    "Current four-file postimages received/read and Git blob/immutable receipt full hashes verified. Policy file byte-identical to e41; whole pre-Receive verification/free-space/write core byte-identical except errors import. Complete e41-to-current diff and current receive body, test additions/retained controls and documentation reviewed together.",
+    "Whole signature/exact raw result/key fingerprint, independent request identity/source/base and derived rootfs/command/policy bindings, duplicate/case-alias/trailing JSON checks and closed signed outputs reviewed. No signature grants admission.",
+    "Explicit protected policy/per-file/count/aggregate/time ceilings, provisional/measured metadata, safe/closed names and reserved aliases retained. Before-write stream overrun refusal, exact length/digest, context-bound fetch/Close contract, full-ceiling free-space preflight and nil-error all-or-nothing acceptance reviewed.",
+    "Durable pre-fetch claim/original namespace ordering now enforced; exclusive Mkdir arbitrates concurrent same-ID calls. Failure/unknown retained and no automatic deletion/retry. Caller-owned persistent private parent and no hostile same-UID interference are explicit assumptions.",
+    "Tests cover actual real-sync sequence, injected failure at four pre/post directory boundaries, persistent sync refusal without fetch, reopened-root no-replay/evidence, and actual late deadline/cancellation with all payloads present. Existing binding/count/stream/space/concurrency controls retained. Reopen is not a power-cut test; no such qualification inferred."
+  ],
+  "source_pins": [
+    {
+      "path": "docs/artifact-return.md",
+      "bytes": 3460,
+      "sha256": "47f3d6bb60b5cf5446377d51da97112740fdb788e4e278bf4e04adef73cd6a1b",
+      "git_blob": "ad6d4779d1db047dfe0e5134e063b8b2e23534b9",
+      "git_blob_verified": true,
+      "immutable_receipt_verified": true
+    },
+    {
+      "path": "internal/artifactreturn/policy.go",
+      "bytes": 2878,
+      "sha256": "1583413f27a0ebf75c19e180927c6607b00d7340b3e23dbe9b054cdf84c3fc10",
+      "git_blob": "45e46d5f5166807e979c79ed43447ceaa7ead92f",
+      "git_blob_verified": true,
+      "immutable_receipt_verified": true
+    },
+    {
+      "path": "internal/artifactreturn/receive.go",
+      "bytes": 13742,
+      "sha256": "8e1de80d2e2738c14476ab768583526e52d75de1640a5fc07bdfc849ddac8ef7",
+      "git_blob": "4455374b2725ba1f526f227d0ae86db497e4db6a",
+      "git_blob_verified": true,
+      "immutable_receipt_verified": true
+    },
+    {
+      "path": "internal/artifactreturn/receive_test.go",
+      "bytes": 18182,
+      "sha256": "e45efd70278efac9675ab0bbfec3c67f193dfbdc2a281ced23e6461c21790b3b",
+      "git_blob": "b31ee41df02eca473a835e425f9c9265c283d7a6",
+      "git_blob_verified": true,
+      "immutable_receipt_verified": true
+    }
+  ],
+  "gate": {
+    "immutable_packet_commit": "d271b04e2cadafd2414c97a59261e9aee981ba28",
+    "logs": [
+      {
+        "file": "full-native-verify-push.log",
+        "bytes": 39439,
+        "sha256": "2476f5ac58d562f79bf28488bc0d55399dedcda63b48cce5885b953b7e5296d0"
+      },
+      {
+        "file": "receiver-durable-fence-tests.log",
+        "bytes": 5418,
+        "sha256": "580897b9f3eb951279c117cfc641ef1846df937467f0369eaeda85f922bfdd18"
+      },
+      {
+        "file": "FULL-NATIVE-VERIFY-PUSH-TERMINAL.json",
+        "bytes": 345,
+        "sha256": "ccdcf13cab2c7763ba5483473999d5934e0c584c15ec257ed6261e852b64e37c"
+      },
+      {
+        "file": "RECEIPT.json",
+        "bytes": 2677,
+        "sha256": "a4b3ace442586c67ab23dfe024e6cd547ff5c67faeb5fa104847d1bfe43e907e"
+      }
+    ],
+    "original_full_log_received_and_read": true,
+    "head_in_original_log": "76631c256264910da9e935ef4d92e02b0f8c1bc2",
+    "terminal": "make verify GREEN then successful e41adcd..76631c2 normal fork push, terminal_exit 0",
+    "platform": "Go1.27.0 darwin/arm64 macOS27.0.1; locked Containerization0.45.0",
+    "coverage": "hygiene/gofmt/vet/Go tests/Linux shim/Swift build and90 tests/development entitlement checks in complete native pre-push gate",
+    "focused": "5418B/580897b9f3eb951279c117cfc641ef1846df937467f0369eaeda85f922bfdd18,46 actual PASS rows, PASS terminal; independently matched immutable receipt",
+    "previous_failures": "Original e41 failed/passed logs preserved; neither substituted for this current-head full gate."
+  },
+  "notes": [
+    "Current whole-source approval only. Component is unwired/uninstalled; historical default64MiB report and32MiB/16-input caps unchanged. No class/image/client/guest transport/App build/native return or adoption accepted.",
+    "Future integration must honor fetch context/Close contract, independently bind reviewed policy/key/request, latch suppressed dependency writer errors and preserve original-attempt state. If moving staging out, retain tombstone so commit cannot reset replay protection. This is an integration constraint, not a new finding on unimplemented wiring.",
+    "Source approval conveys no signature, release/install/host operation, guest run, provider call or operator adoption authority."
+  ],
+  "boundary": "Static source/API/Git blob/full-SHA comparison and own inert original-log/JSON/text reads only; no reviewer candidate execution/import/compile/syntax/test/model/CLI/SSH/locks/host/native/power-cut/fault-injection run."
+}

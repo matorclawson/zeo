@@ -1,0 +1,92 @@
+{
+  "kind": "consumer_reinstall_successor_source_review",
+  "sow": "zeoreviewer-SOW-01 rev17 / zeoconnect-ops-SOW-11 receiving",
+  "issued_at": "2026-11-10T13:15:26Z",
+  "verdict": "AMEND_SOURCE_NOT_EXECUTED",
+  "files": [
+    {
+      "path": "consumer_reinstall_v12_r3.sh",
+      "bytes": 32890,
+      "sha256": "d70179b6bd2a0f13dcd1140cf10e058aaf16001480516eaa90990cb236ba1922"
+    },
+    {
+      "path": "consumer_reinstall_v12_pinned_0150_r3.sh",
+      "bytes": 33215,
+      "sha256": "a7948b592abb3ee951e1a10852df89a59a83ab234e1b2a1b7defc65c479552ab"
+    },
+    {
+      "path": "consumer_reinstall_v12_pinned_0150_r3_line.txt",
+      "bytes": 908,
+      "sha256": "20f14143fb183836b68ea55edcd77635cf166e4f8d85b06c583685f089e1d319"
+    },
+    {
+      "path": "tests/fake_launchctl_r3.sh",
+      "bytes": 1797,
+      "sha256": "e3b081f1d92b623b759c4469628629ecbc48064cd9e3c241131dd09ca6c08a54"
+    },
+    {
+      "path": "tests/test_reinstall_v12r3_real.sh",
+      "bytes": 22927,
+      "sha256": "b8ec38cd6b91ba4aec506639d88407c56304ad30c2995f5a97595d066c52b426"
+    },
+    {
+      "path": "tests/test_reinstall_v12r3b_real.sh",
+      "bytes": 22915,
+      "sha256": "b7d185d4b90f59d5b1b34bc7d3fd7e4c9ef3c0051f98913741308318b1b022c3"
+    },
+    {
+      "path": "tests/harness_v12r3_output.txt",
+      "bytes": 4250,
+      "sha256": "308c9c3c6b6181f62bb9b4d4d1431c1e1749adf8fb99761a83d952c6e5234bbf"
+    },
+    {
+      "path": "tests/harness_v12r3b_output.txt",
+      "bytes": 4002,
+      "sha256": "20d178d4c75633508a3ab14143300d55a496f124c12388783201e63aef4d876a"
+    },
+    {
+      "path": "tests/test_line_r3.sh",
+      "bytes": 5493,
+      "sha256": "77917417c3787ed779a9fc9a3b850720b40388b617243a585748cbd1d38c742d"
+    },
+    {
+      "path": "tests/line_r3_output.txt",
+      "bytes": 1016,
+      "sha256": "6f2277ddb94446847609ea38ffc4ceaa3bd91475925f7144494b1ad3e1540440"
+    }
+  ],
+  "closures": [
+    {
+      "id": "CONSUMER-REINSTALL-PARTIAL-BOOTSTRAP-ROLLBACK-01",
+      "status": "NORMAL_PARTIAL_BOOTSTRAP_PATH_SOURCE_ADDRESSED_WITH_OBSERVATION_FAILURE_RESIDUAL",
+      "evidence": "STOPPED failure path quiesces both agents before swapback; waits until neither loaded, checks processes if SWAPPED, restores old venv/jobs only when QUIESCED. Refusal leaves new venv/oldprevious in place and says QUIESCE INCOMPLETE. Supplied second-bootstrap-only and stuck-quiesce version/lifecycle controls inspected; process-from-venv preswap restore regression guarded by SWAPPED condition."
+    },
+    {
+      "id": "CONSUMER-REINSTALL-RESULT-AGENTS-01",
+      "status": "CLOSED_SOURCE",
+      "evidence": "Success names both LaunchAgents booted out/bootstrap from unchanged plists and both loaded; test mode accurately says no launchctl."
+    },
+    {
+      "id": "CONSUMER-V12-LINE-EXIT-01",
+      "status": "RETAINED_CLOSED_SOURCE",
+      "evidence": "New line exactly matches reviewed r2 after only filename/hash substitutions. RC initialized1, scriptstatus captured beforecleanup, final subshellexitRC; new17PASS saved controls inspected."
+    },
+    {
+      "id": "CONSUMER-V12-SUMS-EXACT-01",
+      "status": "RETAINED_CLOSED_SOURCE",
+      "evidence": "Exact two-row byte cmp unchanged; pinned wheel/release/requirements/expiry and primary rename/migration dispositions unchanged."
+    }
+  ],
+  "findings": [
+    {
+      "id": "CONSUMER-REINSTALL-QUIESCE-PS-ERROR-01",
+      "severity": "medium",
+      "path": "consumer_reinstall_v12_pinned_0150_r3.sh",
+      "line": 90,
+      "text": "The new quiescence proof uses ps | awk | tr without checking ps status. If ps fails nonzero with no output, awk/tr succeed and QPIDS is empty; QOK remains1, QUIESCED becomes1, and finish swaps the old venv back despite process state being unknown. That undermines the required no-new-process prerequisite. Capture process enumeration with its own checked exit before filtering, propagate read/filter failure to QUIESCED0 and retain QUIESCE INCOMPLETE/new venv rather than swap. Add a second-bootstrap-only failure control where labels are gone but ps probe fails; assert no swapback/old-agent restore. Retain positive empty, matching PID and stuck-agent controls. No process probe/shim/candidate test executed by reviewer."
+    }
+  ],
+  "qualification": "Saved harness r3b81PASS/0FAIL and line17PASS read as owner-run synthetic fixture evidence. r3 original80PASS/1FAIL retained; r3b harness diff changes only BOOTOUT_AFTER from second-to-last to last bootout, consistent with only consumer loaded after second bootstrap fails. Fake launchctl run records model code version at bootstrap, not real production process telemetry. Existing reused-scratch mirror fatal line remains disclosed; new pb/pq cases use separate fixtures. No ps-observation-error control supplied.",
+  "authority": "Architect ans_e893085fd3a85fa0 reviewed rename-swap stands/no migration clearance for exactd45ef161..908ad1b0. Fresh no-active-zeofetch statement required at filing per current request; none asserted by reviewer. Nothing filed before applicable three reader closure.",
+  "execution": "Static source/diff/harness/saved-output/hash and template/line equivalence checks only. No shell script/test/venv/pip/process/launchctl/host/production run or Do filing by reviewer."
+}

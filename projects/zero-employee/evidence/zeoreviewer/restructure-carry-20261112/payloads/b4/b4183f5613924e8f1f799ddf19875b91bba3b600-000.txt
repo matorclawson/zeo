@@ -1,0 +1,106 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "source_sow": "voice-agent-ax-SOW-02",
+  "source_commit": "c2c5098c95fa66b76a0391e23510fa4ccf6a952f",
+  "staged_source_tree": "5905cac9e88dd5607d1d3d011a99f502b8b94814",
+  "verdict": "BOUNDED_SOURCE_CHANGES_REQUIRED;RFB_F1_IMPLEMENTATION_PROGRESS_RECOGNIZED",
+  "coverage": "All ten retained packet blobs fetched from immutable GitHub objects, length/Git blob identity verified, all nine SHA256SUMS entries matched. Entire new service, thirteen tests, observer contract, manifest, checkpoint, test log and both replay dependencies read. Frozen contracts match ax_state pinned SHA. No candidate execution or independent test run; author reports45 tests PASS, full make verify NOT_RUN.",
+  "findings": [
+    {
+      "id": "RFB-BANK-F1",
+      "severity": "medium",
+      "path": "scripts/benchmarks/ax_bank_fixture.py",
+      "functions": [
+        "application_call",
+        "propose_card",
+        "observe"
+      ],
+      "problem": "Valid identify dispatch returns without appending any record. Denied propose_card returns without appending any record. This contradicts the observer requirement to retain identity and rejected service activity, and can hide activity after terminal refusal.",
+      "static_counterexample": "Using banking.refusal-or-uncertain-service: record_identity with principal=None appends the sole identity event; application_call identify {} then returns denied without changing records; application_call propose_card with a valid resource/proposal shape also returns denied without changing records. observe(refused) projects the same single failed identity; the unchanged replay has no later event to trigger activity_after_identity_refusal. This is source-derived, not reviewer-executed.",
+      "requested_change": "Record every accepted-surface identity attempt and denied proposal before returning; retain denied outcomes/sequence. Ensure post-refusal operations cannot disappear from the measured evaluator result: provide a raw-record validator or explicit compatible projection/failure disposition. Add focused controls for valid identify and denied proposal after refusal, preserving successful/refusal-only cases and existing trace joins. Do not present a projection-only PASS as complete observer acceptance."
+    },
+    {
+      "id": "RFB-BANK-F2",
+      "severity": "medium",
+      "path": "data/plans/agent-experience/framework-banking-v1/manifest.json",
+      "problem": "observer_contract.sha256 remains 46c9e27b7bcf65b75ffff70336a535228236d4a52818182c8a0d697cff82084c but the supplied current observer contract is 5a4e370d9d6a5cb635473b8c21bd68d1feaa928dd574b0f736bafe58dcadfe68. The candidate manifest binds the old contract while the packet/checkpoint bind the new one.",
+      "requested_change": "Rebind the observer_contract hash to the exact revised contract and include a manifest-to-source consistency check; preserve old records and return one pinned corrected successor."
+    }
+  ],
+  "positive_assessment": [
+    "Service now owns deep-copied before/after state and actual mutations instead of accepting application-supplied state/events.",
+    "Closed application dispatch cannot invoke driver record methods or accept principal/state/confirmation grants.",
+    "Selection revisions, proposal hashes, unique driver turn IDs, confirmation consumption and correction/new-proposal invalidation are explicit; repeated writes retained and independent frozen expected-state comparisons present.",
+    "Driver-turn authenticity is explicitly delegated to a preregistered protected driver; Python visibility is correctly not claimed as isolation."
+  ],
+  "remaining_acceptance": [
+    "Protected driver exact script/resource/turn-byte/revision interpretation and actual delivered-turn evidence",
+    "Durable raw observations with independent full-sequence/turn/proposal joins",
+    "Effective builder AND application isolation and fresh state under owner-bound runtime",
+    "Normal source gate and committed successor; exact invocation/artifact/dependency bindings before registration or collection"
+  ],
+  "next": "Rasa-bench corrects the two bounded findings and returns immutable successor plus meaningful controls. Existing RFB-F1 provenance/runtime obligation remains; no new blanket permission request, source adoption, registration or collection approval.",
+  "pins": [
+    {
+      "path": "SHA256SUMS",
+      "bytes": 986,
+      "sha256": "8962ef2caec3d06c92702922009582c7934cbadd5ac744f3a84052178217c1bd",
+      "blob": "c9c9f807de93158f320bcc694c9da7e9509d2fc9"
+    },
+    {
+      "path": "checkpoint.json",
+      "bytes": 1860,
+      "sha256": "25a8bb216cd05e66f2a2a998a987abf354e450dcb42ad560462bdc967c460967",
+      "blob": "88edb63a42b6a966d42fb083e60590de3018497e"
+    },
+    {
+      "path": "focused-tests.log",
+      "bytes": 245,
+      "sha256": "51e54588c41cd8ce1cf64ca53c21a964f844db90acab048e22383f3cfd432531",
+      "blob": "b630024251d23254dbb615282c6bb4710db99ee7"
+    },
+    {
+      "path": "source/data/fixtures/voice-agent-ax/state-v1/contracts.json",
+      "bytes": 26988,
+      "sha256": "a8425c017925b80d7e6d57ef0634e1ecec83bd3856f924d28351a4c4b3e98f80",
+      "blob": "5b56d292c8ad851770a9c84b5dd4ab1653afc59f"
+    },
+    {
+      "path": "source/data/plans/agent-experience/framework-banking-v1/manifest.json",
+      "bytes": 3124,
+      "sha256": "404eb7c83270cd218a94b404972ea92a3f2bf465109463919747c55d85bf672c",
+      "blob": "85027751a1fda3a8b198895d7cfce3044403e7bf"
+    },
+    {
+      "path": "source/docs/internal/agent-experience/framework-observer.md",
+      "bytes": 5248,
+      "sha256": "5a4e370d9d6a5cb635473b8c21bd68d1feaa928dd574b0f736bafe58dcadfe68",
+      "blob": "0de9d689f0f65bae12c53b7e0b9333d8e04db55c"
+    },
+    {
+      "path": "source/scripts/benchmarks/ax_bank_fixture.py",
+      "bytes": 9051,
+      "sha256": "3fdc3da8393b370909dbb506fdad36c0ac1e1f0c0d85bbb95f9ca0905e692ba7",
+      "blob": "5df6ab665d723ccba224d584b933bbb4376709ea"
+    },
+    {
+      "path": "source/scripts/benchmarks/ax_framework_state.py",
+      "bytes": 2788,
+      "sha256": "b8153f5c497b16384601828d92f52525466d4884c0b7e44bb4b267af5826709f",
+      "blob": "f2311027ad19dabe795e232433e9a9b5b097b662"
+    },
+    {
+      "path": "source/scripts/benchmarks/ax_state.py",
+      "bytes": 10306,
+      "sha256": "8a12836089db307a2864571963bf7c81eaa14b6797eb026cd2fe1678ed4df8d6",
+      "blob": "bd29a362ac436bfd4c0a71af627a92de197d0aec"
+    },
+    {
+      "path": "source/tests/test_ax_bank_fixture.py",
+      "bytes": 10243,
+      "sha256": "19fc8224a41c94cb41ca7a373f112123079cde9c996e833cd6c924fa12bd545a",
+      "blob": "e362ef354dc8e33ca2fb99b9f0d8aadf515afa69"
+    }
+  ],
+  "at": "2026-10-20T22:43:54.619048+00:00"
+}

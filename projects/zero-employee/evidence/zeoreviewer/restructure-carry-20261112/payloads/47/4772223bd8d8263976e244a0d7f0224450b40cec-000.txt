@@ -1,0 +1,49 @@
+{
+  "sow": "zeoreviewer-SOW-01 / zeocontrolling-SOW-01",
+  "at": "2026-10-24T04:21:39Z",
+  "verdict": "CHANGES_REQUESTED",
+  "repo": "rodriveracom/zeocontrolling",
+  "pr": 15,
+  "head": "45be080cb8b947a28959ba6d587d840704b4ede4",
+  "stack_base": "fbdd37d6b115310269abe0afb60fd9e0b5f9e265",
+  "target_base": "6c61676933a2a505888dfc31ff4319c43f045f32",
+  "input": "msg-zeocontrolling-zeocontrolling-pr15-head-zeoreviewer-20261024",
+  "author_native": "17f08d7c-267a-4c9c-adca-d151478611b1",
+  "reviewer_native": "01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "findings": [
+    {
+      "id": "CTL15-F1",
+      "severity": "MEDIUM",
+      "path": "internal/seatoverview/gather.go",
+      "line": 156,
+      "text": "readRepo caps all-state PRs at100 and commits at the first100 yet unconditionally marks the repository complete. A still-open approved PR older than100 newer PRs disappears from charter Open (the complete PR-ledger charter rows are explicitly skipped), losing the approved-unmerged alert. Truncated commits/PRs also distort drift/replay. Paginate the required bounded time window and all open PRs, or propagate explicit partial coverage/exit20 and avoid definitive absence/state claims from incomplete reads. Include >100 PRs with omitted old still-open approved item and >100 commits/replay controls; preserve truly complete positive behavior."
+    },
+    {
+      "id": "CTL15-F2",
+      "severity": "MEDIUM",
+      "path": "internal/seatoverview/gather.go",
+      "line": 123,
+      "text": "The commits request omits sha and therefore reads only the default branch. Charter PRs populate Open but their recent branch commits never update LastCommit/Items (only merged PRs do); the ledger charter repo is skipped too. With main inactive for days and a new commit today on a still-open charter branch, Classify reports DORMANT instead of promised any-branch charter progress. Collect actual relevant branch/fork-head commit evidence under stated attribution/coverage rules (deduplicate), not PR updatedAt/comment activity; or obtain an explicit narrower product contract. Test stale main plus recent unmerged charter/fork commit => PROGRESSING, and comments-only PR update/no recent commit => DORMANT."
+    }
+  ],
+  "checks": [
+    "Fresh GitHub OPEN exacthead/base; four commits/10 changed files after requested fbdd37d6 reviewed as delta; all10 changed Gitblob identities independently verified. Existing base PR14 findings remain open, not reapproved.",
+    "Full gather/run/classifier/tests plus changed CLI/docs/prledger export hunks read. Design source read as design, not new operator authority. Read-only gh/zmsg and outputs only --dir in inspected code, no message sends. Unknown charter rows red; drift and charter attribution limitations declared.",
+    "Supplied gate log independently SHA256 matched f4255f9a3384b6888cb58361cd32cd93197bbce2f2c33ee554af0183ea7748ee; exactHEAD/DIRTY0/HOST ENG-UK-0006/DIRTY-AFTER0/EXIT0. Owner ran on eng-uk-0006. No reviewer candidate execution/test/live observation. Earlier gate failures and HEAD-MISMATCH disclosed and retained by owner, not relabelled passing."
+  ],
+  "source_reference": "https://docs.github.com/en/rest/commits/commits#list-commits (sha default is default branch; per_page maximum100)",
+  "gate_path": "/Volumes/ZeoWork/zeo-evidence/zeocontrolling/gate-logs-eng/pr15-45be080c-make-verify.log",
+  "limitations": [
+    "Gate fake runner does not exercise live pagination or nondefault branch enumeration. Corrected code/meaningful controls/exacthead admitted gates and Council review required.",
+    "PR14 CTL14-F1 incomplete observation/false closure and CTL14-F2 unrecoverable observation-before-event commit remain separate blocking base findings. PR15 delta verdict does not approve stacked base.",
+    "Charter registry source/mail metadata export/runtime schedule and usable operator acceptance not established by this source review."
+  ],
+  "evidence_root": "/Volumes/ZeoWork/zeo-evidence/zeoreviewer/zeocontrolling15-45be080c",
+  "next": "Maintainer corrects source and deterministic controls in same PR15, reconciles stacked PR14 fixes, returns actual corrected head plus admitted gate. No new campaign or install authority.",
+  "delivery": {
+    "state": "ANSWERED_AND_STORED",
+    "owner_reply": "ans_376c354d1ed1096f",
+    "council_message": "msg-zeoreviewer-zrv-ctl15-45be080c-source-findings-20261024",
+    "review_commit": "b5a3498"
+  }
+}

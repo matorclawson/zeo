@@ -1,0 +1,39 @@
+{
+  "v": 1,
+  "kind": "operator_source_line_review",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-12T02:37:24Z",
+  "verdict": "CHANGES_REQUIRED",
+  "source": {
+    "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/DO-NONSEAT-WATCHERS-20261112/stop-nonseat-watchers-v2.sh",
+    "bytes": 2466,
+    "sha256": "3ca7fcfaecfde41eba154a2bb5e3dccca7670db3741d0f3828d6d9bf8c732944"
+  },
+  "line": {
+    "bytes": 406,
+    "sha256": "ebbac0d5b0b70dc65b5393f1642fb3e2c21fceb9b6b23f75d4f249c634d387c3"
+  },
+  "coverage": "Complete current script/line read and actual v1-to-v2 source diff inspected; hashes independently verified. Same two original findings, no new case.",
+  "closed_parts": [
+    "All panes of all windows enumerated with list-panes -s; exactly-one candidate remains across selected session. First-pane coverage note addressed.",
+    "Python reads bytes once, hashes those bytes and feeds same bytes to bash stdin; hash mismatch exits nonzero and child RC is returned. Pin-mismatch portion of original result finding addressed."
+  ],
+  "findings": [
+    {
+      "severity": "medium",
+      "id": "NONSEAT-WATCHER-SIGNAL-IDENTITY-01",
+      "status": "OPEN",
+      "line": 22,
+      "text": "Discovery at22-25 still signals saved numeric PID at30 without fresh captured/matching parent, exact approved script argv and process birth identity. Original revalidation and residual name-based macOS signal-race disposition remain required. Multiple panes can lengthen the observation-to-signal interval."
+    },
+    {
+      "severity": "medium",
+      "id": "NONSEAT-WATCHER-RESULT-STATUS-01",
+      "status": "PARTIALLY_ADDRESSED_OPEN",
+      "line": 19,
+      "text": "Pin mismatch fixed, but tmux errors still become ABSENT; suppressed pgrep/ps errors can become NONE, and any failed post-TERM ps becomes STOPPED. UNKNOWN/REFUSED return success and final say yields zero. Distinguish expected no-match/gone from query failure, do not count query failure as stopped, propagate nonzero aggregate failure/unknown. Returning the child RC cannot fix the child always returning zero."
+    }
+  ],
+  "required_owner_controls": "Query failures, disappearance/reparent/replacement before TERM, stale identities, multiple candidates, TERM refusal and post-TERM query error; assert signal counts, truthful result and aggregate RC. Owner reported dry-copy/tampered-pin checks were not independently run or supplied as original artifacts here.",
+  "limits": "Static source/line review only. No candidate/rig execution, live process query, signal, session closure or durable client fix qualification. No operator execution approval; both readers and Architect filing remain."
+}

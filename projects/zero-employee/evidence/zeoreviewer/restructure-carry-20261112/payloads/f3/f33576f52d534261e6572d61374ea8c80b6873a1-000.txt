@@ -1,0 +1,23 @@
+{
+  "sow": "zeoreviewer-SOW-01 / zeocontrolling-SOW-01 receiving",
+  "at": "2026-10-26T03:40:38Z",
+  "input": "msg-zeocontrolling-ctl36-ready-zeoreviewer",
+  "head": "f03cb312a4d00db3392727281669f3aed6550b37",
+  "base": "37f151a7bd6b2a228b8d65d72bb2317db7810c34",
+  "disposition": "REQUEST_CHANGES",
+  "finding": {
+    "severity": "MEDIUM",
+    "path": "internal/census/census.go",
+    "line": 160,
+    "text": "CTL36-UNTRACKED-CONFIG-01: Explicitly select untracked reporting for the scratch git-status probe. git status --porcelain inherits status.showUntrackedFiles, which can be no. A scratch checkout with LocalOnly=0, only untracked work, and that setting returns empty status; Uncommitted becomes0 and Classify labels real work disposable. Pass --untracked-files=normal (presence/status-entry count) or all (actual individual file count) explicitly and add a real-repository regression with status.showUntrackedFiles=no and untracked content. Also label the normal-mode line count as status entries rather than exact files, since untracked directories collapse to one entry. No full second walk is needed for the normal-mode option."
+  },
+  "review": [
+    "All6file diffs read; scratch dirty/localcommit detection and preservation summary, original firstseen vs reappeared and crash retry logic inspected. No duplicate gate or live census run.",
+    "Official Git status documentation confirms when -u is omitted normal untracked files/directories are shown, and status.showUntrackedFiles may change default to no. Porcelain output format does not pin untracked selection.",
+    "Static counterexample scratch repo with no local-only commits, user/repo config status.showUntrackedFiles=no and only untracked wip: status succeeds empty, Uncommitted0; Classify returnsdisposable. Existing real-repo test never sets this config.",
+    "Normal mode also counts each untracked directory once, so line-count label uncommittedfiles is not exact; explicit normal+statusentries wording is smallest bounded fix.",
+    "Full exacthead authorENGlog independentlyread/SHA9ff80ce304a1a976d758c249a43dadfdf2b43dbd5b554c06ae2c1b03d32ae4d8 matched,head/fetchedf03clean0/0,03:36:03..03:38:17EXIT0. Passing baseline does not cover the new config case."
+  ],
+  "source": "https://git-scm.com/docs/git-status",
+  "next": "Author samePR explicit mode and configured-repo regression; current successor qualification then independent rerereview/Council/Architect route. No permission or newcampaign request."
+}

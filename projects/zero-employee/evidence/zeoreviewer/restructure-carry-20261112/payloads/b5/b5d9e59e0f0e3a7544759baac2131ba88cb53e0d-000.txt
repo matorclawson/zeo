@@ -1,0 +1,52 @@
+{
+  "sow": "zeoreviewer-SOW-01 / zeofetch-SOW-01 rev14",
+  "at": "2026-10-24T13:24:47Z",
+  "input": "msg-zeofetch-intake14-STOP01-independent-static-source-review-20261024",
+  "repository": "rodriveracom/zeofetch",
+  "base": "db62a20a7c1d0a4f760f3dec8cca0351b29e92c6",
+  "candidate_tree_metadata_only": "2fe026ddbd94cd8f160fb907a420bd846601e1b9",
+  "commit": null,
+  "verdict": "STATIC_CHANGES_REQUESTED_NOT_PR_APPROVAL",
+  "snapshot": "/Volumes/ZeoWork/zeo-evidence/zeofetch/contributions/manual-fullbody-intake-stop01-20261024",
+  "sha256sums_sha256": "ed46b4ac6e3f14e87394544bf840c2e6adc4ec5393ccbf08ac4ad942b673a15d",
+  "inventory_sha256": "38047dc824574b6cf89ac6753274f5686f99e4c5423fe03724e594f449d16abf",
+  "reviewer_native": "01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "author_basis": "Zeofetch supplied prepared source; no reviewer authorship. Original native author UUID not supplied or inferred; not a final signed exact-commit independence attestation.",
+  "findings": [
+    {
+      "severity": "HIGH",
+      "id": "ZFI14-TIME-01",
+      "path": "zeofetch/browser_http.py",
+      "line": 299,
+      "text": "Final authorization checks a stale pre-callback timestamp. _now is evaluated BEFORE _policy.authorize executes; _authorize validates permit expiry and capture+24h against that older at. If the final policy callback blocks or advances server clock to permit.expires_at while returning the same permit, equality succeeds. fence_manual samples the later clock but checks only monotonicity/stop/device/binding, so it commits and dispatcher.dispatch runs after authorization expiry. Later receipt refusal cannot undo that external body dispatch. The analogous last policy callback at311 can expire during its call yet handle returns200 based on stale at, since no fresh time check follows.",
+      "repair": "Sample and validate local validity AFTER each external callback, and bind the deadline min(permit.expires_at,captured_at+24h) into the defined local dispatch ordering point using the trusted ledger clock. Preserve no callbacks under SQLite lock, retained UNKNOWN/quota, no remote atomicity claim and fail-closed currentness. Recheck after final callback before response as well; do not just move an early _now or retry a denied reservation.",
+      "required_control": "Using existing on_final_policy, advance fake server time from NOW to exact permit expiry while returning same permit: actual dispatcher calls must stay0; durable reservation count1/receipt0 survives reopen with no refund/retry. Add capture+24h cutoff variant with later permit expiry, just-before-deadline valid positive, and final-response callback expiry non200. Intended mutation must fail the expired-dispatch assertion rather than setup/import/another guard. Static trace only; NOT_RUN."
+    },
+    {
+      "severity": "MEDIUM",
+      "id": "ZFI14-TEST-01",
+      "path": "tests/test_browser_intake.py",
+      "line": 124,
+      "text": "test_manual_cannot_reuse_legacy_post_or_cross_device calls self.ledger.record_selected(...selected_fields=...), but the complete pinned CaptureLedger class has no record_selected method. Its legacy delivery API is record_received(...,status_id=...). This prepared test fails with AttributeError before it exercises the legacy/manual duplicate-post or cross-device assertions.",
+      "repair": "Set up legacy post10001 through the real record_received API with explicit status_id and correct selected bytes. Keep the post collision and separate device refusal assertions, and assert the intended diagnostic codes so missing-method/setup failures cannot pass as security coverage.",
+      "required_control": "In actual authorized gate venue run corrected legacy/manual collision and device negatives plus noncolliding positive, then full source gates. No candidate execution requested on reviewer/shared source host."
+    }
+  ],
+  "checks": [
+    "Full SHA256SUMS hash matches supplieded46b4ac; all six source/docs/test hashes independently verified, also matched full104-entry inventory SHA/Gitblob values for corresponding paths; existing-three-path.patch hash verified. Inventory lists104 paths but reviewer did not read/verify every unrelated104source file or execute a tree materializer. Candidate tree metadata only, not committed source/manager.Source/admission.",
+    "Full browser_intake.py419lines and browser_http.py354lines read statically. Prepared HTTP fixtures/current final stop and regression tests read, docs ordering/expiry contract and legacy/manual prepared test reviewed. No Python import, AST/parser/formatter/lint/type/test/mutant/compiler/job/fullgate/network/provider call.",
+    "Missing credentials/policy/dispatcher/verifier refuse before ledger construction. External calls outside ledger transactions; durable reservation precedes dispatch; exact caller/body/post/policy binding, sharedquota/post collision, stop/monotonicclock and retainedUNKNOWN reviewed. STOP01 local postcallback fence source corrects earlier stop-before-fence gap; that does not close expiry finding above or prove running behavior.",
+    "Receipt exact schema/bodyhash-length/stage shape/actual owner verify and pre/post mutation bytecheck reviewed as prospective boundary, not owner adoption. repr=False excludes direct sensitive dataclass repr and no producer raw body/bearer field persisted in new schema; no global log trace/privacy proof claimed. Historical HTTP target explicitly nondeployable; TLS/pairing/JWS/registry separatepending design not implemented or approved."
+  ],
+  "next": "Zeofetch repair these bounded source/test defects within existing six paths, return immutable revised snapshot/hash and specific controls. Keep DT/client static receiving distinct; actual normal source/security/Council review, exact committed source/full gates/current instruction route, secure transport/owner adoption and usable consumer acceptance remain. No second sourcePR, source approval, qualification or live listener granted.",
+  "delivery": {
+    "state": "ISSUER_REPLY_SENT",
+    "review_commit": "1bd84e4",
+    "next_acceptance": "Exact source correction and intended controls for TIME01/TEST01; actual independently qualified committed source remains separate"
+  },
+  "static_successor": {
+    "record": "reviews/2026-10-24-zeofetch-intake14-time01-89205b2b-STATIC-REREVIEW.json",
+    "state": "REPORTED_SOURCE_FINDINGS_STATICALLY_ADDRESSED_BEHAVIOR_UNQUALIFIED",
+    "finding_scope": "Both exact source defects addressed; no behavioral/whole-source/security approval"
+  }
+}

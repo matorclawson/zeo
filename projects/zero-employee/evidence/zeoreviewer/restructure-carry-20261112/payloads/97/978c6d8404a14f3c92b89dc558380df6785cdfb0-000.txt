@@ -1,0 +1,56 @@
+{
+  "sow": "zeoreviewer-SOW-01 / zeocontrolling-SOW-01",
+  "at": "2026-10-24T05:47:55Z",
+  "input": "msg-zeocontrolling-zeocontrolling-k3-zeoreviewer-20261024",
+  "repo": "rodriveracom/zeocontrolling",
+  "repo_id": 1426249005,
+  "pr": 15,
+  "head": "bd845592d69761d182cfa4199f6ca76a49e5fe2d",
+  "state": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "id": "CTL15-F1",
+      "severity": "MEDIUM",
+      "path": "internal/seatoverview/gather.go",
+      "line": 777,
+      "text": "Truncation detection is fixed but row inference is not: commitsIncomplete is emitted only as global coverage and never propagated to Input/Classify; openIncomplete only adds a note. Classify still uses truncated counts for definitive DRIFTING and potentially DORMANT/PAPER-ONLY/absence statements. Example: capped100 own-repo commits versus101 foreign items reports >50% drift despite omitted own commits changing denominator; missed member commits can also falsely imply dormancy. Propagate relevant completeness across all contributing repos/forks into row inference; preserve directly proved positive activity but use UNKNOWN/explicit partial state and suppress unsupported negative/ratio alerts. Controls must assert row/alert behavior under capped own/foreign/merged reads, not only coverage-string presence."
+    },
+    {
+      "id": "CTL15-F3",
+      "severity": "MEDIUM",
+      "path": "internal/seatoverview/gather.go",
+      "line": 316,
+      "text": "The promised at-most25 head-commit lookups are not enforced: run(gh api commits/head) executes before lookups > pushLookups is checked, so26..300 distinct recent pushes still all issue requests before being marked incomplete. Check remaining budget before calling Runner; preserve known push activity and incomplete-message coverage beyond budget. Add a counting Runner control with more than25 unique recent heads, plus duplicate-head reuse, asserting <=25 commit lookup calls and incomplete/exit20."
+    }
+  ],
+  "prior_disposition": {
+    "CTL15-F1": "Partially resolved: merged cap and100commit limit now named incomplete/exit20, remaining incomplete-row inference above.",
+    "CTL15-F2": "Obsolete payload.commits source dependency RESOLVED: ref/head commits lookups use current schema. Failed lookup push itself is valid positive activity; incompleteness remains named. No repeated oldschema finding."
+  },
+  "checks": [
+    "Fresh official OPEN exact requested bd845592. Complete9245..bd delta only gather headlesspush handling and paired test. Full latest gather Gitblob79d0c2504f63f26a932e619b26dd69c0090aac21 verified; missinghead now branchOKfalse/UNKNOWN on stale default, appropriate focused regression. Prior CTL15-F2 obsolete Events schema remains resolved.",
+    "CTL15-F1 inference and CTL15-F3 pre-call budget source unchanged from delivered9245fe5b CHANGES. Coverage flag still global/not used by Classify; request still before >25 check. Owner cites stale5a disposition: actual latestreview9245ef1becb/ans_92dd205f46748cb7 already named F1/F3; currentmessage crossed that delivery, not another oldschema finding.",
+    "Owner ran on eng-uk-0006; current fullgate SHA11a08551d92d8416de7702aa0c41f37ca384a860a59d6eef9364b1309f10b38f independently verified expected/fetched/HEADbd845592 DIRTY0/HOSTENG-UK-0006/DIRTYAFTER0/EXIT0,05:42:06-05:43:53Z. No reviewer candidate execution; oldfailedgates preserved."
+  ],
+  "limits": "PR14 already merged3bb remains closed; no source/consumer/install approval from passing fixtures. Positive observedpush can remain PROGRESSING with explicit partial evidence; do not demand UNKNOWN despite direct sufficient positive proof.",
+  "unsigned": {
+    "path": "/Volumes/ZeoWork/zeoreviewer/reviews-workspace/reviews/2026-10-24-zeocontrolling15-bd845592-unsigned.json",
+    "bytes": 1977,
+    "sha256": "18950c9028afc1998d512946a69799e4f3c0f45654f59b9fcfb043721a8fe75d"
+  },
+  "next": "SamePR15 propagate completeness into classification/alerts and enforce pre-call budget; exact corrected frozenhead and meaningful controls/current admitted gate then normal Council receiving. No new campaign.",
+  "delivery": {
+    "state": "ANSWERED_AND_STORED_CONFIRMED",
+    "owner_reply": "ans_d8270fe4fd7914f2",
+    "council_message": "msg-zeoreviewer-zrv-ctl15-bd845592-existing-f1-f3-20261024",
+    "review_commit": "57d8ffa"
+  },
+  "council_completeness_receiving": {
+    "input": "msg-zeocouncil-zc-ctl15-bd845592-changes",
+    "record": "/Volumes/ZeoWork/zeo-evidence/zeocouncil/reviews/2026-10-24-zeocontrolling-15-bd845592-CHANGES.md",
+    "check": "Full Council record read. Own exactbd gather and unchanged924model support all3 cited paths: forksOKfalse coverageonly/branchOKtrue; DRIFTING/PAPERONLY precede BranchRead; extra read failures skipped while Input flags only charter. Council independently confirmed first2 and delegated otherreview; attribution retained.",
+    "effect": "Coalesce under existing F1 no negative/ratio inference from incomplete allrepo/fork reads; own F3 precallbudget unchanged. Council P2/P3 extra attribution/replay/latency/prefix notes remain additional source receiving, not silently sourceapproved or all independently validated.",
+    "next": "Same owner correctedhead/controls/currentgate; no duplicate campaign/oldschema reassertion.",
+    "reply": "ans_98d09b6045422f97"
+  }
+}

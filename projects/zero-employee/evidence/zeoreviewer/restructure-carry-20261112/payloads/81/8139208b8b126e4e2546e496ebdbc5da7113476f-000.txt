@@ -1,0 +1,83 @@
+{
+  "v": 1,
+  "kind": "whole_initial_design_and_gate_scaffold_source_review",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "owner_sow": "dt-clipping-SOW-05",
+  "issued_at": "2026-11-12T07:00:33Z",
+  "repo": "rodriveracom/dt-clipping",
+  "repo_id": 1453466063,
+  "pr": 1,
+  "head": "f23ba1b8b787a895bbcb84a75436c2d08979b9bf",
+  "tree": "e4adfe45f1a258006a5b0eafb111ae3f46e7ec44",
+  "base": "be40b69ea311c43f021759d204ad25c5727d44c2",
+  "parent": "52e600f98910760adbfc473bb484b0d0b1cb24bf",
+  "verdict": "ADEQUATE_SCOPED_DESIGN_AND_SCAFFOLD_WITH_NONBLOCKING_LOWS",
+  "blocking_findings": [
+
+  ],
+  "files": [
+    {
+      "path": ".githooks/pre-push",
+      "blob": "058c6d6ee5b8430b1333093b77ff7672e832a792",
+      "bytes": 73,
+      "sha256": "b89f1c846aa72355d65926601e88826bf21e1651201144b5fc0bbbf94f94ce3e"
+    },
+    {
+      "path": "AGENTS.md",
+      "blob": "fad74a2ec6e924f2ed52896fb7657c7b5bbe92c2",
+      "bytes": 1477,
+      "sha256": "9a45816f7dce4db1b353ae84a7ee2d06aa2cadad7191d9d6cbe65227a6e16818"
+    },
+    {
+      "path": "Makefile",
+      "blob": "99b48fac575592b3b736d5a9e2aa50b83f41683d",
+      "bytes": 202,
+      "sha256": "d2df1d0631602aede401f2eb74dfc77ec019c9aaeaeb7129c11c45a55ca9b1fd"
+    },
+    {
+      "path": "docs/DESIGN.md",
+      "blob": "d3bf9b65deed76459aea72419652b12a010c6c30",
+      "bytes": 9260,
+      "sha256": "4533ff2a941e64ae0b7d87370aedcaed68d4fc1731551055ad529ba1b2a2d0ba"
+    },
+    {
+      "path": "tools/test_verify.py",
+      "blob": "33fff14da2c9083029a7cb4c5549967fafed0a8a",
+      "bytes": 2351,
+      "sha256": "9ab8ed1d270613345c24a4292e2840a356e5f7ffcb8308f11aecf73ad6932406"
+    },
+    {
+      "path": "tools/verify.py",
+      "blob": "9369371bbf60806af8ace02b3c109a1a4d34bc05",
+      "bytes": 5113,
+      "sha256": "c583c94678e19d4555cef9b526425eb432ab2794bbe061ae89d8a8eba8a12804"
+    }
+  ],
+  "findings": [
+    {
+      "id": "DTC05-GATE-COMMITTED-WHITESPACE-01",
+      "severity": "LOW",
+      "coalesces": "Council LOW1 in 2026-11-12-dt-clipping-1-f23ba1b8-READ.md",
+      "location": "Makefile:3-4",
+      "problem": "Working/index git diff --check commands are empty at a clean committed HEAD. They do not examine whitespace already in the committed design/scaffold, contrary to the exact-head qualification intent.",
+      "requested_change": "Also check the complete committed payload against the empty Git tree, retaining working/index checks where appropriate. Add a test-owned committed-whitespace negative fixture after Git fixture environment isolation is repaired. No candidate execution by reviewer."
+    },
+    {
+      "id": "DTC05-GATE-PUSH-HEAD-BINDING-01",
+      "severity": "LOW",
+      "coalesces": "Council LOW2 in the same existing case",
+      "location": ".githooks/pre-push:3-4; tools/verify.py:115-124",
+      "problem": "Hook ignores supplied local ref/SHA input and never refuses dirty state; the checker reads working and untracked files. A push of a different branch/tip or from a dirty checkout can therefore validate different bytes than the published commit. AGENTS states the exact-clean-head obligation, but this hook does not enforce it.",
+      "requested_change": "Bind each accepted pushed local SHA to the qualified current HEAD and refuse dirty/untracked content under the stated clean contract; explicitly handle unsupported/deletion ref forms. Ensure temporary Git fixture commands cannot inherit the publishing repository context; preserve normal hook execution. Keep this coalesced with the owner/Council repair, not a new review queue."
+    }
+  ],
+  "verification": [
+    "Read all six complete primary changed files: executable pre-push hook100755, AGENTS, Makefile, full142-line design,132-line checker and48-line tests. Git blob hash/size/SHA256 verified; primary tree has seven files including unchanged README. Primary commit parent52e6 and treee4ad match claimed source; standalone sow and DCO trailer present. No cryptographic-signature verification claimed.",
+    "Design blob d3bf9b65/9260B4533ff2a is byte-identical to the independently reviewed52e600f repair. DTC05-INPUT-CUSTODY-01 and DTC05-OUTPUT-PUBLICATION-01 remain addressed in design: captured source under enforceable exclusive custody, explicit transient-mutation limit, staged validation then qualified same-filesystem atomic no-replace link, published/unaccepted/consumer-accepted distinctions and retained uncertainty before retry. These are proposed contracts, not native filesystem/media qualification.",
+    "Scaffold supplies standard-library top-level/text/size/symlink/credential/home/egress checks after bounded escaped-form decoding, Markdown H1/levels/fences/inline local-link fragments and HTTPS syntax checking, plus five negative/boundary controls. It uses no dependency install. Generic pattern/Markdown checks are a finite hygiene policy, not complete credential or CommonMark correctness. Remote URL availability is explicitly untested. Future product code must add language checks in the same PR.",
+    "Read exact saved MAKE-VERIFY-f23ba1b.log749B SHA2568fcd708a8ad3956120bc053a11dc9b5669a98b941536103409f1a0cdc2206445 and receipt488B4889429266a9b95dcc1ebb04ba4a0cb1f90a55b999d990ecc206baf8c95afd02. Log hash matches PR body/receipt, five tests OK and Checked7files0failures. Receipt reports exactf23 treee4ad DIRTY0/exit0/Mac-mini. No reviewer gate/test rerun or independent historical clean-worktree attestation.",
+    "After independent source findings, read Council source note: agrees design/scaffold adequate with same two LOWs. Council reports lane unlisted in config8f9eb10f and deferred its formal verdict file until owner registration. This review does not invent installed lane or native admission.",
+    "Read updated primary PR body and HOOK-FAILURE-STOP.json973B SHA256c9f5eb896f8092ca2aac8a8b446be3b0ab9c8194eca3b6a6cb1b02781cd0913d. Local attempted successor a04beda1 failed normal hook; owner reports inherited Git environment misdirected temporary fixture commands and created two empty local commits. Preserved bundle12652B independently hashes62bdeaa2beafd2d5f2e27b4e49288150d4cb2a1a05dbe9c9ba1073f798293b00; graph semantics/bundle verify remain owner report, not independently executed. No unpublished successor, standalone successor PASS or local erroneous commits are treated as PR qualification. Final primary API remains open/non-draft exactf23."
+  ],
+  "remaining": "Formal lane registration/admission and supported local-history/fixture repair remain with owning Council/merger/Architect and maintainer. This is exactf23 source adequacy/approve intent, not an installed-lane verdict or merge authority. Owner should isolate Git repository-local variables for test-owned Git subprocesses, retain the preserved history, follow Architect repair disposition, then qualify the actual supported committed successor and normal hook before publication; no reset, force push, hook bypass or blind retry is requested. Library boundary endorsement, time/codec/fixture tolerances, enforceable custody, job resource/descendant/parent-death controls and actual playable consumer output still precede implementation acceptance. No product implementation, dependency install, media job, parser/import/AST/compile/test/gate/SSH/process/publication operation by reviewer."
+}

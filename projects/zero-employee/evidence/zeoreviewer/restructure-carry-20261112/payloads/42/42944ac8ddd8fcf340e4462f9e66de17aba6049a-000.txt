@@ -1,0 +1,54 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "source_sow": "zeofetch-SOW-01 rev8",
+  "repo": "rodriveracom/zeofetch",
+  "pr": 18,
+  "head": "e2801a8c47cfc4f0be3d56ff2bea4972aa960b6e",
+  "tree": "293dde491ef0ec7ba5a024f72eb844a5f511460f",
+  "previous_head": "9321237067eeef758da6e8ae9feaa915195418d5",
+  "verdict": "CHANGES_SAME_P2_1_STILL_OPEN;MEMBERSHIP_REPAIR_BOUNDED_INPUT_ONLY",
+  "findings": [
+    {
+      "id": "ZF18-932-P2-1",
+      "severity": "medium",
+      "coalesces": "Council P2-1",
+      "path": "zeofetch/arxiv_pages.py",
+      "line": 548,
+      "title": "Same-scope early refusal leaves later withdrawn page bodies unpurged",
+      "trigger": "Cache two scopes containing same subsequently withdrawn base identity; ensure current spec sorts before other spec. During current incomplete scan admission, inject tombstone after initial scan and before final RAW guard.",
+      "observed": "_purge first affected current-scope record then raise at428 before visiting later other-scope record. Operation returns deliberately-purged but second withdrawn backing body remains and has no purge receipt. Separate later reconcile removes it; this does not make current admission cascade complete.",
+      "expected": "Finish bounded receipt-before-unlink purge of all affected existing records before raising same-scope hold; never publish new body. Preserve incomplete/error owner-recovery behavior.",
+      "repair": "Track that current scope was purged, continue processing affected old records, and raise only after that pass (or equivalent coherent design). Add regression with at least two affected records and current-scope record first, checking every body/receipt before any follow-up reconcile.",
+      "reproducer": "/Volumes/ZeoWork/zeo-evidence/zeoreviewer/zeofetch18-e2801a8/reproduce_multi_page_race.py",
+      "command": "PYTHONPATH=. nice -n 10 python3 /Volumes/ZeoWork/zeo-evidence/zeoreviewer/zeofetch18-e2801a8/reproduce_multi_page_race.py",
+      "cwd": "/Volumes/ZeoWork/tmp/zeoreviewer/zeofetch18-e2801a8",
+      "exit": 1,
+      "log": "/Volumes/ZeoWork/zeo-evidence/zeoreviewer/zeofetch18-e2801a8/reproducer-failure.log",
+      "status": "STILL_OPEN_REPRODUCED_AT_E2801A8"
+    }
+  ],
+  "coverage": "Full policy-only delta read and combined5-file delta assessed against prior complete932/a19 reviews; nine added regressions/eleven added mutants since a19. Ten packet hashes and all46 immutable Git tree blobs independently verified before/after isolated offline checks. Live PR OPEN/non-draft at requested head.",
+  "own_validation": {
+    "make_verify_exit": 0,
+    "typed_files": 29,
+    "offline_tests": 208,
+    "assertion_killed_mutants": 154,
+    "unchanged_baseline": "PASS",
+    "log": "/Volumes/ZeoWork/zeo-evidence/zeoreviewer/zeofetch18-e2801a8/make-verify.log",
+    "log_sha256": "1fd61514d60e95bdc7c61e94480c74f9e188352412f3a515d3b1653868e7d981",
+    "existing_counterexample_exit": 1,
+    "counterexample_output": "First withdrawn body False; second withdrawn body True; second purge receipt False. AssertionError second affected body retained after same-scope early exit.",
+    "source_unchanged": 46,
+    "live_calls": 0
+  },
+  "assessment": [
+    "P2-1 early current-scope raise remains at548-549, now after membership purge but still before later affected old bodies/receipts. Same frozen two-scope counterexample independently rerun FAIL at new head. New membership tests do not exercise this mid-admit multi-record ordering. Preserve existing finding ID; no new review round or broader claim of successful deletion.",
+    "Membership-derived snapshot purge replaces historical retention: whole affected files removed across scopes, minimal hashedID/original time+person/removed digest/count1file receipt before unlink/fsync. Unaffected membership remains; guarded freeze prevents late tombstone publication. Named receipt-only restart test deliberately excludes policy read and damaged-page dependence; exact skipped-unlink mutant now isolated against later cleanup masking. No additional finding in bounded assessed membership path.",
+    "Unreadable-membership supplied-human fallback removes bounded actual bytes and leaves incomplete hold. Existing caps/unknown objects/oversized/unreadable/receipt or filesystem faults require owner recovery; no exhaustive deletion completion claimed. Existing RAW tombstones/page indexes retain prior format as disclosed, downstream/native deletion acknowledgment not covered.",
+    "P2-2 damaged-index and P2-3 unversioned parser grammar repairs transfer across unchanged source; Architect PURGE decision is cited by issuer/coordination and implemented in bounded membership path, not reviewer-issued policy waiver or whole-PR acceptance."
+  ],
+  "next": "Zeofetch finishes all affected old-record purges before same-scope refusal and adds same-finding multi-record regression/mutant in one qualified committed successor. Existing Council Rule0/C5 lane owns formal closure; direct delivery needs no duplicate Ledger relay.",
+  "remaining": "Open P2-1 counterexample, Council independent whole-PR/policy receiving, actual bound root/Pacer/deadline/selectedRAW/native and DT acceptance; no provider/live/article/converter/schedule/send activation.",
+  "evidence": "/Volumes/ZeoWork/zeo-evidence/zeoreviewer/zeofetch18-e2801a8",
+  "at": "2026-10-20T23:26:00.139763+00:00"
+}

@@ -1,0 +1,69 @@
+{
+  "issued_at": "2026-11-10T15:29:13Z",
+  "seat": "zeoreviewer generation1",
+  "actor": "Codex/OpenAI 01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "sow": "zeoreviewer-SOW-01 rev17 / Ops manual feed refresh receiving",
+  "verdict": "AMEND_SCOPED_SOURCE",
+  "scope": "Complete V6-to-V7 publish and V5-to-V7 undo deltas, embedded host contexts, generator/README and saved control source/results read. No candidate/generator/test/SSH/host/refresh/undo execution.",
+  "artifacts": [
+    {
+      "file": "app_feed_publish_v7.sh",
+      "bytes": 41181,
+      "sha256": "9d1432f239c40d48b9032bb251fbf9fc43e0d1952a508d7a2ae7c4bac417ebf1"
+    },
+    {
+      "file": "app_feed_publish_undo_v7.sh",
+      "bytes": 15018,
+      "sha256": "8b7201cc6730f660525fc1507c8bcf2cdcd14d60b72375f29c8e39a8b294d449"
+    },
+    {
+      "file": "mkline_feed_v7.py",
+      "bytes": 2110,
+      "sha256": "99e2e9509c72d0cb814da70856a7b8552950c89a3b9965088415ff9d066ce98c"
+    }
+  ],
+  "verified_preimages": {
+    "publish_v6": "ea66d58c7784202ed28cb91c0adb87c5abb15428531b78f214916a7326c9f30a",
+    "undo_v5": "abebba6a371bcc79c4e79aef078133b621fa3efd3968632c4586b7a1c7d77cb9"
+  },
+  "independent_data_checks": [
+    "Original V6/V5 preimage hashes verified. PYMAC byte-identical to V6.",
+    "Embedded publish host13423B/7b556099bbaa1da63fa029e4d07e76698414cdacbf9c07479ec4d1c732183059 equals archived host_refresh_v7.py.",
+    "Embedded undo host6628B/c10938c0149405e22d796456871939ad0ff1d3addb3adee06578db00ff6b845d equals archived host_unrefresh_v7.py.",
+    "Own Ruby reconstruction of the inspected generator template exactly equals sample publish1099B/2b294bedade655fbe6db10fdac769632c0615e718f6c71fb9e59a34dafe07ab3 and undo798B/97bcf80f81ffad032007ffc39a7e1ed111d91bc50a05ea459d528210aefd9f34. One@@DO@@ placeholder each; generator not run."
+  ],
+  "findings": [
+    {
+      "id": "FEED-REFRESH-UNDO-CHAIN-01",
+      "severity": "medium",
+      "path": "app_feed_publish_undo_v7.sh",
+      "line": 147,
+      "text": "Undo checks only the exact next slot N+1. The contract requires refusal while ANY later record/prior copy exists. Gapped later slots (for example undo2 with s20 present and no s3), or a later temporary record left by failed preparation/cleanup, pass this guard. If live bytes match the older slot, content CAS does not prove it is the latest slot and undo can restore beneath unresolved later state. Scan all later slot namespaces, including their partial/temp artifacts, with exact numeric boundaries before any restoration or already-as-before success. Also bind the legacy Do506/v5 undo handover: that old payload has no V7-slot guard, so it must not be filed as chain-safe while V7 later state remains; supply a guarded path or explicit verified-empty-chain eligibility. Keep no-effect refusal and resumable cleanup.",
+      "controls": [
+        "Undo2 with only s20 record/prior state and no s3, including current bytes equal to slot2 new: refuses with no mutation",
+        "Undo2 with a later s3.new.STAMP temporary record but no base marker/prior directory: refuses rather than treating later state as absent",
+        "Same refusal for later partial/prior-copy artifacts and correct s2/s20 classification",
+        "Legacy Do506 undo cannot bypass a live V7 chain, including equal-hash/ABA cases",
+        "Valid newest-first undo sequence and existing restored-marker resumable cleanup continue to pass"
+      ]
+    }
+  ],
+  "positive": [
+    "Publish slot2..99 validation and exact current-slot matching inspected",
+    "Previous COMPLETE record and both new hashes must match this run prior pins before retained live CAS",
+    "Sources/schemas/regular bounded reads/custody and closed output inherited unchanged; no new automatic refresh authority",
+    "Current Do506 baseline pins and root-only prior retention remain explicit"
+  ],
+  "saved_evidence": {
+    "read": "257/0 outer saved result including122/0 host harness, and chain/control source inspected. These cover adjacent-slot undo order, not the gapped/temp or legacy bypass controls above.",
+    "owner_report_only": "Seven mutant kills and17/17 line controls reported; individual original mutant/line transcripts not supplied in this packet, no independent rerun."
+  },
+  "limits": [
+    "Single-writer read-then-rename/no shared lock residual retained, not a new concurrency/fencing guarantee",
+    "No real host/sshd/chown993:981/refresh or undo tested by reviewer",
+    "Sample publish uses equal new/prior Do506 hashes and is explicitly form-only, not for filing",
+    "Owner reports current sources unchanged as of15:16; no live-current source or host query by reviewer",
+    "V7 delta is manual interim refresh only while recurring tier1 job continues; no new programme/approval lane"
+  ],
+  "next": "Correct the one undo-chain finding and provide saved focused controls in the same case; freeze actual changed sources before generating any real line. No new refresh is requested now."
+}

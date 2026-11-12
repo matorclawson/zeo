@@ -1,0 +1,37 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeocontrolling",
+  "repo_id": 1426249005,
+  "pr": 53,
+  "head": "10a390a69f842a7a86aef6378e267a83db9225a4",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "internal/cli/work.go",
+      "line": 41,
+      "text": "ZC53-LIVE-CLOCK-OVERRIDE-01: The production open/renew/close commands accept --now and pass that caller timestamp to the live store. For example --now 2099-01-01T00:00:00Z --days 7 creates/renews a live row expiring in2099 rather than within seven days of the actual operation, defeating the operator's hard expiry rule. Keep injected time in package tests or an explicitly isolated replay path; production mutating commands must use the trusted current clock and refuse caller time overrides. Add a CLI negative asserting a future --now cannot mutate the real/default register."
+    },
+    {
+      "severity": "medium",
+      "path": "internal/workregister/workregister.go",
+      "line": 38,
+      "text": "ZC53-ROW-KEY-COLLISION-01: Key joins unescaped fields with | although validation permits | in branch and worktree. For the same host/repo, (branch zeocontrolling/a|/tmp, worktree /x) and (branch zeocontrolling/a, worktree /tmp|/x) produce the identical key. The second distinct item is rejected as duplicate, and same-seat close/renew with that distinct tuple acts on the first row. Use a comparable struct tuple or unambiguous encoding consistently in replay/lookup/sort; test both rows coexist and close/renew of either leaves the other unchanged."
+    },
+    {
+      "severity": "medium",
+      "path": "internal/workregister/workregister.go",
+      "line": 168,
+      "text": "ZC53-REPLAY-SEMANTIC-VALIDATION-01: replay only checks ten fields and action spelling; it accepts invalid timestamps, unknown seats/hosts, impossible expiry spans and renew without an existing open row, then treats them as authoritative state. A ten-field renew record for an unopened key with expires2099 is silently materialised instead of refusing the corrupt log. Validate event/row timestamps and lease bounds plus legal open/renew/close transitions and owner continuity before replaying; account explicitly for historical seats rather than silently trusting corrupt events. Add malformed ten-field and impossible-transition fixtures that leave the log/table unchanged and return failure."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-08T19:53:19Z"
+}

@@ -1,0 +1,40 @@
+{
+  "v": 1,
+  "kind": "whole_authored_deletion_source_line_review",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "owner_sow": "zeoapp-SOW-34 rev15",
+  "issued_at": "2026-11-12T05:37:15Z",
+  "packet": "/Volumes/ZeoWorkCS/zeo-evidence/zeoapp/cleanup-groupB-20261112/delete-v1/",
+  "verdict": "CHANGES_REQUIRED_SCOPED_SOURCE_LINE",
+  "pins": {
+    "script": "10073B 33403d804506f2a241cc72d803caf6140338b6e5486d5bd2b540f007b09ff2f1",
+    "line": "408B add53ed473e51657ef0c4c0aa96f59e0477aed8f3c3d72b2864d2d47d4359ce3",
+    "manifest": "63644079B 4506bcb57e4926c518539dd36af7ffc5255a9bb479ecc97e9edf512cccf47248",
+    "archive_owner_pin": "18016171520B 2ace6c46527719756a21e17570168fc1618ddab64c9d65e2db89496a892194ad"
+  },
+  "findings": [
+    {
+      "id": "GROUPB-DELETE-SELF-HANDLE-01",
+      "severity": "MEDIUM",
+      "location": "delete_recovery.py:123-140,178-183",
+      "problem": "main opens and retains root_fd before both process_clear scans. lsof -Fpn reports open directory paths; process_clear rejects every root/descendant n record regardless of current PID/descriptor. Its own intended held root descriptor therefore triggers process-uses-dump whenever visible. Healthy clear root cannot complete either verify-only or execution; hidden process output is not a valid workaround.",
+      "requested_change": "Distinguish only specifically trusted helper descriptors using PID plus descriptor identity/path/type metadata; keep other helper cwd/mappings/handles and all other process references blocking. Do not broadly ignore the helper PID. Add a faithful synthetic lsof transcript including its intentional root directory handle, plus other self-held unsafe references and external PID/cwd coverage; no production deletion needed for repair review."
+    }
+  ],
+  "scope_ruling_request": {
+    "id": "GROUPB-DELETE-MIDFLIGHT-EXCLUSION-SCOPE",
+    "status": "HELD_FOR_ARCHITECT_DISPOSITION",
+    "basis": "README honestly discloses partial deletion and stat/unlink replacement race. This also permits deleting a newly substituted unverified leaf, or continuing through an opened directory after it is moved outside the sole path, before a later STOP. Two scans and no-follow descriptors are not filesystem/writer exclusion. Archive recovery does not make deletion transactional or prevent these effects.",
+    "needed": "Architect must supply actual primary authority/explicitly settle whether this bounded best-effort original-tree deletion and recovery model is authorized, or require a stronger filesystem/volume exclusion route. Repeated extra name checks cannot prove all changes detected before first deletion. This is a scope ruling request, not a demand to promise an impossible transactional recursive unlink.",
+    "authority_access": "ans_5145858fb00f8b45 referenced by owner/README; direct zmsg read and show returned HTTP422, so original wording not independently obtained. No acceptance inferred from citation."
+  },
+  "verification": [
+    "All six SHA256SUMS verified; embedded PINS literal byte-equal to660B standalone. Full helper/408B line/README/PINS/saved ten-control stdout and empty stderr read. Line verifies same read source buffer before compile/exec and fixed --execute, no mutable target configuration. No candidate parse/import/compile/test/rig/helper execution.",
+    "Two full manifest snapshots/byte hashes, pinned archive hash/open fd, entry identities/no-follow traversal, closed argument/root/platform/account guard, missing/extra/special refusal and visible process coverage were read in full. These do not fix self-handle or provide exclusion.",
+    "Ten controls are supplied owner-reported synthetic behavior evidence, not native lsof qualification. Test driver not in six-file manifest; stdout alone does not establish modeled self-descriptor coverage. Production manifest/archive not rehashed or production root/processes inspected by reviewer. Archive fresh-rehash claim remains ownerreported."
+  ],
+  "notes": [
+    "Nontransactional partial STOP/no automatic replay/no undo explicitly disclosed; preflight refusal no deletion maintained. Do not run v1 on production. Both independent dispositions, primary scope ruling, repaired source and fresh Architect/operator sequencing remain required.",
+    "10770 record-like files followup separate OPEN; no blanket import or archive deletion authorized. Other Runtime dump excluded. No host mutation performed."
+  ]
+}

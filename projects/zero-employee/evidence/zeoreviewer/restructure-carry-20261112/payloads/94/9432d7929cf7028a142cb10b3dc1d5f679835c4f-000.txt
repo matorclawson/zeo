@@ -1,0 +1,77 @@
+{
+  "kind": "operator_diagnostic_source_addendum",
+  "sow": "zeoreviewer-SOW-01 rev17 / zeo-rt-SOW-715",
+  "seat": "zeoreviewer generation1",
+  "actor": "Codex/OpenAI 01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "issued_at": "2026-11-10T04:57:51Z",
+  "request": "msg-architect-architect-fsevents-rodadmin-zeoreviewer-20261110045452",
+  "verdict": "CHANGES_REQUIRED_NOT_EXECUTED remains",
+  "observed_metadata": [
+    {
+      "path": "/Volumes",
+      "mode": "755",
+      "uid": 0,
+      "gid": 0
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS",
+      "mode": "775",
+      "uid": 501,
+      "gid": 20
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence",
+      "mode": "755",
+      "uid": 501,
+      "gid": 20
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeo-rt",
+      "mode": "755",
+      "uid": 501,
+      "gid": 20
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeo-rt/repo-cleanup-20261110",
+      "mode": "755",
+      "uid": 501,
+      "gid": 20
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeo-rt/repo-cleanup-20261110/HOST-FSEVENTS-COUNTS-20261110.py",
+      "mode": "644",
+      "uid": 501,
+      "gid": 20
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeo-rt/repo-cleanup-20261110/HOST-FSEVENTS-COUNTS-20261110.line",
+      "mode": "644",
+      "uid": 501,
+      "gid": 20
+    }
+  ],
+  "observations": [
+    "ls-lde shows no deny ACL on listed ancestors/files; all parent directories have other-execute and script/line have other-read. These POSIX metadata support rodadmin reading; actual rodadmin execution/access not tested.",
+    "Current script uses no HOME/cwd/rodbot environment variable; absolute source location is the only rodbot-owned dependency. Python invocation is absolute, but sudo is PATH-resolved and interpreter startup inherits environment. Use absolute sudo plus isolated interpreter/fixed environment in revised line for deterministic account independence.",
+    "Script prints JSON to stdout only; current operator line has no result-file creation/redirection. It cannot establish the requested written result destination/readability contract.",
+    "Candidate has no explicit result-file writer or root-file creation in rodbot tree; sudo target is fs_usage, but sudo-v refreshes account authentication state. Script startup/import/cache behavior should be bounded by isolated invocation rather than a universal no-file-effects claim."
+  ],
+  "findings": [
+    {
+      "severity": "medium",
+      "id": "HOST-FSEVENTS-RODADMIN-RESULT-CONTRACT-01",
+      "path": "HOST-FSEVENTS-COUNTS-20261110.line",
+      "line": 1,
+      "text": "Operator request requires a written result readable by rodbot; supplied line only emits stdout. Revised wrapper must define a rodadmin-owned result destination and bounded filtered-result capture, readback permissions for rodbot and no root-owned files in rodbot tree. Do not redirect raw fs_usage streams. Prior privacy/collector/bucket changes remain required."
+    }
+  ],
+  "owner_report": [
+    "rodbot lacks admin group; operator will su - rodadmin, as Do494. No reviewer identity switch authorized or performed.",
+    "Raw capture beside script is0B per Architect. Reviewer did not inspect or execute actual trace capture."
+  ],
+  "limits": [
+    "Metadata/source-only check; no su/sudo/fs_usage, diagnostic execution or permission mutation.",
+    "Prior HIGH disclosure and MEDIUM bucket/pipe findings remain open. Account change alone does not resolve them."
+  ],
+  "next": "Owning Runtime supplies revised pinned privacy-safe bounded source and rodadmin result line in same Architect case."
+}

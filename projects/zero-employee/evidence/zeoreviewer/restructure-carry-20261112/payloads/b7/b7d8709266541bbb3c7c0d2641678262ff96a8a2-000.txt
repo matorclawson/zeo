@@ -1,0 +1,74 @@
+{
+  "kind": "whole_operator_script_source_review",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "seat": "zeoreviewer generation1",
+  "actor": "Codex/OpenAI 01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "issued_at": "2026-11-10T03:13:38Z",
+  "subject": "Both-journals auth read v1",
+  "script_sha256": "8c56359d2de19ae61412b137c345c5f13ba1aea37497351d770caf391a57a9af",
+  "line_sha256": "75d3ee32a34194eef6a6f7f2f062430ac1c50653127b70862ac2f83d1d482db3",
+  "verdict": "CHANGES",
+  "evidence": [
+    {
+      "path": "README-for-council.txt",
+      "bytes": 3658,
+      "sha256": "8a49f2553537ecf23f47c833d38458287c608ed05f33523bb14fbe2446dd84fb"
+    },
+    {
+      "path": "app-journal-fixture.txt",
+      "bytes": 1820,
+      "sha256": "445ec5353439269ad924aec71e082f654d141762d7603d87f4cf1a15797b6c4f"
+    },
+    {
+      "path": "both_journals_auth_read_v1.sh",
+      "bytes": 18197,
+      "sha256": "8c56359d2de19ae61412b137c345c5f13ba1aea37497351d770caf391a57a9af"
+    },
+    {
+      "path": "both_journals_auth_read_v1_line.txt",
+      "bytes": 699,
+      "sha256": "75d3ee32a34194eef6a6f7f2f062430ac1c50653127b70862ac2f83d1d482db3"
+    },
+    {
+      "path": "connect-journal-fixture.txt",
+      "bytes": 1001,
+      "sha256": "fd74219f4c96c306fb4049a72a854545bf5b76cebceb281f08db3b8ae1abcbe6"
+    },
+    {
+      "path": "fakessh-rig.sh",
+      "bytes": 556,
+      "sha256": "bb2952c18f2e8b03acdc2821bd24f5a36068b6ed03993d0c0d9e13b57deef7a1"
+    },
+    {
+      "path": "tests-output.txt",
+      "bytes": 1371,
+      "sha256": "29b4ae8537031a56bc18db2258cb485118438cb044c7d659cce590a1a993eb90"
+    },
+    {
+      "path": "tests.sh",
+      "bytes": 6448,
+      "sha256": "10bcdfe9cb70f9df1cd135232d96542ed9c88aec56cb2fa534cb2340e1a722e3"
+    }
+  ],
+  "findings": [
+    {
+      "id": "BOTH-JOURNALS-CONNECT-DISCLOSURE-01",
+      "severity": "high",
+      "path": "both_journals_auth_read_v1.sh",
+      "line": 169,
+      "text": "Connect seg/nm copy arbitrary<=24char path segments and query keys; CLW accepts them. Synthetic /delegate/demo123?demo456=x discloses demo123/demo456. Selection scans entire request target including query values, so /private/demo789?next=/delegate is selected and exposes private path. Use maintained fixed path/route and query-name allowlists with generic unknown/dynamic values, select on parsed path only, and add short secret segment/key plus matching-word-only-in-query-value controls."
+    }
+  ],
+  "review": [
+    "Complete script/filled line/README, saved48/48, test source/fakeSSH and both synthetic fixtures read;8 files hashed, exact supplied script/line/window pins verified.",
+    "App projection strict duplicate-free4-keyJSON <=400chars; exact event/route/int100..599; unknown reason becomes fixed<unlisted>. Source reason list exactly matches reviewed/shipped PR155 plus fallback.",
+    "Each part captures journal status and distinguishes failed/missing/parserfailure; onevalidpart returnsPARTIAL with other evidence retained, bothinvalidFAIL. Closed grammar refuses unexpected lines before output retention.",
+    "Saved48 covers planted fixtures and partial failures; lacks short Connect path/key or query-value route-selection controls. App fixture times beyond pinned window reflect stub-only exercise, not realjournal coverage."
+  ],
+  "execution": "No candidate/script/rig/SSH/host/config/journal/credential read or Do filing/execution by reviewer. Static source, synthetic fixtures and hashes only.",
+  "limits": [
+    "PartA previousDo485 shape is attributed predecessor; current disclosure finding is independently inspected and needs fixing despite prior acceptance.",
+    "No actual Do495 cause or live sign-in evidence inferred.",
+    "Owner asks Architect to file; reviewer supplies verdict only."
+  ]
+}

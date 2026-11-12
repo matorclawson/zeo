@@ -1,0 +1,100 @@
+{
+  "at": "2026-11-11T08:06:14Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / Runtime715 / Ops11 same actuator core case",
+  "request": "msg-zeoconnect-ops-actuator-v8-core-v7-read-request",
+  "decision": "CHANGES",
+  "scope": "Static source-only review of exact core V7; no native/gate/host authority",
+  "packet": "/Volumes/ZeoWorkCS/zeoconnect-ops/for-council/actuator-v8-core-v7-20261111",
+  "core_sha256": "5f82dda53c52c8743aafee5c5f0fee0f96a01d9b4d3e4c166a88a9fda05685d9",
+  "pins": [
+    {
+      "path": "actuator8.py",
+      "bytes": 117133,
+      "sha256": "5f82dda53c52c8743aafee5c5f0fee0f96a01d9b4d3e4c166a88a9fda05685d9"
+    },
+    {
+      "path": "body_actuator8.py",
+      "bytes": 245419,
+      "sha256": "8c4cb94df5a5bf62b76c5a5654093e346d41fae4a65ddabbf6e2dca65a6a4dfd"
+    },
+    {
+      "path": "fakehost.py",
+      "bytes": 38226,
+      "sha256": "adb69b5b64aec4feafca4a63f76841210cf24f0986e62e5de173e536777f4926"
+    },
+    {
+      "path": "mutants_actuator8.py",
+      "bytes": 91456,
+      "sha256": "83aa8e10b3e0b147258002154bb3004f01f5a61c7c672c2e7c87795226bcb0d9"
+    },
+    {
+      "path": "test_actuator8.py",
+      "bytes": 1260,
+      "sha256": "70bed9986744f1f8b1159bb453e8d1ec2dbd3578ac3507409e60c2c66d93aa2b"
+    },
+    {
+      "path": "README.md",
+      "bytes": 20105,
+      "sha256": "a05a9de8aee8d4f82e84fc92209b7aebf1912d91d03e8dfce6b3294630ca7c0f"
+    },
+    {
+      "path": "out/mutants-actuator8-output.txt",
+      "bytes": 95898,
+      "sha256": "d273e8e15be6843a26650fedc0ba294b95277f826318ad2ef3b21dd64f11f934"
+    },
+    {
+      "path": "out/test-actuator8-output.txt",
+      "bytes": 26,
+      "sha256": "f5bba626c85c606d473268482cdf1f28707f84348529dae30b71444fa9f80597"
+    }
+  ],
+  "findings": [
+    {
+      "id": "ACTUATOR8-V7-CTX-EXACT-TYPES-01",
+      "severity": "MEDIUM",
+      "source": "actuator8.py:692-735 and 817-829",
+      "problem": "_shape and _snapshot compare returned ctx to expected ctx using Python dict equality without validating nested exact scalar types. A result echo with generation 6.0 in place of integer 6, or custody_epoch 3.0 in place of integer 3, compares equal and is accepted after strict_loads preserves the JSON float. For epoch 0/1, bool also compares equal. Additionally _call passes the expected mutable ctx object directly to the adapter: an adapter can mutate it and echo that changed value, so later equality no longer compares against the original frozen expectation.",
+      "impact": "The advertised exact original-context result gate admits a nonconforming or changed context on backup/auth/selection/publication paths; wrong-context fencing is incomplete.",
+      "repair": "Validate exact closed ctx keyset, actual int (never bool/float) generation/epoch bounds and exact strings/digest; retain an immutable original expectation across calls and give adapters independent copies. Apply the same validation to snapshot and all named call gates.",
+      "required_controls": "Owner-run offline controls for float/bool echoes, extra/missing nested keys, and an adapter that mutates its input before returning it; before-effect refusal and after-effect UNKNOWN must preserve the original op context. No reviewer execution."
+    },
+    {
+      "id": "ACTUATOR8-V7-RECONCILE-ORIGINAL-INTENT-01",
+      "severity": "MEDIUM",
+      "source": "actuator8.py:2043-2063; fakehost.py:748-755",
+      "problem": "Every publication_reconcile invocation unconditionally replaces publication_reconcile with the CLI opid and a fresh INTENT before quiesce or the library original-op check. After a PREFIX_UNCERTAIN for A, a different syntactically valid B overwrites A’s unresolved lifecycle intent and issues stop/census before Runtime can reject B. The fake library accepts B and increments pub_sequence when B differs from pub_original_op; existing same-op tests only assert that the happy-path UUID did not change sequence.",
+      "impact": "The core does not preserve its original unresolved reconcile intent against a different request, and the model actively permits the forbidden new-publication sequence during reconcile. The Runtime protected publication journal may independently refuse, but that missing implementation cannot justify overwriting the core original intent before admission.",
+      "repair": "Preserve unresolved INTENT/PREFIX_UNCERTAIN and reject a different publication op before writes or stop/census. Resolve/admit the same original protected authority before lifecycle effects, without accepting caller identity as authority. The fake library must reject a non-original ID without allocating a publication sequence, rather than modelling it as success.",
+      "required_controls": "Create A PREFIX_UNCERTAIN, then request B: original A intent/fence/evidence unchanged, no quiesce/library mutation/new sequence/resume. Repeat A can recover. Add wrong-ID controls on a clean wrapper entry as well as retries; account for allowed replacement only after original resolution."
+    },
+    {
+      "id": "ACTUATOR8-V7-DEADLINE-SELECTION-BINDING-01",
+      "severity": "MEDIUM",
+      "source": "actuator8.py:2012-2042",
+      "problem": "Verb7 obtains deadline_ms from pre[current.release] before acquiring locks, then re-reads rec under outer lock and builds ctx from the new last history entry, without comparing pre to rec or binding the pre-read manifest/value to the now-held selection. Another admitted transition can complete between pre-read and acquire. Reconcile can therefore stop the newly selected deployment using the old deployment’s deadline.",
+      "impact": "The single deadline is monotonic, but it is not necessarily the explicit admitted immutable target manifest deadline for the authority under which effects execute. This is a source race independent of native duration measurement.",
+      "repair": "Bind the pre-lock deadline input to the exact authority/selection/manifest identity and revalidate that binding after both locks, before writing intent or stopping anything. On change, refuse without effects; do not reset the absolute budget to accommodate the changed operation.",
+      "required_controls": "Offline deterministic interleaving changes the current selection/generation/manifest between the initial read and verified acquisition. Require refusal with no intent overwrite/stop/library mutation; unchanged authority still uses the one original absolute deadline."
+    }
+  ],
+  "review": [
+    "Read entire 2107-line core and README, targeted new fake adapter/library and sections 42-53 of model/receipt tests plus mutant definitions. Earlier V6 scoped adequacy retained only at its original bytes; no transfer of whole/private/publication approval.",
+    "Independently verified all 8 SHA256SUMS leaves and five mutant-header input pins. Original final output contains 403 numbered CAUGHT/ASSERTION rows and stated summary403/403, exception-only0/survived0/errors0. Rig output is only the single 26-byte ACTUATOR8 PASS=954 FAIL=0 summary, not 954 independently inspected per-case receipts. Owner-run fake evidence received, no reviewer rerun.",
+    "Compared exact V7 phase/auth/receipt requirements, V15 single-witness order and exact deadline input. No new controller/ABI or native job requested."
+  ],
+  "choices_disposition": {
+    "1,2,4,7,8,9,13,14,15,16": "Reasonable scoped source interpretations of exact named shapes/error/fallback/status rules; remain subject to Runtime/App ABI agreement and native qualification. Choice16 opaque ID does not waive same-original admission (finding02).",
+    "3": "Proposed library result shapes and last-history ctx are source interface proposals, not a qualified library/authority resolution; original-context/type and same-op findings apply.",
+    "5": "Failure/reconcile rollback handoff omission relies on independently proving the original legacy pair untouched since quiesce; no blanket admission against an unproven pair or unresolved custody. Native Runtime handoff/retention proof remains owed.",
+    "6": "Journal table is a proposed core-phase consistency policy; actual protected journal integration and crash recovery controls remain mandatory.",
+    "10": "Separate current post-restore record is useful. Protected adapter journal must retain earlier completed chains and prove every R/A linked to the particular restoration effect; emptying the current entries alone is not that proof. Native journal absent, no qualification claimed.",
+    "11": "Verb7 manifest deadline implementation reviewed as scoped; placeholder deploy call bounds are not native approved values. Finding03 binds the verb7 pre-lock input to the held authority.",
+    "12": "Repeating the mutating stop+census entry is not literally a read-only recheck: fake logs two socket stops. It can only stand as an explicitly agreed idempotent same-original census recheck whose repeated call preserves intent and obeys the one deadline; update wording and settle with Runtime, no inferred new ABI."
+  },
+  "notes": [
+    "README source list cites old specV10 and Ops inputsV2/V3, whereas mail and normative V15 select specV11 dee2f026 and inputsV4 ed454817; correct documentary source precedence in the successor.",
+    "Fixed unit names, required target deadline/worker cancellation/reap, real adapter/library/journal, peer/custody/SQL/auth/helper/App empty-feed representation, complete native release closure, archive procedure and named maintenance alert remain NOT_HELD.",
+    "Do not interpret STATUS_ONLY publication state as bypassing independent unsafe deployment/custody/quiescence checks. No publication-only uncertainty veto added to emergency rollback."
+  ],
+  "boundary": "Read text and original outputs; own inert Ruby hashes/JSON only. No candidate import/parser/compile/syntax/test/rig/model/mutant/generator/helper/build/host/SSH/socket/locks/process/install/undo/filing/merge/sign action."
+}

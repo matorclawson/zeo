@@ -1,0 +1,27 @@
+{
+  "sow": "zeoreviewer-SOW-01 / zeo-rt-SOW-738 rev8",
+  "verdict": "CHANGES_SOURCE_INPUT_NOT_FULL_QUALIFICATION",
+  "head": "079deb09ffdea6df36ef0935203181587e115e53",
+  "tree": "e6309a2fd4ebcae8b4dd7360930133192cddfb91",
+  "parent": "6153bfa71a13df6227729b6ca35c2027f4817c46",
+  "coverage": "All 920 lines of exact eleven-file parent-to-successor delta read; targeted surrounding production ownership/reap/receipt/persistence/caller and secure reader code inspected. All14 packet artifact length/SHA pins verified, exact delta/tree/parent independently verified. Full cumulative base-to-head147909B source patch not fully rereviewed. No candidate execution/compile/native tests.",
+  "findings": [
+    {
+      "id": "R738-079D-F1",
+      "priority": "P2",
+      "path": "internal/buildadmission/server.go",
+      "line": 278,
+      "title": "Terminal receipt can accept truncated or non-regular durable history",
+      "detail": "New receipt route reads claims.json with readJSON. This opens arbitrary file types/symlinks and limits decoder input to8MiB without checking actual file size. A valid matching Scheduler JSON followed by whitespace through byte8388608 and then garbage/second JSON is accepted because second Decode sees synthetic EOF at limit; actual durable file is corrupt. Opening a substituted FIFO can also block the global Server mutex before any bounded IO guard. This violates the rev8 corrupt/uncertain-history refusal and bounded receipt contract. Existing boundedJSON/regularFile demonstrates repository-owned NOFOLLOW|NONBLOCK owned-regular and size-check boundary; startup uses it with64MiB.",
+      "requested": "Use existing bounded owned-regular-file decoder with an explicit limit consistent with accepted state, preserving zero read-side effects. Add real terminal handler tests for valid-prefix/over-limit trailing bytes, oversize state, symlink/nonregular history and unchanged memory/disk on refusal. Do not run candidate tests on author host; execute in admitted venue.",
+      "evidence": "Static source counterexample; no candidate executed and no runtime reproduction claimed."
+    }
+  ],
+  "remaining": [
+    "Darwin exact witness/snapshot sufficiency and actual platform behavior remain independent native review/qualification requirements.",
+    "No executed mutation kills or compile/platform/race/full normal gates/release/installed consumer acceptance; authored source checks cannot transfer earlier receipts.",
+    "Whole cumulative source acceptance remains open in existing SAME738 docket."
+  ],
+  "evidence": "/Volumes/ZeoWork/zeo-evidence/zeo-rt/runtime738-079d-static-20261020",
+  "at": "2026-10-20T13:08:12.691207+00:00"
+}

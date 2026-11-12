@@ -1,0 +1,47 @@
+{
+  "v": 1,
+  "kind": "whole_operator_source_line_review",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-12T03:59:27Z",
+  "verdict": "CHANGES_REQUIRED",
+  "packet": "/Volumes/ZeoWorkCS/zeoconnect-ops/for-council/host-perms-read-v1-20261112",
+  "pins": {
+    "script": "26324B46d3f795b9164d0770b8c7d8e22e226eed85c9dce822a6c9f7118fd37ceee372",
+    "remote": "13672B2cc93afdd97cb33717e6cf24fc69316d9328a86f8f709bde36dee707959d15ac",
+    "line": "770B01b5d2a5d144924255bd2d32f25d20a2fe6107d10e2760ebe9a9b0506c15bf07",
+    "rig": "2631B3206914a85940051e166f20842e3e0bd735873f43ff432f077f22453f6f1c575"
+  },
+  "coverage": "Complete remote program, Mac wrapper/classifier/closed list, line, README and saved rig output reviewed; all14 manifest hashes verified, embedded remote.py byte equality and staged script equality verified. Relevant harness/test controls inspected as text. No candidate execution.",
+  "findings": [
+    {
+      "severity": "medium",
+      "id": "HOSTPERMS-V1-UNKNOWN-COMPLETENESS-01",
+      "path": "host_perms_read_v1.sh",
+      "line": 493,
+      "text": "Overall classifier permits OK with regular-file/dir eff-read/traverse unknown, ACL error/unavailable, or unreadable/malformed unit metadata: it only tests global eff-access header, walk errors and root count. Per-entry access exceptions write u/u while child exits0, yielding eff-access ok. ACL parser also classifies any successful empty/garbage getfacl text as none; missing LoadState becomes not-loaded. Propagate missing/malformed/unsupported required observations into explicit counters and PARTIAL or FAIL per severity; reserve link/other n/a for intentional scope. Validate getfacl base grammar and required systemctl properties, not just exit0. Require one effective result per expected ID and reject missing/duplicate/malformed child rows. Add full Mac classification tests for per-file access exception, missing result, ACL nonzero/timeout/garbage, absent tool, unit query/property errors. No OK/completed inventory claim on unknown facts."
+    },
+    {
+      "severity": "medium",
+      "id": "HOSTPERMS-V1-EFFECTIVE-GROUPS-01",
+      "path": "remote.py",
+      "line": 116,
+      "text": "Child unconditionally setgroups([]), then primary GID from passwd, without checking account supplementary groups. If zeoapp-build belongs to a supplementary group or matching group ACL, reported no access can differ from real account/runuser access. Resolve and verify actual supplementary group vector and reproduce it before irreversible UID drop, OR explicitly verify account is own-primary-group-only and refuse/mark partial otherwise. Check final supplementary and saved IDs, never silently model a weaker identity as effective-build-user proof. Add supplementary-group/ACL-only read positive and failed group-query/drop controls; retain no executing target-directory code/content."
+    },
+    {
+      "severity": "medium",
+      "id": "HOSTPERMS-V1-NOFOLLOW-SNAPSHOT-01",
+      "path": "remote.py",
+      "line": 54,
+      "text": "lstat then pathname scandir/getfacl/os.access is not a no-follow or stable-object boundary. A directory/file swapped for symlink between observations can cause root enumeration outside approved roots or attach access/ACL results for a replacement object to old metadata/digest. Stable links are skipped, but later pathname APIs follow replacements. Anchor traversal/metadata queries to safely opened no-follow directory/object identities, close privileged handles in child, and detect/refuse changes across inventory/access/ACL phases; otherwise explicitly downgrade raced/unverifiable entries and do not authorize later fixes from mixed snapshot. Bind complete preimage including root/object identity as needed. Add deterministic directory->outside symlink and file/same-name replacement controls proving no outside enumeration/target metadata and no complete success on drift."
+    }
+  ],
+  "additional_notes": [
+    "Resource caps apply late: sorted(scandir) materializes whole directory before500entry limit; subprocess PIPE captures getfacl/systemctl stdout without byte cap before parsing. Stream bounded enumeration/query outputs and preserve timeout/unknown behavior; claimed bounds are not full memory caps.",
+    "Closed-list reject logic checks BAD string nonempty; a foreign blank-only line matches grep-v but command substitution strips it, so GRC0/BADempty can be accepted. Reject on grep return0 rather than nonempty captured text, retain >1 failure check.",
+    "Opaque IDs/raw-byte final sort and documented digest formula are coherent for unchanged complete tree, but no pre/post identity stability proven; current digest omits root metadata, inode/device and ACL identity. Later fix preimage must separately bind whatever fields it relies on, not assume this digest proves them.",
+    "No direct target file contents, link target strings, getfacl raw text, systemctl secret-bearing properties or raw exceptions intentionally printed in normal static source paths. Shaped filenames/owner/group names are intentionally disclosed metadata, not content secrecy guarantees.",
+    "Original rig63PASS0FAIL verified as data; privilege-drop/access/getfacl/systemctl mocked and no native qualification. Tests cover printed unknown/error but not required aggregate downgrade; no real host or mutation executed."
+  ],
+  "remaining_conditions": "Exact successor both readers then Architect Do/operator route. Actual Do615 facts relayed by mail, not revalidated here. Fix line is separate and not reviewed or authorized.",
+  "limits": "Static source/data/hash reads only. No candidate/import/parser/compile/test/rig/SSH/liveprocess/permissions/content/private key/config/state inspection or host change."
+}

@@ -1,0 +1,62 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "at": "2026-10-25T03:01:55.296509+00:00",
+  "publication": "LOCAL COMMITTED UNPUSHED",
+  "repo": "rodriveracom/zeocontrolling",
+  "pr": 27,
+  "head": "829c485a7d21286fa5948a68073f927605b3fbe8",
+  "base": "04c9f44a2be11beadd8452fd94781b475992630a",
+  "merge": "0dcafac6dedaa7e26544eba423527de395e7c3f5",
+  "merged_at": "2026-10-25T02:55:07Z",
+  "verdict": "POSTMERGE_BOUNDED_SOURCE_CLEAR_WITH_P3_LINK_BASE_EDGE_FOLLOWUP",
+  "method": "Official whole four-file diff and complete index/CLI context read as inert text; all source blobs independently hashmatch. Raw owning gate hashverified. No candidate execution, no retroactive unsigned approval/signature.",
+  "files": [
+    {
+      "path": "docs/council-checkpoint.md",
+      "blob": "f3b4558026199e0d3a6a25e555d4ad9e34459ac7",
+      "sha256": "2912f1515ad6b40ae18ba996cf9a7470f728fcede91243a333fcba0ad4c3d376",
+      "bytes": 5200
+    },
+    {
+      "path": "internal/cli/council.go",
+      "blob": "32eaad8280af61dcae7658aa0e5f3704059024d0",
+      "sha256": "b745da0f24da915ffb005b255101c0c27692b7b01695898b888fe03d39efe0e3",
+      "bytes": 8202
+    },
+    {
+      "path": "internal/cli/council_test.go",
+      "blob": "c9b49032211824291b4591483cac698b6d24ff2e",
+      "sha256": "d26e147ce38c5a69c867e956d0707f6729ea5a79c698235d4c98dcd94d838db0",
+      "bytes": 13147
+    },
+    {
+      "path": "internal/council/index.go",
+      "blob": "dc265af479522984087ac7148c9b9702f18dc7a2",
+      "sha256": "894006bc46910a085f4cf2497d085e8223668850f7c63deb34c68188f18bea4a",
+      "bytes": 10687
+    }
+  ],
+  "source": "Option default empty preserves existing output; index-only operation applies base only to nonempty relative GenLink, leaves existing https links and seat checkpoints/slot ages/verified statuses unchanged. CLI requires plain https host and rejects nonempty query/fragment; BuildIndex errors remain checked before any index writes. Positive test demonstrates commit-pinned base/trailing slash and no relative link, HTTP base exit2. Doc explains carried index source bytes.",
+  "gate": {
+    "bytes": 7656,
+    "sha256": "642252d6aeb25448b74062c981b71ec68f7190ed12950444faf9bb89e986d8d7",
+    "host": "ENG-UK-0006",
+    "head": "829c485a7d21286fa5948a68073f927605b3fbe8",
+    "before_dirty": 0,
+    "after_dirty": 0,
+    "exit": 0,
+    "command": "make verify",
+    "detail": "Actual raw vet/test/build/shell checks: 13 Go package ok lines plus96 shell assertion ok lines=109 combined, not109 tests; no baseline failures; before PR opening."
+  },
+  "findings": [
+    {
+      "id": "CTL27-LINK-DELIMITER-01",
+      "priority": "P3 nonblocking functional input-validation follow-up",
+      "location": "internal/council/index.go ApplyLinkBase",
+      "problem": "RawQuery and Fragment nonempty checks do not reject bare trailing delimiters. base=https://host/pin/run? parses as ForceQuery=true, RawQuery empty; direct concatenation yields https://host/pin/run?/project/file (suffix is query, path is still /pin/run). base ending # has empty Fragment but concatenation creates a fragment instead of child path. Thus an accepted option can still generate dead links.",
+      "basis": "Static standard URL grammar and direct string concatenation; no candidate executed.",
+      "next": "Within existing owner source path add narrow delimiter refusal/parsed URL composition appropriate to plain base contract plus negative tests for bare ?/#, retaining ordinary pinned/trailing-slash positive. Exact required commit pin is a caller obligation, not enforced by current URL syntax check."
+    }
+  ],
+  "acceptance": "Review closes existing merged increment for intended plain commit-pinned base. Actual regenerated INDEX.md/INDEX.json same bytes/digest carried to org main and resolved immutable targets remain consuming acceptance; earlier02:27 hand-rewritten copy stays honestly labeled, not generator proof. No backdated unsigned on merged PR."
+}

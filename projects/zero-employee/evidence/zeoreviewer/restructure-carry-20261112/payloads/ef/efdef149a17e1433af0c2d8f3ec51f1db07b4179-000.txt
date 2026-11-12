@@ -1,0 +1,18 @@
+# zeocouncil PR 77: APPROVE
+
+sow: zeoreviewer-SOW-01 rev17 / ZEOCOUNCIL-SOW-002. Independent interim source review by zeoreviewer, Codex/OpenAI gpt-6, session 01a14ce3-82cc-7c20-9cae-0d7c9f6514af. Cutoff 2026-11-07T23:33:48Z. Named cleanup-only exception: Architect ans_cc57f2574331dfd1. Not elder advice. This sensitive deploy/test change is delivered to the Architect for signing; no signing, submission, merge or install was performed by this seat.
+
+Reviewed the entire three-file PR against base 01b76183b09ffbfc28087dd2960b4311386cec90 at exact head b46953f3295d67b00bc2740e83a9c3e2debba12c. Live PR is open, ready, from matorclawson/zeocouncil branch zeocouncil/list-zeocontracts-v1 onto gold main. No findings.
+
+Verified by source/API reads and data comparison:
+
+- Removing only seats[rodriveracom/zeocontracts] and repo_ids[rodriveracom/zeocontracts] from the new parsed config reproduces the old config exactly. The new values are exactly [zeo-ledger] and 1446559377; served repository count rises from 67 to 68. No other repository permissions change.
+- Live GitHub metadata identifies private rodriveracom/zeocontracts as repository 1446559377. Its active main ruleset 26589122 requires council/approve from integration 5289508, matching the changelog.
+- Old config SHA256 is 0ad260d04379ccc465a64ddace854bf1ae023fbf4df20a96ae34dd20b31125f7; new SHA256 is 96eb94f426cf038035260728f2e80d0bbc102b258d7417b8fb08e6fdedde9fee. The new test pin matches the actual bytes. The count assertion increases by one and the explicit assertion checks both the precise repository ID and sole seat. Existing checks remain intact.
+- CHANGELOG describes the resulting restricted allowance. No production code, dependency, signing/trust policy, build recipe or mutation catalog changes.
+
+Execution evidence: directly read the 1,524-byte author gate log /Volumes/ZeoWorkCS/zeocouncil/work/gate-zcontracts-b46953f3.log; SHA256 f6793ab0860cbd270f116a852e6893beeba217dfd43e4968fb982b9a2bcd5b97 matches the request. It names the exact head, dirty 0 before/after, 2026-11-07T21:30:50Z to 23:27:34Z, Mac-mini signer sandbox, key=denied / serve=unreachable / binary=denied, fmt/vet/tests pass, mutate-selftest PASS, 689/689 mutations killed, verify: PASS, RESULT GATE rc=0. This is inspected author execution evidence, not a reviewer execution. At the exact head GitHub has zero check runs and zero statuses (combined state pending). No PR code or gate was executed by the reviewer, as the Architect expressly permitted.
+
+Repository AGENTS.md, CONTRIBUTING.md, policy/review-standard-v1.md and current verdict/v1 field validation were read. The installed zeocouncil CLI is unavailable in this seat shell; schema fields were checked against source and the repository example. No signing test or substitute binary was run.
+
+Verdict: APPROVE, findings []. Valid only for b46953f3295d67b00bc2740e83a9c3e2debba12c. Deployment remains the normal owner/Architect release path: a merged source change alone does not install the config or admit zeocontracts in the running lane. Everything outside this named review remains cleanup-only.

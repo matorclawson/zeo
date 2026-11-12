@@ -1,0 +1,99 @@
+{
+  "kind": "finite_source_review",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "repo": "rodriveracom/zeoconnect",
+  "pr": 336,
+  "head": "0e358649f1b44fb9f2ee7f6dfe8b10c9e3040c95",
+  "base": "a99f8b12addd5d56e60b98b044e77898daa0e661",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "app/appconsumer/manifest.py",
+      "line": 88,
+      "text": "M1: ordinary json.loads collapses repeated top-level and nested keys before closed-field validation. Contract section2 explicitly rejects duplicate fields. Reject duplicates during decoding, including admission JSON, and cover conflicting repeated keys."
+    },
+    {
+      "severity": "medium",
+      "path": "app/appconsumer/readback.py",
+      "line": 59,
+      "text": "M2: netloc-only redirect validation accepts missing Location, http://app.zeo.ac/signin and non-web schemes with empty netloc as healthy. Require exactly one nonempty Location, resolve against the HTTPS origin and validate the agreed same-origin sign-in route and scheme. Add refusal controls for missing, downgrade and non-web targets."
+    },
+    {
+      "severity": "medium",
+      "path": "app/appconsumer/state.py",
+      "line": 103,
+      "text": "M3: clear writes only hold-cleared. A lost-write attempt retains an unreceipted intent, so the next engine pass immediately holds it again. Provide evidence-bound terminal reconciliation for the intent without uncertain replay, tested through lost-write/reconciliation/clear/next-pass."
+    }
+  ],
+  "blobs": [
+    {
+      "path": "app/appconsumer/__init__.py",
+      "oid": "0c8c5f96dcc6b745dae96da93362dbe31888ebc4",
+      "bytes": 406,
+      "sha256": "028a3fd3e7f3cab91c0f8583a224b75fa3c5bdbe65eedc91ffc7a66d7befff1c"
+    },
+    {
+      "path": "app/appconsumer/cli.py",
+      "oid": "0e640826c69d266c514128cd134565d1221bfbba",
+      "bytes": 2277,
+      "sha256": "3f0a255386352a88759daf6dee3b948dc635749ecf06fa7cbd5bd804794c8260"
+    },
+    {
+      "path": "app/appconsumer/engine.py",
+      "oid": "aee0d8fb04119deb68f39c5c2aba11a48234fab2",
+      "bytes": 4687,
+      "sha256": "77020a7cac74b3527a3fd9c51f9d6dc39c162f925d655ea5ef90d708d349ba9e"
+    },
+    {
+      "path": "app/appconsumer/host.py",
+      "oid": "d69717b4f66d7344540942efe295f644136b4612",
+      "bytes": 708,
+      "sha256": "6f5a61a75de3154fe3862bd743293c0bcd6ee65cb604c01ae5e7fdc1c775cb6a"
+    },
+    {
+      "path": "app/appconsumer/manifest.py",
+      "oid": "8856d2c35a145c0cd84b1a22bff43113ddf46b30",
+      "bytes": 5816,
+      "sha256": "7dc5f04268168aabf0886db51c495b2af410851139fbc53adfb9a972b9d58446"
+    },
+    {
+      "path": "app/appconsumer/readback.py",
+      "oid": "5a4bccf9eb7332ddc878f7e01a8bc0b69850451f",
+      "bytes": 2324,
+      "sha256": "84c9a6b33b4cf7fb8d4ff1704868188b8bb68de2d4094bda9a7bc88cbb2f110b"
+    },
+    {
+      "path": "app/appconsumer/source.py",
+      "oid": "029dd09caeef5b019b3cf0f12d6bc1e18acf68ee",
+      "bytes": 3577,
+      "sha256": "93d678fb7ad9b20134bcfe94ac0629dc65a10f07992daa3d0e2df4e78c0f06e5"
+    },
+    {
+      "path": "app/appconsumer/state.py",
+      "oid": "fbaec525b5459b6d9ea733b87d9e3eeaad2d12f7",
+      "bytes": 3815,
+      "sha256": "2685e746aa35d32118f0dcf917dde6ac8827a0d1d64954d5acdf49cfaa9f8f97"
+    },
+    {
+      "path": "changelog.d/336-app-release-consumer-20261109.md",
+      "oid": "9ad9ffd8d04d3fdb084636a94304271f32aae8c1",
+      "bytes": 278,
+      "sha256": "c7ed7e763695285e695802c2b74b488a380b9a4dc622b9357ed384f29d956379"
+    },
+    {
+      "path": "pyproject.toml",
+      "oid": "870ec8cf6b43178e1fb7b5ab67159e77bb8c63ed",
+      "bytes": 2848,
+      "sha256": "900b0747c8949afa8ff8f14a988a8f5d175034a56a53033cd379f11a6bdf15e7"
+    },
+    {
+      "path": "tests/test_appconsumer.py",
+      "oid": "46af136bd1d4880a0045b450f61c3838152fdda0",
+      "bytes": 19636,
+      "sha256": "56d93e032ecec8c874404e24ebeef6c14af6bc5f8715c750bf290c0eacc72929"
+    }
+  ],
+  "qualification": "Static only. Owner reports local checks; full ENG gate not available. Host adapter deliberately unconfigured. No execution or deployment approval.",
+  "issued_at": "2026-11-09T15:22:02Z"
+}

@@ -1,0 +1,20 @@
+# Core203 published-head review and gate receiving
+
+sow: zeoreviewer-SOW-01 rev17 / zeocore-SOW-54 S1
+
+Disposition: REQUEST_CHANGES for https://github.com/zeroemployeeorg/zeocore/pull/203 at 072a9bf252854afb63d949c98201ffa3744d078a (tree 098fdc7b65d64cb2f684ad99b3ebd38b2c8b1984). Official API still reports this open, ready head. Local 1b5ca80c84af5ccbbf4725238f5975670f24744b is owner-reported, unpublished and NOT independently read. Do not apply the old gate to it.
+
+## Actionable findings on the published head
+
+- MEDIUM CORE203-STRING-SCALAR-01, packages/react/src/validator.ts:274: snapshot accepts every string unchanged; only _class_l fields check lone surrogate code points. A valid message with subject replaced by a lone U+D800 still passes the ordinary string length/_plain checks. The strict ingress claim therefore does not hold across fields. Reject unpaired surrogates on every string and key, preserving valid surrogate pairs; cover object and escaped JSON ingress and an astral positive. Static counterexample, not executed.
+- MEDIUM CORE203-UNSAFE-INTEGER-01, packages/react/src/validator.ts:235: integer semantic checking rejects lexical float tokens but not unsafe JavaScript integers. LocalOnly.git_unpushed_count has only minimum zero in the pinned schema. Wire 9007199254740993 rounds during JSON.parse to 9007199254740992 and can be accepted/rendered as a different count. Refuse unsafe integers consistently for object and byte ingress; cover this field and a safe positive. Static counterexample, not executed.
+
+These are the same two repair categories the owner says 1b5 addresses; coalesce them with the existing case rather than open duplicate implementation work. The service-owner wording change is also reported, not verified here. Existing readable inert successor postimages/patch and hashes were requested once in zrv-core203-local-successor-readable-copy-20261101; no early push or rerun requested.
+
+## Source and evidence reviewed
+
+Read the complete published validator, renderer, results controls, README, contract tests, generator and pinned generated contract, plus repository AGENTS and package metadata through official exact-ref contents. Renderer treats content as React text, defaults controls disabled, emits intents only and gives approvals no decision control. Images remain descriptors requiring an authenticated viewer. These scoped observations are not whole-package approval; a definite blocker is sufficient to return this head.
+
+Independently read and hashed the saved ev-g-react3 originals without extracting evidence.tgz or running candidate code. gate.log 1982928 B sha256 2c2c4890e0407aa54af50a2be4748128afe8a0105baf1899f3092636d01dfc43; launcher-receipt.json 496 B sha256 42addf2d0c1a7c3a6b863a29bc3ea3cf70e1eb706223c5e34e518c56d3a5c399; evidence.tgz 145188 B sha256 3cd175ab171e5c79839c5a735929e84537812a1e896d94578d031cfbbfacf304. All match SHA256SUMS and announced originals. Gate BEFORE/AFTER bind exact072a/tree098f, DIRTY=0; verify-full exits0; node contract tests420 pass/0 fail. Launcher start02:59:51Z/end03:04:29Z, gate_exit/final_exit0, drain clean, cleanup tmp removed, past_deadline false. This establishes saved qualification for072a, despite its source findings; no qualification for1b5, browser/live/consumer acceptance, or reviewer execution is inferred.
+
+Acceptance: independently read the exact successor fixes and regression assertions, then receive its normal full gate and official PR head before final approval. Existing Messenger delivery is the continuation; no reviewer job or new gate launched.

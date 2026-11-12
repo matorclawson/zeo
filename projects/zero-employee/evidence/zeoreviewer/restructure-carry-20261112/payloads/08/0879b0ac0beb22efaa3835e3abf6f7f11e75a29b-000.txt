@@ -1,0 +1,214 @@
+{
+  "at": "2026-11-11T08:26:19Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / Ops11 same device-facts evidence case",
+  "request": "msg-zeoconnect-ops-device-facts-mutants-v2-evidence-20261111",
+  "decision": "ADEQUATE_WITH_NOTES_SCOPED_MUTANT_EVIDENCE",
+  "findings": [
+
+  ],
+  "packet": "/Volumes/ZeoWorkCS/zeoconnect-ops/for-council/web-consumer-0152-device-facts-apply-v1-20261110",
+  "pins": [
+    {
+      "file": "consumer_clear_device_facts_v1.sh",
+      "bytes": 6170,
+      "sha256": "2abda53d1ac93a7b29d66fc5841976b720c3cfdb64ba2f45eeb24500b44c8f78"
+    },
+    {
+      "file": "device_facts_apply_and_clear_v1.sh",
+      "bytes": 5258,
+      "sha256": "7563f2272d7015df835307162dd9d7454bc4233ea082115c8848686178767b4d"
+    },
+    {
+      "file": "migration_apply_device_facts_v1.sh",
+      "bytes": 44091,
+      "sha256": "573a16544bf393e4a6bf86a3f92f3b5de388050a9e2eeabd5ee720ced0e2caec"
+    },
+    {
+      "file": "device_facts_apply_and_clear_v1_line.SUPERSEDED-8663ce45.txt",
+      "bytes": 642,
+      "sha256": "8663ce456ed830ef57d3c620c2641013f1704199e05f609bbd2ddeb3df4bc2c8"
+    },
+    {
+      "file": "device_facts_apply_and_clear_v2_line.txt",
+      "bytes": 805,
+      "sha256": "74ca9a830a3c00dc21c0e9bfdc1def4f3885c43794cda3ff6c4d3708cc01b5d8"
+    },
+    {
+      "file": "mutants_apply_output.txt",
+      "bytes": 986,
+      "sha256": "f708641a0288a4dfa8587dd525c918e4f4ea2536c800f73e8134b7e178aefc8c"
+    },
+    {
+      "file": "mkline_device_facts.py",
+      "bytes": 1377,
+      "sha256": "4d1d3195432fdd717386f5add064ab0ad2e90d3d2f9fc229658aeb689d4aaae6"
+    },
+    {
+      "file": "mutants_apply.py",
+      "bytes": 2875,
+      "sha256": "268b23494eb83fe4b0e38a55405dd528c8fb9ee056d3c5dbdb58f4b60ad99059"
+    },
+    {
+      "file": "split.py",
+      "bytes": 2671,
+      "sha256": "4f8ddd9e23a0484d7f63a665f427acc163361997100103da886ebb6a3ba520e4"
+    },
+    {
+      "file": "tests/test_apply_device_facts_v1.py",
+      "bytes": 24841,
+      "sha256": "b111b670ecd2a235728f8e5d0770df7a496f73023fe3a2baf733241558e15186"
+    },
+    {
+      "file": "tests/test_clear_device_facts_v1.py",
+      "bytes": 8838,
+      "sha256": "133210ff3f9c74f4aea9553c2d88250638540744dbace99a1d52d35301302ff5"
+    },
+    {
+      "file": "tests/test_line_device_facts_v2.py",
+      "bytes": 3567,
+      "sha256": "159eda42704c00bcddf14277f3c5e04d005c3a5c48422eeb909a32eb5c65e953"
+    },
+    {
+      "file": "tests/test_wrapper_device_facts_v1.py",
+      "bytes": 5980,
+      "sha256": "fa16ba7ce74819a7256db73741d555d9f226926d87b617bb8c8de71c9ad2fb03"
+    },
+    {
+      "file": "mutants_apply_v2.py",
+      "bytes": 4041,
+      "sha256": "eb7859d8a2ab4476adc83b05a8e4d97e99506f7767d911c9fef4f112778c48f9"
+    },
+    {
+      "file": "mutants_apply_output_v2.txt",
+      "bytes": 1698,
+      "sha256": "f1d0b4a05aeb05cda119177890a36950d4900b3b4baf297fb01055999cd66524"
+    },
+    {
+      "file": "tests/test_apply_device_facts_v1b.py",
+      "bytes": 27052,
+      "sha256": "f8683a483d9cdbbdf83cec7cf6aa119143f7cbfaf2d51ca533eaa69edd2020e5"
+    },
+    {
+      "file": "tests/test_apply_device_facts_v1b.out",
+      "bytes": 7822,
+      "sha256": "86b545e84290f3e03c2d5b5ace2df08bddb9fce0a733f49e6687bc8510812ba3"
+    }
+  ],
+  "review": [
+    "All17 original+v2 manifest entries independently rehashed. Original986B/f708641a first-run raw retained unchanged18rows/15caught/3survived; no historical restamp. Apply573a1654/clear2abda53d/wrapper7563f227/linev274ca9a83 independently unchanged.",
+    "Read complete v2 mutation runner and targeted full harness diff/control construction. Text comparison proves same18 mutation definitions; runner now hashes exact apply/test/runner in raw header, counts kill only with completed harness passed=N/failed>=1 result; timeout/noresult/anchor miss are other, not kill. No candidate test or mutant run by reviewer.",
+    "Original1698B/f1d0b4a0 v2 raw header matches exact current apply573a1654,testf8683a48,runner eb7859d8 (runner hash eb7859d8a2ab4476adc83b05a8e4d97e99506f7767d911c9fef4f112778c48f9). Counted18distinct numbered-by-order named KILLED rows,each failed>=1 and passed+failed=91; summary18killed/0survived/0crash-timeout-skip consistent.",
+    "Original7822B/86b545e8 baseline contains91PASS rows and terminalpassed91/failed0/RESULT HARNESS OK. Owner separately reran baseline once; no second full mutant rerun claimed or requested.",
+    "Three new controls directly exercise prior gaps: G1 changes splitter output while holding original split pin and requires own refusal/no apply; G2 exactlyone older pending with targetalreadyapplied requires final pending-set guard message/no apply; G3 changes assembled file bytes returnnull->nulL and requires own byte-self-check refusal/no dispatch. Harness source changes add only fixture variant controls+3checks, old88 remain; rawformer-survivor failed counts2/2/1."
+  ],
+  "closure": {
+    "split_sha_recheck": "FAKE_HARNESS_COVERAGE_ADDRESSED",
+    "pending_exactness": "FAKE_HARNESS_COVERAGE_ADDRESSED",
+    "statement_bytes_selfcheck": "FAKE_HARNESS_COVERAGE_ADDRESSED",
+    "prior_raw_count_discrepancy": "Previously resolved18/15/3 correction retained",
+    "line_RC": "Prior exactlinev2 source closure unchanged"
+  },
+  "rows": [
+    {
+      "name": "dry run list not compared",
+      "passed": 89,
+      "failed": 2
+    },
+    {
+      "name": "execute grants not compared",
+      "passed": 88,
+      "failed": 3
+    },
+    {
+      "name": "body md5 not compared (any md5)",
+      "passed": 90,
+      "failed": 1
+    },
+    {
+      "name": "definer flag not compared",
+      "passed": 90,
+      "failed": 1
+    },
+    {
+      "name": "fingerprints not compared after",
+      "passed": 84,
+      "failed": 7
+    },
+    {
+      "name": "schema private acl not compared",
+      "passed": 89,
+      "failed": 2
+    },
+    {
+      "name": "function-already-exists check removed",
+      "passed": 90,
+      "failed": 1
+    },
+    {
+      "name": "default-privilege check removed",
+      "passed": 90,
+      "failed": 1
+    },
+    {
+      "name": "long transaction check removed",
+      "passed": 90,
+      "failed": 1
+    },
+    {
+      "name": "bogus lock_timeout accepted check removed",
+      "passed": 90,
+      "failed": 1
+    },
+    {
+      "name": "search_path flag not compared",
+      "passed": 88,
+      "failed": 3
+    },
+    {
+      "name": "schema_migrations row not compared",
+      "passed": 89,
+      "failed": 2
+    },
+    {
+      "name": "retry without checking nothing applied",
+      "passed": 90,
+      "failed": 1
+    },
+    {
+      "name": "recovery point not required when already applied",
+      "passed": 90,
+      "failed": 1
+    },
+    {
+      "name": "callee check removed",
+      "passed": 89,
+      "failed": 2
+    },
+    {
+      "name": "split sha not checked",
+      "passed": 89,
+      "failed": 2
+    },
+    {
+      "name": "pending exactness not checked",
+      "passed": 89,
+      "failed": 2
+    },
+    {
+      "name": "the file bytes in the statement not verified",
+      "passed": 90,
+      "failed": 1
+    }
+  ],
+  "prior_records": [
+    "reviews/2026-11-10-DEVICE-FACTS-MUTANTS-RAW-RECEIVING.json",
+    "reviews/2026-11-10-DEVICE-FACTS-LINE-V2-SOURCE-CLOSURE.json"
+  ],
+  "notes": [
+    "Evidence agreement covers the listed18 APPLY mutations and fake baseline. It does not establish a new independent CLEAR mutant campaign, overall system completeness, real catalog/SQL behavior or CLI shape.",
+    "Existing real ENG-UK scratch database/catalog/CLI/prosrc-md5 qualification remains OPEN/NOT_STARTED per owner; real apply/clear/undo or operator-line readiness cannot be inferred from this fake-harness gap closure. No new native job requested.",
+    "Prior exact805B linev2 adequacy remains source-only. Any Architect filing/operator decision still needs its existing independent actual-qualification and exact-source conditions.",
+    "Harness v1b docstring Run command still names v1.py; use the hash-bound v1b identity in receiving. This does not alter pinned evidence or require a new run."
+  ],
+  "boundary": "Static source/diff/original-output reads and own inert hash/text counts/JSON only. No candidate/import/parser/syntax/tests/mutants/model/DB/catalog/CLI/credential/host/SSH/root/apply/clear/undo/operator action."
+}

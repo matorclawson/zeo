@@ -1,0 +1,83 @@
+{
+  "v": 1,
+  "kind": "whole_pr_review_proof",
+  "sow": "zeoreviewer-SOW-01 rev17 / ZEOMESSENGER-SOW-28",
+  "seat": "zeoreviewer generation1",
+  "actor": "Codex/OpenAI 01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "issued_at": "2026-11-10T13:49:19Z",
+  "request": "msg-zeomessenger-zeomessenger-pr167-read-zeoreviewer-71043b6",
+  "head": "71043b6c73fc4414c6efcef49f1bf21e9da2772d",
+  "tree": "8e5bf4f0d7571f537ee1a7b51e95aa07c77fd10b",
+  "base": "5b907a36493d70a1fb6169d43f430b55231a4ba7",
+  "remote_state": "OPEN ready at same head/base on final metadata read",
+  "scope": "Whole two-file PR diff and both complete postimages read, official tree/blob IDs matched. AGENTS and CONTRIBUTING read. Prior PR166 whole source context retained; unchanged guard/CLI/cache integration retraced in current identcache.go.",
+  "verification": {
+    "source": {
+      "cmd/zmsgd/identcache.go": {
+        "bytes": 8021,
+        "git_blob": "eb9bb464441fb14dbcda2c48abc841b6ff118278",
+        "sha256": "828e1cf77d7199cdb4c6d992ac08033ef3413e2672c5559e098b0be35c119979"
+      },
+      "cmd/zmsgd/identcache_test.go": {
+        "bytes": 9370,
+        "git_blob": "98c762befa24adf5108f3b81dea5aff5e25f4631",
+        "sha256": "28189c45ee6a1599340469b1cde47da0f5085982898a0ab5c5a572e0845deba5"
+      },
+      "AGENTS.md": {
+        "bytes": 7084,
+        "git_blob": "19aa807125a2e017525cfc4afbcb1e34ecf02f1d",
+        "sha256": "36e7015b9f7dc548f7467b2d15d447b798139af0617a203eee643e7abb6d7a1e"
+      }
+    },
+    "receipt": "72919d3f7c0f28d257ec5e68cbfc269a50feb619deb657b13ff2691255cef542",
+    "files": {
+      "launcher-receipt.json": {
+        "bytes": 493,
+        "sha256": "36f2bbd6316553ec01b06662484aa5fbbb799428afa0467a967b857566257549"
+      },
+      "evidence.tgz": {
+        "bytes": 1932,
+        "sha256": "cfc4e600880ac3615182852fa7273db589911a26dc0470b65334924b83702a29"
+      },
+      "gate.log": {
+        "bytes": 3745,
+        "sha256": "1a9f0aab1241321e786627fe10d3057141d3dbb38d23914957eccbfc9792a8ba"
+      }
+    },
+    "archive": {
+      "gate.log": {
+        "bytes": 3745,
+        "sha256": "1a9f0aab1241321e786627fe10d3057141d3dbb38d23914957eccbfc9792a8ba"
+      },
+      "launcher-receipt.json": {
+        "bytes": 486,
+        "sha256": "65399e2321c738394ded7527e7df79745c56a14891c8cb84eb41ae9362f673e4"
+      },
+      ".head": {
+        "bytes": 41,
+        "sha256": "0ea1ad1cd78af67f831d684deec2337b7475f5b605eecf8a8e9a7ca4f98435f0"
+      },
+      "launcher.out": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  },
+  "source_disposition": {
+    "behavior_low": "MESSENGER166-OVERSIZE-FINGERPRINT-01 CLOSED_SOURCE. readSmall failure propagates from instancesFingerprint, identProbe returns perr, identAnswer cannot use cached entry or populate cache when perr is nonnil; normal CLI fallback remains bounded by existing run path. Oversized input no longer fingerprints as a cacheable marker.",
+    "regression": "New full HTTP-path test writes valid >1MiB instanceJSON, observes generation7001, edits to7002 preserving length/restored mtime, and observes7002. Existing normal cache/seat segregation/add-remove/symlink/guard/late-completion controls retained.",
+    "documentation": "identcache.go header/helper now describe content hashing, IO and cost correctly. Prior documentation LOW mostly addressed; unchanged test comment at139 still says ctime, retained as one nonblocking LOW. readSmall parenthetical never-that-large is explanatory, not a provider input contract.",
+    "mutant": "Owner PR/request states marker-restored mutant fails new test; no raw original mutant output supplied in this packet. Static test/counterexample correspondence independently inspected, no mutant run performed."
+  },
+  "gate": {
+    "root": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/gate-finite-20261028/71043b6c73fc4414c6efcef49f1bf21e9da2772d",
+    "receipt_sha256": "72919d3f7c0f28d257ec5e68cbfc269a50feb619deb657b13ff2691255cef542",
+    "result": "FULL PASS; gate_exit0/final_exit0; 78 suites; HEAD_AFTER exact head; DIRTY no; clean drain/tmp removed/archive written; not past deadline.",
+    "start": "2026-11-10T12:55:49Z",
+    "end": "2026-11-10T13:44:35Z",
+    "original_bindings": "All3 receipt file sizes/fullSHA256 verified. Archive log byte-equal original; archive .head exact; archived launcher differs only archive empty versus written, a pre-archive receipt timing difference. Empty launcher.out. Build log corroborates exclusive ENG preparation exactGit head/tree and DONE-NOFIRED collection.",
+    "scope_limit": "Hermetic-v1 explicitly skipped due to no live mailbox, not a passed live-store protection test. DIRTY tree digest1c370c4e is the logged cleanliness fingerprint, not claimed to be Git tree8e5bf4f0."
+  },
+  "limits": "No candidate execution, Go/Python/test/gate rerun, live instance edit, signing, merge, release, installation or under1s live performance measurement by reviewer. Approval is whole source/exact saved qualification, not merged/installed acceptance. Existing linear fingerprint cost and provider/host operational scope remain.",
+  "next": "Normal Council/Architect signature and integration/release path; remaining comment LOW can be handled on next touch without creating a gate-only cycle."
+}

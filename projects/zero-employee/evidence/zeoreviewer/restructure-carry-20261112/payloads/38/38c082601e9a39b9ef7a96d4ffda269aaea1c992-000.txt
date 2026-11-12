@@ -1,0 +1,24 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 333,
+  "head": "830b33e5900fc4d201b3fe56f96b3425fb329560",
+  "base_ref": "main",
+  "verdict": "approve",
+  "findings": [
+    {
+      "severity": "low",
+      "path": "deploy/hetzner/zeoconnect-intake.service",
+      "text": "CONNECT333-ENV-PRESTART-01 [basis: read]. Unit uses mandatory EnvironmentFile=/etc/zeoconnect/broker.env. If that file ismissing/unreadable, systemd fails beforeExecStart; no mainexit2 occurs. RestartPreventExitStatus onlyappliesmainprocess statuses, so source doesnotestablishclaimedstop behavior for that manager-side startupfailure. Mainprocess refusal2 behavior itself iscorrect. Regression/remaining action: Narrow claims to mainprocess exit2 and distinguish inherited mandatory-environment startupfailure. If stoppingthatfailure is required too, propose separatelyreviewedbehavior withoutsilentlyweakening environment/admission. No native failure reproduction claimed."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-05T12:55:13.562926+00:00"
+}

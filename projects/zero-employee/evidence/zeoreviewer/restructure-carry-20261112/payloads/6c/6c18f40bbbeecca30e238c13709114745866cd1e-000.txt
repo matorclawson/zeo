@@ -1,0 +1,93 @@
+{
+  "issued_at": "2026-11-10T14:37:25Z",
+  "seat": "zeoreviewer generation1",
+  "actor": "Codex/OpenAI 01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "sow": "zeoreviewer-SOW-01 rev17 / zeoagenda-SOW-02 rev19 receiving",
+  "verdict": "AMEND_FINITE_SOURCE",
+  "head": "ecede107035a2da83412f740bd6bcddd69fd8434",
+  "tree": "27e690be58593feed10e4645c2f70f2faeeb5b98",
+  "base": "cea37cc3e193fc64c819bd739be82004440d98e4",
+  "files": [
+    {
+      "path": "Makefile",
+      "bytes": 633,
+      "sha256": "5cd417cd637e2631601e986c334877c8c96ea96d4074c9b1cd780a6649067483"
+    },
+    {
+      "path": "acceptance/commitments_test.go",
+      "bytes": 3811,
+      "sha256": "96eabbe793546550251546e7f3bdce600d627798bcff8f51789283ae3c6e7b8f"
+    },
+    {
+      "path": "cmd/agenda-commitments/main.go",
+      "bytes": 4891,
+      "sha256": "8ca2ef8766b2ce1b138ec950c490a0d3aee78e157850f1e98fe9a76ad1a42ab7"
+    },
+    {
+      "path": "cmd/agenda-commitments/main_test.go",
+      "bytes": 4752,
+      "sha256": "c315c54f2802136ba4384f2501f50a7d15f62122bbf118794d0d9a8d7a78a085"
+    },
+    {
+      "path": "cmd/verify-mutants/main.go",
+      "bytes": 13897,
+      "sha256": "4b41dfd2bf5f39aca4253826a6f71b22088e2237dd4daf96e0b4987ee096ad88"
+    },
+    {
+      "path": "docs/COMMITMENTS-CUTOVER.md",
+      "bytes": 11897,
+      "sha256": "a8675b5a815c614347f9c49b30aee59010a87151fd6b8736c87d479aff5f2240"
+    },
+    {
+      "path": "internal/agenda/backup_test.go",
+      "bytes": 25048,
+      "sha256": "41615d85cf5d1d33121a129be57222b5696d11782adb9587ac3eacd333fb4bfa"
+    },
+    {
+      "path": "internal/agenda/commitments.go",
+      "bytes": 26669,
+      "sha256": "80b001bd116e4a881930a41ffd9ac2801ebd8246b35dd2099abecd2369ad5416"
+    },
+    {
+      "path": "internal/agenda/commitments_test.go",
+      "bytes": 16468,
+      "sha256": "098c1eb1c63aad9d9e6991c2f723e73b547e2347e320f8578af5aa5d13d6f3c4"
+    },
+    {
+      "path": "internal/agenda/store.go",
+      "bytes": 23509,
+      "sha256": "b8642c169922ed3dc8e5bb84d932edb19cdb4372f1c19a3dd143d2218c25fadc"
+    }
+  ],
+  "archive_sha256": "9e01085362d67323fcf6dcf69da1d817a36dd78e9aeb33ff178d342a1e6a5669",
+  "verified_bytes": 131575,
+  "scope": "Exact10 source-only receiving. All10 postimages hash/byte verified from committed Git objects; complete new source/tests/docs and exact four retained-file hunks read, auth/codec/store-open context inspected. No candidate compilation/formatting/test/gate/staging or operational import/export.",
+  "governing": "Full Architect13:31 primary read/hash pinned by owner and exact10rev19 source issuance read; existing FileAdapters read-only reuse explicitly authorized. No new vote requested.",
+  "findings": [
+    {
+      "id": "AGENDA-CANONICAL-SOURCE-SCHEMA-01",
+      "severity": "medium",
+      "path": "internal/agenda/commitments.go",
+      "line": 546,
+      "text": "CanonicalSource emits schema zeo-commitments/2 but its anonymous wire type omits required coverage and adds revision/owner_observations that the same strict CommitmentSource decoder refuses. The SHA equality test proves byte binding but never validates the advertised source contract. Emit a schema-valid canonical v2 source or define/version the actual distinct wire contract and align its consumer provenance; do not label incompatible bytes as the existing v2. Add structural validation of source output and retain separate complete journal/history backup."
+    },
+    {
+      "id": "AGENDA-CUTOVER-OUTBOX-CONTRACT-01",
+      "severity": "medium",
+      "path": "docs/COMMITMENTS-CUTOVER.md",
+      "line": 78,
+      "text": "Cutover step6 names the old /Volumes staging leaf as the feed job producer target, but the current ruled recurring-feed design0/9 uses /Users/rodbot/zeo-feed-outbox/<profile>/<profile>.json, explicitly forbids job reads/writes/runs from /Volumes, and keeps Tier2 commitments disabled pending exact App publisher/runtime/lock pins. Align handover with that existing contract: old leaf is staging only; actual approved producer restaging is the home outbox, with commitments enablement/actual transport acceptance separate. Do not imply a currently installed commitments transport."
+    }
+  ],
+  "positive": [
+    "Raw original source is retained byte-exact in journal; original due/history reconstruction on reopen",
+    "Canonical writer verified plus inspect_org; report by is provenance manually checked against actual Messenger sender, not authentication",
+    "Unknown reports retained without advancing owner observation or changing row facts",
+    "Reconcile immutable payload hash/CAS and replay-before-new-clock-admission; reports detached from caller pointers",
+    "2MiBowner/128MiBaggregate accounting includes source/meta and per-owner rows/reports; no quota reset",
+    "Complete encrypted backup test restores original import/reconcile receipts and current state; test source only",
+    "Projection source SHA binds exact deterministic source bytes; conservative least-observed cutoff preserves unanswered stale rows"
+  ],
+  "qualification": "R2 full gate and actual107/23 staging requested, not observed PASS. Synthetic107 acceptance source is not actual historical107 staging. Existing outbox and original canonical file not mutated by this review.",
+  "next": "Repair two bounded contracts; return exact successor/diff and original owning qualification for later ordinary whole PR review."
+}

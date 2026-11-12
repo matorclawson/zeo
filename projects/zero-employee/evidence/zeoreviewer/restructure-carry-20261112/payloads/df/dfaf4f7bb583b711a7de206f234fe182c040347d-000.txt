@@ -1,0 +1,147 @@
+{
+  "kind": "finite_source_successor_review",
+  "sow": "zeoreviewer-SOW-01 rev17 / ZEOMESSENGER-SOW-28 receiving",
+  "issued_at": "2026-11-10T07:39:36Z",
+  "repo": "rodriveracom/zeomessenger",
+  "pr": 166,
+  "head": "5abb51da8f7c2b575569ac05b741495e33e735e3",
+  "previous_head": "1876f3f2c0c4bfdae490a684796b90180ca4e167",
+  "verdict": "FINITE_SOURCE_REVIEW_WITH_LOW_PENDING_EXACT_GATE",
+  "current_blobs": [
+    {
+      "path": "cmd/zmsgd/identcache.go",
+      "oid": "33183d0e66252d9423274245858f0d3b2a350e85",
+      "bytes": 7462,
+      "sha256": "39d55d3ba1fb459e03f7e80c0dec0f48a2b27d0e076cbd2905f6eb4d1ad332f9"
+    },
+    {
+      "path": "cmd/zmsgd/identcache_test.go",
+      "oid": "3726bca1c3710b3c45e2276e822142685500e59b",
+      "bytes": 8086,
+      "sha256": "1e204bf77029884582412c07f9855fcce89d5ffb5b744add26423a320d71b259"
+    }
+  ],
+  "provider_context": [
+    {
+      "path": "bin/zmsg",
+      "oid": "5c628069ddbaa704d3b576dc38232d5f834dc065",
+      "bytes": 314624,
+      "sha256": "dac9365c2d06e495a571712808607115ac3cecad89db4be1ed39588a4932c16f"
+    }
+  ],
+  "delta": "Exact three-path successor: identcache.go content hashing plus two per-OS ctime helper deletions. identcache_test.go byte-identical previous3726bca1. Shared buffered-channel callback result/no named-return race and instancesGuard pre/post probes retained; new Open/LimitReader work inside probe guard. readSmall limit+1 bounds per-file allocation. Prior unbounded-guard and callback race MEDIUM closures retained.",
+  "findings": [
+    {
+      "id": "MESSENGER166-OVERSIZE-FINGERPRINT-01",
+      "severity": "low",
+      "path": "cmd/zmsgd/identcache.go",
+      "line": 82,
+      "text": "A readSmall error (including over1MiB) becomes an unreadable marker and the fingerprint still returns nil error, enabling cache lookup/population. CLI bin/zmsg gen()/whoami/seats reads valid JSON through jq without this1MiB input cap, and output can remain small. A valid JSON instance padded above1MiB can change message_generation with same length/restored mtime/inode/mode; both fingerprints use the same marker and an old generation can be served. Treat inability to hash accepted content as non-cacheable (propagate a probe error that safely falls back to bounded CLI), or enforce the same input limit in provider contract; add oversized-valid-JSON same-metadata generation edit/cache-bypass control. No instance mutation or candidate test executed."
+    },
+    {
+      "id": "MESSENGER166-FINGERPRINT-COMMENTS-01",
+      "severity": "low",
+      "path": "cmd/zmsgd/identcache.go",
+      "line": 48,
+      "text": "Header and fingerprint comment still describe inode metadata and say it opens no file, and test comment still mentions ctime. Update these to bounded content hashing of regular/symlinked entries."
+    }
+  ],
+  "previous_gate": {
+    "result": "FAIL",
+    "files": [
+      {
+        "path": "RECEIPT.json",
+        "bytes": 1854,
+        "sha256": "d231ca0a95f86b488dcccdb3d9f1127ab21a73f9cc66979f7b9ce429108efcf2"
+      },
+      {
+        "path": "gate.log",
+        "bytes": 3914,
+        "sha256": "17b72c0369ff50d05a49394040d1ca227a6324fbe2cb75cbd23d7852196cc7b8"
+      },
+      {
+        "path": "launcher-receipt.json",
+        "bytes": 492,
+        "sha256": "ee1037971e574d7627b654184b26509f7eb0b769e0b6874ca9b38c2fd13cc206"
+      },
+      {
+        "path": "evidence.tgz",
+        "bytes": 2002,
+        "sha256": "5eb3cbce5b78bfd1c52fec2b5b82dd7281ba9657c89261f89bc713eb51a531f1"
+      }
+    ],
+    "receipt": {
+      "schema": "zeomessenger.gate-receipt/v1",
+      "head": "1876f3f2c0c4bfdae490a684796b90180ca4e167",
+      "tree": "5844efd07b6daa7d693909b5d5c0508f670dfa3b",
+      "branch": "zeomessenger/wip/fast-reads-20261110",
+      "bundle_sha256": "20fef064b8b3fd235f9d72162bcaffc4e41dfd345b4fdc181346e88009fd2204",
+      "worker_eng_gate_sha256": "48838ab3e0e81e9fa04938336fe8adf014d15fa0d20ec8a7a7b32e8ef1448f2d",
+      "controller": {
+        "gate-bounded.py": "83a9b834...",
+        "gate-watchdog.py": "b8992a54..."
+      },
+      "launcher": {
+        "start": "2026-11-10T06:49:59Z",
+        "end": "2026-11-10T07:27:33Z",
+        "deadline": "2026-11-10T08:49:55Z",
+        "stop_at": "2026-11-10T08:44:25Z",
+        "limits": {
+          "rss_mib": 12288,
+          "log_bytes": 1048576,
+          "disk_mib": 1024,
+          "cache_growth_mib": 2048
+        },
+        "peak": {
+          "rss_mib": 3134,
+          "log_bytes": 3755,
+          "disk_mib": 93,
+          "cache_growth_mib": 109
+        },
+        "reason": "",
+        "gate_exit": 2,
+        "drain": "clean",
+        "cleanup": "tmp removed",
+        "archive": "written",
+        "final_exit": 2,
+        "past_deadline": false
+      },
+      "mode": "FULL",
+      "checks": {
+        "launcher_final_exit_0": false,
+        "gate_exit_0": false,
+        "drain_clean": true,
+        "cleanup_tmp_removed": true,
+        "launcher_done_present": true,
+        "watchdog_not_fired": true,
+        "not_past_deadline": true,
+        "archive_written": true,
+        "log_head_after_equals_sha": true,
+        "log_dirty_no": true,
+        "log_exit_0": false,
+        "gate_log_within_cap": true,
+        "evidence_present": true,
+        "log_all_gates_passed": false
+      },
+      "files": {
+        "launcher-receipt.json": {
+          "bytes": 492,
+          "sha256": "ee1037971e574d7627b654184b26509f7eb0b769e0b6874ca9b38c2fd13cc206"
+        },
+        "evidence.tgz": {
+          "bytes": 2002,
+          "sha256": "5eb3cbce5b78bfd1c52fec2b5b82dd7281ba9657c89261f89bc713eb51a531f1"
+        },
+        "gate.log": {
+          "bytes": 3914,
+          "sha256": "17b72c0369ff50d05a49394040d1ca227a6324fbe2cb75cbd23d7852196cc7b8"
+        }
+      },
+      "result": "FAIL"
+    },
+    "original_log_observed": "delivery-mutants-v1 failed reliability-mutants baseline TestNativeJSONReadPath;2passed1failed;make Error1, EXIT2;HEAD_AFTER1876,DIRTYno. Receipt gate/final2, clean drain, tmp removed, archive written, not past deadline. Original log does not itself show redeclaration compiler text; per-OS explicit-file redeclaration cause is owner explanation supported by removed source file signatures, not an independently executed reproduction."
+  },
+  "current_gate": "Owner reports current5abb original full gate started about07:31Z; terminal receipt absent at single established-path check. Local explicit-file build/delivery3of3/race/lint outcomes peer-reported, original targeted logs not supplied/read. No full pass or whole successor approval claimed.",
+  "execution": "Static source/diff/provider read, complete blob/hash verification, original previous receipt/log read and original artifact hashes checked. No candidate Go/test/race/helper/gate/host/live sign-in/install or mutation executed; no gate restarted or cancellation requested.",
+  "tree": "773e8d59d36124312bac223c6fe45dbeda893134"
+}

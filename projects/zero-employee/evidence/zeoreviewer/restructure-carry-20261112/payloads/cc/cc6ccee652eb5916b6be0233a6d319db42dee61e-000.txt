@@ -1,0 +1,43 @@
+{
+  "v": 1,
+  "kind": "finite_operator_source_line_repair_review",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-12T04:23:43Z",
+  "verdict": "ADEQUATE_WITH_NOTES",
+  "packet": "/Volumes/ZeoWorkCS/zeoconnect-ops/for-council/host-perms-read-v3-20261112",
+  "pins": {
+    "script": "38485B d825dee8fdf0aa0d3f9b9e3e8ddb5a471a1249a30a025317472bea6c5b83ba61",
+    "line": "770B 661113af7ae83925c35b2bd4f0b7119beb9f4c11993e79f8021059494de3a920",
+    "remote": "22496B 5c5960aa677b9bcd1ed72e971b7bea513edfc3149941f8428d297f539031cc0f",
+    "final_rig": "8116B b51599696a6558f896a4168cd7a870a8aec9b11e1cc770807287b6de149a8842"
+  },
+  "coverage": "All 15 manifest pins verified. Actual 488-line v2-to-v3 diff and changed source/classifier/test/README contexts read; embedded remote and staged script equality verified. Fixed line pin, single placeholder, ASCII/newline and script status preservation checked. Static read only.",
+  "dispositions": [
+    {
+      "id": "HOSTPERMS-V1-UNKNOWN-COMPLETENESS-01",
+      "status": "SOURCE_ADDRESSED",
+      "basis": "Closed unit enums/property cardinality; only caddy not-found exception; unusable and unresolved NSS/group facts PARTIAL, malformed facts FAIL. Child grammar rejects extra, blank, malformed, duplicate and missing rows including alongside valid rows; per-root completeness judged."
+    },
+    {
+      "id": "HOSTPERMS-V1-NOFOLLOW-SNAPSHOT-01",
+      "status": "SOURCE_ADDRESSED",
+      "basis": "Reopens every root component with no-follow and compares captured device/inode; rechecks all held directories including root on device/inode/mode/uid/gid, plus entry identities and name sets. Deterministic empty-root replacement/root chmod/chown/component swaps cover the reported residual. Drift suppresses inventory and fails classification."
+    },
+    {
+      "id": "HOSTPERMS-V1-EFFECTIVE-GROUPS-01",
+      "status": "SOURCE_ADDRESSED_RETAINED",
+      "basis": "Previously reviewed initgroups and real/effective/saved ID plus supplementary-group verification retained."
+    }
+  ],
+  "findings": [
+
+  ],
+  "notes": [
+    "O_PATH absence now yields unavailable/PARTIAL instead of opening leaf files for reading. Inherited descriptor closing uses proc enumeration with rlimit fallback; rig exercises fallback only. Drift count and completeness checked per root.",
+    "Saved final rig reports 154 PASS, 0 FAIL. Preserved first run reports 3 failures; owner attributes these to group-chown harness and second-root absent expectation, with candidate unchanged. Results read as evidence; no independent execution.",
+    "Snapshot is best-effort final revalidation, not atomic: post-final mutations, ABA restoration and inode reuse can escape detection. ACL presence and effective access are sampled at different moments. Digest does not establish root/inode/ACL identity; later fix needs its own exact preimage and review.",
+    "Real host, Linux O_PATH/proc fd-close/xattr/initgroups/access behavior, actual uid 992 supplementary-group/ACL decisions, native systemctl formats, real concurrent races, FD exhaustion, capabilities and LSM remain unqualified."
+  ],
+  "remaining_conditions": "v1/v2 superseded and not runnable. Exact v3 requires the other reader and Architect Do/operator route before execution. This source/line disposition does not authorize a permission fix, deployment or native host operation.",
+  "limits": "No candidate execution/import/parser/compile/test/rig/SSH/live process/private content/config access or mutation performed."
+}

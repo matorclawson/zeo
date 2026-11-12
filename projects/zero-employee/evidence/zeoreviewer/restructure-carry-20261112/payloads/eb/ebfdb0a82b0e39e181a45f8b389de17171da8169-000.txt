@@ -1,0 +1,34 @@
+{
+  "v": 1,
+  "kind": "host_facts_successor_source_line_review",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "owner_sow": "Ops zeroemployee.org restore facts",
+  "issued_at": "2026-11-12T06:16:25Z",
+  "packet": "/Volumes/ZeoWorkCS/zeoconnect-ops/for-council/zeoorg-host-facts-v5-20261112",
+  "verdict": "CHANGES_REQUIRED_SCOPED_FACTS_SOURCE_LINE",
+  "pins": {
+    "script": "91365B f41d8da4b6b9b5229c1a8ce960f52d9386470c3f0340861b905c297b667912e7",
+    "line": "780B e24a32263f2fbf22e1e2375217e2c40b1c2a71f42840aea203abe83120790eb8",
+    "remote": "61658B 97e998516c844e2add495abf8df1cf176ab661c50e6b9a96363dc51d7bdd95db"
+  },
+  "findings": [
+    {
+      "id": "ZEOORG-V5-UNRESOLVED-SERVICE-FACTS-01",
+      "severity": "MEDIUM",
+      "location": "remote.py svc_facts Group/WorkingDirectory resolution; script.tmpl.sh judge PARTIAL conditions",
+      "problem": "Valid propertysyntax with failed NSSgroup resolution prints svc Group: unset(primarygroupofUser) unresolved without errs/flag. WorkingDirectory=~ lookup failure/refusedpath prints resolved: unresolved without errs/flag. Judge checks unitstatus/scriptunresolved but not these lines. With a valid caddybackend config it bypasses svcworkdirnone; scriptnotapplicable and statusok then permit terminalOK despite uncomputed Group/WorkingDirectory facts. ValidemptyWD/knownprimarygroup mustremain distinct from unresolvedresolution.",
+      "requested_change": "Propagate explicit closed incompletenessflags or named PARTIAL classification for unresolved Group and resolvedWorkingDirectory. Keep facts/usefulvalidunitmetadata and exact empty/unset states, no guessedgroup/home andno globalFAIL. Add fixtures where everyotherfact is valid, backendCaddyconfigparsed, scriptnotapplicable, then grouplookupfailure or tildeunknown/refusedWD mustendPARTIAL; resolvedgroup and validnoneWD positive controls mustremaineligibleOK. Check terminallevel, not merely exit0."
+    }
+  ],
+  "verification": [
+    "All17SHA256SUMS verified, staged91365Bscript byteequal, embeddedremote exact61658B;780Bline/hash/RC/singleplaceholder read. Actual679line remote diff,89line shelltemplate diff andbuildclosedlist delta/affectedfullsource/parser/judge/controlcontext read. Earlierhostboundary/cgroupancestor/hiddenimport closures retained.",
+    "Savedfinal471PASS0FAIL read, twofinalscript runs/threeearlierbackendjudge-expectation defects disclosed. Groupunknown test onlyassertsrc0/printedline, so doesnotestablishproperPARTIAL. No rig/mutants/candidateexecution byreviewer.",
+    "OriginalDo623result14202B/134lines SHA60afee724d0eefcb6507af45859737a386385b6d48c6413c9babadd78f0f1925 readasmetadata: svcstatusmalformed/otherwisefactsprinted/terminalFAIL. Missingemptyproperty systemctlshow cause remains supportedworkinghypothesis, not identifiedrealhostproperty proof.",
+    "Service --all/validemptyproperties/closedpropertydiagnostics and backendread/no-follow boundedCaddyreducer additions assessed. Configpathfromunitargument is explicitlydisclosed; scriptargument firstnonoption heuristic remains disclosed, not authoritativeuniversalargvparser. No actualprivatebackendconfig/keys/content inspected."
+  ],
+  "limits": [
+    "CurrentV5notadequate pendingonefiniteclassifierrepair; v1-v4mustnotrerun, bothsuccessorreaders/newArchitectDo needed. Publish/activationline separateandunwritten, no actualhost/source/lock/service/listener/SSH/execution byreviewer.",
+    "Metadata/names/CSPsource/hash projections not universalsecretredaction;smalllowentropyconfig/script hashes canbe guessed. Secretbodies/header-values/basic_auth/rawargv suppressed per sourcefixtures, noabsoluteprivacyguarantee inferred. Backendimports onlylisted/hashed underfixedroot, snippets unresolved, arbitrarysyntaxpartial; reduction isnot effectivepolicy/atomicactivationpreimage.",
+    "Nativeunitformats/cgroup/NSS/realbackendCaddyfile unqualifiedbeyond suppliedfixturemodels. SymlinkconfigconservativePARTIAL acceptable; noninterpreter scriptnotapplicable valid. No newbroad framework/exclusion or actualprivatecontentcollection demanded."
+  ]
+}

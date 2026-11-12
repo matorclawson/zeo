@@ -1,0 +1,79 @@
+{
+  "at": "2026-11-10T20:36:44Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / Ops11 recurring feed",
+  "decision": "AMEND_ONE_EXISTING_RECORD_AUTHORITY_RESIDUAL_V5",
+  "request": "msg-zeoconnect-ops-ops-tier1-v5-20261110",
+  "supersedes_current": "reviews/2026-11-10-FEED-TIER1-V4-RECORD-ANCESTOR-RESIDUAL.json",
+  "packet": "/Volumes/ZeoWorkCS/zeoconnect-ops/for-council/app-feed-recurring-job-tier1-code-v1-20261110/v5",
+  "pins": [
+    {
+      "file": "mac_common.inc",
+      "bytes": 6775,
+      "sha256": "4d9db21f5450d21865d5ed0d84ce0381ef7d41217400c640b4baf988a53b6e51"
+    },
+    {
+      "file": "app_feed_job_m1_v1.py",
+      "bytes": 16638,
+      "sha256": "a3b859b7bd394dec09e4de12445e0a89263a2c4e54f8fee15988af3999dd9a0e"
+    },
+    {
+      "file": "app_feed_job_m2_v1.py",
+      "bytes": 16400,
+      "sha256": "34b8408000092da41c5d470ae18187a3fa3fed5272a76965914d0f0a1198e7ac"
+    },
+    {
+      "file": "app_feed_job_m2_undo_v1.py",
+      "bytes": 13398,
+      "sha256": "2250474ff397e216687f15fe304640cae0f76d9aefcb1ff26e6c36466f2c2a86"
+    },
+    {
+      "file": "app_feed_job_m1_undo_v1.py",
+      "bytes": 11795,
+      "sha256": "2928ea47b11517009b76d4233e0c903e81a79c2189689e7f6cf10901d3bae074"
+    },
+    {
+      "file": "feed_job_v1.py",
+      "bytes": 48169,
+      "sha256": "3e7b666109a752a1408f1b8a7545eca434bcc41b234f9a71f896aad1293e1907"
+    },
+    {
+      "file": "mutants-full-run-v5.txt",
+      "bytes": 5980,
+      "sha256": "b3142bec599d71f99b25fc66da7318c5fb319565f364cfbf13484777a6de8b9c"
+    }
+  ],
+  "findings": [
+    {
+      "id": "FEED-MAC-RECORD-AUTHORITY-01",
+      "severity": "MEDIUM",
+      "status": "RESIDUAL_SAME_FINDING",
+      "locations": [
+        "app_feed_job_m2_v1.py:200-215",
+        "app_feed_job_m1_undo_v1.py:184-207",
+        "app_feed_job_m2_undo_v1.py:177,226-230"
+      ],
+      "problem": "The previously requested ancestor custody remains absent. real_dir_ok is defined in the common block but M2 calls it only for home/Library/LaunchAgents, after reading M1. M1-undo and M2-undo never call it. Fixed lexical item paths and nofollow record leaves still follow symlinked parent directories. A matching record and matching item bytes under a redirected job root or .ssh parent can authorize execution or removal outside the intended installation tree. M2-undo also reads/removes through unchecked job-root and LaunchAgents ancestors.",
+      "required": "Before record reads, file use and removal, validate the fixed home-to-job-root, .ssh and LaunchAgents ancestor chains as real owned protected directories. Refuse and preserve evidence on links or drift. Apply the same custody rule to the new M2 record/plist undo path.",
+      "controls": "Disposable redirected job-root, .ssh and LaunchAgents sentinel cases against M2 and both undos must refuse without outside changes. Current M2 LaunchAgents-only control does not cover the residual."
+    }
+  ],
+  "source_receiving": [
+    "Complete common block and M2/M2-undo/M1-undo templates read; complete job and M1 deltas against reviewed V4 read. Selected changed fixtures inspected statically. Not a fresh whole-program or whole-rig qualification.",
+    "M1 now stages the plist inside the job root. M2 requires successful exact two-profile dry results, writes durable intent then exclusively places the plist and bootstraps. Prior FEED-M2-DRY-EXIT-01 source closure retained.",
+    "M2 undo observes affirmative agent/process outcomes and checks feed-key SSH processes; job SIGTERM/SIGALRM handlers kill the live SSH group. These source changes are present; real command behavior remains unproven.",
+    "Host-record divergence now has the distinct reset stop word and exact source assertion. H1/R1 remain separately CHANGES_REQUIRED, not qualified by this packet.",
+    "Marker known_hosts lines refused and staged zeo-sitting scripts refuse unexpected ZC_TEST. N4/N5/N6, production SSH test hook and M-N5 hygiene remain declared unchanged."
+  ],
+  "verification": {
+    "manifest": "All 27 SHA256SUMS entries match independently.",
+    "mutant_inputs": "All 14 input hashes in the saved full-run header match current packet files.",
+    "generated_stages": "All three Mac stages equal their templates with independently substituted current common block and job/config pins; candidate builders not run.",
+    "saved_mutants": "Counted 70 result rows: 69 with test failures and one FAIL=0 gate charset survivor. Saved report has run end marker; this establishes current report binding, not independent mutant execution or necessity of the survivor.",
+    "owner_fixtures": "Host 108/0, job 121/0, M1 38/0, M2 75/0 are owner reports."
+  },
+  "limits": [
+    "No candidate code, helpers, imports, AST/syntax checks, tests, rigs, mutants, builders, launchctl, pgrep, key generation, SSH or host/install/undo/deletion actions executed.",
+    "Real sshd/sudo/launchd/pgrep/host behavior not tested; no native install, scheduling or consumer approval.",
+    "One original finding remains; repair in the existing case with regenerated stages and current bound evidence, no new round or operator action."
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "at": "2026-11-11T21:25:58Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / zeoconnect-seat-SOW-19",
+  "message": "msg-architect-architect-zeoreviewer-zc341-read-20261111",
+  "repo": "rodriveracom/zeoconnect",
+  "pr": 341,
+  "head": "ffa1659c96b0d8f7c49d845275aaf2d002b5d8fa",
+  "tree": "aaece51eadefee8181c8fb7b64e040b2b9f5eeb4",
+  "base": "532b97c5cd2a5d8a3085aef5fe18522f6b546af3",
+  "decision": "ADEQUATE_WHOLE_CHANGED_SOURCE_WITH_LOW_NOTES_PENDING_FULL_GATE_ORIGINAL",
+  "merge_verdict": "HELD: original exact-head full-gate log/archive not yet locally received; owner asked for path, no rerun requested.",
+  "current_head_seen": "70a21d33453b93b372d63726d8b53af0597c1fd8",
+  "current_delta": "One commit, only receipt paragraph corrected; no runtime/migration/test difference from requested ffa head. Static delta reviewed; current-head whole final approval not inferred.",
+  "findings": [
+    {
+      "id": "IDENTITY341-REFRESH-REFUSAL-WORDING-01",
+      "severity": "low",
+      "path": "contract/browser-delegation-v1.md",
+      "line": 50,
+      "text": "New rev3 text says any refresh failure is401 invalid_grant, but refresh calls _require_registration which raises ApplicationRefused for missing/disabled/revoked/expired registrations; exchange_router deliberately returns403 application_refused. The generic response section already preserves403. Clarify the new blanket wording and App D-3 terminal handling, or explicitly change/test the response policy. Existing403 is fail-closed; no authority escalation or new runtime regression alleged."
+    },
+    {
+      "id": "IDENTITY341-PG-RECEIPT-CLAIM-01",
+      "severity": "low",
+      "path": "supabase/receipts/20261111230000_delegation_identity_refresh.sql.md",
+      "line": 14,
+      "text": "At ffa this paragraph incorrectly says identity PostgreSQL tests were excluded. Original archived venue result includes the file; current70a21d33 changes only this paragraph and correctly says8 tests ran. SOURCE_ADDRESSED by current receipt-only successor; no new gate needed merely for this factual correction."
+    }
+  ],
+  "source_conclusions": [
+    "Complete15changed-file delta/postimages inspected and Git-blob verified; inherited store, SQL-store, token, original delegation SQL, runner-fence SQL and venue test enumeration read as static context.",
+    "Grant cap now Limits.identity_session_seconds default43200, code bound token cap..86400; confirm uses min(now+grantcap,session_expiry,registration_expiry). _issue again caps effective expiry by all three and identity token lifetime by min(delegation_seconds,identity_grant_seconds=600,effective-now). No grant extension during refresh.",
+    "Identity exchange now creates a normal refresh family; refresh finds full superseded history, immediately revokes grant on reuse, checks application, live grant/session, active membership and current registration kind/subset before rotation. In-memory rotate lock and PostgreSQL SELECT FOR UPDATE/CAS preserve reuse rejection; SQL reuse revokes family+grant in one transaction. Already-issued identity token remains offline valid only to exp; no immediate-revocation claim.",
+    "Identity principal/classes remain empty, normal action verifier rejects empty-class token, identity verifier rejects action classes; Broker check explicitly returns false under identity grant for every action class. Identity/action registration conversion stops refresh through _kind_agrees.",
+    "New migration alone changes the identity upper bound900->86400, replaces the CHECK with a weaker bound, drops no-family trigger/function, replaces same-signature grant function. Existing rows satisfy weaker CHECK. No credential/data rewrite or existing applied migration edit. Running rev2 still makes short grants/no family and remains compatible; migrate first then release, old DB rejects new long grant/family fail-closed.",
+    "Replaced SQL function retains public.web_writable_session_digest(): helper excludes read_only and zeoconnect-runner; null/mismatching binding refuses before insert. Session identity/expiry and own-organization membership checks retained, expiry clamped to live session. create-or-replace same signature retains owner/execution grants/SECURITY DEFINER/empty search path, with PostgreSQL tests checking these.",
+    "Tests read: working-day renewal, grant/session/registration expiry caps, token600 cap, superseded reuse then newer credential refusal, session end/membership loss, changed registration kind, all-class denial, configurable consent text; golden exchange fixtures add refresh/reuse cases. No reviewer execution or signature validation performed.",
+    "Nonblocking stale rev2 source comments remain: Exchanged.refresh_credential still says None for identity, identity test module intro and PG section heading still describe no-family900 behavior. Runtime/test expectations now reflect rev3; maintain as prose cleanup alongside refusal wording."
+  ],
+  "postgres_gap": {
+    "blocks": false,
+    "reason": "The alleged missing test run is contradicted by original venue evidence. No missing-PostgreSQL-test blocker remains; this is not a waiver.",
+    "qualified_head": "5a2cc451b9245157130efca10121abd711555c34",
+    "migration_sha256": "a8be6b8668ac54550df0a7fa762afd895f960e20f682efc2734f858467004a9e",
+    "identity_test_source": "Exact test file at5a2cc451 byte-equal ffa;8 test functions. Venue scripts enumerate file and tests/test_venue_qualify pins8.",
+    "venue_result": {
+      "bytes": 26917,
+      "sha256": "1e0dda912722b8f356ba382653ba84e2060a0c21c633e1a1ccc917040d1d54b7",
+      "tests": 938,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "exit_code": 0
+    },
+    "qualification": {
+      "bytes": 565,
+      "sha256": "84f588cd1a696c44e43a5bdd810ecebf01ac45822889d0a4e4652b394db0afd0",
+      "passed": true,
+      "source_unchanged": true
+    },
+    "verification": "Both q JSON files match archived qualification-result.tar.gz from original return.tar.gz byte-for-byte.93 migrations applied; current migration exact hash marked applied; production-target PG17.11/vault0.3.1/pgcrypto1.3 match. postgres.log includes actual new86400 bound refusals. Earlier937/938 failure is historical failed draft, not current pass."
+  },
+  "full_gate": {
+    "owner_report": "Exactffa/treeaaece51e clean,7569passed/939skipped/92.86coverage/exit0; launcher SHAe2d4e3846e05eb1617777409df6693bf5a5cd16a693eb807c54d543bfc652d13/archive442ad62c9f69de6e11de735e4d25604cd6bba2e0584763a03164eacade85cbf2",
+    "status": "Original path requested from zeoconnect via stable zrv-zc341-ffa-original-gate-path-20261111; not independently received, so final whole merge verdict held."
+  },
+  "source_pins": [
+    {
+      "path": "contract/fixtures/delegation-identity-1/exchange.json",
+      "bytes": 5267,
+      "sha256": "f20057d52649ad4d73e644a3a4fe3c53abc79ab3f0e886af8f0ed4944381580a"
+    },
+    {
+      "path": "contract/fixtures/delegation-identity-1/delegation.json",
+      "bytes": 7343,
+      "sha256": "0cff3fdbaaa1749a31edfabde5a2a7994080afa956bd7db7f22894032f2e5b50"
+    },
+    {
+      "path": "contract/browser-delegation-v1.md",
+      "bytes": 21978,
+      "sha256": "c89613f83c64079d2229c41b9f8cb9975eff92148e5e0b1487645df67be2f2b4"
+    },
+    {
+      "path": "changelog.d/341-identity-refresh-20261111.md",
+      "bytes": 674,
+      "sha256": "06edd0b25cce7073097ebd31f0efa94b9d122f224c63f8a6549478dbedc793bf"
+    },
+    {
+      "path": "app/delegation/service.py",
+      "bytes": 20703,
+      "sha256": "a692bf6ecf091f2b2a359b73a22bdecb7e4d2fbb277ed29dc0e3cf6b4584d0c7"
+    },
+    {
+      "path": "app/delegation/web.py",
+      "bytes": 18323,
+      "sha256": "12b958f35e697e7c34e3a0f5094b0f034d06804918a612d32b42ed44b5f00c35"
+    },
+    {
+      "path": "app/delegation/models.py",
+      "bytes": 6036,
+      "sha256": "88c0b538f9d633ffe026f2239aabd1e9fda7d4db8c2a6f1ca2a3c4b62e5cfc32"
+    },
+    {
+      "path": "app/delegation/registration_web.py",
+      "bytes": 11059,
+      "sha256": "c60ff41c975285dd17e8a748d6b2ed95b727ebfce12d436a8855021722cc39fc"
+    },
+    {
+      "path": "app/delegation/__init__.py",
+      "bytes": 1605,
+      "sha256": "cfc2248e3a667654b29d236f6a17cfdd8f5567cace1f1ba334e989c24e968865"
+    },
+    {
+      "path": "tests/test_delegation_identity_postgres.py",
+      "bytes": 18447,
+      "sha256": "30e00076ba611500a1266ce562cb43216b58be44904f653dff02068e89a53460"
+    },
+    {
+      "path": "tests/test_delegation_identity_golden.py",
+      "bytes": 11713,
+      "sha256": "e2a9d8208fbb12ac15620531aaa075e6c73550926551e039f072b41dd40aff77"
+    },
+    {
+      "path": "tests/test_delegation_registration_web.py",
+      "bytes": 34599,
+      "sha256": "46e5ba1e880293c241ea34bf985e72ed81c9285b55cf20b0a032785ddb5be8a1"
+    },
+    {
+      "path": "tests/test_delegation_identity.py",
+      "bytes": 34146,
+      "sha256": "7162aacaaecfaf31d2a864539486cf1509017f57b86ff3bcf598fca3db765c14"
+    },
+    {
+      "path": "supabase/receipts/20261111230000_delegation_identity_refresh.sql.md",
+      "bytes": 2227,
+      "sha256": "af60513ffb4b73f21efa1abaa6b569544d917559a0e1c059a046433b613ca6f1"
+    },
+    {
+      "path": "supabase/migrations/20261111230000_delegation_identity_refresh.sql",
+      "bytes": 5882,
+      "sha256": "a8be6b8668ac54550df0a7fa762afd895f960e20f682efc2734f858467004a9e"
+    }
+  ],
+  "evidence_dir": "/Volumes/ZeoWorkCS/zeo-evidence/zeoreviewer/CONNECT341-FFA-20261111",
+  "limits": [
+    "Static source/log/receipt review only; no candidate execution/tests/import/SQL apply/SSH/live-state access.",
+    "No migration approval, installation, operator Do, TS/App adoption,12-hour observed login or production logout fix inferred. App Python/TS must adopt rev3 rotating credential custody and serialize refresh before longer login is qualified."
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "v": 1,
+  "kind": "finite_deletion_process_churn_source_review",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "owner_sow": "zeoapp-SOW-34 rev15",
+  "issued_at": "2026-11-12T06:16:25Z",
+  "packet": "/Volumes/ZeoWorkCS/zeo-evidence/zeoapp/cleanup-groupB-20261112/delete-v7",
+  "verdict": "CHANGES_REQUIRED_SCOPED_SOURCE_LINE",
+  "pins": {
+    "script": "16810B b987b664f801f71847678140bdafcf07edfa7e3b0f31d2ea0aafc317ae657489",
+    "line": "408B 00b6fd246100f34f3ceb1e11908cab00c5bdd4d4b0d3b12384ef402a3ddfb093"
+  },
+  "findings": [
+    {
+      "id": "GROUPB-DELETE-CENSUS-SELF-CHURN-01",
+      "severity": "MEDIUM",
+      "location": "delete_recovery.py ps_ids/process_clear recensus loop; synthetic-controls.py fixture_ids",
+      "problem": "Every ps_ids invocation spawns ps -axo ownedby501; ps includes its own live PID in its output and subprocess.run waits/reaps it before returning. That PID cannot be in prior lsof covered set. Each current_live read therefore adds a fresh already-exited observer PID to pending; targeted lsof/gone check handles it but next round creates another. pending cannot become empty on an otherwise quiet host, so16round bound refuses. Synthetic native controls intersect original_ids with explicitfixturechildren, filtering out exactly these observer PIDs and masking production behavior.",
+      "requested_change": "Track/exclude only the exact already-reaped census subprocess PID (e.g. explicitPopen/communicate/wait withownedPID), not namebasedallps or blanketnewPID skipping. Preserve full new/old501cwd/open/mapped inspection, unavailablepassonlyifgone andliveunknown refusal. Add faithful transcript/own-root harmless control with a fresh observerpsPID on EVERY census; require convergence plus actualoutsidechild/insidecwd/liveuninspectable controls. No productiondelete required."
+    }
+  ],
+  "primary_source": "https://raw.githubusercontent.com/apple-oss-distributions/adv_cmds/main/ps/ps.c",
+  "source_basis": "Appleprimaryps source allprocess selection -a/-x and process-print loop have no ownPID exclusion; no getpid self-filter. Staticinferencenot a readernativeprocessrun.",
+  "verification": "All8packetpins verified; actualV6-V7diff/wholechangedfunction/README/testsource/nativefixturefilter/saved32PASS read. InitialspecificselfFD/PARTIAL/archive/root/manifest unchanged. SignedsystemUID acceptance andtargetednewPID inspection are sensible but do not fix observerchurn. No parser/test/CLI/process/helper/deletion execution.",
+  "remaining": "V7 source/line NOTadequate; previousV6verdictnottransferred, acceptedbest-effortrisk/selfFD/PARTIALsourceclosures unchanged. RuntimeboundR1 remainsWITHDRAWN/HELD underprimary; no RuntimeR2rebaseapproval until adequateAppsuccessor thenbothRuntimeexactreaders/newDo."
+}

@@ -1,0 +1,68 @@
+{
+  "at": "2026-11-12T00:26:47Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / daily-content-SOW-01 existing release repair",
+  "message": "msg-rasa-rasa204-mcp-release-review-20261112",
+  "repo": "RasaHQ/rasa-community-resources",
+  "pr": 204,
+  "head": "3f949a5e10e645bdf1e831ca2abb4ccefb3f60e2",
+  "tree": "e34ed7f25ed075f788f9e23fa6ce4abbdb40b755",
+  "base": "c6188e811246d1422c22e6ed64eb3fe65391ad33",
+  "decision": "ADEQUATE_SCOPED_TWO_FILE_RELEASE_REPAIR_SOURCE",
+  "findings": [
+
+  ],
+  "authority": "Owning request cites Architect P0 msg-architect-architect-rasa-199-startup-failure-20261112 and ans_3b87d23bb7d4c471 for a small release repair. No expanded migration or runtime commission inferred.",
+  "verification": "Primary PR head/base independently received; exact two-file compare, both before/after postimages decoded and Git-blob verified. No workflow, application, provider or other project changes.",
+  "verified_postimages": [
+    {
+      "path": "examples/mantle-factory-agent/project/uv.lock",
+      "bytes": 357595,
+      "sha256": "bbfa77e50fced5896757ed4862ceb33b5b407028915722da5c6f9b6cae816a27",
+      "git_blob": "0d87ce3cc39511eeb473c089216a11fae88df408"
+    },
+    {
+      "path": "examples/mantle-factory-agent/project/pyproject.toml",
+      "bytes": 224,
+      "sha256": "df9fc9a82a601e62c6bf817ce14c9d53dc393aeea710a3392a6cdc5a28229c34",
+      "git_blob": "6e39dac99daace849837d01c1d02b25d7ff4e071"
+    }
+  ],
+  "review": [
+    "Direct MCP requirement widens from ==1.28.1 to >=1.28.1,<2. Current rasa-pro==3.21.0.dev5, zeocore==0.35.6 and Python>=3.12,<3.13 remain fixed. Current lock metadata matches direct constraint.",
+    "Own inert text comparison finds all229 package names/versions identical before/after; current lock retains MCP1.28.1 and SDK3.21.0.dev5. Only four transitive dependency edges gain sys_platform != emscripten markers (httpcore2:h11/truststore, uvicorn:click/h11), plus the root metadata constraint. No artifact URL/hash or other dependency changes.",
+    "Widened range permits SDK3.22 required MCP>=1.30,<1.31 without pre-upgrading the current catalog lock. Runtime compatibility of future SDK/MCP is separate from satisfiable dependency resolution."
+  ],
+  "originals": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeoreviewer/RASA204-3F94-20261112/originals/rasa-release-mcp-322-lock.log",
+      "bytes": 1914,
+      "sha256": "37575c6c940ddb980853c562305812f8f56ead27350bfbeaaa6f3b3990970d82"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeoreviewer/RASA204-3F94-20261112/originals/rasa-release-mcp-validate.log",
+      "bytes": 8946,
+      "sha256": "12d68b924df04fa722b88747056a068cca2443aa73ce484901e7b55ff235636e"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeoreviewer/RASA204-3F94-20261112/originals/rasa-release-mcp-lock.log",
+      "bytes": 53,
+      "sha256": "de5eaa39a499dc828cda3cbb60e2e5bfb65585fb2c06cff7e527433711454562"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeoreviewer/RASA204-3F94-20261112/originals/rasa-release-mcp-322-red.log",
+      "bytes": 657,
+      "sha256": "dc8685e72bd27feb7692eb0172f5babf46c194395e4dee17bbecd7c41002d8d8"
+    }
+  ],
+  "evidence_read": [
+    "Original657Bdc8685e7 red reports SDK3.22.0.dev3 dependency MCP>=1.30.0,<1.31.0 conflicts with direct==1.28.1. Original1914B37575c6c repaired migration resolution completes228 packages including MCP1.30.0 and SDK3.22.0.dev3. This experimental migration graph includes other package updates and is not the committed current lock.",
+    "Original53Bde5eaa39 current lock resolution completes229 packages; original8946B12d68b92 make validate ends PASS with209 tooling/one skip, all20 lint checks and current catalog pin/lock consistency. Logs are local originals supplied by owner, copied byte-for-byte into reviewer evidence; immutable records publication is still an owning followup, not claimed already verified."
+  ],
+  "retained": [
+    "No package install, native SDK execution, provider/licensed conversation, actual scheduled migration success or merge approval inferred. Resolver originals are not package-install/runtime tests.",
+    "PR199 internal GitHub errors/Do604 remain a separate case; no source workaround requested or accepted here."
+  ],
+  "limits": [
+    "Static primary source/diff, own inert text/hash comparisons and existing original-log reads only. No candidate import/parser/test/resolver/uv/install/provider/CLI/container/host operation executed by reviewer."
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 296,
+  "head": "af45d3d384d272667eb04ea5b28fac91c6ec8633",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "app/connectors/github_read.py",
+      "line": 215,
+      "text": "Daily budget refusal and spend take separate locks. Two concurrent calls with one remaining slot can both check zero, both spend and both fetch; custody dispatch does not serialize the callback. Atomically check hold/count and reserve one request, with a concurrent last-slot/provider-count regression."
+    },
+    {
+      "severity": "low",
+      "path": "app/connectors/github_read.py",
+      "line": 85,
+      "text": "The control-free regex uses a dollar anchor with match, so final LF passes for search text and token. Use fullmatch/absolute-end validation and meaningful trailing-LF refusal plus valid-input controls."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-01T04:55:51Z"
+}

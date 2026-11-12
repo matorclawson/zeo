@@ -1,0 +1,36 @@
+{
+  "v": 1,
+  "kind": "operator_source_line_review",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-12T02:36:15Z",
+  "verdict": "CHANGES_REQUIRED",
+  "source": {
+    "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/DO-NONSEAT-WATCHERS-20261112/stop-nonseat-watchers-v1.sh",
+    "bytes": 2286,
+    "sha256": "500e0af26c21c001c487814bf6a2b479f57b3de6c1f9fb099e2439d16c610b21"
+  },
+  "line": {
+    "bytes": 317,
+    "sha256": "28a856dd2c889c9f94c1df609b0a064eedebcd5189a19bab502b3871e41b466c"
+  },
+  "findings": [
+    {
+      "severity": "medium",
+      "id": "NONSEAT-WATCHER-SIGNAL-IDENTITY-01",
+      "line": 21,
+      "text": "Child enumeration and command observation at21-24 are separated from TERM at28; signal uses the saved numeric PID without revalidating birth/parent/exact command. A watcher can exit after observation and the PID can be reused, so the line cannot support its nothing-else target claim. Require an exact approved executable/script path and wake argv, captured process birth and parent, then checked fresh matching tuple immediately before TERM; refuse changed/unknown identity. Bind the selected pane identity as well. Define the remaining name-based macOS signal race explicitly for the operator rather than claiming an atomic process handle. Owner controls should replace/disappear/reparent the candidate between discovery and dispatch and assert zero signal to a mismatched process."
+    },
+    {
+      "severity": "medium",
+      "id": "NONSEAT-WATCHER-RESULT-STATUS-01",
+      "line": 18,
+      "text": "tmux errors all become ABSENT; pgrep/ps errors are suppressed and can become NONE. After TERM any failed ps becomes STOPPED, even a query error. one() always returns success for refusals/unknowns and final say exits0; outer line PIN-MISMATCH also exits0. Preserve expected no-match/not-found separately from failed queries; unknown/query failures must not count as stopped. Propagate a nonzero aggregate exit for pin mismatch, refusal or unresolved result, preserve the script RC, and label successful no-op vs verified stopped distinctly. Require owner fake-query/error/pin/TERM controls with status and signal-count assertions."
+    }
+  ],
+  "notes": [
+    "Exact named tmux server/session scope and direct-child matcher reduce scope, but selecting only first pane must not silently imply whole-session coverage; report selected pane or refuse ambiguity.",
+    "A subsequent Stop may launch another watcher; the owner explicitly discloses this transient relief limitation. Client488faca is not reviewed or qualified by this operator-line review.",
+    "Owner echo-kill observation is reported only; no original test artifact supplied here. No live process query, candidate execution, signal, session close, configuration edit or client installation performed."
+  ],
+  "record_scope": "Authored source and operator line only; both reader dispositions and Architect operator filing remain required."
+}

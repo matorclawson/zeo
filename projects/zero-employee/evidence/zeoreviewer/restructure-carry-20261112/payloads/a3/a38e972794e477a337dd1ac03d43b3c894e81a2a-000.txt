@@ -1,0 +1,37 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeomessenger",
+  "repo_id": 1411750493,
+  "pr": 168,
+  "head": "40ce0daa465c833be680f3d54ae3f92687f0ca33",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "cmd/zmsgd/opmessages.go",
+      "line": 103,
+      "text": "OPMESSAGES-SENDER-COUNT-01 (static): TotalPending copies pending.total_pending for the entire operator mailbox before filtering projectionFrom. With one Architect request plus one other-sender request, messages shows one but total_pending reports two, leaking/counting another sender despite the scoped contract. Derive all exposed totals from the same sender-filtered population, and test that adding another sender changes no count or withheld field."
+    },
+    {
+      "severity": "medium",
+      "path": "cmd/zmsgd/opmessages.go",
+      "line": 83,
+      "text": "OPMESSAGES-PREFILTER-CAP-01 (static): pending --limit200 caps p1 across all senders before this code filters Architect and sorts. With 200 newer p1 from other senders, an unanswered Architect p1 is silently absent on every call, not shown or counted as withheld; even 201-256 Architect p1 cannot meet the documented newest256 contract. Select/filter the complete intended sender population before its projection cap using a supported bounded source/pagination contract; report accurate overflow. Add >200 and cross-sender saturation tests."
+    },
+    {
+      "severity": "medium",
+      "path": "cmd/zmsgd/opmessages.go",
+      "line": 143,
+      "text": "OPMESSAGES-WALL-BUDGET-01 (static): The 10s timer starts only after pending returns, and each show uses cmdTimeout60s with the original ctx; checking elapsed before launch cannot interrupt a slow show. A slow pending plus one show can hold the read slot for roughly120s. Apply one shared deadline from operation entry to pending and every show, preserve explicit timeout/withheld semantics, and add a blocking child/context test rather than only advancing projNow."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-10T16:20:27Z"
+}

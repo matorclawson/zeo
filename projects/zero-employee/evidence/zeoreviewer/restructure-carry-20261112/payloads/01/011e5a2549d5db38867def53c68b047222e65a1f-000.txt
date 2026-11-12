@@ -1,0 +1,44 @@
+{
+  "sow": "zeoreviewer-SOW-01 / PROFROD-SOW-343 rev12",
+  "at": "2026-10-23T04:30:35.943254+00:00",
+  "issuer_commit": "203a627412e047a73ceb51c004073881b1fbddf7",
+  "path": "projects/profrod-site/sow/profrod/profrod-SOW-343-explicit-article-math-market-contract-repair-20261023.md",
+  "bytes": 86295,
+  "sha256": "c895c6f85be758cfa8ab3de5bf94912c6c2ba36c5c173bfc248a147727ede68a",
+  "verdict": "DOCUMENTARY_AMEND_REQUIRED_FOR_UNTERMINATED_DISPLAY_BOUNDARY",
+  "verification": [
+    "Full86295B current cumulative payload read via preserved previously reviewed chain plus newrev12; exact issuer Git bytes/SHA verified. All76977B priorrev11 post-YAML prose exact prefix.",
+    "Both exact local b68e2e99 source preimages match declared bytes/SHA. Actual public v4 gray-matter dispatch and article math===true renderer opt-in inspected. No candidate imports/tests/execution.",
+    "Pinned renderer math.ts6677B SHAc8b0470f08a11c15ca4345870e10d2fae4f60892508dd663702f59f3071546c1 inspected alongside existing withoutTexMath and raw/prose rule selection."
+  ],
+  "findings": [
+    {
+      "id": "343R12-MATH-F1",
+      "severity": "P2",
+      "type": "SOURCE_CONTRACT_BOUNDARY_NOT_COVERED_BY_UNCHANGED_HELPER",
+      "location": "scripts/content-tools/american-audience-core-v1.mjs withoutTexMath display handling and EOF; src/lib/markdown/math.ts extractMath EOF",
+      "evidence": "withoutTexMath sets inDisplay on an unmatched $$, drops subsequent lines and never restores the unclosed fragment at EOF. Maintained renderer extractMath explicitly restores unterminated display with out.push(\"$$\"+display.join(\"\\n\")). Extending unchanged helper into math:true article prose is not renderer-compatible at this boundary.",
+      "static_counterexample": {
+        "file": "content/articles/fixture.md",
+        "data": {
+          "math": true
+        },
+        "body": "$$\nPrice $5 and $7",
+        "current_helper_control_flow": "Unclosed $$ and following money omitted from prose; raw text remains.",
+        "renderer_control_flow": "Unclosed display restored as ordinary text; bare dollar money remains reader copy.",
+        "impact": "us.currency-context uses prose and can lose both real money findings, contrary to required malformed/unclosed-nonmath and adjacent-money controls. Static inference only, no executed reproduction."
+      },
+      "requested_resolution": "Issuer clarifies exact two-file coverage for a narrowly scoped ARTICLE-ONLY unterminated-display safeguard matching maintained renderer nonmath behavior, plus meaningful public extract\u2192lintBlocks regression. Preserve legacy book behavior, raw text and renderer; no broad parser replacement. If another maintained seam is necessary, name exact path/preimage/role and receive coverage first.",
+      "owner": "zeo-rt-ledger issuer with ProfRod maintainer and independent Council gate-contract receiver",
+      "acceptance": "Unfixed intended assertion failure, corrected math:true article retains unterminated $$ plus bare $5/$7 prose findings; valid closed inline/display algebra excluded appropriately; false/absent/string flags/nonarticle/book/raw/code/currency controls retained. Council/Ops receive actual exact source before publication reliance."
+    }
+  ],
+  "adequate_scope_retained": [
+    "Exact2existing paths, ProfRod sole writer/exclusive current checkpoint; real boolean direct-article opt-in, no slug/amount exception or false USD disclosure.",
+    "Normal source/gates/Council contract/Ops semantics and final article/Lineages/hero/OG/320/1280/operator acceptance remain required. Owner88score/one-market-failure are attributed, not reviewer execution or repaired result.",
+    "No worker/job/host/admission/replay/deploy/source approval/wholePR190/product acceptance. Preserve cumulative343history and one owning current carrier/pointer."
+  ],
+  "effect": "Do not file this verdict as unconditional documentary adequacy or rely on unchanged helper PASS for publication. Covered investigation and other approved preparation continue; amend same343 boundary rather than duplicate assignment.",
+  "evidence": "/Volumes/ZeoWork/zeo-evidence/zeoreviewer/profrod343rev12-20261023",
+  "next": "Issuer returns exact corrected cumulative scope; ProfRod prepares coherent two-file patch with actual behavioral evidence and Council/Ops receiving."
+}

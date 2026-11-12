@@ -1,0 +1,194 @@
+{
+  "at": "2026-11-11T20:27:27Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / retained daily-content-SOW-01 release/CI case",
+  "request": "msg-rasa-rasa-release-repair-pr198-ab09-review-20261111",
+  "repo": "RasaHQ/rasa-community-resources",
+  "pr": 198,
+  "head": "ab09e84b3182a0a7d0f05913de86a616c606809d",
+  "decision": "CHANGES_REQUIRED_SCOPED_IMPLEMENTATION",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "scripts/compatibility.py",
+      "line": 138,
+      "text": "RELEASE198-STARTER-PACK-AFFECTED-01: On a push changing only starter-pack/.claude/skills/mantle-new-project/SKILL.md or starter-pack/scripts/lint_mantle.py, changed_slugs returns an empty selection: starter-pack/ is absent from SHARED and from catalog resource/local-uv roots. The casebook pyproject has no local dependency on it. full becomes false, selected is empty, and this new guard skips check_starter_pack.py. That check directly extracts actual documented YAML from the skill and runs the starter-pack lint negative control using Rasa; these inputs can change without its existing SDK validation running. The old main compatibility path always ran this check. Model these non-uv inputs explicitly (e.g. select the casebook/starter check on starter-pack changes, or conservative full fallback). Add an actual-path selector plus compatibility command regression proving both starter skill/template and starter lint changes invoke the scaffold SDK/negative-control check, while an unrelated root README still avoids installations. Static code trace, no reviewer execution."
+    }
+  ],
+  "primary": {
+    "state": "open",
+    "head": "ab09e84b3182a0a7d0f05913de86a616c606809d",
+    "current_base": "206f2f9878512fac5a1331e3d60e91ff3057b419",
+    "implementation_parent": [
+      "4cc09c801fe639f26a76efe009e1e8e3001735e3"
+    ]
+  },
+  "source_pins": [
+    {
+      "path": ".github/workflows/codespaces-build.yml",
+      "git_blob": "8f0e2c83d2b15e5904e154ba938952faea7131ee",
+      "blob_verified": true,
+      "bytes": 2538,
+      "sha256": "90a55c70e6f4bcb34c6494aa4b94d9e95de14284379598c61c3e0f3a58988713"
+    },
+    {
+      "path": ".github/workflows/rasa-compatibility.yml",
+      "git_blob": "78496729fa848d5208ad55e6cf05adcbf5ba863a",
+      "blob_verified": true,
+      "bytes": 1053,
+      "sha256": "8b7b8de2451c710358e4915abcca65db8170e495a376d53c854e810f06095ef9"
+    },
+    {
+      "path": ".github/workflows/validate.yml",
+      "git_blob": "162d47c525fefa8ba4a05f7a565fed582e7a765f",
+      "blob_verified": true,
+      "bytes": 8503,
+      "sha256": "c7999e7dfdfaab356ca324353fff1cf6c543e43142ee83a9b55c5238f661c25d"
+    },
+    {
+      "path": "Makefile",
+      "git_blob": "6afe4fb91e12333798d0c48ff47db6dabcc547d4",
+      "blob_verified": true,
+      "bytes": 18118,
+      "sha256": "559e05c7b067564e4c1681fdce9413281d12277e27a8c31dbf6aae6e5af1d548"
+    },
+    {
+      "path": "scripts/codespaces_scope.py",
+      "git_blob": "652b93b617fa6260d10dba34761d640152778470",
+      "blob_verified": true,
+      "bytes": 4232,
+      "sha256": "026d552f173b855799cdb17191424b36c445f6849a9e21da7271b3ab9c50394d"
+    },
+    {
+      "path": "scripts/compatibility.py",
+      "git_blob": "9ec67fe81fb150da51444257a2d71494075abbdc",
+      "blob_verified": true,
+      "bytes": 9144,
+      "sha256": "f085ef6f433d3d49bfb9c4f82b31decca544e587bfb82947af7ebf091f2ecfd6"
+    },
+    {
+      "path": "scripts/lint_repo.py",
+      "git_blob": "a666a853e61ce1b387b60f434867444330eaec61",
+      "blob_verified": true,
+      "bytes": 63788,
+      "sha256": "4e5fc822b180fb764b6b3ff3c8b40303620454afd0cfcf59751940b16417e517"
+    },
+    {
+      "path": "scripts/migrate_rasa_pro.py",
+      "git_blob": "92bc82be52bb4854219a97e982874fdfad1a07b4",
+      "blob_verified": true,
+      "bytes": 24494,
+      "sha256": "f66f91ddef13a56c56c603d4b67c8c983e879afa82ee2b27b5f6a39ad1a8a196"
+    },
+    {
+      "path": "scripts/rasa_projects.py",
+      "git_blob": "a39d8f563aca78032efe3f724d34823897e12142",
+      "blob_verified": true,
+      "bytes": 29040,
+      "sha256": "6d01ef7c5824dd51c76b556fe60ee5fad1cb71e564b7f3dcc861b55937a29629"
+    },
+    {
+      "path": "scripts/releases/admission.py",
+      "git_blob": "02dd72ed55431c3a56926625049912d8b8201768",
+      "blob_verified": true,
+      "bytes": 1785,
+      "sha256": "e0dffe0a0ef0dcf7e59ac917032ad5da78e493ff97e9f69eca182df87a9efe2f"
+    },
+    {
+      "path": "scripts/releases/maintenance.py",
+      "git_blob": "958a9ebba0a313f0c8d64492ef9b30b8d7bf759e",
+      "blob_verified": true,
+      "bytes": 12434,
+      "sha256": "5d53c59c24e66eb38e25799d02bc90a01aaf1a9ea564a63dfdf91e1365f3b7c3"
+    },
+    {
+      "path": "scripts/releases/propose.py",
+      "git_blob": "47492d6406d375aa489558a80b07484f7c742d5d",
+      "blob_verified": true,
+      "bytes": 7020,
+      "sha256": "61ee00d42caea159b822da801257e09d41d5514921edc8860b1ef9272f0b72d5"
+    },
+    {
+      "path": "scripts/releases/test_admission.py",
+      "git_blob": "6bd420b16904d82aaf0fbe22f769617e45e9a666",
+      "blob_verified": true,
+      "bytes": 2239,
+      "sha256": "a92882db8f5e0f4d37ef137fbe47a2b8f7288bff66a42f138aad66f63172fe0b"
+    },
+    {
+      "path": "scripts/releases/test_maintenance.py",
+      "git_blob": "fe059ed17654dbb6c1b1a697ead3c8829e287134",
+      "blob_verified": true,
+      "bytes": 6484,
+      "sha256": "41b0105ac239c7ee064e5c0214d57b9747e0a94b8f58ab02bff2b60857be5f8b"
+    },
+    {
+      "path": "scripts/releases/test_propose.py",
+      "git_blob": "1f40064c6404654ef568ffc6a07174673ddc9a81",
+      "blob_verified": true,
+      "bytes": 6023,
+      "sha256": "ac6bbbce991abcd0142c088fbda10a2a17333fdb9d8eafe0da6a679d8727cc99"
+    },
+    {
+      "path": "scripts/test_codespaces_scope.py",
+      "git_blob": "80d668bd11db49faf54d60bfc69dacb3729bd0bb",
+      "blob_verified": true,
+      "bytes": 6782,
+      "sha256": "4bef8de5f3097016a13ec0e789a113f57395930c3cdbd000c12756b42173ca38"
+    },
+    {
+      "path": "scripts/test_compatibility_scope.py",
+      "git_blob": "ee9ead9810e355e74bcc0d3cad267e1ad7decdb1",
+      "blob_verified": true,
+      "bytes": 3390,
+      "sha256": "607287a22606bc998f17e05770db8f203cd83a3f09be00b999a495a9cd262d25"
+    },
+    {
+      "path": "scripts/test_release_migration.py",
+      "git_blob": "a9f96df98ca3d31139511b0e228bf7c20237e745",
+      "blob_verified": true,
+      "bytes": 8080,
+      "sha256": "948336a5507dc9e9a9d4af90a0b5c3427fa18e67afc74e071da96cb5ff48c517"
+    }
+  ],
+  "verification": [
+    "All18 exact-head added/modified postimages independently fetched and Git blob hashes verified; complete patches inspected and relevant selector/compatibility/migration/release/workflow/test contexts read. No candidate code executed/imported/parsed.",
+    "Narrow historical workshop paths shared by migration/lint, active nested manifest discovery separated from public catalog, shared tracked current docs swept and existing per-line opt-outs retained. Two-phase manifest-before-lock logic/root-pin-after-failures retained.",
+    "Maintenance catalog generation placed after discovery/migration and before catalog gates. Proposal adds exact generated catalog and active workshop manifest/lock outputs and removes merge/dispatch path. No arbitrary workshop/history/source/workflow allowlist expansion in this delta.",
+    "Metadata admission precedes wheel/migration/credential/gate execution; already-adopted and same-owner matching open branch no-op. Index/downgrade failures stop. Existing actual index wheel SHA/Mantle checks retained for new candidates.",
+    "Affected PR selection uses explicit base/head merge-base in Codespaces; source/lock/test and transitive uv path dependencies, shared inputs and unknown history reviewed. Full schedules/manual runs retained. One omitted existing non-uv dependency: starter-pack SDK scaffold validation.",
+    "Partial compatibility receipts label coverage and cannot write the canonical full receipt path. No-op coverage is not presented as full. Required offline validate remains; main compatibility replaces duplicated all-catalog ci with affected resource execution. Existing snapshot checks remain in validate workflow.",
+    "All test deltas read; nested/frozen/lint, generation ordering, admission no-op/error, no-merge proposal, uv-dependency/merge-base selector and partial-receipt controls inspected. New tests miss starter-pack-only changed inputs."
+  ],
+  "evidence": {
+    "audit_commit": "fc45477ca2a0986ea4ae11e72866d48389476a5b",
+    "original_failure_log": {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/rasa/reviewed-queue-20261111/RELEASE430481-FULL.log",
+      "bytes": 109252,
+      "sha256": "ef06e2dbccc6e9ed55520227e254c4ed1b4d0b7eedaf702fd355bb2011e5e422",
+      "received_and_read": true,
+      "observed": "stale case-build catalog,208 tests,2failures/1skip; 4active version inputs and11historical occurrences in audit"
+    },
+    "local_tests": "Owner reports validate209/1skip, migration6, selector17, release23, scoped receipt4; last added guard only targeted rerun after broad gate. No original new-head logs supplied in this request; not independently certified as exact-head full gate.",
+    "hosted_runs": [
+      {
+        "id": 43095664526,
+        "head": "ab09e84b3182a0a7d0f05913de86a616c606809d",
+        "status": "completed",
+        "conclusion": "action_required",
+        "path": ".github/workflows/validate.yml"
+      },
+      {
+        "id": 43095664549,
+        "head": "ab09e84b3182a0a7d0f05913de86a616c606809d",
+        "status": "completed",
+        "conclusion": "action_required",
+        "path": ".github/workflows/codespaces-build.yml"
+      }
+    ]
+  },
+  "notes": [
+    "Scoped source implementation finding, not a new interface/adoption round or an assertion that Rasa3.22 is qualified. No requirement for reviewer to rerun gates.",
+    "Existing scope/token/service/workflow identity unchanged by reviewed delta. No new automation service, released version claim, approval of action_required runs, install/training/provider request, signature/operator merge or banking spoken acceptance."
+  ],
+  "boundary": "Static GitHub source/API and own inert JSON/text/hash/original saved-log reads only. No candidate parser/YAML validation/generator/test/model/CLI/SSH/host/credentials/actions approval/execution."
+}

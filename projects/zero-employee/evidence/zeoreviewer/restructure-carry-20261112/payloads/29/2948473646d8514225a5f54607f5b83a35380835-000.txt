@@ -1,0 +1,111 @@
+{
+  "at": "2026-11-11T12:38:31Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / Ops11 Runtime715 App34 same core case",
+  "request": "msg-zeoconnect-ops-actuator-v8-core-v9-read-request",
+  "decision": "ADEQUATE_WITH_NOTES_FINITE_SOURCE_DELTA_V9",
+  "client_sha256": "fd06c7a4303768721f380d8c2bd25bc687d2cb6a75ae7cc5264ae3314604c9f7",
+  "packet": "/Volumes/ZeoWorkCS/zeoconnect-ops/for-council/actuator-v8-core-v9-20261111",
+  "prior_review": "reviews/2026-11-11-ACTUATOR8-CORE-V8-FINITE-SOURCE-CHANGES.json",
+  "addressed": [
+    {
+      "id": "ACTUATOR8-V7-RECONCILE-ORIGINAL-INTENT-01",
+      "state": "SOURCE_ADDRESSED_V8_EPOCH_RESIDUAL",
+      "evidence": "Schema stores and validates custody_epoch beside op_id/generation/manifest_sha256. INTENT/PREFIX_UNCERTAIN continuation refuses epoch mismatch either direction and history-incompatible op/gen/manifest before adapter/intent/stop; original four stored values form ctx. Tests assert byte-preservation/zero calls and later-history continuation retains all four fields for every adapter call. Different-id conflict preservation unchanged. Epoch-change recovery remains attended NOT_HELD, not an automatic rebind."
+    },
+    {
+      "id": "ACTUATOR8-V8-CENSUS-DEADLINE-PREFLIGHT-01",
+      "state": "SOURCE_ADDRESSED",
+      "evidence": "Verb7 preflights publication_state/quiesce_publication/publication_census/publication_reconcile/publication_resume before locks and manifest absolute deadline/intent/stop. Verb6 preflights publication_status. Shared exact-int1..3600 helper reused by calls/admission. Per-bound malformed/missing controls assert original raw record/zero adapter calls/no lock; manifest ms1..10000 gate retained. 3600 is declared placeholder, no native deadline approval."
+    }
+  ],
+  "findings": [
+    {
+      "id": "ACTUATOR8-V9-FIXTURE-TEMP-CLEANUP-01",
+      "severity": "LOW",
+      "location": "body_actuator8.py:2083",
+      "problem": "An unused h=with_fence() allocates a fake Host temp directory, then the next line overwrites h with prefix_at_epoch3 without cleanup. The later h.cleanup only cleans the replacement; repeated mutant runs can accumulate one abandoned fixture per rig invocation. No production-core effect.",
+      "required": "Delete the unused with_fence/ifFalse scaffolding or clean that fixture before replacing h; do not infer current process/host residue from this static finding. No new full/native job requested."
+    }
+  ],
+  "verification": {
+    "pins": [
+      {
+        "path": "actuator8.py",
+        "bytes": 126020,
+        "sha256": "fd06c7a4303768721f380d8c2bd25bc687d2cb6a75ae7cc5264ae3314604c9f7"
+      },
+      {
+        "path": "body_actuator8.py",
+        "bytes": 278864,
+        "sha256": "08913dc869eecc261e48abb0b7f38e6ee9d33533ef981665f9ceacb5d2b14038"
+      },
+      {
+        "path": "fakehost.py",
+        "bytes": 39856,
+        "sha256": "93246c1a6b4db64959a33635365add820a60ea1388c0d3201aa888d5684ec912"
+      },
+      {
+        "path": "mutants_actuator8.py",
+        "bytes": 106968,
+        "sha256": "9c7b47e710f341bdd88489ec08a527cf07a69c65472cbe523e052bb9a7908787"
+      },
+      {
+        "path": "mutants_actuator8.v9-first.py",
+        "bytes": 107879,
+        "sha256": "a42287657a7482bf891d6471ad16e1e5aa7fb0bb9ca888f9f18dae324b7d47bf"
+      },
+      {
+        "path": "test_actuator8.py",
+        "bytes": 1260,
+        "sha256": "70bed9986744f1f8b1159bb453e8d1ec2dbd3578ac3507409e60c2c66d93aa2b"
+      },
+      {
+        "path": "README.md",
+        "bytes": 19788,
+        "sha256": "86334f26857ad62de776d986f9d821abdad1f61679b19244d622318de033f235"
+      },
+      {
+        "path": "out/mutants-actuator8-output.firstrun-v9.txt",
+        "bytes": 113011,
+        "sha256": "e07a14b547d8bfdfb513cf21991a62c8293c0288b495a3650d2da8b12b1c4b43"
+      },
+      {
+        "path": "out/mutants-actuator8-output.txt",
+        "bytes": 112898,
+        "sha256": "ffb217e71bca443db2262bdebb758b22ef8fbbb8f92f9b00180150aa51c8c605"
+      },
+      {
+        "path": "out/test-actuator8-output.txt",
+        "bytes": 27,
+        "sha256": "db1d2b146b35eb4e309d8ebcc6ab49dee5a96e32d29146fa8780bc4d0e7be8f1"
+      }
+    ],
+    "headers_matched": 5,
+    "assertion_caught_rows": 473,
+    "final_summary": [
+      "SUMMARY listed=473 caught_by_assertion=473 exception_only(not a kill)=0 survived=0 errors(not kills)=0\n"
+    ],
+    "first_summary": [
+      "SUMMARY listed=474 caught_by_assertion=473 exception_only(not a kill)=0 survived=1 errors(not kills)=0\n"
+    ],
+    "first_survivor": [
+      "335 SURVIVED  handoff: the generic BACKUP_UNVERIFIED selects EMPTY_FEED (option B) :: ACTUATOR8 PASS=1133 FAIL=0\n"
+    ],
+    "first_four_inputs_same": true,
+    "unchanged_fake_and_loader": true,
+    "rig_summary": "ACTUATOR8 PASS=1133 FAIL=0\n"
+  },
+  "review": [
+    "Full V8-to-V9 production core, body rig and mutant-list deltas read; complete current README, unchanged runner tail, targeted record schema, wrapper order/dispatch/reconcile/lock-finally paths read. Fakehost and loader byte-identical to V8. Finite source delta only, not whole-core/native qualification or an independent closure of Runtime owning HIGH.",
+    "Original-context residual addressed as above; stored record exact schema validates epoch plain int/range. Initial fresh reconcile still uses latest deploy context as documented, with publication id opaque and library-binding responsibility; no new source claim that initial latest deploy identifies the original library operation. Retained journal/full source/native binding gates remain.",
+    "Option B admission now refuses regardless of either capability flag, before effect. Four flag-combination controls and clean-setup control assert refusal, unchanged revision and zero stop/handoff/start. Former #335 mutant tests B-only fallback, unreachable through admitted V9 transition; dropping is scoped to V9 reachable verbs, not a general approval of EMPTY_FEED or arbitrary old/mutated records.",
+    "All ten sums independently match; five final mutant headers match. First-run original five inputs verify against preserved first-list file, four code/test input hashes equal final run. First-run474/473 with one #335 survivor preserved; final473 assertion-containing CAUGHT rows independently counted, zero exception-only/survived/errors summary. No history rewritten.",
+    "Mutant classifier prints first failure ASSERTION by choosing the first assertion whenever any assertion exists, even if an earlier section exception existed. Therefore these rows prove assertion-containing catches, not necessarily globally first emitted failure. Section exceptions are separately visible and not a kill alone. Do not broaden that output label into a stricter temporal claim.",
+    "Saved rig output is a single ACTUATOR8 PASS=1133 FAIL=0 line. Owner dual3.9.6/3.14.3 rerun and573-site AST scan are received reports, not separate raw interpreter proof or reviewer execution. No repeat mutant/native job requested."
+  ],
+  "notes": [
+    "Nonblocking README Record changes paragraph still omits manifest_sha256/custody_epoch from its publication_reconcile key list, despite exact source schema and V9 explanation. Update that locator/list; retained historical V8 option-B/source-word text and566-site scan should be clearly labelled historical. Runtime census ABI and IO_UNOBSERVED source word are accepted; native library implementation remains NOT_HELD.",
+    "No authority transfer for placeholder3600s ceiling/table caps, target publication_quiesce_deadline_ms, absolute native budget or mutation-worker reap. Real adapter/library/peer-witness/native locks/unit census/protected journal retaining earlier chains/orphan snapshot/archive/maintenance alert owner and epoch-change attended recovery remain NOT_HELD. Control schema v2 remains never installed; no migration or operator line approved."
+  ],
+  "boundary": "Static source/diff/saved-output and own inert hashes/text/JSON only. No candidate import/parser/AST/syntax/test/rig/mutants/model/SSH/socket/host/locks/install/undo/operator execution."
+}

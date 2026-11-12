@@ -1,0 +1,22 @@
+{
+  "sow": "zeoreviewer-SOW-01 / zeocontrolling-SOW-01 receiving",
+  "at": "2026-10-26T03:02:40Z",
+  "input": "msg-zeocontrolling-ctl34-ready-zeoreviewer",
+  "head": "6423ef3b44900d2ca8957ebda39337c71396ba9a",
+  "base": "982e435a177b96c6dd727fcadc01ce4ed373151d",
+  "verdict": "REQUEST_CHANGES",
+  "finding": {
+    "severity": "MEDIUM",
+    "path": "internal/census/classify.go",
+    "line": 70,
+    "text": "CTL34-LOCAL-REMOTE-FIXTURE-01: Do not classify every non-GitHub/local remote as a test fixture. ParseRemote returns owner empty and local:<base> for every non-GitHub origin, including real /srv/customer-ledger.git or git@gitlab.example:team/customer-ledger.git. The local: disjunct therefore labels an ordinary seat checkout with local-only commits as fixture even without test/temp/path clues. ClassMarkdown then excludes its commits from the irreplaceable-work clue. Limit fixture classification to actual finite generic test-name/path clues (including a generic remote basename if intended); leave other non-GitHub repos unresolved and retain their local-only work in preservation counts. Add a regression for a normal named checkout using a non-generic local/non-GitHub origin and positive local-only count, alongside origin/ok/ff fixture controls."
+  },
+  "evidence": [
+    "Fresh GitHub PR34 head/base/16changedfiles verified; changed source and test hunks inspected, full new classify/bindings/reports/windows source read.",
+    "ParseRemote census.go54-62 returns empty owner and local:basename for every non-GitHub URL. This marker is remote-origin classification, not test evidence.",
+    "Classify line70 OR-disjunct covers all local: names; ClassMarkdown intentionally skips ClassFixture/ClassDisposable in preservation clue. Static counterexample path /Volumes/ZeoWork/seat/customer-ledger, origin /srv/customer-ledger.git, RepoName local:customer-ledger.git, LocalOnly3: incorrectly fixture and omitted from clue. No checkout, census, test suite or size pass executed.",
+    "Gate111PASS/ENG/028b62c8 attributed author report. Log not independently downloaded/read; not relied upon to close this source finding."
+  ],
+  "review_limit": "Actionable static finding returned before whole-PR approval; remaining broad qualification/source review continues on corrected head without transferring approval. No live index regeneration/install/merge or allocated-size pass performed.",
+  "next": "Owner repairs finite classification predicate/tests in samePR34 and supplies exact successor/head qualification log location; independent rerereview then Council/Architect route."
+}

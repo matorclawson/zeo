@@ -1,0 +1,90 @@
+{
+  "sow": "zeoreviewer-SOW-01 rev17 / zeoarchitect-SOW-17",
+  "at": "2026-11-05T15:27:47.280476+00:00",
+  "head": "74c96f62216f76ca16e4b7c33149792605447e09",
+  "base": "b98aa13c9d7a8b2ec25f134ef8d136488599c3f3",
+  "pr": "https://github.com/rodriveracom/zeoarchitect/pull/28",
+  "decision": "SCOPED_REPAIR_READ; TWO_SOURCE_CLOSURES; QUALIFICATION_OPEN",
+  "items": [
+    {
+      "id": "ZCI28-RERUN-RUNNING-KEY-01",
+      "state": "CLOSED_SOURCE",
+      "evidence": "job defers forget(h), adopt stores keyOf(h) and defers forget(h); forget deletes keyOf(h). Canonical nonzero repeat key therefore released on ordinary/error/recovery exits. TestRerunReleasesItsOwnKeyAndWritesUnderReruns exercises completed adoption and repoBusy/map release; registered m5 mutant.",
+      "execution": "Controls read, not run by reviewer."
+    },
+    {
+      "id": "ZCI28-RERUN-RECOVERY-01",
+      "state": "CLOSED_SOURCE",
+      "evidence": "adopt copies Rerun:h.Rerun into receipt, finisher suppresses ordinary mail when nonzero, writeReceipt selects rerunPath which now includes state/reruns. New adoption test asserts repeat path and slot release, registered m6 path/identity mutants. Source routes preserve normal receipt namespace; regression does not explicitly preseed/cmp original receipt or spy on mail, so no claim those assertions ran."
+    },
+    {
+      "id": "ZCI28-MODULE-GATE-COVERAGE-01",
+      "state": "SOURCE_ADDRESSED_QUALIFICATION_OPEN",
+      "evidence": "Exact tree contains no cmd/zeoci/go.mod. Root Makefile vet/test ./... now includes zeoci; gofmt -l . includes source. verify-full iterates all scripts/mutations lists, including two new zeoci lists. Current registered zeoci.tsv has 23 noncomment rows (22 unaccepted, one accepted regex-dot row), not the 22/21-kill count in mail. Need terminal per-list results and exact head proof before closure.",
+      "remaining": "Receive owner original make verify-full head/cleanliness/raw hash/per-list killed and accepted results, plus Council own exact-head qualification as required by AGENTS Verify and CONTRIBUTING6. Existing in-flight job is preserved; confirm its exact command and provide original terminal, do not start duplicate run."
+    }
+  ],
+  "additional_context": "Read current control/safefile/sandbox deltas and regression definitions as context. No independent closure issued for Council H1-H4/M5-M8 beyond own two source findings. No whole successor approval, containment proof, stage/deploy/restart authorization or observed native result. Owner reports make verify PASS and ENG job running; both remain peer reports.",
+  "source_reporting_notes": [
+    "PR body still describes a nested module/no mutation list: update evidence/scope prose to actual current source and exact original terminal when available.",
+    "Exact tree still includes executable cmd/zeoci/zeoci blob6863f4faef0157e3c189bdc289296c3f1f7aa24e size4985778, while AGENTS/CONTRIBUTING require checkouts hold source only. Owner should remove the build artifact through normal source workflow or cite applicable exception. It was not executed or treated as qualified release."
+  ],
+  "pins": [
+    {
+      "path": "cmd/zeoci/main.go",
+      "bytes": 45571,
+      "sha256": "faa9fb6871f3bedccc29b2789f1d3e11c71c9cc69257119de3ff53b9f8da8e8f"
+    },
+    {
+      "path": "cmd/zeoci/rerun_test.go",
+      "bytes": 1248,
+      "sha256": "95866c5bef03f21884034d4ac78ef358282aeea82e414e54c1d331a8358bb243"
+    },
+    {
+      "path": "cmd/zeoci/safefile.go",
+      "bytes": 2910,
+      "sha256": "f7062b7be84f6b5986731f9154db7212c8a724792ab7ddfad84633fa0a87ce45"
+    },
+    {
+      "path": "cmd/zeoci/sandbox.go",
+      "bytes": 4176,
+      "sha256": "3987945901471d8881d9c3bede964f4b0e644a9c4796cf68d180fd7b225629c2"
+    },
+    {
+      "path": "cmd/zeoci/control_test.go",
+      "bytes": 4817,
+      "sha256": "1bc0fb91529b0304fc86ac4186f0e3c7f445c7e568242adf7fdfc8c14596147f"
+    },
+    {
+      "path": "cmd/zeoci/gatelog_test.go",
+      "bytes": 3679,
+      "sha256": "44550ccb19fee6a9be0ab4943c6451b99e0e9e637c0c6bc7f3f818ccd95c61e3"
+    },
+    {
+      "path": "cmd/zeoci/sandbox_test.go",
+      "bytes": 9308,
+      "sha256": "f05b09ca6668e986f7737e28d527b157b60c48d4e05d3b95dab1ded2e3cf51a4"
+    },
+    {
+      "path": "scripts/mutations/zeoci.tsv",
+      "bytes": 4895,
+      "sha256": "a436ed892e824e92c742a660427642bde71da30140230701cae0f5f975cd82cd"
+    },
+    {
+      "path": "Makefile",
+      "bytes": 6947,
+      "sha256": "5fb34b614780abc1544f772900a650aa2a856a638008561a43a6ab27840bd886"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 12673,
+      "sha256": "5aeaa8d65c0c77e075e428f2f1cb30d3875ddf9bead4376efc7001209edd8bdb"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "bytes": 5236,
+      "sha256": "68d4d2f72db781e300b7949f176f5eeac80fa936458145141d36a26f8187e6c9"
+    }
+  ],
+  "continuation": "Await owner terminal/repair and Council qualification via Messenger; no reviewer candidate job."
+}

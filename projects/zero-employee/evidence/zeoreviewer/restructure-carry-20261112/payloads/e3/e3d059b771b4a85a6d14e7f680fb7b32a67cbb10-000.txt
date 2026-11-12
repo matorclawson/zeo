@@ -1,0 +1,110 @@
+{
+  "at": "2026-11-11T10:13:01Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / Ops11 Runtime715 same actuator source case",
+  "request": "msg-zeoconnect-ops-actuator-v8-core-v8-read-request",
+  "decision": "CHANGES",
+  "packet": "/Volumes/ZeoWorkCS/zeoconnect-ops/for-council/actuator-v8-core-v8-20261111",
+  "pins": [
+    {
+      "path": "actuator8.py",
+      "bytes": 124031,
+      "sha256": "8146e443ca0e806ebd4a30f69688d9963fba2c148b7a02339dc344fb26e951a2"
+    },
+    {
+      "path": "body_actuator8.py",
+      "bytes": 271653,
+      "sha256": "d944a3ea1fa2684ad92c9570cd0615f8dad9b1293687b98f007691e5f9763baf"
+    },
+    {
+      "path": "fakehost.py",
+      "bytes": 39856,
+      "sha256": "93246c1a6b4db64959a33635365add820a60ea1388c0d3201aa888d5684ec912"
+    },
+    {
+      "path": "mutants_actuator8.py",
+      "bytes": 101825,
+      "sha256": "7812543ff09b5e408130a2e9b345cd206a0556f50dc40a90becb236e30e2796d"
+    },
+    {
+      "path": "test_actuator8.py",
+      "bytes": 1260,
+      "sha256": "70bed9986744f1f8b1159bb453e8d1ec2dbd3578ac3507409e60c2c66d93aa2b"
+    },
+    {
+      "path": "README.md",
+      "bytes": 17652,
+      "sha256": "718e36f94d71f9c8c13754aae1532ba462b2df6010c26134129bf3372f9a3c9f"
+    },
+    {
+      "path": "out/mutants-actuator8-output.txt",
+      "bytes": 106923,
+      "sha256": "eab1f0196226cda288bfc0c22db2f1cb21758329ba44f15344e0e36022349203"
+    },
+    {
+      "path": "out/test-actuator8-output.txt",
+      "bytes": 27,
+      "sha256": "8d1b31b35286c830bfe3a27bc8cb27a9337a3c4f1c8a885d61295cb8371f2ad5"
+    }
+  ],
+  "findings": [
+    {
+      "id": "ACTUATOR8-V7-RECONCILE-ORIGINAL-INTENT-01",
+      "severity": "MEDIUM",
+      "status": "PARTIALLY_ADDRESSED_ORIGINAL_CONTEXT_EPOCH_RESIDUAL",
+      "source": "actuator8.py:433-440,2112-2115,2127",
+      "problem": "The unresolved record now saves op_id/generation/manifest_sha256 but omits custody_epoch. A same-ID continuation reconstructs ctx with existing op_id/gen/manifest and CURRENT rec.custody_epoch, then skips publication_state binding. If the epoch differs from when original INTENT/PREFIX_UNCERTAIN was admitted, the original operation silently receives a new epoch/witness and is rewritten/stopped under it. Comparing pre-lock to locked current epoch only detects drift within this invocation; it does not compare the saved original admission. Choice19 claims complete original ctx reuse but the fourth field is not preserved.",
+      "required": "Preserve the complete original admitted ctx, including exact original custody_epoch, in durable reconciliation intent or independently resolve/prove it before effects. Explicitly reject an epoch/context conflict before overwrite/quiesce; if a current wrapper epoch and original operation epoch differ, represent their admitted relationship separately rather than relabeling the original. No public ctx ABI expansion is requested.",
+      "controls": "Extend same-ID/newer-history continuation with an original INTENT/PREFIX_UNCERTAIN at epoch3 and later valid current epoch4 before the next call. Require original evidence byte-preserved and zero stop/library mutation on conflict, or explicitly admitted original context recovery. Check all4ctx fields; current test compares only original op_id and generation. Same-epoch continuation must remain valid."
+    },
+    {
+      "id": "ACTUATOR8-V8-CENSUS-DEADLINE-PREFLIGHT-01",
+      "severity": "MEDIUM",
+      "source": "actuator8.py:2083-2092,2127-2136; body_actuator8.py:2008",
+      "problem": "Verb7 preflights only publication_quiesce_deadline_ms. With e.deadlines missing publication_census, it writes INTENT and executes quiesce first; _census_bounded then reaches _call, which raises deadline-unset. Thus the already knowable incomplete adapter deadline configuration stops the socket before refusal. The new test labelled before the stop asserts only presence of deadline-unset, so it accepts this ordering.",
+      "required": "Validate all required verb7 adapter deadline entries (including census and subsequent reconcile) before writing lifecycle intent or issuing stop. Missing/null/noninteger/bool/nonpositive bounds must refuse without mutation. Keep one original absolute lifecycle budget and do not reset it. Preserve existing uncertain-prefix handling for failures that actually become known after effects.",
+      "controls": "Strengthen the existing missing-census-deadline control to require unchanged original record/no stop/quiesce/census/library/resume. Add malformed bound variants and required downstream-call bounds as appropriate; no new native job or reviewer execution."
+    }
+  ],
+  "addressed": [
+    {
+      "id": "ACTUATOR8-V7-CTX-EXACT-TYPES-01",
+      "state": "SOURCE_ADDRESSED",
+      "evidence": "_call gives adapter deepcopy; exact native type walk precedes JSON, _ctx_exact closed4fields validates true ints/ranges and exact strings/digest before value compare. Snapshot own malformed-shape abort remains distinct from value mismatch fence. Targeted controls include floats/bools/subclasses/input scribble."
+    },
+    {
+      "id": "ACTUATOR8-V7-DEADLINE-SELECTION-BINDING-01",
+      "state": "SOURCE_ADDRESSED",
+      "evidence": "Preflight tuple currentrelease/epoch/manifestsha/ms is re-read under both locks, drift refuses before intent/stop without timer reset. New controls cover stricter/looser/missing/bool/shachange/currentrelease/epoch and locked re-read."
+    },
+    {
+      "id": "ACTUATOR8-V7-RECONCILE-ORIGINAL-INTENT-01",
+      "state": "ID_PRESERVATION_AND_NO_NEW_SEQUENCE_ADDRESSED_CONTEXT_EPOCH_STILL_OPEN",
+      "evidence": "Different ID cannot overwrite existing INTENT/PREFIX_UNCERTAIN; fresh binding requires unresolved ID match; fake library rejects unknown IDs and no longer allocates sequence. Same-ID keeps op/gen/manifest across later history, but original epoch still omitted (finding)."
+    }
+  ],
+  "other_review": [
+    "Complete README, complete production core V7->V8 delta and changed gate/wrapper/record paths read against previously fully reviewed V7; targeted new fake library, census, G/handoff and rigsections54/55+corresponding mutant source inspected. Not a fresh whole-core/native approval.",
+    "One effectful quiesce then observational publication_census replaces mutating recheck, exact accepted4key/typed count/error and one budget; malformed/unknown/false/countpositive prevents library/resume. _recon_check prevents ok:true with UNAVAILABLE/FENCED_UNKNOWN; STOP_REQUESTED correctly separates intent from positive observation; record-write-failure answers now explicit.",
+    "Every handoff uncertainty stays UNKNOWN/closed/no startup, genericBACKUP_UNVERIFIED no longer selects EMPTY_FEED. OptionB remains unimplemented/unqualified and refused unless required capabilities; no new permission or signal invented.",
+    "All8 manifest leaves rehashed; five mutant-header hashes match;449distinct ASSERTION-first CAUGHT rows and originalsummary449/449/0exceptiononly/survivor/error independently verified. Saved rig is only27B ACTUATOR8 PASS=1064 FAIL=0 summary. Owner reports both3.9.6 and3.14.3 reruns; no separate per-interpreter originals in packet and no reviewer run."
+  ],
+  "census_contract": {
+    "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeo-rt/app-linux-runtime-20261110/PUBLICATION-CENSUS-SOURCE-CALL-V1-20261111.json",
+    "bytes": 3677,
+    "sha256": "fb5acf2a6ad561b5ff4c05a6cc132dfdc43b58f0f9323bd0838eff9f9863e44b",
+    "scope": "Runtime source agreement explicitly admits observational publication_census and IO_UNOBSERVED fixed spelling; actual library/native implementation and lifecycle cancellation/reap qualification remain NOT_HELD."
+  },
+  "choices_disposition": {
+    "1,3,5,6,7,8,9,10,11,13,14,15,16": "Retain prior scoped interpretations and owner-interface/native conditions. Separate current wrapper vs protected original publication context must not be conflated. Actual legacy pair proof, protected receipt-chain retention and orphan snapshot receipt accounting remain gates, not proven by fake model.",
+    "2,18": "IO_UNOBSERVED fixed SOURCE spelling is explicitly accepted in Runtime PUBLICATION-CENSUS-SOURCE-CALL-V1; native implementation acceptance remains separate.",
+    "4": "Conservative no EMPTY_FEED from generic failure agreed; explicit optionB signal/schema/custody not granted by capability stub.",
+    "12": "One stop then separately observational accepted census ABI addresses prior mutating-recheck issue at source, subject to preflight finding and actual implementation.",
+    "17": "Exact types and independent expected-context copies agreed, source finding addressed.",
+    "19": "AMEND: original custody_epoch missing, so complete original ctx is not yet retained; coalesced residual finding."
+  },
+  "notes": [
+    "README Record changes list still omits newly required publication_reconcile.manifest_sha256, and some old comment wording says STOPPED despite STOP_REQUESTED. Align initializer/operator documentation with final closed schema; not a separate round.",
+    "Native target budget/worker cancellation-reap proof/fixed unit+peer+custody bindings/library/protected journal/receipt-retention/actual IO/auth/emptyfeed proof, archive procedure and named maintenance alert remain NOT_HELD. No real host/operator line or go-live qualification."
+  ],
+  "boundary": "Static source/diff/original-output and own inert Ruby hashes/JSON/text only. No candidate/import/parser/AST/syntax/test/rig/mutant/model/generator/helper/build/host/SSH/socket/lock/process/install/undo/filing/sign/merge execution."
+}

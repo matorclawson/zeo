@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "zeroemployeeorg/zeocore",
+  "repo_id": 1337139177,
+  "pr": 214,
+  "head": "d057de9167adba296cecb91b224d3da54ec2308f",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "<commit-and-pr-metadata>",
+      "line": 1,
+      "text": "CORE214-PUBLIC-PROVENANCE-01: current landing commit lacks sow: public and carries an internal Claude-Session locator; PR body repeats the session locator. Architect explicitly requires the same public-only/id-free provenance as213. Replace landing metadata/body with public-only content and sow: public, retain source tree except requested code fixes, and provide required exact-successor gate evidence. Public author/co-author names are not the finding."
+    },
+    {
+      "severity": "medium",
+      "path": "src/zeo_core/integrations/pandoc/_mime.py",
+      "line": 366,
+      "text": "CORE214-BOUNDARY-BODY-SCOPE-01: _BOUNDARY_EXTENDED.search(raw) scans the whole raw message, not just a declared Content-Type boundary parameter. A small valid text/plain message whose body says The regex boundary* is literal now refuses message_too_complex, despite no multipart boundary. Scope extended-boundary detection to actual parameter declarations, including folded/nested headers; add benign plain/multipart body controls containing literal boundary* and encoded-looking text while retaining malicious-header early-refusal controls. Static source finding, no candidate run."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-09T23:05:13Z"
+}

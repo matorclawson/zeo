@@ -1,0 +1,37 @@
+{
+  "v": 1,
+  "kind": "finite_deletion_successor_source_line_review",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-12T05:50:43Z",
+  "packet": "/Volumes/ZeoWorkCS/zeo-evidence/zeoapp/cleanup-groupB-20261112/delete-v4",
+  "verdict": "CHANGES_REQUIRED_SCOPED_SOURCE_LINE",
+  "pins": {
+    "script": "14398B 87ebbfc706074d8a343ca6d3141314b3b6d8323b53b3fe2cd00a079006dd3f6c",
+    "line": "408B 1f2e69fa536d5ddbdef1655b128801de3db5d4f4a31451bdd9f19c197e939d1b"
+  },
+  "findings": [
+    {
+      "id": "GROUPB-DELETE-PARTIAL-REMAINS-01",
+      "severity": "MEDIUM",
+      "status": "SAME_FINDING_RESIDUAL",
+      "location": "delete_recovery.py main except report_remaining argument; OPERATOR-LINE.txt",
+      "problem": "New inventory path derives from __file__, but exact operator line exec(compile(b,p,\"exec\")) runs in python -c globals and never sets __file__. sys.argv=[p,\"--execute\"] does not define it. On every deletion exception, NameError occurs before report_remaining is called and is caught as inventory_unavailable. Thus normal inventory cannot run through actual operator line; imported synthetic tests do not exercise this launch namespace.",
+      "requested_change": "Bind __file__=p in the exact hashchecked execution namespace or derive report home from already trusted fixed configuration/sys.argv0; keep same-buffer execution. Add faithful wrapper-namespace/mid-delete failure control proving PARTIAL creates inventory, and retain actual enumeration/write-error UNKNOWN controls. Do not run production helper for repair review."
+    }
+  ],
+  "dispositions": [
+    {
+      "id": "GROUPB-DELETE-SELF-HANDLE-01",
+      "status": "SOURCE_ADDRESSED_RETAINED"
+    },
+    {
+      "id": "GROUPB-DELETE-MIDFLIGHT-EXCLUSION-SCOPE",
+      "status": "CLOSED_PRIMARY_ACCEPTED_BEST_EFFORT"
+    }
+  ],
+  "verification": [
+    "All7SHA256SUMS exactsize/hash checked; actualV3-V4diff/source/line/README/saved26controls and original Architect midflight ruling read. V4changes only psstat zombie exclusion/count and partialreporter/invocation; specific trustedselfFD exception/UID501livecoverage/twofullbytepasses/archive/root/manifest unchanged.",
+    "Metadata-only descriptor-based inventory/report0600exclusive/hash-independent and failedreads UNKNOWN handling are otherwise source-addressed; zombie Z exclusion retains livehidden/newown refusal. Saved26controlsPASS owner evidence; no candidate/import/parser/test/CLI/process/host/deletion execution."
+  ],
+  "remaining": "Same finite reporting finding remains; v1-v3 superseded, no runnableV4approval. Accepted nontransactional scope is not reopened. Exact repaired successor/both readers/newArchitectoperator route required."
+}

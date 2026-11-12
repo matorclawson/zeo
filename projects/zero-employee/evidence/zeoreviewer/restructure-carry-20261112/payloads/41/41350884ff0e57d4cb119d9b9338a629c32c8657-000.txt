@@ -1,0 +1,44 @@
+{
+  "at": "2026-11-10T19:54:00Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / Ops11 Runtime715 App34",
+  "decision": "AMEND_DESIGN_V8_AMENDMENTS_3_4",
+  "pins": {
+    "ACTUATOR-V8-SPEC-v1-AMENDMENTS-3-20261110.md": {
+      "bytes": 4366,
+      "sha256": "2809d8cc0836966a661f0bfe153708378a1ec150a4a066fa956f1bca561756ae"
+    },
+    "ACTUATOR-V8-SPEC-v1-AMENDMENTS-4-20261110.md": {
+      "bytes": 2552,
+      "sha256": "9fa810aa8b65fe26d4ede8cf4c64b2c18a27183f4ef8f8a0acd7bcf4355b0584"
+    }
+  },
+  "received_improvements": [
+    "Explicit writer inventory/unknown writer refusal and machine-versus-attended acceptance boundary",
+    "Host-local proxy only, pinned nonempty Caddy fragments validated before reload, hairpin public-name vantage bound to operation/generation, no loopback downgrade"
+  ],
+  "findings": [
+    {
+      "id": "ACTUATOR-V8-ROUTE-CRASH-01",
+      "severity": "medium",
+      "location": "Amendments3 step8b ROUTE_OPENED before8c COMMITTED and universal failure/crash closure claim; Amendments4 reload/readback failure claim",
+      "text": "The route-opening effect occurs before durable ROUTE_OPENED/COMMITTED. A crash after successful open/reload and before the corresponding record leaves a publicly open candidate with a pending fence, contradicting the stated invariant that every pending fence means a closed route. Likewise a failed readback after an open can leave the route open; failure does not itself perform/prove closure. Define effect/record ordering and an enforceable fail-closed gate or explicitly reviewed alternative terminal/open semantics. Treat unproven closure as UNKNOWN without claiming it is closed; retain original operation and prohibit further effects. Add crash points immediately after open/reload, after open readback but before record fsync, and before COMMITTED, plus open-readback and close-recovery failures. Rig must observe actual served state, not infer it from a control label."
+    }
+  ],
+  "prior_unresolved": [
+    {
+      "id": "ACTUATOR-V8-FEED-ORDER-01",
+      "record": "2026-11-10-ACTUATOR-V8-AMENDMENTS12-REVIEW.json",
+      "status": "Absent-lock bootstrap residual not independently closed by these files; reference to Council LOW3 does not supply exact repaired admission/initialisation contract"
+    },
+    {
+      "id": "ACTUATOR-V8-I8-EXCLUSION-01",
+      "record": "2026-11-10-ACTUATOR-V8-AMENDMENTS12-REVIEW.json",
+      "status": "Shared v8 admission and fence-compatible downgrade repair not supplied in amendments3/4"
+    }
+  ],
+  "limits": [
+    "Complete4366B/2552B files read; design only, no code/rig/proxy/probes/host/install/undo execution",
+    "Actual host-local fragments/config/reload/hairpin mechanism remains declared NOT_HELD, not invented or tested",
+    "Existing samecase repairs; no new round/job/permission flow"
+  ]
+}

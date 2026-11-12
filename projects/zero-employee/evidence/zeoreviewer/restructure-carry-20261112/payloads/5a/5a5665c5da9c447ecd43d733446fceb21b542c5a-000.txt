@@ -1,0 +1,51 @@
+{
+  "at": "2026-11-10T20:05:06Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / Ops11 Runtime715 App34",
+  "decision": "AMEND_DESIGN_V8_CONSOLIDATED_V3_UPGRADE_RESIDUAL",
+  "source": {
+    "path": "/Volumes/ZeoWorkCS/zeoconnect-ops/for-council/release-route-linux-plan-v1-20261110/ACTUATOR-V8-SPEC-v3-CONSOLIDATED-20261110.md",
+    "bytes": 32890,
+    "sha256": "a67d29f85a3c6661c57349f1d7f699f6669db2af4bc20ebb8ced7ec87c1d642e"
+  },
+  "scope": "Complete32890B V3 and V2 delta read; V3 current, prior versions historical",
+  "addressed_design": [
+    {
+      "id": "ACTUATOR-V8-FEED-ORDER-01",
+      "status": "ADDRESSED_DESIGN",
+      "evidence": "9.1 separately bound Architect first-init attestation plus pinned installed v7 entry, no preserved v7 copy/H1 record and unknown-evidence refusal; previously-C missingpaths controls. No longer generic absence recovery."
+    },
+    {
+      "id": "ACTUATOR-V8-I8-UPGRADE-INTENT-01",
+      "status": "V8_SIDE_ADDRESSED_DESIGN",
+      "evidence": "9.3 durable I8-UPGRADE-PENDING before install effects, v8 refuses it, terminal IDLE last, original program/control/lock/copy reconciliation and crash points explicit."
+    },
+    {
+      "id": "ROLLBACK-CONSUMED-NAMESPACES",
+      "status": "RECEIVED_DESIGN",
+      "evidence": "App-qualified release-pair table distinguishes untouched TS data from consumed incompatible schemas; code rollback preserves candidate-window rows without stale restore; table native input15 not held."
+    },
+    {
+      "id": "PRIOR-ROUTE-I8-EXE",
+      "status": "PRIOR_DESIGN_CLOSURES_RETAINED",
+      "evidence": "Route explicitunknown semantics, shared bootstrap conversion lock order, runtime executable identity and legacy no-lock correction retained."
+    }
+  ],
+  "findings": [
+    {
+      "id": "ACTUATOR-V8-I8-UPGRADE-INTENT-01",
+      "severity": "medium",
+      "status": "ORIGINAL_RUNTIME_FINDING_LEGACY_ENTRY_RESIDUAL",
+      "section": "9.3 crashes after intent/temp/preserved-copy before replacement",
+      "text": "Durable pending now blocks v8 correctly, but before rename the unchanged forced-command path still invokes v7, which cannot read that fence. A crash after pending/temp/preserved-copy releases init/v7/outer OS locks; another v7 call can reacquire its lock and mutate while I8 is unresolved. The sentence v7 stays excluded and quiesced does not identify an enforcing crash-persistent mechanism, so the claim NO admission at any crash point is not established. Specify a reviewed durable admission gate or equivalent entry disabling/quiescence that survives installer death and is established before this window; every route to old v7 must honor it. Reconcile under global order must restore admission only after original I8 abort/terminal resolution. Cover a real entry-adapter invocation of v7 after killing I8 at each pre-rename point: no mutation, not merely v8 status refusal. An assertion/probe that v7 is not currently running is insufficient."
+    }
+  ],
+  "peer_receiving": [
+    "Runtime V2 finding from msg-zeo-rt-rt-actuator-v8-v2-upgrade-intent-review-20261110 consumed and coalesced, no second review round",
+    "Architectans6899266 final instruction read; first-init repair now received at V3, not namedv2.1"
+  ],
+  "limits": [
+    "Design only, no actuator/I8 implementation, rig, tests, host/forced-command/locks/install/undo execution",
+    "All15 declared actual installed/native/input obligations remain separate; no effectful line accepted",
+    "No new job/Council/permission waiting flow; samecase consolidated successor requested"
+  ]
+}

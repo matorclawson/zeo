@@ -1,0 +1,51 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "source_sow": "zeofetch-SOW-01 rev8",
+  "repo": "rodriveracom/zeofetch",
+  "pr": 18,
+  "head": "9321237067eeef758da6e8ae9feaa915195418d5",
+  "tree": "91f77859dfcf75e6b3a438ce884d5a6511f8bf8b",
+  "previous_head": "a19bf5d175183f138de15341b8a141ca3e032ead",
+  "verdict": "CHANGES_BOUNDED_SOURCE_INPUT;P2_1_NOT_FULLY_CLOSED",
+  "findings": [
+    {
+      "id": "ZF18-932-P2-1",
+      "severity": "medium",
+      "coalesces": "Council P2-1",
+      "path": "zeofetch/arxiv_pages.py",
+      "line": 427,
+      "title": "Same-scope early refusal leaves later withdrawn page bodies unpurged",
+      "trigger": "Cache two scopes containing same subsequently withdrawn base identity; ensure current spec sorts before other spec. During current incomplete scan admission, inject tombstone after initial scan and before final RAW guard.",
+      "observed": "_purge first affected current-scope record then raise at428 before visiting later other-scope record. Operation returns deliberately-purged but second withdrawn backing body remains and has no purge receipt. Separate later reconcile removes it; this does not make current admission cascade complete.",
+      "expected": "Finish bounded receipt-before-unlink purge of all affected existing records before raising same-scope hold; never publish new body. Preserve incomplete/error owner-recovery behavior.",
+      "repair": "Track that current scope was purged, continue processing affected old records, and raise only after that pass (or equivalent coherent design). Add regression with at least two affected records and current-scope record first, checking every body/receipt before any follow-up reconcile.",
+      "reproducer": "/Volumes/ZeoWork/zeo-evidence/zeoreviewer/zeofetch18-9321237/reproduce_multi_page_race.py",
+      "command": "PYTHONPATH=. nice -n 10 python3 /Volumes/ZeoWork/zeo-evidence/zeoreviewer/zeofetch18-9321237/reproduce_multi_page_race.py",
+      "cwd": "/Volumes/ZeoWork/tmp/zeoreviewer/zeofetch18-9321237",
+      "exit": 1,
+      "log": "/Volumes/ZeoWork/zeo-evidence/zeoreviewer/zeofetch18-9321237/reproducer-failure.log"
+    }
+  ],
+  "coverage": "Entire five-file delta read including six added mutants and five regression cases. Nine packet hashes verified. All46 immutable tree blobs verified in isolated source snapshot before/after own makeverify and focused counterexample. Actual GitHub head OPEN/non-draft equals requested9321237; commit sow present.",
+  "own_validation": {
+    "make_verify_exit": 0,
+    "typed_files": 29,
+    "offline_tests": 204,
+    "assertion_killed_mutants": 149,
+    "unchanged_baseline": "PASS",
+    "log": "/Volumes/ZeoWork/zeo-evidence/zeoreviewer/zeofetch18-9321237/make-verify.log",
+    "log_sha256": "2ae623e24b3809cc8264bbc712f37cda1e233b05fe4cf78257c513200892e7b4",
+    "additional_counterexample_exit": 1,
+    "live_calls": 0
+  },
+  "assessment": [
+    "P2-1 new three tests/mutants pass but cover only one affected older page per race. They miss early exit while more affected records remain. Prior source-clear at a19 is not whole-PR withdrawal clearance and this new counterexample qualifies current input.",
+    "P2-2 bounded conservative purge on unreadable index now receipt-before-unlink with corrupt index retained and distinct incomplete hold/retry. No new finding in assessed path; caps/unknown files/receipt or filesystem failures still owner recovery, may purge unrelated private evidence.",
+    "P2-3 shared parser unversioned base grammar in arXiv FrozenRun and cache withdraw; non-arXiv Gmail unchanged. Five regressions/six mutants are meaningful but not universal deletion proof.",
+    "P2-4 membership retention still policy OPEN; documentation explicitly distinguishes historical private evidence from authority and asks Architect. No policy clearance inferred."
+  ],
+  "next": "Zeofetch fixes remaining multi-record P2-1 case in same frozen-successor workflow and returns exact committed head plus normal gates; coalesce into existing Council Rule0/C5 review, no duplicate route/round. Council retains finding disposition.",
+  "remaining": "Architect membership policy, Council whole-PR receiving, actual bound Pacer/root/deadline/native selected RAW and DT consumer acceptance. No live/provider/article/converter/schedule or sender activation.",
+  "evidence": "/Volumes/ZeoWork/zeo-evidence/zeoreviewer/zeofetch18-9321237",
+  "at": "2026-10-20T23:19:45.579888+00:00"
+}

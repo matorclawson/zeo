@@ -1,0 +1,75 @@
+{
+  "kind": "consumer_reinstall_successor_source_review",
+  "sow": "zeoreviewer-SOW-01 rev17 / Ops11 receiving",
+  "issued_at": "2026-11-10T07:35:18Z",
+  "verdict": "CHANGES_REQUIRED_NOT_EXECUTED",
+  "files": [
+    {
+      "path": "consumer_reinstall_v12_r2.sh",
+      "bytes": 30406,
+      "sha256": "bc69b2079165a258f851f0376b4a9d7005eb3472f2dd55762d46ca58af877bd7"
+    },
+    {
+      "path": "consumer_reinstall_v12_pinned_0150_r2.sh",
+      "bytes": 30731,
+      "sha256": "0933bd2579136820548edc3e5acab289c4ed038b63041975035309f6f07c241c"
+    },
+    {
+      "path": "consumer_reinstall_v12_pinned_0150_r2_line.txt",
+      "bytes": 908,
+      "sha256": "55749445bacba70a517732ed2f31ecb0e27b9512a02b7c20178a3fc60afff7af"
+    },
+    {
+      "path": "tests/test_reinstall_v12r2_real.sh",
+      "bytes": 18746,
+      "sha256": "1eecb51cf98de60389981dafaa3416bd2222237668890d47fbe9f9df528cd37f"
+    },
+    {
+      "path": "tests/harness_v12r2_output.txt",
+      "bytes": 2985,
+      "sha256": "9659277ace1d38df2a4c807d8b2d1034fdaa54beaf888b16f8bff113c5bb98b6"
+    },
+    {
+      "path": "tests/test_line_r2.sh",
+      "bytes": 5493,
+      "sha256": "a7e9301a7fd4f5fbbfb58c8bdc855b4dd7d4ff61d0741e579fd9eb896a55b049"
+    },
+    {
+      "path": "tests/line_r2_output.txt",
+      "bytes": 1016,
+      "sha256": "6f2277ddb94446847609ea38ffc4ceaa3bd91475925f7144494b1ad3e1540440"
+    }
+  ],
+  "closures": [
+    {
+      "id": "CONSUMER-V12-LINE-EXIT-01",
+      "status": "CLOSED_SOURCE",
+      "evidence": "Subshell initialRC1; script status captured immediately; cleanup reports note without masking captured status; final exitRC. Fake0/1/6/130, refusal/cleanup/caller shell control source and saved17PASS read."
+    },
+    {
+      "id": "CONSUMER-V12-SUMS-EXACT-01",
+      "status": "CLOSED_SOURCE",
+      "evidence": "printf exact two newline-terminated expected rows piped to cmp; 12 shape/NUL/unterminated/order/digest controls; saved66PASS read."
+    }
+  ],
+  "findings": [
+    {
+      "id": "CONSUMER-REINSTALL-PARTIAL-BOOTSTRAP-ROLLBACK-01",
+      "severity": "medium",
+      "path": "consumer_reinstall_v12_pinned_0150_r2.sh",
+      "line": 343,
+      "text": "If consumer bootstrap succeeds and builder bootstrap then fails, finish() invokes swapback before stopping the successfully bootstrapped new agent. restore_agents() skips any loaded label, so it can leave the already started new consumer running after restoring the old venv. The state lock prevents pass bodies while held but does not prove loaded processes discarded new imports; neither process stop nor old-code restart is checked on this rollback path. Boot out any agents started during this attempt, verify both stopped/processes quiescent, then restore old venv and bootstrap/check both against it; fail loudly if quiescence/restoration fails. Add a second-bootstrap-only failure test tracking running version/agent lifecycle. Existing bootstrap_once fixture fails the FIRST bootstrap, leaving this path uncovered."
+    },
+    {
+      "id": "CONSUMER-REINSTALL-RESULT-AGENTS-01",
+      "severity": "low",
+      "path": "consumer_reinstall_v12_pinned_0150_r2.sh",
+      "line": 377,
+      "text": "Success OKMSG says the launchd job was not touched, while this script explicitly bootouts and bootstraps both agents. Correct the result description so operator evidence reports the actions actually performed."
+    }
+  ],
+  "continuity": "Actual byte equality confirms all body code beyond the SHA256SUMS gate is unchanged from reviewedV12; rollback/RESULT findings therefore remain, not re-reviewed into closure. Artifact pins unchanged; independent original wheel/requirements/release/SHA256SUMS and selected payload verification at79ca29b1 retained.",
+  "owning_dispositions": "Architect final ans_e893085fd3a85fa0: rename-swap stands; no migration clearance for exactd45ef161..908ad1b0 range citing owner0files/0commits. Nothing filed until all three readers agree. No new layout/migration question opened.",
+  "qualification": "Saved66script/17linePASS outputs read and exact-byte/line control sources inspected, no reviewer execution. This pack does not contain the second-bootstrap-only process-version control requested by reviewer.",
+  "execution": "No script/test/venv/pip/live state/launchctl/operator-line/host/installation executed. No fresh no-active-zeofetch assertion or Do filing by reviewer."
+}

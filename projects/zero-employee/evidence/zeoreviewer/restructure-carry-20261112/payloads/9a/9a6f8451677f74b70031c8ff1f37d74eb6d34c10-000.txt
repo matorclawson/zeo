@@ -1,0 +1,69 @@
+{
+  "at": "2026-11-11T03:51:27Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / cleanup",
+  "request": "msg-architect-architect-zrv-do537-v4-20261111",
+  "decision": "CHANGES_REQUIRED_SCOPED_DELETE_LINE_V4",
+  "supersedes_current": "reviews/2026-11-11-DO537-V3-DELETE-LINE-CHILD-RESIDUAL.json",
+  "pins": [
+    {
+      "file": "do537-line-v4.txt",
+      "bytes": 5115,
+      "sha256": "02f6118289f05cd3d05db1df742d8b99bffc4101c2e5fc7f10f41d0ea4d2f799"
+    },
+    {
+      "file": "do537-v4-body.txt",
+      "bytes": 3703,
+      "sha256": "520dd7db26d04ab1dd80182d7b15c12ba0f25d6597c34cc910a88075093be501"
+    },
+    {
+      "file": "do537-v4-del.py",
+      "bytes": 1089,
+      "sha256": "8f7aae60248c466edebf04ac51ccb98c1f477d9c7969533c706a49ad9bd6d3cd"
+    },
+    {
+      "file": "mk-do537-v4.sh",
+      "bytes": 2152,
+      "sha256": "91e1b1c7dd95dd8d6bd1aa42d64a1600925831ccabc87b4a9b72868a48ac19d5"
+    },
+    {
+      "file": "do537-v4-rig.sh",
+      "bytes": 8980,
+      "sha256": "b318dc92702ddf2d46aff154fa4ea207f416096ea78cb7ed656d73c88142ff80"
+    },
+    {
+      "file": "do537-v4-rig-result.txt",
+      "bytes": 16267,
+      "sha256": "663c70c33333b5c322d25a41ccdfc7b836d1cadf36fdac12dfd2629e9db56215"
+    }
+  ],
+  "closures": {
+    "staged root substitution before delete": "SOURCE_ADDRESSED: top-level open relative to held parent plus O_DIRECTORY/O_NOFOLLOW and pinned device/inode equality refuses the F4 substituted root before deleting it. Held parent preserves F2 ancestor confinement.",
+    "ignored unique files, observation failures, three-target counts": "Prior source closures retained; no deleted-target or filesystem observers run."
+  },
+  "findings": [
+    {
+      "id": "DO537-PATH-CONFINEMENT-01",
+      "severity": "HIGH",
+      "status": "SAME_FINDING_RESIDUAL_RECURSIVE_NAMESPACE",
+      "location": "do537-v4-del.py rm(): DirEntry.is_dir(False), os.open(e.name,...dir_fd=d), rm(c)",
+      "problem": "Root descriptor is pinned, but recursive directory opens are not bound to their scanned objects. After list(scandir(d)) and e.is_dir(False), a mutator can move that child aside and put a different real directory containing unique sentinel bytes at e.name. O_DIRECTORY|O_NOFOLLOW accepts that replacement; no child fstat-to-scanned device/inode equality or enforced namespace exclusion exists, so rm(c) recursively deletes the replacement contents. Final top-level identity/probe checks can still succeed. F4 replaces only the top-level object before its identity check and does not exercise this recursive window.",
+      "required": "Retain the original requirement to exclude/refuse concurrent child namespace mutation through destructive operations, using an explicit enforced exclusion/staging protocol or equivalent object-bound design. Bind every recursively consumed directory to its admitted identity; descriptor-relative lookup and no-follow alone do not establish that identity. Another pre-open check by itself is not complete exclusion for all unlink/rmdir mutations.",
+      "control": "Disposable F5: after a nested entry is scanned/classified but before its os.open, move that nested original aside and substitute a different real directory with unique sentinel. Both replacement sentinel and original must survive/refuse, or demonstrate deletion operates solely on admitted objects under proved mutation exclusion. No reviewer control executed."
+    },
+    {
+      "id": "DO537-DELETE-PROBE-ERROR-01",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "location": "do537-v4-del.py final probe except OSError: sys.exit(0)",
+      "problem": "Every probe failure is treated as proof that the original directory is unlinked. EACCES, EEXIST, EIO, ENOSPC and other failures do not prove unlink. With an original moved aside after the last name stat, an empty replacement removed by rmdir, and a live original whose probe is denied or already exists, the handler can exit0 and shell reports removed although the original remains linked. Final name check is not atomic with rmdir, and probing can also create/remove a file in a surviving original.",
+      "required": "Accept only the exact independently established unlinked-directory result for the supported filesystem; every other errno must fail/UNKNOWN with actual errno retained. Preserve the original/replacement under namespace substitution rather than relying solely on a post-delete observation.",
+      "control": "Add pure/fixed-fixture controls injecting EACCES/EEXIST/EIO/ENOSPC at probe and a late top-level swap between final stat and rmdir. They must not report successful original removal. Existing APFS ENOENT observation alone does not cover these cases."
+    }
+  ],
+  "verification": [
+    "Complete six pinned source/line/builder/rig/result artifacts read, all byte/fullSHA pins match request prefixes.",
+    "Own inert whitespace/substitution plus JSON string encoding reconstruction exactly equals saved5115B line; candidate builder/Python/shell were not executed.",
+    "Complete v3-to-v4 body delta read. Saved rig has21PASS rows and21/0 result; F4 covers top-level substitution before open only. Repeated ln permission diagnostics retained as owner log facts, not reviewer native evidence."
+  ],
+  "boundary": "No candidate import/compile/syntax/parser/fixture/rig/observer/process/lsof/find/target Git/stat walk, rename/rmdir/rm, host or operator action executed. Static review only; do not rely on V4 line before these residuals close."
+}

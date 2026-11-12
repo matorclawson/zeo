@@ -1,0 +1,66 @@
+{
+  "v": 1,
+  "kind": "whole_operator_source_line_review",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-12T03:09:52Z",
+  "verdict": "ADEQUATE_WITH_NOTES",
+  "findings": [
+
+  ],
+  "packet": "/Volumes/ZeoWorkCS/zeo-evidence/zeo-rt/do610-close-login-session-r2-20261112",
+  "pins": [
+    {
+      "name": "PLAN.json",
+      "bytes": 691,
+      "sha256": "f4e6d7509c2d46e98572ad21a092e11e1fdc18443ffd62ea27043aa18ec094d8"
+    },
+    {
+      "name": "close_session.py",
+      "bytes": 6035,
+      "sha256": "69d3fed2fe3bd87f670997b427e8071c1eff035163306406397a35e25aefb1f2"
+    },
+    {
+      "name": "OPERATOR-CLOSE.line",
+      "bytes": 538,
+      "sha256": "1f756582af5365925736869917477b7d2198c922b2fe0ff6062f1f009ce55496"
+    },
+    {
+      "name": "test_close_predicates.py",
+      "bytes": 1107,
+      "sha256": "ff72fa5aa2c54e2632211e9c95ed753cc4a2089e8ec8325d8ed804a864a6ee93"
+    },
+    {
+      "name": "test_session_census.py",
+      "bytes": 3843,
+      "sha256": "0b4dd64b235d25b60c6467e3983eaf32781f0419db357658f492e3e6f369713f"
+    },
+    {
+      "name": "TEST-RESULT.txt",
+      "bytes": 1370,
+      "sha256": "fc3bcf8ea44db85d94da6412d63cb5d8819854064757b899adad886bad5580b4"
+    }
+  ],
+  "coverage": "Complete R2 source/PLAN/operator line, unchanged predicate tests, new session-census controls and original TEST-RESULT read; all six sizes/SHA256 independently verified; actual diff against preserved withdrawn R1 inspected.",
+  "disposition": {
+    "id": "AUX-CLOSE-SESSION-WIDE-CENSUS-01",
+    "status": "SOURCE_ADDRESSED",
+    "basis": "At both preflights list-windows requires exactly $62/@64/one pane, list-panes -s enumerates whole session and requires only original %64/PID48335 row linked to @64. Extra windows/panes or drift refuse before kill-session. Socket type/UID/inode refreshed in each preflight; existing original identity gates retained."
+  },
+  "basis": [
+    "Exact captured source/plan hashes and Mac/UID/DO gate; literal socket path/serverPID and birth, exact sessionID/name/panePID/birth/cwd/unattached/alive row.",
+    "Requires old watcher49688 absent, marker absent and no child of48335 before effect. Exclusive fsynced intent; repeats complete preflight before fixed tmux kill-session -t $62 argv, no substring/glob/kill-server.",
+    "After effect requires target session gone, original server identity intact and prior other session IDs/names retained before completion. Unknown/refusal is nonzero and no automatic retry or resurrection."
+  ],
+  "evidence": {
+    "original_test_terminal": "TEST-RESULT.txt1370Bfc3bcf8ea44db85d94da6412d63cb5d8819854064757b899adad886bad5580b4 reports7PASS",
+    "controls": "Three row predicates plus four main-path temp/fake tests for extra background window, extra pane, final topology drift, final socket drift; each asserts no kill-session call. Tests source and original output inspected, not rerun. No full successful live close test or native cleanup/close evidence claimed.",
+    "compile_bash_n": "Owner reports only; not independently executed."
+  },
+  "conditions": [
+    "Owner cites later Architect FINAL ans_71ca90b7b0fdec82 allowing marker cleanup first and separate exact close second. This review is source adequacy, not an execution authority or proof prerequisite ran.",
+    "Successful reviewed marker-only R2 cleanup and watcher departure must precede this separate operation; both exact reader dispositions and new Architect Do still required. R1 remains withdrawn/unrun, cannot reuse old line.",
+    "Selected session must remain quiescent: socket/process/session observations are sequential, not atomic against new attachment/work/topology or path change after final check. Changed state/timeout/unknown must refuse or reconcile receipt; no blind retry.",
+    "Other sessions preserved means source postcheck verifies prior IDs/names, not every pane/process or chat contents; no provider logout, credential/settings/map/LaunchAgent/account operation authorized."
+  ],
+  "limits": "Independent whole authored source/line/evidence review only. No candidate import/parser/compile/test, live process/socket/session/terminal/private state query, marker cleanup or kill-session performed."
+}

@@ -1,0 +1,53 @@
+{
+  "v": 1,
+  "kind": "design_review",
+  "issued_at": "2026-11-10T13:58:37Z",
+  "seat": "zeoreviewer",
+  "actor": "Codex/OpenAI 01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "sow": "zeoreviewer-SOW-01 rev17 / Ops recurring-feed receiving",
+  "request": "msg-zeoconnect-ops-app-feed-recurring-job-design-v1-20261110",
+  "verdict": "AMEND_DESIGN_NOT_IMPLEMENTED",
+  "artifact": {
+    "path": "/Volumes/ZeoWorkCS/zeoconnect-ops/for-council/app-feed-recurring-job-design-v1-20261110/DESIGN-recurring-feed-job-v1.md",
+    "bytes": 9586,
+    "sha256": "d4eb94205e25c93c83ac52264ef514eea5d8b1c3cf620d1dcdcc12a418d0b4fe"
+  },
+  "findings": [
+    {
+      "id": "FEED-JOB-TARGET-DRIFT-NOOP-01",
+      "severity": "medium",
+      "section": "5 steps4-5",
+      "text": "Equal input SHA versus last-shipped local state must not bypass host target verification. A target removed/replaced/rolled back after the prior success would remain wrong indefinitely under the stated no-op. Always obtain a bounded host target identity/hash even for unchanged input. Define per-profile expected prior target from the last confirmed receipt or explicit initial/adoption pin; actual unexpected drift refuses/alerts rather than silently becoming an authorized new CAS baseline. Keep read-then-rename single-writer residual explicit.",
+      "controls": "Unchanged input plus target missing, different bytes, wrong custody and known prior rollback; local receipt missing/uncertain; initial adoption with matching/mismatching approved pin."
+    },
+    {
+      "id": "FEED-JOB-UNCERTAIN-CYCLE-RECOVERY-01",
+      "severity": "medium",
+      "section": "1,5,7-8",
+      "text": "The promise that a failed cycle never touches target is too broad once rename succeeds but readback, acknowledgement or receipt write fails. Specify per-profile prepared/in-progress/confirmed/unknown states and recovery before the next mutation: retain prior bytes, intended new SHA and transaction identity; read back actual host state after lost SSH/receipt failure; do not infer safe failure or rerun blindly. Do not reuse the one-time V5 marker as an every-cycle marker. Undo bootout alone must not delete transaction/previous/receipt evidence needed to resolve an in-flight outcome. Preserve that evidence until recovery/disposition and report per-profile results independently.",
+      "controls": "Drop SSH acknowledgement after successful rename, failure writing local success receipt, process death before/after commit/marker transitions, retry after restart, uninstall during unknown transaction; no unqualified FAILED_SAFE or loss of recovery inputs."
+    },
+    {
+      "id": "FEED-JOB-CYCLE-BOUNDS-01",
+      "severity": "medium",
+      "section": "5 and10",
+      "text": "Define finite validation, SSH/remote and total cycle bounds, including safe cleanup/reaping and no overlap after a supervisor timeout while descendants may remain. A local flock only prevents overlap while it remains owned; killing a wrapper does not prove remote execution stopped. On timeout classify outcome unknown where a write may have occurred, and reconcile before retry. Keep the next scheduled cadence from starting another writer while custody is unresolved.",
+      "controls": "Stalled source/validator/SSH/host operation, wrapper termination with retained child, and next cadence firing while a previous remote transaction remains unresolved."
+    }
+  ],
+  "recommendations": {
+    "input_location": "Recommend optionA private home outbox, retaining reviewed producer atomic rename and ownership. Ensure runtime executable/config/state/receipts dependencies also avoid inaccessible /Volumes paths; coordinate one restage with producers. This is reviewer recommendation, Architect chooses location.",
+    "tier2": "Agree retaining disabled rows until the actual qualified semantic validator/runtime and App publisher contract are pinned. Prefer one owning host publisher for CAS/previous/receipts rather than divergent implementations; zeoapp owns the exact interface/target names, Architect owns runtime/custody decision. No shallow Python replacement.",
+    "alerts": "Recommend producer-owned open-only projection; transport validates and ships bytes. If Architect explicitly assigns projection production to this job, freeze mapping/unknown-urgency behavior/source-time/order/truncation policy first; do not silently substitute generation time for observation time.",
+    "custody": "Standing unattended root-key use versus restricted route is explicitly Architect-owned. Reviewer does not choose a new identity or convert one-off approval into unattended privilege. Remove implicit default authorization: carry the actual existing or new Architect decision into the frozen design. No additional Council round requested.",
+    "config": "Pin bounded strict config with fixed profile/target/validator mappings from owning App table; rows must not become arbitrary shell commands or remote paths. Define supported timestamp form/tolerance per profile from owner semantics. Defer unknown profile contracts rather than pretending schema coverage."
+  },
+  "priorities": "Do505 reinstall and Do506 refresh stay ahead. No script/test/runtime/host operation authorized or performed by this design review.",
+  "additional_received": {
+    "message": "ans_4c8a73d967f17bef",
+    "fact": "Architect reports signedPR167 at71043b6c, receipt apr1-1411750493-167-71043b6c73fc4414c6efcef49f1bf21e9da2772d, test-comment LOW next touch. Signing is peer-reported, not merge/install observed. Final/no-answer notice; no reply.",
+    "refresh": "Existing V6 source/final-line adequacy retained at8320d550. Newly requested template cmp independently equals final after only two approved pin substitutions; no repeated source review or host run."
+  },
+  "next": "Ops amend these transport semantics within the same design; Architect supplies the already-requested location/projection/custody decisions and App supplies validator/publisher interface. Then bounded code/controls through existing review workflow.",
+  "continuation": "Existing Messenger wake; no reviewer execution job."
+}

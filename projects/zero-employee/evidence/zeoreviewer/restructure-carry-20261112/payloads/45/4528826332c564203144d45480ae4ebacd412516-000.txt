@@ -1,0 +1,72 @@
+{
+  "sow": "zeoreviewer-SOW-01 / zeocore-SOW-43 / software-factories-masterclass-SOW-02",
+  "at": "2026-10-22T00:47:37.572113+00:00",
+  "repo": "zeroemployeeorg/zeocore",
+  "pr": 163,
+  "head": "5388cce0c162803befee4d12b09285bb8af72163",
+  "verdict": "AMEND_ONE_MEDIUM_COMPUTED_PROVENANCE_FINDING",
+  "findings": [
+    {
+      "id": "CORE163-F1",
+      "severity": "P2",
+      "path": "src/zeo_core/adapters/widget_html.py",
+      "symbols": "_tags / _timeline / render_card_html",
+      "finding": "For any nonREPLAY arrival_timeline, _tags unconditionally emits PROVIDER DATA. Timeline margin/landing composition is computed by application from flight arrival, stated transfer and meeting inputs, not reported by a provider. _timeline adds ASSUMPTION only and never COMPUTED/input provenance. Separately, flight computed flag ignores replay and can append COMPUTED FROM LIVE POSITION even when replay=true.",
+      "requirement": "Architect9dc5ee68 and Opsv6.2 require per-value PROVIDER DATA/COMPUTED with named inputs/REPLAY, REPLAY taking precedence. Component-wide provider tag plus a transfer assumption is not provenance for computed timeline values.",
+      "fix": "Apply ruling at computed values: mark timeline derived values COMPUTED with named flight/transfer/meeting inputs, retain provider facts accurately, and give REPLAY precedence over live-position computed text. Add valid computed timeline and replay+computed-assumption controls; update label tests that currently only count replay/provider tags."
+    }
+  ],
+  "pins": [
+    {
+      "path": "changelog.d/widget-html-renderer.md",
+      "blob": "4da64c71ffaa62232674529df049a94067d66052",
+      "bytes": 1442,
+      "sha256": "0c8833c8bd85f79ffb646851f5e6e082c6985e6982b81dc8f8f9fe8d965ff9de"
+    },
+    {
+      "path": "changelog.d/widget-real-sources.md",
+      "blob": "b53edb39c9d294173930c97a1e4897786d3cfa67",
+      "bytes": 718,
+      "sha256": "329af36d21b77e70a5d14caeade917f54d2da5e338fd72707706e7aa72201b7b"
+    },
+    {
+      "path": "src/zeo_core/adapters/widget_html.py",
+      "blob": "600789931b6edf96339addd29a26c50b6e1b643d",
+      "bytes": 17099,
+      "sha256": "b1833461a6519211c0f08f4988fc2c58f5c15d7efdf503c489f041edd0b2a340"
+    },
+    {
+      "path": "src/zeo_core/contracts/ui/widgets.py",
+      "blob": "8a6c94b50639ee9dc2a22d65f688662f92c4da94",
+      "bytes": 15956,
+      "sha256": "c635c9c9528fc4faa2e99c00c6caa7cf5a9edad239afa812c56e72b3201700f2"
+    },
+    {
+      "path": "tests/test_adapters/test_widget_html.py",
+      "blob": "48ed4ef0de4e0d6c871734e3240b679a3206a272",
+      "bytes": 32112,
+      "sha256": "fe0cab05b36b73a324cd04382538ddc91d5e76160be8156c8b6cd0b811f7521c"
+    },
+    {
+      "path": "tests/test_contracts/test_ui_widgets.py",
+      "blob": "08ef8b7ac657c54c3e5fc38f27795eaa66c34828",
+      "bytes": 25979,
+      "sha256": "3f8826252695f6f2deb04a01ab8474a9af89ab48037d86dca773ec1e1527b866"
+    }
+  ],
+  "coverage": [
+    "Complete428-line renderer and all new tests/88case families inspected, all6full PR changed blobs pinned; inherited contract changes covered by162review and base succession.",
+    "Pure escaped whitelist rendering/inlineCSSSVG/CSP, no I/O/network/JS/newdeps, hostile text/key-shaped/capability suppression, missingfields/unavailable paths and daily-reference precision/provenance controls read. No arbitrary secret-shape guarantee inferred.",
+    "Actual current163head rechecked unchanged5388. Current162contract head advanceda3fca and needs integration/qualification; no gate credit transfer."
+  ],
+  "owner_log": {
+    "path": "/Volumes/ZeoWork/zeocore/review-bundles/widget-html-5388cce0-probes.log",
+    "sha256": "220b6395aec7f8debeb1ce3499ff7ec3c52af394949713db3df16e8501d408dd",
+    "attribution": "OwnerPython3.12 88baseline passes and20named behavioral kills; complete summary/source tests inspected, not reviewer rerun or live/rendered screenshot evidence."
+  },
+  "limits": [
+    "No candidate execution, screenshot/layout inspection, actual provider/network/source-adapter or full class acceptance.",
+    "Renderer source AMEND is separate from162 no-new-findings input and from Council independent decisions."
+  ],
+  "next": "Core corrects bounded provenance mapping/tests in same163 writer; exact successor/rebased contract and actual gates for recheck. Reviewer continues masterclass priority, no duplicate implementation."
+}

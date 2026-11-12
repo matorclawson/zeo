@@ -1,0 +1,124 @@
+{
+  "at": "2026-11-10T20:41:17Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / Ops11 Runtime715 App34",
+  "decision": "CHANGES_REQUIRED_SCOPED_CORE_SOURCE_V1",
+  "request": "msg-zeoconnect-ops-ops-actuator8-core-v1-20261110",
+  "packet": "/Volumes/ZeoWorkCS/zeoconnect-ops/for-council/actuator-v8-core-v1-20261110",
+  "pins": [
+    {
+      "file": "actuator8.py",
+      "bytes": 35388,
+      "sha256": "17c8711dc2aa9607c850cb06d7c044e540a4c50c203062384a788eb91b191abb"
+    },
+    {
+      "file": "fakehost.py",
+      "bytes": 16078,
+      "sha256": "8fb88d66c1a0306c7b8d1b454395e2c52ec61607b698af7bacfd88aa71ce39e8"
+    },
+    {
+      "file": "body_actuator8.py",
+      "bytes": 41208,
+      "sha256": "539848210aac899a64cb241971b9743e21c50b541ce5b40d378768f187735592"
+    },
+    {
+      "file": "test_actuator8.py",
+      "bytes": 1260,
+      "sha256": "70bed9986744f1f8b1159bb453e8d1ec2dbd3578ac3507409e60c2c66d93aa2b"
+    },
+    {
+      "file": "mutants_actuator8.py",
+      "bytes": 19112,
+      "sha256": "264a8fbb676f9d384de0b5554a2012c8aa80fa70cc625180ee263148f1379dce"
+    },
+    {
+      "file": "README.md",
+      "bytes": 9818,
+      "sha256": "29e92657b2b77976d3ce02b91f28ec1d074ec26b2e812ecf73fce6f68ea18bbb"
+    },
+    {
+      "file": "out/test-actuator8-output.txt",
+      "bytes": 26,
+      "sha256": "a5ea1772a8c48208ade50f6854d2d9293910c5a3351a01575c6725a20d72482e"
+    },
+    {
+      "file": "out/mutants-actuator8-output.txt",
+      "bytes": 15894,
+      "sha256": "773f185b679c4401ee3a54755eb58b7146eb3c3d81a6dcaa7f3ed0ca09da2fbd"
+    }
+  ],
+  "findings": [
+    {
+      "id": "ACTUATOR8-TERMINAL-WRITE-RECOVERY-01",
+      "severity": "HIGH",
+      "locations": [
+        "actuator8.py:530-550",
+        "actuator8.py:655-662",
+        "body_actuator8.py:366-380"
+      ],
+      "problem": "_finish mutates the live recovery record before its terminal commit: appends a terminal answer, clears op, sets IDLE and may swap current/previous. If that commit raises WriteFail, the normal transition catch calls _reclose and _unknown on this already-mutated object. A later successful write saves UNKNOWN with op null and the terminal history/current changes, losing the operation snapshot/id needed by reconcile. reconcile then refuses no-such-pending-operation. Duplicate transition lookup can also return the stored COMMITTED answer while the route is closed and the operation is UNKNOWN.",
+      "required": "Build terminal records from an isolated deep copy. Do not replace the live pending recovery state or success history until durability is established; on uncertain terminal durability, observe/reconcile the actual durable record under the lock, reclose as required and preserve operation identity, generation, snapshot and honest stored answers. Cover failure before rename and after rename/before parent fsync; preserve the pending operation on abort and rollback terminal paths too.",
+      "controls": "Owner fault fixtures must inject every terminal persistence boundary, then assert no false success replay and successful attended reconciliation with the same op id/generation/snapshot. Current write-fault test checks only schema equality, not these invariants."
+    },
+    {
+      "id": "ACTUATOR8-ROLLBACK-DEPARTURE-01",
+      "severity": "HIGH",
+      "locations": [
+        "actuator8.py:693-709"
+      ],
+      "problem": "Rollback stops candidate units but proves only that no private-store holders or port listeners remain. It never requires their cgroups empty, unlike the forward stop path. A surviving child with no listener or currently open private file passes, and restore/auth retirement/previous startup can run while candidate code remains alive. A missing candidate manifest silently selects an empty stop list.",
+      "required": "Retain/validate the recorded candidate unit identity and prove each candidate cgroup empty with complete fresh observations before restore or auth effects. Missing manifest/unit mapping or unreadable/incomplete process evidence must stay fenced UNKNOWN. Do not treat an empty fallback services list as proof of departure.",
+      "controls": "A stopped unit with a surviving non-listening child and no current private-store FD, missing manifest and unknown cgroup observation must prevent restore/auth/start. Confirm the same behavior during reconcile."
+    },
+    {
+      "id": "ACTUATOR8-CONTROL-SHORT-WRITE-01",
+      "severity": "HIGH",
+      "locations": [
+        "actuator8.py:228-249"
+      ],
+      "problem": "_commit calls os.write once and ignores the returned byte count, then fsyncs, renames and reports the record durable. A successful short write can install truncated control JSON and permit later effects or a terminal success with an unreadable recovery record.",
+      "required": "Use a bounded complete-write loop or refuse a short write before rename, preserving the prior durable record. Validate/custody-check the temporary file as required; handle persistence uncertainty without clearing recovery authority.",
+      "controls": "Inject positive short writes at prepared, intermediate and terminal records, not only an fsync exception. Verify no torn record becomes authoritative, no false durable success, and the same operation remains recoverable."
+    },
+    {
+      "id": "ACTUATOR8-RECOVERY-AUTH-TARGET-01",
+      "severity": "HIGH",
+      "locations": [
+        "actuator8.py:613-620,710-715,743-748"
+      ],
+      "problem": "Activation can fail auth_retire(python) after STATE_CAPTURED, before recording AUTH_RETIRED or a snapshot. _unknown sets phase UNKNOWN. Reconcile routes UNKNOWN to _rollback_core; that retires only ts and restarts the recorded current Python units. Python auth retirement was never proven successful, so old Python authentication can be admitted again. This is separate from terminal-write and departure defects.",
+      "required": "Record per-namespace retirement progress and require positive retirement of the namespace that will start after any restore and before startup. Reconcile must not infer Python auth was already moved aside after a partial/failed retire operation; ambiguity stays fenced. Preserve account/data state.",
+      "controls": "Inject failure/partial effect for each auth namespace and crash around retirement; reconcile must not restart the target namespace until its auth retirement is positively established. Include no-snapshot UNKNOWN recovery.",
+      "peer": "Runtime ACT8-RECOVERY-AUTH-RETIRE-TARGET-01 independently checked by static path tracing; its isolated execution remains peer evidence only."
+    }
+  ],
+  "independent": [
+    "Read the entire 774-line core; read relevant fake adapter and write-fault/recovery fixture sections plus the test loader. Full fixture/mutant implementation review not claimed.",
+    "Compared route, health, recovery and stop ordering to accepted exact V7 design 44154 bytes / SHA256 352533181e4943520ca3bb1b4d29d3e30552adac3829a4fe45ac23f86dc689cb.",
+    "All eight packet manifest hashes and all five saved full-mutant input header hashes match. Counted 88 rows: 87 caught, one executable-path survivor, zero ERROR rows.",
+    "Owner 164/0 and nested crash counts remain saved fixture reports, not reviewer execution or real process-death proof. Survivor equivalence is not independently established."
+  ],
+  "readme_choices": {
+    "1": "Generation-bound accept/abandon syntax is a reasonable explicit closure; document the public grammar consistently.",
+    "2": "Conservative attended rollback rather than completing forward is within this scoped core design, subject to the recovery findings.",
+    "3": "Lazy expiry and a fresh acceptance record on a later approved activation fit the design; no automatic rollback inferred.",
+    "4": "Every health sample passing is an acceptable stricter bounded policy; native tuning remains separate.",
+    "5": "Do not infer rollback prechecks waived. Bind the previous release own executable/unit/cache/custody/listener requirements before effects; TS-only checks must be replaced by the appropriate previous-schema checks, not silently omitted. This remains a source-completeness item for the successor.",
+    "6": "The proposed record schema is not accepted as fully strict by this review: nested types/keysets, semantic state/op consistency and recovery invariants require further validation. A check hash alone is not schema validation.",
+    "7": "Expected custody epoch comparison is reasonable; it establishes no custody authority itself.",
+    "8": "Close-route-before-inner-lock and safe current-release reopen on refusal fit the design only when recovery identity and previous health are preserved.",
+    "9": "Injected clock bounds are fixture behavior; actual bounded locks remain a native adapter obligation.",
+    "10": "Unlocked-writer observation is an unimplemented adapter, not a proven detector.",
+    "11": "Compatibility table remains input 15 NOT_HELD; injected acceptance is not App qualification.",
+    "12": "Keep failed previous health fenced UNKNOWN; attended recovery must retain its operation, as required by finding 1."
+  },
+  "limits": [
+    "Core source changes required, no whole actuator approval. I8/census, H1/R1, Mac stages, real adapters and packaging are outside this packet.",
+    "No candidate code, import, AST/syntax checks, fixture/rig/mutant execution, host SSH, locks, processes, install, route changes, rollback or deletion executed.",
+    "Real systemd/cgroups/kernel listener identity/proxy/hairpin/reboot/SQLite/flock and all section 11 inputs remain unqualified.",
+    "Same source case, direct Ops repair and exact successor receiving. No operator line, enablement, new round or host job requested."
+  ],
+  "peer_receiving": {
+    "message": "msg-zeo-rt-rt-actuator8-core-v1-recovery-findings-20261110",
+    "overlap": "Runtime independently reports same terminal-write and candidate-departure roots. Auth recovery adds the fourth independently traced HIGH. Original three findings retained."
+  }
+}

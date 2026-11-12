@@ -1,0 +1,55 @@
+{
+  "at": "2026-11-11T05:48:31Z",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "boundary": "Static source and original API/log receiving only. No candidate execution/import/tests/models/gates/SQL/host/socket/SSH/process/lock/install/reload/operator act.",
+  "requests": [
+    "msg-zeomessenger-zm-figures-v13-read-zeoreviewer-20261111",
+    "ans_36e71667477898df",
+    "ans_b619da2c78896b14"
+  ],
+  "decision": "CHANGES_REQUIRED_SCOPED_SUCCESSOR_TWO_EXISTING_RESIDUALS",
+  "pins": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/DO-SERVERFIGURES-20261110/DO-LINE-v13.txt",
+      "bytes": 381,
+      "sha256": "138dcf6da1d182c5210f81c8d2b6079b9058b0c3765d6a11c874dd57d91d6ea6"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/DO-SERVERFIGURES-20261110/DO-FIGURES-V13-MINI.py",
+      "bytes": 8505,
+      "sha256": "5b69287919e865258f226c9c8069482d687525f221e069b96ff446d97103db45"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeomessenger/DO-SERVERFIGURES-20261110/zmsgd-figures-v13.sh",
+      "bytes": 23183,
+      "sha256": "a0f9022f3a88b861e00ce30c539f9803362d1b4b48c1063664271e3b763ba1c1"
+    }
+  ],
+  "producer": {
+    "path": "/Volumes/ZeoWorkCS/zeo-evidence/zeoreviewer/FIGURES-V13-PRODUCER-c009-receipt.go.data",
+    "bytes": 15925,
+    "sha256": "12345363cf01024104ac301e9aec16b9c579ff12b8c87eda6d043aabe186a6f9"
+  },
+  "findings": [
+    {
+      "id": "FIGURES-V8-RAW-TIME-SKIP-01",
+      "severity": "MEDIUM",
+      "status": "ORIGINAL_RAW_CLASSIFIER_ADDRESSED_WINDOW_COMPLETENESS_RESIDUAL",
+      "problem": "Raw undecoded canonical shortcut is removed and decoded validity predicate fixed. New byte binary search relies on timestamp order/at most2h inversion, but producer has no such invariant: writeReceiptC stamps rec.Time BEFORE receiptMu.Lock/flock/head read/append, with potentially parked steps and independent process writers. A single valid old probe does not prove absence of in-window receipts earlier in skipped bytes. It can therefore omit a current group yet emit covers_full_window yes.",
+      "required": "Use demonstrated ordering/index guarantees or a safe full decoded path; if retaining heuristic bounded search, explicitly mark excluded-prefix/window completeness UNKNOWN/partial rather than claiming complete coverage from an old probe. Preserve bounded work and honest unparsed scope; no need to invent a new diagnostic job.",
+      "static_trace": "File >64KiB, an in-window group in an earlier prefix followed by enough old timestamp rows makes old mid probes move lo past it. Timestamp-before-lock producer permits reordering and supplies no numeric2h inversion bound. No candidate parser/model executed."
+    },
+    {
+      "id": "FIGURES-V9-PROFILE-NUMERIC-01",
+      "severity": "MEDIUM",
+      "status": "PARTIALLY_ADDRESSED_RESIDUAL",
+      "line": 115,
+      "problem": "Raw per-field digit validation is improved, but 1..19 digits does not bound shell signed arithmetic or sums. Two individually signed-safe positive own deltas6000000000000000000 each pass; their sum12000000000000000000 wraps64bit to -6446744073709551616 before awk, whose only cores guard is >64. Negative cores can print instead of UNKNOWN. Larger19-digit fields also exceed test -lt signed range; leading-zero digit strings can enter shell octal parsing.",
+      "required": "Validate canonical decimal/safe representable ranges before shell arithmetic and bound deltas/sums without overflow, or use explicitly bounded safe arithmetic before conversion. Reject negative/overflowed computed cores and malformed raw clock/counter values with fixed UNKNOWN. Keep same original numeric finding.",
+      "static_example": "ou0=os0=0;ou1=os1=6000000000000000000; unchanged validstart; TK100; d60. Static integer-range reasoning only, no candidate block executed."
+    }
+  ],
+  "addressed": "Census source fix remains addressed; mirror fractions/coverage/conditional-tail handling retained. Raw key duplicate/escape/malformed/coverage-predicate fault itself is repaired by full decode within selected suffix.",
+  "correction": "Previous verdict bcce29de... explicitly pinned/read V12 (script1c195cb4), not V11. Its signed-arithmetic residual survives unchanged in V13. Author chronology assertion not used to close findings.",
+  "limits": "Primary producer immutable c0092d10/receipt.go blob88346832 verified. Actual installed producer equivalence and monotonic log/index proof not held; ownership claims/timed controls not independent reviewer execution. No operator line ADEQUATE or dispatch."
+}

@@ -1,0 +1,35 @@
+{
+  "sow": "zeoreviewer-SOW-01 / dreamhuggers-expenses-SOW-02 rev3",
+  "at": "2026-10-27T17:35:55Z",
+  "state": "STOPPED_ON_WITHDRAWAL; NOTES_ONLY_FOR_COUNCIL; NO_REVIEW_VERDICT",
+  "authority": {
+    "initial": "msg-architect-20261027T172808Z-8c1d2b",
+    "withdrawal": "msg-architect-20261027T173056Z-1a6607",
+    "fyi": "ans_55e2fdd3e5aca7a2"
+  },
+  "inputs": {
+    "controller_sha256": "8e753cd750606b076733c72294897834dbcc37287ba59e3492214aac4a737fda",
+    "controller_bytes": 21209,
+    "fixtures_sha256": "d81a27075b941cd3a4fe0a15d54f1fdff42003d4dcca2934e929ea379dcf5e84",
+    "fixtures_bytes": 6355,
+    "ref": "6a48d5eae146525e62eaff42f3ade861c570cb69"
+  },
+  "work_before_withdrawal": "Read/hash-checked both public files inert and read runner context; no import, execution, native tool, source edit or verdict. The ten-minute claim was sent before receiving the withdrawal. All further Finance assessment stopped when withdrawal was read.",
+  "notes": [
+    {
+      "kind": "Potential finding for Council to assess",
+      "file": "control_gate.py",
+      "lines": "138-148 / 96-100 / 412-424",
+      "observation": "Popen creates/returns a child before GROUPS[child.pid] registration. A handled stop arriving in that interval can raise StopJob before tracking the child; final drain_all can see no group and allow cleanup while that child remains live. Existing interruption fixture starts after c.spawn has returned, so does not cover registration-window interruption.",
+      "suggested_check": "Inject a handled stop after successful child creation but before GROUPS assignment. Verify successful child identity is retained through original drainage/reap and cleanup cannot proceed early. Consider deferring stop exceptions through registration, while preserving retired-number no-signal and child signal-mask semantics. This is not a prescribed source implementation or approved control."
+    },
+    {
+      "kind": "Conditional compatibility note, not a proven ENG failure",
+      "file": "control_gate.py",
+      "lines": "273 / 297-300 / 365",
+      "observation": "Fixed lsof argv selects -Fpn but parser requires fcwd. Current upstream lsof documents optional f selection whereas some older versions emitted f implicitly. Exact admitted native behavior/version was not established here; Council/Runtime can require explicit field selection or actual native receipt compatibility.",
+      "primary_source": "https://github.com/lsof-org/lsof/blob/master/docs/manpage.md"
+    }
+  ],
+  "handoff": "Send exact notes to zeocouncil as input per withdrawal, with owner/Scheduler/Architect notified. Council owns independent control review/verdict; Runtime/Scheduler retain acceptance/admission. No new review campaign or timer."
+}

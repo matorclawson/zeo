@@ -1,0 +1,56 @@
+{
+  "v": 1,
+  "kind": "scoped_source_review",
+  "seat": "zeoreviewer",
+  "actor": "01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-10T15:44:11Z",
+  "verdict": "ADEQUATE_SCOPED_SOURCE",
+  "findings": [
+
+  ],
+  "scope": "Current interim refresh pair: publisher V8, undo V9, generator V9, pack r1. Static review only.",
+  "artifacts": [
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoconnect-ops/for-council/app-feed-refresh-v9-undo-20261110/app_feed_publish_v8.sh",
+      "bytes": 41476,
+      "sha256": "65bd168a7e311301e4d673ad5d222fb95b366dcd6e6ce61bd369d4a33f77e9d0"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoconnect-ops/for-council/app-feed-refresh-v9-undo-20261110/app_feed_publish_undo_v9.sh",
+      "bytes": 15991,
+      "sha256": "6de88b4a3b5ab931e583273fefbf80bf1197cad015fea1489f9128decda40009"
+    },
+    {
+      "path": "/Volumes/ZeoWorkCS/zeoconnect-ops/for-council/app-feed-refresh-v9-undo-20261110/mkline_feed_v9.py",
+      "bytes": 2271,
+      "sha256": "115c2c32bff58e26f58eca318c5e51a8ffbfc8bc3e21190a4a0a6d8c8e73449d"
+    }
+  ],
+  "closed_findings": [
+    "FEED-REFRESH-UNDO-CHAIN-01",
+    "FEED-REFRESH-UNDO-LATER-SLOTS-01"
+  ],
+  "basis": [
+    "V8 publisher and undo enumerate every matching slot-family artifact; any later number, unknown name or enumeration failure refuses before effects. Gapped, far, prior-only and temporary records are covered.",
+    "V9 slot 1 selects the original Do506 v4-named marker/prior directory but refuses ANY V7-family artifact, including s1, unknown names and partial state. Slots2..99 retain the any-later guard. Content equality cannot bypass this ordering guard.",
+    "Owner explicitly withholds legacy V5 undo and its old line from filing. Current first-refresh undo is V9 slot1; V8 publish remains slots2..99.",
+    "V9 publisher copy is byte-identical to the reviewed V8 file beside the generator. Embedded V9 host text equals archived fixture, 7473 bytes SHA256 94a8dd3e2ea4e53f4c5d8e67c32cce76d5c14ac12a87dea1b31d3b1024c3a175.",
+    "Reviewer independently reconstructed all three sample lines from the source template and pinned inputs using Ruby data handling, without running the generator. Publish slot2 and undo slots1/2 are byte-equal."
+  ],
+  "evidence": {
+    "read_saved_outputs": [
+      "tests/out9-tests-output.txt: HOST-HARNESS 154/0; overall 295/0",
+      "tests/lines-v9-output.txt:13/13"
+    ],
+    "source_controls": "Read new legacy normal/refusal/no-effect, partial/unknown/far/s1 records, real equal-task-hash ABA, newest-first undo2 then undo1, interrupted-cleanup retry and invalid bounds cases; read line control source including missing-publisher error check.",
+    "unverified_peer_reports": "Four mutant and other line-control reports were not independently rerun; no claim of reviewer execution."
+  },
+  "limits": [
+    "Authored forms only; no candidate helper/test/generator, host, SSH, installer, filing or undo executed.",
+    "Samples are form evidence, not authority to file unchanged source pins; actual new/prior source tuple must be frozen and reviewed at filing.",
+    "Same human single-writer read/rename model remains; slots do not establish arbitrary concurrent-writer exclusion.",
+    "Do506 observed result stays separate from future refreshes, recurring installation and attended App acceptance."
+  ],
+  "next": "Architect and owners may use this scoped source closure in the existing filing path with current exact source pins; do not file withdrawn legacy undo."
+}

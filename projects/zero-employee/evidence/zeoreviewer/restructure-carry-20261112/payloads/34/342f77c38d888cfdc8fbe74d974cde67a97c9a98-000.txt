@@ -1,0 +1,43 @@
+{
+  "at": "2026-11-11T22:08:47Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / pomar-SOW-87",
+  "message": "msg-pomar-pomar187-f7b9-whole-source-review-zeoreviewer-20261111",
+  "head": "f7b950f833ae793eecce93577ba17045c7acc3be",
+  "tree": "092a356f25c494e578f0f67d15884f27fa4e54b7",
+  "base": "85d339dd6efe0641c76ff7307f47f3baea113c93",
+  "decision": "WHOLE_SOURCE_REQUEST_CHANGES",
+  "findings": [
+    {
+      "severity": "medium",
+      "path": "internal/artifactreturn/receive.go",
+      "line": 377,
+      "text": "ARTIFACT187-POSTREAD-DEADLINE-01: Receive checks ctx.Err before source.Read, then writes n>0 bytes without rechecking cancellation after that potentially blocking read. The cancellation callback closes the reader; a conforming reader can unblock with both bytes and an error (or buffered bytes after cancellation). Those bytes are written at385 after the logical transfer deadline; ctx.Err is checked only later. Acceptance eventually fails, but the promised no-new-payload-writes-after-expiry boundary is not enforced at this dispatch point. Recheck ctx.Err immediately after Read and before any payload write, retaining the original claim/failed evidence; add a reader control that cancels during Read and returns a nonempty fragment, then assert that fragment never lands on disk and no set is accepted. This asks for logical checks, not a hard bound on an in-flight filesystem write or dependency teardown."
+    }
+  ],
+  "scope": "All33 whole-PR changed postimages independently primary Git-blob verified, change paths reviewed across CLI, protected class, manager admission/result/serving, Go guest exporter and Swift frame/sink/helper; owner snapshot33 sizes/SHA256 equal.",
+  "review": [
+    "Guest exporter anchors and identity-checks nonsymlink/nonblocking single-link job-owned regular leaves; two bounded hash passes and terminal frame prevent mutation/truncation acceptance. Shared Go/Swift fixture and negative controls reviewed.",
+    "Swift retains writer errors and requires finish, closed exact names, per-file and aggregate budgets, stderr refusal and exit status. Logical write/acceptance checks exist; dependency RPC/stop/delete may outlive logical deadline, explicitly documented.",
+    "Artifact class opt-in requires root-owned single-link regular protected profile, nonroot fixed source workload, closed output set, explicit Git source, release shim; per-run inputs refused. Ordinary caps/legacy paths remain separate; versioned helper verb refuses old-helper downgrade and reconciliation recognizes both verbs.",
+    "Manager only serves complete successful signed set; failed original execution/missing artifact marks all incomplete. Client independently verifies key/closed expected tuple/signature/policy/count/hash before payloads. Private destination and durable no-replay claim from186 retained.",
+    "Existing receiver tests cover blocked stream cancellation and late Close acceptance refusal, but do not cover n>0 returned by the Read that observes cancellation. New integration exposes the payload-write gap identified above."
+  ],
+  "receiving": {
+    "immutable_commit": "e25ba8d0a9b5d4eb2312a2369638b05c0caea578",
+    "receipt_path": "projects/pomar/evidence/pomar/owner54-cleanup-20261108/ts-switch-critical-path-20261111/artifact-transport-integration-f7b950f/RECEIPT.json",
+    "native_log": {
+      "bytes": 41643,
+      "sha256": "53f5d38558b4dee7c422dc93d5ddbf3c4764d1ed12face2ffe7bea3b4132c621"
+    },
+    "terminal": {
+      "bytes": 446,
+      "sha256": "ef8e9d4a9946c759f8999092d73140493fa3eb3fe3624cf6ef4167b960396a79"
+    },
+    "verification": "Receipt/log/terminal/helper compatibility primary contents Base64/Git-blob verified. Exacthead raw header and native make verify GREEN, Go/race/Swift suites including97 Swift tests and normal fork push observed; terminal exit0 ended21:51:48.489562Z. No gate execution by reviewer.",
+    "source_snapshot": "All33 recorded source bytes/SHA256 match independently primary-verified postimages."
+  },
+  "limits": [
+    "Source-only request_changes; no guest artifact/class/install/release/adoption/CLI run or extra probe. Independent of tonight routeB.",
+    "Earlier186 approval is not whole187 approval. New finding concerns receiver integration boundary, no claim that a bad set is accepted."
+  ]
+}

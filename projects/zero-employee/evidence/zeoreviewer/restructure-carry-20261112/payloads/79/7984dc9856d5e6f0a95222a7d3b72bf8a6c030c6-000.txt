@@ -1,0 +1,425 @@
+{
+  "at": "2026-11-11T21:20:22Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / retained Rasa contribution maintenance",
+  "message": "msg-rasa-rasa-nourishher-pr200-767-source-review-20261111",
+  "repo": "RasaHQ/rasa-community-resources",
+  "pr": 200,
+  "head": "7671a6b771352efa41cb6d7b1523f55961870a8e",
+  "base": "c6188e811246d1422c22e6ed64eb3fe65391ad33",
+  "decision": "CHANGES_REQUIRED_SCOPED_CONTRIBUTOR_SOURCE",
+  "scope": "Whole newly integrated NourishHer contributor source and bounded integration delta over independently reviewed PR199 at876b2097; static source review, no native/product/merge approval.",
+  "findings": [
+    {
+      "id": "NOURISH200-SENDER-STORE-ISOLATION-01",
+      "severity": "medium",
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/lib/store.py",
+      "line": 95,
+      "text": "Distinct REST sender IDs alias the same profile/log/plan files: a.b and a_b both map to a_b; IDs with a shared first 128 safe characters also collide. Missing tracker identity silently maps every such caller to default, which also aliases literal sender default. All profile and meal tools use this mapping, so a second sender can read/change the first sender's stored profile and history. The existing userA/userB control misses these cases. Use a collision-resistant mapping of the full exact nonempty sender identity and refuse absent identity for persistent reads/writes; add punctuation, long-prefix and missing-identity isolation controls. Keep any existing-data transition explicit."
+    },
+    {
+      "id": "NOURISH200-EMPTY-REPLY-REPLAY-01",
+      "severity": "medium",
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/ui/index.html",
+      "line": 285,
+      "text": "The send loop re-POSTs the same state-changing message up to seven times whenever the REST reply is empty, with no operation ID/deduplication. The project itself documents Bug8: failure can occur after tool execution/profile save. log_meal/log_symptom/referral append immediately, so a successful append followed by a failed final LLM response can become multiple records, changing history and behavioural counts. An empty reply does not prove no side effect occurred. Stop automatic replay on an indeterminate outcome, or implement end-to-end operation deduplication; cover persisted side effect followed by an empty response."
+    },
+    {
+      "id": "NOURISH200-HISTORICAL-EVIDENCE-SURFACE-01",
+      "severity": "medium",
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/docs/mantle-features.md",
+      "line": 24,
+      "text": "This directly linked feature matrix still states unqualified 4/4 pass on the live OpenAI-primary orchestrator and says the nutrition case grounds the reply in a real USDA call. The repaired README/validation matrix explicitly say the historical tested SHA/date are unrecorded and these runs were not repeated for this head. The nutrition e2e fixture asserts only flow_started:nutrition_qna, not execution of the USDA tool or returned data. Bring this remaining evidence surface into agreement: historical contributor report, unbound date/SHA/not current-head qualification, and routing-only assertion; no paid rerun required."
+    }
+  ],
+  "receiving": [
+    "Primary PR OPEN at exact7671a6b771352efa41cb6d7b1523f55961870a8e, basec6188e811246d1422c22e6ed64eb3fe65391ad33. All70 stacked-delta postimage blobs fetched via GitHub contents/blob Base64 and independently Git-blob verified.",
+    "Complete nontruncated original43/current Git trees each have66 NourishHer files. Exactly64 retain identical blob hashes/modes; only README and docs/validation-results change. Original43 exact9deb2f85 and its three contributor commits are ancestors; compare from876b2097 is ahead6/behind0. Runtime/test/reference/manifest/lock preservation verified; preservation does not dispose newly identified contributor defects.",
+    "Stacked delta outside66-projectfiles is exactly new devcontainer, two WaveREADME table rows, and generator/test changes. Prior five project integrations are retained. Required order remains199 before200; original43 attribution must remain pending integration.",
+    "Manifest and lock resolve own rasa-pro3.20.0.dev6; Python3.12 admitted. Config projectcwd/own lock installation, 5005 Inspector forwarding and helper command agree. Existing install.sh invokes make-env.sh, satisfying Makefile guard-env without copying another project credentials.",
+    "Declared RASA_LICENSE/OpenAI/Groq/Gemini/Deepgram keys required, USDA optional; names only, no secret values read. Custom ready command runs check_project --skip-sync --use-project-pin then uv run --locked --no-sync python -m unittest discover -s tests -v within project. Existing ready.sh prints NOT READY on failure, CI must continue to require actual READY marker.",
+    "New shell fixture stubs python3/uv, asserts actual generated cwd and complete unittest argv; useful wiring control, not actual SDK tests. Contributor suite uses TemporaryDirectory and FakeContext; nine source test cases, no provider/model/network invocation. Isolation coverage lacks collisions/missing identity.",
+    "Original43 primary reviews/comments independently read: missing exact historical tested SHA, earlier4/4 label, experimental wording and own credential template requirements confirmed. README and validation-results now accurately qualify historical/unbound author reports; mantle-features residual remains finding above."
+  ],
+  "source_hashes": [
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/ui/index.html",
+      "bytes": 17277,
+      "sha256": "b5ecba4b94fbac0963680f94a14bec770dfc1340a6c5208d62abdd2b0c68c264"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/integrations.yml",
+      "bytes": 2407,
+      "sha256": "4dadb56a1259d3a1655e3e79d7fa546de612c6692065c89f54a735c3f73c8314"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/memory.yml",
+      "bytes": 3194,
+      "sha256": "d21c7d4d4b5f606788ea6cd17b117e0a61d9aee43b7b3cc7cb02353cfd5cd192"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/responses.yml",
+      "bytes": 962,
+      "sha256": "d85478690e42a8ce250445b9458727ee5e01a340b1bf987bde93af69fd065360"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/tools/profile.py",
+      "bytes": 4199,
+      "sha256": "6b1f2b473e3dc52ed858fda94184839cd1a2b659b5497016d2adb856124490e9"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/tools/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/tools/nutrition.py",
+      "bytes": 1843,
+      "sha256": "dabfe29ba0541108d700c352c030f133c439bf4b4e73c88920e5c6525ee133e3"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/tools/meals.py",
+      "bytes": 9735,
+      "sha256": "9630fd4b809cf7bb36421c4a7fc7040d44cd3fdefd7f1700dcb85ef1db37ad81"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/uv.lock",
+      "bytes": 710801,
+      "sha256": "210c0906fafbd687c68a89e9e915ca87c3df40593c1cb172ab89410ab415ef4c"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/Makefile",
+      "bytes": 4704,
+      "sha256": "f63ce9dd84708090172804426340262e9f29ee169f0bec54ce6db511b1215da0"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/pyproject.toml",
+      "bytes": 981,
+      "sha256": "8e960158b56e80b117fb86ff713e74e247d3a4ad53be83cfba153d588c1c43cd"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/tests/test_store_and_tools.py",
+      "bytes": 7682,
+      "sha256": "a3105270badb548673981a20dcf0494a7ba6ecfaa12b92308abd160a4268be37"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/tests/e2e_test_cases.yml",
+      "bytes": 3624,
+      "sha256": "7b0d1c85d994419f29f6c1bcdc52c63bcd06856ecf78b499a7282a37a8b859e8"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/docs/mantle-features.md",
+      "bytes": 3223,
+      "sha256": "6e11e41ecfb8ae698c0f8a85398dbeec40083583fde4c541aaa9dcb45c7d0202"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/docs/capabilities.md",
+      "bytes": 4795,
+      "sha256": "621fb774a098dcaf8e35f68879a7caaa9cc6cd6bdbc35c22d1b563b68fe834db"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/docs/demo-queries.md",
+      "bytes": 4953,
+      "sha256": "dceef7aa4fcfd59880185ca79c9db121326197ae473a70730a34c991f8f0def8"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/docs/diagrams/nourishher-capabilities.drawio",
+      "bytes": 12716,
+      "sha256": "f63df0cb67b07a5de70b24b8e303000e479c6199c089142c26d0a05c3016ee92"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/docs/diagrams/nourishher-architecture.drawio",
+      "bytes": 17370,
+      "sha256": "70c11e4e2a508f33ffbaeead1f9659daf6e741f0850be8fa15525e4b4f4df2cf"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/docs/validation-results.md",
+      "bytes": 3353,
+      "sha256": "57b5c8e5f321a3097f21ead32057893029df12c182e407e0830b3775da3f1d6f"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/endpoints.yml",
+      "bytes": 2943,
+      "sha256": "b5c9089e24e30b88b2aeecebb4fb9c4969a59939b449571928bf20d1da09bbdb"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/.gitignore",
+      "bytes": 4875,
+      "sha256": "8b4855d208e2d140ce78155bbdb70acdacd7a1e6976633a07bc2ae63a724168c"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/README.md",
+      "bytes": 16495,
+      "sha256": "da7d66842a0a5cf84dabb3addb38426b10b8da69cd2a6f09f163c40373e97081"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/scripts/verify_setup.py",
+      "bytes": 18387,
+      "sha256": "ba5ec88ace371a0e43d98673226e819a938a3c963e90e8e19bd9a9e9aea167d0"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/scripts/validate_project.py",
+      "bytes": 1149,
+      "sha256": "6f05919b12f3e976aa2ebfceaa414bd8bb79f3c94294df6a8c86eb0843598657"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/scripts/run_sample_queries.py",
+      "bytes": 2572,
+      "sha256": "c273f4e6282590188881c6e1e8cc8fb298d153d3bbd0feac1556ca24efb21d56"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/lib/store.py",
+      "bytes": 9636,
+      "sha256": "1ae1079e2b300929467c13d992d16535e05db699df1e46b059cd0d9900cb00ce"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/lib/usda_client.py",
+      "bytes": 6228,
+      "sha256": "0b0ff04ffa3270359ec14881895a8f443c3ec41f60ddbd98462a41ae462539b9"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/lib/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/skills/fertility_nutrition/references/README.md",
+      "bytes": 733,
+      "sha256": "72d4b5b3ac7259ed115c5dda92298ecd8f6570a0f315d69aeb4c8a80e21dac6c"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/skills/fertility_nutrition/references/fertility_preconception_guidelines.md",
+      "bytes": 1110,
+      "sha256": "6e52dff5a0a1bc456874de4b35a1dbd675b2649d9cd9036215f613d66bf3b8f8"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/skills/fertility_nutrition/skill.md",
+      "bytes": 2160,
+      "sha256": "3b5e4a6ddfdb358e716951f8437eae2d1725d20aa6c94144c805c823f2ea659b"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/skills/intro/memory.yml",
+      "bytes": 154,
+      "sha256": "d7d1c199a37023a0a4e7c03ccf51800733a08ee3fecb9cc2152f6bc63a3f3064"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/skills/intro/tools.py",
+      "bytes": 697,
+      "sha256": "0fdbf8be2d822454347dac535c9db4b0529655f8ad960ec4c971fd2654e4d427"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/skills/intro/skill.md",
+      "bytes": 1323,
+      "sha256": "eab6ec383eec32c39d51ca6d63cc7141453b20d663a2a881da8bad59271c23c2"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/skills/meal_logging/skill.md",
+      "bytes": 1491,
+      "sha256": "fd2ed394fc02b60bbaf71d70c7b54a4c8bcc758a4030fb1e4bada222a5464760"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/skills/update_profile/skill.md",
+      "bytes": 1574,
+      "sha256": "83dab532f6af8d939818d2fba2aed08f59b7d058e05656da333230aa1cbf907a"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/skills/safety_escalation/memory.yml",
+      "bytes": 317,
+      "sha256": "8453bdbd326c8536ee11a2fb65dcc6e89b512189e131e8a8eab4161ef7bd632a"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/skills/safety_escalation/responses.yml",
+      "bytes": 2836,
+      "sha256": "b2bcf617f4f4537f6d3877e8aebbdf88125ecf8dc2a704bb9992568c7c6d8cdc"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/skills/safety_escalation/skill.md",
+      "bytes": 2587,
+      "sha256": "ec27d6558b9d531ed82ba4ebba4538483292675161d0cabfc04fe04984271dc7"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/skills/meal_history/skill.md",
+      "bytes": 1054,
+      "sha256": "71efc77e543188f1183c5977d7647ecfaaa5e77406f2d93d0ab646b72f16b227"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/skills/diabetes_nutrition/references/diabetes_carb_counting_guidelines.md",
+      "bytes": 1169,
+      "sha256": "584491b9b835810183a3b473fffd8bb5712b462a6df9449317b873832867006c"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/skills/diabetes_nutrition/references/README.md",
+      "bytes": 733,
+      "sha256": "72d4b5b3ac7259ed115c5dda92298ecd8f6570a0f315d69aeb4c8a80e21dac6c"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/skills/diabetes_nutrition/skill.md",
+      "bytes": 1969,
+      "sha256": "03fad675bb2402a7b590b918a6aa2b6acc0b66288120990ebb50a7bb7a5db6e6"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/skills/hypothyroidism_nutrition/responses.yml",
+      "bytes": 967,
+      "sha256": "032e49ed59a2c4f04cb487d3fdcd2413e3f0b50010e5551dd563f797a2f0ce64"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/skills/hypothyroidism_nutrition/references/README.md",
+      "bytes": 733,
+      "sha256": "72d4b5b3ac7259ed115c5dda92298ecd8f6570a0f315d69aeb4c8a80e21dac6c"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/skills/hypothyroidism_nutrition/references/hypothyroidism_nutrition_guidelines.md",
+      "bytes": 1894,
+      "sha256": "36a0ab7b648d69c97e7557e4eded7d84c89103701d56a7644de20d48e4533718"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/skills/hypothyroidism_nutrition/skill.md",
+      "bytes": 2376,
+      "sha256": "768f9c4699d867a73199148b85f72b2120aa595a7a52c32893f135976db00d4f"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/skills/meal_planning/skill.md",
+      "bytes": 2063,
+      "sha256": "668c5c5d2bf67cb144ad381a803353cdd9bc0dc3aa74a80ce6530a93f0ba3ebc"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/skills/goodbye/skill.md",
+      "bytes": 340,
+      "sha256": "c96aef4fa70c92749a50ced69f016825da7280833ea76fdfbdef59aa9267fc6f"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/skills/coaching_checkin/skill.md",
+      "bytes": 1392,
+      "sha256": "802cfca83d449aa255c6619a98b4bc0b516a76a3783d240760d42cf0c6594135"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/skills/professional_referral/skill.md",
+      "bytes": 1139,
+      "sha256": "a15db3e0a85d06d685d41325d69073c97b09f4181357a3654050f95a1c4f6536"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/skills/intake_profile/memory.yml",
+      "bytes": 2669,
+      "sha256": "6599f926a4059cc4d1e4fdcdefecb16e3f18bac7f35919a1687b0c9c077c9bb4"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/skills/intake_profile/responses.yml",
+      "bytes": 116,
+      "sha256": "875278fae1c11d9607139d59028118e0cf43315e87c9cfa22f06cbb6a8f9f709"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/skills/intake_profile/tools.py",
+      "bytes": 3470,
+      "sha256": "3c89e01011adee8f0d456aa63896c4d9fc5d51e3ced6494cdc6b326e2541550e"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/skills/intake_profile/skill.md",
+      "bytes": 5393,
+      "sha256": "401aff874e168e69fc4f28cae4c94411e947ca7748d7b8ad540ca0c092e7dc9f"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/skills/pcos_nutrition/references/README.md",
+      "bytes": 733,
+      "sha256": "72d4b5b3ac7259ed115c5dda92298ecd8f6570a0f315d69aeb4c8a80e21dac6c"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/skills/pcos_nutrition/references/pcos_nutrition_guidelines.md",
+      "bytes": 1288,
+      "sha256": "3f0f70c9e8cc53f2345b3ef3cf443d969e84b9bd5549ec1e8d43c56a89313400"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/skills/pcos_nutrition/skill.md",
+      "bytes": 2023,
+      "sha256": "d5603e8dd2ab4648224cead7155412570101de38d7d445c2b974504ab4e93c64"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/skills/hypothyroidism_reminder_gate/tools.py",
+      "bytes": 1610,
+      "sha256": "b51a72dd22a3e7c061a580bc8f2deae8275d655692ed479965236d6c092e0ab4"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/skills/hypothyroidism_reminder_gate/skill.md",
+      "bytes": 905,
+      "sha256": "adc1c5e9cc97034f5bdf7448264fb746d00d87d2fcefde9125d9adf7da955072"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/skills/nutrition_qna/skill.md",
+      "bytes": 2019,
+      "sha256": "eef45d21706e3449dd979f22a4a97b8ad29e6edacc2f08d915625b7fa6b6eeed"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/AGENTS.md",
+      "bytes": 9979,
+      "sha256": "8e003f6609d99ef25d6df2e1dc062268d755e49bb742529dae7c1ad4c769bc27"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/.env.example",
+      "bytes": 2813,
+      "sha256": "611f8329f03cc1970a3d4b589a95316b4390e3b5f2ed6e690ee4cd9cc3ba1646"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/GLOSSARY.md",
+      "bytes": 8559,
+      "sha256": "24381ba3e3673a720041edd2daf6a8f61b7e366efa7bc28609403b15b31ef525"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/data/.gitignore",
+      "bytes": 72,
+      "sha256": "9ffad158d720997d8a54c803f4e923d6daa5980ef5c35e797bd7880f01039b7f"
+    },
+    {
+      "path": "heroes/wave-01-mantle/projects/malar-saravanan-nourishher-voice/agent.yml",
+      "bytes": 4723,
+      "sha256": "4d87500c4c53a2f906bfe89166723ce3d358c3120804cf1e7c91185ffa63b79e"
+    },
+    {
+      "path": "heroes/wave-01-mantle/README.md",
+      "bytes": 5022,
+      "sha256": "ae27c62eddf4c01597a8c142969c2db17547b4f1aeb5fa5ad23ef2f792ca944d"
+    },
+    {
+      "path": ".devcontainer/heroes-wave-01-mantle-projects-malar-saravanan-nourishher-voice/devcontainer.json",
+      "bytes": 1872,
+      "sha256": "b79c282aeab62b1c261f774f0d62111aeb09be8dddb6baf8bfc6da75b719a324"
+    },
+    {
+      "path": "scripts/generate_codespaces.py",
+      "bytes": 21232,
+      "sha256": "74a09d91179825449fa13a6f8a80913d92d37be39835b0416b3db537b0276218"
+    },
+    {
+      "path": "scripts/test_codespaces_generator.py",
+      "bytes": 24971,
+      "sha256": "dd58d41042b70acda8fc4a8623b7977ae5fd8fd6ca670082c1d4078ef758d7d1"
+    }
+  ],
+  "hosted_runs": [
+    {
+      "id": 43100637237,
+      "name": "Codespaces configurations",
+      "head_sha": "7671a6b771352efa41cb6d7b1523f55961870a8e",
+      "status": "completed",
+      "conclusion": "action_required"
+    },
+    {
+      "id": 43100637550,
+      "name": "validate",
+      "head_sha": "7671a6b771352efa41cb6d7b1523f55961870a8e",
+      "status": "completed",
+      "conclusion": "action_required"
+    },
+    {
+      "id": 43100637249,
+      "name": "Banking demo container readiness",
+      "head_sha": "7671a6b771352efa41cb6d7b1523f55961870a8e",
+      "status": "completed",
+      "conclusion": "action_required"
+    }
+  ],
+  "evidence_limits": [
+    "Current Codespaces43100637237, validate43100637550, Banking43100637249 all completed/action_required at requested head. No hosted pass or cold install/SDK-unit result received.",
+    "Owner reports local make validate209tooling/one skip and35generator PASS; original PR200 logs/metadata filing not supplied in this request, so these are owner reports, not independently verified original receipts.",
+    "No candidate execution/import/AST/parser/compile/syntax/tests/generator/container/provider/voice/SSH/live-state access performed. Static findings use concrete source traces; no actual exploit or reproduced runtime claim.",
+    "Experimental health/business content preserved and reviewed for control/data-flow context only; no clinical fact, health efficacy, safety routing, actual voice, provider fallback or runtime qualification inferred. Existing Bug7/8 and write-once-memory limitations remain documented."
+  ],
+  "evidence_dir": "/Volumes/ZeoWorkCS/zeo-evidence/zeoreviewer/RASA200-7671-20261111"
+}

@@ -1,0 +1,21 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "source_sow": "zeofetch-SOW-01",
+  "source_commit": "306e2187d44458882d7d08c7bcb39da1efeefbe7",
+  "verdict": "AMEND_GENERATION_COMPARISON",
+  "prior_core_design_verdict": "ADEQUATE_DESIGN_ONLY remains pinned to8291B document",
+  "finding": "Generation drift is ambiguous unless query-specific/page-varying fields are excluded from cross-page equality.",
+  "required_amendment": [
+    "Whitelist invariant frozen query/category/sort/order/page-size policy/cutoff and verify expected offset echo per page.",
+    "Do not compare Atom id/title/self/startIndex as a single generation fingerprint; retain them as per-response evidence.",
+    "Check totalResults consistency, entry order/version and boundary rules across pages.",
+    "Treat updated day/cache cohort differences as conservative typed partial-stop evidence, not proof of paper mutation; equal fields do not prove atomic snapshot.",
+    "Add ordinary multi-page different-id/self fixture and midnight/cache-cohort fixture."
+  ],
+  "source": "https://info.arxiv.org/help/api/user-manual.html sections3.3.1.1 and5.2",
+  "coordination": {
+    "council_reply": "ans_007f0c359b75ad83",
+    "author_message": "msg-zeoreviewer-zrv-arxiv-feed-comparison-addendum-20261020"
+  },
+  "next": "Author explicit field-comparison contract; review actual amendment; no source implementation or live API operation by reviewer."
+}

@@ -1,0 +1,35 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "at": "2026-10-25T06:01:57Z",
+  "publication": "LOCAL COMMITTED UNPUSHED",
+  "state": "CHANGES_REQUIRED_CURRENT_HEAD",
+  "repo": "rodriveracom/zeocontrolling",
+  "pr": 29,
+  "head": "6122d3f93ccc8459a29279ffc52139b7fa44e9e9",
+  "base": "fbbbee2da4c18784c3751624e39bd1166044c8a1",
+  "prior_heads": "9e953 and535 superseded in same case; no approval transferred",
+  "method": "Official full16 changed blobs hashchecked; full behavioral implementation and meaningful relevant tests inspected inert. No candidate execution. New612 owning gate55380ad5 reported in actual PR; no passing gate resolves these source counterexamples.",
+  "findings": [
+    {
+      "id": "CTL29-SLOT-HISTORY-01",
+      "severity": "P2",
+      "state": "PARTIALLY_REPAIRED_STILL_OPEN",
+      "path": "internal/council/v3.go slotHistory; answers.go Answer.Validate/LoadAnswers",
+      "counterexample": "An answer-<stamp>.json containing ONLY {project:<correct>,slot:<correctRFC3339>} is counted as answered by slotHistory. LoadAnswers rejects it for missing schema/cutoff (and rejects a full answer with foreign/unpinned checkpoint URL), yet it clears missed streak and suppresses escalation. No execution needed: current code unmarshals only Project/Slot and never invokes Answer.Validate. Individual request os.Stat errors are also silently skipped, conflating unreadable with absent.",
+      "repair": "Share actual validated Answer decoding/project+repo/schema/cutoff/URL+slot criteria between collection and slot history; propagate non-ENOENT per-request stat errors as explicit untrusted history. Add matching-project/slot but missing-schema/cutoff, foreign checkpoint URL, and request-stat-error negatives with a fully valid positive. Do not let malformed evidence erase missed obligations."
+    },
+    {
+      "id": "CTL29-SOW-PIN-01",
+      "severity": "P2",
+      "path": "internal/council/v3.go newestSOW and Enrich",
+      "counterexample": "newestSOW fetches moving-main contents, then Enrich resolves commits/main afterward and constructs an immutable URL from that later SHA. If the SOW changes between calls, displayed old fields are attributed to different source bytes. Directory/multi-file discovery can mix revisions.",
+      "repair": "Resolve one immutable records commit before directory/body reads; pass ref=<that SHA> on every Contents API request and construct URL from same SHA. Preserve failure as unknown; add main-moving-between-calls test checking displayed bytes and link remain one snapshot."
+    }
+  ],
+  "closed": [
+    "CTL29-EXACT-HEAD-01 source CLOSED: FullHead retained, full40/64hex input validation and exact case-insensitive full equality; same8/differenttail negative read",
+    "CTL27-LINK-DELIMITER-01 source closed previously and retained",
+    "612 one-line sink sanitization and SILENT-independent-of-miss-history fix read; no new issue identified there"
+  ],
+  "next": "Same-PR repair only and exact new owner gate, then current-head independent disposition;08:00 generated/installed acceptance remains separate"
+}

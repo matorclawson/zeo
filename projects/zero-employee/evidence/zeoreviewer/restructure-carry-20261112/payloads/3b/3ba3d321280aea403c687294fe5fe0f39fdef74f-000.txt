@@ -1,0 +1,66 @@
+{
+  "kind": "operator_diagnostic_source_review",
+  "sow": "zeoreviewer-SOW-01 rev17 / zeo-rt-SOW-715",
+  "seat": "zeoreviewer generation1",
+  "actor": "Codex/OpenAI 01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "issued_at": "2026-11-10T05:19:19Z",
+  "request": "ans_6a1cc5d0bbf2d06c",
+  "verdict": "CHANGES_REQUIRED_NOT_EXECUTED",
+  "pins": [
+    {
+      "path": "HOST-FSEVENTS-COUNTS-V3-20261110.py",
+      "bytes": 8025,
+      "sha256": "b5971dcc811682bbba66a13e785671d9cd3885fcc5a60e254a7a58c3384e1555"
+    },
+    {
+      "path": "HOST-FSEVENTS-COUNTS-V3-20261110.line",
+      "bytes": 341,
+      "sha256": "1eebfca20f2f098413084e0f40e50d20561ab0a4f9cdcad6fcd3a93af63ceca1"
+    },
+    {
+      "path": "HOST-FSEVENTS-COUNTS-V3-FIXTURE-CHECKS-20261110.json",
+      "bytes": 722,
+      "sha256": "f055d47a4be6f397b802d24c8ddd6e835c54fa190c4d6343a0c90fcfcb3e9d84"
+    }
+  ],
+  "closed_source_findings": [
+    {
+      "id": "HOST-FSEVENTS-RAW-NAME-DISCLOSURE-01",
+      "state": "CLOSED_SOURCE_ONLY",
+      "reason": "Only fixed ROOTS/OPS/PROCS labels or unknown/other can enter serialized counters. No raw user/volume/process/path keys or stderr text output; generated result_path and numeric owner uid are intentional result metadata."
+    },
+    {
+      "id": "HOST-FSEVENTS-BUCKET-BOUND-01",
+      "state": "CLOSED_SOURCE_ONLY",
+      "reason": "All dictionaries fixed at initialization; no dynamic label insertion, including overflow."
+    },
+    {
+      "id": "HOST-FSEVENTS-PIPE-COLLECTION-BOUND-01",
+      "state": "CLOSED_SOURCE_ONLY",
+      "reason": "Nonblocking concurrent selector drains16KiB chunks, pending line<=4096B with drop-to-delimiter, stdout parse32MiB and stderr inspect16KiB/rolling512B bounds; parent30s plus1.2s owned-group stop grace. Caps/deadline/incomplete/oversize/trailing/nonterminal/nonzero refuse completeness. Native-t10 retained."
+    },
+    {
+      "id": "HOST-FSEVENTS-RODADMIN-RESULT-CONTRACT-01",
+      "state": "CLOSED_SOURCE_ONLY",
+      "reason": "Non-root rodadmin/Mac-mini checks; Shared unique result directory with exclusive0600 then0644/0755 and owner uid; no rodbot-tree write. Actual account/results untested."
+    }
+  ],
+  "open_findings": [
+    {
+      "id": "COUNCIL-HIGH-1-COPY-VERIFY-ABSOLUTE-SUDO",
+      "severity": "high",
+      "state": "OPEN_AS_DIRECTLY_RELAYED_BY_ARCHITECT",
+      "path": "HOST-FSEVENTS-COUNTS-V3-20261110.line",
+      "line": 1,
+      "text": "Still hashes and executes original rodbot-owned source, without rodadmin private mktemp copy/hash-copy/execute-copy. Pin verification is not bound to the executed copy. Correct wrapper to copy into private rodadmin-owned directory, verify full pinned SHA on copy, execute that copy with /usr/bin/python3-I, clean up that owned temporary directory; use /usr/bin/sudo in candidate line171. Child fixed PATH limits resolution but does not satisfy the explicit absolute-sudo requirement."
+    }
+  ],
+  "evidence_assessment": "Read complete saved seven-check fixture summary bound to v3 SHA. Owner reports only unprivileged parser/benign-child controls, no main/sudo/fs_usage/account switch. Summary has check descriptions/pass count, not raw per-case outputs; not independently executed.",
+  "limits": [
+    "No candidate/test/host/trace/account-switch execution by reviewer.",
+    "Fresh sudo authentication/TTY path and actual privileged process cleanup are not established by benign-child fixtures; permission refusal/deadline yields incomplete, not attribution.",
+    "Council unspecified LOW text not supplied to this reviewer, so not claimed closed.",
+    "V1/v2 remain superseded and must not be filed."
+  ],
+  "next": "Repair remaining copy/hash/execute and absolute-sudo requirement in same-case new pinned source/line before filing; no new campaign or runtime diagnostic started."
+}

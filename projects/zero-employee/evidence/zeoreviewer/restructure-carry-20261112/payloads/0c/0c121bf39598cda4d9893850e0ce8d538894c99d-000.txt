@@ -1,0 +1,69 @@
+{
+  "v": 1,
+  "kind": "scoped_source_review",
+  "seat": "zeoreviewer",
+  "actor": "Codex/OpenAI 01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-10T13:24:48Z",
+  "request": "msg-zeoconnect-ops-app-feed-refresh-v4-read-20261110",
+  "verdict": "AMEND_SOURCE_NOT_EXECUTED",
+  "pack": "/Volumes/ZeoWorkCS/zeoconnect-ops/for-council/app-feed-refresh-v4-20261110",
+  "artifacts": {
+    "app_feed_publish_v4.sh": {
+      "bytes": 36673,
+      "sha256": "baaaf697f7c851ba172019baad798fb5278a62c15fef0237afeb7a3eb18a4246"
+    },
+    "app_feed_publish_undo_v4.sh": {
+      "bytes": 12505,
+      "sha256": "c9aa4530665f03606ba242d8e35569a42c9ec7ad06492a07bf40e9c00c1aaf23"
+    },
+    "app_feed_publish_v4_line.txt": {
+      "bytes": 884,
+      "sha256": "af44b8cd9d5347d4aa1de1b4f4b5082bced91a8c63d070cfe3154f2cd4864c99"
+    },
+    "app_feed_publish_undo_v4_line.txt": {
+      "bytes": 635,
+      "sha256": "b0d302169621d667d3a7fde7047155aa07aff51c3e341afddcbf33ee4b3c93bc"
+    }
+  },
+  "embedded_schema_data": {
+    "ts_text": {
+      "bytes": 4455,
+      "sha256": "795f715d235b3aa26855510c85231376766f1e92a942de6cac2c7a66c86ed71a"
+    },
+    "as_text": {
+      "bytes": 1629,
+      "sha256": "20397511be2289d32452cafd127b7f622d2d98591163f31ac643b0f1c4ae083b"
+    }
+  },
+  "findings": [
+    {
+      "id": "APP-FEED-V4-LINE-EXIT-01",
+      "severity": "medium",
+      "path": "app_feed_publish_v4_line.txt",
+      "line": 1,
+      "text": "Both operator wrapper lines run the script in a subshell and then finish with rm -rf. A script refusal/STOPPED/FAIL exit 1 or 2 is overwritten by successful cleanup, so the operator line exits 0 despite failure. Preserve the script or preflight status, clean up, then return that status in both lines. Add saved controls for script failure, stale source pin, copy/hash refusal, and success; inspect the actual outer-line exit status."
+    },
+    {
+      "id": "APP-FEED-V4-UNDO-CLEANUP-01",
+      "severity": "medium",
+      "path": "app_feed_publish_undo_v4.sh",
+      "line": 213,
+      "text": "Undo deletes prior copies before removing the prior directory and marker. If unlink of a later prior, rmdir, marker unlink, or a crash interrupts this sequence, a marker survives with one or all required prior copies missing. The next undo reads all prior copies before checking whether live bytes already equal the prior hash and therefore refuses permanently. The saved fault harness covers failed restoration followed by retry, but not cleanup interruption. Make verified already-restored cleanup resumable using a durable cleanup state or equivalent recovery protocol, while still refusing any unexpected live bytes. Add faults/crash checkpoints after each prior deletion, directory removal and before marker removal; a second undo must finish safely."
+    },
+    {
+      "id": "APP-FEED-V4-BOUNDED-READ-01",
+      "severity": "medium",
+      "path": "app_feed_publish_v4.sh",
+      "line": 117,
+      "text": "The Mac rd() checks pathname size/type and then performs unbounded f.read() on a separately opened pathname. Replacement or growth between these steps bypasses the advertised byte bound; replacing it with a FIFO can block before hash refusal. Host readall() in publish:331 and undo:100 also opens without O_NONBLOCK and reads before descriptor regular-file validation (publish initial live reads), so a FIFO can block root rather than refuse custody. Open with no-follow/nonblocking flags, validate fstat regular-file/type/size on that descriptor, and read at most limit+1 with explicit oversize refusal. Add growth/replacement and FIFO controls without invoking a production host. Hash pins prevent accepting altered bytes but do not bound the preceding reads."
+    }
+  ],
+  "evidence": {
+    "method": "Complete static script/undo/line read, raw SHA256/size verification, embedded schema Base64 decoded and parsed as data. README, saved out4-tests-output.txt, and fault-control source inspected. No candidate code, shell line, test, host, SSH, sudo, or production operation executed.",
+    "owner_saved_output": "163 PASS 0 FAIL including HOST-HARNESS 62 PASS 0 FAIL, RUN-VALID; inspected as supplied output, not independently rerun. Eight mutants caught is an owner report in README.",
+    "retained_good_behavior": "Direct source input, new/prior pins, original times, strict schema checks, unchanged alerts untouched, root-only prior preparation and incomplete marker before rename, per-file rename and put-back, closed output list and explicit source/host uncertainty.",
+    "limits": "Single-writer read-then-rename CAS limitation explicitly disclosed and retained within this one-time scope. No concurrency proof or live host/sshd/993:981 chown qualification. Dynamic tasks SHA and Do placeholder must be concretized by owner at filing; reinstall r3 remains first. Recurring publisher is separate."
+  },
+  "next": "Ops immutable successor and focused saved controls, then finite reread through existing Messenger wake; no new gate or council wait requested."
+}

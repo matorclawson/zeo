@@ -1,0 +1,49 @@
+{
+  "at": "2026-11-10T18:56:29Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / recurring feed designV6",
+  "decision": "M1_V2_PRIOR_FINDINGS_ADDRESSED_SOURCE; AMEND_NEW_M2_UNDOS",
+  "closures": {
+    "FEED-M1-STAGED-JOB-PIN-01": "ADDRESSED_SOURCE: one bounded nofollow/nonblocking regular singlelink staged snapshot hashed and retained; exactly those bytes placed; final lstat/mode/owner/link/hash checks and explicit PIN_JOB/PIN_CONFIG comparisons before record complete. A short write/drift cannot produce complete/OK.",
+    "FEED-M1-ANCESTOR-CONFINEMENT-01": "ADDRESSED_SOURCE: pre-effect lstat real/own/not-group-or-other-writable directory checks on home/.ssh/Library/LaunchAgents/zeo-sitting/results and existing .zeoconnect-ops/root; symlinks refused, existing paths preserved."
+  },
+  "findings": [
+    {
+      "id": "FEED-MAC-RECORD-AUTHORITY-01",
+      "severity": "medium",
+      "path": "app_feed_job_m2_v1.py",
+      "line": 79,
+      "text": "M2 trusts json.load(open(M1record)) then selects executable/config/plist by path suffix. Entries with kind != file or missing sha256 bypass all item verification but still select these paths. Neither stage/closed record schema, exact fixed installation path set, nor known job/config pins are enforced. A substituted/malformed record can run/load an unchecked script/plist; M1-undo likewise unlinks/rmdirs arbitrary recorded paths with no fixed allowlist. Read record bounded/nofollow/owned0600, validate strict closed schema/kinds/required hash+mode/unique exact expected paths and ancestor custody; execution/deletion authority must remain in fixed stage code, not record suffixes. Verify disk against independent expected job/config pins. Preserve changed/evidence files; add malformed-kind/missing-hash/external-path/symlink-record negative controls."
+    },
+    {
+      "id": "FEED-MAC-QUIESCENCE-UNKNOWN-01",
+      "severity": "medium",
+      "path": "app_feed_job_m2_undo_v1.py",
+      "line": 53,
+      "text": "Any nonzero launchctl print is treated as agent gone, and pgrep status is discarded so failure with empty stdout means zero processes. If observation commands fail, lock missing/acquirable and no apparent state can lead to removing M2 record and reporting quiescent/OK. M1-undo has the same failure-as-absence guards before removal; M2 pre-load also conflates print error and absence. Distinguish confirmed absent/no-match from execution/permission/parse/other errors; unknown must retain records and refuse cleanup/load. Add fake launchctl/pgrep error cases; do not claim real launchd/process-drain proof from stubs."
+    },
+    {
+      "id": "FEED-M2-DRY-EXIT-01",
+      "severity": "medium",
+      "path": "app_feed_job_m2_v1.py",
+      "line": 105,
+      "text": "M2 logs r.returncode but never requires success: a dry subprocess that prints two acceptable profile lines then exits nonzero or by signal still reaches bootstrap. Require returncode0 and exactly one complete acceptable outcome for each required profile; nonzero/signal or duplicate/conflicting terminal lines must refuse with no bootstrap/M2 record. Extend existing stub rig to print GOOD lines then exit1/signal."
+    }
+  ],
+  "independent": [
+    "Complete supplied M1 delta against independently recomputed diff; complete new M2/M2-undo/M1-undo source read; relevant rig source read without executing it",
+    "All12 SHA256SUMS entries independently match; generated M1 equals exact template pin substitutions; gate/job/host bytes unchanged from reviewedv2",
+    "Owner M1 37/0 M2 26/0 are fixture reports; fake launchctl, real pgrep/native not tested as stated. M1 race mutant unproven as owner states, final-readback/wrongbytes source control considered separately"
+  ],
+  "pins": {
+    "m1": "8de096a4c6a9aab511e5363f21f36cb2f01bd2bbd32efbfef3d2a08b51161ac1",
+    "m2": "2a74e4132f35786ee6fc632a703b2ab8bba9c87dfbe32dff6b7cc12d833564f9",
+    "m1undo": "7fac620747f3641dadf806a76596993035c9e000722ad5609ec2c8db9cdc5541",
+    "m2undo": "1656c898427f4a390ab1b3639dc1088c9d1fe9b47222140813681c1cce9651b8"
+  },
+  "limits": [
+    "Finite source closure of old M1 findings only; no whole native install/undo adequacy",
+    "No candidate/helper/build/test/mutant/AST/syntax/keygen/launchctl/pgrep/SSH/host/install/deletion executed by reviewer",
+    "No operator action requested or authorised; H1/H1undo absent and ownership retained with Ops/fork",
+    "Repair source in same case, no new Council round/native job/permission wait invented"
+  ]
+}

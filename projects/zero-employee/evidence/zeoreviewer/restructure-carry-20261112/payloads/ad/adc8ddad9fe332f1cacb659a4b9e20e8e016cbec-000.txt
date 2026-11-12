@@ -1,0 +1,56 @@
+{
+  "kind": "operator_diagnostic_source_review",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "seat": "zeoreviewer generation1",
+  "actor": "Codex/OpenAI 01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "issued_at": "2026-11-10T05:35:38Z",
+  "request": "ans_f219d7baed94ff6b",
+  "verdict": "CHANGES_REQUIRED_NOT_EXECUTED",
+  "pins": [
+    {
+      "path": "zmsgd-figures-v2.sh",
+      "bytes": 7398,
+      "sha256": "b016ddc91c6f1a950cf8c5a5118c15263de37708a043b9b875b72f612682113b"
+    },
+    {
+      "path": "DO-LINE-v2.txt",
+      "bytes": 218,
+      "sha256": "e4658b9863be8bab2cab134ffe60f50b72fa8c3e3c5a38a8d48781c5749a3604"
+    }
+  ],
+  "closed_source_findings": [
+    {
+      "id": "ZMSGD-FIGURES-OUTPUT-DISCLOSURE-01",
+      "state": "CLOSED_SOURCE_ONLY",
+      "reason": "Hostname removed. Receipt verbs and journal fields serialized only through fixed enum/numeric output; raw stdout/error text no longer passed through. Root private temp capture removed by EXIT trap."
+    },
+    {
+      "id": "ZMSGD-FIGURES-INDEX-THRESHOLD-01",
+      "state": "CLOSED_SOURCE_ONLY",
+      "reason": "Parsed numeric duration strictly>10s before selecting last10; failed builds only counted."
+    }
+  ],
+  "residual_findings": [
+    {
+      "id": "ZMSGD-FIGURES-PAIRING-01",
+      "severity": "medium",
+      "state": "OPEN_RESIDUAL",
+      "path": "zmsgd-figures-v2.sh",
+      "text": "Groups containing one accept, one complete AND a refuse are still counted as completed, since nr is not rejected after na>0. The early nr&&!na branch also bypasses unknown-outcome/duplicate/complete validation, so refuse+complete/unknown may be counted refused-only. Enforce exact allowed outcome combinations first; mixed refusal/completion and duplicate/unknown groups must not enter completed/refused-only totals. A group with known accept before window is silently skipped while accepted_before_window counts missing-accept groups; distinguish known boundary pairs from orphan completion instead of labeling both by inference."
+    },
+    {
+      "id": "ZMSGD-FIGURES-FAILURE-STATUS-01",
+      "severity": "medium",
+      "state": "OPEN_RESIDUAL",
+      "path": "zmsgd-figures-v2.sh",
+      "text": "Receipt/journal/systemctl statuses checked now, but NOW/date, nproc and awk/proc-meminfo remain unchecked embedded substitutions. Missing/failing CPU or memory commands can emit stderr and blank fields yet reach done/exit0. Collect each metric through a checked command, validate numeric/date output and suppress raw errors into fixed SOURCE-FAILED status. Preserve no-data versus source-failure distinction."
+    }
+  ],
+  "fixture_assessment": "Owner reports stubbed synthetic positive/hostile/failure checks. No saved fixture raw output or harness is present in supplied two-file folder; not independently executed or treated as a verified test run.",
+  "limits": [
+    "Read full source/operator line only. No root/SSH/sudo/script/perl execution or actual receipts/journal/private message inspection.",
+    "No host-mutating service/configuration verb found; temporary files/captures are local runtime effects under root with cleanup, not a literal zero-write script.",
+    "V1 withdrawn. Current v2 not adequate for filing until residual accounting/status repairs."
+  ],
+  "next": "Same-case corrected pinned script/line to Architect/reviewer; no new work campaign."
+}

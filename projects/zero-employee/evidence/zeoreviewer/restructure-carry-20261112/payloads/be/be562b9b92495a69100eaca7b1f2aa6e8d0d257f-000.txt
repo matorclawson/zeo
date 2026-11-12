@@ -1,0 +1,67 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "source_sow": "zeocontrolling-SOW-01",
+  "repo": "rodriveracom/zeocontrolling",
+  "pr": 3,
+  "head": "1cc0bdb7a95c8a212ba058a3239fc9ceafab43fe",
+  "review_base": "e4d9569dfa02c119338c3ff8929061e2374569bd",
+  "verdict": "SOURCE_CHANGES;RECEIVING_ROUTE_REFUSED",
+  "findings": [
+    {
+      "id": "ZCTL3-F1",
+      "severity": "medium",
+      "path": "internal/snapshot/snapshot.go",
+      "lines": [
+        92,
+        94,
+        183,
+        185
+      ],
+      "issue": "Issue and IssueReport return success on EEXIST without validating existing bytes. A crash after creating final filename but before completing Write leaves a partial immutable entry; subsequent identical issue reports success permanently. Concurrent issuers can also observe the incomplete final file.",
+      "proof": "Two reviewer fixture probes created empty existing snapshot/report IDs; both Issue functions returned the expected ID with nil error. Snapshot Load immediately rejected the file; report remained empty.",
+      "requested_change": "Publish fully written validated bytes atomically without replacing immutable entries; validate any existing ID before idempotent success and return explicit integrity failure on corruption. Preserve corrupt originals rather than silently overwriting; test incomplete existing files and concurrent publication."
+    },
+    {
+      "id": "ZCTL3-F2",
+      "severity": "medium",
+      "path": "internal/source/evidence/evidence.go",
+      "lines": [
+        84,
+        91
+      ],
+      "issue": "compactJSON unmarshals to any, converting numbers to float64 before remarshal. Valid large integer source IDs are silently rounded in snapshot evidence, breaking the verbatim-facts contract while SHA refers to original source.",
+      "proof": "Reviewer fixture ReadFile on {\"id\":9007199254740993} returned Doc.JSON {\"id\":9007199254740992}.",
+      "requested_change": "Preserve number lexemes/values using json.Decoder.UseNumber or lossless compact/raw storage; add round-trip cases for integers above2^53 and high-precision values."
+    }
+  ],
+  "coverage": "All28 changed paths in requested frozen compare reviewed, including27 nonempty source/test/docs/deployment files and empty authoring.lock. Prior reviewed skeleton reused; CONTRIBUTING and Makefile/go.mod read for constraints. Complete Git tree/archive34 blobs independently matched Git SHA and SHA256; unchanged after checks. GitHub compare counts22 commits, not requested21; every commit has standalone sow line. No live report collection, mailbox export, schedule installation, provider execution or authoritative source mutation initiated.",
+  "validation": {
+    "make_verify_exit": 0,
+    "go": "go1.27.0 darwin/arm64",
+    "environment": "GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off own scratch GOCACHE",
+    "log": "/Volumes/ZeoWork/zeo-evidence/zeoreviewer/zeocontrolling3-1cc0bdb7/make-verify.log",
+    "log_sha256": "5360d6272a39e0c67c67b34b5618c0d55ca06e29d15ddb5725d06d0772e908d0",
+    "shell_syntax": "PASS",
+    "plist_syntax": "PASS",
+    "reviewer_probes": "Three controlled fixture-only tests in separate own source copy reproduce findings; their PASS means defects observed, not correctness. Original exact candidate untouched.",
+    "probes_log": "/Volumes/ZeoWork/zeo-evidence/zeoreviewer/zeocontrolling3-1cc0bdb7/reviewer-probes.log"
+  },
+  "other_assessment": [
+    "Adapters use read-only command paths (gh pr list/api compare; zmsg export/changes), source status/coverage limits and gaps remain explicit; no acknowledge/reply/write-authoritative path found. Current tests use fixture runners, demo uses empty PATH for unavailable tools and own temporary store.",
+    "Merged is not deployed; ack is not work completion; unknown cost and original baseline not invented. Inert uninstalled deployment template at reviewed head does not yet enforce stated10minute run bound or log ceiling; subsequent83472e2f deployment-only diff adds a proposed scheduler repair and is not approved by this frozen review. No installed job acceptance."
+  ],
+  "route": {
+    "result": "REFUSE",
+    "exact_log": "/Volumes/ZeoWork/zeo-evidence/zeoreviewer/zeocontrolling3-1cc0bdb7/lane-precheck.txt",
+    "reasons": [
+      "draft",
+      "head_moved",
+      "installed unlisted_repo"
+    ],
+    "last_live_head_observed": "45b7b65eaba0bb2b314a6398e6dd76551ea0e262",
+    "main_policy_repo_listed": true,
+    "no_bypass": true
+  },
+  "next": "Maintainer fixes F1/F2 with meaningful fixture/mutation coverage, supplies a frozen successor/fullhead and source delta for independent recheck. Retain scheduling controls as separate review scope; installed lane owner refreshes repository admission. Actual ready PR current-head precheck, Council code review and Architect SIGN/integration, then separately authorized scheduled install and report consumer acceptance remain pending. No unsigned approve/SIGN request created.",
+  "at": "2026-10-20T07:52:44.343516+00:00"
+}

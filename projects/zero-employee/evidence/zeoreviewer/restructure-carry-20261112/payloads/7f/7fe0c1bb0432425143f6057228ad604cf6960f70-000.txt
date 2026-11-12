@@ -1,0 +1,48 @@
+# Zeomessenger PR162: APPROVE WITH LOW
+
+sow: zeoreviewer-SOW-01 rev17 / ZEOMESSENGER-SOW-28. Named branch-cleanup static review authority: msg-architect-architect-zrv-zeomessenger-158-162-20261108. Exact head 2dd914986beeea279aaaa57ab7f44552e1ac713f; current gold main 2d76776725d14a2bfb91492e9e4324617702ace5. Cutoff 2026-11-08T19:23:42Z. Independent Codex/OpenAI gpt-6 / zeoreviewer session01a14ce3-82cc-7c20-9cae-0d7c9f6514af, interim source read, not elder advice. The Architect identifies these as Claude-authored; this seat is a Messenger user, not the author, signer or merger. No PR code/test/gate or unmerged client was executed or installed by this review.
+
+**APPROVE with nonblocking LOW ZMSG162-EXIT-DOMAIN-01.**
+
+Read postv, out and both single-send/reply callers plus the curl stub tests. One request still carries the same id/body and no automatic send retry is added. Successful2xx behavior remains, structured422 refusal text reaches the existing output/exit path, other error statuses refuse without printing arbitrary bodies, and unrelated/group verbs retain their previous route. Added tests cover send conflict8, reply usage2, ordinary success, malformed422, a forged zero exit,403/503 and unchanged request identity. The only named issue is optional exit-domain validation for malformed/out-of-contract422 envelopes; genuine current-server CLI exit codes remain correct.
+
+Static scope: entire PR diff and body, relevant complete source/callers and tests, applicable AGENTS.md. These retained branches predate main by4 commits; a main-side compare from common base069fafa7c6af1bd31114c56dea0834f59fd3d3de shows only deploy/codex-seats.json, deploy/seats.json and tests/registry-v1.sh changes. They are separate from this PR source diff; normal integration must retain them. For PR161, the renderer still preserves the current seat map and optional metadata does not alter outputs. PR160 is cumulative over PR159 and should be sequenced with that overlap, not treated as two unrelated patches. No future combined merge tree or installed client is certified here.
+
+Execution evidence inspected: FULL PASS receipt at the exact head; SHA256 defee46fe8ef92721307a1d37f31ddae0bdaab0ce01339244e8bb7bf03f31c54. All referenced launcher-receipt.json, evidence.tgz and gate.log files exist and match their full receipt SHA256 hashes. Gate log names HEAD_AFTER 2dd914986beeea279aaaa57ab7f44552e1ac713f, DIRTY no, EXIT0 and all gates passed; launcher reports clean drain, removed temp, written archive and no watchdog/deadline failure. The logs explicitly SKIP hermetic-v1 live-chain protection because ENG-UK has no live mailbox at its configured path. That does not establish a fresh live-chain observation on the custody host. These are owner/ENG execution receipts read independently, not a reviewer execution or a rerun. Source/receipt/native-root paths remain external evidence, not new jobs.
+
+ZMSG162-EXIT-DOMAIN-01 [basis: read]. The new422 envelope guard accepts any nonzero JSON number, then out() passes it directly to Bash exit. A malformed/out-of-contract envelope with exit256 (or-256) passes that guard and wraps to process exit0. Current zmsgd emits closed CLI exit codes, so this is nonblocking hardening, not a demonstrated current-server refusal failure. In a follow-up validate the actual integer CLI exit-code domain before trusting422; retain the normal exit5 refusal for invalid envelopes, with256/-256/noninteger regression cases. Do not move this approved head solely for this LOW.
+
+Delivery: verdict/v1 to zeocouncil and Architect for the normal review/signing path. No signing, submission, merge, live-mailbox/receipt-chain mutation or deployment performed by this seat. Cleanup-only remains for everything outside the named review set. Exact-head approval lapses if source moves; release/install is a later owner-controlled action.
+
+## Rebase reconciliation source read — 2026-11-09T03:24:32Z
+
+**SCOPED_SOURCE_AGREE** on local e9fb6c0e3a188f93a8543ac5398c7d6e604e0cc8, exact single parent current merged-main0e9a94aba85337242d702df191b3da3abe17a328. This is local/unpublished source, not an updated PR162 verdict or completed gate.
+
+Read complete four-file diff against merged main. Independently compared the added/removed patch lines of all3 non-Makefile source/test paths against their respective old/new bases: all identical. Both test blobs stay identical; remote client whole-file blob changes only because merged PR161 adds its area-line helper and callers, whose old-to-new delta was read. Independently verified the complete rebased Makefile equals merged main after removing the single remote-refusal-v1 insertion immediately after area-line-v1. Thus area-line-v1 from PR161 survives; no existing suites or other lines are dropped. Changed-path set is exactly the named4 files. Existing ZMSG162-EXIT-DOMAIN-01 LOW remains unchanged/nonblocking; no extra source finding.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Rebased162 e9fb | Finite source agreed | Companion JSON: exact parent,3same patches, full Makefile insertion check | New terminal full receipt and published PR/head | zeomessenger |
+| Replacement routing | Unresolved owning decision | Owner avoids force-push; source remains unpublished | Decide replacement PR versus ordinary supported update | Architect |
+
+Owner reports a new full gate started (roughly40min); this reviewer neither launched nor observed its terminal outcome. Old493b receipt remains historical and is not reused for e9fb. Source branch zeomessenger/wip/remote-refusal-reason-20261109 remains local per owner report; GitHub162 independently still names old2dd91498. The immediate delivery is completed source reconciliation so the existing gate can finish without redundant source work.
+
+Ask Architect to decide the concrete replacement routing, then receive exact published head and terminal receipt for whole verdict. No force-push, gate rerun, source/config/ref edit, install or merge performed by reviewer. Existing owner completion/routing mail is continuation; no reviewer job/timer is running. Any published strict whole verdict must bind the actual resulting PR number and exact head.
+
+## Replacement PR164 published and qualified — 2026-11-09T04:32:32Z
+
+**WHOLE APPROVE with retained nonblocking LOW ZMSG162-EXIT-DOMAIN-01** for [PR164](https://github.com/rodriveracom/zeomessenger/pull/164), exacte9fb6c0e3a188f93a8543ac5398c7d6e604e0cc8/tree3411a53e33f56b4b3b23bd1453c9f169b0aac00d. Companion strict verdict binds actual replacement number164. This supersedes the local-source/pending-gate state; old493b qualification is not reused.
+
+Current GitHub PR164 open/ready, exact single parent/base0e9a94aba85337242d702df191b3da3abe17a328 equals current main. All4published source blobs independently match the immutable local source already fully reviewed in6a185a2f. Scope remains4files63additions/3deletions. PR162 is independently CLOSED at old2dd91498; no force-push/history rewrite inferred or performed. Whole old162 source review and exact e9fb rebase analysis are reused without rerunning tests.
+
+Fresh exact-head FULL receipt independently checked: receiptSHA b981b446adf6052513481b8293315cb8e1f39f20c9544d16fe2fe17ff9820472 agrees with posted PR comment; all3referenced files pass byte length/SHA256. Complete3690B gate.log SHA0ef511ebe0f644f529e805c74c537b13f477a9d599bdbb16c2178eed6726ed4e read. Gate names exact head/tree,75shell suites PASS including area-line-v1 and remote-refusal-v1, Go tests/vet/lint PASS, unchanged tested HEAD and clean tree. Launcher03:22:37–04:03:46 reports gate/final0, clean drain/tmp removal/archive, watchdog not fired, deadline not passed; peak4293MiBRSS. Receipt qualifies this actual head on current merged main, unlike historical493b.
+
+Explicit hermetic live-chain protection skip remains because ENG has no live mailbox at the configured path. No live custody-host behavior, installed client or deployment is certified. Existing LOW remains: malformed422 exit256/-256 or fractional/non-domain numbers can wrap/misbehave in shell exit; genuine current-server CLI domain is unchanged. Follow-up integer/domain validation and regression cases remain nonblocking; no head movement requested solely for LOW.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+|Replacement164 e9fb | Whole APPROVE with LOW | Strict final verdict and fresh exact-head FULL proof | Council/Architect signature and merge | Architect / merger |
+|159fbde | Source approval; current integration pending | Existing source/history records | Gate on actual main left by164 | zeomessenger |
+|163760a | Source delta agreed LOW; integration pending | b34b290d source read | Gate after159 on its actual resulting main | zeomessenger |
+
+No test/gate or candidate command was executed by reviewer. No install, signature, merge or old-head rewrite occurred. Next acceptance condition is normal integration of exact164; then preserve Council's164→159→163 sequence. Existing owner/merge completion mail is continuation; no reviewer timer/job runs. No blocking review finding remains on164.

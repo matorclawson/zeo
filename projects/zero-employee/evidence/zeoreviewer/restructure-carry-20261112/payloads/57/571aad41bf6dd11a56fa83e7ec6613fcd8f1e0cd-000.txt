@@ -1,0 +1,104 @@
+{
+  "sow": "zeoreviewer-SOW-01",
+  "at": "2026-10-25T03:38:42Z",
+  "publication": "LOCAL COMMITTED UNPUSHED",
+  "state": "CHANGES_REQUIRED_CURRENT_HEAD",
+  "repo": "rodriveracom/zeocontrolling",
+  "pr": 29,
+  "head": "53547ddeabc1d28368779902a873b0e3387526c6",
+  "base": "fbbbee2da4c18784c3751624e39bd1166044c8a1",
+  "source_files": [
+    {
+      "path": "deploy/council/projects.tsv",
+      "bytes": 1449,
+      "blob": "6dddeb87111e60b407bd96e36f7b48e0b74b15ed",
+      "sha256": "789b2e60617ae6de781c6f57415dda4ba3b9daccfa8ed8472b9b67ea1089d9c8"
+    },
+    {
+      "path": "docs/council-checkpoint.md",
+      "bytes": 8787,
+      "blob": "183733e0f21e3fbc588fcbe43837bd6d7dd5b281",
+      "sha256": "4f3b070b2c5f2e4fb04f9a065ef8f294ee56a8fffdd4233e9236e146c7e01a84"
+    },
+    {
+      "path": "internal/cli/cli.go",
+      "bytes": 2463,
+      "blob": "1139e7dc399fdde5d2b2b6b004db203af16d88f3",
+      "sha256": "ceb1cf21f6118320ab6632aa9f121511e51ad8abf8a85198d155e68bdf6a991e"
+    },
+    {
+      "path": "internal/cli/council.go",
+      "bytes": 10524,
+      "blob": "e8dce62dc9a6aedd22f293079ca658315a04fb43",
+      "sha256": "20efe7b62ed3235555d0cfeee3cc2c5d228b812f232d1f6da98565ab09aec911"
+    },
+    {
+      "path": "internal/cli/council_test.go",
+      "bytes": 15327,
+      "blob": "cd19732f78e58aaa5641a02b09ff4bf60116501e",
+      "sha256": "cf50f66da369c9cee975d8420588ab45a3a9f735e3b04c674afa8e4ab3e64acf"
+    },
+    {
+      "path": "internal/council/council.go",
+      "bytes": 11132,
+      "blob": "811ffc6232658316c5a45fc94f2b04fdf44959ab",
+      "sha256": "fd8178aa396085cfa7363d5321b3879fd83d60e4f3ae4095e8fbda2f855c0aa3"
+    },
+    {
+      "path": "internal/council/escalate.go",
+      "bytes": 2756,
+      "blob": "cd041bab563053cd3432539f13084e175afb89c2",
+      "sha256": "5cac160902f4b9b7848ca471a07793aa444a2fe95db7b40516175f6677e88995"
+    },
+    {
+      "path": "internal/council/index.go",
+      "bytes": 11046,
+      "blob": "4c70142f2d2b967d01aecb700b758d09b7cc56c7",
+      "sha256": "11f5536aeea2960d11b9eecfa4d7e951deff2ddb73dcf2e9317ef2bf57bd3c2b"
+    },
+    {
+      "path": "internal/council/render.go",
+      "bytes": 5088,
+      "blob": "b39d3011a29b59e4fcbb7e513b776d7f8226f099",
+      "sha256": "0a2ba66b192e8931733dd03385c2eecd34475ac7c92e1487a51d3657f624e649"
+    },
+    {
+      "path": "internal/council/render3.go",
+      "bytes": 8200,
+      "blob": "e5f445f42e87ae46165dd633c558c8fb7665402e",
+      "sha256": "8e5a7593abe4be8136d4b8d79858baa11ed13bdb91663de8e51fddd96059bdfe"
+    },
+    {
+      "path": "internal/council/v3.go",
+      "bytes": 22975,
+      "blob": "f1d4400f9f1fbb4b63723255b89d0068bbcc9a2f",
+      "sha256": "0d22dd833ae96c19f5b6b021865b9c6dbf123e03868cbec3069a73759d53705c"
+    },
+    {
+      "path": "internal/council/v3_test.go",
+      "bytes": 12258,
+      "blob": "85fe6f5183804f19cdc806e2d4b4708110ecda38",
+      "sha256": "f3ff723429d81777fef26a6e65359e3999d7f27827e5a1a74a84f5f293b96a97"
+    }
+  ],
+  "method": "Read full12path diff and actual new v3 collection/verdict/render/escalation code and tests as inert source; official blobs hashmatch. Static counterexamples below, no candidate execution.",
+  "findings": [
+    {
+      "id": "CTL29-SLOT-HISTORY-01",
+      "priority": "P2",
+      "location": "internal/council/v3.go slotHistory + evidenceActivity",
+      "problem": "Unreadable request directory silently returns zero slots; unreadable answer directory becomes empty answered map. Any filename matching answer-<stamp>.json counts as answered without reading/validating contents, project/slot identity or actual accepted answer. An empty/malformed/mismatched file can clear a missed streak; a read failure can fabricate no requested slots/false misses, and drive verdict/escalation. evidenceActivity similarly ignores traversal/Info errors and20k truncation without named unknown.",
+      "repair": "Reuse validated per-slot answer parsing/identity and request verification; propagate missing/disabled/unreadable/partial source states as explicit unknowns, never zero or proof of an answer. Suppress absence-derived escalations when unreadable. Add invalid-content/wrongproject/wrongslot/readerror and partial traversal controls with knownvalid positives."
+    },
+    {
+      "id": "CTL29-EXACT-HEAD-01",
+      "priority": "P2",
+      "location": "internal/council/council.go row truncation and render3.go ApplyReceipts",
+      "problem": "Delivery Row.Head is truncated to8characters in rowOf; ApplyReceipts accepts strings.HasPrefix(receipt.Head,row.Head). Different fullheads sharing first8 are treated as exacthead and labelled Tested. LoadReceipts accepts nonhex/short/non-fullheads. This does not meet promised exacthead receipt match.",
+      "repair": "Retain full canonical head identity separately from display shortening; require full validhex exact equality to bind receipt. Add same8prefix/differenttail mismatch, short/nonhex refusal and exactfullpositive. Keep seat-reported/not independently checked label and never assert gate success from receipt presence."
+    }
+  ],
+  "gate": "Actual current535 raw4babc236a1ae7af95a9bee9a6c28d9a3b75258f1fe510bbcbf85847764a78d75 independently rehashed/read, clean0 beforeafter/EXIT0; does not test these counterexamples. Original fefad25e qualification retained separately, not transferred.",
+  "closed": "Existing CTL27-LINK-DELIMITER-01 source fixed by ForceQuery/raw ?# refusal. Nested marker pin validation limitation remains lowerpriority. Samecase successor required, no new source campaign.",
+  "bounds": "Escalate writes text only, no automatic sends; true generation installed08:00acceptance not proved. Existing plans/unknown commitments/uncollected true acceptance remain visible. Do not sign535while these source findings remain."
+}

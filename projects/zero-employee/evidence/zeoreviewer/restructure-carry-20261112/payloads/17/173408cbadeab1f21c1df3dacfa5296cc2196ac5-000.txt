@@ -1,0 +1,52 @@
+{
+  "kind": "finite_source_and_interface_review",
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "repo": "rodriveracom/zeoconnect",
+  "pr": 336,
+  "head": "868cc5a651f38afb010e5e52d633f9958caeff1b",
+  "base": "a99f8b12addd5d56e60b98b044e77898daa0e661",
+  "delta_from": "3695f878fe3e6449efacb3f3cc6ccd71d5b05d3d",
+  "verdict": "AMEND_INTEGRATION",
+  "consumer_delta": "HostRefused mapping and terminal refusal receipt match written adapter contract exit1=nothing-changed; other HostError paths hold. No standalone source mismatch in four-file delta.",
+  "findings": [
+    {
+      "id": "APP-ACTUATOR-FIRST-INSTALL-REFUSAL-01",
+      "severity": "high",
+      "owner": "zeoconnect-ops",
+      "path": "/Volumes/ZeoWorkCS/zeoconnect-ops/for-council/app-host-actuator-v1-20261109/web-actuator.py",
+      "line": 320,
+      "text": "do_activate uses if prev==none or back after failed activation. On first install, restoration switch_to(None) may returnFalse from failed reload hook but code still raisesRefused/exit1. Consumer868c interprets this as unchanged, terminally receipts intent instead of holding unknown. Require verified successful restoration before exit1; failed restoration must exit2/Unknown. Test unhealthy firstinstall plus failing restorehook and consumer-held unresolved intent."
+    }
+  ],
+  "paired_actuator_sha256": "c63ee418883688d74ae88d1dd8e1455a7e868629c92eff3db60c35af39b64885",
+  "written_contract_sha256": "fddf970bbbf385bbcb578a9ccd13b5d45c9a1ecc3794b225a2b65142bb1b13cd",
+  "blobs": [
+    {
+      "path": "app/appconsumer/engine.py",
+      "oid": "83403e8b06cc63b6ba8b69ea3809acc25d8ba272",
+      "bytes": 5019,
+      "sha256": "cff9433cac4ba01631e96b9a994c04d8b2289046342bcfd5c98544af8e350b62"
+    },
+    {
+      "path": "app/appconsumer/host.py",
+      "oid": "152359ff6bfced058b00eac9e6c10a401ea2fdd2",
+      "bytes": 809,
+      "sha256": "41517c410f1380531dab5fbf4916cd4fa3de4cb77a0c89ce7612d92aa4f7f97c"
+    },
+    {
+      "path": "app/appconsumer/ssh_host.py",
+      "oid": "62d8423918829f2a2d2f8094e17e7efcfabd44a2",
+      "bytes": 4667,
+      "sha256": "408f8046321566b2eb7d92912ae999be4f1007e2d0d40aea013a7bc08ebdeb4e"
+    },
+    {
+      "path": "tests/test_appconsumer.py",
+      "oid": "31f501ff9d7a15a1367ae432fe54b6122ee0befc",
+      "bytes": 28787,
+      "sha256": "58188c223ae4532b5166b3f4e2bdc2df17c96ad87f28192fd0b4fd503911f851"
+    }
+  ],
+  "qualification": "Four complete changed blobs39282B independently verified; current GitHub head/base read. Static analysis only, no candidate execution. Owner reports68tests99percent/localruff/mypy; full ENG gate absent. Actual host matching/adoption not established. No whole/install/live approval.",
+  "owner_ask": "msg-zeoreviewer-zrv-app-actuator-first-install-refusal-20261109",
+  "issued_at": "2026-11-09T17:05:45Z"
+}

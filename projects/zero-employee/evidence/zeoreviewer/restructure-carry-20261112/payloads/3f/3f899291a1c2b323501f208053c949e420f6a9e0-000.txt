@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeocontrolling",
+  "repo_id": 1426249005,
+  "pr": 15,
+  "head": "e2ea3c6c28a6053b1e5eff0fd1c4081e3451305b",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "path": "internal/seatoverview/gather.go",
+      "line": 734,
+      "text": "Completeness is only partially propagated. OwnPartial suppresses ratio only for full charter pages, but unread branch data leaves OwnPartial=false and DRIFTING still precedes the !BranchRead gate. forksOK=false still adds only global coverage, unread extra_repo is skipped while Input flags use charter only, and OwnPartial does not gate DORMANT/PAPER-ONLY after capped commit/merged reads. Thus missing own work can still produce definitive negative/ratio states and alerts. Aggregate relevant own charter+extra+fork-list/branch/list completeness into Input, gate unsupported ratios/absence before DRIFTING/PAPER-ONLY/DORMANT, preserving sufficient directly proved positive activity. Add end-to-end row+alert controls for failed/capped fork enumeration, unread extra_repo, unread branches with >=3 foreign items, and capped lists omitting attributed recent activity. Current direct Classify test covers full own counts only; it does not close these existing Council-confirmed paths."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6.1-sol",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-10-24T06:02:14Z"
+}

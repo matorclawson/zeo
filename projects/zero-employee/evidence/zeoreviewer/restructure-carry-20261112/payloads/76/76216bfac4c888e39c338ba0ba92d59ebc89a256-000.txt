@@ -1,0 +1,54 @@
+{
+  "sow": "zeoreviewer-SOW-01 / zeocontrolling-SOW-01",
+  "at": "2026-10-24T07:58:56Z",
+  "input": "msg-zeocontrolling-zeocontrolling-p16b-zeoreviewer-20261024",
+  "repo": "rodriveracom/zeocontrolling",
+  "repo_id": 1426249005,
+  "pr": 16,
+  "head": "d2d4476b1f4a7f0ec5a6d6b5f8ebc621612f9c25",
+  "base": "5abe8245322afe0fa91f2c677af403cc3bcaeef6",
+  "state": "CHANGES_REQUESTED_EXISTING_CTL16_F1",
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "path": "internal/seatoverview/gather.go",
+      "line": 327,
+      "text": "Existing CTL16-F1 remains: the new 10-minute clamp bound does not distinguish a replay from a live run. Gather still treats ledgerObservedAt<=now+1h as live. For replay --now12:00 and ledgerObservedAt12:30, an a/feature tip committed12:03 still clamps to12:00 and yields complete coverage/PROGRESSING rather than N1 UNKNOWN. The original12:10 example is now refused because the upper bound is strict, but the same replay defect remains for12:03 inside the clamp window. The +3-minute live/+3-day clock-skew pair addresses a separate Council case; add the requested sub-hour-later-ledger replay negative alongside genuine-live positive and distinguish actual replay before clamping."
+    }
+  ],
+  "prior_review": "reviews/2026-10-24-zeocontrolling16-52620c5f-CHANGES.json",
+  "resolved": [
+    "Council P2-1 far-future-tip guard: live clamp now <10min; later tips explicitly incomplete with branch/OID/date coverage. Positive+3min and negative+3days production Run controls inspected. This is a valid independent correction, not resolution of the reviewer subhour replay case.",
+    "Annotation pipe replacement and200-rune truncation with explicit ellipsis control accepted. Docs updated, no state/approval change."
+  ],
+  "checks": [
+    "Fresh exact GitHubOPEN/non-draft d2d4476b/base5abe824. Entire52620..d2 diff read, exactly docs/gather/tests; prior annotation/replay review retained. Current full33083B Gather Gitblob211f12f0a21915342b0329dcab73685f8ea55b8f verified. Existing live threshold remains now+1hour; actual readBranches time bound checked.",
+    "Static source walkthrough, no executed test: now12:00/obs12:30 ->live true; tip12:03 <liveSkew10min ->when=now ->attributed progress. Old12:10 case excluded by strict Before bound, openly recorded rather than repeated unchanged. Same family/root cause and requested paired replay control still absent.",
+    "Exact owner gate SHA25610ba3a39e79e8d75b3fb334d62a89cb7e6bf18bf86c967257e50e210c63e9eee independently matched, expected/fetchedHEADd2d4476b DIRTY0 HOSTENG-UK-0006 DIRTY-AFTER0 EXIT0. Owner ran on eng-uk-0006, no reviewer candidate execution. Green suite does not cover missing subhour replay negative."
+  ],
+  "author": {
+    "native": "17f08d7c-267a-4c9c-adca-d151478611b1",
+    "reviewer_native": "01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+    "basis": "Existing explicit current same-PR source-author attestation; reviewer no candidate authorship."
+  },
+  "evidence_root": "/Volumes/ZeoWork/zeo-evidence/zeoreviewer/zeocontrolling16-d2d4476b",
+  "unsigned": {
+    "path": "/Volumes/ZeoWork/zeoreviewer/reviews-workspace/reviews/2026-10-24-zeocontrolling16-d2d4476b-unsigned.json",
+    "bytes": 1219,
+    "sha256": "0002d2b9c4c20f2737516bd8a1dba4e43a711f0eb1eda185a41c9b5cf822458c"
+  },
+  "next": "One existing F1 correction: actual-live/replay distinction and requested paired subhour replay/genuine-live end-to-end controls; new exact-head gate, bounded delta recheck. No repeat Council far-future/annotation work or new design campaign.",
+  "limits": "No source/signature/merge/install/schedule/consumer acceptance at this head; no reopening priorPR15.",
+  "delivery": {
+    "state": "ANSWERED_AND_STORED_CONFIRMED",
+    "owner_reply": "ans_251ec0423cb1cda1",
+    "council_architect_message": "msg-zeoreviewer-zrv-ctl16-d2d4476b-existing-replay-f1-20261024",
+    "review_commit": "7ab0355"
+  },
+  "resolution": {
+    "head": "46a7241adeca7f7c03760159ca4eb7ad9e5a4f59",
+    "record": "reviews/2026-10-24-zeocontrolling16-46a7241a-SOURCE-APPROVE.json",
+    "state": "CTL16_F1_CLOSED_SOURCE_APPROVE",
+    "basis": "Explicit CLI replay selection, independent ledger time, paired subhour replay/live controls and current exact-head gate verified. Historical source finding retained at old head, no approval transfer."
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "issued_at": "2026-11-10T18:47:13Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / recurring feed designV6",
+  "decision": "AMEND_NEW_M1_SOURCE; ORIGINAL_THREE_SOURCE_FINDINGS_ADDRESSED",
+  "closures": {
+    "FEED-TIER1-STREAM-DEADLINE-01": "ADDRESSED_SCOPED_SOURCE: gate uses shared monotonic stdin/write/read/wait deadline, job nonblocking interleaved writes and bounded group cleanup, alarm kills live SSH group; host self-alarm covers parsed-command operation. This is source agreement, not real cross-uid drain proof.",
+    "FEED-TIER1-RECEIPT-CONTENT-01": "ADDRESSED_SOURCE: reconcile reads bounded nofollow own0600 singlelink strict-JSON exactkey receipt content, compares txn/profile/gen/result/input/prior/observed/size/rows and appliedtarget, unusable/conflicting same-txn evidence retains txn/DIVERGED.",
+    "FEED-TIER1-HOST-SCHEMA-01": "ADDRESSED_SOURCE: host checks same pinned full schema, strict duplicate/nonfinite JSON, rowcap/ID uniqueness and observation shape before effects; direct gate invalidbody tests present in source."
+  },
+  "findings": [
+    {
+      "id": "FEED-M1-STAGED-JOB-PIN-01",
+      "severity": "medium",
+      "path": "app_feed_job_m1_v1.py",
+      "line": 192,
+      "text": "Preflight sha_file(jobsrc) at133 hashes one lookup, but placement later reopens jobsrc at192 without a nofollow/stable FD snapshot or rehash against PIN_JOB. A changed/replaced staged file can therefore be installed and recorded done under its different content hash while output still prints PIN_JOB; plist pins config only. Retain one bounded custody-checked verified job snapshot and install those exact bytes; write all bytes and verify final regular-file content hash equals PIN_JOB before done/complete. Add staged-change-between-preflight-and-placement and final-write/readback failure controls."
+    },
+    {
+      "id": "FEED-M1-ANCESTOR-CONFINEMENT-01",
+      "severity": "medium",
+      "path": "app_feed_job_m1_v1.py",
+      "line": 175,
+      "text": "Existing job root is accepted with os.path.isdir, which follows symlinks, and .ssh/LaunchAgents ancestors similarly use isdir without lstat owner/mode checks. A pre-existing root or parent symlink to a writable directory outside intended root passes absent-leaf checks, then mkdir/save/placement follows it; O_NOFOLLOW on final temp file does not protect ancestors. Validate fixed installation ancestor chains as actual owned protected directories and reject symlinks/unexpected writable parents before placements; preserve existing paths and record new directories. Add disposable symlink-root/.ssh/LaunchAgents sentinel refusal controls."
+    }
+  ],
+  "scope": [
+    "Read full gate, targeted repaired job/publisher/reconcile/deadline paths, new232line M1 and assembler text; previous complete v1 source/design review retained",
+    "All16 SHA256SUMS entries independently verified; generated job and publisher exact template expansion from pinned ea66d58c validator with exactly one DT.match-to-fullmatch hunk; no generator executed",
+    "Relevant negative fixture source and owner saved outputs inspected; host108/0 job119/0 M1 24/0 are owner fixture results, not native qualification",
+    "Reported redundant charset mutant survivor and uncaptured final mutant rerun remain explicitly reported/unproven by reviewer; no zero-survivor assertion"
+  ],
+  "pins": {
+    "gate": "6af3a8e7bccbb8d56d8c7a973681ed3bda36eb97016bc15548f4e1234b5b8ed2",
+    "job": "6c69454b8cc8d7654a1f0766a52074e2d937f080e790a85c4e46d5f42c9a7157",
+    "host": "bb8f60f8a118f90a10f4eb59aea3b24bc1cc149ab61d0b2fe0a016ed88fd49bf",
+    "m1": "47a1141833ed1813345dbc16967133fb1095f8b6391e3131d233dad30714d44c"
+  },
+  "limits": [
+    "No candidate code, builder, Python syntax/AST, fixture, mutant, SSH, sudo, keygen, launchd, host or installation executed by reviewer",
+    "Source closures do not grant whole system/native/host/custody/install acceptance; new M1 amendments are separate from original runtime fixes",
+    "H1/M2/undos absent as owner states; no operator action requested or authorised by this verdict",
+    "Pomar181 owner reports private preservation and CLOSED, no new source review/qualification/public successor; private bundle/receipts not copied or carried; no retry/action from reviewer"
+  ]
+}

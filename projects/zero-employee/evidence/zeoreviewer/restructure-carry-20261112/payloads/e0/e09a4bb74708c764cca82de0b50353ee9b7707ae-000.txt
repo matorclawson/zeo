@@ -1,0 +1,42 @@
+{
+  "sow": "zeoreviewer-SOW-01 / zeocontrolling-SOW-01",
+  "at": "2026-10-24T06:02:14Z",
+  "input": "msg-zeocontrolling-zeocontrolling-q1-zeoreviewer-20261024",
+  "repo": "rodriveracom/zeocontrolling",
+  "repo_id": 1426249005,
+  "pr": 15,
+  "head": "e2ea3c6c28a6053b1e5eff0fd1c4081e3451305b",
+  "state": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "id": "CTL15-F1",
+      "severity": "MEDIUM",
+      "path": "internal/seatoverview/gather.go",
+      "line": 734,
+      "text": "Completeness is only partially propagated. OwnPartial suppresses ratio only for full charter pages, but unread branch data leaves OwnPartial=false and DRIFTING still precedes the !BranchRead gate. forksOK=false still adds only global coverage, unread extra_repo is skipped while Input flags use charter only, and OwnPartial does not gate DORMANT/PAPER-ONLY after capped commit/merged reads. Thus missing own work can still produce definitive negative/ratio states and alerts. Aggregate relevant own charter+extra+fork-list/branch/list completeness into Input, gate unsupported ratios/absence before DRIFTING/PAPER-ONLY/DORMANT, preserving sufficient directly proved positive activity. Add end-to-end row+alert controls for failed/capped fork enumeration, unread extra_repo, unread branches with >=3 foreign items, and capped lists omitting attributed recent activity. Current direct Classify test covers full own counts only; it does not close these existing Council-confirmed paths."
+    }
+  ],
+  "resolved": {
+    "CTL15-F2": "Obsolete Events payload source dependency remains resolved; now GraphQL refs query.",
+    "CTL15-F3": "RESOLVED_BY_REMOVAL: perpush lookup path and25lookupbudget removed. No repeat countingRunner request for nonexistent path.",
+    "CTL15-F1_partial": "OwnPartial now suppresses demonstrated100own/101foreign ratio and notes it; PAPERONLY requiresBranchRead. Existing other incomplete inference paths remain."
+  },
+  "checks": [
+    "Fresh official OPEN exact e2ea3c6c, full relevant sevenfile correction delta read. Full latest gather/model fetched and Gitblob verified a3c2123a360bdfd68b95b70c05649fc38388b6f9/2daed868a39ce5c26cb0d7adad0d4c10a21b135b. GraphQL paginated refs query + totalCount/nodes/max1000 completeness controls replace PushEvents/perhead lookups.",
+    "New test deltas read: complete oldtipsDormant, fresh featureProgressing, failed/partial/overlimitqueryUnknown, records+BranchReadfalseUnknown, OwnPartialratio control. Failedfork/extra_repo completeness propagation remains unchanged from Council-confirmed bd; new flags do not gate all negative states. No own candidate execution or simulated run claimed.",
+    "Exact fullowner gate SHA33c16846a4c3cb996c053656c12c6df6284701f11b877fd2944b5511ebc0c7d6 independently verified expected/fetchedHEAD/DIRTY0/HOSTENG-UK-0006/DIRTYAFTER0/EXIT0,05:54:21-05:56:09Z, ran on eng-uk-0006. Owner189branchlivecheck/completeexit0 report not independently executed; complete live sample does not test failures.",
+    "New !OWNER/REPO parser/Expand exclusions and pairedtest diff inspected as additional owner-reportedArchitect rule. Prior approved14 remains closed; new PR15 allocation/feature surface not automatically approved by focused correction review."
+  ],
+  "next": "SamePR15 aggregate all relevant completeness and guard negative/ratio states/alerts, meaningful failure-row controls and correctedhead/currentgate; normal Council receiving. No obsolete Events or removedlookupcap finding reasserted.",
+  "unsigned": {
+    "path": "/Volumes/ZeoWork/zeoreviewer/reviews-workspace/reviews/2026-10-24-zeocontrolling15-e2ea3c6c-unsigned.json",
+    "bytes": 1521,
+    "sha256": "1f34a39dec9f2095b04fab59b9332e54316b6f6a18a2cf303f2d4e7360136bec"
+  },
+  "delivery": {
+    "state": "ANSWERED_AND_STORED_CONFIRMED",
+    "owner_reply": "ans_80f02d029c8e4ef3",
+    "council_message": "msg-zeoreviewer-zrv-ctl15-e2ea3c6c-one-f1-remains-20261024",
+    "review_commit": "6534c75"
+  }
+}

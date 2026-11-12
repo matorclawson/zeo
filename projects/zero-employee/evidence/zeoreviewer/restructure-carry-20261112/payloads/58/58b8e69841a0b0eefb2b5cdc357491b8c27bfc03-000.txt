@@ -1,0 +1,47 @@
+{
+  "at": "2026-11-10T20:09:04Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / Ops11 Runtime715 App34",
+  "decision": "AMEND_DESIGN_V8_CONSOLIDATED_V4_UPGRADE_GATE_RESIDUAL",
+  "source": {
+    "path": "/Volumes/ZeoWorkCS/zeoconnect-ops/for-council/release-route-linux-plan-v1-20261110/ACTUATOR-V8-SPEC-v4-CONSOLIDATED-20261110.md",
+    "bytes": 35444,
+    "sha256": "9f0eae73f3000329d885029f70963bc637c6dccd1c8f44198778879cb9956386"
+  },
+  "scope": "Complete V3 previously read; exact V3 to V4 three-location delta and full changed9.1/9.3/15 read, unchanged design closures retained",
+  "improvements": [
+    "Durable saved forced-command line plus atomic byte-preserving authorized_keys rewrite proposed",
+    "H1/H1undo/R1 explicitly refuse upgrade/downgrade pending under locks"
+  ],
+  "findings": [
+    {
+      "id": "ACTUATOR-V8-I8-UPGRADE-INTENT-01",
+      "severity": "medium",
+      "status": "SAME_ORIGINAL_LEGACY_ADMISSION_RESIDUAL",
+      "section": "9.3 V7 ENTRY GATE and I8 crash controls",
+      "text": "Removing authorized_keys line prevents later authentication with that key, but is not an execution-time fence for already-authenticated SSH connections. Authentication may already have succeeded before removal, with command/session dispatch delayed until after I8 crashes and its v7 lock releases; multiplexed connections can also reuse authenticated transport. Those routes can still dispatch old v7, which cannot read pending. Specify an execution-time gate observed by every dispatch or an explicitly proved revocation/drain of existing authenticated/in-flight routes before effects; preserve the ordinary operator recovery route and unrelated keys. Add a control with authentication complete before gate removal and command dispatched after installer death, plus a retained connection opening a later command; neither may mutate old v7. No live SSH test requested of reviewer."
+    },
+    {
+      "id": "ACTUATOR-V8-I8-UPGRADE-INTENT-01",
+      "severity": "medium",
+      "status": "SAME_CASE_ORDERING_CLARIFICATION",
+      "section": "9.3 pending->key removal and abort restore->pending clear",
+      "text": "V4 records pending before removing the key line but asserts killing I8 at every point from intent yields a missing line. That is false in the between-record-and-gate window. Abort also restores v7 entry before clearing pending. Distinguish a pre-gate intent stage where unchanged v7 remains authority from a gate-proven upgrade fence, or otherwise provide an enforceable atomic admission protocol; no install effect may begin before gate proof. Define exact admission/state observations at crash and abort boundaries instead of claiming every pending point is already excluded."
+    }
+  ],
+  "primary_sources": [
+    {
+      "url": "https://man.openbsd.org/sshd",
+      "supports": "Public-key authentication precedes command/session setup; command option is tied to authentication. Applying this to delayed already-authenticated dispatch is the review inference."
+    },
+    {
+      "url": "https://man.openbsd.org/ssh_config",
+      "supports": "ControlMaster shares one connection across multiple sessions; ControlPersist can retain it. No claim that actual installed route has multiplexing enabled; design currently does not exclude or drain it."
+    }
+  ],
+  "limits": [
+    "No candidate, rig, key rewrite, SSH, session, host, install, undo or test execution",
+    "Primary official documentation consulted for protocol behavior; installed-route configuration/drain not observed",
+    "Prior first-init/route/runtime/shared-lock design closures retained; native/input proofs remain separate",
+    "Architectans84826: iterate directly with Ops; notify Architect only both reviewer+Council ADEQUATE or ruling needed. No such notification this cycle."
+  ]
+}

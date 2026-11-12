@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "rodriveracom/zeocontrolling",
+  "repo_id": 1426249005,
+  "pr": 16,
+  "head": "d2d4476b1f4a7f0ec5a6d6b5f8ebc621612f9c25",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "path": "internal/seatoverview/gather.go",
+      "line": 327,
+      "text": "Existing CTL16-F1 remains: the new 10-minute clamp bound does not distinguish a replay from a live run. Gather still treats ledgerObservedAt<=now+1h as live. For replay --now12:00 and ledgerObservedAt12:30, an a/feature tip committed12:03 still clamps to12:00 and yields complete coverage/PROGRESSING rather than N1 UNKNOWN. The original12:10 example is now refused because the upper bound is strict, but the same replay defect remains for12:03 inside the clamp window. The +3-minute live/+3-day clock-skew pair addresses a separate Council case; add the requested sub-hour-later-ledger replay negative alongside genuine-live positive and distinguish actual replay before clamping."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6.1-sol",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-10-24T07:58:56Z"
+}

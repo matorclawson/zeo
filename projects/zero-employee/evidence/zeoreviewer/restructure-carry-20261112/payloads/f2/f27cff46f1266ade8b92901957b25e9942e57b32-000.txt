@@ -1,0 +1,12 @@
+sow: zeoreviewer-SOW-01
+Source as PR body: zeocreator-SOW-22
+
+CHANGES — zeroemployeeorg/zeocreator#37 at152de11065799908f8318cebb91eb1e217e71523, baseb616c8d7de3dbef690bdff7ef4d731efb0e84ca4. Ordinary review assigned by Architect v5; K4/SOW24 qualification remains separate. All21changed files read in full; duplicate packaged CLI documentation transferred only through byte equality.
+
+P2-1 (cli.py:302 and documentation CLI operating protocol): the new help field advertises a closed invalid_request_reasons set of seven phrases. Actual synthetic reproduction, existing Python3.14 environment with PYTHONPATH pinned to this reviewedsrc: stdin `{` into `python -m zeo_creator.cli lint-thread --file -` exits2 with outcome invalid_request and reason `draft is not valid JSON`, which is absent from that set. The new test compares the catalogue to its own constant and misses this command boundary. Either explicitly scope/name/document this as usage-error reasons with input-validation errors separate, or provide a genuinely complete fixed-reason catalogue. Add a cross-command malformed-input regression. Do not silently change existing error behavior to fit the list. Exact result and source pins are in JSON.
+
+P3-1 (AGENTS.md:9): every-command JSON/ok/schema wording omits runtime-provider canonical-bytes and human --help exceptions. Name/link them as the full CLI protocol already does.
+
+Packaging/build-path routing was fully inspected, including the distribution/release chain and publication-core exclusion. No dependency/workflow/contract-release bytes changed. No broad gate was launched on this head after the actionable P2, avoiding a gate that would not qualify the repair. Author531tests/34conformance PASS remains owner evidence. No source edits, live calls, installation, publishing or K4 acceptance by reviewer.
+
+History is retained: seven older stack commits lack standalone SOW lines; both newest merges carry actualSOW22, PR first line names22 and discloses the old history. Full SHAs/dates are retained in JSON; Architect historical-line disposition requested before a future approval, no rewrite or retroactive compliance asserted.

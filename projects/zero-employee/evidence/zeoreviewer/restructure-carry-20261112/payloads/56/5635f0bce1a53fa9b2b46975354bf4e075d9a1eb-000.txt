@@ -1,0 +1,65 @@
+{
+  "at": "2026-11-12T01:02:01Z",
+  "sow": "zeoreviewer-SOW-01 rev17 / Runtime715 existing proxy-owner standing-risk case",
+  "message": "msg-zeo-rt-rt-caddy-admin-listener-readback-r1-source-read-20261112",
+  "decision": "ADEQUATE_WITH_NOTES_SCOPED_WHOLE_READONLY_SOURCE_AND_UNNUMBERED_LINE",
+  "findings": [
+
+  ],
+  "files": [
+    {
+      "name": "host_probe.py",
+      "bytes": 5904,
+      "sha256": "b79f7394fe2b0af015a5bb921a846288e618163a47f0066297d8e704730abcee"
+    },
+    {
+      "name": "mini_readback.py",
+      "bytes": 4743,
+      "sha256": "9654deb3c5a5841d42b87fd40205bea1724ba2f54c0207f557ea17697d1d6a53"
+    },
+    {
+      "name": "OPERATOR-READONLY.line",
+      "bytes": 569,
+      "sha256": "31fdf0704f1555bdf1d7abb06f51643ad603bd84e239fed1ac6cf5cc8ee626e9"
+    },
+    {
+      "name": "test_source.py",
+      "bytes": 1549,
+      "sha256": "605afa1020e4ac1eec8b34cb06d4dea79aadca8fb567cfa35c9c7d5d8d418967"
+    },
+    {
+      "name": "apphost-existing-known-hosts.data",
+      "bytes": 93,
+      "sha256": "a64b26e12c72da42f903d8b30ceb8fa5ceeb7d0240423c5734d8959063f529ff"
+    }
+  ],
+  "verification": "All five prepared-file byte lengths/SHA256 independently verified; host_probe.py and mini_readback.py read in full, fixed569-byte operator line and1549-byte test source read in full. Line ASCII/one newline/one @@DO@@; wrapper hash/size/owner guard and probe/trust pins agree. Public known-hosts data hash verified without outputting its contents. No private key file/content/metadata inspected by reviewer.",
+  "review": [
+    "Host helper requires root/Linux and fixes commands to caddy.service properties and ss TCP2019 filter. Command stdout<=65536 and8-second deadline, fixed environment and own-child cleanup; no API call, config, argv, env or private application content read. Listener names/PIDs stay internal; public output contains only schema, PID/birth/unit invocation/restarts, executable SHA/size and bounded bool/count summary.",
+    "Active/running unit, numeric PID/restarts and exact invocation token checked. PID birth brackets two listener snapshots; executable proc FD must be root-owned regular/non-group-or-other-writable <=256MiB, hashed under a deadline with size/metadata consistency; unit/birth/listener aggregate rechecked afterward. Empty listeners, other bind and wrong PID/process name are explicit outputs or refusal, never authority from port alone.",
+    "Mini wrapper requires exact host/account/numericDo/no args; nofollow/nonblock/single-link/non-writable-owned source snapshots with hash/size guards; exact existing public trust file, host address hash from direction record and key metadata-only route. SSH ignores config/agent/forwardings, requires existing strict host key, and carries fixed source to isolated Python stdin. Total55-second/bounded2048-byte answer and closed duplicate-free typed schema; failure refuses and reaps its own transport.",
+    "Operator line reads exact wrapper bytes through nofollow regular FD then verifies hash before compile/exec. No installation, proxy edit/reload, socket creation or hardening effect. New operator root probe is not inherited Do531 execution authority."
+  ],
+  "evidence": "Five synthetic parser controls and compile/bash-n PASS are owner-reported in PREPARATION. Their source was reviewed; no original terminal/raw test log supplied and no reviewer execution. No native Linux/ss/systemctl/proc/SSH result received.",
+  "notes": [
+    {
+      "severity": "low",
+      "id": "CADDY-READBACK-IDENTITY-GRAMMAR-01",
+      "path": "host_probe.py",
+      "line": 98,
+      "text": "Listener identity extraction uses re.findall and does not require the complete users tuple tail to be consumed. A row with one valid caddy tuple and an additional unrecognized/malformed tuple can leave all_match_caddy_unit_pid true. Add a defensive malformed/escaped-name tuple control and refuse unparsed identity-bearing residue; existing wrong-PID/process tests cover normally shaped tuples only. Native ss format and exact installed tool output are not established by this source review."
+    },
+    "The stable flag denotes matching unit/PID birth/executable metadata and listener aggregate summary, not uninterrupted identity of socket inode/FD or a lifetime authorization.",
+    "This packet cannot establish effective admin endpoint configuration, authentication, --resume behavior, installed version/socket syntax or reload/rollback compatibility. Those require later actual facts and a separately reviewed change."
+  ],
+  "primary_docs_read": [
+    "https://caddyserver.com/docs/api",
+    "https://caddyserver.com/docs/conventions",
+    "https://caddyserver.com/docs/command-line"
+  ],
+  "execution_conditions": "Same owning new operator read-only packet: both readers and Architect numeric Do before run. Separate standing risk, explicitly nonblocking TS build; not an added build gate or present hardening approval. No prior execution permission replay.",
+  "retained": "A future permissioned Unix admin socket/CLI switch+rollback design remains proposed, not accepted or installed by this readback review.",
+  "limits": [
+    "Static whole authored-source/operator-template/test-source reads, public documentation and inert hashes only. No candidate/parser/test/compile/syntax/SSH/root/systemctl/ss/proc/API/config/key/process/host operation executed or private live content read by reviewer."
+  ]
+}

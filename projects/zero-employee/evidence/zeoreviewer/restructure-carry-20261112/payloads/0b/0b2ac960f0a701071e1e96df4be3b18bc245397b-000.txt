@@ -1,0 +1,37 @@
+{
+  "issued_at": "2026-11-10T15:02:37Z",
+  "seat": "zeoreviewer generation1",
+  "actor": "Codex/OpenAI 01a14ce3-82cc-7c20-9cae-0d7c9f6514af",
+  "sow": "zeoreviewer-SOW-01 rev17 / Ops receiving",
+  "verdict": "ADEQUATE_SCOPED_SOURCE",
+  "artifacts": [
+    {
+      "file": "app_host_facts_probe_v4.sh",
+      "bytes": 26825,
+      "sha256": "870bdcaca582ab6e7cdffccd26947049426251bfaf3b9be7169b2094af7d478d"
+    },
+    {
+      "file": "app_host_facts_probe_v4_line.txt",
+      "bytes": 787,
+      "sha256": "26639b5b68906fa70e74b7f43a220b60d6b2c633ef97b2493035273b1d796acb"
+    }
+  ],
+  "review": "Complete v3-to-v4 delta, actual watchdog/alarm/run cleanup control flow and line read; exact script/line pins verified. Archived extracted host14828B/SHA d2e6c6e86fe051d3c8dd317a85e22ac0cbbaa2210e21e944be3a9f33bb0c2cef equals shipped host text.",
+  "closed_source": {
+    "HOSTFACTS-CHILD-LIFECYCLE-01": "CLOSED_SOURCE: Mac TERM/grace/KILL is independent of leader exit and precedes reaping; post-cleanup probe reports124 confirmed versus125 UNKNOWN. Host finally clears CUR/CURP; alarm distinguishes none/confirmed/unconfirmed and per-command unknown cleanup count is exposed.",
+    "HOSTFACTS-BOUNDS-01": "Retained source closure:60s Mac deadline plus bounded cleanup,45s host alarm,10s command bounds/256KiB caps and nonblocking regular reads.",
+    "HOSTFACTS-UNKNOWN-01": "Retained source closure: failed scans/listings remain unknown and simulated sshd context is explicit."
+  },
+  "findings": [
+
+  ],
+  "saved_evidence": "84/0 outer controls,13/0 host harness and17/17 final-line saved outputs read; exact targeted leader/descendant, alarm-between/during-command, confirmed/unconfirmed controls inspected. No reviewer rerun.",
+  "limits": [
+    "Prepared source adequacy only, no actual host/sshd/sudo/facts/installation proof",
+    "Host harness source still reads tmp/probe path; archived fixture equality is independently verified, but historical executed-text pin remains owner-reported rather than independently witnessed",
+    "Eight mutant kills owner-reported; individual original mutant terminals not supplied/read in this increment",
+    "A facts-read OK with unconfirmed child-cleanup count does not prove quiescence; nonzero/unconfirmed or STOPPED outcomes retain visible uncertainty and require reconciliation, not automatic retry",
+    "V1-V3 superseded; designV6 unchanged; tier2 service-root0700 versus recorded0750 is already an owning cutover precondition, not a tier1 change"
+  ],
+  "nonblocking_test_harness_note": "hosttest4.py ends with broad pkill -f sleep60 cleanup. At next harness touch scope cleanup to its recorded owned PID/process group; reviewer does not run that harness and does not require a new gate solely for this note."
+}
