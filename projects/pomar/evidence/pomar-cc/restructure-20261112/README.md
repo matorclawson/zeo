@@ -34,15 +34,31 @@ represents the future `main/` role, rather than being caught mid-feature-
 branch). Neither folder is itself a `git worktree`-managed tree yet; both
 are plain single clones I have switched branches in sequentially. The 4
 currently-active lines of work against the records repo are NOT separate
-physical folders today -- they are declared as `worktrees:` entries in
-[POMAR-CC-SOW-37's frontmatter](../../../sow/pomar-cc/POMAR-CC-SOW-37-npmproxy-send-short-observability.md)
-(rev 3, this cycle), to be created as real `git worktree add` directories
-at the paths named there once the base `main/` tree exists at its new
-location. No JUNK and no GOLD-FIRST items found among my owned *physical
-folders* this cycle -- the 29+12 JUNK-MERGED *branch refs* already found
-in the separate junk-vs-gold sweep are filed in
+physical folders today -- they are declared in
+[SOW-MAP.tsv](./SOW-MAP.tsv) (see below), to be created as real
+`git worktree add` directories at the paths named there once the base
+`main/` tree exists at its new location. No JUNK and no GOLD-FIRST items
+found among my owned *physical folders* this cycle -- the 29+12
+JUNK-MERGED *branch refs* already found in the separate junk-vs-gold
+sweep are filed in
 [DELETE-REFS.tsv](../fork-branch-bundles-20261112-part2/DELETE-REFS.tsv)
 and are unaffected by this restructure.
+
+## SOW-MAP.tsv (step 3 correction)
+
+sha256: `836cadfeb224c7f658b2e48d4c5de8ffb4ad36b4ef7c72e0efcb21d51cad2a4d`
+
+Step 3 of the restructure prompt (add `worktrees:` to SOW frontmatter) is
+on hold per the Architect's correction
+(`msg-architect-architect-pomar-cc-restructure-step3-hold-20261112`,
+12 Nov 08:00Z, sent to every seat): the field is not in the SOW schema
+yet, zeo-ledger is adding it to the schema and sow-lint today. I had
+already added a `worktrees:` field to SOW-37 (rev 3) before that
+correction arrived -- reverted it on PR #2299 (commit `96b52aca82`,
+reverting `b66436e9f9`). This `SOW-MAP.tsv` carries the same 4-row
+mapping as plain data instead (columns: `sow_id`, `path`, `branch`,
+`purpose`, `status`), to be copied into SOW-37's frontmatter once the
+Architect confirms the schema has landed.
 
 ## REFERENCES.md
 
