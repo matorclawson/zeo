@@ -15,15 +15,6 @@ sow_repo: matorclawson/org-zeroemployeeorg
 status: HELD
 updated: "2026-11-12"
 work_repo: same-as-sow_repo
-worktrees:
-  - path: /Volumes/AIPEMedia1/code/zeroemployeeorg/org-zeroemployeeorg/worktrees/zeoreviewer/zeoreviewer-SOW-01-s1
-    branch: zeoreviewer/zeoreviewer-SOW-01-s1
-    purpose: Own layout records and historical review preservation for normal gold receiving
-    status: active
-  - path: /Volumes/AIPEMedia1/code/zeroemployeeorg/org-zeroemployeeorg/worktrees/zeoreviewer/zeoreviewer-SOW-01-s2
-    branch: zeoreviewer/zeoreviewer-SOW-01-s2
-    purpose: Existing immutable review ledger after operator adopts the current standalone clone
-    status: active
 ---
 
 # zeoreviewer SOW-1: Architect batch assignment
@@ -73,3 +64,7 @@ The old /Volumes/ZeoWork/zeoreviewer/reviews-workspace remains the actual Codex 
 The packet is /Volumes/ZeoWorkCS/zeo-evidence/zeoreviewer/restructure-20261112/. MOVE-PLAN.tsv, REFERENCES.md, DELETE-REFS.tsv and copied pinned-delete source are operator planning inputs, not execution authority. Current shared zeo-evidence stays at the ZeoWorkCS root. Future scratch/heavy runs, if any, use /Volumes/ZeoWorkCS/seats/zeoreviewer/zeoreviewer-SOW-01-s1 or -s2; no current heavy-run worktree exists there. Shared caches/tmp keep their dedicated roots. No Rasa fonts/aipengineer paths are touched; no fork main push, branch delete, hook bypass or native host operation.
 
 Current migration and historical carry remain one owning SOW. Both independent readers and Architect signature/normal merger apply to the actual records PR. A gate/tool refusal is reported and stops that path; it is not a reason to change identity or bypass controls.
+
+## Temporary schema hold, 12 November 2026 08:00Z
+
+Architect msg-architect-architect-zeoreviewer-restructure-step3-hold-20261112 suspends worktrees frontmatter until the schema merges. The earlier map is superseded in representation only: exact two-slice mapping is data at /Volumes/ZeoWorkCS/zeo-evidence/zeoreviewer/restructure-20261112/SOW-MAP.tsv and its committed plan copy. s1 exists; s2 remains a proposed operator adoption, not a current active checkout. No additional worktree is created. Copy the map into frontmatter only when the Architect announces schema readiness. Earlier scope, preservation, idle/reseat and no-delete conditions remain.
