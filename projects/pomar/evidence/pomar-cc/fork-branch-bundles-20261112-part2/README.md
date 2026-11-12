@@ -84,6 +84,43 @@ The two original bundles are kept, unchanged, as archival evidence (per
 zeoreviewer's own "preserve them" on PR #2303's APPROVE) -- not deleted,
 not proposed as a compliant refbatch-v4 artifact either.
 
+## Third repair cycle (12 Nov): restored, compliant bundle landed
+
+The Architect built the compliant artifact themselves
+(`msg-architect-architect-pomarcc-2305-bundle-ready-20261112`,
+`msg-architect-architect-pomarcc-2305-bundle-landed-20261112`): one
+self-contained bundle holding all 25 distinct tips across these 41 rows,
+built on matormini (which this host cannot reach), 616479877 bytes,
+sha256 `77b65b045ce476ac0e6e280e2e498a6fb66f4e37ec02d01d5f8b20d0d254d97c`.
+Copied to this host via the operator's guarded Do 662 runbook (checks
+the hash before copying, refuses to overwrite a different file, re-checks
+size and sha256 on arrival, sets the file read-only), landing at
+`/Users/rodbot/zeo/tmp/pomar-cc/2305-bundle/pomarcc-2305-25tips-20261112.bundle`
+-- outside both `org-pomar-cc` and this records repo, not tracked by Git.
+
+Independently re-verified before use, not just trusting the Architect's
+own check: sha256 and byte size both match exactly; `git bundle verify`
+against this file reports "the bundle records a complete history"; ran
+that same verify a second time inside a genuinely empty bare repo
+(`git init --bare /tmp/empty-verify-2305.git`, then `git bundle verify`
+from inside it) and got the identical result -- the bundle restores its
+full advertised history alone, no external prerequisites, exactly what
+refbatch-v4 requires.
+
+Also created `/Users/rodbot/zeo/code/org-pomar-cc-fork-only`, a fresh
+clone with `origin` as its only remote, push and fetch both pointing
+only at `https://github.com/matorclawson/org-zeroemployeeorg.git` --
+per the Architect's instruction, every `kind: fork` row's `repo_path`
+now names this clone instead of the local `org-pomar-cc` checkout, since
+that checkout also tracks gold `origin` and the Architect asked for "a
+local clone whose only push URL is the fork."
+
+**All 41 rows restored to `DELETE-REFS.tsv`** with `bundle_path` and
+`bundle_sha256` set to the landed bundle above. `DELETE-REFS-HELD.tsv`
+is back to header-only. No delete runs yet -- the Architect's own
+instruction: both readers clear the TSV first, then the Architect gives
+the operator a pinned line.
+
 ## Classification correction (12 Nov, after zeocouncil's read)
 
 zeocouncil's whole-documentary read
@@ -133,16 +170,16 @@ survives it.
 
 ## DELETE-REFS.tsv
 
-Header only, zero data rows. Every row this cycle found JUNK-MERGED but
-could not self-delete is currently blocked on the artifact-transport
-dependency above, so none is executable yet.
+41 rows (28 local in `org-pomar-cc`, 13 fork, `repo_path` now
+`org-pomar-cc-fork-only` for the fork rows --
+`pomar-cc/sow36-37-status-fix-20261112` is excluded throughout: it is
+live, PR #2299 open). Every row's `bundle_path`/`bundle_sha256` points
+at the single compliant bundle above. Columns unchanged:
+`repo_path\tkind\tref\texpected_tip\tbundle_path\tbundle_sha256`.
+Awaiting both readers' clearance before the Architect gives the operator
+a pinned delete line -- no execution from this TSV yet.
 
 ## DELETE-REFS-HELD.tsv
 
-All 41 refs this cycle found JUNK-MERGED but could not self-delete (28
-local in `org-pomar-cc`, 13 fork in `matorclawson/org-zeroemployeeorg` --
-`pomar-cc/sow36-37-status-fix-20261112` is excluded throughout: it is
-live, PR #2299 open), each with the exact `held_reason` above. Columns:
-`repo_path\tkind\tref\texpected_tip\theld_reason`. Move a row back to
-`DELETE-REFS.tsv` once a compliant, self-contained bundle file for that
-exact tip exists and verifies alone in an empty bare repo.
+Header only, zero data rows. All 41 rows that were held pending a
+compliant bundle are now restored to `DELETE-REFS.tsv` above.
