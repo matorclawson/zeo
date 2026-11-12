@@ -89,15 +89,21 @@ record of actual current state, not as a claim the exception is settled.
 
 ## REFERENCES.md
 
-sha256: `f700f5e6869132b68c859a2e535280d242d8a421ade256e860b93d3595885152`
+sha256: `2e85f1a36f08a70313e1c8fd0f00424a21f4e375ae60cdac65ae37d5df050a06`
 
 Every hard-coded reference to either current path found in `~/zeo/bin/`,
 `~/Library/LaunchAgents/`, and this Claude Code seat's own
 `~/.claude/settings.json` (10 lines total across 3 files), each with its
 proposed new text, now using the confirmed `zeroemployeeorg` bucket
-throughout. Two of the references (in `pomar-rodbot-setup-v1.sh` and
-`pomar-lint-in-guest`) point at repo identities that were already stale
-before this directive (wrong clone URL, wrong branch convention, wrong
+throughout. The Architect's five-PR ruling
+(`msg-architect-architect-pomarcc-five-prs-rulings-20261112`) flagged
+that `pomar-rodbot-setup-v1.sh`'s own `switch`/`zclaude` lines run exactly
+the branch-switch-inside-main and launch-a-seat-inside-main patterns this
+directive forbids -- those 4 lines are now marked separately, not given
+a plain path substitution, since the fix there is a logic change, not a
+path swap. Two of the remaining references (in `pomar-rodbot-setup-v1.sh`
+and `pomar-lint-in-guest`) point at repo identities that were already
+stale before this directive (wrong clone URL, wrong branch convention, wrong
 default folder name) -- flagged in the file itself rather than silently
 fixed, since that's a separate correctness question from the path move.
 
