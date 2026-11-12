@@ -1,7 +1,7 @@
 ---
 sow: pomar-cc
 n: 37
-rev: 3
+rev: 2
 created: 2026-10-17
 updated: 2026-11-12
 schema_rev: 17
@@ -23,23 +23,6 @@ ledger:
     state: DONE
     commit: "on pomar-cc/npmproxy-send-short (ENG-UK-0006), branched from gold main 9bb8616"
     check: "go build/vet clean; full -race for internal/npmproxy green; the new test confirmed to fail against the pre-fix code (reverted the fix, reran, watched it fail, restored it) before being trusted"
-worktrees:
-  - path: /Volumes/AIPEMedia1/code/rodriveracom/org-zeroemployeeorg/worktrees/pomar-cc/gold-sweep-20261112
-    branch: pomar-cc/gold-sweep-20261112
-    purpose: "land 6 unlanded evidence/checkpoint/council-report gold records found during the 12 Nov junk-vs-gold sweep (PR #2301)"
-    status: active
-  - path: /Volumes/AIPEMedia1/code/rodriveracom/org-zeroemployeeorg/worktrees/pomar-cc/fork-branch-bundle-20261112
-    branch: pomar-cc/fork-branch-bundle-20261112
-    purpose: "verified bundle of 10 JUNK-MERGED fork branch tips plus 3 ancestor-of-gold-main notes, pre-deletion safety net (PR #2303)"
-    status: active
-  - path: /Volumes/AIPEMedia1/code/rodriveracom/org-zeroemployeeorg/worktrees/pomar-cc/delete-refs-20261112
-    branch: pomar-cc/delete-refs-20261112
-    purpose: "second bundle plus the 41-row DELETE-REFS.tsv for every refused local/fork ref delete from the 12 Nov junk-vs-gold sweep (PR #2305)"
-    status: active
-  - path: /Volumes/AIPEMedia1/code/rodriveracom/org-zeroemployeeorg/worktrees/pomar-cc/sow36-37-status-fix-20261112
-    branch: pomar-cc/sow36-37-status-fix-20261112
-    purpose: "normalize SOW-36 and SOW-37 status enum values per the Architect's correction, and (this commit) declare this SOW's worktrees per the 12 Nov restructure directive (PR #2299)"
-    status: active
 ---
 
 # POMAR-CC-SOW-37: the npm proxy's own log now proves a delivery, not just a handler return
@@ -122,25 +105,6 @@ ask: cross-check the 18 already-logged `Bytes` values (from the existing,
 already-signed PROFROD-SOW-330 evidence) against each tarball's real
 expected size, which this fix would have caught going forward but can't
 retroactively add to evidence already captured.
-
-## Rev 3 (2026-11-12): worktrees declared per the folder-restructure directive
-
-Added the `worktrees:` list above, naming this SOW's 4 currently-open
-records-repo lines of work and their future paths under the agreed
-`/Volumes/AIPEMedia1/code/<org>/<repo>/worktrees/<seat>/<sow-id>[-<variant>]/`
-layout. All 4 are grandfathered under their existing descriptive branch
-names (`gold-sweep-20261112`, `fork-branch-bundle-20261112`,
-`delete-refs-20261112`, `sow36-37-status-fix-20261112`) rather than renamed
-to the strict `pomar-cc/sow37[-variant]` form, since each already has an
-open PR under review (#2301, #2303, #2305, #2299) and a rename would
-disturb that review state. New work on this SOW should use the strict
-naming going forward.
-
-**Flag for the Architect:** this is 4 active worktrees on one SOW, one over
-the stated cap of 3 without approval. All 4 are near-done (open PRs,
-awaiting review/merge, not fresh starts), and none overlap in the files
-they touch. Requesting approval to leave all 4 open rather than abandoning
-one, since none is redundant with another.
 
 ## Rev 2 (2026-11-12): resting status normalized to HELD
 
