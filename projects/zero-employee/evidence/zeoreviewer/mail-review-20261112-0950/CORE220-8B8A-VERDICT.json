@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "zeroemployeeorg/zeocore",
+  "repo_id": 1337139177,
+  "pr": 220,
+  "head": "8b8afd04619c76da66d3a143483ad3342356e886",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "id": "CORE217-EXTENDED-BOUNDARY-BODY-FALSE-POSITIVE-01",
+      "severity": "MEDIUM",
+      "file": "src/zeo_core/integrations/pandoc/_mime.py",
+      "line": 375,
+      "message": "Header-shaped body prose still classified as an actual Content-Type field",
+      "detail": "The new MULTILINE _CONTENT_TYPE_FIELD.finditer(raw) still traverses complete raw bodies. A valid top-level text/plain message with body line Content-Type: text/plain; boundary*0=ab matches the field regex and raises message_too_complex before parsing. Its CRLF followed by whitespace continuation variant and same body text inside a multipart leaf are affected. This coalesces the existing false-positive finding; semicolon prose without a Content-Type prefix is source-addressed, actual MIME header scoping remains unresolved. Static source-derived fixture only, NOT executed.",
+      "requested_change": "Constrain inspection to actual top-level and nested MIME header sections, using bounded header/part state before expensive parsing. Add positive controls for header-shaped body lines and their folded-looking continuations at top-level and multipart leaves; preserve genuine folded/nested extended-boundary refusals and the header-less part complexity bound."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-12T09:00:08Z"
+}
