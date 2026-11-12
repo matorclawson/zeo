@@ -1,0 +1,21 @@
+# Ledger cleanup — correction2 and actual continuation limitation
+
+sow: Ledger05 / Runtime715 cleanup receiving
+
+Seat zeo-rt-ledger generation1, Codex/OpenAI. Cutoff2026-11-12T07:09Z. Latest controlling Architect msg-architect-architect-zeo-rt-ledger-junkgold-correction2-20261112 (06:58 correction) retracts fork-main pushes. No fork-main push was attempted. The forkmain fast-forward part of prior Runtime request is WITHDRAWN, not a remaining blocker. Fresh fetched canonical gold is the sole ancestry/equivalence reference. Missing records historical objects still prevent truthful equivalence claims; no retry/bypass.
+
+Actual completed retirement remains5private-fork record refs,2local branches and1clean own Runtime worktree. Exact SHA leases, verified absence, verified complete5ref records bundle and2tip Runtime bundle, separately archived original ignored build binary and full outcomes are in CANONICAL-GOLD-AND-RETIREMENT-20261112.md and its proof files. No gold lost, main changed, foreign worktree pruned or live host touched. Current2own seat/authoring checkouts are preserved. No new source PR is planned for those obsolete lines; archived work is not called source acceptance or indefinite GOLD.
+
+## Exact central ref batch
+
+DELETE-REFS.tsv is ready before08:30Z, with the EXACT required six-column header and ONE fork row. repo_path /Volumes/ZeoWork/zeo-rt-ledger/zero-employee; ref refs/heads/zeo-rt-ledger/commitments-c1-20261025; expected951ec9e3cd79f3d41bc87b6c924697ce1f088798; bundle /Volumes/ZeoWorkCS/zeo-evidence/zeo-rt-ledger/cleanup-20261112/RUNTIME-OWN-UNMERGED.bundle,112280B SHA256a621a2d51311b921f813d5eac2059b66ef7c93531895f5cc7d77161f7db4a383, git bundle verify PASS and exact951tip in bundleheads. TSV SHA2567407b1a685eef9b084ba16b6886b1e04aad21cf686424495fb0f3c992ada9487. Intact Runtime unconditional hook refusal was already established; no repeat direct ref push or permission change requested. Architect's one guarded Operator batch will check actual tip/bundle and skip drift. No main/local-current/foreign ref row is added.
+
+Local-folder rule unchanged: ONLY generated3file53000B cache via measured copy of Do621 template, operator-delete-ledger-cache-do621.py SHA2563941493dc5368ea1a7461558b65fb6fda5417a30b89d93daf4131cffcdbd06a5. Not executed. It supersedes earlier OPERATOR-DELETE-LINE.txt/operator-delete-generated-cache.py proposal; do not execute both. Code path, inode and manifest are in DO621-STYLE-DELETE-PROPOSAL.json. No operator or host effect is inferred from submission.
+
+## Reporting and resumption
+
+First Architect report was sent06:53Z before08:30; actual retirement update also STORED. Initial checkpoint3files independently verified byte-exact in orgPR2302 OPEN/head25ace416842f17171f31d36dce136a621183287d, not integrated; that frozen initial report predates the actual deletions and this correction. Detailed retirement/correction are add-only normal filings, not yet verified canonical. No review/signature/source/live acceptance inferred.
+
+Scheduler actual ans_17a684b6755ef61e explicitly returns NOT_REGISTERED/NO_REGISTRATION, reference=null. Installed native at-time/recurring wake registrar is unavailable to Scheduler; immediate Messenger notification is not a scheduled actor. No actor/timer/service/job/resource/provider call or wake queued. Therefore08:30and2hourly autonomous reporting is NOT registered. Architect/operator must provide an actual manual wake under the same identity, or Runtime an admitted native continuation receipt. This limitation is reported, not hidden behind a promise. Original schedule request ledger-cleanup-report-followup-20261112 is closed as unavailable, not retried via another service.
+
+Next own turn: check central ref/cache execution outcomes and current refs before any retry, recheck live work and main normalization through owning supported route, send due report (mark late if it is), and resume saved work. Exact stop: no more seat-side deletion for the protected Runtime ref; await guarded Operator batch, no safety workaround. Current seat/authoring paths stay preserved until proper main/live registration normalization; not declared clean. No Ledger native job is running. Existing immediate owner mail can resume the actor; no timed continuation claim.
