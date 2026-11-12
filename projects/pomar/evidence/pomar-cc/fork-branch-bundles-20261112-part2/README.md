@@ -94,9 +94,16 @@ Architect's ruling
 `pomar-cc/evidence-witness-sessiond-combined-20261101` (2 gate logs the
 PR #2301 witness README cites) and `pomar-cc/sow37-council-report-20261020`
 (`council-report-20261020.md` itself, which the already-landed addendum1
-corrects). Both are now landed on gold main via PR #2301, commits
+corrects). Both are committed to PR #2301, commits
 `4b967859567c99ec785586137a899ac8f599055d` (the two gate logs) and
-`72a2cbabde03316a67d18a1ece0661ee0aa24944` (`council-report-20261020.md`).
+`72a2cbabde03316a67d18a1ece0661ee0aa24944` (`council-report-20261020.md`)
+-- **but, per zeoreviewer's round-2 read
+(`msg-zeoreviewer-zrv-pomarcc-round2-exact-deltas-20261112`), PR #2301
+is still OPEN, not merged.** Deletion hold retained on these 2 refs
+until #2301 actually merges and the files are confirmed on gold `main`
+itself, not just committed to a PR branch. (This README originally said
+"landed on gold main," which conflated "committed to an open PR" with
+"on gold main" -- corrected here.)
 
 ## Bundle #2 (archival evidence only, not DELETE-REFS.tsv's artifact)
 
@@ -109,8 +116,8 @@ of gold main):
 |---|---|
 | evidence/track3-uvlock-timeline-20261101 | byte-identical on gold main |
 | pomar-cc/evidence-receipt-stream-split-20261101 | byte-identical on gold main |
-| pomar-cc/evidence-witness-sessiond-combined-20261101 | content landed 12 Nov (PR #2301, `4b967859`) |
-| pomar-cc/sow37-council-report-20261020 | content landed 12 Nov (PR #2301, `72a2cbab`) |
+| pomar-cc/evidence-witness-sessiond-combined-20261101 | recovery pending merge via PR #2301 (`4b967859`) |
+| pomar-cc/sow37-council-report-20261020 | recovery pending merge via PR #2301 (`72a2cbab`) |
 | records/pomar-cc-sow34 | JUNK-DEAD, see below |
 | reports/pomar-cc-checkpoint-20261101 | byte-identical on gold main |
 | reports/pomar-cc-checkpoint-20261101-v2 | byte-identical on gold main |
