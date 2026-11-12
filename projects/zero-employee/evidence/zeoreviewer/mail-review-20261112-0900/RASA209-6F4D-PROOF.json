@@ -1,0 +1,267 @@
+{
+  "v": 1,
+  "sow": "zeoreviewer-SOW-01 rev17",
+  "issued_at": "2026-11-12T08:48:26Z",
+  "execution": "Static primary text/data/Git-object/hash review; no candidate parser/import/compile/gate/test/bootstrap/provider/host action, font installation, signature or merge",
+  "kind": "current_source_findings",
+  "repo": "RasaHQ/rasa-community-resources",
+  "pr": 209,
+  "head": "6f4d7b1551a662e0c73838d6220864ded680878f",
+  "requested_old_head": "86aeea3e",
+  "verdict": "REQUEST_CHANGES_CURRENT_SOURCE",
+  "findings": [
+    {
+      "id": "PREMIER209-BUDGET-NONFINITE-TIMESTAMP-01",
+      "severity": "MEDIUM",
+      "file": "examples/fiserv-premier/premier_demo/quota.py",
+      "line": 98,
+      "message": "Non-finite attestation observation time bypasses freshness checks",
+      "detail": "json.loads accepts NaN, the raw type check accepts float and freshness only uses ordered comparisons. For a first binding, as_of:NaN with expires_at = clock+600 and a normal capacity makes all as_of comparisons false and passes import. SQLite can store as_of asNULL without violating this schema; _active later checks only the finite future expires_at. Reservation/core dispatch after301seconds can therefore use a budget beyond the required300second freshness bound. This is a static source-derived control request, NOT an executed fixture.",
+      "requested_change": "Reject non-finite values for both timestamp fields before comparing or persisting them (and reject nonstandard JSON constants). Add NaN/+Infinity/-Infinity and numeric-overflow controls; the malformed import must leave ledger/allowance unchanged, and no reserve or trial request may follow. Keep valid299/300 boundary controls."
+    }
+  ],
+  "pins": [
+    {
+      "path": ".devcontainer/examples-fiserv-premier/devcontainer.json",
+      "blob": "8c5b0398783accfb622296133eb55c39b03c0f74",
+      "bytes": 1103,
+      "sha256": "308fd9cd99ad3baf010eed0947cc2e63fa50bf7879f91f785ebb70481ea421bb"
+    },
+    {
+      "path": "CATALOG.md",
+      "blob": "45c81d9eab36b874525b7f321e3aaef7dae05901",
+      "bytes": 22227,
+      "sha256": "a7f71d20b8b965d6e14ad1a626fbf9f4bdc46c354630cadc9c7fe097bd5d8f41"
+    },
+    {
+      "path": "examples/fiserv-premier/.env.example",
+      "blob": "d8cd27fe7d5a8489586f9c5c74eb17facb1d2b60",
+      "bytes": 129,
+      "sha256": "611df4a24f16df6a2a0206b1870294a237ab48edddf9409673ae1c529be01f8f"
+    },
+    {
+      "path": "examples/fiserv-premier/.gitignore",
+      "blob": "ff5d6081528c3176f28ea120d12cf547c9b38886",
+      "bytes": 60,
+      "sha256": "a298c5d63525ea6dcbd963c761da1a34d8fae0e513516aa3da40c26278dcef23"
+    },
+    {
+      "path": "examples/fiserv-premier/Makefile",
+      "blob": "53de6c2508597e5df8f43da8f8cac4227a038797",
+      "bytes": 348,
+      "sha256": "8ae834dba7f4d4ff82d4df686c8dc233cf02a2dc2e50d7feb4e92906ddc8e33e"
+    },
+    {
+      "path": "examples/fiserv-premier/README.md",
+      "blob": "fc0213ecef690549ab3001d92d9c0b0136c843e8",
+      "bytes": 12416,
+      "sha256": "abd4636f73a5e3b8cb36f61fe0a009a92b671a74e9c94e9629e1b0b50a3ec929"
+    },
+    {
+      "path": "examples/fiserv-premier/agent.yml",
+      "blob": "9f6618c94ab129b4c105c04a00fb498bb8878266",
+      "bytes": 521,
+      "sha256": "75edb7daf07bd9e5216b11b8e04bf956ac22b8d9d28d597fa2830f82962fa7fa"
+    },
+    {
+      "path": "examples/fiserv-premier/integrations.yml",
+      "blob": "f081e51710fbca9120a2b423380bc5e97cd30ba7",
+      "bytes": 518,
+      "sha256": "4f24c8d7aa773dccefe1eef63d7d5f533136bf841413748c04b75a6a6aedc937"
+    },
+    {
+      "path": "examples/fiserv-premier/premier_demo/__init__.py",
+      "blob": "385ece5d20477e1d747e16e1cc6a3398f5a8b31d",
+      "bytes": 114,
+      "sha256": "e76956d9332d5ff9115c266371c51bc8f55f2bed9134db5117ded6876276fadd"
+    },
+    {
+      "path": "examples/fiserv-premier/premier_demo/client.py",
+      "blob": "975d05a0ae0cc618df3b570b9d880d30cb6fe191",
+      "bytes": 8113,
+      "sha256": "741130d4c6b03dcebbc77cdd10b1920211d514a407a95da29727ad5dd190f84d"
+    },
+    {
+      "path": "examples/fiserv-premier/premier_demo/contract.py",
+      "blob": "917ef32c1fae655d2baed874403a4a8f47bb67e7",
+      "bytes": 10450,
+      "sha256": "ff73eeb83c26525db36719114af4b0efb9c33d93f4af5e9365ae52ac7e3636dc"
+    },
+    {
+      "path": "examples/fiserv-premier/premier_demo/host.py",
+      "blob": "ce067e030898f77633fa2753cedcc8a2c7aab786",
+      "bytes": 13952,
+      "sha256": "5b04784c005a6b329ffbad4159f5437cecef4de123a52b7582cfa1a5e8709285"
+    },
+    {
+      "path": "examples/fiserv-premier/premier_demo/hostclient.py",
+      "blob": "7cb8aa194f1efdbb56fbf69747e29c7293bb1c24",
+      "bytes": 4262,
+      "sha256": "38e60a0422e1f8a3780fe92a70570ec05bf16b3bc39b239a27079fc224e7daa1"
+    },
+    {
+      "path": "examples/fiserv-premier/premier_demo/launcher.py",
+      "blob": "9127e51a7257b4829fd3a6a46584b8e222e2cd38",
+      "bytes": 7585,
+      "sha256": "95dc3508b7f254e67d96637bfab0d72182ce6973284ce6d3cb46b64c084e652a"
+    },
+    {
+      "path": "examples/fiserv-premier/premier_demo/mock.py",
+      "blob": "f54f643a6d3f19238a8add4401a942523c030661",
+      "bytes": 10606,
+      "sha256": "b23901cb36323226a79ef3dad8df3674ef94b0c59b272ffaef204aa49f5b7f11"
+    },
+    {
+      "path": "examples/fiserv-premier/premier_demo/permissions.py",
+      "blob": "67fd49e2e7fe69dc76cdabc50a1d7b9050f0cacc",
+      "bytes": 667,
+      "sha256": "aa6d10632a58c8768a085a46ce351cdcf80b7d4ac549633311e1d71aa7abfa72"
+    },
+    {
+      "path": "examples/fiserv-premier/premier_demo/quota.py",
+      "blob": "55a11628b43fd821d9ab87861c06a796de6971d1",
+      "bytes": 13614,
+      "sha256": "32c378ac78a37853cd6ff8e401185e9aee6b657fc7d9095b52d45519d8eccd34"
+    },
+    {
+      "path": "examples/fiserv-premier/premier_demo/rasa_adapter.py",
+      "blob": "ca422c2cab046ea90b83dfbac8b8bc35d4da6319",
+      "bytes": 10347,
+      "sha256": "fb33fb4088648af3ba19fa96cae5c537196a3eeb6c6145d46a6078ebf12a917d"
+    },
+    {
+      "path": "examples/fiserv-premier/premier_demo/reset_fixture.py",
+      "blob": "6163acc875c4e91b95ef7472decb60955fa78d0c",
+      "bytes": 1535,
+      "sha256": "3b3df8160f903eaca5a31315680d3af3282659ad98656d4932d1ca7910a15d90"
+    },
+    {
+      "path": "examples/fiserv-premier/premier_demo/server.py",
+      "blob": "8d0862a5ac11b5a1679e726c060390ba6f72434a",
+      "bytes": 12124,
+      "sha256": "6eeeaa5ef5ae966c63bd1d591295b2cdfd2f01f8120f9a7d79f8bb5321f2e74b"
+    },
+    {
+      "path": "examples/fiserv-premier/premier_demo/trial.py",
+      "blob": "79bdf8682c9010bec4c6f4b66cb2a48f035ed0c5",
+      "bytes": 8335,
+      "sha256": "d96869257c8536a78d08297e2dfc65a0317d6eb7fa7e2aceadfdf019d58b4fb0"
+    },
+    {
+      "path": "examples/fiserv-premier/premier_demo/voice_privacy.py",
+      "blob": "b76520dc1be2bf0046d6cd6ebb2f707658a9c896",
+      "bytes": 1337,
+      "sha256": "40346224818ec1b9e993d55c7e7b60d3cdc36d2a2d8fc76f447da164a1307da6"
+    },
+    {
+      "path": "examples/fiserv-premier/pyproject.toml",
+      "blob": "7ce95e7bca02e2d20b61a235c724851414fdf937",
+      "bytes": 589,
+      "sha256": "76ca51ec5a1b2d1f165ae6941ad56a526b22fcae1277992bba1d3668e96d0151"
+    },
+    {
+      "path": "examples/fiserv-premier/run_demo.py",
+      "blob": "d2f24f673440af22195608b1d744ed9a9cca7ae2",
+      "bytes": 153,
+      "sha256": "404f20155587dab5b1bd4017145e55976d5f23fc268f2ec983b5118023d8b351"
+    },
+    {
+      "path": "examples/fiserv-premier/skills/banking/skill.md",
+      "blob": "e7cf4248cc2466d64c0e7ee1569312a3f8286a07",
+      "bytes": 2340,
+      "sha256": "9fc01a646fb4233d605aba1ef863624f04e7ddf7ea444d66e2a7b4b160bffe00"
+    },
+    {
+      "path": "examples/fiserv-premier/skills/banking/tools.py",
+      "blob": "e655db9081da0cb8b25b0b98e872298de23d6889",
+      "bytes": 302,
+      "sha256": "4237e04797c9ea52122ee20083166c6c2dafa466865e5160284be069660bb0d2"
+    },
+    {
+      "path": "examples/fiserv-premier/tests/__init__.py",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "examples/fiserv-premier/tests/fakes.py",
+      "blob": "60674a3152087b8656922049093234bae9c5faf1",
+      "bytes": 2334,
+      "sha256": "e3f7f9a57caca10db682b3aefc561283c3eb795cfbb5929a2a5dea5f8ffcf0a5"
+    },
+    {
+      "path": "examples/fiserv-premier/tests/live_text_check.py",
+      "blob": "3522607cd739a5610efc2cf0f8feb0e9501c1c98",
+      "bytes": 3129,
+      "sha256": "eaacd9933e2ff12afda791700f736dcf01888a83312b22d313af8988337e2642"
+    },
+    {
+      "path": "examples/fiserv-premier/tests/support.py",
+      "blob": "e9e27fa597ee21fef6b3b76fe5636de6d18aa9cf",
+      "bytes": 803,
+      "sha256": "b10847ba55bee283f7c921e009619921d0c2bfeaf381d825f24683df55525482"
+    },
+    {
+      "path": "examples/fiserv-premier/tests/test_contract.py",
+      "blob": "f8088978109d09ae38d64d0371eddcf18c3cb1d8",
+      "bytes": 3660,
+      "sha256": "4ee9f68b988e3a00cb50f30b378da424f394ac12b8da4037b17ad58419401388"
+    },
+    {
+      "path": "examples/fiserv-premier/tests/test_flow.py",
+      "blob": "b1c2d8f5cfe861c4793ff911dd2d0575846dcd34",
+      "bytes": 11798,
+      "sha256": "42b35678af43128abe7e2ee3225eeb56bb1c59bf61fa9b3b2a755b291a3c176f"
+    },
+    {
+      "path": "examples/fiserv-premier/tests/test_host_ci.py",
+      "blob": "e498863986ac67023b9f4ed071960025b3e898fc",
+      "bytes": 598,
+      "sha256": "7abdec371cc39b27f23eff2aa5162f450d33b4093512a3d0b087f31504f33e33"
+    },
+    {
+      "path": "examples/fiserv-premier/tests/test_quota.py",
+      "blob": "f49b0e6f4fea6d050c0018b85ac007ff541142f0",
+      "bytes": 9807,
+      "sha256": "1e173728958fdbda597e03c9a24b653abbf26b391ba095331baeee828ba8e5a4"
+    },
+    {
+      "path": "examples/fiserv-premier/tests/test_server_http.py",
+      "blob": "f9a6ca1c90ed782145edae10706662c24060ab36",
+      "bytes": 5595,
+      "sha256": "a0dd9432cefa9f2f41c3d1b915cb37b5535155b01c8c6ffe78924f69bbf634e9"
+    },
+    {
+      "path": "examples/fiserv-premier/tests/test_tool_surface.py",
+      "blob": "b24900202538e71415019dcc26645bed01f4dcc6",
+      "bytes": 1143,
+      "sha256": "14e722d499dc2b7fcce3d28716d16eeee7a396dae5dc7354dca0ee5ff2008d4b"
+    },
+    {
+      "path": "examples/fiserv-premier/tests/test_trial.py",
+      "blob": "ff46762bced78e45013eb19149412c0bab92d29d",
+      "bytes": 5541,
+      "sha256": "bc72f2bcfa6ab9d62592b741282038a3b8913595aeb89c525c0569c1dfa5e464"
+    },
+    {
+      "path": "examples/fiserv-premier/uv.lock",
+      "blob": "39da3fe12392b2d798f2e97cca85191f9d771200",
+      "bytes": 358142,
+      "sha256": "371c19eaa76cc0aac0bd53c86136039e4952736ee23bb1ae31a2159e7400a05e"
+    }
+  ],
+  "coverage": "All38current primary blobs fetched and independently Git-object checked after rejecting a faulty downloader result. Current implementation boundaries read: vendor archive/member pins and local validators; fictional mock/client; private host sessions, exact review/confirm/send and FULL journal; MCP capability/raw argument middleware; Rasa output-delivery/next-turn handling and concurrency lock; local launcher/socket/owned child cleanup; trial accounting/manual opt-in; selected controls, current README/package/config/lock boundaries. Immutable86aee..6f4d comparison has a substantive quota/adapter/tests/license update, so old head green checks/approval do not transfer.",
+  "verification": "No candidate import/parser/test/fixture execution. Python3.12 official JSON documentation confirms default NaN decoding; SQLite primary source leavesNaN asNULL. Freshness bypass is a code-derived finding, not a claimed native exploit or actual provider dispatch.",
+  "primary_references": [
+    "https://docs.python.org/3.12/library/json.html#infinite-and-nan-number-values",
+    "https://sqlite.org/matrix/ev/src/vdbemem.html"
+  ],
+  "checks": {
+    "total": 10,
+    "conclusions": {
+      "skipped": 4,
+      "success": 6
+    }
+  },
+  "limits": "Source finding only; not full native SDK/voice/Fiserv compatibility/real bank or provider quota acceptance. Current observed checks6success4skip do not close this untested input. Public PR body still has earlier draft/no-lock/no-execution language; source README makes narrower actual text-vs-spoken limits. Source owner should reconcile that metadata, no new native run requested by reviewer."
+}
