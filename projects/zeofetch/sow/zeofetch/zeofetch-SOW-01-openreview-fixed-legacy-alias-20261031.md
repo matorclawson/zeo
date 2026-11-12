@@ -8,13 +8,22 @@ project: zeofetch
 status: PROGRESS
 lifecycle: DECISION-RECORD
 created: "2026-10-18"
-updated: "2026-10-31"
+updated: "2026-11-12"
 genre: sow
 work_repo: rodriveracom/zeofetch
 sow_repo: rodriveracom/org-zeroemployeeorg
 last_head_work_repo: 1524e1db56c6c75686d627dc8217ec34e1c6df61
-branch: zeofetch/openreview-one-snapshot-20261031
-work_worktree: /Volumes/ZeoWorkCS/zeofetch/openreview-one-snapshot-20261031
+branch: zeofetch/zeofetch-SOW-01
+work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeofetch/worktrees/zeofetch/zeofetch-SOW-01
+worktrees:
+  - path: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeofetch/worktrees/zeofetch/zeofetch-SOW-01
+    branch: zeofetch/zeofetch-SOW-01
+    purpose: "Planned after operator move and Runtime reseat; Source cleanup and SOW gap tracking, no new acquisition grant"
+    status: active
+  - path: /Volumes/AIPEMedia1/code/zeroemployeeorg/org-zeroemployeeorg/worktrees/zeofetch/zeofetch-SOW-01-records
+    branch: zeofetch/zeofetch-SOW-01-records
+    purpose: "SOW-repo path-map metadata only; registered sparse worktree, not a second product work repo"
+    status: active
 requested_by: Architect msg-architect-architect_zf_alias_0721 at2026-10-31T07:20:51.213421979Z through full owner primary relay ans_3478fbf1ef534c27
 restaufwand: 8
 restaufwand_unit: retained_current_slice_active_hours_allowance_not_new_or_reset
@@ -57,3 +66,22 @@ Name this fifth consistency path and actual ruling in the PR body; the independe
 The immediately usable result is exact fixed-alias source coverage and recovered authoritative terms. No extra permission wait, duplicate source assignment, canonical re-carry of49 or full historical rewrite is required. Record this current50 through the normal latest-only documentary lane. Retain the8hour allowance as the same slice ceiling, not eight new hours.
 
 Continuation is the existing owner qualification/source/DT and filer Messenger completion events. No issuer job, timer, resource selection or new permanent wake exists.
+
+## Operator path-map update, 12 November 2026
+
+The operator requires the agreed code layout and a frontmatter worktrees map.
+The two entries above are that map, not a new revision, allowance, implementation
+scope or live provider grant. The records worktree exists and is registered; the
+Source worktree is planned and MUST be created only after the operator moves the
+current clone to /Volumes/AIPEMedia1/code/zeroemployeeorg/zeofetch/main and Runtime
+reseats the active Source session. Nobody works directly in that main checkout.
+The current live clone remains /Volumes/ZeoWork/zeofetch/zeofetch until that step.
+The historical implementation and permission facts in the earlier sections remain
+unchanged; these path fields do not reopen completed OpenReview source work.
+
+The arXiv acquisition/DT paper-admission gap names exact2610.20518v1 and
+2610.20563v1. Architect ans_c570e7d6272d09ba explicitly did NOT commission
+restoration on11Nov; no fetch or root migration follows from this layout update.
+The Source provider inventory and immutable RAW/journal/cache bindings must not
+be rewritten by a path-replacement sweep. The earlier ENG cleanup safety refusal
+remains stopped; this map does not refresh its failed pins or authorize deletion.
