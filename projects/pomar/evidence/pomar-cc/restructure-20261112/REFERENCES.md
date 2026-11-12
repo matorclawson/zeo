@@ -62,13 +62,32 @@ not folded into the generic path-substitution list.
 - Line 95: `else git clone https://github.com/rodriveracom/org-zeroemployeeorg.git "$Z/code/org-pomar" && ok "cloned the org repo" || bad "clone of org-zeroemployeeorg failed"; fi` → path portion becomes `"/Volumes/AIPEMedia1/code/zeroemployeeorg/org-zeroemployeeorg/main"`
 - Line 96: `if [ -d "$Z/code/org-pomar/.git" ]; then` → `if [ -d "/Volumes/AIPEMedia1/code/zeroemployeeorg/org-zeroemployeeorg/main/.git" ]; then`
 - Line 97: `B="$(git -C "$Z/code/org-pomar" rev-parse --abbrev-ref HEAD)"` → `B="$(git -C "/Volumes/AIPEMedia1/code/zeroemployeeorg/org-zeroemployeeorg/main" rev-parse --abbrev-ref HEAD)"`
-- **Lines 99-101 need more than a path substitution, flagged not silently fixed.** As written, they `switch` the `main/` checkout itself onto a feature branch (`records/pomar`) -- exactly the "must not switch branches... inside main" pattern the Architect's ruling
-  (`msg-architect-architect-pomarcc-five-prs-rulings-20261112`) names. Under the new model this should instead `git worktree add` a worktree for that branch, never touch `main/`'s own checked-out ref. Literal line-99/100/101 substitution (below) is given for completeness, but should not be applied as-is without that logic change:
-  - Line 99: `elif git -C "$Z/code/org-pomar" ls-remote --exit-code --heads origin records/pomar >/dev/null 2>&1; then` → `elif git -C "/Volumes/AIPEMedia1/code/zeroemployeeorg/org-zeroemployeeorg/main" ls-remote --exit-code --heads origin records/pomar >/dev/null 2>&1; then`
-  - Line 100: `git -C "$Z/code/org-pomar" switch --track origin/records/pomar && ok "tracking origin/records/pomar" || bad "switch to records/pomar failed"` → replace with a `git -C .../main worktree add .../worktrees/<seat>/records-pomar origin/records/pomar` form instead of `switch`
-  - Line 101: `else git -C "$Z/code/org-pomar" switch -c records/pomar origin/main && ok "records/pomar created from origin/main (not pushed)" || bad "could not create records/pomar"; fi` → replace with `git -C .../main worktree add -b records/pomar .../worktrees/<seat>/records-pomar origin/main` instead of `switch -c`
-- **Line 111 needs the same flag.** `echo "    ~/zeo/bin/zclaude pomar ~/zeo/code/pomar $SEAT"` launches a seat with its cwd inside `main/` -- the other half of the same "must not... launch a seat inside main" finding. This should launch into a registered worktree path instead
-  (e.g. `/Volumes/AIPEMedia1/code/zeroemployeeorg/pomar/worktrees/$SEAT/<sow-id>`), not `.../pomar/main`, once that seat has an active SOW worktree to launch into. A literal path substitution to `main/` here would be wrong, not just incomplete -- not proposing one.
+- **Lines 99-101: retire, do not path-substitute.** As written these
+  `switch` the `main/` checkout itself onto a feature branch
+  (`records/pomar`) -- exactly the "must not switch branches... inside
+  main" pattern named in the Architect's ruling
+  (`msg-architect-architect-pomarcc-five-prs-rulings-20261112`) and
+  zeoreviewer's reread of this PR's prior head. No substitution of
+  these three lines can be compliant, because the thing they DO
+  (branch-switch `main/`) is itself the forbidden operation, not just
+  the path inside it. Final new text: delete lines 98-102 entirely (the
+  whole `if/elif/else/fi` block deciding which branch to put `main/` on)
+  and replace with nothing -- `main/` is created once, tracks `main`,
+  and is never switched again by this script or any other. A seat that
+  needs `records/pomar` gets it as a registered SOW worktree
+  (`git -C /Volumes/AIPEMedia1/code/zeroemployeeorg/org-zeroemployeeorg/main
+  worktree add -b records/pomar
+  /Volumes/AIPEMedia1/code/zeroemployeeorg/org-zeroemployeeorg/worktrees/<seat>/records-pomar
+  origin/main`), run by that seat's own SOW setup, not by this bootstrap
+  script.
+- **Line 111: retire, do not path-substitute.** `echo "    ~/zeo/bin/zclaude pomar ~/zeo/code/pomar $SEAT"` launches a seat with its cwd inside `main/` --
+  the other half of the same finding. Final new text: delete this line.
+  `zclaude` launches into a registered SOW worktree path once that
+  worktree exists (e.g.
+  `~/zeo/bin/zclaude pomar /Volumes/AIPEMedia1/code/zeroemployeeorg/pomar/worktrees/<seat>/<sow-id> $SEAT`),
+  never into `main/`; this bootstrap script, which runs before any SOW
+  worktree exists, should print that a worktree must be created first,
+  not a command that launches into `main/`.
 
 ## Org bucket, resolved
 

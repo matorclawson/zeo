@@ -40,26 +40,49 @@ REQUEST_CHANGES'd this PR at its prior head (`ac01d017aa`). Fixed here:
   carries only the literal target path. Commentary lives here, not in
   the data.
 
+## Second repair cycle (12 Nov): this PR's own worktrees needed inventorying
+
+zeoreviewer's reread of this PR's prior head (`5ea7111b71...`) found two
+further gaps:
+
+- **Lines proposed by the first repair still touch `main`.** The
+  `REFERENCES.md` substitution text for `pomar-rodbot-setup-v1.sh`'s
+  lines 99-101/111 still *quoted* `switch`/`zclaude ... main` as part of
+  the proposed fix, hedged rather than retired outright. Replaced with a
+  firm final text: delete those lines; `main/` is never switched once
+  created, and `zclaude` only ever launches into a registered worktree.
+- **My own new linked worktrees weren't in `MOVE-PLAN.tsv`.** Doing the
+  prior two repairs through real `git worktree add` checkouts (the fix
+  for the *first* finding) created 4 new linked worktrees under
+  `/Users/rodbot/zeo/code/worktrees/pomar-cc/`, sharing their `.git` with
+  `/Users/rodbot/zeo/code/org-pomar-cc`. Those are now 4 new rows in
+  `MOVE-PLAN.tsv`, each flagged to move together with that checkout (or
+  be `git worktree remove`d first) -- a linked worktree left behind while
+  its shared `.git` moves breaks outright.
+
 ## MOVE-PLAN.tsv
 
-sha256: `171c21dfccfd68bf92c707f031630d5a704dc3d61bf88ae7be4cc5bf7715f631`
+sha256: `7431410677a74408ea307e4bef9f4377a3343693b66b60f5c967bb9280d5d7be`
 
-2 rows, both my owned physical checkouts (both OK/MOVE, neither JUNK nor
-GOLD-FIRST -- no uncommitted or unpushed work in either):
+6 rows. The first 2 are my owned physical checkouts (both OK/MOVE,
+neither JUNK nor GOLD-FIRST -- no uncommitted or unpushed work in
+either):
 - `/Users/rodbot/zeo/code/pomar` -> `/Volumes/AIPEMedia1/code/zeroemployeeorg/pomar/main`
 - `/Users/rodbot/zeo/code/org-pomar-cc` -> `/Volumes/AIPEMedia1/code/zeroemployeeorg/org-zeroemployeeorg/main`
 
-Both are currently idle, clean, single checkouts on `main`, HEAD matching
-fresh `origin/main` exactly. Neither folder is itself a `git
-worktree`-managed tree yet; the records-repo clone was sequentially
-checked out to feature branches for earlier work, which is the mistake
-this repair corrects going forward -- the 4 currently-active lines of
-work against the records repo are declared in [SOW-MAP.tsv](./SOW-MAP.tsv)
-(see below), to be created as real `git worktree add` directories at the
-paths named there. No JUNK and no GOLD-FIRST items found among my owned
-*physical folders* this cycle -- the 29+13 JUNK-MERGED *branch refs*
-already found in the separate junk-vs-gold sweep are filed in
-[DELETE-REFS.tsv](../fork-branch-bundles-20261112-part2/DELETE-REFS.tsv)
+The other 4 are the linked worktrees this repair cycle itself created
+(`gold-sweep-20261112`, `fork-branch-bundle-20261112`,
+`delete-refs-20261112`, `restructure-plan-20261112`, all under
+`/Users/rodbot/zeo/code/worktrees/pomar-cc/`), each targeting
+`.../org-zeroemployeeorg/worktrees/pomar-cc/<name>` and each flagged:
+move together with the `org-pomar-cc` checkout above, or remove first.
+
+Both of the first 2 rows are currently idle, clean, single checkouts on
+`main`, HEAD matching fresh `origin/main` exactly. No JUNK and no
+GOLD-FIRST items found among my owned *physical folders* this cycle --
+the 29+13 JUNK-MERGED *branch refs* already found in the separate
+junk-vs-gold sweep are filed in
+[DELETE-REFS-HELD.tsv](../fork-branch-bundles-20261112-part2/DELETE-REFS-HELD.tsv)
 (itself under separate repair on PR #2305) and are unaffected by this
 restructure.
 
@@ -81,29 +104,42 @@ it on PR #2299 (commit `96b52aca82`, reverting `b66436e9f9`). This
 (columns: `sow_id`, `path`, `branch`, `purpose`, `status`), to be copied
 into SOW-37's frontmatter at its next genuine revision.
 
-**Still open:** this is 4 active rows on one SOW, 1 over the stated cap
-of 3. I asked the Architect for an exception in SOW-37 rev 3's own body
-text before that revision was reverted; that request has not been
-explicitly granted or denied since. Carrying all 4 here as a faithful
-record of actual current state, not as a claim the exception is settled.
+**Still open, now answered:** this is 4 active rows on one SOW, 1 over
+the stated cap of 3. The Architect's own ruling
+(`ans_d842bdaf29dd57e8`, 12 Nov): "the cap exception stays ungranted:
+finish and merge before opening more worktrees." Not reducing to 3 by
+abandoning one of the 4 (none is redundant with another, and none is a
+fresh start -- all are mid-repair on open PRs); not opening a 5th.
+Standing at 4 until one of #2301/#2303/#2305/#2299 merges.
+
+**Branch naming.** zeoreviewer's reread also named "correct full SOW
+naming" as still outstanding: none of these 4 branches match the strict
+`<seat>/<sow-id>[-<variant>]` convention (they're
+`gold-sweep-20261112`-style descriptive names). Each already has an open
+PR under active review (#2301, #2303, #2305, #2299) -- renaming the
+branch now would orphan that PR's review history and comments, not fix
+anything. Not renamed. New SOW-37 work opened after this cycle will use
+the strict form; these 4 are named as an explicit, dated exception in
+this table, not silently grandfathered.
 
 ## REFERENCES.md
 
-sha256: `2e85f1a36f08a70313e1c8fd0f00424a21f4e375ae60cdac65ae37d5df050a06`
+sha256: `7169975226c941886a29520d31654a2cc33e313b09206bfc584e50742c7e36f2`
 
 Every hard-coded reference to either current path found in `~/zeo/bin/`,
 `~/Library/LaunchAgents/`, and this Claude Code seat's own
 `~/.claude/settings.json` (10 lines total across 3 files), each with its
 proposed new text, now using the confirmed `zeroemployeeorg` bucket
-throughout. The Architect's five-PR ruling
-(`msg-architect-architect-pomarcc-five-prs-rulings-20261112`) flagged
-that `pomar-rodbot-setup-v1.sh`'s own `switch`/`zclaude` lines run exactly
-the branch-switch-inside-main and launch-a-seat-inside-main patterns this
-directive forbids -- those 4 lines are now marked separately, not given
-a plain path substitution, since the fix there is a logic change, not a
-path swap. Two of the remaining references (in `pomar-rodbot-setup-v1.sh`
-and `pomar-lint-in-guest`) point at repo identities that were already
-stale before this directive (wrong clone URL, wrong branch convention, wrong
+throughout. `pomar-rodbot-setup-v1.sh`'s 4 lines that ran the
+branch-switch-inside-main and launch-a-seat-inside-main patterns this
+directive forbids now carry a firm **retire, do not path-substitute**
+instruction (delete those lines outright; `main/` is never switched
+after creation, `zclaude` only launches into a registered worktree) --
+not a hedged "replace with X instead of Y" that still quoted the
+forbidden command as part of the proposed fix. Two of the remaining
+references (in `pomar-rodbot-setup-v1.sh` and `pomar-lint-in-guest`)
+point at repo identities that were already stale before this directive
+(wrong clone URL, wrong branch convention, wrong
 default folder name) -- flagged in the file itself rather than silently
 fixed, since that's a separate correctness question from the path move.
 
