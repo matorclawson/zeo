@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "kind": "pr_review",
+  "repo": "RasaHQ/rasa-community-resources",
+  "repo_id": 1332781797,
+  "pr": 211,
+  "head": "0a66ad10f709f5598602e3dc9f7bd0e435c6d50d",
+  "base_ref": "main",
+  "verdict": "request_changes",
+  "findings": [
+    {
+      "id": "RASA211-RELATIVE-CONTROL-PROMOTION-01",
+      "severity": "MEDIUM",
+      "file": "scripts/check_self_contained.py",
+      "line": 376,
+      "message": "Runtime control promotion still excludes statically literal shell command entrypoints",
+      "detail": "python_findings shlex-splits a literal string and accepts its local controls/helper.py argument, but runtime_files only promotes subprocess entrypoints when resolved is a list. A literal subprocess.run(\"python controls/helper.py\", shell=True) leaves helper authoring-only, so its open(\"../b/private.txt\") source IO is skipped. This is a residual of the original runtime-promotion finding; direct relative-import fixture is source-addressed.",
+      "requested_change": "Use the same statically resolved argv for path checking and runtime promotion, including literal shell strings; promote the local script before authoring exemptions. Add a regression with ordinary launcher, literal shell command and controls helper that reads a sibling example file, alongside valid local controls and genuine unreferenced parity controls."
+    }
+  ],
+  "reviewer": {
+    "role": "delegate",
+    "identity": "architect",
+    "model": "gpt-6",
+    "session": "zeoreviewer"
+  },
+  "issued_at": "2026-11-12T08:35:26Z"
+}
