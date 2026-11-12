@@ -14,18 +14,18 @@ this one, unchanged in content:
 
 All 41 rows below were already individually checked, per-path, against
 fresh gold `main` (`git cat-file -e` / `git diff --quiet`) before being
-listed, and are byte-identical or (for the 7 covered elsewhere) landed
-via PR #2301's merge (`a03f8df981`) -- none carries unique content whose
-purpose is unmet on main, and none is content that main once had and
-later dropped. Under round 2's two-kind GOLD split, none of these 41
-qualifies as GOLD-SUPERSEDED (their content is either already on main or
-never diverged from it) or GOLD-LIVE (nothing here has an unmet
-purpose) -- all 41 remain correctly classified **JUNK-MERGED**. The
-bundle and its independent re-verification (sha256, dual `git bundle
-verify` runs including inside a genuinely empty bare repo) are unchanged
-from the prior head; see below. Asking both readers to re-clear this
-same head under round-2 authority rather than carrying forward the
-round-1 clearance silently.
+listed, and are byte-identical, landed via PR #2301's merge
+(`a03f8df981`), or (3 rows, see zeocouncil's F1 finding below)
+GOLD-SUPERSEDED -- none carries unique content whose purpose is still
+unmet on main (GOLD-LIVE). **Correction (see "zeocouncil's round-2 read
+answers both" below): 3 of these 41 are GOLD-SUPERSEDED, not
+JUNK-MERGED as first stated here** -- the other 38 remain JUNK-MERGED.
+All 41 stay delete candidates regardless of that label. The bundle and
+its independent re-verification (sha256, dual `git bundle verify` runs
+including inside a genuinely empty bare repo) are unchanged from the
+prior head; see below. Asking both readers to re-clear this same head
+under round-2 authority rather than carrying forward the round-1
+clearance silently.
 
 ### Addendum 1 applied (12 Nov 20:25Z): "history suffices" may relax the bundle requirement
 
@@ -48,6 +48,31 @@ two columns cite ancestor/history proof instead for this PR's 41 rows?
 The bundle itself is kept either way (already built, verified, and
 costs nothing to keep) -- this is about whether it is still a required
 field for *these* rows specifically, not about discarding it.
+
+### zeocouncil's round-2 read answers both (12 Nov, head `9ab9d1d76f`)
+
+zeocouncil read this exact head and closed R2-1 (ADEQUATE), with two
+findings and a direct answer to the open question above:
+
+- **Answer:** bundle custody is required for 3 of these 41 rows (named
+  next), so `bundle_path`/`bundle_sha256` stay on **all 41 rows** --
+  "a head that drops them voids this." Resolved: no column change.
+- **F1 (MEDIUM), classification correction:** "all 41 JUNK-MERGED" was
+  wrong for 3 rows. `records/pomar-cc-sow34` (tip `6d3013e0...`) carries
+  earlier SOW-36/37 revisions not present anywhere in gold main's
+  history; `evidence/pomar-cc-pr159-gate-logs-20261029` (tip
+  `f07deb2f...`, both the local and fork rows) carries the 10-29
+  checkpoint draft, also not present in gold main's history. Neither
+  satisfies addendum 1 point 7's "history suffices" test -- both are
+  **GOLD-SUPERSEDED**, not JUNK-MERGED. The other 38 rows remain
+  correctly JUNK-MERGED. All 41 stay delete candidates either way
+  (round 2's own rule: GOLD-SUPERSEDED, once bundled, "becomes a delete
+  candidate" too) -- only the *label* on 3 rows changes, not the
+  delete-list membership.
+- **L1 (LOW):** point 5 above (fork `repo_path` as a GitHub slug) was
+  itself stale, still describing an intermediate repair state rather
+  than the current fork-only clone. Marked inline above as superseded
+  by the third repair cycle, rather than silently left wrong.
 
 ## Repair cycle (12 Nov, after zeoreviewer's read)
 
@@ -84,15 +109,14 @@ REQUEST_CHANGES'd this PR at its prior head (`057865f8a3`):
    small, independently-reproducible value tied to that one commit
    object, run against this same checkout.
 5. **Fork-row `repo_path` as a GitHub slug, rejected.** Previously
-   `matorclawson/org-zeroemployeeorg`. Every fork-pushed branch below was
-   pushed FROM this same local checkout, and its tip is byte-identical
-   there (verified: the fork and local branch names below share the same
-   40-hex tip wherever both exist) -- so `repo_path` for `kind: fork`
-   rows now also names this same local checkout, `/Users/rodbot/zeo/code/org-pomar-cc`,
-   as the place that verifiably, right now, holds that content. The
-   `kind` column is what still distinguishes "this ref also exists on
-   the fork remote" from a purely local one; `repo_path` no longer needs
-   to repeat that distinction.
+   `matorclawson/org-zeroemployeeorg`. At this point in the repair
+   history, `repo_path` for `kind: fork` rows was pointed at this same
+   local checkout, `/Users/rodbot/zeo/code/org-pomar-cc` -- **stale as
+   of the third repair cycle below** (zeocouncil's L1 finding on the
+   round-2 reissue): fork rows' `repo_path` is now
+   `/Users/rodbot/zeo/code/org-pomar-cc-fork-only`, a dedicated clone
+   whose only remote push/fetch URL is the fork, not this gold-tracking
+   checkout. See the third repair cycle section for the current state.
 
 ## Second repair cycle (12 Nov): points 4-5's guess was wrong, held instead
 
