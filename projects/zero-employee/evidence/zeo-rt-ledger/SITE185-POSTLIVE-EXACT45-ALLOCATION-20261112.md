@@ -1,0 +1,69 @@
+# Site185 post-live copy, links and social exact45 extension
+
+sow: zeroemployee-SOW-185 rev1 / Ledger05. ISSUED additive exact-path/hunk coverage in the existing Site185 case; no new ordinal, general programme, allowance or duplicate writer. Issued at 2026-11-12T19:16:52.872589+00:00. Original184/185 records remain unchanged.
+
+Authority provenance: own-seat Messenger could not retrieve the three other-addressed primary IDs (HTTP422). Full substantive texts, including the fourth handle-typo correction, were transported by zeroemployee in msg-zeroemployee-zeroemployee-site185-post-live-extension-full-authority-20261112 and read in full. These are transported addressed Architect rulings, not a claim of direct access to the original recipient mailbox. The independently read ACTIVE shared Architect DIRECTION-operator-zeroemployee-org-restore-real-site-2026-11-12.md also confirms institution naming,18:41 social handle and19:09LIVE. The transported post-live directive explicitly assigns one follow-up PR for classified visible copy, canonical links and socials; real sovereign-agent package names remain real. Handle typo @zeoemployeeorg is superseded by exact @zeroemployeeorg. Source classification was read; counts of source occurrences are not counts of visible defects or permission for global replacement.
+
+Issued same-case one-PR extension: existing zeroemployee sole writer on isolated post-live-copy-links branch. Generic public old-topic wording, metadata, CTA and accessible descriptions may be reframed around Zero Employee Organization/category zero employee organizations. Preserve real sovereign-agent package/module/function identifiers and technical claims. Any example prompt wording change is editorial code-example content and must not imply measured behavioral equivalence.
+
+Canonical link changes use the Operator-instructed github.com/zeroemployeeorg/... prefix, preserving the observed redirect to profrodai/sovereign-agent as evidence rather than silently contradicting the instruction. Every changed social/GitHub target must be checked through its final target, not just a redirect status. Missing current deep paths require a verified maintained equivalent or an explicitly labelled and pinned original/reference edition matching the actual path. Owner reports v0.7.0 be2a41bbee202c52a40b2e87c00215827be302a0 with src/sovereign_agent, src/sovereign_agent/memory and chapters/chapter_01_session; these precise path/ref claims must remain in the owner's verification evidence, not be invented or presented as current API. No guessed deep target, silent unrelated redirect or fabricated historical edition. Operator-attested @zeroemployeeorg socials and actual href construction only; a social handle does not establish an email address/domain, so no mechanical suffix concatenation or invented mailbox. Preserve public slug/course/media identifiers, existing APIs/auth/signup/legal behavior, brand assets, profile/tool/graph and dependency boundaries. No new paths. Existing public-claims test changes limited to affected social/link/text invariants.
+
+Keep current live184/185 release and backend artifact untouched. Full exact-candidate owning qualification and both independent readers remain required for the new source/artifact. Existing Ops/Operator rollout authority remains separate; no deployment or resource allowance here.
+
+Claim SHA25688c7776082971e09d2b200d2e36856fb211073cbe565d8c4fca45b58da99429b,13106B. Actual head/preimage readback is in SITE185-POSTLIVE-PREIMAGE-READBACK-20261112.json. Literal allocated existing paths below are hunk-limited by the preceding scope; this is not blanket file ownership.
+
+| Path | Preimage Git blob | Bytes | SHA256 |
+|---|---|---:|---|
+| content/courses/building-sovereign-agents/lessons/01-01-welcome-and-setup.md | 55197ae09c15f633fb43a0f7485c896170972fcf | 8873 | ea26fc76b3bb981f286c398aa00110d8651a4ccd288426c82903ef4cf13557ad |
+| content/courses/building-sovereign-agents/lessons/01-02-tokens-and-context-windows.md | 2dc1de03a201ef6dae3881398357696b698addeb | 14577 | 8144506611f2f74632c941dd5568dd27fc85f5fdc6056f274058f22c22063302 |
+| content/courses/building-sovereign-agents/lessons/01-03-lost-in-the-middle.md | 0ef8508eb0dc2ce24a4fd7a740b65eeda84e930a | 12587 | aeff225b01bc848aa59078aa6b64c41b169899e71df862e7bffda2cc31abb2ca |
+| content/courses/building-sovereign-agents/lessons/01-04-context-engineering-patterns.md | 2df7d1bf756e143fa23c61781869703253181246 | 12907 | f210ca5b97691c152446ebe1eacc1e9acef26eba14bdc206a0d7d74b2b80db40 |
+| content/courses/building-sovereign-agents/lessons/01-05-structured-outputs-and-strict-json.md | 6049cd6e5847f40efd79a02179ef4747502dba50 | 17945 | 887bab4115b7f45ea7b1e0c6b4c31053310c916f06dde6d2b812ca93228e1a55 |
+| content/courses/building-sovereign-agents/lessons/01-06-prompt-caching-and-the-token-snowball.md | f4c9f3715f94f00fa61cb5e9810b828a992210ae | 16677 | 7366d0a5cec094368a02e432a69d842b8b5e3a78645bccfcd00c30da87dea939 |
+| content/courses/building-sovereign-agents/lessons/01-07-chain-of-draft-vs-chain-of-thought.md | 8bf33242d9d6d6d5623c5a43b8ae0c626d58c145 | 16589 | ba08664ba258f144e04f9b87908370f6cc303067f3b8f0c6d2e06cb335a9dc37 |
+| content/courses/building-sovereign-agents/lessons/01-08-reasoning-models-and-the-planner-executor-split.md | a6ef0719315960c2f8779b1a20b86ba47f3b7dca | 18259 | b26690a9b50a3b9e3857957100eff177d833fa0808bd0a0115ac405426e8ec1a |
+| content/courses/building-sovereign-agents/lessons/01-09-tool-calling-as-structured-text.md | 9ea7fa46e5d657bb9efa5f49c95e9764f12cb72c | 19010 | de17228e227e1e3f6189cb74e2efb2c2bd95ee492a40ad263fb16541f3bb330c |
+| content/courses/building-sovereign-agents/lessons/01-10-two-philosophies-of-agent-design.md | 33695bbe09dae6e801ef73335bb92f2d34656c55 | 17548 | b32847625f5450ab11a389032b2b1ded92e9e13caacd0c325570c1f5b4e02293 |
+| content/courses/building-sovereign-agents/lessons/01-11-first-sovereign-agent-skeleton.md | e5814afefc17a4f66c2c6a89792796698819913b | 29917 | c53403539083c220f1eac2858ca9857349fb03631dd955c4bbecde2d34416621 |
+| content/courses/building-sovereign-agents/lessons/02-02-designing-tools-the-model-can-use-well.md | bf97b49cae950f9fe072cbee04122c4c60dde147 | 24295 | c2383b0904b2ad6d57fc94174b712e5a35404f1deaae32233fcc26bb0b1cd13b |
+| content/courses/building-sovereign-agents/lessons/02-03-the-tool-registry.md | e4ffea897501fc27a47abd5da6cb67c1f02a8853 | 28121 | 78dbca24a5b0feaa7b05f624ddc918cc32fd1fff8a463305bc009b087d10bfc2 |
+| content/courses/building-sovereign-agents/lessons/02-04-web-search-and-real-information.md | 52bd4ac422b42977504b6b1d90225ac20d1bc6b1 | 25647 | d9a5f216c2cc960e844bd63704b4842f14d5790d16729273c8a6a6313b2adbd1 |
+| content/courses/building-sovereign-agents/lessons/02-06-tool-protocols-mcp.md | 68537a0fd479f0522622520d126c2f3655c7ead0 | 23252 | 06b3b33dbfba16a201a5682ff1729697211c6cec50dc4478afdcc41786e51890 |
+| content/courses/building-sovereign-agents/lessons/02-07-prompt-injection-the-structural-problem.md | 0c0ec514116c801b39719f7c46623a8d8b44e1fa | 22483 | dd13071e530465ef337ec0d0ac88651397751fc6fe5d9cad8393e71ca1aff202 |
+| content/courses/building-sovereign-agents/lessons/02-09-defensive-patterns.md | 3dd771f590e97856bea3e36c32df2537721a6f25 | 30293 | 6027a40e612e2a74cc1ff28de4abf9b982363c7e682dd84e3c8e22b959278ddb |
+| content/courses/building-sovereign-agents/lessons/02-10-tool-rich-sovereign-agent.md | c379a690f911158bb0992b98695473ae86894d13 | 31363 | afc7c6dd919d7eca4f15da16f2a80def290065ab177e018ae986689e42b88214 |
+| content/courses/building-sovereign-agents/lessons/03-01-from-flat-loops-to-planning.md | c4223b28586593f587920dfe18ab777537cab01b | 22177 | a3b10397137c4da2181e31d8e411ddf96b4ae41221f296748e77186932d1f448 |
+| content/courses/building-sovereign-agents/lessons/03-02-the-planner.md | 29c326552ac53ffe6de762ab16a03f7f9b65cc73 | 23260 | 4fe53671e9f5a45126403509f7c1769632f835a7dffde56bce4eb70470efad90 |
+| content/courses/building-sovereign-agents/lessons/03-04-react-reflexion-tree-of-thought.md | 899f77e4b71a34935fed81d1a59c932abe73f305 | 27557 | dbcb7be44e93806e8a3bf93bd741666f5b67ced50683832944f9fe12f40589b7 |
+| content/courses/building-sovereign-agents/lessons/03-05-query-refinement-loops.md | 900ceceadd263bdf7208da0018cd27a5f463ae27 | 25519 | 575e9679b267010684b8e494b5d5cd8da1010524157693335afc49e5ecbb6b86 |
+| content/courses/building-sovereign-agents/lessons/03-06-self-critique-and-re-planning.md | 9fc05d19f862ccda2c4440f8ef89b799484c69e6 | 30715 | ef11509c504217f1c5f03c51d007ebf9a8b2262ef1fb2b73a0f9f71385b39697 |
+| content/courses/building-sovereign-agents/lessons/03-07-evaluation-harnesses.md | f07fae6b1fe54eca606724941ded1271f8d7f504 | 34133 | 2127ea779317ceb4ae9428a43d918397c74e533ea958747a6ed51e87d0d489b6 |
+| content/courses/building-sovereign-agents/lessons/03-09-planning-sovereign-agent.md | 7d335562f31a0e0fb48257eb86cfd4fa7255e931 | 35560 | 34611e514ae147c5f9d574103606f835fc30203339af73c31ef7b9a20baa1df9 |
+| content/courses/building-sovereign-agents/lessons/04-01-the-eleven-memory-types.md | a0a537a881f16d2f36a4ae9cc0ef1c8d1fbfdb77 | 21387 | 2373f0ee12a5ef7d994cd6543887fbc836a4536495ae0c7cd702ec1fa78ba458 |
+| content/courses/building-sovereign-agents/lessons/04-02-files-over-vectors.md | 23489638490a59fb358f83eb919f57e4523d3c72 | 30387 | af1375ef6fadb1783848c744feecdfca344bf48cb5e539f6b040df828d55e0ff |
+| content/courses/building-sovereign-agents/lessons/04-03-episodic-memory.md | 919e17f6e86eb5a1f45561cbeb69b43efafb3122 | 36699 | d783652394cb67b3c72575775870d5499795ee11d4d7918ace444130be2699c3 |
+| content/courses/building-sovereign-agents/lessons/04-05-contextual-retrieval.md | cf362891cc0eee26bd71fae9c2c0e45908a3545e | 27443 | 3327e4780f5f9e53a00215d65c609b6e836aa875c3e9e2746b2f6c2da98bfbf3 |
+| content/courses/building-sovereign-agents/lessons/04-07-semantic-memory-knowledge-graphs.md | ac55ae7717ed62c20673605d21dfdd6f5efee08e | 37045 | bd0bd89776fc88b381cb2fe012baeaac99c06f81103a9e6cc43de12606d46e28 |
+| content/courses/building-sovereign-agents/lessons/04-08-memory-attacks-and-provenance.md | 05b8236d66082edd6d10c2d3f58e9d0925ef1bc0 | 25342 | ff2e7da7566361e32adae33ed118ede82da203d2c0b78eaac64f069043f1ccdb |
+| index.html | 259c60a845fe9917d43e6ef58c01b546a1011b77 | 2862 | fe1c99bfaa193517d5cd9bb693c60b76d2703d0354c7e3807825942fc262fa6b |
+| src/assets-local/characters/MatorRegistry.ts | b4d05d2742401e38081c3f8365bae5a395295f81 | 5288 | 14e2f0c77a4e8ebe7cda442a005f5080402c50f7eeea15e016e4701e53b27469 |
+| src/assets-local/characters/ProfRodRegistry.ts | c762438c886d40e07c71d30a91bb84e97dbc0890 | 442 | d0f9dc4f954b12dec0d5a076efb50a4ca725ba332cbb93658b7d85a5800802c5 |
+| src/components/FeaturedCoursesSection.tsx | 7d550afbb15bd8a4ed35b2a9293f358fbf64699e | 11007 | 727a73391018f5055421c0649d10d6e739c0c92632f1ff6e6cfc9a57c3b5b7b0 |
+| src/components/Footer.tsx | 2768bc2a3f4b4fd9657490afea0b3e3fb695f44b | 15571 | ebfb16a76bb3f139fb45f7fc3f971ca5927c685bd9f63bc71fa1bb81f015fe70 |
+| src/components/LatestNotesSection.tsx | 1ccc6999c5cc41aa893b63bdeb802a076f19994a | 7605 | ec4c4eb6a0a53e6afeb177ef408c9f068707c56159f3683999d21c210ad968d6 |
+| src/components/contact/contactData.ts | e5c52e2b3334a985a7f5c43cd430e2728a7242e2 | 1670 | 1d3a25f1b29552d6c2458af45da0730c9d9528507b674558487fedb11abcc54a |
+| src/components/quiz/QuizResult.tsx | eb9beca9ae7b755ebaa03d80db284d0051245482 | 6428 | 8d2d0d627df1e1e9d5c5ead7ca5f5fe101b3d4ba40a5d367a5cedb0e6a2d8238 |
+| src/data/public-claims.test.tsx | 78bc1aa2aa8565eee66f1a7eba82f002e227236c | 4391 | 1ff58e3ce752808d62066ee1a2690f8d870c99457ad97b21e8084be651969769 |
+| src/data/quiz.ts | d3b23858f37f720897ef0677c97e8861ef25d05d | 14981 | 94b75dfda1482d2b91651aed3803425adcf549d887d3d6a526d61fff200834d2 |
+| src/pages/About.tsx | 4eba09b44c4efe6572002e1113098d7472c52925 | 11456 | 4f756fc749c35a120730776b095e6c49a8cf44c6e90aea7c723d7c43a6cf511a |
+| src/pages/Courses.tsx | b44452331f0adc3cc005b41a179950819d41c32e | 13807 | 8746a2865683158906c7411655fa4676cb142a15f2da74e3a5dbe5de4ad87f85 |
+| src/pages/Privacy.tsx | 798001298770d519b6750f2ff3a8038b01ab70f4 | 27272 | f24eab62d2b98446f0b092222c32babfc703747aa1a08d049955c5168130bc22 |
+| src/pages/StackBuilder.tsx | b6a2ca519401c62b0339799bd63e8a62bb203819 | 22169 | 0f1083fc84946571738c7b5cfd1fe4a175394cf7a227ec829658b672eb8800ce |
+
+## Acceptance and continuation
+
+Contributor rechecks current actor, exact branch/head/index, overlap and preimages before edit; drift requires reconciliation, not applying stale pins. Issuer independently verified all45 lengths/SHA256/Gitblob preimages against the claim and fed4a7189c9eee9b6ad98b6b0003b91067e4b702 at the recorded readback. This is pre-edit evidence, not candidate qualification.
+
+Keep the classified a/b/c/d ledger and exact old/new string/link list, per-link resolution and pinned historical-target evidence. Review rendered visible copy/metadata/accessibility and maintain code examples' internal consistency; changed prompt wording is not evidence of equivalent measured model outcomes. Existing public-claims test may cover affected invariants; no new test path. Normal exact-head owning full gate and same-source/artifact independent readers apply, with fresh preview/publication through the established owning path. Prior launch gates do not qualify this follow-up.
+
+The transported go-live note's tailnet-preview retirement and rollback retention are Ops/Operator tasks, not source-edit permission or permission to stop services. No new host, binary, provider, install, brand asset, routing/backend, dependency or media action is allocated. zeroemployee remains sole implementation writer. Normal add-only filing via zeo-ledger is requested; branch publication/integration is not inferred. Continuation is the owner's already active one-PR work and subsequent exact candidate handback; no Ledger timer or job created.
