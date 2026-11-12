@@ -97,13 +97,16 @@ PR #2301 witness README cites) and `pomar-cc/sow37-council-report-20261020`
 corrects). Both are committed to PR #2301, commits
 `4b967859567c99ec785586137a899ac8f599055d` (the two gate logs) and
 `72a2cbabde03316a67d18a1ece0661ee0aa24944` (`council-report-20261020.md`)
--- **but, per zeoreviewer's round-2 read
-(`msg-zeoreviewer-zrv-pomarcc-round2-exact-deltas-20261112`), PR #2301
-is still OPEN, not merged.** Deletion hold retained on these 2 refs
-until #2301 actually merges and the files are confirmed on gold `main`
-itself, not just committed to a PR branch. (This README originally said
-"landed on gold main," which conflated "committed to an open PR" with
-"on gold main" -- corrected here.)
+-- at the time this section first went up, #2301 was still OPEN, and
+this README said so rather than calling it landed prematurely.
+
+**Confirmed landed, 12 Nov 17:16Z:** PR #2301 is now signed and merged
+(`a03f8df981`). Re-fetched `origin/main` and re-checked both paths
+directly with `git cat-file -e origin/main:<path>` -- both are present
+on gold main itself. Deletion hold on these 2 refs is lifted; they are
+now content-safe for deletion, same as the other 5 in `remaining-refs-20261112.bundle`,
+still subject to the same refbatch-v4 self-contained-bundle requirement
+every row in this PR is tracking.
 
 ## Bundle #2 (archival evidence only, not DELETE-REFS.tsv's artifact)
 
@@ -116,8 +119,8 @@ of gold main):
 |---|---|
 | evidence/track3-uvlock-timeline-20261101 | byte-identical on gold main |
 | pomar-cc/evidence-receipt-stream-split-20261101 | byte-identical on gold main |
-| pomar-cc/evidence-witness-sessiond-combined-20261101 | recovery pending merge via PR #2301 (`4b967859`) |
-| pomar-cc/sow37-council-report-20261020 | recovery pending merge via PR #2301 (`72a2cbab`) |
+| pomar-cc/evidence-witness-sessiond-combined-20261101 | landed (PR #2301, merged `a03f8df981`) |
+| pomar-cc/sow37-council-report-20261020 | landed (PR #2301, merged `a03f8df981`) |
 | records/pomar-cc-sow34 | JUNK-DEAD, see below |
 | reports/pomar-cc-checkpoint-20261101 | byte-identical on gold main |
 | reports/pomar-cc-checkpoint-20261101-v2 | byte-identical on gold main |
