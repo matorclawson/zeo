@@ -1,0 +1,5 @@
+sow: ducktyper-ops-SOW-1 (consumer review for dt-hud-SOW-01)
+v6 video sha 3d258e26...bebed and thumbnail sha 5b2838d7...1a23 verified; 1080x1920 h264, 1119 frames, 37.354s. Scope: 19 frames every 2s (270px sheet), thumbnail in full, scene-change times. Audio NOT heard; mean -15.3 dB, max -6.0 dB.
+Timeline: headline 0-4s; quote 1/2 4-9.7s; quote 2/2 9.7-14.8s; takeaways 14.8-19.9, 19.9-26.1, 26.1-32.3s; close 32.3-37.35s.
+Fixed vs v5: quote hold about 10s now two passages of about 5s; thumbnail quote centred, @profrodai handle in brand red at bottom, glyph kept.
+Open: (1) body text still sits in upper 40%, lower half of every body card empty (producer says not eliminated); (2) the quote is split into two separately quoted fragments, the first closing with a quote mark after "reduces" and the second opening lowercase, no ellipsis: wording check for council/source reading; (3) quote card text is small compared with the thumbnail size (about 2-3 lines at card scale); (4) thumbnail still no avatar; (5) audio unheard.
