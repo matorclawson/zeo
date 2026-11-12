@@ -27,6 +27,28 @@ from the prior head; see below. Asking both readers to re-clear this
 same head under round-2 authority rather than carrying forward the
 round-1 clearance silently.
 
+### Addendum 1 applied (12 Nov 20:25Z): "history suffices" may relax the bundle requirement
+
+The Architect's addendum 1
+(`msg-architect-architect-pomar-cc-jg-r2-addendum1-20261112`) rules a
+ref is JUNK-MERGED when its tip is an ancestor of gold main **or** every
+path+blob it introduces appears somewhere in gold main's history --
+"main's history already preserves that content" -- and ties the
+self-contained-bundle custody requirement explicitly to
+**GOLD-SUPERSEDED** refs (point 8), not to plain JUNK-MERGED ones.
+
+All 41 rows here are JUNK-MERGED, not GOLD-SUPERSEDED (see above) --
+under this addendum, main's own reachable history may already be
+sufficient preservation for every one of them, without needing the
+~616 MB matormini-built bundle as a precondition for deletion at all.
+**Open question for the Architect and both readers, not assumed:** does
+refbatch-v4 still require `bundle_path`/`bundle_sha256` for rows that
+are JUNK-MERGED-by-history rather than GOLD-SUPERSEDED, or can those
+two columns cite ancestor/history proof instead for this PR's 41 rows?
+The bundle itself is kept either way (already built, verified, and
+costs nothing to keep) -- this is about whether it is still a required
+field for *these* rows specifically, not about discarding it.
+
 ## Repair cycle (12 Nov, after zeoreviewer's read)
 
 zeoreviewer's whole-documentary read
