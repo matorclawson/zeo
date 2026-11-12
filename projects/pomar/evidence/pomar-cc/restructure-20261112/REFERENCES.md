@@ -17,8 +17,13 @@ This session's own Claude Code auto-mode trust config.
   `"**Trusted repo**: /Volumes/AIPEMedia1/code/zeroemployeeorg/pomar/main, remote origin https://github.com/zeroemployeeorg/pomar.git (push disabled via no_push — origin is fetch-only here); visibility unconfirmed, treat as private by default per shipped heuristic"`
 - Line 38, old:
   `"routine under /Users/rodbot/zeo/code/pomar/ prefix: make verify, make test, make vet, make gofmt, make hygiene, make swift-build, make swift-sign, make swift-test (Makefile targets from this repo)"`
-  new:
-  `"routine under /Volumes/AIPEMedia1/code/zeroemployeeorg/pomar/main/ prefix: make verify, make test, make vet, make gofmt, make hygiene, make swift-build, make swift-sign, make swift-test (Makefile targets from this repo)"`
+  new (corrected after zeoreviewer's round-2 read
+  (`msg-zeoreviewer-zrv-pomarcc-round2-exact-deltas-20261112`) flagged
+  the first proposed text as still routing build/test/sign work under
+  `main/` -- `main/` is a checkout nobody works in directly, including
+  running its own build/test commands; those run inside whichever
+  worktree currently holds the active SOW work):
+  `"routine build/test/sign commands run inside whichever worktree under /Volumes/AIPEMedia1/code/zeroemployeeorg/pomar/worktrees/<seat>/<sow-id> currently holds the active SOW work (make verify, make test, make vet, make gofmt, make hygiene, make swift-build, make swift-sign, make swift-test -- Makefile targets from this repo); main/ itself is never built or tested directly"`
 
 ## 3-4. `~/zeo/bin/pomar-lint-in-guest`
 

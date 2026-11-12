@@ -60,9 +60,30 @@ further gaps:
   be `git worktree remove`d first) -- a linked worktree left behind while
   its shared `.git` moves breaks outright.
 
+## Third repair cycle (12 Nov): round-2 residuals
+
+zeoreviewer's round-2 exact-delta read
+(`msg-zeoreviewer-zrv-pomarcc-round2-exact-deltas-20261112`) at head
+`13789ea077...` found two more:
+
+- **HIGH: `REFERENCES.md`'s settings.json substitution still routed
+  routine build/test/sign commands under `.../pomar/main/`.** `main/` is
+  never worked in directly, including running its own build/test
+  commands -- fixed to route `make verify`/`test`/`vet`/etc. through
+  whichever worktree currently holds the active SOW work, explicitly
+  never `main/` itself.
+- **MEDIUM: the 4 linked-worktree rows' `target_path` presented a
+  descriptive, date-stamped path as if it were the final, compliant
+  `<seat>/<sow-id>[-<variant>]` naming.** It isn't -- each row's last
+  column now says so explicitly: this is the branch's actual current
+  path, as-is, held pending an explicit naming exception, with no PR
+  branch rename done or proposed (renaming an open, under-review PR's
+  branch would orphan its review history, per the second repair cycle's
+  reasoning above).
+
 ## MOVE-PLAN.tsv
 
-sha256: `7431410677a74408ea307e4bef9f4377a3343693b66b60f5c967bb9280d5d7be`
+sha256: `f3140e860ab135bfe9c36714f72e6b1aca65e726beff48064c63bdb291fe9c37`
 
 6 rows. The first 2 are my owned physical checkouts (both OK/MOVE,
 neither JUNK nor GOLD-FIRST -- no uncommitted or unpushed work in
@@ -124,7 +145,7 @@ this table, not silently grandfathered.
 
 ## REFERENCES.md
 
-sha256: `7169975226c941886a29520d31654a2cc33e313b09206bfc584e50742c7e36f2`
+sha256: `fb87c5d39a806ffd007689012527b182fda8b498fd95f2cc2db889604a6b916e`
 
 Every hard-coded reference to either current path found in `~/zeo/bin/`,
 `~/Library/LaunchAgents/`, and this Claude Code seat's own
