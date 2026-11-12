@@ -1,13 +1,13 @@
 ---
 sow: pomar-cc
 n: 36
-rev: 1
+rev: 2
 created: 2026-10-15
-updated: 2026-10-15
+updated: 2026-11-12
 schema_rev: 17
 genre: sow
 project: pomar
-status: SHIPPED
+status: CLOSEOUT
 supersedes: "none"
 done_when: "PR #133 carries every council must-close fix and passes re-review"
 restaufwand: "none from the operator here; the Architect routes review/merge as usual"
@@ -105,3 +105,16 @@ rest of that PR's contents and history.
   rotates), the raw-attach-output escape filter, non-UTF-8 paste
   corruption through JSON, an actual Linux-machine run of the fd-leak test
   — all still open, council said fine to leave for later.
+
+## Rev 2 (2026-11-12): resting status normalized
+
+Status normalized to CLOSEOUT at Architect's explicit direction
+(msg-architect-architect-pomarcc-sow36-37-status-fix-20261112), after an
+old frozen snapshot of this SOW on a stale branch (records/pomar-cc-sow34,
+based on main from weeks before this fix landed) still carried `ACTIVE` —
+a value the records gate correctly rejects — and tripped the gate when
+that branch was pushed. This file's own value on main was already
+`SHIPPED`, not `ACTIVE`; CLOSEOUT replaces it here as the correct final
+resting status, since the underlying work is genuinely complete. No
+change to anything above: PR #133 shipped, the fix landed, nothing here
+was reopened or reverted.

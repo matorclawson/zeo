@@ -1,13 +1,13 @@
 ---
 sow: pomar-cc
 n: 37
-rev: 1
+rev: 2
 created: 2026-10-17
-updated: 2026-10-17
+updated: 2026-11-12
 schema_rev: 17
 genre: sow
 project: pomar
-status: PROGRESS
+status: HELD
 supersedes: "none"
 done_when: "a signed PROFROD-SOW-330 attempt's log shows whether any npm-proxy delivery was short, closing or reframing the diagnosis"
 restaufwand: "none from the operator here; the Architect routes review/merge as usual"
@@ -105,3 +105,18 @@ ask: cross-check the 18 already-logged `Bytes` values (from the existing,
 already-signed PROFROD-SOW-330 evidence) against each tarball's real
 expected size, which this fix would have caught going forward but can't
 retroactively add to evidence already captured.
+
+## Rev 2 (2026-11-12): resting status normalized to HELD
+
+Status normalized to HELD at Architect's explicit direction
+(msg-architect-architect-pomarcc-sow36-37-status-fix-20261112), after an
+old frozen snapshot of this SOW on a stale branch (records/pomar-cc-sow34,
+based on main from weeks before this fix landed) still carried `ACTIVE` —
+a value the records gate correctly rejects — and tripped the gate when
+that branch was pushed. This file's own value on main was already
+`PROGRESS`, not `ACTIVE`. HELD, not CLOSEOUT, is the honest resting state
+here: the fix itself (the ledger's one claim) is DONE and shipped, but
+this SOW's own `done_when` condition — a signed PROFROD-SOW-330 attempt's
+log showing whether `send_short` fired — has not occurred as of this rev,
+and that is an external dependency, not a pomar-cc action pending. No
+change to anything above.
