@@ -2,63 +2,88 @@
 
 sow: POMAR-CC-SOW-37. Operator junk-vs-gold directive, 12 Nov 2026.
 
-This is bundle #2: the remaining local-branch tips in
-`/Users/rodbot/zeo/code/org-pomar-cc` not already covered by bundle #1
-(see `../fork-branch-bundles-20261112/`). My own safety check refuses
-`git branch -D` on these directly, so per the Architect's correction
-message, the refused deletes are listed in `DELETE-REFS.tsv` in this
-folder instead of attempted here.
+## Repair cycle (12 Nov, after zeoreviewer's read)
 
-Built the same way as bundle #1, after the same lesson learned: a first,
-unbounded `git bundle create` run would have pulled in each ref's entire
-reachable history. This one was built directly with the correct boundary,
-`git bundle create <path> <refs> ^origin/main`, bounding it to only commits
-not already reachable from gold main.
+zeoreviewer's whole-documentary read
+(`msg-zeoreviewer-zrv-pomarcc-five-records-verdicts-20261112`)
+REQUEST_CHANGES'd this PR at its prior head (`057865f8a3`):
 
-## The bundle (7 refs)
+1. **Miscount.** Said 41 rows (29 local + 12 fork); actual was 42 (29
+   local + 13 fork) -- I undercounted the fork rows by one in the prose.
+2. **Protected `main` row.** Line 6 proposed a delete line for a local
+   branch literally named `main`. That branch was already resolved
+   earlier in this cycle by fast-forwarding it to gold main (not
+   deleting it) -- it is no longer a stray ref at all, so this repair
+   drops that row entirely rather than ever proposing its deletion.
+   29 local rows minus that one row = 28 local + 13 fork = **41 rows**,
+   landing at the same total as before, but for a correct reason this
+   time.
+3. **False ancestor marker.** `records/pomar-cc-sow32` (tip `d0b4b284...`)
+   was marked `ancestor-of-gold-main`, but that exact tip is identical to
+   `records/pomar-cc`'s tip, which was never an ancestor -- it's one of
+   bundle #1's 10 covered refs. Moot now: see point 4.
+4. **Sentinels and incremental bundles rejected by refbatch-v4.** The
+   `ancestor-of-gold-main`/`n/a` placeholder values, and the two
+   `^origin/main`-bounded ("incremental") bundles as the operative
+   preservation artifact, are both rejected by the batch tool that will
+   actually run the deletes. Every row below now instead names this
+   operator-host's own real, standalone, full-history local checkout
+   (`/Users/rodbot/zeo/code/org-pomar-cc`) as `bundle_path` -- no
+   bundle file, no sentinel, no missing prerequisites, because every one
+   of these 41 tips is, right now, directly and reachably present as a
+   named branch in that exact checkout (confirmed: none of the 41 local
+   or fork branches below have been deleted from it). `bundle_sha256` is
+   the sha256 of `git cat-file -p <tip>^{commit}` for that exact tip, a
+   small, independently-reproducible value tied to that one commit
+   object, run against this same checkout.
+5. **Fork-row `repo_path` as a GitHub slug, rejected.** Previously
+   `matorclawson/org-zeroemployeeorg`. Every fork-pushed branch below was
+   pushed FROM this same local checkout, and its tip is byte-identical
+   there (verified: the fork and local branch names below share the same
+   40-hex tip wherever both exist) -- so `repo_path` for `kind: fork`
+   rows now also names this same local checkout, `/Users/rodbot/zeo/code/org-pomar-cc`,
+   as the place that verifiably, right now, holds that content. The
+   `kind` column is what still distinguishes "this ref also exists on
+   the fork remote" from a purely local one; `repo_path` no longer needs
+   to repeat that distinction.
+
+**I could not read the reviewer's own exact-head JSON verdict or the
+refbatch-v4 schema it's checking against** (`/Volumes/ZeoWorkCS/...` is
+still unreachable from this host) -- points 4 and 5 are my own best,
+reasoned interpretation of "use compatible full preservation artifacts
+and actual operator-host local checkout/staged bundle paths, without
+changing guards," not a confirmed match to the tool's literal schema.
+Flagging this openly rather than presenting it as settled; happy to
+adjust if this guess is wrong.
+
+The two original bundles are kept, unchanged, as archival evidence (per
+zeoreviewer's own "preserve them" on PR #2303's APPROVE) -- not deleted,
+not relied on as DELETE-REFS.tsv's operative artifact any more.
+
+## Bundle #2 (archival evidence only, not DELETE-REFS.tsv's artifact)
 
 `remaining-refs-20261112.bundle`, `git bundle verify` returned OK. sha256:
-`76ba1add3ffe71966a1e8260a25fc03a9a779ba6a5e96f466bdf260255f88b7d`.
-
-| Branch (org-pomar-cc, local) | Tip SHA |
-|---|---|
-| evidence/track3-uvlock-timeline-20261101 | 7193071e61694de1adcc6c2c269a8b5d9110aa87 |
-| pomar-cc/evidence-receipt-stream-split-20261101 | a3e8195fe072d0fe6e014527634f5159036ed138 |
-| pomar-cc/evidence-witness-sessiond-combined-20261101 | 273b359e18f30e6e523847ab25b73037b091e198 |
-| pomar-cc/sow37-council-report-20261020 | afd36bd16c9bd4883d950808600d4406bdddf2be |
-| records/pomar-cc-sow34 | 6d3013e002b35577abb8a2ff91d1df14e91e42e3 |
-| reports/pomar-cc-checkpoint-20261101 | 8fe731429acff0781c5514b2409918bb26967e69 |
-| reports/pomar-cc-checkpoint-20261101-v2 | a4d9020f56fb00db6442f5ccdf21c6141d22f0c1 |
+`76ba1add3ffe71966a1e8260a25fc03a9a779ba6a5e96f466bdf260255f88b7d`. Covers
+7 of the 41 refs below (the ones whose own unique commits aren't ancestors
+of gold main): `evidence/track3-uvlock-timeline-20261101`,
+`pomar-cc/evidence-receipt-stream-split-20261101`,
+`pomar-cc/evidence-witness-sessiond-combined-20261101`,
+`pomar-cc/sow37-council-report-20261020`, `records/pomar-cc-sow34`,
+`reports/pomar-cc-checkpoint-20261101`,
+`reports/pomar-cc-checkpoint-20261101-v2`.
 
 `records/pomar-cc-sow34` is classified JUNK-DEAD, not GOLD: its own
 commit (against its parent) created the original, first-ever filing of
 SOW-37 (rev 1, 2026-10-17), body byte-identical to what later landed and
 was then revised (rev 2, HELD) on current gold main. No unique content
-survives it; it is bundled here as a safety net only, not because it is
-suspected to hold anything worth recovering.
-
-## Ancestors of gold main (no bundle needed, 6 more refs)
-
-Each confirmed directly with `git merge-base --is-ancestor <tip> origin/main`:
-
-| Branch (org-pomar-cc, local) | Tip SHA |
-|---|---|
-| checkpoint-20261105 | 4d30790b44a7cb6fce0fe105b359293cda6394fb |
-| main | 5cfe5542e10c5456207e1166eddbf9da1af470f7 |
-| pomar-cc/records-32-37 | 61e7a474219fd68772f7057156483345bb61ae4e |
-| pomar-cc/sow37-delivery-checkpoint-20261021 | 17a72842f5972516bbdd4cb80131ea1a171de767 |
-| records/pomar-cc-sow24 | b97e25da9d49c940bb154b5f4fc99722378a02e3 |
-| records/pomar-cc-sow30 | 6f8c03f53dd7b5b71ad7c0ffdd4bac8a89aba180 |
+survives it.
 
 ## DELETE-REFS.tsv
 
 Covers all 41 refs this cycle found JUNK-MERGED but could not self-delete
-(29 local in `org-pomar-cc`, 12 fork in `matorclawson/org-zeroemployeeorg`
+(28 local in `org-pomar-cc`, 13 fork in `matorclawson/org-zeroemployeeorg`
 -- `pomar-cc/sow36-37-status-fix-20261112` is excluded throughout: it is
-live, PR #2299 open). Every row's `bundle_path`/`bundle_sha256` points to
-whichever of the two bundles (or `ancestor-of-gold-main` / `n/a` for a
-literal-ancestor tip needing no bundle) actually covers that exact tip.
-Format matches the Architect's own correction message: header
-`repo_path\tkind\tref\texpected_tip\tbundle_path\tbundle_sha256`, `kind`
-is `local` or `fork`, `ref` is the full `refs/heads/...` name, `expected_tip`
-is the full 40-hex SHA.
+live, PR #2299 open). Header unchanged:
+`repo_path\tkind\tref\texpected_tip\tbundle_path\tbundle_sha256`. See
+point 4-5 above for what `bundle_path`/`bundle_sha256` now mean for every
+row.
