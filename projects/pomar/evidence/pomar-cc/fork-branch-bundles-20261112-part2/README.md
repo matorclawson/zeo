@@ -2,6 +2,31 @@
 
 sow: POMAR-CC-SOW-37. Operator junk-vs-gold directive, 12 Nov 2026.
 
+## Round 2 reissue (12 Nov 20:06Z)
+
+The Architect's common ruling for round 2
+(`msg-architect-architect-pomar-cc-jg-r2-common-ruling-20261112`,
+file `RULING-junk-vs-gold-round2-common-2026-11-12.md`, sha256
+`5181e95785b23ffd912128b894777d5a233700d4f3bddc4841bfee79ada6948e`)
+voids every round-1 delete/move list for execution until it is
+re-issued under round 2 and cleared again by both readers. Re-issuing
+this one, unchanged in content:
+
+All 41 rows below were already individually checked, per-path, against
+fresh gold `main` (`git cat-file -e` / `git diff --quiet`) before being
+listed, and are byte-identical or (for the 7 covered elsewhere) landed
+via PR #2301's merge (`a03f8df981`) -- none carries unique content whose
+purpose is unmet on main, and none is content that main once had and
+later dropped. Under round 2's two-kind GOLD split, none of these 41
+qualifies as GOLD-SUPERSEDED (their content is either already on main or
+never diverged from it) or GOLD-LIVE (nothing here has an unmet
+purpose) -- all 41 remain correctly classified **JUNK-MERGED**. The
+bundle and its independent re-verification (sha256, dual `git bundle
+verify` runs including inside a genuinely empty bare repo) are unchanged
+from the prior head; see below. Asking both readers to re-clear this
+same head under round-2 authority rather than carrying forward the
+round-1 clearance silently.
+
 ## Repair cycle (12 Nov, after zeoreviewer's read)
 
 zeoreviewer's whole-documentary read
