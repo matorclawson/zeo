@@ -51,3 +51,6 @@ LLM clients are synchronous with stream=True inside anthropic.py:319, openai.py:
 ## Open
 - Contract with zeoconnect and zeointegrations; zeointegrations joint input v2 awaited.
 - Id note: SOW-54 files carried by org PR 2170 use number 54; this SOW is 55.
+
+## Source material
+Local branch zeocore/voice-router-core-20261029 (tip 6f47d18354106116c59eb608cbd8139bc27ac5f6, not on gold main) is registered as LIVE source material for S3 (ASR/TTS), per Architect ruling 2026-11-12 21:53Z. It stays in the zeocore clone until S3 lands, then is reclassified. A verified bundle holding it: zeo-evidence/zeocore/junkgold-r2-20261112/zeocore-all-tips-20261112.bundle (sha256 1b0956f0097777611c9bc1d1d7d69252c8831e9a036dc9a19b8b2c6708400580).
