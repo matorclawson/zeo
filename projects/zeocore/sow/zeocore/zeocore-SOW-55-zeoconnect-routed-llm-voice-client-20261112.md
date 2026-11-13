@@ -54,3 +54,5 @@ LLM clients are synchronous with stream=True inside anthropic.py:319, openai.py:
 
 ## Source material
 Local branch zeocore/voice-router-core-20261029 (tip 6f47d18354106116c59eb608cbd8139bc27ac5f6, not on gold main) is registered as LIVE source material for S3 (ASR/TTS), per Architect ruling 2026-11-12 21:53Z. It stays in the zeocore clone until S3 lands, then is reclassified. A verified bundle holding it: zeo-evidence/zeocore/junkgold-r2-20261112/zeocore-all-tips-20261112.bundle (sha256 1b0956f0097777611c9bc1d1d7d69252c8831e9a036dc9a19b8b2c6708400580).
+
+Local branch rasa-bench/ax-core-consolidated-20261016 (tip 1a442b88747a2309948cf6cd849fd1aa1ebfaa12, not on gold main) is also registered as source material, for S1 and S2: a keyless model-operation client (execution, fenced execution, fenced receipts, docs, tests) bound to owner drafts that are not in this repository. It is kept until S1/S2 land or the contract supersedes it, then reclassified. Its owner is the rasa-bench seat. The sibling branch anthropic-pure-adapter-20261020 is a provider adapter and is held pending a decision on provider definitions belonging to zeointegrations.
