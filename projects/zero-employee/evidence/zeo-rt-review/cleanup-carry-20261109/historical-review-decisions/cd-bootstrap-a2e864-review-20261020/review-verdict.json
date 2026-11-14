@@ -1,0 +1,59 @@
+{
+  "seat": "zeo-rt-review",
+  "sow": "zeo-rt-SOW-715",
+  "candidate_commit": "a2e864afb863f57bbd4e6842ada5212233aa1dc6",
+  "generated_bootstrap_sha256": "0a7318e728cb66e1073061842d6fb28508056901f87c0305cf3b50479f324e3f",
+  "review_kind": "Static source delta of SAME integrated Council CD pass; not a second pipeline review",
+  "verdict": "AMEND_REQUIRED",
+  "integrity": "All seven manifested files match lengths, digests and exact local owner commit. Eight embedded payloads equal previously reviewed v4 bytes or exact dispatcher; generated executable body equals generator literal template after final newline normalization. No upstream publication/qualification inferred.",
+  "findings": [
+    {
+      "id": "RTBOOTSTRAP-1",
+      "severity": "MEDIUM",
+      "file": "generate_bootstrap.py",
+      "lines": [
+        97,
+        98,
+        99,
+        106,
+        107,
+        108,
+        110
+      ],
+      "problem": "Bootstrap writes AuthenticationMethods publickey and X11Forwarding no but the effective sshd -T comparison omits authenticationmethods and x11forwarding. A differing effective value can pass the current check and reach reload.",
+      "reasoning": "OpenSSH documents that if a keyword occurs in multiple matching Match blocks, the first applicable instance is used. Thus an existing earlier matching policy can supersede those authored values while satisfying all eight checked fields. This is a source counterexample, not a finding that the actual host has such policy.",
+      "primary_reference": "https://man.openbsd.org/sshd_config#Match",
+      "required_change": "Require effective authenticationmethods publickey and x11forwarding no before reload. Add synthetic negative readback cases: keep every presently checked line correct, then omit/change each of these two values and assert refusal before systemctl reload. Regenerate and bind exact candidate and payload manifest.",
+      "acceptance": "Exact corrected source checks all ten authored effective constraints; negative cases qualified in admitted venue. No test or live proof claimed here."
+    }
+  ],
+  "source_observations": [
+    "Dispatcher compares exact literal verbs and fixed principal/host, then execs only fixed sudo argv with fresh environment; readback verb reports transport only.",
+    "Bootstrap checks trusted ancestors and absent namespace, uses exclusive NOFOLLOW creates, writes refusing initial policy, validates sudoers and sshd before reload.",
+    "Reuses reviewed v4 child lifecycle, with no second supervisor. Its synchronous deadline is not a native outer containment proof."
+  ],
+  "custody_limitation": "created records completed account commands and successful exclusive file opens/dir creates; it is not an exhaustive inventory after a failed/terminated account tool or a crash. Account/tool partial effects may exist before the corresponding append. Preserve reconciliation/UNKNOWN and the original no-replay rule; do not advertise this as exact complete rollback/custody. README acknowledges incomplete crash/rollback proof.",
+  "validation": {
+    "reviewer": "Read-only source, literal-data and git/hash inspection only; no candidate imported/executed",
+    "author": "AST/generation only; authored tests NOT_RUN; native NOT_RUN per supplied validation.json",
+    "independent_tests": "NOT_RUN; admitted isolated venue required",
+    "host_actions": "NONE; no SSH, account, key installation, helper, reload or deployment action"
+  },
+  "remaining_gates": [
+    "Required effective readback correction and admitted test evidence",
+    "Dedicated deploy-key transport/refused-verb and native account/tool qualification",
+    "Actual global SSH/CA/AuthorizedKeysCommand/sudo route census and applicable custody decision evidence",
+    "Actual adopted BUILD0 policy and protected Messenger/build adapter integration",
+    "RT3 native containment, off-host archive, positive quiet and REMOVED",
+    "Existing integrated Council acceptance and separately authorized live execution"
+  ],
+  "mail_handling": "Architect p2 ans_276305a55a8045d4 read; no reply. Existing08Z harness decision checkpoint retained; this requested Hetzner delta prioritized.",
+  "record_ref": "/Volumes/ZeoWork/zeo-rt-review/qualification/cd-bootstrap-a2e864-review-20261020/review-verdict.json",
+  "evidence_sha256": {
+    "owner-manifest.json": "d44fff37f58bb4a53f9f214674fbf773100ebce1c3ed1e7612c3fddd23812eac",
+    "integrity-review.json": "63d1ecdf4f6f2ec22bc2f60b778fdc5145f5f7da75e1b1af9a4c9e30b4c26462",
+    "generate_bootstrap.py": "510dc63427f7a26989c637960563292b502c1251d08bdb01b88aec03ef318013",
+    "dispatch.py": "22dd83cbd52da743b1fa24a84d2220d2eda4356408d7eafc67d2990957661f8a",
+    "check_bootstrap.py": "608d0f0846dac10f5776249fbb4e4b2beddcf8ca13367073a29a2c150f4397fa"
+  }
+}
