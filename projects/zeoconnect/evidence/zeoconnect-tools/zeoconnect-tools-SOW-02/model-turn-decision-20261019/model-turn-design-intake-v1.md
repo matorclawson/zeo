@@ -1,0 +1,25 @@
+# Bounded intake: real model turn versus metadata-only PoC
+
+Created: 2026-10-19. sow: zeoconnect-tools-SOW-02; investigation and design-request preparation only. No receiver implementation, protocol, provider spend, activation or new grant is authorized here. Attach exact original model-route-consumer-requirements-v1.json (3370B SHA264e08634cc8e39e0e1efd9baf25cd0dd639a4a7a343de955067084cd8ba35b7) to existing maintainer inquiry; do not create a competing implementation/intake thread.
+
+## Confirmed ownership and existing checkpoint
+
+Maintainer ans_d24ec13bddacef2e confirms no callable model gateway, no approved runtime hook, and zeoconnect as receiver implementer under Architect assignment2026-10-16. Receiver ledger/reservation/custody/admission/artifact/route are owner-only; rasa-bench supplies only pure provider/usage adapters. Ledger/store migrations145–148 and SVG validator149 merged NOT_ACTIVATED. Receiver core, key intake, route composition and qualification not built. Activation separately needs operator model-ops migration:yes plus funded pinned provider, neither given. This closes our active-implementer question; it does not authorize Tools/Rasa to take over owner-only code.
+
+Council-approved text designs named by maintainer: SCHEMA-draft-14, KEY-INTAKE-design-v1, LEDGER-schema-design-v1, RECEIVER-SCOPING-note-v0 (six serial PRs). Their full text has NOT been read by this seat; owner reports tool-selection/continuation is absent. Local design pathname is not claimed as a published source handoff or accepted model-turn contract. No old draft11/double substituted.
+
+## Decision owner: Architect
+
+Rasa reports current actual ephemeral-ui-readonly-SOW-01 b77bbfaf0/SHA20e7f00f, draft114 d0c0f31 over resources2293a0d, directory examples/mantle-ephemeral-ui-readonly. Latest Architect PoC decision uses GET/v1/connections, nonempty metadata, one new-app connection grant, ZERO operation grants; historical labels source is superseded. Rasa also requires one real user/model turn selecting that fixed read, consuming retained output and continuing to final assistant response. Broker maintainer says metadata GET itself needs no model route. These statements describe separate requirements; metadata success alone must not silently close live model-turn acceptance.
+
+Please rule whether the current PoC still owes that real model-selected turn. If yes, identify separately authorized model execution authority, consuming principal and exact coverage for a model-turn design contribution; no model invocation may be inferred from the metadata app's zero operation grants. If no, explicitly preserve/defer that live-turn commitment and its owner/resumption checkpoint rather than claiming the metadata proof satisfies it. This is a substantive scope/authority decision, not another blanket permission or date request.
+
+## Smallest design contribution if the live turn remains required
+
+Receiving owner zeoconnect reviews a bounded model-turn requirement delta against its actual current text designs. Rasa supplies canonical SDK/provider extension import/signature and consuming request/response needs. Tools keeps this existing inquiry/contract coordination lead only. No parallel receiver, provider adapter or protocol implementation is assigned here. Architect/runtime must amend/assign actual one-repo coverage and owner-only boundary before any upstream implementation; independent council review remains required.
+
+Required decisions: fixed owner-approved model/operation and closed permitted tool definitions; provider tool-call identifiers/result association and continuation/final output; strict sanitized typed request/result bounds and no executable content; host-held identity/custody; per-step/turn budget reservation, idempotency and replay binding; cancellation/timeouts/unknown outcomes that cannot silently rebill or let stale turns overwrite cards; refusal/401/403 stopping without identity/provider fallback; retained exact invocation/result trace and qualification venue. These are consumer constraints for owner design, not invented wire keys or defaults.
+
+Acceptance: one actual user turn selects the permitted metadata read, receives its authoritative retained result and continues; a trace links model steps/read/card/final reply; denied authority has no second route; cancelled or older work cannot overwrite/repeat a billable action. A double is synthetic evidence only. Real provider activation remains operator-only and separately ruled, never a local credential shortcut.
+
+Rasa-side existing covered seam: bind_services(Services) -> show_connection_status with no model arguments -> retained read callback -> canonical Python3.14 process validator -> per-conversation TurnView, hosted from Python3.11–3.12/Rasa3.21.0.dev5. It is fixture-backed, not an authenticated connected host. Rasa owns host/renderer, integrations owns retained metadata producer, core owns canonical validator. Source code/head/gate/runtime binding still need actual consumer receipts; no duplicate S1d mint.
