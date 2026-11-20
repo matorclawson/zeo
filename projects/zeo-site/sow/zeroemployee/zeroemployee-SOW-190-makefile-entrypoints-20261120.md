@@ -1,8 +1,8 @@
 ---
 sow: zeroemployee
 n: 190
-rev: 3
-supersedes: 2
+rev: 4
+supersedes: 3
 schema_rev: 17
 created: "2026-11-20"
 updated: "2026-11-20"
@@ -21,13 +21,13 @@ work_repo: rodriveracom/zeo-site
 work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeo-site/worktrees/zeroemployee-makefile-20261120
 branch: zeroemployee/makefile-guide-doctor-hooks-20261120
 last_host: Mac-mini.local
-last_head_sow_repo: a3b1becec968b6eedfbf47921f187e2cd81125d0
+last_head_sow_repo: a5ed32c3856338329d1787fba2486f2a0b1d748d
 last_head_work_repo: 0888fbbe3012b62c7cb0f18b32b8b70bbe4f0019
 ledger:
   - claim: "Makefile discovery, read-only prerequisite diagnostics and main-push guard implemented"
     state: PROGRESS
     commit: "rodriveracom/zeo-site@0888fbbe3012b62c7cb0f18b32b8b70bbe4f0019"
-    check: "Local help/doctor/no-write/redaction and Git hook fixtures in LOCAL-ENTRYPOINT-CHECKS.json; shell/JS syntax and whitespace clean; exact-head Linux gate and paired source receiving pending"
+    check: "Exact0888LinuxPASS0/113s on admittedproduction04; newcontrols7/7 andoriginalsuitepass, hostlog81de4c4e andwholetard6e22ae0 ownerrehashed; ClaudeAPPROVE, Codexhalf/signature/mergerpending; noOSdeny or universalcleanupclaim"
 target_date: "2026-11-21T18:00:00Z"
 your_next: "Receive exact-head Linux gate and normal paired source dispositions for the one Makefile PR; record actual outcomes without replacing missing evidence; filtered carry only"
 ---
@@ -227,3 +227,65 @@ by this Makefile correction. CHANGELOG/release-candidate gaps were honestly
 reported in the status; no release is cut ahead of the Architect's rollup/order.
 Selected immutable carry pointer for this revision will be supplied after its
 own branch push; earlier190rev1/2 and188/189pins remain unmodified history.
+
+
+## Corrected-head Linux result and first-reader approval — 20 November12:38Z
+
+Exact0888fbbe3012b62c7cb0f18b32b8b70bbe4f0019 completed ONE new site gate,
+exit0/113s, start12:23:47Z, committed wrapper9f40e02f independently runner-verified.
+Custodian primary msg-zeoconnect-ze2-result-20261120 reports actualproduction04,
+not packetnamed03 (03busy; onejobperhost). Architect primary
+ans_25681aca9c05bee2 explicitly confirms04isadmittedwithsameimage/limitsandthe
+run counts; record actual04 and packet03 supersededbycustodianroutingrule.
+No packet was silently rewritten and no second rerun was requested.
+
+The new Linux-only repository controls actually ran7tests/7pass/0fail, including
+other-hook preservation, exact doctor checks, checkout independence, main/deletion/
+multi-ref refusal, no heavy hook commands and bad committed whitespace refusal
+on a clean fixture. Original4/5controls,24Vitesttests and Astro2page build passed.
+All original qualification steps remained. This is exact corrected-head site
+qualification, not production/visual/consumer/release acceptance. The actual
+committed wrapper invokes makeverify, including its quiet whole-source
+format-check prerequisite, not merely the test fixture. No local application
+suite or Node test suite ran on the Mac mini.
+
+Owner independently rehashed retained840linehostlog SHA256
+81de4c4e1f1bbe2c1d968a148f4ab4def5a1e84bace0b35c7542bf9a4efc0922 and the
+complete1862748160byte custody tar container SHA256
+ d6e22ae030bd4a70c7f891bd2412c6ad8084d9494adc9f99a9b3ab34a2e65ef5,
+matching custodian/runner. Paths are under
+/Volumes/ZeoWorkCS/zeo-evidence/zeoconnect/ze2-run-20261120/,
+with postjob/prod04-job-output.tar and the actual postjob log retained. The
+128776memberhost/Maccount/fullcopy and resource/ps observations remain custodian
+attributed; container hashing is NOT individual member hashing or media decoding.
+Pre/postdisk and post-exit no-node/npm/vite observations are narrower evidence,
+not a universal escaped-descendant/session-census or physical resourcepeak proof.
+NoOSsandbox/networkdeny remains explicit; sourcecontrols/offlineflags are not
+kernelisolation. Detailed owner result summary is
+/Volumes/ZeoWorkCS/zeroemployee/makefile-20261120/review-correction/ACTUAL-LINUX-RESULT-0888fbbe.json.
+
+Claude primary msg-zeocouncil-zeocouncil-zeosite-pr16-0888fbbe-nits-20261120
+APPROVES exact0888 and closes both blocking findings. Three optional nits are
+not merge blockers: mode-specific wording, documenting Node forhooksutility,
+and a suggested direct-entry format-check concern. The latter was returned
+factually with wrapper9f40 makeverify evidence; no source change or new gate.
+Reader record MAKEFILE-ZEOSITE-PR16-0888fbbe-ZEOCOUNCIL-DELTA-READ.md stays in
+its own review folder. Codex half remains pending; sourcehead is held unchanged
+and PR16ready. No selfsignature, mainpush, merger or release action performed.
+
+Ledger independently matched allthreea5ed32c3leafhashes, D2v118bcandidatePASS,
+NOTCARRIED. Its primary request required the source17rulingtext becauseprivate
+answerIDwasunreadable; owner forwarded exact own-addressed rawmessage plushash.
+Architect ans_35a2c4a5f951666c independently confirms that text is verbatim his
+ruling, and readerpairzeoreviewer-cc thenzeoreviewer is routed for the existing
+threeleafcarry. Do NOT replace their selected190rev3withthismovingtip. This
+rev4will be supplied separately as an exact one-path successor afterpush,
+coalescing only if the old candidate has not carried; otherwise laterupdate.
+
+Existing theoryPR15 metadata was refreshed via gh pr edit15 --base main ONLY,
+no sourcebranch change/rebase/job: actualbasecfbf6c3, source58809 unchanged,
+now30files, exactretainedqualifieddelta. Architect ans_9738a89c026abdb4 keeps
+PR15draft, MakefilePR16first; whenPR15becomesreadyitrequiresitsownnewLinuxrun
+andtworeadersagainstnewbase. No old qualification transfers across that later
+formal envelope. The threealreadylandedbackendpolicy differences inmain vsf8
+remain explicit; no wholemergedtree equality claim. Source0888 remains unchanged.
