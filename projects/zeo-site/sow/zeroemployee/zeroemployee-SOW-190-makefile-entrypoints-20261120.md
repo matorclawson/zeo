@@ -1,12 +1,12 @@
 ---
 sow: zeroemployee
 n: 190
-rev: 3
-supersedes: 2
+rev: 5
+supersedes: 4
 schema_rev: 17
 created: "2026-11-20"
 updated: "2026-11-20"
-status: PROGRESS
+status: HELD
 lifecycle: DECISION-RECORD
 issue_first: true
 project: zeo-site
@@ -21,15 +21,15 @@ work_repo: rodriveracom/zeo-site
 work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeo-site/worktrees/zeroemployee-makefile-20261120
 branch: zeroemployee/makefile-guide-doctor-hooks-20261120
 last_host: Mac-mini.local
-last_head_sow_repo: a3b1becec968b6eedfbf47921f187e2cd81125d0
+last_head_sow_repo: ad73f5e08e58629ce7910a84b4b72c6a3e13d630
 last_head_work_repo: 0888fbbe3012b62c7cb0f18b32b8b70bbe4f0019
 ledger:
   - claim: "Makefile discovery, read-only prerequisite diagnostics and main-push guard implemented"
     state: PROGRESS
     commit: "rodriveracom/zeo-site@0888fbbe3012b62c7cb0f18b32b8b70bbe4f0019"
-    check: "Local help/doctor/no-write/redaction and Git hook fixtures in LOCAL-ENTRYPOINT-CHECKS.json; shell/JS syntax and whitespace clean; exact-head Linux gate and paired source receiving pending"
+    check: "Exact0888LinuxPASS0/113s on admittedproduction04; newcontrols7/7 andoriginalsuitepass, hostlog81de4c4e andwholetard6e22ae0 ownerrehashed; PAIRAPPROVE received; signingheldbyArchitectpendingOperatorroute; noOSdeny or universalcleanupclaim"
 target_date: "2026-11-21T18:00:00Z"
-your_next: "Receive exact-head Linux gate and normal paired source dispositions for the one Makefile PR; record actual outcomes without replacing missing evidence; filtered carry only"
+your_next: "Hold approved source0888 for Operator-decided signer route and merger; deliver this release inventory for Architect rollup, then await execution ordering; filtered records carry only"
 ---
 
 # SOW190 — useful Makefile and lightweight main-push guard
@@ -227,3 +227,131 @@ by this Makefile correction. CHANGELOG/release-candidate gaps were honestly
 reported in the status; no release is cut ahead of the Architect's rollup/order.
 Selected immutable carry pointer for this revision will be supplied after its
 own branch push; earlier190rev1/2 and188/189pins remain unmodified history.
+
+
+## Corrected-head Linux result and first-reader approval — 20 November12:38Z
+
+Exact0888fbbe3012b62c7cb0f18b32b8b70bbe4f0019 completed ONE new site gate,
+exit0/113s, start12:23:47Z, committed wrapper9f40e02f independently runner-verified.
+Custodian primary msg-zeoconnect-ze2-result-20261120 reports actualproduction04,
+not packetnamed03 (03busy; onejobperhost). Architect primary
+ans_25681aca9c05bee2 explicitly confirms04isadmittedwithsameimage/limitsandthe
+run counts; record actual04 and packet03 supersededbycustodianroutingrule.
+No packet was silently rewritten and no second rerun was requested.
+
+The new Linux-only repository controls actually ran7tests/7pass/0fail, including
+other-hook preservation, exact doctor checks, checkout independence, main/deletion/
+multi-ref refusal, no heavy hook commands and bad committed whitespace refusal
+on a clean fixture. Original4/5controls,24Vitesttests and Astro2page build passed.
+All original qualification steps remained. This is exact corrected-head site
+qualification, not production/visual/consumer/release acceptance. The actual
+committed wrapper invokes makeverify, including its quiet whole-source
+format-check prerequisite, not merely the test fixture. No local application
+suite or Node test suite ran on the Mac mini.
+
+Owner independently rehashed retained840linehostlog SHA256
+81de4c4e1f1bbe2c1d968a148f4ab4def5a1e84bace0b35c7542bf9a4efc0922 and the
+complete1862748160byte custody tar container SHA256
+ d6e22ae030bd4a70c7f891bd2412c6ad8084d9494adc9f99a9b3ab34a2e65ef5,
+matching custodian/runner. Paths are under
+/Volumes/ZeoWorkCS/zeo-evidence/zeoconnect/ze2-run-20261120/,
+with postjob/prod04-job-output.tar and the actual postjob log retained. The
+128776memberhost/Maccount/fullcopy and resource/ps observations remain custodian
+attributed; container hashing is NOT individual member hashing or media decoding.
+Pre/postdisk and post-exit no-node/npm/vite observations are narrower evidence,
+not a universal escaped-descendant/session-census or physical resourcepeak proof.
+NoOSsandbox/networkdeny remains explicit; sourcecontrols/offlineflags are not
+kernelisolation. Detailed owner result summary is
+/Volumes/ZeoWorkCS/zeroemployee/makefile-20261120/review-correction/ACTUAL-LINUX-RESULT-0888fbbe.json.
+
+Claude primary msg-zeocouncil-zeocouncil-zeosite-pr16-0888fbbe-nits-20261120
+APPROVES exact0888 and closes both blocking findings. Three optional nits are
+not merge blockers: mode-specific wording, documenting Node forhooksutility,
+and a suggested direct-entry format-check concern. The latter was returned
+factually with wrapper9f40 makeverify evidence; no source change or new gate.
+Reader record MAKEFILE-ZEOSITE-PR16-0888fbbe-ZEOCOUNCIL-DELTA-READ.md stays in
+its own review folder. Codex half remains pending; sourcehead is held unchanged
+and PR16ready. No selfsignature, mainpush, merger or release action performed.
+
+Ledger independently matched allthreea5ed32c3leafhashes, D2v118bcandidatePASS,
+NOTCARRIED. Its primary request required the source17rulingtext becauseprivate
+answerIDwasunreadable; owner forwarded exact own-addressed rawmessage plushash.
+Architect ans_35a2c4a5f951666c independently confirms that text is verbatim his
+ruling, and readerpairzeoreviewer-cc thenzeoreviewer is routed for the existing
+threeleafcarry. Do NOT replace their selected190rev3withthismovingtip. This
+rev4will be supplied separately as an exact one-path successor afterpush,
+coalescing only if the old candidate has not carried; otherwise laterupdate.
+
+Existing theoryPR15 metadata was refreshed via gh pr edit15 --base main ONLY,
+no sourcebranch change/rebase/job: actualbasecfbf6c3, source58809 unchanged,
+now30files, exactretainedqualifieddelta. Architect ans_9738a89c026abdb4 keeps
+PR15draft, MakefilePR16first; whenPR15becomesreadyitrequiresitsownnewLinuxrun
+andtworeadersagainstnewbase. No old qualification transfers across that later
+formal envelope. The threealreadylandedbackendpolicy differences inmain vsf8
+remain explicit; no wholemergedtree equality claim. Source0888 remains unchanged.
+
+
+## Paired approval and explicit signing hold — 20 November
+
+Both source halves are now received for exact0888fbbe3012b62c7cb0f18b32b8b70bbe4f0019.
+Council primary msg-zeocouncil-zeocouncil-zeosite-pr16-0888fbbe-pair-approve-20261120
+states PAIR APPROVE at the live unchanged head, using frozen Claude half
+ e3789817c4254d8f7e148261851c243f873948db2a9fec90e0d5cb230c14bf14,
+its addendum3bf7b0686cb1508160b7cc80ac637124a3ffd0c980c7e2721b8e6e8648382d5f,
+and Codex whole11file half4fa287703b556e8826868322b097bf23eeb983afd5b983e62672fc95a989d25a.
+Owner rehashed the2510bytepair record SHA256
+bd497205cdfbca1177b33bee33d8346933b4b287f796aa4f1c87e4a2a3037b8f.
+The public PR body already credited Claude approval before the Codex freeze;
+Codex disclosed that metadata exposure while freezing before opening substantive
+Claude material. No fully blind public-metadata claim is made. The paired
+source opinion and existing admitted Linux pass are not publication or signing.
+
+Architect primary ans_cb44379ccf0bad8c at13:35Z states signing is blocked today
+while zeosigner cutover proceeds; the Operator decides the route. PR16 is queued
+with its approvals at the exact head. Source0888 is held unchanged, ready/open;
+no author selfsignature, mainpush, merge, release or production operation. The
+other PR41 clause in that message is not applied as a zeo-site dependency.
+
+Ledger carrier1f584e3ae18bb1d7510a8a6f115069142a021565 is pushed on its own WIP
+fork branch with188rev11/189rev11/190rev3. Owner independently downloaded and
+matched allthreeleafbytes/SHA256s to the frozena5manifest. This is not canonical
+integration. The190rev4 successor remains a separate queued immutable selection.
+This newrev5 will be offered explicitly, never substituted for a frozen reader
+candidate or moving branch tip.
+
+## Release inventory — Step1, filed20November before22November18:00Z
+
+Authority: Operator-approved
+DIRECTION-operator-release-strategy-2026-11-20.md and Architect message
+msg-architect-architect-release-strategy-inventory-20261120-g6. This is the
+requested inventory for the ONE repository maintained by this seat, zeo-site.
+Other repositories mentioned in historical contributor records are not held as
+additional maintainer scopes. Step2 execution follows the Architect rollup and
+ordering; no release is cut as part of this inventory.
+
+Evidence checked this turn: GitHub repository metadata, tags, releases, actual
+main and PR16; tracked manifests/Makefile/README/license/CHANGELOG filenames;
+docs/HOSTING.md and docs/RICH-SITE-RESTORE.md. No new build, test, publication
+scan, production query or secret-history audit was run for this inventory.
+Facts below distinguish the observed source/development state from release
+readiness. Unknown means not established, not a negative operational finding.
+
+| Required inventory field | Current zeo-site state and gap size |
+| --- | --- |
+| Release class | Site/frontend. The current rich React/Vite application produces static files. The Astro home/article slice is a finite compatibility candidate; the five-file homepage is a separately preserved rollback. These are distinct artifact roles, not a completed full-site migration. |
+| Visibility now and target | GitHub reports rodriveracom/zeo-site PRIVATE. Operator-approved target is public and returned to zeroemployeeorg after the open-source checklist and first release. This inventory changes neither visibility nor ownership. |
+| Existing tags and versions | GitHub tags: none. GitHub releases/pre-releases: none. Root package.json version0.0.0, private:true, is development metadata, not a released version. Main iscfbf6c3b81e80c541d5db517532e6fd2b08aafe7. PR16head0888 is qualified and paired-approved but unsigned/unmerged. Firstrelease/RC version is not selected; only the approved vX.Y.Z/vX.Y.Z-rc.N format is established. |
+| Artifact and publish/deploy location | Release artifact should select the approved static site output plus public-safe checksums/provenance. Preserve the five-file rollback separately; existing artifact/packet commands retain their five-file meaning and cannot transport the rich site. Hosting docs identify zeroemployee.org and the shared ProfRod Hetzner route, with zeoconnect-ops custody and Operator execution. The actually served source/version and tag-to-host manifest binding are UNKNOWN; no live read or host change was made. A site release goes to GitHub, then the reviewed host route from its release tag. GapM: active-rich RC packaging/promotion and exact live manifest/rollback mapping. |
+| Consumers, including running ZEO | Human visitors/readers use the website; the host custodian deploys its approved static files. This repository consumes the shared publication packages and approved content/media inputs. A released runtime/seat dependency on the website is UNKNOWN because no running-ZEO host release manifest was supplied; do not assume a package dependency or readiness from links. GapM: confirm consumers and host manifest with their owners. |
+| Development-only surfaces | Forks and work branches, local worktrees, ZeoWorkCS, Linux job checkouts/graphs/configs/logs/whole-job custody tars, private source/review records and scoped previews. Keep these out of public release assets and public links. Package only approved static output and a filtered public-safe release manifest; whole-job tar/log/config custody remains development evidence. No service or new preview starts here. |
+| Open-source checklist | Repository-level LICENSE/ LICENSE.md/LICENSE.txt and GitHub license metadata were not found; exact source/content/asset licensing decisions are not established. README exists; PR16 adds useful help/doctor/verification docs, but a stranger still needs an approved public acquisition/runner path for private compiled archives, media and exact inputs. Existing bounded build-output prefix checks are narrower than the required exact-release publication scan and full source/history assessment. Secrets/history and public rights are UNKNOWN: no clean-history or full-publication claim. GapL: license/rights and source/history/publication audit; gapM: public-ready build/input/runner instructions. Preserve approved core/tool/version inputs until their actual reviewed change is authorized. |
+| CHANGELOG.md | Absent on inspected main and approved PR16 head. GapS: add the required repository CHANGELOG in ordered Step2; it is not delivered by this inventory. |
+| make release-candidate and make release | make release-candidate is absent on main and PR16. PR16 make release only refuses production operations; main lacks the new release interface. No working RC/promotion command is claimed. GapM: add both ordered release entrypoints using once-built Linux artifacts and no-rebuild promotion, with source/publication checks, signing/merger and Operator host acceptance. No private-repo GitHub Actions publisher. |
+| Sized gaps and execution boundary | S: CHANGELOG and command documentation. M: main integration after signer route, public-friendly pinned-input/runner instructions, rich static RC packaging/checksums, release-target/promotion implementation and exact host/consumer manifest mapping. L: public source/history/rights assessment and approved remediation before changing visibility/organization. Sizes describe scope, not promised durations or new resource allocations. Stage1 is this table; Stage2 implementation/candidate/release follows the Architect rollup/order and existing source/host approval lane. |
+
+No imported publication-core, lock, input version, profile, approved content,
+CSP or source code changed for this inventory. The approved0888head remains
+fixed throughout the signing hold. No candidate version/tag, GitHub release,
+registry publish, production service, DNS or credential action was performed.
+The inventory becomes a pushed own-fork record on this revision's successful
+push; canonical filtered carry remains a separate independently reviewed act.
