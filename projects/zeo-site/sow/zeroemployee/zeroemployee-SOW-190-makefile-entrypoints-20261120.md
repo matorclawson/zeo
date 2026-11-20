@@ -1,0 +1,229 @@
+---
+sow: zeroemployee
+n: 190
+rev: 3
+supersedes: 2
+schema_rev: 17
+created: "2026-11-20"
+updated: "2026-11-20"
+status: PROGRESS
+lifecycle: DECISION-RECORD
+issue_first: true
+project: zeo-site
+seat: zeroemployee
+requested_by: "direct Operator20Nov; Architect ans_e452ded569a9cd2f confirms directive coverage"
+done_when: "Root Makefile meets Architect help/help-all/doctor/verify/hooks form, source PR and exact-head Linux evidence receive normal two-vendor readers, signature and merger"
+restaufwand: 1
+restaufwand_unit: "existing exact-head Linux qualification and normal receiving checkpoint"
+sow_repo: rodriveracom/org-zeroemployeeorg
+sow_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/org-zeroemployeeorg/worktrees/zeroemployee/sow-chain-wip-20261117
+work_repo: rodriveracom/zeo-site
+work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeo-site/worktrees/zeroemployee-makefile-20261120
+branch: zeroemployee/makefile-guide-doctor-hooks-20261120
+last_host: Mac-mini.local
+last_head_sow_repo: a3b1becec968b6eedfbf47921f187e2cd81125d0
+last_head_work_repo: 0888fbbe3012b62c7cb0f18b32b8b70bbe4f0019
+ledger:
+  - claim: "Makefile discovery, read-only prerequisite diagnostics and main-push guard implemented"
+    state: PROGRESS
+    commit: "rodriveracom/zeo-site@0888fbbe3012b62c7cb0f18b32b8b70bbe4f0019"
+    check: "Local help/doctor/no-write/redaction and Git hook fixtures in LOCAL-ENTRYPOINT-CHECKS.json; shell/JS syntax and whitespace clean; exact-head Linux gate and paired source receiving pending"
+target_date: "2026-11-21T18:00:00Z"
+your_next: "Receive exact-head Linux gate and normal paired source dispositions for the one Makefile PR; record actual outcomes without replacing missing evidence; filtered carry only"
+---
+
+# SOW190 — useful Makefile and lightweight main-push guard
+
+Authority is `DIRECTION-operator-makefile-help-doctor-every-repo-2026-11-20`
+and its00:40 hook addendum, plus the direct Operator request in this session.
+Architect FINAL `ans_e452ded569a9cd2f` confirms the directive itself is the
+applicable standalone `sow:` line for source commits and PR and asks this next
+SOW to cite it. No SOW number for source coverage is invented.
+
+Source base is current canonical main `cfbf6c3b81e80c541d5db517532e6fd2b08aafe7`,
+the actual PR14 merge. Both source commits were pushed to the owning
+matorclawson fork branch. Earlier theory source58809 and its own PR15 remain
+unchanged. This work does not merge, sign, deploy or publish either branch.
+
+The root Makefile now supplies curated help with five starting commands,
+complete help-all and every-target descriptions, read-only doctor, hooks
+installation, explicit setup/preparation and the complete existing Linux verify
+gate. The previous rich/rollback recipes are named site-verify so the Linux
+runner can invoke them without recursive verify. The committed admitted wrapper
+calls make prepare then make verify; the underlying preparation, qualification
+steps and original core/parity/mutant acceptance are unchanged. Test/lint/types
+aliases use the complete gate; no weaker substitute is introduced. README and
+docs/MAKEFILE.md explain every path name and separately scoped owner action.
+
+Doctor checks exact pinned Node/npm bytes and versions, host/profile, frozen
+graphs, installed hook, owned/canonical workspace, acquired/prepared inputs,
+media and Linux archives. It emits names only, clears Node injection/compile
+cache variables, performs no installation/network/application gate and returns
+FIX instructions on missing prerequisites. Default Node26 on this Mac is
+correctly refused, not upgraded or called qualified. The main guard checks all
+destination refs, including deletion and multiple refs, regardless of any venue variable.
+Architect ans_36b0aba1f4218598 requires main-ref refusal only: no verification
+or other heavy work runs in the hook on any host. Explicit format-check and
+complete make verify remain separate requirements. The installer preserves unfamiliar hook configuration. Local
+hooks configuration remains clone-local and shared with worktrees, not a server
+protection claim. run/release/clean explicitly refuse unscoped services, host
+writes and evidence deletion. The frontend gains no content generation/sourcing.
+
+## Actual local diagnostic evidence
+
+`/Volumes/ZeoWorkCS/zeroemployee/makefile-20261120/LOCAL-ENTRYPOINT-CHECKS.json`
+records eight diagnostic/guard cases: main update/delete/multi-ref refusal,
+branch destination acceptance, expected missing-prerequisite doctor refusal,
+help without Node, missing-Node diagnosis and help-all. An isolated Git fixture
+also verifies hooks installation twice and refusal without replacement of an
+unfamiliar hooksPath. Doctor preserved byte snapshots of all source and staged
+HOME/XDG/temp/compile-cache files plus clone config; supplied environment marker
+and inherited Node injection marker did not print or execute. Syntax and
+whitespace checks pass. These are utility/Git diagnostics, never an application
+test/build/gate on the Mac mini or a runtime qualification pass.
+
+The initial4a348b62 packet, now historical pending actual custodian state, is
+`/Volumes/ZeoWorkCS/zeroemployee/makefile-20261120/MAKEFILE-LINUX-GATE-PACKET.json`,
+SHA256 `e5e6caedddfc5a3de2bc4c175c9b284b2aebdd825be33e733cdde6e9c7d82bea`.
+Full self-contained source bundle `site-makefile-full.bundle` has SHA256
+`bd269a774a79560bbb076c79805353a3621e19a1fa1f8c5e44156e4d052ebc4c`.
+Wrapper SHA256 is `9f40e02f02e39014c95834d33484b50b10e8c324177cfd750d02485a39ae580d`.
+Existing launcher, Node24.19.0/npm11.17.0 and37 approved custody payloads are
+unchanged. Requested finite bound7200seconds is the existing admitted allowance,
+not a new resource reservation or measured consumption. Gate has NOT RUN yet.
+Linux still has no OS sandbox/network deny; npm offline/JS observation do not
+prove kernel isolation. Actual command/UTC/log hash/exit, pre/post disk and
+per-job PID/session cleanup, original receipts/output bytes are requested.
+No missing process census, resource peak or artifact custody is fabricated.
+
+Records are authored only on own successor branch
+zeroemployee/makefile-records-20261120. Prior43ca19fb and theory leaves remain
+immutable. Canonical filtered carry is requested for this one SOW path only,
+subject to actual header/schema/D2/readers rules; no author org PR, moving-tip
+selection, signing or gold push. Prior Ledger schema-ahead refusal is not
+silently bypassed or relabeled integrated. Doorbells catalog is ducktyper-ops
+owned; the actual target list is offered through Messenger for its one repo row.
+
+
+## Final hook clarification and selected successor, 20 November
+
+Architect `ans_36b0aba1f4218598` explicitly requires a main-ref-only hook on
+EVERY host, no verify or other heavy work. Successor source
+`f6d8373f06d966ca9db53092f08be2361168ba84` removes the inherited remote venue
+branch and Linux make verify call from pre-push; updates AGENTS/README/command
+docs to match; keeps all standalone make verify qualification steps unchanged.
+This is9files against current maincfbf6c3. One existing draft source PR is
+https://github.com/rodriveracom/zeo-site/pull/16 . The same Architect wording says
+PR on your fork; owner has requested whether this means the established fork
+HEAD into canonical PR16 or a different base repository, before any relocation.
+No duplicate PR or main push is performed.
+
+Final local diagnostic record
+`/Volumes/ZeoWorkCS/zeroemployee/makefile-20261120/LOCAL-FINAL-DIAGNOSTICS-f6d8373f.json`,
+SHA256 `a8d9934eca06deddda2b49b7bc8316ad42bb4fd5756bec3bfc6d0c6dface1294`,
+checks main update/deletion/multi-ref refusal plus branch/empty-push acceptance.
+Trapping fake make/node/npm/uname entrypoints prove none is invoked by the hook.
+Doctor again preserves all source/staged environment bytes and clone config and
+prints neither environment marker nor Node injection marker. Its missing local
+tool/input FIX exit is expected, never an application PASS. Earlier help,
+25-target documentation,6make-parser dry-runs and installer fixtures remain
+unchanged-code utility evidence, not Linux execution. No local application gate.
+
+Final selected packet
+`/Volumes/ZeoWorkCS/zeroemployee/makefile-20261120/MAKEFILE-LINUX-GATE-PACKET-f6d8373f.json`
+has SHA256 `a97a06da5c4d547e8f27697bbfc3a567a8155c18080e0c18379c4b7f5bc7fdae`.
+Sibling final self-contained `site-makefile-f6d8373f-full.bundle` SHA256 is
+`f006b5d09ad760d291a457298ee8b0b543c1e135f597708429b7019d1575d8ef`.
+Wrapper/input/profile/tool identities and7200sbound are unchanged from the first
+packet. Source pushed, branch clean. Custodian has same-case replacement request
+`msg-zeroemployee-zeroemployee-makefile-f6d8373f-replacement-20261120`: confirm
+actual oldcandidate state; only if4a348 never started replace it in the same queue
+with finalf6d. If oldjob started, hold newcandidate and return actual state before
+any second run. No oldjob withdrawal, PASS or retry is invented.
+
+The Architect's lane is now explicit: ONE Linux gate through zeoconnect, then
+Architect assigns Claude/Codex reader pair after green, then signature/merger.
+The earlier unsolicited reader request was put on HOLD in the same case under
+`msg-zeroemployee-zeroemployee-makefile-pr16-read-hold-until-gate-20261120`;
+no source opinion or gate transfers across heads. Actual final gate is pending.
+
+Ledger primary `ans_a10ee60f60b53832` holds initial SOW190rev1 at86b345a1,
+NOT_CARRIED, noD2runon190: currentgoldheader17 versus declaredschema18. Its older
+188/189 D2 run actually refused schema-ahead, so leave-header-out alone did not
+solve it. Owner requested the existing decision from Architect without lowering
+schema, rewriting header, bypassing D2 or opening authororgPR. This rev2 requires
+its own exact immutable carry pointer; no moving-tip substitution or inherited
+header/history is authorized. Doorbells owner `ans_94ea16e69db9c4be` has the
+entrypoints as a CANDIDATE only, not integrated/green; final source pin will
+follow once PR location and actual gate are settled.
+
+
+## Review correction, resumed after the Operator status report — 20 November
+
+The Operator's read-only status request was fulfilled first: file
+/Volumes/ZeoWorkCS/zeo-evidence/zeroemployee/status/STATUS-zeroemployee-2026-11-20.md
+was sent successfully as msg-zeroemployee-status-zeroemployee-20261120. No source,
+push or gate occurred for that report. Its facts remain a dated snapshot.
+Only after delivery did the existing Makefile work resume.
+
+Architect primary ans_78ffbf433262f193 confirms the existing fork-head/canonical-
+base PR16 is correct; no relocation or duplicate PR is needed. Primary
+ans_a6b708ed22cd31b9 rules canonical schema17 and explicitly orders new revisions
+of190 and refused188/189 at17. This revision applies that actual ruling without
+changing doctrine/header/D2 or silently relabeling an earlier refused carry.
+
+The f6d8373f gate actually passed once on production03 at04:41:26Z, exit0 in103s;
+old4a348 never started. Custodian primary msg-zeoconnect-zc-ze1-receipt-20261120
+binds head/tree/wrapper/Node24.19/npm11.17 and37custodyinputs. Owner independently
+rehashed the retained825linehostlog SHA256
+10e27863e8d104ff0694c2d0f5ee9081fb1c0dfb3b7b8f4d25547c13df85229e.
+This is historical exact-f6d site qualification, not a pass for changed source.
+No OSsandbox/networkdeny, resourcepeak or broader operational acceptance is
+inferred. The custodian's complete128770member copy and process/disk observations
+remain attributed unless independently inspected; no universal cleanup proof.
+
+Architect msg-architect-architect-zeosite-pr16-changes-m1-20261120 and Claude
+record /Volumes/ZeoWorkCS/zeocouncil/reviews/MAKEFILE-ZEOSITE-PR16-f6d8373f-ZEOCOUNCIL-READ.md
+require stable default-hook installation preserving other hooks, exact doctor
+comparison, committed-source whitespace checks and PR readiness. Corrected source
+0888fbbe3012b62c7cb0f18b32b8b70bbe4f0019 is pushed on the SAME fork branch; PR16
+is now ready,11files against maincfbf6c3. No source selfapproval/sign/merge.
+
+The installer exclusively creates an exact mode0755 copy at Git's default
+pre-push path without setting hooksPath; any configured hooksPath, different
+existing hook or symlink refuses; exact-copy repeat is idempotent. Other hooks
+stay enabled and branch checkout cannot substitute installed guard bytes.
+Doctor compares exact bytes/mode. Whitespace checks empty-tree-to-HEAD plus
+staged/worktree changes; original committed source passes without changing any
+approved content. Same complete Linux gate retains every original step, adding
+seven Linux-only utility/Git regression cases. No tool/lock/core/content/CSP/
+profile change. Local operational fixtures prove config refusal/preservation,
+other-hook preservation, exact-copy/idempotence, doctor mismatch detection and
+committed bad whitespace refusal on a clean Git fixture. Syntax and whitespace
+pass. The Node test suite and application gates were NOT run on the Mac mini.
+
+This clone's known old .githooks config was explicitly reconciled: exclusive
+stable default copy of already-reviewed guard bytes existed BEFORE removing only
+that config key, no protection gap and no other hooks changed. Receipt
+/Volumes/ZeoWorkCS/zeroemployee/makefile-20261120/review-correction/LOCAL-HOOK-MIGRATION.json
+records hashes/mode and exact doctor-guard PASS; remaining local Node26/private
+input FIXs are not a qualification PASS. Installer itself never migrates config.
+
+New exact packet
+/Volumes/ZeoWorkCS/zeroemployee/makefile-20261120/MAKEFILE-LINUX-GATE-PACKET-0888fbbe.json
+SHA256 fb0ff6c9cc45f6ae98a9b6b1b16a971768daa6de018145742cb54fcc7c4a4bf8;
+full self-contained site-makefile-0888fbbe-full.bundle SHA256
+ ec544fe4f87d9326344a93cb2e4b842c2fbf2b48593384af68b2172aaaaab153.
+Wrapper9f40e02f and all installed tool/custody/runtime pins are unchanged.
+Request msg-zeroemployee-zeroemployee-makefile-0888fbbe-review-fix-gate-20261120
+asks ONE new exact-head run explicitly authorized by the review finding, no
+automatic retry. Actual corrected-head result remains pending. Both assigned
+readers must reread the corrected head after that gate, then signature/merger.
+The source correction promised by20Nov18Z was actually pushed around12:20Z;
+this is not a promise of the remote slot, review or merge time.
+
+Release inventory is a separate existing directive due22Nov18Z, not delivered
+by this Makefile correction. CHANGELOG/release-candidate gaps were honestly
+reported in the status; no release is cut ahead of the Architect's rollup/order.
+Selected immutable carry pointer for this revision will be supplied after its
+own branch push; earlier190rev1/2 and188/189pins remain unmodified history.
