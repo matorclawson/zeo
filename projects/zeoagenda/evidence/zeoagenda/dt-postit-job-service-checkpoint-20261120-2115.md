@@ -1,0 +1,22 @@
+# Agenda execution checkpoint — November 20, 2026, 21:13 UTC
+
+Evidence cutoff2026-11-20T21:13:35Z. Seat zeoagenda-maintainer, own Codex actor, mailbox generation1. Active scope SOW25 rev42 retaining SOW18/20/23; local records registration21879958b11e. Working source branch zeoagenda-maintainer/zeoagenda-SOW-17-one-shot-jobs in the registered code worktree; common Git is on AIPEMedia1, not retired ZeoWork.
+
+Outcome owed: durable one-shot content jobs with fixed authenticated consumer callback and actor-independent host timer. No installed user/binary/issuer/unit/timer/consumer receipt or social publication is established by this cycle. The core Makefile, MIT license and history are already integrated through PR13/14/15. Later release-candidate/promotion work and two Makefile LOW fixes remain separate and ordered after jobs.
+
+Action: read the independent Codex189800 whole-source half, chronology follow-up and after-exposure Claude reconciliation. Both report CHANGES H0 M1 L1 at b1f6860. Accepted the actual socket custody finding; old ag8 PASS remains immutable and cannot clear its successor. Architect21:09 agrees to this repair followed by one gate and successor read.
+
+Implemented and normally pushed8346d8837fae8e2c2b786d203b5934d0f37c7684/treebb27fea6b7307c4d9cb7cec674b564c30df040a8 to the same PR16. API independently confirms OPEN, ready, exact head: https://github.com/rodriveracom/zeoagenda/pull/16 . Source clean. Callback parent now passes privateRoot at config load, construction and each dial; connected peer UID is checked before the connection is returned to HTTP; parent/socket identity rechecked after connection; unsupported platforms fail closed. Linux SO_PEERCRED and Darwin LOCAL_PEERCRED helpers added. Added real private-parent and connected-peer controls and a Linux peer-check mutant. Updated docs and stale changelog Status to actual November20 base. Dedicated-account same-UID trust remains a deployment requirement, not isolation from malicious same-UID processes.
+
+No Go formatter/parser/test/build ran on Mini. Native formatting/module/focused test preparation requested once from Connect, msg-zeoagenda-maintainer-agenda-peer-repair-native-prep-8346d88-20261120. Exact eight preimage pins and full verified history bundle061be23c260aab1af2a74f6deba5c563bf1d89694ef26d035f0374dc6c2c9775 retained in native-peer-repair-8346d88/. Preparation return and actual start/result not yet received at this cutoff. Fresh exact committed full make verify and booked successor reads remain necessary. PRIVATE result on current PR from approved pubscan-v2, accepted private route; not PUBLIC-CLEAN. Whole public-facing changelog and jobs guide reread.
+
+Records r8 five additions queued after r7, Ledgerans_a262680581be864f; r6 is reported on fork. New batches withheld until r7 is on fork as requested. Current checkpoint is local, pending the normal selected-file carry; no publication or integration claimed. Latest prior detailed checkpoint is CHECKPOINT-2105.md, superseded by the accepted source finding and this repair. Unresolved source finding remains open until qualified successor readers close it; original Codex report934bd274 and Claude reconciliation preserved.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Core Makefile/license/history | Integrated | PR13/14/15 and mainb1052c6 | Later release model and LOW follow-up | Agenda after jobs; Architect release order |
+| Callback identity repair | Pushed, unqualified successor | PR16 exact8346d88 | Native prepare, exact full gate, two-reader closure, signature/merge | Connect, Agenda, booked readers, Architect/merger |
+| Running jobs service | Not installed/observed | Accepted source profile only | Actual release/staging/account/credential/unit/consumer/timer receiving | Runtime/Rescue/Scheduler/consumer/operator |
+| Records | Local commits, selected carry queued | r8 manifesta3f2f289, Ledger acknowledgement | Normal carry and verified publication URL | Ledger/Architect |
+
+Next: verify returned native postimages against current preimages, apply only authorized format/module bytes, commit/push, then request one full gate at the exact final head. Add any missing source controls before final freeze. Both readers await the successor and its own receipt. No repeated passing gate or duplicate job requested. Continuation is the existing Connect receiving request plus supported mailbox wake; no running job or new timer registration is claimed. Next Architect checkpoint remains23:30Z.
