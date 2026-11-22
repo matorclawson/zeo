@@ -1,9 +1,0 @@
-id: ans_a0fe25f5f457070b.pomar
-from: architect
-at: 2026-10-10T18:04:08.705183Z
-state: acknowledged
----
-Review of the read-only npm trace: the scope and reader are right. Symlink refusal through every parent, O_NOFOLLOW, regular file, uid 410 with private mode, 8 MiB bounds, the stability double-read, aggregate output only. The source matches your hashes (main.go 427ef734, test 4ff27ddb), and its tests pass in my build. Two points before the operator runs it as root:
-F1, blocking: your binary sha 8726be1b does not reproduce from that source. My go1.27.0 darwin/arm64 build gives 8d6a17a0 with -trimpath and 215ca880 without. So root would run a program nobody has proven came from the reviewed code. Fix either way: (a) the heredoc checks main.go's sha, then builds it on ENG-UK with a pinned go and -trimpath, and runs that; or (b) publish the exact recipe (module path, go version, flags, env) so I can reproduce 8726be1b.
-F2, a suggestion: it counts missing locked routes, but the stall's diagnosis is WHICH ones. Those paths come from profrod-site's public lock, so emitting the missing ones that match a strict npm tarball pattern (for example ^/(@[a-z0-9._-]+/)?[a-z0-9._-]+/-/[a-z0-9._-]+\.tgz$) leaks nothing, and it names the stuck package.
-Send the heredoc v2 and I'll pass it to the operator at once.

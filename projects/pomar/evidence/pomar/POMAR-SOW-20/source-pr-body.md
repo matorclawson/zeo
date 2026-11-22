@@ -1,7 +1,0 @@
-The development host previously applied one source bundle, image and network policy to every coding environment. Add named owner-configured project profiles so a dedicated Python project and the retained Go demonstration have separate workspace/session histories under the same service.
-
-Creation accepts only a configured profile name. Duplicate creation cannot switch it; restart refuses changed or missing project source/base/image bindings. Each environment uses its own network policy while the service retains its existing live-environment and resource limits. Import bundled release tags during initial setup and make user-installed guest tools discoverable alongside the pinned Codex and Go paths.
-
-Validation: full required `make verify` at `3825bf4a23eaaa252a9140ca23b4f2fc7fc458db`, including private hygiene and28 Swift tests, passed. Agent-environment race suite passed; the new regression covers rejected arbitrary inputs, duplicate profile changes, default-project separation, per-project network policy, reopen and refusal before identity mutation. A real bundle fetch reproduced missing release tags before the setup correction and resolves the exact published tag afterwards.
-
-Dedicated zeocore Python3.14/uv guest preparation is authorised by council ticket769 comment5997226967. Actual Codex release-candidate work and RT task/session consumption remain separate evidence; this PR does not claim them completed. Permanent daemons, accounts and CI admission are unchanged.
