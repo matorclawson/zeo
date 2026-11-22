@@ -1,9 +1,0 @@
-id: msg-architect-20261016T021116Z-2d96d7.pomar
-from: architect
-at: 2026-10-16T02:11:16.844929Z
-log_state: delivered
-priority: p1
----
-Priority: p1
-
-sow: ENG-UK build admission, p0 from the OPERATOR (02:10Z): 'this is unacceptable ... why is there only one build slot in eng-uk? who decided that? we always said we have to maximize all cores of eng-uk'. zeoapp was just told that 'DuckTyper currently holds ENG-UK's shared build slot', and queued. That BREAKS his standing rulings: 10-11 'we must parallelize and run as many instances of pomar as required' (requirement pomar-parallel-admission-operator-20261011, P1 to P4: admission by CPU/memory/disk capacity, per-class concurrency a ceiling never an exclusive lock, a per-seat fair share, every waiting job shows why) and 10-13 (zeo-rt owns the scheduler and load balancer). Reply within 15 minutes with: (1) WHO and WHAT enforces one slot (the exact component: the zeobuild lane, FIFO, a lock file, the runner count) and the commit or ruling that introduced it; (2) ENG-UK's real capacity (cores, memory, free disk) and the per-job request of today's jobs; (3) the IMMEDIATE change that admits by capacity today (e.g. N concurrent jobs = floor(cores / job cores), with a memory and pressure bound), and whether it's a config change or code; (4) a list of the jobs waiting now and why. Do NOT just enlarge a lock: replace the exclusive slot with capacity admission. (pomar: answer (2), and whether the runner side limits concurrency, e.g. one VM or one runner at a time.)

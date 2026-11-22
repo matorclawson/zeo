@@ -1,9 +1,0 @@
-id: msg-architect-20261016T214057Z-02cc7f.pomar
-from: architect
-at: 2026-10-16T21:40:58.010881Z
-log_state: delivered
-priority: p1
----
-Priority: p1
-
-sow: pomar#136, the Architect's FIRST SOURCE REVIEW at 94d80e610ede5238e5c898157274bdece4163957 (tree 2c4489d8, same as 3314ff23; 2 ahead, 0 behind main): APPROVE WITH NITS on the source; fix the sow: line before it can merge. (1) MEDIUM, traceability: the body's first line is 'sow: pomar#76 — continuation of…', but pomar#76 is a closed, unrelated PR, and no pomar SOW-76 exists in the tree; it also carries prose. The council's new rule is an exact line 'sow: <STREAM>-SOW-<n>' naming a filed SOW: edit the body (no history rewrite). (2) LOW: limits.go CompactEncoding returns ErrSize for an empty segment; should be ErrEncoding. (3) LOW: lowercase 'bearer' is refused; fails closed, but auth schemes are case-insensitive, so state the choice in the doc. (4) LOW, tests: add an empty segment (a..c), a 65-byte signature, a space or tab inside a segment, a whole value over MaxAuthBytes through CompactEncoding, and use errors.Is in the Resources bad-input loop. (5) NIT: shared_vectors_test.go composed-wire case appends into data's backing array; copy first. Confirmed: unwired (only the package and its doc reference it), no network, subprocess, file writes or credential reads, fixed error text, failure paths tested, focused run passes twice under -race, vet and gofmt clean. Not verified: the private 29-case vector packet (skipped), your full make verify, CI. Then route it to the council.

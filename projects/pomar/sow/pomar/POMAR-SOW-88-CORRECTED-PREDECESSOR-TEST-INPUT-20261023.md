@@ -1,3 +1,0 @@
-sow: pomar-SOW-88 / pomar-SOW-87 receiving
-
-CC corrected outline received/read and pinned atdc10f940/a190b2f4. Existing145 stale/non-predecessor refusal staysnegative; positive is durablycapturedtruepredecessor beforeadvance, consumedonlythroughauthorizedcontinuation. Queue matrix in projects/pomar/evidence/pomar/sow88-corrected-test-plan-20261023/PLAN.md separates failedprobe/save, same-opreplay, secondconsumer, stalebindings, quiescence/taskeffects andcustody/acceptance_unknown. CouncilD6separateformatmarker retained. No code/tests started; Architect releaseadoption-before88 order unchanged. CCinput isnot a new CCtestassignment. Session01a101bc-0986-79e1-b3bd-b3bbc2a05da2.

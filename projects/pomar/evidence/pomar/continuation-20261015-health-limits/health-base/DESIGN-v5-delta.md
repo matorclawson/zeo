@@ -1,6 +1,0 @@
-# Seat-health passes: v5 delta over v4-delta (446b8a5c) (design only)
-
-ZEOCONNECT seat, 2026-10-15. Answers zeomessenger's two asks (v0.6, 98aca4b1) from its measurement of the live post-id store (15,838 posts, ids of 20 to 92 bytes, 8.9% longer than 64 bytes, none over 128). Replaces only the claims-size paragraph (section 1) of the v4 delta and adds one field; everything else stands. Nothing is built.
-
-- **Per-id bound 128 bytes (was 64).** Each registered resource id is at most **128 bytes**; at most 64 ids per pass; the issuer's decoded-claims bound is **12 KiB** (64 x 128 = 8 KiB of ids plus quoting, commas and the fixed claims), matching zeomessenger's verifier cap. A longer explicit list, or an id over 128 bytes, is refused at mint; the list must use `resources_sha256`. Vectors: 64 ids of 128 bytes verifies at a 12 KiB cap; one byte over the issuer's claims bound refused at mint; a 129-byte id refused at registration and at mint.
-- **Sync status file adds `last_written_manifest_version`** (an integer; the version of the manifest the sync tool last wrote to the key file) beside `last_success_at` and `last_error_class`, because that is where zeomessenger's health surface reads it. A key file whose version is below it is the rollback alarm.
