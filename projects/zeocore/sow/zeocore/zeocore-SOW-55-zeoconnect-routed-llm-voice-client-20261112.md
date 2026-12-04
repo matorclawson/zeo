@@ -10,20 +10,23 @@ project: zeocore
 restaufwand: 4
 restaufwand_unit: slices
 requested_by: "operator directive 2026-11-12 20:58Z and 21:10Z via Architect msg-architect-architect-zeocore-router-client-sow-20261112"
-rev: 1
+rev: 2
 schema_rev: 17
 sow: zeocore
 sow_repo: zeroemployeeorg/org
-status: DESIGN
-updated: "2026-11-12"
+status: SUPERSEDED
+updated: "2026-12-04"
 work_repo: zeroemployeeorg/zeocore
 work_worktree: ""
-your_next: "Agree the client contract with zeoconnect (Broker side) and zeointegrations (provider definitions) by 2026-11-14, then open S1 on 2026-11-17"
+your_next: "Nothing: superseded; no slice of this design will be built in zeocore"
 ---
 
 # zeocore-SOW-55 — ZEOconnect-routed LLM and voice client
 
 sow: zeocore-SOW-55
+
+## Superseded (rev 2, 4 December 2026)
+This design is superseded by the OpenPassword router (stale-PR triage of 4 December, zeoarchitect-maintainer). ZEOconnect is down and sunset, and on 25 November the operator ruled that zeocore drops its hosted module and carries no OpenPassword or ZEOconnect code: apps call OpenPassword through its SDK or CLI. No slice below was shipped under this SOW and none will be built in zeocore. The text below is kept as filed on 12 November. The source-material registrations at the end are not reclassified by this note.
 
 ## Order
 Every internal seat, app, benchmark and test calls LLM and voice providers through ZEOconnect with its own scoped app token. Provider keys live only in ZEOconnect. Core is the client only: no env fallback and no provider key in any client.
