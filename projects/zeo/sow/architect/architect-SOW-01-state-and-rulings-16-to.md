@@ -2,7 +2,7 @@
 sow: architect
 n: 1
 rev: g
-schema_rev: 18
+schema_rev: 17
 project: zeo
 status: HELD
 lifecycle: DECISION-RECORD

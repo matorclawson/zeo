@@ -2,7 +2,7 @@
 sow: zeo-maintainer
 n: 1
 rev: a
-schema_rev: 18
+schema_rev: 17
 project: zeo
 status: HANDOVER
 lifecycle: HANDOVER
