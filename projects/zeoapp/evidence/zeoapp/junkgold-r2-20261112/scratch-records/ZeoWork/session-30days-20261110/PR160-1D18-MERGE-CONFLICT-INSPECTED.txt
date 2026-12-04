@@ -1,0 +1,316 @@
+merged
+  result 100644 bf263ca8b4ba24990061b71a7a325228a4c01998 app/ConversationWeb/application.py
+  our    100644 c392d0cc04b2a7abdc9ca690bf724f8473b65af2 app/ConversationWeb/application.py
+@@ -6,6 +6,7 @@
+ from urllib.parse import urlsplit, parse_qs
+ 
+ from contract import Intent, Problem, REVISION, MAX_CURSOR_BYTES, identifier, exact_keys, page, receipt, valid_cursor
++from sessions import APP_SESSION_SECONDS
+ 
+ SESSION_COOKIE = "__Host-zeo_session"
+ LOGIN_COOKIE = "__Host-zeo_login"
+@@ -73,6 +74,8 @@
+                             headers + [("Content-Type", "application/json; charset=utf-8")] + list(extra))
+         def authorized(action, csrf=None):
+             grant, token = self.sessions.require(sid, action, csrf)
++            if grant.identity_only:
++                headers.append(self._cookie(SESSION_COOKIE, sid, APP_SESSION_SECONDS))
+             # This is a stale-tab guard, never an authority source. The actual
+             # identity is the private Connect-derived session, checked again by
+             # Messenger. Shared cookies must not send Alice's outbox as Bob.
+@@ -96,7 +99,8 @@
+                     if error.code != "auth_required":
+                         raise
+                     return Response(303, b"", headers + [("Location", "/auth/start")])
+-                return Response(303, b"", headers + [("Location", self.review_landing(sid, grant.principal))])
++                return Response(303, b"", headers + [("Location", self.review_landing(sid, grant.principal)),
++                                self._cookie(SESSION_COOKIE, sid, APP_SESSION_SECONDS)])
+             if self.review_only and path in ("/app.js", "/style.css", "/outbox.mjs"):
+                 raise Problem("not_found", 404)
+             if request.method == "GET" and path in ("/", "/app.js", "/style.css", "/outbox.mjs", "/review-intents.mjs"):
+@@ -119,13 +123,14 @@
+                 browser_state = cookies[LOGIN_COOKIE].value if LOGIN_COOKIE in cookies else None
+                 sid = self.sessions.complete(query.get("state", [None])[0], browser_state,
+                                              query.get("code", [None])[0])
+-                return result(303, {}, [("Location", self.sessions.return_path(sid)), self._cookie(SESSION_COOKIE, sid), self._cookie(LOGIN_COOKIE, "", 0)])
++                return result(303, {}, [("Location", self.sessions.return_path(sid)), self._cookie(SESSION_COOKIE, sid, APP_SESSION_SECONDS), self._cookie(LOGIN_COOKIE, "", 0)])
+             if request.method == "GET" and path == "/api/session":
+                 grant, csrf = self.sessions.require(sid)
+                 return result(200, {"contract": REVISION, "principal": vars(grant.principal),
+                                     "principal_key": grant.principal.partition(),
+                                     "classes": grant.classes, "expires_at": grant.session_expires_at,
+-                                    "csrf": csrf, "draft_policy": "device-local", "sync": "snapshot-reload"})
++                                    "csrf": csrf, "draft_policy": "device-local", "sync": "snapshot-reload"},
++                              [self._cookie(SESSION_COOKIE, sid, APP_SESSION_SECONDS)] if grant.identity_only else [])
+             if request.method not in ("GET", "POST"):
+                 raise Problem("method_refused", 405)
+             csrf = None
+merged
+  result 100644 bf4dd824560116b80f7742395f36040b5a230126 app/ConversationWeb/organisation_service.py
+  our    100644 60880d72fdb7a9d18051aa29e9f0f42a6f269859 app/ConversationWeb/organisation_service.py
+@@ -18,7 +18,7 @@
+ from contract import Problem, identifier
+ from organisation import OwnershipReader, unique
+ from services import ConnectAdapter, HTTPS, CONNECT_CONTEXT_REVISION
+-from sessions import PrivateStore, Sessions
++from sessions import PrivateStore, Sessions, APP_SESSION_SECONDS
+ 
+ 
+ def https_origin(value):
+@@ -71,9 +71,9 @@
+         headers = [('Cache-Control', 'no-store'), ('X-Content-Type-Options', 'nosniff'),
+                    ('Referrer-Policy', 'no-referrer'), ('X-Frame-Options', 'DENY'),
+                    ('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")]
+-        def reply(status, value):
++        def reply(status, value, extra=()):
+             return Response(status, json.dumps(value, ensure_ascii=True).encode(),
+-                            headers + [('Content-Type', 'application/json; charset=utf-8')])
++                            headers + [('Content-Type', 'application/json; charset=utf-8')] + list(extra))
+         try:
+             if len(request.target) > 4096:
+                 raise Problem('invalid_request', 400)
+@@ -101,13 +101,14 @@
+                 # The browser needs only expiry and its logout CSRF value,
+                 # never delegation/refresh material or an authority-bearing ID.
+                 return reply(200, {'authenticated': True, 'expires_at': grant.session_expires_at,
+-                                   'csrf': csrf})
++                                   'csrf': csrf}, [self.auth._cookie(SESSION_COOKIE, sid, APP_SESSION_SECONDS)])
+             value = {**self.read_snapshot(request.target), 'access': 'connect-identity-read-only'}
+             # Reject sign-out, expiry or a principal change during source I/O.
+             current, _ = self._identity(sid)
+             if current.principal != grant.principal:
+                 raise Problem('organisation_forbidden', 403)
+-            return reply(200 if value['state'] == 'available' else 503, value)
++            return reply(200 if value['state'] == 'available' else 503, value,
++                         [self.auth._cookie(SESSION_COOKIE, sid, APP_SESSION_SECONDS)])
+         except (Problem, CookieError) as error:
+             return reply(error.status if isinstance(error, Problem) else 400,
+                          {'error': error.code if isinstance(error, Problem) else 'invalid_request'})
+merged
+  result 100644 a7ef2fd77a79a35ed15420f102e91a8ff8cee204 app/ConversationWeb/sessions.py
+  our    100644 5cf0ec45c432e6eeb03c2caeb18b6c0cf0d62397 app/ConversationWeb/sessions.py
+@@ -4,7 +4,7 @@
+ existing dedicated identity and private directory; fixture tests inject a store.
+ """
+ from contextlib import contextmanager
+-from dataclasses import asdict
++from dataclasses import asdict, replace
+ import base64
+ import fcntl
+ import hashlib
+@@ -21,6 +21,8 @@
+ 
+ from contract import Grant, Principal, Problem
+ 
++APP_SESSION_SECONDS = 30 * 24 * 60 * 60
++
+ 
+ def unpack(value):
+     value = dict(value)
+@@ -240,12 +242,14 @@
+                     index.get(sid) != deadline or self.clock() >= deadline or
+                     grant.session_expires_at <= self.clock()):
+                 raise _callback_refusal("reservation_or_grant_expired")
+-            index[sid] = grant.session_expires_at
++            app_expires = self.clock() + APP_SESSION_SECONDS if grant.identity_only else grant.session_expires_at
++            index[sid] = app_expires
+             self.store.write("session-index", index)
+             # Index first: a crash may retain an unusable reservation until
+             # cleanup, but must never publish a ready row with stale expiry.
+             self.store.write("session:" + sid, {"grant": asdict(grant), "csrf": csrf, "state": "ready",
+-                                                "return_path": safe_return_path(attempt.get("return_path", "/"))})
++                                                "return_path": safe_return_path(attempt.get("return_path", "/")),
++                                                "app_expires_at": app_expires})
+         return sid
+ 
+     def return_path(self, sid):
+@@ -277,20 +281,35 @@
+             if row["state"] != "ready":
+                 raise Problem("auth_required", 401)
+             grant = unpack(row["grant"])
++            if grant.identity_only:
++                # The verified identity establishes a local App session. Its
++                # lifetime is independent of Connect's short-lived wire token.
++                # Existing ready rows acquire the new local lifetime on use;
++                # deleted/revoked/uncertain rows are never resurrected.
++                if grant.classes or grant.refresh_credential:
++                    raise Problem("auth_required", 401)
++                expiry = row.get("app_expires_at", self.clock() + APP_SESSION_SECONDS)
++                if self.clock() >= expiry:
++                    self.store.delete(key)
++                    index = self.store.read("session-index") or {}
++                    index.pop(sid, None)
++                    self.store.write("session-index", index)
++                    raise Problem("auth_required", 401)
++                if action:
++                    raise Problem("access_refused", 403)
++                expiry = max(expiry, self.clock() + APP_SESSION_SECONDS)
++                index = self.store.read("session-index") or {}
++                index[sid] = expiry
++                self.store.write("session-index", index)
++                row["app_expires_at"] = expiry
++                self.store.write(key, row)
++                return replace(grant, session_expires_at=expiry), row["csrf"]
+             if self.clock() >= grant.session_expires_at:
+                 row["state"] = "reauth_required"
+                 self.store.write(key, row)
+                 raise Problem("auth_required", 401)
+             if action and action not in grant.classes:
+                 raise Problem("access_refused", 403)
+-            if grant.identity_only:
+-                # No refresh family exists. The local lifetime is token-bound;
+-                # when it passes the normal expiry path requires GET /delegate.
+-                if self.clock() >= grant.token_expires_at:
+-                    row["state"] = "reauth_required"
+-                    self.store.write(key, row)
+-                    raise Problem("auth_required", 401)
+-                return grant, row["csrf"]
+             if self.clock() + 30 >= grant.token_expires_at:
+                 # Persist BEFORE consuming a rotating credential. Another tab,
+                 # process or restart observes this state after a crash/loss.
+@@ -354,8 +373,10 @@
+         if not row or row.get("state") != "ready":
+             raise Problem("auth_required", 401)
+         grant = unpack(row["grant"])
+-        if (grant.principal != principal or
+-                self.clock() >= min(grant.session_expires_at, grant.token_expires_at)):
++        expiry = (row.get("app_expires_at", 0) if grant.identity_only else
++                  min(grant.session_expires_at, grant.token_expires_at))
++        if (grant.principal != principal or self.clock() >= expiry or
++                (grant.identity_only and (grant.classes or grant.refresh_credential))):
+             raise Problem("auth_required", 401)
+         if csrf is not None and not secrets.compare_digest(csrf, row["csrf"]):
+             raise Problem("csrf_refused", 403)
+merged
+  result 100644 d24b66308e3bb6be471dcfa132f395a45359d073 app/ConversationWeb/test_connect_identity.py
+  our    100644 a8f621bf747198cb360b7fca128464fe886a0b8d app/ConversationWeb/test_connect_identity.py
+@@ -22,6 +22,7 @@
+ 
+ ROOT=Path(__file__).parent/'tests/fixtures/connect-identity-277'
+ NOW=1800000000
++APP_SESSION_SECONDS=2592000
+ 
+ def golden():
+     data=(ROOT/'exchange.json').read_bytes()
+@@ -182,17 +183,70 @@
+         with self.assertRaisesRegex(Problem,'auth_required'):action.refresh(grant)
+         self.assertEqual(wire.calls,[])
+ 
+-    def test_restart_and_near_expiry_do_not_refresh_then_require_new_signin(self):
+-        issuer=IssuerFixture();store=MemoryStore();clock=[599]
+-        grant=replace(GRANT,classes=(),refresh_credential='',token_expires_at=600,session_expires_at=600,identity_only=True)
+-        store.write('session:browser',{'state':'ready','csrf':'csrf','grant':asdict(grant)})
+-        for _ in range(2):
+-            sessions=Sessions(store,issuer,clock=lambda:clock[0]);self.assertEqual(sessions.require('browser')[0],grant)
+-        with self.assertRaisesRegex(Problem,'access_refused'):sessions.require('browser','conversation.read')
+-        self.assertEqual(issuer.refreshes,0);clock[0]=600
+-        with self.assertRaisesRegex(Problem,'auth_required'):sessions.require('browser')
+-        self.assertEqual(store.read('session:browser')['state'],'reauth_required');self.assertEqual(issuer.refreshes,0)
+-        state,location=sessions.begin();self.assertTrue(state);self.assertTrue(location.startswith('https://fixture.invalid/delegate?'))
++    def test_identity_session_30_days_slides_past_token_expiry_and_restart(self):
++        issuer=IssuerFixture();store=MemoryStore();clock=[100]
++        grant=replace(GRANT,classes=(),refresh_credential='',token_expires_at=400,session_expires_at=400,identity_only=True)
++        issuer.exchange=lambda *args:grant
++        sessions=Sessions(store,issuer,clock=lambda:clock[0])
++        state,_=sessions.begin();sid=sessions.complete(state,state,'fixture-code')
++        self.assertEqual(store.read('session:'+sid)['app_expires_at'],100+APP_SESSION_SECONDS)
++        clock[0]=1000  # Older than five minutes AND the Connect access token.
++        restarted=Sessions(store,issuer,clock=lambda:clock[0])
++        local,csrf=restarted.require(sid)
++        self.assertEqual(local.session_expires_at,1000+APP_SESSION_SECONDS)
++        self.assertEqual(local.token_expires_at,400)  # No forged wire extension.
++        self.assertEqual(store.read('session-index')[sid],local.session_expires_at)
++        with store.locked('session-index'):
++            restarted.current_locked(sid,grant.principal,csrf)
++        with self.assertRaisesRegex(Problem,'access_refused'):restarted.require(sid,'conversation.read')
++        self.assertEqual(issuer.refreshes,0)
++        clock[0]=1000+APP_SESSION_SECONDS-1
++        self.assertGreater(restarted.require(sid)[0].session_expires_at,clock[0]+APP_SESSION_SECONDS-1)
++
++    def test_identity_logout_revocation_and_idle_expiry_refuse(self):
++        for ending in ('logout','revoked','expired'):
++            with self.subTest(ending=ending):
++                store=MemoryStore();issuer=IssuerFixture();clock=[100]
++                grant=replace(GRANT,classes=(),refresh_credential='',identity_only=True)
++                issuer.exchange=lambda *args:grant
++                sessions=Sessions(store,issuer,clock=lambda:clock[0])
++                state,_=sessions.begin();sid=sessions.complete(state,state,'fixture-code')
++                if ending=='logout':
++                    with self.assertRaisesRegex(Problem,'csrf_refused'):sessions.logout(sid,'wrong')
++                    sessions.logout(sid,store.read('session:'+sid)['csrf'])
++                    self.assertIsNone(store.read('session:'+sid))
++                    self.assertNotIn(sid,store.read('session-index'))
++                elif ending=='revoked':
++                    row=store.read('session:'+sid);row['state']='revoked';store.write('session:'+sid,row)
++                else:clock[0]=100+APP_SESSION_SECONDS
++                with self.assertRaisesRegex(Problem,'auth_required'):sessions.require(sid)
++                self.assertEqual(issuer.refreshes,0)
++
++    def test_persistent_identity_cookie_on_callback_and_activity(self):
++        from organisation_service import OrganisationApplication
++        class Source:
++            def read(self):return {'state':'available'}
++        clock=[100];store=MemoryStore();issuer=IssuerFixture()
++        grant=replace(GRANT,classes=(),refresh_credential='',token_expires_at=400,session_expires_at=400,identity_only=True)
++        issuer.exchange=lambda *args:grant
++        sessions=Sessions(store,issuer,clock=lambda:clock[0])
++        app=OrganisationApplication('https://app.zeo.ac',sessions,Source(),[PRINCIPAL.partition()])
++        state,_=sessions.begin()
++        response=app.handle(Request('GET','/auth/callback?'+urlencode({'state':state,'code':'fixture'}),{'cookie':LOGIN_COOKIE+'='+state}))
++        session_cookie=next(v for k,v in response.headers if k=='Set-Cookie' and v.startswith('__Host-zeo_session='))
++        browser=session_cookie.split(';')[0]
++        def exact_cookie(response):
++            cookies=[v for k,v in response.headers if k=='Set-Cookie' and v.startswith('__Host-zeo_session=')]
++            self.assertEqual(cookies,[browser+'; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=2592000'])
++        exact_cookie(response);clock[0]=1000
++        for target in ('/api/session','/api/ownership'):
++            response=app.handle(Request('GET',target,{'cookie':browser}))
++            self.assertEqual(response.status,200);exact_cookie(response)
++        csrf=json.loads(app.handle(Request('GET','/api/session',{'cookie':browser})).body)['csrf']
++        logout=app.handle(Request('POST','/auth/logout',{'cookie':browser,'origin':'https://app.zeo.ac','x-zeo-csrf':csrf}))
++        self.assertEqual(logout.status,200)
++        self.assertIn(('Set-Cookie','__Host-zeo_session=; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=0'),logout.headers)
++        self.assertEqual(app.handle(Request('GET','/api/session',{'cookie':browser})).status,401)
+ 
+     def test_legacy_action_rows_keep_their_refresh_semantics(self):
+         value=asdict(GRANT);value.pop('identity_only');grant=unpack(value);self.assertFalse(grant.identity_only)
+changed in both
+  base   100644 6901fc00768fccc861f2d5eb5e8c86cb25d09129 app/ZEOPlayground/CHANGELOG.md
+  our    100644 e4b26abb887ab7d44ce39361b72241a044ae28f4 app/ZEOPlayground/CHANGELOG.md
+  their  100644 0810c5a6edd4b3fedca5ee5b601d4b6b35d7675d app/ZEOPlayground/CHANGELOG.md
+@@ -436,4 +436,8 @@
+   notification outbox and folded task-thread output. Source candidate only;
+   no listener, ACL, collector or activation installed by this change.
+ 
++<<<<<<< .our
+ Connected web Settings now distinguishes source age from publication availability, shows account storage warnings at80percent, and keeps unobserved services amber. Replay key ordering is locale-independent; unauthenticated connection/thread requests read no feeds.
++=======
++- 10 Nov 2026: Keep the identity-only web App session for 30 days, renewed on authenticated use, independently of the short-lived Connect access token. Explicit logout or local revocation still refuses immediately.
++>>>>>>> .their
+added in remote
+  their  100644 39ceb666baf4f18096d3e540041a4841b1e0fd81 docs/web-session-lifetime.md
+@@ -0,0 +1,24 @@
++# Web App session lifetime
++
++The identity-only Python App session has a separate 30-day sliding expiry in
++private storage and its cleanup index. Successful authenticated API activity
++renews both this expiry and the Secure, HttpOnly, SameSite=Lax, Path=/
++`__Host-zeo_session` cookie (Max-Age=2592000). Login attempts still expire in
++five minutes. Existing ready identity-only rows acquire the local expiry on
++first use; previously deleted, revoked or failed rows are not revived.
++
++The Connect response is still validated unchanged. Its token expiry is retained
++and never extended or sent as fresh wire authority. This identity-only app makes
++no Connect calls after exchange and receives no refresh credential. Delegated
++conversation/action sessions keep their existing refresh and wire expiry checks.
++Any future Connect operation needs the owning interface's token renewal path;
++this change grants no expired-token use or new background credential flow.
++
++Logout requires the existing same-origin/CSRF checks and deletes the local row
++and index entry. A locally revoked non-ready row or deleted row refuses on the
++next request, including after restart. No browser token is an administrative
++revocation credential and this patch adds no public revocation endpoint.
++
++Source basis: Architect msg-architect-architect-session-30-days-20261110,
++zeoapp-SOW-34 rev15. Python successor to 7043d1bd; Do502 is unchanged. Tests are
++synthetic and do not establish production installation or attended acceptance.

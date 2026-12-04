@@ -1,0 +1,138 @@
+{
+  "schema": "zeoapp.host-config-handoff/v1",
+  "status": "NOT_FOR_INSTALL_provider_and_host_bindings_pending",
+  "candidate_head": "6201571056fa0c762a643b60d4ae3ddf3fbef1b4",
+  "governing_ruling": "msg-architect-architect-org-profrodai-today-202611091621; ans_ef6d87096e348d94; msg-architect-architect-appid-202611091626",
+  "config_path": "/etc/zeoapp/config.json",
+  "runtime_config": {
+    "schema": "zeoapp.todos-service/v2",
+    "origin": "https://app.zeo.ac",
+    "connect_origin": "https://connect.zeo.ac",
+    "application_id": "app_5bb1db94-b8ba-4f01-a3fa-2d3d691149a1",
+    "connect_context_revision": "browser-delegation-v1",
+    "private_store": "/var/lib/zeoapp/private",
+    "service_uid": null,
+    "ordinary_seat_uids": null,
+    "allowed_principals": null,
+    "published_feed_root": "/var/lib/zeoapp/published"
+  },
+  "unfilled_keys": {
+    "allowed_principals": "Exactly one SHA256 compact JSON tuple [verified human issuer, verified operator sub, profrodai, app_5bb1db94-b8ba-4f01-a3fa-2d3d691149a1]. Operator sub and verified real-principal binding still pending from Connect/Ops; never guessed.",
+    "service_uid": "Host id -u zeoapp-web after dedicated account/collision read",
+    "ordinary_seat_uids": "Host inventory of actual other ordinary/shared operating account UIDs, excluding dedicated zeoapp-web; not all UID>=1000"
+  },
+  "value_classification": {
+    "schema": {
+      "secret": false,
+      "class": "public configuration; protect integrity"
+    },
+    "origin": {
+      "secret": false,
+      "class": "public configuration; protect integrity"
+    },
+    "connect_origin": {
+      "secret": false,
+      "class": "public configuration; protect integrity"
+    },
+    "application_id": {
+      "secret": false,
+      "class": "public configuration; protect integrity"
+    },
+    "connect_context_revision": {
+      "secret": false,
+      "class": "public configuration; protect integrity"
+    },
+    "private_store": {
+      "secret": false,
+      "class": "public configuration; protect integrity"
+    },
+    "service_uid": {
+      "secret": false,
+      "class": "public configuration; protect integrity"
+    },
+    "ordinary_seat_uids": {
+      "secret": false,
+      "class": "public configuration; protect integrity"
+    },
+    "allowed_principals": {
+      "secret": false,
+      "class": "restricted authorization metadata; protect integrity"
+    },
+    "published_feed_root": {
+      "secret": false,
+      "class": "public configuration; protect integrity"
+    }
+  },
+  "config_custody": {
+    "owner": "actual zeoapp-web UID, not root",
+    "mode": "0600",
+    "regular": true,
+    "single_link": true,
+    "max_bytes": 16384,
+    "service_writes_config": false
+  },
+  "private_state": {
+    "path": "/var/lib/zeoapp/private",
+    "type": "canonical directory of hashed JSON session records and global lock, NOT SQLite",
+    "owner": "actual zeoapp-web UID",
+    "mode": "0700",
+    "outside_release_and_rollback": true,
+    "contents_are_secret": true
+  },
+  "published_state": {
+    "path": "/var/lib/zeoapp/published",
+    "owner": "actual zeoapp-web UID",
+    "directory_not_group_or_other_writable": true,
+    "files": {
+      "tasks.json": {
+        "mode": "0600",
+        "max_bytes": 1048576,
+        "schema": "zeo-operator-tasks/1"
+      },
+      "alerts.json": {
+        "mode": "0600",
+        "max_bytes": 131072,
+        "schema": "zeoapp.task-alerts/v1"
+      }
+    },
+    "publisher": "Architect through host-authenticated ingress; original bytes/time retained"
+  },
+  "unit": {
+    "name": "zeoapp-web.service",
+    "user": "zeoapp-web",
+    "group": "zeoapp-web",
+    "exec_start": [
+      "/usr/bin/python3",
+      "-u",
+      "<admitted release>/app/ConversationWeb/todos_service.py",
+      "/etc/zeoapp/config.json",
+      "4399"
+    ],
+    "bind": "127.0.0.1:4399",
+    "working_directory": "<admitted release>/app/ConversationWeb",
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "PYTHONNOUSERSITE": "1"
+    },
+    "umask": "0077",
+    "restart": "on-failure",
+    "restart_seconds": 5,
+    "start_limit_interval_seconds": 60,
+    "start_limit_burst": 3,
+    "required_writable_path": "/var/lib/zeoapp/private",
+    "immutable_release_and_published_snapshots": "service read-only; provider ingress is separate",
+    "enable_or_start": "only with actual admitted release and all provider/host config values bound; nulls/placeholders are NOT accepted"
+  },
+  "interpreter": "selected /usr/bin/python3; actual host path/version/SHA/root custody readback before activation; no tool install authorized here",
+  "release_header": "X-Zeo-App-Release: zeoapp-web-<actual40hex merged source commit>; one value, set from admitted release manifest",
+  "authorization": "No organization/sub runtime keys may be added to the closed10-key config; complete principal partition includes both and restricts reads to the single operator. Connect membership alone is insufficient. No client secret or raw token is part of this config.",
+  "activation": {
+    "organization": "profrodai",
+    "revision": 1,
+    "values_digest": "204f147b3a4ee22c284baeed1b853f54741f38bea7d144df34178f0f66fa32ad",
+    "source": "Do455; operator page Do457; Connect msg-zeoconnect-zc-appid-values-20261109",
+    "issuer_reported": "https://tkidehqviltrkdyloeqi.supabase.co/auth/v1",
+    "issuer_verification": "confirm against real principal before allowlist binding",
+    "follow_up": "Move to zeroemployeeorg after switcher repair; new application id AND full operator partition."
+  }
+}

@@ -1,0 +1,56 @@
+
+COMMAND ['npm', 'ci', '--ignore-scripts', '--no-audit', '--no-fund', '--offline']
+
+added 118 packages in 8s
+
+COMMAND ['node', 'scripts/generate-core-validator.mjs']
+
+COMMAND ['npm', 'run', 'typecheck']
+
+> zeo-operator-todos@0.1.0 typecheck
+> tsc --noEmit
+
+
+COMMAND ['node', '--test', 'tests/operator-feed-wire.test.ts', 'tests/operator-publisher-http.test.ts', 'tests/operator-feed-transport.test.ts', 'tests/operator-feed-pair-state.test.ts', 'tests/typescript-service.test.ts']
+✔ pair state keeps both exact originals, CAS and original receipt, never restamps (4.741959ms)
+✔ pair cross-binding refuses internally consistent receipt for different bytes or times (0.520083ms)
+✔ corrupt, duplicate, unknown, partial and oversize pair state refuses without fallback (0.791375ms)
+✔ consumer uses one valid pair; corrupt or unsafe pair refuses despite valid legacy (38.993833ms)
+✔ fixed semantic validator returns only closed digest metadata and never original content (0.995625ms)
+✔ no-App entrypoint consumes bounded stdin and refuses paths/unknown selectors without disclosure (247.186125ms)
+✔ V11 client half-closes exactly one bound request and waits for fragmented reply EOF (24.602ms)
+✔ V11 short, oversized and trailing replies are UNKNOWN without retry (12.349ms)
+✔ V11 full reply without EOF times out UNKNOWN and never repeats original (4003.574584ms)
+✔ V11 different credential or invalid request id refuses before socket dispatch (1.046375ms)
+✔ pair parser preserves original source bytes and validates both mandatory profiles (5.095167ms)
+✔ wire parser refuses duplicate JSON, bad UTF8, extra fields, malformed CAS and noncanonical base64 (1.020666ms)
+✔ confirmed commit needs internally consistent full receipt; UNKNOWN never masquerades as confirmation (1.645167ms)
+✔ CAS refusal must carry same-operation current digests; other failures cannot leak them (0.222459ms)
+✔ read response cannot turn pending authority or partial pair into a confirmed receipt (0.571625ms)
+✔ receipt must match the exact intended bytes and source times cannot be future (1.240166ms)
+✔ HTTP commits only the validated original pair, without forwarding bearer/cookie headers (88.555083ms)
+✔ publisher auth runs before parsing; cookie, query and wrong/expired/mixed/overlong roles never dispatch (24.0205ms)
+✔ invalid second publication, duplicate JSON, extra profiles and wire caps cause zero mediation (4.754625ms)
+✔ same-lock CAS digests, expected maintenance423 and pending root UNKNOWN retain their closed responses (3.756292ms)
+✔ malformed or mismatched mediator success cannot become a confirmed publication (5.364375ms)
+✔ unconfigured transport refuses before dispatch; dispatched failures and stalled calls remain UNKNOWN without retry (4006.219708ms)
+✔ actual HTTP duplicate publisher headers refuse before the mediator (29.556875ms)
+✔ configuration keeps the five-key credential and rejects mixed scope, excessive lifetime and duplicate publishers (0.985625ms)
+✔ POST confirmation binds original source times while byte-identical stored receipt keeps original UUID (4.099083ms)
+✔ owner golden is pinned and identity grants forbid refresh, classes and wrong lifetimes (2.151667ms)
+✔ callback requires matching cookie, spends the code once and stores the return URL (15.355ms)
+✔ slow human gets a clean restart and no late exchange (0.437833ms)
+✔ uncertain exchange cannot be replayed, and disallowed principal cannot acquire a session (0.508083ms)
+✔ task projection isolates invalid and duplicate rows while preserving exact command bytes (6.0175ms)
+✔ strict JSON refuses duplicate keys, malformed data and nonfinite numbers (0.227541ms)
+✔ HTTP entry enforces identity, exact paths, CSRF and pure public shell (80.45225ms)
+✔ SQLite app session survives token expiry and slides for thirty days after reopen (68.754875ms)
+✔ persistent identity cookie, logout and revocation follow the local thirty-day lifetime (12.743583ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4523.144

@@ -1,0 +1,1242 @@
+head: 205008ea297da27a8af4f5003d1410edab722ab2
+command: make todos-web-test (unchanged remaining phase, production profile)
+
+added 41 packages in 772ms
+
+> zeo-operator-todos@0.1.0 build
+> node scripts/generate-core-validator.mjs && tsc --noEmit && vite build
+
+[36mvite v8.3.5 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 167 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/manifest.webmanifest    0.24 kB
+dist/icon.svg                0.26 kB │ gzip:   0.20 kB
+dist/index.html              0.54 kB │ gzip:   0.32 kB
+dist/sw.js                   0.96 kB
+dist/todos.css             126.59 kB │ gzip:  73.01 kB
+dist/todos.js              832.02 kB │ gzip: 166.20 kB
+
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 160ms[39m
+
+> zeo-operator-todos@0.1.0 test
+> node --test tests/repository-model.test.ts tests/hand-filed-freshness.test.ts tests/task-binding.test.ts tests/instruction-blocks.test.ts tests/provisional-messages.test.ts tests/task-thread-contract.test.ts && playwright test
+
+✔ hand-filed limits include exact boundary and stale begins after it (0.962583ms)
+✔ age stays visible and missing, malformed or future observations stay unknown (0.098875ms)
+✔ numbered instructions become steps without renumbering or losing surrounding text (0.746416ms)
+✔ inline numbers and untrusted markup remain literal text (0.070208ms)
+✔ agreed provisional message and provenance envelope are accepted, not added to the closed Core union (2.108625ms)
+✔ message/ref identity, unknown situations, absent digest and unknown fields refuse (0.144166ms)
+✔ optional fields are absent rather than null; sender text is never repaired (0.7625ms)
+✔ source subjects count scalars and PlainLong bodies count UTF-8 bytes without truncating (0.242959ms)
+✔ reply digest is bound to the message and text/choice shapes are exclusive (0.227959ms)
+✔ links are bounded HTTPS data, with no credential or script destinations (0.207208ms)
+✔ supplied timestamp and freshness shapes validate without inventing progress or urgency (0.157167ms)
+✔ malformed feed and duplicate messages refuse with no empty-list substitution (0.138875ms)
+✔ confirmed unowned first, missing member and retired remain in zeo (6.935916ms)
+✔ excluded and undecided separately openable and searchable by actor/vendor (0.190833ms)
+✔ count mismatch, duplicate repo and foreign URL refuse (0.209792ms)
+✔ unverified identity and actor authority refuse (0.100542ms)
+✔ unknown PR count stays null and source observations are preserved (0.064292ms)
+✔ unverified GitHub member cannot present observed merge or17PRs (0.712167ms)
+✔ known activity needs source observation time (0.149333ms)
+✔ Python/browser shared semantic vectors ignore whole-file/fetch metadata, retain meaningful changes (4.36575ms)
+✔ invalid text remains a draft before any frozen intent (0.199917ms)
+✔ prepared choices produce a stable typed response without free-form guessing (1.882208ms)
+✔ negative and blocked responses require useful feedback (0.155792ms)
+✔ UTF-8 envelope bound includes structured response overhead (0.283417ms)
+✔ recovery refuses malformed identity and preserves the exact original body (0.847167ms)
+✔ recovery keeps editable invalid drafts but never malformed frozen originals or history (0.51925ms)
+✔ maximum escaped recovery serializes and cold-parses under one consistent byte bound (8.406792ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 148.097917
+
+Running 79 tests using 1 worker
+FFFFFFFFFFFFFFFFFFFFFFFFFFF·FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+
+  1) tests/answer-lease-loss.spec.ts:9:37 › unsaved authored answer survives 403 without retaining source access 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/answer-lease-loss-unsaved--0d1a9-out-retaining-source-access/error-context.md
+
+  2) tests/answer-lease-loss.spec.ts:9:37 › unsaved authored answer survives expiry without retaining source access 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/answer-lease-loss-unsaved--d345b-out-retaining-source-access/error-context.md
+
+  3) tests/build-profile.spec.ts:4:1 › settings exposes sync only for the explicitly enabled build profile 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/build-profile-settings-exp-0347c-citly-enabled-build-profile/error-context.md
+
+  4) tests/calendar-messages.spec.ts:28:1 › recorded commitments never fabricate owner promises from a personal plan or task deadline 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/calendar-messages-recorded-21c65-sonal-plan-or-task-deadline/error-context.md
+
+  5) tests/calendar-messages.spec.ts:36:1 › missing task deadline does not invent a recorded commitment 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/calendar-messages-missing--2aacf-nvent-a-recorded-commitment/error-context.md
+
+  6) tests/calendar-messages.spec.ts:41:1 › recorded original and forecast remain distinct with stale observation and incomplete history 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/calendar-messages-recorded-48d27-tion-and-incomplete-history/error-context.md
+
+  7) tests/calendar-messages.spec.ts:49:1 › messages render literal text and choice answers create only local correlated drafts 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/calendar-messages-messages-99c5e-nly-local-correlated-drafts/error-context.md
+
+  8) tests/calendar-messages.spec.ts:57:1 › authored message reply survives source loss while imported message bodies disappear 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/calendar-messages-authored-c0847-ed-message-bodies-disappear/error-context.md
+
+  9) tests/calendar-messages.spec.ts:63:1 › changed message digest keeps the authored draft on its original reference 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/calendar-messages-changed--ba79a-t-on-its-original-reference/error-context.md
+
+  10) tests/calendar-messages.spec.ts:69:1 › PlainLong angle brackets render as literal text; control characters still refuse 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/calendar-messages-PlainLon-247ee-rol-characters-still-refuse/error-context.md
+
+  11) tests/calendar-messages.spec.ts:76:1 › expired reply slots stay read-only and never offer an approval or send action 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/calendar-messages-expired--8a0da--an-approval-or-send-action/error-context.md
+
+  12) tests/calendar-messages.spec.ts:80:1 › phone navigation, message cards and recorded date history fit the chosen layout 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/calendar-messages-phone-na-5a941-story-fit-the-chosen-layout/error-context.md
+
+  13) tests/calendar-messages.spec.ts:86:1 › phone reply draft retains its full source digest after reload without widening the page 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/calendar-messages-phone-re-ca3ed-d-without-widening-the-page/error-context.md
+
+  14) tests/calendar-messages.spec.ts:97:1 › withheld messages show missing coverage without inventing an empty inbox or a reply 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/calendar-messages-withheld-d7511-g-an-empty-inbox-or-a-reply/error-context.md
+
+  15) tests/calendar-messages.spec.ts:104:1 › changed message choice options cannot overwrite an already authored reply bound to the older digest 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/calendar-messages-changed--194dc-y-bound-to-the-older-digest/error-context.md
+
+  16) tests/hand-filed-task-age.spec.ts:6:2 › task header uses original observation age at 840s ────
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/hand-filed-task-age-task-h-8c8a5-nal-observation-age-at-840s/error-context.md
+
+  17) tests/hand-filed-task-age.spec.ts:6:2 › task header uses original observation age at 21600s ──
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/hand-filed-task-age-task-h-342d0-l-observation-age-at-21600s/error-context.md
+
+  18) tests/hand-filed-task-age.spec.ts:6:2 › task header uses original observation age at 21601s ──
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/hand-filed-task-age-task-h-3020d-l-observation-age-at-21601s/error-context.md
+
+  19) tests/personal-sync.spec.ts:25:1 › unavailable sync stays local and settings never auto-import or auto-save 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/personal-sync-unavailable--c6321-er-auto-import-or-auto-save/error-context.md
+
+  20) tests/personal-sync.spec.ts:33:1 › initial import requires explicit replacement choice, excludes UI fields and records receipt 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/personal-sync-initial-impo-079e4--fields-and-records-receipt/error-context.md
+
+  21) tests/personal-sync.spec.ts:47:1 › conflict keeps both versions and requires checked explicit reconciliation with a new revision-bound key 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/personal-sync-conflict-kee-ac389-th-a-new-revision-bound-key/error-context.md
+
+  22) tests/personal-sync.spec.ts:63:1 › loading a checked remote version retains device recovery without writing to Agenda 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/personal-sync-loading-a-ch-2c20a-y-without-writing-to-Agenda/error-context.md
+
+  23) tests/personal-sync.spec.ts:71:1 › another tab cannot overwrite an original while its save response is delayed 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/personal-sync-another-tab--7d1ab-ts-save-response-is-delayed/error-context.md
+
+  24) tests/personal-sync.spec.ts:86:1 › reload retains an unknown original and retry sends identical bytes without replacing current local edits 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/personal-sync-reload-retai-59195-placing-current-local-edits/error-context.md
+
+  25) tests/personal-sync.spec.ts:100:2 › valid unicode Agenda document loads and survives a browser reload intact 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/personal-sync-valid-unicod-b9437-ves-a-browser-reload-intact/error-context.md
+
+  26) tests/personal-sync.spec.ts:100:2 › valid wire-limit Agenda document loads and survives a browser reload intact 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/personal-sync-valid-wire-l-139f5-ves-a-browser-reload-intact/error-context.md
+
+  27) tests/personal-sync.spec.ts:116:1 › corrupt pending original can be exported byte-for-byte without decoding or sending it 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/personal-sync-corrupt-pend-e4b2f-hout-decoding-or-sending-it/error-context.md
+
+  28) tests/repository-organisation.spec.ts:15:1 › repository-first view surfaces an unowned repo with no seat 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/repository-organisation-re-c9b1e-n-unowned-repo-with-no-seat/error-context.md
+
+  29) tests/repository-organisation.spec.ts:16:1 › not-zeo and undecided counts open their complete separate lists 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/repository-organisation-no-d8ae7-eir-complete-separate-lists/error-context.md
+
+  30) tests/repository-organisation.spec.ts:17:1 › missing GitHub member remains unknown with null PR count 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/repository-organisation-mi-ebeea--unknown-with-null-PR-count/error-context.md
+
+  31) tests/repository-organisation.spec.ts:18:1 › search covers project, seat, actor and vendor without hidden truncation 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/repository-organisation-se-c7371-r-without-hidden-truncation/error-context.md
+
+  32) tests/repository-organisation.spec.ts:19:1 › old actor observation stays explicitly stale instead of current health 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/repository-organisation-ol-76e5b-e-instead-of-current-health/error-context.md
+
+  33) tests/repository-organisation.spec.ts:20:1 › lease loss clears repo rows and navigation cannot reveal cached private data 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/repository-organisation-le-a9a80--reveal-cached-private-data/error-context.md
+
+  34) tests/repository-organisation.spec.ts:21:1 › malformed count refuses snapshot instead of showing partial ownership 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/repository-organisation-ma-56b9c-f-showing-partial-ownership/error-context.md
+
+  35) tests/repository-organisation.spec.ts:22:1 › repo cards and openable lists fit a 390px phone viewport 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/repository-organisation-re-04ac1--fit-a-390px-phone-viewport/error-context.md
+
+  36) tests/sign-in.spec.ts:41:35 › signed-out HTML is only the public sign-in screen at 320px ─────
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/sign-in-signed-out-HTML-is-a001c-lic-sign-in-screen-at-320px/error-context.md
+
+  37) tests/sign-in.spec.ts:41:35 › signed-out HTML is only the public sign-in screen at 390px ─────
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/sign-in-signed-out-HTML-is-3d24f-lic-sign-in-screen-at-390px/error-context.md
+
+  38) tests/sign-in.spec.ts:41:35 › signed-out HTML is only the public sign-in screen at 1440px ────
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/sign-in-signed-out-HTML-is-2dd5e-ic-sign-in-screen-at-1440px/error-context.md
+
+  39) tests/sign-in.spec.ts:54:1 › a pending identity check never mounts the cockpit or reads personal storage 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/sign-in-a-pending-identity-95a11-t-or-reads-personal-storage/error-context.md
+
+  40) tests/sign-in.spec.ts:62:1 › failed or cancelled sign-in shows a plain retry and starts the existing auth route 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/sign-in-failed-or-cancelle-71573-rts-the-existing-auth-route/error-context.md
+
+  41) tests/sign-in.spec.ts:72:1 › re-sign-in starts the App auth flow with its current page query and fragment 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/sign-in-re-sign-in-starts--79279-ent-page-query-and-fragment/error-context.md
+
+  42) tests/sign-in.spec.ts:83:1 › a failed identity check stays public and never reflects server or URL details 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/sign-in-a-failed-identity--c8bf7-lects-server-or-URL-details/error-context.md
+
+  43) tests/sign-in.spec.ts:93:1 › the verified cockpit is unmounted after session loss without deleting personal notes 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/sign-in-the-verified-cockp-92c3a-out-deleting-personal-notes/error-context.md
+
+  44) tests/sign-in.spec.ts:102:1 › a lease that expires before its next identity refresh immediately hides the cockpit 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/sign-in-a-lease-that-expir-61372-mediately-hides-the-cockpit/error-context.md
+
+  45) tests/task-threads.spec.ts:27:31 › alert opens actual task thread at 390px and clears only on explicit resolution 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/task-threads-alert-opens-a-1aaf8-only-on-explicit-resolution/error-context.md
+
+  46) tests/task-threads.spec.ts:27:31 › alert opens actual task thread at 1440px and clears only on explicit resolution 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/task-threads-alert-opens-a-fba00-only-on-explicit-resolution/error-context.md
+
+  47) tests/task-threads.spec.ts:35:1 › unknown send survives reload and explicit retry retains exact ID/body; read is separate and replies literal 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/task-threads-unknown-send--b1500-eparate-and-replies-literal/error-context.md
+
+  48) tests/task-threads.spec.ts:49:1 › cold browser receives retained unresolved alert during source refusal 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/task-threads-cold-browser--33bc0-alert-during-source-refusal/error-context.md
+
+  49) tests/task-threads.spec.ts:58:1 › unrelated file republish does not invalidate a typed task reply 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/task-threads-unrelated-fil-2060e-validate-a-typed-task-reply/error-context.md
+
+  50) tests/task-threads.spec.ts:64:1 › only a never-dispatched original can be set aside, with text and a new-message path retained 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/task-threads-only-a-never--58a97-a-new-message-path-retained/error-context.md
+
+  51) tests/task-threads.spec.ts:73:1 › uncertain original cannot be discarded by set-aside ────────
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/task-threads-uncertain-ori-575b4-t-be-discarded-by-set-aside/error-context.md
+
+  52) tests/task-threads.spec.ts:80:1 › prepared Done is typed feedback and unknown retry preserves its entire envelope 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/task-threads-prepared-Done-1e28b-eserves-its-entire-envelope/error-context.md
+
+  53) tests/task-threads.spec.ts:89:1 › mismatched task receipt cannot clear the retained original ─
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/task-threads-mismatched-ta-e0199-clear-the-retained-original/error-context.md
+
+  54) tests/task-threads.spec.ts:97:1 › cold reload retains eleven escaped originals and keeps same-ID recovery enabled 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/task-threads-cold-reload-r-88ecd-ps-same-ID-recovery-enabled/error-context.md
+
+  55) tests/task-threads.spec.ts:110:31 › run result is folded evidence and cannot mark task done at 390px 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/task-threads-run-result-is-d6182-not-mark-task-done-at-390px/error-context.md
+
+  56) tests/task-threads.spec.ts:110:31 › run result is folded evidence and cannot mark task done at 1440px 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/task-threads-run-result-is-48362-ot-mark-task-done-at-1440px/error-context.md
+
+  57) tests/task-threads.spec.ts:130:1 › contradictory successful status is refused rather than displayed 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/task-threads-contradictory-e7da0-fused-rather-than-displayed/error-context.md
+
+  58) tests/task-threads.spec.ts:140:1 › rodadmin result labels its kernel account without claiming human proof 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/task-threads-rodadmin-resu-83ed8-ithout-claiming-human-proof/error-context.md
+
+  59) tests/todos.spec.ts:33:1 › exact task-code search opens complete instructions without a forced source detour 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/todos-exact-task-code-sear-a7044-hout-a-forced-source-detour/error-context.md
+
+  60) tests/todos.spec.ts:43:31 › complete copy text fits at 390px ─────────────────────────────────
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/todos-complete-copy-text-fits-at-390px/error-context.md
+
+  61) tests/todos.spec.ts:43:31 › complete copy text fits at 1440px ────────────────────────────────
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/todos-complete-copy-text-fits-at-1440px/error-context.md
+
+  62) tests/todos.spec.ts:55:1 › missing copy text invents no copy action or daily estimate ────────
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/todos-missing-copy-text-in-939b2-py-action-or-daily-estimate/error-context.md
+
+  63) tests/todos.spec.ts:61:1 › project filtering uses cached validated tasks without another read 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/todos-project-filtering-us-5adfa--tasks-without-another-read/error-context.md
+
+  64) tests/todos.spec.ts:70:1 › failed task refresh retains labelled last-good data only while the lease is valid 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/todos-failed-task-refresh--77ce8-ly-while-the-lease-is-valid/error-context.md
+
+  65) tests/todos.spec.ts:78:1 › saved response survives reload, remains a draft and cannot attach to a changed source 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/todos-saved-response-survi-c4f45--attach-to-a-changed-source/error-context.md
+
+  66) tests/todos.spec.ts:92:1 › delegation and personal completion persist in distinct queues without source writes 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/todos-delegation-and-perso-fb6c3-ueues-without-source-writes/error-context.md
+
+  67) tests/todos.spec.ts:108:1 › notes autosave without dispatching generic message drafts ────────
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/todos-notes-autosave-witho-51957-hing-generic-message-drafts/error-context.md
+
+  68) tests/todos.spec.ts:117:1 › Organisation is primary navigation and expires owner evidence instead of presenting old facts as live 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/todos-Organisation-is-prim-e594d-resenting-old-facts-as-live/error-context.md
+
+  69) tests/todos.spec.ts:128:1 › stale row host/state and stale SOW stay unknown at phone width ───
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/todos-stale-row-host-state-4152e-stay-unknown-at-phone-width/error-context.md
+
+  70) tests/todos.spec.ts:137:33 › partial task source keeps valid tasks and visible notice at 390px 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/todos-partial-task-source--943df-and-visible-notice-at-390px/error-context.md
+
+  71) tests/todos.spec.ts:137:33 › partial task source keeps valid tasks and visible notice at 1440px 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/todos-partial-task-source--e0574-nd-visible-notice-at-1440px/error-context.md
+
+  72) tests/todos.spec.ts:146:1 › all omitted tasks are visibly different from an empty valid source 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/todos-all-omitted-tasks-ar-0e7a5--from-an-empty-valid-source/error-context.md
+
+  73) tests/todos.spec.ts:153:1 › copy-line UTF-8 overflow refuses the snapshot rather than showing a shortened command 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/todos-copy-line-UTF-8-over-25747-showing-a-shortened-command/error-context.md
+
+  74) tests/todos.spec.ts:157:1 › 8192-byte multibyte copy line remains exact ──────────────────────
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/todos-8192-byte-multibyte-copy-line-remains-exact/error-context.md
+
+  75) tests/todos.spec.ts:163:1 › Connect identity-only session opens the full task workspace ──────
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/todos-Connect-identity-onl-c7207-ens-the-full-task-workspace/error-context.md
+
+  76) tests/todos.spec.ts:170:1 › public sign-in screen replaces the cockpit without reading tasks ─
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/todos-public-sign-in-scree-1e701-ckpit-without-reading-tasks/error-context.md
+
+  77) tests/todos.spec.ts:180:1 › forbidden and malformed sessions never become a Google read lease 
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/todos-forbidden-and-malfor-1c56d--become-a-Google-read-lease/error-context.md
+
+  78) tests/todos.spec.ts:193:1 › unadopted sections are named without blocking published tasks ────
+
+    Error: browserType.launch: Executable doesn't exist at /Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/todos-unadopted-sections-a-aeada-ut-blocking-published-tasks/error-context.md
+
+  78 failed
+    tests/answer-lease-loss.spec.ts:9:37 › unsaved authored answer survives 403 without retaining source access 
+    tests/answer-lease-loss.spec.ts:9:37 › unsaved authored answer survives expiry without retaining source access 
+    tests/build-profile.spec.ts:4:1 › settings exposes sync only for the explicitly enabled build profile 
+    tests/calendar-messages.spec.ts:28:1 › recorded commitments never fabricate owner promises from a personal plan or task deadline 
+    tests/calendar-messages.spec.ts:36:1 › missing task deadline does not invent a recorded commitment 
+    tests/calendar-messages.spec.ts:41:1 › recorded original and forecast remain distinct with stale observation and incomplete history 
+    tests/calendar-messages.spec.ts:49:1 › messages render literal text and choice answers create only local correlated drafts 
+    tests/calendar-messages.spec.ts:57:1 › authored message reply survives source loss while imported message bodies disappear 
+    tests/calendar-messages.spec.ts:63:1 › changed message digest keeps the authored draft on its original reference 
+    tests/calendar-messages.spec.ts:69:1 › PlainLong angle brackets render as literal text; control characters still refuse 
+    tests/calendar-messages.spec.ts:76:1 › expired reply slots stay read-only and never offer an approval or send action 
+    tests/calendar-messages.spec.ts:80:1 › phone navigation, message cards and recorded date history fit the chosen layout 
+    tests/calendar-messages.spec.ts:86:1 › phone reply draft retains its full source digest after reload without widening the page 
+    tests/calendar-messages.spec.ts:97:1 › withheld messages show missing coverage without inventing an empty inbox or a reply 
+    tests/calendar-messages.spec.ts:104:1 › changed message choice options cannot overwrite an already authored reply bound to the older digest 
+    tests/hand-filed-task-age.spec.ts:6:2 › task header uses original observation age at 840s ──────
+    tests/hand-filed-task-age.spec.ts:6:2 › task header uses original observation age at 21600s ────
+    tests/hand-filed-task-age.spec.ts:6:2 › task header uses original observation age at 21601s ────
+    tests/personal-sync.spec.ts:25:1 › unavailable sync stays local and settings never auto-import or auto-save 
+    tests/personal-sync.spec.ts:33:1 › initial import requires explicit replacement choice, excludes UI fields and records receipt 
+    tests/personal-sync.spec.ts:47:1 › conflict keeps both versions and requires checked explicit reconciliation with a new revision-bound key 
+    tests/personal-sync.spec.ts:63:1 › loading a checked remote version retains device recovery without writing to Agenda 
+    tests/personal-sync.spec.ts:71:1 › another tab cannot overwrite an original while its save response is delayed 
+    tests/personal-sync.spec.ts:86:1 › reload retains an unknown original and retry sends identical bytes without replacing current local edits 
+    tests/personal-sync.spec.ts:100:2 › valid unicode Agenda document loads and survives a browser reload intact 
+    tests/personal-sync.spec.ts:100:2 › valid wire-limit Agenda document loads and survives a browser reload intact 
+    tests/personal-sync.spec.ts:116:1 › corrupt pending original can be exported byte-for-byte without decoding or sending it 
+    tests/repository-organisation.spec.ts:15:1 › repository-first view surfaces an unowned repo with no seat 
+    tests/repository-organisation.spec.ts:16:1 › not-zeo and undecided counts open their complete separate lists 
+    tests/repository-organisation.spec.ts:17:1 › missing GitHub member remains unknown with null PR count 
+    tests/repository-organisation.spec.ts:18:1 › search covers project, seat, actor and vendor without hidden truncation 
+    tests/repository-organisation.spec.ts:19:1 › old actor observation stays explicitly stale instead of current health 
+    tests/repository-organisation.spec.ts:20:1 › lease loss clears repo rows and navigation cannot reveal cached private data 
+    tests/repository-organisation.spec.ts:21:1 › malformed count refuses snapshot instead of showing partial ownership 
+    tests/repository-organisation.spec.ts:22:1 › repo cards and openable lists fit a 390px phone viewport 
+    tests/sign-in.spec.ts:41:35 › signed-out HTML is only the public sign-in screen at 320px ───────
+    tests/sign-in.spec.ts:41:35 › signed-out HTML is only the public sign-in screen at 390px ───────
+    tests/sign-in.spec.ts:41:35 › signed-out HTML is only the public sign-in screen at 1440px ──────
+    tests/sign-in.spec.ts:54:1 › a pending identity check never mounts the cockpit or reads personal storage 
+    tests/sign-in.spec.ts:62:1 › failed or cancelled sign-in shows a plain retry and starts the existing auth route 
+    tests/sign-in.spec.ts:72:1 › re-sign-in starts the App auth flow with its current page query and fragment 
+    tests/sign-in.spec.ts:83:1 › a failed identity check stays public and never reflects server or URL details 
+    tests/sign-in.spec.ts:93:1 › the verified cockpit is unmounted after session loss without deleting personal notes 
+    tests/sign-in.spec.ts:102:1 › a lease that expires before its next identity refresh immediately hides the cockpit 
+    tests/task-threads.spec.ts:27:31 › alert opens actual task thread at 390px and clears only on explicit resolution 
+    tests/task-threads.spec.ts:27:31 › alert opens actual task thread at 1440px and clears only on explicit resolution 
+    tests/task-threads.spec.ts:35:1 › unknown send survives reload and explicit retry retains exact ID/body; read is separate and replies literal 
+    tests/task-threads.spec.ts:49:1 › cold browser receives retained unresolved alert during source refusal 
+    tests/task-threads.spec.ts:58:1 › unrelated file republish does not invalidate a typed task reply 
+    tests/task-threads.spec.ts:64:1 › only a never-dispatched original can be set aside, with text and a new-message path retained 
+    tests/task-threads.spec.ts:73:1 › uncertain original cannot be discarded by set-aside ──────────
+    tests/task-threads.spec.ts:80:1 › prepared Done is typed feedback and unknown retry preserves its entire envelope 
+    tests/task-threads.spec.ts:89:1 › mismatched task receipt cannot clear the retained original ───
+    tests/task-threads.spec.ts:97:1 › cold reload retains eleven escaped originals and keeps same-ID recovery enabled 
+    tests/task-threads.spec.ts:110:31 › run result is folded evidence and cannot mark task done at 390px 
+    tests/task-threads.spec.ts:110:31 › run result is folded evidence and cannot mark task done at 1440px 
+    tests/task-threads.spec.ts:130:1 › contradictory successful status is refused rather than displayed 
+    tests/task-threads.spec.ts:140:1 › rodadmin result labels its kernel account without claiming human proof 
+    tests/todos.spec.ts:33:1 › exact task-code search opens complete instructions without a forced source detour 
+    tests/todos.spec.ts:43:31 › complete copy text fits at 390px ───────────────────────────────────
+    tests/todos.spec.ts:43:31 › complete copy text fits at 1440px ──────────────────────────────────
+    tests/todos.spec.ts:55:1 › missing copy text invents no copy action or daily estimate ──────────
+    tests/todos.spec.ts:61:1 › project filtering uses cached validated tasks without another read ──
+    tests/todos.spec.ts:70:1 › failed task refresh retains labelled last-good data only while the lease is valid 
+    tests/todos.spec.ts:78:1 › saved response survives reload, remains a draft and cannot attach to a changed source 
+    tests/todos.spec.ts:92:1 › delegation and personal completion persist in distinct queues without source writes 
+    tests/todos.spec.ts:108:1 › notes autosave without dispatching generic message drafts ──────────
+    tests/todos.spec.ts:117:1 › Organisation is primary navigation and expires owner evidence instead of presenting old facts as live 
+    tests/todos.spec.ts:128:1 › stale row host/state and stale SOW stay unknown at phone width ─────
+    tests/todos.spec.ts:137:33 › partial task source keeps valid tasks and visible notice at 390px ─
+    tests/todos.spec.ts:137:33 › partial task source keeps valid tasks and visible notice at 1440px 
+    tests/todos.spec.ts:146:1 › all omitted tasks are visibly different from an empty valid source ─
+    tests/todos.spec.ts:153:1 › copy-line UTF-8 overflow refuses the snapshot rather than showing a shortened command 
+    tests/todos.spec.ts:157:1 › 8192-byte multibyte copy line remains exact ────────────────────────
+    tests/todos.spec.ts:163:1 › Connect identity-only session opens the full task workspace ────────
+    tests/todos.spec.ts:170:1 › public sign-in screen replaces the cockpit without reading tasks ───
+    tests/todos.spec.ts:180:1 › forbidden and malformed sessions never become a Google read lease ──
+    tests/todos.spec.ts:193:1 › unadopted sections are named without blocking published tasks ──────
+  1 passed (19.1s)
+make: *** [todos-web-test] Error 1
