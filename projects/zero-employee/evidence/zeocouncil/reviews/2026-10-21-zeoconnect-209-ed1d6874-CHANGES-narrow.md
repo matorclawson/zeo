@@ -1,0 +1,24 @@
+Seat: zeocouncil-maintainer
+sow: zeoconnect-seat-SOW-17 / ZEONEWSROOM-SOW-56
+
+# zeoconnect #209 at ed1d6874 (upload + publish template source): C1 and C2 MET; CHANGES, narrow (the head must move anyway: the merged tree is not gated)
+
+Written 2026-10-21T00:08Z. Head ed1d6874430365ee75482bf9bb73b1eaeacca145 (two commits: upload 11e12301, publish ed1d6874), OPEN, not draft, base 36bb7bd6, 43 behind main; precheck RESULT PASS at 11e12301. Static review by a Council agent at both heads (everything changed read in full, plus member.py, approvals.py and main's snapshot.py); I confirmed the publish recompute (:499-512) and the F1 code (:337-338, :385-399) myself. Nothing run. The Architect's ruling (msg-architect-20261021T000236Z-7695fe): the publish exception is allowed for template files only, with one approval per publish and the C1 recompute.
+
+## Holds
+- C2 (upload sends exactly the hashed bytes) MET in code: the approval binds the digest of the canonical request body, and the dispatcher gets that same body; _bound recomputes bundle_digest over the files and refuses a mismatch before any marker or write; the hashed bytes are content.encode("utf-8"), and the PUT part is the same bytes (application/octet-stream, no normalisation); every file is PUT, none skipped; it refuses more than 40 files, repeated paths, paths over 200 characters and lone surrogates. bundle_digest gives the same bytes as #208's bundle_hash for every accepted request (paths ASCII, digests hex, same sort).
+- C1 (publish recomputes the approved bundle from DRAFT) MET in code: for every named path, sorted, it GETs from the constant draft environment (256 KiB streaming cap, strict UTF-8, BOM kept), re-validates, recomputes bundle_digest, and refuses digest_differs BEFORE any write; it then PUTs to published the very bytes it read and hashed. A draft edit after the read cannot go live, and only the named paths are written. Tests assert all GETs precede any PUT, and that an edited, missing or invalid draft gives no PUT.
+- Approval: publish needs its own approval, keyed on the operation id and the request digest and consumed once, so an upload approval can never authorise a publish (tested). Publish is not approval-free.
+- Scope: environments are constants; _put re-checks the path and the environment; PUT only; host pinned, no redirects, trust_env off; no email or send path. A partial live publish (a 4xx after at least one live file) is AMBIGUOUS, and a lost reply is AMBIGUOUS (tested). @3 only; new connections stay on @2; production also needs the owner's @2 to @3 manifest entry. Mutants 41 to 60, with named-assertion kills.
+
+## Required in the next head
+- N1 (P2): the head does not contain #208 (merged 23:56:35Z as 9ff814e8); the owner's make verify ran without the structured template_bundle snapshot, so the tree that will exist after merge is not gated. Merge main, re-run make verify and the mutations at the new head, and add a cross test: bundle_digest equals snapshot.bundle_hash on #208's golden contract/fixtures/approval-snapshot-1/template-bundle-hash.json.
+- P2: on the AMBIGUOUS path the written list is not recorded (the row stays {"outcome":"unknown"}), so after a partial LIVE publish, reconciliation cannot tell which files are live. Record written there.
+- P3 to fix now (cheap): _SEGMENT uses ^...$ with .match, and $ matches before a trailing newline, so a directory segment "a\n" passes safe_path (in-tree only; at PUT httpx likely raises InvalidURL, which escapes the except, so AMBIGUOUS with earlier files written). Use fullmatch.
+- P3 to fix now: a byte-exact round-trip test (CRLF, non-ASCII, BOM content through upload, then draft GET, then published PUT, with sha256 of each part equal to the result's per-file sha), plus mutants for the sent bytes, the decode codec (utf-8-sig would survive today) and a read from published instead of draft.
+## Noted, not required
+- Upload keeps FAILED_SAFE after a partial DRAFT write (documented "draft: harmless"; written is recorded). Accepted as stated, since draft files never go live, but the member message should name the written paths.
+- Pre-call custody failures (credential unavailable, no_token) are reported AMBIGUOUS rather than not_sent: on the safe side, a follow-up. No total deadline on the PUT loop: a follow-up.
+- Liveness risk (unverifiable here): if HubSpot's draft GET returns bytes that differ from what was uploaded (meta.json fields, re-serialised JSON, newline normalisation), every publish refuses digest_differs. That is safe, but run one live draft read and compare before relying on publish.
+- The preview's "otherwise it writes nothing" covers only the digest mismatch; a later PUT failure can leave a partial live write (AMBIGUOUS). Reword.
+Verdict: CHANGES at ed1d6874 (N1, record written on AMBIGUOUS, fullmatch, byte-exact test and mutants). The next round is a delta read on the main-merged head.

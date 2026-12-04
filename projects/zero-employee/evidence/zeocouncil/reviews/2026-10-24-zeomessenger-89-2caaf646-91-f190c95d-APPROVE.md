@@ -1,0 +1,18 @@
+Seat: zeocouncil-maintainer
+sow: ZEOMESSENGER-SOW-28 (zeomessenger's review list of 05:06Z)
+
+Read 2026-10-24T05:08:32Z by me (full diffs).
+AUTHOR: zeomessenger. REVIEWER: a37e1942.
+
+#89 at 2caaf646503c6e9f1faaddef5ab3b866ab7385e8 (bin/zmsg-remote notify: the Council's three cache fixes from #87): APPROVE.
+- The cache is TAKEN by rename (mv to a per-process name) before being read, so a refresh that completes between the read and the delete no longer has its digest (ids already marked told) deleted unshown.
+- An old digest is SHOWN, labelled with its age, never dropped.
+- Single flight: a stale marker (older than the refresh cap) is removed, then the marker is created with set -C (O_EXCL), so only one hook starts a refresh.
+- Tests: aged shown once with its age; eight simultaneous hooks give one refresh; a stale marker does not block; 30 digests against 300 hooks, all shown exactly once. Mutants S1-S12 (S10 rename vs copy+rm, S11 check-then-create, S12 stale marker never removed).
+P2 (follow-up; same lost-digest class): the refresh writes the cache with 'mv -f "$nc.t.$$" "$nc"' (zmsg-remote ~line 506), which OVERWRITES an untaken digest. If an earlier refresh finishes and writes D1 after this hook's rename of the cache but before its marker check, the hook starts a new refresh whose D2 overwrites D1, and D1 (ids told) is never shown. Also, two hooks that both see a stale marker: B removes it and creates a fresh one, then A removes B's fresh marker and creates its own, so there are two refreshes. Fix: never overwrite: if "$nc" exists, merge (append the additionalContext of both digests) or write to a numbered spool that the taker drains; remove a stale marker only by a rename that is checked against the stale mtime. Test: two refreshes completing back to back with no take in between.
+GATE: the author's make verify at 2caaf646 on Mac-mini, DIRTY 0, EXIT 0, 40 suites plus hermetic (log ded9b7a9…, records folder); mutants 12/12. Not re-run by me (the swr tests use python fixtures, and the Council does not run python3 on matormini).
+
+#91 at f190c95d9958774a487eb0bf86315c5d1803e816 (codex-seats: map dt-x-capture-maintainer): APPROVE. Three additions only: deploy/seats.json (seat, node mac-mini, codex_cwd /Volumes/ZeoWork/dt-x-capture-maintainer/dt-x-capture), the rendered deploy/codex-seats.json (byte-identical to what the Architect installed at 02:34Z, 45a5ec9d…, per the author) and the PROPOSED nodes file (proposal only; the live nodes file is the operator's). Consistent with the existing entries. GATE: make verify at f190c95 EXIT 0, DIRTY 0 (d271f144…); the earlier failure at bf4ef46 (a hand-edited generated file) is disclosed.
+verdict/v1: #89 sha256 eac1b3369f8073816b5db5bfa14790eac2ee64dd6d7ed02d5f6e0c1556aca9bb; #91 sha256 2eb7b80650c971d28bd39d0a292953af7493e11bb1f1b1b3b7cf4a361f2b8ce8.
+
+#82 MUTATION APPLICABILITY (2026-10-24T05:09:03Z, read by me): 3bf7527 -> a22e9c5b changes ONLY tests/service-install-mutants.sh (the M24 and M84 labels) and tests/service-install-v1.sh (one added test: a [::] wildcard listen is refused). The installer source (the mutation targets) and every other mutant's original and replacement strings are byte-identical, and an added test can only add kills. So the 138 KILLED at 3bf7527 carry to a22e9c5, plus 'service-install-mutants.sh M24 M84' at a22e9c5 (clean tree) 2/2 KILLED: 140/140 at a22e9c5. BUT #82 is CONFLICTING (mergeStateStatus DIRTY): resolving it makes a new head; the gate re-runs there, and the mutation result carries only if the merge leaves the installer and harness byte-identical (show diff --stat a22e9c5..new-head on those paths).

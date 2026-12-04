@@ -1,0 +1,2135 @@
+diff --git a/.release/pr-lint-required-inputs.md b/.release/pr-lint-required-inputs.md
+new file mode 100644
+index 00000000..5c172141
+--- /dev/null
++++ b/.release/pr-lint-required-inputs.md
+@@ -0,0 +1,9 @@
++kind: patch
++
++`zeo pr open` now refuses wrong-base or ambiguous existing PRs without a replacement POST, verifies observed repository/ref/state as well as number/head/base, and retains known checkpoints in JSON/text. List-lookup failures change from generic exit1 to exit6 with unavailable=lookup. JSON adds existing_candidates, omitted when empty; noncandidate bytes stay unchanged. In zeo.pr-lint/v1, ok now means every required check is ready, and incomplete lint exits7.
++
++`zeo pr lint` reports incomplete required checks as UNVERIFIED (exit7) and preserves the original diagnostics. JSON adds readiness and unverified_rules. `zeo pr open` returns unavailable without creating or claiming an existing success when required inputs, including the authoritative SOW reader, are missing. Existing-PR recovery no longer bypasses lint, and local/remote heads are re-read before creation. Hook checking is unchanged. This source change does not install a reader, review lock, gate signer or publisher.
++
++Compatibility: in zeo.pr-lint/v1, ok now means every required check is ready; previously it meant only no explicit refusal. Consumers must handle readiness=unverified and exit7. Architect M2 ans_63d21304631f1d03 explicitly supersedes advisory-create: every real Open stays unavailable until the authoritative SOW reader and other required inputs are adopted/complete, including dry-run. Repeating a call without supplying those inputs cannot resolve that condition. Council acknowledged this override in ans_eeaeb09da807a358; Runtime agrees in ans_56cef8eccd13f9ac.
++
++Created/existing PR head observations must match the linted SHA. Existing recovery retains the known URL, number and request even if head readback fails or mismatches; it remains non-success and creates no replacement. A post-create observation failure retains the known locator and creation_unverified state with exit1; it never silently retries a POST. An ordinary owner-injected assignment value adapter freezes exact context and rechecks revision before a positive result. Production stays unwired until authenticated owner receiving is adopted.
+diff --git a/cmd/zeo/pr.go b/cmd/zeo/pr.go
+index 2d6b5d7e..284934d7 100644
+--- a/cmd/zeo/pr.go
++++ b/cmd/zeo/pr.go
+@@ -109,6 +109,12 @@ func prFlagSet(name string, errOut io.Writer, f *prFlags, open bool) *flag.FlagS
+ 		fs.BoolVar(&f.dryRun, "dry-run", false, "print the request and create nothing")
+ 		fs.StringVar(&f.waive, "waive-one-ready-pr", "", "an audited reason to waive one_ready_pr (not adopted yet: refused)")
+ 	}
++	fs.Usage = func() {
++		fmt.Fprintf(errOut, "Usage: zeo pr %s OWNER/REPO [flags]\n", name)
++		fmt.Fprintln(errOut, "Lint exits: 0 ready, 3 refused, 7 unverified; 2 usage, 4 missing branch, 6 unavailable, 1 operational failure.")
++		fmt.Fprintln(errOut, "Required info/skipped/missing inputs are unverified. Open returns 6 without creating when required inputs are incomplete.")
++		fs.PrintDefaults()
++	}
+ 	return fs
+ }
+ 
+@@ -172,9 +178,50 @@ func prLintOrOpen(ctx context.Context, args []string, out, errOut io.Writer, dep
+ 	}
+ 	doc, oerr := prlint.Open(ctx, deps.Prechecker, g, deps.GH, env, req, prlint.OpenOptions{DryRun: f.dryRun, WaiveOneReadyPR: f.waive})
+ 	var refused *prlint.ErrRefused
++	var incomplete *prlint.ErrIncomplete
++	var creation *prlint.ErrCreationUnverified
++	var unavailable *prlint.ErrUnavailable
+ 	switch {
+ 	case oerr == nil:
+ 	case errors.As(oerr, &refused):
++	case errors.As(oerr, &creation):
++		line := fmt.Sprintf("RESULT zeo pr open failed creation=unverified created=%t number=%d", doc.Created, doc.Number)
++		if f.asJSON {
++			b, _ := json.MarshalIndent(doc, "", "  ")
++			fmt.Fprintln(out, string(b))
++			fmt.Fprintln(errOut, line)
++		} else {
++			fmt.Fprintln(out, line)
++		}
++		return prExit(1, creation)
++	case errors.As(oerr, &incomplete):
++		line := fmt.Sprintf("RESULT zeo pr open failed unavailable=required-inputs unverified=%d", len(incomplete.Rules))
++		if f.asJSON {
++			b, _ := json.MarshalIndent(doc, "", "  ")
++			fmt.Fprintln(out, string(b))
++			fmt.Fprintln(errOut, line)
++		} else {
++			_ = prPrintLintRows(out, doc.Lint)
++			fmt.Fprintln(out, line)
++		}
++		return prExit(6, incomplete)
++	case errors.As(oerr, &unavailable) && (unavailable.Source == "head" || unavailable.Source == "lookup") && doc.Request != nil:
++		line := fmt.Sprintf("RESULT zeo pr open failed unavailable=%s", unavailable.Source)
++		if doc.URL != "" {
++			line += fmt.Sprintf(" url=%s number=%d", doc.URL, doc.Number)
++		}
++		if len(doc.ExistingCandidates) > 0 {
++			line += fmt.Sprintf(" existing_candidates=%d", len(doc.ExistingCandidates))
++		}
++		if f.asJSON {
++			b, _ := json.MarshalIndent(doc, "", "  ")
++			fmt.Fprintln(out, string(b))
++			fmt.Fprintln(errOut, line)
++		} else {
++			prPrintKnownCheckpoint(out, doc)
++			fmt.Fprintln(out, line)
++		}
++		return prExit(6, oerr)
+ 	case prlint.IsUnavailable(oerr) || errors.As(oerr, new(*prlint.ErrBadRequest)):
+ 		return prUnavailable(errOut, "open", oerr)
+ 	default:
+@@ -192,7 +239,12 @@ func prUnavailable(errOut io.Writer, verb string, err error) error {
+ 		return prExit(2, err)
+ 	}
+ 	if prlint.IsUnavailable(err) {
+-		fmt.Fprintf(errOut, "RESULT zeo pr %s failed unavailable=council\n", verb)
++		source := "council"
++		var unavailable *prlint.ErrUnavailable
++		if errors.As(err, &unavailable) && (unavailable.Source == "rules" || unavailable.Source == "head" || unavailable.Source == "lookup") {
++			source = unavailable.Source
++		}
++		fmt.Fprintf(errOut, "RESULT zeo pr %s failed unavailable=%s\n", verb, source)
+ 		return prExit(6, err)
+ 	}
+ 	fmt.Fprintf(errOut, "RESULT zeo pr %s failed\n", verb)
+@@ -202,10 +254,16 @@ func prUnavailable(errOut io.Writer, verb string, err error) error {
+ func prPrintLint(out, errOut io.Writer, doc prlint.Document, asJSON bool) error {
+ 	refusals := len(doc.Refusals())
+ 	result := "ok"
++	if doc.Readiness == prlint.Unverified {
++		result = "unverified"
++	}
+ 	if refusals > 0 {
+ 		result = "refused"
+ 	}
+ 	line := fmt.Sprintf("RESULT zeo pr lint %s rules=%d refused=%d", result, len(doc.Rules), refusals)
++	if len(doc.UnverifiedRules) > 0 {
++		line += fmt.Sprintf(" unverified=%d", len(doc.UnverifiedRules))
++	}
+ 	if asJSON {
+ 		b, _ := json.MarshalIndent(doc, "", "  ")
+ 		fmt.Fprintln(out, string(b))
+@@ -233,6 +291,9 @@ func prPrintLint(out, errOut io.Writer, doc prlint.Document, asJSON bool) error
+ 	if refusals > 0 {
+ 		return prExit(3, errors.New("refused: "+strings.Join(refusalIDs(doc), ", ")))
+ 	}
++	if doc.Readiness == prlint.Unverified {
++		return prExit(7, errors.New("not ready: unverified: "+strings.Join(doc.UnverifiedRules, ", ")))
++	}
+ 	return nil
+ }
+ 
+@@ -249,6 +310,12 @@ func prPrintOpen(out, errOut io.Writer, doc prlint.OpenDocument, asJSON, refused
+ 	switch {
+ 	case refused:
+ 		line = "RESULT zeo pr open refused"
++		if doc.URL != "" {
++			line += fmt.Sprintf(" url=%s number=%d", doc.URL, doc.Number)
++		}
++		if len(doc.ExistingCandidates) > 0 {
++			line += fmt.Sprintf(" existing_candidates=%d", len(doc.ExistingCandidates))
++		}
+ 	case doc.Existing:
+ 		line = fmt.Sprintf("RESULT zeo pr open ok url=%s number=%d existing=true", doc.URL, doc.Number)
+ 	case doc.Created:
+@@ -270,7 +337,10 @@ func prPrintOpen(out, errOut io.Writer, doc prlint.OpenDocument, asJSON, refused
+ 		if doc.Existing {
+ 			fmt.Fprintf(out, "  an open PR already exists for this head: %s (nothing was created)\n", doc.URL)
+ 		}
+-		if doc.Request != nil && !doc.Created {
++		if (doc.URL != "" || len(doc.ExistingCandidates) > 0) && !doc.Created {
++			prPrintKnownCheckpoint(out, doc)
++		}
++		if doc.Request != nil && doc.DryRun && !doc.Created && !doc.Existing && !refused && doc.URL == "" {
+ 			fmt.Fprintf(out, "  would send: POST repos/%s/pulls head=%s base=%s draft=%v title=%q\n", doc.Request.Repo, doc.Request.Head, doc.Request.Base, doc.Request.Draft, doc.Request.Title)
+ 		}
+ 		fmt.Fprintln(out, line)
+@@ -281,6 +351,21 @@ func prPrintOpen(out, errOut io.Writer, doc prlint.OpenDocument, asJSON, refused
+ 	return nil
+ }
+ 
++func prPrintKnownCheckpoint(out io.Writer, doc prlint.OpenDocument) {
++	if doc.URL != "" {
++		fmt.Fprintf(out, "  known PR: url=%s number=%d\n", doc.URL, doc.Number)
++	}
++	if len(doc.ExistingCandidates) > 0 {
++		fmt.Fprintf(out, "  known PR candidates (bounded sample): %d\n", len(doc.ExistingCandidates))
++		for _, c := range doc.ExistingCandidates {
++			fmt.Fprintf(out, "    url=%s number=%d\n", c.URL, c.Number)
++		}
++	}
++	if r := doc.Request; r != nil {
++		fmt.Fprintf(out, "  request: repo=%s head=%s base=%s draft=%v title=%q\n", r.Repo, r.Head, r.Base, r.Draft, r.Title)
++	}
++}
++
+ func prPrintLintRows(out io.Writer, doc prlint.Document) error {
+ 	for _, r := range doc.Rules {
+ 		tag := r.Result
+diff --git a/cmd/zeo/pr_observation_test.go b/cmd/zeo/pr_observation_test.go
+new file mode 100644
+index 00000000..afb7651b
+--- /dev/null
++++ b/cmd/zeo/pr_observation_test.go
+@@ -0,0 +1,126 @@
++package main
++
++import (
++	"bytes"
++	"context"
++	"crypto/sha256"
++	"encoding/hex"
++	"encoding/json"
++	"os"
++	"strings"
++	"testing"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/prlint"
++)
++
++func TestPROpenNoncandidateGoldenIsByteIdentical(t *testing.T) {
++	// Literal print-function fixture captured from2f7, not an authorizing observation.
++	doc := prlint.OpenDocument{Schema: prlint.OpenSchema, DryRun: true, Refusals: []string{}, Lint: prlint.Document{Schema: prlint.LintSchema, Repo: "rodriveracom/zeoarchitect", Head: "zeoarchitect/x", HeadSHA: "abc123", Title: "a title", BodyFile: "fixtures/body.md", Rules: []prlint.Rule{}, OK: true, Readiness: prlint.Ready, UnverifiedRules: []string{}}, Request: &prlint.PRCreate{Repo: "rodriveracom/zeoarchitect", Head: "matorclawson:zeoarchitect/x", Base: "main", Title: "a title"}}
++	var out, stderr bytes.Buffer
++	if err := prPrintOpen(&out, &stderr, doc, true, false); err != nil {
++		t.Fatal(err)
++	}
++	for _, tc := range []struct {
++		name, pin string
++		got       []byte
++	}{{"stdout", "cbecb79e760579e678b8794551b38ccf7d6a1c17c4c6a2c5313f1b5eddbd4a37", out.Bytes()}, {"stderr", "8feb30403d499a3f243cc1ad40156aef6be97106a5759d88e3bd790e4ea1ae3a", stderr.Bytes()}} {
++		want, err := os.ReadFile("testdata/pr-open/noncandidate." + tc.name + ".golden")
++		if err != nil {
++			t.Fatal(err)
++		}
++		sum := sha256.Sum256(want)
++		if hex.EncodeToString(sum[:]) != tc.pin {
++			t.Fatal("pinned2f7 golden changed; do not regenerate")
++		}
++		if !bytes.Equal(tc.got, want) {
++			t.Fatalf("noncandidate %s bytes changed:\ngot %s\nwant %s", tc.name, tc.got, want)
++		}
++	}
++	if bytes.Contains(out.Bytes(), []byte("existing_candidates")) {
++		t.Fatal("empty candidates leaked into existing schema")
++	}
++}
++
++func TestPROpenLookupAndAmbiguityCheckpoints(t *testing.T) {
++	a := prlint.PRLocator{URL: "https://github.com/rodriveracom/zeoarchitect/pull/5", Number: 5}
++	b := prlint.PRLocator{URL: "https://github.com/rodriveracom/zeoarchitect/pull/6", Number: 6}
++	cases := []struct {
++		name string
++		rows []prlint.PRLocator
++		err  error
++		code int
++	}{{"ambiguous", []prlint.PRLocator{a, b}, nil, 3}, {"reverse", []prlint.PRLocator{b, a}, nil, 3}, {"duplicate", []prlint.PRLocator{a, a}, nil, 6}, {"malformed", []prlint.PRLocator{{URL: "https://example.invalid/private-token", Number: 5}}, nil, 6}, {"lookup-cancel", nil, context.Canceled, 6}, {"lookup-deadline", nil, context.DeadlineExceeded, 6}}
++	for _, tc := range cases {
++		for _, asJSON := range []bool{false, true} {
++			suffix := "/text"
++			if asJSON {
++				suffix = "/json"
++			}
++			t.Run(tc.name+suffix, func(t *testing.T) {
++				r := newRig(t)
++				r.gh.candidates = tc.rows
++				r.gh.lookupErr = tc.err
++				args := append([]string{"open"}, r.lintArgs()[1:]...)
++				if asJSON {
++					args = append(args, "--json")
++				}
++				out, stderr, code := r.run("", args...)
++				if code != tc.code || r.gh.created != 0 || strings.Contains(out, "would send: POST") || strings.Contains(out+stderr, "private-token") {
++					t.Fatalf("lookup outcome unsafe: code=%d creates=%d out=%s stderr=%s", code, r.gh.created, out, stderr)
++				}
++				result := out
++				if asJSON {
++					result = stderr
++					var doc prlint.OpenDocument
++					if err := json.Unmarshal([]byte(out), &doc); err != nil || doc.Existing || doc.Created || doc.URL != "" || doc.Number != 0 || doc.Request == nil {
++						t.Fatalf("lookup checkpoint lost: doc=%+v err=%v", doc, err)
++					}
++					if tc.code == 3 && (len(doc.ExistingCandidates) != 2 || doc.ExistingCandidates[0] != tc.rows[0]) {
++						t.Fatalf("bounded candidate checkpoint lost: %+v", doc)
++					}
++				} else if !strings.Contains(out, "request: repo=") {
++					t.Fatalf("text lookup request lost: %s", out)
++				}
++				if tc.code == 6 {
++					if !strings.Contains(result, "unavailable=lookup") || strings.Contains(result, "unavailable=council") {
++						t.Fatalf("lookup failure mislabeled: %s", result)
++					}
++				} else if !strings.Contains(result, "existing_candidates=2") {
++					t.Fatalf("candidate RESULT lost: %s", result)
++				}
++			})
++		}
++	}
++}
++
++func TestPROpenWrongBasePreservesCheckpoint(t *testing.T) {
++	for _, post := range []bool{false, true} {
++		for _, asJSON := range []bool{false, true} {
++			r := newRig(t)
++			number := 11
++			if !post {
++				r.gh.existing = "https://github.com/rodriveracom/zeoarchitect/pull/5"
++				number = 5
++			}
++			r.gh.observation = &prlint.PRObservation{Number: number, HeadSHA: strings.Repeat("a", 40), BaseRef: "other", HeadRepo: "matorclawson/zeoarchitect", HeadRef: "zeoarchitect/x", BaseRepo: "rodriveracom/zeoarchitect", State: "open"}
++			args := append([]string{"open"}, r.lintArgs()[1:]...)
++			if asJSON {
++				args = append(args, "--json")
++			}
++			out, stderr, code := r.run("", args...)
++			want, creates := 3, 0
++			if post {
++				want, creates = 1, 1
++			}
++			if code != want || r.gh.created != creates {
++				t.Fatalf("wrong base accepted: post=%t code=%d creates=%d out=%s stderr=%s", post, code, r.gh.created, out, stderr)
++			}
++			if asJSON {
++				var doc prlint.OpenDocument
++				if err := json.Unmarshal([]byte(out), &doc); err != nil || doc.URL == "" || doc.Number != number || doc.Request == nil || doc.Created != post || doc.CreationUnverified != post || doc.Existing {
++					t.Fatalf("wrong-base checkpoint lost: %+v %v", doc, err)
++				}
++			}
++		}
++	}
++}
+diff --git a/cmd/zeo/pr_readiness_test.go b/cmd/zeo/pr_readiness_test.go
+new file mode 100644
+index 00000000..9d5d5d9b
+--- /dev/null
++++ b/cmd/zeo/pr_readiness_test.go
+@@ -0,0 +1,106 @@
++package main
++
++import (
++	"context"
++	"encoding/json"
++	"github.com/zeroemployeeorg/zero-employee/internal/prlint"
++	"strings"
++	"testing"
++)
++
++func TestPROpenExistingReadbackRetainsCheckpointInCLI(t *testing.T) {
++	for _, tc := range []struct {
++		name string
++		head string
++		err  error
++		code int
++	}{
++		{"unavailable", "", context.Canceled, 6},
++		{"deadline", "", context.DeadlineExceeded, 6},
++		{"mismatch", "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", nil, 3},
++		{"match", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", nil, 0},
++	} {
++		for _, asJSON := range []bool{false, true} {
++			t.Run(tc.name+map[bool]string{false: "/text", true: "/json"}[asJSON], func(t *testing.T) {
++				r := newRig(t)
++				r.gh.existing = "https://github.com/rodriveracom/zeoarchitect/pull/5"
++				r.gh.headSHA, r.gh.headErr = tc.head, tc.err
++				args := append([]string{"open"}, r.lintArgs()[1:]...)
++				if asJSON {
++					args = append(args, "--json")
++				}
++				out, stderr, code := r.run("", args...)
++				if code != tc.code || r.gh.created != 0 || strings.Contains(out, "would send: POST") {
++					t.Fatalf("code=%d creates=%d out=%s stderr=%s", code, r.gh.created, out, stderr)
++				}
++				result := out
++				if asJSON {
++					result = stderr
++					var doc prlint.OpenDocument
++					if err := json.Unmarshal([]byte(out), &doc); err != nil || doc.URL != r.gh.existing || doc.Number != 5 || doc.Request == nil || doc.Created || doc.Existing != (tc.code == 0) {
++						t.Fatalf("lost checkpoint: doc=%+v err=%v out=%s", doc, err, out)
++					}
++				} else if !strings.Contains(out, "request: repo=rodriveracom/zeoarchitect head=matorclawson:zeoarchitect/x base=main") {
++					t.Fatalf("lost request: %s", out)
++				}
++				if !strings.Contains(result, "url="+r.gh.existing+" number=5") || (tc.code == 6 && !strings.Contains(result, "failed unavailable=head")) {
++					t.Fatalf("lost RESULT locator: %s", result)
++				}
++			})
++		}
++	}
++}
++
++func TestPRMissingBindingIsUnverifiedLintAndUnavailableOpen(t *testing.T) {
++	for _, asJSON := range []bool{false, true} {
++		r := newRig(t)
++		r.resolver = nil
++		args := r.lintArgs()
++		if asJSON {
++			args = append(args, "--json")
++		}
++		out, stderr, code := r.run("", args...)
++		if code != 7 || !strings.Contains(out+stderr, "RESULT zeo pr lint unverified") {
++			t.Fatalf("lint code=%d out=%s stderr=%s", code, out, stderr)
++		}
++		if asJSON {
++			var doc prlint.Document
++			if err := json.Unmarshal([]byte(out), &doc); err != nil || doc.OK || doc.Readiness != prlint.Unverified || len(doc.UnverifiedRules) != 1 {
++				t.Fatalf("doc=%+v err=%v", doc, err)
++			}
++		}
++		r.gh.existing = "https://github.com/rodriveracom/zeoarchitect/pull/5"
++		args[0] = "open"
++		out, stderr, code = r.run("", args...)
++		if code != 6 || r.gh.created != 0 || !strings.Contains(out+stderr, "unavailable=required-inputs") {
++			t.Fatalf("Open code=%d out=%s stderr=%s", code, out, stderr)
++		}
++		if asJSON {
++			var doc prlint.OpenDocument
++			if err := json.Unmarshal([]byte(out), &doc); err != nil || doc.Created || doc.Existing || doc.Lint.OK || doc.Lint.Readiness != prlint.Unverified {
++				t.Fatalf("Open doc=%+v err=%v", doc, err)
++			}
++		}
++	}
++}
++
++func TestPROpenReadbackFailureRetainsCreatedLocator(t *testing.T) {
++	r := newRig(t)
++	r.gh.headSHA = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
++	args := append([]string{"open"}, r.lintArgs()[1:]...)
++	args = append(args, "--json")
++	out, stderr, code := r.run("", args...)
++	var doc prlint.OpenDocument
++	if err := json.Unmarshal([]byte(out), &doc); err != nil || code != 1 || !doc.Created || !doc.CreationUnverified || doc.URL == "" || doc.Number != 11 || r.gh.created != 1 || !strings.Contains(stderr, "creation=unverified created=true") {
++		t.Fatalf("code=%d doc=%+v out=%s stderr=%s", code, doc, out, stderr)
++	}
++}
++
++func TestPRLocalRuleCollisionNamesRuleReport(t *testing.T) {
++	r := newRig(t)
++	r.pre.rules = append(r.pre.rules, prlint.Rule{ID: "clone_origin", Result: prlint.OK})
++	_, stderr, code := r.run("", r.lintArgs()...)
++	if code != 6 || !strings.Contains(stderr, "unavailable=rules") || strings.Contains(stderr, "unavailable=council") {
++		t.Fatalf("code=%d stderr=%s", code, stderr)
++	}
++}
+diff --git a/cmd/zeo/pr_test.go b/cmd/zeo/pr_test.go
+index 43053288..d5713c92 100644
+--- a/cmd/zeo/pr_test.go
++++ b/cmd/zeo/pr_test.go
+@@ -60,15 +60,35 @@ func (g prGit) Commits(context.Context, string, []string) ([]prlint.Commit, erro
+ }
+ 
+ type prGH struct {
+-	existing string
+-	created  int
++	existing    string
++	created     int
++	headSHA     string
++	headErr     error
++	lookupErr   error
++	candidates  []prlint.PRLocator
++	observation *prlint.PRObservation
+ }
+ 
+-func (g *prGH) OpenPRForHead(context.Context, string, string, string) (string, int, bool, error) {
++func (g *prGH) ObservePR(_ context.Context, repo string, number int) (prlint.PRObservation, error) {
++	if g.observation != nil {
++		return *g.observation, g.headErr
++	}
++	_, name, _ := strings.Cut(repo, "/")
++	o := prlint.PRObservation{Number: number, HeadSHA: strings.Repeat("a", 40), BaseRef: "main", HeadRepo: "matorclawson/" + name, HeadRef: "zeoarchitect/x", BaseRepo: repo, State: "open"}
++	if g.headSHA != "" {
++		o.HeadSHA = g.headSHA
++	}
++	return o, g.headErr
++}
++
++func (g *prGH) OpenPRsForHead(context.Context, string, string, string) ([]prlint.PRLocator, error) {
++	if g.candidates != nil {
++		return g.candidates, g.lookupErr
++	}
+ 	if g.existing != "" {
+-		return g.existing, 5, true, nil
++		return []prlint.PRLocator{{URL: g.existing, Number: 5}}, g.lookupErr
+ 	}
+-	return "", 0, false, nil
++	return []prlint.PRLocator{}, g.lookupErr
+ }
+ func (g *prGH) CreatePR(_ context.Context, repo, _, _, _, _ string, _ bool) (string, int, error) {
+ 	g.created++
+@@ -95,25 +115,32 @@ func refuse(rules []prlint.Rule, id, reason string) []prlint.Rule {
+ }
+ 
+ type prRig struct {
+-	pre  *prPre
+-	gh   *prGH
+-	git  prGit
+-	deps prDeps
+-	body string
+-	now  time.Time
++	pre      *prPre
++	gh       *prGH
++	git      prGit
++	deps     prDeps
++	body     string
++	now      time.Time
++	resolver prlint.Resolver
++}
++
++type prResolver struct{}
++
++func (prResolver) Resolve(context.Context, string) (bool, string, error) {
++	return true, "synthetic fixture", nil
+ }
+ 
+ func newRig(t *testing.T) *prRig {
+ 	t.Helper()
+ 	body := filepath.Join(t.TempDir(), "body.md")
+ 	os.WriteFile(body, []byte("sow: ZEOARCHITECT-SOW-08\n"), 0o644)
+-	r := &prRig{pre: &prPre{rules: okRules()}, gh: &prGH{}, git: prGit{branch: "abc123", remote: "abc123", hooks: t.TempDir()}, body: body}
++	r := &prRig{pre: &prPre{rules: okRules()}, gh: &prGH{}, git: prGit{branch: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", remote: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", hooks: t.TempDir()}, body: body, resolver: prResolver{}}
+ 	r.deps = prDeps{
+ 		Prechecker: r.pre,
+ 		NewGit:     func(string) prlint.Git { return r.git },
+ 		GH:         r.gh,
+ 		Load: func(string, string) (prlint.Env, prlint.Served, error) {
+-			return prlint.Env{ForkOwner: "matorclawson"}, servedNames{"rodriveracom/zeoarchitect"}, nil
++			return prlint.Env{ForkOwner: "matorclawson", Resolver: r.resolver}, servedNames{"rodriveracom/zeoarchitect"}, nil
+ 		},
+ 		ZeoPath: func() (string, error) { return "/opt/bin/zeo", nil },
+ 		Now:     func() time.Time { return r.now },
+@@ -173,7 +200,7 @@ func TestPRLintJSON(t *testing.T) {
+ 	if err := json.Unmarshal([]byte(out), &doc); err != nil {
+ 		t.Fatalf("stdout is not one JSON document: %v\n%s", err, out)
+ 	}
+-	if doc.Schema != prlint.LintSchema || doc.OK || doc.HeadSHA != "abc123" || len(doc.Refusals()) != 1 || doc.Precheck.ConfigDigest != "dg" {
++	if doc.Schema != prlint.LintSchema || doc.OK || doc.HeadSHA != "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" || len(doc.Refusals()) != 1 || doc.Precheck.ConfigDigest != "dg" {
+ 		t.Fatalf("doc = %+v", doc)
+ 	}
+ 	if strings.TrimSpace(errOut) != "RESULT zeo pr lint refused rules=14 refused=1" {
+@@ -264,10 +291,10 @@ func TestPROpenDryRunAndExistingAndWaiver(t *testing.T) {
+ 	if code != 0 || r.gh.created != 0 || !strings.Contains(out, "RESULT zeo pr open ok url=https://github.com/rodriveracom/zeoarchitect/pull/5 number=5 existing=true") {
+ 		t.Fatalf("existing: code = %d\n%s", code, out)
+ 	}
+-	// Even when a rule would refuse, an open PR for the head is a success.
+-	r.pre.rules = refuse(okRules(), "one_ready_pr", "the PR itself counts")
++	// Existing recovery cannot bypass an explicit refusal.
++	r.pre.rules = refuse(okRules(), "one_ready_pr", "another branch has a ready PR")
+ 	out, _, code = r.run("", append([]string{"open"}, r.lintArgs()[1:]...)...)
+-	if code != 0 || r.gh.created != 0 || !strings.Contains(out, "existing=true") {
++	if code != 3 || r.gh.created != 0 || strings.Contains(out, "existing=true") {
+ 		t.Fatalf("existing with a refusing rule: code = %d\n%s", code, out)
+ 	}
+ 	r.pre.rules = okRules()
+diff --git a/cmd/zeo/testdata/pr-open/noncandidate.stderr.golden b/cmd/zeo/testdata/pr-open/noncandidate.stderr.golden
+new file mode 100644
+index 00000000..a09be54e
+--- /dev/null
++++ b/cmd/zeo/testdata/pr-open/noncandidate.stderr.golden
+@@ -0,0 +1 @@
++RESULT zeo pr open ok dry_run=true
+diff --git a/cmd/zeo/testdata/pr-open/noncandidate.stdout.golden b/cmd/zeo/testdata/pr-open/noncandidate.stdout.golden
+new file mode 100644
+index 00000000..7a007eb0
+--- /dev/null
++++ b/cmd/zeo/testdata/pr-open/noncandidate.stdout.golden
+@@ -0,0 +1,30 @@
++{
++  "schema": "zeo.pr-open/v1",
++  "lint": {
++    "schema": "zeo.pr-lint/v1",
++    "repo": "rodriveracom/zeoarchitect",
++    "head": "zeoarchitect/x",
++    "head_sha": "abc123",
++    "title": "a title",
++    "body_file": "fixtures/body.md",
++    "rules": [],
++    "ok": true,
++    "readiness": "ready",
++    "unverified_rules": [],
++    "precheck": {
++      "config_digest": "",
++      "serve_version": ""
++    }
++  },
++  "request": {
++    "repo": "rodriveracom/zeoarchitect",
++    "head": "matorclawson:zeoarchitect/x",
++    "base": "main",
++    "title": "a title",
++    "draft": false
++  },
++  "created": false,
++  "existing": false,
++  "dry_run": true,
++  "refusals": []
++}
+diff --git a/docs/pr.md b/docs/pr.md
+index 3143c00c..0561a961 100644
+--- a/docs/pr.md
++++ b/docs/pr.md
+@@ -14,15 +14,29 @@ The council's binary is `zeocouncil` on `PATH`, or `$ZEO_ZEOCOUNCIL`. The served
+ 
+ ## `zeo pr lint`
+ 
+-A report verb: read-only, it never creates, pushes or comments. It prints each rule as `ok`, `REFUSE`, `info` or `skipped` with its reason and whether the council's intake enforces it, then `RESULT zeo pr lint ok|refused rules=N refused=N`. `--json` prints `zeo.pr-lint/v1` (the RESULT line goes to stderr).
++A report verb: read-only, it never creates, pushes or comments. It preserves each rule's result, reason and intake flag. `--json` prints `zeo.pr-lint/v1` (the RESULT line goes to stderr). The additive `readiness` field is `ready`, `refused` or `unverified`; `unverified_rules` lists missing or incomplete required rule ids in stable inventory order, then additional intake-required ids alphabetically. `ok` is true only when ready. Classification is not a transport error from the lint library.
+ 
+ The council's rule ids are serve's refusal codes: `unlisted_repo`, `base_ref`, `not_fork`, `prefix`, `architect_own`, `draft`, `no_installation`, plus `title`, `body_sow` (a line starting `sow:`; the branch name never counts) and `one_ready_pr` (refuses in lint, info at intake). The CLI adds one rule of its own, `clone_origin`: the clone's `origin` is the fork of that repository and `upstream`, if present, is fetch-only (`git remote set-url --push upstream DISABLED`).
+ 
+-Exit: 0 when every rule is `ok`, `info` or `skipped`; **3** when any rule refuses (nothing changes); **6** when the council's verb cannot answer (there is **no local fallback**: an answer that is not a complete, consistent `zeocouncil.precheck/v1` document is "unavailable", never a pass); 2 usage; 4 `not_found` (the branch is not in the clone).
++Required: `unlisted_repo`, `no_installation`, `draft`, `base_ref`, `not_fork`, `prefix`, `architect_own`, `title`, `body_sow`, `one_ready_pr`, and local `clone_origin`, `body_sow_grammar`, `commit_sow_grammar`, `sow_resolves`. Additional rules marked intake-required must also be complete. Required `info`, `skipped` or absent results make the lint UNVERIFIED, not a pass. Optional diagnostics remain informational. This inventory consumes Council's results; it does not duplicate the policy engine.
++
++Exit precedence: 2 usage; **6** malformed/unavailable (including duplicate ids or unknown result values); **3** any explicit refusal; **7** not ready: unverified; **0** ready. Lint operational failures remain 1 and a missing local branch remains 4. Open list-lookup transport/parse/locator failures now use exit6 rather than the previous generic exit1; they never mean no existing PRs. There is no local Council fallback. The current unopened-head `architect_own` provenance is informational, and the installed SOW reader is unadopted, so an ordinary real request cannot yet become ready. No local corpus or caller-typed SOW id substitutes for that reader.
++
++RESULT examples use distinct counts: `RESULT zeo pr lint unverified rules=<rule_count> refused=0 unverified=<unverified_count>`; an explicit refusal is `RESULT zeo pr lint refused rules=<rule_count> refused=<refusal_count>` with the unverified count appended when nonzero. All original diagnostics are retained when refusal takes precedence.
+ 
+ ## `zeo pr open`
+ 
+-Runs the same lint and creates the PR **only if it passes**. Before creating it also refuses when the fork's branch is not at the linted commit (push first) or when an open PR for that head already exists (its URL is printed: opening is idempotent). The only write is one `gh api -X POST repos/OWNER/REPO/pulls`; it never merges, approves, labels or comments. `--dry-run` prints the request and creates nothing. `RESULT zeo pr open ok url=... number=N`; `--json` prints `zeo.pr-open/v1`.
++Runs the same lint and creates the PR **only if ready**. Architect M2 ruling refuses a successful Open with nil/unadopted SOW reader or missing required inputs. Explicit policy refusal or resolver error stays exit3. Incomplete required input returns exit6 with `RESULT zeo pr open failed unavailable=required-inputs unverified=<unverified_count>`; JSON retains the complete report in the existing `lint` field (`lint.ok=false`), with `created=false` and `existing=false`. There is no successful create-on-unverified case.
++
++Written authority: Architect message **ans_63d21304631f1d03**, 2026-10-18T17:30:12Z, rules: "Open must NOT create a PR with a nil or unadopted SOW reader" and missing required inputs mean "REFUSED or UNAVAILABLE, never success with UNVERIFIED". Council message **ans_eeaeb09da807a358** (17:51Z) explicitly supersedes its earlier M2(a) advisory-create decision and matching P3 advice; Runtime OWNER AGREE **ans_56cef8eccd13f9ac** (17:53Z) confirms the boundary. Rollout cost is intentional: every real Open remains unavailable until the reader and all required observations are adopted/complete, including dry-run. Supply/adopt the named inputs before retrying; exit6 does not promise a retry will fix unadopted authority. Idempotent recovery remains available after valid checks. Council one_ready_pr excludes the same branch; a different branch's explicit refusal still prevents success.
++
++Existing-PR recovery happens only after required checks and fork-head comparison; finding an existing branch PR cannot bypass a missing binding or explicit refusal. A scoped head lookup returns a bounded sample of at most two candidates with no base filter. Two valid distinct candidates always refuse at exit3, preserve both in `existing_candidates`, leave the unique URL/number unset and create nothing; this sample is not an exhaustive inventory. One candidate is read at the repository/PR-number endpoint: number, linted head SHA, requested base, head repository/ref, base repository and open state must match before verified recovery. Repository identities compare case-insensitively; branch/base compare byte-for-byte, with an absent requested base defaulting to main only. An initial local branch mismatch with --head-sha is named as a requested/linted-head mismatch. The local and remote heads are re-read immediately before CreatePR and a subsequent change refuses. After a successful POST, the created PR is checked against the same number/head/base/repository/ref/state context. Observations have a race window and do not implement an atomic review lock or an admitted publisher. The only write is one `gh api -X POST repos/OWNER/REPO/pulls`; it never merges, approves, labels or comments. `--dry-run` creates nothing and does not exempt missing required inputs. `--json` prints `zeo.pr-open/v1` with readiness nested in `lint`.
++
++Finding an existing PR retains its known URL, number and request before head readback. Readback failure or mismatch remains non-success with existing=false and created=false, preserves that checkpoint, and never creates a replacement. JSON prints the retained document; text prints known locators and the request. The additive `existing_candidates` field is omitted when empty; noncandidate JSON bytes stay unchanged. RESULT includes url= and number=; unavailable head observation keeps exit6 and mismatch keeps exit3. Here existing=true denotes verified recovery, not merely finding a locator. Adapter-supplied cancellation and deadline causes remain detectable through error unwrapping; upstream error details stay out of the diagnostic text.
++
++Lookup failures (including malformed, duplicate, conflicting or oversized candidates) are exit6 with `unavailable=lookup`, rather than the former generic exit1 or a Council-outage label. Observation failures remain exit6 with `unavailable=head`; well-formed wrong base/head/identity or closed-state recovery refuses at exit3. Library validation applies to injected adapters too: a locator needs a positive number and canonical HTTPS github.com repository `/pull/<number>` URL, without port, userinfo, query, fragment, trailing slash or leading zero. Invalid fields are not printed or used for a POST. A failed command whose context is canceled or expired preserves that context cause; successful command outcomes are not replaced when their context later expires.
++
++If POST or its head readback is unverified, exit1 retains the known URL, number, request and linted head, with creation_unverified=true. A confirmed POST followed by readback failure has created=true; a lost response can still have server effects even when created=false. RESULT is `zeo pr open failed creation=unverified created=<confirmed_creation> number=<known_number>`. Retain that checkpoint and re-run `zeo pr open` with the same request to reconcile it through the existing-PR lookup and checks; no automatic second POST is attempted. Missing pre-create authority remains created=false before any POST.
+ 
+ `--waive-one-ready-pr` is **refused in this version**: the audited waiver's journal is a table in the shared survey store and is Runtime's to review and add. Nothing is waived unrecorded.
+ 
+@@ -47,7 +61,7 @@ The council's `precheck` verb and endpoint (the council builds them; the recorde
+ 
+ ## Council review fixes (PR 260)
+ 
+-- **Opening twice is a success.** `zeo pr open` looks for an open PR for the exact head first. If there is one, it prints its URL and exits 0 (`RESULT zeo pr open ok url=... number=N existing=true`), whatever the rules say, without asking the council: an agent that lost the response to its POST reads "ok", not "refused".
++- **Historical PR260 recovery behavior, superseded by M2.** The original existing-PR shortcut skipped Council checks. Recovery now requires complete inputs and no refusal; it cannot bypass SOW authority. The no-second-POST property is retained after those checks.
+ - **The hook enforces only the branch-level rules** (`prefix`, `architect_own`, `not_fork`). A rule that needs a title, a body or other PRs (`title`, `body_sow`, `one_ready_pr`), or one added later, can never stop a push, so a review fix to your own ready PR is never blocked.
+ - **The answer is bound to the request.** Besides the checks above, the council's answer must name the requested repository and head repository (when sent) and the exact commit (when sent), and must carry `config_digest`, `serve_version` and a parseable `checked_at`; otherwise it is "unavailable". A call to the council is bounded (45 s by default).
+ - **`clone_origin` reads every push URL** (`git config --get-all`): origin may only push to the fork, and every push URL of `upstream` must be `DISABLED` (there must be one). A config git cannot read is an error, not "no remote".
+@@ -61,7 +75,7 @@ The council's `precheck` verb and endpoint (the council builds them; the recorde
+ - `zeo pr` always sends `--head-repo` (the fork of the repository, `<ForkOwner>/<name>`, unless you pass one), because serve does not default it: without it `not_fork` would be skipped and the head-repository binding would never apply.
+ - A zeocouncil that predates the `precheck` verb answers "unknown command" with exit 2; that is the verb being **unavailable** (exit 6), not a request the council rejected.
+ - The call to the council is bounded at 45 seconds, longer than serve's own 30 second GitHub-read budget.
+-- `existing=true` is a success because an open PR for the head exists; it does not check that the fork's branch still matches your local head. Push, then `zeo pr lint`, to see the current state.
++- `existing=true` now follows required-input, fork/local and exact PR-head readback checks.
+ - **Rollout:** do not install the hook in a seat clone before the council's `precheck` is installed (zeocouncil 4469b434); until then the hook fails closed and every push from a hooked clone is refused.
+ 
+ ## The `sow:` line (sow-identity v1)
+@@ -69,7 +83,9 @@ The council's `precheck` verb and endpoint (the council builds them; the recorde
+ Every PR body and every commit carries a line `sow: <STREAM>-SOW-<n>` (optionally ` rev <x>`), and nothing else on that line; prose goes on the next line. The grammar is `^sow: ([A-Za-z0-9][A-Za-z0-9-]*-SOW-[0-9]{1,5})( rev [a-z0-9]{1,8})?$`, the council's own. A trailer line counts.
+ 
+ - **`zeo pr lint` and `zeo pr open`** add three local rules (`source: local`): `body_sow_grammar` (the body has such a line; a `sow:` line that is prose is named), `commit_sow_grammar` (every non-merge commit in the range `merge-base(upstream/<base> or origin/<base>, head)..head` authored on or after **2026-10-17T00:00:00Z** has such a line; older commits and merge commits are exempt, a revert is not), and `sow_resolves`.
+-- **`sow_resolves` is `info` until zeo-rt's resolver (`zeo sow resolve`) is wired**: "not resolved, only the grammar was checked". It is never `ok` unwired.
++- **`sow_resolves` is `info` until zeo-rt's authoritative resolver is adopted**: "not resolved, only the grammar was checked". It is never `ok` unwired: lint is exit7/UNVERIFIED and Open is exit6 with no creation. A resolver error remains explicit refusal/exit3. Positive test resolvers are synthetic fixtures, not production binding adapters.
++
++The ordinary assignment adapter accepts value-only exact context (seat, numeric repository id, ref) and an owner-injected Read/Recheck capability. It freezes the context, requires exact returned context/SOW plus a nonempty active revision, and rechecks that exact revision immediately before a positive result. Known-negative, unavailable and read/recheck error remain distinct; unknown enums, mismatches, typed nil and malformed callbacks cannot become positive. Constructing the adapter does not authenticate a caller. Production Env stays nil until Runtime's protected authoritative implementation and receiving are adopted; no corpus, actor flag, branch-derived identity or caller authenticated boolean substitutes for them.
+ - **The range:** more than 200 commits is refused (never truncated); a refusal names at most 5 short shas and the count of the rest; a clone without `upstream/<base>` or `origin/<base>` cannot judge the range and refuses, never reads it as empty.
+ - **The pre-push hook** also judges the commits being pushed (since the remote's tip, or since the base branch for a new branch); a commit refusal is listed with any council refusal. Tags and deletes are not judged.
+ - **The commit-msg hook** (`zeo pr hook install` writes it beside pre-push) refuses a message without the line when the commit is made on or after the cutoff.
+diff --git a/internal/prlint/assignment.go b/internal/prlint/assignment.go
+new file mode 100644
+index 00000000..c3a2087c
+--- /dev/null
++++ b/internal/prlint/assignment.go
+@@ -0,0 +1,126 @@
++package prlint
++
++import (
++	"context"
++	"errors"
++	"reflect"
++)
++
++// AssignmentContext is a value bound by Runtime's authenticated receiving.
++// Constructing this value or an adapter never authenticates its caller.
++type AssignmentContext struct {
++	Seat         string
++	RepositoryID int64
++	Ref          string
++}
++
++type AssignmentOutcome string
++
++const (
++	AssignmentActive      AssignmentOutcome = "active"
++	AssignmentNegative    AssignmentOutcome = "known_negative"
++	AssignmentUnavailable AssignmentOutcome = "unavailable"
++)
++
++type BindingObservation struct {
++	Context  AssignmentContext
++	SOWID    string
++	Revision string
++	Outcome  AssignmentOutcome
++}
++
++// AuthenticatedAssignmentReader must be supplied by the receiving owner.
++// It is not a registry, authorizer, or implementation of the protected reader.
++// Panic recovery covers only the calling goroutine. The reader owns cancellation
++// and cleanup of any goroutines it starts and must handle their failures itself.
++// Before production wiring, receiving must construct the resolver per request
++// with the authenticated repository ID and ref matching that request's target.
++type AuthenticatedAssignmentReader interface {
++	Read(context.Context, AssignmentContext, string) (BindingObservation, error)
++	Recheck(context.Context, AssignmentContext, string) error
++}
++
++// ErrAssignmentUnavailable denotes an explicit unavailable observation, not a
++// failed read. Actual read/recheck errors retain the existing refusal behavior.
++var ErrAssignmentUnavailable = errors.New("authoritative assignment capability is unavailable")
++
++type assignmentResolver struct {
++	fixed  AssignmentContext
++	reader AuthenticatedAssignmentReader
++}
++
++// NewAssignmentResolver freezes the exact owner-supplied context. No production
++// Env uses this constructor until Runtime adopts a real authenticated reader.
++func NewAssignmentResolver(fixed AssignmentContext, reader AuthenticatedAssignmentReader) (Resolver, error) {
++	if fixed.Seat == "" || fixed.RepositoryID <= 0 || fixed.Ref == "" || nilAssignmentReader(reader) {
++		return nil, errors.New("assignment context or capability is malformed")
++	}
++	return &assignmentResolver{fixed: fixed, reader: reader}, nil
++}
++
++func nilAssignmentReader(reader AuthenticatedAssignmentReader) bool {
++	if reader == nil {
++		return true
++	}
++	v := reflect.ValueOf(reader)
++	switch v.Kind() {
++	case reflect.Chan, reflect.Func, reflect.Interface, reflect.Map, reflect.Pointer, reflect.Slice:
++		return v.IsNil()
++	}
++	return false
++}
++
++func readAssignment(ctx context.Context, reader AuthenticatedAssignmentReader, fixed AssignmentContext, id string) (observation BindingObservation, err error) {
++	defer func() {
++		if recover() != nil {
++			observation = BindingObservation{}
++			err = errors.New("assignment read capability failed")
++		}
++	}()
++	observation, err = reader.Read(ctx, fixed, id)
++	if err != nil {
++		return BindingObservation{}, errors.New("assignment read capability failed")
++	}
++	return observation, nil
++}
++
++func recheckAssignment(ctx context.Context, reader AuthenticatedAssignmentReader, fixed AssignmentContext, revision string) (err error) {
++	defer func() {
++		if recover() != nil {
++			err = errors.New("assignment recheck capability failed")
++		}
++	}()
++	if reader.Recheck(ctx, fixed, revision) != nil {
++		return errors.New("assignment recheck failed")
++	}
++	return nil
++}
++
++func (r *assignmentResolver) Resolve(ctx context.Context, id string) (bool, string, error) {
++	if r == nil || id == "" || nilAssignmentReader(r.reader) {
++		return false, "", errors.New("assignment context or capability is malformed")
++	}
++	observation, err := readAssignment(ctx, r.reader, r.fixed, id)
++	if err != nil {
++		return false, "", err
++	}
++	if observation.Context != r.fixed || observation.SOWID != id {
++		return false, "", errors.New("assignment observation does not match the frozen context and SOW")
++	}
++	switch observation.Outcome {
++	case AssignmentUnavailable:
++		return false, "", ErrAssignmentUnavailable
++	case AssignmentNegative:
++		return false, "the SOW is not the active assignment for the bound context", nil
++	case AssignmentActive:
++		if observation.Revision == "" {
++			return false, "", errors.New("active assignment has no revision")
++		}
++		if err := recheckAssignment(ctx, r.reader, r.fixed, observation.Revision); err != nil {
++			return false, "", err
++		}
++		return true, "", nil
++	default:
++		return false, "", errors.New("assignment observation has an unsupported outcome")
++	}
++}
+diff --git a/internal/prlint/assignment_test.go b/internal/prlint/assignment_test.go
+new file mode 100644
+index 00000000..2a4e8f83
+--- /dev/null
++++ b/internal/prlint/assignment_test.go
+@@ -0,0 +1,131 @@
++package prlint
++
++import (
++	"context"
++	"errors"
++	"reflect"
++	"strings"
++	"testing"
++)
++
++type assignmentFixture struct {
++	observation             BindingObservation
++	readErr, recheckErr     error
++	panicRead, panicRecheck bool
++	contexts                []AssignmentContext
++	revisions               []string
++	reads, rechecks         int
++}
++
++func (f *assignmentFixture) Read(_ context.Context, fixed AssignmentContext, _ string) (BindingObservation, error) {
++	f.reads++
++	f.contexts = append(f.contexts, fixed)
++	if f.panicRead {
++		panic("private capability detail")
++	}
++	return f.observation, f.readErr
++}
++func (f *assignmentFixture) Recheck(_ context.Context, fixed AssignmentContext, revision string) error {
++	f.rechecks++
++	f.contexts = append(f.contexts, fixed)
++	f.revisions = append(f.revisions, revision)
++	if f.panicRecheck {
++		panic("private capability detail")
++	}
++	return f.recheckErr
++}
++
++func assignmentControl() (AssignmentContext, *assignmentFixture) {
++	fixed := AssignmentContext{Seat: "zeo-rt-pr", RepositoryID: 1328057021, Ref: "refs/heads/topic"}
++	return fixed, &assignmentFixture{observation: BindingObservation{Context: fixed, SOWID: "zeo-rt-pr-SOW-02", Revision: "owner-revision-1", Outcome: AssignmentActive}}
++}
++
++func TestAssignmentContextIsFrozenAndRecheckedExactly(t *testing.T) {
++	fixed, fixture := assignmentControl()
++	original := fixed
++	resolver, err := NewAssignmentResolver(fixed, fixture)
++	if err != nil {
++		t.Fatal(err)
++	}
++	fixed.Seat = "another-seat"
++	fixed.RepositoryID++
++	fixed.Ref = "refs/heads/other"
++	ok, _, err := resolver.Resolve(context.Background(), "zeo-rt-pr-SOW-02")
++	if err != nil || !ok || fixture.reads != 1 || fixture.rechecks != 1 || !reflect.DeepEqual(fixture.contexts, []AssignmentContext{original, original}) || !reflect.DeepEqual(fixture.revisions, []string{"owner-revision-1"}) {
++		t.Fatalf("fixed context/revision not preserved: ok=%v err=%v fixture=%+v", ok, err, fixture)
++	}
++}
++
++func TestAssignmentObservationCannotSubstituteAuthority(t *testing.T) {
++	for name, mutate := range map[string]func(*assignmentFixture){
++		"seat":                       func(f *assignmentFixture) { f.observation.Context.Seat = "ZEO-RT-PR" },
++		"repository":                 func(f *assignmentFixture) { f.observation.Context.RepositoryID++ },
++		"ref":                        func(f *assignmentFixture) { f.observation.Context.Ref = "refs/heads/other" },
++		"sow":                        func(f *assignmentFixture) { f.observation.SOWID = "zeo-rt-pr-SOW-01" },
++		"revision":                   func(f *assignmentFixture) { f.observation.Revision = "" },
++		"unknown outcome":            func(f *assignmentFixture) { f.observation.Outcome = "future" },
++		"zero outcome":               func(f *assignmentFixture) { f.observation.Outcome = "" },
++		"read error":                 func(f *assignmentFixture) { f.readErr = errors.New("read failed") },
++		"read marker is still error": func(f *assignmentFixture) { f.readErr = ErrAssignmentUnavailable },
++		"read panic":                 func(f *assignmentFixture) { f.panicRead = true },
++		"recheck panic":              func(f *assignmentFixture) { f.panicRecheck = true },
++	} {
++		t.Run(name, func(t *testing.T) {
++			fixed, f := assignmentControl()
++			mutate(f)
++			res, err := NewAssignmentResolver(fixed, f)
++			if err != nil {
++				t.Fatal(err)
++			}
++			rule := resolveRule(context.Background(), res, "zeo-rt-pr-SOW-02")
++			if rule.Result != Refuse || strings.Contains(rule.Reason, "private capability detail") {
++				t.Fatalf("unsafe outcome: %+v", rule)
++			}
++		})
++	}
++}
++
++func TestAssignmentRecheckIsRequiredForPositive(t *testing.T) {
++	fixed, f := assignmentControl()
++	f.recheckErr = errors.New("revision changed after observation")
++	res, err := NewAssignmentResolver(fixed, f)
++	if err != nil {
++		t.Fatal(err)
++	}
++	ok, _, err := res.Resolve(context.Background(), "zeo-rt-pr-SOW-02")
++	if ok || err == nil || f.rechecks != 1 || len(f.revisions) != 1 || f.revisions[0] != "owner-revision-1" {
++		t.Fatalf("positive escaped failed exact recheck: ok=%v err=%v fixture=%+v", ok, err, f)
++	}
++}
++
++func TestAssignmentNegativeAndUnavailableRemainDistinct(t *testing.T) {
++	for outcome, want := range map[AssignmentOutcome]string{AssignmentNegative: Refuse, AssignmentUnavailable: Info} {
++		fixed, f := assignmentControl()
++		f.observation.Outcome = outcome
++		f.observation.Revision = ""
++		res, err := NewAssignmentResolver(fixed, f)
++		if err != nil {
++			t.Fatal(err)
++		}
++		rule := resolveRule(context.Background(), res, "zeo-rt-pr-SOW-02")
++		if rule.Result != want || f.rechecks != 0 {
++			t.Fatalf("%s: rule=%+v rechecks=%d", outcome, rule, f.rechecks)
++		}
++	}
++}
++
++func TestAssignmentMalformedCapabilityDoesNotPanic(t *testing.T) {
++	fixed, _ := assignmentControl()
++	var typedNil *assignmentFixture
++	for _, reader := range []AuthenticatedAssignmentReader{nil, typedNil} {
++		if res, err := NewAssignmentResolver(fixed, reader); err == nil || res != nil {
++			t.Fatal("nil capability accepted")
++		}
++	}
++	for _, bad := range []AssignmentContext{{RepositoryID: 1, Ref: "x"}, {Seat: "s", Ref: "x"}, {Seat: "s", RepositoryID: 1}} {
++		_, f := assignmentControl()
++		if _, err := NewAssignmentResolver(bad, f); err == nil {
++			t.Fatal("malformed context accepted")
++		}
++	}
++}
+diff --git a/internal/prlint/lint.go b/internal/prlint/lint.go
+index f0ead9af..f6ce4b74 100644
+--- a/internal/prlint/lint.go
++++ b/internal/prlint/lint.go
+@@ -139,6 +139,8 @@ func Lint(ctx context.Context, p Prechecker, g Git, env Env, req Request) (Docum
+ 	}
+ 	commits, cerr := g.Commits(ctx, headRef(req), []string{"upstream/" + base, "origin/" + base})
+ 	doc.Rules = append(doc.Rules, commitRuleWithBase(commits, cerr, base))
+-	doc.OK = len(doc.Refusals()) == 0
++	if err := doc.classify(); err != nil {
++		return Document{}, err
++	}
+ 	return doc, nil
+ }
+diff --git a/internal/prlint/model.go b/internal/prlint/model.go
+index 9dd675b5..5a3f620b 100644
+--- a/internal/prlint/model.go
++++ b/internal/prlint/model.go
+@@ -74,11 +74,22 @@ type Prechecker interface {
+ 	Precheck(ctx context.Context, r Request) (Precheck, error)
+ }
+ 
+-// ErrUnavailable is the council's verb not answering. It is never read as a
+-// pass and never replaced by a local guess.
+-type ErrUnavailable struct{ Reason string }
++// ErrUnavailable marks unavailable Council, rule, lookup or observation input.
++// It is never read as a pass or replaced by a local guess.
++type ErrUnavailable struct {
++	Reason string
++	Source string
++	Cause  error
++}
++
++func (e *ErrUnavailable) Unwrap() error { return e.Cause }
+ 
+-func (e *ErrUnavailable) Error() string { return "the council's precheck is unavailable: " + e.Reason }
++func (e *ErrUnavailable) Error() string {
++	if e.Source == "rules" || e.Source == "head" || e.Source == "lookup" {
++		return "PR " + e.Source + " observation is unavailable: " + e.Reason
++	}
++	return "the council's precheck is unavailable: " + e.Reason
++}
+ 
+ // IsUnavailable reports whether err is an ErrUnavailable.
+ func IsUnavailable(err error) bool {
+@@ -92,15 +103,17 @@ func unavailable(format string, a ...any) error {
+ 
+ // Document is zeo.pr-lint/v1.
+ type Document struct {
+-	Schema   string        `json:"schema"`
+-	Repo     string        `json:"repo"`
+-	Head     string        `json:"head"`
+-	HeadSHA  string        `json:"head_sha"`
+-	Title    string        `json:"title"`
+-	BodyFile string        `json:"body_file"`
+-	Rules    []Rule        `json:"rules"`
+-	OK       bool          `json:"ok"`
+-	Precheck PrecheckBrief `json:"precheck"`
++	Schema          string        `json:"schema"`
++	Repo            string        `json:"repo"`
++	Head            string        `json:"head"`
++	HeadSHA         string        `json:"head_sha"`
++	Title           string        `json:"title"`
++	BodyFile        string        `json:"body_file"`
++	Rules           []Rule        `json:"rules"`
++	OK              bool          `json:"ok"`
++	Readiness       string        `json:"readiness"`
++	UnverifiedRules []string      `json:"unverified_rules"`
++	Precheck        PrecheckBrief `json:"precheck"`
+ }
+ 
+ // PrecheckBrief names which council answer a lint rests on.
+diff --git a/internal/prlint/observation_test.go b/internal/prlint/observation_test.go
+new file mode 100644
+index 00000000..63297c64
+--- /dev/null
++++ b/internal/prlint/observation_test.go
+@@ -0,0 +1,271 @@
++package prlint
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"os"
++	"strings"
++	"testing"
++	"time"
++)
++
++func boundObservation(number int) PRObservation {
++	return PRObservation{Number: number, HeadSHA: strings.Repeat("a", 40), BaseRef: "main", HeadRepo: "matorclawson/zeoarchitect", HeadRef: "zeoarchitect/x", BaseRepo: "rodriveracom/zeoarchitect", State: "open"}
++}
++
++func TestObservedPRContextAndBaseAreBound(t *testing.T) {
++	cases := []struct {
++		name        string
++		change      func(*PRObservation)
++		unavailable bool
++		match       bool
++	}{
++		{"match", func(*PRObservation) {}, false, true},
++		{"repository-case", func(o *PRObservation) {
++			o.HeadRepo = strings.ToUpper(o.HeadRepo)
++			o.BaseRepo = strings.ToUpper(o.BaseRepo)
++		}, false, true},
++		{"wrong-base", func(o *PRObservation) { o.BaseRef = "develop" }, false, false},
++		{"base-case", func(o *PRObservation) { o.BaseRef = "Main" }, false, false},
++		{"base-space", func(o *PRObservation) { o.BaseRef = "main " }, false, false},
++		{"wrong-head-repo", func(o *PRObservation) { o.HeadRepo = "another/zeoarchitect" }, false, false},
++		{"wrong-head-ref", func(o *PRObservation) { o.HeadRef = "zeoarchitect/other" }, false, false},
++		{"ref-case", func(o *PRObservation) { o.HeadRef = "zeoarchitect/X" }, false, false},
++		{"wrong-base-repo", func(o *PRObservation) { o.BaseRepo = "rodriveracom/other" }, false, false},
++		{"closed", func(o *PRObservation) { o.State = "closed" }, false, false},
++		{"missing-state", func(o *PRObservation) { o.State = "" }, true, false},
++		{"invalid-state", func(o *PRObservation) { o.State = "unknown" }, true, false},
++		{"missing-head-repo", func(o *PRObservation) { o.HeadRepo = "" }, true, false},
++		{"missing-base-repo", func(o *PRObservation) { o.BaseRepo = "" }, true, false},
++		{"wrong-number", func(o *PRObservation) { o.Number = 100 }, true, false},
++		{"missing-base", func(o *PRObservation) { o.BaseRef = "" }, true, false},
++		{"missing-head", func(o *PRObservation) { o.HeadSHA = "" }, true, false},
++		{"invalid-head", func(o *PRObservation) { o.HeadSHA = strings.Repeat("z", 40) }, true, false},
++	}
++	for _, tc := range cases {
++		t.Run(tc.name, func(t *testing.T) {
++			o := boundObservation(7)
++			tc.change(&o)
++			gh := &fakeGH{existing: "https://github.com/rodriveracom/zeoarchitect/pull/7", observation: &o}
++			doc, err := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, req(t), OpenOptions{})
++			if doc.URL != gh.existing || doc.Number != 7 || doc.Request == nil || gh.created != 0 || doc.Created {
++				t.Fatalf("observed checkpoint lost: doc=%+v err=%v creates=%d", doc, err, gh.created)
++			}
++			if tc.match {
++				if err != nil || !doc.Existing {
++					t.Fatalf("exact context rejected: doc=%+v err=%v", doc, err)
++				}
++				return
++			}
++			if err == nil || doc.Existing {
++				t.Fatalf("unbound observation accepted: doc=%+v", doc)
++			}
++			if tc.unavailable {
++				var u *ErrUnavailable
++				if !errors.As(err, &u) || u.Source != "head" {
++					t.Fatalf("invalid observation was not unavailable: %v", err)
++				}
++			} else {
++				var refused *ErrRefused
++				if !errors.As(err, &refused) {
++					t.Fatalf("wrong context was not refused: %v", err)
++				}
++			}
++		})
++	}
++	for _, requested := range []string{"", "main", "Main", "main "} {
++		t.Run("requested-base-"+requested, func(t *testing.T) {
++			r := req(t)
++			r.Base = requested
++			gh := &fakeGH{existing: "https://github.com/rodriveracom/zeoarchitect/pull/7"}
++			doc, err := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, r, OpenOptions{})
++			want := requested == "" || requested == "main"
++			if (err == nil) != want || doc.Existing != want || gh.created != 0 {
++				t.Fatalf("requested base normalized or lost: base=%q doc=%+v err=%v", requested, doc, err)
++			}
++		})
++	}
++	for _, tc := range cases {
++		t.Run("post-create-"+tc.name, func(t *testing.T) {
++			o := boundObservation(9)
++			tc.change(&o)
++			gh := &fakeGH{observation: &o}
++			doc, err := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, req(t), OpenOptions{})
++			if gh.created != 1 || !doc.Created || doc.Number != 9 || doc.URL == "" || doc.Request == nil {
++				t.Fatalf("created checkpoint lost: %+v err=%v", doc, err)
++			}
++			if tc.match {
++				if err != nil || doc.CreationUnverified {
++					t.Fatalf("valid created identity rejected: %v", err)
++				}
++			} else {
++				var u *ErrCreationUnverified
++				if !errors.As(err, &u) || !doc.CreationUnverified {
++					t.Fatalf("unbound created identity accepted: %+v err=%v", doc, err)
++				}
++			}
++		})
++	}
++}
++
++func TestAmbiguousExistingCandidatesAlwaysRefuse(t *testing.T) {
++	a := PRLocator{URL: "https://github.com/rodriveracom/zeoarchitect/pull/7", Number: 7}
++	b := PRLocator{URL: "https://github.com/rodriveracom/zeoarchitect/pull/8", Number: 8}
++	for _, candidates := range [][]PRLocator{{a, b}, {b, a}} {
++		gh := &fakeGH{candidates: candidates}
++		doc, err := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, req(t), OpenOptions{})
++		var refused *ErrRefused
++		if !errors.As(err, &refused) || gh.created != 0 || doc.Existing || doc.URL != "" || doc.Number != 0 || len(doc.ExistingCandidates) != 2 || doc.ExistingCandidates[0] != candidates[0] || doc.Request == nil {
++			t.Fatalf("ambiguous sample selected or lost: doc=%+v err=%v creates=%d", doc, err, gh.created)
++		}
++	}
++}
++
++func TestLibraryRejectsMalformedLookupWithoutCreating(t *testing.T) {
++	valid := PRLocator{URL: "https://github.com/rodriveracom/zeoarchitect/pull/7", Number: 7}
++	badURLs := []string{"", "not-a-url", "http://github.com/rodriveracom/zeoarchitect/pull/7", "https://example.invalid/rodriveracom/zeoarchitect/pull/7", "https://github.com:443/rodriveracom/zeoarchitect/pull/7", "https://user@github.com/rodriveracom/zeoarchitect/pull/7", "https://github.com/rodriveracom/zeoarchitect/pull/07", "https://github.com/rodriveracom/zeoarchitect/pull/7/", "https://github.com/rodriveracom/zeoarchitect/pull/7?x=1", "https://github.com/rodriveracom/zeoarchitect/pull/7#x", "https://github.com/rodriveracom/zeoarchitect/pull/7#", "https://github.com/rodriveracom/zeoarchitect/pull/7?", "https://github.com/rodriveracom/other/pull/7", "https://github.com/rodriveracom/zeoarchitect/Pull/7", "https://github.com/rodriveracom/zeoarchitect/pull/%37"}
++	samples := [][]PRLocator{{{URL: valid.URL, Number: 0}}, {valid, valid}, {valid, {URL: valid.URL, Number: 8}}, {valid,
++		{URL: "https://github.com/rodriveracom/zeoarchitect/pull/8", Number: 8},
++		{URL: "https://github.com/rodriveracom/zeoarchitect/pull/9", Number: 9}}}
++	for _, u := range badURLs {
++		samples = append(samples, []PRLocator{{URL: u, Number: 7}})
++	}
++	for i, sample := range samples {
++		t.Run(fmt.Sprint(i), func(t *testing.T) {
++			gh := &fakeGH{candidates: sample}
++			doc, err := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, req(t), OpenOptions{})
++			var unavailable *ErrUnavailable
++			if !errors.As(err, &unavailable) || unavailable.Source != "lookup" || strings.Contains(err.Error(), "council") || gh.created != 0 || doc.Existing || doc.Request == nil {
++				t.Fatalf("malformed lookup allowed: doc=%+v err=%v creates=%d", doc, err, gh.created)
++			}
++		})
++	}
++	// Host and repository spelling canonicalize case only, not the pull number/path.
++	caseURL := strings.Replace(valid.URL, "github.com/rodriveracom/zeoarchitect", "GITHUB.COM/RODRIVERACOM/ZEOARCHITECT", 1)
++	gh := &fakeGH{existing: caseURL}
++	doc, err := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, req(t), OpenOptions{})
++	if err != nil || !doc.Existing || gh.created != 0 {
++		t.Fatalf("canonical repository case refused: %+v %v", doc, err)
++	}
++	for _, cause := range []error{context.Canceled, context.DeadlineExceeded, errors.New("transport failure")} {
++		gh := &fakeGH{err: cause}
++		doc, err := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, req(t), OpenOptions{})
++		var u *ErrUnavailable
++		if !errors.As(err, &u) || u.Source != "lookup" || !errors.Is(err, cause) || gh.created != 0 || doc.Request == nil {
++			t.Fatalf("lookup failure treated as empty: %+v %v", doc, err)
++		}
++	}
++}
++
++func TestGHCLILookupRejectsNonListJSON(t *testing.T) {
++	for _, body := range []string{"null", "{}", "invalid", `[{"number":"bad"}]`} {
++		g := GHCLI{Run: func(context.Context, string, ...string) ([]byte, error) { return []byte(body), nil }}
++		_, err := g.OpenPRsForHead(context.Background(), "o/r", "f", "b")
++		var u *ErrUnavailable
++		if !errors.As(err, &u) || u.Source != "lookup" {
++			t.Fatalf("invalid JSON list not unavailable: %q %v", body, err)
++		}
++	}
++	g := GHCLI{Run: func(context.Context, string, ...string) ([]byte, error) { return []byte(`[]`), nil }}
++	rows, err := g.OpenPRsForHead(context.Background(), "o/r", "f", "b")
++	if err != nil || len(rows) != 0 {
++		t.Fatalf("valid empty list rejected: %+v %v", rows, err)
++	}
++}
++
++func TestGHContextChild(t *testing.T) {
++	marker := os.Getenv("ZEO_PR_CONTEXT_TEST_MARKER")
++	if marker == "" {
++		return
++	}
++	if err := os.WriteFile(marker, []byte("ready"), 0600); err != nil {
++		os.Exit(2)
++	}
++	for {
++		time.Sleep(time.Second)
++	}
++}
++
++func TestRunGHPreservesContextAfterChildStarts(t *testing.T) {
++	for _, deadline := range []bool{false, true} {
++		t.Run(fmt.Sprint(deadline), func(t *testing.T) {
++			marker := t.TempDir() + "/ready"
++			t.Setenv("ZEO_PR_CONTEXT_TEST_MARKER", marker)
++			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
++			defer cancel()
++			if deadline {
++				ctx, cancel = context.WithTimeout(context.Background(), 2*time.Second)
++				defer cancel()
++			}
++			done := make(chan error, 1)
++			go func() { _, err := runGH(ctx, os.Args[0], "-test.run=^TestGHContextChild$"); done <- err }()
++			ready := false
++			limit := time.After(5 * time.Second)
++			for !ready {
++				if _, err := os.Stat(marker); err == nil {
++					ready = true
++					break
++				}
++				select {
++				case err := <-done:
++					t.Fatalf("child failed before ready: %v", err)
++				case <-limit:
++					cancel()
++					<-done
++					t.Fatal("child not ready within bound")
++				case <-time.After(10 * time.Millisecond):
++				}
++			}
++			if !deadline {
++				cancel()
++			}
++			select {
++			case err := <-done:
++				if !errors.Is(err, ctx.Err()) {
++					t.Fatalf("running context cause lost: got %v want %v", err, ctx.Err())
++				}
++			case <-time.After(5 * time.Second):
++				cancel()
++				<-done
++				t.Fatal("child not reaped within bound")
++			}
++		})
++	}
++}
++
++func TestGHCLIPreservesOriginalContextOutcome(t *testing.T) {
++	for _, lookup := range []bool{false, true} {
++		ctx, cancel := context.WithCancel(context.Background())
++		g := GHCLI{Run: func(context.Context, string, ...string) ([]byte, error) {
++			cancel()
++			return nil, errors.New("signal: killed; private upstream detail")
++		}}
++		var err error
++		if lookup {
++			_, err = g.OpenPRsForHead(ctx, "o/r", "f", "b")
++		} else {
++			_, err = g.ObservePR(ctx, "o/r", 9)
++		}
++		if !errors.Is(err, context.Canceled) || strings.Contains(err.Error(), "private upstream detail") {
++			t.Fatalf("context cause lost or leaked: %v", err)
++		}
++		var u *ErrUnavailable
++		if !errors.As(err, &u) || lookup && u.Source != "lookup" || !lookup && u.Source != "head" {
++			t.Fatalf("wrong context source: %v", err)
++		}
++	}
++	ctx, cancel := context.WithCancel(context.Background())
++	g := GHCLI{Run: func(context.Context, string, ...string) ([]byte, error) { cancel(); return []byte(`[]`), nil }}
++	rows, err := g.OpenPRsForHead(ctx, "o/r", "f", "b")
++	if err != nil || len(rows) != 0 {
++		t.Fatalf("completed command replaced by late cancellation: rows=%+v err=%v", rows, err)
++	}
++	for _, cause := range []error{context.Canceled, context.DeadlineExceeded} {
++		gh := &fakeGH{headErr: cause}
++		doc, err := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, req(t), OpenOptions{})
++		if !errors.Is(err, cause) || !doc.Created || !doc.CreationUnverified || gh.created != 1 {
++			t.Fatalf("created context failure lost: doc=%+v err=%v", doc, err)
++		}
++	}
++}
+diff --git a/internal/prlint/open.go b/internal/prlint/open.go
+index ec642d37..6e91fb97 100644
+--- a/internal/prlint/open.go
++++ b/internal/prlint/open.go
+@@ -3,23 +3,41 @@ package prlint
+ import (
+ 	"bytes"
+ 	"context"
++	"encoding/hex"
+ 	"encoding/json"
+ 	"errors"
+ 	"fmt"
+ 	"net/url"
+ 	"os"
+ 	"os/exec"
++	"strconv"
+ 	"strings"
+ )
+ 
+ // GitHub is the whole write surface of `zeo pr open`: it lists open PRs for one
+ // head and creates one PR. Nothing else (no merge, approve, label or comment).
+ type GitHub interface {
+-	OpenPRForHead(ctx context.Context, repo, headOwner, branch string) (url string, number int, found bool, err error)
++	OpenPRsForHead(ctx context.Context, repo, headOwner, branch string) ([]PRLocator, error)
+ 	CreatePR(ctx context.Context, repo, head, base, title, bodyFile string, draft bool) (url string, number int, err error)
++	ObservePR(ctx context.Context, repo string, number int) (PRObservation, error)
+ }
+ 
+-// GHCLI uses the gh binary with exactly two calls.
++type PRLocator struct {
++	URL    string `json:"url"`
++	Number int    `json:"number"`
++}
++
++type PRObservation struct {
++	Number   int
++	HeadSHA  string
++	BaseRef  string
++	HeadRepo string
++	HeadRef  string
++	BaseRepo string
++	State    string
++}
++
++// GHCLI uses only scoped PR reads and the one creation POST.
+ type GHCLI struct {
+ 	Bin string
+ 	Run func(ctx context.Context, bin string, args ...string) ([]byte, error)
+@@ -30,11 +48,14 @@ func runGH(ctx context.Context, bin string, args ...string) ([]byte, error) {
+ 	var out, errb bytes.Buffer
+ 	cmd.Stdout, cmd.Stderr = &out, &errb
+ 	if err := cmd.Run(); err != nil {
++		if ctx.Err() != nil {
++			return nil, fmt.Errorf("gh command interrupted: %w", ctx.Err())
++		}
+ 		msg := strings.TrimSpace(errb.String())
+ 		if i := strings.IndexByte(msg, '\n'); i >= 0 {
+ 			msg = msg[:i]
+ 		}
+-		return nil, fmt.Errorf("gh: %v: %s", err, redact(msg))
++		return nil, fmt.Errorf("gh: %w: %s", err, redact(msg))
+ 	}
+ 	return out.Bytes(), nil
+ }
+@@ -57,26 +78,31 @@ func (g GHCLI) run(ctx context.Context, args ...string) ([]byte, error) {
+ 	if run == nil {
+ 		run = runGH
+ 	}
+-	return run(ctx, bin, args...)
++	out, err := run(ctx, bin, args...)
++	if err != nil && ctx.Err() != nil {
++		return nil, fmt.Errorf("gh command interrupted: %w", ctx.Err())
++	}
++	return out, err
+ }
+ 
+-// OpenPRForHead implements GitHub (a GET).
+-func (g GHCLI) OpenPRForHead(ctx context.Context, repo, headOwner, branch string) (string, int, bool, error) {
+-	out, err := g.run(ctx, "api", "-X", "GET", "repos/"+repo+"/pulls?state=open&head="+url.QueryEscape(headOwner+":"+branch))
++// OpenPRsForHead returns a bounded ambiguity sample, never a complete inventory.
++func (g GHCLI) OpenPRsForHead(ctx context.Context, repo, headOwner, branch string) ([]PRLocator, error) {
++	out, err := g.run(ctx, "api", "-X", "GET", "repos/"+repo+"/pulls?state=open&head="+url.QueryEscape(headOwner+":"+branch)+"&per_page=2")
+ 	if err != nil {
+-		return "", 0, false, err
++		return nil, &ErrUnavailable{Source: "lookup", Reason: "existing PR lookup failed", Cause: err}
+ 	}
+ 	var list []struct {
+ 		Number  int    `json:"number"`
+ 		HTMLURL string `json:"html_url"`
+ 	}
+-	if err := json.Unmarshal(out, &list); err != nil {
+-		return "", 0, false, errors.New("gh returned invalid pull list JSON")
++	if err := json.Unmarshal(out, &list); err != nil || list == nil {
++		return nil, &ErrUnavailable{Source: "lookup", Reason: "existing PR lookup returned an invalid list", Cause: err}
+ 	}
+-	if len(list) == 0 {
+-		return "", 0, false, nil
++	locators := make([]PRLocator, 0, len(list))
++	for _, pr := range list {
++		locators = append(locators, PRLocator{URL: pr.HTMLURL, Number: pr.Number})
+ 	}
+-	return list[0].HTMLURL, list[0].Number, true, nil
++	return locators, nil
+ }
+ 
+ // CreatePR implements GitHub (the one POST).
+@@ -93,25 +119,120 @@ func (g GHCLI) CreatePR(ctx context.Context, repo, head, base, title, bodyFile s
+ 		Number  int    `json:"number"`
+ 		HTMLURL string `json:"html_url"`
+ 	}
+-	if err := json.Unmarshal(out, &pr); err != nil || pr.HTMLURL == "" {
+-		return "", 0, errors.New("gh created a PR but returned no URL")
++	if err := json.Unmarshal(out, &pr); err != nil || pr.HTMLURL == "" || pr.Number <= 0 {
++		return pr.HTMLURL, pr.Number, errors.New("gh creation response has no verified PR locator")
+ 	}
+ 	return pr.HTMLURL, pr.Number, nil
+ }
+ 
++func (g GHCLI) ObservePR(ctx context.Context, repo string, number int) (PRObservation, error) {
++	if number <= 0 {
++		return PRObservation{}, &ErrUnavailable{Source: "head", Reason: "invalid PR number for observation"}
++	}
++	out, err := g.run(ctx, "api", "-X", "GET", fmt.Sprintf("repos/%s/pulls/%d", repo, number))
++	if err != nil {
++		return PRObservation{}, &ErrUnavailable{Source: "head", Reason: "PR observation failed", Cause: err}
++	}
++	var pr struct {
++		Number int    `json:"number"`
++		State  string `json:"state"`
++		Head   struct {
++			SHA  string `json:"sha"`
++			Ref  string `json:"ref"`
++			Repo struct {
++				FullName string `json:"full_name"`
++			} `json:"repo"`
++		} `json:"head"`
++		Base struct {
++			Ref  string `json:"ref"`
++			Repo struct {
++				FullName string `json:"full_name"`
++			} `json:"repo"`
++		} `json:"base"`
++	}
++	if json.Unmarshal(out, &pr) != nil {
++		return PRObservation{}, &ErrUnavailable{Source: "head", Reason: "PR observation returned invalid JSON"}
++	}
++	observation := PRObservation{Number: pr.Number, HeadSHA: pr.Head.SHA, BaseRef: pr.Base.Ref, HeadRepo: pr.Head.Repo.FullName, HeadRef: pr.Head.Ref, BaseRepo: pr.Base.Repo.FullName, State: pr.State}
++	if err := validateObservation(observation, number); err != nil {
++		return PRObservation{}, err
++	}
++	return observation, nil
++}
++
++func validRepoIdentity(repo string) bool {
++	parts := strings.Split(repo, "/")
++	if len(parts) != 2 || parts[0] == "" || parts[1] == "" {
++		return false
++	}
++	for _, c := range strings.Join(parts, "") {
++		if !(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '-' || c == '_' || c == '.') {
++			return false
++		}
++	}
++	return true
++}
++
++// Library validation also constrains injected adapters; no returned URL is followed.
++func validateLocators(repo string, candidates []PRLocator) ([]PRLocator, error) {
++	bad := func() error {
++		return &ErrUnavailable{Source: "lookup", Reason: "existing PR lookup returned malformed or conflicting locators"}
++	}
++	if len(candidates) > 2 || !validRepoIdentity(repo) {
++		return nil, bad()
++	}
++	var known []PRLocator
++	seen := map[int]bool{}
++	for _, c := range candidates {
++		u, err := url.Parse(c.URL)
++		if err != nil || c.Number <= 0 || u.Scheme != "https" || !strings.EqualFold(u.Host, "github.com") || u.User != nil || u.RawQuery != "" || u.ForceQuery || strings.Contains(c.URL, "#") || u.Opaque != "" || u.RawPath != "" {
++			return known, bad()
++		}
++		parts := strings.Split(u.Path, "/")
++		if len(parts) != 5 || parts[0] != "" || !strings.EqualFold(parts[1]+"/"+parts[2], repo) || parts[3] != "pull" || parts[4] != strconv.Itoa(c.Number) {
++			return known, bad()
++		}
++		if seen[c.Number] {
++			return known, bad()
++		}
++		seen[c.Number] = true
++		known = append(known, c)
++	}
++	return known, nil
++}
++
++func validateObservation(o PRObservation, number int) error {
++	_, shaErr := hex.DecodeString(o.HeadSHA)
++	if number <= 0 || o.Number != number || len(o.HeadSHA) != 40 || shaErr != nil || o.BaseRef == "" || o.HeadRef == "" || !validRepoIdentity(o.HeadRepo) || !validRepoIdentity(o.BaseRepo) || (o.State != "open" && o.State != "closed") {
++		return &ErrUnavailable{Source: "head", Reason: "PR observation is incomplete or malformed"}
++	}
++	return nil
++}
++
++func observationMatches(o PRObservation, req Request, env Env, base, head string) bool {
++	expected := req.HeadRepo
++	if expected == "" {
++		_, name, _ := strings.Cut(req.Repo, "/")
++		expected = env.ForkOwner + "/" + name
++	}
++	return o.HeadSHA == head && o.BaseRef == base && strings.EqualFold(o.HeadRepo, expected) && strings.EqualFold(o.BaseRepo, req.Repo) && o.HeadRef == req.HeadBranch && o.State == "open"
++}
++
+ // OpenDocument is zeo.pr-open/v1.
+ type OpenDocument struct {
+-	Schema  string    `json:"schema"`
+-	Lint    Document  `json:"lint"`
+-	Request *PRCreate `json:"request,omitempty"`
+-	Created bool      `json:"created"`
++	Schema             string    `json:"schema"`
++	Lint               Document  `json:"lint"`
++	Request            *PRCreate `json:"request,omitempty"`
++	Created            bool      `json:"created"`
++	CreationUnverified bool      `json:"creation_unverified,omitempty"`
+ 	// Existing is true when an open PR for this head was already there: nothing
+ 	// was created and the result is a success with that PR's URL.
+-	Existing bool     `json:"existing"`
+-	DryRun   bool     `json:"dry_run"`
+-	URL      string   `json:"url,omitempty"`
+-	Number   int      `json:"number,omitempty"`
+-	Refusals []string `json:"refusals"`
++	Existing           bool        `json:"existing"`
++	DryRun             bool        `json:"dry_run"`
++	URL                string      `json:"url,omitempty"`
++	Number             int         `json:"number,omitempty"`
++	ExistingCandidates []PRLocator `json:"existing_candidates,omitempty"`
++	Refusals           []string    `json:"refusals"`
+ }
+ 
+ // PRCreate is the one request open sends.
+@@ -137,6 +258,21 @@ type ErrRefused struct{ Reasons []string }
+ 
+ func (e *ErrRefused) Error() string { return "refused: " + strings.Join(e.Reasons, "; ") }
+ 
++// ErrCreationUnverified retains the original POST outcome and known locator.
++// It must not trigger an implicit retry or be called a pre-create refusal.
++type ErrCreationUnverified struct {
++	URL    string
++	Number int
++	Reason string
++	Cause  error
++}
++
++func (e *ErrCreationUnverified) Error() string {
++	return fmt.Sprintf("PR creation unverified: url=%s number=%d; %s; retain this outcome, do not retry creation blindly", redact(e.URL), e.Number, e.Reason)
++}
++
++func (e *ErrCreationUnverified) Unwrap() error { return e.Cause }
++
+ // Open lints, then creates the PR only if the lint passes.
+ func Open(ctx context.Context, p Prechecker, g Git, gh GitHub, env Env, req Request, opt OpenOptions) (OpenDocument, error) {
+ 	doc := OpenDocument{Schema: OpenSchema, DryRun: opt.DryRun, Refusals: []string{}}
+@@ -154,15 +290,6 @@ func Open(ctx context.Context, p Prechecker, g Git, gh GitHub, env Env, req Requ
+ 	if base == "" {
+ 		base = "main"
+ 	}
+-	// Idempotence comes first and does not depend on any rule: a PR already open
+-	// for this exact head is the answer (exit 0, its URL), so an agent that lost
+-	// the response to its POST reads "ok", not "refused".
+-	if url, number, found, err := gh.OpenPRForHead(ctx, req.Repo, owner, req.HeadBranch); err != nil {
+-		return doc, err
+-	} else if found {
+-		doc.Existing, doc.URL, doc.Number = true, url, number
+-		return doc, nil
+-	}
+ 	lint, err := Lint(ctx, p, g, env, req)
+ 	if err != nil {
+ 		return doc, err
+@@ -178,10 +305,21 @@ func Open(ctx context.Context, p Prechecker, g Git, gh GitHub, env Env, req Requ
+ 	if len(doc.Refusals) > 0 {
+ 		return doc, &ErrRefused{Reasons: doc.Refusals}
+ 	}
++	if lint.Readiness != Ready {
++		return doc, &ErrIncomplete{Rules: append([]string(nil), lint.UnverifiedRules...)}
++	}
+ 	if lint.HeadSHA == "" {
+ 		doc.Refusals = append(doc.Refusals, "branch "+req.HeadBranch+" does not exist in this clone")
+ 		return doc, &ErrRefused{Reasons: doc.Refusals}
+ 	}
++	local, err := g.BranchSHA(ctx, req.HeadBranch)
++	if err != nil {
++		return doc, err
++	}
++	if local != lint.HeadSHA {
++		doc.Refusals = append(doc.Refusals, "local branch head does not match the requested/linted head")
++		return doc, &ErrRefused{Reasons: doc.Refusals}
++	}
+ 	remote, err := g.RemoteBranchSHA(ctx, "origin", req.HeadBranch)
+ 	if err != nil {
+ 		return doc, err
+@@ -191,13 +329,70 @@ func Open(ctx context.Context, p Prechecker, g Git, gh GitHub, env Env, req Requ
+ 		return doc, &ErrRefused{Reasons: doc.Refusals}
+ 	}
+ 	doc.Request = &PRCreate{Repo: req.Repo, Head: owner + ":" + req.HeadBranch, Base: base, Title: req.Title, Draft: req.Draft}
++	// Existing-PR recovery never exempts the request from the required checks.
++	candidates, lookupErr := gh.OpenPRsForHead(ctx, req.Repo, owner, req.HeadBranch)
++	known, validationErr := validateLocators(req.Repo, candidates)
++	if lookupErr != nil || validationErr != nil {
++		doc.ExistingCandidates = known
++		if lookupErr == nil {
++			lookupErr = validationErr
++		}
++		return doc, &ErrUnavailable{Source: "lookup", Reason: "existing PR lookup could not be verified", Cause: lookupErr}
++	}
++	if len(known) == 2 {
++		doc.ExistingCandidates = known
++		doc.Refusals = append(doc.Refusals, "multiple existing PRs for this head; bounded sample, no candidate selected")
++		return doc, &ErrRefused{Reasons: doc.Refusals}
++	}
++	if len(known) == 1 {
++		// The locator is known independently of whether its head can be verified.
++		// Existing remains false until verification succeeds; never create a
++		// replacement when this observation fails.
++		doc.URL, doc.Number = known[0].URL, known[0].Number
++		observed, readErr := gh.ObservePR(ctx, req.Repo, doc.Number)
++		if readErr == nil {
++			readErr = validateObservation(observed, doc.Number)
++		}
++		if readErr != nil {
++			return doc, &ErrUnavailable{Source: "head", Reason: "existing PR head cannot be observed", Cause: readErr}
++		}
++		if !observationMatches(observed, req, env, base, lint.HeadSHA) {
++			doc.Refusals = append(doc.Refusals, "existing PR head, base or identity/state does not match the linted request")
++			return doc, &ErrRefused{Reasons: doc.Refusals}
++		}
++		doc.Existing = true
++		return doc, nil
++	}
+ 	if opt.DryRun {
+ 		return doc, nil
+ 	}
+-	url, number, err := gh.CreatePR(ctx, req.Repo, doc.Request.Head, base, req.Title, req.BodyFile, req.Draft)
++	// Re-observe immediately before creation. This is not an atomic review lock.
++	local, err = g.BranchSHA(ctx, req.HeadBranch)
+ 	if err != nil {
+ 		return doc, err
+ 	}
++	remote, err = g.RemoteBranchSHA(ctx, "origin", req.HeadBranch)
++	if err != nil {
++		return doc, err
++	}
++	if local != lint.HeadSHA || remote != lint.HeadSHA {
++		doc.Refusals = append(doc.Refusals, "head changed after lint; nothing was created")
++		return doc, &ErrRefused{Reasons: doc.Refusals}
++	}
++	url, number, err := gh.CreatePR(ctx, req.Repo, doc.Request.Head, base, req.Title, req.BodyFile, req.Draft)
++	doc.URL, doc.Number = url, number
++	if err != nil {
++		doc.CreationUnverified = true
++		return doc, &ErrCreationUnverified{URL: url, Number: number, Reason: "POST outcome could not be verified", Cause: err}
++	}
+ 	doc.Created, doc.URL, doc.Number = true, url, number
++	observed, readErr := gh.ObservePR(ctx, req.Repo, number)
++	if readErr == nil {
++		readErr = validateObservation(observed, number)
++	}
++	if readErr != nil || !observationMatches(observed, req, env, base, lint.HeadSHA) {
++		doc.CreationUnverified = true
++		return doc, &ErrCreationUnverified{URL: url, Number: number, Reason: "created PR head/base/identity could not be verified against the linted request", Cause: readErr}
++	}
+ 	return doc, nil
+ }
+diff --git a/internal/prlint/prlint_test.go b/internal/prlint/prlint_test.go
+index 972d38f4..8ff65f49 100644
+--- a/internal/prlint/prlint_test.go
++++ b/internal/prlint/prlint_test.go
+@@ -80,12 +80,13 @@ func goodGit() *fakeGit {
+ 	return &fakeGit{
+ 		urls:     map[string]string{"origin": "git@github.com:matorclawson/zeoarchitect.git", "upstream": "https://github.com/rodriveracom/zeoarchitect.git"},
+ 		pushes:   map[string][]string{"upstream": {"DISABLED"}},
+-		branches: map[string]string{"zeoarchitect/x": "abc123"},
+-		remote:   map[string]string{"zeoarchitect/x": "abc123"},
++		branches: map[string]string{"zeoarchitect/x": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
++		remote:   map[string]string{"zeoarchitect/x": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+ 	}
+ }
+ 
+-var env = Env{ForkOwner: "matorclawson"}
++// Explicit synthetic issuer for positive controls; production remains unwired.
++var env = Env{ForkOwner: "matorclawson", Resolver: fakeResolver{ok: true}}
+ 
+ func req(t *testing.T) Request {
+ 	body := filepath.Join(t.TempDir(), "body.md")
+@@ -111,10 +112,10 @@ func TestLintRendersTheCouncilAndAddsTheLocalRule(t *testing.T) {
+ 	if len(doc.Rules) != len(allOK())+4 || ruleOf(doc, "clone_origin").Source != "local" || ruleOf(doc, "prefix").Source != "council" {
+ 		t.Fatalf("rules = %+v", doc.Rules)
+ 	}
+-	if doc.HeadSHA != "abc123" || doc.Precheck.ConfigDigest != "dg" || doc.Precheck.ServeVersion != "sv" {
++	if doc.HeadSHA != "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" || doc.Precheck.ConfigDigest != "dg" || doc.Precheck.ServeVersion != "sv" {
+ 		t.Fatalf("doc = %+v", doc)
+ 	}
+-	if p.got[0].HeadSHA != "abc123" {
++	if p.got[0].HeadSHA != "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" {
+ 		t.Fatalf("the council was not told the branch tip: %+v", p.got[0])
+ 	}
+ }
+@@ -133,11 +134,11 @@ func TestEveryCouncilRefusalFailsTheLint(t *testing.T) {
+ 	}
+ }
+ 
+-func TestInfoAndSkippedDoNotFailTheLint(t *testing.T) {
++func TestRequiredInfoAndSkippedMakeLintUnverified(t *testing.T) {
+ 	r := with(with(allOK(), "draft", Info, "a draft is ignored until ready"), "title", Skipped, "not asked")
+ 	doc, _ := Lint(context.Background(), &fakePre{rules: r}, goodGit(), env, req(t))
+-	if !doc.OK {
+-		t.Fatalf("info/skipped refused: %+v", doc.Refusals())
++	if doc.OK || doc.Readiness != Unverified || len(doc.UnverifiedRules) != 2 || len(doc.Refusals()) != 0 {
++		t.Fatalf("info/skipped classification: %+v", doc)
+ 	}
+ }
+ 
+@@ -202,23 +203,47 @@ func TestParseRemote(t *testing.T) {
+ }
+ 
+ type fakeGH struct {
+-	existing string
+-	created  int
+-	args     []string
+-	err      error
++	existing    string
++	created     int
++	args        []string
++	err         error
++	onLookup    func()
++	headSHA     *string
++	headErr     error
++	createErr   error
++	candidates  []PRLocator
++	observation *PRObservation
+ }
+ 
+-func (f *fakeGH) OpenPRForHead(_ context.Context, repo, owner, branch string) (string, int, bool, error) {
++func (f *fakeGH) ObservePR(_ context.Context, repo string, number int) (PRObservation, error) {
++	if f.observation != nil {
++		return *f.observation, f.headErr
++	}
++	_, name, _ := strings.Cut(repo, "/")
++	o := PRObservation{Number: number, HeadSHA: strings.Repeat("a", 40), BaseRef: "main", HeadRepo: "matorclawson/" + name, HeadRef: "zeoarchitect/x", BaseRepo: repo, State: "open"}
++	if f.headSHA != nil {
++		o.HeadSHA = *f.headSHA
++	}
++	return o, f.headErr
++}
++
++func (f *fakeGH) OpenPRsForHead(_ context.Context, repo, owner, branch string) ([]PRLocator, error) {
++	if f.onLookup != nil {
++		f.onLookup()
++	}
+ 	f.args = append(f.args, repo+"|"+owner+"|"+branch)
++	if f.candidates != nil {
++		return f.candidates, f.err
++	}
+ 	if f.existing != "" {
+-		return f.existing, 7, true, f.err
++		return []PRLocator{{URL: f.existing, Number: 7}}, f.err
+ 	}
+-	return "", 0, false, f.err
++	return []PRLocator{}, f.err
+ }
+ func (f *fakeGH) CreatePR(_ context.Context, repo, head, base, title, body string, draft bool) (string, int, error) {
+ 	f.created++
+ 	f.args = append(f.args, strings.Join([]string{repo, head, base, title, filepath.Base(body)}, "|"))
+-	return "https://github.com/" + repo + "/pull/9", 9, nil
++	return "https://github.com/" + repo + "/pull/9", 9, f.createErr
+ }
+ 
+ func TestOpenCreatesOnlyAfterAPassingLint(t *testing.T) {
+@@ -250,17 +275,16 @@ func TestOpenCreatesNothingOnARefusal(t *testing.T) {
+ }
+ 
+ func TestOpenIsIdempotent(t *testing.T) {
+-	// A PR already open for this head is a success with its URL, whatever the rules
+-	// say, and the council is not even asked.
+-	for _, rules := range [][]Rule{allOK(), with(allOK(), "one_ready_pr", Refuse, "the PR itself counts")} {
++	// Recovery remains idempotent after required checks, without a second POST.
++	for _, rules := range [][]Rule{allOK()} {
+ 		gh := &fakeGH{existing: "https://github.com/rodriveracom/zeoarchitect/pull/7"}
+ 		p := &fakePre{rules: rules}
+ 		doc, err := Open(context.Background(), p, goodGit(), gh, env, req(t), OpenOptions{})
+ 		if err != nil || gh.created != 0 || !doc.Existing || doc.URL != gh.existing || doc.Number != 7 || doc.Created {
+ 			t.Fatalf("doc = %+v, err = %v, created = %d", doc, err, gh.created)
+ 		}
+-		if len(p.got) != 0 {
+-			t.Fatalf("the council was asked about a PR that already exists: %+v", p.got)
++		if len(p.got) != 1 {
++			t.Fatalf("existing lookup bypassed required checks: %+v", p.got)
+ 		}
+ 	}
+ }
+@@ -324,14 +348,14 @@ func TestGHCLIUsesExactlyTwoCalls(t *testing.T) {
+ 		}
+ 		return []byte(`{"number":4,"html_url":"https://github.com/o/r/pull/4"}`), nil
+ 	}}
+-	url, n, found, err := g.OpenPRForHead(context.Background(), "o/r", "f", "b/x")
+-	if err != nil || !found || n != 3 || url == "" {
+-		t.Fatalf("%v %v %v %v", url, n, found, err)
++	candidates, err := g.OpenPRsForHead(context.Background(), "o/r", "f", "b/x")
++	if err != nil || len(candidates) != 1 || candidates[0].Number != 3 || candidates[0].URL == "" {
++		t.Fatalf("%v %v", candidates, err)
+ 	}
+ 	if _, _, err := g.CreatePR(context.Background(), "o/r", "f:b/x", "main", "t", "/tmp/body.md", false); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	if strings.Join(seen[0], " ") != "api -X GET repos/o/r/pulls?state=open&head=f%3Ab%2Fx" {
++	if strings.Join(seen[0], " ") != "api -X GET repos/o/r/pulls?state=open&head=f%3Ab%2Fx&per_page=2" {
+ 		t.Fatalf("list call = %v", seen[0])
+ 	}
+ 	if strings.Join(seen[1], " ") != "api -X POST repos/o/r/pulls -f title=t -f head=f:b/x -f base=main -F body=@/tmp/body.md" {
+@@ -504,7 +528,7 @@ func TestAnswerIdentityMustMatchTheRequest(t *testing.T) {
+ func TestAWrongRepositoryAnswerCannotReachOpen(t *testing.T) {
+ 	good := func(repo string) CLIPrechecker {
+ 		return CLIPrechecker{Run: func(context.Context, string, ...string) ([]byte, int, error) {
+-			b, _ := json.Marshal(Precheck{Schema: PrecheckSchema, Repo: repo, HeadBranch: "zeoarchitect/x", HeadSHA: "abc123", ConfigDigest: "dg", ServeVersion: "sv", CheckedAt: "2026-10-16T14:00:00Z", OK: true, Rules: allOK()})
++			b, _ := json.Marshal(Precheck{Schema: PrecheckSchema, Repo: repo, HeadBranch: "zeoarchitect/x", HeadSHA: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", ConfigDigest: "dg", ServeVersion: "sv", CheckedAt: "2026-10-16T14:00:00Z", OK: true, Rules: allOK()})
+ 			return b, 0, nil
+ 		}}
+ 	}
+diff --git a/internal/prlint/readback_test.go b/internal/prlint/readback_test.go
+new file mode 100644
+index 00000000..d4df8665
+--- /dev/null
++++ b/internal/prlint/readback_test.go
+@@ -0,0 +1,127 @@
++package prlint
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"strings"
++	"testing"
++	"time"
++)
++
++func TestRunGHPreservesReturnedContextFailure(t *testing.T) {
++	canceled, cancel := context.WithCancel(context.Background())
++	cancel()
++	expired, stop := context.WithDeadline(context.Background(), time.Now().Add(-time.Second))
++	defer stop()
++	for _, ctx := range []context.Context{canceled, expired} {
++		_, err := runGH(ctx, "/usr/bin/true")
++		if !errors.Is(err, ctx.Err()) {
++			t.Fatalf("GH command cause lost: got %v, want %v", err, ctx.Err())
++		}
++	}
++}
++
++func TestRequestedHeadMismatchIsNotReportedAsMovement(t *testing.T) {
++	r := req(t)
++	r.HeadSHA = "requested-other-head"
++	gh := &fakeGH{}
++	_, err := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, r, OpenOptions{})
++	var refusal *ErrRefused
++	if !errors.As(err, &refusal) || !strings.Contains(err.Error(), "requested/linted") || strings.Contains(err.Error(), "head changed") || gh.created != 0 {
++		t.Fatalf("err=%v creates=%d", err, gh.created)
++	}
++}
++
++func TestCreatedHeadObservationPreservesOriginalEffect(t *testing.T) {
++	for _, observed := range []string{"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", ""} {
++		gh := &fakeGH{headSHA: &observed}
++		doc, err := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, req(t), OpenOptions{})
++		var unknown *ErrCreationUnverified
++		if !errors.As(err, &unknown) || !doc.Created || !doc.CreationUnverified || doc.URL == "" || doc.Number != 9 || gh.created != 1 || doc.Request == nil {
++			t.Fatalf("doc=%+v err=%v creates=%d", doc, err, gh.created)
++		}
++	}
++	gh := &fakeGH{headErr: errors.New("read unavailable")}
++	doc, err := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, req(t), OpenOptions{})
++	var unknown *ErrCreationUnverified
++	if !errors.As(err, &unknown) || !doc.Created || !doc.CreationUnverified || gh.created != 1 {
++		t.Fatalf("doc=%+v err=%v", doc, err)
++	}
++}
++
++func TestUnknownPostRetainsRequestAndNeverRetries(t *testing.T) {
++	gh := &fakeGH{createErr: errors.New("POST response lost")}
++	doc, err := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, req(t), OpenOptions{})
++	var unknown *ErrCreationUnverified
++	if !errors.As(err, &unknown) || !doc.CreationUnverified || doc.Created || doc.Request == nil || doc.URL == "" || doc.Number != 9 || gh.created != 1 {
++		t.Fatalf("doc=%+v err=%v creates=%d", doc, err, gh.created)
++	}
++}
++
++func TestExistingHeadMustMatchWithoutAnotherPost(t *testing.T) {
++	for _, tc := range []struct {
++		name string
++		head string
++		err  error
++	}{
++		{"match", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", nil},
++		{"mismatch", "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", nil},
++		{"missing", "", nil},
++		{"unavailable", "", errors.New("observation unavailable")},
++		{"canceled", "", context.Canceled},
++		{"deadline", "", context.DeadlineExceeded},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			r := req(t)
++			gh := &fakeGH{existing: "https://github.com/rodriveracom/zeoarchitect/pull/7", headSHA: &tc.head, headErr: tc.err}
++			doc, err := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, env, r, OpenOptions{})
++			if gh.created != 0 || doc.Created || doc.CreationUnverified || doc.URL != gh.existing || doc.Number != 7 || doc.Request == nil {
++				t.Fatalf("lost known existing checkpoint: doc=%+v err=%v creates=%d", doc, err, gh.created)
++			}
++			if doc.Request.Repo != r.Repo || doc.Request.Head != env.ForkOwner+":"+r.HeadBranch || doc.Request.Title != r.Title {
++				t.Fatalf("request identity changed: %+v", doc.Request)
++			}
++			if tc.name == "match" {
++				if err != nil || !doc.Existing {
++					t.Fatalf("verified recovery failed: doc=%+v err=%v", doc, err)
++				}
++			} else if doc.Existing || err == nil {
++				t.Fatalf("unverified recovery succeeded: doc=%+v err=%v", doc, err)
++			} else if tc.err != nil || tc.head == "" {
++				var unavailable *ErrUnavailable
++				if !errors.As(err, &unavailable) || unavailable.Source != "head" {
++					t.Fatalf("wrong observation failure: %v", err)
++				}
++				if tc.err != nil && !errors.Is(err, tc.err) {
++					t.Fatalf("observation cause lost: %v", err)
++				}
++			} else {
++				var refused *ErrRefused
++				if !errors.As(err, &refused) {
++					t.Fatalf("wrong head mismatch failure: %v", err)
++				}
++			}
++		})
++	}
++}
++
++func TestGHCLIReadbackIsScopedAndComplete(t *testing.T) {
++	sha := strings.Repeat("a", 40)
++	for _, body := range []string{fmt.Sprintf(`{"number":9,"state":"open","head":{"sha":%q,"ref":"branch","repo":{"full_name":"fork/r"}},"base":{"ref":"main","repo":{"full_name":"o/r"}}}`, sha), `{"number":10,"head":{"sha":"bad"}}`, `{"number":9}`, `not json`} {
++		g := GHCLI{Run: func(_ context.Context, _ string, args ...string) ([]byte, error) {
++			if strings.Join(args, " ") != "api -X GET repos/o/r/pulls/9" {
++				t.Fatalf("unscoped read: %v", args)
++			}
++			return []byte(body), nil
++		}}
++		got, err := g.ObservePR(context.Background(), "o/r", 9)
++		if strings.Contains(body, sha) {
++			if err != nil || got.HeadSHA != sha || got.Number != 9 || got.HeadRepo != "fork/r" || got.HeadRef != "branch" || got.BaseRepo != "o/r" || got.BaseRef != "main" || got.State != "open" {
++				t.Fatalf("got=%+v err=%v", got, err)
++			}
++		} else if err == nil {
++			t.Fatalf("incomplete observation accepted: %s", body)
++		}
++	}
++}
+diff --git a/internal/prlint/readiness.go b/internal/prlint/readiness.go
+new file mode 100644
+index 00000000..7d87b1ee
+--- /dev/null
++++ b/internal/prlint/readiness.go
+@@ -0,0 +1,77 @@
++package prlint
++
++import (
++	"fmt"
++	"sort"
++	"strings"
++)
++
++const (
++	Ready      = "ready"
++	Unverified = "unverified"
++	Refused    = "refused"
++)
++
++// This is a completeness inventory, not a second Council policy engine.
++// one_ready_pr is required for lint even though intake does not enforce it.
++var requiredRules = []string{
++	"unlisted_repo", "no_installation", "draft", "base_ref", "not_fork",
++	"prefix", "architect_own", "title", "body_sow", "one_ready_pr",
++	"clone_origin", "body_sow_grammar", "commit_sow_grammar", "sow_resolves",
++}
++
++func (d *Document) classify() error {
++	seen := make(map[string]Rule, len(d.Rules))
++	refused := false
++	for _, r := range d.Rules {
++		if _, duplicate := seen[r.ID]; duplicate || strings.TrimSpace(r.ID) == "" {
++			return unavailableRules("a rule id is empty or repeated")
++		}
++		switch r.Result {
++		case OK, Info, Skipped:
++		case Refuse:
++			refused = true
++		default:
++			return unavailableRules("rule %q has unsupported result %q", r.ID, r.Result)
++		}
++		seen[r.ID] = r
++	}
++	d.UnverifiedRules = []string{}
++	known := make(map[string]bool, len(requiredRules))
++	for _, id := range requiredRules {
++		known[id] = true
++		r, exists := seen[id]
++		if !exists || r.Result == Info || r.Result == Skipped {
++			d.UnverifiedRules = append(d.UnverifiedRules, id)
++		}
++	}
++	var additional []string
++	for _, r := range d.Rules {
++		if r.Intake && !known[r.ID] && (r.Result == Info || r.Result == Skipped) {
++			additional = append(additional, r.ID)
++		}
++	}
++	sort.Strings(additional)
++	d.UnverifiedRules = append(d.UnverifiedRules, additional...)
++	d.Readiness = Ready
++	if len(d.UnverifiedRules) > 0 {
++		d.Readiness = Unverified
++	}
++	if refused {
++		d.Readiness = Refused
++	}
++	d.OK = d.Readiness == Ready
++	return nil
++}
++
++func unavailableRules(format string, args ...any) error {
++	return &ErrUnavailable{Source: "rules", Reason: fmt.Sprintf(format, args...)}
++}
++
++// ErrIncomplete carries an intact lint document into Open's no-effects exit6.
++// Lint itself returns its UNVERIFIED classification without a transport error.
++type ErrIncomplete struct{ Rules []string }
++
++func (e *ErrIncomplete) Error() string {
++	return "required PR inputs are unverified: " + strings.Join(e.Rules, ", ")
++}
+diff --git a/internal/prlint/readiness_test.go b/internal/prlint/readiness_test.go
+new file mode 100644
+index 00000000..94b5e54f
+--- /dev/null
++++ b/internal/prlint/readiness_test.go
+@@ -0,0 +1,116 @@
++package prlint
++
++import (
++	"context"
++	"errors"
++	"reflect"
++	"testing"
++)
++
++func completeRules() []Rule {
++	rules := allOK()
++	for _, id := range []string{"clone_origin", "body_sow_grammar", "commit_sow_grammar", "sow_resolves"} {
++		rules = append(rules, Rule{ID: id, Result: OK, Source: "local"})
++	}
++	return rules
++}
++
++func TestRequiredRuleCompletenessAndRefusalPriority(t *testing.T) {
++	// The fixture inventory is independent of the production required list:
++	// dropping a required id from that list must make this test fail.
++	for _, fixture := range completeRules() {
++		id := fixture.ID
++		for _, result := range []string{Info, Skipped, "missing", Refuse} {
++			t.Run(id+"/"+result, func(t *testing.T) {
++				rules := completeRules()
++				for i, r := range rules {
++					if r.ID == id {
++						if result == "missing" {
++							rules = append(rules[:i], rules[i+1:]...)
++						} else {
++							rules[i].Result = result
++						}
++						break
++					}
++				}
++				d := Document{Rules: rules}
++				if err := d.classify(); err != nil {
++					t.Fatal(err)
++				}
++				if result == Refuse {
++					if d.Readiness != Refused || d.OK {
++						t.Fatalf("refusal lost: %+v", d)
++					}
++				} else if d.Readiness != Unverified || d.OK || !reflect.DeepEqual(d.UnverifiedRules, []string{id}) {
++					t.Fatalf("incomplete rule passed: %+v", d)
++				}
++			})
++		}
++	}
++	d := Document{Rules: append(completeRules(), Rule{ID: "optional", Result: Info, Reason: "retained"})}
++	if err := d.classify(); err != nil || !d.OK || len(d.Rules) != 15 {
++		t.Fatalf("positive control: %+v %v", d, err)
++	}
++	extra := Document{Rules: append(completeRules(), Rule{ID: "new_required", Intake: true, Result: Info})}
++	if err := extra.classify(); err != nil || extra.OK || !reflect.DeepEqual(extra.UnverifiedRules, []string{"new_required"}) {
++		t.Fatalf("additional intake requirement ignored: %+v %v", extra, err)
++	}
++	d.Rules = with(with(d.Rules, "prefix", Refuse, "no"), "architect_own", Info, "unread")
++	if err := d.classify(); err != nil || d.Readiness != Refused || len(d.UnverifiedRules) != 1 {
++		t.Fatalf("priority: %+v %v", d, err)
++	}
++	for _, malformed := range []Rule{{ID: "prefix", Result: OK}, {ID: "new", Result: "maybe"}, {Result: OK}} {
++		bad := Document{Rules: append(append([]Rule{}, d.Rules...), malformed)}
++		if !IsUnavailable(bad.classify()) {
++			t.Fatalf("malformed response was not unavailable: %+v", malformed)
++		}
++	}
++}
++
++func TestMissingBindingCannotCreateOrReturnExistingSuccess(t *testing.T) {
++	for _, existing := range []string{"", "https://example.invalid/pr/7"} {
++		gh := &fakeGH{existing: existing}
++		doc, err := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, Env{ForkOwner: env.ForkOwner}, req(t), OpenOptions{})
++		var incomplete *ErrIncomplete
++		if !errors.As(err, &incomplete) || doc.Created || doc.Existing || gh.created != 0 || len(gh.args) != 0 || !reflect.DeepEqual(doc.Lint.UnverifiedRules, []string{"sow_resolves"}) {
++			t.Fatalf("missing binding bypass: %+v err=%v effects=%+v", doc, err, gh)
++		}
++	}
++}
++
++func TestOpenIncompleteAndResolverErrorHaveNoEffects(t *testing.T) {
++	for _, result := range []string{Info, Skipped} {
++		gh := &fakeGH{}
++		doc, err := Open(context.Background(), &fakePre{rules: with(allOK(), "architect_own", result, "unread")}, goodGit(), gh, env, req(t), OpenOptions{DryRun: true})
++		var incomplete *ErrIncomplete
++		if !errors.As(err, &incomplete) || doc.Created || gh.created != 0 || doc.Request != nil {
++			t.Fatalf("incomplete: %+v %v", doc, err)
++		}
++	}
++	e := env
++	e.Resolver = fakeResolver{err: errors.New("reader unavailable")}
++	gh := &fakeGH{}
++	_, err := Open(context.Background(), &fakePre{rules: allOK()}, goodGit(), gh, e, req(t), OpenOptions{})
++	var refused *ErrRefused
++	if !errors.As(err, &refused) || gh.created != 0 {
++		t.Fatalf("resolver error downgraded: %v", err)
++	}
++}
++
++func TestHeadMovementBetweenLintAndCreateRefuses(t *testing.T) {
++	for _, side := range []string{"local", "remote"} {
++		g := goodGit()
++		gh := &fakeGH{onLookup: func() {
++			if side == "local" {
++				g.branches["zeoarchitect/x"] = "moved"
++			} else {
++				g.remote["zeoarchitect/x"] = "moved"
++			}
++		}}
++		_, err := Open(context.Background(), &fakePre{rules: allOK()}, g, gh, env, req(t), OpenOptions{})
++		var refused *ErrRefused
++		if !errors.As(err, &refused) || gh.created != 0 {
++			t.Fatalf("%s moved: err=%v creates=%d", side, err, gh.created)
++		}
++	}
++}
+diff --git a/internal/prlint/sowid.go b/internal/prlint/sowid.go
+index 5112119d..2f4fbed6 100644
+--- a/internal/prlint/sowid.go
++++ b/internal/prlint/sowid.go
+@@ -2,6 +2,7 @@ package prlint
+ 
+ import (
+ 	"context"
++	"errors"
+ 	"fmt"
+ 	"os"
+ 	"regexp"
+@@ -152,6 +153,8 @@ func resolveRule(ctx context.Context, res Resolver, id string) Rule {
+ 	}
+ 	ok, why, err := res.Resolve(ctx, id)
+ 	switch {
++	case errors.Is(err, ErrAssignmentUnavailable):
++		r.Result, r.Reason = Info, "the authoritative SOW binding is unavailable; no assignment authority was verified"
+ 	case err != nil:
+ 		r.Result, r.Reason = Refuse, "the resolver cannot answer: "+err.Error()
+ 	case !ok:

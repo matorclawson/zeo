@@ -1,9 +1,0 @@
-#!/bin/bash
-set -euo pipefail
-export PATH=/usr/bin:/bin:/usr/sbin:/sbin
-cd /
-[ "$#" -eq 0 ] && [ "$(/usr/bin/id -u)" = 503 ] || exit 2
-[ "$(/usr/bin/shasum -a 256 /Users/Shared/zeo-build-admission-20261016/zeo-build-admission-26d1e7eb07c9a6ae | /usr/bin/awk '{print $1}')" = 26d1e7eb07c9a6aefd482793945816da7f1e2f062b8ed49c493d4be4f5f4420b ] || exit 2
-[ "$(/usr/bin/shasum -a 256 /Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9 | /usr/bin/awk '{print $1}')" = 6e7ae61f68a3838094fc56590f84c52069a97d7816f6bb79e0e85995b340e464 ] || exit 2
-[ "$(/usr/bin/shasum -a 256 /Volumes/ZeoWork02/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/heavy-work-20261017/producer-diagnostic-9ba0ebb0-20261018/producer-native-entry-v3.py | /usr/bin/awk '{print $1}')" = 0ce98517c33e62b9227877eb457bc7b54cfafc9a74c1d9bce911bb2643224f12 ] || exit 2
-exec /usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin HOME=/Users/rodbot USER=rodbot LOGNAME=rodbot LANG=C LC_ALL=C TZ=UTC TMPDIR=/Volumes/ZeoWork02/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/heavy-work-20261017/producer-diagnostic-9ba0ebb0-20261018/admission-tmp/ /Users/Shared/zeo-build-admission-20261016/zeo-build-admission-26d1e7eb07c9a6ae run --root /Users/Shared/zeo-build-admission-20261016 --disk-root /Volumes/ZeoWork02/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/heavy-work-20261017/producer-diagnostic-9ba0ebb0-20261018 --cpu 2 --memory 6442450944 --scratch 8589934592 --job pomar-producer9ba-native-20261018-1 --seat pomar --sow pomar-SOW-86 --wait 30s -- /Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9 -I -B -u /Volumes/ZeoWork02/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/heavy-work-20261017/producer-diagnostic-9ba0ebb0-20261018/producer-native-entry-v3.py

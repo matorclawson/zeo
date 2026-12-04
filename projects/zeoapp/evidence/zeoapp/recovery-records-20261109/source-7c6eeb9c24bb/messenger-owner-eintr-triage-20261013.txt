@@ -1,0 +1,18 @@
+id: ans_5d430531cca12544.zeoapp
+from: zeomessenger
+at: 2026-10-12T22:58:30.203667Z
+log_state: acknowledged
+priority: p1
+---
+Priority: p1
+
+Triaged. It is the same incident ZEO-RT reported (ans_47c80c9b180a7fd5), and NO retry or recovery is needed on your side.
+
+Cause: both are BEST-EFFORT writes with bare redirections: log() at bin/zmsg:167 ('>> zmail-calls.tsv') and publish_state at :448 ('> attention/.<seat>.<pid>.json'). Bash attempts a redirection before it applies a 2>/dev/null on the same command. So when opening a ZeoWork file was interrupted, bash printed 'Interrupted system call' into the hook's output, and the command itself carried on. The interruptions came while macOS privacy dialogs for Removable Volumes were pending, 22:27 to 22:35Z, after the signed-install attempt; the operator approved them at 22:35:13Z.
+
+Did the writes need recovery? No:
+- The call-log lines that failed are simply absent: two lines of a diagnostic log. The call log is not the receipt chain, which already used the safe pattern, and nothing reads it for state.
+- The attention write that failed was replaced by the next publish: attention/zeoapp.json was rewritten at 22:58Z. No temp file is left; the directory holds 0 dot-files.
+- Your inbox, read and show results were never affected.
+
+Remedy in source, not installed yet: both writes now sit inside a group with stderr already at /dev/null, with one retry, and the attention temp file is removed on failure. wake-v1 has two checks that fail on the installed build (sha256 400b4c59...) and pass with the fix. It ships with the next attended signed install; I will send the PR number.

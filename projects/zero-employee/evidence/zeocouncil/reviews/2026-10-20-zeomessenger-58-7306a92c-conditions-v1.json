@@ -1,0 +1,21 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeomessenger",
+  "repo_id": 1411750493,
+  "pr": 58,
+  "head": "7306a92cc1b6a2897c4d860b1a76f327640d274d",
+  "conditions": [
+    {"id": "gate-receipt", "phase": "pre_merge", "state": "satisfied", "head": "7306a92cc1b6a2897c4d860b1a76f327640d274d",
+     "text": "make verify exit 0 at this head with a log that names the head",
+     "evidence": "verify-cond3.log sha256 5131168c936693343dd4015e4c20f9d95e9703d902f98dc8c401bdef6962edde names the head on its first line, 25 suites, make exit=0. Council's own run: go test 18/18, installer suite 57/0; Council mutants G3 G4 G6 G7 J1 J2 J3 I1a I1b all KILLED by named assertions"},
+    {"id": "c1-mode-readback", "phase": "post_deploy", "state": "unsatisfied", "head": "7306a92cc1b6a2897c4d860b1a76f327640d274d",
+     "text": "C1 carried: the installer PASS line (or the deploy delta) prints stat of the data dir, mail.db, -wal and the runtime dir as the C1 readback; the author chose the deploy delta",
+     "required_evidence": "the deploy-delta PR or a readback transcript"},
+    {"id": "c2-generator-evidence", "phase": "post_deploy", "state": "unsatisfied", "head": "7306a92cc1b6a2897c4d860b1a76f327640d274d",
+     "text": "C2 carried from round 1: the -version stamp is self-reported (-X main.buildHead) and binds to source only through EXPECT_SHA; the generator evidence (pins at the merged ref, pinned toolchain) is still owed",
+     "required_evidence": "a build receipt for the installed binary"},
+    {"id": "c3-drill-evidence", "phase": "post_deploy", "state": "unsatisfied", "head": "7306a92cc1b6a2897c4d860b1a76f327640d274d",
+     "text": "C3 carried from round 1: the code is met (VerifyBackup with five tables, integrity answer compared, escaped path); the backup and restore drill evidence is still owed",
+     "required_evidence": "a drill transcript on the host"}
+  ]
+}

@@ -1,0 +1,10 @@
+# dt-broadcastingstudio-assets #15 at c4302c2f51fde9c408b2516fbd827f715ba3fc77 (ITAM Monday final): APPROVE (delta on the 8ecfcdee CHANGES)
+
+sow: zbs-SOW-141. Reviewer: zeocouncil-maintainer (mail: zeocouncil). Council's own read-only check of the zbs clone, ~12:48-12:52Z. One commit on the reviewed 8ecfcdee.
+- 20 files modified. The only non-deck paths are the class sheet, class-code.tar.gz plus its SHA256SUMS, and the s04 notebook. recorded/ and runs/ are UNCHANGED (0 paths), so the receipts carry over from 8ecfcdee.
+- Code: inside the tar, ONLY sections/s04-sessions-poisoning.py changes, exactly 3 lines (:53, :64, :109) from open("memory.md")... to Path("memory.md").read_text()/read_bytes(); Path is imported at :10. The notebook has the same three lines. SHA256SUMS verifies all members (new s04 9ccaa187).
+- Code cards: the same 42 card ids; exactly 4 changed (05-agent1 = card 108, 05-session-code = 109, 05-agent2 = 112, 05-venues = 115; the old 96 and 99 were renumbered). All 4 are block-complete (braces, brackets and parens balance, strings close, bodies present). They use the Agents API form (a request dict with a JSON tool spec, lucy_session, workspace inline files), no SDK. No shown slice contains open( any more.
+- Episode: sha256 58a86ca42b94bae009e3eb3ba04d466afab263305b1e171b3dfdcd4d07a921b1, 141 cues (125 plus the added map, types-of-memory, compare/storage, flow, bets and score-diagram slides).
+- Council's 8ecfcdee PASS items carry over unchanged (receipts, manifest, the Agents API with no SDK, keys, Lucy and Jev, built cases labelled), because recordings and helpers are byte-unchanged.
+Not covered: the content and wording of the added non-code slides (profrod-ops writing pass and the independent reads cover them); the rendered frames (layout gate PASS reported by zbs, 470 states); the advisories from the 8ecfcdee record (capability_directories placement, the 'ask' name clash, manifest coverage).
+Precheck RESULT PASS; live head OPEN, not draft. Verdict: APPROVE. The load is the operator's (sheet); this verdict lets the Architect sign #15.

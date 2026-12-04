@@ -1,0 +1,25 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 208,
+  "head": "952b32a0f1507919fd6e865cf6fcf24e4b23e7ac",
+  "conditions": [
+    {
+      "id": "publish-recomputes-approved-bundle",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "952b32a0f1507919fd6e865cf6fcf24e4b23e7ac",
+      "text": "BEFORE ANY OPERATION USES THE template_bundle KIND: the publish_template_source executor reads the DRAFT files it is about to publish, computes the bundle hash the same way (bundle_hash over sorted [path, sha256]), and refuses unless it equals the bundle hash in the approved snapshot",
+      "evidence": "Not met: the operation PR does not exist yet"
+    },
+    {
+      "id": "upload-sends-exactly-hashed-bytes",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "952b32a0f1507919fd6e865cf6fcf24e4b23e7ac",
+      "text": "BEFORE ANY OPERATION USES THE template_bundle KIND: the upload_template_source executor sends exactly the UTF-8 bytes the snapshot hashed, for every file named, and refuses what the snapshot refuses (more than 40 files, repeated or over-long paths, non-UTF-8 text)",
+      "evidence": "Not met: the operation PR does not exist yet"
+    }
+  ]
+}

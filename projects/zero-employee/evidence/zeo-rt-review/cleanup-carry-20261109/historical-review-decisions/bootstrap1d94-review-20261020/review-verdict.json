@@ -1,0 +1,74 @@
+{
+  "seat": "zeo-rt-review",
+  "sow": "zeo-rt-SOW-715",
+  "candidate_commit": "1d94ebe4fe2c57f88ae41c9d0442f3e333207291",
+  "review_kind": "Exact v6 static source delta of SAME integrated Council CD pass",
+  "verdict": "RTBOOTSTRAP-2 residual and RTBOOTSTRAP-4 CLOSED AT STATIC SOURCE LEVEL; no new blocking finding in this delta",
+  "scope": "Independent source disposition only. No Council decision, live GO, qualification or deployment acceptance from this record. Earlier-head GO not transferred.",
+  "integrity": "All16 files match length/digest/SHA256SUMS and exact local owner git blobs;8 embedded files match reviewed v5/dispatcher; generated body and driver pins match. MANIFEST uses file keys in this version; verified explicitly.",
+  "verified_not_adopted_pins": {
+    "SHA256SUMS": "3631fa4d574181666d7ccf7886d7fb59c6894fe10bfcadf2ec91c9f6eeb7f767",
+    "bootstrap.CANDIDATE.py": "a2da57ba6cf373498db84f0a3c28d71363979da9281c6e477b7dadfe404c294b"
+  },
+  "dispositions": [
+    {
+      "id": "RTBOOTSTRAP-2",
+      "state": "CLOSED_AT_STATIC_SOURCE_LEVEL",
+      "file": "bootstrap_body.py",
+      "lines": "120-141,143 onward",
+      "reason": "Prepared candidate device/inode/ownership/mode/link count and intended bytes are bound before replacement. published_snapshot is cleared before rename and only granted after observed identity and intended content match. Unexpected foreign readback leaves no owned snapshot, so restoration refuses foreign overwrite. Existing full-snapshot access cleanup and cooperative lock retained.",
+      "fixtures": "Whole publish-failure->restore source cases cover foreign different-content and same-byte inodes, requiring no second replace/reload. Inspected, NOT_RUN.",
+      "limit": "Cooperating writer lock and owner coordination/quiescence remain mandatory; not an atomic rename CAS or hostile-root isolation."
+    },
+    {
+      "id": "RTBOOTSTRAP-4",
+      "state": "CLOSED_AT_STATIC_SOURCE_LEVEL",
+      "file": "bootstrap_driver.py",
+      "lines": "86-198",
+      "reason": "Finally path for every successfully returned Popen child independently attempts poll/kill and bounded wait, then exclusive fsynced terminal receipt. Observed local returncode/signal or UNOBSERVED, primary failure, cleanup and bounded log records are retained; remote outcome remains UNKNOWN. Persistence failure preserves primary error and emits best effort; unresolved cleanup/persistence cannot become successful return. Stable whole bounded hashes are distinguished from captured prefixes.",
+      "fixtures": "Authored cases for255/0/-15 without receipt, malformed/partial/non-object output, deadline with unobserved wait, wait/persistence failures and oversized-prefix record inspected, NOT_RUN.",
+      "limit": "This is source evidence of receipt behavior, not crash durability, remote termination or native transport containment. Unwritable evidence storage can still prevent a durable receipt and must remain failure/unknown."
+    }
+  ],
+  "prior_source_continuity": {
+    "RTBOOTSTRAP-3": "Original closure is exact15da static review. Current relevant held-channel functions and call path inspected; no changed source issue found, no test/native result transferred.",
+    "unchanged_functions": {
+      "await_held_hello": true,
+      "prove_retained": true,
+      "retained_command": true,
+      "retained_bootstrap": true,
+      "verify_reviewed_files": true,
+      "verify_deploy_public_key": true
+    },
+    "other_conditions": "Exact-final-config validation, reviewed manifest/member checks, public-key binding, actual public-route/join authority and B5/C1 authority retained; no resolved choice reopened."
+  },
+  "validation": {
+    "reviewer": "STATIC ONLY; no candidate imported/executed and no tests run",
+    "author": "AST/public-key-only generation/whitespace only; ALL authored/native tests NOT_RUN",
+    "effects": "No SSH/private-key read/device join/URL/account/config/reload/install action"
+  },
+  "remaining_actual_conditions": {
+    "first_refusing_bootstrap": [
+      "Existing same-pass Council exact-head disposition and adoption of actual current pins; this reviewer adds no separate approval round.",
+      "Root independently verifies exact manifest/driver/public-key/host-key bindings, custody and writer coordination before its normal admitted invocation.",
+      "Actual installed Linux tool/preflight validation, protected staging, native transport/containment and failure-reconciliation evidence remain unproved by static source.",
+      "Owner executes only within existing authority: actual public root authentication, actual operator device approval/online named node, retained authenticated master, fresh root login and dedicated tailnet-only readback/two refusal proofs; retain original outcomes and no auto replay.",
+      "Private root-route census/unknown authorization paths and partial account effects require owner reconciliation."
+    ],
+    "later_second_transaction_and_activation": [
+      "Real BUILD0 and accepted Messenger payload/policy/adapter plus exact bounded second-root-transaction source review under already authorized B5/C1. These are not new first-bootstrap gates.",
+      "Messenger bounded policy read correction remains its second-transaction input obligation.",
+      "Runtime native RT3 containment, off-host archive/export, positive quiet/REMOVED and consumer acceptance remain later service activation requirements."
+    ]
+  },
+  "next_acceptance_checkpoint": "Existing Council/receiving owner exact-v6 disposition and qualified actual first-bootstrap evidence; report any material source or outcome change. No another review pipeline requested.",
+  "record_ref": "/Volumes/ZeoWork/zeo-rt-review/qualification/bootstrap1d94-review-20261020/review-verdict.json",
+  "evidence_sha256": {
+    "owner-manifest.json": "2dac489ddc7d68967d2c705220a34809b7704dc6422ca888fc3aba504e3a646a",
+    "integrity-review.json": "1ac55e1b0938c5d87aa5f2f359345172eaf7f242c56395237e13591ec22763e4",
+    "bootstrap_body.py": "ddb7c447d26e17fef10b54699c10571fa0f2c36134caed660d6ba172f1e5c23e",
+    "bootstrap_driver.py": "4024c9aec3ef9e3022b4c0ae78014f2364e5515b260ecc92d5010a15e09f5203",
+    "check_policy_recovery.py": "6b956ed2b7f9e4c6ad2a2092aa9b9ca8504684025a1d0b3f425e8e8519785f62",
+    "check_transport_terminal.py": "32e0650b1f115cec7912aa9ba3ab00c4f8dcca856377fb3b354ff8f463072a07"
+  }
+}

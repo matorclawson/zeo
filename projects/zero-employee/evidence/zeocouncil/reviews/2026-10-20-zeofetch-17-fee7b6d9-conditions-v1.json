@@ -1,0 +1,17 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeofetch",
+  "repo_id": 1423654259,
+  "pr": 17,
+  "head": "fee7b6d94ca2dc58aa18b16e5b65189fdc884e3f",
+  "conditions": [
+    {
+      "id": "attempt-roots-bound-and-recorded-live",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "fee7b6d94ca2dc58aa18b16e5b65189fdc884e3f",
+      "text": "Before any live collector: construct its Pacer with exactly the pacing_root that the attempt marker binds and check it (resolved string plus SameFile); record the resolved AttemptJournal.root and pacing_root in its checkpoint and receipt; route every FetchRefused, PaceHeld and AtomRefused through refuse(). Nothing in source ties the marker pacing binding to the Pacer actually used: ArxivHTTP() defaults to Pacer() with the per-HOME DEFAULT_ROOT (arxiv_http.py:68, arxiv_pacing.py:25), and AttemptJournal.pacing_root (arxiv_attempts.py:64) is only compared and written into the marker. Carries forward the operational parts of #16 provider-root-initialised-and-recorded and collector-maps-every-refusal",
+      "evidence": "Not met at fee7b6d9; no collector exists yet (static review, Council agent 12:25Z)"
+    }
+  ]
+}

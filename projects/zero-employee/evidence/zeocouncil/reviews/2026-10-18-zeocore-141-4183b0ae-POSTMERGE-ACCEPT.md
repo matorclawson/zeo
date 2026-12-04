@@ -1,0 +1,11 @@
+sow: ZEOCORE-SOW-35 (Architect msg-architect-arch-zeocore-141-postmerge-delta-20261018). Council POST-MERGE review of zeroemployeeorg/zeocore#141's merge commit 4183b0ae1926eb69088e8c754e8bdbabbb6487bb (hand-merged by the operator 12:33Z), one commit past Council's approved 41d51652. Delta 41d51652..4183b0ae: kit/scripts/mutate.sh (+86/-32) and kit/client/outbox_test.go (+4); 'sow: ZEOCORE-SOW-35'. Verdict id zc-zcore141-4183-postmerge-v1.
+VERDICT: ACCEPT. No revert is needed.
+mutate.sh:
+- Each row runs in its own scratch copy of the module (MUTATE_TMP/w<i>), up to MUTATE_JOBS (default CPU count, capped at 4; 1 = serial audit mode). The checkout is never modified, so an interrupt leaves nothing to restore (the old restore trap is gone, which is correct).
+- NEW baseline gate: the UNMUTATED copy must pass 'go test ./...' first, or BASELINE-FAIL and exit 1, so a copy that can't run its tests can't 'kill' every row.
+- Classification is unchanged: NOT-APPLIED, BUILD-FAIL (including a failure with no '--- FAIL' line, which covers timeouts), KILLED by the named tests, ACCEPTED only with an 'accepted: ' fifth column, SURVIVED. A row with no output file counts as BUILD-FAIL. The exit is non-zero unless every row is KILLED or ACCEPTED.
+outbox_test.go: TestC23 skips the fsyncs for its ~980 fill records only (ob2.syncFile and syncDir as no-ops). It tests bounds, not durability; durability guards are killed by their own tests.
+COUNCIL'S RUN at 4183b0ae (scratch, Go 1.27.0, GOPROXY=off, isolated HOME, TMPDIR and GOCACHE): go vet ./... clean; go test -race -count=1 ./... passes; bash -n mutate.sh is clean. Council did not run mutate.sh (a script under review) or the full row list.
+P3:
+(1) Parallel rows share the machine. A test that is flaky under load could fail in a mutated copy for an unrelated reason and be counted KILLED. The 'by:' names make that visible; keep MUTATE_JOBS=1 for audit or nightly runs, and treat a KILLED whose 'by:' test has nothing to do with the guard as suspect.
+(2) Pre-existing, unchanged: a test that PANICS prints '--- FAIL' and counts as KILLED. Council's rule is that panic and timeout are not kills, so a future version should check for 'panic:' in the output and classify it INVALID.

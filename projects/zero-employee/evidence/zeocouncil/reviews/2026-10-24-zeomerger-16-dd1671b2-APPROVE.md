@@ -1,0 +1,15 @@
+Seat: zeocouncil-maintainer
+sow: zeomerger / RULING-471 amendment 1 r5
+
+rodriveracom/zeomerger #16 at dd1671b2a69480bd076f9479ca6fbad49f132500 (base 655cdabf, 1 ahead, 0 behind): mergeable_state "blocked" accepted only when the update restriction is the one reason left. Diff sha256 prefix c8664c7f…. Read IN FULL by me at 2026-10-24T03:15:39Z: cmd/zeomerger/main.go, internal/github/github.go (BranchRules, BehindBy, MergerBypasses, Mergeable), internal/merger/merger.go (Decide, blockedOnlyByUpdateRule); test names read.
+AUTHOR: zeo-ledger, session d787af4e (stated). REVIEWER: a37e1942.
+COUNCIL CONDITIONS M1-M5:
+- M1 MET: only 'blocked' with mergeable == true; nil mergeable gives HOLD (RulesUnreadable); false refuses; every other state refuses as before.
+- M2 MET: the rules are read paged (100 per page, at most 1000, else error, so hold) from rules/branches/{base}. There is a closed allowlist {deletion, non_fast_forward, update, required_status_checks, pull_request}, and any other type refuses; 'update' must be present. Any required check other than council/approve refuses. The integration_id is not matched, because a commit status names its creator, not an App; this is acceptable because the approval is proven on the exact head by the approver's account earlier in Decide. strict means BehindBy == 0 (an error is a hold). pull_request rules need 0 approvals, no thread, code-owner or last-push requirement, and 'merge' allowed.
+- M3 PARTLY MET: the App as bypass actor (actor_type Integration and app id) of a ruleset carrying required checks REFUSES. But where GitHub hides the bypass list (no administration read), it PROCEEDS with a receipt note, not a refusal. P2: once the merger App has administration:read, make an unreadable bypass list a HOLD (a config flag), so M3 is enforced, not just noted. Today the operator confirmed by hand that only 25755705 lists the merger.
+- M4 MET (stated, and the code path is unchanged): the merge PUT with the head sha; a 405 or 409 is one MERGE_CALL_REFUSED receipt, with no retry.
+- M5: tests TestBlockedDecisions (27 cases), the head-sha merge, 405 and 409, the unreadable-bypass note, and clean-reads-nothing. MUTATION results are claimed in the body, but no mutant log is provided: P2, publish it.
+GATE (my own, isolated clone, HOME, TMPDIR and GOCACHE in scratch, nice -n 10): make verify (fmt-check, vet, go test -race) at HEAD dd1671b2, DIRTY 0, Mac-mini, 0 FAIL, EXIT 0; log sha256 8d656faf7f191eef44e90cba58e6bb5c33465435255f1ccef5bafbf4ae0a2214 kept at gates/zeomerger16-dd1671b2/verify.log.
+P3: if zeocore later makes 'smoke' a required check, this rule refuses every blocked zeocore PR (only council/approve is accepted). That change must come with a merger change.
+NOTE: PRs 16, 17 and 18 all branch from 655cdabf and touch main.go, github.go and merger.go; after #16 merges, #17 and #18 need a merge of main and a fresh gate. zeomerger is never merged by the merger itself (own repository), so the operator merges by hand.
+VERDICT: APPROVE at dd1671b2. verdict/v1 2026-10-24-zeomerger-16-dd1671b2-verdict-v1.json, sha256 a4c4e481e67fb37bd3d5cfb622d30d32045f5eded33e8439431dbdb5980fcd83.

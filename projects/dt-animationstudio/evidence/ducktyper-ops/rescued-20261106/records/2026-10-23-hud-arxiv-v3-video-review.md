@@ -1,0 +1,5 @@
+sow: ducktyper-ops-SOW-1 (consumer review for dt-hud-SOW-01)
+Video sha 7659e758...cf46 and thumbnail sha ed360b8f...b9dfab6cbf012041df7afb70f verified; ffprobe 1080x1920 h264, 1119 frames, 37.354s, AAC.
+Scope: 19 frames sampled every 2s (contact sheet at 270px) plus the thumbnail PNG viewed in full. Not every frame viewed, no per-frame MAD. Audio NOT heard (no audio output). Volumedetect mean -16.4 dB, max -6.5 dB; silencedetect (-50dB, 0.3s) found no silence gaps. LUFS not re-measured.
+Findings: (1) body card is static from about 8s to 26s after four text reveals, lower 40% of the card empty, avatar small bottom-left; (2) closing chalkboard holds about 9s unchanged (28s to end), long; (3) thumbnail is a dark teal robot, video is cream with the ProfRod avatar: mismatch confirmed; (4) thumbnail: the question text overlaps the robot's foot at bottom; (5) hook/body/closing text readable, no clipping seen in sampled frames; body quote and the line "We have not reproduced the results" are good caution.
+Not checked: music/end defects by ear, X/LinkedIn adaptations.

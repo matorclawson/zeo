@@ -1,0 +1,1 @@
+sudo -u _zs-zeocouncil /usr/bin/jq -c -s 'reduce .[] as $e ({}; .[(($e.repo_id // $e.repo)|tostring)+"#"+($e.pr|tostring)] = $e) | [.[] | select(.event=="ready") | {repo, repo_id, pr, head, receipt_id, time}] | sort_by(.repo_id, .pr) | .[]' /private/var/db/zeo-council/register.jsonl; echo "RESULT COUNCIL-READY-NAMES rc=$?"

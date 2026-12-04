@@ -1,0 +1,9 @@
+# Cleanup-2 sequencing error
+
+A Python pre-check asserted that cached remote refs covered all CS ERP reflog commits. It failed because the just-pushed cleanup/rescue-20261106-verifier ref was outside the clone’s configured remote fetch refspec, leaving16a9 absent cached tracking refs despite actual fork readback. The shell did not have errexit and continued to worktree removal and rm. Nine scratch/redundant source folders were removed before the intended pre-deletion TSV block ran. This was an agent shell-control error, not a tool denial. No delete was retried. Receipts were added AFTERWARD and explicitly labeled POST-FACTO, with estimated23:40 allocated baselines; no exact physical-space claim.
+
+Source gold had already been pushed and read back:73f2f3ee79284ba60855ca2f7b3cda4dfb76ce0f on cleanup/rescue-20261106-erp and16a9ce3d59bb3b3ce4643b7bfec1bec7b5be1752 on cleanup/rescue-20261106-verifier, both PRIVATE matorclawson/zeoerp. The live native checkout is73f2, separate from the removed CS object store. Four mandate/design files had been moved to protected zeo-evidence with SHA256 manifest. Local seat handovers/memory, mailbox and protected evidence are intact. Earlier independent lsof/pane checks for all nine paths returned no use. Records clone containing the8bc design reflog commit has NOT been removed; its server-failed rescue remains separate pending exact remote readback.
+
+All further deletion commands must execute checked subprocess calls only after the complete validation and durable receipt write; use check=True to stop at the first error. Source/storage verification proceeds before any further cleanup. No new archive or gate is being created.
+
+Follow-up: the server-failed8bc rescue succeeded on one unchanged retry and exact ref readback. All further106 old scratch items were removed through checked subprocess calls after pre-receipt writes. The last records clone remains pending verified records backup and a final checked removal.

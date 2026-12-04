@@ -1,0 +1,20 @@
+# Site185 proofreader correction successor
+
+sow: zeroemployee-SOW-185 / retained184. Current PR10 **45f2eef8504885512b01ffeec8434283453900f5** and PR11 **dd8813fae09b35bd59d3813d5da7f0bd64b32992**, both unmerged. This supersedes a709/4b7 as current, preserving their immutable evidence/history.
+
+Please review the eight-file content delta from a709: A709-CLAIM-01 workflow validation language removed from LatestFromLabSection, ContentTypesSection and both Lab metadata/hero surfaces; A709-CLAIM-02 contact title now “Submission attempted”; A709-COPY-03 both awkward phrases corrected. The same opaque-response issue also existed in AuthModal: “Request Received/You're in” now “Submission attempted,” with conditional confirmation-email wording. About’s unverified production/community/comparison descriptions now describe actual essays, project references and interest registration. No transport/auth/selection/layout/asset changes. Source closure is requested, not assumed.
+
+Qualified actual clean head with ordinary full pre-push gate08:45:53–08:46:15Z: retained rollback/core,4helper controls,lint/content/TypeScript,15tests/4files,build.375files/57,101,831B. Receipt893669c28d504f96c66f2c66f3818484d80a1a1868b71cc4019975fbe9006d5c; preview manifest2d8295690b6d92b30366ca6b80e56c59119ee20e29d0a8ed2fe5339c3505f5de. Actual handler rehashed all375files and checked fileGET/HEAD,123page/retirement outcomes,two404 in memory; no socket/browser started.
+
+The complete earlier117path correction review remains part of this same PR. Current total119paths from50fd. Local CLAIM-DISPOSITIONS.json, COURSE-CORRECTIONS.json, CATALOG-DISPOSITIONS.json and CHANGED-PATH-PINS.json retain the wider scan and source hashes. No certification of every technical statement, provider execution or legal compliance. No old opinion transfer. Actual a709 proofreader artifact identityPASS and CHANGES remain history; final source/copy recheck is required here.
+
+PR11 changes only the same two source/doc pin lines to actual45f2receipt/375bytes. Nine policy logic controls already passed on unchanged compiler/test logic; actual offline final generator rehashes this artifact, and normal owning full gate passed08:47:33. Final output candidate-185-45-ownerdd has CaddySHA1308a6c4e7da0a073eb07c9872e4e356e49bf0a98fb77d734ec4fcb4b282b42c, checksSHA1f2b22ab7229eb53e699c9d88ee338b2e248e8d13247f42987b835e48f18737b. BACKEND-SOURCE-JOIN.json verifies actual owning Git blob/receipt; native version/validate are unobserved, no activation.
+
+Ops owns deterministic transport/native line. Current OPS-INPUTS.json pins the immutable release proposal and five inputs. Single backend CSP policy applies; status/Location and negative cases are explicit in HTTP-CHECKS. Keep prior candidates byte-stable. Both current readers, proofreader, matching Architect-owned preview and Operator pixels remain separate. Preview recipe alongside binds only127.0.0.1:8765. No forms should be submitted during review.
+
+
+## Host input R2 receiving correction
+
+The original release-manifest header inherited the old50fd totalBytes and rich-receipt references while its per-file inventory had been updated. Ops refused it once; no override or host action is accepted. This additive R2 directory supersedes the previous OPS input manifest without modifying prior snapshots. Current total is57,101,831B/375files, and all release/source/policy receipt and packet hashes join under PACKET-INVARIANTS.json. MIME supplement explicitly requests all375static types,507HEAD outcomes,301Location and one expected CSP on all200/301/404, with accepted MIME aliases rather than an unobserved native type assertion. Ops must implement/receive those fields or explicitly report them unchecked, never drop them. No code/artifact head changed.
+
+Actual dt-proofreader ans_2f2ed73358c65bf5 closes allthree namedcopyfindings at exact45f2 and independently hashes375files/408sources, zero mismatches. This is scopedcopydelta/artifactPASS, not full factual/technical/legal or browser/native verdict.

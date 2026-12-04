@@ -1,0 +1,11 @@
+# Offline catalogue preparation evidence
+
+Created: 2026-10-20. sow: zeoconnect-tools-SOW-02. Extends the existing pure-preparation evidence under rev20 without changing source, scope, allocation or work state.
+
+Executed five synthetic offline HTML exports through the actual c7a0140 prepare_catalogue, select_cards and provider_catalogue/base/card Jinja templates. Cases: owner, member, planned GitHub, unavailable read and mixed active/unknown. The last two produce identical error-page bytes. All local assets copied from that exact source; no provider call/network, new route or dependency. Socketconnect/getaddrinfo were disabled for rendering. Fixture-only failure mapping selects template modeerror; it does NOT implement browser.py or prove HTTP503. Index explicitly labels synthetic offline preparation.
+
+Rendered HTML stays local/scratch; receipt binds each file hash and exact source head. No raw unqualified source/bundle published through records. Current sourcec7 remains clean/unmodified and the single Scheduler input.45focusedtests/sixmutations/targetedchecks remain as priorrev20; not rerun unnecessarily. No existing headless browser is available in checked supported tools/standard executable paths; no dependency installed, so visual judgment remains unperformed. These previews give a concrete inspectable artifact, not independent acceptance or a replacement for authenticated GETnew flow.
+
+Recovery checks: one foreground inbox0unread, sourcec7 and records clean;168 stillOPEN7c49ade; upstream API reports6f7c3d61116bdff9eb80063ebb0cac7ac2be2db0. Supported local SOWview35readabledocuments/1trulyopen/0bindingrulings and forknotfleetvisible; not an exhaustive central runtime backlog. No ownedsourcePR in fresh open listing. Existing eight-row broader assessment and actualcoverage/owner-only/queue constraints remain, not silently closed by an empty inbox.
+
+Scheduler and UI consumer have independently recorded custody/checkpoint for c7 (ans_03a98100a8cc6101 and ans_01878c395ad493b5); neither is gate/source acceptance. NativeREFUSE, original92371quiescence, ownreceivingprofile/tools/executor/inputroute/controllerhold/freshfit and post168 wiring remain. No new submission, allocation, source head, review request or unchanged escalation. Next acceptance is actual admitted full gate then real page evidence, not this export.

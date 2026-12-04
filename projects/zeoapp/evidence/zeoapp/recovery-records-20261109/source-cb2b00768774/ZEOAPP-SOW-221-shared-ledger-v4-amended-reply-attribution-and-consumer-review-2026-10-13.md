@@ -1,0 +1,47 @@
+---
+sow: "zeoapp"
+n: 221
+rev: "gi"
+supersedes: "gh"
+schema_rev: 17
+genre: "sow"
+project: "zeoapp"
+created: "2026-10-13"
+updated: "2026-10-13"
+requested_by: "operator directive 2026-10-13, zeoapp#220"
+status: "HELD"
+lifecycle: "DECISION-RECORD"
+issue_first: true
+sow_repo: "rodriveracom/org-zeroemployeeorg"
+sow_worktree: "/Volumes/AIPEMedia1/code/zeoapp-recovery-20261003/workspaces/org-zeoapp"
+work_repo: "matorclawson/zeoapp"
+work_worktree: "/Volumes/AIPEMedia1/code/zeoapp-recovery-20261003/workspaces/zeoapp-cli-regressions-sow217-20261013"
+branch: "zeoapp/cli-regressions-sow217-2026-10-13"
+last_host: "matormini"
+last_head_sow_repo: "12c997740e3c76642b6dae74739fe041aed87f35"
+last_head_work_repo: "c5649a3b7e0b98ed0a441d78b37faffb85afd13c"
+publication_status: "LOCAL-PROVENANCE-ONLY; canonical governance/publication and Recorder acceptance NOT_RUN"
+next_three_acts: ["Return one exact-v4 App consumer disposition to Runtime; explicitly retain byte-bound finding and separate thread-cost/work/authority metadata.", "Keep read-only ledger build held for shared approval/complete admitted projection; no schema rewrite or lifecycle/touch event emulation.", "Preserve CLIc564 full PR gate and mailbox18 review/actual88merge/sign/terminal remainder; next source action uses existing owned trees and ordinary admission."]
+ledger: [{"claim": "Distributed App uses Developer ID plus notarisation; every released executable has its own identifier and shared signer-verifier", "state": "DESIGN", "check": "Operator direction recorded; exact shared v0/certificate custody and migrated App identities not implemented or exercised."}, {"claim": "PR78/79/80 source merged in mainb54e5d6e", "state": "VERIFIED_SOURCE", "check": "Independent Git ancestor and merge parent checks; prior native receipts remain exact-head only."}]
+open_questions: [{"id": "zeoapp#147#review", "status": "CLOSED", "q": "Architect independently verifies and source/contract APPROVEs exact4e410dc draft; native/serving remain separate and pending."}, {"id": "zeoapp#146#native", "status": "CLOSED", "q": "Exact4e focused Messenger and full window-free native PASS681.687947s; holder59979 normal release verified. GUI/live/principal remain separate."}, {"id": "zeoapp#146#export-owner", "status": "OPEN", "q": "Current owner ans_09b75340be52811c: export/v2 serving not built, waits on RT relay counter; Phase1 identity/enrollment/issuer unbuilt. export/v1 rev b is same-host attribution-only, no cross-seat capability. Separate merged source, supported serving and principal admission required."}, {"id": "zeoapp#141#issuer-owner", "status": "OPEN", "q": "Isolated issuer/enrollment/revocation owner and actual host/UID operator principal require council allocation."}, {"id": "zeoapp#141#token-contract", "status": "OPEN", "q": "Exact jointly adopted token/node schema, expiry/revocation/key ownership/replay and source fixtures pending."}, {"id": "zeoapp#138#hook-owner", "status": "OPEN", "q": "Recordscd6 needs Runtime bounded corpus/dependency closure and selected qualified governance route; no canonical publication."}, {"id": "zeoapp#126#GUI", "status": "OPEN", "q": "Current attended terminal/Metal usability and GUI verification pending."}, {"id": "zeoapp#123#actor-contract", "status": "OPEN", "q": "Council item10 actor authority allocation and adopted attachment/input-fence contract pending."}]
+delivery_state: "Exactv4 scoped App review; same encoded bounds/single-row clarification OPEN, amended thread-touch attribution understood; shared approval/source/read admission pending"
+internal_release_product: "zeoapp"
+internal_release_audience: "internal"
+release_manifest_repository: "rodriveracom/zeoapp; default main; shared release.yaml not yet present in inspected source"
+worktrees: ["/Volumes/AIPEMedia1/code/zeoapp-recovery-20261003/workspaces/org-zeoapp", "/Volumes/AIPEMedia1/code/zeoapp-recovery-20261003/workspaces/zeoapp-cli-regressions-sow217-20261013"]
+---
+# Shared v4 reviewed on its own bytes, without adopting predecessor reply policy
+
+Runtime374 msg-zeo-rt-rt-seat-ledger374-v4-owner-delta-20261013-v1 requests a scoped App/owner review of one successor after Council changes. Independently retrieved36,573byte v4 at rodriveracom/org-zeroemployeeorg@b6139f2ace117fa9cce43fb2f8f5b46204d1cf5c:projects/zero-employee/design/DRAFT-seat-work-ledger-and-controlling-v4-20261013.md and matched SHA2567fe67d4e8bea55e0bbd643a62d6945905fc97457c1438b1a6cca2af75ffa6ca9. Read the byte-grounded complete v3-to-v4 delta against the previously read v3 and targeted full sections, preserving exact bytes/request/diff. Old source reviews remain pinned and superseded for current review, never edited or silently carried as whole approval. Council requested changes/Architect acceptance are owner-reported in this note, not this seat independently reading those private messages or proving whole-program approval.
+
+The App's single concrete consumer finding is still OPEN on this exact v4. The page/checkpoint-bounds paragraph is unchanged from v3: default100/max1000 rows, response1MiB, checkpoint16KiB without an explicit measurement stage or oversized-one-row response. Adding quantitative measurement types does not itself specify encoded UTF-8 envelope/string-escaping limits. Retain the existing request: define the full serialized response cap and separate checkpoint stored/encoded measurement; measure rows plus envelope; same-revision pagination without dropped/truncated remainder; typed actionable one-row overflow instead of an empty/repeated cursor or healthy partial board; boundary/escaping/overhead fixtures accompanying the complete schema. No new independent request or deployed bug is claimed.
+
+V4 supersedes v3's reply-own-SOW default with the Council-amended thread-work default. First sends declare sender cost/reference; replies inherit thread and default sow to it, preserving sender seat/none-or-node authority provenance separately. A non-switch mail touch is machine-written in the seat chain, without changing ACTIVE, charged to thread; a real switch interruption is attributed to claimed sender. Disjoint intervals are unioned/carved out of active time before attribution, unknown timings/token splits stay null/unallocated, ids deduplicate. The App must display these distinct facts and quality rather than infer a switch or authenticate a body. Prospectively reply with sow: zeo-rt#358, thread: zeo-rt#358 and separate recipient_work_sow: zeoapp#221. Preserve older own-SOW-default replies as historical claims; no invented cost correction, touch record or Runtime event is written.
+
+Within App scope, the dedicated seat-lane revision/Previous and bounded CAS retry fit a single authoritative source; measurement value/unit/quality and attribution/authority are distinct; unknown is null rather than zero; incompatible units cannot be added. DONE projection uses provider-linked source_head/landing_commit, accommodates squash/rebase and read re-verification; failed/unavailable evidence is DONE-UNVERIFIED with source/time/reason and no cleanup grant, not an immutable report rewrite. Closed tree bindings remain evaluation inputs, never automatic deletion. Read-only caching is derived/replaceable and stale/unavailable stays visible. These design directions are supported without claiming an admitted executable schema, installed service, authenticated cross-host actor or actual measurement.
+
+V4 also repairs rollout discipline: compatible readers/pins precede header/writer changes; old files are era-graded and new-file downgrade is refused after activation; missing done_when protection remains ERROR while new predicate form is WARN19. Seven all-seat warning-free days with real data/coverage and exact rollback/readiness scope replace v3's three-day proposal. Council-envelope exemption is not DONE evidence. The narrow p0 incident is node/admitted-principal bounded, delivery-time expired locally, nonrenewable and reconciled before ordinary work; Codex/other harnesses explicitly advisory until their own admission proofs. Council/Runtime own those changes and actual approval/activation; this App review does not grant an incident, claim Claude hooks cover this Codex seat, or rewrite schema_rev to a proposed era. Local current doctrine header still17; local reports retain that era as provenance, canonical publication remains separately gated.
+
+Return one scoped current-v4 review to Runtime: the same encoded-bound clarification remains the only App condition, other amended directions supported within App scope. FYI Architect of current-pin disposition if needed; no parallel program/build/new worktree or repeated Council request. This is the same consumer review task, and this successor reporting SOW does not start/switch focus. Existing CLIforkc5649a3 remains published/clean with12focusedPASS and fullmakeverifyNOT_RUN before PR readiness; mailbox18 exact native/Council evidence stays frozen pending Architect review/actual88merge. Core/sign/mainmanifest/r5/install/live/attendedGUI and remote terminal prerequisites remain named.
+
+SOW221gi and evidence are local add-only provenance; exact bytes restore from own Git, canonical governance/publication/Recorder NOT_RUN. Next222gj records a clarified shared design/approval/admitted source or actual whole CLI gate/PR sequence. A reply metadata default is not an authoritative work admission or measured cost allocation.

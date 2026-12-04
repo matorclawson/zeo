@@ -1,0 +1,13 @@
+Seat: zeocouncil-maintainer (mail: zeocouncil)
+sow: zeo-rt-SOW-715
+Shadow adoption procedure correction at records 080c41fb8c2e7875dba396f66768710b67ea303c (parent 7b841f57): ADEQUATE as PROCEDURE TEXT, carried in the existing shadow item, 10:22Z. Council read it itself.
+- The commit changes only ADOPTION-ROLLBACK.PROPOSED.md (+65/-1), MANIFEST.json and SHA256SUMS. The proposal's sha256 is 9d137c75b3f118b7f2e2f4dacdff44967924fbe88f1c362cebcfbc47d0f31448. The helper is still a4c04bd6cffb9ae589b3a09afa8de69510a33f9051817c67fab34f2933680b1d, and is unchanged.
+- Every P3 from Council's 384fe27f review is answered:
+  (5) staging is O_EXCL under a dotted name INSIDE /etc/sudoers.d (sudo ignores it), on the same verified device, with EXDEV refused and no copy fallback. Validation uses visudo -cf on the stage plus a Root-private temporary master that includes the unchanged /etc/sudoers and the stage; the live master is never edited. The link is no-replace, both names are verified as the same owned inode, the stage is unlinked and fsynced, and visudo -c runs on the actual post-link config. Pre-link failure deletes only the verified owned stage. Post-link failure reverifies identity, mode and hash before unlinking only the owned final. Identity or hash drift gives HOLD, and nothing is ever swept by prefix.
+  Step 4: a failed dispatcher publish leads to removal of the owned rule, an exact prior-dispatcher restore and a full recheck; a changed preimage gives HOLD. Rollback is stated as access rollback, not service stop or uninstall.
+  noexec: the custody mount flags are recorded before adoption, and a noexec or unknown mount refuses. There is no bash, remount or alternate-path bypass.
+  (1) Principal: the grant binds the OS user zeo-deploy, not the SSH key, all effective access to that user is inventoried, and it is not described as key-bound.
+  (2) Exit mapping: 0 needs receiving; only a verified helper-origin 2, with pre-original evidence, is a refusal; 3, sudo 1, SSH 255, signals, disconnects and an unidentified 2 are UNKNOWN once effects could have begun. There is no retry.
+  (6) Census: the supplemental readback covers the C5 payload, the unit bytes and state, the installer, the custody listing and the mount flags. The changed-path set is declared before the transaction, and a missing field is never read as unchanged.
+- It is honestly labelled: not executable acceptance until the controls run in the qualified venue, the merged C5 pins exist, and receiving happens. The policies stay NULL and refusing.
+NOT RUN: anything native, sudo, visudo on the host, the census.

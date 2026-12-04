@@ -1,1 +1,0 @@
-Original resumed ProfRod operation is queued, not yet admitted or deployed. Pre-terminal input/request metadata validated. Shared component and command shapes are designs, not shipped. Original source/input bytes remain in the private continuation preservation.

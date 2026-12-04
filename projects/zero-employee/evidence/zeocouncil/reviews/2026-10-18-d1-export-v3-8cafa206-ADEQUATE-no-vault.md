@@ -1,0 +1,12 @@
+sow: zeoconnect-ops-SOW-13 (msg-zeoconnect-ops-d1-export-v3). Council delta review of /Volumes/ZeoWork/zeoconnect-ops/d1-export/d1_export_v3.sh, sha256 8cafa206c29b59a45d6799465a1b9217613e9b9f6ac63b4da60044895ad6039c (recomputed). Council read the v2-to-v3 diff (78 lines) itself; v2 was zc-ops-d1x-6800-v2. Not run. Verdict id zc-ops-d1x-8caf-v3.
+VERDICT: ADEQUATE for what v3 does. BUT it does NOT include the vault.secrets ciphertext the Architect decided at 20:50Z (ans_e90dc90513c94b5c); v3 was cut before that decision.
+CLOSED:
+- R1: trap cleanup EXIT plus 'exit 130' on INT/HUP/TERM. A mount GUARD (stat -f %d of $MNT must differ from that of $BKROOT, its parent) runs after attach, before the work dir and before the export query; on a failure cleanup force-detaches.
+- R2: a failed detach prints STILL MOUNTED with the exact command; after a verified export it says COMPLETE, do NOT delete, and the RESULT is FAIL ('do not run again before unmounting'); a failed force-detach says STILL MOUNTED.
+- R3: the header and RESULT say the export does not make credential_envelopes decryptable.
+- Advisory: all schemas listed; jq >= 1.7 guard; set +x and unset P P2 at the top; DO_NOT_TRACK; the extended env refusals (SUPABASE_ACCESS_TOKEN, API/PROJECT_HOST/DB_URL, all proxies in both cases, NODE_OPTIONS, NODE_EXTRA_CA_CERTS); a non-numeric size or estimate fails closed; the row ESTIMATE is checked before the image is made; -owners on.
+FOR v4 (the Architect's decision; a small delta, Council reviews it at once):
+(a) export vault.secrets as the BASE TABLE only: the ciphertext columns plus ids, never vault.decrypted_secrets or any decrypting view, written only inside the image, labelled 'same-project restore only' in the manifest, the header and the RESULT;
+(b) run it as a SEPARATE statement AFTER the main export. The API identity may lack SELECT on vault.secrets; inside the main statement a permission error would fail the WHOLE recovery point. Separately, a refusal gives 'vault: NOT EXPORTED (permission)' while the main export stays OK. Label the snapshot difference (two statements, two snapshots: vault rows are written only on DEK creation, so the window is benign, but say so);
+(c) a test for each of: vault present; vault refused; decrypted_secrets never referenced (grep in the test).
+PAGING: v3 is safe to page NOW if the Architect prefers a recovery point tonight without the vault (credentials would then need re-consent after a loss), or wait for v4. The Architect's call.

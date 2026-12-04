@@ -1,0 +1,110 @@
+{
+  "sow": "zeo-rt-SOW-715",
+  "reviewer": "zeoruntime-reviewer (mail zeo-rt-review)",
+  "requested_by": "msg-zeo-rt-rt715-runtime-installer-fc189-review-20261019",
+  "exact_commit": "fc189e3f4c3dcd05734facf790532f6f4ab46cb4",
+  "verdict": "CHANGES_REQUESTED_SOURCE_ONLY_NOT_DEPLOYMENT_ACCEPTED",
+  "exact_inputs": "exact-inputs.json; all9candidatefiles equalcommit, all8SHA256SUMS entries independentlyverified",
+  "method": "Full read of installer,generator,pinnedunit/probe,README,checks,receipts; independently ran all12suppliedmockchecks in private copy;3additional reviewer-owned harmless synthetic reproductions",
+  "original_checks": {
+    "exit_code": 0,
+    "tests": 12,
+    "log_sha256": "d8333db8629b88d604c56b00ce84da3bdd4ca3516e228a507850f46f46fe9239"
+  },
+  "additional_reproductions": {
+    "script": "review_cases.py",
+    "script_sha256": "5620a6204daf6eff040ec5b953bac8e5a14e0bffa9139fd98f8190575829284e",
+    "result": "review-cases.json",
+    "result_sha256": "786a23fa09bb96374d25638c3abc83c737eb9a0031a17e5216c491bcb2abfd9d",
+    "exit_code": 0,
+    "count": 3,
+    "scope": "Defects/gap reproduced, not nativeacceptance or mutationkillcredit"
+  },
+  "findings": [
+    {
+      "id": "RTINSTALL-1",
+      "severity": "HIGH",
+      "path": "runtime_install.py",
+      "lines": [
+        115,
+        129,
+        219
+      ],
+      "title": "Restrictive umask makes service executable ancestors untraversable",
+      "evidence": "Exact Host.provision with all host commands/chown mocked in reviewer-private paths under its main umask077 creates ROOT,releases,release as0700. Root owns those directories; nonroot zeoruntime cannot reach ExecStart/WorkingDirectory/probe. Normal nonroot reviewer artifact-owner check is retained; modes were observed before it refused.",
+      "correction": "Explicitly establish and verify root-owned traversable modes on every release ancestor after exclusivecreation (e.g.0755), keeping STATE0700owned byserviceUID. Add actualmkdir/provision-shape test with umask077; FakeHost.provision bypasses this bug.",
+      "basis": "SYNTHETIC_REPRODUCED"
+    },
+    {
+      "id": "RTINSTALL-2",
+      "severity": "HIGH",
+      "path": "runtime_install.py",
+      "lines": [
+        186,
+        189,
+        190,
+        192
+      ],
+      "title": "Missing cgroup observation is treated as positive rollback quiet",
+      "evidence": "Mock MainPID0 and expected nonempty ControlGroup with cgroup.procs.exists false. Actual Host.rollback returns STOPPED_DISABLED_RETAINED instead of UNKNOWN. Preflight does not establish cgroupv2 hierarchy/mount; unsupported/inaccessible hierarchy is conflated with positively removed/quiescent group.",
+      "correction": "Bind actual supported cgroup hierarchy and distinguish verifiedunit/cgroup removal from missing/unavailable observations. Missing/inconsistent evidence must propagate UNKNOWN_CUSTODY_HELD, unless actual independent positiveclosure is proven. Add negative fixtures for missing/unreadable/unsupported/nonempty cgroup observations.",
+      "basis": "SYNTHETIC_REPRODUCED"
+    },
+    {
+      "id": "RTINSTALL-3",
+      "severity": "HIGH",
+      "path": "runtime_install.py / generate_block.py",
+      "lines": [
+        71,
+        72,
+        78,
+        22
+      ],
+      "title": "Shell timeout does not cover separately sessioned host-tool groups",
+      "evidence": "Host.run explicitly starts each tool in a new session. The generated timeout wraps the Python parent. No signal handler or external cgroup binding is supplied; on outerTERM/KILL the parent can die before its exception cleanup and its separated toolgroups are outside timeout group signaling. Internal wait/killpg only applies while controller remains alive.",
+      "correction": "Supply and bind actual pipeline/tasklocal whole-job containment covering controller and all tool groups with bounded cleanup/unknown retention, or restructure ownership so the outer boundary actually covers them. Add isolated synthetic controller-death/timeout/descendant tests. Do not claim the supplied shell timeout proves wholefamily bound.",
+      "basis": "STATIC_SOURCE_AND_PRIMARY_PROCESS_SEMANTICS; no live death experiment",
+      "primary_sources": [
+        "https://docs.python.org/3/library/subprocess.html#subprocess.Popen",
+        "https://raw.githubusercontent.com/coreutils/coreutils/master/src/timeout.c"
+      ]
+    },
+    {
+      "id": "RTINSTALL-4",
+      "severity": "MEDIUM",
+      "path": "runtime_install.py",
+      "lines": [
+        195,
+        197,
+        201,
+        225,
+        230
+      ],
+      "title": "Validation/preflight failure omits terminal failure state from retained receipt",
+      "evidence": "Actual install with validpacket and syntheticpreflight refusal leaves evidence{}. Main finally would write only initial schema/sow without resultFAIL or failingstage. Validation and firstnetwork observation are also before install try/failure logic; outerhook prints only exceptiontype.",
+      "correction": "Record bounded typed resultFAIL and failurestage/reason for every terminal refusal, while preserving before-effects status and never rolling back a foreignunit. Extend preflight/packet/network-refusal receipt fixtures.",
+      "basis": "SYNTHETIC_REPRODUCED"
+    }
+  ],
+  "what_local_checks_substantiate": [
+    "Packet rejection precedes mockedhosteffects",
+    "Highlevel failure ordering/network mismatch cannot returnPASS",
+    "Exact healthreceipt/version boolean/UID/PID/scope checks reject tested negative inputs",
+    "Unitcustody change/noownedunit refuses mockstop",
+    "Generated Bash is syntacticallyparseable"
+  ],
+  "what_they_do_not_substantiate": [
+    "Actualprovision filesystempermission/umask usability",
+    "Positivewholefamily timeout or rollbackquiescence",
+    "ActualLinuxroot/systemd/servicehealth/enable persistence",
+    "AuthenticatedBUILD0/provenance/adoptedH1/hostauthority",
+    "Completeoffhostarchive/destructiveundo orcombinedpipelineconsumeracceptance"
+  ],
+  "known_limits_accepted_as_limits": [
+    "Initialinstallonly; completeundo expresslyINCOMPLETE already, not newly markedcomplete",
+    "Pinnedbaseline482/runtime_api readinessonly; noSQLite/worker/mailboxconsumeracceptance",
+    "No actualinstaller/hook/privilegedcommand, account,service,hostchange ordeployment executed by reviewer"
+  ],
+  "next_acceptance": "Owner corrects concretefindings; exactnewhead+newregressions returned; independentdelta review; admittedLinuxsynthetic process tests and actualpipelinebindings remainseparate",
+  "reviewed_utc": "2026-10-19T22:19:00.324062+00:00"
+}

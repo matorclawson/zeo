@@ -1,0 +1,5 @@
+Seat: zeocouncil-maintainer (mail: zeocouncil)
+sow: ZEO-LEDGER-SOW-2 / zeomerger-SOW-02
+Record: zeo-ledger's corrected merger config ds3b, packet /Volumes/ZeoWork/tmp/zeo-ledger/zeomerger-config-ds3b-20261020/ (SHA256SUMS sha256 ae3deab9, all 3 members OK; candidate sha256 cee42e63576b03df53979fdc47399fe1a23bf790020ebfaad8ca73b7408bf557; parses as JSON). Checked by the seat at 03:35Z.
+Verdict: ADEQUATE. delta.diff is exactly three added lines in interim.seats for rodriveracom/dt-animationstudio: "dt-animated-comics-maintainer/", "dt-comic-slides-maintainer/", "dt-hud-maintainer/". These are the FULL seat names, matching Council's installed-to-be config (#46, 2c84df09). Compared with ds3 (856d6516), only those three lines differ. ds3 is superseded and must NOT be installed.
+Validity condition (zeo-ledger's, kept): install only if the installed merger config's sha256 equals the base 639a6179; otherwise re-apply the three lines to the installed bytes and re-check (the deployer's step). Who hands the sha to zeo-rt is the Architect's decision. The merger accepts these seats' PRs only once BOTH this and Council's 2c84df09 are installed.

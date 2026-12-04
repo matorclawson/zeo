@@ -1,0 +1,41 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeomessenger",
+  "repo_id": 1411750493,
+  "pr": 59,
+  "head": "caee915ba512dec48f8ab0008714b681843c216f",
+  "conditions": [
+    {
+      "id": "gate-receipt",
+      "phase": "pre_merge",
+      "state": "satisfied",
+      "head": "caee915ba512dec48f8ab0008714b681843c216f",
+      "text": "package tests pass at this head",
+      "evidence": "Council agent: go test -count=1 ./cmd/zmsg-codex-wake/ pass (isolated, fake binaries); about 130 text probes through bash 3.2.57, /bin/sh, zsh 5.9 and dash; 42 mutants, kills are --- FAIL assertions"
+    },
+    {
+      "id": "scanner-residuals-N1-N4",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "caee915ba512dec48f8ab0008714b681843c216f",
+      "text": "one follow-up PR, same rule (an unmodelled construct makes the rest DATA): N1 add backslash to both ${} forbidden sets (identity.go:294, :272); N2 poison an unquoted heredoc word that ends at a quote (:151-157); N3 poison $(( inside double quotes (:263-291); N4 poison $[ everywhere; for zsh scripts poison $name[ and a ( inside a word, or state the zsh residual (Z-a, Z-b, Z-c)",
+      "required_evidence": "a follow-up PR with rows for each"
+    },
+    {
+      "id": "missing-rows",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "caee915ba512dec48f8ab0008714b681843c216f",
+      "text": "rows killing the surviving mutants: D1 (: $$'\\' x '; bash -c 'P' '), B1/B8 (: ${a:-'}; bash -c 'P' ;}), Z2/Z6 (zsh -nc 'P' and [zsh,-nc,P]), Z5 ([zsh,-co,P]), Z11 ([/tmp/zsh,-lc,P])",
+      "required_evidence": "the same follow-up PR"
+    },
+    {
+      "id": "zsh-argv-distribution",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "caee915ba512dec48f8ab0008714b681843c216f",
+      "text": "the argv[0] distribution in live Codex rollouts is NOT ESTABLISHED (Council may not read ~/.codex); the Architect or zeo-rt-seats confirms, or the stated residuals (double-quoted bash -lc and bash -o pipefail -lc read as data) are accepted in the release note",
+      "required_evidence": "a recorded confirmation or the release note line"
+    }
+  ]
+}

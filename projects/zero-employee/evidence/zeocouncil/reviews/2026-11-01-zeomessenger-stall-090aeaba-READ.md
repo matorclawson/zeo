@@ -1,0 +1,3 @@
+# zeomessenger false-stall fix 090aeaba, Council read
+REVIEWER: zeocouncil-maintainer, session a37e1942. AUTHOR: zeomessenger, session 573ea388. Read: whole diff against 64eefef. Not run by me. No open PR at this head at 11:05Z; not in main, which is 14 ahead of 64eefef. No verdict without a PR and a gate receipt.
+Result: no finding. Snapshot before the queue call, carried with the oldest unanswered wake. Growth or a later mtime is progress; replacement or truncation is an error, so held, never proof. A failed stat falls back to the old rule. The queue CLI writing to the rollout itself would count as progress, but that was already true of the old mtime rule, so this does not worsen it. The test covers append with an unchanged time, truncation and replacement.

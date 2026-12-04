@@ -1,0 +1,27 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeomerger",
+  "repo_id": 1414997236,
+  "pr": 11,
+  "head": "5a7543e33ec5a645f2a8ee143117215f2e130944",
+  "conditions": [
+    {"id": "gate-receipt", "phase": "pre_merge", "state": "satisfied", "head": "5a7543e33ec5a645f2a8ee143117215f2e130944",
+     "text": "make verify PASS at exactly this head",
+     "evidence": "author log /Volumes/ZeoWork/zeo-ledger/p3-verify-5a7543e3.log sha256 d76182a4 (matches the body; vet, go test -race, 7 packages ok); Council own run, clean git checkout detached at the head, isolated, 21:57:37Z-21:58:56Z: gofmt -l empty, vet rc=0, go test -count=1 -race rc=0"},
+    {"id": "pr-body", "phase": "pre_merge", "state": "satisfied", "head": "5a7543e33ec5a645f2a8ee143117215f2e130944",
+     "text": "standalone sow: zeomerger-SOW-02, gate log path and sha256, mutants named",
+     "evidence": "PR 11 body sha256 prefix 139fef13, read by Council"},
+    {"id": "held-scope-ok-test", "phase": "post_deploy", "state": "unsatisfied", "head": "5a7543e33ec5a645f2a8ee143117215f2e130944",
+     "text": "a test where !ok is the only refuser: a held line with NO repo_id for a repository outside scope is ignored (the body's 'held scope filter removed killed' is inaccurate: the test line carries repo_id, so the repo_id clause refuses it; Council's compiling mutant dropping !ok SURVIVED). Fails safe: an extra HELD log line, never a merge",
+     "required_evidence": "a follow-up PR with the test and the mutant killed"},
+    {"id": "release-stage-test-assert", "phase": "post_deploy", "state": "unsatisfied", "head": "5a7543e33ec5a645f2a8ee143117215f2e130944",
+     "text": "TestReleaseRemovesItsWorkDirectoryWhenTheStageCannotBeMade also asserts the stage mktemp failure text, so it cannot pass if the script fails before WORK is made",
+     "required_evidence": "the same follow-up PR"},
+    {"id": "release-p3-followup", "phase": "post_deploy", "state": "unsatisfied", "head": "5a7543e33ec5a645f2a8ee143117215f2e130944",
+     "text": "carried from PR 10, narrowed: trap order and the stale comment are FIXED here; still open: P3-8 (optional pinned RELEASE_COMMIT), P3-1 rows keyed by repo name, P3-4 held receipt id and journal growth, distinct recheck codes for held, withdrawn and new-head (all refuse today as RECHECK_APPROVAL_SUPERSEDED: diagnosis lost, not safety)",
+     "required_evidence": "a follow-up PR or a recorded decision to drop"},
+    {"id": "release-run-v4-carried", "phase": "pre_deploy", "state": "unsatisfied", "head": "5a7543e33ec5a645f2a8ee143117215f2e130944",
+     "text": "PR 10's release-run-v4-asserts and release-run-v4-review stay open, unchanged; this PR does not satisfy them. v4 pins f9c0a9f7, so the pinned binary keeps emitting RECHECK_CONDITIONS_UNSATISFIED for a malformed field until a later release",
+     "required_evidence": "as in PR 10's sidecar"}
+  ]
+}

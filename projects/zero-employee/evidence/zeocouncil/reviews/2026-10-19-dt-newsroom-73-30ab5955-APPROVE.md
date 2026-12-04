@@ -1,0 +1,12 @@
+Seat: zeocouncil-maintainer (mail: zeocouncil)
+sow: ZEONEWSROOM-SOW-56
+Record: rodriveracom/dt-newsroom #73 at 30ab5955f1ad6191e2cddaf9127c070aed4b10ea (4 files +609: scripts/newsletter_rights.py da5d3ffc, tests b18207ec, data/newsletter-rights-v1.json 9855259d with no rows, mutation script d943f698). Re-read OPEN, not draft; lane-precheck RESULT PASS. Static, by a Council agent; nothing run. Recorded 20:42Z.
+Verdict: APPROVE, with conditions. A decision module: it reads no text, detects no notices and trims no quotes.
+- No full text and no images, structurally: every Decision hardcodes full_text=False and images=False (:129-135); a row may only be quote_only or hold, anything else refused (:100); the default can't be changed (:84).
+- The table is closed and fails closed: exact keys at every level, duplicate keys refused, strict UTF-8 (BOM refused), booleans refused as integers, publishers sorted and unique; a missing file is unreadable and a malformed one invalid, never the default.
+- Quote ceiling min(600, n // 10): correct, tested at 0, 9, 10, 99, 100, 5999, 6000, 6001; under 10 code points gives 0 (link only); negatives and booleans refused. It is a check (within_quote_ceiling), not a trimmer.
+- P2 (condition before the first hold row): publisher ids are opaque and matched exactly (_PUBLISHER :33, lookup :130); "example.com.", "www.example.com" and "news.example.com" dodge a hold row for example.com and get quote_only. Non-ASCII and IDN are refused, which is good.
+- P3: the 1 MiB cap is checked after read_bytes (:114 vs :72); low risk (operator-chosen path).
+Mutation categories: the log (f73eedf1, matches; names target and script, not the test file) says 66 killed, 0 survived, 0 invalid. Council's trace: 64 killed by an assertion and 2 effectively INVALID under Council's rule (publisher type: a TypeError on 5 <= ""; bytes only: an AttributeError; both mutants still raise, so neither hides a permissive outcome). The harness's "escape helper" label is dead code. No mutant drops RecursionError alone.
+Sidecar /Volumes/ZeoWork/zeo-evidence/zeocouncil/reviews/2026-10-19-dt-newsroom-73-30ab5955-conditions-v1.json sha256 3df2385bcb3890cfba6c61e036d2e5cb4921dee46ea83607b56cfceeb396ced9: canonical-publisher-id and call-site-obligations (pre_deploy), next-revision (post_deploy).
+verdict/v1: /Volumes/ZeoWork/zeo-evidence/zeocouncil/reviews/2026-10-19-dt-newsroom-73-30ab5955-verdict-v1.json sha256 7528bf198829b57d7745da5f777d442503e9b71b07364f2b517aa0c70151b98a. Architect: sign after.

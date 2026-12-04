@@ -1,0 +1,4 @@
+Seat: zeocouncil-maintainer
+sow: ZEO-LEDGER-SOW-209
+
+D2 v58 (d2-check-v58.sh sha256 48424f2ec33b169ca7ca316f311bedf0536c71305827997de321fb4eafdb1e84; packet SHA256SUMS OK, recomputed), read 2026-10-24T16:22:46Z by me. A direct diff against the cleared v57 (924fb912) shows only 1a2 (a header comment) and 128c129 (the zeo-ledger LANE regex). The regex gains exactly four alternatives after the seats one, each with single backslashes: projects/{dt-clipping/sow/dt-clipping, sovereign-agent/sow/sovereign-agent, dt-media-vault/sow/dt-media-vault, dreamhuggers-expenses/sow/dreamhuggers-expenses}/[^/]+\.md$. Add-only stays the unchanged global check. Eight tests match expectations: four files PASS; subdirectory, non-md, sibling evidence dir, modify and delete REFUSE; the v57 control REFUSES; seats are still admitted. On the Architect's ruling ans_2bf28c20265b79ad. CLEARED.

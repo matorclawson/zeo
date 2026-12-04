@@ -1,0 +1,22 @@
+# Connected-sections adoption
+
+sow: zeoapp-SOW-34 rev15. Cutoff 2026-11-10T15:41:11.656451+00:00. Current exacta778bb98148d84b2600f9b0111a8fc1ba4681179/tree483db6846d9517b3da2a40ea2ea0ba893ec92a20, PR159READY unchanged. ActualcurrentR15 ordinarywholemakeverifyPASSexit0 1096.859s,118unit43browser/native/Python/build, clean, raw139086B SHA7eca44b483b81fd5445e71625b7d9f291662149bf1982e1289aec09865fc27d4. Bothreaderssourceclosures held; finalwholeverdicts/signature/merge stillpending. No159source landed orinstalled.
+
+| Feature | Reviewed | Landed commit | Installed version | Source connected | End-to-end evidence | Remaining blocker |
+| --- | --- | --- | --- | --- | --- | --- |
+| Calendar | Bothcurrent source reads closed; wholeR15PASS | None; READY159a778 | No159release | ENG107realstale26b9 only; no productionbinding | 118unit43browser includes31Oct amber/3901440px/originalforecast split | Canonicalproducer/qualifiedTier2runtime/commonlock/install/readback |
+| Controlling | Bothsource reads closed; wholeR15PASS | None; READY159a778 | No159release | ENG2ac with honest componentstale only | Coverage/unknownidle/age/browserPASS | Actualsourcefreshness and reviewedtransport/runtime/install |
+| Messages | Bothsource reads closed incl3MEDIUMs; wholeR15PASS | None; READY159a778 | No159release | No actualArchitect bridge/projection installed | First-edit binding/refusal/recovery; corruptpending blocked; syntheticaccepted/read/answer/idempotencyPASS | Dedicatedidentity/privatehashconfig/reviewedMessengerconsumer/realroundtrip |
+| Organisation | Bothsource reads; wholeR15PASS | None; READY159a778 | No159release | No currentlivepublication independentlyread | SSR/noJS/navigation/API source testsPASS | Canonicalcontract10actualmerge/pin and hostbinding/readback |
+| Personal sync | Bothsource reads; wholeR15PASS | None; READY159a778 | No159release | No liveTSaccountsync installed | Two-session conflict/reconcile/recovery and syntheticWALrestorePASS | ActualproductionDBbackup/restore/solewriter/config/attendance |
+| Task replies | Bothsource reads inclFIFO; wholeR15PASS | None; READY159a778 | No159release | No realconsumer installed | Setaside/sourceamend refusal/large-historyindexed50/accountcap/replay/FIFO PASS | Actualconsumer send/read/answer then hostacceptance |
+| Repositories | Bothsource reads; wholeR15PASS | None; READY159a778 | No159release | ENGb4d Nov4inventory/unknownactivity only | Membership/ownership/partialcoverage/mobilePASS | Sourcefreshness/qualifiedtransport/runtime/install |
+| Run results | Bothsource reads; wholeR15PASS | None; READY159a778 | No159release | No reporterclient/token installed | Reporterbinding/matchedunmatched/retry evidence-onlyPASS | Actualreporteringestion/retry/attribution and install |
+
+Claim1 history: incompleteatfbb (readablefeeds falselygreen), fixed73e withobserved_at/computedage/profilethresholds and amber31Oct controls; Councilclosure retainedthroughcurrenta778. Everyfixture/realstaging/productionstage staysseparate. Originalsourceobservations neverfreshenedbycopy; initialvalidoldobservations publishasstale, regressionagainstnewertargetrefused.
+
+Hostsequence preserved: R13parentterminal -> actualMessengerindependentENGd9terminal/cleanup7e200b20 verified -> currenta778R15 started15:14:12Z/finished15:32:42Z. ActualknownR15PID/group absent, noUID503commandreferencingAppownedroot, ports4173/4380closed. Rootreceivedterminal+boundedcleanup for existingAgendaR4queue; Appstartednootherjob. NoAppcandidateexecutionrunning.
+
+Remainingreleaseacceptance: Decide498chosenbackend/topology, target-built Linuxofflineclosure/runtimepaths, privatehash-onlyagentconfig, realweb-sessions.sqlite3backup/restore/solewriter/tested7043rollback/attendance, actualsource/bridge/reporter operation. R15darwinarm64 stamp is NOT Linuxartifactqualification. Recordedhostpublishedroot0750 vsTSrequired0700 is reviewedcutoverinput. SixTier2profilesDISABLED untilqualifiedpinnedApp runtime/invocation/commonhostlock-generation-fence enable. FutureHOMEoutboxconditionaloncurrentOpsdesignADEQUATE; Volumesleavesstagingonly. No installs/writes/migrations inferredfrom sourcegate.
+
+Currentprofile/interface pins: FEED-PROFILE-TABLE-OPS-R5-20261110.md/json atcurrenta778. Wholeverdictsrequestedonexistingcase afteractualREADYreadback, no newCouncilround/job/permissionflow. Continuation: existingreader/Architectcompletionmail wakes; noAppjobrunning or timedschedulerregistrationclaimed.

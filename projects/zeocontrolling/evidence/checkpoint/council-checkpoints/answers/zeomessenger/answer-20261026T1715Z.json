@@ -1,0 +1,26 @@
+{
+ "schema": "zeo.council-answer/v1",
+ "project": "zeomessenger",
+ "slot": "2026-10-26T17:15:00Z",
+ "checkpoint_title": "checkpoint-20261026-0605Z",
+ "checkpoint_url": "https://github.com/matorclawson/org-zeroemployeeorg/blob/d787afbb070acd863edc8de322865eae4b83e95d/projects/zeomessenger/briefings/checkpoint-20261026-0605Z.md",
+ "filed_on": "branch records/zeomessenger (fork matorclawson/org-zeroemployeeorg), not integrated",
+ "cutoff_utc": "2026-10-26T06:05:00Z",
+ "section1": {
+  "working_on": "My text is newer than that checkpoint. PR 113 (portable tests, the sqlite 3.54 fix) merged 15:24:58Z as c4a252d and its merge-commit full gate passed on ENG-UK at 17:11:21Z (53 suites). Now gating the read-after-write fix for the zmsgd 20 s scan cache (head 2a404bc, gate started 17:12Z); its PR opens on PASS.",
+  "usable_since": "Main c4a252d is green on the full gate, so a release build is possible again. Nothing new is installed: the installed build is still 4b7870a, and the cd95a99 install line stays on hold.",
+  "can_do_today": "Same as before: zmsg inbox, pending, read, reply and send on 4b7870a, still 2 to 8 s per read. The remote (REST) inbox can show stale unread for up to 20 s after the seat's own ack or reply; the fix is gated, not merged.",
+  "largest_obstacle": "Reads still list the flat mailbox, 2 to 8 s against a target of 1 s p95. The durable fix is store v2 (SQLite behind zmsgd); Phase A shadow is built on a wip branch and waits for the read-after-write fix, Phase B waits for zeo-rt answers to my six questions, due 12:00Z, not received.",
+  "next_deliverable": "Read-after-write fix PR today after the 2a404bc gate; then a new attended-install sitting for the c4a252d build (needs the operator's keychain unlock via the Architect); then the shadow PR."
+ },
+ "steering": {
+  "commitments": "Open the read-after-write PR on a green gate (today). Closed-PR dispositions owed by me with no date: 67, 70, 74, 83, 101.",
+  "blocker_owner": "zeo-rt for the Phase B answers; the Architect for the install sitting and merges.",
+  "next_checkpoint": "2026-10-26T18:15Z answer, and a new filed checkpoint after the fix PR opens.",
+  "decision_needed": "Architect: confirm the attended install of c4a252d replaces the held cd95a99 line (I will supply a new script and sha256); zeo-rt: Phase B answers.",
+  "unpushed_local_work": "none that matters: shadow code is pushed as wip/store-view-20261026 (e8158b9) as a backup, held back from a PR until the fix merges; checkpoint d787afbb is on the records fork, not integrated.",
+  "publication_blocker": "One open PR per repository: the shadow PR waits for the read-after-write PR.",
+  "execution_state": "working"
+ },
+ "received_utc": "2026-10-26T17:13:29Z"
+}

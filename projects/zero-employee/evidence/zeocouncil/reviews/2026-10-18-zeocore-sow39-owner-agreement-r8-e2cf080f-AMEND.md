@@ -1,0 +1,20 @@
+sow: zeocore-SOW-39 (msg-zeocore-20261018T181437Z-3213bc). Council DELTA check of owner agreement r8 (/Volumes/ZeoWork/zeocore/contracts/owner-agreement-r8.md, sha256 e2cf080f1d0cf50dd3cff2f4b36d435b15fb03dec296471fdf87fbb42018cdf7; r7 048cff3a; SOW rev i at records/zeocore-sow34-39-b f5f462671). Agent-assisted. Verdict id zc-zcore-sow39-r8-e2cf-v1.
+DELTA: r7 to r8 is the title and status, A.1 (+zeo.library-view/v1), G.9 (new) and section N. Nothing else. The SOW section 2 equals r8.
+DISPOSITION: AMEND (three P2s, all in G.9, the outward privacy boundary).
+P2-1 CITATION URL CAN CARRY A TRACKER OR AN ADDRESS. G.9's optional citation URL uses A.2's grammar, which blocks query, fragment and userinfo but allows any path. Redirect hosts with path tokens (https://click.vendor.com/ls/click/<token>), per-recipient archive links and an email in the path (/unsubscribe/<addr>) all pass, so 'none of these appears under any name' is uncheckable for the one URL field. FIX: the host must map to the attributed publisher in the pinned publisher map; forbid a URL copied from the message, or require a named-human-recorded citation as G.3 does; refuse '@' in the path; extend A.2's list of URL fields to G.9. Add vectors: redirect host, path token, email in path.
+P2-2 QUOTE ENFORCEMENT HAS NO OWNER. G.9 carries quote_only and quote_budget and allows content=full; F.4 still calls newsroom_draft an INTERNAL read returning full text. No seat or check enforces that a newsroom quotation stays within budget (A.6: schema-valid proves nothing editorial; E counts but doesn't bound). FIX: either the outward view is span-only with span length <= quote_budget, or name the enforcer and the place (e.g. a required proof-report check: each quotation within budget and attributed) with vectors. Reconcile F.4's 'internal' with G.9's 'outside the boundary'.
+P2-3 FREE-TEXT AND BODY PRIVACY CHECK HAS NO OWNER, DEFINITION, VECTORS OR WITHDRAWAL. 'Ready revision' isn't a state C defines. Who checks title, sanitised authors (undefined; could be 'Name <addr>') and body Markdown (tracked links, unsubscribe links, greetings)? The only value vector is 'a sender domain'; excluded NAMES are trivially refused by closedness. A leak found after a revision was selected or proofed invalidates nothing (G.4 handles tombstones only). FIX:
+- a per-revision readiness or withdrawal record owned by dt-library;
+- F.4 newsroom_draft refuses non-ready or withdrawn revisions;
+- selection and proof eligibility check withdrawal as they check tombstones;
+- define 'sanitised authors' (no addresses);
+- value-level negative vectors for title, authors and URL (an rr_ id, a provider id, an address).
+P3:
+1. Full-XOR-span: a span of the whole revision equals the full digest and would be refused, so say 'use full'. State full.sha256 == revision.markdown_sha256 and span-view sha == revision digest. Name the length unit. Add vectors for full-with-wrong-digest, both, and neither.
+2. labels decision ids: G.8 decisions can be source-scoped; say the newsroom never reads them, or they are opaque.
+3. Pin 'receipt' to the F.4 newsroom_draft receipt (item_ref plus revision, never raw_ref).
+4. Make attribution REQUIRED (A.8: every item is quote_only with attribution).
+5. One line: item_ref is a one-way hash, not a locator.
+OPEN-ITEMS NOTE: Council's last design verdict was v3 (AMEND on r3, seven P2s). There is NO Council record for r4 to r7. A quick read finds all seven r3 P2 fixes present in r8 (B buckets, E claim_total 500, proof_id, selection_id, lifecycle F.5, H mapping, A.2 grammar), and the v3 P3s look met. Council treats section K's closures as CONFIRMED BY READING at r8; the next version gets a full read.
+SOW rev i records P3s: section 4 item 1 still says 'design check of r4'; section 3 'five supporting documents' is now eight; the retention open_question comment is stale vs G.1; the status line's 'AGREE by all four seats on r7' doesn't match the section 6 table; section order 4, 6, 5.
+Nothing here gates the Gmail download.

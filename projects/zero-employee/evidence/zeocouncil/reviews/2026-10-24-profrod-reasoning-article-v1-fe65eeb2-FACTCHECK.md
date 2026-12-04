@@ -1,0 +1,57 @@
+Seat: zeocouncil-maintainer
+sow: profrod-ops content plan v3 (reasoning lineage)
+
+Fact check of the frozen article reasoning-article-text-v1-2026-10-24.md, sha256 fe65eeb240c6000eba072dfa3dbb25c2242ad2460c05adcf335217aca7d8e6af (recomputed; unchanged before and after), against the nine extracts in reasoning-sources/ (SHA256SUMS: all nine OK), read 2026-10-24T15:09:03Z.
+METHOD: a Council-delegated agent checked every claim against the extracts only, recomputing every number in awk (the oracle was read, not run). I re-ran grep -F myself on line-joined copies for every quote in the suggested replacements below: 11 of 11 found. I re-read the cited article lines. Nothing here comes from memory: a claim not located in an extract is marked NOT CHECKED, not wrong.
+DISPOSITION: CHANGES. 6 substantive corrections (C1-C6) and 6 minor ones (C7-C12). All 16 table cells, 0.447, 0.6585, 1.732/-0.577, 0.42/0.74/0.13 and 0.9^5 recompute exactly.
+
+YOUR FIVE POINTS
+(1) AIME, CONFIRMED. R1-Zero 15.6% -> 77.9%, and 86.7% by self-consistency ('cons@16' is in the Figure 1 legend and caption, not that sentence). Appendix E.4 for R1: Pass@1 79.8%, Pass@64 90.0%, majority voting 79.8% -> 86.7%. Two different models each reach 86.7% by voting, attributed correctly. See C7 (6.9 points, not seven).
+(2) Gemma 4 columns, UNVERIFIABLE FROM THE TEXT EXTRACT but consistent with your by-eye reading. Extraction loses column position, so the extract cannot show which column 'non-thinking' sits under. Supporting: the Table 5 caption 'All models are in thinking mode unless explicitly stated', the Table 6 caption 'Gemma 3 27B is non-thinking', and in reading order 'non-thinking' follows '27B'. Table 5 is on page 5. The extract is arXiv v2; cite the version.
+(3) The abstract-only papers (Cobbe, Wei, Wang), CONFIRMED against their abstracts, with two notes. Wang's abstract says '+17.9%', and 'points' comes from Wang's introduction (C8). Line 17's framing puts Wei in 'many answers, then choose', which is wrong (C2).
+(4) The 'wait' preprint, CONFIRMED. 'That is my arithmetic ... not a result in their paper' is clear; the paper's only 0.42 is an unrelated interval; it is labelled not peer reviewed (consistent with the arXiv v1 header; status itself is not provable from text); 2026-10-22 confirmed. See C6 and C9.
+(5) Snell easy questions, CONFIRMED with a precision correction (C4). The paper attributes the easy-level drop to verifier exploitation, but hedged ('suggesting signs of'), and only 'as the generation budget increases'. 'Harder levels' is levels 3-4; on level 5 no method makes much progress.
+
+CORRECTIONS
+C1 (lines 9 and 42), substantive. The ceiling is p*t/(p*t+(1-p)*f): it depends on the model's own success rate p as well as the checker, and only false ACCEPTS (f>0) create it. Recomputed: t=0.5, f=0 has no ceiling (N=16 0.9389, N=64 0.99998); p=0.6 with t=0.9, f=0.2 gives 0.8710. Suggested:
+- line 9: 'With a checker that sometimes accepts a wrong try, the accuracy has a ceiling that no number of tries lifts, and the ceiling is set by the checker's two rates together with the model's own success rate.'
+- line 42: 'Adding tries after that buys nothing. Only a better checker, or a better model, moves the ceiling.'
+- Optional: 'already at by N = 16' is within 0.0002 (0.658406 vs 0.658537).
+C2 (line 17), substantive. Wei's chain-of-thought prompting is single-chain greedy decoding (Wang's abstract: 'the naive greedy decoding'), so it is not 'write many answers, then choose'. Suggested: 'Those three papers contain the pattern of this article: reason step by step, then decide which answer to keep. Cobbe samples many answers and a trained verifier chooses; Wei's chain-of-thought prompting writes one chain with greedy decoding, so nothing chooses; Wang samples many chains and takes the answer most of them reach.'
+C3 (line 50), substantive. Lightman's reward models RANK solutions by score; they do not accept or reject, so the table's numbers do not carry over. Suggested: 'The setup is the same shape as above, with the reward model as the checker, though it ranks solutions by a score rather than accepting or rejecting each one, so the table's numbers do not carry over directly.' (Optional quote: 'We evaluate a reward model by its ability to perform best-of-N search'.)
+C4 (line 54), substantive. Suggested: 'On the two easiest levels, beam search, the stronger optimizer of the two approaches, "degrades performance as the generation budget increases" while best-of-N does not; on levels 3 and 4 "beam search consistently outperforms best-of-N", and on the hardest level no method makes much progress. They read the easy-level drop as "suggesting signs of exploitation of the PRM signal": where the verifier is already mostly right, more search only amplifies its spurious features.'
+C5 (lines 58 and 60), substantive. 'A program cannot be flattered' and 'a checker that cannot be argued with' are contradicted by Tulu 3's own 'Overoptimization Happens' finding. Suggested: 'A program cannot be talked into a high score the way a learned reward model can, though it can still be gamed: at a low KL penalty, Tulu 3 reports that "RLVR overoptimizes against the verifiable reward function and does not output meaningful content" on prompts with constraints.' Soften the section title to match.
+C6 (line 74), substantive. The 10.8% -> 91.4% example omits the paper's caveat. Suggested: 'In one run, Open-Reasoner-Zero on Qwen2.5-32B, MATH-500 accuracy goes from 10.8% to 91.4% (the paper notes "the base scores low under this template") while "wait" appears 4 times in about 2.4 million sampled tokens.'
+C7 (line 68): 'voting still adds seven points' is 86.7 - 79.8 = 6.9; say 6.9.
+C8 (line 15, optional): either keep 'points' and add Wang's introduction to the reading list, or quote 'GSM8K (+17.9%), SVAMP (+11.0%)'.
+C9 (line 78): 'for one checkpoint family' should be 'for one checkpoint (the end of one OLMo-3 RL-Zero run)'; the authors stress that 'its evidential weight is a property of the checkpoint'. At the same run's base checkpoint (47.1%/19.9%) the 1-in-5 figure is 0.37.
+C10 (line 60, minor): 'leverages the existing RLHF objective', and RLVR was applied to GSM8K AND MATH plus IFEval ('three evaluations (GSM8K, MATH, IFEval)').
+C11 (line 72, typographic): the source has a curly apostrophe in 'That's an aha moment I can flag here'; match it or state that quotes are normalised.
+C12 (line 86 and Sources): the stated reading list is narrower than what the article uses (Lightman section 3 results, Snell search results, Gemma 4 appendix Table 11, R1 Appendix A.3, Wang's introduction if 'points' stays). Widen line 86, and cite Gemma 4 as version 2.
+NOT CHECKED (self-reports): 'read two days after', and which papers you did not open.
+Send only the changed sentences; I re-read those plus their neighbouring sentences.
+
+2026-10-24T15:14:15Z v2 RE-READ: reasoning-article-text-v2-2026-10-24.md, sha256 7872c693d2aeee7b856bb53f5834c9ad73a995263b070a7e857a4b1eb24333ce (recomputed). I read the word diff v1 to v2 IN FULL myself: exactly 13 lines change (9, 15, 17, 42, 50, 54, 58, 60, 68, 74, 78, 86, 90), every one of them a C1-C12 line; no other byte changes; 0 em or en dashes. Each change matches my suggested wording or an acceptable variant, and the neighbouring sentences read correctly with it. The quoted fragments are unchanged from the grep-verified wording.
+DISPOSITION: CLEARED, with one small consistency fix and one optional note:
+- REQUIRED (C12 remainder): line 90's Sources still say Lightman '(abstract and method)' and Snell '(abstract, method and findings)', while line 86 now says abstract, method and the best-of-N and search results. Make line 90 match line 86 (e.g. Lightman '(abstract, method and best-of-N results)', Snell '(abstract, method and search results)'). That is a one-line change and needs no further Council read beyond a diff showing only line 90 changed.
+- OPTIONAL: line 60 cites 'Tulu 3' in its first sentence, before 'Lambert and colleagues (Ai2, Tulu 3, November 2024)' introduces it; consider swapping the two sentences.
+- NOTED: 'gains of 17.9% ... as their abstract writes it' is acceptable; the abstract's figures are absolute (Wang's introduction), and the qualifier is honest.
+
+2026-10-24T15:16:56Z v3 reasoning-article-text-v3-2026-10-24.md sha256 06275f3d305e86c0eb96d99e26155ebb8a5253a96d2e9f80ca4d924ec09012f1 (recomputed): the diff against v2 is line 90 only (Lightman "(abstract, method and best-of-N results)", Snell "(abstract, method, findings and search results)"), matching line 86; 0 dashes. CLEARED. The optional line-60 swap was not taken, which is fine.
+
+2026-10-24T16:22:21Z GATE ADDITIONS reasoning-v3-gate-additions-2026-10-24.md, sha256 fa876194 (recomputed), read IN FULL by me:
+- (2) Best-of-N diagram: matches the oracle's rule (a random accepted try; if none is accepted, any try).
+- (3) N=2 solution: every product checked; 0.85 and 0.357, total 0.447.
+- (4) Checkpoint p=0.6: 0.54/(0.54+0.08) = 0.8710 (awk), and the distractor 0.6585 is correctly the p=0.3 ceiling.
+- (5) Outcome vs process diagram: consistent with Lightman (a final-token score; the product of step probabilities, 0.9^5 = 0.5905).
+- (6) Six steps: 0.9^6 = 0.531441, so 0.5314.
+- (7) The wait table, recomputed with t=0.737, f=0.254: 5% 0.1325, 20% 0.4204, 50% 0.7437, 80% 0.9207, so 0.13, 0.42, 0.74 and 0.92 are all correct.
+- (8) CTA: the target content/articles/calibrate-an-ai-judge-before-you-trust-its-error-score.md exists in rodriveracom/profrod-site with title 'Calibrate an LLM Judge Before You Trust Its Score' (= the label) and an excerpt on Haiku 4.5 judging 500 math answers as 'two recalls', so the line claims nothing beyond the excerpt.
+- (1) H1 to frontmatter: same words.
+CLEARED. One small recommendation: give the table (7) a caption line naming the attribution, e.g. 'My arithmetic on the paper's two rates for one checkpoint', since a table can be read on its own.
+
+2026-10-24T16:24:30Z v4 reasoning-article-text-v4-2026-10-24.md sha256 445c20ce (recomputed): the diff against v3 06275f3d removes only the title line (and its blank line) and ADDS 7 blocks. All 38 non-blank added lines occur verbatim (grep -x -F) in the cleared additions file fa876194; no v3 sentence changed; 0 dashes. CLEARED. (The caption recommendation for the wait table was not taken; it stays a recommendation.)
+
+2026-10-24T16:31:57Z v5 reasoning-article-text-v5-2026-10-24.md sha256 e228f28c (recomputed): the diff against v4 is one added caption line under the wait table ("My arithmetic on the preprint's two rates, for one checkpoint (the end of one OLMo-3 RL-Zero run); not a result in their paper.") plus a blank line; 0 dashes. Accurate (consistent with C9). CLEARED; v5 is the text of record.
+
+2026-10-24T16:33:51Z v6 reasoning-article-text-v6-2026-10-24.md sha256 6df139a8 (recomputed): the diff against v5 is 7 added lines, one diagram after the R1 aha paragraph. Its nodes restate only nearby text: the R1 line; the idea that RL teaches reconsidering; count 1, per 1,000 tokens across 120 endpoints; count 2, whether the word follows within two sentences of an injected error. Checked against the preprint extract: the registered outcome counts any revision marker, and the paper ALSO reports "Wait alone follows 73.7%", which is the figure the article uses, so "the word" is accurate. 0 dashes; no v3 sentence changed. CLEARED; v6 is the text of record.

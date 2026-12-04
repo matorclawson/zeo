@@ -1,0 +1,66 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeomessenger",
+  "repo_id": 1411750493,
+  "pr": 56,
+  "head": "3b8a29f93b88d4796042dbac8fe25ca7d80537ca",
+  "supersedes": "CHANGES at 30045e1e (planned C1-C5)",
+  "conditions": [
+    {
+      "id": "C1-modes-paths",
+      "phase": "pre_deploy",
+      "state": "unsatisfied",
+      "head": "3b8a29f93b88d4796042dbac8fe25ca7d80537ca",
+      "text": "on -02: data and runtime dirs 0700, db, -wal and backups 0600 (umask 077 in main; StateDirectoryMode/RuntimeDirectoryMode 0700); the -listen socket path separate from -db",
+      "required_evidence": "stat output from the install readback"
+    },
+    {
+      "id": "C2-pins-at-approved-ref",
+      "phase": "pre_deploy",
+      "state": "unsatisfied",
+      "head": "3b8a29f93b88d4796042dbac8fe25ca7d80537ca",
+      "text": "pins regenerated at the approved (merged) ref with the toolchain pinned; the installer pins the commit only through EXPECT_SHA, so show that EXPECT_SHA is the build of the approved commit and -version prints the approved full commit (a build reporting unknown must not pass); the action runs a hashed private snapshot of its scripts",
+      "required_evidence": "generator output with go version and -version, and the pinned shas"
+    },
+    {
+      "id": "C3-backup-drill",
+      "phase": "pre_deploy",
+      "state": "unsatisfied",
+      "head": "3b8a29f93b88d4796042dbac8fe25ca7d80537ca",
+      "text": "no backup or restore drill counts unless the source db is non-empty and schema-valid (-backup refuses a missing db but backs up an existing empty file with rc 0)",
+      "required_evidence": "the drill record with the source db checks"
+    },
+    {
+      "id": "C6-installer-mutation-evidence",
+      "phase": "pre_deploy",
+      "state": "unsatisfied",
+      "head": "3b8a29f93b88d4796042dbac8fe25ca7d80537ca",
+      "text": "tests/deliveryd-install-mutants.sh runs python3; Council cannot run it on matormini. Its 16 installer mutants need a receipt from a python-permitted venue (zeo-rt-sched) or a non-python rewrite",
+      "required_evidence": "a head-bound receipt with killed/survived/invalid counts"
+    },
+    {
+      "id": "C7-installer-text-and-listener",
+      "phase": "pre_deploy",
+      "state": "unsatisfied",
+      "head": "3b8a29f93b88d4796042dbac8fe25ca7d80537ca",
+      "text": "the installer FAIL text is accurate on the reinstall path that stopped the old service and on an uninstall failure after /opt and /etc were removed; the trap verifies disable --now succeeded; the listener check fails closed when ss is missing or errors (and covers UDP)",
+      "required_evidence": "the fixed installer at an exact head with test cases"
+    },
+    {
+      "id": "C4-readbacks",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "3b8a29f93b88d4796042dbac8fe25ca7d80537ca",
+      "text": "no inet socket owned by the service PID; User=zmsgdel; token file 0600 owned by zmsgdel; /health and /proc/PID/exe hash report the approved build; 10-minute idle CPU/RSS readback",
+      "required_evidence": "the post-install readback transcript"
+    },
+    {
+      "id": "C5-before-non-synthetic-mail",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "3b8a29f93b88d4796042dbac8fe25ca7d80537ca",
+      "text": "before any non-synthetic mail or any exit from shadow: a cross-process flock single-writer lock; dial-before-remove on the -listen socket (a live socket is replaced today); recipient validation (non-empty, no duplicates, 400 not a 500 leaking UNIQUE); an unambiguous op-key namespace (seat/key with / in a seat collides); trailing JSON refused; Shutdown awaited before the db closes; framing tests that actually separate fields and recipients; tests killing the survivors N01, N03, N04, D07, M03, M05, M21, M22, S03-S07, with a strict mutation rerun",
+      "required_evidence": "a follow-up PR at an exact head with the mutation table"
+    }
+  ]
+}

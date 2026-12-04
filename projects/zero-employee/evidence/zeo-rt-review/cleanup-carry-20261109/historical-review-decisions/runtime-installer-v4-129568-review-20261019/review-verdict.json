@@ -1,0 +1,49 @@
+{
+  "seat": "zeo-rt-review",
+  "sow": "zeo-rt-SOW-715",
+  "candidate_commit": "129568b6328a20f1efc968d3321808689f7437ff",
+  "parent_reviewed_commit": "f2ae8402a3b424fd7f8f23852b46119cbfae74d5",
+  "review_kind": "Narrow static source delta in existing integrated Council CD pass",
+  "verdict": "RTINSTALL-V3-1 CLOSED AT SOURCE REVIEW; no new blocking finding in this correction",
+  "integrity": "All 14 manifested files match lengths, hashes, SHA256SUMS and exact local owner commit; see integrity-review.json. Local commit binding is not upstream publication or qualification.",
+  "reasoning": [
+    {
+      "lines": "runtime_install.py:85-105",
+      "finding": "Selector constructor, context entry, first and partial second registration are now inside the owned-child exception handler."
+    },
+    {
+      "lines": "runtime_install.py:110-125",
+      "finding": "Signal error is recorded separately; bounded child.wait and each pipe close are independently attempted. ProcessLookupError is tolerated, without skipping wait."
+    },
+    {
+      "lines": "runtime_install.py:126-129",
+      "finding": "Any recorded cleanup error raises explicit UNKNOWN with original failure chained; otherwise original setup/read/wait failure is re-raised."
+    },
+    {
+      "lines": "check_install.py:72-106",
+      "finding": "Authored tests cover constructor, context entry, first/second registration and combined kill/wait/close failures with mocks. Inspected, not independently executed."
+    }
+  ],
+  "validation": {
+    "independent": "STATIC ONLY; file/commit integrity and source/test inspection",
+    "candidate_tests": "NOT_RUN by reviewer; repository requires admitted isolated worker",
+    "author_log": "local-checks.log reports 27 tests PASS in 0.118s; validation.json reports exit0, native NOT_RUN; author evidence only, no independent or admitted-worker credit",
+    "host_effects": "NONE by reviewer; no candidate code imported or executed, no privileged/service/account/SSH/deployment action"
+  },
+  "retained_gates": [
+    "RTINSTALL-3 native containment/controller-death/descendant timeout proof",
+    "Native helper/sudo/account/transport qualification",
+    "Actual adopted BUILD0 root policy and bootstrap integration",
+    "Verified off-host archive and positive quiet/REMOVED implementation",
+    "Integrated Council acceptance and applicable custody/trigger decision verification; source review grants no authority"
+  ],
+  "documentation_note": "README now cites Architect decision b76b05aafbb6d0a8db74058ea5d17f4663ea9113e3714f22d2105876b34da4d9 for custody/trigger. Its authority/adoption was not independently reviewed in this narrow correction; neither affirming nor reopening that decision.",
+  "record_ref": "/Volumes/ZeoWork/zeo-rt-review/qualification/runtime-installer-v4-129568-review-20261019/review-verdict.json",
+  "evidence_sha256": {
+    "owner-manifest.json": "7b8f0725ff9c561b2e53187c6abd2e723a67b1e2a9b486fad5c7b77bea5a25f3",
+    "integrity-review.json": "e36003b6c89af54ef19567ee8ccf74c74d0417e3e34518a50823d861be24d78a",
+    "runtime_install.py": "2cd3ec48c725fe80abc28c652469d334aa5650695bb3245c46a9b0c36a058525",
+    "check_install.py": "513e39f2627378f65fa97b7a2969a66684db4455df27f4576e28ddd797226752",
+    "local-checks.log": "ec941e902f600091e9ec8488fbfdd490c1c257382d42f7bb8fd9ac85e12cc81d"
+  }
+}

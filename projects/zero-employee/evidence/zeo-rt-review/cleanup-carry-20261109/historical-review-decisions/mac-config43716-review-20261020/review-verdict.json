@@ -1,0 +1,75 @@
+{
+  "seat": "zeo-rt-review",
+  "sow": "zeo-rt-SOW-715",
+  "candidate_commit": "43716d43e26dd7d067a108ec5da720d729d1cfe9",
+  "review_kind": "Independent static Council-only Mac config capability source review; side item, NOT P1 -02 bootstrap gate",
+  "verdict": "AMEND_REQUIRED; Council retains actual GO/owner-action decision",
+  "integrity": "All11 manifested files match lengths/digests/SHA256SUMS and exact local owner git blobs;3 embedded payloads match, generated installer body matches, owner action digest pins installer and loader compiles the hashed buffer. Config11716B/0ab20d5c matches exact cited PR45 head07dfb5bd deploy/config-v1.json blob. Not live deployment or Council approval.",
+  "verified_not_adopted_pins": {
+    "SHA256SUMS": "c1cc58625d4c0a2800a3df70def6dc4f6f0ad7c276901895d8a1ecb414ff8ea6",
+    "owner_install.CANDIDATE.py": "d89cb45dc78e2ad08276e2269a926afa05bde82a72cbf230bdb8bd7541b8d458"
+  },
+  "findings": [
+    {
+      "id": "MACCONFIG-1",
+      "severity": "MEDIUM",
+      "file": "config_update.py",
+      "lines": [
+        68,
+        72,
+        74,
+        75,
+        76,
+        132,
+        135
+      ],
+      "problem": "HTTP200 with any JSON object is accepted as service health, including {}. The authored positive fixture explicitly accepts {}. No Council health schema, phase or reconcile-error status is checked before CONFIG_INSTALLED_SERVICE_HEALTH_OBSERVED.",
+      "primary_source": "Council exact07dfb5bdfd4bac6777216aa7ce65a8c5b9a6624a internal/serve/serve.go health and internal/serve/doctor.go serveCheck; captured source copies beside this record. Health emits schema zeocouncil.health/v1 and reconcile_error; doctor rejects wrong schema and nonempty reconcile_error.",
+      "counterexample": "Loopback200 {} or {schema:zeocouncil.health/v1,reconcile_error:failed} passes current helper, though existing Council doctor treats those as wrong service or failing reconciliation. No live service queried to establish this source counterexample.",
+      "required_change": "Validate the adopted Council health response schema and applicable phase/readiness/error constraints; do not accept {} or wrong-service/unhealthy responses. Keep bounded no-proxy/no-redirect access. Bind service/config-adoption claims to supported intended-job/restart evidence; if adoption cannot be established from this API, explicitly preserve it as unverified/UNKNOWN rather than imply the new config is serving. No new-repository approval claim follows from health.",
+      "required_cases": [
+        "HTTP200 empty/wrong-schema object refuses",
+        "Correct schema with nonempty reconcile_error cannot receive health success",
+        "Positive adopted service response accepted with explicit observation scope",
+        "Old/foreign responder or unproved restart/config adoption does not become adopted-config success"
+      ]
+    },
+    {
+      "id": "MACCONFIG-2",
+      "severity": "MEDIUM",
+      "files": [
+        "config_update.py:58-66,129-130",
+        "owner_install_body.py:36-39,56,70,82"
+      ],
+      "problem": "Tool exit outcomes are persisted only on success or not at all. A failing launchctl result is discarded when need(returncode==0) raises before the steps append; fixed_check never records its observed returncode. A log-read error after tool exit likewise discards a known local code. Terminal records retain generic error/raw-log paths but no exact failed local outcome.",
+      "required_change": "Persist original tool attempt/observed local exit or signal before success checks and log parsing; retain launch/refusal/timeout/unobserved status and primary error/cleanup distinctions on exceptional paths. Retain bounded raw references and explicitly partial evidence if needed. Preserve UNKNOWN for service effects, never infer rollback or remote/service completion from a local status, and do not retry or kickstart again automatically.",
+      "required_cases": [
+        "launchctl nonzero retains exact local code and no automatic second kickstart",
+        "visudo nonzero at before/stage/after retains exact stage/code",
+        "Log read/finalization error after known local exit preserves that status",
+        "Timeout/launch/cleanup failure records known-or-unobserved local outcome and preserves primary error"
+      ]
+    }
+  ],
+  "positive_source_observations": [
+    "Only council selector/target/job/config pin; no merger selector/credential/role/binary/lane/register writer added.",
+    "Owner action is a prepared bounded fixed hashed-buffer loader, not execution approval. Installer uses protected exclusive destination writes, narrow exact sudo rule, staged visudo and private attempt evidence.",
+    "Config helper retains previous config before same-directory replace, checks prior snapshot and prepared inode/content, cooperative lock, exclusive attempt and fsynced file/directory entries; unexpected states retain original without automatic rollback/replay."
+  ],
+  "qualification_limits": [
+    "All authored tests/native/whole-transaction checks remain NOT_RUN. Inspected mocked fixtures are not qualified evidence.",
+    "Actual Mac system Python, visudo/sudo exact argument refusal, directory ownership/ACLs/filesystem sync, launchd/restart and service adoption still require admitted owner/native evidence.",
+    "Source result cannot prove private-root installation, authenticated sudo grant, operational health or new-repository approval acceptance."
+  ],
+  "routing": "Send independent findings through Ledger for Council-only consideration, Root receives. Architect may publish a prepared owner action only after actual Council disposition and exact corrected pins. No merger update tonight and no dependency on this side item added to P1 -02 bootstrap.",
+  "effects": "NONE by reviewer: no candidate/test import or execution, no sudo/private config/key read, install/grant/kickstart/service change or owner-page publication.",
+  "record_ref": "/Volumes/ZeoWork/zeo-rt-review/qualification/mac-config43716-review-20261020/review-verdict.json",
+  "evidence_sha256": {
+    "owner-manifest.json": "9d8a0de747abea9c484dda0142a57e2f9a411d9a3bbe4d6968b4f6f756014b87",
+    "integrity-review.json": "7f19943c843d93caa1b44bf6e17a83d27f01cfe5814df4500d18767a94930872",
+    "config_update.py": "af8e6b9e0f6a8f6d76cc4072d2cc4a354b59a719e3ab41ca5b9041a71c826a3e",
+    "owner_install_body.py": "64dbf7ce59006f01d5394c48d3c18722730f524ef1dd1fa248ca05b834903b7f",
+    "council-serve.go": "f247edad146592d42647bc1b5c5391e87b864950d99e6f5878485dcd3fa35133",
+    "council-doctor.go": "8b5feb695d7a3526ce337d7382405ef9a05b5a6624013f8095ff2202f5ef209a"
+  }
+}

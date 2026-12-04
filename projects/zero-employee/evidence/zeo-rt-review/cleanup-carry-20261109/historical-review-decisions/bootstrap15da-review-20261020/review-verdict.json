@@ -1,0 +1,67 @@
+{
+  "seat": "zeo-rt-review",
+  "sow": "zeo-rt-SOW-715",
+  "candidate_commit": "15daea4d7eac96e8660bd37e9df70a27643037c2",
+  "review_kind": "Narrow exact source response in SAME integrated Council CD pass",
+  "verdict": "AMEND_REQUIRED; RTBOOTSTRAP-3 closed at static source level, RTBOOTSTRAP-2 residual and RTBOOTSTRAP-4 remain open",
+  "integrity": "All14 manifested files match exact lengths/hashes/SHA256SUMS and exact local owner git commit; all8 embedded files match reviewed v5/dispatcher; generated body and driver pins match. Not qualification or upstream publication.",
+  "findings": [
+    {
+      "id": "RTBOOTSTRAP-2",
+      "state": "PARTIALLY_ADDRESSED_STILL_OPEN",
+      "severity": "HIGH",
+      "file": "bootstrap_body.py",
+      "lines": [
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        134,
+        137,
+        140
+      ],
+      "progress": "Full metadata/content snapshots now protect prepublication check, restoration and access-file deletion; incomplete access custody refuses cleanup; cooperative config lock and explicit quiescence requirement are present. Original pre-existing-foreign-inode and access-content cases are addressed as source.",
+      "residual": "publish_main assigns published_snapshot from whatever protected(MAIN) returns BEFORE checking intended bytes, and without first matching the installed inode to the candidate inode. On failed readback it can mark an unexpected/foreign object as owned; restore_access then uses that snapshot as permission to overwrite it.",
+      "static_counterexample": [
+        "Final prepublication old_snapshot check succeeds.",
+        "os.replace publishes candidate. A concurrent legitimate writer then replaces MAIN with a protected foreign inode/content. This violates the operational quiescence condition and must remain UNKNOWN if detected.",
+        "protected(MAIN) returns that unexpected file. Line123 assigns its snapshot to published_snapshot.",
+        "Line124 detects wrong bytes and raises.",
+        "restore_access sees current_snapshot equal to that newly assigned foreign snapshot and calls publish_main to overwrite it with old_main instead of refusing."
+      ],
+      "required_change": "After preparing candidate ownership/mode, capture its expected device/inode/content identity. Verify readback against that candidate identity and intended bytes BEFORE granting a published ownership snapshot. On unexpected identity/content, do not populate ownership from the unexpected observation; retain UNKNOWN and do not overwrite it during restore. Retain owner quiescence/lock limits and do not claim atomic CAS.",
+      "required_case": "Exercise the whole publish failure -> restore path: post-replace readback supplies foreign inode/content; original error remains and restore must not replace the foreign file. Also cover same-byte foreign inode during that post-replace window. Existing tests seed published_snapshot directly and do not cover its incorrect acquisition."
+    },
+    {
+      "id": "RTBOOTSTRAP-3",
+      "state": "CLOSED_AT_STATIC_SOURCE_LEVEL",
+      "progress": "Fresh nonce+uid+hostname handshake tied to held stream precedes dispatch; retained commands add ProxyCommand=/usr/bin/false; control-master check and remote root uid required before dispatch, after reload and final. Fresh-root/deploy proofs remain separate.",
+      "limits": "Authored negative/positive fixtures inspected only; no admitted/native execution or authenticated host proof. Closure is source disposition only."
+    },
+    {
+      "id": "RTBOOTSTRAP-4",
+      "state": "OPEN_UNCHANGED",
+      "severity": "MEDIUM",
+      "file": "bootstrap_driver.py stream_bootstrap",
+      "progress": "No change to original terminal recording flow: failure before success-only events append still discards observed local exit/wait result. Exact remedy/cases in prior8864 verdict remain required; no additional finding or duplicate scope introduced."
+    }
+  ],
+  "validation": {
+    "independent": "STATIC ONLY; no candidate imported/executed, no test run",
+    "author": "AST/generation/whitespace only; authored synthetic and native checks NOT_RUN",
+    "host_actions": "NONE; no SSH/private key read/join/approval URL/account/reload/deploy"
+  },
+  "authority": "Actual public-bootstrap then join authority and B5/C1 bounded second transaction/reconciliation authority preserved; no null-route or already-resolved choice reopened. No Council GO or activation acceptance.",
+  "remaining": "Same integrated Council disposition, remaining source corrections, admitted/native containment/transport/account evidence and owner writer coordination; actual BUILD0/Messenger second transaction, archive/quiet/REMOVED.",
+  "record_ref": "/Volumes/ZeoWork/zeo-rt-review/qualification/bootstrap15da-review-20261020/review-verdict.json",
+  "evidence_sha256": {
+    "owner-manifest.json": "a9b16f00645f6567ca61b69c0ffb7e69ccd9ce7ef00376d30b50b773407e7641",
+    "integrity-review.json": "41b63c90141fde6f87263de6379a0546d1d362cc1b9535f9d603dc25f3e4203e",
+    "bootstrap_body.py": "42a0889c362305d8a80952da74142541f216a0bd6f644a976b17ca3787db8eb2",
+    "bootstrap_driver.py": "168c4dfb903e139bf4f2073eb935d10d3029ae65b3cce7bd8c7fee4d266d4edb",
+    "check_policy_recovery.py": "c6c976a055f7669304693b901503c16a50b93a7d6427004560c16574df46420a",
+    "check_held_channel.py": "0885c32630b23e48275c7db40856c166dd08b52f7aa043cbd7c42dba042a7c66"
+  }
+}

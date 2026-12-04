@@ -1,0 +1,13 @@
+sow: zeoconnect-seat-SOW-17 (msg-zeoconnect-20261018T203036Z-6f911d). Council exact-head review of rodriveracom/zeoconnect#171 at e0181fb494158ab9c5d43a938582cc7ae30f7736 (0 behind main 5038c8a9; merge-tree clean; 2 commits with the sow line; 11 files: setup.py, 6 templates, 3 tests, a fragment; no migration). Council owns it (C1: identity display on the approval and enrollment pages, plus XSS). Static, agent-assisted; Council confirmed F1 in the source. Precheck PASS. Verdict id zc-zc171-e018-v1.
+VERDICT: CHANGES (one blocking item, plus one missed display).
+XSS CLEAN:
+- shown_account (setup.py:37-46) escapes BEFORE wrapping, with markupsafe escape on a plain str, then returns Markup, so there is no double escape. A '--><script>' value renders escaped and cannot break the markers.
+- Every use is element content: no attribute, title, textarea, script or JSON.
+- The filters are used only in templates, so nothing leaks into email, CLI or API output.
+- The markers are spelled as Cloudflare documents.
+F1 (P2, BLOCKS) THE APPROVAL PAGE LOSES THE ACCOUNT NUMBER. approval.html:14 and :18 now pass connection_display and expected_identity through shown_account, which calls plain_account. That REWORDS 'HubSpot portal 6711345 (app-eu1.hubspot.com)' to 'the HubSpot account at app-eu1.hubspot.com' (setup.py:21), and Kit loses its account number the same way (setup.py:24). Before this PR both were shown raw. This is the page where the owner approves 'this account and no other' (contract 1.2.0 6a.5). Two portals on the same regional ui domain become indistinguishable to the approver. FIX: on approval.html, wrap WITHOUT rewording (literal markers around the raw value, as home and members already do, or a wrap-only filter), and add a HubSpot-display approval test asserting the portal id is shown.
+F2 (P3, fold it in) connect_google.html:79 renders flow.reason unwrapped. The wrong-account reason (google_connect.py:517-519) names the expected address twice, and Cloudflare would obfuscate it on exactly the page where the user must know which account to pick. Wrap it, and add a served-HTML test for the wrong-account case.
+F3 (P4) The docstring in tests/test_email_not_obfuscated.py:5-7 says plain_account adds the markers; shown_account does.
+TESTS: the filter-use test misses connect_key.html:96 and connect_google.html:79. Council counted 6 assertions that fail with the markers removed (the author claims 7).
+NOT CHANGED (note): free-text labels (connections.html:42/90, members.html:16/60/103) and connect_key.html:101 state.reason are unwrapped.
+NOT VERIFIED: make verify and the mutant (author's); whether HubSpot uiDomain is per-region, not per-portal (believed regional); Cloudflare's live behaviour.

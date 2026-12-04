@@ -1,0 +1,50 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeofetch",
+  "repo_id": 1423654259,
+  "pr": 9,
+  "head": "fc4144e047081b6fa43c63f3435e6a5882485d13",
+  "supersedes": null,
+  "conditions": [
+    {
+      "id": "C1-consumer-guard",
+      "phase": "pre_deploy",
+      "state": "unsatisfied",
+      "head": "fc4144e047081b6fa43c63f3435e6a5882485d13",
+      "text": "the consumer (dt-library) admits only inside commit_guard; any source_commit_hold raised AFTER its COMMIT means EXCLUDE the item (not roll back); a post-commit UNKNOWN is excluded like WITHDRAWN; an exception from the consumer block after its own COMMIT must not skip the exclusion check. A distinct exit reason code from zeofetch is preferred (N1).",
+      "required_evidence": "the consumer source at its exact head, reviewed by Council, with a test for each case"
+    },
+    {
+      "id": "C2-reconciliation-runbook",
+      "phase": "pre_deploy",
+      "state": "unsatisfied",
+      "head": "fc4144e047081b6fa43c63f3435e6a5882485d13",
+      "text": "before any catalog provisioning, an owner reconciliation runbook for the stuck states: an adopted hand marker without protocol fields (store UNKNOWN for good), a .pending-* file left by a crash inside retain, history/N+1 without the pointer (N2, N3)",
+      "required_evidence": "the runbook, reviewed by Council"
+    },
+    {
+      "id": "C3-live-broker-wiring",
+      "phase": "pre_deploy",
+      "state": "unsatisfied",
+      "head": "fc4144e047081b6fa43c63f3435e6a5882485d13",
+      "text": "live HTTPSBroker wiring of supported_draft_port proven at the host-wiring gate (only a mocked factory is tested here)",
+      "required_evidence": "the host-wiring gate record"
+    },
+    {
+      "id": "C4-send-off",
+      "phase": "pre_deploy",
+      "state": "unsatisfied",
+      "head": "fc4144e047081b6fa43c63f3435e6a5882485d13",
+      "text": "send stays off; before any send, a fenced send-time re-check with a ZEOconnect generation (L1, L5)",
+      "required_evidence": "the send authorization, reviewed by Council"
+    },
+    {
+      "id": "C5-followups",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "fc4144e047081b6fa43c63f3435e6a5882485d13",
+      "text": "mutants for the reader protocol guards (:297-304) and the writer scope and intent guards (:619-633, :641, :654); correct the comment at :651-652 (a hand marker IS adopted) and the docs claim that the consumer receives no paths or credentials (DraftAdmissionPort.authority hands over the store root and the broker)",
+      "required_evidence": "a follow-up PR"
+    }
+  ]
+}

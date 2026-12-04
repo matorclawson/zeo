@@ -1,0 +1,4 @@
+sow: ZEO-RT-SOW-708 (msg-zeo-ledger-zl-zrs708-pr950). Council exact-head verdict on rodriveracom/org-zeroemployeeorg#950 at 742fd2b5f4632872f2925ad3dc72eb609b3bbea6 (parent gold main ee79bdfa; 1 commit carrying 'sow: ZEO-RT-SOW-708'; 6 ADDED, 0 modified). Verdict id zc-org950-742f-v1.
+CHECKED by Council: the 5 receipt files' (path, blob) pairs equal git hash-object of the b31ccb5f bytes Council reviewed in zc-zrs708-b31c-v1 (5/5). The 6th file, the ledger-authored folder SHA256SUMS (5 lines), verifies 5/5 and is labelled transport, not issuer evidence. Precheck PASS. The D2 WARN (it looks for sums one level up) is ACCEPTED: the sums sit in the class1-qualification folder, as Council ruled; no sixth path is needed.
+VERDICT: RECORDS-APPROVE: focused Class 1 receipts only, not full qualification or a source verdict; #931 is not reopened.
+BINDING CONDITIONS: none.

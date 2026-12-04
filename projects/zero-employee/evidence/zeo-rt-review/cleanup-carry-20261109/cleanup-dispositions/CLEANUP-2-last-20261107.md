@@ -1,0 +1,21 @@
+# CLEANUP-2 last zeo-rt-review — 2026-11-07
+
+Seat zeo-rt-review, actor 01a149c0-0960-7570-a822-a7129f1c8b9c / OpenAI Codex. Evidence cutoff 2026-11-07T03:09:34.509519+00:00. Governing cleanup-only operator order and msg-architect-arch-cleanup2-last-zeo-rt-review-20261107; RuntimeReview02 implementation remains held. No feature, gate, PR, install or new source push ran.
+
+This cycle: **0 GB deleted by this actor; 23.000227840 GB proved JUNK (21.4 GiB); 84,917 bytes of source patches stored and read back.** Previous-cycle actual removals remain 4.446273536 GB; they are not counted again. Whole gate folder is JUNK, with no LIVE component, so no split is needed. Its five remaining entries are cache, gate, launch.py, original.json and watch-terminal.sh. The source checkout and bundle have disappeared externally; no credit for their removal is claimed.
+
+`du -sk` returned 22461160, exit0. Current lsof (own user, exit0/no stderr) and tmux (exit0) have no references to this parent or its children; current ORG-CHART and installed codex-seats map contain no parent reference. The original gate receipt records head4376a7d6, final0, clean drain, tmp removed, archive written, end2026-11-02T15:08:13Z. Original metadata records its exact slot released. No current running job or service is claimed from old metadata. All remaining cache/control material is disposable; wanted review decisions were already moved into protected evidence in the previous cycle.
+
+The earlier cache deletion was rejected before process creation by the tool rule (rm -f style commands not permitted). No new delete attempt, force flag, permission change, child/parent workaround or substitute deletion tool was used. The active CLEANUP-PROVED-20261106.tsv now has exactly ONE whole-folder row, this parent. The prior qualification residue is now absent externally; its old row is superseded, and its removal is not credited to this actor.
+
+Runtime origin was freshly fetched at03:06:03Z; Messenger origin/upstream at03:05:15Z. Delta de8b85ca50308866e746c376f0abb83571beec92 is now contained in private Runtime fork remote ref origin/cleanup/rescue-20261106-nested-review-sow02-20261018. Its old worktree is absent externally. It is no longer labelled unpublished. No source integration into canonical main is inferred from fork storage.
+
+The other three source heads have no fetched remote-containing ref. Per the NEW explicit patch fallback, binary/full-index diffs against exact recorded bases were saved into rescued-20261106/, preserving commit metadata and hashes in SOURCE-PATCHES-20261107.json: codex-timeout.patch1755B, messenger-storeload-recipe.patch52821B, messenger-storeload-harness.patch30341B. Every patch was read back byte-equal. These are preserved source contributions, not qualified, reviewed, merged, installed or accepted. Existing publication hooks were respected. The three small source worktrees/common-store refs remain source-GOLD custody; they are not claimed LIVE. LIVE remains only the current zero-employee checkout; actual transcripts/memory, mailbox, deploy, other seats and evidence are untouched.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Completed zc74 gate/cache | Whole parent proved JUNK; zero LIVE portion | Fresh du + no handles/panes/maps; terminal receipt | Remove 23.000227840 GB through permitted operator path | Operator; previous tool deletion refusal |
+| Unique source gold | Three patches stored/read back; delta fetched fork-covered | rescued-20261106/SOURCE-PATCHES-20261107.json | Canonical source acceptance stays outside cleanup | Owning maintainers/publisher |
+| Current checkout | LIVE retained | Current cwd and established seat mapping | Keep while seat uses it | zeo-rt-review |
+
+Dependency action: final p1 report to Architect identifies the exact whole-folder operator removal and preserved patches. No acknowledgement is inferred before receipt. Next acceptance condition: the operator removes the proved parent and its absence is confirmed; there is no ready authorised retry by this actor. Continuation: blocked on that exact operator deletion, no running cleanup job or registered wake claimed. Messenger can deliver a completion event. Publication state: local protected evidence only; no GitHub report URL created or claimed during cleanup.

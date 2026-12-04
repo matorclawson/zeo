@@ -1,0 +1,99 @@
+zc-rt734-livecopy-1b04-v1: AMEND
+Reviewed org-zeroemployeeorg@540eba22 livecopy-schema-contract-v3 from a fresh shallow fetch:
+- schema-contract.json sha256 1b041cbc..., as claimed;
+- the source-pins hashes match the af30df26 blobs I read.
+The base for the delta is the v2 file in the same tree (sha256 4b190f6b, the 3a55 AGREE state). Static only.
+
+DELTA, v2 to v3
+- Changed values: state, supersedes (now 3a55), type_semantics.time (parity and policy split), version 3.
+- Removed: record_types.posts.defaults.recipients ([]).
+- Added:
+  - posts.semantic_requirements;
+  - store_scope, historical_compatibility, integer_policy, timestamp_policy, owner_review, source_citations;
+  - exact_relational_checks: answer_import, entry_post, identifier_namespace, log_state;
+  - count_only_outcomes: casefold_collisions, dotted_post_ids;
+  - two additional_adoption_checks lines.
+- Unchanged: the 23/51/15 maps, required lists, enums, decoder, authority_record and categories.
+  log_answer_sha256: null is kept.
+
+FINDINGS (required amendments)
+B1 Removing the recipients default departs from parity, and it is not labelled as policy.
+   - Source: postDefaults sets recipients=[] (log.go:76-80), and LoadPost merges it (log.go:102). So a post with no
+     recipients key LOADS as valid under 8add.
+   - Restore the default in the parity map.
+   - Move "present, nonempty, no repeats" to a writer-parity/policy layer. Cite postLocked (log.go:190-198) and give it
+     its own named outcome. It must not be LEGACY_REQUIRED_FIELD_MISSING.
+B2 The layers are not separated rule by rule. posts.semantic_requirements and exact_relational_checks mix four kinds:
+   - loader parity (sha, unknown post_id);
+   - writer invariants (entry/post equality, carry, answer IDs);
+   - proposed policy (casefold, nonzero carried_at, distinct carry ids);
+   - reconciliation states.
+   Tag every rule LOADER_PARITY, WRITER_PARITY_8ADD, PROPOSED_POLICY or RECONCILIATION_STATE.
+   Writer-parity rules must cite Runtime 8add, not the Messenger port, because store_scope is "Runtime 8add file-store
+   JSON records only". The 8add lines:
+   - Post 186-297; deliver 320-345; Ack 391-419; Answer 431-506; recover 511-551;
+   - Import 562-588; carry 924-947; finish 950-975; restore 979-996;
+   - overdue in log_supervision.go:9-38.
+B3 The composed-ID limit ignores NAME_MAX. The rule "maximum 256 ASCII bytes" passes ids of 251-256 bytes, but
+   "<id>.json" and "<id>.lock" then exceed 255 bytes on ext4, xfs and APFS.
+   - An expected entry can never exist for such an id.
+   - postLocked saves the post first (284), then fails delivery with ENAMETOOLONG (322). That leaves a post with no
+     entries behind.
+   - Add a named COMPOSED_ID_UNWRITABLE outcome (id over 250 bytes). Don't fold it into plain "expected-entry absence".
+B4 The log_state tuples are wrong for the overdue and restored fields. "delivered: ... all answer fields null" fails
+   on legitimate records:
+   - MarkDeliveryOverdue sets log_answer_overdue_* on delivered or acknowledged entries, and log_ack_overdue_* on
+     delivered ones; both are kept afterwards (log_supervision.go:26-34);
+   - restoreLocked sets log_restored_* on acknowledged entries (log.go:987-993).
+   List the answer tuple exactly: log_answered_at, log_answer_generation, log_answer_message_id,
+   log_answer_operation_id, log_answer_sha256. Then list the overdue/restored fields as allowed per state.
+B5 Raw vs effective generation is mislabelled.
+   - The <=0/null -> 1 mapping is RUNTIME source: MessageGeneration (log.go:62-67). It is not only the "shell consumer
+     fallback" at zmsg:463.
+   - The unbound fence requires generation == MessageGeneration >= 1 (log.go:55), and SetMessageGeneration only
+     increases it (log.go:649-651). So 8add never writes a 0 or negative log_ack/answer generation.
+   - "zero is allowed for an unbound local actor" is not 8add behaviour. Messenger's TransactionLog delegates to
+     CurrentAuthority (txp.go:134), so it is not shown there either. Label it legacy/other-writer.
+   - For endpoint-bound instances, the generation is runtime-owned (log.go:42-53, 646-648), and the CLI refuses
+     --generation (command.go:281-283). Their effective generation can't be derived from a copy. Name an outcome for it.
+B6 "Legacy missing fields HOLD" is a named outcome (LEGACY_REQUIRED_FIELD_MISSING), not a silent skip, which is good.
+   But it must state that the 8add loader REFUSES such a record (schema.go:148-150). On the Inbox path, one such record
+   fails every seat (P2-4). So it is a blocking HOLD, not a tolerated legacy shape.
+B7 Imports: postLocked skips the registered-sender check when importer is set (log.go:206). "referenced instances
+   require ... lookup" must exempt an import's from_instance. Recipients are still checked (227-235).
+Minor:
+- answer replies carry sender_identity "claimed" (log.go:480); add it as writer parity.
+- casefold: the live store sits on case-insensitive APFS, where source lookups resolve case-insensitively, but a Linux
+  copy won't. So a casefold mismatch on a referenced id changes behaviour after migration. Say so; it is more than an
+  "exact-byte" policy point.
+
+CONFIRMED (no change needed)
+- answer ID formula (log.go:89-91, 479); reply from/in_reply_to/conversation/recipients (478-481);
+- project inheritance (239-253); multiple durable answers refused (539-541); recovery pending (453-455);
+- import imp_ id, "imported" identity, nonempty interim_id/importer, interim_id not validID'd (563-577);
+- entry equality with its post: body, conversation, from, kind "message", id (320-345);
+- carry edge shape and crash ordering (938-944); answered_at == reply.created_at (495, 968); answer sha (499, 972);
+- post_id:null is an unknown-key failure, since validate checks keys before null (schema.go:135-138);
+- the timestamp writer form is UTC RFC3339Nano (schema.go:62).
+- P2-1 consistency: the composed-namespace rule matches Council's P2-1 wording. Precision: a collision needs a DOTTED
+  RECIPIENT. If P2 = P1.X, then r1 = X.r2. Counting dotted posts is fine; collisions need both kinds of dot.
+
+OWNER QUESTIONS, Council recommendations
+1. Component IDs vs composed check: check BOTH. Components with validID (as the source does); the composed id with
+   validID AND 250 bytes or less (B3).
+2. Local 0 vs effective 1: report the raw value. Effective = MessageGeneration for unbound instances; runtime-owned for
+   bound ones. instance.message_generation <= 0 is source-valid (effective 1): report it, no HOLD. A 0 or negative
+   log_ack/answer generation can't come from 8add: HOLD as legacy/other-writer.
+3. Empty-parent project: use the exact source rule. An answer reply's project == the parent's (null if the parent is
+   null or empty). An ordinary reply must equal the parent's project only when the parent's is nonempty. No HOLD for an
+   empty parent.
+4. Reserved ans_/imp_ prefixes on ordinary sends: classify by the provenance fields, not the prefix. answer_operation_id
+   set => answer rules; importer set => import rules; otherwise an ordinary post, counted as a diagnostic. HOLD only on
+   an actual collision with a derived answer or import id.
+5. Strict timestamp, casefold and range: approve as PROPOSED POLICY, labelled, emitting HOLD and never "source
+   behaviour". Make casefold on referenced ids blocking because of APFS. Keep negative integers as HOLD.
+
+NOT VERIFIED
+- ans_000525e02ef7e262 (not readable by Council).
+- Messenger CurrentAuthority implementations.
+- Whether any live record has the B3, B4 or B6 shapes. No store was read.

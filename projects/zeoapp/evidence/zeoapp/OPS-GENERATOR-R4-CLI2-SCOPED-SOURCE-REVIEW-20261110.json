@@ -1,0 +1,35 @@
+{
+  "sow": "zeoapp-SOW-34 rev15",
+  "cutoff": "2026-11-10T07:26:16.164624+00:00",
+  "scope": "Static generator repair/source consumer-boundary review; complete generator r4/verifier r6/CLI2 read; relevant generator control source and all nine CLI test source read. No candidate or helper execution. Not whole deployment approval.",
+  "pins": {
+    "make_release_r4.py": "9a425a9ac498ffd9db4df319e42c93713cee65dbe5c9f4372665f0b7f7a4dcab",
+    "release_verify_r6.py": "ed869858ee3dc348f449665295a8853a94cecb1cd630f49081424287690fa9af",
+    "verify_release_cli_r2.py": "7591059920f8d7c1e6560d4d047d8cde688d81d5b943ce2e7ea7d4b104fae32d",
+    "test_make_release_r4.py": "6ba879394be040c7ece7bf026ac7f4dca045898f87577a483b605c1c69d47994",
+    "test_verify_release_cli_r2.py": "582bd6ef1e9e50c8091e052fbbadfff3e9bf0488982ebb47ce843ddd630caa8b"
+  },
+  "original_generator_findings": {
+    "scan_errors": "ADDRESSED_AT_SOURCE: fd-anchored fwalk with onerror and expected/visited identities",
+    "read_bounds_and_identity": "ADDRESSED_AT_SOURCE: no-follow/nonblock relative fd open, regular check, finite max_member+1 read, actual total accounting and postread fd/name checks",
+    "fixed_io_errors": "ADDRESSED_AT_SOURCE: fixed refusal classes, outer I/O handling and declared partial-output cleanup outcome"
+  },
+  "execution_claim": "Ops test outcomes remain peer reports. No independently executed controls or actual artifact verification by App.",
+  "findings": [
+    {
+      "id": "APP-RELEASE-CLI-FILE-READ-BOUNDARY-01",
+      "severity": "MEDIUM",
+      "file": "verify_release_cli_r2.py",
+      "sha256": "7591059920f8d7c1e6560d4d047d8cde688d81d5b943ce2e7ea7d4b104fae32d",
+      "problem": "main prechecks islink/isfile/getsize then uses unbounded open(...).read() for both inputs without a filesystem exception handler. An unreadable regular file passes shape/size checks then raises PermissionError with a traceback/path instead of a fixed refusal. A concurrent grow/swap after precheck can bypass the advertised read cap/link refusal before the byte verifier sees data.",
+      "reproduction": "Standalone fixed-I/O reproduction fragment saved beside this report; no execution in this review. Future bounded-read/swap controls should use disposable synthetic inputs.",
+      "requested_change": "Read through bounded regular no-follow FDs and validate size/identity/stability on that opened object; bound actual bytes before allocation. Translate read/stat/open failures into a fixed refusal without path/exception text. Retain trusted runtime/target inputs and verifier behavior.",
+      "scope_limit": "Does not block the App whole-source gate or require a new council wait for the App report; this is an existing release-helper repair before App uses its CLI."
+    }
+  ],
+  "remaining_limits": [
+    "No Linux/offline/Pomar topology or activation qualification",
+    "No proof for untagged native binaries beyond actual build records",
+    "No real artifact built or CLI executed; actual release checks remain future"
+  ]
+}

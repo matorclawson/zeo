@@ -1,0 +1,49 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 181,
+  "head": "bd9ea2d00565faa124235ee4a0dccf3e8bd8ef31",
+  "conditions": [
+    {
+      "id": "gate-receipt",
+      "phase": "pre_merge",
+      "state": "satisfied",
+      "head": "bd9ea2d00565faa124235ee4a0dccf3e8bd8ef31",
+      "text": "make verify exit 0 at this head",
+      "evidence": "author log /Volumes/ZeoWork/zeoconnect/verify-hubspot-draft-noappr-bd9ea2d0...log names the head, 2619 passed (read; Postgres tests incl. the description parity test SKIPPED); Council static review, no python"
+    },
+    {
+      "id": "consent-text-true",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "bd9ea2d00565faa124235ee4a0dccf3e8bd8ef31",
+      "text": "C-1: the owner consent text must stop promising per-draft approval for the HubSpot draft: owner_allowable.py:43-44, applications.html:90/:99, and a NEW migration for the SQL copy (parity test); the Architect or operator rules whether the seeded grants stand",
+      "required_evidence": "a follow-up PR"
+    },
+    {
+      "id": "contract-amended",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "bd9ea2d00565faa124235ee4a0dccf3e8bd8ef31",
+      "text": "C-2: frozen broker contract 1.4.2 lines 361-363 amended or the exception pinned; AGENTS.md:11 and README.md:60 corrected",
+      "required_evidence": "the same follow-up PR"
+    },
+    {
+      "id": "refused-key-label",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "bd9ea2d00565faa124235ee4a0dccf3e8bd8ef31",
+      "text": "C-3: a HubSpot draft REFUSED under the old approval flow can now be created on a retry with the same key (it is a draft, never sent). Either for_key refuses a REFUSED key in the free branch (with a test, restoring the deleted denied-approval test), or the operator records acceptance; carried as a stated label until then",
+      "required_evidence": "the follow-up PR or a recorded acceptance"
+    },
+    {
+      "id": "rate-limit-flag",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "bd9ea2d00565faa124235ee4a0dccf3e8bd8ef31",
+      "text": "no invoke rate limit now that the per-draft click is gone: a device with a grant can create unlimited HubSpot drafts; a per-connection cap, or the operator accepts",
+      "required_evidence": "a follow-up or a recorded acceptance"
+    }
+  ]
+}

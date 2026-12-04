@@ -1,0 +1,150 @@
+HEAD 5a2201c86e54173c559ddd35b2bcdbc4f7c6c8d4
+uv sync --frozen --all-extras
+Checked 101 packages in 32ms
+uv run --frozen ruff check .
+All checks passed!
+uv run --frozen ruff format --check .
+388 files already formatted
+uv run --frozen python -m unittest discover -s tests -v
+test_build_joins_registry_auth_overlap_and_entry_point_source (test_inventory.InventoryTests.test_build_joins_registry_auth_overlap_and_entry_point_source) ... ok
+test_build_refuses_catalog_router_mismatch (test_inventory.InventoryTests.test_build_refuses_catalog_router_mismatch) ... ok
+test_invalid_source_is_reported_instead_of_disappearing (test_inventory.InventoryTests.test_invalid_source_is_reported_instead_of_disappearing) ... ok
+test_missing_router_registry_is_an_error (test_inventory.InventoryTests.test_missing_router_registry_is_an_error) ... ok
+test_router_alias_determines_directory_not_catalog_spelling (test_inventory.InventoryTests.test_router_alias_determines_directory_not_catalog_spelling) ... ok
+test_size_and_dependencies_separate_tests_and_prefix_siblings (test_inventory.InventoryTests.test_size_and_dependencies_separate_tests_and_prefix_siblings) ... ok
+test_source_output_refused_before_any_inventory_read (test_inventory.InventoryTests.test_source_output_refused_before_any_inventory_read) ... ok
+test_static_import_scan_never_executes_source (test_inventory.InventoryTests.test_static_import_scan_never_executes_source) ... ok
+test_preserved_mit_notice_matches_reviewed_source_digest (test_inventory_artifacts.InventoryArtifactTests.test_preserved_mit_notice_matches_reviewed_source_digest) ... ok
+test_veyrax_table_matches_all_snapshot_rows (test_inventory_artifacts.InventoryArtifactTests.test_veyrax_table_matches_all_snapshot_rows) ... ok
+test_zeocore_table_names_paths_dependencies_and_sizes_match_snapshot (test_inventory_artifacts.InventoryArtifactTests.test_zeocore_table_names_paths_dependencies_and_sizes_match_snapshot) ... ok
+test_archive_stamping_preserves_source_and_other_metadata (test_release_integrations.ReleaseTests.test_archive_stamping_preserves_source_and_other_metadata) ... ok
+test_exact_artifact_pair_and_metadata (test_release_integrations.ReleaseTests.test_exact_artifact_pair_and_metadata) ... ok
+test_mainline_versions_increase_and_retries_keep_commit_identity (test_release_integrations.ReleaseTests.test_mainline_versions_increase_and_retries_keep_commit_identity) ... Switched to a new branch 'feature'
+Switched to branch 'main'
+Switched to a new branch 'feature-two'
+Switched to branch 'main'
+Cloning into '/var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/tmptcwf381j/shallow'...
+HEAD is now at 7b3403c sow: zeointegrations-SOW-02
+Previous HEAD position was 7b3403c sow: zeointegrations-SOW-02
+HEAD is now at 5266cac sow: zeointegrations-SOW-02
+Previous HEAD position was 5266cac sow: zeointegrations-SOW-02
+HEAD is now at 3c344a4 sow: zeointegrations-SOW-02
+ok
+test_only_complete_matching_release_can_skip_publication (test_release_integrations.ReleaseTests.test_only_complete_matching_release_can_skip_publication) ... ok
+test_pypi_absence_and_service_failure_are_distinct (test_release_integrations.ReleaseTests.test_pypi_absence_and_service_failure_are_distinct) ... ok
+test_serialized_same_version_decisions_never_mix_builds (test_release_integrations.ReleaseTests.test_serialized_same_version_decisions_never_mix_builds) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 1.269s
+
+OK
+uv run --frozen python -m unittest discover -s tests_installed -v
+test_installed_distribution_has_no_duplicate_provider_registration (test_package_boundary.PackageBoundaryTests.test_installed_distribution_has_no_duplicate_provider_registration) ... ok
+test_m1_core_import_never_loads_the_aggregate (test_package_boundary.PackageBoundaryTests.test_m1_core_import_never_loads_the_aggregate) ... ok
+test_one_distribution_and_core_dependency (test_package_boundary.PackageBoundaryTests.test_one_distribution_and_core_dependency) ... ok
+test_sdk_dependencies_are_extras (test_package_boundary.PackageBoundaryTests.test_sdk_dependencies_are_extras) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.167s
+
+OK
+uv run --frozen python tools/verify_provider_tests.py
+.....F.................................................................. [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+........................................................................ [ 11%]
+................s....................................................... [ 14%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 30%]
+........................................................................ [ 33%]
+........................................................................ [ 36%]
+........................................................................ [ 39%]
+........................................................................ [ 42%]
+........................................................................ [ 44%]
+........................................................................ [ 47%]
+........................................................................ [ 50%]
+........................................................................ [ 53%]
+........................................................................ [ 56%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+........................................................................ [ 64%]
+..................................................................................................... [ 68%]
+........................................................................ [ 71%]
+........................................................................ [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 79%]
+........................................................................ [ 82%]
+........................................................................ [ 85%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+.................................................... [ 98%]
+..........................................         [100%]
+=================================== FAILURES ===================================
+________ TestBlueskyAuthProviderBasics.test_custom_service_url_is_used _________
+
+self = <tests.test_integrations.bluesky.test_auth.TestBlueskyAuthProviderBasics object at 0x108475ae0>
+fake_factory = <MagicMock id='4488468464'>
+creds_relpath = PosixPath('/private/var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/pytest-of-rodbot/pytest-105/test_custom_service_url_is_use0/config/bluesky/creds.json')
+
+    def test_custom_service_url_is_used(
+        self, fake_factory: MagicMock, creds_relpath: Path
+    ) -> None:
+        provider = BlueskyAuthProvider(
+            credentials_file=str(creds_relpath), session_client_factory=fake_factory
+        )
+        provider.authenticate(
+            identifier="alice",
+            app_password="pw",  # noqa: S106
+            service_url="https://custom.pds.example",
+        )
+    
+>       fake_factory.assert_called_once_with("https://custom.pds.example")
+
+tests/test_integrations/bluesky/test_auth.py:143: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <MagicMock id='4488468464'>, args = ('https://custom.pds.example',)
+kwargs = {}
+
+    def assert_called_once_with(self, /, *args, **kwargs):
+        """assert that the mock was called exactly once and that that call was
+        with the specified arguments."""
+        if not self.call_count == 1:
+            msg = ("Expected '%s' to be called once. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+>           raise AssertionError(msg)
+E           AssertionError: Expected 'mock' to be called once. Called 0 times.
+
+/Users/rodbot/.local/share/uv/python/cpython-3.14.3-macos-aarch64-none/lib/python3.14/unittest/mock.py:996: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  zeo_core.integrations.core.base.BlueskyAuthProvider:base.py:67 Could not resolve credentials path: Cannot extract path from failed Result object: ok=False path=None message='Failed to normalize path' error="Path '/private/var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/pytest-of-rodbot/pytest-105/test_custom_service_url_is_use0/config/bluesky/creds.json' is outside base directory '/Users/rodbot/zeo/seat-gates/zeointegrations/security-016f-20261109T1207Z/source' (allow_absolute=False)" error_info=ErrorInfo(type='path_outside_base_dir', message="Path '/private/var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/pytest-of-rodbot/pytest-105/test_custom_service_url_is_use0/config/bluesky/creds.json' is outside base directory '/Users/rodbot/zeo/seat-gates/zeointegrations/security-016f-20261109T1207Z/source' (allow_absolute=False)", hint='Absolute paths outside the configured base directory are not allowed (unsafe_allow_absolute_paths=False).', exception='ZeoPathOutsideBaseDirError', trace_id='0ef69713-cbe2-4480-84dc-adec50fe7ae0', details=None) meta={'input_path': '/private/var/folders/gc/cjb35yq91wj2tjm8223d0g6h0000gq/T/pytest-of-rodbot/pytest-105/test_custom_service_url_is_use0/config/bluesky/creds.json'} is_absolute=False is_valid=False exists=False success=False is_relative=True
+=========================== short test summary info ============================
+FAILED tests/test_integrations/bluesky/test_auth.py::TestBlueskyAuthProviderBasics::test_custom_service_url_is_used
+1 failed, 2569 passed, 1 skipped, 85 subtests passed in 23.16s
+Traceback (most recent call last):
+  File "/Users/rodbot/zeo/seat-gates/zeointegrations/security-016f-20261109T1207Z/source/tools/verify_provider_tests.py", line 34, in <module>
+    main()
+    ~~~~^^
+  File "/Users/rodbot/zeo/seat-gates/zeointegrations/security-016f-20261109T1207Z/source/tools/verify_provider_tests.py", line 18, in main
+    subprocess.run(
+    ~~~~~~~~~~~~~~^
+        [
+        ^
+    ...<9 lines>...
+        check=True,
+        ^^^^^^^^^^^
+    )
+    ^
+  File "/Users/rodbot/.local/share/uv/python/cpython-3.14.3-macos-aarch64-none/lib/python3.14/subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/Users/rodbot/zeo/seat-gates/zeointegrations/security-016f-20261109T1207Z/source/.venv/bin/python3', '-m', 'pytest', 'tests/test_integrations', '-q', '-o', 'cache_dir=.venv/pytest_cache']' returned non-zero exit status 1.
+make: *** [verify] Error 1

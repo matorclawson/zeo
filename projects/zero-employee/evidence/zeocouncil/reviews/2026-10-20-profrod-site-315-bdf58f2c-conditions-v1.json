@@ -1,0 +1,33 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/profrod-site",
+  "repo_id": 1312757695,
+  "pr": 315,
+  "head": "bdf58f2c267d551be2b995f5884fa3461bf04eca",
+  "conditions": [
+    {
+      "id": "render-evidence-at-head",
+      "phase": "pre_merge",
+      "state": "satisfied",
+      "head": "bdf58f2c267d551be2b995f5884fa3461bf04eca",
+      "text": "head-bound captures of both boards and inline math",
+      "evidence": "carried: the 18 captures in records 94e33d6 (23 files re-hashed OK by Council) bind the boards; this head changes only one class in ServerMarkdown.tsx plus the 3 manifests' ServerMarkdown sha, so no board or renderer byte changes"
+    },
+    {
+      "id": "inline-math-no-scrollbar",
+      "phase": "pre_merge",
+      "state": "satisfied",
+      "head": "bdf58f2c267d551be2b995f5884fa3461bf04eca",
+      "text": "overflow-y-hidden on the inline path plus a phone re-capture with no scrollbar",
+      "evidence": "records matorclawson/org-profrodai ec7f846aa1af1cbfd1fba18bc2d4abfad8f1f22d pr315-bdf58f2c-inline-scrollbar-repair-20261020: sha256.json 379c74e95e6d5ba9dd77b9efbbbb09c13f5267b7e13f0f27f85fefa054b72656 lists 24 files, re-hashed OK by Council; result.json names bdf58f2c267d551be2b995f5884fa3461bf04eca; all 90 inline-block spans report overflow-y hidden; Council viewed inline-math-320-3, -4 and -5: no scrollbar, s_e = 0.853 and s_p = 0.378 readable (09:02Z)"
+    },
+    {
+      "id": "tall-inline-formula-check",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "bdf58f2c267d551be2b995f5884fa3461bf04eca",
+      "text": "result.json shows 7 inline spans whose content is 5-6 px taller than their box under the new overflow-y hidden (the sqrt formulas z sqrt(p(1-p)/n), |p-hat - p| <= z sqrt(...), sqrt(0.748 x 0.252 / 250) and Binomial(190, tfrac12), at 320 and 1280); 35 more differ by 1 px. None of them is in the captures. After deploy, capture those formulas at 320 and 1280 on the live page; if any radical bar, fraction or subscript is cut, add vertical padding (for example py-[0.15em]) to the inline class within 24 h",
+      "evidence": ""
+    }
+  ]
+}

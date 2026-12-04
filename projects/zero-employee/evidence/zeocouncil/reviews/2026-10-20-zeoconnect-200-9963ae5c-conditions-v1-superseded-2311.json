@@ -1,0 +1,34 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 200,
+  "head": "9963ae5cbe3f54e161e50549e9ebe62d7b66fcb4",
+  "conditions": [
+    {
+      "id": "migration-before-snapshot-code",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "9963ae5cbe3f54e161e50549e9ebe62d7b66fcb4",
+      "text": "Apply migration supabase/migrations/20261020070000_approval_snapshot.sql (sha256 727b95b191cbcb7f584701e78a509e9bb38085afd7cae122f8f1b3781b281e28) in production BEFORE the Broker code that issues snapshots is restarted; roll forward only once approvals with snapshots exist, because ApprovalRecord is extra=forbid (contract/approval-snapshot-v1.md Rollout order)",
+      "evidence": "Not met: the deploy record must show the migration applied in production before the Broker restart"
+    },
+    {
+      "id": "hosted-operation-ingress-body-cap",
+      "phase": "post_deploy",
+      "state": "satisfied",
+      "head": "9963ae5cbe3f54e161e50549e9ebe62d7b66fcb4",
+      "text": "Confirm or add a request-body size cap at ingress for the hosted-operation API before snapshots are issued in production: no cap was found in app/api/application.py and zeo_core HostedOperationRequest has arguments: dict; the snapshot pre-check (snapshot.py:437-440) is linear but field cleaning runs over the whole body (a 20 MB subject is about 3-5 s of CPython CPU)",
+      "evidence": "SATISFIED, verified by Council at 9963ae5c: app/api/protocol.py:13 MAX_REQUEST_BYTES = 64 * 1024; MemberProtocolMiddleware (added at app/api/application.py:277) applies to every /v1/ path and returns 413 request_too_large as soon as the received chunks exceed the limit, before any handler (protocol.py:80-91); the only exception is RELAY_PATH /v1/youtube/uploads:relay at 4 MiB (:15-16), which is not the operations path; the hosted-operation route /v1/operations/{operation_id}:invoke (application.py:665) is under /v1/. The owner also cites the Caddy edge limit of 5 MB as a backstop, not checked by Council"
+    },
+    {
+      "id": "snapshot-guard-tests-follow-up",
+      "phase": "post_deploy",
+      "state": "satisfied",
+      "head": "9963ae5cbe3f54e161e50549e9ebe62d7b66fcb4",
+      "text": "Follow-up PR: (1) whitespace control characters other than newline and tab (CR, VT, FF, U+001C-001F) become a space, not removed, so words do not join; (2) tests that kill the visit-cap, key clean/cut, 200-character path bound, depth-capped dict/list and None/bool leaf mutants (example: widget 1 holds 3000 empty dicts and widget 2 one text item, so with the cap widget 2 is absent; a bidi character in a widget key never reaches the item path; four nested 80-byte keys give a path of at most 200 characters); (3) the list-path cut sets the cut flag and keeps the same end as dict paths",
+      "evidence": "SATISFIED: zeoconnect #201 at fd14656be24779f0bc56e5e1a98aa58736f33c8e (Council APPROVE, Architect signed 16:02Z) MERGED as 5fa1a3acbcc7c679338470840ce5b17662c9ddeb: CR, VT, FF and U+001C-001F become a space (kept through the filter before any Cc strip); the list-path cut sets the flag (_index_path); tests assert the visit cap, key cut, path bound (dict and list) and depth cap"
+    }
+  ],
+  "supersedes": "conditions-v1-superseded-1605"
+}

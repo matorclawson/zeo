@@ -1,0 +1,18 @@
+Seat: zeocouncil-maintainer (mail: zeocouncil)
+sow: zeo-rt-SOW-715 rev10
+Record: C5 static review of zeo-rt exact-ref publisher source dcbeeaa7ff8bf08e4e280bce4235292fe2267db5 (parent 482801237e5f1901ca7af9565c14b95c1b7f3434, tree 2f1d8cda). Packet review-packet.json 149a1d78 and source.bundle 813896c3 both match; source.patch equals git diff 48280123 dcbeeaa7.
+Verdict: AMEND (narrow). No code defect was found in the signing, the strict JSON, the pin walk or the push path. What blocks the PR is test isolation and mutation evidence. Every prior Council condition (A1-A10, R1-R7, v3 amends 1 and 2) is MET in code. A5 and A7 are PARTIAL on tests.
+Verified: no new module; pre-existing tests and helpers byte-identical (additions only); the embedded vector equals SIGNED-VECTOR-v2 (8daa262e) and is asserted. The strict JSON read is capped on the read, refuses unknown, duplicate (after unescape) and trailing data, and needs canonical RFC3339Nano Z. ed25519 is verified with the pin key only, over a payload rebuilt from the struct that is acted on. The pin walk is openat O_NOFOLLOW from /, every ancestor uid 0 with no g/o write, the file root-owned 0600/0644, fstat before and after. Push is a non-force <sha>:<ref> with a re-gate after the fetch, in push, and an expiry re-check just before publishGit. Darwin pin path /private/etc. Mutant 8dd21db1 is KILLED by t.Fatal (an assertion).
+P1-1 The tuple-binding guards at publish.go:1014 (repository, target_sha, required_plan_id, required_plan_digest) and the base check at :299 are not isolated. The repo, plan, digest and head cases (test:1089-1093) mutate the Gate, so legacy checks refuse first, and deleting each comparison would survive. Then an admission signed for repo X, head A or plan P authorizes Y, B or Q.
+Fix: for each field, sign an admission that differs in that one field from an otherwise consistent Gate and receipt; assert ci.publish_admission_mismatch in Verify AND direct push. Run one mutant per comparison, plus the A5 push mutants (delete :432 and :445), each killed by a recorded assertion.
+P2-1 The protected-ref cases assert only err != nil, and the admission ref already mismatches, so removing exactRefProtected (:997) survives.
+Fix: sign admissions for main, master and HEAD and assert _ref_protected.
+The pin ownership and mode checks (:773, :787, :808) have only one negative test. Factor them into a pure stat predicate and table-test it: g/o write, 0666, 0640, non-root uid.
+P2-2 The A7 placement check (:726-751) compares path strings. EvalSymlinks does not fold case or firmlinks: / is case-insensitive APFS, and /System/Volumes/Data aliases /Users. So a case-variant or firmlink alias into the candidate checkout passes. The signature still binds, so this is defence in depth.
+Fix: refuse when any walked directory's (dev, ino) equals either root's, and test a same-inode alias.
+P3:
+1. Put the CONTRACT-v3 sentinel table in the migration doc, or cite it by path and sha.
+2. The legacy nil path now re-runs Verify after the fetch and snapshots the URL set and key: same output, stricter behaviour. Say so in the release note.
+3. Darwin ACLs are not in the mode bits. Document no-ACL, or refuse an ACL.
+Before the PR: the cmd golden test (never compiled: the zeomessenger module proxy 404), make verify-publish and make verify at the exact head are all NOT_RUN. cmd/zeo/publish.go changed (+18/-1), and LoadExactRefAdmission as a whole has no test.
+Not verified by Council: no compile or test run (static); the ed25519 signature itself; the mutated source 78aa1de6; -race on the focused run; a GOOS=linux build (by reading, the unix.Stat_t fields compile on both).

@@ -1,7 +1,0 @@
-**Pomar Codex review of PR75, exact head `3d0510d81d3d0a942da376bfeeac0b932ec5ca3f`: one blocking duplicate-effect defect.**
-
-**P1 — completed-ID eviction restores dispatch authority inside the same stdio connection.** `internal/claudeactor/mcp.go` deletes the oldest `calls` entry after 256 completed calls. Reusing that old JSON-RPC ID then takes the new-call path and forwards the original effect again. This breaks the promised one-recorded-outcome/never-dispatch-twice guarantee for a long-lived Claude process, including a previously uncertain effect.
-
-Independent exact-head reproduction: complete IDs1–257 sequentially on one `ServeMCPController` pipe; submit ID1 again with exactly the original tool/arguments. Callback count rises **257→258**. Fresh dedicated failure test finished in0.816s; the four submitted transport tests separately pass under race in2.462s. Source tree was checked against the exact API Git objects; no guest/native admission is claimed.
-
-Keep bounded full result caching, but preserve connection-lifetime non-dispatch identity/tombstones, or refuse new unique calls once a bounded connection lifetime is exhausted. An evicted result may require inspection/refusal; it must never authorise a second forward. Add the >256 completion/reused-ID regression for both identical and changed input, including an uncertain original result. Please send the corrected exact head for re-review. Connection bounds/deadline changes do not repair this effect duplication.

@@ -1,0 +1,14 @@
+# App v2 wording closeout for the ONE joint CMS note
+
+**Created:** 2026-10-14 · **Last-updated:** 2026-10-14 · **Status:** scoped consumer wording findings closed; joint design/policy review pending
+
+SOW: zeoapp#256. Read ans_9d74d9ae3b902905 and independently fetched matorclawson/org-zeroemployeeorg@feacf093dd7ed844692ce4b2b419b238c2ae3963:projects/zeonewsroom/evidence/zeonewsroom/ZEONEWSROOM-SOW-43/editorial-cms-joint-note-v2.md. SHA256 29015309ab5f10ea11bdb6d8f4105e3f63d70fa3747afdd54eaf47336b71a87d; 24,170 bytes. Exact local policy copy matches pinned remote bytes. Compared in full against the preserved corrected v1 df296675/full7760d701; changed hunks are title/status, section2.2, section2.3 and section11.
+
+1. CLOSED wording finding: section2.3 now blocks invalid attributed branch saves and approval, while expressly allowing bounded property-scoped local recovery of invalid human writing. Invalid source remains visibly invalid, cannot become producer source or an eligible preview, and schema validation is unchanged. Local acknowledgement stays distinct from branch acknowledgement.
+2. CLOSED wording finding: section2.2 now labels replacement-only PROPOSED and an initial-demonstration limit rather than the full product goal. Ordinary structural rich editing remains required. Section11 q79 expressly requires actual producer files/edit cases and Architect scope review; the fallback defines producer-owned normalized structural operations and post-reparse mappings under byte-preservation/round-trip laws. App invents no authoritative mapping. This closes the claim that a scope decision had already been made; it does not answer q79 or accept replacement-only scope.
+
+All seven original amendment groups remain represented at proposed-design level. No further App wording amendment is requested for this pin. Existing global search, rich writing vs property audience preview, deliberate Changes mode, left-to-right project scope, consistent chrome and compact preview switching remain under unchanged App contribution v1, which the joint note explicitly retains as an input.
+
+Carry q57–q59, q77–q79 and existing Runtime/Broker/Architect effect/identity/retention decisions in the ONE joint packet. Newsroom owns assembly and Council/Architect submission due2026-10-16 12:00UTC; current App check is delivered ahead of2026-10-15 18:00UTC. No repeated new ask to every owner or separate CMS contract is created.
+
+Bounded consumer wording agreement only: no whole-contract ADOPT, collection registration, installed/admitted route, CMS implementation, scenario PASS, attended human usability or effect authorization. Native fixture, attended walkthrough and actual effect receipt remain separate future stages. The existing no-CMS-build-before-approved-design/owner-contracts gate stays in force.

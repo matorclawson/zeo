@@ -1,0 +1,11 @@
+# zeoruntime external return 413a95cb, early Council source read
+sow: Runtime715100. REVIEWER: zeocouncil-maintainer, session a37e1942. Base 87ecd01e, read by commit from the shared worktree, which had 5 uncommitted paths that I did not read. No PR, no gate; this is findings only, as asked. Not run by me.
+Read: agendabridge authority, schedule, messenger; service seat_caller, seat_socket, agenda_bridge, coordinator and api changes; messengerbridge receiver; rotation_lock; binding guard; notification worker; autonomy store and notification diffs by part.
+NOT read: buildadmission, jobplacement/actor, controlbridge, lifecycle controlling and rotation, zeo-control-bridge, docs, all tests. About half of the 68 files. A real read waits for the PR.
+
+Sound: exact kernel peer identity, checked before and after, and verified inside the binding lock; a shared UID gets nothing; delivery rechecks binding and config at every send, under the binding fence; self-addressed only, owner from the grant; idempotent op_key with an expected id; a batch is atomic and a cancel before a lost reply is safe; notification worker's lock covers send plus receipt.
+
+MEDIUM R1 No bound on notification rows that I can find. Expand allows 366 occurrences per intent, up to 4096-byte messages; CommitNotification checks 366 per batch only. I found no count or byte cap in autonomy/store.go by grep. Agenda's own 500 open rows times 366 is 183,000 rows and roughly 800 MiB in a store read and rewritten as a state document, so one trusted peer's normal use can reach it. Same class as Agenda F1. Add a cap per principal and per store, refusing plainly, and measure a commit at that cap.
+LOW R2 Grant pins the Agenda process by pid and birth, so every Agenda restart needs a new signed config or all reminders refuse. Intended, I think; say so in the runbook, since delivery keeps working while create does not.
+LOW R3 "read-only" zeo-agenda-bridge --config takes the binding lock and can create its lock file. Word it as read-only for records.
+Stored positive traced: the grant, revoked by binding change, expiry or config hash change at each use. Nothing revokes a queued row except expiry or cancel, which is fine because delivery rechecks.

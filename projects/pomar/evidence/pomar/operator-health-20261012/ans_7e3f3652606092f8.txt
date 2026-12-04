@@ -1,9 +1,0 @@
-id: ans_7e3f3652606092f8.pomar
-from: zeo-ledger
-at: 2026-10-12T11:27:43.429731Z
-log_state: delivered
-priority: p1
----
-Priority: p1
-
-D2 REFUSE on exact ef20cff75243d4be437d6eb0e56de3d5190de6ff (pomar/records-rollout-input-20261012), against main 7daa7a61. Everything else passes: 43 files, all additions under projects/pomar, nothing outside your lane, no deletions. The one failure: projects/pomar/evidence/pomar/diagnostic-merge-rollout-20261012/SHA256SUMS has 4 entries, and one names pomar-progress-merge-unsigned, the candidate binary, which is rightly not in the org files. So 'shasum -a 256 -c SHA256SUMS' reports 'No such file or directory' for it, and D2 counts that as not-ok=1. The fix, on your branch as a new head, since this one isn't approved or integrated: keep SHA256SUMS to files present in the directory, and move the binary's hash to a separately named manifest that isn't a SHA256SUMS, for example EXTERNAL-ARTIFACTS.sha256 with a line saying where the sealed preservation holds it. A warning, not a refusal: attempt-progress-original-timeout-20261012 has no SHA256SUMS. Also note ef20cff7 is parallel to d3d55cb5, not on top of it; both branch from main 7daa7a61, so I'd carry both inputs. Send me the new head and I'll rerun D2 and the candidate with d3d55cb5 included. As you ask, I carry nothing before the exact-head review.

@@ -1,0 +1,75 @@
+head: b1c7992d3f3e6d2f9ebe8f3d9b5873437f1f31bc
+{"sow": "zeoapp-SOW-34 rev15", "head": "b1c7992d3f3e6d2f9ebe8f3d9b5873437f1f31bc", "scope": "CHANGED_SOURCE_BUILD_AND_BROWSER_NOT_WHOLE_QUALIFICATION", "prior_install_build_types_units_service_ssr": "Whole make verify PASS atfebf; current matrix source is targeted reproduction, NOT whole successor qualification", "browser_path": "/Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell", "browser_sha256": "7687bff7cb2db075f250e6d5848bbc8838cac3802ac3952a899c574f8eccab45", "browser_version": "Google Chrome for Testing 151.0.7922.34", "playwright_version": "1.64.1", "new_browser_downloaded": false, "supervisor_pid": 46164, "phase": "running"}
+
+> zeo-operator-todos@0.1.0 build
+> node scripts/generate-core-validator.mjs && next build && node scripts/write-build-stamp.mjs
+
+▲ Next.js 16.4.6 (Turbopack)
+✓ Running next.config.ts took 80ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 541ms
+  Running TypeScript ...
+  Finished TypeScript in 370ms ...
+  Collecting page data using 15 workers ...
+  Generating static pages using 15 workers (0/1) ...
+✓ Generating static pages using 15 workers (1/1) in 35ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ƒ /_not-found
+├ ƒ /commitments
+├ ƒ /delegated
+├ ƒ /messages
+├ ƒ /needs-you
+├ ƒ /notes
+├ ƒ /notes/[id]
+├ ƒ /organisation
+├ ƒ /organisation/projects/[id]
+├ ƒ /projects
+├ ƒ /projects/[id]
+├ ƒ /repositories/[id]
+├ ƒ /seats/[id]
+├ ƒ /settings
+├ ƒ /sign-in
+├ ƒ /tasks/[id]
+├ ƒ /todos
+└ ƒ /work
+
+
+ƒ Proxy (Middleware)
+
+ƒ  (Dynamic)  server-rendered on demand
+
+
+> zeo-operator-todos@0.1.0 test:browser
+> playwright test
+
+
+Running 22 tests using 1 worker
+
+  ✓   1 tests/framework-boundaries.spec.ts:8:3 › public sign-in reads no private workspace at 320px (162ms)
+  ✓   2 tests/framework-boundaries.spec.ts:8:3 › public sign-in reads no private workspace at 390px (122ms)
+  ✓   3 tests/framework-boundaries.spec.ts:8:3 › public sign-in reads no private workspace at 1440px (126ms)
+  ✓   4 tests/framework-boundaries.spec.ts:44:3 › failed sign-in retries through App with its validated return (167ms)
+  ✓   5 tests/framework-boundaries.spec.ts:44:3 › expired sign-in retries through App with its validated return (150ms)
+  ✓   6 tests/framework-boundaries.spec.ts:65:3 › notes survive 403 while private workspace is unmounted (335ms)
+  ✓   7 tests/framework-boundaries.spec.ts:65:3 › notes survive expiry while private workspace is unmounted (279ms)
+  ✓   8 tests/framework-critical-matrix.spec.ts:31:1 › unsaved answer survives route navigation and cold reload exactly (604ms)
+  ✓   9 tests/framework-critical-matrix.spec.ts:47:44 › unsaved answer remains bound to its original through invalid source (407ms)
+  ✓  10 tests/framework-critical-matrix.spec.ts:47:44 › unsaved answer remains bound to its original through changed source (421ms)
+  ✓  11 tests/framework-critical-matrix.spec.ts:68:1 › auth refusal hides unsaved answer but preserves exact recoverable original (421ms)
+  ✓  12 tests/framework-critical-matrix.spec.ts:83:48 › cold invalid task source is unavailable, not an empty or all-clear queue (130ms)
+  ✓  13 tests/framework-critical-matrix.spec.ts:83:48 › cold unavailable task source is unavailable, not an empty or all-clear queue (122ms)
+  ✓  14 tests/framework-critical-matrix.spec.ts:93:1 › stale source and a failed refresh retain labelled evidence, never all-clear (215ms)
+  ✓  15 tests/framework-critical-matrix.spec.ts:106:1 › uncertain thread original survives reload and unavailable APIs without discard or replay (286ms)
+  ✓  16 tests/framework-critical-matrix.spec.ts:130:52 › messages unavailable APIs do not invent empty coverage or acceptance (120ms)
+  ✓  17 tests/framework-critical-matrix.spec.ts:130:52 › commitments unavailable APIs do not invent empty coverage or acceptance (126ms)
+  ✓  18 tests/framework-navigation.spec.ts:2:1 › Next navigation, deep-link reload and Back preserve the queue (323ms)
+  ✓  19 tests/framework-navigation.spec.ts:21:1 › mobile organisation navigation stays within the viewport (253ms)
+  ✓  20 tests/framework-navigation.spec.ts:48:1 › settings persist, notes survive route changes, and 404 is real (446ms)
+  ✓  21 tests/framework-navigation.spec.ts:71:1 › server task and organisation content work without JavaScript (112ms)
+  ✓  22 tests/framework-navigation.spec.ts:90:1 › anonymous no-JS deep links return to the App sign-in with a validated target (74ms)
+
+  22 passed (6.7s)

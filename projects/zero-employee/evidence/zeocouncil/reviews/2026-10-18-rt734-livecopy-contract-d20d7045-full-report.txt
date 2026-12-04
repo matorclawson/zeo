@@ -1,0 +1,41 @@
+zc-rt734-livecopy-d20d-v1: AMEND (one mechanical item; everything else CLOSED)
+Reviewed org-zeroemployeeorg@d20d7045 livecopy-schema-contract-v2, fetched fresh and shallow:
+- schema-contract.json sha256 fbf12176..., which matches the claim;
+- output-fixtures.json blob 3dd329b4;
+- generation-proof.json blob c21e7893.
+Checked against schema.go blob f36fec35 at 8addbd09. Static only.
+
+Mechanical recheck against schema.go:84-133:
+- typed maps: exact match for instances 23, messages 51 and posts 15;
+- allowed_keys and the generation-proof key lists: exact match;
+- required_after_defaults: exact match, including posts.sha256;
+- non-null defaults: exact match (instances: schema_version, status, write_authority; messages: schema_version, state,
+  delivery_attempts, requires_ack, artifact_refs; posts: schema_version, recipients);
+- NEW, OPEN: messages.defaults_applied_before_validation has no "log_answer_sha256": null. The source sets it, because
+  defaults() nulls every "?" field (schema.go:110-119, 126-133). Every other type's null defaults match.
+  This doesn't change accept or refuse, since an absent "?" field is accepted, but the map is not exact parity.
+  Fix: add the key.
+Items from v1:
+- A1 key maps: CLOSED. "messages51/posts15/instances23 exact source counts", with typed entries for
+  "log_answer_sha256":"?string" and "sha256":"string" (required). Only the default-map omission above remains.
+- A2 P2-1: CLOSED. "Expected messages/P.message_id.r.json is absent OR existing record has post_id==P.message_id and
+  to_instance==r. Existing non-log-entry record is a collision"; "Every log entry ... filename exactly post_id + dot +
+  to_instance + .json"; a mismatch gives the named failure INBOX_NAMESPACE_COLLISION.
+- A3 P2-2: CLOSED. "sha256 equals lowercase hex SHA256 of UTF8 bytes of the decoded body" gives POST_BODY_SHA_MISMATCH.
+  The answered-entry check gives ANSWER_REPLY_MISSING and ANSWER_RECEIPT_SHA_MISMATCH. This is consistent with the
+  source: log.go:268, 499 and 972 write the same bodySHA256.
+- A4 decoder: CLOSED. The wording is now exact: "after unescaping", "root depth0; any value deeper than128 refused";
+  and "4194304 cap belongs to store.readAt".
+- A5 fixtures: CLOSED. Vector 2's setup now includes "ACK msg-beta-one by alpha generation1". The note "Darwin golden
+  captures 2>&1, proves line text/order only" is honest. The bytes are unchanged and still match command.go:41/511,
+  log.go:281 and main.go:31.
+- A6 categories and bounds: CLOSED:
+  - LEGACY_AUTHORITY_REFUSED and LEGACY_PRINCIPAL_WRITER_REFUSED match authority.go:115-141;
+  - reconciles/, supervisor.json, locks, .tmp and non-.json names, NONREGULAR_JSON_REFUSED and VALIDATION_SCOPE_GAP
+    are all covered;
+  - the filesystem predicates match store.go:52-79, 143, 160 and 395-403;
+  - over a bound gives VALIDATION_INCOMPLETE;
+  - "Fill ABSENT keys only ... explicit null ... invalid" matches mergeDefaults (schema.go:214-219);
+  - count-only outcomes are named and need a disposition.
+- Minor items: CLOSED. The scope strings are fixed, and the ListMessages vs LoadMessage distinction is stated.
+No other new inconsistency found.

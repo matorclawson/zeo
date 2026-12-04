@@ -1,0 +1,25 @@
+{
+  "schema": "zeocouncil.conditions-sidecar/v1",
+  "repo": "rodriveracom/zeoconnect",
+  "repo_id": 1358284135,
+  "pr": 214,
+  "head": "c412fe82f6100c4e85183199b54dc88435122cd9",
+  "conditions": [
+    {
+      "id": "migration-apply-reviewed-venue-readback",
+      "phase": "pre_deploy",
+      "state": "unsatisfied",
+      "head": "c412fe82f6100c4e85183199b54dc88435122cd9",
+      "text": "Migration 20261020120000 reaches production only through a Council-reviewed operator line. Its readbacks must have been run read-only on the zeoconnect venue (same major version and identity) before the operator runs them. They must count no pg_auth_members rows, use no uncast boolean concat, and include the new trigger and its owner.",
+      "evidence": "UNSATISFIED at c412fe82: nothing is applied in production; the venue receipt covers the test run only."
+    },
+    {
+      "id": "no-registration-before-web-slice",
+      "phase": "post_deploy",
+      "state": "unsatisfied",
+      "head": "c412fe82f6100c4e85183199b54dc88435122cd9",
+      "text": "No production registration or activation until the WEB slice (owner page with CSRF, same-origin Origin check, typed-name confirmation, a readback showing the kid and the check-credential boolean, and the display name beside issuer/subject) is merged under its own Council review. Also the agreed follow-up, revoking an application's delegation grants on revocation, is tracked.",
+      "evidence": "UNSATISFIED at c412fe82: the WEB slice is not written."
+    }
+  ]
+}

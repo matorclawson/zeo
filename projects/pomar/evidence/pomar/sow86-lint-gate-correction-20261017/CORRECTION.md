@@ -1,3 +1,0 @@
-sow: POMAR-SOW-86
-
-InstalledqualifiedGohelper(originalsource4c17a09b8a8f;binarySHAe199529c) actually ran against committed4470ab8a. It passed85closeoutsuccessor andRuntime86issuerrecord butrefusednew86ownerintakeforworking-no-done-when. Newrevision3suppliesactualdone_when, retainsfailedrevision2immutable,andhash-boundthree-linedeclarationsupersedesitforLedger'scandidategrade. Thisistheexplicitacceptedappend-onlymechanism,notahookbypass/deletionorclaimedred-to-greenwithoutrecheck. Nativeusercode/build/VMnotstarted.
