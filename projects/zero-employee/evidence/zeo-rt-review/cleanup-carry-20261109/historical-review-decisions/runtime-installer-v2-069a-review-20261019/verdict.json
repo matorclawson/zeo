@@ -1,0 +1,117 @@
+{
+  "sow": "zeo-rt-SOW-715",
+  "reviewer": "zeoruntime-reviewer (mail zeo-rt-review)",
+  "requested_by": "msg-zeo-rt-rt715-installer-v2-069a-delta-review-20261019",
+  "exact_commit": "069a1726de8affe1610aea8726f8ada685141f94",
+  "predecessor": "fc189e3f4c3dcd05734facf790532f6f4ab46cb4",
+  "verdict": "NO_NEW_BLOCKING_DELTA_SOURCE_FINDING; RT1_RT2_RT4_CLOSED; RT3_NATIVE_GATE_OPEN; NOT_DEPLOYMENT_ACCEPTED",
+  "method": "All9candidatefiles match exactcommit;8payloadmanifest rows/SHAs andSHA256SUMS independentlyverified; pinnedprobe/unit byteidentical to priorfullread. Fullread successorcode/generator/tests/README andreceipt; independent16checkrerun inreviewerprivatecopy.",
+  "exact_files": [
+    {
+      "name": "README.md",
+      "bytes": 7205,
+      "sha256": "5322f1ac740e0302cca70cdc31a8bd519667930b5796633a47d48e1a59a41a79"
+    },
+    {
+      "name": "check_install.py",
+      "bytes": 13597,
+      "sha256": "05b3210c13219196aa5cc11951d3d124ec7ddfcb4f9164317ad78e7d9a29a450"
+    },
+    {
+      "name": "generate_block.py",
+      "bytes": 3469,
+      "sha256": "87ce3ea383ea091ee428c78119aa9992871b3abec866adb0cd10f434afcde096"
+    },
+    {
+      "name": "local-checks.log",
+      "bytes": 2339,
+      "sha256": "03835f428ada362899e7bb8ce3a60531ef57fc73c23f503a6b7874090616182b"
+    },
+    {
+      "name": "runtime_install.py",
+      "bytes": 15586,
+      "sha256": "0b8f980202e9e9865ca98489227f45f1d1fdeaaf5891cc8fdf369cc763e7faf3"
+    },
+    {
+      "name": "stage3-status-probe.py",
+      "bytes": 6651,
+      "sha256": "775e27bc7c3d3bb993835834142d19fb880108b92bcb7b312b9ee61e13902d5b"
+    },
+    {
+      "name": "validation.json",
+      "bytes": 413,
+      "sha256": "1d20bd5e94e5fbbfc262a5168dade5678673f628ee06970db001655cdbb70bda"
+    },
+    {
+      "name": "zeoruntime-coordinator-stage3.service",
+      "bytes": 970,
+      "sha256": "2085b63dce0a64b6a0c1640df142aed5bffe61c9eff215962f535f8648cad9a4"
+    }
+  ],
+  "manifest_sha256": "e668b06df177717a06e91c018605c3673d31bd8a553359ffb70a0dd1816b0e12",
+  "independent_checks": {
+    "argv": [
+      "/usr/bin/nice",
+      "-n",
+      "10",
+      "/usr/bin/python3",
+      "-I",
+      "-B",
+      "check_install.py"
+    ],
+    "exit_code": 0,
+    "tests": 16,
+    "elapsed_reported_seconds": 0.081,
+    "log_sha256": "04ce97e5086b58f9b8db7d09ffb3cfa446f28edf7e78ce515c12e50ef9973567",
+    "scope": "Privatefilesystem directory shape, mockedhost/tool effects andBashsyntax only"
+  },
+  "finding_dispositions": [
+    {
+      "finding": "RTINSTALL-1",
+      "state": "CLOSED_SOURCE_AND_SYNTHETIC",
+      "source": "runtime_install.py:30-36,132,146-149",
+      "evidence": "Exclusive directory create followed by explicit0755/readback on every release ancestor, rootownercheck, state0700 preserved; actual helper/provision-shape underumask077 checks independentlyPASS."
+    },
+    {
+      "finding": "RTINSTALL-2",
+      "state": "CLOSED_SOURCE_AND_SYNTHETIC",
+      "source": "runtime_install.py:207-213",
+      "evidence": "Supportedv2hierarchy, exactnonemptygroup, regularnonsymlinkreadableinventory andemptycontents required. Missing/unsupported/unreadable/nonempty/emptyControlGroup refuse; outerinstall records UNKNOWN on rollbackfailure. Removedgroup remainsconservativelyUNKNOWN; no inventedclosure."
+    },
+    {
+      "finding": "RTINSTALL-4",
+      "state": "CLOSED_SOURCE_AND_SYNTHETIC",
+      "source": "runtime_install.py:217-249",
+      "evidence": "Packet/preflight/networkbaseline now inside try, typedFAIL/stage/kind/boundedreason/effectsentryflag retained; no foreignrollback beforeprovisionentry. Earlyrefusalchecks independentlyPASS."
+    },
+    {
+      "finding": "RTINSTALL-3",
+      "state": "SOURCE_DESIGN_CORRECTION_ACCEPTABLE_NATIVE_PROOF_OPEN",
+      "source": "generate_block.py:22;runtime_install.py:106-112",
+      "evidence": "Generatedhook replaces shelltimeout withfixedsystemdtaskExitType=cgroup/RuntimeMax300/TimeoutStop5/KillModecontrolgroup/SendSIGKILL and preflightchecks actualselfmembership/propertyreadbacks. Compatible with primarysystemdmodel; sourceandBashparse checks do notprove installedsupport or processcontainment.",
+      "remaining": [
+        "AdmittedLinuxpositive actualtaskproperty/membership receipt",
+        "Synthetic controllerdeath whileownedtoolchild remains in taskcgroup",
+        "RuntimeMax expiry with separate-session toolchild, boundedstop andnativequiescence/UNKNOWN retention",
+        "Incorrect/unsupportedproperty/membership refusal beforeinstallationeffects",
+        "Remotecontroller/transportloss originalattemptreconciliation withoutblindrerun"
+      ],
+      "primary_sources": [
+        "https://www.freedesktop.org/software/systemd/man/256/systemd.service.html#ExitType=",
+        "https://www.freedesktop.org/software/systemd/man/256/systemd.kill.html#KillMode="
+      ]
+    }
+  ],
+  "new_blocking_source_findings": [],
+  "not_accepted": [
+    "RT3operationalwholefamilycontainment",
+    "Actualinstalledsystemdversion/propertysupport/hostidentity",
+    "AuthenticatedBUILD0/binaryreceipt andexactCDprincipal",
+    "Linuxinstallation orlivehealth/consumeracceptance",
+    "Completeverifiedoffhostarchive/removalundo",
+    "Restricted-sudohelper andcombinedpipeline receiving/approval"
+  ],
+  "host_operations_by_reviewer": "NONE; no installerhook/account/service/systemd/Linuxhostoperation executed",
+  "resumption": "Return exactnativeRT3receipts andremainingpipelinebindings whenactuallyauthorized; anynewsource requires exactdelta review. No inference fromsourceclosure to deploymentpermission.",
+  "reviewed_utc": "2026-10-19T22:29:18.479197+00:00"
+}

@@ -1,0 +1,5 @@
+# Interim ENG-UK gate amendment receiving
+
+sow: UI31/SOW20. Architect RULING-gates-on-eng-uk-interim-route-amendment-2026-11-16.md is ACTIVE until both readers accept the standard route. A private-repo full gate on ENG-UK can qualify using eng-gate.sh48838ab3 or a seat script with equivalent evidence: real exact-head checkout, checkout and TMPDIR outside hashed run folder, full documented gate, HEAD_AFTER unchanged, DIRTY no, EXIT0, complete log copied back with SHA256. Bounded launcher/watchdog pair is not required in this interim. No Mac mini test/build/gate/CI.
+
+This supersedes the broker-page v1/v2 statement that all new full-gate work must wait solely because the standard launcher is proposed. UI must NOT idle waiting for that standard route. The new page can use a compliant interim ENG-UK run after its source/recipe is ready and required design reads are satisfied. Prior unsafe af3007d/H1 source and PG17-specific refusal remain separate: no automatic acceptance or execution of those old candidates. No gate was run on receipt.

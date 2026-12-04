@@ -1,0 +1,186 @@
+$ git rev-parse HEAD
+6a3c194a3ff69da572ed0b3a309f226e5bcdc5dc
+$ git status --short  (empty = clean)
+$ uv run python --version
+Python 3.14.3
+$ uv --version
+uv 0.10.8 (c021be36a 2026-03-03)
+
+$ make verify
+uv run ruff format --check app tests scripts
+75 files already formatted
+uv run ruff check app tests scripts
+All checks passed!
+uv run mypy
+Success: no issues found in 75 source files
+uv run pytest --cov=app --cov-report=term-missing --cov-fail-under=90
+============================= test session starts ==============================
+platform darwin -- Python 3.14.3, pytest-9.1.1, pluggy-1.6.0
+rootdir: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeoconnect-worktrees/principal-revolut-hosted-read-20260920
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.15.1, cov-7.1.0
+collected 276 items
+
+tests/test_api.py .....                                                  [  1%]
+tests/test_artifacts.py ...                                              [  2%]
+tests/test_availability.py ....                                          [  4%]
+tests/test_broker_execution_store.py ......                              [  6%]
+tests/test_browser_auth.py ....................................          [ 19%]
+tests/test_config.py ........                                            [ 22%]
+tests/test_connections.py ......                                         [ 24%]
+tests/test_connectors.py ..............                                  [ 29%]
+tests/test_custody.py .............                                      [ 34%]
+tests/test_deployment.py .........                                       [ 37%]
+tests/test_devices.py .......                                            [ 40%]
+tests/test_draft_recovery.py .....                                       [ 42%]
+tests/test_enrollment.py ..................                              [ 48%]
+tests/test_human_identity.py .............................               [ 59%]
+tests/test_member_broker.py .........                                    [ 62%]
+tests/test_native_api.py ..                                              [ 63%]
+tests/test_newsroom_connectors.py ....                                   [ 64%]
+tests/test_revolut_credentials.py ...................................... [ 78%]
+...........                                                              [ 82%]
+tests/test_revolut_credentials_postgres.py sssssssssss                   [ 86%]
+tests/test_setup_pages.py .......................                        [ 94%]
+tests/test_supabase_custody.py .............../Users/rodbot/.local/share/uv/python/cpython-3.14.3-macos-aarch64-none/lib/python3.14/collections/__init__.py:453: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x11214af20>
+  @classmethod
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+                           [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/fastapi/testclient.py:1
+  /Volumes/AIPEMedia1/code/zeroemployeeorg/zeoconnect-worktrees/principal-revolut-hosted-read-20260920/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+.venv/lib/python3.14/site-packages/starlette/testclient.py:53
+  /Volumes/AIPEMedia1/code/zeroemployeeorg/zeoconnect-worktrees/principal-revolut-hosted-read-20260920/.venv/lib/python3.14/site-packages/starlette/testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+tests/test_draft_recovery.py::test_provider_edits_are_new_evidence_and_never_inherit_publication_authority
+  /Volumes/AIPEMedia1/code/zeroemployeeorg/zeoconnect-worktrees/principal-revolut-hosted-read-20260920/.venv/lib/python3.14/site-packages/sqlalchemy/sql/cache_key.py:289: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1120cf5b0>
+    result += (attrname, obj)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_draft_recovery.py::test_provider_edits_are_new_evidence_and_never_inherit_publication_authority
+  /Volumes/AIPEMedia1/code/zeroemployeeorg/zeoconnect-worktrees/principal-revolut-hosted-read-20260920/.venv/lib/python3.14/site-packages/sqlalchemy/sql/cache_key.py:289: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1121489a0>
+    result += (attrname, obj)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_draft_recovery.py::test_provider_edits_are_new_evidence_and_never_inherit_publication_authority
+  /Volumes/AIPEMedia1/code/zeroemployeeorg/zeoconnect-worktrees/principal-revolut-hosted-read-20260920/.venv/lib/python3.14/site-packages/sqlalchemy/sql/cache_key.py:289: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x112149c60>
+    result += (attrname, obj)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform darwin, python 3.14.3-final-0 _______________
+
+Name                                    Stmts   Miss Branch BrPart   Cover   Missing
+------------------------------------------------------------------------------------
+app/__init__.py                             1      0      0      0 100.00%
+app/api/__init__.py                         2      0      0      0 100.00%
+app/api/application.py                    134      2     10      1  97.92%   130, 145
+app/api/protocol.py                        43      2     14      3  91.23%   54, 63->51, 70
+app/broker/__init__.py                      5      0      0      0 100.00%
+app/broker/approvals.py                    58      9     12      4  78.57%   30-41, 62, 87, 105, 114
+app/broker/artifacts.py                    64      2     10      0  97.30%   129-130
+app/broker/execution_store.py             302     28     82     20  86.46%   83->exit, 91-97, 139-143, 573, 596, 619, 622, 624, 640-641, 672, 675, 677, 715, 771, 773, 775, 782, 784, 799, 801, 803, 805, 807
+app/broker/kernel_schema.py                17      0      0      0 100.00%
+app/broker/member.py                      219     16     62     18  87.90%   146, 167, 172, 218, 232, 315, 428, 438, 445, 485, 497, 543, 583, 600, 604, 680
+app/broker/schema.py                        4      0      0      0 100.00%
+app/config.py                              73      0     34      0 100.00%
+app/connections/__init__.py                 4      0      0      0 100.00%
+app/connections/availability.py            30      0     14      0 100.00%
+app/connections/models.py                  57      1     12      1  97.10%   68
+app/connections/repository.py              53      1      6      1  96.61%   155
+app/connections/schema.py                   3      0      0      0 100.00%
+app/connectors/__init__.py                  3      0      0      0 100.00%
+app/connectors/bluesky.py                 116      7     10      2  92.86%   62, 171-173, 204-205, 207
+app/connectors/gmail.py                    98     13     32     13  80.00%   42, 44, 61, 69, 94, 99, 103, 111, 118, 130, 172, 184, 187
+app/connectors/google_workspace.py        101     13     16      7  82.91%   76, 79, 106, 110-113, 116, 184, 189, 201-202, 204
+app/connectors/kit_observation.py          56      3     10      3  90.91%   47, 90, 119
+app/connectors/newsletter.py               85      8     18      5  85.44%   66, 73, 99-101, 139, 142-144, 230->250
+app/connectors/newsroom_registry.py        25      3      4      0  89.66%   60-64
+app/connectors/revolut_auth.py             87      1     14      1  98.02%   102
+app/connectors/revolut_credentials.py     428     10    108     10  95.90%   594-596, 854, 1002, 1004->1006, 1103, 1105->1087, 1127->1148, 1157, 1270-1273, 1288->1292, 1361-1362, 1395->1407
+app/custody/__init__.py                     4      0      0      0 100.00%
+app/custody/envelope.py                   191      8     18      3  94.74%   248, 313, 346-347, 391, 395->397, 458, 483-484
+app/custody/repository.py                  43      7      4      1  82.98%   34-35, 56-64, 104
+app/custody/schema.py                       4      0      0      0 100.00%
+app/custody/supabase.py                    50      0      8      0 100.00%
+app/database.py                            18      0      4      0 100.00%
+app/editorial_gateway.py                   29      4     12      2  85.37%   23, 49-50, 54
+app/enrollment/__init__.py                  3      0      0      0 100.00%
+app/enrollment/oauth.py                   178      9     30      6  92.79%   109, 142, 149, 154, 262, 268, 342-346
+app/enrollment/repository.py               70      7     22      2  85.87%   61-63, 102-105
+app/enrollment/schema.py                    4      0      0      0 100.00%
+app/identity/__init__.py                    3      0      0      0 100.00%
+app/identity/browser_auth.py               69      1     14      0  98.80%   167
+app/identity/browser_store.py             104      3     24      1  95.31%   89-98
+app/identity/devices.py                   183      5     28      5  95.26%   123, 136, 250, 289, 297
+app/identity/human.py                      85      0     32      0 100.00%
+app/identity/memberships.py                39      2     12      2  92.16%   70, 87
+app/identity/repository.py                 81      8     16      4  87.63%   59, 69, 89, 96-97, 125, 127-128
+app/identity/schema.py                      5      0      0      0 100.00%
+app/main.py                                59      3     18      2  93.51%   56, 96-99
+app/web/__init__.py                         0      0      0      0 100.00%
+app/web/browser.py                        217     14     38      2  93.73%   44, 136, 178-179, 195-196, 279-280, 299-300, 359-360, 368-369
+app/web/identity.py                        32      0      4      0 100.00%
+app/web/logging.py                         16      2      6      2  81.82%   11->17, 13->17, 15-16
+app/web/setup.py                           18      0      2      0 100.00%
+------------------------------------------------------------------------------------
+TOTAL                                    3573    192    760    121  92.41%
+Required test coverage of 90% reached. Total coverage: 92.41%
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_revolut_credentials_postgres.py:109: DEFERRED UNTIL RUNTIME-READY AUTHORIZED VENUE (needs a local PostgreSQL)
+SKIPPED [1] tests/test_revolut_credentials_postgres.py:117: DEFERRED UNTIL RUNTIME-READY AUTHORIZED VENUE (needs a local PostgreSQL)
+SKIPPED [1] tests/test_revolut_credentials_postgres.py:140: DEFERRED UNTIL RUNTIME-READY AUTHORIZED VENUE (needs a local PostgreSQL)
+SKIPPED [1] tests/test_revolut_credentials_postgres.py:156: DEFERRED UNTIL RUNTIME-READY AUTHORIZED VENUE (needs a local PostgreSQL)
+SKIPPED [1] tests/test_revolut_credentials_postgres.py:175: DEFERRED UNTIL RUNTIME-READY AUTHORIZED VENUE (needs a local PostgreSQL)
+SKIPPED [1] tests/test_revolut_credentials_postgres.py:211: DEFERRED UNTIL RUNTIME-READY AUTHORIZED VENUE (needs a local PostgreSQL)
+SKIPPED [1] tests/test_revolut_credentials_postgres.py:244: DEFERRED UNTIL RUNTIME-READY AUTHORIZED VENUE (needs a local PostgreSQL)
+SKIPPED [1] tests/test_revolut_credentials_postgres.py:300: DEFERRED UNTIL RUNTIME-READY AUTHORIZED VENUE (needs a local PostgreSQL)
+SKIPPED [1] tests/test_revolut_credentials_postgres.py:350: DEFERRED UNTIL RUNTIME-READY AUTHORIZED VENUE (needs a local PostgreSQL)
+SKIPPED [1] tests/test_revolut_credentials_postgres.py:374: DEFERRED UNTIL RUNTIME-READY AUTHORIZED VENUE (needs a local PostgreSQL)
+SKIPPED [1] tests/test_revolut_credentials_postgres.py:397: DEFERRED UNTIL RUNTIME-READY AUTHORIZED VENUE (needs a local PostgreSQL)
+================= 265 passed, 11 skipped, 5 warnings in 2.98s ==================
+uv run python scripts/deploy_release_v2.py --self-test
+deploy release v2 instrument self-test passed
+exit status: 0
+
+$ pytest -v  (the ruling's acceptance cases and all six earlier reviewer counterexamples, by name)
+tests/test_custody.py::test_retried_delete_completes_after_an_earlier_successful_revoke PASSED [  3%]
+tests/test_custody.py::test_delete_refuses_a_wrong_binding_or_a_missing_key_and_keeps_the_envelope PASSED [  6%]
+tests/test_custody.py::test_enumeration_is_scoped_bounded_paginated_and_metadata_only[False] PASSED [ 10%]
+tests/test_custody.py::test_enumeration_is_scoped_bounded_paginated_and_metadata_only[True] PASSED [ 13%]
+tests/test_custody.py::test_scope_needs_a_loaded_connection_and_tokens_do_not_travel PASSED [ 16%]
+tests/test_custody.py::test_enumeration_is_a_traversal_not_a_snapshot PASSED [ 20%]
+tests/test_supabase_custody.py::test_revoke_is_idempotent_for_a_correctly_bound_key[revoked] PASSED [ 23%]
+tests/test_supabase_custody.py::test_revoke_is_idempotent_for_a_correctly_bound_key[already_revoked] PASSED [ 26%]
+tests/test_supabase_custody.py::test_revoke_refuses_everything_that_is_not_evidence_the_key_is_gone[not_found-CustodyKeyMissing-missing] PASSED [ 30%]
+tests/test_supabase_custody.py::test_revoke_refuses_everything_that_is_not_evidence_the_key_is_gone[binding_mismatch-CustodyError-unavailable] PASSED [ 33%]
+tests/test_supabase_custody.py::test_revoke_refuses_everything_that_is_not_evidence_the_key_is_gone[something_new-CustodyError-unavailable] PASSED [ 36%]
+tests/test_supabase_custody.py::test_revoke_refuses_everything_that_is_not_evidence_the_key_is_gone[False-CustodyError-unavailable] PASSED [ 40%]
+tests/test_supabase_custody.py::test_revoke_refuses_everything_that_is_not_evidence_the_key_is_gone[None-CustodyError-unavailable] PASSED [ 43%]
+tests/test_revolut_credentials.py::test_repeated_cleanup_failure_must_not_orphan_superseded_credential PASSED [ 46%]
+tests/test_revolut_credentials.py::test_three_callers_rejecting_one_new_token_must_not_count_three_versions PASSED [ 50%]
+tests/test_revolut_credentials.py::test_suspend_must_not_overwrite_a_concurrent_revocation PASSED [ 53%]
+tests/test_revolut_credentials.py::test_older_drainer_must_not_delete_a_candidate_still_being_promoted PASSED [ 56%]
+tests/test_revolut_credentials.py::test_success_must_clear_a_rejection_recorded_while_the_call_was_in_flight PASSED [ 60%]
+tests/test_revolut_credentials.py::test_drain_snapshot_must_not_precede_the_candidate_it_classifies PASSED [ 63%]
+tests/test_revolut_credentials.py::test_writer_upgrades_a_reference_enumeration_saw_first_and_promotes_it PASSED [ 66%]
+tests/test_revolut_credentials.py::test_cleanup_that_wins_first_stops_the_writer_before_promotion PASSED [ 70%]
+tests/test_revolut_credentials.py::test_a_stale_or_unknown_attempt_can_neither_register_nor_promote[unknown] PASSED [ 73%]
+tests/test_revolut_credentials.py::test_a_stale_or_unknown_attempt_can_neither_register_nor_promote[other_claim] PASSED [ 76%]
+tests/test_revolut_credentials.py::test_a_stale_or_unknown_attempt_can_neither_register_nor_promote[older_version] PASSED [ 80%]
+tests/test_revolut_credentials.py::test_a_stale_or_unknown_attempt_can_neither_register_nor_promote[revoked] PASSED [ 83%]
+tests/test_revolut_credentials.py::test_a_stale_or_unknown_attempt_can_neither_register_nor_promote[never_sent] PASSED [ 86%]
+tests/test_revolut_credentials.py::test_refused_registration_makes_the_manager_give_up_before_promoting PASSED [ 90%]
+tests/test_revolut_credentials.py::test_enrollment_client_key_survives_reconciliation_without_any_state PASSED [ 93%]
+tests/test_revolut_credentials.py::test_a_late_write_after_revocation_is_found_by_a_later_pass PASSED [ 96%]
+tests/test_revolut_credentials.py::test_reconciliation_never_crosses_tenants_or_connections PASSED [100%]
+====================== 30 passed, 47 deselected in 0.43s =======================

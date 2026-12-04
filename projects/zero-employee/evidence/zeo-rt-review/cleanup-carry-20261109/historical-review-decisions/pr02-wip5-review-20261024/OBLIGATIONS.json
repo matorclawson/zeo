@@ -1,0 +1,49 @@
+{
+  "sow": "zeo-rt-pr-SOW-02 rev9 / zeo-rt-review-SOW-02",
+  "state": "AMEND_STATIC_PROCESS_FIXTURE_ROOT_RESIDUAL",
+  "tree": "8b79a67737bdd09e044d8cb0e712d88d4f42e364",
+  "head": null,
+  "dispositions": [
+    {
+      "id": "PR02-LINT-BODY-BINDING-1",
+      "state": "CLOSED_STATIC_SOURCE_RESPONSE_ONLY",
+      "tree": "8b79a67737bdd09e044d8cb0e712d88d4f42e364",
+      "evidence": "Open seals bounded body before first external precheck; req.BodyFile snapshot used through lint/SOW/registration/POST and caller locator only restored in output. Real Open pristine/precheck/lookup mutation controls compare checked and posted original bytes plus actual receipt; authored NOT_RUN."
+    },
+    {
+      "id": "PR02-PROCESS-CONTROLS-1",
+      "state": "OPEN_RESIDUAL_SHARED_TEMP_ROOT_CANONICALIZATION",
+      "tree": "8b79a67737bdd09e044d8cb0e712d88d4f42e364",
+      "evidence": "Actual independent child processes, real adapter/shared owner dir, durable fake POST count and explicit crash/lostack boundaries now authored. Direct child kill/reap and parent-owned temporary cleanup are bounded. Root path setup defect remains.",
+      "residual": {
+        "path": "internal/prlint/registration_test.go",
+        "lines": [
+          20,
+          837,
+          933,
+          944,
+          958
+        ],
+        "mechanism": "Existing testFileRegistration canonicalizes its temp dir via EvalSymlinks. New child then overwrites owner.dir with filepath.Join(raw parent root,\"pr-ledger\"). Parent roots are t.TempDir() values passed without EvalSymlinks. If any root component is symlinked (for example a supported macOS temporary path through /var), production openRegistrationDir O_NOFOLLOW rejects it. The normal subprocess exits0 but writes a failed Open result, so parent pristine assertion fails before intended race/crash behavior.",
+        "correction": "Canonicalize each shared parent fixture root once via filepath.EvalSymlinks, before spawning and setting child TMPDIR/root. Use that same validated canonical path in both children/evidence paths. Preserve production nofollow checks; do not weaken them or skip the pristine assertion.",
+        "validation": "Pristine then intended two-process/crash controls must reach actual Open adapter. Add fixture setup assertion/control for a temp root under an alias, or otherwise explicitly cover canonical parent-root preparation; intended lock/dispatch mutants only after real pristine passes. Candidate checks NOT_RUN."
+      }
+    }
+  ],
+  "next": "Sole author canonicalizes shared parent fixture roots; return immutable cumulative source for remaining finding-owner recheck. Actual admitted pristine/process/race/mutants/full gates remain unexecuted.",
+  "record": "/Volumes/ZeoWork/zeo-rt-review/qualification/pr02-wip5-review-20261024/REVIEW.md",
+  "execution": "NONE by reviewer",
+  "issuer_crossed_return": {
+    "mail": "msg-zeo-rt-ledger-pr02rev9-existing-WIP5-two-finding-independent-recheck-20261024",
+    "public_record": "matorclawson/org-zeroemployeeorg@05cf29264:projects/zero-employee/evidence/zeo-rt-ledger/issuer-unblocks-20261019/pr02rev9-v4-three-regression-test-paths-full-issued-20261024.json#current_WIP5_two_finding_source_response_0827",
+    "same_pinned_manifest": true,
+    "original_review_reply": "ans_2db33d0ce7f0ce6d",
+    "disposition": "Coalesced exact existing assessment; no repeated source review/new campaign"
+  },
+  "WIP6_finding_owner_disposition": {
+    "tree": "9d486ceae8e24177b002a53bc745716caec7d0b9",
+    "both_reported_findings": "CLOSED_STATIC_SOURCE_RESPONSE_ONLY",
+    "record": "/Volumes/ZeoWork/zeo-rt-review/qualification/pr02-wip6-review-20261024/REVIEW.md",
+    "boundary": "Historical evidence retained; no behavioral PASS or full approval transfer"
+  }
+}

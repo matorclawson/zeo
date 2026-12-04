@@ -1,0 +1,46 @@
+{
+  "seat": "zeo-rt-review",
+  "sow": "zeo-rt-SOW-715",
+  "candidate_commit": "01e801f28b18968c8b7f2e769ad374ae6fe84844",
+  "review_kind": "Narrow directory-sync source delta in SAME integrated CD pass",
+  "verdict": "AGREE_AT_STATIC_SOURCE_LEVEL; no new blocking source finding",
+  "finding_response": "Source addresses reported LEDGER-BOOT6-P2-1 directory-sync requirement. Original Ledger finding/disposition remains with its owner; not claiming to close an independently unread Ledger record.",
+  "integrity": "All16 manifested files match lengths/digests/SHA256SUMS and exact local owner commit.8 embedded payloads, generated body and driver pins match. Generated bootstrap/body and11 listed members are byte-identical to reviewed v6; original static closures retain their limited scope.",
+  "verified_not_adopted_pins": {
+    "SHA256SUMS": "6b68c9d6dcdd8d254f46581bedb9d69f61b0615c2834a1438953f5d28e7fd45d",
+    "bootstrap.CANDIDATE.py": "a2da57ba6cf373498db84f0a3c28d71363979da9281c6e477b7dadfe404c294b",
+    "bootstrap_driver.py": "4d5f7de1cf962e5a33c2c5c09f6498190b232ced685501ca9060f6c30ade0bee"
+  },
+  "source_assessment": [
+    "sync_directory uses a directory NOFOLLOW fd, fsync and finally close.",
+    "Before any transport launch, create_private_attempt syncs custody-root parent, creates the exclusive original attempt, syncs that directory and custody root. A failure propagates/refuses before the later Popen; created originals are retained and existing originals are not retried.",
+    "exclusive_terminal writes exclusively, flushes/fsyncs/closes the file and then syncs its attempt parent. Only successful return permits success-path event persistence.",
+    "Directory-sync failure uses the existing persistence error path: primary transport error preserved with best-effort evidence, or failure raised when no primary exists. No persistence success is fabricated.",
+    "Complete log digest remains a stable bounded snapshot, not remote completion or proof that an unobserved writer has stopped."
+  ],
+  "fixtures": "Close-before-directory-sync ordering, attempt-directory/custody sync failure with retained original/no launch and receipt-directory sync failure preserving primary transport error inspected; authored only, NOT_RUN.",
+  "validation": {
+    "reviewer": "Static source/literal/git/hash inspection only; no candidate import or execution",
+    "tests_native": "NOT_RUN; no filesystem crash/durability, lock, native transport/cleanup or deployment proof",
+    "host_effects": "NONE; no SSH/private-key read, join/URL/account/config/reload/installation action"
+  },
+  "remaining_actual_conditions": {
+    "first_refusing_bootstrap": [
+      "Same-pass Council exact-current disposition and adopted pin; Root independently verifies exact manifest/driver/key/host bindings before normal admitted invocation. No new general permission gate requested.",
+      "Owner coordination/quiescence of legitimate SSH/sudo writers, protected custody and original-attempt retention. Cooperative lock is not atomic CAS or hostile-root isolation.",
+      "Actual admitted/native filesystem sync semantics and failure retention, installed tool/preflight validation, transport/containment and owner reconciliation evidence remain separate.",
+      "Within existing authority: actual public-root login, actual operator device approval/named online join, retained authenticated master, independent fresh-root and dedicated-tailnet principal/two-refusal proofs; private census and unresolved routes reconciled. No automatic replay."
+    ],
+    "later_activation": [
+      "Real BUILD0/accepted Messenger artifacts and exact second reviewed transaction under existing B5/C1; Messenger helper correction and Runtime RT3/archive/quiet/REMOVED/consumer acceptance remain later requirements, not newly imposed first-bootstrap gates."
+    ]
+  },
+  "prior_source_record_ref": "/Volumes/ZeoWork/zeo-rt-review/qualification/bootstrap1d94-review-20261020/review-verdict.json",
+  "record_ref": "/Volumes/ZeoWork/zeo-rt-review/qualification/bootstrap01e801-review-20261020/review-verdict.json",
+  "evidence_sha256": {
+    "owner-manifest.json": "2909730cde4b01924c9b7203623470e51ceb1221a6013ab4bca60a40c839a554",
+    "integrity-review.json": "60ad037d10dda2a05eac94b2aaddfd6d405393a0098a8852c0a658b1f2a603f1",
+    "bootstrap_driver.py": "4d5f7de1cf962e5a33c2c5c09f6498190b232ced685501ca9060f6c30ade0bee",
+    "check_transport_terminal.py": "31f859cf6125b10f345e2f633759a363a7fa76cc42a1d56d80ab830fa3655ba0"
+  }
+}

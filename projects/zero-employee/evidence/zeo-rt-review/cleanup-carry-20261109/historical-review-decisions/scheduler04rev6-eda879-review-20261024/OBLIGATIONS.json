@@ -1,0 +1,33 @@
+{
+  "sow": "zeo-rt-sched-SOW-04 rev6 / zeo-rt-review-SOW-02",
+  "state": "TWO_FINDINGS_CLOSED_STATIC_AT_AFD0_SOURCE_ONLY",
+  "staged_tree": "eda87972a49661bc0982858896f37d8d1b0d6956",
+  "head": null,
+  "findings": [
+    {
+      "id": "SCHED04-OPS-UNKNOWN-1",
+      "severity": "MEDIUM",
+      "path": "internal/jobplacement/planner.go",
+      "lines": "321-345, forecast host_policy_unknown/commitment_horizon_unknown branches",
+      "problem": "Operations fallback is blocked for only3 selected development refusal reasons. Compatible reachable development host with unknown reserve/policy/limits or commitment horizon can instead enable operations fallback.",
+      "source_case": "Use existing TestOperationsFallbackAndSeatMoveRankingRemainSeparate positive dev+ops fixture. Keep dev.Observation.Complete=true; set dev.Policy.ReservesKnown=false (or dev.Accounting.Horizon.Complete=false), leaving everything else valid. forecast(dev) returns host_policy_unknown (or commitment_horizon_unknown), unknownDevelopment stays false, and valid ops remains selected. No test executed; deterministic source path.",
+      "required": "Represent unresolved eligibility/capacity separately from definitive nonfit/incompatibility. Missing reserve/policy/horizon/current identity cannot establish operations fallback room; retain explicit known unreachable/incompatible/full-capacity policy as actually received by owner. Add Select-level unknown-reserve/limits/policy/horizon cases, plus known fallback positives.",
+      "limits": "Pure forecast only, no observed dispatch or deployed violation.",
+      "state": "CLOSED_STATIC_AT_AFD0"
+    },
+    {
+      "id": "SCHED04-REFLECTION-1",
+      "severity": "MEDIUM",
+      "path": "internal/jobplacement/planner.go",
+      "lines": "490-522",
+      "problem": "Reflected claim CPU/memory/volume sums are not checked against physical use represented by total-minus-observedFree. A contradictory reflection list can hide retained physical demand while still passing all aggregate resource checks. Only reflected heavy/session counts are reconciled.",
+      "source_case": "Existing fixture total disk500GiB/free400GiB. Add retained UNKNOWN claim IDx with disk450GiB (<=total), list x in ReflectedClaimIDs, heavy/session0. Every current structural/individual-total/reflected-ID check passes, no450GiB subtraction occurs, leaving398GiB after2GiB reserve before request, although450GiB cannot have been included in the100GiB measured-used slice. A request100GiB is selected despite total500 minus retained450 minus reserve2 leaving48GiB. Preserve all other typed inputs/limits. Source inference only, not an executed result.",
+      "required": "Conservatively reconcile reflected aggregate CPU/RAM/per-volume usage with the exact observed accounting convention using checked sums, rejecting impossible/double-counted/overlapping reflection rather than granting credit. If observations cannot attest such reflection, retain those resources as unreflected or return accounting_unknown. Add production Select controls for aggregate reflected over-use (including multiple individually-valid claims), per-volume/CPU/RAM, alongside valid one-time reflection positives.",
+      "limits": "Owners authenticate data; authentication does not resolve contradictory physical arithmetic. No invented physical free capacity or live resource claim.",
+      "state": "CLOSED_STATIC_AT_AFD0"
+    }
+  ],
+  "owner": "zeo-rt-sched sole writer; Root policy/accounting receiving",
+  "next": "Exact cumulative correction and meaningful production Select controls, then independent recheck/admitted gates; no candidate execution performed",
+  "successor_review": "/Volumes/ZeoWork/zeo-rt-review/qualification/scheduler04rev6-afd0-review-20261024/REVIEW.md"
+}

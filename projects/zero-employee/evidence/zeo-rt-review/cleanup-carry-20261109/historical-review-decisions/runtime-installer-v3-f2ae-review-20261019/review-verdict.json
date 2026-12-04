@@ -1,0 +1,50 @@
+{
+  "seat": "zeo-rt-review",
+  "sow": "zeo-rt-SOW-715",
+  "review_kind": "Source delta of existing Council integrated CD review; no separate pipeline approval",
+  "candidate_commit": "f2ae8402a3b424fd7f8f23852b46119cbfae74d5",
+  "verdict": "CHANGES_REQUESTED",
+  "candidate_integrity": "13 payloads plus SHA256SUMS matched supplied manifest and exact local owner commit; unpublished source, not deployment evidence",
+  "governing_review": "/Volumes/ZeoWork/zeo-evidence/zeocouncil/reviews/2026-10-19-zeo-rt-715-integrated-cd-069a-fd23-d7ad-CHANGES.md",
+  "validation": {
+    "supplied_checks": "25 PASS; exit 0; 0.187s; private exact-source copy",
+    "additional_cases": "selector construction and second registration failures both reproduce defect with mocked Popen/selector/signals; no real child in those reproductions",
+    "effects": "Supplied checks include two harmless local Python children for output/file bounds. No privileged helper, service, account, bootstrap, SSH or deployment operation executed."
+  },
+  "findings": [
+    {
+      "id": "RTINSTALL-V3-1",
+      "severity": "HIGH",
+      "file": "runtime_install.py",
+      "lines": [
+        80,
+        83,
+        84,
+        85,
+        86
+      ],
+      "problem": "Host.run creates a child before its cleanup-protected try. Selector construction/entry or stream registration failure bypasses killpg, wait and stream closure.",
+      "evidence": "review-selector-cases.json: both mocked cases start child and record kill_attempted=false, wait_attempted=false, stdout_closed=false, stderr_closed=false.",
+      "impact": "A privileged host tool can continue effects after the installer enters rollback, racing attempted cleanup. Native outer containment remains unqualified and does not establish local cleanup on this error path.",
+      "required_change": "Cover every post-Popen setup step in the owned-child cleanup lifecycle, including selector construction/entry and partial registration. Attempt bounded termination/wait and close partial resources on failure. Preserve UNKNOWN when reconciliation cannot be established. Add constructor and partial-registration negative tests."
+    }
+  ],
+  "source_progress": "Root-policy-bound data-only stdin helper, fixed protected unit/probe and entry, one original initial-attempt guard, implemented-only argument-free sudoers candidate, removal of tool RLIMIT_FSIZE with --no-log-init, actual Messenger deny paths, attempt identity and generator source pin are present as source. Null policy template refuses use.",
+  "prior_findings": "RTINSTALL-1, RTINSTALL-2 and RTINSTALL-4 source/synthetic closures retained. RTINSTALL-3 native containment gate remains OPEN.",
+  "remaining_activation_gates": [
+    "Native helper/sudo/process/transport/account-tool qualification",
+    "Adopted root-owned BUILD0 policy and bootstrap/dispatcher integration",
+    "Mac custody/trigger and admin-key decisions/proofs",
+    "Verified off-host archive/export",
+    "Positive removed-cgroup quiet evidence and REMOVED implementation"
+  ],
+  "limits": "No deployment approval, native qualification, root policy adoption, key-custody resolution, archive acceptance or consumer installation acceptance. Mac visudo supplied receipt is not independently verified native Linux proof.",
+  "record_ref": "/Volumes/ZeoWork/zeo-rt-review/qualification/runtime-installer-v3-f2ae-review-20261019/review-verdict.json",
+  "evidence_sha256": {
+    "owner-manifest.json": "7341331effbe4ad1f376094864e20a7f26f87848d9361f72afa0f0df4b312557",
+    "runtime_install.py": "83d1f3d744039286bb525fd05f9e0c094f1a9dec553803feba799c70b2f71e2e",
+    "independent-checks.log": "583c778281825caedb88a5f5b36024360c6a27566297fffc9e0e3fb3ffd8886b",
+    "review-selector-cases.py": "fcaba74241aaf62039aa35658c260738935e7c2e97a08db456d81690bdb51874",
+    "review-selector-cases.json": "1f0781c894937cd07ebd391f57cbee34c8b8e31621d68dfe840cb62a0e8cd94e"
+  }
+}

@@ -1,1 +1,0 @@
-Moved to the organisation's own issue tracker at the operator's direction. Backlog issues for Pomar are filed there, not in this public repository. This issue is closed here, and its text is kept in full in the tracker.

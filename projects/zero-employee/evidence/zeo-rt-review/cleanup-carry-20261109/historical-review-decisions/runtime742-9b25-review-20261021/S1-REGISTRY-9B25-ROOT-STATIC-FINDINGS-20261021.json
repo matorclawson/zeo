@@ -1,0 +1,31 @@
+{
+  "sow": "zeo-rt-SOW-742 rev4",
+  "updated_utc": "2026-10-21T03:15:22.956158+00:00",
+  "delivery": "ans_52bcc3662f5f61a9",
+  "head": "9b25b280da34670304b0fb094367989d8cdb1037",
+  "tree": "8618f51ffa877c10bd76b7be12d76a208d171be2",
+  "base": "aa855a5000ba6acc6a4a14d227a0db66a0c60569",
+  "scope_verified": "Only two allocated added registry Go/test paths; commit standalone sow lines verified; bundle15749B d569da9f and patch53852B eddbaf5b full hashes verified",
+  "state": "AMEND_STATIC_TWO_BLOCKING_FINDINGS_NOT_INTEGRATED_NOT_COMPILED",
+  "review": "Root read full785-line implementation and targeted authored read/refusal tests. No candidate imports/compile/tests/validators or native action. Did not claim full669-line test audit or behavioral reproduction.",
+  "findings": [
+    {
+      "id": "REGISTRY742-1",
+      "severity": "HIGH",
+      "where": "readRecord -> scan -> resolved",
+      "fact": "JSON decoder accepts duplicate and unknown fields; persisted claim/collector/result rows receive only sparse key/token checks. resolved treats any status other than UNKNOWN with quiescent+evidence_complete as terminal, without validated status enum, required collector, matching spec/pins/admission or normal terminal requirements. A same-schema malformed result with correct occurrence_key, status INVALID or empty and both booleans true can clear the barrier and admit a later due key.",
+      "required": "Strict duplicate/unknown-field record decoding and complete persisted semantic/cross-record validation BEFORE resolved/view. Validate claim/key/job/schedule/due/spec/token/identity, collector schema/key/identity/admission, and result known status+bindings+timestamps/pins/refs/quiet semantics. Preserve separately explicit reconcile-created UNKNOWN with legitimately absent collector/pins; never treat it terminal.",
+      "controls": "Start valid durable claim, reopen with unknown status/duplicate status/mismatched spec/missing collector/corrupt identity/result field substitutions; Claim and JobBarrier must refuse ErrCorrupt with immutable original and no new claim. Passing legitimate terminal and reconcileUNKNOWN baselines required; remove persisted validation guard mutant must fail actual named assertion."
+    },
+    {
+      "id": "REGISTRY742-2",
+      "severity": "HIGH",
+      "where": "readRecord os.OpenFile before fstat",
+      "fact": "O_RDONLY|O_NOFOLLOW can block opening a FIFO until a writer arrives, before regular-file rejection. Existing nonregular regression uses directory, not FIFO. No-follow does not prevent this.",
+      "required": "Use nonblocking nofollow open plus descriptor regular-file validation before any read, or equivalent race-safe nonblocking strategy. Preserve size/owner/mode/path/schema checks and bounded failclosed behavior.",
+      "controls": "Private FIFO named as syntactically valid claim/result with no writer must return ErrCorrupt promptly; no child or writer needed. Add candidate regular-file and symlink baselines and remove nonblocking/regular guard meaningful control, authored until admitted execution."
+    }
+  ],
+  "integration_obligation": "Probe Self/Probe remains context-free and can hold job lock indefinitely if native adapter blocks;5s competing-lock wait is not holder deadline. Root finite adapter must provide bounded actual identity acquisition/overall600s, no inherited execution grant.",
+  "next": "Controlling exclusive two-file corrective successor; independent exact-source review zeo-rt-review in same742 item, Council via carrier; no Root overlap or integration until findings resolved and actual gates."
+}

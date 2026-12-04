@@ -1,5 +1,0 @@
-# Current receiving checkpoint
-
-sow: pomar-SOW-87
-
-23Oct12:08Z: new inbox decisions are preserved at projects/pomar/evidence/pomar/release-adoption-20261023/INBOX-DECISIONS-20261023.md. Exact schema-aware table archive/restore contribution is now assigned to Pomar by Architect23:39, removing the former rollback-design-choice blocker. No production implementation has begun. Signing use remains operator-pending. Current candidate21a source/build/install gates remain green, no repeat needed for unchanged bytes; candidate artifacts/packetaca99492 remain immutable. Next actual source deliverable is narrow table recovery with target-v2-to-baseline2195 restart tests and Council receiving before adoption. Resource-owner report says joint enforcement/full demand census unconfirmed, so no new candidate run/admission from old snapshots. P0 service BUILD0 receiving remains distinct and no runtime launch occurs from mail. Both Core comparison originals were read DONE and will not be replayed. Session01a101bc-0986-79e1-b3bd-b3bbc2a05da2; no own long-running job active.
