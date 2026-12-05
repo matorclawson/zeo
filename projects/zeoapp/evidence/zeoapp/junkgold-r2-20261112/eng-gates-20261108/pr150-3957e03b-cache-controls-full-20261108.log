@@ -1,0 +1,19 @@
+head: 3957e03b97d3a25aadb61948e38be94b2559f1d0
+host: ENG-UK-0006; user: rodbot; uid: 503
+authority: approved guard alignment and ENG seat-gates route; synthetic only; no identity crossing
+Cloning into '/Users/rodbot/zeo/seat-gates/zeoapp/pr150-3957e03b-cache-controls'...
+BASELINE807: closed cache must prove no holders
+Traceback (most recent call last):
+  File "<string>", line 4, in <module>
+    p=Path(n)/'reading.sqlite';c=sqlite3.connect(p);c.execute('create table fixture(value)');c.commit();c.close();print('BASELINE807: closed cache must prove no holders',flush=True);assert m.open_handles(p) is False
+                                                                                                                                                                                             ~~~~~~~~~~~~~~^^^
+  File "/Users/rodbot/zeo/seat-gates/zeoapp/pr150-3957e03b-cache-controls/build/baseline807-reading-cache-maintenance.py", line 81, in open_handles
+    raise ValueError('Open-handle inspection ambiguous; keep')
+ValueError: Open-handle inspection ambiguous; keep
+command: DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer SDKROOT=(xcrun macosx 27.0) ZEO_SWIFT_JOBS=2 NO_LAUNCH=1 make reading-cache-test
+PASS: Xcode 27.1 (27A9269), macOS SDK 27.0
+PASS cache holder scan: unrelated different-device evidence retained; holder/unknown/same-device/stat/race/symlink/ownership failures keep all bytes
+PASS actual closed-cache lsof absence with unchanged cache identities; diagnostics retained
+PASS reading cache maintenance: large WAL reclaimed, recorded before change, busy/live readers retained, private/unknown/incomplete/symlink paths refused
+
+exit: 0

@@ -1,0 +1,21 @@
+{
+  "sow": "zeoapp-SOW-34 rev15 / zeoconnect-ops-SOW-11 / Runtime715",
+  "at": "2026-11-10T19:58:24.073291+00:00",
+  "stage": "APP_SCOPED_DESIGN_REVIEW_AMEND",
+  "subject": {
+    "path": "/Volumes/ZeoWorkCS/zeoconnect-ops/for-council/release-route-linux-plan-v1-20261110/ACTUATOR-V8-SPEC-v2-CONSOLIDATED-20261110.md",
+    "bytes": 28016,
+    "sha256": "b50a20773410ea3fc04a7e0ae419d46d5dc215340768b17c374ae26dedd8a72b"
+  },
+  "scope": "Full consolidated spec read; App account namespace/rollback receiving only. Not independent native/host/tool qualification.",
+  "finding": {
+    "id": "APP-ACTUATOR-PYTHON-ROLLBACK-NAMESPACE-01",
+    "severity": "MEDIUM",
+    "where": "section5 final failure-matrix row",
+    "problem": "Unqualified previous release cannot read current account data -> REFUSE rollback conflicts with the already-agreed normal Python fallback: Python7043 deliberately does not open TS SQLite account tables. A literal adapter implementation would reject every healthy Python fallback once TS data exists.",
+    "evidence": "INTERIM-SWITCH-CONTRACT-APP-R4-20261110.md account paragraphs: Python live todos_service.application composes identity-only Sessions/PrivateStore and read-only PublishedWebFeeds; TS personal/thread/run SQLite namespaces retained unchanged on normal Python rollback, no conversion or older SQLite restore.",
+    "requested_change": "Define compatibility against namespaces a release actually consumes/mutates. Normal7043 fallback preserves current TS SQLite account namespaces unopened and untouched, with TS auth invalidated by reviewed program before Python starts; feature unavailability is explicit. Refuse unsupported schemas for any consumed namespace (including incompatible TS-to-TS), or any unsafe mutation/loss, not mere non-use of TS DB by7043. Preserve fresh login both directions.",
+    "controls": "Rig healthy7043 rollback leaves candidate-window personal/thread/run state exact with no SQLite backup restore; incompatible TS consumer schema refuses/fences. No new account or session migration."
+  },
+  "other_receiving": "Explicit route UNKNOWN windows, legacy unlocked-writer withdrawal, shared global lock order and source-only section11 missing14 retained; actual routes/pins/cache/state program still unproven. No live action."
+}

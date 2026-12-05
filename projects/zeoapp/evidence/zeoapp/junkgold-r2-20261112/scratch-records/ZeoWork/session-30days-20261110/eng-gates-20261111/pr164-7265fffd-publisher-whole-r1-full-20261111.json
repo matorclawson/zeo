@@ -1,0 +1,289 @@
+{
+  "pr": 164,
+  "head": "7265fffd03a1d83d048dabd2f7563f68811f2186",
+  "branch": "zeoapp/operator-feed-https-publisher-20261111",
+  "host": "ENG-UK-0006",
+  "user": "rodbot",
+  "uid": 503,
+  "supervisor_pid": 42682,
+  "checkout": "/Users/rodbot/zeo/seat-gates/zeoapp/pr158-e3911a27-typescript-r2",
+  "log": "/Users/rodbot/zeo/seat-gates/zeoapp/pr164-7265fffd-publisher-whole-r1-full-20261111.log",
+  "authority": "Architect msg-architect-architect-zeoapp-ts-top-priority-20261111; ans_46e28b9968dce547; CONTRIBUTING.md same-identity ENG seat-gates route",
+  "started": "2026-11-11T05:25:52.581114+00:00",
+  "commands": [
+    {
+      "command": "exact offline TS dependency setup",
+      "argv": [
+        "npm",
+        "ci",
+        "--ignore-scripts",
+        "--no-audit",
+        "--no-fund",
+        "--offline"
+      ],
+      "exit": 0,
+      "runner_stop": null,
+      "seconds": 10.965
+    },
+    {
+      "command": "generate existing pinned core validators",
+      "argv": [
+        "node",
+        "scripts/generate-core-validator.mjs"
+      ],
+      "exit": 0,
+      "runner_stop": null,
+      "seconds": 5.229
+    },
+    {
+      "command": "TypeScript typecheck",
+      "argv": [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "exit": 0,
+      "runner_stop": null,
+      "seconds": 5.259
+    },
+    {
+      "command": "focused TypeScript session service",
+      "argv": [
+        "node",
+        "--test",
+        "tests/typescript-service.test.ts"
+      ],
+      "exit": 0,
+      "runner_stop": null,
+      "seconds": 5.299
+    },
+    {
+      "command": "make verify",
+      "argv": [
+        "make",
+        "verify"
+      ],
+      "exit": 0,
+      "runner_stop": null,
+      "seconds": 1103.041
+    }
+  ],
+  "negative_controls": {
+    "POST source-time binding rejects pre-fix success": {
+      "exit": 1,
+      "intended_failure_observed": true,
+      "stdout_sha256": "94286d6c9c5a887c499e8f1b94137ce0260a44b468db83c4a6ac0db3502461af"
+    }
+  },
+  "max_observed_bytes": 19371577344,
+  "phase": "complete",
+  "synthetic_only": true,
+  "whole_gate": "PASS",
+  "overlap_checks": [
+    {
+      "stage": "exact offline TS dependency setup",
+      "observed": [
+        {
+          "pid": 71067,
+          "executable": "make",
+          "controller": false
+        },
+        {
+          "pid": 85516,
+          "executable": "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python",
+          "controller": true
+        },
+        {
+          "pid": 85591,
+          "executable": "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python",
+          "controller": true
+        },
+        {
+          "pid": 85734,
+          "executable": "/Library/Developer/CommandLineTools/usr/bin/make",
+          "controller": false
+        }
+      ],
+      "loadavg": [
+        11.0556640625,
+        11.53125,
+        10.1767578125
+      ],
+      "scope": "Current UID503 untruncated comm-last wide process+controller metadata; load observed, no invented threshold"
+    },
+    {
+      "stage": "generate existing pinned core validators",
+      "observed": [
+        {
+          "pid": 46537,
+          "executable": "go",
+          "controller": false
+        },
+        {
+          "pid": 46686,
+          "executable": "go",
+          "controller": false
+        },
+        {
+          "pid": 71067,
+          "executable": "make",
+          "controller": false
+        },
+        {
+          "pid": 85516,
+          "executable": "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python",
+          "controller": true
+        },
+        {
+          "pid": 85591,
+          "executable": "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python",
+          "controller": true
+        },
+        {
+          "pid": 85734,
+          "executable": "/Library/Developer/CommandLineTools/usr/bin/make",
+          "controller": false
+        }
+      ],
+      "loadavg": [
+        9.931640625,
+        11.224609375,
+        10.0966796875
+      ],
+      "scope": "Current UID503 untruncated comm-last wide process+controller metadata; load observed, no invented threshold"
+    },
+    {
+      "stage": "TypeScript typecheck",
+      "observed": [
+        {
+          "pid": 48789,
+          "executable": "go",
+          "controller": false
+        },
+        {
+          "pid": 71067,
+          "executable": "make",
+          "controller": false
+        },
+        {
+          "pid": 85516,
+          "executable": "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python",
+          "controller": true
+        },
+        {
+          "pid": 85591,
+          "executable": "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python",
+          "controller": true
+        },
+        {
+          "pid": 85734,
+          "executable": "/Library/Developer/CommandLineTools/usr/bin/make",
+          "controller": false
+        }
+      ],
+      "loadavg": [
+        9.099609375,
+        11.0029296875,
+        10.03076171875
+      ],
+      "scope": "Current UID503 untruncated comm-last wide process+controller metadata; load observed, no invented threshold"
+    },
+    {
+      "stage": "focused TypeScript session service",
+      "observed": [
+        {
+          "pid": 49039,
+          "executable": "go",
+          "controller": false
+        },
+        {
+          "pid": 71067,
+          "executable": "make",
+          "controller": false
+        },
+        {
+          "pid": 85516,
+          "executable": "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python",
+          "controller": true
+        },
+        {
+          "pid": 85591,
+          "executable": "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python",
+          "controller": true
+        },
+        {
+          "pid": 85734,
+          "executable": "/Library/Developer/CommandLineTools/usr/bin/make",
+          "controller": false
+        }
+      ],
+      "loadavg": [
+        8.7763671875,
+        10.87060546875,
+        9.99462890625
+      ],
+      "scope": "Current UID503 untruncated comm-last wide process+controller metadata; load observed, no invented threshold"
+    },
+    {
+      "stage": "make verify",
+      "observed": [
+        {
+          "pid": 50673,
+          "executable": "go",
+          "controller": false
+        },
+        {
+          "pid": 71067,
+          "executable": "make",
+          "controller": false
+        },
+        {
+          "pid": 85516,
+          "executable": "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python",
+          "controller": true
+        },
+        {
+          "pid": 85591,
+          "executable": "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python",
+          "controller": true
+        },
+        {
+          "pid": 85734,
+          "executable": "/Library/Developer/CommandLineTools/usr/bin/make",
+          "controller": false
+        }
+      ],
+      "loadavg": [
+        8.0009765625,
+        10.59814453125,
+        9.91259765625
+      ],
+      "scope": "Current UID503 untruncated comm-last wide process+controller metadata; load observed, no invented threshold"
+    }
+  ],
+  "parallel_authority": "msg-architect-architect-zeoapp-ts161-parallel-20261111",
+  "active_child_pid": 52640,
+  "max_owned_rss_bytes": 2689449984,
+  "build_stamp": {
+    "schema": "zeoapp.web-build-stamp/v2",
+    "platform": {
+      "os": "darwin",
+      "cpu": "arm64",
+      "libc": "none"
+    },
+    "source_commit": "7265fffd03a1d83d048dabd2f7563f68811f2186",
+    "node_version": "24.22.1",
+    "api_origin": "http://127.0.0.1:4380",
+    "lockfile_sha256": "930f77aa8653d42d2f5601bf595a6888a8ec1bf0a74a6bf431670297b168077b",
+    "next_version": "16.4.6",
+    "fastify_version": "5.12.8"
+  },
+  "preflight_pass": true,
+  "qualified": true,
+  "head_after": "7265fffd03a1d83d048dabd2f7563f68811f2186",
+  "status_after": "",
+  "ended": "2026-11-11T05:45:20.551058+00:00",
+  "log_sha256": "bf3c5f74c1ff8d33befd1c4dbd00fcc706e411708648df88db1f42e8191be542",
+  "log_bytes": 144487,
+  "seat_allocated_bytes": 18909261824
+}

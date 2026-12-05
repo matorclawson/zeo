@@ -1,0 +1,45 @@
+
+COMMAND ['npm', 'ci', '--ignore-scripts', '--no-audit', '--no-fund', '--offline']
+
+added 118 packages in 3s
+
+COMMAND ['node', 'scripts/generate-core-validator.mjs']
+
+COMMAND ['npm', 'run', 'typecheck']
+
+> zeo-operator-todos@0.1.0 typecheck
+> tsc --noEmit
+
+
+COMMAND ['node', '--test', 'tests/operator-feed-wire.test.ts', 'tests/operator-publisher-http.test.ts', 'tests/typescript-service.test.ts']
+✔ pair parser preserves original source bytes and validates both mandatory profiles (4.217417ms)
+✔ wire parser refuses duplicate JSON, bad UTF8, extra fields, malformed CAS and noncanonical base64 (1.442792ms)
+✔ confirmed commit needs internally consistent full receipt; UNKNOWN never masquerades as confirmation (1.737334ms)
+✔ CAS refusal must carry same-operation current digests; other failures cannot leak them (0.266708ms)
+✔ read response cannot turn pending authority or partial pair into a confirmed receipt (0.666958ms)
+✔ receipt must match the exact intended bytes and source times cannot be future (1.007333ms)
+✔ HTTP commits only the validated original pair, without forwarding bearer/cookie headers (70.011041ms)
+✔ publisher auth runs before parsing; cookie, query and wrong/expired/mixed/overlong roles never dispatch (22.746959ms)
+✔ invalid second publication, duplicate JSON, extra profiles and wire caps cause zero mediation (3.587208ms)
+✔ same-lock CAS digests, expected maintenance423 and pending root UNKNOWN retain their closed responses (3.147542ms)
+✔ malformed or mismatched mediator success cannot become a confirmed publication (4.766ms)
+✔ unconfigured transport refuses before dispatch; dispatched failures and stalled calls remain UNKNOWN without retry (4006.790708ms)
+✔ actual HTTP duplicate publisher headers refuse before the mediator (8.442542ms)
+✔ configuration keeps the five-key credential and rejects mixed scope, excessive lifetime and duplicate publishers (0.985709ms)
+✔ owner golden is pinned and identity grants forbid refresh, classes and wrong lifetimes (1.882584ms)
+✔ callback requires matching cookie, spends the code once and stores the return URL (6.493041ms)
+✔ slow human gets a clean restart and no late exchange (0.3925ms)
+✔ uncertain exchange cannot be replayed, and disallowed principal cannot acquire a session (0.476292ms)
+✔ task projection isolates invalid and duplicate rows while preserving exact command bytes (4.749959ms)
+✔ strict JSON refuses duplicate keys, malformed data and nonfinite numbers (0.221ms)
+✔ HTTP entry enforces identity, exact paths, CSRF and pure public shell (60.959875ms)
+✔ SQLite app session survives token expiry and slides for thirty days after reopen (3.840709ms)
+✔ persistent identity cookie, logout and revocation follow the local thirty-day lifetime (6.783334ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4379.634

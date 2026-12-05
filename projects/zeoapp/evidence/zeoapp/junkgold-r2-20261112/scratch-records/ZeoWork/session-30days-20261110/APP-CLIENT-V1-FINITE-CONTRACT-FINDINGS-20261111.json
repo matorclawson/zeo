@@ -1,0 +1,29 @@
+{
+  "sow": "zeoapp-SOW-34 rev15 / Ops11",
+  "at": "2026-11-11T07:24:28.898213+00:00",
+  "scope": "Finite static App contract cross-check only; no client import/execution, no independent whole-client approval",
+  "decision": "CHANGES",
+  "source_sha256": "db087446cde7dcdc0019877ad4e3821014ffc4e834d4c0691210ba51ecbbeef6",
+  "findings": [
+    {
+      "id": "APP-CLIENT-423-INTENT-PRESERVATION-01",
+      "severity": "MEDIUM",
+      "source": "feed_https_client_v1.py:post_once first refusal branch before Busy",
+      "observed": "first=True invokes try_clear before handling busy-retry-later",
+      "requirement": "Current contract maintenance clause requires clients preserve intent on423",
+      "repair": "Handle Busy before first-send clearing; retain exact ID/body/CAS/originals for423; no automatic retry",
+      "check": "Rig first-send and resume POST423 retain all three intent files and binding, exit4, one send; source mutation clearing intent must fail"
+    },
+    {
+      "id": "APP-CLIENT-TIMED-NOT-COMMITTED-01",
+      "severity": "MEDIUM",
+      "source": "feed_https_client_v1.py:committed_view + mode_confirm",
+      "observed": "Old expected digests and elapsed30seconds emit CONFIRMED-NOT-COMMITTED and clear uncertain intent",
+      "requirement": "GET is a current clean snapshot, not a historical operation ledger or proof an earlier POST can no longer enter; time is not terminal evidence",
+      "repair": "Return STILL-UNKNOWN and keep exact intent on old digests unless reviewed original-operation terminal proof supports resolution; never invent new operation to hide uncertainty",
+      "check": "Rig unknown POST then old clean GET after31seconds remainsUNKNOWN3 and preserves originals; include delayed original and intervening publication/restoration histories"
+    }
+  ],
+  "native_or_network_execution": false,
+  "not_full_review": "Read README in full and relevant client state/POST/confirm/resume source; not every client/rig/mutant line read."
+}

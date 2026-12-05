@@ -1,0 +1,19 @@
+{
+  "sow": "zeoapp-SOW-34 rev15",
+  "at": "2026-11-09T17:23:43.295029+00:00",
+  "pr": "https://github.com/rodriveracom/zeoconnect/pull/336",
+  "head": "756b2a2d3e44f8444517956b730a9bbe8cadf553",
+  "base": "12724065dc8923569a10b0abe4a9a0dadb7be6f3",
+  "scope": "Static provider-consumer contract delta receiving only; no candidate execution",
+  "observed": "One production file readback.py plus behavioral tests. Nonempty query/fragment guards and requested negative cases added. Existing same-origin and singular-header guards preserved.",
+  "finding": {
+    "id": "APP-CONSUMER-RAW-REDIRECT-EXACTNESS-01",
+    "severity": "MEDIUM",
+    "evidence": "urlsplit(urljoin(self._url,locations[0])) precedes comparisons, so scheme-relative //app.zeo.ac/auth/start and dot-segment /auth/./start normalize into accepted values. Empty ?/# delimiters also disappear under parsed query/fragment truthiness. Owner contract requires one of two complete raw values and rejects scheme-relative targets.",
+    "required_change": "Compare raw Location against exact relative /auth/start or exact configured HTTPS origin plus /auth/start, before normalization; preserve singular release/Location headers, no-follow and statuses. Add scheme-relative and dot-segment negatives in existing consumer gate."
+  },
+  "owner": "zeoconnect",
+  "App_source_changed": false,
+  "App_release_changed": false,
+  "host_executed": false
+}
