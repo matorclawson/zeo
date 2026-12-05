@@ -1,0 +1,123 @@
+{
+  "schema": "zeoapp.rollback-namespace-source-matrix/v1",
+  "sow": "zeoapp-SOW-34 rev15 / Runtime715 / zeoconnect-ops-SOW-11",
+  "at": "2026-11-10T20:05:00.575980+00:00",
+  "stage": "SOURCE_MATRIX_ONLY_NOT_ACTUAL_PAIR_QUALIFIED",
+  "fixed_python_fallback": "7043d1bd4e402665fee6115c3cf006c39c4b4594",
+  "typescript_source_candidate": "caed8b41f217b3a94036b23c8faa00270b2d4d8b",
+  "qualified_linux_release": "NOT_HELD",
+  "source_pins": [
+    {
+      "head": "7043d1bd4e402665fee6115c3cf006c39c4b4594",
+      "path": "app/ConversationWeb/todos_service.py",
+      "bytes": 8023,
+      "sha256": "48cbe344c604a81b74c4e3c06af781aedd5f20b1ed0e38a9e7c23e6375b803f4"
+    },
+    {
+      "head": "7043d1bd4e402665fee6115c3cf006c39c4b4594",
+      "path": "app/ConversationWeb/sessions.py",
+      "bytes": 18287,
+      "sha256": "ce7d8ba3ca0705ac93a7d8f16110e249ff365d942057c182b39ab81eaa3b4b73"
+    },
+    {
+      "head": "7043d1bd4e402665fee6115c3cf006c39c4b4594",
+      "path": "app/ConversationWeb/contract.py",
+      "bytes": 9999,
+      "sha256": "579e117dc35e3b809d14af95fbf26d9edd87afeb9db4f5cf04d65f83ad7afdce"
+    },
+    {
+      "head": "caed8b41f217b3a94036b23c8faa00270b2d4d8b",
+      "path": "app/TodosWeb/server/main.ts",
+      "bytes": 1980,
+      "sha256": "463fd788f14fb4fb8809fbaee80a64ca48f1bcc2f10b58a3c4f39ed9410aa7a2"
+    },
+    {
+      "head": "caed8b41f217b3a94036b23c8faa00270b2d4d8b",
+      "path": "app/TodosWeb/server/sessions.ts",
+      "bytes": 5622,
+      "sha256": "aa60179a70d783939b0644877de1f569665a48b8adce4b2686e5955955d0c4d7"
+    },
+    {
+      "head": "caed8b41f217b3a94036b23c8faa00270b2d4d8b",
+      "path": "app/TodosWeb/server/workflow/store.ts",
+      "bytes": 13998,
+      "sha256": "0367c028f9a680bd1cf90cebb72ba2f5e8a47c7dd99ec09b1d9d9d5e8afcaa8f"
+    }
+  ],
+  "namespaces": [
+    {
+      "name": "Python auth JSON",
+      "objects": "SHA256(login:<state>), SHA256(login-index), SHA256(session:<sid>), SHA256(session-index), existing SHA256(custody-global-lock).lock",
+      "python": "Consumes/mutates auth rows/indexes under global custody lock; live read-only TodosApplication has no TS account writer",
+      "typescript": "Does not consume Python hashed auth files",
+      "transition": "Retire all recognized auth rows AND indexes under reviewed custody program after actual namespace backup/quiescence. Preserve custody lock/unknown files. Never revive preserved auth on rollback."
+    },
+    {
+      "name": "TS SQLite authentication",
+      "objects": "web-sessions.sqlite3 main/WAL/SHM:login_attempts,web_sessions",
+      "python": "Does not open SQLite",
+      "typescript": "Consumes/mutates authentication with exact source/schema/custody",
+      "transition": "Revoke/expire auth under reviewed schema-specific program before switching or rollback startup; ABSENT recorded, no phantom DB created for backup. No session migration."
+    },
+    {
+      "name": "TS SQLite account state",
+      "objects": [
+        "personal_documents",
+        "personal_operations",
+        "thread_operations",
+        "thread_receipts",
+        "task_runs"
+      ],
+      "python": "Does not open or mutate SQLite account tables; feature unavailable in Python fallback",
+      "typescript": "Consumes/mutates own supported schema in persistent private-store DB",
+      "transition": "Preserve all current rows/durable state incl candidate-window changes. Normal Python fallback leaves namespace unopened/untouched, no conversion or older snapshot restore. TS-to-TS schema incompatibility refuses/fences."
+    },
+    {
+      "name": "Producer published snapshots",
+      "objects": "Fixed published feed leaves by admitted profile",
+      "python": "Read-only producer projections",
+      "typescript": "Read-only feed consumer; separate qualified publisher writes by profile/CAS contract",
+      "transition": "Retain provenance/freshness and current leaf bytes; no whole-directory replacement or blind chmod. Existing0750 vsTS0700 needs explicit reviewed owning transition."
+    },
+    {
+      "name": "Browser drafts/recovery",
+      "objects": "Existing device-local state",
+      "python": "Existing client storage/profile, no cross-device sync inferred",
+      "typescript": "Existing recovery/import boundaries, no automatic data migration inferred",
+      "transition": "Untouched by host actuator; preserve original device recovery and report availability honestly."
+    },
+    {
+      "name": "Unknown/historical private files",
+      "objects": "Unclassified actual inventory entries",
+      "python": "No inference of purpose or safe deletion from hashed filename",
+      "typescript": "No inference of schema/compatibility from filename or aggregate hash",
+      "transition": "Preserve untouched; if any consumed/mutated namespace is unknown, refuse/fence before unsafe action and obtain owning review."
+    }
+  ],
+  "pairs": [
+    {
+      "from": "Qualified TS candidate NOT_HELD",
+      "to": "7043d1bd4e402665fee6115c3cf006c39c4b4594",
+      "source_disposition": "ALLOW_SOURCE_DESIGN_ONLY_IF_PYTHON_CONSUMED_NAMESPACES_COMPATIBLE_AND_CURRENT_TS_ACCOUNT_DATA_PRESERVED",
+      "proof_required": [
+        "Exact deployed pair/config/runtime/UID/source bindings",
+        "Actual namespace inventory/custody/schema and consistent backup",
+        "Disposable rehearsal: current account rows/outbox/runs remain exact, TS auth invalid before Python starts, old cookies refuse on both devices",
+        "Actual previous-schema health and reviewed state-preserving rollback line"
+      ]
+    },
+    {
+      "from": "TS current schema NOT_HELD",
+      "to": "Older TS schema NOT_HELD",
+      "source_disposition": "REFUSE_UNLESS_APP_QUALIFIED_CONSUMED_SCHEMA_COMPATIBILITY_EXISTS",
+      "proof_required": [
+        "Exact pair and supported schema/statement set",
+        "No mutation/loss of preserved data",
+        "Independent rehearsal/readers; exceptional restore separate approved procedure"
+      ]
+    }
+  ],
+  "no_host_or_candidate_execution": true,
+  "no_account_or_session_migration_added": true,
+  "acceptance": "Ops section11item15 remains OPEN for exact final release-pair qualification. This source matrix supplies evidence/expected semantics only, not a caller-selectable authority or native approval."
+}
