@@ -1,0 +1,40 @@
+{
+  "sow": "App34rev15 / Ops11 / Pomar87",
+  "at": "2026-11-11T20:11:51.987077+00:00",
+  "request": "msg-zeoconnect-ops-ops-tsc-mode-choice-20261111",
+  "decision": "NO_TYPESCRIPT_OR_AT_TYPESCRIPT_IN_PRODUCTION_RUNTIME_CLOSURE_SOURCE_BOUND",
+  "supersedes": "Conservative retain-all-builddeps runtime selection for typescript and @typescript/* only; earlier executable source fact remains true for BUILD tree",
+  "qualified_source": "e24013c61b1eb2fc3a5f6a8a62d13e29d1faf8bc/Next16.4.6/Node24.22.1/universal lock930f77aa",
+  "exclude": [
+    "node_modules/typescript/**",
+    "node_modules/@typescript/**"
+  ],
+  "build": "Keep exact locked TypeScript7.0.2/native0755 compiler in build image/npmci --include=dev; exclude only separate final PACKAGE_TREE after successful build. No lock rewrite or build-tree pruning.",
+  "source_trace": [
+    "Next dist/cli/next-start.js calls startServer with isDev:false; dist/server/lib/router-server.js loads PHASE_PRODUCTION_SERVER config.",
+    "Next dist/server/config.js next.config.ts branch invokes build/next-config-ts/transpile-config.js. It uses native Node TS branch if enabled or SWC transform/loadBindings+require hook, not TypeScript compiler.",
+    "Next dist/lib/typescript/loadTsConfig.js parses tsconfig with bundled comment-json and resolves paths/baseUrl, no typescript library/compiler.",
+    "Held e240 next.config.ts imports only NextConfig as erased type and ./src/shared/api-origin.ts. No App plugin requesting tsc.",
+    "App server/main.ts runs through pinned external Node24 TypeScript support; App server/src runtime sources contain no typescript compiler/getExePath/child_process use. Build/typecheck and dev/compiler-plugin paths remain build-only."
+  ],
+  "runtime_list_amendment": "Preserve tsconfig.json for Next config path/baseUrl parsing, next.config.ts and src/shared/api-origin.ts plus earlier fixed roots/generated validators; exclude TypeScript/@typescript final-tree members explicitly. No caller feature/env enabling new compile/dev behavior.",
+  "mode_resolution": "This removes the identified native lib/tsc0755 member from shipped closure; r9/r7 mode feature is not required solely for that helper. Existing actual Linux full member/mode/native-helper receiving still required; not a universal proof no other executable exists or blanket0644 always safe. No host workaround.",
+  "source_evidence": [
+    {
+      "path": "TS-TYPESCRIPT-RUNTIME-NEXT-CALLGRAPH-SOURCE-20261111.txt",
+      "bytes": 26617,
+      "sha256": "ae75cafefc8f14c4a0c540d9f5bc2b5dad7711f1bcdb1e9dd582c0461e287543"
+    },
+    {
+      "path": "TS-TYPESCRIPT-RUNTIME-NEXT-CALLGRAPH-SOURCE-R2-20261111.txt",
+      "bytes": 12630,
+      "sha256": "5f0dda8a34093e9b7e7463fed0ca7a38fe071e15452c5591c543bb9f58956248"
+    },
+    {
+      "path": "TS-TYPESCRIPT-RUNTIME-NEXT-REFERENCES-20261111.txt",
+      "bytes": 1764,
+      "sha256": "7d9571b476090384eba916c61f9ade71b7f6d129ecc82ede56cbaf27eceb75a4"
+    }
+  ],
+  "limits": "Static source judgment from exact SRIverified cached Next16.4.6 and App source. No package import/npm/startup/build or candidate execution. Actual production artifact/startup/route qualification remains existing downstream acceptance."
+}

@@ -1,0 +1,157 @@
+head: 205008ea297da27a8af4f5003d1410edab722ab2
+
+command: negative controls on unchanged 7043: 30-day and persistent-cookie cases must fail
+test_identity_session_30_days_slides_past_token_expiry_and_restart (test_connect_identity.IdentityTests) ... ERROR
+test_persistent_identity_cookie_on_callback_and_activity (test_connect_identity.IdentityTests) ... FAIL
+
+======================================================================
+ERROR: test_identity_session_30_days_slides_past_token_expiry_and_restart (test_connect_identity.IdentityTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/rodbot/zeo/seat-gates/zeoapp/session30-python-205008e-focused-r3/app/ConversationWeb/test_connect_identity.py", line 192, in test_identity_session_30_days_slides_past_token_expiry_and_restart
+    self.assertEqual(store.read('session:'+sid)['app_expires_at'],100+APP_SESSION_SECONDS)
+KeyError: 'app_expires_at'
+
+======================================================================
+FAIL: test_persistent_identity_cookie_on_callback_and_activity (test_connect_identity.IdentityTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/rodbot/zeo/seat-gates/zeoapp/session30-python-205008e-focused-r3/app/ConversationWeb/test_connect_identity.py", line 241, in test_persistent_identity_cookie_on_callback_and_activity
+    exact_cookie(response);clock[0]=1000
+  File "/Users/rodbot/zeo/seat-gates/zeoapp/session30-python-205008e-focused-r3/app/ConversationWeb/test_connect_identity.py", line 240, in exact_cookie
+    self.assertEqual(cookies,[browser+'; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=2592000'])
+AssertionError: Lists differ: ['__H[55 chars]rigg; Secure; HttpOnly; SameSite=Lax; Path=/'] != ['__H[55 chars]rigg; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=2592000']
+
+First differing element 0:
+'__Ho[53 chars]Krigg; Secure; HttpOnly; SameSite=Lax; Path=/'
+'__Ho[53 chars]Krigg; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=2592000'
+
+  ['__Host-zeo_session=P42reZ9UDm3ky2bz7PcY9J1tfZOq2Z2QaHh5RzKrigg; Secure; '
+-  'HttpOnly; SameSite=Lax; Path=/']
++  'HttpOnly; SameSite=Lax; Path=/; Max-Age=2592000']
+?                                 +++++++++++++++++
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.005s
+
+FAILED (failures=1, errors=1)
+
+command: Session and live composition suites on exact committed postimages
+test_exchange_pipeline_uses_product_user_agent_instead_of_urllib_default (test_connect_identity.ConnectHTTPIdentityTests) ... ok
+test_product_identity_is_central_for_post_and_get_transport_calls (test_connect_identity.ConnectHTTPIdentityTests) ... ok
+test_action_profile_does_not_silently_downgrade (test_connect_identity.IdentityTests) ... ok
+test_explicit_authorization_requests_present_empty_classes (test_connect_identity.IdentityTests) ... ok
+test_identity_logout_revocation_and_idle_expiry_refuse (test_connect_identity.IdentityTests) ... ok
+test_identity_needs_app_issue_acl_and_does_not_gain_conversation_actions (test_connect_identity.IdentityTests) ... ok
+test_identity_never_accepts_actions_or_any_refresh_key (test_connect_identity.IdentityTests) ... ok
+test_identity_refresh_never_contacts_owner_even_via_action_adapter (test_connect_identity.IdentityTests) ... ok
+test_identity_session_30_days_slides_past_token_expiry_and_restart (test_connect_identity.IdentityTests) ... ok
+test_legacy_action_rows_keep_their_refresh_semantics (test_connect_identity.IdentityTests) ... ok
+test_lifetimes_above_600_expired_or_wrong_app_are_refused (test_connect_identity.IdentityTests) ... ok
+test_local_lifetime_never_outlives_delegation_when_metadata_is_longer (test_connect_identity.IdentityTests) ... ok
+test_persistent_identity_cookie_on_callback_and_activity (test_connect_identity.IdentityTests) ... ok
+test_public_owner_golden_exchange_is_accepted_without_decoding_jws (test_connect_identity.IdentityTests) ... ok
+test_return_path_validation_retains_local_page_query_and_fragment (test_connect_identity.SignInReturnTests) ... ok
+test_round_trip_restores_attempt_bound_page_after_backend_restart (test_connect_identity.SignInReturnTests) ... ok
+test_two_attempts_keep_separate_destinations_and_state_binding (test_connect_identity.SignInReturnTests) ... ok
+test_unsafe_or_auth_destinations_always_land_at_local_root (test_connect_identity.SignInReturnTests) ... ok
+test_action_or_refresh_grant_never_downgrades_to_readonly_identity (test_organisation.OrganisationServiceTests) ... ok
+test_auth_routes_use_existing_sessions_without_touching_org_source (test_organisation.OrganisationServiceTests) ... ok
+test_config_growth_bounds_and_duplicate_fields_refuse_before_custody (test_organisation.OrganisationServiceTests) ... ok
+test_expiry_or_logout_during_source_read_refuses_result (test_organisation.OrganisationServiceTests) ... ok
+test_message_review_and_fixture_write_routes_cannot_be_called (test_organisation.OrganisationServiceTests) ... ok
+test_no_allowlist_default_or_invalid_principal_entry (test_organisation.OrganisationServiceTests) ... ok
+test_origin_requires_canonical_https_host (test_organisation.OrganisationServiceTests) ... ok
+test_other_verified_person_is_refused_before_data_access (test_organisation.OrganisationServiceTests) ... ok
+test_principal_change_during_source_read_refuses_result (test_organisation.OrganisationServiceTests) ... ok
+test_production_entry_offers_real_signin_not_fixture_entry (test_organisation.OrganisationServiceTests) ... ok
+test_received_config_builds_only_identity_profile_no_messenger_binding (test_organisation.OrganisationServiceTests) ... ok
+test_request_cannot_override_source_or_supply_identity (test_organisation.OrganisationServiceTests) ... ok
+test_session_returns_only_browser_identity_lifecycle_metadata (test_organisation.OrganisationServiceTests) ... ok
+test_shared_or_symlinked_config_is_refused_before_store_use (test_organisation.OrganisationServiceTests) ... ok
+test_stale_observation_and_coverage_survive_authenticated_read (test_organisation.OrganisationServiceTests) ... ok
+test_unauthenticated_or_forged_pilot_cannot_read_source (test_organisation.OrganisationServiceTests) ... ok
+test_unavailable_is_503_not_an_empty_available_inventory (test_organisation.OrganisationServiceTests) ... ok
+test_ambiguity_cannot_assert_working (test_organisation.OwnershipTests) ... ok
+test_duplicate_fields_refused (test_organisation.OwnershipTests) ... ok
+test_duplicate_identity_and_wrong_schema_refused (test_organisation.OwnershipTests) ... ok
+test_future_missing_naive_invalid_observations_unknown (test_organisation.OwnershipTests) ... ok
+test_marker_required_cross_origin_entry_refused_and_unavailable_preserved (test_organisation.OwnershipTests) ... ok
+test_missing_source_not_empty_inventory (test_organisation.OwnershipTests) ... ok
+test_new_fetch_never_refreshes_source (test_organisation.OwnershipTests) ... ok
+test_pilot_entry_has_no_real_identity_and_no_actions (test_organisation.OwnershipTests) ... ok
+test_real_projection_preserves_age_and_separates_assignment (test_organisation.OwnershipTests) ... ok
+test_source_sidecar_mismatch_is_unavailable_not_partial (test_organisation.OwnershipTests) ... ok
+test_symlink_refused (test_organisation.OwnershipTests) ... ok
+test_transport_copy_time_never_becomes_observation (test_organisation.OwnershipTests) ... ok
+test_alert_generation_and_custody_refusals_do_not_hide_tasks (test_todos.PublishedWebFeedTests) ... ok
+test_changed_contract_bytes_refuse_without_any_provider_lookup (test_todos.PublishedWebFeedTests) ... ok
+test_current_tasks_keep_original_bytes_age_and_commands_without_provider_io (test_todos.PublishedWebFeedTests) ... ok
+test_oversized_utf8_copy_omits_only_invalid_row_with_original_digest (test_todos.PublishedWebFeedTests) ... ok
+test_stale_empty_and_future_alerts_never_imply_current_all_clear (test_todos.PublishedWebFeedTests) ... ok
+test_owner_published_readable_source_uses_same_core_projection (test_todos.TemporaryPreviewSourceTests) ... ok
+test_preview_refuses_other_writable_or_symlinked_source (test_todos.TemporaryPreviewSourceTests) ... ok
+test_alerts_are_an_adopted_snapshot_not_an_inferred_all_clear (test_todos.TodosServiceTests) ... ok
+test_failed_callback_journals_original_status_and_fixed_reason_only (test_todos.TodosServiceTests) ... ok
+test_failed_or_cancelled_signin_returns_to_public_entry_without_private_error (test_todos.TodosServiceTests) ... {"event":"zeoapp.auth_failure.v1","original_status":400,"reason":"unclassified_auth_failure","route":"callback"}
+{"event":"zeoapp.auth_failure.v1","original_status":400,"reason":"unclassified_auth_failure","route":"callback"}
+{"event":"zeoapp.auth_failure.v1","original_status":400,"reason":"invalid_request","route":"callback"}
+ok
+test_failed_signin_start_is_retryable_but_api_401_is_not_redirected (test_todos.TodosServiceTests) ... {"event":"zeoapp.auth_failure.v1","original_status":503,"reason":"unclassified_auth_failure","route":"start"}
+ok
+test_journal_failure_preserves_public_refusal_and_cookie_clear (test_todos.TodosServiceTests) ... ok
+test_mobile_session_is_identity_only_and_refusals_never_issue_a_lease (test_todos.TodosServiceTests) ... ok
+test_optional_providers_are_explicitly_unavailable_after_identity_only (test_todos.TodosServiceTests) ... ok
+test_post_query_override_and_other_data_routes_refuse (test_todos.TodosServiceTests) ... ok
+test_real_session_callback_branches_keep_only_fixed_journal_reason (test_todos.TodosServiceTests) ... ok
+test_signin_shell_has_no_private_data_or_fixture_login (test_todos.TodosServiceTests) ... ok
+test_source_read_rechecks_expiry (test_todos.TodosServiceTests) ... ok
+test_start_failure_unknown_provider_text_is_never_journaled (test_todos.TodosServiceTests) ... ok
+test_successful_auth_and_ordinary_api_refusal_do_not_emit_auth_failure (test_todos.TodosServiceTests) ... ok
+test_successful_callback_keeps_existing_session_completion_and_workspace_landing (test_todos.TodosServiceTests) ... ok
+test_unauthenticated_other_person_and_action_grants_refuse_before_io (test_todos.TodosServiceTests) ... ok
+test_unavailable_not_false_empty_and_session_does_not_read (test_todos.TodosServiceTests) ... ok
+test_all_invalid_is_a_noticed_partial_source_not_a_clean_empty_list (test_todos.TodosSourceTests) ... ok
+test_copy_line_8192_utf8_bytes_is_exact_and_other_long_text_stays_4096 (test_todos.TodosSourceTests) ... ok
+test_duplicate_identity_multiline_nonoperator_and_unknown_fields_refuse (test_todos.TodosSourceTests) ... ok
+test_empty_source_distinct_from_failure (test_todos.TodosSourceTests) ... ok
+test_exact_copy_line_groups_and_original_hash_preserved (test_todos.TodosSourceTests) ... ok
+test_hand_filed_tasks_use_six_hours_not_collector_limit (test_todos.TodosSourceTests) ... ok
+test_invalid_rows_are_omitted_and_all_duplicate_id_claims_stay_unverified (test_todos.TodosSourceTests) ... ok
+test_missing_bad_duplicate_or_unprotected_file_is_unavailable (test_todos.TodosSourceTests) ... ok
+test_missing_project_label_or_copy_refuses_no_fallback (test_todos.TodosSourceTests) ... ok
+test_null_copy_line_is_omitted_from_core_source_item_not_invented (test_todos.TodosSourceTests) ... ok
+test_oversized_item_does_not_hide_valid_tasks_or_truncate_source (test_todos.TodosSourceTests) ... ok
+test_priority_uses_only_explicit_rank_and_original_card_ids (test_todos.TodosSourceTests) ... ok
+test_unicode_title_preserves_core_character_limit_not_a_copy_byte_limit (test_todos.TodosSourceTests) ... ok
+test_acl_removal_after_request_auth_is_checked_at_commit (test_proofreader_backend.BackendTests) ... ok
+test_acl_removal_also_refuses_original_replay (test_proofreader_backend.BackendTests) ... ok
+test_capacity_refusal_preserves_all_prior_comments_events_and_receipts (test_proofreader_backend.BackendTests) ... ok
+test_conflict_does_not_change_copy_or_duplicate_event (test_proofreader_backend.BackendTests) ... ok
+test_editor_cannot_resolve_own_comment_without_assignment (test_proofreader_backend.BackendTests) ... ok
+test_exact_original_retry_reconciles_one_event (test_proofreader_backend.BackendTests) ... ok
+test_expiry_between_request_and_commit_is_refused (test_proofreader_backend.BackendTests) ... ok
+test_get_never_registers_missing_state (test_proofreader_backend.BackendTests) ... ok
+test_logout_asset_is_public_but_discloses_no_private_copy_or_state (test_proofreader_backend.BackendTests) ... ok
+test_malformed_copy_or_operation_refuses (test_proofreader_backend.BackendTests) ... ok
+test_malformed_resolver_or_member_shapes_refuse (test_proofreader_backend.BackendTests) ... ok
+test_markdown_module_is_static_code_without_private_document_content (test_proofreader_backend.BackendTests) ... ok
+test_missing_configuration_and_public_capability_do_not_enable_review (test_proofreader_backend.BackendTests) ... ok
+test_outsider_authenticated_session_has_no_issue_permission (test_proofreader_backend.BackendTests) ... ok
+test_private_read_returns_complete_bound_copy_without_replay_internals (test_proofreader_backend.BackendTests) ... ok
+test_session_identity_change_after_auth_is_refused (test_proofreader_backend.BackendTests) ... ok
+test_stale_copy_does_not_read_new_revision (test_proofreader_backend.BackendTests) ... ok
+test_static_shell_has_no_private_copy_or_inline_script (test_proofreader_backend.BackendTests) ... ok
+test_wrong_origin_missing_csrf_and_forged_actor_refused (test_proofreader_backend.BackendTests) ... ok
+test_acl_revocation_during_bounded_document_load_refuses_return (test_private_review_setup.SetupTests) ... ok
+test_outsider_and_fixture_pilot_cookie_never_import_or_gain_access (test_private_review_setup.SetupTests) ... ok
+test_setup_replay_preserves_review_comments_and_original_receipt (test_private_review_setup.SetupTests) ... ok
+test_start_refuses_until_exact_owner_setup_completed (test_private_review_setup.SetupTests) ... ok
+test_tampered_manifest_and_copy_refuse_without_private_state (test_private_review_setup.SetupTests) ... ok
+test_usable_private_read_root_landing_and_all_action_routes_absent (test_private_review_setup.SetupTests) ... ok
+
+----------------------------------------------------------------------
+Ran 108 tests in 0.095s
+
+OK

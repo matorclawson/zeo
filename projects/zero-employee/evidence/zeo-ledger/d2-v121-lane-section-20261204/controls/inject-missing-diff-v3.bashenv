@@ -1,0 +1,12 @@
+# Broken-input control for a records check, used through BASH_ENV so the checked script keeps its exact bytes.
+# It moves the check's diff file away just before the lane outside collection and puts it back at the next section.
+# INJECT_MODE=move does that. INJECT_MODE=noop arms the same hook and only logs, as the control for the hook itself.
+# v3: no set -T. v2 carried the hook into the command substitution, where it overwrote PIPESTATUS, so its refusal
+# did not show that the check saw the failure. The hook now runs only in the check's own shell.
+__inj() {
+  case "$BASH_COMMAND" in
+    'echo "## lane outside:"') if [ "${INJECT_MODE:-}" = move ]; then mv "$O/diff-$S.tsv" "$O/diff-$S.tsv.moved" && echo "moved $O/diff-$S.tsv" >> "$INJECT_LOG"; else echo "noop at lane section" >> "$INJECT_LOG"; fi ;;
+    'echo "## added path already on main (v88, zeo-ledger stream only):"') if [ -f "$O/diff-$S.tsv.moved" ]; then mv "$O/diff-$S.tsv.moved" "$O/diff-$S.tsv" && echo "restored $O/diff-$S.tsv" >> "$INJECT_LOG"; else echo "nothing to restore" >> "$INJECT_LOG"; fi ;;
+  esac
+}
+trap __inj DEBUG

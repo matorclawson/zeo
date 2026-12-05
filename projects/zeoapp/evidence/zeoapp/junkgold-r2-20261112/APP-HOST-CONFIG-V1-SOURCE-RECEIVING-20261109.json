@@ -1,0 +1,24 @@
+{
+  "schema": "zeoapp.host-config-source-receiving/v1",
+  "sow": "zeoapp-SOW-34 rev15",
+  "at": "2026-11-09T16:47:48.115074+00:00",
+  "script": "/Volumes/ZeoWorkCS/zeoconnect-ops/for-council/app-host-config-v1-20261109/app_host_config_v1.sh",
+  "script_sha256": "2af0fef5e47016430a3d48afa76ff6aa537303c00a04b1352303700880c8bef7",
+  "candidate_or_host_execution": false,
+  "input_pin_matches": true,
+  "input_bytes": 496,
+  "input_mode": "0600",
+  "input_single_link": true,
+  "input_exact_ten_keys": true,
+  "private_input_unchanged": true,
+  "findings": [
+    {
+      "id": "APP-HOST-CONFIG-REMOTE-TEMP-CUSTODY-01",
+      "severity": "HIGH",
+      "scope": "remote private-configuration staging only",
+      "evidence": "Remote heredoc starts PATH/export, never sets umask; G=$(mktemp), then Python open(sys.argv[5],\"w\") receives G.final. mktemp protects G only. G.final is neither securely precreated nor inside a private directory. Host umask022 creates readable0644 file holding the principal partition. Predictable sibling path also allows symlink precreation race.",
+      "required_change": "Before private stdin staging, create a fresh root-owned0700 temporary directory, place every private stage file inside it with0600 custody, set remote umask077 and trap cleanup. Preserve no-overwrite destination and exact hashes; supply repinned source to existing Council review.",
+      "not_claimed": "No host/private-data probe, exploit, script execution or installation attempted."
+    }
+  ]
+}

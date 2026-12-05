@@ -1,0 +1,141 @@
+
+import datetime,hashlib,json,os,pathlib,pwd,re,shutil,signal,socket,subprocess,sys,time,zipfile,stat
+request=json.loads('{"pr": 167, "branch": "zeoapp/profile-canonical-refusal-20261111", "head": "98118a7e49ad505c1f48906b261966b12cbc82a6", "attempt": "whole-r1", "parallel_authority": "msg-architect-architect-zeoapp-ts161-parallel-20261111"}')
+os.environ.update(GIT_NO_LAZY_FETCH='1',GIT_TERMINAL_PROMPT='0',GIT_OPTIONAL_LOCKS='0')
+root=pathlib.Path('/Users/rodbot/zeo/seat-gates/zeoapp')
+assert root.is_dir() and not root.is_symlink() and root.stat().st_uid==os.getuid()
+assert pwd.getpwuid(os.getuid()).pw_name=='rodbot' and os.getuid()==503
+assert socket.gethostname().split('.')[0]=='ENG-UK-0006'
+head=request['head'];pr=request['pr'];branch=request['branch']
+stem='pr'+str(pr)+'-'+head[:8]+'-profile-canonical-'+request['attempt']
+checkout=root/'pr158-e3911a27-typescript-r2';log=root/(stem+'-full-20261111.log');receipt=root/(stem+'-full-20261111.json')
+assert not log.exists() and not receipt.exists(),'Existing full attempt: inspect; never replay'
+assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=checkout,text=True).strip()=='8d2dbd19d4871a868964b9c1d8831bf22aed11cd'
+assert subprocess.check_output(['git','status','--porcelain'],cwd=checkout)==b''
+subprocess.run(['git','fetch','https://github.com/matorclawson/zeoapp.git',branch],cwd=checkout,check=True)
+assert subprocess.check_output(['git','rev-parse','FETCH_HEAD'],cwd=checkout,text=True).strip()==head
+subprocess.run(['git','checkout','--detach',head],cwd=checkout,check=True)
+assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=checkout,text=True).strip()==head
+assert subprocess.check_output(['git','status','--porcelain'],cwd=checkout)==b''
+scan_warnings=[]
+def allocated():
+    q=subprocess.run(['du','-sk',str(root)],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,timeout=30)
+    lines=q.stderr.splitlines()
+    benign=q.returncode==1 and bool(lines) and all(x.startswith('du: '+str(root)+'/') and x.endswith(': No such file or directory') for x in lines)
+    if q.returncode and not benign:raise RuntimeError('storage scan refused: '+q.stderr[:500])
+    if lines and not benign:raise RuntimeError('unclassified storage scan warning')
+    parts=q.stdout.strip().splitlines()
+    if len(parts)!=1:raise RuntimeError('missing storage total')
+    fields=parts[0].split();n=int(fields[0])*1024
+    assert n>=0 and ' '.join(fields[1:])==str(root)
+    if benign:scan_warnings.append({'kind':'vanished owned compiler temp; valid total retained','warnings':len(lines)})
+    return n
+fetch_env=os.environ.copy()
+env={k:v for k,v in os.environ.items() if not re.search(r'(TOKEN|SECRET|PASSWORD|CREDENTIAL|API_KEY|OPENAI|ANTHROPIC|GEMINI|AZURE|SSH_AUTH_SOCK|ZMAIL_|ZMSG_)',k,re.I)}
+env.update(GIT_NO_LAZY_FETCH='1',GIT_TERMINAL_PROMPT='0',GIT_OPTIONAL_LOCKS='0',DEVELOPER_DIR='/Applications/Xcode.app/Contents/Developer',ZEO_SWIFT_JOBS='2',NO_LAUNCH='1',ZEO_SIGNING_IDENTITY='-',CI='1',PYTHONDONTWRITEBYTECODE='1',VITE_AGENDA_PERSONAL_READY='1')
+env['SDKROOT']=subprocess.check_output(['xcrun','--sdk','macosx','--show-sdk-path'],env=env,text=True).strip()
+assert subprocess.check_output(['xcrun','--sdk','macosx','--show-sdk-version'],env=env,text=True).strip()=='27.0'
+python=subprocess.check_output(['xcrun','--find','python3'],env=env,text=True).strip()
+for name in ['tmp-158','cache-158']:(root/name).mkdir(exist_ok=True)
+env.update(TMPDIR=str(root/'tmp-158'),CLANG_MODULE_CACHE_PATH=str(root/'cache-153'/'clang'),SWIFTPM_MODULECACHE_OVERRIDE=str(root/'cache-153'/'swift'),npm_config_cache=str(root/'cache-158'/'npm'))
+env.pop('VITE_AGENDA_PERSONAL_READY',None)
+env.pop('NODE_ENV',None)
+env['NEXT_TELEMETRY_DISABLED']='1'
+result={'pr':pr,'head':head,'branch':branch,'host':socket.gethostname(),'user':'rodbot','uid':os.getuid(),'supervisor_pid':os.getpid(),'checkout':str(checkout),'log':str(log),'authority':'Architect msg-architect-architect-zeoapp-ts-top-priority-20261111; ans_46e28b9968dce547; CONTRIBUTING.md same-identity ENG seat-gates route','started':datetime.datetime.now(datetime.timezone.utc).isoformat(),'commands':[],'negative_controls':{},'max_observed_bytes':allocated(),'phase':'starting','synthetic_only':True}
+assert result['max_observed_bytes']<20*10**9
+class StopRun(Exception):pass
+def save():receipt.write_text(json.dumps(result,indent=2)+'\n')
+def budget():
+    n=allocated();result['max_observed_bytes']=max(n,result['max_observed_bytes'])
+    if n>=20*10**9:raise StopRun('20GB own-root limit')
+with log.open('w') as out:
+    out.write('head: '+head+'\n');out.write('host: '+socket.gethostname()+'; user: rodbot; uid: 503\n');out.write('authority: explicit Connect product identity, unchanged full gate, synthetic tests; no GUI attendance or deployment\n');out.flush()
+    def run(label,args,cwd=None,timeout=900,environment=None):
+        # Current snapshot immediately before each candidate stage. Never stop
+        # another process or infer future admission from an earlier snapshot.
+        args_by_pid={}
+        for line in subprocess.check_output(['ps','-axww','-o','pid=,uid=,command='],text=True).splitlines():
+            fields=line.strip().split(None,2)
+            if len(fields)==3 and fields[1]==str(os.getuid()):args_by_pid[int(fields[0])]=fields[2]
+        overlaps=[]
+        for line in subprocess.check_output(['ps','-axww','-o','pid=,uid=,comm='],text=True).splitlines():
+            fields=line.strip().split(None,2)
+            if len(fields)!=3 or fields[1]!=str(os.getuid()):continue
+            other_pid,other_uid,executable=fields;command=args_by_pid.get(int(other_pid),'')
+            build=pathlib.Path(executable).name in ('swiftc','swift-frontend','xcodebuild','make','gmake','go')
+            controller=any('/'+name in command or command.startswith(name+' ') for name in ('gate-bounded.py','gate-watchdog.py'))
+            if build or controller:overlaps.append({'pid':int(other_pid),'executable':executable,'controller':controller})
+        result.setdefault('overlap_checks',[]).append({'stage':label,'observed':overlaps,'loadavg':list(os.getloadavg()),'scope':'Current UID503 untruncated comm-last wide process+controller metadata; load observed, no invented threshold'})
+        if overlaps and request.get('parallel_authority')!='msg-architect-architect-zeoapp-ts161-parallel-20261111':raise StopRun('No parallel authority; no other process stopped')
+        budget();result['parallel_authority']=request.get('parallel_authority');result['phase']=label;save();out.write('\ncommand: '+label+' '+repr(args)+'\n');out.flush()
+        child=subprocess.Popen(['/usr/bin/nice','-n','10',*args],cwd=cwd or checkout,env=environment or env,stdout=out,stderr=subprocess.STDOUT,start_new_session=True)
+        result['active_child_pid']=child.pid;save();began=time.monotonic();heartbeat=began;stop=None
+        while child.poll() is None:
+            time.sleep(2)
+            try:
+                budget()
+                memory_rows={}
+                for memory_line in subprocess.check_output(['ps','-axo','pid=,ppid=,rss='],text=True).splitlines():
+                    values=memory_line.split()
+                    if len(values)==3:memory_rows[int(values[0])]=(int(values[1]),int(values[2])*1024)
+                descendants={child.pid}
+                for _ in range(32):
+                    expanded=descendants|{pid for pid,(parent,rss) in memory_rows.items() if parent in descendants}
+                    if expanded==descendants:break
+                    descendants=expanded
+                rss=sum(memory_rows.get(pid,(0,0))[1] for pid in descendants)
+                result['max_owned_rss_bytes']=max(rss,result.get('max_owned_rss_bytes',0))
+                if rss>4*1024**3:stop='4GiB owned child-tree RSS limit'
+            except Exception as error:stop=type(error).__name__+': '+str(error)
+            if time.monotonic()-began>timeout:stop='stage timeout'
+            if stop:
+                os.killpg(child.pid,signal.SIGTERM)
+                try:child.wait(timeout=10)
+                except subprocess.TimeoutExpired:os.killpg(child.pid,signal.SIGKILL);child.wait()
+                break
+            if time.monotonic()-heartbeat>=30:
+                print(json.dumps({'phase':label,'seconds':int(time.monotonic()-began),'own_allocated_bytes':result['max_observed_bytes']}),flush=True);heartbeat=time.monotonic()
+        result['commands'].append({'command':label,'argv':args,'exit':child.wait(),'runner_stop':stop,'seconds':round(time.monotonic()-began,3)});out.flush();budget();save()
+        if child.returncode or stop:raise StopRun(label+' failed')
+    def negative(label,args,needle,cwd):
+        result['phase']=label;save();q=subprocess.run(args,cwd=cwd,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=180)
+        out.write('\nnegative control: '+label+'\n'+q.stdout.decode(errors='replace'));out.flush()
+        valid=q.returncode==1 and needle in q.stdout
+        result['negative_controls'][label]={'exit':q.returncode,'intended_failure_observed':valid,'stdout_sha256':hashlib.sha256(q.stdout).hexdigest()};save()
+        if not valid:raise StopRun('Negative control did not reproduce its intended regression: '+label)
+    try:
+        assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=checkout,text=True).strip()==head
+        assert subprocess.check_output(['git','status','--porcelain'],cwd=checkout,text=True)==''
+        web=checkout/'app/TodosWeb';backend=checkout/'app/ConversationWeb'
+        result['whole_gate']='RUNNING; ordinary make verify including native/Python/TypeScript'
+        env['ZEO_SOURCE_COMMIT']=head
+        env['ZEO_BROWSER_EXECUTABLE']='/Users/rodbot/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell'
+        browser=pathlib.Path(env['ZEO_BROWSER_EXECUTABLE'])
+        assert hashlib.sha256(browser.read_bytes()).hexdigest()=='7687bff7cb2db075f250e6d5848bbc8838cac3802ac3952a899c574f8eccab45'
+        assert subprocess.check_output(['node','--version'],env=env,text=True).strip()=='v24.22.1'
+        assert subprocess.check_output(['npm','--version'],env=env,text=True).strip()=='11.19.1'
+        for port in [4173,4380]:
+            with socket.socket() as probe:
+                probe.settimeout(1)
+                if probe.connect_ex(('127.0.0.1',port))==0:raise StopRun('Existing listener; no service stopped')
+        run('exact offline TS dependency setup',['npm','ci','--ignore-scripts','--no-audit','--no-fund','--offline'],cwd=web,timeout=180)
+        run('generate existing pinned core validators',['node','scripts/generate-core-validator.mjs'],cwd=web,timeout=180)
+        run('TypeScript typecheck',['npm','run','typecheck'],cwd=web,timeout=180)
+        result['focused_prior_evidence']={'head':head,'tests':48,'five_commands_exit':0,'old_config_and_profile_decoder_expected_failures':2,'log_sha256':'291b5ad8e2cbcd17a78aa0e8602a55981829993593735988e388488a29d96025','source_unchanged':True}
+        run('make verify',['make','verify'],timeout=2700)
+        result['whole_gate']='PASS'
+        result['build_stamp']=json.loads((web/'BUILD-STAMP.json').read_text())
+        assert result['build_stamp']['source_commit']==head
+        result['preflight_pass']=True;result['qualified']=True
+
+    except Exception as e:
+        result['whole_gate']='FAIL_OR_NOT_REACHED';result['preflight_pass']=False;result['qualified']=False;result['failure']=type(e).__name__+': '+str(e);out.write('\nSTOP: '+result['failure']+'\n');out.flush()
+    finally:
+        if checkout.exists():
+            result['head_after']=subprocess.check_output(['git','rev-parse','HEAD'],cwd=checkout,text=True).strip()
+            result['status_after']=subprocess.check_output(['git','status','--porcelain=v1','--untracked-files=all'],cwd=checkout,text=True)
+            if result['head_after']!=head or result['status_after']:result['qualified']=False;result['preflight_pass']=False
+        result['phase']='complete';result['ended']=datetime.datetime.now(datetime.timezone.utc).isoformat();out.flush()
+        result['log_sha256']=hashlib.sha256(log.read_bytes()).hexdigest();result['log_bytes']=log.stat().st_size;result['seat_allocated_bytes']=allocated();save()
+print(json.dumps({'complete':result}),flush=True)
+sys.exit(0 if result.get('preflight_pass') else 3)

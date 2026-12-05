@@ -1,0 +1,12 @@
+sow: zeoapp-SOW-34 rev15
+
+A failed sign-in callback returns a friendly retry redirect after PR154, hiding its original HTTP status in service journals. Emit one compact stderr JSON event before the redirect: fixed event name, route category, original status, and allowlisted reason. Callback reasons distinguish state/cookie mismatch, missing/expired attempt, exchange transport category, allowlisted HTTP status, contract refusal and reservation/grant expiry. Unknown strings and exception messages are discarded. Journal failures preserve the same refusal and cookie clearing; successes and ordinary API refusals are quiet.
+
+Exact head: e924ed14737790366cbfd5a3cb1ed4bdcd48389b
+Base: 64bb46dbe6a08598c7fcf8957c7f162b46ae104f (merged PR154). Seven paths. Scope: Architect msg-architect-architect-pr154-signed-20261110002545 / Council N1, clarified ans_3e432cc9dd6d55a4. No dependency, public wire field, cookie policy, timeout, credential custody or grant change. Internal exception/response diagnostic metadata is never serialized into a client response.
+
+Validation: local make ci-static PASS. Exact-head unchanged whole make verify exit0 on ENG-UK-0006/rodbot UID503 with Xcode27.1(27A9269)/SDK27.0, two Swift workers, owned storage peak18923405312B (<20GB). Focused46tests PASS; restoring retired missing-journal implementation causes the intended regression failure, then restoring current source passes. Whole gate includes385backend tests,27Node model/contract cases and78full-profile browser tests; default-profile build/browser69PASS, full profile restored with all six asset hashes byte-equal tested full profile and independent PR154 qualification. Exact source tree clean afterward.
+
+Full original log132676B SHA256 b1ba7b83508f5d695f33b1f3c6ee4d245eb1e3936d9de2aec82fdcc145243e2e. Actual full receipt and receiving JSON retained under /Volumes/ZeoWorkCS/zeo-evidence/zeoapp/eng-gates-20261109/pr155-e924ed14-journal-r1-*. Review packet (complete verified source.bundle, seven postimage pins, diff, full originals and SHA256SUMS): /Volumes/ZeoWork/zeoapp/auth-journal155-e924-review-20261110/. Window-dependent GUI checks remain explicitly skipped by headless gate; attended GUI/live Google were not run.
+
+Limits: does not retroactively establish the operator callback cause. No code replay, install, release, deploy or attended consumer acceptance claimed. Review and merge remain through Architect after exact-head qualification.
