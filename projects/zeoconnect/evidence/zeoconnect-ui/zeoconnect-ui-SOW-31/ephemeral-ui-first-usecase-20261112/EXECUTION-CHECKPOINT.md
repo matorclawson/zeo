@@ -1,0 +1,18 @@
+# UI31 execution checkpoint — product proposal and retained cleanup
+
+Seat zeoconnect-ui generation1; actor Codex thread01a146fc-982b-7331-8115-977a42b9a197; evidence cutoff 2026-11-12T22:02:50.900058+00:00. Active SOW zeoconnect-ui-SOW-31 (canonical rev8; rev9 successor awaiting supported receiving). Source remains af3007da84073125a3b749298cfddacf32f24231 in /Volumes/ZeoWork/zeoconnect-ui/zeoconnect.
+
+Architect msg-architect-architect-zeoconnect-ui-zeoconnect-order-2-20261112 adds the four-priority programme and one real ephemeral UI proposal due23:00Z. Delivered one-pager to Architect as msg-zeoconnect-ui-ui31-connect-onepager-2300-20261112, send returned STORED. Maintainer answered ans_b4b0c432b67f57b3 with the named contribution ask. The usable result this cycle is a checked design/acceptance proposal; no card is installed and no provider operation was invoked.
+
+Checked Corec1851902 approval contract and private renderer, Appe24013c6 source_item-only ingress and workflow receipts, Connect532b97c5 exact/standing admission and approval data. Selected genuine HubSpot update_draft approval_required card; no standing grant changes. Host-owned canonical Review goes to Connect exact preview; only a task/draft/request-digest-bound recorded Broker result updates the business outcome. Proposal distinguishes snapshot_digest from request_digest, transport acknowledgements from effect completion, and synthetic shape from real evidence. App owner reports no newer TS activation receipt held; installed state remains unverified at this cutoff.
+
+| Work item | Current delivery stage | Evidence | Remaining action | Owner/dependency |
+|---|---|---|---|---|
+| Four priorities / first approval card | Proposal delivered | ONE-PAGER-2300.md; FIRST-USECASE-PROPOSAL.md; MANIFEST.json; stored Architect message | Confirm genuine pilot and bounded projection/result contract, draft acceptance mapping13Nov12Z; Council design read before code | Connect producer; App host/outcome; Core artifact; Ops validation |
+| H1 split repair | Both-reader scoped static design adequate, unqualified | DB-H1-REPAIR-v4 patch572c3ec4; Council dd657315; Reviewer fec1c5c9 | Current admission/full exact-head verify plus PG17 and two receipts, then normal source review | Runtime NOT_HELD; owning maintainer |
+| Cleanup classification | Bundle verified; semantic blob abandonment agreed; whole-list holds | R2 bundle bd7a8d6f; CLASSES-v2 proposed3LIVE/19GOLD-LIVE/2GOLD-SUPERSEDED/1JUNK-MERGED | Full classification clearance; protected payload and denied scan remain holds; no delete/move | Both readers / Architect |
+| Records / SOW rev9 | Org PR2350 OPEN at16f97b83; current rev9 not confirmed carried | https://github.com/rodriveracom/org-zeroemployeeorg/pull/2350 | Same-PR successor; current-byte canonical doctor/D2; stop on duplicate refusal | Ledger |
+
+Current H1 v4 acceptance supersedes earlier v2 scoped design reads; it is not source approval, PG evidence or authority to retry refused qualification. Original f26 unsafe source remains withheld. One old runner-policy blob restoration is semantically abandoned; whole9ab/introduced paths not cleared. No source/ref/worktree mutation, job, key read, service action, move or delete this cycle.
+
+Continuation: supported Architect Messenger manual wake; no persistent timer registered (Scheduler NOT_REGISTERED/reference=null), no native job. Next cleanup report22:30Z; proposal delivered ahead of23:00Z. Next concrete design increment is the bounded producer/host/result mapping and failure cases, source date remains uncommitted pending owner/admission. Existing detailed cleanup checkpoint and unresolved Council H1 finding retained in the same records case.
