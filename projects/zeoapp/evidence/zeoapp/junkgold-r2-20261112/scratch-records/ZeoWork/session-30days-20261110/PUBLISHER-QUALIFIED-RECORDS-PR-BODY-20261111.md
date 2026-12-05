@@ -1,0 +1,9 @@
+sow: zeoapp-SOW-34 rev15
+Exact head: 1ed55cb96e7c6f5b26b2ac1d56b34853fc8d4297
+Base: b31408e2ce026813ef44689b55fd01cb10d9bfac (integrated prior checkpoint2278)
+
+Record the exact94dec publisher whole qualification and the remaining native wiring boundary. Eight additions: one compact execution checkpoint/table, existing146591B raw and original receipt, qualified source input, two scoped reviews and SHA256SUMS. Distinguish source/gate readiness from operational publication: production client remains unwired/503 pending Runtime native profile/helper and qualified Linux closure. Cutoff06:12 is explicit; later whole review events are not retroactively claimed in this snapshot.
+
+Own D2 v101 a3c9406765fd8a232f042bf203611464f1a1b2af8d9eadfe4979c315f90366d1 PASS06:16:05.456496Z, exacthead/base,8added/0modified/deleted. Existing raw312B SHA7914dc6c15760fb11b59fbee7eeec4f575fcba120377aae1a797f2b59ebf3f26 and receipt retained at /Volumes/ZeoWork/zeoapp/session-30days-20261110/RECORDS-E1AFC45F-D2-R1-{20261111.log,RECEIPT-20261111.json}. Installed pre-push governance passed; no exceptions or self-merge. Prior2278 ordinary records approval and original D2receiving closed; its integration was verified before this base.
+
+Cutoff-only correction1ed55cb9 addresses reviewer LOW ORG2279-CRITICAL-PATH-CUTOFF-01: auxiliary table line3 now uses the actual06:12 snapshot instead of05:51 preceding its06:07 terminal rows, and its SHA256SUMS entry is updated. Only two lines/two files change from ordinarily approvede1af; all source/input/review/receipt/raw bytes remain exact. Own D2v101 for final changedhead PASS06:35:30Z, raw186B SHA280f2f4bfefb56a084f5acf250571fe9fd13ff405afbb5ae56ba8feff02d824e, existingreceipt under /Volumes/ZeoWork/zeoapp/session-30days-20261110/RECORDS-1ED55CB9-D2-R1-RECEIPT-20261111.json. Prepush governance passed. Finite reread requested; no App candidate test or native job was rerun for this metadata correction.

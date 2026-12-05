@@ -1,0 +1,12 @@
+sow: zeoapp-SOW-34 rev15
+
+Operator follow-up msg-architect-architect-signin-roundtrip-zeoapp-20261110045331: return to the App page after sign-in/re-sign-in. App already starts its own /auth/start but omitted its current page and always sent callback success to /. Preserve a bounded validated local path/query/fragment in the private state-bound PKCE attempt; callback uses only that stored destination. Reject external/protocol-relative/control/backslash/dot/auth/API redirects to /. No Connect wire, scope, timeout, credential, retry or spent-code change. Existing attempts default safely to /. Connect separately owns continuation through Google/org choice and its Back to ZeoApp link.
+
+Exact head: a365946db9bb6d344077ed4d26375fd4f863baaf
+Base: d88de306891b9d48224714933df04dbffbc5ae06
+
+Local make ci-static PASS. Authored backend round-trip/restart/hostile-target/state-binding/replay tests and browser current-query/fragment regression. R1 focused auth/return cases and old-handler control passed, but its full gate failed the privacy case below. Current source packet: /Volumes/ZeoWork/zeoapp/signin-return-a365946d-review-20261110/. Draft pending new exact-head qualification. No live sign-in or deployment by App. Evidence remains outside this product repo.
+
+R1 terminal at oldb563 is FAIL, not qualification: existing privacy browser test caught a hidden form field reflecting an arbitrary sign-in URL status fragment (78other browser cases PASS). Raw134689B SHA2565d592419f57eac9c4148a37138079cc0f9179f245dade31d918620631c1029c2 retained. Currenta365 removes the hidden URL field entirely and strips all signin status fragments from return targets; existing privacy regression now also checks retry does not forward the status detail. New exact-head R2 focused browser/control and full gate PASS as detailed below; no old PASS promoted.
+
+Current exacta365 R2 terminal qualification PASS: unchanged make verify0,391backend,79full browser,70default browser,9focused sign-in. Retired hidden-form negative control fails intended privacy assertion, restoredfixPASS. Full production profile restored with six asset hashes; final HEAD clean. Original132316B log SHA256c8af825ea993a8b9f7bb5fdb6ebc960700d051029cf9abc44fbb4125cd2ec2f1 independently verified. Complete source/raw/receipt/hash packet /Volumes/ZeoWork/zeoapp/signin-return-a365946d-review-20261110/ . Earlier R1 failure remains disclosed. Await normal whole-source/council review and Architect signature; no merge/release/deploy/sign-in acceptance implied.

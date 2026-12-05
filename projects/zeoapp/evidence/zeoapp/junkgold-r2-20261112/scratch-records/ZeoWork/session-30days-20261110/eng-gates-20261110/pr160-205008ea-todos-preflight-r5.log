@@ -1,0 +1,69 @@
+head: 205008ea297da27a8af4f5003d1410edab722ab2
+command: make todos-web-test (unchanged remaining phase, production profile)
+
+added 41 packages in 868ms
+
+> zeo-operator-todos@0.1.0 build
+> node scripts/generate-core-validator.mjs && tsc --noEmit && vite build
+
+[36mvite v8.3.5 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 167 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/manifest.webmanifest    0.24 kB
+dist/icon.svg                0.26 kB │ gzip:   0.20 kB
+dist/index.html              0.54 kB │ gzip:   0.32 kB
+dist/sw.js                   0.96 kB
+dist/todos.css             126.59 kB │ gzip:  73.01 kB
+dist/todos.js              832.02 kB │ gzip: 166.20 kB
+
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 167ms[39m
+
+> zeo-operator-todos@0.1.0 test
+> node --test tests/repository-model.test.ts tests/hand-filed-freshness.test.ts tests/task-binding.test.ts tests/instruction-blocks.test.ts tests/provisional-messages.test.ts tests/task-thread-contract.test.ts && playwright test
+
+✔ hand-filed limits include exact boundary and stale begins after it (0.967083ms)
+✔ age stays visible and missing, malformed or future observations stay unknown (0.085042ms)
+✔ numbered instructions become steps without renumbering or losing surrounding text (0.777083ms)
+✔ inline numbers and untrusted markup remain literal text (0.071417ms)
+✔ agreed provisional message and provenance envelope are accepted, not added to the closed Core union (2.168542ms)
+✔ message/ref identity, unknown situations, absent digest and unknown fields refuse (0.149916ms)
+✔ optional fields are absent rather than null; sender text is never repaired (0.855125ms)
+✔ source subjects count scalars and PlainLong bodies count UTF-8 bytes without truncating (0.24475ms)
+✔ reply digest is bound to the message and text/choice shapes are exclusive (0.238916ms)
+✔ links are bounded HTTPS data, with no credential or script destinations (0.21325ms)
+✔ supplied timestamp and freshness shapes validate without inventing progress or urgency (0.160667ms)
+✔ malformed feed and duplicate messages refuse with no empty-list substitution (0.132458ms)
+✔ confirmed unowned first, missing member and retired remain in zeo (6.512542ms)
+✔ excluded and undecided separately openable and searchable by actor/vendor (0.173917ms)
+✔ count mismatch, duplicate repo and foreign URL refuse (0.203791ms)
+✔ unverified identity and actor authority refuse (0.100792ms)
+✔ unknown PR count stays null and source observations are preserved (0.061542ms)
+✔ unverified GitHub member cannot present observed merge or17PRs (0.470584ms)
+✔ known activity needs source observation time (0.06675ms)
+✔ Python/browser shared semantic vectors ignore whole-file/fetch metadata, retain meaningful changes (4.044166ms)
+✔ invalid text remains a draft before any frozen intent (0.161708ms)
+✔ prepared choices produce a stable typed response without free-form guessing (1.886167ms)
+✔ negative and blocked responses require useful feedback (0.160917ms)
+✔ UTF-8 envelope bound includes structured response overhead (0.291625ms)
+✔ recovery refuses malformed identity and preserves the exact original body (0.847541ms)
+✔ recovery keeps editable invalid drafts but never malformed frozen originals or history (0.52825ms)
+✔ maximum escaped recovery serializes and cold-parses under one consistent byte bound (8.280166ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 155.819041
+
+Running 79 tests using 1 worker
+···············································································
+  79 passed (35.7s)
