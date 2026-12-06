@@ -1,0 +1,5 @@
+# Chiptune riffology a51f828b source delta APPROVE H0 M0 L0
+
+Exact head a51f828ba504467058417e361a9664730a872310, tree 9564f18f45cdf28b4dc33e38b980338728da358b, delta from 36071fa61d3410ac373527305a945a2ab07d2e17. Bundle digest verified as 7f83edce729a588a6abcbca45120e898cbb3cae514e8e5a8f458cbe83c9e27e8.
+
+32 distinct eight-slot contours vary seeded pace and gain. Anchored start and midpoint survive both weak-slot omission and rhythmic breaks. Elision holds to the onset after the skipped slot, and the planner rejects elision after a break. Durations stay below the next actual onset or phrase boundary even with single-step syncopation. Return reuses A pulse-one seeding. Accompaniment and bass preserve time bounds with rests. Grammar-v4 participates in the bed cache key while synth and sting files are outside the delta. The owner reported 41/41 tests, matching bakes and frozen C sting; Runtime owns executable qualification. chiptune-engine-SOW-01. CC half SHA-256 9aff41c451a16e39b50b0d7a768353087bd9ca60af3440bf70417bfaadcfc5ca.

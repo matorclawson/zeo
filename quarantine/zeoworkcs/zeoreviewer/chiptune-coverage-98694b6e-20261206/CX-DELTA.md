@@ -1,0 +1,3 @@
+# Chiptune coverage 98694b6e delta APPROVE H0 M0 L0
+
+Head 98694b6e9e1039cbf7301e2b9ac84e12dc0583a2, tree 193b3154bf75c7707a8ddeb87b40f10d5eb06bcc, parent 395ad01d473b299f9ba6f855d85bebd62c35382e. Bundle SHA-256 6c8b80ac08c3a77719346432d489be555b539edb15acfb53c77c76d096293bdb. The sparse-grid test distinguishes the shifted onset and both accents. Seeded backing now covers all three gains and both rest paths. Separate invalid section gap, cadence, and reversed timing controls close the integrity coverage Low. The only production edit narrows the TypeScript RNG interface to the two methods already used. The two listening criteria remain open on the existing Runtime and operator pins. chiptune-engine-SOW-01.

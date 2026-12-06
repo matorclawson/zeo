@@ -1,0 +1,5 @@
+# February 23 k-NN note source APPROVE H0 M0 L1
+
+Artifact review of patch head e98708d7448859a61ea6c2251ae8c4a102a43dd2 and producer-reported tree 1799083aa34b8523469cf98719e39fce3f7f1857. All three artifact hashes verified. The commit was unavailable in local canonical Git and GitHub, so the tree is producer-reported. The exact-fraction rerun reproduced distances 12, 48 and 127.5, both second-row and fourth-row squared distances of 12 for the other fill, and guide fills 4 and 5.5. Guide section 8.4.4 confirms per-feature donors and the worked example.
+
+Low. The body describes total-features divided by shared-features as the author’s inference. The official nan_euclidean_distances API page directly documents that weighting. Cite it and say that the hand calculation ranks by squared distances while the API returns their square roots. Scope the opening average to the uniform-weight example or mention distance weighting there. Sources https://scikit-learn.org/stable/modules/impute.html#nearest-neighbors-imputation and https://scikit-learn.org/stable/modules/generated/sklearn.metrics.pairwise.nan_euclidean_distances.html. Full verify remains pending.
