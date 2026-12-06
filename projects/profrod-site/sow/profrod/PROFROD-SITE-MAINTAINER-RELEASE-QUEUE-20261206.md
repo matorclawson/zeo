@@ -1,22 +1,22 @@
 ---
 sow: profrod-site-maintainer
-rev: 7
+rev: 8
 created: "2026-12-06"
 updated: "2026-12-06"
-supersedes: 1b8961f310ed8b6d4b4c21729352b81acb963fb9:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 26e5fe5a39d84e13c6c19095c41d2aa3065ef63d:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: 1b8961f310ed8b6d4b4c21729352b81acb963fb9
+last_head_sow_repo: 26e5fe5a39d84e13c6c19095c41d2aa3065ef63d
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-producer-qualification
     state: BLOCKED
     commit: rodriveracom/profrod-site@15d12c45454fc7c1c3110e950ef424aa44876453
-    check: Source pins match. Vite SSR exercised the real route at the London publication boundary and verified the nine-card payload byte for byte. The candidate is preserved in a Git bundle that passed an isolated restore rehearsal and the current public note and download responses are captured. Producer receipt is pending.
+    check: Source pins match. Vite SSR exercised the real route at the London publication boundary and verified the nine-card payload byte for byte. The candidate is preserved in a Git bundle that passed an isolated restore rehearsal and the current public note and download responses are captured. The public readback check passed its rehearsal. Producer receipt is pending.
   - claim: december-notes-producer-qualification
     state: HELD
     commit: rodriveracom/profrod-site@bedbff6094e58853e1e6bfabb3627ee9b0717622
@@ -33,7 +33,7 @@ ledger:
 
 # Prof Rod maintainer release queue
 
-Revision 7, December 6, 2026. This carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
+Revision 8, December 6, 2026. This carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
 
 ## First open item — CDF flashcard download, PR 473
 
@@ -52,6 +52,67 @@ The raw receipt is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr47
 **Public baseline.** At 21:52:15 UTC on December 6, the canonical `www.profrod.ai` note returned HTTP 200 without a link to the deck. Its `/flashcards.json` child returned HTTP 404 with Cloudflare cache status `BYPASS`. Both responses identified deployed source `72b2a44fa45611926dac543680598e4f95b53287` in `X-Profrod-Release`. The receipt at `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr473-public-baseline-20261206/PUBLIC-BASELINE.json` has SHA-256 `4e199f380f102507c112efd5b8c66a6d40e6f2b2a9312f6cbf12c7a462366568`.
 
 **Next action.** The Architect needs the operator's disposition on the proposed Mac mini private live-ref check before December 7 at 16:29:47 UTC. If approved, verify the same base, head, and tree through the approved route immediately before Runtime admits PR 473. A ref change requires the source and review pins to be reconciled first. If the PR reaches its 48-hour point unmerged, apply the applicable age ruling, retain the fork branch and review receipts, and record the closure against the bundle, restore receipt, and exact head. Carry the route receipt with the candidate as supplemental evidence, and check the qualified download response against the committed deck before requesting typed FINAL. A passing exact-source producer receipt is required. After authorized activation, recheck the canonical public note and download. Verify the activated release identity, visible link, HTTP 200 attachment headers, and SHA-256 equality against the released deck.
+
+## Public readback after authorized activation
+
+Use the expected source identity from the accepted activation receipt and a local copy of the deck from that accepted source. The check reads the two canonical URLs and verifies HTTP 200, release identity on both responses, the link on the note, the JSON attachment and noindex headers, and byte equality with the released deck. The rehearsal accepted a fixture built from the exact-candidate route receipt and committed deck. It rejected the observed old release, HTTP 404, a missing link, an incorrect disposition, and altered bytes. Run the live check only after authorized activation and retain its output with the release readback.
+
+```bash
+python3 - "$accepted_release_sha" "$released_deck_file" <<'PYTHON'
+from hashlib import sha256
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urljoin
+from urllib.request import urlopen
+import json
+import sys
+
+NOTE = "https://www.profrod.ai/notes/cumulative-distribution-function-for-classifier-errors"
+DECK = NOTE + "/flashcards.json"
+FILENAME = "cumulative-distribution-function-for-classifier-errors-flashcards.json"
+
+class Links(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.targets = set()
+
+    def handle_starttag(self, tag, attrs):
+        href = dict(attrs).get("href")
+        if tag == "a" and href:
+            self.targets.add(urljoin(NOTE, href))
+
+def verify(release, expected, note, deck):
+    def require(ok, detail):
+        if not ok:
+            raise ValueError(detail)
+
+    for url, response in [(NOTE, note), (DECK, deck)]:
+        require(response["url"] == url and response["status"] == 200, f"Expected HTTP 200 at {url}")
+        require(response["headers"].get("x-profrod-release") == release, f"Unexpected release at {url}")
+    links = Links()
+    links.feed(note["body"].decode("utf-8"))
+    require(DECK in links.targets, "Note is missing the download link")
+    headers = deck["headers"]
+    require(headers.get("content-type", "").split(";")[0].strip() == "application/json", "Expected JSON content type")
+    require(headers.get("content-disposition") == f'attachment; filename="{FILENAME}"', "Unexpected attachment filename")
+    require(headers.get("x-robots-tag") == "noindex", "Expected noindex on the deck")
+    require(deck["body"] == expected, "Deck bytes differ from the released source")
+    return {"release": release, "download": DECK, "sha256": sha256(expected).hexdigest()}
+
+def get(url):
+    with urlopen(url, timeout=15) as response:
+        return {
+            "url": response.url,
+            "status": response.status,
+            "headers": {key.lower(): value for key, value in response.headers.items()},
+            "body": response.read(),
+        }
+
+if __name__ == "__main__":
+    release, released_deck = sys.argv[1:]
+    print(json.dumps(verify(release, Path(released_deck).read_bytes(), get(NOTE), get(DECK))))
+PYTHON
+```
 
 ## Subsequent items
 
