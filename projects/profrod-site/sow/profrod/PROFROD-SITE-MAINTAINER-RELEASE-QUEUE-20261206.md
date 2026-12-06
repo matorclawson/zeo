@@ -1,22 +1,22 @@
 ---
 sow: profrod-site-maintainer
-rev: 3
+rev: 4
 created: "2026-12-06"
 updated: "2026-12-06"
-supersedes: HANDOVER-profrod-site-maintainer-20261206-2120Z.md
+supersedes: 92c849a0426de3c31f3efc37c7760f514df65313:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: a23d7977b64ba28671e126f14e68b6c58bf8606f
+last_head_sow_repo: 92c849a0426de3c31f3efc37c7760f514df65313
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-producer-qualification
     state: BLOCKED
     commit: rodriveracom/profrod-site@15d12c45454fc7c1c3110e950ef424aa44876453
-    check: Live base, merge base, candidate tree, and all eight changed blobs match the reviewed source. Producer receipt is pending.
+    check: Source pins match. Vite SSR exercised the real route at the London publication boundary and verified the nine-card payload byte for byte. Producer receipt is pending.
   - claim: december-notes-producer-qualification
     state: HELD
     commit: rodriveracom/profrod-site@bedbff6094e58853e1e6bfabb3627ee9b0717622
@@ -33,7 +33,7 @@ ledger:
 
 # Prof Rod maintainer release queue
 
-Revision 3, December 6, 2026. This carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
+Revision 4, December 6, 2026. This carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
 
 ## First open item — CDF flashcard download, PR 473
 
@@ -41,7 +41,11 @@ I prepared the first producer admission checkpoint. GitHub reports an open draft
 
 Runtime's staging receipt is `e2b425ed-5e6e-4487-a0bf-a6f75fb048e8`. The original handoff manifest has SHA-256 `a4d21e047c2716405f71fd7df618ff047d7c93beef03e5525e90ef12ee2616ca`. Its four files verified. I also reran the author public-metadata links suite at the reviewed head with Node 24.19.0 and Vitest 3.2.7. All 57 tests passed. The staged producer job remains unstarted.
 
-**Next action.** The Architect needs the operator's disposition on the proposed Mac mini private live-ref check before December 7 at 16:29:47 UTC. If approved, verify the same base, head, and tree through the approved route immediately before Runtime admits PR 473. A ref change requires the source and review pins to be reconciled first. If the PR reaches its 48-hour point unmerged, apply the applicable age ruling and preserve the candidate and receipts. A passing exact-source producer receipt is required before typed FINAL.
+**Route rehearsal.** I ran the exact candidate's `src/pages/notes/cumulative-distribution-function-for-classifier-errors/flashcards.json.ts` handler through Vite SSR with the actual note corpus. At `2026-11-16T23:59:59Z`, it returned HTTP 404 with `no-store`, including the Cloudflare cache header. At `2026-11-17T00:00:00Z`, it returned HTTP 200 with the JSON attachment filename, `X-Robots-Tag: noindex`, and a 60-second Cloudflare cache lifetime with revalidation. The response matched all nine cards in the committed deck byte for byte. Response SHA-256 is `db212253beffd2a61214e32cbcb44ab9fdaeffe2d9ae7acd91734ba9f733d41d`.
+
+The raw receipt is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr473-route-smoke-20261206/ROUTE-SMOKE.json`, SHA-256 `f7cc7b4b62907905757d434bd887d0f99158e2b2f22a0502ae5ee3fdad084210`. This run checked the source handler and local content. Runtime still owns producer-build qualification and the signed receipt.
+
+**Next action.** The Architect needs the operator's disposition on the proposed Mac mini private live-ref check before December 7 at 16:29:47 UTC. If approved, verify the same base, head, and tree through the approved route immediately before Runtime admits PR 473. A ref change requires the source and review pins to be reconciled first. If the PR reaches its 48-hour point unmerged, apply the applicable age ruling and preserve the candidate and receipts. Carry the route receipt with the candidate as supplemental evidence, and check the qualified download response against the committed deck before requesting typed FINAL. A passing exact-source producer receipt is required.
 
 ## Subsequent items
 
