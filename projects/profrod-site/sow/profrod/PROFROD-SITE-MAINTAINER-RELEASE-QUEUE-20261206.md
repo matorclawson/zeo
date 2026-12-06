@@ -1,16 +1,16 @@
 ---
 sow: profrod-site-maintainer
-rev: 8
+rev: 9
 created: "2026-12-06"
 updated: "2026-12-06"
-supersedes: 26e5fe5a39d84e13c6c19095c41d2aa3065ef63d:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 20dd09294bd789f7af7edf645b5ae247eeda4a1f:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: 26e5fe5a39d84e13c6c19095c41d2aa3065ef63d
+last_head_sow_repo: 20dd09294bd789f7af7edf645b5ae247eeda4a1f
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-producer-qualification
@@ -29,11 +29,15 @@ ledger:
     state: HELD
     commit: rodriveracom/profrod-site@94f0e56b51d9fb0bc91e306d884dbbf9dadc0b39
     check: Local README-only patch passed git diff --check. Fourteen imported blobs match the archived site source.
+  - claim: brand-verify-committed-whitespace-follow-up
+    state: PROGRESS
+    commit: rodriveracom/profrod-brand@401115de5a1108f7e10e8dfd11c2a94f7e4bc4cb
+    check: Clean gate passed. The old gate accepted committed trailing whitespace. The follow-up rejected dirty and committed fixtures and reported an invalid explicit base.
 ---
 
 # Prof Rod maintainer release queue
 
-Revision 8, December 6, 2026. This carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
+Revision 9, December 6, 2026. This carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
 
 ## First open item — CDF flashcard download, PR 473
 
@@ -113,6 +117,14 @@ if __name__ == "__main__":
     print(json.dumps(verify(release, Path(released_deck).read_bytes(), get(NOTE), get(DECK))))
 PYTHON
 ```
+
+## Brand PR 3 review follow-up
+
+PR 473 remains first in the producer queue. While its admission requires the operator's live-ref disposition, I advanced the separate Brand action from [review comment 7401690187](https://github.com/rodriveracom/profrod-brand/pull/3#issuecomment-7401690187). The accepted Brand PR head is still `a82708f33f39dba36556b3a3eb4e97c9b5466687` on base `ad9509d4ef2994c25310c9d79294b04537bc4282`.
+
+The local follow-up branch `profrod-site-maintainer/brand-verify-committed-whitespace-20261206` contains `401115de5a1108f7e10e8dfd11c2a94f7e4bc4cb` above the accepted head. Brand's `Makefile` now checks both the committed range from the candidate merge base and outstanding whitespace. Its `README.md` documents the local base selection and `VERIFY_BASE`. With a clean checkout containing a deliberately committed trailing-whitespace line, the old gate passed and the candidate gate failed at that line. The candidate also refused a dirty fixture and an invalid explicit base, then passed again on the clean follow-up. No source changes were made to the approved PR head.
+
+**Next action.** Check reviewed Merger enrollment, installed Council readback, and operator signature by December 7 at 04:00 UTC. Route the whitespace-gate change as a separate source review after PR 3 lands or its successor is decided.
 
 ## Subsequent items
 
