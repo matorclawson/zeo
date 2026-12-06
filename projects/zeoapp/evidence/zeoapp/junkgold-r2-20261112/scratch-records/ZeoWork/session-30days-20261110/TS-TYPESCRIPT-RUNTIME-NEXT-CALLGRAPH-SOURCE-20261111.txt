@@ -1,0 +1,508 @@
+FILE package/dist/build/next-config-ts/transpile-config.js
+"use strict";
+Object.defineProperty(exports, "__esModule", {
+    value: true
+});
+Object.defineProperty(exports, "transpileConfig", {
+    enumerable: true,
+    get: function() {
+        return transpileConfig;
+    }
+});
+const _nodepath = /*#__PURE__*/ _interop_require_default(require("node:path"));
+const _nodefs = require("node:fs");
+const _nodeurl = require("node:url");
+const _requirehook = require("./require-hook");
+const _log = require("../output/log");
+const _utils = require("../../server/lib/utils");
+const _loadTsConfig = require("../../lib/typescript/loadTsConfig");
+function _interop_require_default(obj) {
+    return obj && obj.__esModule ? obj : {
+        default: obj
+    };
+}
+function resolveSWCOptions(cwd, compilerOptions) {
+    var _process_versions, _process;
+    return {
+        jsc: {
+            parser: {
+                syntax: 'typescript'
+            },
+            ...compilerOptions.paths ? {
+                paths: compilerOptions.paths
+            } : {},
+            ...compilerOptions.baseUrl ? {
+                baseUrl: _nodepath.default.resolve(cwd, compilerOptions.baseUrl)
+            } : compilerOptions.paths ? {
+                baseUrl: compilerOptions.pathsBasePath ?? cwd
+            } : {}
+        },
+        module: {
+            type: 'commonjs'
+        },
+        isModule: 'unknown',
+        env: {
+            targets: {
+                // Setting the Node.js version can reduce unnecessary code generation.
+                node: ((_process = process) == null ? void 0 : (_process_versions = _process.versions) == null ? void 0 : _process_versions.node) ?? '20.19.0'
+            }
+        }
+    };
+}
+async function loadTsConfig(dir) {
+    // NOTE: This doesn't fully cover the edge case for setting
+    // "typescript.tsconfigPath" in next config which is currently
+    // a restriction.
+    // It's a chicken-and-egg problem since we need to transpile
+    // the next config to get that value.
+    const resolvedTsConfigPath = _nodepath.default.join(dir, 'tsconfig.json');
+    if (!(0, _nodefs.existsSync)(resolvedTsConfigPath)) {
+        return {};
+    }
+    return (0, _loadTsConfig.loadTsConfigOptions)(resolvedTsConfigPath);
+}
+async function transpileConfig({ nextConfigPath, dir }) {
+    try {
+        // envs are passed to the workers and preserve the flag
+        if (process.env.__NEXT_NODE_NATIVE_TS_LOADER_ENABLED === 'true') {
+            try {
+                // Node.js v22.10.0+
+                // Value is 'strip' or 'transform' based on how the feature is enabled.
+                // https://nodejs.org/api/process.html#processfeaturestypescript
+                // TODO: Remove `as any` once we bump @types/node to v22.10.0+
+                if (process.features.typescript) {
+                    // Run import() here to catch errors and fallback to legacy resolution.
+                    return (await import((0, _nodeurl.pathToFileURL)(nextConfigPath).href)).default;
+                }
+                if ((0, _utils.getNodeOptionsArgs)().includes('--no-experimental-strip-types') || process.execArgv.includes('--no-experimental-strip-types')) {
+                    (0, _log.warnOnce)(`Skipped resolving "${_nodepath.default.basename(nextConfigPath)}" using Node.js native TypeScript resolution because it was disabled by the "--no-experimental-strip-types" flag.` + ' Falling back to legacy resolution.' + ' Learn more: https://nextjs.org/docs/app/api-reference/config/typescript#using-nodejs-native-typescript-resolver-for-nextconfigts');
+                }
+                // Feature is not enabled, fallback to legacy resolution for current session.
+                process.env.__NEXT_NODE_NATIVE_TS_LOADER_ENABLED = 'false';
+            } catch (cause) {
+                (0, _log.warnOnce)(`Failed to import "${_nodepath.default.basename(nextConfigPath)}" using Node.js native TypeScript resolution.` + ' Falling back to legacy resolution.' + ' Learn more: https://nextjs.org/docs/app/api-reference/config/typescript#using-nodejs-native-typescript-resolver-for-nextconfigts', {
+                    cause
+                });
+                // Once failed, fallback to legacy resolution for current session.
+                process.env.__NEXT_NODE_NATIVE_TS_LOADER_ENABLED = 'false';
+            }
+        }
+        const compilerOptions = await loadTsConfig(dir);
+        return handleCJS({
+            dir,
+            nextConfigPath,
+            compilerOptions
+        });
+    } catch (cause) {
+        throw new Error(`Failed to transpile "${_nodepath.default.basename(nextConfigPath)}".`, {
+            cause
+        });
+    }
+}
+async function handleCJS({ dir, nextConfigPath, compilerOptions }) {
+    const swcOptions = resolveSWCOptions(dir, compilerOptions);
+    let hasRequire = false;
+    try {
+        var _config_experimental;
+        const nextConfigString = (0, _nodefs.readFileSync)(nextConfigPath, 'utf8');
+        // lazy require swc since it loads React before even setting NODE_ENV
+        // resulting loading Development React on Production
+        const { loadBindings } = require('../swc');
+        const bindings = await loadBindings();
+        const { code } = await bindings.transform(nextConfigString, swcOptions);
+        // register require hook only if require exists
+        if (code.includes('require(')) {
+            (0, _requirehook.registerHook)(swcOptions);
+            hasRequire = true;
+        }
+        // filename & extension don't matter here
+        const config = (0, _requirehook.requireFromString)(code, _nodepath.default.resolve(dir, 'next.config.compiled.js'));
+        // At this point we have already loaded the bindings without this configuration setting due to the `transform` call above.
+        // Possibly we fell back to wasm in which case, it all works out but if not we need to warn
+        // that the configuration was ignored.
+        if ((config == null ? void 0 : (_config_experimental = config.experimental) == null ? void 0 : _config_experimental.useWasmBinary) && !bindings.isWasm) {
+            (0, _log.warn)('Using a next.config.ts file is incompatible with `experimental.useWasmBinary` unless ' + '`--experimental-next-config-strip-types` is also passed.\nSetting `useWasmBinary` to `false');
+            config.experimental.useWasmBinary = false;
+        }
+        return config;
+    } catch (error) {
+        throw error;
+    } finally{
+        if (hasRequire) {
+            (0, _requirehook.deregisterHook)();
+        }
+    }
+}
+
+//# sourceMappingURL=transpile-config.js.map
+FILE package/dist/build/next-config-ts/require-hook.js
+"use strict";
+Object.defineProperty(exports, "__esModule", {
+    value: true
+});
+0 && (module.exports = {
+    deregisterHook: null,
+    registerHook: null,
+    requireFromString: null
+});
+function _export(target, all) {
+    for(var name in all)Object.defineProperty(target, name, {
+        enumerable: true,
+        get: all[name]
+    });
+}
+_export(exports, {
+    deregisterHook: function() {
+        return deregisterHook;
+    },
+    registerHook: function() {
+        return registerHook;
+    },
+    requireFromString: function() {
+        return requireFromString;
+    }
+});
+const _nodemodule = /*#__PURE__*/ _interop_require_default(require("node:module"));
+const _nodefs = require("node:fs");
+const _nodepath = require("node:path");
+function _interop_require_default(obj) {
+    return obj && obj.__esModule ? obj : {
+        default: obj
+    };
+}
+const oldJSHook = require.extensions['.js'];
+const extensions = [
+    '.ts',
+    '.cts',
+    '.mts',
+    '.cjs',
+    '.mjs'
+];
+function registerHook(swcOptions) {
+    // lazy require swc since it loads React before even setting NODE_ENV
+    // resulting loading Development React on Production
+    const { transformSync } = require('../swc');
+    require.extensions['.js'] = function(mod, oldFilename) {
+        try {
+            return oldJSHook(mod, oldFilename);
+        } catch (error) {
+            if (error.code !== 'ERR_REQUIRE_ESM') {
+                throw error;
+            }
+            // calling oldJSHook throws ERR_REQUIRE_ESM, so run _compile manually
+            // TODO: investigate if we can remove readFileSync
+            const content = (0, _nodefs.readFileSync)(oldFilename, 'utf8');
+            const { code } = transformSync(content, swcOptions);
+            mod._compile(code, oldFilename);
+        }
+    };
+    for (const ext of extensions){
+        const oldHook = require.extensions[ext] ?? oldJSHook;
+        require.extensions[ext] = function(mod, oldFilename) {
+            const _compile = mod._compile;
+            mod._compile = function(code, filename) {
+                const swc = transformSync(code, swcOptions);
+                return _compile.call(this, swc.code, filename);
+            };
+            return oldHook(mod, oldFilename);
+        };
+    }
+}
+function deregisterHook() {
+    require.extensions['.js'] = oldJSHook;
+    extensions.forEach((ext)=>delete require.extensions[ext]);
+}
+function requireFromString(code, filename) {
+    const paths = _nodemodule.default._nodeModulePaths((0, _nodepath.dirname)(filename));
+    const m = new _nodemodule.default(filename, module.parent);
+    m.paths = paths;
+    m._compile(code, filename);
+    return m.exports;
+}
+
+//# sourceMappingURL=require-hook.js.map
+FILE package/dist/server/config.js
+15:     });
+16: }
+17: _export(exports, {
+18:     default: function() {
+19:         return loadConfig;
+20:     },
+21:     normalizeConfig: function() {
+22:         return _configshared.normalizeConfig;
+23:     },
+24:     warnOptionHasBeenDeprecated: function() {
+25:         return warnOptionHasBeenDeprecated;
+26:     },
+27:     warnOptionHasBeenMovedOutOfExperimental: function() {
+149:                 message += "\nUse 'experimental.turbopackFileSystemCacheForDev' instead.";
+150:                 message += '\nLearn more: https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopackFileSystemCache';
+151:             } else if (message.includes('dynamicIO')) {
+152:                 shouldExit = true;
+153:                 message += '\n`experimental.dynamicIO` has been replaced by `cacheComponents`. Please update your next.config file accordingly.';
+154:                 message += '\nLearn more: https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheComponents';
+155:             }
+156:         }
+157:         if (shouldExit) {
+158:             fatalErrors.push(message);
+159:         } else {
+160:             warnings.push(message);
+161:         }
+415:     }
+416:     // Build and development phases validate bundler-specific options. Server,
+417:     // info, and test phases do not select a bundler. They must accept
+418:     // configuration from either bundler.
+419:     if (phase !== _constants.PHASE_PRODUCTION_SERVER && phase !== _constants.PHASE_INFO && phase !== _constants.PHASE_TEST) {
+420:         if (result.experimental.durableUseCacheEntries && !process.env.TURBOPACK) {
+421:             throw new Error(`\`experimental.durableUseCacheEntries: true\` is only supported with Turbopack. ` + `Please remove the option or run Next.js with Turbopack in ${configFileName}.`);
+422:         }
+423:         if (result.experimental.useCacheStaticRootParamTracking && !process.env.TURBOPACK) {
+424:             throw new Error(`\`experimental.useCacheStaticRootParamTracking: true\` is only supported with Turbopack. ` + `Please remove the option or run Next.js with Turbopack in ${configFileName}.`);
+425:         }
+426:         const cssChunkingValue = result.experimental.cssChunking;
+427:         const cssChunkingMode = (0, _configshared.resolveCssChunkingMode)(cssChunkingValue);
+1115:     }
+1116:     return result;
+1117: }
+1118: /**
+1119:  * Post-processing applied by `loadConfig` after `applyModifyConfig`, so that
+1120:  * any mutations the user made through `modifyConfig` still flow through the
+1121:  * same defaulting rules. Keep framework-default resolution in one place so
+1122:  * consumers don't each need to know the current framework default (which may
+1123:  * evolve over time).
+1124:  */ function finalizeConfig(config, bundler) {
+1125:     var _config_experimental_instantInsights, _config_experimental;
+1126:     config.experimental.instantInsights = {
+1127:         validationLevel: ((_config_experimental_instantInsights = config.experimental.instantInsights) == null ? void 0 : _config_experimental_instantInsights.validationLevel) ?? 'warning'
+1174: const configCache = new Map();
+1175: // Generate cache key based on parameters that affect config output
+1176: // We need a unique key for cache because there can be multiple values
+1177: function getCacheKey(phase, dir, customConfig, reactProductionProfiling, debugPrerender, pid) {
+1178:     // The next.config.js is unique per project, so we can use the dir as the major key
+1179:     // to generate the unique config key. Include PID to invalidate on server restart.
+1180:     const keyData = JSON.stringify({
+1181:         dir,
+1182:         phase,
+1183:         hasCustomConfig: Boolean(customConfig),
+1184:         reactProductionProfiling: Boolean(reactProductionProfiling),
+1185:         debugPrerender: Boolean(debugPrerender),
+1186:         pid: pid || 0
+1187:     });
+1188:     return (0, _hash.djb2Hash)(keyData).toString(36);
+1189: }
+1190: async function loadConfig(phase, dir, opts = {}) {
+1191:     // Test for an explicit `silent == false` since the default in loadConfig is true
+1192:     const logTiming = opts.silent === false;
+1193:     const startTimeNanos = logTiming ? process.hrtime.bigint() : undefined;
+1194:     const [config, meta] = await loadConfigImpl(phase, dir, opts);
+1195:     warnIfReact18IsInstalled(phase, dir, opts.silent);
+1196:     if (!meta.cacheHit && logTiming) {
+1197:         const durationNanos = process.hrtime.bigint() - startTimeNanos;
+1198:         _log.event(`Running ${meta.configFileName ?? 'next.config'} took ${(0, _durationtostring.hrtimeBigIntDurationToString)(durationNanos)}`);
+1199:     }
+1200:     return config;
+1201: }
+1202: async function loadConfigImpl(phase, dir, { customConfig, rawConfig, silent = true, reportExperimentalFeatures, reactProductionProfiling, debugPrerender, bundler }) {
+1203:     const meta = {};
+1204:     // Generate cache key based on parameters that affect config output
+1205:     // Include process.pid to invalidate cache on server restart
+1206:     const cacheKey = getCacheKey(phase, dir, customConfig, reactProductionProfiling, debugPrerender, process.pid);
+1207:     // Check if we have a cached result
+1208:     const cachedResult = configCache.get(cacheKey);
+1209:     if (cachedResult) {
+1210:         meta.cacheHit = true;
+1223:             cachedResult.config,
+1224:             meta
+1225:         ];
+1226:     } else {
+1227:         // Reset next.config errors before loading config
+1228:         // This happens on every config load to ensure fresh validation
+1229:         _nextinstanceerrorstate.NextInstanceErrorState.nextConfig = [];
+1230:     }
+1231:     // Original implementation continues below...
+1232:     if (!process.env.__NEXT_PRIVATE_RENDER_WORKER) {
+1233:         try {
+1234:             (0, _configutils.loadWebpackHook)();
+1235:         } catch (err) {
+1236:             // this can fail in standalone mode as the files
+1237:             // aren't traced/included
+1238:             if (!process.env.__NEXT_PRIVATE_STANDALONE_CONFIG) {
+1239:                 throw err;
+1240:             }
+1241:         }
+1242:     }
+1260:         info: ()=>{},
+1261:         error: ()=>{}
+1262:     } : _log;
+1263:     (0, _env.loadEnvConfig)(dir, phase === _constants.PHASE_DEVELOPMENT_SERVER, curLog);
+1264:     let configFileName = 'next.config.js';
+1265:     const configuredExperimentalFeatures = [];
+1266:     if (customConfig) {
+1267:         // Check deprecation warnings on the custom config before merging with defaults
+1268:         checkDeprecations(customConfig, configFileName, silent, dir);
+1269:         const config = finalizeConfig(await applyModifyConfig(assignDefaultsAndValidate(dir, {
+1270:             configOrigin: 'server',
+1271:             configFileName,
+1272:             ...customConfig
+1302:                 // dynamic import does not currently work inside of vm which
+1303:                 // jest relies on so we fall back to require for this case
+1304:                 // https://github.com/nodejs/node/issues/35889
+1305:                 userConfigModule = require(path);
+1306:             } else if (configFileName === 'next.config.ts') {
+1307:                 userConfigModule = await (0, _transpileconfig.transpileConfig)({
+1308:                     nextConfigPath: path,
+1309:                     dir
+1310:                 });
+1311:             } else {
+1312:                 userConfigModule = await import((0, _url.pathToFileURL)(path).href);
+1313:             }
+1314:             const newEnv = {};
+1315:             for (const key of Object.keys(process.env)){
+1339:             loadedConfig = Object.freeze(await (0, _configshared.normalizeConfig)(phase, (0, _interopdefault.interopDefault)(userConfigModule)));
+1340:         } catch (err) {
+1341:             // Capture the error for MCP tool reporting
+1342:             _nextinstanceerrorstate.NextInstanceErrorState.nextConfig.push(err);
+1343:             // TODO: Modify docs to add cases of failing next.config.ts transformation
+1344:             curLog.error(`Failed to load ${configFileName}, see more info here https://nextjs.org/docs/messages/next-config-error`);
+1345:             throw err;
+1346:         }
+1347:         if (loadedConfig.experimental) {
+1348:             for (const name of Object.keys(loadedConfig.experimental)){
+1349:                 const value = loadedConfig.experimental[name];
+1350:                 if (name.startsWith('turbopack') && !process.env.TURBOPACK) {
+1351:                     continue;
+1388:         }
+1389:         if (((_userConfig_experimental3 = userConfig.experimental) == null ? void 0 : _userConfig_experimental3.lightningCssFeatures) && !((_userConfig_experimental4 = userConfig.experimental) == null ? void 0 : _userConfig_experimental4.useLightningcss) && bundler !== _bundler.Bundler.Turbopack) {
+1390:             curLog.warn(`experimental.lightningCssFeatures is set but experimental.useLightningcss is not enabled. ` + `The lightningCssFeatures option has no effect without useLightningcss.`);
+1391:         }
+1392:         if (phase !== _constants.PHASE_PRODUCTION_SERVER && ((_userConfig_experimental5 = userConfig.experimental) == null ? void 0 : _userConfig_experimental5.useLightningcss)) {
+1393:             var _css, _this, _userConfig_experimental7;
+1394:             const { loadBindings } = require('../build/swc');
+1395:             const isLightningSupported = (_this = await loadBindings((_userConfig_experimental7 = userConfig.experimental) == null ? void 0 : _userConfig_experimental7.useWasmBinary)) == null ? void 0 : (_css = _this.css) == null ? void 0 : _css.lightning;
+1396:             if (!isLightningSupported) {
+1397:                 curLog.warn(`experimental.useLightningcss is set, but the setting is disabled because next-swc/wasm does not support it yet.`);
+1398:                 userConfig.experimental.useLightningcss = false;
+1399:             }
+1400:         }
+1442:         const unsupportedConfig = _findup.default.sync([
+1443:             `${configBaseName}.cjs`,
+1444:             `${configBaseName}.cts`,
+1445:             // TODO: Remove `as any` once we bump @types/node to v22.10.0+
+1446:             ...process.features.typescript ? [] : [
+1447:                 'next.config.mts'
+1448:             ],
+1449:             `${configBaseName}.json`,
+1450:             `${configBaseName}.jsx`,
+1451:             `${configBaseName}.tsx`
+1452:         ], {
+1453:             cwd: dir
+1454:         });
+1455:         if (unsupportedConfig == null ? void 0 : unsupportedConfig.length) {
+1456:             throw new Error(`Configuring Next.js via '${(0, _path.basename)(unsupportedConfig)}' is not supported. Please replace the file with 'next.config.js', 'next.config.mjs', or 'next.config.ts'.`);
+1457:         }
+1458:     }
+1459:     const clonedDefaultConfig = cloneObject(_configshared.defaultConfig);
+1460:     enforceExperimentalFeatures(clonedDefaultConfig, {
+1461:         isDefaultConfig: true,
+1462:         configuredExperimentalFeatures,
+1463:         debugPrerender,
+1464:         phase
+1465:     });
+1466:     // always call assignDefaults to ensure settings like
+1467:     // reactRoot can be updated correctly even with no next.config.js
+1468:     const completeConfig = assignDefaultsAndValidate(dir, {
+1469:         ...clonedDefaultConfig,
+1470:         configFileName
+1471:     }, silent, phase);
+1472:     (0, _setuphttpagentenv.setHttpClientAndAgentOptions)(completeConfig);
+1473:     const finalConfig = finalizeConfig(await applyModifyConfig(completeConfig, phase, silent, dir), bundler);
+1474:     // Cache the default config result
+1475:     configCache.set(cacheKey, {
+FILE package/dist/cli/next-start.js
+FILE package/dist/server/lib/start-server.js
+377:                 if (!process.env.NEXT_MANUAL_SIG_HANDLE) {
+378:                     process.on('SIGINT', cleanup);
+379:                     process.on('SIGTERM', cleanup);
+380:                 }
+381:                 // Now load config via getRequestHandlers (single loadConfig call)
+382:                 const initResult = await getRequestHandlers({
+383:                     dir,
+384:                     port,
+385:                     isDev,
+386:                     onDevServerCleanup: cleanupListeners ? cleanupListeners.add.bind(cleanupListeners) : undefined,
+387:                     server,
+388:                     hostname,
+389:                     minimalMode,
+402:                         experimentalFeatures: initResult.experimentalFeatures,
+403:                         cacheComponents: initResult.cacheComponents,
+404:                         partialPrefetching: initResult.partialPrefetching
+405:                     });
+406:                     logAgentFileSync(await (0, _appinfolog.syncAgentRulesForDev)(dir, initResult.agentRules !== false), (files)=>`Generated ${files} for AI agents. Set \`agentRules: false\` in next.config to disable.`, (files)=>`Removed agent rules from ${files} because \`agentRules\` is disabled.`);
+407:                     if (!_ciinfo.isCI) {
+408:                         const { traceGlobals } = require('../../trace/shared');
+409:                         const telemetry = traceGlobals.get('telemetry');
+410:                         const agentFeedbackConfigured = initResult.agentFeedback === true;
+411:                         const telemetryEnabled = (telemetry == null ? void 0 : telemetry.isEnabled) === true;
+412:                         logAgentFileSync(await (0, _appinfolog.syncAgentFeedbackForDev)(dir, agentFeedbackConfigured && telemetryEnabled), (files)=>`Generated agent feedback instructions in ${files}. Set \`experimental.agentFeedback: false\` in next.config to disable.`, (files)=>agentFeedbackConfigured ? `Removed agent feedback instructions from ${files} because Next.js Telemetry is disabled.` : `Removed agent feedback instructions from ${files} because \`experimental.agentFeedback\` is disabled.`);
+413:                     }
+414:                 }
+415:                 handlersReady();
+416:                 if (process.env.TURBOPACK && isDev) {
+417:                     await (0, _turbopackwarning.validateTurboNextConfig)({
+418:                         dir: serverOptions.dir,
+419:                         configPhase: _constants.PHASE_DEVELOPMENT_SERVER
+420:                     });
+FILE package/dist/server/next.js
+87:     return ServerImpl;
+88: };
+89: const SYMBOL_LOAD_CONFIG = Symbol('next.load_config');
+90: const DEPRECATED_CUSTOM_SERVER_METHOD_GUIDANCE = {
+91:     setAssetPrefix: 'Please configure `assetPrefix` in `next.config.js` instead.',
+92:     logError: 'Please use application logging instead.',
+93:     logErrorWithOriginalStack: 'Please use application logging instead.',
+94:     revalidate: 'Please use documented application revalidation APIs instead.',
+95:     render: 'Please use `app.getRequestHandler()` with an adjusted parsed URL instead.',
+96:     renderToHTML: 'Please use `app.getRequestHandler()` with an adjusted parsed URL instead.',
+97:     renderError: 'Please use `app.getRequestHandler()` with an adjusted parsed URL instead.',
+98:     renderErrorToHTML: 'Please use `app.getRequestHandler()` with an adjusted parsed URL instead.',
+99:     render404: 'Please use `app.getRequestHandler()` with an adjusted parsed URL instead.'
+221:         return server;
+222:     }
+223:     async [SYMBOL_LOAD_CONFIG]() {
+224:         const dir = _nodepath.default.resolve(/* turbopackIgnore: true */ this.options.dir || '.');
+225:         const config = await (0, _config.default)(this.options.dev ? _constants1.PHASE_DEVELOPMENT_SERVER : _constants1.PHASE_PRODUCTION_SERVER, dir, {
+226:             customConfig: this.options.conf,
+227:             silent: true
+228:         });
+229:         // check serialized build config when available
+230:         if (!this.options.dev) {
+231:             try {
+232:                 const serializedConfig = require(/* turbopackIgnore: true */ _nodepath.default.join(/* turbopackIgnore: true */ dir, config.distDir, _constants1.SERVER_FILES_MANIFEST + '.json')).config;
+233:                 return {
+238:                 };
+239:             } catch (_) {
+240:             // if distDir is customized we don't know until we
+241:             // load the config so fallback to loading the config
+242:             // from next.config.js
+243:             }
+244:         }
+245:         return {
+246:             config,
+247:             compileMode: undefined
+248:         };
+249:     }
+250:     async getServer() {
+437:             throw new Error('Only custom servers can pass `webpack`, `turbo`, or `turbopack`.');
+438:         }
+439:     }
+440:     // The package is used as a TypeScript plugin.
+441:     if (options && 'typescript' in options && 'version' in options.typescript) {
+442:         const pluginMod = require('./next-typescript');
+443:         return pluginMod.createTSPlugin(options);
+444:     }
+445:     if (options == null) {
+446:         throw new Error('The server has not been instantiated properly. https://nextjs.org/docs/messages/invalid-server-options');
+447:     }
+448:     if (!('isNextDevCommand' in options) && process.env.NODE_ENV && ![
+449:         'production',
+450:         'development',

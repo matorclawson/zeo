@@ -1,0 +1,23 @@
+{
+  "sow": "App34rev15",
+  "at": "2026-11-11T20:59:08.859739+00:00",
+  "state": "DESIGN_ONLY_UNTIL_GATED_CONNECT_REV3",
+  "Python_existing_reuse": "ConnectAdapter after wireowneradoption can use existingdurableSessions refreshreservation/networkoutsidelock/identitysamegrant checks; identity-only mustremain noaction, refreshserver-only. Bindcookies tocurrentownergrant/sessionexpiry. No longerlocallease orlegacyrowrevival.",
+  "TS_design": "Replace30dayunboundedlocallease with actualownerauthority/tokenbounds and server-onlyrotatingrefresh persistedinprivateSQLite. One transaction reserves refresh beforeone networkcall; no concurrenttab/process/restart duplicateconsume; uncertainstate survivescrash/no replay. Refreshbeforetokenexpiry inalreadyexistingauthenticatedrequest lifecycle, no post-commitrefreshfailure replacingresponse.",
+  "TS_schema_effect": "Additiveauthstate only; legacyTSrowswithoutrev3grant cannotbe silentlyrenewed; freshsignin required, preserve personal/thread/run data. Runtime retirement/backupschemahelper mustuseexactnewauthschema.",
+  "scope_choices_pending_owner": [
+    "Exactv3wire+fixture+sourcepin+runtimeadoptionstatus",
+    "Grant/session/tokenboundtimestamps+12h limits",
+    "Refreshrotationreturnstatus/unknownresponse semantics",
+    "Rollingv2->v3refusal/freshsignin and revocation/membership rules"
+  ],
+  "verification_cases": [
+    "Beyond600s validworkingday viaonefreshrotation",
+    "Every token and appgrant staysownerbound; no30daybypass",
+    "Identity cannotgainactionclasses; credentialsnotresponse/cookie/log",
+    "Expiry/logout/reauth/uncertainnotresurrected",
+    "Parallelrequests/restart/lostresponsebeforeafterpersist keeponeoriginalrefresh",
+    "CommittedPOSTresponse neverreplaced bybest-effortcookierenewalfailure"
+  ],
+  "execution": "Preparedsource design/data only; noauthoritycodeimplementedbeforegatedhandoff"
+}

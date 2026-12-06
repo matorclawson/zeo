@@ -3,7 +3,7 @@ ruling: "472"
 title: "Delivery comes first: shared execution controls belong to their capability owners, scope expansion is checked by the outcome owner, and approval is not commissioning"
 authority: operator
 scope: org
-status: ACTIVE
+status: VOIDED
 supersedes:
 requested_by: operator chat to the Architect, 2026-10-19 about 22:24Z (the ProfRod wrapper incident)
 created: 2026-10-19
@@ -73,3 +73,5 @@ The Architect told profrod on 2026-10-18 at 23:34Z to run "the full 319 scope". 
 
 - Operator decisions D1 to D6: threads/DECISIONS-operator-2026-10-19-2157-seats-deploy-newsletter-unblocked-v1.md (filed on records/zeo-ledger).
 - The requester-implements rule: the seat that needs a core change proposes it, agrees it, implements it and opens the PR; owners stay maintainers.
+
+4 December 2026: status set to VOIDED so that number 472 has one live claimant. This draft was never filed as 472. Its subject is kept and in force at ruling/RULING-476-delivery-first-requirements-belong-to-capability-owners.md. Architect ruling 6eefc1f9.
