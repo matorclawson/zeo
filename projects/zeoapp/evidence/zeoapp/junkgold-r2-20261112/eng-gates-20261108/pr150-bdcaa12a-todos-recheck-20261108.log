@@ -1,0 +1,80 @@
+
+added 41 packages in 632ms
+
+> zeo-operator-todos@0.1.0 build
+> node scripts/generate-core-validator.mjs && tsc --noEmit && vite build
+
+vite v8.3.5 building client environment for production...
+transforming...
+✓ 165 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/manifest.webmanifest    0.24 kB
+dist/icon.svg                0.26 kB │ gzip:   0.20 kB
+dist/index.html              0.54 kB │ gzip:   0.32 kB
+dist/sw.js                   0.96 kB
+dist/todos.css             124.84 kB │ gzip:  72.26 kB
+dist/todos.js              815.00 kB │ gzip: 161.01 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 172ms
+
+> zeo-operator-todos@0.1.0 test
+> node --test tests/repository-model.test.ts tests/hand-filed-freshness.test.ts tests/task-binding.test.ts tests/instruction-blocks.test.ts tests/task-thread-contract.test.ts && playwright test
+
+✔ hand-filed limits include exact boundary and stale begins after it (1.023708ms)
+✔ age stays visible and missing, malformed or future observations stay unknown (0.095625ms)
+✔ numbered instructions become steps without renumbering or losing surrounding text (0.756958ms)
+✔ inline numbers and untrusted markup remain literal text (0.069042ms)
+✔ confirmed unowned first, missing member and retired remain in zeo (6.382625ms)
+✔ excluded and undecided separately openable and searchable by actor/vendor (0.162792ms)
+✔ count mismatch, duplicate repo and foreign URL refuse (0.20075ms)
+✔ unverified identity and actor authority refuse (0.10175ms)
+✔ unknown PR count stays null and source observations are preserved (0.062583ms)
+✔ unverified GitHub member cannot present observed merge or17PRs (0.519458ms)
+✔ known activity needs source observation time (0.109084ms)
+✔ Python/browser shared semantic vectors ignore whole-file/fetch metadata, retain meaningful changes (4.090375ms)
+✔ invalid text remains a draft before any frozen intent (0.134542ms)
+✔ prepared choices produce a stable typed response without free-form guessing (1.477708ms)
+✔ negative and blocked responses require useful feedback (0.137458ms)
+✔ UTF-8 envelope bound includes structured response overhead (0.741084ms)
+✔ recovery refuses malformed identity and preserves the exact original body (0.877375ms)
+✔ recovery keeps editable invalid drafts but never malformed frozen originals or history (0.5485ms)
+✔ maximum escaped recovery serializes and cold-parses under one consistent byte bound (8.29575ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 158.570792
+
+Running 65 tests using 1 worker
+
+  ✓   1 tests/answer-lease-loss.spec.ts:9:37 › unsaved authored answer survives 403 without retaining source access (5.3s)
+  ✓   2 tests/answer-lease-loss.spec.ts:9:37 › unsaved authored answer survives expiry without retaining source access (662ms)
+  ✓   3 tests/build-profile.spec.ts:4:1 › settings exposes sync only for the explicitly enabled build profile (197ms)
+  ✓   4 tests/calendar-messages.spec.ts:28:1 › recorded commitments never fabricate owner promises from a personal plan or task deadline (302ms)
+  ✓   5 tests/calendar-messages.spec.ts:36:1 › missing task deadline does not invent a recorded commitment (236ms)
+  ✓   6 tests/calendar-messages.spec.ts:41:1 › recorded original and forecast remain distinct with stale observation and incomplete history (456ms)
+  ✓   7 tests/calendar-messages.spec.ts:49:1 › messages render literal text and choice answers create only local correlated drafts (331ms)
+  ✓   8 tests/calendar-messages.spec.ts:57:1 › authored message reply survives source loss while imported message bodies disappear (365ms)
+  ✓   9 tests/calendar-messages.spec.ts:63:1 › changed message digest keeps the authored draft on its original reference (338ms)
+  ✓  10 tests/calendar-messages.spec.ts:69:1 › malformed, stale-bound reply or markup message refuses without an old or unsafe body fallback (335ms)
+  ✓  11 tests/calendar-messages.spec.ts:74:1 › expired reply slots stay read-only and never offer an approval or send action (261ms)
+  ✓  12 tests/calendar-messages.spec.ts:78:1 › phone navigation, message cards and recorded date history fit the chosen layout (373ms)
+  ✓  13 tests/calendar-messages.spec.ts:84:1 › phone reply draft retains its full source digest after reload without widening the page (444ms)
+  ✓  14 tests/calendar-messages.spec.ts:95:1 › withheld messages show missing coverage without inventing an empty inbox or a reply (331ms)
+  ✓  15 tests/calendar-messages.spec.ts:102:1 › changed message choice options cannot overwrite an already authored reply bound to the older digest (310ms)
+  ✓  16 tests/hand-filed-task-age.spec.ts:6:2 › task header uses original observation age at 840s (257ms)
+  ✓  17 tests/hand-filed-task-age.spec.ts:6:2 › task header uses original observation age at 21600s (380ms)
+  ✓  18 tests/hand-filed-task-age.spec.ts:6:2 › task header uses original observation age at 21601s (257ms)
+  ✘  19 tests/personal-sync.spec.ts:25:1 › unavailable sync stays local and settings never auto-import or auto-save (30.0s)
+  ✘  20 tests/personal-sync.spec.ts:33:1 › initial import requires explicit replacement choice, excludes UI fields and records receipt (30.0s)
+  ✘  21 tests/personal-sync.spec.ts:47:1 › conflict keeps both versions and requires checked explicit reconciliation with a new revision-bound key (30.0s)
+make: *** [todos-web-test] Terminated: 15

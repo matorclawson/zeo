@@ -9,7 +9,7 @@ created: 2026-10-08
 updated: 2026-10-08
 supersedes: ZEO-RT-SOW-69-peer-first-issuer-and-records-route.md
 requested_by: "Operator: read and answer peers before elders, then implement their requests."
-status: BLOCKED
+status: STALE
 lifecycle: HANDOVER
 issue_first: false
 done_when: "The retained original message has reconciled supported delivery; the separate runtime HTTPS endpoint has actual issuer, authority and reachability evidence."
@@ -73,3 +73,5 @@ The separate private HTTPS endpoint still needs Broker's concrete assertion fiel
 Pomar PR82's normal source-controlled caller is qualified. Its guarded root caller-policy installation remains Operator-attended; RT has not assumed65020 or performed it. Historical security-alert correlation/disposition remains unconfirmed. No merge, deployment, production restart or runtime admission occurred.
 
 Current progress: org763/6061566491. Local evidence: `/Volumes/AIPEMedia1/code/zeo-recovery-20261003/peer-first-implementation-20261008/`. Original receipts, source bundles, backups and predecessor worktrees remain preserved; no encrypted archive or transcript was uploaded.
+
+4 December 2026: status set to STALE because two rescued prepared drafts claimed number 70. Owning stream: zeo-rt. The other draft is untouched. Architect ruling b3c42ebd.

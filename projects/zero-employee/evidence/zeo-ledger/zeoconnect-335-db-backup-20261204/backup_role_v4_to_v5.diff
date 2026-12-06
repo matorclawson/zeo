@@ -1,0 +1,10 @@
+0a1
+> -- v5 = v4 + connection limit 2 instead of 1 (found while designing db_backup_run_v1: ONE session must stay open holding the exported snapshot while pg_dump opens its own connection, so the role needs two; nothing else changed). v4 is superseded.
+14c15
+< create role zeoconnect_backup with login nosuperuser nocreatedb nocreaterole noinherit bypassrls connection limit 1;
+---
+> create role zeoconnect_backup with login nosuperuser nocreatedb nocreaterole noinherit bypassrls connection limit 2;
+35c36
+< -- STEP 4: checks (read only). Expect: rolcanlogin t, rolsuper f, rolbypassrls t, rolconnlimit 1; role_memberships 0 (noinherit does not stop SET ROLE, so a membership would be a way in); vault_decrypt_access 0; write_grants 0; the privilege query shows select and usage only.
+---
+> -- STEP 4: checks (read only). Expect: rolcanlogin t, rolsuper f, rolbypassrls t, rolconnlimit 2; role_memberships 0 (noinherit does not stop SET ROLE, so a membership would be a way in); vault_decrypt_access 0; write_grants 0; the privilege query shows select and usage only.

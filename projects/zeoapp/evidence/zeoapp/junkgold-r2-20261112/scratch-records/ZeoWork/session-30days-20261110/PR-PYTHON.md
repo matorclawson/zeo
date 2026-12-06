@@ -1,0 +1,16 @@
+sow: zeoapp-SOW-34 rev15
+
+Identity-only App sessions currently expire with the 5–10 minute Connect token. Give the verified local identity session a separate sliding 30-day expiry and persistent cookie; explicit logout, local revocation and allowlist refusal remain effective. Connect wire token lifetimes and delegated-action refresh semantics are unchanged.
+
+Exact head: 1d18c6c458e975624488bf889222b427d4773532
+Release-line base: 7043d1bd4e402665fee6115c3cf006c39c4b4594, as ordered in msg-architect-architect-session-30-days-20261110. Do502 is unchanged; this is its small Python successor, separate from TypeScript parity and installation.
+
+Cause: app/ConversationWeb/services.py:171 clamps identity-only expiry to the token; sessions.py (base lines280–293) refuses on that expiry. Callback cookie omits Max-Age. The patch retains original Connect token metadata, stores an independent local deadline/index, renews secure cookie on authenticated API use, and deletes session/index on logout. Existing ready identity-only rows acquire local expiry on first use; deleted/revoked/uncertain rows are not revived.
+
+Validation: local make ci-static PASS. ENG-UK rodbot UID503 focused session/live composition suites PASS at16:19:12Z; two new controls fail against unchanged7043 as intended. Original focused log14276B sha2569eaf7ca0a7a33265ea17f70d63cf6c26097ee12eaead8fe8f0ad47857d9b6940. Whole make verify NOT_RUN yet: next after the current gate's actual cleanup, per Architect priority. Earlier incomplete fixture-copy attempt remains failed and is not counted as passing.
+
+Tests cover older-than-token and >5minute use, restart, thirty-day idle boundary, sliding renewal, no identity-only refresh/re-exchange, immediate logout/revocation and exact persistent/clear cookie attributes. No new credential, public revocation API, dependency or store migration. No install/release/live/attended acceptance claimed. Both readers and Architect signature required before the normal merger/release sequence.
+
+Documentation-only carry ruling: Architect ans_3e5954d29c381225 explicitly permits the full R3 at205008ea to carry to this head ONLY if every other tree entry is byte-identical and exact-head ci-static passes. git diff205008ea..1d18c6c458e975624488bf889222b427d4773532 lists ONLY app/ZEOPlayground/CHANGELOG.md (bullet moved to avoid the gold-main insertion conflict). Four Python source/test postimages independently hashed equal; full205R3 is still RUNNING, not yet a PASS. Both readers must independently verify identity. Any further non-doc change requires a new full gate.
+
+Final qualification: fresh single make verify R7 PASS at EXACT current1d18c6c458e975624488bf889222b427d4773532,17:07:07Z,1004.998s; clean before/after. Native phases,393Python,27frontendunit and79browser allpassed. Raw123397B SHA0c25827886707380fd711109ff8d2a898323e0b48c18d1fa4873c30a34e11912. Existing App cache150 restored the pinned offline Vite closure and source-default installedChrome/productionVITEprofile were verified first; no download or source change. R3 remains failed; no staged completion is claimed. Both original R7 log/receipt and bounded cleanup are in /Volumes/ZeoWork/zeoapp/session-30days-20261110/review-python-1d18c6c/qualification-r7/. Both independent whole reviews requested; no signature/merge/release/install assumed.
