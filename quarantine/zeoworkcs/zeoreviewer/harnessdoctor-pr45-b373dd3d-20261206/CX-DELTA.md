@@ -1,0 +1,3 @@
+# harnessdoctor #45 b373dd3d CX delta APPROVE H0 M0 L0
+
+Live head b373dd3db76f4a87722a3d07c19c306855b1ef2f, tree 076b63692f01eadb3e6de4a185ce0a01b431f179. Only usage-record.json changed, 101 to 106 cases. Both earlier Lows close. Escaped long-s and Kelvin-sign fixtures and a raw Unicode fixture add positive observations. The negative lookalike fixture keeps its neighboring valid count. Null-to-new-object now has a discriminating two-token output, malformed cases preserve observable prior state, and the wrong-kind Codex row asserts unchanged version, model, and effort. The maintainer reports 106/106 on both implementations and a demonstrated long-s mutation failure. Source delta only.

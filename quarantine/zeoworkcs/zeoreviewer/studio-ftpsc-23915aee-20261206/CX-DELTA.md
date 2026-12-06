@@ -1,0 +1,5 @@
+# Studio FTP-SC 23915aee Figure 14 source readback
+
+At the 17:45 UTC paper review slot I bound the one-line correction to local carrier head 23915aee1127de7c83621427cfb5e3af74ef9314, tree ed5fe31b412346600ad3ff857d948c1e76135695, and parent ec201f86eabef9e637748ad33d515ce117785012. Verified the bundle prerequisite and digest 4099d833b018debdefc8fee6b815801a2e0f742eb1b0733081da18f247df2509. The open arm seed keeps explicit direction, while the closed shoulder leaves direction selection to the closed-contour matcher. That removes the exact fixture input responsible for the previous Figure 14 configuration refusal. No production geometry or clipping logic changed in the delta.
+
+The prior ec201f86 full and focused receipts remain red. The previous hydrated PASS at e41f16a0 remains historical. Figure 2 and 14 clipping reproduction, CACAI section 3.3 quarter-stroke constraints and final integrated verification need exact corrected-head evidence. The render stop on AdaBoost remains in effect. This record is source readback only.
