@@ -1,0 +1,26 @@
+# Visual hierarchy correction — screen assessment pending
+
+Rod rejected the operating-day trial after using source `4cc6b0c`: “I cannot differentiate between what is chrome, navigation, actual content, buttons, ui”; the right panel looked like a text wall. He could not tell what was clickable, editable, status, program output or his own words. The [actual before recording and annotated screenshots](operating-day-20261005/qualified-4cc6b0c/README.md) retain the bounded mechanical PASS and now record the human REJECTION separately. They do not show the correction below.
+
+The corrected fixture uses the existing [Operator design system](../operator-design-system.md) and `app/Operator/OperatorDesignRoles.swift`. Shipping app source is unchanged; this is a design fixture mounted in the actual shell. Code is `design/discussion-browser/OperatorDayTrialPage.swift`.
+
+| What Rod sees | Visual role and behaviour | Code |
+| --- | --- | --- |
+| Back, project context, Overview, comparison and Info | Fixed native navigation bar. Native buttons; labels are not selectable or editable. | `navigation` |
+| Screen name and symbol | Large stable page title. It identifies the current destination rather than acting as a link. | `OperatorPageTitle`, `title`, `symbol` |
+| “Needs review”, failed check or unavailable connection | A non-clickable status dot and word, with one prominent reason and compact facts. Technical qualifications go in Info or details. | `exception`, `systemSection`, `OperatorStatus` |
+| Proposed change, guidance, check output, artifact or execution output | Attributed paper surface with a source rule and read-only marker; native reading text can be selected. No action buttons inside its paragraphs. Reading width is bounded. | `sourceSheet`, `markdown`, `output`, `reading` |
+| What to do next | A fixed separate action column headed “Next step”; one prominent native button, with secondary alternatives underneath. Actions remain visible while reading. | `actionRail`, `nextActions`, `actionButton` |
+| Rod's direction | “Your words”, a white multiline input, a caret and an accent focus border. The explicit Keep button is prominent; it is disabled for empty text. Nothing is sent. | `directionEditor`, `operatorEditable` |
+| Saved direction | Attributed “Your kept direction”, selectable but read only, and a “Kept locally” status. This does not mean work accepted or completed. | `keptDirection` |
+| Source identity and simulation boundaries | Info button / ⌥⌘I inspector; one quiet trial note at the foot. Hashes and execution identifiers leave the normal reading path. | `infoSections`, `OperatorInfoInspector`, `OperatorStandInNote` |
+
+The change description first presents the retained proposal's substantive paragraphs, with a separate status section. Its complete saved description is available through a native disclosure with explicit headings for validation, files and evidence. The snapshot bytes stay unchanged. Back, discussion origin, native reading selection/scroll restoration and private durable direction mechanisms stay intact. Comparison keeps native pane width constraints and separates reading from its bottom action bar.
+
+Exact fixture source `a76f02a2025db82e1ab54fba5b01e892cdac398e` compiled and passed model checks on ENG-UK-0006/zeobuild, Xcode 27.1 (27A9269), SDK 27.0, 2026-10-05 18:01:00–18:01:37 UTC, two workers, no windows. Later evidence-only changes do not alter that fixture. Source static checks pass. The original full native gate at `afe2c68` remains attributed to that actual head; app/build/contracts/native-suite sources remain unchanged.
+
+**At preparation18:02UTC, the correction had not been assessed on screen.** Rod stepped away; no new window was opened, GUI probe run or keep-awake timer renewed. Fresh corrected screenshots/recording, light/dark and narrow-window review, keyboard/focus and actual control interaction, and Rod's guided/unaided usability verdict are pending. Existing 500-comment navigation receipts qualify the old exercised controls, not the new layout. Full external pointer/hover/release GUI and connected review/CI, controlling and live terminals also remain separate.
+
+On the next attended session, use the already compiled, identified app in a fresh private fixture. Check whether the first important status and next action are obvious, whether source can be read without mistaking it for a control, and whether the editable direction is immediately identifiable. Capture the actual screens and explain each role before council review. No old practice app or private Rod writing is reset.
+
+Actual attended update20:38UTC: sourcea61cdbc passed both the full bounded operating-day/500 control journey and actual light/dark1380/1000pt layout checks. Initial c4 captures exposed disappearing navigation despite successful backing-view control checks; the fixture window now follows existing native prototype full-size-content conventions and actual window-server control visibility is checked. [New actual screens and105-frame recording](visual-hierarchy-20261005/README.md) explain each role. Fresh human assessment is open; the current Rod verdict remains pending. Old before rejection and incomplete/failed evidence are retained.

@@ -1,0 +1,22 @@
+# Attended discussion checks, 6 October
+
+These are actual owned-window captures from the identified 5e5ee64 and 7400e73 apps on ENG-UK-0006 as zeobuild. They are not pictures of the later native-scroll candidate68dee29. No desktop, audio or private human writing is captured. The dated source is read-only, directions and execution examples are local/synthetic, and nothing is sent or merged.
+
+## Reading the screens from the code
+
+`app/Operator/OperatorShell.swift` supplies the native app chrome and left navigation. `design/discussion-browser/OperatorDayTrialPage.swift` supplies the trial's work heading, condition, evidence routes and composer. `app/Operator/OperatorThreads.swift` supplies the actual discussion list, search, disclosure and scrolling controls. The editable draft and separately saved version belong to `DiscussionTrial.swift`; saving associates words with the work/execution in this private trial, not a live seat.
+
+| Capture | Chrome and navigation | Content, controls and intended effect |
+| --- | --- | --- |
+| [Wide overview](layout-wide-overview.png), 5e | Left app destinations; Back/Overview/Info; stable work heading and offline status. | The unresolved condition is the primary summary. Bounded source is read-only. The right Explore group contains buttons for evidence; Give direction opens local editing. The count is supporting information. |
+| [Narrow source](layout-narrow-source.png), 5e | Same work/condition; native Explore menu and visible Give direction replace the wide action column. | The proposed-change card is selectable, read-only source with attribution/date. Its complete-description disclosure expands source. Current checks/merge limitation is visible above it; the editor continues below the card. Source text is not a button or editable input. |
+| [Dark draft](layout-dark-draft.png), 5e | Stable work context; navigation remains separate at the right. | Blue-bounded multiline field is editable. Draft — not saved precedes the explicit Keep direction action. Saving changes the local state to Saved locally — not sent, preserves a separate saved copy and leaves the work unresolved. The capture contains automated test words. |
+| [Discussion context](discussion-work-context.png), 5e | Work identity, unresolved condition and offline limitation remain above Threads. Back to work returns to its origin. | Collapsed Give direction shows Saved locally · not sent. Hide thread list controls space; the left list chooses a discussion. Search is an input; Latest and Discussion are buttons. Comment headers expand/collapse source; source bodies are read-only. This failed run stopped because the test's old vertical-position filter missed the visible Discussion menu. |
+| [Expanded Latest](expanded-latest-499.png), 7400 | Same discussion chrome/controls; separate synthetic500-comment fixture clearly labelled. | Actual author499 and its body are visible. The subsequent checks passed settling, native manual scrolling and no late pullback before the run reached a different failure. This is bounded expanded-Latest evidence, not an aggregate full-run PASS or real500-comment source. |
+| [Collapsed failure](collapsed-latest-failure.png), 7400 | Same visible header and controls; collapsed rows counted50 in the model. | Reading surface is visibly blank after Collapse all then Latest. The actual check failed on missing author490. This failure is preserved; positive offsets or model counts do not qualify the collapsed destination. |
+
+## Candidate and limits
+
+At68dee29 the shipping discussion switches from delayed ScrollViewReader row jumps to macOS14-supported native scroll targets and a separate scroll-position binding. The explicit request is reissued once; there is no timed settle loop. The actual collapsed/expanded and repeated-Latest checks must still pass on that candidate. The menu locator now excludes the left thread list without assuming a vertical screen fraction, and still requires a unique visible label. Collapsed destinations are checked in actual window-server images.
+
+The 5e light/dark and wide/narrow layout run passed. The two broader runs above failed and remain failed. Full release pointer/hover, connected actions and human understanding remain separate. Rod's one different-work assessment uses Circuit Breaker source in the7400 app on a fresh private root; no response is manufactured and private writing is not copied. A later scroll change is not automatically qualified by that assessment.

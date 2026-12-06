@@ -1,0 +1,13 @@
+**Created:** 2026-09-12 · **Last-updated:** 2026-09-12 · **Status:** HELD — hosted compiler qualification pending
+
+# Bound the Operator shell compiler expression
+
+Actual hosted native run `34694554370`, job `103555674628`, at PR 113 source `c00db4d94ffeb5e27b56ce2d9abc43590a2f98ad` passed the pinned macOS image/toolchain checks and built the locked renderer product. It then failed the first summary-insertion test compile at `OperatorShell.swift:64`: Swift could not type-check the `body` expression in reasonable time. No test executable ran. Artifact `10297699437` has independently verified raw ZIP SHA256 `5ae27783b152d5d9ab3bf4a305aa66640a1b4b2e465a77b7d3ff7e39082ebb64`.
+
+The correction starts from integration `9d7c2ff9ee73b2f2d3842d62ad3f705ea56b8181` in a new, exclusively owned worktree. It changes only `OperatorShell.swift` and this report. The shell's single expression is separated into private opaque `some View` properties: `workspaceLayout`, `presentedShell`, `commandShell`, then `body`. Expanding those references retains the original nested modifier order. No view struct, layout container, type erasure, identity modifier or state owner is introduced.
+
+The existing appearance callback becomes `configureWriting`, still invoked by the same `onAppear` modifier at the same point in the chain. It retains recording-context capture, fresh source-authority configuration, original-recording navigation, promotion setup, live task lookup/navigation and body-copy setup in their original order, including the weak captures and guards. Existing environment objects, sheets, toolbar, notifications, keyboard controls, asynchronous tasks, selection reactions and cancellation loops remain attached in their original order.
+
+Static expansion of the helper properties and setup method reproduces the original body segment byte for byte after restoring the moved callback's indentation: 11,736 bytes including the body closing delimiter, SHA256 `89304cc7ba23683469be10ee6169672d3c63f18da7664a1376fc9fef3e628b65`. Source preceding and following the decomposed body is also byte-identical. The file grows from 352 to 368 lines. The static whitespace check and commit hook pass. No tests, dependencies, pins or compiler flags are changed.
+
+The diagnosis is grounded in the actual compiler diagnostic; whether these expression boundaries are sufficient must be established by another approved hosted build. Static expansion does not establish compiler success or rendered equivalence. The Principal should qualify the new exact source on the same admitted image through the PR workflow, read the complete evidence, and continue through every retained native test and app build. No compiler, test, app, signer or service ran on the host during this correction.
