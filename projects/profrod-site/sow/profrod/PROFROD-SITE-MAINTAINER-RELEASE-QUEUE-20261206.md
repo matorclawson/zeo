@@ -1,16 +1,16 @@
 ---
 sow: profrod-site-maintainer
-rev: 12
+rev: 13
 created: "2026-12-06"
 updated: "2026-12-06"
-supersedes: e395fff5a50e8470857e229244b819ebf050c18e:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: b8cafbbd5c7aa79fb6ebe0bf083512577aa8f5f1:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: e395fff5a50e8470857e229244b819ebf050c18e
+last_head_sow_repo: b8cafbbd5c7aa79fb6ebe0bf083512577aa8f5f1
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-producer-qualification
@@ -20,7 +20,7 @@ ledger:
   - claim: december-notes-producer-qualification
     state: HELD
     commit: rodriveracom/profrod-site@bedbff6094e58853e1e6bfabb3627ee9b0717622
-    check: Runtime staged the paired-approved source after PR 473.
+    check: Runtime staged the paired-approved source after PR 473. All five publication boundaries and their cache headers passed a source-level rehearsal.
   - claim: installer-producer-qualification
     state: HELD
     commit: rodriveracom/profrod-site@209c14a84903423569cf1bd8f8c956be81510be6
@@ -41,7 +41,7 @@ ledger:
 
 # Prof Rod maintainer release queue
 
-Revision 12, December 6, 2026. This carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
+Revision 13, December 6, 2026. This carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
 
 ## First open item — CDF flashcard download, PR 473
 
@@ -145,6 +145,12 @@ The producer order is unchanged. I replayed the continuation onto the staged PR 
 The pinned toolchain and `npm run content:market` passed on the original collected source with zero findings. The replay passed `git diff --check` and the date and byte checks. Its receipt is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/daily-notes-replay-december-base-20261206/REPLAY-VERIFICATION.json`, SHA-256 `c92b37948e443bde305d1bb05ccebce65b1a7b0777bd39f990ee8024f60c4788`. The replay remains local pending the December stack. Refresh the branch on the accepted December base and run author qualification at the resulting exact head before routing a candidate.
 
 The editor's March 4 delivery `89b4571e-5d81-480b-8653-d09e6106821b` reports CX approval for `c84b3819` with CC still pending. Keep March 4 outside the local series until paired approval is recorded and the intervening dates are accounted for.
+
+## December notes publication rehearsal, PR 475
+
+PR 473 remains first in the producer queue. I rehearsed the next staged candidate in Vite SSR at head `bedbff6094e58853e1e6bfabb3627ee9b0717622`, tree `deba627fc169c76c1baa25fd629b2601972311b4`, with the actual note corpus. For each scheduled day from December 23 through 27, the published set excluded that day's note one second before London midnight and added exactly that day's note at midnight. Earlier notes remained visible. The Cloudflare cache header was `no-store` immediately before each boundary and returned to a 60-second lifetime with revalidation at midnight.
+
+The receipt is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr475-publication-boundaries-20261206/PUBLICATION-BOUNDARIES.json`, SHA-256 `f313a52b3e85cccc80408439ac3b2c2f565d1a058d068739382578267df7e1c8`. Take it as supplemental evidence when PR 475 reaches the head of the producer queue. Recheck live refs at that time and request typed FINAL only against the passing exact-source producer receipt. PR 475's 48-hour point is December 8 at 08:37:18 UTC.
 
 ## Subsequent items
 
