@@ -1,16 +1,16 @@
 ---
 sow: profrod-site-maintainer
-rev: 10
+rev: 11
 created: "2026-12-06"
 updated: "2026-12-06"
-supersedes: 3862ed2d6a66fe8e44bb7dd2c03d8184795d5aac:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 4e2dce8518f3295cafefc335e12728bb002853e6:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: 3862ed2d6a66fe8e44bb7dd2c03d8184795d5aac
+last_head_sow_repo: 4e2dce8518f3295cafefc335e12728bb002853e6
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-producer-qualification
@@ -33,11 +33,15 @@ ledger:
     state: PROGRESS
     commit: rodriveracom/profrod-brand@401115de5a1108f7e10e8dfd11c2a94f7e4bc4cb
     check: Clean gate passed. The old gate accepted committed trailing whitespace. The follow-up rejected dirty and committed fixtures and reported an invalid explicit base.
+  - claim: reviewed-daily-notes-continuation
+    state: HELD
+    commit: rodriveracom/profrod-site@5b84903c53fda6d00845865f46467f0f5d3fb347
+    check: 58 local commits replayed above PR 475. The 62 note dates are consecutive and all 56 reviewed January and February note hashes match.
 ---
 
 # Prof Rod maintainer release queue
 
-Revision 10, December 6, 2026. This carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
+Revision 11, December 6, 2026. This carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
 
 ## First open item — CDF flashcard download, PR 473
 
@@ -132,6 +136,14 @@ I ran the imported `records/validate_lessons.py` from [org-profrodai PR 206](htt
 
 The raw receipt is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/curriculum-import-validator-20261206/VALIDATE-LESSONS.json`, SHA-256 `3f12bf78abf2bb6818c47404060d0dfeacd240e117ff9d2f023f5243ce9dbcf2`. On Ledger's accepted merge receipt, recheck the three validated paths and import manifest on org main, refresh the local README pointer from `94f0e56b5` on current site main, and open the one pointer PR.
 
+## Local daily-note continuation
+
+The producer order is unchanged. I replayed the continuation onto the staged PR 475 head `bedbff6094e58853e1e6bfabb3627ee9b0717622` and retained the original source at `ca1b5c6bda5ef2a0b3f29c4f9162366e39df6b88`. The new local branch `profrod-site-maintainer/daily-notes-december-base-20261206` is at `5b84903c53fda6d00845865f46467f0f5d3fb347`, tree `03f36414703ea7cde634a8c1381517b3949f24e8`. All 58 commits replayed and the 62 notes run daily from December 28, 2026, through February 27, 2027. All 56 January and February note bytes match the paired-review manifest. The skill mapping is identical to the original continuation. Only the inherited CDF comic sharing copy and site middleware differ from the original final tree.
+
+The pinned toolchain and `npm run content:market` passed on the original collected source with zero findings. The replay passed `git diff --check` and the date and byte checks. Its receipt is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/daily-notes-replay-december-base-20261206/REPLAY-VERIFICATION.json`, SHA-256 `c92b37948e443bde305d1bb05ccebce65b1a7b0777bd39f990ee8024f60c4788`. The replay remains local pending the December stack. Refresh the branch on the accepted December base and run author qualification at the resulting exact head before routing a candidate.
+
+The editor's March 4 delivery `89b4571e-5d81-480b-8653-d09e6106821b` reports CX approval for `c84b3819` with CC still pending. Keep March 4 outside the local series until paired approval is recorded and the intervening dates are accounted for.
+
 ## Subsequent items
 
 | Item | Next action |
@@ -141,5 +153,5 @@ The raw receipt is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/curr
 | Curriculum and stale streams | The README pointer is committed locally. Ledger's import PR 206 still needs its accepted merge receipt before the site pointer PR opens. Review Ledger's stale-stream closeout when its PR arrives. |
 | Brand PR 3 | Recheck installed Merger enrollment and attended readback by December 7 at 04:00 UTC. |
 | AdaBoost site PR 478 | Preserve the accepted preview while Studio clears the motion cut. The Studio target is December 13. Joint review precedes release. |
-| January–February notes | Preserve the reviewed local series behind the December stack. |
+| January–February notes | Preserve the verified local replay behind the December stack and requalify on the accepted base. |
 | Go-to-Rust port | The Architect has the request for an assigned repository and row in `a8334ec8-1af9-4493-9664-0e0b5f407a7f`. No row has been assigned in the records read. |
