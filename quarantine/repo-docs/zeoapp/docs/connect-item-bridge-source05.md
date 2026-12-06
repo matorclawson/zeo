@@ -1,0 +1,35 @@
+# Injected private item bridge
+
+sow: zeoapp#294. Architect ans_98eefe29069419b2 grants source/tests after103; Council DESIGN zc-zeoapp-bridge-bf28-v1 amendments A1-A3 apply. This is an uncomposed Foundation-only injected adapter, not a real Keychain adapter. It has no Security calls, OSStatus translation, signing probe, default factory, Add, namespace creation or production composer. The frozen v4 private codec and existing service/account/group namespace are unchanged, including the legacy account name endingv1. No v1 migration or old-writer coexistence is enabled.
+
+verified namespace is a model prerequisite, not proof of code-signing enforcement
+
+The expected team is exactly ten uppercase ASCII letters/digits; injected signature/team/bundle/application-id/exact access-group/no-debugging evidence is checked before each item read/update/delete. Only a gated, consistent not-found is absent. A successful read needs exact attributes, nonsynchronizable data-protection generic-password storage, WhenUnlockedThisDeviceOnly and bytes. Wrong synchronization includes a synchronized lookalike with the same service/account. Missing/wrong attributes, locked/denied/interaction-required/unknown results are unavailable. Only verified-owned corrupt, unsupported v1 or oversize bytes become unrecognized. Read has no side effect and never fabricates a recovery ticket.
+
+## Held mutation capability
+
+The strict bridge implements a separate fenced extension of TransitionItems. Its base update/delete methods always refuse. A strict coordinator refuses acquisition with no fence before touching the item; after acquiring a fence handle it creates a capability with a fileprivate initializer. The bridge validates that capability before encoding and immediately before issue. It is invalidated before fence close, and clear retains it through exact delete and absence verification after invalidating the public view lease. Capturing/reusing a released capability refuses. Model-only snapshot doubles keep their old base interface; their tests are not physical-fence evidence. The capability expresses the injected coordinator's held-handle precondition; real composition must bind the admitted stable namespace and trusted physical file-fence implementation. This is not protection against malicious code inside the process or an uncooperative same-user writer.
+
+## Before issue versus unknown after issue
+
+Gate, complete codec validation, task cancellation and capability checks run before the sole update/delete call; refusal there is refusedBeforeIssue and sends zero mutation calls. Update is exact and update-only, never Add. Once the callback starts, its throw, non-success result, cancellation or stale capability is issuedUnknown. Synthetic status categories conservatively require readback; they do not claim exhaustive Darwin semantics or a real atomicity guarantee.
+
+The coordinator observes update uncertainty under the held fence and still refuses to acknowledge begin: zero POST even if readback sees pending. A commit error enters the lifecycle's ambiguity attempt then reload, with zero GET or repeated POST. If the write actually installed the exact replacement, a later explicit restore may use the reloaded ready value. If it did not, pending/ambiguous remains blocking. No old token pair is reconstructed or replayed. An issued delete is never repeated; gated readback of absent alone can confirm local clear, otherwise unavailable. A cancelled task may be unable to read back; it remains unavailable/recovery-required and a later noncancelled holder must reload. Readback is an observation, not sudden-power-loss proof.
+
+## Explicit clear and source policy
+
+Owned legacy/unrecognized bytes are not deleted by restore, refresh or rotation. Clear ordinary intent first asks for confirmation; only an explicit unrecognized intent permits exact deletion. Stale confirmation for a now-ready item refuses. Existing pending/ambiguous confirmation and server-grant explanation remain. Unrelated sentinel preservation is checked in the persistent in-memory byte fixture; no physical Keychain persistence or namespace isolation is inferred.
+
+Session descriptions and mirrors now redact device/expiry as well as tokens. The existing shared full-device and date-domain policy also validates reloaded ready sessions and injected rotated replacements before use or mutation. Current source freshness checks remain separate. These are declared integration changes; v1 physical load/save remain unconstructed and unchanged in this slice (the103 shared decoder narrowing still applies).
+
+## Proof and later holds
+
+Required connect-item-bridge-test exercises exact requests, refused/unrecognized mapping, physical synthetic file-fence capability, stale/no permit, persisted-byte preservation, unknown outcomes before/after application, cancellation, no resurrection or replay, legacy explicit clear and injected invalid sessions. Gate status is NOT_RUN at source preparation. Native compilation, compiled controls and full make verify run only ENG-UK/zeobuild under ordinary V11/two workers. A source-static PASS is not native proof. Tests use tiny synthetic values under owned TMPDIR and no operator credential.
+
+Real item/status mapping, signed-Mac C/D identity and crash persistence remain later gates. Before a real writer: cause-specific recovery with a corrective action reaching the UI and restart-after-poison evidence. Before a real composer: production initializer/source verification excluding the fixture hook, every v1-writing binary excluded, approved roots/transport and App admission. GUI295 still needs fresh attended/unlocked foreground. Live handshake, release/sign/install/account/service and broadcast studio are untouched.
+
+## Review follow-through
+
+R1 replaces the constant sentinel with a namespace-keyed mutable item dictionary containing a real unrelated entry. Read, update and delete route through the request key; actual second-entry bytes are compared after mutation. Unknown begin now reloads again under the same lease and immediately presents recovery-required plus the observed device/ticket context when pending/ambiguous exists. Ready/unreadable results stay unavailable; no POST is allowed by the failed begin. Empty successful bytes explicitly mean unavailable, not a clearable unrecognized value.
+
+Delete not-found with a still-present item and unknown-not-applied now require readback and remain unavailable; neither is replayed. The physical-lock probe checks clear deletion and subsequent absence readback as well as begin. Successful tiny synthetic directories are removed only after test leases end; failures remain. Native TMPDIR must be an actual owned /Users/zeobuild/zeoapp/ path, as the contributor instructions already require. Compound controls demonstrate the combined policy only, not independent necessity of every redundant guard. A future composer must bind the exact bridge namespace, coordinator and trusted real file fence one-to-one; an injected conformer or captured model permit does not prove that binding. No production composer is introduced.
