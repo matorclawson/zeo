@@ -1,16 +1,16 @@
 ---
 sow: profrod-site-maintainer
-rev: 15
+rev: 16
 created: "2026-12-06"
 updated: "2026-12-07"
-supersedes: 6bdd1af7b306e93f96a29ab7445cc093c797008e:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 89c2cd6017470ccf97e522837c81a51bbfd05cdf:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: 6bdd1af7b306e93f96a29ab7445cc093c797008e
+last_head_sow_repo: 89c2cd6017470ccf97e522837c81a51bbfd05cdf
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-producer-qualification
@@ -29,6 +29,10 @@ ledger:
     state: HELD
     commit: rodriveracom/profrod-site@94f0e56b51d9fb0bc91e306d884dbbf9dadc0b39
     check: Local README-only patch passed git diff --check. Fourteen imported blobs match the archived site source. The pinned validator passed 31 lesson records and 15 claims.
+  - claim: stale-stream-closeout-owner-review
+    state: PROGRESS
+    commit: rodriveracom/org-profrodai@3f164b921168a0a15b8bc399ea98aa8ce0803ab0
+    check: Verified nine exact targets and verdicts. The course-resources merge SHA is correct, and Ledger has the request to fix its repository qualifier.
   - claim: brand-merger-enrollment
     state: BLOCKED
     commit: rodriveracom/profrod-brand@a82708f33f39dba36556b3a3eb4e97c9b5466687
@@ -45,7 +49,7 @@ ledger:
 
 # Prof Rod maintainer release queue
 
-Revision 15, December 7, 2026. This carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
+Revision 16, December 7, 2026. This carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
 
 ## First open item — CDF flashcard download, PR 473
 
@@ -146,6 +150,12 @@ I ran the imported `records/validate_lessons.py` from [org-profrodai PR 206](htt
 
 The raw receipt is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/curriculum-import-validator-20261206/VALIDATE-LESSONS.json`, SHA-256 `3f12bf78abf2bb6818c47404060d0dfeacd240e117ff9d2f023f5243ce9dbcf2`. On Ledger's accepted merge receipt, recheck the three validated paths and import manifest on org main, refresh the local README pointer from `94f0e56b5` on current site main, and open the one pointer PR.
 
+## Stale-stream closeouts, org-profrodai PR 211
+
+Ledger filed nine records in [PR 211](https://github.com/rodriveracom/org-profrodai/pull/211). The first draft pointed four records at different predecessors. Ledger corrected those references and retained the same closeout record numbers. I verified nine additions, five DONE and four ABANDONED verdicts, the exact predecessor targets, and the corrected content-persona-review SOW-61 filing at head `3f164b921168a0a15b8bc399ea98aa8ce0803ab0`. The owner approval is in `9669badf-bec6-42e1-a9c6-d76872084546`, acknowledged by Ledger in `251b83ad-72f5-4d99-b22b-b19735aac808`.
+
+The follow-up source check verified the two handover filing commits, site PRs 76, 77, and 279, course-resources PR 1, and the October 26 unmerged closure of sovereign-agent-resources PR 21. The course-resources record names `rodriveracom/profrodai-resources`, while [the cited PR 1](https://github.com/profrodai/profrodai-resources/pull/1) merged in `profrodai/profrodai-resources` at the recorded SHA. I requested the repository qualifier correction in `c0d1bbc6-86e0-4769-8620-ae53e6131439`. Recheck the refreshed #211 head against the approved targets before the Architect's signed check and merge. The tenth old stream closeout belongs in the separate org-zeroemployeeorg PR. The curriculum import remains separate in #206.
+
 ## Local daily-note continuation
 
 The producer order is unchanged. I replayed the continuation onto the staged PR 475 head `bedbff6094e58853e1e6bfabb3627ee9b0717622` and retained the original source at `ca1b5c6bda5ef2a0b3f29c4f9162366e39df6b88`. The new local branch `profrod-site-maintainer/daily-notes-december-base-20261206` is at `5b84903c53fda6d00845865f46467f0f5d3fb347`, tree `03f36414703ea7cde634a8c1381517b3949f24e8`. All 58 commits replayed and the 62 notes run daily from December 28, 2026, through February 27, 2027. All 56 January and February note bytes match the paired-review manifest. The skill mapping is identical to the original continuation. Only the inherited CDF comic sharing copy and site middleware differ from the original final tree.
@@ -170,7 +180,7 @@ The receipt is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr475-pu
 | --- | --- |
 | Site PR 475 | Follow PR 473 in the staged ENG-UK queue. Recheck source pins before admission. The 48-hour point is December 8 at 08:37:18 UTC. |
 | Site PR 477 | Obtain Runtime confirmation against request `b0a06243-42fa-498c-a4d7-71790971ce03`. Keep behind 473 and 475. The 48-hour point is December 8 at 12:25:08 UTC. |
-| Curriculum and stale streams | The README pointer is committed locally. Ledger's import PR 206 still needs its accepted merge receipt before the site pointer PR opens. Review Ledger's stale-stream closeout when its PR arrives. |
+| Curriculum and stale streams | The README pointer is committed locally. Ledger's import PR 206 still needs its accepted merge receipt before the site pointer PR opens. Recheck the course-resources qualifier on Ledger's refreshed closeout PR 211. |
 | Brand PR 3 | The December 7 checkpoint identified the v5 enrollment candidate. Verify the remaining review, installed readbacks, and operator signature before the attended merge. |
 | AdaBoost site PR 478 | Preserve the accepted preview while Studio clears the motion cut. The Studio target is December 13. Joint review precedes release. |
 | January–February notes | Preserve the verified local replay behind the December stack and requalify on the accepted base. |
