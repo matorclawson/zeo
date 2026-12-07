@@ -1,22 +1,22 @@
 ---
 sow: profrod-site-maintainer
-rev: 30
+rev: 31
 created: "2026-12-06"
 updated: "2026-12-07"
-supersedes: 74107f273001c9ed2d98707283195c74153cd84c:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 70145b764b0292c4184ee5f9e70c9c880c975a2b:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: 74107f273001c9ed2d98707283195c74153cd84c
+last_head_sow_repo: 70145b764b0292c4184ee5f9e70c9c880c975a2b
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-producer-qualification
     state: BLOCKED
     commit: rodriveracom/profrod-site@15d12c45454fc7c1c3110e950ef424aa44876453
-    check: Source pins match. Vite SSR exercised the real route at the London publication boundary and verified the nine-card payload byte for byte. The candidate is preserved in a Git bundle that passed an isolated restore rehearsal and the current public note and download responses are captured. The public readback check is available as a pinned runner and passed its reviewed-deck and negative-case rehearsal. All card source pointers and exact numeric answers were checked. The source-only queue rehearsal preserved all 16 reviewed changed blobs. The December 7 cutoff checkpoint verified the GitHub and fork refs, all eight changed blobs, the handoff manifest, and the public baseline. The approval messages, all eight reviewed blobs and the GitHub prospective landing tree have one source binding. An independent patch recovery reproduced the exact reviewed and staged integration trees and restored both starting trees on reverse apply. The exact-head title check passed for 250 titles. Four more exact-head static targets passed for engine imports, fonts, route metadata, and RLS coverage. The exact-head content lint, skill map and publication-calendar targets passed. The stage coverage receipt identifies the remaining build and publication checks. The Runtime evidence index verifies 12 artifacts at the pinned source and landing tree. Three further exact-head image checks passed. Editorial registry coverage and the exact note-to-deck source binding passed. Nine exact-source probes verified publication and Cloudflare cache boundaries, including London daylight saving. Operator disposition and the producer receipt remain open.
+    check: Source pins match. Vite SSR exercised the real route at the London publication boundary and verified the nine-card payload byte for byte. The candidate is preserved in a Git bundle that passed an isolated restore rehearsal and the current public note and download responses are captured. The revised public readback runner reports both endpoint statuses and release identities. It rejected the live pre-release response and passed the reviewed-deck fixture. All card source pointers and exact numeric answers were checked. The source-only queue rehearsal preserved all 16 reviewed changed blobs. The December 7 cutoff checkpoint verified the GitHub and fork refs, all eight changed blobs, the handoff manifest, and the public baseline. The approval messages, all eight reviewed blobs and the GitHub prospective landing tree have one source binding. An independent patch recovery reproduced the exact reviewed and staged integration trees and restored both starting trees on reverse apply. The exact-head title check passed for 250 titles. Four more exact-head static targets passed for engine imports, fonts, route metadata, and RLS coverage. The exact-head content lint, skill map and publication-calendar targets passed. The stage coverage receipt identifies the remaining build and publication checks. The Runtime evidence index verifies 12 artifacts at the pinned source and landing tree. Three further exact-head image checks passed. Editorial registry coverage and the exact note-to-deck source binding passed. Nine exact-source probes verified publication and Cloudflare cache boundaries, including London daylight saving. Operator disposition and the producer receipt remain open.
   - claim: december-notes-producer-qualification
     state: HELD
     commit: rodriveracom/profrod-site@bedbff6094e58853e1e6bfabb3627ee9b0717622
@@ -53,7 +53,7 @@ ledger:
 
 # Prof Rod maintainer release queue
 
-Revision 30, December 7, 2026. This incorporates the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
+Revision 31, December 7, 2026. This incorporates the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
 
 ## First open item — CDF flashcard download, PR 473
 
@@ -103,7 +103,9 @@ Keep the patch and receipt alongside the fork branch and bundle if the draft rea
 
 ## Public readback after authorized activation
 
-The runnable copy of the check below is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr473-public-readback-handoff-20261207/verify-public-readback.py`, SHA-256 `a327541a3229ce2e945167e1bd2a379d653d127a4f29b3ff920c8a1ad80d0650`. I verified it against the nine-card deck at the paired-approved source and its pinned Vite route receipt. It accepted a fixture with the reviewed bytes and rejected ten cases, including release drift, the recorded pre-release 404, a missing note link, and altered deck bytes. Rehearsal receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr473-public-readback-handoff-20261207/READBACK-RUNNER-REHEARSAL.json`, SHA-256 `35d638ba90ebcfafd8f4514f99bc5695568040ae901506b44106cc76c07c99bc`. After authorized activation, give the runner the accepted source identity and a deck file extracted from that accepted source, then keep its JSON result with the live release receipt. PR 473 still requires the operator's live-ref disposition and Runtime qualification.
+Use `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr473-public-readback-handoff-20261207/verify-public-readback-v2.py`, SHA-256 `1f7202e99ee1b2257df80258d3c1c497141fa50db78bff6a25e0c4477a9560de`, with the accepted source identity and the deck extracted from that source. Version 2 records both endpoint statuses and source identities in JSON, reports a nonzero result when the check fails, and rejects redirects on the canonical requests. The real public baseline returned HTTP 200 on the note and 404 on the deck, both at `72b2a44fa45611926dac543680598e4f95b53287`. The runner rejected that baseline as expected. The success, 404, and redirect fixtures also passed. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr473-public-readback-handoff-20261207/READBACK-V2-REHEARSAL.json`, SHA-256 `77be3bd9d0cb2780cf6af82da6b2c0c154339be855d1919a8fbdb70cc5969d0f`. Keep the runner output with the activation receipt when the approved release becomes public.
+
+The archived first runner is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr473-public-readback-handoff-20261207/verify-public-readback.py`, SHA-256 `a327541a3229ce2e945167e1bd2a379d653d127a4f29b3ff920c8a1ad80d0650`. I verified it against the nine-card deck at the paired-approved source and its pinned Vite route receipt. It accepted a fixture with the reviewed bytes and rejected ten cases, including release drift, the recorded pre-release 404, a missing note link, and altered deck bytes. Rehearsal receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr473-public-readback-handoff-20261207/READBACK-RUNNER-REHEARSAL.json`, SHA-256 `35d638ba90ebcfafd8f4514f99bc5695568040ae901506b44106cc76c07c99bc`. After authorized activation, give the runner the accepted source identity and a deck file extracted from that accepted source, then keep its JSON result with the live release receipt. PR 473 still requires the operator's live-ref disposition and Runtime qualification.
 
 Use the expected source identity from the accepted activation receipt and a local copy of the deck from that accepted source. The check reads the two canonical URLs and verifies HTTP 200, release identity on both responses, the link on the note, the JSON attachment and noindex headers, and byte equality with the released deck. The rehearsal accepted a fixture built from the exact-candidate route receipt and committed deck. It rejected the observed old release, HTTP 404, a missing link, an incorrect disposition, and altered bytes. Run the live check only after authorized activation and retain its output with the release readback.
 
