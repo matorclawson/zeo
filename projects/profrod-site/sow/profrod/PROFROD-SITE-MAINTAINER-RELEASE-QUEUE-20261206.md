@@ -1,16 +1,16 @@
 ---
 sow: profrod-site-maintainer
-rev: 79
+rev: 80
 created: "2026-12-06"
 updated: "2026-12-07"
-supersedes: 9896764a471fd3be12bb171b03e7cb8d4f1c606e:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: ba915772e4222c1e9e4ad916e7830eac39ab248c:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: 9896764a471fd3be12bb171b03e7cb8d4f1c606e
+last_head_sow_repo: ba915772e4222c1e9e4ad916e7830eac39ab248c
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-own-gate
@@ -53,7 +53,7 @@ ledger:
 
 # Prof Rod maintainer release queue
 
-Revision 79, December 7, 2026. This incorporates the [14:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1431Z.md), the [13:33 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1333Z.md), the [10:12 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1012Z.md) and the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
+Revision 80, December 7, 2026. This incorporates the [14:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1431Z.md), the [13:33 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1333Z.md), the [10:12 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1012Z.md) and the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
 
 ## Own gate execution
 
@@ -399,6 +399,8 @@ The editor sent paired source approvals for April 15 (missing completely at rand
 **Editor-chain gate failure.** The editor’s ENG-UK run under `dt host-lock` on `340b674a89579c785a26d38059783d3390d5c395` exited 2 at stage 0 `check-author-public-metadata-links`, per mail `1c5a5906-0a22-45bf-9b20-b9b9403f7473`. I verified the log and held-link list against their manifest in `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/notes-may06-20261207`. The log records 41 held-target links across 31 notes and a 104-character May 5 lead. The editor owns the changes, paired delta and new exact-head gate. Hold the failing chain and retain the source approvals and standalone custody as earlier evidence. The April 5 exact-tree gate and #473 own gate keep their separate pins.
 
 **May 5 approval withdrawn.** The editor withdrew the v2 PASS in mail `d905cbcf-7b67-435f-94e7-024c3702bc22` and put v3 back with CC and CX. A read-only Git check matched head `a155bf2d2b709335ab6479bf249f841193676645`, tree `72b138d454f62bda2011d56f1a6cfab55eaecaac` and stable patch ID `07cc5a89204e626c564bb0d30bd0eec273a6d7a6`. Keep the v2 custody receipt as historical evidence and hold May 5 for fresh paired approval and the corrected chain gate. April 14 through May 4 retain their current source pins until the editor sends batch updates.
+
+**Held-link batch 1.** Editor mail `4f932e15-b774-49d0-8811-874ac65e103f` supersedes the paired heads for April 28 and 30 and May 1–4. Their changes are back with CC and CX. April 29 was rehashed with the same patch. May 5 remains reopened, with its head remapped in the batch. April 14–27 are unchanged in this update. I matched all 12 handoff checksums and applied each of the nine patches in an isolated index, reproducing every committed tree through `4098dcbea25460f43d1d69022b35e6f324a10a43` / `d3e8238c6c2bce0977ebb95a00b35cad8f116c6b`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH1-CUSTODY.json` (SHA-256 `262f02bb667878748baca66f4c8a6e7e5c8b1c0f3c7269d79bc7c9cf75a19208`). Keep the affected notes held for refreshed review and the editor’s passing exact-head gate.
 
 ## December notes publication rehearsal, PR 475
 
