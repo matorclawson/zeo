@@ -4,6 +4,7 @@ mod audit_scan;
 mod directories;
 mod host_init;
 mod install;
+mod schedule;
 mod service_users;
 
 use std::{env, ffi::OsString, io, path::Path, process::ExitCode};
@@ -25,10 +26,51 @@ fn main() -> ExitCode {
     match args.as_slice() {
         [host, init, options @ ..] if host == "host" && init == "init" => run_init(options),
         [host, audit, options @ ..] if host == "host" && audit == "audit" => run_audit(options),
+        [host, schedule, account, client, seat, owners]
+            if host == "host" && schedule == "schedule" =>
+        {
+            run_schedule(account, client, seat, owners)
+        }
         [install, tool, version, release] if install == "install" => {
             run_install(tool, version, release)
         }
         _ => usage(),
+    }
+}
+
+fn run_schedule(
+    account: &OsString,
+    client: &OsString,
+    seat: &OsString,
+    owners: &OsString,
+) -> ExitCode {
+    let (Some(account), Some(seat)) = (account.to_str(), seat.to_str()) else {
+        return usage();
+    };
+    let result = zeo_paths::configured_root().and_then(|root| {
+        let zeo = env::current_exe()?.canonicalize()?;
+        let job = schedule::Job {
+            root: &root,
+            zeo: &zeo,
+            account,
+            client: Path::new(client),
+            seat,
+            owners: Path::new(owners),
+        };
+        schedule::write(&job, schedule::Kind::native())
+    });
+    match result {
+        Ok((files, commands)) => {
+            for file in &files {
+                println!("Wrote {}", file.display());
+            }
+            println!("Operator, to install as root: {commands}");
+            ExitCode::SUCCESS
+        }
+        Err(error) => {
+            eprintln!("Schedule refused: {error}");
+            ExitCode::from(2)
+        }
     }
 }
 
@@ -153,6 +195,7 @@ fn usage() -> ExitCode {
     eprintln!("usage: ZEO_ROOT=ABS_PATH zeo host init [--service-user ACCOUNT[=FOLDER]]...");
     eprintln!("       zeo host audit [--cleanup-stale] [--mail ABS_OAI_CLIENT SEAT OWNER_MAP]");
     eprintln!("       zeo host audit --layout-only [--write-report]");
+    eprintln!("       zeo host schedule ACCOUNT ABS_OAI_CLIENT SEAT OWNER_MAP");
     eprintln!("       ZEO_ROOT=ABS_PATH zeo install TOOL VERSION RELEASE_DIR");
     ExitCode::from(2)
 }
