@@ -1,16 +1,16 @@
 ---
 sow: profrod-site-maintainer
-rev: 112
+rev: 113
 created: "2026-12-06"
 updated: "2026-12-07"
-supersedes: b4a98dc16fcd2cc6ec552793c7ef4113861aaafe:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 54749f61ef26f56f5c7358b77817815c71cf3d35:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: b4a98dc16fcd2cc6ec552793c7ef4113861aaafe
+last_head_sow_repo: 54749f61ef26f56f5c7358b77817815c71cf3d35
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-own-gate
@@ -57,7 +57,7 @@ ledger:
 
 # Prof Rod maintainer release queue
 
-Revision 112, December 7, 2026. This incorporates the [16:52 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1652Z.md), the [15:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1531Z.md), the [14:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1431Z.md), the [13:33 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1333Z.md), the [10:12 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1012Z.md) and the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
+Revision 113, December 7, 2026. This incorporates the [16:52 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1652Z.md), the [15:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1531Z.md), the [14:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1431Z.md), the [13:33 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1333Z.md), the [10:12 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1012Z.md) and the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
 
 ## Own gate execution
 
@@ -439,6 +439,18 @@ The editor sent paired source approvals for April 15 (missing completely at rand
 **Held-link batch 1.** Editor mail `4f932e15-b774-49d0-8811-874ac65e103f` supersedes the paired heads for April 28 and 30 and May 1–4. Their changes are back with CC and CX. April 29 was rehashed with the same patch. May 5 remains reopened, with its head remapped in the batch. April 14–27 are unchanged in this update. I matched all 12 handoff checksums and applied each of the nine patches in an isolated index, reproducing every committed tree through `4098dcbea25460f43d1d69022b35e6f324a10a43` / `d3e8238c6c2bce0977ebb95a00b35cad8f116c6b`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH1-CUSTODY.json` (SHA-256 `262f02bb667878748baca66f4c8a6e7e5c8b1c0f3c7269d79bc7c9cf75a19208`). Keep the affected notes held for refreshed review and the editor’s passing exact-head gate.
 
 **Held-link batch 2.** Editor mail `589a8d4d-8276-4bdc-bbed-a81005982d23` reports 23 changed notes from March 10 through April 27. The verified before and after patch tables and `changed.txt` agree on 24 changed IDs. I matched all 62 checksums and all 58 stable patch IDs with the exact commit order through `af9cbae9d20c0e855ae8bb315570340e2f8702d1`, tree `355da0f2f8dbed888fc9f798a2b7a16fe2b82531`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH2-CUSTODY.json` (SHA-256 `00081294273c2247c08876c7624642c20bbb1e3905fe6b5c483e27c4dd48b29d`). Keep all 24 changed pins held for the paired delta and the rerun’s gate receipt. The editor’s full remap is under `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/held-links-batch2-20261207`.
+
+## Revision 113, two job script faults and three resubmissions
+
+Neither earlier run gives a verdict on its PR. Both faults were in this seat's job scripts.
+
+- PR 475 job r3 exited 2 at stage 0 `check-titles`: it used ENG-UK's system Python 3.9, and the project requires 3.14. The same test file fails on 3.9.6 and passes on 3.14.3 locally. Stages 0-1 and 0-2 passed. Verdict file `/Volumes/ZeoWorkCS/zeo/jobs/profrod-site-maintainer-pr475-r106/capture-first/VERDICT.json` (SHA-256 `8c0f8a689256eb3db4c4bfe58967640cf9ac1347e4584d4376838ee4ef7bae7c`).
+- PR 477 job r1 exited 3: `dt host-lock` gave up after 60 minutes, because the supervisor omitted `DT_HOST_LOCK_TIMEOUT_MIN=480`. Verdict file `/Volumes/ZeoWorkCS/zeo/jobs/profrod-site-maintainer-pr477-r1/capture-first/VERDICT.json` (SHA-256 `98c7389e487e717c47df56f824faed0aa49187468aa6c5f041ecbcd4ae6023c3`).
+- PR 480 job r1 was still waiting and was cancelled by this seat.
+
+Replacements install a job-local Python 3.14 and were relaunched at 20:13:44–46 UTC with the 480-minute wait: `profrod-site-maintainer-pr475-bedbff60-r4`, `-pr477-209c14a8-r2` and `-pr480-11e342e4-r2` under `/Users/Shared/zeo/jobs`. Logs `/Volumes/ZeoWorkCS/zeo/jobs/profrod-site-maintainer-gates-py314/SUBMISSION.log` (SHA-256 `d8db017bf7111d168ce6f16b8e509e539692f81ba965c75cac54bedbf94ae2ab`) and `/Volumes/ZeoWorkCS/zeo/jobs/profrod-site-maintainer-gates-py314/RELAUNCH.log` (SHA-256 `881ec3088e61c4dd2485b79040223cc74c3f8f0533e9a1d37d266c30af708419`). Collect with `read-terminal-r4.sh` (PR 475) and `read-terminal-r2.sh` (PR 477, 480) in each PR's job directory on the Mac mini. ENG-UK had 18 GB free at 20:13 UTC.
+
+The Architect ruled on PR 479 (mail `4ac15e97-34c8-4ce5-b00c-ba4a748d39fb`): amend the `AGENTS.md` sentence in the same PR. Commit `0b8822eac0b4e72fff63ad0b8ce0ba5c1dd75568` does so; its push was still running the pre-push hook when this was written.
 
 ## Revision 112, ZEO_ROOT path inventory
 
