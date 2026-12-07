@@ -1,7 +1,7 @@
 use std::io;
 use syn::{
     punctuated::Punctuated, spanned::Spanned, visit::Visit, BinOp, Expr, ExprBinary, ExprCall,
-    ExprLit, ExprMethodCall, Field, ItemStruct, Lit, LitStr, Meta, Pat, Token, Type,
+    ExprLit, ExprMethodCall, Field, ItemEnum, ItemStruct, Lit, LitStr, Meta, Pat, Token, Type,
 };
 
 use crate::sensitive_flags::{is_sensitive, option_literal, Finding};
@@ -67,12 +67,23 @@ impl Arguments {
         let mut sensitive = id.as_ref().is_some_and(|id| is_sensitive(&id.value()));
         let mut takes_value = true;
         let mut named = false;
+        let mut short = None;
         let mut names = Vec::new();
         for call in &calls {
             let method = call.method.to_string();
             let first = call.args.first();
             match method.as_str() {
-                "short" | "short_alias" | "short_aliases" | "visible_short_alias" => named = true,
+                "short" => {
+                    named = true;
+                    if let Some(Expr::Lit(ExprLit {
+                        lit: Lit::Char(letter),
+                        ..
+                    })) = first
+                    {
+                        short = Some(letter.clone());
+                    }
+                }
+                "short_alias" | "short_aliases" | "visible_short_alias" => named = true,
                 "long" | "alias" | "visible_alias" => {
                     named = true;
                     names.extend(first.and_then(string_literal));
@@ -108,6 +119,14 @@ impl Arguments {
                 _ => {}
             }
         }
+        if takes_value && sensitive && names.is_empty() {
+            if let Some(letter) = &short {
+                self.findings.push(Finding::option(
+                    letter.span().start().line,
+                    format!("-{}", letter.value()),
+                ));
+            }
+        }
         if takes_value && !named && sensitive {
             if let Some(id) = &id {
                 self.findings
@@ -136,6 +155,23 @@ impl Arguments {
         }
         true
     }
+}
+
+fn derives(attributes: &[syn::Attribute], traits: &[&str]) -> bool {
+    attributes
+        .iter()
+        .filter(|attribute| attribute.path().is_ident("derive"))
+        .filter_map(|attribute| {
+            attribute
+                .parse_args_with(Punctuated::<syn::Path, Token![,]>::parse_terminated)
+                .ok()
+        })
+        .flatten()
+        .any(|path| {
+            path.segments
+                .last()
+                .is_some_and(|segment| traits.iter().any(|name| segment.ident == name))
+        })
 }
 
 fn is_arg_new(call: &ExprCall) -> bool {
@@ -177,23 +213,16 @@ fn is_switch_action(action: &str) -> bool {
 
 impl<'ast> Visit<'ast> for Arguments {
     fn visit_item_struct(&mut self, item: &'ast ItemStruct) {
-        let derives_clap = item
-            .attrs
-            .iter()
-            .filter(|attribute| attribute.path().is_ident("derive"))
-            .filter_map(|attribute| {
-                attribute
-                    .parse_args_with(Punctuated::<syn::Path, Token![,]>::parse_terminated)
-                    .ok()
-            })
-            .flatten()
-            .any(|path| {
-                path.segments.last().is_some_and(|segment| {
-                    matches!(segment.ident.to_string().as_str(), "Parser" | "Args")
-                })
-            });
+        let derives_clap = derives(&item.attrs, &["Parser", "Args"]);
         let outer = std::mem::replace(&mut self.clap_struct, derives_clap);
         syn::visit::visit_item_struct(self, item);
+        self.clap_struct = outer;
+    }
+
+    /// The named fields of a `Subcommand` enum's variants are that subcommand's arguments.
+    fn visit_item_enum(&mut self, item: &'ast ItemEnum) {
+        let outer = std::mem::replace(&mut self.clap_struct, derives(&item.attrs, &["Subcommand"]));
+        syn::visit::visit_item_enum(self, item);
         self.clap_struct = outer;
     }
 
@@ -292,6 +321,30 @@ impl<'ast> Visit<'ast> for Arguments {
                         })
                     })
             });
+        let has_long = options.iter().any(|option| option.path().is_ident("long"));
+        if takes_sensitive_value && !has_long {
+            if let Some(short) = options
+                .iter()
+                .find(|option| option.path().is_ident("short"))
+            {
+                let letter = match short {
+                    Meta::NameValue(value) => match &value.value {
+                        Expr::Lit(ExprLit {
+                            lit: Lit::Char(letter),
+                            ..
+                        }) => Some(letter.value()),
+                        _ => None,
+                    },
+                    _ => ident.to_string().chars().next(),
+                };
+                if let Some(letter) = letter {
+                    self.findings.push(Finding::option(
+                        short.span().start().line,
+                        format!("-{letter}"),
+                    ));
+                }
+            }
+        }
         if self.clap_struct && !named && !nested && takes_sensitive_value {
             self.findings.push(Finding::positional(
                 ident.span().start().line,
@@ -499,7 +552,50 @@ fn command() -> Command {
                 (3, "token", true),
                 (5, "input", true),
                 (6, "api-key", false),
+                (8, "-p", false),
                 (22, "recovery_code", true),
+                (24, "-s", false),
+            ]
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn checks_short_options_and_subcommand_fields() -> io::Result<()> {
+        let source = r#"#[derive(Parser)]
+struct Cli {
+    #[arg(short)]
+    password: String,
+    #[arg(short = 'k', value_name = "API_KEY")]
+    key: String,
+    #[arg(short, long)]
+    token: String,
+    #[arg(short)]
+    verbose: bool,
+}
+#[derive(Subcommand)]
+enum Command {
+    Login { secret: String, #[arg(long)] user: String },
+}
+enum Plain {
+    Login { secret: String },
+}
+fn command() -> Command {
+    Command::new("x").arg(Arg::new("pin").short('p'))
+}
+"#;
+        let findings = check(source)?;
+        assert_eq!(
+            findings
+                .iter()
+                .map(|finding| (finding.line, finding.name.as_str(), finding.positional))
+                .collect::<Vec<_>>(),
+            [
+                (3, "-p", false),
+                (5, "-k", false),
+                (7, "token", false),
+                (14, "secret", true),
+                (20, "-p", false),
             ]
         );
         Ok(())

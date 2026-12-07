@@ -282,8 +282,13 @@ fn scan(repo: &Path, preview: Preview) -> io::Result<usize> {
                         finding.name
                     );
                 } else {
+                    let dashes = if finding.name.starts_with('-') {
+                        ""
+                    } else {
+                        "--"
+                    };
                     eprintln!(
-                        "{}:{}: L7: read --{} from stdin, the clipboard, or a file",
+                        "{}:{}: L7: read {dashes}{} from stdin, the clipboard, or a file",
                         path.display(),
                         finding.line,
                         finding.name
