@@ -14,7 +14,10 @@ use rustix::{
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 
-use crate::audit::{Finding, Rule, DIRECTORY};
+use crate::{
+    audit::{Finding, Rule},
+    directories::{open_directory, DIRECTORY},
+};
 
 const DAY: u64 = 86_400;
 const HOUR: u64 = 3_600;
@@ -99,7 +102,7 @@ impl<'a> Walker<'a> {
         path: &Path,
         visit: &mut impl FnMut(&mut Scan, Entry<'_>) -> io::Result<()>,
     ) -> io::Result<()> {
-        let directory = super::audit::open_directory(path)?;
+        let directory = open_directory(path)?;
         self.walk(&directory, path, 0, visit);
         Ok(())
     }

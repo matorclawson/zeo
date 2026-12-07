@@ -2,22 +2,21 @@ use std::{
     fs::File,
     io::{self, Write},
     os::fd::OwnedFd,
-    path::{Component, Path},
+    path::Path,
     process::Command,
     time::{SystemTime, UNIX_EPOCH},
 };
 
-use crate::{audit_mail, audit_scan};
-use rustix::fs::{self, AtFlags, Mode, OFlags, CWD};
+use crate::{
+    audit_mail, audit_scan,
+    directories::{ensure_directory, open_directory, DIRECTORY},
+};
+use rustix::fs::{self, AtFlags, Mode, OFlags};
 use serde::Serialize;
 use unicode_general_category::{get_general_category, GeneralCategory};
 
 const MAX_FINDINGS: usize = 200;
 const MAX_REPORT_BYTES: usize = 256 * 1024;
-pub(super) const DIRECTORY: OFlags = OFlags::RDONLY
-    .union(OFlags::DIRECTORY)
-    .union(OFlags::NOFOLLOW)
-    .union(OFlags::CLOEXEC);
 
 #[derive(Serialize)]
 struct Report<'a> {
@@ -251,32 +250,11 @@ fn current_user() -> io::Result<String> {
     Ok(name.to_owned())
 }
 
-pub(super) fn open_directory(root: &Path) -> io::Result<OwnedFd> {
-    // Walk with directory descriptors so a symlink swap cannot redirect publication.
-    let mut directory = fs::openat(CWD, "/", DIRECTORY, Mode::empty())?;
-    for component in root.components() {
-        if let Component::Normal(name) = component {
-            directory = fs::openat(&directory, name, DIRECTORY, Mode::empty())?;
-        }
-    }
-    Ok(directory)
-}
-
 fn report_directory(root: &Path) -> io::Result<OwnedFd> {
     let root = open_directory(root)?;
     let mut directory = fs::openat(&root, "state", DIRECTORY, Mode::empty())?;
     for name in ["zeo", "audit"] {
-        directory = match fs::openat(&directory, name, DIRECTORY, Mode::empty()) {
-            Ok(child) => child,
-            Err(rustix::io::Errno::NOENT) => {
-                match fs::mkdirat(&directory, name, Mode::from_raw_mode(0o755)) {
-                    Ok(()) | Err(rustix::io::Errno::EXIST) => {}
-                    Err(error) => return Err(error.into()),
-                }
-                fs::openat(&directory, name, DIRECTORY, Mode::empty())?
-            }
-            Err(error) => return Err(error.into()),
-        };
+        directory = ensure_directory(&directory, Path::new(name))?;
     }
     Ok(directory)
 }
