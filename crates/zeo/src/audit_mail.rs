@@ -212,4 +212,42 @@ fi
             .unwrap()
             .starts_with("architect\n"));
     }
+
+    /// Live check against the real OpenAgentInbox client, run only when ZEO_TEST_LIVE_OAI names
+    /// it and ZEO_TEST_LIVE_SEAT names the sending seat. Every finding is routed back to that same
+    /// seat, so nothing reaches another seat or the Architect fallback. Two sends on one day must
+    /// be accepted (the second as a retry); the next day must be accepted under a new key. The
+    /// caller then counts the messages in the seat's inbox: two, not three.
+    #[test]
+    fn live_client_accepts_retries_and_next_day() {
+        let (Some(client), Some(seat)) = (
+            std::env::var_os("ZEO_TEST_LIVE_OAI"),
+            std::env::var("ZEO_TEST_LIVE_SEAT").ok(),
+        ) else {
+            return;
+        };
+        let fixture = crate::audit::Fixture::new();
+        let owners = fixture.0.join("owners.json");
+        fs::write(&owners, format!(r#"{{"zeo-live-check":"{seat}"}}"#)).unwrap();
+        let mailbox = Mailbox::new(client.into(), seat, &owners).unwrap();
+        let path = std::env::var("ZEO_TEST_LIVE_PATH").unwrap_or_else(|_| "/zeo-live-check".into());
+        let finding = Finding {
+            rule: "A1",
+            code: "new_executable",
+            path,
+            tool: "zeo-live-check".into(),
+            since: 1,
+            deleted: false,
+        };
+        let day = 30_000;
+        mailbox
+            .send("live-check", "fixture", &finding, day)
+            .unwrap();
+        mailbox
+            .send("live-check", "fixture", &finding, day)
+            .unwrap();
+        mailbox
+            .send("live-check", "fixture", &finding, day + 1)
+            .unwrap();
+    }
 }
