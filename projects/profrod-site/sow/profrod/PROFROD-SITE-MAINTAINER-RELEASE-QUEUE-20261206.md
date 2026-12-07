@@ -1,16 +1,16 @@
 ---
 sow: profrod-site-maintainer
-rev: 96
+rev: 97
 created: "2026-12-06"
 updated: "2026-12-07"
-supersedes: f58af6f4619d06255d9ad56315d9d423e313c69e:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 6fb0679ba68b3b73b41fa28660fc753cce1788fc:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: f58af6f4619d06255d9ad56315d9d423e313c69e
+last_head_sow_repo: 6fb0679ba68b3b73b41fa28660fc753cce1788fc
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-own-gate
@@ -20,7 +20,7 @@ ledger:
   - claim: december-notes-own-gate
     state: PROGRESS
     commit: rodriveracom/profrod-site@bedbff6094e58853e1e6bfabb3627ee9b0717622
-    check: Run own exact-head gate under dt host-lock. All five publication boundaries and their cache headers passed a source-level rehearsal. The ENG-UK job was submitted at 16:36:37 UTC and confirmed queued on the shared lock at 16:38:40 UTC. All three local stage 0 commands at the reviewed head passed. All ten exact-head source audit runs around the December 23–27 publication boundaries passed. The 16:59:19 UTC readback confirmed that the existing ENG-UK job was still queued. Revision 95 verified the live open draft, reviewed tree, identical prospective merge tree, cutoff, and all three local stage 0 log hashes. Revision 96 verified the terminal receipt checker against 11 synthetic cases. Collect and validate the original job's terminal files for the exact-head verdict.
+    check: Run own exact-head gate under dt host-lock. All five publication boundaries and their cache headers passed a source-level rehearsal. The ENG-UK job was submitted at 16:36:37 UTC and confirmed queued on the shared lock at 16:38:40 UTC. All three local stage 0 commands at the reviewed head passed. All ten exact-head source audit runs around the December 23–27 publication boundaries passed. The 16:59:19 UTC readback confirmed that the existing ENG-UK job was still queued. Revision 95 verified the live open draft, reviewed tree, identical prospective merge tree, cutoff, and all three local stage 0 log hashes. Revision 96 verified the terminal receipt checker against 11 synthetic cases. Revision 97 reproduced the submitted plan from the exact Git source and rehearsed the one-connection evidence capture on three offline cases. Run that capture when authorized for the exact-head verdict.
   - claim: installer-own-gate
     state: HELD
     commit: rodriveracom/profrod-site@209c14a84903423569cf1bd8f8c956be81510be6
@@ -57,7 +57,7 @@ ledger:
 
 # Prof Rod maintainer release queue
 
-Revision 96, December 7, 2026. This incorporates the [16:52 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1652Z.md), the [15:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1531Z.md), the [14:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1431Z.md), the [13:33 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1333Z.md), the [10:12 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1012Z.md) and the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
+Revision 97, December 7, 2026. This incorporates the [16:52 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1652Z.md), the [15:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1531Z.md), the [14:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1431Z.md), the [13:33 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1333Z.md), the [10:12 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1012Z.md) and the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
 
 ## Own gate execution
 
@@ -438,6 +438,8 @@ The editor sent paired source approvals for April 15 (missing completely at rand
 
 ## December notes publication rehearsal, PR 475
 
+**Revision 97 terminal collection preflight.** The runner regenerated a byte-identical plan directly from the reviewed Git commit, checking the tree, base ancestry and Makefile digest. The collector at `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/pr475-enguk-author/read-terminal-once.sh` uses one connection to archive the original job's terminal files without remote writes and calls the revision 96 validator locally. Offline transport fixtures verified capture of a 14-command pass, a failure with its first failing command log, and a pending job that produced no verdict. Evidence `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/pr475-enguk-author/PR475-R97-CAPTURE-VERIFIED.json` (SHA-256 `517d833141b60431455a25f86056f0a39b35877feb5a5b942eadaab0e24ef83c`). Run `bash read-terminal-once.sh ABSOLUTE_NEW_CAPTURE_DIRECTORY` with a new directory immediately under the evidence directory once the Architect authorizes the terminal connection. This preflight used no additional ENG-UK connection. Send CC and CX the actual exact-head result from the capture and recheck live source by the December 8 08:37:18 UTC cutoff.
+
 **Revision 96 terminal receipt verification.** I exercised the checker against 11 synthetic cases using the original 14-command plan. It verified ordered command completion and agreement between the wrapper exit and the final author event. It detected command, signal, final checkout and wrapper failures and rejected missing, reordered, mismatched or wrong-head evidence. Checker `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/pr475-enguk-author/verify-terminal-receipt.py` (SHA-256 `a55cc4b11e239d6d3bd501d1d9d1f980d011c8b0f210ed9b4eedffaaf261d13a`). Fixture results `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/pr475-enguk-author/TERMINAL-VERIFIER-R96.json` (SHA-256 `c998485621775a059b8e8262c9343b8a2e208a5bb617da85e18d044dd009ddfe`). On the authorized terminal readback, preserve `exit-code`, `job.log`, `author-receipt/plan.json` and `author-receipt/events.jsonl` under one capture directory, then run `python3 -B verify-terminal-receipt.py PLAN.json CAPTURE_DIRECTORY` from the evidence directory. Retain the first failure's command log if present. This exercise supplies the receipt check. The exact-head verdict comes from the original ENG-UK job.
 
 **Revision 95 source and own-gate readback.** The 17:01 UTC verification matched the open draft, live main and reviewed head `bedbff6094e58853e1e6bfabb3627ee9b0717622`. GitHub's prospective merge `149fefb3004a667b3b7df7c3ecd3ed5fdb27b6bd` has the reviewed base and head as parents and the identical tree `deba627fc169c76c1baa25fd629b2601972311b4`. The file list has six changed paths. All three local stage 0 log hashes matched. The 16:59:19 UTC readback of the seat's original job `/Users/Shared/zeo/jobs/profrod-site-maintainer-pr475-bedbff60-r2` showed it queued under the installed shared lock, without an exit code or author receipt at that observation. Verification record `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/pr475-enguk-author/PR475-R95-VERIFIED.json` (SHA-256 `1c6c0cff7cfa588d3216510650109beb358e758dc65ffae4e1dd927f3645d5ac`) binds those observations. Preserve the original job. Get its terminal exit, log, and stage 0–6 receipt through an Architect-authorized follow-up readback and send CC and CX the exact-head result. Recheck live source before the December 8 08:37:18 UTC cutoff or producer qualification. Keep Runtime admission out of this process.
@@ -468,7 +470,7 @@ This is a migration plan. The source audit used the reviewed #473 Git objects an
 | --- | --- |
 | Product usability | Apply the new code and token handling rule to the next applicable UI or CLI PR. Read `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/PRODUCT-USABILITY-INTAKE.md` (SHA-256 `1ebcf1d765a6f148cd44aa2c797054ace19089a3d41f09021c4e262c8206065d`) for the copy controls, credential input, and L7 intake. |
 | ZEO_ROOT adoption | Prepare the separate source and hook adoption PR using the plan above. Coordinate fixed-verb and installed path changes with the producer and target owners. |
-| Site PR 475 | Collect and validate the original ENG-UK job's terminal files with the revision 96 checker. Send CC and CX the exact-head result, then recheck source pins before producer qualification. The cutoff is December 8 at 08:37:18 UTC. |
+| Site PR 475 | Collect and validate the original ENG-UK job's terminal files with the revision 97 collector after the authorized connection. Send CC and CX the exact-head result, then recheck source pins before producer qualification. The cutoff is December 8 at 08:37:18 UTC. |
 | Site PR 477 | Run own exact-head gate under dt host-lock and recheck source pins before release. The 48-hour point is December 8 at 12:25:08 UTC. |
 | Curriculum and stale streams | The README pointer is committed locally. Ledger's import PR 206 still needs its accepted merge receipt before the site pointer PR opens. The corrected #211 has owner approval. Recheck the separate archived website baseline closeout when Ledger files it. |
 | Brand PR 3 | The December 7 checkpoint identified the v5 enrollment candidate. Verify the remaining review, installed readbacks, and operator signature before the attended merge. |
