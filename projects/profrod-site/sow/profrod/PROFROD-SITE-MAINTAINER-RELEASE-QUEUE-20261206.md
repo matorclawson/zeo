@@ -1,16 +1,16 @@
 ---
 sow: profrod-site-maintainer
-rev: 78
+rev: 79
 created: "2026-12-06"
 updated: "2026-12-07"
-supersedes: 4561d4e81dcaa1bcf583917c22385e4845d284de:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 9896764a471fd3be12bb171b03e7cb8d4f1c606e:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: 4561d4e81dcaa1bcf583917c22385e4845d284de
+last_head_sow_repo: 9896764a471fd3be12bb171b03e7cb8d4f1c606e
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-own-gate
@@ -53,7 +53,7 @@ ledger:
 
 # Prof Rod maintainer release queue
 
-Revision 78, December 7, 2026. This incorporates the [14:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1431Z.md), the [13:33 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1333Z.md), the [10:12 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1012Z.md) and the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
+Revision 79, December 7, 2026. This incorporates the [14:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1431Z.md), the [13:33 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1333Z.md), the [10:12 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1012Z.md) and the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
 
 ## Own gate execution
 
@@ -224,6 +224,8 @@ The refreshed index is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/
 **Full WebP sweep.** On reviewed head `15d12c45454fc7c1c3110e950ef424aa44876453`, `make check-webp` completed in 19.59 seconds using the existing offline Python environment. Public, Prof Rod, Mator and Quackster each reported zero missing or stale conversions. The tracked worktree was clean before and after. The receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr473-webp-check-20261207.TsKUKmFn/CHECK-WEBP-VERIFICATION.json` has SHA-256 `afcf5ffd145e7e7b6b5c3e8586382726109897995bcf04b94c3aaaf565e94d46`. Use `AUTHOR-GATE-COVERAGE-INDEX-R72.json` in that directory, SHA-256 `30f72ed66c70f015c2f1c103489bf32760feab2dca1ce88ceedd2c55867e40c8`, for the authorized Runtime handoff. The social-card author byte re-encode remains open before the aggregate image gate is complete.
 
 **Social-card author sample.** On reviewed head `15d12c45454fc7c1c3110e950ef424aa44876453`, the existing renderer reproduced the committed 1200×630 WebP bytes for the Agentic Coding with Cursor course card and its Why This Course preview lesson. Both decoded pixel comparisons matched. This exercises the course and lesson renderer branches with the existing local Python, Pillow, WebP and FreeType versions. The receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr473-social-card-render-rehearsal-20261207.rup2Ffuc/SOCIAL-CARD-RENDER-REHEARSAL.json` has SHA-256 `50b8a99b27fd4d8342df480a3d778ba54fb84e91038bada88926e8e6565ef428`. Run the full 41-card author check under ordinary host admission. The stage 1 coverage status remains partial for the aggregate image gate.
+
+**Cutoff receipt cross-check.** At 15:05 UTC the fresh observer readback still showed the open draft with the reviewed base, head, tree and fork. The separate verifier authenticated the SOW66 and SOW67 records, verified the nine retained evidence files and 28 archive members, and bound the observation to the eight-blob review custody. Receipt: `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/PR473-REV79-CUTOFF-CUSTODY.json` (SHA-256 `b5f9bf4c6f07bda88b65e3b2e030114c89c473e58315092fe737b3e0b2154897`). Six exercises covered pre-cutoff, the exact boundary, main drift, two fork-custody outcomes after unmerged closure and rejection of a premature cutoff status (`/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/PR473-REV79-RECEIPT-FIXTURES.json`). Run `python3 -B /Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/verify-pr473-cutoff-receipt.py <observer-receipt>` on the 16:29:47 UTC observer output before routing the disposition. The existing access ruling and the gate status still apply.
 
 **Next #473 action.** Run the seat's own author gate through its sanctioned host login. At 16:29:47 UTC collect `pr473-cutoff-readback-20261207/HANDOVER-CUTOFF-162947-READBACK.json` from the one-time observer, or run the verified V2 observer if the receipt is missing. Compare with `SOW66-REVIEWED-SOURCE-REFRESH.json` and retain the applicable Architect ruling from thread `8104e854-75d5-45ee-97f5-c27085e1560a`. If the draft is still open and unmerged at cutoff without an approved release disposition, recommend closure to the Architect with the retained fork, bundle and review receipt. Reconcile changed refs before release review. Retain the V2 archive, mechanical report and author coverage for the exact source, and follow the site's signed release and activation requirements.
 
