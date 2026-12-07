@@ -1,13 +1,20 @@
-//! `zeo host migrate-apply PLAN.json`: copies each planned entry into ZEO_ROOT and verifies it
-//! (SOW 26, migration rehearsal). The source is never changed or removed: retiring it is a separate
-//! step after a seat start and a gate run from the migrated root have been verified.
+//! `zeo host migrate-apply PLAN.json` moves each planned entry into ZEO_ROOT, and
+//! `zeo host migrate-revert PLAN.json` undoes a same-device move (SOW 26, migration rehearsal).
 //!
-//! The whole plan must re-plan clean first: every entry `ok`, or a `collision` whose destination
-//! already matches its source (a rerun, reported `already_migrated`). Only trees owned entirely by
-//! the running account are moved; a foreign tree is moved by its own owner. Each entry is copied
-//! into `ZEO_ROOT/tmp/zeo-migrate.<key>` (a leftover stage from an interrupted run is discarded),
-//! compared entry by entry with its source (type, mode, size, file mtime, SHA-256, link target),
-//! and moved into place by a rename that never replaces anything.
+//! The whole plan must be clean first, or nothing happens. Only trees owned entirely by the running
+//! account are moved; a foreign tree is moved by its own owner.
+//!
+//! - Same device (Architect ruling, OAI 8976414e): the source is renamed into place, which needs no
+//!   space, and a symbolic link to the new path is left at the old one until retirement, so jobs
+//!   that still name the old path keep working and `migrate-revert` can put it back.
+//! - Across devices: the source is copied into `ZEO_ROOT/tmp/zeo-migrate.<key>` (a leftover stage
+//!   from an interrupted run is discarded), compared entry by entry (type, mode, size, file mtime,
+//!   SHA-256, link target) and placed by a rename that never replaces anything. The source is
+//!   never changed.
+//!
+//! Reruns are safe: a destination that already matches its copied source, or an old path that is
+//! already a link to its destination, is reported `already_migrated`; an old path missing while
+//! its destination exists (interrupted between rename and link) gets its link back.
 
 use std::{
     fs::{self, File},
@@ -31,30 +38,52 @@ pub(super) struct Applied {
     pub(super) status: &'static str,
 }
 
+enum Action {
+    Rename,
+    Copy,
+    Done,
+    RestoreLink,
+}
+
 pub(super) fn apply(root: &Path, requests: &[Request]) -> io::Result<Vec<Applied>> {
     let uid = rustix::process::getuid().as_raw();
     let planned = plan(root, requests)?;
     let mut work = Vec::new();
     for entry in &planned {
-        let rerun = entry.status == "collision" && same_tree(&entry.source, &entry.destination)?;
-        if entry.status != "ok" && !rerun {
-            return Err(refuse(entry, entry.status));
-        }
-        if entry.owner_uid != Some(uid) || entry.mixed_owners {
+        let action = match entry.status {
+            "ok" if entry.cross_device => Action::Copy,
+            "ok" => Action::Rename,
+            "collision" if same_tree(&entry.source, &entry.destination)? => Action::Done,
+            "symlink_source" if links_to(&entry.source, &entry.destination)? => Action::Done,
+            "missing_source" if owned_dir(&entry.destination, uid) => Action::RestoreLink,
+            status => return Err(refuse(entry, status)),
+        };
+        if matches!(action, Action::Rename | Action::Copy)
+            && (entry.owner_uid != Some(uid) || entry.mixed_owners)
+        {
             return Err(refuse(
                 entry,
                 "not owned entirely by this account; run as its owner",
             ));
         }
-        work.push((entry, rerun));
+        work.push((entry, action));
     }
     let mut out = Vec::new();
-    for (entry, rerun) in work {
-        let status = if rerun {
-            "already_migrated"
-        } else {
-            migrate(root, entry)?;
-            "migrated"
+    for (entry, action) in work {
+        let status = match action {
+            Action::Rename => {
+                rename_and_link(&entry.source, &entry.destination)?;
+                "renamed"
+            }
+            Action::Copy => {
+                migrate(root, entry)?;
+                "copied"
+            }
+            Action::Done => "already_migrated",
+            Action::RestoreLink => {
+                std::os::unix::fs::symlink(&entry.destination, &entry.source)?;
+                "link_restored"
+            }
         };
         out.push(Applied {
             destination: entry.destination.clone(),
@@ -62,6 +91,64 @@ pub(super) fn apply(root: &Path, requests: &[Request]) -> io::Result<Vec<Applied
         });
     }
     Ok(out)
+}
+
+/// Undoes same-device moves: where the old path is a link to its destination, the link is removed
+/// and the destination renamed back. Entries never moved are reported `not_migrated`.
+pub(super) fn revert(root: &Path, requests: &[Request]) -> io::Result<Vec<Applied>> {
+    let uid = rustix::process::getuid().as_raw();
+    let planned = plan(root, requests)?;
+    for entry in &planned {
+        let moved = links_to(&entry.source, &entry.destination)?;
+        if moved && !owned_dir(&entry.destination, uid) {
+            return Err(refuse(entry, "destination is not this account's directory"));
+        }
+    }
+    let mut out = Vec::new();
+    for entry in &planned {
+        let status = if links_to(&entry.source, &entry.destination)? {
+            fs::remove_file(&entry.source)?;
+            if let Err(error) = renameat_with(
+                CWD,
+                &entry.destination,
+                CWD,
+                &entry.source,
+                RenameFlags::NOREPLACE,
+            ) {
+                std::os::unix::fs::symlink(&entry.destination, &entry.source)?;
+                return Err(error.into());
+            }
+            "reverted"
+        } else {
+            "not_migrated"
+        };
+        out.push(Applied {
+            destination: entry.destination.clone(),
+            status,
+        });
+    }
+    Ok(out)
+}
+
+fn rename_and_link(source: &Path, destination: &Path) -> io::Result<()> {
+    if let Some(parent) = destination.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    renameat_with(CWD, source, CWD, destination, RenameFlags::NOREPLACE)?;
+    std::os::unix::fs::symlink(destination, source)
+}
+
+fn links_to(path: &Path, target: &Path) -> io::Result<bool> {
+    match fs::symlink_metadata(path) {
+        Ok(meta) if meta.file_type().is_symlink() => Ok(fs::read_link(path)? == target),
+        Ok(_) => Ok(false),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(false),
+        Err(error) => Err(error),
+    }
+}
+
+fn owned_dir(path: &Path, uid: u32) -> bool {
+    fs::symlink_metadata(path).is_ok_and(|meta| meta.is_dir() && meta.uid() == uid)
 }
 
 fn refuse(entry: &Planned, why: &str) -> io::Error {
@@ -264,36 +351,41 @@ mod tests {
         fs::read_dir(s.root.join("tmp")).unwrap().next().is_none()
     }
 
+    fn entry(s: &Setup, destination: &str) -> Planned {
+        plan(&s.root, &[request(s, destination)]).unwrap().remove(0)
+    }
+
     #[test]
-    fn copies_verifies_and_reruns_without_touching_the_source() {
+    fn same_device_renames_links_reruns_and_reverts() {
         let s = setup();
-        let source_before = fs::metadata(s.base.join("old/gate/sub/data"))
-            .unwrap()
-            .mtime();
-        let applied = apply(&s.root, &[request(&s, "work/seat/gate")]).unwrap();
-        assert_eq!(applied[0].status, "migrated");
+        let source = s.base.join("old/gate");
         let dest = s.root.join("work/seat/gate");
-        assert!(same_tree(&s.base.join("old/gate"), &dest).unwrap());
-        assert_eq!(
-            fs::read_link(dest.join("latest")).unwrap(),
-            Path::new("sub/data")
-        );
-        assert_eq!(
-            fs::metadata(dest.join("run.sh")).unwrap().mode() & 0o777,
-            0o750
-        );
-        assert!(s.base.join("old/gate/run.sh").exists(), "source kept");
-        assert_eq!(
-            fs::metadata(s.base.join("old/gate/sub/data"))
-                .unwrap()
-                .mtime(),
-            source_before
-        );
+        let reference = s.base.join("reference");
+        copy_tree(&source, &reference).unwrap();
+
+        let applied = apply(&s.root, &[request(&s, "work/seat/gate")]).unwrap();
+        assert_eq!(applied[0].status, "renamed");
+        assert_eq!(fs::read_link(&source).unwrap(), dest);
+        assert!(same_tree(&reference, &dest).unwrap());
+        assert!(source.join("run.sh").exists(), "old path still resolves");
         assert!(tmp_empty(&s));
 
         let again = apply(&s.root, &[request(&s, "work/seat/gate")]).unwrap();
         assert_eq!(again[0].status, "already_migrated");
-        assert!(tmp_empty(&s));
+
+        // Interrupted between rename and link: the link comes back.
+        fs::remove_file(&source).unwrap();
+        let repaired = apply(&s.root, &[request(&s, "work/seat/gate")]).unwrap();
+        assert_eq!(repaired[0].status, "link_restored");
+        assert_eq!(fs::read_link(&source).unwrap(), dest);
+
+        let reverted = revert(&s.root, &[request(&s, "work/seat/gate")]).unwrap();
+        assert_eq!(reverted[0].status, "reverted");
+        assert!(fs::symlink_metadata(&source).unwrap().is_dir());
+        assert!(!dest.exists());
+        assert!(same_tree(&reference, &source).unwrap());
+        let twice = revert(&s.root, &[request(&s, "work/seat/gate")]).unwrap();
+        assert_eq!(twice[0].status, "not_migrated");
     }
 
     #[test]
@@ -307,20 +399,32 @@ mod tests {
         .unwrap_err();
         assert!(error.to_string().contains("collision"), "{error}");
         assert!(!s.root.join("jobs/fine").exists(), "nothing migrated");
+        assert!(fs::symlink_metadata(s.base.join("old/gate"))
+            .unwrap()
+            .is_dir());
         let error = apply(&s.root, &[request(&s, "home/gate")]).unwrap_err();
         assert!(error.to_string().contains("outside_layout"), "{error}");
         assert!(tmp_empty(&s));
     }
 
     #[test]
-    fn recovers_from_an_interrupted_stage() {
+    fn copy_path_verifies_and_recovers_from_an_interrupted_stage() {
         let s = setup();
+        let planned = entry(&s, "jobs/gate");
         let stale = stage_path(&s.root, &s.root.join("jobs/gate"));
         fs::create_dir_all(stale.join("payload/half")).unwrap();
         fs::write(stale.join("payload/half/partial"), b"cut short").unwrap();
-        let applied = apply(&s.root, &[request(&s, "jobs/gate")]).unwrap();
-        assert_eq!(applied[0].status, "migrated");
+        migrate(&s.root, &planned).unwrap();
         assert!(same_tree(&s.base.join("old/gate"), &s.root.join("jobs/gate")).unwrap());
+        assert!(
+            fs::symlink_metadata(s.base.join("old/gate"))
+                .unwrap()
+                .is_dir(),
+            "source kept"
+        );
         assert!(tmp_empty(&s));
+        // A rerun over the identical copy is already done.
+        let again = apply(&s.root, &[request(&s, "jobs/gate")]).unwrap();
+        assert_eq!(again[0].status, "already_migrated");
     }
 }
