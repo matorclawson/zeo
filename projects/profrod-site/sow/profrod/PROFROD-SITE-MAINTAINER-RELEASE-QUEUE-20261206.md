@@ -1,16 +1,16 @@
 ---
 sow: profrod-site-maintainer
-rev: 16
+rev: 17
 created: "2026-12-06"
 updated: "2026-12-07"
-supersedes: 89c2cd6017470ccf97e522837c81a51bbfd05cdf:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: a6317d733f5d72af9b568cac23960c3ee0d3055a:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: 89c2cd6017470ccf97e522837c81a51bbfd05cdf
+last_head_sow_repo: a6317d733f5d72af9b568cac23960c3ee0d3055a
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-producer-qualification
@@ -30,9 +30,13 @@ ledger:
     commit: rodriveracom/profrod-site@94f0e56b51d9fb0bc91e306d884dbbf9dadc0b39
     check: Local README-only patch passed git diff --check. Fourteen imported blobs match the archived site source. The pinned validator passed 31 lesson records and 15 claims.
   - claim: stale-stream-closeout-owner-review
-    state: PROGRESS
-    commit: rodriveracom/org-profrodai@3f164b921168a0a15b8bc399ea98aa8ce0803ab0
-    check: Verified nine exact targets and verdicts. The course-resources merge SHA is correct, and Ledger has the request to fix its repository qualifier.
+    state: CLOSED
+    commit: rodriveracom/org-profrodai@3da7fc9afbebeba4e8015290efb9644644e6abf5
+    check: All nine closeouts retained. The refreshed head changes only three course-resources repository references. Owner approval was sent at the exact head.
+  - claim: archived-website-baseline-verdict
+    state: CLOSED
+    commit: profrodai/profrodai-website@5261e2bc0669767f9c5cc3e8f05da1c13b34ac43
+    check: The work repository is archived and the baseline stream has only an inventory scaffold. Ledger received the ABANDONED verdict for that stream.
   - claim: brand-merger-enrollment
     state: BLOCKED
     commit: rodriveracom/profrod-brand@a82708f33f39dba36556b3a3eb4e97c9b5466687
@@ -49,7 +53,7 @@ ledger:
 
 # Prof Rod maintainer release queue
 
-Revision 16, December 7, 2026. This carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
+Revision 17, December 7, 2026. This carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
 
 ## First open item — CDF flashcard download, PR 473
 
@@ -154,7 +158,9 @@ The raw receipt is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/curr
 
 Ledger filed nine records in [PR 211](https://github.com/rodriveracom/org-profrodai/pull/211). The first draft pointed four records at different predecessors. Ledger corrected those references and retained the same closeout record numbers. I verified nine additions, five DONE and four ABANDONED verdicts, the exact predecessor targets, and the corrected content-persona-review SOW-61 filing at head `3f164b921168a0a15b8bc399ea98aa8ce0803ab0`. The owner approval is in `9669badf-bec6-42e1-a9c6-d76872084546`, acknowledged by Ledger in `251b83ad-72f5-4d99-b22b-b19735aac808`.
 
-The follow-up source check verified the two handover filing commits, site PRs 76, 77, and 279, course-resources PR 1, and the October 26 unmerged closure of sovereign-agent-resources PR 21. The course-resources record names `rodriveracom/profrodai-resources`, while [the cited PR 1](https://github.com/profrodai/profrodai-resources/pull/1) merged in `profrodai/profrodai-resources` at the recorded SHA. I requested the repository qualifier correction in `c0d1bbc6-86e0-4769-8620-ae53e6131439`. Recheck the refreshed #211 head against the approved targets before the Architect's signed check and merge. The tenth old stream closeout belongs in the separate org-zeroemployeeorg PR. The curriculum import remains separate in #206.
+The follow-up source check verified the two handover filing commits, site PRs 76, 77, and 279, course-resources PR 1, and the October 26 unmerged closure of sovereign-agent-resources PR 21. The course-resources record names `rodriveracom/profrodai-resources`, while [the cited PR 1](https://github.com/profrodai/profrodai-resources/pull/1) merged in `profrodai/profrodai-resources` at the recorded SHA. I requested the repository qualifier correction in `c0d1bbc6-86e0-4769-8620-ae53e6131439`. Ledger fixed the qualifier at `3da7fc9afbebeba4e8015290efb9644644e6abf5`. I verified the exact three-line delta and all nine additions, and sent owner approval in `3e744463-6166-405f-a7b4-11472b2c2436`. The Architect owns the signed check and merge. The tenth old stream closeout belongs in the separate org-zeroemployeeorg PR. The curriculum import remains separate in #206.
+
+Ledger also asked about `projects/profrodai-website/sow/baseline/README.md` in `98bee943-0806-4fcb-933a-79fc7ee6b50e`. Both org path readbacks contain the same README-only scaffold. Its history on org-profrodai main is the project structure commit `f5aaf13255fc38f09ae2df729c7f86e98cb83683`. The specific work repository [profrodai/profrodai-website](https://github.com/profrodai/profrodai-website) is archived at main `5261e2bc0669767f9c5cc3e8f05da1c13b34ac43`. I sent Ledger the ABANDONED verdict in `e12c370c-2a76-40fc-9c1f-405e5b77741e`, scoped to the baseline scaffold. Check the separate closeout once Ledger files it.
 
 ## Local daily-note continuation
 
@@ -180,7 +186,7 @@ The receipt is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr475-pu
 | --- | --- |
 | Site PR 475 | Follow PR 473 in the staged ENG-UK queue. Recheck source pins before admission. The 48-hour point is December 8 at 08:37:18 UTC. |
 | Site PR 477 | Obtain Runtime confirmation against request `b0a06243-42fa-498c-a4d7-71790971ce03`. Keep behind 473 and 475. The 48-hour point is December 8 at 12:25:08 UTC. |
-| Curriculum and stale streams | The README pointer is committed locally. Ledger's import PR 206 still needs its accepted merge receipt before the site pointer PR opens. Recheck the course-resources qualifier on Ledger's refreshed closeout PR 211. |
+| Curriculum and stale streams | The README pointer is committed locally. Ledger's import PR 206 still needs its accepted merge receipt before the site pointer PR opens. The corrected #211 has owner approval. Recheck the separate archived website baseline closeout when Ledger files it. |
 | Brand PR 3 | The December 7 checkpoint identified the v5 enrollment candidate. Verify the remaining review, installed readbacks, and operator signature before the attended merge. |
 | AdaBoost site PR 478 | Preserve the accepted preview while Studio clears the motion cut. The Studio target is December 13. Joint review precedes release. |
 | January–February notes | Preserve the verified local replay behind the December stack and requalify on the accepted base. |
