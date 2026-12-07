@@ -48,6 +48,8 @@ shift 2
 [[ "$wait_seconds" =~ ^[0-9]+$ && "$min_free_mib" =~ ^[0-9]+$ ]] || usage
 
 root=${ZEO_GATES_ROOT:-/srv/zeo-gates}
+# On Linux the gates root is ZEO_ROOT until /srv/zeo exists (host-layout SOW 03).
+ZEO_ROOT=$root
 lock=$root/.runner.lock
 archive=$root/stage-archive
 [[ -d "$root/tmp" && ! -L "$root/tmp" ]] || { echo "zeo-gate-run: missing $root/tmp" >&2; exit 2; }
@@ -67,7 +69,7 @@ fi
 if [[ -d "$archive" && ! -L "$archive" ]]; then
     find "$archive" -mindepth 1 -maxdepth 1 -type d -mtime +7 -exec rm -rf --one-file-system -- {} + 2>/dev/null || true
 fi
-stage=$(mktemp -d "$root/tmp/$job.XXXXXXXX")
+stage=$(mktemp -d -p "$ZEO_ROOT/tmp" "$job.XXXXXXXX")
 kept=$archive/$(basename "$stage")
 child=
 
