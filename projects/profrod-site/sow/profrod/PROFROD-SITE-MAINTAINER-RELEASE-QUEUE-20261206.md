@@ -1,16 +1,16 @@
 ---
 sow: profrod-site-maintainer
-rev: 14
+rev: 15
 created: "2026-12-06"
 updated: "2026-12-07"
-supersedes: 7d0ea261a73964011c11106dfdd1a0b873c6b2b2:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 6bdd1af7b306e93f96a29ab7445cc093c797008e:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: 7d0ea261a73964011c11106dfdd1a0b873c6b2b2
+last_head_sow_repo: 6bdd1af7b306e93f96a29ab7445cc093c797008e
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-producer-qualification
@@ -40,12 +40,12 @@ ledger:
   - claim: reviewed-daily-notes-continuation
     state: HELD
     commit: rodriveracom/profrod-site@5b84903c53fda6d00845865f46467f0f5d3fb347
-    check: 58 local commits replayed above PR 475. The 62 note dates are consecutive and all 56 reviewed January and February note hashes match.
+    check: 58 local commits replayed above PR 475. The 62 note dates are consecutive and all 56 reviewed January and February note hashes match. Nine later patches applied in an isolated index with consecutive dates.
 ---
 
 # Prof Rod maintainer release queue
 
-Revision 14, December 7, 2026. This carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
+Revision 15, December 7, 2026. This carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
 
 ## First open item — CDF flashcard download, PR 473
 
@@ -152,9 +152,11 @@ The producer order is unchanged. I replayed the continuation onto the staged PR 
 
 The pinned toolchain and `npm run content:market` passed on the original collected source with zero findings. The replay passed `git diff --check` and the date and byte checks. Its receipt is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/daily-notes-replay-december-base-20261206/REPLAY-VERIFICATION.json`, SHA-256 `c92b37948e443bde305d1bb05ccebce65b1a7b0777bd39f990ee8024f60c4788`. The replay remains local pending the December stack. Refresh the branch on the accepted December base and run author qualification at the resulting exact head before routing a candidate.
 
-The editor has now reported paired source approval for March 4 through 8. The five handoff manifests and the shared chain manifest passed checksum verification. The bundle at `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/notes-mar04-08-chain-20261206/mar04-08-rehashed-chain.bundle` advertises `9021d8453bd144617754d11fd4a8918f13913dbb`. February 28 through March 3 patch folders exist. Confirm their paired approvals and byte pins before extending the local continuation, then apply the March chain in date order. Full `make verify` remains outstanding.
+The editor has now reported paired source approval for March 4 through 8. The five handoff manifests and the shared chain manifest passed checksum verification. The bundle at `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/notes-mar04-08-chain-20261206/mar04-08-rehashed-chain.bundle` advertises `9021d8453bd144617754d11fd4a8918f13913dbb`. The bundle requires editor commit `e6fbaa72d3dbe431fad70a5460364b7d355553bb`, which is absent from the site checkout. I verified all nine patch manifests and applied the February 28 through March 8 patches in order to an isolated Git index at the local continuation head. The resulting tree is `245b107bf0d0734c852927e915026819f85a22b3`. The only changed paths are the nine consecutive notes and the skill mapping. The full indexed diff passed `git diff --check`. The note hashes and patch source IDs are in `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/march-note-patch-intake-20261207/PATCH-INTAKE.json`, SHA-256 `fb3167586e50c08acb500c761707f6226e6dabcf5016aec817e82dc99423bcbb`.
 
-For the held DeepSeek Part 17 companion, I replied to the editor in `846828ab-bdc8-4ca6-876c-4b6d5fc5e64b` to add the supported top-level video ID and portrait aspect, keep `draft: true`, and retain the description with the poster asset for any image rendering. The contract receipt is `/Volumes/ZeoWorkCS/zeo-evidence/dt-hud-editor/receiving-20261206/native-output-claim/DECEMBER-COMPANION-DEPLOYED-CONTRACT.json`.
+Confirm exact paired approvals for February 28 through March 3 against the patch intake pins before moving the local continuation. Then reapply the nine patches in date order on the accepted base, check the resulting note hashes, and run the author gate at the exact head. Full `make verify` remains outstanding.
+
+For the held DeepSeek Part 17 companion, I replied to the editor in `846828ab-bdc8-4ca6-876c-4b6d5fc5e64b` to add the supported top-level video ID and portrait aspect, keep `draft: true`, and retain the description with the poster asset for any image rendering. The contract receipt is `/Volumes/ZeoWorkCS/zeo-evidence/dt-hud-editor/receiving-20261206/native-output-claim/DECEMBER-COMPANION-DEPLOYED-CONTRACT.json`. The editor confirmed the change in `3eaaad75-570b-4f3e-92e3-dd34406eda58`. I verified the external draft at `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/deepseek-note-20261130/deepseek-sparse-attention-scores-all-tokens-then-reads-fewer.md` against SHA-256 `b96afce21305eddb9f3f9cebea84e78b991ea71b4ce1f27a3553dc93ab57c373` and confirmed the portrait fields and hold flags.
 
 ## December notes publication rehearsal, PR 475
 
