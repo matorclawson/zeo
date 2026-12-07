@@ -1,3 +1,4 @@
+mod build_hygiene;
 mod go_flags;
 mod rust_flags;
 mod sensitive_flags;
@@ -76,6 +77,7 @@ enum Preview {
     CliFlags,
     WebValues,
     StrayPaths,
+    BuildHygiene,
 }
 
 impl Preview {
@@ -85,6 +87,7 @@ impl Preview {
             Self::CliFlags => "L7 CLI flag preview",
             Self::WebValues => "L7 web value preview",
             Self::StrayPaths => "L2 stray path preview",
+            Self::BuildHygiene => "L5 build hygiene preview",
         }
     }
 
@@ -99,6 +102,7 @@ impl Preview {
                 _ => false,
             },
             Self::WebValues => web_values::is_web_surface(path),
+            Self::BuildHygiene => build_hygiene::is_build_script(path),
             Self::StrayPaths => {
                 is_shell_surface(path) || is_code_surface(path) || path.extension().is_none()
             }
@@ -131,10 +135,31 @@ fn scan(repo: &Path, preview: Preview) -> io::Result<usize> {
 
     let mut findings = 0;
     let mut cli_flags = match preview {
-        Preview::CompileAndRun | Preview::WebValues | Preview::StrayPaths => None,
+        Preview::CompileAndRun
+        | Preview::WebValues
+        | Preview::StrayPaths
+        | Preview::BuildHygiene => None,
         Preview::CliFlags => Some(go_flags::GoFlags::new()?),
     };
     let mut web = WebState::default();
+    if let Preview::BuildHygiene = preview {
+        let tracked: std::collections::BTreeSet<String> = output
+            .stdout
+            .split(|byte| *byte == 0)
+            .filter(|bytes| !bytes.is_empty())
+            .map(|bytes| String::from_utf8_lossy(bytes).into_owned())
+            .collect();
+        let makefile = if tracked.contains("Makefile") {
+            Some(fs::read_to_string(repo.join("Makefile"))?)
+        } else {
+            None
+        };
+        for finding in build_hygiene::repository_findings(&tracked, makefile.as_deref()) {
+            let (subject, message) = finding.split_once(": ").unwrap_or(("repository", &finding));
+            eprintln!("{subject}: L5: {message}");
+            findings += 1;
+        }
+    }
     for bytes in output.stdout.split(|byte| *byte == 0) {
         if bytes.is_empty() {
             continue;
@@ -153,6 +178,16 @@ fn scan(repo: &Path, preview: Preview) -> io::Result<usize> {
         let source = fs::read_to_string(full_path)?;
         if let Preview::WebValues = preview {
             findings += web.visit(path, source);
+            continue;
+        }
+        if let Preview::BuildHygiene = preview {
+            if let Some(line) = build_hygiene::build_script_writes_outside_out_dir(&source) {
+                eprintln!(
+                    "{}:{line}: L5: build script writes files without OUT_DIR",
+                    path.display()
+                );
+                findings += 1;
+            }
             continue;
         }
         if let Preview::StrayPaths = preview {
@@ -300,8 +335,9 @@ fn main() -> ExitCode {
         (Some("--cli-flags-only"), None) => Preview::CliFlags,
         (Some("--web-values-only"), None) => Preview::WebValues,
         (Some("--stray-paths-only"), None) => Preview::StrayPaths,
+        (Some("--build-hygiene-only"), None) => Preview::BuildHygiene,
         _ => {
-            eprintln!("usage: zeo-lint --compile-and-run-only|--cli-flags-only|--web-values-only|--stray-paths-only [worktree-root]");
+            eprintln!("usage: zeo-lint --compile-and-run-only|--cli-flags-only|--web-values-only|--stray-paths-only|--build-hygiene-only [worktree-root]");
             return ExitCode::from(2);
         }
     };
