@@ -456,7 +456,16 @@ fn remove_stale(entry: &Entry<'_>, uid: u32) -> io::Result<bool> {
 #[derive(Deserialize)]
 pub(super) struct Manifest {
     pub(super) signed_sha256: String,
-    pub(super) team_id: String,
+    /// Checked on macOS only. On Linux the verified `zeo-release` signer replaces it
+    /// (Runtime SOW 750 rev 85).
+    #[serde(default)]
+    pub(super) team_id: Option<String>,
+}
+
+impl Manifest {
+    pub(super) fn team_ok(&self) -> bool {
+        !cfg!(target_os = "macos") || self.team_id.as_deref() == Some(TEAM_ID)
+    }
 }
 
 pub(super) fn installed_binaries(root: &Path) -> Scan {
@@ -499,7 +508,7 @@ pub(super) fn installed_binaries(root: &Path) -> Scan {
             let mut digest = Sha256::new();
             io::copy(&mut file, &mut digest)?;
             let hash = format!("{:x}", digest.finalize());
-            if manifest.team_id != TEAM_ID || !hash.eq_ignore_ascii_case(&manifest.signed_sha256) {
+            if !manifest.team_ok() || !hash.eq_ignore_ascii_case(&manifest.signed_sha256) {
                 finding("manifest_mismatch");
             }
         }
@@ -598,10 +607,71 @@ pub(super) fn signature_finding(path: &Path) -> io::Result<Option<&'static str>>
     )
 }
 
+/// Root-owned trust anchor for Linux release signatures (Runtime SOW 750 rev 85).
+#[cfg_attr(target_os = "macos", allow(dead_code))]
+const RELEASE_ANCHOR: &str = "/etc/zeo/allowed_signers";
+const RELEASE_PRINCIPAL: &str = "zeo-release";
+
 #[cfg(not(target_os = "macos"))]
-pub(super) fn signature_finding(_path: &Path) -> io::Result<Option<&'static str>> {
-    // Linux detached-signature verification is pending the release format decision.
-    Err(io::ErrorKind::Unsupported.into())
+pub(super) fn signature_finding(path: &Path) -> io::Result<Option<&'static str>> {
+    release_signature(path, Path::new(RELEASE_ANCHOR), 0)
+}
+
+/// Verifies `MANIFEST.json.sig` beside `binary` over its `MANIFEST.json` with OpenSSH, principal
+/// and namespace `zeo-release`, trusting only `anchor`. The anchor and its directory must be real,
+/// owned by `owner` and not group or world writable; an absent anchor means verification is not
+/// available yet (`Unsupported`), so the install refuses and A3 reports partial.
+#[cfg_attr(target_os = "macos", allow(dead_code))]
+pub(super) fn release_signature(
+    binary: &Path,
+    anchor: &Path,
+    owner: u32,
+) -> io::Result<Option<&'static str>> {
+    use std::process::{Command, Stdio};
+    let anchor_dir = anchor.parent().unwrap_or(Path::new("/"));
+    for (path, file) in [(anchor_dir, false), (anchor, true)] {
+        let stat = match fs::statat(fs::CWD, path, AtFlags::SYMLINK_NOFOLLOW) {
+            Ok(stat) => stat,
+            Err(rustix::io::Errno::NOENT) => {
+                return Err(io::Error::new(
+                    io::ErrorKind::Unsupported,
+                    format!("release trust anchor {} is not installed", anchor.display()),
+                ))
+            }
+            Err(error) => return Err(error.into()),
+        };
+        let kind = FileType::from_raw_mode(stat.st_mode);
+        let expected = if file {
+            FileType::RegularFile
+        } else {
+            FileType::Directory
+        };
+        if kind != expected || stat.st_uid != owner || stat.st_mode & 0o022 != 0 {
+            return Err(io::Error::new(
+                io::ErrorKind::PermissionDenied,
+                format!(
+                    "release trust anchor {} must be a non-symlink owned by uid {owner} and not group or world writable",
+                    path.display()
+                ),
+            ));
+        }
+    }
+    let dir = binary.parent().unwrap_or(Path::new("."));
+    let signature = dir.join("MANIFEST.json.sig");
+    if std::fs::symlink_metadata(&signature).is_err() {
+        return Ok(Some("unsigned"));
+    }
+    let manifest = File::open(dir.join("MANIFEST.json"))?;
+    let verified = Command::new("/usr/bin/ssh-keygen")
+        .args(["-Y", "verify", "-f"])
+        .arg(anchor)
+        .args(["-I", RELEASE_PRINCIPAL, "-n", RELEASE_PRINCIPAL, "-s"])
+        .arg(&signature)
+        .stdin(manifest)
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()?;
+    Ok((!verified.success()).then_some("other_team"))
 }
 
 #[cfg(test)]
@@ -768,5 +838,93 @@ mod tests {
         if let Some(signed) = std::env::var_os("ZEO_TEST_DEVELOPER_ID_BINARY") {
             assert_eq!(signature_finding(Path::new(&signed)).unwrap(), None);
         }
+    }
+
+    fn ssh_keygen(args: &[&str], dir: &Path) {
+        let status = std::process::Command::new("/usr/bin/ssh-keygen")
+            .args(args)
+            .current_dir(dir)
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .status()
+            .unwrap();
+        assert!(status.success(), "ssh-keygen {args:?}");
+    }
+
+    /// Linux release signatures, checked with a disposable key on any Unix host.
+    #[test]
+    fn release_signature_trusts_only_a_safe_anchor_and_the_zeo_release_key() {
+        use std::os::unix::fs::symlink;
+        let fixture = crate::audit::Fixture::new();
+        let dir = &fixture.0;
+        let me = rustix::process::getuid().as_raw();
+        ssh_keygen(
+            &["-q", "-t", "ed25519", "-N", "", "-C", "", "-f", "key"],
+            dir,
+        );
+        ssh_keygen(
+            &["-q", "-t", "ed25519", "-N", "", "-C", "", "-f", "other"],
+            dir,
+        );
+        let public = fs::read_to_string(dir.join("key.pub")).unwrap();
+        let etc = dir.join("etc");
+        fs::create_dir(&etc).unwrap();
+        fs::set_permissions(&etc, fs::Permissions::from_mode(0o755)).unwrap();
+        let anchor = etc.join("allowed_signers");
+        fs::write(
+            &anchor,
+            format!("zeo-release namespaces=\"zeo-release\",valid-after=\"20261201\" {public}"),
+        )
+        .unwrap();
+        fs::set_permissions(&anchor, fs::Permissions::from_mode(0o644)).unwrap();
+        let release = dir.join("release");
+        fs::create_dir(&release).unwrap();
+        let binary = release.join("tool");
+        fs::write(&binary, b"\x7fELF").unwrap();
+        let manifest = release.join("MANIFEST.json");
+        let sig = release.join("MANIFEST.json.sig");
+        let sign = |key: &str, namespace: &str| {
+            let _ = fs::remove_file(&sig);
+            ssh_keygen(
+                &[
+                    "-Y",
+                    "sign",
+                    "-f",
+                    key,
+                    "-n",
+                    namespace,
+                    manifest.to_str().unwrap(),
+                ],
+                dir,
+            );
+        };
+        let check = |anchor: &Path, owner| release_signature(&binary, anchor, owner);
+
+        fs::write(&manifest, br#"{"signed_sha256":"00"}"#).unwrap();
+        assert_eq!(check(&anchor, me).unwrap(), Some("unsigned"));
+        sign("key", "zeo-release");
+        assert_eq!(check(&anchor, me).unwrap(), None);
+
+        fs::write(&manifest, br#"{"signed_sha256":"01"}"#).unwrap();
+        assert_eq!(check(&anchor, me).unwrap(), Some("other_team"), "tampered");
+        sign("other", "zeo-release");
+        assert_eq!(check(&anchor, me).unwrap(), Some("other_team"), "other key");
+        sign("key", "file");
+        assert_eq!(check(&anchor, me).unwrap(), Some("other_team"), "namespace");
+        sign("key", "zeo-release");
+        assert_eq!(check(&anchor, me).unwrap(), None);
+
+        let kind = |anchor: &Path, owner| check(anchor, owner).unwrap_err().kind();
+        assert_eq!(kind(&etc.join("absent"), me), io::ErrorKind::Unsupported);
+        assert_eq!(kind(&anchor, me + 1), io::ErrorKind::PermissionDenied);
+        fs::set_permissions(&anchor, fs::Permissions::from_mode(0o664)).unwrap();
+        assert_eq!(kind(&anchor, me), io::ErrorKind::PermissionDenied);
+        fs::set_permissions(&anchor, fs::Permissions::from_mode(0o644)).unwrap();
+        fs::set_permissions(&etc, fs::Permissions::from_mode(0o777)).unwrap();
+        assert_eq!(kind(&anchor, me), io::ErrorKind::PermissionDenied);
+        fs::set_permissions(&etc, fs::Permissions::from_mode(0o755)).unwrap();
+        let link = etc.join("linked");
+        symlink(&anchor, &link).unwrap();
+        assert_eq!(kind(&link, me), io::ErrorKind::PermissionDenied);
     }
 }

@@ -19,6 +19,7 @@ use sha2::{Digest, Sha256};
 use crate::audit_scan::{Manifest, TEAM_ID};
 
 const MAX_MANIFEST: u64 = 64 * 1024;
+const SIGNATURE: &str = "MANIFEST.json.sig";
 
 /// Checks the staged executable's code signature: `Ok(None)` when it is signed by the approved
 /// team, `Ok(Some(code))` with the audit finding code otherwise.
@@ -85,20 +86,25 @@ fn stage_and_verify(
     let manifest_bytes = read_limited(&release.join("MANIFEST.json"), MAX_MANIFEST)?;
     let manifest: Manifest = serde_json::from_slice(&manifest_bytes)
         .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
-    if manifest.team_id != TEAM_ID {
+    if !manifest.team_ok() {
         return Err(invalid_data(format!(
             "manifest team_id {} is not the approved {TEAM_ID}",
-            manifest.team_id
+            manifest.team_id.as_deref().unwrap_or("(missing)")
         )));
     }
 
+    // Stage everything first: the binary (hashed while copied), the manifest and, when present,
+    // its detached signature. Checks then read only the private copies.
     let staged = stage.join(tool);
     let hash = copy_hashing(&release.join(tool), &staged)?;
-    if !hash.eq_ignore_ascii_case(&manifest.signed_sha256) {
-        return Err(invalid_data(format!(
-            "{tool} sha256 {hash} does not match the manifest's signed_sha256"
-        )));
+    write_new(&stage.join("MANIFEST.json"), &manifest_bytes)?;
+    match read_limited(&release.join(SIGNATURE), MAX_MANIFEST) {
+        Ok(bytes) => write_new(&stage.join(SIGNATURE), &bytes)?,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+        Err(error) => return Err(error),
     }
+
+    // Signature first, then the signed hash (Runtime SOW 750 rev 85).
     match signature(&staged) {
         Ok(None) => {}
         Ok(Some(code)) => {
@@ -109,14 +115,24 @@ fn stage_and_verify(
         Err(error) if error.kind() == io::ErrorKind::Unsupported => {
             return Err(io::Error::new(
                 io::ErrorKind::Unsupported,
-                "signature verification is not available on this platform yet \
-                 (Linux detached-signature format pending review); nothing installed",
+                format!(
+                    "signature verification is not available here yet ({error}); nothing installed"
+                ),
             ))
         }
         Err(error) => return Err(error),
     }
-    let mut out = new_file(&stage.join("MANIFEST.json"), 0o644)?;
-    out.write_all(&manifest_bytes)?;
+    if !hash.eq_ignore_ascii_case(&manifest.signed_sha256) {
+        return Err(invalid_data(format!(
+            "{tool} sha256 {hash} does not match the manifest's signed_sha256"
+        )));
+    }
+    Ok(())
+}
+
+fn write_new(path: &Path, bytes: &[u8]) -> io::Result<()> {
+    let mut out = new_file(path, 0o644)?;
+    out.write_all(bytes)?;
     out.sync_all()
 }
 
@@ -246,8 +262,10 @@ mod tests {
     #[test]
     fn installs_verified_release_once() {
         let fx = fixture(TEAM_ID, None);
+        fs::write(fx.release.join(SIGNATURE), b"sig").unwrap();
         let dest = install_into(&fx.root, "tool", "1.0.0", &fx.release, signed).unwrap();
         assert_eq!(dest, fx.root.join("bin/tool/1.0.0"));
+        assert_eq!(fs::read(dest.join(SIGNATURE)).unwrap(), b"sig");
         let mode = |p: &Path| fs::metadata(p).unwrap().permissions().mode() & 0o777;
         assert_eq!(mode(&dest), 0o755);
         assert_eq!(mode(&dest.join("tool")), 0o755);
@@ -264,7 +282,7 @@ mod tests {
 
     #[test]
     fn refuses_bad_hash_team_signature_and_platform() {
-        let cases: [(&str, &str, Option<&str>, SignatureCheck, io::ErrorKind); 4] = [
+        let cases: [(&str, &str, Option<&str>, SignatureCheck, io::ErrorKind); 3] = [
             (
                 "hash",
                 TEAM_ID,
@@ -272,16 +290,20 @@ mod tests {
                 signed,
                 io::ErrorKind::InvalidData,
             ),
-            (
+            ("sig", TEAM_ID, None, unsigned, io::ErrorKind::InvalidData),
+            ("linux", TEAM_ID, None, linux, io::ErrorKind::Unsupported),
+        ];
+        let mut cases = cases.to_vec();
+        if cfg!(target_os = "macos") {
+            // On Linux the signer principal replaces the Team ID (Runtime SOW 750 rev 85).
+            cases.push((
                 "team",
                 "ABCDE12345",
                 None,
                 signed,
                 io::ErrorKind::InvalidData,
-            ),
-            ("sig", TEAM_ID, None, unsigned, io::ErrorKind::InvalidData),
-            ("linux", TEAM_ID, None, linux, io::ErrorKind::Unsupported),
-        ];
+            ));
+        }
         for (name, team, digest, check, kind) in cases {
             let fx = fixture(team, digest);
             let error = install_into(&fx.root, "tool", "1.0.0", &fx.release, check).unwrap_err();

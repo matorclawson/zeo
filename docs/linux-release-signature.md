@@ -1,9 +1,9 @@
-# Linux detached release signature: proposal for the 14 Dec review
+# Linux detached release signature
 
-Status: **proposal, not adopted.** Runtime owns release signature authority and trust bootstrap
-(CONTRACTS.md, ZEO-23-03). This page proposes only what `zeo install` and `zeo host audit` A3 would
-verify on Linux. Runtime decides the signer, the key and its custody. Until Runtime rules, both
-commands refuse or report `partial` on Linux, as they do today.
+Status: **adopted by Runtime in SOW 750 rev 85 (7 Dec 2026), with one change: no Team ID step on
+Linux.** Runtime owns release signature authority and trust bootstrap (CONTRACTS.md, ZEO-23-03).
+This page describes what `zeo install` and `zeo host audit` A3 verify. Runtime holds the signer and
+the key. Until the anchor is installed, Linux installs refuse and A3 reports `partial`.
 
 ## Why Linux needs a detached signature
 
@@ -11,7 +11,7 @@ On macOS the Developer ID signature is embedded in the Mach-O, and `codesign` ch
 with the Team ID. Linux ELF binaries have no embedded signature, so the signature has to travel
 beside the release.
 
-## Proposal
+## Format
 
 1. **What is signed: `MANIFEST.json`, not the binary.** The manifest already pins the binary
    through `signed_sha256`. One signature per release covers the manifest, and verifying the
@@ -23,22 +23,24 @@ beside the release.
    commits, files) from being accepted as a release signature. Alternative: minisign. It is
    equally simple, but it is not installed on the workers and would be one more pinned tool.
 3. **Files:** `bin/TOOL/VERSION/MANIFEST.json.sig` beside `MANIFEST.json`.
-4. **Trust:** an `allowed_signers` file with one principal (`zeo-release`) at a root-owned path
-   outside ZEO_ROOT, so a ZEO_ROOT-writing account cannot add a key. Proposed path:
-   `/etc/zeo/allowed_signers`. Runtime's trust bootstrap provisions it.
-5. **Verification order in `zeo install` (on the staged copy, as on macOS):**
+4. **Trust:** `/etc/zeo/allowed_signers` (root:root 0644, in `/etc/zeo` root 0755), outside
+   ZEO_ROOT, provisioned by Runtime's trust bootstrap. Verifiers refuse an anchor, or anchor
+   directory, that is a symlink, not owned by root, or group or world writable. Each line names the
+   principal `zeo-release`, restricts `namespaces="zeo-release"` and carries `valid-after=<key creation>`.
+5. **Verification order (on the staged copy in `zeo install`):** on Linux,
    `ssh-keygen -Y verify -f /etc/zeo/allowed_signers -I zeo-release -n zeo-release -s MANIFEST.json.sig < MANIFEST.json`,
-   then Team ID, then `signed_sha256`. Any failure refuses the install and leaves `bin` untouched.
-6. **A3 on Linux:** the same check against the installed directory. Missing `.sig` gives
-   `unsigned`. A signature that fails or comes from another key gives `other_team`. A missing
-   `allowed_signers` gives `partial`.
+   then `signed_sha256`. The verified signer principal replaces the Team ID, which Linux manifests
+   need not carry. macOS is unchanged: Team ID, Developer ID signature, then `signed_sha256`. Any
+   failure refuses the install and leaves `bin` untouched.
+6. **A3 on Linux:** the same check against the installed directory. A missing `.sig` gives
+   `unsigned`, and a signature that fails or comes from another key gives `other_team`. A missing
+   anchor gives `partial`, and so does an unsafe one.
 
-## Questions for Runtime
+## Key and rotation (Runtime's ruling)
 
-- Which key signs Linux releases, and where is it held? The Mac mini, beside the Developer ID key,
-  would keep one signing host.
-- Is `/etc/zeo/allowed_signers` acceptable as the trust anchor, or does trust bootstrap place it
-  elsewhere?
-- Rotation: several `zeo-release` lines may be valid at once, so rotation is "add the new key,
-  re-sign, remove the old key". Is that enough, or should signatures carry a validity window
-  (`valid-before`)?
+- A dedicated Ed25519 `zeo-release` key, never the Developer ID key. The operator generates it on
+  the Mac mini. It is held outside every ZEO_ROOT and every seat-readable path, used only in the
+  governed release stage, and never needs a typed passphrase. Runtime publishes only its
+  fingerprint.
+- Rotation: add the new key, re-sign, remove the old key. Removing a key revokes it. Signatures
+  carry no `valid-before`.
