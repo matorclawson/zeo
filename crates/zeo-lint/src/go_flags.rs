@@ -60,7 +60,7 @@ impl GoFlags {
     }
 }
 
-fn descendants(root: Node<'_>) -> Vec<Node<'_>> {
+pub(crate) fn descendants(root: Node<'_>) -> Vec<Node<'_>> {
     let mut nodes = Vec::new();
     let mut cursor = root.walk();
     loop {
@@ -76,13 +76,16 @@ fn descendants(root: Node<'_>) -> Vec<Node<'_>> {
     }
 }
 
-fn arguments(node: Node<'_>) -> impl Iterator<Item = Node<'_>> {
+pub(crate) fn arguments(node: Node<'_>) -> impl Iterator<Item = Node<'_>> {
     (0..node.named_child_count())
         .filter_map(move |index| node.named_child(index))
         .filter(|child| !child.is_extra())
 }
 
-fn string_literal<'source>(node: Node<'_>, source: &'source str) -> Option<&'source str> {
+pub(crate) fn string_literal<'source>(
+    node: Node<'_>,
+    source: &'source str,
+) -> Option<&'source str> {
     let value = &source[node.byte_range()];
     match node.kind() {
         "interpreted_string_literal" => value.strip_prefix('"')?.strip_suffix('"'),
@@ -91,7 +94,7 @@ fn string_literal<'source>(node: Node<'_>, source: &'source str) -> Option<&'sou
     }
 }
 
-fn selector_call<'tree, 'source>(
+pub(crate) fn selector_call<'tree, 'source>(
     node: Node<'tree>,
     source: &'source str,
 ) -> Option<(Node<'tree>, &'source str)> {

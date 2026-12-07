@@ -1,5 +1,6 @@
 mod build_hygiene;
 mod go_flags;
+mod go_paths;
 mod release_profile;
 mod rust_flags;
 mod sensitive_flags;
@@ -80,6 +81,7 @@ enum Preview {
     StrayPaths,
     BuildHygiene,
     ReleaseProfile,
+    GoPaths,
 }
 
 impl Preview {
@@ -91,6 +93,7 @@ impl Preview {
             Self::StrayPaths => "L2 stray path preview",
             Self::BuildHygiene => "L5 build hygiene preview",
             Self::ReleaseProfile => "L6 release profile preview",
+            Self::GoPaths => "L4 Go path preview",
         }
     }
 
@@ -107,6 +110,12 @@ impl Preview {
             Self::WebValues => web_values::is_web_surface(path),
             Self::BuildHygiene => build_hygiene::is_build_script(path),
             Self::ReleaseProfile => false,
+            Self::GoPaths => {
+                path.extension().is_some_and(|extension| extension == "go")
+                    && !path
+                        .file_name()
+                        .is_some_and(|name| name.as_encoded_bytes().ends_with(b"_test.go"))
+            }
             Self::StrayPaths => {
                 is_shell_surface(path) || is_code_surface(path) || path.extension().is_none()
             }
@@ -143,10 +152,15 @@ fn scan(repo: &Path, preview: Preview) -> io::Result<usize> {
         | Preview::WebValues
         | Preview::StrayPaths
         | Preview::BuildHygiene
-        | Preview::ReleaseProfile => None,
+        | Preview::ReleaseProfile
+        | Preview::GoPaths => None,
         Preview::CliFlags => Some(go_flags::GoFlags::new()?),
     };
     let mut web = WebState::default();
+    let mut go_paths = match preview {
+        Preview::GoPaths => Some(go_paths::GoPaths::new()?),
+        _ => None,
+    };
     if let Preview::BuildHygiene | Preview::ReleaseProfile = preview {
         let tracked: std::collections::BTreeSet<String> = output
             .stdout
@@ -198,6 +212,21 @@ fn scan(repo: &Path, preview: Preview) -> io::Result<usize> {
         let source = fs::read_to_string(full_path)?;
         if let Preview::WebValues = preview {
             findings += web.visit(path, source);
+            continue;
+        }
+        if let Some(checker) = &mut go_paths {
+            for finding in checker
+                .check(&source)
+                .map_err(|error| io::Error::other(format!("{}: {error}", path.display())))?
+            {
+                eprintln!(
+                    "{}:{}: L4: {} outside ZEO_ROOT; use a ZEO_ROOT path",
+                    path.display(),
+                    finding.line,
+                    finding.call
+                );
+                findings += 1;
+            }
             continue;
         }
         if let Preview::BuildHygiene = preview {
@@ -357,8 +386,9 @@ fn main() -> ExitCode {
         (Some("--stray-paths-only"), None) => Preview::StrayPaths,
         (Some("--build-hygiene-only"), None) => Preview::BuildHygiene,
         (Some("--release-profile-only"), None) => Preview::ReleaseProfile,
+        (Some("--go-paths-only"), None) => Preview::GoPaths,
         _ => {
-            eprintln!("usage: zeo-lint --compile-and-run-only|--cli-flags-only|--web-values-only|--stray-paths-only|--build-hygiene-only|--release-profile-only [worktree-root]");
+            eprintln!("usage: zeo-lint --compile-and-run-only|--cli-flags-only|--web-values-only|--stray-paths-only|--build-hygiene-only|--release-profile-only|--go-paths-only [worktree-root]");
             return ExitCode::from(2);
         }
     };
