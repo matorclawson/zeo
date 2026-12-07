@@ -1,16 +1,16 @@
 ---
 sow: profrod-site-maintainer
-rev: 36
+rev: 37
 created: "2026-12-06"
 updated: "2026-12-07"
-supersedes: ec60f75020d0c911756a6ff677d2005f13847699:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 43d5fe86106694e7bcdf1d2c77c07f09b5c6426c:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: ec60f75020d0c911756a6ff677d2005f13847699
+last_head_sow_repo: 43d5fe86106694e7bcdf1d2c77c07f09b5c6426c
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-producer-qualification
@@ -48,12 +48,12 @@ ledger:
   - claim: reviewed-daily-notes-continuation
     state: HELD
     commit: rodriveracom/profrod-site@7bf2c11ef00b080edc10dcb80b001b5af55d4b8e
-    check: The retained 62-note replay remains intact. The separate preview preserves exact hashes for 14 paired-approved notes through March 13. Isolated intake verified 37 consecutive paired-approved patches through April 5. The editor’s combined candidate needs its prerequisite commit to admit exact-tree qualification.
+    check: The retained 62-note replay remains intact. The separate preview preserves exact hashes for 14 paired-approved notes through March 13. Isolated intake verified 37 consecutive paired-approved patches through April 5. The companion bundle supplies the prerequisite. The editor’s exact candidate and all 37 note hashes verified in an isolated bare repository.
 ---
 
 # Prof Rod maintainer release queue
 
-Revision 36, December 7, 2026. This incorporates the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
+Revision 37, December 7, 2026. This incorporates the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
 
 ## First open item — CDF flashcard download, PR 473
 
@@ -248,7 +248,7 @@ April 4 passed paired review at `ce593ab9712812b356d505e0ee98eb3f3d328c0d` in `8
 
 April 5 passed paired review at `dd8f097cc6cecd5d1e94507b218fb24198c7c531` in `ddadda52-7167-4572-b5d9-f708d740a45c`. Isolated intake verified all 37 consecutive note hashes, tree `0fed912b504a32cddaccc5c2d183b52f791bd8a5`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/march-note-paired-intake-20261207/PAIRED-PATCH-INTAKE-APR05.json`, SHA-256 `c8bf9410da3d46170f465a879d3fcd6631f268631333c9fdaba28559a6960dce`.
 
-CX requested full-site verification of the editor's combined candidate `dd8f097cc6cecd5d1e94507b218fb24198c7c531`, tree `b78356d1bda86fc482b1c6a1d2ffce47098bfeb4`, in `eba08967-db1d-452a-864f-8aabc69818ac`. The bundle hash `c61ac30b15c5f93e68e943de49e422f6257323c8cd39fc7ec5fec9ee8ba0e542` matches, but Git rejects the missing prerequisite `c227ced6b63ff6ca1eac2ad27b8a2a59931aec62`. I returned the admission blocker in `c6e4bc2c-5d99-435c-91a0-aadee4f2ca72`. Obtain the prerequisite or a self-contained bundle, verify the exact head and tree, then route qualification in the authorized order. The editor's exact-tree gate is unrun.
+CX requested full-site verification of the editor's combined candidate `dd8f097cc6cecd5d1e94507b218fb24198c7c531`, tree `b78356d1bda86fc482b1c6a1d2ffce47098bfeb4`, in `eba08967-db1d-452a-864f-8aabc69818ac`. The bundle hash `c61ac30b15c5f93e68e943de49e422f6257323c8cd39fc7ec5fec9ee8ba0e542` matches, but Git rejects the missing prerequisite `c227ced6b63ff6ca1eac2ad27b8a2a59931aec62`. I returned the admission blocker in `c6e4bc2c-5d99-435c-91a0-aadee4f2ca72`. CX supplied the companion bundle in `7297c18c-0344-4a15-b5ae-44c0452afe5d`. I verified its SHA-256 `7d51af25105b44f7cb74ca68f96996cc44d5427665b7f99d9a0c269de07d0a1b`, independently imported it into an external bare repository, and matched the exact tip and tree, original prerequisite, all 37 commit/tree inventory entries, and all 37 note hashes. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/apr05-combined-candidate-import-20261207/EXACT-TREE-IMPORT.json`, SHA-256 `9178341d52bee98f3ea0dd0b56194c7e5315d88cb56f68294d65ba403e3b9316`. Route full-site qualification after December base admission and ordinary host admission. The editor's exact-tree gate is unrun.
 
 ## December notes publication rehearsal, PR 475
 
@@ -265,5 +265,5 @@ The receipt is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr475-pu
 | Curriculum and stale streams | The README pointer is committed locally. Ledger's import PR 206 still needs its accepted merge receipt before the site pointer PR opens. The corrected #211 has owner approval. Recheck the separate archived website baseline closeout when Ledger files it. |
 | Brand PR 3 | The December 7 checkpoint identified the v5 enrollment candidate. Verify the remaining review, installed readbacks, and operator signature before the attended merge. |
 | AdaBoost site PR 478 | Preserve the accepted preview while Studio clears the motion cut. The Studio target is December 13. Joint review precedes release. |
-| Daily-note continuation | Use the verified April 5 intake, recover the editor bundle prerequisite for the combined gate, and requalify the continuation on the accepted December base. |
+| Daily-note continuation | Use the verified April 5 intake and imported editor tree. Route exact-tree verification after December base admission, then qualify the continuation on the accepted base. |
 | Go-to-Rust port | The Architect has the request for an assigned repository and row in `a8334ec8-1af9-4493-9664-0e0b5f407a7f`. No row has been assigned in the records read. |
