@@ -1,16 +1,16 @@
 ---
 sow: profrod-site-maintainer
-rev: 75
+rev: 76
 created: "2026-12-06"
 updated: "2026-12-07"
-supersedes: 25db678afd5e416232b19b65a0d6562008b611e8:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 856e511ecbb4077048c50de1f335b82703db74c3:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: c0fa869931b055bd119eb6e4d9a8c08fcfce083c
+last_head_sow_repo: 856e511ecbb4077048c50de1f335b82703db74c3
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-own-gate
@@ -48,12 +48,12 @@ ledger:
   - claim: reviewed-daily-notes-continuation
     state: HELD
     commit: rodriveracom/profrod-site@7bf2c11ef00b080edc10dcb80b001b5af55d4b8e
-    check: The retained 62-note replay remains intact. The separate preview preserves exact hashes for 14 paired-approved notes through March 13. Isolated intake verified 53 consecutive paired-approved notes through April 21 and preserved all ten reviewed CDF download inputs under either patch order. April 28 through May 5 approvals are held separately while approvals for April 22 through 27 remain incomplete. The companion bundle supplies the prerequisite. The editor’s exact candidate and all 37 note hashes verified in an isolated bare repository. May 5 standalone replay reproduced the editor’s exact approved tree.
+    check: The retained 62-note replay remains intact. The separate preview preserves exact hashes for 14 paired-approved notes through March 13. Isolated intake verified 53 consecutive paired-approved notes through April 21 and preserved all ten reviewed CDF download inputs under either patch order. April 28 through May 5 approvals are held separately while approvals for April 22 through 27 remain incomplete. The companion bundle supplies the prerequisite. The editor’s exact candidate and all 37 note hashes verified in an isolated bare repository. May 5 standalone replay reproduced the editor’s exact approved tree. The editor’s subsequent ENG-UK author gate on 340b674a failed at publication metadata and held-link checks, before later stages. Await the editor’s fixes, refreshed paired source pins and the new exact-head receipt before incorporating that chain.
 ---
 
 # Prof Rod maintainer release queue
 
-Revision 75, December 7, 2026. This incorporates the [14:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1431Z.md), the [13:33 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1333Z.md), the [10:12 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1012Z.md) and the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
+Revision 76, December 7, 2026. This incorporates the [14:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1431Z.md), the [13:33 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1333Z.md), the [10:12 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1012Z.md) and the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
 
 ## Own gate execution
 
@@ -391,6 +391,8 @@ The editor sent paired source approvals for April 15 (missing completely at rand
 **May 4 standalone custody.** Editor approval `5f64cd09-e7f3-48f3-bc58-083e0b98ead7` pins `5f1306323bdd6e63372a91e8d54c45f5d39b7db6`. All four handoff checksums, the stable patch ID, and the extracted note passed. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/may04-paired-custody-20261207.gaw7039k/MAY04-APPROVED-PATCH-CUSTODY.json`, SHA-256 `bfb3e7601f268f4c9c46e867af5e85c9c4f424c92d0e9e945752f3678332bda5`. The contiguous intake still ends April 21.
 
 **May 5 standalone custody.** The paired approval `5f1c3176-81f9-4055-9319-519039e1a3a5` pins head `84e5c6358808ccf6779106a2659b90cce18de485`. Both handoff checksums, the stable patch ID and the local parent passed. Applying the patch in an isolated index reproduced approved tree `b251f12268a2844f1a814928735da794ecd9bdba` and added the note and its skill-map entry. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/MAY05-APPROVED-PATCH-CUSTODY.json` (SHA-256 `d577572ab1ad2933606911ac5885d6884ac94cc208434d1522c75b8f8921ad6b`). Keep this in separate custody while the April 22–27 approvals are incomplete.
+
+**Editor-chain gate failure.** The editor’s ENG-UK run under `dt host-lock` on `340b674a89579c785a26d38059783d3390d5c395` exited 2 at stage 0 `check-author-public-metadata-links`, per mail `1c5a5906-0a22-45bf-9b20-b9b9403f7473`. I verified the log and held-link list against their manifest in `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/notes-may06-20261207`. The log records 41 held-target links across 31 notes and a 104-character May 5 lead. The editor owns the changes, paired delta and new exact-head gate. Hold the failing chain and retain the source approvals and standalone custody as earlier evidence. The April 5 exact-tree gate and #473 own gate keep their separate pins.
 
 ## December notes publication rehearsal, PR 475
 
