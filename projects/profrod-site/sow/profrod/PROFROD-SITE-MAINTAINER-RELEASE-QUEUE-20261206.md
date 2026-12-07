@@ -1,22 +1,22 @@
 ---
 sow: profrod-site-maintainer
-rev: 37
+rev: 38
 created: "2026-12-06"
 updated: "2026-12-07"
-supersedes: 43d5fe86106694e7bcdf1d2c77c07f09b5c6426c:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: a809b08e1baafd9f0033806ea80c388fef542410:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: 43d5fe86106694e7bcdf1d2c77c07f09b5c6426c
+last_head_sow_repo: a809b08e1baafd9f0033806ea80c388fef542410
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-producer-qualification
     state: BLOCKED
     commit: rodriveracom/profrod-site@15d12c45454fc7c1c3110e950ef424aa44876453
-    check: Source pins match. Vite SSR exercised the real route at the London publication boundary and verified the nine-card payload byte for byte. The candidate is preserved in a Git bundle that passed an isolated restore rehearsal and the current public note and download responses are captured. The revised public readback runner reports both endpoint statuses and release identities. It rejected the live pre-release response and passed the reviewed-deck fixture. All card source pointers and exact numeric answers were checked. The source-only queue rehearsal preserved all 16 reviewed changed blobs. The December 7 cutoff checkpoint verified the GitHub and fork refs, all eight changed blobs, the handoff manifest, and the public baseline. The approval messages, all eight reviewed blobs and the GitHub prospective landing tree have one source binding. An independent patch recovery reproduced the exact reviewed and staged integration trees and restored both starting trees on reverse apply. The exact-head title check passed for 250 titles. Four more exact-head static targets passed for engine imports, fonts, route metadata, and RLS coverage. The exact-head content lint, skill map and publication-calendar targets passed. The stage coverage receipt identifies the remaining build and publication checks. The Runtime evidence index verifies 12 artifacts at the pinned source and landing tree. Three further exact-head image checks passed. Editorial registry coverage and the exact note-to-deck source binding passed. Nine exact-source probes verified publication and Cloudflare cache boundaries, including London daylight saving. The Runtime handoff archive verifies 23 source and evidence files. A source-level middleware rehearsal verified anonymous on-demand behavior immediately before and at publication. The pinned queue rehearsal preserves ten exact download inputs and CDF eligibility across all five December publication boundaries. A read-only cutoff helper checked the live draft pins and passed six decision fixtures. A fresh admission readback matched the draft refs to the verified 23-member Runtime archive. Operator disposition and the producer receipt remain open.
+    check: Source pins match. Vite SSR exercised the real route at the London publication boundary and verified the nine-card payload byte for byte. The candidate is preserved in a Git bundle that passed an isolated restore rehearsal and the current public note and download responses are captured. The revised public readback runner reports both endpoint statuses and release identities. It rejected the live pre-release response and passed the reviewed-deck fixture. All card source pointers and exact numeric answers were checked. The source-only queue rehearsal preserved all 16 reviewed changed blobs. The December 7 cutoff checkpoint verified the GitHub and fork refs, all eight changed blobs, the handoff manifest, and the public baseline. The approval messages, all eight reviewed blobs and the GitHub prospective landing tree have one source binding. An independent patch recovery reproduced the exact reviewed and staged integration trees and restored both starting trees on reverse apply. The exact-head title check passed for 250 titles. Four more exact-head static targets passed for engine imports, fonts, route metadata, and RLS coverage. The exact-head content lint, skill map and publication-calendar targets passed. The stage coverage receipt identifies the remaining build and publication checks. The Runtime evidence index verifies 12 artifacts at the pinned source and landing tree. Three further exact-head image checks passed. Editorial registry coverage and the exact note-to-deck source binding passed. Nine exact-source probes verified publication and Cloudflare cache boundaries, including London daylight saving. The Runtime handoff archive verifies 23 source and evidence files. A source-level middleware rehearsal verified anonymous on-demand behavior immediately before and at publication. The pinned queue rehearsal preserves ten exact download inputs and CDF eligibility across all five December publication boundaries. A read-only cutoff helper checked the live draft pins and passed six decision fixtures. A fresh admission readback matched the draft refs to the verified 23-member Runtime archive. A local continuation rehearsal preserved all ten reviewed CDF inputs and the 37 April 5 note hashes. Operator disposition and the producer receipt remain open.
   - claim: december-notes-producer-qualification
     state: HELD
     commit: rodriveracom/profrod-site@bedbff6094e58853e1e6bfabb3627ee9b0717622
@@ -53,7 +53,7 @@ ledger:
 
 # Prof Rod maintainer release queue
 
-Revision 37, December 7, 2026. This incorporates the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
+Revision 38, December 7, 2026. This incorporates the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
 
 ## First open item — CDF flashcard download, PR 473
 
@@ -110,6 +110,8 @@ Keep the patch and receipt alongside the fork branch and bundle if the draft rea
 **Read-only cutoff recheck.** Run `python3 -B /Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr473-cutoff-readback-20261207/read-pr473-cutoff.py` to capture current draft state, source refs, and cutoff against the pinned creation time and evidence. SHA-256 `bb16b78af3d3c645a6b7981a4f14e7f98264e935b35adf1f203638a0dc7fce5e`. The live rehearsal reports matching pins before 16:29:47 UTC. The six fixtures cover before cutoff, the cutoff itself, source drift, merged, closed unmerged, and clearing the draft flag. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr473-cutoff-readback-20261207/CUTOFF-READBACK-REHEARSAL.json`, SHA-256 `b1b3b914d8b155618c28562ca7babe24237ee379b6b490bcce08e37dabd131de`. At cutoff, retain the output alongside the applicable Architect ruling and the source archive. The helper reads GitHub only. Any private recheck, closure, producer run, or activation remains governed by its existing authority.
 
 **Admission recheck.** I rechecked the public GitHub refs, verified the 23-member archive against its embedded checksums, and matched its base, head, and tree against the current draft. The result is in `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr473-admission-and-apr05-intake-20261207/ADMISSION-READBACK.json`, SHA-256 `e5ae83efad65349891c7b586cbccc667068fd6251d06768455e5f4b4e84b72f0`. The draft is before its 16:29:47 UTC cutoff. Route the intact archive after the approved private live-ref check, or retain it if the applicable cutoff ruling calls for closure.
+
+**CDF continuity into the April 5 continuation.** The editor's imported snapshot and the isolated continuation lack PR 473's attachment and route. The editor's 38-path delta does not touch any of the ten reviewed download inputs. I applied PR 473's exact reviewed patch to the isolated continuation in an external Git index. The combined scratch tree `f6dc91ab3e2b6bbe747b485461a3fa77937f080c` preserves all ten download input blobs and all 37 paired note hashes. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/apr05-cdf-continuity-20261207/CDF-APR05-CONTINUITY.json`, SHA-256 `bc2da0b7387dc58c2cc7da0c51b9b8b5466accc6bf5ef00292444ebfa97f0ee5`. Qualify the editor tree as requested after December base admission, and refresh the shipping continuation on accepted site main with the CDF inputs preserved. The scratch tree is a source rehearsal. The staged queue and producer requirements remain in force.
 
 ## Public readback after authorized activation
 
@@ -265,5 +267,5 @@ The receipt is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr475-pu
 | Curriculum and stale streams | The README pointer is committed locally. Ledger's import PR 206 still needs its accepted merge receipt before the site pointer PR opens. The corrected #211 has owner approval. Recheck the separate archived website baseline closeout when Ledger files it. |
 | Brand PR 3 | The December 7 checkpoint identified the v5 enrollment candidate. Verify the remaining review, installed readbacks, and operator signature before the attended merge. |
 | AdaBoost site PR 478 | Preserve the accepted preview while Studio clears the motion cut. The Studio target is December 13. Joint review precedes release. |
-| Daily-note continuation | Use the verified April 5 intake and imported editor tree. Route exact-tree verification after December base admission, then qualify the continuation on the accepted base. |
+| Daily-note continuation | Use the verified April 5 intake and imported editor tree. Route exact-tree verification after December base admission. Refresh the continuation on the accepted base and verify the CDF inputs before author qualification. |
 | Go-to-Rust port | The Architect has the request for an assigned repository and row in `a8334ec8-1af9-4493-9664-0e0b5f407a7f`. No row has been assigned in the records read. |
