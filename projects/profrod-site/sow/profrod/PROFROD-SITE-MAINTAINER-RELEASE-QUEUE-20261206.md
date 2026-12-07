@@ -1,22 +1,22 @@
 ---
 sow: profrod-site-maintainer
-rev: 21
+rev: 22
 created: "2026-12-06"
 updated: "2026-12-07"
-supersedes: 95c182b75960419bdc771a6474beb55850755618:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 341d2d28242d23229da5e6a1e04a6d97277c1dc3:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: 95c182b75960419bdc771a6474beb55850755618
+last_head_sow_repo: 341d2d28242d23229da5e6a1e04a6d97277c1dc3
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-producer-qualification
     state: BLOCKED
     commit: rodriveracom/profrod-site@15d12c45454fc7c1c3110e950ef424aa44876453
-    check: Source pins match. Vite SSR exercised the real route at the London publication boundary and verified the nine-card payload byte for byte. The candidate is preserved in a Git bundle that passed an isolated restore rehearsal and the current public note and download responses are captured. The public readback check passed its rehearsal. All card source pointers and exact numeric answers were checked. The source-only queue rehearsal preserved all 16 reviewed changed blobs. The December 7 cutoff checkpoint verified the GitHub and fork refs, all eight changed blobs, the handoff manifest, and the public baseline. The approval messages, all eight reviewed blobs and the GitHub prospective landing tree now have one source binding. Operator disposition and the producer receipt remain open.
+    check: Source pins match. Vite SSR exercised the real route at the London publication boundary and verified the nine-card payload byte for byte. The candidate is preserved in a Git bundle that passed an isolated restore rehearsal and the current public note and download responses are captured. The public readback check passed its rehearsal. All card source pointers and exact numeric answers were checked. The source-only queue rehearsal preserved all 16 reviewed changed blobs. The December 7 cutoff checkpoint verified the GitHub and fork refs, all eight changed blobs, the handoff manifest, and the public baseline. The approval messages, all eight reviewed blobs and the GitHub prospective landing tree have one source binding. An independent patch recovery reproduced the exact reviewed and staged integration trees and restored both starting trees on reverse apply. Operator disposition and the producer receipt remain open.
   - claim: december-notes-producer-qualification
     state: HELD
     commit: rodriveracom/profrod-site@bedbff6094e58853e1e6bfabb3627ee9b0717622
@@ -53,7 +53,7 @@ ledger:
 
 # Prof Rod maintainer release queue
 
-Revision 21, December 7, 2026. This incorporates the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
+Revision 22, December 7, 2026. This incorporates the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
 
 ## First open item — CDF flashcard download, PR 473
 
@@ -82,6 +82,10 @@ The raw receipt is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr47
 The checkpoint receipt is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr473-cutoff-checkpoint-20261207/SOURCE-AND-CUTOFF.json`, SHA-256 `41000e7ebd13c25d8959a444f1a9d76bff88857c2af7c1ab00ace2aa522e24b3`. It gives Runtime one set of pins to recheck immediately before the authorized private live-ref and producer steps. December 7 at **16:29:47 UTC** is the cutoff derived from the PR creation time. Before applying an age ruling, recheck the PR state, fork ref, and main and retain the branch and receipts if closed unmerged. The public checkpoint leaves the operator's private live-ref disposition and Runtime producer gate open. PR 475 remains next and #477's staging request still shows pending.
 
 **Source review and landing binding.** I retrieved the paired CC approval `8262b42a-3bd5-4dd1-ac3a-e50be4a7fdf2`, exact CX source approval `9b9f1fdc-e69e-42ea-b5d3-f0213927d24b`, and Runtime staging receipt `e2b425ed-5e6e-4487-a0bf-a6f75fb048e8`. GitHub's prospective merge `afb94b751cf316e55985155e70d70ed6238320f9` has the pinned base and head as parents and the exact candidate tree. I compared the earlier reviewed head `d43a3ccc3f3eae603b5e31254dbc4156bc9da971` and verified all eight reviewed Git blobs are identical. The two inherited differences are `src/middleware.ts` and the note's `comic-share.txt`. The evidence is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr473-cutoff-checkpoint-20261207/SOURCE-REVIEW-BINDING.json`, SHA-256 `79d42833d9eea432b82319624337408f7916295d1ed7a778ac821160a7584664`. Use it with the cutoff checkpoint when rechecking the approved live route. Runtime qualification, its exact producer receipt, and typed FINAL remain open.
+
+**Patch recovery rehearsal.** I saved the complete reviewed PR 473 diff as `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr473-patch-recovery-20261207/PR473-REVIEWED.patch`, SHA-256 `ea020189ffc0669494e43997a5911f7bb1fc4c03c9247a5df665370b2a3c7131`. In isolated Git indexes, applying it to pinned main reproduced the exact PR tree `adb636e3267c62bdd4de800909d86a1eb3716eea`. Applying it to the recorded December source reproduced the existing integrated rehearsal tree `951a5167f0d3cad8e902098c8f781d33ed8c1be0`. Both cases preserved all eight reviewed blobs, passed the whitespace check, and restored the exact starting tree on reverse apply. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr473-patch-recovery-20261207/SOURCE-RECOVERY.json`, SHA-256 `8539d24e75d0f808463b2ba881b72f7ef471086e6d331698a62728718cbddb95`.
+
+Keep the patch and receipt alongside the fork branch and bundle if the draft reaches cutoff. If a successor is authorized, compare its recovered blobs against this receipt on the actual current base and route that new head through exact source review and Runtime qualification. PR 473 remains first in the staged queue. The operator's private live-ref disposition remains required.
 
 ## Public readback after authorized activation
 
