@@ -271,6 +271,8 @@ fn scan(repo: &Path, preview: Preview) -> io::Result<usize> {
             };
             for finding in findings_in_file
                 .map_err(|error| io::Error::other(format!("{}: {error}", path.display())))?
+                .into_iter()
+                .filter(|finding| !sensitive_flags::allowed(&source, finding.line))
             {
                 eprintln!(
                     "{}:{}: L7: read --{} from stdin, the clipboard, or a file",

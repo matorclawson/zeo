@@ -1,7 +1,7 @@
 use std::{collections::HashSet, io};
 use tree_sitter::{Node, Parser};
 
-use crate::sensitive_flags::{is_sensitive, Finding};
+use crate::sensitive_flags::{is_sensitive, option_literal, Finding};
 
 pub struct GoFlags(Parser);
 
@@ -25,11 +25,18 @@ impl GoFlags {
         }
         let nodes = descendants(root);
         let imports = Imports::from_nodes(&nodes, source);
-        if imports.flag.is_empty() && !imports.cobra {
-            return Ok(Vec::new());
+        let mut findings = hand_written(&nodes, &imports, source);
+        findings.extend(urfave_flags(&nodes, &imports, source));
+        if !imports.flag.is_empty() || imports.cobra {
+            findings.extend(self.flag_sets(&nodes, &imports, source));
         }
+        findings.sort_by_key(|finding| finding.line);
+        Ok(findings)
+    }
+
+    fn flag_sets(&self, nodes: &[Node<'_>], imports: &Imports<'_>, source: &str) -> Vec<Finding> {
         let mut findings = Vec::new();
-        for &node in &nodes {
+        for &node in nodes {
             let Some((receiver, method)) = selector_call(node, source) else {
                 continue;
             };
@@ -48,7 +55,7 @@ impl GoFlags {
             };
             let known_receiver = imports.is_flag_set(receiver, source)
                 || receiver.kind() == "identifier"
-                    && declared_flag_set(receiver, &nodes, &imports, source);
+                    && declared_flag_set(receiver, nodes, imports, source);
             if known_receiver {
                 findings.push(Finding {
                     line: argument.start_position().row + 1,
@@ -56,8 +63,121 @@ impl GoFlags {
                 });
             }
         }
-        Ok(findings)
+        findings
     }
+}
+
+fn finding(node: Node<'_>, name: &str) -> Finding {
+    Finding {
+        line: node.start_position().row + 1,
+        name: name.to_owned(),
+    }
+}
+
+/// Hand-written parsers: an option literal as a `case` label, on either side of `==` or `!=`,
+/// or as the prefix in `strings.HasPrefix`, `TrimPrefix` or `CutPrefix`.
+fn hand_written(nodes: &[Node<'_>], imports: &Imports<'_>, source: &str) -> Vec<Finding> {
+    let option = |node: Node<'_>| {
+        string_literal(node, source)
+            .and_then(option_literal)
+            .filter(|name| is_sensitive(name))
+    };
+    let mut findings = Vec::new();
+    for &node in nodes {
+        let candidates: Vec<Node<'_>> = match node.kind() {
+            "expression_case" => node
+                .child_by_field_name("value")
+                .map(|values| arguments(values).collect())
+                .unwrap_or_default(),
+            "binary_expression"
+                if node
+                    .child_by_field_name("operator")
+                    .is_some_and(|operator| matches!(operator.kind(), "==" | "!=")) =>
+            {
+                ["left", "right"]
+                    .iter()
+                    .filter_map(|field| node.child_by_field_name(field))
+                    .collect()
+            }
+            _ => match selector_call(node, source) {
+                Some((receiver, "HasPrefix" | "TrimPrefix" | "CutPrefix"))
+                    if receiver.kind() == "identifier"
+                        && imports.strings.contains(&source[receiver.byte_range()]) =>
+                {
+                    node.child_by_field_name("arguments")
+                        .and_then(|args| arguments(args).nth(1))
+                        .into_iter()
+                        .collect()
+                }
+                _ => Vec::new(),
+            },
+        };
+        for candidate in candidates {
+            if let Some(name) = option(candidate) {
+                findings.push(finding(candidate, name));
+            }
+        }
+    }
+    findings
+}
+
+/// urfave/cli: a value flag literal such as `&cli.StringFlag{Name: "token", Aliases: []string{..}}`.
+/// Every `*Flag` type takes a value except the boolean ones.
+fn urfave_flags(nodes: &[Node<'_>], imports: &Imports<'_>, source: &str) -> Vec<Finding> {
+    let mut findings = Vec::new();
+    for &node in nodes
+        .iter()
+        .filter(|node| node.kind() == "composite_literal")
+    {
+        let Some(kind) = node.child_by_field_name("type") else {
+            continue;
+        };
+        if kind.kind() != "qualified_type" {
+            continue;
+        }
+        let package = kind
+            .child_by_field_name("package")
+            .map(|package| &source[package.byte_range()]);
+        let type_name = kind
+            .child_by_field_name("name")
+            .map_or("", |name| &source[name.byte_range()]);
+        if !package.is_some_and(|package| imports.urfave.contains(package))
+            || !type_name.ends_with("Flag")
+            || type_name.starts_with("Bool")
+        {
+            continue;
+        }
+        let Some(body) = node.child_by_field_name("body") else {
+            continue;
+        };
+        let mut names = Vec::new();
+        for element in arguments(body).filter(|element| element.kind() == "keyed_element") {
+            let key = element
+                .child_by_field_name("key")
+                .map_or("", |key| source[key.byte_range()].trim());
+            let Some(value) = element
+                .child_by_field_name("value")
+                .and_then(|value| value.named_child(0))
+            else {
+                continue;
+            };
+            match key {
+                "Name" => names.push(value),
+                "Aliases" if value.kind() == "composite_literal" => {
+                    if let Some(list) = value.child_by_field_name("body") {
+                        names.extend(arguments(list).filter_map(|item| item.named_child(0)));
+                    }
+                }
+                _ => {}
+            }
+        }
+        for name in names {
+            if let Some(text) = string_literal(name, source).filter(|text| is_sensitive(text)) {
+                findings.push(finding(name, text));
+            }
+        }
+    }
+    findings
 }
 
 pub(crate) fn descendants(root: Node<'_>) -> Vec<Node<'_>> {
@@ -114,6 +234,8 @@ pub(crate) fn selector_call<'tree, 'source>(
 struct Imports<'source> {
     flag: HashSet<&'source str>,
     cobra: bool,
+    strings: HashSet<&'source str>,
+    urfave: HashSet<&'source str>,
 }
 
 impl<'source> Imports<'source> {
@@ -135,6 +257,23 @@ impl<'source> Imports<'source> {
                     imports.flag.insert(name);
                 }
                 "github.com/spf13/cobra" if name != "_" => imports.cobra = true,
+                "strings" if !matches!(name, "_" | ".") => {
+                    imports.strings.insert(name);
+                }
+                "github.com/urfave/cli"
+                | "github.com/urfave/cli/v2"
+                | "github.com/urfave/cli/v3"
+                    if !matches!(name, "_" | ".") =>
+                {
+                    // The v2 and v3 module paths still name the package cli.
+                    let name =
+                        if name.starts_with('v') && node.child_by_field_name("name").is_none() {
+                            "cli"
+                        } else {
+                            name
+                        };
+                    imports.urfave.insert(name);
+                }
                 _ => {}
             }
         }
@@ -325,6 +464,57 @@ func main() { flag.String("secret", "", "") }
 "#;
         assert!(lint.check(source)?.is_empty());
         assert!(lint.check("package main\nfunc main(").is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn checks_hand_written_parsers_and_urfave_flags() -> io::Result<()> {
+        let source = r#"package main
+import (
+    "os"
+    str "strings"
+    "github.com/urfave/cli/v2"
+)
+func parse() {
+    for _, arg := range os.Args[1:] {
+        switch arg {
+        case "--token", "-v":
+        case "--verbose":
+        }
+        if arg == "--password" || "-pin" != arg {}
+        if str.HasPrefix(arg, "--api-key=") {}
+        if v, ok := str.CutPrefix(arg, "--otp="); ok { _ = v }
+        if arg == "--token-file" || arg == "--exit-code" {}
+        println("pass --secret on stdin")
+    }
+}
+var flags = []cli.Flag{
+    &cli.StringFlag{Name: "auth-token", Aliases: []string{"t", "access-key"}},
+    &cli.BoolFlag{Name: "show-secret"},
+    &cli.StringFlag{Name: "password-file"},
+}
+"#;
+        let mut lint = GoFlags::new()?;
+        let findings: Vec<_> = lint
+            .check(source)?
+            .into_iter()
+            .map(|finding| (finding.line, finding.name))
+            .collect();
+        assert_eq!(
+            findings
+                .iter()
+                .map(|(line, name)| (*line, name.as_str()))
+                .collect::<Vec<_>>(),
+            [
+                (10, "token"),
+                (13, "password"),
+                (13, "pin"),
+                (14, "api-key"),
+                (15, "otp"),
+                (21, "auth-token"),
+                (21, "access-key"),
+            ]
+        );
         Ok(())
     }
 }
