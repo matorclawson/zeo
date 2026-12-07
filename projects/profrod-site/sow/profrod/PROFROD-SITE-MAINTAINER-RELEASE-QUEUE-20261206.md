@@ -1,22 +1,22 @@
 ---
 sow: profrod-site-maintainer
-rev: 18
+rev: 19
 created: "2026-12-06"
 updated: "2026-12-07"
-supersedes: 985515143a848826d67b84f2bab477eee8f3a635:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 74354762b1b44b76421443e52a8d3ae9ebe06299:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: 985515143a848826d67b84f2bab477eee8f3a635
+last_head_sow_repo: 74354762b1b44b76421443e52a8d3ae9ebe06299
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-producer-qualification
     state: BLOCKED
     commit: rodriveracom/profrod-site@15d12c45454fc7c1c3110e950ef424aa44876453
-    check: Source pins match. Vite SSR exercised the real route at the London publication boundary and verified the nine-card payload byte for byte. The candidate is preserved in a Git bundle that passed an isolated restore rehearsal and the current public note and download responses are captured. The public readback check passed its rehearsal. All card source pointers and exact numeric answers were checked. Producer receipt is pending.
+    check: Source pins match. Vite SSR exercised the real route at the London publication boundary and verified the nine-card payload byte for byte. The candidate is preserved in a Git bundle that passed an isolated restore rehearsal and the current public note and download responses are captured. The public readback check passed its rehearsal. All card source pointers and exact numeric answers were checked. The source-only queue rehearsal preserved all 16 reviewed changed blobs. Producer receipt is pending.
   - claim: december-notes-producer-qualification
     state: HELD
     commit: rodriveracom/profrod-site@bedbff6094e58853e1e6bfabb3627ee9b0717622
@@ -53,7 +53,7 @@ ledger:
 
 # Prof Rod maintainer release queue
 
-Revision 18, December 7, 2026. This carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
+Revision 19, December 7, 2026. This carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
 
 ## First open item — CDF flashcard download, PR 473
 
@@ -74,6 +74,8 @@ The raw receipt is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr47
 **Public baseline.** At 21:52:15 UTC on December 6, the canonical `www.profrod.ai` note returned HTTP 200 without a link to the deck. Its `/flashcards.json` child returned HTTP 404 with Cloudflare cache status `BYPASS`. Both responses identified deployed source `72b2a44fa45611926dac543680598e4f95b53287` in `X-Profrod-Release`. The receipt at `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr473-public-baseline-20261206/PUBLIC-BASELINE.json` has SHA-256 `4e199f380f102507c112efd5b8c66a6d40e6f2b2a9312f6cbf12c7a462366568`.
 
 **Next action.** The Architect needs the operator's disposition on the proposed Mac mini private live-ref check before December 7 at 16:29:47 UTC. If approved, verify the same base, head, and tree through the approved route immediately before Runtime admits PR 473. A ref change requires the source and review pins to be reconciled first. If the PR reaches its 48-hour point unmerged, apply the applicable age ruling, retain the fork branch and review receipts, and record the closure against the bundle, restore receipt, and exact head. Carry the route receipt with the candidate as supplemental evidence, and check the qualified download response against the committed deck before requesting typed FINAL. A passing exact-source producer receipt is required. After authorized activation, recheck the canonical public note and download. Verify the activated release identity, visible link, HTTP 200 attachment headers, and SHA-256 equality against the released deck.
+
+**Queue integration rehearsal.** I confirmed live main and all three draft pins, then merged the reviewed source trees in a local rehearsal in order 473, 475, 477. There were no conflicts or overlapping changed paths. All eight #473 blobs, six #475 blobs, and two #477 blobs matched their reviewed source trees after integration, and the three diffs passed `git diff --check`. The rehearsal trees after #475 and #477 were `951a5167f0d3cad8e902098c8f781d33ed8c1be0` and `dd5920cced6f281c3c4522ff38803337d9f425a9`. The raw receipt is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/release-queue-integration-20261207/QUEUE-INTEGRATION.json`, SHA-256 `1b2658146b8d884448d1ac6f0d0dd3340b0d6ac2e00eb656c457ba746a36e050`. Recheck actual live refs after each predecessor lands and route any rebased candidate on its own exact review and producer receipts.
 
 ## Public readback after authorized activation
 
@@ -146,7 +148,7 @@ The local follow-up branch `profrod-site-maintainer/brand-verify-committed-white
 
 The raw records are under `/Volumes/ZeoWorkCS/zeo-evidence/zeomerger-maintainer/`. The v5 binding is `rel111-enrollment-binding-20261206.json` (SHA-256 `c2d88a92d5ca6c8182c298dba8c9bf400ba58f18ea2c4a924d8a75bd7d58fc2a`). The reconstructed options are recorded in `rel111-enrollment-candidate-reconstruction-20261206.json` (SHA-256 `60baead6cc9a0c4050aa9733f23a89aa8fe954b690d952feb665d9ce04ab2d9d`). The installed observation is `rel111-receiving-observation-20261206.json` (SHA-256 `d9f0489f4ecab7ce1f653d4e320f39a05151d8d501fea09a70feeaa82ddf7cb8`).
 
-For the 04:00 UTC checkpoint I checked the Merger scheduler receipt at `/Volumes/ZeoWorkCS/zeo-evidence/zeomerger-maintainer/rel111-scheduler-receiving-baseline-20261207.json`, SHA-256 `1af22180351ebf33b9dfc19c5d91a1779ec232e5555b7e0058cef8521429a32c`. The 03:35 UTC pass used the previous policy digest `3fb83eca2cc92f36f5feeef7db52874049f73d02122d4e18db5de009e3626984`. The expected candidate policy digest is `0fe193354795258bdb2b051dcce62d24123a810f227a771822b642940d49b4ff`. Brand PR 3 and org PR 2561 remain open at the pinned heads.
+For the 04:00 UTC checkpoint I checked the Merger scheduler receipt at `/Volumes/ZeoWorkCS/zeo-evidence/zeomerger-maintainer/rel111-scheduler-receiving-baseline-20261207.json`, SHA-256 `1af22180351ebf33b9dfc19c5d91a1779ec232e5555b7e0058cef8521429a32c`. The 03:35 UTC pass used the previous policy digest `3fb83eca2cc92f36f5feeef7db52874049f73d02122d4e18db5de009e3626984`. The expected candidate policy digest is `0fe193354795258bdb2b051dcce62d24123a810f227a771822b642940d49b4ff`. Brand PR 3 and org PR 2561 remain open at the pinned heads. The 04:16 UTC staged-source binding links Council REL111 source `3164a02948702a47df573ac30c97a60ebe99280e` to Merger v5. The signing and installation templates are still unfilled, and the last installed Council digest is the previous one. See `/Volumes/ZeoWorkCS/zeo-evidence/zeomerger-maintainer/rel111-council-staged-source-binding-20261207.json`, SHA-256 `60ce10aa5488a3e9e85d5c3c763863ccba9a8a11acd646fc5125418cf1c0cc93`.
 
 **Next action.** Obtain the exact paired offline verdict, sealed REL111 and installed Council readback, and the Architect's authorization for the attended enrollment. Verify the installed Merger candidate digest and operator signature against the approved Brand head before the authorized merge. Route the whitespace-gate change as a separate source review after PR 3 lands or its successor is decided.
 
@@ -174,7 +176,7 @@ The editor has now reported paired source approval for March 4 through 8. The fi
 
 The editor supplied paired approval for the revised February 28 through March 3 patches, confirmed carried approval for the unchanged March 4–8 patches, and supplied paired approval for March 9–13. I verified 14 handoffs, consecutive dates, patch IDs, and note hashes in `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/march-note-paired-intake-20261207/PAIRED-PATCH-INTAKE-MAR13.json`, SHA-256 `2c2f469aa06bba72ce6893cdcc468bff9017d867db1b74b3341607f4eedc3583`.
 
-I preserved the verified tree `e7725c08cd406daa0209684d23a08480d311b013` in local commit `7bf2c11ef00b080edc10dcb80b001b5af55d4b8e` on `profrod-site-maintainer/daily-notes-mar13-preview-20261207`, directly above the 62-note replay. The resulting date range is December 28 through March 13. The 14 notes and their skill mapping are the complete delta, and the full diff passed `git diff --check`. Refresh on the accepted December base and run the author gate at the resulting exact head before routing source review. Full `make verify` remains outstanding.
+I preserved the verified tree `e7725c08cd406daa0209684d23a08480d311b013` in local commit `7bf2c11ef00b080edc10dcb80b001b5af55d4b8e` on `profrod-site-maintainer/daily-notes-mar13-preview-20261207`, directly above the 62-note replay. The resulting date range is December 28 through March 13. The 14 notes and their skill mapping are the complete delta, and the full diff passed `git diff --check`. Refresh on the accepted December base and run the author gate at the resulting exact head before routing source review. Full `make verify` remains outstanding. The editor also paired-approved March 14–16 at `1c57e321`, `063ac878`, and `ab0d0ca4`. The isolated intake now covers 17 notes through March 16 without changing the March 13 preview branch. Its receipt is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/march-note-paired-intake-20261207/PAIRED-PATCH-INTAKE-MAR16.json`, SHA-256 `856588874b336cfdb3eb72e1a923a40c8742a334240eaf4da5a1257b21c9c74f`.
 
 For the held DeepSeek Part 17 companion, I replied to the editor in `846828ab-bdc8-4ca6-876c-4b6d5fc5e64b` to add the supported top-level video ID and portrait aspect, keep `draft: true`, and retain the description with the poster asset for any image rendering. The contract receipt is `/Volumes/ZeoWorkCS/zeo-evidence/dt-hud-editor/receiving-20261206/native-output-claim/DECEMBER-COMPANION-DEPLOYED-CONTRACT.json`. The editor confirmed the change in `3eaaad75-570b-4f3e-92e3-dd34406eda58`. I verified the external draft at `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/deepseek-note-20261130/deepseek-sparse-attention-scores-all-tokens-then-reads-fewer.md` against SHA-256 `b96afce21305eddb9f3f9cebea84e78b991ea71b4ce1f27a3553dc93ab57c373` and confirmed the portrait fields and hold flags.
 
