@@ -3,6 +3,7 @@ mod audit_mail;
 mod audit_scan;
 mod directories;
 mod host_init;
+mod install;
 mod service_users;
 
 use std::{env, ffi::OsString, io, path::Path, process::ExitCode};
@@ -24,7 +25,26 @@ fn main() -> ExitCode {
     match args.as_slice() {
         [host, init, options @ ..] if host == "host" && init == "init" => run_init(options),
         [host, audit, options @ ..] if host == "host" && audit == "audit" => run_audit(options),
+        [install, tool, version, release] if install == "install" => {
+            run_install(tool, version, release)
+        }
         _ => usage(),
+    }
+}
+
+fn run_install(tool: &OsString, version: &OsString, release: &OsString) -> ExitCode {
+    let (Some(tool), Some(version)) = (tool.to_str(), version.to_str()) else {
+        return usage();
+    };
+    match install::install(tool, version, Path::new(release)) {
+        Ok(dest) => {
+            println!("Installed {tool} {version} at {}", dest.display());
+            ExitCode::SUCCESS
+        }
+        Err(error) => {
+            eprintln!("Install refused: {error}");
+            ExitCode::from(2)
+        }
     }
 }
 
@@ -133,6 +153,7 @@ fn usage() -> ExitCode {
     eprintln!("usage: ZEO_ROOT=ABS_PATH zeo host init [--service-user ACCOUNT[=FOLDER]]...");
     eprintln!("       zeo host audit [--cleanup-stale] [--mail ABS_OAI_CLIENT SEAT OWNER_MAP]");
     eprintln!("       zeo host audit --layout-only [--write-report]");
+    eprintln!("       ZEO_ROOT=ABS_PATH zeo install TOOL VERSION RELEASE_DIR");
     ExitCode::from(2)
 }
 

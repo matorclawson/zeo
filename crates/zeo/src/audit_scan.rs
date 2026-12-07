@@ -21,7 +21,7 @@ use crate::{
 
 const DAY: u64 = 86_400;
 const HOUR: u64 = 3_600;
-const TEAM_ID: &str = "4CY8NU24K8";
+pub(super) const TEAM_ID: &str = "4CY8NU24K8";
 const REGULAR: OFlags = OFlags::RDONLY
     .union(OFlags::NONBLOCK)
     .union(OFlags::NOFOLLOW)
@@ -454,9 +454,9 @@ fn remove_stale(entry: &Entry<'_>, uid: u32) -> io::Result<bool> {
 }
 
 #[derive(Deserialize)]
-struct Manifest {
-    signed_sha256: String,
-    team_id: String,
+pub(super) struct Manifest {
+    pub(super) signed_sha256: String,
+    pub(super) team_id: String,
 }
 
 pub(super) fn installed_binaries(root: &Path) -> Scan {
@@ -562,10 +562,11 @@ fn read_manifest(bin: &Path, entry: &Entry<'_>) -> io::Result<Option<Manifest>> 
 }
 
 #[cfg(target_os = "macos")]
-fn signature_finding(path: &Path) -> io::Result<Option<&'static str>> {
+pub(super) fn signature_finding(path: &Path) -> io::Result<Option<&'static str>> {
     use std::process::{Command, Stdio};
-    // Apple TN3127 documents the certificate extensions for Developer ID Application.
-    const DEVELOPER_ID: &str = "anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists";
+    // Apple TN3127 documents the certificate extensions for Developer ID Application. The leading
+    // "=" makes -R read a requirement string; without it codesign reads a file path and fails.
+    const DEVELOPER_ID: &str = "=anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists";
     let verified = Command::new("/usr/bin/codesign")
         .args(["--verify", "--strict", "-R", DEVELOPER_ID])
         .arg(path)
@@ -598,7 +599,7 @@ fn signature_finding(path: &Path) -> io::Result<Option<&'static str>> {
 }
 
 #[cfg(not(target_os = "macos"))]
-fn signature_finding(_path: &Path) -> io::Result<Option<&'static str>> {
+pub(super) fn signature_finding(_path: &Path) -> io::Result<Option<&'static str>> {
     // Linux detached-signature verification is pending the release format decision.
     Err(io::ErrorKind::Unsupported.into())
 }
@@ -753,5 +754,19 @@ mod tests {
         assert!(!sticky_file.exists() && deleted.contains(&sticky_file));
         assert!(nested.is_dir() && sticky.is_dir() && shared.is_dir());
         fs::set_permissions(&shared, fs::Permissions::from_mode(0o700)).unwrap();
+    }
+
+    /// Set ZEO_TEST_DEVELOPER_ID_BINARY to a binary signed by the approved team to check the
+    /// positive path; Apple's own /bin/ls must never pass as Developer ID.
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn developer_id_requirement_parses_and_separates_teams() {
+        assert_eq!(
+            signature_finding(Path::new("/bin/ls")).unwrap(),
+            Some("unsigned")
+        );
+        if let Some(signed) = std::env::var_os("ZEO_TEST_DEVELOPER_ID_BINARY") {
+            assert_eq!(signature_finding(Path::new(&signed)).unwrap(), None);
+        }
     }
 }

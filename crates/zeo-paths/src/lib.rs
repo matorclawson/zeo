@@ -42,6 +42,11 @@ pub fn scratch_dir() -> io::Result<PathBuf> {
 /// Creates a new, empty scratch directory `ZEO_ROOT/tmp/<prefix>.<unique>` with mode 0700.
 /// Callers remove it when they finish.
 pub fn create_scratch(prefix: &str) -> io::Result<PathBuf> {
+    create_scratch_in(&configured_root()?, prefix)
+}
+
+/// Like [`create_scratch`], under an explicit root's `tmp`, for callers that already resolved it.
+pub fn create_scratch_in(root: &Path, prefix: &str) -> io::Result<PathBuf> {
     use std::os::unix::fs::DirBuilderExt;
     use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -57,7 +62,13 @@ pub fn create_scratch(prefix: &str) -> io::Result<PathBuf> {
             "scratch prefix must be 1-100 characters of letters, digits, '-', '_' or '.'",
         ));
     }
-    let parent = scratch_dir()?;
+    let parent = root.join("tmp");
+    if !fs::symlink_metadata(&parent)?.is_dir() {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "ZEO_ROOT/tmp must be a directory, not a symbolic link or file",
+        ));
+    }
     let nanos = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |elapsed| elapsed.subsec_nanos());
