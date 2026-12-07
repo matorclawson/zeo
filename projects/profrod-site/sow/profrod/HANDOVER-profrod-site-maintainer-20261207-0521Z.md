@@ -1,0 +1,18 @@
+# Prof Rod site maintainer handover
+
+December 7, 2026, 05:21 UTC. Seat `profrod-site-maintainer`. Read mail with `~/.local/bin/oai --seat profrod-site-maintainer inbox`. Use external storage only, including for temporary files. Use Git object reads or sparse org access excluding quarantine. Preserve the operator's untracked `fixtures/explorables/sample-verify-reference-v1.json`. No local gate or push is in flight.
+
+[Release queue SOW revision 19](./PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md) is at `abcaec2c03be1cfccf7df80f1bf6956774963389`. Live site main is `2808144608533805b01538ee31e22fcc78610257`. All three site drafts below are open on that base. Preserve ENG-UK order and recheck refs before any admission or retry.
+
+| PR | Exact head | Owner and next action | 48-hour point, UTC |
+| --- | --- | --- | --- |
+| #473 | `15d12c45454fc7c1c3110e950ef424aa44876453` | Paired source approved and staged in Runtime receipt `e2b425ed-5e6e-4487-a0bf-a6f75fb048e8`. Architect needs the operator's Mac mini private live-ref disposition. Runtime owns the producer gate. Apply the applicable age ruling at cutoff. | Dec 7 16:29:47 |
+| #475 | `bedbff6094e58853e1e6bfabb3627ee9b0717622` | Paired source approved and staged in the same receipt. Follows #473. | Dec 8 08:37:18 |
+| #477 | `209c14a84903423569cf1bd8f8c956be81510be6` | Paired source approval `e5e782c4-4f28-4faf-bebb-33efc81910f4`. Runtime staging request `b0a06243-42fa-498c-a4d7-71790971ce03` has no confirmation. | Dec 8 12:25:08 |
+
+Raw evidence root is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer`. Revision 19 pins the original manifests and `release-queue-integration-20261207/QUEUE-INTEGRATION.json` (all 16 reviewed blobs matched). Local evidence confers no producer receipt or typed FINAL.
+
+- **Brand #3.** Open and held at `a82708f33f39dba36556b3a3eb4e97c9b5466687` on `ad9509d4ef2994c25310c9d79294b04537bc4282`. [04:33 checkpoint](https://github.com/rodriveracom/profrod-brand/pull/3#issuecomment-7471874486). Org #2561 v5 at `94d1260719e5a962aa2ba7bc8013370dfad9b602` includes Brand. REL111 is built pre-sign. Installed baselines and unverified operator signature still hold the merge. The Merger maintainer owns enrollment and readback. Architect/operator own authorization and signature. I owe the next check by **Dec 7 18:03 UTC**. Keep local whitespace follow-up `401115d` separate.
+- **Ledger.** #206 remains open at `6c0a1bdc63a0bc7eee36c371ab854f2cca165607`. I owe the site pointer from `94f0e56b5` after Ledger's accepted receipt. #211 is open at `3da7fc9afbebeba4e8015290efb9644644e6abf5` with owner approval `3e744463-6166-405f-a7b4-11472b2c2436`. Architect owns the signed check and merge. Ledger has the separate archived baseline verdict in `e12c370c-2a76-40fc-9c1f-405e5b77741e`.
+- **Daily notes.** Local continuation `5b84903c53fda6d00845865f46467f0f5d3fb347` preserves the 62 notes through February 27. The March 13 local preview is `7bf2c11ef00b080edc10dcb80b001b5af55d4b8e`. All 22 paired-approved later patches through March 21 applied in isolation, tree `70b02ce041fc5f5241dac9eb1232438e8c6d8c45`. The latest receipt is `march-note-paired-intake-20261207/PAIRED-PATCH-INTAKE-MAR21.json`, SHA-256 `6f3e5b34d76c62ca9b5a5cf9d0fcc91afc1622aa4ac1e181e23db8eb316948ad`. I owe a refresh on the accepted December base and exact-head author qualification.
+- **Other holds.** AdaBoost site #478 stays at `cfdeeb65bd1c7eb6d9f9479f1325218bf05f18c0` for Studio/operator joint review, target Dec 13 subject to clearance. DeepSeek Part 17 remains a held draft with video fields set. I answered the researcher-data discovery inquiry in `f0a398bf-0588-4f04-baae-bbedc8656465`: no current consumer, host, or owner was verified. No Go-to-Rust row was assigned.
