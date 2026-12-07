@@ -1,16 +1,16 @@
 ---
 sow: profrod-site-maintainer
-rev: 17
+rev: 18
 created: "2026-12-06"
 updated: "2026-12-07"
-supersedes: a6317d733f5d72af9b568cac23960c3ee0d3055a:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 985515143a848826d67b84f2bab477eee8f3a635:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: a6317d733f5d72af9b568cac23960c3ee0d3055a
+last_head_sow_repo: 985515143a848826d67b84f2bab477eee8f3a635
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-producer-qualification
@@ -47,13 +47,13 @@ ledger:
     check: Clean gate passed. The old gate accepted committed trailing whitespace. The follow-up rejected dirty and committed fixtures and reported an invalid explicit base.
   - claim: reviewed-daily-notes-continuation
     state: HELD
-    commit: rodriveracom/profrod-site@5b84903c53fda6d00845865f46467f0f5d3fb347
-    check: 58 local commits replayed above PR 475. The 62 note dates are consecutive and all 56 reviewed January and February note hashes match. Nine later patches applied in an isolated index with consecutive dates.
+    commit: rodriveracom/profrod-site@7bf2c11ef00b080edc10dcb80b001b5af55d4b8e
+    check: The retained 62-note replay remains intact. The separate preview preserves exact hashes for 14 paired-approved notes through March 13.
 ---
 
 # Prof Rod maintainer release queue
 
-Revision 17, December 7, 2026. This carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
+Revision 18, December 7, 2026. This carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
 
 ## First open item — CDF flashcard download, PR 473
 
@@ -146,6 +146,8 @@ The local follow-up branch `profrod-site-maintainer/brand-verify-committed-white
 
 The raw records are under `/Volumes/ZeoWorkCS/zeo-evidence/zeomerger-maintainer/`. The v5 binding is `rel111-enrollment-binding-20261206.json` (SHA-256 `c2d88a92d5ca6c8182c298dba8c9bf400ba58f18ea2c4a924d8a75bd7d58fc2a`). The reconstructed options are recorded in `rel111-enrollment-candidate-reconstruction-20261206.json` (SHA-256 `60baead6cc9a0c4050aa9733f23a89aa8fe954b690d952feb665d9ce04ab2d9d`). The installed observation is `rel111-receiving-observation-20261206.json` (SHA-256 `d9f0489f4ecab7ce1f653d4e320f39a05151d8d501fea09a70feeaa82ddf7cb8`).
 
+For the 04:00 UTC checkpoint I checked the Merger scheduler receipt at `/Volumes/ZeoWorkCS/zeo-evidence/zeomerger-maintainer/rel111-scheduler-receiving-baseline-20261207.json`, SHA-256 `1af22180351ebf33b9dfc19c5d91a1779ec232e5555b7e0058cef8521429a32c`. The 03:35 UTC pass used the previous policy digest `3fb83eca2cc92f36f5feeef7db52874049f73d02122d4e18db5de009e3626984`. The expected candidate policy digest is `0fe193354795258bdb2b051dcce62d24123a810f227a771822b642940d49b4ff`. Brand PR 3 and org PR 2561 remain open at the pinned heads.
+
 **Next action.** Obtain the exact paired offline verdict, sealed REL111 and installed Council readback, and the Architect's authorization for the attended enrollment. Verify the installed Merger candidate digest and operator signature against the approved Brand head before the authorized merge. Route the whitespace-gate change as a separate source review after PR 3 lands or its successor is decided.
 
 ## Curriculum import and site pointer
@@ -170,7 +172,9 @@ The pinned toolchain and `npm run content:market` passed on the original collect
 
 The editor has now reported paired source approval for March 4 through 8. The five handoff manifests and the shared chain manifest passed checksum verification. The bundle at `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/notes-mar04-08-chain-20261206/mar04-08-rehashed-chain.bundle` advertises `9021d8453bd144617754d11fd4a8918f13913dbb`. The bundle requires editor commit `e6fbaa72d3dbe431fad70a5460364b7d355553bb`, which is absent from the site checkout. I verified all nine patch manifests and applied the February 28 through March 8 patches in order to an isolated Git index at the local continuation head. The resulting tree is `245b107bf0d0734c852927e915026819f85a22b3`. The only changed paths are the nine consecutive notes and the skill mapping. The full indexed diff passed `git diff --check`. The note hashes and patch source IDs are in `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/march-note-patch-intake-20261207/PATCH-INTAKE.json`, SHA-256 `fb3167586e50c08acb500c761707f6226e6dabcf5016aec817e82dc99423bcbb`.
 
-Confirm exact paired approvals for February 28 through March 3 against the patch intake pins before moving the local continuation. Then reapply the nine patches in date order on the accepted base, check the resulting note hashes, and run the author gate at the exact head. Full `make verify` remains outstanding.
+The editor supplied paired approval for the revised February 28 through March 3 patches, confirmed carried approval for the unchanged March 4–8 patches, and supplied paired approval for March 9–13. I verified 14 handoffs, consecutive dates, patch IDs, and note hashes in `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/march-note-paired-intake-20261207/PAIRED-PATCH-INTAKE-MAR13.json`, SHA-256 `2c2f469aa06bba72ce6893cdcc468bff9017d867db1b74b3341607f4eedc3583`.
+
+I preserved the verified tree `e7725c08cd406daa0209684d23a08480d311b013` in local commit `7bf2c11ef00b080edc10dcb80b001b5af55d4b8e` on `profrod-site-maintainer/daily-notes-mar13-preview-20261207`, directly above the 62-note replay. The resulting date range is December 28 through March 13. The 14 notes and their skill mapping are the complete delta, and the full diff passed `git diff --check`. Refresh on the accepted December base and run the author gate at the resulting exact head before routing source review. Full `make verify` remains outstanding.
 
 For the held DeepSeek Part 17 companion, I replied to the editor in `846828ab-bdc8-4ca6-876c-4b6d5fc5e64b` to add the supported top-level video ID and portrait aspect, keep `draft: true`, and retain the description with the poster asset for any image rendering. The contract receipt is `/Volumes/ZeoWorkCS/zeo-evidence/dt-hud-editor/receiving-20261206/native-output-claim/DECEMBER-COMPANION-DEPLOYED-CONTRACT.json`. The editor confirmed the change in `3eaaad75-570b-4f3e-92e3-dd34406eda58`. I verified the external draft at `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/deepseek-note-20261130/deepseek-sparse-attention-scores-all-tokens-then-reads-fewer.md` against SHA-256 `b96afce21305eddb9f3f9cebea84e78b991ea71b4ce1f27a3553dc93ab57c373` and confirmed the portrait fields and hold flags.
 
@@ -189,5 +193,5 @@ The receipt is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr475-pu
 | Curriculum and stale streams | The README pointer is committed locally. Ledger's import PR 206 still needs its accepted merge receipt before the site pointer PR opens. The corrected #211 has owner approval. Recheck the separate archived website baseline closeout when Ledger files it. |
 | Brand PR 3 | The December 7 checkpoint identified the v5 enrollment candidate. Verify the remaining review, installed readbacks, and operator signature before the attended merge. |
 | AdaBoost site PR 478 | Preserve the accepted preview while Studio clears the motion cut. The Studio target is December 13. Joint review precedes release. |
-| January–February notes | Preserve the verified local replay behind the December stack and requalify on the accepted base. |
+| Daily-note continuation | Preserve the March 13 preview behind the December stack and requalify on the accepted base. |
 | Go-to-Rust port | The Architect has the request for an assigned repository and row in `a8334ec8-1af9-4493-9664-0e0b5f407a7f`. No row has been assigned in the records read. |
