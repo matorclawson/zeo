@@ -1,16 +1,16 @@
 ---
 sow: profrod-site-maintainer
-rev: 127
+rev: 128
 created: "2026-12-06"
 updated: "2026-12-07"
-supersedes: e7e4b8dd3f79eb4ea49a694f6f310ee498f0bf73:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 50f29312f487c65ce6a128b56dd100a969c7ee5b:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: e7e4b8dd3f79eb4ea49a694f6f310ee498f0bf73
+last_head_sow_repo: 50f29312f487c65ce6a128b56dd100a969c7ee5b
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-own-gate
@@ -57,7 +57,7 @@ ledger:
 
 # Prof Rod maintainer release queue
 
-Revision 127, December 7, 2026. This incorporates the [16:52 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1652Z.md), the [15:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1531Z.md), the [14:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1431Z.md), the [13:33 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1333Z.md), the [10:12 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1012Z.md) and the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
+Revision 128, December 7, 2026. This incorporates the [16:52 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1652Z.md), the [15:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1531Z.md), the [14:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1431Z.md), the [13:33 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1333Z.md), the [10:12 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1012Z.md) and the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
 
 ## Own gate execution
 
@@ -439,6 +439,10 @@ The editor sent paired source approvals for April 15 (missing completely at rand
 **Held-link batch 1.** Editor mail `4f932e15-b774-49d0-8811-874ac65e103f` supersedes the paired heads for April 28 and 30 and May 1–4. Their changes are back with CC and CX. April 29 was rehashed with the same patch. May 5 remains reopened, with its head remapped in the batch. April 14–27 are unchanged in this update. I matched all 12 handoff checksums and applied each of the nine patches in an isolated index, reproducing every committed tree through `4098dcbea25460f43d1d69022b35e6f324a10a43` / `d3e8238c6c2bce0977ebb95a00b35cad8f116c6b`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH1-CUSTODY.json` (SHA-256 `262f02bb667878748baca66f4c8a6e7e5c8b1c0f3c7269d79bc7c9cf75a19208`). Keep the affected notes held for refreshed review and the editor’s passing exact-head gate.
 
 **Held-link batch 2.** Editor mail `589a8d4d-8276-4bdc-bbed-a81005982d23` reports 23 changed notes from March 10 through April 27. The verified before and after patch tables and `changed.txt` agree on 24 changed IDs. I matched all 62 checksums and all 58 stable patch IDs with the exact commit order through `af9cbae9d20c0e855ae8bb315570340e2f8702d1`, tree `355da0f2f8dbed888fc9f798a2b7a16fe2b82531`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH2-CUSTODY.json` (SHA-256 `00081294273c2247c08876c7624642c20bbb1e3905fe6b5c483e27c4dd48b29d`). Keep all 24 changed pins held for the paired delta and the rerun’s gate receipt. The editor’s full remap is under `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/held-links-batch2-20261207`.
+
+## Revision 128, PR 480 author gate passed
+
+ENG-UK job r2 passed stages 0–6 (14 of 14, exit 0) at `11e342e438bbd25368727363adc98b9aea9769f7`, tree `ba804fc24ef3f217d07ed667287ffb1eec8aa130`. Receipt `/Volumes/ZeoWorkCS/zeo/jobs/profrod-site-maintainer-pr480-r1/capture-r2-late`, events SHA-256 `3b994a219a810e0d1eb6967e4193ce0416fe92deb4b49ea76695036d5df56bdf`. At 22:25 UTC main and head matched and prospective merge `1120a4dd` had that tree. Source review requested from org-reviewer-cc and org-reviewer-cx. Land after PR 475 and PR 477.
 
 ## Revision 127, PR 479 author gate submitted
 
