@@ -1,4 +1,25 @@
+# L3 (host-layout SOW 02): one path API. Scratch, cache and tool files come from the zeo-paths
+# crate, which refuses any path outside ZEO_ROOT. Enforced by `make verify` (clippy -D warnings).
+# Entries for crates this workspace does not depend on yet carry allow-invalid, so they bind
+# the moment such a crate is added.
 disallowed-methods = [
-    { path = "std::env::temp_dir", reason = "Use the configured ZEO_ROOT for temporary files" },
-    { path = "std::env::home_dir", reason = "Use the configured ZEO_ROOT for tool files" },
+    { path = "std::env::temp_dir", reason = "L3: use zeo_paths::scratch_dir or zeo_paths::create_scratch" },
+    { path = "std::env::home_dir", reason = "L3: tool files live under ZEO_ROOT; use zeo_paths::configured_root" },
+    { path = "home::home_dir", reason = "L3: tool files live under ZEO_ROOT; use zeo_paths::configured_root", allow-invalid = true },
+    { path = "dirs::home_dir", reason = "L3: use zeo_paths::configured_root", allow-invalid = true },
+    { path = "dirs::cache_dir", reason = "L3: use ZEO_ROOT/cache via zeo_paths", allow-invalid = true },
+    { path = "dirs::config_dir", reason = "L3: use ZEO_ROOT/config via zeo_paths", allow-invalid = true },
+    { path = "dirs::config_local_dir", reason = "L3: use ZEO_ROOT/config via zeo_paths", allow-invalid = true },
+    { path = "dirs::data_dir", reason = "L3: use ZEO_ROOT/state via zeo_paths", allow-invalid = true },
+    { path = "dirs::data_local_dir", reason = "L3: use ZEO_ROOT/state via zeo_paths", allow-invalid = true },
+    { path = "dirs::state_dir", reason = "L3: use ZEO_ROOT/state via zeo_paths", allow-invalid = true },
+    { path = "dirs::runtime_dir", reason = "L3: use zeo_paths::scratch_dir", allow-invalid = true },
+    { path = "dirs::executable_dir", reason = "L3: tools install to ZEO_ROOT/bin via zeo install", allow-invalid = true },
+    { path = "tempfile::tempdir", reason = "L3: use zeo_paths::create_scratch or tempfile::tempdir_in(zeo_paths::scratch_dir()?)", allow-invalid = true },
+    { path = "tempfile::tempfile", reason = "L3: use tempfile::tempfile_in(zeo_paths::scratch_dir()?)", allow-invalid = true },
+    { path = "tempfile::NamedTempFile::new", reason = "L3: use NamedTempFile::new_in(zeo_paths::scratch_dir()?)", allow-invalid = true },
+    { path = "tempfile::TempDir::new", reason = "L3: use TempDir::new_in(zeo_paths::scratch_dir()?)", allow-invalid = true },
+    { path = "tempfile::Builder::tempdir", reason = "L3: use Builder::tempdir_in(zeo_paths::scratch_dir()?)", allow-invalid = true },
+    { path = "tempfile::Builder::tempfile", reason = "L3: use Builder::tempfile_in(zeo_paths::scratch_dir()?)", allow-invalid = true },
+    { path = "tempfile::env::temp_dir", reason = "L3: use zeo_paths::scratch_dir", allow-invalid = true },
 ]

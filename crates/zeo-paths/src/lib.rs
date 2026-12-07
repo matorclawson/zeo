@@ -25,6 +25,57 @@ pub fn configured_root() -> io::Result<PathBuf> {
     Ok(root)
 }
 
+/// `ZEO_ROOT/tmp`, the only place for scratch files (L2, L3). It must already exist as a real
+/// directory; `zeo host init` creates it.
+pub fn scratch_dir() -> io::Result<PathBuf> {
+    let dir = configured_root()?.join("tmp");
+    let metadata = fs::symlink_metadata(&dir)?;
+    if !metadata.is_dir() {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "ZEO_ROOT/tmp must be a directory, not a symbolic link or file",
+        ));
+    }
+    Ok(dir)
+}
+
+/// Creates a new, empty scratch directory `ZEO_ROOT/tmp/<prefix>.<unique>` with mode 0700.
+/// Callers remove it when they finish.
+pub fn create_scratch(prefix: &str) -> io::Result<PathBuf> {
+    use std::os::unix::fs::DirBuilderExt;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    if prefix.is_empty()
+        || prefix.len() > 100
+        || !prefix
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.'))
+        || prefix.starts_with('.')
+    {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "scratch prefix must be 1-100 characters of letters, digits, '-', '_' or '.'",
+        ));
+    }
+    let parent = scratch_dir()?;
+    let nanos = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |elapsed| elapsed.subsec_nanos());
+    for attempt in 0..64u32 {
+        let unique = format!("{:x}{:08x}{attempt:02x}", std::process::id(), nanos);
+        let path = parent.join(format!("{prefix}.{unique}"));
+        match fs::DirBuilder::new().mode(0o700).create(&path) {
+            Ok(()) => return Ok(path),
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => continue,
+            Err(error) => return Err(error),
+        }
+    }
+    Err(io::Error::new(
+        io::ErrorKind::AlreadyExists,
+        "could not create a unique scratch directory",
+    ))
+}
+
 #[derive(Debug, Default)]
 pub struct LayoutFindings {
     pub missing: BTreeSet<PathBuf>,
@@ -73,4 +124,20 @@ fn check_dirs(
         }
     }
     Ok(found)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn scratch_rejects_bad_prefixes() {
+        for prefix in ["", "../x", "a/b", ".hidden", &"x".repeat(101)] {
+            assert_eq!(
+                create_scratch(prefix).unwrap_err().kind(),
+                io::ErrorKind::InvalidInput,
+                "{prefix}"
+            );
+        }
+    }
 }

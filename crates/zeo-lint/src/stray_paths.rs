@@ -17,6 +17,7 @@ fn allowed(lines: &[&str], index: usize) -> bool {
     marked(lines[index]) || (index > 0 && marked(lines[index - 1]))
 }
 
+// zeo-lint: allow L2 the rule names the directories it forbids
 const SYSTEM_TEMP: [&str; 3] = ["/private/tmp", "/var/folders", "/tmp"];
 
 pub struct Finding {
