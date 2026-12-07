@@ -1,6 +1,5 @@
 GO ?= go
 CARGO ?= cargo
-ZEO_LINT_PREVIEWS := --compile-and-run-only --stray-paths-only --build-hygiene-only --release-profile-only --go-paths-only --cli-flags-only --web-values-only
 
 # L6: reproducible release. One codegen unit (Cargo.toml), source paths remapped, and
 # SOURCE_DATE_EPOCH from the commit time, so two clean builds of one commit match byte for byte.
@@ -47,8 +46,8 @@ rust-clippy:
 rust-test:
 	$(CARGO) test --locked --workspace
 
-# zeo-lint previews against this worktree (L1, L2, L4, L5, L6, L7).
+# zeo-lint, every rule, against this worktree (L1, L2, L4, L5, L6, L7; L3 is rust-clippy).
 zeo-lint:
 	$(CARGO) build --locked -p zeo-lint
 	@bin="$$($(CARGO) metadata --format-version 1 --no-deps | sed -n 's/.*"target_directory":"\([^"]*\)".*/\1/p')/debug/zeo-lint"; \
-	for preview in $(ZEO_LINT_PREVIEWS); do "$$bin" $$preview . || exit $$?; done
+	"$$bin" --all .

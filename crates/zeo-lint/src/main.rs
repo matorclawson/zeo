@@ -372,35 +372,70 @@ impl WebState {
     }
 }
 
+const ALL: [Preview; 7] = [
+    Preview::CompileAndRun,
+    Preview::StrayPaths,
+    Preview::GoPaths,
+    Preview::BuildHygiene,
+    Preview::ReleaseProfile,
+    Preview::CliFlags,
+    Preview::WebValues,
+];
+
+const USAGE: &str = "usage: zeo-lint [--all|--compile-and-run-only|--stray-paths-only|--go-paths-only|--build-hygiene-only|--release-profile-only|--cli-flags-only|--web-values-only] [worktree-root]\n\
+    With --all (the default) every rule runs: L1, L2, L4, L5, L6 and L7 here; L3 is clippy.toml under make verify.\n\
+    Exit 0 when clean, 1 on findings, 2 on scan or usage errors.";
+
 fn main() -> ExitCode {
-    let mut args = env::args_os().skip(1);
-    let mode = args.next();
-    let repo = args.next().map(PathBuf::from);
-    let preview = match (
-        mode.and_then(|mode| mode.into_string().ok()).as_deref(),
-        args.next(),
-    ) {
-        (Some("--compile-and-run-only"), None) => Preview::CompileAndRun,
-        (Some("--cli-flags-only"), None) => Preview::CliFlags,
-        (Some("--web-values-only"), None) => Preview::WebValues,
-        (Some("--stray-paths-only"), None) => Preview::StrayPaths,
-        (Some("--build-hygiene-only"), None) => Preview::BuildHygiene,
-        (Some("--release-profile-only"), None) => Preview::ReleaseProfile,
-        (Some("--go-paths-only"), None) => Preview::GoPaths,
-        _ => {
-            eprintln!("usage: zeo-lint --compile-and-run-only|--cli-flags-only|--web-values-only|--stray-paths-only|--build-hygiene-only|--release-profile-only|--go-paths-only [worktree-root]");
+    let args: Vec<String> = match env::args_os()
+        .skip(1)
+        .map(|arg| arg.into_string())
+        .collect()
+    {
+        Ok(args) => args,
+        Err(_) => {
+            eprintln!("{USAGE}");
             return ExitCode::from(2);
         }
     };
-    match scan(repo.as_deref().unwrap_or_else(|| Path::new(".")), preview) {
-        Ok(0) => {
-            println!("{} passed", preview.label());
-            ExitCode::SUCCESS
+    let (mode, repo) = match args.as_slice() {
+        [] => ("--all", None),
+        [mode] if mode.starts_with("--") => (mode.as_str(), None),
+        [repo] => ("--all", Some(repo.as_str())),
+        [mode, repo] if mode.starts_with("--") => (mode.as_str(), Some(repo.as_str())),
+        _ => {
+            eprintln!("{USAGE}");
+            return ExitCode::from(2);
         }
-        Ok(_) => ExitCode::FAILURE,
-        Err(error) => {
-            eprintln!("{} failed: {error}", preview.label());
-            ExitCode::from(2)
+    };
+    let previews: Vec<Preview> = match mode {
+        "--all" => ALL.to_vec(),
+        "--compile-and-run-only" => vec![Preview::CompileAndRun],
+        "--cli-flags-only" => vec![Preview::CliFlags],
+        "--web-values-only" => vec![Preview::WebValues],
+        "--stray-paths-only" => vec![Preview::StrayPaths],
+        "--build-hygiene-only" => vec![Preview::BuildHygiene],
+        "--release-profile-only" => vec![Preview::ReleaseProfile],
+        "--go-paths-only" => vec![Preview::GoPaths],
+        _ => {
+            eprintln!("{USAGE}");
+            return ExitCode::from(2);
+        }
+    };
+    let repo = Path::new(repo.unwrap_or("."));
+    let mut status = 0u8;
+    for preview in previews {
+        match scan(repo, preview) {
+            Ok(0) => println!("{} passed", preview.label()),
+            Ok(count) => {
+                println!("{} found {count} finding(s)", preview.label());
+                status = status.max(1);
+            }
+            Err(error) => {
+                eprintln!("{} failed: {error}", preview.label());
+                status = 2;
+            }
         }
     }
+    ExitCode::from(status)
 }
