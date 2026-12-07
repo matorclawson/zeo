@@ -1,16 +1,16 @@
 ---
 sow: profrod-site-maintainer
-rev: 99
+rev: 100
 created: "2026-12-06"
 updated: "2026-12-07"
-supersedes: 2a202b031ca0b982897ad534c8480188e782b32b:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 7473b8e3fd05e0b04924f0c9eb05cee767713265:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: 2a202b031ca0b982897ad534c8480188e782b32b
+last_head_sow_repo: 7473b8e3fd05e0b04924f0c9eb05cee767713265
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-own-gate
@@ -20,7 +20,7 @@ ledger:
   - claim: december-notes-own-gate
     state: PROGRESS
     commit: rodriveracom/profrod-site@bedbff6094e58853e1e6bfabb3627ee9b0717622
-    check: Run own exact-head gate under dt host-lock. All five publication boundaries and their cache headers passed a source-level rehearsal. The ENG-UK job was submitted at 16:36:37 UTC and confirmed queued on the shared lock at 16:38:40 UTC. All three local stage 0 commands at the reviewed head passed. All ten exact-head source audit runs around the December 23–27 publication boundaries passed. The 16:59:19 UTC readback confirmed that the existing ENG-UK job was still queued. Revision 95 verified the live open draft, reviewed tree, identical prospective merge tree, cutoff, and all three local stage 0 log hashes. Revision 96 verified the terminal receipt checker against 11 synthetic cases. Revision 97 reproduced the submitted plan from the exact Git source and rehearsed the one-connection evidence capture on three offline cases. Revision 98 authenticated to both designated Linux workers and verified that their advertised staging paths are absent or root-backed. Migration needs an owner-confirmed external stage. Revision 99 verified that an exact Git source archive restores without GitHub credentials and reproduces the author plan. Preserve the original job and its evidence pending a safe transfer.
+    check: Run own exact-head gate under dt host-lock. All five publication boundaries and their cache headers passed a source-level rehearsal. The ENG-UK job was submitted at 16:36:37 UTC and confirmed queued on the shared lock at 16:38:40 UTC. All three local stage 0 commands at the reviewed head passed. All ten exact-head source audit runs around the December 23–27 publication boundaries passed. The 16:59:19 UTC readback confirmed that the existing ENG-UK job was still queued. Revision 95 verified the live open draft, reviewed tree, identical prospective merge tree, cutoff, and all three local stage 0 log hashes. Revision 96 verified the terminal receipt checker against 11 synthetic cases. Revision 97 reproduced the submitted plan from the exact Git source and rehearsed the one-connection evidence capture on three offline cases. Revision 98 authenticated to both designated Linux workers and verified that their advertised staging paths are absent or root-backed. Migration needs an owner-confirmed external stage. Revision 99 verified that an exact Git source archive restores without GitHub credentials and reproduces the author plan. Revision 100 verified the vendor target on the restored exact head with all upstream comparisons enabled and retained the offline vendor input. Preserve the original job and its evidence pending a safe transfer.
   - claim: installer-own-gate
     state: HELD
     commit: rodriveracom/profrod-site@209c14a84903423569cf1bd8f8c956be81510be6
@@ -57,7 +57,7 @@ ledger:
 
 # Prof Rod maintainer release queue
 
-Revision 99, December 7, 2026. This incorporates the [16:52 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1652Z.md), the [15:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1531Z.md), the [14:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1431Z.md), the [13:33 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1333Z.md), the [10:12 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1012Z.md) and the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
+Revision 100, December 7, 2026. This incorporates the [16:52 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1652Z.md), the [15:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1531Z.md), the [14:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1431Z.md), the [13:33 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1333Z.md), the [10:12 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1012Z.md) and the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
 
 ## Own gate execution
 
@@ -437,6 +437,8 @@ The editor sent paired source approvals for April 15 (missing completely at rand
 **Held-link batch 2.** Editor mail `589a8d4d-8276-4bdc-bbed-a81005982d23` reports 23 changed notes from March 10 through April 27. The verified before and after patch tables and `changed.txt` agree on 24 changed IDs. I matched all 62 checksums and all 58 stable patch IDs with the exact commit order through `af9cbae9d20c0e855ae8bb315570340e2f8702d1`, tree `355da0f2f8dbed888fc9f798a2b7a16fe2b82531`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH2-CUSTODY.json` (SHA-256 `00081294273c2247c08876c7624642c20bbb1e3905fe6b5c483e27c4dd48b29d`). Keep all 24 changed pins held for the paired delta and the rerun’s gate receipt. The editor’s full remap is under `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/held-links-batch2-20261207`.
 
 ## December notes publication rehearsal, PR 475
+
+**Revision 100 vendor input and exact-head check.** The real `make check-vendor` target passed on the restored #475 source. It verified 25 locked shared files, 27 pinned artifacts, and the upstream motion file from Ducktyper commit `a749cf3f96d315dfb21dd6d654f1fcb932f2022c`, with zero comparisons skipped. Log `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/pr475-enguk-author/PR475-R100-VENDOR-FULL.log` (SHA-256 `74cb3caa6c03ff04899e350a66761264bef3378a2c6ddda1b0355916a7039ca6`). The pinned Git objects are in `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/pr475-enguk-author/PR475-LINUX-VENDOR-R100.tar` (SHA-256 `893b4f652a5943ecec8c823db338b7d68150054185ad5b7274dc43902e765fc6`). The restored vendor object store has no remote configured. On the authorized Linux run, unpack the archive inside the job and point `DUCKTYPER_PATH` at its `ducktyper` directory. This covers the vendor target on exact source. The full stages 0–6 verdict still requires the original terminal result or an authorized Linux run.
 
 **Revision 99 verified Linux source transfer.** The 342 MiB archive `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/pr475-enguk-author/PR475-LINUX-SOURCE-R99.tar` (SHA-256 `ea9e6bb544b55431c263ec3c3d51e1f8a4e805237cab545fa14acb8dead7ad31`) carries the exact reviewed head and both parent snapshots in a self-contained shallow Git repository. Its object check passed. A fresh offline restore on ZeoWorkCS checked out all 8,534 tracked paths, confirmed clean status and reproduced `PLAN.json` byte for byte. It preserves the reviewed base as a direct parent and requires no GitHub credentials to restore. After the owner confirms an external Linux stage, verify the archive digest, restore it into the job's source directory, check out the reviewed head, and run the original runner under shared Linux flock. Check that the Linux toolchain supplies `uv` and the project's Python 3.14 prerequisite. Set the verified Ducktyper source path for upstream vendor comparisons and report any skips that the gate emits. The archive has not been sent to a worker.
 
