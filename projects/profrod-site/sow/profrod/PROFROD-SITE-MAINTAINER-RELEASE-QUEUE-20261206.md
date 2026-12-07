@@ -1,16 +1,16 @@
 ---
 sow: profrod-site-maintainer
-rev: 98
+rev: 99
 created: "2026-12-06"
 updated: "2026-12-07"
-supersedes: ea45d553e3cb6373c0e1625e6a58728cd4534529:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 2a202b031ca0b982897ad534c8480188e782b32b:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: ea45d553e3cb6373c0e1625e6a58728cd4534529
+last_head_sow_repo: 2a202b031ca0b982897ad534c8480188e782b32b
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-own-gate
@@ -20,7 +20,7 @@ ledger:
   - claim: december-notes-own-gate
     state: PROGRESS
     commit: rodriveracom/profrod-site@bedbff6094e58853e1e6bfabb3627ee9b0717622
-    check: Run own exact-head gate under dt host-lock. All five publication boundaries and their cache headers passed a source-level rehearsal. The ENG-UK job was submitted at 16:36:37 UTC and confirmed queued on the shared lock at 16:38:40 UTC. All three local stage 0 commands at the reviewed head passed. All ten exact-head source audit runs around the December 23–27 publication boundaries passed. The 16:59:19 UTC readback confirmed that the existing ENG-UK job was still queued. Revision 95 verified the live open draft, reviewed tree, identical prospective merge tree, cutoff, and all three local stage 0 log hashes. Revision 96 verified the terminal receipt checker against 11 synthetic cases. Revision 97 reproduced the submitted plan from the exact Git source and rehearsed the one-connection evidence capture on three offline cases. Revision 98 authenticated to both designated Linux workers and verified that their advertised staging paths are absent or root-backed. Migration needs an owner-confirmed external stage. Preserve the original job and its evidence pending a safe transfer.
+    check: Run own exact-head gate under dt host-lock. All five publication boundaries and their cache headers passed a source-level rehearsal. The ENG-UK job was submitted at 16:36:37 UTC and confirmed queued on the shared lock at 16:38:40 UTC. All three local stage 0 commands at the reviewed head passed. All ten exact-head source audit runs around the December 23–27 publication boundaries passed. The 16:59:19 UTC readback confirmed that the existing ENG-UK job was still queued. Revision 95 verified the live open draft, reviewed tree, identical prospective merge tree, cutoff, and all three local stage 0 log hashes. Revision 96 verified the terminal receipt checker against 11 synthetic cases. Revision 97 reproduced the submitted plan from the exact Git source and rehearsed the one-connection evidence capture on three offline cases. Revision 98 authenticated to both designated Linux workers and verified that their advertised staging paths are absent or root-backed. Migration needs an owner-confirmed external stage. Revision 99 verified that an exact Git source archive restores without GitHub credentials and reproduces the author plan. Preserve the original job and its evidence pending a safe transfer.
   - claim: installer-own-gate
     state: HELD
     commit: rodriveracom/profrod-site@209c14a84903423569cf1bd8f8c956be81510be6
@@ -57,7 +57,7 @@ ledger:
 
 # Prof Rod maintainer release queue
 
-Revision 98, December 7, 2026. This incorporates the [16:52 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1652Z.md), the [15:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1531Z.md), the [14:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1431Z.md), the [13:33 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1333Z.md), the [10:12 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1012Z.md) and the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
+Revision 99, December 7, 2026. This incorporates the [16:52 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1652Z.md), the [15:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1531Z.md), the [14:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1431Z.md), the [13:33 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1333Z.md), the [10:12 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1012Z.md) and the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
 
 ## Own gate execution
 
@@ -437,6 +437,8 @@ The editor sent paired source approvals for April 15 (missing completely at rand
 **Held-link batch 2.** Editor mail `589a8d4d-8276-4bdc-bbed-a81005982d23` reports 23 changed notes from March 10 through April 27. The verified before and after patch tables and `changed.txt` agree on 24 changed IDs. I matched all 62 checksums and all 58 stable patch IDs with the exact commit order through `af9cbae9d20c0e855ae8bb315570340e2f8702d1`, tree `355da0f2f8dbed888fc9f798a2b7a16fe2b82531`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH2-CUSTODY.json` (SHA-256 `00081294273c2247c08876c7624642c20bbb1e3905fe6b5c483e27c4dd48b29d`). Keep all 24 changed pins held for the paired delta and the rerun’s gate receipt. The editor’s full remap is under `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/held-links-batch2-20261207`.
 
 ## December notes publication rehearsal, PR 475
+
+**Revision 99 verified Linux source transfer.** The 342 MiB archive `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/pr475-enguk-author/PR475-LINUX-SOURCE-R99.tar` (SHA-256 `ea9e6bb544b55431c263ec3c3d51e1f8a4e805237cab545fa14acb8dead7ad31`) carries the exact reviewed head and both parent snapshots in a self-contained shallow Git repository. Its object check passed. A fresh offline restore on ZeoWorkCS checked out all 8,534 tracked paths, confirmed clean status and reproduced `PLAN.json` byte for byte. It preserves the reviewed base as a direct parent and requires no GitHub credentials to restore. After the owner confirms an external Linux stage, verify the archive digest, restore it into the job's source directory, check out the reviewed head, and run the original runner under shared Linux flock. Check that the Linux toolchain supplies `uv` and the project's Python 3.14 prerequisite. Set the verified Ducktyper source path for upstream vendor comparisons and report any skips that the gate emits. The archive has not been sent to a worker.
 
 **Revision 98 Linux route preflight.** Architect mail `74740d7f-3098-4bbe-bf1a-53f9c68338ab` directed web gates to production-03/-04 under `flock /srv/zeo-gates/.runner.lock`. Both pinned workers accepted the documented `zeobuild` route. At 17:24 UTC, both reported `/srv/zeo/jobs` absent and the writable legacy stage `/srv/zeo-gates/tmp` on the root disk. Neither exposed an external stage. production-04 reports Node 24.22.1 and npm 11.19.1. Read-only evidence `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/pr475-enguk-author/LINUX03-READONLY-PREFLIGHT.log` (SHA-256 `82dc949e93addccf9093787933298a8816499af1d30590e790ac4fadb26761ec`), `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/pr475-enguk-author/LINUX04-READONLY-PREFLIGHT.log` (SHA-256 `49188e80fd0e8c5b7cf54613b160bb9cd4fe03301f0eead86834fed6fd38919a`). The session's external-storage rule requires the worker owner to confirm a writable external stage before submission. Keep the original ENG-UK job intact until the Linux transfer can proceed safely and retain any terminal receipt. Then run the reviewed stages 0–6 under Linux flock, copy and verify the terminal result on ZeoWorkCS, and clean only the seat's finished stages. The December 8 08:37:18 UTC cutoff still applies.
 
