@@ -1,16 +1,16 @@
 ---
 sow: profrod-site-maintainer
-rev: 92
+rev: 93
 created: "2026-12-06"
 updated: "2026-12-07"
-supersedes: 55abfa881ff0641a581ea0878e61d8051a38cfbd:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: ac168b496b00f133d0c84af094772bed0256dc13:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: 55abfa881ff0641a581ea0878e61d8051a38cfbd
+last_head_sow_repo: ac168b496b00f133d0c84af094772bed0256dc13
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-own-gate
@@ -20,7 +20,7 @@ ledger:
   - claim: december-notes-own-gate
     state: PROGRESS
     commit: rodriveracom/profrod-site@bedbff6094e58853e1e6bfabb3627ee9b0717622
-    check: Run own exact-head gate under dt host-lock. All five publication boundaries and their cache headers passed a source-level rehearsal. The ENG-UK exact-head job was submitted at 16:36:37 UTC.
+    check: Run own exact-head gate under dt host-lock. All five publication boundaries and their cache headers passed a source-level rehearsal. The ENG-UK job was submitted at 16:36:37 UTC and confirmed queued on the shared lock at 16:38:40 UTC. All three local stage 0 commands at the reviewed head passed.
   - claim: installer-own-gate
     state: HELD
     commit: rodriveracom/profrod-site@209c14a84903423569cf1bd8f8c956be81510be6
@@ -57,7 +57,7 @@ ledger:
 
 # Prof Rod maintainer release queue
 
-Revision 92, December 7, 2026. This incorporates the [15:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1531Z.md), the [14:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1431Z.md), the [13:33 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1333Z.md), the [10:12 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1012Z.md) and the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
+Revision 93, December 7, 2026. This incorporates the [15:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1531Z.md), the [14:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1431Z.md), the [13:33 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1333Z.md), the [10:12 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1012Z.md) and the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
 
 ## Own gate execution
 
@@ -437,6 +437,8 @@ The editor sent paired source approvals for April 15 (missing completely at rand
 **Held-link batch 2.** Editor mail `589a8d4d-8276-4bdc-bbed-a81005982d23` reports 23 changed notes from March 10 through April 27. The verified before and after patch tables and `changed.txt` agree on 24 changed IDs. I matched all 62 checksums and all 58 stable patch IDs with the exact commit order through `af9cbae9d20c0e855ae8bb315570340e2f8702d1`, tree `355da0f2f8dbed888fc9f798a2b7a16fe2b82531`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH2-CUSTODY.json` (SHA-256 `00081294273c2247c08876c7624642c20bbb1e3905fe6b5c483e27c4dd48b29d`). Keep all 24 changed pins held for the paired delta and the rerun’s gate receipt. The editor’s full remap is under `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/held-links-batch2-20261207`.
 
 ## December notes publication rehearsal, PR 475
+
+**Revision 93 gate progress.** The 16:38:40 UTC ENG-UK readback confirmed the submitted #475 job is queued under the installed shared lock, behind `ops-lows-full-gate`. No job exit was present. Readback `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/pr475-enguk-author/READBACK-R93.log` (SHA-256 `859ba5d9c25a54fbecee7e9e10038dca9bec6467e2538605d31ebcd3b08ff62f`). On the separate clean external #475 checkout, the exact-head toolchain, source metadata/links, and title checks each exited zero. Local scope and three command logs are indexed in `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/pr475-enguk-author/local-stage0-r93/STAGE0.json` (SHA-256 `1e9f02e83b49d1aadcaead749783951920051cddb17bc3e6d9807b4d90783ca8`). Use the original job's exit code and exact-head author receipt for the complete stage 0–6 result.
 
 **Revision 92 gate submission.** GitHub recheck matched head `bedbff6094e58853e1e6bfabb3627ee9b0717622`, tree `deba627fc169c76c1baa25fd629b2601972311b4` and base `2808144608533805b01538ee31e22fcc78610257`. The first transport attempt stopped at a checksum-manifest formatting error before starting the job. A separate submission verified all three payload hashes and started supervisor PID 65360 for `/Users/Shared/zeo/jobs/profrod-site-maintainer-pr475-bedbff60-r2` at 16:36:37 UTC under the sanctioned installed lock. Submission receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/pr475-enguk-author/SUBMISSION-R2.log` (SHA-256 `e0a6495f0efe934b550badc5bd73f501fe5157a8f8afad0a08f55df66fdd4873`). Use the same job's exit code, log and author receipt for the result. The submission acknowledgment does not establish lock acquisition or a gate verdict.
 
