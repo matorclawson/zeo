@@ -1,16 +1,16 @@
 ---
 sow: profrod-site-maintainer
-rev: 122
+rev: 123
 created: "2026-12-06"
 updated: "2026-12-07"
-supersedes: d3593a21b51d1534a06d18ffb8f7a3d430eb90be:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 84ea26c14c13fa3bab6d8be64512579b9cfab24c:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: d3593a21b51d1534a06d18ffb8f7a3d430eb90be
+last_head_sow_repo: 84ea26c14c13fa3bab6d8be64512579b9cfab24c
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-own-gate
@@ -57,7 +57,7 @@ ledger:
 
 # Prof Rod maintainer release queue
 
-Revision 122, December 7, 2026. This incorporates the [16:52 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1652Z.md), the [15:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1531Z.md), the [14:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1431Z.md), the [13:33 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1333Z.md), the [10:12 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1012Z.md) and the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
+Revision 123, December 7, 2026. This incorporates the [16:52 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1652Z.md), the [15:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1531Z.md), the [14:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1431Z.md), the [13:33 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1333Z.md), the [10:12 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1012Z.md) and the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
 
 ## Own gate execution
 
@@ -442,7 +442,7 @@ The editor sent paired source approvals for April 15 (missing completely at rand
 
 ## Revision 122, closeout agreements at the new heads
 
-Ledger changed only `schema_rev` 18 to 17 because the signed records check refused 18. Verified and agreed: org-profrodai PR 211 at `8247f2ff08670451de2a566aa25b138a4f727390` (https://github.com/rodriveracom/org-profrodai/pull/211#issuecomment-7496967279) and org PR 2732 at `664c87152311795a31f2aa5fe4aaba76e8194a90` (https://github.com/rodriveracom/org-zeroemployeeorg/pull/2732#issuecomment-7496967692). This seat's SOW also carries its own schema revision; it was not changed here.
+Ledger changed only `schema_rev` 18 to 17 because the signed records check refused 18. Verified and agreed: org-profrodai PR 211 at `8247f2ff08670451de2a566aa25b138a4f727390` (https://github.com/rodriveracom/org-profrodai/pull/211#issuecomment-7496967279) and org PR 2732 at `664c87152311795a31f2aa5fe4aaba76e8194a90` (https://github.com/rodriveracom/org-zeroemployeeorg/pull/2732#issuecomment-7496967692). Correction in revision 123: revision 122 said this SOW carries its own schema revision. It has no `schema_rev` field.
 
 ## Revision 121, PR 477 focused check
 
