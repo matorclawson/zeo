@@ -1,0 +1,121 @@
+#!/bin/bash
+# zeo-gate-run: the shared Linux gate runner.
+#
+#   zeo-gate-run [--wait SECONDS] [--min-free-mib MIB] [--input-tar] JOB -- COMMAND [ARG...]
+#
+# Takes the worker-wide runner lock, creates a fresh stage for JOB, runs COMMAND inside it
+# and, on every exit path, keeps the stage's result/ directory (its receipts and logs) under
+# stage-archive/<stage>/ and removes the stage. Archive entries older than 7 days are pruned.
+# Finished jobs can no longer fill the worker's disk (operator rule, 7 Dec 2026).
+#
+#   JOB            name for the job; start it with your seat, e.g. zeo-maintainer-sow22-4d4f28df
+#   --wait         seconds to queue for the lock (default 5400); exit 75 when it expires
+#   --min-free-mib free space required once the lock is held (default 4096); exit 73 below it
+#   --input-tar    read a tar archive from stdin into $ZEO_STAGE/input before COMMAND runs
+#
+# COMMAND runs with its working directory at the stage and these variables set:
+#   ZEO_STAGE   the stage directory (removed afterwards)
+#   ZEO_RESULT  $ZEO_STAGE/result: put logs, exit codes and receipts here; it is kept
+#   TMPDIR      $ZEO_STAGE/tmp
+# The runner exits with COMMAND's status. The kept result directory is printed on stderr.
+# Environment: ZEO_GATES_ROOT (default /srv/zeo-gates, later /srv/zeo).
+set -euo pipefail
+umask 077
+
+usage() {
+    sed -n '4,5p' "$0" | sed 's/^# *//' >&2
+    exit 2
+}
+
+wait_seconds=5400
+min_free_mib=4096
+input_tar=0
+while (($#)); do
+    case "$1" in
+        --wait) wait_seconds=${2:?}; shift 2 ;;
+        --min-free-mib) min_free_mib=${2:?}; shift 2 ;;
+        --input-tar) input_tar=1; shift ;;
+        --) usage ;;
+        -*) usage ;;
+        *) break ;;
+    esac
+done
+(($# >= 3)) || usage
+job=$1
+[[ "$2" == "--" ]] || usage
+shift 2
+[[ "$job" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$ ]] || { echo "zeo-gate-run: invalid job name: $job" >&2; exit 2; }
+[[ "$wait_seconds" =~ ^[0-9]+$ && "$min_free_mib" =~ ^[0-9]+$ ]] || usage
+
+root=${ZEO_GATES_ROOT:-/srv/zeo-gates}
+lock=$root/.runner.lock
+archive=$root/stage-archive
+[[ -d "$root/tmp" && ! -L "$root/tmp" ]] || { echo "zeo-gate-run: missing $root/tmp" >&2; exit 2; }
+
+exec 9<>"$lock"
+if ! flock -w "$wait_seconds" 9; then
+    echo "zeo-gate-run: runner lock still busy after ${wait_seconds}s" >&2
+    exit 75
+fi
+
+free_mib=$(df -Pm "$root/tmp" | awk 'NR == 2 { print $4 }')
+if ((free_mib < min_free_mib)); then
+    echo "zeo-gate-run: ${free_mib} MiB free in $root/tmp, need ${min_free_mib}" >&2
+    exit 73
+fi
+
+if [[ -d "$archive" && ! -L "$archive" ]]; then
+    find "$archive" -mindepth 1 -maxdepth 1 -type d -mtime +7 -exec rm -rf --one-file-system -- {} + 2>/dev/null || true
+fi
+stage=$(mktemp -d "$root/tmp/$job.XXXXXXXX")
+kept=$archive/$(basename "$stage")
+child=
+
+finish() {
+    local status=$?
+    trap - EXIT INT TERM HUP
+    if [[ -n "$child" ]] && kill -0 "$child" 2>/dev/null; then
+        kill -TERM -- "-$child" 2>/dev/null || kill -TERM "$child" 2>/dev/null || true
+        wait "$child" 2>/dev/null || true
+    fi
+    if [[ -d "$stage/result" && ! -L "$stage/result" ]]; then
+        mkdir -p "$archive"
+        printf '%s\n' "$status" > "$stage/result/RUNNER-EXIT.txt" 2>/dev/null || true
+        # Results move to the same filesystem: no copy, no extra space.
+        mv -T -- "$stage/result" "$kept" 2>/dev/null || cp -a -- "$stage/result" "$kept" || true
+    fi
+    if [[ -d "$stage" && ! -L "$stage" ]]; then
+        # Go module caches are read-only; make directories writable before removing.
+        find "$stage" -xdev -type d ! -perm -u+w -exec chmod u+w {} + 2>/dev/null || true
+        rm -rf --one-file-system -- "$stage"
+    fi
+    if [[ -e "$stage" ]]; then
+        echo "zeo-gate-run: could not remove $stage" >&2
+        ((status)) || status=70
+    else
+        echo "zeo-gate-run: stage removed; result kept in $kept" >&2
+    fi
+    exit "$status"
+}
+trap finish EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
+
+mkdir -m 700 "$stage/result" "$stage/tmp"
+echo "zeo-gate-run: job $job, stage $stage" >&2
+if ((input_tar)); then
+    mkdir -m 700 "$stage/input"
+    tar -xf - -C "$stage/input"
+fi
+
+cd "$stage"
+export ZEO_STAGE=$stage ZEO_RESULT=$stage/result TMPDIR=$stage/tmp
+# Own process group, so an interrupted run takes the whole job down with it. Lock fd 9 stays
+# with the runner: a job's leftover background processes cannot hold the lock.
+setsid "$@" 9>&- <&0 &
+child=$!
+status=0
+wait "$child" || status=$?
+child=
+exit "$status"

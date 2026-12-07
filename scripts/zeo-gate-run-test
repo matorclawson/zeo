@@ -1,0 +1,61 @@
+#!/bin/bash
+# Self-test for zeo-gate-run on a disposable root. Linux only (flock, setsid).
+#   zeo-gate-run-test RUNNER SCRATCH-DIR
+# SCRATCH-DIR must exist and be empty; the test never touches the real runner lock.
+set -euo pipefail
+runner=$(realpath "$1")
+root=$(realpath "$2")
+[[ -d "$root" && -z "$(ls -A "$root")" ]] || { echo "scratch dir must exist and be empty" >&2; exit 2; }
+mkdir "$root/tmp"
+export ZEO_GATES_ROOT=$root
+failures=0
+check() {
+    if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; failures=$((failures + 1)); fi
+}
+stages() { find "$root/tmp" -mindepth 1 -maxdepth 1 | wc -l; }
+run() { rc=0; "$runner" --min-free-mib 1 "$@" 2>"$root/stderr" || rc=$?; }
+
+run t-pass -- bash -c 'echo hello > "$ZEO_RESULT/out.txt"; mkdir -p cache/m; touch cache/m/f; chmod a-w cache/m cache'
+check "success exits 0" '[[ $rc == 0 ]]'
+check "success removes a stage with read-only dirs" '[[ $(stages) == 0 ]]'
+check "success keeps result" 'grep -qx hello "$root"/stage-archive/t-pass.*/out.txt'
+check "result records runner exit" 'grep -qx 0 "$root"/stage-archive/t-pass.*/RUNNER-EXIT.txt'
+
+run t-fail -- bash -c 'echo partial > "$ZEO_RESULT/log"; exit 3'
+check "failure passes status through" '[[ $rc == 3 ]]'
+check "failure removes stage" '[[ $(stages) == 0 ]]'
+check "failure keeps result" 'grep -qx partial "$root"/stage-archive/t-fail.*/log'
+
+printf 'payload\n' > "$root/in.txt"
+rc=0; tar -C "$root" -cf - in.txt | "$runner" --min-free-mib 1 --input-tar t-input -- bash -c 'cp input/in.txt "$ZEO_RESULT/"' 2>"$root/stderr" || rc=$?
+check "input tar reaches the job" '[[ $rc == 0 ]] && grep -qx payload "$root"/stage-archive/t-input.*/in.txt'
+
+run --min-free-mib 999999999 t-full -- true
+check "disk floor exits 73 without a stage" '[[ $rc == 73 && $(stages) == 0 ]]'
+
+exec 8<>"$root/.runner.lock"; flock 8
+run --wait 1 t-busy -- true
+check "busy lock exits 75 without a stage" '[[ $rc == 75 && $(stages) == 0 ]]'
+flock -u 8; exec 8>&-
+
+run t-leftover -- bash -c 'sleep 31.4159 & echo started'
+check "leftover background job does not hold the lock" 'flock -n "$root/.runner.lock" true'
+pkill -xf 'sleep 31.4159' || true
+
+"$runner" --min-free-mib 1 t-term -- bash -c 'echo running > "$ZEO_RESULT/state"; sleep 62.718' 2>"$root/stderr" &
+pid=$!
+for _ in $(seq 50); do [[ -e "$root"/tmp/t-term.*/result/state ]] 2>/dev/null && break; sleep 0.1; done
+kill -TERM "$pid"; rc=0; wait "$pid" || rc=$?
+check "TERM exits 143" '[[ $rc == 143 ]]'
+check "TERM removes stage and stops the job" '[[ $(stages) == 0 ]] && ! pgrep -xf "sleep 62.718" >/dev/null'
+check "TERM keeps result" 'grep -qx running "$root"/stage-archive/t-term.*/state'
+
+mkdir -p "$root/stage-archive/old.x" "$root/stage-archive/new.x"; touch -d '-8 days' "$root/stage-archive/old.x"
+run t-prune -- true
+check "archive entries older than 7 days are pruned" '[[ ! -e $root/stage-archive/old.x && -d $root/stage-archive/new.x ]]'
+
+run "bad/name" -- true
+check "invalid job name exits 2" '[[ $rc == 2 ]]'
+
+echo "failures=$failures"
+((failures == 0))
