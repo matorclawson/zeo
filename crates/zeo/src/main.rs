@@ -5,6 +5,7 @@ mod directories;
 mod host_init;
 mod install;
 mod migrate;
+mod migrate_apply;
 mod schedule;
 mod service_users;
 
@@ -30,6 +31,9 @@ fn main() -> ExitCode {
         [host, migrate, plan] if host == "host" && migrate == "migrate-plan" => {
             run_migrate_plan(plan)
         }
+        [host, migrate, plan] if host == "host" && migrate == "migrate-apply" => {
+            run_migrate_apply(plan)
+        }
         [host, schedule, account, client, seat, owners]
             if host == "host" && schedule == "schedule" =>
         {
@@ -39,6 +43,25 @@ fn main() -> ExitCode {
             run_install(tool, version, release)
         }
         _ => usage(),
+    }
+}
+
+fn run_migrate_apply(plan: &OsString) -> ExitCode {
+    let result = zeo_paths::configured_root().and_then(|root| {
+        let requests = migrate::read_requests(Path::new(plan))?;
+        migrate_apply::apply(&root, &requests)
+    });
+    match result {
+        Ok(applied) => {
+            for entry in &applied {
+                println!("{} {}", entry.status, entry.destination.display());
+            }
+            ExitCode::SUCCESS
+        }
+        Err(error) => {
+            eprintln!("Migration refused: {error}");
+            ExitCode::from(2)
+        }
     }
 }
 
@@ -226,7 +249,7 @@ fn usage() -> ExitCode {
     eprintln!("       zeo host audit [--cleanup-stale] [--mail ABS_OAI_CLIENT SEAT OWNER_MAP]");
     eprintln!("       zeo host audit --layout-only [--write-report]");
     eprintln!("       zeo host schedule ACCOUNT ABS_OAI_CLIENT SEAT OWNER_MAP");
-    eprintln!("       zeo host migrate-plan PLAN.json");
+    eprintln!("       zeo host migrate-plan|migrate-apply PLAN.json");
     eprintln!("       ZEO_ROOT=ABS_PATH zeo install TOOL VERSION RELEASE_DIR");
     ExitCode::from(2)
 }

@@ -20,8 +20,8 @@ use serde::{Deserialize, Serialize};
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Request {
-    source: PathBuf,
-    destination: PathBuf,
+    pub(super) source: PathBuf,
+    pub(super) destination: PathBuf,
 }
 
 #[derive(Debug, Serialize, PartialEq)]
@@ -39,6 +39,10 @@ pub(super) struct Planned {
 const MAX_PLAN: u64 = 1024 * 1024;
 
 pub(super) fn plan_file(root: &Path, file: &Path) -> io::Result<Vec<Planned>> {
+    plan(root, &read_requests(file)?)
+}
+
+pub(super) fn read_requests(file: &Path) -> io::Result<Vec<Request>> {
     let mut bytes = Vec::new();
     io::Read::read_to_end(
         &mut io::Read::take(fs::File::open(file)?, MAX_PLAN + 1),
@@ -50,9 +54,8 @@ pub(super) fn plan_file(root: &Path, file: &Path) -> io::Result<Vec<Planned>> {
             "plan is too large",
         ));
     }
-    let requests: Vec<Request> = serde_json::from_slice(&bytes)
-        .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
-    plan(root, &requests)
+    serde_json::from_slice(&bytes)
+        .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))
 }
 
 pub(super) fn plan(root: &Path, requests: &[Request]) -> io::Result<Vec<Planned>> {
