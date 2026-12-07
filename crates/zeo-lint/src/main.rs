@@ -1,6 +1,7 @@
 mod go_flags;
 mod rust_flags;
 mod sensitive_flags;
+mod web_values;
 
 use std::{
     env, fs, io,
@@ -54,6 +55,7 @@ fn compile_and_run(line: &str) -> Option<&'static str> {
 enum Preview {
     CompileAndRun,
     CliFlags,
+    WebValues,
 }
 
 impl Preview {
@@ -61,6 +63,7 @@ impl Preview {
         match self {
             Self::CompileAndRun => "L1 compile-and-run preview",
             Self::CliFlags => "L7 CLI flag preview",
+            Self::WebValues => "L7 web value preview",
         }
     }
 
@@ -74,6 +77,7 @@ impl Preview {
                 Some("rs") => true,
                 _ => false,
             },
+            Self::WebValues => web_values::is_web_surface(path),
         }
     }
 }
@@ -103,9 +107,10 @@ fn scan(repo: &Path, preview: Preview) -> io::Result<usize> {
 
     let mut findings = 0;
     let mut cli_flags = match preview {
-        Preview::CompileAndRun => None,
+        Preview::CompileAndRun | Preview::WebValues => None,
         Preview::CliFlags => Some(go_flags::GoFlags::new()?),
     };
+    let mut web = WebState::default();
     for bytes in output.stdout.split(|byte| *byte == 0) {
         let path = Path::new(std::ffi::OsStr::from_bytes(bytes));
         if !preview.includes(path) {
@@ -119,6 +124,10 @@ fn scan(repo: &Path, preview: Preview) -> io::Result<usize> {
             )));
         }
         let source = fs::read_to_string(full_path)?;
+        if let Preview::WebValues = preview {
+            findings += web.visit(path, source);
+            continue;
+        }
         if let Some(checker) = &mut cli_flags {
             let findings_in_file = match path.extension().and_then(|extension| extension.to_str()) {
                 Some("go") => checker.check(&source),
@@ -144,7 +153,87 @@ fn scan(repo: &Path, preview: Preview) -> io::Result<usize> {
             }
         }
     }
+    if let Preview::WebValues = preview {
+        findings += web.finish();
+    }
     Ok(findings)
+}
+
+#[derive(Default)]
+struct WebState {
+    markers: usize,
+    components: Vec<PathBuf>,
+    tests: Vec<(PathBuf, String)>,
+}
+
+impl WebState {
+    fn visit(&mut self, path: &Path, source: String) -> usize {
+        if web_values::is_component_test(path) {
+            self.tests.push((path.to_owned(), source));
+            return 0;
+        }
+        if web_values::is_component(path) {
+            self.markers += source.matches(web_values::MARKER).count();
+            self.components.push(path.to_owned());
+            return 0;
+        }
+        let findings = web_values::misplaced_markers(&source);
+        self.markers += source.matches(web_values::MARKER).count();
+        for finding in &findings {
+            let place = if finding.tag.is_empty() {
+                String::new()
+            } else {
+                format!(" on <{}>", finding.tag)
+            };
+            eprintln!(
+                "{}:{}: L7: {}{place} renders outside the shared CopyableValue component",
+                path.display(),
+                finding.line,
+                web_values::MARKER
+            );
+        }
+        findings.len()
+    }
+
+    fn finish(self) -> usize {
+        let mut findings = 0;
+        if self.markers > 0 && self.components.is_empty() {
+            eprintln!(
+                "L7: {} marked value(s) found but no CopyableValue component is tracked",
+                self.markers
+            );
+            findings += 1;
+        }
+        for component in &self.components {
+            let siblings: Vec<_> = self
+                .tests
+                .iter()
+                .filter(|(test, _)| test.parent() == component.parent())
+                .collect();
+            if siblings.is_empty() {
+                eprintln!(
+                    "{}: L7: the component has no CopyableValue test beside it",
+                    component.display()
+                );
+                findings += 1;
+                continue;
+            }
+            let best = siblings
+                .iter()
+                .map(|(test, source)| (test, web_values::missing_test_requirements(source)))
+                .min_by_key(|(_, missing)| missing.len())
+                .expect("at least one test");
+            if !best.1.is_empty() {
+                eprintln!(
+                    "{}: L7: the component test does not cover {}",
+                    best.0.display(),
+                    best.1.join(", ")
+                );
+                findings += 1;
+            }
+        }
+        findings
+    }
 }
 
 fn main() -> ExitCode {
@@ -157,8 +246,9 @@ fn main() -> ExitCode {
     ) {
         (Some("--compile-and-run-only"), None) => Preview::CompileAndRun,
         (Some("--cli-flags-only"), None) => Preview::CliFlags,
+        (Some("--web-values-only"), None) => Preview::WebValues,
         _ => {
-            eprintln!("usage: zeo-lint --compile-and-run-only|--cli-flags-only [worktree-root]");
+            eprintln!("usage: zeo-lint --compile-and-run-only|--cli-flags-only|--web-values-only [worktree-root]");
             return ExitCode::from(2);
         }
     };
