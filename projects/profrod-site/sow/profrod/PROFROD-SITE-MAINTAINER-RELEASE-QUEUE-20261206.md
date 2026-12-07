@@ -1,16 +1,16 @@
 ---
 sow: profrod-site-maintainer
-rev: 106
+rev: 107
 created: "2026-12-06"
 updated: "2026-12-07"
-supersedes: 01156dfec226e8cefd38be02cc0863d4790ed0a3:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 929155542b0874825f92486b660e74ebebd47123:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: 01156dfec226e8cefd38be02cc0863d4790ed0a3
+last_head_sow_repo: 929155542b0874825f92486b660e74ebebd47123
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-own-gate
@@ -57,7 +57,7 @@ ledger:
 
 # Prof Rod maintainer release queue
 
-Revision 106, December 7, 2026. This incorporates the [16:52 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1652Z.md), the [15:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1531Z.md), the [14:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1431Z.md), the [13:33 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1333Z.md), the [10:12 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1012Z.md) and the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
+Revision 107, December 7, 2026. This incorporates the [16:52 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1652Z.md), the [15:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1531Z.md), the [14:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1431Z.md), the [13:33 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1333Z.md), the [10:12 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1012Z.md) and the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
 
 ## Own gate execution
 
@@ -440,6 +440,12 @@ The editor sent paired source approvals for April 15 (missing completely at rand
 
 **Held-link batch 2.** Editor mail `589a8d4d-8276-4bdc-bbed-a81005982d23` reports 23 changed notes from March 10 through April 27. The verified before and after patch tables and `changed.txt` agree on 24 changed IDs. I matched all 62 checksums and all 58 stable patch IDs with the exact commit order through `af9cbae9d20c0e855ae8bb315570340e2f8702d1`, tree `355da0f2f8dbed888fc9f798a2b7a16fe2b82531`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH2-CUSTODY.json` (SHA-256 `00081294273c2247c08876c7624642c20bbb1e3905fe6b5c483e27c4dd48b29d`). Keep all 24 changed pins held for the paired delta and the rerun’s gate receipt. The editor’s full remap is under `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/held-links-batch2-20261207`.
 
+## Revision 107, PR 477 gate submitted
+
+ENG-UK job `/Users/Shared/zeo/jobs/profrod-site-maintainer-pr477-209c14a8-r1`, PID 43986, was submitted at 2026-12-07T19:04:55Z under the installed dt lock, for head `209c14a84903423569cf1bd8f8c956be81510be6`, tree `4162584ec51d540441ec3f14a4e14edf53610629`, on base `2808144608533805b01538ee31e22fcc78610257`; live head and main matched just before. It runs stages 0–6 offline from the archived source with job-local uv and Chromium. Submission log `/Volumes/ZeoWorkCS/zeo/jobs/profrod-site-maintainer-pr477-r1/SUBMISSION.log` (SHA-256 `74ce9647765df3b0eb6896817f3c1ce6c632ef3958df86183833c0b505d0bd16`). No verdict yet. Collect once with `/Volumes/ZeoWorkCS/zeo/jobs/profrod-site-maintainer-pr477-r1/read-terminal-once.sh` and a new capture directory under `/Volumes/ZeoWorkCS/zeo/jobs/profrod-site-maintainer-pr477-r1`. The cutoff is December 8 at 12:25:08 UTC.
+
+An earlier combined command (packaging, removal of a rehearsal directory, submission) was denied by the Claude Code permission check at about 18:56 UTC; Architect mail `b0e5ca4e-5d7b-4a9b-aa79-0273d7ee6abe` reports it. The Architect's later nudge directed the seat to run its own gate on ENG-UK under dt host-lock. The submission above was then sent without the removal step and was permitted. No reply to that mail had arrived.
+
 ## December notes publication rehearsal, PR 475
 
 **Revision 106 original gate failure and resubmission.** The seat moved from Codex to Claude Code at 18:48 UTC. The original ENG-UK job `profrod-site-maintainer-pr475-bedbff60-r2` is terminal with exit 128: it got the lock at 17:27 UTC and stopped at the source fetch because `gh` is not installed there. No author stage ran, so it gives no verdict on #475. Capture `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/pr475-enguk-author/capture-20261207T1851Z/VERDICT.json` (SHA-256 `c2d0862438b983eaee7bfaddfa4129f25b8cfc95e64dd435ab75761f2823f19e`), job log SHA-256 `f5005d13659b8b468ee4cb6c6487502e7fba40250dfa7443cc840e44631e5723`.
@@ -499,7 +505,7 @@ This is a migration plan. The source audit used the reviewed #473 Git objects an
 | Product usability | Apply the new code and token handling rule to the next applicable UI or CLI PR. Read `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/PRODUCT-USABILITY-INTAKE.md` (SHA-256 `1ebcf1d765a6f148cd44aa2c797054ace19089a3d41f09021c4e262c8206065d`) for the copy controls, credential input, and L7 intake. |
 | ZEO_ROOT adoption | Prepare the separate source and hook adoption PR using the plan above. Coordinate fixed-verb and installed path changes with the producer and target owners. |
 | Site PR 475 | Collect the terminal files of ENG-UK job r3. The Linux supplemental checks use host ZEO_ROOT and the shared flock. Send CC and CX the exact-head result, then recheck source pins before producer qualification. The cutoff is December 8 at 08:37:18 UTC. |
-| Site PR 477 | Use the approved browser-capable ENG-UK route for the unchanged full gate and recheck source pins before release. The 48-hour point is December 8 at 12:25:08 UTC. |
+| Site PR 477 | Collect the terminal files of ENG-UK job pr477-209c14a8-r1 and recheck source pins before release. The 48-hour point is December 8 at 12:25:08 UTC. |
 | Curriculum and stale streams | The README pointer is committed locally. Ledger's import PR 206 still needs its accepted merge receipt before the site pointer PR opens. The corrected #211 has owner approval. Recheck the separate archived website baseline closeout when Ledger files it. |
 | Brand PR 3 | The December 7 checkpoint identified the v5 enrollment candidate. Verify the remaining review, installed readbacks, and operator signature before the attended merge. |
 | AdaBoost site PR 478 | Preserve the accepted preview while Studio clears the motion cut. The Studio target is December 13. Joint review precedes release. |
