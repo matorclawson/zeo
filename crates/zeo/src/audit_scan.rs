@@ -703,4 +703,55 @@ mod tests {
         assert!(!stale.exists());
         assert!(fresh.exists() && external.exists());
     }
+
+    #[test]
+    fn stale_cleanup_spares_zeo_root_directories_and_unsafe_parents() {
+        let fixture = crate::audit::Fixture::new();
+        let temp = fixture.0.join("temp");
+        let root = temp.join("zeo");
+        let nested = temp.join("job/output");
+        let shared = temp.join("shared-open");
+        let sticky = temp.join("shared-sticky");
+        for dir in [&root, &nested, &shared, &sticky] {
+            fs::create_dir_all(dir).unwrap();
+        }
+        fs::set_permissions(&shared, fs::Permissions::from_mode(0o777)).unwrap();
+        fs::set_permissions(&sticky, fs::Permissions::from_mode(0o1777)).unwrap();
+        let inside_root = root.join("state");
+        let nested_file = nested.join("log");
+        let open_file = shared.join("x");
+        let sticky_file = sticky.join("y");
+        for file in [&inside_root, &nested_file, &open_file, &sticky_file] {
+            fs::write(file, "stale").unwrap();
+        }
+        let now = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_secs()
+            + HOUR
+            + 2;
+        let starts = BTreeSet::from([temp.clone()]);
+
+        let cleaned = scan_stale(&starts, &[&root], now, true, |_| Ok(()));
+        let deleted: BTreeSet<_> = cleaned
+            .findings
+            .iter()
+            .filter(|finding| finding.deleted)
+            .map(|finding| PathBuf::from(&finding.path))
+            .collect();
+        // ZEO_ROOT is never scanned; a world-writable parent without the sticky bit is refused.
+        assert!(inside_root.exists());
+        assert!(!cleaned
+            .findings
+            .iter()
+            .any(|finding| Path::new(&finding.path).starts_with(&root)));
+        assert!(open_file.exists());
+        assert!(!deleted.contains(&open_file));
+        assert_eq!(cleaned.rule.status, "partial");
+        // Owned regular files in private or sticky parents are removed; directories stay.
+        assert!(!nested_file.exists() && deleted.contains(&nested_file));
+        assert!(!sticky_file.exists() && deleted.contains(&sticky_file));
+        assert!(nested.is_dir() && sticky.is_dir() && shared.is_dir());
+        fs::set_permissions(&shared, fs::Permissions::from_mode(0o700)).unwrap();
+    }
 }
