@@ -1,16 +1,16 @@
 ---
 sow: profrod-site-maintainer
-rev: 102
+rev: 103
 created: "2026-12-06"
 updated: "2026-12-07"
-supersedes: 14c00af94dd4c89112b449bdba643443f9a4263a:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: faf1cfdb29e6e4ae6883eb85df08cb9da9dc7391:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: 14c00af94dd4c89112b449bdba643443f9a4263a
+last_head_sow_repo: faf1cfdb29e6e4ae6883eb85df08cb9da9dc7391
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-own-gate
@@ -20,7 +20,7 @@ ledger:
   - claim: december-notes-own-gate
     state: PROGRESS
     commit: rodriveracom/profrod-site@bedbff6094e58853e1e6bfabb3627ee9b0717622
-    check: Run own exact-head gate under dt host-lock. All five publication boundaries and their cache headers passed a source-level rehearsal. The ENG-UK job was submitted at 16:36:37 UTC and confirmed queued on the shared lock at 16:38:40 UTC. All three local stage 0 commands at the reviewed head passed. All ten exact-head source audit runs around the December 23–27 publication boundaries passed. The 16:59:19 UTC readback confirmed that the existing ENG-UK job was still queued. Revision 95 verified the live open draft, reviewed tree, identical prospective merge tree, cutoff, and all three local stage 0 log hashes. Revision 96 verified the terminal receipt checker against 11 synthetic cases. Revision 97 reproduced the submitted plan from the exact Git source and rehearsed the one-connection evidence capture on three offline cases. Revision 98 authenticated to both designated Linux workers and verified that their advertised staging paths are absent or root-backed. Migration needs an owner-confirmed external stage. Revision 99 verified that an exact Git source archive restores without GitHub credentials and reproduces the author plan. Revision 100 verified the vendor target on the restored exact head with all upstream comparisons enabled and retained the offline vendor input. Revision 101 verified the Linux job wrapper's offline input restore and plan validation. Revision 102 passed four more stage 1 source targets on the clean restored checkout. Preserve the original job and its evidence pending a safe transfer.
+    check: Run own exact-head gate under dt host-lock. All five publication boundaries and their cache headers passed a source-level rehearsal. The ENG-UK job was submitted at 16:36:37 UTC and confirmed queued on the shared lock at 16:38:40 UTC. All three local stage 0 commands at the reviewed head passed. All ten exact-head source audit runs around the December 23–27 publication boundaries passed. The 16:59:19 UTC readback confirmed that the existing ENG-UK job was still queued. Revision 95 verified the live open draft, reviewed tree, identical prospective merge tree, cutoff, and all three local stage 0 log hashes. Revision 96 verified the terminal receipt checker against 11 synthetic cases. Revision 97 reproduced the submitted plan from the exact Git source and rehearsed the one-connection evidence capture on three offline cases. Revision 98 authenticated to both designated Linux workers and verified that their advertised staging paths are absent or root-backed. Migration needs an owner-confirmed external stage. Revision 99 verified that an exact Git source archive restores without GitHub credentials and reproduces the author plan. Revision 100 verified the vendor target on the restored exact head with all upstream comparisons enabled and retained the offline vendor input. Revision 101 verified the Linux job wrapper's offline input restore and plan validation. Revision 102 passed four more stage 1 source targets on the clean restored checkout. Revision 103 reverified the open draft, exact prospective merge tree, and cutoff against live GitHub state. Preserve the original job and its evidence pending a safe transfer.
   - claim: installer-own-gate
     state: HELD
     commit: rodriveracom/profrod-site@209c14a84903423569cf1bd8f8c956be81510be6
@@ -40,7 +40,7 @@ ledger:
   - claim: brand-merger-enrollment
     state: BLOCKED
     commit: rodriveracom/profrod-brand@a82708f33f39dba36556b3a3eb4e97c9b5466687
-    check: Enrollment v5 reconstructs a candidate with the Brand prefix. The December 7 live readback still matches the prior Council and Merger baselines. The staged signing and install files match their receipts. The paired offline verdict and operator signature remain unverified.
+    check: Enrollment v5 reconstructs a candidate with the Brand prefix. The December 7 live readback still matches the prior Council and Merger baselines. The staged signing and install files match their receipts. The Merger owner records the issued pair's offline approval of the exact installer and worker receipt. Matching installed readback, Architect authorization and the Brand operator signature remain unverified for the attended merge.
   - claim: brand-verify-committed-whitespace-follow-up
     state: PROGRESS
     commit: rodriveracom/profrod-brand@401115de5a1108f7e10e8dfd11c2a94f7e4bc4cb
@@ -57,7 +57,7 @@ ledger:
 
 # Prof Rod maintainer release queue
 
-Revision 102, December 7, 2026. This incorporates the [16:52 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1652Z.md), the [15:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1531Z.md), the [14:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1431Z.md), the [13:33 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1333Z.md), the [10:12 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1012Z.md) and the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
+Revision 103, December 7, 2026. This incorporates the [16:52 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1652Z.md), the [15:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1531Z.md), the [14:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1431Z.md), the [13:33 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1333Z.md), the [10:12 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1012Z.md) and the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
 
 ## Own gate execution
 
@@ -340,7 +340,9 @@ For the 04:00 UTC checkpoint I checked the Merger scheduler receipt at `/Volumes
 
 **Handover readback.** I rehashed the installed Council binary and configuration, installed Merger configuration, independent CX review, both prepared Council operator scripts, and the staged Merger files. The installed digests still match the older baselines. The prepared scripts and enrollment source match their receipts. Exact paired offline approval and the Brand operator signature remain unverified. The readback is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/brand-pr3-handover-readback-20261207/READBACK.json`, SHA-256 `943c042bb006a73cfa59552d843b410c9d4cf74c81116918f348df29141c7945`. Next check by December 7 at **18:03 UTC**, as recorded in the [Brand checkpoint](https://github.com/rodriveracom/profrod-brand/pull/3#issuecomment-7471874486).
 
-**Next action.** Obtain the exact paired offline verdict, sealed REL111 and installed Council readback, and the Architect's authorization for the attended enrollment. Verify the installed Merger candidate digest and operator signature against the approved Brand head before the authorized merge. Route the whitespace-gate change as a separate source review after PR 3 lands or its successor is decided.
+**18:03 UTC checkpoint.** The 18:02:29 UTC live check matched open Brand #3 and enrollment #2561 to the handover heads. The Merger owner's continuity SOW records issued-pair approval of the exact installer and worker receipt offline and still requires matching installed Council readback and Architect authorization. No Brand operator signature is verified in the current evidence. See `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/QUEUE-AND-BRAND-R103.json` (SHA-256 `06997e4a2c74f674f9ca3067319b043798b5b7abcdf3beab3eae6563c5bddef4`).
+
+**Next action.** Obtain the matching installed Council readback and the Architect's authorization for the attended enrollment. Verify the installed Merger candidate digest and operator signature against the approved Brand head before the authorized merge. Route the whitespace-gate change as a separate source review after PR 3 lands or its successor is decided.
 
 ## Curriculum import and site pointer
 
@@ -437,6 +439,8 @@ The editor sent paired source approvals for April 15 (missing completely at rand
 **Held-link batch 2.** Editor mail `589a8d4d-8276-4bdc-bbed-a81005982d23` reports 23 changed notes from March 10 through April 27. The verified before and after patch tables and `changed.txt` agree on 24 changed IDs. I matched all 62 checksums and all 58 stable patch IDs with the exact commit order through `af9cbae9d20c0e855ae8bb315570340e2f8702d1`, tree `355da0f2f8dbed888fc9f798a2b7a16fe2b82531`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH2-CUSTODY.json` (SHA-256 `00081294273c2247c08876c7624642c20bbb1e3905fe6b5c483e27c4dd48b29d`). Keep all 24 changed pins held for the paired delta and the rerun’s gate receipt. The editor’s full remap is under `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/held-links-batch2-20261207`.
 
 ## December notes publication rehearsal, PR 475
+
+**Revision 103 queue checkpoint.** At 18:02:29 UTC both site drafts remained open at the reviewed heads and current main `2808144608533805b01538ee31e22fcc78610257`. Each GitHub prospective merge had the reviewed base and head as parents and the exact reviewed tree. #475 remains first for the December 8 08:37:18 UTC cutoff, then #477 at 12:25:08 UTC. The readback `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/QUEUE-AND-BRAND-R103.json` binds the live refs to the queue pins. The original gate still needs its terminal receipt or the confirmed external Linux route.
 
 **Revision 102 additional stage 1 source results.** On restored head `bedbff6094e58853e1e6bfabb3627ee9b0717622` with Node 24.19.0, `make check-fonts`, `make check-scripts`, `make check-route-meta` and `make check-rls-coverage` each exited zero. The checks covered 13 font artifacts, 581 scripts with no orphans, 42 routes and 13 tables with no RLS violations. The checkout was clean before and after. Evidence `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/pr475-enguk-author/PR475-R102-STATIC.json` (SHA-256 `223d59990618169cb7742149276f1604c9aeb796ae4dbfd7feda51a3c7d8e330`) indexes all four command logs. These are four constituent source targets. The full author verdict still requires the terminal receipt from the original job or an authorized Linux run.
 
