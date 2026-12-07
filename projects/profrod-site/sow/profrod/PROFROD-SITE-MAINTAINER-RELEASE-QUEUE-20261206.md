@@ -1,16 +1,16 @@
 ---
 sow: profrod-site-maintainer
-rev: 13
+rev: 14
 created: "2026-12-06"
-updated: "2026-12-06"
-supersedes: b8cafbbd5c7aa79fb6ebe0bf083512577aa8f5f1:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+updated: "2026-12-07"
+supersedes: 7d0ea261a73964011c11106dfdd1a0b873c6b2b2:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: b8cafbbd5c7aa79fb6ebe0bf083512577aa8f5f1
+last_head_sow_repo: 7d0ea261a73964011c11106dfdd1a0b873c6b2b2
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-producer-qualification
@@ -29,6 +29,10 @@ ledger:
     state: HELD
     commit: rodriveracom/profrod-site@94f0e56b51d9fb0bc91e306d884dbbf9dadc0b39
     check: Local README-only patch passed git diff --check. Fourteen imported blobs match the archived site source. The pinned validator passed 31 lesson records and 15 claims.
+  - claim: brand-merger-enrollment
+    state: BLOCKED
+    commit: rodriveracom/profrod-brand@a82708f33f39dba36556b3a3eb4e97c9b5466687
+    check: Enrollment v5 reconstructs a candidate with the Brand prefix. The installed receiving observation still matches the prior baseline.
   - claim: brand-verify-committed-whitespace-follow-up
     state: PROGRESS
     commit: rodriveracom/profrod-brand@401115de5a1108f7e10e8dfd11c2a94f7e4bc4cb
@@ -41,7 +45,7 @@ ledger:
 
 # Prof Rod maintainer release queue
 
-Revision 13, December 6, 2026. This carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
+Revision 14, December 7, 2026. This carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
 
 ## First open item — CDF flashcard download, PR 473
 
@@ -130,7 +134,11 @@ PR 473 remains first in the producer queue. While its admission requires the ope
 
 The local follow-up branch `profrod-site-maintainer/brand-verify-committed-whitespace-20261206` contains `401115de5a1108f7e10e8dfd11c2a94f7e4bc4cb` above the accepted head. Brand's `Makefile` now checks both the committed range from the candidate merge base and outstanding whitespace. Its `README.md` documents the local base selection and `VERIFY_BASE`. With a clean checkout containing a deliberately committed trailing-whitespace line, the old gate passed and the candidate gate failed at that line. The candidate also refused a dirty fixture and an invalid explicit base, then passed again on the clean follow-up. No source changes were made to the approved PR head.
 
-**Next action.** Check reviewed Merger enrollment, installed Council readback, and operator signature by December 7 at 04:00 UTC. Route the whitespace-gate change as a separate source review after PR 3 lands or its successor is decided.
+**December 7 checkpoint.** Brand PR 3 is open at the same approved head and base. [Org PR 2561](https://github.com/rodriveracom/org-zeroemployeeorg/pull/2561) is open at `94d1260719e5a962aa2ba7bc8013370dfad9b602`. The Merger maintainer's v5 reconstruction adds `rodriveracom/profrod-brand` with prefix `profrod-site-maintainer/` and retains the existing policy. The Linux ARM64 offline worker exited zero and the binding receipt records CX approval. The 22:37 UTC receiving observation still reports the installed Merger baseline and the prior installed Council hash. Council PR 114 merged, and the installed REL111 readback and operator signature are unverified.
+
+The raw records are under `/Volumes/ZeoWorkCS/zeo-evidence/zeomerger-maintainer/`. The v5 binding is `rel111-enrollment-binding-20261206.json` (SHA-256 `c2d88a92d5ca6c8182c298dba8c9bf400ba58f18ea2c4a924d8a75bd7d58fc2a`). The reconstructed options are recorded in `rel111-enrollment-candidate-reconstruction-20261206.json` (SHA-256 `60baead6cc9a0c4050aa9733f23a89aa8fe954b690d952feb665d9ce04ab2d9d`). The installed observation is `rel111-receiving-observation-20261206.json` (SHA-256 `d9f0489f4ecab7ce1f653d4e320f39a05151d8d501fea09a70feeaa82ddf7cb8`).
+
+**Next action.** Obtain the exact paired offline verdict, sealed REL111 and installed Council readback, and the Architect's authorization for the attended enrollment. Verify the installed Merger candidate digest and operator signature against the approved Brand head before the authorized merge. Route the whitespace-gate change as a separate source review after PR 3 lands or its successor is decided.
 
 ## Curriculum import and site pointer
 
@@ -144,7 +152,9 @@ The producer order is unchanged. I replayed the continuation onto the staged PR 
 
 The pinned toolchain and `npm run content:market` passed on the original collected source with zero findings. The replay passed `git diff --check` and the date and byte checks. Its receipt is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/daily-notes-replay-december-base-20261206/REPLAY-VERIFICATION.json`, SHA-256 `c92b37948e443bde305d1bb05ccebce65b1a7b0777bd39f990ee8024f60c4788`. The replay remains local pending the December stack. Refresh the branch on the accepted December base and run author qualification at the resulting exact head before routing a candidate.
 
-The editor's March 4 delivery `89b4571e-5d81-480b-8653-d09e6106821b` reports CX approval for `c84b3819` with CC still pending. Keep March 4 outside the local series until paired approval is recorded and the intervening dates are accounted for.
+The editor has now reported paired source approval for March 4 through 8. The five handoff manifests and the shared chain manifest passed checksum verification. The bundle at `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/notes-mar04-08-chain-20261206/mar04-08-rehashed-chain.bundle` advertises `9021d8453bd144617754d11fd4a8918f13913dbb`. February 28 through March 3 patch folders exist. Confirm their paired approvals and byte pins before extending the local continuation, then apply the March chain in date order. Full `make verify` remains outstanding.
+
+For the held DeepSeek Part 17 companion, I replied to the editor in `846828ab-bdc8-4ca6-876c-4b6d5fc5e64b` to add the supported top-level video ID and portrait aspect, keep `draft: true`, and retain the description with the poster asset for any image rendering. The contract receipt is `/Volumes/ZeoWorkCS/zeo-evidence/dt-hud-editor/receiving-20261206/native-output-claim/DECEMBER-COMPANION-DEPLOYED-CONTRACT.json`.
 
 ## December notes publication rehearsal, PR 475
 
@@ -159,7 +169,7 @@ The receipt is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr475-pu
 | Site PR 475 | Follow PR 473 in the staged ENG-UK queue. Recheck source pins before admission. The 48-hour point is December 8 at 08:37:18 UTC. |
 | Site PR 477 | Obtain Runtime confirmation against request `b0a06243-42fa-498c-a4d7-71790971ce03`. Keep behind 473 and 475. The 48-hour point is December 8 at 12:25:08 UTC. |
 | Curriculum and stale streams | The README pointer is committed locally. Ledger's import PR 206 still needs its accepted merge receipt before the site pointer PR opens. Review Ledger's stale-stream closeout when its PR arrives. |
-| Brand PR 3 | Recheck installed Merger enrollment and attended readback by December 7 at 04:00 UTC. |
+| Brand PR 3 | The December 7 checkpoint identified the v5 enrollment candidate. Verify the remaining review, installed readbacks, and operator signature before the attended merge. |
 | AdaBoost site PR 478 | Preserve the accepted preview while Studio clears the motion cut. The Studio target is December 13. Joint review precedes release. |
 | January–February notes | Preserve the verified local replay behind the December stack and requalify on the accepted base. |
 | Go-to-Rust port | The Architect has the request for an assigned repository and row in `a8334ec8-1af9-4493-9664-0e0b5f407a7f`. No row has been assigned in the records read. |
