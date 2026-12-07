@@ -1,16 +1,16 @@
 ---
 sow: profrod-site-maintainer
-rev: 131
+rev: 132
 created: "2026-12-06"
 updated: "2026-12-07"
-supersedes: 1941196dc7994c65b27921b177f72285b983e844:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 0f496e87553c9e12637fdff5947f4b91e9d57f6a:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: 1941196dc7994c65b27921b177f72285b983e844
+last_head_sow_repo: ec248919da5784626a2dad15c3145471640f4c34
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-own-gate
@@ -440,6 +440,16 @@ The editor sent paired source approvals for April 15 (missing completely at rand
 
 **Held-link batch 2.** Editor mail `589a8d4d-8276-4bdc-bbed-a81005982d23` reports 23 changed notes from March 10 through April 27. The verified before and after patch tables and `changed.txt` agree on 24 changed IDs. I matched all 62 checksums and all 58 stable patch IDs with the exact commit order through `af9cbae9d20c0e855ae8bb315570340e2f8702d1`, tree `355da0f2f8dbed888fc9f798a2b7a16fe2b82531`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH2-CUSTODY.json` (SHA-256 `00081294273c2247c08876c7624642c20bbb1e3905fe6b5c483e27c4dd48b29d`). Keep all 24 changed pins held for the paired delta and the rerun’s gate receipt. The editor’s full remap is under `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/held-links-batch2-20261207`.
 
+## Revision 132, npx follow-up prepared
+
+Prepared the `--no-install` follow-up to PR 480 as local commit `4872ce1d3dda4ef13533f70cdedc71bb17274294` (tree `2af8ce3d`, parent `11e342e4`), branch `profrod-site-maintainer/makefile-npx-no-install-20261207`, worktree `/Volumes/ZeoWorkCS/zeo/work/profrod-site-maintainer/npx-no-install`. It changes five `Makefile` lines (husky, astro, eslint, two prettier). Not pushed, no PR, no author gate yet.
+
+Under Node 24.19.0 and npm 11.17.0, `npx --no-install cowsay@1.6.0` was refused with exit 1 ("canceled due to missing packages"), and local eslint 9.39.5 and prettier 3.9.6 still resolved. `make -n` shows the flag on the lint, format-check and content-gen recipes. The flag stops installation; npm can still query the registry for a package that is missing locally.
+
+One probe, `husky --version`, was a mistake: husky 9 reads the argument as a hooks directory. It set `core.hooksPath` to `--version/_` in the standalone `zeo-root-adoption` clone. I restored `.husky/_` and removed the folder it created; the clone is clean at `11e342e4`.
+
+At 23:38 UTC the PR 479 job still had no exit, PR 475 had no comment, org-profrodai PR 206 was open, and the curriculum pointer `94f0e56b5` already sat on current site main. Its old worktree path under `/private/tmp` is gone; the branch holds the commit.
+
 ## Revision 131, verdict and gate status
 
 org-reviewer-cc asked CX for FINAL-CX at `bedbff60` and `209c14a8` (mail `8032e25b-04c7-49f4-9668-84267d658fa4`) and files FINAL-CC and ENDORSE once each exists. The PR 479 job had no exit at 23:10 UTC; it was submitted at 22:04 with a 480-minute lock wait, and a second collection is scheduled for about 00:11 UTC.
@@ -627,7 +637,7 @@ This is a migration plan. The source audit used the reviewed #473 Git objects an
 | Item | Next action |
 | --- | --- |
 | Product usability | Apply the new code and token handling rule to the next applicable UI or CLI PR. Read `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/PRODUCT-USABILITY-INTAKE.md` (SHA-256 `1ebcf1d765a6f148cd44aa2c797054ace19089a3d41f09021c4e262c8206065d`) for the copy controls, credential input, and L7 intake. |
-| ZEO_ROOT adoption | PR 480 passed author stages 0–6 and awaits paired review; land after PR 475 and PR 477. Then wire zeo-lint when installed and add `--no-install` to the Makefile npx calls. Coordinate installed path changes with the release and target owners. |
+| ZEO_ROOT adoption | PR 480 passed author stages 0–6 and awaits paired review; land after PR 475 and PR 477. Then rebase local commit `4872ce1d` (`--no-install` on the Makefile npx calls) on the new main, gate it and open its PR; wire zeo-lint when installed. Coordinate installed path changes with the release and target owners. |
 | Site PR 475 | Author stages 0–6 passed. CC holds its approval and files FINAL once CX's is beside it. Then recheck source pins and hand to the authorized merger. Release qualification (stages 7–10) is on reviewed main per AGENTS.md; the Architect confirmed it is not a merge precondition (mail `268b7033-86ae-4b4a-8de3-274c9081536c`). The 48-hour point is December 8 at 08:37:18 UTC. |
 | Site PR 477 | Author stages 0–6 passed. Same review path as PR 475; recheck the base if PR 475 merges first. The 48-hour point is December 8 at 12:25:08 UTC. |
 | Site PR 479 | Amended head `0b8822ea`: author gate queued on ENG-UK, paired review requested. |
