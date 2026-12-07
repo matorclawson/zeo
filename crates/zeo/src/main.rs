@@ -3,6 +3,7 @@ mod audit_mail;
 mod audit_scan;
 mod directories;
 mod host_init;
+mod service_users;
 
 use std::{env, ffi::OsString, io, path::Path, process::ExitCode};
 
@@ -21,19 +22,73 @@ fn audit_layout() -> io::Result<bool> {
 fn main() -> ExitCode {
     let args: Vec<_> = env::args_os().skip(1).collect();
     match args.as_slice() {
-        [host, init] if host == "host" && init == "init" => match host_init::init() {
-            Ok(root) => {
-                println!("Initialized host layout at {}", root.display());
-                ExitCode::SUCCESS
-            }
-            Err(error) => {
-                eprintln!("Host init failed: {error}");
-                ExitCode::from(2)
-            }
-        },
+        [host, init, options @ ..] if host == "host" && init == "init" => run_init(options),
         [host, audit, options @ ..] if host == "host" && audit == "audit" => run_audit(options),
         _ => usage(),
     }
+}
+
+fn run_init(options: &[OsString]) -> ExitCode {
+    let mut services = Vec::new();
+    let mut rest = options;
+    while let [flag, name, tail @ ..] = rest {
+        match (flag.to_str(), name.to_str()) {
+            (Some("--service-user"), Some(spec)) => {
+                let (account, folder) = spec.split_once('=').unwrap_or((spec, spec));
+                if !service_users::valid_name(account) || !service_users::valid_name(folder) {
+                    return usage();
+                }
+                services.push((account.to_owned(), folder.to_owned()));
+                rest = tail;
+            }
+            _ => return usage(),
+        }
+    }
+    if !rest.is_empty() {
+        return usage();
+    }
+    let root = match host_init::init() {
+        Ok(root) => root,
+        Err(error) => {
+            eprintln!("Host init failed: {error}");
+            return ExitCode::from(2);
+        }
+    };
+    println!("Initialized host layout at {}", root.display());
+    let unsafe_parents = match service_users::unsafe_ancestors(&root) {
+        Ok(found) => found,
+        Err(error) => {
+            eprintln!("Host init failed: checking the root's parents: {error}");
+            return ExitCode::from(2);
+        }
+    };
+    for (path, mode) in &unsafe_parents {
+        eprintln!(
+            "Warning: {} is writable by others (mode {mode:04o}); others can rename ZEO_ROOT. Operator: chmod go-w '{}'",
+            path.display(),
+            path.display()
+        );
+    }
+    if services.is_empty() {
+        return ExitCode::SUCCESS;
+    }
+    if !unsafe_parents.is_empty() {
+        eprintln!("Host init refused service users until every parent of ZEO_ROOT is protected.");
+        return ExitCode::from(2);
+    }
+    for (name, folder) in &services {
+        match service_users::grant(&root, name, folder) {
+            Ok(path) => println!(
+                "Granted {name} search on the root and its own folder {}",
+                path.display()
+            ),
+            Err(error) => {
+                eprintln!("Host init failed: service user {name}: {error}");
+                return ExitCode::from(2);
+            }
+        }
+    }
+    ExitCode::SUCCESS
 }
 
 fn run_audit(options: &[OsString]) -> ExitCode {
@@ -75,7 +130,7 @@ fn run_audit(options: &[OsString]) -> ExitCode {
 }
 
 fn usage() -> ExitCode {
-    eprintln!("usage: ZEO_ROOT=ABS_PATH zeo host init");
+    eprintln!("usage: ZEO_ROOT=ABS_PATH zeo host init [--service-user ACCOUNT[=FOLDER]]...");
     eprintln!("       zeo host audit [--cleanup-stale] [--mail ABS_OAI_CLIENT SEAT OWNER_MAP]");
     eprintln!("       zeo host audit --layout-only [--write-report]");
     ExitCode::from(2)
