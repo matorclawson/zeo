@@ -1,16 +1,16 @@
 ---
 sow: profrod-site-maintainer
-rev: 67
+rev: 68
 created: "2026-12-06"
 updated: "2026-12-07"
-supersedes: 519ea529dc099d1f23611c78e3d34eecf1647558:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 8b2ff9d21b59d7791a38b88adfbf385d7936e02c:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: 77d4e6826c1e978964eb7b2db3c0ccf64dbbef90
+last_head_sow_repo: 8b2ff9d21b59d7791a38b88adfbf385d7936e02c
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-producer-qualification
@@ -48,12 +48,12 @@ ledger:
   - claim: reviewed-daily-notes-continuation
     state: HELD
     commit: rodriveracom/profrod-site@7bf2c11ef00b080edc10dcb80b001b5af55d4b8e
-    check: The retained 62-note replay remains intact. The separate preview preserves exact hashes for 14 paired-approved notes through March 13. Isolated intake verified 52 consecutive paired-approved notes through April 20 and preserved all ten reviewed CDF download inputs under either patch order. April 28 through May 2 approvals are held separately while approvals for April 21 through 27 remain incomplete. The companion bundle supplies the prerequisite. The editor’s exact candidate and all 37 note hashes verified in an isolated bare repository.
+    check: The retained 62-note replay remains intact. The separate preview preserves exact hashes for 14 paired-approved notes through March 13. Isolated intake verified 53 consecutive paired-approved notes through April 21 and preserved all ten reviewed CDF download inputs under either patch order. April 28 through May 2 approvals are held separately while approvals for April 22 through 27 remain incomplete. The companion bundle supplies the prerequisite. The editor’s exact candidate and all 37 note hashes verified in an isolated bare repository.
 ---
 
 # Prof Rod maintainer release queue
 
-Revision 67, December 7, 2026. This incorporates the [13:33 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1333Z.md), the [10:12 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1012Z.md) and the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
+Revision 68, December 7, 2026. This incorporates the [13:33 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1333Z.md), the [10:12 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1012Z.md) and the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
 
 ## First open item — CDF flashcard download, PR 473
 
@@ -366,6 +366,8 @@ The editor sent paired source approvals for April 15 (missing completely at rand
 
 **Continuation through April 20.** The editor's paired verdict `30d440e2-f56d-4c45-8497-6df5de311195` pins `64a867da342c35bb91ad24dfd7c2a20812f8dbf5`. The handover binds the 52-note combined tree `80e62e07acd8d07295bdaa46df013b346a33f2bc` to `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/apr20-cdf-continuity-20261207.7QSiaxtq/CDF-APR20-CONTINUITY.json`. The newer editor remap in `546bdb1c-f942-43cf-bcc6-15779900bed6` is recorded in `APR28-MAY02-HEAD-REMAP.json` beside it. Keep the April 28–May 2 patches in separate custody until the missing April 21–27 approvals arrive.
 
+**Continuation through April 21.** The editor's paired approval `9cbc0b60-3bbf-4714-8d5f-2fd44c7b09d4` pins `7b9e6a5d7e0b573f4f2f365a46d2cae829b1f866`. Both patch orders yielded combined tree `6cce64b632eaf992870a30556a5049fc218ebcef`. I checked the new note bytes and ten CDF download blobs. The isolated tree diff adds only the April 21 note and its skill-map entry, carrying the prior 52 note hashes forward. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/apr21-cdf-continuity-20261207.zg08szyd/CDF-APR21-CONTINUITY.json`, SHA-256 `ee1cefff75e6cc79dfb46ea6985c212ca6dc9573d538ef7e0d305955764116a9`. April 22–27 paired approvals, acceptance of the December base, and full-site verification remain open.
+
 ## December notes publication rehearsal, PR 475
 
 PR 473 remains first in the producer queue. I rehearsed the next staged candidate in Vite SSR at head `bedbff6094e58853e1e6bfabb3627ee9b0717622`, tree `deba627fc169c76c1baa25fd629b2601972311b4`, with the actual note corpus. For each scheduled day from December 23 through 27, the published set excluded that day's note one second before London midnight and added exactly that day's note at midnight. Earlier notes remained visible. The Cloudflare cache header was `no-store` immediately before each boundary and returned to a 60-second lifetime with revalidation at midnight.
@@ -381,5 +383,5 @@ The receipt is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr475-pu
 | Curriculum and stale streams | The README pointer is committed locally. Ledger's import PR 206 still needs its accepted merge receipt before the site pointer PR opens. The corrected #211 has owner approval. Recheck the separate archived website baseline closeout when Ledger files it. |
 | Brand PR 3 | The December 7 checkpoint identified the v5 enrollment candidate. Verify the remaining review, installed readbacks, and operator signature before the attended merge. |
 | AdaBoost site PR 478 | Preserve the accepted preview while Studio clears the motion cut. The Studio target is December 13. Joint review precedes release. |
-| Daily-note continuation | Use the verified April 20 intake for the continuation and the imported April 5 editor tree for its existing gate. Route exact-tree verification after December base admission. Refresh the continuation on the accepted base and verify the CDF inputs before author qualification. |
+| Daily-note continuation | Use the verified April 21 intake for the continuation and the imported April 5 editor tree for its existing gate. Route exact-tree verification after December base admission. Refresh the continuation on the accepted base and verify the CDF inputs before author qualification. |
 | Go-to-Rust port | The Architect has the request for an assigned repository and row in `a8334ec8-1af9-4493-9664-0e0b5f407a7f`. No row has been assigned in the records read. |
