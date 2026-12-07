@@ -1,22 +1,22 @@
 ---
 sow: profrod-site-maintainer
-rev: 26
+rev: 27
 created: "2026-12-06"
 updated: "2026-12-07"
-supersedes: 1944cce00d912c699e19a3611b3bf6805262c062:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: fe24564269fde9584b52a9643ed923297eab78be:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: 1944cce00d912c699e19a3611b3bf6805262c062
+last_head_sow_repo: fe24564269fde9584b52a9643ed923297eab78be
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-producer-qualification
     state: BLOCKED
     commit: rodriveracom/profrod-site@15d12c45454fc7c1c3110e950ef424aa44876453
-    check: Source pins match. Vite SSR exercised the real route at the London publication boundary and verified the nine-card payload byte for byte. The candidate is preserved in a Git bundle that passed an isolated restore rehearsal and the current public note and download responses are captured. The public readback check is available as a pinned runner and passed its reviewed-deck and negative-case rehearsal. All card source pointers and exact numeric answers were checked. The source-only queue rehearsal preserved all 16 reviewed changed blobs. The December 7 cutoff checkpoint verified the GitHub and fork refs, all eight changed blobs, the handoff manifest, and the public baseline. The approval messages, all eight reviewed blobs and the GitHub prospective landing tree have one source binding. An independent patch recovery reproduced the exact reviewed and staged integration trees and restored both starting trees on reverse apply. The exact-head title check passed for 250 titles. Four more exact-head static targets passed for engine imports, fonts, route metadata, and RLS coverage. The exact-head content lint, skill map and publication-calendar targets passed. The stage coverage receipt identifies the remaining build and publication checks. Operator disposition and the producer receipt remain open.
+    check: Source pins match. Vite SSR exercised the real route at the London publication boundary and verified the nine-card payload byte for byte. The candidate is preserved in a Git bundle that passed an isolated restore rehearsal and the current public note and download responses are captured. The public readback check is available as a pinned runner and passed its reviewed-deck and negative-case rehearsal. All card source pointers and exact numeric answers were checked. The source-only queue rehearsal preserved all 16 reviewed changed blobs. The December 7 cutoff checkpoint verified the GitHub and fork refs, all eight changed blobs, the handoff manifest, and the public baseline. The approval messages, all eight reviewed blobs and the GitHub prospective landing tree have one source binding. An independent patch recovery reproduced the exact reviewed and staged integration trees and restored both starting trees on reverse apply. The exact-head title check passed for 250 titles. Four more exact-head static targets passed for engine imports, fonts, route metadata, and RLS coverage. The exact-head content lint, skill map and publication-calendar targets passed. The stage coverage receipt identifies the remaining build and publication checks. The Runtime evidence index verifies 12 artifacts at the pinned source and landing tree. Operator disposition and the producer receipt remain open.
   - claim: december-notes-producer-qualification
     state: HELD
     commit: rodriveracom/profrod-site@bedbff6094e58853e1e6bfabb3627ee9b0717622
@@ -48,12 +48,12 @@ ledger:
   - claim: reviewed-daily-notes-continuation
     state: HELD
     commit: rodriveracom/profrod-site@7bf2c11ef00b080edc10dcb80b001b5af55d4b8e
-    check: The retained 62-note replay remains intact. The separate preview preserves exact hashes for 14 paired-approved notes through March 13. Isolated intake verified 28 consecutive paired-approved patches through March 27.
+    check: The retained 62-note replay remains intact. The separate preview preserves exact hashes for 14 paired-approved notes through March 13. Isolated intake verified 29 consecutive paired-approved patches through March 28.
 ---
 
 # Prof Rod maintainer release queue
 
-Revision 26, December 7, 2026. This incorporates the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
+Revision 27, December 7, 2026. This incorporates the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
 
 ## First open item — CDF flashcard download, PR 473
 
@@ -92,6 +92,8 @@ Keep the patch and receipt alongside the fork branch and bundle if the draft rea
 **Exact-head static checks.** At `15d12c45454fc7c1c3110e950ef424aa44876453` on Node 24.19.0, `make check-boundary check-fonts check-route-meta check-rls-coverage` passed. The outputs show zero engine imports, 13 matching font artifacts across two manifests, 42 aligned static routes, and zero RLS violations across 11 migration files and 13 tables. The inputs were clean before and after. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr473-static-gates-20261207/STATIC-GATES.json`, SHA-256 `5bee2e1a82375ba94b9abf9471db19fc148c2b8cac6708bbf3d4b453137d8f09`. Carry it with the author coverage receipt for Runtime. The full static suite, production build, publication acceptance, and producer qualification still need their exact-source evidence.
 
 **Exact-head content checks.** The site targets `content-skills-check`, `thoughts-status`, and `lint-content` passed on PR 473's reviewed head with clean source inputs before and after. The skill map covered 283 pieces, the note calendar verified admitted coverage through December 19, and the content linter passed 680 files. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr473-content-gates-20261207/CONTENT-GATES.json`, SHA-256 `4205a0bb7f0efd6906c9d4fb6a2207d9ac19caced5357d8f912ded66269d7a79`. Carry it with the other exact-head source evidence. The signed producer output, complete build, and built publication acceptance remain separate release evidence.
+
+**Runtime evidence index.** I verified the SHA-256 of 12 custody, review, and source-check artifacts and reconciled their common head, all eight reviewed blobs, and the nine-card deck digest. GitHub still shows the draft and prospective merge on the pinned base and tree. The index is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr473-runtime-evidence-index-20261207/RUNTIME-EVIDENCE-INDEX.json`, SHA-256 `3c3843fa75b7ae48c938fcceaaa6b6842a801733501ace887a818e3da420b250`. Use it to verify the handoff when the operator approves the private route or to retain the evidence if the cutoff applies. Runtime producer qualification and typed FINAL remain open.
 
 ## Public readback after authorized activation
 
@@ -212,6 +214,8 @@ The editor paired-approved March 26 at `28b6c6062f3d09f78c0adb23bb12dda514a0863e
 
 The editor paired-approved March 27 v2 at `346092d747baee09532d1d144bd841796eae67b2` in `30a80d0f-8104-4501-8867-8a0e8100f695`. Both handoff checksums passed. Isolated intake verified 28 consecutive note hashes, tree `a70ed9091a008c94dff1eb7854bdfb941637d5d9`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/march-note-paired-intake-20261207/PAIRED-PATCH-INTAKE-MAR27.json`, SHA-256 `daca9a8cf5c43bc2a1eefcf7b38668e43e77b8fb9e219e480eca83b6259bf154`. Refresh on the accepted December base and qualify the resulting exact author head.
 
+The editor paired-approved March 28 v3 at `535dcae6444463f6746b58e6078d515a780da4c8` in `0762f8df-73a3-41ab-ab6b-c12118fd5ca3`. Both handoff checksums passed and isolated intake verified 29 consecutive note hashes, tree `9f9f7c0f5503639d1d0832de3da271766f25a7db`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/march-note-paired-intake-20261207/PAIRED-PATCH-INTAKE-MAR28.json`, SHA-256 `dd72c7481bb09be49fb3f323e48da897f07019e00d0745e2490fc9d18d16badb`. Refresh on the accepted December base and run author qualification at the exact resulting head.
+
 ## December notes publication rehearsal, PR 475
 
 PR 473 remains first in the producer queue. I rehearsed the next staged candidate in Vite SSR at head `bedbff6094e58853e1e6bfabb3627ee9b0717622`, tree `deba627fc169c76c1baa25fd629b2601972311b4`, with the actual note corpus. For each scheduled day from December 23 through 27, the published set excluded that day's note one second before London midnight and added exactly that day's note at midnight. Earlier notes remained visible. The Cloudflare cache header was `no-store` immediately before each boundary and returned to a 60-second lifetime with revalidation at midnight.
@@ -227,5 +231,5 @@ The receipt is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr475-pu
 | Curriculum and stale streams | The README pointer is committed locally. Ledger's import PR 206 still needs its accepted merge receipt before the site pointer PR opens. The corrected #211 has owner approval. Recheck the separate archived website baseline closeout when Ledger files it. |
 | Brand PR 3 | The December 7 checkpoint identified the v5 enrollment candidate. Verify the remaining review, installed readbacks, and operator signature before the attended merge. |
 | AdaBoost site PR 478 | Preserve the accepted preview while Studio clears the motion cut. The Studio target is December 13. Joint review precedes release. |
-| Daily-note continuation | Use the verified March 27 intake, preserve the March 13 preview, and requalify on the accepted December base. |
+| Daily-note continuation | Use the verified March 28 intake, preserve the March 13 preview, and requalify on the accepted December base. |
 | Go-to-Rust port | The Architect has the request for an assigned repository and row in `a8334ec8-1af9-4493-9664-0e0b5f407a7f`. No row has been assigned in the records read. |
