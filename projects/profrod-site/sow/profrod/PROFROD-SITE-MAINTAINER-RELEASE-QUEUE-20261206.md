@@ -1,16 +1,16 @@
 ---
 sow: profrod-site-maintainer
-rev: 80
+rev: 81
 created: "2026-12-06"
 updated: "2026-12-07"
-supersedes: ba915772e4222c1e9e4ad916e7830eac39ab248c:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 3b990138541e5cf5fdfd2f7b45522147deea510f:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: ba915772e4222c1e9e4ad916e7830eac39ab248c
+last_head_sow_repo: 3b990138541e5cf5fdfd2f7b45522147deea510f
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-own-gate
@@ -53,7 +53,7 @@ ledger:
 
 # Prof Rod maintainer release queue
 
-Revision 80, December 7, 2026. This incorporates the [14:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1431Z.md), the [13:33 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1333Z.md), the [10:12 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1012Z.md) and the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
+Revision 81, December 7, 2026. This incorporates the [14:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1431Z.md), the [13:33 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1333Z.md), the [10:12 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1012Z.md) and the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
 
 ## Own gate execution
 
@@ -220,6 +220,8 @@ The refreshed index is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/
 **Opportunity refresh.** The existing `npm run school:refresh` command exited zero on an external snapshot from reviewed head `15d12c45454fc7c1c3110e950ef424aa44876453` under Node 24.19.0. All 24 reviewed catalogue rows have an observation. Six matched the reviewed bytes, thirteen changed and five could not be retrieved. The eighteen affected rows retain their editorial review status. Together with the exact-head syntax and school tests already on file, every command in the stage 1 school opportunities target has passing execution evidence. Runtime still owns sealed acquisition. The receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr473-opportunity-refresh-20261207.iUZr4Fk1/OPPORTUNITY-REFRESH-VERIFICATION.json` has SHA-256 `9530ab38da9090e705c0e581cbccee91b2969039a01f657f069ca9df7a17c543`. In the same directory, use `AUTHOR-GATE-COVERAGE-INDEX-R70.json`, SHA-256 `776abdd0f0caf2b12d2e294a31434a40375312888561a76c093fa4e857f04b0e`, for Runtime. Use `SOURCE-OBSERVATIONS.json` to identify the records needing editorial review.
 
 **Opportunity editorial handoff.** A second exact-source run reproduced six matches, thirteen changed records and five retrieval failures. I retained and verified all nineteen available response bodies against the observation digests. Fourteen response digests repeated exactly across the two runs. Applying the existing refresh policy preserved the prior check date and review requirement for each of the eighteen affected rows. The record-level handoff is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr473-opportunity-editorial-handoff-20261207.UH85SqsL/OPPORTUNITY-EDITORIAL-HANDOFF.json`, SHA-256 `1516ebb80c389eda900ce7007c5b238489b3ab5655db800ae324f51ea520739e`. Use the captured bodies to review the thirteen changed pins and verify the publisher-controlled routes for the five unavailable records. Keep release authority and sealed producer acquisition with Runtime.
+
+**Opportunity publisher triage.** I checked the retained bodies for all thirteen changed rows at the reviewed #473 source. Ten have content for editorial comparison. The three Inria captures say the positions’ pages could not be found, which the publisher listings also showed on readback. I located publisher pages for all five prior retrieval failures on four URLs, with Edinburgh’s overseas-fee restriction and the TAUR listing’s actual application availability marked for review. The row-level record is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/PR473-OPPORTUNITY-PUBLISHER-TRIAGE.json` (SHA-256 `9bcb9dfe12beb9d669f4155ec4d37aad705e7c167cacc312e5729fc72bdbfeb2`). Use it to route the replacement or retirement decisions and source comparisons. Preserve the existing catalogue pins and dates until their review is complete. The own gate and cutoff remain on their separate evidence and schedule.
 
 **Full WebP sweep.** On reviewed head `15d12c45454fc7c1c3110e950ef424aa44876453`, `make check-webp` completed in 19.59 seconds using the existing offline Python environment. Public, Prof Rod, Mator and Quackster each reported zero missing or stale conversions. The tracked worktree was clean before and after. The receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr473-webp-check-20261207.TsKUKmFn/CHECK-WEBP-VERIFICATION.json` has SHA-256 `afcf5ffd145e7e7b6b5c3e8586382726109897995bcf04b94c3aaaf565e94d46`. Use `AUTHOR-GATE-COVERAGE-INDEX-R72.json` in that directory, SHA-256 `30f72ed66c70f015c2f1c103489bf32760feab2dca1ce88ceedd2c55867e40c8`, for the authorized Runtime handoff. The social-card author byte re-encode remains open before the aggregate image gate is complete.
 
