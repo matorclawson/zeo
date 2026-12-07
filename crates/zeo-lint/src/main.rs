@@ -1,3 +1,7 @@
+mod go_flags;
+mod rust_flags;
+mod sensitive_flags;
+
 use std::{
     env, fs, io,
     os::unix::ffi::OsStrExt,
@@ -46,7 +50,35 @@ fn compile_and_run(line: &str) -> Option<&'static str> {
     None
 }
 
-fn scan(repo: &Path) -> io::Result<usize> {
+#[derive(Clone, Copy)]
+enum Preview {
+    CompileAndRun,
+    CliFlags,
+}
+
+impl Preview {
+    fn label(self) -> &'static str {
+        match self {
+            Self::CompileAndRun => "L1 compile-and-run preview",
+            Self::CliFlags => "L7 CLI flag preview",
+        }
+    }
+
+    fn includes(self, path: &Path) -> bool {
+        match self {
+            Self::CompileAndRun => is_shell_surface(path),
+            Self::CliFlags => match path.extension().and_then(|extension| extension.to_str()) {
+                Some("go") => !path
+                    .file_name()
+                    .is_some_and(|name| name.as_encoded_bytes().ends_with(b"_test.go")),
+                Some("rs") => true,
+                _ => false,
+            },
+        }
+    }
+}
+
+fn scan(repo: &Path, preview: Preview) -> io::Result<usize> {
     let repo = fs::canonicalize(repo)?;
     let prefix = Command::new("git")
         .current_dir(&repo)
@@ -70,9 +102,13 @@ fn scan(repo: &Path) -> io::Result<usize> {
     }
 
     let mut findings = 0;
+    let mut cli_flags = match preview {
+        Preview::CompileAndRun => None,
+        Preview::CliFlags => Some(go_flags::GoFlags::new()?),
+    };
     for bytes in output.stdout.split(|byte| *byte == 0) {
         let path = Path::new(std::ffi::OsStr::from_bytes(bytes));
-        if !is_shell_surface(path) {
+        if !preview.includes(path) {
             continue;
         }
         let full_path = repo.join(path);
@@ -83,6 +119,24 @@ fn scan(repo: &Path) -> io::Result<usize> {
             )));
         }
         let source = fs::read_to_string(full_path)?;
+        if let Some(checker) = &mut cli_flags {
+            let findings_in_file = match path.extension().and_then(|extension| extension.to_str()) {
+                Some("go") => checker.check(&source),
+                _ => rust_flags::check(&source),
+            };
+            for finding in findings_in_file
+                .map_err(|error| io::Error::other(format!("{}: {error}", path.display())))?
+            {
+                eprintln!(
+                    "{}:{}: L7: read --{} from stdin, the clipboard, or a file",
+                    path.display(),
+                    finding.line,
+                    finding.name
+                );
+                findings += 1;
+            }
+            continue;
+        }
         for (index, line) in source.lines().enumerate() {
             if let Some(command) = compile_and_run(line) {
                 eprintln!("{}:{}: L1: {command}", path.display(), index + 1);
@@ -97,18 +151,25 @@ fn main() -> ExitCode {
     let mut args = env::args_os().skip(1);
     let mode = args.next();
     let repo = args.next().map(PathBuf::from);
-    if mode.as_deref() != Some("--compile-and-run-only".as_ref()) || args.next().is_some() {
-        eprintln!("usage: zeo-lint --compile-and-run-only [worktree-root]");
-        return ExitCode::from(2);
-    }
-    match scan(repo.as_deref().unwrap_or_else(|| Path::new("."))) {
+    let preview = match (
+        mode.and_then(|mode| mode.into_string().ok()).as_deref(),
+        args.next(),
+    ) {
+        (Some("--compile-and-run-only"), None) => Preview::CompileAndRun,
+        (Some("--cli-flags-only"), None) => Preview::CliFlags,
+        _ => {
+            eprintln!("usage: zeo-lint --compile-and-run-only|--cli-flags-only [worktree-root]");
+            return ExitCode::from(2);
+        }
+    };
+    match scan(repo.as_deref().unwrap_or_else(|| Path::new(".")), preview) {
         Ok(0) => {
-            println!("L1 compile-and-run preview passed");
+            println!("{} passed", preview.label());
             ExitCode::SUCCESS
         }
         Ok(_) => ExitCode::FAILURE,
         Err(error) => {
-            eprintln!("L1 preview failed: {error}");
+            eprintln!("{} failed: {error}", preview.label());
             ExitCode::from(2)
         }
     }
