@@ -4,6 +4,7 @@ mod audit_scan;
 mod directories;
 mod host_init;
 mod install;
+mod migrate;
 mod schedule;
 mod service_users;
 
@@ -26,6 +27,9 @@ fn main() -> ExitCode {
     match args.as_slice() {
         [host, init, options @ ..] if host == "host" && init == "init" => run_init(options),
         [host, audit, options @ ..] if host == "host" && audit == "audit" => run_audit(options),
+        [host, migrate, plan] if host == "host" && migrate == "migrate-plan" => {
+            run_migrate_plan(plan)
+        }
         [host, schedule, account, client, seat, owners]
             if host == "host" && schedule == "schedule" =>
         {
@@ -35,6 +39,32 @@ fn main() -> ExitCode {
             run_install(tool, version, release)
         }
         _ => usage(),
+    }
+}
+
+fn run_migrate_plan(plan: &OsString) -> ExitCode {
+    let result =
+        zeo_paths::configured_root().and_then(|root| migrate::plan_file(&root, Path::new(plan)));
+    match result {
+        Ok(planned) => {
+            match serde_json::to_string_pretty(&planned) {
+                Ok(json) => println!("{json}"),
+                Err(error) => {
+                    eprintln!("Migration plan failed: {error}");
+                    return ExitCode::from(2);
+                }
+            }
+            if planned.iter().all(|entry| entry.status == "ok") {
+                ExitCode::SUCCESS
+            } else {
+                eprintln!("Migration plan has entries that are not ok; nothing was changed");
+                ExitCode::FAILURE
+            }
+        }
+        Err(error) => {
+            eprintln!("Migration plan failed: {error}");
+            ExitCode::from(2)
+        }
     }
 }
 
@@ -196,6 +226,7 @@ fn usage() -> ExitCode {
     eprintln!("       zeo host audit [--cleanup-stale] [--mail ABS_OAI_CLIENT SEAT OWNER_MAP]");
     eprintln!("       zeo host audit --layout-only [--write-report]");
     eprintln!("       zeo host schedule ACCOUNT ABS_OAI_CLIENT SEAT OWNER_MAP");
+    eprintln!("       zeo host migrate-plan PLAN.json");
     eprintln!("       ZEO_ROOT=ABS_PATH zeo install TOOL VERSION RELEASE_DIR");
     ExitCode::from(2)
 }
