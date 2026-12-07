@@ -1,5 +1,6 @@
 mod build_hygiene;
 mod go_flags;
+mod release_profile;
 mod rust_flags;
 mod sensitive_flags;
 mod stray_paths;
@@ -78,6 +79,7 @@ enum Preview {
     WebValues,
     StrayPaths,
     BuildHygiene,
+    ReleaseProfile,
 }
 
 impl Preview {
@@ -88,6 +90,7 @@ impl Preview {
             Self::WebValues => "L7 web value preview",
             Self::StrayPaths => "L2 stray path preview",
             Self::BuildHygiene => "L5 build hygiene preview",
+            Self::ReleaseProfile => "L6 release profile preview",
         }
     }
 
@@ -103,6 +106,7 @@ impl Preview {
             },
             Self::WebValues => web_values::is_web_surface(path),
             Self::BuildHygiene => build_hygiene::is_build_script(path),
+            Self::ReleaseProfile => false,
             Self::StrayPaths => {
                 is_shell_surface(path) || is_code_surface(path) || path.extension().is_none()
             }
@@ -138,11 +142,12 @@ fn scan(repo: &Path, preview: Preview) -> io::Result<usize> {
         Preview::CompileAndRun
         | Preview::WebValues
         | Preview::StrayPaths
-        | Preview::BuildHygiene => None,
+        | Preview::BuildHygiene
+        | Preview::ReleaseProfile => None,
         Preview::CliFlags => Some(go_flags::GoFlags::new()?),
     };
     let mut web = WebState::default();
-    if let Preview::BuildHygiene = preview {
+    if let Preview::BuildHygiene | Preview::ReleaseProfile = preview {
         let tracked: std::collections::BTreeSet<String> = output
             .stdout
             .split(|byte| *byte == 0)
@@ -154,9 +159,24 @@ fn scan(repo: &Path, preview: Preview) -> io::Result<usize> {
         } else {
             None
         };
-        for finding in build_hygiene::repository_findings(&tracked, makefile.as_deref()) {
+        let repository = if let Preview::ReleaseProfile = preview {
+            let cargo_toml = if tracked.contains("Cargo.toml") {
+                Some(fs::read_to_string(repo.join("Cargo.toml"))?)
+            } else {
+                None
+            };
+            release_profile::findings(cargo_toml.as_deref(), makefile.as_deref())
+        } else {
+            build_hygiene::repository_findings(&tracked, makefile.as_deref())
+        };
+        let rule = if let Preview::ReleaseProfile = preview {
+            "L6"
+        } else {
+            "L5"
+        };
+        for finding in repository {
             let (subject, message) = finding.split_once(": ").unwrap_or(("repository", &finding));
-            eprintln!("{subject}: L5: {message}");
+            eprintln!("{subject}: {rule}: {message}");
             findings += 1;
         }
     }
@@ -336,8 +356,9 @@ fn main() -> ExitCode {
         (Some("--web-values-only"), None) => Preview::WebValues,
         (Some("--stray-paths-only"), None) => Preview::StrayPaths,
         (Some("--build-hygiene-only"), None) => Preview::BuildHygiene,
+        (Some("--release-profile-only"), None) => Preview::ReleaseProfile,
         _ => {
-            eprintln!("usage: zeo-lint --compile-and-run-only|--cli-flags-only|--web-values-only|--stray-paths-only|--build-hygiene-only [worktree-root]");
+            eprintln!("usage: zeo-lint --compile-and-run-only|--cli-flags-only|--web-values-only|--stray-paths-only|--build-hygiene-only|--release-profile-only [worktree-root]");
             return ExitCode::from(2);
         }
     };
