@@ -8,13 +8,18 @@ CARGO_HOME ?= $(HOME)/.cargo
 RELEASE_RUSTFLAGS := --remap-path-prefix=$(CURDIR)=/zeo --remap-path-prefix=$(CARGO_HOME)=/cargo
 
 # L5: every repository offers make build, make verify and make clean.
-.PHONY: build clean release verify format-check vet test test-bootstrap rust-verify rust-format-check rust-clippy rust-test zeo-lint
+.PHONY: build clean release release-candidate verify format-check vet test test-bootstrap rust-verify rust-format-check rust-clippy rust-test zeo-lint
 build:
 	$(GO) build ./...
 	$(CARGO) build --locked --workspace
 
 release:
 	SOURCE_DATE_EPOCH=$(SOURCE_DATE_EPOCH) RUSTFLAGS="$(RELEASE_RUSTFLAGS)" $(CARGO) build --release --locked --workspace
+
+# Unsigned half of a release: two clean builds of COMMIT must match before signing (needs ZEO_ROOT).
+COMMIT ?= HEAD
+release-candidate:
+	scripts/release-candidate.sh $(COMMIT)
 
 verify: format-check vet test rust-verify zeo-lint
 
