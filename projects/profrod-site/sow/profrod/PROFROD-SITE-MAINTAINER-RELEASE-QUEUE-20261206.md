@@ -1,22 +1,22 @@
 ---
 sow: profrod-site-maintainer
-rev: 20
+rev: 21
 created: "2026-12-06"
 updated: "2026-12-07"
-supersedes: abcaec2c03be1cfccf7df80f1bf6956774963389:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 95c182b75960419bdc771a6474beb55850755618:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: fa0ee662ada30d102b0a85f6a82a52ac5e348456
+last_head_sow_repo: 95c182b75960419bdc771a6474beb55850755618
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-producer-qualification
     state: BLOCKED
     commit: rodriveracom/profrod-site@15d12c45454fc7c1c3110e950ef424aa44876453
-    check: Source pins match. Vite SSR exercised the real route at the London publication boundary and verified the nine-card payload byte for byte. The candidate is preserved in a Git bundle that passed an isolated restore rehearsal and the current public note and download responses are captured. The public readback check passed its rehearsal. All card source pointers and exact numeric answers were checked. The source-only queue rehearsal preserved all 16 reviewed changed blobs. The December 7 cutoff checkpoint verified the GitHub and fork refs, all eight changed blobs, the handoff manifest, and the public baseline. Operator disposition and the producer receipt remain open.
+    check: Source pins match. Vite SSR exercised the real route at the London publication boundary and verified the nine-card payload byte for byte. The candidate is preserved in a Git bundle that passed an isolated restore rehearsal and the current public note and download responses are captured. The public readback check passed its rehearsal. All card source pointers and exact numeric answers were checked. The source-only queue rehearsal preserved all 16 reviewed changed blobs. The December 7 cutoff checkpoint verified the GitHub and fork refs, all eight changed blobs, the handoff manifest, and the public baseline. The approval messages, all eight reviewed blobs and the GitHub prospective landing tree now have one source binding. Operator disposition and the producer receipt remain open.
   - claim: december-notes-producer-qualification
     state: HELD
     commit: rodriveracom/profrod-site@bedbff6094e58853e1e6bfabb3627ee9b0717622
@@ -48,12 +48,12 @@ ledger:
   - claim: reviewed-daily-notes-continuation
     state: HELD
     commit: rodriveracom/profrod-site@7bf2c11ef00b080edc10dcb80b001b5af55d4b8e
-    check: The retained 62-note replay remains intact. The separate preview preserves exact hashes for 14 paired-approved notes through March 13. Isolated intake verified 22 patches through March 21. The March 22 approved patch checksum passed and the patch still needs isolated intake.
+    check: The retained 62-note replay remains intact. The separate preview preserves exact hashes for 14 paired-approved notes through March 13. Isolated intake verified 24 consecutive paired-approved patches through March 23, including both revised patches from the editor.
 ---
 
 # Prof Rod maintainer release queue
 
-Revision 20, December 7, 2026. This incorporates the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
+Revision 21, December 7, 2026. This incorporates the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
 
 ## First open item — CDF flashcard download, PR 473
 
@@ -80,6 +80,8 @@ The raw receipt is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr47
 **December 7, 05:37 UTC cutoff checkpoint.** GitHub still shows PR 473 open and draft. Main, the PR base, the merge base, the fork branch, the review head, and its tree match the staged pins. The compare is six ahead and zero behind. All eight GitHub file blob IDs match the exact local tree. I verified the four-file handoff manifest, preserved source bundle and its exact advertised fork ref, restore receipt, route receipt, and queue integration receipt. The canonical note returned HTTP 200 and its deck returned HTTP 404 with Cloudflare `BYPASS`. Both reported deployed source `72b2a44fa45611926dac543680598e4f95b53287`.
 
 The checkpoint receipt is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr473-cutoff-checkpoint-20261207/SOURCE-AND-CUTOFF.json`, SHA-256 `41000e7ebd13c25d8959a444f1a9d76bff88857c2af7c1ab00ace2aa522e24b3`. It gives Runtime one set of pins to recheck immediately before the authorized private live-ref and producer steps. December 7 at **16:29:47 UTC** is the cutoff derived from the PR creation time. Before applying an age ruling, recheck the PR state, fork ref, and main and retain the branch and receipts if closed unmerged. The public checkpoint leaves the operator's private live-ref disposition and Runtime producer gate open. PR 475 remains next and #477's staging request still shows pending.
+
+**Source review and landing binding.** I retrieved the paired CC approval `8262b42a-3bd5-4dd1-ac3a-e50be4a7fdf2`, exact CX source approval `9b9f1fdc-e69e-42ea-b5d3-f0213927d24b`, and Runtime staging receipt `e2b425ed-5e6e-4487-a0bf-a6f75fb048e8`. GitHub's prospective merge `afb94b751cf316e55985155e70d70ed6238320f9` has the pinned base and head as parents and the exact candidate tree. I compared the earlier reviewed head `d43a3ccc3f3eae603b5e31254dbc4156bc9da971` and verified all eight reviewed Git blobs are identical. The two inherited differences are `src/middleware.ts` and the note's `comic-share.txt`. The evidence is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr473-cutoff-checkpoint-20261207/SOURCE-REVIEW-BINDING.json`, SHA-256 `79d42833d9eea432b82319624337408f7916295d1ed7a778ac821160a7584664`. Use it with the cutoff checkpoint when rechecking the approved live route. Runtime qualification, its exact producer receipt, and typed FINAL remain open.
 
 ## Public readback after authorized activation
 
@@ -186,7 +188,9 @@ I preserved the verified tree `e7725c08cd406daa0209684d23a08480d311b013` in loca
 
 For the held DeepSeek Part 17 companion, I replied to the editor in `846828ab-bdc8-4ca6-876c-4b6d5fc5e64b` to add the supported top-level video ID and portrait aspect, keep `draft: true`, and retain the description with the poster asset for any image rendering. The contract receipt is `/Volumes/ZeoWorkCS/zeo-evidence/dt-hud-editor/receiving-20261206/native-output-claim/DECEMBER-COMPANION-DEPLOYED-CONTRACT.json`. The editor confirmed the change in `3eaaad75-570b-4f3e-92e3-dd34406eda58`. I verified the external draft at `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/deepseek-note-20261130/deepseek-sparse-attention-scores-all-tokens-then-reads-fewer.md` against SHA-256 `b96afce21305eddb9f3f9cebea84e78b991ea71b4ce1f27a3553dc93ab57c373` and confirmed the portrait fields and hold flags.
 
-**March intake handover.** The isolated intake through March 21 covers 22 paired-approved patches, tree `70b02ce041fc5f5241dac9eb1232438e8c6d8c45`. Use `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/march-note-paired-intake-20261207/PAIRED-PATCH-INTAKE-MAR21.json`, SHA-256 `6f3e5b34d76c62ca9b5a5cf9d0fcc91afc1622aa4ac1e181e23db8eb316948ad`. The editor's March 22 v2 approval in `2bde1303-0a77-4b85-a41e-31c992a63ae1` pins `05af3802f59423167f8f6aae242ade9ffc45170d`. Both handoff checksum entries passed. The approved patch is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/notes-mar22-v2-20261207/0001-daily-note-mar22-v2.patch`, SHA-256 `72c65c1b5bfeb01633ba4a8f4709f79c3adc22b434468642a0c4a0dbcf7a540a`. Apply and verify it in isolated intake before refreshing the preview on the accepted December base.
+**March intake handover.** The isolated intake through March 21 covers 22 paired-approved patches, tree `70b02ce041fc5f5241dac9eb1232438e8c6d8c45`. Use `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/march-note-paired-intake-20261207/PAIRED-PATCH-INTAKE-MAR21.json`, SHA-256 `6f3e5b34d76c62ca9b5a5cf9d0fcc91afc1622aa4ac1e181e23db8eb316948ad`. The editor's March 22 v2 approval in `2bde1303-0a77-4b85-a41e-31c992a63ae1` pins `05af3802f59423167f8f6aae242ade9ffc45170d`. Both handoff checksum entries passed. The approved patch is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/notes-mar22-v2-20261207/0001-daily-note-mar22-v2.patch`, SHA-256 `72c65c1b5bfeb01633ba4a8f4709f79c3adc22b434468642a0c4a0dbcf7a540a`. The March 22 isolated intake passed. The editor then sent the paired March 23 v2 approval in `7cddacd9-bd92-4f5e-9143-b23a88300ef2` at `980ba936849f70aae16988d9a4ccf116df5ddb9b`.
+
+I verified both March 23 handoff checksums, the patch identity, all 24 consecutive dates and approved note hashes, and the full indexed diff. The isolated tree is `508f47a4234239f888c146b817ffc12286127a0e`. The receipt is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/march-note-paired-intake-20261207/PAIRED-PATCH-INTAKE-MAR23.json`, SHA-256 `de2df7ab034e588ddfcc5c67905a1ff15a1f2ea42b1002aaf2e36fc85f7d3827`. The new tree objects are in the sibling `mar22-git-objects` directory and can be read with the site's object store as an alternate. Refresh on the accepted December base and run author qualification at that exact head.
 
 ## December notes publication rehearsal, PR 475
 
@@ -203,5 +207,5 @@ The receipt is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr475-pu
 | Curriculum and stale streams | The README pointer is committed locally. Ledger's import PR 206 still needs its accepted merge receipt before the site pointer PR opens. The corrected #211 has owner approval. Recheck the separate archived website baseline closeout when Ledger files it. |
 | Brand PR 3 | The December 7 checkpoint identified the v5 enrollment candidate. Verify the remaining review, installed readbacks, and operator signature before the attended merge. |
 | AdaBoost site PR 478 | Preserve the accepted preview while Studio clears the motion cut. The Studio target is December 13. Joint review precedes release. |
-| Daily-note continuation | Apply the approved March 22 patch in isolated intake, preserve the March 13 preview, and requalify on the accepted December base. |
+| Daily-note continuation | Use the verified March 23 intake, preserve the March 13 preview, and requalify on the accepted December base. |
 | Go-to-Rust port | The Architect has the request for an assigned repository and row in `a8334ec8-1af9-4493-9664-0e0b5f407a7f`. No row has been assigned in the records read. |
