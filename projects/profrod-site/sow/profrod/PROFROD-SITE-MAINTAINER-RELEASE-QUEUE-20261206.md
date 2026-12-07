@@ -1,16 +1,16 @@
 ---
 sow: profrod-site-maintainer
-rev: 104
+rev: 105
 created: "2026-12-06"
 updated: "2026-12-07"
-supersedes: 16b5bfd789fa2811d4d6ee32bf6b8e93c587f87e:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 8fa2ec918812d64b2956dcd2776e4372f8350c8a:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: 16b5bfd789fa2811d4d6ee32bf6b8e93c587f87e
+last_head_sow_repo: 8fa2ec918812d64b2956dcd2776e4372f8350c8a
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-own-gate
@@ -20,11 +20,11 @@ ledger:
   - claim: december-notes-own-gate
     state: PROGRESS
     commit: rodriveracom/profrod-site@bedbff6094e58853e1e6bfabb3627ee9b0717622
-    check: Run own exact-head gate under dt host-lock. All five publication boundaries and their cache headers passed a source-level rehearsal. The ENG-UK job was submitted at 16:36:37 UTC and confirmed queued on the shared lock at 16:38:40 UTC. All three local stage 0 commands at the reviewed head passed. All ten exact-head source audit runs around the December 23–27 publication boundaries passed. The 16:59:19 UTC readback confirmed that the existing ENG-UK job was still queued. Revision 95 verified the live open draft, reviewed tree, identical prospective merge tree, cutoff, and all three local stage 0 log hashes. Revision 96 verified the terminal receipt checker against 11 synthetic cases. Revision 97 reproduced the submitted plan from the exact Git source and rehearsed the one-connection evidence capture on three offline cases. Revision 98 authenticated to both designated Linux workers and verified that their advertised staging paths are absent or root-backed. Migration needs an owner-confirmed external stage. Revision 99 verified that an exact Git source archive restores without GitHub credentials and reproduces the author plan. Revision 100 verified the vendor target on the restored exact head with all upstream comparisons enabled and retained the offline vendor input. Revision 101 verified the Linux job wrapper's offline input restore and plan validation. Revision 102 passed four more stage 1 source targets on the clean restored checkout. Revision 103 reverified the open draft, exact prospective merge tree, and cutoff against live GitHub state. Revision 104 passed the exact-source content skills, note cadence, engine boundary and performance instrument syntax checks. Preserve the original job and its evidence pending a safe transfer.
+    check: Run own exact-head gate under dt host-lock. All five publication boundaries and their cache headers passed a source-level rehearsal. The ENG-UK job was submitted at 16:36:37 UTC and confirmed queued on the shared lock at 16:38:40 UTC. All three local stage 0 commands at the reviewed head passed. All ten exact-head source audit runs around the December 23–27 publication boundaries passed. The 16:59:19 UTC readback confirmed that the existing ENG-UK job was still queued. Revision 95 verified the live open draft, reviewed tree, identical prospective merge tree, cutoff, and all three local stage 0 log hashes. Revision 96 verified the terminal receipt checker against 11 synthetic cases. Revision 97 reproduced the submitted plan from the exact Git source and rehearsed the one-connection evidence capture on three offline cases. Revision 98 authenticated to both designated Linux workers and verified that their advertised staging paths are absent or root-backed. Migration needs an owner-confirmed external stage. Revision 99 verified that an exact Git source archive restores without GitHub credentials and reproduces the author plan. Revision 100 verified the vendor target on the restored exact head with all upstream comparisons enabled and retained the offline vendor input. Revision 101 verified the Linux job wrapper's offline input restore and plan validation. Revision 102 passed four more stage 1 source targets on the clean restored checkout. Revision 103 reverified the open draft, exact prospective merge tree, and cutoff against live GitHub state. Revision 104 passed the exact-source content skills, note cadence, engine boundary and performance instrument syntax checks. Revision 105 applied the new ZEO_ROOT rule and confirmed the exact full gate requires the ENG-UK browser lane. The Linux stages 2–4 are supplemental. Preserve the original ENG-UK job.
   - claim: installer-own-gate
     state: HELD
     commit: rodriveracom/profrod-site@209c14a84903423569cf1bd8f8c956be81510be6
-    check: Run own exact-head gate under the designated Linux worker's flock after external staging is confirmed. Paired source approval rebound.
+    check: Run the unchanged exact-head gate on the approved browser-capable ENG-UK worker, with nonbrowser checks eligible for the Linux route under the shared flock. Paired source approval rebound.
   - claim: curriculum-pointer
     state: HELD
     commit: rodriveracom/profrod-site@94f0e56b51d9fb0bc91e306d884dbbf9dadc0b39
@@ -57,7 +57,7 @@ ledger:
 
 # Prof Rod maintainer release queue
 
-Revision 104, December 7, 2026. This incorporates the [16:52 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1652Z.md), the [15:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1531Z.md), the [14:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1431Z.md), the [13:33 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1333Z.md), the [10:12 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1012Z.md) and the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
+Revision 105, December 7, 2026. This incorporates the [16:52 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1652Z.md), the [15:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1531Z.md), the [14:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1431Z.md), the [13:33 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1333Z.md), the [10:12 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1012Z.md) and the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
 
 ## Own gate execution
 
@@ -442,6 +442,10 @@ The editor sent paired source approvals for April 15 (missing completely at rand
 
 ## December notes publication rehearsal, PR 475
 
+**Revision 105 host routing and Linux supplemental submission.** The host-layout SOW 03 instruction replaces the earlier owner-confirmed external-stage requirement. The interim Linux job root is `/srv/zeo-gates/jobs` until `/srv/zeo` exists. The current Architect toolchain record confirms `uv 0.12.2` in `/srv/zeo-gates/bin`, which needs to be added to the job PATH. The editor's earlier missing-uv receipt is indexed in `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/EDITOR-LINUX-UV-1822Z.md`; its editorial claim remains held for the editor's exact-head rerun and paired scope.
+
+The exact Makefile's stage 1 invokes `check-figure-brand`, and the source requires live Chromium lettering/layout. The Linux toolchain record keeps browser gates on ENG-UK because the production workers failed the sandboxed Chromium smoke test. Keep the original stages 0–6 job under the installed ENG-UK dt lock and obtain its terminal exit and receipt. The Linux submission is limited to lint, typecheck and tests after an immutable install. Production-04 acknowledged the detached Linux stages 2–4 job `/srv/zeo-gates/jobs/profrod-site-maintainer-pr475-bedbff60-linux-stages2to4`, PID 236273, at 2026-12-07T18:30:39Z. Submission log `/Volumes/ZeoWorkCS/zeo/jobs/profrod-site-maintainer-pr475-r105/LINUX04-R105-SUBMISSION.log` (SHA-256 `52539b3d0695f532d201eb42da29d3c34f50d5be434e1a54bfad67bb736043bc`). Collect the Linux subset receipt after completion, and separately collect the full ENG-UK terminal receipt. The December 8 cutoff is 08:37:18 UTC.
+
 **Revision 104 content and source targets.** On reviewed head `bedbff6094e58853e1e6bfabb3627ee9b0717622`, `make content-skills-check` verified 288 mapped pieces. `make thoughts-status` verified the cadence of 172 nondraft notes. `make check-boundary` and `make check-perf-instrument-replay` also passed. The first calendar invocation stopped before reading content because the archive checkout lacked `gray-matter`. The rerun used existing dependencies from the external site worktree after byte-comparing its package manifest and lockfile and matching the installed `gray-matter` version. I removed the temporary dependency link and verified the clean checkout. Evidence `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/pr475-enguk-author/PR475-R104-SOURCE-VERIFIED.json` (SHA-256 `e8e1eef2d171eacec397bf7bb92a25ee42064cc23539dba44871c17bd09a5930`) retains the first result and the rerun. The complete stages 0–6 verdict remains open.
 
 **Revision 103 queue checkpoint.** At 18:02:29 UTC both site drafts remained open at the reviewed heads and current main `2808144608533805b01538ee31e22fcc78610257`. Each GitHub prospective merge had the reviewed base and head as parents and the exact reviewed tree. #475 remains first for the December 8 08:37:18 UTC cutoff, then #477 at 12:25:08 UTC. The readback `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/QUEUE-AND-BRAND-R103.json` binds the live refs to the queue pins. The original gate still needs its terminal receipt or the confirmed external Linux route.
@@ -488,8 +492,8 @@ This is a migration plan. The source audit used the reviewed #473 Git objects an
 | --- | --- |
 | Product usability | Apply the new code and token handling rule to the next applicable UI or CLI PR. Read `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/PRODUCT-USABILITY-INTAKE.md` (SHA-256 `1ebcf1d765a6f148cd44aa2c797054ace19089a3d41f09021c4e262c8206065d`) for the copy controls, credential input, and L7 intake. |
 | ZEO_ROOT adoption | Prepare the separate source and hook adoption PR using the plan above. Coordinate fixed-verb and installed path changes with the producer and target owners. |
-| Site PR 475 | Get an owner-confirmed external staging path on an authorized Linux worker and move the exact-head gate under the shared flock. Preserve the original ENG-UK job and collect its terminal files if available through the authorized connection. Send CC and CX the exact-head result, then recheck source pins before producer qualification. The cutoff is December 8 at 08:37:18 UTC. |
-| Site PR 477 | Run own exact-head gate under the Linux shared flock on confirmed external staging and recheck source pins before release. The 48-hour point is December 8 at 12:25:08 UTC. |
+| Site PR 475 | Preserve the original full ENG-UK gate and collect its terminal files. The Linux supplemental checks use host ZEO_ROOT and the shared flock. Send CC and CX the exact-head result, then recheck source pins before producer qualification. The cutoff is December 8 at 08:37:18 UTC. |
+| Site PR 477 | Use the approved browser-capable ENG-UK route for the unchanged full gate and recheck source pins before release. The 48-hour point is December 8 at 12:25:08 UTC. |
 | Curriculum and stale streams | The README pointer is committed locally. Ledger's import PR 206 still needs its accepted merge receipt before the site pointer PR opens. The corrected #211 has owner approval. Recheck the separate archived website baseline closeout when Ledger files it. |
 | Brand PR 3 | The December 7 checkpoint identified the v5 enrollment candidate. Verify the remaining review, installed readbacks, and operator signature before the attended merge. |
 | AdaBoost site PR 478 | Preserve the accepted preview while Studio clears the motion cut. The Studio target is December 13. Joint review precedes release. |
