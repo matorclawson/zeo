@@ -1,22 +1,22 @@
 ---
 sow: profrod-site-maintainer
-rev: 28
+rev: 29
 created: "2026-12-06"
 updated: "2026-12-07"
-supersedes: 2b80cac7a74cedb752bae3530d1ea144a91b6237:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: a680856487e01381e62d93c7501eda88ba87a8fd:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: 2b80cac7a74cedb752bae3530d1ea144a91b6237
+last_head_sow_repo: a680856487e01381e62d93c7501eda88ba87a8fd
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-producer-qualification
     state: BLOCKED
     commit: rodriveracom/profrod-site@15d12c45454fc7c1c3110e950ef424aa44876453
-    check: Source pins match. Vite SSR exercised the real route at the London publication boundary and verified the nine-card payload byte for byte. The candidate is preserved in a Git bundle that passed an isolated restore rehearsal and the current public note and download responses are captured. The public readback check is available as a pinned runner and passed its reviewed-deck and negative-case rehearsal. All card source pointers and exact numeric answers were checked. The source-only queue rehearsal preserved all 16 reviewed changed blobs. The December 7 cutoff checkpoint verified the GitHub and fork refs, all eight changed blobs, the handoff manifest, and the public baseline. The approval messages, all eight reviewed blobs and the GitHub prospective landing tree have one source binding. An independent patch recovery reproduced the exact reviewed and staged integration trees and restored both starting trees on reverse apply. The exact-head title check passed for 250 titles. Four more exact-head static targets passed for engine imports, fonts, route metadata, and RLS coverage. The exact-head content lint, skill map and publication-calendar targets passed. The stage coverage receipt identifies the remaining build and publication checks. The Runtime evidence index verifies 12 artifacts at the pinned source and landing tree. Three further exact-head image checks passed. Operator disposition and the producer receipt remain open.
+    check: Source pins match. Vite SSR exercised the real route at the London publication boundary and verified the nine-card payload byte for byte. The candidate is preserved in a Git bundle that passed an isolated restore rehearsal and the current public note and download responses are captured. The public readback check is available as a pinned runner and passed its reviewed-deck and negative-case rehearsal. All card source pointers and exact numeric answers were checked. The source-only queue rehearsal preserved all 16 reviewed changed blobs. The December 7 cutoff checkpoint verified the GitHub and fork refs, all eight changed blobs, the handoff manifest, and the public baseline. The approval messages, all eight reviewed blobs and the GitHub prospective landing tree have one source binding. An independent patch recovery reproduced the exact reviewed and staged integration trees and restored both starting trees on reverse apply. The exact-head title check passed for 250 titles. Four more exact-head static targets passed for engine imports, fonts, route metadata, and RLS coverage. The exact-head content lint, skill map and publication-calendar targets passed. The stage coverage receipt identifies the remaining build and publication checks. The Runtime evidence index verifies 12 artifacts at the pinned source and landing tree. Three further exact-head image checks passed. Editorial registry coverage and the exact note-to-deck source binding passed. Operator disposition and the producer receipt remain open.
   - claim: december-notes-producer-qualification
     state: HELD
     commit: rodriveracom/profrod-site@bedbff6094e58853e1e6bfabb3627ee9b0717622
@@ -53,7 +53,7 @@ ledger:
 
 # Prof Rod maintainer release queue
 
-Revision 28, December 7, 2026. This incorporates the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
+Revision 29, December 7, 2026. This incorporates the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
 
 ## First open item — CDF flashcard download, PR 473
 
@@ -96,6 +96,8 @@ Keep the patch and receipt alongside the fork branch and bundle if the draft rea
 **Runtime evidence index.** I verified the SHA-256 of 12 custody, review, and source-check artifacts and reconciled their common head, all eight reviewed blobs, and the nine-card deck digest. GitHub still shows the draft and prospective merge on the pinned base and tree. The index is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr473-runtime-evidence-index-20261207/RUNTIME-EVIDENCE-INDEX.json`, SHA-256 `3c3843fa75b7ae48c938fcceaaa6b6842a801733501ace887a818e3da420b250`. Use it to verify the handoff when the operator approves the private route or to retain the evidence if the cutoff applies. Runtime producer qualification and typed FINAL remain open.
 
 **Exact-head image checks.** The site targets `check-svg-usage`, `check-fit`, and `check-cards` passed on the reviewed PR 473 head. The checks found no failures across two live SVG references, 19 public card canvases, and 196 image references covering 92 distinct image entries. Source inputs were clean before and after. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr473-image-checks-20261207/IMAGE-CHECKS.json`, SHA-256 `b99a101fcad93395b2d14cc964448dd5dc14c0b5ca990762e22a1512a1e58298`. Carry it with the Runtime evidence index when authorized. The full image gate, built publication acceptance, and Runtime producer qualification still require their own results.
+
+**Editorial surface coverage.** The exact-head editorial coverage command passed for 42 static routes and 48 other surfaces. Its registry assigns the CDF download a review for publication-clock access, card wording, and attachment integrity. I verified the note's download link and declared nine-card derivative against the file imported by the request-time handler. Its bytes match the prior route receipt and the prescribed attachment filename. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr473-editorial-registry-20261207/CDF-SURFACE-BINDING.json`, SHA-256 `ba6b401b0b05eb106ce865f888fce57409f4780a1e4514284a4e12695f8473c3`. Carry it with the Runtime index for comparison to the built result. The private live-ref disposition, built publication acceptance, and typed FINAL remain open.
 
 ## Public readback after authorized activation
 
