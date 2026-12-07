@@ -27,6 +27,7 @@ impl GoFlags {
         let imports = Imports::from_nodes(&nodes, source);
         let mut findings = hand_written(&nodes, &imports, source);
         findings.extend(urfave_flags(&nodes, &imports, source));
+        findings.extend(kingpin_flags(&nodes, &imports, source));
         if !imports.flag.is_empty() || imports.cobra {
             findings.extend(self.flag_sets(&nodes, &imports, source));
         }
@@ -57,10 +58,7 @@ impl GoFlags {
                 || receiver.kind() == "identifier"
                     && declared_flag_set(receiver, nodes, imports, source);
             if known_receiver {
-                findings.push(Finding {
-                    line: argument.start_position().row + 1,
-                    name: name.to_owned(),
-                });
+                findings.push(Finding::option(argument.start_position().row + 1, name));
             }
         }
         findings
@@ -68,10 +66,57 @@ impl GoFlags {
 }
 
 fn finding(node: Node<'_>, name: &str) -> Finding {
-    Finding {
-        line: node.start_position().row + 1,
-        name: name.to_owned(),
+    Finding::option(node.start_position().row + 1, name)
+}
+
+/// kingpin: `app.Flag("token", help)...String()`. Every flag takes a value unless its chain
+/// ends in a boolean or counter type.
+fn kingpin_flags(nodes: &[Node<'_>], imports: &Imports<'_>, source: &str) -> Vec<Finding> {
+    if !imports.kingpin {
+        return Vec::new();
     }
+    let mut findings = Vec::new();
+    for &node in nodes {
+        if !matches!(selector_call(node, source), Some((_, "Flag"))) {
+            continue;
+        }
+        let Some(name) = node
+            .child_by_field_name("arguments")
+            .and_then(|args| arguments(args).next())
+            .filter(|name| string_literal(*name, source).is_some_and(is_sensitive))
+        else {
+            continue;
+        };
+        // Walk up the method chain: call -> selector -> call -> ...
+        let mut switch = false;
+        let mut current = node;
+        while let Some(selector) = current
+            .parent()
+            .filter(|parent| parent.kind() == "selector_expression")
+        {
+            let Some(call) = selector
+                .parent()
+                .filter(|parent| parent.kind() == "call_expression")
+            else {
+                break;
+            };
+            let method = selector
+                .child_by_field_name("field")
+                .map_or("", |field| &source[field.byte_range()]);
+            switch |= matches!(
+                method,
+                "Bool" | "BoolVar" | "BoolList" | "Counter" | "CounterVar" | "NegatableBool"
+            );
+            current = call;
+        }
+        if !switch {
+            findings.push(finding(
+                name,
+                string_literal(name, source).unwrap_or_default(),
+            ));
+        }
+    }
+    findings
 }
 
 /// Hand-written parsers: an option literal as a `case` label, on either side of `==` or `!=`,
@@ -236,6 +281,7 @@ struct Imports<'source> {
     cobra: bool,
     strings: HashSet<&'source str>,
     urfave: HashSet<&'source str>,
+    kingpin: bool,
 }
 
 impl<'source> Imports<'source> {
@@ -257,6 +303,13 @@ impl<'source> Imports<'source> {
                     imports.flag.insert(name);
                 }
                 "github.com/spf13/cobra" if name != "_" => imports.cobra = true,
+                "gopkg.in/alecthomas/kingpin.v2"
+                | "github.com/alecthomas/kingpin/v2"
+                | "github.com/alecthomas/kingpin"
+                    if name != "_" =>
+                {
+                    imports.kingpin = true;
+                }
                 "strings" if !matches!(name, "_" | ".") => {
                     imports.strings.insert(name);
                 }
@@ -515,6 +568,37 @@ var flags = []cli.Flag{
                 (21, "access-key"),
             ]
         );
+        Ok(())
+    }
+
+    #[test]
+    fn checks_kingpin_flags() -> io::Result<()> {
+        let source = r#"package main
+import "gopkg.in/alecthomas/kingpin.v2"
+var (
+    app    = kingpin.New("x", "")
+    token  = app.Flag("token", "").Envar("TOKEN").String()
+    show   = app.Flag("show-secret", "").Bool()
+    verb   = app.Flag("verbose", "").Short('v').Counter()
+    pin    = kingpin.Flag("pin", "").Required().Int()
+    keyFile = app.Flag("api-key-file", "").ExistingFile()
+)
+"#;
+        let mut lint = GoFlags::new()?;
+        let findings: Vec<_> = lint
+            .check(source)?
+            .into_iter()
+            .map(|finding| (finding.line, finding.name))
+            .collect();
+        assert_eq!(
+            findings
+                .iter()
+                .map(|(line, name)| (*line, name.as_str()))
+                .collect::<Vec<_>>(),
+            [(5, "token"), (8, "pin")]
+        );
+        let other = "package main\nfunc f(app x) { app.Flag(\"token\", \"\").String() }\n";
+        assert!(lint.check(other)?.is_empty());
         Ok(())
     }
 }

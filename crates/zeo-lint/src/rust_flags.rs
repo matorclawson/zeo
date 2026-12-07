@@ -1,7 +1,7 @@
 use std::io;
 use syn::{
-    punctuated::Punctuated, spanned::Spanned, visit::Visit, BinOp, Expr, ExprBinary, ExprLit,
-    ExprMethodCall, Field, Lit, LitStr, Meta, Pat, Token, Type,
+    punctuated::Punctuated, spanned::Spanned, visit::Visit, BinOp, Expr, ExprBinary, ExprCall,
+    ExprLit, ExprMethodCall, Field, ItemStruct, Lit, LitStr, Meta, Pat, Token, Type,
 };
 
 use crate::sensitive_flags::{is_sensitive, option_literal, Finding};
@@ -20,16 +20,17 @@ pub fn check(source: &str) -> io::Result<Vec<Finding>> {
 #[derive(Default)]
 struct Arguments {
     findings: Vec<Finding>,
+    /// Inside a struct that derives clap's `Parser` or `Args`, where a field with no `long`
+    /// or `short` is a positional argument.
+    clap_struct: bool,
 }
 
 impl Arguments {
     fn literal_option(&mut self, literal: &LitStr) {
         let text = literal.value();
         if let Some(name) = option_literal(&text).filter(|name| is_sensitive(name)) {
-            self.findings.push(Finding {
-                line: literal.span().start().line,
-                name: name.to_owned(),
-            });
+            self.findings
+                .push(Finding::option(literal.span().start().line, name));
         }
     }
 
@@ -58,29 +59,26 @@ impl Arguments {
         let Expr::Call(constructor) = root else {
             return false;
         };
-        let Expr::Path(function) = &*constructor.func else {
-            return false;
-        };
-        let segments: Vec<_> = function
-            .path
-            .segments
-            .iter()
-            .map(|segment| segment.ident.to_string())
-            .collect();
-        if !segments.ends_with(&["Arg".to_owned(), "new".to_owned()]) {
+        if !is_arg_new(constructor) {
             return false;
         }
         calls.reverse();
         let id = constructor.args.first().and_then(string_literal);
         let mut sensitive = id.as_ref().is_some_and(|id| is_sensitive(&id.value()));
         let mut takes_value = true;
+        let mut named = false;
         let mut names = Vec::new();
         for call in &calls {
             let method = call.method.to_string();
             let first = call.args.first();
             match method.as_str() {
-                "long" | "alias" | "visible_alias" => names.extend(first.and_then(string_literal)),
+                "short" | "short_alias" | "short_aliases" | "visible_short_alias" => named = true,
+                "long" | "alias" | "visible_alias" => {
+                    named = true;
+                    names.extend(first.and_then(string_literal));
+                }
                 "aliases" | "visible_aliases" => {
+                    named = true;
                     if let Some(Expr::Array(array)) = first.map(strip_reference) {
                         names.extend(array.elems.iter().filter_map(string_literal));
                     }
@@ -110,6 +108,12 @@ impl Arguments {
                 _ => {}
             }
         }
+        if takes_value && !named && sensitive {
+            if let Some(id) = &id {
+                self.findings
+                    .push(Finding::positional(id.span().start().line, id.value()));
+            }
+        }
         if takes_value {
             for name in names {
                 let value = name.value();
@@ -117,10 +121,8 @@ impl Arguments {
                     && !value.chars().any(char::is_control)
                     && (sensitive || is_sensitive(&value))
                 {
-                    self.findings.push(Finding {
-                        line: name.span().start().line,
-                        name: value,
-                    });
+                    self.findings
+                        .push(Finding::option(name.span().start().line, value));
                 }
             }
         }
@@ -134,6 +136,19 @@ impl Arguments {
         }
         true
     }
+}
+
+fn is_arg_new(call: &ExprCall) -> bool {
+    let Expr::Path(function) = &*call.func else {
+        return false;
+    };
+    let segments: Vec<_> = function
+        .path
+        .segments
+        .iter()
+        .map(|segment| segment.ident.to_string())
+        .collect();
+    segments.ends_with(&["Arg".to_owned(), "new".to_owned()])
 }
 
 fn strip_reference(expression: &Expr) -> &Expr {
@@ -161,6 +176,27 @@ fn is_switch_action(action: &str) -> bool {
 }
 
 impl<'ast> Visit<'ast> for Arguments {
+    fn visit_item_struct(&mut self, item: &'ast ItemStruct) {
+        let derives_clap = item
+            .attrs
+            .iter()
+            .filter(|attribute| attribute.path().is_ident("derive"))
+            .filter_map(|attribute| {
+                attribute
+                    .parse_args_with(Punctuated::<syn::Path, Token![,]>::parse_terminated)
+                    .ok()
+            })
+            .flatten()
+            .any(|path| {
+                path.segments.last().is_some_and(|segment| {
+                    matches!(segment.ident.to_string().as_str(), "Parser" | "Args")
+                })
+            });
+        let outer = std::mem::replace(&mut self.clap_struct, derives_clap);
+        syn::visit::visit_item_struct(self, item);
+        self.clap_struct = outer;
+    }
+
     fn visit_pat(&mut self, pattern: &'ast Pat) {
         if let Pat::Lit(ExprLit {
             lit: Lit::Str(literal),
@@ -178,6 +214,22 @@ impl<'ast> Visit<'ast> for Arguments {
             self.compared_option(&binary.right);
         }
         syn::visit::visit_expr_binary(self, binary);
+    }
+
+    /// A bare `Arg::new(id)` with no method chain: a positional argument that takes a value.
+    fn visit_expr_call(&mut self, call: &'ast ExprCall) {
+        if is_arg_new(call) {
+            if let Some(id) = call
+                .args
+                .first()
+                .and_then(string_literal)
+                .filter(|id| is_sensitive(&id.value()))
+            {
+                self.findings
+                    .push(Finding::positional(id.span().start().line, id.value()));
+            }
+        }
+        syn::visit::visit_expr_call(self, call);
     }
 
     fn visit_expr_method_call(&mut self, call: &'ast ExprMethodCall) {
@@ -221,6 +273,31 @@ impl<'ast> Visit<'ast> for Arguments {
                 option.path().is_ident("value_name")
                     && string_value(option).is_some_and(|name| is_sensitive(&name))
             });
+        let named = options.iter().any(|option| {
+            let path = option.path();
+            ["long", "short", "skip", "flatten", "subcommand"]
+                .iter()
+                .any(|name| path.is_ident(name))
+        });
+        let nested = field
+            .attrs
+            .iter()
+            .filter(|attribute| attribute.path().is_ident("command"))
+            .any(|attribute| {
+                attribute
+                    .parse_args_with(Punctuated::<Meta, Token![,]>::parse_terminated)
+                    .is_ok_and(|metas| {
+                        metas.iter().any(|meta| {
+                            meta.path().is_ident("flatten") || meta.path().is_ident("subcommand")
+                        })
+                    })
+            });
+        if self.clap_struct && !named && !nested && takes_sensitive_value {
+            self.findings.push(Finding::positional(
+                ident.span().start().line,
+                field_name.clone(),
+            ));
+        }
         for option in &options {
             let path = option.path();
             let name = if path.is_ident("long") {
@@ -238,10 +315,8 @@ impl<'ast> Visit<'ast> for Arguments {
                     && !name.chars().any(char::is_control)
                     && (takes_sensitive_value || is_sensitive(name))
             }) {
-                self.findings.push(Finding {
-                    line: option.span().start().line,
-                    name,
-                });
+                self.findings
+                    .push(Finding::option(option.span().start().line, name));
             }
         }
     }
@@ -381,6 +456,50 @@ struct Options {
                 (9, "pin"),
                 (10, "api-key"),
                 (11, "secret"),
+            ]
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn checks_positional_secret_arguments() -> io::Result<()> {
+        let source = r#"#[derive(Parser)]
+struct Cli {
+    token: String,
+    #[arg(value_name = "PASSWORD")]
+    input: Option<String>,
+    #[arg(long)]
+    api_key: String,
+    #[arg(short)]
+    pin: String,
+    #[command(flatten)]
+    secret_options: Shared,
+    #[arg(skip)]
+    otp: String,
+    path: String,
+    show_secret: bool,
+}
+struct NotClap {
+    token: String,
+}
+fn command() -> Command {
+    Command::new("x")
+        .arg(Arg::new("recovery_code"))
+        .arg(Arg::new("name"))
+        .arg(Arg::new("secret").short('s'))
+}
+"#;
+        let findings = check(source)?;
+        assert_eq!(
+            findings
+                .iter()
+                .map(|finding| (finding.line, finding.name.as_str(), finding.positional))
+                .collect::<Vec<_>>(),
+            [
+                (3, "token", true),
+                (5, "input", true),
+                (6, "api-key", false),
+                (22, "recovery_code", true),
             ]
         );
         Ok(())

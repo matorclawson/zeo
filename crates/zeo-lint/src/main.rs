@@ -274,12 +274,21 @@ fn scan(repo: &Path, preview: Preview) -> io::Result<usize> {
                 .into_iter()
                 .filter(|finding| !sensitive_flags::allowed(&source, finding.line))
             {
-                eprintln!(
-                    "{}:{}: L7: read --{} from stdin, the clipboard, or a file",
-                    path.display(),
-                    finding.line,
-                    finding.name
-                );
+                if finding.positional {
+                    eprintln!(
+                        "{}:{}: L7: positional argument <{}> takes a secret value; read it from stdin, the clipboard, or a file",
+                        path.display(),
+                        finding.line,
+                        finding.name
+                    );
+                } else {
+                    eprintln!(
+                        "{}:{}: L7: read --{} from stdin, the clipboard, or a file",
+                        path.display(),
+                        finding.line,
+                        finding.name
+                    );
+                }
                 findings += 1;
             }
             continue;

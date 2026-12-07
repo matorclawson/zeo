@@ -1,6 +1,26 @@
 pub struct Finding {
     pub line: usize,
     pub name: String,
+    /// A positional argument rather than a named option.
+    pub positional: bool,
+}
+
+impl Finding {
+    pub fn option(line: usize, name: impl Into<String>) -> Self {
+        Self {
+            line,
+            name: name.into(),
+            positional: false,
+        }
+    }
+
+    pub fn positional(line: usize, name: impl Into<String>) -> Self {
+        Self {
+            line,
+            name: name.into(),
+            positional: true,
+        }
+    }
 }
 
 /// The option a hand-written parser compares against: `--name`, `-name` or `--name=`, as
