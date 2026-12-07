@@ -1,6 +1,7 @@
 mod go_flags;
 mod rust_flags;
 mod sensitive_flags;
+mod stray_paths;
 mod web_values;
 
 use std::{
@@ -20,6 +21,24 @@ fn is_shell_surface(path: &Path) -> bool {
             path.extension().and_then(|value| value.to_str()),
             Some("sh" | "bash" | "zsh" | "mk")
         )
+}
+
+fn is_code_surface(path: &Path) -> bool {
+    let name = path
+        .file_name()
+        .and_then(|value| value.to_str())
+        .unwrap_or_default();
+    if name.ends_with("_test.go")
+        || name.contains(".test.")
+        || name.contains(".spec.")
+        || name.starts_with("test_")
+    {
+        return false;
+    }
+    matches!(
+        path.extension().and_then(|value| value.to_str()),
+        Some("go" | "rs" | "py" | "js" | "mjs" | "cjs" | "ts" | "tsx" | "jsx")
+    )
 }
 
 fn compile_and_run(line: &str) -> Option<&'static str> {
@@ -56,6 +75,7 @@ enum Preview {
     CompileAndRun,
     CliFlags,
     WebValues,
+    StrayPaths,
 }
 
 impl Preview {
@@ -64,6 +84,7 @@ impl Preview {
             Self::CompileAndRun => "L1 compile-and-run preview",
             Self::CliFlags => "L7 CLI flag preview",
             Self::WebValues => "L7 web value preview",
+            Self::StrayPaths => "L2 stray path preview",
         }
     }
 
@@ -78,6 +99,9 @@ impl Preview {
                 _ => false,
             },
             Self::WebValues => web_values::is_web_surface(path),
+            Self::StrayPaths => {
+                is_shell_surface(path) || is_code_surface(path) || path.extension().is_none()
+            }
         }
     }
 }
@@ -107,11 +131,14 @@ fn scan(repo: &Path, preview: Preview) -> io::Result<usize> {
 
     let mut findings = 0;
     let mut cli_flags = match preview {
-        Preview::CompileAndRun | Preview::WebValues => None,
+        Preview::CompileAndRun | Preview::WebValues | Preview::StrayPaths => None,
         Preview::CliFlags => Some(go_flags::GoFlags::new()?),
     };
     let mut web = WebState::default();
     for bytes in output.stdout.split(|byte| *byte == 0) {
+        if bytes.is_empty() {
+            continue;
+        }
         let path = Path::new(std::ffi::OsStr::from_bytes(bytes));
         if !preview.includes(path) {
             continue;
@@ -126,6 +153,31 @@ fn scan(repo: &Path, preview: Preview) -> io::Result<usize> {
         let source = fs::read_to_string(full_path)?;
         if let Preview::WebValues = preview {
             findings += web.visit(path, source);
+            continue;
+        }
+        if let Preview::StrayPaths = preview {
+            let shebang_script = path.extension().is_none()
+                && source.lines().next().is_some_and(|line| {
+                    line.starts_with("#!")
+                        && ["sh", "bash", "zsh", "dash"].iter().any(|shell| {
+                            line.split(|ch: char| ch == '/' || ch.is_whitespace())
+                                .any(|word| word == *shell)
+                        })
+                });
+            if path.extension().is_none() && !shebang_script && !is_shell_surface(path) {
+                continue;
+            }
+            let found = if is_shell_surface(path) || shebang_script {
+                stray_paths::check_shell(&source)
+            } else {
+                // Unit tests may name these paths as data; the rule covers shipped code.
+                let shipped = source.split("#[cfg(test)]").next().unwrap_or_default();
+                stray_paths::check_code(shipped)
+            };
+            for finding in &found {
+                eprintln!("{}:{}: L2: {}", path.display(), finding.line, finding.what);
+            }
+            findings += found.len();
             continue;
         }
         if let Some(checker) = &mut cli_flags {
@@ -247,8 +299,9 @@ fn main() -> ExitCode {
         (Some("--compile-and-run-only"), None) => Preview::CompileAndRun,
         (Some("--cli-flags-only"), None) => Preview::CliFlags,
         (Some("--web-values-only"), None) => Preview::WebValues,
+        (Some("--stray-paths-only"), None) => Preview::StrayPaths,
         _ => {
-            eprintln!("usage: zeo-lint --compile-and-run-only|--cli-flags-only|--web-values-only [worktree-root]");
+            eprintln!("usage: zeo-lint --compile-and-run-only|--cli-flags-only|--web-values-only|--stray-paths-only [worktree-root]");
             return ExitCode::from(2);
         }
     };

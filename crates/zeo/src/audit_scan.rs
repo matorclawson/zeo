@@ -338,6 +338,7 @@ pub(super) fn stale_temp(
     cleanup: bool,
     before_delete: impl FnMut(&Finding) -> io::Result<()>,
 ) -> Scan {
+    // zeo-lint: allow L2 the A2 audit inspects the system temporary directories
     let mut candidates = vec![PathBuf::from("/tmp"), PathBuf::from("/private/tmp")];
     let mut discovery_error = None;
     #[cfg(target_os = "macos")]
@@ -377,6 +378,7 @@ fn mac_user_temp() -> io::Result<PathBuf> {
     let path = Path::new(OsStr::from_bytes(
         output.stdout.strip_suffix(b"\n").unwrap_or(&output.stdout),
     ));
+    // zeo-lint: allow L2 the A2 audit checks the account temporary directory it reads
     if !output.status.success() || !path.starts_with("/var/folders") {
         return Err(io::Error::other(
             "could not identify the current account's temporary directory",
