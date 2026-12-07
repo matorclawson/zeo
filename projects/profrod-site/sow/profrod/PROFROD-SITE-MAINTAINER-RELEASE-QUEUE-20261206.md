@@ -1,16 +1,16 @@
 ---
 sow: profrod-site-maintainer
-rev: 132
+rev: 133
 created: "2026-12-06"
 updated: "2026-12-07"
-supersedes: 0f496e87553c9e12637fdff5947f4b91e9d57f6a:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 4e19a93f96aa28a8fff22d1f87f6b304a5f96597:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: ec248919da5784626a2dad15c3145471640f4c34
+last_head_sow_repo: 4e19a93f96aa28a8fff22d1f87f6b304a5f96597
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-own-gate
@@ -440,6 +440,14 @@ The editor sent paired source approvals for April 15 (missing completely at rand
 
 **Held-link batch 2.** Editor mail `589a8d4d-8276-4bdc-bbed-a81005982d23` reports 23 changed notes from March 10 through April 27. The verified before and after patch tables and `changed.txt` agree on 24 changed IDs. I matched all 62 checksums and all 58 stable patch IDs with the exact commit order through `af9cbae9d20c0e855ae8bb315570340e2f8702d1`, tree `355da0f2f8dbed888fc9f798a2b7a16fe2b82531`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH2-CUSTODY.json` (SHA-256 `00081294273c2247c08876c7624642c20bbb1e3905fe6b5c483e27c4dd48b29d`). Keep all 24 changed pins held for the paired delta and the rerun’s gate receipt. The editor’s full remap is under `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/held-links-batch2-20261207`.
 
+## Revision 133, merge order rehearsed
+
+Rehearsed the pending changes onto site main `28081446` with `git merge-tree`, in this order: PR 475 `bedbff60`, PR 477 `209c14a8`, PR 479 `0b8822ea`, PR 480 `11e342e4`, the npx follow-up `4872ce1d`, the curriculum pointer `94f0e56b`, and the March 13 daily-note preview `7bf2c11e`. All seven merged without conflict. Every path each candidate changed kept that candidate's blob after its merge, `git diff --check` passed, and the final tree is `5ed841d8ec2a1ec6044f3510ea37fd9607ba3ba0`. No ref moved.
+
+This is a source check, not a gate. It does not replace the base recheck when PR 475 lands, and it does not cover the April 21 intake: tree `6cce64b6` is not in the site checkout. Script and result: `/Volumes/ZeoWorkCS/zeo/jobs/profrod-site-maintainer-merge-order-r133/` (`rehearse.sh` SHA-256 `3fcaddce`, `RESULT.txt` SHA-256 `a66bc2d1`).
+
+At 23:43 UTC the PR 479 job was waiting for the ENG-UK host lock behind `zeoapp-native-b67199b-r2`, 99 of 480 minutes used. PR 475 and PR 477 had no review or comment.
+
 ## Revision 132, npx follow-up prepared
 
 Prepared the `--no-install` follow-up to PR 480 as local commit `4872ce1d3dda4ef13533f70cdedc71bb17274294` (tree `2af8ce3d`, parent `11e342e4`), branch `profrod-site-maintainer/makefile-npx-no-install-20261207`, worktree `/Volumes/ZeoWorkCS/zeo/work/profrod-site-maintainer/npx-no-install`. It changes five `Makefile` lines (husky, astro, eslint, two prettier). Not pushed, no PR, no author gate yet.
@@ -644,5 +652,5 @@ This is a migration plan. The source audit used the reviewed #473 Git objects an
 | Curriculum and stale streams | The README pointer is committed locally. Ledger's import PR 206 still needs its accepted merge receipt before the site pointer PR opens. The corrected #211 has owner approval. Recheck the separate archived website baseline closeout when Ledger files it. |
 | Brand PR 3 | The December 7 checkpoint identified the v5 enrollment candidate. Verify the remaining review, installed readbacks, and operator signature before the attended merge. |
 | AdaBoost site PR 478 | Preserve the accepted preview while Studio clears the motion cut. The Studio target is December 13. Joint review precedes release. |
-| Daily-note continuation | Use the verified April 21 intake for the continuation and the imported April 5 editor tree for its existing gate. After PR 475 merges, refresh the continuation on the new main, verify the CDF inputs and run this seat's own exact-tree gate. |
+| Daily-note continuation | Use the verified April 21 intake for the continuation and the imported April 5 editor tree for its existing gate. The March 13 preview merged cleanly in the revision 133 rehearsal; the April 21 intake still needs importing. After PR 475 merges, refresh the continuation on the new main, verify the CDF inputs and run this seat's own exact-tree gate. |
 | Go-to-Rust port | The Architect has the request for an assigned repository and row in `a8334ec8-1af9-4493-9664-0e0b5f407a7f`. No row has been assigned in the records read. |
