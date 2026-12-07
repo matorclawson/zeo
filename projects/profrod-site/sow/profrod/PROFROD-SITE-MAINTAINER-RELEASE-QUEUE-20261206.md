@@ -1,22 +1,22 @@
 ---
 sow: profrod-site-maintainer
-rev: 22
+rev: 23
 created: "2026-12-06"
 updated: "2026-12-07"
-supersedes: 341d2d28242d23229da5e6a1e04a6d97277c1dc3:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 9b1fd96d897d9e069c830011f96a146bbfbd3733:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: 341d2d28242d23229da5e6a1e04a6d97277c1dc3
+last_head_sow_repo: 9b1fd96d897d9e069c830011f96a146bbfbd3733
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-producer-qualification
     state: BLOCKED
     commit: rodriveracom/profrod-site@15d12c45454fc7c1c3110e950ef424aa44876453
-    check: Source pins match. Vite SSR exercised the real route at the London publication boundary and verified the nine-card payload byte for byte. The candidate is preserved in a Git bundle that passed an isolated restore rehearsal and the current public note and download responses are captured. The public readback check passed its rehearsal. All card source pointers and exact numeric answers were checked. The source-only queue rehearsal preserved all 16 reviewed changed blobs. The December 7 cutoff checkpoint verified the GitHub and fork refs, all eight changed blobs, the handoff manifest, and the public baseline. The approval messages, all eight reviewed blobs and the GitHub prospective landing tree have one source binding. An independent patch recovery reproduced the exact reviewed and staged integration trees and restored both starting trees on reverse apply. Operator disposition and the producer receipt remain open.
+    check: Source pins match. Vite SSR exercised the real route at the London publication boundary and verified the nine-card payload byte for byte. The candidate is preserved in a Git bundle that passed an isolated restore rehearsal and the current public note and download responses are captured. The public readback check is available as a pinned runner and passed its reviewed-deck and negative-case rehearsal. All card source pointers and exact numeric answers were checked. The source-only queue rehearsal preserved all 16 reviewed changed blobs. The December 7 cutoff checkpoint verified the GitHub and fork refs, all eight changed blobs, the handoff manifest, and the public baseline. The approval messages, all eight reviewed blobs and the GitHub prospective landing tree have one source binding. An independent patch recovery reproduced the exact reviewed and staged integration trees and restored both starting trees on reverse apply. Operator disposition and the producer receipt remain open.
   - claim: december-notes-producer-qualification
     state: HELD
     commit: rodriveracom/profrod-site@bedbff6094e58853e1e6bfabb3627ee9b0717622
@@ -48,12 +48,12 @@ ledger:
   - claim: reviewed-daily-notes-continuation
     state: HELD
     commit: rodriveracom/profrod-site@7bf2c11ef00b080edc10dcb80b001b5af55d4b8e
-    check: The retained 62-note replay remains intact. The separate preview preserves exact hashes for 14 paired-approved notes through March 13. Isolated intake verified 24 consecutive paired-approved patches through March 23, including both revised patches from the editor.
+    check: The retained 62-note replay remains intact. The separate preview preserves exact hashes for 14 paired-approved notes through March 13. Isolated intake verified 25 consecutive paired-approved patches through March 24.
 ---
 
 # Prof Rod maintainer release queue
 
-Revision 22, December 7, 2026. This incorporates the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
+Revision 23, December 7, 2026. This incorporates the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
 
 ## First open item — CDF flashcard download, PR 473
 
@@ -88,6 +88,8 @@ The checkpoint receipt is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintain
 Keep the patch and receipt alongside the fork branch and bundle if the draft reaches cutoff. If a successor is authorized, compare its recovered blobs against this receipt on the actual current base and route that new head through exact source review and Runtime qualification. PR 473 remains first in the staged queue. The operator's private live-ref disposition remains required.
 
 ## Public readback after authorized activation
+
+The runnable copy of the check below is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr473-public-readback-handoff-20261207/verify-public-readback.py`, SHA-256 `a327541a3229ce2e945167e1bd2a379d653d127a4f29b3ff920c8a1ad80d0650`. I verified it against the nine-card deck at the paired-approved source and its pinned Vite route receipt. It accepted a fixture with the reviewed bytes and rejected ten cases, including release drift, the recorded pre-release 404, a missing note link, and altered deck bytes. Rehearsal receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr473-public-readback-handoff-20261207/READBACK-RUNNER-REHEARSAL.json`, SHA-256 `35d638ba90ebcfafd8f4514f99bc5695568040ae901506b44106cc76c07c99bc`. After authorized activation, give the runner the accepted source identity and a deck file extracted from that accepted source, then keep its JSON result with the live release receipt. PR 473 still requires the operator's live-ref disposition and Runtime qualification.
 
 Use the expected source identity from the accepted activation receipt and a local copy of the deck from that accepted source. The check reads the two canonical URLs and verifies HTTP 200, release identity on both responses, the link on the note, the JSON attachment and noindex headers, and byte equality with the released deck. The rehearsal accepted a fixture built from the exact-candidate route receipt and committed deck. It rejected the observed old release, HTTP 404, a missing link, an incorrect disposition, and altered bytes. Run the live check only after authorized activation and retain its output with the release readback.
 
@@ -196,6 +198,8 @@ For the held DeepSeek Part 17 companion, I replied to the editor in `846828ab-bd
 
 I verified both March 23 handoff checksums, the patch identity, all 24 consecutive dates and approved note hashes, and the full indexed diff. The isolated tree is `508f47a4234239f888c146b817ffc12286127a0e`. The receipt is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/march-note-paired-intake-20261207/PAIRED-PATCH-INTAKE-MAR23.json`, SHA-256 `de2df7ab034e588ddfcc5c67905a1ff15a1f2ea42b1002aaf2e36fc85f7d3827`. The new tree objects are in the sibling `mar22-git-objects` directory and can be read with the site's object store as an alternate. Refresh on the accepted December base and run author qualification at that exact head.
 
+The editor paired-approved March 24 v2 at `3e8df02fc7fc13556302d625332a8c09c26c201a` in `da088e5f-cfb0-40e9-bcd9-7c06d9b6affd`. Both handoff checksums passed. Isolated intake verified the 25 consecutive patches and preserved all earlier note hashes, tree `63ad16050c2b27fd283cc3a0dc5bd50ec3a7b8c9`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/march-note-paired-intake-20261207/PAIRED-PATCH-INTAKE-MAR24.json`, SHA-256 `5c93e5f430e67fb5bcf84357839a5ad59f19eb62f4375920165cc7939507cf67`. Refresh on the accepted December base, then run the exact-head author gate.
+
 ## December notes publication rehearsal, PR 475
 
 PR 473 remains first in the producer queue. I rehearsed the next staged candidate in Vite SSR at head `bedbff6094e58853e1e6bfabb3627ee9b0717622`, tree `deba627fc169c76c1baa25fd629b2601972311b4`, with the actual note corpus. For each scheduled day from December 23 through 27, the published set excluded that day's note one second before London midnight and added exactly that day's note at midnight. Earlier notes remained visible. The Cloudflare cache header was `no-store` immediately before each boundary and returned to a 60-second lifetime with revalidation at midnight.
@@ -211,5 +215,5 @@ The receipt is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr475-pu
 | Curriculum and stale streams | The README pointer is committed locally. Ledger's import PR 206 still needs its accepted merge receipt before the site pointer PR opens. The corrected #211 has owner approval. Recheck the separate archived website baseline closeout when Ledger files it. |
 | Brand PR 3 | The December 7 checkpoint identified the v5 enrollment candidate. Verify the remaining review, installed readbacks, and operator signature before the attended merge. |
 | AdaBoost site PR 478 | Preserve the accepted preview while Studio clears the motion cut. The Studio target is December 13. Joint review precedes release. |
-| Daily-note continuation | Use the verified March 23 intake, preserve the March 13 preview, and requalify on the accepted December base. |
+| Daily-note continuation | Use the verified March 24 intake, preserve the March 13 preview, and requalify on the accepted December base. |
 | Go-to-Rust port | The Architect has the request for an assigned repository and row in `a8334ec8-1af9-4493-9664-0e0b5f407a7f`. No row has been assigned in the records read. |
