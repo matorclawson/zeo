@@ -1,16 +1,16 @@
 ---
 sow: profrod-site-maintainer
-rev: 83
+rev: 84
 created: "2026-12-06"
 updated: "2026-12-07"
-supersedes: 2feba6aef029137771b4d2ae7543d9eb61bc581b:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 7086cdc44a743791c41572113df5dc4a2b38cde2:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: 2feba6aef029137771b4d2ae7543d9eb61bc581b
+last_head_sow_repo: 7086cdc44a743791c41572113df5dc4a2b38cde2
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-own-gate
@@ -49,11 +49,15 @@ ledger:
     state: HELD
     commit: rodriveracom/profrod-site@7bf2c11ef00b080edc10dcb80b001b5af55d4b8e
     check: The retained 62-note replay remains intact. The separate preview preserves exact hashes for 14 paired-approved notes through March 13. Isolated intake verified 53 consecutive paired-approved notes through April 21 and preserved all ten reviewed CDF download inputs under either patch order. April 28 through May 5 approvals are held separately while approvals for April 22 through 27 remain incomplete. The companion bundle supplies the prerequisite. The editor’s exact candidate and all 37 note hashes verified in an isolated bare repository. May 5 v2 standalone replay reproduced the tree approved at the time. The editor withdrew that approval on reopening May 5 for v3 review. The editor’s subsequent ENG-UK author gate on 340b674a failed at publication metadata and held-link checks, before later stages. Await the editor’s fixes, refreshed paired source pins and the new exact-head receipt before incorporating that chain.
+  - claim: host-layout-adoption
+    state: PROGRESS
+    commit: rodriveracom/profrod-site@15d12c45454fc7c1c3110e950ef424aa44876453
+    check: Read-only inventory identifies the active gate and hook entry points, tool cache and scratch paths, and source-pinned installed release paths. Source adoption, exact-head lint receipt and the separately authorized production path transition remain open.
 ---
 
 # Prof Rod maintainer release queue
 
-Revision 83, December 7, 2026. This incorporates the [14:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1431Z.md), the [13:33 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1333Z.md), the [10:12 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1012Z.md) and the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
+Revision 84, December 7, 2026. This incorporates the [14:31 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1431Z.md), the [13:33 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1333Z.md), the [10:12 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-1012Z.md) and the [05:21 UTC handover](./HANDOVER-profrod-site-maintainer-20261207-0521Z.md) and carries forward the [21:20 UTC handover](./HANDOVER-profrod-site-maintainer-20261206-2120Z.md) and the [18:31 UTC receipt inventory](./HANDOVER-profrod-site-maintainer-20261206.md).
 
 ## Own gate execution
 
@@ -414,10 +418,21 @@ PR 473 remains first in the producer queue. I rehearsed the next staged candidat
 
 The receipt is `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/pr475-publication-boundaries-20261206/PUBLICATION-BOUNDARIES.json`, SHA-256 `f313a52b3e85cccc80408439ac3b2c2f565d1a058d068739382578267df7e1c8`. Take it as supplemental evidence when PR 475 reaches the head of the producer queue. Recheck live refs at that time and request typed FINAL only against the passing exact-source producer receipt. PR 475's 48-hour point is December 8 at 08:37:18 UTC.
 
+## ZEO_ROOT adoption plan
+
+The operator’s ruling in mail `61cb427b-cde4-4bd8-9eab-9c33d44bcdc8` applies to Prof Rod. The binding [host-layout SOW 02](https://github.com/matorclawson/org-zeroemployeeorg/blob/1d64447ca83695f07090b361a86ef041dcc72a4c/projects/org/sow/host-layout/host-layout-SOW-02-hard-enforcement-and-rust.md) retains the SOW 01 folder contract. The root is `/Volumes/ZeoWorkCS/zeo` on the Mac mini, `/Users/Shared/zeo` on ENG-UK and other managed Macs, and `/srv/zeo` on Linux. The fixed folders are `bin`, `cache`, `tmp`, `work`, `jobs`, `config`, `state` and `logs`.
+
+1. **Source and author gate.** Open a separate adoption PR against reviewed main. Preserve the existing Node 24 and lockfile contract. Have the supported shell entry points consume the injected root and job environment. Put per-run fixture and browser scratch in `tmp` or `jobs/<job-id>`, gate worktrees in `work/<seat>`, and npm, uv, browser and ESLint caches in `cache`. Start the migration at `Makefile`, `package.json`, `.husky/pre-commit`, `.husky/pre-push` and the currently invoked browser, content and local-release recipes. Enumerate the historical helpers for the common linter and preserve their pinned replay behavior. Check cold install, clean, interrupted cleanup, and an unwritable/missing root. Exercise a locked author run with an external scratch root and capture actual writes.
+2. **Shared enforcement.** Use the zeo maintainer’s installed, versioned `zeo-lint` in `make verify` and both Husky hooks. Bind its version, result and finding count to the exact adoption head for Council. Confirm tool adoption and the host-provisioned environment with their owners. Preserve the existing complete release gate and author stage split.
+3. **Signed release and installed consumers.** The reviewed source pins legacy locations in `deploy/hetzner/activate-v2.py`, `profrod-site.service`, `profrod-cron@.service`, `profrod-deploy-v2.sudoers` and the Hetzner controller. Inventory packages, immutable releases and the current pointer, fixed verbs, service identities, locks, logs and Caddy integration with the Pomar and target owners. Review moving tools into versioned `bin`, immutable release and activation state into `state/profrod-site`, and non-secret service metadata and logs into `config` and `logs`. Resolve OS-managed unit and sudo enrollment and the replacement for the legacy environment file with the target owner. Secrets stay in the authorized provisioning path outside the root. Rehearse verified deploy, restart and rollback on an isolated target, including old release readback and failure before pointer promotion. A successful rehearsal precedes an authorized cutover of fixed verbs and observed public targets.
+
+This is a migration plan. The source audit used the reviewed #473 Git objects and did not change installed or published paths. The #473 access and cutoff actions retain their current order.
+
 ## Subsequent items
 
 | Item | Next action |
 | --- | --- |
+| ZEO_ROOT adoption | Prepare the separate source and hook adoption PR using the plan above. Coordinate fixed-verb and installed path changes with the producer and target owners. |
 | Site PR 475 | Run own exact-head gate under dt host-lock and recheck source pins before release. The 48-hour point is December 8 at 08:37:18 UTC. |
 | Site PR 477 | Run own exact-head gate under dt host-lock and recheck source pins before release. The 48-hour point is December 8 at 12:25:08 UTC. |
 | Curriculum and stale streams | The README pointer is committed locally. Ledger's import PR 206 still needs its accepted merge receipt before the site pointer PR opens. The corrected #211 has owner approval. Recheck the separate archived website baseline closeout when Ledger files it. |
