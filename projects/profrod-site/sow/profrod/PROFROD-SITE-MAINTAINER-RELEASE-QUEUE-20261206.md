@@ -1,16 +1,16 @@
 ---
 sow: profrod-site-maintainer
-rev: 140
+rev: 141
 created: "2026-12-06"
 updated: "2026-12-08"
-supersedes: 58094561d77c2d83bbba13ef6962a9a87883bece:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 423ff7f1dbf1f5c1184c78b1298a523f69d23288:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: 58094561d77c2d83bbba13ef6962a9a87883bece
+last_head_sow_repo: 423ff7f1dbf1f5c1184c78b1298a523f69d23288
 last_head_work_repo: 6635b1b1bbf599b38fdb3fd6d79d420f57072600
 ledger:
   - claim: cdf-flashcard-download-own-gate
@@ -440,6 +440,12 @@ The editor sent paired source approvals for April 15 (missing completely at rand
 
 **Held-link batch 2.** Editor mail `589a8d4d-8276-4bdc-bbed-a81005982d23` reports 23 changed notes from March 10 through April 27. The verified before and after patch tables and `changed.txt` agree on 24 changed IDs. I matched all 62 checksums and all 58 stable patch IDs with the exact commit order through `af9cbae9d20c0e855ae8bb315570340e2f8702d1`, tree `355da0f2f8dbed888fc9f798a2b7a16fe2b82531`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH2-CUSTODY.json` (SHA-256 `00081294273c2247c08876c7624642c20bbb1e3905fe6b5c483e27c4dd48b29d`). Keep all 24 changed pins held for the paired delta and the rerun’s gate receipt. The editor’s full remap is under `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/held-links-batch2-20261207`.
 
+## Revision 141, ENG-UK stand-down
+
+On the Architect's stand-down (mail `e7280718`) I ended both of my lock waiters at 05:01 UTC. Neither had started: `profrod-site-maintainer-pr477-91fe6abe-r1` and `-pr480-12d1a5c5-r1`, both exit 143; no process of mine remains on ENG-UK. Reported to the Architect with PR 477's 12:25:08 UTC point.
+
+Round-two jobs are staged and checked but not submitted, under `r2/` in each evidence directory. Submit only after the Architect mails "ENG-UK go": `bash /Volumes/ZeoWorkCS/zeo/jobs/profrod-site-maintainer-pr477-91fe6abe/requeue.sh pr477-91fe6abe submit`, then the same for `pr480-12d1a5c5`.
+
 ## Revision 140, reviews complete except receipts; host lock risk
 
 **PR 481.** CX re-bound its FINAL at `0b8822ea` with no new gate (mail `8ccad6ae`, receipt `39a583eb`). Under Architect ruling `187f534f` PR 477 lands first; CC then rechecks overlap and files FINAL-CC and ENDORSE.
@@ -705,7 +711,7 @@ This is a migration plan. The source audit used the reviewed #473 Git objects an
 | Product usability | Apply the new code and token handling rule to the next applicable UI or CLI PR. Read `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/PRODUCT-USABILITY-INTAKE.md` (SHA-256 `1ebcf1d765a6f148cd44aa2c797054ace19089a3d41f09021c4e262c8206065d`) for the copy controls, credential input, and L7 intake. |
 | ZEO_ROOT adoption | PR 480 approved by the pair at `12d1a5c5`; Lows closed. Waiting on its receipt; lands after PR 477 and PR 481, rechecking overlap with the reviewers before any regate. Then rebase local commit `4872ce1d` (`--no-install` on the Makefile npx calls) on the new main, gate it and open its PR; wire zeo-lint when installed. Coordinate installed path changes with the release and target owners. |
 | Site PR 475 | Merged at `6635b1b1`. Refresh the daily-note continuation on it; release qualification is the producer's. |
-| Site PR 477 | Source approved at `91fe6abe`. Waiting on the ENG-UK receipt (lock risk, revision 140); then typed FINALs and Council registration. The 48-hour point is December 8 at 12:25:08 UTC. |
+| Site PR 477 | Source approved at `91fe6abe`. Stood down on ENG-UK (revision 141); submit round two on "ENG-UK go", then typed FINALs and Council registration. The 48-hour point is December 8 at 12:25:08 UTC. |
 | Site PR 481 | FINAL-CX filed. After PR 477 merges, CC rechecks overlap and files; then ask for registration. |
 | Curriculum and stale streams | The README pointer is committed locally. Ledger's import PR 206 still needs its accepted merge receipt before the site pointer PR opens. The corrected #211 has owner approval. Recheck the separate archived website baseline closeout when Ledger files it. |
 | Brand PR 3 | The December 7 checkpoint identified the v5 enrollment candidate. Verify the remaining review, installed readbacks, and operator signature before the attended merge. |
