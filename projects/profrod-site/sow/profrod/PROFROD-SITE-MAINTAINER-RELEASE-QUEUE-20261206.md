@@ -1,17 +1,17 @@
 ---
 sow: profrod-site-maintainer
-rev: 144
+rev: 145
 created: "2026-12-06"
 updated: "2026-12-08"
-supersedes: cfd0c6798bbd23749cb34b7dcb50aa45eb373135:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: cffc411359b8427c21a00972a8ae22ffb751918f:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: cfd0c6798bbd23749cb34b7dcb50aa45eb373135
-last_head_work_repo: f4fa1569d4b2582263c94b24d58ee7fbe7924a29
+last_head_sow_repo: cffc411359b8427c21a00972a8ae22ffb751918f
+last_head_work_repo: 77aea19678748d74dbc8e4f8bcea18a1449ee4c7
 ledger:
   - claim: cdf-flashcard-download-own-gate
     state: CLOSED
@@ -440,6 +440,12 @@ The editor sent paired source approvals for April 15 (missing completely at rand
 
 **Held-link batch 2.** Editor mail `589a8d4d-8276-4bdc-bbed-a81005982d23` reports 23 changed notes from March 10 through April 27. The verified before and after patch tables and `changed.txt` agree on 24 changed IDs. I matched all 62 checksums and all 58 stable patch IDs with the exact commit order through `af9cbae9d20c0e855ae8bb315570340e2f8702d1`, tree `355da0f2f8dbed888fc9f798a2b7a16fe2b82531`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH2-CUSTODY.json` (SHA-256 `00081294273c2247c08876c7624642c20bbb1e3905fe6b5c483e27c4dd48b29d`). Keep all 24 changed pins held for the paired delta and the rerun’s gate receipt. The editor’s full remap is under `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/held-links-batch2-20261207`.
 
+## Revision 145, PR 481 merged, PR 480 updated and gating
+
+PR 481's gate passed at `b50e4796` (14 of 14, checkout clean after the run; receipt `/Volumes/ZeoWorkCS/zeo/jobs/profrod-site-maintainer-pr481-b50e4796/capture-final/`), the pair filed, and wave 157 merged it at 08:30:32 UTC as `77aea19678748d74dbc8e4f8bcea18a1449ee4c7`.
+
+Merged that main into PR 480: head `07fe7a44d061982f21a60b8af87372c7de7f30c1` (tree `d1bf404b`), patch ID unchanged. Marked it ready and added its `sow:` line. ENG-UK job `profrod-site-maintainer-pr480-07fe7a44-r1` submitted 08:34:40 UTC.
+
 ## Revision 144, profrod-site requires up-to-date branches
 
 PR 481 had paired FINALs and Council approval (wave 153), but the Merger refused it: the repository ruleset requires the branch to be up to date with main (Architect mail `f5642b47`, no ruleset change). For every later profrod-site PR, update before the wave.
@@ -727,10 +733,10 @@ This is a migration plan. The source audit used the reviewed #473 Git objects an
 | Item | Next action |
 | --- | --- |
 | Product usability | Apply the new code and token handling rule to the next applicable UI or CLI PR. Read `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/PRODUCT-USABILITY-INTAKE.md` (SHA-256 `1ebcf1d765a6f148cd44aa2c797054ace19089a3d41f09021c4e262c8206065d`) for the copy controls, credential input, and L7 intake. |
-| ZEO_ROOT adoption | PR 480 approved by the pair at `12d1a5c5`; Lows closed. After PR 481 merges, merge main into it, gate the new head, get FINALs, mark ready and ask for the wave. Then rebase local commit `4872ce1d` (`--no-install` on the Makefile npx calls) on the new main, gate it and open its PR; wire zeo-lint when installed. Coordinate installed path changes with the release and target owners. |
+| ZEO_ROOT adoption | PR 480 is ready at `07fe7a44` on main `77aea196`. Collect the receipt, get FINALs at this head, then ask for the wave. Then gate the npx follow-up `4872ce1d`. Then rebase local commit `4872ce1d` (`--no-install` on the Makefile npx calls) on the new main, gate it and open its PR; wire zeo-lint when installed. Coordinate installed path changes with the release and target owners. |
 | Site PR 475 | Merged at `6635b1b1`. Refresh the daily-note continuation on it; release qualification is the producer's. |
 | Site PR 477 | Merged at `f4fa1569`. Release qualification is the producer's. |
-| Site PR 481 | At `b50e4796` on main `f4fa1569`. Collect the receipt, get FINAL-CC and FINAL-CX at this head, then mail the Architect to run the wave. If main moves first, update and regate. |
+| Site PR 481 | Merged at `77aea196`. Done. |
 | Curriculum and stale streams | The README pointer is committed locally. Ledger's import PR 206 still needs its accepted merge receipt before the site pointer PR opens. The corrected #211 has owner approval. Recheck the separate archived website baseline closeout when Ledger files it. |
 | Brand PR 3 | The December 7 checkpoint identified the v5 enrollment candidate. Verify the remaining review, installed readbacks, and operator signature before the attended merge. |
 | AdaBoost site PR 478 | Preserve the accepted preview while Studio clears the motion cut. The Studio target is December 13. Joint review precedes release. |
