@@ -1,22 +1,22 @@
 ---
 sow: profrod-site-maintainer
-rev: 149
+rev: 150
 created: "2026-12-06"
 updated: "2026-12-08"
-supersedes: 731eb79eb01abf55ce4bafae0423e31b76e6f757:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 28a107886c9ed33767a74a89498e059738621107:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: 731eb79eb01abf55ce4bafae0423e31b76e6f757
-last_head_work_repo: c493d5c87fc46db58e54e0b0f2e4485937559a3b
+last_head_sow_repo: 28a107886c9ed33767a74a89498e059738621107
+last_head_work_repo: 382597ef41f002d8ab74b884fc46b5d3dbbda8fc
 ledger:
   - claim: december-9-note-hold
-    state: PROGRESS
-    commit: rodriveracom/profrod-site@1d154157e6d9158699e397278b9e0b54ca00f8db
-    check: PR 485. Gate passed, FINAL-CC c44564c4 and FINAL-CX d970108f both approve. Merge ask 2200db6f sent to the Architect at 18:48 UTC. Merge and deployment not yet observed.
+    state: HELD
+    commit: rodriveracom/profrod-site@382597ef41f002d8ab74b884fc46b5d3dbbda8fc
+    check: PR 485 merged at 18:52:34 UTC. Not deployed: the live site served 72b2a44f at 18:55 UTC. Waits on the Architect's release decision (mail 475d5408).
   - claim: note-layout-migration-pr1
     state: PROGRESS
     commit: rodriveracom/profrod-site@0a85d95c08a6c23e22d03ce692526c052aa248a5
@@ -456,6 +456,14 @@ The editor sent paired source approvals for April 15 (missing completely at rand
 
 **Held-link batch 2.** Editor mail `589a8d4d-8276-4bdc-bbed-a81005982d23` reports 23 changed notes from March 10 through April 27. The verified before and after patch tables and `changed.txt` agree on 24 changed IDs. I matched all 62 checksums and all 58 stable patch IDs with the exact commit order through `af9cbae9d20c0e855ae8bb315570340e2f8702d1`, tree `355da0f2f8dbed888fc9f798a2b7a16fe2b82531`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH2-CUSTODY.json` (SHA-256 `00081294273c2247c08876c7624642c20bbb1e3905fe6b5c483e27c4dd48b29d`). Keep all 24 changed pins held for the paired delta and the rerun’s gate receipt. The editor’s full remap is under `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/held-links-batch2-20261207`.
 
+## Revision 150, PR 485 merged and not deployed
+
+**Merged** at 18:52:34 UTC in wave 217 as `382597ef`; its tree equals the gated tree `f072c326`.
+
+**Not deployed.** `X-Profrod-Release` still reads `72b2a44f` (December 2, 36 commits behind). That release dates the softmax note December 9 and the positional encoding note December 10, so each publishes as plain prose at its London midnight unless a newer release is activated first. This seat has no controller configuration. Past releases needed a producer qualification of exact main, a sealed archive with its review, and the operator present. Asked the Architect to assign a producer or accept the plain prose.
+
+**PR 484 rebuild** rechecked against `382597ef`: the merge is clean and the restore patch gives the same tree `eadd7158`. It still waits for the drawing job.
+
 ## Revision 149, PR 485 merge ask and the December 11 article
 
 **PR 485.** Both typed FINALs approve `1d154157` against gate STEPS `65a9cf41`. Merge ask `2200db6f` sent at 18:48 UTC. Deployment is due before 00:00 London.
@@ -786,7 +794,7 @@ This is a migration plan. The source audit used the reviewed #473 Git objects an
 
 | Item | Next action |
 | --- | --- |
-| December 9 hold, PR 485 | Merge ask sent. Confirm the merge and the deployment before 00:00 London. Attach the ENG-UK browser log to the record. |
+| December 9 hold, PR 485 | Merged. Deployment waits on the Architect's decision (mail `475d5408`). Attach the ENG-UK browser log to the record. |
 | Notes migration, PR 484 | After the drawing lands and PR 485 merges, build one head: `0a85d95c`, `figures.patch`, current main, the restore patch. Then ENG-UK gate, editor captures, FINALs, wave. Needed before December 10 London time. |
 | December 11 article | Apply `f57b2445` and `figures-article.patch` on `9fb78a30`, gate on ENG-UK, FINALs, merge before December 11 London time. |
 | Note template, PR 483 | After PR 484 merges, update, gate, FINALs, wave. |
