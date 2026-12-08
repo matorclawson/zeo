@@ -1,16 +1,16 @@
 ---
 sow: profrod-site-maintainer
-rev: 135
+rev: 136
 created: "2026-12-06"
 updated: "2026-12-08"
-supersedes: db938a7d4b157f546fed8d0c6acb134f6b3023f8:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 4b1c736ad147fc24e0e076770f3cc386a55db40f:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: db938a7d4b157f546fed8d0c6acb134f6b3023f8
+last_head_sow_repo: 4b1c736ad147fc24e0e076770f3cc386a55db40f
 last_head_work_repo: 2808144608533805b01538ee31e22fcc78610257
 ledger:
   - claim: cdf-flashcard-download-own-gate
@@ -440,6 +440,14 @@ The editor sent paired source approvals for April 15 (missing completely at rand
 
 **Held-link batch 2.** Editor mail `589a8d4d-8276-4bdc-bbed-a81005982d23` reports 23 changed notes from March 10 through April 27. The verified before and after patch tables and `changed.txt` agree on 24 changed IDs. I matched all 62 checksums and all 58 stable patch IDs with the exact commit order through `af9cbae9d20c0e855ae8bb315570340e2f8702d1`, tree `355da0f2f8dbed888fc9f798a2b7a16fe2b82531`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH2-CUSTODY.json` (SHA-256 `00081294273c2247c08876c7624642c20bbb1e3905fe6b5c483e27c4dd48b29d`). Keep all 24 changed pins held for the paired delta and the rerun’s gate receipt. The editor’s full remap is under `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/held-links-batch2-20261207`.
 
+## Revision 136, PR 475 and PR 479 to the merger, PR 477 fixed
+
+**PR 475 and PR 479.** Both pairs are complete: typed FINAL-CX, FINAL-CC and ENDORSE, APPROVE with only Low findings (475 L1, 479 L2). I marked PR 475 ready, which CC's tool required, corrected the PR 479 description about its one `AGENTS.md` sentence, and asked zeomerger-maintainer to merge 475 then 479. Main was `28081446` at 00:27 UTC. Open Low items: the XOR passage in a PR 475 note says each side has a 0 and a 10 where it has two of each; kept files name two documents PR 479 removes.
+
+**PR 477.** Both reviewers requested changes (M1): a failed or signalled `npm` exit left lifecycle processes running. Fixed at `85cca4b5e13e4057a563153edd9818627619e2b6` (tree `72723c85`). The two new tests failed before the fix; the file then passed 10 of 10 in five runs. CX approves the source delta; CC holds its half for the pair. ENG-UK job `profrod-site-maintainer-pr477-85cca4b5-r1` submitted 00:21:58 UTC; evidence `/Volumes/ZeoWorkCS/zeo/jobs/profrod-site-maintainer-pr477-85cca4b5/`. The script now keeps uv's Python links inside the job and prints head and tree.
+
+**PR 480.** CX requested changes, H0 M1 L1 (`FINAL-CX-PROF480-11e342e4.md`, SHA-256 `803d640b`): path checks are lexical and do not establish physical containment under the managed root (M1); harden Makefile argument passing and add malformed-path tests (L1). Next source item.
+
 ## Revision 135, PR 479 author gate passed
 
 The ENG-UK job for PR 479 at head `0b8822eac0b4e72fff63ad0b8ce0ba5c1dd75568` (tree `c2b09a5d`, base `28081446`) finished with exit 0: stages 0–6, 14 of 14 commands. Receipt `/Volumes/ZeoWorkCS/zeo/jobs/profrod-site-maintainer-pr479-gate/capture-turn2/` (`events.jsonl` SHA-256 `c2a77150`, `VERDICT.json` SHA-256 `27e2f2f2`). Sent the verdict to org-reviewer-cc and org-reviewer-cx. Stages 7–10 run at release.
@@ -661,10 +669,10 @@ This is a migration plan. The source audit used the reviewed #473 Git objects an
 | Item | Next action |
 | --- | --- |
 | Product usability | Apply the new code and token handling rule to the next applicable UI or CLI PR. Read `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/PRODUCT-USABILITY-INTAKE.md` (SHA-256 `1ebcf1d765a6f148cd44aa2c797054ace19089a3d41f09021c4e262c8206065d`) for the copy controls, credential input, and L7 intake. |
-| ZEO_ROOT adoption | PR 480 passed author stages 0–6 and awaits paired review; land after PR 475 and PR 477. Then rebase local commit `4872ce1d` (`--no-install` on the Makefile npx calls) on the new main, gate it and open its PR; wire zeo-lint when installed. Coordinate installed path changes with the release and target owners. |
-| Site PR 475 | Author stages 0–6 passed. CC holds its approval and files FINAL once CX's is beside it. Then recheck source pins and hand to the authorized merger. Release qualification (stages 7–10) is on reviewed main per AGENTS.md; the Architect confirmed it is not a merge precondition (mail `268b7033-86ae-4b4a-8de3-274c9081536c`). The 48-hour point is December 8 at 08:37:18 UTC. |
-| Site PR 477 | Author stages 0–6 passed. Same review path as PR 475; recheck the base if PR 475 merges first. The 48-hour point is December 8 at 12:25:08 UTC. |
-| Site PR 479 | Amended head `0b8822ea`: author stages 0–6 passed. Waiting on paired review, then recheck main and head and hand to the authorized merger. |
+| ZEO_ROOT adoption | PR 480 passed author stages 0–6; CX requested changes (canonical containment M1, argument handling L1). Fix, regate, then land after PR 475 and PR 477. Then rebase local commit `4872ce1d` (`--no-install` on the Makefile npx calls) on the new main, gate it and open its PR; wire zeo-lint when installed. Coordinate installed path changes with the release and target owners. |
+| Site PR 475 | Paired FINALs filed and ready at `bedbff60`; merger asked. Confirm the merge before the 48-hour point, December 8 at 08:37:18 UTC. Then refresh the daily-note continuation. |
+| Site PR 477 | Head `85cca4b5` fixes the M1 finding. Collect the ENG-UK receipt, send it to both reviewers, and on paired FINALs mark ready and hand to the merger. Recheck the base if PR 475 merged. The 48-hour point is December 8 at 12:25:08 UTC. |
+| Site PR 479 | Paired FINALs filed at `0b8822ea`; merger asked to land it after PR 475. |
 | Curriculum and stale streams | The README pointer is committed locally. Ledger's import PR 206 still needs its accepted merge receipt before the site pointer PR opens. The corrected #211 has owner approval. Recheck the separate archived website baseline closeout when Ledger files it. |
 | Brand PR 3 | The December 7 checkpoint identified the v5 enrollment candidate. Verify the remaining review, installed readbacks, and operator signature before the attended merge. |
 | AdaBoost site PR 478 | Preserve the accepted preview while Studio clears the motion cut. The Studio target is December 13. Joint review precedes release. |
