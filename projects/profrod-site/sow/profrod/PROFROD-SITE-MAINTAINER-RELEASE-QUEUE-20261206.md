@@ -1,18 +1,22 @@
 ---
 sow: profrod-site-maintainer
-rev: 154
+rev: 155
 created: "2026-12-06"
 updated: "2026-12-08"
-supersedes: 32281f0de3e9cd2475fa942c9314cf6d77f0b703:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 4fd5542bfe2c1bb0cc115fd0251c2d10e3fa84cd:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: 32281f0de3e9cd2475fa942c9314cf6d77f0b703
+last_head_sow_repo: 51143708579ad5c8c2f9000a0172c9c3c8e0bf8f
 last_head_work_repo: 382597ef41f002d8ab74b884fc46b5d3dbbda8fc
 ledger:
+  - claim: unpushed-branches
+    state: CLOSED
+    commit: rodriveracom/profrod-site@382597ef41f002d8ab74b884fc46b5d3dbbda8fc
+    check: Order 20c214bc. This seat's clones had 47 local-only branches and now have none. 35 are on a fork, 12 were deleted as already in main.
   - claim: december-9-note-hold
     state: CLOSED
     commit: rodriveracom/profrod-site@382597ef41f002d8ab74b884fc46b5d3dbbda8fc
@@ -839,6 +843,62 @@ The operator’s ruling in mail `61cb427b-cde4-4bd8-9eab-9c33d44bcdc8` applies t
 
 This is a migration plan. The source audit used the reviewed #473 Git objects and did not change installed or published paths. The #473 access and cutoff actions retain their current order.
 
+## Unpushed branches (order 20c214bc)
+
+Before: 47 local-only branches (41 in the main site clone, 5 in the second site clone, 1 in the org clone). After: 0. Two further merged branches that already tracked a remote were removed with their worktrees. The fork and upstream are private. No force push. Six merged or in-use `profrod/*` worktrees of the main clone stay in place: they are outside this seat's branch prefix.
+
+| Branch | Last local commit | Outcome |
+| --- | --- | --- |
+| `profrod-site-maintainer/adaboost-note-template-20261206` | `cfdeeb65b` | Pushed to the fork, tracking |
+| `profrod-site-maintainer/cdf-flashcards-current-20261205` | `15d12c454` | Pushed to the fork, tracking |
+| `profrod-site-maintainer/cot-scale-correction-20261127` | `33b74fcf2` | Deleted: in main; worktree removed |
+| `profrod-site-maintainer/curriculum-pointer-20261206` | `94f0e56b5` | Pushed to the fork earlier on December 8, tracking |
+| `profrod-site-maintainer/daily-notes-apr21-intake-20261207` | `8e56176c0` | Pushed to the fork earlier on December 8, tracking |
+| `profrod-site-maintainer/daily-notes-apr21-main-20261208` | `f43c78820` | Pushed to the fork earlier on December 8, tracking |
+| `profrod-site-maintainer/daily-notes-dec23-24-20261205` | `488781c90` | Pushed to the fork earlier on December 8, tracking |
+| `profrod-site-maintainer/daily-notes-dec23-27-20261206` | `bedbff609` | Deleted: in main; worktree removed |
+| `profrod-site-maintainer/daily-notes-dec25-27-20261206` | `4f4f2974e` | Pushed to the fork earlier on December 8, tracking |
+| `profrod-site-maintainer/daily-notes-dec28-30-20261206` | `8900b820d` | Pushed to the fork earlier on December 8, tracking |
+| `profrod-site-maintainer/daily-notes-dec28-30-v4-20261206` | `c5e47af91` | Pushed to the fork earlier on December 8, tracking |
+| `profrod-site-maintainer/daily-notes-dec28-jan2-20261206` | `62d37398a` | Pushed to the fork earlier on December 8, tracking |
+| `profrod-site-maintainer/daily-notes-december-base-20261206` | `5b84903c5` | Pushed to the fork earlier on December 8, tracking |
+| `profrod-site-maintainer/daily-notes-february-reviewed-20261206` | `ca1b5c6bd` | Pushed to the fork earlier on December 8, tracking |
+| `profrod-site-maintainer/daily-notes-jan3-10-20261206` | `8053a22c0` | Pushed to the fork earlier on December 8, tracking |
+| `profrod-site-maintainer/daily-notes-jan3-12-20261206` | `c49865334` | Pushed to the fork earlier on December 8, tracking |
+| `profrod-site-maintainer/daily-notes-january-20261206` | `351b9b1b5` | Pushed to the fork earlier on December 8, tracking |
+| `profrod-site-maintainer/daily-notes-january-reviewed-20261206` | `f65ec9d86` | Pushed to the fork earlier on December 8, tracking |
+| `profrod-site-maintainer/daily-notes-mar13-preview-20261207` | `7bf2c11ef` | Pushed to the fork earlier on December 8, tracking |
+| `profrod-site-maintainer/december-note-corrections-20261127` | `b73e42727` | Deleted: in main; worktree removed |
+| `profrod-site-maintainer/hide-empty-note-comic-20261129` | `ca0cc4d61` | Deleted: in main; worktree removed |
+| `profrod-site-maintainer/installer-process-group-exit-20261206` | `85cca4b5e` | Deleted: in main; worktree removed |
+| `profrod-site-maintainer/installer-teardown-observation-20261205` | `d3f5c47cd` | Deleted: in main; worktree removed |
+| `profrod-site-maintainer/math-controller-fixture-timeout-20261204` | `bd4743d49` | Deleted: in main; worktree removed |
+| `profrod-site-maintainer/note-template-rebase-20261126` | `1e15010b7` | Deleted: in main; worktree removed |
+| `profrod-site-maintainer/proofreader-config-20261127` | `733e2196a` | Pushed to the fork, tracking |
+| `profrod-site-maintainer/release-media-store-20261126` | `06cef9943` | Pushed to the fork, tracking |
+| `profrod-site-maintainer/reviewed-profile-conflict-20261204` | `83ee6ae45` | Pushed to the fork, tracking |
+| `profrod-site-maintainer/structured-note-rollout-20261126` | `e8ce1f546` | Pushed to the fork, tracking |
+| `profrod/clean-checkout-character-assets-20261117` | `3ac4f3ab2` | Pushed to the fork, tracking |
+| `profrod/convolution-phone-fieldset-20261104` | `a224c0c47` | Deleted: in main; no worktree |
+| `profrod/explorable-content-lint-20261104` | `c26baa8c0` | Deleted: in main; no worktree |
+| `profrod/flashcard-dates-20261117` | `dfa256aa6` | On the fork (the fork copy is 3 commits ahead of the local one), tracking |
+| `profrod/flashcards-051-100-20261117` | `fcbcb8c27` | Pushed to the fork, tracking |
+| `profrod/flashcards-101-150-20261117` | `2f268d3be` | Pushed to the fork, tracking |
+| `profrod/flashcards-151-200-20261117` | `cd659dbdf` | Pushed to the fork, tracking |
+| `profrod/flashcards-201-250-20261117` | `6a52e71a5` | Pushed to the fork, tracking |
+| `profrod/flashcards-251-300-20261117` | `f999fa55e` | Pushed to the fork, tracking |
+| `profrod/makefile-help-doctor-hooks-20261120` | `e98c48696` | Pushed to the fork, tracking |
+| `profrod/public-changelog-20261120` | `8650566dc` | Pushed to the fork, tracking |
+| `profrod/release-search-metadata-20261104` | `0d390cfa0` | Deleted: in main; no worktree |
+| `profrod/sample-verify-execute-v1` | `f2d0d95a9` | Pushed to the fork, tracking |
+| `profrod/thought-model-pipelines-20261029` | `479f23002` | Pushed to the fork, tracking |
+| `pr479-agents-sentence` | `0b8822eac` | Deleted: in main; no worktree (second site clone) |
+| `profrod-site-maintainer/dec9-hold-20261208` | `1d154157e` | Deleted: in main; worktree removed (second site clone) |
+| `profrod-site-maintainer/zeo-root-author-env-20261207` | `12d1a5c58` | Deleted: in main; clone detached (second site clone) |
+| `profrod-site-maintainer/makefile-npx-no-install-20261207` | `1e39ace6a` | Already on the fork, tracking set (second site clone) |
+| `profrod-site-maintainer/note-template-split-20261208` | `cca4e905e` | Already on the fork, tracking set (second site clone) |
+| `profrod-site-maintainer/seat-instructions-20261207` | `172fd5d5` | Org clone: superseded by fork commit ae6ba82f (same parent and patch id); local branch reset to it |
+
 ## Subsequent items
 
 | Item | Next action |
@@ -846,7 +906,7 @@ This is a migration plan. The source audit used the reviewed #473 Git objects an
 | December 9 hold, PR 485 | Live. Recheck the two held notes just after 00:00 London. |
 | Notes migration, PR 484 | Captures and both FINALs, merge by December 9 12:00 UTC, then queue the release gate on the merged main. |
 | December 11 article | Collect the gate receipt, open the PR after PR 484 merges, FINALs, merge and release before December 11 London time. |
-| Unpushed branches | Push or delete with a reason, remove merged worktrees, mail the Architect the counts by December 9 at 12:00 UTC. |
+| Unpushed branches | Done December 8. See the table below. |
 | Note template, PR 483 | After PR 484 merges, update, gate, FINALs, wave. |
 | npx follow-up, PR 482 | After PR 483, update, regate, FINALs, wave. |
 | Product usability | Apply the new code and token handling rule to the next applicable UI or CLI PR. Read `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/PRODUCT-USABILITY-INTAKE.md` (SHA-256 `1ebcf1d765a6f148cd44aa2c797054ace19089a3d41f09021c4e262c8206065d`) for the copy controls, credential input, and L7 intake. |
