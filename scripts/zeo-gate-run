@@ -18,6 +18,10 @@
 #   ZEO_RESULT  $ZEO_STAGE/result: put logs, exit codes and receipts here; it is kept
 #   TMPDIR      $ZEO_STAGE/tmp
 # The runner exits with COMMAND's status. The kept result directory is printed on stderr.
+# Every job end, including a lock timeout or the disk floor, appends one JSON line to
+# $ZEO_ROOT/state/hosts/outcomes.jsonl for the Hosts overview: job, submitted, started (null
+# when the job never held the lock), ended (RFC 3339 UTC), exit and outcome (pass, fail,
+# timed-out or cancelled). It records no command line or environment.
 # Environment: ZEO_GATES_ROOT (default /srv/zeo-gates, later /srv/zeo).
 set -euo pipefail
 umask 077
@@ -54,15 +58,45 @@ lock=$root/.runner.lock
 archive=$root/stage-archive
 [[ -d "$root/tmp" && ! -L "$root/tmp" ]] || { echo "zeo-gate-run: missing $root/tmp" >&2; exit 2; }
 
+now() { date -u +%Y-%m-%dT%H:%M:%SZ; }
+submitted=$(now)
+started=
+signalled=
+# One line per job end; a failed write never changes the job's exit status. The job name is
+# validated above, so it needs no JSON escaping. One short O_APPEND write keeps lines whole.
+record_outcome() {
+    local status=$1 outcome=fail started_json=null
+    if ((status == 0)); then
+        outcome=pass
+    elif [[ -n "$signalled" ]]; then
+        outcome=cancelled
+    elif [[ -z "$started" && $status == 75 ]] || ((status == 124)); then
+        outcome=timed-out
+    fi
+    [[ -n "$started" ]] && started_json="\"$started\""
+    (
+        umask 022
+        mkdir -p "$root/state/hosts" &&
+            printf '{"job":"%s","submitted":"%s","started":%s,"ended":"%s","exit":%d,"outcome":"%s"}\n' \
+                "$job" "$submitted" "$started_json" "$(now)" "$status" "$outcome" >> "$root/state/hosts/outcomes.jsonl"
+    ) 2>/dev/null || echo "zeo-gate-run: could not record the outcome" >&2
+}
+
+# While queued there is no stage yet: a signal records a cancelled job that never started.
+trap 'signalled=1; record_outcome 130; exit 130' INT
+trap 'signalled=1; record_outcome 143; exit 143' TERM
+trap 'signalled=1; record_outcome 129; exit 129' HUP
 exec 9<>"$lock"
 if ! flock -w "$wait_seconds" 9; then
     echo "zeo-gate-run: runner lock still busy after ${wait_seconds}s" >&2
+    record_outcome 75
     exit 75
 fi
 
 free_mib=$(df -Pm "$root/tmp" | awk 'NR == 2 { print $4 }')
 if ((free_mib < min_free_mib)); then
     echo "zeo-gate-run: ${free_mib} MiB free in $root/tmp, need ${min_free_mib}" >&2
+    record_outcome 73
     exit 73
 fi
 
@@ -70,6 +104,7 @@ if [[ -d "$archive" && ! -L "$archive" ]]; then
     find "$archive" -mindepth 1 -maxdepth 1 -type d -mtime +7 -exec rm -rf --one-file-system -- {} + 2>/dev/null || true
 fi
 stage=$(mktemp -d -p "$ZEO_ROOT/tmp" "$job.XXXXXXXX")
+started=$(now)
 kept=$archive/$(basename "$stage")
 child=
 
@@ -97,12 +132,13 @@ finish() {
     else
         echo "zeo-gate-run: stage removed; result kept in $kept" >&2
     fi
+    record_outcome "$status"
     exit "$status"
 }
 trap finish EXIT
-trap 'exit 130' INT
-trap 'exit 143' TERM
-trap 'exit 129' HUP
+trap 'signalled=1; exit 130' INT
+trap 'signalled=1; exit 143' TERM
+trap 'signalled=1; exit 129' HUP
 
 mkdir -m 700 "$stage/result" "$stage/tmp"
 echo "zeo-gate-run: job $job, stage $stage" >&2

@@ -54,8 +54,39 @@ mkdir -p "$root/stage-archive/old.x" "$root/stage-archive/new.x"; touch -d '-8 d
 run t-prune -- true
 check "archive entries older than 7 days are pruned" '[[ ! -e $root/stage-archive/old.x && -d $root/stage-archive/new.x ]]'
 
+lines_before=$(wc -l < "$root/state/hosts/outcomes.jsonl")
 run "bad/name" -- true
 check "invalid job name exits 2" '[[ $rc == 2 ]]'
+check "invalid job name records no outcome" '[[ $(wc -l < "$root/state/hosts/outcomes.jsonl") == "$lines_before" ]]'
+
+outcome() { grep "\"job\":\"$1\"" "$root/state/hosts/outcomes.jsonl"; }
+fields() {
+    outcome "$1" | python3 -c 'import json, sys
+line = json.loads(sys.stdin.readline())
+assert sorted(line) == ["ended", "exit", "job", "outcome", "started", "submitted"], line
+print(line["exit"], line["outcome"], "started" if line["started"] else "null")'
+}
+check "outcome file is world-readable" '[[ $(stat -c %a "$root/state/hosts/outcomes.jsonl") == 644 ]]'
+check "pass is recorded" '[[ $(fields t-pass) == "0 pass started" ]]'
+check "failure is recorded" '[[ $(fields t-fail) == "3 fail started" ]]'
+check "disk floor is recorded without a start" '[[ $(fields t-full) == "73 fail null" ]]'
+check "lock timeout is recorded as timed-out" '[[ $(fields t-busy) == "75 timed-out null" ]]'
+check "TERM is recorded as cancelled" '[[ $(fields t-term) == "143 cancelled started" ]]'
+run t-timeout -- bash -c 'exit 124'
+check "a timeout(1) exit is recorded as timed-out" '[[ $(fields t-timeout) == "124 timed-out started" ]]'
+check "times are RFC 3339 UTC" 'outcome t-pass | grep -Eq "\"submitted\":\"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z\",\"started\":\"[^\"]+Z\",\"ended\":\"[^\"]+Z\""'
+check "no command line is recorded" '! grep -q "hello\|sleep\|bash" "$root/state/hosts/outcomes.jsonl"'
+exec 8<>"$root/.runner.lock"; flock 8
+"$runner" --min-free-mib 1 --wait 3 t-queued -- true 2>"$root/stderr" &
+pid=$!
+sleep 1; kill -TERM "$pid"; rc=0; wait "$pid" || rc=$?
+flock -u 8; exec 8>&-
+check "TERM while queued is recorded as cancelled" '[[ $rc == 143 && $(fields t-queued) == "143 cancelled null" && $(stages) == 0 ]]'
+
+chmod 444 "$root/state/hosts/outcomes.jsonl"
+run t-unwritable -- true
+chmod 644 "$root/state/hosts/outcomes.jsonl"
+check "an unwritable outcome file does not change the exit" '[[ $rc == 0 ]] && grep -q "could not record the outcome" "$root/stderr"'
 
 echo "failures=$failures"
 ((failures == 0))
