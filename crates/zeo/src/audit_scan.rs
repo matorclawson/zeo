@@ -348,8 +348,10 @@ pub(super) fn stale_temp(
             Err(error) => discovery_error = Some(error),
         }
     }
+    // Only macOS adds a candidate or a discovery error above; elsewhere both stay mutable but
+    // untouched, so borrow them once to keep Linux Clippy's unused_mut quiet.
     #[cfg(not(target_os = "macos"))]
-    let _ = &mut discovery_error;
+    let _ = (&mut candidates, &mut discovery_error);
     let mut starts = std::collections::BTreeSet::new();
     for candidate in candidates {
         match candidate.canonicalize() {
