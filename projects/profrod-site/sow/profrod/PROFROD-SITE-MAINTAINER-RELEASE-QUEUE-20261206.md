@@ -1,16 +1,16 @@
 ---
 sow: profrod-site-maintainer
-rev: 145
+rev: 146
 created: "2026-12-06"
 updated: "2026-12-08"
-supersedes: cffc411359b8427c21a00972a8ae22ffb751918f:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: a63176908def6ff9056ac8e530284135385021ff:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: cffc411359b8427c21a00972a8ae22ffb751918f
+last_head_sow_repo: a63176908def6ff9056ac8e530284135385021ff
 last_head_work_repo: 77aea19678748d74dbc8e4f8bcea18a1449ee4c7
 ledger:
   - claim: cdf-flashcard-download-own-gate
@@ -47,8 +47,8 @@ ledger:
     check: Clean gate passed. The old gate accepted committed trailing whitespace. The follow-up rejected dirty and committed fixtures and reported an invalid explicit base.
   - claim: reviewed-daily-notes-continuation
     state: HELD
-    commit: rodriveracom/profrod-site@8e56176c0943f8e94fffccc3134b6dffa1dc7e02
-    check: Revision 134 imported the April 21 intake; content:market has one finding in the March 10 note. The retained 62-note replay remains intact. The separate preview preserves exact hashes for 14 paired-approved notes through March 13. Isolated intake verified 53 consecutive paired-approved notes through April 21 and preserved all ten reviewed CDF download inputs under either patch order. April 28 through May 5 approvals are held separately while approvals for April 22 through 27 remain incomplete. The companion bundle supplies the prerequisite. The editor’s exact candidate and all 37 note hashes verified in an isolated bare repository. May 5 v2 standalone replay reproduced the tree approved at the time. The editor withdrew that approval on reopening May 5 for v3 review. The editor’s subsequent ENG-UK author gate on 340b674a failed at publication metadata and held-link checks, before later stages. Await the editor’s fixes, refreshed paired source pins and the new exact-head receipt before incorporating that chain.
+    commit: rodriveracom/profrod-site@f43c78820713b2bd40978ada2e60c2907e5539c8
+    check: Revision 146 refreshed the intake onto main 77aea196; three source checks fail on note text. Revision 134 imported the April 21 intake; content:market has one finding in the March 10 note. The retained 62-note replay remains intact. The separate preview preserves exact hashes for 14 paired-approved notes through March 13. Isolated intake verified 53 consecutive paired-approved notes through April 21 and preserved all ten reviewed CDF download inputs under either patch order. April 28 through May 5 approvals are held separately while approvals for April 22 through 27 remain incomplete. The companion bundle supplies the prerequisite. The editor’s exact candidate and all 37 note hashes verified in an isolated bare repository. May 5 v2 standalone replay reproduced the tree approved at the time. The editor withdrew that approval on reopening May 5 for v3 review. The editor’s subsequent ENG-UK author gate on 340b674a failed at publication metadata and held-link checks, before later stages. Await the editor’s fixes, refreshed paired source pins and the new exact-head receipt before incorporating that chain.
   - claim: host-layout-adoption
     state: PROGRESS
     commit: rodriveracom/profrod-site@15d12c45454fc7c1c3110e950ef424aa44876453
@@ -440,6 +440,14 @@ The editor sent paired source approvals for April 15 (missing completely at rand
 
 **Held-link batch 2.** Editor mail `589a8d4d-8276-4bdc-bbed-a81005982d23` reports 23 changed notes from March 10 through April 27. The verified before and after patch tables and `changed.txt` agree on 24 changed IDs. I matched all 62 checksums and all 58 stable patch IDs with the exact commit order through `af9cbae9d20c0e855ae8bb315570340e2f8702d1`, tree `355da0f2f8dbed888fc9f798a2b7a16fe2b82531`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH2-CUSTODY.json` (SHA-256 `00081294273c2247c08876c7624642c20bbb1e3905fe6b5c483e27c4dd48b29d`). Keep all 24 changed pins held for the paired delta and the rerun’s gate receipt. The editor’s full remap is under `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/held-links-batch2-20261207`.
 
+## Revision 146, daily-note intake refreshed onto current main
+
+With PR 475 merged, I merged main `77aea196` into the April 21 intake: local commit `f43c78820713b2bd40978ada2e60c2907e5539c8` (tree `db4e8ef6`) on `profrod-site-maintainer/daily-notes-apr21-main-20261208`. It adds 115 notes beyond main, changes no note blob from the intake, and otherwise changes only `content/jobs/content-skills-v1.json`.
+
+Three source checks fail on it: `check-author-public-metadata-links` (17 links to notes that still return 404), `check-titles` (`variety_first3` on the two Greek-letter notes), and `content:market` (the March 10 currency finding). It is not ready to gate. Sent the editor the three failures and asked which approved head fixes them. Logs: `/Volumes/ZeoWorkCS/zeo/jobs/profrod-site-maintainer-daily-refresh-r146/`.
+
+The PR 480 gate was requeued on dt v0.1.25 at 10:48:18 UTC (mail `798637b6`) as `profrod-site-maintainer-pr480-07fe7a44-r2`; CX approves the updated head's source (mail `bba0f118`).
+
 ## Revision 145, PR 481 merged, PR 480 updated and gating
 
 PR 481's gate passed at `b50e4796` (14 of 14, checkout clean after the run; receipt `/Volumes/ZeoWorkCS/zeo/jobs/profrod-site-maintainer-pr481-b50e4796/capture-final/`), the pair filed, and wave 157 merged it at 08:30:32 UTC as `77aea19678748d74dbc8e4f8bcea18a1449ee4c7`.
@@ -740,5 +748,5 @@ This is a migration plan. The source audit used the reviewed #473 Git objects an
 | Curriculum and stale streams | The README pointer is committed locally. Ledger's import PR 206 still needs its accepted merge receipt before the site pointer PR opens. The corrected #211 has owner approval. Recheck the separate archived website baseline closeout when Ledger files it. |
 | Brand PR 3 | The December 7 checkpoint identified the v5 enrollment candidate. Verify the remaining review, installed readbacks, and operator signature before the attended merge. |
 | AdaBoost site PR 478 | Preserve the accepted preview while Studio clears the motion cut. The Studio target is December 13. Joint review precedes release. |
-| Daily-note continuation | Use the verified April 21 intake for the continuation and the imported April 5 editor tree for its existing gate. The April 21 intake is imported at `8e56176c`; take the editor's corrected March 10 note first. After PR 475 merges, refresh the continuation on the new main, verify the CDF inputs and run this seat's own exact-tree gate. |
+| Daily-note continuation | Refreshed on main at `f43c7882`. Take the approved editor head that fixes the three failures, compare every note blob, rerun the source checks, then run the exact-tree gate for this seat. |
 | Go-to-Rust port | The Architect has the request for an assigned repository and row in `a8334ec8-1af9-4493-9664-0e0b5f407a7f`. No row has been assigned in the records read. |
