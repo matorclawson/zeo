@@ -7,7 +7,17 @@ use std::{
 pub const ROOT_DIRS: &[&str] = &[
     "bin", "cache", "tmp", "work", "jobs", "config", "state", "logs",
 ];
-pub const CACHE_DIRS: &[&str] = &["go-build", "go-mod", "cargo-target", "npm"];
+/// Shared caches under `ZEO_ROOT/cache`. `cargo` is `CARGO_HOME`, `rustup` is `RUSTUP_HOME` and
+/// `dl` holds downloaded toolchain archives. A seat's own npm cache goes under `npm/<seat>`.
+pub const CACHE_DIRS: &[&str] = &[
+    "go-build",
+    "go-mod",
+    "cargo-target",
+    "npm",
+    "cargo",
+    "rustup",
+    "dl",
+];
 
 pub fn configured_root() -> io::Result<PathBuf> {
     let root = env::var_os("ZEO_ROOT")
@@ -140,6 +150,63 @@ fn check_dirs(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A disposable root below the current directory, removed on drop.
+    struct Root(PathBuf);
+
+    impl Drop for Root {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    fn layout_root(name: &str) -> Root {
+        use std::time::{SystemTime, UNIX_EPOCH};
+        let nanos = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let base = env::current_dir().unwrap().canonicalize().unwrap();
+        let root = Root(base.join(format!(
+            ".layout-fixture-{name}-{}-{nanos:x}",
+            std::process::id()
+        )));
+        for dir in ROOT_DIRS {
+            fs::create_dir_all(root.0.join(dir)).unwrap();
+        }
+        for dir in CACHE_DIRS {
+            fs::create_dir(root.0.join("cache").join(dir)).unwrap();
+        }
+        root
+    }
+
+    #[test]
+    fn layout_accepts_toolchain_homes_and_seat_npm_caches() {
+        let root = layout_root("accepts");
+        for dir in ["cargo", "rustup", "dl"] {
+            assert!(CACHE_DIRS.contains(&dir), "{dir}");
+        }
+        fs::create_dir(root.0.join("cache/npm/dt-newsletter")).unwrap();
+        let findings = audit_layout(&root.0).unwrap();
+        assert!(findings.missing.is_empty(), "{findings:?}");
+        assert!(findings.unexpected.is_empty(), "{findings:?}");
+    }
+
+    #[test]
+    fn layout_flags_unnamed_cache_entries_and_missing_homes() {
+        let root = layout_root("flags");
+        fs::create_dir(root.0.join("cache/zeoreviewer")).unwrap();
+        fs::remove_dir(root.0.join("cache/rustup")).unwrap();
+        let findings = audit_layout(&root.0).unwrap();
+        assert_eq!(
+            findings.unexpected.into_iter().collect::<Vec<_>>(),
+            [root.0.join("cache/zeoreviewer")]
+        );
+        assert_eq!(
+            findings.missing.into_iter().collect::<Vec<_>>(),
+            [root.0.join("cache/rustup")]
+        );
+    }
 
     #[test]
     fn scratch_rejects_bad_prefixes() {
