@@ -22,9 +22,19 @@
 # $ZEO_ROOT/state/hosts/outcomes.jsonl for the Hosts overview: job, submitted, started (null
 # when the job never held the lock), ended (RFC 3339 UTC), exit and outcome (pass, fail,
 # timed-out or cancelled). It records no command line or environment.
+# A queued job whose client has gone (its parent process ended, e.g. a closed ssh session) is
+# cancelled within a few seconds instead of holding its place in the queue. A vanished client
+# never stops the runner from recording the outcome: the runner ignores SIGPIPE, and COMMAND
+# is forked with SIGPIPE at its default (unless the runner itself was started ignoring it).
 # Environment: ZEO_GATES_ROOT (default /srv/zeo-gates, later /srv/zeo).
 set -euo pipefail
 umask 077
+# A closed client leaves stdout and stderr as dead pipes. Without this, the first write to them
+# (even bash's own report of a killed child) ends the runner before it records the outcome.
+trap '' PIPE
+parent=$PPID
+# Runner messages go to stderr; a failed write must never change the exit or skip the outcome.
+say() { echo "zeo-gate-run: $*" >&2 || true; }
 
 usage() {
     sed -n '4,5p' "$0" | sed 's/^# *//' >&2
@@ -48,7 +58,7 @@ done
 job=$1
 [[ "$2" == "--" ]] || usage
 shift 2
-[[ "$job" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$ ]] || { echo "zeo-gate-run: invalid job name: $job" >&2; exit 2; }
+[[ "$job" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$ ]] || { say "invalid job name: $job"; exit 2; }
 [[ "$wait_seconds" =~ ^[0-9]+$ && "$min_free_mib" =~ ^[0-9]+$ ]] || usage
 
 root=${ZEO_GATES_ROOT:-/srv/zeo-gates}
@@ -56,7 +66,7 @@ root=${ZEO_GATES_ROOT:-/srv/zeo-gates}
 ZEO_ROOT=$root
 lock=$root/.runner.lock
 archive=$root/stage-archive
-[[ -d "$root/tmp" && ! -L "$root/tmp" ]] || { echo "zeo-gate-run: missing $root/tmp" >&2; exit 2; }
+[[ -d "$root/tmp" && ! -L "$root/tmp" ]] || { say "missing $root/tmp"; exit 2; }
 
 now() { date -u +%Y-%m-%dT%H:%M:%SZ; }
 submitted=$(now)
@@ -79,23 +89,38 @@ record_outcome() {
         mkdir -p "$root/state/hosts" &&
             printf '{"job":"%s","submitted":"%s","started":%s,"ended":"%s","exit":%d,"outcome":"%s"}\n' \
                 "$job" "$submitted" "$started_json" "$(now)" "$status" "$outcome" >> "$root/state/hosts/outcomes.jsonl"
-    ) 2>/dev/null || echo "zeo-gate-run: could not record the outcome" >&2
+    ) 2>/dev/null || say "could not record the outcome"
 }
 
 # While queued there is no stage yet: a signal records a cancelled job that never started.
 trap 'signalled=1; record_outcome 130; exit 130' INT
 trap 'signalled=1; record_outcome 143; exit 143' TERM
 trap 'signalled=1; record_outcome 129; exit 129' HUP
+# The client is gone when the runner's original parent has ended (it is re-parented).
+client_gone() { [[ "$(ps -o ppid= -p $$ 2>/dev/null | tr -d ' ')" != "$parent" ]]; }
 exec 9<>"$lock"
-if ! flock -w "$wait_seconds" 9; then
-    echo "zeo-gate-run: runner lock still busy after ${wait_seconds}s" >&2
-    record_outcome 75
-    exit 75
-fi
+# Queue in short attempts, so a job whose client has gone gives up its place in the queue.
+deadline=$((SECONDS + wait_seconds))
+while :; do
+    left=$((deadline - SECONDS))
+    ((left > 0)) || left=0
+    flock -w $((left < 5 ? left : 5)) 9 && break
+    if client_gone; then
+        signalled=1
+        say "client gone while queued; job cancelled"
+        record_outcome 129
+        exit 129
+    fi
+    if ((left == 0 || SECONDS >= deadline)); then
+        say "runner lock still busy after ${wait_seconds}s"
+        record_outcome 75
+        exit 75
+    fi
+done
 
 free_mib=$(df -Pm "$root/tmp" | awk 'NR == 2 { print $4 }')
 if ((free_mib < min_free_mib)); then
-    echo "zeo-gate-run: ${free_mib} MiB free in $root/tmp, need ${min_free_mib}" >&2
+    say "${free_mib} MiB free in $root/tmp, need ${min_free_mib}"
     record_outcome 73
     exit 73
 fi
@@ -127,10 +152,10 @@ finish() {
         rm -rf --one-file-system -- "$stage"
     fi
     if [[ -e "$stage" ]]; then
-        echo "zeo-gate-run: could not remove $stage" >&2
+        say "could not remove $stage"
         ((status)) || status=70
     else
-        echo "zeo-gate-run: stage removed; result kept in $kept" >&2
+        say "stage removed; result kept in $kept"
     fi
     record_outcome "$status"
     exit "$status"
@@ -141,7 +166,7 @@ trap 'signalled=1; exit 143' TERM
 trap 'signalled=1; exit 129' HUP
 
 mkdir -m 700 "$stage/result" "$stage/tmp"
-echo "zeo-gate-run: job $job, stage $stage" >&2
+say "job $job, stage $stage"
 if ((input_tar)); then
     mkdir -m 700 "$stage/input"
     tar -xf - -C "$stage/input"
@@ -150,9 +175,12 @@ fi
 cd "$stage"
 export ZEO_STAGE=$stage ZEO_RESULT=$stage/result TMPDIR=$stage/tmp
 # Own process group, so an interrupted run takes the whole job down with it. Lock fd 9 stays
-# with the runner: a job's leftover background processes cannot hold the lock.
+# with the runner: a job's leftover background processes cannot hold the lock. The job is forked
+# with SIGPIPE at its default; the runner ignores it again straight after the fork.
+trap - PIPE
 setsid "$@" 9>&- <&0 &
 child=$!
+trap '' PIPE
 status=0
 wait "$child" || status=$?
 child=

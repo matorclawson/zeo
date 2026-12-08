@@ -83,6 +83,33 @@ sleep 1; kill -TERM "$pid"; rc=0; wait "$pid" || rc=$?
 flock -u 8; exec 8>&-
 check "TERM while queued is recorded as cancelled" '[[ $rc == 143 && $(fields t-queued) == "143 cancelled null" && $(stages) == 0 ]]'
 
+# 8 Dec defect: a queued job whose client went away held its place and recorded nothing.
+exec 8<>"$root/.runner.lock"; flock 8
+# The client stays for a second, so the runner starts with a live parent, then goes away.
+setsid bash -c '"$1" --min-free-mib 1 --wait 120 t-orphan -- true 2>/dev/null & echo $! > "$2/orphan.pid"; sleep 1' _ "$runner" "$root"
+opid=$(cat "$root/orphan.pid")
+for _ in $(seq 150); do kill -0 "$opid" 2>/dev/null || break; sleep 0.1; done
+check "a queued job whose client is gone gives up its place" '! kill -0 "$opid" 2>/dev/null'
+check "a queued job whose client is gone is recorded as cancelled" '[[ $(fields t-orphan) == "129 cancelled null" && $(stages) == 0 ]]'
+
+mkfifo "$root/err.fifo"
+cat "$root/err.fifo" > /dev/null &
+reader=$!
+"$runner" --min-free-mib 1 --wait 120 t-deadpipe -- true 2>"$root/err.fifo" &
+pid=$!
+sleep 1; kill "$reader"; wait "$reader" 2>/dev/null || true
+kill -TERM "$pid"; pkill -TERM -P "$pid" -x flock || true
+rc=0; wait "$pid" || rc=$?
+check "TERM while queued with a dead stderr is still recorded" '[[ $rc == 143 && $(fields t-deadpipe) == "143 cancelled null" ]]'
+flock -u 8; exec 8>&-
+
+# Start the runner with SIGPIPE at its default (the test's own shell may have inherited it
+# ignored, which bash cannot undo), then check that the job gets the default back. The job's
+# shell reads its own status with builtins: awk would report its own SIGPIPE handling.
+rc=0; python3 -c 'import os, signal, sys; signal.signal(signal.SIGPIPE, signal.SIG_DFL); os.execv(sys.argv[1], sys.argv[1:])' \
+    "$runner" --min-free-mib 1 t-sigpipe -- bash -c 'while read -r k v; do [[ $k == SigIgn: ]] && echo "$v"; done < /proc/$$/status > "$ZEO_RESULT/sigign"; true' 2>"$root/stderr" || rc=$?
+check "the job starts with SIGPIPE at its default" '[[ $rc == 0 ]] && (( (16#$(cat "$root"/stage-archive/t-sigpipe.*/sigign) & 0x1000) == 0 ))'
+
 chmod 444 "$root/state/hosts/outcomes.jsonl"
 run t-unwritable -- true
 chmod 644 "$root/state/hosts/outcomes.jsonl"
