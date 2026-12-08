@@ -1,16 +1,16 @@
 ---
 sow: profrod-site-maintainer
-rev: 153
+rev: 154
 created: "2026-12-06"
 updated: "2026-12-08"
-supersedes: 5392c93ff84b7482b9f2d0aa79d05081de4c503b:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 32281f0de3e9cd2475fa942c9314cf6d77f0b703:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: c696f6a1aab6f42abdb93a684ced787fb9496c34
+last_head_sow_repo: 32281f0de3e9cd2475fa942c9314cf6d77f0b703
 last_head_work_repo: 382597ef41f002d8ab74b884fc46b5d3dbbda8fc
 ledger:
   - claim: december-9-note-hold
@@ -456,6 +456,23 @@ The editor sent paired source approvals for April 15 (missing completely at rand
 
 **Held-link batch 2.** Editor mail `589a8d4d-8276-4bdc-bbed-a81005982d23` reports 23 changed notes from March 10 through April 27. The verified before and after patch tables and `changed.txt` agree on 24 changed IDs. I matched all 62 checksums and all 58 stable patch IDs with the exact commit order through `af9cbae9d20c0e855ae8bb315570340e2f8702d1`, tree `355da0f2f8dbed888fc9f798a2b7a16fe2b82531`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH2-CUSTODY.json` (SHA-256 `00081294273c2247c08876c7624642c20bbb1e3905fe6b5c483e27c4dd48b29d`). Keep all 24 changed pins held for the paired delta and the rerun’s gate receipt. The editor’s full remap is under `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/held-links-batch2-20261207`.
 
+## Revision 154, next release and a proposed release cadence
+
+**Next release** (Architect mail `ad1ee161`): carries PR 484, active before December 10 00:00 UTC if possible and before December 11 00:00 UTC at the latest. PR 484 FINALs and merge by December 9 12:00 UTC; release gate and assembly by 18:00 UTC; both final reads and the operator line by 20:00 UTC. Same route as December 8. The December 11 article joins it if its pull request merges by the same cutoff.
+
+**Proposed cadence, for the Architect and operator to accept.** Each window is an operator-run activation at about 20:00 UTC. A note batch must be live before 00:00 London on its first publication date.
+
+| Window | Carries | Needed before |
+| --- | --- | --- |
+| Wednesday December 9 | PR 484, December 11 article | December 11 |
+| Friday December 11 | layout PR 2 and PR 3 | December 12 and December 14 |
+| Thursday December 17 | layout PR 4 | December 19 |
+| Tuesday December 22 | layout PR 5 | December 24 |
+
+From then on, **Tuesday and Friday**. Batches of already published notes and source corrections (PR 486) ride the next window. For each window: merges close the same day at 12:00 UTC; the release gate is queued by 13:00 UTC; the archive and final reads are done by 18:00 UTC; main stays unchanged from the gate until activation. If nothing merged since the last release, the window is skipped.
+
+**What would make it cheaper:** a signed producer path (`make release-production`) instead of per-release scripts and two script reads. ENG-UK has no Pomar service for it today.
+
 ## Revision 153, release 382597ef is live
 
 **Activated** by the operator at 22:54:03 UTC (previous `72b2a44f`, package `59f5401a`). Receipts: `/Volumes/ZeoWorkCS/zeo/jobs/zeoruntime-profrod382597ef.ZbCMTm22/activation/`. Public check: `/Volumes/ZeoWorkCS/zeo/jobs/profrod-site-maintainer-pr484-draw-0a85d95c/public-readback/after-activation.tsv`.
@@ -827,7 +844,7 @@ This is a migration plan. The source audit used the reviewed #473 Git objects an
 | Item | Next action |
 | --- | --- |
 | December 9 hold, PR 485 | Live. Recheck the two held notes just after 00:00 London. |
-| Notes migration, PR 484 | Editor captures, both FINALs, merge ask before December 10 London time. |
+| Notes migration, PR 484 | Captures and both FINALs, merge by December 9 12:00 UTC, then queue the release gate on the merged main. |
 | December 11 article | Collect the gate receipt, open the PR after PR 484 merges, FINALs, merge and release before December 11 London time. |
 | Unpushed branches | Push or delete with a reason, remove merged worktrees, mail the Architect the counts by December 9 at 12:00 UTC. |
 | Note template, PR 483 | After PR 484 merges, update, gate, FINALs, wave. |
