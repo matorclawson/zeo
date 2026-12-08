@@ -1,26 +1,26 @@
 ---
 sow: profrod-site-maintainer
-rev: 152
+rev: 153
 created: "2026-12-06"
 updated: "2026-12-08"
-supersedes: 1902d6dd445c7ee6677041149b3b3876ca910db2:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 5392c93ff84b7482b9f2d0aa79d05081de4c503b:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: 1902d6dd445c7ee6677041149b3b3876ca910db2
+last_head_sow_repo: c696f6a1aab6f42abdb93a684ced787fb9496c34
 last_head_work_repo: 382597ef41f002d8ab74b884fc46b5d3dbbda8fc
 ledger:
   - claim: december-9-note-hold
-    state: PROGRESS
+    state: CLOSED
     commit: rodriveracom/profrod-site@382597ef41f002d8ab74b884fc46b5d3dbbda8fc
-    check: PR 485 merged. Release gate for 382597ef passed at 20:14:59 UTC and the archive is sealed. Waits on final reads and the operator's activation; live still served 72b2a44f at 20:22 UTC.
+    check: Release 382597ef activated by the operator at 22:54:03 UTC on December 8. Public check at 22:55 UTC passed; the December 9 and 10 note URLs return 404 and are absent from the index and sitemap.
   - claim: note-layout-migration-pr1
     state: PROGRESS
     commit: rodriveracom/profrod-site@8116b020fc2ab186ba1278bd3db62f88783a084e
-    check: PR 484. Diagrams drawn, main merged, December 9 and 10 dates restored. Author gate queued on ENG-UK at 20:25:58 UTC. No receipt, captures or FINALs yet.
+    check: PR 484. ENG-UK author gate passed 15 of 15 commands at 22:37:42 UTC. CC source delta approves. Waits on editor captures and both FINALs.
   - claim: note-template-split
     state: HELD
     commit: rodriveracom/profrod-site@cca4e905ef234d9b96a0559259f2194c20b1c30b
@@ -456,6 +456,16 @@ The editor sent paired source approvals for April 15 (missing completely at rand
 
 **Held-link batch 2.** Editor mail `589a8d4d-8276-4bdc-bbed-a81005982d23` reports 23 changed notes from March 10 through April 27. The verified before and after patch tables and `changed.txt` agree on 24 changed IDs. I matched all 62 checksums and all 58 stable patch IDs with the exact commit order through `af9cbae9d20c0e855ae8bb315570340e2f8702d1`, tree `355da0f2f8dbed888fc9f798a2b7a16fe2b82531`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH2-CUSTODY.json` (SHA-256 `00081294273c2247c08876c7624642c20bbb1e3905fe6b5c483e27c4dd48b29d`). Keep all 24 changed pins held for the paired delta and the rerun’s gate receipt. The editor’s full remap is under `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/held-links-batch2-20261207`.
 
+## Revision 153, release 382597ef is live
+
+**Activated** by the operator at 22:54:03 UTC (previous `72b2a44f`, package `59f5401a`). Receipts: `/Volumes/ZeoWorkCS/zeo/jobs/zeoruntime-profrod382597ef.ZbCMTm22/activation/`. Public check: `/Volumes/ZeoWorkCS/zeo/jobs/profrod-site-maintainer-pr484-draw-0a85d95c/public-readback/after-activation.tsv`.
+
+**PR 484** `8116b020` passed its gate; receipt `/Volumes/ZeoWorkCS/zeo/jobs/profrod-site-maintainer-pr484-8116b020-r1/terminal/`.
+
+**December 11 article** is assembled as `08ecd310` on top of PR 484, branch `profrod-site-maintainer/article-normalization-20261208`, gate `profrod-site-maintainer-article-08ecd310-r1` queued. Open its PR after PR 484 merges; the CX source verdict is pending.
+
+**PR 486** is frozen at `9c32777d` and needs a gate and FINALs. The editor's later bundles are listed in `/Volumes/ZeoWorkCS/zeo/tmp/profrod-site-maintainer-editor-queue.md`; their concept-note branch is held.
+
 ## Revision 152, release gate passed, PR 484 rebuilt
 
 **Release `382597ef`.** `make hetzner-ci` passed on ENG-UK (19:46:31 to 20:14:59 UTC). Package SHA-256 `59f5401ae3ff134bc0fc1824ca4c364fbea4d45db4d4f3a11cebb6e9fc8337f5`; logs in `/Volumes/ZeoWorkCS/zeo/jobs/profrod-site-maintainer-pr484-draw-0a85d95c/release-result/`. Runtime sealed the archive. The Architect issued the one-use route (`/Volumes/ZeoWorkCS/zeo-evidence/architect/work-20261208/ROUTE-profrod-382597ef-20261208.md`). The operator runs the activation. Public baseline and check script: `.../public-readback/`.
@@ -816,9 +826,9 @@ This is a migration plan. The source audit used the reviewed #473 Git objects an
 
 | Item | Next action |
 | --- | --- |
-| December 9 hold, PR 485 | After the operator's activation, run the public check, and again just after 00:00 London. |
-| Notes migration, PR 484 | Collect the ENG-UK receipt, editor captures and FINALs; merge after the activation and before December 10 London time. |
-| December 11 article | Apply `f57b2445` and `figures-article.patch` on `9fb78a30`, gate on ENG-UK, FINALs, merge before December 11 London time. |
+| December 9 hold, PR 485 | Live. Recheck the two held notes just after 00:00 London. |
+| Notes migration, PR 484 | Editor captures, both FINALs, merge ask before December 10 London time. |
+| December 11 article | Collect the gate receipt, open the PR after PR 484 merges, FINALs, merge and release before December 11 London time. |
 | Unpushed branches | Push or delete with a reason, remove merged worktrees, mail the Architect the counts by December 9 at 12:00 UTC. |
 | Note template, PR 483 | After PR 484 merges, update, gate, FINALs, wave. |
 | npx follow-up, PR 482 | After PR 483, update, regate, FINALs, wave. |
