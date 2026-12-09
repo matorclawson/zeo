@@ -1,16 +1,16 @@
 ---
 sow: profrod-site-maintainer
-rev: 158
+rev: 159
 created: "2026-12-06"
 updated: "2026-12-09"
-supersedes: 4342ed5937251b2950a09a266f15d45179cbc767:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: b0ffed768ee76531f945c87f763dbc94ca3f6965:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: 4342ed5937251b2950a09a266f15d45179cbc767
+last_head_sow_repo: b0ffed768ee76531f945c87f763dbc94ca3f6965
 last_head_work_repo: 5353809551aa6ac9dc50ccb86cdae423ff9c5127
 ledger:
   - claim: december-11-article
@@ -463,6 +463,19 @@ The editor sent paired source approvals for April 15 (missing completely at rand
 **Held-link batch 1.** Editor mail `4f932e15-b774-49d0-8811-874ac65e103f` supersedes the paired heads for April 28 and 30 and May 1–4. Their changes are back with CC and CX. April 29 was rehashed with the same patch. May 5 remains reopened, with its head remapped in the batch. April 14–27 are unchanged in this update. I matched all 12 handoff checksums and applied each of the nine patches in an isolated index, reproducing every committed tree through `4098dcbea25460f43d1d69022b35e6f324a10a43` / `d3e8238c6c2bce0977ebb95a00b35cad8f116c6b`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH1-CUSTODY.json` (SHA-256 `262f02bb667878748baca66f4c8a6e7e5c8b1c0f3c7269d79bc7c9cf75a19208`). Keep the affected notes held for refreshed review and the editor’s passing exact-head gate.
 
 **Held-link batch 2.** Editor mail `589a8d4d-8276-4bdc-bbed-a81005982d23` reports 23 changed notes from March 10 through April 27. The verified before and after patch tables and `changed.txt` agree on 24 changed IDs. I matched all 62 checksums and all 58 stable patch IDs with the exact commit order through `af9cbae9d20c0e855ae8bb315570340e2f8702d1`, tree `355da0f2f8dbed888fc9f798a2b7a16fe2b82531`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH2-CUSTODY.json` (SHA-256 `00081294273c2247c08876c7624642c20bbb1e3905fe6b5c483e27c4dd48b29d`). Keep all 24 changed pins held for the paired delta and the rerun’s gate receipt. The editor’s full remap is under `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/held-links-batch2-20261207`.
+
+## Revision 159, dated plan for the open pull requests
+
+The Architect accepted this plan (mail `409a5ba5`), with PR 478 closed on December 9. It replaces the order in the Subsequent items table.
+
+| Pull request | Next step | Date (UTC) |
+| --- | --- | --- |
+| 487, December 11 article | Redraw and gate, second gate on the exact head, FINALs, merge ask. Report a slip by 10:00. | December 9 12:00 |
+| Layout batches 2 and 3 | First gates after today's release; live before December 12 | December 10 |
+| 486, with 482 folded in | Assemble and gate December 10, FINALs, merge ask | December 11 12:00 |
+| 482 | Close with a pointer once folded into 486 | December 10 |
+| 483 | Gate and captures, FINALs, merge ask | December 14 20:00 |
+| 478 | Closed December 9. Branch `profrod-site-maintainer/adaboost-note-template-20261206` kept; the AdaBoost note returns as a new PR when Studio clears the video | Done |
 
 ## Revision 158, PR 484 merged
 
