@@ -1,16 +1,16 @@
 ---
 sow: profrod-site-maintainer
-rev: 156
+rev: 157
 created: "2026-12-06"
 updated: "2026-12-09"
-supersedes: 147a876ea53ce717c9540515b0b5981fca689117:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 59eca9491330efe6aa719da44c7fbdc3d8bdcfce:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: 147a876ea53ce717c9540515b0b5981fca689117
+last_head_sow_repo: 59eca9491330efe6aa719da44c7fbdc3d8bdcfce
 last_head_work_repo: 382597ef41f002d8ab74b884fc46b5d3dbbda8fc
 ledger:
   - claim: december-11-article
@@ -463,6 +463,20 @@ The editor sent paired source approvals for April 15 (missing completely at rand
 **Held-link batch 1.** Editor mail `4f932e15-b774-49d0-8811-874ac65e103f` supersedes the paired heads for April 28 and 30 and May 1–4. Their changes are back with CC and CX. April 29 was rehashed with the same patch. May 5 remains reopened, with its head remapped in the batch. April 14–27 are unchanged in this update. I matched all 12 handoff checksums and applied each of the nine patches in an isolated index, reproducing every committed tree through `4098dcbea25460f43d1d69022b35e6f324a10a43` / `d3e8238c6c2bce0977ebb95a00b35cad8f116c6b`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH1-CUSTODY.json` (SHA-256 `262f02bb667878748baca66f4c8a6e7e5c8b1c0f3c7269d79bc7c9cf75a19208`). Keep the affected notes held for refreshed review and the editor’s passing exact-head gate.
 
 **Held-link batch 2.** Editor mail `589a8d4d-8276-4bdc-bbed-a81005982d23` reports 23 changed notes from March 10 through April 27. The verified before and after patch tables and `changed.txt` agree on 24 changed IDs. I matched all 62 checksums and all 58 stable patch IDs with the exact commit order through `af9cbae9d20c0e855ae8bb315570340e2f8702d1`, tree `355da0f2f8dbed888fc9f798a2b7a16fe2b82531`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH2-CUSTODY.json` (SHA-256 `00081294273c2247c08876c7624642c20bbb1e3905fe6b5c483e27c4dd48b29d`). Keep all 24 changed pins held for the paired delta and the rerun’s gate receipt. The editor’s full remap is under `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/held-links-batch2-20261207`.
+
+## Revision 157, branch clean-up correction
+
+The revision 155 sweep missed two clones. All are private forks and nothing was forced or deleted.
+
+| Branch | Last local commit | Outcome |
+| --- | --- | --- |
+| `profrod-site-maintainer/brand-verify-committed-whitespace-20261206` (profrod-brand) | `401115de` | Existed only locally; pushed, tracking |
+| `profrod/brand-existing-hooks-20261204` (profrod-brand) | `a82708f3` | Commit was on the fork under another name; branch pushed, tracking |
+| `profrod/makefile-help-doctor-hooks-20261121`, `profrod/public-changelog-20261120` (profrod-brand) | `5c948be`, `d9a631a` | Already on the fork, tracking set |
+| `profrod-site-maintainer/notes-catch-up-20261123` (profrod-site-full-20261117) | `1ce7dc9a` | Pushed, tracking |
+| `profrod-site-maintainer/release-media-store-20261126` (profrod-site-full-20261117) | `8de43289` | The fork's branch of that name holds a different tip; pushed with suffix `-full-clone` |
+
+The two `profrod-brand` claims were sent to the Architect, who will name an owner or record them as unowned.
 
 ## Revision 156, December 11 article regated
 
