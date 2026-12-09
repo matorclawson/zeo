@@ -1,22 +1,22 @@
 ---
 sow: profrod-site-maintainer
-rev: 160
+rev: 161
 created: "2026-12-06"
 updated: "2026-12-09"
-supersedes: ed8cdd4d4680f8cf426468b5c4bcc47791accc8c:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: f9af56537243aca3f494c360b859548093f87ff0:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: ed8cdd4d4680f8cf426468b5c4bcc47791accc8c
-last_head_work_repo: 5353809551aa6ac9dc50ccb86cdae423ff9c5127
+last_head_sow_repo: f9af56537243aca3f494c360b859548093f87ff0
+last_head_work_repo: c8986b33723fcf44b473f0b7b60fe0083cd34423
 ledger:
   - claim: december-11-article
     state: PROGRESS
-    commit: rodriveracom/profrod-site@f196d262da52271e54d1458a4024a14fb8816c1f
-    check: PR 487, ready for review. ENG-UK author gate passed 15 of 15 commands at this head on main 53538095. CX and CC FINALs asked by 10:00 UTC, then the merge ask.
+    commit: rodriveracom/profrod-site@c8986b33723fcf44b473f0b7b60fe0083cd34423
+    check: PR 487 merged December 9 at 08:50:44 UTC (wave 281), tree 117cc77d. Gate 15 of 15 plus check-reader-layout; CX and CC FINALs at 8fffee7f. Not deployed: release qualification job profrod-site-maintainer-release-c8986b33-r1 is queued on ENG-UK.
   - claim: unpushed-branches
     state: CLOSED
     commit: rodriveracom/profrod-site@382597ef41f002d8ab74b884fc46b5d3dbbda8fc
@@ -463,6 +463,14 @@ The editor sent paired source approvals for April 15 (missing completely at rand
 **Held-link batch 1.** Editor mail `4f932e15-b774-49d0-8811-874ac65e103f` supersedes the paired heads for April 28 and 30 and May 1–4. Their changes are back with CC and CX. April 29 was rehashed with the same patch. May 5 remains reopened, with its head remapped in the batch. April 14–27 are unchanged in this update. I matched all 12 handoff checksums and applied each of the nine patches in an isolated index, reproducing every committed tree through `4098dcbea25460f43d1d69022b35e6f324a10a43` / `d3e8238c6c2bce0977ebb95a00b35cad8f116c6b`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH1-CUSTODY.json` (SHA-256 `262f02bb667878748baca66f4c8a6e7e5c8b1c0f3c7269d79bc7c9cf75a19208`). Keep the affected notes held for refreshed review and the editor’s passing exact-head gate.
 
 **Held-link batch 2.** Editor mail `589a8d4d-8276-4bdc-bbed-a81005982d23` reports 23 changed notes from March 10 through April 27. The verified before and after patch tables and `changed.txt` agree on 24 changed IDs. I matched all 62 checksums and all 58 stable patch IDs with the exact commit order through `af9cbae9d20c0e855ae8bb315570340e2f8702d1`, tree `355da0f2f8dbed888fc9f798a2b7a16fe2b82531`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH2-CUSTODY.json` (SHA-256 `00081294273c2247c08876c7624642c20bbb1e3905fe6b5c483e27c4dd48b29d`). Keep all 24 changed pins held for the paired delta and the rerun’s gate receipt. The editor’s full remap is under `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/held-links-batch2-20261207`.
+
+## Revision 161, PR 487 merged, release gate queued
+
+- PR 487 merged as `c8986b33` (tree `117cc77d`). It carried a one-attribute fix, `data-layout-measure="reading"` on the note text column: the release-stage layout check (`check-page-layout`, stage 7) failed on the first classroom-layout note that was newest on the notes hub, which the editor's own gate showed. The editor's full run at `abed036e` plus the fix passed all 336 layout states.
+- Release qualification of `c8986b33` is job `profrod-site-maintainer-release-c8986b33-r1`, submitted 08:54 UTC, same make targets as for `382597ef` with `ZEO_ROOT` set to the job folder. Builder: `/Volumes/ZeoWorkCS/zeo/tmp/profrod-site-maintainer-session-20261209/build-release-job.sh`. Main stays unchanged until activation.
+- Post-release batch assembled locally and pushed to the fork: branch `profrod-site-maintainer/post-release-batch-20261210` = PR 486 (five note corrections) + main + PR 482 (ZEO_ROOT follow-up). None of the five notes holds a figure, so no owners regeneration. Next: after activation, open its PR with a `sow:` line, gate on ENG-UK, FINALs, merge ask by December 11 12:00 UTC; then close 486 and 482 with a pointer.
+- The December 9 and 10 layout follow-up (editor `abed036e`) needs rebasing on the new main and a gate after the same activation. Layout PR 2 and PR 3 are the first gates; they must be live before December 12.
+- The two `profrod-brand` claims are held by the Architect (item 107).
 
 ## Revision 160, December 11 article gated
 
