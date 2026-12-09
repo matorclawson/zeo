@@ -1,17 +1,17 @@
 ---
 sow: profrod-site-maintainer
-rev: 157
+rev: 158
 created: "2026-12-06"
 updated: "2026-12-09"
-supersedes: 59eca9491330efe6aa719da44c7fbdc3d8bdcfce:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 4342ed5937251b2950a09a266f15d45179cbc767:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: 59eca9491330efe6aa719da44c7fbdc3d8bdcfce
-last_head_work_repo: 382597ef41f002d8ab74b884fc46b5d3dbbda8fc
+last_head_sow_repo: 4342ed5937251b2950a09a266f15d45179cbc767
+last_head_work_repo: 5353809551aa6ac9dc50ccb86cdae423ff9c5127
 ledger:
   - claim: december-11-article
     state: PROGRESS
@@ -27,8 +27,8 @@ ledger:
     check: Release 382597ef activated by the operator at 22:54:03 UTC on December 8. Public check at 22:55 UTC passed; the December 9 and 10 note URLs return 404 and are absent from the index and sitemap.
   - claim: note-layout-migration-pr1
     state: PROGRESS
-    commit: rodriveracom/profrod-site@8116b020fc2ab186ba1278bd3db62f88783a084e
-    check: PR 484. ENG-UK author gate passed 15 of 15 commands at 22:37:42 UTC. CC source delta approves. Waits on the December 10 and 11 captures (six of eight are in) and both FINALs; CX source and gate checked.
+    commit: rodriveracom/profrod-site@5353809551aa6ac9dc50ccb86cdae423ff9c5127
+    check: PR 484 merged December 9 at 03:57:20 UTC with both FINALs (CC 919c5099, CX d0134a3a) and author gate 3210fdde. Not deployed; release gate and operator activation remain.
   - claim: note-template-split
     state: HELD
     commit: rodriveracom/profrod-site@cca4e905ef234d9b96a0559259f2194c20b1c30b
@@ -463,6 +463,13 @@ The editor sent paired source approvals for April 15 (missing completely at rand
 **Held-link batch 1.** Editor mail `4f932e15-b774-49d0-8811-874ac65e103f` supersedes the paired heads for April 28 and 30 and May 1–4. Their changes are back with CC and CX. April 29 was rehashed with the same patch. May 5 remains reopened, with its head remapped in the batch. April 14–27 are unchanged in this update. I matched all 12 handoff checksums and applied each of the nine patches in an isolated index, reproducing every committed tree through `4098dcbea25460f43d1d69022b35e6f324a10a43` / `d3e8238c6c2bce0977ebb95a00b35cad8f116c6b`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH1-CUSTODY.json` (SHA-256 `262f02bb667878748baca66f4c8a6e7e5c8b1c0f3c7269d79bc7c9cf75a19208`). Keep the affected notes held for refreshed review and the editor’s passing exact-head gate.
 
 **Held-link batch 2.** Editor mail `589a8d4d-8276-4bdc-bbed-a81005982d23` reports 23 changed notes from March 10 through April 27. The verified before and after patch tables and `changed.txt` agree on 24 changed IDs. I matched all 62 checksums and all 58 stable patch IDs with the exact commit order through `af9cbae9d20c0e855ae8bb315570340e2f8702d1`, tree `355da0f2f8dbed888fc9f798a2b7a16fe2b82531`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH2-CUSTODY.json` (SHA-256 `00081294273c2247c08876c7624642c20bbb1e3905fe6b5c483e27c4dd48b29d`). Keep all 24 changed pins held for the paired delta and the rerun’s gate receipt. The editor’s full remap is under `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/held-links-batch2-20261207`.
+
+## Revision 158, PR 484 merged
+
+- PR 484 merged at 03:57:20 UTC as `53538095`, tree `43d56889`, the gated tree. The council required a `sow:` first line in the PR body.
+- December 11 article: `96e9fa84` merges the new main into the article branch. The queued job still gates `cd9f19b2` plus its redraw on base `8116b020`. When it ends, merge the drawn commit into the branch and gate that exact head in a second job, then FINALs and merge by 12:00 UTC.
+- Release gate: queue it on main after the article merges, or on `53538095` if the article misses 12:00 UTC. Then hold main until activation.
+- Layout follow-up for December 9 and 10: editor head `a9609c75`, captures queued.
 
 ## Revision 157, branch clean-up correction
 
