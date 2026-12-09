@@ -1,18 +1,22 @@
 ---
 sow: profrod-site-maintainer
-rev: 155
+rev: 156
 created: "2026-12-06"
-updated: "2026-12-08"
-supersedes: 4fd5542bfe2c1bb0cc115fd0251c2d10e3fa84cd:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+updated: "2026-12-09"
+supersedes: 147a876ea53ce717c9540515b0b5981fca689117:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: 51143708579ad5c8c2f9000a0172c9c3c8e0bf8f
+last_head_sow_repo: 147a876ea53ce717c9540515b0b5981fca689117
 last_head_work_repo: 382597ef41f002d8ab74b884fc46b5d3dbbda8fc
 ledger:
+  - claim: december-11-article
+    state: PROGRESS
+    commit: rodriveracom/profrod-site@cd9f19b2de18220c8983c9dfc7ff39b089a74d26
+    check: Gate on 08ecd310 failed at stage 0 (description 198 characters, limit 160). cd9f19b2 adds the CX-approved wording fix and a 150 character summary. ENG-UK job profrod-site-maintainer-article-cd9f19b2-r2 redraws the diagram and runs author stages 0-6.
   - claim: unpushed-branches
     state: CLOSED
     commit: rodriveracom/profrod-site@382597ef41f002d8ab74b884fc46b5d3dbbda8fc
@@ -24,7 +28,7 @@ ledger:
   - claim: note-layout-migration-pr1
     state: PROGRESS
     commit: rodriveracom/profrod-site@8116b020fc2ab186ba1278bd3db62f88783a084e
-    check: PR 484. ENG-UK author gate passed 15 of 15 commands at 22:37:42 UTC. CC source delta approves. Waits on editor captures and both FINALs.
+    check: PR 484. ENG-UK author gate passed 15 of 15 commands at 22:37:42 UTC. CC source delta approves. Waits on the December 10 and 11 captures (six of eight are in) and both FINALs; CX source and gate checked.
   - claim: note-template-split
     state: HELD
     commit: rodriveracom/profrod-site@cca4e905ef234d9b96a0559259f2194c20b1c30b
@@ -58,11 +62,11 @@ ledger:
     commit: profrodai/profrodai-website@5261e2bc0669767f9c5cc3e8f05da1c13b34ac43
     check: The work repository is archived and the baseline stream has only an inventory scaffold. Ledger received the ABANDONED verdict for that stream.
   - claim: brand-merger-enrollment
-    state: BLOCKED
+    state: HELD
     commit: rodriveracom/profrod-brand@a82708f33f39dba36556b3a3eb4e97c9b5466687
     check: Enrollment v5 reconstructs a candidate with the Brand prefix. The December 7 live readback still matches the prior Council and Merger baselines. The staged signing and install files match their receipts. The Merger owner records the issued pair's offline approval of the exact installer and worker receipt. Matching installed readback, Architect authorization and the Brand operator signature remain unverified for the attended merge.
   - claim: brand-verify-committed-whitespace-follow-up
-    state: PROGRESS
+    state: HELD
     commit: rodriveracom/profrod-brand@401115de5a1108f7e10e8dfd11c2a94f7e4bc4cb
     check: Clean gate passed. The old gate accepted committed trailing whitespace. The follow-up rejected dirty and committed fixtures and reported an invalid explicit base.
   - claim: reviewed-daily-notes-continuation
@@ -459,6 +463,14 @@ The editor sent paired source approvals for April 15 (missing completely at rand
 **Held-link batch 1.** Editor mail `4f932e15-b774-49d0-8811-874ac65e103f` supersedes the paired heads for April 28 and 30 and May 1–4. Their changes are back with CC and CX. April 29 was rehashed with the same patch. May 5 remains reopened, with its head remapped in the batch. April 14–27 are unchanged in this update. I matched all 12 handoff checksums and applied each of the nine patches in an isolated index, reproducing every committed tree through `4098dcbea25460f43d1d69022b35e6f324a10a43` / `d3e8238c6c2bce0977ebb95a00b35cad8f116c6b`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH1-CUSTODY.json` (SHA-256 `262f02bb667878748baca66f4c8a6e7e5c8b1c0f3c7269d79bc7c9cf75a19208`). Keep the affected notes held for refreshed review and the editor’s passing exact-head gate.
 
 **Held-link batch 2.** Editor mail `589a8d4d-8276-4bdc-bbed-a81005982d23` reports 23 changed notes from March 10 through April 27. The verified before and after patch tables and `changed.txt` agree on 24 changed IDs. I matched all 62 checksums and all 58 stable patch IDs with the exact commit order through `af9cbae9d20c0e855ae8bb315570340e2f8702d1`, tree `355da0f2f8dbed888fc9f798a2b7a16fe2b82531`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH2-CUSTODY.json` (SHA-256 `00081294273c2247c08876c7624642c20bbb1e3905fe6b5c483e27c4dd48b29d`). Keep all 24 changed pins held for the paired delta and the rerun’s gate receipt. The editor’s full remap is under `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/held-links-batch2-20261207`.
+
+## Revision 156, December 11 article regated
+
+- The gate on `08ecd310` exited 2 at `check-author-public-metadata-links`: the article description was 198 characters and the limit is 160. Receipt: `/Volumes/ZeoWorkCS/zeo/jobs/profrod-site-maintainer-article-08ecd310-r1/terminal/VERDICT.json`.
+- `cd9f19b2` (tree `75abab5d`) on `profrod-site-maintainer/article-normalization-l1-20261209` carries the editor wording fix CX approved and the shorter summary. CX has not reviewed the summary or the redraw.
+- Job `profrod-site-maintainer-article-cd9f19b2-r2`, submitted 02:00:40 UTC, redraws the changed diagram, commits it, bundles that commit and runs author stages 0-6 on it under one host lock.
+- Next: run `/Volumes/ZeoWorkCS/zeo/jobs/profrod-site-maintainer-article-cd9f19b2-r2/read-terminal-once.sh <new directory in that job>`; fetch `out/drawn.bundle`, push the drawn head, ask CX for the delta, open the PR after PR 484 merges.
+- The two `profrod-brand` claims belong to another repository. They are returned to the Architect and marked HELD here.
 
 ## Revision 154, next release and a proposed release cadence
 
