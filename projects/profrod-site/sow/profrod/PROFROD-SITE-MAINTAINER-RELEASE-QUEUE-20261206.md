@@ -16,7 +16,7 @@ ledger:
   - claim: brandgate-profile-writer-flaky-test
     state: PROGRESS
     commit: rodriveracom/profrod-site@fac15ca90c90a88adb7b494a15dbce5188d05307
-    check: Tracked item, owner this seat (Architect, December 10). src/lib/figures/brandGate.test.ts "removes the Chromium profile while a helper is still writing into it" failed once on ENG-UK (EINVAL opening profile-writer/3, 2137 of 2138 tests) and passed on a rerun of the identical head. Logs on the Mac host under /Volumes/ZeoWorkCS/zeo/jobs/profrod-site-maintainer-layoutpr2-fac15ca9-r1/receipt-copy (failing, events sha22842e85) and ...-r2/receipt-copy (passing, events sha c9aa1666); CC finding N1 on PR 489. Passed in the PR 490 and PR 483 gates. Cause not found; fix after December 12; do not loosen the gate.
+    check: Tracked item, owner this seat (Architect, December 10). src/lib/figures/brandGate.test.ts "removes the Chromium profile while a helper is still writing into it" failed once on ENG-UK (EINVAL opening profile-writer/3, 2137 of 2138 tests) and passed on a rerun of the identical head. Logs on the Mac host under /Volumes/ZeoWorkCS/zeo/jobs/profrod-site-maintainer-layoutpr2-fac15ca9-r1/receipt-copy (failing, events sha 22842e85) and ...-r2/receipt-copy (passing, events sha c9aa1666); CC finding N1 on PR 489. Passed in the PR 490 and PR 483 gates. Cause not found; fix after December 12; do not loosen the gate.
   - claim: december-11-article
     state: PROGRESS
     commit: rodriveracom/profrod-site@c8986b33723fcf44b473f0b7b60fe0083cd34423
