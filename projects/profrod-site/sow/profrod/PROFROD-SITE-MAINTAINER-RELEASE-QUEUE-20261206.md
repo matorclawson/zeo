@@ -1,22 +1,22 @@
 ---
 sow: profrod-site-maintainer
-rev: 169
+rev: 170
 created: "2026-12-06"
 updated: "2026-12-10"
-supersedes: d09c43626e3913adcd74dfb46f7e9d29fae7fc08:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: b14a1a012f09306c049adcbb8b63a623d4660ea4:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: d09c43626e3913adcd74dfb46f7e9d29fae7fc08
+last_head_sow_repo: b14a1a012f09306c049adcbb8b63a623d4660ea4
 last_head_work_repo: 590be4fb8acc660cd853de3eab7c6f2a53180de7
 ledger:
   - claim: resources-locked-dependencies-review
     state: PROGRESS
     commit: profrodai/profrodai-resources@c98cc27f47398116b529df0803d18668c484b2da
-    check: PR 106 (labs to rasa-pro 3.22.3, with the review). Gate job profrod-site-maintainer-rasagate-c98cc27f-r1 exit 0. FINALs asked of both readers. Stacked on PR 105; merge is the operator's. Due December 17.
+    check: PR 106 (labs to rasa-pro 3.22.3, with the review). Gate job profrod-site-maintainer-rasagate-c98cc27f-r1 exit 0. Paired FINALs APPROVE H0 M0 L0; merge line sent. Stacked on PR 105; merge is the operator's. Due December 17.
   - claim: brandgate-profile-writer-flaky-test
     state: PROGRESS
     commit: rodriveracom/profrod-site@fac15ca90c90a88adb7b494a15dbce5188d05307
@@ -471,6 +471,12 @@ The editor sent paired source approvals for April 15 (missing completely at rand
 **Held-link batch 1.** Editor mail `4f932e15-b774-49d0-8811-874ac65e103f` supersedes the paired heads for April 28 and 30 and May 1–4. Their changes are back with CC and CX. April 29 was rehashed with the same patch. May 5 remains reopened, with its head remapped in the batch. April 14–27 are unchanged in this update. I matched all 12 handoff checksums and applied each of the nine patches in an isolated index, reproducing every committed tree through `4098dcbea25460f43d1d69022b35e6f324a10a43` / `d3e8238c6c2bce0977ebb95a00b35cad8f116c6b`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH1-CUSTODY.json` (SHA-256 `262f02bb667878748baca66f4c8a6e7e5c8b1c0f3c7269d79bc7c9cf75a19208`). Keep the affected notes held for refreshed review and the editor’s passing exact-head gate.
 
 **Held-link batch 2.** Editor mail `589a8d4d-8276-4bdc-bbed-a81005982d23` reports 23 changed notes from March 10 through April 27. The verified before and after patch tables and `changed.txt` agree on 24 changed IDs. I matched all 62 checksums and all 58 stable patch IDs with the exact commit order through `af9cbae9d20c0e855ae8bb315570340e2f8702d1`, tree `355da0f2f8dbed888fc9f798a2b7a16fe2b82531`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH2-CUSTODY.json` (SHA-256 `00081294273c2247c08876c7624642c20bbb1e3905fe6b5c483e27c4dd48b29d`). Keep all 24 changed pins held for the paired delta and the rerun’s gate receipt. The editor’s full remap is under `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/held-links-batch2-20261207`.
+
+## Revision 170, December 10: PR 106 approved by both readers
+
+- **FINALs** at `c98cc27f`, both APPROVE H0 M0 L0: CC (json `b96d091f`), CX (json `0d583198`).
+- **Merge line** sent to the Architect (mail `f93aa5a1`): the operator merges #104, #105, then #106, as merge commits.
+- **Next:** `97229e77` readback after activation, then the #491 merge ask. After the resources merges, rebase #103.
 
 ## Revision 169, December 10: labs 10 and 11 moved to rasa-pro 3.22.3 (PR 106)
 
