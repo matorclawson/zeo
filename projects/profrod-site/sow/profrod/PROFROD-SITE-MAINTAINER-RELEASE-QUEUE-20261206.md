@@ -1,8 +1,8 @@
 ---
 sow: profrod-site-maintainer
-rev: 162
+rev: 163
 created: "2026-12-06"
-updated: "2026-12-09"
+updated: "2026-12-10"
 supersedes: 05d4c46c1dd72025732757b0196fb091a0fbbc2e:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
@@ -11,8 +11,12 @@ sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
 last_head_sow_repo: 05d4c46c1dd72025732757b0196fb091a0fbbc2e
-last_head_work_repo: c8986b33723fcf44b473f0b7b60fe0083cd34423
+last_head_work_repo: 590be4fb8acc660cd853de3eab7c6f2a53180de7
 ledger:
+  - claim: brandgate-profile-writer-flaky-test
+    state: PROGRESS
+    commit: rodriveracom/profrod-site@fac15ca90c90a88adb7b494a15dbce5188d05307
+    check: Tracked item, owner this seat (Architect, December 10). src/lib/figures/brandGate.test.ts "removes the Chromium profile while a helper is still writing into it" failed once on ENG-UK (EINVAL opening profile-writer/3, 2137 of 2138 tests) and passed on a rerun of the identical head. Logs on the Mac host under /Volumes/ZeoWorkCS/zeo/jobs/profrod-site-maintainer-layoutpr2-fac15ca9-r1/receipt-copy (failing, events sha22842e85) and ...-r2/receipt-copy (passing, events sha c9aa1666); CC finding N1 on PR 489. Passed in the PR 490 and PR 483 gates. Cause not found; fix after December 12; do not loosen the gate.
   - claim: december-11-article
     state: PROGRESS
     commit: rodriveracom/profrod-site@c8986b33723fcf44b473f0b7b60fe0083cd34423
@@ -463,6 +467,15 @@ The editor sent paired source approvals for April 15 (missing completely at rand
 **Held-link batch 1.** Editor mail `4f932e15-b774-49d0-8811-874ac65e103f` supersedes the paired heads for April 28 and 30 and May 1–4. Their changes are back with CC and CX. April 29 was rehashed with the same patch. May 5 remains reopened, with its head remapped in the batch. April 14–27 are unchanged in this update. I matched all 12 handoff checksums and applied each of the nine patches in an isolated index, reproducing every committed tree through `4098dcbea25460f43d1d69022b35e6f324a10a43` / `d3e8238c6c2bce0977ebb95a00b35cad8f116c6b`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH1-CUSTODY.json` (SHA-256 `262f02bb667878748baca66f4c8a6e7e5c8b1c0f3c7269d79bc7c9cf75a19208`). Keep the affected notes held for refreshed review and the editor’s passing exact-head gate.
 
 **Held-link batch 2.** Editor mail `589a8d4d-8276-4bdc-bbed-a81005982d23` reports 23 changed notes from March 10 through April 27. The verified before and after patch tables and `changed.txt` agree on 24 changed IDs. I matched all 62 checksums and all 58 stable patch IDs with the exact commit order through `af9cbae9d20c0e855ae8bb315570340e2f8702d1`, tree `355da0f2f8dbed888fc9f798a2b7a16fe2b82531`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH2-CUSTODY.json` (SHA-256 `00081294273c2247c08876c7624642c20bbb1e3905fe6b5c483e27c4dd48b29d`). Keep all 24 changed pins held for the paired delta and the rerun’s gate receipt. The editor’s full remap is under `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/held-links-batch2-20261207`.
+
+## Revision 163, December 9 evening to December 10: PR 488, 490, 483 merged; PR 489 and PR 491 in review
+
+- PR 488 (post-release batch) merged as `56455a74`; PR 486 and PR 482 were merged through it. PR 490 (controller configuration from standard input or `PROFROD_CONTROLLER_CONFIG_JSON`, Pomar SOW 139 blocker B2) merged as `0bf7e8c7`. PR 483 (note template) merged as `590be4fb`. Brand PR 3 was merged by the merger as `be9d07a9`.
+- PR 489 (layout PR 2, head `fac15ca9`): author gate passed on the rerun (job `profrod-site-maintainer-layoutpr2-fac15ca9-r2`, exit 0, events sha c9aa1666, 2138 tests); CC FINAL filed; CX half pending. The first run failed one flaky test (ledger claim above). Earlier heads failed on figure owners and five missing drawings (editor patch b4d4558e) and on CC L1 (a wrong t statistic, fixed). Live before December 12; the Architect decides on Codex capacity at December 11 06:00 UTC if the operator has not added reader capacity.
+- PR 491 (draft, 40 notes, December 28 to February 5, head `ab83fa2a`): ENG-UK prep found nothing to regenerate; author gate submitted December 10 00:02 UTC (job `profrod-site-maintainer-daily40-ab83fa2a-r1`). Merge ask due December 14 12:00 UTC; the 22-note PR (February 6 to 27) due December 18 12:00 UTC.
+- Open follow-ups: delete `PROFROD_CONTROLLER_CONFIG_JSON` after reading it and unset it in the rehearsal environment (CC and CX L1 on PR 490; Pomar says it is not forwarded to the CI job). CC LinkedIn note on the measure note ("especially when much of the input is new") goes into the next PR.
+- Contract page for the merge-to-deploy trigger sent to Pomar and OpenPassword: `/Volumes/ZeoWorkCS/zeo/work/profrod-site-maintainer/CONTRACT-profrod-site-merge-to-deploy-20261209.md`.
+- Next: PR 489 merge ask after the CX half; PR 491 gate receipt, CC FINAL, merge ask; 22-note PR; the two follow-ups above; the flaky-test fix after December 12.
 
 ## Revision 162, release gate passed
 
