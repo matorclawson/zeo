@@ -1,18 +1,22 @@
 ---
 sow: profrod-site-maintainer
-rev: 174
+rev: 175
 created: "2026-12-06"
 updated: "2026-12-10"
-supersedes: 4f649874d50549ce1498a52bb3a9d0c386127fc7:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 8977ea8a68b20b1ab868a3b7ad3661c046a9a7a8:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: 4f649874d50549ce1498a52bb3a9d0c386127fc7
+last_head_sow_repo: 8977ea8a68b20b1ab868a3b7ad3661c046a9a7a8
 last_head_work_repo: 590be4fb8acc660cd853de3eab7c6f2a53180de7
 ledger:
+  - claim: rust-systems-articles
+    state: PROGRESS
+    commit: rodriveracom/org-zeroemployeeorg@8977ea8a6
+    check: Operator request (mail c63ac283). Plan PROFROD-ARTICLES-PLAN-20261210.md sent. profrod-site-editor drafts article 1 by December 13 12:00 UTC.
   - claim: resources-locked-dependencies-review
     state: PROGRESS
     commit: profrodai/profrodai-resources@c98cc27f47398116b529df0803d18668c484b2da
@@ -471,6 +475,13 @@ The editor sent paired source approvals for April 15 (missing completely at rand
 **Held-link batch 1.** Editor mail `4f932e15-b774-49d0-8811-874ac65e103f` supersedes the paired heads for April 28 and 30 and May 1–4. Their changes are back with CC and CX. April 29 was rehashed with the same patch. May 5 remains reopened, with its head remapped in the batch. April 14–27 are unchanged in this update. I matched all 12 handoff checksums and applied each of the nine patches in an isolated index, reproducing every committed tree through `4098dcbea25460f43d1d69022b35e6f324a10a43` / `d3e8238c6c2bce0977ebb95a00b35cad8f116c6b`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH1-CUSTODY.json` (SHA-256 `262f02bb667878748baca66f4c8a6e7e5c8b1c0f3c7269d79bc7c9cf75a19208`). Keep the affected notes held for refreshed review and the editor’s passing exact-head gate.
 
 **Held-link batch 2.** Editor mail `589a8d4d-8276-4bdc-bbed-a81005982d23` reports 23 changed notes from March 10 through April 27. The verified before and after patch tables and `changed.txt` agree on 24 changed IDs. I matched all 62 checksums and all 58 stable patch IDs with the exact commit order through `af9cbae9d20c0e855ae8bb315570340e2f8702d1`, tree `355da0f2f8dbed888fc9f798a2b7a16fe2b82531`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH2-CUSTODY.json` (SHA-256 `00081294273c2247c08876c7624642c20bbb1e3905fe6b5c483e27c4dd48b29d`). Keep all 24 changed pins held for the paired delta and the rerun’s gate receipt. The editor’s full remap is under `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/held-links-batch2-20261207`.
+
+## Revision 175, December 10: articles plan sent
+
+- **Operator request** (mail `c63ac283`): long-form articles, profrod.ai as the venue for AI systems in Rust. Plan merged with profrod-site-editor's draft: `PROFROD-ARTICLES-PLAN-20261210.md` (`8977ea8a6`), sent to the Architect (mail `e002683f`).
+- Editor drafts article 1 (the Dostoevsky Rust port, pinned at `ee57dbd9`) by December 13 12:00 UTC.
+- The Architect (mail `67f3f139`): the README row count is routed to dostoevsky-maintainer; how much AI wrote is the operator's call, so article 1 is drafted to work either way, with no provenance disclaimer meanwhile.
+- **PR 492:** the editor's fix commit (19 review findings and 17 missing skill mappings) is pending.
 
 ## Revision 174, December 10: release 97229e77 live; February batch in review
 
