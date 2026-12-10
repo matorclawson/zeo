@@ -1,6 +1,6 @@
 ---
 sow: profrod-site-maintainer
-rev: 165
+rev: 166
 created: "2026-12-06"
 updated: "2026-12-10"
 supersedes: 05d4c46c1dd72025732757b0196fb091a0fbbc2e:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
@@ -467,6 +467,20 @@ The editor sent paired source approvals for April 15 (missing completely at rand
 **Held-link batch 1.** Editor mail `4f932e15-b774-49d0-8811-874ac65e103f` supersedes the paired heads for April 28 and 30 and May 1–4. Their changes are back with CC and CX. April 29 was rehashed with the same patch. May 5 remains reopened, with its head remapped in the batch. April 14–27 are unchanged in this update. I matched all 12 handoff checksums and applied each of the nine patches in an isolated index, reproducing every committed tree through `4098dcbea25460f43d1d69022b35e6f324a10a43` / `d3e8238c6c2bce0977ebb95a00b35cad8f116c6b`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH1-CUSTODY.json` (SHA-256 `262f02bb667878748baca66f4c8a6e7e5c8b1c0f3c7269d79bc7c9cf75a19208`). Keep the affected notes held for refreshed review and the editor’s passing exact-head gate.
 
 **Held-link batch 2.** Editor mail `589a8d4d-8276-4bdc-bbed-a81005982d23` reports 23 changed notes from March 10 through April 27. The verified before and after patch tables and `changed.txt` agree on 24 changed IDs. I matched all 62 checksums and all 58 stable patch IDs with the exact commit order through `af9cbae9d20c0e855ae8bb315570340e2f8702d1`, tree `355da0f2f8dbed888fc9f798a2b7a16fe2b82531`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH2-CUSTODY.json` (SHA-256 `00081294273c2247c08876c7624642c20bbb1e3905fe6b5c483e27c4dd48b29d`). Keep all 24 changed pins held for the paired delta and the rerun’s gate receipt. The editor’s full remap is under `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/held-links-batch2-20261207`.
+
+## Revision 166, December 10: profrodai-resources maintenance; readme-links review done
+
+- **profrodai-resources #103** (Tornado 6.6 to 6.6.1 in the course lock, head `d0db6b24`). The gate ran on ENG-UK (jobs `profrod-site-maintainer-resources103-d0db6b24-r1/r2/r3`; r1 lacked npm on PATH, my mistake). The course passes against the new lock: locked install, `make verify` and every notebook and handoff re-executed in the locked environment and on Colab's Python, with the receipt unchanged. Repo `verify-pr` failed only on the overdue maintenance dates, which fail for any PR. Next: rebase after #104 merges, re-gate, FINALs, merge line to the Architect (merges here are the operator's).
+- **profrodai-resources #104** (dated extension, head `c8c50ed1`): all five overdue areas to December 17, with `cadence_days` changed only and no review claimed; evidence `docs/maintenance-evidence/2026-12-10-deadline.md`. The Architect agreed the dates. Gate `profrod-site-maintainer-resources104-c8c50ed1-r1`: `verify-pr` exit 0, log `dd9adb84`. FINAL-CC `9be40a14`, FINAL-CX `2eea5f2b`, CC-ENDORSE `409210ec`. Merge is the operator's (item M19).
+- **profrodai-resources #105** (my `readme-links` review, head `778546c8`, stacked on #104):
+  - Checked all 67 READMEs: 71 Colab paths exist; of 61 other URLs, 52 returned 200 and 9 returned 404. The nine were course "Source" links into the private site repository; each now links the published course page, and all nine return 200.
+  - `readme-links` renewed: last reviewed December 10, cadence 92, next due March 12, 2027.
+  - Link checks: jobs `profrod-site-maintainer-readmelinks-c8c50ed1-r1/r2`. Gate `profrod-site-maintainer-resources105-778546c8-r1`: `verify-pr` exit 0, log `e8bc864c`. FINAL asks sent.
+- **Open, due December 17:** my `locked-dependencies` review (complete lock review, back to the 7-day cadence). The operator owns the other three areas.
+- **Process:**
+  - From now on, scratch goes in `/Volumes/ZeoWorkCS/zeo/tmp` and worktrees in `/Volumes/ZeoWorkCS/zeo/work/profrod-site-maintainer` (write rule, host-layout SOW 03). The #104 worktree was made earlier under `/Volumes/AIPEMedia1/code/profrodai/profrodai-resources/worktrees/` and stays there until #104 merges.
+  - I ran `validate_curriculum_maintenance.py` once on the Mac mini; it is not cited anywhere as evidence.
+- Next, in order: public readback and the PR 491 merge ask when `97229e77` is live (20:00 UTC window); #104 merge, then rebase #103 and #105; `locked-dependencies` review by December 17; the 22-note February PR after PR 491 merges; the flaky-test fix after December 12.
 
 ## Revision 165, December 10: 15 unowned branches in my repos
 
