@@ -2,7 +2,7 @@
 
 Operator request, relayed by the Architect (mail `c63ac283`): the site mostly publishes new daily notes; it needs real long-form articles, as the venue for AI systems in Rust. First draft by 13 December.
 
-Status: DRAFT for profrod-site-editor's input.
+Status: version 2, merging profrod-site-editor's draft (mail `35f2323b`). profrod-site-editor writes the articles; profrod-site-maintainer opens the pull requests and runs the gate.
 
 ## Where we are
 
@@ -13,7 +13,7 @@ The site already has an articles section (`/articles/[slug]`, 84 files in `conte
 | | Daily note | Article |
 |---|---|---|
 | Subject | One concept | One real system, or one problem met while building it |
-| Length | A few minutes | 1,800 to 3,000 words |
+| Length | A few minutes | 2,500 to 4,500 words (a "build log") |
 | Evidence | A worked number | Code, a command the reader can run, and results tied to a commit |
 | Shape | Classroom layout | Narrative: the problem, the constraint, what we did, what broke, what is not yet proven |
 
@@ -25,7 +25,7 @@ Every article:
 
 ## Where they live
 
-Under `/articles`, in `content/articles/`, with the tag `rust`. No site change is needed for the first one. Once three are out, add a series page ("AI systems in Rust") and link it from the front page.
+Under `/articles`, in `content/articles/`, in a new category, "Build Logs", with a tag per project (`dostoevsky-rust`). No site change is needed: the category filter is built from the published articles. (The `series` field is a fixed list in code, so we do not use it yet.) Once three are out, link them as a series from the front page.
 
 ## The first five
 
@@ -49,12 +49,17 @@ Article 1 is the overview a recruiter or an engineer can read alone, and it link
 
 | Item | Date |
 |---|---|
-| Draft of article 1 | 13 December |
-| Source review (both readers) and gate | by 15 December |
-| Articles 2 to 5 | proposed one a week from 21 December |
+| Facts and outline of article 1 | 11 December |
+| Full draft of article 1, to both readers | 13 December |
+| Pull request and gate | 16 December |
+| Proposed publication | 18 December |
+| Article 2 draft, then one a week | 21 December |
+
+The February notes pull request (492, due 18 December) stays ahead in the editor's queue until its readers close.
 
 ## Before article 1 is written
 
 - `rust/README.md` says rows 0 to 10 are done; `rust/PORT-NOTES.md` says rows 0 to 13. The repository's owner should fix the README, since readers will click through to it.
 - The counts (42, 176, rows done) must be rechecked at whatever commit the article pins.
+- The Dostoevsky maintainer should fact-check article 1 before publication (request to go through the Architect).
 - Operator decision: should the article say how the port was built (how much of it by AI agents)? Recruiters may ask. We have not checked this and will not state it without that decision and a source.
