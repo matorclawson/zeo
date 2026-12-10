@@ -1,16 +1,16 @@
 ---
 sow: profrod-site-maintainer
-rev: 176
+rev: 177
 created: "2026-12-06"
 updated: "2026-12-10"
-supersedes: afb5f5c8f0e50e8d8b19f25d1106f30ded2b90fe:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
-status: PROGRESS
+supersedes: 3591d15b04145384ec830fb0f15cee2a98f88f46:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+status: HELD
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: afb5f5c8f0e50e8d8b19f25d1106f30ded2b90fe
+last_head_sow_repo: 3591d15b04145384ec830fb0f15cee2a98f88f46
 last_head_work_repo: 590be4fb8acc660cd853de3eab7c6f2a53180de7
 ledger:
   - claim: rust-systems-articles
@@ -22,9 +22,9 @@ ledger:
     commit: profrodai/profrodai-resources@c98cc27f47398116b529df0803d18668c484b2da
     check: PR 106 (labs to rasa-pro 3.22.3, with the review). Gate job profrod-site-maintainer-rasagate-c98cc27f-r1 exit 0. Paired FINALs APPROVE H0 M0 L0; merge line sent. Stacked on PR 105; merge is the operator's. Due December 17.
   - claim: brandgate-profile-writer-flaky-test
-    state: PROGRESS
-    commit: rodriveracom/profrod-site@fac15ca90c90a88adb7b494a15dbce5188d05307
-    check: Tracked item, owner this seat (Architect, December 10). src/lib/figures/brandGate.test.ts "removes the Chromium profile while a helper is still writing into it" failed once on ENG-UK (EINVAL opening profile-writer/3, 2137 of 2138 tests) and passed on a rerun of the identical head. Logs on the Mac host under /Volumes/ZeoWorkCS/zeo/jobs/profrod-site-maintainer-layoutpr2-fac15ca9-r1/receipt-copy (failing, events sha 22842e85) and ...-r2/receipt-copy (passing, events sha c9aa1666); CC finding N1 on PR 489. Passed in the PR 490 and PR 483 gates. Cause not found; fix after December 12; do not loosen the gate.
+    state: SHIPPED
+    commit: rodriveracom/profrod-site@80a9deff55506162e6c33d13c3e00b764f223ef6
+    check: PR 494 merged December 10 with paired FINALs and a full gate (2138 of 2138). The writer thread now also accepts EINVAL while the profile is being removed.
   - claim: december-11-article
     state: PROGRESS
     commit: rodriveracom/profrod-site@c8986b33723fcf44b473f0b7b60fe0083cd34423
@@ -475,6 +475,13 @@ The editor sent paired source approvals for April 15 (missing completely at rand
 **Held-link batch 1.** Editor mail `4f932e15-b774-49d0-8811-874ac65e103f` supersedes the paired heads for April 28 and 30 and May 1–4. Their changes are back with CC and CX. April 29 was rehashed with the same patch. May 5 remains reopened, with its head remapped in the batch. April 14–27 are unchanged in this update. I matched all 12 handoff checksums and applied each of the nine patches in an isolated index, reproducing every committed tree through `4098dcbea25460f43d1d69022b35e6f324a10a43` / `d3e8238c6c2bce0977ebb95a00b35cad8f116c6b`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH1-CUSTODY.json` (SHA-256 `262f02bb667878748baca66f4c8a6e7e5c8b1c0f3c7269d79bc7c9cf75a19208`). Keep the affected notes held for refreshed review and the editor’s passing exact-head gate.
 
 **Held-link batch 2.** Editor mail `589a8d4d-8276-4bdc-bbed-a81005982d23` reports 23 changed notes from March 10 through April 27. The verified before and after patch tables and `changed.txt` agree on 24 changed IDs. I matched all 62 checksums and all 58 stable patch IDs with the exact commit order through `af9cbae9d20c0e855ae8bb315570340e2f8702d1`, tree `355da0f2f8dbed888fc9f798a2b7a16fe2b82531`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH2-CUSTODY.json` (SHA-256 `00081294273c2247c08876c7624642c20bbb1e3905fe6b5c483e27c4dd48b29d`). Keep all 24 changed pins held for the paired delta and the rerun’s gate receipt. The editor’s full remap is under `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/held-links-batch2-20261207`.
+
+## Revision 177, December 10: HELD on the operator's order
+
+- **Order** (mail `d115259a`): write the SOW and handover and go offline. Handover with exact next steps and job ids: `HELD-profrod-site-maintainer-20261210-2145Z.md`.
+- **PR 494 merged** as `80a9deff` (wave 454); `brandgate-profile-writer-flaky-test` is SHIPPED.
+- **PR 492** is at `67e2830e` (main merged in; both source readers APPROVE H0 M0 L0). Full gate `profrod-site-maintainer-feb22-67e2830e-r2` running.
+- **PR 493** parked at `708d280a` on `profrod-site-maintainer/article1-pr493` (not yet on the PR branch). Prep job `profrod-site-maintainer-article1prep-708d280a-r1`: `check-titles` fails on vocabulary; the skills map needs the saved patch.
 
 ## Revision 176, December 10: three claims shipped; PR 492 and 493 gates
 
