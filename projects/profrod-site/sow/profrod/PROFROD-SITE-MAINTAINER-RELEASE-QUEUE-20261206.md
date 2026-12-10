@@ -1,6 +1,6 @@
 ---
 sow: profrod-site-maintainer
-rev: 164
+rev: 165
 created: "2026-12-06"
 updated: "2026-12-10"
 supersedes: 05d4c46c1dd72025732757b0196fb091a0fbbc2e:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
@@ -467,6 +467,21 @@ The editor sent paired source approvals for April 15 (missing completely at rand
 **Held-link batch 1.** Editor mail `4f932e15-b774-49d0-8811-874ac65e103f` supersedes the paired heads for April 28 and 30 and May 1–4. Their changes are back with CC and CX. April 29 was rehashed with the same patch. May 5 remains reopened, with its head remapped in the batch. April 14–27 are unchanged in this update. I matched all 12 handoff checksums and applied each of the nine patches in an isolated index, reproducing every committed tree through `4098dcbea25460f43d1d69022b35e6f324a10a43` / `d3e8238c6c2bce0977ebb95a00b35cad8f116c6b`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH1-CUSTODY.json` (SHA-256 `262f02bb667878748baca66f4c8a6e7e5c8b1c0f3c7269d79bc7c9cf75a19208`). Keep the affected notes held for refreshed review and the editor’s passing exact-head gate.
 
 **Held-link batch 2.** Editor mail `589a8d4d-8276-4bdc-bbed-a81005982d23` reports 23 changed notes from March 10 through April 27. The verified before and after patch tables and `changed.txt` agree on 24 changed IDs. I matched all 62 checksums and all 58 stable patch IDs with the exact commit order through `af9cbae9d20c0e855ae8bb315570340e2f8702d1`, tree `355da0f2f8dbed888fc9f798a2b7a16fe2b82531`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH2-CUSTODY.json` (SHA-256 `00081294273c2247c08876c7624642c20bbb1e3905fe6b5c483e27c4dd48b29d`). Keep all 24 changed pins held for the paired delta and the rerun’s gate receipt. The editor’s full remap is under `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/held-links-batch2-20261207`.
+
+## Revision 165, December 10: 15 unowned branches in my repos
+
+The Architect's list `unpushed-20261210/by-repo-owner/profrod-site-maintainer.tsv` names 15 branches with project or retired-seat prefixes. I bundled every branch's unpushed commits first: `/Volumes/ZeoWorkCS/zeo/state/unpushed-bundles/profrod-site-maintainer/` (15 bundles, all verified, `SHA256SUMS`). Containment was checked by final file content against every object reachable from the repo's remotes.
+
+- **Deleted, content already on a remote:**
+  - `org-profrodai` `profrod/restore-design-sow` (`d524a99f`): its one file is on a remote and in org main.
+  - `profrod-site` `profrod-ops/concept-53-55` (`fe9ad694`), `concept-56-58` (`b3afcc21`) and `concept-59-61` (`7d82e700`): every changed file's content is on a remote.
+  - `profrodai-resources` `profrod/dependency-review-20261116` (`7cc6edd`): 41 of 42 files were on remotes. The 42nd, the course `uv.lock` (Tornado 6.6 to 6.6.1, not on main), is now on my fork as `profrodai-resources/tornado-6.6.1-lock-20261116` (`d0db6b24`, one commit on current main, PUBLIC-CLEAN). The original branch failed the public scan on files that were already on remotes. Its worktree HEAD was detached first; no files changed.
+- **Pushed to my fork, PUBLIC-CLEAN:** `profrod-site` `profrod-ops/concept-201` as `profrod-site/concept-201-20261208` (`d9ab567f`) and `profrod-ops/concept-62-64` as `profrod-site/concept-62-64-20261207` (`6358d100`).
+- **Kept, waiting on the operator's push script** (content found on no remote of `org-profrodai` and not in `org-zeroemployeeorg` main; pushes to `rodriveracom/org-profrodai` are refused for this seat):
+  - `master/profrodorg-repo1`, `master/zeocreator-repo1`, `principal/zeocreator-review-packet-20260907`, `sparring/profrodorg-repo1` and `sparring/zeocreator-repo1` (September 2026 SOWs, rulings and evidence);
+  - `profrod-site-design/sow-chain-wip-20261117`, `profrod/branch-custody-record-20261113` and `profrod/sow-chain-wip-20261117` (November SOW chain and evidence).
+- Count left in this list: 8. My own list: 1 (`note-derivative-custody-sow-20261125`, same reason).
+- Open: the Tornado 6.6.1 lock patch is not on `profrodai/profrodai-resources` main. Opening its PR is for the Architect to decide.
 
 ## Revision 164, December 10 (new account): PR 489 merged, release 97229e77 scheduled, PR 491 ready
 
