@@ -1,18 +1,22 @@
 ---
 sow: profrod-site-maintainer
-rev: 167
+rev: 168
 created: "2026-12-06"
 updated: "2026-12-10"
-supersedes: 05d4c46c1dd72025732757b0196fb091a0fbbc2e:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
+supersedes: 92908f835db9874c168fa562004ac7c175f62121:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
 status: PROGRESS
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/profrod-site
 branch: profrod-site-maintainer/handover-20261206
-last_head_sow_repo: 05d4c46c1dd72025732757b0196fb091a0fbbc2e
+last_head_sow_repo: 92908f835db9874c168fa562004ac7c175f62121
 last_head_work_repo: 590be4fb8acc660cd853de3eab7c6f2a53180de7
 ledger:
+  - claim: resources-locked-dependencies-review
+    state: PROGRESS
+    commit: profrodai/profrodai-resources@55653afed8c81b8b06c5085a647cbdf87aab4521
+    check: filelock 4.4.2 in both lab locks; job profrod-site-maintainer-filelock-778546c8-r2 exit 0. Not yet restacked on the rebased PR 103, gated or read. Waits for the operator to merge PR 104. Due December 17.
   - claim: brandgate-profile-writer-flaky-test
     state: PROGRESS
     commit: rodriveracom/profrod-site@fac15ca90c90a88adb7b494a15dbce5188d05307
@@ -467,6 +471,15 @@ The editor sent paired source approvals for April 15 (missing completely at rand
 **Held-link batch 1.** Editor mail `4f932e15-b774-49d0-8811-874ac65e103f` supersedes the paired heads for April 28 and 30 and May 1–4. Their changes are back with CC and CX. April 29 was rehashed with the same patch. May 5 remains reopened, with its head remapped in the batch. April 14–27 are unchanged in this update. I matched all 12 handoff checksums and applied each of the nine patches in an isolated index, reproducing every committed tree through `4098dcbea25460f43d1d69022b35e6f324a10a43` / `d3e8238c6c2bce0977ebb95a00b35cad8f116c6b`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH1-CUSTODY.json` (SHA-256 `262f02bb667878748baca66f4c8a6e7e5c8b1c0f3c7269d79bc7c9cf75a19208`). Keep the affected notes held for refreshed review and the editor’s passing exact-head gate.
 
 **Held-link batch 2.** Editor mail `589a8d4d-8276-4bdc-bbed-a81005982d23` reports 23 changed notes from March 10 through April 27. The verified before and after patch tables and `changed.txt` agree on 24 changed IDs. I matched all 62 checksums and all 58 stable patch IDs with the exact commit order through `af9cbae9d20c0e855ae8bb315570340e2f8702d1`, tree `355da0f2f8dbed888fc9f798a2b7a16fe2b82531`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH2-CUSTODY.json` (SHA-256 `00081294273c2247c08876c7624642c20bbb1e3905fe6b5c483e27c4dd48b29d`). Keep all 24 changed pins held for the paired delta and the rerun’s gate receipt. The editor’s full remap is under `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/held-links-batch2-20261207`.
+
+## Revision 168, December 10: filelock patch tested and pushed; #491 receipt delivered
+
+- **Lock review, decision (b)** (mail `d8a10697`): filelock only, the rest recorded as blocked by the dev5 pin, date not renewed. Commit `55653afe` on `profrodai-resources/lock-review-20261210` (fork matorclawson; public scan clean; no PR yet): both lab locks at filelock 4.4.2, evidence note `docs/maintenance-evidence/2026-12-10.md` and the entry in `docs/maintenance-reviews.md`.
+- **Gate evidence:** job `profrod-site-maintainer-filelock-778546c8-r2`, exit 0: `uv lock --check`, locked sync, lab 10 11/11, lab 11 137/137; no filelock advisory left. Job r1 showed `uv lock --upgrade-package` also rewriting unrelated markers in the lab 10 lock, so only the filelock entry was replaced. The lab 11 SQLite threading error appeared in r1 and not in r2: intermittent.
+- **Lab owners:** the advisory list and that error went to the Architect to forward (mail `27eabbad`).
+- **#491** (`00730f6a`): the 02:59Z gate receipt went to profrod-site-editor and the Architect; accepted (mail `bb44c887`).
+- **ENG-UK cleanup:** 16 merged or superseded job folders deleted, 93% to 86%; receipts in `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/enguk-cleanup-20261210/`.
+- **Next:** after 20:00Z, release `97229e77` readback, then the #491 merge ask. After the operator merges #104 and #105: rebase #103, restack `55653afe` on it, gate, FINALs, merge line.
 
 ## Revision 167, December 10: locked-dependencies review findings; lab locks blocked by the Rasa pin
 
