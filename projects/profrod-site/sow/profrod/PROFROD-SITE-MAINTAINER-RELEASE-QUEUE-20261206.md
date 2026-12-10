@@ -1,6 +1,6 @@
 ---
 sow: profrod-site-maintainer
-rev: 163
+rev: 164
 created: "2026-12-06"
 updated: "2026-12-10"
 supersedes: 05d4c46c1dd72025732757b0196fb091a0fbbc2e:projects/profrod-site/sow/profrod/PROFROD-SITE-MAINTAINER-RELEASE-QUEUE-20261206.md
@@ -467,6 +467,26 @@ The editor sent paired source approvals for April 15 (missing completely at rand
 **Held-link batch 1.** Editor mail `4f932e15-b774-49d0-8811-874ac65e103f` supersedes the paired heads for April 28 and 30 and May 1–4. Their changes are back with CC and CX. April 29 was rehashed with the same patch. May 5 remains reopened, with its head remapped in the batch. April 14–27 are unchanged in this update. I matched all 12 handoff checksums and applied each of the nine patches in an isolated index, reproducing every committed tree through `4098dcbea25460f43d1d69022b35e6f324a10a43` / `d3e8238c6c2bce0977ebb95a00b35cad8f116c6b`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH1-CUSTODY.json` (SHA-256 `262f02bb667878748baca66f4c8a6e7e5c8b1c0f3c7269d79bc7c9cf75a19208`). Keep the affected notes held for refreshed review and the editor’s passing exact-head gate.
 
 **Held-link batch 2.** Editor mail `589a8d4d-8276-4bdc-bbed-a81005982d23` reports 23 changed notes from March 10 through April 27. The verified before and after patch tables and `changed.txt` agree on 24 changed IDs. I matched all 62 checksums and all 58 stable patch IDs with the exact commit order through `af9cbae9d20c0e855ae8bb315570340e2f8702d1`, tree `355da0f2f8dbed888fc9f798a2b7a16fe2b82531`. Receipt `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/sow-resume-20261207.ZSJwtn1e/HELD-LINKS-BATCH2-CUSTODY.json` (SHA-256 `00081294273c2247c08876c7624642c20bbb1e3905fe6b5c483e27c4dd48b29d`). Keep all 24 changed pins held for the paired delta and the rerun’s gate receipt. The editor’s full remap is under `/Volumes/ZeoWorkCS/zeo-evidence/profrod-ops/held-links-batch2-20261207`.
+
+## Revision 164, December 10 (new account): PR 489 merged, release 97229e77 scheduled, PR 491 ready
+
+Restarted on the new account from `HANDOVER-profrod-site-maintainer-20261210-0110Z.md`.
+
+- **PR 489** merged by the merger as `97229e77` (wave 369) at 01:14:58 UTC. Both FINALs and the CC endorsement were on `fac15ca9`; CC's one Low (stale PR body) was fixed in the body only.
+- **Release `97229e77`**, needed before the December 12 slope note. Steps: `/Volumes/ZeoWorkCS/zeo/work/profrod-site-maintainer/RELEASE-STEPS-profrod-97229e77-20261210.md`.
+  - Release qualification passed: job `profrod-site-maintainer-release-97229e77-r1`, 01:23 to 01:51:51 UTC. Package `release.json.gz` sha256 `b0c0cfb6a174a61de5e09ed600ff7953fd88ccb49ff02ca998a500e4a3c9eb3d`, 31,968,712 bytes; readback in `/Volumes/ZeoWorkCS/zeo-evidence/profrod-site-maintainer/release-97229e77/`.
+  - zeoruntime-maintainer built the packet `zeoruntime-profrod97229e77.8ihG6W4e`: archive `88c9eebb`, previous `c8986b33`, manifest `b69dad36`. CC and CX passed FINAL `498985bc`. The Architect issued route `32451beb` (mail `12f3983a`, cutoff December 11 23:59 UTC). Runtime bound `controller.sh` `aceca59e` with my `apply-route-97229e77.py` (`5e7904a5`), and both readers passed the controller.
+  - Operator line `/Volumes/ZeoWorkCS/zeo/jobs/OPERATOR-LINE-profrod-97229e77.md` `43f9d674` is on the operator's list as M10 for the 20:00 UTC window. Main is frozen at `97229e77` until activation. Steps 9 and 10 (public readback, record) are mine.
+- **PR 491** is ready and waits only for the freeze to lift. Head `00730f6a` (tree `cd60892c`, base main `97229e77`, 244 files).
+  - The editor migrated all 40 notes to the classroom structure (M1). I merged main `97229e77` into the batch, with the three figure registries merged per key against `590be4fb` (base + 40 + 5, no key changed on both sides; script `merge3-registries-pr491-cb8f32dc.py`).
+  - Review fixes: CX L1 (duplicate checkpoint id), the editor's fix rounds for CC/CX M8 L26 and M1 L1, and my removal of the 36 WebP files of the nine replaced boards.
+  - The prep job on `a0017b89` regenerated nothing. The author gate passed: job `profrod-site-maintainer-daily40-00730f6a-r1`, 2138 tests, events `b2da260e`, plan `f00729f1`.
+  - FINAL-CC `1ccef3e3`, FINAL-CX `da6a8f90` (org-reviewer-cx; any CX seat counts per Architect ruling `c8af06e3`), CC-ENDORSE `b93859a9`. Merge ask goes out when `97229e77` reads live; deadline December 22 12:00 UTC.
+- **Unpushed branches** (Architect scan, December 10):
+  - `rodriveracom/org-profrodai` `profrod-site-maintainer/note-derivative-custody-sow-20261125` (`0f221ecc`, `NOTE-DERIVATIVES-SOW-01.md`) is kept. This host's permission check refused the push to the operator's repo. Per the Architect it waits on the operator's push script, and I do not retry it.
+  - `matorclawson/org-zeroemployeeorg` `profrod-site-maintainer/seat-instructions-20261207` (`369eba67`) was deleted locally with the Architect's approval. It is superseded by org main `7f9b42d3` (batch carry, main `f557da44`): identical blobs except the carrier's `SOURCES.tsv` to `SOURCES.tsv.txt` rename. Its later version `ae6ba82f` stays on the fork (closed PR 2787).
+  - Count left: 1.
+- Next: public readback after activation; PR 491 merge ask; the 22-note February PR after PR 491 merges; the flaky-test fix after December 12; the controller environment-variable follow-up with the next controller change.
 
 ## Revision 163, December 9 evening to December 10: PR 488, 490, 483 merged; PR 489 and PR 491 in review
 
