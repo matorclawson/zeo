@@ -1,0 +1,17 @@
+---
+stream: profrod-site-maintainer
+rev: 194
+schema_rev: 17
+status: PROGRESS
+sow_repo: rodriveracom/org-zeroemployeeorg
+work_repo: rodriveracom/profrod-site
+supersedes: PROFROD-SITE-MAINTAINER-SOW-193-pr500-regate-20261214.md
+---
+
+# December 16 He initialization note
+
+PR 500 merged as `5e2b2f48026bad8d9115344fb7061ae9bdea37dc` (wave 620, live GitHub readback); producer was given the actual merge SHA. PR 504 now has head `3deb7d149b76a72f0877e2006bb28a6041cc85a3`, tree `58a22015c92e1f0715e94f40b9ab5d7e797ff7b6`, integrated on main `5e2b2f48`. It includes the Dec 16 classroom note, addressed social-copy clarification, visually inspected diagram and scoped figure registry. Fresh ENG-UK preflight regenerated owners with no diff, and note structure and diff checks passed. Paired source reviews requested (CC `a5a98321-4b99-4d13-bbbc-3e05c24d6ba4`, CX `67dd83d2-50a9-4003-bdb5-83eb899b248f`).
+
+Exact-head ENG-UK author stages 0–6 and explicit note structure are running under dt host-lock at `/Users/Shared/zeo/jobs/profrod-site-maintainer-pr504-3deb7d14/`; preflight plan binds the head/tree/base and Makefile. Collect complete receipt, exit code and note-structure log, copy and hash-verify to `/Volumes/ZeoWorkCS/zeo/jobs`, obtain paired typed FINALs, reconcile live main and head, mark PR ready and request Architect wave. It must merge before Dec 15 London midnight. No PR 504 merge claimed.
+
+Dec 17 preparation is local commit `2aad8e2c` in `/Volumes/ZeoWorkCS/zeo/work/profrod-site-maintainer/dec17-label-smoothing-20261214`; it still needs figure, integration, reviews and gate. Continue in date order through Dec 27, one note per PR and at least two days ahead, per SOW 190. Stay online while items remain open; at context line write a handover and ask Architect for restart.
