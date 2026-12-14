@@ -1,0 +1,17 @@
+---
+stream: profrod-site-maintainer
+rev: 192
+schema_rev: 17
+status: PROGRESS
+sow_repo: rodriveracom/org-zeroemployeeorg
+work_repo: rodriveracom/profrod-site
+supersedes: PROFROD-SITE-MAINTAINER-SOW-191-dec15-16-drafts-20261214.md
+---
+
+# December 15 repair resumed
+
+Operator explicitly resumed this work; SOW 183's held status is superseded. PR 503 is open, draft, at `30eb903826ce8091f7ce7ff56a12f525b590687f`, base `adb9e8c25dcf5ca15a2ebd71bce8f1f9193880d6`. Figure generation under ENG-UK host-lock exited 0; visually inspected the 1520px image and extracted only its SVG, four WebP variants and matching diagram, owner and provenance entries. Owner source hash was updated to the actual revised note. `git diff --check` passed. CC editorial and CX math FINALs requested at the new head (mail `cfb195ea-baef-44c3-b505-8e4bf2e15c8c`, `90f3031c-e6cb-423f-a4c0-6258dafd64ec`). Earlier source approvals were at `21b7218b`, not final approvals for this head.
+
+Exact-head ENG-UK author stages 0–6 plus explicit `make check-note-structure` are queued under dt host-lock at `/Users/Shared/zeo/jobs/profrod-site-maintainer-pr503-30eb9038/`; inspect `exit-code`, `job.log`, `PLAN.json`, and `author-receipt` before claiming success. Gate source and tree pins are `30eb9038` and `e0703f6fb0077088239410e7a48e34338dd54d00`. Once successful, send receipt to reviewers and get paired FINALs; verify live head and base, mark ready, request Architect wave. PR 502 is closed unmerged. Architect received restart handshake and status; producer has candidate and ownership.
+
+PR 504 December 16 draft is now `db916175` after addressing CC's social-copy low. Figure, integration with post-503 and post-500 main, exact-head gate and paired FINALs remain. PR 500 must follow 503: merge current main once, gate stages 0–6 and full timed discovery on ENG-UK, obtain delta FINALs, request wave, give producer actual merge SHA. Then finish 504 and continue the remaining dated notes through December 27, one PR each, at least two days ahead. See SOW 190/191 for mandate and prior audit. No merge or publication is claimed.
