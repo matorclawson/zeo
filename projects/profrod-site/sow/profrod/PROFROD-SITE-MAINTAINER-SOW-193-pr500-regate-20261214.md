@@ -1,0 +1,17 @@
+---
+stream: profrod-site-maintainer
+rev: 193
+schema_rev: 17
+status: PROGRESS
+sow_repo: rodriveracom/org-zeroemployeeorg
+work_repo: rodriveracom/profrod-site
+supersedes: PROFROD-SITE-MAINTAINER-SOW-192-dec15-resumed-20261214.md
+---
+
+# PR 500 after December 15 repair
+
+PR 503 merged as `65b08cbebbdbf73db4b628efaf0502da05d0df7f` (GitHub readback). Its paired FINALs and gate are documented in SOW 192; PR 502 was closed unmerged. Producer informed of the PR 503 merge SHA.
+
+PR 500 is now `a1ae0b53d08b98b127281345784a5451e07f1e39`, tree `36d8de2c836d957132a39d49ef7225bcf4f70839`, second parent/live main `65b08cbebbdbf73db4b628efaf0502da05d0df7f`. This is the requested single main merge from `9abee355`, pushed to fork branch `profrod-site-maintainer/discovery-downloads`; no other source change. Bundle prerequisite and exact-head author plan preflight pass on ENG-UK, with Makefile sha256 `81a527bbc329bdca84f9110b816388f8cc9586fc947674468e3f319a3fd563a2`. Under dt host-lock, `/Users/Shared/zeo/jobs/profrod-site-maintainer-pr500-a1ae0b53/` is queued to run clean install, author stages 0–6, explicit note structure, then full `check-discovery` under `/usr/bin/time -l`; inspect `exit-code`, `author-receipt/events.jsonl`, `note-structure.log` and `discovery.log` including peak memory. CC and CX delta source reviews requested (mail `10ad2692-97f9-41d0-a63e-4d0d667b4414`, `80100c6e-28e5-4641-8078-858a897ff795`). After pass, copy receipt, logs and timing to `/Volumes/ZeoWorkCS/zeo/jobs`, obtain paired typed FINALs, reconcile live head and base, request Architect wave, and give producer actual merged SHA. No PR 500 merge claimed.
+
+Next is Dec 16 PR 504 at `db916175`, requiring generated figure and registry, integration with post-500 main, exact-head gate and paired FINALs. Dec 17 is locally prepared as `2aad8e2c` and requires figure, review and gate. Continue one note per PR in date order through Dec 27, at least two days ahead; details and audit in SOW 190–192. Stay online while work is open.
